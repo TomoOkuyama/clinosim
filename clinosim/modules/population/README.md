@@ -64,10 +64,12 @@ The simulation advances month by month in one forward loop
 
 1. **Initial cohort** — `generate_population` builds households and persons
    at the window start; POST_POPULATION enrichers add identity, allergies
-   and metabolic codes.
+   and metabolic codes. The population engine measures BMI for everyone but
+   codes no E66 Condition: the metabolic `e66_bmi` enricher records it at the
+   documented coding rate of the BMI class (Issue #4776).
 2. **Year boundary** — `aging.advance_population`: one forward
    **community-death** draw per person over the part of the year they are
-   simulated and alive (`mortality.py`: life-table qx × comorbidity SMR /
+   simulated and alive (`mortality.py`: life-table qx × comorbidity SMR (obesity read from the measured BMI, not the E66 Condition, Issue #4776) /
    the mean SMR of the same age band and sex × the locale's
    `community_death_share`), the aging passes (stroke sequela, allergy
    drift) and the longitudinal stage / onset step. The forward loop then

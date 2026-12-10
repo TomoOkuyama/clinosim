@@ -36,6 +36,8 @@ import numpy as np
 
 from clinosim.locale.loader import load_actuarial_life_table, load_condition_mortality_smr
 from clinosim.modules._shared import is_jp
+from clinosim.modules.population._population_thresholds import BMI_OBESE_THRESHOLD
+from clinosim.modules.population._population_workflow_thresholds import LEGAL_ADULT_AGE
 from clinosim.types.population import PersonRecord
 
 __all__ = [
@@ -43,6 +45,7 @@ __all__ = [
     "annual_death_probability",
     "band_of",
     "combined_smr",
+    "person_smr",
     "community_death_share",
     "draw_community_death",
     "qx_for",
@@ -127,6 +130,18 @@ def combined_smr(conditions: Iterable[str]) -> float:
     return sum(contributions) / len(contributions)
 
 
+def person_smr(person: PersonRecord, year: int | None = None) -> float:
+    """Combined SMR of a person. Obesity is read from the measured BMI (an adult
+    at BMI >= 30 carries the ``E66`` weight), never from the E66 Condition, which
+    is recorded for only part of the measured cases and also for overweight
+    (Issue #4776)."""
+    codes = [c for c in person.chronic_conditions if not c.startswith("E66")]
+    age = person.age if year is None else age_in_year(person, year)
+    if age >= LEGAL_ADULT_AGE and person.bmi >= BMI_OBESE_THRESHOLD:
+        codes.append("E66.9")
+    return combined_smr(codes)
+
+
 def smr_normalizers(persons: Iterable[PersonRecord], year: int) -> dict[tuple[int, str], float]:
     """Mean combined SMR of persons alive on 1 January, by (age band, sex).
 
@@ -140,7 +155,7 @@ def smr_normalizers(persons: Iterable[PersonRecord], year: int) -> dict[tuple[in
         if not person.is_alive_at(jan1):
             continue
         key = (band_of(age_in_year(person, year)), person.sex)
-        sums[key] += combined_smr(person.chronic_conditions)
+        sums[key] += person_smr(person, year)
         counts[key] += 1
     return {k: sums[k] / counts[k] for k in sums}
 
@@ -150,7 +165,7 @@ def annual_death_probability(person: PersonRecord, year: int, country: str, norm
     qx = qx_for(country, person.sex, age_in_year(person, year))
     if qx <= 0.0:
         return 0.0
-    relative = combined_smr(person.chronic_conditions) / (normalizer if normalizer > 0 else 1.0)
+    relative = person_smr(person, year) / (normalizer if normalizer > 0 else 1.0)
     return min(_MAX_ANNUAL_Q, qx * relative * community_death_share(country))
 
 

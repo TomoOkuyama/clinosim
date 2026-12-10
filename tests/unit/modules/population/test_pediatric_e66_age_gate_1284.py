@@ -26,13 +26,24 @@ import pytest
 pytestmark = pytest.mark.unit
 
 
+def _population_with_e66(country: str, size: int):
+    """A generated population after the metabolic enricher (the only E66 coder, Issue #4776)."""
+    from types import SimpleNamespace
+
+    from clinosim.modules.metabolic import e66_bmi_enricher
+    from clinosim.modules.population.engine import generate_population
+
+    reg = generate_population(size=size, country=country, rng=np.random.default_rng(42))
+    e66_bmi_enricher(SimpleNamespace(population=reg, master_seed=42, config=SimpleNamespace(country=country)))
+    return reg
+
+
 def test_pediatric_no_e66_from_generate_population() -> None:
     """End-to-end n=500 US: zero pediatric patients (age < LEGAL_ADULT_AGE)
     carry any E66 code (E66.01, E66.9, E66.3). Adult patients still do."""
     from clinosim.modules.population._population_workflow_thresholds import LEGAL_ADULT_AGE
-    from clinosim.modules.population.engine import generate_population
 
-    reg = generate_population(size=500, country="US", rng=np.random.default_rng(42))
+    reg = _population_with_e66("US", 500)
     peds_with_e66: list[tuple[str, int, list[str]]] = []
     adult_e66_count = 0
     for person in reg.persons.values():
@@ -54,9 +65,8 @@ def test_pediatric_no_e66_from_generate_population() -> None:
 def test_pediatric_no_e66_jp_locale() -> None:
     """JP locale mirror of the US guard — the fix is locale-invariant."""
     from clinosim.modules.population._population_workflow_thresholds import LEGAL_ADULT_AGE
-    from clinosim.modules.population.engine import generate_population
 
-    reg = generate_population(size=500, country="JP", rng=np.random.default_rng(42))
+    reg = _population_with_e66("JP", 500)
     peds_with_e66: list[tuple[str, int, list[str]]] = []
     for person in reg.persons.values():
         codes = [str(c) for c in (getattr(person, "chronic_conditions", None) or [])]
@@ -69,11 +79,8 @@ def test_pediatric_no_e66_01_toddlers() -> None:
     """Specific guard for the audit's most-jarring case — toddlers age 2-5
     receiving `E66.01` "Morbid (severe) obesity" (BMI ≥ 40, physically
     impossible in this age band). Pre-fix: 15 such toddlers per p=10k US."""
-    import numpy as np
 
-    from clinosim.modules.population.engine import generate_population
-
-    reg = generate_population(size=1000, country="US", rng=np.random.default_rng(42))
+    reg = _population_with_e66("US", 1000)
     toddlers_morbid = [
         (person.person_id, person.age)
         for person in reg.persons.values()

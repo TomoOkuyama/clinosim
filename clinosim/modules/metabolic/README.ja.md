@@ -1,6 +1,6 @@
 # `clinosim.modules.metabolic` — BMI 由来・代謝関連慢性疾患
 
-`PersonRecord.bmi` から E66 肥満 ICD コードを導出する POST_POPULATION enricher (軸 1、per-person の coding-rate コインで gate、Issue #1773) + BMI + HTN + 脂質異常症 + DM の 4 要素 AND から **E88.81 代謝症候群** を導出する POST_POPULATION enricher (軸 2) + BMI + DM で重み付けた per-person Bernoulli で **K76.0 NAFLD** を割り当てる POST_POPULATION enricher (軸 3、F10 アルコール使用障害患者は除外、Issue #1756) + BMI × 性別 × 年齢で重み付けた per-person Bernoulli (中等症以上の OSA に較正) で **G47.30 OSA** を割り当てる POST_POPULATION enricher (軸 4、18 歳以上の成人のみ、Issue #1779) + E66.9 / E66.01 患者向けに Semaglutide / Tirzepatide / Liraglutide を `chronic_medications.yaml` 経由で皮下 (SC) 投与する **GLP-1 作動薬薬物療法** (軸 5) を提供する代謝クラスタ関連の慢性疾患エンリッチモジュール。これで META #1137 クラスタ 2 の全軸 (5 軸) が完了。
+`PersonRecord.bmi` から E66 肥満 ICD コードを導出する POST_POPULATION enricher (軸 1、per-person の coding-rate コインで gate、Issue #1773 / #4776) + BMI + HTN + 脂質異常症 + DM の 4 要素 AND から **E88.81 代謝症候群** を導出する POST_POPULATION enricher (軸 2) + BMI + DM で重み付けた per-person Bernoulli で **K76.0 NAFLD** を割り当てる POST_POPULATION enricher (軸 3、F10 アルコール使用障害患者は除外、Issue #1756) + BMI × 性別 × 年齢で重み付けた per-person Bernoulli (中等症以上の OSA に較正) で **G47.30 OSA** を割り当てる POST_POPULATION enricher (軸 4、18 歳以上の成人のみ、Issue #1779) + E66.9 / E66.01 患者向けに Semaglutide / Tirzepatide / Liraglutide を `chronic_medications.yaml` 経由で皮下 (SC) 投与する **GLP-1 作動薬薬物療法** (軸 5) を提供する代謝クラスタ関連の慢性疾患エンリッチモジュール。これで META #1137 クラスタ 2 の全軸 (5 軸) が完了。
 
 ## 目的
 
@@ -62,7 +62,7 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 
 ## 決定論
 
-- **軸 1**: E66 階層は BMI の純粋関数 (`_derive_e66_code`)。BMI 該当者が実際にコードを付与されるかは per-person Bernoulli (`_is_e66_icd_coded`、軸ごとの人物の生成器から引く、E66.3 は `_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20`、E66.9 / E66.01 は `_E66_ICD_CODING_RATE_OBESITY = 0.65` — Issue #1773 実 EHR コーディング率)。
+- **軸 1**: E66 階層は BMI の純粋関数 (`_derive_e66_code`)。成人 (20 歳以上) が実際にコードを付与されるかは per-person Bernoulli (`_is_e66_icd_coded`、軸ごとの人物の生成器から一様乱数 1 つを引き `e66_coding_rate(bmi, country)` と比較するので他の乱数列はずれない)。率は `reference_data/e66_coding_rates.yaml` から読む (Issue #4776、出典は同ファイル): BMI 25-29.9 は 4 % (Baer 2013, Mocarski 2018)、BMI 30-34.9 / 35-39.9 / 40 以上は 44 % / 59.8 % / 73.9 % (Kuti 2026、ICD-10-CM の請求データ)。**この enricher が E66 コーディング規則の唯一の所有者**: population エンジンは E66 を付与せず、BMI は全員で測定され、肥満に依存する全規則 (OSA、NAFLD、E88.81、BMI 階層の急性イベント乗数、`obesity` 重症度修飾子、`population/mortality.py` の市中死亡の重み) は E66 Condition ではなく BMI を読む。JP は日本の出典が読めなかったため US の率を使う (YAML に明記)。JP の変換は E66.3 を E66.9 として書く。
 - **軸 2**: BMI + chronic-condition set の純粋決定論的関数。RNG 消費ゼロ。E88.81 4 要素 AND を満たさない chronic-condition set を持つコホートについてバイト同一性を保持。
 - **軸 3-4**: per-person Bernoulli (`_draw_nafld`、`_draw_osa`)。その人のその軸の生成器から一様乱数を 1 つ引き、BMI (+ DM / 性別) で重み付けた確率と比較する。軸 1・3・4 の生成器は `derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["metabolic"], "<person_id>|<軸>")` (`_person_rng`) で、同じオプションなら同じコードになり、キャッシュ済みの人物が再実行でも同じ付与になり、同一人物の軸どうしも独立 (軸がキーに入る)。
 - **軸 5**: chronic-medications activator パイプラインが提供し、共有 per-patient sub-RNG を使用。この draw は `ENRICHER_SEED_OFFSETS` エントリではなく `clinosim.seeding.chronic_medication_seed(patient_id)` (`patient/activator.py::derive_home_medications` から呼出) で患者ごとに seed され、本モジュールは独自の sub-seed を登録しない。
@@ -89,7 +89,7 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 閾値は決定論導出の不変条件を導出コードと近接させるため、yaml ではなく `engine.py` 内のモジュールレベル定数に保持:
 
 - `_BMI_OVERWEIGHT_THRESHOLD` (25.0), `_BMI_OBESITY_THRESHOLD` (30.0), `_BMI_MORBID_THRESHOLD` (40.0) — WHO BMI 階層境界。`clinosim.modules.population` の `BMI_OVERWEIGHT_THRESHOLD` / `BMI_OBESE_THRESHOLD` / `BMI_MORBID_OBESITY_THRESHOLD` のローカル alias として import (single source of truth、軸 1-4 の `_bmi_tier` で共用)。
-- `_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20`, `_E66_ICD_CODING_RATE_OBESITY = 0.65`, `_E66_ICD_CODING_SALT = "metabolic.e66.icd_coding.v1"` — 軸 1 実 EHR コーディング率 gate (Issue #1773)。
+- `reference_data/e66_coding_rates.yaml` (`e66_coding.py` が読む、スキーマ `E66CodingRates`) — 軸 1 の国別・BMI 区分別 E66 コーディング率 (Issue #1773、#4776)。
 - `_SYNDROME_BMI_THRESHOLD = 30.0`, `_HTN_PREFIXES`, `_DYSLIPIDEMIA_PREFIXES`, `_has_diabetes` (`concept_group` 経由の共有 `diabetes` value set), `_SYNDROME_CODE = "E88.81"` — 軸 2 AND 基準。
 - `_NAFLD_CODE = "K76.0"`, `_NAFLD_OBESE_PREVALENCE = 0.60`, `_NAFLD_MORBID_PREVALENCE = 0.85`, `_NAFLD_DM_UPLIFT = 1.15`, `_NAFLD_SALT = "metabolic.nafld.v1"`, `_F10_PREFIXES = ("F10",)` — 軸 3 アンカー (Younossi 2016 肥満サブコホート) と F10 除外 gate (Issue #1756)。
 - `_OSA_CODE = "G47.30"`, `_OSA_PREVALENCE_MALE`, `_OSA_PREVALENCE_FEMALE`, `_OSA_AGE_SPLIT`, `_OSA_AGE_FACTOR_MALE` / `_FEMALE` — 軸 4 アンカー (BMI 階層 × 性別テーブル × 年齢係数、Peppard 2013 AHI ≥ 15 に較正)。

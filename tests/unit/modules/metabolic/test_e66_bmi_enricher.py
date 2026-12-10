@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +17,7 @@ from clinosim.types.population import PersonRecord
 class _Ctx:
     population: object
     master_seed: int = 42
+    config: object = field(default_factory=lambda: SimpleNamespace(country="US"))
 
 
 class _Pop:
@@ -82,9 +84,8 @@ def test_derive_e66_boundary_exact_values() -> None:
 
 
 def _gate(monkeypatch: pytest.MonkeyPatch, rate: float) -> None:
-    """Set both ICD-coding rates, so the gate passes (1.0) or rejects (0.0) by construction."""
-    monkeypatch.setattr(engine, "_E66_ICD_CODING_RATE_OVERWEIGHT", rate)
-    monkeypatch.setattr(engine, "_E66_ICD_CODING_RATE_OBESITY", rate)
+    """Set the ICD-coding rate, so the gate passes (1.0) or rejects (0.0) by construction."""
+    monkeypatch.setattr(engine, "e66_coding_rate", lambda bmi, country: rate)
 
 
 def test_enricher_appends_e66_3_for_overweight(monkeypatch: pytest.MonkeyPatch) -> None:

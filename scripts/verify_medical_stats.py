@@ -50,7 +50,9 @@ BENCH = {
         "cad_adult_prev_pct": (4, 8),  # ~6%
         "chf_adult_prev_pct": (1.5, 3.5),  # ~2.4%
         "dyslipidemia_adult_prev_pct": (25, 40),  # ~30-35%
-        "obesity_adult_prev_pct": (35, 45),  # NHANES 2021-23 ~40.3% (BMI >= 30; E66.3 overweight excluded)
+        # NHANES 2021-23 ~40.3 % of adults have a measured BMI >= 30. Measured, not coded
+        # (Issue #4776): the E66 Condition is recorded for only part of them.
+        "obesity_adult_prev_pct": (35, 45),
         "tobacco_use_adult_prev_pct": (10, 15),  # NHIS 2022 current smoker ~11.5%
         "alcohol_use_disorder_adult_prev_pct": (5, 12),  # NSDUH 2022 AUD ~10%
         "depression_adult_prev_pct": (10, 15),  # NHANES 2021-23 PHQ-9 ≥ 10 ~13.1%
@@ -91,7 +93,9 @@ BENCH = {
         "cad_adult_prev_pct": (3, 7),
         "chf_adult_prev_pct": (1.5, 4),
         "dyslipidemia_adult_prev_pct": (30, 50),
-        "obesity_adult_prev_pct": (20, 30),  # MHLW 2019 JP adult ~25%
+        # MHLW 2019 JP adult ~25 % have a measured BMI >= 25 (JASSO obesity criterion),
+        # not 30 as in the US (Issue #4776).
+        "obesity_adult_prev_pct": (20, 30),
         # 令和元年国民健康・栄養調査結果の概要 (MHLW, 2020): current habitual smokers
         # aged 20+ 16.7% (men 27.1%, women 7.6%).
         "tobacco_use_adult_prev_pct": (10, 20),
@@ -235,7 +239,7 @@ prefixes = {
     "cad": ("I20", "I21", "I22", "I23", "I24", "I25"),
     "chf": ("I50", "I11.0", "I13.0"),
     "dyslipidemia": ("E78",),
-    "obesity": ("E66",),
+    "obesity_coded": ("E66",),  # recorded Condition, informational (Issue #4776)
     "tobacco_use": ("F17.210", "F17.211", "F17.220", "F17.290"),
     "alcohol_use_disorder": ("F10.20", "F10.21", "F10.22"),
     "depression": ("F32", "F33"),
@@ -253,14 +257,13 @@ COUNTRY_PREFIXES = {
     },
 }
 prefixes = {**prefixes, **COUNTRY_PREFIXES.get(COUNTRY, {})}
-# Issue #4773: the US obesity benchmark (NHANES, BMI >= 30) is not E66.3
-# "overweight" (BMI 25-29.9), which the US cohort codes for every overweight
-# adult and which would add the overweight third of adults to the metric. A JP
-# cohort has no such exclusion: the JASSO criterion calls BMI >= 25 obesity and
-# the JP diagnosis mapping writes E66.3 as E66.9.
-EXCLUDED_CODES = {
-    "US": {"obesity": ("E66.3",)},
-}.get(COUNTRY, {})
+# Issue #4776: the obesity benchmarks (NHANES BMI >= 30 for the US, MHLW / JASSO
+# BMI >= 25 for JP) are shares of MEASURED BMI. The E66 Condition is recorded for
+# only part of the measured cases (modules/metabolic/reference_data/e66_coding_rates.yaml),
+# so the obesity metric reads the BMI Observation (LOINC 39156-5), and the share of
+# adults with an E66 Condition is printed as an informational row.
+OBESITY_BMI_CUTOFF = {"US": 30.0, "JP": 25.0}[COUNTRY]
+EXCLUDED_CODES = {}
 adult_with_dx = {k: set() for k in prefixes}
 # also incidence tallies (encounters or conditions with dates in sim period)
 acute_prefixes = {
@@ -335,6 +338,25 @@ for c in read_nd(FHIR / "Condition.ndjson"):
     for name, pfx in acute_prefixes.items():
         if code_starts(codes, pfx):
             acute_cases[name].add(stay)
+
+# --- Measured BMI (latest BMI Observation per adult; Issue #4776) ---
+_bmi_latest = {}
+for o in read_nd(FHIR / "Observation.ndjson"):
+    if not any(cd.get("code") == "39156-5" for cd in o.get("code", {}).get("coding", [])):
+        continue
+    pid = (o.get("subject", {}).get("reference", "") or "").replace("Patient/", "")
+    val = (o.get("valueQuantity") or {}).get("value")
+    when = o.get("effectiveDateTime", "") or ""
+    if pid in patients and val is not None and (pid not in _bmi_latest or when >= _bmi_latest[pid][0]):
+        _bmi_latest[pid] = (when, float(val))
+_adult_bmi = [
+    v
+    for pid, (_, v) in _bmi_latest.items()
+    if patients[pid]["birth_year"] and (2024 - patients[pid]["birth_year"]) >= 18
+]
+obesity_measured_pct = (
+    (sum(1 for v in _adult_bmi if v >= OBESITY_BMI_CUTOFF) / len(_adult_bmi) * 100) if _adult_bmi else 0
+)
 
 # --- Encounter mix ---
 enc_class = Counter()
@@ -423,7 +445,7 @@ _CHRONIC_ROW_ORDER = [
     "cad",
     "chf",
     "dyslipidemia",
-    "obesity",
+    "obesity_coded",
     "tobacco_use",
     "alcohol_use_disorder",
     "depression",
@@ -431,10 +453,29 @@ _CHRONIC_ROW_ORDER = [
     "cancer_any",
 ]
 for name in _CHRONIC_ROW_ORDER:
+    if name == "obesity_coded":
+        print(
+            f"  [   ] {'obesity_coded_prev (E66 recorded)':44s} = {prev_pct(name):>8.2f} %  "
+            f"(informational, no band; unique adults n={len(adult_with_dx[name])})"
+        )
+        continue
     v = prev_pct(name)
     hc_key = f"{name}_adult_prev_pct" if name != "cancer_any" else "cancer_any_active_prev_pct"
     lo, hi = b.get(hc_key, ("", ""))
     print(band(f"{name}_prev", v, lo, hi, "%", hc_key=hc_key) + f"  (unique adults n={len(adult_with_dx[name])})")
+
+_ob_lo, _ob_hi = b["obesity_adult_prev_pct"]
+print(
+    band(
+        f"obesity_prev (measured BMI >= {OBESITY_BMI_CUTOFF:g})",
+        obesity_measured_pct,
+        _ob_lo,
+        _ob_hi,
+        "%",
+        hc_key="obesity_adult_prev_pct",
+    )
+    + f"  (adults with a BMI n={len(_adult_bmi)})"
+)
 
 print("\n--- Acute / incidence (per 1000 population per year) ---")
 for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:

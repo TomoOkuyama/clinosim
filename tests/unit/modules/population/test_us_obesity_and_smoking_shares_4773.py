@@ -1,16 +1,16 @@
 """US adult obesity and current smoking shares match their sources (Issue #4773).
 
-Adults with BMI >= 30 carry the E66.9 / E66.01 Condition and `current`
-smokers carry F17.210, so the BMI distribution and the `current` smoking share
-are the cohort's obesity and tobacco-use prevalences.
+The BMI distribution is the cohort's measured obesity prevalence (the E66
+Condition is recorded for only part of it, Issue #4776) and `current` smokers
+carry F17.210, so the `current` smoking share is the tobacco-use prevalence.
 
 NCHS Data Brief 508 (NHANES August 2021-August 2023): obesity (BMI >= 30) in
 39.2 % of men and 41.3 % of women aged 20 and older (40.3 % overall).
 CDC Office on Smoking and Health, "Tobacco Product Use Among Adults, United
 States, 2022" (NHIS): 13.2 % of men and 10.0 % of women currently smoke
 cigarettes (11.6 % overall). The YAML had a BMI mean of 29.0 / 29.5 (43 % / 47 %
-obese) and `current` 0.22 / 0.15, so about 77 % of adults carried E66 (every
-BMI >= 25 was coded) and 19 % F17.210.
+obese) and `current` 0.22 / 0.15, so 77 % of adults carried E66 (every
+BMI >= 25 was coded then) and 19 % F17.210.
 """
 
 from __future__ import annotations

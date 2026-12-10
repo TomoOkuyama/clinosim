@@ -59,9 +59,12 @@ calendar (月次 acute-disease event、慢性フォロー visit、screening、
 
 1. **初期集団** — `generate_population` が期間開始時点の世帯と人を作り、
    POST_POPULATION enricher が ID・アレルギー・代謝系コードを付ける。
+   population エンジンは BMI を全員に測定するが E66 Condition は付けない:
+   metabolic の `e66_bmi` enricher が BMI 区分ごとの文書化されたコーディング率で
+   記録する (Issue #4776)。
 2. **年境界** — `aging.advance_population`: その年のうち模擬対象かつ
    生存している期間について 1 人 1 回の前進型**院外死亡**判定
-   (`mortality.py`: 生命表 qx × 併存疾患 SMR / 同じ年齢帯・性別の平均 SMR
+   (`mortality.py`: 生命表 qx × 併存疾患 SMR (肥満は E66 Condition ではなく測定 BMI から読む、Issue #4776) / 同じ年齢帯・性別の平均 SMR
    × ロケールの `community_death_share`)、加齢パス (脳卒中後遺症、
    アレルギー変化)、経年 stage / 発症ステップ。続いて前進ループがその年の
    受診予定を作りキューに積む。

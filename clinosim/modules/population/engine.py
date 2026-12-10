@@ -88,7 +88,6 @@ from clinosim.modules.population._population_thresholds import (
     BMI_CLAMP_DEFAULT,
     BMI_MEAN_FEMALE_DEFAULT,
     BMI_MEAN_MALE_DEFAULT,
-    BMI_MORBID_OBESITY_THRESHOLD,
     BMI_OBESE_THRESHOLD,
     BMI_OVERWEIGHT_THRESHOLD,
     BMI_STD_DEFAULT,
@@ -479,7 +478,7 @@ def _sample_chronic_conditions(
     return conditions
 
 
-def _add_derived_conditions(conditions: list[str], age: int, bmi: float, smoking_status: str, alcohol_use: str) -> None:
+def _add_derived_conditions(conditions: list[str], smoking_status: str, alcohol_use: str) -> None:
     """Conditions that follow from already-sampled attributes (no draw)."""
     # Clinical-coherence mutex: F33 (recurrent depressive disorder)
     # subsumes F32 (depressive episode, single) per ICD-10-CM
@@ -495,49 +494,11 @@ def _add_derived_conditions(conditions: list[str], age: int, bmi: float, smoking
 
     apply_depression_mutex(conditions)
 
-    # Issue #1126 (F-1 Obesity): BMI-derived Condition insertion.
-    # Rationale: E66 has ~100 % clinical correlation with BMI ≥ 30 per
-    # ICD-10-CM diagnostic criteria. Sampling E66 independently from a
-    # prevalence YAML would produce nonsensical combinations (BMI-42
-    # patient without E66, or BMI-22 patient with E66). Instead derive
-    # deterministically from the already-generated BMI: no draw
-    # here, only a threshold check. Inserted AFTER the
-    # ``chronic_prevalence`` + ``augment_sex_bands`` loops so the
-    # marginal-preserving rescale (which uses E[compound] over
-    # chronic_prevalence codes only) is not perturbed.
-    # See META #1137 for design authority.
-    #
-    # Issue #1284: age-gate the E66 dispatch. Adult BMI thresholds
-    # (25/30/40) are not the correct pediatric coding practice —
-    # ICD-10-CM pairs pediatric obesity with `Z68.51`–`Z68.54`
-    # (BMI-for-age percentile) rather than the adult-oriented E66
-    # cascade, and the underlying BMI sampler currently emits
-    # adult-scaled values for all ages (a p=10k s=354 audit
-    # counted 15 toddlers aged 2-5 with E66.01 "morbid obesity",
-    # 52 US pediatric patients with any E66.01, and 881 US
-    # pediatric patients with any E66 code). Skip the E66
-    # dispatch entirely below :data:`LEGAL_ADULT_AGE` (=20 — the
-    # existing adult-boundary constant already used for the
-    # lifestyle-attribute gates above). A future follow-up in
-    # the metabolic/ module (META #1137) can layer proper
-    # `Z68.5x` BMI-for-age emission plus CDC-percentile BMI
-    # sampling on top; this change is the scope-disciplined bug
-    # fix that eliminates the physiologically-impossible peds
-    # E66.01 rows.
-    if age >= LEGAL_ADULT_AGE:
-        if bmi >= BMI_MORBID_OBESITY_THRESHOLD:
-            conditions.append("E66.01")  # Morbid (severe) obesity, BMI ≥ 40
-        elif bmi >= BMI_OBESE_THRESHOLD:
-            conditions.append("E66.9")  # Obesity, unspecified, BMI ≥ 30
-        elif bmi >= BMI_OVERWEIGHT_THRESHOLD:
-            # Issue #1272: complete the 3-band ICD-10-CM E66 dispatch.
-            # BMI 25.0-29.9 is the overweight band (~30 % of US adults,
-            # ~20 % of JP adults). Pre-#1272 no ICD Condition was emitted
-            # for this band, so downstream analytics keying on E66.3
-            # saw an empty cohort even though the BMI Observation
-            # itself was correctly emitted. Same 3-band split #1126
-            # declared in the metabolic-cluster scope (see META #1137).
-            conditions.append("E66.3")  # Overweight, BMI 25-29.9
+    # The E66 (overweight / obesity) Condition is not coded here (Issue #4776):
+    # the BMI is measured for everyone, and the metabolic ``e66_bmi`` enricher
+    # (POST_POPULATION) records E66 at the documented coding rate of the BMI
+    # class, adults only. Coding every adult by BMI tier (Issues #1126, #1272,
+    # #1284) gave 30 % of US adults an E66.3 and made that gate dead code.
 
     # Issue #1134 (Substance Use): SDOH-derived Condition insertion.
     # Rationale: ``smoking_status`` / ``alcohol_use`` are already
@@ -637,7 +598,7 @@ def _generate_person(
     given = sample_given_name(src.name_data, sex, rng)
     member_surname = _member_surname(src, draw.surname, m_idx, sex, rng)
     conditions = _sample_chronic_conditions(src, age, sex, bmi, smoking_status, rng)
-    _add_derived_conditions(conditions, age, bmi, smoking_status, alcohol_use)
+    _add_derived_conditions(conditions, smoking_status, alcohol_use)
     threshold = _sample_care_seeking_threshold(src, age, rng)
     # Phone: generate mobile for adults
     mobile = generate_phone(src.addr_data, "mobile", rng) if age >= MOBILE_PHONE_MIN_AGE else ""
