@@ -3795,6 +3795,10 @@ is the uniform input to a builder:</p>
 <td>For resolving <code>Patient/&lt;id&gt;</code> references</td>
 </tr>
 <tr>
+<td><code>ctx.patient_sex</code></td>
+<td>The patient's sex</td>
+</tr>
+<tr>
 <td><code>ctx.primary_enc_id</code></td>
 <td>Primary encounter id</td>
 </tr>
@@ -3816,6 +3820,12 @@ is the uniform input to a builder:</p>
 </tr>
 </tbody>
 </table>
+<p>Only <code>ctx.record</code>, <code>ctx.country</code>, <code>ctx.patient_id</code>, <code>ctx.patient_sex</code> and
+<code>ctx.primary_enc_id</code> are the stable public fields (promised across MINOR
+releases, <code>clinosim.api.BundleContext</code>). The other fields (<code>roster_map</code>,
+<code>hospital_config</code>, the readmission and diagnosis fields, ...) are export
+plumbing that may be renamed or removed in a MINOR release, so an
+out-of-tree builder does not read them.</p>
 <p>A builder touches only fields on <code>ctx</code> (no global state — preserves
 AD-16).</p>
 <h3 id="b6-registering-the-builder-ad-56">B.6 Registering the builder (AD-56)<a class="headerlink" href="#b6-registering-the-builder-ad-56" title="Permanent link">&para;</a></h3>
@@ -4120,7 +4130,7 @@ is needed).</p>
 (<code>from clinosim.modules.order.panel_grouping import load_panel_definitions</code>).</p>
 <p><strong>Precedent (shared-logic unification 2026-07-02)</strong>:
 <code>_fhir_localization.py</code> (now <code>fhir_r4/lib/localization.py</code>) used to load locale's shared YAML
-(<code>med_terms_ja.yaml</code> / the retired <code>drug_names_ja.yaml</code> (deleted #1876; replaced by <code>load_narrative_display_dict</code> catalog UNION) /
+(<code>med_terms.yaml</code>, then named <code>med_terms_ja.yaml</code> / the retired <code>drug_names_ja.yaml</code> (deleted #1876; replaced by <code>load_narrative_display_dict</code> catalog UNION) /
 <code>department_display.yaml</code>) with inline <code>yaml.safe_load</code> from inside
 the builder — this has been moved to the canonical cached loaders in
 <code>clinosim/locale/loaders/</code> (<code>medical_display.py:load_med_terms_ja()</code> /

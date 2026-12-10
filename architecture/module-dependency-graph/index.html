@@ -2600,6 +2600,8 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 <p>See each module's <code>clinosim/modules/&lt;module&gt;/README.md</code> for details.</p>
 <h2 id="import-graph">Import graph<a class="headerlink" href="#import-graph" title="Permanent link">&para;</a></h2>
 <p>A module may import the foundation packages and the public names of the modules that its README <code>## Dependencies</code> section names (design rule: layer 1 imports layer 0 and the declared modules). The table lists, per module, the other modules it imports: at module level, and inside a function (lazy imports, used to avoid import cycles and to defer a YAML load). It is generated from the import statements of <code>clinosim/modules/</code> with <code>python -m tests.unit.module_edges --markdown</code> (the walk of the boundary ratchet, <code>modules/_shared</code> and the foundation packages left out; <code>python -m tests.unit.module_edges --tree</code> adds the foundation packages and the other <code>clinosim</code> packages). <code>tests/unit/docs/test_module_dependencies_declared.py</code> fails when a module imports a module that its README (English or Japanese) does not name, so the <code>## Dependencies</code> sections stay equal to this table.</p>
+<!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
+
 <table>
 <thead>
 <tr>
@@ -2626,8 +2628,8 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>clinical_course</code></td>
-<td><code>disease</code>, <code>order</code>, <code>physiology</code></td>
-<td>—</td>
+<td><code>critical_care</code>, <code>disease</code>, <code>drug_safety</code>, <code>observation</code>, <code>order</code>, <code>physiology</code>, <code>renal</code></td>
+<td><code>prophylaxis</code></td>
 </tr>
 <tr>
 <td><code>code_status</code></td>
@@ -2636,12 +2638,12 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>critical_care</code></td>
-<td><code>physiology</code></td>
+<td><code>disease</code>, <code>observation</code>, <code>physiology</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>device</code></td>
-<td>—</td>
+<td><code>clinical_course</code>, <code>physiology</code></td>
 <td><code>critical_care</code></td>
 </tr>
 <tr>
@@ -2651,8 +2653,8 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>disease</code></td>
-<td>—</td>
-<td><code>clinical_course</code>, <code>order</code>, <code>physiology</code></td>
+<td><code>clinical_course</code>, <code>order</code></td>
+<td><code>physiology</code>, <code>renal</code></td>
 </tr>
 <tr>
 <td><code>document</code></td>
@@ -2682,7 +2684,7 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 <tr>
 <td><code>hai</code></td>
 <td><code>antibiotic</code>, <code>observation</code>, <code>physiology</code></td>
-<td><code>device</code></td>
+<td><code>clinical_course</code>, <code>device</code></td>
 </tr>
 <tr>
 <td><code>health_checkup</code></td>
@@ -2702,7 +2704,7 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 <tr>
 <td><code>imaging</code></td>
 <td><code>output</code></td>
-<td><code>disease</code>, <code>document</code></td>
+<td><code>clinical_course</code>, <code>disease</code>, <code>document</code></td>
 </tr>
 <tr>
 <td><code>immunization</code></td>
@@ -2712,12 +2714,12 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 <tr>
 <td><code>llm_service</code></td>
 <td>—</td>
-<td>—</td>
+<td><code>document</code></td>
 </tr>
 <tr>
 <td><code>longitudinal</code></td>
 <td>—</td>
-<td><code>drug_safety</code>, <code>observation</code>, <code>patient</code>, <code>physiology</code>, <code>population</code></td>
+<td><code>drug_safety</code>, <code>observation</code>, <code>patient</code>, <code>physiology</code>, <code>population</code>, <code>renal</code></td>
 </tr>
 <tr>
 <td><code>metabolic</code></td>
@@ -2726,7 +2728,7 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>monitoring</code></td>
-<td><code>observation</code></td>
+<td><code>observation</code>, <code>patient</code></td>
 <td><code>physiology</code></td>
 </tr>
 <tr>
@@ -2746,18 +2748,18 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>order</code></td>
-<td><code>facility</code>, <code>imaging</code>, <code>observation</code>, <code>output</code></td>
-<td><code>disease</code>, <code>drug_safety</code>, <code>population</code>, <code>staff</code></td>
+<td><code>drug_safety</code>, <code>facility</code>, <code>imaging</code>, <code>observation</code>, <code>output</code>, <code>renal</code>, <code>staff</code></td>
+<td><code>disease</code>, <code>population</code></td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td><code>allergy</code>, <code>clinical_course</code>, <code>code_status</code>, <code>diagnosis</code>, <code>disease</code>, <code>document</code>, <code>identity</code>, <code>imaging</code>, <code>immunization</code>, <code>newborn</code>, <code>observation</code>, <code>order</code>, <code>pediatric</code>, <code>population</code>, <code>resuscitation</code>, <code>sdoh</code>, <code>staff</code>, <code>triage</code></td>
+<td><code>allergy</code>, <code>clinical_course</code>, <code>code_status</code>, <code>diagnosis</code>, <code>disease</code>, <code>document</code>, <code>identity</code>, <code>imaging</code>, <code>immunization</code>, <code>newborn</code>, <code>observation</code>, <code>order</code>, <code>patient</code>, <code>pediatric</code>, <code>population</code>, <code>sdoh</code>, <code>staff</code>, <code>triage</code></td>
 <td><code>encounter</code></td>
 </tr>
 <tr>
 <td><code>patient</code></td>
 <td><code>population</code></td>
-<td><code>drug_safety</code>, <code>longitudinal</code>, <code>observation</code></td>
+<td><code>disease</code>, <code>drug_safety</code>, <code>longitudinal</code>, <code>observation</code></td>
 </tr>
 <tr>
 <td><code>pediatric</code></td>
@@ -2766,13 +2768,13 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>physiology</code></td>
-<td><code>observation</code></td>
+<td><code>observation</code>, <code>order</code></td>
 <td><code>longitudinal</code></td>
 </tr>
 <tr>
 <td><code>population</code></td>
-<td><code>allergy</code>, <code>disease</code>, <code>immunization</code></td>
-<td><code>encounter</code>, <code>identity</code>, <code>longitudinal</code>, <code>pediatric</code></td>
+<td><code>allergy</code>, <code>disease</code>, <code>encounter</code>, <code>immunization</code></td>
+<td><code>identity</code>, <code>longitudinal</code>, <code>pediatric</code></td>
 </tr>
 <tr>
 <td><code>procedure</code></td>
@@ -2781,13 +2783,13 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 <tr>
 <td><code>prophylaxis</code></td>
-<td><code>observation</code></td>
-<td><code>drug_safety</code>, <code>order</code>, <code>population</code>, <code>renal</code></td>
+<td><code>order</code></td>
+<td><code>drug_safety</code>, <code>population</code>, <code>renal</code></td>
 </tr>
 <tr>
 <td><code>renal</code></td>
-<td>—</td>
-<td><code>drug_safety</code>, <code>population</code></td>
+<td><code>observation</code>, <code>order</code>, <code>procedure</code></td>
+<td><code>drug_safety</code>, <code>physiology</code>, <code>population</code></td>
 </tr>
 <tr>
 <td><code>resuscitation</code></td>
@@ -2816,6 +2818,8 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 </tr>
 </tbody>
 </table>
+<!-- END GENERATED: python -m tests.unit.module_edges --markdown -->
+
 <h2 id="enforced-import-boundaries">Enforced import boundaries<a class="headerlink" href="#enforced-import-boundaries" title="Permanent link">&para;</a></h2>
 <p>The literal import graph is held by six rules, stated with their exceptions in
 <a href="../../design-guides/implementation-rules/#21-module-boundaries">implementation-rules §2.1</a>

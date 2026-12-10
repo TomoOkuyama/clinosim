@@ -3187,6 +3187,10 @@
 <td><code>Patient/&lt;id&gt;</code> reference 解決</td>
 </tr>
 <tr>
+<td><code>ctx.patient_sex</code></td>
+<td>患者の性別</td>
+</tr>
+<tr>
 <td><code>ctx.primary_enc_id</code></td>
 <td>primary encounter id</td>
 </tr>
@@ -3208,6 +3212,7 @@
 </tr>
 </tbody>
 </table>
+<p>安定した公開 field は <code>ctx.record</code>、<code>ctx.country</code>、<code>ctx.patient_id</code>、<code>ctx.patient_sex</code>、<code>ctx.primary_enc_id</code> だけ (MINOR リリースをまたいで保証、<code>clinosim.api.BundleContext</code>)。それ以外の field (<code>roster_map</code>、<code>hospital_config</code>、readmission / diagnosis 系など) は export の内部配線で、MINOR リリースで名前変更・削除されうるため、out-of-tree の builder は読まない。</p>
 <p>builder は <code>ctx</code> の field しか触らない(global state なし、AD-16 維持)。</p>
 <h3 id="b6-builder-の登録ad-56">B.6 builder の登録(AD-56)<a class="headerlink" href="#b6-builder-の登録ad-56" title="Permanent link">&para;</a></h3>
 <p><strong>Built-in resource(near-essential / always-on)</strong> = <code>_BUNDLE_BUILDERS</code> list に直接追加:</p>
@@ -3449,7 +3454,7 @@
 </span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>    <span class="n">panels</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">SOME_PATH</span><span class="p">))</span>  <span class="c1"># NG — Layer 4 が Layer 1 を直接読む</span>
 </span></code></pre></div>
 <p><strong>Fix</strong>: Layer 2 canonical loader を import(<code>from clinosim.modules.order.panel_grouping import load_panel_definitions</code>)。</p>
-<p><strong>Precedent(共通ロジック統一 2026-07-02)</strong>: <code>_fhir_localization.py</code>(現 <code>fhir_r4/lib/localization.py</code>)は locale の shared YAML(<code>med_terms_ja.yaml</code> / the retired <code>drug_names_ja.yaml</code> (deleted #1876; replaced by <code>load_narrative_display_dict</code> catalog UNION) / <code>department_display.yaml</code>)を builder 内 <code>yaml.safe_load</code> で inline 読みしていたが、<code>clinosim/locale/loaders/</code> の canonical cached loader(<code>medical_display.py:load_med_terms_ja()</code> / <code>narrative.py:load_narrative_display_dict()</code> / <code>medical_display.py:load_department_display()</code>、いずれも <code>clinosim/locale/loader.py</code> 経由で後方互換 re-export)に移設済。locale データが必要な builder はこれらを import する — 新たな inline YAML read を builder に書かない。cached loader の戻り値は共有 instance につき mutate 禁止。</p>
+<p><strong>Precedent(共通ロジック統一 2026-07-02)</strong>: <code>_fhir_localization.py</code>(現 <code>fhir_r4/lib/localization.py</code>)は locale の shared YAML(<code>med_terms.yaml</code>(当時の名前は <code>med_terms_ja.yaml</code>)/ the retired <code>drug_names_ja.yaml</code> (deleted #1876; replaced by <code>load_narrative_display_dict</code> catalog UNION) / <code>department_display.yaml</code>)を builder 内 <code>yaml.safe_load</code> で inline 読みしていたが、<code>clinosim/locale/loaders/</code> の canonical cached loader(<code>medical_display.py:load_med_terms_ja()</code> / <code>narrative.py:load_narrative_display_dict()</code> / <code>medical_display.py:load_department_display()</code>、いずれも <code>clinosim/locale/loader.py</code> 経由で後方互換 re-export)に移設済。locale データが必要な builder はこれらを import する — 新たな inline YAML read を builder に書かない。cached loader の戻り値は共有 instance につき mutate 禁止。</p>
 <h3 id="e4--cif-に-display-文字列を書き込むad-30-違反">E.4 ❌ CIF に display 文字列を書き込む(AD-30 違反)<a class="headerlink" href="#e4--cif-に-display-文字列を書き込むad-30-違反" title="Permanent link">&para;</a></h3>
 <p>CIF generation の anti-pattern だが、FHIR builder から CIF を変更する誘惑も同じ:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">_build_resource</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">ctx</span><span class="p">):</span>

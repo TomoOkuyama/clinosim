@@ -3177,7 +3177,7 @@
 truth となる新規 <code>clinosim/codes/</code> モジュールを作成する。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim/codes/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── __init__.py          # public API
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── loader.py            # lookup() with language fallback
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── loader.py            # display() / lookup() with language fallback
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── README.md            # module documentation
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>└── data/
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    ├── icd-10-cm.yaml   # 224 コード、全て EN、多くは JA
@@ -3212,7 +3212,9 @@ truth となる新規 <code>clinosim/codes/</code> モジュールを作成す�
 <li>
 <p><strong>English-first</strong>: 全コードは <code>en</code> field を必須とする。他言語
    は任意の翻訳属性。ローダーは要求された言語が存在しなければ英語
-   に、次にコード自身にフォールバックする。</p>
+   にフォールバックする。未登録のコードには display がなく
+   (<code>display()</code> は <code>None</code>、<code>lookup()</code> は <code>""</code> を返す)、fallback は呼び出し側が
+   明示的に選ぶ (code-mapping spec §6.2)。コード自身を display として使うことはない。</p>
 </li>
 <li>
 <p><strong>権威ある情報源</strong>: コード値と英語テキストは CMS (ICD-10-CM)、
@@ -3225,10 +3227,10 @@ truth となる新規 <code>clinosim/codes/</code> モジュールを作成す�
 </li>
 <li>
 <p><strong>単一 lookup API</strong>:
-   <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">lookup</span><span class="p">,</span> <span class="n">get_system_uri</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">lookup</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>  <span class="c1"># → "Acute tubulo-interstitial nephritis"</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">lookup</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"ja"</span><span class="p">)</span>  <span class="c1"># → "急性腎盂腎炎"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">get_system_uri</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">)</span>           <span class="c1"># → "http://loinc.org"</span>
+   <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">get_system_uri</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">display</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>  <span class="c1"># → "Acute tubulo-interstitial nephritis"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">display</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"ja"</span><span class="p">)</span>  <span class="c1"># → "急性腎盂腎炎"</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">get_system_uri</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">)</span>            <span class="c1"># → "http://loinc.org"</span>
 </span></code></pre></div></p>
 </li>
 </ol>
@@ -3252,7 +3254,7 @@ truth となる新規 <code>clinosim/codes/</code> モジュールを作成す�
 </span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">discharge_diagnosis_system</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"icd-10-cm"</span>   <span class="c1"># ← 追加</span>
 </span></code></pre></div>
 <p><code>ChronicCondition.name</code> も同様に除去された。表示テキストは出力
-時に FHIR / CSV / narrative の adapter が <code>clinosim.codes.lookup()</code>
+時に FHIR / CSV / narrative の adapter が <code>clinosim.codes.display()</code>
 を呼んで解決するようになった。</p>
 <h3 id="migration-後の-locale-モジュール">migration 後の locale モジュール<a class="headerlink" href="#migration-後の-locale-モジュール" title="Permanent link">&para;</a></h3>
 <p><code>clinosim/locale/</code> は <strong>文化 / 国依存</strong> データのみを含む:</p>

@@ -2732,6 +2732,11 @@ template Stage 2 narrative pass を自動実行するので
 <td>off</td>
 <td>(JP のみ) JP-CLINS package 未インストール時に legacy 5-digit JLAC10 OID 出力を許可。default は fail-loud (Issue #418) — <code>--country JP</code> は eCS 準拠出力のため JP-CLINS package を要求。</td>
 </tr>
+<tr>
+<td><code>--decision-log [RULE_PREFIXES]</code></td>
+<td>off</td>
+<td>patient ごとの決定ログを <code>&lt;output&gt;/decisions.log</code> に書く。rule の判断 1 件につき JSON 1 オブジェクト (patient、encounter、入院日、rule が発火したか、その理由)。「なぜ自分の rule が発火しないのか」に答える。大きく (p=10000 で約 10^6 行)、生成レコードは変えない。rule prefix をカンマ区切りで渡す (例 <code>discharge.criterion,drug_safety.gate</code>) と、絞った実行で小さく保てる。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="clinosim-narrate--stage-2-臨床文書"><code>clinosim narrate</code> — Stage 2 (臨床文書)<a class="headerlink" href="#clinosim-narrate--stage-2-臨床文書" title="Permanent link">&para;</a></h2>
@@ -2739,7 +2744,7 @@ template Stage 2 narrative pass を自動実行するので
 <p><strong>注</strong>: template モードの DocumentReference は Stage 1 の
 <code>TemplateNarrativePass</code> により自動 emit されるので、
 <code>clinosim simulate --format fhir-r4</code> は別途 <code>narrate</code> step なしでも
-<code>docStatus="preliminary"</code> 文書付きの valid な FHIR bundle を生成。
+<code>docStatus="final"</code> 文書付きの valid な FHIR bundle を生成。
 後で <code>narrate</code> を実行すると新規 narrative version が書かれ、
 template provider の default で <code>current_version.txt</code> は新 version
 を指すよう更新される。</p>
@@ -2824,8 +2829,8 @@ ED note、ED トリアージ note)、JP は 18 種 (同じ 13 種 + 入院診療
 <h2 id="clinosim-export-fhir--stage-3-fhir-r4-ndjson"><code>clinosim export-fhir</code> — Stage 3 (FHIR R4 NDJSON)<a class="headerlink" href="#clinosim-export-fhir--stage-3-fhir-r4-ndjson" title="Permanent link">&para;</a></h2>
 <p>既存 CIF ディレクトリを読み、FHIR R4 Bulk Data NDJSON ファイルを
 書き出す。<code>DocumentReference</code> は <code>record.documents</code>
-(Stage 1 の <code>document_enricher</code> が populate、選択 narrative
-version により <code>final</code> docStatus に昇格) から emit。</p>
+(Stage 1 の <code>document_enricher</code> が populate。本文は選択した
+narrative version が与える) から emit。</p>
 <table>
 <thead>
 <tr>
@@ -3033,7 +3038,7 @@ AD-66 patient-profile bootstrap)。<code>DISEASE_ID</code> は
 </table>
 <h2 id="clinosim-list-diseases"><code>clinosim list-diseases</code><a class="headerlink" href="#clinosim-list-diseases" title="Permanent link">&para;</a></h2>
 <p>全 36 入院疾患プロトコル (<code>clinosim/modules/disease/reference_data/*.yaml</code>)
-+ 52 ED / 外来 encounter 症状
++ 47 ED / 外来 encounter 症状
 (<code>clinosim/modules/encounter/reference_data/*.yaml</code>) を表示。</p>
 <h2 id="clinosim-enumerate--網羅的デバッグ-issue-345"><code>clinosim enumerate</code> — 網羅的デバッグ (Issue #345)<a class="headerlink" href="#clinosim-enumerate--網羅的デバッグ-issue-345" title="Permanent link">&para;</a></h2>
 <p>(疾患 × severity × course_archetype) と (encounter × severity) の
@@ -3214,6 +3219,33 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tbody>
 </table>
 <h2 id="clinosim-audit--per-module-pr-ゲート"><code>clinosim audit</code> — per-Module PR ゲート<a class="headerlink" href="#clinosim-audit--per-module-pr-ゲート" title="Permanent link">&para;</a></h2>
+<p>サブコマンドは 3 つ:</p>
+<table>
+<thead>
+<tr>
+<th>サブコマンド</th>
+<th>Option</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim audit run</code></td>
+<td><code>-d, --cohort-dir DIR</code> (<strong>必須</strong>)、<code>--module NAME</code> (繰り返し可、default: 登録済み全 module)、<code>--axis NAME</code> (繰り返し可、default: 全 axis)、<code>--report PATH</code></td>
+<td>生成コホートに audit を実行し Markdown レポートを表示。<code>--report</code> で <code>PATH</code> にも書く。全体が FAIL なら exit 1、<code>--module</code> / <code>--axis</code> が不正なら exit 2。</td>
+</tr>
+<tr>
+<td><code>clinosim audit smoke</code></td>
+<td><code>-d, --cohort-dir DIR</code> (<strong>必須</strong>)</td>
+<td>高速な配管チェック。<code>silent_no_op</code> axis だけを実行。FAIL なら exit 1。</td>
+</tr>
+<tr>
+<td><code>clinosim audit list</code></td>
+<td>(なし)</td>
+<td>登録済み module と、各 module が宣言する check を一覧表示。</td>
+</tr>
+</tbody>
+</table>
 <p>AD-60 audit フレームワーク — 現在登録済みの per-module プラグインは
 6 つ (<code>antibiotic</code>、<code>document_chain</code>、<code>hai</code>、<code>imaging_chain</code>、
 <code>order_service_request</code>、<code>triage_chain</code>。最新の一覧は
@@ -3231,10 +3263,59 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <p>生成コホートを structural / clinical / locale の 3 軸でスコア化。
 <a href="../../eval.ja/"><code>../eval.ja.md</code></a> と
 <a href="../../eval-rules.ja/"><code>../eval-rules.ja.md</code></a> 参照。</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d, --cohort-dir DIR</code></td>
+<td><strong>必須</strong></td>
+<td>コホートのルートディレクトリ (<code>fhir_r4/</code> NDJSON を含む)、または Synthea の <code>fhir/</code> 出力ディレクトリ (自動検出し <code>&lt;cohort-dir&gt;/../synthea-normalized/</code> に正規化)</td>
+</tr>
+<tr>
+<td><code>--json PATH</code></td>
+<td>(未指定)</td>
+<td>JSON レポートを <code>PATH</code> に書く</td>
+</tr>
+<tr>
+<td><code>--md PATH</code></td>
+<td>(未指定)</td>
+<td>Markdown レポートを <code>PATH</code> に書く</td>
+</tr>
+<tr>
+<td><code>--country CODE</code></td>
+<td>検出した全国</td>
+<td>1 つの国のサブディレクトリに限定 (複数ならフラグを繰り返す)</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>off</td>
+<td>いずれかの axis に FAIL の check があれば exit 1 (default は常に exit 0)</td>
+</tr>
+<tr>
+<td><code>--only-axes LIST</code></td>
+<td>登録済み全 axis</td>
+<td>axis id のカンマ区切り (例 <code>clinical,locale</code>)。未知の id は即エラー</td>
+</tr>
+<tr>
+<td><code>--synthea-normalize DIR</code></td>
+<td><code>&lt;cohort-dir&gt;/../synthea-normalized/</code></td>
+<td><code>--cohort-dir</code> が Synthea 出力のとき、正規化レイアウトの書き出し先</td>
+</tr>
+</tbody>
+</table>
 <h2 id="clinosim-benchmark--p2-15-予測ベンチマークハーネス"><code>clinosim benchmark</code> — P2-15 予測ベンチマークハーネス<a class="headerlink" href="#clinosim-benchmark--p2-15-予測ベンチマークハーネス" title="Permanent link">&para;</a></h2>
 <p>下流 ML 予測ベンチマーク (AKI、sepsis)。
 <a href="../../benchmarks.ja/"><code>../benchmarks.ja.md</code></a> と
 <code>clinosim/benchmarks/README.ja.md</code> 参照。</p>
+<p><code>clinosim benchmark {sepsis,aki} --cif-dir DIR [--json]</code>: タスクは位置引数、
+<code>--cif-dir</code> (<strong>必須</strong>) は CIF のルートディレクトリ (<code>structural/patients/</code> を含む)、
+<code>--json</code> は人間向けの要約の代わりに機械可読な JSON を出力する。</p>
 <h2 id="典型的ワークフロー">典型的ワークフロー<a class="headerlink" href="#典型的ワークフロー" title="Permanent link">&para;</a></h2>
 <p><strong>ローカル template のみ実行 (LLM なし、決定的):</strong>
 <div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-o<span class="w"> </span>./output<span class="w"> </span>-p<span class="w"> </span><span class="m">5000</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--format<span class="w"> </span>fhir-r4

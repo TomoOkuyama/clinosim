@@ -2976,6 +2976,11 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <td>off</td>
 <td>(JP only) Permit legacy 5-digit JLAC10 OID output when the JP-CLINS package is not installed. Default is fail-loud (Issue #418) — <code>--country JP</code> requires the JP-CLINS package to emit eCS-compliant output.</td>
 </tr>
+<tr>
+<td><code>--decision-log [RULE_PREFIXES]</code></td>
+<td>off</td>
+<td>Write the per-patient decision log to <code>&lt;output&gt;/decisions.log</code>: one JSON object per rule decision with the patient, encounter, hospital day, whether the rule fired and why. Answers "why did my rule not fire?". Large (about 10^6 lines at p=10000) and changes no generated record. Optionally takes a comma-separated list of rule prefixes (for example <code>discharge.criterion,drug_safety.gate</code>) to keep a targeted run small.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="clinosim-narrate--stage-2-clinical-documents"><code>clinosim narrate</code> — Stage 2 (clinical documents)<a class="headerlink" href="#clinosim-narrate--stage-2-clinical-documents" title="Permanent link">&para;</a></h2>
@@ -2983,7 +2988,7 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <p><strong>Note</strong>: template-mode DocumentReferences are already produced
 automatically during Stage 1 by <code>TemplateNarrativePass</code>, so
 <code>clinosim simulate --format fhir-r4</code> yields a valid FHIR bundle
-with <code>docStatus="preliminary"</code> documents even without a separate
+with <code>docStatus="final"</code> documents even without a separate
 <code>narrate</code> step. Running <code>narrate</code> afterwards writes a new
 narrative version and (by default for the template provider)
 updates <code>current_version.txt</code> to point at it.</p>
@@ -3069,8 +3074,8 @@ report).</p>
 <h2 id="clinosim-export-fhir--stage-3-fhir-r4-ndjson"><code>clinosim export-fhir</code> — Stage 3 (FHIR R4 NDJSON)<a class="headerlink" href="#clinosim-export-fhir--stage-3-fhir-r4-ndjson" title="Permanent link">&para;</a></h2>
 <p>Reads an existing CIF directory and writes FHIR R4 Bulk Data NDJSON
 files. <code>DocumentReference</code> resources are emitted from
-<code>record.documents</code> (populated by Stage 1's <code>document_enricher</code> and
-promoted to <code>final</code> docStatus by the selected narrative version).</p>
+<code>record.documents</code> (populated by Stage 1's <code>document_enricher</code>; the
+selected narrative version supplies the text).</p>
 <table>
 <thead>
 <tr>
@@ -3279,7 +3284,7 @@ encounter YAML.</p>
 </table>
 <h2 id="clinosim-list-diseases"><code>clinosim list-diseases</code><a class="headerlink" href="#clinosim-list-diseases" title="Permanent link">&para;</a></h2>
 <p>Show all 36 inpatient disease protocols
-(<code>clinosim/modules/disease/reference_data/*.yaml</code>) + 52 ED /
+(<code>clinosim/modules/disease/reference_data/*.yaml</code>) + 47 ED /
 outpatient encounter conditions
 (<code>clinosim/modules/encounter/reference_data/*.yaml</code>).</p>
 <h2 id="clinosim-enumerate--exhaustive-debug-issue-345"><code>clinosim enumerate</code> — exhaustive debug (Issue #345)<a class="headerlink" href="#clinosim-enumerate--exhaustive-debug-issue-345" title="Permanent link">&para;</a></h2>
@@ -3461,6 +3466,33 @@ byte-diff does not apply. Exit 0 = pass, 1 = findings.</p>
 </tbody>
 </table>
 <h2 id="clinosim-audit--per-module-pr-gate"><code>clinosim audit</code> — per-Module PR gate<a class="headerlink" href="#clinosim-audit--per-module-pr-gate" title="Permanent link">&para;</a></h2>
+<p>Three subcommands:</p>
+<table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>Options</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim audit run</code></td>
+<td><code>-d, --cohort-dir DIR</code> (<strong>required</strong>); <code>--module NAME</code> (repeatable, default: every registered module); <code>--axis NAME</code> (repeatable, default: every axis); <code>--report PATH</code></td>
+<td>Run the audit over a generated cohort and print a Markdown report; <code>--report</code> also writes it to <code>PATH</code>. Exit 1 when the overall status is FAIL, 2 on an invalid <code>--module</code> / <code>--axis</code>.</td>
+</tr>
+<tr>
+<td><code>clinosim audit smoke</code></td>
+<td><code>-d, --cohort-dir DIR</code> (<strong>required</strong>)</td>
+<td>Fast plumbing check: runs only the <code>silent_no_op</code> axis. Exit 1 on FAIL.</td>
+</tr>
+<tr>
+<td><code>clinosim audit list</code></td>
+<td>(none)</td>
+<td>List the registered modules and the checks each one declares.</td>
+</tr>
+</tbody>
+</table>
 <p>AD-60 audit framework — six registered per-module plug-ins today
 (<code>antibiotic</code>, <code>document_chain</code>, <code>hai</code>, <code>imaging_chain</code>,
 <code>order_service_request</code>, <code>triage_chain</code>; <code>clinosim audit list</code> prints
@@ -3477,10 +3509,60 @@ for the workflow.</p>
 <h2 id="clinosim-eval--public-3-axis-evaluation"><code>clinosim eval</code> — public 3-axis evaluation<a class="headerlink" href="#clinosim-eval--public-3-axis-evaluation" title="Permanent link">&para;</a></h2>
 <p>Score any generated cohort on structural / clinical / locale axes.
 See <a href="../../eval/"><code>../eval.md</code></a> and <a href="../../eval-rules/"><code>../eval-rules.md</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d, --cohort-dir DIR</code></td>
+<td><strong>required</strong></td>
+<td>Cohort root directory (contains <code>fhir_r4/</code> NDJSON), or a Synthea <code>fhir/</code> output directory (auto-detected and normalized under <code>&lt;cohort-dir&gt;/../synthea-normalized/</code>)</td>
+</tr>
+<tr>
+<td><code>--json PATH</code></td>
+<td>(unset)</td>
+<td>Write the JSON report to <code>PATH</code></td>
+</tr>
+<tr>
+<td><code>--md PATH</code></td>
+<td>(unset)</td>
+<td>Write the Markdown report to <code>PATH</code></td>
+</tr>
+<tr>
+<td><code>--country CODE</code></td>
+<td>all discovered</td>
+<td>Limit to one country subdirectory (repeat the flag for several)</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>off</td>
+<td>Exit 1 if any axis has a FAIL check (default: exit 0 regardless)</td>
+</tr>
+<tr>
+<td><code>--only-axes LIST</code></td>
+<td>all registered axes</td>
+<td>Comma-separated axis ids (for example <code>clinical,locale</code>); an unknown id fails fast</td>
+</tr>
+<tr>
+<td><code>--synthea-normalize DIR</code></td>
+<td><code>&lt;cohort-dir&gt;/../synthea-normalized/</code></td>
+<td>Where to write the normalized layout when <code>--cohort-dir</code> is Synthea output</td>
+</tr>
+</tbody>
+</table>
 <h2 id="clinosim-benchmark--p2-15-prediction-benchmark-harness"><code>clinosim benchmark</code> — P2-15 prediction benchmark harness<a class="headerlink" href="#clinosim-benchmark--p2-15-prediction-benchmark-harness" title="Permanent link">&para;</a></h2>
 <p>Downstream ML prediction benchmarks (AKI, sepsis). See
 <a href="../../benchmarks/"><code>../benchmarks.md</code></a> and
 <code>clinosim/benchmarks/README.md</code>.</p>
+<p><code>clinosim benchmark {sepsis,aki} --cif-dir DIR [--json]</code>: the task is a
+positional argument, <code>--cif-dir</code> (<strong>required</strong>) is the CIF root directory
+(contains <code>structural/patients/</code>), and <code>--json</code> prints machine-readable
+JSON instead of the human-readable summary.</p>
 <h2 id="typical-workflows">Typical workflows<a class="headerlink" href="#typical-workflows" title="Permanent link">&para;</a></h2>
 <p><strong>Local template-only run (no LLM, deterministic):</strong>
 <div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-o<span class="w"> </span>./output<span class="w"> </span>-p<span class="w"> </span><span class="m">5000</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--format<span class="w"> </span>fhir-r4

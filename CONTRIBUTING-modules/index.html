@@ -2298,10 +2298,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#resolve-display-via-lookup-ad-30" class="md-nav__link">
+  <a href="#resolve-display-via-display-ad-30" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Resolve display via lookup() (AD-30)
+        Resolve display via display() (AD-30)
       
     </span>
   </a>
@@ -3552,10 +3552,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#resolve-display-via-lookup-ad-30" class="md-nav__link">
+  <a href="#resolve-display-via-display-ad-30" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Resolve display via lookup() (AD-30)
+        Resolve display via display() (AD-30)
       
     </span>
   </a>
@@ -3803,7 +3803,7 @@ on <strong>HOW-TO</strong>.</p>
 1-3 = reference YAML, loader, CIF-generation module). <strong>To add or
 extend a FHIR builder (Layer 4 = <code>fhir_r4/&lt;domain&gt;/*.py</code>)</strong>, see
 <a href="../design-guides/fhir-data-generation-logic/"><code>docs/design-guides/fhir-data-generation-logic.md</code></a>
-(BundleContext / code_lookup / multilingual display / identifier-
+(BundleContext / display() / multilingual display / identifier-
 system conventions / register_bundle_builder).</p>
 <p><strong>When creating a new module</strong>: start by copying
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/TEMPLATE_MODULE_README.md"><code>.github/TEMPLATE_MODULE_README.md</code></a>.
@@ -3822,7 +3822,7 @@ vs. 3-axis DQR" section below. For the whole reading order, see
 - Code systems: <code>clinosim/codes/</code>
 - Locale data: <code>clinosim/locale/</code></p>
 <h2 id="first-adrs-to-read-curated-full-set-in-docsarchitecture">First ADRs to read (curated; full set in <code>docs/architecture/</code>)<a class="headerlink" href="#first-adrs-to-read-curated-full-set-in-docsarchitecture" title="Permanent link">&para;</a></h2>
-<p>The ADRs (AD-1 through AD-71) live under
+<p>The ADRs (AD-1 through AD-74) live under
 <a href="../architecture/"><code>docs/architecture/</code></a> — summary tables in
 <code>design-principles.md</code> and <code>architecture-notes.md</code>, full per-ADR
 sections in <code>adr-history.md</code> (<code>DESIGN.md</code> is a landing pointer to
@@ -3849,7 +3849,7 @@ them). A new module author should grasp these 9 first:</p>
 </tr>
 <tr>
 <td>AD-30</td>
-<td>Code is the truth: CIF holds codes only; display text is resolved at output time via <code>code_lookup()</code>.</td>
+<td>Code is the truth: CIF holds codes only; display text is resolved at output time via <code>display()</code>.</td>
 </tr>
 <tr>
 <td>AD-55</td>
@@ -3938,8 +3938,8 @@ leans No, it is an <strong>opt-in Module</strong>.</p>
 </ol>
 <p>Conversely, an <strong>opt-in Module</strong> if any of these apply:</p>
 <ul>
-<li>Scoped to a single theme (<code>identity</code> = residence / insurance
-  number, <code>immunization</code> = vaccination).</li>
+<li>Scoped to a single theme (<code>health_checkup</code> = health-check
+  results, <code>immunization</code> = vaccination).</li>
 <li>Only meaningful in a specific country (JP insurance numbers, etc.)
   or a user might reasonably want to turn it off.</li>
 <li>Can be written into <code>CIFPatientRecord.extensions[&lt;module&gt;]</code> without
@@ -4531,17 +4531,28 @@ values come from the single <code>BASELINE_LAB_NORMALS</code> constant in
 <code>observation/engine.py</code>; do not define per-venue copies.</p>
 </blockquote>
 <h3 id="sub-seed-derivation-rules-the-exact-pattern-to-copy">Sub-seed derivation rules (the exact pattern to copy)<a class="headerlink" href="#sub-seed-derivation-rules-the-exact-pattern-to-copy" title="Permanent link">&para;</a></h3>
-<p>Each enricher / module <strong>derives its own sub-stream from the master
-seed</strong> and never touches the main random stream. The derivation
-formula is centralised in
-<code>clinosim/seeding.py:derive_sub_seed(master, module_offset, key)</code>
-(AD-16 / AD-59).</p>
-<div class="highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.seeding</span><span class="w"> </span><span class="kn">import</span> <span class="n">ENRICHER_SEED_OFFSETS</span><span class="p">,</span> <span class="n">derive_sub_seed</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># a fresh Generator per patient / encounter</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="n">derive_sub_seed</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">master_seed</span><span class="p">,</span> <span class="n">ENRICHER_SEED_OFFSETS</span><span class="p">[</span><span class="s2">"my_module"</span><span class="p">],</span> <span class="n">patient_id</span><span class="p">)</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="p">)</span>
+<p>Determinism means one thing: the same options (seed, population,
+dates, country, knobs) give the same data on any machine (AD-74,
+<code>docs/design-guides/determinism-and-rng-spec.md</code>). New randomness draws
+from the generator already in scope (the cohort, person or stay stream),
+created through <code>clinosim.determinism.default_rng</code>. Do not add a new
+named per-feature seed function, an <code>rng_isolated</code> flag or a draw made
+and discarded to keep a stream the same length. A change that moves the
+data of other patients is allowed; the pull request says which outputs
+moved and why.</p>
+<p>The one derivation that stays is the <strong>enricher sub-stream</strong> (AD-16;
+the "per-order isolation" rationale of AD-59 is superseded by AD-74): an
+enricher that runs after the stay and enriches one entity builds its
+generator from the master seed, keyed by that entity, so it needs no
+shared cursor. The formula is centralised in
+<code>clinosim/seeding.py:derive_sub_seed(master, module_offset, key)</code>.</p>
+<div class="highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim</span><span class="w"> </span><span class="kn">import</span> <span class="n">determinism</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.seeding</span><span class="w"> </span><span class="kn">import</span> <span class="n">ENRICHER_SEED_OFFSETS</span><span class="p">,</span> <span class="n">derive_sub_seed</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># a fresh Generator per patient / encounter</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">rng</span> <span class="o">=</span> <span class="n">determinism</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="n">derive_sub_seed</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">master_seed</span><span class="p">,</span> <span class="n">ENRICHER_SEED_OFFSETS</span><span class="p">[</span><span class="s2">"my_module"</span><span class="p">],</span> <span class="n">patient_id</span><span class="p">)</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="p">)</span>
 </span></code></pre></div>
 <p><code>key</code> must always mix in a <strong>per-entity unique key</strong> such as
 patient_id / household_id / encounter_id (DET-3: the identity module
@@ -4644,8 +4655,19 @@ decision flow entirely.</p>
 </span></code></pre></div>
 <hr />
 <h2 id="using-the-extension-points">Using the extension points<a class="headerlink" href="#using-the-extension-points" title="Permanent link">&para;</a></h2>
-<p><strong>All three registries extend by registration only — never edit the
-core dispatch.</strong></p>
+<p><strong>The three registries below extend by registration only — never edit
+the core dispatch.</strong> Inside the stay (AD-72) there are two more extension
+points, both plain lists in <code>clinosim/modules/clinical_course/</code> that you
+extend by adding one function and one entry, without editing
+<code>clinosim/simulator/</code>: the complication action handlers
+(<code>COMPLICATION_ACTION_HANDLERS</code> in <code>complication_handlers/__init__.py</code>,
+each a <code>ComplicationActionHandler(kind, order, applies, run)</code> that runs
+in <code>order</code>) and the discharge criteria (<code>DISCHARGE_CRITERIA</code> in
+<code>discharge_criteria.py</code>, each a <code>DischargeCriterion(name, blocks_release,
+keeps_at_ceiling)</code>). See
+<a href="../recipes/complication/"><code>recipes/complication.md</code></a> and AD-72 in
+<a href="../architecture/adr-history/"><code>architecture/adr-history.md</code></a>. Every
+other in-stay step stays a fixed-order call in its owner module.</p>
 <h3 id="a-add-a-fhir-resource-register_bundle_builder-ad-56">A. Add a FHIR resource (<code>register_bundle_builder</code>, AD-56)<a class="headerlink" href="#a-add-a-fhir-resource-register_bundle_builder-ad-56" title="Permanent link">&para;</a></h3>
 <p>Do not edit <code>_build_bundle()</code>. A builder is a pure function
 <code>(ctx: BundleContext) -&gt; list[dict]</code> that returns raw resources (do
@@ -4803,16 +4825,22 @@ registers its <code>Enricher</code> with <code>register_enricher</code>, all imp
   Terminology has moved into <code>codes/</code> (CODES-2). <strong>Do not put
   display text in locale.</strong></li>
 </ul>
-<h3 id="resolve-display-via-lookup-ad-30">Resolve display via <code>lookup()</code> (AD-30)<a class="headerlink" href="#resolve-display-via-lookup-ad-30" title="Permanent link">&para;</a></h3>
+<h3 id="resolve-display-via-display-ad-30">Resolve display via <code>display()</code> (AD-30)<a class="headerlink" href="#resolve-display-via-display-ad-30" title="Permanent link">&para;</a></h3>
 <p>CIF holds <strong>codes only</strong>. Display is resolved at output time.</p>
-<div class="highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">lookup</span> <span class="k">as</span> <span class="n">code_lookup</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">name</span> <span class="o">=</span> <span class="n">code_lookup</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"I50.9"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>  <span class="c1"># returns code itself / EN fallback on miss</span>
+<div class="highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">name</span> <span class="o">=</span> <span class="n">display</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"I50.9"</span><span class="p">,</span> <span class="n">lang</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"&lt;explicit fallback&gt;"</span>  <span class="c1"># None on a miss</span>
 </span></code></pre></div>
+<p><code>display()</code> returns the text in the requested language, then English, and
+<code>None</code> when the code is not registered. It never returns the code itself;
+the caller chooses the fallback (code-mapping spec §4.1, §6.2, §9).
+<code>lookup()</code> returns <code>""</code> on a miss and is not used in new code.</p>
 <blockquote>
 <p><strong>Anti-pattern:</strong> do not create a hand-maintained display dict
-(code → name). Resolve names at output time with
-<code>code_lookup(system, code, lang)</code>, as <code>csv_adapter.py</code> does for
-<code>admission_diagnosis_name</code>.</p>
+(code → name), and do not show the code as its own display. Resolve
+names at output time with <code>display(system, code, lang)</code> plus an
+explicit fallback (see
+<a href="../design-guides/code-mapping-and-localization-spec/"><code>code-mapping-and-localization-spec.md</code></a>
+§4.1 and §9).</p>
 </blockquote>
 <h3 id="resolve-uri-via-get_system_uri">Resolve URI via <code>get_system_uri()</code><a class="headerlink" href="#resolve-uri-via-get_system_uri" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_system_uri</span>
@@ -5020,7 +5048,7 @@ pass structural / narrative CIF separation is
 </span></code></pre></div></p>
 </li>
 <li>
-<p><strong>Fix</strong> in code: trace from the thin <code>_build_hpi</code> / <code>_build_physical_examination</code> delegator in <code>clinosim/modules/document/narrative/template_generator.py</code> into its backing section builder under <code>clinosim/modules/document/narrative/renderers/section_builders/</code> (e.g. <code>hpi.py::_build_hpi_core</code>, <code>chief_complaint.py</code>, <code>assessment_and_plan.py</code>). Post-C1a-s split, <code>template_generator.py</code> is a thin façade and the real body lives in the per-section builder files.</p>
+<p><strong>Fix</strong> in code: find the section's builder (a free function registered with <code>@section("&lt;name&gt;")</code>) under <code>clinosim/modules/document/narrative/renderers/section_builders/</code> (e.g. <code>hpi.py::build_hpi</code>, <code>chief_complaint.py</code>, <code>assessment_and_plan.py</code>). <code>template_generator.py</code> is a thin façade and has no per-section delegators; the real body lives in the per-section builder files (<a href="../architecture/post-c-refactor-split/"><code>post-c-refactor-split.md</code></a> §2).</p>
 </li>
 <li>Locate the <code>build_&lt;section&gt;(generator, ctx)</code> free function in the appropriate <code>renderers/section_builders/&lt;section&gt;.py</code></li>
 <li>Check <code>_pick_localized(tmpl, key, lang)</code> call is routing to <code>en</code> field for US language</li>
@@ -5124,7 +5152,7 @@ pass structural / narrative CIF separation is
 <p><strong>Do</strong>
 - Engines are pure functions; context is passed as arguments
   (<code>observation/engine.py</code> is the reference).
-- Types live in <code>clinosim/types/</code>; display via <code>code_lookup()</code>; URI
+- Types live in <code>clinosim/types/</code>; display via <code>display()</code>; URI
   via <code>get_system_uri()</code>.
 - Country decisions via <code>is_jp()</code>; display language via
   <code>lang_for()</code>; country → code-system selection via

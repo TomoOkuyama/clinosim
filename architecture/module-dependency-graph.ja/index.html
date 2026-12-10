@@ -2523,6 +2523,8 @@
 <p>詳細は各モジュールの <code>clinosim/modules/&lt;module&gt;/README.md</code> 参照。</p>
 <h2 id="import-グラフ">import グラフ<a class="headerlink" href="#import-グラフ" title="Permanent link">&para;</a></h2>
 <p>モジュールは、基盤パッケージと、README の <code>## 依存</code> 節 (英語版は <code>## Dependencies</code>) が名指しするモジュールの公開名を import してよい (設計規則: 層 1 は層 0 と宣言したモジュールを import する)。表は各モジュールが import する他のモジュールを、モジュールレベルの import と、関数内の import (遅延 import。循環 import の回避や YAML 読み込みの遅延に使う) に分けて示す。<code>clinosim/modules/</code> の import 文から <code>python -m tests.unit.module_edges --markdown</code> で生成した (境界 ratchet と同じ走査。<code>modules/_shared</code> と基盤パッケージは除く。<code>python -m tests.unit.module_edges --tree</code> は基盤パッケージとそれ以外の <code>clinosim</code> パッケージも加える)。<code>tests/unit/docs/test_module_dependencies_declared.py</code> は、モジュールが README (英語版・日本語版) に載っていないモジュールを import すると失敗するので、各 <code>## 依存</code> 節はこの表と一致し続ける。</p>
+<!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
+
 <table>
 <thead>
 <tr>
@@ -2549,8 +2551,8 @@
 </tr>
 <tr>
 <td><code>clinical_course</code></td>
-<td><code>disease</code>, <code>order</code>, <code>physiology</code></td>
-<td>—</td>
+<td><code>critical_care</code>, <code>disease</code>, <code>drug_safety</code>, <code>observation</code>, <code>order</code>, <code>physiology</code>, <code>renal</code></td>
+<td><code>prophylaxis</code></td>
 </tr>
 <tr>
 <td><code>code_status</code></td>
@@ -2559,12 +2561,12 @@
 </tr>
 <tr>
 <td><code>critical_care</code></td>
-<td><code>physiology</code></td>
+<td><code>disease</code>, <code>observation</code>, <code>physiology</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>device</code></td>
-<td>—</td>
+<td><code>clinical_course</code>, <code>physiology</code></td>
 <td><code>critical_care</code></td>
 </tr>
 <tr>
@@ -2574,8 +2576,8 @@
 </tr>
 <tr>
 <td><code>disease</code></td>
-<td>—</td>
-<td><code>clinical_course</code>, <code>order</code>, <code>physiology</code></td>
+<td><code>clinical_course</code>, <code>order</code></td>
+<td><code>physiology</code>, <code>renal</code></td>
 </tr>
 <tr>
 <td><code>document</code></td>
@@ -2605,7 +2607,7 @@
 <tr>
 <td><code>hai</code></td>
 <td><code>antibiotic</code>, <code>observation</code>, <code>physiology</code></td>
-<td><code>device</code></td>
+<td><code>clinical_course</code>, <code>device</code></td>
 </tr>
 <tr>
 <td><code>health_checkup</code></td>
@@ -2625,7 +2627,7 @@
 <tr>
 <td><code>imaging</code></td>
 <td><code>output</code></td>
-<td><code>disease</code>, <code>document</code></td>
+<td><code>clinical_course</code>, <code>disease</code>, <code>document</code></td>
 </tr>
 <tr>
 <td><code>immunization</code></td>
@@ -2635,12 +2637,12 @@
 <tr>
 <td><code>llm_service</code></td>
 <td>—</td>
-<td>—</td>
+<td><code>document</code></td>
 </tr>
 <tr>
 <td><code>longitudinal</code></td>
 <td>—</td>
-<td><code>drug_safety</code>, <code>observation</code>, <code>patient</code>, <code>physiology</code>, <code>population</code></td>
+<td><code>drug_safety</code>, <code>observation</code>, <code>patient</code>, <code>physiology</code>, <code>population</code>, <code>renal</code></td>
 </tr>
 <tr>
 <td><code>metabolic</code></td>
@@ -2649,7 +2651,7 @@
 </tr>
 <tr>
 <td><code>monitoring</code></td>
-<td><code>observation</code></td>
+<td><code>observation</code>, <code>patient</code></td>
 <td><code>physiology</code></td>
 </tr>
 <tr>
@@ -2669,18 +2671,18 @@
 </tr>
 <tr>
 <td><code>order</code></td>
-<td><code>facility</code>, <code>imaging</code>, <code>observation</code>, <code>output</code></td>
-<td><code>disease</code>, <code>drug_safety</code>, <code>population</code>, <code>staff</code></td>
+<td><code>drug_safety</code>, <code>facility</code>, <code>imaging</code>, <code>observation</code>, <code>output</code>, <code>renal</code>, <code>staff</code></td>
+<td><code>disease</code>, <code>population</code></td>
 </tr>
 <tr>
 <td><code>output</code></td>
-<td><code>allergy</code>, <code>clinical_course</code>, <code>code_status</code>, <code>diagnosis</code>, <code>disease</code>, <code>document</code>, <code>identity</code>, <code>imaging</code>, <code>immunization</code>, <code>newborn</code>, <code>observation</code>, <code>order</code>, <code>pediatric</code>, <code>population</code>, <code>resuscitation</code>, <code>sdoh</code>, <code>staff</code>, <code>triage</code></td>
+<td><code>allergy</code>, <code>clinical_course</code>, <code>code_status</code>, <code>diagnosis</code>, <code>disease</code>, <code>document</code>, <code>identity</code>, <code>imaging</code>, <code>immunization</code>, <code>newborn</code>, <code>observation</code>, <code>order</code>, <code>patient</code>, <code>pediatric</code>, <code>population</code>, <code>sdoh</code>, <code>staff</code>, <code>triage</code></td>
 <td><code>encounter</code></td>
 </tr>
 <tr>
 <td><code>patient</code></td>
 <td><code>population</code></td>
-<td><code>drug_safety</code>, <code>longitudinal</code>, <code>observation</code></td>
+<td><code>disease</code>, <code>drug_safety</code>, <code>longitudinal</code>, <code>observation</code></td>
 </tr>
 <tr>
 <td><code>pediatric</code></td>
@@ -2689,13 +2691,13 @@
 </tr>
 <tr>
 <td><code>physiology</code></td>
-<td><code>observation</code></td>
+<td><code>observation</code>, <code>order</code></td>
 <td><code>longitudinal</code></td>
 </tr>
 <tr>
 <td><code>population</code></td>
-<td><code>allergy</code>, <code>disease</code>, <code>immunization</code></td>
-<td><code>encounter</code>, <code>identity</code>, <code>longitudinal</code>, <code>pediatric</code></td>
+<td><code>allergy</code>, <code>disease</code>, <code>encounter</code>, <code>immunization</code></td>
+<td><code>identity</code>, <code>longitudinal</code>, <code>pediatric</code></td>
 </tr>
 <tr>
 <td><code>procedure</code></td>
@@ -2704,13 +2706,13 @@
 </tr>
 <tr>
 <td><code>prophylaxis</code></td>
-<td><code>observation</code></td>
-<td><code>drug_safety</code>, <code>order</code>, <code>population</code>, <code>renal</code></td>
+<td><code>order</code></td>
+<td><code>drug_safety</code>, <code>population</code>, <code>renal</code></td>
 </tr>
 <tr>
 <td><code>renal</code></td>
-<td>—</td>
-<td><code>drug_safety</code>, <code>population</code></td>
+<td><code>observation</code>, <code>order</code>, <code>procedure</code></td>
+<td><code>drug_safety</code>, <code>physiology</code>, <code>population</code></td>
 </tr>
 <tr>
 <td><code>resuscitation</code></td>
@@ -2739,6 +2741,8 @@
 </tr>
 </tbody>
 </table>
+<!-- END GENERATED: python -m tests.unit.module_edges --markdown -->
+
 <h2 id="検査される-import-の境界">検査される import の境界<a class="headerlink" href="#検査される-import-の境界" title="Permanent link">&para;</a></h2>
 <p>実際の import グラフは 6 つの規則で保たれる。規則と例外は
 <a href="../../design-guides/implementation-rules.ja/#21-モジュール境界">実装ルール §2.1</a>

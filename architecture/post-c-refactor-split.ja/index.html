@@ -2869,6 +2869,16 @@ context を渡して builder を呼ぶ。未登録の section には汎用 fallb
 <td><code>ForwardContext</code>、<code>EventQueue</code>、<code>run_forward_loop</code></td>
 <td>#2169</td>
 </tr>
+<tr>
+<td><code>clinosim/simulator/phases/_preoperative.py</code></td>
+<td><code>preoperative_visit_day</code>、<code>elective_admission_day</code>、<code>dispatch_preoperative_visit</code></td>
+<td>#4681</td>
+</tr>
+<tr>
+<td><code>clinosim/simulator/phases/_wound_followup.py</code></td>
+<td><code>WoundFollowup</code>、<code>schedule_wound_followup</code>、<code>dispatch_wound_followup</code></td>
+<td>#4682</td>
+</tr>
 </tbody>
 </table>
 <p>Issue #2169 以降、4 つの phase はループ後の runner ではない。各 phase は

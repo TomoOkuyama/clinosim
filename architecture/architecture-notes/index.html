@@ -3175,7 +3175,7 @@ issues:</p>
 single source of truth for clinical code systems.</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim/codes/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── __init__.py          # public API
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── loader.py            # lookup() with language fallback
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── loader.py            # display() / lookup() with language fallback
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── README.md            # module documentation
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>└── data/
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    ├── icd-10-cm.yaml   # 224 codes, all with EN, most with JA
@@ -3210,7 +3210,9 @@ single source of truth for clinical code systems.</p>
 <li>
 <p><strong>English-first</strong>: Every code MUST have an <code>en</code> field. Other languages are optional
    translation attributes. The loader falls back to English if a requested language
-   is missing, then to the code itself.</p>
+   is missing; a code that is not registered has no display (<code>display()</code> returns
+   <code>None</code>, <code>lookup()</code> returns <code>""</code>), and the caller chooses an explicit fallback
+   (code-mapping spec §6.2). The code itself is never used as its display.</p>
 </li>
 <li>
 <p><strong>Authoritative sources</strong>: Code values and English text follow official definitions
@@ -3223,10 +3225,10 @@ single source of truth for clinical code systems.</p>
 </li>
 <li>
 <p><strong>Single lookup API</strong>:
-   <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">lookup</span><span class="p">,</span> <span class="n">get_system_uri</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">lookup</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>  <span class="c1"># → "Acute tubulo-interstitial nephritis"</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">lookup</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"ja"</span><span class="p">)</span>  <span class="c1"># → "急性腎盂腎炎"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">get_system_uri</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">)</span>           <span class="c1"># → "http://loinc.org"</span>
+   <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">get_system_uri</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">display</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>  <span class="c1"># → "Acute tubulo-interstitial nephritis"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">display</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"N10"</span><span class="p">,</span> <span class="s2">"ja"</span><span class="p">)</span>  <span class="c1"># → "急性腎盂腎炎"</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">get_system_uri</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">)</span>            <span class="c1"># → "http://loinc.org"</span>
 </span></code></pre></div></p>
 </li>
 </ol>
@@ -3249,7 +3251,7 @@ single source of truth for clinical code systems.</p>
 </span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">discharge_diagnosis_system</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"icd-10-cm"</span>   <span class="c1"># ← added</span>
 </span></code></pre></div>
 <p><code>ChronicCondition.name</code> was similarly removed. Display text is now resolved by output
-adapters (FHIR, CSV, narrative) calling <code>clinosim.codes.lookup()</code> at output time.</p>
+adapters (FHIR, CSV, narrative) calling <code>clinosim.codes.display()</code> at output time.</p>
 <h3 id="locale-module-after-migration">Locale module after migration<a class="headerlink" href="#locale-module-after-migration" title="Permanent link">&para;</a></h3>
 <p><code>clinosim/locale/</code> now contains only <strong>culture/country-dependent</strong> data:</p>
 <ul>
