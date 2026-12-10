@@ -86,6 +86,20 @@ the shared rule.
   discharge-medication reason / narrow-target dose defaults
   ([`antibiotic/_narrow_dose_defaults.py`](../../../antibiotic/_narrow_dose_defaults.py)).
 
+**Dose not given** (Issue #4761): a `MedicationAdministration` that is
+`on-hold` (CIF `held`) or `not-done` (CIF `refused`) states why in
+`statusReason[0].text` (R4 `statusReason`, 0..*, CodeableConcept, example
+binding to the SNOMED CT reason-medication-not-given codes; neither JP Core
+`JP_MedicationAdministration` nor any US profile constrains it). A held dose
+carries its CIF `hold_reason` through `hold_reason_display` (any reason in
+`locale/shared/medication_hold_reasons.yaml` in the output language, English
+where a language has no text; a measured value such as `K 6.1 mmol/L` or a
+reason with no table entry is shown as stored, never a key). A refused dose
+carries `refusal_reason` when the CIF has one, else
+`medication_administration_fhir.refused_dose` ("the patient refused the
+dose", which is what the status records); no cause of a refusal is modelled,
+so none is invented. No reason is stated for a held dose whose CIF has none.
+
 ### Chemotherapy cycle MR + MAR (v0.5 → v0.6.0)
 
 For every `chemo_visit` LifeEvent, [`order`](../../../order/README.md)
