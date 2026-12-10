@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import threading
 from abc import ABC, abstractmethod
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -168,6 +169,45 @@ def _record_names_by_head(structural_dir: str, mtime_ns: int) -> dict[str, tuple
     return {head: tuple(names) for head, names in grouped.items()}
 
 
+class _PatientRecordCache:
+    """Parsed structural records of the patients a narrative pass is walking.
+
+    One entry per ``(structural_dir, ENC-<patient_id> head)`` holding every
+    record file of that patient as ``(file name, parsed dict)``. The pass walks
+    the files in name order, so a patient's records are requested one after
+    the other: only the most recent ``max_patients`` patients are kept (memory
+    stays bounded by a few patients, never the cohort). Issue #4755.
+
+    The parsed dicts are shared between callers and must be treated as
+    read-only. Created per pass (``run``), so a record rewritten between two
+    passes is read afresh.
+    """
+
+    def __init__(self, max_patients: int = 16) -> None:
+        self._max = max_patients
+        self._entries: dict[tuple[str, str], list[tuple[str, dict[str, Any]]]] = {}
+        self._lock = threading.Lock()
+
+    def records(self, structural_dir: str, head: str, names: tuple[str, ...]) -> list[tuple[str, dict[str, Any]]]:
+        key = (structural_dir, head)
+        with self._lock:
+            found = self._entries.get(key)
+            if found is None:
+                found = []
+                for name in names:
+                    try:
+                        with open(os.path.join(structural_dir, name), encoding="utf-8") as f:
+                            parsed = json.load(f)
+                    except (OSError, ValueError):
+                        continue
+                    if isinstance(parsed, dict):
+                        found.append((name, parsed))
+                while len(self._entries) >= self._max:
+                    del self._entries[next(iter(self._entries))]
+                self._entries[key] = found
+            return found
+
+
 class NarrativePass(ABC):
     """Stage 2 base class: read structural CIF → write narrative-tree CIF.
 
@@ -291,6 +331,10 @@ class NarrativePass(ABC):
             (spec, language) for spec in specs for language in self._languages_for_spec(spec)
         ]
 
+        # Issue #4755: a patient's record files are parsed once per pass, not
+        # once per document context.
+        record_cache = _PatientRecordCache()
+
         def _run_patient(
             pf: str,
             specs_x_lang_subset: list[tuple[DocumentTypeSpec, str]] | None = None,
@@ -330,7 +374,7 @@ class NarrativePass(ABC):
                 # encounters, read once per patient and only for a document
                 # that cites a stage.
                 if not prior_labs:
-                    prior_labs.append(self._patient_prior_labs(structural_dir, pf))
+                    prior_labs.append(self._patient_prior_labs(structural_dir, pf, record_cache))
                 return prior_labs[0]
 
             prior_procedures: list[list[Any]] = []
@@ -341,7 +385,7 @@ class NarrativePass(ABC):
                 # patient and only for the operative note.
                 if not prior_procedures:
                     found = list(patient_dict.get("procedures") or [])
-                    for other in self._patient_record_files(structural_dir, pf):
+                    for other in self._patient_record_files(structural_dir, pf, record_cache):
                         found.extend(other.get("procedures") or [])
                     prior_procedures.append(found)
                 return prior_procedures[0]
@@ -352,7 +396,9 @@ class NarrativePass(ABC):
                 # Issue #3407: the patient's other encounters, read once per
                 # patient and only for the outpatient SOAP note.
                 if not interval_encounters:
-                    interval_encounters.append(self._patient_other_encounters(structural_dir, pf, patient_dict))
+                    interval_encounters.append(
+                        self._patient_other_encounters(structural_dir, pf, patient_dict, record_cache)
+                    )
                 return interval_encounters[0]
 
             for spec, language in iter_specs_x_lang:
@@ -742,7 +788,9 @@ class NarrativePass(ABC):
         return ctx
 
     @staticmethod
-    def _patient_record_files(structural_dir: str, own_file: str) -> list[dict[str, Any]]:
+    def _patient_record_files(
+        structural_dir: str, own_file: str, cache: _PatientRecordCache | None = None
+    ) -> list[dict[str, Any]]:
         """The patient's other structural records (own file excluded).
 
         Files are named ``ENC-<patient_id>-<first encounter>.json``. The
@@ -750,21 +798,19 @@ class NarrativePass(ABC):
         shape match, so ``ENC-POP-000053-BABY-...`` (the newborn, whose id
         is ``POP-000053-BABY``) is not the mother's record. A record whose
         own ``patient.patient_id`` differs is skipped as well. Issue #3446.
+
+        With a ``cache`` (one per pass) the patient's files are parsed once
+        and the returned dicts are shared: do not mutate them. Issue #4755.
         """
         stem = own_file[: -len(".json")] if own_file.endswith(".json") else own_file
         head = stem.rsplit("-", 1)[0]
         patient_id = head[len("ENC-") :] if head.startswith("ENC-") else head
-        records: list[dict[str, Any]] = []
         names = _record_names_by_head(structural_dir, os.stat(structural_dir).st_mtime_ns).get(head, ())
-        for name in names:
+        if cache is None:
+            cache = _PatientRecordCache(max_patients=1)
+        records: list[dict[str, Any]] = []
+        for name, other in cache.records(structural_dir, head, names):
             if name == own_file:
-                continue
-            try:
-                with open(os.path.join(structural_dir, name), encoding="utf-8") as f:
-                    other = json.load(f)
-            except (OSError, ValueError):
-                continue
-            if not isinstance(other, dict):
                 continue
             recorded = (other.get("patient") or {}).get("patient_id")
             if recorded and recorded != patient_id:
@@ -772,17 +818,22 @@ class NarrativePass(ABC):
             records.append(other)
         return records
 
-    def _patient_prior_labs(self, structural_dir: str, own_file: str) -> list[Any]:
+    def _patient_prior_labs(
+        self, structural_dir: str, own_file: str, cache: _PatientRecordCache | None = None
+    ) -> list[Any]:
         """The lab results (country reporting unit) of the patient's other
         structural records. Issues #3273, #3446."""
         labs: list[Any] = []
-        for other in self._patient_record_files(structural_dir, own_file):
+        for other in self._patient_record_files(structural_dir, own_file, cache):
             labs.extend(other.get("lab_results") or [])
         return list(reported_lab_results(labs, self.country))
 
     @staticmethod
     def _patient_other_encounters(
-        structural_dir: str, own_file: str, own_record: dict[str, Any] | None = None
+        structural_dir: str,
+        own_file: str,
+        own_record: dict[str, Any] | None = None,
+        cache: _PatientRecordCache | None = None,
     ) -> list[dict[str, Any]]:
         """The encounters of the patient's other structural records, and the
         ones appended to ``own_record`` besides its first (the immunization
@@ -791,7 +842,7 @@ class NarrativePass(ABC):
         the list is read). Issues #3407, #3446, #3465."""
         from clinosim.modules.document.narrative._interval_events import other_encounters
 
-        records = NarrativePass._patient_record_files(structural_dir, own_file)
+        records = NarrativePass._patient_record_files(structural_dir, own_file, cache)
         if own_record is not None:
             records.append(own_record)
         return other_encounters(records)
