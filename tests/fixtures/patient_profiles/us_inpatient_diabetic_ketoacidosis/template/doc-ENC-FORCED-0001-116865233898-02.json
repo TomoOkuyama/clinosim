@@ -42,9 +42,9 @@
     "sections": {
       "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 1. Notable labs (past 24 h): pH 7.04 [critical], glucose 776 mg/dL [critical], lactate 9.4 mmol/L [H], BUN 35.0 mg/dL [H], HCO3 5.3 mmol/L [L], PaO2 103.9 mmHg [H], +3 other abnormal.",
       "objective": "BP 79/66 mmHg, HR 142 bpm, RR 25 /min, SpO2 100% (RA), T 36.9°C",
-      "plan": "Continue current medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Procedures today: Central venous catheter insertion. Planned later today: Urinary catheter insertion.",
+      "plan": "Continue current medications: Insulin, Regular, Human, Normal Saline. Held: Potassium Chloride (K 5.0 mmol/L). Procedures today: Central venous catheter insertion. Planned later today: Urinary catheter insertion.",
       "subjective": "Hospital day 1. No new subjective complaints."
     },
-    "text": "S: Hospital day 1. No new subjective complaints.\nO: BP 79/66 mmHg, HR 142 bpm, RR 25 /min, SpO2 100% (RA), T 36.9°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 1. Notable labs (past 24 h): pH 7.04 [critical], glucose 776 mg/dL [critical], lactate 9.4 mmol/L [H], BUN 35.0 mg/dL [H], HCO3 5.3 mmol/L [L], PaO2 103.9 mmHg [H], +3 other abnormal.\nP: Continue current medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Procedures today: Central venous catheter insertion. Planned later today: Urinary catheter insertion."
+    "text": "S: Hospital day 1. No new subjective complaints.\nO: BP 79/66 mmHg, HR 142 bpm, RR 25 /min, SpO2 100% (RA), T 36.9°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 1. Notable labs (past 24 h): pH 7.04 [critical], glucose 776 mg/dL [critical], lactate 9.4 mmol/L [H], BUN 35.0 mg/dL [H], HCO3 5.3 mmol/L [L], PaO2 103.9 mmHg [H], +3 other abnormal.\nP: Continue current medications: Insulin, Regular, Human, Normal Saline. Held: Potassium Chloride (K 5.0 mmol/L). Procedures today: Central venous catheter insertion. Planned later today: Urinary catheter insertion."
   }
 }

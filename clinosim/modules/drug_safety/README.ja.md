@@ -38,6 +38,14 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   レギュラーインスリン、50% ブドウ糖液 50 mL、K 吸着薬) を単回投与で出す (翌日以降も閾値以上が続く間は
   K 吸着薬のみ再オーダー)。入院 daily loop から呼ばれ、
   RNG は消費しない。
+  カリウム補充薬 (`potassium_chloride`、class `potassium_supplement`) は、より低い
+  独自の規則 (`potassium_supplement_hold`、Issue #4758) で休薬する。投与前に
+  結果が出ている溶血でない最新の K が 5.0 mmol/L 以上の間 (ADA / EASD / JBDS /
+  AACE / DTS の合意報告 2024: 補充は「血清 K が 5.0 mmol/l を下回ってから開始」)
+  と、最初の K 結果が出るまでは投与を保留し (理由は `K <値> mmol/L`、または
+  `awaiting_result_reason`)、K が基準を下回れば再開する。この規則がすべての K
+  結果を見られるよう、入院の保留状態 (`PotassiumHold`、K が 6.0 に達するまで
+  `since` は `None`) は最初の応答から存在する。
 - MAR の投与保留 (`mar_holds.py`、Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` が予定投与を保留するかを、固定順の 4 つの
   チェック (昇圧薬・強心薬の持続静注、カリウム、AKI、乳酸) で判定する。
@@ -296,8 +304,8 @@ YAML 8 ファイル + 薬剤カタログ:
 - `reference_data/hyperkalemia_response.yaml` — K の治療閾値
   (6.0 mmol/L。KDIGO 2024 CKD、2022 AHA/ACC/HFSA 心不全、UK Kidney
   Association 2020 急性高カリウム血症ガイドライン)、休薬する class
-  (`acei`、`arb`、`diuretic.k_sparing`)、US / JP の治療オーダーセット
-  (Issue #2981)。オーダー時刻のオフセットは `_hyperkalemia_thresholds.py`。
+  (`acei`、`arb`、`diuretic.k_sparing`)、カリウム補充薬の休薬基準 (5.0 mmol/L、
+  Issue #4758)、US / JP の治療オーダーセット (Issue #2981)。オーダー時刻のオフセットは `_hyperkalemia_thresholds.py`。
 - `reference_data/vasoactive_hold.yaml` — 持続静注が投与保留の契機になる
   `trigger_classes` (昇圧薬・強心薬)、持続静注の間保留する `held_classes`、
   `reason` (`locale/shared/medication_hold_reasons.yaml` のキー)。

@@ -211,7 +211,13 @@ drugs:
       - drug_id: potassium_chloride
         dose: "4 mEq/h IV continuous infusion"
         route: IV
-        note: "Hold if K > 5.3; increase if K < 3.3"
+        # Issue #4758: the hold is a rule the MAR evaluates, not this note:
+        # `potassium_supplement_hold` of drug_safety/reference_data/
+        # hyperkalemia_response.yaml holds every dose while the latest
+        # potassium before it is at or above 5.0 mmol/L (ADA consensus 2024:
+        # replacement "should be started after serum levels fall below 5.0
+        # mmol/l") and until a first potassium has resulted.
+        note: "Held by the MAR while K >= 5.0 mmol/L or before the first K; increase if K < 3.3"
 
     us:
       - drug_id: insulin_regular_human
@@ -233,6 +239,9 @@ drugs:
       - drug_id: potassium_chloride
         dose: "5 mEq/h IV continuous infusion"
         route: IV
+        # Issue #4758: held by the MAR while the latest potassium is at or
+        # above 5.0 mmol/L and before the first potassium (see the JP entry).
+        note: "Held by the MAR while K >= 5.0 mmol/L or before the first K"
 
   glucose_management:
     japan:

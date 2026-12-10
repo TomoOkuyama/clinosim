@@ -8,6 +8,7 @@
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
       "ctx.vitals.shift.consciousness",
+      "ctx.medications.shift.not_given",
       "ctx.devices.shift",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
@@ -23,6 +24,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 1\nRecorded by: Stacy French\nPatient status: BP 92/71, HR 119, SpO2 94%, T 36.2°C.\nMeds administered: Insulin, Regular, Human, Normal Saline, Potassium Chloride, Enoxaparin.\nabdominal pain reported, NRS 3.\nTransient decrease in level of consciousness (AVPU V); alert (AVPU A) at the last check.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: Barthel Index 80/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - evening shift] Day 1\nRecorded by: Stacy French\nPatient status: BP 92/71, HR 119, SpO2 94%, T 36.2°C.\nMeds administered: Insulin, Regular, Human, Normal Saline, Enoxaparin.\nabdominal pain reported, NRS 3.\nTransient decrease in level of consciousness (AVPU V); alert (AVPU A) at the last check.\nPotassium Chloride dose held: K 5.0 mmol/L.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: Barthel Index 80/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
   }
 }

@@ -26,6 +26,7 @@ import pytest
 import clinosim
 from clinosim.modules.drug_safety.hyperkalemia import (
     HyperkalemiaResponse,
+    PotassiumHold,
     hyperkalemia_rules,
     potassium_history,
     respond_to_hyperkalemia,
@@ -121,10 +122,15 @@ def test_the_simulator_no_longer_holds_the_response_bodies() -> None:
 # --- hyperkalemia: today's behavior ------------------------------------------------------------
 
 
-def test_no_high_potassium_and_no_hold_changes_nothing() -> None:
+def test_no_high_potassium_places_no_order_and_triggers_no_hold() -> None:
+    """Issue #4758: the stay's hold state carries the potassium history from the
+    first result (for the potassium supplement hold), but nothing is ordered and
+    no ``hold_classes`` drug is held while no potassium reaches the threshold."""
     results = [_potassium(1, _NORMAL_K)]
     response = _respond(results, results, last_day=None)
-    assert response == HyperkalemiaResponse(hold=None, last_day=None, orders=())
+    assert response == HyperkalemiaResponse(
+        hold=PotassiumHold(since=None, value=_NORMAL_K, history=potassium_history(results)), last_day=None, orders=()
+    )
 
 
 def test_a_first_high_potassium_starts_the_hold_and_the_full_order_set() -> None:

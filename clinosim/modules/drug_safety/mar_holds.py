@@ -11,7 +11,9 @@ reason recorded is that of the last applying check:
    passed in by the caller as ``MarHolds.vasoactive_rule``);
 2. ``potassium`` — a hyperkalemia hold: a ``hold_classes`` drug from the
    potassium result on, a ``hold_while_high_classes`` drug while the latest
-   potassium is high; the reason is the latest potassium before the dose;
+   potassium is high, a ``potassium_supplement_hold`` drug while the latest
+   potassium is at or above its lower level or none has resulted (Issue
+   #4758); the reason is the latest potassium before the dose;
 3. ``aki`` — the creatinine meets the AKI definition at the dose;
 4. ``lactate`` — metformin while the latest lactate is high.
 
@@ -30,7 +32,12 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from clinosim.fired_counters import count
-from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, holds_for_hyperkalemia, holds_while_hyperkalemic
+from clinosim.modules.drug_safety.hyperkalemia import (
+    PotassiumHold,
+    holds_for_hyperkalemia,
+    holds_potassium_supplement,
+    holds_while_hyperkalemic,
+)
 
 if TYPE_CHECKING:
     from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
@@ -66,6 +73,7 @@ class MarHoldFlags:
 
     potassium: bool = False
     potassium_while_high: bool = False
+    potassium_supplement: bool = False
     aki: bool = False
     lactate: bool = False
 
@@ -78,6 +86,7 @@ def mar_hold_flags(drug: str, holds: MarHolds) -> MarHoldFlags:
     return MarHoldFlags(
         potassium=holds.potassium is not None and holds_for_hyperkalemia(drug),
         potassium_while_high=holds.potassium is not None and holds_while_hyperkalemic(drug),
+        potassium_supplement=holds.potassium is not None and holds_potassium_supplement(drug),
         aki=holds.aki is not None and holds_for_aki(drug),
         lactate=holds.lactate is not None and holds_for_lactate(drug),
     )
@@ -104,11 +113,16 @@ def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarH
             reason = vasoactive
     potassium = holds.potassium
     if potassium is not None and (
-        (flags.potassium and scheduled >= potassium.since)
+        (flags.potassium and potassium.holds_from(scheduled))
         or (flags.potassium_while_high and potassium.high_at(scheduled))
     ):
         count("mar_hold.potassium")
         reason = potassium.reason_at(scheduled)
+    if potassium is not None and flags.potassium_supplement:
+        supplement = potassium.supplement_reason_at(scheduled)
+        if supplement is not None:
+            count("mar_hold.potassium")
+            reason = supplement
     if flags.aki and holds.aki is not None and holds.aki.active_at(scheduled):
         from clinosim.modules.renal.aki_response import aki_response_rules
 
