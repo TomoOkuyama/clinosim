@@ -51,6 +51,7 @@ from clinosim.modules.order.engine import (
     place_imaging_orders,
 )
 from clinosim.modules.order.source_control_course import course_days_left_at_discharge
+from clinosim.modules.patient.medication_timeline import expire_ended_courses
 from clinosim.modules.physiology.discharge_carry import carry_discharge_state
 from clinosim.modules.physiology.engine import (
     apply_disease_onset,
@@ -1045,6 +1046,7 @@ def _admission_home_medications(
     # Home medication orders (chronic condition continuation)
     # Issue #2995: the home medications at admission, kept on the record for
     # the admission H&P (later encounters replace patient.current_medications).
+    expire_ended_courses(patient, admission_time)
     home_medications_at_admission = list(patient.current_medications)
     home_med_orders, chronic_monitoring = _generate_home_medication_orders(
         patient,

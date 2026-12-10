@@ -21,10 +21,11 @@ from __future__ import annotations
 
 import copy
 import dataclasses
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.timeutil import parse_iso_date
 
 
 def _encounter_end(encounter: Any) -> datetime | None:
@@ -43,6 +44,27 @@ def note_encounter_medications(record: Any) -> None:
     ledger.medication_timeline.append((max(ends), tuple(_o(patient, "current_medications", None) or [])))
 
 
+def _without_ended_courses(meds: Any, day: date) -> list[Any]:
+    """``meds`` without the bounded courses (``HomeMedication.course_end``) that end on or before ``day``."""
+    out = []
+    for med in meds:
+        end = parse_iso_date(_o(med, "course_end", ""))
+        if end is None or end > day:
+            out.append(med)
+    return out
+
+
+def expire_ended_courses(patient: Any, when: datetime) -> None:
+    """Drop from ``patient.current_medications`` the bounded courses that have ended by ``when``
+    (Issue #4762): a discharge course of ``course: acute`` is a home medication from its issue to its
+    end (``HomeMedication.course_end``), seen by every encounter inside it, and is not a home
+    medication after it. Called where an encounter reads the list."""
+    current = list(_o(patient, "current_medications", None) or [])
+    kept = _without_ended_courses(current, when.date())
+    if len(kept) != len(current):
+        patient.current_medications = kept
+
+
 def medications_on(patient: Any, when: datetime) -> list[Any]:
     """The home medications ``patient`` takes at ``when``: those noted after
     the last encounter that ended by then, else those the patient started
@@ -52,12 +74,12 @@ def medications_on(patient: Any, when: datetime) -> list[Any]:
     timeline = list(getattr(ledger, "medication_timeline", None) or [])
     current = list(_o(patient, "current_medications", None) or [])
     if not timeline:
-        return current
+        return _without_ended_courses(current, when.date())
     noted = [meds for end, meds in sorted(timeline, key=lambda e: e[0]) if end <= when]
     if noted:
-        return list(noted[-1])
+        return _without_ended_courses(noted[-1], when.date())
     at_activation = getattr(ledger, "medications_at_activation", None)
-    return list(at_activation) if at_activation is not None else current
+    return _without_ended_courses(at_activation if at_activation is not None else current, when.date())
 
 
 def medications_at_encounter(patient: Any, start: datetime) -> list[Any]:
@@ -70,6 +92,7 @@ def medications_at_encounter(patient: Any, start: datetime) -> list[Any]:
     timeline = getattr(ledger, "medication_timeline", None) or []
     if any(end > start for end, _ in timeline):
         return medications_on(patient, start)
+    expire_ended_courses(patient, start)
     return list(_o(patient, "current_medications", None) or [])
 
 

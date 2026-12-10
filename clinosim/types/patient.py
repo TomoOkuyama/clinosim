@@ -187,6 +187,10 @@ class HomeMedication:
     # Catalog drug id (codes/data/drugs.yaml), resolved from drug_name when
     # the record is created; "" for an uncatalogued drug (Issue #2297).
     drug_id: str = ""
+    # Issue #4762: the ISO date a bounded course (a discharge item of ``course: acute``) ends; "" for a
+    # medication with no end. The drug is a home medication until that day, is not renewed by a visit,
+    # and leaves the list from it on (``medication_timeline.expire_ended_courses``).
+    course_end: str = ""
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.drug_name:

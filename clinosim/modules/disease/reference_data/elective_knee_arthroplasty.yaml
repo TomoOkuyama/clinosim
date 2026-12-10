@@ -171,9 +171,9 @@ drugs:
   discharge_oral:
     japan:
       - {drug_id: celecoxib, dose: "200mg PO daily", duration_days: 14}
-      - {drug_id: acetaminophen, dose: "500mg PO q6h PRN", duration_days: 28}
+      - {drug_id: acetaminophen, dose: "500mg PO q6h PRN", duration_days: 28, course: acute}
     us:
-      - {drug_id: acetaminophen, dose: "1000mg PO q8h", duration_days: 28}
+      - {drug_id: acetaminophen, dose: "1000mg PO q8h", duration_days: 28, course: acute}
       - {drug_id: aspirin, dose: "81mg PO BID", duration_days: 35, course: acute, note: "VTE prophylaxis"}
       - {drug_id: oxycodone, dose: "5mg PO q4-6h PRN", duration_days: 7}
 

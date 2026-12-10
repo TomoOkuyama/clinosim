@@ -304,6 +304,7 @@ drugs:
       - drug_id: clopidogrel
         dose: "75mg PO daily"
         duration_days: 365
+        course: acute
         note: "DAPT for 12 months post-PCI"
       - drug_id: atorvastatin
         dose: "20mg PO daily"
@@ -317,6 +318,7 @@ drugs:
       - drug_id: ticagrelor
         dose: "90mg PO BID"
         duration_days: 365
+        course: acute
         note: "DAPT for 12 months post-PCI"
       - drug_id: atorvastatin
         dose: "80mg PO daily"
