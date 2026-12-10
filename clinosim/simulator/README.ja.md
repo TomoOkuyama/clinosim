@@ -178,6 +178,9 @@ clinosim/simulator/
   outpatient_order_timing.py  外来オーダーを受診時間内に置く時刻: 10 分後を短い受診では受診時間の一定割合で頭打ちにする (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
   outpatient_oncology.py   外来受診の腫瘍治療ステップ: 化学療法サイクル (手技・薬剤オーダー・投与記録) と放射線治療 (Issue #4198)
+  dialysis_visits.py       維持透析患者の外来血液透析の来院: 週間スケジュールをカレンダーイベント化 (Issue #4645)
+  inpatient_dialysis.py    維持透析患者の入院中の透析日に記録する血液透析 Procedure (Issue #4656, #4662)
+  rehab_courses.py         在宅退院後の外来リハビリテーションコース (カレンダーイベントとして計画) (Issue #4680)
   stroke_onset.py        急性脳卒中入院の最終健常確認時刻: 来院時刻からハッシュで引いた発症から来院までの
                          時間を引く。乱数ストリームは消費しない (Issue #3558;
                          reference_data/stroke_onset_to_arrival.yaml)
@@ -223,7 +226,7 @@ clinosim/simulator/
                          _ed_imaging_orders、_ed_treatment_orders (Issue #4197)
 ```
 
-forward ループとフェーズ (`phases/`、5 モジュール + `__init__.py`):
+forward ループとフェーズ (`phases/`、7 モジュール + `__init__.py`):
 
 ```
   phases/_forward_loop.py        ForwardContext / EventQueue / run_forward_loop —
@@ -233,6 +236,8 @@ forward ループとフェーズ (`phases/`、5 モジュール + `__init__.py`)
   phases/_ed_slot.py             EDSlotSampler / dispatch_ed_slot
   phases/_readmission.py         schedule_readmission / dispatch_readmission
   phases/_post_discharge.py      schedule_post_discharge / dispatch_post_discharge
+  phases/_preoperative.py        待機入院の前に行う外来の術前評価受診 (Issue #4681)
+  phases/_wound_followup.py      縫合した裂創の ED 受診後の創部確認・抜糸の受診 (Issue #4682)
 ```
 
 入院中の患者は外来受診しない (Issue #2996)。`dispatch_calendar_event` は
@@ -301,7 +306,7 @@ CLI サブコマンドハンドラ (12 ファイル):
   cli_catalog_codes.py   `clinosim catalog-codes` サブコマンド (リリースが出力しうる全コードのカタログ、Issue #3763)
 ```
 
-リファレンスデータ (`reference_data/`、16 YAML):
+リファレンスデータ (`reference_data/`、12 YAML):
 
 ```
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
@@ -314,6 +319,7 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/oral_intake.yaml             AVPU が P / U の間と人工呼吸管理中の絶飲食と、その間に保留する経口投与 (oral_intake.py)
   reference_data/mixed_condition.yaml         混合入院の併存疾患の遅れた認識・回復・オーダー統合 (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
+  reference_data/post_discharge_rehab.yaml   在宅退院後にリハビリテーションコースへ通う疾患と、参加確率・開始遅延・回数の帯 (rehab_courses.py)
 ```
 
 抽出済閾値定数 (13 ファイル、`_<area>_thresholds.py`):

@@ -537,6 +537,8 @@ clinosim/modules/order/
   antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — the criteria-driven IV-to-oral antibiotic step-down (Issue #4112; reference_data/antibiotic_step_down.yaml)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — a drug given in steps over the stay (a `first_line` entry's `schedule`, course clock of ADR AD-73; the COPD exacerbation's bronchodilator step-down, Issue #4048)
   prn_bronchodilator.py              bronchodilator_due — the respiratory-distress trigger of an as-needed short-acting bronchodilator (Issue #4048)
+  chemo_count_dose.py                the dose of a chemotherapy visit that follows that day's neutrophil and platelet counts (GemNabP; Issues #4665, #4689)
+  source_control_course.py           the length of an operated stay's antibiotic course after the source control, with its oral step-down and discharge continuation (Issue #4718)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — a protocol dose range becomes one dose (Issue #3265)
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — weight-based doses for children (Issue #2857, #3004); child_dosing / dose_orders_for_child — the age and charted weight a minor's inpatient doses use (Issue #3999)
   route.py                           determine_route — the medication route heuristic (Issue #2295, #3999)
@@ -562,6 +564,7 @@ clinosim/modules/order/
     maintenance_iv_fluid.yaml        when the maintenance IV-fluid order is stopped, read by maintenance_iv_fluid.py (Issue #3409)
     permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)
     calvert_dosing.yaml              Calvert formula constant and estimated-GFR cap read by absolute_dose.calvert_dose (Issue #4292)
+    prn_bronchodilator_trigger.yaml  respiratory-distress trigger and minimum interval of an as-needed short-acting bronchodilator, read by prn_bronchodilator.py (Issue #4048)
   SPEC.md                            extended design reference (not runtime)
 ```
 

@@ -279,6 +279,7 @@ clinosim/modules/disease/
   acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets, derived from the traits
   traits.py                       DiseaseTraits (the `traits:` block read by core code), traits_of (Issue #4499)
   localization.py                 country → YAML key + chief complaint + department + target_los
+  authored_steps.py               authored_step_los_floor: the shortest stay that reaches an archetype's last authored step, also the earliest day the state-based release may open (Issues #4551, #4633)
   discharge_holds.py              drug keys held at discharge + the home medications such a hold kept off (Issue #4243) + the restart rule of a held drug (Issue #4288)
   reference_data/
     <disease_id>.yaml             36 files (one per disease)

@@ -352,7 +352,7 @@ clinosim/
 ├── config/                 Hospital + LLM-service YAMLs
 ├── types/                  Shared data types (Pydantic + dataclass)
 ├── modules/
-│   ├── (Simulation)        physiology (19-var), observation, order,
+│   ├── (Simulation)        physiology, observation, order,
 │   │                       clinical_course, diagnosis, procedure,
 │   │                       encounter (52 YAMLs), disease (36 YAMLs)
 │   ├── (Population)        population, patient, identity, pediatric,

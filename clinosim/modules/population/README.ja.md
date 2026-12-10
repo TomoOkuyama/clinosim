@@ -343,6 +343,7 @@ clinosim/modules/population/
   person_identity.py                   氏名 / 職業 / 住所 / 電話 サンプリング (公開名は Public API 参照)
   _pregnancy.py                        妊娠ライフサイクル scheduler + 受胎の妊娠転帰 (分娩 / 中絶)
   _chemo.py                            化学療法 regimen 選択 + cycle event
+  _condition_visits.py                 固定の属性を持つ人の年次カレンダー受診 (現在喫煙者の禁煙外来、膝 OA の整形外科注射) (Issue #4679)
   _ckd_under60.py                      60 歳未満 CKD (N18) の付与
   pediatric_anthropometry.py           小児身長 / BMI 参照 lookup
   encounter_anthropometry.py           1 encounter で計測される身長 / 体重 / BMI

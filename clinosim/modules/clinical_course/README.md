@@ -356,6 +356,7 @@ clinosim/modules/clinical_course/
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
   predicates.py                      named-predicate registry + comparison parser for condition vocabularies (Issue #4488); names evaluated by device / document (Issue #4490)
+  stay_risk_conditions.py            complication risk-factor names the stay's own record decides (results so far, medications in effect) and their expected multipliers (Issue #4555)
   modifier_conditions.py             severity-modifier and archetype-modifier vocabularies on the registry (Issue #4489)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
@@ -428,6 +429,7 @@ clinosim/modules/clinical_course/
   complication_monitoring.py         when a complication's monitoring_labs are drawn (while active) and its recorded resolution; no RNG (Issue #4175)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
+    stay_risk_factors.yaml           the lab and medication conditions that name a complication risk factor decided from the stay's record (stay_risk_conditions.py)
     treatment_response.yaml          when a deteriorating course turns: response delay and
                                      minimum inflammation fall (Issue #3838)
     course_time_scale.yaml           course speed per disease and severity, calibrated to the

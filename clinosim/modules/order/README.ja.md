@@ -503,6 +503,8 @@ clinosim/modules/order/
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — 入院中に段階的に投与する薬 (`first_line` エントリの `schedule`、ADR AD-73 の経過クロック。COPD 増悪の気管支拡張薬の減量、Issue #4048)
   prn_bronchodilator.py              bronchodilator_due — 頓用の短時間作用性気管支拡張薬の呼吸困難トリガー (Issue #4048)
+  chemo_count_dose.py                化学療法の来院日の好中球・血小板数に従う投与量 (GemNabP; Issue #4665, #4689)
+  source_control_course.py           手術入院の抗菌薬コースの長さ (ソースコントロール後の日数) と、その経口 step-down・退院時の継続 (Issue #4718)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004); child_dosing / dose_orders_for_child — 未成年の入院時用量の基準になる年齢と入院時体重 (Issue #3999)
   route.py                           determine_route — 投与経路のヒューリスティック (Issue #2295, #3999)
@@ -528,6 +530,7 @@ clinosim/modules/order/
     maintenance_iv_fluid.yaml        維持輸液オーダーの終了条件、maintenance_iv_fluid.py が読む (Issue #3409)
     permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬、permissive_hypertension.py が読む (Issue #3557)
     calvert_dosing.yaml              absolute_dose.calvert_dose が読む Calvert の式の定数と推算 GFR の上限 (Issue #4292)
+    prn_bronchodilator_trigger.yaml  頓用の短時間作用型気管支拡張薬の呼吸窮迫トリガと最小投与間隔 (prn_bronchodilator.py が読む) (Issue #4048)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```
 

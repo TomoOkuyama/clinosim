@@ -311,7 +311,7 @@ llm_service.generate(
 ### Prompt YAML owns everything about how to talk to the LLM
 
 ```yaml
-# prompts/diagnostic_reasoning.yaml
+# prompts/<lang>/diagnostic_reasoning.yaml (design example; this file does not exist yet)
 task_type: diagnostic_reasoning
 model_tier: medium
 max_output_tokens: 800                     # sufficient for clinical reasoning paragraph in Japanese
@@ -422,7 +422,7 @@ response = llm_service.generate(
 )
 ```
 
-No `model_tier`. No `max_output_tokens`. No `instructions`. All of that lives in `prompts/diagnostic_reasoning.yaml`.
+No `model_tier`. No `max_output_tokens`. No `instructions`. All of that lives in the task's prompt YAML. (Design: the judgment tasks have no prompt file yet; the shipped prompts are the narrative ones under `prompts/en/` and `prompts/ja/`, `narrative_seed.yaml` and `narrative_seed_bundle.yaml`.)
 
 ### LLMTaskType registry
 

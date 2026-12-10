@@ -182,6 +182,9 @@ clinosim/simulator/
   outpatient_order_timing.py  when an outpatient order is placed inside its visit: the 10-minute offset capped at a fraction of a short visit (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
   outpatient_oncology.py   the oncology steps of an outpatient visit: the chemotherapy cycle (procedure, drug orders, administrations) and radiation therapy (Issue #4198)
+  dialysis_visits.py       outpatient hemodialysis visits of a patient on maintenance dialysis: the weekly schedule as calendar events (Issue #4645)
+  inpatient_dialysis.py    the hemodialysis Procedure of a maintenance-dialysis patient on the session days of an inpatient stay (Issues #4656, #4662)
+  rehab_courses.py         outpatient rehabilitation courses after a home discharge, planned as calendar events (Issue #4680)
   stroke_onset.py        last known well of an acute stroke admission: arrival minus a hash-drawn
                          onset-to-arrival interval, no RNG stream (Issue #3558;
                          reference_data/stroke_onset_to_arrival.yaml)
@@ -234,7 +237,7 @@ clinosim/simulator/
                          visit stream: _ed_lab_orders (lab orders and their results), _ed_imaging_orders, _ed_treatment_orders (Issue #4197)
 ```
 
-Forward loop and phases (`phases/`, 5 modules + `__init__.py`):
+Forward loop and phases (`phases/`, 7 modules + `__init__.py`):
 
 ```
   phases/_forward_loop.py        ForwardContext, EventQueue, run_forward_loop —
@@ -244,6 +247,8 @@ Forward loop and phases (`phases/`, 5 modules + `__init__.py`):
   phases/_ed_slot.py             EDSlotSampler / dispatch_ed_slot
   phases/_readmission.py         schedule_readmission / dispatch_readmission
   phases/_post_discharge.py      schedule_post_discharge / dispatch_post_discharge
+  phases/_preoperative.py        the outpatient pre-operative assessment visit held before an elective admission (Issue #4681)
+  phases/_wound_followup.py      the wound-check / suture-removal visit after a sutured laceration ED visit (Issue #4682)
 ```
 
 A clinic visit is never held while the patient is admitted (Issue #2996):
@@ -317,7 +322,7 @@ CLI subcommand handlers (12 files):
   cli_catalog_codes.py   `clinosim catalog-codes` subcommand (catalog of every code a release can emit, Issue #3763)
 ```
 
-Reference data (`reference_data/`, 16 YAMLs):
+Reference data (`reference_data/`, 12 YAMLs):
 
 ```
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
@@ -330,6 +335,7 @@ Reference data (`reference_data/`, 16 YAMLs):
   reference_data/oral_intake.yaml             nil by mouth while the AVPU level is P / U or the patient is ventilated, and the oral doses held then (oral_intake.py)
   reference_data/mixed_condition.yaml         late recognition, recovery and order merge of a mixed admission's co-disease (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
+  reference_data/post_discharge_rehab.yaml   which diseases' home discharges attend a rehabilitation course, with participation, start delay and session bands (rehab_courses.py)
 ```
 
 Extracted threshold constants (13 files, `_<area>_thresholds.py`):

@@ -25,13 +25,13 @@ Synthetic Japanese hospital EHR data for **100 patients** over
 
 Ships JP-native features out of the box:
 
-- **JP Core FHIR profile** compliance on 16 primary resource types
-  (Patient / Condition / Encounter / Observation / MedicationRequest /
-  DiagnosticReport / Procedure / Practitioner / …).
-- **JLAC10** lab codes with **LOINC dual coding** (99.5% JLAC10
-  coverage as of v0.2.0).
-- **MHLW YJ** drug codes verified against the authoritative Excel
-  master (12,410 rows).
+- **JP Core FHIR profiles** declared on the resource types that have a
+  JP Core profile (Patient / Condition / Encounter / Observation /
+  MedicationRequest / DiagnosticReport / Procedure / Practitioner / …).
+- **JLAC10** lab codes with **LOINC dual coding**.
+- **YJ** drug codes, checked against the MEDIS-DC 医薬品HOTコードマスター
+  (the bundled YJ data is derived from it; see
+  [`THIRD_PARTY_TERMINOLOGIES.md`](https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md)).
 - Japanese names / addresses (locale/jp/names.yaml + addresses.yaml).
 - 保険者番号 / 被保険者番号 in FHIR Coverage (opt-in via
   `--jp-insurance`, default on for JP).

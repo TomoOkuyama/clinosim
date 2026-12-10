@@ -270,6 +270,7 @@ clinosim/modules/disease/
   acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (trait から導出)
   traits.py                       DiseaseTraits (コアのコードが読む `traits:` ブロック)、traits_of (Issue #4499)
   localization.py                 国 → YAML key + chief complaint + 部門 + target_los
+  authored_steps.py               authored_step_los_floor: archetype の最後の authored step に届く最短入院日数 (状態ベースの早期退院が開く最早日でもある) (Issue #4551, #4633)
   discharge_holds.py              退院時保留の薬のキー + 保留で退院処方から外れた在宅薬 (Issue #4243) + 保留した薬の再開規則 (Issue #4288)
   reference_data/
     <disease_id>.yaml             36 file (疾患 1 file)

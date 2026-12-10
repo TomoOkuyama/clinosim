@@ -18,7 +18,7 @@
 ## clinosim とは
 
 多くの合成 EHR ツールは疾患分布からのサンプリングでレコードを生成
-します。**clinosim は疾患を走らせます。** 各患者は隠れた 19 変数の
+します。**clinosim は疾患を走らせます。** 各患者は隠れた多変数の
 生理学状態 (`clinosim/types/clinical.py::PhysiologicalState`) を保持
 し、あらゆる検査 / vital / 薬剤はその状態から導出されます。
 

@@ -41,7 +41,7 @@ clinosim/
 ├── types/                    # Data type definitions (Pydantic / dataclass)
 │   ├── config.py             # SimulatorConfig
 │   ├── patient.py            # PatientProfile, ChronicCondition
-│   ├── clinical.py           # PhysiologicalState (19 variables), ClinicalDiagnosis
+│   ├── clinical.py           # PhysiologicalState, ClinicalDiagnosis
 │   ├── encounter.py          # Encounter, Order, VitalSignRecord, MAR
 │   ├── identity.py           # NationalIdentity, InsuranceEnrollment, IdentityTimeline
 │   └── output.py             # CIFDataset, CIFPatientRecord, CIFMetadata
@@ -49,7 +49,7 @@ clinosim/
 ├── modules/                  # Functional modules (41 packages, each with README)
 │   ├── disease/              # disease YAML protocols
 │   ├── encounter/            # ED/outpatient condition YAMLs
-│   ├── physiology/           # 19-variable state model + lab/vital derivation
+│   ├── physiology/           # multi-variable state model + lab/vital derivation
 │   ├── clinical_course/      # 6 archetypes + complications + diagnosis feedback
 │   ├── diagnosis/            # Bayesian differential (LR table)
 │   ├── observation/          # 3-layer lab noise + flagging

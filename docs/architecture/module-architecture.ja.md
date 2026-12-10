@@ -42,7 +42,7 @@ clinosim/
 ├── types/                    # データ型定義 (Pydantic / dataclass)
 │   ├── config.py             # SimulatorConfig
 │   ├── patient.py            # PatientProfile, ChronicCondition
-│   ├── clinical.py           # PhysiologicalState (19 変数), ClinicalDiagnosis
+│   ├── clinical.py           # PhysiologicalState, ClinicalDiagnosis
 │   ├── encounter.py          # Encounter, Order, VitalSignRecord, MAR
 │   ├── identity.py           # NationalIdentity, InsuranceEnrollment, IdentityTimeline
 │   └── output.py             # CIFDataset, CIFPatientRecord, CIFMetadata
@@ -50,7 +50,7 @@ clinosim/
 ├── modules/                  # 機能モジュール (41 パッケージ、各 README 有)
 │   ├── disease/              # 疾患 YAML プロトコル
 │   ├── encounter/            # ED/外来症例 YAML
-│   ├── physiology/           # 19 変数の状態モデル + lab/vital 導出
+│   ├── physiology/           # 多変数の状態モデル + lab/vital 導出
 │   ├── clinical_course/      # 6 archetype + 合併症 + 診断フィードバック
 │   ├── diagnosis/            # ベイジアン鑑別 (LR table)
 │   ├── observation/          # 3 層 lab noise + フラグ
