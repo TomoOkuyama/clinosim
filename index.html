@@ -2849,15 +2849,15 @@ any diagnostic, therapeutic, or care decision.</p>
 <h2 id="what-is-clinosim">What is clinosim?<a class="headerlink" href="#what-is-clinosim" title="Permanent link">&para;</a></h2>
 <p>Most synthetic-EHR tools produce records by sampling from disease
 distributions. <strong>clinosim runs the disease.</strong> Every patient carries a
-hidden 19-variable physiological state
+hidden multi-variable physiological state
 (<code>clinosim/types/clinical.py::PhysiologicalState</code>), and every lab /
 vital / medication is derived from that state.</p>
 <p>Four concrete differentiators:</p>
 <ul>
 <li><strong>Clinical coherence by construction.</strong> Not a post-hoc filter — the
   physiology model makes incoherent labs impossible.</li>
-<li><strong>JP + US natively.</strong> JP Core profiles on all 21 FHIR resource types
-  that have one in JP output, JLAC10 / MHLW YJ codes, JP names / addresses /
+<li><strong>JP + US natively.</strong> JP Core profiles on every FHIR resource type
+  that has one in JP output, JLAC10 / MHLW YJ codes, JP names / addresses /
   insurance out of the box.</li>
 <li><strong>YAML-driven extension.</strong> 36 inpatient diseases + 47 ED / outpatient
   conditions are all data files, not code.</li>

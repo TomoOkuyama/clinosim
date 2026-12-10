@@ -2722,7 +2722,7 @@ in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/R
 </span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>├── types/                    # Data type definitions (Pydantic / dataclass)
 </span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│   ├── config.py             # SimulatorConfig
 </span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>│   ├── patient.py            # PatientProfile, ChronicCondition
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>│   ├── clinical.py           # PhysiologicalState (19 variables), ClinicalDiagnosis
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>│   ├── clinical.py           # PhysiologicalState, ClinicalDiagnosis
 </span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>│   ├── encounter.py          # Encounter, Order, VitalSignRecord, MAR
 </span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│   ├── identity.py           # NationalIdentity, InsuranceEnrollment, IdentityTimeline
 </span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│   └── output.py             # CIFDataset, CIFPatientRecord, CIFMetadata
@@ -2730,7 +2730,7 @@ in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/R
 </span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>├── modules/                  # Functional modules (41 packages, each with README)
 </span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│   ├── disease/              # disease YAML protocols
 </span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│   ├── encounter/            # ED/outpatient condition YAMLs
-</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│   ├── physiology/           # 19-variable state model + lab/vital derivation
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│   ├── physiology/           # multi-variable state model + lab/vital derivation
 </span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>│   ├── clinical_course/      # 6 archetypes + complications + diagnosis feedback
 </span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│   ├── diagnosis/            # Bayesian differential (LR table)
 </span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│   ├── observation/          # 3-layer lab noise + flagging
