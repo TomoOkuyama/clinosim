@@ -132,6 +132,12 @@ from clinosim.modules.physiology.engine import (
   から) を下回る分を加えた値。pH coupling の乳酸アシドーシス項は乳酸と
   同じ低下 `lactate_perfusion_deficit` を読み、呼ばれるたびに加算せず
   `ph_status` の下限として働く (腎性の酸の貯留は従来どおり蓄積する)。
+- **カリウム shift 軸 (Issue #4783)**: `potassium_status` は腎機能と pH の項
+  では表せない急性のカリウム移動を持つ (糖尿病性ケトアシドーシスの発症時は
+  インスリン欠乏で K が細胞外へ出る。インスリン・輸液・アシドーシス補正で
+  48 時間以内に 1-2 mmol/L 低下する。ADA/EASD 2024 コンセンサス)。発症時の値と
+  経過は疾患 YAML が決め、K は `potassium_status * POTASSIUM_STATUS_SCALE` を
+  加える。0 なら何も変わらない。
 - **慢性の基準値と急性のずれ (Issue #4542)**: `initialize_state` は慢性の
   腎機能を `PhysiologicalState.renal_baseline` に記録する。`renal_function`
   は読み手が見る値のままで、基準値からの差が急性のずれである。
@@ -217,7 +223,7 @@ from clinosim.modules.physiology.engine import (
   coupling scale / physiologic min / max / noise SD 定数。
 - **State-coupling 規則定数**
   ([`_state_coupling_thresholds.py`](_state_coupling_thresholds.py))
-  — `apply_coupling_rules` が消費する定数 (18 変数の canonical state を臨床的に
+  — `apply_coupling_rules` が消費する定数 (19 変数の canonical state を臨床的に
   整合させるための軸間 clamp と shift)。
 - **Vital 導出式** ([`_vital_signs_thresholds.py`](_vital_signs_thresholds.py))
   — `derive_vital_signs` / `derive_observed_vitals` の coupling +

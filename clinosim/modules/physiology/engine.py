@@ -174,6 +174,7 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     POTASSIUM_MAX_MEQ_L,
     POTASSIUM_MIN_MEQ_L,
     POTASSIUM_RENAL_SCALE,
+    POTASSIUM_STATUS_SCALE,
     PT_INR_BASELINE,
     PT_INR_COAGULATION_SCALE,
     PT_INR_HEPATIC_SCALE,
@@ -1135,9 +1136,13 @@ def _add_renal_labs(labs: dict[str, float], state: PhysiologicalState, sex: str)
     # (Issue #3019: eGFR is calculated, not measured).
     labs["eGFR"] = renal * EGFR_RENAL_SCALE
     # K: renal failure causes hyperkalemia, but not as aggressively as before
-    # renal 1.0→K 4.0, renal 0.3→K 5.4, renal 0.1→K 6.0, acidosis adds
+    # renal 1.0→K 4.0, renal 0.3→K 5.4, renal 0.1→K 6.0, acidosis adds;
+    # potassium_status carries the insulin / fluid shift of treated DKA / HHS (Issue #4783)
     labs["K"] = clamp(
-        POTASSIUM_BASE_MEQ_L + (1 - renal) * POTASSIUM_RENAL_SCALE + max(0, -ph) * POTASSIUM_ACIDOSIS_SCALE,
+        POTASSIUM_BASE_MEQ_L
+        + (1 - renal) * POTASSIUM_RENAL_SCALE
+        + max(0, -ph) * POTASSIUM_ACIDOSIS_SCALE
+        + state.potassium_status * POTASSIUM_STATUS_SCALE,
         POTASSIUM_MIN_MEQ_L,
         POTASSIUM_MAX_MEQ_L,
     )

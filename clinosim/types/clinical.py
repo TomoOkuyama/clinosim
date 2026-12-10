@@ -81,6 +81,11 @@ class PhysiologicalState:
     # diabetes baseline (has_diabetes). Set from the disease scenario. AD-57.
     glucose_status: float = 0.0  # -1.0–+1.0
     sodium_status: float = 0.0  # -1.0–+1.0  (neg = hyponatremia, pos = hypernatremia)
+    # Issue #4783: the acute potassium shift not explained by renal function or pH,
+    # (+ = efflux out of the cells with insulin deficiency, - = the intracellular
+    # shift and kaliuresis of insulin, fluid and acidosis correction in DKA / HHS).
+    # 0.0 = no shift; serum K moves by POTASSIUM_STATUS_SCALE per unit.
+    potassium_status: float = 0.0  # -1.0–+1.0
     # Issue #4543: the chronic sodium (the dilutional hyponatremia of heart
     # failure and cirrhosis), set once by initialize_state; a delta moving
     # sodium back toward it stops at it (plus the dehydration shift).

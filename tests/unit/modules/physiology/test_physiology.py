@@ -1083,3 +1083,33 @@ class TestPrerenalLossIsReversible:
         for _ in range(30):
             apply_coupling_rules(state)
         assert state.renal_function == pytest.approx(0.7, abs=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# Potassium follows the insulin / volume shift axis (Issue #4783)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_potassium_falls_with_treatment_shift_without_kidney_disease():
+    """A treated DKA state (negative potassium_status) reads a lower K than the untreated one."""
+    untreated = PhysiologicalState(ph_status=-0.35, potassium_status=0.15)
+    treated = PhysiologicalState(ph_status=-0.05, potassium_status=-0.25)
+    k_untreated = derive_lab_values(untreated, sex="M", age=45)["K"]
+    k_treated = derive_lab_values(treated, sex="M", age=45)["K"]
+    assert k_untreated - k_treated >= 1.0
+    assert k_treated < 4.0
+
+
+@pytest.mark.unit
+def test_potassium_stays_higher_with_kidney_disease_under_the_same_shift():
+    shift = {"ph_status": -0.05, "potassium_status": -0.25}
+    healthy = derive_lab_values(PhysiologicalState(**shift), sex="M", age=60)["K"]
+    ckd = derive_lab_values(PhysiologicalState(renal_function=0.25, **shift), sex="M", age=60)["K"]
+    assert ckd > healthy + 1.0
+
+
+@pytest.mark.unit
+def test_potassium_status_zero_leaves_potassium_unchanged():
+    labs = derive_lab_values(PhysiologicalState(), sex="M", age=45)
+    assert labs["K"] == pytest.approx(4.0)

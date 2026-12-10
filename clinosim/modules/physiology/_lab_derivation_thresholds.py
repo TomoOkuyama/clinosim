@@ -163,6 +163,7 @@ __all__ = [
     "POTASSIUM_MAX_MEQ_L",
     "POTASSIUM_MIN_MEQ_L",
     "POTASSIUM_RENAL_SCALE",
+    "POTASSIUM_STATUS_SCALE",
     "SODIUM_BASE_MEQ_L",
     "SODIUM_MAX_MEQ_L",
     "SODIUM_MIN_MEQ_L",
@@ -362,6 +363,23 @@ POTASSIUM_ACIDOSIS_SCALE: float = 0.8
 
 Empirical tuning for the synthetic simulator: 0.8 mEq/L per unit
 acidosis matches the H+/K+ transcellular shift documented in DKA."""
+
+POTASSIUM_STATUS_SCALE: float = 2.5
+"""mEq/L of serum potassium per unit ``potassium_status`` (Issue #4783):
+``K += potassium_status * 2.5``.
+
+The acute shift of treated diabetic ketoacidosis / hyperosmolar state, which
+the renal and pH terms do not carry: ADA/EASD 2024 hyperglycemic crises
+consensus (Umpierrez et al., Diabetes Care 2024;47:1257-1275, read as
+full text PMC11343900): "Insulin therapy,
+correction of acidosis, volume expansion and increased kaliuresis decrease
+serum potassium"; "within 48 h of admission, potassium levels typically
+decline by 1-2 mmol/l during treatment of DKA, HHS and mixed DKA/HHS";
+hypokalaemia (<3.5 mmol/l) occurs in about 55 % of DKA stays, and most
+patients present with a normal or high potassium despite a total-body
+depletion of 3-6 mmol/kg. The disease YAML authors the admission efflux and
+the treatment course of the axis (a 0.4 swing x 2.5 = 1 mEq/L, on top of the
+pH and renal terms that also recover)."""
 
 POTASSIUM_MIN_MEQ_L: float = 2.5
 """Physiological minimum serum potassium (mEq/L) — matches severe
