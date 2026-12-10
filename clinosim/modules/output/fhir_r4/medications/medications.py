@@ -25,7 +25,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
-from clinosim.locale.loader import load_code_mapping, map_diagnosis_code
+from clinosim.locale.loader import hold_reason_display, load_code_mapping, map_diagnosis_code
 from clinosim.locale.localized import localized, localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
@@ -1779,6 +1779,24 @@ def _build_ma_dosage_block(
     return None
 
 
+def _ma_status_reason(mar: dict, country: str) -> str:
+    """Why a dose was not given, in the output language ("" for a given dose or
+    a held dose with no recorded reason). A held dose states its ``hold_reason``
+    through the hold-reason table (a measured value such as "K 6.1 mmol/L", or
+    a reason without a table entry, displays as stored: code-mapping spec
+    section 6 rule 6); a refused dose states its ``refusal_reason`` when the
+    CIF has one, else that the patient refused (Issue #4761)."""
+    status = mar.get("status", "")
+    lang = lang_for(country)
+    if status == "held":
+        reason = str(mar.get("hold_reason") or "")
+        return hold_reason_display(reason, lang) if reason else ""
+    if status == "refused":
+        reason = str(mar.get("refusal_reason") or "")
+        return hold_reason_display(reason, lang) if reason else t("medication_administration_fhir.refused_dose", lang)
+    return ""
+
+
 def _build_ma_reason_block(
     primary_dx_code: str,
     chronic_condition_codes: list[str] | None,
@@ -1956,6 +1974,9 @@ def _build_medication_admin(
         "subject": patient_ref(patient_id),
         "effectiveDateTime": mar.get("actual_datetime") or mar.get("scheduled_datetime", ""),
     }
+    status_reason = _ma_status_reason(mar, country)
+    if status_reason:
+        resource["statusReason"] = [{"text": status_reason}]
     # CY6-23 (Chain-6): MedicationAdministration.category — HL7 medication-
     # admin-category (inpatient / outpatient / community): where the dose was
     # given. Issue #3690: derived from the context Encounter class through the

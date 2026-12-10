@@ -3782,6 +3782,10 @@ care_team_fhir:
   # CareTeam.name: the category and the start date of the encounter (Issue #4760);
   # the encounter key stays in CareTeam.identifier.
   name_dated: {ja: "{category} ({date})", en: "{category} ({date})"}
+medication_administration_fhir:
+  # MedicationAdministration.statusReason of a refused dose when the CIF records
+  # no refusal reason (Issue #4761): the status itself says the patient refused.
+  refused_dose: {ja: "患者が投与を拒否", en: "Patient refused the dose"}
 allergy_intolerance_fhir:
   nka_text: {ja: "アレルギー歴なし", en: "No known allergies"}
 family_history_fhir:

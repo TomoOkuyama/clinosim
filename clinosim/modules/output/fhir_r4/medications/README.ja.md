@@ -81,6 +81,19 @@ enricher が置かなかった保留中の予防投与) は理由を与えない
   退院薬理由 / narrow-target 用量 default
   ([`antibiotic/_narrow_dose_defaults.py`](../../../antibiotic/_narrow_dose_defaults.py))。
 
+**投与されなかった用量** (Issue #4761): `on-hold` (CIF `held`) または
+`not-done` (CIF `refused`) の `MedicationAdministration` は、理由を
+`statusReason[0].text` に持つ (R4 の `statusReason`、0..*、CodeableConcept、
+SNOMED CT の薬剤未投与理由コードへの example binding。JP Core
+`JP_MedicationAdministration` も US のプロファイルも制約しない)。保留した用量は
+CIF の `hold_reason` を `hold_reason_display` で出力言語にして出す
+(`locale/shared/medication_hold_reasons.yaml` にある理由はすべて対象、その
+言語の文が無ければ英語。`K 6.1 mmol/L` のような実測値や表に無い理由は記録
+どおりに出し、キーは出さない)。拒否された用量は CIF に `refusal_reason` が
+あればそれ、無ければ `medication_administration_fhir.refused_dose` (「患者が
+投与を拒否」。status が記録している内容そのもの) を出す。拒否の原因はモデル化
+されていないため、作り出さない。CIF に理由の無い保留には理由を出さない。
+
 ### 化学療法サイクル MR + MAR (v0.5 → v0.6.0)
 
 各 `chemo_visit` LifeEvent について、[`order`](../../../order/README.ja.md)
