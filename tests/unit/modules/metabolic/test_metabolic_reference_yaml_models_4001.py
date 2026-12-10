@@ -13,6 +13,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.modules.metabolic.e66_coding import E66CodingRates
 from clinosim.modules.metabolic.ketoacidosis_resolution import KetoacidosisResolutionRules
 from clinosim.modules.metabolic.statin_monitoring import StatinMonitoringRules
 
@@ -21,6 +22,7 @@ pytestmark = pytest.mark.unit
 _DIR = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "metabolic" / "reference_data"
 
 _MODELS: dict[str, type[BaseModel]] = {
+    "e66_coding_rates.yaml": E66CodingRates,
     "ketoacidosis_resolution.yaml": KetoacidosisResolutionRules,
     "statin_monitoring.yaml": StatinMonitoringRules,
 }
@@ -32,6 +34,7 @@ def _rename(d: dict[str, Any], old: str, new: str) -> None:
 
 # A misspelled (or misshapen) entry below the top level.
 _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
+    "e66_coding_rates.yaml": lambda d: _rename(d["countries"]["US"]["bands"][0], "rate", "probability"),
     "ketoacidosis_resolution.yaml": lambda d: d.update(ph_min="acidic"),
     "statin_monitoring.yaml": lambda d: _rename(d["countries"]["US"]["step_up_ldl"][0], "ldl_mg_dl", "ldl_mgdl"),
 }

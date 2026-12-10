@@ -110,33 +110,19 @@ def test_e66_3_icd_lookup_registered() -> None:
 
 
 def test_generate_population_emits_e66_3_for_overweight_cohort() -> None:
-    """End-to-end at n=200 US: expect at least one patient with an
-    overweight BMI to carry E66.3. Pre-#1272 the observed count was 0.
-    Not asserting an exact prevalence (that depends on the demographics
-    BMI distribution + the sim's care-seeking filter); the guard is
-    strictly a "does it EVER emit" contract check.
-    """
+    """End-to-end at n=2000 US: the population engine leaves E66 to the metabolic
+    enricher (Issue #4776), which records the overweight E66.3 for a small share of
+    the overweight adults (the documented coding rate, about 4 %), never for a BMI
+    below 25 or at or above 30."""
+    from types import SimpleNamespace
+
     import numpy as np
 
+    from clinosim.modules.metabolic import e66_bmi_enricher
     from clinosim.modules.population.engine import generate_population
 
-    reg = generate_population(size=200, country="US", rng=np.random.default_rng(42))
-    e66_3 = 0
-    e66_9 = 0
-    e66_01 = 0
-    for person in reg.persons.values():
-        codes = getattr(person, "chronic_conditions", None) or []
-        codes = [str(c) for c in codes]
-        if "E66.3" in codes:
-            e66_3 += 1
-        if "E66.9" in codes:
-            e66_9 += 1
-        if "E66.01" in codes:
-            e66_01 += 1
-    # US adult overweight prevalence ~30 %; sim's BMI distribution +
-    # 20-band restriction to adults may narrow this. Require a floor
-    # of 1 emit — regression on the 3-branch dispatch would show up as
-    # 0 (the pre-#1272 state).
-    assert e66_3 >= 1, f"n=200 US expected ≥ 1 E66.3 emit; got {e66_3} (regression?)"
-    assert e66_9 >= 0
-    assert e66_01 >= 0
+    reg = generate_population(size=2000, country="US", rng=np.random.default_rng(42))
+    e66_bmi_enricher(SimpleNamespace(population=reg, master_seed=42, config=SimpleNamespace(country="US")))
+    coded = [p for p in reg.persons.values() if "E66.3" in p.chronic_conditions]
+    assert coded, "n=2000 US expected at least one E66.3 emit"
+    assert all(25.0 <= p.bmi < 30.0 for p in coded)

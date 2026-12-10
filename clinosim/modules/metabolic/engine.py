@@ -24,6 +24,12 @@ Clinical basis:
     - 30 <= BMI < 40  -> E66.9 Obesity, unspecified (Class I + II)
     - BMI >= 40       -> E66.01 Morbid obesity (Class III)
 
+  The tier is a function of the BMI; whether an adult of that BMI has the E66
+  Condition on the problem list is drawn at the documented coding rate of the
+  BMI class (``reference_data/e66_coding_rates.yaml``, Issue #4776). This
+  enricher is the only owner of that rule; BMI is measured for everyone and
+  every obesity-dependent rule below reads the BMI, not the code.
+
   ICD-10-CM 2024 E88.81 Metabolic syndrome — a billable composite
   diagnosis clinicians document when central obesity co-presents
   with hypertension, dyslipidemia, and diabetes. The clinical
@@ -81,6 +87,7 @@ from typing import TYPE_CHECKING, Any
 from clinosim import determinism
 from clinosim.age_bands import pediatric_upper_age_years
 from clinosim.codes.valuesets import concept_group, has_icd_prefix, iter_chronic_codes
+from clinosim.modules.metabolic.e66_coding import e66_coding_rate
 from clinosim.modules.population import (
     BMI_MORBID_OBESITY_THRESHOLD as _BMI_MORBID_THRESHOLD,
 )
@@ -89,6 +96,9 @@ from clinosim.modules.population import (
 )
 from clinosim.modules.population import (
     BMI_OVERWEIGHT_THRESHOLD as _BMI_OVERWEIGHT_THRESHOLD,
+)
+from clinosim.modules.population import (
+    LEGAL_ADULT_AGE,
 )
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
@@ -193,70 +203,40 @@ def _derive_e66_code(bmi: float) -> str | None:
     return None
 
 
-# Issue #1773: real-EHR ICD-coding rates for BMI-derived obesity.
-# Pre-fix every BMI-eligible adult was ICD-coded, driving E66 prevalence
-# to 77 % of adults (CDC NHANES 2017-2020 benchmark: 42 % BMI-phenotype,
-# with ~30-50 % of those actually ICD-coded in US EHRs — real-world
-# chart-abstraction studies e.g. Kuhlemeier 2023 (JGIM) report
-# 35-50 % E66 documentation rate among BMI≥30 adults). The per-tier
-# rates below collapse the phenotype→coding gap:
-#   - Overweight (E66.3): ~20 % — clinicians rarely formally code
-#     overweight unless it's a prevention-focused encounter.
-#   - Obesity (E66.9) and morbid obesity (E66.01): ~65 % — somewhat
-#     higher because class-II/III obesity is more likely to drive a
-#     comorbidity-focused encounter where E66 lands on the problem list.
-# The coin is drawn from the person's own generator for the axis.
-_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20
-_E66_ICD_CODING_RATE_OBESITY = 0.65
-
-
-def _is_e66_icd_coded(rng: np.random.Generator, code: str) -> bool:
-    """Per-person coin: should this BMI-eligible person receive the E66 ICD
-    code on their chart? Drawn from ``rng`` (the person's generator for the
-    axis); ``code`` picks the per-tier rate.
-    """
-    if code == "E66.3":
-        rate = _E66_ICD_CODING_RATE_OVERWEIGHT
-    else:
-        rate = _E66_ICD_CODING_RATE_OBESITY
-    return float(rng.random()) < rate
+def _is_e66_icd_coded(rng: np.random.Generator, bmi: float, country: str) -> bool:
+    """Per-person coin: should this BMI-eligible adult receive the E66 Condition
+    on the problem list? One uniform from ``rng`` (the person's generator for the
+    axis) against the documented coding rate of the BMI class
+    (``reference_data/e66_coding_rates.yaml``, Issues #1773 and #4776)."""
+    return float(rng.random()) < e66_coding_rate(bmi, country)
 
 
 def e66_bmi_enricher(ctx: Any) -> None:
-    """POST_POPULATION enricher: append the BMI-derived E66 sub-code
-    to the chronic_conditions list for the subset of BMI-eligible
-    persons who would be ICD-coded in real-world US EHR practice
-    (Issue #1773).
+    """POST_POPULATION enricher, the only owner of the E66 coding rule (Issue
+    #4776): append the BMI-derived E66 sub-code to the chronic_conditions of the
+    adults whose per-person draw falls under the documented coding rate of their
+    BMI class (real EHRs record overweight for about 4 % and obesity for 44-74 %
+    of the measured cases).
 
-    Idempotent — a person who already carries the derived code
-    (e.g. imported from a cache snapshot or legacy demographics
-    yaml) is left untouched. Mutually exclusive: a person is
-    assigned AT MOST ONE E66 sub-code even if several thresholds
-    are nominally crossed (the function returns the highest-tier
-    code since the if-chain goes severe → mild). The BMI
-    phenotype on ``person.bmi`` is unchanged — only the ICD slot
-    is gated.
+    BMI is measured for everyone and is never changed here; every rule that
+    depends on obesity (OSA, NAFLD, E88.81, the acute-event multipliers, the
+    mortality weight) reads the BMI, not this Condition. Pediatric BMIs are not
+    coded with the adult E66 cascade (Issue #1284), so only adults are eligible.
+
+    Idempotent: a person who already carries an E66 variant is left untouched.
     """
+    country = ctx.config.country
     for person in ctx.population.persons.values():
+        if int(getattr(person, "age", 0) or 0) < LEGAL_ADULT_AGE:
+            continue
         bmi = float(getattr(person, "bmi", 0.0) or 0.0)
         code = _derive_e66_code(bmi)
         if code is None:
             continue
-        # Avoid duplicate append if another layer already added the
-        # code (e.g. the chronic_prevalence yaml adds E66.* via the
-        # legacy pathway in a future locale).
-        if code in person.chronic_conditions:
-            continue
-        # Also skip if another E66 variant is already present —
-        # the enricher is the SOT for BMI-derived obesity codes,
-        # but a mid-sim BMI change that would re-classify is
-        # out-of-scope for Phase A (patient-level BMI drift lives
-        # on the aging-pass trajectory roadmap).
         if any(c.startswith("E66") for c in person.chronic_conditions):
             continue
-        # Issue #1773: real-EHR coding-rate gate.
         person_id = getattr(person, "person_id", "") or ""
-        if not person_id or not _is_e66_icd_coded(_person_rng(ctx, person_id, "e66"), code):
+        if not person_id or not _is_e66_icd_coded(_person_rng(ctx, person_id, "e66"), bmi, country):
             continue
         person.chronic_conditions.append(code)
 

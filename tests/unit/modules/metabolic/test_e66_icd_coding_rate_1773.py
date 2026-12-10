@@ -7,12 +7,9 @@ E66 prevalence to 77 % of adults (CDC NHANES 2017-2020 benchmark:
 per-person Bernoulli gate before appending the derived E66 code
 (drawn from the enricher's per-person generator).
 
-Target coding rates (module constants, documented inline):
-- Overweight (E66.3): 20 %
-- Obesity (E66.9) + Morbid (E66.01): 65 %
-
-Expected cohort-level E66 prevalence post-fix: ~ 42 % BMI-obese × 65 %
-+ 30 % overweight × 20 % ≈ 33 % — matches the Issue's ~35 % target.
+Issue #4776 replaced the flat 20 % / 65 % rates by the sourced per-class rates of
+``reference_data/e66_coding_rates.yaml`` (tested in ``test_e66_coding_rate_4776.py``);
+this file keeps the gate-behaviour tests.
 """
 
 from __future__ import annotations
@@ -22,12 +19,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
-    _E66_ICD_CODING_RATE_OBESITY,
-    _E66_ICD_CODING_RATE_OVERWEIGHT,
     _derive_e66_code,
-    _is_e66_icd_coded,
     e66_bmi_enricher,
 )
 
@@ -38,44 +31,13 @@ pytestmark = pytest.mark.unit
 class _Person:
     person_id: str
     bmi: float
+    age: int = 50
     chronic_conditions: list[str] = field(default_factory=list)
 
 
 def _ctx_with(*persons: _Person) -> SimpleNamespace:
     population = SimpleNamespace(persons={p.person_id: p for p in persons})
-    return SimpleNamespace(population=population)
-
-
-# ----------------------------------------------------------------------------
-# Rate constants ground against Issue #1773 targets
-# ----------------------------------------------------------------------------
-
-
-def test_rate_constants_match_issue_1773_targets() -> None:
-    """The per-tier coding rates target real-EHR chart-abstraction
-    rates (Kuhlemeier 2023 JGIM, 35-50 % E66 documentation; CDC
-    NHANES 42 % BMI-phenotype vs ~35 % Issue target coded)."""
-    assert _E66_ICD_CODING_RATE_OVERWEIGHT == 0.20
-    assert _E66_ICD_CODING_RATE_OBESITY == 0.65
-
-
-# ----------------------------------------------------------------------------
-# Per-person coin is deterministic + RNG-neutral
-# ----------------------------------------------------------------------------
-
-
-def test_is_e66_icd_coded_same_rng_same_answer() -> None:
-    """The same generator state gives the same answer for the same code."""
-    first = _is_e66_icd_coded(determinism.default_rng(7), "E66.9")
-    second = _is_e66_icd_coded(determinism.default_rng(7), "E66.9")
-    assert first == second
-
-
-def test_is_e66_icd_coded_successive_draws_differ() -> None:
-    """Successive draws from one generator are independent coins."""
-    rng = determinism.default_rng(7)
-    draws = {_is_e66_icd_coded(rng, "E66.9") for _ in range(100)}
-    assert draws == {True, False}, "100 draws should produce both outcomes"
+    return SimpleNamespace(population=population, master_seed=42, config=SimpleNamespace(country="US"))
 
 
 # ----------------------------------------------------------------------------
@@ -90,29 +52,6 @@ def test_bmi_below_25_still_gets_no_e66() -> None:
     ctx = _ctx_with(person)
     e66_bmi_enricher(ctx)
     assert not any(c.startswith("E66") for c in person.chronic_conditions)
-
-
-def test_bmi_eligible_person_may_be_coded_or_skipped() -> None:
-    """A BMI≥30 person is a candidate; whether E66.9 lands on their
-    chart depends on the SHA coin. Sample 200 synthetic persons at
-    the same BMI — the empirical coding rate should sit near the
-    documented 65 % obesity rate (±20 % tolerance for 200 draws)."""
-    persons = [_Person(person_id=f"POP-sample-{i}", bmi=32.0) for i in range(200)]
-    ctx = _ctx_with(*persons)
-    e66_bmi_enricher(ctx)
-    coded = sum(1 for p in persons if "E66.9" in p.chronic_conditions)
-    rate = coded / 200
-    assert 0.45 <= rate <= 0.85, f"empirical coding rate {rate:.2%} far outside 65% target (±20%)"
-
-
-def test_bmi_overweight_coding_rate_matches_target() -> None:
-    """Overweight (BMI 25-30) coding rate ≈ 20 % (±15 % tolerance)."""
-    persons = [_Person(person_id=f"POP-ow-{i}", bmi=27.0) for i in range(300)]
-    ctx = _ctx_with(*persons)
-    e66_bmi_enricher(ctx)
-    coded = sum(1 for p in persons if "E66.3" in p.chronic_conditions)
-    rate = coded / 300
-    assert 0.05 <= rate <= 0.35, f"empirical overweight coding rate {rate:.2%} far outside 20% target"
 
 
 def test_coding_decision_stable_across_runs() -> None:

@@ -7,6 +7,7 @@ from clinosim.modules.population._population_thresholds import (
 )
 from clinosim.modules.population._population_workflow_thresholds import (
     FLU_VAX_MONTHS,
+    LEGAL_ADULT_AGE,
     is_flu_vaccination_candidate,
 )
 from clinosim.modules.population.engine import (
@@ -23,6 +24,7 @@ __all__ = [
     "BMI_OBESE_THRESHOLD",
     "BMI_OVERWEIGHT_THRESHOLD",
     "FLU_VAX_MONTHS",
+    "LEGAL_ADULT_AGE",
     "HospitalizationSummary",
     "LifeEvent",
     "PersonRecord",

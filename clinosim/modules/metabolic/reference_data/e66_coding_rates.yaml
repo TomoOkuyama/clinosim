@@ -1,0 +1,67 @@
+# How often an E66 (overweight / obesity) diagnosis is recorded for an adult
+# whose measured BMI is in the E66 range (Issue #4776; the gate was first added
+# for Issue #1773).
+#
+# Read by modules/metabolic/e66_coding.py and applied by the e66_bmi enricher
+# (POST_POPULATION). The BMI of every person is always measured (vital signs);
+# this table only decides whether the E66 Condition is on the problem list.
+# Everything that depends on obesity (OSA, NAFLD, diabetes, hypertension, the
+# acute-event multipliers, the E88.81 criterion, the mortality weight) reads the
+# BMI, never this Condition.
+#
+# `bands`: ascending `bmi_min` (kg/m2); a person's rate is the rate of the last
+# band whose `bmi_min` is at or below their BMI. Below the first band no E66 is
+# coded. The tier of the code (E66.3 / E66.9 / E66.01) is a function of the BMI
+# alone (modules/metabolic/engine.py `_derive_e66_code`).
+#
+# Sources, each read in full for this change:
+#   - Obesity, US: Kuti EL, Richard E, Schott K, Crowe CL, Willey V, Donato B.
+#     Validity and Predictors of Medical Claims Coding for the Identification of
+#     Patients with Obesity. J Health Econ Outcomes Res 2026;13(2) (JHEOR
+#     article 164460), Healthcare Integrated Research Database (claims linked to
+#     EHR BMI), 966,427 adults with BMI >= 30 (first BMI June 2021 - October
+#     2022). ICD-10-CM obesity codes (E66.x, Z68.3-Z68.4) within 6 months of the
+#     BMI: class I (30-34.9) 44.0 %, class II (35-39.9) 59.8 %, class III
+#     (>= 40) 73.9 %. Over all BMI >= 30 the sensitivity of the code within 60
+#     days is 39.4 %.
+#   - Overweight, US: Baer HJ, Karson AS, Soukup JR, Williams DH, Bates DW.
+#     Documentation and diagnosis of overweight and obesity in electronic health
+#     records of adult primary care patients. JAMA Intern Med 2013;173:1648-52
+#     (25 Boston practices, 98,762 adults with BMI >= 25, problem-list
+#     diagnosis by highest BMI): 2.0 % of 21,537 with BMI < 27 (that is, 25-26.9)
+#     and 5.5 % of 27,765 with BMI 27-29.9, together 1,964 of 49,302 = 4.0 % of
+#     the 25-29.9 band. Mocarski M, Tian Y, Smolarz BG, McAna J, Crawford A. Use
+#     of ICD-9 codes for obesity: trends in the United States from an EHR-derived
+#     database. Popul Health Manag 2018;21:222-30 (Quintiles EMR, 1,782,522 adults
+#     with BMI 25-29.9): 3.86 % coded for overweight only, 0.19 % for both
+#     overweight and obesity, 4.05 % with an overweight code. The two agree at
+#     4 %.
+#   JP: no source that reports how often a Japanese record carries an E66 / 肥満
+#   disease name for a measured BMI could be read for this change (a 2026 JMDC
+#   paper in J Med Econ was not readable, HTTP 403). The US rates are used. This
+#   is clinically defensible, not measured: in Japan 肥満症 (the disease) needs
+#   BMI >= 25 plus a health disorder or visceral fat (JASSO), so a BMI-only
+#   肥満 is not a diagnosis to code, which points to rates at or below the US
+#   ones for BMI 25-30. The JP diagnosis mapping writes E66.3 as E66.9, so an
+#   overweight (25-29.9) person who is coded appears as 肥満（症）.
+#
+# Replace the JP values when a Japanese source is read.
+
+metadata:
+  kind: reference
+  name: e66_coding_rates
+  source: clinosim
+
+countries:
+  US:
+    bands:
+      - {bmi_min: 25.0, rate: 0.04}
+      - {bmi_min: 30.0, rate: 0.44}
+      - {bmi_min: 35.0, rate: 0.598}
+      - {bmi_min: 40.0, rate: 0.739}
+  JP:
+    bands:
+      - {bmi_min: 25.0, rate: 0.04}
+      - {bmi_min: 30.0, rate: 0.44}
+      - {bmi_min: 35.0, rate: 0.598}
+      - {bmi_min: 40.0, rate: 0.739}
