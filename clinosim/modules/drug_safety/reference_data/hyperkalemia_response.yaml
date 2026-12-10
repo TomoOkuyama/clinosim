@@ -20,6 +20,12 @@
 #     once the potassium falls below the level. This hold starts from any
 #     potassium result, not only one at the treatment threshold;
 #   - the hold reason is the latest potassium resulted before the dose;
+#   - an outpatient visit's renewal prescription leaves out every drug in
+#     `hold_classes` while the patient's latest potassium on the visit ledger
+#     is at or above `treat_threshold_mmol_l`, and the visit rechecks the
+#     potassium; the drugs are renewed again once a result falls below the
+#     threshold (Issue #4759). The outpatient rule reads this file's
+#     threshold and classes — it has no data of its own;
 #   - the country's `treatment` order set is placed as one-time doses on
 #     the first day a result reaches the threshold; on following days that
 #     stay at or above it only the `ongoing: true` entries (the potassium
@@ -65,6 +71,17 @@
 #     2023-04, PMDA) states no contraindication section; it lists 11.2 "急速投与:
 #     高カリウム血症" as an adverse reaction and limits the rate (7.2) and the
 #     daily dose (7.3), so the JP hold rests on the consensus level above.
+#   - ALDACTONE (spironolactone) US label (DailyMed set id
+#     0fed2822-3a03-4b64-9857-c682fcd462bc): "ALDACTONE is contraindicated in
+#     the patients with: Hyperkalemia"; 5.1 "If hyperkalemia occurs, decrease
+#     the dose or discontinue ALDACTONE and treat hyperkalemia." JP
+#     アルダクトンA package insert (PMDA, 2025-03 revision) 2.2: 「高カリウム血症の
+#     患者［高カリウム血症を増悪させるおそれがある。］」 (contraindicated).
+#     Candesartan cilexetil US label (DailyMed set id
+#     9da86c48-5911-4512-8c71-eca4a6418cf6) 5.5: "Drugs that inhibit the
+#     renin-angiotensin system can cause hyperkalemia" and "Monitor serum
+#     potassium periodically". The labels name no potassium value, so the
+#     outpatient hold uses the treatment threshold above.
 #   - JP: 日本腎臓学会「エビデンスに基づく CKD 診療ガイドライン 2023」;
 #     グルコン酸カルシウム静注・GI 療法・陽イオン交換樹脂 (ケイキサレート) を使用。
 #   - The per-country drug choice follows the acute kidney injury protocol's

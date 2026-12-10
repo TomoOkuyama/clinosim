@@ -38,10 +38,11 @@ from clinosim.modules.drug_safety._hyperkalemia_thresholds import TREATMENT_ORDE
 from clinosim.modules.drug_safety._models import HyperkalemiaResponseFile
 from clinosim.modules.observation.hemolysis_redraw import is_hemolyzed
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
+from clinosim.types.patient import PatientProfile
 
 _RULES_YAML = Path(__file__).resolve().parent / "reference_data" / "hyperkalemia_response.yaml"
 
-_POTASSIUM_LAB = "K"
+POTASSIUM_LAB = "K"
 """Canonical lab name of serum potassium (``observation`` lab catalog)."""
 
 
@@ -68,6 +69,40 @@ def holds_potassium_supplement(drug: str) -> bool:
     is high — it belongs to one of ``potassium_supplement_hold.classes``
     (Issue #4758)."""
     return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().potassium_supplement_hold.classes))
+
+
+def holds_outpatient_renewal(drug: str, potassium: float | None) -> bool:
+    """True when an outpatient renewal leaves ``drug`` out (Issue #4759): the
+    patient's latest potassium is at or above the treatment threshold and the
+    drug is held for hyperkalemia (``hold_classes``) — the inpatient rule's
+    threshold and classes. ``None`` (no potassium on record) holds nothing."""
+    return (
+        potassium is not None
+        and potassium >= hyperkalemia_rules().treat_threshold_mmol_l
+        and holds_for_hyperkalemia(drug)
+    )
+
+
+def note_potassium(patient: PatientProfile, results: Iterable[OrderResult]) -> None:
+    """Record the latest non-hemolyzed potassium of an outpatient visit on the
+    patient's visit ledger (Issue #4759), when it is later than the one on
+    record, for the next visit's renewal. No draws."""
+    history = potassium_history(results)
+    if not history:
+        return
+    ledger = patient.visit_ledger
+    if ledger.last_potassium is None or history[-1][0] >= ledger.last_potassium[0]:
+        ledger.last_potassium = history[-1]
+
+
+def potassium_recheck_due(patient: PatientProfile) -> bool:
+    """True when the next outpatient visit leaves a current medication out for
+    the patient's last potassium (Issue #4759), so that visit rechecks the
+    potassium: the renewal resumes once a result falls below the threshold."""
+    last = patient.visit_ledger.last_potassium
+    return last is not None and any(
+        holds_outpatient_renewal(med.drug_name, last[1]) for med in patient.current_medications if med.drug_name
+    )
 
 
 def _reason(value: float) -> str:
@@ -143,7 +178,7 @@ def potassium_history(results: Iterable[OrderResult]) -> tuple[tuple[datetime, f
         sorted(
             (r.result_datetime, float(r.value))
             for r in results
-            if r.lab_name == _POTASSIUM_LAB and isinstance(r.value, (int, float)) and not is_hemolyzed(r.flag)
+            if r.lab_name == POTASSIUM_LAB and isinstance(r.value, (int, float)) and not is_hemolyzed(r.flag)
         )
     )
 
@@ -155,7 +190,7 @@ def potassium_hold_from_results(results: Iterable[OrderResult]) -> PotassiumHold
     threshold = hyperkalemia_rules().treat_threshold_mmol_l
     hits: list[tuple[datetime, float]] = []
     for r in results:
-        if r.lab_name != _POTASSIUM_LAB or not isinstance(r.value, (int, float)) or is_hemolyzed(r.flag):
+        if r.lab_name != POTASSIUM_LAB or not isinstance(r.value, (int, float)) or is_hemolyzed(r.flag):
             continue
         if float(r.value) >= threshold:
             hits.append((r.result_datetime, float(r.value)))

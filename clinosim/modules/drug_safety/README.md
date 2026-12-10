@@ -54,6 +54,13 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   until a potassium reaches 6.0) exists from the stay's first response so
   this rule sees every potassium result, not only a high one.
   Called by the inpatient daily loop; no RNG.
+  Outpatient (Issue #4759): a visit's renewal prescription leaves out the
+  `hold_classes` drugs while the patient's latest outpatient potassium
+  (`OutpatientVisitLedger.last_potassium`, `note_potassium`) is at or above
+  the same 6.0 mmol/L threshold (`holds_outpatient_renewal`); such a visit also
+  orders a potassium recheck (`potassium_recheck_due`), and the renewal
+  carries the drugs again once the result is below the threshold. The drugs stay
+  the patient's current medications. No RNG of its own.
 - MAR dose holds (`mar_holds.py`, Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` answers whether a scheduled dose is held,
   with four checks in a fixed order (vasoactive infusion, potassium, AKI,
