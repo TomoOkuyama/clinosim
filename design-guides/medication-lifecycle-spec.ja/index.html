@@ -3564,9 +3564,9 @@
 <td><code>tests/unit/simulator/test_stroke_antithrombotic_plan_3277.py</code></td>
 </tr>
 <tr>
-<td>退院処方の有限の投与期間(1〜14 日)は在宅薬に引き継がない。0 や期間なしは無期限として引き継ぐ。</td>
-<td><code>simulator/helpers.py::is_finite_course</code>、<code>types/encounter.py::ACUTE_COURSE_MAX_DAYS</code></td>
-<td><code>tests/unit/simulator/test_finite_course_2757.py</code></td>
+<td>退院処方の有限の投与期間は在宅薬に引き継がず、更新もしない。<code>discharge_oral</code> の項目が <code>course: acute</code> と <code>duration_days</code> で期間のある治療を示す(長さは問わない。Issue #4762: 膝関節置換後のアスピリン 35 日予防、消化管出血後の PPI 56 日・鉄 90 日、静脈血栓塞栓症の治療期 90 日、股関節骨折後のエノキサパリン 28 日)。何も示さない項目は 1〜14 日を有限とする。0 や期間なし、長期治療の薬(365 日の二次予防セット)は無期限として引き継ぐ。有期のコースは退院から終了日まで在宅薬である。引き継ぎ時に <code>HomeMedication.course_end</code>(項目の <code>course_end</code>、なければ退院日 + <code>duration_days</code>)を付け、期間内の ED 受診・外来・入院はその薬を見る(<code>medications_at_encounter</code>、入院時の一覧)。後の退院は残り日数で同じ終了日のまま継続し、1 回の通常供給(<code>OUTPATIENT_PRESCRIPTION_DURATION_DAYS</code>、30 日)より長いコースは 1 供給ずつ処方し(項目の <code>duration_days</code> が供給日数、<code>course_days</code> がコース全体)、期間内の外来は <code>course_end</code> を超えない供給で更新し、終了日以降は <code>expire_ended_courses</code> / <code>medications_on</code> が一覧から外す。コースは供給日数で終わり、export は <code>duration_days</code> が尽きた日に処方を <code>completed</code> にする(<code>prescription_closures</code>)。初期用量(アピキサバン 10 mg 1日2回 7 日間)はその項目の <code>instruction</code> に置き、後の処方が繰り返す <code>dose</code> には含めない。</td>
+<td><code>simulator/helpers.py::is_finite_course</code>、<code>types/encounter.py::ACUTE_COURSE_MAX_DAYS</code>、<code>modules/order/prescription_supersede.py</code></td>
+<td><code>tests/unit/simulator/test_finite_course_2757.py</code>、<code>tests/unit/simulator/test_bounded_courses_4762.py</code></td>
 </tr>
 <tr>
 <td>脂質異常症の患者のスタチンは、LDL が国の閾値以上(US 2018 ACC/AHA: 190 mg/dL、臨床的 ASCVD があれば 70。JP 動脈硬化性疾患予防ガイドライン 2022: 患者のリスク区分の LDL 管理目標値。下のエゼチミブ追加と同じ)だった脂質パネルの次の処方更新の受診で 1 段階増量し、新しい用量で更新する。新しい処方はその薬の前の処方を置き換える。増量した用量は翌年以降のプロファイルでも保つ。スタチンの増量はこれだけで、経年履歴は未治療 LDL の潜在値でスタチンを切り替えない(<code>lipid_escalate_high_intensity_e78</code> は年ごとの抽選を残したまま rate 0 で廃止)。</td>
