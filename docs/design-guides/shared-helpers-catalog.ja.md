@@ -22,7 +22,7 @@ Governing spec: [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.m
 | `clinosim/determinism.py` `default_rng(seed)` | 乱数生成器を作る唯一の方法 (プラットフォーム間でビット再現)。`numpy.random.default_rng` と `random` は禁止。 |
 | `clinosim/determinism.py` `normal` / `beta` / `exponential` | 生成器からのビット再現な連続分布の値。 |
 | `clinosim/determinism.py` `sha_quantile(salt, byte_offset, byte_count)` | salt から得るストリーム非消費の一様 [0, 1) 値。複数の層 (FHIR 出力・ナラティブ) が ID から同じ値を再計算しなければならない値に使う。 |
-| `clinosim/determinism.py` `sha_bernoulli(salt, p)` / `sha_normal(salt, mean, sd)` / `sha_weighted_choice(salt, choices, weights)` | `sha_quantile` 上に作ったストリーム非消費の 2 値・正規・重み付き選択。 |
+| `clinosim/determinism.py` `sha_bernoulli(salt, p)` / `sha_normal(salt, mean, sd)` / `sha_lognormal(salt, median, sigma)` / `sha_weighted_choice(salt, choices, weights)` | `sha_quantile` 上に作ったストリーム非消費の 2 値・正規・重み付き選択。 |
 | `clinosim/determinism.py` `sha_index(salt, n, byte_count)` | ストリーム非消費の `[0, n)` の添字。固定リストから 1 件を選ぶ (文言の変種、カタログの行)。 |
 | `clinosim/seeding.py` `derive_sub_seed(master_seed, module_offset, key)` + `ENRICHER_SEED_OFFSETS` | enricher ごと・キーごとのサブシード。新しい offset を登録し、シードをその場でハッシュしない。 |
 | `clinosim/seeding.py` `derive_phase_rng(master_seed, phase_salt, key)` + フェーズソルト (例 `PHASE_DEATH_DEFERRAL`) | シミュレーションのフェーズとキーごとに独立した生成器。呼び出し側に定数を直書きせず、フェーズソルトを足す。 |
@@ -36,6 +36,7 @@ Governing spec: [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.m
 | `clinosim/fired_counters.py` `count(path, n, when=)` / `count_each(prefix, names)` | 名前を付けたコード経路が実行されたことを数える (Issue #3976)。乱数を消費せず、CIF にも FHIR にも書かれない。`scripts/refactor-diff.sh` が回数を表示する。リファクタリングで移す経路ごとに 1 呼び出しを置く。 |
 | `clinosim/log.py` `info(module, event, **fields)` / `debug(module, event, **fields)` / `phase(module, event)` | 構造化 JSONL イベントを `simulator.log` に 1 行書く (Issue #3993)。基盤モジュールなので、出力アダプタ・ナラティブパス・各モジュールはシミュレータを import せずに呼べる。 |
 | `clinosim/decision_log.py` `decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)` / `configure(path, rules=)` | 患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。`clinosim simulate --decision-log` が `<output-dir>/decisions.log` に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、`.log` という名前によりコーパス比較と再現性ハッシュの対象外になる。 |
+| `clinosim/modules/_shared.py` `pick_allied_staff_id(pool, role, encounter_id)` | 入院の職種ごとのコメディカルスタッフ id を、id だけから (文字コード和、乱数を引かず) 選ぶ。FHIR のケアチーム・ケアプランのナラティブ・ロスターが一致する。規約: determinism-and-rng-spec §2。 |
 
 ## 2. 参照データ・設定・年齢帯
 
@@ -104,6 +105,8 @@ Governing spec: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-lo
 | `clinosim/codes/hl7_encounter.py` `AdmitSource` / `DischargeDisposition` / `ActPriority` | HL7 の encounter 列挙。文字列リテラルではなく列挙メンバーを使う。 |
 | `clinosim/modules/disease/protocol.py` `working_diagnosis_code(disease_id)` | `working_diagnoses[].disease_id` の ICD-10 コード (ICD コードはそのまま、疾患 ID はプロトコルの primary コード、それ以外は `""`)。 |
 | `clinosim/codes/drugs.py` `drugs_named(text)` | 自由記述の文字列が名指すカタログ上のすべての薬剤 (重複なし。`identify_drug` は 1 つだけ返す)。プロトコルの支持療法の行が薬剤をちょうど 1 つ名指すことの確認に使う。 |
+| `clinosim/codes/drugs.py` `drug_ref(name_or_id)` / `all_drug_ids()` | 名称・別名・id からカタログの薬剤 id を得る (不明なら `""`)。カタログの全薬剤 id の一覧。規約: code-mapping-and-localization-spec。 |
+| `clinosim/codes/snomed.py` `snomed_for(kind, key)` / `snomed_for_phrase(text)` | 語彙の種別と内部キー、または自由記述の手技・オーダー名から SNOMED CT コードを得る (該当なしは `None`)。規約: code-mapping-and-localization-spec。 |
 
 ## 5. ラベルと自由記述のローカライズ
 
@@ -123,6 +126,9 @@ Governing spec: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-lo
 | `clinosim/locale/loaders/medical_display.py` `load_med_terms_ja()` | 日本語の医学用語辞書。 |
 | `clinosim/locale/free_text.py` `localize_drug_name` / `localize_drug_name_for_country` / `localize_procedure_name` / `localize_allergen_name` / `localize_free_text` | コード化されていない名称やオーダー文字列の翻訳。 |
 | `clinosim/modules/output/fhir_r4/lib/localization.py` `localize_fixed_label(en_label, country)` | FHIR の固定ラベルを国の言語で。 |
+| `clinosim/locale/loaders/narrative.py` `narrative_label(section, key, lang, fallback)` | ナラティブラベルの項目を言語で引く (次に英語、次に `fallback`)。ナラティブと新生児の出力が通る唯一のラベル参照。規約: code-mapping-and-localization-spec §3–§5。 |
+| `clinosim/locale/loaders/narrative.py` `resolve_localized_display(entry, lang, fallback)` | ナラティブ・プロンプト YAML の `{lang: text}` 項目を言語で引く。`localized` に委譲しており、新しいコードでは `localized` を使う。 |
+| `clinosim/locale/loaders/demographics.py` `load_code_mapping(domain, country)` | 国ごとのドメインの内部名からコードへの対応表 (`load_code_mapping("lab", "JP")`)。規約: code-mapping-and-localization-spec。 |
 
 ## 6. CIF オブジェクトの読み書き
 
@@ -132,7 +138,7 @@ Governing spec: [`implementation-rules.ja.md`](implementation-rules.ja.md) §4�
 |---|---|
 | `clinosim/modules/_shared.py` `get_attr_or_key(obj, name, default)` | dict (任意の `Mapping`) でも dataclass でもフィールドを読む。新たな `isinstance(x, dict)` 分岐やローカルの `_get` を作らない (`tests/unit/repo/test_field_and_timestamp_readers_canonical.py` が検出する)。 |
 | `clinosim/modules/_shared.py` `set_attr_or_key(obj, name, value)` / `get_or_create_container(obj, name, factory)` | どちらの形でもフィールドを書く、または入れ子の list/dict を取得・作成する。 |
-| `clinosim/timeutil.py` `parse_iso_datetime(value, lenient=False)` | `datetime`・`date`・ISO 8601 文字列 (末尾 `Z`、オフセット、日付のみ) のいずれかで届く CIF タイムスタンプの読み取り。欠落・解析不能なら `None` を返し、タイムゾーンは変更しない。`lenient=True` は前後の空白除去と先頭日付へのフォールバックも行う。ローカルな `_parse_dt` を書かないこと。 |
+| `clinosim/timeutil.py` `parse_iso_datetime(value, lenient=False)` | `datetime`・`date`・ISO 8601 文字列 (末尾 `Z`、オフセット、日付のみ) のいずれかで届く CIF タイムスタンプの読み取り。欠落・解析不能なら `None` を返し、タイムゾーンは変更しない。`lenient=True` は前後の空白除去と先頭日付へのフォールバックも行う。ローカルな `_parse_dt` を書かないこと。 意図的に異なるもの: `modules/population/encounter_anthropometry.py` `parse_encounter_datetime` (タイムゾーン接尾辞を落とすので結果は常に naive)、`modules/output/fhir_r4/conditions/conditions.py` `_parse_naive` (タイムゾーンを落とす)、`modules/output/fhir_r4/lib/ed_reattribution.py` `_naive_local` (時刻部を持つ文字列だけを受け、ゾーン接尾辞を除く。同ファイルの `_naive_datetime` は `parse_iso_datetime` の結果からゾーンを落とすラッパー)。 |
 | `clinosim/timeutil.py` `parse_iso_date(value)` | CIF タイムスタンプの暦日の読み取り (`parse_iso_datetime(value, lenient=True)` の後 `.date()`、タイムゾーン変換なし)。欠落・解析不能なら `None`。ローカルな `_parse_iso_date` / `_parse_date` を書かないこと (`tests/unit/repo/test_field_and_timestamp_readers_canonical.py` がローカルコピーを検出する)。 |
 | `clinosim/modules/_shared.py` `strip_protocol_prefix(name)` | 薬剤オーダー文字列からプロトコル・分類の接頭辞を外す。 |
 | `clinosim/modules/_shared.py` `sanitize_id_token(token, max_len)` | 自由記述を id に使える文字列にする。 |
@@ -254,6 +260,13 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/patient/medication_timeline.py` `medications_of_record(record)` / `with_medications(patient, medications)` | 記録の encounter 開始時の常用薬(記録の `home_medications_at_admission`、無ければ最初の encounter 開始時点の `medications_on`)。CIF writer が記録の `patient.current_medications` として書き、モニタリング enricher が読む。および指定の薬リストを持つ患者(現在のリストと同じなら同じオブジェクト、違えばコピー)。患者を受け取る処理のため(Issue #4577)。 |
 | `clinosim/modules/longitudinal/engine.py` `seed_missing_stages(history, *, person_id, sex, date_of_birth, age, codes, year)` | 実行中に問題リストへ加わり、まだスナップショットに項目のないステージ付き慢性 code (入院で暗示される併存症、退院時診断) のステージ階段を始める。ステージは code 自身の `initial_distribution` から人物単位のシード `seeding.longitudinal_stage_seed(person_id, code)` (共有ストリームなし) で引き、`year` 以降の最初のスナップショットへ書くので、その年の記録はステージを述べる (Issue #4669)。記録が述べるステージは、すべてのステージ付き code に共通の唯一の参照 `patient/activator.py::_stage_at_year` が読む。最初のスナップショットより前の年は、その code を持つ人については最初のスナップショットのステージを取る (Issue #4668)。ガード: `tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py`。 |
 | `clinosim/modules/longitudinal/engine.py` `seed_missing_stages` (拡張) と `clinosim/modules/patient/activator.py` `chronic_stage_at_year` | Markov 階段ではない 2 つのステージ付き問題を同じ呼び出しで、人物と code のために既に作る生成器から (新しいシードなしで) 引く。実行中に加わった糖尿病問題の HbA1c 潜在変数 (`hba1c_trajectory.yaml` の `ar1` `initial`、問題リストに加わった年のスナップショットへ書く) と、暗示された `I10` のステージ (`draw_chronic_stage`、活性化が引く分布と同じ、`chronic_stages["I10"]` へ書く)。`chronic_stage_at_year` は付与段階が使う唯一の参照で、糖尿病 code はスナップショットから `"HbA1c x.x%"` を (活性化と共通の `_diabetes_stage_at_year` で)、他の code は階段のステージを述べる (Issue #4686)。HbA1c 検査は `hba1c_latent_at` (= `longitudinal.latent_at`、最初のスナップショットより前の年は最初のスナップショットを取る) で潜在変数を読み、糖尿病を持つ記録にだけ使うので、一人の全記録が 1 つの系列で述べられる。ガード: `tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py`。 |
+| `clinosim/modules/_shared.py` `drug_spec_in_age_band(spec, patient_age)` | 薬剤 spec の年齢帯が患者の年齢を含むか。患者に薬剤を選ぶ箇所で適用する。規約: medication-lifecycle-spec。 |
+| `clinosim/modules/order/engine.py` `parse_dose_string(dose_str)` | 用量テキスト (`500mg PO BID`) を数量・単位・頻度・投与経路・投与日数に分解する。別の用量パーサーを書かない。規約: medication-lifecycle-spec。 |
+| `clinosim/modules/population/encounter_anthropometry.py` `encounter_weight_kg(patient, encounter_id, encounter_datetime, country)` / `encounter_anthropometrics(patient, encounter_id, encounter_datetime, country)` | 受診時に記録する身長・体重・BMI。id のハッシュで、FHIR 出力・ナラティブ・健診が同じ値を再計算する。別に導出しない。規約: determinism-and-rng-spec §3。 |
+| `clinosim/modules/staff/engine.py` `assign_staff(event_type, department, roster, rng)` | 臨床イベントの担当スタッフ (`{イベント内の役割: staff_id}`)。診療科の専門に合う者を先に、次に同職種の誰か。規約: encounter-lifecycle-and-export-spec。 |
+| `clinosim/modules/physiology/engine.py` `derive_observed_vitals(state, baseline, timestamp, rng, ...)` | 隠れた生理状態と測定ノイズから観測バイタルを導く唯一の経路。入院・ED・外来で共通 (AD-57)。 |
+| `clinosim/modules/observation/avpu.py` `avpu_from_state(state, disease_id, day, rng)` | 生理状態から推定する AVPU 意識レベル。他の場所で推定しない。 |
+| `clinosim/modules/clinical_course/complications.py` `complication_names(entries)` | 合併症エントリの `name` を順に取り出す (空の名前は除く)。検証・出力・文書の読み取り経路。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 
