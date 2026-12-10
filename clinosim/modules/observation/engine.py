@@ -352,12 +352,11 @@ def _course_view_orders(medication_orders: Any) -> list[Order]:
 
     typed: list[Order] = []
     for order in medication_orders or []:
-        get = order.get if isinstance(order, dict) else lambda key, o=order: getattr(o, key, None)
-        if str(get("order_type") or OrderType.MEDICATION) != OrderType.MEDICATION:
+        if str(get_attr_or_key(order, "order_type") or OrderType.MEDICATION) != OrderType.MEDICATION:
             continue
-        if str(get("status") or OrderStatus.PLACED) not in (OrderStatus.PLACED, OrderStatus.STOPPED):
+        if str(get_attr_or_key(order, "status") or OrderStatus.PLACED) not in (OrderStatus.PLACED, OrderStatus.STOPPED):
             continue
-        ordered = get("ordered_datetime")
+        ordered = get_attr_or_key(order, "ordered_datetime")
         if isinstance(ordered, str):
             try:
                 ordered = datetime.fromisoformat(ordered)
@@ -367,10 +366,10 @@ def _course_view_orders(medication_orders: Any) -> list[Order]:
             continue
         typed.append(
             Order(
-                order_id=str(get("order_id") or ""),
+                order_id=str(get_attr_or_key(order, "order_id") or ""),
                 order_type=OrderType.MEDICATION,
-                display_name=str(get("display_name") or ""),
-                drug_id=str(get("drug_id") or ""),
+                display_name=str(get_attr_or_key(order, "display_name") or ""),
+                drug_id=str(get_attr_or_key(order, "drug_id") or ""),
                 ordered_datetime=ordered,
                 status=OrderStatus.PLACED,
             )

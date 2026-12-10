@@ -21,7 +21,11 @@ import clinosim
 pytestmark = pytest.mark.unit
 
 _ROOT = Path(clinosim.__file__).parent
-_INLINE = re.compile(r"isinstance\(\w+, (dict|Mapping)\)\s+else getattr\(")
+# ``X.get(k) if isinstance(X, dict) else getattr(..)``, its ``else lambda ..`` form, and the reversed layout.
+_INLINE = re.compile(
+    r"isinstance\(\w+, (dict|Mapping)\)\s+else\s+(getattr\(|lambda\b)"
+    r"|getattr\([^()\n]*\)[ \t]+if[ \t]+not[ \t]+isinstance\(\w+, (dict|Mapping)\)"  # the reversed layout
+)
 _RETIRED_NAMES = {"_get", "_parse_dt", "_as_datetime", "_parse_iso_date", "_parse_date"}
 
 # Paths relative to clinosim/ -> reason. Keep empty unless a site cannot use the helper.
