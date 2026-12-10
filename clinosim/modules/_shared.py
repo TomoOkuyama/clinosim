@@ -9,6 +9,7 @@ local duplication).
 from __future__ import annotations
 
 import calendar
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -362,7 +363,7 @@ def pick_allied_staff_id(pool: list[str], role: str, encounter_id: str) -> str:
 
 
 def get_attr_or_key(obj: Any, name: str, default: Any = None) -> Any:
-    """Read ``name`` from ``obj`` whether ``obj`` is a dict or has attributes.
+    """Read ``name`` from ``obj`` whether ``obj`` is a mapping or has attributes.
 
     Used by enrichers that consume ``ctx`` / ``ctx.config`` / record objects
     that may arrive as either dataclass instances or dicts depending on
@@ -371,7 +372,7 @@ def get_attr_or_key(obj: Any, name: str, default: Any = None) -> Any:
     """
     if obj is None:
         return default
-    if isinstance(obj, dict):
+    if isinstance(obj, Mapping):
         return obj.get(name, default)
     return getattr(obj, name, default)
 

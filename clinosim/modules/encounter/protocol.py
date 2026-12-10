@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from clinosim.country_profile import SupportedCountry, supported_countries
 from clinosim.datafiles import load_data_yaml, without_planned
+from clinosim.modules._shared import get_attr_or_key
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -276,12 +277,8 @@ def matching_diagnosis_variant_indices(variants: Sequence[Any], code: str) -> li
     return [
         i
         for i, variant in enumerate(variants)
-        if bare in {str(c).replace(".", "").upper() for c in (_get(variant, "codes") or {}).values()}
+        if bare in {str(c).replace(".", "").upper() for c in (get_attr_or_key(variant, "codes") or {}).values()}
     ]
-
-
-def _get(item: Any, key: str) -> Any:
-    return item.get(key) if isinstance(item, Mapping) else getattr(item, key, None)
 
 
 def visit_body_site(variants: Sequence[Any], code: str) -> str:
@@ -289,7 +286,8 @@ def visit_body_site(variants: Sequence[Any], code: str) -> str:
     ``body_site_snomed`` of the variant the code names, ``""`` when the code
     names none or the matching variants disagree (Issue #3680)."""
     sites = {
-        str(_get(variants[i], "body_site_snomed") or "") for i in matching_diagnosis_variant_indices(variants, code)
+        str(get_attr_or_key(variants[i], "body_site_snomed") or "")
+        for i in matching_diagnosis_variant_indices(variants, code)
     }
     return sites.pop() if len(sites) == 1 else ""
 
@@ -302,8 +300,8 @@ def visit_follow_up(protocol: Any, ordered: Any, site: str | None) -> Any:
     closure). ``None`` for a protocol with no follow-up."""
     entry = closure_follow_up_entry(protocol, ordered, site)
     if entry is not None:
-        return {"en": _get(entry, "en"), "ja": _get(entry, "ja")}
-    return _get(protocol, "follow_up")
+        return {"en": get_attr_or_key(entry, "en"), "ja": get_attr_or_key(entry, "ja")}
+    return get_attr_or_key(protocol, "follow_up")
 
 
 def closure_follow_up_entry(protocol: Any, ordered: Any, site: str | None) -> Any:
@@ -311,10 +309,10 @@ def closure_follow_up_entry(protocol: Any, ordered: Any, site: str | None) -> An
     ordered (case-folded names in ``ordered``) and whose ``sites`` include the
     visit's site group; ``None`` when no entry applies (Issues #3681, #4682)."""
     names = {str(n).casefold() for n in ordered}
-    for entry in _get(protocol, "follow_up_by_closure") or []:
-        if not {str(t).casefold() for t in _get(entry, "treatments") or []} & names:
+    for entry in get_attr_or_key(protocol, "follow_up_by_closure") or []:
+        if not {str(t).casefold() for t in get_attr_or_key(entry, "treatments") or []} & names:
             continue
-        sites = _get(entry, "sites") or []
+        sites = get_attr_or_key(entry, "sites") or []
         if sites and site not in sites:
             continue
         return entry
@@ -997,17 +995,17 @@ def ordered_treatment_names(protocol: Any, orders: Iterable[Any], encounter_id: 
     display name, plus the display names themselves. ``orders`` are the
     encounter's orders (those of another encounter are skipped when
     ``encounter_id`` is given)."""
-    treatments = _get(protocol, "treatment") or []
+    treatments = get_attr_or_key(protocol, "treatment") or []
     names: set[str] = set()
     for order in orders:
-        if encounter_id and (_get(order, "encounter_id") or encounter_id) != encounter_id:
+        if encounter_id and (get_attr_or_key(order, "encounter_id") or encounter_id) != encounter_id:
             continue
-        shown = str(_get(order, "display_name") or "")
+        shown = str(get_attr_or_key(order, "display_name") or "")
         if shown:
             names.add(shown.casefold())
-        match = _ED_TREATMENT_ORDER_ID.search(str(_get(order, "order_id") or ""))
+        match = _ED_TREATMENT_ORDER_ID.search(str(get_attr_or_key(order, "order_id") or ""))
         if match and int(match.group(1)) < len(treatments):
-            names.add(str(_get(treatments[int(match.group(1))], "name") or "").casefold())
+            names.add(str(get_attr_or_key(treatments[int(match.group(1))], "name") or "").casefold())
     return names
 
 
@@ -1022,11 +1020,7 @@ def discharge_instructions_for_age(
     treatment names the visit ordered, see :func:`ordered_treatment_names`)
     holds one of them (Issue #3879)."""
     out: list[Any] = []
-    raw = (
-        protocol.get("discharge_instructions")
-        if isinstance(protocol, Mapping)
-        else getattr(protocol, "discharge_instructions", None)
-    )
+    raw = get_attr_or_key(protocol, "discharge_instructions")
     for item in raw or []:
         if not isinstance(item, Mapping):
             out.append(item)

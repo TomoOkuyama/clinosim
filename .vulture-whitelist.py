@@ -1181,3 +1181,5 @@ _.step_down_criteria  # DrugEntry field (reference-YAML model, read through the 
 _.stop_with_step_down  # DrugEntry field (reference-YAML model, read through the dict, Issue #4112)
 _.course_after_source_control_days  # DrugEntry / TreatmentStart field (reference-YAML model, read through the dict, Issue #4718)
 _.source_control_course  # DrugEntry field (reference-YAML model, read through the dict, Issue #4718)
+_.administered_by  # MedicationAdministration / ImmunizationRecord field, read by name through get_attr_or_key in the FHIR practitioner collector
+_.triage_nurse_id  # Encounter field, read by name through get_attr_or_key in the FHIR practitioner collector

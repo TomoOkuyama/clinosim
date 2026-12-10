@@ -190,7 +190,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 | 国→コード体系 | `system_key_for(kind, country)` / `drug_system_key(code, country)`(`clinosim.codes`)。jlac10/loinc や yj/rxnorm の inline 分岐禁止 |
 | system URI | `get_system_uri(key)`(`clinosim.codes`)。コード体系 URI の hardcode 禁止。複数ファイルで使う profile / identifier URI はモジュールレベル定数 1 つにする |
 | code→display | `display(system, code, lang) or <明示的な fallback>`(`clinosim.codes`)、FHIR の coding は `dual_slot_concept` / `system_coding`。`lookup(...)` は旧 API で新規コードでは使わない。display 文字列の hardcode 禁止 |
-| dict/dataclass 双対 read | `get_attr_or_key`(`modules/_shared.py`)。`isinstance(x, dict)` 分岐やローカル `_get` の新設禁止。**cache key・比較・分岐などデータを読む全経路に適用**(dict に `getattr` を使い cohort 全体が同一 cache entry を共有した前例) |
+| dict/dataclass 双対 read | `get_attr_or_key`(`modules/_shared.py`)。`isinstance(x, dict)` 分岐やローカル `_get` の新設禁止 (ガード: `tests/unit/repo/test_field_and_timestamp_readers_canonical.py`)。**cache key・比較・分岐などデータを読む全経路に適用**(dict に `getattr` を使い cohort 全体が同一 cache entry を共有した前例) |
 | dict/dataclass 双対 write | `set_attr_or_key(obj, name, value)` / `get_or_create_container(obj, name, factory)` |
 | ハッシュ抽選とシード | `clinosim.determinism.sha_*`(ストリーム非消費)またはスコープにある生成器。call site で `hashlib.sha256` + `int.from_bytes` を書かない。`clinosim/seeding.py` に残る名前付きシード関数は[決定性仕様](determinism-and-rng-spec.ja.md) §3 に列挙されており、新たに足さない(§3) |
 | 年齢帯 | 年齢帯キーの YAML 表を `clinosim.age_bands` で引く。`if age < 18` 等の境界 hardcode 禁止 |

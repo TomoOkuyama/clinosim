@@ -23,6 +23,7 @@ from typing import Any
 from clinosim import log as sim_log
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_apgar,
     _bb_newborn_bilirubin,
@@ -852,13 +853,11 @@ def _build_bundle(
     # `_build_patient` always emitted `deceasedBoolean=False`. Copy the flag
     # + death timestamp into patient_data so the FHIR Patient carries a
     # `deceasedDateTime` matching the Encounter.dischargeDisposition="expired".
-    _record_deceased = record.get("deceased", False) if isinstance(record, dict) else getattr(record, "deceased", False)
+    _record_deceased = get_attr_or_key(record, "deceased", False)
     if _record_deceased and not patient_data.get("date_of_death") and not patient_data.get("dod"):
         _dod = None
         for _enc in encounters:
-            _dis = (
-                _enc.get("discharge_datetime") if isinstance(_enc, dict) else getattr(_enc, "discharge_datetime", None)
-            )
+            _dis = get_attr_or_key(_enc, "discharge_datetime")
             if _dis:
                 _dod = _dis
                 break

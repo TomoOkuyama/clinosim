@@ -45,6 +45,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
+from clinosim.timeutil import parse_iso_date
 
 # === Issue #1344: US Core Patient extensions ===
 # https://hl7.org/fhir/us/core/StructureDefinition-us-core-race.html
@@ -332,24 +333,6 @@ def _late_elderly_payer_number(country: str, prefecture: str = "", city: str = "
     return _resident_payer_number(country, "late_elderly", prefecture, city)
 
 
-def _parse_iso_date(value: Any) -> date | None:
-    """Parse an ISO-8601 date/datetime string into a `date`, ignoring the time.
-
-    Encounter `admission_datetime` values come through as either
-    'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM:SS[+09:00]'; we only need the day
-    part for FY bucketing.
-    """
-    if not value:
-        return None
-    s = str(value)
-    if len(s) < 10:
-        return None
-    try:
-        return date.fromisoformat(s[:10])
-    except ValueError:
-        return None
-
-
 def _derive_encounter_date_range(encounters: list[dict] | None, patient_data: dict) -> tuple[date | None, date | None]:
     """Return (earliest, latest) encounter date across the patient's encounters.
 
@@ -363,10 +346,10 @@ def _derive_encounter_date_range(encounters: list[dict] | None, patient_data: di
     for enc in src:
         if not isinstance(enc, dict):
             continue
-        s = _parse_iso_date(enc.get("admission_datetime") or enc.get("period", {}).get("start"))
+        s = parse_iso_date(enc.get("admission_datetime") or enc.get("period", {}).get("start"))
         if s:
             starts.append(s)
-        e = _parse_iso_date(
+        e = parse_iso_date(
             enc.get("discharge_datetime") or enc.get("period", {}).get("end") or enc.get("admission_datetime")
         )
         if e:
@@ -541,7 +524,7 @@ def _build_coverage_resources(
 
     gates = age_gate_config(country)
     minor_dependent = _minor_dependent_categories(country)
-    dob = _parse_iso_date(patient_data.get("date_of_birth"))
+    dob = parse_iso_date(patient_data.get("date_of_birth"))
     # Issue #3015: the insurers of the patient's residence.
     _addr = patient_data.get("address") or {}
     _pref = str(_addr.get("state", "") or "") if isinstance(_addr, dict) else ""

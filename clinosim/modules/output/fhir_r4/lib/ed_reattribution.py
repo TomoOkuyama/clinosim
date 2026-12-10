@@ -77,6 +77,7 @@ from clinosim.fired_counters import count
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, admitted_via_ed, get_attr_or_key
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
+from clinosim.timeutil import parse_iso_datetime
 
 # LOINC codes that semantically belong to the ED stay (the document types
 # ``EncounterAttribution.encounter_for`` routes to the bridge).
@@ -101,7 +102,7 @@ def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
         if imp_id is not None:
             return ed_bridge_encounter_id(imp_id)
     primary = str(getattr(ctx, "primary_enc_id", "") or "")
-    at = _as_datetime(get_attr_or_key(vs, "timestamp", None))
+    at = _naive_datetime(get_attr_or_key(vs, "timestamp", None))
     record = getattr(ctx, "record", None)
     encounters = record.get("encounters", []) if isinstance(record, dict) else []
     if at is None or not encounters:
@@ -109,8 +110,8 @@ def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
     held: list[str] = []
     for enc in encounters:
         eid = str(get_attr_or_key(enc, "encounter_id", "") or "")
-        start = _as_datetime(get_attr_or_key(enc, "admission_datetime", None))
-        end = _as_datetime(get_attr_or_key(enc, "discharge_datetime", None))
+        start = _naive_datetime(get_attr_or_key(enc, "admission_datetime", None))
+        end = _naive_datetime(get_attr_or_key(enc, "discharge_datetime", None))
         if not eid or start is None or end is None or not start <= at <= end:
             continue
         if eid == primary:
@@ -135,20 +136,14 @@ def vital_sign_encounter_end(vs: Any, ctx: Any) -> datetime | None:
     record = getattr(ctx, "record", None)
     for enc in record.get("encounters", []) if isinstance(record, dict) else []:
         if str(get_attr_or_key(enc, "encounter_id", "") or "") == eid:
-            return _as_datetime(get_attr_or_key(enc, "discharge_datetime", None))
+            return _naive_datetime(get_attr_or_key(enc, "discharge_datetime", None))
     return None
 
 
-def _as_datetime(value: Any) -> datetime | None:
-    """``value`` (a datetime or an ISO string, tz dropped) as a naive datetime."""
-    if isinstance(value, str):
-        try:
-            value = datetime.fromisoformat(value)
-        except ValueError:
-            return None
-    if not isinstance(value, datetime):
-        return None
-    return value.replace(tzinfo=None)
+def _naive_datetime(value: Any) -> datetime | None:
+    """``value`` (a datetime or an ISO string) as a naive datetime, tz dropped."""
+    parsed = parse_iso_datetime(value)
+    return None if parsed is None else parsed.replace(tzinfo=None)
 
 
 def _ed_imp_id_of_record(record: Any) -> str | None:
@@ -211,7 +206,7 @@ def ed_window_of_record(record: Any) -> tuple[datetime, datetime] | None:
 def time_in_ed_window(window: tuple[datetime, datetime] | None, value: Any) -> bool:
     """Whether ``value`` (a datetime or an ISO string) lies in the ED window
     ``[start, end)``; the one predicate that routes a resource to the bridge."""
-    at = _as_datetime(value)
+    at = _naive_datetime(value)
     return window is not None and at is not None and window[0] <= at < window[1]
 
 
@@ -304,7 +299,7 @@ def attributed_encounter_id(
     Counts ``fhir.ed_attribution.by_builder`` when the answer is the bridge."""
     if attribution is None or attribution.imp_id is None or encounter_id != attribution.imp_id:
         return encounter_id
-    at = _naive_local(clinical_time) if isinstance(clinical_time, str) else _as_datetime(clinical_time)
+    at = _naive_local(clinical_time) if isinstance(clinical_time, str) else _naive_datetime(clinical_time)
     routed = attribution.encounter_for(resource_type, at, doc_type)
     count("fhir.ed_attribution.by_builder", when=routed != encounter_id)
     return routed
@@ -337,4 +332,4 @@ def attributed_order(
 def imaging_study_start(study: Any) -> datetime | None:
     """The start of a CIF imaging study (``started_datetime``, naive), the clinical
     time of the study's imaging-report Composition (Issue #3866)."""
-    return _as_datetime(get_attr_or_key(study, "started_datetime", None))
+    return _naive_datetime(get_attr_or_key(study, "started_datetime", None))

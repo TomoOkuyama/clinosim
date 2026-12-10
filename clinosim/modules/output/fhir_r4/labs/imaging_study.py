@@ -142,7 +142,7 @@ def _bb_imaging_studies(ctx: BundleContext) -> list[dict[str, Any]]:
     for _enc in ctx.record.get("encounters", []) or []:
         _eid = _o(_enc, "encounter_id", "")
         if _eid:
-            _rc = _enc.get("reason_code", "") if isinstance(_enc, dict) else getattr(_enc, "reason_code", "")
+            _rc = _o(_enc, "reason_code", "")
             # Encounter carries reason via chief_complaint or disease_event_id;
             # simpler path: use the study's own order-encounter link and
             # look up the encounter's primary Condition.code at ImagingStudy

@@ -132,14 +132,11 @@ def _pick_localized(tmpl: Any, key_base: str, lang: str, ctx: NarrativeContext |
     if tmpl is None:
         return ""
 
-    def _get(name: str) -> Any:
-        return tmpl.get(name) if isinstance(tmpl, dict) else getattr(tmpl, name, None)
-
     # Template fields are language maps (Issues #2506, #2507). A template is
     # used in exactly the requested language; with no text in that language
     # the caller composes the section from CIF state (no English fallback for
     # authored prose).
-    entry = _get(key_base)
+    entry = _o(tmpl, key_base)
     value = language_slot(entry, lang)
     if not value:
         logger.warning("template field %s.%s missing on %s", key_base, lang, type(tmpl).__name__)

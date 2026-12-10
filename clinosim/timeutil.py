@@ -55,3 +55,16 @@ def parse_iso_datetime(value: Any, *, lenient: bool = False) -> datetime | None:
         return datetime.fromisoformat(s[:10])
     except ValueError:
         return None
+
+
+def parse_iso_date(value: Any) -> date | None:
+    """Parse a CIF timestamp into the ``date`` of its calendar day; ``None``
+    when absent or unparseable.
+
+    :func:`parse_iso_datetime` with ``lenient=True`` (so ``"2025-01-01T09:30:00"``,
+    ``"2025-01-01T09:30:00+09:00"`` and ``"2025-01-01 garbage"`` all give
+    2025-01-01), then ``.date()``. No time-zone conversion: the day is the one
+    written in the string.
+    """
+    parsed = parse_iso_datetime(value, lenient=True)
+    return None if parsed is None else parsed.date()

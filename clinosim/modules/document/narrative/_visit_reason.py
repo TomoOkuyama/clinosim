@@ -30,6 +30,7 @@ from clinosim.locale.localized import localized
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.reference_data_loaders import _EnglishLangMap
 from clinosim.modules.observation.findings import has_finding
+from clinosim.timeutil import parse_iso_date
 
 _REF_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "visit_reason_soap.yaml"
 
@@ -630,20 +631,6 @@ def _growth_values(ctx: Any, values: dict[str, Any]) -> None:
         values["growth"] = t("list_sep.serial", lang).join(parts)
 
 
-def _as_day(value: Any) -> date | None:
-    """A date from a ``date``, ``datetime`` or ISO string, None otherwise."""
-    if isinstance(value, datetime):
-        return value.date()
-    if isinstance(value, date):
-        return value
-    if isinstance(value, str) and value:
-        try:
-            return date.fromisoformat(value[:10])
-        except ValueError:
-            return None
-    return None
-
-
 def _pregnancy_period(ctx: Any, kind: str, visit_day: date) -> tuple[date, date | None] | None:
     """``(lmp, delivery date)`` of the pregnancy the visit belongs to: for a
     prenatal visit the period open at the visit day, for a postpartum visit
@@ -654,10 +641,10 @@ def _pregnancy_period(ctx: Any, kind: str, visit_day: date) -> tuple[date, date 
         if str(_o(period, "state_type", "") or "") != "pregnancy":
             continue
         meta = _o(period, "metadata", None) or {}
-        lmp = _as_day(meta.get("lmp")) or _as_day(_o(period, "start_date", None))
+        lmp = parse_iso_date(meta.get("lmp")) or parse_iso_date(_o(period, "start_date", None))
         if lmp is None:
             continue
-        delivered = _as_day(meta.get("delivered_on")) or _as_day(_o(period, "end_date", None))
+        delivered = parse_iso_date(meta.get("delivered_on")) or parse_iso_date(_o(period, "end_date", None))
         if kind == "prenatal" and lmp <= visit_day and (delivered is None or visit_day < delivered):
             return lmp, delivered
         if kind == "postpartum" and delivered is not None and delivered <= visit_day:
@@ -678,7 +665,7 @@ def _pregnancy_values(ctx: Any, values: dict[str, Any], kind: str) -> None:
     from clinosim.locale.loader import load_perinatal_config
 
     enc = ctx.encounter
-    visit_day = _as_day(_o(enc, "admission_datetime", None)) if enc is not None else None
+    visit_day = parse_iso_date(_o(enc, "admission_datetime", None)) if enc is not None else None
     if visit_day is None:
         return
     period = _pregnancy_period(ctx, kind, visit_day)

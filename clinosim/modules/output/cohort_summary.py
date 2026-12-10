@@ -35,7 +35,6 @@ import os
 import statistics
 from collections import Counter
 from collections.abc import Iterable
-from datetime import datetime
 from typing import Any
 
 from clinosim.age_bands import age_in_years, find_age_band_or_last, parse_closed_age_band
@@ -43,6 +42,7 @@ from clinosim.codes import display as code_display
 from clinosim.codes import get_system_uri, system_key_for
 from clinosim.countries import lang_for
 from clinosim.locale.loader import load_demographics, map_diagnosis_code
+from clinosim.timeutil import parse_iso_datetime
 
 SUMMARY_DIRNAME = "summary"
 SUMMARY_FILENAME = "cohort-summary.json"
@@ -57,13 +57,6 @@ DEATH_DISPOSITION = "exp"
 def _date_part(value: Any) -> str:
     """``YYYY-MM-DD`` of an ISO date or datetime string, "" when absent."""
     return str(value)[:10] if value else ""
-
-
-def _parse_dt(value: Any) -> datetime | None:
-    try:
-        return datetime.fromisoformat(str(value)) if value else None
-    except ValueError:
-        return None
 
 
 def _age_on(patient: dict[str, Any], snapshot: str) -> int | None:
@@ -138,7 +131,10 @@ def build_cohort_summary(
                 continue
             stays += 1
             stay_deaths += died
-            adm, dis = _parse_dt(enc.get("admission_datetime")), _parse_dt(enc.get("discharge_datetime"))
+            adm, dis = (
+                parse_iso_datetime(enc.get("admission_datetime")),
+                parse_iso_datetime(enc.get("discharge_datetime")),
+            )
             if adm and dis and dis >= adm:
                 los_days.append((dis - adm).total_seconds() / 86400.0)
             raw = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code") or ""

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import TypeVar, overload
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.timeutil import parse_iso_date
 
 __all__ = [
     "age_band_covers",
@@ -109,19 +110,6 @@ def lookup_age_band(
     return default if key is None else table[key]
 
 
-def _as_date(value: date | datetime | str | None) -> date | None:
-    if isinstance(value, datetime):
-        return value.date()
-    if isinstance(value, date):
-        return value
-    if isinstance(value, str) and value:
-        try:
-            return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
-        except ValueError:
-            return None
-    return None
-
-
 @overload
 def age_in_years(dob: date | datetime, at: date | datetime) -> int: ...
 
@@ -141,7 +129,7 @@ def age_in_years(dob: date | datetime | str | None, at: date | datetime | str | 
     for a missing date of birth, and tests the result with ``is None`` (an age
     of 0 is a real age).
     """
-    born, on = _as_date(dob), _as_date(at)
+    born, on = parse_iso_date(dob), parse_iso_date(at)
     if born is None or on is None:
         return None
     return on.year - born.year - ((on.month, on.day) < (born.month, born.day))

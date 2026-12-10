@@ -15,6 +15,7 @@ from clinosim.codes.drugs import resolve_drug
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 from clinosim.locale.loader import load_code_mapping
 from clinosim.reference_data import load_reference_yaml
+from clinosim.timeutil import parse_iso_date
 
 # JP medication CodeSystem URI set — mirrors locale.py `_JP_MEDICATION_SYSTEM_URIS`.
 # canonical single source of truth = `codes/loader.py::_BUILTIN_URIS` + `codes/data/yj.yaml`.
@@ -558,7 +559,7 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
         val = vq.get("value")
         if val is None:
             continue
-        effective = _parse_date(row.get("effectiveDateTime", ""))
+        effective = parse_iso_date(row.get("effectiveDateTime", ""))
         obs_by_patient_loinc.setdefault((pid, loinc), []).append((effective, float(val)))
 
     per_pairing: dict[str, dict[str, int | float]] = {}
@@ -573,7 +574,7 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
             pid = (cond.get("subject") or {}).get("reference", "").split("/", 1)[-1]
             if not pid:
                 continue
-            onset = _parse_date(cond.get("onsetDateTime", ""))
+            onset = parse_iso_date(cond.get("onsetDateTime", ""))
             obs_list = obs_by_patient_loinc.get((pid, pairing.loinc), [])
             related = _within_window(obs_list, onset, _LAB_WINDOW_DAYS)
             if not related:
@@ -648,7 +649,7 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
         pid = (row.get("subject") or {}).get("reference", "").split("/", 1)[-1]
         if not pid:
             continue
-        authored = _parse_date(row.get("authoredOn", ""))
+        authored = parse_iso_date(row.get("authoredOn", ""))
         # Keep the earliest authoredOn per patient.
         prior = warfarin_start_by_patient.get(pid)
         if authored and (prior is None or authored < prior):
@@ -674,7 +675,7 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
         if pid not in warfarin_start_by_patient:
             continue
         start = warfarin_start_by_patient[pid]
-        eff = _parse_date(row.get("effectiveDateTime", ""))
+        eff = parse_iso_date(row.get("effectiveDateTime", ""))
         if start and eff and eff < start:
             continue
         # Issue #737: exclude readings inside the induction window. This
@@ -735,15 +736,6 @@ def _first_loinc(row: dict) -> str | None:
 
 def _condition_codes(cond: dict) -> list[str]:
     return [c.get("code", "") for c in (cond.get("code") or {}).get("coding") or []]
-
-
-def _parse_date(s: str) -> date | None:
-    if not s or len(s) < 10:
-        return None
-    try:
-        return date.fromisoformat(s[:10])
-    except ValueError:
-        return None
 
 
 def _within_window(

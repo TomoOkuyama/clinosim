@@ -90,6 +90,7 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
     PROCEDURE_KEY_SYSTEM,
     _resolve_procedure_id,
 )
+from clinosim.timeutil import parse_iso_datetime
 
 logger = logging.getLogger(__name__)
 
@@ -260,17 +261,10 @@ def _encounter_start_index(ctx: BundleContext) -> dict[str, str]:
     return idx
 
 
-def _instant(value: str) -> datetime | None:
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-
-
 def _before(a: str, b: str) -> bool:
     """Whether instant ``a`` precedes ``b`` (ISO strings; a naive value is
     read in the other's zone)."""
-    da, db = _instant(a), _instant(b)
+    da, db = parse_iso_datetime(a), parse_iso_datetime(b)
     if da is None or db is None:
         return False
     if (da.tzinfo is None) != (db.tzinfo is None):

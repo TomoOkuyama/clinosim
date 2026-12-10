@@ -20,6 +20,7 @@ from clinosim.countries import lang_for
 from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_diagnosis_code, narrative_label
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, system_coding
@@ -371,7 +372,7 @@ def _build_procedure(
         )
 
         _chronic_codes = [
-            str(c if isinstance(c, str) else (c.get("code", "") if isinstance(c, dict) else getattr(c, "code", "")))
+            str(c if isinstance(c, str) else (get_attr_or_key(c, "code", "")))
             for c in ((record or {}).get("patient") or {}).get("chronic_conditions", []) or []
         ]
         _idx = _matching_chronic_index(_indication, _chronic_codes)
@@ -489,10 +490,9 @@ def procedure_reason_codes(
         # Issue #3008: a vaccination visit's reason in the country's system
         # (JP: the WHO need-for-immunization code of each vaccine given).
         vax = [
-            str(imm.get("vaccine_cvx", "") if isinstance(imm, dict) else getattr(imm, "vaccine_cvx", ""))
+            str(get_attr_or_key(imm, "vaccine_cvx", ""))
             for imm in (record or {}).get("immunizations", []) or []
-            if encounter_id
-            and (imm.get("encounter_id") if isinstance(imm, dict) else getattr(imm, "encounter_id", "")) == encounter_id
+            if encounter_id and (get_attr_or_key(imm, "encounter_id")) == encounter_id
         ]
         return [
             {

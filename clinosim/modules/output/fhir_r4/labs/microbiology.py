@@ -241,13 +241,9 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
     # fallback (same rationale as lab panel DR).
     _mb_performer_ref = ""
     for _enc in ctx.record.get("encounters", []) or []:
-        _eid = _enc.get("encounter_id", "") if isinstance(_enc, dict) else getattr(_enc, "encounter_id", "")
+        _eid = get_attr_or_key(_enc, "encounter_id", "")
         if _eid == ctx.primary_enc_id:
-            _att = (
-                _enc.get("attending_physician_id", "")
-                if isinstance(_enc, dict)
-                else getattr(_enc, "attending_physician_id", "")
-            )  # noqa: E501
+            _att = get_attr_or_key(_enc, "attending_physician_id", "")  # noqa: E501
             if _att:
                 _mb_performer_ref = f"Practitioner/{_att}"
             break

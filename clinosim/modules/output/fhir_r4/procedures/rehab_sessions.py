@@ -17,7 +17,7 @@ as a ``Procedure``:
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
 from clinosim.countries import lang_for
@@ -37,19 +37,11 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
     PROCEDURE_KEY_SYSTEM,
     _resolve_procedure_id,
 )
+from clinosim.timeutil import parse_iso_datetime
 
 # SNOMED CT "Therapeutic procedure" — the category of the other session-style
 # Procedures (oxygen therapy, order-derived procedures).
 _SNOMED_THERAPEUTIC_PROCEDURE = "277132007"
-
-
-def _session_start(raw: Any) -> datetime | None:
-    if isinstance(raw, datetime):
-        return raw
-    try:
-        return datetime.fromisoformat(str(raw))
-    except (TypeError, ValueError):
-        return None
 
 
 def _bb_rehab_sessions(ctx: BundleContext) -> list[dict[str, Any]]:
@@ -62,7 +54,7 @@ def _bb_rehab_sessions(ctx: BundleContext) -> list[dict[str, Any]]:
     attribution = encounter_attribution(ctx)
     out: list[dict[str, Any]] = []
     for sess in sessions:
-        start = _session_start(_o(sess, "session_date", None))
+        start = parse_iso_datetime(_o(sess, "session_date", None))
         session_id = str(_o(sess, "session_id", "") or "")
         therapy_type = str(_o(sess, "therapy_type", "") or "")
         code = rehab_session_snomed(therapy_type)

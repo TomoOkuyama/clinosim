@@ -25,6 +25,7 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_diagnosis_code, vocab_display
 from clinosim.locale.localized import localized_field
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_never_principal_dx, is_visit_reason_zcode
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     chronic_condition_ids,
@@ -744,9 +745,8 @@ def _set_hospitalization(
         diet_orders = [
             o
             for o in _rord
-            if str(o.get("order_type") if isinstance(o, dict) else getattr(o, "order_type", ""))
-            in ("diet", "OrderType.DIET")
-            and (o.get("encounter_id") if isinstance(o, dict) else getattr(o, "encounter_id", "")) == encounter_id
+            if str(get_attr_or_key(o, "order_type")) in ("diet", "OrderType.DIET")
+            and (get_attr_or_key(o, "encounter_id")) == encounter_id
         ]
         if diet_orders:
             from clinosim.locale.loader import load_diet_type_display
@@ -755,7 +755,7 @@ def _set_hospitalization(
             _diet_labels = {slug: row.get(lang, slug) for slug, row in load_diet_type_display().items()}
             seen = []
             for o in diet_orders:
-                name = str(o.get("display_name") if isinstance(o, dict) else getattr(o, "display_name", ""))
+                name = str(get_attr_or_key(o, "display_name"))
                 label = _diet_labels.get(name, name)
                 if label and label not in seen:
                     seen.append(label)
