@@ -43,8 +43,8 @@ metadata:
 procedures:
   # --- PE/DVT treatment / 血栓症治療 ---
   Sequential compression devices: {ja: "間欠的空気圧迫装置"}
-  therapeutic_anticoagulation: {ja: "治療的抗凝固療法"}
-  therapeutic anticoagulation: {ja: "治療的抗凝固療法"}
+  therapeutic_anticoagulation: {en: "Therapeutic anticoagulation", ja: "治療的抗凝固療法"}
+  therapeutic anticoagulation: {en: "Therapeutic anticoagulation", ja: "治療的抗凝固療法"}
 
   # --- Non-drug orders (procedures classified as medication in CIF) ---
   # NPO orders of the disease protocols (Issue #3107).
@@ -86,8 +86,8 @@ procedures:
   Hemodialysis: {ja: "血液透析"}
 
   # --- Ventilation / 呼吸管理 ---
-  NIV_BiPAP: {ja: "非侵襲的陽圧換気 (BiPAP)"}
-  NIV BiPAP: {ja: "非侵襲的陽圧換気 (BiPAP)"}
+  NIV_BiPAP: {en: "Noninvasive positive pressure ventilation (BiPAP)", ja: "非侵襲的陽圧換気 (BiPAP)"}
+  NIV BiPAP: {en: "Noninvasive positive pressure ventilation (BiPAP)", ja: "非侵襲的陽圧換気 (BiPAP)"}
   Non-invasive ventilation (BiPAP): {ja: "非侵襲的陽圧換気 (BiPAP)"}
   Intubation and mechanical ventilation: {ja: "気管挿管・人工呼吸管理"}
   # Issue #1701 Phase 4d.1 — chronic OSA follow-up (G47.30 cohort).
