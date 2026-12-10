@@ -59,7 +59,8 @@ def test_a_course_states_its_end_whatever_its_length() -> None:
 def test_knee_arthroplasty_aspirin_prophylaxis_is_a_35_day_bounded_course() -> None:
     items = _items("elective_knee_arthroplasty", "us")
     aspirin = items["Aspirin"]
-    assert aspirin["duration_days"] == 35
+    # The first prescription is one normal supply (30 days); the course is 35.
+    assert (aspirin["duration_days"], aspirin["course_days"]) == (30, 35)
     assert is_finite_course(aspirin)
     # The post-operative acetaminophen is a 28-day bounded course too.
     assert is_finite_course(items["Acetaminophen"])
@@ -212,16 +213,14 @@ def test_medications_at_encounter_reads_the_window() -> None:
     assert medications_at_encounter(SimpleNamespace_patient([med]), datetime(2026, 1, 9, 9)) == []
 
 
-def test_a_visit_does_not_renew_a_bounded_course(patient_factory) -> None:
+def _renew_at(visit: datetime, course_end: str, patient_factory) -> list[dict]:
     from clinosim.simulator.outpatient import _renewal_prescription
     from clinosim.types.encounter import Encounter, EncounterType
     from clinosim.types.patient import HomeMedication
 
     p = patient_factory(patient_id="POP-4762", age=60, chronic_icds=["I10"])
-    p.current_medications = [
-        HomeMedication(drug_name="Apixaban", dose="5mg", route="PO", frequency="bid", course_end="2025-12-30"),
-        HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", frequency="daily"),
-    ]
+    dapt = HomeMedication(drug_name="Clopidogrel", dose="75mg", route="PO", frequency="daily", course_end=course_end)
+    p.current_medications = [dapt, HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", frequency="daily")]
     enc = Encounter(
         encounter_id="ENC-OPD-4762",
         patient_id="POP-4762",
@@ -229,15 +228,31 @@ def test_a_visit_does_not_renew_a_bounded_course(patient_factory) -> None:
         attending_physician_id="DR",
     )
     rx = _renewal_prescription(
-        p,
-        {"prescriptions_renewed": True},
-        enc,
-        datetime(2025, 10, 31, 9),
-        lab_results=[],
-        country="US",
-        post_discharge=False,
+        p, {"prescriptions_renewed": True}, enc, visit, lab_results=[], country="JP", post_discharge=False
     )
-    assert [it["drug_name"] for it in rx.items] == ["Amlodipine"]
+    return [it for it in rx.items if it["drug_name"] == "Clopidogrel"]
+
+
+def test_a_visit_inside_a_12_month_course_renews_it_with_a_supply_that_ends_by_the_course_end(patient_factory) -> None:
+    # Discharged 2025-07-01 for 365 days: the course ends 2026-07-01. A visit in month 4 renews one
+    # normal supply (30 days); a visit 10 days before the end renews only the 10 days left.
+    month4 = _renew_at(datetime(2025, 11, 1, 9), "2026-07-01", patient_factory)
+    assert [(it["duration_days"], it["course"], it["course_end"]) for it in month4] == [(30, "acute", "2026-07-01")]
+    last = _renew_at(datetime(2026, 6, 21, 9), "2026-07-01", patient_factory)
+    assert [it["duration_days"] for it in last] == [10]
+
+
+def test_a_visit_after_the_course_end_does_not_renew_it(patient_factory) -> None:
+    from clinosim.modules.patient.medication_timeline import expire_ended_courses  # noqa: F401
+
+    assert _renew_at(datetime(2026, 8, 1, 9), "2026-07-01", patient_factory) == []
+
+
+def test_a_bounded_course_longer_than_a_supply_is_dispensed_one_supply_at_a_time() -> None:
+    items = _items("acute_mi", "us")
+    assert (items["Ticagrelor"]["duration_days"], items["Ticagrelor"]["course_days"]) == (30, 365)
+    carried = _carried_after_stay(date(2025, 7, 1), items["Ticagrelor"])
+    assert carried.current_medications[0].course_end == "2026-07-01"
 
 
 def test_a_continued_bounded_course_keeps_its_original_end() -> None:

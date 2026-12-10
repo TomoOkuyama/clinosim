@@ -214,7 +214,7 @@ def _bounded_course_end(item: dict, discharge_date: Any) -> str:
         return str(item["course_end"])
     if discharge_date is None:
         return ""
-    return (discharge_date + timedelta(days=int(item["duration_days"]))).isoformat()
+    return (discharge_date + timedelta(days=int(item.get("course_days") or item["duration_days"]))).isoformat()
 
 
 def _persist_implied_chronic(person: Any, record: CIFPatientRecord, disease_id: str) -> None:

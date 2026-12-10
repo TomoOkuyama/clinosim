@@ -1002,13 +1002,18 @@ def _renewal_prescription(
                     "frequency": str(entry.get("frequency") or med.frequency),
                     "duration_days": OUTPATIENT_PRESCRIPTION_DURATION_DAYS,
                 }
+            left = _course_days_left(med, visit_date)
             return {
                 "drug_name": med.drug_name,
                 "drug_name_ja": med.drug_name_ja,
                 "dose": med.dose,
                 "route": med.route,
                 "frequency": med.frequency,
-                "duration_days": OUTPATIENT_PRESCRIPTION_DURATION_DAYS,
+                # Issue #4762: a bounded course is renewed for the supply, never past its end.
+                "duration_days": OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+                if left is None
+                else min(OUTPATIENT_PRESCRIPTION_DURATION_DAYS, left),
+                **({"course": ACUTE_COURSE, "course_end": med.course_end} if left is not None else {}),
             }
 
         # Issue #1318: PRN inhalers (Salbutamol, other SABAs) + other PRN
@@ -1043,8 +1048,8 @@ def _renewal_prescription(
                     _apply_pregnancy_substitution(med)
                     for med in patient.current_medications
                     if not _is_prn(med)
-                    # Issue #4762: a bounded course runs on the supply of its own prescription.
-                    and not med.course_end
+                    # Issue #4762: a visit renews a bounded course only inside it.
+                    and _course_days_left(med, visit_date) != 0
                     and not _held_for_potassium(med.drug_name, potassium)
                     and not allergy_blocked(
                         patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=visit_date
@@ -1054,6 +1059,17 @@ def _renewal_prescription(
         )
 
     return rx
+
+
+def _course_days_left(med: Any, visit_date: datetime) -> int | None:
+    """Issue #4762: the days a bounded home course (``HomeMedication.course_end``) has left on the visit
+    day; None for a medication with no end, 0 once it has ended."""
+    from clinosim.timeutil import parse_iso_date
+
+    end = parse_iso_date(getattr(med, "course_end", ""))
+    if end is None:
+        return None
+    return max(0, (end - visit_date.date()).days)
 
 
 def _acute_visit_prescription(
