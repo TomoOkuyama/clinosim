@@ -726,6 +726,17 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
         _append_item(state, picked)
 
 
+def _course_days_left(state: _DischargeDraft, med: Any) -> int | None:
+    """Issue #4762: the days a bounded home course (``HomeMedication.course_end``) has left at
+    discharge; None for a medication with no end."""
+    from clinosim.timeutil import parse_iso_date
+
+    end = parse_iso_date(getattr(med, "course_end", ""))
+    if end is None:
+        return None
+    return (end - (state.discharge_time or state.admission_time).date()).days
+
+
 def _add_chronic_continuation(state: _DischargeDraft) -> None:
     """The patient's home medications continued at discharge (Issue #4190
     step 2): the baseline chronic list and the current list, each drug once,
@@ -772,6 +783,9 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             continue
         if _dedup_key(drug_name) in plan_agents and _dedup_key(drug_name) not in baseline_keys:
             continue  # Issue #3277: an antithrombotic of the stay follows the plan below
+        course_left = _course_days_left(state, med)
+        if course_left is not None and course_left <= 0:
+            continue  # Issue #4762: a bounded course that ends by discharge is not continued
         if _dedup_key(drug_name) not in _current_keys and any(
             _ds.reconciliation_drops_candidate(v, drug_name)
             for v in _ds.check_candidate_against_active(drug_name, _current_names)
@@ -828,7 +842,10 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
                 "dose": label_dose if label_dose is not None else med.dose,
                 "route": med.route,
                 "frequency": "" if label_dose is not None else med.frequency,
-                "duration_days": 28,
+                # Issue #4762: a bounded home course continues for the days it has left, not as a 28-day
+                # renewal supply.
+                "duration_days": 28 if course_left is None else course_left,
+                **({"course": ACUTE_COURSE, "course_end": med.course_end} if course_left is not None else {}),
             }
         )
 

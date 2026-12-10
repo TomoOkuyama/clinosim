@@ -1043,6 +1043,8 @@ def _renewal_prescription(
                     _apply_pregnancy_substitution(med)
                     for med in patient.current_medications
                     if not _is_prn(med)
+                    # Issue #4762: a bounded course runs on the supply of its own prescription.
+                    and not med.course_end
                     and not _held_for_potassium(med.drug_name, potassium)
                     and not allergy_blocked(
                         patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=visit_date

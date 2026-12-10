@@ -6,7 +6,7 @@ whatever its length; the 1 to 14 day rule is only the fallback for an entry that
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import pytest
@@ -61,8 +61,8 @@ def test_knee_arthroplasty_aspirin_prophylaxis_is_a_35_day_bounded_course() -> N
     aspirin = items["Aspirin"]
     assert aspirin["duration_days"] == 35
     assert is_finite_course(aspirin)
-    # The 28-day acetaminophen is a maintenance-style renewal supply and is still carried.
-    assert not is_finite_course(items["Acetaminophen"])
+    # The post-operative acetaminophen is a 28-day bounded course too.
+    assert is_finite_course(items["Acetaminophen"])
 
 
 @pytest.mark.parametrize(
@@ -88,9 +88,11 @@ def test_bounded_courses_longer_than_14_days_are_not_carried(
 
 def test_a_long_term_secondary_prevention_set_is_still_carried() -> None:
     items = _items("acute_mi", "us")
-    long_term = [it for it in items.values() if it["duration_days"] == 365]
-    assert long_term
-    assert not any(is_finite_course(it) or it.get("course") for it in long_term)
+    long_term = [it for it in items.values() if it["duration_days"] == 365 and "DAPT" not in it.get("note", "")]
+    assert {it["drug_name"] for it in long_term} >= {"Aspirin", "Atorvastatin"}
+    assert not any(is_finite_course(it) or it.get("course") for it in long_term if it["drug_name"] != "Ticagrelor")
+    # The 12-month DAPT of the entry's own note ends with its 365 days.
+    assert is_finite_course(items["Ticagrelor"])
 
 
 def test_pulmonary_embolism_anticoagulant_is_the_3_month_treatment_phase() -> None:
@@ -125,3 +127,120 @@ def test_a_bounded_course_is_completed_at_the_end_of_its_supply_and_never_renewe
     aspirin = {"drug_name": "Aspirin", "duration_days": 35, "course": "acute"}
     closures = prescription_closures([record("E1", "2025-11-03", [aspirin])], date(2026, 6, 30))
     assert closures[("E1", 1)] == {"status": "completed", "end_date": "2025-12-08"}
+
+
+# --- the drug is visible while the course runs (Issue #4762) ---------------------------------------
+
+
+def _carried_after_stay(discharge: date, item: dict):
+    """The home medications the person carries after a stay that ended on ``discharge`` with ``item``."""
+    from types import SimpleNamespace
+
+    from clinosim.simulator.helpers import _deactivate_to_layer1
+    from clinosim.types.encounter import PrescriptionRecord
+
+    person = PersonRecord(
+        person_id="P-4762-vis",
+        household_id="H",
+        sex="F",
+        age=64,
+        date_of_birth=date(1961, 1, 1),
+        chronic_conditions=[],
+    )
+    enc = SimpleNamespace(
+        encounter_id="E1",
+        admission_datetime=datetime.combine(discharge, datetime.min.time()) - timedelta(days=3),
+        discharge_datetime=datetime.combine(discharge, datetime.min.time()),
+    )
+    record = SimpleNamespace(
+        encounters=[enc],
+        discharge_prescription=PrescriptionRecord(
+            prescription_id="RX", prescriber_id="md", issue_date=enc.discharge_datetime, items=[item]
+        ),
+        clinical_diagnosis=SimpleNamespace(discharge_diagnosis_code=""),
+        physiological_states=[],
+        deceased=False,
+        is_readmission=False,
+        icu_transferred=False,
+        home_medications_at_admission=[],
+        encounter_type="inpatient",
+    )
+    try:
+        _deactivate_to_layer1(person, record, "pulmonary_embolism", patient_cache={})
+    except Exception:  # noqa: BLE001 - the carry runs before the later summary steps
+        pass
+    return person
+
+
+def test_a_bounded_course_is_a_home_medication_inside_its_window_and_not_after() -> None:
+    from clinosim.modules.patient.medication_timeline import expire_ended_courses
+
+    item = {
+        "drug_name": "Apixaban",
+        "dose": "5mg PO BID",
+        "route": "PO",
+        "frequency": "bid",
+        "duration_days": 90,
+        "course": "acute",
+    }
+    person = _carried_after_stay(date(2025, 10, 1), item)
+    assert [m.drug_name for m in person.current_medications] == ["Apixaban"]
+    assert person.current_medications[0].course_end == "2025-12-30"
+
+    day30 = SimpleNamespace_patient(person.current_medications)
+    expire_ended_courses(day30, datetime(2025, 10, 31, 9))
+    assert [m.drug_name for m in day30.current_medications] == ["Apixaban"]
+    day100 = SimpleNamespace_patient(person.current_medications)
+    expire_ended_courses(day100, datetime(2026, 1, 9, 9))
+    assert day100.current_medications == []
+
+
+def SimpleNamespace_patient(meds):  # noqa: N802 - a small stand-in for the profile
+    from types import SimpleNamespace
+
+    return SimpleNamespace(current_medications=list(meds), visit_ledger=None)
+
+
+def test_medications_at_encounter_reads_the_window() -> None:
+    from clinosim.modules.patient.medication_timeline import medications_at_encounter
+    from clinosim.types.patient import HomeMedication
+
+    med = HomeMedication(drug_name="Apixaban", course_end="2025-12-30")
+    assert [
+        m.drug_name for m in medications_at_encounter(SimpleNamespace_patient([med]), datetime(2025, 10, 31, 9))
+    ] == ["Apixaban"]
+    assert medications_at_encounter(SimpleNamespace_patient([med]), datetime(2026, 1, 9, 9)) == []
+
+
+def test_a_visit_does_not_renew_a_bounded_course(patient_factory) -> None:
+    from clinosim.simulator.outpatient import _renewal_prescription
+    from clinosim.types.encounter import Encounter, EncounterType
+    from clinosim.types.patient import HomeMedication
+
+    p = patient_factory(patient_id="POP-4762", age=60, chronic_icds=["I10"])
+    p.current_medications = [
+        HomeMedication(drug_name="Apixaban", dose="5mg", route="PO", frequency="bid", course_end="2025-12-30"),
+        HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", frequency="daily"),
+    ]
+    enc = Encounter(
+        encounter_id="ENC-OPD-4762",
+        patient_id="POP-4762",
+        encounter_type=EncounterType.OUTPATIENT,
+        attending_physician_id="DR",
+    )
+    rx = _renewal_prescription(
+        p,
+        {"prescriptions_renewed": True},
+        enc,
+        datetime(2025, 10, 31, 9),
+        lab_results=[],
+        country="US",
+        post_discharge=False,
+    )
+    assert [it["drug_name"] for it in rx.items] == ["Amlodipine"]
+
+
+def test_a_continued_bounded_course_keeps_its_original_end() -> None:
+    item = {"drug_name": "Apixaban", "duration_days": 60, "course": "acute", "course_end": "2025-12-30"}
+    person = _carried_after_stay(date(2025, 11, 5), item)
+    assert person.current_medications[0].course_end == "2025-12-30"

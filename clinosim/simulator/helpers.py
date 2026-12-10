@@ -200,6 +200,23 @@ def is_finite_course(item: dict) -> bool:
     return finite
 
 
+def _bounded_course_end(item: dict, discharge_date: Any) -> str:
+    """The ISO date a bounded discharge course ends (Issue #4762): the item's own ``course_end`` (a
+    course continued from an earlier stay), else the discharge date plus its ``duration_days``; ""
+    for an item that is not a ``course: acute`` course or has no discharge date."""
+    from datetime import timedelta
+
+    from clinosim.types.encounter import ACUTE_COURSE
+
+    if item.get("course") != ACUTE_COURSE:
+        return ""
+    if item.get("course_end"):
+        return str(item["course_end"])
+    if discharge_date is None:
+        return ""
+    return (discharge_date + timedelta(days=int(item["duration_days"]))).isoformat()
+
+
 def _persist_implied_chronic(person: Any, record: CIFPatientRecord, disease_id: str) -> None:
     """Add the chronic conditions ``disease_id`` implies to the person record.
 
@@ -539,8 +556,14 @@ def _deactivate_to_layer1(
             # home-medication carry-forward. The discharge Rx itself still
             # emits (the patient did receive the 7-day antibiotic), only
             # the chronic-med list is guarded.
+            course_end = ""
             if is_finite_course(item):
-                continue
+                # Issue #4762: a bounded course (``course: acute``) is a home medication until its end,
+                # so a visit, a stay or an ED arrival inside it sees the drug; a short untagged course
+                # is not carried.
+                course_end = _bounded_course_end(item, person.last_discharge_date)
+                if not course_end:
+                    continue
             dq = item.get("dose_quantity")
             try:
                 dose_qty = float(dq) if dq is not None and dq != "" else None
@@ -555,6 +578,7 @@ def _deactivate_to_layer1(
                     dose_quantity=dose_qty,
                     dose_unit=str(item.get("dose_unit") or ""),
                     frequency=str(item.get("frequency") or ""),
+                    course_end=course_end,
                 )
             )
         person.current_medications = new_meds
