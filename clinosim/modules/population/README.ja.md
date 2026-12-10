@@ -400,6 +400,8 @@ pytest tests/integration -k population -q
   — 慢性 prevalence + baseline vitals サンプリング。
 - [`tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py`](../../../tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py)
   — `LEGAL_ADULT_AGE` gate の喫煙 / 飲酒 サンプリング。
+- [`tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py`](../../../tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py)
+  — US の `heavy` 飲酒者の割合が NSDUH 2024 の性別アルコール使用障害有病率に一致する (Issue #4766)。
 - [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — 未成年の発達段階別職業ラベル (`_sample_occupation` の年齢区分)。
 - [`tests/unit/simulator/test_cli_population_no_sentinel.py`](../../../tests/unit/simulator/test_cli_population_no_sentinel.py)
