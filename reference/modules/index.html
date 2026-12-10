@@ -3145,7 +3145,6 @@ the canonical 11-section structure).</p>
 <h2 id="dependency-tree">Dependency tree<a class="headerlink" href="#dependency-tree" title="Permanent link">&para;</a></h2>
 <p>The tree below is generated from the import graph with <code>python -m tests.unit.module_edges --tree</code>. It counts every import of a module: module level under <code>modules:</code>, in-function (lazy) imports under <code>lazy:</code>, foundation packages under <code>L0:</code> and every other <code>clinosim</code> package under <code>also:</code>. No module imports <code>simulator</code> any more (the boundary ratchet, <code>tests/unit/module_boundaries.py</code>, counts any that would return); the <code>audit</code> entries under <code>also:</code> are the AD-60 audit plug-in registration, which is not a dependency to declare in a README. The foundation packages at the end are counted by the same walk (the L0 files of the boundary ratchet). The <code>## Dependencies</code> section of every module README is checked against this graph by <code>tests/unit/docs/test_module_dependencies_declared.py</code>.</p>
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --tree -->
-
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>allergy/           └── lazy: population
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                       L0: age_bands, codes, countries, datafiles, determinism, seeding, types
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>antibiotic/        └── modules: hai, observation, order, renal
@@ -3195,13 +3194,13 @@ the canonical 11-section structure).</p>
 </span><span id="__span-1-47"><a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>monitoring/        └── modules: observation, patient; lazy: physiology
 </span><span id="__span-1-48"><a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>                       L0: codes, datafiles, determinism, locale, seeding, types
 </span><span id="__span-1-49"><a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>newborn/           └── lazy: order, output
-</span><span id="__span-1-50"><a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>                       L0: codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
+</span><span id="__span-1-50"><a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>                       L0: codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 </span><span id="__span-1-51"><a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>nursing/           └── lazy: staff
 </span><span id="__span-1-52"><a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>                       L0: datafiles, determinism, seeding, types
 </span><span id="__span-1-53"><a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>observation/       └── modules: disease, order, physiology; lazy: clinical_course
-</span><span id="__span-1-54"><a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
+</span><span id="__span-1-54"><a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 </span><span id="__span-1-55"><a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>order/             └── modules: drug_safety, facility, imaging, observation, output, renal, staff; lazy: disease, population
-</span><span id="__span-1-56"><a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, types; also: audit, fired_counters
+</span><span id="__span-1-56"><a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, timeutil, types; also: audit, fired_counters
 </span><span id="__span-1-57"><a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, patient, pediatric, population, sdoh, staff, triage; lazy: encounter
 </span><span id="__span-1-58"><a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, locale, log, reference_data, timeutil, types; also: fired_counters
 </span><span id="__span-1-59"><a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>patient/           └── modules: population; lazy: disease, drug_safety, longitudinal, observation
@@ -3230,7 +3229,7 @@ the canonical 11-section structure).</p>
 </span><span id="__span-1-82"><a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>                       L0: codes, countries, datafiles, types; also: fired_counters
 </span><span id="__span-1-83"><a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>
 </span><span id="__span-1-84"><a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>foundation packages (the L0 files of the boundary ratchet):
-</span><span id="__span-1-85"><a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>age_bands/         └── datafiles
+</span><span id="__span-1-85"><a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>age_bands/         └── datafiles, timeutil
 </span><span id="__span-1-86"><a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>codes/             └── countries, country_profile, datafiles, locale
 </span><span id="__span-1-87"><a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>countries/__init__/└── country_profile, datafiles
 </span><span id="__span-1-88"><a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>country_profile/   └── codes, datafiles

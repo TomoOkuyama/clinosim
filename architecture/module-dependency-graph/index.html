@@ -2819,7 +2819,6 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 <h2 id="import-graph">Import graph<a class="headerlink" href="#import-graph" title="Permanent link">&para;</a></h2>
 <p>A module may import the foundation packages and the public names of the modules that its README <code>## Dependencies</code> section names (design rule: layer 1 imports layer 0 and the declared modules). The table lists, per module, the other modules it imports: at module level, and inside a function (lazy imports, used to avoid import cycles and to defer a YAML load). It is generated from the import statements of <code>clinosim/modules/</code> with <code>python -m tests.unit.module_edges --markdown</code> (the walk of the boundary ratchet, <code>modules/_shared</code> and the foundation packages left out; <code>python -m tests.unit.module_edges --tree</code> adds the foundation packages and the other <code>clinosim</code> packages). <code>tests/unit/docs/test_module_dependencies_declared.py</code> fails when a module imports a module that its README (English or Japanese) does not name, so the <code>## Dependencies</code> sections stay equal to this table.</p>
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
-
 <table>
 <thead>
 <tr>

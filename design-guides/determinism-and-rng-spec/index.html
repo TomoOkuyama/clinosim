@@ -2813,7 +2813,7 @@
 </tr>
 <tr>
 <td>A value that several layers must recompute identically from an id alone (a stable "random-looking" pick of a nurse, a side or a time in the FHIR emit or the narrative pass) uses a hash, not a generator. These helpers draw nothing, so every layer derives the same value.</td>
-<td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>; <code>seeding.rendezvous_pick</code> / <code>id_hashes</code>; <code>seeding.morse_fall_history_unit</code></td>
+<td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_lognormal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>; <code>seeding.rendezvous_pick</code> / <code>id_hashes</code>; <code>seeding.morse_fall_history_unit</code></td>
 <td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> (no inline <code>sha256</code> → <code>int.from_bytes</code> draw outside <code>determinism.py</code> / <code>seeding.py</code>, ratchet list; <code>sha_index</code> / <code>sha_quantile</code> formulas), <code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code> (<code>sha_*</code> draws), <code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code> (<code>rendezvous_pick</code>), <code>tests/unit/modules/observation/test_morse_items_2692.py</code> (<code>morse_fall_history_unit</code>)</td>
 </tr>
 </tbody>
@@ -2835,7 +2835,7 @@
 </tr>
 <tr>
 <td>A simulation phase's stream is <code>derive_phase_rng(master_seed, PHASE_&lt;name&gt;, key)</code>. The phase salts are registered in <code>_PHASE_OFFSETS</code>.</td>
-<td><code>seeding.derive_phase_rng</code>, <code>PHASE_LIFE_EVENT</code> / <code>PHASE_INPATIENT_SIM</code> / <code>PHASE_READMISSION</code> / <code>PHASE_OUTPATIENT_CAL</code> / <code>PHASE_ED_VISIT</code> / <code>PHASE_ROSTER</code></td>
+<td><code>seeding.derive_phase_rng</code>, <code>PHASE_LIFE_EVENT</code> / <code>PHASE_INPATIENT_SIM</code> / <code>PHASE_READMISSION</code> / <code>PHASE_OUTPATIENT_CAL</code> / <code>PHASE_ED_VISIT</code> / <code>PHASE_DEATH_DEFERRAL</code> / <code>PHASE_ROSTER</code></td>
 <td><code>tests/unit/core/test_seeding.py</code></td>
 </tr>
 <tr>
@@ -2893,7 +2893,7 @@
 </tr>
 <tr>
 <td>Per-person streams that keep one person's values the same across that person's yearly re-activation: baseline vitals, chronic medication, chemotherapy regimen, emergency and guardian contact, marital status</td>
-<td>The same person must not change resting heart rate, regimen, contact or marital status from one year's profile to the next. This is person coherence, not isolation from other features.</td>
+<td>The same person must not change resting heart rate, regimen, contact or marital status from one year's profile to the next. This is person coherence, not isolation from other features. Marital status is drawn once from its own seed and then stored, so the stored value (not the seed) keeps it fixed across years.</td>
 </tr>
 <tr>
 <td><code>sha_*</code> and other stateless id-derived values that the FHIR emit, the narrative pass or several layers recompute</td>
@@ -2973,7 +2973,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Three inline hash draws predate the <code>sha_*</code> helpers and keep their own formulas, because switching would change existing output: <code>modules/output/fhir_r4/labs/anthropometrics.py</code>, <code>modules/document/narrative/_narrative_utils.py</code>, <code>modules/population/_demographics.py</code>. Two more ratchet entries (<code>modules/imaging/engine.py</code>, <code>modules/encounter/engine.py</code>) build identifiers from a hash and draw nothing.</td>
+<td>Three inline hash draws predate the <code>sha_*</code> helpers and keep their own formulas, because switching would change existing output: <code>modules/population/encounter_anthropometry.py</code>, <code>modules/document/narrative/_narrative_utils.py</code>, <code>modules/population/_demographics.py</code>. Two more ratchet entries (<code>modules/imaging/engine.py</code>, <code>modules/encounter/engine.py</code>) build identifiers from a hash and draw nothing.</td>
 <td><code>_RATCHET</code> in <code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> (shrink-only)</td>
 </tr>
 <tr>

@@ -3154,7 +3154,7 @@
 </tr>
 <tr>
 <td>dict/dataclass 双対 read</td>
-<td><code>get_attr_or_key</code>(<code>modules/_shared.py</code>)。<code>isinstance(x, dict)</code> 分岐やローカル <code>_get</code> の新設禁止。<strong>cache key・比較・分岐などデータを読む全経路に適用</strong>(dict に <code>getattr</code> を使い cohort 全体が同一 cache entry を共有した前例)</td>
+<td><code>get_attr_or_key</code>(<code>modules/_shared.py</code>)。<code>isinstance(x, dict)</code> 分岐やローカル <code>_get</code> の新設禁止 (ガード: <code>tests/unit/repo/test_field_and_timestamp_readers_canonical.py</code>)。<strong>cache key・比較・分岐などデータを読む全経路に適用</strong>(dict に <code>getattr</code> を使い cohort 全体が同一 cache entry を共有した前例)</td>
 </tr>
 <tr>
 <td>dict/dataclass 双対 write</td>

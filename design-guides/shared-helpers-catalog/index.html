@@ -2957,7 +2957,7 @@
 <td>A stream-free uniform [0, 1) value from a salt — use it for a value that several layers (FHIR emit, narrative) must recompute identically from an id.</td>
 </tr>
 <tr>
-<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, p)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
+<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, p)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
 <td>Stream-free yes/no, normal and weighted-choice draws built on <code>sha_quantile</code>.</td>
 </tr>
 <tr>
@@ -3011,6 +3011,10 @@
 <tr>
 <td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
 <td>The per-patient decision log (Issue #4594): why did a rule fire or not for one patient and encounter. Off by default (a call returns at once); <code>clinosim simulate --decision-log</code> writes <code>&lt;output-dir&gt;/decisions.log</code>, one JSON object per decision, named in the namespace of the fired counters. Draws nothing, read by no simulation code, and the <code>.log</code> name keeps it out of the corpus comparison and the reproducibility hash.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/_shared.py</code> <code>pick_allied_staff_id(pool, role, encounter_id)</code></td>
+<td>The allied-health staff id of a role for a stay, picked from the id alone (character-code sum, no draw), so the FHIR care team, the care-plan narrative and the roster agree. Governing spec: determinism-and-rng-spec §2.</td>
 </tr>
 </tbody>
 </table>
@@ -3236,6 +3240,14 @@
 <td><code>clinosim/codes/drugs.py</code> <code>drugs_named(text)</code></td>
 <td>Every distinct catalog drug a free-text string names (<code>identify_drug</code> returns one); used to check that a protocol supportive line names exactly one.</td>
 </tr>
+<tr>
+<td><code>clinosim/codes/drugs.py</code> <code>drug_ref(name_or_id)</code> / <code>all_drug_ids()</code></td>
+<td>The catalog drug id of a name, alias or id (<code>""</code> when unknown); the full list of catalog drug ids. Governing spec: code-mapping-and-localization-spec.</td>
+</tr>
+<tr>
+<td><code>clinosim/codes/snomed.py</code> <code>snomed_for(kind, key)</code> / <code>snomed_for_phrase(text)</code></td>
+<td>The SNOMED CT code of an internal key of a vocabulary kind, or of a free-text procedure / order name (<code>None</code> on a miss). Governing spec: code-mapping-and-localization-spec.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-localization-of-labels-and-free-text">5. Localization of labels and free text<a class="headerlink" href="#5-localization-of-labels-and-free-text" title="Permanent link">&para;</a></h2>
@@ -3296,6 +3308,18 @@
 <td><code>clinosim/modules/output/fhir_r4/lib/localization.py</code> <code>localize_fixed_label(en_label, country)</code></td>
 <td>Fixed FHIR labels in the country's language.</td>
 </tr>
+<tr>
+<td><code>clinosim/locale/loaders/narrative.py</code> <code>narrative_label(section, key, lang, fallback)</code></td>
+<td>A narrative-label entry in the language (then English, then <code>fallback</code>); the one label lookup behind the narrative and newborn emitters. Governing spec: code-mapping-and-localization-spec §3–§5.</td>
+</tr>
+<tr>
+<td><code>clinosim/locale/loaders/narrative.py</code> <code>resolve_localized_display(entry, lang, fallback)</code></td>
+<td>A <code>{lang: text}</code> entry of the narrative and prompt YAMLs in the language; it delegates to <code>localized</code>, which is the one to use in new code.</td>
+</tr>
+<tr>
+<td><code>clinosim/locale/loaders/demographics.py</code> <code>load_code_mapping(domain, country)</code></td>
+<td>The internal name to code mapping of a domain for a country (<code>load_code_mapping("lab", "JP")</code>). Governing spec: code-mapping-and-localization-spec.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-reading-and-writing-cif-objects">6. Reading and writing CIF objects<a class="headerlink" href="#6-reading-and-writing-cif-objects" title="Permanent link">&para;</a></h2>
@@ -3310,7 +3334,7 @@
 <tbody>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>get_attr_or_key(obj, name, default)</code></td>
-<td>Reading a field from a dict or a dataclass. Do not add new <code>isinstance(x, dict)</code> branches or local <code>_get</code> helpers.</td>
+<td>Reading a field from a dict (any <code>Mapping</code>) or a dataclass. Do not add new <code>isinstance(x, dict)</code> branches or local <code>_get</code> helpers; <code>tests/unit/repo/test_field_and_timestamp_readers_canonical.py</code> fails on them.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>set_attr_or_key(obj, name, value)</code> / <code>get_or_create_container(obj, name, factory)</code></td>
@@ -3318,7 +3342,11 @@
 </tr>
 <tr>
 <td><code>clinosim/timeutil.py</code> <code>parse_iso_datetime(value, lenient=False)</code></td>
-<td>Reading a CIF timestamp that may be a <code>datetime</code>, a <code>date</code> or an ISO 8601 string (trailing <code>Z</code>, offsets, date-only); returns <code>None</code> when absent or unparseable and never changes the time zone. <code>lenient=True</code> also strips whitespace and falls back to the leading date. Do not write a local <code>_parse_dt</code>.</td>
+<td>Reading a CIF timestamp that may be a <code>datetime</code>, a <code>date</code> or an ISO 8601 string (trailing <code>Z</code>, offsets, date-only); returns <code>None</code> when absent or unparseable and never changes the time zone. <code>lenient=True</code> also strips whitespace and falls back to the leading date. Do not write a local <code>_parse_dt</code>. Intentionally different: <code>modules/population/encounter_anthropometry.py</code> <code>parse_encounter_datetime</code> (drops the time-zone suffix, so its result is always naive); <code>modules/output/fhir_r4/conditions/conditions.py</code> <code>_parse_naive</code> (drops the time zone); <code>modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>_naive_local</code> (accepts only a string with a time part and strips the zone tail; the wrapper <code>_naive_datetime</code> in that file is <code>parse_iso_datetime</code> with the zone dropped).</td>
+</tr>
+<tr>
+<td><code>clinosim/timeutil.py</code> <code>parse_iso_date(value)</code></td>
+<td>The calendar day of a CIF timestamp (<code>parse_iso_datetime(value, lenient=True)</code> then <code>.date()</code>, no time-zone conversion); <code>None</code> when absent or unparseable. Do not write a local <code>_parse_iso_date</code> / <code>_parse_date</code>; <code>tests/unit/repo/test_field_and_timestamp_readers_canonical.py</code> fails on local copies.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>strip_protocol_prefix(name)</code></td>
@@ -3783,6 +3811,34 @@
 <tr>
 <td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages</code> (extension) and <code>clinosim/modules/patient/activator.py</code> <code>chronic_stage_at_year</code></td>
 <td>The two staged problems that are not a Markov ladder are seeded by the same call, from the generator it already makes for the person and the code (no new seed): the HbA1c latent of a diabetes problem added during the run (<code>ar1</code> <code>initial</code> of <code>hba1c_trajectory.yaml</code>, written into the snapshot of the year it joins the list) and the stage of an implied <code>I10</code> (<code>draw_chronic_stage</code>, the distribution the activation draws from, written into <code>chronic_stages["I10"]</code>). <code>chronic_stage_at_year</code> is the one lookup the attach step uses: a diabetes code states <code>"HbA1c x.x%"</code> from the snapshot (<code>_diabetes_stage_at_year</code>, shared with the activation), other codes their ladder stage (Issue #4686). The HbA1c lab reads the latent through <code>hba1c_latent_at</code> = <code>longitudinal.latent_at</code> (a year before the first snapshot takes the first snapshot) and only for a record that carries diabetes, so one series states every record of a person. Guard: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/_shared.py</code> <code>drug_spec_in_age_band(spec, patient_age)</code></td>
+<td>Whether a drug spec's age band covers the patient's age; apply it where a drug is chosen for a patient. Governing spec: medication-lifecycle-spec.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/engine.py</code> <code>parse_dose_string(dose_str)</code></td>
+<td>Split a dose text (<code>500mg PO BID</code>) into quantity, unit, frequency, route and course days; do not write another dose-text parser. Governing spec: medication-lifecycle-spec.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/population/encounter_anthropometry.py</code> <code>encounter_weight_kg(patient, encounter_id, encounter_datetime, country)</code> / <code>encounter_anthropometrics(patient, encounter_id, encounter_datetime, country)</code></td>
+<td>The height, weight and BMI charted at an encounter, a hash of the ids that the FHIR emit, the narrative and the checkup recompute identically; never re-derive them. Governing spec: determinism-and-rng-spec §3.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/staff/engine.py</code> <code>assign_staff(event_type, department, roster, rng)</code></td>
+<td>The staff of a clinical event (<code>{role_in_event: staff_id}</code>): specialty match first, then any of the role. Governing spec: encounter-lifecycle-and-export-spec.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/physiology/engine.py</code> <code>derive_observed_vitals(state, baseline, timestamp, rng, ...)</code></td>
+<td>The one derivation of observed vitals from the hidden physiological state plus measurement noise, shared by inpatient, ED and outpatient (AD-57).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/avpu.py</code> <code>avpu_from_state(state, disease_id, day, rng)</code></td>
+<td>The AVPU consciousness level inferred from the physiological state; do not infer it elsewhere.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complications.py</code> <code>complication_names(entries)</code></td>
+<td>The <code>name</code> of each complication entry, in order, empty names dropped; the read path for validators, output and documents.</td>
 </tr>
 </tbody>
 </table>

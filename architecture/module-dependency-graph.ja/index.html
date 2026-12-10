@@ -2742,7 +2742,6 @@
 <h2 id="import-グラフ">import グラフ<a class="headerlink" href="#import-グラフ" title="Permanent link">&para;</a></h2>
 <p>モジュールは、基盤パッケージと、README の <code>## 依存</code> 節 (英語版は <code>## Dependencies</code>) が名指しするモジュールの公開名を import してよい (設計規則: 層 1 は層 0 と宣言したモジュールを import する)。表は各モジュールが import する他のモジュールを、モジュールレベルの import と、関数内の import (遅延 import。循環 import の回避や YAML 読み込みの遅延に使う) に分けて示す。<code>clinosim/modules/</code> の import 文から <code>python -m tests.unit.module_edges --markdown</code> で生成した (境界 ratchet と同じ走査。<code>modules/_shared</code> と基盤パッケージは除く。<code>python -m tests.unit.module_edges --tree</code> は基盤パッケージとそれ以外の <code>clinosim</code> パッケージも加える)。<code>tests/unit/docs/test_module_dependencies_declared.py</code> は、モジュールが README (英語版・日本語版) に載っていないモジュールを import すると失敗するので、各 <code>## 依存</code> 節はこの表と一致し続ける。</p>
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
-
 <table>
 <thead>
 <tr>

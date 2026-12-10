@@ -2802,7 +2802,7 @@
 <td>salt から得るストリーム非消費の一様 [0, 1) 値。複数の層 (FHIR 出力・ナラティブ) が ID から同じ値を再計算しなければならない値に使う。</td>
 </tr>
 <tr>
-<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, p)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
+<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, p)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
 <td><code>sha_quantile</code> 上に作ったストリーム非消費の 2 値・正規・重み付き選択。</td>
 </tr>
 <tr>
@@ -2856,6 +2856,10 @@
 <tr>
 <td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
 <td>患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。<code>clinosim simulate --decision-log</code> が <code>&lt;output-dir&gt;/decisions.log</code> に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、<code>.log</code> という名前によりコーパス比較と再現性ハッシュの対象外になる。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/_shared.py</code> <code>pick_allied_staff_id(pool, role, encounter_id)</code></td>
+<td>入院の職種ごとのコメディカルスタッフ id を、id だけから (文字コード和、乱数を引かず) 選ぶ。FHIR のケアチーム・ケアプランのナラティブ・ロスターが一致する。規約: determinism-and-rng-spec §2。</td>
 </tr>
 </tbody>
 </table>
@@ -3081,6 +3085,14 @@
 <td><code>clinosim/codes/drugs.py</code> <code>drugs_named(text)</code></td>
 <td>自由記述の文字列が名指すカタログ上のすべての薬剤 (重複なし。<code>identify_drug</code> は 1 つだけ返す)。プロトコルの支持療法の行が薬剤をちょうど 1 つ名指すことの確認に使う。</td>
 </tr>
+<tr>
+<td><code>clinosim/codes/drugs.py</code> <code>drug_ref(name_or_id)</code> / <code>all_drug_ids()</code></td>
+<td>名称・別名・id からカタログの薬剤 id を得る (不明なら <code>""</code>)。カタログの全薬剤 id の一覧。規約: code-mapping-and-localization-spec。</td>
+</tr>
+<tr>
+<td><code>clinosim/codes/snomed.py</code> <code>snomed_for(kind, key)</code> / <code>snomed_for_phrase(text)</code></td>
+<td>語彙の種別と内部キー、または自由記述の手技・オーダー名から SNOMED CT コードを得る (該当なしは <code>None</code>)。規約: code-mapping-and-localization-spec。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-ラベルと自由記述のローカライズ">5. ラベルと自由記述のローカライズ<a class="headerlink" href="#5-ラベルと自由記述のローカライズ" title="Permanent link">&para;</a></h2>
@@ -3141,6 +3153,18 @@
 <td><code>clinosim/modules/output/fhir_r4/lib/localization.py</code> <code>localize_fixed_label(en_label, country)</code></td>
 <td>FHIR の固定ラベルを国の言語で。</td>
 </tr>
+<tr>
+<td><code>clinosim/locale/loaders/narrative.py</code> <code>narrative_label(section, key, lang, fallback)</code></td>
+<td>ナラティブラベルの項目を言語で引く (次に英語、次に <code>fallback</code>)。ナラティブと新生児の出力が通る唯一のラベル参照。規約: code-mapping-and-localization-spec §3–§5。</td>
+</tr>
+<tr>
+<td><code>clinosim/locale/loaders/narrative.py</code> <code>resolve_localized_display(entry, lang, fallback)</code></td>
+<td>ナラティブ・プロンプト YAML の <code>{lang: text}</code> 項目を言語で引く。<code>localized</code> に委譲しており、新しいコードでは <code>localized</code> を使う。</td>
+</tr>
+<tr>
+<td><code>clinosim/locale/loaders/demographics.py</code> <code>load_code_mapping(domain, country)</code></td>
+<td>国ごとのドメインの内部名からコードへの対応表 (<code>load_code_mapping("lab", "JP")</code>)。規約: code-mapping-and-localization-spec。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-cif-オブジェクトの読み書き">6. CIF オブジェクトの読み書き<a class="headerlink" href="#6-cif-オブジェクトの読み書き" title="Permanent link">&para;</a></h2>
@@ -3155,7 +3179,7 @@
 <tbody>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>get_attr_or_key(obj, name, default)</code></td>
-<td>dict でも dataclass でもフィールドを読む。新たな <code>isinstance(x, dict)</code> 分岐やローカルの <code>_get</code> を作らない。</td>
+<td>dict (任意の <code>Mapping</code>) でも dataclass でもフィールドを読む。新たな <code>isinstance(x, dict)</code> 分岐やローカルの <code>_get</code> を作らない (<code>tests/unit/repo/test_field_and_timestamp_readers_canonical.py</code> が検出する)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>set_attr_or_key(obj, name, value)</code> / <code>get_or_create_container(obj, name, factory)</code></td>
@@ -3163,7 +3187,11 @@
 </tr>
 <tr>
 <td><code>clinosim/timeutil.py</code> <code>parse_iso_datetime(value, lenient=False)</code></td>
-<td><code>datetime</code>・<code>date</code>・ISO 8601 文字列 (末尾 <code>Z</code>、オフセット、日付のみ) のいずれかで届く CIF タイムスタンプの読み取り。欠落・解析不能なら <code>None</code> を返し、タイムゾーンは変更しない。<code>lenient=True</code> は前後の空白除去と先頭日付へのフォールバックも行う。ローカルな <code>_parse_dt</code> を書かないこと。</td>
+<td><code>datetime</code>・<code>date</code>・ISO 8601 文字列 (末尾 <code>Z</code>、オフセット、日付のみ) のいずれかで届く CIF タイムスタンプの読み取り。欠落・解析不能なら <code>None</code> を返し、タイムゾーンは変更しない。<code>lenient=True</code> は前後の空白除去と先頭日付へのフォールバックも行う。ローカルな <code>_parse_dt</code> を書かないこと。 意図的に異なるもの: <code>modules/population/encounter_anthropometry.py</code> <code>parse_encounter_datetime</code> (タイムゾーン接尾辞を落とすので結果は常に naive)、<code>modules/output/fhir_r4/conditions/conditions.py</code> <code>_parse_naive</code> (タイムゾーンを落とす)、<code>modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>_naive_local</code> (時刻部を持つ文字列だけを受け、ゾーン接尾辞を除く。同ファイルの <code>_naive_datetime</code> は <code>parse_iso_datetime</code> の結果からゾーンを落とすラッパー)。</td>
+</tr>
+<tr>
+<td><code>clinosim/timeutil.py</code> <code>parse_iso_date(value)</code></td>
+<td>CIF タイムスタンプの暦日の読み取り (<code>parse_iso_datetime(value, lenient=True)</code> の後 <code>.date()</code>、タイムゾーン変換なし)。欠落・解析不能なら <code>None</code>。ローカルな <code>_parse_iso_date</code> / <code>_parse_date</code> を書かないこと (<code>tests/unit/repo/test_field_and_timestamp_readers_canonical.py</code> がローカルコピーを検出する)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>strip_protocol_prefix(name)</code></td>
@@ -3628,6 +3656,34 @@
 <tr>
 <td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages</code> (拡張) と <code>clinosim/modules/patient/activator.py</code> <code>chronic_stage_at_year</code></td>
 <td>Markov 階段ではない 2 つのステージ付き問題を同じ呼び出しで、人物と code のために既に作る生成器から (新しいシードなしで) 引く。実行中に加わった糖尿病問題の HbA1c 潜在変数 (<code>hba1c_trajectory.yaml</code> の <code>ar1</code> <code>initial</code>、問題リストに加わった年のスナップショットへ書く) と、暗示された <code>I10</code> のステージ (<code>draw_chronic_stage</code>、活性化が引く分布と同じ、<code>chronic_stages["I10"]</code> へ書く)。<code>chronic_stage_at_year</code> は付与段階が使う唯一の参照で、糖尿病 code はスナップショットから <code>"HbA1c x.x%"</code> を (活性化と共通の <code>_diabetes_stage_at_year</code> で)、他の code は階段のステージを述べる (Issue #4686)。HbA1c 検査は <code>hba1c_latent_at</code> (= <code>longitudinal.latent_at</code>、最初のスナップショットより前の年は最初のスナップショットを取る) で潜在変数を読み、糖尿病を持つ記録にだけ使うので、一人の全記録が 1 つの系列で述べられる。ガード: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/_shared.py</code> <code>drug_spec_in_age_band(spec, patient_age)</code></td>
+<td>薬剤 spec の年齢帯が患者の年齢を含むか。患者に薬剤を選ぶ箇所で適用する。規約: medication-lifecycle-spec。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/engine.py</code> <code>parse_dose_string(dose_str)</code></td>
+<td>用量テキスト (<code>500mg PO BID</code>) を数量・単位・頻度・投与経路・投与日数に分解する。別の用量パーサーを書かない。規約: medication-lifecycle-spec。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/population/encounter_anthropometry.py</code> <code>encounter_weight_kg(patient, encounter_id, encounter_datetime, country)</code> / <code>encounter_anthropometrics(patient, encounter_id, encounter_datetime, country)</code></td>
+<td>受診時に記録する身長・体重・BMI。id のハッシュで、FHIR 出力・ナラティブ・健診が同じ値を再計算する。別に導出しない。規約: determinism-and-rng-spec §3。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/staff/engine.py</code> <code>assign_staff(event_type, department, roster, rng)</code></td>
+<td>臨床イベントの担当スタッフ (<code>{イベント内の役割: staff_id}</code>)。診療科の専門に合う者を先に、次に同職種の誰か。規約: encounter-lifecycle-and-export-spec。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/physiology/engine.py</code> <code>derive_observed_vitals(state, baseline, timestamp, rng, ...)</code></td>
+<td>隠れた生理状態と測定ノイズから観測バイタルを導く唯一の経路。入院・ED・外来で共通 (AD-57)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/avpu.py</code> <code>avpu_from_state(state, disease_id, day, rng)</code></td>
+<td>生理状態から推定する AVPU 意識レベル。他の場所で推定しない。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complications.py</code> <code>complication_names(entries)</code></td>
+<td>合併症エントリの <code>name</code> を順に取り出す (空の名前は除く)。検証・出力・文書の読み取り経路。</td>
 </tr>
 </tbody>
 </table>

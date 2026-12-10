@@ -3430,7 +3430,7 @@ before writing any small utility. The rules that most often go wrong:</p>
 </tr>
 <tr>
 <td>Dict / dataclass dual read</td>
-<td><code>get_attr_or_key</code> (<code>modules/_shared.py</code>). New <code>isinstance(x, dict)</code> branches and local <code>_get</code> helpers are forbidden. <strong>Applies to every read path — cache keys, comparisons, branching</strong> (a <code>getattr</code> on a dict once made a whole cohort share one cache entry).</td>
+<td><code>get_attr_or_key</code> (<code>modules/_shared.py</code>). New <code>isinstance(x, dict)</code> branches and local <code>_get</code> helpers are forbidden (guard: <code>tests/unit/repo/test_field_and_timestamp_readers_canonical.py</code>). <strong>Applies to every read path — cache keys, comparisons, branching</strong> (a <code>getattr</code> on a dict once made a whole cohort share one cache entry).</td>
 </tr>
 <tr>
 <td>Dict / dataclass dual write</td>
