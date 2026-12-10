@@ -7,7 +7,11 @@ rest of the stay, holds the drugs in ``hold_while_high_classes`` (digoxin)
 while the potassium stays at or above the threshold, and places the country's
 treatment order set (calcium, insulin, the dextrose given with it, a potassium
 binder) as one-time doses. A held dose's reason is the latest potassium
-resulted before it (Issue #3232).
+resulted before it (Issue #3232). A potassium supplement (potassium chloride)
+is held while the latest potassium before the dose is at or above the lower
+``potassium_supplement_hold`` level and until a first potassium has resulted
+(Issue #4758), so the stay's hold state exists from the first potassium result,
+whatever its value.
 
 Pure functions of the lab results — no randomness, so a stay whose potassium
 never reaches the threshold is unchanged. ``respond_to_hyperkalemia`` is the
@@ -59,6 +63,13 @@ def holds_while_hyperkalemic(drug: str) -> bool:
     return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().hold_while_high_classes))
 
 
+def holds_potassium_supplement(drug: str) -> bool:
+    """True when the drug is a potassium supplement held while the potassium
+    is high — it belongs to one of ``potassium_supplement_hold.classes``
+    (Issue #4758)."""
+    return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().potassium_supplement_hold.classes))
+
+
 def _reason(value: float) -> str:
     """The MAR hold reason — the potassium value, written the same way in
     both languages (a lab abbreviation and a unit)."""
@@ -68,12 +79,15 @@ def _reason(value: float) -> str:
 @dataclass(frozen=True)
 class PotassiumHold:
     """A hyperkalemia hold: doses scheduled at or after ``since`` are held.
+    ``since`` is ``None`` while no potassium has reached the treatment
+    threshold: the state then only carries ``history`` for the potassium
+    supplement hold (Issue #4758).
 
     ``history`` (Issue #3232): the stay's potassium results ``(resulted at,
     value)`` in time order, so each dose is judged and explained by the
     latest potassium before it; empty, the triggering value stands in."""
 
-    since: datetime
+    since: datetime | None
     value: float
     history: tuple[tuple[datetime, float], ...] = ()
 
@@ -99,7 +113,27 @@ class PotassiumHold:
     def high_at(self, at: datetime) -> bool:
         """True when the latest potassium at ``at`` is at or above the
         threshold (a ``hold_while_high_classes`` drug is held)."""
-        return at >= self.since and self.latest_at(at) >= hyperkalemia_rules().treat_threshold_mmol_l
+        return self.holds_from(at) and self.latest_at(at) >= hyperkalemia_rules().treat_threshold_mmol_l
+
+    def holds_from(self, at: datetime) -> bool:
+        """True when ``at`` is at or after the first potassium at or above the
+        treatment threshold (a ``hold_classes`` drug is held)."""
+        return self.since is not None and at >= self.since
+
+    def supplement_reason_at(self, at: datetime) -> str | None:
+        """The hold reason of a potassium supplement dose scheduled at ``at``
+        (Issue #4758): the latest potassium resulted at or before ``at`` when it
+        is at or above the supplement hold level, the awaiting-result reason
+        when none has resulted yet, ``None`` (given) otherwise."""
+        rule = hyperkalemia_rules().potassium_supplement_hold
+        latest: float | None = None
+        for when, value in self.history:
+            if when > at:
+                break
+            latest = value
+        if latest is None:
+            return rule.awaiting_result_reason
+        return _reason(latest) if latest >= rule.hold_at_or_above_mmol_l else None
 
 
 def potassium_history(results: Iterable[OrderResult]) -> tuple[tuple[datetime, float], ...]:
@@ -151,6 +185,7 @@ def hyperkalemia_treatment_orders(
     ``parse_dose`` (Issue #3232): the order dose parser (the order module's
     ``parse_dose_string``), applied to the entry's ``dose`` so a drug name
     that carries a strength ("Dextrose 50%") is not read as the dose."""
+    assert hold.since is not None  # the order set answers a result at or above the threshold
     ordered = (hold.since + timedelta(minutes=TREATMENT_ORDER_DELAY_MIN)).replace(second=0, microsecond=0)
     value = f"{hold.value:.1f}"
     orders: list[Order] = []
@@ -210,7 +245,7 @@ def respond_to_hyperkalemia(
     ordered_by: str,
     parse_dose: Callable[[str], Mapping[str, Any]] | None = None,
 ) -> HyperkalemiaResponse:
-    """The inpatient day's hyperkalemia response (Issues #2981, #3232, #4140).
+    """The inpatient day's hyperkalemia response (Issues #2981, #3232, #4140, #4758).
 
     A potassium in ``day_results`` (the results of loop day ``day``) at or
     above the treatment threshold starts the stay's hold — kept for the rest of
@@ -218,20 +253,24 @@ def respond_to_hyperkalemia(
     with it, a potassium binder); only the binder is ordered again while the
     potassium stays high on consecutive days (``last_day == day - 1``). The
     hold carries every potassium in ``results`` (the stay's results so far), so
-    each dose is judged (digoxin) and explained by the latest one. ``hold`` and
-    ``last_day`` are the stay's values before today; the returned response
-    holds the new values. No draws: a stay whose potassium stays below the
-    threshold is unchanged."""
+    each dose is judged (digoxin, a potassium supplement) and explained by the
+    latest one. The hold state exists from the stay's first response (``since``
+    ``None`` until a potassium reaches the threshold), so a potassium
+    supplement waits for a first potassium and follows each result (Issue
+    #4758). ``hold`` and ``last_day`` are the stay's values before today; the
+    returned response holds the new values. No draws: a stay whose potassium
+    stays below the threshold places no order and holds no ``hold_classes``
+    drug."""
     today = potassium_hold_from_results(day_results)
-    if hold is None and today is None:
-        return HyperkalemiaResponse(hold=None, last_day=last_day)
     history = potassium_history(results)
-    if hold is not None:
+    if hold is None:
+        hold = PotassiumHold(since=None, value=history[-1][1] if history else 0.0, history=history)
+    else:
         hold = replace(hold, history=history)
     if today is None:
         return HyperkalemiaResponse(hold=hold, last_day=last_day)
     continuing = last_day == day - 1
-    if hold is None:
+    if hold.since is None:
         hold = replace(today, history=history)
     count("response.hyperkalemia.order_set")
     orders = hyperkalemia_treatment_orders(

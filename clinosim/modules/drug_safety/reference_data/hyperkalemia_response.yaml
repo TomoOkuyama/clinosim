@@ -13,6 +13,12 @@
 #     is held only while the latest potassium resulted before the dose is
 #     at or above the threshold, and given again once it falls below
 #     (Issue #3232);
+#   - every scheduled dose of a drug in `potassium_supplement_hold.classes`
+#     (potassium chloride) is held while the latest potassium resulted before
+#     the dose is at or above `potassium_supplement_hold.hold_at_or_above_mmol_l`
+#     and until a first potassium has resulted (Issue #4758); it is given again
+#     once the potassium falls below the level. This hold starts from any
+#     potassium result, not only one at the treatment threshold;
 #   - the hold reason is the latest potassium resulted before the dose;
 #   - the country's `treatment` order set is placed as one-time doses on
 #     the first day a result reaches the threshold; on following days that
@@ -41,6 +47,24 @@
 #     interrupt or adjust the dose); hyperkalemia is a sign of digoxin
 #     toxicity (10.1). Digoxin is therefore held while the potassium is at or
 #     above the treatment threshold (Issue #3232).
+#   - Hyperglycaemic crises in adults with diabetes: a consensus report (ADA,
+#     EASD, JBDS, AACE, DTS; Umpierrez et al., Diabetologia 2024;67:1455-1479,
+#     published together in Diabetes Care 2024;47:1257-1275, PMID 39052901),
+#     DKA potassium: "To prevent hypokalaemia, potassium replacement should be
+#     started after serum levels fall below 5.0 mmol/l to maintain a potassium
+#     level of 4-5 mmol/l". This sets `hold_at_or_above_mmol_l: 5.0`. The
+#     same report: "we recommend measuring serum potassium 2 h after starting
+#     insulin administration and every 4 h thereafter", so a replacement dose
+#     waits for a measured potassium (`awaiting_result_reason`).
+#   - Potassium Chloride for Injection Concentrate label (US, DailyMed set id
+#     559a0a8c-a8fe-40a5-b196-21f9308780ab): "CONTRAINDICATIONS: Potassium
+#     Chloride for Injection Concentrate, USP is contraindicated in diseases
+#     where high potassium levels may be encountered, and in patients with
+#     hyperkalemia, renal failure and in conditions in which potassium
+#     retention is present." The JP KCL注 10mEq / 20mEq kit insert (Terumo,
+#     2023-04, PMDA) states no contraindication section; it lists 11.2 "急速投与:
+#     高カリウム血症" as an adverse reaction and limits the rate (7.2) and the
+#     daily dose (7.3), so the JP hold rests on the consensus level above.
 #   - JP: 日本腎臓学会「エビデンスに基づく CKD 診療ガイドライン 2023」;
 #     グルコン酸カルシウム静注・GI 療法・陽イオン交換樹脂 (ケイキサレート) を使用。
 #   - The per-country drug choice follows the acute kidney injury protocol's
@@ -55,6 +79,12 @@
 #                            discharge
 #   hold_while_high_classes — drug classes held only while the latest
 #                            potassium is at or above the threshold
+#   potassium_supplement_hold — classes: potassium supplements; held while the
+#                            latest potassium before the dose is at or above
+#                            `hold_at_or_above_mmol_l` (a level below the
+#                            treatment threshold) and while no potassium has
+#                            resulted, with `awaiting_result_reason` as the
+#                            MAR hold reason in that case
 #   treatment.<CC>         — one-time orders; `dose` is the parseable order
 #                            dose (EN), `dose_text` the localised instruction,
 #                            `ongoing` repeats the entry on consecutive days
@@ -62,7 +92,7 @@
 metadata:
   kind: reference
   name: hyperkalemia_response
-  source: "KDIGO 2024 CKD guideline; 2022 AHA/ACC/HFSA HF guideline; UK Kidney Association acute hyperkalaemia guideline 2020 (final version October 2023); LANOXIN prescribing information"
+  source: "KDIGO 2024 CKD guideline; 2022 AHA/ACC/HFSA HF guideline; UK Kidney Association acute hyperkalaemia guideline 2020 (final version October 2023); LANOXIN prescribing information; ADA/EASD/JBDS/AACE/DTS hyperglycaemic crises consensus 2024; Potassium Chloride for Injection label"
 
 treat_threshold_mmol_l: 6.0
 
@@ -73,6 +103,12 @@ hold_classes:
 
 hold_while_high_classes:
   - cardiac_glycoside
+
+potassium_supplement_hold:
+  classes:
+    - potassium_supplement
+  hold_at_or_above_mmol_l: 5.0
+  awaiting_result_reason: "Potassium result awaited before potassium replacement"
 
 treatment:
   US:

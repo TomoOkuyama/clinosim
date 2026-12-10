@@ -43,6 +43,16 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   insulin, 50% dextrose 50 mL, a potassium binder) as one-time doses on the first day a result reaches the
   threshold; while it stays there on consecutive days only the binder is
   ordered again.
+  A potassium supplement (`potassium_chloride`, class `potassium_supplement`)
+  is held by its own, lower rule (`potassium_supplement_hold`, Issue #4758):
+  a dose is held while the latest non-hemolyzed potassium resulted before it
+  is at or above 5.0 mmol/L (ADA / EASD / JBDS / AACE / DTS consensus 2024:
+  replacement "should be started after serum levels fall below 5.0 mmol/l")
+  and until a first potassium has resulted (reason `K <value> mmol/L`, or
+  `awaiting_result_reason`), and is given again once the potassium falls
+  below the level. The stay's hold state (`PotassiumHold`, `since` `None`
+  until a potassium reaches 6.0) exists from the stay's first response so
+  this rule sees every potassium result, not only a high one.
   Called by the inpatient daily loop; no RNG.
 - MAR dose holds (`mar_holds.py`, Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` answers whether a scheduled dose is held,
@@ -212,7 +222,10 @@ patient_id, encounter_id, country, ordered_by, parse_dose=None) ->
 HyperkalemiaResponse` (`hold`, `last_day`, `orders`): `_run_daily_loop`
 calls it first after the day's results (before the AKI course, renal
 replacement and the lactate course) and applies the returned hold, last
-day and orders to the stay.
+day and orders to the stay. The returned hold is never `None` (its `since`
+is `None` until a potassium reaches the treatment threshold, Issue #4758),
+and `holds_potassium_supplement(drug)` tells whether a drug is a potassium
+supplement the rule holds.
 
 ## 4. Determinism
 
@@ -318,7 +331,8 @@ Eight YAML files plus the drug catalog:
 - `reference_data/hyperkalemia_response.yaml` — the potassium treatment
   threshold (6.0 mmol/L; KDIGO 2024 CKD, 2022 AHA/ACC/HFSA heart failure
   and UK Kidney Association 2020 acute hyperkalaemia guidelines), the
-  held classes (`acei`, `arb`, `diuretic.k_sparing`) and the US / JP
+  held classes (`acei`, `arb`, `diuretic.k_sparing`), the potassium
+  supplement hold level (5.0 mmol/L, Issue #4758) and the US / JP
   treatment order sets (Issue #2981). The order-timing offset lives in
   `_hyperkalemia_thresholds.py`.
 - `reference_data/vasoactive_hold.yaml` — the `trigger_classes` (vasopressor /

@@ -299,6 +299,22 @@ class _HyperkalemiaTreatment(BaseModel):
         return v
 
 
+class _PotassiumSupplementHold(BaseModel):
+    """The potassium supplement hold of ``hyperkalemia_response.yaml``
+    (Issue #4758): the classes, the potassium level (mmol/L) at or above which
+    a dose is held, and the reason charted while no potassium has resulted."""
+
+    model_config = ConfigDict(extra="forbid")
+    classes: list[str] = Field(min_length=1)
+    hold_at_or_above_mmol_l: float = Field(gt=0)
+    awaiting_result_reason: str = Field(min_length=1)
+
+    @field_validator("classes")
+    @classmethod
+    def _classes(cls, v: list[str]) -> list[str]:
+        return [_check_class(c) for c in v]
+
+
 class HyperkalemiaResponseFile(BaseModel):
     """Shape of ``hyperkalemia_response.yaml`` (Issue #2981): the potassium
     threshold, the catalog classes held and each country's order set."""
@@ -309,6 +325,8 @@ class HyperkalemiaResponseFile(BaseModel):
     # Issue #3232: held only while the latest potassium is at or above the
     # threshold (digoxin), not for the rest of the stay.
     hold_while_high_classes: list[str] = Field(default_factory=list)
+    # Issue #4758: the potassium supplement held while the potassium is high.
+    potassium_supplement_hold: _PotassiumSupplementHold
     # Keyed by upper-case country code (``clinosim.countries.country_code``).
     treatment: dict[str, list[_HyperkalemiaTreatment]] = Field(min_length=1)
 
