@@ -626,6 +626,8 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         if reduced:
             resolved = {**resolved, "dose": reduced}
             dose_en, dose_ja = dose_rule.dose_text.get("en", ""), dose_rule.dose_text.get("ja", "")
+    item_days = drug_spec.get("duration_days", default_duration)
+    supply = _supply_days(drug_spec.get("course"), item_days)
     state.items.append(
         {
             "drug_name": drug_name,
@@ -634,9 +636,12 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             # Issue #2613: an entry whose dose text carries no cadence
             # (warfarin "Titrate to INR ...") states it in `frequency`.
             "frequency": resolved["frequency"],
-            "duration_days": drug_spec.get("duration_days", default_duration),
+            "duration_days": supply,
             # Issue #4762: a bounded course states it (``course: acute``); an item that does not has no key.
+            # A course longer than one normal supply is dispensed one supply at a time (``course_days``
+            # is the whole course; later visits inside it renew it).
             **({"course": ACUTE_COURSE} if drug_spec.get("course") == ACUTE_COURSE else {}),
+            **({"course_days": item_days} if supply != item_days else {}),
             "route": resolved["route"],
             "dose_ja": dose_ja,
             "dose_en": dose_en,
@@ -724,6 +729,18 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
                 continue
             picked = {**picked, "duration_days": left}
         _append_item(state, picked)
+
+
+def _supply_days(course: Any, days: int) -> int:
+    """Issue #4762: the days one prescription of an item supplies: a bounded course (``course: acute``)
+    longer than the outpatient renewal supply (``OUTPATIENT_PRESCRIPTION_DURATION_DAYS``, the 30 days a
+    visit's renewal gives) is dispensed one such supply at a time, and a visit inside the course renews
+    it; any other item keeps its stated days."""
+    from clinosim.simulator._outpatient_thresholds import OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+
+    if course == ACUTE_COURSE and isinstance(days, int) and days > OUTPATIENT_PRESCRIPTION_DURATION_DAYS:
+        return OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+    return days
 
 
 def _course_days_left(state: _DischargeDraft, med: Any) -> int | None:
@@ -844,8 +861,13 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
                 "frequency": "" if label_dose is not None else med.frequency,
                 # Issue #4762: a bounded home course continues for the days it has left, not as a 28-day
                 # renewal supply.
-                "duration_days": 28 if course_left is None else course_left,
-                **({"course": ACUTE_COURSE, "course_end": med.course_end} if course_left is not None else {}),
+                "duration_days": 28 if course_left is None else _supply_days(ACUTE_COURSE, course_left),
+                **(
+                    {"course": ACUTE_COURSE, "course_end": med.course_end}
+                    | ({"course_days": course_left} if course_left > _supply_days(ACUTE_COURSE, course_left) else {})
+                    if course_left is not None
+                    else {}
+                ),
             }
         )
 
