@@ -260,6 +260,7 @@ drugs:
       - drug_id: edoxaban
         dose: "60mg PO daily"
         duration_days: 90
+        course: acute
         note: "Minimum 3 months; extend if unprovoked or ongoing risk; 30mg if body weight <=60kg (complication_actions.yaml dose_reductions)"
         # PMDA edoxaban insert 7.1 and 2.4: CLcr 15-50 30 mg, under 15 contraindicated (Issue #3896).
         renal_adjustment:
@@ -269,6 +270,7 @@ drugs:
       - drug_id: rivaroxaban
         dose: "20mg PO daily with food"
         duration_days: 90
+        course: acute
         note: "Minimum 3 months; consider extended for unprovoked DVT"
 
 # ============================================================

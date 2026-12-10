@@ -267,17 +267,21 @@ drugs:
       - drug_id: omeprazole
         dose: "20mg PO daily"
         duration_days: 56  # 8 weeks for ulcer healing
+        course: acute
       - drug_id: ferrous_fumarate
         dose: "200mg PO daily"
         duration_days: 90
+        course: acute
         note: "Iron supplementation for anemia recovery"
     us:
       - drug_id: pantoprazole
         dose: "40mg PO daily"
         duration_days: 56
+        course: acute
       - drug_id: ferrous_sulfate
         dose: "325mg PO daily"
         duration_days: 90
+        course: acute
 
 # ============================================================
 # TARGET LENGTH OF STAY (country-specific)

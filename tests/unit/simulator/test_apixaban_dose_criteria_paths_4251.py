@@ -120,7 +120,8 @@ def test_pulmonary_embolism_apixaban_is_not_reduced(patient_factory, charted) ->
         )
         found = [it["dose"] for it in rx.items if drug_key(it["drug_name"]) == "apixaban"]
         if found:
-            assert found == ["5mg PO BID (after 7 days of 10mg BID)"]
+            # Issue #4762: the first-week dose is the item's instruction, not the dose.
+            assert found == ["5mg PO BID"]
             return
     raise AssertionError("no apixaban discharge item for pulmonary embolism")
 
