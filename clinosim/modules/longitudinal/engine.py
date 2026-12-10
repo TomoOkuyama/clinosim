@@ -25,6 +25,7 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.codes.drugs import drug_key
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.longitudinal.loader import (
     AttributeSpec,
     load_attribute_specs,
@@ -630,10 +631,13 @@ def latent_at(person: object, when: datetime | date | int, name: str) -> float |
     year = when if isinstance(when, int) and not isinstance(when, bool) else getattr(when, "year", None)
     if not isinstance(year, int):
         return None
-    snap = history[0] if year < history[0].year else next((s for s in history if s.year == year), None)
+    # A record reloaded from CIF JSON (incremental snapshot) holds the
+    # snapshots as dicts, a simulated one as YearSnapshot objects.
+    first_year = get_attr_or_key(history[0], "year")
+    snap = history[0] if year < first_year else next((s for s in history if get_attr_or_key(s, "year") == year), None)
     if snap is None:
         return None
-    value = snap.continuous.get(name)
+    value = (get_attr_or_key(snap, "continuous") or {}).get(name)
     return None if value is None else float(value)
 
 

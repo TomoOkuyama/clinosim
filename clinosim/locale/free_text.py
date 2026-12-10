@@ -385,6 +385,17 @@ def localize_procedure_name(name: str, lang: str) -> str:
     if not name:
         return name
     if target is None:
+        # A protocol slug with an English phrase in the procedure phrase table
+        # ("NIV_BiPAP", or "NIV_BiPAP (IPAP 14 / EPAP 6 cmH2O)" with its
+        # setting) reads as that phrase, never as the slug.
+        en_table = _load_procedure_display_dict("en")
+        hit = en_table.get(_phrase_key(name))
+        if hit:
+            return hit
+        head, sep, tail = name.partition(" (")
+        hit = en_table.get(_phrase_key(head)) if sep else None
+        if hit:
+            return f"{hit} ({tail}"
         # Issue #2627: English spells out a protocol slug ("IV_access: ..." ->
         # "IV access: ...") like drug names do (Issue #2650).
         return localize_dosage_terms(name, normalize_lang(lang))
