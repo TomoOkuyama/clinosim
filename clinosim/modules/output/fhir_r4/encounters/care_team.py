@@ -289,7 +289,8 @@ def _build_care_team(
         # display resolution above for the rationale (both 735320007 and
         # 407484005 unknown in fhirserver's SNOMED loadout).
         "category": [{"text": category_display}],
-        "name": f"Care team for encounter {encounter_id}",
+        # Issue #4760: a localized label; the encounter key is in ``identifier``.
+        "name": _care_team_name(category_display, admission_dt, lang),
         "subject": patient_ref(patient_id),
         "encounter": encounter_ref(encounter_id),
         "participant": participants,
@@ -327,6 +328,14 @@ def _build_care_team(
         care_team["telecom"] = _telecom
 
     return care_team
+
+
+def _care_team_name(category_display: str, admission_dt: Any, lang: str) -> str:
+    """CareTeam.name: the localized category plus the encounter start date (the
+    category alone when the encounter has no admission time)."""
+    if admission_dt is None:
+        return category_display
+    return t("care_team_fhir.name_dated", lang, category=category_display, date=_fmt_dt(admission_dt)[:10])
 
 
 def _ward_telecom(encounter_id: str, ward_id: str, country: str) -> list[dict[str, str]]:
