@@ -180,6 +180,6 @@ Check (全て MAJOR): `us_core_patient_identifier_present`、
 4. [`tests/unit/eval/test_eval_axes.py`](https://github.com/TomoOkuyama/clinosim/blob/master/tests/unit/eval/test_eval_axes.py)
    に FAIL outcome を発火する最小ミニコホートを組む単体テストを追加。
 5. check が新しい臨床閾値を消費するなら、このページにソースを引用。
-6. `CHANGELOG.md` を更新。
+6. changelog の項目を PR 本文 (`## Changelog`) に書く (`CHANGELOG.md` はリリース時にまとめる)。
 
 小さくスコープの明確な追加は一発リライトよりレビューが速い。

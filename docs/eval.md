@@ -191,7 +191,7 @@ To add a check:
 3. Append it to the axis's `run()` return list.
 4. Add a unit test in `tests/unit/eval/test_eval_axes.py` that crafts a
    minimal mini-cohort triggering the FAIL outcome.
-5. Update `docs/eval.md` and `CHANGELOG.md`.
+5. Update `docs/eval.md`, and write the changelog entry in the PR body (`## Changelog`; `CHANGELOG.md` is compiled at release time).
 
 The 5-check MVP is intentional — the framework is worth more than any
 one check. Small, well-scoped additions are easier to review than a

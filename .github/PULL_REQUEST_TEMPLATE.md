@@ -54,7 +54,13 @@ Golden diff, explained per profile (which profiles moved and why):
 
 - [ ] English and Japanese docs are updated as a pair (`*.md` and `*.ja.md`)
 - [ ] Module README / SPEC updated when behavior or structure changed
-- [ ] `CHANGELOG.md` `[Unreleased]` has a user-facing bullet (skip for docs-only)
+- [ ] The `## Changelog` section below has the user-facing bullet (`CHANGELOG.md` itself is not edited in a PR)
+
+## Changelog
+
+<!-- The user-facing bullet for CHANGELOG.md, one physical line, in the style of its [Unreleased] entries, with the issue number. Mark a CIF change "CIF drift, a MINOR-class change". Write "none" for docs-only or CI-only. Do not edit CHANGELOG.md in the PR: the maintainer compiles [Unreleased] from these sections before a release. -->
+
+- **Fixed/Added/Changed**: 
 
 ## Checklist
 

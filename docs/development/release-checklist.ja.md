@@ -6,6 +6,7 @@
 
 ## 1. ドキュメントがコードと一致している
 
+- [ ] 前回タグ以降に merge した PR の `## Changelog` 節から、`CHANGELOG.md` の `## [Unreleased]` を 1 つの PR でまとめる (PR では `CHANGELOG.md` を編集しない。PR の一覧は `gh pr list --state merged --search "merged:>=<前回タグの日付>" --limit 500 --json number,title,body`)。
 - [ ] `CHANGELOG.md` の `## [Unreleased]` に、前回タグ以降に merge したすべての PR が載っている。`git log vPREV..HEAD --oneline` と項目を突き合わせ、CIF の値が変わる変更はその旨を明記する。
 - [ ] バージョン区分がバージョニング方針に従っている。CIF (または CIF とその narrative) が変わる変更は MINOR、FHIR のみの変更は PATCH。
 - [ ] 前回タグ以降に変更したモジュールの `README.md` / `SPEC.md` が現在の挙動を記述している。記載された式・定数・既定値・ファイル名がコードと一致する。

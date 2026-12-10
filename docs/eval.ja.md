@@ -186,7 +186,7 @@ check 追加手順:
 3. 軸の `run()` 戻り値リストに append。
 4. `tests/unit/eval/test_eval_axes.py` に、FAIL outcome を発火する最小
    ミニコホートを組む単体テストを追加。
-5. `docs/eval.md` と `CHANGELOG.md` を更新。
+5. `docs/eval.md` を更新し、changelog の項目を PR 本文 (`## Changelog`) に書く (`CHANGELOG.md` はリリース時にまとめる)。
 
 5 check の MVP は意図的 — フレームワークは個別 check よりも価値が
 あります。小さくスコープの明確な追加は、一発 30-check リライトより
