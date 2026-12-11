@@ -18,10 +18,12 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from clinosim.codes.hl7_encounter import AdmitSource
 from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.order.engine import replay_order_to_state
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.population.vital_status import defer_death_past_stay, known_death_date, record_hospital_death
+from clinosim.modules.triage.engine import ed_arrival
 from clinosim.seeding import PHASE_INPATIENT_SIM, derive_phase_rng
 from clinosim.simulator.helpers import _deactivate_to_layer1, _select_secondary_disease
 from clinosim.simulator.inpatient import _simulate_patient
@@ -77,7 +79,10 @@ def _find_active_inpatient_record(
 class InpatientStayIndex:
     """Each patient's inpatient records, read incrementally from the run's
     append-only ``patient_records`` (Issue #2996), so a point-in-time
-    "is the patient admitted?" check does not scan every record."""
+    "is the patient admitted?" check does not scan every record. A patient
+    admitted through the ED is in the stay from the ED arrival
+    (``ed_phase_window``), so a visit planned in the ED phase is not held
+    (Issue #4782)."""
 
     def __init__(self) -> None:
         self._by_patient: dict[str, list[CIFPatientRecord]] = {}
@@ -92,7 +97,19 @@ class InpatientStayIndex:
             if record.encounters and record.encounters[0].encounter_type == EncounterType.INPATIENT:
                 self._by_patient.setdefault(record.patient.patient_id, []).append(record)
         self._seen = len(patient_records)
-        return _find_active_inpatient_record(self._by_patient.get(person_id, []), person_id, when)
+        stays = self._by_patient.get(person_id, [])
+        active = _find_active_inpatient_record(stays, person_id, when)
+        if active is not None:
+            return active
+        for record in stays:
+            admission = record.encounters[0].admission_datetime
+            if (
+                record.encounters[0].admit_source == AdmitSource.EMD
+                and admission is not None
+                and ed_arrival(admission) <= when < admission
+            ):
+                return record
+        return None
 
 
 def _find_overlapping_inpatient_record(

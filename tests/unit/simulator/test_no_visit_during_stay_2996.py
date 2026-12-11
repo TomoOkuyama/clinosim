@@ -20,12 +20,15 @@ from clinosim.types.population import LifeEvent
 pytestmark = pytest.mark.unit
 
 
-def _stay(pid: str, admit: datetime, discharge: datetime | None) -> SimpleNamespace:
+def _stay(pid: str, admit: datetime, discharge: datetime | None, admit_source: str = "") -> SimpleNamespace:
     return SimpleNamespace(
         patient=SimpleNamespace(patient_id=pid),
         encounters=[
             SimpleNamespace(
-                encounter_type=EncounterType.INPATIENT, admission_datetime=admit, discharge_datetime=discharge
+                encounter_type=EncounterType.INPATIENT,
+                admission_datetime=admit,
+                discharge_datetime=discharge,
+                admit_source=admit_source,
             )
         ],
     )
