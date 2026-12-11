@@ -2785,7 +2785,7 @@
 </tr>
 <tr>
 <td>シミュレーションは一つのループで月ごとに進む: 年の境目(人口の前進、医療カレンダー)、月次のライフイベント、救急枠 (入院中に当たる枠は、後ろに回さず捨てる)、その月に積まれた事象の日付順の実行。</td>
-<td><code>simulator/phases/_forward_loop.py</code>、<code>simulator/phases/_ed_slot.py::dispatch_ed_slot</code></td>
+<td><code>simulator/phases/_forward_loop.py</code>、<code>simulator/phases/_ed_slot.py::dispatch_ed_slot</code>、<code>simulator/_dispatch.py::InpatientStayIndex.active_at</code></td>
 <td><code>tests/unit/simulator/test_forward_loop_2169.py</code>, <code>tests/unit/simulator/test_ed_slot_inpatient_gate_3393.py</code></td>
 </tr>
 <tr>
@@ -2869,9 +2869,9 @@
 <td><code>tests/unit/simulator/test_wound_care_followup_4682.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
 </tr>
 <tr>
-<td>患者は同時に 1 か所にしかいない (Issue #4763): 同一患者の 2 つの受診は、ED からの入院 (ED 部分は独立した encounter ではない) を除き重ならない。患者の外来・ED 受診の期間を日ごとに保持し (<code>ForwardContext.visit_day_spans</code>、<code>note_visit_span</code>)、同日の受診の中に計画された calendar・退院後・創傷ケアの受診はその終了後に始める (<code>place_outpatient_visit</code>、間隔 <code>OUTPATIENT_SAME_DAY_GAP_MIN</code>)。ED 受診は長さがシミュレーション内で引かれるため、いったんシミュレーションし、期間が同日の受診と重なる場合 (<code>visit_clash_end</code>) は同じ乱数状態からその受診の終了後に始めて再度シミュレーションする (時刻だけが動く、<code>ed.visit.moved_after_overlapping_visit</code>)。別の日に始まることになる受診は実施しない (<code>ed.visit.dropped_overlapping_visit</code>)。同日内では calendar 受診が ED 受診より先に dispatch されるため、動くのは ED 受診である。</td>
+<td>患者は同時に 1 か所にしかいない (Issue #4763): 同一患者の 2 つの受診は、ED からの入院 (ED 部分は独立した encounter ではない) を除き重ならない。患者の外来・ED 受診の期間を日ごとに保持し (<code>ForwardContext.visit_day_spans</code>、<code>note_visit_span</code>)、同日の受診の中に計画された calendar・退院後・創傷ケアの受診はその終了後に始める (<code>place_outpatient_visit</code>、間隔 <code>OUTPATIENT_SAME_DAY_GAP_MIN</code>)。ED 受診は長さがシミュレーション内で引かれるため、いったんシミュレーションし、期間が同日の受診と重なる場合 (<code>visit_clash_end</code>) は同じ乱数状態からその受診の終了後に始めて再度シミュレーションする (時刻だけが動く、<code>ed.visit.moved_after_overlapping_visit</code>)。別の日に始まることになる受診は実施しない (<code>ed.visit.dropped_overlapping_visit</code>)。同日内では calendar 受診が ED 受診より先に dispatch されるため、動くのは ED 受診である。ED 経由の入院は同日の calendar 受診より先に dispatch され、その ED 部分は独立した encounter ではないため、入院中 index は ED 到着から患者を入院中とみなす (Issue #4782。<code>InpatientStayIndex.active_at</code>、<code>ed_arrival</code>): ED 相に届く透析・リハビリのセッションは入院に置き換えられ (実施しない)、ED 相に計画された外来・退院後・創傷ケア・単独 ED 受診は、入院中に計画されたものと同様に入院の後へ動くか実施しない。</td>
 <td><code>simulator/phases/_healthcare_calendar.py</code> (<code>note_visit_span</code>、<code>place_outpatient_visit</code>、<code>visit_clash_end</code>)、<code>simulator/phases/_ed_slot.py::dispatch_ed_slot</code></td>
-<td><code>tests/unit/simulator/test_ed_visit_clear_of_other_visits_4763.py</code>、<code>tests/unit/simulator/test_same_day_events_2690.py</code>、<code>tests/unit/invariants/test_encounter_overlap_4763.py</code>、コホート検査 <code>tests/invariants/test_cohort_invariants.py::test_no_two_encounters_of_a_patient_overlap</code></td>
+<td><code>tests/unit/simulator/test_ed_visit_clear_of_other_visits_4763.py</code>、<code>tests/unit/simulator/test_visits_clear_of_ed_phase_4782.py</code>、<code>tests/unit/simulator/test_same_day_events_2690.py</code>、<code>tests/unit/invariants/test_encounter_overlap_4763.py</code>、コホート検査 <code>tests/invariants/test_cohort_invariants.py::test_no_two_encounters_of_a_patient_overlap</code></td>
 </tr>
 </tbody>
 </table>
