@@ -83,6 +83,12 @@ reasons:
   "On vasopressor or inotrope infusion":
     en: "on vasopressor or inotrope infusion"
     ja: "昇圧薬・強心薬の持続投与中"
+  # Issue #4758: the MAR reason of a potassium supplement dose held until the
+  # stay's first potassium has resulted
+  # (modules/drug_safety/reference_data/hyperkalemia_response.yaml).
+  "Potassium result awaited before potassium replacement":
+    en: "potassium result awaited before potassium replacement"
+    ja: "カリウム補充前の血清 K 結果待ち"
   # Issue #3557: the MAR reason of an antihypertensive dose held during
   # permissive hypertension (modules/order/reference_data/permissive_hypertension_hold.yaml).
   "Permissive hypertension (acute stroke)":
