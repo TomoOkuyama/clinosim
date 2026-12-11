@@ -3090,6 +3090,11 @@
 <td><code>tests/unit/simulator/test_outpatient_potassium_hold_4759.py</code></td>
 </tr>
 <tr>
+<td>外来受診は、在宅薬の現在の supply が尽きるときだけ処方更新する。<code>OutpatientVisitLedger.prescription_supply</code> が薬剤ごとに、退院処方または直近の処方更新の supply が終わる日 (開始日 + <code>duration_days</code>) と用量を持つ。受診日から見て supply が <code>chronic_followup.yaml::_prescription_renewal.refill_margin_days</code> を超えて残る薬剤は処方せず (新しい処方なしで見直す)、余白以内・終了後・用量変更・supply の記録がない薬剤は処方する。同じ薬剤の 2 つの supply が同時に有効になることはない。処方更新するものがない受診は処方を書かない (Issue #4785)。</td>
+<td><code>simulator/prescription_supply.py</code> (<code>note_supply</code>, <code>supply_covers</code>)、<code>simulator/outpatient.py::_renewal_prescription</code>、<code>simulator/helpers.py::_deactivate_to_layer1</code></td>
+<td><code>tests/unit/simulator/test_renewal_waits_for_supply_end_4785.py</code></td>
+</tr>
+<tr>
 <td>昇圧薬・強心薬を持続投与している間(オーダー時刻から終了時刻まで)は、降圧薬・β遮断薬・利尿薬・硝酸薬の予定投与をすべて「昇圧薬・強心薬の持続投与中」を理由に保留する。経口の昇圧薬と単回投与は保留の契機にならない。バイタルの保留条件(SBP &lt; 90、HR &lt; 50)は、各投与の前に入院中に記録された最新のバイタルで判定する(最初の記録より前だけ入院前の基準値を使う)。その日のバイタルを記録した後に適用する。保留理由は <code>hold_reason_display</code> で記録の言語に表示する。</td>
 <td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>modules/drug_safety/vital_holds.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>

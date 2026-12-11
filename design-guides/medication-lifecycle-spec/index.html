@@ -3090,6 +3090,11 @@
 <td><code>tests/unit/simulator/test_outpatient_potassium_hold_4759.py</code></td>
 </tr>
 <tr>
+<td>An outpatient visit renews a home drug only when its current supply runs out: <code>OutpatientVisitLedger.prescription_supply</code> holds, per drug, the day the supply of the discharge prescription or the last renewal ends (start plus <code>duration_days</code>) and its dose; a visit leaves out a drug whose supply runs more than <code>chronic_followup.yaml::_prescription_renewal.refill_margin_days</code> past the visit (reviewed without a new prescription), and writes it within the margin, after the end, for a changed dose, or for a drug with no supply on record. Two supplies of the same drug are never active at once; a visit with nothing to renew writes no prescription (Issue #4785).</td>
+<td><code>simulator/prescription_supply.py</code> (<code>note_supply</code>, <code>supply_covers</code>), <code>simulator/outpatient.py::_renewal_prescription</code>, <code>simulator/helpers.py::_deactivate_to_layer1</code></td>
+<td><code>tests/unit/simulator/test_renewal_waits_for_supply_end_4785.py</code></td>
+</tr>
+<tr>
 <td>While a vasopressor or inotrope runs as a continuous infusion (from its order time to its end time), every scheduled dose of an antihypertensive, beta-blocker, diuretic or nitrate is held with the reason "on vasopressor or inotrope infusion"; an oral vasopressor or a one-time dose holds nothing. The vital-sign hold parameters (SBP &lt; 90, HR &lt; 50) are judged on the latest vital signs recorded in the stay before each dose (the pre-admission baseline only before the first ones), applied once the day's vital signs are recorded. A hold reason is displayed in the note's language through <code>hold_reason_display</code>.</td>
 <td><code>modules/drug_safety/vasoactive_hold.py</code> (<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>), <code>modules/drug_safety/vital_holds.py</code> (<code>apply_vital_holds</code>, <code>latest_vitals_at</code>); data <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>; applied in <code>generate_mar</code>, <code>daily_loop.py</code>, <code>unknown_condition.py</code></td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
