@@ -1183,3 +1183,5 @@ _.course_after_source_control_days  # DrugEntry / TreatmentStart field (referenc
 _.source_control_course  # DrugEntry field (reference-YAML model, read through the dict, Issue #4718)
 _.administered_by  # MedicationAdministration / ImmunizationRecord field, read by name through get_attr_or_key in the FHIR practitioner collector
 _.triage_nurse_id  # Encounter field, read by name through get_attr_or_key in the FHIR practitioner collector
+_.clinic_open_hour  # _VaccinationVisit field (validated yaml key, read by key, Issue #4781)
+_.clinic_close_hour  # _VaccinationVisit field (validated yaml key, read by key, Issue #4781)

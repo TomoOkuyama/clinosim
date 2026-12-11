@@ -177,7 +177,7 @@ attending は primary-care 医師 roster から決定論選出) を合成し、�
 あたり 1 回だけ host する。`ENC-VAX-*` が存在すれば
 `document.engine.document_enricher` を再実行して文書 stub を付与する。
 
-合成した `ENC-VAX-*` encounter は `duration_minutes` (15、`reference_data/vaccination_visit.yaml`、Issue #3656) の長さを持ち、接種前の確認と接種はその期間に入る。FHIR builder は、主 encounter の期間外に測定したバイタルセットを、その時刻を期間に含むレコード内の別の外来 encounter に付ける (`ed_reattribution.vital_sign_encounter_id`)。
+合成した `ENC-VAX-*` encounter は `duration_minutes` (15、`reference_data/vaccination_visit.yaml`、Issue #3656) の長さを持ち、接種前の確認と接種はその期間に入る。FHIR builder は、主 encounter の期間外に測定したバイタルセットを、その時刻を期間に含むレコード内の別の外来 encounter に付ける (`ed_reattribution.vital_sign_encounter_id`)。受診は接種日の `start_hour` (10:00) に始まるが、同日に患者の別 encounter と重なる場合は、その encounter の終了時刻 (重なりが続けば繰り返し) から始まる。それが `clinic_close_hour` を過ぎるときは `clinic_open_hour` 以降の最初の空き枠に置く (`vaccination_visit_start`、RNG なし、Issue #4781)。
 
 合成した各 `ENC-VAX-*` encounter には接種前のバイタルサイン (Issue #3464) も
 付く。受診時刻の `VitalSignRecord` 1 件で、小児は体温と脈拍、成人はさらに血圧

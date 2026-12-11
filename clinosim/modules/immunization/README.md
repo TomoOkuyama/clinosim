@@ -208,7 +208,7 @@ physician roster), hosted once per patient. When any `ENC-VAX-*`
 encounter exists, `document.engine.document_enricher` is re-invoked so
 those encounters get their document stubs.
 
-A synthesised `ENC-VAX-*` encounter lasts `duration_minutes` (15, `reference_data/vaccination_visit.yaml`; Issue #3656), so its pre-vaccination check and the dose fall inside its period; the FHIR builder gives a vital-sign set taken outside the primary encounter's period the record's other outpatient encounter whose period holds it (`ed_reattribution.vital_sign_encounter_id`).
+A synthesised `ENC-VAX-*` encounter lasts `duration_minutes` (15, `reference_data/vaccination_visit.yaml`; Issue #3656), so its pre-vaccination check and the dose fall inside its period; the FHIR builder gives a vital-sign set taken outside the primary encounter's period the record's other outpatient encounter whose period holds it (`ed_reattribution.vital_sign_encounter_id`). It starts at `start_hour` (10:00) of the dose date unless that overlaps another encounter of the patient: then it starts when that encounter ends (repeated), or, if that would end after `clinic_close_hour`, at the first free slot from `clinic_open_hour` (`vaccination_visit_start`, no RNG; Issue #4781).
 
 Each synthesised `ENC-VAX-*` encounter also gets the visit's pre-vaccination
 vital signs (Issue #3464): one `VitalSignRecord` at the visit instant,
