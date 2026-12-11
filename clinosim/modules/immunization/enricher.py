@@ -81,6 +81,9 @@ class _VaccinationVisit(BaseModel):
 
     metadata: dict[str, Any] = Field(default_factory=dict)
     duration_minutes: int = Field(gt=0)
+    start_hour: int = Field(default=10, ge=0, le=23)
+    clinic_open_hour: int = Field(default=8, ge=0, le=23)
+    clinic_close_hour: int = Field(default=17, ge=1, le=24)
 
 
 _VISIT_PATH = Path(__file__).parent / "reference_data" / "vaccination_visit.yaml"
@@ -92,6 +95,50 @@ def vaccination_visit_minutes() -> int:
     """Length of a synthesised vaccination visit in minutes (Issue #3656)."""
     data = load_validated_yaml(_VISIT_PATH, _VaccinationVisit)
     return int(data.get("duration_minutes", _FALLBACK_VISIT_MINUTES))
+
+
+@lru_cache(maxsize=1)
+def _vaccination_visit_hours() -> tuple[int, int, int]:
+    """``(start_hour, clinic_open_hour, clinic_close_hour)`` of the synthesised visit."""
+    data = load_validated_yaml(_VISIT_PATH, _VaccinationVisit)
+    return int(data.get("start_hour", 10)), int(data.get("clinic_open_hour", 8)), int(data.get("clinic_close_hour", 17))
+
+
+def _first_free_start(day: date, first: datetime, minutes: int, spans: list[tuple[datetime, datetime]]) -> datetime:
+    """``first``, or the end of the latest span it would overlap, repeated until
+    the period ``start``-``start + minutes`` clashes with none (periods that only
+    touch do not clash). No RNG."""
+    start = first
+    while True:
+        end = start + timedelta(minutes=minutes)
+        clashes = [e for s, e in spans if s < end and start < e]
+        if not clashes:
+            return start
+        start = max(clashes)
+
+
+def vaccination_visit_start(day: date, minutes: int, others: list[Any]) -> datetime:
+    """Start of the synthesised vaccination visit of ``day`` (Issue #4781): the
+    configured start hour when free; else the first free minute after the
+    patient's other encounters; when that would run past the clinic's closing
+    hour, the first free slot from its opening hour (and past closing only when
+    the day has no slot at all). The patient is in one place at a time. No RNG."""
+    start_hour, open_hour, close_hour = _vaccination_visit_hours()
+    spans = []
+    for enc in others:
+        s = _get(enc, "admission_datetime", None)
+        e = _get(enc, "discharge_datetime", None)
+        if isinstance(s, datetime) and isinstance(e, datetime) and e > s:
+            spans.append((s, e))
+    midnight = datetime(day.year, day.month, day.day)
+    preferred = _first_free_start(day, midnight + timedelta(hours=start_hour), minutes, spans)
+    close = midnight + timedelta(hours=close_hour)
+    if preferred + timedelta(minutes=minutes) <= close:
+        return preferred
+    morning = _first_free_start(day, midnight + timedelta(hours=open_hour), minutes, spans)
+    if morning + timedelta(minutes=minutes) <= close:
+        return morning
+    return preferred
 
 
 class _EdVaccineDoses(BaseModel):
@@ -547,6 +594,7 @@ def _synthesize_vaccination_encounter(
     patient_id: str,
     country: str,
     attending_physician_id: str = "",
+    other_encounters: list[Any] | None = None,
 ) -> Encounter:
     """Create a minimal outpatient Encounter for an orphan immunization.
 
@@ -564,6 +612,9 @@ def _synthesize_vaccination_encounter(
     ``attending_physician_id`` (Issue #1215 follow-up): when supplied,
     stamped as the encounter's attending. Empty string leaves it unset
     (fallback for callers that lack roster access).
+
+    ``other_encounters`` (Issue #4781): the patient's other encounters; the
+    visit starts clear of them (``vaccination_visit_start``).
     """
     occ = _get(imm, "occurrence_date", None)
     if not isinstance(occ, date):
@@ -578,7 +629,7 @@ def _synthesize_vaccination_encounter(
     _key = f"{patient_id}|{occ.isoformat()}|synth-vax".encode()
     _suffix = hashlib.sha256(_key).hexdigest()[:12]
     enc_id = f"ENC-VAX-{patient_id}-{_suffix}"
-    adm = datetime(occ.year, occ.month, occ.day, 10, 0)
+    adm = vaccination_visit_start(occ, vaccination_visit_minutes(), other_encounters or [])
     chief_en = t("module_text.vaccination_visit", "en")
     chief_ja = t("module_text.vaccination_visit", "ja")
     # Issue #1215: stamp Z23 "Encounter for immunization" as the companion
@@ -869,7 +920,13 @@ def enrich_immunizations(ctx) -> None:
             # we visit for this patient hosts the encounter; later records
             # only link the imm to it (no cross-record duplicate append).
             _attending = _pick_primary_care_physician(pid, primary_care_physician_ids)
-            synth = _synthesize_vaccination_encounter(imm, pid, country_upper, attending_physician_id=_attending)
+            synth = _synthesize_vaccination_encounter(
+                imm,
+                pid,
+                country_upper,
+                attending_physician_id=_attending,
+                other_encounters=[e for e in pool if not str(_get(e, "encounter_id", "") or "").startswith("ENC-VAX-")],
+            )
             if synth.encounter_id not in hosted:
                 rec_encounters.append(synth)
                 hosted.add(synth.encounter_id)

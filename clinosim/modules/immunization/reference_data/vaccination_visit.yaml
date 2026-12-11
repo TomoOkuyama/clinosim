@@ -1,10 +1,17 @@
 # The companion vaccination visit the immunization enricher synthesises for a
 # dose no simulated visit holds (Issue #3656). The visit covers the
 # pre-vaccination check, the dose and the observation after it; 15 minutes is
-# a clinosim modelling choice (no source read in this work fixes it).
+# a clinosim modelling choice (no source read in this work fixes it). The
+# visit starts at start_hour on the dose date; when that overlaps another
+# encounter of the patient (Issue #4781) it starts when that encounter ends,
+# and when that would end after clinic_close_hour it takes the first free
+# slot from clinic_open_hour. The three hours are clinosim modelling choices.
 metadata:
   kind: reference
   name: vaccination_visit
   source: clinosim
 
 duration_minutes: 15
+start_hour: 10
+clinic_open_hour: 8
+clinic_close_hour: 17
