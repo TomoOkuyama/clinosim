@@ -609,6 +609,20 @@ def anticoagulation_indication(diseases: Any = (), chronic_conditions: Any = ())
     return None
 
 
+def anticoagulation_indications_of(chronic_conditions: Any = ()) -> list[str]:
+    """Every indication of ``anticoagulation_indications.yaml`` one of
+    ``chronic_conditions`` (objects, dicts or codes) has, in lookup order
+    (Issue #4768). :func:`anticoagulation_indication` picks one for a result
+    when the stay's protocol does not name it; a reader of a FHIR export, which
+    carries no protocol, judges a result by all the patient's indications."""
+    codes = [_condition_code(c) for c in chronic_conditions or ()]
+    return [
+        str(entry["id"])
+        for entry in anticoagulation_indications()
+        if any(code.startswith(str(category)) for category in entry["chronic_conditions"] for code in codes)
+    ]
+
+
 def record_anticoagulation_indication(record: Any) -> str | None:
     """:func:`anticoagulation_indication` of a CIF record (object or dict):
     its first ground-truth disease (the stay's protocol id for an inpatient

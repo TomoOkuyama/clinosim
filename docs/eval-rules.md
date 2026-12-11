@@ -93,17 +93,26 @@ add an entry under `pairings:` in that yaml and cite the source here.
 ### `medication_lab_coherence_warfarin` (MAJOR)
 
 When a patient carries a MedicationRequest for warfarin (RxNorm
-`11289` OR YJ code prefix `3332001`), every PT-INR observation
-(LOINC `6301-6`) drawn **5 or more days after** the earliest warfarin
-`authoredOn` must sit in **2.0–3.5**. Draws inside the first 5 days
-(the induction window, while INR is still climbing from baseline) are
-excluded. Rates use the same 5% / 25% thresholds as the pairings
-above.
+`11289` OR YJ code prefix `3332001`), each PT-INR observation
+(LOINC `6301-6`) taken while a warfarin course runs must sit in the
+therapeutic range of the patient's indication (Issue #4768). The range
+is the generator's own, read through `therapeutic_range`: the country's
+`therapeutic_ranges` row in `reference_range_lab.yaml` for the
+indication (`anticoagulation_indications.yaml`, matched on the patient's
+Condition codes; a patient with several indications passes in any of
+their ranges) and the age on the reading date (US 2.0-3.0; JP VTE
+1.5-2.5, 70 or older 1.6-2.6, otherwise 2.0-3.0). A country-less cohort
+is judged by the US table.
 
-The band is broader than the 2.0–3.0 target of the AF stroke-prevention
-indication because comorbidities (cirrhosis, DIC) legitimately shift
-INR to the 3.0–3.5 side; the Warfarin PT-INR coupling in the physiology
-engine (AD-57) is calibrated to match.
+Not judged: a reading before the course starts or after it ended
+(`dispenseRequest.validityPeriod.end`; the INR falls over the washout
+and the generator gives it the general reference range), a reading in
+the onset ramp (`medication_effect_onset_days`, 4 days for warfarin:
+`observation/reference_data/medication_effect_onset.yaml`, Issue #4274;
+it replaced the fixed 5-day induction window of Issue #737), and a
+reading whose own `referenceRange` carries no `therapeutic` range (the
+generator judged it as not on warfarin). Courses that touch are one
+treatment. Rates use the same 5% / 25% thresholds as the pairings above.
 
 ---
 

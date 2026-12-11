@@ -86,7 +86,7 @@ master で 100 % 成立している invariant を gate にします。check 一�
 | `encounter_temporal_ordering` | major | Encounter.period.start ≤ .end |
 | `condition_encounter_link` | minor | Condition.encounter が設定されている場合、emit 済 Encounter に解決 |
 | `condition_lab_coherence` | major | 敗血症で lactate 上昇、DKA で HCO₃ 低下、MI で troponin 上昇 … (8 ペアリング — [eval-rules.md](eval-rules.ja.md#condition_lab_coherence-major) 参照) |
-| `medication_lab_coherence_warfarin` | major | ワルファリン患者の PT-INR が治療域 2.0–3.5 内 |
+| `medication_lab_coherence_warfarin` | major | ワルファリン患者の PT-INR が、投与中 (立ち上がり期間後) に患者の適応の治療域内 |
 
 ### Locale (言語 + コードシステム)
 
