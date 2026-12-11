@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -521,6 +522,129 @@ def test_clinical_warfarin_therapeutic_inr_passes(tmp_path: Path) -> None:
     checks = clinical.run(Cohort.open(tmp_path), "")
     warf = next(c for c in checks if c.name == "medication_lab_coherence_warfarin")
     assert warf.outcome is Outcome.PASS
+
+
+_WARF_RXNORM = {"coding": [{"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "11289"}]}
+_WARF_YJ = {"coding": [{"system": "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code", "code": "3332001F1024"}]}
+_MEANING_URI = "http://terminology.hl7.org/CodeSystem/referencerange-meaning"
+_THERAPEUTIC_TYPE = {"coding": [{"system": _MEANING_URI, "code": "therapeutic"}]}
+
+
+def _warfarin_cohort(
+    tmp_path: Path,
+    readings: list[tuple[str, float]],
+    *,
+    start: str = "2026-05-01",
+    end: str | None = None,
+    birth: str | None = None,
+    condition: str | None = None,
+    ref_range: list[dict] | None = None,
+    country: str = "",
+) -> Any:
+    tmp_path = tmp_path / country if country else tmp_path
+    drug = _WARF_YJ if country == "JP" else _WARF_RXNORM
+    pid = resolve_patient_id("p1")
+    patient = {"resourceType": "Patient", "id": pid, "identifier": [{"value": "x"}]}
+    if birth:
+        patient["birthDate"] = birth
+    _write_ndjson(tmp_path, "Patient", [patient])
+    mr = {
+        "resourceType": "MedicationRequest",
+        "id": "mr1",
+        "subject": {"reference": f"Patient/{pid}"},
+        "authoredOn": start,
+        "medicationCodeableConcept": drug,
+    }
+    if end:
+        mr["dispenseRequest"] = {"validityPeriod": {"start": start, "end": end}}
+    _write_ndjson(tmp_path, "MedicationRequest", [mr])
+    if condition:
+        _write_ndjson(
+            tmp_path,
+            "Condition",
+            [
+                {
+                    "resourceType": "Condition",
+                    "id": "c1",
+                    "subject": {"reference": f"Patient/{pid}"},
+                    "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": condition}]},
+                }
+            ],
+        )
+    obs = []
+    for i, (when, value) in enumerate(readings):
+        row = {
+            "resourceType": "Observation",
+            "id": f"o{i}",
+            "subject": {"reference": f"Patient/{pid}"},
+            "effectiveDateTime": when,
+            "code": {"coding": [{"system": "http://loinc.org", "code": "6301-6"}]},
+            "valueQuantity": {"value": value},
+        }
+        if ref_range is not None:
+            row["referenceRange"] = ref_range
+        obs.append(row)
+    _write_ndjson(tmp_path, "Observation", obs)
+    from clinosim.audit.types import Cohort
+    from clinosim.eval.axes import clinical
+
+    checks = clinical.run(Cohort.open(tmp_path.parent if country else tmp_path), country)
+    return next(c for c in checks if c.name == "medication_lab_coherence_warfarin")
+
+
+@pytest.mark.unit
+def test_clinical_warfarin_low_inr_at_steady_state_for_af_is_flagged(tmp_path: Path) -> None:
+    """Issue #4768: the check still catches an on-warfarin INR of 1.2 at steady
+    state for atrial fibrillation (target 2.0-3.0)."""
+    warf = _warfarin_cohort(tmp_path, [("2026-05-20T09:00:00Z", 1.2)], condition="I48.91", birth="1950-01-01")
+    assert warf.outcome is Outcome.FAIL
+    assert warf.detail["violations"] == 1
+
+
+@pytest.mark.unit
+def test_clinical_warfarin_inr_is_judged_by_the_indication_range(tmp_path: Path) -> None:
+    """Issue #4768: the JP VTE target is 1.5-2.5, so 1.8 is in range for VTE,
+    out of range for atrial fibrillation under 70 (2.0-3.0) and in range from 70
+    (1.6-2.6). The old fixed 2.0-3.5 band called 1.8 out of range for all."""
+    reading = [("2026-05-20T09:00:00+09:00", 1.8)]
+    vte = _warfarin_cohort(tmp_path / "vte", reading, condition="I82.401", birth="1990-01-01", country="JP")
+    assert vte.outcome is Outcome.PASS
+    af = _warfarin_cohort(tmp_path / "af", reading, condition="I48.91", birth="1990-01-01", country="JP")
+    assert af.outcome is Outcome.FAIL
+    old_af = _warfarin_cohort(tmp_path / "old", reading, condition="I48.91", birth="1940-01-01", country="JP")
+    assert old_af.outcome is Outcome.PASS
+
+
+@pytest.mark.unit
+def test_clinical_warfarin_inr_after_the_course_ended_is_excluded(tmp_path: Path) -> None:
+    """Issue #4768: an INR after warfarin was stopped (washout) is not judged."""
+    warf = _warfarin_cohort(
+        tmp_path,
+        [("2026-05-25T09:00:00Z", 1.4)],
+        end="2026-05-20",
+        condition="I48.91",
+    )
+    assert warf.outcome is Outcome.NA
+
+
+@pytest.mark.unit
+def test_clinical_warfarin_inr_with_a_non_warfarin_reference_range_is_excluded(tmp_path: Path) -> None:
+    """Issue #4768: a reading whose own referenceRange carries no therapeutic
+    range was judged by the generator as not on warfarin."""
+    general = [{"low": {"value": 0.8}, "high": {"value": 1.1}, "text": "general"}]
+    warf = _warfarin_cohort(tmp_path, [("2026-05-20T09:00:00Z", 1.0)], ref_range=general)
+    assert warf.outcome is Outcome.NA
+
+
+@pytest.mark.unit
+def test_clinical_warfarin_onset_ramp_uses_the_onset_reference_data(tmp_path: Path) -> None:
+    """Issue #4768: the ramp is the observation reference data's onset (4 days
+    for warfarin), not a second constant: day 3 is excluded, day 4 is judged."""
+    ranged = [{"low": {"value": 2.0}, "high": {"value": 3.0}, "type": _THERAPEUTIC_TYPE}]
+    day3 = _warfarin_cohort(tmp_path / "a", [("2026-05-04T09:00:00Z", 1.4)], ref_range=ranged)
+    assert day3.outcome is Outcome.NA
+    day4 = _warfarin_cohort(tmp_path / "b", [("2026-05-05T09:00:00Z", 1.4)], ref_range=ranged)
+    assert day4.outcome is Outcome.FAIL
 
 
 @pytest.mark.unit

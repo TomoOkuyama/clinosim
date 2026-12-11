@@ -86,16 +86,24 @@ US の検査コード対応で LOINC に写したもので、
 ### `medication_lab_coherence_warfarin` (MAJOR)
 
 患者が warfarin (RxNorm `11289` または YJ code プレフィックス
-`3332001`) の MedicationRequest を持つ場合、最も早い warfarin
-`authoredOn` から **5 日以上後** に採取された全 PT-INR observation
-(LOINC `6301-6`) は **2.0–3.5** の範囲内でなければならない。最初の
-5 日間 (INR がまだベースラインから上昇中の導入期) の採取は除外。
-違反率はペアリングと同じ 5% / 25% 閾値。
+`3332001`) の MedicationRequest を持つ場合、warfarin の投与期間中に
+採取された各 PT-INR observation (LOINC `6301-6`) は、患者の適応の
+治療域内でなければならない (Issue #4768)。治療域は生成側と同じもので
+`therapeutic_range` から読む: 適応 (`anticoagulation_indications.yaml`、
+患者の Condition コードで判定。複数の適応を持つ患者はいずれかの範囲内
+なら合格) と採取日の年齢に応じた、国別 `reference_range_lab.yaml` の
+`therapeutic_ranges` の行 (US 2.0-3.0、JP は VTE 1.5-2.5、70 歳以上
+1.6-2.6、それ以外 2.0-3.0)。国未指定のコホートは US の表で判定する。
 
-このバンドは AF 脳卒中予防適応の 2.0–3.0 目標より広い。合併症
-(肝硬変、DIC) が正当に INR を 3.0–3.5 側にシフトするため。生理
-エンジン (AD-57) の Warfarin PT-INR カップリングはこれに合わせて
-較正済み。
+判定しないもの: 投与開始前および投与終了後
+(`dispenseRequest.validityPeriod.end` より後。INR は washout で下がり、
+生成側は一般基準範囲を付ける) の採取、立ち上がり期間
+(`medication_effect_onset_days`、warfarin は 4 日:
+`observation/reference_data/medication_effect_onset.yaml`、Issue #4274。
+Issue #737 の固定 5 日の導入期間に代わるもの)、自身の `referenceRange`
+に `therapeutic` の範囲が無い採取 (生成側が warfarin 非服用と判定した
+もの)。連続する投与は 1 つの治療として扱う。違反率はペアリングと同じ
+5% / 25% 閾値。
 
 ---
 

@@ -184,22 +184,19 @@ _WARFARIN_YJ_PREFIX = load_code_mapping("drug", "JP").get(_WARFARIN_NAME, "")[:7
 _PT_INR_LOINC = load_code_mapping("lab", "US")["PT_INR"]
 _RXNORM_URI = get_system_uri("rxnorm")
 _LOINC_URI = get_system_uri("loinc")
-_WARFARIN_THERAPEUTIC_BAND = (2.0, 3.5)
+_WARFARIN_ID = resolve_drug("warfarin").drug_id
+_THERAPEUTIC_RANGE_MEANING = "therapeutic"
 
-# Issue #737: Warfarin induction period. INR climbs from baseline ~1.0 to
-# therapeutic range over 3-5 days as vitamin-K-dependent clotting factors
-# (II, VII, IX, X) are depleted. Real-world clinical practice measures INR
-# daily during induction but does not expect the therapeutic band until
-# loading is achieved. Skipping the induction window keeps this axis a
-# signal for **maintenance-phase** deviations only, matching how
-# clinicians reason about "warfarin monitoring coherence".
-#
-# 5 days is the conservative upper bound of typical loading — an
-# uncomplicated patient reaches therapeutic INR in 3-5 days; a slow
-# metaboliser can take 7-10 days but is still legitimately within
-# induction. Widening the window trades off against maintenance-phase
-# coverage — 5 days is a defensible middle ground.
-_WARFARIN_INDUCTION_DAYS = 5
+# The range a warfarin patient's INR is judged by is the generator's own
+# (Issue #4768): the row of ``therapeutic_ranges`` in the country's
+# reference_range_lab.yaml for the patient's indication
+# (``anticoagulation_indications.yaml``) and age at the reading, read through
+# ``observation.engine.therapeutic_range``. A cohort of no declared country is
+# judged by the US table. The onset ramp (a few days after a start, when the INR
+# climbs from its baseline of about 1.0) is the generator's
+# ``medication_effect_onset.yaml`` (Issue #4274, which replaced the Issue #737
+# fixed 5-day induction window), and a reading after the course ended (washout,
+# Issue #4178) is not judged: the generator gives it the general reference range.
 
 
 # Violation-rate thresholds for the aggregated coherence score.
@@ -617,22 +614,12 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
     )
 
 
-def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> EvalCheck:
-    """Warfarin patients should sit in the 2.0-3.5 PT-INR therapeutic band.
-
-    PT-INR draws made after warfarin loading (`_WARFARIN_INDUCTION_DAYS`
-    days past the earliest active warfarin MedicationRequest) are
-    considered eligible. Draws inside the induction window are excluded:
-    a subtherapeutic value on day 1-5 of warfarin is clinically correct
-    (INR climbs from baseline ~1.0 over 3-5 days as vitamin-K-dependent
-    clotting factors deplete) and would only inflate the false-positive
-    rate. Issue #737 (Baseline Analysis session 88g) documented this
-    over-strict axis behaviour on the JP baseline where 6/38 flagged
-    readings were all in the 1.2-1.6 range within 3 days of warfarin
-    start.
-    """
-    # Find patients on warfarin. Match by RxNorm (US) or YJ prefix (JP).
-    warfarin_start_by_patient: dict[str, date | None] = {}
+def _warfarin_courses(cohort: Cohort, country: str) -> dict[str, list[tuple[date, date | None]]]:
+    """Patient id → the warfarin courses as ``(start, end)`` dates (``end``
+    ``None`` while running), ordered, with courses that touch merged (the
+    outpatient supplies of one treatment follow each other). Start is
+    ``authoredOn``; end is ``dispenseRequest.validityPeriod.end``."""
+    raw: dict[str, list[tuple[date, date | None]]] = {}
     for row in cohort.ndjson(country, "MedicationRequest", skip_malformed=True):
         codings = ((row.get("medicationCodeableConcept") or {}).get("coding")) or []
         is_warfarin = any(
@@ -649,14 +636,75 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
         pid = (row.get("subject") or {}).get("reference", "").split("/", 1)[-1]
         if not pid:
             continue
-        authored = parse_iso_date(row.get("authoredOn", ""))
-        # Keep the earliest authoredOn per patient.
-        prior = warfarin_start_by_patient.get(pid)
-        if authored and (prior is None or authored < prior):
-            warfarin_start_by_patient[pid] = authored
-        warfarin_start_by_patient.setdefault(pid, None)
+        raw.setdefault(pid, [])
+        start = parse_iso_date(row.get("authoredOn", ""))
+        if start is None:
+            continue
+        end = parse_iso_date(((row.get("dispenseRequest") or {}).get("validityPeriod") or {}).get("end", ""))
+        raw[pid].append((start, end))
+    merged: dict[str, list[tuple[date, date | None]]] = {}
+    for pid, courses in raw.items():
+        out: list[tuple[date, date | None]] = []
+        for start, end in sorted(courses, key=lambda c: c[0]):
+            if out and (out[-1][1] is None or start <= out[-1][1]):
+                prev_start, prev_end = out[-1]
+                out[-1] = (prev_start, None if prev_end is None or end is None else max(prev_end, end))
+            else:
+                out.append((start, end))
+        merged[pid] = out
+    return merged
 
-    if not warfarin_start_by_patient:
+
+def _patient_condition_codes(cohort: Cohort, country: str) -> dict[str, list[str]]:
+    """Patient id → the codes of the patient's Condition resources."""
+    out: dict[str, list[str]] = {}
+    for row in cohort.ndjson(country, "Condition", skip_malformed=True):
+        pid = (row.get("subject") or {}).get("reference", "").split("/", 1)[-1]
+        for coding in (row.get("code") or {}).get("coding") or []:
+            if coding.get("code"):
+                out.setdefault(pid, []).append(str(coding["code"]))
+    return out
+
+
+def _says_not_on_warfarin(row: dict) -> bool:
+    """A reading with a ``referenceRange`` and no therapeutic range among them:
+    the generator judged it as taken off warfarin (general reference range)."""
+    ranges = row.get("referenceRange") or []
+    if not ranges:
+        return False
+    return not any(
+        c.get("code") == _THERAPEUTIC_RANGE_MEANING for r in ranges for c in ((r.get("type") or {}).get("coding") or [])
+    )
+
+
+def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> EvalCheck:
+    """Warfarin patients' PT-INR should sit in the therapeutic range of their
+    indication, while warfarin runs.
+
+    Judged readings: taken while a warfarin course runs and past its onset ramp
+    (``medication_effect_onset.yaml``), whose own ``referenceRange`` is the
+    therapeutic range. The range is the generator's: the country's
+    ``therapeutic_ranges`` row for the patient's indication(s) (Condition
+    codes) and age on the reading; a patient with several indications is
+    judged by the widest agreement (in any of their ranges). Not judged: the
+    onset ramp (the INR climbs from about 1.0 over a few days), the washout
+    after warfarin is stopped, and a reading the generator itself ranged as not
+    on warfarin. Issue #737 first excluded the induction window; Issue #4768
+    replaced the fixed 2.0-3.5 band and 5-day window with these.
+    """
+    from clinosim.modules.observation.engine import (
+        anticoagulation_indications_of,
+        medication_effect_onset_days,
+        therapeutic_range,
+    )
+
+    courses_by_patient = _warfarin_courses(cohort, country)
+    onset = timedelta(days=medication_effect_onset_days().get(_WARFARIN_ID, 0))
+    codes_by_patient = _patient_condition_codes(cohort, country)
+    births = _patient_birth_dates(cohort, country)
+    range_country = country or "US"
+
+    if not courses_by_patient:
         return EvalCheck(
             name="medication_lab_coherence_warfarin",
             outcome=Outcome.NA,
@@ -664,33 +712,35 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
             message="No warfarin MedicationRequests found in the cohort.",
         )
 
-    # Walk PT-INR observations; violation if a warfarin patient's INR at or
-    # after the earliest warfarin start is outside 2.0-3.5.
     eligible = 0
     violations = 0
+    judged_ranges: set[tuple[float, float]] = set()
     for row in cohort.ndjson(country, "Observation", skip_malformed=True):
         if _first_loinc(row) != _PT_INR_LOINC:
             continue
         pid = (row.get("subject") or {}).get("reference", "").split("/", 1)[-1]
-        if pid not in warfarin_start_by_patient:
+        if pid not in courses_by_patient:
             continue
-        start = warfarin_start_by_patient[pid]
         eff = parse_iso_date(row.get("effectiveDateTime", ""))
-        if start and eff and eff < start:
+        value = (row.get("valueQuantity") or {}).get("value")
+        if eff is None or value is None or _says_not_on_warfarin(row):
             continue
-        # Issue #737: exclude readings inside the induction window. This
-        # window is short enough (5 days) that a maintenance patient with
-        # a persistent adherence problem still contributes to the
-        # violation count via readings on day 6+.
-        if start and eff and (eff - start) < timedelta(days=_WARFARIN_INDUCTION_DAYS):
+        start = next((s0 for s0, e0 in courses_by_patient[pid] if s0 <= eff and (e0 is None or eff <= e0)), None)
+        # Before the course, after it (washout), or on the onset ramp.
+        if start is None or (eff - start) < onset:
             continue
-        vq = row.get("valueQuantity") or {}
-        val = vq.get("value")
-        if val is None:
+        indications: list[str | None] = [*anticoagulation_indications_of(codes_by_patient.get(pid, []))] or [None]
+        age = age_in_years(births.get(pid), eff)
+        ranges = [
+            r
+            for ind in indications
+            if (r := therapeutic_range("PT_INR", range_country, medications=[_WARFARIN_NAME], age=age, indication=ind))
+        ]
+        if not ranges:
             continue
         eligible += 1
-        lo, hi = _WARFARIN_THERAPEUTIC_BAND
-        if not (lo <= float(val) <= hi):
+        judged_ranges.update((r[0], r[1]) for r in ranges)
+        if not any(r[0] <= float(value) <= r[1] for r in ranges):
             violations += 1
 
     if eligible == 0:
@@ -698,9 +748,7 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
             name="medication_lab_coherence_warfarin",
             outcome=Outcome.NA,
             severity=Severity.MAJOR,
-            message=(
-                f"{len(warfarin_start_by_patient)} warfarin patient(s) found but no eligible PT-INR observations."
-            ),
+            message=(f"{len(courses_by_patient)} warfarin patient(s) found but no eligible PT-INR observations."),
         )
     rate = violations / eligible
     outcome = _outcome_from_rate(rate)
@@ -710,15 +758,15 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
         severity=Severity.MAJOR,
         message=(
             f"{violations}/{eligible} PT-INR readings on warfarin patients "
-            f"outside the therapeutic band {_WARFARIN_THERAPEUTIC_BAND[0]}-{_WARFARIN_THERAPEUTIC_BAND[1]} "
+            f"outside the therapeutic range of the patient's indication "
             f"({rate:.1%})"
         ),
         detail={
-            "patients_on_warfarin": len(warfarin_start_by_patient),
+            "patients_on_warfarin": len(courses_by_patient),
             "eligible_inr_readings": eligible,
             "violations": violations,
             "violation_rate": round(rate, 4),
-            "therapeutic_band": list(_WARFARIN_THERAPEUTIC_BAND),
+            "therapeutic_ranges_judged": [list(r) for r in sorted(judged_ranges)],
         },
     )
 
