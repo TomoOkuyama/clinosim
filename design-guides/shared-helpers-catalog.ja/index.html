@@ -3566,6 +3566,10 @@
 <td>抗凝固薬を服用している患者の適応 (入院の疾患プロトコル、無ければ患者の慢性疾患)。<code>determine_flag</code> / <code>therapeutic_range</code> に <code>indication</code> として渡し、治療域の行を選ぶ (Issue #4372)。</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>anticoagulation_indications_of(chronic_conditions)</code></td>
+<td>患者の病名が持つ抗凝固の適応をすべて返す。入院ごとのプロトコルを持たない FHIR 出力の読み手向けで、<code>clinosim eval</code> はワルファリンの INR をそのすべての目標範囲で判定する (Issue #4768)。</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/observation/engine.py</code> <code>record_anticoagulation_indication(record)</code></td>
 <td>同じ適応を CIF レコード (最初の ground-truth 疾患と患者の慢性疾患) から読む。シミュレーション後に動くコード (FHIR の基準範囲、enricher) が使う (Issue #4372)。</td>
 </tr>

@@ -3721,6 +3721,10 @@
 <td>The indication a patient on an anticoagulant is treated for (the stay's disease protocol, else the patient's chronic condition), passed as <code>indication</code> to <code>determine_flag</code> / <code>therapeutic_range</code> to choose the therapeutic range row (Issue #4372).</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>anticoagulation_indications_of(chronic_conditions)</code></td>
+<td>Every anticoagulation indication a patient's conditions have, for a reader of a FHIR export (no stay protocol): <code>clinosim eval</code> judges a warfarin INR by the ranges of all of them (Issue #4768).</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/observation/engine.py</code> <code>record_anticoagulation_indication(record)</code></td>
 <td>The same indication read from a CIF record (its first ground-truth disease and its patient's chronic conditions), for code that runs after the simulation: the FHIR reference range and the enrichers (Issue #4372).</td>
 </tr>

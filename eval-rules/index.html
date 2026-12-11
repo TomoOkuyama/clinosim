@@ -3211,16 +3211,25 @@ unit spellings, used to score third-party cohorts (see the
 add an entry under <code>pairings:</code> in that yaml and cite the source here.</p>
 <h3 id="medication_lab_coherence_warfarin-major"><code>medication_lab_coherence_warfarin</code> (MAJOR)<a class="headerlink" href="#medication_lab_coherence_warfarin-major" title="Permanent link">&para;</a></h3>
 <p>When a patient carries a MedicationRequest for warfarin (RxNorm
-<code>11289</code> OR YJ code prefix <code>3332001</code>), every PT-INR observation
-(LOINC <code>6301-6</code>) drawn <strong>5 or more days after</strong> the earliest warfarin
-<code>authoredOn</code> must sit in <strong>2.0–3.5</strong>. Draws inside the first 5 days
-(the induction window, while INR is still climbing from baseline) are
-excluded. Rates use the same 5% / 25% thresholds as the pairings
-above.</p>
-<p>The band is broader than the 2.0–3.0 target of the AF stroke-prevention
-indication because comorbidities (cirrhosis, DIC) legitimately shift
-INR to the 3.0–3.5 side; the Warfarin PT-INR coupling in the physiology
-engine (AD-57) is calibrated to match.</p>
+<code>11289</code> OR YJ code prefix <code>3332001</code>), each PT-INR observation
+(LOINC <code>6301-6</code>) taken while a warfarin course runs must sit in the
+therapeutic range of the patient's indication (Issue #4768). The range
+is the generator's own, read through <code>therapeutic_range</code>: the country's
+<code>therapeutic_ranges</code> row in <code>reference_range_lab.yaml</code> for the
+indication (<code>anticoagulation_indications.yaml</code>, matched on the patient's
+Condition codes; a patient with several indications passes in any of
+their ranges) and the age on the reading date (US 2.0-3.0; JP VTE
+1.5-2.5, 70 or older 1.6-2.6, otherwise 2.0-3.0). A country-less cohort
+is judged by the US table.</p>
+<p>Not judged: a reading before the course starts or after it ended
+(<code>dispenseRequest.validityPeriod.end</code>; the INR falls over the washout
+and the generator gives it the general reference range), a reading in
+the onset ramp (<code>medication_effect_onset_days</code>, 4 days for warfarin:
+<code>observation/reference_data/medication_effect_onset.yaml</code>, Issue #4274;
+it replaced the fixed 5-day induction window of Issue #737), and a
+reading whose own <code>referenceRange</code> carries no <code>therapeutic</code> range (the
+generator judged it as not on warfarin). Courses that touch are one
+treatment. Rates use the same 5% / 25% thresholds as the pairings above.</p>
 <hr />
 <h2 id="locale-axis-5-checks">Locale axis (5 checks)<a class="headerlink" href="#locale-axis-5-checks" title="Permanent link">&para;</a></h2>
 <p>Cohort-country is the country subdirectory name for the
