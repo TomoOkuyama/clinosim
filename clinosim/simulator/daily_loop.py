@@ -69,7 +69,11 @@ from clinosim.modules.diagnosis.engine import update_differential
 from clinosim.modules.disease.authored_steps import authored_step_los_floor
 from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol
-from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, respond_to_hyperkalemia
+from clinosim.modules.drug_safety.hyperkalemia import (
+    PotassiumHold,
+    hold_supplement_doses_after_late_results,
+    respond_to_hyperkalemia,
+)
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,
@@ -2918,6 +2922,8 @@ def _run_daily_loop(
             parse_dose=parse_dose_string,
         )
         run.potassium_hold, run.hyperkalemia_last_day = hyperkalemia.hold, hyperkalemia.last_day
+        # Issue #4783: a potassium drawn late yesterday resulted with today's labs; doses after it are re-judged.
+        hold_supplement_doses_after_late_results(run.mars, run.potassium_hold)
         _place_medication_orders(stay, run, hyperkalemia.orders)
         run.aki = aki_course(run.lab_results)
         dialysis = renal_replacement_step(

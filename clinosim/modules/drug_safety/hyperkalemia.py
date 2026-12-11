@@ -171,6 +171,32 @@ class PotassiumHold:
         return _reason(latest) if latest >= rule.hold_at_or_above_mmol_l else None
 
 
+def hold_supplement_doses_after_late_results(mars: Iterable[Any], hold: PotassiumHold | None) -> int:
+    """Hold the given potassium supplement doses that a potassium resulted
+    before them now stops (Issue #4783). A lab drawn later in a hospital day
+    is resulted with the next day's results, after that day's doses were
+    charted; once its result is in ``hold.history``, a dose scheduled after it
+    is judged again with :meth:`PotassiumHold.supplement_reason_at`. A refused
+    dose or one held for another reason is left as it is. Returns the number
+    of doses held. Draws nothing."""
+    if hold is None or not hold.history:
+        return 0
+    first_result = hold.history[0][0]
+    held = 0
+    for mar in mars:
+        if mar.status != "given" or mar.scheduled_datetime < first_result:
+            continue
+        if not holds_potassium_supplement(mar.drug_name):
+            continue
+        reason = hold.supplement_reason_at(mar.scheduled_datetime)
+        if reason is None:
+            continue
+        count("mar_hold.potassium.late_result")
+        mar.status, mar.hold_reason, mar.actual_datetime = "held", reason, None
+        held += 1
+    return held
+
+
 def potassium_history(results: Iterable[OrderResult]) -> tuple[tuple[datetime, float], ...]:
     """Every numeric, non-hemolyzed potassium result ``(resulted at, value)``
     in time order (a hemolyzed specimen reads falsely high, Issue #3452)."""
