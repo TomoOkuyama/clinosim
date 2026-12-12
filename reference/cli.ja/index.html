@@ -3222,7 +3222,7 @@ template provider の default で <code>current_version.txt</code> は新 versio
 <tr>
 <td><code>--set-current / --no-set-current</code></td>
 <td>provider 依存</td>
-<td><code>current_version.txt</code> を更新。Default: <code>--provider template</code> では yes、LLM provider (bedrock/ollama/mock) では no (M-3 / N-chain: 試験 run が production export を silent に上書きしない)、<code>--patient-filter</code> 指定時はどの provider でも常に no (chain 1b adv-1 I-1)。明示指定は常に勝つ。</td>
+<td><code>current_version.txt</code> を更新。Default: <code>--provider template</code> では yes、LLM provider (bedrock/ollama/mock) では no (試験 run が production export を知らないうちに上書きしないため)、<code>--patient-filter</code> 指定時はどの provider でも常に no (一部の患者だけの run を現行版にしないため)。明示指定は常に勝つ。</td>
 </tr>
 <tr>
 <td><code>--seed N</code></td>
@@ -3232,7 +3232,7 @@ template provider の default で <code>current_version.txt</code> は新 versio
 <tr>
 <td><code>--patient-filter REGEX</code></td>
 <td>(未設定)</td>
-<td>患者ファイル stem / <code>patient_id</code> に対する正規表現 — マッチする患者のみ narrate (remote per-patient iteration、chain 1b T3)。フィルタは version manifest に記録。</td>
+<td>患者ファイル stem / <code>patient_id</code> に対する正規表現 — マッチする患者のみ narrate (リモートで患者ごとに繰り返し実行する用途)。フィルタは version manifest に記録。</td>
 </tr>
 <tr>
 <td><code>--merge-into-version</code></td>
@@ -3330,7 +3330,7 @@ narrative version が与える) から emit。</p>
 </table>
 <h2 id="clinosim-test-disease-disease_id"><code>clinosim test-disease [DISEASE_ID]</code><a class="headerlink" href="#clinosim-test-disease-disease_id" title="Permanent link">&para;</a></h2>
 <p>特定入院疾患の forced シナリオ生成 (デバッグ / golden fixture /
-AD-66 patient-profile bootstrap)。<code>DISEASE_ID</code> は
+患者 profile からの起動)。<code>DISEASE_ID</code> は
 <code>--patient-profile</code> 指定時は任意。</p>
 <table>
 <thead>
@@ -3344,7 +3344,7 @@ AD-66 patient-profile bootstrap)。<code>DISEASE_ID</code> は
 <tr>
 <td><code>--patient-profile NAME</code></td>
 <td>(未設定)</td>
-<td>患者 profile fixture 名またはパス (AD-66); CLI 引数は profile field を上書きし stderr <code>WARN</code> を出す</td>
+<td>患者 profile fixture 名またはパス; CLI 引数は profile field を上書きし stderr <code>WARN</code> を出す</td>
 </tr>
 <tr>
 <td><code>-n, --count N</code></td>

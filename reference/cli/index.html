@@ -3465,7 +3465,7 @@ Writes a new narrative version to <code>&lt;cif&gt;/narratives/&lt;version_id&gt
 <tr>
 <td><code>--set-current / --no-set-current</code></td>
 <td>provider-dependent</td>
-<td>Update <code>current_version.txt</code>. Default: yes for <code>--provider template</code>, no for LLM providers (M-3 / N-chain guard: a trial run cannot silently repoint production exports), and always no when <code>--patient-filter</code> is set (chain 1b adv-1 I-1). Explicit <code>--set-current</code> / <code>--no-set-current</code> always wins.</td>
+<td>Update <code>current_version.txt</code>. Default: yes for <code>--provider template</code>, no for LLM providers (so a trial run cannot silently repoint production exports), and always no when <code>--patient-filter</code> is set (a partial run must not become the current version). Explicit <code>--set-current</code> / <code>--no-set-current</code> always wins.</td>
 </tr>
 <tr>
 <td><code>--seed N</code></td>
@@ -3475,7 +3475,7 @@ Writes a new narrative version to <code>&lt;cif&gt;/narratives/&lt;version_id&gt
 <tr>
 <td><code>--patient-filter REGEX</code></td>
 <td>(unset)</td>
-<td>Regex over patient filename stem / <code>patient_id</code> — narrate only matching patients (remote per-patient iteration, chain 1b T3). The version manifest records the filter.</td>
+<td>Regex over patient filename stem / <code>patient_id</code> — narrate only matching patients (for running patients one at a time on a remote machine). The version manifest records the filter.</td>
 </tr>
 <tr>
 <td><code>--merge-into-version</code></td>
@@ -3575,7 +3575,7 @@ selected narrative version supplies the text).</p>
 </table>
 <h2 id="clinosim-test-disease-disease_id"><code>clinosim test-disease [DISEASE_ID]</code><a class="headerlink" href="#clinosim-test-disease-disease_id" title="Permanent link">&para;</a></h2>
 <p>Generate a forced scenario for a specific inpatient disease (debug /
-golden fixtures / AD-66 patient-profile bootstraps). <code>DISEASE_ID</code> is
+golden fixtures / starting from a patient profile). <code>DISEASE_ID</code> is
 optional when <code>--patient-profile</code> is set.</p>
 <table>
 <thead>
@@ -3589,7 +3589,7 @@ optional when <code>--patient-profile</code> is set.</p>
 <tr>
 <td><code>--patient-profile NAME</code></td>
 <td>(unset)</td>
-<td>Patient profile fixture name or path (AD-66); CLI args override profile fields with a stderr <code>WARN</code></td>
+<td>Patient profile fixture name or path; CLI args override profile fields with a stderr <code>WARN</code></td>
 </tr>
 <tr>
 <td><code>-n, --count N</code></td>
