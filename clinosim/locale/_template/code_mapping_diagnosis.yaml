@@ -1,3 +1,19 @@
+# What it is: A template for the table that turns this simulator's internal disease ids and chronic
+#   condition codes into the diagnosis codes your country uses (for example ICD-10 in Japan,
+#   ICD-10-CM in the United States). Copy it to locale/<country>/ and fill the codes in.
+# Affects: The diagnosis code on every generated condition and encounter for that country. A code missing
+#   from the table is written out unchanged (the internal code).
+# Read by: the locale loader for code mappings (clinosim/locale/loaders/), when a country is added.
+# How to edit: Text edit only. Replace each "__TODO_..." value with a real code and add one line for every
+#   code that must be converted. Also register the target code in clinosim/codes/data/<scheme>.yaml so it
+#   has a display name (see AGENTS.md, section "Diagnosis code coverage").
+# Units: n/a (no numeric values).
+# Source: modelling choice of this simulator; the real codes come from your national code list.
+# Terms: ICD-10 = International Classification of Diseases, 10th revision (WHO); ICD-10-CM = the United
+#   States clinical modification. Internal id = the identifier this simulator uses for a disease.
+#   See docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Diagnosis code mapping template.
 #
 # Maps internal disease id / chronic condition code → national diagnosis
@@ -7,7 +23,7 @@
 # Behavior: if a code is missing from this map, clinosim emits the internal
 # code as-is. Add every code that must be transformed for your country.
 # Register the target code in `clinosim/codes/data/<scheme>.yaml` too
-# (see CLAUDE.md "Diagnosis code coverage").
+# (see AGENTS.md "Diagnosis code coverage").
 
 # Internal → national code
 metadata:

@@ -106,7 +106,9 @@ Every new module README starts from the boilerplate at
 
 **Default: English.** Every comment (line comment, docstring, TODO/FIXME
 marker, block comment) is written in English unless it falls into an
-explicitly permitted Japanese-comment category listed below.
+explicitly permitted Japanese-comment category listed below. The content
+rules for comments, docstrings and YAML headers are in
+[§4.1](#41-comment-rules-for-yaml-data-files-and-python-code).
 
 **Permitted Japanese-comment categories**:
 
@@ -136,6 +138,38 @@ explicitly permitted Japanese-comment category listed below.
 A comment that only says "Japanese output" or "JP handling" without
 quoting the spec text does **not** qualify for the Japanese exception —
 write it in English.
+
+### 4.1 Comment rules for YAML data files and Python code
+
+One comment policy covers the YAML data files and the Python source. The aim is that a reader who knows neither clinosim nor medical informatics can tell what a file or function is, what it changes in the generated data, and what each medical term and number means. This section adds to §4 (comment language) and does not replace it: the language rule of §4 applies to both, with the YAML extension below. Where a rule here and a rule above differ, this section governs the points it names (header, docstring and key-comment content) and §4 governs the language.
+
+**YAML header (every YAML under `clinosim/` and `datasets/*/spec.yaml`).** Comment lines before the first key (after `---` if present) carry seven labels, each with text:
+
+| Label | Content |
+|---|---|
+| `What it is:` | 1 to 3 plain sentences, no jargon. |
+| `Affects:` | Which generated output changes when the file changes. |
+| `Read by:` | The module or loader that reads it (for maintainers). |
+| `How to edit:` | Safe-edit rules; the file is edited as text only. |
+| `Units:` | The unit of every numeric value, or `n/a` when the file has no numeric value. |
+| `Source:` | The `metadata.sources` entry, a named authority, or "modelling choice of this simulator". |
+| `Terms:` | Each term or abbreviation used, with a plain meaning, or a pointer to [`docs/reference/glossary.md`](../reference/glossary.md) plus the few terms specific to this file (`n/a` allowed for a tiny file). |
+
+Maintainer history (issue numbers, decision ids, session labels, source notes) is kept, below the seven labels, under `History:` or `Notes:`; it is never deleted.
+
+**YAML key comments.** A comment is required on the first use of a medical or statistical term or abbreviation, on a numeric parameter whose unit is not obvious from the key, on every enumerated string value (what each value means) and on every list whose order matters. A repeated structure (the 48 encounter files, the disease files) is documented once, in the header `Terms:` or the directory `README.md` / `README.ja.md` "How to read these files" section, not per entry.
+
+**Python.** Under `clinosim/`: every module has a docstring whose first paragraph says in plain words what the module does and which generated output it affects. A public function or class that encodes clinical or statistical logic has a docstring that explains the rule in plain words, the units of its parameters and return value, and the source of any clinical number (or "modelling choice"). A medical term or abbreviation is explained at its first use in a module, or the module links to [`docs/reference/glossary.md`](../reference/glossary.md). Inline comments explain why, not what. A numeric constant that remains in code (the rest move to YAML, §5) carries its unit and source. Private helpers (a leading `_`), properties and functions of at most two statements need no docstring. Test modules keep a one-line purpose docstring; they are exempt from the clinical-docstring rule.
+
+**What must not be in these comments.** The first paragraph of a module docstring, and the YAML `What it is:`, `Affects:` and `Units:` lines, carry no internal label: no issue number, decision id (`AD-nn`), session label, pull-request number, and for YAML no RNG, golden-file or internal-path jargon. History goes below, under `History:` / `Notes:` or a later paragraph, or stays in git.
+
+**Language.** English by default, as in §4. For YAML, Japanese may be added for Japan-specific content (`locale/jp`, Japanese code systems and code mappings) and for verbatim quotes of Japanese authorities with an English gloss; `What it is:` and `Affects:` are always English. For Python only the three categories of §4 apply.
+
+**Where long explanations go.** The directory README for a file family, [`docs/reference/glossary.md`](../reference/glossary.md) for shared terms (and its Japanese counterpart), and the specification documents for rules; a comment points to them instead of repeating them.
+
+**How to check.** `python scripts/check_comments.py` checks both halves in one command (`--ratchet` for development, `--measure` for counts by package); `python scripts/check_yaml_comment_only.py` proves that a documentation-only YAML edit left the data unchanged. The guard is `tests/unit/repo/test_comment_standard.py`, with two allow-lists (`yaml_header_allowlist.txt`, `python_docstring_allowlist.txt`) that may only shrink: a file or item that conforms leaves the list, and a new file must conform. Both lists are empty at a release ([release checklist](../development/release-checklist.md)). The review item is in [Editing and checking clinical content](../clinical/editing-and-checking.md).
+
+Related: the YAML rules are listed with their guard in [`configuration-and-reference-data-spec.md`](configuration-and-reference-data-spec.md) §2.
 
 ---
 

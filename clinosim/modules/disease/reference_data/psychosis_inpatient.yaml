@@ -1,3 +1,29 @@
+# What it is: The rulebook for one hospital admission type: a patient admitted to a psychiatric ward in an
+#   acute episode of psychosis or mania (a flare of schizophrenia or bipolar disorder). It says how severe
+#   the episode is, how the patient improves over days, which tests and drugs are ordered, how long the
+#   stay lasts and how the discharge instructions read.
+# Affects: Every generated admission for this condition: diagnosis code, severity, length of stay, lab
+#   orders, medications, daily course, discharge advice and the Japanese / English note text. Only
+#   hospitals with a psychiatric ward admit these patients (the large hospital configuration).
+# Read by: clinosim/modules/disease/protocol.py (DiseaseProtocol, load_disease_protocol), then the
+#   clinical course, order and note generators.
+# How to edit: Text edit only. Every top-level key must be one DiseaseProtocol declares (a misspelt key
+#   stops loading). Fields are explained in clinosim/modules/disease/reference_data/README.md. Probabilities
+#   in one block sum to 1. Keep unmodelled ideas under `planned:` (nothing reads them). Register any new
+#   diagnosis code in clinosim/codes/data (see AGENTS.md "Diagnosis code coverage").
+# Units: days for length of stay and drug duration; mg for doses; fractions between 0 and 1 for
+#   probabilities and mortality; state variables run from about -1 to 1 (change per day in the trajectory).
+# Source: HCUP Statistical Brief #249 (US hospital length of stay), MHLW Patient Survey 2023 (Japan), APA 2020
+#   schizophrenia and CANMAT / ISBD 2018 bipolar guidelines (details in the notes below); the daily
+#   trajectories and probabilities are modelling choices of this simulator.
+# Terms: F20.9 = ICD-10 code for schizophrenia, unspecified; F31.9 = bipolar disorder, unspecified.
+#   LOS = length of stay. Archetype = a typical shape of the patient's course. PO / IM / IV = by mouth /
+#   into a muscle / into a vein. PRN = only when needed. WBC = white blood cell count; Hb = haemoglobin;
+#   Na / K = sodium / potassium; AST / ALT = liver enzymes; CK = creatine kinase (muscle enzyme).
+#   Drug ids: olanzapine and haloperidol are antipsychotics; lorazepam is a sedative. RxNorm / YJ = US /
+#   Japanese drug code lists. sd = standard deviation. See docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Acute Psychotic or Manic Episode — Reference Data (Issue #2148)
 # Exacerbation of schizophrenia (F20) or bipolar disorder (F31) admitted to
 # the psychiatric unit; only hospitals with an inpatient psychiatry ward
@@ -16,33 +42,33 @@ metadata:
   name: psychosis_inpatient
   source: clinosim
 
-disease_id: psychosis_inpatient
+disease_id: psychosis_inpatient  # identifier; equals the file name
 chief_complaint:
   en: "Agitation with hallucinations, delusions or mania"
   ja: "幻覚・妄想・躁状態を伴う興奮"
-department: psychiatry
-encounter_type: medical
-minimum_severity: moderate
+department: psychiatry  # ward that admits
+encounter_type: medical  # medical = non-surgical admission
+minimum_severity: moderate  # the mildest severity ever drawn (mild never occurs here)
 # Recovery (psychotic symptoms, mania) is not a physiological state: the
 # stay follows the sampled LOS rather than the generic physiological criteria.
 state_based_discharge: false
 
-icd_codes:
+icd_codes:  # ICD-10 diagnosis codes of the admission
   primary: "F20.9"
   # Bipolar disorder codes the episode under F31.
   by_chronic_prefix:
     F31: "F31.9"
-  variants:
+  variants:  # alternative codes with weights (probability = weight among the variants)
     - {code: "F20.9", name: "Schizophrenia, unspecified", probability: 1.0}
 
-severity:
-  distribution:
+severity:  # how severe the episode is on arrival
+  distribution:  # share of admissions per severity (sums to 1)
     mild: 0.0
     moderate: 0.60
     severe: 0.40
-  modifiers: []
+  modifiers: []  # patient factors that shift the shares (none for this condition)
 
-initial_state_impact:
+initial_state_impact:  # body state at arrival, per severity (sympathetic_activation = stress / arousal level 0..1; volume_status = fluid balance, negative = dry)
   moderate:
     sympathetic_activation: 0.40  # agitation, insomnia
     volume_status: -0.05
@@ -53,9 +79,9 @@ initial_state_impact:
 # ============================================================
 # COURSE ARCHETYPES — antipsychotic response over 1-3 weeks
 # ============================================================
-course_archetypes:
+course_archetypes:  # typical course shapes; trajectory = change per day of a body state, keyed by day number
   smooth_recovery:
-    probability: 0.65
+    probability: 0.65  # chance a patient follows this course (the three sum to 1)
     description: "Agitation settles within days; psychotic / manic symptoms remit with antipsychotic adjustment"
     trajectory:
       sympathetic_activation: {0: -0.02, 2: -0.05, 5: -0.04, 10: -0.02}
@@ -77,10 +103,10 @@ course_archetypes:
       sympathetic_activation: {0: 0.05, 2: 0.04, 5: -0.02, 10: -0.05}
       volume_status:          {0: -0.02, 2: -0.02, 5: 0.01, 10: 0.02}
 
-complications: []
+complications: []  # no modelled in-hospital complications
 
-order_protocols:
-  admission_orders:
+order_protocols:  # orders placed by the order engine
+  admission_orders:  # at admission
     labs:
       - {test: "WBC", urgency: "routine"}
       - {test: "Hb", urgency: "routine"}
@@ -98,8 +124,8 @@ order_protocols:
   daily_monitoring:
     labs: []
 
-drugs:
-  first_line:
+drugs:  # medicines by country slot (japan / us)
+  first_line:  # given during the stay; dose is free text, mg
     japan:
       - {drug_id: olanzapine, dose: "10-20mg PO daily", route: "PO"}
       - {drug_id: haloperidol, dose: "5mg IM PRN agitation", route: "IM"}
@@ -108,14 +134,14 @@ drugs:
       - {drug_id: olanzapine, dose: "10-20mg PO daily", route: "PO"}
       - {drug_id: haloperidol, dose: "5mg IM PRN agitation", route: "IM"}
       - {drug_id: lorazepam, dose: "1-2mg PRN agitation", route: "IV"}
-  discharge_oral:
+  discharge_oral:  # prescribed at discharge; duration_days = days supplied
     japan:
       - {drug_id: olanzapine, dose: "10mg PO daily", duration_days: 30}
     us:
       - {drug_id: olanzapine, dose: "10mg PO daily", duration_days: 30}
 
 # JP: general-hospital psychiatric unit, far shorter than the all-hospital mean.
-target_los:
+target_los:  # length of stay in days per severity: mean, sd, and the allowed min / max
   japan:
     moderate: {mean: 60, sd: 20, min: 30, max: 120}
     severe: {mean: 90, sd: 30, min: 40, max: 150}
@@ -123,17 +149,17 @@ target_los:
     moderate: {mean: 9, sd: 3, min: 4, max: 21}
     severe: {mean: 12, sd: 4, min: 6, max: 28}
 
-diagnostic:
-  diagnostic_difficulty: 0.15
-  differential:
+diagnostic:  # how the diagnosis is reached in the record
+  diagnostic_difficulty: 0.15  # 0 (obvious) to 1 (very hard)
+  differential:  # candidate diagnoses with a prior probability (sum to 1)
     - {disease: "psychosis_inpatient", icd: "F20.9", name: "Schizophrenia, unspecified", prior: 0.90}
     - {disease: "generalized_anxiety", icd: "F41.1", name: "Generalized anxiety disorder", prior: 0.10}
-  confirmation_threshold: 0.90
+  confirmation_threshold: 0.90  # probability at which the working diagnosis is confirmed
   diagnosis_progression:
     psychosis_inpatient:
       - [0.0, "F20.9", "Schizophrenia, unspecified"]
 
-outcome_benchmarks:
+outcome_benchmarks:  # per country: share of admissions that die in hospital, and that return within 30 days (fractions)
   japan:
     in_hospital_mortality: 0.002
     thirty_day_readmission: 0.12
@@ -141,7 +167,7 @@ outcome_benchmarks:
     in_hospital_mortality: 0.001
     thirty_day_readmission: 0.15
 
-narrative:
+narrative:  # note wording (Japanese text is used for Japanese output); hpi = history of present illness
   hpi_template:
     onset_type: gradual
     onset_pattern:
@@ -191,7 +217,7 @@ narrative:
 # (configuration spec section 2, Issue #4483). No generator code reads it.
 # ============================================================
 planned:
-  presenting_symptoms:
+  presenting_symptoms:  # severity_range = 0..1 intensity range
     - {name: "agitation", probability: 0.90, severity_range: [0.5, 1.0]}
     - {name: "auditory_hallucinations", probability: 0.60, severity_range: [0.4, 0.9]}
     - {name: "persecutory_delusions", probability: 0.60, severity_range: [0.4, 0.9]}

@@ -166,6 +166,7 @@ nav:
       - Using the data: reference/using-the-data.md
       - Validation and limitations: reference/validation-and-limitations.md
       - Code systems: reference/code-systems.md
+      - Glossary of YAML terms: reference/glossary.md
       - Hospital configuration: reference/hospital-configuration.md
       - Extension guide: reference/extension-guide.md
       - Multi-country: reference/multi-country.md

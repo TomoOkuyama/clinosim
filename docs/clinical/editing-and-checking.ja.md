@@ -105,6 +105,10 @@ metadata:
 - どの値がモデリング上の選択かを PR の本文に書きます。出典がまだ欲しい間は、メンテナが `needs-source` ラベルを付けます。後で出典が見つかれば、`metadata.sources` に追加し (kind は `guideline`、`label`、`statistic`、`paper`)、コメントを外します。
 - モデリング上の選択は臨床的な主張ではありません。出典が述べている値を変えるために使わないでください。出典のある値は、その出典によってのみ変更します。
 
+### 書く YAML のコメントとヘッダ
+
+すべての YAML は、7 つのラベル付きコメント行 (`What it is`, `Affects`, `Read by`, `How to edit`, `Units`, `Source`, `Terms`) で始め、医療の外の読者にも分かるようにします。医学用語・略語の初出、単位が自明でない数値、列挙値、順序に意味のあるリストにはコメントを付けます。レビュー項目: 変更が触れた YAML のヘッダを読み、平易な英語で、単位と出典が書かれ、冒頭に Issue 番号がないことを確かめます。規則は [`documentation-and-code-quality-policy.ja.md`](../design-guides/documentation-and-code-quality-policy.ja.md) §4.1、共通用語は[用語集](../reference/glossary.ja.md)にあり、機械的な部分は `python scripts/check_comments.py --ratchet` で確認できます。
+
 ### 日本向けの内容の日本語表記
 
 日本語の出力は、日本の電子カルテのように読めるものにします。

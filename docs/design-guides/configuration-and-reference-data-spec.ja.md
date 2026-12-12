@@ -72,3 +72,11 @@
 | 条件の語彙: 参照 YAML の条件名は、未知の名前を読み込み時に失敗させる名前付き述語の単一レジストリで、[`condition-vocabulary-spec.ja.md`](condition-vocabulary-spec.ja.md) が規定する (Issue #4490)。名前付きの状態の条件の閾値はまだ Python の定数で、`planned` の名前はまだ false と評価される (同仕様の §6)。 | [`condition-vocabulary-spec.ja.md`](condition-vocabulary-spec.ja.md) §6 |
 | 緩いフィールド: YAML モデルの `Any`・素の `dict` / `list`・`object` 型のフィールドはどんな形でも受け入れるため、綴りの誤りや構造の変更を読み込み時に捕まえられない。緩いフィールドの ratchet(§2、Issue #4481)が数の増加を止め、disease プロトコルはブロックごとに型付けしている(Issue #4491 から #4495)。まだ緩いフィールドは捕まえられない。 | `tests/unit/repo/test_loose_fields.py`(数は増やせない。型付けを強制はしない) |
 | 未読のキー: どのコードも読まない、書かれたキー(§2)。Issue #4482 のローダーの報告 (`planned_keys_report`) は `planned:` の下のキーを列挙する。その外にあって誰も読まないキーはまだ報告されないため、数えるのは段階のチェックポイントでの手作業になる(META #4479)。 | ガードはまだ無い |
+
+## 6. 人が読めるヘッダ
+
+`clinosim/` 以下と `datasets/*/spec.yaml` の全 YAML は、clinosim も医療情報学も知らない読者に自分自身を説明します。規則 (7 つのヘッダラベル、キーコメント、言語、冒頭に書かないもの、長い説明の置き場所) は [`documentation-and-code-quality-policy.ja.md`](documentation-and-code-quality-policy.ja.md) §4.1 の 1 か所に置き、この節はガードのみを挙げます。
+
+| 規則 | 正準コード | ガード |
+|---|---|---|
+| YAML データファイルは 7 つのラベル付きヘッダ行 (`What it is`, `Affects`, `Read by`, `How to edit`, `Units`, `Source`, `Terms`) で始まり、各行に本文がある。`What it is`・`Affects`・`Units` に内部ラベルを書かない。数値があるファイルの `Units` は `n/a` にしない。新規ファイルは適合させ、未適合のファイルは縮む一方の許可リストに載せる。共通の意味は [`docs/reference/glossary.ja.md`](../reference/glossary.ja.md)、ファイル群の説明は各ディレクトリの `README.md` / `README.ja.md` に 1 回だけ書く。 | `scripts/check_comments.py`, `scripts/check_yaml_headers.py`。`scripts/check_yaml_comment_only.py` はヘッダの編集でデータが変わっていないことを確かめる | `tests/unit/repo/test_comment_standard.py` (`tests/unit/repo/yaml_header_allowlist.txt`) |

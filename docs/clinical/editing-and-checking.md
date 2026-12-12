@@ -105,6 +105,10 @@ Some numbers have no published source. They exist because the simulation needs a
 - State in the PR text which values are modelling choices. A maintainer adds the `needs-source` label while a source is still wanted; if you later find one, add it to `metadata.sources` (kind `guideline`, `label`, `statistic` or `paper`) and remove the comment.
 - A modelling choice is not a clinical claim. Do not use it to change a value that a source states; a value that a source states is changed only with that source.
 
+### Comments and header of the YAML you write
+
+Every YAML file starts with seven labelled comment lines (`What it is`, `Affects`, `Read by`, `How to edit`, `Units`, `Source`, `Terms`) that a reader outside medicine can follow, and a comment on the first use of each medical term or abbreviation, on each number whose unit is not obvious, on each enumerated value and on each list whose order matters. Review item: read the header of every YAML the change touches and check that it is plain, in English, names the unit and the source, and has no issue number in its first lines. The rules are in [`documentation-and-code-quality-policy.md`](../design-guides/documentation-and-code-quality-policy.md) §4.1; shared terms are in the [glossary](../reference/glossary.md); `python scripts/check_comments.py --ratchet` checks the mechanical part.
+
 ### Japanese wording for Japanese content
 
 Japanese output should read as a Japanese electronic health record does:

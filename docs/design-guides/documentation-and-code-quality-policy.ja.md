@@ -108,7 +108,8 @@ Issue を起票し PR description に link)。
 
 **デフォルト: 英語**。全コメント (line comment、docstring、TODO/FIXME
 マーカー、block comment) は英語。以下の明示的許可カテゴリに該当する
-場合のみ日本語コメント許可。
+場合のみ日本語コメント許可。コメント・docstring・YAML ヘッダの内容規則は
+[§4.1](#41-yaml-データファイルと-python-のコメント規則) にあります。
 
 **日本語コメント許可カテゴリ**:
 
@@ -137,6 +138,38 @@ Issue を起票し PR description に link)。
 
 spec テキストを引用せず単に "Japanese output" や "JP handling" と
 述べるコメントは日本語例外 **に該当しない** — 英語で書く。
+
+### 4.1 YAML データファイルと Python のコメント規則
+
+YAML データファイルと Python ソースに、1 つのコメント方針を適用します。clinosim も医療情報学も知らない読者が、ファイルや関数が何で、生成データの何を変え、医学用語や数値が何を意味するかを読み取れることが目的です。この節は §4 (コメント言語) を補うもので置き換えません。言語の規則は §4 を両方に適用し、YAML のみ下記の拡張があります。ここと上の規則が食い違う場合、この節が扱う点 (ヘッダ・docstring・キーコメントの内容) はこの節が、言語は §4 が優先します。
+
+**YAML ヘッダ (`clinosim/` 以下の全 YAML と `datasets/*/spec.yaml`)。** 最初のキーの前 (`---` があればその後) のコメント行に、7 つのラベルを本文付きで書きます。
+
+| ラベル | 内容 |
+|---|---|
+| `What it is:` | 1〜3 文の平易な説明 (専門用語なし)。 |
+| `Affects:` | ファイルを変えると生成物のどこが変わるか。 |
+| `Read by:` | 読み込むモジュール / ローダ (メンテナ向け)。 |
+| `How to edit:` | 安全な編集のルール。編集はテキストのみ。 |
+| `Units:` | 全数値の単位。数値がなければ `n/a`。 |
+| `Source:` | `metadata.sources` の項目、名前を挙げた権威、または "modelling choice of this simulator"。 |
+| `Terms:` | 使う用語・略語の平易な意味、または [`docs/reference/glossary.ja.md`](../reference/glossary.ja.md) への参照とそのファイル固有の用語 (小さなファイルは `n/a` 可)。 |
+
+メンテナの履歴 (Issue 番号、決定 ID、セッション名、出典メモ) は、7 ラベルの下の `History:` または `Notes:` に残し、削除しません。
+
+**YAML キーコメント。** 医学・統計の用語や略語の初出、キー名から単位が自明でない数値パラメータ、列挙された文字列値 (各値の意味)、順序に意味のあるリストにコメントが必要です。繰り返し構造 (48 個の encounter ファイル、disease ファイル) は、エントリごとではなく、ヘッダの `Terms:` かディレクトリの `README.md` / `README.ja.md` の「ファイルの読み方」に 1 回だけ書きます。
+
+**Python。** `clinosim/` 以下では、全モジュールに docstring を置き、第 1 段落でそのモジュールが何をし、生成物のどこに影響するかを平易に書きます。臨床・統計ロジックを持つ公開関数・クラスの docstring には、規則を平易に、引数と戻り値の単位、臨床数値の出典 (または "modelling choice") を書きます。医学用語・略語はモジュール内の初出で説明するか、[`docs/reference/glossary.ja.md`](../reference/glossary.ja.md) にリンクします。インラインコメントは what でなく why を書きます。コードに残る数値定数 (他は YAML へ、§5) には単位と出典を付けます。private ヘルパ (先頭 `_`)、property、2 文以下の関数には docstring を求めません。テストモジュールには目的を 1 行で書いた docstring を置き、臨床 docstring の規則は免除されます。
+
+**コメントに書いてはならないもの。** モジュール docstring の第 1 段落と、YAML の `What it is:`・`Affects:`・`Units:` には内部ラベルを書きません。Issue 番号、決定 ID (`AD-nn`)、セッション名、PR 番号、YAML では RNG・golden・内部パスの用語も不可です。履歴は下 (`History:` / `Notes:` または後段の段落) か git に残します。
+
+**言語。** §4 のとおり既定は英語。YAML では、日本固有の内容 (`locale/jp`、日本のコード体系・コード対応表) と、日本の権威資料の逐語引用 (英語の注釈付き) に限り日本語を追加できます。`What it is:` と `Affects:` は常に英語です。Python は §4 の 3 カテゴリのみです。
+
+**長い説明の置き場所。** ファイル群のディレクトリ README、共通用語は [`docs/reference/glossary.ja.md`](../reference/glossary.ja.md)、規則は仕様書。コメントはそれらを指し、繰り返しません。
+
+**確認方法。** `python scripts/check_comments.py` が YAML と Python の両方を 1 コマンドで確認します (`--ratchet` は開発時、`--measure` はパッケージ別の件数)。`python scripts/check_yaml_comment_only.py` は、ドキュメントだけの YAML 編集でデータが変わっていないことを確かめます。ガードは `tests/unit/repo/test_comment_standard.py` で、2 つの許可リスト (`yaml_header_allowlist.txt`, `python_docstring_allowlist.txt`) は縮小のみ可能です。適合したファイルや項目はリストから外し、新規ファイルは適合させます。リリース時は両リストが空です ([リリース前チェックリスト](../development/release-checklist.ja.md))。レビュー項目は[臨床内容の編集と確認](../clinical/editing-and-checking.ja.md)にあります。
+
+関連: YAML の規則とガードは [`configuration-and-reference-data-spec.ja.md`](configuration-and-reference-data-spec.ja.md) §2 に載せています。
 
 ---
 

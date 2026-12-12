@@ -1,3 +1,23 @@
+# What it is: How much more (or less) likely a person with a given long-term condition is to die in a year
+#   than an average person of the same age and sex. A value of 2.0 means twice the usual risk of death.
+#   Conditions are listed by diagnosis code (ICD-10).
+# Affects: The age at which simulated people with chronic conditions die in the community (outside the
+#   hospital): people with several conditions die earlier. The cohort-wide death rate is kept at the
+#   national life-table level.
+# Read by: clinosim/modules/population/mortality.py.
+# How to edit: Text edit only. Keys are ICD-10 code prefixes in quotes (a code like "I50" also covers
+#   I50.x). A condition not listed has ratio 1.0 (no effect). Add the literature source as a comment.
+# Units: ratio (dimensionless): 1.0 = same death risk as the general population of the same age and sex.
+# Source: Published cohort studies listed under "References" below; the values are rounded modelling
+#   choices of this simulator within the quoted ranges.
+# Terms: SMR = standardised mortality ratio (observed deaths / deaths expected in the general population).
+#   ICD-10 = the WHO International Classification of Diseases, 10th revision. MI = myocardial infarction
+#   (heart attack). CAD/IHD = coronary artery / ischaemic heart disease. CHF = chronic heart failure.
+#   COPD = chronic obstructive pulmonary disease. CKD = chronic kidney disease. DM = diabetes mellitus.
+#   Life table = deaths per year of age. Geometric mean = n-th root of the product. See also
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Standardised Mortality Ratios (SMR) for chronic conditions.
 #
 # Consumed by `clinosim.modules.population.mortality` (Issue #2167). The
