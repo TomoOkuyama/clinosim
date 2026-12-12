@@ -172,7 +172,7 @@ groups:
 
 - `space` is either `internal` (codes as stored in CIF chronic conditions) or `emitted` (codes after the country mapping).
 - `match` is either `prefix` or `exact`.
-- Every internal group is also a named patient condition that disease YAMLs may reference.
+- Every internal group is also a named patient condition that disease YAMLs may reference, unless it is marked `patient_condition: false` (a group that only selects data, such as the care goals of `care-goals.yaml`, Issue #4830).
 - Decision logic tests code membership only through a value set; code literals in conditions are not allowed.
 
 ### 3.7 Display tables

@@ -171,7 +171,7 @@ groups:
 
 - `space` は `internal` (CIF の慢性疾患に保存された形のコード) か `emitted` (国別対応を通した後のコード)。
 - `match` は `prefix` か `exact`。
-- internal のグループは、疾患 YAML から参照できる名前付き患者状態にもなる。
+- internal のグループは、疾患 YAML から参照できる名前付き患者状態にもなる。ただし `patient_condition: false` を付けたグループ (データの選択だけに使う。`care-goals.yaml` の治療目標、Issue #4830) は除く。
 - 判定ロジックがコードの該当を調べるときは value set を使う。条件にコードのリテラルを書かない。
 
 ### 3.7 表示表

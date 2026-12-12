@@ -43,7 +43,9 @@ only when an inpatient transferred to the ICU received a CVC,
 indwelling catheter or mechanical ventilator (`Device.ndjson` always
 carries the shared facility infusion pump), and
 `Specimen.ndjson` only when microbiology-cultures encounter chain
-fires.
+fires. A US cohort also has `Goal.ndjson` and `CarePlan.ndjson` (treatment
+goals and the assessment and plan of chronic follow-up visits and
+discharges); JP output has neither.
 
 Each `.ndjson` is one FHIR resource per line. `manifest.json` is the
 Bulk Data descriptor pointing at those files.
@@ -104,7 +106,7 @@ for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
-          Procedure DeviceUseStatement ClinicalImpression CareTeam \
+          Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do
     [ -f "${SRC}/${rt}.ndjson" ] || continue
@@ -120,7 +122,7 @@ do
 done
 ```
 
-The list above covers all 28 resource types the FHIR writer can emit (`Provenance` only in a US cohort).
+The list above covers all 30 resource types the FHIR writer can emit (`Provenance`, `Goal` and `CarePlan` only in a US cohort).
 To check that a cohort contains nothing the loop would skip, compare it
 with `manifest.json`:
 
@@ -138,7 +140,7 @@ for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
-          Procedure DeviceUseStatement ClinicalImpression CareTeam \
+          Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do
     [ -f "${SRC}/${rt}.ndjson" ] || continue

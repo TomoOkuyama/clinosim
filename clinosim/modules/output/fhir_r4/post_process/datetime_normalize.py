@@ -28,6 +28,7 @@ _DATETIME_FIELDS = frozenset(
         "assertedDate",
         "authored",
         "assertedDateTime",
+        "created",  # CarePlan.created (Issue #4830)
         "collectedDateTime",  # Specimen.collection.collectedDateTime (nested)
         "time",  # attester.time / Provenance.recorded など
         # instant type

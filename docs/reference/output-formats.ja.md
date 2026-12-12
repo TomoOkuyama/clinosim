@@ -94,6 +94,8 @@ output/fhir_r4/
 ├── Composition.ndjson               # セクション付き臨床文書 (format が `composition` の文書。H&P、退院・看護サマリー、外来 SOAP、ED note 等)
 ├── ClinicalImpression.ndjson        # 医師の臨床評価 (CIF の `clinical_impressions` record ごとに 1 件)
 ├── CareTeam.ndjson                  # encounter ごとに 1 件 (主治医 + 担当看護師)
+├── Goal.ndjson                      # US のみ: 慢性疾患の治療目標 (HbA1c・血圧・LDL。US Core Goal)。患者と目標ごとに 1 件
+├── CarePlan.ndjson                  # US のみ: 慢性疾患の受診・退院ごとの評価と計画 (US Core CarePlan)
 ├── AllergyIntolerance.ndjson        # 患者レベル (重複排除済み)
 ├── Coverage.ndjson                  # 保険加入 (US は payor; JP は JP Core 被保険者番号/記号/番号/枝番)
 ├── Provenance.ndjson                # US のみ (US Core 9.0.0 us-core-provenance): 臨床記録の作成者・作成者の役割・作成時刻・作成者の組織。記録行為 1 回につき 1 件、対象は参照で指す

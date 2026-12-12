@@ -156,6 +156,7 @@ clinosim/modules/output/fhir_r4/encounters/
   __init__.py                    namespace stub (builder は ../builder.py / ../lib/inline_bb.py が import)
   encounter.py                   _build_encounter root builder
   care_team.py                   _bb_care_teams + _build_care_team + CARE_TEAM_ID_PREFIX
+  care_plan.py                   _bb_care_plans (US Core CarePlan: 慢性疾患の受診・退院ごとの評価と計画。設計は ../conditions/README.ja.md)
   care_level.py                  _bb_care_level (custom Observation、JP 要介護度)
   endpoint.py                    _bb_endpoints + _build_endpoint + DICOM_WADO_RS_CONNECTION_TYPE
   facility.py                    _build_facility_bundle (Location + Organization master Bundle)

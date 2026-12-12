@@ -49,6 +49,9 @@ class ValueSet:
     space: Literal["internal", "emitted"]
     match: Literal["prefix", "exact"]
     members: tuple[str, ...]
+    # False for a group that only selects data (the care goals of Issue #4830) and
+    # is not a name a disease YAML may use as a patient condition.
+    patient_condition: bool = True
 
     def contains(self, code: str) -> bool:
         c = normalize_icd(code)
@@ -73,6 +76,7 @@ def _load() -> dict[str, ValueSet]:
             space=space,
             match=match,
             members=tuple(normalize_icd(m) for m in body.get("members") or []),
+            patient_condition=bool(body.get("patient_condition", True)),
         )
     return out
 
@@ -84,12 +88,13 @@ def group_names() -> frozenset[str]:
 
 def patient_condition_names() -> frozenset[str]:
     """Names usable as a patient condition in disease YAMLs (severity modifiers
-    and complication risk factors): every ``space: internal`` group (Issue #2285).
+    and complication risk factors): every ``space: internal`` group that is not
+    marked ``patient_condition: false`` (Issue #2285).
 
     Both evaluators resolve these names through :func:`has_condition`, so a
     name means the same thing wherever it appears.
     """
-    return frozenset(name for name, vs in _load().items() if vs.space == "internal")
+    return frozenset(name for name, vs in _load().items() if vs.space == "internal" and vs.patient_condition)
 
 
 def concept_group(name: str) -> ValueSet:
