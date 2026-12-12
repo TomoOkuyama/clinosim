@@ -62,7 +62,13 @@ def test_device_extension_through_fhir_pipeline(tmp_path):
     # MedicationAdministration.device for continuous IV infusions per CY8-20).
     # 1:1 applies only to per-patient (ICU) Devices.
     facility_device_ids = {"dev-infusion-pump"}
-    patient_devices = [d for d in device if d["id"] not in facility_device_ids]
+    # An implanted device (US Core implantable device, Issue #4832) is named by the
+    # Procedure that placed it (Procedure.focalDevice), not by a DeviceUseStatement.
+    implants = [
+        d for d in device if any(i.get("system", "").endswith("implant-device-key") for i in d.get("identifier", []))
+    ]
+    implant_ids = {d["id"] for d in implants}
+    patient_devices = [d for d in device if d["id"] not in facility_device_ids | implant_ids]
     assert len(dus) == len(patient_devices), (
         f"per-patient Device count {len(patient_devices)} ≠ DeviceUseStatement count {len(dus)}"
     )
@@ -87,7 +93,14 @@ def test_device_extension_through_fhir_pipeline(tmp_path):
     # SNOMED coding shape — per-patient ICU devices (CVC/urinary catheter/
     # ventilator) + facility-shared infusion pump (session 52 fix 2) + the
     # home CPAP unit of an OSA patient (Issue #3837).
+    procedure_path = out / "fhir_r4" / "Procedure.ndjson"
+    procedures = _read_ndjson(procedure_path) if procedure_path.exists() else []
+    focal = {f["manipulated"]["reference"].split("/", 1)[1] for pr in procedures for f in pr.get("focalDevice", [])}
+    assert implant_ids <= focal, f"implanted Devices no Procedure names: {sorted(implant_ids - focal)[:5]}"
+
     for d in device:
+        if d["id"] in implant_ids:
+            continue
         coding = d["type"]["coding"][0]
         assert coding["code"] in (
             "52124006",
