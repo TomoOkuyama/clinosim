@@ -10,15 +10,15 @@ from clinosim.benchmarks.harness import (
     LabelRow,
     compute_auroc,
     disease_icd_codes,
+    has_ground_truth_disease,
 )
 from clinosim.benchmarks.sepsis import _iter_structural_records
 from clinosim.modules.observation.engine import canonical_lab_name
 
 
 def _is_aki_encounter(rec: dict) -> bool:
-    """AKI 一次診断の encounter か判定 (disease_id or AKI 疾患 YAML の icd_codes)。"""
-    ce = rec.get("condition_event", {}) or {}
-    if str(ce.get("disease_id", "")).lower() == "acute_kidney_injury":
+    """AKI 一次診断の encounter か判定 (condition_event.ground_truth_diseases or AKI 疾患 YAML の icd_codes)。"""
+    if has_ground_truth_disease(rec, "acute_kidney_injury"):
         return True
     dx = rec.get("clinical_diagnosis", {}) or {}
     code = str(dx.get("admission_diagnosis_code", "")).upper()
@@ -47,8 +47,8 @@ def _creatinine_delta(rec: dict) -> float | None:
 def extract_aki_labels(cif_dir: str | Path) -> list[LabelRow]:
     """CIF から AKI 判定 label 集合を抽出。
 
-    ``label=1`` = AKI 診断あり(``condition_event.disease_id ==
-    "acute_kidney_injury"`` or ICD N17/N19)。
+    ``label=1`` = AKI 診断あり(``"acute_kidney_injury" in
+    condition_event.ground_truth_diseases`` or ICD N17/N19)。
     context には ``creatinine_delta`` (peak - baseline mg/dL) を格納。
     """
     records: list[LabelRow] = []

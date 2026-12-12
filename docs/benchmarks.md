@@ -14,8 +14,14 @@ the baseline itself reproducible.
 
 | Task | Positive definition | Continuous score for AUROC |
 |---|---|---|
-| `sepsis` | `condition_event.disease_id == "sepsis"` OR admission dx exactly in `sepsis.yaml` `icd_codes` (A40.0, A41.01/.02/.51/.52/.9, R65.20/.21) | Peak Lactate over the encounter record (mmol/L) |
-| `aki` | `condition_event.disease_id == "acute_kidney_injury"` OR admission dx exactly in `acute_kidney_injury.yaml` `icd_codes` (N17.0/.1/.2/.8/.9) | Peak SCr − baseline SCr (mg/dL) |
+| `sepsis` | `"sepsis"` in `condition_event.ground_truth_diseases` OR admission dx exactly in `sepsis.yaml` `icd_codes` (A40.0, A41.01/.02/.51/.52/.9, R65.20/.21) | Peak Lactate over the encounter record (mmol/L) |
+| `aki` | `"acute_kidney_injury"` in `condition_event.ground_truth_diseases` OR admission dx exactly in `acute_kidney_injury.yaml` `icd_codes` (N17.0/.1/.2/.8/.9) | Peak SCr − baseline SCr (mg/dL) |
+
+The label is the generator's own ground truth (the diseases it generated for
+the encounter, plus the admission diagnosis code as a fallback), not an
+independent clinical adjudication. A model that is given the diagnosis codes
+or the clinical notes as input sees the label source and is therefore
+evaluated circularly; benchmark such models on inputs that exclude them.
 
 ## Baselines shipped
 

@@ -86,14 +86,14 @@ def test_extract_sepsis_labels_reads_structural_cif(tmp_path):
             {
                 "patient": {"patient_id": "P1"},
                 "encounters": [{"encounter_id": "E1"}],
-                "condition_event": {"disease_id": "sepsis"},
+                "condition_event": {"ground_truth_diseases": ["sepsis"]},
                 "clinical_diagnosis": {},
                 "lab_results": [{"lab_name": "Lactate", "value": 4.5}],
             },
             {
                 "patient": {"patient_id": "P2"},
                 "encounters": [{"encounter_id": "E2"}],
-                "condition_event": {"disease_id": "bacterial_pneumonia"},
+                "condition_event": {"ground_truth_diseases": ["bacterial_pneumonia"]},
                 "clinical_diagnosis": {"admission_diagnosis_code": "J18.9"},
                 "lab_results": [{"lab_name": "Lactate", "value": 1.5}],
             },
@@ -118,14 +118,14 @@ def test_lactate_threshold_baseline_scores_and_predicts(tmp_path):
             {
                 "patient": {"patient_id": "P1"},
                 "encounters": [{"encounter_id": "E1"}],
-                "condition_event": {"disease_id": "sepsis"},
+                "condition_event": {"ground_truth_diseases": ["sepsis"]},
                 "clinical_diagnosis": {},
                 "lab_results": [{"lab_name": "Lactate", "value": 3.5}],
             },
             {
                 "patient": {"patient_id": "P2"},
                 "encounters": [{"encounter_id": "E2"}],
-                "condition_event": {"disease_id": "acute_mi"},
+                "condition_event": {"ground_truth_diseases": ["acute_mi"]},
                 "clinical_diagnosis": {},
                 "lab_results": [{"lab_name": "Lactate", "value": 1.0}],
             },
@@ -155,7 +155,7 @@ def test_extract_aki_labels_and_creatinine_baseline(tmp_path):
             {
                 "patient": {"patient_id": "P1"},
                 "encounters": [{"encounter_id": "E1"}],
-                "condition_event": {"disease_id": "acute_kidney_injury"},
+                "condition_event": {"ground_truth_diseases": ["acute_kidney_injury"]},
                 "clinical_diagnosis": {},
                 "lab_results": [
                     {"lab_name": "Creatinine", "value": 0.9},
@@ -165,7 +165,7 @@ def test_extract_aki_labels_and_creatinine_baseline(tmp_path):
             {
                 "patient": {"patient_id": "P2"},
                 "encounters": [{"encounter_id": "E2"}],
-                "condition_event": {"disease_id": "acute_mi"},
+                "condition_event": {"ground_truth_diseases": ["acute_mi"]},
                 "clinical_diagnosis": {},
                 "lab_results": [
                     {"lab_name": "Creatinine", "value": 1.0},
@@ -195,7 +195,7 @@ def test_cli_dispatch_success(tmp_path, capsys):
             {
                 "patient": {"patient_id": "P1"},
                 "encounters": [{"encounter_id": "E1"}],
-                "condition_event": {"disease_id": "sepsis"},
+                "condition_event": {"ground_truth_diseases": ["sepsis"]},
                 "clinical_diagnosis": {},
                 "lab_results": [{"lab_name": "Lactate", "value": 3.0}],
             }
@@ -236,3 +236,50 @@ def test_cli_dispatch_empty_cohort_returns_nonzero(tmp_path):
     args = argparse.Namespace(task="aki", cif_dir=str(tmp_path), json=False)
     code = dispatch_benchmark(args)
     assert code == 3
+
+
+def _label_rec(pid, gt, admission_code=None):
+    return {
+        "patient": {"patient_id": pid},
+        "encounters": [{"encounter_id": f"E-{pid}"}],
+        "condition_event": {"ground_truth_diseases": gt},
+        "clinical_diagnosis": ({"admission_diagnosis_code": admission_code} if admission_code else {}),
+        "lab_results": [],
+    }
+
+
+@pytest.mark.unit
+def test_labels_read_ground_truth_diseases_when_admission_code_differs(tmp_path):
+    """Issue #4806: the label follows the generator's ground truth even if the
+    admission diagnosis code is another disease; a mixed event counts too."""
+    from clinosim.benchmarks import extract_aki_labels, extract_sepsis_labels
+
+    _write_cif(
+        tmp_path,
+        [
+            _label_rec("S", ["sepsis"], "J18.9"),
+            _label_rec("M", ["bacterial_pneumonia", "sepsis"], "J18.9"),
+            _label_rec("K", ["acute_kidney_injury"], "I21.9"),
+            _label_rec("N", ["acute_mi"], "I21.9"),
+            _label_rec("C", ["acute_mi"]),
+        ],
+    )
+    sepsis = {r.patient_id: r.label for r in extract_sepsis_labels(tmp_path)}
+    aki = {r.patient_id: r.label for r in extract_aki_labels(tmp_path)}
+    assert sepsis == {"S": 1, "M": 1, "K": 0, "N": 0, "C": 0}
+    assert aki == {"S": 0, "M": 0, "K": 1, "N": 0, "C": 0}
+
+
+@pytest.mark.unit
+def test_labels_fall_back_to_admission_diagnosis_code(tmp_path):
+    from clinosim.benchmarks import extract_aki_labels, extract_sepsis_labels
+    from clinosim.benchmarks.harness import disease_icd_codes
+
+    sepsis_code = sorted(disease_icd_codes("sepsis"))[0]
+    aki_code = sorted(disease_icd_codes("acute_kidney_injury"))[0]
+    _write_cif(
+        tmp_path,
+        [_label_rec("A", [], sepsis_code), _label_rec("B", ["acute_mi"], aki_code)],
+    )
+    assert {r.patient_id: r.label for r in extract_sepsis_labels(tmp_path)} == {"A": 1, "B": 0}
+    assert {r.patient_id: r.label for r in extract_aki_labels(tmp_path)} == {"A": 0, "B": 1}
