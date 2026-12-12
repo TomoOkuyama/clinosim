@@ -111,6 +111,7 @@ from clinosim.modules.observation.engine import (
     anticoagulation_indications,         # () -> [{id, diseases, chronic_conditions}] in lookup order (Issue #4372)
     anticoagulation_indication,          # (diseases=(), chronic_conditions=()) -> indication id | None: the stay's protocol, else the chronic condition (Issue #4372)
     record_anticoagulation_indication,   # (record) -> the same from a CIF record: first ground-truth disease + patient's conditions (Issue #4372)
+    anticoagulation_indications_of,      # (chronic_conditions) -> every indication the conditions have, for a FHIR reader without a stay protocol (`clinosim eval`, Issue #4768)
 )
 
 # The one lab-panel definition (lab_panels.yaml): location and schema

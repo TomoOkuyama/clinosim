@@ -98,6 +98,7 @@ from clinosim.modules.observation.engine import (
     anticoagulation_indications,         # () -> 照合順の [{id, diseases, chronic_conditions}] (Issue #4372)
     anticoagulation_indication,          # (diseases=(), chronic_conditions=()) -> 適応 id | None。入院のプロトコル、無ければ慢性疾患 (Issue #4372)
     record_anticoagulation_indication,   # (record) -> CIF レコードから同じ判断。最初の ground-truth 疾患と患者の慢性疾患 (Issue #4372)
+    anticoagulation_indications_of,      # (chronic_conditions) -> 病名が持つ適応をすべて返す。入院プロトコルを持たない FHIR の読み手向け (`clinosim eval`、Issue #4768)
 )
 
 # 唯一の検査パネル定義 (lab_panels.yaml): 場所とスキーマ

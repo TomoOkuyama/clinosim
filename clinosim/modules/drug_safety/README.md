@@ -53,6 +53,11 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   below the level. The stay's hold state (`PotassiumHold`, `since` `None`
   until a potassium reaches 6.0) exists from the stay's first response so
   this rule sees every potassium result, not only a high one.
+  A potassium drawn later in a hospital day is resulted with the next day's
+  results, after that day's doses were charted; once it is in the hold's
+  history, `hold_supplement_doses_after_late_results` judges the given
+  supplement doses scheduled after it again and holds them with the same
+  reason (Issue #4783, counter `mar_hold.potassium.late_result`).
   Called by the inpatient daily loop; no RNG.
   Outpatient (Issue #4759): a visit's renewal prescription leaves out the
   `hold_classes` drugs while the patient's latest outpatient potassium
