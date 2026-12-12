@@ -3225,10 +3225,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#デフォルト-localejpidentityyaml--調査済provisional-なら--todo-verify" class="md-nav__link">
+  <a href="#デフォルト-localejpidentityyaml--出典は同ファイルの-notes-に記載" class="md-nav__link">
     <span class="md-ellipsis">
       
-        デフォルト (locale/jp/identity.yaml — 調査済、provisional なら # TODO: verify)
+        デフォルト (locale/jp/identity.yaml — 出典は同ファイルの Notes に記載)
       
     </span>
   </a>
@@ -4321,12 +4321,13 @@ pass</strong> として実行、<strong>専用 sub-seed Generator</strong> を�
 出力アダプタは <strong>sensitive-field default-exclude</strong> ポリシーを持つ
 — FHIR/CSV は明示的に opt-in しない限り決して <code>national_id</code> を
 emit しない。</p>
-<h3 id="デフォルト-localejpidentityyaml--調査済provisional-なら--todo-verify">デフォルト (locale/jp/identity.yaml — 調査済、provisional なら <code># TODO: verify</code>)<a class="headerlink" href="#デフォルト-localejpidentityyaml--調査済provisional-なら--todo-verify" title="Permanent link">&para;</a></h3>
+<h3 id="デフォルト-localejpidentityyaml--出典は同ファイルの-notes-に記載">デフォルト (locale/jp/identity.yaml — 出典は同ファイルの Notes に記載)<a class="headerlink" href="#デフォルト-localejpidentityyaml--出典は同ファイルの-notes-に記載" title="Permanent link">&para;</a></h3>
 <ul>
-<li>マイナンバーカード保有率 (年齢帯): 0–14 ≈0.70、15–49 ≈0.77、
-  50s ≈0.82、60s ≈0.90、70s ≈0.91 (ピーク)、80+ ≈0.72 (総務省
-  / デジタル庁 2025)</li>
-<li>マイナ保険証登録率: より低く、同年齢形状 (ピーク 60–70s)</li>
+<li>マイナンバーカード保有率 (年齢帯): 0–14 ≈0.71、15–29 ≈0.77、30–49 ≈0.78、
+  50s ≈0.81、60s ≈0.86、70s ≈0.86、80+ ≈0.77 (総務省「マイナンバーカードの
+  保有状況について (令和7年9月末時点)」、2026-12-12 閲覧)</li>
+<li>マイナ保険証登録率 (全人口に対する割合): 保有率 × 0.878 (厚労省、令和7年10月末で
+  カード保有者の 87.8%。年齢別の登録率は見つからず全年齢に同率を適用)</li>
 <li>世帯内相関は <code>household_icc</code> (marginal card rate を保存する
   Gaussian-copula)</li>
 <li><strong>被用者保険 vs 国保 は職業駆動</strong>: 世帯で最も雇用可能性の高い
