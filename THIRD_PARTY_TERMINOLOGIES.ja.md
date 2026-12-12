@@ -88,13 +88,31 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | YJ コードと名称 (医薬品HOTコードマスター)、標準病名マスター | MEDIS-DC (一般財団法人医療情報システム開発センター) | 「医薬品HOTコードマスター」 — https://www2.medis.or.jp/hcode/ 、「MEDIS 標準マスター総合サイト」 — https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html 、「ICD10対応標準病名マスター　トップページ」 — https://www2.medis.or.jp/stdcd/byomei/ | HOT のページには条件の記載がない。標準マスターのページは【標準マスターの使用について】の下に「どなたでも自由にダウンロードして使用できます。」「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」「使用許諾を必要とするマスター種は次の通りです。」(続く一覧は「医薬品HOTコードマスター、病名マスター」で始まる)、「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」と記載。ライセンス名の記載はない。 |
 | 医科診療行為マスター | 社会保険診療報酬支払基金 (現 医療情報基盤・診療報酬審査支払機構) | https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html は「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」 — https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html にリダイレクトされる | ページにマスターファイルの条件の記載はない。サイト全体の利用条件ページ (`/riyo.html`) は読んでいない。**ライセンス未確認。** |
 | JLAC10 | 日本臨床検査医学会 (JSLM) | 「検査項目コード委員会」 — https://www.jslm.org/committees/code/ | 「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」ライセンス名の記載はない。**ライセンス未確認。** |
-| JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology (JFAGY を含む) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." ライセンス名の記載はない。パッケージ内のライセンスファイルは読んでいない。**ライセンス未確認。** |
+| JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology (JFAGY を含む) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." そのページにライセンス名の記載はない。**ライセンス未確認。** 2026-12-12 に読んだパッケージの事実は [4.1 節](#41-2026-12-12-に読んだ-jami-の-fhir-パッケージ) に記す。 |
 | HL7 Terminology (THO) | HL7 International | https://terminology.hl7.org/license.html 、https://terminology.hl7.org/ 、https://build.fhir.org/ig/HL7/UTG/license.html (いずれも "Redirect File" というタイトルのページでライセンスの文言なし)、https://www.hl7.org/legal/ippolicy.cfm (内容が返らなかった) | **ライセンス未確認。** (`clinosim/codes/README.md` は以前 CC BY-SA 4.0 と記載していた。) |
 | UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license | "UCUM Copyright Notice and License" |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | 規格は "copyright owned by the National Electrical Manufacturers Association" と記載。ライセンス名の記載はない。**ライセンス未確認。** |
 | CDC race and ethnicity コード、IETF BCP 47、JIS X 0401 | CDC、IETF、JISC | 読んでいない | **ライセンス未確認。** |
 
 tx.fhir.org、RxNav、`fhir.tx.support.r4` パッケージは入手経路として使ったが、それ自体の条件は読んでいない。
+
+### 4.1 2026-12-12 に読んだ JAMI の FHIR パッケージ
+
+JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup のパッケージは同梱しない。利用者が取得する。パッケージの URL とチェックサムは [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml) にある。以下は 2026-12-12 にパッケージをダウンロードし、IG ページを開いて読んだ事実である。
+
+| 項目 | 読んだ内容 |
+|---|---|
+| JP-CLINS 1.13.0、jpfhir-terminology 2.2606.0、JP Core 1.1.2-clins、JP-eCheckup 1.7.0 の `package.json` | `license: CC0-1.0` |
+| JP-CLINS IG ページ <https://jpfhir.jp/fhir/clins/igv1.13.0/> とその ValueSet / StructureDefinition リソースの copyright | 「（一社）日本医療情報学会. CC BY-ND 4.0」 |
+| JP-eCheckup リソースの copyright | 「（一社）日本HL7協会、（一社）日本医療情報学会. CC(Creative Commons) BY-ND 4.0」 |
+| jpfhir-terminology リソースの copyright | 第三者の著作権が混在 (MEDIS-DC、JLAC10 / JSLM、LOINC、UCUM、JAHIS、HL7 Japan ほか) |
+| JP Core 1.2.0 | `package.json` に license フィールドなし。IG ページ <https://jpfhir.jp/fhir/core/1.2.0/> にライセンス名の記載なし |
+
+`package.json` の値 (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) は食い違う。どちらも読んだとおりに記録しており、この文書は法的な結論を出さない。
+
+**適用している取り扱い** (メンテナーの判断。JAMI への問い合わせはしていない): より厳しい読み方である CC BY-ND 4.0 として扱う。パッケージは同梱しない。そこから抜き出した display は改変せず原文のまま保持する (ガードテストは Issue #4818 で追加予定)。clinosim が別の表現を必要とする場合は、改変した JAMI の display ではなく clinosim 自身の文言を使う。[`NOTICE`](NOTICE) に「（一社）日本医療情報学会. CC BY-ND 4.0」、JP-eCheckup には「（一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0」の表示を載せる。マニフェストでは `license.handled_as` に記録する。
+
+この文書に出るすべての出典の版は [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml) に 1 か所だけ記し、これを版の正本とする ([仕様](docs/design-guides/terminology-sources-spec.ja.md))。`tests/unit/codes/test_terminology_sources_4813.py` が全レジストリファイルとスナップショットをこれと照合する。
 
 ## 5. メンテナーへの未決事項
 

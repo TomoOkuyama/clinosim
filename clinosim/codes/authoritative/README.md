@@ -1,5 +1,7 @@
 # Authoritative code system snapshots
 
+Editions of every snapshot and registry file are listed once in [`../sources.yaml`](../sources.yaml) ([spec](../../../docs/design-guides/terminology-sources-spec.md)); the table below is a description, not the source of an edition.
+
 Machine-readable snapshots of authoritative code system displays used to
 verify `clinosim/codes/data/*.yaml` against the original terminology sources.
 These are **verification references**, not the source of truth — the source
