@@ -54,8 +54,8 @@ YAML の読み込みと検証は
 | `code` | ISO 3166-1 alpha-2 の国コード (`US`、`JP`)。 |
 | `language`、`timezone` | 出力言語 (ISO 639-1) と、FHIR のタイムスタンプに使う UTC オフセットまたはゾーン。 |
 | `code_systems` | 種類 (`lab`、`diagnosis`、`drug`、`procedure`、`microbiology`) ごとのコード体系キー。`clinosim.codes` が解決する。 |
-| `fhir_profiles` | 出力に適用する FHIR プロファイル (`us_core`、`jp_core`、`jp_clins`、`jp_echeckup`)。 |
-| `features` | 国ごとに有効・無効を切り替える機能 (`health_checkup`、`care_level`、`maternal_tdap` など)。 |
+| `fhir_profiles` | 出力に適用する FHIR プロファイルのファミリー。`clinosim/locale/_root/fhir_profile_families.yaml` が宣言するファミリー (§3.4。現在は `us_core`、`jp_core`、`jp_clins`、`jp_echeckup`) から選ぶ。 |
+| `features` | 国ごとに有効・無効を切り替える機能 (`health_checkup`、`care_level`、`maternal_tdap`、`insurance_numbers_optional` = 実行オプションで保険番号の付与を止められるか、JP のみ)。 |
 | `formats` | 氏名の順序 (`given_family` / `family_given`、`formats.name_parts(family, given)` で適用)、日付・時刻・日時の書式、医師名の敬称 (`physician_name_prefix`)。 |
 | `healthcare_system` | `clinosim/config/` にある国の医療制度 YAML のファイル名 (拡張子なし、`us`・`japan`)。root の既定値は無い。 |
 | `implementations` | アルゴリズムの種類ごとに使う実装の名前 (`egfr_equation`、`pediatric_egfr_equation`、`identity_provider`、`triage_scale`、`lab_coding`、`drug_system`、`drug_order_code`、`copay_rule`。`clinosim/locale/_root/country.yaml` が宣言する種類)。 |
@@ -84,13 +84,15 @@ JP の住所表では、政令指定都市は市単独でなく区ごとのエ�
 - `profile.code`、`profile.language`、`profile.language_tag` (BCP 47 の
   `<language>-<code>`、例 `ja-JP`)、`profile.timezone` (`"Z"` または
   `+HH:MM` / `-HH:MM` の UTC オフセット)、`profile.formats`。
-- `profile.uses(profile_name) -> bool`、`profile.feature(name) -> bool`、
+- `profile.uses(profile_name) -> bool`、`profile.profile_family(profile_name) -> ProfileFamily`、`profile.feature(name) -> bool`、
   `profile.code_system(kind) -> str`、`profile.implementation(kind) -> str`。
   未知の名前 (既知の集合にない FHIR プロファイル、プロファイルが持たない
   feature や種類) はどれも `KeyError` にし、綴り間違いを「無効」として
   読まない。
 - `implementation(kind, country)` — プロファイルが選んだ名前で登録された実装
   (§4)。
+- `fhir_profile_families() -> dict[str, ProfileFamily]` — 宣言された FHIR プロファイルファミリー (§3.4)。
+- `clinosim.countries.optional_country_yaml(country, filename)` — 国ごとの任意の locale ファイル。その国にプロファイルまたはファイルが無ければ `{}`。任意モジュールの入口はこれ 1 つで、`is_us(...) or is_jp(...)` は使わない。
 - `supported_countries()` — `country.yaml` を持つ locale ディレクトリの
   国コード (大文字。`_root` と `_template` を除く)。
 - `load_profile_data(country)` — 検証前のマージ結果 (ルートに国のファイルを
@@ -100,12 +102,32 @@ JP の住所表では、政令指定都市は市単独でなく区ごとのエ�
   `country_profile` は返す前にこれを呼ぶ。
 
 読み込み時の検証: コード体系はすべて `clinosim.codes` のキーで、5 種類を
-過不足なく持つ。FHIR プロファイル名は既知のもの。feature と実装の種類は
+過不足なく持つ。FHIR プロファイル名は宣言済みのファミリーで、そのファミリーのパッケージがその国向けに公開されている (§3.4)。feature と実装の種類は
 `_root/country.yaml` で宣言されていなければならない。
 `locale/<cc>/country.yaml` の `code` は `<cc>` と一致しなければならない。
 
 `is_jp` / `is_us` はプロファイルのローダーでは使わない。新しいコードは
 プロファイルを呼ぶ。
+
+### 3.4 FHIR プロファイルのファミリー
+
+ファミリーとは、clinosim が適用できる 1 つの国別実装ガイドのプロファイル群
+(`us_core`、`jp_core`、`jp_clins`、`jp_echeckup`)。ファミリーは
+`clinosim/locale/_root/fhir_profile_families.yaml` のデータで、`ProfileFamily`
+(`extra="forbid"`) が検証する。
+
+| キー | 意味 |
+|---|---|
+| `source` | 用語マニフェスト `clinosim/codes/sources.yaml` におけるそのガイドの id (提供元、版、公開対象の国、取得するパッケージ。[`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md))。 |
+| `registry` | リソース種別ごとにファミリーのプロファイル URL を並べた `clinosim/codes/data/` の表のファイル名 (拡張子なし)。clinosim が URL を宣言しない場合は `null`。 |
+
+国は使うファミリーを `fhir_profiles` に書く。どの国がどのファミリーを使うかは
+つまり国のデータで、ソースの `countries` にその国が含まれないファミリーは
+ローダーが拒否する。コードはプロファイルに尋ねる: 構造の判定は
+`profile.uses("jp_clins")`、宣言の参照は `profile.profile_family("jp_clins")`、
+プロファイル URL は `lib/profile_meta.py` がファミリーの指す表から読む。
+ファミリーの追加、または既存ファミリーを使う国の追加に Python の編集は要らない。
+新しい振る舞いになるのは、そのファミリーの構造を書く組み立てコードだけである。
 
 ## 4. 名前付きの実装
 
@@ -136,6 +158,13 @@ JP の住所表では、政令指定都市は市単独でなく区ごとのエ�
 その構造の中の値は YAML から取る。値を選ぶ分岐は、表をコードで書いたものなので
 YAML に移す (ポリシー §5.1)。
 
+国や言語のリテラルによる分岐 (`is_jp(...)`、`== "JP"`、`== "ja"`) は
+`clinosim/countries/` の外では許さない。残る 4 件は、それぞれの理由とともに
+`tests/unit/countries/test_country_branches_are_data_4820.py` の `KEPT_BRANCHES`
+に列挙する: locale 評価軸 (日本と米国の慣行向けに書いたチェック群)、
+`localized_field` の英語フォールバック、Encounter レコードの日本語主訴スロット、
+JP-CLINS CodeSystem 内の designation の言語 `ja`。それ以外はプロファイルに尋ねる。
+
 ## 6. 守らせ方
 
 - 改名・移動に強いラチェット: 国・言語の分岐と比較中の数値リテラルを数え、
@@ -158,6 +187,9 @@ YAML に移す (ポリシー §5.1)。
 6. 国のアルゴリズムを登録し、プロファイルで選ぶ。
 7. FHIR 出力に残る `is_jp` の分岐を `profile.uses(...)` による構造の判定に
    置き換える。リソースの種類ごとに 1 PR。
+8. FHIR プロファイルのファミリーをデータとして宣言する (§3.4)。プロファイル外の
+   国・言語の比較を見直す (開始時 23 件: 19 件をプロファイルの参照に置き換え、
+   4 件は理由を付けて残す、§5)。新しい比較は閉じた一覧で失敗させる。
 
 FHIR の組み立てをプロファイルごとのプラグインに分割することは、この移行に含めない。
 ステップ 7 の後、プロファイル固有のコードがなお大きいリソースの種類があれば、その

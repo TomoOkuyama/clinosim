@@ -10,6 +10,8 @@ from typing import Any, Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.icd10 import is_icd10_shaped
+from clinosim.countries import country_slot
+from clinosim.country_profile import supported_countries
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.disease.protocol_blocks import (
     EscalationType,
@@ -90,6 +92,12 @@ ROUTE_DOSE_TOKENS: tuple[str, ...] = (
 # must not reintroduce it — see
 # tests/unit/modules/disease/test_discharge_oral_route_integrity.py negative cases.
 _ROUTE_DOSE_RE = re.compile(r"\b(" + "|".join(ROUTE_DOSE_TOKENS) + r")\b", re.IGNORECASE)
+
+
+def _country_keys() -> tuple[str, ...]:
+    """The country keys a disease YAML block may carry (``japan`` / ``us``):
+    one per supported country, in the disease-YAML spelling."""
+    return tuple(country_slot(c, scheme="legacy_japan") for c in supported_countries())
 
 
 def dose_route_tokens(dose: str) -> set[str]:
@@ -201,7 +209,7 @@ def _validate_drug_block_duration_days(disease_id: str, drugs: dict[str, Any]) -
     if not isinstance(block, dict):
         return
     offenders: list[str] = []
-    for country_key in ("japan", "us"):
+    for country_key in _country_keys():
         entries = block.get(country_key) or []
         if isinstance(entries, dict):
             entries = [entries]
@@ -244,7 +252,7 @@ def _validate_drug_route_consistency(disease_id: str, drugs: dict[str, Any]) -> 
         block = drugs.get(block_name)
         if not isinstance(block, dict):
             continue
-        for country_key in ("japan", "us"):
+        for country_key in _country_keys():
             entries = block.get(country_key) or []
             if isinstance(entries, dict):
                 entries = [entries]
@@ -576,7 +584,7 @@ def _validate_discharge_dose_schema(disease_id: str, drugs: dict[str, Any]) -> N
     if not isinstance(block, dict):
         return
     problems: list[str] = []
-    for country_key in ("japan", "us"):
+    for country_key in _country_keys():
         entries = block.get(country_key) or []
         if isinstance(entries, dict):
             entries = [entries]
@@ -631,7 +639,7 @@ def _validate_drug_entry_localized_dose_keys(disease_id: str, drugs: dict[str, A
     for block_name, block in drugs.items():
         if not isinstance(block, dict):
             continue
-        for country_key in ("japan", "us"):
+        for country_key in _country_keys():
             entries = block.get(country_key) or []
             if isinstance(entries, dict):
                 entries = [entries]

@@ -281,7 +281,7 @@ log/               └── fired_counters
 modules/_shared/   └── countries
 reference_data/    └── datafiles
 seeding/           └── determinism
-types/             └── codes, countries, country_profile
+types/             └── codes, country_profile
 ```
 <!-- END GENERATED: python -m tests.unit.module_edges --tree -->
 

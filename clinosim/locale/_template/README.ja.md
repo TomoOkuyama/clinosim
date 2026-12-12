@@ -13,6 +13,7 @@
 
 | File | Required? | Purpose |
 | --- | --- | --- |
+| `country.yaml` | ✓ | 国プロファイル: 言語、タイムゾーン、コード体系、FHIR プロファイルのファミリー、機能、名前付き実装。プロファイルとその背後の用語パッケージはデータのみで足りる (`fhir_profile_families.yaml` と `clinosim/codes/sources.yaml`)。このファイルのプレースホルダー参照 |
 | `names.yaml` | ✓ | Given / family 名 + 頻度重み |
 | `addresses.yaml` | ✓ | Region / 郵便番号 |
 | `demographics.yaml` | ✓ | 年齢 / 血液型 / 慢性疾患 prevalence / 疾患 incidence |

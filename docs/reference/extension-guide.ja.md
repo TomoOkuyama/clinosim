@@ -59,8 +59,10 @@ scaffold を実測した手順: [`docs/recipes/country.ja.md`](../recipes/countr
    ロード時に失敗する)
 5. (オプション) どの国にも無いアルゴリズムの名前付き実装
    (`clinosim/country_profile.py` の `IMPLEMENTATION_MODULES` に載るモジュールで
-   登録) または clinosim が知らない FHIR プロファイル (`FHIR_PROFILES` と
-   ビルダー側の gate): いずれも core ファイルの編集になる
+   登録) (その一覧の編集)。FHIR プロファイルのファミリーはデータ
+   (`clinosim/locale/_root/fhir_profile_families.yaml`、ガイドは
+   `clinosim/codes/sources.yaml` に登録) で、コードになるのはその構造を書く
+   ビルダー側の gate だけ
 6. (オプション) 国固有コードシステムを `codes/data/` に追加
 
 完全なチェックリスト: [`../add-your-country.ja.md`](../add-your-country.ja.md)。

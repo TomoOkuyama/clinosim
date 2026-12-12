@@ -79,6 +79,7 @@ failed. Baseline (pre-migration, v29 dataset) must produce ``0/0/0``.
 from __future__ import annotations
 
 from clinosim.audit.types import Cohort
+from clinosim.country_profile import country_profile
 from clinosim.eval.axes.locale import _detect_country_from_cohort
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 from clinosim.modules.output.fhir_r4.labs.coding_package import (
@@ -135,7 +136,7 @@ def _load_fixed_display_by_system() -> dict[str, frozenset[str]] | None:
 
 def run(cohort: Cohort, country: str) -> list[EvalCheck]:
     """3-check JP-CLINS lab compliance axis. No-op on non-JP cohorts."""
-    if _detect_country_from_cohort(cohort, country) != "JP":
+    if not country_profile(_detect_country_from_cohort(cohort, country)).uses("jp_clins"):
         return []
     lab_obs = list(_iter_lab_observations(cohort, country))
     return [

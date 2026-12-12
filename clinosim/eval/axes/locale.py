@@ -76,6 +76,11 @@ def run(cohort: Cohort, country: str) -> list[EvalCheck]:
     JLAC10 or LOINC lab codes, YJ drug codes, the JP-Core profile and the name order; other cohorts
     for ASCII displays, RxNorm and LOINC codes and no Japanese text. Returns one result per check.
     """
+    # Kept as a country comparison on purpose: this axis is a set of checks
+    # written for the Japan and the US output conventions (Japanese displays,
+    # JLAC10 or LOINC, YJ or RxNorm, name order). A country with its own
+    # conventions needs its own set of checks; there is no data a third
+    # country could supply to select one (guard: test_country_branches_are_data_4820).
     is_jp = _detect_country_from_cohort(cohort, country) == "JP"
     if is_jp:
         return [

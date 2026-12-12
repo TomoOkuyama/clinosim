@@ -16,14 +16,13 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from clinosim.age_bands import lookup_age_band
-from clinosim.countries import country_slot
+from clinosim.countries import optional_country_yaml
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules._shared import is_jp, is_us, normalize_probabilities
+from clinosim.modules._shared import normalize_probabilities
 from clinosim.types.family_history import FamilyMemberHistoryRecord
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
-_LOCALE = _HERE.parents[1] / "locale"
 
 # ---------------------------------------------------------------------------
 # Sibling generation (Issue #637)
@@ -96,13 +95,9 @@ def load_reference() -> dict:
 @lru_cache(maxsize=2)
 def load_prevalence(country: str) -> dict:
     """Load family-history prevalence for ``country``. Returns ``{}`` for
-    unsupported countries rather than silently falling back to US data
-    (locale-loader unsupported-country contract, 2026-07-02 grand design
-    review)."""
-    if not (is_us(country) or is_jp(country)):
-        return {}
-    key = country_slot(country)
-    return (load_data_yaml(_LOCALE / key / "family_history_prevalence.yaml") or {}).get("prevalence", {})
+    a country without the file or without a profile, rather than silently
+    falling back to US data."""
+    return optional_country_yaml(country, "family_history_prevalence.yaml").get("prevalence", {})
 
 
 def _condition_code(c) -> str:

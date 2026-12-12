@@ -22,9 +22,11 @@ Adding a country is mostly data:
 2. A healthcare-system config in `clinosim/config/`
 3. Entries for the new country in a few shared and module reference-data files
    that are keyed by country (listed below; some fail loudly when missing)
-4. Code only when the country needs an algorithm no existing country has
-   (a named implementation) or a FHIR profile clinosim does not know yet — both
-   edit core files, as described below
+4. Code only for genuinely new behaviour: an algorithm no existing country has
+   (a named implementation) or the structure of a FHIR profile family no
+   builder writes yet. Which families a country uses, and the package of each
+   family, are data: a country that uses `us_core`, `jp_core`, `jp_clins` or
+   `jp_echeckup` needs no Python edit at all (below)
 5. Testing against the country flag through the standard CLI
 
 Locale data is strictly **culture / regulatory / linguistic**. International
@@ -77,8 +79,8 @@ or from the `us` / `jp` file. The keys are specified in
 | `healthcare_system` | Stem of the healthcare-system config in `clinosim/config/` (`us` → `us.yaml`, `japan` → `japan.yaml`). **No root default**: create `clinosim/config/<stem>.yaml` (validated as `HealthcareSystemConfig`, `clinosim/types/config.py`) |
 | `language`, `timezone` | Output language (ISO 639-1) and the UTC offset used for FHIR timestamps |
 | `code_systems` | Exactly the five kinds `lab`, `diagnosis`, `drug`, `procedure`, `microbiology`; each value must be a key of `clinosim.codes` |
-| `fhir_profiles` | A list drawn from `us_core`, `jp_core`, `jp_clins`, `jp_echeckup` (`FHIR_PROFILES` in `clinosim/country_profile.py`); `[]` means base FHIR |
-| `features` | Switches declared in the root (`health_checkup`, `care_level`, `maternal_tdap`); a country cannot add a new feature name by itself |
+| `fhir_profiles` | A list drawn from the families declared in `clinosim/locale/_root/fhir_profile_families.yaml` (`us_core`, `jp_core`, `jp_clins`, `jp_echeckup`); each family's package must be published for your country (the `countries` of its entry in `clinosim/codes/sources.yaml`), else the profile fails to load; `[]` means base FHIR |
+| `features` | Switches declared in the root (`health_checkup`, `care_level`, `maternal_tdap`, `insurance_numbers_optional`); a country cannot add a new feature name by itself |
 | `formats` | Name order, date / time / date-time formats, physician name prefix |
 | `implementations` | The named implementation per algorithm kind (`egfr_equation`, `triage_scale`, `identity_provider`, `lab_coding`, `drug_system`, `drug_order_code`, `copay_rule`, ...) |
 
@@ -262,20 +264,44 @@ with `fhir_profiles: []` gets base FHIR; a third country is never given a
 foreign profile.
 
 So for a country that uses US Core or the JP profiles, setting `fhir_profiles`
-is all that is needed. For a profile clinosim does not know (DE Basisprofil,
-AU Core, ...) you must edit core files: add the name to `FHIR_PROFILES` in
-`clinosim/country_profile.py`, add a registry YAML mirroring the existing ones,
-add an `_apply_<name>_profile` helper, and add an `if profile.uses("<name>"):`
-gate in `_finalize_resource`. Per the spec (§5) such a branch only decides
-whether the structure the profile mandates is emitted; the values inside it
-come from YAML.
+is all that is needed. A profile family is itself data, in
+`clinosim/locale/_root/fhir_profile_families.yaml`
+([spec §3.4](design-guides/country-profile-spec.md)):
+
+```yaml
+families:
+  de_basis:                       # the name a country lists in fhir_profiles
+    source: de-basisprofil        # the id of its entry in clinosim/codes/sources.yaml
+    registry: fhir-profiles-de-basis   # codes/data table: resource type -> profile URL; null if none
+```
+
+To add a family clinosim does not know (DE Basisprofil, AU Core, ...):
+
+1. Add its guide to `clinosim/codes/sources.yaml` (owner, edition, `countries`,
+   package URL and checksum, license facts; see the
+   [terminology sources spec](design-guides/terminology-sources-spec.md)).
+2. Add the family entry above, and the registry table
+   `clinosim/codes/data/fhir-profiles-<name>.yaml` (`profiles`: resource type to
+   URL list). `lib/profile_meta.py` reads the URLs from it.
+3. List the family in the country's `fhir_profiles`. The loader checks that the
+   family exists and that its source is published for the country.
+4. Only the structure the profile mandates is new code: an `_apply_<name>_profile`
+   helper and an `if profile.uses("<name>"):` gate in `_finalize_resource`
+   (`clinosim/modules/output/fhir_r4/builder.py`). Per the spec (§5) such a
+   branch only decides whether the structure is emitted; the values inside it
+   come from YAML.
+
+Steps 1 to 3 are data only. Code asks the profile (`uses`, `feature`,
+`implementation`, `code_system`, `profile_family`); a literal country code or
+language in a comparison outside `clinosim/countries/` fails
+`tests/unit/countries/test_country_branches_are_data_4820.py`.
 
 ## Country features (opt-in modules)
 
 Country-specific modules are switched by `features:` in the profile, not by a
 country check:
 
-- `identity` — always on (JP honours `--no-jp-insurance`); `assign_identities`
+- `identity` — always on (a country with `features.insurance_numbers_optional`, JP, honours `--no-jp-insurance`); `assign_identities`
   no-ops when the locale has no `identity.yaml`
 - `care_level` — `features.care_level` (JP only today); skip
 - `health_checkup` — `features.health_checkup` (JP-eCheckup); skip unless

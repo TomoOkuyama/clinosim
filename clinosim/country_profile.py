@@ -9,6 +9,13 @@ country-specific rules and outputs the simulator uses.
 implementation name checked). :func:`country_profile` returns the cached
 profile and raises on an unknown country — it never falls back to the US.
 
+FHIR profile families (``us_core``, ``jp_core``, ...) are declared as data in
+``clinosim/locale/_root/fhir_profile_families.yaml`` (each family names its
+package in the terminology manifest ``clinosim/codes/sources.yaml`` and its
+profile-URL table); a country's profile lists the families it uses, and
+:func:`fhir_profile_families` returns the declared set. A new family or a new
+country needs no edit here.
+
 Named implementations: an algorithm a country selects by name registers with
 :func:`register_implementation`; :func:`implementation` returns the one the
 country's profile names. Registration happens when the modules in
@@ -22,6 +29,7 @@ from __future__ import annotations
 
 import copy
 import importlib
+import re
 from collections.abc import Callable
 from functools import cache, lru_cache
 from pathlib import Path
@@ -33,12 +41,13 @@ from clinosim.datafiles import load_data_yaml
 
 __all__ = [
     "CODE_SYSTEM_KINDS",
-    "FHIR_PROFILES",
     "IMPLEMENTATION_MODULES",
     "CountryProfile",
+    "ProfileFamily",
     "SupportedCountry",
     "country_profile",
     "deep_merge",
+    "fhir_profile_families",
     "implementation",
     "load_profile_data",
     "register_implementation",
@@ -51,7 +60,7 @@ _ROOT = _LOCALE / "_root" / "country.yaml"
 _PROFILE_FILE = "country.yaml"
 
 CODE_SYSTEM_KINDS: tuple[str, ...] = ("lab", "diagnosis", "drug", "procedure", "microbiology")
-FHIR_PROFILES: frozenset[str] = frozenset({"us_core", "jp_core", "jp_clins", "jp_echeckup"})
+_FAMILIES = _LOCALE / "_root" / "fhir_profile_families.yaml"
 
 # Modules that register named implementations at import (spec §4). Imported
 # before a profile's implementation names are checked.
@@ -71,6 +80,49 @@ IMPLEMENTATION_MODULES: tuple[str, ...] = (
     "clinosim.countries.jp.drug_order_code",
     "clinosim.countries.jp.copay",
 )
+
+
+class ProfileFamily(BaseModel):
+    """One FHIR profile family as declared in ``fhir_profile_families.yaml``."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # The id of the family's implementation guide in clinosim/codes/sources.yaml.
+    source: str
+    # File stem of the profile-URL table in clinosim/codes/data; None when
+    # clinosim declares no profile URL for the family.
+    registry: str | None = Field(default=None, pattern=r"^[a-z0-9-]+$")
+
+
+@cache
+def fhir_profile_families() -> dict[str, ProfileFamily]:
+    """The declared FHIR profile families, name -> :class:`ProfileFamily`.
+
+    Each family's ``source`` must be an entry of the terminology manifest and
+    its ``registry`` an existing table in ``clinosim/codes/data``; a wrong
+    entry fails here, not when a resource is built.
+    """
+    from clinosim.codes import data_table
+    from clinosim.codes.sources import load_sources
+
+    raw = (load_data_yaml(_FAMILIES) or {}).get("families") or {}
+    manifest_ids = {s.id for s in load_sources().sources}
+    out: dict[str, ProfileFamily] = {}
+    for name, entry in raw.items():
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", str(name)):
+            raise ValueError(f"FHIR profile family name {name!r} must be lower case with underscores")
+        family = ProfileFamily.model_validate(entry)
+        if family.source not in manifest_ids:
+            raise ValueError(f"FHIR profile family {name}: source {family.source!r} is not in codes/sources.yaml")
+        if family.registry is not None:
+            try:
+                data_table(family.registry)
+            except FileNotFoundError:
+                raise ValueError(
+                    f"FHIR profile family {name}: registry codes/data/{family.registry}.yaml does not exist"
+                ) from None
+        out[str(name)] = family
+    return out
 
 
 class _Formats(BaseModel):
@@ -126,9 +178,10 @@ class CountryProfile(BaseModel):
     @field_validator("fhir_profiles")
     @classmethod
     def _known_profiles(cls, value: tuple[str, ...]) -> tuple[str, ...]:
-        unknown = sorted(set(value) - FHIR_PROFILES)
+        known = fhir_profile_families()
+        unknown = sorted(set(value) - set(known))
         if unknown:
-            raise ValueError(f"unknown FHIR profiles {unknown}; known: {sorted(FHIR_PROFILES)}")
+            raise ValueError(f"unknown FHIR profiles {unknown}; known: {sorted(known)}")
         return value
 
     @model_validator(mode="after")
@@ -139,7 +192,21 @@ class CountryProfile(BaseModel):
             extra = sorted(set(names) - _root_keys(section))
             if extra:
                 raise ValueError(f"{section} not declared in the root profile: {extra}")
+        self._families_fit_country()
         return self
+
+    def _families_fit_country(self) -> None:
+        # A country may use only a family whose guide is published for it: the
+        # manifest entry lists its countries (lower-case codes, or "*").
+        from clinosim.codes.sources import source
+
+        for name in self.fhir_profiles:
+            countries = source(fhir_profile_families()[name].source).countries
+            if "*" not in countries and self.code.lower() not in countries:
+                raise ValueError(
+                    f"FHIR profile {name} (source {fhir_profile_families()[name].source}) is published for "
+                    f"{countries}, not for {self.code.lower()}"
+                )
 
     @property
     def language_tag(self) -> str:
@@ -148,9 +215,17 @@ class CountryProfile(BaseModel):
 
     def uses(self, profile_name: str) -> bool:
         """Whether output applies the FHIR profile ``profile_name``."""
-        if profile_name not in FHIR_PROFILES:
-            raise KeyError(f"unknown FHIR profile {profile_name!r}; known: {sorted(FHIR_PROFILES)}")
+        known = fhir_profile_families()
+        if profile_name not in known:
+            raise KeyError(f"unknown FHIR profile {profile_name!r}; known: {sorted(known)}")
         return profile_name in self.fhir_profiles
+
+    def profile_family(self, profile_name: str) -> ProfileFamily:
+        """The declaration (package, URL table) of a family this country uses;
+        ``KeyError`` for an unknown family or one the country does not use."""
+        if not self.uses(profile_name):
+            raise KeyError(f"country {self.code} does not use FHIR profile {profile_name!r}")
+        return fhir_profile_families()[profile_name]
 
     def feature(self, name: str) -> bool:
         """Whether the country feature ``name`` is on."""

@@ -71,6 +71,10 @@ def localized_field(record: Any, base: str, lang: str | None, *, fallback: str =
         return str(value) if value else ""
 
     code = normalize_lang(lang)
+    # English is the language every record carries (the bare field or ``_en``),
+    # so a request for English reads it directly; any other language tries its
+    # own ``_<lang>`` field first. This is the language fallback rule, not a
+    # country decision (guard: test_country_branches_are_data_4820).
     if code != "en":
         hit = get(f"{base}_{code}")
         if hit:

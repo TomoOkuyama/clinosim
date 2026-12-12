@@ -76,6 +76,7 @@ from __future__ import annotations
 
 from clinosim.audit.types import Cohort
 from clinosim.codes import get_system_uri
+from clinosim.country_profile import country_profile
 from clinosim.eval.axes.locale import _detect_country_from_cohort
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 
@@ -109,7 +110,7 @@ _CONDITION_CATEGORY_SYSTEM = get_system_uri("hl7-condition-category")
 
 def run(cohort: Cohort, country: str) -> list[EvalCheck]:
     """7-check US Core narrow-gate compliance axis. No-op on non-US cohorts."""
-    if _detect_country_from_cohort(cohort, country) != "US":
+    if not country_profile(_detect_country_from_cohort(cohort, country)).uses("us_core"):
         return []
     patients = list(cohort.ndjson(country, "Patient", skip_malformed=True))
     encounters = list(cohort.ndjson(country, "Encounter", skip_malformed=True))

@@ -1,28 +1,10 @@
 {
   "entries": {
     "country_branches": {
-      "country_branches::DocumentTypeSpec.composition_sections_for::is_jp(country)": 1,
-      "country_branches::DocumentTypeSpec.llm_enabled_sections_for::is_jp(country)": 1,
       "country_branches::EcsRuntimePackage._ensure_loaded._walk::dg.get('language') == 'ja'": 1,
-      "country_branches::_administration_sites::is_jp(country)": 1,
-      "country_branches::_administration_sites::is_us(country)": 1,
-      "country_branches::_check_meta_profile_declared::_detect_country_from_cohort(cohort, country) != 'JP'": 1,
-      "country_branches::_detect_flat_country::code in {'JP', 'US'}": 1,
-      "country_branches::_locale_key::is_jp(country)": 1,
       "country_branches::_synthesize_vaccination_encounter::is_jp(country)": 1,
-      "country_branches::build_pn_procedure_name::is_jp(ctx.locale)": 1,
-      "country_branches::identity_enabled::is_jp(country)": 1,
-      "country_branches::load_prevalence::is_jp(country)": 1,
-      "country_branches::load_prevalence::is_us(country)": 1,
-      "country_branches::load_rates::is_jp(country)": 1,
-      "country_branches::load_rates::is_us(country)": 1,
-      "country_branches::load_schedule::is_jp(country)": 1,
-      "country_branches::load_schedule::is_us(country)": 1,
       "country_branches::localized_field::code != 'en'": 1,
-      "country_branches::run::_detect_country_from_cohort(cohort, country) != 'JP'": 2,
-      "country_branches::run::_detect_country_from_cohort(cohort, country) != 'US'": 1,
-      "country_branches::run::_detect_country_from_cohort(cohort, country) == 'JP'": 1,
-      "country_branches::run::is_jp(args.country)": 1
+      "country_branches::run::_detect_country_from_cohort(cohort, country) == 'JP'": 1
     },
     "numeric_literals": {
       "numeric_literals::CodeSegments.from_code::len(code) == 17": 1,
@@ -175,7 +157,7 @@
     }
   },
   "totals": {
-    "country_branches": 23,
+    "country_branches": 4,
     "numeric_literals": 159
   }
 }

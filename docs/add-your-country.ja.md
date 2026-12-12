@@ -23,9 +23,11 @@
 2. `clinosim/config/` のヘルスケアシステム設定
 3. 国をキーとする共有ファイル・モジュール reference data への新規国の
    エントリ (下記一覧。欠けると失敗するものがある)
-4. コードが必要なのは、既存のどの国にも無いアルゴリズム (名前付き実装)
-   または clinosim がまだ知らない FHIR プロファイルが要る場合のみ。どちらも
-   core ファイルの編集になる (後述)
+4. コードが必要なのは本当に新しい振る舞いだけ: 既存のどの国にも無い
+   アルゴリズム (名前付き実装)、またはどのビルダーもまだ書いていない FHIR
+   プロファイルファミリーの構造。国がどのファミリーを使うか、各ファミリーの
+   パッケージは、データである: `us_core`・`jp_core`・`jp_clins`・`jp_echeckup`
+   を使う国は Python の編集が一切要らない (後述)
 5. 標準 CLI を country フラグ経由でテスト
 
 Locale データは厳密に **文化 / 規制 / 言語** のみ。国際臨床コード
@@ -78,8 +80,8 @@ merge、list と scalar は置換)。`clinosim/locale/_template/country.yaml`
 | `healthcare_system` | `clinosim/config/` のヘルスケアシステム設定の stem (`us` → `us.yaml`、`japan` → `japan.yaml`)。**root に既定値なし**: `clinosim/config/<stem>.yaml` を作成する (`HealthcareSystemConfig` として検証、`clinosim/types/config.py`) |
 | `language`, `timezone` | 出力言語 (ISO 639-1) と FHIR タイムスタンプの UTC オフセット |
 | `code_systems` | `lab`、`diagnosis`、`drug`、`procedure`、`microbiology` の 5 種を過不足なく。各値は `clinosim.codes` の key であること |
-| `fhir_profiles` | `us_core`、`jp_core`、`jp_clins`、`jp_echeckup` から選んだ list (`clinosim/country_profile.py` の `FHIR_PROFILES`)。`[]` は base FHIR |
-| `features` | root で宣言済みのスイッチ (`health_checkup`、`care_level`、`maternal_tdap`)。国が単独で新しい feature 名を追加することはできない |
+| `fhir_profiles` | `clinosim/locale/_root/fhir_profile_families.yaml` が宣言するファミリー (`us_core`、`jp_core`、`jp_clins`、`jp_echeckup`) から選んだ list。各ファミリーのパッケージはその国向けに公開されていなければならない (`clinosim/codes/sources.yaml` のエントリの `countries`)。そうでなければプロファイルの読み込みに失敗する。`[]` は base FHIR |
+| `features` | root で宣言済みのスイッチ (`health_checkup`、`care_level`、`maternal_tdap`、`insurance_numbers_optional`)。国が単独で新しい feature 名を追加することはできない |
 | `formats` | 氏名順、日付 / 時刻 / 日時フォーマット、医師名の接頭辞 |
 | `implementations` | アルゴリズム種別ごとの名前付き実装 (`egfr_equation`、`triage_scale`、`identity_provider`、`lab_coding`、`drug_system`、`drug_order_code`、`copay_rule` など) |
 
@@ -263,19 +265,43 @@ locale は US のブロックを使う。
 付くことはありません。
 
 したがって US Core または JP プロファイルを使う国は `fhir_profiles` を設定
-するだけで済みます。clinosim が知らないプロファイル (DE Basisprofil、AU Core
-など) は core ファイルの編集が必要です: `clinosim/country_profile.py` の
-`FHIR_PROFILES` に名前を追加し、既存と同形状のレジストリ YAML を追加し、
-`_apply_<name>_profile` helper を追加し、`_finalize_resource` に
-`if profile.uses("<name>"):` の gate を追加します。仕様 (§5) どおり、この
-分岐はプロファイルが要求する構造を emit するかどうかだけを決め、その中の値は
-YAML から取ります。
+するだけで済みます。プロファイルファミリー自体がデータで、
+`clinosim/locale/_root/fhir_profile_families.yaml` にあります
+([仕様 §3.4](design-guides/country-profile-spec.ja.md)):
+
+```yaml
+families:
+  de_basis:                       # 国が fhir_profiles に書く名前
+    source: de-basisprofil        # clinosim/codes/sources.yaml でのそのガイドの id
+    registry: fhir-profiles-de-basis   # codes/data の表: リソース種別 -> プロファイル URL。無ければ null
+```
+
+clinosim が知らないファミリー (DE Basisprofil、AU Core など) の追加手順:
+
+1. ガイドを `clinosim/codes/sources.yaml` に追加する (提供元、版、`countries`、
+   パッケージ URL とチェックサム、ライセンスの事実。
+   [用語ソース仕様](design-guides/terminology-sources-spec.ja.md) 参照)。
+2. 上のファミリーエントリと、レジストリ表
+   `clinosim/codes/data/fhir-profiles-<name>.yaml` (`profiles`: リソース種別 →
+   URL の list) を追加する。`lib/profile_meta.py` が URL をここから読む。
+3. 国の `fhir_profiles` にそのファミリーを書く。ローダーが、ファミリーが存在
+   することと、そのソースがその国向けに公開されていることを検査する。
+4. 新しいコードになるのはプロファイルが要求する構造だけ:
+   `_apply_<name>_profile` helper と `_finalize_resource`
+   (`clinosim/modules/output/fhir_r4/builder.py`) の
+   `if profile.uses("<name>"):` gate。仕様 (§5) どおり、この分岐は構造を
+   emit するかどうかだけを決め、その中の値は YAML から取ります。
+
+手順 1〜3 はデータのみです。コードはプロファイルに尋ねます (`uses`、
+`feature`、`implementation`、`code_system`、`profile_family`)。
+`clinosim/countries/` の外で国コードや言語のリテラルを比較すると
+`tests/unit/countries/test_country_branches_are_data_4820.py` が失敗します。
 
 ## 国の feature (opt-in モジュール)
 
 国固有のモジュールは、国の判定ではなくプロファイルの `features:` で切り替わります:
 
-- `identity` — 常に有効 (JP は `--no-jp-insurance` に従う)。locale に
+- `identity` — 常に有効 (`features.insurance_numbers_optional` を持つ国、JP は `--no-jp-insurance` に従う)。locale に
   `identity.yaml` が無ければ `assign_identities` は no-op
 - `care_level` — `features.care_level` (現状 JP のみ); スキップ
 - `health_checkup` — `features.health_checkup` (JP-eCheckup); 同等物を設計

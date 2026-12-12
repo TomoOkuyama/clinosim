@@ -1,0 +1,30 @@
+# What it is: The list of national FHIR profile families clinosim can apply to its output (US Core, JP Core, JP-CLINS, JP-eCheckup), and for each one the published package it comes from and the table that lists its profile URLs.
+# Affects: Which FHIR profiles a country's output can declare; a country's own profile file (key fhir_profiles) picks from this list, and the choice decides which profile structure is written into the FHIR resources.
+# Read by: clinosim.country_profile (validates every country profile against it); the FHIR builders read a family's profile URLs through clinosim.modules.output.fhir_r4.lib.profile_meta.
+# How to edit: To support a profile family nobody supports yet, add one entry under families with the three keys below; no Python edit is needed to list it. Then name it in a country's fhir_profiles. Keep the entry names in lower case with underscores (they are used as identifiers in code).
+# Units: n/a
+# Source: The package ids are the entries of clinosim/codes/sources.yaml (the manifest of external terminologies and standards); this file adds no external value of its own.
+# Terms: FHIR profile = a published set of rules on top of base FHIR for one country or use case. Family = the set of profiles that one implementation guide publishes (for example US Core). Manifest = clinosim/codes/sources.yaml. Registry table = a YAML in clinosim/codes/data that maps a FHIR resource type to the URL of the profile that applies to it.
+metadata:
+  kind: reference
+  name: fhir_profile_families
+  source: clinosim
+
+families:
+  # name: the identifier code and country files use.
+  #   source: the id of the implementation guide's entry in clinosim/codes/sources.yaml (it names the
+  #     owner, the edition, the countries the guide is for, and the package to fetch).
+  #   registry: the file stem of the table in clinosim/codes/data that lists the family's profile
+  #     URLs per resource type; null when clinosim declares no profile URL for the family.
+  us_core:
+    source: us-core
+    registry: fhir-profiles-us-core
+  jp_core:
+    source: jp-core
+    registry: fhir-profiles-jp-core
+  jp_clins:
+    source: jp-clins
+    registry: fhir-profiles-jp-clins
+  jp_echeckup:
+    source: jp-echeckup
+    registry: null

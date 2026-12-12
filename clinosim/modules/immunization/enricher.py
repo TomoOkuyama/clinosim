@@ -654,6 +654,9 @@ def _synthesize_vaccination_encounter(
         admission_datetime=adm,
         discharge_datetime=adm + timedelta(minutes=vaccination_visit_minutes()),
         chief_complaint=chief_en,
+        # The Encounter record has a Japanese chief-complaint slot that only a
+        # Japan-output run fills; turning the slot into a per-language map is a
+        # data-model change of its own (guard: test_country_branches_are_data_4820).
         chief_complaint_ja=chief_ja if is_jp(country) else "",
         priority="R",  # routine
         admission_diagnosis_code="Z23",

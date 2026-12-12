@@ -29,6 +29,7 @@ from typing import Annotated, Any, Literal, NamedTuple
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
 
+from clinosim.country_profile import supported_countries
 from clinosim.datafiles import load_validated_yaml
 from clinosim.modules.clinical_course.predicates import ROS_CONTRADICTION, named_conditions
 from clinosim.modules.disease import known_disease_ids
@@ -1083,7 +1084,7 @@ def _registered_diagnosis_code(code: str) -> str:
     from clinosim.codes.icd10 import icd10_system
     from clinosim.locale.loaders.demographics import map_diagnosis_code
 
-    for country in ("US", "JP"):
+    for country in supported_countries():
         emitted = map_diagnosis_code(code, country) or code
         if not code_exists(icd10_system(country), emitted, exact=True):
             raise ValueError(f"death_cause_chain.yaml: {code} ({country} {emitted}) is not a registered diagnosis code")

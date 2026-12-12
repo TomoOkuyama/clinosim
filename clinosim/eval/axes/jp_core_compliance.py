@@ -72,6 +72,7 @@ Core strict gate does not false-fail today's cohorts.
 from __future__ import annotations
 
 from clinosim.audit.types import Cohort
+from clinosim.country_profile import country_profile
 from clinosim.eval.axes.locale import _detect_country_from_cohort
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 
@@ -89,7 +90,7 @@ _IDE_REPRESENTATION_CODE = "IDE"  # ideographic (kanji) — JP Core primary disp
 
 def run(cohort: Cohort, country: str) -> list[EvalCheck]:
     """7-check JP Core narrow-gate compliance axis. No-op on non-JP cohorts."""
-    if _detect_country_from_cohort(cohort, country) != "JP":
+    if not country_profile(_detect_country_from_cohort(cohort, country)).uses("jp_core"):
         return []
     patients = list(cohort.ndjson(country, "Patient", skip_malformed=True))
     encounters = list(cohort.ndjson(country, "Encounter", skip_malformed=True))

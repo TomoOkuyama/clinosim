@@ -17,17 +17,14 @@ import hashlib
 from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, NamedTuple
 
 import numpy as np
 
 from clinosim.age_bands import age_in_years, lookup_age_band
-from clinosim.countries import country_slot
+from clinosim.countries import optional_country_yaml
 from clinosim.country_profile import country_profile
-from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import get_attr_or_key as _get
-from clinosim.modules._shared import is_jp, is_us
 from clinosim.modules._shared import set_attr_or_key as _set
 
 # ---------------------------------------------------------------------------
@@ -179,20 +176,12 @@ def _snap_dose_date_to_well_child(dob: date, d_min: int, d_max: int, pid: str) -
     return date.fromordinal(anchor_target)
 
 
-_HERE = Path(__file__).resolve().parent
-_LOCALE = _HERE.parents[1] / "locale"
-
-
 @lru_cache(maxsize=2)
 def load_schedule(country: str) -> dict:
-    """Load the immunization schedule for ``country``. Returns ``{}`` for
-    unsupported countries (only US/JP data exists) rather than silently
-    falling back to US data (locale-loader unsupported-country contract,
-    2026-07-02 grand design review)."""
-    if not (is_us(country) or is_jp(country)):
-        return {}
-    key = country_slot(country)
-    vaccines = (load_data_yaml(_LOCALE / key / "immunization_schedule.yaml") or {}).get("vaccines", {})
+    """Load the immunization schedule for ``country``. Returns ``{}`` for a
+    country without the file or without a profile, rather than silently
+    falling back to US data."""
+    vaccines = optional_country_yaml(country, "immunization_schedule.yaml").get("vaccines", {})
     _check_programs(vaccines)
     return vaccines
 
@@ -232,10 +221,7 @@ def vaccine_program(country: str, cvx: str, age_years: int | None) -> str:
 @lru_cache(maxsize=2)
 def _administration_sites(country: str) -> dict[str, list[dict]]:
     """Route key -> age-banded SNOMED sites of ``country``'s schedule (Issue #3005)."""
-    if not (is_us(country) or is_jp(country)):
-        return {}
-    key = country_slot(country)
-    return (load_data_yaml(_LOCALE / key / "immunization_schedule.yaml") or {}).get("administration_sites", {}) or {}
+    return optional_country_yaml(country, "immunization_schedule.yaml").get("administration_sites", {}) or {}
 
 
 @dataclass(frozen=True)
