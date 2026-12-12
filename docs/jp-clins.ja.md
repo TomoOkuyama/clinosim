@@ -19,7 +19,7 @@ StructureDefinition canonical URL は v1.12.0 (2026-02-16) baseline
 `--country JP` と JP データセットプリセット (`jp-100` / `jp-1000`) は、
 JP-CLINS の検体検査コーディング (eCS StructureDefinition と JLAC10 17 桁
 の CoreLabo / InfectionLabo CodeSystem) を、公式 FHIR パッケージから実行時
-に読み込みます。パッケージは jpfhir.jp が CC0-1.0 で公開しています。
+に読み込みます。パッケージは jpfhir.jp が公開しています (clinosim が記録したライセンス上の事実と、再配布しない理由は[用語体系の取得と更新](getting-started/terminologies.ja.md)にあります)。
 リポジトリにも PyPI パッケージにも **同梱されていない** ので、利用者自身で
 一度導入してください。
 
@@ -27,34 +27,15 @@ JP-CLINS の検体検査コーディング (eCS StructureDefinition と JLAC10 1
 clinosim terminology fetch --country jp
 ```
 
-このコマンドは下の 2 つのパッケージをダウンロードし、各ダウンロードの SHA256 と
+このコマンドは 2 つのパッケージ (JP-CLINS と jpfhir-terminology) をダウンロードし、各ダウンロードの SHA256 と
 `package.json` のバージョンを検証して、clinosim のキャッシュ
 (`$CLINOSIM_TERMINOLOGY_DIR`、無ければユーザーのキャッシュディレクトリ。
 `clinosim terminology status --country jp` で確認できます) に導入します。
 これだけで十分で、JP 実行はそこから見つけます。Java も `fhir` CLI も使いません。
 
-| パッケージ | バージョン | ダウンロード | SHA256 |
-|---|---|---|---|
-| `clinical-information-sharing` (JP-CLINS) | 1.13.0 | <https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz> | `37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc` |
-| `jpfhir-terminology` | 2.2606.0 | <https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz> | `831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff` |
+どのパッケージのどのバージョンが、どこに入っているかは `clinosim terminology status --country jp` で確認できます。各パッケージの URL・バージョン・SHA256 は `clinosim/codes/sources.yaml` にだけ書かれ、より新しい版を名指しする clinosim のリリースが出たら、取得コマンドをもう一度実行すれば取り込めます。オフラインでの使い方、キャッシュの場所、環境変数、更新は[用語体系の取得と更新](getting-started/terminologies.ja.md)にあります。
 
-pin しているのはチャンネル URL (`igv1`) ではなくバージョン付き URL
-(`igv1.13.0`) です。2026-12-12 時点で両者は 1.13.0 の異なる tarball を配信して
-おり、チャンネルは動き得ます。チャンネル URL の tarball はフォールバックとして
-受け付けます (その SHA256 も manifest にあります)。URL・バージョン・SHA256 の
-pin は `clinosim/codes/sources.yaml` にだけあり、CI とリリース済み JP データセット
-が使うものです。同じバージョンならリリース済み JP プリセットと同じバイト列が
-得られます。
-
-ネットワークが無い場合は、パッケージファイルのディレクトリ
-(`CLINOSIM_JP_CLINS_PKG_DIR`) か `fhir` CLI キャッシュ
-(`~/.fhir/packages/<id>#<version>/package/`) も使えます。探索順は
-`docs/design-guides/terminology-sources-spec.md` の第 4 節にあります。
-
-パッケージが無いと JP 実行はエラー終了します。`--allow-legacy` /
-`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` はテストハーネス用の逃げ道に限られ
-(JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力します)、データ生成には使わ
-ないでください。
+パッケージが無いと JP 実行は、取得コマンドを示すエラーで終了します。`--allow-legacy` / `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` はテストハーネス用の逃げ道に限られ (JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力します)、データ生成には使わないでください。
 
 ## スコープ
 

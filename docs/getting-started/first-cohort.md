@@ -10,14 +10,14 @@ clinosim simulate --country JP --population 100 --seed 42 \
   --output ./out-jp --format fhir-r4
 ```
 
-`--country JP` requires the JP-CLINS FHIR package (see [Installation](installation.md)); without it the run exits with an error unless you pass `--allow-legacy`.
+`--country JP` requires the JP-CLINS FHIR packages: run `clinosim terminology fetch --country jp` once ([Terminologies: obtaining and updating](terminologies.md)); without them the run exits with an error that names this command.
 
-Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation.ndjson` will contain a PT-INR entry like the one below (abridged; `identifier`, `category`, `encounter`, `performer`, `specimen` etc. omitted). This excerpt was produced with `--allow-legacy`, so the lab code is the legacy 5-digit JLAC10 OID; with the JP-CLINS package installed the JLAC10 coding is the 17-digit JP-CLINS CoreLabo code instead.
+Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation.ndjson` will contain a PT-INR entry like the one below (abridged; `identifier`, `category`, `encounter`, `performer`, `specimen` etc. omitted). The excerpt is from a JP run with the JP-CLINS packages installed (a population of 400 with seed 42 over the same window), so the lab code is the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system.
 
 ```json
 {
   "resourceType": "Observation",
-  "id": "lab-45136ca9d209",
+  "id": "lab-eb7e12ecc27c",
   "meta": { "profile": [
     "http://jpfhir.jp/fhir/core/StructureDefinition/JP_Observation_LabResult",
     "http://jpfhir.jp/fhir/core/StructureDefinition/JP_Observation_Common",
@@ -25,29 +25,31 @@ Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation
   ]},
   "status": "final",
   "code": {"coding": [
-    { "system": "urn:oid:1.2.392.200119.4.1005", "code": "2B030",
-      "display": "プロトロンビン時間" },
+    { "system": "http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS",
+      "code": "2B030000002299857", "display": "PT-INR" },
     { "system": "http://loinc.org", "code": "6301-6",
-      "display": "INR in Platelet poor plasma by Coagulation assay" }
-  ], "text": "プロトロンビン時間"},
-  "subject": {"reference": "Patient/pt-cbdea7ced336"},
-  "effectiveDateTime": "2026-03-14T10:39:00+09:00",
-  "valueQuantity": {"value": 2.6, "unit": "{INR}",
+      "display": "INR in Platelet poor plasma by Coagulation assay" },
+    { "system": "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_LocalCode_CS",
+      "code": "PT_INR", "display": "プロトロンビン時間(PT-INR)" }
+  ], "text": "プロトロンビン時間(PT-INR)"},
+  "subject": {"reference": "Patient/pt-d8b0f7995853"},
+  "effectiveDateTime": "2026-02-16T10:39:36+09:00",
+  "valueQuantity": {"value": 2.2, "unit": "{INR}",
     "system": "http://unitsofmeasure.org", "code": "{INR}"},
   "referenceRange": [{
-    "low": {"value": 0.85, "unit": "{INR}"}, "high": {"value": 1.15, "unit": "{INR}"},
-    "text": "一般基準値（非ワーファリン服用）"
+    "low": {"value": 1.6, "unit": "{INR}"}, "high": {"value": 2.6, "unit": "{INR}"},
+    "text": "治療域（ワルファリン、70歳以上）"
   }],
   "interpretation": [{"coding": [{
     "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
-    "code": "H"
+    "code": "N"
   }]}]
 }
 ```
 
 ## Why this matters
 
-Notice: the INR value `2.6` was not sampled from a "PT-INR normal range". The physiology engine detected warfarin from the chronic-medication list and placed this patient around the 2.0 – 3.0 therapeutic band (target centre 2.5). The reference range is the general (non-warfarin) range from the locale's reference-range table, so the value is flagged `H` against it.
+Notice: the INR value `2.2` was not sampled from a "PT-INR normal range". The physiology engine detected warfarin from the chronic-medication list and placed this patient inside the 2.0 – 3.0 therapeutic band, and the reference range is the warfarin therapeutic range for the patient's age group, so the value is flagged `N`.
 
 - Change the seed → a different but still-therapeutic value.
 - Remove the warfarin → a normal (~1.0) INR next run.

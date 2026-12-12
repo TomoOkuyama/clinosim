@@ -26,7 +26,7 @@ Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using th
 Japan-specific features:
 
 - **JP Core FHIR profiles** declared on the resource types that have a JP Core profile (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner / ...).
-- **JLAC10** laboratory codes with **LOINC** dual coding. This release preset is built without the JP-CLINS package, so the JLAC10 codings are the **legacy 5-digit OIDs**, not JP-CLINS eCS codings (see [Preprocessing in the datasheet](../../docs/reference/datasheet.md#preprocessing-cleaning-and-labelling)). For this reason `clinosim eval -d` on this build reports 0 of {d['labn']} laboratory Observations on the JP-CLINS laboratory axis, while the JP Core axis passes.
+- **JLAC10** laboratory codes with **LOINC** dual coding. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies), the JP-CLINS local code and LOINC. `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (425 of 425 in `jp-100` at the time of writing). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
 - **YJ** drug codes (MEDIS-DC 医薬品HOTコードマスター extract).
 - Japanese names and addresses, with kanji (IDE) and kana (SYL) name variants in `family + given` order.
 - 保険者番号 / 被保険者番号 in FHIR `Coverage` (`--jp-insurance`, on by default for JP).
@@ -101,13 +101,13 @@ clinosim dataset build jp-100 --output ./jp-100      # about 10 s on the develop
 
 The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Each tagged release attaches `clinosim-dataset-jp-100-v<VERSION>.tar.gz` to its [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases).
 
-The released JP presets are built without the JP-CLINS package and with `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`. To rebuild one on a machine without the package, set the same variable:
+The JP presets need the JP-CLINS packages, which are not bundled. Fetch them once ([Terminologies: obtaining and updating](../../docs/getting-started/terminologies.md)):
 
 ```bash
-CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100 --output ./jp-100
+clinosim terminology fetch --country jp
 ```
 
-Without the variable (and without the package) the build stops with an error; with the package installed the output differs from the release.
+Without them the build stops with an error that names this command.
 
 ## Terminology in the data
 

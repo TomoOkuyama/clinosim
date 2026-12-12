@@ -12,7 +12,7 @@ clinosim dataset list                                    # プリセット一覧
 clinosim dataset build jp-100 --output ./jp-100          # ~30 秒
 ```
 
-JP プリセットには JP-CLINS FHIR パッケージが必要で、利用者自身で導入する (同梱されていない) — [インストール](installation.ja.md) と [JP-CLINS](../jp-clins.ja.md) 参照。
+JP プリセットには、同梱されていない JP-CLINS FHIR パッケージが必要です。`clinosim terminology fetch --country jp` で一度だけ取得してください ([用語体系の取得と更新](terminologies.ja.md))。
 
 出力レイアウト:
 
