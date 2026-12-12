@@ -68,9 +68,9 @@ template Stage 2 narrative pass を自動実行するので
 | `--version-id ID` | provider 名 | Narrative バージョンディレクトリ名 |
 | `--tasks LIST` | 登録済の全文書種 | カンマ区切りの文書種フィルタ (registry の `type_key` 値。例: `admission_hp,discharge_summary,operative_note,procedure_note,death_certificate`) |
 | `--country CODE` | 自動検出 | Country code (display 言語)。省略時は `cif/metadata.json` から読む。CIF metadata と矛盾する明示値は fail-loud。 |
-| `--set-current / --no-set-current` | provider 依存 | `current_version.txt` を更新。Default: `--provider template` では yes、LLM provider (bedrock/ollama/mock) では no (M-3 / N-chain: 試験 run が production export を silent に上書きしない)、`--patient-filter` 指定時はどの provider でも常に no (chain 1b adv-1 I-1)。明示指定は常に勝つ。 |
+| `--set-current / --no-set-current` | provider 依存 | `current_version.txt` を更新。Default: `--provider template` では yes、LLM provider (bedrock/ollama/mock) では no (試験 run が production export を知らないうちに上書きしないため)、`--patient-filter` 指定時はどの provider でも常に no (一部の患者だけの run を現行版にしないため)。明示指定は常に勝つ。 |
 | `--seed N` | `42` | 決定性のための RNG seed |
-| `--patient-filter REGEX` | (未設定) | 患者ファイル stem / `patient_id` に対する正規表現 — マッチする患者のみ narrate (remote per-patient iteration、chain 1b T3)。フィルタは version manifest に記録。 |
+| `--patient-filter REGEX` | (未設定) | 患者ファイル stem / `patient_id` に対する正規表現 — マッチする患者のみ narrate (リモートで患者ごとに繰り返し実行する用途)。フィルタは version manifest に記録。 |
 | `--merge-into-version` | off | `--patient-filter` 併用時: 既に文書がある version ディレクトリへの書き込みを許可 (iterate-one-patient loop)。指定なしでは非空 version への filtered write は拒否。 |
 | `--concurrency N` | `1` | narrate worker thread 数。値を上げると batching LLM backend (vLLM continuous batching 等) が N 個の in-flight `generate()` 呼を吸収 — サーバの `--max-num-seqs` またはその一部に合わせる。thread-safe provider (Ollama / vLLM / Mock) 必須。 |
 
@@ -113,12 +113,12 @@ narrative version が与える) から emit。
 ## `clinosim test-disease [DISEASE_ID]`
 
 特定入院疾患の forced シナリオ生成 (デバッグ / golden fixture /
-AD-66 patient-profile bootstrap)。`DISEASE_ID` は
+患者 profile からの起動)。`DISEASE_ID` は
 `--patient-profile` 指定時は任意。
 
 | Option | Default | 説明 |
 | --- | --- | --- |
-| `--patient-profile NAME` | (未設定) | 患者 profile fixture 名またはパス (AD-66); CLI 引数は profile field を上書きし stderr `WARN` を出す |
+| `--patient-profile NAME` | (未設定) | 患者 profile fixture 名またはパス; CLI 引数は profile field を上書きし stderr `WARN` を出す |
 | `-n, --count N` | 3 (または profile count) | 患者数 |
 | `--severity LEVEL` | (YAML から) | severity 強制: `mild` / `moderate` / `severe` |
 | `--archetype NAME` | (YAML から) | archetype 名強制 |
