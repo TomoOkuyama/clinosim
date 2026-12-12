@@ -1,3 +1,15 @@
+# What it is: How the end of a US hospital stay is coded: the standard HL7 discharge destination
+#   (home, expired, skilled nursing facility and so on) for every encounter class.
+# Affects: The dischargeDisposition field of generated US FHIR encounters.
+# Read by: clinosim/modules/output/fhir_r4/encounters/encounter.py and
+#   clinosim/modules/encounter/discharge_outcome.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The shape of this table is
+#   explained in locale/jp/code_mapping_discharge_disposition.yaml.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO) discharge-disposition value set (as stated in metadata.source).
+# Terms: HL7 = health standards body. THO = HL7 Terminology. Disposition = where the patient went
+#   after the stay. See docs/reference/glossary.md.
+
 # Encounter.hospitalization.dischargeDisposition coding — United States
 # (Issue #3150): the HL7 discharge-disposition code of the destination
 # (home / exp / snf / psy / other-hcf) for every encounter class. See

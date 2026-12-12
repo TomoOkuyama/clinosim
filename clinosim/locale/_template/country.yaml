@@ -1,3 +1,20 @@
+# What it is: A template for the country profile of a new country: its two-letter code and the few
+#   settings that differ from the root defaults (language, time zone, code systems, FHIR profiles,
+#   features, formats, implementations).
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it switches on that country's
+#   language, codes, profiles and formats.
+# Read by: clinosim/country_profile.py (CountryProfile) once the file has been copied to
+#   locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to
+#   clinosim/locale/<cc>/country.yaml and keep only the values that differ from
+#   clinosim/locale/_root/country.yaml; every code system, profile and implementation named must
+#   exist or loading fails.
+# Units: timezone is an offset from UTC (hours and minutes). Other values are names and flags.
+# Source: Placeholder; set by the person adding the country.
+# Terms: FHIR = the HL7 health-data exchange standard. Code system = a coded vocabulary such as
+#   LOINC or ICD-10. See docs/reference/glossary.md.
+
 # Country profile template (Issue #3140; docs/design-guides/country-profile-spec.md §3).
 #
 # Copy to clinosim/locale/<cc>/country.yaml and keep only the values that

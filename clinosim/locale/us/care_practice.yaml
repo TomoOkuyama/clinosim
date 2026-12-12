@@ -1,3 +1,22 @@
+# What it is: US hospital-practice settings for inpatient care: how stable a patient must be to be
+#   discharged, how many go to a nursing facility, how long before urgent surgery, and how long a
+#   rehabilitation session lasts.
+# Affects: The length of generated inpatient stays, where patients go after discharge, the timing of
+#   surgery and the length of rehabilitation sessions.
+# Read by: clinosim/locale/loader.py (load_care_practice, CarePractice model), used by
+#   clinosim/simulator/discharge_gate.py and clinosim/modules/procedure/engine.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The keys are fixed by the
+#   CarePractice model; an unknown or misspelt key stops loading. Compare
+#   locale/jp/care_practice.yaml for the same keys.
+# Units: The discharge criteria are fractions or scores of body-state variables (see the comments).
+#   Rates are probabilities (0.0 to 1.0). Times in hours (time_to_surgery_hours) and minutes
+#   (rehab_session_minutes).
+# Source: Tuned for this simulator; the nursing-facility discharge shares come from published US
+#   hospital statistics named in the comments (for example HCUP Statistical Brief 205).
+# Terms: Discharge gate = the check that a patient is stable enough to leave. Barthel index = a
+#   score of daily-living ability (0 to 100). HCUP = US Healthcare Cost and Utilization Project. See
+#   docs/reference/glossary.md.
+
 # Inpatient care-practice parameters — United States (Issue #3142).
 # Read by clinosim.locale.loader.load_care_practice (CarePractice model,
 # extra="forbid"). Moved verbatim from Python constants (discharge gate,

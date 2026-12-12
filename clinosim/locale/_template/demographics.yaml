@@ -1,13 +1,33 @@
-# Demographics template — same schema as clinosim/locale/us/demographics.yaml
-# and clinosim/locale/jp/demographics.yaml (read by
-# clinosim/locale/loaders/demographics.py). Every key below is consumed by
-# the loader or the population engine; see the us/jp files for the complete,
-# commented examples of each block.
+# What it is: A template for the population data of a new country: age and sex mix, blood types,
+#   body measures, how common each chronic disease is by age, new-case rates, lifestyle, care
+#   seeking and insurance mix.
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it decides who the simulated people
+#   are (ages, diseases, habits) and how many seek care.
+# Read by: clinosim/locale/loaders/ (the loader named in the matching locale/us file) once the file
+#   has been copied to locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md. All distributions must be non-negative with a positive sum (checked at
+#   load); delete an optional block you cannot source and the engine uses its documented fallback.
+# Units: Shares and prevalences are fractions (0.0 to 1.0); ages in years; incidence per 100,000 per
+#   year; height in cm; household size in people. The template holds placeholders only.
+# Source: Placeholder; the real file takes its data from the national census, health surveys and
+#   disease surveillance (see the notes).
+# Terms: Prevalence = share of people with a condition. Incidence = new cases per year. ICD-10 =
+#   diagnosis code system. See docs/reference/glossary.md.
 #
-# Sources: national census, health surveys and disease surveillance.
-# All distributions must be non-negative with sum > 0 (validated at load).
-# Replace every __TODO__ with data for the locale; delete optional blocks
-# you cannot source (the engine then uses its documented fallbacks).
+# Notes:
+#   Demographics template — same schema as clinosim/locale/us/demographics.yaml
+#   and clinosim/locale/jp/demographics.yaml (read by
+#   clinosim/locale/loaders/demographics.py). Every key below is consumed by
+#   the loader or the population engine; see the us/jp files for the complete,
+#   commented examples of each block.
+#
+#   Sources: national census, health surveys and disease surveillance.
+#   All distributions must be non-negative with sum > 0 (validated at load).
+#   Replace every __TODO__ with data for the locale; delete optional blocks
+#   you cannot source (the engine then uses its documented fallbacks).
 
 average_household_size: __TODO__            # e.g. 2.5
 

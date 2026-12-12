@@ -1,12 +1,29 @@
-# Regional address template.
+# What it is: A template for the address data of a new country: regions with a sampling weight and
+#   postal-code prefix, and a pool of cities with postal codes.
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it sets the addresses and postal
+#   codes of generated people of that country.
+# Read by: clinosim/locale/loaders/ (the loader named in the matching locale/us file) once the file
+#   has been copied to locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md. Weights should come from the real population distribution.
+# Units: weight: relative share (only ratios matter). Postal codes are text.
+# Source: Placeholder; the real file takes its data from the national postal service or statistics
+#   bureau (as noted below).
+# Terms: Region = a first-level area of the country. Weight = relative frequency. See
+#   docs/reference/glossary.md.
 #
-# Structure:
+# Notes:
+#   Regional address template.
+#
+#   Structure:
 #   regions:           list of {name, weight, postal_code_prefix}
 #   city_pool:         list of {name, region, postal_code}
 #
-# `weight` drives frequency of sampling. Prefer weights from actual population
-# distribution — do not fabricate.
-# Sources: national postal service / statistics bureau.
+#   `weight` drives frequency of sampling. Prefer weights from actual population
+#   distribution — do not fabricate.
+#   Sources: national postal service / statistics bureau.
 
 regions:
   - {name: "__TODO_region_1__", weight: 100, postal_code_prefix: "00"}

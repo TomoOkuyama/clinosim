@@ -1,3 +1,23 @@
+# What it is: How the answers on the Japanese annual health-checkup questionnaire (taking
+#   blood-pressure, blood-sugar or lipid drugs, past stroke, heart disease or kidney failure,
+#   smoking) are worked out from the simulated patient record.
+# Affects: The questionnaire results written into generated health-checkup reports (FHIR
+#   Observations of the JP eCheckup profile).
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/labs/checkup_questionnaire.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each item has an item code and
+#   an answer system; source says how the answer is derived (from medication drug classes, from
+#   chronic conditions by ICD-10 prefix, or from smoking status). The code values come from the
+#   national item list; do not change them without that list.
+# Units: n/a (the item codes are identifiers, not quantities).
+# Source: MHLW (Ministry of Health, Labour and Welfare) electronic standard format, appendix 2 of
+#   the specific health checkup item information, version 4; the standard questionnaire of the 2024
+#   programme; JP-eCheckup General v1.7.0 (as listed in the notes below).
+# Terms: eCheckup = the Japanese electronic health-checkup report standard. 特定健診 = specific health
+#   checkup. 問診 = interview questionnaire. OID = object identifier of a code list. ICD-10 prefix =
+#   the first letters of a diagnosis code, covering all its sub-codes. See
+#   docs/reference/glossary.md.
+
 # Health-checkup questionnaire answers derived from the patient record
 # (Issue #3163): the questionnaire section of the health-checkup report
 # (JP_Composition_eCheckupGeneral 0xxx2 問診結果セクション) references one

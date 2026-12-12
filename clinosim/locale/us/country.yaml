@@ -1,3 +1,19 @@
+# What it is: The US country profile: which code systems are used for labs, diagnoses, drugs and
+#   procedures, which FHIR profiles apply and which features are on. Only the differences from the
+#   root defaults are stored.
+# Affects: Many United States specific choices in the output: codes, FHIR profiles, formats and
+#   which optional features run.
+# Read by: clinosim/country_profile.py (CountryProfile) when the country is US; the base values come
+#   from clinosim/locale/_root/country.yaml.
+# How to edit: Text edit only; keep the YAML structure and quoting. Only values that differ from the
+#   root file are stored here; maps merge key by key, lists and scalars replace. A key that the root
+#   file does not declare is rejected at load time.
+# Units: n/a (names and flags only).
+# Source: Modelling choice of this simulator; the code systems follow US standards (LOINC,
+#   ICD-10-CM, RxNorm, CPT).
+# Terms: FHIR = the HL7 health-data exchange standard. US Core = the US FHIR profile set. See
+#   docs/reference/glossary.md.
+
 # Country profile — United States (Issue #3140). Overrides of
 # clinosim/locale/_root/country.yaml only.
 metadata:

@@ -1,3 +1,16 @@
+# What it is: A table that gives the JLAC10 analyte code of a microbiology culture test for each
+#   specimen type (blood, urine, sputum, wound). All four use the same code.
+# Affects: The test code on generated Japanese microbiology culture results.
+# Read by: clinosim/modules/output/fhir_r4/labs/microbiology.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. JLAC10 has one generic
+#   culture-and-identification code (6B010); the specimen is stated separately in the FHIR Specimen
+#   resource, so do not add per-specimen codes here.
+# Units: n/a (no numeric values).
+# Source: JLAC10 master list v137 (2026-06) of the Japanese Society of Laboratory Medicine, as
+#   quoted in the notes.
+# Terms: Specimen = the sample tested. Culture = growing microorganisms from a sample. JLAC10 =
+#   Japanese lab code system. See docs/reference/glossary.md.
+
 # Internal specimen key → JLAC10 analyte code (分析物コード) mapping for
 # microbiology culture tests.
 #
@@ -5,7 +18,7 @@
 #   日本臨床検査医学会 (JSLM) 検査項目コード委員会
 #   "JLAC10コード表_臨床検査" v137 (2026-06): https://www.jslm.org/committees/code/
 #   (137jlac10_1.xlsx, sheet「分析物コード」)
-# Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code (AD-57).
+# Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code.
 #
 # NOTE: unlike code_mapping_lab.yaml, all four specimens share the same code.
 # JLAC10 category 6B (微生物学的検査/培養同定検査) has a single generic analyte

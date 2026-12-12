@@ -1,4 +1,15 @@
-# US formatting rules
+# What it is: How dates, times, names and measurement units are written for the US (MM/dd/yyyy,
+#   12-hour clock, given name first, Celsius, kg, cm, mmHg).
+# Affects: The formatting of dates, times, names and units in generated US text.
+# Read by: clinosim/locale/_io.py and clinosim/locale/loaders/demographics.py (load_formatting).
+# How to edit: Text edit only; keep the YAML structure and quoting. Date patterns use the Java-style
+#   letters shown in the examples beside each value.
+# Units: No quantities; the unit settings name the unit used (C, kg, cm, mmHg).
+# Source: Modelling choice of this simulator following US conventions.
+# Terms: Locale = a country plus its language and conventions. See docs/reference/glossary.md.
+#
+# Notes:
+#   US formatting rules
 
 date_format: "MM/dd/yyyy"           # 06/15/2024
 time_format: "12h"                  # 2:30 PM

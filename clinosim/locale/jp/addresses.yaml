@@ -1,5 +1,22 @@
-# Japan address data — Tokyo metropolitan area (bedroom communities)
-# Source: 総務省住所マスター、日本郵便郵便番号データ
+# What it is: Japanese addresses for simulated people: a list of cities and wards (Tokyo and
+#   surrounding commuter towns) with their postal codes and a sampling weight, plus street, town and
+#   apartment-name pieces.
+# Affects: The address and postal code of every generated Japanese patient.
+# Read by: clinosim/locale/loaders/demographics.py and clinosim/locale/patterns.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each city entry lists real
+#   postal codes of that city; a higher weight means more people live there. Keep ZIP codes in the
+#   NNN-NNNN form.
+# Units: weight: relative share (only the ratios matter). apartment_probability: probability per
+#   address (0.0 to 1.0). ZIP codes are text, not numbers.
+# Source: Japan Ministry of Internal Affairs and Communications address master and Japan Post postal
+#   code data (as stated in the first line below); the weights are modelling choices of this
+#   simulator.
+# Terms: ZIP = postal code. Prefecture (都道府県) = the first-level region of Japan. Ward (区) = a
+#   district of a large city. See docs/reference/glossary.md.
+#
+# Notes:
+#   Japan address data — Tokyo metropolitan area (bedroom communities)
+#   Source: 総務省住所マスター、日本郵便郵便番号データ
 
 state: "東京都"  # default prefecture
 country: "JP"

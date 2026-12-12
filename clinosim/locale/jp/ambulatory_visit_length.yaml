@@ -1,22 +1,37 @@
-# Ambulatory (outpatient) encounter length by visit_type — Issue #927.
+# What it is: How long an outpatient visit lasts in Japan for each kind of visit (routine follow-up,
+#   new patient, health check and so on), given as a shortest, most likely and longest duration.
+# Affects: The start and end times (length) of generated outpatient encounters.
+# Read by: clinosim/locale/loaders/fhir_identity.py (ambulatory visit length), used by the encounter
+#   generator.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each visit type needs min, mode
+#   and max with min <= mode <= max. A visit type that is not listed uses the default block.
+# Units: min, mode and max are minutes.
+# Source: Modelling choice of this simulator, informed by the Japanese fee schedule (MHLW medical
+#   fee table A000 and A001) and the 2020 Patient Survey, as named in the notes.
+# Terms: Triangular distribution = a length drawn between min and max, most often near mode. Visit
+#   type = the kind of outpatient visit. 再診 = return visit; 初診 = first visit; 特定健診 = the national
+#   annual health check for adults aged 40 to 74. See docs/reference/glossary.md.
 #
-# Distribution shape: triangular(min, mode, max), sampled once per
-# encounter with the sample rounded to an integer minute and clamped
-# to at least 1 min. Rationale for triangular over uniform: real
-# outpatient visits cluster around a modal duration, not a flat
-# plateau (Issue #927 showed the pre-fix flat `randint(15, 45)` was
-# missing the 5-10 min return-visit peak that dominates JP primary
-# care).
+# Notes:
+#   Ambulatory (outpatient) encounter length by visit_type — Issue #927.
 #
-# References:
+#   Distribution shape: triangular(min, mode, max), sampled once per
+#   encounter with the sample rounded to an integer minute and clamped
+#   to at least 1 min. Rationale for triangular over uniform: real
+#   outpatient visits cluster around a modal duration, not a flat
+#   plateau (Issue #927 showed the pre-fix flat `randint(15, 45)` was
+#   missing the 5-10 min return-visit peak that dominates JP primary
+#   care).
+#
+#   References:
 #   - 厚生労働省 医科診療報酬点数表 A000 初診料 / A001 再診料
 #   - 患者調査 (Patient Survey) 2020 — outpatient volume by visit purpose
 #   - 特定疾患療養管理料 (chronic-disease management fee) typical slot
 #
-# 再診 (return-visit) short follow-up is the modal JP primary-care
-# outpatient encounter (5-10 min for stable HTN / DL / DM review).
-# 初診 (new-patient consultation) and 特定健診 (annual health
-# screening) intakes take longer (20-45 min).
+#   再診 (return-visit) short follow-up is the modal JP primary-care
+#   outpatient encounter (5-10 min for stable HTN / DL / DM review).
+#   初診 (new-patient consultation) and 特定健診 (annual health
+#   screening) intakes take longer (20-45 min).
 
 visit_types:
   chronic_followup:      # 再診 — 慢性疾患フォローアップ (stable HTN/DM/HL review)

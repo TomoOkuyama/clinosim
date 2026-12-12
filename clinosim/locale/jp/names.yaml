@@ -1,7 +1,22 @@
-# Japanese name data — weighted by population frequency
-# Surnames: Census/NTT phone directory frequency (top ~500, covers ~55% of population)
-# Given names: Population-weighted across Showa/Heisei/Reiwa eras (top ~200 per sex, covers ~50%+)
-# Weights are proportional to actual frequency in thousands (higher = more common)
+# What it is: Lists of Japanese family names and given names (kanji with katakana reading) with
+#   weights that follow how common each name is.
+# Affects: The names of every generated Japanese person.
+# Read by: clinosim/locale/loaders/demographics.py, used by clinosim/modules/population/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each entry needs kanji, kana
+#   (katakana reading) and a weight; a higher weight is drawn more often. Add a name by adding one
+#   line.
+# Units: weight is a relative frequency in thousands of people (only ratios matter).
+# Source: Population frequency of Japanese surnames (census and telephone-directory based, top about
+#   500, about 55 % of the population) and given names (top about 200 per sex across eras), as
+#   stated in the notes.
+# Terms: Kanji = Chinese characters used in Japanese names. Katakana = the Japanese phonetic script.
+#   See docs/reference/glossary.md.
+#
+# Notes:
+#   Japanese name data — weighted by population frequency
+#   Surnames: Census/NTT phone directory frequency (top ~500, covers ~55% of population)
+#   Given names: Population-weighted across Showa/Heisei/Reiwa eras (top ~200 per sex, covers ~50%+)
+#   Weights are proportional to actual frequency in thousands (higher = more common)
 
 surnames:
   # --- Rank 1-10 ---

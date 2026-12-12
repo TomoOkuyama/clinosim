@@ -1,5 +1,19 @@
-# Internal lab name → LOINC code mapping
-# Source: LOINC (Regenstrief Institute)
+# What it is: A table that turns the simulator's lab test names (CRP, WBC, Hb and so on) into LOINC
+#   codes, the international standard for lab tests.
+# Affects: The test code on every generated US lab result and order.
+# Read by: clinosim/locale/loaders/demographics.py, used by
+#   clinosim/modules/output/fhir_r4/labs/coding_strategy.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal lab name, value =
+#   LOINC code in quotes. Take codes only from LOINC; never invent one.
+# Units: n/a (no numeric values).
+# Source: LOINC (Regenstrief Institute) (as stated in the first lines below).
+# Terms: LOINC = Logical Observation Identifiers Names and Codes. CRP = C-reactive protein; WBC =
+#   white blood cells; ANC = absolute neutrophil count; Hb = haemoglobin; Hct = haematocrit; Plt =
+#   platelets. See docs/reference/glossary.md.
+#
+# Notes:
+#   Internal lab name → LOINC code mapping
+#   Source: LOINC (Regenstrief Institute)
 
 metadata:
   kind: country-mapping
@@ -50,7 +64,7 @@ TG: "2571-8"
 TC: "2093-3"
 TSH: "3016-3"
 ESR: "4537-7"
-# C5-01 residual (session 43 cycle 5): add missing analyte name variants
+# C5-01 residual : add missing analyte name variants
 # and additional labs that CIF orders emit under these display names.
 # All LOINC codes verified against NLM Clinical Table Search Service
 # (clinicaltables.nlm.nih.gov) v3 LOINC API.

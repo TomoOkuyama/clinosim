@@ -1,3 +1,17 @@
+# What it is: The days on which Japanese clinics are closed (Sundays, national holidays, 29 December
+#   to 3 January), with the list of national holidays per year.
+# Affects: The dates of generated scheduled outpatient visits; they are never placed on a closed day
+#   (emergency visits are not affected).
+# Read by: clinosim/locale/clinic_calendar.py and clinosim/locale/loaders/fhir_identity.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Add a new year by adding a list
+#   of "MM-DD" holidays. A year not listed closes only on Sundays and the year-end period.
+# Units: closed_weekdays uses Python weekday numbers (Monday = 0, Sunday = 6). Dates are month-day
+#   text.
+# Source: Cabinet Office of Japan (内閣府) national holiday list syukujitsu.csv, 2000-2027 as
+#   published.
+# Terms: 国民の祝日 = national holidays. 振替休日 = substitute holiday. 年末年始 = the year-end and new-year
+#   closure. ED = emergency department. See docs/reference/glossary.md.
+
 # Clinic calendar — Japan (Issue #3018).
 #
 # Scheduled outpatient visits (chronic follow-up, screening, vaccination,

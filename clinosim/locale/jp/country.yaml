@@ -1,3 +1,19 @@
+# What it is: The Japan country profile: language, time zone, which code systems are used for labs,
+#   diagnoses, drugs and procedures, which FHIR profiles apply, which features are on, and display
+#   formats.
+# Affects: Almost every Japanese-specific choice in the output: codes, profiles, formats,
+#   health-checkup and care-level features and the algorithms used.
+# Read by: clinosim/country_profile.py (CountryProfile) when the country is JP; the base values come
+#   from clinosim/locale/_root/country.yaml.
+# How to edit: Text edit only; keep the YAML structure and quoting. Only values that differ from the
+#   root file are stored here; maps merge key by key, lists and scalars replace. A key that the root
+#   file does not declare is rejected at load time.
+# Units: timezone is an offset from UTC in hours and minutes. Other values are names or flags.
+# Source: Modelling choice of this simulator; the code systems follow the Japanese national
+#   standards (JLAC10, MHLW ICD-10, YJ / HOT drug codes, K-codes).
+# Terms: FHIR = the HL7 health-data exchange standard. JP Core / JP-CLINS / JP eCheckup = Japanese
+#   FHIR profiles. eGFR = estimated kidney filtration. See docs/reference/glossary.md.
+
 # Country profile — Japan (Issue #3140). Overrides of
 # clinosim/locale/_root/country.yaml only.
 metadata:

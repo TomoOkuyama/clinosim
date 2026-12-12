@@ -1,15 +1,33 @@
-# Laboratory reference ranges — Japan (JCCLS共用基準範囲 2022)
-# Source: 日本臨床検査標準協議会（JCCLS）共用基準範囲 2022年版
-# https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf
+# What it is: The normal (reference) ranges of laboratory tests for Japan, by sex where it matters,
+#   together with the unit and the text shown, plus treatment target ranges and checkup ranges.
+# Affects: The reference-range text and abnormal flags on generated Japanese lab results, and the
+#   units in which results are reported.
+# Read by: clinosim/locale/loaders/clinical.py, used by
+#   clinosim/modules/output/hospital_course_extractor.py and the FHIR lab output.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each test has one or more rows;
+#   a row may be limited to one sex with sex: "M" or "F". The unit must match the unit of the
+#   reported result (see reporting_units).
+# Units: low and high are in the unit given on the same row (UCUM unit strings such as mg/dL, g/dL,
+#   /uL, %). reporting_units factor is a dimensionless multiplier from the internal unit.
+# Source: Japan Committee for Clinical Laboratory Standards (JCCLS) common reference ranges 2022
+#   (https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf).
+# Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
+#   notation. JCCLS = Japan Committee for Clinical Laboratory Standards. CRP = C-reactive protein
+#   (inflammation marker). See docs/reference/glossary.md.
 #
-# Format per test:
+# Notes:
+#   Laboratory reference ranges — Japan (JCCLS共用基準範囲 2022)
+#   Source: 日本臨床検査標準協議会（JCCLS）共用基準範囲 2022年版
+#   https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf
+#
+#   Format per test:
 #   low, high: numeric bounds
 #   unit: UCUM unit
 #   text: display text for referenceRange.text
 #   sex: "M" | "F" | null (null = common to both sexes)
 #
-# Tests with sex-specific ranges have multiple entries (list).
-# Tests with a single range have one entry.
+#   Tests with sex-specific ranges have multiple entries (list).
+#   Tests with a single range have one entry.
 
 source_url: "https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf"
 source_name: "JCCLS共用基準範囲2022"

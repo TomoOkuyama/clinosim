@@ -1,7 +1,24 @@
-# JP Practitioner qualification + regulatory-license identifier tables
-# (Issue #962). Emit-only; not consumed anywhere in CIF generation.
+# What it is: The professional licences and board certifications of Japanese health-care staff:
+#   national licence codes per role, specialist-society certificates per department and the format
+#   of licence numbers.
+# Affects: The qualification and licence-number fields of generated Practitioner records in Japanese
+#   output only (nothing else uses it).
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/demographics/practitioner.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Licence numbers are derived from
+#   the staff id by a hash, so they are stable; changing the salt changes all of them.
+# Units: digits = number of digits of a licence number (a count). Codes and the salt are text.
+# Source: Modelling choice of this simulator following the licence categories of the Ministry of
+#   Health, Labour and Welfare; the numbers are synthetic.
+# Terms: 医籍 = the national register of physicians. 学会認定専門医 = a specialist certified by a medical
+#   society. Qualification = a licence or certificate. SHA-256 = a one-way hash function. See
+#   docs/reference/glossary.md.
 #
-# Three sections:
+# Notes:
+#   JP Practitioner qualification + regulatory-license identifier tables
+#   (Issue #962). Emit-only; not consumed anywhere in CIF generation.
+#
+#   Three sections:
 #   1. `qualification_codes` — MHLW national license per staff role
 #      (medical / nursing / allied-health / pharmacy / lab). Emitted to
 #      `Practitioner.qualification[0]`.
@@ -15,22 +32,22 @@
 #      derived from the staff_id via SHA-256 (a pure function of the id,
 #      no random stream is drawn).
 #
-# Source references
-# -----------------
-# * `code_system` (`urn:oid:1.2.392.100495.20.1.75`) — MHLW national
+#   Source references
+#   -----------------
+#   * `code_system` (`urn:oid:1.2.392.100495.20.1.75`) — MHLW national
 #   qualification OID stub (JP-CLINS example). No live JP-CLINS
 #   `MHLW_Qualification` CodeSystem publication yet; this OID mirrors
 #   the sibling MRN example (`urn:oid:1.2.392.100495.20.3.51.1`) used in
 #   `demographics/patient.py`. Codes and displays follow HL7 v3
 #   OccupationCode conventions where they exist.
-# * `license_identifiers[*].system` — JP-CLINS `IdSystem` naming pattern
+#   * `license_identifiers[*].system` — JP-CLINS `IdSystem` naming pattern
 #   `http://jpfhir.jp/fhir/core/IdSystem/JP_Practitioner_<Kind>LicenseNumber`,
 #   mirroring the sibling
 #   `http://jpfhir.jp/fhir/core/IdSystem/insurance-medical-institution-no`
 #   URIs used in `documents/referral_orgs.py` and
 #   `encounters/facility.py`. The physician URI matches the example
 #   quoted in Issue #962 (JP_Practitioner_MedicalLicenseNumber).
-# * `physician_specialty_boards.code` — synthetic string tokens
+#   * `physician_specialty_boards.code` — synthetic string tokens
 #   (`CardiologySpecialist`, etc.) with the Japanese board name in
 #   `display`. Board certifications are issued by 学会 (e.g. 日本循環器学会),
 #   not by MHLW, so we surface them under the same MHLW-qualification

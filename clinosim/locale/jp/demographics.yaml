@@ -1,5 +1,24 @@
-# Japan demographic data for population generation
-# Source: Statistics Bureau of Japan (2020 Census), MHLW National Health Survey
+# What it is: The population profile of Japan used to create simulated people: household size, age
+#   and sex mix, blood types, how common each chronic disease is by age, lifestyle risks,
+#   health-care use and how conditions cluster.
+# Affects: Who the simulated Japanese patients are: their ages, sexes, chronic diseases, habits and
+#   how often they seek care, and so every record built on them.
+# Read by: clinosim/locale/loaders/demographics.py (load_demographics), used by
+#   clinosim/modules/population/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Distributions must be
+#   non-negative with a positive sum (checked at load). Sources are stated per block; add a source
+#   when a value changes.
+# Units: Shares and prevalences are fractions (0.0 to 1.0) or percentages as stated beside each
+#   block; ages in years; average_household_size in people.
+# Source: Statistics Bureau of Japan (2020 Census), MHLW National Health and Nutrition Survey and
+#   Patient Survey 2020; further sources are named in the comments of each block.
+# Terms: Prevalence = the share of people who have a condition at a point in time. Incidence = new
+#   cases per year. Age band = range of ages in years. ICD-10 = diagnosis code system. See
+#   docs/reference/glossary.md.
+#
+# Notes:
+#   Japan demographic data for population generation
+#   Source: Statistics Bureau of Japan (2020 Census), MHLW National Health Survey
 
 average_household_size: 2.3
 
@@ -86,7 +105,7 @@ chronic_prevalence:
   # here. See clinosim/modules/population/README.md
   # "Marginal-preserving prevalence" and "Cohort skew vs sampled population".
   #
-  # RM-7c (session 42): age-stratified finer bands where JP epi data shows
+  # Age-stratified finer bands where JP epi data shows
   # steep elderly increase — MHLW 国民健康・栄養調査 (令和2年) + JCS/JSH
   # guideline reviews.
   I10:      # Hypertension — MHLW 令和2 統計 JP adults 60+ ≈ 60%, 70+ ≈ 68%
@@ -162,7 +181,7 @@ chronic_prevalence:
     "20-39": 0.00015
     "40-59": 0.00020
     "60-99": 0.00015
-  # RM-7b (session 42): 7 JP-common chronic codes added, epi from MHLW
+  # Seven JP-common chronic codes added, epi from MHLW
   # 国民健康・栄養調査 (令和2) + 厚生労働省統計. These are prevalent in
   # JP outpatient EHR problem lists but were absent from the base list.
   E79:      # Hyperuricemia — MHLW: 40+ 8%, 60+ 15% (JP men-dominant)
@@ -311,11 +330,11 @@ chronic_prevalence:
     "25-44": 0.120   # frozen; see comment above
     "45-64": 0.150   # frozen; see comment above
 
-# RM-7e (session 42): JP care-seeking threshold lower than US (30%→20%)
+# JP care-seeking threshold lower than US (30%→20%)
 # reflects JP 健診 culture (mandatory annual company + 特定健診 for 40+).
 # Lower threshold = more conditions get documented in EHR problem lists.
 #
-# Issue #922 (session 91): the flat 0.20 threshold combined with the
+# Issue #922: the flat 0.20 threshold combined with the
 # pediatric well-child + immunization schedule (9.56 enc/patient for age
 # 0-4) let ~100% of children pass the care-seeking gate, over-emitting
 # pediatric patients into the cohort by 3.23× vs MHLW 患者調査 2020 and
@@ -377,7 +396,7 @@ care_seeking:
     "45-64": 0.26
     "65-99": 0.08
 
-# RM-7a (session 42 tune-up): comorbidity_correlations raised from
+# Comorbidity_correlations raised from
 # conservative 1.3-1.8 to JCS/JSH real association values (metabolic
 # syndrome cluster is well-documented at 2.0-2.5x). JP-specific metabolic
 # syndrome dominates the outpatient chronic condition mix.

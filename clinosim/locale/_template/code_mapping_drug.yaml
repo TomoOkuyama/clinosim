@@ -1,5 +1,21 @@
-# Drug code mapping template.
-# Maps internal drug name → national formulary code (RxNorm / YJ / national).
+# What it is: A template for the table that turns the simulator's drug names into the drug codes of
+#   a new country (for example RxNorm in the US, YJ codes in Japan).
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it sets the drug code on generated
+#   medication records.
+# Read by: clinosim/locale/loaders/ (the loader named in the matching locale/us file) once the file
+#   has been copied to locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md. One entry per drug the simulator emits.
+# Units: n/a (no numeric values).
+# Source: Placeholder; the real file takes its codes from the national drug formulary.
+# Terms: Formulary = the official list of drugs. RxNorm = US drug vocabulary. YJ = Japanese drug
+#   code. See docs/reference/glossary.md.
+#
+# Notes:
+#   Drug code mapping template.
+#   Maps internal drug name → national formulary code (RxNorm / YJ / national).
 
 metadata:
   kind: country-mapping

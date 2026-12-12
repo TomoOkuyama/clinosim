@@ -1,4 +1,19 @@
-# Local formatting conventions template.
+# What it is: A template for how dates, times, units and number separators are written in a new
+#   country.
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it sets the date, time and unit
+#   formats in generated text.
+# Read by: clinosim/locale/_io.py and clinosim/locale/loaders/demographics.py (load_formatting) once
+#   the file has been copied to locale/<cc>/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md.
+# Units: No quantities; the unit settings name a unit (C or F, kg or lb, cm or in).
+# Source: Placeholder; the defaults follow ISO 8601.
+# Terms: ISO 8601 = the international date and time notation. See docs/reference/glossary.md.
+#
+# Notes:
+#   Local formatting conventions template.
 
 date_format: "%Y-%m-%d"       # ISO 8601 default; adapt to locale as needed
 time_format: "%H:%M"

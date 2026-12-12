@@ -1,17 +1,34 @@
-# Diagnosis code mapping — Internal chronic/history base code → billable ICD-10-CM (US)
+# What it is: A table that turns the simulator's internal diagnosis codes (often a category such as
+#   I50) into the specific billable ICD-10-CM codes used in the US.
+# Affects: The diagnosis code on every generated US Condition and encounter; codes not in the table
+#   pass through unchanged.
+# Read by: clinosim/locale/loaders/demographics.py, used by the FHIR output
+#   (clinosim/modules/output/fhir_r4/conditions/).
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal code, value =
+#   billable ICD-10-CM code in quotes. Past events that stay in the history map to an "old" or
+#   "personal history" code. Any target code must also exist in clinosim/codes/data/icd-10-cm.yaml.
+# Units: n/a (no numeric values).
+# Source: ICD-10-CM (CMS / NCHS); each target was checked against the NLM Clinical Tables ICD-10-CM
+#   API in 2024, as stated in the notes.
+# Terms: ICD-10-CM = US clinical modification of the WHO ICD-10. Billable = specific enough for
+#   claims. MI = myocardial infarction. COPD = chronic obstructive pulmonary disease. See
+#   docs/reference/glossary.md.
 #
-# AUTHORITATIVE SOURCE: ICD-10-CM (CMS/NCHS). Every target verified vs the NLM Clinical
-# Tables ICD-10-CM API (clinicaltables.nlm.nih.gov/api/icd10cm/v3/search, 2024). No fabrication.
+# Notes:
+#   Diagnosis code mapping — Internal chronic/history base code → billable ICD-10-CM (US)
 #
-# WHY THIS EXISTS: chronic conditions are tracked internally by base/category code
-# (patient chronic conditions; discharge dx truncated to base in simulator/helpers.py).
-# Those category codes (I50, E78, J44, ...) and WHO-only codes (F00) are NOT billable to
-# highest specificity. At FHIR output time _build_conditions() translates each internal
-# code to its billable ICD-10-CM leaf via this map. Codes absent from the map pass through
-# unchanged (disease primary dx are already specific, e.g. I21.9, A41.9 — left untouched).
+#   AUTHORITATIVE SOURCE: ICD-10-CM (CMS/NCHS). Every target verified vs the NLM Clinical
+#   Tables ICD-10-CM API (clinicaltables.nlm.nih.gov/api/icd10cm/v3/search, 2024). No fabrication.
 #
-# Past-acute events that enter the medical history as a chronic base code map to the
-# clinically-correct "old / personal history of" ICD-10-CM code (I21→I25.2 Old MI, etc.).
+#   WHY THIS EXISTS: chronic conditions are tracked internally by base/category code
+#   (patient chronic conditions; discharge dx truncated to base in simulator/helpers.py).
+#   Those category codes (I50, E78, J44, ...) and WHO-only codes (F00) are NOT billable to
+#   highest specificity. At FHIR output time _build_conditions() translates each internal
+#   code to its billable ICD-10-CM leaf via this map. Codes absent from the map pass through
+#   unchanged (disease primary dx are already specific, e.g. I21.9, A41.9 — left untouched).
+#
+#   Past-acute events that enter the medical history as a chronic base code map to the
+#   clinically-correct "old / personal history of" ICD-10-CM code (I21→I25.2 Old MI, etc.).
 
 # --- Chronic conditions → unspecified billable leaf ---
 metadata:

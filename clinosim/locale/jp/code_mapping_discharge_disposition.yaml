@@ -1,3 +1,19 @@
+# What it is: How a hospital stay's end is coded in Japan: for inpatients the DPC discharge outcome
+#   (improved, remission, unchanged, worsened, death and so on); for other encounters the standard
+#   HL7 discharge destination.
+# Affects: The dischargeDisposition field of generated Japanese FHIR encounters.
+# Read by: clinosim/modules/output/fhir_r4/encounters/encounter.py and
+#   clinosim/modules/encounter/discharge_outcome.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The key is the encounter class
+#   (IMP = inpatient, or default). For concept: outcome the codes block maps each outcome name to
+#   its DPC code.
+# Units: The codes are identifiers (written as text), not quantities.
+# Source: JP-CLINS 1.13.0 JP_Encounter_eCS and the DPC form 1 discharge outcome (as stated in
+#   metadata.source).
+# Terms: DPC = Diagnosis Procedure Combination (Japanese hospital case data). JP-CLINS = the
+#   Japanese standard for exchanging clinical information. IMP = inpatient encounter class. HL7 =
+#   health standards body. See docs/reference/glossary.md.
+
 # Encounter.hospitalization.dischargeDisposition coding — Japan (Issue #3150).
 #
 # JP-CLINS JP_Encounter_eCS binds an inpatient Encounter's

@@ -1,18 +1,35 @@
-# External referring / receiving Japanese hospital catalog (Issue #924).
+# What it is: A list of plausible clinics, mid-size hospitals and university hospitals in Japan that
+#   a referral letter can name as the place the patient is referred to or from.
+# Affects: The referral organisations that appear in generated referral letters (診療情報提供書) and the
+#   Organization records behind them.
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/documents/referral_orgs.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each entry needs a stable id
+#   (ext-hosp-...) and its name and address. An entry is written to the output only when a letter
+#   actually refers to it.
+# Units: n/a (no quantities; codes and phone numbers are text).
+# Source: Modelling choice of this simulator; the organisations are invented and are not real
+#   facilities.
+# Terms: Referral letter (診療情報提供書) = the letter a doctor writes when sending a patient to another
+#   facility. 診療所 = clinic. Organization = the FHIR record of a facility. See
+#   docs/reference/glossary.md.
 #
-# Curated pool of plausible 診療所 / 中規模病院 / 大学病院 that the
-# FHIR referral-letter (診療情報提供書, LOINC 57133-1) Composition
-# builder samples from when populating the 910 (紹介先) section.
+# Notes:
+#   External referring / receiving Japanese hospital catalog (Issue #924).
 #
-# Prior to this catalog the referral emit path had no external
-# Organization to reference and defaulted both 920 (紹介元) and 910
-# (紹介先) entries at `Organization/hospital-main`, contradicting the
-# narrative text `紹介先:他院` (Issue #924). Entries below become
-# `Organization.ndjson` rows at export time, but only when actually
-# referenced by an emitted referral letter — orphan entries are not
-# emitted.
+#   Curated pool of plausible 診療所 / 中規模病院 / 大学病院 that the
+#   FHIR referral-letter (診療情報提供書, LOINC 57133-1) Composition
+#   builder samples from when populating the 910 (紹介先) section.
 #
-# Fields per entry:
+#   Prior to this catalog the referral emit path had no external
+#   Organization to reference and defaulted both 920 (紹介元) and 910
+#   (紹介先) entries at `Organization/hospital-main`, contradicting the
+#   narrative text `紹介先:他院` (Issue #924). Entries below become
+#   `Organization.ndjson` rows at export time, but only when actually
+#   referenced by an emitted referral letter — orphan entries are not
+#   emitted.
+#
+#   Fields per entry:
 #   id            — stable FHIR Organization.id (deterministic, ext-hosp-*).
 #                   Must be unique across the catalog.
 #   name          — Japanese facility name (Organization.name).
@@ -33,7 +50,7 @@
 #                   Synthetic values, not real assignments.
 #   phone         — Organization.telecom placeholder (03/06/052 area).
 #
-# Design constraints:
+#   Design constraints:
 #   * spread across facility types (clinic / community / university)
 #     so referrals are not all to the same class of facility
 #   * spread across prefectures typical of the JP referral network

@@ -1,5 +1,18 @@
-# Procedure code mapping — Internal name → K-code (Japan)
-# Source: 診療報酬点数表
+# What it is: A table that turns the simulator's procedure names into Japanese K-codes (surgery
+#   codes of the national fee schedule).
+# Affects: The procedure code on generated Japanese surgery and procedure records.
+# Read by: clinosim/modules/disease/protocol_blocks.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal procedure name,
+#   value = K-code in quotes.
+# Units: n/a (no numeric values).
+# Source: Japanese medical fee schedule (診療報酬点数表), as stated in the notes.
+# Terms: K-code = a surgery item of the Japanese fee schedule (for example K0463 = open reduction
+#   and internal fixation of the femur). ORIF = open reduction internal fixation. See
+#   docs/reference/glossary.md.
+#
+# Notes:
+#   Procedure code mapping — Internal name → K-code (Japan)
+#   Source: 診療報酬点数表
 
 metadata:
   kind: country-mapping

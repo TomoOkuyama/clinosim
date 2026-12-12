@@ -1,3 +1,18 @@
+# What it is: The special form that Japanese national FHIR profiles require for certain encounter
+#   types, for example the health-checkup encounter: its class code, profile link and which
+#   organisation is the service provider.
+# Affects: The class, profile declaration and service provider of generated Japanese checkup
+#   encounters.
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/encounters/encounter.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are encounter types; a type
+#   not listed keeps the default encounter shape.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup 1.7.0 profile JP_Encounter_eCheckupGeneral, as quoted in the notes.
+# Terms: Encounter class = the broad kind of encounter (inpatient, outpatient, checkup). Profile = a
+#   FHIR rule set for a resource. JP-eCheckup = the Japanese FHIR standard for health-checkup
+#   reports. See docs/reference/glossary.md.
+
 # Encounter structure a country's FHIR profile mandates for an encounter type
 # (Issue #3155). Keyed by the CIF encounter_type; a type that is not listed
 # keeps the default Encounter (HL7 v3 ActCode class, department

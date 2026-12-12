@@ -1,3 +1,18 @@
+# What it is: How likely a person in Japan is to be certified at each long-term-care insurance level
+#   (independent, support level 1-2, care level 1-5), by age band.
+# Affects: The long-term-care certification level of generated older people, and so their
+#   care-related services and records.
+# Read by: clinosim/modules/care_level/engine.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each row has 8 weights in the
+#   fixed order: independent, support 1, support 2, care 1, care 2, care 3, care 4, care 5. Only the
+#   ratios matter; the engine normalises.
+# Units: Relative weights (no unit); the numbers of one row are compared only with each other.
+# Source: Modelling choice of this simulator, shaped so that about 2 % of people under 65, 10 % of
+#   65-74, 30 % of 75-84 and 60 % of those 85 and over are certified (as stated in the notes).
+# Terms: Long-term care insurance (介護保険) = Japan's public care insurance. 要支援 = needs support
+#   (levels 1-2); 要介護 = needs care (levels 1-5). Age band = a range of ages in years. See
+#   docs/reference/glossary.md.
+
 # Relative weights over [independent, support1, support2, care1..care5] by age band.
 # Engine normalizes. Certification rises with age (~2% <65, ~10% 65-74, ~30% 75-84, ~60% 85+).
 weights:

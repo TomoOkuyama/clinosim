@@ -1,3 +1,17 @@
+# What it is: The identity of the simulated hospital in Japan: its 10-digit medical-institution
+#   code, postal code and similar identifiers.
+# Affects: The hospital identifiers written on every generated Japanese resource and on the hospital
+#   Organization.
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/demographics/patient.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The values are synthetic (not a
+#   real assignment); keep the institution code in the required 10-digit pattern (see the notes).
+# Units: n/a (identifiers are text).
+# Source: Structure of the Japanese medical-institution code table of the regional bureaus of the
+#   Ministry of Health, Labour and Welfare, as described in the notes; the values are synthetic.
+# Terms: Institution code (医療機関コード) = the 10-digit code of a medical facility. JP-CLINS = Japanese
+#   standard for exchanging clinical information. See docs/reference/glossary.md.
+
 # The simulated hospital's own identity (Issue #3129).
 #
 # institution_code — the hospital's 10-digit 医療機関コード, written to the

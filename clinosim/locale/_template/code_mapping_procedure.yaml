@@ -1,5 +1,21 @@
-# Procedure code mapping template.
-# Maps internal procedure name → national procedure coding scheme (CPT / K-code / national).
+# What it is: A template for the table that turns the simulator's procedure names into the procedure
+#   codes of a new country (CPT, Japanese K-codes or a national scheme).
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it sets the procedure code on
+#   generated procedure records.
+# Read by: clinosim/locale/loaders/ (the loader named in the matching locale/us file) once the file
+#   has been copied to locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md. One entry per procedure the simulator emits.
+# Units: n/a (no numeric values).
+# Source: Placeholder; the real file takes its codes from the national procedure code system.
+# Terms: CPT = US procedure codes. K-code = Japanese surgery fee-schedule code. See
+#   docs/reference/glossary.md.
+#
+# Notes:
+#   Procedure code mapping template.
+#   Maps internal procedure name → national procedure coding scheme (CPT / K-code / national).
 
 metadata:
   kind: country-mapping

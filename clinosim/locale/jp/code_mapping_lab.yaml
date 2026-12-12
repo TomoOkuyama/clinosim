@@ -1,11 +1,28 @@
-# Internal lab name → JLAC10 analyte code (分析物コード) mapping
+# What it is: A table that turns the simulator's lab test names (WBC, Hb, creatinine and so on) into
+#   JLAC10 analyte codes, the Japanese laboratory test code system.
+# Affects: The test code on every generated Japanese lab result and order.
+# Read by: clinosim/locale/loaders/demographics.py, used by
+#   clinosim/modules/output/fhir_r4/labs/coding_strategy.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal lab name, value =
+#   JLAC10 analyte code (5 characters) in quotes. Take codes only from the official JLAC10 master;
+#   never invent one. Display names are in clinosim/codes/data/jlac10.yaml.
+# Units: n/a (no numeric values).
+# Source: JLAC10 master list v137 (2026-06) of the Japanese Society of Laboratory Medicine (JSLM),
+#   sheet "analyte code", as quoted in the notes; lipid codes cross-checked against the jpfhir.jp
+#   CodeSystems.
+# Terms: JLAC10 = Japan Laboratory Analyte Code, 10th edition. WBC = white blood cells; Hb =
+#   haemoglobin; Hct = haematocrit; Plt = platelets; ANC = absolute neutrophil count; APTT / PT =
+#   clotting times. See docs/reference/glossary.md.
 #
-# AUTHORITATIVE SOURCE — all codes verified against the official JLAC10 master:
+# Notes:
+#   Internal lab name → JLAC10 analyte code (分析物コード) mapping
+#
+#   AUTHORITATIVE SOURCE — all codes verified against the official JLAC10 master:
 #   日本臨床検査医学会 (JSLM) 検査項目コード委員会
 #   "JLAC10コード表_臨床検査" v137 (2026-06): https://www.jslm.org/committees/code/
 #   (137jlac10_1.xlsx, sheet「分析物コード」)
-# Lipids cross-checked vs jpfhir.jp JP-CLINS / eCheckup FHIR CodeSystems.
-# Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code (AD-57).
+#   Lipids cross-checked vs jpfhir.jp JP-CLINS / eCheckup FHIR CodeSystems.
+#   Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code.
 
 # Hematology / coagulation
 metadata:

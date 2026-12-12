@@ -1,3 +1,18 @@
+# What it is: How likely a Japanese patient is to have each resuscitation preference (full code, do
+#   not resuscitate, do not resuscitate and do not intubate, comfort care only), by setting
+#   (routine, ICU, terminal) and age band.
+# Affects: The code status recorded on generated inpatient records and the end-of-life care that
+#   follows.
+# Read by: clinosim/modules/code_status/engine.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each row lists 4 weights in this
+#   fixed order: full_code, dnr, dnr_dni, comfort. Only the ratios matter. Compare
+#   locale/us/code_status_rates.yaml.
+# Units: Relative weights (no unit); read within one row.
+# Source: Modelling choice of this simulator (Japan favours full code more often than the US, as
+#   noted).
+# Terms: Code status = the patient's resuscitation preference. DNR / DNAR = do not (attempt)
+#   resuscitation. DNI = do not intubate. ICU = intensive care unit. See docs/reference/glossary.md.
+
 # Code status 4-tier weights [full_code, dnr, dnr_dni, comfort] by context x age band (JP).
 # Higher Full Code default (DNAR culture; comfort-care documented differently).
 weights:

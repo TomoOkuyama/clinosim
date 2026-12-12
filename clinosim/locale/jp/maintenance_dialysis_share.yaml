@@ -1,3 +1,16 @@
+# What it is: The share of patients with kidney failure at stage G5 who are on regular dialysis, for
+#   Japan (0.81).
+# Affects: How many generated stage-G5 kidney patients are marked as being on maintenance dialysis,
+#   and so their dialysis visits.
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/modules/patient/dialysis_marker.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. One number between 0 and 1.
+# Units: A fraction of patients (0.0 to 1.0).
+# Source: Japanese Society for Dialysis Therapy and Japanese Society of Nephrology estimate of
+#   end-stage kidney disease patients (J Jpn Soc Nephrol 2013;55(1):6-15), 2009 data, as derived in
+#   the notes.
+# Terms: CKD G5 = kidney failure (filtration under 15). Dialysis = machine filtering of the blood.
+#   ESKD = end-stage kidney disease. See docs/reference/glossary.md.
+
 # Share of CKD stage G5 patients who are on maintenance dialysis, Japan.
 #
 # Source: Japanese Society for Dialysis Therapy (JSDT), working group on the

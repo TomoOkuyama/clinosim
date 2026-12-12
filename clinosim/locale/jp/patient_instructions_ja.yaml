@@ -1,13 +1,28 @@
-# patient_instructions_ja.yaml — JA FHIR MedicationRequest.dosageInstruction
-# patient-instruction (`patientInstruction`) phrase templates.
+# What it is: Japanese phrase templates for the patient instruction on a prescription (for example
+#   how to take an oral medicine, when to apply a patch), chosen by route of administration and
+#   frequency.
+# Affects: The patient-instruction text of generated Japanese medication orders.
+# Read by: clinosim/modules/output/fhir_r4/lib/dosage.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Route families are matched by a
+#   text marker contained in the route label; the oral template has a {freq_ph} placeholder that the
+#   code fills with the frequency phrase.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; wording follows common Japanese prescription
+#   instructions.
+# Terms: Route = how a drug is given (oral, injection, inhaled). 点滴静注 = intravenous drip. See
+#   docs/reference/glossary.md.
 #
-# Consumed by `clinosim/modules/output/fhir_r4/lib/common.py::
-# _resolve_patient_instruction_ja`. The emit site matches a localized
-# route string substring against `route_families[*].markers` and emits
-# the paired JA phrase; interval-based frequency labels get a
-# `interval_prefix` prepended before the route-dispatched verb.
+# Notes:
+#   patient_instructions_ja.yaml — JA FHIR MedicationRequest.dosageInstruction
+#   patient-instruction (`patientInstruction`) phrase templates.
 #
-# JA phrase authoring policy:
+#   Consumed by `clinosim/modules/output/fhir_r4/lib/common.py::
+#   _resolve_patient_instruction_ja`. The emit site matches a localized
+#   route string substring against `route_families[*].markers` and emits
+#   the paired JA phrase; interval-based frequency labels get a
+#   `interval_prefix` prepended before the route-dispatched verb.
+#
+#   JA phrase authoring policy:
 #   * Route markers are matched against ``route.text`` after
 #     ``build_route_concept`` (Japanese for JP output). Matching is
 #     substring-based so composite tokens like "IV drip" / "点滴静注"
@@ -20,10 +35,10 @@
 #     last so parenteral / inhalation / sublingual / topical markers
 #     take precedence when a route string carries multiple tokens.
 #
-# Why these came out of Python literals (hardcoded-review Phase A4):
-# the markers + template bodies are JA display data (not clinical code
-# system data), so they belong in locale/jp/ beside the other JA
-# display tables (names, formatting, demographics labels).
+#   Why these came out of Python literals:
+#   the markers + template bodies are JA display data (not clinical code
+#   system data), so they belong in locale/jp/ beside the other JA
+#   display tables (names, formatting, demographics labels).
 
 metadata:
   source: >-

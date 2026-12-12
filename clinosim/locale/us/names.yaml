@@ -1,9 +1,22 @@
-# US name data — weighted by population frequency
-# Surnames: US Census Bureau 2010 (top ~1000, covers ~60% of population)
-# Given names: SSA cumulative births 1940-2020 (top ~300 per sex, covers ~50%+ of population)
-# Weights are proportional to actual frequency (higher = more common)
-# Surname weights ≈ count in thousands from Census 2010
-# Given name weights ≈ cumulative SSA births (in thousands) 1940-2020
+# What it is: Lists of US family names and given names with weights that follow how common each name
+#   is.
+# Affects: The names of every generated US person.
+# Read by: clinosim/locale/loaders/demographics.py, used by clinosim/modules/population/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each entry needs a name and a
+#   weight; a higher weight is drawn more often. Add a name by adding one line.
+# Units: weight is a relative frequency in thousands of people (only ratios matter).
+# Source: US Census Bureau 2010 surnames (top about 1000, about 60 % of the population) and Social
+#   Security Administration cumulative births 1940-2020 for given names (top about 300 per sex), as
+#   stated in the notes.
+# Terms: SSA = US Social Security Administration. See docs/reference/glossary.md.
+#
+# Notes:
+#   US name data — weighted by population frequency
+#   Surnames: US Census Bureau 2010 (top ~1000, covers ~60% of population)
+#   Given names: SSA cumulative births 1940-2020 (top ~300 per sex, covers ~50%+ of population)
+#   Weights are proportional to actual frequency (higher = more common)
+#   Surname weights ≈ count in thousands from Census 2010
+#   Given name weights ≈ cumulative SSA births (in thousands) 1940-2020
 
 surnames:
   - {name: "Smith", weight: 2442}

@@ -1,3 +1,19 @@
+# What it is: The formulas that estimate kidney filtration rate (eGFR) from the blood creatinine
+#   level, age and sex for US adults and children.
+# Affects: The eGFR value computed for generated US patients and the kidney-disease stage and
+#   reports that depend on it.
+# Read by: clinosim/modules/physiology/egfr.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The coefficients belong to the
+#   published equations; change them only to follow a new publication. Children under 1 year get no
+#   eGFR.
+# Units: Creatinine in mg/dL; age in years; height in cm; result in mL/min/1.73 m2.
+# Source: CKD-EPI 2021 creatinine equation without race (Inker et al., N Engl J Med
+#   2021;385:1737-1749) for adults; bedside Schwartz (Schwartz et al., J Am Soc Nephrol
+#   2009;20:629-637) for children, as quoted in the notes.
+# Terms: eGFR = estimated glomerular filtration rate. Creatinine = a waste product measured in
+#   blood. CKD-EPI = Chronic Kidney Disease Epidemiology Collaboration. NKF-ASN = National Kidney
+#   Foundation and American Society of Nephrology. See docs/reference/glossary.md.
+
 # Estimated GFR equations — United States (Issue #3019). eGFR (mL/min/1.73m²)
 # is computed from the serum creatinine (mg/dL), age and sex; the simulator
 # never draws it.

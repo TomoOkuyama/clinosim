@@ -1,3 +1,22 @@
+# What it is: The vaccines a Japanese adult or child may receive: which vaccine (CVX code), from
+#   what age, how often, how many people are vaccinated by age and sex, and how and where on the
+#   body it is given.
+# Affects: The vaccination history, immunisation visits and doses (route, site, amount) of generated
+#   Japanese patients.
+# Read by: clinosim/modules/immunization/engine.py, through clinosim/locale/loader.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. coverage_by_age_sex is read
+#   according to the vaccine frequency: per season for annual vaccines, once in a lifetime for
+#   once-only ones, per dose for every_n_years. Do not recalibrate coverage to match a cumulative
+#   statistic (see the notes).
+# Units: Coverage values are fractions (0.0 to 1.0); ages in years, min_age_days in days, age limits
+#   in months; dose_ml in millilitres; history_years in years.
+# Source: Ministry of Health, Labour and Welfare routine vaccination schedule and vaccination
+#   coverage statistics (approximate), package inserts and Japan Pediatric Society guidance as named
+#   in the notes; verified 2026-06.
+# Terms: CVX = US vaccine code list. Routine (定期接種) = publicly funded; voluntary (任意接種) = optional.
+#   IM = into muscle; SC = under the skin; PO = by mouth. BCG = tuberculosis vaccine. PPSV23 =
+#   pneumococcal polysaccharide vaccine. See docs/reference/glossary.md.
+
 # JP adult immunization schedule.
 # Sources: MHLW 定期接種 schedule; coverage = MHLW 接種率統計 approximate estimates.
 # Verified 2026-06.
