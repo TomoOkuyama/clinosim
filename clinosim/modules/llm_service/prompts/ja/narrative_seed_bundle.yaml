@@ -1,11 +1,36 @@
+# What it is: The Japanese instruction (prompt) given to a language model (LLM) to write ALL sections of one
+#   clinical document at once and return them as JSON, for every document type (the `system` text holds one
+#   rule block per document type). The model must use only the facts supplied (context sections), keep every
+#   number and drug name exactly, and write in Japanese in the style of a Japanese hospital record.
+# Affects: The text of generated clinical notes (admission note, progress note, discharge summary, nursing
+#   notes, ED note, outpatient note and others) when the language-model option is used; it has no effect on
+#   the structured patient data or on template-written notes.
+# Read by: clinosim/modules/document/narrative/replacement_strategy.py (the template-seed bundle strategy)
+#   through the prompt registry clinosim/modules/llm_service/prompt_registry.py; context keys are built in
+#   clinosim/modules/document/narrative/_extra_context_builder.py.
+# Units: max_tokens in tokens (pieces of text) the model may write for the whole bundle; temperature is a
+#   unit-less number from 0 (most deterministic) upward; version is a whole number. Numbers inside the
+#   prompt (for example target ranges quoted in examples) are illustrations for the model.
+# Source: modelling choice of this simulator (prompt wording written for this project).
+# How to edit: Text edit. Keep the keys task_type, version, max_tokens, temperature, description, system,
+#   user_template. Placeholders ${document_type}, ${target_language}, ${sections_json_block},
+#   ${context_json_block}, ${output_schema_block} must stay as the program supplies them. Bump `version`
+#   after a wording change and add a line to `description` (written in Japanese). The prompt language must
+#   match the language of the generated text (Japanese here). Keep the English file
+#   ../en/narrative_seed_bundle.yaml in step.
+# Terms: LLM, FHIR, SpO2: see docs/reference/glossary.md. Prompt = the instruction text sent to a language
+#   model. System prompt = the standing role and rules; user template = the per-request message with
+#   ${placeholders} that the program fills in (string.Template syntax). Bundle = one request that returns
+#   all sections of a document at once as JSON. Grounded = using only the facts supplied in the request.
+#
+# History / Notes (kept from earlier maintainers): the version history is in the `description` field below.
+#   max_tokens was raised from 3500 to 8000 in September 2026 together with the language-model server
+#   setting that allows a 32768-token context, to stop long discharge summaries being cut off (which had
+#   forced a fall-back to one request per section; the Japanese run of 10,000 patients hit the old limit for
+#   5 rare patients). A run of 59,004 US documents with 8000 produced zero such fall-backs.
+
 task_type: narrative_seed_bundle
 version: 25
-# Boot 12/13 (2026-09-20/21): bumped 3500→8000 alongside vLLM
-# `--max-model-len 32768` to eliminate discharge_summary length
-# truncation → per-section fallback observed in Boot 11 v2 (JP p=10000,
-# max_tokens 3500 hit for 5 rare edge-case patients). Boot 13 US
-# p=10000 with 8000 verified zero fallbacks across 59,004 documents.
-# See verify/EMPIRICAL_RESULTS.md "v0.6.3 production config".
 max_tokens: 8000
 temperature: 0.1
 description: |

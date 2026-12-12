@@ -1,29 +1,27 @@
-# task_categories.yaml — LLMTaskType → LLMTaskCategory classification.
+# What it is: A table that says, for each kind of task the language-model (LLM) service can be asked to do,
+#   whether it is a "judgment" task (a clinical decision or review) or a "narrative" task (writing a
+#   clinical document such as a progress note). Each category is served by its own pool of model providers.
+# Affects: Which provider pool handles each task, so which model writes each document and which model makes
+#   each judgment. Nothing in the generated clinical data changes unless the language-model option is used.
+# Read by: clinosim/modules/llm_service/engine.py (the TASK_CATEGORY table). Adding a new task type needs a
+#   row here; the loader refuses to start when a task type has no row.
+# How to edit: Text edit. One line per task: name, then judgment or narrative (lower case). Every task type
+#   the simulator defines must appear exactly once.
+# Units: n/a (names only; no numeric values).
+# Source: modelling choice of this simulator; this table was moved here unchanged from the Python table it
+#   replaced in clinosim/modules/llm_service/engine.py (see the metadata block below).
+# Terms: LLM, SOAP note, ED: see docs/reference/glossary.md. Judgment task = a clinical reasoning or review
+#   request (diagnostic reasoning, treatment decision, consistency review). Narrative task = writing a
+#   document (admission H&P, discharge summary, nursing note, referral note, etc.).
 #
-# Consumed by `clinosim/modules/llm_service/engine.py`
-# (`TASK_CATEGORY`). Each row declares whether a task runs through the
-# `judgment` or `narrative` provider pool. The classification is
-# authoritative dispatch data — adding a new `LLMTaskType` requires a
-# row here so `get_provider(task)` can resolve it.
-#
-# Pre-A10 the data lived in a 24-row Python dict inside engine.py.
-# hardcoded-review Phase A10 lifts it to yaml beside the other
-# llm_service dispatch metadata; the Python `TASK_CATEGORY` symbol
-# stays intact so every call site is unchanged.
-#
-# Membership policy:
-#   * one row per `LLMTaskType`; the loader fails loud (ImportError
-#     via `_validate_document_task_sync`) on partial coverage so a
-#     new enum value without a row is caught at import time
-#   * values are `judgment` or `narrative` (lowercased to match the
-#     `LLMTaskCategory` StrEnum values)
-#
-# Why this is not inside `document_type_specs.yaml`: that file is
-# scoped to document-producing tasks only, and all judgment tasks
-# (`diagnostic_reasoning`, `treatment_decision`,
-# `clinical_judgment`, `consistency_review`) are NOT document types.
-# Keeping their classification together with the narrative ones here
-# makes the dispatch table complete in one place.
+# History / Notes (kept from earlier maintainers):
+#   The classification is authoritative dispatch data. Before the hardcoded-values clean-up the data lived
+#   as a 24-row dictionary in engine.py; the Python name TASK_CATEGORY is kept so every call site is
+#   unchanged. The loader fails at import time on partial coverage, so a new task type without a row is
+#   caught immediately. Values are lowercased to match the LLMTaskCategory values.
+#   Why this is not inside document_type_specs.yaml: that file covers document-producing tasks only, and the
+#   judgment tasks (diagnostic_reasoning, treatment_decision, clinical_judgment, consistency_review) are not
+#   document types; keeping both kinds here makes the dispatch table complete in one place.
 
 metadata:
   kind: reference

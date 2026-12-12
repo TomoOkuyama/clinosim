@@ -1,10 +1,20 @@
-# Length-of-stay benchmarks of the Tier 1 statistical-realism report
-# (clinosim/modules/validator/benchmarks.py run_benchmarks), keyed by country
-# slot (Issue #3184). Days of an inpatient stay: `expected` is the reference
-# value and `range` the [low, high] band reported as a pass.
+# What it is: Reference values for how long hospital stays last (length of stay, in days) in each country:
+#   the expected median and mean, and the range that counts as a pass when the simulated cohort is compared
+#   with them. One block per country (us, jp).
+# Affects: Only the statistical-realism report of the validator: whether the simulated stays are judged
+#   realistic. It does not change any generated patient data.
+# Read by: clinosim/modules/validator/benchmarks.py (function run_benchmarks).
+# How to edit: Text edit. Per country: median_los and mean_los, each with expected (the reference value) and
+#   range ([low, high], the band reported as a pass). Keep low not above high.
+# Units: days of an inpatient stay.
+# Source: modelling choice of this simulator; the values were carried over unchanged from the code they
+#   replaced, and no published source was recorded with them. A maintainer should replace them with cited
+#   national statistics.
+# Terms: LOS: see docs/reference/glossary.md. Median = the middle value; mean = the average; "us" and "jp" =
+#   the United States and Japan locales.
 #
-# Values carried over unchanged from the code they replace; no source was
-# recorded with them.
+# History / Notes (kept from earlier maintainers, issue #3184): the values are keyed by country slot (us, jp).
+
 metadata:
   kind: reference
   name: los_benchmarks

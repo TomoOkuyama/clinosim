@@ -92,6 +92,27 @@ Alternate hospital sizes:
 Both share the schema of `hospital_operations.yaml`; select at
 generation time via `clinosim simulate --hospital-config <path>`.
 
+### Hospital files (how to read them)
+
+The three `hospital_*.yaml` files share one structure; each file's header says what it is, and this section explains the keys once. All files are edited as text and validated at load, so an unknown key or an inconsistent bed count stops the run.
+
+| Key | Meaning |
+|---|---|
+| `hospital_scale` | Size label (small / medium / large) that sizes the generated staff roster. |
+| `recommended_population` | Residents of the catchment the hospital serves; the default population size. A number, or one number per country (`US`, `JP`, `default`). |
+| `imaging.wado_base_url` | Placeholder web address of the imaging server, written into the generated imaging Endpoint records. |
+| `available_departments` | The departments that exist (clinical service lines). |
+| `departments_without_physicians` | Departments staffed by other professionals only (dietitians, social workers, radiologists, the checkup unit). |
+| `department_rollup` | Specialties without a department of their own, mapped to the department that covers them. |
+| `wards` / `ward_capacity` | Ward ids per department (`ER` and `OPD*` are outpatient areas without beds) and the number of beds per inpatient ward. The capacities must sum to `inpatient_beds + perinatal_beds`. |
+| `resource_capacity` | Number of lab analysers, CT and MRI scanners, X-ray and ultrasound rooms, operating rooms, ED beds, inpatient beds and perinatal (maternity and newborn) beds; 0 means the hospital does not have it. |
+| `staffing` | For the day (08-16), evening (16-24) and night (00-08) shift, the fraction of full staffing (0.0-1.0) of each staff group; `weekend_modifier` scales it on Saturday and Sunday. |
+| `daily_patterns` | Predictable busy periods (an hour window and/or a weekday, 0 = Monday) that add load to a resource's queue. |
+| `base_processing_time` | Minutes to carry out one order with no queue and full staff, for urgent (`stat`) and normal (`routine`) orders. |
+| `delay_limits` | Ceilings on the turnaround of a resource so a busy night does not produce absurd waits; calibrated to published laboratory benchmarks (cited in the file). |
+| `reporting_time` | Minutes for a radiologist to read and report a study. |
+| `perinatal_wards` | The maternity ward and the newborn nursery that the delivery pathway admits to. |
+
 ### `japan.yaml` / `us.yaml`
 
 Country-default overrides. Each declares `country: "JP" | "US"` and

@@ -1,72 +1,81 @@
-# clinosim LLM Service Configuration — Sakura Cloud GPU (Ollama)
+# What it is: The language-model settings for writing the free-text clinical documents with Ollama running on a rented
+#   Sakura Cloud GPU server (L40S, 48 GB), reached from the user's computer through an SSH tunnel. It suits
+#   users who must keep data inside Japan or avoid AWS.
+# Affects: The text of the generated Japanese clinical documents when `clinosim narrate` is run with this file: the
+#   model (Qwen 3 32B, 4-bit), its settings, retry behaviour and answer cache. It does not change the
+#   structured records.
+# Read by: clinosim/simulator/cli_narrate.py through clinosim/modules/llm_service/factory.py; pass it with
+#   --llm-config.
+# How to edit: Text edit only. Keep the key names. Never write the server's public IP in the endpoint: Ollama must
+#   listen on the loopback address only and be reached through the SSH tunnel. To try another model, change
+#   `model` and `model_map`.
+# Units: timeout_seconds and retry_backoff_seconds are seconds; retry_attempts is a count of tries; max_entries
+#   is a count of cached answers; VRAM figures are gigabytes.
+# Source: Modelling choice of this simulator (deployment settings; the latency figures are measurements on the
+#   maintainers' own server, not published values).
+# Terms: LLM = large language model (a text-generating AI). Narrative = the free-text clinical documents (notes,
+#   summaries) written for a stay. Provider = the service that runs the model. Token = a piece of text the
+#   model reads or writes (a few characters). Cache = a disk store of earlier answers so the same request is
+#   not paid for twice. More: docs/reference/glossary.md. SSH tunnel = an encrypted link that forwards a
+#   local port to the server. VRAM = graphics-card memory. q4_K_M = a 4-bit compression of the model
+#   weights. think = Ollama's option that makes a model write out its reasoning first. Ollama, Sakura Cloud,
+#   Qwen = the model runner, the cloud provider and the model family.
 #
-# 高火力 VRT (L40S 48GB) 上に Ollama を常駐させ、ローカル workstation から
-# SSH tunnel 経由で narrate を回す構成。データ主権要件を守りつつ、AWS
-# Bedrock 依存を排したい場合の選択肢。
-#
-# Design: docs/design-notes/2026-08-15-sakura-gpu-ollama-narrative.md
-# HOW-TO: docs/sakura_gpu_setup.md
-#
-# Prerequisites:
-#   - Sakura GPU VM (is1a, 高火力 VRT L40S 推奨) に Ollama + Qwen 3 32B
-#     が pull 済み。設置手順は docs/sakura_gpu_setup.md 参照。
-#   - Ollama は 127.0.0.1:11434 loopback bind 必須 (パケットフィルタは
-#     22/tcp のみ許可、11434 は絶対に外部公開しない)。
-#   - Local から SSH tunnel:
-#       ssh -i ~/.ssh/sakura.pem -L 11434:127.0.0.1:11434 \
-#           -N ubuntu@<sakura-ip> &
-#   - `pip install httpx` (clinosim 標準依存に含まれる)。
-#
-# Usage:
-#   clinosim narrate \
-#       --cif-dir ./output/cif \
-#       --llm-config clinosim/config/llm_service.sakura.yaml \
-#       --version-id sakura_qwen3_32b_v1 \
-#       --country JP \
-#       --set-current
+# Notes:
+#   Design note: docs/design-notes/2026-08-15-sakura-gpu-ollama-narrative.md. How-to:
+#     docs/sakura_gpu_setup.md.
+#   Prerequisites: a Sakura GPU server (zone is1a, high-power VRT L40S recommended) with Ollama and Qwen 3
+#     32B already pulled (setup in docs/sakura_gpu_setup.md); Ollama bound to 127.0.0.1:11434 only (the
+#     packet filter allows 22/tcp only; never expose 11434); from the local computer, an SSH tunnel: ssh
+#     -i ~/.ssh/sakura.pem -L 11434:127.0.0.1:11434 -N ubuntu@<sakura-ip>; pip install httpx (already a
+#     clinosim dependency).
+#   Usage: clinosim narrate --cif-dir ./output/cif --llm-config clinosim/config/llm_service.sakura.yaml
+#     --version-id sakura_qwen3_32b_v1 --country JP --set-current
+#   The judgment (decision) step stays on templates as in the Bedrock variant, so the structured stage
+#     remains deterministic. 高火力 VRT = Sakura's high-performance GPU server plan; データ主権 = data
+#     sovereignty.
 
-# JUDGMENT は Bedrock 版と同じく template のまま (Stage 1 の deterministic
-# 前提を崩さない)。Sakura Ollama は NARRATIVE 生成のみに使用する。
+# The judgment step stays on templates, as in the Bedrock variant, so the structured stage stays deterministic;
+# Ollama on Sakura is used only for narrative documents.
+# 判断 (judgment) は Bedrock 版と同じく template のまま。Sakura Ollama は narrative 生成のみに使用する。
 judgment:
-  mode: "template"
+  mode: "template"  # decisions use fixed templates, never the model
   provider: ""
 
 narrative:
-  mode: "llm"
-  provider: "ollama"
+  mode: "llm"            # documents are written by the model
+  provider: "ollama"     # the service that runs the model
   ollama:
-    # SSH tunnel 経由でローカルの 11434 に転送されている前提。
-    # 直接 sakura VM の public IP を書かない (loopback bind + tunnel が
-    # 医療情報 3 省 2 ガイドライン相当の閉域運用の要)。
+    # Assumes the SSH tunnel forwards local port 11434 to the server. Never write the server's public IP here:
+    # the loopback binding plus the tunnel is what keeps the operation closed, in line with the Japanese
+    # government guidelines for medical information systems (the "3 ministries 2 guidelines").
+    # SSH tunnel 経由でローカルの 11434 に転送されている前提。直接 sakura VM の public IP を書かない
+    # (loopback bind + tunnel が 医療情報 3 省 2 ガイドライン相当の閉域運用の要)。
     endpoint: "http://localhost:11434"
-    # モデル tag は Ollama library の release ごとに変わりうる。
-    # 現行推奨: Qwen 3 32B dense、4-bit 量子化 (~20GB VRAM)。
-    # 品質評価の代替候補は model_map の large 側に置いて `--llm-config` の
-    # override or model_map の書換で切替可能。
+    # The model tag can change with each release of the Ollama library. Recommended now: Qwen 3 32B (dense),
+    # 4-bit quantised, about 20 GB of VRAM. Alternatives under evaluation go in the large tier of model_map
+    # and can be switched with --llm-config or by editing model_map.
     model: "qwen3:32b-q4_K_M"
-    # Ollama 0.3+ `think` request-level option。Qwen 3 は capabilities に
-    # "thinking" を持つが、bundle strategy の JSON 出力用途では step-by-step
-    # reasoning は不要。false にすると latency が 5-10× 改善する
-    # (実測: V100 32GB で ~24 sec/call → ~3-5 sec/call)。
+    # The `think` request option of Ollama 0.3 and later. Qwen 3 can reason step by step before answering, but
+    # the bundle strategy asks only for JSON output, so that reasoning is not needed. Setting false makes each
+    # call 5-10 times faster (measured on a V100 32 GB card: about 24 s per call down to about 3-5 s).
     think: false
-  model_map:
-    # bundle strategy の narrative_seed_bundle は現行 max_tokens=8000
-    # (v0.6.3、Boot 12/13 検証結果反映) で medium tier を想定。
-    # small/medium/large 全て同一モデルで開始し、品質評価後にサイズ別
-    # モデル (Swallow 70B 等) へ切替する。詳細は
-    # verify/EMPIRICAL_RESULTS.md "v0.6.3 production config" 参照。
+  model_map:   # model per document size tier
+    # The bundle strategy writes one narrative_seed_bundle per patient, currently with max_tokens=8000 (set from
+    # test runs on the medium tier). All three tiers start with the same model; after a quality evaluation they
+    # may be switched to size-specific models (for example Swallow 70B).
     small: "qwen3:32b-q4_K_M"
     medium: "qwen3:32b-q4_K_M"
     large: "qwen3:32b-q4_K_M"
-  timeout_seconds: 180  # 32B q4 で概ね 5-15 sec/call、余裕を持たせる
-  retry_attempts: 2
-  retry_backoff_seconds: 2
+  timeout_seconds: 180  # a 32B 4-bit model takes about 5-15 s per call; the limit leaves ample margin
+  retry_attempts: 2          # tries per request before giving up
+  retry_backoff_seconds: 2   # wait before the next try, multiplied by the try number
 
-# Prompt template overrides (optional) — 通常は不要 (default で bundle 対応)
+# Prompt template overrides (optional); normally not needed because the default templates support the bundle strategy.
 prompts:
   registry_path: null  # null → clinosim/modules/llm_service/prompts
 
-# SHA256 disk cache は必須 (再実行時のコスト・時間を 1/10 に)
+# Disk cache keyed by a SHA-256 hash of the request. Required: a rerun then costs about a tenth of the time.
 cache:
   enabled: true
   directory: "./.llm_cache/sakura"

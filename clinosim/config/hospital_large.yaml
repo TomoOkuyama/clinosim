@@ -1,20 +1,53 @@
-# Large regional hospital (200 beds)
-# Full service: MRI, multiple CTs, full OR capacity
+# What it is: A description of a made-up 200-bed regional hospital: its departments and wards, how many beds, scanners
+#   and operating rooms it has, how many staff are on duty in each shift, and how long tests and imaging
+#   reports take.
+# Affects: Where patients are admitted and which department sees them, how long they wait for lab results and
+#   imaging, the staff roster and organisation records, and the size of the population served
+#   (recommended_population).
+# Read by: clinosim/modules/facility/hospital_config.py (HospitalConfig, which validates every key) for a file
+#   passed with --hospital-config, loaded by clinosim/simulator/_setup.py;
+#   clinosim/modules/facility/hospital_state.py uses it at run time (shifts, queues, delays). The default
+#   hospital_operations.yaml is read by load_hospital_operations.
+# How to edit: Text edit only. Every key must be one the model declares (an unknown key stops loading). Every ward and
+#   rollup target must belong to a department in available_departments; ward_capacity must list exactly the
+#   inpatient wards (not ER or OPD*) and sum to inpatient_beds + perinatal_beds; perinatal_wards must name
+#   wards with a capacity. To model another hospital, copy this file and pass it with --hospital-config.
+# Units: Counts of units, rooms or beds in resource_capacity and ward_capacity; fractions of full staffing
+#   (0.0-1.0) in staffing; clock hours 0-24 as [start, end) in `hours` (0 = midnight; [16, 0] runs to
+#   midnight) and weekday 0 = Monday in daily_patterns; queue and occupancy deltas are fractions of capacity
+#   added to the load; minutes in base_processing_time, reporting_time and max_delay_min; max_load_factor is
+#   a plain factor; recommended_population is a number of residents.
+# Source: Modelling choice of this simulator for the sizes, staffing and times; the turnaround ceilings
+#   (delay_limits) are calibrated to the College of American Pathologists Q-Probes benchmarks as summarised
+#   by Hawkins, Clin Biochem Rev 2007;28:179-194 (details at that key). Bed counts follow the simulated
+#   admission mix described at ward_capacity.
+# Terms: Department = a clinical service line (internal medicine, surgery, ...). Ward = a physical inpatient unit
+#   with beds, named by a short id such as 4E. Department rollup = a map from a specialty the hospital does
+#   not run to the department that covers it. OPD = outpatient department. ER = emergency room. NBN =
+#   newborn nursery. OR = operating room. STAT = urgent order; routine = normal-priority order. Perinatal =
+#   around childbirth (maternity beds and newborn cots). RD = registered dietitian; MSW = medical social
+#   worker; PT/OT/ST = physical, occupational and speech therapy. WADO = Web Access to DICOM Objects, the
+#   web address scheme for imaging studies. Queue delta = extra load added to a resource's waiting line
+#   while a daily pattern is active. More: docs/reference/glossary.md and the section 'Hospital files' of
+#   README.md in this directory.
+#
+# Notes:
+#   Full-service hospital: MRI, several CT scanners and a full operating-room capacity.
 
-# Staff-roster / metadata scale (Issue #2128).
+# Size label (small / medium / large) used to size the generated staff roster and organisation records (Issue #2128).
 hospital_scale: large
 
+# Residents of the catchment area the hospital serves; used as the default population size when none is given on the command line.
 recommended_population: 50000
 
-# Imaging infrastructure (WADO base URL for Endpoint emission)
+# Imaging: base web address (WADO) written into the generated imaging Endpoint records; the host is a reserved example
+# name, not a real server.
 imaging:
   wado_base_url: "https://pacs.large-hospital.clinosim.example/dicomweb"
 
-# Issue #2128: a 200-bed regional hospital staffs the medical and surgical
-# sub-specialties that the 50-bed hospital rolls up into internal medicine /
-# general surgery, each with its own ward, and a psychiatric unit
-# (Issue #2132): moderate / severe depressive crises are admitted here
-# instead of being transferred out.
+# A 200-bed regional hospital staffs the medical and surgical sub-specialties that the 50-bed hospital rolls up into
+# internal medicine or general surgery, each with its own ward (Issue #2128), and a psychiatric unit: moderate and
+# severe depressive crises are admitted here instead of being transferred out (Issue #2132).
 available_departments:
   - internal_medicine    # 内科
   - cardiology           # 循環器内科
@@ -31,27 +64,26 @@ available_departments:
   - nutrition            # 栄養管理科 (RD)
   - medical_social_work  # 医療社会事業科 (MSW)
   - oncology             # 腫瘍内科 / 化学療法室
-  - psychiatry           # 精神科 (inpatient unit, Issue #2132)
-  # Issue #2641: delivery service — maternity ward + newborn nursery (wards below).
-  # Listed last: its staff are generated after everyone else's.
+  - psychiatry           # 精神科 (inpatient unit)
+  # Delivery service: maternity ward and newborn nursery (wards below; Issue #2641).
+  # Listed last because its staff are generated after everyone else's.
   - obstetrics_gynecology  # 産婦人科
-  # Issue #2870: radiology runs the screening mammograms. Its staff are the
-  # radiologists every roster has (no physicians or wards of its own).
+  # Radiology runs the screening mammograms. Its staff are the radiologists every roster has (no physicians or
+  # wards of its own; Issue #2870).
   - radiology              # 放射線科
-  # Issue #3153: health-checkup unit (健診センター) of the opt-in
-  # health_checkup module; no physicians of its own (see
-  # departments_without_physicians), its checkups are done by internists.
+  # Health-checkup unit (健診センター) of the optional health_checkup module; no physicians of its own (see
+  # departments_without_physicians), its checkups are done by internists (Issue #3153).
   - health_checkup         # 健診センター
 
-# Departments staffed without physicians of their own (Issue #915, #2870,
-# #3153): allied-health service lines (dietitians, social workers), radiology
-# (the radiologists every roster has) and the health-checkup unit.
+# Departments staffed without physicians of their own: allied-health service lines (dietitians, social workers),
+# radiology (the radiologists every roster has) and the health-checkup unit (Issue #915, #2870, #3153).
 departments_without_physicians:
   - nutrition
   - medical_social_work
   - radiology
   - health_checkup
 
+# Specialties this hospital has no department for, mapped to the department that covers them.
 department_rollup:
   endocrinology: internal_medicine
   hematology: internal_medicine
@@ -59,8 +91,8 @@ department_rollup:
   trauma_surgery: general_surgery
   cardiovascular_surgery: general_surgery
   vascular_surgery: general_surgery
-  # Outpatient-only lines without a dedicated service (as at the 50-bed
-  # hospital; the perinatal / pediatric pathways run separately).
+  # Outpatient-only lines without a dedicated service (as at the 50-bed hospital); the perinatal and
+  # pediatric pathways run separately.
   pediatrics: primary_care
   dermatology: primary_care
   oncology_infusion: oncology
@@ -68,6 +100,7 @@ department_rollup:
   hematology_oncology: oncology
   medical_oncology: oncology
 
+# Ward ids each department admits patients to (ER and OPD* are outpatient areas without inpatient beds).
 wards:
   internal_medicine: ["4E", "4W"]
   cardiology: ["5E"]
@@ -88,6 +121,7 @@ wards:
 # Sized to the simulated admission mix (US, 20,000 persons, 2024: internal
 # medicine 32%, pulmonology 18%, cardiology 16%, orthopedics 8%, neurology 5%,
 # GI 3%, general surgery 3%, nephrology 2%, neurosurgery 1%).
+# Beds per inpatient ward.
 ward_capacity:
   "4E": 24
   "4W": 24
@@ -103,6 +137,7 @@ ward_capacity:
   "2E": 20   # maternity beds (Issue #2641; counted in perinatal_beds)
   "NBN": 16   # nursery bassinets (Issue #2641; counted in perinatal_beds)
 
+# Number of units of each resource (0 = the hospital does not have it).
 resource_capacity:
   lab_analyzers: 5
   ct_scanners: 2
@@ -112,10 +147,12 @@ resource_capacity:
   operating_rooms: 4
   ed_beds: 20
   inpatient_beds: 200
-  # Issue #2641: maternity beds + nursery bassinets, outside the general-ward
-  # occupancy model (deliveries never entered it).
+  # Maternity beds + nursery bassinets, counted apart from inpatient_beds because deliveries are not part of the
+  # general-ward occupancy model (Issue #2641).
   perinatal_beds: 36
 
+# Staffing by shift as a fraction of full capacity (1.0 = fully staffed). `hours` is [start, end) in clock hours.
+# weekend_modifier multiplies the lab, radiology, pharmacy and OR fractions on Saturday and Sunday.
 staffing:
   day:
     hours: [8, 16]
@@ -140,6 +177,8 @@ staffing:
     or_staff: 0.1
   weekend_modifier: 0.6
 
+# Predictable busy periods: while a pattern is active (its `hours` window and/or `weekday`, 0 = Monday) its
+# *_queue_delta values are added to that resource's queue load; bed_occupancy_delta changes bed occupancy.
 daily_patterns:
   morning_lab_rush:
     hours: [6, 8]
@@ -157,6 +196,7 @@ daily_patterns:
     mri_queue_delta: 0.25
     lab_queue_delta: 0.1
 
+# Minutes to carry out one order with no queue and full staff (stat = urgent, routine = normal priority).
 base_processing_time:
   lab_stat: 20
   lab_routine: 45
@@ -190,11 +230,12 @@ delay_limits:
       stat: 60
       routine: 120
 
+# Minutes for a radiologist to read and report an imaging study (stat = urgent, routine = normal priority).
 reporting_time:
   stat: 15
   routine: 120
 
-# Issue #2641: wards the perinatal pathway admits to.
+# Wards that the pregnancy and delivery pathway admits to: the maternity ward and the newborn nursery (Issue #2641).
 perinatal_wards:
   maternity: "2E"
   nursery: "NBN"

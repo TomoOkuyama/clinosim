@@ -1,58 +1,60 @@
-# Starting a vasopressor infusion from the recorded blood pressure
-# (Issue #3332).
+# What it is: When to start a blood-pressure-raising drip (vasopressor) in a patient who has a low blood pressure that
+#   does not respond to intravenous fluid: two low readings in a day, each taken at least three hours after
+#   the first fluid order, start the protocol's first-choice drug.
+# Affects: The start time of vasopressor infusions in the medication records of shock patients, and so the
+#   blood-pressure course, intensive-care use and length of stay that follow from it.
+# Read by: clinosim/simulator/vasopressor_initiation.py (vasopressor_initiation_rules), applied in the inpatient
+#   daily loop (clinosim/simulator/daily_loop.py).
+# How to edit: Text edit only. The pressure target is not set here: it is `map_target_mmhg` of vasoactive_weaning.yaml.
+#   fluid_drug_ids lists the drug ids whose first order opens the fluid window.
+# Units: min_low_readings is a count of readings; fluid_resuscitation_hours is hours; order_delay_minutes is
+#   minutes.
+# Source: Surviving Sepsis Campaign 2021 (Evans et al., Intensive Care Med 2021;47:1181-1247), recommendations 5,
+#   9, 37, 38 and 44, and the Sepsis-3 definition (Singer et al., JAMA 2016;315(8):801-810, Box 3), as
+#   quoted in the Notes. The two-reading rule and the order delay are modelling choices of this simulator.
+# Terms: Vasopressor = a drug that raises blood pressure (norepinephrine is the first choice). MAP = mean
+#   arterial pressure. Septic shock = sepsis with low pressure that needs vasopressors. Fluid resuscitation
+#   = giving intravenous fluid to restore blood volume. Protocol = the written treatment plan of a disease.
+#   Escalation = adding or increasing treatment. More: docs/reference/glossary.md.
 #
-# Read by clinosim/simulator/vasopressor_initiation.py
-# (`vasopressor_initiation_rules`) and applied in the inpatient daily loop
-# (simulator/daily_loop.py). The mean-arterial-pressure target is the one of
-# the weaning rule (`vasoactive_weaning.yaml`, `map_target_mmhg`): a vasopressor
-# is started when the pressure is below the target it is later weaned to.
-#
-#   - Start. After the day's vital signs are recorded, a stay whose protocol
-#     names a vasopressor (the archetype's own start, the protocol's
-#     `vasopressors` / `escalation` blocks, or any archetype's) and that has no
-#     vasopressor infusion running starts the protocol's first-line vasopressor
-#     when `min_low_readings` mean arterial pressures of the day are below the
-#     target, each recorded at least `fluid_resuscitation_hours` after the
-#     stay's first IV fluid order (`fluid_drug_ids`) was written — a pressure
-#     that stays low despite fluids. The order is written
-#     `order_delay_minutes` after the last of those readings.
-#   - Fixed-day starts of a vasopressor in the disease protocols (archetype
-#     `treatment_modifications` starts and escalation blocks) are not applied
-#     on their day. A second vasopressor listed there (vasopressin) is started
-#     on its day only while a vasopressor already runs and a pressure recorded
-#     after that infusion started was below the target.
-#
-# Sources (read this session, Surviving Sepsis Campaign: International
-# Guidelines for Management of Sepsis and Septic Shock 2021, Evans et al.,
-# Intensive Care Med 2021;47:1181-1247, full text on PubMed Central):
-#   - Recommendation 5: "at least 30 mL/kg of intravenous (IV) crystalloid
-#     fluid" within the first 3 hours of resuscitation -> the fluid window.
-#   - Recommendation 9: "an initial target mean arterial pressure (MAP) of 65
-#     mm Hg over higher MAP targets" (the target of vasoactive_weaning.yaml).
-#   - Recommendation 37: "For adults with septic shock, we recommend using
-#     norepinephrine as the first-line agent over other vasopressors."
-#   - Recommendation 38: "we suggest adding vasopressin instead of escalating
-#     the dose of norepinephrine" (for septic shock on norepinephrine with
-#     inadequate MAP levels).
-#   - Recommendation 44: "starting vasopressors peripherally to restore MAP
-#     rather than delaying initiation until a central venous access is
-#     secured".
-#   - Sepsis-3 (Singer et al., JAMA 2016;315(8):801-810, Box 3): septic shock
-#     is "persisting hypotension requiring vasopressors to maintain MAP >=65 mm
-#     Hg ... despite adequate volume resuscitation" -> two low readings, after
-#     fluids.
-# The two-reading rule (one low cuff reading is a measurement, not persisting
-# hypotension) and the order delay are clinosim modelling choices; the
-# guideline gives no count or delay. The guideline recommendations concern
-# septic shock; the same MAP target is applied to every protocol that names a
-# vasopressor (cardiogenic, hypovolaemic and other shock) because the
-# protocols give no other target.
+# Notes:
+#   Start: after the day's vital signs are recorded, a stay whose protocol names a vasopressor (the
+#     archetype's own start, the protocol's `vasopressors` / `escalation` blocks, or any archetype's) and
+#     that has no vasopressor infusion running starts the protocol's first-line vasopressor when
+#     `min_low_readings` mean arterial pressures of the day are below the target, each recorded at least
+#     `fluid_resuscitation_hours` after the stay's first IV fluid order (`fluid_drug_ids`) was written: a
+#     pressure that stays low despite fluids. The order is written `order_delay_minutes` after the last of
+#     those readings. The target is the one of the weaning rule (`vasoactive_weaning.yaml`,
+#     `map_target_mmhg`): a vasopressor is started when the pressure is below the target it is later
+#     weaned to.
+#   Fixed-day starts of a vasopressor in the disease protocols (archetype `treatment_modifications` starts
+#     and escalation blocks) are not applied on their day. A second vasopressor listed there (vasopressin)
+#     is started on its day only while a vasopressor already runs and a pressure recorded after that
+#     infusion started was below the target.
+#   Sources read (Surviving Sepsis Campaign 2021, full text on PubMed Central): Recommendation 5: 'at
+#     least 30 mL/kg of intravenous (IV) crystalloid fluid' within the first 3 hours of resuscitation (->
+#     the fluid window). Recommendation 9: 'an initial target mean arterial pressure (MAP) of 65 mm Hg
+#     over higher MAP targets' (the target of vasoactive_weaning.yaml). Recommendation 37: 'For adults
+#     with septic shock, we recommend using norepinephrine as the first-line agent over other
+#     vasopressors.' Recommendation 38: 'we suggest adding vasopressin instead of escalating the dose of
+#     norepinephrine' (for septic shock on norepinephrine with inadequate MAP levels). Recommendation 44:
+#     'starting vasopressors peripherally to restore MAP rather than delaying initiation until a central
+#     venous access is secured'. Sepsis-3 (Singer et al., JAMA 2016;315(8):801-810, Box 3): septic shock
+#     is 'persisting hypotension requiring vasopressors to maintain MAP >=65 mm Hg ... despite adequate
+#     volume resuscitation' (-> two low readings, after fluids).
+#   The two-reading rule (one low cuff reading is a measurement, not persisting hypotension) and the order
+#     delay are modelling choices; the guideline gives no count or delay. The guideline recommendations
+#     concern septic shock; the same pressure target is applied to every protocol that names a vasopressor
+#     (cardiogenic, hypovolaemic and other shock) because the protocols give no other target.
+#   Added for Issue #3332.
+
 metadata:
   kind: reference
   name: vasopressor_initiation
   source: clinosim
 
-min_low_readings: 2
-fluid_resuscitation_hours: 3
-order_delay_minutes: 30
+min_low_readings: 2   # low pressure readings of one day needed to start the drip
+fluid_resuscitation_hours: 3   # hours after the first IV fluid order before a low reading counts as unresponsive to fluid
+order_delay_minutes: 30   # minutes between the last qualifying reading and the order
+# Drug ids that count as the IV fluid whose order starts the fluid window:
 fluid_drug_ids: [lactated_ringer_solution, normal_saline, ringer_solution]

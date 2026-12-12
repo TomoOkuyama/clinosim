@@ -1,5 +1,27 @@
-# JP 要介護度 levels (order matches the weight vectors in locale rate tables).
-# "independent" maps to no Observation (care_level = "").
+# What it is: Settings for Japan's long-term-care need level (要介護度, "youkaigodo"): the eight levels a
+#   person can be certified at under the long-term care insurance (介護保険), their order, the age bands used
+#   for the rate tables, and the rules for who can be certified at all (age, and for people aged 40-64 a
+#   list of designated diseases).
+# Affects: Whether a simulated Japanese patient carries a care-level record (a care-need observation in the
+#   output) and which level; the youngest patients and people with no designated disease get none.
+# Read by: clinosim/modules/care_level/engine.py (loader and validation).
+# How to edit: Text edit. `levels` is ordered: the position of a level must match the position of its weight
+#   in the Japanese rate tables (locale files), so do not reorder or insert without changing those tables.
+#   Add a disease prefix to the designated list only if it is a disease the insurance names.
+# Units: ages in years; age_bands are "low-high" in years; the designated-disease entries are ICD-10 code
+#   prefixes (text, matched from the start of a code, so E10 also matches E10.9).
+# Source: Ministry of Health, Labour and Welfare (MHLW) long-term care insurance system, the list of 16
+#   specified diseases for secondary insured persons
+#   (https://www.mhlw.go.jp/topics/kaigo/nintei/gaiyo3.html); the code subset below is a modelling choice of
+#   this simulator.
+# Terms: MHLW, ICD-10: see docs/reference/glossary.md. 要介護度 = care-need level: independent (not
+#   certified), 要支援1-2 (support1-2, light need for support) and 要介護1-5 (care1-5, increasing need for
+#   care). 第1号被保険者 = primary insured (age 65 and over). 第2号被保険者 = secondary insured (age 40-64),
+#   certifiable only with a specified disease (特定疾病).
+#
+# History / Notes (kept from earlier maintainers):
+#   "independent" maps to no observation (the care level is stored as an empty string).
+
 metadata:
   kind: reference
   name: care_level
@@ -8,45 +30,33 @@ metadata:
 levels: ["independent", "support1", "support2", "care1", "care2", "care3", "care4", "care5"]
 age_bands: ["0-64", "65-74", "75-84", "85-120"]
 
-# === Issue #940: 介護保険 eligibility gates ==============================
-# 介護保険 (Long-Term Care Insurance, LTCI) eligibility is defined by age
-# and specific-disease criteria (source: 厚生労働省 介護保険制度):
+# Who can be certified (the eligibility gate). Long-term care insurance (介護保険) eligibility depends on
+# age and on specified diseases (source: MHLW long-term care insurance system):
 #
-#   * 65+  — 第1号被保険者 (primary insured): universally eligible for a
-#     care-need certification. Keep current emission behaviour.
-#   * 40-64 — 第2号被保険者 (secondary insured): eligible ONLY when the
-#     patient has one of 16 designated conditions (相当疾病 / 特定疾病 —
-#     early-onset dementia, ALS, cerebrovascular disease, terminal cancer,
-#     Parkinson-related disorders, etc.). Certification is rare in this band.
-#   * <40  — NOT eligible for LTCI at all. The concept of 要介護度 does
-#     not apply. Emit nothing.
+#   * 65 and over - primary insured (第1号被保険者): any person can be certified.
+#   * 40-64 - secondary insured (第2号被保険者): only a person with one of 16 designated diseases
+#     (特定疾病, such as early-onset dementia, ALS, cerebrovascular disease, terminal cancer or
+#     Parkinson-related disorders). Certification is rare in this band.
+#   * under 40 - not eligible at all; the care-need level does not apply and nothing is recorded.
 #
-# Before this gate, the 0-64 weight band in the rate table produced
-# care-level codes for 20 pediatric patients (incl. 3 toddlers 0-5 y) and
-# 48 non-eligible adults 18-64 y at p=6389. The engine still keeps the
-# 0-64 rate row so a future 40-64 designated-condition patient can be
-# assigned a level — the eligibility filter runs on TOP of that draw at
-# the enricher, so skipped patients still consume their draw (per-
-# patient sub-RNG).
+# Why it exists: without this gate the 0-64 rate row gave care levels to young children and to adults
+# aged 18-64 who cannot be certified (issue #940). The 0-64 rate row is kept so a 40-64 patient with a
+# designated disease can still get a level; the eligibility filter is applied after the level is drawn, so
+# a patient who is filtered out still uses up their random draw.
 eligibility_gates:
   primary_insured_min_age: 65
   secondary_insured_min_age: 40
-  # ICD-10 code prefixes qualifying a 40-64-year-old as 第2号被保険者
-  # (相当疾病). A patient's `chronic_conditions[].code` (or bare string
-  # code) is compared by startswith against these prefixes so E10 matches
-  # E10.9 etc.
+  # ICD-10 code prefixes that qualify a 40-64-year-old as secondary insured (a designated disease).
+  # A patient's chronic condition code (or bare code string) is compared by "starts with" against these
+  # prefixes, so E10 matches E10.9.
   #
-  # The full MHLW 16項目 list is broader; this is the subset that appears
-  # (as a chronic condition or a prior-encounter primary diagnosis)
-  # anywhere in clinosim's disease catalogue. Overlap is small: the
-  # chronic list currently includes G20 / F00 / J44 (all rare in the
-  # 40-64 band) and no encounter-side stroke/ALS codes leak into
-  # `chronic_conditions`, so post-fix 40-64 emission stays near zero —
-  # matching the real-world sparse-certification pattern in that age band.
-  # Adding a new chronic disease that maps to a 特定疾病 (e.g. G30
-  # 若年性アルツハイマー) automatically activates its LTCI eligibility here.
+  # The official list of 16 diseases is broader; this is the subset that appears (as a chronic condition or
+  # a prior visit's main diagnosis) anywhere in the simulator's disease catalogue. Overlap is small (the
+  # chronic list holds G20 / F00 / J44, all rare at 40-64), so certification at 40-64 stays near zero, as in
+  # reality. Adding a chronic disease that maps to a designated disease (for example G30, young-onset
+  # Alzheimer disease) switches its eligibility on automatically.
   #
-  # Sources: MHLW 介護保険制度 第2号被保険者 特定疾病 16項目
+  # Source: MHLW long-term care insurance, the 16 specified diseases of secondary insured persons
   # (https://www.mhlw.go.jp/topics/kaigo/nintei/gaiyo3.html).
   secondary_designated_condition_codes:
     - "F00"    # Dementia in Alzheimer disease (initial-onset range)

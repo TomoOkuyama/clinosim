@@ -1,35 +1,29 @@
-# lab-plausibility-bounds.yaml — physiological upper/lower bounds per
-# (LOINC, unit) pair for the clinical eval axis.
+# What it is: For a few lab tests, the widest range of values that is physically possible for a living person, written
+#   once per unit of measure. A value outside the range cannot be real.
+# Affects: Nothing in the generated records. It only changes the quality report of the clinical evaluation: a lab
+#   result outside its range is counted as a physiologically implausible defect.
+# Read by: clinosim/eval/axes/clinical.py (_check_lab_values_physiological_range, using _LAB_BOUNDS_BY_UNIT).
+# How to edit: Text edit only. Keep the bounds generous: anything outside must be impossible, not just unusual. To add
+#   a lab, add its LOINC code with one row per unit spelling the simulator or a third-party cohort uses, and
+#   add a smoke test in the clinical evaluation tests.
+# Units: Each row is [lowest, highest] in the unit named by its key: /μL (cells per microlitre), 10^9/L or 10*9/L
+#   (billions of cells per litre), mEq/L, mg/dL, {INR} (a ratio with no unit).
+# Source: Modelling choice of this simulator (generous outer limits of physiology; no single published table).
+# Terms: LOINC = lab test code system. UCUM = the standard way to write units (10*9/L is the UCUM form of
+#   10^9/L). WBC = white blood cell count. PT-INR = a blood-clotting ratio. More:
+#   docs/reference/glossary.md.
 #
-# Consumed by `clinosim/eval/axes/clinical.py::
-# _check_lab_values_physiological_range` (via `_LAB_BOUNDS_BY_UNIT`).
-# For each emitted Observation with a LOINC listed below, the matching
-# unit's bounds define the window a value MUST lie within for the
-# emission to be plausible; a value outside the bounds counts as a
-# physiologically-implausible defect.
-#
-# Why multiple unit rows per LOINC: FHIR Observation.valueQuantity carries
-# `unit` (human-readable string) + `code` (UCUM). The check site tries
-# both in order (unit → code), so each LOINC enumerates every
-# representation clinosim emits. Example: WBC (6690-2) → both the raw
-# count form `/uL` / `/μL` (0..500,000) and the SI count form
-# `10^9/L` / `10*9/L` (0..500).
-#
-# Why PT-INR has an empty-string key: some emitters omit the unit on
-# UCUM-unitless codes (`{INR}`). The empty-string fallback keeps the
-# check from degrading to "unknown unit" on legitimate output.
-#
-# Issue #2332: for the unit clinosim itself emits, the bounds are the
-# generator's physiologic_limits (observation/reference_data/
-# lab_constants.yaml), derived in the eval axis — they are not repeated
-# here. This file keeps only the other unit spellings (third-party
-# cohorts) and analytes without a generator limit (T-Bil, PT-INR).
-#
-# Membership policy:
-#   * bounds are the generous outer envelope — anything outside is
-#     physiologically impossible, not just unusual
-#   * extension requires authoring here + a smoke test in the
-#     clinical eval axis suite
+# Notes:
+#   The same lab can be reported in more than one unit: a FHIR lab value carries both a human-readable
+#     `unit` string and a UCUM `code`, and the check tries both in that order, so each LOINC lists every
+#     spelling the simulator emits. Example: the white cell count (6690-2) appears as a count per
+#     microlitre (0 to 500,000) and as billions per litre (0 to 500).
+#   PT-INR has an empty-string key because some emitters leave out the unit of a unitless result; the
+#     empty key keeps the check from reporting 'unknown unit' on legitimate output.
+#   For the unit the simulator itself emits, the bounds are the generator's own physiologic limits (the
+#     physiologic_limits of the observation module's lab_constants.yaml), worked out inside the evaluation
+#     axis and not repeated here (Issue #2332). This file keeps only the other unit spellings, which
+#     third-party cohorts use, and the labs without a generator limit (total bilirubin, PT-INR).
 
 metadata:
   kind: reference
@@ -37,6 +31,7 @@ metadata:
     clinosim/eval/axes/clinical.py (_LAB_BOUNDS_BY_UNIT) prior to
     hardcoded-review Phase A13.
 
+# Keyed by LOINC code, then by unit spelling; the value is [lowest, highest] allowed.
 loincs:
   "6690-2":  # WBC
     "/μL":    [0.0, 500000.0]

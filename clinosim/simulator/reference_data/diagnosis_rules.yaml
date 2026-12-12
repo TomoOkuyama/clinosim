@@ -1,34 +1,53 @@
-# Diagnosis-coding rules of the encounter simulators (Issue #2552; moved from
-# simulator/outpatient.py, simulator/unknown_condition.py and
-# simulator/daily_loop.py). Every code, id and lab name is validated at load
-# by simulator/diagnosis_rules.py.
+# What it is: The rules that choose which diagnosis code an encounter is recorded with when the encounter's own
+#   definition gives none: the code of an outpatient visit, of a hospital stay with no confirmed diagnosis,
+#   the findings that update a doctor-style list of possible diagnoses, and the severity code of sepsis.
+# Affects: The diagnosis codes on generated visits and stays (for example a check-up visit coded Z00.0, a
+#   vaccination Z23, an unexplained fever R50.9, a sepsis stay A41.9 / R65.20 / R65.21) and so the reason
+#   shown for the encounter.
+# Read by: clinosim/simulator/diagnosis_rules.py (validates every code, id and lab name at load); used by the
+#   outpatient, unknown-condition and daily-loop simulators and by clinosim/simulator/sepsis_severity.py.
+# How to edit: Text edit only. Every ICD code, visit id, disease id and lab name must exist in the simulator's own
+#   data; a misspelling stops loading. Keep the sepsis severity thresholds in step with their sources (see
+#   the comment at sepsis_severity).
+# Units: Lab thresholds are in the lab's unit: CRP mg/L, WBC cells per microlitre, lactate mmol/L, creatinine
+#   mg/dL, total bilirubin (T_Bil) mg/dL, platelets (Plt) 10^3 per microlitre; map_below is mean arterial
+#   pressure in mmHg.
+# Source: Sepsis severity: Singer M et al., JAMA 2016;315(8):801-810 (Sepsis-3) and Evans L et al., Intensive Care
+#   Med 2021;47(11):1181-1247 (Surviving Sepsis Campaign 2021), as quoted at sepsis_severity. All other
+#   rules and the lab thresholds for the differential: modelling choice of this simulator.
+# Terms: ICD-10 = diagnosis code system (Z = factors influencing health contact, such as check-ups; R = symptoms;
+#   A41 = sepsis; R65.2x = severe sepsis / septic shock). Visit type = the kind of outpatient visit. Unknown
+#   condition = an admission whose cause is not found. Differential = the list of possible diagnoses, whose
+#   probabilities are updated as findings arrive (Bayesian). MAP = mean arterial pressure. SOFA = a score of
+#   organ failure. More: docs/reference/glossary.md.
+#
+# Notes:
+#   The rules were moved here from the Python code of the outpatient, unknown-condition and daily-loop
+#     simulators (Issue #2552).
 
 metadata:
   kind: reference
   name: diagnosis_rules
   source: clinosim
 
-# Outpatient visit diagnosis when neither the encounter condition YAML
-# (`icd10_code`) nor the chronic condition gives one (Issue #1186 F2 / #1189 F4):
-# each named visit purpose gets its code so Encounter.reasonCode matches the
-# chief complaint — a Z-family code for a preventive visit, the illness's own
-# code for an acute visit (Issue #2873). `by_visit` keys are the visit ids
-# (pediatric schedule `disease_id`s); `default` covers the other visits of
-# that visit type. Anything else falls back to `fallback` (Z09, follow-up).
+# Outpatient visit diagnosis, used when neither the encounter's own condition file (its `icd10_code`) nor the
+# patient's chronic condition gives one (Issues #1186, #1189). Each named visit purpose gets its code so that the
+# reason on the generated Encounter matches the chief complaint: a Z-family code for a preventive visit, the
+# illness's own code for an acute visit (Issue #2873). `by_visit` keys are visit ids (the `disease_id` values of the
+# pediatric schedule); `default` covers the other visits of that visit type. Anything else falls back to `fallback`
+# (Z09 = follow-up examination after completed treatment).
 visit_purpose_codes:
   fallback: "Z09"
-  # A post-discharge follow-up without a chronic code.
+  # A follow-up visit after a hospital stay, for a patient without a chronic code.
   post_discharge: "Z09"
   by_visit_type:
-    # Screening visits (annual check, colonoscopy, mammography) carry their
-    # own encounter condition YAML `icd10_code`; Z00.0 is the generic
-    # general-examination fallback.
+    # Screening visits (annual check, colonoscopy, mammography) carry the `icd10_code` of their own encounter
+    # condition file; Z00.0 (general adult medical examination) is the fallback.
     health_screening:
       default: "Z00.0"
-    # Z23 for vaccination visits; an acute visit is coded with its illness
-    # (Issue #2873; its clinical picture is `presentations:` in
-    # modules/pediatric/reference_data/pediatric_schedule.yaml); well-child and
-    # other pediatric visits get Z00 (general examination).
+    # Z23 (encounter for immunization) for vaccination visits; an acute visit is coded with its illness (its clinical
+    # picture is the `presentations:` block of modules/pediatric/reference_data/pediatric_schedule.yaml; Issue #2873);
+    # well-child and other pediatric visits get Z00 (general examination).
     pediatric_visit:
       default: "Z00"
       by_visit:
@@ -40,30 +59,33 @@ visit_purpose_codes:
         pediatric_uri: "J06.9"             # Acute upper respiratory infection, unspecified
         pediatric_injury: "T14.90"         # Injury, unspecified (US: T14.90XA, JP: T14.9)
 
-# Unknown-condition (undiagnosed) admissions, by sampled pattern slug
-# (`unknown_<pattern>`, locale demographics `unknown_condition.patterns`):
-# the admission code, and the discharge code when the stay ends unresolved or
-# with a nonspecific diagnosis assigned. `default` covers every other pattern.
+# Unknown-condition (undiagnosed) admissions, by the name of the sampled pattern (`unknown_<pattern>`, from
+# `unknown_condition.patterns` in the locale demographics): the admission code, and the discharge code when the stay
+# ends unresolved (`unresolved`) or with a nonspecific diagnosis assigned (`partially_resolved`). `default` covers
+# every other pattern. R53.1 = weakness, R68.8 = other specified general symptoms, R50.9 = fever, unspecified.
 unknown_condition_codes:
   default: {admission: "R53.1", unresolved: "R53.1", partially_resolved: "R68.8"}
   by_pattern:
     fever_unknown: {admission: "R50.9", unresolved: "R50.9", partially_resolved: "R50.9"}
 
-# Findings fed to the inpatient Bayesian differential update.
+# Findings fed to the inpatient differential (the list of possible diagnoses whose probabilities are updated as
+# findings arrive).
 differential_findings:
-  # Lab result → finding that is true when the value is above `above`.
+  # A lab result becomes a finding that is true when the value is above `above` (CRP in mg/L, WBC in cells per
+  # microlitre).
   labs:
     CRP: {finding: crp_above_100, above: 100}
     WBC: {finding: wbc_elevated, above: 15000}
-  # Simulated imaging findings, true on hospital day 1, per disease id.
+  # Imaging findings that are taken as true on hospital day 1 (chest X-ray, procalcitonin = an infection blood marker),
+  # per disease id.
   day1_imaging:
     bacterial_pneumonia: [chest_xray_consolidation, procalcitonin_elevated]
 
-# Severity code of a sepsis discharge diagnosis (Issue #3269), set from the
-# stay's recorded facts, not from diagnostic confidence: the differential
-# resolves a sepsis stay to one of `codes`, and the stay is then coded
+# Severity code of a sepsis discharge diagnosis (Issue #3269), set from the stay's recorded facts, not from diagnostic
+# confidence: the differential resolves a sepsis stay to one of `codes` (A41.9 sepsis, unspecified; R65.20 severe
+# sepsis without septic shock; R65.21 severe sepsis with septic shock), and the stay is then coded
 #   - `septic_shock.code` when a drug of `vasopressor_classes` was given
-#     (MAR status given), a recorded mean arterial pressure was below
+#     (MAR = medication administration record, status given), a recorded mean arterial pressure was below
 #     `map_below` and a lab above `labs_above` (lactate);
 #   - else `severe_sepsis.code` when an organ dysfunction is recorded: a
 #     vasopressor given, or a lab at or above `labs_at_or_above` / below
@@ -86,7 +108,7 @@ differential_findings:
 #     2021;47(11):1181-1247, Recommendation 9: an initial target MAP of
 #     65 mm Hg in adults with septic shock on vasopressors.
 # The mean arterial pressure of a cuff reading is DBP + (SBP - DBP) / 3.
-# Lab names are internal analytes (observation lab_constants.yaml units:
+# Lab names are the simulator's internal analyte names (units from the observation module's lab_constants.yaml:
 # Lactate mmol/L, Creatinine mg/dL, T_Bil mg/dL, Plt 10*3/uL).
 sepsis_severity:
   codes: ["A41.9", "R65.20", "R65.21"]

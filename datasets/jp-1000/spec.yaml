@@ -1,13 +1,30 @@
-# clinosim dataset preset — jp-1000
+# What it is: The recipe of the ready-made synthetic dataset 'jp-1000': Japanese patients, 1000 people, 6 months,
+#   written as FHIR R4 Bulk NDJSON files. It is a size suited to training and evaluating models on Japanese
+#   clinical data with JP Core profile compliance.
+# Affects: The generated dataset of this name: how many people are simulated, from which country, over which dates
+#   and in which file format. The same recipe at the same software version gives the same files.
+# Read by: clinosim/dataset/__init__.py (the preset loader; the name must equal the folder name). The `clinosim
+#   dataset` command and the release build read it.
+# How to edit: Text edit only. Keep `name` equal to the folder name; the keys name, description, country, population,
+#   seed, start, end and format are all required. Changing any value makes a different dataset: update the
+#   dataset card (README.md) and the datasheet figures together.
+# Units: population is a number of people in the sampled catchment (not the number of patients in the output);
+#   seed is an integer; start and end are calendar dates (YYYY-MM-DD).
+# Source: Modelling choice of this simulator (preset size and period; no external source).
+# Terms: Preset = a named, reproducible dataset recipe. Seed = the number that fixes the random choices, so a
+#   rerun gives identical output. FHIR R4 Bulk = the HL7 FHIR standard's NDJSON export (one file per
+#   resource type). Catchment = the population from which patients are drawn; only people with at least one
+#   record in the period appear in the output. More: docs/reference/glossary.md.
 #
-# JP cohort, 1000 patients, 6 months. ML-dev-friendly JP size for
-# training / evaluating models on Japanese clinical data with JP Core
-# profile compliance.
+# Notes:
+#   JP cohort, 1000 people, 6 months. A Japan-specific size for training and evaluating models on Japanese
+#     clinical data with JP Core profile compliance.
+
 name: jp-1000
 description: JP cohort, 1000 patients, 2026-01-01 to 2026-06-30 (6 months), FHIR R4 Bulk output
-country: JP
-population: 1000
-seed: 42
-start: 2026-01-01
-end: 2026-06-30
-format: fhir
+country: JP  # country code of the locale (US or JP)
+population: 1000  # size of the sampled catchment, in people
+seed: 42  # fixes every random choice; the same seed gives the same dataset
+start: 2026-01-01  # first day of the simulated period
+end: 2026-06-30  # last day of the simulated period
+format: fhir  # output format; fhir = FHIR R4 Bulk NDJSON

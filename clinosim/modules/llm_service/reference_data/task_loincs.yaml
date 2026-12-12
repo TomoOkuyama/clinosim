@@ -1,25 +1,23 @@
-# task_loincs.yaml — LLMTaskType → LOINC document type code.
+# What it is: A table that gives the LOINC code (the international code for a document type, for example
+#   47046-8 "Summary of Death Note") of each language-model task that writes a document but is not part of
+#   the normal document pipeline. Today only the death summary is listed.
+# Affects: The document-type code on the generated FHIR Composition or DocumentReference resource of that
+#   document.
+# Read by: clinosim/modules/llm_service/engine.py (the DOCUMENT_LOINC table, which merges this file with the
+#   document type definitions in document_type_specs.yaml).
+# How to edit: Text edit. Add a row only for a task outside the document pipeline; document types take their
+#   LOINC code from document_type_specs.yaml (their single definition), and the loader rejects a document
+#   type repeated here. Judgment tasks and non-document narrative tasks must not appear.
+# Units: n/a (codes only; no numeric values).
+# Source: LOINC codes from the Regenstrief LOINC reference (https://loinc.org/); additions verified with the
+#   NLM terminology service in July 2026.
+# Terms: LOINC, FHIR resource, LLM: see docs/reference/glossary.md. Composition / DocumentReference = the
+#   FHIR resources that represent a clinical document.
 #
-# Consumed by `clinosim/modules/llm_service/engine.py` (`DOCUMENT_LOINC`).
-# The emit site resolves each narrative task to its LOINC document
-# code, which later lands on `Composition.type.coding[]` or
-# `DocumentReference.type.coding[]` on the generated FHIR resource.
-#
-# Document types are not listed: `DOCUMENT_LOINC` takes their codes from
-# `document_type_specs.yaml`, their one definition (Issue #2344), and the
-# loader rejects a document type repeated here. Only tasks outside the
-# document pipeline appear (`DEATH_SUMMARY` is a template-only task fired
-# inside `_death_summary_template`).
-#
-# LOINC codes sourced from Regenstrief LOINC Reference
-# (https://loinc.org/); α-min-2 additions NLM-verified 2026-07.
-#
-# Membership policy:
-#   * one row per LLMTaskType that has a LOINC document code
-#   * TASK types that are judgment (DIAGNOSTIC_REASONING, etc.) or
-#     non-document narrative (CHIEF_COMPLAINT, ED_TRIAGE_NOTE's
-#     siblings) MUST NOT appear here — the sync test enforces that
-#     every DOCUMENT_LOINC key is a NARRATIVE task
+# History / Notes (kept from earlier maintainers, issues #2344, #2807):
+#   The table was moved unchanged from the Python table it replaced (see the metadata block). One row per
+#   task that has a LOINC document code. DEATH_SUMMARY is a template-only task fired inside the death-summary
+#   template; a test enforces that every key of DOCUMENT_LOINC is a narrative task.
 
 metadata:
   kind: reference

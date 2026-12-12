@@ -1,6 +1,37 @@
-# Triage protocols(JTAS/ESI + arrival_mode)
-# JTAS 1-5 = 日本臨床救急医学会 JTAS 2017
-# ESI 1-5 = AHRQ ESI Version 4
+# What it is: The emergency-department triage settings: the two triage scales (Japan's JTAS and the US ESI)
+#   with their five urgency levels and target waiting times, how likely each level is for a mild, moderate or
+#   severe case, how patients arrive (walk-in, ambulance ...) and how severity changes that, and the rule
+#   that lowers or raises a mid-urgency level by the number of resources the visit uses.
+# Affects: The triage level, target wait and arrival mode of every simulated emergency-department visit,
+#   and the time an admitted patient spends in the ED before admission.
+# Read by: clinosim/modules/triage/engine.py (and its audit in clinosim/modules/triage/audit.py).
+# How to edit: Text edit. Probabilities in one block must sum to 1. Level keys are the quoted numbers "1" to
+#   "5" (1 = most urgent). arrival_mode_severity_multipliers scale the base shares, which are then
+#   renormalised, so they need not sum to 1.
+# Units: target_wait_min and admitted_ed_stay_minutes in minutes; severity_to_triage_distribution and
+#   arrival_mode_base_distribution as fractions between 0 and 1; arrival_mode_severity_multipliers are plain
+#   factors (1.0 = unchanged, 0 = never).
+# Source: JTAS levels from the Japanese Association for Acute Medicine, JTAS 2017 (日本臨床救急医学会); ESI
+#   levels from the Agency for Healthcare Research and Quality (AHRQ) Emergency Severity Index Version 4 and
+#   its Implementation Handbook (decision point C, the resource rule). The probabilities, arrival shares,
+#   multipliers and the 3.5 hour (210 minute) ED stay before admission are modelling choices of this
+#   simulator, not published statistics.
+# Terms: ED, triage: see docs/reference/glossary.md. JTAS = Japan Triage and Acuity Scale; ESI = Emergency
+#   Severity Index. Resource = a distinct type of ED service (labs, imaging, IV fluids or injected drugs,
+#   procedures). Parenteral = given by injection, infusion or inhalation rather than by mouth.
+#   Walk-in = arrives on foot; private_vehicle = brought by family car.
+#
+# History / Notes (kept from earlier maintainers):
+#   severity_to_triage_distribution is country-independent. A severe case shifts arrival towards ambulance
+#   (about +30 %).
+#   ESI resource rule (issue #2864): a draw of level 3-5 becomes the level for the number of distinct
+#   resource types the visit orders: labs (any number) count as one, imaging (including ECG) as one, IV
+#   fluids and IV / IM / nebulized medications together as one, procedures as one. JTAS levels 3-5 follow
+#   the same rule.
+#   admitted_ed_stay_minutes (issue #3243): the time a patient admitted through the ED spends in the ED
+#   before the admission; the ED phase runs from (admission minus this) to the admission. It places the ED
+#   arrival (triage time and arrival vitals) and is the period of the ED encounter the FHIR output creates
+#   for the admission and the window of its ED documents. A convention of this simulator (3.5 hours).
 
 metadata:
   kind: reference
@@ -30,7 +61,7 @@ arrival_modes:
   - helicopter
   - private_vehicle
 
-# severity → triage_level 分布(country-independent)
+# Share of each triage level for each severity (the same in every country)
 severity_to_triage_distribution:
   mild:
     "3": 0.15
@@ -45,11 +76,7 @@ severity_to_triage_distribution:
     "2": 0.55
     "3": 0.25
 
-# ESI v4 resource rule (AHRQ ESI Implementation Handbook, decision point C;
-# Issue #2864). A draw of level 3-5 becomes the level for the number of
-# distinct resource types the ED visit orders: labs (any number) count as one,
-# imaging (incl. ECG) as one, IV fluids and IV / IM / nebulized medications
-# together as one, procedures as one. JTAS levels 3-5 follow the same rule.
+# ESI v4 resource rule (see the History note in the header): the level for a mid-urgency draw follows the number of resource types used.
 resource_rule:
   # level for 0, 1 and >= 2 resource types
   level_by_count: ["5", "4", "3"]
@@ -59,7 +86,7 @@ resource_rule:
   # splints, slings, cold / heat packs, oxygen)
   non_resource_procedures: [ice pack, heat pack, elastic bandage, splint, sling, cast, dressing, collar, irrigation, oxygen]
 
-# arrival_mode base rate(severity で修正、下記 severity_multipliers 適用)
+# Base share of each arrival mode (adjusted by severity with the multipliers below)
 arrival_mode_base_distribution:
   walk-in: 0.55
   ambulance: 0.35
@@ -67,7 +94,7 @@ arrival_mode_base_distribution:
   police: 0.01
   helicopter: 0.01
 
-# severity severe → ambulance +30% shift
+# Per-severity factors on the base arrival shares (severe cases come more often by ambulance or helicopter)
 arrival_mode_severity_multipliers:
   mild:
     walk-in: 1.4
@@ -88,10 +115,5 @@ arrival_mode_severity_multipliers:
     police: 2.0
     helicopter: 5.0
 
-# Time a patient admitted through the ED spends in the ED before the
-# admission (Issue #3243): the ED phase runs [admission - this, admission].
-# It places the ED arrival (triage time and arrival vitals) and is the period
-# of the ED Encounter the FHIR output synthesizes for the admission and the
-# window of its ED documents. clinosim convention (3.5 h), not a sourced
-# statistic.
+# Minutes an admitted patient spends in the ED before admission (see the History note in the header).
 admitted_ed_stay_minutes: 210

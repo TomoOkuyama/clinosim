@@ -1,12 +1,36 @@
-# clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml
-# Standard-of-care VTE chemoprophylaxis defaults (Issue #1071 B6).
+# What it is: The rules for the standard blood-clot prevention (VTE prophylaxis, a daily low-dose
+#   anticoagulant injection) given to hospital inpatients: the minimum stay, the drug, dose, route and times
+#   per country, the kidney-function dose cut, and the conditions in which the injection is skipped (already
+#   on a blood thinner, active bleeding, a delivery stay, treatment of a clot, children).
+# Affects: Whether a simulated inpatient receives an anticoagulant for clot prevention, and which drug and
+#   dose (enoxaparin in the US, heparin in Japan), and the reason shown for it.
+# Read by: clinosim/modules/order/engine.py (the order step; the skip test is should_skip_dvt_prophylaxis);
+#   clinosim/modules/renal/clearance.py and clinosim/modules/renal/dose_tiers.py (the creatinine clearance
+#   equation and the renal dose cut).
+# How to edit: Text edit. Pharmacists and infection-control staff can change the regimen values without
+#   touching code. A new skip tag needs two steps: describe it here, then teach the order step to detect it.
+#   Keep the country keys (US, JP) and default_country.
+# Units: min_los_hours in hours; dose_quantity in dose_unit (mg, or IU = international units); crcl_below_ml_min
+#   in mL/min (creatinine clearance); administration_hours are hours of the day (0-23); frequency_per_day is
+#   a count; the equation parameters: age_offset in years, denominator and female_factor unit-less,
+#   creatinine in mg/dL.
+# Source: US regimen: Lovenox (enoxaparin) US prescribing information (openFDA / DailyMed label, effective
+#   2026-04-27), sections 1.1, 2.2, 2.3 / Table 1 and 8.7. JP regimen: Kurekisan (enoxaparin) package insert
+#   (PMDA, rev. 2020-01) sections 4 and 2.4; heparin sodium package insert (PMDA, rev. 2024-07) section 4;
+#   JCS/JSPHL 2017 guideline on pulmonary thromboembolism and deep vein thrombosis, 3.4. Guideline cited in
+#   the file: CHEST 2018 antithrombotic therapy for VTE and ACCP 2022. Creatinine clearance: Cockcroft DW,
+#   Gault MH, Nephron 1976;16:31-41. Children: Monagle et al., CHEST 2012;141(2 Suppl):e737S and Blood Adv
+#   2018;2:3292. The details are quoted in the comments next to each value.
+# Terms: VTE / DVT / PE, PRN, IV / SC, ICD-10, LOS, CKD: see docs/reference/glossary.md. Prophylaxis =
+#   prevention given before a problem occurs. LMWH = low-molecular-weight heparin (enoxaparin is one).
+#   Creatinine clearance (CrCl) = a kidney-function value calculated from age, weight and serum creatinine
+#   (Cockcroft-Gault equation). q12h = every 12 hours. Therapeutic anticoagulation = a full treatment dose, as
+#   opposed to a prevention dose.
 #
-# Rule (feedback_constants_live_in_external_config): drug / dose / route
-# / frequency are tunable clinical parameters — non-engineers (pharmacists,
-# infection-control nurses) need to adjust them without touching Python.
-#
-# Skip conditions live under `skip_conditions:` as human-readable tags so
-# the enricher's Python dispatch can be extended without changing this file.
+# History / Notes (kept from earlier maintainers, issues #1071, #3449, #2607, #2762, #1276, #3082):
+#   Drug, dose, route and frequency are tunable clinical parameters and live here, not in code. Skip
+#   conditions are human-readable tags walked by the order step against the encounter and patient state;
+#   prophylaxis is skipped when any tag matches.
 
 metadata:
   kind: reference
@@ -15,9 +39,9 @@ metadata:
 
 dvt_prophylaxis:
   min_los_hours: 48
-  # Rationale citation
+  # Guideline cited as the rationale
   guideline: "CHEST 2018 antithrombotic therapy for VTE + ACCP 2022"
-  # Consumer-facing intent (populates Order.clinical_intent)
+  # The reason shown with the order (the order's clinical intent), in English and Japanese
   clinical_intent:
     en: "DVT prophylaxis: standard-of-care VTE chemoprophylaxis for inpatient stay ≥48h"
     ja: "DVT予防: 入院期間 48 時間以上の患者に対する標準 VTE 化学的予防"
@@ -42,7 +66,7 @@ dvt_prophylaxis:
       route: "SC"
       frequency: "daily"
       frequency_per_day: 1
-      administration_hours: [21]     # Issue #2607: evening dose (given daily from the order until discharge)
+      administration_hours: [21]     # hours of the day (evening dose, issue #2607) (given daily from the order until discharge)
       renal_adjustment:
         crcl_below_ml_min: 30
         dose_quantity: 30.0
@@ -125,7 +149,7 @@ skip_conditions:
       - "I80"     # Deep vein thrombosis
       - "I82"     # Venous embolism and thrombosis
 
-  # Issue #1276: Pediatric age gate. AAP / CHEST 2019 pediatric VTE
+  # Pediatric age gate (issue #1276). AAP / CHEST 2019 pediatric VTE
   # prophylaxis guidelines reserve prophylactic anticoagulation for
   # ICU + immobilization or specific thromboembolic risk factors
   # (post-orthopedic surgery, sepsis with DIC, Kawasaki disease).

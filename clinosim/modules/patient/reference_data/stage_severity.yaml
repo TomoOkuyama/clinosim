@@ -1,11 +1,29 @@
-# Stage label → physiologic severity score in [0, 1], per chronic condition
-# (Issue #2525; moved from patient/_severity_activation.py `STAGE_SEVERITY`).
+# What it is: A table that turns the stage of a long-term condition (for example "CKD G4" for chronic kidney
+#   disease, "NYHA III" for heart failure, "GOLD 2" for COPD, "Child-Pugh B" for cirrhosis) into a severity
+#   score between 0 (no effect) and 1 (the worst), one table per condition (keyed by its ICD-10 base code).
+# Affects: How strongly a patient's stage changes their simulated body state: lab values (for example
+#   anaemia and acidosis in advanced kidney disease), vital signs and complication risk. A higher score gives
+#   a sicker physiology than a generic draw would.
+# Read by: clinosim/modules/patient/_severity_activation.py (the STAGE_SEVERITY table), used by the
+#   physiology engine (clinosim/modules/physiology/engine.py) in its per-condition branches.
+# How to edit: Text edit. Each key is an ICD-10 base code; each stage label must match, character for
+#   character, the stage text stored on the patient (the longitudinal stage files of the simulator). Scores
+#   must be between 0 and 1 and should rise with the stage. Do not add a stage that no file samples.
+# Units: severity scores, unit-less numbers between 0 and 1.
+# Source: stage definitions from the published scales named in the comments (KDIGO 2012, NYHA, GOLD,
+#   NAEPP EPR-3, CCS, JNC-8 / ACC-AHA 2017, Hughes 1982 / Morris 1993 CDR, Pugh 1973, Hoehn & Yahr 1967,
+#   AHA/ACC/HRS 2024 AF guideline, Kurtzke 1983 EDSS, van Swieten 1988 mRS, Kroenke 2001 PHQ-9, Spitzer
+#   2006 GAD-7). The scores assigned to each stage are modelling choices of this simulator, tuned so the
+#   resulting physiology looks plausible.
+# Terms: CKD, HF, NYHA, COPD, GOLD, KDIGO, PHQ-9 / GAD-7, AF: see docs/reference/glossary.md. CCS = Canadian
+#   Cardiovascular Society angina class. JNC-8 = US hypertension guideline. CDR = Clinical Dementia Rating.
+#   Child-Pugh = a liver-failure class A/B/C. H&Y = Hoehn & Yahr, Parkinson's disease stages 1-5. EDSS =
+#   Expanded Disability Status Scale (multiple sclerosis). mRS = modified Rankin Scale (disability after a
+#   stroke). FEV1 = the air a person can breathe out in one second.
 #
-# Consumed by `physiology/engine.py`'s per-code branches so a sampled clinical
-# stage (KDIGO CKD, NYHA, GOLD, asthma severity, CCS, JNC-8, CDR, Child-Pugh,
-# Hoehn & Yahr, AF type, EDSS, mRS, PHQ-9, GAD-7) drives physiologic severity
-# instead of a generic draw. Keys are ICD-10 base codes; stage labels must
-# match the stored stage text (longitudinal stage YAMLs, Issue #2289).
+# History / Notes (kept from earlier maintainers, issue #2525): the table moved here from the constant
+#   STAGE_SEVERITY in the patient module. A sampled clinical stage drives physiologic severity instead of a
+#   generic draw.
 
 metadata:
   kind: reference
@@ -28,11 +46,11 @@ stage_severity:
   # persistent bands to the physiology engine's asthma pH coupling.
   "J45": {"Mild intermittent": 0.05, "Mild persistent": 0.15, "Moderate persistent": 0.35, "Severe persistent": 0.60}
   # CCS (Canadian Cardiovascular Society) angina classification I-IV;
-  # clinosim currently samples only classes I-III (see I25_STAGES below).
+  # the simulator currently samples only classes I-III.
   "I25": {"CCS I": 0.10, "CCS II": 0.25, "CCS III": 0.50}
   # Hypertension: JNC-8 / ACC-AHA 2017 Stage 1 (130-139/80-89) vs Stage 2
   # (>=140/90). Consumed by the stage-scaled baseline-BP elevation
-  # (FP-I10), making the stage assignment non-degenerate at the vital
+  # (the stage-scaled blood-pressure rule), making the stage assignment non-degenerate at the vital
   # layer as well as at the physiology-coupling layer.
   "I10": {"Stage 1": 0.30, "Stage 2": 0.60}
   # Clinical Dementia Rating (CDR) — Hughes 1982 / Morris 1993. Diagnosed-
@@ -98,7 +116,7 @@ stage_severity:
     "mRS 3": 0.55
     "mRS 4": 0.75
     "mRS 5": 0.90
-  # Issue #1137 — F32 / F33 depression severity bands keyed on
+  # Depression (issue #1137): F32 / F33 severity bands keyed on
   # PHQ-9 total score cut-points (Kroenke 2001 JGIM 16:606).
   # Severity rises monotonically with score; "severe" exceeds the
   # 0.5 threshold used by downstream physiology branches for

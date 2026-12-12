@@ -1,19 +1,30 @@
-# IDSA guideline-based empirical antibiotic regimens for HAI (PR3b-1).
+# What it is: The first antibiotics given for an infection a patient catches in hospital (a hospital-acquired
+#   infection, HAI), before the lab has identified the germ. One entry per infection type: bloodstream
+#   infection from a central line (clabsi), urinary infection from a urinary catheter (cauti) and
+#   ventilator-associated pneumonia (vap). Each entry lists the drugs, dose, route, how often, and the number
+#   of days of treatment.
+# Affects: The antibiotic orders of simulated patients who develop one of these three infections: which drugs
+#   are started, their dose and frequency, and how long the course lasts.
+# Read by: clinosim/modules/antibiotic/engine.py (loader of the empirical regimens); the doses are then
+#   adjusted for kidney function by the renal dose rule of the protocol antibiotics
+#   (clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml).
+# How to edit: Text edit. drug_key must be an antibiotic the simulator knows; keep the three infection keys.
+#   Each drug line needs dose, route and frequency. A drug can be added or removed per infection.
+# Units: dose as written ("1g", "3.375g" = grams per dose); route IV = into a vein; frequency q12h = every
+#   12 hours, q6h = every 6 hours, q24h = every 24 hours; duration_days = days of treatment.
+# Source: Mermel LA et al., IDSA 2009 guidelines on intravascular catheter-related infection, Clin Infect Dis
+#   49(1):1-45, doi:10.1086/599376 (clabsi). Hooton TM et al., IDSA 2009 guidelines on catheter-associated
+#   urinary tract infection, Clin Infect Dis 50(5):625-63, doi:10.1086/650482 (cauti). Kalil AC et al.,
+#   IDSA/ATS 2016 guidelines on hospital-acquired and ventilator-associated pneumonia, Clin Infect Dis
+#   63(5):e61-e111, doi:10.1093/cid/ciw353 (vap). Doses follow the IDSA text plus UpToDate average adult
+#   intensive-care dosing for normal kidney function.
+# Terms: HAI, IV, ICU: see docs/reference/glossary.md. clabsi = central line-associated bloodstream infection;
+#   cauti = catheter-associated urinary tract infection; vap = ventilator-associated pneumonia;
+#   empirical = chosen before the germ is known; q-hours = "every N hours".
 #
-# Sources (authoritative, never fabricated):
-#   CLABSI:  Mermel LA et al. IDSA 2009 Clinical Practice Guidelines for the
-#            Diagnosis and Management of Intravascular Catheter-Related Infection.
-#            Clin Infect Dis 49(1):1-45. doi:10.1086/599376
-#   CAUTI:   Hooton TM et al. IDSA 2009 Diagnosis, Prevention, and Treatment of
-#            Catheter-Associated Urinary Tract Infection.
-#            Clin Infect Dis 50(5):625-63. doi:10.1086/650482
-#   VAP:     Kalil AC et al. IDSA/ATS 2016 Management of Adults With HAP/VAP.
-#            Clin Infect Dis 63(5):e61-e111. doi:10.1093/cid/ciw353
-#
-# Doses use IDSA + UpToDate average adult ICU dosing for normal renal function;
-# the orders are dosed for the creatinine clearance when they are written by
-# the renal dose rule of the protocol antibiotics
-# (modules/renal/reference_data/renal_antibiotic_dosing.yaml, Issue #4019).
+# History / Notes (kept from earlier maintainers): the regimens were added together with the hospital-acquired
+#   infection model (Issue #4019 later made the dose follow the patient's creatinine clearance, the kidney
+#   function measure, when the order is written).
 
 metadata:
   kind: reference

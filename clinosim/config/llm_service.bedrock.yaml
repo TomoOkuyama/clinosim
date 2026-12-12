@@ -1,28 +1,42 @@
-# clinosim LLM Service Configuration — AWS Bedrock
+# What it is: The language-model settings for writing the free-text clinical documents with AWS Bedrock (Amazon's
+#   hosted models, here Anthropic Claude models) instead of a local model. It is meant for a cloud server
+#   that can reach Bedrock.
+# Affects: The text of the generated clinical documents when `clinosim narrate` is run with this file: which Claude
+#   model writes each size of document, the retry behaviour and the answer cache. It does not change the
+#   structured records.
+# Read by: clinosim/simulator/cli_narrate.py through clinosim/modules/llm_service/factory.py; pass it with
+#   --llm-config.
+# How to edit: Text edit only. Keep the key names. Model ids must carry the 'us.' prefix for on-demand use and must be
+#   approved for your account in the Bedrock console. Use the cache: Bedrock calls are billed.
+# Units: timeout_seconds and retry_backoff_seconds are seconds; retry_attempts is a count of tries; max_entries
+#   is a count of cached answers; region is an AWS region name.
+# Source: Modelling choice of this simulator (deployment settings). Model ids are the vendor's published
+#   identifiers.
+# Terms: LLM = large language model (a text-generating AI). Narrative = the free-text clinical documents (notes,
+#   summaries) written for a stay. Provider = the service that runs the model. Token = a piece of text the
+#   model reads or writes (a few characters). Cache = a disk store of earlier answers so the same request is
+#   not paid for twice. More: docs/reference/glossary.md. AWS = Amazon Web Services. IAM role = the
+#   permission set attached to a cloud server. EC2 = an Amazon cloud server. Judgment = the decision step of
+#   the simulator, kept on fixed templates.
 #
-# Intended for EC2 deployment where Bedrock is reachable via IAM instance role.
-#
-# Requirements:
-#   - EC2 instance role with `bedrock:InvokeModel` and `bedrock:Converse`
-#     permissions, OR exported AWS credentials, OR `profile` key set below.
-#   - `pip install boto3` (or `pip install 'clinosim[bedrock]'`)
-#   - Model access approved in the Bedrock console for the target region.
-#
-# Usage:
-#   clinosim narrate \
-#       --cif-dir ./output/cif \
-#       --llm-config clinosim/config/llm_service.bedrock.yaml \
-#       --version-id bedrock_sonnet_en_v1
+# Notes:
+#   Requirements: an EC2 instance role with bedrock:InvokeModel and bedrock:Converse permissions, or
+#     exported AWS credentials, or the `profile` key set below; pip install boto3 (or pip install
+#     'clinosim[bedrock]'); model access approved in the Bedrock console for the region.
+#   Usage: clinosim narrate --cif-dir ./output/cif --llm-config clinosim/config/llm_service.bedrock.yaml
+#     --version-id bedrock_sonnet_en_v1
+#   The judgment (decision) step stays template-based because the structured generation stage runs locally
+#     and must be deterministic; Bedrock is used only for the narrative documents.
 
-# JUDGMENT stays template-based in Milestone 1 (Stage 1 runs locally and
-# must be deterministic). Bedrock is used only for NARRATIVE documents.
+# The judgment step stays template-based: the structured generation stage runs
+# locally and must be deterministic. Bedrock is used only for narrative documents.
 judgment:
-  mode: "template"
+  mode: "template"  # decisions use fixed templates, never the model
   provider: ""
 
 narrative:
-  mode: "llm"
-  provider: "bedrock"
+  mode: "llm"            # documents are written by the model
+  provider: "bedrock"    # the service that runs the model
   bedrock:
     region: "us-east-1"
     profile: null  # null → default credential chain (EC2 IAM role, env vars, ~/.aws/credentials)
@@ -30,19 +44,19 @@ narrative:
     # Alternative model IDs (all require "us." prefix for on-demand inference):
     #   model_id: "us.anthropic.claude-haiku-4-5-20251001-v1:0"  # fast/cheap
     #   model_id: "us.anthropic.claude-opus-4-20250514-v1:0"     # highest quality
-  model_map:
+  model_map:   # model per document size tier: small = fast and cheap, large = highest quality
     small: "us.anthropic.claude-haiku-4-5-20251001-v1:0"
     medium: "us.anthropic.claude-sonnet-4-20250514-v1:0"
     large: "us.anthropic.claude-opus-4-20250514-v1:0"
-  timeout_seconds: 60
-  retry_attempts: 3
-  retry_backoff_seconds: 2
+  timeout_seconds: 60        # give up on one request after this long
+  retry_attempts: 3          # tries per request before giving up
+  retry_backoff_seconds: 2   # wait before the next try, multiplied by the try number
 
 # Prompt template overrides (optional)
 prompts:
   registry_path: null  # null → clinosim/modules/llm_service/prompts
 
-# SHA256 disk cache (strongly recommended for Bedrock due to cost)
+# Disk cache keyed by a SHA-256 hash of the request (strongly recommended for Bedrock because calls cost money)
 cache:
   enabled: true
   directory: "./.llm_cache/bedrock"

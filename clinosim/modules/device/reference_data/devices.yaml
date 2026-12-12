@@ -1,7 +1,32 @@
-# AD-55 Module: device — SNOMED CT codes + placement criteria.
-# All three SNOMED codes verified via tx.fhir.org $expand text-search
-# against SNOMED CT International edition at PR-A Task 1
-# (see clinosim/codes/data/snomed-ct.yaml for the authoritative entries).
+# What it is: The list of medical devices the simulator can attach to an inpatient (a central venous
+#   catheter, a urinary catheter, a ventilator, a non-invasive ventilator, a home CPAP unit), with each
+#   device's SNOMED CT code and the conditions under which it is placed.
+# Affects: Which patients get which device record in the output (Device and device-use resources), the
+#   device names shown, and the start of each device's use.
+# Read by: clinosim/modules/device/engine.py; the removal rules are in device_removal.py's data file
+#   device_removal.yaml in the same folder.
+# How to edit: Text edit. placement_criteria is a list; the device is placed when any listed tag holds
+#   (a tag such as severity_moderate_plus, altered_consciousness or intubated is a state the simulation
+#   computes; a new tag needs code support). An empty list means the device is not placed by a state rule.
+# Units: n/a (codes and tags only; no numeric values).
+# Source: SNOMED CT codes checked with the HL7 terminology server (tx.fhir.org $expand text search and
+#   $lookup, the home CPAP code on 2026-11-26); the authoritative display entries are in the simulator's
+#   SNOMED CT table. Placement rules are modelling choices of this simulator.
+# Terms: SNOMED CT, ICU, intubation, OSA: see docs/reference/glossary.md. CVC = central venous catheter.
+#   NIV = non-invasive ventilation (BiPAP/CPAP mask). CPAP = continuous positive airway pressure, a mask
+#   device used at night for sleep apnea. ICD-10 G47.3 = sleep apnea.
+#
+# History / Notes (kept from earlier maintainers):
+#   mechanical_ventilator (issue #2091): only intubated patients are ventilated (intubation follows the
+#   consciousness and oxygenation state in the daily simulation).
+#   noninvasive_ventilator (issue #3705): not an ICU device; placed on the day the stay's readings first
+#   carry the NIV device and removed on the first day after the last such reading, so there is no placement
+#   criterion.
+#   home_cpap (issue #3837): the CPAP unit of a patient with sleep apnea on CPAP therapy (the chronic
+#   follow-up visits of ICD-10 G47.30 list "CPAP therapy" as the ongoing treatment). A home device: no
+#   placement criterion and no infection sampling. SNOMED 702172008 "Home CPAP unit". Placed at the
+#   patient's first recorded CPAP therapy, else at the condition onset; it stays in use (no removal).
+
 metadata:
   kind: reference
   name: devices
@@ -18,23 +43,14 @@ devices:
       - any: ["severity_moderate_plus", "altered_consciousness"]
   mechanical_ventilator:
     snomed_code: "706172005"
-    # Issue #2091: only intubated patients are ventilated (intubation follows
-    # the consciousness / oxygenation state in the daily loop).
+    # Only intubated patients are ventilated (issue #2091).
     placement_criteria:
       - any: ["intubated"]
-  # Issue #3705: non-invasive ventilation (BiPAP/CPAP mask). Not an ICU device: it is
-  # placed on the day the stay's readings first carry the NIV device and removed on
-  # the first day after the last such reading (modules/device/device_removal.py
-  # `noninvasive_ventilation_dates`), so there is no placement criterion.
+  # Non-invasive ventilation (BiPAP/CPAP mask): placed from the NIV device readings, not by a state tag (issue #3705).
   noninvasive_ventilator:
     snomed_code: "706226000"
     placement_criteria: []
-  # Issue #3837: the CPAP unit of a patient with obstructive sleep apnea on CPAP
-  # therapy (chronic_followup.yaml G47.30 lists "CPAP therapy" as the ongoing
-  # treatment of every visit). A home device, not an ICU device: no placement
-  # criterion and no infection sampling. SNOMED 702172008 "Home CPAP unit" (tx.fhir.org
-  # $lookup 2026-11-26). Placed at the patient's first recorded CPAP therapy, else
-  # at the condition onset; it stays in use (no removal).
+  # Home CPAP unit of a patient with sleep apnea (issue #3837): a home device, no placement tag, no infection sampling.
   home_cpap:
     snomed_code: "702172008"
     placement_criteria: []

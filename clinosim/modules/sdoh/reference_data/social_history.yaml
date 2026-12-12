@@ -1,16 +1,33 @@
-# AD-55 Base SDOH social-history reference (PR2 2026-06-24).
+# What it is: The social-history items recorded for adults, smoking status and alcohol use, with the codes
+#   that identify each question and each answer (never / former / current smoker; non-drinker / social /
+#   heavy drinker), and the youngest age at which these items are recorded.
+# Affects: The smoking and alcohol observations (FHIR social-history Observations) of simulated patients;
+#   patients younger than the age gates get none.
+# Read by: clinosim/modules/sdoh/engine.py and the smoking / alcohol FHIR builder
+#   (clinosim/modules/output/fhir_r4/demographics/smoking_alcohol.py).
+# How to edit: Text edit. Answer codes must be SNOMED CT codes registered in the simulator's SNOMED CT table
+#   (which holds the English and Japanese display texts; do not copy displays here). Age gates are whole
+#   years.
+# Units: alcohol_min_age and smoking_min_age in years.
+# Source: US Core smoking-status profile (http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus,
+#   LOINC 72166-2 "Tobacco smoking status NHIS", three simplified SNOMED CT values) and the HL7 social
+#   history pattern for alcohol (LOINC 11331-6 "History of Alcohol use", three simplified SNOMED CT values).
+#   The age cut-off 15 is a modelling choice of this simulator, supported by the reasoning in the note below.
+# Terms: LOINC, SNOMED CT, FHIR resource, US Core: see docs/reference/glossary.md. SDOH = social determinants
+#   of health (the non-medical factors such as smoking, drinking, housing).
 #
-# US Core profiles:
-#   - Smoking Status: http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus
-#     LOINC 72166-2 "Tobacco smoking status NHIS"
-#     SNOMED CT values per US Core IG (3 simplified tiers)
-#   - Alcohol use: LOINC 11331-6 "History of Alcohol use"
-#     SNOMED CT values per HL7 social history (3 simplified tiers)
-#
-# Display strings for SNOMED codes are resolved at FHIR output time via
-# clinosim.codes.lookup("snomed-ct", code, lang) — NOT duplicated here.
-# All 6 SNOMED codes are registered in codes/data/snomed-ct.yaml with
-# `en` + `ja` displays (verified by PR #68 SNOMED CT authority crosswalk).
+# History / Notes (kept from earlier maintainers):
+#   Display texts for the SNOMED CT codes are looked up when the output is written, not duplicated here; all
+#   six codes are registered with English and Japanese displays.
+#   Age gate (issue #938): before this gate every patient had an alcohol and a smoking observation, so
+#   toddlers and school-age children carried "non-drinker" and "no smoking history" as documented
+#   assessments, which does not happen in real paediatric care. In real records adult lifestyle-risk
+#   documentation starts in adolescence (the US Preventive Services Task Force places alcohol and tobacco
+#   screening at about 11-13; Japanese paediatric practice defers formal adult social-history entries to
+#   about 15, the start of high-school health checkups). Age 15 is used; below it no alcohol or smoking
+#   observation is written (an absent observation is valid, and adult-lifestyle coverage figures no longer
+#   count children). Smoking and alcohol have separate keys so a graduated policy (smoking at 12, alcohol at
+#   15) is easy to set.
 
 metadata:
   kind: reference
@@ -33,23 +50,7 @@ alcohol_use:
     social: {snomed: "28127009"}    # Social drinker
     heavy:  {snomed: "86933000"}    # Heavy drinker
 
-# === Issue #938: pediatric age gate for adult social-history observations ===
-# Every patient carried an alcohol-* + smoking-* Observation regardless of age,
-# so 321 toddlers (0-5) and 553 school-age children (6-12) rendered "非飲酒者"
-# and "喫煙歴なし" as documented assessments — a workflow that does not exist
-# in real pediatric care.
-#
-# In real EHRs adult lifestyle-risk documentation starts in adolescence:
-#   - USPSTF places alcohol / tobacco use screening at >= 11-13
-#   - MHLW pediatric guidance defers formal adult social-history entries to
-#     >= 15 (start of 高校 health-checkup lifecycle)
-# We use age 15 as the cutoff. Below this age, no alcohol-* / smoking-*
-# Observation is emitted (an absent Observation is spec-clean; downstream
-# adult-lifestyle-coverage denominators no longer inflate to 100%).
-#
-# Both codes are gated jointly here (a single "adult social-history age") —
-# splitting into per-topic cutoffs is easy if a future graduated policy
-# wants smoking at 12 and alcohol at 15.
+# Youngest age at which each adult social-history item may be written (see the age-gate note in the header).
 age_gates:
   # Minimum patient age at which an alcohol-* Observation may be emitted.
   alcohol_min_age: 15
