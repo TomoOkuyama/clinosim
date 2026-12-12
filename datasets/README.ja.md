@@ -77,7 +77,7 @@ tar -xzf clinosim-dataset-jp-100-*.tar.gz            # ./jp-100/ に展開され
 Qwen3.8-27B-FP8) で生成した、より大規模な LLM 仕上げのサンプル
 コホートも添付される。これらは CLI でビルドできるプリセットでは
 *ない* — seed は 42 以外で、
-作成時の H100 vLLM のチューニングに従う — が、下流利用者が一括ダウンロード
+[`verify/EMPIRICAL_RESULTS.md`](../verify/EMPIRICAL_RESULTS.md) に記載の H100 vLLM のチューニング条件に従う — が、下流利用者が一括ダウンロード
 やリリース間の差分をスクリプト化できるよう、**安定した命名規則**に
 従う:
 
