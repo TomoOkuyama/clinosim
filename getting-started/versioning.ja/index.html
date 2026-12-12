@@ -1042,6 +1042,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1216,6 +1222,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2705,6 +2795,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#リリース番号がデータに意味すること" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        リリース番号がデータに意味すること
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#リリース切り出し" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2767,6 +2868,35 @@
   field に触れないデータ品質訂正を含む)。</li>
 </ul>
 <p>完全なポリシーと各リリースの判断理由は <code>CHANGELOG.md</code> を参照。</p>
+<h2 id="リリース番号がデータに意味すること">リリース番号がデータに意味すること<a class="headerlink" href="#リリース番号がデータに意味すること" title="Permanent link">&para;</a></h2>
+<p>clinosim の出力で学習・評価・テストをするなら、バージョン番号は「何が動きうるか」を示します。上の規則をデータ利用者の目で読むと次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>リリース</th>
+<th>手元のデータで変わりうるもの</th>
+<th>すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PATCH</strong> (例: 0.7.4 から 0.7.5)</td>
+<td>FHIR の内容。emit の修正、表示名やロケールの修正、CIF の構造にも narrative の構造フィールドにも触れないデータ品質の修正。CIF のレコードの形と CIF-narrative の整合は保たれます。同じオプションでも、修正がどの患者にも波及しうるため、レコードが変わることはあります。</td>
+<td>依存するデータセットを作り直す (再ダウンロードする)。使っているコードとフィールドの確認をやり直す。</td>
+</tr>
+<tr>
+<td><strong>MINOR</strong> (例: 0.7 から 0.8)</td>
+<td>CIF。スキーマ変更、narrative-CIF のずれ、構造フィールドを CIF 経由で持つ新しいリソース種別。同じ seed でもバイト単位で変わりえます。読み手を壊しうる CIF の形の変更では <code>cif_schema_version</code> も変わります。</td>
+<td>変更履歴で CIF とリソースの変更を読む。異なる MINOR バージョンで作ったファイルを 1 つのデータセットに混ぜない。</td>
+</tr>
+<tr>
+<td><strong>MAJOR</strong></td>
+<td>データそのものではなく Python API と CLI。</td>
+<td>自分のスクリプトを確認する。</td>
+</tr>
+</tbody>
+</table>
+<p>どの場合も「同じデータ」とは、同じバージョンと同じオプションのことです (<a href="../../reference/using-the-data.ja/#決定性-同じデータとは何か">データを使うときの手引き</a>)。実験記録には PATCH まで含めた正確なバージョンと narrative のバージョンを残してください。リリースの成果物 (コードカタログ、データセット tarball) はタグ名で命名されます。</p>
 <h2 id="リリース切り出し">リリース切り出し<a class="headerlink" href="#リリース切り出し" title="Permanent link">&para;</a></h2>
 <p>Version は 1 箇所に集約: <code>clinosim/__init__.py::__version__</code>。
 <code>pyproject.toml</code> は動的に読み込む (<code>[tool.hatch.version]</code>) ので、

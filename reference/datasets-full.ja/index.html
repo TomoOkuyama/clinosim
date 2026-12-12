@@ -1042,6 +1042,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1216,6 +1222,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2736,9 +2826,9 @@ CLI から再現可能にビルド可能:</p>
 <tr>
 <th>Preset</th>
 <th>Country</th>
-<th style="text-align: right;">Patients</th>
+<th style="text-align: right;">人口</th>
 <th style="text-align: right;">Period</th>
-<th style="text-align: right;">サイズ目安</th>
+<th style="text-align: right;">リリース tarball (v0.7.5)</th>
 </tr>
 </thead>
 <tbody>
@@ -2747,37 +2837,42 @@ CLI から再現可能にビルド可能:</p>
 <td>US</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">3 ヶ月</td>
-<td style="text-align: right;">~2 MB</td>
+<td style="text-align: right;">1.3 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000/"><code>us-1000</code></a></td>
 <td>US</td>
 <td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 ヶ月</td>
-<td style="text-align: right;">~30 MB</td>
+<td style="text-align: right;">18.7 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100/"><code>jp-100</code></a></td>
 <td>JP</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">3 ヶ月</td>
-<td style="text-align: right;">~2 MB</td>
+<td style="text-align: right;">0.46 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000/"><code>jp-1000</code></a></td>
 <td>JP</td>
 <td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 ヶ月</td>
-<td style="text-align: right;">~30 MB</td>
+<td style="text-align: right;">25.5 MB</td>
 </tr>
 </tbody>
 </table>
 <p>各プリセットは HuggingFace 形式のデータセットカード
 (<code>datasets/&lt;name&gt;/README.md</code>) を同梱し、メタデータ手直しなしで HF
-Hub に push 可能。Zenodo integration (<code>.zenodo.json</code> at repo root)
-は tag された各 release で DOI を発行するので、データ構築に使用した
-正確な clinosim バージョンの DOI を引用してください。</p>
-<p>v0.4.x release line 以降、CI の release ワークフローは全 4
+Hub に push 可能。データ構築に使用した正確な clinosim バージョンを
+引用してください (リポジトリ直下の <code>CITATION.cff</code> 参照)。</p>
+<p>プリセットに頼る前に、<a href="../datasheet.ja/">データシート</a> (動機、構成、用途、限界、
+データに含まれる第三者の用語体系)、<a href="../using-the-data.ja/">データを使うときの手引き</a>
+(正解データと観測データ、ラベル漏れ、分割、決定性、読み込みレシピ)、
+<a href="../validation-and-limitations.ja/">検証と限界</a>を読んでください。「人口」は
+サンプルされる診療圏の大きさで、出力に入るのは期間内に 1 件でもレコードが
+ある人だけです。</p>
+<p>タグ付きリリースごとに、CI の release ワークフローは全 4
 プリセットをビルドし GitHub Release アセットとして attach するので、
 tag 付き dataset は特定 <code>clinosim</code> バージョンに pin される。
 ローカル再現 (または未リリースの master での再ビルド) には

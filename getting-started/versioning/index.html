@@ -739,6 +739,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-a-release-means-for-your-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a release means for your data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cutting-a-release" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1120,6 +1131,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1294,6 +1311,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2783,6 +2884,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-a-release-means-for-your-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a release means for your data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cutting-a-release" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2847,6 +2959,35 @@ in <a href="../../development/changelog/"><code>CHANGELOG.md</code></a> ("Versio
   structural fields.</li>
 </ul>
 <p>See <code>CHANGELOG.md</code> for the full policy and the per-release reasoning.</p>
+<h2 id="what-a-release-means-for-your-data">What a release means for your data<a class="headerlink" href="#what-a-release-means-for-your-data" title="Permanent link">&para;</a></h2>
+<p>If you train, evaluate or test on clinosim output, the version number tells you what may have moved. The rules above, read for a data consumer:</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>What can change in the data you already have</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PATCH</strong> (for example 0.7.4 to 0.7.5)</td>
+<td>FHIR content: emit fixes, display and locale corrections, data-quality corrections that touch neither the CIF structure nor the narrative structural fields. The CIF record shape and the CIF-narrative consistency are kept. The same options can still give different records, because a fix may move any patient.</td>
+<td>Rebuild or re-download the datasets you depend on; re-run checks on the codes and fields you use.</td>
+</tr>
+<tr>
+<td><strong>MINOR</strong> (for example 0.7 to 0.8)</td>
+<td>The CIF: a schema change, narrative-CIF drift, a new resource type that carries structural fields through the CIF. Output may differ byte-for-byte at the same seed. A change of the CIF shape that could break a reader also changes <code>cif_schema_version</code>.</td>
+<td>Read the changelog for the CIF and resource changes; do not mix files built by different MINOR versions in one dataset.</td>
+</tr>
+<tr>
+<td><strong>MAJOR</strong></td>
+<td>The Python API and the CLI, not the data as such.</td>
+<td>Check your scripts.</td>
+</tr>
+</tbody>
+</table>
+<p>In every case, "same data" means the same version and the same options (<a href="../../reference/using-the-data/#determinism-what-the-same-data-means">Using the data</a>); pin the exact version (including PATCH) and the narrative version in your experiment record. Release assets, the code catalogues and the dataset tarballs are named after the tag.</p>
 <h2 id="cutting-a-release">Cutting a release<a class="headerlink" href="#cutting-a-release" title="Permanent link">&para;</a></h2>
 <p>Version lives in exactly one place: <code>clinosim/__init__.py::__version__</code>.
 <code>pyproject.toml</code> reads it dynamically (<code>[tool.hatch.version]</code>), so PyPI

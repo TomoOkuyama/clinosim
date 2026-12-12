@@ -1042,6 +1042,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1216,6 +1222,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2726,50 +2816,67 @@
 <p>プリセット合成 EHR データセット。各サブディレクトリは 1 つの <strong>名前
 付きプリセット</strong> — 固定 clinosim バージョンでの出力を一意に決定する
 小さな YAML spec (<code>spec.yaml</code>) + データセットカード (<code>README.md</code>)。</p>
+<p>プリセットを使う前に、共通の<a href="../datasheet.ja/">データシート</a> (動機、構成、想定する用途と対象外の用途、既知の限界、保守)、<a href="../using-the-data.ja/">データを使うときの手引き</a> (正解データと観測データ、ラベル漏れ、分割、決定性、時刻、識別子、読み込みレシピ)、<a href="../validation-and-limitations.ja/">検証と限界</a>を読んでください。</p>
 <h2 id="利用可能プリセット">利用可能プリセット<a class="headerlink" href="#利用可能プリセット" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Preset</th>
 <th>Country</th>
-<th>Patients</th>
-<th style="text-align: right;">Period</th>
-<th style="text-align: right;">サイズ目安 (FHIR NDJSON)</th>
+<th style="text-align: right;">人口</th>
+<th style="text-align: right;">期間</th>
+<th>narrative</th>
+<th style="text-align: right;">リリース tarball (v0.7.5)</th>
+<th style="text-align: right;">FHIR ファイル展開後 (v0.7.5)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-100"><code>us-100</code></a></td>
+<td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/datasets/us-100/README.ja.md"><code>us-100</code></a></td>
 <td>US</td>
-<td>100</td>
+<td style="text-align: right;">100</td>
 <td style="text-align: right;">3 ヶ月</td>
-<td style="text-align: right;">~2 MB</td>
+<td>テンプレート、英語</td>
+<td style="text-align: right;">1.3 MB</td>
+<td style="text-align: right;">12.6 MB</td>
 </tr>
 <tr>
-<td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000"><code>us-1000</code></a></td>
+<td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/datasets/us-1000/README.ja.md"><code>us-1000</code></a></td>
 <td>US</td>
-<td>1000</td>
+<td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 ヶ月</td>
-<td style="text-align: right;">~30 MB</td>
+<td>テンプレート、英語</td>
+<td style="text-align: right;">18.7 MB</td>
+<td style="text-align: right;">163 MB</td>
 </tr>
 <tr>
-<td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100"><code>jp-100</code></a></td>
+<td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/datasets/jp-100/README.ja.md"><code>jp-100</code></a></td>
 <td>JP</td>
-<td>100</td>
+<td style="text-align: right;">100</td>
 <td style="text-align: right;">3 ヶ月</td>
-<td style="text-align: right;">~2 MB</td>
+<td>テンプレート、日本語</td>
+<td style="text-align: right;">0.46 MB</td>
+<td style="text-align: right;">4.8 MB</td>
 </tr>
 <tr>
-<td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000"><code>jp-1000</code></a></td>
+<td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/datasets/jp-1000/README.ja.md"><code>jp-1000</code></a></td>
 <td>JP</td>
-<td>1000</td>
+<td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 ヶ月</td>
-<td style="text-align: right;">~30 MB</td>
+<td>テンプレート、日本語</td>
+<td style="text-align: right;">25.5 MB</td>
+<td style="text-align: right;">254 MB</td>
 </tr>
 </tbody>
 </table>
 <p>全 4 プリセットは seed 42 で <code>--format fhir</code> を使用 (HL7 FHIR R4
-Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。</p>
+Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。「人口」は
+サンプルされる診療圏の大きさです。出力に入るのは期間内に 1 件でも
+レコードがある人だけなので、患者数はそれより少なくなります (例:
+リリース v0.7.5 より後の開発ツリーのビルドで <code>us-100</code> は 100 人中 58 人)。
+サイズは v0.7.5 のリリース成果物の値で、バージョンで変わります。
+プリセットごとの患者数とリソース数は<a href="../datasheet.ja/#構成">データシート</a>にあります。
+4 つともテンプレート narrative のみです (LLM が書いた文章は含みません)。</p>
 <h2 id="ローカルでデータセットをビルド">ローカルでデータセットをビルド<a class="headerlink" href="#ローカルでデータセットをビルド" title="Permanent link">&para;</a></h2>
 <p>各プリセットは単一コマンドでビルド:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>dataset<span class="w"> </span>list<span class="w">                          </span><span class="c1"># 利用可能プリセット一覧</span>
@@ -2781,26 +2888,34 @@ Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。</p>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>--start<span class="w"> </span><span class="m">2026</span>-01-01<span class="w"> </span>--end<span class="w"> </span><span class="m">2026</span>-03-31<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>--output<span class="w"> </span>./jp-100-out<span class="w"> </span>--format<span class="w"> </span>fhir
 </span></code></pre></div>
-<p>同 clinosim バージョンでリリース build とバイト単位で一致。これが
-SemVer 決定性契約; <code>reproducibility</code> CI ジョブが全 push でこれを
-強制 (トップレベル <a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md#reproducibility">Reproducibility セクション</a> 参照)。</p>
+<p>出力は、同じ clinosim バージョンと同じオプションなら、時刻まわりの
+メタデータファイル (<code>fhir_r4/manifest.json</code>、<code>fhir_r4/_generator_metadata.json</code>、
+<code>cif/metadata.json</code>、narrative の <code>manifest.json</code>) を除いてリリースの build と
+一致します。これが決定性の契約で、<code>reproducibility</code> CI ジョブが全 push で
+確認しています (<a href="../../development/reproducibility.ja/">再現性</a>参照)。</p>
+<p>リリースの JP プリセットは <strong>JP-CLINS パッケージ無し</strong>で
+<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> を付けてビルドされるため、旧形式の
+5 桁 JLAC10 OID を持ちます。パッケージ無しで JP プリセットを再ビルドするには同じ変数を
+設定します (<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100
+--output ./jp-100-out</code>)。変数もパッケージも無いとビルドはエラーで止まり、
+パッケージを入れた環境の出力はリリースと一致しません。</p>
 <h2 id="pre-built-データセットのダウンロード">Pre-built データセットのダウンロード<a class="headerlink" href="#pre-built-データセットのダウンロード" title="Permanent link">&para;</a></h2>
-<p>次のリリースサイクルから、tag された release は自動的に pre-built
-データセット tarball を GitHub Release ページに attach します:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># v0.2.0 は データセット attachment なしで出荷 (インフラは</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># post-release でランド)。v0.3.0 以降:</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.3.0<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"clinosim-dataset-jp-100-*.tar.gz"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>clinosim-dataset-jp-100-v0.3.0.tar.gz
+<p>タグ付きリリースごとに、4 つのプリセットが
+<code>clinosim-dataset-&lt;name&gt;-v&lt;VERSION&gt;.tar.gz</code> として
+<a href="https://github.com/TomoOkuyama/clinosim/releases">GitHub Release</a> ページに添付されます。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 最新リリース。タグ (例: v0.7.5) を付けると固定できる</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>--repo<span class="w"> </span>TomoOkuyama/clinosim<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"clinosim-dataset-jp-100-*.tar.gz"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>clinosim-dataset-jp-100-*.tar.gz<span class="w">            </span><span class="c1"># ./jp-100/ に展開される</span>
 </span></code></pre></div>
-<p>リリース間は <code>clinosim dataset build</code> をローカルで使用 — 出力は
-バイト同一保証。</p>
+<p>タグを固定してください。プリセットの内容は clinosim のバージョンで変わります
+(<a href="../../getting-started/versioning.ja/#リリース番号がデータに意味すること">リリース番号がデータに意味すること</a>参照)。
+リリース間は <code>clinosim dataset build</code> をローカルで使います。</p>
 <h2 id="h100-で生成した大規模サンプルコホート-llm-仕上げ">H100 で生成した大規模サンプルコホート (LLM 仕上げ)<a class="headerlink" href="#h100-で生成した大規模サンプルコホート-llm-仕上げ" title="Permanent link">&para;</a></h2>
 <p>一部のリリース (v0.6.1 以降) には、Sakura H100 (vLLM 上の
 Qwen3.8-27B-FP8) で生成した、より大規模な LLM 仕上げのサンプル
 コホートも添付される。これらは CLI でビルドできるプリセットでは
 <em>ない</em> — seed は 42 以外で、
-<a href="https://github.com/TomoOkuyama/clinosim/blob/master/verify/EMPIRICAL_RESULTS.md"><code>verify/EMPIRICAL_RESULTS.md</code></a> に記載の
-H100 vLLM チューニング契約に従う — が、下流利用者が一括ダウンロード
+<a href="https://github.com/TomoOkuyama/clinosim/blob/master/verify/EMPIRICAL_RESULTS.md"><code>verify/EMPIRICAL_RESULTS.md</code></a> に記載の H100 vLLM のチューニング条件に従う — が、下流利用者が一括ダウンロード
 やリリース間の差分をスクリプト化できるよう、<strong>安定した命名規則</strong>に
 従う:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>clinosim-v&lt;VERSION&gt;-&lt;locale&gt;-p&lt;POP&gt;-s&lt;SEED&gt;-&lt;narrative-generator&gt;.tar.gz
@@ -2844,18 +2959,26 @@ PHI、PII を取り込み・参照・再現しません。出力は <strong>臨�
 していない</strong>、いかなる診断・治療・ケア判断にも依拠してはならない。
 詳細は
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md#clinosim">プロジェクトレベル免責</a> 参照。</p>
+<h2 id="データに含まれる用語体系">データに含まれる用語体系<a class="headerlink" href="#データに含まれる用語体系" title="Permanent link">&para;</a></h2>
+<p>出力には、第三者の用語体系のコードと表示名が含まれます (例: US は ICD-10-CM、
+LOINC、SNOMED CT、RxNorm、CPT。JP は厚生労働省の日本語名を持つ ICD-10、JLAC10、
+YJ コード、MEDIS-DC のマスター)。MIT ライセンスが覆うのは clinosim 自身の
+コードとデータで、用語体系の内容は各所有者に帰属します。所有者と版は
+<a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> と <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.ja.md"><code>THIRD_PARTY_TERMINOLOGIES.ja.md</code></a>、
+国別の一覧は<a href="../datasheet.ja/#配布">データシート</a>にあります。データセットを利用・
+再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を
+負います。</p>
 <h2 id="引用">引用<a class="headerlink" href="#引用" title="Permanent link">&para;</a></h2>
 <p>データセットが研究で使用される場合、リポジトリルートの
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CITATION.cff"><code>CITATION.cff</code></a> 経由で基礎となる clinosim release
-を引用してください。Zenodo integration (<code>.zenodo.json</code>) は tag された
-各 release で DOI を発行、データセットビルドバージョンごとに安定な
-識別子を提供。</p>
+を引用し、clinosim のバージョンとプリセット名を併記してください。</p>
 <h2 id="新規プリセット追加">新規プリセット追加<a class="headerlink" href="#新規プリセット追加" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>datasets/&lt;name&gt;/spec.yaml</code> を <code>name</code> / <code>country</code> / <code>population</code>
    / <code>seed</code> / <code>start</code> / <code>end</code> で作成。</li>
 <li><code>datasets/&lt;name&gt;/README.md</code> データセットカード (HuggingFace
-   frontmatter + 本文) を追加。</li>
+   frontmatter + 本文) とその <code>README.ja.md</code> を追加し、
+   <a href="../datasheet.ja/">データシート</a>にプリセットを加える。</li>
 <li><code>clinosim dataset build &lt;name&gt;</code> — 成功必須。</li>
 <li><code>bash scripts/reproduce.sh</code> — green 維持必須。</li>
 </ol>

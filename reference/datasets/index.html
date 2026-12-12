@@ -1050,6 +1050,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1235,6 +1241,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2745,50 +2835,67 @@
 <p>Preset synthetic EHR datasets. Each subdirectory is one <strong>named preset</strong>
 — a small YAML spec (<code>spec.yaml</code>) + a dataset card (<code>README.md</code>) that
 uniquely determines the output at a fixed clinosim version.</p>
+<p>Before you use a preset, read the shared <a href="../datasheet/">datasheet</a> (motivation, composition, intended and out-of-scope uses, known limitations, maintenance), <a href="../using-the-data/">Using the data</a> (ground truth versus observed fields, label leakage, splits, determinism, time, identifiers, a loading recipe) and <a href="../validation-and-limitations/">Validation and limitations</a>.</p>
 <h2 id="available-presets">Available presets<a class="headerlink" href="#available-presets" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Preset</th>
 <th>Country</th>
-<th>Patients</th>
+<th style="text-align: right;">Population</th>
 <th style="text-align: right;">Period</th>
-<th style="text-align: right;">Approx. size (FHIR NDJSON)</th>
+<th>Narrative</th>
+<th style="text-align: right;">Release tarball (v0.7.5)</th>
+<th style="text-align: right;">FHIR files unpacked (v0.7.5)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-100"><code>us-100</code></a></td>
 <td>US</td>
-<td>100</td>
+<td style="text-align: right;">100</td>
 <td style="text-align: right;">3 months</td>
-<td style="text-align: right;">~2 MB</td>
+<td>template, English</td>
+<td style="text-align: right;">1.3 MB</td>
+<td style="text-align: right;">12.6 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000"><code>us-1000</code></a></td>
 <td>US</td>
-<td>1000</td>
+<td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 months</td>
-<td style="text-align: right;">~30 MB</td>
+<td>template, English</td>
+<td style="text-align: right;">18.7 MB</td>
+<td style="text-align: right;">163 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100"><code>jp-100</code></a></td>
 <td>JP</td>
-<td>100</td>
+<td style="text-align: right;">100</td>
 <td style="text-align: right;">3 months</td>
-<td style="text-align: right;">~2 MB</td>
+<td>template, Japanese</td>
+<td style="text-align: right;">0.46 MB</td>
+<td style="text-align: right;">4.8 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000"><code>jp-1000</code></a></td>
 <td>JP</td>
-<td>1000</td>
+<td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 months</td>
-<td style="text-align: right;">~30 MB</td>
+<td>template, Japanese</td>
+<td style="text-align: right;">25.5 MB</td>
+<td style="text-align: right;">254 MB</td>
 </tr>
 </tbody>
 </table>
 <p>All four are seeded at 42 and use <code>--format fhir</code> (HL7 FHIR R4 Bulk
-Data Access NDJSON, one file per ResourceType).</p>
+Data Access NDJSON, one file per ResourceType). "Population" is the size
+of the sampled catchment; the output holds only the persons with at least
+one record in the window, so it has fewer patients (for example 58 of 100
+for <code>us-100</code> in a build of the development tree after v0.7.5). The sizes are
+those of the v0.7.5 release assets and change with the version; the patient
+and resource counts per preset are in the <a href="../datasheet/#composition">datasheet</a>.
+All four carry template narratives only (no LLM-written text).</p>
 <h2 id="building-a-dataset-locally">Building a dataset locally<a class="headerlink" href="#building-a-dataset-locally" title="Permanent link">&para;</a></h2>
 <p>Each preset builds with a single command:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>dataset<span class="w"> </span>list<span class="w">                          </span><span class="c1"># enumerate available presets</span>
@@ -2801,20 +2908,30 @@ form is:</p>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>--start<span class="w"> </span><span class="m">2026</span>-01-01<span class="w"> </span>--end<span class="w"> </span><span class="m">2026</span>-03-31<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>--output<span class="w"> </span>./jp-100-out<span class="w"> </span>--format<span class="w"> </span>fhir
 </span></code></pre></div>
-<p>The output byte-for-byte matches the released build at the same
-clinosim version. That's the SemVer determinism contract; the
-<code>reproducibility</code> CI job enforces it on every push (see the top-level
-<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md#reproducibility">Reproducibility section</a>).</p>
+<p>The output matches the released build at the same clinosim version
+and the same options, except the wall-clock metadata files
+(<code>fhir_r4/manifest.json</code>, <code>fhir_r4/_generator_metadata.json</code>,
+<code>cif/metadata.json</code>, the narrative <code>manifest.json</code>). That is the
+determinism contract, which the <code>reproducibility</code> CI job checks on every
+push (see <a href="../../development/reproducibility/">Reproducibility</a>).</p>
+<p>The JP presets of a release are built <strong>without the JP-CLINS package</strong>, with
+<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code>, and therefore carry the legacy 5-digit
+JLAC10 OIDs. To rebuild a JP preset without the package, set the same
+variable (<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100
+--output ./jp-100-out</code>); without the variable and without the package the
+build stops with an error, and with the package installed the output differs
+from the release.</p>
 <h2 id="downloading-pre-built-datasets">Downloading pre-built datasets<a class="headerlink" href="#downloading-pre-built-datasets" title="Permanent link">&para;</a></h2>
-<p>Starting with the next release cycle, tagged releases automatically
-attach pre-built dataset tarballs to the GitHub Release page:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># v0.2.0 shipped WITHOUT dataset attachments (infrastructure landed</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># post-release). From v0.3.0 onward:</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.3.0<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"clinosim-dataset-jp-100-*.tar.gz"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>clinosim-dataset-jp-100-v0.3.0.tar.gz
+<p>Every tagged release attaches the four presets as
+<code>clinosim-dataset-&lt;name&gt;-v&lt;VERSION&gt;.tar.gz</code> on its
+<a href="https://github.com/TomoOkuyama/clinosim/releases">GitHub Release</a> page:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># the latest release; add a tag (for example v0.7.5) to pin one</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>--repo<span class="w"> </span>TomoOkuyama/clinosim<span class="w"> </span>--pattern<span class="w"> </span><span class="s2">"clinosim-dataset-jp-100-*.tar.gz"</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>clinosim-dataset-jp-100-*.tar.gz<span class="w">            </span><span class="c1"># unpacks to ./jp-100/</span>
 </span></code></pre></div>
-<p>Between releases, use <code>clinosim dataset build</code> locally — output is
-guaranteed byte-identical.</p>
+<p>Pin the tag: the content of a preset changes with the clinosim version (see
+<a href="../../getting-started/versioning/#what-a-release-means-for-your-data">what a release means for your data</a>).
+Between releases, use <code>clinosim dataset build</code> locally.</p>
 <h2 id="larger-h100-generated-sample-cohorts-llm-polished">Larger H100-generated sample cohorts (LLM-polished)<a class="headerlink" href="#larger-h100-generated-sample-cohorts-llm-polished" title="Permanent link">&para;</a></h2>
 <p>Some releases (starting v0.6.1) also attach much larger, opportunistic
 LLM-polished sample cohorts generated on Sakura H100 (Qwen3.8-27B-FP8
@@ -2866,17 +2983,27 @@ ingest, reference, or reproduce any real patient data, PHI, or PII.
 The output is <strong>not intended for clinical use</strong> and must not be relied
 upon for any diagnostic, therapeutic, or care decision. See the
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md#clinosim">project-level disclaimers</a> for details.</p>
+<h2 id="terminology-in-the-data">Terminology in the data<a class="headerlink" href="#terminology-in-the-data" title="Permanent link">&para;</a></h2>
+<p>The output contains codes and display text from third-party terminologies
+(for example ICD-10-CM, LOINC, SNOMED CT, RxNorm and CPT for US; ICD-10 with
+the MHLW Japanese names, JLAC10, YJ drug codes and MEDIS-DC masters for JP).
+The MIT License covers clinosim's own code and data; the terminology content
+belongs to its owners. See <a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> and
+<a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a> for the
+owner and edition of each, and the <a href="../datasheet/#distribution">datasheet</a>
+for the list per country. Anyone who uses or redistributes a dataset is
+responsible for any licence they need for those codes and texts.</p>
 <h2 id="citation">Citation<a class="headerlink" href="#citation" title="Permanent link">&para;</a></h2>
 <p>If a dataset is used in research, cite the underlying clinosim release
-via <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CITATION.cff"><code>CITATION.cff</code></a> at the repository root. The
-Zenodo integration (<code>.zenodo.json</code>) mints a DOI on every tagged
-release, giving you a stable identifier per dataset build version.</p>
+via <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CITATION.cff"><code>CITATION.cff</code></a> at the repository root, and state
+the clinosim version and the preset name.</p>
 <h2 id="adding-a-new-preset">Adding a new preset<a class="headerlink" href="#adding-a-new-preset" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Create <code>datasets/&lt;name&gt;/spec.yaml</code> with <code>name</code>, <code>country</code>,
    <code>population</code>, <code>seed</code>, <code>start</code>, <code>end</code>.</li>
 <li>Add a <code>datasets/&lt;name&gt;/README.md</code> dataset card (HuggingFace
-   frontmatter + body).</li>
+   frontmatter + body) and its <code>README.ja.md</code>, and add the preset to the
+   <a href="../datasheet/">datasheet</a>.</li>
 <li>Run <code>clinosim dataset build &lt;name&gt;</code> — must succeed.</li>
 <li>Run <code>bash scripts/reproduce.sh</code> — must stay green.</li>
 </ol>

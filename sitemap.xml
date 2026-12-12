@@ -589,6 +589,14 @@
          <lastmod>2026-12-12</lastmod>
     </url>
     <url>
+         <loc>https://tomookuyama.github.io/clinosim/reference/datasheet.ja/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://tomookuyama.github.io/clinosim/reference/datasheet/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
          <loc>https://tomookuyama.github.io/clinosim/reference/design.ja/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
@@ -666,6 +674,22 @@
     </url>
     <url>
          <loc>https://tomookuyama.github.io/clinosim/reference/scenario-flags/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://tomookuyama.github.io/clinosim/reference/using-the-data.ja/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://tomookuyama.github.io/clinosim/reference/using-the-data/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://tomookuyama.github.io/clinosim/reference/validation-and-limitations.ja/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://tomookuyama.github.io/clinosim/reference/validation-and-limitations/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
 </urlset>

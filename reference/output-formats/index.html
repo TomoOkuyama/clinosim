@@ -1050,6 +1050,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1201,6 +1207,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="CIF (Clinosim Intermediate Format)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cif-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIF metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cif-record-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIF record fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1349,6 +1383,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2846,6 +2964,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="CIF (Clinosim Intermediate Format)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cif-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIF metadata
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cif-record-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIF record fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2967,6 +3113,83 @@
 <li><code>narratives/&lt;version&gt;/documents/</code> is the <strong>narrative layer</strong> — one JSON per clinical document (the document type is recorded inside the file, not in the file name), conforming to the <code>ClinicalDocument</code> type in <code>clinosim/types/clinical.py</code>. Each file contains the LOINC code, plain-text content, references, and provenance (LLM model, tokens, cache hit, prompt version, generated_at).</li>
 <li>Multiple narrative versions can coexist: e.g. <code>template_v1</code>, <code>ollama_en_v1</code>, <code>bedrock_sonnet_en_v1</code> — all generated from the same structural CIF.</li>
 </ul>
+<h4 id="cif-metadata">CIF metadata<a class="headerlink" href="#cif-metadata" title="Permanent link">&para;</a></h4>
+<p><code>cif/metadata.json</code> holds <code>clinosim_version</code>, <code>cif_schema_version</code>, <code>generation_timestamp</code>, <code>random_seed</code>, <code>country</code>, <code>hospital_scale</code>, <code>simulation_period_start</code>, <code>simulation_period_end</code>, <code>snapshot_date</code>, <code>total_patients</code>, <code>total_records</code>, <code>llm_mode</code> and the pointers <code>cohort_summary</code> and <code>used_codes_catalog</code> (the dataclass is <code>CIFMetadata</code> in <code>clinosim/types/output.py</code>).</p>
+<p><code>cif_schema_version</code> is an integer (<code>1</code> in the current tree) that says which shape of record the CIF files hold. It is independent of <code>clinosim_version</code>, and it changes only when a reader written for the previous shape would misread a file (a field removed, renamed or changed in meaning); adding an optional field does not change it. A dataset written before the key existed has no <code>cif_schema_version</code>: read an absent key as unknown (the v0.7.5 dataset tarballs have none). The rule and the guard test are in <code>clinosim/modules/output/SPEC.md</code>, "CIF schema version".</p>
+<h4 id="cif-record-fields">CIF record fields<a class="headerlink" href="#cif-record-fields" title="Permanent link">&para;</a></h4>
+<p>Each file under <code>structural/patients/</code> is one <code>CIFPatientRecord</code> (one encounter episode of one patient). Top-level fields, as written by the current tree:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient</code></td>
+<td>demographics, address, contact, identity and insurance enrollments, chronic conditions, allergies, current and baseline medications, smoking and alcohol status, <code>household_id</code>, <code>longitudinal_history</code>; also <code>physiological_profile</code> and <code>baseline_vitals</code></td>
+<td>observed, except <code>physiological_profile</code> and the <code>severity_score</code> of each chronic condition (hidden)</td>
+</tr>
+<tr>
+<td><code>encounters</code></td>
+<td>encounter id, episode id, type (<code>outpatient</code>, <code>emergency</code>, <code>inpatient</code>), status, department, staff ids, admission and discharge times, ward and bed, triage data, disposition, severity, clinical-course archetype</td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>orders</code>, <code>lab_results</code>, <code>vital_signs</code>, <code>microbiology</code></td>
+<td>orders and their results, vital-sign sets, culture results</td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>medication_administrations</code>, <code>intake_output_records</code>, <code>adl_assessments</code>, <code>nursing_risk_assessments</code>, <code>procedures</code>, <code>rehab_sessions</code></td>
+<td>the inpatient care record</td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>documents</code></td>
+<td>clinical document stubs; the text lives in <code>narratives/</code></td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>immunizations</code>, <code>family_history</code>, <code>home_medications_at_admission</code>, <code>discharge_prescription</code>, <code>code_status</code>, <code>care_level</code></td>
+<td>history and discharge data</td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>clinical_diagnosis</code></td>
+<td><code>admission_diagnosis_code</code>, <code>discharge_diagnosis_code</code>, <code>working_diagnoses</code>, secondary and external-cause codes</td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>clinical_diagnosis.diagnosis_correct</code>, <code>missed_diagnoses</code>, <code>overcalled_diagnoses</code></td>
+<td>whether the recorded diagnosis matches the truth</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><code>condition_event</code></td>
+<td><code>condition_type</code>, <code>ground_truth_diseases</code>, <code>symptom_pattern</code>, <code>state_impacts</code>, <code>presenting_symptoms</code>, visit type</td>
+<td>hidden truth</td>
+</tr>
+<tr>
+<td><code>physiological_states</code></td>
+<td>time series of the hidden physiological state (inpatient records)</td>
+<td>hidden truth</td>
+</tr>
+<tr>
+<td><code>icu_transferred</code>, <code>icu_transferred_day</code>, <code>icu_discharge_day</code>, <code>airway_declined</code>, <code>deceased</code>, <code>death_day</code>, <code>is_readmission</code>, <code>prior_encounter_id</code>, <code>readmission_number</code></td>
+<td>stay course</td>
+<td>observed</td>
+</tr>
+<tr>
+<td><code>complications_occurred</code>, <code>extensions</code></td>
+<td>complications of the stay; opt-in module data (<code>device</code>, <code>clinical_impressions</code>)</td>
+<td>observed</td>
+</tr>
+</tbody>
+</table>
+<p>"Hidden" fields are for validation and debugging and are not exported to FHIR. How to use them, and the leakage risks, are in <a href="../using-the-data/#ground-truth-and-observed-data">Using the data</a>.</p>
 <h3 id="fhir-r4--bulk-data-export-ndjson-format">FHIR R4 — Bulk Data Export NDJSON Format<a class="headerlink" href="#fhir-r4--bulk-data-export-ndjson-format" title="Permanent link">&para;</a></h3>
 <p>Compliant with <a href="https://hl7.org/fhir/uv/bulkdata/">HL7 FHIR Bulk Data Access</a>:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>output/fhir_r4/

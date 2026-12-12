@@ -1042,6 +1042,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1216,6 +1222,90 @@
     
   
     Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
   
 
     
@@ -2713,6 +2803,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="CIF (Clinosim Intermediate Format)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cif-メタデータ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIF メタデータ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cif-レコードのフィールド" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CIF レコードのフィールド
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2841,6 +2959,83 @@
   <code>ollama_en_v1</code>、<code>bedrock_sonnet_en_v1</code> — 全て同じ structural CIF
   から生成。</li>
 </ul>
+<h4 id="cif-メタデータ">CIF メタデータ<a class="headerlink" href="#cif-メタデータ" title="Permanent link">&para;</a></h4>
+<p><code>cif/metadata.json</code> には <code>clinosim_version</code>、<code>cif_schema_version</code>、<code>generation_timestamp</code>、<code>random_seed</code>、<code>country</code>、<code>hospital_scale</code>、<code>simulation_period_start</code>、<code>simulation_period_end</code>、<code>snapshot_date</code>、<code>total_patients</code>、<code>total_records</code>、<code>llm_mode</code> と、ポインタの <code>cohort_summary</code>、<code>used_codes_catalog</code> が入ります (データクラスは <code>clinosim/types/output.py</code> の <code>CIFMetadata</code>)。</p>
+<p><code>cif_schema_version</code> は整数 (現行ツリーでは <code>1</code>) で、CIF ファイルがどの形のレコードを持つかを表します。<code>clinosim_version</code> とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには <code>cif_schema_version</code> がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは <code>clinosim/modules/output/SPEC.md</code> の「CIF schema version」にあります。</p>
+<h4 id="cif-レコードのフィールド">CIF レコードのフィールド<a class="headerlink" href="#cif-レコードのフィールド" title="Permanent link">&para;</a></h4>
+<p><code>structural/patients/</code> の各ファイルは 1 つの <code>CIFPatientRecord</code> (1 人の患者の 1 つの受診エピソード) です。現行ツリーが書くトップレベルのフィールドは次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>内容</th>
+<th>層</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient</code></td>
+<td>人口統計、住所、連絡先、本人確認と保険加入、慢性疾患、アレルギー、現在・ベースラインの薬、喫煙・飲酒、<code>household_id</code>、<code>longitudinal_history</code>。ほかに <code>physiological_profile</code> と <code>baseline_vitals</code></td>
+<td>観測側。ただし <code>physiological_profile</code> と各慢性疾患の <code>severity_score</code> は隠れた値</td>
+</tr>
+<tr>
+<td><code>encounters</code></td>
+<td>受診 ID、エピソード ID、種別 (<code>outpatient</code>、<code>emergency</code>、<code>inpatient</code>)、状態、診療科、スタッフ ID、入退院時刻、病棟・ベッド、トリアージ情報、退院先、重症度、臨床経過のアーキタイプ</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>orders</code>、<code>lab_results</code>、<code>vital_signs</code>、<code>microbiology</code></td>
+<td>オーダーとその結果、バイタルサインの組、培養結果</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>medication_administrations</code>、<code>intake_output_records</code>、<code>adl_assessments</code>、<code>nursing_risk_assessments</code>、<code>procedures</code>、<code>rehab_sessions</code></td>
+<td>入院中のケア記録</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>documents</code></td>
+<td>臨床文書のスタブ。本文は <code>narratives/</code> にある</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>immunizations</code>、<code>family_history</code>、<code>home_medications_at_admission</code>、<code>discharge_prescription</code>、<code>code_status</code>、<code>care_level</code></td>
+<td>既往・履歴と退院時のデータ</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>clinical_diagnosis</code></td>
+<td><code>admission_diagnosis_code</code>、<code>discharge_diagnosis_code</code>、<code>working_diagnoses</code>、副傷病名・外因コード</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>clinical_diagnosis.diagnosis_correct</code>、<code>missed_diagnoses</code>、<code>overcalled_diagnoses</code></td>
+<td>記録された診断が真の疾患と一致するか</td>
+<td>隠れた値</td>
+</tr>
+<tr>
+<td><code>condition_event</code></td>
+<td><code>condition_type</code>、<code>ground_truth_diseases</code>、<code>symptom_pattern</code>、<code>state_impacts</code>、<code>presenting_symptoms</code>、受診種別</td>
+<td>隠れた真値</td>
+</tr>
+<tr>
+<td><code>physiological_states</code></td>
+<td>隠れた生理状態の時系列 (入院レコード)</td>
+<td>隠れた真値</td>
+</tr>
+<tr>
+<td><code>icu_transferred</code>、<code>icu_transferred_day</code>、<code>icu_discharge_day</code>、<code>airway_declined</code>、<code>deceased</code>、<code>death_day</code>、<code>is_readmission</code>、<code>prior_encounter_id</code>、<code>readmission_number</code></td>
+<td>入院の経過</td>
+<td>観測側</td>
+</tr>
+<tr>
+<td><code>complications_occurred</code>、<code>extensions</code></td>
+<td>入院中の合併症。オプトインのモジュールデータ (<code>device</code>、<code>clinical_impressions</code>)</td>
+<td>観測側</td>
+</tr>
+</tbody>
+</table>
+<p>「隠れた値」は検証とデバッグ用で、FHIR には出力されません。使い方とリーク (ラベル漏れ) の注意点は <a href="../using-the-data.ja/#正解データ-ground-truth-と観測データ">データを使うときの手引き</a> を参照してください。</p>
 <h3 id="fhir-r4--bulk-data-export-ndjson-形式">FHIR R4 — Bulk Data Export NDJSON 形式<a class="headerlink" href="#fhir-r4--bulk-data-export-ndjson-形式" title="Permanent link">&para;</a></h3>
 <p><a href="https://hl7.org/fhir/uv/bulkdata/">HL7 FHIR Bulk Data Access</a> 準拠:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>output/fhir_r4/

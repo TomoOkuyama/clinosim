@@ -17,7 +17,7 @@
         <link rel="prev" href="../datasets/">
       
       
-        <link rel="next" href="../code-systems/">
+        <link rel="next" href="../datasheet/">
       
       
         
@@ -1050,6 +1050,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1243,6 +1249,90 @@
 
       </a>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-the-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation-and-limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation and limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2755,9 +2845,9 @@ reproducibly buildable from the CLI:</p>
 <tr>
 <th>Preset</th>
 <th>Country</th>
-<th style="text-align: right;">Patients</th>
+<th style="text-align: right;">Population</th>
 <th style="text-align: right;">Period</th>
-<th style="text-align: right;">Approx. size</th>
+<th style="text-align: right;">Release tarball (v0.7.5)</th>
 </tr>
 </thead>
 <tbody>
@@ -2766,37 +2856,43 @@ reproducibly buildable from the CLI:</p>
 <td>US</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">3 months</td>
-<td style="text-align: right;">~2 MB</td>
+<td style="text-align: right;">1.3 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000/"><code>us-1000</code></a></td>
 <td>US</td>
 <td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 months</td>
-<td style="text-align: right;">~30 MB</td>
+<td style="text-align: right;">18.7 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100/"><code>jp-100</code></a></td>
 <td>JP</td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">3 months</td>
-<td style="text-align: right;">~2 MB</td>
+<td style="text-align: right;">0.46 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000/"><code>jp-1000</code></a></td>
 <td>JP</td>
 <td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 months</td>
-<td style="text-align: right;">~30 MB</td>
+<td style="text-align: right;">25.5 MB</td>
 </tr>
 </tbody>
 </table>
 <p>Each preset ships with a dataset card in HuggingFace format
 (<code>datasets/&lt;name&gt;/README.md</code>) so it can be pushed to the HF Hub with no
-metadata rework. The Zenodo integration (<code>.zenodo.json</code> at repo root)
-mints a DOI on every tagged release, so cite the DOI for the exact
-clinosim version you built the data with.</p>
-<p>Since the v0.4.x release line the CI release workflow builds all
+metadata rework. Cite the exact clinosim version you built the data with
+(see <code>CITATION.cff</code> at the repository root).</p>
+<p>Read the <a href="../datasheet/">datasheet</a> (motivation, composition, uses,
+limitations, the third-party terminologies in the data), <a href="../using-the-data/">Using the
+data</a> (ground truth versus observed fields, label
+leakage, splits, determinism, a loading recipe) and <a href="../validation-and-limitations/">Validation and
+limitations</a> before you rely on a preset.
+"Population" is the size of the sampled catchment; the output holds only
+the persons with at least one record in the window.</p>
+<p>Every tagged release's CI workflow builds all
 four presets and attaches them as GitHub Release assets, so the
 tagged datasets are pinned to a specific <code>clinosim</code> version. To
 reproduce (or rebuild against unreleased master), use
@@ -2856,13 +2952,13 @@ reproduce (or rebuild against unreleased master), use
         
         
           
-          <a href="../code-systems/" class="md-footer__link md-footer__link--next" aria-label="Next: Code systems">
+          <a href="../datasheet/" class="md-footer__link md-footer__link--next" aria-label="Next: Datasheet">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Code systems
+                Datasheet
               </div>
             </div>
             <div class="md-footer__button md-icon">
