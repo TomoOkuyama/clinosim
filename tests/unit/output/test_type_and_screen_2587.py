@@ -54,9 +54,10 @@ def test_a_typed_stay_bases_its_blood_group_results_on_the_order() -> None:
 def test_a_typing_from_history_is_not_a_new_laboratory_result() -> None:
     out = _bb_blood_type(_ctx([]))
     assert out and all(r["resourceType"] == "Observation" for r in out)
-    assert all("basedOn" not in o for o in out)
-    assert not any(
-        c.get("code") == "laboratory" for o in out for cat in o.get("category", []) for c in cat.get("coding", [])
+    assert all("basedOn" not in o and "meta" not in o for o in out)
+    # Issue #4826: still a laboratory observation (US Core observation-lab category).
+    assert all(
+        [c.get("code") for cat in o.get("category", []) for c in cat.get("coding", [])] == ["laboratory"] for o in out
     )
 
 

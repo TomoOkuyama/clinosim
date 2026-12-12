@@ -196,6 +196,20 @@ def _build_jp_license_identifier(staff: dict, staff_id: str, country: str) -> di
     }
 
 
+def _work_telecom(staff: dict) -> list[dict[str, str]]:
+    """The staff member's work phone and e-mail as FHIR ContactPoints.
+
+    Shared by Practitioner and PractitionerRole (constraint pd-1: a role has
+    contact information or an endpoint; Issue #4826).
+    """
+    telecoms: list[dict[str, str]] = []
+    if staff.get("phone"):
+        telecoms.append({"system": "phone", "value": staff["phone"], "use": "work"})
+    if staff.get("email"):
+        telecoms.append({"system": "email", "value": staff["email"], "use": "work"})
+    return telecoms
+
+
 def _build_practitioner(staff_id: str, roster_map: dict[str, dict] | None, country: str) -> dict:
     """Build FHIR Practitioner resource. Uses roster data when available.
 
@@ -299,11 +313,7 @@ def _build_practitioner(staff_id: str, roster_map: dict[str, dict] | None, count
             resource["gender"] = "female"
 
         # Telecom
-        telecoms = []
-        if staff.get("phone"):
-            telecoms.append({"system": "phone", "value": staff["phone"], "use": "work"})
-        if staff.get("email"):
-            telecoms.append({"system": "email", "value": staff["email"], "use": "work"})
+        telecoms = _work_telecom(staff)
         if telecoms:
             resource["telecom"] = telecoms
 
@@ -419,6 +429,11 @@ def _build_practitioner_role(
         "active": True,
         "practitioner": {"reference": f"Practitioner/{staff_id}"},
     }
+    # Issue #4826: pd-1 (contact information or an endpoint) - the role is held at
+    # the facility, so its contact is the staff member's work phone and e-mail.
+    _telecoms = _work_telecom(staff)
+    if _telecoms:
+        resource["telecom"] = _telecoms
 
     # Organization (department) reference
     # CY8-08 fix:department 未指定 or 支援部門は

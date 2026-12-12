@@ -61,5 +61,5 @@ frequency:
 fixed_label:
   Radiology: {ja: 放射線科}
   "No growth": {ja: 発育なし}
-  "Imaging procedure": {ja: 画像診断}
+  "Imaging": {ja: 画像診断}
   "Laboratory procedure": {ja: 臨床検査}

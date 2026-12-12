@@ -620,6 +620,7 @@ def _build_coverage_resources(
                     {
                         "resourceType": "Organization",
                         "id": payer_org_id,
+                        "active": True,
                         "identifier": [
                             {
                                 "system": cfg.get("insurer_number_system", ""),

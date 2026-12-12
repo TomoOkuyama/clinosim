@@ -193,7 +193,7 @@ NON_ORDER_DRIVEN_LAB_OBS_ID_PREFIXES: tuple[str, ...] = (
     "blood-rh-",
 )
 # === Imaging category constants (Tier 1 #2 PR1) ===
-# SNOMED CT 363679005 "Imaging procedure" — owner: this file (builder that emits imaging SRs).
+# SNOMED CT 363679005 "Imaging" — owner: this file (builder that emits imaging SRs).
 IMAGING_CATEGORY_SNOMED: str = snomed_for("order_category", "imaging") or ""
 # HL7 v2-0074 "Radiology" — owner: this file.
 IMAGING_CATEGORY_V2_0074 = "RAD"
@@ -842,7 +842,7 @@ def _build_imaging_sr(
     )
 
     snomed_imaging_display = registry_display("snomed-ct", IMAGING_CATEGORY_SNOMED, lang) or (
-        localize_fixed_label("Imaging procedure", country)
+        localize_fixed_label("Imaging", country)
     )
     category_coding = [
         system_coding("snomed-ct", IMAGING_CATEGORY_SNOMED, "en"),  # Issue #3026: English display

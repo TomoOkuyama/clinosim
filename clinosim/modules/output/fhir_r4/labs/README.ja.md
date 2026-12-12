@@ -20,6 +20,7 @@ dispatcher (`coding_strategy`)。
 質問票の総合点は LOINC の評価尺度コードのみで符号化し (JP-CLINS の未標準化コード・ローカルコードや検査用 profile は付けない)、`performer` は検査技師ではなく臨床医 (オーダ医、無ければ Encounter の担当医) とする (Issue #3807)。
 
 US のバイタルサイン Observation (バイタルと身体計測、Issue #4825) は US Core 9.0.0 のプロファイルを宣言し (`vital_sign_profile_meta`、`lib/profile_meta.py`。LOINC とプロファイルの対応は `codes/data/fhir-profiles-us-core.yaml` の `vital_sign_variant_by_loinc`。専用プロファイルのないバイタルは `us-core-vital-signs`)、それに適合する。SpO2 は LOINC 2708-6 と 59408-5 を持ち、酸素投与中で流量の記録があれば 3151-8 の流量 component を持つ (記録に吸入酸素濃度はないので 3150-0 は出さない)。頭囲は LOINC 9843-4 (全国共通)。身長・体重・BMI・頭囲は、その受診の最初のバイタルセットの `measured_by`、なければ担当医を `performer` に持つ (全国共通)。意識レベルの値は AVPU の段階に対応する SNOMED CT 概念 (`snomed-maps.yaml` の `consciousness_level`)。JP は JP Core プロファイルと SpO2 の単一コーディングのまま。
+ABO 式と RhD の Observation (LOINC 883-9, 10331-7) は、オーダに基づく型判定でなく既往の血液型を報告する場合でも常に `laboratory` カテゴリを持つ (既往の型判定は `basedOn` も検査結果 profile の宣言も持たない)。画像オーダの ServiceRequest カテゴリは SNOMED 363679005 の表示 `Imaging` (旧同義語 `Imaging procedure` は validator に指摘される; Issue #4826)。
 
 ## Scope
 
