@@ -23,14 +23,14 @@
 #   encounter per patient-year, additively on top of the primary care /
 #   internal medicine chronic_followup stream.
 #
-#   Phase 1 ships cadence-driven fan-out only. Phase 2 adds:
+#   This version ships cadence-driven fan-out only. Not yet implemented:
 #   - stage gating (CCS I → PCP only vs CCS III → cardio every 6 mo)
 #   - per-specialty chief-complaint catalog
 #   - JP locale split (JP 診療科 differ from US names)
 #   - ServiceRequest / Encounter.referralRequest emit
-#   Phase 2 is tracked under META #1694.
+#   These are tracked under the longitudinal-care roadmap issue (META #1694).
 #
-#   Cadence values match the Phase 4e / 4f tracker shape in
+#   Cadence values match the follow-up tracker shape in
 #   clinosim/simulator/outpatient.py:
 #   annual       — once per calendar year
 #   semi_annual  — once per calendar half (H1 Jan-Jun, H2 Jul-Dec)
@@ -61,7 +61,7 @@ routes:
     clinical_basis: "ACC/AHA 2019 Chronic HF Guideline (I50) + 2019 Chronic Coronary Syndromes (I25) + ACC/AHA 2023 AFib Guideline (I48) — stable chronic cardiology follow-up"
 
   # Psychiatry — depressive and anxiety disorders. Quarterly treatment-phase
-  # follow-up. Phase 1 fires regardless of severity; Phase 2 will stage-gate
+  # follow-up. The visit fires regardless of severity; a later version may stage-gate
   # on PHQ-9 / GAD-7 bands.
   - requires_chronic: ["F32", "F33", "F41.1"]
     specialty: psychiatry

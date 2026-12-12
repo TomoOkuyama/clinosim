@@ -113,7 +113,7 @@ scheduling:
 #
 # Ages outside 15-49 do not conceive (sex_restriction Z34 gate is 15-49).
 #
-# Semantic note (session 103, Issue #1116):
+# Semantic note (Issue #1116):
 #   Older revisions of this file described these as DELIVERY rates
 #   (CDC birth rate / MHLW 出生率 verbatim), but the pipeline actually
 #   applies the abortion filter downstream (``resolve_pregnancy_outcome``
@@ -317,7 +317,7 @@ complications:
         - {lab: CRP, value: [4.0, 20.0], digits: 1, offset_minutes: 15}
 
 # ---------------------------------------------------------------------------
-# Cesarean-section share (session 98 F7 fix — Incr 1.5 clinical realism).
+# Cesarean-section share .
 # Real-world: US CDC 2022 = 32.1 %, JP MHLW 2020 = ~20 %. Pre-fix all
 # deliveries emitted as O80 (single spontaneous vaginal delivery) which
 # is clinically unrealistic — ~1/5 to ~1/3 of real deliveries are

@@ -27,7 +27,7 @@
 #   an EN-canonical `coding[0].display` (survives HAPI validation on the
 #   English-only HL7 CodeSystem) with a locale-appropriate CodeableConcept
 #   `.text` — the dual-slot pattern documented in AGENTS.md /
-#   feedback_dual_slot_english_only_cs.md.
+#   the dual-slot rule in AGENTS.md.
 #
 #   The canonical HL7 value sets themselves live at
 #   `clinosim/codes/data/hl7-admit-source.yaml` and

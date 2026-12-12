@@ -186,7 +186,7 @@ regimens:
       # Nab-paclitaxel is kept in legacy drug/drug_ja form: it is a
       # formulation (albumin-bound) distinct from plain Paclitaxel at
       # the SBD level; a separate drug_id would require an SBD-level
-      # pointer which the Phase 1b catalog does not model yet. The
+      # pointer which the drug catalogue does not model yet. The
       # dual-path resolver carries this entry transparently.
       # Gemcitabine follows nab-paclitaxel (Issue #4437). ABRAXANE label (openFDA set
       # id 24d10449-2936-4cd3-b7db-a7683db721e4, effective 2022-10-31), 2.4:
@@ -323,7 +323,7 @@ regimens:
     cycle_orders:
       # BCG intravesical immunotherapy: Mycobacterium bovis BCG antigen
       # (MTHSPL RxCUI 42579) does not surface as a TTY=IN concept in
-      # the RXNORM source needed by the Phase 1b catalog pointer, so
+      # the RXNORM source needed by the drug catalogue pointer, so
       # this entry stays on the legacy drug/drug_ja fields. The
       # dual-path resolver carries it transparently; a dedicated
       # vaccine-code catalog follow-up will register BCG properly.

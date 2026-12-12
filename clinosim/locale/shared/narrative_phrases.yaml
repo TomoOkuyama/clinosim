@@ -111,7 +111,7 @@ progress:
     ja: "ほか異常値 {count} 項目"
     en: "+{count} other abnormal"
   # From template_generator._compose_progress_subjective_from_state
-  # (Phase 1d-17). Per-day inpatient subjective composed from vitals
+  #. Per-day inpatient subjective composed from vitals
   # deltas (fever / hypothermia / spo2 trend). Each key covers one
   # abnormal-signal micro-phrase; the composer assembles them.
   hospital_day:
@@ -322,7 +322,7 @@ progress:
   resp_status_resolved:
     ja: "呼吸状態は前日より改善し、安定{detail}。"
     en: "Respiratory status improved since yesterday, now stable{detail}."
-  # From template_generator._compose_progress_plan_from_state (Phase 1d-20).
+  # From template_generator._compose_progress_plan_from_state.
   # Per-day inpatient plan lines: the drugs of the note's period by what
   # happened to them (Issue #3247: started, continued, given once by a
   # one-time order, held, stopped), today's procs, observation fallback.
@@ -438,14 +438,14 @@ progress:
     ja: "治療継続、経過観察。"
     en: "Continue current management, observe course."
 
-# Admission-reason single-line composer (Phase 1d-20).
+# Admission-reason single-line composer.
 # From section_builders.jp_clins.build_admission_reason.
 admission_reason:
   admitted_for:
     ja: "{subject}のため入院となった。"
     en: "Admitted for {subject}."
 
-# ED-note fallback phrases (Phase 1d-20).
+# ED-note fallback phrases.
 # From section_builders.ed_note.build_ed_physical_exam (vitals-derived
 # fallback when the encounter template carries no physical_exam).
 ed:
@@ -541,7 +541,7 @@ ed_heart_rate:
     ja: "徐脈"
     en: "bradycardic"
 
-# ED-note physical-exam vitals prepend (Phase 1d-37, Issue #979).
+# ED-note physical-exam vitals prepend (Issue #979).
 # Prepends a vitals prose line before the body-system findings; only the
 # ED note of both locales (Issue #3244). Every phrase carries English (Issue #2395).
 ed_physical_exam:
@@ -582,7 +582,7 @@ admission_results:
     ja: "記載時点で結果の報告なし"
     en: "No results available at the time of this note"
 
-# admission_hp Assessment section composer phrases (Phase 1d-18).
+# admission_hp Assessment section composer phrases.
 # From template_generator._compose_ap_assessment_from_state.
 ap_assessment:
   chief_complaint_line:
@@ -603,7 +603,7 @@ ap_assessment:
     ja: "急性症状の精査・治療目的で入院。"
     en: "Admitted for acute symptom workup and management."
 
-# admission_hp Plan section composer phrases (Phase 1d-18).
+# admission_hp Plan section composer phrases.
 # From template_generator._compose_ap_plan_from_state.
 ap_plan:
   estimated_los:
@@ -634,7 +634,7 @@ ap_plan:
     ja: "蘇生方針: {status}。"
     en: "Code status: {status}."
 
-# admission_hp assessment+plan merged body (Phase A15 hardcoded-review).
+# admission_hp assessment+plan merged body.
 # Used by `build_assessment_and_plan` to compose the final `【評価】` /
 # `【方針】` block from the two sub-templates.
 ap_combined:
@@ -646,17 +646,17 @@ ap_combined:
     ja: "評価: {assessment} 方針: {plan}"
     en: "Assessment: {assessment} Plan: {plan}"
 
-# Discharge-summary admission_summary head (Phase 1d-18).
+# Discharge-summary admission_summary head.
 # From section_builders.patient_history.build_admission_summary.
 admission_summary:
   head_line:
     ja: "主訴: {cc}。入院日: {day} 日目現在。"
     en: "Chief complaint: {cc}. Admitted for inpatient care."
 
-# Outpatient SOAP subjective composer phrases (Phase 1d-21) +
-# outpatient Rx / workup headers (Phase 1d earlier). Merged into a
+# Outpatient SOAP subjective composer phrases +
+# outpatient Rx / workup headers . Merged into a
 # single `outpatient:` mapping so YAML does not silently drop keys via
-# the duplicate-mapping override (Phase 1d-64 fix — the second
+# the duplicate-mapping override (a later fix — the second
 # `outpatient:` at L779 was shadowing this block, leaking raw dot-
 # notation keys `outpatient.subject_with_sex` etc. into ~24k JP
 # narrative subjective fields per p=10000 cohort).
@@ -714,9 +714,9 @@ outpatient:
     ja: "前回受診以降、{date}に{for_dx}救急外来を受診。"
     en: "Since the last visit, seen in the emergency department on {date}{for_dx}."
 
-# ED-note assessment composer phrases (Phase 1d-21).
+# ED-note assessment composer phrases.
 # From template_generator._compose_ed_assessment_from_state.
-# ed.on_arrival_no_findings (Phase 1d-20) lives in the same section.
+# ed.on_arrival_no_findings lives in the same section.
 ed_assessment:
   working_dx_line:
     ja: "救急対応中の疾患: {list}"
@@ -725,7 +725,7 @@ ed_assessment:
     ja: "合併症: {list}"
     en: "Complications: {list}"
 
-# Chronic-condition follow-up short line composer (Phase 1d-21).
+# Chronic-condition follow-up short line composer.
 # From template_generator._compose_chronic_condition_line.
 chronic:
   followup_head:
@@ -852,7 +852,7 @@ fall_risk:
     ja: "転倒リスク"
     en: "fall risk"
 
-# Pressure-ulcer / Braden risk phrase (Phase 1d-34).
+# Pressure-ulcer / Braden risk phrase.
 # From build_risk_assessments.
 risk:
   braden_line:
@@ -931,7 +931,7 @@ acp:
   surgery_schedule_line:
     ja: "手術予定：{joined}"
     en: "Planned surgery: {joined}"
-  # ACP ward / room / LOS lines (Phase 1d-29).
+  # ACP ward / room / LOS lines.
   ward_and_room_line:
     ja: "病棟：{ward}　病室：{bed}"
     en: "Ward: {ward}, Bed: {bed}"
@@ -948,7 +948,7 @@ acp:
     ja: "推定入院期間：未定"
     en: "Estimated length of stay: to be determined"
 
-# Nutrition composite phrases (Phase 1d-8 / 1d-11 merged).
+# Nutrition composite phrases.
 nutrition:
   malnutrition_high_line:
     ja: "低栄養リスク：高（BMI {bmi}）"
@@ -977,7 +977,7 @@ rehab:
     ja: "転倒 {label}"
     en: "fall {label}"
 
-# ADL detail-item render (Phase 1d-35). From build_adl_assessment —
+# ADL detail-item render. From build_adl_assessment —
 # JA emits "食事80" (label + value), EN emits "feeding=80" (slug=value).
 adl_detail:
   item:
@@ -999,7 +999,7 @@ stroke_onset:
     ja: "最終健常確認時刻: {when}。"
     en: "Last known well: {when}."
 
-# Discharge-summary hospital_course composer phrases (Phase 1d-19).
+# Discharge-summary hospital_course composer phrases.
 # From section_builders.discharge_summary.build_hospital_course.
 hospital_course:
   # Issue #3260: the doses recorded for a newborn (vitamin K, eye prophylaxis).
@@ -1166,7 +1166,7 @@ chronic_labs:
     ja: "CKD ステージ {stage}"
     en: "CKD stage {stage}"
 
-# NURSING_SHIFT_NOTE renderer phrases (Phase 1d-23).
+# NURSING_SHIFT_NOTE renderer phrases.
 # From template_generator._render_nursing_shift_note_text — a
 # free-text per-shift note (day/evening/night) with header + patient
 # status + meds line + observations.
@@ -1472,7 +1472,7 @@ nursing_shift_items:
       ja: "心拍数低値 (HR {n}未満)"
       en: "low heart rate (HR below {n})"
 
-# Newborn / infant screening phrases (Phase 1d-9, from
+# Newborn / infant screening phrases (from
 # replacement_strategy._build_neonatal_addendum).
 newborn:
   aabr_completed:
@@ -1499,7 +1499,7 @@ newborn:
   ophthalmic_prophylaxis:
     ja: "眼科的予防投与済"
     en: "ophthalmic prophylaxis administered"
-  # Additional per-newborn summary lines (Phase 1d-40, from
+  # Additional per-newborn summary lines (from
   # _render_newborn_workup_summary — Apgar + bilirubin + CCHD prose).
   apgar_line:
     ja: "Apgar {a1}(1分)/{a5}(5分)"
@@ -1751,7 +1751,7 @@ common:
   relative:
     ja: "親族"
     en: "relative"
-  # Staff name + localized role suffix render (Phase 1d-16).
+  # Staff name + localized role suffix render.
   # JA style: "<name> <suffix>" (space-separated). EN style:
   # "<name> (<suffix>)" (parenthesized). Was:
   #   f"{name} {suffix}" if is_ja else f"{name} ({suffix})"
@@ -1766,7 +1766,7 @@ fhir_practitioner_text:
     en: "{name} ({suffix})"
     ja: "{name}{suffix}"
 
-# Newborn metabolic-screen DiagnosticReport.conclusion (Phase 1d-16).
+# Newborn metabolic-screen DiagnosticReport.conclusion.
 # Long-form conclusion text per outcome key. The short conclusionCode
 # text lives in ``narrative_labels.yaml::newborn_screen_outcome_text``.
 newborn_screen:
@@ -1777,7 +1777,7 @@ newborn_screen:
     ja: "陽性 (要精査) — スクリーニングパネルの一部で異常所見あり、確認検査を推奨。"
     en: "Refer — one or more screening panel results were flagged; follow-up confirmatory testing indicated."
 
-# Patient demographics + biometrics one-liner phrases (Phase 1d-16).
+# Patient demographics + biometrics one-liner phrases.
 # JA and EN split the age/sex glue and unit label conventions
 # ("{age}歳男性" vs "{age} y/o male"; "身長" vs "Ht"; "血液型" vs
 # "blood type"). Kept as templates so per-locale format rules stay in
@@ -1791,8 +1791,7 @@ patient_demographics:
     en: "{age} y/o"
   # Short bilingual sex-code display, keyed by lowercased sex code
   # (`m`, `f`). Used by `section_builders.hpi._hpi_parts` and
-  # elsewhere a short JA sex label is composed inline (hardcoded-review
-  # Phase A15).
+  # elsewhere a short JA sex label is composed inline.
   sex_display:
     m:
       ja: 男性
@@ -1800,7 +1799,7 @@ patient_demographics:
     f:
       ja: 女性
       en: female
-  # Phase A15: short JA patient preamble sentence used by the JA
+  # Short JA patient preamble sentence used by the JA
   # patient-summary preamble (`{age}歳{sex}患者。` / `{age}歳患者。`).
   # Keeps the "歳" + "患者。" scaffolding out of Python.
   patient_preamble_with_sex:
@@ -1821,7 +1820,7 @@ patient_biometrics:
     ja: "血液型 {label}"
     en: "blood type {label}"
 
-# NCP nutrition-care-plan phrases (Phase 1d-11) — additions to the
+# NCP nutrition-care-plan phrases — additions to the
 # top-level ``nutrition:`` section. YAML duplicate top-level keys
 # silently overwrite, so both blocks must be merged.
 
@@ -1847,13 +1846,13 @@ discharge_readiness:
     ja: "実施処置: "
     en: "Procedures: "
 
-# Nutrition-plan "special" prefix (Phase 1d-12).
+# Nutrition-plan "special" prefix.
 nutrition_special:
   prefix:
     ja: "要注意: "
     en: "Special: "
 
-# Chronic-SOAP control-status labels (Phase 1d-12).
+# Chronic-SOAP control-status labels.
 control_status:
   poorly_controlled:
     ja: "コントロール不十分"
@@ -1891,7 +1890,7 @@ control_status:
   clinical_judgment:
     ja: "症状に応じて対応"
     en: "clinical judgment"
-  # AFib / warfarin INR control-status (Phase 1d-66).
+  # AFib / warfarin INR control-status.
   inr_therapeutic:
     ja: "治療域"
     en: "within therapeutic range"
@@ -1902,7 +1901,7 @@ control_status:
     ja: "治療域超過・出血リスク"
     en: "supratherapeutic — bleeding risk"
 
-# Chronic-SOAP continuation-monitoring phrases (Phase 1d-13).
+# Chronic-SOAP continuation-monitoring phrases.
 chronic_monitoring:
   renal_function:
     ja: "、腎機能推移を継続監視。"
@@ -1924,7 +1923,7 @@ chronic_monitoring:
     ja: "、保護者からの聴取で症状・夜間覚醒・発作治療薬の使用頻度を確認。"
     en: "; symptom control reviewed with the caregiver (daytime symptoms, night waking, reliever use)."
 
-# Chronic-assessment prose fragments (Phase 1d-46).
+# Chronic-assessment prose fragments.
 # From template_generator._compose_chronic_assessment_integrated —
 # per-condition target + medication-continuation tail and the
 # non-condition-specific measurement fallback.
@@ -2141,7 +2140,7 @@ chronic_assessment:
   # plan lines are in document/reference_data/visit_reason_soap.yaml
   # (``vital_findings``, Issue #3251).
 
-# ED workup section headers (Phase 1d-13).
+# ED workup section headers.
 ed_workup:
   labs_head:
     ja: "検査: "
@@ -2209,7 +2208,7 @@ op_note:
   postop_plan_not_documented:
     ja: "術後方針：情報なし"
     en: "Postoperative plan: not documented"
-  # Op-note equipment + postop-plan lines (Phase 1d-22).
+  # Op-note equipment + postop-plan lines.
   equipment_head:
     ja: "使用機器・材料：{list}"
     en: "Implants / devices used: {list}"
@@ -2223,7 +2222,7 @@ op_note:
     ja: "病棟にて経過観察"
     en: "ward-level monitoring"
   # Op-note procedure_name + anesthesia + surgeon + findings + course
-  # + specimens + blood_loss composers (Phase 1d-24). Each key covers
+  # + specimens + blood_loss composers. Each key covers
   # a headed line whose sub-parts (approach / code / duration paren,
   # etc.) are concatenated to the head string by the composer.
   procedure_head:
@@ -2435,7 +2434,7 @@ proc_note:
   postop_plan_not_documented:
     ja: "術後方針: 記録なし。"
     en: "Post-procedure plan: not documented."
-  # Procedure-note complications / specimens / plan (Phase 1d-22).
+  # Procedure-note complications / specimens / plan.
   complications_present:
     ja: "合併症の有無: あり — {list}。"
     en: "Complications: present — {list}."
@@ -2456,7 +2455,7 @@ proc_note:
   postop_plan_line:
     ja: "術後方針: {plan}"
     en: "Post-procedure plan: {plan}"
-  # Procedure-name composer sub-parts (Phase 1d-25).
+  # Procedure-name composer sub-parts.
   procedure_head:
     ja: "処置名: {display}"
     en: "Procedure: {display}"
@@ -2466,7 +2465,7 @@ proc_note:
   procedure_type_suffix:
     ja: "／術式区分: {ptype}"
     en: " / type: {ptype}"
-  # Consent boilerplate (Phase 1d-25). Static text; no interpolation.
+  # Consent boilerplate. Static text; no interpolation.
   consent_line:
     ja: "インフォームド・コンセント: 患者本人（または家族）に手技の目的・方法・予想される合併症について文書で説明し、同意を得た。"
     en: "Informed consent: risks, benefits, and alternatives were explained to the patient (or surrogate) and written consent was obtained prior to the procedure."
@@ -2495,7 +2494,7 @@ proc_note:
   site_with_side:
     ja: "{site}（{side}）"
     en: "{side} {site}"
-  # Performer + assistants + anesthesiologist compound line (Phase 1d-25).
+  # Performer + assistants + anesthesiologist compound line.
   # build_pn_performer localises staff-ids with the ", MD" / 医師 role suffix
   # inline, then joins per-role lines with "。" / ". " (locale-specific glue).
   performer_role_suffix:
@@ -2513,11 +2512,11 @@ proc_note:
   performer_anesth:
     ja: "麻酔科医: {name}"
     en: "Anesthesiologist: {name}"
-  # Analgesia composer (Phase 1d-25).
+  # Analgesia composer.
   analgesia_line:
     ja: "麻酔・鎮静: {method}下に施行。"
     en: "Analgesia: procedure performed under {method}."
-  # Course composer (Phase 1d-25).
+  # Course composer.
   course_duration_head:
     ja: "処置経過: 所要時間{duration}分にて実施。"
     en: "Course: procedure took {duration} minutes."
@@ -2528,7 +2527,7 @@ proc_note:
     ja: "{outcome}。"
     en: " {outcome}."
 
-# Autopsy status + findings (Phase 1d-22).
+# Autopsy status + findings.
 # From section_builders.mortality.build_dc_autopsy_status +
 # build_dds_autopsy_status_and_findings.
 autopsy:
@@ -2545,7 +2544,7 @@ autopsy:
     ja: "剖検の有無・所見: 剖検は施行せず（家族同意得られず）。"
     en: "Autopsy status and findings: autopsy not performed (no family consent)."
 
-# Family-history entry format (Phase 1d-30).
+# Family-history entry format.
 # From build_family_history — per-relative line assembled from
 # relationship label + deceased suffix + condition list.
 family_history:
@@ -2553,7 +2552,7 @@ family_history:
     ja: "{label}{suffix} – {conditions}"
     en: "{label}{suffix}: {conditions}"
 
-# Nursing discharge-summary admission-status composer (Phase 1d-30).
+# Nursing discharge-summary admission-status composer.
 # From section_builders.nursing.build_nursing_admission_status. Sub-lines concatenate.
 nursing_admission_status:
   stay_head:
@@ -2595,7 +2594,7 @@ nursing_admission_status:
     ja: "入院中に死亡、死亡退院となった。"
     en: "Patient died in hospital."
 
-# Nursing interventions in/out line (Phase 1d-30).
+# Nursing interventions in/out line.
 nursing_interventions:
   # Issue #3267: the care the record shows, one clause per kind.
   medications:
@@ -2626,7 +2625,7 @@ nursing_interventions:
     ja: "入院期間合計 IN {in_ml} mL / OUT {out_ml} mL (差 {net:+} mL)"
     en: "Cumulative IN {in_ml} mL / OUT {out_ml} mL (net {net:+} mL)"
 
-# HPI-core fallback phrase (Phase 1d-29). From _build_hpi_core.
+# HPI-core fallback phrase. From _build_hpi_core.
 # Same 'admission_with_severity' shape as build_present_illness but a
 # shorter no-severity variant.
 hpi_core:
@@ -2677,7 +2676,7 @@ delivery:
     ja: "妊娠合併症: {list}。"
     en: "Complications of the pregnancy: {list}."
 
-# NCP composite lines (Phase 1d-29).
+# NCP composite lines.
 ncp:
   special_reason_high_risk:
     ja: 低栄養リスク高
@@ -2746,7 +2745,7 @@ ncp:
     ja: "低栄養リスク：低（BMI {bmi}、リスクなし）"
     en: "Malnutrition risk: low (BMI {bmi}, no risk identified)"
 
-# JP-CLINS REFERRAL section-builder line templates (Phase 1d-28).
+# JP-CLINS REFERRAL section-builder line templates.
 # From section_builders.jp_clins.build_referring_institution /
 # build_referral_destination / build_referral_purpose /
 # build_present_illness / build_present_illness_ref.
@@ -2819,7 +2818,7 @@ hpi:
   ref_no_severity:
     ja: "受診となった。"
     en: "Patient presented for evaluation."
-  # Generic onset templates by severity (hardcoded-audit Finding 17).
+  # Generic onset templates by severity.
   # Used by `template_generator._render_hpi_onset` when `lang != "ja"`
   # and the disease YAML has no `onset_pattern` override. Per-disease
   # English wording quality is deferred to the LLM narrative pass;
@@ -2896,7 +2895,7 @@ diagnoses_and_complaint:
     ja: "特記事項なし。"
     en: "None recorded."
 
-# REHAB_PLAN (RP) section-builder line templates (Phase 1d-27).
+# REHAB_PLAN (RP) section-builder line templates.
 # From section_builders.care_plans.build_rp_rehab_team /
 # build_rp_functional_status / build_rp_session_frequency /
 # build_rp_discharge_estimate / build_rp_explanation_consent.
@@ -2925,7 +2924,7 @@ rp_note:
     ja: "リハビリテーション終了の目安：未定"
     en: "Estimated rehabilitation completion: to be determined"
 
-# Drug-safety event narrative line templates (Phase 1d-39).
+# Drug-safety event narrative line templates.
 # From _render_safety_skips_line — one line per skip/hold/substitute/
 # switch/deescalate/avoid event with {considered}, {conflict},
 # {substituted}, {day_phrase} placeholders.
@@ -2998,7 +2997,7 @@ safety_skips:
     ja: "経過中"
     en: "during the stay"
 
-# Drug-safety event LLM-prompt context line templates (Phase 1d-41).
+# Drug-safety event LLM-prompt context line templates.
 # From _build_extra_context (Layer 3 — the prompt-context bullet list
 # handed to the production LLM). Distinct from safety_skips: (Layer 2 —
 # deterministic template narrator) because the LLM prompt bullets carry
@@ -3053,7 +3052,7 @@ safety_skips_prompt:
     ja: "- 回避: {considered} ({conflict}のため投与せず、代替薬は選択せず)"
     en: "- avoid: {considered} (avoided because of {conflict}); no alternative selected"
 
-# Checkup lab-results section (Phase 1d-47). From
+# Checkup lab-results section. From
 # _build_checkup_lab_results — 4 measured items (BMI / BP / HbA1c /
 # LDL) each classified as unmeasured / normal / borderline / elevated
 # / severe, plus an overall A-D grade note. JP-only document today,
@@ -3126,7 +3125,7 @@ checkup_lab_results:
     ja: "総合判定:{overall}({overall_note})。"
     en: "Overall assessment: {overall} ({overall_note})."
 
-# Checkup questionnaire full-page composer (Phase 1d-38).
+# Checkup questionnaire full-page composer.
 # From build_checkup_questionnaire. JA renders 【…】-marked
 # section headers; EN renders comma-separated labelled fields.
 checkup_questionnaire:
@@ -3155,7 +3154,7 @@ checkup_questionnaire:
     en: "- {code}"
 
 # DC 直接死因までの期間 (duration_of_immediate_cause) composer
-# (Phase 1d-36). Was _dc_duration_phrase_ja / _en helper methods with
+#. Was _dc_duration_phrase_ja / _en helper methods with
 # 5 bucket × 3 pattern × 2 lang branching. Unified via lang-agnostic
 # sub-phrase catalog.
 dc_duration:
@@ -3208,7 +3207,7 @@ dc_duration:
     ja: "。"
     en: "."
 
-# DC contributing conditions composer (Phase 1d-36).
+# DC contributing conditions composer.
 # JA and EN differ in sentence structure (JA places comp_part before
 # tail, EN places tail before comp_part) so compound_line has
 # lang-specific slot ORDER — but every slot phrase is language-
@@ -3251,7 +3250,7 @@ dc_contributing:
     ja: "{prefix}{list_part}{connector}{tail}{comp_part}"
     en: "{prefix}{list_part}{connector}{tail}{comp_part}"
 
-# admission/discharge/triage details composers (Phase 1d-32).
+# admission/discharge/triage details composers.
 # From build_admission_details / build_discharge_details /
 # build_triage_details. JA vs EN sentence structures differ so each
 # lang carries a complete template plus optional sub-slot phrases.
@@ -3312,7 +3311,7 @@ triage_details:
     ja: "アレルギー: {list}。"
     en: " Allergies: {list}."
 
-# ED_TRIAGE_NOTE free-text renderer phrases (Phase 1d-33).
+# ED_TRIAGE_NOTE free-text renderer phrases.
 # From _render_ed_triage_note_text.
 triage_note:
   level_line_with_data:
@@ -3341,7 +3340,7 @@ triage_note:
     ja: "アレルギー: {list}"
     en: "Allergies: {list}"
 
-# Current-medications composer phrases (Phase 1d-33).
+# Current-medications composer phrases.
 # From _compose_current_medications_line — polypharmacy Plan-section
 # list with truncate suffix.
 current_medications:
@@ -3353,7 +3352,7 @@ current_medications:
     en: " (and {n} others)"
 
 # DDS treatment / terminal / circumstances / comorbidities / family
-# communication composers (Phase 1d-31). From _build_dds_*.
+# communication composers. From _build_dds_*.
 # Issue #3256: the course names the drugs, procedures, ICU transfer and new
 # diagnoses of the stay (no counts); a palliative death (not for
 # resuscitation, no life support at death) does not say treatment was
@@ -3559,7 +3558,7 @@ dds_family_communication:
     ja: "家族への説明経過: {lead}"
     en: "Family communication: {lead}"
 
-# Death-certificate + DDS single-line composers (Phase 1d-26).
+# Death-certificate + DDS single-line composers.
 # From section_builders.mortality.build_dc_immediate_cause /
 # build_dc_underlying_cause / build_dc_manner_of_death /
 # build_dds_cause_of_death.
@@ -3593,7 +3592,7 @@ death_cert_line:
     ja: "死因: {cause}。"
     en: "Cause of death: {cause}."
 
-# DDS admission-state composer (Phase 1d-26).
+# DDS admission-state composer.
 # From section_builders.mortality.build_dds_admission_state.
 dds_admission_state:
   full_line:
@@ -3609,7 +3608,7 @@ dds_admission_state:
     ja: "急性増悪にて"
     en: "with an acute exacerbation"
 
-# Death certificate fallbacks (Phase 1d-13).
+# Death certificate fallbacks.
 death_cert:
   immediate_cause_not_documented:
     ja: "直接死因: 記録なし。"
@@ -3631,7 +3630,7 @@ death_cert:
     en: "Comorbidities: no notable complications; no known chronic conditions on file."
 
 # ------------------------------------------------------------
-# Fallback texts (Phase 1d-7): migrated from module-level
+# Fallback texts: migrated from module-level
 # ``_XXX_FALLBACK_JA`` / ``_XXX_FALLBACK_EN`` string constants that
 # were previously duplicated at ``template_generator.py:330-620``.
 # Every entry is a single-line empty-CIF fallback that renders when
@@ -3694,7 +3693,7 @@ fallback:
     ja: "外来フォローアップ予定"
     en: "Follow up with outpatient provider"
 
-# FHIR emit-side per-resource text/display strings (Phase 1d-49).
+# FHIR emit-side per-resource text/display strings.
 # From `clinosim/modules/output/fhir_r4/procedures/immunization.py` —
 # Immunization.statusReason.text / reasonCode.text / site.display /
 # route.display fields. JA text is required by JP-locale narratives;
@@ -3711,7 +3710,7 @@ immunization_fhir:
   # SNOMED fragment is lenient on display, and the short form is what
   # clinicians read in Japanese charting.
 
-# FHIR emit-side microbiology labels + prose (Phase 1d-50).
+# FHIR emit-side microbiology labels + prose.
 # From `clinosim/modules/output/fhir_r4/labs/microbiology.py` —
 # Specimen.condition, Observation.code/method, DR.conclusionCode /
 # .presentedForm title, and `_mb_conclusion_text` culture-outcome
@@ -3743,7 +3742,7 @@ microbiology_fhir:
     en: "{org} isolated. Susceptibility: {tail}."
 
 # FHIR emit-side lab / radiology DiagnosticReport labels + prose
-# (Phase 1d-51). From
+#. From
 # `clinosim/modules/output/fhir_r4/labs/diagnostic_report.py` —
 # conclusionCode display, panel conclusion prose, presentedForm
 # titles/bodies, and JP-Radiology profile display constants.
@@ -3790,7 +3789,7 @@ diagnostic_report_fhir:
     ja: "画像検査報告書"
     en: "Diagnostic imaging report"
 
-# FHIR emit-side small phrase batch (Phase 1d-52). One-off text/display
+# FHIR emit-side small phrase batch. One-off text/display
 # fields spread across CareTeam / AllergyIntolerance / FamilyMemberHistory
 # / referral-Composition builders.
 care_team_fhir:
@@ -3825,7 +3824,7 @@ referral_fhir:
     ja: "紹介先:{name} 御担当医 先生 御侍史。"
     en: "Referral destination: {name}, Dear Doctor."
 
-# FHIR emit-side imaging-report Composition text (Phase 1d-56).
+# FHIR emit-side imaging-report Composition text.
 # From `documents/imaging_report._build_imaging_report_composition` —
 # Composition.title / .type display, category display, and two
 # per-section (Findings / Impression) title + code.text pairs.
@@ -3888,7 +3887,7 @@ clinical_impression:
   description:
     ja: "{enc}第{day}病日／全{los}病日 臨床評価{dx_part}{sev_part} — {phase}。バイタル・薬効反応・合併症リスク・退院基準への進捗を主治医が評価。"
     en: "Day {day} of {los} {enc} clinical assessment{dx_part}{sev_part} — {phase}. Attending review of vitals, medication response, complication risk, and progress toward discharge criteria."
-  # Issue #4343: a stay still open at the snapshot has no known length (AD-32).
+  # Issue #4343: a stay still open at the snapshot has no known length.
   description_open:
     ja: "{enc}第{day}病日 臨床評価{dx_part}{sev_part} — {phase}。バイタル・薬効反応・合併症リスク・退院基準への進捗を主治医が評価。"
     en: "Day {day} {enc} clinical assessment{dx_part}{sev_part} — {phase}. Attending review of vitals, medication response, complication risk, and progress toward discharge criteria."
@@ -3899,7 +3898,7 @@ narrative_text:
     ja: "入院{day}日目 / 予定{los}日 ({phase})"
     en: "day {day_index} of expected {los} ({phase})"
   # Issue #4343: a stay still open at the snapshot states no expected length
-  # and no phase measured against one (AD-32).
+  # and no phase measured against one.
   stay_progress_open:
     ja: "入院{day}日目 (入院継続中)"
     en: "day {day_index} of an ongoing stay"
