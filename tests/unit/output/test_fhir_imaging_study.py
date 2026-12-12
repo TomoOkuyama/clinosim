@@ -121,7 +121,7 @@ def test_jp_locale_resolves_modality_and_body_site_ja():
     r = _bb_imaging_studies(ctx)[0]
     # Issue #3026: modality and series.bodySite are Coding-typed (no text
     # slot), so they keep the English canonical display on JP output too.
-    assert r["modality"][0]["display"] == "Plain X-ray"
+    assert r["modality"][0]["display"] == "Computed Radiography"
     assert r["series"][0]["bodySite"]["display"].isascii()
 
 

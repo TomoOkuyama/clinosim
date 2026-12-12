@@ -6,7 +6,7 @@
 # Units: n/a (no numeric values).
 # Source: DICOM standard PS3.3, Table C.7-1 (Modality attribute), web address
 #   http://dicom.nema.org/resources/ontology/DCM. Japanese names follow common JIS and Japan Radiological
-#   Society usage.
+#   Society usage. The English names are the DICOM displays as tx.fhir.org $lookup returned them on 2026-12-12.
 # Terms: DICOM = the standard for medical images. Modality = the type of imaging device. More:
 #   docs/reference/glossary.md.
 #
@@ -35,13 +35,13 @@ metadata:
 
 codes:
   CR:
-    en: Plain X-ray
+    en: Computed Radiography
     ja: 単純X線撮影
   CT:
     en: Computed Tomography
     ja: コンピュータ断層撮影
   MR:
-    en: Magnetic Resonance Imaging
+    en: Magnetic Resonance
     ja: 磁気共鳴画像
   US:
     en: Ultrasound
