@@ -7,13 +7,13 @@
     "source_content_note": "The source CodeSystem is marked content=complete (all 13,831 WHO ICD-10 concepts). The snapshot filters to codes clinosim emits (320) so shipped size stays small; unlike the fragment-content YJ snapshot, missing codes here mean clinosim references a WHO code that does not exist upstream (typically ICD-10-CM-only sub-granularity or legacy codes), not an incomplete fragment. Session 59 #284: I84 → K64.9, R33.9 → R33, S62.9 → S62.8 to align with HAPI ICD-10 2019-covid-expanded (86 v5 errors closed).",
     "fetched_from": "https://github.com/iryohjoho/fhir-jp-validator tx-server-build/",
     "extracted_at": "2026-07-19",
-    "clinosim_codes_total": 362,
+    "clinosim_codes_total": 492,
     "clinosim_codes_in_source": 361,
     "clinosim_codes_missing_from_source": [
       "S67.2"
     ],
     "note": "WHO ICD-10 authoritative displays for the codes clinosim emits.",
-    "later_additions": "T22.2 and T23.2 (Issue #3279), E11.2, E11.3 and E11.4 (Issue #3259), G35, I69.1 and I69.3 (Issue #3327), R57.2 (Issue #3269) were added on 2026-11-16 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). T20.0, T21.0, T22.0, T23.0, T24.0, T25.0 (Issue #3258, tx.fhir.org $lookup 2026-11-18). J14 and J15.5 (Issue #3645) were added on 2026-11-24 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A40.3, A41.3 and A41.8 (Issue #3833) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A04.7, A49.9, E16.2, E87.5, E87.6, J98.1, L89.9, N15.1 and R56.8 (Issue #3872) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). D68.4, D69.1, D75.8, E46, E87.8, F06.3, G56.1, G62.8, G91.1, G93.4, I24.1, I27.2, I47.2, I51.8, I82.8, I87.0, I89.0, J11.8, J70.8, J81, J86.9, J91, K63.1, K76.8, K86.3, K86.8, K91.8, M62.8, R57.8, T79.6, T81.3 and T81.4 (Issue #3872, the remaining in-hospital complication diagnosis codes) were added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). I42.8 (Issue #3907) was added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). N18.5 (Issue #4644, the JP code for end stage renal disease on dialysis) was added on 2026-12-07 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded)."
+    "later_additions": "T22.2 and T23.2 (Issue #3279), E11.2, E11.3 and E11.4 (Issue #3259), G35, I69.1 and I69.3 (Issue #3327), R57.2 (Issue #3269) were added on 2026-11-16 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). T20.0, T21.0, T22.0, T23.0, T24.0, T25.0 (Issue #3258, tx.fhir.org $lookup 2026-11-18). J14 and J15.5 (Issue #3645) were added on 2026-11-24 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A40.3, A41.3 and A41.8 (Issue #3833) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A04.7, A49.9, E16.2, E87.5, E87.6, J98.1, L89.9, N15.1 and R56.8 (Issue #3872) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). D68.4, D69.1, D75.8, E46, E87.8, F06.3, G56.1, G62.8, G91.1, G93.4, I24.1, I27.2, I47.2, I51.8, I82.8, I87.0, I89.0, J11.8, J70.8, J81, J86.9, J91, K63.1, K76.8, K86.3, K86.8, K91.8, M62.8, R57.8, T79.6, T81.3 and T81.4 (Issue #3872, the remaining in-hospital complication diagnosis codes) were added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). I42.8 (Issue #3907) was added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). N18.5 (Issue #4644, the JP code for end stage renal disease on dialysis) was added on 2026-12-07 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). E03.9, E78.5, E79.0, F10.3, F11.3, F10.4, F20, F20.9, F31, F31.9, F32.9, F32.2, F33, F33.9, F33.2, F41.1, H26.9, I25.9, J21.9, H66.9, K21.9, K59.0, L20, L22, P07, P22, P59, O03, O04, O80, O82, M17.9, M54.9, M81.9, S01, S01.0, S01.4, S01.5, S01.8, S51, S51.8, S61, S61.0, S61.8, S81, S81.8, T40.4, Z34, Z37, Z38, Z39, C16, C15, C15.9, C18.9, C22, C22.9, C25, C25.9, C34.9, C50.9, C67, C67.9 and C71 (the codes of icd-10.yaml that the snapshot did not yet hold, found by the display provenance check, Issue #4818) were added on 2026-12-12 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded)."
   },
   "concept": [
     {
@@ -407,6 +407,21 @@
       ]
     },
     {
+      "code": "C15",
+      "display": "Malignant neoplasm of oesophagus",
+      "definition": "Malignant neoplasm of oesophagus"
+    },
+    {
+      "code": "C15.9",
+      "display": "Oesophagus, unspecified",
+      "definition": "Oesophagus, unspecified"
+    },
+    {
+      "code": "C16",
+      "display": "Malignant neoplasm of stomach",
+      "definition": "Malignant neoplasm of stomach"
+    },
+    {
       "code": "C16.9",
       "display": "Stomach, unspecified",
       "definition": "Stomach, unspecified",
@@ -490,6 +505,31 @@
       ]
     },
     {
+      "code": "C18.9",
+      "display": "Colon, unspecified",
+      "definition": "Colon, unspecified"
+    },
+    {
+      "code": "C22",
+      "display": "Malignant neoplasm of liver and intrahepatic bile ducts",
+      "definition": "Malignant neoplasm of liver and intrahepatic bile ducts"
+    },
+    {
+      "code": "C22.9",
+      "display": "Liver, unspecified",
+      "definition": "Liver, unspecified"
+    },
+    {
+      "code": "C25",
+      "display": "Malignant neoplasm of pancreas",
+      "definition": "Malignant neoplasm of pancreas"
+    },
+    {
+      "code": "C25.9",
+      "display": "Pancreas, unspecified",
+      "definition": "Pancreas, unspecified"
+    },
+    {
       "code": "C34",
       "display": "Malignant neoplasm of bronchus and lung",
       "definition": "Malignant neoplasm of bronchus and lung",
@@ -527,6 +567,11 @@
           "valueCode": "C30-C39"
         }
       ]
+    },
+    {
+      "code": "C34.9",
+      "display": "Bronchus or lung, unspecified",
+      "definition": "Bronchus or lung, unspecified"
     },
     {
       "code": "C50",
@@ -588,6 +633,11 @@
       ]
     },
     {
+      "code": "C50.9",
+      "display": "Breast, unspecified",
+      "definition": "Breast, unspecified"
+    },
+    {
       "code": "C61",
       "display": "Malignant neoplasm of prostate",
       "definition": "Malignant neoplasm of prostate",
@@ -601,6 +651,21 @@
           "valueCode": "C60-C63"
         }
       ]
+    },
+    {
+      "code": "C67",
+      "display": "Malignant neoplasm of bladder",
+      "definition": "Malignant neoplasm of bladder"
+    },
+    {
+      "code": "C67.9",
+      "display": "Bladder, unspecified",
+      "definition": "Bladder, unspecified"
+    },
+    {
+      "code": "C71",
+      "display": "Malignant neoplasm of brain",
+      "definition": "Malignant neoplasm of brain"
     },
     {
       "code": "C71.9",
@@ -936,6 +1001,11 @@
           "valueString": "postprocedural hypothyroidism[E89.0]"
         }
       ]
+    },
+    {
+      "code": "E03.9",
+      "display": "Hypothyroidism, unspecified",
+      "definition": "Hypothyroidism, unspecified"
     },
     {
       "code": "E05.9",
@@ -1296,6 +1366,11 @@
       ]
     },
     {
+      "code": "E78.5",
+      "display": "Hyperlipidaemia, unspecified",
+      "definition": "Hyperlipidaemia, unspecified"
+    },
+    {
       "code": "E79",
       "display": "Disorders of purine and pyrimidine metabolism",
       "definition": "Disorders of purine and pyrimidine metabolism",
@@ -1345,6 +1420,11 @@
           "valueString": "xeroderma pigmentosum[Q82.1]"
         }
       ]
+    },
+    {
+      "code": "E79.0",
+      "display": "Hyperuricaemia without signs of inflammatory arthritis and tophaceous disease",
+      "definition": "Hyperuricaemia without signs of inflammatory arthritis and tophaceous disease"
     },
     {
       "code": "E84",
@@ -1580,6 +1660,18 @@
       ]
     },
     {
+      "code": "F10.3",
+      "display": "Mental and behavioural disorders due to use of alcohol : Withdrawal state"
+    },
+    {
+      "code": "F10.4",
+      "display": "Mental and behavioural disorders due to use of alcohol : Withdrawal state with delirium"
+    },
+    {
+      "code": "F11.3",
+      "display": "Mental and behavioural disorders due to use of opioids : Withdrawal state"
+    },
+    {
       "code": "F17.2",
       "display": "Mental and behavioural disorders due to use of tobacco : Dependence syndrome",
       "definition": "Mental and behavioural disorders due to use of tobacco : Dependence syndrome",
@@ -1593,6 +1685,26 @@
           "valueCode": "F17"
         }
       ]
+    },
+    {
+      "code": "F20",
+      "display": "Schizophrenia",
+      "definition": "The schizophrenic disorders are characterized in general by fundamental and characteristic distortions of thinking and perception, and affects that are inappropriate or blunted. Clear consciousness and intellectual capacity are usually maintained although certain cognitive deficits may evolve in the course of time. The most important psychopathological phenomena include thought echo; thought insertion or withdrawal; thought broadcasting; delusional perception and delusions of control; influence or passivity; hallucinatory voices commenting or discussing the patient in the third person; thought disorders and negative symptoms.The course of schizophrenic disorders can be either continuous, or episodic with progressive or stable deficit, or there can be one or more episodes with complete or incomplete remission. The diagnosis of schizophrenia should not be made in the presence of extensive depressive or manic symptoms unless it is clear that schizophrenic symptoms antedate the affective disturbance. Nor should schizophrenia be diagnosed in the presence of overt brain disease or during states of drug intoxication or withdrawal. Similar disorders developing in the presence of epilepsy or other brain disease should be classified under F06.2, and those induced by psychoactive substances under F10-F19 with common fourth character .5."
+    },
+    {
+      "code": "F20.9",
+      "display": "Schizophrenia, unspecified",
+      "definition": "Schizophrenia, unspecified"
+    },
+    {
+      "code": "F31",
+      "display": "Bipolar affective disorder",
+      "definition": "A disorder characterized by two or more episodes in which the patient's mood and activity levels are significantly disturbed, this disturbance consisting on some occasions of an elevation of mood and increased energy and activity (hypomania or mania) and on others of a lowering of mood and decreased energy and activity (depression). Repeated episodes of hypomania or mania only are classified as bipolar."
+    },
+    {
+      "code": "F31.9",
+      "display": "Bipolar affective disorder, unspecified",
+      "definition": "Bipolar affective disorder, unspecified"
     },
     {
       "code": "F32",
@@ -1658,6 +1770,31 @@
       ]
     },
     {
+      "code": "F32.2",
+      "display": "Severe depressive episode without psychotic symptoms",
+      "definition": "An episode of depression in which several of the above symptoms are marked and distressing, typically loss of self-esteem and ideas of worthlessness or guilt. Suicidal thoughts and acts are common and a number of \"somatic\" symptoms are usually present."
+    },
+    {
+      "code": "F32.9",
+      "display": "Depressive episode, unspecified",
+      "definition": "Depressive episode, unspecified"
+    },
+    {
+      "code": "F33",
+      "display": "Recurrent depressive disorder",
+      "definition": "A disorder characterized by repeated episodes of depression as described for depressive episode (F32.-), without any history of independent episodes of mood elevation and increased energy (mania). There may, however, be brief episodes of mild mood elevation and overactivity (hypomania) immediately after a depressive episode, sometimes precipitated by antidepressant treatment. The more severe forms of recurrent depressive disorder (F33.2 and F33.3) have much in common with earlier concepts such as manic-depressive depression, melancholia, vital depression and endogenous depression. The first episode may occur at any age from childhood to old age, the onset may be either acute or insidious, and the duration varies from a few weeks to many months. The risk that a patient with recurrent depressive disorder will have an episode of mania never disappears completely, however many depressive episodes have been experienced. If such an episode does occur, the diagnosis should be changed to bipolar affective disorder (F31.-)."
+    },
+    {
+      "code": "F33.2",
+      "display": "Recurrent depressive disorder, current episode severe without psychotic symptoms",
+      "definition": "A disorder characterized by repeated episodes of depression, the current episode being severe without psychotic symptoms, as in F32.2, and without any history of mania."
+    },
+    {
+      "code": "F33.9",
+      "display": "Recurrent depressive disorder, unspecified",
+      "definition": "Recurrent depressive disorder, unspecified"
+    },
+    {
       "code": "F41.0",
       "display": "Panic disorder [episodic paroxysmal anxiety]",
       "definition": "The essential feature is recurrent attacks of severe anxiety (panic), which are not restricted to any particular situation or set of circumstances and are therefore unpredictable. As with other anxiety disorders, the dominant symptoms include sudden onset of palpitations, chest pain, choking sensations, dizziness, and feelings of unreality (depersonalization or derealization). There is often also a secondary fear of dying, losing control, or going mad. Panic disorder should not be given as the main diagnosis if the patient has a depressive disorder at the time the attacks start; in these circumstances the panic attacks are probably secondary to depression.",
@@ -1683,6 +1820,11 @@
           "valueString": "panic disorder with agoraphobia[F40.0]"
         }
       ]
+    },
+    {
+      "code": "F41.1",
+      "display": "Generalized anxiety disorder",
+      "definition": "Anxiety that is generalized and persistent but not restricted to, or even strongly predominating in, any particular environmental circumstances (i.e. it is \"free-floating\"). The dominant symptoms are variable but include complaints of persistent nervousness, trembling, muscular tensions, sweating, lightheadedness, palpitations, dizziness, and epigastric discomfort. Fears that the patient or a relative will shortly become ill or have an accident are often expressed."
     },
     {
       "code": "G10",
@@ -2055,6 +2197,16 @@
       ]
     },
     {
+      "code": "H26.9",
+      "display": "Cataract, unspecified",
+      "definition": "Cataract, unspecified"
+    },
+    {
+      "code": "H66.9",
+      "display": "Otitis media, unspecified",
+      "definition": "Otitis media, unspecified"
+    },
+    {
       "code": "I10",
       "display": "Essential (primary) hypertension",
       "definition": "Essential (primary) hypertension",
@@ -2411,6 +2563,11 @@
           "valueString": "cardiovascular disease NOS[I51.6]"
         }
       ]
+    },
+    {
+      "code": "I25.9",
+      "display": "Chronic ischaemic heart disease, unspecified",
+      "definition": "Chronic ischaemic heart disease, unspecified"
     },
     {
       "code": "I26",
@@ -4174,6 +4331,11 @@
       ]
     },
     {
+      "code": "J21.9",
+      "display": "Acute bronchiolitis, unspecified",
+      "definition": "Acute bronchiolitis, unspecified"
+    },
+    {
       "code": "J44",
       "display": "Other chronic obstructive pulmonary disease",
       "definition": "Other chronic obstructive pulmonary disease",
@@ -4788,6 +4950,11 @@
           "valueString": "Reflux oesophagitis"
         }
       ]
+    },
+    {
+      "code": "K21.9",
+      "display": "Gastro-oesophageal reflux disease without oesophagitis",
+      "definition": "Gastro-oesophageal reflux disease without oesophagitis"
     },
     {
       "code": "K22.6",
@@ -5434,6 +5601,11 @@
           "valueString": "psychogenic intestinal disorders[F45.3]"
         }
       ]
+    },
+    {
+      "code": "K59.0",
+      "display": "Constipation",
+      "definition": "Constipation"
     },
     {
       "code": "K63.1",
@@ -6762,6 +6934,16 @@
       ]
     },
     {
+      "code": "L20",
+      "display": "Atopic dermatitis",
+      "definition": "Atopic dermatitis"
+    },
+    {
+      "code": "L22",
+      "display": "Diaper [napkin] dermatitis",
+      "definition": "Diaper [napkin] dermatitis"
+    },
+    {
       "code": "L89.9",
       "display": "Decubitus ulcer and pressure area, unspecified",
       "definition": "Decubitus ulcer and pressure area, unspecified",
@@ -6822,6 +7004,11 @@
           "valueCode": "M15-M19"
         }
       ]
+    },
+    {
+      "code": "M17.9",
+      "display": "Gonarthrosis, unspecified",
+      "definition": "Gonarthrosis, unspecified"
     },
     {
       "code": "M48",
@@ -7021,6 +7208,11 @@
           "valueString": "lumbago:with sciatica[M54.4]"
         }
       ]
+    },
+    {
+      "code": "M54.9",
+      "display": "Dorsalgia, unspecified",
+      "definition": "Dorsalgia, unspecified"
     },
     {
       "code": "M62.8",
@@ -7234,6 +7426,11 @@
           "valueString": "osteoporosis with pathological fracture[M80.-]"
         }
       ]
+    },
+    {
+      "code": "M81.9",
+      "display": "Osteoporosis, unspecified",
+      "definition": "Osteoporosis, unspecified"
     },
     {
       "code": "M84.4",
@@ -7880,6 +8077,11 @@
       ]
     },
     {
+      "code": "O03",
+      "display": "Spontaneous abortion",
+      "definition": "Spontaneous abortion"
+    },
+    {
       "code": "O03.9",
       "display": "Spontaneous abortion : Complete or unspecified, without complication",
       "definition": "Spontaneous abortion : Complete or unspecified, without complication",
@@ -7893,6 +8095,11 @@
           "valueCode": "O03"
         }
       ]
+    },
+    {
+      "code": "O04",
+      "display": "Medical abortion",
+      "definition": "Medical abortion"
     },
     {
       "code": "O04.9",
@@ -7983,6 +8190,31 @@
           "valueCode": "O64"
         }
       ]
+    },
+    {
+      "code": "O80",
+      "display": "Single spontaneous delivery",
+      "definition": "Single spontaneous delivery"
+    },
+    {
+      "code": "O82",
+      "display": "Single delivery by caesarean section",
+      "definition": "Single delivery by caesarean section"
+    },
+    {
+      "code": "P07",
+      "display": "Disorders related to short gestation and low birth weight, not elsewhere classified",
+      "definition": "Disorders related to short gestation and low birth weight, not elsewhere classified"
+    },
+    {
+      "code": "P22",
+      "display": "Respiratory distress of newborn",
+      "definition": "Respiratory distress of newborn"
+    },
+    {
+      "code": "P59",
+      "display": "Neonatal jaundice from other and unspecified causes",
+      "definition": "Neonatal jaundice from other and unspecified causes"
     },
     {
       "code": "P81.9",
@@ -8838,6 +9070,31 @@
       ]
     },
     {
+      "code": "S01",
+      "display": "Open wound of head",
+      "definition": "Open wound of head"
+    },
+    {
+      "code": "S01.0",
+      "display": "Open wound of scalp",
+      "definition": "Open wound of scalp"
+    },
+    {
+      "code": "S01.4",
+      "display": "Open wound of cheek and temporomandibular area",
+      "definition": "Open wound of cheek and temporomandibular area"
+    },
+    {
+      "code": "S01.5",
+      "display": "Open wound of lip and oral cavity",
+      "definition": "Open wound of lip and oral cavity"
+    },
+    {
+      "code": "S01.8",
+      "display": "Open wound of other parts of head",
+      "definition": "Open wound of other parts of head"
+    },
+    {
       "code": "S06",
       "display": "Intracranial injury",
       "definition": "Intracranial injury",
@@ -9273,6 +9530,16 @@
       ]
     },
     {
+      "code": "S51",
+      "display": "Open wound of forearm",
+      "definition": "Open wound of forearm"
+    },
+    {
+      "code": "S51.8",
+      "display": "Open wound of other parts of forearm",
+      "definition": "Open wound of other parts of forearm"
+    },
+    {
       "code": "S52",
       "display": "Fracture of forearm",
       "definition": "Fracture of forearm",
@@ -9368,6 +9635,21 @@
           "valueCode": "S52"
         }
       ]
+    },
+    {
+      "code": "S61",
+      "display": "Open wound of wrist and hand",
+      "definition": "Open wound of wrist and hand"
+    },
+    {
+      "code": "S61.0",
+      "display": "Open wound of finger(s) without damage to nail",
+      "definition": "Open wound of finger(s) without damage to nail"
+    },
+    {
+      "code": "S61.8",
+      "display": "Open wound of other parts of wrist and hand",
+      "definition": "Open wound of other parts of wrist and hand"
     },
     {
       "code": "S62",
@@ -9587,6 +9869,16 @@
           "valueCode": "S72"
         }
       ]
+    },
+    {
+      "code": "S81",
+      "display": "Open wound of lower leg",
+      "definition": "Open wound of lower leg"
+    },
+    {
+      "code": "S81.8",
+      "display": "Open wound of other parts of lower leg",
+      "definition": "Open wound of other parts of lower leg"
     },
     {
       "code": "S86.9",
@@ -10017,6 +10309,11 @@
           "valueCode": "T31"
         }
       ]
+    },
+    {
+      "code": "T40.4",
+      "display": "Other synthetic narcotics",
+      "definition": "Other synthetic narcotics"
     },
     {
       "code": "T54.3",
@@ -11077,6 +11374,16 @@
       ]
     },
     {
+      "code": "Z34",
+      "display": "Supervision of normal pregnancy",
+      "definition": "Supervision of normal pregnancy"
+    },
+    {
+      "code": "Z37",
+      "display": "Outcome of delivery",
+      "definition": "Outcome of delivery"
+    },
+    {
       "code": "Z37.0",
       "display": "Single live birth",
       "definition": "Single live birth",
@@ -11092,6 +11399,11 @@
       ]
     },
     {
+      "code": "Z38",
+      "display": "Liveborn infants according to place of birth",
+      "definition": "Liveborn infants according to place of birth"
+    },
+    {
       "code": "Z38.0",
       "display": "Singleton, born in hospital",
       "definition": "Singleton, born in hospital",
@@ -11105,6 +11417,11 @@
           "valueCode": "Z38"
         }
       ]
+    },
+    {
+      "code": "Z39",
+      "display": "Postpartum care and examination",
+      "definition": "Postpartum care and examination"
     },
     {
       "code": "Z48",

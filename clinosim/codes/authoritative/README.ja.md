@@ -11,6 +11,8 @@ override を許容する (下の allowlist に登録)。
 
 同伴ドキュメント: [`docs/design-guides/code-display-authoritative-sync.ja.md`](../../../docs/design-guides/code-display-authoritative-sync.ja.md)。
 
+どの表示文がどのスナップショットと一致し、どれが clinosim 自身の文言か、名指しの出典のものかは、レジストリファイルと言語ごとに [`../display_provenance.yaml`](../display_provenance.yaml) に記録している (仕様 §8a)。`tests/unit/codes/test_display_provenance_4818.py` がこれらのファイルと突き合わせるので、レジストリのコードを持たないスナップショットはそこで見つかる。
+
 ## ファイル
 
 | File | Source | Fetched | Notes |

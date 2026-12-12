@@ -18,6 +18,7 @@ import shutil
 import sys
 from typing import Any
 
+from clinosim.codes.provenance import load_provenance, origin_of, provenance_table, registry_displays
 from clinosim.codes.refresh import RefreshRefusedError, plan_refresh
 from clinosim.codes.sources import Package, Source, load_sources
 from clinosim.codes.terminology_cache import (
@@ -46,7 +47,9 @@ def register(sub: argparse._SubParsersAction) -> None:
             "SHA256 and version are verified."
         ),
     )
-    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,validator,update,refresh,import}")
+    tsub = t.add_subparsers(
+        dest="terminology_command", metavar="{status,fetch,validator,update,refresh,provenance,import}"
+    )
 
     st = tsub.add_parser("status", help="Per source: handling, pinned edition, installed location, license")
     st.add_argument("--country", default=None, help="Only the sources of this country (ISO 3166-1 alpha-2, e.g. jp)")
@@ -147,6 +150,22 @@ def register(sub: argparse._SubParsersAction) -> None:
     rf.add_argument("--dry-run", action="store_true", help="Read the owner's service and report; write nothing")
     rf.add_argument("script_args", nargs=argparse.REMAINDER, help="`--` then arguments for the script")
     rf.set_defaults(handler=run_refresh)
+
+    pv = tsub.add_parser(
+        "provenance",
+        help="Where the display texts of the bundled code registries come from",
+        description=(
+            "Without arguments: a table of how many display texts come from a bundled snapshot, a fetched "
+            "package, a named authority or clinosim itself, per source. With FILE (a registry file name under "
+            "clinosim/codes/data, e.g. loinc.yaml): its default origin per language and its exceptions. With "
+            "FILE and --code: the origin of that code's text in each language. The map is "
+            "clinosim/codes/display_provenance.yaml."
+        ),
+    )
+    pv.add_argument("file", nargs="?", metavar="FILE", help="Registry file name (e.g. icd-10.yaml)")
+    pv.add_argument("--code", default=None, help="With FILE: the code to explain")
+    pv.add_argument("--json", action="store_true", help="Machine-readable output")
+    pv.set_defaults(handler=run_provenance)
 
     im = tsub.add_parser("import", help="Import a master you obtained under your own license (user-imported sources)")
     im.add_argument("source_id", metavar="SOURCE_ID")
@@ -342,6 +361,27 @@ def run_refresh(args: Any, parser: argparse.ArgumentParser) -> None:
             file=sys.stderr,
         )
     sys.exit(code)
+
+
+def run_provenance(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Print the display provenance table, one file's claims, or the origin of one code's texts."""
+    if args.file is None:
+        if args.code:
+            parser.error("--code needs FILE")
+        print("\n".join(provenance_table("en")))
+        return
+    entry = load_provenance().files.get(args.file)
+    if entry is None:
+        parser.error(f"{args.file!r} is not in the display provenance map; known: {sorted(load_provenance().files)}")
+    if args.code is None:
+        claims = {"other": entry.other} if entry.other else entry.langs()
+        report: dict[str, Any] = {lang: claim.model_dump(exclude_none=True) for lang, claim in claims.items() if claim}
+    else:
+        shown = registry_displays(args.file).get(args.code)
+        if shown is None:
+            parser.error(f"{args.code!r} is not a code of {args.file}")
+        report = {lang: {"text": text, **(origin_of(args.file, args.code, lang) or {})} for lang, text in shown.items()}
+    print(json.dumps(report, ensure_ascii=False, indent=None if args.json else 2))
 
 
 def run_import(args: Any, parser: argparse.ArgumentParser) -> None:
