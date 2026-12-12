@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from clinosim.modules.output.fhir_r4.conditions.advance_directive import DirectiveFacts
     from clinosim.modules.output.fhir_r4.lib.ed_reattribution import EncounterAttribution
 
 __all__ = [
@@ -88,3 +89,8 @@ class BundleContext:
     # caller did not fill it (unit tests, audit plug-ins): the first reader
     # builds it from ``record`` and stores it here.
     encounter_attribution: EncounterAttribution | None = None
+    # Issue #4834: what the patient's advance directives are decided from (code
+    # status, age, illness over all the patient's records); built once per export
+    # for a US cohort. ``None`` when the caller did not fill it (unit tests,
+    # audit plug-ins): the builders then read this record alone.
+    directive_facts: DirectiveFacts | None = None

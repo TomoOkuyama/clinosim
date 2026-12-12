@@ -163,7 +163,7 @@ clinosim/modules/output/fhir_r4/
   medications/                       MedicationRequest + MedicationAdministration
   labs/                              Observation (lab + vitals) / DiagnosticReport / ServiceRequest / microbiology / ImagingStudy / blood_type / anthropometrics / stage_scale_observations / _reference_ranges / coding_package + coding_strategy
   procedures/                        Procedure / Immunization / Device + DeviceUseStatement / nursing (survey Observation) / oxygen_therapy
-  conditions/                        Condition / AllergyIntolerance / ClinicalImpression / HAI Condition / CodeStatus (custom Observation) / primary_ref
+  conditions/                        Condition / AllergyIntolerance / ClinicalImpression / HAI Condition / CodeStatus (custom Observation) / advance directives (US) / primary_ref
   documents/                         Composition / DocumentReference / DocumentReference (checkup / eCheckup) / imaging_report / referral_orgs / jp_clins/ (per-document JP-CLINS section builders)
   medications/dispense.py            US Core MedicationDispense pass (pharmacy fills of the take-home prescriptions + patient-reported adherence; US only; see medications/README)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
@@ -214,6 +214,7 @@ clinosim/modules/output/fhir_r4/
 | ClinicalImpression | `conditions/clinical_impression.py` |
 | Condition (HAI) | `conditions/hai.py` |
 | CodeStatus (custom Observation) | `conditions/code_status.py` |
+| Advance directive DocumentReference, ADI / treatment-preference / care-experience Observations, portable-medical-order ServiceRequest (US) | `conditions/advance_directive_resources.py` |
 | Composition | `documents/composition.py` |
 | DocumentReference | `documents/documents.py` |
 | DocumentReference (checkup / eCheckup) | `documents/document_reference_checkup.py` |

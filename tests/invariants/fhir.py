@@ -121,6 +121,13 @@ def _analyte(concept: Mapping[str, Any] | None) -> str:
     return "+".join(codes) or str((concept or {}).get("text") or "")
 
 
+_ADI_PROFILE = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-adi-documentreference"
+
+
+def _is_adi(resource: Mapping[str, Any]) -> bool:
+    return _ADI_PROFILE in ((resource.get("meta") or {}).get("profile") or [])
+
+
 def _patient_of(resource: Mapping[str, Any]) -> str:
     if resource.get("resourceType") == "Patient":
         return str(resource.get("id") or "")
@@ -464,6 +471,11 @@ def records_from_resources(resources: Resources) -> list[dict[str, Any]]:
             add("observations", obs, {**item, "effective_datetime": obs.get("effectiveDateTime")})
     for rtype in ("DocumentReference", "Composition", "ClinicalImpression"):
         for doc in idx.by_type.get(rtype, []):
+            # An advance directive is a document the patient brought from before the first contact, so it is
+            # not a timed item of a stay. Only ADI DocumentReferences without an Encounter are skipped; every
+            # other DocumentReference stays checked.
+            if rtype == "DocumentReference" and not _encounter_ref(doc) and _is_adi(doc):
+                continue
             add("documents", doc, _document(idx, doc))
     for proc in idx.by_type.get("Procedure", []):
         add("procedures", proc, _procedure(idx, proc))

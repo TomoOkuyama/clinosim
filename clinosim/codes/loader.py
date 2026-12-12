@@ -555,6 +555,7 @@ _BUILTIN_URIS: dict[str, str] = {
     "ihe-formatcode": "http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode",
     "cdc-hsloc": "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html",
     "us-core-documentreference-category": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
+    "us-core-category": "http://hl7.org/fhir/us/core/CodeSystem/us-core-category",
     # clinosim-owned CodeSystems for values that have no authoritative
     # standard-body CodeSystem URI (patient occupation category is a good
     # example: FHIR core has no ValueSet binding, US Core uses text-only,

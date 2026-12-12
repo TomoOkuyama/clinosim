@@ -120,6 +120,19 @@ variants:
   Observation/VitalSigns:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-vital-signs
 
+  # Issue #4834: advance directives and preferences, declared by their builders
+  # (URLs read from hl7.fhir.us.core#9.0.0 StructureDefinition-*.json `.url`).
+  DocumentReference/AdvanceDirective:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-adi-documentreference
+  Observation/AdiDocumentation:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-adi-documentation
+  Observation/TreatmentInterventionPreference:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-treatment-intervention-preference
+  Observation/CareExperiencePreference:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-care-experience-preference
+  ServiceRequest/PortableMedicalOrder:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest
+
 # The variant of a vital-sign Observation by its LOINC code (any code absent
 # here uses `Observation/VitalSigns`).
 vital_sign_variant_by_loinc:

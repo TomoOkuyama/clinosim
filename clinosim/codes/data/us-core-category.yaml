@@ -1,0 +1,23 @@
+# What it is: the category labels that US Core 9.0.0 defines for Observation and
+#   ServiceRequest resources (for example "Portable Medical Order (PMO)").
+# Affects: the category element of the US FHIR advance-directive, preference and
+#   portable-medical-order resources; JP output is not affected.
+# Read by: clinosim/codes/loader.py (code lookup by system key `us-core-category`).
+# How to edit: add a code only when it exists in the CodeSystem us-core-category of the
+#   hl7.fhir.us.core package; copy its display text exactly.
+# Units: n/a
+# Source: HL7 US Core 9.0.0 package, CodeSystem us-core-category (read 2026-12-12).
+# Terms: US Core = the US national FHIR profile set. PMO = portable medical order, a
+#   signed order such as POLST that follows the patient between care settings. ADI =
+#   advance directive information. More: docs/reference/glossary.md.
+metadata:
+  kind: code-system
+  name: US Core Category
+  uri: http://hl7.org/fhir/us/core/CodeSystem/us-core-category
+  source: "HL7 US Core 9.0.0 (hl7.org/fhir/us/core)"
+  version: 9.0.0
+codes:
+  treatment-intervention-preference: {en: "Treatment Intervention Preference"}
+  care-experience-preference:        {en: "Care Experience Preference"}
+  observation-adi-documentation:     {en: "Observation ADI Documentation"}
+  PMO:                               {en: "Portable Medical Order (PMO)"}

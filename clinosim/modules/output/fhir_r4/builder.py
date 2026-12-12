@@ -37,6 +37,11 @@ from clinosim.modules.newborn.fhir_emit import (
 from clinosim.modules.output.cif_reader import CIFReader
 from clinosim.modules.output.fhir_r4.assessments.pregnancy import _bb_pregnancy_assessments
 from clinosim.modules.output.fhir_r4.assessments.screening import _bb_screening_assessments
+from clinosim.modules.output.fhir_r4.conditions.advance_directive import DirectiveFacts, directive_facts_by_patient
+from clinosim.modules.output.fhir_r4.conditions.advance_directive_resources import (
+    _bb_advance_directives,
+    _bb_portable_medical_orders,
+)
 from clinosim.modules.output.fhir_r4.conditions.allergy_intolerance import _bb_allergy_intolerances
 from clinosim.modules.output.fhir_r4.conditions.clinical_impression import _bb_clinical_impressions
 from clinosim.modules.output.fhir_r4.conditions.code_status import _bb_code_status
@@ -316,6 +321,12 @@ def convert_cif_to_fhir(
         # dated at the patient's first recording, so the earliest Encounter
         # start across the patient's records is known before any bundle is built.
         first_seen_by_patient = _first_seen_by_patient(reader.iter_patients())
+        # Issue #4834: a US patient's advance directives agree with the code status of
+        # every stay and depend on age and illness, so they are decided from all the
+        # patient's records before any bundle is built.
+        directive_facts = (
+            directive_facts_by_patient(reader.iter_patients()) if country_profile(country).uses("us_core") else {}
+        )
         for record in reader.iter_patients():
             n_patients += 1
             bundle = _build_bundle(
@@ -327,6 +338,7 @@ def convert_cif_to_fhir(
                 snapshot_drop_counter=snapshot_drop_counter,
                 rx_closures=rx_closures,
                 first_seen=first_seen_by_patient.get(str((record.get("patient") or {}).get("patient_id", "")), {}),
+                directive_facts=directive_facts.get(str((record.get("patient") or {}).get("patient_id", ""))),
             )
             for entry in bundle.get("entry", []):
                 write(entry["resource"])
@@ -656,6 +668,8 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
     _bb_immunizations,
     _bb_family_history,
     _bb_code_status,
+    _bb_advance_directives,  # Issue #4834: US Core ADI DocumentReference, ADI / preference Observations
+    _bb_portable_medical_orders,  # Issue #4834: US Core portable-medical-order ServiceRequest (POLST / DNR)
     _bb_smoking_status,
     _bb_alcohol_use,
     _bb_screening_assessments,  # Issue #4831: SDOH, PHQ-9, exercise and disability screening (US Core)
@@ -852,6 +866,7 @@ def _build_bundle(
     snapshot_drop_counter: dict[str, int] | None = None,
     rx_closures: dict[tuple[str, int], dict] | None = None,
     first_seen: dict[str, str] | None = None,
+    directive_facts: DirectiveFacts | None = None,
 ) -> dict:
     """Build a FHIR R4 Bundle from a CIF patient record by running the builder registry."""
     if roster_map is None:
@@ -901,6 +916,7 @@ def _build_bundle(
         snapshot_date=snapshot_date,
         rx_closures=rx_closures or {},
         first_seen=first_seen or {},
+        directive_facts=directive_facts,
         # Issue #4192: the encounter attribution is decided once per record,
         # before any builder runs.
         encounter_attribution=EncounterAttribution.of_record(record),

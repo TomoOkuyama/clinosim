@@ -170,6 +170,8 @@ clinosim/modules/output/fhir_r4/conditions/
   primary_ref.py                 primary_condition_ref + is_chronic_primary + _icd_base + opaque Condition id helpers (canonical resolver)
   care_goals.py                  chronic-condition care-goal rules (typed reader of ../reference_data/care-goals.yaml) + target check
   goal.py                        _bb_goals (US Core Goal) + chronic_problems (the record's problem-list Conditions)
+  advance_directive.py           which advance directives, portable orders and preferences a patient has (typed reader of ../reference_data/advance-directives.yaml, facts, plan)
+  advance_directive_resources.py _bb_advance_directives + _bb_portable_medical_orders (US Core ADI DocumentReference, ADI / preference Observations, PMO ServiceRequest)
 ```
 
 ## Goal and CarePlan (US Core 9.0.0, Issue #4830)
@@ -217,6 +219,61 @@ Known simplifications: a Goal stays `active` (no `achievementStatus`, which woul
 patient's latest value across records); no SDOH goal is emitted (the CIF holds no SDOH need or
 goal); the 10-year risk tiers of the lipid guideline are not computed (the least strict tier is
 used, and clinical ASCVD stands for very high risk).
+
+## Advance directives, preferences and portable medical orders (US Core 9.0.0, Issue #4834)
+
+`advance_directive.py` decides, per patient, which advance-directive resources exist and what they
+say; `advance_directive_resources.py` serialises them (`_bb_advance_directives`,
+`_bb_portable_medical_orders`). US output only (the builders return nothing unless the country
+profile uses `us_core`); FHIR-only, the CIF does not change. The rates and generated texts are in
+[`../reference_data/advance-directives.yaml`](../reference_data/advance-directives.yaml) (typed
+reader in `advance_directive.py`, sources in its `metadata.sources`).
+
+What is emitted (US Core 9.0.0 profiles):
+
+| Resource | Profile | Content |
+|---|---|---|
+| `DocumentReference` | `us-core-adi-documentreference` | a living will (LOINC 86533-7), a health care power of attorney (64298-3), both (92664-2) or a general directive (42348-3), written by the patient before the first contact; a POLST form (93037-0, the portable medical order) or a do-not-resuscitate order (84095-9), written by the attending in the stay; a short generated plain-text attachment (base64) |
+| `Observation` | `us-core-observation-adi-documentation` | LOINC 45473-6 "advance directive completed", SNOMED Yes (373066001) with `workflow-supportingInfo` references to the documents, or No (373067005) for an adult with an inpatient stay and no document |
+| `Observation` | `us-core-treatment-intervention-preference` | LOINC 75773-2, a `valueString` that states the stance of the order document (or the living will) and `derivedFrom` that document |
+| `Observation` | `us-core-care-experience-preference` | LOINC 95541-9, one phrase of the YAML that says nothing about resuscitation |
+| `ServiceRequest` | `us-core-servicerequest` | the portable medical order derived for the stay (`intent` directive, category PMO and LOINC 100822-6, code LOINC LA33471-6 "No CPR" or LA33470-8 "Yes CPR", `reasonReference` the order document) |
+
+Design decisions, on the five axes:
+
+- **Data quality.** Every code was read on tx.fhir.org (`$lookup` of the LOINC and SNOMED CT codes, `$expand` of the value sets
+  of the profile bindings: the ADI document type and category grouper, the Yes / No answers). The documents are short
+  generated texts, not copies of a real form. Every sourced number cites a paper that was read (`metadata.sources`); the
+  rest is marked as a modelling choice. The HL7 validator 7.0.9 (`-ig hl7.fhir.us.core#9.0.0 -locale en-US`) reports 0 errors
+  on every resource of the cohort below (only `dom-6`).
+- **Clinical coherence.** The order document follows the code status of the patient's stays
+  (`modules/code_status`): a patient with a "not for resuscitation" stay always has one, a POLST (probability 0.45, a modelling
+  choice near the Oregon registered-POLST rate) or a do-not-resuscitate order, whose stance is `dnr`, or `dnr_dni` when the
+  patient declined intubation in the stay (`airway_declined`). A patient whose stays are all "for resuscitation" has a POLST
+  only when the patient died in hospital (Oregon decedent rate by age times the 12.8 % of POLST forms that ask to attempt
+  CPR), and it says "attempt CPR". The treatment preference repeats the stance, and the living will is worded so that it
+  agrees with every code status. The documents of a patient never contradict a stay's code status (0 contradictions in the cohort).
+- **Temporal coherence.** A document written by the patient is dated 30 days to 10 years before the first contact and never
+  before the 18th birthday; an order is dated at the admission of the stay it belongs to; the ADI Observation is dated at the
+  first contact or the latest document, whichever is later; nothing is dated after the snapshot or the death.
+- **Module responsibility.** Facts are gathered once per export over all of a patient's records (`directive_facts_by_patient`,
+  so every record builds the same patient-level resource and the export keeps one); the decision is a pure function of the
+  facts; the builders only serialise.
+- **Statistical coherence.** Every chance is a `sha_*` draw of the patient id (no simulation stream is consumed). Adults
+  with a general directive: 18-44 24 %, 45-64 39 %, 65-79 43 %, 80 and older 52 % (a modelling-choice split of the two
+  sourced anchors, 31.6 % under 65 and 45.6 % from 65, Yadav 2017, read through the ScienceDaily summary of the paper), times 1.041 with a chronic condition and 0.891
+  without (38.2 / 36.7 and 32.7 / 36.7); of those with a directive 80 % have a living will and 91 % a health care power of attorney.
+- **Measured** (US `-p 2500 -s 301`, January-June 2026: 1,738 patients, 1,481 adults): 572 advance-directive DocumentReferences
+  (405 living will with power of attorney, 103 power of attorney, 46 living will, 10 general directive, 7 do-not-resuscitate
+  orders, 1 POLST), 586 ADI Observations (568 Yes, 18 No), 466 treatment preferences, 178 care experience preferences and 8
+  portable-medical-order ServiceRequests. Adults with a general directive: 35.6 % under 65 (source 31.6 %), 44.6 % from 65 (source
+  45.6 %), 38.1 % overall (source 36.7 %); by band 30.2 / 39.8 / 43.5 / 47.2 %; chronic 38.5 % against healthy 32.0 % (source
+  38.2 / 32.7 %); 80 % of directives include a living will and 90 % a power of attorney. All 8 order documents agree with the
+  stays' code status (0 contradictions, 0 dangling references, 0 dates after the snapshot). With `-p 300 -s 300`: 54
+  DocumentReferences, 111 Observations, 1 ServiceRequest. Few patients have an order document (the cohort holds 46 code-status
+  stays), so the unit tests exercise the agreement over thousands of generated patients.
+Known simplifications: the CIF keeps only the SNOMED code of the code status, so a comfort-care stay is a `dnr_dni` or `dnr`
+stance; no Consent or Provenance is written for the documents of a prior setting; the attachment is plain text, not a PDF.
 
 ## Testing
 
