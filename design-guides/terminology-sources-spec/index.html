@@ -2839,6 +2839,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4a-the-clinosim-terminology-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4a. The clinosim terminology command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-update-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2968,13 +2979,13 @@
 <td><code>fetched-package</code></td>
 <td>A package or artifact the user fetches. Never bundled in the repository or the PyPI package. Extracts clinosim needs for its registry may still be bundled</td>
 <td>the user's cache (§4)</td>
-<td>the planned <code>clinosim terminology fetch</code> (§9), until then a manual download</td>
+<td><code>clinosim terminology fetch</code> (§4a)</td>
 </tr>
 <tr>
 <td><code>user-imported</code></td>
 <td>A master the user obtains under their own license and imports (no clinosim copy)</td>
 <td>the user's cache (§4)</td>
-<td>the planned <code>clinosim terminology import</code> (§9)</td>
+<td><code>clinosim terminology import</code> (§4a)</td>
 </tr>
 <tr>
 <td><code>reference-only</code></td>
@@ -3027,7 +3038,7 @@
 </tr>
 <tr>
 <td><code>packages</code></td>
-<td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>)</td>
+<td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>), <code>env_dir_var</code> (the environment variable a loader reads as an explicit directory of this package's files, §4)</td>
 </tr>
 <tr>
 <td><code>refresh_script</code></td>
@@ -3056,7 +3067,14 @@
 <li><code>~/.fhir/packages/&lt;package id&gt;#&lt;version&gt;/package/</code> (the FHIR package cache).</li>
 <li>Otherwise an error that names the package, the version and the fetch command.</li>
 </ol>
-<p>The package id and version come from the manifest. Steps 2 and the fetch command are implemented by the CLI phase (§9); until then the loader keeps its current search order and reads only the id and version from the manifest. A fetched package's bytes are verified against <code>sha256</code> when fetched; <code>package.json</code> <code>version</code> pins the release, the SHA256 pins the bytes (a URL path can be republished).</p>
+<p>The package id and version come from the manifest. Each package is resolved on its own, so no merging of packages is needed (the JP-CLINS structure definition is looked up in the JP-CLINS package, the JLAC CodeSystems in the jpfhir-terminology package). A location counts when every file in the package's <code>required_files</code> is present. The environment variable is named in the manifest (<code>env_dir_var</code>), not in Python; its directory may hold several packages' files (a merged directory), and when its <code>package.json</code> names the package at another version a warning is logged and the files are used. The location used is logged at debug level and shown by <code>clinosim terminology status</code>. The development fallback to a sibling <code>../fhir-jp-validator</code> checkout is removed: a location the user cannot see or set is not a resolution step. A fetched package's bytes are verified against <code>sha256</code> when fetched; <code>package.json</code> <code>version</code> pins the release, the SHA256 pins the bytes (a URL path can be republished).</p>
+<h2 id="4a-the-clinosim-terminology-command">4a. The <code>clinosim terminology</code> command<a class="headerlink" href="#4a-the-clinosim-terminology-command" title="Permanent link">&para;</a></h2>
+<p><code>clinosim terminology</code> (<code>clinosim/simulator/cli_terminology.py</code>; the cache and fetch code is <code>clinosim/codes/terminology_cache.py</code>, standard library only):</p>
+<ul>
+<li><code>status [--country XX] [--dir PATH] [--json]</code>: per source its handling, edition, license name and <code>handled_as</code>, attribution, and for each package its pinned version, where it resolves (§4) and the version found there.</li>
+<li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]</code>: downloads each package URL (then its <code>mirrors</code>), checks the SHA256 of that URL, extracts a <code>.tgz</code> safely (absolute paths, <code>..</code>, links and special files are rejected), checks that <code>package/package.json</code> carries the pinned <code>version</code> and that every <code>required_files</code> entry exists, and moves the result into <code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> atomically; a failed fetch leaves nothing in the cache. A <code>.jar</code> artifact is stored as the file. A package already present and verified (a <code>.clinosim-package.json</code> marker with a known SHA256) is skipped; <code>--force</code> downloads again. <code>--country</code> selects the <code>fetched-package</code> sources of that country and, of their packages, those that list <code>required_files</code> (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need <code>--with-validation</code>. A source of every country (<code>*</code>, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails.</li>
+<li><code>import SOURCE_ID PATH</code>: copies a file or directory into <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> for a <code>user-imported</code> source. The manifest lists no <code>user-imported</code> source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.</li>
+</ul>
 <h2 id="5-update-workflow">5. Update workflow<a class="headerlink" href="#5-update-workflow" title="Permanent link">&para;</a></h2>
 <p>To move a source to a new edition:</p>
 <ol>
@@ -3128,6 +3146,10 @@
 <td><code>test_jp_validator_pins_equal_the_manifest</code>, <code>test_us_validator_pins_equal_the_manifest</code>, <code>test_jp_clins_gate_workflow_pins_equal_the_manifest</code></td>
 </tr>
 <tr>
+<td>Fetch verifies SHA256 and <code>package.json</code> version, rejects unsafe archive members, is idempotent; resolution order; status output; the JP error names the fetch command</td>
+<td><code>tests/unit/codes/test_terminology_cli_4814.py</code></td>
+</tr>
+<tr>
 <td>NOTICE and the inventory ship in the sdist</td>
 <td><code>tests/unit/codes/test_code_file_versions_4027.py</code></td>
 </tr>
@@ -3145,9 +3167,9 @@
 </thead>
 <tbody>
 <tr>
-<td>CLI</td>
+<td>CLI (done)</td>
 <td>#4814</td>
-<td><code>clinosim terminology status / fetch / import</code>, the cache directory of §4, loader resolution from the manifest (no version constants in Python)</td>
+<td><code>clinosim terminology status / fetch / import</code> (§4a), the cache directory of §4, loader resolution from the manifest (no version constants in Python)</td>
 </tr>
 <tr>
 <td>CI</td>

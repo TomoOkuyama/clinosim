@@ -2823,6 +2823,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#jp-clins-パッケージの入手" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JP-CLINS パッケージの入手
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#例" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3173,23 +3184,29 @@ JP-CLINS URL 非追加):</p>
 <li>Encounter / Practitioner / PractitionerRole / Coverage /
   FamilyMemberHistory / MedicationAdministration 等 (JP Core が適用基底)</li>
 </ul>
+<h2 id="jp-clins-パッケージの入手">JP-CLINS パッケージの入手<a class="headerlink" href="#jp-clins-パッケージの入手" title="Permanent link">&para;</a></h2>
+<p>JP-CLINS と jpfhir-terminology のパッケージは同梱しない。<code>clinosim simulate --country JP</code> はこれらを必要とする (無いと終了コード 2 で止まる)。最初に一度だけ取得する。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp<span class="w">     </span><span class="c1"># ダウンロード、SHA256 と版の検証、キャッシュへ配置</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>status<span class="w"> </span>--country<span class="w"> </span>jp<span class="w">    </span><span class="c1"># 何がどこに入っているか</span>
+</span></code></pre></div>
+<p>保存先は <code>$CLINOSIM_TERMINOLOGY_DIR</code>、なければプラットフォームのユーザーキャッシュ (macOS は <code>~/Library/Caches/clinosim/terminology</code>)。解決順は <code>$CLINOSIM_JP_CLINS_PKG_DIR</code> (パッケージのファイルを置いたディレクトリ)、clinosim のキャッシュ、<code>~/.fhir/packages</code>。版は <code>clinosim/codes/sources.yaml</code> に固定している (<a href="../design-guides/terminology-sources-spec.ja/">仕様</a>)。<code>--with-validation</code> を付けると validator だけが使う JP Core と JP-eCheckup も取得する。</p>
 <h2 id="例">例<a class="headerlink" href="#例" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MedicationRequest"</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">"profile"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationRequest"</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_MedicationRequest_eCS"</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="p">]</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">"medicationCodeableConcept"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">"coding"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"</span><span class="p">,</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6113005F1023"</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"セフトリアキソンナトリウム注1g"</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="p">}]</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MedicationRequest"</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"profile"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationRequest"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_MedicationRequest_eCS"</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="p">]</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">"medicationCodeableConcept"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"coding"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"</span><span class="p">,</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6113005F1023"</span><span class="p">,</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">      </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"セフトリアキソンナトリウム注1g"</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="p">}]</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">}</span>
 </span></code></pre></div>
 <h2 id="jp-clins-退院時サマリー-composition-pr2a">JP-CLINS 退院時サマリー Composition (PR2a)<a class="headerlink" href="#jp-clins-退院時サマリー-composition-pr2a" title="Permanent link">&para;</a></h2>
 <p><code>country=JP</code> の inpatient / icu / rehab_inpatient 退院エンカウンター
@@ -3392,22 +3409,22 @@ pin mismatch や validation failure で CI が自動 fail します。</p>
 <h3 id="pin-ファイル-2026-07-13-追加">Pin ファイル (2026-07-13 追加)<a class="headerlink" href="#pin-ファイル-2026-07-13-追加" title="Permanent link">&para;</a></h3>
 <p><code>.github/jp-validator-pins.env</code> に validator と IG package の
 バージョン / SHA256 が集約:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>VALIDATOR_VERSION=7.0.9
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>VALIDATOR_SHA256=231fad8b...
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a># Installed into the validator's package cache under the id#version that
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a># JP-CLINS / JP-eCheckup declare as dependencies (no registry publishes them)
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>JP_TERMINOLOGY_PACKAGE_ID=jpfhir-terminology.r4
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>JP_TERMINOLOGY_PACKAGE_VERSION=2.0.0
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>JP_TERMINOLOGY_PACKAGE_URL=https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>JP_CORE_PACKAGE_ID=jp-core.r4
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>JP_CORE_PACKAGE_VERSION=1.1.2-clins
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>JP_CORE_PACKAGE_URL=https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a># Passed to the validator with -ig
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>JP_CLINS_PACKAGE_URL=https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>JP_ECHECKUP_PACKAGE_URL=https://jpfhir.jp/fhir/eCheckup/igv170/package.tgz
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a># (each *_PACKAGE_URL has a *_PACKAGE_SHA256)
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VALIDATOR_VERSION=7.0.9
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VALIDATOR_SHA256=231fad8b...
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a># Installed into the validator's package cache under the id#version that
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a># JP-CLINS / JP-eCheckup declare as dependencies (no registry publishes them)
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>JP_TERMINOLOGY_PACKAGE_ID=jpfhir-terminology.r4
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>JP_TERMINOLOGY_PACKAGE_VERSION=2.0.0
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>JP_TERMINOLOGY_PACKAGE_URL=https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>JP_CORE_PACKAGE_ID=jp-core.r4
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>JP_CORE_PACKAGE_VERSION=1.1.2-clins
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>JP_CORE_PACKAGE_URL=https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a># Passed to the validator with -ig
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>JP_CLINS_PACKAGE_URL=https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>JP_ECHECKUP_PACKAGE_URL=https://jpfhir.jp/fhir/eCheckup/igv170/package.tgz
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a># (each *_PACKAGE_URL has a *_PACKAGE_SHA256)
 </span></code></pre></div>
 <ul>
 <li>SHA256 空欄 + STRICT モード = fail (bootstrap 指示メッセージを出力)</li>
@@ -3415,22 +3432,22 @@ pin mismatch や validation failure で CI が自動 fail します。</p>
 <li>URL に ID と VERSION も書いた package は validator の package cache (<code>&lt;user.home&gt;/.fhir/packages</code>、<code>CLINOSIM_JP_VAL_HOME</code> で変更可) にその id#version で展開する (Issue #3123)</li>
 </ul>
 <h3 id="初回-pin-bootstrap">初回 pin bootstrap<a class="headerlink" href="#初回-pin-bootstrap" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>scripts/pin_jp_validator.sh
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>diff<span class="w"> </span>.github/jp-validator-pins.env<span class="w">  </span><span class="c1"># ← 差分確認</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"chore(jp-validate): pin validator + IG SHA256"</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bash<span class="w"> </span>scripts/pin_jp_validator.sh
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>diff<span class="w"> </span>.github/jp-validator-pins.env<span class="w">  </span><span class="c1"># ← 差分確認</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"chore(jp-validate): pin validator + IG SHA256"</span>
 </span></code></pre></div>
 <p><code>PIN_FILE=&lt;path&gt;</code> / <code>DRY_RUN=1</code> で挙動を上書き可能。</p>
 <h3 id="文書-composition">文書 Composition<a class="headerlink" href="#文書-composition" title="Permanent link">&para;</a></h3>
 <p>退院時サマリー・診療情報提供書・健診結果報告書の Composition は、Composition と、それが直接または参照先を介して参照するすべてのリソースを入れた <code>type: document</code> の Bundle として検証する (<code>scripts/fhir_document_bundle.py</code>、Issue #3147)。entry の slice は参照先リソースの profile を解決して判定されるため、Composition 単体では検証できない。Composition は <code>meta.profile</code> に自身の profile を宣言していなければならない。その他のサンプルは単体で各 profile に対して検証する。</p>
 <h3 id="local-実行">Local 実行<a class="headerlink" href="#local-実行" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># サンプル抽出のみ (validator jar 未指定なら skip)</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./scripts/validate_jp.sh
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 実際の validator 実行 + pin gate (要 Java 11+)</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">VALIDATOR_JAR</span><span class="o">=</span>/path/to/validator_cli.jar<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">CLINOSIM_JP_VAL_PINS</span><span class="o">=</span>.github/jp-validator-pins.env<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">CLINOSIM_JP_VAL_STRICT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>./scripts/validate_jp.sh
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># サンプル抽出のみ (validator jar 未指定なら skip)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>./scripts/validate_jp.sh
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 実際の validator 実行 + pin gate (要 Java 11+)</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">VALIDATOR_JAR</span><span class="o">=</span>/path/to/validator_cli.jar<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">CLINOSIM_JP_VAL_PINS</span><span class="o">=</span>.github/jp-validator-pins.env<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nv">CLINOSIM_JP_VAL_STRICT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>./scripts/validate_jp.sh
 </span></code></pre></div>
 <p>環境変数:
 - <code>VALIDATOR_JAR</code> (必須): HL7 公式 validator jar のパス。
