@@ -35,18 +35,18 @@ The directory a build writes (the release tarball holds it under the folder `us-
 us-100/
 ├── cif/                       hospital.json, metadata.json, structural/patients/*.json,
 │                              narratives/{current_version.txt, template/}
-├── fhir_r4/                   manifest.json, _generator_metadata.json, 27 *.ndjson
+├── fhir_r4/                   manifest.json, _generator_metadata.json, 31 *.ndjson
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
 ├── _cache_manifest.json
 └── simulator.log
 ```
 
-`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
+`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, RelatedPerson, ServiceRequest, Specimen. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
 
 ## Composition
 
-As built by `clinosim dataset build us-100` from the development tree after release v0.7.5 (commit `1f738008`); the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-100` from the development tree after release v0.7.5 (commit `cd285a257`); the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -57,7 +57,7 @@ As built by `clinosim dataset build us-100` from the development tree after rele
 | `clinosim eval -d` overall score | 91.6 (PASS) |
 | Deaths (all / in hospital) | 0 / 0 |
 | FHIR `Patient` / `Encounter` / `Condition` | 58 / 121 / 191 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,880 / 309 / 234 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,941 / 309 / 234 |
 | Narrative documents | 158 |
 | Release tarball and unpacked FHIR files (v0.7.5) | 1.3 MB and 12.6 MB |
 

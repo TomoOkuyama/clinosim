@@ -216,6 +216,17 @@ Page: https://terminology.hl7.org/license.html served a page titled "Redirect
   File" with no licence text. Not confirmed.
 
 
+US Core Implementation Guide
+----------------------------
+Owner: HL7 International
+Edition: 9.0.0 (USCDI v6). Bundled: the US Core profile URLs the output declares
+  (clinosim/codes/data/fhir-profiles-us-core.yaml), four display texts and the
+  category codes (us-core-category.yaml). The package itself is not bundled: the
+  US validator fetches it (clinosim terminology fetch).
+Licence: the package.json of hl7.fhir.us.core 9.0.0 states "license": "CC0-1.0".
+  The IG page was not read. Not confirmed.
+
+
 UCUM
 ----
 Owner: Regenstrief Institute (UCUM Organization)

@@ -57,7 +57,7 @@ Other checks that bear on data quality run in the project's tests: record invari
 
 Known gaps are tracked as GitHub issues, labelled by severity (the scale is defined in [Issue severity](../development/issue-severity.md)) and by area. Follow the filters rather than a copy of the list, which goes stale:
 
-- [Open issues with severity `low`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow) (21 open on 2026-12-12)
+- [Open issues with severity `low`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow) (22 open on 2026-12-13)
 - [Open issues with severity `medium`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Amedium), [`high`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Ahigh) and [`critical`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Acritical) (none open on 2026-12-12)
 - [Open `data-quality` issues](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Adata-quality), [`clinical-coherence`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aclinical-coherence) and [`statistical-coherence`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Astatistical-coherence)
 

@@ -35,14 +35,14 @@ The directory a build writes (the release tarball holds it under the folder `us-
 us-1000/
 ├── cif/                       hospital.json, metadata.json, structural/patients/*.json,
 │                              narratives/{current_version.txt, template/}
-├── fhir_r4/                   manifest.json, _generator_metadata.json, 28 *.ndjson
+├── fhir_r4/                   manifest.json, _generator_metadata.json, one *.ndjson per resource type (30 or more)
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
 ├── _cache_manifest.json
 └── simulator.log
 ```
 
-`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen, MedicationStatement. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
+`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, RelatedPerson, ServiceRequest, Specimen, MedicationStatement. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
 
 ## Composition
 

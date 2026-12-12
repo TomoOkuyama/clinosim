@@ -56,7 +56,7 @@ jp-100/
 
 ## Composition
 
-As built by `clinosim dataset build jp-100` from the development tree after release v0.7.5 (commit `1f738008`); the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build jp-100` from the development tree after release v0.7.5 (commit `cd285a257`); the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -64,9 +64,9 @@ As built by `clinosim dataset build jp-100` from the development tree after rele
 | CIF records (encounter episodes) | 88 |
 | Encounters: outpatient / emergency / inpatient | 86 / 3 / 2 |
 | Inpatient stays | 2 of 2 finished, mean 11.81 days |
-| `clinosim eval -d` overall score | 76.9 (FAIL) |
+| `clinosim eval -d` overall score | 96.9 (PASS) |
 | Deaths (all / in hospital) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 163 |
+| FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 160 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 2,464 / 255 / 321 |
 | Narrative documents | 203 |
 | Release tarball and unpacked FHIR files (v0.7.5) | 0.46 MB and 4.8 MB |

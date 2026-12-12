@@ -57,7 +57,7 @@ clinosim の出力が何に対して較正されているか、同梱のチェ�
 
 既知のギャップは GitHub の Issue として、重大度 ([Issue の重大度](../development/issue-severity.ja.md)に尺度) と領域のラベル付きで管理されています。すぐ古くなる一覧のコピーではなく、次のフィルタをたどってください。
 
-- [重大度 `low` の未解決 Issue](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow) (2026-12-12 時点で 21 件)
+- [重大度 `low` の未解決 Issue](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow) (2026-12-13 時点で 22 件)
 - [重大度 `medium`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Amedium)、[`high`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Ahigh)、[`critical`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Acritical) の未解決 Issue (2026-12-12 時点でなし)
 - [`data-quality`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Adata-quality)、[`clinical-coherence`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aclinical-coherence)、[`statistical-coherence`](https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Astatistical-coherence) の未解決 Issue
 
