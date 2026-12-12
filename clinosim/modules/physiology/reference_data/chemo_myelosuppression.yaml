@@ -1,3 +1,28 @@
+# What it is: How strongly a chemotherapy course lowers the patient's blood counts (neutrophils, other
+#   white cells and platelets) on each day of the treatment cycle, for the regimen of gemcitabine with
+#   nab-paclitaxel.
+# Affects: The white-cell, neutrophil and platelet values in the lab results of patients on chemotherapy
+#   (they fall during the cycle and recover), and the chemotherapy dose decisions that read those
+#   counts.
+# Read by: clinosim/modules/physiology/chemo_myelosuppression.py. A regimen names its profile with
+#   myelosuppression_profile in clinosim/locale/shared/chemo_regimens.yaml.
+# How to edit: Text edit only. One block per profile name. depth_by_day is keyed by the day of the
+#   cycle; depth runs from 0 (no effect) to 1 (deepest). mu and sigma are the log-normal parameters
+#   fitted so that the share of patients with a low count matches the label (see the notes); change them
+#   only by refitting.
+# Units: depth: unitless 0 to 1. recovery_per_week: fraction of depth kept per week of delay. mu and
+#   sigma: log-scale numbers (no unit). Counts quoted in the notes: neutrophils per microlitre,
+#   platelets in thousands per microlitre.
+# Source: ABRAXANE US label (set id 24d10449-2936-4cd3-b7db-a7683db721e4, 2022-10-31) and the Japanese
+#   insert (PMDA 400107_4240409D1023_1_17), plus StatPearls Neutrophilia (PMID 34033333) for the
+#   reference range; the day-by-day depths and the exponent are modelling choices.
+# Terms: Myelosuppression = lowering of blood-cell production in the bone marrow by a drug. Neutropenia
+#   = too few neutrophils (infection-fighting cells). ANC = absolute neutrophil count. Cycle day = day
+#   counted from the first dose of a 28-day cycle (Days 1, 8, 15 are dose days). Grade 3-4 = severe
+#   (below 1000 / 500 neutrophils per microlitre). Log-normal = a skewed bell curve for a positive
+#   quantity. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # chemo_myelosuppression.yaml — marrow suppression of a cytotoxic chemotherapy
 # regimen, by cycle day (Issue #4687). Consumed by
 # `clinosim/modules/physiology/chemo_myelosuppression.py`; a regimen names its
@@ -54,6 +79,7 @@
 #   `recovery_per_week`: a delayed Day 1 (the dose waits "until recovery", Table 4)
 #   is counted again a week later; the depth halves per week waited.
 #   `non_neutrophil_exponent`: half the log-fall.
+
 metadata:
   kind: reference
   name: chemo_myelosuppression
@@ -61,9 +87,9 @@ metadata:
 
 profiles:
   gemcitabine_nab_paclitaxel:
-    depth_by_day: {1: 0.4, 8: 0.8, 15: 1.0}
+    depth_by_day: {1: 0.4, 8: 0.8, 15: 1.0}  # cycle day: depth of the blood-count fall (0 none, 1 deepest)
     first_cycle_day1_depth: 0.0
-    recovery_per_week: 0.5
-    neutrophil: {mu: 0.107, sigma: 1.011}
-    platelet: {mu: -0.255, sigma: 0.648}
+    recovery_per_week: 0.5  # depth is multiplied by this for each week a dose is delayed
+    neutrophil: {mu: 0.107, sigma: 1.011}  # log-normal sensitivity of the neutrophil count (mu = centre, sigma = spread)
+    platelet: {mu: -0.255, sigma: 0.648}  # the same for platelets
     non_neutrophil_exponent: 0.5

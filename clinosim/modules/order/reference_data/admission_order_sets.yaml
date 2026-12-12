@@ -1,3 +1,24 @@
+# What it is: A list of the order types that belong to ward care (bed rest, diet, nursing precautions,
+#   fluid monitoring, catheters, prophylaxis) as opposed to the first diagnostic and treatment orders
+#   written for a patient who is being admitted.
+# Affects: Which admission orders are labelled 'admission_care' and which 'admission_initial'. The
+#   emergency-department note lists only the initial workup, so the ward-care orders are left out of the
+#   ED note.
+# Read by: clinosim/modules/order/ (the admission order writer, `place_admission_orders`) and the ED note
+#   writer.
+# How to edit: Text edit only. One order type per line under `care_supportive_types`, spelled exactly as
+#   the type appears in the disease protocols (case-sensitive). Add a phrase under
+#   `drugs_section_pointer_phrases` only for a supportive line that merely points to the protocol's drug
+#   section.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (clinical convention: an admission order set separates ward
+#   nursing, diet and activity orders from the initial diagnostic and treatment orders).
+# Terms: Order set = the group of orders written together. Admission_initial = the first workup and
+#   first-line drugs. Admission_care = ward care written with the admission. HOB = head of bed. I and O =
+#   intake and output (fluid balance). DVT = deep vein thrombosis. Foley = a urinary catheter. Supportive
+#   = care that is not a diagnostic test or a disease drug. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Order sets of the admission orders (Issue #3242).
 #
 # place_admission_orders writes the initial workup (labs, imaging), the
@@ -9,9 +30,10 @@
 # catheters and the ward's prophylaxis and precautions. Those supportive
 # types are listed here and get Order.order_set "admission_care"; the ED
 # note leaves them out of the ED workup.
-# Source: clinosim authoring (clinical convention: the admission order set
+# Origin: clinosim authoring (clinical convention: the admission order set
 # separates ward nursing, diet and activity orders from the initial
 # diagnostic and treatment orders).
+
 metadata:
   kind: reference
   name: admission_order_sets

@@ -1,8 +1,26 @@
+# What it is: For each drug whose effect shows up in lab values only after some days (warfarin raising the
+#   clotting time INR), the number of days from the start of a course to the full effect.
+# Affects: The lab values drawn on the first days of a drug course (for warfarin the INR, its high / low
+#   flag and its target range): the effect rises in a straight line over the listed days instead of
+#   appearing at once.
+# Read by: clinosim/modules/observation/engine.py (`medication_effect_share`, `medications_in_effect`).
+# How to edit: Text edit only. The key is a drug id from the drug catalog
+#   (clinosim/codes/data/drugs.yaml). The value is a whole number of days. The dose does not change the
+#   curve. A drug taken before admission is at full effect on the admission day.
+# Units: days.
+# Source: FDA warfarin sodium label (DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95), section 12.2
+#   (peak effect may be delayed 72 to 96 hours); the upper bound is taken. The straight-line rise is a
+#   modelling choice of this simulator.
+# Terms: Onset = time until the full effect. Washout (see medication_effect_washout.yaml) = time until the
+#   effect has gone after the drug is stopped. INR = international normalised ratio, the blood test that
+#   monitors warfarin. Warfarin = a blood-thinning tablet. See the directory README for the three
+#   medication_effect files. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Days from the start of a drug's course to its full effect on lab values
 # (Issue #4274), the mirror of medication_effect_washout.yaml.
 #
-# Consumed by clinosim.modules.observation.engine (`medication_effect_share`,
-# `medications_in_effect`). A course of the drug begun in the stay (its first
+# A course of the drug begun in the stay (its first
 # order; clinosim.modules.order.medication_course) raises the drug's effect on
 # the lab value linearly from the level on the order day (none for a patient not
 # taking the drug; what is left of an earlier course otherwise) by
@@ -15,6 +33,7 @@
 # order of it in the stay does not restart the onset. The dose does not change
 # the curve (the level at full effect is the on-drug value whatever the dose).
 # Keys are catalog drug ids (clinosim/codes/data/drugs.yaml). Unit: days.
+
 metadata:
   kind: reference
   name: medication_effect_onset

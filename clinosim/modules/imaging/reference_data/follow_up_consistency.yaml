@@ -1,10 +1,27 @@
 ---
-# follow_up_consistency.yaml — repeat imaging of a body site within a stay
+# What it is: A rule that keeps repeat imaging of the same body part in one hospital stay consistent: if
+#   an earlier study of that body part showed an abnormality, a later study of the same part within a few
+#   days also shows an abnormality.
+# Affects: Whether later imaging studies of a stay read as normal or abnormal. Without it a chest X-ray
+#   showing pneumonia could be followed a day later by a chest CT reading normal.
+# Read by: clinosim/modules/imaging/ (the follow-up consistency rule applied when a study result is
+#   drawn).
+# How to edit: Text edit only. Change `default_days` to lengthen or shorten the window; add a disease id
+#   with its own number under `by_disease` when a disease needs a different window (the map is empty now).
+# Units: days.
+# Source: modelling choice of this simulator; no published figure exists for the number (see the notes
+#   below).
+# Terms: Body site = the part of the body imaged; any modality counts, so a chest X-ray and a chest CT
+#   agree. Abnormal read = the radiology report describes a finding. General terms:
+#   docs/reference/glossary.md.
 #
-# Issue #3646: every study of a stay used to draw its own normal / abnormal read, so a chest
-# study that showed lobar pneumonia could be followed a day later by a chest CT reading "No
+# Notes (kept from earlier maintainers):
+# Repeat imaging of a body site within a stay (Issue #3646).
+#
+# Every study of a stay used to draw its own normal / abnormal read, so a chest study
+# that showed lobar pneumonia could be followed a day later by a chest CT reading "No
 # acute pulmonary process". A later study of the same body site (any modality: a chest X-ray
-# and a chest CT agree) now reads abnormal when an earlier study of that site read abnormal
+# and a chest CT agree) reads abnormal when an earlier study of that site read abnormal
 # within the last `default_days` days; after that it follows its own abnormal rate again, so a
 # finding can normalise late in the course. A per-disease window overrides the default.
 #
@@ -19,5 +36,5 @@ metadata:
   source: clinosim
 
 abnormal_persists:
-  default_days: 7
+  default_days: 7  # days after an abnormal study during which a later study of the same body site also reads abnormal
   by_disease: {}

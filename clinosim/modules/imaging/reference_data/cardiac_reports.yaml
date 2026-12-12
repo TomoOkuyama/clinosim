@@ -1,4 +1,32 @@
-# ECG and coronary angiography report content (Issue #3020).
+# What it is: The wording rules for the reports of heart tests that are not X-ray-style reads: the
+#   electrocardiogram (ECG, the heart's electrical tracing), the coronary angiogram (an X-ray movie of the
+#   heart's arteries) and the heart ultrasound (echocardiogram).
+# Affects: The text of ECG, coronary angiography and echocardiography reports: heart-rate wording (slow /
+#   fast), which ECG leads show ST changes in a heart attack, which artery is reported as the culprit, and
+#   which heart-failure type and ejection fraction an echo reports.
+# Read by: clinosim/modules/imaging/cardiac_report.py (the YAML is loaded into its CardiacReports model).
+# How to edit: Text edit only. Keys under `acute_mi_st_pattern` and `culprit_by_code` are ICD-10 code
+#   prefixes matched longest first, and their values must name phrases that exist in the report wording
+#   tables, so do not invent new values. The phenotype `weight` values are relative shares; `lvef` is
+#   [low, high] whole percent.
+# Units: Heart rate in beats per minute; `lvef` in percent of blood pumped out per beat; `weight` is a
+#   relative share (the three weights add to 100); other values are names, not numbers.
+# Source: AHA/ACCF/HRS recommendations for the standardization and interpretation of the ECG (2009) for
+#   the rate bands; Fourth Universal Definition of Myocardial Infarction (2018) for the ECG leads; the
+#   usual coronary artery supply for the culprit artery; 2022 AHA/ACC/HFSA Heart Failure Guideline for the
+#   ejection-fraction classes; Get With The Guidelines-Heart Failure, Steinberg et al., Circulation
+#   2012;126:65-75 for the phenotype shares. The ejection-fraction ranges inside each class and the
+#   finding wording are modelling choices of this simulator.
+# Terms: ECG = electrocardiogram. ST elevation / depression = a rise or dip of one part of the ECG wave,
+#   the sign of a heart attack. Anterior / inferior / lateral = the front, bottom and side wall of the
+#   heart. LAD / RCA / LCx = left anterior descending, right coronary and left circumflex arteries. NSTEMI
+#   = a heart attack without ST elevation. AF = atrial fibrillation. LVEF = left-ventricular ejection
+#   fraction, the share of blood the left heart chamber pumps out per beat. HFrEF / HFmrEF / HFpEF = heart
+#   failure with reduced / mildly reduced / preserved ejection fraction. General terms:
+#   docs/reference/glossary.md.
+#
+# History:
+# Report content of the ECG and coronary angiography (Issue #3020).
 #
 # An ECG is interpreted for rhythm, rate, axis, intervals and ST-T changes;
 # a coronary angiogram for stenoses and the culprit lesion. Neither is a
@@ -13,6 +41,7 @@
 # ST depression without ST elevation. Culprit artery by territory — the usual
 # supply (anterior: left anterior descending, inferior: right coronary,
 # lateral: left circumflex); segment numbers follow the AHA classification.
+
 metadata:
   kind: reference
   name: cardiac_reports
@@ -26,8 +55,8 @@ metadata:
 acute_mi_diseases: [acute_mi]
 
 ecg:
-  sinus_bradycardia_below: 60
-  sinus_tachycardia_above: 100
+  sinus_bradycardia_below: 60   # beats/min: a sinus rhythm slower than this is reported as bradycardia
+  sinus_tachycardia_above: 100  # beats/min: a sinus rhythm faster than this is reported as tachycardia
   # Atrial fibrillation: the stay's disease, or a chronic AF diagnosis.
   atrial_fibrillation_diseases: [atrial_fibrillation_rvr]
   atrial_fibrillation_codes: [I48]
@@ -59,7 +88,7 @@ coronary_angiography:
 # the stay reads the same), and the LVEF is a whole percent in `lvef`
 # (inclusive) from a second quantile of the same id.
 #
-# Sources (read in the session that wrote this): LVEF classes — 2022
+# Sources (each read by the author of this file): LVEF classes — 2022
 # AHA/ACC/HFSA Heart Failure Guideline, key perspectives (acc.org): HFrEF
 # LVEF <= 40%, HFmrEF 41-49%, HFpEF >= 50%; HFmrEF and HFpEF additionally
 # need evidence of raised LV filling pressure (the HFpEF findings below state
@@ -71,6 +100,6 @@ coronary_angiography:
 echocardiography:
   diseases:
     heart_failure_exacerbation:
-      hfref: {weight: 50, lvef: [15, 40]}
+      hfref: {weight: 50, lvef: [15, 40]}   # reduced ejection fraction; weight = share of stays (%), lvef = [low, high] percent
       hfmref: {weight: 14, lvef: [41, 49]}
       hfpef: {weight: 36, lvef: [50, 65]}

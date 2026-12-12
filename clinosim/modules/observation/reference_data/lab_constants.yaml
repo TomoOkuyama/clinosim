@@ -1,10 +1,36 @@
-# Per-analyte lab constants, keyed by canonical lab name (Issue #2302).
+# What it is: The per-test constants of the laboratory model, keyed by the canonical test name: how much a
+#   person's own result varies from day to day, how imprecise the instrument is, how many decimals are
+#   printed, the unit, the hard physical limits, a normal value for tests the body model does not
+#   simulate, and the critical (panic) cut-offs.
+# Affects: Every generated lab result: its random scatter, rounding and unit, the clamp on implausible
+#   values, the baseline value of outpatient and emergency labs, and the critical-value flag (LL / HH).
+# Read by: clinosim/modules/observation/engine.py (builds the variability, precision, unit, limit,
+#   baseline and panic tables from these sections); fallback defaults are in
+#   observation/_variability_defaults.py.
+# How to edit: Text edit only. One section per property, one key per canonical test name (see
+#   lab_aliases.yaml). Keep decimals consistent with `precision`; `physiologic_limits` and
+#   `panic_thresholds` are [low, high] and `null` means no limit on that side. Units must be UCUM strings.
+# Units: Per section: `biological_cv`, `serial_biological_cv`, `analytical_cv` are fractions (0.05 = 5 %);
+#   `precision` is a count of decimal places; `units` are UCUM unit strings; `physiologic_limits`,
+#   `baseline_normals` and `panic_thresholds` are in the test's own unit (the unit comment beside each
+#   entry, for example mmol/L, mg/dL, U/L, /uL, g/dL).
+# Source: Biological variation: Ricos et al. and the EFLM biological variation database (within-subject
+#   CV); PHQ-9, GAD-7 and C-SSRS spread from the test-retest figures of Kroenke 2001, Spitzer 2006 and
+#   Posner 2011; CRP serial variation: PLoS One 2024, doi 10.1371/journal.pone.0304961; critical
+#   potassium: UK Kidney Association acute hyperkalaemia guideline (2023). Other entries are conventions
+#   or modelling choices of this simulator, as stated in the comments beside them.
+# Terms: CV = coefficient of variation (spread divided by mean). Biological CV = a person's natural
+#   day-to-day variation. Analytical CV = the instrument's imprecision. UCUM = the standard unit notation.
+#   Panic / critical threshold = a value so dangerous that the lab calls the doctor. Physiologic limits =
+#   the range a real measurement cannot leave. Test names (Na, K, Hb, WBC, CRP, BNP, AST, ALT, eGFR, INR
+#   and so on), PHQ-9 / GAD-7 / C-SSRS (depression, anxiety and suicide-risk questionnaires) are explained
+#   in the glossary. General terms: docs/reference/glossary.md.
 #
-# Moved verbatim from clinosim/modules/observation/engine.py, which builds
-# BIOLOGICAL_CV / ANALYTICAL_CV / PRECISION / LAB_UNITS / PHYSIOLOGIC_LIMITS /
-# BASELINE_LAB_NORMALS / _PANIC_THRESHOLDS from these sections (same names,
-# same order). Code holds only the fallback defaults
-# (observation/_variability_defaults.py).
+# Notes (kept from earlier maintainers):
+# Per-analyte lab constants, keyed by canonical lab name (moved from code into this
+# file by Issue #2302). The observation engine builds its variability, precision, unit,
+# limit, baseline and critical-value tables from these sections; code holds only the
+# fallback defaults (observation/_variability_defaults.py).
 #
 # Sections:
 #   biological_cv       within-individual biological CV (fraction)
@@ -19,13 +45,14 @@
 #                       not model (outpatient / ED / monitoring fallback)
 #   panic_thresholds    [low, high] critical cutoffs (null = no cutoff)
 
-# Biological variation (within-individual CV, Ricos et al.)
+# Source of the biological_cv values below: Ricos et al., within-individual CV.
+
 metadata:
   kind: reference
   name: lab_constants
   source: clinosim
 
-biological_cv:
+biological_cv:   # fraction: 0.006 = 0.6 % day-to-day variation of one person's sodium
   Na: 0.006
   K: 0.046
   Cl: 0.012
@@ -98,7 +125,7 @@ serial_biological_cv:
   CRP: 0.11
 
 # Analytical variation (instrument imprecision)
-analytical_cv:
+analytical_cv:   # fraction: instrument imprecision
   Na: 0.008
   K: 0.015
   Cl: 0.008
@@ -138,7 +165,7 @@ analytical_cv:
   HbA1c: 0.01
 
 # Reporting precision (number of decimal places)
-precision:
+precision:   # number of decimal places of the reported value
   Na: 0
   K: 1
   Cl: 0
@@ -369,7 +396,7 @@ physiologic_limits:
   Salicylate: [0.0, 150.0]
 
 # Reference-normal fallback values for analytes physiology does not model, shared by the
-# outpatient/emergency venues (DET-6 — single source of truth, replaces per-venue dicts).
+# outpatient/emergency venues (one shared table instead of one table per venue).
 baseline_normals:
   Ca: 9.2
   TSH: 2.5

@@ -1,3 +1,27 @@
+# What it is: When blood fats (a lipid panel) are re-checked, and how the cholesterol-lowering statin
+#   dose is stepped up or an add-on drug (ezetimibe) is started, for patients with high blood fats who
+#   attend a chronic follow-up clinic visit. It differs between the US and Japan.
+# Affects: The lipid-panel orders at chronic follow-up visits, the statin dose in the new prescription,
+#   an ezetimibe prescription, and the LDL targets stated in the visit note.
+# Read by: clinosim/modules/metabolic/statin_monitoring.py.
+# How to edit: Text edit only. Rules are tried in order and the first whose value_set the patient
+#   belongs to wins, with the rule without a value_set as the fallback; keep the order. steps maps a
+#   statin to {current dose: next dose} and a dose not listed is never raised. JP step_up_ldl and
+#   add_on_ldl share one list through a YAML anchor (&jp_ldl_targets / *jp_ldl_targets); edit the list
+#   once.
+# Units: Days for recheck_min_days_after_change and maintenance_min_days; LDL cholesterol thresholds in
+#   mg/dL; statin doses in mg per day.
+# Source: 2018 ACC/AHA cholesterol guideline (Grundy SM et al., Circulation 2019;139:e1082) for the US;
+#   JAS 2022 Guidelines for Prevention of Atherosclerotic Cardiovascular Diseases (Japan Atherosclerosis
+#   Society) and Japanese package inserts for Japan; details are quoted in the notes below.
+# Terms: Statin = a cholesterol-lowering drug (atorvastatin, rosuvastatin). LDL = low-density
+#   lipoprotein cholesterol, the harmful part. TC / HDL / TG = total cholesterol, good cholesterol,
+#   triglycerides. ASCVD = atherosclerotic cardiovascular disease (heart attack, stroke, artery
+#   disease). Ezetimibe = a drug that blocks cholesterol absorption. step-up = move to the next higher
+#   statin dose. value_set = a named group of diagnoses. tier = the Japanese risk class whose LDL target
+#   the rule gives. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Lipid monitoring and statin titration at chronic follow-up visits (Issue #2877).
 #
 # Read by modules/metabolic/statin_monitoring.py. Applies to a patient with
@@ -90,15 +114,16 @@
 #     are the step-up thresholds above (100 secondary prevention, 120 high-
 #     risk primary prevention, 140 otherwise); maximal = the top of the JP ladder, the
 #     package-insert usual maximum (atorvastatin 20 mg, rosuvastatin 10 mg).
+
 metadata:
   kind: reference
   name: statin_monitoring
   source: clinosim
 
-lipid_panel: [TC, LDL, HDL, TG]
+lipid_panel: [TC, LDL, HDL, TG]  # TC total cholesterol, LDL harmful cholesterol, HDL good cholesterol, TG triglycerides
 add_on: ezetimibe
-recheck_min_days_after_change: 28
-maintenance_min_days: 150
+recheck_min_days_after_change: 28  # days (4 weeks) to wait after a dose change before the next panel
+maintenance_min_days: 150  # days between panels when nothing changed (about 5 months)
 
 countries:
   US:
@@ -106,7 +131,7 @@ countries:
       - {value_set: clinical_ascvd, ldl_mg_dl: 70, basis: clinical_ascvd}
       - {ldl_mg_dl: 190, basis: severe_hypercholesterolemia}
     steps:
-      atorvastatin: {10: 40, 20: 40, 40: 80}
+      atorvastatin: {10: 40, 20: 40, 40: 80}  # {current dose in mg per day: next dose in mg per day}
       rosuvastatin: {5: 20, 10: 20, 20: 40}
     add_on_ldl:
       - {value_set: clinical_ascvd, ldl_mg_dl: 70}

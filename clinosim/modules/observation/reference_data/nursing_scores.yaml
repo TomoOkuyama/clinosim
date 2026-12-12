@@ -1,7 +1,33 @@
+# What it is: The scoring tables of the bedside nursing scores: the early-warning score NEWS2, the Glasgow
+#   Coma Scale (consciousness), the Braden scale (pressure-sore risk), the Morse Fall Scale and the
+#   Barthel Index (daily-living ability).
+# Affects: The nursing score values and risk levels written for every inpatient day, the urgent-response
+#   flag of the early-warning score, and the answer codes of the Barthel Index observations.
+# Read by: clinosim/modules/observation/nursing.py and
+#   clinosim/modules/observation/_nursing_score_thresholds.py.
+# How to edit: Text edit only. Score bands are [low, high, points] with `null` for an open end. These are
+#   published scoring rules: change them only to follow the published instrument. Keep the LOINC answer
+#   codes of `barthel_items` as quoted strings.
+# Units: Points (whole numbers) for every score; vital-sign bands in the vital's unit (breaths/min,
+#   percent SpO2, degrees Celsius, mmHg, beats/min); age bounds in years; probabilities as fractions;
+#   `barthel` scores 0 to 100 in steps of 5.
+# Source: NEWS2: Royal College of Physicians, National Early Warning Score 2 (2017); GCS: Teasdale and
+#   Jennett 1974; Braden: Bergstrom et al. 1987; Morse: Morse 1989 (and AHRQ Preventing Falls in
+#   Hospitals, Tool 3H); Barthel: Mahoney and Barthel 1965 with the LOINC panel 96762-0 answer lists. The
+#   fall-history shares, the dementia and delirium mapping of the Morse mental-status item and the GCS
+#   component split are modelling choices of this simulator.
+# Terms: NEWS2 = early-warning score summing seven vital-sign points; AVPU = Alert, responds to Voice, to
+#   Pain, Unresponsive; GCS = Glasgow Coma Scale (3 to 15, eye + verbal + motor); Braden = pressure-ulcer
+#   risk; Morse = fall risk; Barthel = ability for daily living (feeding, bathing, mobility and so on);
+#   CDR = Clinical Dementia Rating; SpO2 = blood oxygen saturation. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Nursing score thresholds. Sources (authoritative, published instruments):
 #   NEWS2: Royal College of Physicians, National Early Warning Score 2 (2017).
 #   GCS: Teasdale & Jennett 1974. Braden: Bergstrom et al. 1987. Morse: Morse 1989.
 # Aggregation tables are the published scoring rules; not fabricated.
+
 metadata:
   kind: reference
   name: nursing_scores
@@ -103,7 +129,7 @@ morse:
   # Issue #2692: share of inpatients with a fall in the 3 months before the
   # stay, by age (lower bound inclusive). Calibration choice: CDC reports
   # about 1 in 4 adults aged 65+ fall each year, and admitted older adults
-  # are enriched for recent falls. Drawn once per stay from a hash (no RNG).
+  # are enriched for recent falls. Drawn once per stay from a hash of the stay, so the same stay always gets the same answer.
   fall_history_probability_by_age:
     - [0, 0.08]
     - [65, 0.18]

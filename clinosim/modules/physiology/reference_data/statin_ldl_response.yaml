@@ -1,3 +1,22 @@
+# What it is: How much a cholesterol-lowering statin lowers a patient's LDL (harmful) cholesterol, by
+#   statin and dose, and how much an extra drug such as ezetimibe lowers it further.
+# Affects: The LDL and total-cholesterol results of patients taking a statin or ezetimibe.
+# Read by: clinosim/modules/physiology/statin_response.py.
+# How to edit: Text edit only. intensity lists, per statin, the lowest daily dose in mg of each
+#   intensity (a dose below the lowest listed is low intensity). ldl_reduction gives [low, high]
+#   fractions; each patient takes one fixed position within the range, so a good responder stays one.
+#   add_on fractions multiply with the statin effect.
+# Units: intensity doses in mg per day; ldl_reduction and add_on as fractions of LDL removed (0.50 = 50
+#   %).
+# Source: 2018 ACC/AHA cholesterol guideline, Table 3 (Grundy SM et al., Circulation 2019;139:e1082);
+#   STELLAR (Jones PH et al., Am J Cardiol 2003;92:152); Pandor A et al., J Intern Med 2009;265:568 and
+#   IMPROVE-IT (Cannon CP et al., N Engl J Med 2015;372:2387) for ezetimibe.
+# Terms: LDL = low-density lipoprotein cholesterol. Intensity = low / moderate / high statin strength by
+#   the expected LDL fall (under 30 %, 30 to 49 %, 50 % or more). Statin = atorvastatin, rosuvastatin,
+#   simvastatin. Add-on = a non-statin drug given together. Monotherapy = given alone. General medical
+#   words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # LDL lowering by statin intensity (Issue #2917) and by non-statin add-ons
 # (Issue #2947).
 #
@@ -47,21 +66,22 @@
 #                  et al., NEJM 2015;372:2387: 1-year LDL 53.7 vs 69.5 mg/dL,
 #                  reported as about 24 % lower)
 # The ranges are centred on these means (18.5 % and 23 %).
+
 metadata:
   kind: reference
   name: statin_ldl_response
   source: clinosim
 
 intensity:
-  atorvastatin: {moderate: 10, high: 40}
+  atorvastatin: {moderate: 10, high: 40}  # lowest daily dose in mg of each intensity
   rosuvastatin: {moderate: 5, high: 20}
   simvastatin: {moderate: 20}
 default_intensity: moderate
 ldl_reduction:
-  low: [0.20, 0.29]
+  low: [0.20, 0.29]  # [smallest, largest] fraction of the untreated LDL removed
   moderate: [0.30, 0.49]
   high: [0.50, 0.60]
 add_on:
   cholesterol_absorption_inhibitor:
-    monotherapy: [0.16, 0.21]
-    with_statin: [0.20, 0.26]
+    monotherapy: [0.16, 0.21]  # ezetimibe alone
+    with_statin: [0.20, 0.26]  # ezetimibe added to a statin: share of the LDL that is left after the statin

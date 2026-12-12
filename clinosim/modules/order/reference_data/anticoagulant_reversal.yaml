@@ -1,6 +1,33 @@
+# What it is: The rules for reversing a blood-thinning medicine that a patient takes at home when the
+#   patient is admitted with a bleed (for example a brain haemorrhage): which antidote goes with which
+#   blood thinner, in which countries, and how the antidote dose is worked out.
+# Affects: The antidote orders of a bleed admission (prothrombin complex concentrate, andexanet alfa,
+#   idarucizumab, vitamin K): which drug is ordered, its dose and infusion, and when after the admission
+#   blood test it is ordered.
+# Read by: clinosim/modules/order/anticoagulant_reversal.py.
+# How to edit: Text edit only. Keys and drug lists are drug ids of the drug catalog
+#   (clinosim/codes/data/drugs.yaml); countries are upper-case codes (US, JP). A protocol must author a
+#   `drugs.anticoagulant_reversal` block for the rules to apply. Dose bands apply from `inr_above` upward;
+#   the last band the INR reaches is used.
+# Units: `order_delay_minutes` in minutes; `max_weight_kg` in kg; `units_per_kg` in international units
+#   (IU) of factor IX per kg of body weight; `inr_above` is an INR value (unitless ratio); `bolus_mg` and
+#   `infusion_mg` in mg; `infusion_minutes` in minutes; `low_dose_max_mg` in mg of the last single dose of
+#   the blood thinner.
+# Source: FDA labels of KCENTRA (openFDA set id eee1afb8-324c-42e4-8bf0-f0c9da5e6d42), ANDEXXA
+#   (2d9d90a6-63e6-46ef-96ff-dd6519ae7b6c) and PRAXBIND (c7400f8a-dcf4-a6df-6d07-983081b1bf34) and the
+#   PMDA package inserts of ケイセントラ, オンデキサ and プリズバインド, quoted in the notes below. The 10 minute order
+#   delay is a modelling choice of this simulator.
+# Terms: Anticoagulant = a blood thinner; VKA = vitamin K antagonist (warfarin); DOAC = direct oral
+#   anticoagulant (apixaban, rivaroxaban, edoxaban, dabigatran); antidote = a drug that cancels another;
+#   INR = clotting-time ratio before treatment; prothrombin complex concentrate = clotting-factor
+#   concentrate (KCENTRA); andexanet alfa = antidote for factor Xa inhibitors; idarucizumab (PRAXBIND) =
+#   antidote for dabigatran; bolus = one quick dose; IU = international unit. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Reversal of a home anticoagulant held at a bleed admission (Issue #4306).
 #
-# Consumed by clinosim.modules.order.anticoagulant_reversal. A disease
+# A disease
 # protocol that authors a `drugs.anticoagulant_reversal` block (the
 # hemorrhagic stroke protocol) orders, on the admission day once the day's
 # results are drawn, the block's entries that reverse a home anticoagulant the
@@ -11,6 +38,7 @@
 # a drug named under `inr_weight_dosing` or `factor_xa_regimens` is computed
 # from the tables below; every other entry is ordered at the dose the protocol
 # writes. Keys are catalog drug ids; countries are upper-case codes.
+
 metadata:
   kind: reference
   name: anticoagulant_reversal

@@ -1,7 +1,33 @@
+# What it is: The rules for switching a hospital patient from an intravenous (IV) antibiotic to the tablet
+#   form of the antibiotic once the patient is stable, with five named sets of stability criteria
+#   (vital-sign limits).
+# Affects: When the IV antibiotic course of a hospital stay ends and the oral drug is first given, and
+#   therefore the medication orders, administrations and the length of the oral course continued on the
+#   discharge prescription.
+# Read by: clinosim/modules/order/antibiotic_step_down.py, applied in the inpatient daily loop.
+# How to edit: Text edit only. A disease protocol picks one set by name through `step_down_criteria`; do
+#   not rename a set without changing the protocols. Each limit is optional per set. `observation_hours`
+#   is the look-back window and `min_hospital_day` the first day a decision can be made.
+# Units: `temperature_max_celsius` in degrees Celsius; `heart_rate_max` in beats per minute;
+#   `respiratory_rate_max` in breaths per minute; `systolic_bp_min` in mmHg; `spo2_min` in percent;
+#   `observation_hours` in hours; `min_hospital_day` in hospital days (day 0 is the admission day);
+#   `room_air` and `alert_required` are yes/no.
+# Source: IDSA/ATS community-acquired pneumonia guideline (Mandell et al., Clin Infect Dis 2007;44 Suppl
+#   2:S27-72), Table 10 clinical-stability criteria; IDSA complicated UTI guideline 2025; IDSA skin and
+#   soft-tissue infection guideline (Stevens et al., Clin Infect Dis 2014;59:e10-52); Tokyo Guidelines
+#   2018 (Gomi et al.); WSES Jerusalem appendicitis guideline 2020; Surviving Sepsis Campaign 2021. Where
+#   a guideline gives no number, the set is a modelling choice of this simulator (see the notes below for
+#   each set).
+# Terms: Step-down = changing from IV to oral antibiotic. Criteria set = the vital-sign limits a patient
+#   must meet. `room_air` = no extra oxygen. `alert_required` = no reduced consciousness (AVPU). cUTI =
+#   complicated urinary tract infection; SSTI = skin and soft-tissue infection; CAP = community-acquired
+#   pneumonia; MRSA = methicillin-resistant Staphylococcus aureus; SIRS = systemic inflammatory response
+#   syndrome; SpO2 = oxygen saturation. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # When the admission IV antibiotic is stepped down to its oral drug in hospital (Issue #4112).
 #
-# Read by clinosim/modules/order/antibiotic_step_down.py and applied in the inpatient daily
-# loop (simulator/daily_loop.py). A `drugs.first_line` entry of a disease protocol names its
+# Applied in the inpatient daily loop. A `drugs.first_line` entry of a disease protocol names its
 # criteria set (`step_down_criteria`) and its oral drug (`step_down`, a `drugs.discharge_oral`
 # entry of the same country). At the start of each hospital day from `min_hospital_day` the
 # patient is judged on the readings of the `observation_hours` before: when every reading meets
@@ -9,7 +35,7 @@
 # given at its first dose slot of the day. The discharge prescription continues the oral
 # course for the days it has left (Issue #4113).
 #
-# Sources read in this work (quoted below), and what is a convention:
+# Sources read for this file (quoted below), and what is a convention:
 #
 # * IDSA/ATS community-acquired pneumonia guideline, Mandell LA et al., Clin Infect Dis
 #   2007;44(Suppl 2):S27-72 (full text read at thoracic.org/statements/resources/mtpi/idsaats-cap.pdf),
@@ -113,6 +139,7 @@
 #   durations (CAP: a minimum of 5 days; cUTI: 7 days) are not re-derived here.
 # * The infection guidelines of the Japanese societies (JAID/JSC, JRS) were not read, so the
 #   Japanese protocols use the same criteria sets as the US ones.
+
 metadata:
   kind: reference
   name: antibiotic_step_down

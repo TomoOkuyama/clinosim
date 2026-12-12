@@ -1,23 +1,46 @@
+# What it is: For each hospital-acquired infection and each bacterium that causes it, the chance that
+#   the bacterium is sensitive, intermediate or resistant to each common antibiotic. It is the table
+#   behind the susceptibility results of a culture.
+# Affects: The antibiotic sensitivity (S / I / R) results of cultures in simulated hospital-acquired
+#   infections.
+# Read by: clinosim/modules/hai/__init__.py (loader), used by clinosim/modules/antibiotic/engine.py;
+#   also read by clinosim/modules/antibiotic/audit.py.
+# How to edit: Text edit only. Each antibiotic has three numbers [susceptible, intermediate, resistant]
+#   that must add up to 1.0 (checked at load). Leave a combination out when the bacterium is naturally
+#   resistant or the drug is not used (then no result is reported for it). The ORDER of the antibiotics
+#   inside each organism matters: it fixes the order of the random choices, so do not re-sort it.
+# Units: Fractions between 0 and 1 (a share of isolates), written as [S, I, R].
+# Source: CDC NHSN Antimicrobial Resistance Report 2018-2020, US national pooled data
+#   (https://www.cdc.gov/nhsn/datastat/index.html).
+# Terms: HAI = hospital-acquired infection; clabsi = bloodstream infection from a central line; cauti =
+#   urinary infection from a urinary catheter; vap = ventilator-associated pneumonia. S / I / R =
+#   susceptible, intermediate, resistant. The organism keys are SNOMED CT codes (3092008 = S. aureus).
+#   MRSA = methicillin-resistant S. aureus; ESBL = extended-spectrum beta-lactamase producer; CRE =
+#   carbapenem-resistant Enterobacterales. NHSN = the US CDC's National Healthcare Safety Network.
+#   General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # CDC NHSN Antimicrobial Resistance Report 2018-2020 (US national pooled).
-# Source: https://www.cdc.gov/nhsn/datastat/index.html (AR report
+# Origin of the numbers: https://www.cdc.gov/nhsn/datastat/index.html (AR report
 #   "Antimicrobial Resistance Patterns in Acute Care Hospitals", 2018-2020).
 #
 # Per-entry semantics: hai_antibiogram[hai_type][organism_snomed][antibiotic_key]
-#   = [P(S), P(I), P(R)] — must sum to 1.0 (validated at load time, Task 4).
+#   = [P(S), P(I), P(R)] — must sum to 1.0 (validated when the file is loaded).
 #
-# Antibiotic panel: PR3b-1 empirical (vancomycin, piperacillin_tazobactam,
-# ceftriaxone) + PR3b-3 narrow candidates (cefazolin, cefepime, meropenem,
+# Antibiotic panel: empirical first-choice drugs (vancomycin, piperacillin_tazobactam,
+# ceftriaxone) plus narrower candidates for a targeted switch (cefazolin, cefepime, meropenem,
 # ciprofloxacin, trimethoprim_sulfamethoxazole).
 #
 # An organism × antibiotic combination is omitted when the combination is
 # clinically irrelevant (intrinsic resistance such as P. aeruginosa ×
 # ceftriaxone). Omitted = "do not sample" = no S/I/R Observation emitted.
 
-# KEY ORDER WITHIN EACH ORGANISM IS LOAD-BEARING (AD-16 RNG determinism).
+# KEY ORDER WITHIN EACH ORGANISM IS LOAD-BEARING (the order of the random choices follows it, so re-sorting changes the generated data).
 # Do not re-sort antibiotic keys per organism. See test_hai_antibiogram.py:
 #   test_clabsi_saureus_antibiogram_key_order_is_canonical
 #   test_cauti_ecoli_antibiotic_key_order_is_canonical
 #   test_vap_saureus_antibiogram_key_order_is_canonical
+
 metadata:
   kind: reference
   name: hai_antibiogram
@@ -27,7 +50,7 @@ hai_antibiogram:
   clabsi:
     # S. aureus, CLABSI ~47% MRSA (NHSN 2018-2020 Table 2)
     "3092008":
-      vancomycin: [1.00, 0.00, 0.00]
+      vancomycin: [1.00, 0.00, 0.00]  # [share susceptible, intermediate, resistant]; the three add up to 1.00
       cefazolin: [0.53, 0.00, 0.47]
       ceftriaxone: [0.53, 0.00, 0.47]
       cefepime: [0.53, 0.00, 0.47]

@@ -1,8 +1,28 @@
+# What it is: The rule for holding the usual blood-pressure tablets while a patient with an acute stroke
+#   is allowed to keep a high blood pressure on purpose (permissive hypertension): which drug classes are
+#   held and why.
+# Affects: Scheduled doses of blood-pressure drugs during the stroke window: a dose is recorded as held
+#   with a stated reason when the latest systolic pressure is below the protocol's limit.
+# Read by: clinosim/modules/order/permissive_hypertension.py, applied with `apply_vital_holds` of
+#   clinosim/modules/drug_safety/vital_holds.py.
+# How to edit: Text edit only. Class names are drug classes of the drug catalog
+#   (clinosim/codes/data/drugs.yaml), matched with their parent classes. `reason` must be a key of
+#   clinosim/locale/shared/medication_hold_reasons.yaml (English and Japanese text there). The pressure
+#   limits and window are in the stroke protocol, not here.
+# Units: n/a (the file has no numeric value; the limits in mmHg and the window in hours are written in the
+#   disease protocol).
+# Source: modelling choice of this simulator: the 220 / 185 mmHg limits are those of the protocol's own
+#   order text; the guideline text was not read, so nothing here is quoted from it.
+# Terms: Permissive hypertension = tolerating high blood pressure after an ischaemic stroke so that blood
+#   still reaches the brain. tPA = tissue plasminogen activator, a clot-dissolving drug (thrombolytic).
+#   SBP = systolic blood pressure. Held dose = a scheduled dose not given and recorded as such. General
+#   terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Antihypertensives held while a permissive-hypertension order is active
 # (Issue #3557).
 #
-# Read by clinosim/modules/order/permissive_hypertension.py and applied with
-# `apply_vital_holds` (modules/drug_safety/vital_holds.py): a scheduled dose of a drug in
+# A scheduled dose of a drug in
 # `held_classes` (catalog classes, codes/data/drugs.yaml, matched with their
 # dotted ancestors) is recorded as held, with `reason`, while a disease
 # protocol's supportive item carries a `permissive_hypertension` block (see
@@ -22,6 +42,7 @@
 #     protocol block) is a simulation choice; no source was read for how long
 #     permissive hypertension lasts. It is kept short (48 h) so the effect on
 #     home antihypertensives stays conservative.
+
 metadata:
   kind: reference
   name: permissive_hypertension_hold

@@ -1,7 +1,26 @@
+# What it is: The rule for when the standing 'maintenance' IV fluid drip of an admission is stopped: when
+#   the patient eats, or after a maximum number of days, and how much the patient drinks after it is
+#   stopped.
+# Affects: The maintenance IV fluid orders and administrations of each hospital day, the charted oral and
+#   IV intake, and therefore the fluid balance of the stay.
+# Read by: clinosim/modules/order/maintenance_iv_fluid.py, applied in the inpatient daily loop.
+# How to edit: Text edit only. `oral_diets` are diet order names from the protocols. `fluid_regimens`
+#   lists the allowed regimens of a protocol's IV fluid line; only the one named in `maintenance_regimen`
+#   is stopped by this rule. Do not decide by an order's name or detail text.
+# Units: `grace_days` and `max_days` in hospital days; `oral_intake_mean_ml_after_stop` and
+#   `oral_intake_sd_ml_after_stop` in mL per day (mean and standard deviation of the drinking after the
+#   drip stops, at the reference body weight of 70 kg).
+# Source: modelling choice of this simulator: no guideline figure was read; the values only keep the drip
+#   inside the days of an acute stay.
+# Terms: Maintenance fluid = IV fluid covering daily needs. Bolus = one quick dose of fluid. Titrated = a
+#   rate adjusted to a target. Resuscitation = fast fluid replacement in shock or burns. NS = normal
+#   saline. Oral diet = soft or regular food. SD = standard deviation. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # When the maintenance IV-fluid order of an admission is stopped (Issue #3409).
 #
-# Read by clinosim/modules/order/maintenance_iv_fluid.py and applied in the
-# inpatient daily loop (simulator/daily_loop.py). The admission supportive
+# The admission supportive
 # entry `IV_fluid` (for example "NS 125 mL/h") is a standing order; without a
 # stop rule it ran on every day of the stay, weeks after the patient ate.
 #
@@ -26,8 +45,9 @@
 #     `other` (a fluid given with its own end, such as "until oral intake", or
 #     with no rate of its own).
 #
-# Source: none read for these values. They are model choices that keep the
+# Sources of the values: none read for them. They are model choices that keep the
 # order inside the days of an acute stay; they are not guideline figures.
+
 metadata:
   kind: reference
   name: maintenance_iv_fluid
@@ -36,8 +56,8 @@ metadata:
 oral_diets:
   - soft_diet
   - regular_diet
-grace_days: 1
-max_days: 7
+grace_days: 1   # days between the first oral-diet day and the stop of the drip
+max_days: 7   # the drip is stopped on this hospital day at the latest
 oral_intake_mean_ml_after_stop: 1500
 oral_intake_sd_ml_after_stop: 300
 fluid_regimens:

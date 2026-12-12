@@ -1,17 +1,34 @@
+# What it is: The clinic visit that the simulator invents for a vaccine dose that no simulated visit
+#   contains: how long it lasts and the clock times it may take place.
+# Affects: The start and end time (and hence the date and time of the immunization record) of
+#   vaccination-only visits.
+# Read by: clinosim/modules/immunization/enricher.py.
+# How to edit: Text edit only. Hours are whole hours of the day on a 24-hour clock. The visit starts at
+#   start_hour on the dose date; if that clashes with another visit of the patient it starts when that
+#   visit ends, and when that would be after clinic_close_hour it takes the first free slot from
+#   clinic_open_hour.
+# Units: duration_minutes in minutes; start_hour, clinic_open_hour and clinic_close_hour in hours on a
+#   24-hour clock (10 = 10:00).
+# Source: modelling choice of this simulator (no source has been read for these values).
+# Terms: companion visit = a visit created only to carry the vaccine dose. pre-vaccination check = the
+#   screening before the dose. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # The companion vaccination visit the immunization enricher synthesises for a
 # dose no simulated visit holds (Issue #3656). The visit covers the
 # pre-vaccination check, the dose and the observation after it; 15 minutes is
-# a clinosim modelling choice (no source read in this work fixes it). The
+# a clinosim modelling choice (no source read when this file was written fixes it). The
 # visit starts at start_hour on the dose date; when that overlaps another
 # encounter of the patient (Issue #4781) it starts when that encounter ends,
 # and when that would end after clinic_close_hour it takes the first free
 # slot from clinic_open_hour. The three hours are clinosim modelling choices.
+
 metadata:
   kind: reference
   name: vaccination_visit
   source: clinosim
 
-duration_minutes: 15
-start_hour: 10
-clinic_open_hour: 8
-clinic_close_hour: 17
+duration_minutes: 15  # minutes the visit lasts
+start_hour: 10  # preferred start, hour of the day (24-hour clock)
+clinic_open_hour: 8  # hour of the day the clinic opens
+clinic_close_hour: 17  # hour of the day the clinic closes

@@ -1,4 +1,22 @@
-# clinosim/modules/observation/reference_data/hemolysis_redraw.yaml
+# What it is: The rule for what happens when a blood sample is damaged (hemolysed: the red cells burst and
+#   release potassium, so the result reads falsely high): which tests are drawn again, after how many
+#   minutes, and how many times at most.
+# Affects: Inpatient lab results: a hemolysed potassium result is never acted on, and a repeat order is
+#   placed and resulted from the patient's true value. Treatment of high potassium follows the repeat
+#   result.
+# Read by: clinosim/modules/observation/hemolysis_redraw.py; applied in the inpatient daily loop right
+#   after the day's labs are resulted.
+# How to edit: Text edit only. `labs` lists canonical lab names (see lab_aliases.yaml). Raising
+#   `max_redraws` allows more repeats of a sample that is again hemolysed or rejected.
+# Units: `delay_minutes`: minutes from the hemolysed result to the repeat order. `max_redraws`: number of
+#   repeat draws (a count).
+# Source: modelling choice of this simulator. Repeating a hemolysed sample before acting on it is routine
+#   laboratory practice; the delay and the cap are not from a published source.
+# Terms: Hemolysis = bursting of red blood cells in the sample; it raises potassium (K) falsely and is
+#   flagged H* on the result. Redraw = take a new sample. Canonical lab name = the one spelling the
+#   simulator uses for a test (K = potassium). General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Repeat draw after a hemolyzed specimen (Issue #3452). Consumed by
 # clinosim.modules.observation.hemolysis_redraw and applied in the inpatient
 # daily loop (clinosim/simulator/daily_loop.py) right after the day's labs
@@ -10,18 +28,17 @@
 # ordered `delay_minutes` after the hemolyzed result and resulted from the
 # patient's true value, and treatment follows that result.
 #
-# Source: none verified. Repeating a hemolyzed specimen before acting on it is
+# Sources: none verified. Repeating a hemolyzed specimen before acting on it is
 # routine laboratory practice (hyperkalemia_response.yaml names the UK Kidney
 # Association acute hyperkalaemia guideline, whose text was not re-read for
 # this file). The delay and the retry cap are clinosim modelling choices.
 
-# Analytes that are redrawn when hemolyzed (canonical lab names).
 metadata:
   kind: reference
   name: hemolysis_redraw
   source: "none verified; repeat-before-acting on a hemolyzed specimen is a modelling choice (see header)"
 
-labs:
+labs:   # analytes that are redrawn when hemolysed (canonical lab names)
   - K
 
 # Minutes from the hemolyzed result to the repeat order. Unit: minutes.

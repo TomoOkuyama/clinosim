@@ -1,8 +1,26 @@
-# Lab order-name aliases → canonical analyte (AD-55).
+# What it is: A dictionary of alternative names for lab tests. Disease and visit protocols order the same
+#   test under several names ('Troponin', 'Troponin_I_stat', 'Troponin_repeat'); each name here points to
+#   the one canonical name the simulator uses.
+# Affects: Whether an ordered lab test is produced and under which name and code it appears: an order name
+#   missing here is dropped silently, so no result is generated for it.
+# Read by: clinosim/modules/observation/engine.py (lab-name alias resolution).
+# How to edit: Text edit only. One line `Alias_name: Canonical_name`; the canonical name must be one the
+#   physiology model produces or a panel name. Names are case-sensitive. Add an entry here rather than
+#   changing code.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (name normalisation).
+# Terms: Alias = another spelling of the same test. Canonical name = the single spelling the simulator
+#   keeps (Troponin_I, T_Bil = total bilirubin, APTT, Hb = haemoglobin, K = potassium, ABG = arterial
+#   blood gas panel). `_stat` = urgent order, `_repeat` / `_set_N` = the same test again. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
+# Lab order-name aliases -> canonical analyte.
 #
 # Disease/encounter protocols order labs under several names (stat/serial/repeat
 # variants, or a generic name). They all resolve to the canonical analyte whose true
 # value is derived by physiology. Data-driven: add an entry here, no code changes.
+
 metadata:
   kind: reference
   name: lab_aliases
@@ -17,11 +35,11 @@ Troponin_repeat: Troponin_I
 # Blood gas repeat → the "ABG" panel (expanded into pH/pCO2/pO2/HCO3 components).
 ABG_repeat_1h: ABG
 ABG_repeat: ABG
-# C4 / Issue #1090: LFT panel semantic aliases. Disease YAMLs (liver
+# Liver function panel aliases (Issue #1090). Disease YAMLs (liver
 # cirrhosis, cholecystitis, appendicitis, pancreatitis, GI bleed, …)
 # order labs under the human-readable name ``Total_bilirubin`` but
-# ``derive_lab_values`` keys the derived value under ``T_Bil``. Pre-C4
-# the alias table had no entry, so 7+ diseases silently dropped the
+# ``derive_lab_values`` keys the derived value under ``T_Bil``. Before this entry
+# the alias table had none, so 7+ diseases silently dropped the
 # order — resulting in zero Bilirubin.total emit across a p=10k cohort.
 # Symmetrical ``Total_protein → TP`` alias is included so any future
 # author who writes the human form lands on the physiology key.

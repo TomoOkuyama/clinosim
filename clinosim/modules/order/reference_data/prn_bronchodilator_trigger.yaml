@@ -1,6 +1,23 @@
+# What it is: The two thresholds that decide when a nurse gives an as-needed inhaler (a short-acting
+#   bronchodilator that opens the airways): at a vital-signs round, when the oxygen level is low or the
+#   breathing is fast.
+# Affects: Whether and when as-needed bronchodilator doses (for example salbutamol) are charted during a
+#   hospital stay, for instance in a COPD flare-up.
+# Read by: clinosim/modules/order/prn_bronchodilator.py (used by the medication administration generator).
+# How to edit: Text edit only. Both thresholds are tunable and nothing else depends on them. Keep the
+#   oxygen limit just above the 88-92 % oxygen target that the COPD protocol uses.
+# Units: `spo2_below_pct`: percent oxygen saturation; `respiratory_rate_at_least`: breaths per minute.
+# Source: modelling choice of this simulator: no source states a vital-sign threshold for an as-needed
+#   dose (the GOLD 2024 report gives the drug and the dosing interval only).
+# Terms: PRN = given as needed. SABA = short-acting beta2-agonist (salbutamol). Bronchodilator = a drug
+#   that opens the airways. SpO2 = oxygen saturation. COPD = chronic obstructive pulmonary disease. GOLD =
+#   the COPD guideline body. Vitals round = the scheduled measurement of vital signs. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Trigger of an as-needed short-acting bronchodilator (Issue #4048).
 #
-# Read by clinosim/modules/order/prn_bronchodilator.py. An order of a drug of
+# An order of a drug of
 # the catalog class `bronchodilator.saba` whose frequency says PRN is not
 # charted on a fixed clock: it is given at a vitals round (see
 # simulator.medication_pipeline.generate_prn_administrations) when the round
@@ -22,10 +39,11 @@
 #     just above the 88-92 % target range of controlled oxygen that the COPD
 #     protocol itself states (copd_exacerbation.yaml, `Controlled O2 target
 #     SpO2 88-92%`). They are tunable; nothing else depends on them.
+
 metadata:
   kind: reference
   name: prn_bronchodilator_trigger
   source: clinosim
 
-spo2_below_pct: 90
-respiratory_rate_at_least: 24
+spo2_below_pct: 90   # percent: a reading below this counts as respiratory distress
+respiratory_rate_at_least: 24   # breaths per minute: this rate or faster counts as respiratory distress

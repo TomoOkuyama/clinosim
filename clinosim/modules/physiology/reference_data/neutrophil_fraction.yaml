@@ -1,3 +1,19 @@
+# What it is: The share of the white blood cells that are neutrophils (the main infection-fighting
+#   cell), used to work out the absolute neutrophil count from the white-cell count.
+# Affects: The neutrophil count (ANC) in the lab results, and the chemotherapy dosing decisions that
+#   depend on it.
+# Read by: clinosim/modules/physiology/neutrophil_count.py.
+# How to edit: Text edit only. baseline is the share at no inflammation; the share rises by
+#   inflammation_slope at full inflammation and never exceeds maximum.
+# Units: baseline, inflammation_slope and maximum are fractions of the white-cell count (0.65 = 65 %).
+# Source: baseline: StatPearls Neutrophilia (PMID 34033333): 60 % to 70 % of white cells are
+#   neutrophils, midpoint 0.65. inflammation_slope and maximum are modelling choices of this simulator
+#   (the source gives no value for an inflamed patient).
+# Terms: Neutrophil = a white blood cell that fights bacteria. ANC = absolute neutrophil count =
+#   white-cell count x neutrophil share. Neutrophilia = too many neutrophils. inflammation_level = the
+#   simulator's 0-to-1 inflammation state. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # neutrophil_fraction.yaml — the share of the white-cell count that is
 # neutrophils, for the absolute neutrophil count (Issue #4688). Consumed by
 # `clinosim/modules/physiology/neutrophil_count.py`.
@@ -11,11 +27,12 @@
 # common leukocytosis; it gives no share for an inflamed patient, so the rise of
 # the share with `inflammation_level` is a convention (0.15 at full inflammation,
 # at most 0.85).
+
 metadata:
   kind: reference
   name: neutrophil_fraction
   source: clinosim
 
-baseline: 0.65
-inflammation_slope: 0.15
-maximum: 0.85
+baseline: 0.65  # share of white cells that are neutrophils without inflammation
+inflammation_slope: 0.15  # added to the share at full inflammation (inflammation_level 1)
+maximum: 0.85  # the share never exceeds this

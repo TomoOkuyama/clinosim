@@ -1,7 +1,27 @@
+# What it is: For each drug whose effect on lab values can be undone by another drug (warfarin reversed by
+#   vitamin K or a clotting-factor concentrate), the list of the reversing drugs.
+# Affects: The lab values after the reversing drug is ordered: the clotting time (INR) returns to the
+#   off-drug value from the day after the order, and a later course of the drug rises again from the
+#   start.
+# Read by: clinosim/modules/observation/engine.py (`medication_effect_share`, `medications_in_effect`).
+# How to edit: Text edit only. Keys and values are drug ids of the drug catalog
+#   (clinosim/codes/data/drugs.yaml). Any placed order of a listed reversing drug counts (a stop marker
+#   does not). The effect ends from the day after the order day, because labs are drawn per stay day.
+# Units: n/a (the file has no numeric value; the day granularity is described in the notes).
+# Source: FDA labels of KCENTRA (openFDA set id eee1afb8-324c-42e4-8bf0-f0c9da5e6d42) and phytonadione
+#   injectable emulsion (openFDA set id 02a39690-38e6-42e9-9897-391c2df9e07e), with the Japanese package
+#   insert of ケイセントラ (PMDA 100806_6343449D1024_1_06). The day granularity is a modelling choice of this
+#   simulator.
+# Terms: Reversal = giving a drug that cancels the effect of another. Warfarin = a blood-thinning tablet.
+#   Prothrombin complex concentrate (KCENTRA) = a concentrate of clotting factors that reverses warfarin
+#   within minutes. Vitamin K / phytonadione = the vitamin that restores clotting factors over hours. INR
+#   = international normalised ratio. See the directory README for the three medication_effect files.
+#   General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Drugs whose order ends another drug's effect on lab values (Issue #4306).
 #
-# Consumed by clinosim.modules.observation.engine (`medication_effect_share`,
-# `medications_in_effect`). An order of the stay of one of `reversed_by` (any
+# An order of the stay of one of `reversed_by` (any
 # placed medication order, not a stop marker) ends the effect of the keyed
 # drug from the day after its order day: the share falls to none, the drug
 # leaves the in-effect list, and a later course of it rises again over its
@@ -11,6 +31,7 @@
 # an admission-day order. The day granularity is a clinosim modelling choice:
 # lab values are drawn per stay day. Keys and values are catalog drug ids
 # (clinosim/codes/data/drugs.yaml).
+
 metadata:
   kind: reference
   name: medication_effect_reversal

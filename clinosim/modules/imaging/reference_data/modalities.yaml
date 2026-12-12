@@ -1,21 +1,46 @@
-# DICOM modality reference.
-# Each entry: dicom_code, localized display, typical instance count range,
-# default views per body site. Validated at load time by the ImagingModalities model in engine.py.
+# What it is: The list of imaging machine types (plain X-ray, CT, MRI, ultrasound, angiography,
+#   fluoroscopy, ECG, mammography) with, for each, how many images a study typically has, which views are
+#   taken for each body part, and how long the radiologist takes to sign the report.
+# Affects: The number of images and series in each generated imaging study, the names of the views, and
+#   the time at which the radiology report is signed (the issued time of the report).
+# Read by: clinosim/modules/imaging/engine.py (checked against the supported modalities: the set of
+#   machine types must match exactly).
+# How to edit: Text edit only. The machine-type keys are fixed by the program; do not add or remove one.
+#   Every body-site key must exist in body_sites.yaml, and every view must be listed in view_labels.yaml.
+#   Ranges are [low, high] with 1 <= low <= high.
+# Units: `report_read_minutes` and `stub_report_read_minutes`: minutes from the study start to the signed
+#   report. `typical_instances_per_series_range` and `typical_instances_per_view_range`: number of image
+#   files (DICOM instances) per series or per view. Views are names, not numbers.
+# Source: Report turnaround: ACR practice parameter for communication of diagnostic imaging findings and
+#   emergency-department turnaround benchmarks (plain radiographs about 30-60 min, CT about 1 h, MRI 1-3
+#   h); image counts and views are modelling choices of this simulator.
+# Terms: Modality = the type of imaging machine; DICOM = the standard format for medical images; an
+#   instance is one image file, a series is a set of instances from one acquisition. CR = computed (plain)
+#   radiography, CT = computed tomography, MR = magnetic resonance imaging, US = ultrasound, XA = X-ray
+#   angiography, RF = radiofluoroscopy (live X-ray), ECG = electrocardiogram waveform, MG = mammography.
+#   Views: PA / AP = X-ray beam passes back-to-front / front-to-back; axial / sagittal / coronal = slice
+#   directions of CT and MRI. TTE = transthoracic echocardiography. MRCP = MRI of the bile ducts. General
+#   terms: docs/reference/glossary.md.
 #
-# CO-1 continuation (session 43): MR + US modalities added along with the
-# 8-body-site expansion (see body_sites.yaml + SUPPORTED_BODY_SITES).
-# Session 52 fix 4: XA + ECG modalities added, plus CT+kidney / MR+abdomen /
-# US+chest (echocardiography) / US+spine (carotid) combos — all of these had
-# whitelisted inference patterns that stub-fell at _expand_views_to_series.
+# Notes (kept from earlier maintainers):
+# Each entry: dicom_code, typical instance count range, default views per body site
+# and report read time. Validated at load time by the ImagingModalities model in the
+# imaging engine.
+#
+# MR and US were added together with the expansion of the body-site list
+# (body_sites.yaml). XA and ECG were added later, with the CT + kidney, MR + abdomen,
+# US + chest (echocardiography) and US + spine (carotid ultrasound) combinations,
+# because order-name patterns already pointed at them and their views could not be
+# expanded into series.
 
 metadata:
   kind: reference
   name: modalities
   source: clinosim
 
-# Issue #2999: report read time — minutes from the study start to the signed
+# Report read time (Issue #2999) — minutes from the study start to the signed
 # radiology report (DiagnosticReport.issued), uniform in [low, high] per study
-# (sha-derived from the order, no RNG draw). Typical report turnaround: plain
+# (derived from a hash of the order, so the same order always gets the same time). Typical report turnaround: plain
 # radiographs about 30-60 min, CT about 1 h, MRI 1-3 h (ACR practice parameter
 # for communication of diagnostic imaging findings; ED turnaround benchmarks).
 # Studies whose modality could not be inferred use stub_report_read_minutes.
@@ -24,7 +49,7 @@ stub_report_read_minutes: [30, 90]
 modalities:
   CR:                                            # Computed Radiography (plain X-ray)
     dicom_code: "CR"
-    report_read_minutes: [20, 60]                # plain radiograph
+    report_read_minutes: [20, 60]                # [low, high] minutes; plain radiograph
     typical_instances_per_view_range: [1, 1]     # 1 view = 1 instance
     default_views_by_body_site:
       chest: ["PA", "Lateral"]
@@ -45,14 +70,14 @@ modalities:
     dicom_code: "CT"
     report_read_minutes: [30, 90]
     typical_instances_per_series_range:
-      head: [180, 280]                           # axial 5mm ≈ ~200 slices
+      head: [180, 280]                           # image slices per series; axial 5mm ≈ ~200 slices
       chest: [220, 340]                          # axial 1mm ≈ ~280 slices
       abdomen: [280, 420]                        # thin section abdomen
       abdomen_pelvis: [380, 560]                 # Issue #2654: abdomen + pelvis coverage
       hip: [180, 260]
       spine: [220, 320]
       kidney: [280, 420]                         # CT urography ≈ abdomen coverage
-      leg: [180, 320]                            # session-103: soft-tissue CT for cellulitis workup
+      leg: [180, 320]                            # soft-tissue CT for a cellulitis work-up
       # Issue #3113: cervical spine (trauma), hand / wrist (fracture
       # planning), whole body (trauma pan-scan, head to pelvis).
       cervical_spine: [150, 260]
@@ -68,7 +93,7 @@ modalities:
       hip: ["axial"]
       spine: ["axial"]
       kidney: ["axial"]
-      leg: ["axial"]                             # session-103: CT_soft_tissue_with_contrast
+      leg: ["axial"]                             # soft-tissue CT with contrast
       cervical_spine: ["axial", "sagittal"]      # Issue #3113
       hand: ["axial", "coronal"]                 # Issue #3113
       wrist: ["axial", "coronal"]                # Issue #3113
@@ -100,7 +125,7 @@ modalities:
       leg: [8, 20]
       skin: [6, 15]
       chest: [30, 90]                            # echocardiography (TTE) clip frames
-      spine: [15, 40]                            # carotid duplex (頸部; spine 集約 per session 48)
+      spine: [15, 40]                            # carotid duplex (neck vessels; recorded under the spine site)
       heart: [30, 90]                            # Issue #2655: echocardiography (TTE) clip frames
       carotid_artery: [15, 40]                   # Issue #2655: carotid duplex
       urinary_bladder: [6, 15]                   # Issue #2655

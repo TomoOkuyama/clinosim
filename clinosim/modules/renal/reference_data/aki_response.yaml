@@ -1,3 +1,33 @@
+# What it is: What the hospital does when a patient's kidneys are injured (acute kidney injury, AKI):
+#   how the injury is recognised from the creatinine blood test, which drugs are held while it lasts,
+#   and what must be true before the patient may go home.
+# Affects: Held doses in the medication administration record, the discharge prescription (drugs left
+#   off, restarted later), the length of the stay and where the patient goes after discharge (home or a
+#   skilled nursing facility), and the discharge instructions.
+# Read by: clinosim/modules/renal/aki_response.py (aki_response_rules), applied in
+#   clinosim/simulator/daily_loop.py, clinosim/simulator/discharge_rx.py and
+#   clinosim/simulator/outpatient.py; the discharge limits are read by
+#   clinosim/simulator/_discharge_gate_thresholds.py and clinosim/modules/disease/discharge_holds.py.
+# How to edit: Text edit only. Lab names must match the lab names the simulator produces; hold_classes
+#   and hold_drugs must exist in the drug catalog. Changing the thresholds changes how many stays are
+#   extended. The numbers marked in the notes as modelling choices have no source: replace them only
+#   with a figure read from its source.
+# Units: Creatinine in mg/dL; windows and fever window in hours; extension caps in days; ratio and
+#   fractions are unitless; fever_celsius in degrees Celsius; potassium in mmol/L; total CO2 in mmol/L;
+#   lactate in mmol/L.
+# Source: KDIGO Clinical Practice Guideline for Acute Kidney Injury, Kidney Int Suppl 2012;2:1-138
+#   (recommendations 2.1.1, 3.4.2, 3.8.1, 2.3.4 and chapters 2.4 and 3.2); a metformin-containing US
+#   label for the lactate hold; the fever threshold, the 24-hour window, the 10 % fall and the extension
+#   caps are modelling choices of this simulator.
+# Terms: AKI = acute kidney injury: creatinine up by 0.3 mg/dL within 48 hours, or to 1.5 times its
+#   baseline. Creatinine = a blood waste marker that rises when the kidneys fail. Baseline = the
+#   patient's usual value. Sticky injury = once it starts it stays active until the creatinine has
+#   fallen by recovery_fall_fraction from its peak. Hold = a dose is not given and the reason is
+#   charted. NSAID, ACE inhibitor, ARB = painkillers and blood-pressure drugs that strain the kidneys.
+#   Total CO2 = the blood's bicarbonate (acid buffer). Skilled nursing facility = a care facility for
+#   patients not fit to go home. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Acute kidney injury during the stay: drugs held, and the discharge gate
 # (Issue #3281).
 #
@@ -87,24 +117,25 @@
 # held: the antiplatelet dose is not the nephrotoxic NSAID exposure, so the
 # NSAIDs are listed by drug id. The fever threshold (38.0 degrees C), the
 # 24-hour window, the 10% fall that ends a sticky injury and the extension
-# cap are clinosim modelling choices; no source read in this work fixes them.
+# cap are clinosim modelling choices; no source read when this file was written fixes them.
+
 metadata:
   kind: reference
   name: aki_response
   source: clinosim
 
-creatinine_lab: Creatinine
+creatinine_lab: Creatinine  # name of the lab result read (a lab name the simulator produces)
 complication: acute_kidney_injury
-abs_rise_mg_dl: 0.3
-abs_rise_window_hours: 48
-ratio: 1.5
-recovery_fall_fraction: 0.1
+abs_rise_mg_dl: 0.3  # mg/dL: a rise by this much within abs_rise_window_hours meets the AKI definition
+abs_rise_window_hours: 48  # hours
+ratio: 1.5  # or a creatinine of at least this many times the lowest result of the stay
+recovery_fall_fraction: 0.1  # the injury ends when the creatinine has fallen by this fraction from its peak
 hold_classes: [nsaid.cox2_selective, nsaid.preferential_cox2, acei_arb, diuretic.thiazide, diuretic.k_sparing, biguanide]
 hold_drugs: [ibuprofen, naproxen, diclofenac, loxoprofen, ketorolac, indomethacin]
 reason: "Acute kidney injury: nephrotoxic or renally cleared drug held (KDIGO 2012)"
-fever_celsius: 38.0
-fever_window_hours: 24
-max_extension_days: 5
+fever_celsius: 38.0  # degrees Celsius
+fever_window_hours: 24  # hours back in which a fever keeps the patient in hospital
+max_extension_days: 5  # days the stay may be extended beyond the sampled length
 # A fever has its own, longer cap: a patient still febrile at the AKI cap is not
 # released (Issue #3637). A stay that reaches this cap still febrile is not sent
 # home: the disposition is a skilled nursing facility, and the discharge
@@ -126,7 +157,7 @@ fever_max_extension_days: 10
 # indication (CO2 below 12).
 potassium_lab: K
 total_co2_lab: CO2
-unresolved_total_co2_mmol_l: 10.0
+unresolved_total_co2_mmol_l: 10.0  # mmol/L: a total CO2 at or below this means the acidosis is unresolved
 # Metformin is also held while the latest lactate is at or above the threshold
 # (mmol/L; see the lactate source note above). Only the lab name, the
 # threshold, the drugs and the reason are configurable here.

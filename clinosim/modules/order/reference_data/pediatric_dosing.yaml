@@ -1,5 +1,30 @@
-# Weight-based single doses for patients below the pediatric cut-off (Issue
-# #2857; `clinosim/config/pediatric_cutoff.yaml`, 18 years).
+# What it is: The weight-based doses used for children: for each drug a dose per kilogram of body weight,
+#   a maximum dose and the youngest age it is given, plus IV fluid volumes, maintenance-fluid rates and
+#   special rules for newborns.
+# Affects: The dose of ED treatments, take-home prescriptions, hospital medication orders, maintenance IV
+#   fluids and discharge prescriptions of patients under the pediatric cut-off age (18 years): an adult
+#   dose is replaced by the weight-based dose, never above the adult dose.
+# Read by: clinosim/modules/order/ (pediatric dose resolver); the cut-off age is in
+#   clinosim/config/pediatric_cutoff.yaml.
+# How to edit: Text edit only. Drug keys are drug ids of the drug catalog. A combination written
+#   '875/125mg' is re-dosed on its first ingredient. A drug not listed keeps its written dose, unless it
+#   is listed under `withheld_below_age_months`. Quote the source of every new entry.
+# Units: `mg_per_kg`: milligrams per kg of body weight per dose; `max_mg`: milligrams; `min_age_months`,
+#   `withheld_below_age_months`: months of age; `ml_per_kg`: mL per kg; `ml_per_kg_per_h`: mL per kg per
+#   hour; `up_to_kg`: kg; `max_postnatal_age_days`: days of life; `interval_hours`: hours between doses.
+# Source: Lexicomp Pediatric & Neonatal Dosage Handbook; AAP Clinical Report 'Fever and Antipyretic Use in
+#   Children' (2011); The Harriet Lane Handbook (23rd ed., 2023); AAP Red Book 2024-2027; AHA PALS 2020;
+#   Holliday and Segar, Pediatrics 1957;19:823 and AAP maintenance IV fluid guideline (Pediatrics
+#   2018;142:e20183083); FDA and DailyMed labels and Japanese package inserts named beside each entry.
+#   Entries marked as model choices in the notes are choices of this simulator.
+# Terms: mg/kg = dose per kilogram. Bolus = one quick dose of fluid. Holliday-Segar = the standard formula
+#   for a child's daily fluid need (4, 2, 1 mL/kg/h for the first 10 kg, next 10 kg and each further kg).
+#   Neonate = a baby in the first 28 days of life. q8h = every 8 hours. IM / IV = into muscle / vein. PALS
+#   = Paediatric Advanced Life Support. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
+# Weight-based single doses for patients below the pediatric cut-off age of 18 years
+# (Issue #2857).
 #
 # ED in-department doses and ED take-home prescriptions written with an adult
 # fixed strength ("Acetaminophen 500mg") are re-dosed for a child from the
@@ -27,6 +52,7 @@
 # 1957;19:823; AAP Clinical Practice Guideline "Maintenance Intravenous
 # Fluids in Children", Pediatrics 2018;142:e20183083), never more than the
 # written adult rate.
+
 metadata:
   kind: reference
   name: pediatric_dosing

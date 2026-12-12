@@ -1,6 +1,26 @@
+# What it is: Which bacteria or fungi cause each kind of hospital-acquired infection, and how common
+#   each one is.
+# Affects: The organism named in the culture result of a simulated hospital-acquired infection, and
+#   through it the antibiotic sensitivity pattern.
+# Read by: clinosim/modules/hai/__init__.py (loader), used by clinosim/modules/hai/engine.py; also read
+#   by clinosim/modules/antibiotic/audit.py.
+# How to edit: Text edit only. The weights of one infection type must add up to 1.0. Each entry is a
+#   SNOMED CT organism code; the code must also have an entry in hai_antibiogram.yaml. The row marked
+#   other repeats one organism on purpose: it stands for the share of rarer organisms, which fall back
+#   to that organism.
+# Units: weight = fraction between 0 and 1 (share of infections caused by that organism).
+# Source: CDC NHSN HAI Annual Report organism distributions (as stated in the notes below); the SNOMED
+#   CT codes were verified on tx.fhir.org.
+# Terms: clabsi / cauti / vap = bloodstream, urinary-catheter and ventilator pneumonia infections. CoNS
+#   = coagulase-negative staphylococci (S. epidermidis stands for them). Names in the comments: S.
+#   aureus, E. coli, K. pneumoniae, P. aeruginosa and so on are common bacteria. General medical words
+#   are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # CDC NHSN HAI Annual Report organism distributions.
-# All 11 SNOMED codes verified at PR-B Task 1 via tx.fhir.org $expand.
+# All 11 SNOMED codes were verified by the maintainers on tx.fhir.org ($expand).
 # Weights sum to 1.0 per HAI type.
+
 metadata:
   kind: reference
   name: hai_organisms

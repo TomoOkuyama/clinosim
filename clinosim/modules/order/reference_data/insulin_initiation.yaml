@@ -1,13 +1,30 @@
 ---
-# insulin_initiation.yaml — the starting basal-insulin dose of an insulin-naive
-# patient (Issues #3462, #3450).
+# What it is: The starting dose of long-acting (basal) insulin for a diabetic patient who has not taken
+#   insulin before: units of insulin per kilogram of body weight, the route and how often it is given.
+# Affects: The insulin dose of the discharge prescription and of the hospital switch from an IV insulin
+#   drip to injections, so that the stay and the prescription agree.
+# Read by: clinosim/modules/order/insulin_initiation.py; a disease protocol names the rule as `start_dose:
+#   {rule: basal_insulin}` on a discharge medication entry.
+# How to edit: Text edit only. `units_per_kg` must stay inside the range the sources give. Only the basal
+#   (background) dose is generated, never a meal-time dose.
+# Units: `units_per_kg`: insulin units per kg of body weight per day; `unit_label` U is the dose text
+#   suffix (a dose reads '<N>U').
+# Source: ADA Standards of Care in Diabetes 2025, section 16 (Diabetes Care 2025;48 Suppl 1:S321-S334):
+#   low-dose basal analogue 0.15-0.3 units/kg; 2024 consensus report on hyperglycaemic crises (Cleve Clin
+#   J Med 2025;92:152): 0.3-0.6 units/kg/day. The chosen 0.2 units/kg is a modelling choice of this
+#   simulator within the ADA range.
+# Terms: Basal insulin = long-acting background insulin. Insulin-naive = never treated with insulin. DKA =
+#   diabetic ketoacidosis. SC = subcutaneous (under the skin). IV = intravenous. U = insulin unit. Bolus
+#   insulin = meal-time insulin (not generated). General terms: docs/reference/glossary.md.
 #
-# Read by `clinosim.modules.order.insulin_initiation`; a disease protocol names
-# the rule as `start_dose: {rule: basal_insulin}` on a `discharge_oral` entry,
+# Notes (kept from earlier maintainers):
+# The starting basal-insulin dose of an insulin-naive patient (Issues #3462, #3450).
+#
+# A disease protocol names the rule as `start_dose: {rule: basal_insulin}` on a `discharge_oral` entry,
 # and the inpatient IV-to-subcutaneous conversion reads the same value, so a
 # stay's insulin and its discharge prescription agree.
 #
-# basal.units_per_kg is a MODEL CHOICE inside the range the sources below give.
+# basal.units_per_kg is a modelling choice inside the range the sources below give.
 #   - ADA Standards of Care in Diabetes 2025, section 16 (Diabetes Care in the
 #     Hospital; Diabetes Care 2025;48 Suppl 1:S321-S334): "a low dose
 #     (0.15-0.3 units/kg) of basal insulin analog in addition to intravenous
@@ -18,13 +35,14 @@
 #     estimated by weight for the transition, as basal-bolus insulin.
 # The prescription is the basal component only (0.2 units/kg/day, inside the
 # 0.15-0.3 range); a meal-time insulin dose is not generated.
+
 metadata:
   kind: reference
   name: insulin_initiation
   source: clinosim
 basal:
-  units_per_kg: 0.2
-  route: SC
+  units_per_kg: 0.2   # units of insulin per kg of body weight per day
+  route: SC           # subcutaneous injection
   frequency: daily
   unit_label: U   # dose string "<N>U", the notation of chronic_medications.yaml
 source: >-

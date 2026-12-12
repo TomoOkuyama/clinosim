@@ -1,4 +1,32 @@
-# clinosim/modules/drug_safety/reference_data/hyperkalemia_response.yaml
+# What it is: What the hospital does when a patient's blood potassium is dangerously high
+#   (hyperkalemia): which drugs are put on hold, and which emergency medicines are given. It also sets
+#   when potassium supplements are held and when outpatient prescriptions are held back.
+# Affects: Inpatient medication administration records (held doses with the potassium value as the
+#   reason), the one-time treatment orders on the day of a high result, the potassium supplement doses,
+#   and the renewal prescriptions at outpatient visits.
+# Read by: clinosim/modules/drug_safety/hyperkalemia.py and
+#   clinosim/modules/drug_safety/_hyperkalemia_thresholds.py; the outpatient rule in
+#   clinosim/simulator/outpatient.py reads the same threshold and classes. Validated by the
+#   HyperkalemiaResponseFile model in clinosim/modules/drug_safety/_models.py.
+# How to edit: Text edit only. Drug classes and drug_id values must exist in the drug catalog; a
+#   misspelt key stops loading. treatment has one list per country (US, JP); an entry with ongoing: true
+#   is ordered again on every following day at or above the threshold (the potassium binder), the others
+#   only on the first day.
+# Units: Potassium thresholds in mmol/L (millimoles per litre of blood). Doses are text with the unit
+#   written in (for example 1 g IV, 10 units IV, 50 mL IV). dose_text is the wording shown to the reader
+#   in English and Japanese.
+# Source: KDIGO 2024 CKD guideline; 2022 AHA/ACC/HFSA heart failure guideline; UK Kidney Association
+#   acute hyperkalaemia guideline (2020, final version October 2023); LANOXIN US label; the 2024
+#   ADA/EASD/JBDS/AACE/DTS hyperglycaemic crises consensus report; potassium chloride and spironolactone
+#   labels; the Japanese CKD guideline 2023 (details in the notes below).
+# Terms: hyperkalemia = too much potassium in the blood. hold = a scheduled dose is not given and the
+#   reason is charted. MAR = medication administration record. RAAS inhibitor = ACE inhibitor / ARB /
+#   MRA, drugs that raise potassium. K-sparing diuretic = a water pill that keeps potassium
+#   (spironolactone). cardiac_glycoside = digoxin. GI therapy (JP) = glucose plus insulin, which moves
+#   potassium into cells. binder = a drug that removes potassium through the gut. General medical words
+#   are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Inpatient response to a potassium result at or above the treatment
 # threshold (Issue #2981). Consumed by
 # clinosim.modules.drug_safety.hyperkalemia and applied in the inpatient
@@ -111,20 +139,20 @@ metadata:
   name: hyperkalemia_response
   source: "KDIGO 2024 CKD guideline; 2022 AHA/ACC/HFSA HF guideline; UK Kidney Association acute hyperkalaemia guideline 2020 (final version October 2023); LANOXIN prescribing information; ADA/EASD/JBDS/AACE/DTS hyperglycaemic crises consensus 2024; Potassium Chloride for Injection label"
 
-treat_threshold_mmol_l: 6.0
+treat_threshold_mmol_l: 6.0  # mmol/L of potassium in the blood; at or above this the treatment starts
 
 hold_classes:
-  - acei
-  - arb
-  - diuretic.k_sparing
+  - acei  # ACE inhibitors (a blood-pressure and heart drug group that raises potassium)
+  - arb  # ARBs (angiotensin receptor blockers, a related group)
+  - diuretic.k_sparing  # water pills that keep potassium, such as spironolactone
 
 hold_while_high_classes:
-  - cardiac_glycoside
+  - cardiac_glycoside  # digoxin and related heart drugs
 
 potassium_supplement_hold:
   classes:
     - potassium_supplement
-  hold_at_or_above_mmol_l: 5.0
+  hold_at_or_above_mmol_l: 5.0  # mmol/L: potassium supplements wait while the potassium is at or above this
   awaiting_result_reason: "Potassium result awaited before potassium replacement"
 
 treatment:

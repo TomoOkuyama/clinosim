@@ -1,3 +1,22 @@
+# What it is: The two constants of the Calvert formula that turns the aimed-for drug exposure of the
+#   cancer drug carboplatin into a dose in milligrams.
+# Affects: The dose of every carboplatin order of a chemotherapy regimen: dose = target AUC x (kidney
+#   function + 25), where the kidney function is capped.
+# Read by: clinosim/modules/order/absolute_dose.py (`calvert_dose`).
+# How to edit: Text edit only. Change a number only to follow a new label or FDA statement, and update the
+#   quoted source in the notes. The kidney function used is the patient's creatinine clearance at the
+#   visit.
+# Units: `nonrenal_clearance_ml_min` and `gfr_cap_ml_min`: mL per minute (kidney filtration rate). The
+#   target AUC is set in the chemotherapy regimens, in mg/mL x min.
+# Source: Carboplatin injection US label (Apotex Corp., DailyMed set id
+#   1c275825-0275-4c73-b650-e4c1519f13b8), Calvert formula with the constant 25; FDA CDER 'Carboplatin
+#   dosing' communication (ucm228974) recommending a kidney-function cap of 125 mL/min.
+# Terms: Carboplatin = a platinum chemotherapy drug. AUC = area under the concentration-time curve, the
+#   total drug exposure aimed for. GFR = glomerular filtration rate (kidney filtration). Cockcroft-Gault =
+#   a formula that estimates creatinine clearance from creatinine, age, weight and sex. Non-renal
+#   clearance = drug removal not by the kidney. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Carboplatin dose from a target area under the curve (Issue #4292).
 #
 # A regimen writes carboplatin as a target AUC ("AUC5", chemo_regimens.yaml);
@@ -24,10 +43,11 @@
 #     overdosing." ... "The maximum dose is based on a GFR estimate that is
 #     capped at 125 mL/min for patients with normal renal function. No higher
 #     estimated GFR values should be used."
+
 metadata:
   kind: reference
   name: calvert_dosing
   source: "Carboplatin injection US label (DailyMed 1c275825-0275-4c73-b650-e4c1519f13b8); FDA CDER Carboplatin dosing communication (ucm228974)"
 
-nonrenal_clearance_ml_min: 25
-gfr_cap_ml_min: 125
+nonrenal_clearance_ml_min: 25   # mL/min added to the kidney function (the "+ 25" of the formula)
+gfr_cap_ml_min: 125   # mL/min: the kidney function is never taken above this value

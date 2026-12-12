@@ -1,8 +1,25 @@
+# What it is: The diagnosis codes used to record each kind of hospital-acquired infection: the US
+#   billing code and the SNOMED CT code.
+# Affects: The diagnosis (condition) entries of simulated hospital-acquired infections in the generated
+#   records.
+# Read by: clinosim/modules/hai/engine.py.
+# How to edit: Text edit only. Keep one entry per infection type with both codes. Check a new code on
+#   the NLM ICD-10-CM service and on a SNOMED CT terminology server before using it. The SNOMED display
+#   names come from the code catalog, not from this file.
+# Units: n/a (no numeric values: all entries are code strings).
+# Source: ICD-10-CM codes checked on the NLM ICD-10-CM API; SNOMED CT codes checked on tx.fhir.org
+#   ($lookup / $expand), as stated in the notes below.
+# Terms: icd10_us_billable = a US ICD-10-CM code detailed enough to bill. snomed = a SNOMED CT concept
+#   code. clabsi / cauti / vap = the three infection types (see hai_antibiogram.yaml). General medical
+#   words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # SNOMED displays come from codes/data/snomed-ct.yaml (Issue #2363).
-# All codes verified at PR-B Task 1 against NLM ICD-10-CM API +
+# All codes were verified by the maintainers against the NLM ICD-10-CM API and
 # tx.fhir.org $lookup/$expand for SNOMED CT International.
 # JP folds CM-granular ICD codes to WHO 4-char via
 # locale/jp/code_mapping_diagnosis.yaml — the one crosswalk (Issue #2257).
+
 metadata:
   kind: reference
   name: hai_codes

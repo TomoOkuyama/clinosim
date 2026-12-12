@@ -1,3 +1,23 @@
+# What it is: Says which regular medicines are held while a patient is on a continuous drip of a
+#   blood-pressure-raising drug (a vasopressor or inotrope), because the patient is in shock and
+#   pressure-lowering drugs would be harmful.
+# Affects: Inpatient medication administration records: scheduled doses of the held drug classes are
+#   charted as held, with the stated reason, from the start to the end of the drip.
+# Read by: clinosim/modules/drug_safety/vasoactive_hold.py (vasoactive_hold_rules) and
+#   clinosim/simulator/vasoactive_support.py; validated by the VasoactiveHoldRules model in
+#   clinosim/modules/drug_safety/_models.py.
+# How to edit: Text edit only. Class names must exist in the drug catalog. reason is a key of
+#   clinosim/locale/shared/medication_hold_reasons.yaml (the English sentence itself), which gives the
+#   English and Japanese wording shown with the held dose; keep the two files in step.
+# Units: n/a (no numeric values; the quoted label sentences in the notes contain pressures in mm Hg).
+# Source: US FDA prescribing information read on DailyMed / openFDA: norepinephrine, carvedilol,
+#   metoprolol injection, nitroglycerin in dextrose, furosemide (quoted in the notes below).
+# Terms: vasopressor / inotrope = a drug given by drip to raise blood pressure or the heart's pumping
+#   force. trigger_classes = drugs whose drip starts the hold. held_classes = the drug groups that are
+#   held (antihypertensive, beta-blocker, diuretic, nitrate). General medical words are in
+#   docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Medications held while a vasopressor or inotrope infusion runs (Issue #3233).
 #
 # Read by clinosim/modules/drug_safety/vasoactive_hold.py (`vasoactive_hold_rules`,
@@ -30,11 +50,12 @@
 #     may occur with even small doses of nitroglycerin" (Precautions).
 #   - Furosemide tablets: "Excessive diuresis may cause dehydration and blood
 #     volume reduction with circulatory collapse" (Precautions).
+
 metadata:
   kind: reference
   name: vasoactive_hold
   source: clinosim
 
-trigger_classes: [inotrope, vasopressor]
-held_classes: [antihypertensive, beta_blocker, diuretic, nitrate]
+trigger_classes: [inotrope, vasopressor]  # a continuous drip of a drug of these classes starts the hold
+held_classes: [antihypertensive, beta_blocker, diuretic, nitrate]  # scheduled doses of these classes are held while the drip runs
 reason: "On vasopressor or inotrope infusion"

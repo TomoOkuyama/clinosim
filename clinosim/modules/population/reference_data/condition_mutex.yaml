@@ -1,3 +1,20 @@
+# What it is: Pairs of diagnosis codes that cannot both be true by definition (for example
+#   single-episode depression and recurrent depression), and the rule that hides a vague diabetes code
+#   when a more specific one is present.
+# Affects: The list of chronic conditions of a patient (a code is removed when its excluded partner is
+#   present) and the diagnoses emitted in the records (the vague diabetes code is not listed beside a
+#   complication code).
+# Read by: clinosim/modules/population/condition_mutex.py.
+# How to edit: Text edit only. Codes are ICD-10-CM prefixes. Assignment rules are applied in the order
+#   listed. A rule that drops a code removes one occurrence of each.
+# Units: n/a (no numeric values: all entries are diagnosis-code prefixes).
+# Source: ICD-10 / ICD-10-CM chapter F30-F39 and the definitions of E11 codes (named in the comments).
+# Terms: Mutex = mutually exclusive. F31 = bipolar disorder; F32 = depressive episode; F33 = recurrent
+#   depressive disorder. E11.9 = type 2 diabetes without complications; E11. = type 2 diabetes with a
+#   complication. ICD-10-CM = the US diagnosis code set. General medical words are in
+#   docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Condition-list mutex rules (Issue #4194; code: clinosim/modules/population/condition_mutex.py).
 #
 # Some ICD-10-CM codes are mutually exclusive by clinical definition. The codes

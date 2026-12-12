@@ -1,3 +1,23 @@
+# What it is: The rules for when a new medication order replaces an earlier one: a second order of the
+#   same drug replaces the first, an escalation to a stronger antibiotic class stops the earlier
+#   antibiotic, and as-needed orders are kept next to scheduled ones.
+# Affects: Which medication orders stay active, when the earlier order's administrations end, and which
+#   duplicate orders are cancelled in a stay.
+# Read by: clinosim/modules/order/ (medication supersede and stop-marker logic).
+# How to edit: Text edit only. `new_class` and `stops` are drug classes of the drug catalog
+#   (clinosim/codes/data/drugs.yaml). List only escalations that clinicians make as a replacement; an
+#   intentional combination (ampicillin added to ceftriaxone for Listeria cover) is not a switch and must
+#   not be listed.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator; the replace-rather-than-add convention follows IDSA/SHEA
+#   antimicrobial stewardship practice (an escalated or de-escalated beta-lactam replaces the previous
+#   one).
+# Terms: Supersede = replace. Escalation = moving to a stronger drug; de-escalation = moving to a narrower
+#   drug. Beta-lactam = penicillins, cephalosporins and carbapenems. BLI = beta-lactamase inhibitor (as in
+#   piperacillin/tazobactam). Carbapenem = a broad-spectrum antibiotic (meropenem). PRN = as needed (頓用 in
+#   Japanese). General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Medication orders that supersede an earlier active order (Issue #2615).
 #
 # A second order for the same drug in an encounter replaces the first (a
@@ -10,6 +30,7 @@
 # Only escalations clinicians make as a replacement are listed here: an
 # intentional combination (e.g. ampicillin added to ceftriaxone for
 # Listeria cover) is not a switch and is left alone.
+
 metadata:
   kind: reference
   name: medication_supersede

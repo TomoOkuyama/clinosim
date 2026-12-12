@@ -1,3 +1,21 @@
+# What it is: A routing table for items that protocols list among the labs but that are not a single lab
+#   test: vital signs, history questions, imaging studies and groups of tests named as one item.
+# Affects: What an item of a protocol's lab list turns into: a vital sign taken with the vitals (never
+#   ordered), a question asked at the visit, an imaging order, or several lab orders (for example
+#   DIC_panel becomes six tests).
+# Read by: clinosim/modules/observation/order_routing.py (checked at load by its OrderRouting model).
+# How to edit: Text edit only. Entries under `expansions` list canonical lab names (see lab_aliases.yaml),
+#   each with a code in the country mapping. `imaging` maps the protocol's item name to the imaging study
+#   name. A name listed in two groups is an error.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (the ISTH disseminated-intravascular-coagulation score inputs
+#   plus the clotting time INR make up DIC_panel).
+# Terms: Expansion = one named group ordered as its component tests. DIC = disseminated intravascular
+#   coagulation, a dangerous clotting disorder. PT / INR / APTT / Fibrinogen / D-dimer / Plt = clotting
+#   tests and platelet count. K / Mg = potassium and magnesium. Ascitic fluid = fluid drained from the
+#   abdomen. SpO2 = oxygen saturation. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # What a protocol lab-list entry orders (Issue #2583).
 #
 # Disease and encounter YAML list everything a clinician asks for at a step
@@ -13,6 +31,7 @@
 #   component labs (each a canonical lab name with a code).
 #
 # Validated at load by the OrderRouting model in order_routing.py.
+
 metadata:
   kind: reference
   name: order_routing

@@ -1,11 +1,36 @@
-# Body site reference + procedure code lookup.
+# What it is: The list of body parts that imaging studies can be of (chest, head, knee, heart and so on),
+#   with the standard code for each part and, for each kind of study of that part, the codes used to name
+#   and bill the study.
+# Affects: The code and wording of every generated imaging order, imaging study and radiology report:
+#   which body part code is shown, which LOINC / CPT / Japanese K-code names the procedure, and whether
+#   the study is of one side (left or right) of a paired body part.
+# Read by: clinosim/modules/imaging/engine.py (body-site table, checked against the supported sites);
+#   clinosim/modules/order/engine.py (procedure code lookup); the FHIR ServiceRequest writer.
+# How to edit: Text edit only. A new body site needs the matching entry in the supported-site list of the
+#   imaging module, so ask a maintainer before adding one; adding a study variant to an existing site only
+#   needs a new `procedure_codes` key. Keep codes as quoted strings. Each SNOMED code must exist in the
+#   SNOMED code table of the repository.
+# Units: n/a (codes only; the numbers in this file are identifiers kept as quoted text, not quantities).
+# Source: SNOMED CT body-structure codes checked in the SNOMED CT International browser and tx.fhir.org;
+#   LOINC procedure codes checked with the NLM Clinical Table Search Service and tx.fhir.org (dates are
+#   given beside the codes); CPT codes from AMA CPT 2024 or the CMS physician fee schedule file named
+#   beside the code; Japanese K-codes (the E and D codes of the fee schedule) from the 2024 medical fee
+#   schedule (診療報酬点数表 令和6年).
+# Terms: Body site = the part of the body imaged. procedure_codes = one entry per kind of study, keyed
+#   `<modality>_<variant>` (CR = plain X-ray, CT, MR = MRI, US = ultrasound, XA = angiography;
+#   non_contrast / contrast = without / with injected contrast dye; CTA / MRA = angiography by CT / MRI).
+#   `paired: true` = the body part exists on both sides, so a study images one side.
+#   `report_template_site` = the body site whose report wording this site reuses. LOINC / CPT / SNOMED CT
+#   / K-code: see the glossary. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
+# How the procedure codes are keyed:
 # procedure_codes keyed by "{modality_dicom_code}_{variant}" — e.g. CR_PA_Lateral,
 # CT_non_contrast — and carry LOINC + CPT + JP K-code for billing/interop.
 #
 # SNOMED body site concepts verified via SNOMED CT International browser.
 # LOINC procedure codes verified via NLM Clinical Table Search Service
-# (clinicaltables.nlm.nih.gov/api/loinc_items/v3/search) — see CO-1 continuation
-# session 43 for the individual query URLs.
+# (clinicaltables.nlm.nih.gov/api/loinc_items/v3/search), one query per code.
 # CPT codes from AMA CPT 2024. JP K-code from 診療報酬点数表 令和6年.
 
 metadata:
@@ -15,7 +40,7 @@ metadata:
 
 body_sites:
   chest:
-    snomed: "51185008"
+    snomed: "51185008"   # SNOMED CT code of the body part (Thoracic structure)
     procedure_codes:
       CR_PA_Lateral:                             # 2-view chest X-ray (standing PA + lateral)
         # #1851 split from 36572-6 (XR Chest AP, portable supine) to the
@@ -33,7 +58,7 @@ body_sites:
         cpt: "71045"
         jp_k_code: "E001"
       CT_non_contrast:
-        # session 58 Issue #264: 30794-3 was retired from LOINC. Real active
+        # The LOINC code 30794-3 was retired from LOINC (Issue #264). Real active
         # LOINCs for chest CT are 29252-4 (WO contrast) + 24628-0 (W contrast IV).
         loinc: "29252-4"                         # CT Chest WO contrast (LOINC 2.82 ACTIVE)
         cpt: "71250"
@@ -82,7 +107,7 @@ body_sites:
         # the CMS PFS RVU26D file, so none is recorded.
         jp_k_code: "E200"
 
-  # === CO-1 continuation (session 43) — new body sites ===
+  # === Further body sites: abdomen, kidney, leg, skin, hand, hip, knee, spine, wrist ===
 
   abdomen:
     snomed: "818983003"                          # Abdomen (structure) — SNOMED CT
