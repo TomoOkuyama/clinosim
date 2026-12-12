@@ -1,6 +1,8 @@
 Addresses #N
 <!-- First line, on its own: `Addresses #N` when this PR fully resolves the issue, or `Part of #N` when something the issue asks for is left out (say what remains below). One issue per line. Do not use GitHub closing keywords (Closes, Fixes, Resolves): they also fire on negated text. -->
 
+<!-- Clinical-content PR (a physician, nurse, pharmacist or other domain expert editing a data file)? Fill in Summary and Sources; a source you have read is required for every changed value (state a value with no source as a modelling choice). You may skip the local checks below and let CI run. If a regression golden fails because the output changed on purpose, a maintainer regenerates it and helps. Guide: docs/clinical/README.md -->
+
 ## Summary
 
 <!-- What was wrong or what is restructured, the cause, the change. One physical line per paragraph. If this is `Part of #N`, say what remains. -->

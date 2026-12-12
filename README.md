@@ -11,7 +11,7 @@
 
 **Developed at [InterSystems](https://www.intersystems.com/) · Not an official InterSystems product ([details](#affiliation))**
 
-📚 **[Documentation site](https://tomookuyama.github.io/clinosim/)**  |  🇯🇵 **[README.ja.md](README.ja.md)**
+🩺 **[For clinicians: correct or add medical content (no programming needed)](docs/clinical/README.md)**  |  📚 **[Documentation site](https://tomookuyama.github.io/clinosim/)**  |  🇯🇵 **[README.ja.md](README.ja.md)**
 
 > ⚠️ **Synthetic data only** — fully synthetic output. Not for clinical use. clinosim does not ingest, reference, or reproduce any real patient data / PHI / PII.
 

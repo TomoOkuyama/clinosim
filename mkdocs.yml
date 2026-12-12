@@ -185,6 +185,7 @@ nav:
       - Nursing: clinical/nursing.md
       - Cross-cutting content: clinical/cross-cutting.md
       - Editing and checking: clinical/editing-and-checking.md
+      - When a check fails: clinical/when-a-check-fails.md
   - Guides:
       - Adding a module: CONTRIBUTING-modules.md
       - Contributor recipes: recipes/README.md

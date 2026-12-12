@@ -4,7 +4,7 @@ Japanese: [`editing-and-checking.ja.md`](editing-and-checking.ja.md). Index: [`R
 
 ## How a disease file is organized
 
-An inpatient disease file is one complete protocol. The worked example is `clinosim/modules/disease/reference_data/sepsis.yaml`. Every file begins with a header comment (sources) and the keys below. A misspelled top-level key stops the program when the file is loaded, with the file name in the message.
+An inpatient disease file is one complete protocol. The worked example is `clinosim/modules/disease/reference_data/sepsis.yaml`. Every file begins with a header comment (sources) and the keys below. A misspelled top-level key stops the program when the file is loaded; the message names the key (see [when your change fails a check](when-a-check-fails.md)).
 
 | Key | Clinical meaning |
 |---|---|
@@ -82,6 +82,40 @@ Rules:
 - A source describes the file, not one number: say in the PR which values come from which source. Existing files cite in mixed styles (header comments, a free-text `metadata.source`, a `source:` string on a rule, a list at the end of a longitudinal file); they need not be migrated, but a file you change in a PR should gain a structured entry. `source: clinosim` is the default placeholder and is not a citation.
 - A malformed `sources` list stops the load and names the file.
 
+## Rules for the content you write
+
+### Values that differ by country: cite the country's own source
+
+A value that is per country (the `japan` and `us` slots of a disease file, a locale file under `clinosim/locale/jp/` or `us/`) is cited from that country's own source:
+
+| | Japan | United States |
+|---|---|---|
+| Drug dose, route, renal adjustment, contraindication | The PMDA package insert (添付文書), or the guideline of the relevant Japanese society | The FDA label (DailyMed), or the relevant US guideline |
+| Disease management | A Japanese society guideline | A US society guideline |
+| Length of stay, mortality, rates | Japanese statistics (for example MHLW surveys) | US statistics (for example HCUP, CDC) |
+
+Do not carry a US value into the Japanese slot, or the reverse, because the other country's source says so. Where the two countries differ in practice (a dose approved in one and not the other, an agent not marketed), the difference is the content: record it in the country slots. If a source you read disagrees with the value that is in the file, or with the source of the other country, say so in the PR text: name both sources, quote both values and state which one you applied and why. A maintainer decides on a real disagreement; you do not have to resolve it.
+
+### A value with no external source is a modelling choice: say so
+
+Some numbers have no published source. They exist because the simulation needs a value (a weight in a probability table, the spacing of a regimen's visits). There is no dedicated field for this yet, and this guide does not add one. The current practice in the data files is a comment beside the value that says it is a modelling choice with no source (several files use the words "a modelling choice" or "a modelling assumption"). Do the same:
+
+- Write the comment next to the value, for example `# modelling choice, no external source`, and say why the value is plausible.
+- Do not put a made-up citation in `metadata.sources` and do not leave a placeholder such as `source: clinosim`.
+- State in the PR text which values are modelling choices. A maintainer adds the `needs-source` label while a source is still wanted; if you later find one, add it to `metadata.sources` (kind `guideline`, `label`, `statistic` or `paper`) and remove the comment.
+- A modelling choice is not a clinical claim. Do not use it to change a value that a source states; a value that a source states is changed only with that source.
+
+### Japanese wording for Japanese content
+
+Japanese output should read as a Japanese electronic health record does:
+
+- Write Japanese terms for clinical content (the disease, drug, procedure, finding and instruction names, and sentences). Keep the English form only where Japanese hospital records also use it, for example abbreviations such as CRP, HbA1c, CT, MRI, ECG, and units such as mg/dL.
+- Give every text that is shown to a reader as a pair, `ja:` and `en:`, English first. English is required; Japanese is optional in the data format but is expected for anything a Japanese record will show.
+- A missing language never produces a key, an internal id or a code in the output: a missing Japanese text falls back to the English text, and a missing English text is a data error that a test reports. So an untranslated `ja:` shows English, not a broken string, and you can submit the English text first and ask for the Japanese.
+- Names of drugs and codes come from the code tables, not from the text you write: a drug is shown with its catalog name, a diagnosis with its coded name. Do not type a different display by hand.
+
+The full rules, the fallback order and the cases where a code system is English-only are in [`docs/design-guides/code-mapping-and-localization-spec.md`](../design-guides/code-mapping-and-localization-spec.md) (sections 5 and 6).
+
 ## Checking a change without writing code
 
 The command is `clinosim` (installed with the package). From a source checkout, `PYTHONPATH=. python -c "from clinosim.simulator.cli import main; main()"` followed by the same words does the same thing. Add `--help` to any command for its options. The full list is in [`docs/reference/cli.md`](../reference/cli.md).
@@ -104,7 +138,7 @@ Always read one generated patient after a change. The checks are good at structu
 
 | File kind | Checked when loaded? |
 |---|---|
-| Inpatient disease files (`clinosim/modules/disease/reference_data/`) | Yes. A misspelled or unknown key, a wrong type, an unknown condition name or an invalid drug block stops the load and names the file. The model is `DiseaseProtocol` in `clinosim/modules/disease/protocol.py` |
+| Inpatient disease files (`clinosim/modules/disease/reference_data/`) | Yes. A misspelled or unknown key, a wrong type, an unknown condition name or an invalid drug block stops the load. The message names the key, or the file and the place in it; what each looks like is shown in [when your change fails a check](when-a-check-fails.md). The model is `DiseaseProtocol` in `clinosim/modules/disease/protocol.py` |
 | ED and outpatient condition files (`clinosim/modules/encounter/reference_data/`) | Yes, by `EncounterConditionProtocol` in `clinosim/modules/encounter/protocol.py` |
 | Other files under `clinosim/modules/*/reference_data/` and `clinosim/simulator/reference_data/` | Yes, each has a model; a bad key or type fails at load |
 | Locale files (`clinosim/locale/`) | Only partly. About 160 are not validated by any model, listed in `tests/unit/unvalidated_locale_yamls.txt`. A misspelled key in a reference range, a code mapping, a rate table or a wording table passes silently and the value is simply not used |
@@ -113,7 +147,14 @@ Always read one generated patient after a change. The checks are good at structu
 | Free-form parts of a validated file | Some fields accept any shape (blocks typed as an open mapping, for example parts of `narrative`). A typo inside them passes silently |
 | `planned:` blocks | Never read, never checked, no effect |
 
-So after editing a locale file, a code table or free-form text, generate a patient that should use the value and confirm that it appears.
+So after editing a locale file, a code table or free-form text, generate a patient that should use the value and confirm that it appears. For example, after changing a country's reference range, run `clinosim test-disease <disease> -n 3 --seed 42 --country JP --format fhir-r4 -o <new folder>` for a disease that orders that lab and search the output (`Observation.ndjson`) for the value. If the value is not there, the key is probably misspelled or the value is not read from this file; ask in the PR or an issue.
+
+## Known caveats: not every clinical number is data yet
+
+Two things can make an edit have no effect. Both are known.
+
+- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: antibiotic default doses, nursing score cut-points, the cut-offs behind named conditions (`CKD`, `age_over_75`), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, surgery, bedside-procedure and rehabilitation timing, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. Two matter most. The **nursing score cut-points exist twice**, in `clinosim/modules/observation/_nursing_score_thresholds.py` and in `nursing_scores.yaml`; editing the YAML alone may not change what is generated, and the two may disagree. The **default doses of narrow-spectrum antibiotics** (vancomycin, piperacillin-tazobactam, meropenem and others) are in `clinosim/modules/antibiotic/_narrow_dose_defaults.py`, not in a drug file, so a dose edited in YAML may not be the one used. For these, open a correction issue instead of editing.
+- **Some locale files are not checked.** About 160 YAML files under `clinosim/locale/` have no schema yet (the list is `tests/unit/unvalidated_locale_yamls.txt`). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.
 
 ## What lives in code and how to request a change
 
@@ -145,8 +186,8 @@ These clinical rules are Python constants or logic. They are not editable as dat
 
 1. Fork the repository on GitHub and create a branch for your change (one clinical topic per branch).
 2. Edit the file or files, add the source, and run the checks above.
-3. Commit with a sign-off line: `git commit -s -m "fix(heart-failure): ..."`. The sign-off (Developer Certificate of Origin) states that you may contribute the change; every commit needs it. Do not use real patient data.
+3. Commit with a sign-off line: `git commit -s -m "fix(heart-failure): ..."`. The sign-off (Developer Certificate of Origin) states that you may contribute the change; every commit needs it. Do not use real patient data. (In the GitHub web editor, the line is typed by hand: see [the lighter path](README.md#a-lighter-path-if-you-do-not-use-git).)
 4. Open a pull request. In its text, give the source you read, the old and new values, and what you saw in the generated record.
 5. Wait for the automatic tests. If a test fails, its message names the missing file or table; for a new item, the matching [recipe](../recipes/README.md) lists everything.
 
-Details and the repository's rules are in [`CONTRIBUTING.md`](../../CONTRIBUTING.md). If a change needs a developer, or you are unsure, open an issue with the clinical-data correction form instead.
+If the failure is about regression goldens, a maintainer handles it: see [when your change fails a check](when-a-check-fails.md). Details and the repository's rules are in [`CONTRIBUTING.md`](../../CONTRIBUTING.md). If a change needs a developer, or you are unsure, open an issue with the clinical-data correction form instead.
