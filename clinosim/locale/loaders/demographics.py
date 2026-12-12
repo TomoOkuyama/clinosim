@@ -15,6 +15,8 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from clinosim.countries import country_code
 from clinosim.country_profile import supported_countries
 from clinosim.locale._io import (
@@ -338,6 +340,113 @@ def load_marital_status(country: str) -> dict[str, Any]:
     minor = contact.get("minor_relationships")
     if not isinstance(minor, dict) or not minor or any(float(w) <= 0 for w in minor.values()):
         raise ValueError(f"marital_status.yaml ({country}): minor_relationships must be non-empty positive weights")
+    return data
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class _CodeRef(_Strict):
+    system: str
+    code: str
+
+
+class _AgeShare(_Strict):
+    max_age: int = Field(ge=0)
+    share: float = Field(ge=0, le=1)
+
+
+def _ascending(bands: list[_AgeShare]) -> list[_AgeShare]:
+    if not bands or [b.max_age for b in bands] != sorted({b.max_age for b in bands}):
+        raise ValueError("age bands must be non-empty with strictly ascending max_age")
+    return bands
+
+
+class _SexualOrientation(_Strict):
+    codes: dict[str, _CodeRef]
+    min_age: int = Field(ge=0)
+    recorded_share: float = Field(ge=0, le=1)
+    declined_share: float = Field(ge=0, le=1)
+    non_straight_share_by_age: list[_AgeShare]
+    non_straight_split: dict[str, float]
+
+
+class _GenderIdentity(_Strict):
+    codes: dict[str, _CodeRef]
+    min_age: int = Field(ge=0)
+    recorded_share: float = Field(ge=0, le=1)
+    declined_share: float = Field(ge=0, le=1)
+    transgender_share: float = Field(ge=0, le=1)
+    overall_non_straight_share: float = Field(gt=0, le=1)
+    nonbinary_share_of_transgender: float = Field(ge=0, le=1)
+
+
+class _Language(_Strict):
+    interpreter_codes: dict[str, _CodeRef]
+    interpreter_needed_share_by_age: list[_AgeShare]
+    home_language_weights: dict[str, float]
+
+
+class _Email(_Strict):
+    min_age: int = Field(ge=0)
+    on_file_share_by_age: list[_AgeShare]
+    domains: list[str] = Field(min_length=1)
+
+
+class _MiddleName(_Strict):
+    share: float = Field(ge=0, le=1)
+
+
+class _TribalEntity(_Strict):
+    code: str
+    weight: float = Field(gt=0)
+
+
+class _TribalAffiliation(_Strict):
+    race_slug: str
+    recorded_share: float = Field(ge=0, le=1)
+    enrolled_share: float = Field(ge=0, le=1)
+    entities: list[_TribalEntity] = Field(min_length=1)
+
+
+class _IndividualSex(_Strict):
+    codes: dict[str, _CodeRef]
+
+
+class UsCoreDemographics(_Strict):
+    """``locale/<cc>/sogi_demographics.yaml`` (Issue #4829)."""
+
+    individual_sex: _IndividualSex
+    sexual_orientation: _SexualOrientation
+    gender_identity: _GenderIdentity
+    language: _Language
+    email: _Email
+    middle_name: _MiddleName
+    tribal_affiliation: _TribalAffiliation
+
+
+@lru_cache(maxsize=8)
+def load_us_core_demographics(country: str) -> dict[str, Any]:
+    """Shares behind the US Core patient demographic elements (individual sex,
+    gender identity, sexual orientation, tribal affiliation, interpreter needed,
+    middle name, email) from ``sogi_demographics.yaml``.
+
+    Returns ``{}`` for a country without the file (no fallback to another
+    country's data). Raises ``ValueError`` when a present file does not match
+    ``UsCoreDemographics`` (a missing block, a share outside 0 to 1, age bands
+    that do not ascend).
+    """
+    data = _load_yaml(_country_dir(country) / "sogi_demographics.yaml", fallback={}) or {}
+    if not data:
+        return {}
+    model = UsCoreDemographics.model_validate(data)
+    for bands in (
+        model.sexual_orientation.non_straight_share_by_age,
+        model.language.interpreter_needed_share_by_age,
+        model.email.on_file_share_by_age,
+    ):
+        _ascending(bands)
     return data
 
 

@@ -86,6 +86,9 @@ variants:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-weight
   Observation/HeadCircumference:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-head-circumference
+  # Issue #4829: the sexual-orientation social-history Observation.
+  Observation/SexualOrientation:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-sexual-orientation
   # A vital sign with no dedicated US Core profile (pain score, level of
   # consciousness, inhaled oxygen flow rate) declares the generic one.
   Observation/VitalSigns:

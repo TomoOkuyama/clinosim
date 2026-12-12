@@ -78,6 +78,7 @@ from clinosim.locale.loaders.demographics import (
     load_marital_status,
     load_names,
     load_naming_rules,
+    load_us_core_demographics,
     map_diagnosis_code,
     map_family_history_code,
 )
@@ -207,6 +208,7 @@ __all__ = [
     "load_med_terms",
     "load_med_terms_ja",
     "load_marital_status",
+    "load_us_core_demographics",
     "load_names",
     "load_naming_rules",
     "load_narrative_archetypes",

@@ -30,6 +30,16 @@ codes:
   # the CodeSystem is English-only per both validators' loadouts.
   en-US: {en: "English (United States)", ja: "英語(米国)"}
   ja-JP: {en: "Japanese (Japan)", ja: "日本語(日本)"}
+  # Home languages of US patients who need an interpreter (language only, no region).
+  es: {en: "Spanish", ja: "スペイン語"}
+  zh: {en: "Chinese", ja: "中国語"}
+  ru: {en: "Russian", ja: "ロシア語"}
+  vi: {en: "Vietnamese", ja: "ベトナム語"}
+  fr: {en: "French", ja: "フランス語"}
+  tl: {en: "Tagalog", ja: "タガログ語"}
+  ko: {en: "Korean", ja: "韓国語"}
+  ar: {en: "Arabic", ja: "アラビア語"}
+  de: {en: "German", ja: "ドイツ語"}
 
 # Display variants a profile family's validator registers instead of the
 # canonical display (Issue #1764): fhir-jp-validator registers the form with

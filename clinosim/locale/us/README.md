@@ -48,6 +48,7 @@ In the other direction, two files exist here with no JP sibling:
 | `code_mapping_drug.yaml` | JP drug codes are not a locale mapping: they are the YJ products of the drug-identity catalog `clinosim/codes/data/drugs.yaml`, picked by route through `clinosim.codes.drugs.jp_drug_code` (Issue #2347). `load_code_mapping("drug", "US")` unions this file with the catalog. |
 | `ckd_under60_prevalence.yaml` | US CKD (N18) prevalence bands below age 60 (USRDS / NHANES), read by `load_ckd_under60_prevalence` for the RNG-neutral under-60 CKD assignment in `clinosim/modules/population/`. The loader returns an empty band list for a country without the file, so the JP cohort gets no under-60 CKD top-up. |
 | `maintenance_dialysis_share.yaml` | Share of CKD stage G5 patients on maintenance dialysis (USRDS 2018 ADR dialysis prevalence over dialysis plus NHANES G5), read by `load_maintenance_dialysis_share` for the per-person dialysis marker (`modules/patient/dialysis_marker.py`, Issue #4644). |
+| `sogi_demographics.yaml` | Shares behind the US Core patient demographic elements: gender identity, sexual orientation, interpreter needed and home language, email, middle name, tribal affiliation (Gallup 2024, Census ACS 2024, Census 2020 DHC-A; Issue #4829). Read by `load_us_core_demographics` for `fhir_r4/demographics/us_core_demographics.py`; JP output has no such elements. |
 
 ## Adding a new file
 

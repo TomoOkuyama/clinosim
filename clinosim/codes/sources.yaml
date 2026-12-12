@@ -210,6 +210,7 @@ sources:
       - {file: hl7-condition-category.yaml}
       - {file: hl7-condition-clinical.yaml}
       - {file: hl7-condition-ver-status.yaml}
+      - {file: hl7-data-absent-reason.yaml}
       - {file: hl7-diagnosis-role.yaml}
       - {file: hl7-discharge-disposition.yaml}
       - {file: hl7-endpoint-connection-type.yaml}
@@ -228,8 +229,10 @@ sources:
       - {file: hl7-v3-actreason.yaml}
       - {file: hl7-v3-administrativegender.yaml}
       - {file: hl7-v3-maritalstatus.yaml}
+      - {file: hl7-v3-nullflavor.yaml}
       - {file: hl7-v3-participationtype.yaml}
       - {file: hl7-v3-rolecode.yaml}
+      - {file: hl7-v3-tribalentityus.yaml}
     license:
       name: not confirmed
       url: https://terminology.hl7.org/license.html

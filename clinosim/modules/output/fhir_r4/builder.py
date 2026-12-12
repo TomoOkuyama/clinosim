@@ -42,6 +42,7 @@ from clinosim.modules.output.fhir_r4.conditions.goal import _bb_goals
 from clinosim.modules.output.fhir_r4.conditions.hai import _bb_hai_conditions
 from clinosim.modules.output.fhir_r4.demographics.family_history import _bb_family_history
 from clinosim.modules.output.fhir_r4.demographics.related_person import _bb_related_person
+from clinosim.modules.output.fhir_r4.demographics.sexual_orientation import _bb_sexual_orientation
 from clinosim.modules.output.fhir_r4.demographics.smoking_alcohol import (
     _bb_alcohol_use,
     _bb_smoking_status,
@@ -620,6 +621,7 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
     _bb_allergy_intolerances,  # Task 9 / Task 15: 8-field SNOMED-coded schema (sole emit path)
     _bb_clinical_impressions,  # Task 9: ClinicalImpression (daily working diagnosis)
     _bb_occupation,
+    _bb_sexual_orientation,  # Issue #4829: US Core sexual-orientation Observation
     _bb_service_requests,
     _bb_endpoints,  # Imaging: emit after SR, before ImagingStudy (reference resolve order)
     _bb_imaging_studies,  # Imaging: emit after Endpoint (endpoint[] ref resolve)

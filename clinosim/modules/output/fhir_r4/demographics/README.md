@@ -142,7 +142,26 @@ facade sorts NDJSON by id post-write.
   `JP_PractitionerRole` inline on JP output; other JP Core /
   JP-CLINS / US Core profile URIs are stacked by
   [`../post_process/profile.py`](../post_process/profile.py). US
-  Patients carry the US Core race / ethnicity / birthsex extensions.
+  Patients carry the US Core race / ethnicity / birthsex extensions
+  and the USCDI v6 demographic elements (below).
+- **USCDI v6 patient demographic elements (US only)** —
+  `us_core_demographics.py` adds to the US Patient: the
+  `us-core-individual-sex` extension (the recorded sex, always), the
+  `us-core-genderIdentity` extension (adults, for the share with it on
+  file, including "asked but declined"), the `us-core-tribal-affiliation`
+  extension (American Indian and Alaska Native patients only, with
+  `isEnrolled`), the `us-core-interpreter-needed` extension (always; a
+  patient who needs one also gets that home language as
+  `communication.language`), a middle name (the second `name.given`) and
+  an email `telecom` (reserved example domains). `sexual_orientation.py`
+  emits the `us-core-observation-sexual-orientation` Observation (LOINC
+  76690-7, adults with an answer on file). Every decision comes from a
+  hash of the patient id (`determinism.sha_bernoulli` /
+  `sha_weighted_choice`), so no shared random stream is read and the
+  CIF does not change. Shares, sources and codes are in
+  [`clinosim/locale/us/sogi_demographics.yaml`](../../../../locale/us/sogi_demographics.yaml).
+  `deceasedDateTime` is the death timestamp of the CIF (the expired
+  encounter's discharge), as before.
 - **Emergency-contact relationship coding** — `v2-0131#C` and the
   HL7 v3-RoleCode family relationship, displays from
   `codes/data/hl7-v2-0131.yaml` / `hl7-v3-rolecode.yaml` (English

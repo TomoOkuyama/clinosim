@@ -1,0 +1,17 @@
+# What it is: The null-flavor codes HL7 defines for a value that is missing, unknown or of a kind the list does not cover.
+# Affects: The coded answer of the US sexual-orientation Observation when the answer is 'other'.
+# Read by: clinosim/codes/loader.py (the generic code-system accessors), through clinosim/modules/output/fhir_r4/demographics/us_core_demographics.py.
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the
+#   display the HL7 Terminology server (tx.fhir.org) returns for that code. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem v3-NullFlavor (http://terminology.hl7.org/CodeSystem/v3-NullFlavor), checked against tx.fhir.org on 2026-12-12.
+# Terms: CodeSystem = a named list of codes. FHIR = the healthcare data-exchange standard the output follows.
+#   Other terms: see docs/reference/glossary.md.
+metadata:
+  kind: code-system
+  name: HL7 v3 NullFlavor
+  uri: http://terminology.hl7.org/CodeSystem/v3-NullFlavor
+  source: "HL7 Terminology (THO)"
+codes:
+  OTH: {en: "other"}
+  UNK: {en: "unknown"}
