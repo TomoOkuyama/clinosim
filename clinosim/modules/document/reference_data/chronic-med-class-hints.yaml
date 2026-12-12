@@ -1,24 +1,25 @@
 ---
-# chronic-med-class-hints.yaml — chronic-assessment medication-class
-# search hints
-#
-# Consumed by `template_generator.py::_render_chronic_assessment` via the
-# `_pick_med_containing` helper, which searches a patient's
-# `current_medications` for a drug name that contains any hint for the
-# condition being written up. Hints are bi-lingual because the search
-# is run on the locale-rendered name — a US assessment matches on
-# English tokens (Metformin, Statin) and a JP assessment matches on
-# katakana (メトホルミン, スタチン). Both locales MUST be provided per
-# entry: a missing locale yields a silent "no med cited" branch.
-#
-# `prefix` is the ICD-10 prefix on which the entry fires. Entries
-# fire via `str.startswith(prefix)` against the uppercased code
-# before the dot — so `I10` fires for I10, I10.1, I10.9, etc., and
-# `E78` fires for the whole dyslipidemia family.
-#
-# Hint lists are case-sensitive substring matches on the rendered
-# drug name; keep them in prescribing-frequency order so the
-# most-likely match wins when a patient is on multiple class members.
+# What it is: For each long-term condition, the drug names that a chronic-care visit note looks for in the patient's
+#   current medicines, so the note can say which drug treats the condition (for example "on amlodipine for
+#   hypertension").
+# Affects: The medication sentence of outpatient chronic-condition assessments, in both English and Japanese notes.
+# Read by: clinosim/modules/document/narrative/template_generator.py (_render_chronic_assessment, through the
+#   helper _pick_med_containing) and the validator in clinosim/modules/document/reference_data_loaders.py.
+# How to edit: Text edit only. Give both an en and a ja list for every class: the search runs on the name as shown in
+#   that language (Metformin in a US note, メトホルミン in a Japanese note), and a missing language silently
+#   produces a note that names no drug. Keep each list in order of how often the drug is prescribed, because
+#   the first match wins when a patient takes several drugs of the class. Names are matched as
+#   case-sensitive pieces of the displayed drug name.
+# Units: n/a (no numeric values).
+# Source: modelling choice of this simulator; the lists were moved here from six places in the code that held the
+#   same hard-coded words.
+# Terms: General terms: docs/reference/glossary.md. prefix = the start of the ICD-10 diagnosis code on which the
+#   entry applies, matched against the code before the dot (I10 matches I10, I10.1, I10.9; E78 matches the
+#   whole dyslipidemia family). drug_classes = optional catalog drug classes
+#   (clinosim/codes/data/drugs.yaml, with their dotted parents) used instead of name hints so every matching
+#   drug is named. LABA / LAMA = long-acting beta-agonist / long-acting muscarinic antagonist (inhalers for
+#   COPD and asthma). ICS = inhaled corticosteroid. DPP = DPP-4 inhibitor (a diabetes drug class). COPD =
+#   chronic obstructive pulmonary disease.
 
 metadata:
   kind: reference

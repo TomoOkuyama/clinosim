@@ -1,7 +1,35 @@
-# What a daily progress note says about the hospital course beyond its vital
-# signs and drug list (Issues #3235, #3247). Read by
-# narrative/_progress_course.py and applied by
-# narrative/renderers/_composers.py (Assessment and Plan).
+# What it is: Settings for what a daily progress note says about the hospital course beyond its vital signs and drug
+#   list: how a procedure is counted ("day N after the procedure" or "day N after the operation"), when a
+#   lab result counts as changed, when the plan mentions the coming discharge, and when a new complication
+#   is said to have had a response.
+# Affects: The Assessment and Plan of inpatient progress notes: the post-procedure / post-operative day wording,
+#   the key-lab course line ("creatinine improving"), the discharge-planning line on the last day or so of
+#   the stay, and the "new complication, management started" sentence.
+# Read by: clinosim/modules/document/narrative/_progress_course.py; the sentences are composed by
+#   clinosim/modules/document/narrative/renderers/_composers.py. The lab-change rule is applied inside the
+#   lab time-series helper, so the note's course line and the language-model context state the same changes.
+# How to edit: Text edit only. post_procedure_types and order_types are lists of the simulator's procedure types /
+#   order types; groups maps a discharge disposition code to a phrase group of narrative_phrases.yaml
+#   (progress.discharge_planning). A disposition not listed (death) gets no discharge-planning phrase.
+# Units: Fractions of the previous value (stable_relative_change, min_relative_change); the unit given beside
+#   each min_absolute_change value (mg/dL, mmol/L); counts (max_listed); days (days_before_discharge); hours
+#   (hours_after_onset).
+# Source: Creatinine 0.3 mg/dL follows the KDIGO 2012 AKI Guideline, Recommendation 2.1.1 (Kidney Int Suppl
+#   2012;2:19-36), which names a rise of 0.3 mg/dL or more as acute kidney injury; here it is used as the
+#   size of a change worth naming in either direction. All other values (the stable band 0.1, the relative
+#   change 0.2, potassium 0.3 mmol/L, sodium 3 mmol/L, the 48 hour window and the order-type list) are
+#   modelling choices of this simulator; no source was read for them.
+# Terms: General terms: docs/reference/glossary.md. PCI = percutaneous coronary intervention; cardioversion =
+#   shock to restore a normal heart rhythm; closed reduction = setting a bone without an incision; chest
+#   tube = a tube draining the chest. Analyte = the substance a lab measures. K / Na = potassium / sodium.
+#   KDIGO / AKI = Kidney Disease: Improving Global Outcomes / acute kidney injury. Flag = the high / low
+#   mark on a lab result; flag severity = how far outside the range. Disposition values: home, hosp (another
+#   hospital), other-hcf (other health-care facility), snf (skilled nursing facility). Order types:
+#   medication, therapy, imaging, procedure, consultation, infection_control (laboratory and diet orders are
+#   monitoring or supportive, not a response).
+#
+# Notes:
+#   Added by issues #3235 and #3247.
 
 metadata:
   kind: reference
@@ -72,7 +100,7 @@ discharge_planning:
 # placed from the start of the complication's onset day to ``hours_after_onset``
 # hours after its onset time (and by the note's authored time). Otherwise the
 # note states the complication without claiming a response (Issue #3542).
-# The 48 h window and the type list are clinosim modelling choices: no source
+# The 48 h window and the type list are modelling choices of this simulator: no source
 # was read for them.
 complication_management:
   hours_after_onset: 48

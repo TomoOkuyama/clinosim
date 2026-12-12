@@ -1,17 +1,62 @@
-# DocumentTypeSpec registry source (α-min-2 scope = 9 doc types)
-# LOINC codes: 34117-2 / 11506-3 / 18842-5 (verified in clinosim/codes/data/loinc.yaml)
-# α-min-1 specs now carry explicit encounter_types_supported to prevent
-# leaking into outpatient / emergency encounters (Task 10 data-quality fix).
+# What it is: The register of every clinical document type the simulator can write (admission history and physical,
+#   progress note, discharge summary, nursing notes, outpatient SOAP note, ED note, operative note,
+#   procedure note, referral letter, death certificate and others). For each type it says its LOINC code,
+#   whether it is a structured Composition or free text, which countries and encounter types it applies to,
+#   how often it is written, its section list, and which sections the language model may polish.
+# Affects: Which documents are generated for each encounter, when in the stay each one is dated, which sections it
+#   has, who the author is and which sections an LLM refines. It is also the only place that defines a
+#   document type's LOINC code, which appears in the FHIR output.
+# Read by: clinosim/modules/document/narrative/registry.py (load_document_type_specs; the file is validated when
+#   loaded) and the document engine clinosim/modules/document/engine.py, which reads generation_frequency to
+#   decide when to write each type.
+# How to edit: Text edit only; the keys are fixed by the loader (an unknown key stops loading). A new document type
+#   needs the key in the code's DocumentType list, a LOINC code present in clinosim/codes/data/loinc.yaml
+#   (display text is looked up there at output time; do not put display text here), and a builder for each
+#   section. See the key comments before specs for the meaning of the enumerated values.
+# Units: Hours: authored_after_admission_hours (counted from the admission time). The other values are keys,
+#   codes and section names, not quantities.
+# Source: LOINC codes were checked against loinc.org and the US National Library of Medicine LOINC release (the
+#   checks are noted in the comments next to the types). The Japanese structures follow the MHLW forms and
+#   the JP-CLINS / JP-eCheckup implementation guides at jpfhir.jp as cited in the comments. The offsets and
+#   the choice of LLM-eligible sections are modelling choices of this simulator.
+# Terms: General terms: docs/reference/glossary.md. LOINC = the international code system for lab tests and
+#   document types. Composition = a structured FHIR document made of sections; DocumentReference (free_text)
+#   = a document stored as plain text. H&P = history and physical. SOAP = Subjective, Objective, Assessment,
+#   Plan. ED = emergency department. JP-CLINS = the Japanese national standard for exchanging clinical
+#   information (eDischargeSummary and eReferral profiles). MHLW = Japan's Ministry of Health, Labour and
+#   Welfare. LLM = large language model: the optional step that polishes the template text. Stage 2 = the
+#   narrative pass that writes the text of each document after the structured record exists.
 #
-# F-8 adv-1 (PR #131): display_en / display_ja removed. Display text is
-# resolved at output time via clinosim.codes.lookup("loinc", loinc_code,
-# language) — see clinosim/codes/data/loinc.yaml (authoritative source).
+# Notes:
+#   Display text of a document type is not stored here: it is looked up from clinosim/codes/data/loinc.yaml
+#   at output time (the earlier display_en / display_ja keys were removed in PR #131). The admission_hp,
+#   progress_note and discharge_summary types carry an explicit encounter_types_supported so that they
+#   cannot leak into outpatient or emergency encounters.
 
 metadata:
   kind: reference
   name: document_type_specs
   source: clinosim
 
+# Meaning of the enumerated values used by the entries below:
+#   format_type: composition = a structured FHIR Composition with named sections; free_text = a FHIR
+#     DocumentReference holding plain text.
+#   generation_frequency (when the document is written; evaluated by the document engine):
+#     admission_once = once at admission; daily = once per hospital day; daily_3shift = three nursing notes
+#     per hospital day (night, day, evening); encounter_once = once per outpatient or emergency visit;
+#     discharge_once = once at discharge; discharge_once_if_alive = once, living discharges only;
+#     discharge_once_if_deceased = once, deaths only; discharge_once_if_deceased_replaces = once, deaths only,
+#     in place of the ordinary discharge summary; discharge_referral = once, only when the care moves to
+#     another provider; admission_once_los_gt_7 = once at admission, only for stays longer than 7 days;
+#     admission_once_if_rehab_sessions = once, only when the stay has a rehabilitation session;
+#     checkup_once = once per health checkup; per_surgical_encounter = once per stay with a surgical
+#     procedure; per_bedside_procedure = once per listed bedside procedure.
+#   stage2_strategy: template_only = text written by templates only; template_seed_bundle = the template
+#     text is the seed and the sections in llm_enabled_sections may be rewritten by the language model.
+#   authored_at: admission (default) = dated at the admission time of day; period_end = dated at the end
+#     of the visit, so the note may quote what happened during the visit.
+#   author_role: the staff role that writes the note when it is not the usual author.
+#   composition_sections_jp / llm_enabled_sections_jp: the Japanese variant of the section list.
 specs:
   admission_hp:
     loinc_code: "34117-2"
@@ -19,12 +64,11 @@ specs:
     countries_supported: [us, jp]
     encounter_types_supported: [inpatient, icu, rehab_inpatient]
     generation_frequency: admission_once
-    # The H&P is written once the admission work-up has results, so it can
-    # cite them (Issue #3241 / #3245). In the simulated record (p=200, seed
-    # 500, US and JP) the first lab result is back 0.4-0.6 h after the
-    # admission and the imaging / ECG reports of the initial order set are
-    # issued within 3 h (90th percentile 1.7 h). The offset is a modelling
-    # choice, not a sourced benchmark; the note still belongs to hospital day 0.
+    # The admission history and physical (H&P) is written once the admission work-up has results, so it can
+    # cite them (issues #3241, #3245). In the simulated record (200 patients, US and Japan) the first lab
+    # result is back 0.4-0.6 hours after the admission and the imaging and ECG reports of the initial order
+    # set are issued within 3 hours (90th percentile 1.7 hours). The offset is a modelling choice, not a
+    # sourced benchmark; the note still belongs to hospital day 0.
     authored_after_admission_hours: 3
     composition_sections:
       - chief_complaint
@@ -46,18 +90,14 @@ specs:
     countries_supported: [us, jp]
     encounter_types_supported: [inpatient, icu, rehab_inpatient]
     generation_frequency: daily
-    # The hospital-day-0 note is written after the H&P of the same day
-    # (admission_hp: 3 h), an hour later (Issue #3241); later days are
-    # authored at the admission time of day as before.
+    # The progress note of hospital day 0 is written after the H&P of the same day, an hour later (issue
+    # #3241); later days are authored at the admission time of day.
     authored_after_admission_hours: 4
-    # Session-88j Tier 1 uplift (importance score 9, 7,764 docs on JP
-    # p=10000): progress_note is FREE_TEXT (DocumentReference emit), but
-    # `_render_progress_note_text` also populates `sections` +
-    # `metadata.raw_text_rejoin` so the section-level LLM strategy can
-    # operate here just like on Composition docs. The strategy dispatcher
-    # rebuilds `raw_text` from the possibly-replaced sections after LLM.
-    # `objective` stays templated — physical exam / vitals findings are
-    # structured, not narrative.
+    # The progress note is free text (a FHIR DocumentReference), but its text is also split into sections so
+    # that the language-model polishing step can work on it the way it does on Composition documents; the step
+    # rebuilds the full text from the possibly replaced sections afterwards. Objective stays templated: the
+    # physical exam and vital-sign findings are structured data, not narrative. (The sections were chosen
+    # because progress notes are the most numerous document type in a Japanese 10,000-patient run.)
     composition_sections:
       - subjective
       - objective
@@ -71,14 +111,11 @@ specs:
     format_type: composition
     countries_supported: [us, jp]
     encounter_types_supported: [inpatient, icu, rehab_inpatient]
-    # Issue #961 ext: generic 退院時サマリー now fires only for LIVING
-    # discharges. Deceased encounters (discharge_disposition == "exp")
-    # receive `death_discharge_summary` (LOINC 18842-5 with title 死亡退院
-    # サマリー) instead — one specialized discharge Composition per death
-    # event, so consumers can disambiguate death vs living discharge from
-    # the Composition title alone. Prior behavior emitted the same generic
-    # discharge summary for both, hiding death events under an ambulatory-
-    # style Composition.
+    # The generic discharge summary (退院時サマリー) is written only for living discharges. A patient who died
+    # (discharge_disposition == "exp") gets death_discharge_summary instead (same LOINC code, title 死亡退院サマリー),
+    # one specialised discharge Composition per death, so a consumer can tell a death from a living discharge
+    # from the title alone. Earlier versions wrote the same generic summary for both, which hid death events
+    # under an ambulatory-style Composition (issue #961).
     generation_frequency: discharge_once_if_alive
     composition_sections:
       - admission_summary
@@ -87,21 +124,20 @@ specs:
       - discharge_medications
       - discharge_instructions
       - follow_up
-    # JP-CLINS v1.13.0 準拠の必須 10 セクション(300 構造情報の下に nest)。
-    # session 58 Chain #9(#267)で eDS spec の min=10 制約に合わせ 5→10 に拡張
-    # (312/322/342/352/360 admission + 333/324/344/444/424 discharge)。
-    # session 59 #286 で narrative content 側も同時に 10 に拡張し txt-2
-    # (`text.div SHALL have non-whitespace content`)違反 630 件を解消。
-    # DocumentTypeSpec.composition_sections_for("JP") が読取り、Composition
-    # builder(`_JP_DS_SECTION_CODE`)が section キーを番号 code に変換する。
+    # The ten sections the Japanese JP-CLINS eDischargeSummary profile (v1.13.0) requires, nested under the
+    # section 300 構造情報 (structured information); the profile's minimum is 10 sections (issue #267). Admission
+    # side: codes 312, 322, 342, 352 and 360; discharge side: 333, 324, 344, 444 and 424 (issue #286). The
+    # narrative text was extended to the same ten so that no section is empty, which the FHIR rule txt-2
+    # ("text.div SHALL have non-whitespace content") forbids. DocumentTypeSpec.composition_sections_for("JP")
+    # reads this list and the Composition builder converts each key to its numeric code.
     composition_sections_jp:
-      # Admission side (5)
+      # Admission side (5 sections).
       - admission_reason
       - admission_details
       - admission_diagnoses
       - chief_complaint
       - present_illness
-      # Discharge side (5, session 59 #286)
+      # Discharge side (5 sections).
       - hospital_course
       - discharge_details
       - discharge_diagnoses
@@ -109,14 +145,14 @@ specs:
       - discharge_instructions
     stage2_strategy: template_seed_bundle
     llm_enabled_sections: [hospital_course, discharge_instructions]
-    # β-JP-1 seam:JP-CLINS の 5 section 中、現病歴(present_illness / 360)
-    # のみ narrative 量が大きく LLM 差替の意義がある。他 4 section
-    # (admission_reason / admission_details / admission_diagnoses /
-    # chief_complaint)は code + datetime + 定型文で narrative variance が
-    # 少ないため template のみで運用する。
+    # Of the five admission-side JP-CLINS sections, only the present illness (present_illness, code 360)
+    # carries enough narrative to be worth LLM replacement. The other four (admission_reason,
+    # admission_details, admission_diagnoses, chief_complaint) are a code, a date and a fixed phrase, so they
+    # stay template-only.
     llm_enabled_sections_jp: [present_illness]
 
-  # === α-min-2 additions (Task 9 — NLM-verified LOINC codes from Task 8) ===
+  # Nursing and outpatient document types. LOINC codes below were checked against the LOINC release from the
+  # US National Library of Medicine.
 
   admission_nursing_assessment:
     loinc_code: "78390-2"
@@ -138,11 +174,10 @@ specs:
     format_type: free_text
     countries_supported: [us, jp]
     encounter_types_supported: [inpatient, icu, rehab_inpatient]
-    # α-min-3: realistic acute-care cadence = 3 notes per LOS day
-    # (night 00:00 / day 08:00 / evening 16:00). Dispatch + shift schedule
-    # live in engine.py (SHIFT_SCHEDULE); neutral shift key is stored on the
-    # stub and translated at Stage 2 render time (en day/evening/night,
-    # ja 日勤/準夜/深夜).
+    # Realistic acute-care cadence: three notes per hospital day (night 00:00, day 08:00, evening 16:00). The
+    # dispatch and the shift schedule are in the document engine (SHIFT_SCHEDULE); a neutral shift key is
+    # stored on the stub and translated when the text is rendered (English day / evening / night, Japanese 日勤
+    # / 準夜 / 深夜).
     generation_frequency: daily_3shift
     stage2_strategy: template_only
     llm_enabled_sections: []
@@ -172,17 +207,14 @@ specs:
       - objective
       - assessment
       - plan
-    # Session-88j Tier 1 narrative uplift (importance score 9): the S/A/P
-    # sections carry patient-voice + judgement + treatment reasoning that
-    # benefit most from LLM rewrite. Objective stays templated — it renders
-    # structured vitals / exam findings that should stay deterministic.
+    # The Subjective, Assessment and Plan sections carry the patient's voice, the judgement and the treatment
+    # reasoning, which benefit most from rewriting by the language model. Objective stays templated: it
+    # renders structured vital signs and exam findings that must stay exact.
     stage2_strategy: template_seed_bundle
     llm_enabled_sections: [subjective, assessment, plan]
-    # The visit note records what the visit did (the vitals taken minutes
-    # after the arrival, the vaccine given, the results back during the visit),
-    # so it is authored at the end of the visit (Issue #3650) like the ED
-    # physician note and the oncology visit note; the as-of gate then lets
-    # those through.
+    # The visit note records what the visit did (the vital signs taken minutes after arrival, the vaccine
+    # given, the results back during the visit), so it is authored at the end of the visit (issue #3650), like
+    # the ED physician note and the oncology visit note; the as-of gate then lets those facts through.
     authored_at: period_end
 
   ed_note:
@@ -199,19 +231,16 @@ specs:
       - ed_workup
       - assessment
       - disposition
-    # Session-88j Tier 1 uplift (score 9): narrative-heavy sections =
-    # HPI (patient history), assessment (ED physician clinical reasoning),
-    # disposition (decision text). chief_complaint is a short label,
-    # triage_details / physical_exam / ed_workup are structured
-    # data (JTAS category, vitals, order list) — kept templated.
+    # Narrative-heavy sections: hpi (the patient's history), assessment (the ED physician's reasoning) and
+    # disposition (the decision text). chief_complaint is a short label; triage_details, physical_exam and
+    # ed_workup are structured data (JTAS triage category, vital signs, order list) and stay templated.
     stage2_strategy: template_seed_bundle
     llm_enabled_sections: [hpi, assessment, disposition]
-    # The ED physician note records the disposition, so it is authored at the
-    # end of the ED visit (Issue #3397) and quotes only what was known then;
-    # the triage note stays at the arrival.
+    # The ED physician note records the disposition, so it is authored at the end of the ED visit (issue
+    # #3397) and quotes only what was known by then; the triage note stays at the arrival.
     authored_at: period_end
-    # The ED phase of a stay admitted through the ED is the ED physician's, not
-    # the admitting specialist's (Issue #3874).
+    # The ED phase of a stay admitted through the ED belongs to the ED physician, not to the admitting
+    # specialist (issue #3874).
     author_role: ed_physician
 
   ed_triage_note:
@@ -222,17 +251,14 @@ specs:
     generation_frequency: encounter_once
     stage2_strategy: template_only
     llm_enabled_sections: []
-    # Triage is a nursing assessment: the note is written by the nurse who
-    # charted the triage vitals (Issue #3703).
+    # Triage is a nursing assessment: the note is written by the nurse who charted the triage vital signs
+    # (issue #3703).
     author_role: triage_nurse
 
-  # === chain 2 (厚労省4帳票, first sub-project, 2026-07-03) ===
-  # LOINC 18776-5 verified via web search (loinc.org / findacode.com) —
-  # "Plan of care note" is the correct generic match; MHLW form 別紙２
-  # (https://www.mhlw.go.jp/bunya/iryouhoken/iryouhoken15/dl/h24_02-07-40.pdf)
-  # confirmed the 10 core sections below (design spec §2). JP-only — the
-  # first jp-only entry in this registry. rehab_inpatient uses a different
-  # MHLW form (別紙２の２) and is intentionally excluded.
+  # Admission care plan (入院診療計画書). LOINC 18776-5 "Plan of care note" is the matching generic code (checked on
+  # loinc.org and findacode.com). The ten sections below follow the form 別紙２ of the Ministry of Health, Labour
+  # and Welfare (MHLW; https://www.mhlw.go.jp/bunya/iryouhoken/iryouhoken15/dl/h24_02-07-40.pdf). Japan only.
+  # The rehabilitation inpatient stay uses a different MHLW form (別紙２の２) and is deliberately excluded.
   admission_care_plan:
     loinc_code: "18776-5"
     format_type: composition
@@ -253,25 +279,21 @@ specs:
     stage2_strategy: template_only
     llm_enabled_sections: []
 
-  # === chain 2 (厚労省4帳票, second sub-project, 2026-07-03) ===
-  # LOINC 80791-7 verified via web search (loinc.org) — "Nutrition and
-  # dietetics Plan of care note" is a specific, strong match. MHLW form
-  # 別紙23 (https://www.dietitian.or.jp/assets/data/medical-fee/0000196315_292.pdf)
-  # confirmed the fields below (design spec §2). JP-only, inpatient/icu only.
-  # generation_frequency=admission_once_los_gt_7: MHLW mandates this document
-  # only for admissions > 7 days (design spec §3a) — see document/engine.py
-  # dispatch branch. MVP: only ward_and_physician / nutrition_risk /
-  # nutrition_supply are data-driven (PatientProfile.bmi / weight_kg); the
-  # other 9 sections are fixed fallback strings pending future subsystems
-  # (dietitian staff role, real nutrition assessment data) — see TODO.md.
+  # Nutrition care plan (栄養管理計画書). LOINC 80791-7 "Nutrition and dietetics Plan of care note" is a specific
+  # match (checked on loinc.org). The fields follow the MHLW form 別紙23
+  # (https://www.dietitian.or.jp/assets/data/medical-fee/0000196315_292.pdf). Japan only, inpatient and ICU
+  # only. generation_frequency admission_once_los_gt_7: the form is required only for admissions longer than 7
+  # days, which the document engine checks. Only ward_and_physician, nutrition_risk and nutrition_supply are
+  # filled from patient data (BMI, weight); the other nine sections are fixed fallback phrases until a
+  # dietitian staff role and real nutrition-assessment data exist (see TODO.md).
   nutrition_care_plan:
     loinc_code: "80791-7"
     format_type: composition
     countries_supported: [jp]
     encounter_types_supported: [inpatient, icu]
     generation_frequency: admission_once_los_gt_7
-    # Authored after the day-0 diet order (placed 7 h after the admission), so
-    # the plan states the diet in force (Issue #3412); a modelling choice.
+    # Authored after the day-0 diet order (placed 7 hours after the admission), so the plan states the diet in
+    # force (issue #3412); a modelling choice.
     authored_after_admission_hours: 8
     composition_sections:
       - ward_and_physician
@@ -289,18 +311,15 @@ specs:
     stage2_strategy: template_only
     llm_enabled_sections: []
 
-  # === chain 2 (厚労省4帳票, third and final sub-project, 2026-07-04) ===
-  # LOINC 34823-5 verified via loinc.org — "Physical medicine and rehab Note" is a
-  # generic PM&R clinical-note code (design spec §2; NOT 18776-5, which already
-  # owns the admission_care_plan display — reusing it would be an AD-30-class
-  # code/display integrity violation). MHLW form 別紙様式21
-  # (https://www.mhlw.go.jp/bunya/iryouhoken/iryouhoken15/dl/h24_02-07-32.pdf)
-  # base form (page 1 of 6; variants 21の2〜21の5 excluded, design spec §2).
-  # generation_frequency=admission_once_if_rehab_sessions: emitted only when the
-  # encounter has ≥1 RehabSession record (design spec §1 — reuses the existing
-  # post-surgical RehabSession data rather than the never-fired rehab_inpatient/icu
-  # ward-transfer scaffold). encounter_types_supported=[inpatient] only for the
-  # same reason. 6 of 9 sections are data-driven (design spec §3e).
+  # Rehabilitation comprehensive plan (リハビリテーション総合実施計画書). LOINC 34823-5 "Physical medicine and rehab Note" is
+  # a generic physical-medicine clinical-note code (checked on loinc.org); it is deliberately not 18776-5,
+  # which already carries the admission_care_plan display, because reusing a code for two displays would break
+  # the code / display consistency rule. The form is MHLW 別紙様式21
+  # (https://www.mhlw.go.jp/bunya/iryouhoken/iryouhoken15/dl/h24_02-07-32.pdf), base form only (page 1 of 6;
+  # the variants 21の2 to 21の5 are excluded). generation_frequency admission_once_if_rehab_sessions: written
+  # only when the encounter has at least one rehabilitation session record, which reuses the existing
+  # post-surgical rehabilitation data rather than a ward-transfer scheme that never fires; hence
+  # encounter_types_supported is [inpatient] only. Six of the nine sections are filled from patient data.
   rehabilitation_plan:
     loinc_code: "34823-5"
     format_type: composition
@@ -320,27 +339,23 @@ specs:
     stage2_strategy: template_only
     llm_enabled_sections: []
 
-  # === P2-13 PR2b(session 47)JP-CLINS 診療情報提供書(JP-only)===
-  # LOINC 57133-1 を jpfhir.jp v1.13.0(2026-02-16)で照合済。JP-CLINS
-  # eReferral profile(JP_Composition_eReferral)の必須 section 構造:
-  #   920 紹介元 / 910 紹介先 / 300 構造情報
-  #     └ 950 紹介目的 / 340 傷病名・主訴 / 360 現病歴
-  # US path は非対応(診療情報提供書は医療機関間情報連携用の JP 特有
-  # 文書種別。US では通常の紹介状で運用される)。
-  # generation_frequency=discharge_referral(Issue #3460):患者のケアが
-  # 他の提供者へ移る退院(転院・施設転送。referral_recipients.yaml の
-  # transfer_dispositions)にのみ発行する。自宅退院は当院外来で経過観察
-  # されるため発行しない。紹介先は narrative と FHIR で同一の機関
-  # (referral_recipient.pick_external_hospital)。
-  # Issue #990 (2026-08-30):stage2_strategy を template_only →
-  # template_seed_bundle に昇格。診療情報提供書は 3 つの自由記述セクション
-  # (紹介目的 / 現病歴 / 治療方針への希望に相当)が「継続加療のため」等の
-  # 定型文で埋まっていたが、実際の医師間文書は文体を LLM 磨き込みで
-  # 自然化する余地が大きい。referral_purpose(950)と present_illness_ref
-  # (360)を LLM 差替対象とし、referring_institution / referral_destination /
-  # diagnoses_and_complaint は構造化(機関名 + code)なので template のまま。
-  # LLM は narrative_seed_bundle.yaml の ### referral_note ブロックの
-  # 指示に従い、紹介先/紹介元/日付/薬剤名/ICD code を verbatim 保持する。
+  # Referral letter (診療情報提供書), Japan only. LOINC 57133-1 was checked against jpfhir.jp v1.13.0 (2026-02-16).
+  # The JP-CLINS eReferral profile (JP_Composition_eReferral) requires this section structure: 920 紹介元
+  # (referring institution), 910 紹介先 (destination) and 300 構造情報 (structured information), the last holding 950
+  # 紹介目的 (purpose), 340 傷病名・主訴 (diagnosis and chief complaint) and 360 現病歴 (present illness). There is no US
+  # path: the 診療情報提供書 is a Japanese document type for exchange between medical institutions; the US uses an
+  # ordinary referral letter. generation_frequency discharge_referral (issue #3460): written only for a
+  # discharge that moves the patient's care to another provider (transfer or facility; see
+  # referral_recipients.yaml, transfer_dispositions). A discharge home is followed up in this hospital's own
+  # outpatient clinic, so no letter is written. The destination is the same institution in the narrative and
+  # in FHIR (referral_recipient.pick_external_hospital). The text moved from template_only to
+  # template_seed_bundle (issue #990, 2026-08-30): the three free-text sections (purpose, present illness,
+  # wishes for treatment) used to be a fixed phrase such as 「継続加療のため」, while real doctor-to-doctor letters
+  # have room for natural wording. referral_purpose (950) and present_illness_ref (360) are replaced by the
+  # language model; referring_institution, referral_destination and diagnoses_and_complaint are structured
+  # (institution name and code) and stay templated. The model is instructed (referral_note block of
+  # narrative_seed_bundle.yaml) to keep the destination, source, dates, drug names and ICD codes word for
+  # word.
   referral_note:
     loinc_code: "57133-1"
     format_type: composition
@@ -362,46 +377,31 @@ specs:
     stage2_strategy: template_seed_bundle
     llm_enabled_sections: [referral_purpose, present_illness_ref]
 
-  # === P2-13 PR3(session 47)JP-eCheckup 健診結果報告書(JP-only、opt-in) ===
-  # LOINC 53576-5 を jpfhir.jp JP-eCheckup General v1.7.0(2026-02-16)で照合済。
-  # https://jpfhir.jp/fhir/eCheckup/igv1/StructureDefinition-JP-Composition-eCheckupGeneral.html
-  # 対応 Composition profile:JP_Composition_eCheckupGeneral(section-code は
-  # JP-CLINS の 3 桁 code 系とは別で 5 桁数値、URL も /fhir/eCheckup/ 配下)。
+  # Health-checkup report (健診結果報告書), Japan only and opt-in. LOINC 53576-5 was checked against jpfhir.jp
+  # JP-eCheckup General v1.7.0 (2026-02-16),
+  # https://jpfhir.jp/fhir/eCheckup/igv1/StructureDefinition-JP-Composition-eCheckupGeneral.html. The matching
+  # Composition profile is JP_Composition_eCheckupGeneral; its section codes are five-digit numbers, not the
+  # three-digit JP-CLINS codes, and its URLs are under /fhir/eCheckup/. Opt-in control: with
+  # SimulatorConfig.modules["health_checkup"] = True and country JP, one report is written for each
+  # health-checkup encounter (encounter_type "checkup"); it is off by default so that the simulated hospital
+  # stays an acute-care hospital. The checkup kind is the statutory employer checkup under the Industrial
+  # Safety and Health Act (労働安全衛生法, 事業者健診); sections 01031 検査結果 (test results) and 01032 問診結果 (interview
+  # results) are required.
   #
-  # opt-in 制御:SimulatorConfig.modules["health_checkup"]=True かつ
-  # country=JP のとき、健康診断 encounter(encounter_type="checkup")に
-  # 対して 1 通発行する。急性期病院想定を維持するため default off。
-  # 対象健診種別は労安衛法定健診(事業者健診)= section 01031 検査結果 +
-  # 01032 問診結果 を必須 emit。
-  # === Issue #961 (session 90+): 死亡診断書 (Death certificate) ===
-  # LOINC 64297-5 verified 2026-08-30 via loinc.org (LONG_COMMON_NAME
-  # "Death certificate"). JP display 死亡診断書 matches the 厚生労働省
-  # official form title (医師法第 20 条 / 死亡診断書 (死体検案書)).
+  # Death certificate (死亡診断書), LOINC 64297-5, checked on loinc.org on 2026-08-30 (LONG_COMMON_NAME "Death
+  # certificate"; issue #961). The Japanese display 死亡診断書 matches the title of the MHLW form (Medical
+  # Practitioners' Act article 20, 医師法第20条; 死亡診断書 (死体検案書)). The Act requires the attending physician to issue
+  # it whenever death is certified. It does not replace the ordinary 退院時サマリー (discharge summary), which is
+  # still written for billing and administration; both are written for the same terminal encounter.
+  # generation_frequency discharge_once_if_deceased: exactly one Composition per encounter whose
+  # discharge_disposition is "exp" (the HL7 DischargeDisposition code for death). An encounter still in
+  # progress with no discharge_datetime cannot yet be certified, so it is skipped, as in discharge_once; death
+  # always closes the encounter (status completed, discharge_datetime = the time of death), so the gate never
+  # misses a real death. composition_sections are the legally defined fields: 直接死因 (immediate cause),
+  # 直接死因までの期間 (duration to it), 原死因 (underlying cause), 影響を及ぼした傷病名 (contributing conditions), 死因の種類 (manner of
+  # death) and 解剖の有無 (autopsy). Section keys are English snake_case identifiers; the Japanese headings are in
+  # the Composition builder (_DEATH_CERT_SECTION_TITLE_JA), set at the point of emission.
   #
-  # 医師法第 20 条 legally requires the attending physician to issue a
-  # 死亡診断書 whenever certifying death; this document is NOT a
-  # replacement for the standard 退院時サマリー (which continues to be
-  # emitted for billing / administrative purposes) — both fire on the
-  # same terminal encounter.
-  #
-  # generation_frequency = discharge_once_if_deceased (new frequency —
-  # engine.py branch): emit exactly one Composition per encounter whose
-  # `discharge_disposition == "exp"` (per HL7 DischargeDisposition
-  # EXP, populated by inpatient.py:537 when death_occurred).
-  # AD-32: same is-in-progress skip as discharge_once — an in-progress
-  # encounter with no discharge_datetime cannot yet be certified as a
-  # death, even for a `deceased=True` patient. Death always coincides
-  # with encounter closure (inpatient.py forces status=COMPLETED and
-  # sets discharge_datetime=deceased datetime), so this gate never
-  # under-fires on real deaths.
-  #
-  # composition_sections match the 医師法第 20 条 legally-defined fields:
-  #   直接死因 (immediate cause) / 直接死因までの期間 / 原死因 (underlying) /
-  #   影響を及ぼした傷病名 (contributing) / 死因の種類 (manner) / 解剖の有無.
-  # Section keys are English snake_case identifiers per the AD-30 CIF-EN
-  # canonical rule; JP display headings live in composition.py's
-  # `_DEATH_CERT_SECTION_TITLE_JA` (dual-slot at emit site per
-  # feedback_dual_slot_at_emit_site_not_post_process).
   death_certificate:
     loinc_code: "64297-5"
     format_type: composition
@@ -417,53 +417,30 @@ specs:
       - manner_of_death
       - time_of_death
       - autopsy_status
-    # Templates produce the clinically-authoritative narrative for every
-    # section (feedback_verify_before_asserting — a template-only run must
-    # already be defensible). Two sections carry natural-language phrasing
-    # that benefits from LLM refinement when the narrator is available:
-    # duration_of_immediate_cause (JP hospital physicians write this as
-    # a short prose phrase whose granularity varies with the disease
-    # trajectory) and contributing_conditions (the causal linkage between
-    # comorbidities and the terminal event is written as prose, not a bare
-    # list). Immediate/underlying cause, manner, and autopsy stay
-    # template-only — they are structured fill-in fields on the legal form.
+    # The templates already produce a complete, defensible narrative for every section, so a run without the
+    # language model is acceptable. Two sections carry natural-language phrasing that benefits from
+    # refinement: duration_of_immediate_cause (Japanese hospital physicians write it as a short prose phrase
+    # whose granularity varies with the disease course) and contributing_conditions (the causal link between
+    # comorbidities and the terminal event is prose, not a bare list). Immediate cause, underlying cause,
+    # manner of death and autopsy are fill-in fields on the legal form and stay template-only.
     stage2_strategy: template_seed_bundle
     llm_enabled_sections: [duration_of_immediate_cause, contributing_conditions]
 
-  # Issue #961 extension: 死亡退院サマリー (Death discharge summary).
-  # ─────────────────────────────────────────────────────────────────────
-  # Real JP hospital deceased-inpatient discharges use a specialized
-  # 死亡退院サマリー template — distinct from both the generic 退院時サマリー
-  # (which is for LIVING discharges only, and no longer fires when
-  # discharge_disposition == "exp") AND from the 死亡診断書 (LOINC 64297-5,
-  # the legally-mandated certificate of death that fires alongside this
-  # summary). This summary carries the clinical narrative of the terminal
-  # admission: how the patient looked at admission, the treatment course,
-  # the terminal 24-72h, the circumstances of death at bedside, cause of
-  # death, contributing comorbidities, the family-communication timeline,
-  # and autopsy status/findings.
-  #
-  # LOINC code is 18842-5 (same as generic discharge summary — LOINC does
-  # not carve out a distinct code for death discharge summaries). The
-  # Composition dispatcher (composition.py) branches on `doc.task_type`
-  # ('death_discharge_summary' vs 'discharge_summary') to pick the
-  # death-variant builder that sets `Composition.title` to "死亡退院
-  # サマリー" so the doc is distinguishable from a living discharge by
-  # title alone.
-  #
-  # generation_frequency = discharge_once_if_deceased_replaces (new
-  # frequency — engine.py branch): emit exactly one per encounter whose
-  # discharge_disposition == "exp". Semantically "replaces" the generic
-  # discharge summary — the engine's `discharge_once_if_alive` branch
-  # skips deceased encounters, so exactly one discharge-summary
-  # Composition is emitted per encounter (living: 退院時サマリー / dead:
-  # 死亡退院サマリー). No spec-level exclusion is needed here (both specs
-  # gate at the engine layer).
-  #
-  # All narrative sections are template_seed_bundle + LLM-eligible; the
-  # deterministic template renders a full clinically-valid narrative
-  # (never placeholder), and LLM refinement adds phrasing polish when
-  # available.
+  # Death discharge summary (死亡退院サマリー; issue #961). Japanese hospitals use a specialised template for a
+  # patient who died as an inpatient. It differs from the generic 退院時サマリー (living discharges only; it is no
+  # longer written when discharge_disposition is "exp") and from the 死亡診断書 (the legal certificate written
+  # alongside). It carries the clinical narrative of the terminal admission: the patient's state at admission,
+  # the treatment course, the last 24-72 hours, the circumstances of death at the bedside, the cause of death,
+  # contributing comorbidities, the timeline of conversations with the family, and the autopsy status and
+  # findings. The LOINC code is 18842-5, the same as the generic discharge summary (LOINC has no separate code
+  # for it); the Composition builder branches on the document's task_type ("death_discharge_summary" or
+  # "discharge_summary") and sets the Composition title to 死亡退院サマリー, so a living and a deceased discharge can
+  # be told apart by title. generation_frequency discharge_once_if_deceased_replaces: exactly one per
+  # encounter whose discharge_disposition is "exp". It "replaces" the generic summary because the engine's
+  # discharge_once_if_alive branch skips deceased encounters, so each encounter gets exactly one
+  # discharge-summary Composition (living: 退院時サマリー, dead: 死亡退院サマリー); no exclusion is needed in the spec. Every
+  # narrative section is template_seed_bundle and may be refined by the language model; the template alone
+  # already renders a complete, clinically valid narrative (never a placeholder).
   death_discharge_summary:
     loinc_code: "18842-5"
     format_type: composition
@@ -480,11 +457,10 @@ specs:
       - family_communication
       - autopsy_status_and_findings
     stage2_strategy: template_seed_bundle
-    # Every narrative section benefits from LLM refinement — the templates
-    # already emit clinically-defensible prose, but LLM adds natural
-    # phrasing on the eight sections a physician would write by hand.
-    # cause_of_death stays template-only because it is a structured field
-    # (ICD code + display, mirrors death_certificate.immediate_cause_of_death).
+    # Every narrative section benefits from refinement: the templates already emit defensible prose, and the
+    # language model adds natural phrasing to the eight sections a physician would write by hand.
+    # cause_of_death stays template-only because it is a structured field (ICD code and display, mirroring
+    # death_certificate.immediate_cause_of_death).
     llm_enabled_sections:
       - admission_state
       - treatment_course
@@ -506,40 +482,23 @@ specs:
     stage2_strategy: template_only
     llm_enabled_sections: []
 
-  # === Issue #991: 手術記録 (Operative note) — LOINC 11504-8 ===
-  # Real JP hospital practice: executing surgeon documents every OR case
-  # (laparoscopic cholecystectomy, appendectomy, PCI, hip-fracture ORIF,
-  # hematoma evacuation etc.). Prompt yaml + LLMTaskType.OPERATIVE_NOTE
-  # already existed at repo root (llm_service/prompts/ja/operative_note.yaml,
-  # llm_service/engine.py); this spec wires the DocumentType layer.
-  #
-  # generation_frequency = per_surgical_encounter (new — engine.py branch):
-  # emit exactly ONE operative_note per encounter that has ≥1 ProcedureRecord
-  # with category_code == "387713003" (SNOMED "Surgical procedure"), which is
-  # populated by clinosim/modules/procedure/engine.py for ORIF /
-  # hemiarthroplasty / coronary_pci / pacemaker_implant /
-  # craniotomy_hematoma_evacuation / bowel_resection / plain "surgery".
-  # Bedside/diagnostic/therapeutic procedures (D/G/J codes: thoracentesis,
-  # bronchoscopy, chest_tube, blood_transfusion etc.) do NOT trigger
-  # operative_note; a separate procedure_note (LOINC 28570-0) will cover
-  # them (Issue #992, deferred).
-  #
-  # The stub records `related_procedure_id` = the first surgical procedure's
-  # id (chronological by start_datetime) so the narrative pipeline and FHIR
-  # emit can link the DocumentReference/Composition to the specific
-  # ProcedureRecord. When an admission has multiple surgical procedures, the
-  # MVP emits one operative_note covering the primary (earliest) surgery;
-  # a per-procedure fan-out is a possible follow-up (out of scope here).
-  #
-  # composition_sections mirror the standard JP operative-note structure
-  # (術式名 / 麻酔法 / 執刀医 / 術中所見 / 手術経過 / 摘出臓器 / 出血量 /
-  # 使用機器・材料 / 術後方針). All are populated from ProcedureRecord
-  # fields — no fabrication (feedback_empty_vs_wrong_assertion). The three
-  # narrative-heavy sections (findings / course / postop_plan) are
-  # LLM-eligible via template_seed_bundle; the structured sections
-  # (procedure_name / anesthesia / surgeon / specimens / blood_loss /
-  # equipment) stay template-only because they emit code+display+datetime
-  # values that must stay deterministic.
+  # Operative note (手術記録), LOINC 11504-8 (issue #991). In Japanese hospital practice the operating surgeon
+  # documents every operation (laparoscopic cholecystectomy, appendectomy, coronary intervention, hip-fracture
+  # fixation, hematoma evacuation and so on). generation_frequency per_surgical_encounter: exactly one
+  # operative note per encounter that has at least one procedure record with category_code "387713003" (SNOMED
+  # CT "Surgical procedure"); the procedure module sets it for fracture fixation, hemiarthroplasty, coronary
+  # PCI, pacemaker implantation, craniotomy for hematoma evacuation, bowel resection and plain "surgery".
+  # Bedside, diagnostic and therapeutic procedures (D / G / J codes: thoracentesis, bronchoscopy, chest tube,
+  # blood transfusion and so on) do not trigger it; the procedure_note below covers them. The stub records
+  # related_procedure_id = the first surgical procedure (earliest start time), so the narrative and the FHIR
+  # output can link the document to that procedure. With several surgical procedures in one admission, one
+  # note covers the primary (earliest) one; a note per procedure is a possible later extension.
+  # composition_sections follow the usual Japanese operative-note structure (術式名 procedure name / 麻酔法
+  # anesthesia / 執刀医 surgeon / 術中所見 findings / 手術経過 course / 摘出臓器 specimens / 出血量 blood loss / 使用機器・材料
+  # equipment / 術後方針 post-operative plan). All are filled from procedure-record fields, with no invention. The
+  # three narrative-heavy sections (findings, course, postop_plan) may be refined by the language model; the
+  # structured sections (procedure_name, anesthesia, surgeon, specimens, blood_loss, equipment) stay
+  # template-only because they emit code, display and date values that must stay exact.
   operative_note:
     loinc_code: "11504-8"
     format_type: composition
@@ -559,25 +518,17 @@ specs:
     stage2_strategy: template_seed_bundle
     llm_enabled_sections: [op_findings, op_course, op_postop_plan]
 
-  # === Issue #992: 処置記録 (Procedure note, LOINC 28570-0) ===
-  # LOINC 28570-0 verified via loinc.org (LONG_COMMON_NAME "Procedure
-  # note"). JP display 処置記録 aligns with 診療報酬点数表 D/G/J-code
-  # bedside procedures (胸腔ドレナージ / 中心静脈カテーテル留置 / 腰椎
-  # 穿刺 / 気管挿管 / 内視鏡検査 …). Complements #991 operative_note
-  # (LOINC 11504-8) which covers surgical Procedures.
-  #
-  # generation_frequency = per_bedside_procedure (new frequency — engine.py
-  # branch): emit ONE Composition per ProcedureRecord whose
-  # ``procedure_code`` is listed in bedside_procedure_codes.yaml under
-  # ``procedure_note_codes``. The stub carries ``related_procedure_id``
-  # so the narrative pass can look up the specific Procedure.
-  #
-  # Section keys are ``pn_``-prefixed English snake_case slugs (parallel
-  # to the ``_dc_`` / ``_dds_`` naming used by the death-certificate /
-  # death-discharge-summary section families) — the narrative router in
-  # ``template_generator._render_composition_sections`` maps them to
-  # ``_build_pn_*`` builders. JP display titles + LOINC section codes
-  # are declared in ``clinosim/modules/output/fhir_r4/documents/composition.py``.
+  # Procedure note (処置記録), LOINC 28570-0 "Procedure note" (checked on loinc.org; issue #992). The Japanese
+  # display 処置記録 matches the fee-schedule bedside procedures of the D / G / J chapters (胸腔ドレナージ chest
+  # drainage, 中心静脈カテーテル留置 central venous catheter, 腰椎穿刺 lumbar puncture, 気管挿管 intubation, 内視鏡検査 endoscopy and
+  # so on). It complements the operative_note (LOINC 11504-8), which covers surgical procedures.
+  # generation_frequency per_bedside_procedure: one Composition per procedure record whose procedure_code is
+  # listed in bedside_procedure_codes.yaml under procedure_note_codes. The stub carries related_procedure_id
+  # so the narrative can look up that procedure. Section keys are English snake_case slugs with the prefix pn_
+  # (parallel to the _dc_ and _dds_ prefixes of the death-certificate and death-discharge-summary section
+  # families); the narrative router in template_generator._render_composition_sections maps them to
+  # _build_pn_* builders. The Japanese titles and the LOINC section codes are in
+  # clinosim/modules/output/fhir_r4/documents/composition.py.
   procedure_note:
     loinc_code: "28570-0"
     format_type: composition
@@ -593,14 +544,11 @@ specs:
       - pn_complications
       - pn_specimens
       - pn_postop_plan
-    # Templates render the CIF-derived narrative for every section
-    # (procedure name from code_lookup, consent boilerplate, performer
-    # from ProcedureRecord.primary_surgeon_id, analgesia from
-    # anesthesia_type, course phrasing from duration + approach,
-    # complications / specimens from the respective list fields,
-    # post-procedure plan from disease archetype). LLM refinement is
-    # opt-in polish on the prose-heavy sections (course / complications /
-    # post-procedure plan).
+    # The templates render the narrative from the simulated record for every section: procedure name from the
+    # code table, consent boilerplate, performer from the procedure's primary surgeon, analgesia from the
+    # anesthesia type, course wording from the duration and approach, complications and specimens from the
+    # matching list fields, and the post-procedure plan from the disease course. Refinement by the language
+    # model is optional polish on the prose-heavy sections (course, complications, post-procedure plan).
     stage2_strategy: template_seed_bundle
     llm_enabled_sections:
       - pn_course

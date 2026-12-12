@@ -1,15 +1,35 @@
-# death_course.yaml — how the death discharge summary reads the record to
-# describe the circumstances of death and the course of the stay
-# (Issue #3256). Read by
-# clinosim/modules/document/narrative/renderers/section_builders/mortality.py
-# through clinosim.modules.document.reference_data_loaders.load_death_course.
+# What it is: The rules the death discharge summary uses to describe how a patient died and what treatment came
+#   before: where death happened, whether the patient was not to be resuscitated, whether life support was
+#   running in the final hours, whether resuscitation was attempted, how many drugs / procedures / diagnoses
+#   are named, and how the time from arrival to death is written.
+# Affects: The wording of the death discharge summary and the death certificate in generated notes: the place and
+#   circumstances of death, the treatment-course sentence (drugs and procedures named, then "and N others")
+#   and the time-to-death phrase (hours, days or weeks).
+# Read by: clinosim/modules/document/narrative/renderers/section_builders/mortality.py, through load_death_course
+#   in clinosim/modules/document/reference_data_loaders.py, which also checks that every code, drug class
+#   and procedure type named here exists in the catalogs.
+# How to edit: Text edit only. Codes must exist in the code tables: SNOMED CT codes in
+#   clinosim/codes/data/snomed-ct.yaml, drug classes in clinosim/codes/data/drugs.yaml (with their dotted
+#   parents, so vasopressor.oral is a child of vasopressor), procedure types in the procedure catalog. List
+#   order matters in drug_class_priority: classes earlier in the list are named first.
+# Units: Hours: window_hours, hours_below. Days: days_below_weeks. Counts of named items: max_named_*. Heart-rate
+#   and other values: n/a here.
+# Source: modelling choice of this simulator. The code definitions quoted in the comments (ICD-10-PCS 5A12012, CPT
+#   92950 and 99288) are as stated by the code tables; no clinical guideline is behind the numbers.
+# Terms: General terms: docs/reference/glossary.md. Code status = the patient's recorded resuscitation wish. DNR
+#   = do not resuscitate; DNI = do not intubate. 304253006 is the SNOMED CT code the code-status module
+#   stores for the DNR, DNR + DNI and comfort-care levels. Vasopressor / inotrope = drugs that raise blood
+#   pressure / strengthen the heartbeat, given in shock. Ventilator = breathing machine. CPR =
+#   cardiopulmonary resuscitation (chest compressions). Palliative bedside care (看取り, mitori) = comfort care
+#   while the patient dies. onset_type values: acute = sudden start, injury = caused by an injury.
 #
-# The circumstances of death follow the structured record: the place (the
-# ICU after an ICU transfer — the FHIR Encounter classHistory keeps the ICU
-# segment until discharge), the code status (CIFPatientRecord.code_status),
-# the life support running in the final hours and a recorded CPR. Palliative
-# bedside-care wording (看取り) is used only for a not-for-resuscitation death
-# without life support in the final hours.
+# Notes:
+#   How the circumstances of death are read from the record: the place is the ICU after an ICU transfer (the
+#   FHIR Encounter classHistory keeps the ICU segment until discharge); the code status comes from the
+#   patient record; the life support running in the final hours and any recorded CPR come from the lists
+#   below. Palliative bedside-care wording (看取り) is used only for a not-for-resuscitation death without life
+#   support in the final hours (issue #3256).
+
 metadata:
   kind: reference
   name: death_course
@@ -19,7 +39,7 @@ metadata:
 # resuscitation". The code_status module stores 304253006 for its DNR,
 # DNR + DNI and comfort-care tiers (modules/code_status/reference_data/
 # code_status.yaml).
-not_for_resuscitation_codes: ["304253006"]
+not_for_resuscitation_codes: ["304253006"]  # SNOMED CT code; quoted because it is all digits
 
 # Life support running at death: a dose of a drug in one of `drug_classes`
 # (catalog classes, codes/data/drugs.yaml, with their dotted ancestors; a drug
@@ -27,11 +47,11 @@ not_for_resuscitation_codes: ["304253006"]
 # the last `window_hours` before death, a vitals record in that window on a
 # device in `ventilation_devices`, or a procedure of a type in
 # `ventilation_procedure_types` started in that window. `window_hours` matches
-# the "final hours" the terminal-course section describes; clinosim records
+# the "final hours" the terminal-course section describes; the simulator records
 # no extubation, so an intubation earlier in the stay is not taken as
 # ventilation at death.
 life_support:
-  window_hours: 24
+  window_hours: 24  # hours before death
   drug_classes: [vasopressor, inotrope]
   excluded_drug_classes: [vasopressor.oral]
   ventilation_devices: [ventilator]
@@ -69,7 +89,7 @@ treatment_course:
     - insulin
     - diuretic
     - opioid
-  max_named_drugs: 6
+  max_named_drugs: 6  # count of drugs named; likewise the next three
   max_named_procedures: 6
   max_named_diagnoses: 4
   # The summary's chronic-condition, secondary-diagnosis and complication
@@ -87,6 +107,6 @@ treatment_course:
 # sudden event, an injury): the certificate does not add "date of onset
 # unknown" after them.
 duration:
-  hours_below: 48
-  days_below_weeks: 28
+  hours_below: 48  # hours
+  days_below_weeks: 28  # days
   onset_known_types: [acute, injury]

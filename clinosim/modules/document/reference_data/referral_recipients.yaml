@@ -1,18 +1,28 @@
-# Who a 診療情報提供書 (referral letter) is written for, and to whom
-# (Issue #3460). Read by modules/document/referral_recipient.py.
+# What it is: Which discharges lead to a referral letter (診療情報提供書, a letter handing the patient's care to another
+#   provider) and what kind of organization the letter is addressed to.
+# Affects: Whether a discharge summary is accompanied by a referral letter, and to which kind of institution (a
+#   general hospital) the Japanese referral letter and its FHIR document are addressed.
+# Read by: clinosim/modules/document/referral_recipient.py.
+# How to edit: Text edit only. transfer_dispositions are discharge-disposition codes; recipient_types are the type
+#   values of the organizations in clinosim/locale/<country>/external_organizations.yaml.
+# Units: n/a (no numeric values).
+# Source: modelling choice of this simulator.
+# Terms: General terms: docs/reference/glossary.md. Discharge disposition codes: snf = skilled nursing facility;
+#   hosp = another hospital; other-hcf = another health-care facility; psy = psychiatric hospital. A
+#   discharge home (home) gets no letter, and neither does a death. general_hospital = the organization type
+#   the letter is addressed to.
 #
-# transfer_dispositions: a living discharge whose `discharge_disposition` is
-#   one of these moves the patient's care to another provider, so a referral
-#   letter is written. A discharge home gets none: the simulator books every
-#   surviving stay's post-discharge visit in this hospital's own clinic
-#   (simulator/phases/_post_discharge.py), so no care moves; a death gets none.
-# recipient_types: the `type` of the catalog entries
-#   (locale/<cc>/external_organizations.yaml) a letter may be addressed to;
-#   the transfer is to a hospital, not to a clinic.
+# Notes:
+#   transfer_dispositions: a living discharge whose discharge disposition is one of these moves the
+#   patient's care to another provider, so a referral letter is written. A discharge home gets none: the
+#   simulator books every surviving stay's post-discharge visit in this hospital's own outpatient clinic, so
+#   no care moves; a death gets none. recipient_types: the transfer is to a hospital, not to a clinic (issue
+#   #3460).
+
 metadata:
   kind: reference
   name: referral_recipients
   source: clinosim
 
-transfer_dispositions: [snf, hosp, other-hcf, psy]
-recipient_types: [general_hospital]
+transfer_dispositions: [snf, hosp, other-hcf, psy]  # discharge destinations that move the patient's care elsewhere
+recipient_types: [general_hospital]  # organization types a letter may be addressed to

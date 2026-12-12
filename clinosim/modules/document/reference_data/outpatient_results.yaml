@@ -1,38 +1,52 @@
-# How an outpatient note states the results behind a chronic problem
-# (Issues #3231, #3273). Read by narrative/_outpatient_results.py.
+# What it is: Settings for how an outpatient note states the results behind a chronic problem: which earlier lab
+#   results are quoted, how long a held drug is followed up, how many pending tests are named, and which
+#   screening scores count as positive.
+# Affects: The Assessment and Plan of outpatient notes: a quoted earlier result (for example "HbA1c 7.2 % on
+#   2026-03-01"), a line saying a drug held at an earlier visit is resumed or still held, the "results
+#   pending" sentence, and the follow-up line after a positive depression or suicide-risk screen.
+# Read by: clinosim/modules/document/narrative/_outpatient_results.py.
+# How to edit: Text edit only. prior_lab_analytes uses the canonical lab names of the simulator. In screening_scores an
+#   empty {} means the score is only reported; positive_from / positive_by_flag make it a positive screen
+#   and follow_up names the plan phrase (outpatient_results.follow_up_<name> in
+#   clinosim/locale/shared/narrative_phrases.yaml).
+# Units: Days: hold_followup_days. Counts: pending_lab_limit. Score values: PHQ-9 0-27, GAD-7 0-21, C-SSRS
+#   ideation severity 0-5, EPDS 0-30 (positive_from is in score points).
+# Source: modelling choice of this simulator. The cut-off of the EPDS screen differs by country and is set where
+#   the simulator records the result (the postpartum depression screen of the perinatal module).
+# Terms: General terms: docs/reference/glossary.md. Analyte = the substance a lab test measures. HbA1c = average
+#   blood sugar over about three months. LDL = the cholesterol fraction treated as a risk. eGFR = kidney
+#   filtration rate. Hb = hemoglobin. PT_INR = a blood clotting time used for warfarin. Screening score = a
+#   questionnaire result: PHQ-9 (depression), GAD-7 (anxiety), C-SSRS (Columbia Suicide Severity Rating
+#   Scale), EPDS (Edinburgh Postnatal Depression Scale). Safety hold = a drug withheld for a safety reason
+#   at an earlier visit. Assessment / Plan = parts of a SOAP note.
 #
-# prior_lab_analytes: canonical analytes whose latest result before the note
-#   (a lab of an earlier encounter of the patient, with its date) is cited when
-#   the visit has none of its own, instead of the stage stored on the problem
-#   list (which longitudinal/stage_refresh.py restates from the labs of the
-#   same record).
-# hold_followup_days: a drug held during an earlier encounter (a safety hold
-#   logged in `patient.safety_skip_log`, event type `hold`) is stated in the
-#   Plan of an outpatient visit within this many days of the hold: resumed on
-#   today's prescription, or still on hold (Issue #3250).
-# pending_lab_limit: at most this many tests are named in the "drawn today,
-#   results pending" sentence of a note authored before its labs were reported
-#   (Issue #3396); the rest are counted.
-# screening_scores: scores reported as "<name> <value>" in the Assessment.
-#   positive_from: a score at or above it is a positive screen, followed by the
-#   plan line `follow_up` (locale/shared/narrative_phrases.yaml
-#   outpatient_results.follow_up_<follow_up>). The simulator records the C-SSRS
-#   as the ideation severity 0-5 (observation/reference_data/lab_constants.yaml),
-#   so any value >= 1 is a positive screen.
-#   positive_by_flag: the positive screen is the result's flag H, set by the
-#   simulator from a cutoff that differs by country (the EPDS, Issue #3751:
-#   perinatal.yaml postpartum_depression_screen).
+# Notes:
+#   prior_lab_analytes: analytes whose latest earlier result (a lab of an earlier encounter of the patient,
+#   with its date) is quoted when the visit has none of its own, instead of the stage stored on the problem
+#   list (which the longitudinal stage refresh restates from the labs of the same record).
+#   hold_followup_days: a drug held during an earlier encounter (a safety hold logged in the patient's
+#   safety_skip_log, event type hold) is stated in the Plan of an outpatient visit within this many days of
+#   the hold: resumed on today's prescription, or still on hold (issue #3250). pending_lab_limit: at most
+#   this many tests are named in the "drawn today, results pending" sentence of a note written before its
+#   labs were reported (issue #3396); the rest are counted.
+#   screening_scores: scores reported as "<name> <value>" in the Assessment. positive_from: a score at or
+#   above it is a positive screen, followed by the plan line follow_up. The simulator records the C-SSRS as
+#   the ideation severity 0-5, so any value of 1 or more is positive. positive_by_flag: the positive screen
+#   is the result's flag H, set by the simulator from a cut-off that differs by country (EPDS, issue #3751).
+#   Issues #3231 and #3273 introduced the file.
+
 metadata:
   kind: reference
   name: outpatient_results
   source: clinosim
 
-prior_lab_analytes: [HbA1c, LDL, eGFR, Creatinine, Hb, PT_INR]
+prior_lab_analytes: [HbA1c, LDL, eGFR, Creatinine, Hb, PT_INR]  # canonical lab names, quoted from an earlier visit
 
-hold_followup_days: 90
+hold_followup_days: 90  # days after a drug hold during which the later Plan states its fate
 
-pending_lab_limit: 6
+pending_lab_limit: 6  # count of pending tests named
 
+# {} = reported only (the score has no positive cut-off here).
 screening_scores:
   PHQ-9: {}
   GAD-7: {}

@@ -1,43 +1,50 @@
-# Per-condition nursing content (nursing_diagnoses / care plan /
-# patient_education) for admission_nursing_assessment and
-# nursing_discharge_summary.
+# What it is: The nursing text for each condition: the nursing problems (nursing diagnoses), the care plan (goal and
+#   interventions), and the teaching topics for discharge, each in Japanese and English. There is one entry
+#   per simulated disease, one for newborns, a set of entries by diagnosis category for admissions without a
+#   disease file, and entries by chronic-condition code for the patient's long-term illnesses.
+# Affects: The nursing diagnosis and care plan of the admission nursing assessment, and the patient-education part
+#   of the nursing discharge summary, in both languages.
+# Read by: clinosim/modules/document/reference_data_loaders.py (load_nursing_content, which validates the
+#   structure) and the lookup in clinosim/modules/document/narrative/_narrative_utils.py
+#   (_lookup_nursing_content).
+# How to edit: Text edit only; give every text in both ja and en. Lists keep their order: the first nursing diagnosis
+#   is the main problem, and acute items are listed before chronic ones. See the Notes below for the lookup
+#   order and the fields of an entry. Do not copy text from NANDA-I or NIC (copyrighted); write generic
+#   labels in your own words and carry no thresholds.
+# Units: n/a (no numeric values).
+# Source: Generic nursing-diagnosis and nursing-intervention concepts paraphrased by this project; they carry no
+#   thresholds and no verbatim text of NANDA-I or NIC (both copyrighted). The Japanese plan classification
+#   (OP / TP / EP) is used only as a structure. The choice of content per disease is a modelling choice of
+#   this simulator.
+# Terms: General terms: docs/reference/glossary.md. Nursing diagnosis = a nursing problem the nurse plans care
+#   for (for example impaired gas exchange). Care plan = goal plus interventions. OP / TP / EP = observation
+#   plan, treatment (care) plan, education plan of the Japanese nursing-plan classification (観察計画 / ケア計画 /
+#   教育計画). Comorbidity = another long-term illness the patient also has. NANDA-I = the nursing diagnosis
+#   list of NANDA International; NIC = Nursing Interventions Classification. icd10_prefixes = the start of
+#   the diagnosis codes an entry covers; the longest match wins.
 #
-# Two lookup axes (narrative/_narrative_utils._lookup_nursing_content):
-#   1. `acute_disease.<disease_id>` - matched against
-#      ctx.disease_protocol.disease_id (the admission problem). One entry per
-#      simulated disease (Issue #3267): the admission problem is planned first.
-#   1b. `neonatal` - the entry of a patient in the neonatal period (Issue
-#      #3260), used instead of the disease / category entries.
-#   1c. `diagnosis_category.<key>` - for an admission without a disease
-#      protocol: the entry whose `icd10_prefixes` is the longest match of the
-#      admission diagnosis code (Issue #3267).
-#   2. `chronic_icd10.<code>` - matched against the patient's chronic-condition
-#      code prefix (comorbidities).
-#
-# Merge: acute items first, then chronic items, de-duplicated and capped.
-# When the disease has an acute entry, a chronic entry contributes only when
-# it carries `comorbidity: true` (a comorbidity whose monitoring is part of
-# any inpatient stay: glycemic control, fluid / weight, renal function). The
-# other chronic entries (BP control, respiratory) describe problems of their
-# own disease and would read as a problem of this admission (an AMI planned
-# for "risk for inadequate BP control", a urinary tract infection planned for
-# gas exchange). Without an acute entry every chronic entry applies.
-#
-# Entry fields (each a `ja` / `en` pair):
-#   nursing_diagnoses: the nursing problems; the first is the main problem.
-#   care_plan_detail: `goal` (one sentence) and the interventions of the
-#     Japanese nursing-plan classification - `observation` (OP), `care` (TP)
-#     and `education` (EP) lists. The flat `care_plan` list is the
-#     alternative for an entry without detail, and is derived from the three
-#     lists (in that order) when only the detail is given.
-#   patient_education: teaching topics for the discharge.
-#   smoking_education (optional): topics shown only to a current or former
-#     smoker (smoking_status other than "never"), so a never-smoker is not
-#     taught cessation.
-#
-# The labels are generic nursing-diagnosis / nursing-intervention concepts
-# paraphrased by the project; they carry no thresholds and no verbatim text of
-# NANDA-I or NIC (both copyrighted).
+# Notes:
+#   Two lookup axes (the lookup is in the narrative utilities):
+#   1. acute_disease.<disease_id> is matched against the disease of the admission (the admission problem).
+#   There is one entry per simulated disease (issue #3267), because the admission problem is planned first.
+#   1b. neonatal is the entry for a patient in the neonatal period (issue #3260), used instead of the
+#   disease and category entries. 1c. diagnosis_category.<key> is for an admission without a disease file:
+#   the entry whose icd10_prefixes is the longest match of the admission diagnosis code (issue #3267).
+#   2. chronic_icd10.<code> is matched against the code prefix of the patient's chronic conditions
+#   (comorbidities).
+#   Merge: acute items first, then chronic items, de-duplicated and capped. When the disease has an acute
+#   entry, a chronic entry contributes only when it carries comorbidity: true (a comorbidity whose
+#   monitoring is part of any inpatient stay: glycemic control, fluid and weight, renal function). The other
+#   chronic entries (blood-pressure control, respiratory) describe problems of their own disease and would
+#   read as a problem of this admission (a heart attack planned for "risk for inadequate BP control", a
+#   urinary tract infection planned for gas exchange). Without an acute entry every chronic entry applies.
+#   Entry fields (each a ja / en pair): nursing_diagnoses = the nursing problems, the first is the main
+#   problem; care_plan_detail = goal (one sentence) and the interventions of the Japanese nursing-plan
+#   classification, observation (OP), care (TP) and education (EP) lists; the flat care_plan list is the
+#   alternative for an entry without detail and is derived from the three lists (in that order) when only
+#   the detail is given; patient_education = teaching topics for the discharge; smoking_education (optional)
+#   = topics shown only to a current or former smoker (smoking_status other than "never"), so a never-smoker
+#   is not taught cessation.
 
 metadata:
   kind: reference

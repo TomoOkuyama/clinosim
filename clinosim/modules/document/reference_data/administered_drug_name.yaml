@@ -1,9 +1,21 @@
-# How an administered-drug label is read from an order string (Issue #3560).
+# What it is: A text-cleaning rule for the drug name shown on a medication line. A supportive order is stored as the
+#   text "<type>: <detail>", for example "antipyretic: Acetaminophen 500mg ..." or "IV_fluid: NS ...". This
+#   file lists the text fragments that are cut from the detail so that only the drug and its dose remain.
+# Affects: The drug names written in the generated nursing shift notes, the hospital-course part of discharge
+#   summaries and the outpatient notes whenever a given drug is named.
+# Read by: clinosim/modules/document/narrative/_drug_names.py, which also decides whether the first word is a
+#   category label or the drug itself by looking it up in the drug catalog.
+# How to edit: Text edit only. Each entry of order_detail_cuts is a regular expression (a text pattern) matched without
+#   regard to upper / lower case; the text from the match to its end is removed. The pattern must stay
+#   valid.
+# Units: n/a (no numeric values; the numbers in the example are part of order text).
+# Source: modelling choice of this simulator.
+# Terms: General terms: docs/reference/glossary.md. Order = a doctor's instruction to give a drug, do a test or
+#   care. UOP = urine output. NS = normal saline. Regular expression = a pattern for matching text.
 #
-# Supportive orders are stored as "<type>: <detail>". The type is a category
-# label for most ("antipyretic: Acetaminophen 500mg ...", "IV_fluid: NS ...")
-# and the drug itself for some ("lactulose: 30mL PO TID if encephalopathy");
-# the helper in narrative/_drug_names.py tells them apart over the drug catalog.
+# Notes:
+#   Example of the cut: the order text "NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h" becomes the fluid "NS
+#   150-200 mL/h", because the clause after the comma is a monitoring goal, not part of the drug and dose.
 
 metadata:
   kind: reference

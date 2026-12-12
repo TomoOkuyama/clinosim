@@ -1,55 +1,54 @@
-# Chronic-disease outpatient SOAP template registry (v9, 2026-08-17).
+# What it is: Ready-made Japanese note text (assessment and plan) for routine outpatient follow-up visits
+#   of long-term (chronic) illnesses such as high blood pressure, type 2 diabetes, high cholesterol,
+#   chronic kidney disease, chronic heart failure, coronary artery disease, COPD, asthma and
+#   reflux. There is one entry per illness, keyed by the first letters of its ICD-10 diagnosis code.
+# Affects: The "assessment" and "plan" paragraphs of Japanese outpatient notes written for a visit
+#   whose diagnosis is one of these illnesses. The measured values, medicines and next appointment
+#   in the same note are added by the program from the patient's record, not from this file.
+# Read by: clinosim/modules/document/narrative/template_generator.py (function _get_soap_template), through
+#   the shape check in clinosim/modules/document/reference_data_loaders.py.
+# How to edit: Text edit only. The key is the ICD-10 category (3 characters, for example I10). A section
+#   may be left out when the record cannot back it. Each text must be one line (a line break would
+#   reach the note in the middle of a sentence). State what was found or done, never an
+#   instruction to the reader, and never a number the program composes itself (a blood-pressure
+#   target or a return interval). Placeholders such as {chronic_labels}, {continue_meds} and
+#   {today_finding} are filled in when the note is written; an unknown placeholder is left as it is.
+#   See README.md in this directory for the file family.
+# Units: Numbers inside the Japanese sentences are clinical values: HbA1c in %, protein intake in
+#   g per kg body weight per day, salt in g per day, follow-up intervals in months or years.
+# Source: modelling choice of this simulator; the clinical values quoted inside the sentences (for
+#   example HbA1c target below 7.0 %, protein 0.6-0.8 g/kg/day, salt below 6 g/day) carry no citation
+#   in this file.
+# Terms: ICD-10 = International Classification of Diseases, 10th revision (diagnosis codes); SOAP =
+#   Subjective / Objective / Assessment / Plan, the layout of a visit note; I10 hypertension, E11
+#   type 2 diabetes, E78 dyslipidemia, N18 chronic kidney disease, I50 heart failure, I25
+#   chronic ischemic heart disease, J44 COPD (chronic obstructive pulmonary disease), J45 asthma,
+#   K21 GERD (gastro-esophageal reflux disease); HbA1c = average blood sugar over about 3 months;
+#   LDL = "bad" cholesterol; RAS inhibitor = ACE inhibitor / ARB blood-pressure medicine; PPI = acid
+#   suppressant; AST / ALT / CK = liver and muscle enzymes; Cr / eGFR = kidney function tests.
+#   More: docs/reference/glossary.md.
 #
-# Purpose: chronic conditions in this simulator are represented as ICD-10
-# codes on ``patient.chronic_conditions`` — they do NOT have per-disease
-# YAML files under ``modules/disease/reference_data/`` (which are only for
-# acute inpatient conditions). The v10 density audit found 132/375
-# outpatient encounters were chronic follow-ups ("血圧管理・処方薬の
-# 見直し", "脂質管理・スタチン療法のモニタリング" etc.) with no
-# matching encounter YAML or disease YAML, falling through to the raw
-# patient-state fallback engine.
-#
-# This registry closes the gap: template_generator's
-# ``_get_soap_template()`` consults this file after encounter_protocol
-# and disease_protocol lookups, keyed by the patient's primary chronic
-# ICD prefix. Each entry provides the same OutpatientSoapTemplate
-# shape (subjective_ja / objective_ja / assessment_ja / plan_ja) that
-# the encounter-side YAMLs use, so the downstream template engine
-# handles them uniformly.
-#
-# Design notes:
-#   - Content is a SEED — Template engine still composes CIF-derived
-#     content (vitals, labs, meds) as a wrapper. The seed provides
-#     disease-specific phrasing that would otherwise require LLM.
-#   - Placeholders , {chronic_labels}, {continue_meds},
-#     {today_finding} are substituted by the template engine at render
-#     time. Unknown placeholders are left in the text (defensive default).
-#   - Issue #3021: a seed states no number the engine composes itself —
-#     no BP target (the assessment states the patient's one target) and no
-#     return interval (the plan's follow-up line states the scheduled one).
-#   - Selection (Issue #3249): the entry of the visit's diagnosis code — the
-#     chronic condition the follow-up is for. A visit made for another
-#     reason (chemotherapy, post-discharge, screening, ...) uses
-#     ``visit_reason_soap.yaml`` instead.
-#   - Text records what was found or done, never an instruction to the
-#     reader (Issue #3251): no 「…を確認。」「…を聴取。」「…を評価。」「…評価要」.
-#   - Each text is one line (Issue #3248): a line break inside a value
-#     would reach the note in the middle of a sentence.
-#   - Additional chronic ICDs beyond the ones listed here fall through
-#     to the engine fallback (still adequate post-v9 P1b).
-#   - A seed asserts only what the record holds (Issue #3547). The record has
-#     no home blood-pressure or self-monitored glucose log, no symptom history
-#     and no examination findings for these visits, so a seed carries no
-#     「記録を持参」「訴えなし」「所見なし」「コントロール良好」 text. A section with
-#     nothing the record backs is omitted; the visit's vitals, labs and
-#     medications supply the rest.
+# History: This file was created in 2026-08 because about a third of the sampled outpatient visits
+#   (132 of 375) were chronic follow-ups with no matching visit or disease file and fell through to a
+#   generic fallback. The template generator looks here after the visit-protocol and disease-protocol
+#   lookups. The entry is chosen by the visit's diagnosis code, that is the chronic condition the
+#   follow-up is for (Issue #3249); a visit made for another reason (chemotherapy, after
+#   discharge, screening) uses visit_reason_soap.yaml instead. Chronic conditions not listed here
+#   use the program's generic fallback.
+# Notes: Each entry is only a seed: the program still adds the patient's own vitals, labs and medicines
+#   around it. A seed asserts only what the record holds (Issue #3547): the record has no home
+#   blood-pressure or self-monitored glucose log, no symptom history and no exam findings for these
+#   visits, so no seed says "records brought", "no complaints", "no findings" or "well controlled".
+#   A section with nothing the record backs is left out (Issue #3021 likewise: no seed states a
+#   number the program composes itself).
 
-# ── I10: Essential hypertension ───────────────────────────────────
 metadata:
   kind: reference
   name: chronic_soap_templates
   source: clinosim
 
+# Each entry has `assessment` and `plan` (and for COPD `no_interval_event`); `ja` is the Japanese text.
+# ── I10: Essential hypertension ───────────────────────────────────
 I10:
   assessment:
     ja: "本態性高血圧のフォローアップ。"
@@ -93,8 +92,8 @@ I25:
 
 # ── J44: COPD ─────────────────────────────────────────────────────
 J44:
-  # Stated only when no admission or emergency visit lies between the previous
-  # visit and this one (Issue #3407): the encounter record backs it.
+  # Written only when no hospital admission or emergency visit lies between the previous
+  # visit and this one, because only then does the encounter record back it (Issue #3407).
   no_interval_event:
     ja: "前回受診以降の増悪エピソードなし。"
   assessment:

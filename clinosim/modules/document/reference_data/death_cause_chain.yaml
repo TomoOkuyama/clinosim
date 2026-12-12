@@ -1,70 +1,80 @@
-# death_cause_chain.yaml — the cause-of-death sequence on the death
-# certificate (Issue #3255).
+# What it is: The rules for writing the "cause of death" lines of a death certificate for a patient who
+#   died in hospital. It lists which in-hospital complications can be named as the disease that
+#   directly caused the death (with their diagnosis code), which codes are only consequences of
+#   another disease, how the final stage of the illness is described, and which long-term
+#   conditions may be listed as contributing factors.
+# Affects: The cause-of-death section of generated death certificates and death summaries, in English
+#   and Japanese (the order of the cause lines, the diagnosis codes, and the phrase describing
+#   how the patient died).
+# Read by: clinosim/modules/document/reference_data_loaders.py (the shape check; a code that is not a
+#   registered diagnosis stops loading) and the death-certificate and death-summary builders of
+#   clinosim/modules/document/narrative/.
+# How to edit: Text edit only. Codes are the simulator's internal diagnosis codes (ICD-10-CM detail
+#   level; Japanese output folds them to WHO ICD-10 through locale/jp/code_mapping_diagnosis.yaml)
+#   and must be registered diagnoses. Complication names are lower-case. `null` means no code
+#   names the condition, so the certificate names it without a code. Mechanisms (arrhythmia,
+#   arrest), symptoms and minor events are deliberately absent: they are listed as in-hospital
+#   complications under contributing conditions. The order of terminal_mechanisms matters (the
+#   first entry whose prefix matches wins; R57.0 cardiogenic shock must come before the other R57
+#   and R65 codes).
+# Units: n/a (names, codes and ICD-10 category ranges only).
+# Source: CDC/NCHS Physicians' Handbook on Medical Certification of Death (2003 revision); Ministry of
+#   Health, Labour and Welfare (MHLW) death certificate manual, fiscal 2026 edition; CMS ICD-10-CM
+#   FY2027 tabular list; KDIGO 2012 AKI guideline. The detail is in the Notes below.
+# Terms: Part I of a certificate is the chain of causes leading to death, with the final disease on
+#   line (a) and the underlying cause on the lowest line; Part II (Japanese form: column II) lists other
+#   conditions that contributed but are not in the chain. ICD-10-CM = the US clinical modification of
+#   the diagnosis code list. KDIGO = Kidney Disease: Improving Global Outcomes; AKI = acute kidney
+#   injury; DIC = disseminated intravascular coagulation (widespread abnormal clotting);
+#   ARDS = acute respiratory distress syndrome; PE = pulmonary embolism (blood clot in the lung);
+#   NIV = non-invasive ventilation. More: docs/reference/glossary.md.
 #
-# Sources (read for this table):
-# - CDC/NCHS, Physicians' Handbook on Medical Certification of Death, 2003
-#   revision, pp. 12-14: Part I line (a) is "the final disease, injury, or
-#   complication directly causing the death", not a mechanism such as cardiac
-#   or respiratory arrest; the underlying cause ("the disease or injury that
-#   initiated the chain of events") goes on the lowest line used; an organ
-#   system failure listed as a cause always has its etiology on the line
-#   beneath it; "due to" written on one line is the same as an added line.
-#   Part II holds other significant conditions that contributed to death but
-#   did not result in the underlying cause; its worked cases (pp. 19-25) put
-#   diabetes, obesity, hypertension, hypercholesterolemia, congestive heart
-#   failure and cigarette smoking there.
-# - 厚生労働省「死亡診断書（死体検案書）記入マニュアル」令和8年度版 pp. 9-14:
-#   Ⅰ欄は（ア）直接死因、（イ）（ア）の原因 … の医学的因果関係の順; 疾患の
-#   終末期の状態としての心不全・呼吸不全は記入しないが、明らかな病態としての
-#   記入は問題ない; Ⅱ欄は直接には死因に関係しないがⅠ欄の傷病等の経過に
-#   影響を及ぼした傷病名 (例: 高血圧).
-# - ICD-10-CM FY2027 tabular, R65.2 Severe sepsis: "Code first underlying
-#   infection, such as: ... sepsis NOS (A41.9)"; "Use additional code to
-#   identify specific acute organ dysfunction, such as: acute kidney failure
-#   (N17.-), acute respiratory failure (J96.0-), ... disseminated
-#   intravascular coagulopathy [DIC] (D65)".
-#
-# immediate_cause_complications: the in-hospital complications
-#   (complications_occurred tokens, lower-case) that are a disease or
-#   complication directly causing death, with the internal diagnosis code
-#   (ICD-10-CM granularity; JP folds it to WHO ICD-10 through
-#   locale/jp/code_mapping_diagnosis.yaml). null = no code that names the
-#   condition (the certificate names it without a code). Complications that
-#   are mechanisms (arrhythmia, arrest), symptoms or minor events are absent:
-#   they are listed as in-hospital complications under contributing
-#   conditions.
-# sequel_codes: discharge diagnoses that describe a consequence of another
-#   disease (severe sepsis / septic shock). They are not the underlying cause;
-#   the admission diagnosis (the infection) is, and the sequel code sits
-#   between it and the immediate cause.
-# terminal_mechanisms: the terminal-course phrase of the death summary
-#   (Issue #3470) is taken from the immediate cause of the same chain, not
-#   from the last vitals: the first entry whose `prefixes` start the immediate
-#   cause's internal ICD code names the mechanism (`phrase` is the suffix of
-#   `dds_terminal_course.phrase_<phrase>` in locale/shared/narrative_phrases.yaml).
-#   Order matters (R57.0 cardiogenic shock before the other R57 / R65 codes).
-#   An immediate cause with no entry (a cancer, a stroke, a complication
-#   without a code) names no mechanism: the phrase follows the disease
-#   pattern. The mapping groups codes by the organ system the code names, as
-#   the ICD-10-CM chapters do; it asserts nothing the code does not.
-# onset_from_lab_complications: complications defined by a lab criterion
-#   (here KDIGO AKI, notable_labs.yaml `aki`: creatinine up >= 0.3 mg/dL within
-#   48 h or to >= 1.5 x baseline). Their onset for the time-to-death phrase is
-#   the first creatinine of the stay that meets the criterion against the
-#   baseline (the patient's latest earlier result, else the stay's own earlier
-#   values) when that is earlier than the complication event; KDIGO 2012
-#   Recommendation 2.1.1 defines AKI by that rise, not by the date the event
-#   was logged.
-# contributing_categories: ICD-10 3-character categories (or ranges of them)
-#   of chronic conditions that can contribute to death (Part II / Ⅱ欄).
-#   Other chronic conditions (cataract, osteoarthritis, GERD, ...) are not
-#   listed.
+# Notes: What each table does.
+#   immediate_cause_complications: the in-hospital complications (the names recorded as
+#   complications that occurred) that are a disease or complication directly causing death, with
+#   the internal diagnosis code.
+#   sequel_codes: discharge diagnoses that describe a consequence of another disease (severe sepsis,
+#   septic shock). They are not the underlying cause; the admission diagnosis (the infection) is,
+#   and the sequel code sits between it and the immediate cause.
+#   terminal_mechanisms: the phrase for the final course in the death summary is taken from the
+#   immediate cause of the same chain, not from the last vital signs (Issue #3470): the first entry
+#   whose `prefixes` start the immediate cause's code names the mechanism; `phrase` is the suffix of
+#   the key dds_terminal_course.phrase_<phrase> in locale/shared/narrative_phrases.yaml. An immediate
+#   cause with no entry (a cancer, a stroke, a complication without a code) names no mechanism and
+#   the phrase follows the disease pattern. Codes are grouped by the organ system the code names,
+#   as the ICD-10-CM chapters do; the mapping asserts nothing the code does not.
+#   onset_from_lab_complications: complications defined by a lab criterion (here AKI: creatinine up
+#   by at least 0.3 mg/dL within 48 hours, or to at least 1.5 times the baseline). Their onset for
+#   the time-to-death phrase is the first creatinine of the stay that meets the criterion against
+#   the baseline (the patient's latest earlier result, else the stay's own earlier values), when
+#   that is earlier than the complication event, because KDIGO 2012 Recommendation 2.1.1 defines
+#   AKI by that rise and not by the date the event was logged.
+#   contributing_categories: ICD-10 3-character categories (or ranges of them) of chronic
+#   conditions that can be listed as contributing to death (Part II). Other chronic conditions
+#   (cataract, osteoarthritis, GERD, ...) are not listed.
+#   Sources as read when the table was written (Issue #3255): the CDC/NCHS handbook, pp. 12-14, says
+#   Part I line (a) is "the final disease, injury, or complication directly causing the death", not a
+#   mechanism such as cardiac or respiratory arrest; the underlying cause ("the disease or injury
+#   that initiated the chain of events") goes on the lowest line used; an organ system failure
+#   listed as a cause always has its etiology on the line beneath it; "due to" written on one line
+#   is the same as an added line. Part II holds other significant conditions that contributed to
+#   death but did not result in the underlying cause; its worked cases (pp. 19-25) put diabetes,
+#   obesity, hypertension, hypercholesterolemia, congestive heart failure and cigarette smoking
+#   there. The MHLW manual, pp. 9-14: column I runs (ア) direct cause, (イ) its cause and so on in
+#   medical causal order; heart failure or respiratory failure as the terminal state of a disease
+#   is not entered, but entering them as a clear pathological condition is acceptable; column II
+#   holds conditions that do not directly cause death but affected the course of the column I
+#   conditions (example: hypertension). ICD-10-CM FY2027, R65.2 Severe sepsis: "Code first
+#   underlying infection, such as: ... sepsis NOS (A41.9)"; "Use additional code to identify
+#   specific acute organ dysfunction, such as: acute kidney failure (N17.-), acute respiratory
+#   failure (J96.0-), ... disseminated intravascular coagulopathy [DIC] (D65)".
 
 metadata:
   kind: reference
   name: death_cause_chain
   source: "CDC/NCHS Physicians' Handbook on Medical Certification of Death (2003); MHLW 死亡診断書（死体検案書）記入マニュアル 令和8年度版; CMS ICD-10-CM FY2027 tabular"
 
+# Complication name -> internal diagnosis code of the disease that directly caused death.
 immediate_cause_complications:
   acute_heart_failure: I50.9
   acute_kidney_injury: N17.9
@@ -87,6 +97,7 @@ immediate_cause_complications:
   respiratory_failure_requiring_niv: J96.00
   sepsis: A41.9
 
+# Order matters: the first entry whose code prefix matches the immediate cause wins.
 terminal_mechanisms:
   - {prefixes: [R57.0, I50, I21, I22], phrase: cardiac}
   - {prefixes: [A40, A41, R65, R57], phrase: septic}
@@ -97,12 +108,15 @@ terminal_mechanisms:
   - {prefixes: [G93], phrase: neurological}
   - {prefixes: [D65], phrase: coagulopathy}
 
+# Complications whose onset is dated from the lab criterion (see Notes).
 onset_from_lab_complications: [aki, acute_kidney_injury]
 
+# Codes that are consequences of another disease (severe sepsis without / with shock).
 sequel_codes:
   - R65.20
   - R65.21
 
+# Chronic conditions that may be listed as contributing, by ICD-10 category range (Part II).
 contributing_categories:
   cardiovascular: [I10-I15, I20-I25, I27, I34-I37, I42, I48, I50, I60-I69, I70]
   renal: [N18-N19]

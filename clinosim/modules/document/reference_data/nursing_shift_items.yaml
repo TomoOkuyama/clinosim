@@ -1,30 +1,45 @@
-# The nursing items of a shift note beyond its fixed lines (Issue #3478, child
-# of #3476). Read by narrative/_nursing_shift_items.py::nursing_shift_items_config
-# and applied by narrative/renderers/nursing_shift_note.py: each item is
-# written only when the record of the shift shows it, in this order, after the
-# status and medication lines and before the fall-risk item (the last of the list). The phrases of an
-# item are the ``nursing_shift_items.<id>`` block of
-# locale/shared/narrative_phrases.yaml (ja and en).
+# What it is: The list of optional nursing items a nursing shift note adds after its fixed lines, each with the rule
+#   that decides when it is written, plus the score bands, device list and wording tables those items use.
+#   An item is written only when the record of the shift shows it (a fever, a low oxygen reading, a
+#   pressure-injury risk score and so on).
+# Affects: The nursing shift notes (three per hospital day) of inpatients: which observations are mentioned (pain,
+#   fever, desaturation, consciousness, early-warning score, doses not given, intake and output, devices,
+#   meals, skin, mobility, wound site, postpartum and newborn care, fall risk) and in which order.
+# Read by: clinosim/modules/document/narrative/_nursing_shift_items.py (nursing_shift_items_config) loads this
+#   file; clinosim/modules/document/narrative/renderers/nursing_shift_note.py applies it. The phrases of
+#   each item are the nursing_shift_items.<id> block of clinosim/locale/shared/narrative_phrases.yaml
+#   (Japanese and English).
+# How to edit: Text edit only. The order of items is the order in the note and must be kept deliberate; item ids must
+#   be unique and each id is also the name of a function in _nursing_shift_items.py, so a new item needs
+#   code as well as a row here. Band lists are written [lowest total of the band, band name], highest band
+#   first.
+# Units: Scale totals: Barthel Index 0-100 points, Braden scale 6-23 points (the band lists give the lowest total
+#   of each band). Days: max_days of site_observation counts from the day of the procedure (day 0). Item
+#   scores: Barthel items 0-5-10 (mobility 0-5-10-15).
+# Source: modelling choice of this simulator. The band boundaries and the observation days are choices for the
+#   notes, not guideline values; the thresholds for fever, SpO2 and NEWS2 are taken from the files named in
+#   the Notes below.
+# Terms: General terms: docs/reference/glossary.md. MAR = medication administration record. NEWS2 = National
+#   Early Warning Score 2. AVPU = Alert, Voice, Pain, Unresponsive (consciousness scale). Barthel Index =
+#   score of independence in daily activities (higher is more independent). Braden scale = pressure-injury
+#   risk score (lower is higher risk). Morse = a fall-risk scale. ADL = activities of daily living. NRS =
+#   numeric rating scale for pain, 0 to 10. CVC = central venous catheter. facts_used = the list of record
+#   facts a note says it used. Neonate = a newborn in the first 28 days.
 #
-#   id:        the item (a function of the same name in _nursing_shift_items.py)
-#   source:    the CIF field(s) the item reads (documentation; the function is
-#              the reader)
-#   rule:      when the item is written
-#   fact:      the facts_used tag the item adds (allowed prefix ``ctx.``)
-#   skip_neonate: the item is not written for a patient in the neonatal period
-#              (no self-reported pain score for a newborn)
-#   only_neonate: the item is written only for a patient in the neonatal period
-#              (the newborn set replaces the adult assessments; default false)
-#   only_postpartum: the item is written only for a delivery stay (default false)
-#
-# Thresholds are not repeated here: fever is the ``fever`` finding of
-# observation/reference_data/clinical_findings.yaml, the SpO2 floor is the
-# finding ``limits.spo2`` of progress_exam.yaml names (a COPD patient's own
-# floor replacing it), the NEWS2 urgent-response level is
-# observation/reference_data scores ``news2``.
-# Nothing is written for a reading the shift does not have; no response to an
-# abnormal vital is stated beyond what the record shows (a dose on the MAR, the
-# oxygen of a reading).
+# Notes:
+#   Each entry of items has: id (the item; a function of the same name); source (the record fields the item
+#   reads, for documentation); rule (when the item is written); fact (the facts_used tag the item adds,
+#   prefix ctx.); skip_neonate (the item is not written for a newborn, which has no self-reported pain
+#   score); only_neonate (written only for a newborn, where the newborn set replaces the adult assessments;
+#   default false); only_postpartum (written only for a delivery stay; default false).
+#   Each item is written only when the record of the shift shows it, in the listed order, after the status
+#   and medication lines and before the fall-risk item (the last of the list) (issue #3478). Thresholds are
+#   not repeated here: fever is the fever finding of
+#   clinosim/modules/observation/reference_data/clinical_findings.yaml; the SpO2 floor is the finding limit
+#   named in progress_exam.yaml (a COPD patient's own floor replaces it); the NEWS2 urgent-response level is
+#   the news2 score in clinosim/modules/observation/reference_data. Nothing is written for a reading the
+#   shift does not have, and no response to an abnormal vital sign is stated beyond what the record shows (a
+#   dose on the MAR, the oxygen of a reading).
 
 metadata:
   kind: reference
