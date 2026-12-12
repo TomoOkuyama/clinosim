@@ -108,3 +108,11 @@ def disease_icd_codes(disease_id: str) -> frozenset[str]:
     codes = {str(icd.get("primary") or "")}
     codes.update(str(v.get("code") or "") for v in icd.get("variants") or [])
     return frozenset(c.upper() for c in codes if c)
+
+
+def has_ground_truth_disease(rec: dict, disease_id: str) -> bool:
+    """Whether the generator's own ground truth names ``disease_id`` for the
+    record: ``condition_event.ground_truth_diseases`` is the list of disease
+    ids the CIF writes (a ``mixed`` event lists both; Issue #4806)."""
+    ce = rec.get("condition_event") or {}
+    return disease_id.lower() in {str(d).lower() for d in ce.get("ground_truth_diseases") or []}

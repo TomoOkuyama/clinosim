@@ -11,6 +11,7 @@ from clinosim.benchmarks.harness import (
     LabelRow,
     compute_auroc,
     disease_icd_codes,
+    has_ground_truth_disease,
 )
 
 
@@ -30,11 +31,10 @@ def _iter_structural_records(cif_dir: Path):
 def _is_sepsis_encounter(rec: dict) -> bool:
     """Sepsis primary diagnosis の encounter か判定。
 
-    condition_event.disease_id か admission_diagnosis_code (sepsis 疾患 YAML の
-    icd_codes に含まれる code) を見る。
+    condition_event.ground_truth_diseases (生成器自身の正解) か
+    admission_diagnosis_code (sepsis 疾患 YAML の icd_codes に含まれる code) を見る。
     """
-    ce = rec.get("condition_event", {}) or {}
-    if str(ce.get("disease_id", "")).lower() == "sepsis":
+    if has_ground_truth_disease(rec, "sepsis"):
         return True
     dx = rec.get("clinical_diagnosis", {}) or {}
     code = str(dx.get("admission_diagnosis_code", "")).upper()
@@ -58,7 +58,7 @@ def _first_window_lactate(rec: dict) -> float | None:
 def extract_sepsis_labels(cif_dir: str | Path) -> list[LabelRow]:
     """CIF から sepsis 判定 label 集合を抽出。
 
-    ``label=1`` = sepsis 診断あり(``condition_event.disease_id=="sepsis"`` or
+    ``label=1`` = sepsis 診断あり(``"sepsis" in condition_event.ground_truth_diseases`` or
     ICD A41/R65.2)。context には ``first_window_lactate`` を格納し、
     lactate baseline のスコアリングに用いる。
     """
