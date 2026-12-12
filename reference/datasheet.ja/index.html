@@ -2980,7 +2980,7 @@
 
 <h1 id="clinosim-データセットプリセットのデータシート">clinosim データセットプリセットのデータシート<a class="headerlink" href="#clinosim-データセットプリセットのデータシート" title="Permanent link">&para;</a></h1>
 <p><code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、<code>jp-1000</code> の 4 つの名前付きプリセットのデータシートです。データシートの流れに沿って、動機、構成、収集過程、前処理、用途、既知の限界、配布、保守の順に書いています。4 つの<a href="../datasets.ja/">データセットカード</a>が共有し、各カードはそのプリセット固有の事柄を足します。安全な使い方は<a href="../using-the-data.ja/">データを使うときの手引き</a>、何に対して確認されているかは<a href="../validation-and-limitations.ja/">検証と限界</a>を読んでください。</p>
-<p>以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット <code>1f738008</code>) で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドと、v0.7.5 のリリース成果物から取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わるので、リリースごとに専用の tarball が公開されます。使うバージョンで数え直してください。各 tarball には、そのための <code>summary/cohort-summary.json</code> が入っています。</p>
+<p>以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット <code>1f738008</code>。<code>us-100</code> と <code>jp-100</code> の列と <code>us-100</code> のファイル一覧はコミット <code>cd285a257</code> で数え直しました) で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドと、v0.7.5 のリリース成果物から取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わるので、リリースごとに専用の tarball が公開されます。使うバージョンで数え直してください。各 tarball には、そのための <code>summary/cohort-summary.json</code> が入っています。</p>
 <h2 id="動機">動機<a class="headerlink" href="#動機" title="Permanent link">&para;</a></h2>
 <p><strong>なぜ作られたか。</strong> 実患者データを使わずに、ソフトウェアやモデルを現実的なデータで動かせるようにするためです。clinosim は仮想の人口を前進シミュレーションして合成の病院記録を生成します。各患者は隠れた生理状態を持ち、検査・バイタル・投薬・診断はその状態から導かれます。プロジェクトが挙げる主な用途は、医療 AI・ML の学習・テストデータ、EHR システムのテストと QA、臨床研究の手法開発、教育用の症例データです (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md">README</a>)。プリセットは、その出力から切り出した小さく、名前が付いた、再現可能な断片です。</p>
 <p><strong>誰が作ったか。</strong> clinosim は独立した個人プロジェクトで、MIT ライセンスで公開されており、特定の企業・組織の公式製品ではありません (<a href="../../index.ja/">ホーム</a>の免責を参照)。メンテナとコントリビュータはリポジトリに記載されています。</p>
@@ -2989,19 +2989,20 @@
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>us-100/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── cif/                      hospital.json, metadata.json, structural/patients/*.json,
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│                             narratives/{current_version.txt, template/}
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── fhir_r4/                  manifest.json、_generator_metadata.json と 27 個の NDJSON:
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│                             AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition,
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│                             Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference,
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│                             Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization,
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│                             Location, MedicationAdministration, MedicationRequest, Observation,
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│                             Organization, Patient, Practitioner, PractitionerRole, Procedure,
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│                             RelatedPerson, ServiceRequest, Specimen
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>├── summary/cohort-summary.json
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>├── catalog/codes-used.ndjson
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>├── _cache_manifest.json
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>└── simulator.log
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── fhir_r4/                  manifest.json、_generator_metadata.json と 31 個の NDJSON:
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│                             AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition,
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│                             Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport,
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│                             DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal,
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│                             ImagingStudy, Immunization, Location, MedicationAdministration,
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│                             MedicationDispense, MedicationRequest, Observation, Organization,
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│                             Patient, Practitioner, PractitionerRole, Procedure, Provenance,
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│                             RelatedPerson, ServiceRequest, Specimen
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>├── summary/cohort-summary.json
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>├── catalog/codes-used.ndjson
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>├── _cache_manifest.json
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>└── simulator.log
 </span></code></pre></div>
-<p><code>jp-100</code>、<code>jp-1000</code>、<code>us-1000</code> も同じ構成です。<code>MedicationStatement.ndjson</code> は、コホートにそのリソースがあるときだけ現れます (2 つの 1000 人ビルドにはあります)。NDJSON の組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。</p>
+<p><code>jp-100</code>、<code>jp-1000</code>、<code>us-1000</code> も同じ構成です。ただし JP のプリセットには <code>CarePlan</code>、<code>Goal</code>、<code>MedicationDispense</code>、<code>Provenance</code> のファイルがありません (US のビルドは書き出します。<code>jp-100</code> の確認では JP のビルドは書き出しませんでした)。<code>MedicationStatement.ndjson</code> は、コホートにそのリソースがあるときだけ現れます (2 つの 1000 人ビルドにはあります)。NDJSON の組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。</p>
 <p><strong>インスタンスはいくつか。</strong> プリセット名は人口 (サンプルされる診療圏の大きさ) を表します。出力に入るのは期間内に 1 件でもレコードがある人だけなので、患者数はそれより少なくなります。</p>
 <table>
 <thead>
@@ -3073,13 +3074,13 @@
 <tr>
 <td>FHIR <code>Condition</code></td>
 <td style="text-align: right;">191</td>
-<td style="text-align: right;">163</td>
+<td style="text-align: right;">160</td>
 <td style="text-align: right;">2,090</td>
 <td style="text-align: right;">2,152</td>
 </tr>
 <tr>
 <td>FHIR <code>Observation</code></td>
-<td style="text-align: right;">1,880</td>
+<td style="text-align: right;">1,941</td>
 <td style="text-align: right;">2,464</td>
 <td style="text-align: right;">40,920</td>
 <td style="text-align: right;">62,963</td>

@@ -3135,7 +3135,7 @@
 
 <h1 id="datasheet-for-the-clinosim-dataset-presets">Datasheet for the clinosim dataset presets<a class="headerlink" href="#datasheet-for-the-clinosim-dataset-presets" title="Permanent link">&para;</a></h1>
 <p>This is the datasheet of the four named presets <code>us-100</code>, <code>us-1000</code>, <code>jp-100</code> and <code>jp-1000</code>. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four <a href="../datasets/">dataset cards</a>; a card adds what is specific to its preset. For how to use the data safely, read <a href="../using-the-data/">Using the data</a>; for what it is checked against, read <a href="../validation-and-limitations/">Validation and limitations</a>.</p>
-<p>The figures below come from builds of the four presets made with <code>clinosim dataset build</code> from the development tree after release v0.7.5 (commit <code>1f738008</code>), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds <code>summary/cohort-summary.json</code> for that purpose.</p>
+<p>The figures below come from builds of the four presets made with <code>clinosim dataset build</code> from the development tree after release v0.7.5 (commit <code>1f738008</code>; the <code>us-100</code> and <code>jp-100</code> columns and the <code>us-100</code> file list were re-counted at commit <code>cd285a257</code>), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds <code>summary/cohort-summary.json</code> for that purpose.</p>
 <h2 id="motivation">Motivation<a class="headerlink" href="#motivation" title="Permanent link">&para;</a></h2>
 <p><strong>Why was the dataset created?</strong> To give software and models something realistic to run on without real patient data. clinosim generates synthetic hospital records by forward simulation of a virtual population: each patient carries a hidden physiological state, and labs, vitals, medications and diagnoses are derived from it. The primary uses named by the project are training and testing data for medical AI and ML, EHR system testing and QA, clinical-research method development and educational case data (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md">README</a>). The presets are the small, named, reproducible slices of the generator's output.</p>
 <p><strong>Who created it?</strong> clinosim is an independent personal project, released under the MIT License, and is not an official product of any company or organisation (see the disclaimer on the <a href="../../">home page</a>). The maintainer and contributors are listed in the repository.</p>
@@ -3144,19 +3144,20 @@
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>us-100/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── cif/                      hospital.json, metadata.json, structural/patients/*.json,
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│                             narratives/{current_version.txt, template/}
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── fhir_r4/                  manifest.json, _generator_metadata.json and 27 NDJSON files:
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│                             AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition,
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│                             Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference,
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│                             Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization,
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│                             Location, MedicationAdministration, MedicationRequest, Observation,
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│                             Organization, Patient, Practitioner, PractitionerRole, Procedure,
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│                             RelatedPerson, ServiceRequest, Specimen
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>├── summary/cohort-summary.json
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>├── catalog/codes-used.ndjson
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>├── _cache_manifest.json
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>└── simulator.log
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── fhir_r4/                  manifest.json, _generator_metadata.json and 31 NDJSON files:
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│                             AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition,
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│                             Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport,
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│                             DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal,
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│                             ImagingStudy, Immunization, Location, MedicationAdministration,
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│                             MedicationDispense, MedicationRequest, Observation, Organization,
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│                             Patient, Practitioner, PractitionerRole, Procedure, Provenance,
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│                             RelatedPerson, ServiceRequest, Specimen
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>├── summary/cohort-summary.json
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>├── catalog/codes-used.ndjson
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>├── _cache_manifest.json
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>└── simulator.log
 </span></code></pre></div>
-<p><code>jp-100</code>, <code>jp-1000</code> and <code>us-1000</code> have the same layout. <code>MedicationStatement.ndjson</code> appears when the cohort contains such a resource (the two 1000-patient builds do); the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.</p>
+<p><code>jp-100</code>, <code>jp-1000</code> and <code>us-1000</code> have the same layout, except that the JP presets have no <code>CarePlan</code>, <code>Goal</code>, <code>MedicationDispense</code> or <code>Provenance</code> file (the US build writes them; the JP build did not in the <code>jp-100</code> check). <code>MedicationStatement.ndjson</code> appears when the cohort contains such a resource (the two 1000-patient builds do); the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.</p>
 <p><strong>How many instances are there?</strong> The preset names state the population (the size of the sampled catchment). The output holds the persons with at least one record in the window, so the patient counts are lower:</p>
 <table>
 <thead>
@@ -3228,13 +3229,13 @@
 <tr>
 <td>FHIR <code>Condition</code></td>
 <td style="text-align: right;">191</td>
-<td style="text-align: right;">163</td>
+<td style="text-align: right;">160</td>
 <td style="text-align: right;">2,090</td>
 <td style="text-align: right;">2,152</td>
 </tr>
 <tr>
 <td>FHIR <code>Observation</code></td>
-<td style="text-align: right;">1,880</td>
+<td style="text-align: right;">1,941</td>
 <td style="text-align: right;">2,464</td>
 <td style="text-align: right;">40,920</td>
 <td style="text-align: right;">62,963</td>
