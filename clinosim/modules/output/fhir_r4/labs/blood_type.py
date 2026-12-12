@@ -379,9 +379,10 @@ def _bb_blood_type(ctx: BundleContext) -> list[dict]:
         resources.append(o)
 
     # Issue #2587: the patient's known blood group is a typing on record, not
-    # a result of this stay — no laboratory category or lab-result profile.
+    # a result of this stay — no lab-result profile claim. Issue #4826: it is
+    # still a laboratory observation (LOINC 883-9 / 10331-7), so it keeps the
+    # laboratory category that US Core observation-lab requires.
     for o in resources:
-        o.pop("category", None)
         o.pop("meta", None)
         o["note"] = [{"text": t("fhir_obs_text.blood_type_from_history", lang)}]
     # A stay that orders a type and screen reports its own typing on that order.

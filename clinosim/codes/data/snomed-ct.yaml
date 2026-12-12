@@ -39,7 +39,7 @@ codes:
     en: Laboratory procedure
     ja: 臨床検査
   '363679005':
-    en: Imaging procedure
+    en: Imaging
     ja: 画像診断
 
   # === Performer function (role) ===

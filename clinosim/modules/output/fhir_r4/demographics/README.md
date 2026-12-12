@@ -85,7 +85,7 @@ from clinosim.modules.output.fhir_r4.demographics.related_person import (
 )
 from clinosim.modules.output.fhir_r4.demographics.practitioner import (
     _build_practitioner,                # (staff_id, roster_map, country) -> Practitioner dict
-    _build_practitioner_role,           # (staff_id, roster_map, country) -> PractitionerRole dict
+    _build_practitioner_role,           # (staff_id, roster_map, country) -> PractitionerRole dict (telecom = the staff work phone / e-mail, constraint pd-1; Issue #4826)
 )
 from clinosim.modules.output.fhir_r4.demographics.family_history import (
     _bb_family_history,                 # bundle-builder (ctx: BundleContext) -> [FamilyMemberHistory, ...]
