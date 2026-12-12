@@ -1,3 +1,18 @@
+# What it is: The list of roles a person or organization can play in a "provenance" record, which says
+#   who wrote a piece of the medical record and who sent it on. Each role has a code and its English and
+#   Japanese name.
+# Affects: The role shown for each participant (author, transmitter) in the US FHIR Provenance output.
+# Read by: clinosim/codes/loader.py (code-system registry), used by the FHIR Provenance builder.
+# How to edit: Text edit only. Add a code only if it exists in the HL7 code system named under
+#   metadata.uri; keep the English name exactly as HL7 publishes it.
+# Units: n/a
+# Source: HL7 Terminology (THO) provenance-participant-type, version 2.0.0; English displays looked up on
+#   tx.fhir.org on 2026-12-12.
+# Terms: Provenance = a record of who created or changed a piece of data, when, and on whose behalf.
+#   Author = the person who wrote the record. Transmitter = the organization that sent the record on.
+#   More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # HL7 FHIR provenance-participant-type — Provenance.agent.type. English displays
 # verified on tx.fhir.org $lookup (THO, version 2.0.0, read 2026-12-12).
 metadata:

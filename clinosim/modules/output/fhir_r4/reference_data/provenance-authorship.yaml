@@ -1,4 +1,21 @@
-# Where each FHIR resource type records who authored it and when (Issue #4828).
+# What it is: For each kind of medical record (allergy, lab result, prescription and so on), where in
+#   the record the simulator finds the clinician who wrote it and the time it was written.
+# Affects: The US FHIR Provenance output: which records get a provenance entry, who is named as author,
+#   and the recorded time. Other output and the CIF are not affected.
+# Read by: clinosim/modules/output/fhir_r4/provenance/ (the Provenance builder), checked at load.
+# How to edit: Text edit only. Paths are field names in the FHIR resource, joined by dots; order matters
+#   (the first match wins). Add a resource type only if its records name a Practitioner author.
+# Units: n/a
+# Source: US Core 9.0.0 us-core-provenance profile and the USCDI v6 Provenance data class (author, author
+#   role, author time stamp, author organization); the list of types is a modelling choice of this
+#   simulator.
+# Terms: Provenance = a record of who created a piece of data and when. Practitioner = a clinician
+#   (doctor, nurse). Encounter = one visit or hospital stay. US Core = the US national FHIR profile set.
+#   More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
+# Where each FHIR resource type records who authored it and when (added with the US Core Provenance
+# output, Issue #4828).
 #
 # Read by `fhir_r4/provenance/` to build one US Core Provenance per authoring
 # act. For every resource type:
