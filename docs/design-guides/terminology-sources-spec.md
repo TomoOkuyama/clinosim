@@ -46,6 +46,7 @@ A **source**:
 | `snapshots` | snapshots it feeds: `file`, optional `edition_text` (text the snapshot's `metadata` must contain; omitted = `edition`) |
 | `packages` | for a fetched source, each package or artifact: `id`, `version`, `url`, `sha256`, `role`, `required_files` (files the loader reads from it), `alias_id` / `alias_version` (the id and version the validator expands it under), `mirrors` (another URL serving the same version with different bytes: `url`, `sha256`, `note`), `env_dir_var` (the environment variable a loader reads as an explicit directory of this package's files, §4), `validator` (`ig` = passed to the FHIR validator as `-ig`; `dependency` = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b) |
 | `refresh_script` | the script that refreshes the bundled extract, if one exists |
+| `update_check` | how to find the newest published edition (§4c): `kind` (`fhir-package-registry`, `url-regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `note`; omitted = the source was not examined |
 | `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_on`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
 | `attribution` | the attribution text the owner asks for, where known; NOTICE carries it |
 | `notes` | anything a maintainer needs (a deviation, a decision) |
@@ -71,6 +72,8 @@ The package id and version come from the manifest. Each package is resolved on i
 - `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]`: downloads each package URL (then its `mirrors`), checks the SHA256 of that URL, extracts a `.tgz` safely (absolute paths, `..`, links and special files are rejected), checks that `package/package.json` carries the pinned `version` and that every `required_files` entry exists, and moves the result into `<cache>/<package id>#<version>/` atomically; a failed fetch leaves nothing in the cache. A `.jar` artifact is stored as the file. A package already present and verified (a `.clinosim-package.json` marker with a known SHA256) is skipped; `--force` downloads again. `--country` selects the `fetched-package` sources of that country and, of their packages, those that list `required_files` (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need `--with-validation`. A source of every country (`*`, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails.
 - `import SOURCE_ID PATH`: copies a file or directory into `<cache>/<source id>#<edition>/` for a `user-imported` source. The manifest lists no `user-imported` source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.
 
+- `update --check [--country XX] [--json] [--fail-on-newer] [--timeout SECONDS]`: reports newer published editions (§4c).
+
 ## 4b. The FHIR validator and CI
 
 The validation workflows (`jp-validate.yml`, `us-validate.yml`) and `scripts/validate_jp.sh` / `scripts/validate_us.sh` take the validator jar and the IG packages from the cache, never from a URL of their own:
@@ -80,6 +83,19 @@ The validation workflows (`jp-validate.yml`, `us-validate.yml`) and `scripts/val
 - Every workflow that needs a package calls the composite action `.github/actions/fetch-terminology`, which runs `clinosim terminology fetch` and caches the default cache directory with `actions/cache`, keyed on the hash of `clinosim/codes/sources.yaml`. The gate, `release.yml` and `nightly.yml` use `--country jp`; the validation workflows `--with-validation`. No workflow or script holds a package URL or SHA256 (§8). The `CLINOSIM_JP_CLINS_PKG_DIR` variable is no longer set in CI: the loader finds each package in the cache.
 - `release.yml` builds the JP presets and the JP code catalog with the packages (no legacy fallback) and runs `clinosim eval --strict --only-axes jp_clins_lab_compliance` on each JP preset; the release fails when the axis fails.
 - The unit and integration test harnesses keep `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` (`tests/integration/conftest.py`), the record-invariants job runs JP with `--allow-legacy`: they check structure, times and counts that the lab coding does not change, and a package fetch per shard would cost network time on every PR. Nothing that ships data uses the escape hatch.
+
+## 4c. Checking for newer editions
+
+`clinosim terminology update --check` (`clinosim/codes/update_check.py`, standard library only) compares each source's `edition` with the newest edition its owner publishes, using the source's `update_check` field. Nothing is downloaded into the cache and nothing is changed.
+
+- `kind: fhir-package-registry`: `GET <registry_url>/<package_id>` (default registry `https://packages.fhir.org`); the JSON `versions` object lists every published version. The newest stable version wins (a `-ballot` or other `-suffix` version counts only when no stable one exists).
+- `kind: url-regex`: `GET url`; every match of `pattern` (exactly one capture group) is an edition and the newest under `scheme` wins.
+- `kind: none`: the owner publishes no stable machine-readable listing; `note` records what was tried and when. A source with no `update_check` at all was not examined. Both print `unknown`.
+- `scheme`: `semver` (numeric `major.minor.patch`; a release sorts after its pre-releases), `date` (ISO `2026-10-28`; `date_format` is the `strptime` format when the listing writes it differently, e.g. `%d-%b-%Y`), `year` (the first four digits: `FY2027` and `2027` compare equal).
+- Output: a table `source / current / latest / status`, or `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`). `status` is `up-to-date`, `newer available` or `unknown` with a `reason`. A network failure, a non-JSON answer, a listing that names no edition or an edition that does not fit the scheme makes that source `unknown`; the other sources are still checked. One request per source, no retry, a 10 s default timeout, `User-Agent: clinosim/<version>`.
+- The exit status is 0 whatever the result; with `--fail-on-newer` it is 1 when any source is `newer available` (for a scheduled CI job).
+- An `update_check` is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: `us-core` (the registry listing above), `rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), `icd10cm-cms` (the "`<year>` ICD-10-CM files" entries on `https://www.cms.gov/medicare/coding-billing/icd-10-codes`). `none` with a note: LOINC (bot-check page), SNOMED CT (login), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no `package-list.json` under jpfhir.jp).
+- A `newer available` is a prompt to decide, not an instruction: moving a source follows §5 and, for a bundled source, the license and bundling rules of §2.
 
 ## 5. Update workflow
 
@@ -123,6 +139,7 @@ All in `tests/unit/codes/test_terminology_sources_4813.py` unless noted.
 | No workflow, composite action, script or `.github` file holds a URL or SHA256 of a manifest package or the validator jar, and the old pin files are gone (single source) | `test_no_workflow_or_script_restates_a_manifest_pin` (`tests/unit/codes/test_terminology_sources_4815.py`) |
 | The validator packages are installed under the alias, the LOINC fragment is dropped, the jar path is printed | `tests/unit/codes/test_terminology_validator_4815.py` |
 | Fetch verifies SHA256 and `package.json` version, rejects unsafe archive members, is idempotent; resolution order; status output; the JP error names the fetch command | `tests/unit/codes/test_terminology_cli_4814.py` |
+| `update_check` fields validate; versions compare per scheme; network failures, bad JSON and changed pages are `unknown` per source; the CLI table, `--json` and `--fail-on-newer` (HTTP mocked, no network) | `tests/unit/codes/test_terminology_update_check_4819.py` |
 | NOTICE and the inventory ship in the sdist | `tests/unit/codes/test_code_file_versions_4027.py` |
 
 ## 9. Planned phases (META #4812)
@@ -136,7 +153,7 @@ Each phase adds optional fields to the manifest; none changes a field's meaning.
 | User docs | #4816 | "Getting and updating terminologies" per country, dataset cards |
 | Refresh | #4817 | refresh scripts driven by the manifest for every bundled source |
 | Provenance | #4818 | a per-display provenance map and attribution checks |
-| Update check | #4819 | `clinosim terminology update --check` (newer published editions) |
+| Update check (done) | #4819 | `clinosim terminology update --check` (newer published editions) |
 | Country data | #4820 | profile families and implementations declared as data |
 
 ## 10. Known deviations
