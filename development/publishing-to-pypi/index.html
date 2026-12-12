@@ -2995,9 +2995,14 @@ on PyPI differ, PyPI rejects the token exchange.</p>
 <li><code>release.yml</code> fires on the tag push and:</li>
 <li>Verifies <code>tag == clinosim.__version__</code> (refuses mismatch)</li>
 <li>Builds sdist + wheel and runs <code>twine check</code></li>
-<li>Builds the dataset presets (us-100 / us-1000 / jp-100 / jp-1000) with
-     <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (the runner has no JP-CLINS
-     package, so the JP presets carry legacy 5-digit JLAC10 OIDs)</li>
+<li>Fetches the JP-CLINS packages with <code>clinosim terminology fetch --country jp</code>
+     (URLs, versions and SHA256 pins in <code>clinosim/codes/sources.yaml</code>; not
+     bundled in the repo or the PyPI package), builds the dataset
+     presets (us-100 / us-1000 / jp-100 / jp-1000) with them, and runs
+     <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> on each JP
+     preset, failing the release if the lab axis does not pass. The JP
+     presets carry 17-digit JLAC10 codes; the legacy fallback is not used
+     for release assets</li>
 <li>Publishes the GitHub Release with the sdist, wheel and dataset tarballs
      attached and the CHANGELOG entry as notes</li>
 <li>Publishes the sdist + wheel to PyPI (dataset tarballs go to the GitHub

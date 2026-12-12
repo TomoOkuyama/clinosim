@@ -2795,6 +2795,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#installing-the-jp-clins-packages-required-for-jp-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing the JP-CLINS packages (required for JP generation)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scope" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2907,21 +2918,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pin-file" class="md-nav__link">
+  <a href="#packages-and-pins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pin file
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#initial-pin-bootstrap" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Initial pin bootstrap
+        Packages and pins
       
     </span>
   </a>
@@ -3049,12 +3049,63 @@
 <h1 id="jp-clins-profile-support">JP-CLINS Profile Support<a class="headerlink" href="#jp-clins-profile-support" title="Permanent link">&para;</a></h1>
 <p>clinosim emits FHIR R4 resources with <strong>JP-CLINS (電子カルテ情報共有サービス) profile URLs</strong> for <code>country=JP</code> cohorts. This document covers the 6 information items enabled in PR1; 3-document Composition support (退院時サマリー / 診療情報提供書 / opt-in 健康診断結果報告書) lands in PR2 and PR3.</p>
 <p>Verified against jpfhir.jp JP-CLINS <strong>v1.13.0</strong> (2026-08-31, current
-CI pin in <code>.github/workflows/jp-clins-lab-compliance-gate.yml</code>). See
+CI pin, in <code>clinosim/codes/sources.yaml</code>). See
 <a href="https://jpfhir.jp/fhir/clins/igv1/artifacts.html">https://jpfhir.jp/fhir/clins/igv1/artifacts.html</a>. The StructureDefinition
 canonical URLs are unchanged from the v1.12.0 (2026-02-16) baseline;
 v1.13.0 adds <strong>9 new ValueSets</strong> (hepatitis serology + labo split)
 purely as additive terminology entries. All emit paths described in
 this document continue to hold.</p>
+<h2 id="installing-the-jp-clins-packages-required-for-jp-generation">Installing the JP-CLINS packages (required for JP generation)<a class="headerlink" href="#installing-the-jp-clins-packages-required-for-jp-generation" title="Permanent link">&para;</a></h2>
+<p><code>--country JP</code> and the JP dataset presets (<code>jp-100</code>, <code>jp-1000</code>) read the
+JP-CLINS lab coding (the eCS StructureDefinition and the JLAC10 17-digit
+CoreLabo / InfectionLabo CodeSystems) from the official FHIR packages at
+run time. The packages are published by jpfhir.jp under CC0-1.0. They are
+<strong>not</strong> bundled in the repository or in the PyPI package, so install them
+yourself once:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp
+</span></code></pre></div>
+<p>The command downloads the two packages below, checks the SHA256 of each download and
+the version in its <code>package.json</code>, and installs them into the clinosim cache
+(<code>$CLINOSIM_TERMINOLOGY_DIR</code>, else the user cache directory; see
+<code>clinosim terminology status --country jp</code>). Nothing else is needed: a JP run
+finds them there. No Java and no <code>fhir</code> CLI is involved.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>Download</th>
+<th>SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinical-information-sharing</code> (JP-CLINS)</td>
+<td>1.13.0</td>
+<td><a href="https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz">https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz</a></td>
+<td><code>37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc</code></td>
+</tr>
+<tr>
+<td><code>jpfhir-terminology</code></td>
+<td>2.2606.0</td>
+<td><a href="https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz">https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz</a></td>
+<td><code>831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff</code></td>
+</tr>
+</tbody>
+</table>
+<p>The versioned URL (<code>igv1.13.0</code>) is pinned, not the channel URL (<code>igv1</code>): the two served
+different tarballs of 1.13.0 on 2026-12-12, and the channel can move. The channel tarball
+is accepted as a fallback (its own SHA256 is in the manifest). The URL, version and SHA256
+pins live only in <code>clinosim/codes/sources.yaml</code>; they are what CI and the released JP
+datasets use, so the same versions give the same bytes as the released JP presets.</p>
+<p>Without network access, a directory of the package files can be used instead
+(<code>CLINOSIM_JP_CLINS_PKG_DIR</code>), or the packages can sit in the <code>fhir</code> CLI cache
+(<code>~/.fhir/packages/&lt;id&gt;#&lt;version&gt;/package/</code>); the lookup order is in
+<code>docs/design-guides/terminology-sources-spec.md</code> section 4.</p>
+<p>Without the packages a JP run exits with an error;
+<code>--allow-legacy</code> / <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> exist only as an
+escape hatch for test harnesses (they emit legacy 5-digit JLAC10 codes that
+are not JP-CLINS compliant) and are not meant for generating data.</p>
 <h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
 <p>Acute-care hospital EHR/EMR data generation, <code>country=JP</code>.</p>
 <h3 id="6-information-items--5-profiles-pr1">6 information items / 5 profiles (PR1)<a class="headerlink" href="#6-information-items--5-profiles-pr1" title="Permanent link">&para;</a></h3>
@@ -3155,27 +3206,27 @@ this document continue to hold.</p>
 </ul>
 <h2 id="getting-the-jp-clins-packages">Getting the JP-CLINS packages<a class="headerlink" href="#getting-the-jp-clins-packages" title="Permanent link">&para;</a></h2>
 <p>The JP-CLINS and jpfhir-terminology packages are not bundled. <code>clinosim simulate --country JP</code> needs them (it stops with exit status 2 otherwise); fetch them once:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp<span class="w">     </span><span class="c1"># download, verify SHA256 and version, place in the cache</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>status<span class="w"> </span>--country<span class="w"> </span>jp<span class="w">    </span><span class="c1"># what is installed and where</span>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp<span class="w">     </span><span class="c1"># download, verify SHA256 and version, place in the cache</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>status<span class="w"> </span>--country<span class="w"> </span>jp<span class="w">    </span><span class="c1"># what is installed and where</span>
 </span></code></pre></div>
 <p>The packages go to <code>$CLINOSIM_TERMINOLOGY_DIR</code>, else the platform user cache (<code>~/Library/Caches/clinosim/terminology</code> on macOS). Resolution order: <code>$CLINOSIM_JP_CLINS_PKG_DIR</code> (a directory of the package files), the clinosim cache, <code>~/.fhir/packages</code>. The editions are pinned in <code>clinosim/codes/sources.yaml</code> (<a href="../design-guides/terminology-sources-spec/">spec</a>). <code>--with-validation</code> also fetches JP Core and JP-eCheckup, which only the validators use.</p>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MedicationRequest"</span><span class="p">,</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"profile"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationRequest"</span><span class="p">,</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_MedicationRequest_eCS"</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="p">]</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">"medicationCodeableConcept"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"coding"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"</span><span class="p">,</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6113005F1023"</span><span class="p">,</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">      </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"セフトリアキソンナトリウム注1g"</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="p">}]</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MedicationRequest"</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">"profile"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationRequest"</span><span class="p">,</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="s2">"http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_MedicationRequest_eCS"</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="p">]</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">"medicationCodeableConcept"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">"coding"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"</span><span class="p">,</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6113005F1023"</span><span class="p">,</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"セフトリアキソンナトリウム注1g"</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="p">}]</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
 </span></code></pre></div>
 <h2 id="jp-clins-退院時サマリー-composition-pr2a">JP-CLINS 退院時サマリー Composition (PR2a)<a class="headerlink" href="#jp-clins-退院時サマリー-composition-pr2a" title="Permanent link">&para;</a></h2>
 <p>For every <code>country=JP</code> inpatient / icu / rehab_inpatient discharge encounter, clinosim emits a Composition resource that conforms to <code>JP_Composition_eDischargeSummary</code> (v1.13.0):</p>
@@ -3314,53 +3365,28 @@ between employers, insurers and checkup providers often use
 DocumentReference, so emitting both is the standard shape for JP-eCheckup
 interchange.</p>
 <h2 id="jp-fhir-validator-bridge-pr3">JP FHIR Validator Bridge (PR3)<a class="headerlink" href="#jp-fhir-validator-bridge-pr3" title="Permanent link">&para;</a></h2>
-<p><code>scripts/validate_jp.sh</code> and <code>.github/workflows/jp-validate.yml</code> <strong>validate JP output against JP Core / JP-CLINS / JP-eCheckup with the official HL7 FHIR Validator</strong>, and were later hardened with <strong>SHA256 pinning and an auto-fail gate</strong>: CI fails automatically on a pin mismatch or a validation failure.</p>
-<h3 id="pin-file">Pin file<a class="headerlink" href="#pin-file" title="Permanent link">&para;</a></h3>
-<p><code>.github/jp-validator-pins.env</code> collects the versions / SHA256 hashes of the validator and the IG packages:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>VALIDATOR_VERSION=7.0.9
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>VALIDATOR_SHA256=231fad8b...
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a># Installed into the validator's package cache under the id#version that
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a># JP-CLINS / JP-eCheckup declare as dependencies (no registry publishes them)
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>JP_TERMINOLOGY_PACKAGE_ID=jpfhir-terminology.r4
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>JP_TERMINOLOGY_PACKAGE_VERSION=2.0.0
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>JP_TERMINOLOGY_PACKAGE_URL=https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>JP_CORE_PACKAGE_ID=jp-core.r4
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>JP_CORE_PACKAGE_VERSION=1.1.2-clins
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>JP_CORE_PACKAGE_URL=https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a># Passed to the validator with -ig
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>JP_CLINS_PACKAGE_URL=https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>JP_ECHECKUP_PACKAGE_URL=https://jpfhir.jp/fhir/eCheckup/igv170/package.tgz
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a># (each *_PACKAGE_URL has a *_PACKAGE_SHA256)
-</span></code></pre></div>
+<p><code>scripts/validate_jp.sh</code> and <code>.github/workflows/jp-validate.yml</code> <strong>validate JP output against JP Core / JP-CLINS / JP-eCheckup with the official HL7 FHIR Validator</strong>, and were later hardened with <strong>SHA256 pinning and an auto-fail gate</strong>: CI fails automatically on a pin mismatch (at fetch) or a validation failure.</p>
+<h3 id="packages-and-pins">Packages and pins<a class="headerlink" href="#packages-and-pins" title="Permanent link">&para;</a></h3>
+<p>The validator jar and the IG packages (JP Core, jpfhir-terminology, JP-CLINS, JP-eCheckup) are fetched by <code>clinosim terminology fetch --country jp --with-validation</code>. Their versions, URLs and SHA256 pins are in <code>clinosim/codes/sources.yaml</code> and nowhere else (Issue #4815); a download whose SHA256 or <code>package.json</code> version differs fails the fetch.</p>
 <ul>
-<li>Empty SHA256 + STRICT mode = fail (prints bootstrap instructions)</li>
-<li>SHA256 filled in = checked against the actual hash → fail on mismatch</li>
-<li>A URL with an ID and VERSION is installed into the validator's package cache (<code>&lt;user.home&gt;/.fhir/packages</code>; <code>CLINOSIM_JP_VAL_HOME</code> moves it) under that id#version (Issue #3123)</li>
+<li><code>clinosim terminology validator --country jp --home DIR</code> copies the packages into the validator's package cache (<code>&lt;user.home&gt;/.fhir/packages</code>; <code>CLINOSIM_JP_VAL_HOME</code> moves it) under the id#version the IGs declare as dependencies (no registry publishes <code>jpfhir-terminology.r4#2.0.0</code> or <code>jp-core.r4#1.1.2-clins</code>; the manifest's <code>alias_id</code> / <code>alias_version</code>), and prints which are passed with <code>-ig</code>.</li>
+<li>To move a pin, change the manifest (<code>docs/design-guides/terminology-sources-spec.md</code> section 5); no pin file exists any more.</li>
 </ul>
-<h3 id="initial-pin-bootstrap">Initial pin bootstrap<a class="headerlink" href="#initial-pin-bootstrap" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>bash<span class="w"> </span>scripts/pin_jp_validator.sh
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>diff<span class="w"> </span>.github/jp-validator-pins.env<span class="w">  </span><span class="c1"># ← review the diff</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"chore(jp-validate): pin validator + IG SHA256"</span>
-</span></code></pre></div>
-<p>Override the behavior with <code>PIN_FILE=&lt;path&gt;</code> / <code>DRY_RUN=1</code>.</p>
 <h3 id="document-compositions">Document Compositions<a class="headerlink" href="#document-compositions" title="Permanent link">&para;</a></h3>
 <p>The discharge summary, referral letter and health-checkup report Compositions are validated inside a <code>type: document</code> Bundle that holds the Composition and every resource it references, directly or through those resources (<code>scripts/fhir_document_bundle.py</code>, Issue #3147). Their entry slices are matched by resolving the referenced resource's profile, which a Composition validated on its own cannot do. The Composition must declare its profile in <code>meta.profile</code>; other samples are validated on their own against their profile.</p>
 <h3 id="running-locally">Running locally<a class="headerlink" href="#running-locally" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Sample extraction only (skipped when no validator jar is set)</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>./scripts/validate_jp.sh
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Actual validator run + pin gate (requires Java 11+)</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">VALIDATOR_JAR</span><span class="o">=</span>/path/to/validator_cli.jar<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">CLINOSIM_JP_VAL_PINS</span><span class="o">=</span>.github/jp-validator-pins.env<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nv">CLINOSIM_JP_VAL_STRICT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>./scripts/validate_jp.sh
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Sample extraction only (skipped when no validator jar is set)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./scripts/validate_jp.sh
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Actual validator run (requires Java 11+)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp<span class="w"> </span>--with-validation
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">VALIDATOR_JAR</span><span class="o">=</span><span class="k">$(</span>clinosim<span class="w"> </span>terminology<span class="w"> </span>validator<span class="w"> </span>--country<span class="w"> </span>jp<span class="w"> </span>--jar<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nv">CLINOSIM_JP_VAL_STRICT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>./scripts/validate_jp.sh
 </span></code></pre></div>
 <p>Environment variables:
 - <code>VALIDATOR_JAR</code> (required): path to the official HL7 validator jar.
-- <code>CLINOSIM_JP_VAL_PINS</code>: pin file to use (if unset, IG resolution is skipped).
-- <code>CLINOSIM_JP_VAL_STRICT</code>: <code>1</code> makes a SHA256 mismatch / zero extracted samples → exit 1.
+- <code>CLINOSIM_JP_VAL_STRICT</code>: <code>1</code> makes zero extracted samples → exit 1.
 - <code>CLINOSIM_JP_VAL_POPULATION</code>: default 10
 - <code>CLINOSIM_JP_VAL_SEED</code>: default 42
 - <code>CLINOSIM_JP_VAL_END</code>: default 2026-06-30
@@ -3380,7 +3406,7 @@ interchange.</p>
 <h3 id="ci-runs-auto-fail-gate">CI runs (auto-fail gate)<a class="headerlink" href="#ci-runs-auto-fail-gate" title="Permanent link">&para;</a></h3>
 <p><code>.github/workflows/jp-validate.yml</code>:</p>
 <ul>
-<li><strong>workflow_dispatch</strong>: <code>run_validator=true</code> (default) + <code>strict_pins=true</code> (default) → <strong>the job fails automatically</strong> on any of a SHA256 mismatch / a validator FAIL / zero extracted samples</li>
+<li><strong>workflow_dispatch</strong>: <code>run_validator=true</code> (default) + <code>strict=true</code> (default) → <strong>the job fails automatically</strong> on any of a fetch failure (SHA256 mismatch) / a validator FAIL / zero extracted samples</li>
 <li><strong>PR label</strong>: runs automatically on PRs labeled <code>jp-validate</code> (STRICT by default)</li>
 </ul>
 <p>To avoid wasting CI time, it is deliberately kept out of the regular PR CI pipeline and runs only when needed, manually or via the label.</p>

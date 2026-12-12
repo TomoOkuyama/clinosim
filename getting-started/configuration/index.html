@@ -3018,7 +3018,7 @@
 <tr>
 <td><code>--allow-legacy</code></td>
 <td>off</td>
-<td>(JP only) Continue without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes (otherwise a JP run without the package exits with an error)</td>
+<td>(JP only, test-harness escape hatch, not for generating data) Continue without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes that are not JP-CLINS compliant (otherwise a JP run without the package exits with an error)</td>
 </tr>
 <tr>
 <td><code>--cache-dir PATH</code></td>
@@ -3045,7 +3045,7 @@
 <tr>
 <td><code>CLINOSIM_JP_CLINS_PKG_DIR</code></td>
 <td>unset</td>
-<td>Path to the JP-CLINS package's <code>package/</code> directory. Searched first; otherwise the <code>fhir</code> CLI cache (<code>~/.fhir/packages/</code>) is used. <code>--country JP</code> needs the package (see <a href="../../jp-clins/"><code>jp-clins.md</code></a>)</td>
+<td>Path to the JP-CLINS package's <code>package/</code> directory. Searched first; otherwise the <code>fhir</code> CLI cache (<code>~/.fhir/packages/</code>) is used. <code>--country JP</code> needs the packages, which you install yourself (see <a href="../../jp-clins/"><code>jp-clins.md</code></a>)</td>
 </tr>
 <tr>
 <td><code>CLINOSIM_LOG_LEVEL</code></td>
@@ -3055,7 +3055,7 @@
 <tr>
 <td><code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG</code></td>
 <td>unset</td>
-<td>When set to <code>1</code>, equivalent to passing <code>--allow-legacy</code> (a JP run proceeds without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes)</td>
+<td>Test-harness escape hatch, not for users: when set to <code>1</code>, equivalent to passing <code>--allow-legacy</code> (a JP run proceeds without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes)</td>
 </tr>
 <tr>
 <td><code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code></td>

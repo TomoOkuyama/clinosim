@@ -2947,7 +2947,7 @@
 <h2 id="5-パッケージがインストールでき動く">5. パッケージがインストールでき、動く<a class="headerlink" href="#5-パッケージがインストールでき動く" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> wheel をビルド (<code>python -m build</code>、<code>twine check dist/*</code>) し、空の仮想環境にインストールして US と JP で小さな <code>clinosim simulate</code> を実行する。データファイルの欠落や import エラーがない。</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>release.yml</code> がビルドするデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、workflow と同じ環境設定でローカルでもビルドできる。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>release.yml</code> がビルドするデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、workflow と同じ環境設定でローカルでもビルドできる (JP プリセットは <code>clinosim terminology fetch --country jp</code> で取得した JP-CLINS パッケージ付き)。</li>
 </ul>
 <h2 id="6-issue-と-pr-が整理されている">6. Issue と PR が整理されている<a class="headerlink" href="#6-issue-と-pr-が整理されている" title="Permanent link">&para;</a></h2>
 <ul class="task-list">

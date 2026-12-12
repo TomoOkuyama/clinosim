@@ -2850,6 +2850,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4b-the-fhir-validator-and-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4b. The FHIR validator and CI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-update-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3038,7 +3049,7 @@
 </tr>
 <tr>
 <td><code>packages</code></td>
-<td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>), <code>env_dir_var</code> (the environment variable a loader reads as an explicit directory of this package's files, §4)</td>
+<td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>), <code>env_dir_var</code> (the environment variable a loader reads as an explicit directory of this package's files, §4), <code>validator</code> (<code>ig</code> = passed to the FHIR validator as <code>-ig</code>; <code>dependency</code> = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b)</td>
 </tr>
 <tr>
 <td><code>refresh_script</code></td>
@@ -3075,6 +3086,15 @@
 <li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]</code>: downloads each package URL (then its <code>mirrors</code>), checks the SHA256 of that URL, extracts a <code>.tgz</code> safely (absolute paths, <code>..</code>, links and special files are rejected), checks that <code>package/package.json</code> carries the pinned <code>version</code> and that every <code>required_files</code> entry exists, and moves the result into <code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> atomically; a failed fetch leaves nothing in the cache. A <code>.jar</code> artifact is stored as the file. A package already present and verified (a <code>.clinosim-package.json</code> marker with a known SHA256) is skipped; <code>--force</code> downloads again. <code>--country</code> selects the <code>fetched-package</code> sources of that country and, of their packages, those that list <code>required_files</code> (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need <code>--with-validation</code>. A source of every country (<code>*</code>, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails.</li>
 <li><code>import SOURCE_ID PATH</code>: copies a file or directory into <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> for a <code>user-imported</code> source. The manifest lists no <code>user-imported</code> source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.</li>
 </ul>
+<h2 id="4b-the-fhir-validator-and-ci">4b. The FHIR validator and CI<a class="headerlink" href="#4b-the-fhir-validator-and-ci" title="Permanent link">&para;</a></h2>
+<p>The validation workflows (<code>jp-validate.yml</code>, <code>us-validate.yml</code>) and <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> take the validator jar and the IG packages from the cache, never from a URL of their own:</p>
+<ul>
+<li><code>clinosim terminology fetch --country CC --with-validation</code> fetches the packages of the country and the validator jar (the <code>hapi-fhir-validator</code> source, countries <code>*</code>).</li>
+<li><code>clinosim terminology validator --country CC --jar</code> prints the jar path. <code>--home DIR</code> copies every package with a <code>validator</code> role into <code>DIR/.fhir/packages/&lt;alias_id or id&gt;#&lt;alias_version or version&gt;/package</code> (where the validator looks; run it with <code>-Duser.home=DIR</code>), drops a LOINC CodeSystem fragment from the copy (tx.fhir.org holds the full LOINC and refuses LOINC sent as a tx-resource, Issue #4735), and prints one line per package: <code>ig</code> or <code>dependency</code>, the source id, <code>&lt;id&gt;#&lt;version&gt;</code>. The scripts pass the <code>ig</code> lines as <code>-ig &lt;id&gt;#&lt;version&gt;</code>; no online package resolution is left, so a run never validates against an unpinned IG.</li>
+<li>Every workflow that needs a package calls the composite action <code>.github/actions/fetch-terminology</code>, which runs <code>clinosim terminology fetch</code> and caches the default cache directory with <code>actions/cache</code>, keyed on the hash of <code>clinosim/codes/sources.yaml</code>. The gate, <code>release.yml</code> and <code>nightly.yml</code> use <code>--country jp</code>; the validation workflows <code>--with-validation</code>. No workflow or script holds a package URL or SHA256 (§8). The <code>CLINOSIM_JP_CLINS_PKG_DIR</code> variable is no longer set in CI: the loader finds each package in the cache.</li>
+<li><code>release.yml</code> builds the JP presets and the JP code catalog with the packages (no legacy fallback) and runs <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> on each JP preset; the release fails when the axis fails.</li>
+<li>The unit and integration test harnesses keep <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>), the record-invariants job runs JP with <code>--allow-legacy</code>: they check structure, times and counts that the lab coding does not change, and a package fetch per shard would cost network time on every PR. Nothing that ships data uses the escape hatch.</li>
+</ul>
 <h2 id="5-update-workflow">5. Update workflow<a class="headerlink" href="#5-update-workflow" title="Permanent link">&para;</a></h2>
 <p>To move a source to a new edition:</p>
 <ol>
@@ -3084,7 +3104,7 @@
 <li>Run <code>pytest tests/unit/codes/test_terminology_sources_4813.py</code>. It fails for every file or pin that still names the old edition.</li>
 <li>Update <code>NOTICE</code> and <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> (counts, attribution); re-read the owner's license page and record <code>read_on</code>.</li>
 </ol>
-<p>The pin files and workflows are updated in the same PR until the CI phase (§9) makes them read the manifest.</p>
+<p>No pin file or workflow needs changing: the validator, the gate, the release and the nightly job read the manifest (§4b). The cache key of the CI action changes with the manifest, so the new package is fetched.</p>
 <h2 id="6-attribution-and-license-facts">6. Attribution and license facts<a class="headerlink" href="#6-attribution-and-license-facts" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>license.name</code> is the license the owner <strong>names</strong>; it is <code>not confirmed</code> when the page could not be read or names none. A package whose <code>package.json</code> and resource copyright differ is recorded with both as <code>statements</code>, and the name stays <code>not confirmed</code>.</li>
@@ -3142,8 +3162,12 @@
 <td><code>test_coding_package_reads_its_pins_from_the_manifest</code></td>
 </tr>
 <tr>
-<td><code>.github/jp-validator-pins.env</code>, <code>.github/us-validator-pins.env</code> and the JP-CLINS gate workflow equal the manifest (URL, SHA256, id, version)</td>
-<td><code>test_jp_validator_pins_equal_the_manifest</code>, <code>test_us_validator_pins_equal_the_manifest</code>, <code>test_jp_clins_gate_workflow_pins_equal_the_manifest</code></td>
+<td>No workflow, composite action, script or <code>.github</code> file holds a URL or SHA256 of a manifest package or the validator jar, and the old pin files are gone (single source)</td>
+<td><code>test_no_workflow_or_script_restates_a_manifest_pin</code> (<code>tests/unit/codes/test_terminology_sources_4815.py</code>)</td>
+</tr>
+<tr>
+<td>The validator packages are installed under the alias, the LOINC fragment is dropped, the jar path is printed</td>
+<td><code>tests/unit/codes/test_terminology_validator_4815.py</code></td>
 </tr>
 <tr>
 <td>Fetch verifies SHA256 and <code>package.json</code> version, rejects unsafe archive members, is idempotent; resolution order; status output; the JP error names the fetch command</td>
@@ -3172,9 +3196,9 @@
 <td><code>clinosim terminology status / fetch / import</code> (§4a), the cache directory of §4, loader resolution from the manifest (no version constants in Python)</td>
 </tr>
 <tr>
-<td>CI</td>
+<td>CI (done)</td>
 <td>#4815</td>
-<td>the workflows, the release and the nightly audit fetch through the command; the pin files and the gate's inline pins are removed in favor of the manifest</td>
+<td>the gate, release, nightly and validation workflows fetch through the command (§4b); the pin files and the gate's inline pins are removed in favor of the manifest</td>
 </tr>
 <tr>
 <td>User docs</td>
@@ -3206,10 +3230,10 @@
 <h2 id="10-known-deviations">10. Known deviations<a class="headerlink" href="#10-known-deviations" title="Permanent link">&para;</a></h2>
 <p>Found while writing the manifest (2026-12-12); recorded, not changed, because the right value is a decision:</p>
 <ul>
-<li><code>fhir-profiles-us-core.yaml</code> says US Core 9.0.0; <code>.github/us-validator-pins.env</code> pins 8.0.0 (no checksum). The manifest lists both (<code>edition</code> 9.0.0, package <code>8.0.0</code>).</li>
+<li>US Core: resolved in #4815 (2026-12-12). The maintainer decided that clinosim's US target is US Core 9.0.0 (USCDI v6). The manifest pins <code>hl7.fhir.us.core#9.0.0</code> (versioned URL <code>https://hl7.org/fhir/us/core/STU9/package.tgz</code>, SHA256 <code>d7b54d2e...</code>, identical bytes to <code>packages.fhir.org/hl7.fhir.us.core/9.0.0</code>; the current-release URL <code>https://hl7.org/fhir/us/core/package.tgz</code> served other bytes) and US validation uses it. Measured with the new path (p=100, seed 42, end 2026-06-30, validator 7.0.9, 9 profile samples): US Core 9.0.0 passes 9/9; the previous pin 8.0.0 passes 8/9 (AllergyIntolerance, a SNOMED display of the no-known-allergy code). The generator is not yet conformant to 9.0.0 (separate work); the US validation workflow runs on demand, by label and nightly, is not a required check of the pull-request gate, and keeps its pass/fail semantics.</li>
 <li><code>fhir-profiles-jp-core.yaml</code> says JP Core 1.2.0; the validator pins JP Core 1.1.2-clins, the version JP-CLINS 1.13.0 depends on.</li>
-<li><code>jpfhir-terminology</code> is pinned in <code>jp-validator-pins.env</code> as <code>jpfhir-terminology.r4#2.0.0</code> while the URL serves 2.2606.0. This is deliberate (the JP-CLINS package declares the 2.0.0 dependency, which no registry serves): the manifest holds it as <code>alias_version</code>.</li>
-<li>JP-CLINS 1.13.0 is served as two different tarballs: <code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>, package.json date 20260831230235) and <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>, date 20260831023035). The validator pins use the first, the JP-CLINS gate the second; each SHA256 is correct for its URL. The manifest lists the versioned URL as the package and the other as a mirror; the CI phase (#4815) picks one.</li>
+<li><code>jpfhir-terminology</code> is expanded for the validator as <code>jpfhir-terminology.r4#2.0.0</code> while the URL serves 2.2606.0. This is deliberate (the JP-CLINS package declares the 2.0.0 dependency, which no registry serves): the manifest holds it as <code>alias_version</code>.</li>
+<li>JP-CLINS 1.13.0 is served as two different tarballs: <code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>, package.json date 20260831230235) and <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>, date 20260831023035); each SHA256 is correct for its URL. Decision (#4815): everything uses the immutable versioned URL (<code>igv1.13.0</code>); the channel URL stays as a <code>mirror</code> fallback only. Evidence: with the <code>igv1.13.0</code> package the JP gate (p=300, seed=300, end 2026-11-22) gives <code>jp_clins_lab_compliance</code> 6247/6247 on all three checks and <code>jp_core_compliance</code> 100.0, both <code>--strict</code> exit 0; a <code>jp-100</code> preset gives 425/425.</li>
 <li>JP-eCheckup registry files carry the CodeSystem version <code>1.0.0</code> or no version, not the package version 1.7.0; <code>mhlw-echeckup-section-codes.yaml</code> says <code>jpfhir-eCheckup#1.7.0</code>. The manifest records each as it is (<code>version</code> override).</li>
 <li><code>yj_strengths.yaml</code> and <code>rxnorm_scd.yaml</code> carry no <code>metadata.version</code>; the editions they were read from are in <code>metadata.source</code>.</li>
 </ul>

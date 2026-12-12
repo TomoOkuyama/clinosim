@@ -2920,7 +2920,7 @@ machine-readable リストは <code>clinosim simulate --help</code> を実行。
 <tr>
 <td><code>--allow-legacy</code></td>
 <td>off</td>
-<td>(JP のみ) JP-CLINS パッケージ無しで続行し旧 5 桁 JLAC10 コードを出力 (指定しないとパッケージ無しの JP 実行はエラー終了)</td>
+<td>(JP のみ、テストハーネス用の逃げ道でデータ生成には使わない) JP-CLINS パッケージ無しで続行し、JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力 (指定しないとパッケージ無しの JP 実行はエラー終了)</td>
 </tr>
 <tr>
 <td><code>--cache-dir PATH</code></td>
@@ -2947,7 +2947,7 @@ machine-readable リストは <code>clinosim simulate --help</code> を実行。
 <tr>
 <td><code>CLINOSIM_JP_CLINS_PKG_DIR</code></td>
 <td>未設定</td>
-<td>JP-CLINS パッケージの <code>package/</code> ディレクトリへのパス。最初に探索され、無ければ <code>fhir</code> CLI キャッシュ (<code>~/.fhir/packages/</code>) を使用。<code>--country JP</code> にはパッケージが必要 (<a href="../../jp-clins.ja/"><code>jp-clins.ja.md</code></a> 参照)</td>
+<td>JP-CLINS パッケージの <code>package/</code> ディレクトリへのパス。最初に探索され、無ければ <code>fhir</code> CLI キャッシュ (<code>~/.fhir/packages/</code>) を使用。<code>--country JP</code> にはパッケージが必要で、利用者自身で導入する (<a href="../../jp-clins.ja/"><code>jp-clins.ja.md</code></a> 参照)</td>
 </tr>
 <tr>
 <td><code>CLINOSIM_LOG_LEVEL</code></td>
@@ -2957,7 +2957,7 @@ machine-readable リストは <code>clinosim simulate --help</code> を実行。
 <tr>
 <td><code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG</code></td>
 <td>未設定</td>
-<td><code>1</code> を設定すると <code>--allow-legacy</code> と等価 (JP 実行が JP-CLINS パッケージ無しで続行し、旧 5 桁 JLAC10 コードを出力)</td>
+<td>テストハーネス用の逃げ道 (利用者向けではない): <code>1</code> を設定すると <code>--allow-legacy</code> と等価 (JP 実行が JP-CLINS パッケージ無しで続行し、旧 5 桁 JLAC10 コードを出力)</td>
 </tr>
 <tr>
 <td><code>AWS_REGION</code>, <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code></td>

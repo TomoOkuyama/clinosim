@@ -3091,7 +3091,7 @@
 <h2 id="5-the-package-installs-and-runs">5. The package installs and runs<a class="headerlink" href="#5-the-package-installs-and-runs" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Build the wheel (<code>python -m build</code>, <code>twine check dist/*</code>), install it in a clean virtual environment and run a small <code>clinosim simulate</code> for US and JP; no missing data file or import error.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The dataset presets that <code>release.yml</code> builds (us-100 / us-1000 / jp-100 / jp-1000) build locally with the same environment the workflow uses.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The dataset presets that <code>release.yml</code> builds (us-100 / us-1000 / jp-100 / jp-1000) build locally with the same environment the workflow uses (JP presets with the JP-CLINS packages from <code>clinosim terminology fetch --country jp</code>).</li>
 </ul>
 <h2 id="6-issues-and-pull-requests-are-settled">6. Issues and pull requests are settled<a class="headerlink" href="#6-issues-and-pull-requests-are-settled" title="Permanent link">&para;</a></h2>
 <ul class="task-list">

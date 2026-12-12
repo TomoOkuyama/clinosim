@@ -3040,8 +3040,9 @@ release line — wall-clock / git-dependent metadata (<code>fhir_r4/manifest.jso
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>scripts/reproduce.sh
 </span></code></pre></div>
 <p>The script runs <code>clinosim simulate --format fhir</code> twice per locale
-(US + JP by default; JP with <code>--allow-legacy</code>, so no JP-CLINS package is
-needed) to two isolated temp directories, sha256s every
+(US + JP by default; JP is passed <code>--allow-legacy</code>, which only matters when
+no JP-CLINS package is found; the nightly workflow fetches the package
+and sets <code>CLINOSIM_JP_CLINS_PKG_DIR</code>, so JP runs on the released code path) to two isolated temp directories, sha256s every
 NDJSON + CIF JSON, and diffs the hash lists. Exit 0 = byte-identical,
 exit 1 = determinism regression with the offending file(s) listed in
 the diff. Environment variables <code>CLINOSIM_REPRO_COUNTRIES</code>,

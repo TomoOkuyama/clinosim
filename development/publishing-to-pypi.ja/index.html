@@ -2899,9 +2899,13 @@ Release を作成し、同じジョブ内で wheel + sdist を PyPI にアップ
 <li><code>release.yml</code> がタグ push で発火し以下を実行:</li>
 <li><code>tag == clinosim.__version__</code> を検証 (不一致は拒否)</li>
 <li>sdist + wheel をビルドし <code>twine check</code></li>
-<li>データセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) を
-     <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> でビルド (runner に JP-CLINS
-     パッケージが無いため、JP プリセットは旧 5 桁 JLAC10 OID)</li>
+<li><code>clinosim terminology fetch --country jp</code> で JP-CLINS パッケージを取得
+     (URL・バージョン・SHA256 の pin は <code>clinosim/codes/sources.yaml</code>、
+     リポジトリにも PyPI パッケージにも同梱しない) し、それを使ってデータ
+     セットプリセット (us-100 / us-1000 / jp-100 / jp-1000) をビルド。各 JP
+     プリセットに <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code>
+     を実行し、検体検査軸が通らなければリリースを失敗させる。JP プリセットは
+     JLAC10 17 桁コードで、リリース資産に旧フォールバックは使わない</li>
 <li>sdist / wheel / データセット tarball を添付し、CHANGELOG エントリ
      を notes として GitHub Release を公開</li>
 <li>sdist + wheel を PyPI に公開 (データセット tarball は GitHub

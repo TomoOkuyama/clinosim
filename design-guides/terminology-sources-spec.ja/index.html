@@ -2850,6 +2850,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4b-fhir-validator-と-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4b. FHIR validator と CI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-更新手順" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3038,7 +3049,7 @@
 </tr>
 <tr>
 <td><code>packages</code></td>
-<td>取得する出典の各パッケージ・成果物: <code>id</code>、<code>version</code>、<code>url</code>、<code>sha256</code>、<code>role</code>、<code>required_files</code> (ローダーが読むファイル)、<code>alias_id</code> / <code>alias_version</code> (validator が展開する際の id と version)、<code>mirrors</code> (同じ版で内容が異なる別 URL: <code>url</code>、<code>sha256</code>、<code>note</code>)、<code>env_dir_var</code> (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)</td>
+<td>取得する出典の各パッケージ・成果物: <code>id</code>、<code>version</code>、<code>url</code>、<code>sha256</code>、<code>role</code>、<code>required_files</code> (ローダーが読むファイル)、<code>alias_id</code> / <code>alias_version</code> (validator が展開する際の id と version)、<code>mirrors</code> (同じ版で内容が異なる別 URL: <code>url</code>、<code>sha256</code>、<code>note</code>)、<code>env_dir_var</code> (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、<code>validator</code> (<code>ig</code> = FHIR validator に <code>-ig</code> で渡す、<code>dependency</code> = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b)</td>
 </tr>
 <tr>
 <td><code>refresh_script</code></td>
@@ -3075,6 +3086,15 @@
 <li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]</code>: 各パッケージの URL (次に <code>mirrors</code>) をダウンロードし、その URL の SHA256 を検証し、<code>.tgz</code> を安全に展開する (絶対パス・<code>..</code>・リンク・特殊ファイルは拒否)。<code>package/package.json</code> が pin した <code>version</code> であることと <code>required_files</code> が全て在ることを確認し、<code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> へ原子的に移す。失敗してもキャッシュには何も残らない。<code>.jar</code> 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ <code>.clinosim-package.json</code> マーカー) のパッケージは飛ばし、<code>--force</code> で再取得する。<code>--country</code> はその国の <code>fetched-package</code> 出典のうち <code>required_files</code> を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は <code>--with-validation</code> が要る。全国共通 (<code>*</code>、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。</li>
 <li><code>import SOURCE_ID PATH</code>: <code>user-imported</code> 出典のファイルまたはディレクトリを <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> へコピーする。マニフェストに <code>user-imported</code> 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。</li>
 </ul>
+<h2 id="4b-fhir-validator-と-ci">4b. FHIR validator と CI<a class="headerlink" href="#4b-fhir-validator-と-ci" title="Permanent link">&para;</a></h2>
+<p>検証ワークフロー (<code>jp-validate.yml</code>、<code>us-validate.yml</code>) と <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> は、validator の jar と IG パッケージを、独自の URL でなくキャッシュから得る。</p>
+<ul>
+<li><code>clinosim terminology fetch --country CC --with-validation</code> が、その国のパッケージと validator の jar (<code>hapi-fhir-validator</code> 出典、countries <code>*</code>) を取得する。</li>
+<li><code>clinosim terminology validator --country CC --jar</code> は jar のパスを表示する。<code>--home DIR</code> は <code>validator</code> の役割を持つ各パッケージを <code>DIR/.fhir/packages/&lt;alias_id または id&gt;#&lt;alias_version または version&gt;/package</code> (validator が探す場所。<code>-Duser.home=DIR</code> で実行する) にコピーし、コピーから LOINC の CodeSystem fragment を除き (tx.fhir.org は完全な LOINC を持ち、tx-resource として送られた LOINC を拒否する。Issue #4735)、パッケージごとに 1 行 (<code>ig</code> または <code>dependency</code>、出典 id、<code>&lt;id&gt;#&lt;version&gt;</code>) を表示する。スクリプトは <code>ig</code> の行を <code>-ig &lt;id&gt;#&lt;version&gt;</code> として渡す。オンラインのパッケージ解決は残さないので、pin されていない IG に対して検証することはない。</li>
+<li>パッケージが必要なワークフローはすべて、コンポジットアクション <code>.github/actions/fetch-terminology</code> を呼ぶ。これは <code>clinosim terminology fetch</code> を実行し、既定のキャッシュディレクトリを <code>clinosim/codes/sources.yaml</code> のハッシュをキーに <code>actions/cache</code> でキャッシュする。ゲート・<code>release.yml</code>・<code>nightly.yml</code> は <code>--country jp</code>、検証ワークフローは <code>--with-validation</code>。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI では <code>CLINOSIM_JP_CLINS_PKG_DIR</code> を設定しない。ローダーが各パッケージをキャッシュから見つける。</li>
+<li><code>release.yml</code> は JP プリセットと JP コードカタログをパッケージ付きで (旧フォールバックなしに) ビルドし、各 JP プリセットに <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> を実行する。軸が失敗すればリリースも失敗する。</li>
+<li>unit / integration のテストハーネスは <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>) を、record-invariants ジョブは JP を <code>--allow-legacy</code> で実行する。検査するのは構造・時刻・件数で、検体コーディングでは変わらず、シャードごとのパッケージ取得は PR ごとにネットワーク時間を要するため。データを出荷する処理は逃げ道を使わない。</li>
+</ul>
 <h2 id="5-更新手順">5. 更新手順<a class="headerlink" href="#5-更新手順" title="Permanent link">&para;</a></h2>
 <p>出典を新しい版に移すとき:</p>
 <ol>
@@ -3084,7 +3104,7 @@
 <li><code>pytest tests/unit/codes/test_terminology_sources_4813.py</code> を実行する。旧版のままのファイルや pin はすべて失敗する。</li>
 <li><code>NOTICE</code> と <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> (件数、表示文) を更新し、所有者のライセンスページを読み直して <code>read_on</code> を記録する。</li>
 </ol>
-<p>CI フェーズ (§9) が pin ファイルとワークフローをマニフェスト参照にするまでは、同じ PR でそれらも更新する。</p>
+<p>pin ファイルやワークフローの変更は要らない。validator・ゲート・リリース・nightly はマニフェストを読む (§4b)。CI アクションのキャッシュキーはマニフェストとともに変わるので、新しいパッケージが取得される。</p>
 <h2 id="6-表示文とライセンスの事実">6. 表示文とライセンスの事実<a class="headerlink" href="#6-表示文とライセンスの事実" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>license.name</code> は所有者が<strong>名指す</strong>ライセンス。ページを読めなかった、またはライセンス名がない場合は <code>not confirmed</code>。<code>package.json</code> とリソースの copyright が食い違うパッケージは、両方を <code>statements</code> に記録し、<code>name</code> は <code>not confirmed</code> のままにする。</li>
@@ -3142,8 +3162,12 @@
 <td><code>test_coding_package_reads_its_pins_from_the_manifest</code></td>
 </tr>
 <tr>
-<td><code>.github/jp-validator-pins.env</code>、<code>.github/us-validator-pins.env</code>、JP-CLINS ゲートのワークフローがマニフェスト (URL、SHA256、id、版) と等しい</td>
-<td><code>test_jp_validator_pins_equal_the_manifest</code>、<code>test_us_validator_pins_equal_the_manifest</code>、<code>test_jp_clins_gate_workflow_pins_equal_the_manifest</code></td>
+<td>どのワークフロー・コンポジットアクション・スクリプト・<code>.github</code> 配下のファイルも、マニフェストのパッケージまたは validator jar の URL・SHA256 を書き直さず、旧 pin ファイルは無い (単一の出所)</td>
+<td><code>test_no_workflow_or_script_restates_a_manifest_pin</code> (<code>tests/unit/codes/test_terminology_sources_4815.py</code>)</td>
+</tr>
+<tr>
+<td>validator 用パッケージは alias の名前で配置され、LOINC fragment は除かれ、jar のパスが表示される</td>
+<td><code>tests/unit/codes/test_terminology_validator_4815.py</code></td>
 </tr>
 <tr>
 <td>取得が SHA256 と <code>package.json</code> の版を検証する・安全でないアーカイブメンバーを拒否する・冪等であること、解決順、status の出力、JP のエラーが取得コマンドを示すこと</td>
@@ -3172,9 +3196,9 @@
 <td><code>clinosim terminology status / fetch / import</code> (§4a)、§4 のキャッシュディレクトリ、マニフェストからのローダー解決 (Python に版の定数を置かない)</td>
 </tr>
 <tr>
-<td>CI</td>
+<td>CI (完了)</td>
 <td>#4815</td>
-<td>ワークフロー・リリース・nightly 監査がコマンド経由で取得。pin ファイルとゲートの inline pin を廃止してマニフェストを参照</td>
+<td>ゲート・リリース・nightly・検証ワークフローがコマンド経由で取得 (§4b)。pin ファイルとゲートの inline pin を廃止してマニフェストを参照</td>
 </tr>
 <tr>
 <td>利用者向け文書</td>
@@ -3206,10 +3230,10 @@
 <h2 id="10-既知の不一致">10. 既知の不一致<a class="headerlink" href="#10-既知の不一致" title="Permanent link">&para;</a></h2>
 <p>マニフェスト作成時 (2026-12-12) に見つけたもの。正しい値が判断事項のため、記録のみで変更していない。</p>
 <ul>
-<li><code>fhir-profiles-us-core.yaml</code> は US Core 9.0.0、<code>.github/us-validator-pins.env</code> は 8.0.0 (チェックサムなし)。マニフェストは両方を持つ (<code>edition</code> 9.0.0、パッケージ <code>8.0.0</code>)。</li>
+<li>US Core: #4815 (2026-12-12) で解消。メンテナが、clinosim の US の対象は US Core 9.0.0 (USCDI v6) と決定した。マニフェストは <code>hl7.fhir.us.core#9.0.0</code> を pin し (バージョン付き URL <code>https://hl7.org/fhir/us/core/STU9/package.tgz</code>、SHA256 <code>d7b54d2e...</code>、<code>packages.fhir.org/hl7.fhir.us.core/9.0.0</code> と同一バイト。現行リリース URL <code>https://hl7.org/fhir/us/core/package.tgz</code> は別のバイトを配信した)、US の検証はこれを使う。新しい経路での実測 (p=100、seed 42、end 2026-06-30、validator 7.0.9、プロファイル 9 サンプル): US Core 9.0.0 は 9/9 通過、従来の 8.0.0 は 8/9 (AllergyIntolerance、無アレルギーコードの SNOMED 表示)。ジェネレーターは 9.0.0 にまだ準拠していない (別作業)。US 検証ワークフローは手動・ラベル・nightly で実行され、PR ゲートの必須チェックではなく、合否の意味は変えない。</li>
 <li><code>fhir-profiles-jp-core.yaml</code> は JP Core 1.2.0、validator は JP-CLINS 1.13.0 が依存する JP Core 1.1.2-clins を固定している。</li>
-<li><code>jp-validator-pins.env</code> は jpfhir-terminology を <code>jpfhir-terminology.r4#2.0.0</code> として固定するが URL は 2.2606.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは <code>alias_version</code> として保持する。</li>
-<li>JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。<code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>、package.json の date 20260831230235) と <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>、date 20260831023035)。validator の pin は前者、JP-CLINS ゲートは後者を使う。各 SHA256 は各 URL に対して正しい。マニフェストはバージョン付き URL を本体、もう一方を mirror として持つ。どちらにそろえるかは CI フェーズ (#4815) で決める。</li>
+<li>validator は jpfhir-terminology を <code>jpfhir-terminology.r4#2.0.0</code> として展開するが URL は 2.2606.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは <code>alias_version</code> として保持する。</li>
+<li>JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。<code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>、package.json の date 20260831230235) と <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>、date 20260831023035)。各 SHA256 は各 URL に対して正しい。決定 (#4815): すべてを不変なバージョン付き URL (<code>igv1.13.0</code>) にそろえ、チャンネル URL は <code>mirror</code> のフォールバックにだけ残す。根拠: <code>igv1.13.0</code> のパッケージで JP ゲート (p=300、seed=300、end 2026-11-22) は <code>jp_clins_lab_compliance</code> の 3 チェックすべてで 6247/6247、<code>jp_core_compliance</code> 100.0 で、どちらも <code>--strict</code> の exit 0。<code>jp-100</code> プリセットは 425/425。</li>
 <li>JP-eCheckup のレジストリファイルは、パッケージ版 1.7.0 でなく CodeSystem の版 <code>1.0.0</code> を持つか版を持たない。<code>mhlw-echeckup-section-codes.yaml</code> は <code>jpfhir-eCheckup#1.7.0</code>。マニフェストは各ファイルをそのまま記録する (<code>version</code> 上書き)。</li>
 <li><code>yj_strengths.yaml</code> と <code>rxnorm_scd.yaml</code> は <code>metadata.version</code> を持たない。読んだ版は <code>metadata.source</code> にある。</li>
 </ul>
