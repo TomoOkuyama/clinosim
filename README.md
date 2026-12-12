@@ -72,6 +72,10 @@ Most synthetic-EHR tools produce records by sampling from disease distributions.
 
 Prior-art comparison (Synthea): [docs/synthea-comparison.md](docs/synthea-comparison.md).
 
+## Using the data
+
+If you train, evaluate or test on clinosim output (the presets `us-100`, `us-1000`, `jp-100`, `jp-1000` or your own cohort), read [Using the data](docs/reference/using-the-data.md) first: which fields are the generator's hidden truth and which are observed, where labels leak, how to split by patient, what "the same data" means, and how time and identifiers work. The [datasheet](docs/reference/datasheet.md) describes the presets and [Validation and limitations](docs/reference/validation-and-limitations.md) says what the data is calibrated to and what is not validated. The output contains codes and text from third-party terminologies; see [`NOTICE`](NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](THIRD_PARTY_TERMINOLOGIES.md).
+
 ## Learn more
 
 | Topic | Where |
@@ -79,6 +83,7 @@ Prior-art comparison (Synthea): [docs/synthea-comparison.md](docs/synthea-compar
 | Full documentation site | <https://tomookuyama.github.io/clinosim/> |
 | Architecture reference | [`docs/architecture/`](docs/architecture/README.md) |
 | Module index (41 modules) | [`clinosim/modules/`](clinosim/modules/README.md) |
+| Using the data (datasheet, ground truth vs observed, label leakage, splits, limitations) | [`docs/reference/using-the-data.md`](docs/reference/using-the-data.md), [`docs/reference/datasheet.md`](docs/reference/datasheet.md), [`docs/reference/validation-and-limitations.md`](docs/reference/validation-and-limitations.md) |
 | Data quality & evaluation | [`docs/eval.md`](docs/eval.md) |
 | JP-CLINS profile support | [`docs/jp-clins.md`](docs/jp-clins.md) |
 | Contributing | [`CONTRIBUTING.md`](CONTRIBUTING.md) |

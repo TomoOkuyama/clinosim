@@ -12,20 +12,27 @@ clinosim dataset list                                    # enumerate presets
 clinosim dataset build jp-100 --output ./jp-100          # build one preset
 ```
 
-| Preset | Country | Patients | Period | Approx. size |
+| Preset | Country | Population | Period | Release tarball (v0.7.5) |
 |---|---|---:|---:|---:|
-| [`us-100`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-100/)   | US | 100  | 3 months | ~2 MB   |
-| [`us-1000`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000/) | US | 1000 | 6 months | ~30 MB  |
-| [`jp-100`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100/)   | JP | 100  | 3 months | ~2 MB   |
-| [`jp-1000`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000/) | JP | 1000 | 6 months | ~30 MB  |
+| [`us-100`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-100/)   | US | 100  | 3 months | 1.3 MB  |
+| [`us-1000`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000/) | US | 1000 | 6 months | 18.7 MB |
+| [`jp-100`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100/)   | JP | 100  | 3 months | 0.46 MB |
+| [`jp-1000`](https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000/) | JP | 1000 | 6 months | 25.5 MB |
 
 Each preset ships with a dataset card in HuggingFace format
 (`datasets/<name>/README.md`) so it can be pushed to the HF Hub with no
-metadata rework. The Zenodo integration (`.zenodo.json` at repo root)
-mints a DOI on every tagged release, so cite the DOI for the exact
-clinosim version you built the data with.
+metadata rework. Cite the exact clinosim version you built the data with
+(see `CITATION.cff` at the repository root).
 
-Since the v0.4.x release line the CI release workflow builds all
+Read the [datasheet](datasheet.md) (motivation, composition, uses,
+limitations, the third-party terminologies in the data), [Using the
+data](using-the-data.md) (ground truth versus observed fields, label
+leakage, splits, determinism, a loading recipe) and [Validation and
+limitations](validation-and-limitations.md) before you rely on a preset.
+"Population" is the size of the sampled catchment; the output holds only
+the persons with at least one record in the window.
+
+Every tagged release's CI workflow builds all
 four presets and attaches them as GitHub Release assets, so the
 tagged datasets are pinned to a specific `clinosim` version. To
 reproduce (or rebuild against unreleased master), use

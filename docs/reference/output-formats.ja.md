@@ -36,6 +36,33 @@ output/cif/
   `ollama_en_v1`、`bedrock_sonnet_en_v1` — 全て同じ structural CIF
   から生成。
 
+#### CIF メタデータ
+
+`cif/metadata.json` には `clinosim_version`、`cif_schema_version`、`generation_timestamp`、`random_seed`、`country`、`hospital_scale`、`simulation_period_start`、`simulation_period_end`、`snapshot_date`、`total_patients`、`total_records`、`llm_mode` と、ポインタの `cohort_summary`、`used_codes_catalog` が入ります (データクラスは `clinosim/types/output.py` の `CIFMetadata`)。
+
+`cif_schema_version` は整数 (現行ツリーでは `1`) で、CIF ファイルがどの形のレコードを持つかを表します。`clinosim_version` とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには `cif_schema_version` がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは `clinosim/modules/output/SPEC.md` の「CIF schema version」にあります。
+
+#### CIF レコードのフィールド
+
+`structural/patients/` の各ファイルは 1 つの `CIFPatientRecord` (1 人の患者の 1 つの受診エピソード) です。現行ツリーが書くトップレベルのフィールドは次のとおりです。
+
+| フィールド | 内容 | 層 |
+|---|---|---|
+| `patient` | 人口統計、住所、連絡先、本人確認と保険加入、慢性疾患、アレルギー、現在・ベースラインの薬、喫煙・飲酒、`household_id`、`longitudinal_history`。ほかに `physiological_profile` と `baseline_vitals` | 観測側。ただし `physiological_profile` と各慢性疾患の `severity_score` は隠れた値 |
+| `encounters` | 受診 ID、エピソード ID、種別 (`outpatient`、`emergency`、`inpatient`)、状態、診療科、スタッフ ID、入退院時刻、病棟・ベッド、トリアージ情報、退院先、重症度、臨床経過のアーキタイプ | 観測側 |
+| `orders`、`lab_results`、`vital_signs`、`microbiology` | オーダーとその結果、バイタルサインの組、培養結果 | 観測側 |
+| `medication_administrations`、`intake_output_records`、`adl_assessments`、`nursing_risk_assessments`、`procedures`、`rehab_sessions` | 入院中のケア記録 | 観測側 |
+| `documents` | 臨床文書のスタブ。本文は `narratives/` にある | 観測側 |
+| `immunizations`、`family_history`、`home_medications_at_admission`、`discharge_prescription`、`code_status`、`care_level` | 既往・履歴と退院時のデータ | 観測側 |
+| `clinical_diagnosis` | `admission_diagnosis_code`、`discharge_diagnosis_code`、`working_diagnoses`、副傷病名・外因コード | 観測側 |
+| `clinical_diagnosis.diagnosis_correct`、`missed_diagnoses`、`overcalled_diagnoses` | 記録された診断が真の疾患と一致するか | 隠れた値 |
+| `condition_event` | `condition_type`、`ground_truth_diseases`、`symptom_pattern`、`state_impacts`、`presenting_symptoms`、受診種別 | 隠れた真値 |
+| `physiological_states` | 隠れた生理状態の時系列 (入院レコード) | 隠れた真値 |
+| `icu_transferred`、`icu_transferred_day`、`icu_discharge_day`、`airway_declined`、`deceased`、`death_day`、`is_readmission`、`prior_encounter_id`、`readmission_number` | 入院の経過 | 観測側 |
+| `complications_occurred`、`extensions` | 入院中の合併症。オプトインのモジュールデータ (`device`、`clinical_impressions`) | 観測側 |
+
+「隠れた値」は検証とデバッグ用で、FHIR には出力されません。使い方とリーク (ラベル漏れ) の注意点は [データを使うときの手引き](using-the-data.ja.md#正解データ-ground-truth-と観測データ) を参照してください。
+
 ### FHIR R4 — Bulk Data Export NDJSON 形式
 
 [HL7 FHIR Bulk Data Access](https://hl7.org/fhir/uv/bulkdata/) 準拠:

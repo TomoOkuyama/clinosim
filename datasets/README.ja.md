@@ -4,17 +4,25 @@
 付きプリセット** — 固定 clinosim バージョンでの出力を一意に決定する
 小さな YAML spec (`spec.yaml`) + データセットカード (`README.md`)。
 
+プリセットを使う前に、共通の[データシート](../docs/reference/datasheet.ja.md) (動機、構成、想定する用途と対象外の用途、既知の限界、保守)、[データを使うときの手引き](../docs/reference/using-the-data.ja.md) (正解データと観測データ、ラベル漏れ、分割、決定性、時刻、識別子、読み込みレシピ)、[検証と限界](../docs/reference/validation-and-limitations.ja.md)を読んでください。
+
 ## 利用可能プリセット
 
-| Preset | Country | Patients | Period | サイズ目安 (FHIR NDJSON) |
-| --- | --- | --- | ---: | ---: |
-| [`us-100`](us-100/)   | US | 100  | 3 ヶ月 | ~2 MB   |
-| [`us-1000`](us-1000/) | US | 1000 | 6 ヶ月 | ~30 MB  |
-| [`jp-100`](jp-100/)   | JP | 100  | 3 ヶ月 | ~2 MB   |
-| [`jp-1000`](jp-1000/) | JP | 1000 | 6 ヶ月 | ~30 MB  |
+| Preset | Country | 人口 | 期間 | narrative | リリース tarball (v0.7.5) | FHIR ファイル展開後 (v0.7.5) |
+| --- | --- | ---: | ---: | --- | ---: | ---: |
+| [`us-100`](us-100/README.ja.md)   | US | 100  | 3 ヶ月 | テンプレート、英語   | 1.3 MB  | 12.6 MB |
+| [`us-1000`](us-1000/README.ja.md) | US | 1000 | 6 ヶ月 | テンプレート、英語   | 18.7 MB | 163 MB  |
+| [`jp-100`](jp-100/README.ja.md)   | JP | 100  | 3 ヶ月 | テンプレート、日本語 | 0.46 MB | 4.8 MB  |
+| [`jp-1000`](jp-1000/README.ja.md) | JP | 1000 | 6 ヶ月 | テンプレート、日本語 | 25.5 MB | 254 MB  |
 
 全 4 プリセットは seed 42 で `--format fhir` を使用 (HL7 FHIR R4
-Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。
+Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。「人口」は
+サンプルされる診療圏の大きさです。出力に入るのは期間内に 1 件でも
+レコードがある人だけなので、患者数はそれより少なくなります (例:
+リリース v0.7.5 より後の開発ツリーのビルドで `us-100` は 100 人中 58 人)。
+サイズは v0.7.5 のリリース成果物の値で、バージョンで変わります。
+プリセットごとの患者数とリソース数は[データシート](../docs/reference/datasheet.ja.md#構成)にあります。
+4 つともテンプレート narrative のみです (LLM が書いた文章は含みません)。
 
 ## ローカルでデータセットをビルド
 
@@ -34,24 +42,34 @@ clinosim simulate \
     --output ./jp-100-out --format fhir
 ```
 
-同 clinosim バージョンでリリース build とバイト単位で一致。これが
-SemVer 決定性契約; `reproducibility` CI ジョブが全 push でこれを
-強制 (トップレベル [Reproducibility セクション](../README.ja.md#reproducibility) 参照)。
+出力は、同じ clinosim バージョンと同じオプションなら、時刻まわりの
+メタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、
+`cif/metadata.json`、narrative の `manifest.json`) を除いてリリースの build と
+一致します。これが決定性の契約で、`reproducibility` CI ジョブが全 push で
+確認しています ([再現性](../docs/development/reproducibility.ja.md)参照)。
+
+リリースの JP プリセットは **JP-CLINS パッケージ無し**で
+`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` を付けてビルドされるため、旧形式の
+5 桁 JLAC10 OID を持ちます。パッケージ無しで JP プリセットを再ビルドするには同じ変数を
+設定します (`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100
+--output ./jp-100-out`)。変数もパッケージも無いとビルドはエラーで止まり、
+パッケージを入れた環境の出力はリリースと一致しません。
 
 ## Pre-built データセットのダウンロード
 
-次のリリースサイクルから、tag された release は自動的に pre-built
-データセット tarball を GitHub Release ページに attach します:
+タグ付きリリースごとに、4 つのプリセットが
+`clinosim-dataset-<name>-v<VERSION>.tar.gz` として
+[GitHub Release](https://github.com/TomoOkuyama/clinosim/releases) ページに添付されます。
 
 ```bash
-# v0.2.0 は データセット attachment なしで出荷 (インフラは
-# post-release でランド)。v0.3.0 以降:
-gh release download v0.3.0 --pattern "clinosim-dataset-jp-100-*.tar.gz"
-tar -xzf clinosim-dataset-jp-100-v0.3.0.tar.gz
+# 最新リリース。タグ (例: v0.7.5) を付けると固定できる
+gh release download --repo TomoOkuyama/clinosim --pattern "clinosim-dataset-jp-100-*.tar.gz"
+tar -xzf clinosim-dataset-jp-100-*.tar.gz            # ./jp-100/ に展開される
 ```
 
-リリース間は `clinosim dataset build` をローカルで使用 — 出力は
-バイト同一保証。
+タグを固定してください。プリセットの内容は clinosim のバージョンで変わります
+([リリース番号がデータに意味すること](../docs/getting-started/versioning.ja.md#リリース番号がデータに意味すること)参照)。
+リリース間は `clinosim dataset build` をローカルで使います。
 
 ## H100 で生成した大規模サンプルコホート (LLM 仕上げ)
 
@@ -59,8 +77,7 @@ tar -xzf clinosim-dataset-jp-100-v0.3.0.tar.gz
 Qwen3.8-27B-FP8) で生成した、より大規模な LLM 仕上げのサンプル
 コホートも添付される。これらは CLI でビルドできるプリセットでは
 *ない* — seed は 42 以外で、
-[`verify/EMPIRICAL_RESULTS.md`](../verify/EMPIRICAL_RESULTS.md) に記載の
-H100 vLLM チューニング契約に従う — が、下流利用者が一括ダウンロード
+作成時の H100 vLLM のチューニングに従う — が、下流利用者が一括ダウンロード
 やリリース間の差分をスクリプト化できるよう、**安定した命名規則**に
 従う:
 
@@ -114,20 +131,30 @@ PHI、PII を取り込み・参照・再現しません。出力は **臨床用�
 詳細は
 [プロジェクトレベル免責](../README.ja.md#clinosim) 参照。
 
+## データに含まれる用語体系
+
+出力には、第三者の用語体系のコードと表示名が含まれます (例: US は ICD-10-CM、
+LOINC、SNOMED CT、RxNorm、CPT。JP は厚生労働省の日本語名を持つ ICD-10、JLAC10、
+YJ コード、MEDIS-DC のマスター)。MIT ライセンスが覆うのは clinosim 自身の
+コードとデータで、用語体系の内容は各所有者に帰属します。所有者と版は
+[`NOTICE`](../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../THIRD_PARTY_TERMINOLOGIES.ja.md)、
+国別の一覧は[データシート](../docs/reference/datasheet.ja.md#配布)にあります。データセットを利用・
+再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を
+負います。
+
 ## 引用
 
 データセットが研究で使用される場合、リポジトリルートの
 [`CITATION.cff`](../CITATION.cff) 経由で基礎となる clinosim release
-を引用してください。Zenodo integration (`.zenodo.json`) は tag された
-各 release で DOI を発行、データセットビルドバージョンごとに安定な
-識別子を提供。
+を引用し、clinosim のバージョンとプリセット名を併記してください。
 
 ## 新規プリセット追加
 
 1. `datasets/<name>/spec.yaml` を `name` / `country` / `population`
    / `seed` / `start` / `end` で作成。
 2. `datasets/<name>/README.md` データセットカード (HuggingFace
-   frontmatter + 本文) を追加。
+   frontmatter + 本文) とその `README.ja.md` を追加し、
+   [データシート](../docs/reference/datasheet.ja.md)にプリセットを加える。
 3. `clinosim dataset build <name>` — 成功必須。
 4. `bash scripts/reproduce.sh` — green 維持必須。
 

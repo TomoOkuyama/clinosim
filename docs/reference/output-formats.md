@@ -29,6 +29,33 @@ output/cif/
 - `narratives/<version>/documents/` is the **narrative layer** — one JSON per clinical document (the document type is recorded inside the file, not in the file name), conforming to the `ClinicalDocument` type in `clinosim/types/clinical.py`. Each file contains the LOINC code, plain-text content, references, and provenance (LLM model, tokens, cache hit, prompt version, generated_at).
 - Multiple narrative versions can coexist: e.g. `template_v1`, `ollama_en_v1`, `bedrock_sonnet_en_v1` — all generated from the same structural CIF.
 
+#### CIF metadata
+
+`cif/metadata.json` holds `clinosim_version`, `cif_schema_version`, `generation_timestamp`, `random_seed`, `country`, `hospital_scale`, `simulation_period_start`, `simulation_period_end`, `snapshot_date`, `total_patients`, `total_records`, `llm_mode` and the pointers `cohort_summary` and `used_codes_catalog` (the dataclass is `CIFMetadata` in `clinosim/types/output.py`).
+
+`cif_schema_version` is an integer (`1` in the current tree) that says which shape of record the CIF files hold. It is independent of `clinosim_version`, and it changes only when a reader written for the previous shape would misread a file (a field removed, renamed or changed in meaning); adding an optional field does not change it. A dataset written before the key existed has no `cif_schema_version`: read an absent key as unknown (the v0.7.5 dataset tarballs have none). The rule and the guard test are in `clinosim/modules/output/SPEC.md`, "CIF schema version".
+
+#### CIF record fields
+
+Each file under `structural/patients/` is one `CIFPatientRecord` (one encounter episode of one patient). Top-level fields, as written by the current tree:
+
+| Field | Content | Layer |
+|---|---|---|
+| `patient` | demographics, address, contact, identity and insurance enrollments, chronic conditions, allergies, current and baseline medications, smoking and alcohol status, `household_id`, `longitudinal_history`; also `physiological_profile` and `baseline_vitals` | observed, except `physiological_profile` and the `severity_score` of each chronic condition (hidden) |
+| `encounters` | encounter id, episode id, type (`outpatient`, `emergency`, `inpatient`), status, department, staff ids, admission and discharge times, ward and bed, triage data, disposition, severity, clinical-course archetype | observed |
+| `orders`, `lab_results`, `vital_signs`, `microbiology` | orders and their results, vital-sign sets, culture results | observed |
+| `medication_administrations`, `intake_output_records`, `adl_assessments`, `nursing_risk_assessments`, `procedures`, `rehab_sessions` | the inpatient care record | observed |
+| `documents` | clinical document stubs; the text lives in `narratives/` | observed |
+| `immunizations`, `family_history`, `home_medications_at_admission`, `discharge_prescription`, `code_status`, `care_level` | history and discharge data | observed |
+| `clinical_diagnosis` | `admission_diagnosis_code`, `discharge_diagnosis_code`, `working_diagnoses`, secondary and external-cause codes | observed |
+| `clinical_diagnosis.diagnosis_correct`, `missed_diagnoses`, `overcalled_diagnoses` | whether the recorded diagnosis matches the truth | hidden |
+| `condition_event` | `condition_type`, `ground_truth_diseases`, `symptom_pattern`, `state_impacts`, `presenting_symptoms`, visit type | hidden truth |
+| `physiological_states` | time series of the hidden physiological state (inpatient records) | hidden truth |
+| `icu_transferred`, `icu_transferred_day`, `icu_discharge_day`, `airway_declined`, `deceased`, `death_day`, `is_readmission`, `prior_encounter_id`, `readmission_number` | stay course | observed |
+| `complications_occurred`, `extensions` | complications of the stay; opt-in module data (`device`, `clinical_impressions`) | observed |
+
+"Hidden" fields are for validation and debugging and are not exported to FHIR. How to use them, and the leakage risks, are in [Using the data](using-the-data.md#ground-truth-and-observed-data).
+
 ### FHIR R4 — Bulk Data Export NDJSON Format
 
 Compliant with [HL7 FHIR Bulk Data Access](https://hl7.org/fhir/uv/bulkdata/):

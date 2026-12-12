@@ -162,6 +162,9 @@ nav:
       - LLM integration: reference/llm-integration.md
       - Datasets: reference/datasets.md
       - Datasets (full): reference/datasets-full.md
+      - Datasheet: reference/datasheet.md
+      - Using the data: reference/using-the-data.md
+      - Validation and limitations: reference/validation-and-limitations.md
       - Code systems: reference/code-systems.md
       - Hospital configuration: reference/hospital-configuration.md
       - Extension guide: reference/extension-guide.md

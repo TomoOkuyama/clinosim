@@ -17,34 +17,60 @@ language:
 
 # clinosim US-1000
 
-Synthetic US hospital EHR data for **1000 patients** over **6 months**
-(2026-01-01 → 2026-06-30), generated with
-[clinosim](https://github.com/TomoOkuyama/clinosim) at seed 42.
+Synthetic US hospital EHR data: a catchment population of **1000** over **6 months** (2026-01-01 to 2026-06-30), generated with [clinosim](https://github.com/TomoOkuyama/clinosim) at seed 42. Sized for pipeline and model development: a few hundred to a thousand patients, built in about a minute. It is not large enough for rare diseases or rare events.
 
-Sized for ML development: enough encounters to cover the disease
-long tail (rare-event conditions like DKA, PE, cardiogenic shock,
-delirium) without a multi-hour build. Approximately **30 MB** compressed
-NDJSON.
+Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using the data](../../docs/reference/using-the-data.md) (ground truth versus observed fields, label leakage, splits, time, identifiers, a loading recipe) and [Validation and limitations](../../docs/reference/validation-and-limitations.md).
+
+## Intended and out-of-scope uses
+
+Intended: smoke tests, integration tests and demos of software that reads FHIR R4 or the CIF; developing pipelines and model code; teaching; prototyping methods (mind the circularity described in [Using the data](../../docs/reference/using-the-data.md#label-leakage-and-circularity)).
+
+Out of scope: any clinical, diagnostic, therapeutic or care decision; estimating the frequency of a disease or outcome in a real population; reporting model performance as evidence of clinical value; auditing the fairness of a model or health system. The output is **not intended for clinical use**.
 
 ## Contents
 
-Output layout matches `us-100` — one NDJSON per `resourceType` under
-`fhir_r4/`, plus the two-pass CIF under `cif/`.
+The directory a build writes (the release tarball holds it under the folder `us-1000/`):
 
-Expected volumes at these parameters (approximate):
+```
+us-1000/
+├── cif/                       hospital.json, metadata.json, structural/patients/*.json,
+│                              narratives/{current_version.txt, template/}
+├── fhir_r4/                   manifest.json, _generator_metadata.json, 28 *.ndjson
+├── summary/cohort-summary.json
+├── catalog/codes-used.ndjson
+├── _cache_manifest.json
+└── simulator.log
+```
 
-| Resource | Records |
+`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen, MedicationStatement. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
+
+## Composition
+
+As built by `clinosim dataset build us-1000` from the development tree after release v0.7.5 (commit `1f738008`); the counts change with the version, so re-count on the version you use.
+
+| | |
 |---|---:|
-| Patient | ~1,000 |
-| Encounter | ~5,000-6,000 |
-| Condition | ~10,000 |
-| Observation | ~200,000 (labs + vitals) |
-| MedicationRequest | ~15,000 |
-| MedicationAdministration | ~50,000 |
-| DiagnosticReport | ~2,000 |
+| Patients in the output (catchment population 1000) | 680 (F 351, M 329) |
+| CIF records (encounter episodes) | 2,519 |
+| Encounters: outpatient / emergency / inpatient | 2,336 / 189 / 28 |
+| Inpatient stays | 28 of 28 finished, mean 5.66 days |
+| `clinosim eval -d` overall score | 93.5 (WARN) |
+| Deaths (all / in hospital) | 4 / 3 |
+| FHIR `Patient` / `Encounter` / `Condition` | 680 / 2,580 / 2,090 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,920 / 5,778 / 6,677 |
+| Narrative documents | 3,473 |
+| Release tarball and unpacked FHIR files (v0.7.5) | 18.7 MB and 163 MB |
 
-Actual counts depend on the population's disease distribution at seed 42
-— rebuild for exact numbers.
+**Narrative.** Template narratives only (English, `llm_mode` is `none`); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template`.
+
+## Known limitations
+
+- Only persons with at least one record in the window are written, so there are fewer patients than the population, and the cohort skews towards people who seek care.
+- The preset holds few inpatient stays and deaths (see the table), so rare outcomes cannot be studied.
+- **Disease coverage.** The 28 inpatient stays of this build cover 16 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
+- The recorded diagnosis equals the generator's truth in nearly every record, so the data does not model diagnostic error.
+- A stay still open on 2026-06-30 has no discharge (`period.end` is absent in FHIR).
+- The dataset is not an epidemiological dataset; see [Validation and limitations](../../docs/reference/validation-and-limitations.md).
 
 ## Build parameters
 
@@ -61,14 +87,19 @@ Actual counts depend on the population's disease distribution at seed 42
 
 ```bash
 pip install clinosim
-clinosim dataset build us-1000 --output ./us-1000       # ~2-3 min on a laptop
+clinosim dataset build us-1000 --output ./us-1000      # about 1 min on the development machine; overwrites the directory if it exists
 ```
+
+The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Each tagged release attaches `clinosim-dataset-us-1000-v<VERSION>.tar.gz` to its [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases).
+
+## Terminology in the data
+
+The output contains codes and display text from third-party terminologies: ICD-10-CM (CMS / NCHS), LOINC (Regenstrief Institute), SNOMED CT (SNOMED International), RxNorm (US National Library of Medicine), CPT (American Medical Association), CVX (CDC), HL7 terminology code systems, DICOM (NEMA) and the CDC race and ethnicity codes. The MIT License covers clinosim's own code and data; the terminology content belongs to its owners. See [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md) for the owner, the edition and the page of each owner that states the terms of use. Anyone who uses, stores or redistributes this dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data and is not legal advice.
 
 ## License
 
-MIT. Fully synthetic — no real patient data. **Not intended for clinical use.**
+The MIT License covers clinosim's own code and data (see [Terminology in the data](#terminology-in-the-data) for the third-party terminology content). This dataset is fully **synthetic**: no real patient data, PHI or PII is involved. **Not intended for clinical use.**
 
 ## Citation
 
-See [`us-100/README.md#citation`](../us-100/README.md#citation). Cite
-the DOI minted by Zenodo on the corresponding clinosim release.
+Cite the clinosim release you built or downloaded, using [`CITATION.cff`](../../CITATION.cff) at the repository root, and state the preset name and the clinosim version.
