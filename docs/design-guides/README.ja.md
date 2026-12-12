@@ -18,6 +18,7 @@
 | こういう変更の前に | Spec |
 | --- | --- |
 | コード・表示名・コード対応・名称解決関数・多言語化・fallback を足す/変える | [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md) |
+| 外部用語体系の版・パッケージを追加・更新・取得・固定する (JP Core、JP-CLINS、MEDIS、ICD、LOINC など) | [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) |
 | 乱数を引く・シードを導く・時計を読む | [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.md) |
 | 参照データ YAML・年齢区分の表・定数を足す/読む | [`configuration-and-reference-data-spec.ja.md`](configuration-and-reference-data-spec.ja.md) |
 | 国を追加する/国ごとの挙動を変える/国で分岐するコードに触れる | [`country-profile-spec.ja.md`](country-profile-spec.ja.md) |

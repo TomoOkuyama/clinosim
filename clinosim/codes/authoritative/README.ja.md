@@ -1,5 +1,7 @@
 # 権威コードシステム snapshot
 
+各スナップショットとレジストリファイルの版は [`../sources.yaml`](../sources.yaml) に 1 か所だけ列挙している ([仕様](../../../docs/design-guides/terminology-sources-spec.ja.md))。以下の表は説明であり、版の正本ではない。
+
 権威コードシステム display の機械可読 snapshot。
 `clinosim/codes/data/*.yaml` を元の terminology ソースに対して検証
 するために使用。これらは **検証リファレンス** であり、source of

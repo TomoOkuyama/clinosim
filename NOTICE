@@ -180,8 +180,31 @@ Bundled: codes with displays from JP Core, JP-CLINS 1.13.0, JP-eCheckup 1.7.0
   clinosim/codes/authoritative/jfagy_jpfhir_terminology.json, yj_tx_fragment.json).
 Page read: https://jpfhir.jp/fhir/core/
   "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)"
-  No licence is named; the licence files inside the packages were not read.
-  Not confirmed.
+  No licence is named on that page. Not confirmed.
+Package facts as read on 2026-12-12 (the packages are not bundled; users
+  fetch them; URLs and checksums are in clinosim/codes/sources.yaml):
+  - package.json of JP-CLINS 1.13.0, jpfhir-terminology 2.2606.0,
+    JP Core 1.1.2-clins and JP-eCheckup 1.7.0: "license": "CC0-1.0".
+  - JP-CLINS IG page https://jpfhir.jp/fhir/clins/igv1.13.0/ and its ValueSet and
+    StructureDefinition resources, copyright: 「（一社）日本医療情報学会. CC BY-ND 4.0」
+  - JP-eCheckup resources, copyright: 「（一社）日本HL7協会、（一社）日本医療情報学会.
+    CC(Creative Commons) BY-ND 4.0」
+  - jpfhir-terminology resources carry mixed third-party copyrights (MEDIS-DC,
+    JLAC10 / JSLM, LOINC, UCUM, JAHIS, HL7 Japan and others).
+  - JP Core 1.2.0: package.json has no licence field; the IG page
+    https://jpfhir.jp/fhir/core/1.2.0/ names no licence.
+  The package.json value (CC0-1.0) and the resource copyright (CC BY-ND 4.0)
+  differ. Both are recorded as read; no legal conclusion is drawn.
+Handling applied (a maintainer decision; JAMI was not asked): the stricter
+  reading, CC BY-ND 4.0. The packages are not bundled; displays extracted from
+  them are kept verbatim, without modification; where clinosim needs different
+  wording it uses its own text instead of a modified JAMI display.
+Attribution:
+  JP Core, JP-CLINS, jpfhir-terminology: （一社）日本医療情報学会. CC BY-ND 4.0
+  JP-eCheckup: （一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0
+The edition of every source named in this file is listed once, in
+  clinosim/codes/sources.yaml (specification:
+  docs/design-guides/terminology-sources-spec.md).
 
 
 HL7 Terminology (THO)

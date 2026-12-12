@@ -4,6 +4,8 @@
 
 英語版: [`code-mapping-and-localization-spec.md`](code-mapping-and-localization-spec.md)。
 
+これらのコード体系の背後にある外部用語体系の版・パッケージ pin・チェックサム・ライセンスの事実は、マニフェスト `clinosim/codes/sources.yaml` に 1 か所だけ書き、[`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) に従う。スナップショットとレジストリの `metadata.version` はマニフェストの版と等しい (§8 の手順 3 で両方を更新する)。
+
 ## 1. 原則
 
 1. **1 つの事実は 1 つのソースに置く。** コード、コード体系 URI、表示名、対応表は、それぞれ 1 つのデータファイルにだけ置く。Python はそれを読むだけで、書き写さない。

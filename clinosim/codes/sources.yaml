@@ -1,0 +1,585 @@
+# The manifest of external terminologies and standards (Issue #4813).
+# Spec: docs/design-guides/terminology-sources-spec.md
+#
+# This file is the only place an edition, a package URL or a checksum is
+# written. Registry files (codes/data), snapshots (codes/authoritative),
+# coding_package.py and the pin files under .github/ are checked against it by
+# tests/unit/codes/test_terminology_sources_4813.py. The license fields are
+# facts as read on `read_on`; none is a legal conclusion.
+metadata:
+  schema_version: 1
+  kind: terminology-sources
+  note: >-
+    Handling classes: bundled-registry, bundled-snapshot, fetched-package,
+    user-imported, reference-only (spec section 2). A source that is fetched
+    may still have extracts bundled in registry files and snapshots.
+
+sources:
+  # ------------------------------------------------------------------ US
+  - id: icd10cm-cms
+    name: ICD-10-CM
+    owner: CMS / NCHS
+    countries: [us]
+    handling: bundled-snapshot
+    edition: FY2027
+    registry:
+      - {file: icd-10-cm.yaml}
+    snapshots:
+      - {file: icd10cm_2027_cms.json}
+    license:
+      name: not confirmed
+      url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
+      read_on: 2026-11-28
+      note: The page has no copyright or license statement for the files.
+
+  - id: loinc
+    name: LOINC
+    owner: Regenstrief Institute
+    countries: ["*"]
+    handling: bundled-snapshot
+    edition: "2.83"
+    registry:
+      - {file: loinc.yaml}
+    snapshots:
+      - {file: loinc_2_83_tx.json, edition_text: LOINC 2.83}
+    refresh_script: scripts/refresh_authoritative_loinc.py
+    license:
+      name: not confirmed
+      url: https://loinc.org/license/
+      read_on: 2026-11-28
+      note: https://loinc.org/license/ and https://loinc.org/kb/license/ both returned HTTP 403.
+
+  - id: snomed-ct
+    name: SNOMED CT International Edition
+    owner: SNOMED International
+    countries: ["*"]
+    handling: bundled-snapshot
+    edition: 2025-02-01
+    registry:
+      - {file: snomed-ct.yaml}
+    snapshots:
+      - {file: snomed_ct_tx.json}
+      - {file: snomed_allergy_tx.json}
+    license:
+      name: SNOMED CT Affiliate License (as named by the owner)
+      url: https://www.snomed.org/get-snomed
+      read_on: 2026-11-28
+      note: >-
+        The page names the Affiliate License Agreement and states that SNOMED
+        International does not charge for Affiliate Licensing or for use of
+        SNOMED CT in Member countries.
+
+  - id: rxnorm
+    name: RxNorm (read through NLM RxNav)
+    owner: U.S. National Library of Medicine
+    countries: [us]
+    handling: bundled-snapshot
+    edition: 2026-10-28
+    notes: The edition is the date the snapshot read RxNav; no RxNorm release is recorded.
+    registry:
+      - {file: rxnorm.yaml, version: RxNav 2026-10-28}
+      - {file: rxnorm_scd.yaml, version: null, note: "RxCUI strengths fetched 2026-11-09; the file carries no version"}
+    snapshots:
+      - {file: rxnorm_rxnav_snapshot.json}
+    refresh_script: scripts/refresh_rxnorm_scd.py
+    license:
+      name: RxNorm Terms of Service
+      url: https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html
+      read_on: 2026-11-28
+    attribution: See NOTICE (the statement the RxNorm Terms of Service page requests).
+
+  - id: cpt
+    name: CPT
+    owner: American Medical Association
+    countries: [us]
+    handling: bundled-registry
+    edition: "2024"
+    registry:
+      - {file: cpt.yaml}
+    license:
+      name: not confirmed
+      url: https://www.ama-assn.org/practice-management/cpt/cpt-licensing
+      read_on: 2026-11-28
+      note: HTTP 403. The file header calls CPT proprietary (AMA license); whether the labels are AMA descriptor text is not recorded.
+
+  - id: cvx
+    name: CVX
+    owner: CDC IIS
+    countries: [us]
+    handling: bundled-registry
+    edition: 2026-06
+    registry:
+      - {file: cvx.yaml}
+    license:
+      name: not confirmed
+      url: https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx
+      read_on: 2026-11-28
+      note: The CVX page has no license statement; the CDC agency-materials page says most CDC web information is not subject to copyright.
+
+  - id: omb-race-ethnicity
+    name: CDC race and ethnicity code system (OMB categories)
+    owner: CDC
+    countries: [us]
+    handling: bundled-registry
+    edition: "2024"
+    registry:
+      - {file: omb-race.yaml}
+      - {file: omb-ethnicity.yaml}
+    license: {name: not confirmed, note: The owner's page was not read.}
+
+  - id: us-core
+    name: US Core Implementation Guide
+    owner: HL7 International
+    countries: [us]
+    handling: fetched-package
+    edition: 9.0.0
+    notes: >-
+      The registry file names US Core 9.0.0; the validator pin
+      (.github/us-validator-pins.env) names 8.0.0. Not reconciled in #4813:
+      which one is intended is a maintainer decision (see the spec, section 9).
+    registry:
+      - {file: fhir-profiles-us-core.yaml}
+    packages:
+      - id: hl7.fhir.us.core
+        version: 8.0.0
+        role: validation pin (US FHIR validator, resolved from the package registry)
+        note: no URL or checksum pinned; the validator resolves hl7.fhir.us.core#8.0.0 from packages.fhir.org
+    license: {name: not confirmed, note: The package license was not read.}
+
+  - id: hapi-fhir-validator
+    name: HL7 FHIR Validator CLI (validator_cli.jar)
+    owner: HAPI FHIR / HL7 International
+    countries: ["*"]
+    handling: fetched-package
+    edition: 7.0.9
+    packages:
+      - id: validator_cli
+        version: 7.0.9
+        url: https://github.com/hapifhir/org.hl7.fhir.core/releases/download/7.0.9/validator_cli.jar
+        sha256: 231fad8b6787b29c78d58057aec29210261c1c2c7436669fb8283e76a5b0c350
+        role: validator used by the JP and US validation workflows
+        note: the SHA256 is the digest GitHub publishes for the release asset (205,551,469 bytes)
+    license: {name: not confirmed, note: The license was not read.}
+
+  # ------------------------------------------------------------------ international
+  - id: icd10-who
+    name: ICD-10 (WHO)
+    owner: World Health Organization
+    countries: ["*"]
+    handling: bundled-snapshot
+    edition: "2019"
+    notes: >-
+      The snapshot is the package fhir.tx.support.r4 0.37.0 filtered to the codes
+      clinosim emits; it states "ICD-10-EN 2019-covid-expanded" for later
+      additions and no edition for the package itself. icd-10.yaml also carries
+      the MHLW Japanese names (source icd10-mhlw-ja).
+    registry:
+      - {file: icd-10.yaml, version: WHO 2019}
+    snapshots:
+      - {file: icd10_who_tx.json, edition_text: fhir.tx.support.r4 0.37.0}
+    license:
+      name: not confirmed
+      url: https://www.who.int/about/policies/publishing/copyright
+      read_on: 2026-11-28
+      note: The WHO pages read name a license for ICD-11 only; no license statement for ICD-10 was found.
+
+  - id: hl7-terminology
+    name: HL7 Terminology (THO)
+    owner: HL7 International
+    countries: ["*"]
+    handling: bundled-registry
+    edition: null
+    registry:
+      - {file: hl7-admit-source.yaml}
+      - {file: hl7-allergyintolerance-clinical.yaml}
+      - {file: hl7-allergyintolerance-verification.yaml}
+      - {file: hl7-condition-category.yaml}
+      - {file: hl7-condition-clinical.yaml}
+      - {file: hl7-condition-ver-status.yaml}
+      - {file: hl7-diagnosis-role.yaml}
+      - {file: hl7-discharge-disposition.yaml}
+      - {file: hl7-endpoint-connection-type.yaml}
+      - {file: hl7-endpoint-payload-type.yaml}
+      - {file: hl7-immunization-origin.yaml}
+      - {file: hl7-observation-category.yaml}
+      - {file: hl7-observation-interpretation.yaml}
+      - {file: hl7-organization-type.yaml}
+      - {file: hl7-practitioner-role.yaml}
+      - {file: hl7-referencerange-meaning.yaml}
+      - {file: hl7-subscriber-relationship.yaml}
+      - {file: hl7-v2-0131.yaml}
+      - {file: hl7-v3-actcode.yaml}
+      - {file: hl7-v3-actpriority.yaml}
+      - {file: hl7-v3-actreason.yaml}
+      - {file: hl7-v3-administrativegender.yaml}
+      - {file: hl7-v3-maritalstatus.yaml}
+      - {file: hl7-v3-participationtype.yaml}
+      - {file: hl7-v3-rolecode.yaml}
+    license:
+      name: not confirmed
+      url: https://terminology.hl7.org/license.html
+      read_on: 2026-11-28
+      note: The pages read served a "Redirect File" page with no license text.
+
+  - id: ucum
+    name: UCUM
+    owner: Regenstrief Institute (UCUM Organization)
+    countries: ["*"]
+    handling: bundled-registry
+    edition: "2.1"
+    registry:
+      - {file: ucum-aliases.yaml}
+    license:
+      name: UCUM Copyright Notice and License
+      url: https://ucum.org/license
+      read_on: 2026-11-28
+
+  - id: dicom
+    name: DICOM modality codes (PS3.3 Table C.7-1)
+    owner: NEMA
+    countries: ["*"]
+    handling: bundled-registry
+    edition: null
+    registry:
+      - {file: dicom-modality.yaml, version: null}
+    license:
+      name: not confirmed
+      url: https://www.dicomstandard.org/current
+      read_on: 2026-11-28
+      note: The page says the copyright is owned by NEMA; no license is named.
+
+  - id: bcp47
+    name: IETF BCP 47 language tags
+    owner: IETF
+    countries: ["*"]
+    handling: bundled-registry
+    edition: null
+    registry:
+      - {file: bcp-47-language.yaml}
+    license: {name: not confirmed, note: The owner's page was not read.}
+
+  # ------------------------------------------------------------------ JP (national masters)
+  - id: icd10-mhlw-ja
+    name: ICD-10 basic classification table (Japanese names, ICD-10 2013 edition)
+    owner: 厚生労働省 (MHLW)
+    countries: [jp]
+    handling: bundled-snapshot
+    edition: "2013"
+    notes: The Japanese names are carried by icd-10.yaml (fed by icd10-who).
+    snapshots:
+      - {file: icd10_mhlw_2013_ja.json}
+    license:
+      name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
+      url: https://www.mhlw.go.jp/chosakuken/index.html
+      read_on: 2026-11-28
+      note: Whether the Excel file carries its own rights notice was not checked.
+
+  - id: yj-mhlw-price-list
+    name: 薬価基準収載品目リスト及び後発医薬品に関する情報 (YJ codes, product names)
+    owner: 厚生労働省 (MHLW)
+    countries: [jp]
+    handling: bundled-snapshot
+    edition: 2026-06-12
+    snapshots:
+      - {file: yj_mhlw_snapshot.json, edition_text: 令和8年6月12日適用}
+    license:
+      name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
+      url: https://www.mhlw.go.jp/chosakuken/index.html
+      read_on: 2026-11-28
+      note: Whether the Excel file carries its own rights notice was not checked.
+
+  - id: medis-hot
+    name: 医薬品HOTコードマスター (YJ codes and product names)
+    owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
+    countries: [jp]
+    handling: bundled-snapshot
+    edition: 2026-10-31
+    registry:
+      - {file: yj.yaml}
+      - {file: hot7.yaml, version: "2024", note: "system URI only; no codes"}
+      - {file: yj_strengths.yaml, version: null, note: "strengths read from MEDIS20260831.TXT, each product confirmed in MEDIS20261031.TXT; the file records its editions in metadata.source"}
+    snapshots:
+      - {file: yj_medis_hot_20261031.json}
+      - {file: yj_medis_hot_used.json, edition_text: "2026.10.31"}
+    refresh_script: scripts/refresh_authoritative_yj_used.py
+    license:
+      name: not confirmed
+      url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
+      read_on: 2026-11-28
+      statements:
+        - where: 「MEDIS 標準マスター総合サイト」
+          text: 「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」
+          url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
+        - where: 「MEDIS 標準マスター総合サイト」
+          text: 「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」
+          url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
+      note: No license name is given; the repository records no 使用許諾申請書 or permission.
+    attribution: >-
+      clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and ICD10対応標準病名マスター of
+      一般財団法人医療情報システム開発センター (MEDIS-DC); the codes and names listed are extracts of them.
+      clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、ICD10対応標準病名マスター）を利用しています。
+
+  - id: medis-disease
+    name: ICD10対応標準病名マスター (disease management number)
+    owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
+    countries: [jp]
+    handling: bundled-registry
+    edition: 5.18-fragment-seed
+    notes: Two names taken from the jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-diseasekanricodes (a fragment of MEDIS 5.18).
+    registry:
+      - {file: medis-disease-keyno.yaml}
+    license:
+      name: not confirmed
+      url: https://www2.medis.or.jp/stdcd/byomei/
+      read_on: 2026-11-28
+      note: Same statements as medis-hot (the 使用許諾申請書 and 明記 sentences).
+    attribution: See medis-hot.
+
+  - id: ssk-medical-procedures
+    name: 医科診療行為マスター (K / D / G / J codes)
+    owner: 社会保険診療報酬支払基金 (now 医療情報基盤・診療報酬審査支払機構)
+    countries: [jp]
+    handling: bundled-snapshot
+    edition: 2026-10-13
+    registry:
+      - {file: k-codes.yaml}
+    snapshots:
+      - {file: shinryo_koui_ssk_20261013_ja.json, edition_text: s_ALL20261013.csv}
+    license:
+      name: not confirmed
+      url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
+      read_on: 2026-11-28
+      note: No terms for the master files on the page; the site-wide terms page was not read.
+
+  - id: jlac10
+    name: JLAC10 (clinical laboratory test codes)
+    owner: 日本臨床検査医学会 (JSLM)
+    countries: [jp]
+    handling: bundled-snapshot
+    edition: "137"
+    registry:
+      - {file: jlac10.yaml}
+    snapshots:
+      - {file: jlac10_jslm_137.json, edition_text: version 137}
+    license:
+      name: not confirmed
+      url: https://www.jslm.org/committees/code/
+      read_on: 2026-11-28
+      note: The page says to use JLAC10 as before according to the code table and its application rules; no license is named.
+
+  - id: jis-x-0401
+    name: JIS X 0401 prefecture codes
+    owner: JISC
+    countries: [jp]
+    handling: bundled-registry
+    edition: "2010"
+    registry:
+      - {file: jis-x-0401-prefectures.yaml}
+    license: {name: not confirmed, note: The owner's page was not read.}
+
+  - id: mhlw-care-level
+    name: 介護保険 要支援/要介護 区分
+    owner: 厚生労働省 (MHLW)
+    countries: [jp]
+    handling: bundled-registry
+    edition: null
+    registry:
+      - {file: jp-care-level.yaml, version: null}
+    license:
+      name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
+      url: https://www.mhlw.go.jp/chosakuken/index.html
+      read_on: 2026-11-28
+
+  # ------------------------------------------------------------------ JP (JAMI FHIR packages)
+  - id: jp-clins
+    name: JP-CLINS (eCS / eDischargeSummary / eReferral)
+    owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
+    countries: [jp]
+    handling: fetched-package
+    edition: 1.13.0
+    notes: >-
+      Not bundled: users fetch the package. The versioned URL (igv1.13.0) and the
+      channel URL (igv1) served different tarballs of 1.13.0 as read on 2026-12-12
+      (package.json date 20260831230235 and 20260831023035); each URL has its own
+      SHA256. The loader reads StructureDefinition-JP-Observation-LabResult-eCS.json
+      from this package.
+    registry:
+      - {file: fhir-profiles-jp-clins.yaml}
+      - {file: jp-clins-eds-section-codes.yaml}
+      - {file: jp-clins-lab-uncoded.yaml, version: null}
+      - {file: jpfhir-discharge-disposition.yaml, version: null}
+      - {file: jpfhir-doc-section.yaml}
+      - {file: jpfhir-doc-typecodes.yaml}
+      - {file: medication-nocoded.yaml, version: null}
+    packages:
+      - id: clinical-information-sharing
+        version: 1.13.0
+        url: https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
+        sha256: 37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc
+        role: JP-CLINS IG; the structure of JP Observation LabResult eCS
+        required_files:
+          - StructureDefinition-JP-Observation-LabResult-eCS.json
+        mirrors:
+          - url: https://jpfhir.jp/fhir/clins/igv1/package.tgz
+            sha256: 1a3a77f9a2f8923ef402c8920fc84a8beb859ff02a45b258cd3e611feb4f388c
+            note: channel URL; package.json date 20260831023035 (the versioned URL serves 20260831230235)
+    license:
+      name: not confirmed
+      url: https://jpfhir.jp/fhir/clins/igv1.13.0/
+      read_on: 2026-12-12
+      statements:
+        - where: package.json (package.tgz 1.13.0, both URLs)
+          text: "license: CC0-1.0"
+        - where: the IG page and its ValueSet / StructureDefinition resources (copyright)
+          text: （一社）日本医療情報学会. CC BY-ND 4.0
+          url: https://jpfhir.jp/fhir/clins/igv1.13.0/
+      handled_as: CC-BY-ND-4.0
+      note: >-
+        The package.json (CC0-1.0) and the resource copyright (CC BY-ND 4.0)
+        differ. Recorded as read. Maintainer decision: no inquiry to JAMI; the
+        stricter reading is applied (handled_as): the package is not bundled,
+        extracted displays are kept verbatim (no modification), and where
+        clinosim needs different wording it uses its own text. No legal
+        conclusion is drawn.
+    attribution: （一社）日本医療情報学会. CC BY-ND 4.0
+
+  - id: jpfhir-terminology
+    name: jpfhir-terminology (JAMI CodeSystems and ValueSets, incl. JFAGY allergens, YJ-code fragment)
+    owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
+    countries: [jp]
+    handling: fetched-package
+    edition: 2.2606.0
+    notes: >-
+      Not bundled: users fetch the package. The JP-CLINS 1.13.0 package declares
+      its dependency as jpfhir-terminology.r4#2.0.0, which no registry serves, so
+      the validator expands 2.2606.0 under that id and version (alias_id /
+      alias_version). The loader reads the four JLAC10 / JLAC11 corelabo and
+      infectionlabo CodeSystems from this package.
+    registry:
+      - {file: jp-jfagy-food-allergen.yaml, version: null}
+      - {file: jp-jfagy-medication-allergen-gcm.yaml, version: null}
+      - {file: jp-jfagy-medication-allergen.yaml, version: null}
+      - {file: jp-jfagy-nonfood-nonmedication-allergen.yaml, version: null}
+      - {file: mhlw-medication-usage-code.yaml}
+    snapshots:
+      - {file: jfagy_jpfhir_terminology.json}
+      - {file: yj_tx_fragment.json}
+    packages:
+      - id: jpfhir-terminology
+        version: 2.2606.0
+        url: https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
+        sha256: 831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff
+        role: JLAC10 / JLAC11 lab CodeSystems for the JP lab coding; validator dependency
+        alias_id: jpfhir-terminology.r4
+        alias_version: 2.0.0
+        required_files:
+          - CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json
+          - CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json
+          - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
+          - CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json
+    license:
+      name: not confirmed
+      url: https://jpfhir.jp/fhir/core/terminology/
+      read_on: 2026-12-12
+      statements:
+        - where: package.json (package.tgz 2.2606.0)
+          text: "license: CC0-1.0"
+      handled_as: CC-BY-ND-4.0
+      note: >-
+        The resources carry mixed third-party copyrights (MEDIS-DC, JLAC10 /
+        JSLM, LOINC, UCUM, JAHIS, HL7 Japan and others), as read on 2026-12-12.
+        Handled under the JAMI stricter reading (handled_as) for the JAMI part.
+    attribution: （一社）日本医療情報学会. CC BY-ND 4.0
+
+  - id: jp-core
+    name: JP Core Implementation Guide
+    owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
+    countries: [jp]
+    handling: fetched-package
+    edition: 1.2.0
+    notes: >-
+      The registry file names JP Core 1.2.0. The validator pin is 1.1.2-clins,
+      the version JP-CLINS 1.13.0 depends on (package.json name jpfhir.jp.core,
+      expanded as jp-core.r4#1.1.2-clins). Both are read as intended.
+    registry:
+      - {file: fhir-profiles-jp-core.yaml}
+      - {file: jp-condition-severity.yaml, version: null}
+      - {file: jp-document-codes.yaml, version: null}
+      - {file: jp-medication-ingredient-strength-type.yaml, version: null}
+    packages:
+      - id: jpfhir.jp.core
+        version: 1.1.2-clins
+        url: https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
+        sha256: 4f3600b2d99c65547e7e60396b919d9a36762bcc6400f49c7a90e1999b6c45fe
+        role: JP-CLINS 1.13.0 dependency; validator
+        alias_id: jp-core.r4
+        alias_version: 1.1.2-clins
+    license:
+      name: not confirmed
+      url: https://jpfhir.jp/fhir/core/1.2.0/
+      read_on: 2026-12-12
+      statements:
+        - where: package.json (JP Core 1.1.2-clins)
+          text: "license: CC0-1.0"
+        - where: package.json (JP Core 1.2.0)
+          text: no license field
+      handled_as: CC-BY-ND-4.0
+      note: >-
+        The JP Core 1.2.0 IG page names no license. Handled under the stricter
+        reading (handled_as) by maintainer decision, as the other JAMI sources.
+    attribution: （一社）日本医療情報学会. CC BY-ND 4.0
+
+  - id: jp-echeckup
+    name: JP-eCheckup (health checkup report)
+    owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG; 日本HL7協会
+    countries: [jp]
+    handling: fetched-package
+    edition: 1.7.0
+    notes: >-
+      Not bundled. Registry files carry the CodeSystem version of the resource
+      they copy (1.0.0), not the package version.
+    registry:
+      - {file: jpfhir-eCheckup-encounter-category.yaml, version: 1.0.0}
+      - {file: jpfhir-eCheckup-observation.yaml, version: 1.0.0}
+      - {file: jpfhir-eCheckup-program-service.yaml, version: null}
+      - {file: jpfhir-eCheckup-report-category.yaml, version: 1.0.0}
+      - {file: jpfhir-eCheckup-section.yaml}
+      - {file: mhlw-checkup-smoking-late.yaml, version: 1.0.0}
+      - {file: mhlw-checkup-smoking.yaml, version: 1.0.0}
+      - {file: mhlw-checkup-yes-no.yaml, version: 1.0.0}
+      - {file: mhlw-echeckup-section-codes.yaml, version: jpfhir-eCheckup#1.7.0}
+    packages:
+      - id: eCheckupReport
+        version: 1.7.0
+        url: https://jpfhir.jp/fhir/eCheckup/igv170/package.tgz
+        sha256: c4f9e3a302f817279f21ecf8d9a9302502df430660f94ba2c7e39a55ef3dba4a
+        role: validator
+    license:
+      name: not confirmed
+      url: https://jpfhir.jp/fhir/eCheckup/igv170/
+      read_on: 2026-12-12
+      statements:
+        - where: package.json (package.tgz 1.7.0)
+          text: "license: CC0-1.0"
+        - where: the resources (copyright)
+          text: （一社）日本HL7協会、（一社）日本医療情報学会. CC(Creative Commons) BY-ND 4.0
+      handled_as: CC-BY-ND-4.0
+      note: The package.json (CC0-1.0) and the resource copyright (CC BY-ND 4.0) differ. Recorded as read. Handled under the stricter reading (handled_as) by maintainer decision; no legal conclusion is drawn.
+    attribution: （一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0
+
+# Registry files written by clinosim itself (no external edition). Listed so that
+# a new file under codes/data cannot escape the consistency test.
+internal_files:
+  - clinosim-clinician-role.yaml
+  - clinosim-nursing-scores.yaml
+  - clinosim-procedure-catalog.yaml
+  - composition-section-entry-types.yaml
+  - condition-short-name.yaml
+  - drugs.yaml
+  - frequency-tokens.yaml
+  - icd10-condition-bodysite-crosswalk.yaml
+  - loinc-maps.yaml
+  - procedure-phrase-to-snomed.yaml
+  - procedure-snomed-metadata.yaml
+  - snomed-maps.yaml
+  - valuesets.yaml

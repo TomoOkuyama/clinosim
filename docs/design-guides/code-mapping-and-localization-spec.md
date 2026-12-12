@@ -4,6 +4,8 @@ Status: **normative**. Every change that adds, maps, resolves or displays a code
 
 Japanese counterpart: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md).
 
+Editions, package pins, checksums and license facts of the external terminologies behind these code systems are written once, in the manifest `clinosim/codes/sources.yaml`, and governed by [`terminology-sources-spec.md`](terminology-sources-spec.md). A snapshot or registry `metadata.version` equals the manifest edition (§8 step 3 updates both).
+
 ## 1. Principles
 
 1. **One source per fact.** Each code, code-system URI, display name and mapping lives in exactly one data file. Python reads it; Python never restates it.

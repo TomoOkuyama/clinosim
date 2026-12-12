@@ -88,13 +88,31 @@ Each row gives the page that was opened on 2026-11-28 and what it shows. Quotes 
 | YJ codes and names (医薬品HOTコードマスター), 標準病名マスター | MEDIS-DC (一般財団法人医療情報システム開発センター) | 「医薬品HOTコードマスター」 — https://www2.medis.or.jp/hcode/ ; 「MEDIS 標準マスター総合サイト」 — https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html ; 「ICD10対応標準病名マスター　トップページ」 — https://www2.medis.or.jp/stdcd/byomei/ | The HOT page states no terms. The standard-master page, under 【標準マスターの使用について】, states 「どなたでも自由にダウンロードして使用できます。」, 「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」 and 「使用許諾を必要とするマスター種は次の通りです。」 followed by a list that begins 「医薬品HOTコードマスター、病名マスター」, and 「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」 No license name is given. |
 | 医科診療行為マスター | 社会保険診療報酬支払基金 (now 医療情報基盤・診療報酬審査支払機構) | https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html redirects to 「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」 — https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html | No terms for the master files on the page; the site-wide terms page (`/riyo.html`) was not read. **License not confirmed.** |
 | JLAC10 | 日本臨床検査医学会 (JSLM) | 「検査項目コード委員会」 — https://www.jslm.org/committees/code/ | 「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」 No license is named. **License not confirmed.** |
-| JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (incl. JFAGY) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." No license is named. The license files inside the packages were not read. **License not confirmed.** |
+| JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (incl. JFAGY) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." No license is named on that page. **License not confirmed.** The package facts read on 2026-12-12 are in [section 4.1](#41-jami-fhir-packages-as-read-on-2026-12-12). |
 | HL7 Terminology (THO) | HL7 International | https://terminology.hl7.org/license.html, https://terminology.hl7.org/ and https://build.fhir.org/ig/HL7/UTG/license.html (each served a page titled "Redirect File" with no license text); https://www.hl7.org/legal/ippolicy.cfm (no content returned) | **License not confirmed.** (`clinosim/codes/README.md` previously stated CC BY-SA 4.0.) |
 | UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license | "UCUM Copyright Notice and License" |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | The page says the standard's "copyright owned by the National Electrical Manufacturers Association"; no license is named. **License not confirmed.** |
 | CDC race and ethnicity codes, IETF BCP 47, JIS X 0401 | CDC, IETF, JISC | not read | **License not confirmed.** |
 
 tx.fhir.org, RxNav and the `fhir.tx.support.r4` package were used as distribution channels; their own terms were not read.
+
+### 4.1 JAMI FHIR packages as read on 2026-12-12
+
+The JP-CLINS, jpfhir-terminology, JP Core and JP-eCheckup packages are not bundled; users fetch them. The package URLs and checksums are in [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml). Facts as read on 2026-12-12 by downloading the packages and opening the IG pages:
+
+| Item | What was read |
+|---|---|
+| `package.json` of JP-CLINS 1.13.0, jpfhir-terminology 2.2606.0, JP Core 1.1.2-clins, JP-eCheckup 1.7.0 | `license: CC0-1.0` |
+| JP-CLINS IG page <https://jpfhir.jp/fhir/clins/igv1.13.0/> and its ValueSet / StructureDefinition resources, copyright | 「（一社）日本医療情報学会. CC BY-ND 4.0」 |
+| JP-eCheckup resources, copyright | 「（一社）日本HL7協会、（一社）日本医療情報学会. CC(Creative Commons) BY-ND 4.0」 |
+| jpfhir-terminology resources, copyright | mixed third-party copyrights (MEDIS-DC, JLAC10 / JSLM, LOINC, UCUM, JAHIS, HL7 Japan and others) |
+| JP Core 1.2.0 | `package.json` has no license field; the IG page <https://jpfhir.jp/fhir/core/1.2.0/> names no license |
+
+The `package.json` value (CC0-1.0) and the resource copyright (CC BY-ND 4.0) differ. Both are recorded as read; this document draws no legal conclusion.
+
+**Handling applied** (a maintainer decision; JAMI was not asked): the stricter reading, CC BY-ND 4.0. The packages are not bundled. Displays extracted from them are kept verbatim, without modification (a guard test is planned in Issue #4818); where clinosim needs different wording it uses its own text instead of a modified JAMI display. [`NOTICE`](NOTICE) carries the attribution 「（一社）日本医療情報学会. CC BY-ND 4.0」 and, for JP-eCheckup, 「（一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0」. The manifest records this as `license.handled_as`.
+
+The edition of every source in this document is listed once, in [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml), the canonical edition list ([specification](docs/design-guides/terminology-sources-spec.md)). `tests/unit/codes/test_terminology_sources_4813.py` checks every registry file and snapshot against it.
 
 ## 5. Open questions for the maintainer
 

@@ -50,6 +50,7 @@ from pathlib import Path
 from typing import Protocol
 
 from clinosim.codes import display, jp_clins_lab_system
+from clinosim.codes.sources import package
 
 _ECS_SD_FILENAME = "StructureDefinition-JP-Observation-LabResult-eCS.json"
 _CORELABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json"
@@ -57,10 +58,14 @@ _CORELABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac11-corelabo-c
 _INFECTIONLABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json"
 _INFECTIONLABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json"
 
-_JP_CLINS_PKG_ID = "clinical-information-sharing"
-_JP_CLINS_PKG_VERSION = "1.13.0"
-_JP_CLINS_TERMINOLOGY_PKG_ID = "jpfhir-terminology"
-_JP_CLINS_TERMINOLOGY_PKG_VERSION = "2.2606.0"
+# The package ids and editions are read from the terminology manifest
+# (``clinosim/codes/sources.yaml``, Issue #4813), the one place they are written.
+_JP_CLINS_PKG = package("jp-clins", "clinical-information-sharing")
+_JP_CLINS_TERMINOLOGY_PKG = package("jpfhir-terminology", "jpfhir-terminology")
+_JP_CLINS_PKG_ID = _JP_CLINS_PKG.id
+_JP_CLINS_PKG_VERSION = _JP_CLINS_PKG.version
+_JP_CLINS_TERMINOLOGY_PKG_ID = _JP_CLINS_TERMINOLOGY_PKG.id
+_JP_CLINS_TERMINOLOGY_PKG_VERSION = _JP_CLINS_TERMINOLOGY_PKG.version
 
 _ENV_PKG_DIR = "CLINOSIM_JP_CLINS_PKG_DIR"
 

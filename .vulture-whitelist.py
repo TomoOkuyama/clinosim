@@ -1185,3 +1185,14 @@ _.administered_by  # MedicationAdministration / ImmunizationRecord field, read b
 _.triage_nurse_id  # Encounter field, read by name through get_attr_or_key in the FHIR practitioner collector
 _.clinic_open_hour  # _VaccinationVisit field (validated yaml key, read by key, Issue #4781)
 _.clinic_close_hour  # _VaccinationVisit field (validated yaml key, read by key, Issue #4781)
+_.alias_id  # terminology manifest model field (Issue #4813), read through the validated model
+_.alias_version  # terminology manifest model field (Issue #4813), read through the validated model
+_.edition_text  # terminology manifest model field (Issue #4813), read through the validated model
+_.handled_as  # terminology manifest model field (Issue #4813), read through the validated model
+_.internal_files  # terminology manifest model field (Issue #4813), read through the validated model
+_.license  # terminology manifest model field (Issue #4813), read through the validated model
+_.mirrors  # terminology manifest model field (Issue #4813), read through the validated model
+_.refresh_script  # terminology manifest model field (Issue #4813), read through the validated model
+_.required_files  # terminology manifest model field (Issue #4813), read through the validated model
+_.snapshots  # terminology manifest model field (Issue #4813), read through the validated model
+_.statements  # terminology manifest model field (Issue #4813), read through the validated model
