@@ -103,6 +103,18 @@ Each source gets one of three statuses:
 
 In CI, `--fail-on-newer` makes the command exit non-zero when any source has a newer edition.
 
+## Refreshing the bundled extracts (maintainers)
+
+Some sources are bundled as small verified extracts (SNOMED CT, LOINC, RxNorm, ICD-10-CM, the MEDIS and MHLW drug lists, JLAC10 and others; see `clinosim terminology status`). They are rebuilt from the owner's service with one command, from a clone of the repository:
+
+```bash
+clinosim terminology refresh snomed-ct --dry-run   # read tx.fhir.org and report what would change
+clinosim terminology refresh snomed-ct             # rewrite the snapshots
+clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2026-12-02   # arguments after -- go to the script
+```
+
+Change the edition in `clinosim/codes/sources.yaml` first, run the command, review the diff, then run `pytest tests/unit/codes -k terminology`. A source that has no public machine-readable service (CPT, CVX, the HL7 tables, the JP master Excel files and others) prints a manual procedure instead and exits with status 2; a fetched package (JP-CLINS, JP Core, ...) is refused because it is never bundled. Details: [terminology sources specification, section 4d](../design-guides/terminology-sources-spec.md#4d-refreshing-a-bundled-source).
+
 ## Offline and air-gapped machines
 
 On a machine with network access run `clinosim terminology fetch --country jp`, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set `CLINOSIM_TERMINOLOGY_DIR` to the copied folder. Alternatively copy a folder of the package files and point `CLINOSIM_JP_CLINS_PKG_DIR` at it, or place the packages under `~/.fhir/packages/<package id>#<version>/package/`. Check with `clinosim terminology status --country jp`; it prints the location it found and the version there. The package id and version to look for are in the status output (for example `clinical-information-sharing#1.13.0`).

@@ -56,7 +56,7 @@ tests/unit/codes/
 scripts/
   refresh_authoritative_yj.py           # 抽出スクリプト (system ごと)
   refresh_authoritative_yj_used.py
-  refresh_authoritative_loinc.py
+  refresh_authoritative_tx.py           # SNOMED CT + LOINC from tx.fhir.org
 ```
 
 ## Snapshot 形式

@@ -45,8 +45,10 @@ A **source**:
 | `registry` | registry files it feeds: `file`, optional `version`, `note`. `version` omitted = the source `edition`; a value = that file's `metadata.version`; `null` = the file has none |
 | `snapshots` | snapshots it feeds: `file`, optional `edition_text` (text the snapshot's `metadata` must contain; omitted = `edition`) |
 | `packages` | for a fetched source, each package or artifact: `id`, `version`, `url`, `sha256`, `role`, `required_files` (files the loader reads from it), `alias_id` / `alias_version` (the id and version the validator expands it under), `mirrors` (another URL serving the same version with different bytes: `url`, `sha256`, `note`), `env_dir_var` (the environment variable a loader reads as an explicit directory of this package's files, §4), `validator` (`ig` = passed to the FHIR validator as `-ig`; `dependency` = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b) |
-| `refresh_script` | the script that refreshes the bundled extract, if one exists |
 | `validator_args` | extra FHIR validator flags by country code, for the jar's source only (§4b) |
+| `refresh_script` | the repository script that rebuilds the bundled extract from the owner's public service or download (§4d); `refresh_args` are its fixed arguments |
+| `refresh_procedure` | the manual procedure for a bundled source without a script, or for the extracts bundled from a fetched package (§4d) |
+| `later_editions` | editions other than `edition` that some bundled concepts were read from (a mixed snapshot); empty when the snapshot has one edition |
 | `update_check` | how to find the newest published edition (§4c): `kind` (`fhir-package-registry`, `url-regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `note`; omitted = the source was not examined |
 | `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_on`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
 | `attribution` | the attribution text the owner asks for, where known; NOTICE carries it |
@@ -74,6 +76,7 @@ The package id and version come from the manifest. Each package is resolved on i
 - `import SOURCE_ID PATH`: copies a file or directory into `<cache>/<source id>#<edition>/` for a `user-imported` source. The manifest lists no `user-imported` source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.
 
 - `update --check [--country XX] [--json] [--fail-on-newer] [--timeout SECONDS]`: reports newer published editions (§4c).
+- `refresh SOURCE_ID [--dry-run] [-- SCRIPT_ARGS]`: runs the source's `refresh_script` (§4d).
 
 ## 4b. The FHIR validator and CI
 
@@ -95,14 +98,26 @@ The validation workflows (`jp-validate.yml`, `us-validate.yml`) and `scripts/val
 - `scheme`: `semver` (numeric `major.minor.patch`; a release sorts after its pre-releases), `date` (ISO `2026-10-28`; `date_format` is the `strptime` format when the listing writes it differently, e.g. `%d-%b-%Y`), `year` (the first four digits: `FY2027` and `2027` compare equal).
 - Output: a table `source / current / latest / status`, or `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`). `status` is `up-to-date`, `newer available` or `unknown` with a `reason`. A network failure, a non-JSON answer, a listing that names no edition or an edition that does not fit the scheme makes that source `unknown`; the other sources are still checked. One request per source, no retry, a 10 s default timeout, `User-Agent: clinosim/<version>`.
 - The exit status is 0 whatever the result; with `--fail-on-newer` it is 1 when any source is `newer available` (for a scheduled CI job).
-- An `update_check` is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: `us-core` (the registry listing above), `rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), `icd10cm-cms` (the "`<year>` ICD-10-CM files" entries on `https://www.cms.gov/medicare/coding-billing/icd-10-codes`). `none` with a note: LOINC (bot-check page), SNOMED CT (login), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no `package-list.json` under jpfhir.jp).
+- An `update_check` is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: `us-core` (the registry listing above), `rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), `icd10cm-cms` (the "`<year>` ICD-10-CM files" entries on `https://www.cms.gov/medicare/coding-billing/icd-10-codes`). `snomed-ct` reads the edition `tx.fhir.org` serves when no version is given (a lookup of the root concept; the server's default edition, not the owner's release list, which is behind a login). `none` with a note: LOINC (bot-check page), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no `package-list.json` under jpfhir.jp).
 - A `newer available` is a prompt to decide, not an instruction: moving a source follows §5 and, for a bundled source, the license and bundling rules of §2.
+
+## 4d. Refreshing a bundled source
+
+`clinosim terminology refresh SOURCE_ID [--dry-run] [-- SCRIPT_ARGS]` (`clinosim/codes/refresh.py`) is the one entry point for rebuilding a bundled snapshot. It needs a repository checkout and, for most scripts, the owner's public service.
+
+- A bundled source (`bundled-registry`, `bundled-snapshot`) with a `refresh_script` runs that script with its `refresh_args`; `--dry-run` is passed through (the script reads and reports and writes nothing) and everything after `--` goes to the script unchanged (a script that needs a downloaded master takes its path there).
+- A bundled source without a script (the owner publishes no stable machine-readable service, or the file is a download whose URL changes) prints its `refresh_procedure` and exits with status 2. Every bundled source has a script or a procedure; the guard tests check this.
+- A `fetched-package`, `user-imported` or `reference-only` source is refused: it is not rebuilt into the repository (a fetched package is obtained with `fetch`). The procedure for the extracts clinosim bundles from a fetched package is printed with the refusal.
+- Scripts today: for SNOMED CT and LOINC, `scripts/refresh_authoritative_tx.py` (tx.fhir.org `CodeSystem/$lookup` at the manifest edition, the registry codes as the code list; the SNOMED snapshots and the LOINC snapshot are rewritten); for RxNorm, `scripts/refresh_rxnorm_scd.py` (RxNav); for the MEDIS drug master, `scripts/refresh_authoritative_yj_used.py` (a master file the maintainer downloads under the MEDIS terms).
+- A mixed-edition snapshot is recorded as `edition` (the base) plus `later_editions`; the SNOMED CT snapshots were built at 20250201 with later additions at 20260701, and a refresh at one edition removes the mix.
+
+Moving a bundled source to a new edition is: change `edition` (and a snapshot file name that carries it) in the manifest, run `clinosim terminology refresh SOURCE_ID`, review the diff, update `metadata.version` of the registry files, `NOTICE` and `THIRD_PARTY_TERMINOLOGIES(.ja).md`, then run the tests of §8.
 
 ## 5. Update workflow
 
 To move a source to a new edition:
 
-1. Obtain the new edition from the owner (for a bundled source, with the refresh script when there is one).
+1. Obtain the new edition from the owner (for a bundled source, `clinosim terminology refresh SOURCE_ID`, §4d, or the source's manual `refresh_procedure`).
 2. Update the registry file(s) and snapshot(s); set each file's `metadata.version`.
 3. Update the source's `edition` (and a `version` / `edition_text` override only where the file legitimately differs, with a `note`) and, for a fetched package, `version`, `url`, `sha256`, `mirrors`.
 4. Run `pytest tests/unit/codes/test_terminology_sources_4813.py`. It fails for every file or pin that still names the old edition.
@@ -134,6 +149,8 @@ All in `tests/unit/codes/test_terminology_sources_4813.py` unless noted.
 | Every registry file's `metadata.version` equals the manifest value | `test_registry_version_is_the_manifest_edition` |
 | Every snapshot's `metadata` records the manifest edition | `test_snapshot_metadata_records_the_manifest_edition` |
 | A `refresh_script` exists | `test_refresh_scripts_exist` |
+| Every bundled source has a script or a manual procedure; scripts accept `--dry-run`; `terminology refresh` refuses fetched / imported / reference-only sources and prints the procedure of a source without a script | `tests/unit/codes/test_terminology_refresh_4817.py` |
+| The attribution documents (`NOTICE`, `THIRD_PARTY_TERMINOLOGIES.md`) name each bundled source's edition and every `later_editions` entry; a snapshot file name that carries an edition equals the manifest edition; a mixed snapshot's metadata names the later edition | same file |
 | A named license has a page and a read date | `test_license_facts_are_dated_when_a_license_is_named` |
 | The JAMI package facts (CC0-1.0 vs CC BY-ND 4.0) are in the manifest, `NOTICE` and `THIRD_PARTY_TERMINOLOGIES(.ja).md`; no license conclusion is drawn | `test_jami_package_license_facts_are_recorded` |
 | `coding_package.py` reads package ids and versions from the manifest, and its file-name constants equal `required_files` | `test_coding_package_reads_its_pins_from_the_manifest` |
@@ -152,7 +169,7 @@ Each phase adds optional fields to the manifest; none changes a field's meaning.
 | CLI (done) | #4814 | `clinosim terminology status / fetch / import` (§4a), the cache directory of §4, loader resolution from the manifest (no version constants in Python) |
 | CI (done) | #4815 | the gate, release, nightly and validation workflows fetch through the command (§4b); the pin files and the gate's inline pins are removed in favor of the manifest |
 | User docs | #4816 | "Getting and updating terminologies" per country, dataset cards |
-| Refresh | #4817 | refresh scripts driven by the manifest for every bundled source |
+| Refresh (done) | #4817 | `clinosim terminology refresh` and a script or procedure for every bundled source (§4d) |
 | Provenance | #4818 | a per-display provenance map and attribution checks |
 | Update check (done) | #4819 | `clinosim terminology update --check` (newer published editions) |
 | Country data | #4820 | profile families and implementations declared as data |

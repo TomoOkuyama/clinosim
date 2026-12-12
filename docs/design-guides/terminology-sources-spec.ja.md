@@ -45,8 +45,10 @@
 | `registry` | 反映先のレジストリファイル: `file`、任意の `version`、`note`。`version` 省略 = 出典の `edition`、値あり = そのファイルの `metadata.version`、`null` = ファイルに無い |
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
 | `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
-| `refresh_script` | 同梱抜粋を更新するスクリプト (ある場合) |
 | `validator_args` | 国コードごとの FHIR validator の追加フラグ。jar の出典のみ (§4b) |
+| `refresh_script` | 提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。`refresh_args` はその固定引数 |
+| `refresh_procedure` | スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d) |
+| `later_editions` | `edition` 以外の版から読んだ同梱コンセプトがある場合のその版 (版が混在するスナップショット)。版が 1 つなら空 |
 | `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir-package-registry` / `url-regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`note`。省略 = その出典は未調査 |
 | `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_on`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
@@ -74,6 +76,7 @@
 - `import SOURCE_ID PATH`: `user-imported` 出典のファイルまたはディレクトリを `<cache>/<source id>#<edition>/` へコピーする。マニフェストに `user-imported` 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。
 
 - `update --check [--country XX] [--json] [--fail-on-newer] [--timeout 秒]`: 公開されている新しい版を報告する (§4c)。
+- `refresh SOURCE_ID [--dry-run] [-- スクリプトの引数]`: その出典の `refresh_script` を実行する (§4d)。
 
 ## 4b. FHIR validator と CI
 
@@ -97,6 +100,18 @@
 - 終了コードは結果によらず 0。`--fail-on-newer` を付けると、`newer available` が 1 件でもあれば 1 (定期 CI 用)。
 - `update_check` は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: `us-core` (上記レジストリの一覧)、`rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、`icd10cm-cms` (`https://www.cms.gov/medicare/coding-billing/icd-10-codes` の「`<年>` ICD-10-CM files」)。`none` と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に `package-list.json` も無い)。
 - `newer available` は判断のきっかけであり指示ではない。出典の更新は §5 に従い、同梱する出典では §2 のライセンスと同梱の規則にも従う。
+
+## 4d. 同梱ソースの更新
+
+`clinosim terminology refresh SOURCE_ID [--dry-run] [-- スクリプトの引数]` (`clinosim/codes/refresh.py`) は、同梱スナップショットを作り直す唯一の入口である。リポジトリのチェックアウトが必要で、多くのスクリプトは提供元の公開サービスにアクセスする。
+
+- `refresh_script` を持つ同梱ソース (`bundled-registry`、`bundled-snapshot`) は、そのスクリプトを `refresh_args` 付きで実行する。`--dry-run` はそのまま渡され (読み取りと報告だけで書き込まない)、`--` 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。
+- スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、`refresh_procedure` を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。
+- `fetched-package`、`user-imported`、`reference-only` のソースは拒否する。リポジトリには作り直さない (取得パッケージは `fetch` で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。
+- 現在のスクリプト: SNOMED CT と LOINC は `scripts/refresh_authoritative_tx.py` (マニフェストの版で tx.fhir.org の `CodeSystem/$lookup` を引き、レジストリのコードを一覧として SNOMED と LOINC のスナップショットを書き換える)、RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、MEDIS の医薬品マスターは `scripts/refresh_authoritative_yj_used.py` (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。
+- 版が混在するスナップショットは `edition` (基準) と `later_editions` で記録する。SNOMED CT のスナップショットは 20250201 で作り、あとから追加した分は 20260701 で読んでいる。1 つの版で更新すると混在は解消する。
+
+同梱ソースを新しい版に移す手順: マニフェストの `edition` (と、版を含むスナップショットのファイル名) を変え、`clinosim terminology refresh SOURCE_ID` を実行し、差分を確認し、レジストリファイルの `metadata.version`、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES(.ja).md` を更新して、§8 のテストを実行する。
 
 ## 5. 更新手順
 
@@ -134,6 +149,8 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 | 各レジストリファイルの `metadata.version` がマニフェストの値と等しい | `test_registry_version_is_the_manifest_edition` |
 | 各スナップショットの `metadata` がマニフェストの版を記録している | `test_snapshot_metadata_records_the_manifest_edition` |
 | `refresh_script` が存在する | `test_refresh_scripts_exist` |
+| 同梱ソースはすべてスクリプトか手作業の手順を持つ。スクリプトは `--dry-run` を受け付ける。`terminology refresh` は取得・取り込み・参照のみのソースを拒否し、スクリプトの無いソースは手順を表示する | `tests/unit/codes/test_terminology_refresh_4817.py` |
+| 出典表示文書 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`) が各同梱ソースの版と `later_editions` を名指しする。版を含むスナップショットのファイル名がマニフェストの版と一致する。混在スナップショットのメタデータが後の版を名指しする | 同じファイル |
 | ライセンス名を書く場合はページと読んだ日付がある | `test_license_facts_are_dated_when_a_license_is_named` |
 | JAMI パッケージの事実 (CC0-1.0 と CC BY-ND 4.0) がマニフェスト・`NOTICE`・`THIRD_PARTY_TERMINOLOGIES(.ja).md` にあり、ライセンスの結論を出していない | `test_jami_package_license_facts_are_recorded` |
 | `coding_package.py` がパッケージ id・版をマニフェストから読み、ファイル名定数が `required_files` と等しい | `test_coding_package_reads_its_pins_from_the_manifest` |
@@ -152,7 +169,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 | CLI (完了) | #4814 | `clinosim terminology status / fetch / import` (§4a)、§4 のキャッシュディレクトリ、マニフェストからのローダー解決 (Python に版の定数を置かない) |
 | CI (完了) | #4815 | ゲート・リリース・nightly・検証ワークフローがコマンド経由で取得 (§4b)。pin ファイルとゲートの inline pin を廃止してマニフェストを参照 |
 | 利用者向け文書 | #4816 | 国別の「用語体系の入手と更新」、データセットカード |
-| Refresh | #4817 | すべての同梱出典についてマニフェスト駆動の refresh スクリプト |
+| Refresh (完了) | #4817 | `clinosim terminology refresh` と、すべての同梱出典のスクリプトまたは手順 (§4d) |
 | 由来 | #4818 | display ごとの由来マップと表示文チェック |
 | 更新確認 (完了) | #4819 | `clinosim terminology update --check` (新しい公開版の報告) |
 | 国別データ | #4820 | プロファイルファミリーと実装をデータとして宣言 |
