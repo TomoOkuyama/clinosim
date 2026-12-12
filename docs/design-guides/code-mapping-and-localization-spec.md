@@ -247,6 +247,7 @@ Consumers resolve names only through these functions.
 | `data_table(name)` | parsed `codes/data/<name>.yaml` for a table without its own accessor (a copy) | raises `FileNotFoundError` |
 | `system_key_for(kind, country)` | system key for a domain and country | raises on an unknown kind |
 | `is_english_only_system(key_or_uri)` | whether displays are English-only (§5.3) | — |
+| `withholds_coding_display(key_or_uri)` | whether a Coding of the system carries no `display`: the registry's labels are clinosim's own, not the authority's text (§5.4) | `False` |
 | `slug_to_code(system)` | a system's `slug_to_code` block | `{}` |
 | `code_system(system)` / `system_keys()` | the system's `CodeSystem` instance (§2.3) / every system key, for tests that iterate all systems | `None` / — |
 | `jp_clins_lab_system(kind)` / `jlac10_display(code, lang)` | JP lab CodeSystem URI / JLAC10 display | raises / `None` |
@@ -361,7 +362,7 @@ A supportive order is stored as `"<type>: <detail>"` (the fluid medication of an
 
 ### 5.3 English-only code systems (dual slot)
 
-`is_english_only_system` covers LOINC, SNOMED CT, HL7 terminology, `http://hl7.org/fhir/`, DICOM and UCUM. For these systems:
+`is_english_only_system` covers LOINC, SNOMED CT, HL7 terminology, `http://hl7.org/fhir/`, DICOM, UCUM, the IHE format codes and the CDC Healthcare Service Location codes. For these systems:
 
 - **JP output.** `coding.display` is the English canonical display. The Japanese label goes in `CodeableConcept.text`. A Japanese display inside the coding is a validation error.
 - **Other systems.** JP Core, JP-CLINS, MEDIS, YJ and clinosim-owned systems keep the display in the output language.
@@ -369,6 +370,14 @@ A supportive order is stored as `"<type>: <detail>"` (the fluid medication of an
 - **Coding-typed elements.** An element whose type is `Coding` (`Encounter.class`, `classHistory.class`) has no `text` slot. It is built with `system_coding` and carries the English display in every locale.
 - **HL7 vocabularies.** Each HL7 CodeSystem the generator emits has a code-keyed registry file (`hl7-v3-actcode`, `hl7-v3-actpriority`, `hl7-observation-category`, `hl7-condition-category`, `hl7-v3-participationtype`, `hl7-diagnosis-role`, `hl7-organization-type`, `hl7-observation-interpretation`, ...). Japanese labels are looked up by code, never by the English display.
 - **Labels for coded vocabularies.** The `text` label of a coded concept comes from the language map beside that concept's code. When the generator holds an internal English token mapped to the code (an order route such as `PO`, a frequency such as `BID`), the label comes from that token's translation table (`locale/shared/fhir_text_translations.yaml`), so English keeps the token as written. Likewise, a vocabulary of internal tokens whose clinical wording differs from the code system's display has one label table keyed by the token, with a language map per token: oxygen devices use `llm_prompt_labels.yaml` `oxygen_device` (`oxygen_device_label`; "nasal cannula" / 鼻カニューラ for SNOMED CT 336623009 "Oxygen nasal cannula"). That label is the `text` and the narrative wording; `coding.display` stays the code system's display. A per-language table is never used.
+
+### 5.4 Systems whose display is withheld (CPT)
+
+A code system whose display text is licensed, and whose licence is not confirmed, is registered with `metadata.coding_display: false` (CPT, `cpt.yaml`). Its registry labels are then clinosim's own plain-language names, never the authority's descriptors (copying a descriptor is not allowed). `withholds_coding_display` reports it, and `system_coding` and the Procedure builder omit `coding.display`. The name goes in `CodeableConcept.text`. A validator that checks displays against the authority (US Core 9.0.0 with CPT) accepts a coding with no display and rejects any other text. A new licensed system follows the same rule.
+
+### 5.5 Extra US Core codings
+
+Where the code clinosim emits for every country is not in a US Core value set, `codes/data/us-core-terminology.yaml` names the code US Core accepts and `fhir_r4/lib/us_core_terminology.us_core_coding` returns it only for a country whose profile applies US Core (`profile.uses("us_core")`); other countries keep their single coding. Today: `Location.type` of an operating room (CDC HSLOC) and an added SNOMED CT coding on `PractitionerRole.code`.
 
 ## 6. Fallback rules
 

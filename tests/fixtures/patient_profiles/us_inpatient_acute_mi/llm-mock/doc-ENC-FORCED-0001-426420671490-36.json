@@ -30,7 +30,7 @@
       "op_equipment": "Implants / devices used: Drug-eluting stent",
       "op_findings": "[Mock LLM response #12 — op_findings]",
       "op_postop_plan": "[Mock LLM response #12 — op_postop_plan]",
-      "op_procedure_name": "Procedure: Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery (code 92920); operative time 76 min",
+      "op_procedure_name": "Procedure: Coronary angioplasty (PCI) of one major artery (code 92920); operative time 76 min",
       "op_specimens": "Specimens sent to pathology: none",
       "op_surgeon": "Primary surgeon: Stacy French"
     },

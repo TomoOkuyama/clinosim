@@ -30,7 +30,7 @@
       "op_equipment": "Implants / devices used: Drug-eluting stent",
       "op_findings": "Body site: Coronary artery structure / Target vessel: left circumflex artery (LCx) / Access site: radial artery / Pre-operative diagnosis / indication: Acute myocardial infarction, unspecified (I21.9) / No intraoperative complications",
       "op_postop_plan": "Postoperative plan: ICU-level monitoring. Access-site hemostasis and distal pulses will be checked, and the ECG and chest symptoms monitored for recurrent ischemia.",
-      "op_procedure_name": "Procedure: Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery (code 92920); operative time 76 min",
+      "op_procedure_name": "Procedure: Coronary angioplasty (PCI) of one major artery (code 92920); operative time 76 min",
       "op_specimens": "Specimens sent to pathology: none",
       "op_surgeon": "Primary surgeon: Stacy French"
     },

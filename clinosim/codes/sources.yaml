@@ -298,6 +298,26 @@ sources:
       read_on: 2026-11-28
       note: The page says the copyright is owned by NEMA; no license is named.
 
+  - id: cdc-hsloc
+    name: CDC Healthcare Service Location (HSLOC) code system
+    owner: CDC National Healthcare Safety Network (NHSN)
+    countries: [us]
+    handling: bundled-registry
+    edition: null
+    registry:
+      - {file: cdc-hsloc.yaml, version: null}
+    license: {name: not confirmed, note: The owner's page was not read; the code was looked up on tx.fhir.org.}
+
+  - id: ihe-formatcode
+    name: IHE format code CodeSystem
+    owner: IHE International
+    countries: ["*"]
+    handling: bundled-registry
+    edition: null
+    registry:
+      - {file: ihe-formatcode.yaml, version: null}
+    license: {name: not confirmed, note: The owner's page was not read; the code was looked up on tx.fhir.org.}
+
   - id: bcp47
     name: IETF BCP 47 language tags
     owner: IETF
@@ -658,4 +678,5 @@ internal_files:
   - procedure-phrase-to-snomed.yaml
   - procedure-snomed-metadata.yaml
   - snomed-maps.yaml
+  - us-core-terminology.yaml
   - valuesets.yaml

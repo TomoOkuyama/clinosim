@@ -30,6 +30,7 @@ from clinosim.modules.output.fhir_r4.lib.common import (
     text_if_localized,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.modules.output.fhir_r4.lib.us_core_terminology import us_core_coding
 
 # Issue #1986: US Core 6.1.0 Practitioner profile marks the NPI
 # identifier slice as must-support. System URI is the HL7-registered
@@ -475,17 +476,13 @@ def _build_practitioner_role(
     if role_code:
         # C2-07: resolve display via codes/data/
         # hl7-practitioner-role.yaml — was raw code with no display.
-        resource["code"] = [
-            {
-                "coding": [
-                    system_coding(
-                        "hl7-practitioner-role",
-                        role_code,
-                        lang_for(country),
-                    )
-                ],
-            }
-        ]
+        # Issue #4835: US output adds the SNOMED CT function US Core's Care
+        # Team Member Function value set lists (none for Japanese output).
+        _codings = [system_coding("hl7-practitioner-role", role_code, lang_for(country))]
+        _function = us_core_coding("practitioner_role_function", role_code, country, lang_for(country))
+        if _function:
+            _codings.append(_function)
+        resource["code"] = [{"coding": _codings}]
     elif occupation_snomed:
         resource["code"] = [dual_slot_concept("snomed-ct", occupation_snomed, lang)]
     elif _text_only_display:

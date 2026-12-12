@@ -48,7 +48,7 @@ from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document import DOC_REFERENCE_ID_PREFIX
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
-from clinosim.modules.output.fhir_r4.lib.common import _sha1_b64, display_entry
+from clinosim.modules.output.fhir_r4.lib.common import _sha1_b64, display_entry, system_coding
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     EncounterAttribution,
@@ -343,11 +343,7 @@ def _build_dref_from_clinical_doc(
                 # "urn:ihe:iti:xds:2017:mimeTypeSufficient" (uses contentType).
                 # Source: profiles.ihe.net/ITI/TF/Volume3/ch-4.2 XDS metadata
                 # attribute formatCode.
-                "format": {
-                    "system": "urn:oid:1.3.6.1.4.1.19376.1.2.3",
-                    "code": "urn:ihe:iti:xds:2017:mimeTypeSufficient",
-                    "display": "MIME type sufficient (contentType is authoritative)",
-                },
+                "format": system_coding("ihe-formatcode", "urn:ihe:iti:xds:2017:mimeTypeSufficient", lang),
             }
         ],
     }

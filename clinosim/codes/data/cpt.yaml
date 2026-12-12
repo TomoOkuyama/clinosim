@@ -1,316 +1,339 @@
-# CPT — Current Procedural Terminology (US procedure codes)
+# What it is: the list of US procedure codes (CPT, Current Procedural Terminology,
+#   a code set owned by the American Medical Association) that simulated procedures
+#   and imaging orders use, with a short plain-language name of each in English
+#   and Japanese.
+# Affects: the procedure name written in clinical notes and the `code.text` of
+#   FHIR Procedure resources in US output. The FHIR CPT coding itself carries the
+#   code and no display text (`metadata.coding_display: false`).
+# Read by: clinosim.codes.loader (code-system registry "cpt"), clinosim.codes.procedures.
+# How to edit: edit as text only. Add a code only after checking it against the
+#   authority; write the name in your own words (see Notes).
+# Units: n/a (no numeric value).
+# Source: American Medical Association (AMA), https://www.ama-assn.org/go/cpt. The
+#   codes follow the AMA code set; the names are clinosim's own wording.
+# Terms: CPT = Current Procedural Terminology; CT = computed tomography; MRI =
+#   magnetic resonance imaging; PCI = percutaneous coronary intervention; see
+#   docs/reference/glossary.md for the rest.
 #
-# AUTHORITATIVE SOURCE: American Medical Association (AMA), ama-assn.org/go/cpt.
-# CPT is proprietary (AMA license); codes/descriptors must follow the official AMA code
-# set. Do not fabricate a code (AD-57). NOTE: not yet machine-verified (no free public
-# CPT API; AMA license required for the master).
+# Notes:
+#   * The AMA's descriptor text is licensed and its terms of use are not confirmed
+#     (THIRD_PARTY_TERMINOLOGIES.md). The `en` names below are therefore clinosim's
+#     own short wording, not AMA descriptors, and a FHIR Coding of this system
+#     carries no `display`; the name goes in `CodeableConcept.text`
+#     (code-mapping spec section 5.4; US Core 9.0.0 validation rejects any display
+#     other than an AMA descriptor, so omitting it is the conforming choice).
+#   * Do not copy an AMA descriptor into this file.
+#   * Not machine-verified: there is no free public CPT service to check codes
+#     against; do not invent a code.
 metadata:
   kind: code-system
   name: CPT
   uri: http://www.ama-assn.org/go/cpt
   version: '2024'
-  source: "AMA Current Procedural Terminology (official code set)"
-  description: Current Procedural Terminology (AMA)
+  source: "AMA Current Procedural Terminology (official code set); names are clinosim's own"
+  description: Current Procedural Terminology (AMA), with clinosim-written names
+  # false: a FHIR Coding of CPT carries no display (the names here are not AMA text).
+  coding_display: false
 codes:
   '12001':
-    en: Simple repair of superficial wounds
+    en: Simple closure of a minor skin wound
     ja: 単純創縫合（表在創）
   '27125':
-    en: Hemiarthroplasty, hip
+    en: Partial hip replacement (hemiarthroplasty)
     ja: 人工骨頭挿入術（股）
   '27130':
-    en: Arthroplasty, acetabular and proximal femoral prosthetic replacement (total hip arthroplasty)
+    en: Total hip replacement
     ja: 人工股関節全置換術
   '27236':
-    en: Open treatment of femoral fracture, proximal end, neck (ORIF)
+    en: Surgical fixation of a hip (femoral neck) fracture
     ja: 骨折観血的手術（大腿）
   '27447':
-    en: Arthroplasty, knee, condyle and plateau; medial and lateral compartments (total knee arthroplasty)
+    en: Total knee replacement
     ja: 人工膝関節全置換術
   '31500':
-    en: Intubation, endotracheal, emergency procedure
+    en: Emergency breathing tube insertion (intubation)
     ja: 気管挿管（救急）
   '31622':
-    en: Bronchoscopy, rigid or flexible, diagnostic
+    en: Diagnostic bronchoscopy
     ja: 気管支鏡検査
   '32551':
-    en: Tube thoracostomy
+    en: Chest tube insertion
     ja: 胸腔ドレーン挿入
   '32555':
-    en: Thoracentesis, needle or catheter, aspiration of the pleural space
+    en: Chest fluid drainage by needle or catheter (thoracentesis)
     ja: 胸腔穿刺（針またはカテーテル）
   '36430':
-    en: Transfusion, blood or blood components
+    en: Blood transfusion
     ja: 輸血
   '36556':
-    en: Insertion of non-tunneled centrally inserted central venous catheter; age 5 years or older
+    en: Central venous catheter insertion (adult or child 5 years or older)
     ja: 中心静脈カテーテル挿入（5歳以上）
   '36620':
-    en: Arterial catheterization or cannulation for sampling, monitoring or transfusion; percutaneous
+    en: Arterial line insertion
     ja: 動脈ライン挿入
   '43752':
-    en: Naso- or oro-gastric tube placement
+    en: Nasogastric or orogastric tube placement
     ja: 経鼻・経口胃管挿入
   '44970':
-    en: Laparoscopy, surgical, appendectomy
+    en: Laparoscopic appendix removal
     ja: 腹腔鏡下虫垂切除術
   '47562':
-    en: Laparoscopy, surgical; cholecystectomy
+    en: Laparoscopic gallbladder removal
     ja: 腹腔鏡下胆嚢摘出術
   '49083':
-    en: Abdominal paracentesis
+    en: Abdominal fluid drainage by needle (paracentesis)
     ja: 腹腔穿刺
   '51702':
-    en: Insertion of temporary indwelling bladder catheter; simple
+    en: Urinary catheter insertion (simple, temporary)
     ja: 一時的膀胱カテーテル挿入
   '62270':
-    en: Spinal puncture, lumbar, diagnostic
+    en: Lumbar puncture (spinal tap) for diagnosis
     ja: 腰椎穿刺（診断目的）
   '70450':
-    en: Computed tomography, head or brain; without contrast material
+    en: CT of the head without contrast
     ja: 頭部CT（造影なし）
   '71045':
-    en: Radiologic examination, chest; single view
+    en: Chest X-ray, one view
     ja: 胸部X線（1方向）
   '71046':
-    en: Radiologic examination, chest; 2 views
+    en: Chest X-ray, two views
     ja: 胸部X線（2方向）
   '74176':
-    en: Computed tomography, abdomen and pelvis; without contrast material
+    en: CT of the abdomen and pelvis without contrast
     ja: 腹部・骨盤CT（造影なし）
   '77412':
-    en: Radiation treatment delivery, complex (external beam)
+    en: External-beam radiation therapy delivery (complex)
     ja: 放射線治療（体外照射、複雑）
   '90935':
-    en: Hemodialysis procedure with single evaluation by a physician
+    en: Hemodialysis session with one physician evaluation
     ja: 血液透析（医師による1回評価）
   '92950':
-    en: Cardiopulmonary resuscitation (eg, in cardiac arrest)
+    en: Cardiopulmonary resuscitation
     ja: 心肺蘇生術（心停止時など）
   '92960':
-    en: Cardioversion, elective, electrical
+    en: Elective electrical cardioversion
     ja: 電気的カルジオバージョン（待機的）
   '93306':
-    en: Echocardiography, transthoracic, real-time with image documentation
+    en: Echocardiogram, transthoracic, with imaging
     ja: 経胸壁心エコー
   '97597':
-    en: Debridement of skin, subcutaneous tissue, muscle and/or fascia, open wound
+    en: Debridement of an open wound
     ja: 創傷デブリードマン
   # --- Surgery codes used by disease protocols ---
   '15100':
-    en: Split-thickness autograft, trunk, arms, legs
+    en: Skin graft, split thickness (trunk, arms or legs)
     ja: 分層植皮術（体幹・四肢）
   '20816':
-    en: Replantation, digit, excluding thumb, complete amputation
+    en: Replantation of a fully amputated finger (not the thumb)
     ja: 指再接着術（母指以外、完全切断）
   '22325':
-    en: Open treatment of vertebral fracture
+    en: Surgical treatment of a vertebral fracture
     ja: 椎体骨折観血的手術
   '25607':
-    en: Open treatment of distal radial extra-articular fracture (ORIF volar plate)
+    en: Surgical fixation of a distal radius fracture (volar plate)
     ja: 橈骨遠位端骨折観血的整復固定術
   '49000':
     en: Exploratory laparotomy
     ja: 試験開腹術
   '61312':
-    en: Craniectomy or craniotomy for evacuation of hematoma, supratentorial; extradural or subdural
+    en: Craniotomy to remove an epidural or subdural hematoma
     ja: 開頭血腫除去術（テント上、硬膜外または硬膜下）
   '61313':
-    en: Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral
+    en: Craniotomy to remove an intracerebral hematoma
     ja: 開頭血腫除去術（テント上、脳内）
   # Issue #939: procedures paired with the K-codes added for the same fix
-  # (PCI / pacemaker / ileus tube / bowel resection). CPT descriptors from
-  # AMA CPT 2024 (official code set).
+  # (PCI / pacemaker / ileus tube / bowel resection). Codes from AMA CPT 2024;
+  # the names are clinosim's own.
   '92920':
-    en: Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery
+    en: Coronary angioplasty (PCI) of one major artery
     ja: 経皮的冠動脈形成術（PCI）
   '33208':
-    en: Insertion of permanent pacemaker with transvenous electrode(s); atrial and ventricular
+    en: Dual-chamber pacemaker implantation
     ja: 恒久的ペースメーカー移植術（心房・心室リード）
   '44500':
-    en: Introduction of long gastrointestinal tube (e.g., Miller-Abbott)
+    en: Long intestinal tube insertion
     ja: イレウス用ロングチューブ挿入
   '44140':
-    en: Colectomy, partial; with anastomosis
+    en: Partial colon removal with reconnection
     ja: 結腸部分切除術（吻合を伴う）
   # Issue #2340: procedure-catalog and perinatal codes that were emitted unregistered.
   '25605':
-    en: Closed treatment of distal radial fracture, with manipulation
+    en: Closed treatment of a distal radius fracture with manipulation
     ja: 橈骨遠位端骨折非観血的整復術
   '29125':
-    en: Application of short arm splint (forearm to hand); static
+    en: Short arm splint application
     ja: 短上肢副子固定（前腕から手）
   '36000':
-    en: Introduction of needle or intracatheter, vein
+    en: Peripheral vein needle or catheter placement
     ja: 静脈内留置針・カテーテル挿入
   '59400':
-    en: Routine obstetric care including antepartum care, vaginal delivery and postpartum care
+    en: Obstetric care package, vaginal delivery
     ja: 産科管理一式（妊娠中・経腟分娩・産後）
   '59510':
-    en: Routine obstetric care including antepartum care, cesarean delivery and postpartum care
+    en: Obstetric care package, cesarean delivery
     ja: 産科管理一式（妊娠中・帝王切開・産後）
   '59840':
-    en: Induced abortion, by dilation and curettage
+    en: Induced abortion by dilation and curettage
     ja: 人工妊娠中絶（子宮頸管拡張・掻爬）
   '93000':
-    en: Electrocardiogram, routine, with at least 12 leads; with interpretation and report
+    en: 12-lead electrocardiogram with interpretation
     ja: 12誘導心電図（判読・報告を含む）
   '96413':
-    en: Chemotherapy administration, intravenous infusion technique; up to 1 hour, single or initial substance/drug
+    en: Intravenous chemotherapy infusion, first hour
     ja: 化学療法薬の静脈内点滴投与（1時間以内、初回薬剤）
   '96402':
-    en: Chemotherapy administration, subcutaneous or intramuscular; hormonal anti-neoplastic
+    en: Hormonal anticancer injection (subcutaneous or intramuscular)
     ja: 化学療法薬の皮下・筋肉内投与（ホルモン性抗悪性腫瘍薬）
   '51720':
-    en: Bladder instillation of anticarcinogenic agent
+    en: Bladder instillation of an anticancer agent
     ja: 抗がん剤の膀胱内注入
   # Issue #2390: imaging (body_sites.yaml) and chronic follow-up codes.
   '43235':
-    en: Esophagogastroduodenoscopy, flexible, transoral; diagnostic
+    en: Diagnostic upper endoscopy (EGD)
     ja: 上部消化管内視鏡検査（診断）
   '45378':
-    en: Colonoscopy, flexible; diagnostic
+    en: Diagnostic colonoscopy
     ja: 大腸内視鏡検査（診断）
   '70551':
-    en: Magnetic resonance imaging, brain; without contrast material
+    en: MRI of the brain without contrast
     ja: 頭部MRI（造影なし）
   '71250':
-    en: Computed tomography, thorax, diagnostic; without contrast material
+    en: CT of the chest without contrast
     ja: 胸部CT（造影なし）
   '71260':
-    en: Computed tomography, thorax, diagnostic; with contrast material(s)
+    en: CT of the chest with contrast
     ja: 胸部CT（造影あり）
   '72110':
-    en: Radiologic examination, spine, lumbosacral; minimum of 4 views
+    en: Lumbosacral spine X-ray, four or more views
     ja: 腰仙椎X線撮影（4方向以上）
   '72131':
-    en: Computed tomography, lumbar spine; without contrast material
+    en: CT of the lumbar spine without contrast
     ja: 腰椎CT（造影なし）
   '72148':
-    en: Magnetic resonance imaging, spinal canal and contents, lumbar; without contrast material
+    en: MRI of the lumbar spine without contrast
     ja: 腰椎MRI（造影なし）
   '73100':
-    en: Radiologic examination, wrist; 2 views
+    en: Wrist X-ray, two views
     ja: 手関節X線撮影（2方向）
   '73110':
-    en: Radiologic examination, wrist; complete, minimum of 3 views
+    en: Wrist X-ray, three or more views
     ja: 手関節X線撮影（3方向以上）
   '73130':
-    en: Radiologic examination, hand; minimum of 3 views
+    en: Hand X-ray, three or more views
     ja: 手X線撮影（3方向以上）
   '73502':
-    en: Radiologic examination, hip, unilateral, with pelvis when performed; 2-3 views
+    en: Hip X-ray with pelvis, two or three views
     ja: 股関節X線撮影（片側、2-3方向）
   '73560':
-    en: Radiologic examination, knee; 1 or 2 views
+    en: Knee X-ray, one or two views
     ja: 膝関節X線撮影（1-2方向）
   '73700':
-    en: Computed tomography, lower extremity; without contrast material
+    en: CT of the lower limb without contrast
     ja: 下肢CT（造影なし）
   '74018':
-    en: Radiologic examination, abdomen; 1 view
+    en: Abdominal X-ray, one view
     ja: 腹部X線撮影（1方向）
   '74022':
-    en: Radiologic examination, complete acute abdomen series, including supine, erect and/or decubitus views, single view chest
+    en: Acute abdomen X-ray series with chest view
     ja: 急性腹症X線シリーズ（腹部臥位・立位等＋胸部）
   '74150':
-    en: Computed tomography, abdomen; without contrast material
+    en: CT of the abdomen without contrast
     ja: 腹部CT（造影なし）
   '74160':
-    en: Computed tomography, abdomen; with contrast material(s)
+    en: CT of the abdomen with contrast
     ja: 腹部CT（造影あり）
-  # Issue #2654: CT abdomen and pelvis with contrast (AMA CPT; 74176 is above).
+  # Issue #2654: CT abdomen and pelvis with contrast (74176 is above).
   '74177':
-    en: Computed tomography, abdomen and pelvis; with contrast material(s)
+    en: CT of the abdomen and pelvis with contrast
     ja: 腹部・骨盤CT（造影あり）
   '76700':
-    en: Ultrasound, abdominal, real time with image documentation; complete
+    en: Abdominal ultrasound, complete
     ja: 腹部超音波検査
   '76770':
-    en: Ultrasound, retroperitoneal (eg, renal, aorta, nodes), real time with image documentation; complete
+    en: Retroperitoneal ultrasound (kidneys, aorta), complete
     ja: 後腹膜超音波検査（腎等）
   '76882':
-    en: Ultrasound, limited, joint or focal evaluation of other nonvascular extremity structure(s), real-time with image documentation
+    en: Limited ultrasound of a limb joint or soft tissue
     ja: 四肢軟部超音波検査（限定）
   '77067':
-    en: Screening mammography, bilateral (2-view study of each breast)
+    en: Screening mammogram, both breasts
     ja: マンモグラフィ検診（両側）
   '93970':
-    en: Duplex scan of extremity veins including responses to compression and other maneuvers; complete bilateral study
+    en: Leg vein duplex ultrasound, both sides
     ja: 下肢静脈デュプレックス超音波検査（両側）
   '94660':
-    en: Continuous positive airway pressure ventilation (CPAP), initiation and management
+    en: CPAP therapy start and management
     ja: CPAP療法（導入・管理）
   '95810':
-    en: Polysomnography; age 6 years or older, sleep staging with 4 or more additional parameters of sleep, attended by a technologist
+    en: Attended overnight sleep study (polysomnography), age 6 or older
     ja: 終夜睡眠ポリグラフィー（6歳以上、技師監視下）
-  # Issue #2655: imaging studies (AMA CPT descriptors; CPT is licensed and was
-  # not checked against a public terminology server).
+  # Issue #2655: imaging studies (CPT is licensed and was not checked against a
+  # public terminology server).
   '73030':
-    en: Radiologic examination, shoulder; complete, minimum of 2 views
+    en: Shoulder X-ray, two or more views
     ja: 肩関節X線撮影（2方向以上）
   '73610':
-    en: Radiologic examination, ankle; complete, minimum of 3 views
+    en: Ankle X-ray, three or more views
     ja: 足関節X線撮影（3方向以上）
   '73630':
-    en: Radiologic examination, foot; complete, minimum of 3 views
+    en: Foot X-ray, three or more views
     ja: 足部X線撮影（3方向以上）
   '74181':
-    en: Magnetic resonance (eg, proton) imaging, abdomen; without contrast material(s)
+    en: MRI of the abdomen without contrast
     ja: 腹部MRI（造影剤なし）
   '76857':
-    en: Ultrasound, pelvic (nonobstetric), real time with image documentation; limited or follow-up
+    en: Limited pelvic ultrasound
     ja: 骨盤部超音波検査（限定）
   '93454':
-    en: Catheter placement in coronary artery(s) for coronary angiography, including intraprocedural injection(s) for coronary angiography, imaging supervision and interpretation
+    en: Coronary angiography with catheter placement and interpretation
     ja: 冠動脈造影（カテーテル挿入・造影・読影）
   '93880':
-    en: Duplex scan of extracranial arteries; complete bilateral study
+    en: Carotid (neck artery) duplex ultrasound, both sides
     ja: 頸部動脈デュプレックス超音波検査（両側）
-  # Issue #2699: angiography of the head (AMA CPT descriptors; licensed, not
-  # checked against a public terminology server).
+  # Issue #2699: angiography of the head (licensed code set, not checked
+  # against a public terminology server).
   '70496':
-    en: Computed tomographic angiography, head, with contrast material(s), including noncontrast images, if performed, and image postprocessing
+    en: CT angiography of the head with contrast
     ja: 頭部CTアンギオグラフィ（造影）
   '70544':
-    en: Magnetic resonance angiography, head; without contrast material(s)
+    en: MR angiography of the head without contrast
     ja: 頭部MRアンギオグラフィ（造影剤なし）
-  # Issue #2657 (AMA CPT descriptors; licensed, not checked on a public server).
+  # Issue #2657: spine radiography (licensed code set, not checked on a public server).
   '72040':
-    en: Radiologic examination, spine, cervical; 2 or 3 views
+    en: Cervical spine X-ray, two or three views
     ja: 頸椎X線撮影（2-3方向）
   '72100':
-    en: Radiologic examination, spine, lumbosacral; 2 or 3 views
+    en: Lumbosacral spine X-ray, two or three views
     ja: 腰仙椎X線撮影（2-3方向）
 
   # Issue #3113: imaging studies of the disease protocols (body_sites.yaml).
   # Each code checked in the CMS Physician Fee Schedule relative value file
-  # RVU26D (PPRRVU2026_Oct, released 2026-08-26); its short descriptor is
-  # quoted per code.
-  '71275':                                     # CMS PFS: "Ct angiography chest"
-    en: Computed tomographic angiography, chest (noncoronary), with contrast material(s)
+  # RVU26D (PPRRVU2026_Oct, released 2026-08-26) to exist as a payable code;
+  # the file's descriptors are not copied here.
+  '71275':
+    en: CT angiography of the chest with contrast
     ja: 胸部CTアンギオグラフィ（造影）
-  '72125':                                     # CMS PFS: "Ct neck spine w/o dye"
-    en: Computed tomography, cervical spine; without contrast material
+  '72125':
+    en: CT of the cervical spine without contrast
     ja: 頸椎CT（造影なし）
-  '72170':                                     # CMS PFS: "X-ray exam of pelvis"
-    en: Radiologic examination, pelvis; 1 or 2 views
+  '72170':
+    en: Pelvis X-ray, one or two views
     ja: 骨盤X線撮影（1〜2方向）
-  '73200':                                     # CMS PFS: "Ct upper extremity w/o dye"
-    en: Computed tomography, upper extremity; without contrast material
+  '73200':
+    en: CT of the upper limb without contrast
     ja: 上肢CT（造影なし）
-  '73701':                                     # CMS PFS: "Ct lower extremity w/dye"
-    en: Computed tomography, lower extremity; with contrast material(s)
+  '73701':
+    en: CT of the lower limb with contrast
     ja: 下肢CT（造影あり）
-  '74174':                                     # CMS PFS: "Cta abd&plvs w/contrast"
-    en: Computed tomographic angiography, abdomen and pelvis, with contrast material(s)
+  '74174':
+    en: CT angiography of the abdomen and pelvis with contrast
     ja: 腹部・骨盤CTアンギオグラフィ（造影）
-  '74230':                                     # CMS PFS: "X-ray xm swlng funcj c+"
-    en: Swallowing function, with cineradiography/videoradiography
+  '74230':
+    en: Swallowing study with video X-ray
     ja: 嚥下造影検査
-  '76705':                                     # CMS PFS: "Echo exam of abdomen"
-    en: Ultrasound, abdominal, real time with image documentation; limited
+  '76705':
+    en: Limited abdominal ultrasound
     ja: 腹部超音波検査（限定的）
-  '93312':                                     # CMS PFS: "Echo transesophageal"
-    en: Echocardiography, transesophageal, real-time with image documentation (2D)
+  '93312':
+    en: Transesophageal echocardiogram
     ja: 経食道心エコー

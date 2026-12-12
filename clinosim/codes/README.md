@@ -222,7 +222,9 @@ Japanese counterpart: [`README.ja.md`](README.ja.md).
 | `rxnorm` | RxNorm | `http://www.nlm.nih.gov/research/umls/rxnorm` | NLM RxNorm |
 | `yj` | YJ code | `http://capstandard.jp/iyaku.info/CodeSystem/YJ-code` | JP Core / capstandard; MHLW YJ master |
 | `hot7` | HOT7 (JP MEDIS) | `http://medis.or.jp/CodeSystem/master-HOT7` | MEDIS — URI only, no code data (Issue #2347) |
-| `cpt` | CPT | `http://www.ama-assn.org/go/cpt` | AMA CPT |
+| `cpt` | CPT | `http://www.ama-assn.org/go/cpt` | AMA CPT — codes only; the `en` / `ja` names are clinosim's own and a Coding carries no `display` (`metadata.coding_display: false`) |
+| `cdc-hsloc` | CDC Healthcare Service Location | `https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html` | CDC NHSN — operating-room Location type (US) |
+| `ihe-formatcode` | IHE format code | `http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode` | IHE — DocumentReference.content.format |
 | `k-codes` | K codes | `urn:oid:1.2.392.200119.4.401` | MHLW reimbursement schedule |
 | `cvx` | CVX (vaccine codes) | `http://hl7.org/fhir/sid/cvx` | CDC |
 

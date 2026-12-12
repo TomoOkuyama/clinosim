@@ -141,7 +141,8 @@ def test_care_area_locations_are_named_not_area(country: str, er: str, opd: str,
     }
     assert locations["loc-ward-ER"]["name"] == er
     assert locations["loc-ward-OPD"]["name"] == opd
-    assert locations["loc-or-1"]["type"] == [{"text": operating_room}]
+    # The operating room is named in text; US output also codes it (Issue #4835).
+    assert locations["loc-or-1"]["type"][0]["text"] == operating_room
     org_types = {
         e["resource"]["id"]: e["resource"]["type"][0]
         for e in _build_facility_bundle(config, country)["entry"]

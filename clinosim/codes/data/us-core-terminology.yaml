@@ -1,0 +1,39 @@
+# What it is: the extra codes that US output adds so a FHIR resource uses the
+#   code system a US Core 9.0.0 value set lists, where the code clinosim uses
+#   for every country is not in that value set.
+# Affects: Location.type of operating rooms and PractitionerRole.code in US
+#   output. Japanese output is unchanged: the builders read this table only for
+#   a country whose profile applies US Core.
+# Read by: clinosim.modules.output.fhir_r4.lib.us_core_terminology.
+# How to edit: edit as text only. A `code` must be registered (with its display)
+#   in the registry file of its `system`; verify a new code with the terminology
+#   server (CodeSystem $lookup and ValueSet $validate-code against the value set
+#   named in the section comment) before adding it.
+# Units: n/a (no numeric value).
+# Source: US Core 9.0.0 (hl7.fhir.us.core, https://hl7.org/fhir/us/core/); each
+#   code was checked on tx.fhir.org on 2026-12-12 with $validate-code against the
+#   value set named below.
+# Terms: US Core = the HL7 FHIR implementation guide for US health data; value
+#   set = the list of codes a FHIR element may use; see docs/reference/glossary.md.
+
+metadata:
+  kind: map
+  name: us_core_terminology
+  source: "US Core 9.0.0 value sets, verified on tx.fhir.org"
+
+# Location.type of a Location kind, in the value set us-core-location-type
+# (it requires a coding; the v3-RoleCode system has no operating-room code).
+# Key = the clinosim location kind.
+location_type:
+  operating_room: {system: cdc-hsloc, code: "1096-7"}
+
+# An extra coding of PractitionerRole.code, in the Care Team Member Function
+# value set (http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1099.30,
+# extensible binding). Key = the HL7 practitioner-role code the role already
+# carries (doctor, nurse, pharmacist); the HL7 coding stays, the SNOMED CT
+# coding is added next to it. A role with no entry (a laboratory technician:
+# no member of the value set names the occupation) keeps its single coding.
+practitioner_role_function:
+  doctor: {system: snomed-ct, code: "309343006"}
+  nurse: {system: snomed-ct, code: "106292003"}
+  pharmacist: {system: snomed-ct, code: "46255001"}

@@ -246,6 +246,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `data_table(name)` | 専用アクセサのない表の `codes/data/<name>.yaml` (コピー) | `FileNotFoundError` |
 | `system_key_for(kind, country)` | ドメインと国に対応するシステムキー | 未知の kind は例外 |
 | `is_english_only_system(key_or_uri)` | 表示名が英語のみの体系か (§5.3) | — |
+| `withholds_coding_display(key_or_uri)` | その体系の Coding に `display` を付けないか。レジストリのラベルが権威の文言ではなく clinosim 自身の名称である場合 (§5.4) | `False` |
 | `slug_to_code(system)` | 体系の `slug_to_code` ブロック | `{}` |
 | `code_system(system)` / `system_keys()` | 体系の `CodeSystem` インスタンス (§2.3) / 全体系を走査するテスト用の全システムキー | `None` / — |
 | `jp_clins_lab_system(kind)` / `jlac10_display(code, lang)` | JP 検査 CodeSystem URI / JLAC10 表示名 | 例外 / `None` |
@@ -360,7 +361,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 
 ### 5.3 英語のみのコード体系 (dual slot)
 
-`is_english_only_system` は LOINC、SNOMED CT、HL7 terminology、`http://hl7.org/fhir/`、DICOM、UCUM を対象にする。これらの体系では次のとおりにする。
+`is_english_only_system` は LOINC、SNOMED CT、HL7 terminology、`http://hl7.org/fhir/`、DICOM、UCUM、IHE の format code、CDC の Healthcare Service Location コードを対象にする。これらの体系では次のとおりにする。
 
 - **JP 出力**: `coding.display` は英語の正規表示名にし、日本語のラベルは `CodeableConcept.text` に入れる。coding の中に日本語の display を入れると検証エラーになる。
 - **それ以外の体系**: JP Core、JP-CLINS、MEDIS、YJ、clinosim 独自の体系は、出力言語の表示名をそのまま使う。
@@ -368,6 +369,14 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 - **Coding 型の要素**: 型が `Coding` の要素 (`Encounter.class`、`classHistory.class`) には `text` がない。`system_coding` で作り、どのロケールでも英語の表示名を入れる。
 - **HL7 の語彙**: 生成器が出力する HL7 CodeSystem には、それぞれコードをキーにしたレジストリファイルがある (`hl7-v3-actcode`、`hl7-v3-actpriority`、`hl7-observation-category`、`hl7-condition-category`、`hl7-v3-participationtype`、`hl7-diagnosis-role`、`hl7-organization-type`、`hl7-observation-interpretation` …)。日本語ラベルはコードで引き、英語の表示名では引かない。
 - **コードを持つ語彙のラベル**: コード付き概念の `text` ラベルは、その概念のコードの横にある言語マップから取る。生成器がコードに対応付けた内部の英語トークン (`PO` などのオーダ経路、`BID` などの頻度) を持つ場合は、そのトークンの翻訳表 (`locale/shared/fhir_text_translations.yaml`) から取り、英語ではトークンをそのまま使う。同様に、臨床での書き方がコード体系の表示と異なる内部トークンの語彙は、トークンをキーとし言語マップを持つラベル表を 1 つ持つ。酸素投与デバイスは `llm_prompt_labels.yaml` の `oxygen_device` (`oxygen_device_label`。SNOMED CT 336623009 "Oxygen nasal cannula" に "nasal cannula" / 鼻カニューラ)。このラベルを `text` と narrative の文言に使い、`coding.display` はコード体系の表示のまま。言語ごとの別表は使わない。
+
+### 5.4 表示名を付けない体系 (CPT)
+
+表示文言がライセンス対象で、そのライセンスが確認できていないコード体系は、`metadata.coding_display: false` で登録する (CPT、`cpt.yaml`)。レジストリのラベルは clinosim 自身の平易な名称であり、権威の descriptor をそのまま写してはならない。`withholds_coding_display` がこれを返し、`system_coding` と Procedure ビルダーは `coding.display` を出力しない。名称は `CodeableConcept.text` に入れる。権威の表示名と照合する検証器 (CPT を含む US Core 9.0.0) は、display のない coding を受理し、それ以外の文言を拒否する。ライセンス対象の体系を新しく足すときも同じ規則に従う。
+
+### 5.5 US Core 用の追加 coding
+
+clinosim が全国共通で出すコードが US Core の value set に無い場合、`codes/data/us-core-terminology.yaml` に US Core が受理するコードを書き、`fhir_r4/lib/us_core_terminology.us_core_coding` が US Core を適用する国 (`profile.uses("us_core")`) にだけそれを返す。ほかの国は従来の単一 coding のままである。現在は手術室の `Location.type` (CDC HSLOC) と `PractitionerRole.code` に足す SNOMED CT coding である。
 
 ## 6. フォールバック規則
 

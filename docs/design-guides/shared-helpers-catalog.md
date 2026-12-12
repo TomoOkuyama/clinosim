@@ -277,6 +277,7 @@ Governing guide: [`fhir-data-generation-logic.md`](fhir-data-generation-logic.md
 |---|---|
 | `clinosim/modules/output/fhir_r4/lib/context.py` `BundleContext` | Shared inputs (record, country, roster, hospital config) for every builder. |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `system_coding(system_key, code, lang)` / `dual_slot_concept(system_key, code, lang, text=)` | Every Coding and CodeableConcept: the dual-slot rule for English-only systems is built in. |
+| `clinosim/modules/output/fhir_r4/lib/us_core_terminology.py` `us_core_coding(section, key, country, lang)` | The extra Coding a US Core value set needs where the all-country code is not listed (operating-room `Location.type`, `PractitionerRole.code` function); `None` for a country that does not apply US Core. |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `display_entry(text)` | `{"display": text}` or `{}` — a Coding never carries an empty display. |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `build_diagnosis_codeable_concept`, `severity_coding`, `survey_category`, `make_participant`, `build_reference_range`, `build_address`, `build_telecom`, `build_presented_form`, `map_encounter_status`, `entry` | The standard pieces of Condition, Observation, Encounter, Patient and DiagnosticReport resources. |
 | `clinosim/modules/output/fhir_r4/lib/dosage.py` `build_dosage_instruction`, `build_route_concept`, `canonicalize_route`, `is_rate_unit`, `augment_iv_dosage_with_rate`, `map_mar_status` | Dosage, route, timing and administration status. |
