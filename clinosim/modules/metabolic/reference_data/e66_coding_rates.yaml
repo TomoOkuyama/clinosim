@@ -12,7 +12,8 @@
 #   recorded (0.44 = 44 %).
 # Source: US: Kuti EL et al., J Health Econ Outcomes Res 2026;13(2) (class I-III obesity); Baer HJ et
 #   al., JAMA Intern Med 2013;173:1648-52 and Mocarski M et al., Popul Health Manag 2018;21:222-30
-#   (overweight). JP: no Japanese source could be read, so the US rates are used (see the notes).
+#   (overweight). JP: Horn DB et al., Obesity (Silver Spring) 2026;34(9):1796-1805 (CALOR study, Japanese
+#   hospital claims, BMI >= 25), fitted as explained in the notes; the split by BMI class is a modelling choice.
 # Terms: BMI = weight in kg divided by height in metres squared. E66 = ICD-10-CM code for overweight and
 #   obesity (E66.3 overweight, E66.9 unspecified, E66.01 morbid obesity). Problem list = the patient's
 #   list of current diagnoses. Class I / II / III obesity = BMI 30-34.9 / 35-39.9 / 40 and above.
@@ -57,16 +58,27 @@
 #     with BMI 25-29.9): 3.86 % coded for overweight only, 0.19 % for both
 #     overweight and obesity, 4.05 % with an overweight code. The two agree at
 #     4 %.
-#   JP: no source that reports how often a Japanese record carries an E66 / 肥満
-#   disease name for a measured BMI could be read when this file was written (a 2026 JMDC
-#   paper in J Med Econ was not readable, HTTP 403). The US rates are used. This
-#   is clinically defensible, not measured: in Japan 肥満症 (the disease) needs
-#   BMI >= 25 plus a health disorder or visceral fat (JASSO), so a BMI-only
-#   肥満 is not a diagnosis to code, which points to rates at or below the US
-#   ones for BMI 25-30. The JP diagnosis mapping writes E66.3 as E66.9, so an
+#   JP: see the CALOR paper below (replaces the copy of the US rates). In Japan 肥満症 (the disease)
+#   needs BMI >= 25 plus a health disorder or visceral fat (JASSO), so a BMI-only 肥満 is not a
+#   diagnosis to code. The JP diagnosis mapping writes E66.3 as E66.9, so an
 #   overweight (25-29.9) person who is coded appears as 肥満（症）.
 #
-# Replace the JP values when a Japanese source is read.
+# JP, read 2026-12-12 (https://pmc.ncbi.nlm.nih.gov/articles/PMC13511393/): Horn DB, Lesen E, Gray CM,
+# Bjursell M, Waki H. Trends in Diagnosing Obesity: The CALOR Study. Obesity (Silver Spring) 2026;34(9):
+# 1796-1805. Medical Data Vision (Japanese hospital claims), 3,140,900 adults with a recorded BMI >= 25
+# (the Japanese definition of 肥満; 25 is also the first band here): 72,609 (2.3 %) had a recorded obesity
+# diagnosis (ICD-9 278.0 or ICD-10 E66). Median BMI 34.2 (quartiles 30.1, 37.6) with the diagnosis and
+# 27.0 (25.8, 29.0) without. The paper gives no rate by BMI class, so the class rates are fitted to the two
+# facts it gives, using the BMI mix of this simulator's JP cohort (46 of 50 adults with BMI >= 25 are at
+# 25-29.9 and 4 at 30-34.9, seed 42, 300 people):
+#   - a quarter of the coded patients are below BMI 30.1, so the 25-29.9 band holds 0.25 x 2.3 % = 0.58 %
+#     of the BMI >= 25 adults, i.e. 0.58 % / 0.92 = about 0.6 % of that band;
+#   - the rest, 1.7 % of the BMI >= 25 adults, sits in the 8 % at BMI >= 30, i.e. about 21 % of that band.
+# The US rises by class as 0.44 : 0.60 : 0.74; the same shape is kept above 30 (0.21, 0.285, 0.35). This
+# is a modelling choice resting on those two facts; the overall rate for BMI >= 25 comes out at about
+# 2.3 %, a tenth of the 25-29.9 rate the US files give, which fits that in Japan a BMI of 25 or more alone is 肥満 without
+# 肥満症 and a disease name is written mainly for a high BMI with a health disorder.
+# The earlier JP rates were an exact copy of the US ones (4 % / 44 % / 59.8 % / 73.9 %).
 
 metadata:
   kind: reference
@@ -82,7 +94,7 @@ countries:
       - {bmi_min: 40.0, rate: 0.739}
   JP:
     bands:
-      - {bmi_min: 25.0, rate: 0.04}
-      - {bmi_min: 30.0, rate: 0.44}
-      - {bmi_min: 35.0, rate: 0.598}
-      - {bmi_min: 40.0, rate: 0.739}
+      - {bmi_min: 25.0, rate: 0.006}  # BMI 25-29.9: fitted to the CALOR figures, see the notes
+      - {bmi_min: 30.0, rate: 0.21}
+      - {bmi_min: 35.0, rate: 0.285}
+      - {bmi_min: 40.0, rate: 0.35}

@@ -12,8 +12,9 @@
 # Units: Probabilities between 0 and 1 for the most severe case; they are scaled down for milder
 #   severities.
 # Source: modelling choice of this simulator; the notes below give the clinical baselines used for the
-#   interventional rules (JCS guideline, JSNS criteria) and for the emergency rules (JEMS 2022
-#   protocols).
+#   interventional rules (JCS guideline, JSNS criteria). The emergency-department probabilities
+#   (ECG, IV line, splint, oxygen and so on) are modelling choices: an earlier comment cited "JEMS 2022
+#   protocols", a document that could not be identified or read, so the citation was removed.
 # Terms: Bedside procedure = one done on the ward (catheter, line, tube). Interventional = a stent,
 #   pacemaker, brain or bowel operation. PCI = coronary stent; NG tube = nasogastric (nose-to-stomach)
 #   tube; ECG = electrocardiogram; ED = emergency department. isolated_rules = the second group of
@@ -100,8 +101,9 @@ bedside_rules:
   # Severe cellulitis: wound debridement.
   - diseases: [cellulitis]
     procedures: {wound_debridement: 0.30}
-  # Emergency-department (ED) conditions. Aligned with JP-common ED workflow; probabilities
-  # from clinical practice (JEMS 2022 protocols).
+  # Emergency-department (ED) conditions. Modelling choice of this simulator, aligned with the common
+  # ED workflow of both countries: a 12-lead ECG is almost always done for chest pain or syncope, an IV
+  # line for a patient who needs fluids or drugs; the values are plausible shares, not published rates.
   - diseases: [chest_pain_noncardiac, syncope]
     procedures: {ecg_12lead: 0.98, iv_line: 0.85}
   - diseases: [wrist_fracture]

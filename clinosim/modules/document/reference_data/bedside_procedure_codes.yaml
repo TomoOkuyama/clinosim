@@ -27,8 +27,10 @@
 # Notes:
 #   The two lists also act as a check: every code the simulator can record for a procedure should resolve to
 #   exactly one document type. A code in neither list gets no document; a small bedside wound cleanup is the
-#   example of a procedure that needs no formal note. (K002, wound debridement, is nevertheless listed under
-#   operative_note_codes below, as the operating-room debridement.)
+#   example of a procedure that needs no formal note. K002 (デブリードマン, wound debridement) is a K-chapter
+#   operation code of the fee schedule, so it is listed under operative_note_codes below as the
+#   operating-room debridement; no disease file records it today, and a bedside wound cleanup is recorded
+#   as a different (non-K) code that gets no document.
 #   Some K-series codes (PCI, pacemaker implantation, blood transfusion) are listed under
 #   procedure_note_codes on purpose: they are done at the bedside, in the cardiac catheter laboratory or in
 #   the electrophysiology suite without a formal surgical opening, so they get a procedure note and not an

@@ -54,17 +54,21 @@ def _within_4_sigma(observed: float, rate: float) -> bool:
     return abs(observed - rate) <= 4 * math.sqrt(rate * (1 - rate) / N)
 
 
-# BMI, code, sourced rate (Kuti 2026 by class; Baer 2013 + Mocarski 2018 overweight).
+# Country, BMI, code, sourced rate. US: Kuti 2026 by class; Baer 2013 + Mocarski 2018 overweight.
+# JP: fitted to the CALOR study (Horn 2026), see reference_data/e66_coding_rates.yaml.
 CASES = [
-    (27.5, "E66.3", 0.04),
-    (32.0, "E66.9", 0.44),
-    (37.0, "E66.9", 0.598),
-    (43.0, "E66.01", 0.739),
+    ("US", 27.5, "E66.3", 0.04),
+    ("US", 32.0, "E66.9", 0.44),
+    ("US", 37.0, "E66.9", 0.598),
+    ("US", 43.0, "E66.01", 0.739),
+    ("JP", 27.5, "E66.3", 0.006),
+    ("JP", 32.0, "E66.9", 0.21),
+    ("JP", 37.0, "E66.9", 0.285),
+    ("JP", 43.0, "E66.01", 0.35),
 ]
 
 
-@pytest.mark.parametrize("country", ["US", "JP"])
-@pytest.mark.parametrize(("bmi", "code", "rate"), CASES)
+@pytest.mark.parametrize(("country", "bmi", "code", "rate"), CASES)
 def test_coded_share_matches_sourced_rate(country: str, bmi: float, code: str, rate: float) -> None:
     assert e66_coding_rate(bmi, country) == pytest.approx(rate)
     assert _within_4_sigma(_coded_share(bmi, code, country), rate)

@@ -18,7 +18,9 @@
 #   g per kg body weight per day, salt in g per day, follow-up intervals in months or years.
 # Source: modelling choice of this simulator; the clinical values quoted inside the sentences (for
 #   example HbA1c target below 7.0 %, protein 0.6-0.8 g/kg/day, salt below 6 g/day) carry no citation
-#   in this file.
+#   in this file. They are typical Japanese chronic-care targets written as plain sentences (a modelling
+#   choice: the notes need a realistic target, not a patient-specific one); a reader must not treat them as
+#   a recommendation, and a value that matters clinically should be taken from the current guideline.
 # Terms: ICD-10 = International Classification of Diseases, 10th revision (diagnosis codes); SOAP =
 #   Subjective / Objective / Assessment / Plan, the layout of a visit note; I10 hypertension, E11
 #   type 2 diabetes, E78 dyslipidemia, N18 chronic kidney disease, I50 heart failure, I25

@@ -79,8 +79,22 @@ findings:
   # reading of an encounter at or above it denies a "no fever" pertinent
   # negative (Issue #3558). Issue #4559 made these one value; the CDC page
   # gives no temperature for a resolved fever, so the most conservative of the
-  # two values in use before (37.5, against 37.7) was kept. No source was read
-  # for it.
+  # two values in use before (37.5, against 37.7) was kept.
+  # Why two lines, and why 37.5: 38.0 °C is where a fever starts, the same in
+  # the US and Japan files (the CDC page above; the Japanese infectious-disease
+  # notification criteria call 38.0 °C or more 高熱, a high fever). 37.5 °C is
+  # the Japanese line for 発熱 itself: "本基準において、「発熱」とは体温が37.5度以上を
+  # 呈した状態をいい、「高熱」とは体温が38.0度以上を呈した状態をいう。" (感染症発生届に
+  # ついて, 一宮市, a municipal page that reproduces the criteria,
+  # https://www.city.ichinomiya.aichi.jp/hokenjo/hokenyobou/1044114/1000371/1039811.html,
+  # read 2026-12-12; the page does not name the issuing body). A reading from
+  # 37.5 to 38.0 is therefore not "no fever" in a Japanese chart, and a US note
+  # should not say "no fever" next to 37.8 °C either, so the simulator uses
+  # 37.5 in both countries as the line below which a fever is gone and from
+  # which "no fever" is never written. It is an exit margin of the one fever
+  # finding, not a second fever threshold;
+  # tests/unit/modules/test_flagged_reference_values_4849.py keeps the 38.0 of
+  # every other file equal to the finding.
   fever:
     vital: temperature_celsius
     side: high

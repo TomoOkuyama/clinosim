@@ -10,7 +10,8 @@
 #   with a heritability multiplier and, if it affects only one sex, sex: male or female.
 # Units: ages and offsets in years; parent_deceased_* parameters in years (age) and as a fraction between 0
 #   and 1 (the maximum); heritability is a multiplier (2.0 = twice as likely).
-# Source: modelling choice of this simulator (country-neutral biology); the relationship codes (mother,
+# Source: modelling choice of this simulator: the sibling mix, the age offsets, the parent death curve and the
+#   heritability multipliers are authored values, not read from a study (country-neutral biology); the relationship codes (mother,
 #   father, sibling) come from the HL7 v3 RoleCode table kept in the simulator's code tables.
 # Terms: ICD-10: see docs/reference/glossary.md. Heritability multiplier = factor applied to a relative's
 #   disease probability when the patient carries the same disease (same ICD-10 base code).

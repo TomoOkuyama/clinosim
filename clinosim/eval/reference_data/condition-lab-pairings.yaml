@@ -14,7 +14,7 @@
 #   time window around the diagnosis date (+/-7 days) is set in the code, not here.
 # Source: Each row's `rationale` names its source: Surviving Sepsis Campaign 2021; American Diabetes Association
 #   (ADA) criteria; Universal Definition of Myocardial Infarction; KDIGO 2012 CKD guideline; ADA HbA1c
-#   threshold; the SIRS criteria; WHO anaemia cut-offs; Framingham and ACC/AHA heart-failure criteria.
+#   threshold; the SIRS criteria; WHO anaemia cut-offs (2024 guideline); Framingham and ACC/AHA heart-failure criteria.
 # Terms: ICD-10 = diagnosis code system; an `icd_prefixes` entry matches any code that starts with it. LOINC =
 #   lab test code system. Band = the allowed range of the lab value. DKA = diabetic ketoacidosis. MI =
 #   myocardial infarction. CKD = chronic kidney disease. T2DM = type 2 diabetes. CHF = heart failure. BNP =
@@ -94,21 +94,30 @@ pairings:
   bacterial_pneumonia_wbc:
     icd_prefixes: [J13, J14, J15]
     loinc: '6690-2'    # WBC
-    expected_band: [11.0, 500.0]  # 10^9 cells/L
+    expected_band: [12.0, 500.0]  # 10^9 cells/L
     direction: high
     rationale: >-
-      Infection response: WBC > 11 × 10^9/L is one of the SIRS criteria
-      and typical of bacterial pneumonia.
+      Infection response: WBC > 12 × 10^9/L (12,000/mm3) is one of the SIRS
+      criteria ("WBC >12,000/mm3, <4,000/mm3, or >10% bands", MDCalc, SIRS,
+      Sepsis, and Septic Shock Criteria Calculator,
+      https://www.mdcalc.com/calc/1096/systemic-inflammatory-response-syndrome-sirs-criteria,
+      read 2026-12-12). The band starts at the SIRS limit so the cited criterion and
+      the check are the same number (it was 11 while the text cited 12).
 
   anemia_hgb:
     icd_prefixes: [D50, D51, D52, D53, D62, D63, D64]
     loinc: '718-7'     # Hb
-    expected_band: [0.0, 12.0]  # g/dL
+    expected_band: [0.0, 13.0]  # g/dL
     direction: low
     rationale: >-
-      WHO anemia cutoffs: Hgb < 12 g/dL (non-pregnant adult female) /
-      < 13 g/dL (male). Using the more permissive cutoff to avoid false
-      positives on borderline male cases.
+      WHO anaemia cutoffs for adults aged 15-65: haemoglobin < 120 g/L
+      (12 g/dL) in non-pregnant women and < 130 g/L (13 g/dL) in men (WHO,
+      Guideline on haemoglobin cutoffs to define anaemia in individuals and
+      populations, 2024, https://nhsbtdbe.blob.core.windows.net/umbraco-assets-corp/35748/who-guideline-on-haemoglobin-cutoffs-to-define-anaemia-in-individuals-and-populations-2024.pdf,
+      read 2026-12-12). The check does not know the sex, so it uses the higher (men's)
+      limit: the permissive choice, because no anaemic patient of either sex is
+      flagged as a contradiction (the limit was 12, which wrongly flagged a man
+      with an anaemia diagnosis and 12.5 g/dL). A woman with 12-13 g/dL passes unchecked.
 
   chf_bnp:
     icd_prefixes: [I50]

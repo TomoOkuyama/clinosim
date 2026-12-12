@@ -36,8 +36,9 @@
 #   Real-world benchmarks: the Japanese MHLW allergic-disease survey of 2011 reports 30-40 % of the general
 #   population with some allergic disease; that includes hay fever (J30) and food intolerance (K90.4), which
 #   the simulator writes as Conditions, so it is not comparable with AllergyIntolerance. A documented drug
-#   allergy rate is 5-10 % (single item); documented AllergyIntolerance in real hospital records is
-#   typically 10-20 % depending on documentation practice. 15 % is a defensible middle. Comparing the
+#   allergy rate of 5-10 % (single item) and a documented AllergyIntolerance share of 10-20 % in real
+#   hospital records are working assumptions of this simulator with no source read (no figure was
+#   found in the sources read for this file); 15 % is a modelling choice in the middle. Comparing the
 #   emitted rate with the 30-40 % statistic is a scope mismatch (see clinosim/modules/allergy/README.md,
 #   "Scope: AllergyIntolerance is not any allergic disease").
 #   Sampling: a patient passes the 15 % gate, then one allergy is drawn by category weight.
@@ -264,8 +265,9 @@ cross_reactivity:
 #   allergy rarely outgrow (<1 %/yr), modelled here as 0.
 # * late_onset_drug_sensitivity — per-year Bernoulli to acquire a new
 #   `medication` allergy as an adult. Clinical basis: drug allergy
-#   lifetime prevalence 5-10 % (MHLW drug-safety survey 2018 referenced
-#   in the file header) accumulates mostly during adulthood; a 60-year
+#   lifetime prevalence of about 5-10 % (a modelling assumption: the
+#   "MHLW drug-safety survey 2018" cited here before could not be found or
+#   read, so it is not cited) accumulates mostly during adulthood; a 60-year
 #   adult window with ~0.5 %/yr Bernoulli gives ~26 % cumulative, which
 #   with the 15 % overall allergy prevalence baseline aligns with the
 #   10 % mid-range for population-level documented drug allergy.

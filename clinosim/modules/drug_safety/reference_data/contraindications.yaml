@@ -306,10 +306,16 @@ rules:
     rhs: thiopurine
     severity: contraindicated
     rationale:
-      en: "Allopurinol + azathioprine causes life-threatening bone marrow suppression via blocked thiopurine metabolism. Avoid; if unavoidable, reduce azathioprine to 25% of usual dose."
-      ja: "アロプリノールとアザチオプリンの併用は代謝阻害により致死的骨髄抑制を引き起こす。原則併用禁忌。やむを得ず併用する場合はアザチオプリンを通常量の 25% に減量。"
+      en: "Allopurinol + azathioprine blocks thiopurine metabolism and can cause life-threatening bone marrow suppression. Avoid; if unavoidable, reduce azathioprine to about one third to one quarter of the usual dose."
+      ja: "アロプリノールとアザチオプリンの併用は代謝阻害により致死的骨髄抑制を引き起こしうる。原則併用を避け、やむを得ず併用する場合はアザチオプリンを通常量の 1/3〜1/4 程度に減量。"
     substitution_hint: null
-    source: "UpToDate 2024 immunosuppressant drug interactions"
+    # The azathioprine label asks for a dose reduction "to approximately 1/3 to 1/4 the usual dose" (Precautions,
+    # Drug Interactions; AZATHIOPRINE tablet, Amneal, DailyMed set id 2f994aed-f8e7-4967-a167-b22b783b4192, label
+    # of 2018-09-05, https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2f994aed-f8e7-4967-a167-b22b783b4192,
+    # read 2026-12-12). The label does not forbid the pair; the severity `contraindicated` (the pair is
+    # not started) is this simulator's conservative choice. It replaces an "UpToDate 2024" citation, which
+    # no reader can open, and the former "25 %" dose, which the label does not state.
+    source: "Azathioprine tablet label (DailyMed 2f994aed-f8e7-4967-a167-b22b783b4192), Precautions, Drug Interactions; severity is a modelling choice"
 
   - id: ssri-plus-maoi
     lhs: ssri

@@ -156,7 +156,7 @@ class TestCardHoldingMarginal:
         config = load_identity_config("JP")
         provider = get_provider("JP")
         rng = np.random.default_rng(7)
-        member = _person("M", "H", 65)  # card_holding_rate "60-69" = 0.90
+        member = _person("M", "H", 65)  # card_holding_rate "60-69"
         n = 4000
         held = 0
         for _ in range(n):
@@ -164,7 +164,7 @@ class TestCardHoldingMarginal:
             ident = provider.assign_personal(member, u_house, rng, config)
             held += int(ident.has_id_card)
         rate = held / n
-        assert abs(rate - 0.90) < 0.025
+        assert abs(rate - config["card_holding_rate"]["60-69"]) < 0.025
 
     def test_linked_requires_card(self):
         config = load_identity_config("JP")

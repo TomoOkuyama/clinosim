@@ -5,13 +5,14 @@
 #   and their households.
 # Read by: clinosim/modules/identity/ (provider "jp"), through clinosim/locale/loader.py.
 # How to edit: Text edit only; keep the YAML structure and quoting. Insurer numbers are synthetic
-#   but keep a valid check digit. Items marked TODO verify are provisional and wait for an
-#   authoritative source.
+#   but keep a valid check digit (the 協会けんぽ Tokyo number is the real one). Every figure has a source
+#   line in the Notes, or says that it is a modelling choice.
 # Units: Rates and probabilities are fractions (0.0 to 1.0) by age band (years) or occupation.
 #   Insurer numbers and IDs are text.
-# Source: Card holding rates: Ministry of Internal Affairs and Communications and Digital Agency,
-#   2025; insurance split: MHLW insurance statistics; some values are provisional (marked TODO
-#   verify in the file).
+# Source: Card holding rates: Ministry of Internal Affairs and Communications (総務省), マイナンバーカードの保有状況
+#   について(令和7年9月末時点), age table of cards held per population, read 2026-12-12; share of card holders
+#   with the card registered as a health-insurance card: MHLW, 第203回社会保障審議会医療保険部会 資料3 (2025-11-13),
+#   read 2026-12-12; insurance split: MHLW insurance statistics (see the note at the table).
 # Terms: My Number (マイナンバー / 個人番号) = the 12-digit national ID. 被用者保険 = employee health insurance; 国保
 #   = national health insurance; 後期高齢者医療 = late-elderly (75+) insurance. 保険者番号 = insurer number.
 #   Payer = the insurer. See docs/reference/glossary.md.
@@ -20,10 +21,19 @@
 #   Resident identifier & insurance numbering — Japan
 #
 #   Sources:
-#   - マイナンバーカード保有率 (age-banded): 総務省 / デジタル庁 2025
-#     (0-14 ~0.70, 15-49 ~0.77, 50s ~0.82, 60s ~0.90, 70s ~0.91 peak, 80+ ~0.72)
-#   - マイナ保険証 登録率: lower, same age shape, peak 60-70s (厚労省 2025)
-#   Values marked `# TODO: verify` are provisional pending authoritative sourcing.
+#   - マイナンバーカード保有率 (age-banded): 総務省「マイナンバーカードの保有状況について(令和7年9月末時点)」
+#     https://www.soumu.go.jp/main_content/001034609.pdf (read 2026-12-12), cards held divided by the
+#     population of 2025-01-01, summed over the five-year rows of each band: 0-14 0.71, 15-29 0.77,
+#     30-49 0.78, 50-59 0.81, 60-69 0.86, 70-79 0.86, 80+ 0.77. The peak is the 60s and 75-79
+#     (0.91), not the 70s as earlier comments said.
+#   - マイナ保険証 登録率: 厚生労働省 第203回社会保障審議会医療保険部会 資料3 (令和7年11月13日)
+#     https://www.mhlw.go.jp/content/12401000/001594829.pdf (read 2026-12-12): registrants 8,730万人,
+#     "カード保有者の87.8%" at the end of October 2025. No age-specific registration rate was found (the
+#     published age figures are of use, not of registration), so the 87.8 % is applied at every age (the
+#     rate of each band is the card holding rate times 0.878).
+#   - 保険者番号: 01130012 (全国健康保険協会 東京支部) is listed in 厚生労働省 関東信越厚生局,
+#     https://kouseikyoku.mhlw.go.jp/kantoshinetsu/gyomu/gyomu/hoken_kikan/tsuchi/310307_003.pdf (read
+#     2026-12-12). The other representative numbers are synthetic: valid check digit, no real insurer.
 
 # Generate the 12-digit 個人番号 (national_id). Held in CIF only; never emitted to
 # clinical output (privacy chokepoint). Set false to skip generation entirely.
@@ -34,7 +44,9 @@ generate_national_id: true
 # picks one per household; the FHIR adapter resolves number → name for the payor
 # Organization (display text resolved at output time).
 # 8 digits = 被用者保険 (法別2+都道府県2+保険者別3+検証1) / 後期高齢; 6 digits = 国保.
-# TODO: verify representative numbers against official 保険者番号 registries.
+# 01130012 is the real 協会けんぽ 東京支部 number (see the Notes); 06139877 and 31130040 are synthetic
+# numbers with a valid 検証番号 that do not belong to a real insurer (they are not in the MHLW list
+# read), kept so that a generated record never points at a real small insurer.
 payers:
   employee:        # 被用者保険 (協会けんぽ / 健保組合 / 共済)
     - number: "01130012"
@@ -115,24 +127,31 @@ insurance_category_distribution:
 
 # マイナンバーカード保有率 (age-banded). Marginal rates preserved exactly by the
 # Gaussian-copula household model; household_icc controls intra-household correlation.
+# Values: 総務省, cards held at the end of September 2025 divided by the population of 2025-01-01
+# (see the Notes), rounded to two decimals.
 card_holding_rate:
-  "0-14": 0.70
-  "15-29": 0.75
+  "0-14": 0.71
+  "15-29": 0.77
   "30-49": 0.78
-  "50-59": 0.82
-  "60-69": 0.90
-  "70-79": 0.91
-  "80+": 0.72
+  "50-59": 0.81
+  "60-69": 0.86
+  "70-79": 0.86
+  "80+": 0.77
 
-# マイナ保険証 利用登録率 (age-banded; conditional on card holding in the model).
+# マイナ保険証 利用登録率: the share of ALL people of the age band (not of the card holders) who hold a
+# card registered as a health-insurance card (the provider derives the registration among card holders as
+# this rate divided by the card holding rate). 87.8 % of card holders had registered the card (MHLW, end of
+# October 2025; see the Notes), so each rate is the card holding rate above times 0.878 (the same 87.8 % at
+# every age because no age-specific registration rate was found). Overall: 8,730万 registered of
+# 12,433万 people = 70.2 %.
 mynumber_insurance_rate:
-  "0-14": 0.30
-  "15-29": 0.35
-  "30-49": 0.45
-  "50-59": 0.55
-  "60-69": 0.62
-  "70-79": 0.60
-  "80+": 0.40
+  "0-14": 0.62
+  "15-29": 0.68
+  "30-49": 0.69
+  "50-59": 0.71
+  "60-69": 0.76
+  "70-79": 0.76
+  "80+": 0.68
 
 # Intra-household correlation of card/insurance holding (0 = independent, 1 = identical).
 # Real intra-household statistics are sparse; exposed as a tunable parameter.

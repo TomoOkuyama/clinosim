@@ -861,7 +861,7 @@ def load_bedside_procedure_codes() -> dict[str, frozenset[str]]:
 
     Unknown top-level codes (any procedure_code not listed under either
     bucket) receive no per-procedure document — this is intentional so
-    a `K002` bedside wound cleanup does not fabricate a formal note.
+    a bedside wound cleanup (no K-chapter code) does not fabricate a formal note.
     """
     data = load_validated_yaml(_REF_DIR / "bedside_procedure_codes.yaml", BedsideProcedureCodes)
     return {

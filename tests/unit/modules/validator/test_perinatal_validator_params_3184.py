@@ -55,11 +55,11 @@ def test_los_benchmarks_are_reference_data() -> None:
 
     assert los_benchmarks("US") == {
         "median_los": {"expected": 4.5, "range": [3, 7]},
-        "mean_los": {"expected": 5, "range": [3, 8]},
+        "mean_los": {"expected": 5.8, "range": [3, 8]},
     }
     assert los_benchmarks("japan") == {
         "median_los": {"expected": 14, "range": [10, 20]},
-        "mean_los": {"expected": 15, "range": [10, 22]},
+        "mean_los": {"expected": 15.7, "range": [10, 22]},
     }
     with pytest.raises(KeyError):
         los_benchmarks("FR")

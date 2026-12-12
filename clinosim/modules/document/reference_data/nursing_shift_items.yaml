@@ -154,6 +154,17 @@ barthel_bands:
 # Braden total -> risk band (phrase morse_band.<band>, which names the risk
 # bands of both scales); the lowest total of each band, highest first. The
 # same bands are used by the nursing diagnosis and care plan builders.
+# The bands are the published Braden risk levels: 19-23 no risk, 15-18 mild,
+# 13-14 moderate, 10-12 high, 9 or less very high (named severe here)
+# ("Braden Scale for Predicting Pressure Ulcer Risk", Wikipedia, read
+# 2026-12-12; the instrument is Bergstrom et al. 1987). So the two thresholds
+# below are not extra cut-offs: 18 is the top of the mild band (the first
+# total at which the scale reports a risk) and 14 is the top of the moderate
+# band. 14 or below is also the usual Japanese hospital cut-off for a
+# pressure-ulcer danger score (病院(施設): 14点以下, ブレーデンスケールとは,
+# 介護のハタラクナカマ, https://kaigonews.net/glossary/braden-scale, read
+# 2026-12-12, a trade page that cites nursing-supplier sources), so the
+# prevention wording applies from the point both countries call a real risk.
 braden_bands:
   - [19, low]
   - [15, mild]
