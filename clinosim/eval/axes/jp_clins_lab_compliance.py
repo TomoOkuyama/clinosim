@@ -209,9 +209,9 @@ def _check_fixed_display(lab_obs: list[dict]) -> EvalCheck:
             outcome=Outcome.NA,
             severity=Severity.MAJOR,
             message=(
-                "JP-CLINS eCS StructureDefinition not available — install pkg "
-                "'clinical-information-sharing#1.13.0' via the fhir CLI or set "
-                "$CLINOSIM_JP_CLINS_PKG_DIR to the pkg's package/ directory. Display check "
+                "JP-CLINS eCS StructureDefinition not available — run "
+                "`clinosim terminology fetch --country jp` or set "
+                "$CLINOSIM_JP_CLINS_PKG_DIR to a directory of the package files. Display check "
                 "requires the SD's Fixed value table from the installed pkg — a bundled "
                 "extract would drift from pkg updates and undermine the check's meaning."
             ),

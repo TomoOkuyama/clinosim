@@ -57,6 +57,17 @@ URL root: `http://jpfhir.jp/fhir/eCS/StructureDefinition/`
 - Observation vital-signs / social-history / survey / imaging
 - Encounter, Practitioner, PractitionerRole, Coverage, FamilyMemberHistory, MedicationAdministration, etc. (JP Core is the applicable base)
 
+## Getting the JP-CLINS packages
+
+The JP-CLINS and jpfhir-terminology packages are not bundled. `clinosim simulate --country JP` needs them (it stops with exit status 2 otherwise); fetch them once:
+
+```bash
+clinosim terminology fetch --country jp     # download, verify SHA256 and version, place in the cache
+clinosim terminology status --country jp    # what is installed and where
+```
+
+The packages go to `$CLINOSIM_TERMINOLOGY_DIR`, else the platform user cache (`~/Library/Caches/clinosim/terminology` on macOS). Resolution order: `$CLINOSIM_JP_CLINS_PKG_DIR` (a directory of the package files), the clinosim cache, `~/.fhir/packages`. The editions are pinned in `clinosim/codes/sources.yaml` ([spec](design-guides/terminology-sources-spec.md)). `--with-validation` also fetches JP Core and JP-eCheckup, which only the validators use.
+
 ## Example
 
 ```json

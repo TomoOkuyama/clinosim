@@ -43,7 +43,6 @@ Universal join key:
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -51,6 +50,7 @@ from typing import Protocol
 
 from clinosim.codes import display, jp_clins_lab_system
 from clinosim.codes.sources import package
+from clinosim.codes.terminology_cache import locate_package
 
 _ECS_SD_FILENAME = "StructureDefinition-JP-Observation-LabResult-eCS.json"
 _CORELABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json"
@@ -67,7 +67,7 @@ _JP_CLINS_PKG_VERSION = _JP_CLINS_PKG.version
 _JP_CLINS_TERMINOLOGY_PKG_ID = _JP_CLINS_TERMINOLOGY_PKG.id
 _JP_CLINS_TERMINOLOGY_PKG_VERSION = _JP_CLINS_TERMINOLOGY_PKG.version
 
-_ENV_PKG_DIR = "CLINOSIM_JP_CLINS_PKG_DIR"
+_ENV_PKG_DIR = _JP_CLINS_PKG.env_dir_var or ""  # the manifest names it (spec section 4)
 
 # Uncoded slice constants — from SD extraction, pinned as literals so
 # the Uncoded emission does not require a runtime SD read for these
@@ -326,8 +326,8 @@ class MissingPackage:
 
     def uncoded_slice(self) -> LabSliceInfo:
         raise RuntimeError(
-            "JP-CLINS pkg not installed — uncoded_slice not available. Install "
-            f"'{_JP_CLINS_PKG_ID}#{_JP_CLINS_PKG_VERSION}' via the fhir CLI or "
+            "JP-CLINS pkg not installed — uncoded_slice not available. Run "
+            "`clinosim terminology fetch --country jp`, or "
             f"set ${_ENV_PKG_DIR}."
         )
 
@@ -521,70 +521,39 @@ class EcsRuntimePackage:
 def _find_pkg_files() -> tuple[Path, Path, Path | None, Path | None, Path | None, Path | None] | None:
     """Locate the SD + 4 CS JSONs + specimen material CS on disk.
 
-    Search order (matches axis's pre-migration ``_find_ecs_sd_path``):
-    1. ``$CLINOSIM_JP_CLINS_PKG_DIR`` — explicit override for the
-       ``package/`` directory of the JP-CLINS clinical-information-sharing pkg.
-    2. Standard ``fhir`` CLI cache under ``~/.fhir/packages/`` for both
-       clinical-information-sharing (SD) and jpfhir-terminology (CS).
-    3. Sibling ``../fhir-jp-validator`` dev fallback.
+    Each package is resolved on its own, in the order of
+    ``docs/design-guides/terminology-sources-spec.md`` section 4
+    (``clinosim.codes.terminology_cache.locate_package``):
+    1. ``$CLINOSIM_JP_CLINS_PKG_DIR`` — a directory of package files (a merged
+       directory holding both packages is allowed);
+    2. the clinosim terminology cache that ``clinosim terminology fetch --country jp``
+       fills (``<cache>/<package id>#<version>/package``);
+    3. ``~/.fhir/packages/<package id>#<version>/package``.
+    The ids and versions come from the manifest. The sibling ``../fhir-jp-validator``
+    development fallback is gone (spec section 4).
 
     Returns ``(sd_path, corelabo_jlac10_cs, corelabo_jlac11_cs,
     infectionlabo_jlac10_cs, infectionlabo_jlac11_cs, specimen_material_cs)``
-    or None. CS paths may be None if that particular CS is unavailable —
-    the loader gracefully degrades (fewer codes joined, but SD slices are
-    still enumerated for axis Metric 1 / Metric 3)."""
-
-    def _first_existing(*candidates: Path) -> Path | None:
-        for c in candidates:
-            if c.exists():
-                return c
+    or None when the JP-CLINS package (the SD) is not found. A CS path may be
+    None if that CS is unavailable — the loader gracefully degrades (fewer
+    codes joined, but SD slices are still enumerated for axis Metric 1 / Metric 3)."""
+    clins = locate_package(_JP_CLINS_PKG)
+    if clins is None:
         return None
+    terminology = locate_package(_JP_CLINS_TERMINOLOGY_PKG)
 
-    # Candidate SD locations
-    sd_candidates: list[Path] = []
-    if env_val := os.environ.get(_ENV_PKG_DIR):
-        sd_candidates.append(Path(env_val) / _ECS_SD_FILENAME)
-    home_cache = Path.home() / ".fhir" / "packages"
-    for sep in ("#", "-"):
-        sd_candidates.append(
-            home_cache / f"{_JP_CLINS_PKG_ID}{sep}{_JP_CLINS_PKG_VERSION}" / "package" / _ECS_SD_FILENAME
-        )
-    # PR2 (Issue #555): file moved from output/lab_coding_package.py to
-    # output/fhir_r4/labs/coding_package.py (2 layers deeper) — parent depth
-    # adjusted from 3 to 5 so repo_root still resolves to the workspace root
-    # containing the sibling fhir-jp-validator/ checkout.
-    repo_root = Path(__file__).resolve().parents[5]
-    dev_root = repo_root.parent / "fhir-jp-validator" / "tx-server-build" / "terminology" / "fhir-server"
-    sd_candidates.append(dev_root / f"{_JP_CLINS_PKG_ID}#{_JP_CLINS_PKG_VERSION}" / "package" / _ECS_SD_FILENAME)
-    sd_path = _first_existing(*sd_candidates)
-    if sd_path is None:
-        return None
-
-    # CS locations — jpfhir-terminology pkg
-    cs_search_dirs: list[Path] = []
-    if env_val := os.environ.get(_ENV_PKG_DIR):
-        # env override may point at a bundle including CS
-        cs_search_dirs.append(Path(env_val))
-    for sep in ("#", "-"):
-        cs_search_dirs.append(
-            home_cache / f"{_JP_CLINS_TERMINOLOGY_PKG_ID}{sep}{_JP_CLINS_TERMINOLOGY_PKG_VERSION}" / "package"
-        )
-    cs_search_dirs.append(dev_root / f"{_JP_CLINS_TERMINOLOGY_PKG_ID}#{_JP_CLINS_TERMINOLOGY_PKG_VERSION}" / "package")
-
-    def _find_cs(filename: str) -> Path | None:
-        for d in cs_search_dirs:
-            candidate = d / filename
-            if candidate.exists():
-                return candidate
+    def _cs(filename: str) -> Path | None:
+        if terminology is not None and (terminology.path / filename).is_file():
+            return terminology.path / filename
         return None
 
     return (
-        sd_path,
-        _find_cs(_CORELABO_JLAC10_CS_FILENAME) or Path("<missing>"),
-        _find_cs(_CORELABO_JLAC11_CS_FILENAME),
-        _find_cs(_INFECTIONLABO_JLAC10_CS_FILENAME),
-        _find_cs(_INFECTIONLABO_JLAC11_CS_FILENAME),
-        _find_cs(_SPECIMEN_MATERIAL_CS_FILENAME),
+        clins.path / _ECS_SD_FILENAME,
+        _cs(_CORELABO_JLAC10_CS_FILENAME) or Path("<missing>"),
+        _cs(_CORELABO_JLAC11_CS_FILENAME),
+        _cs(_INFECTIONLABO_JLAC10_CS_FILENAME),
+        _cs(_INFECTIONLABO_JLAC11_CS_FILENAME),
+        _cs(_SPECIMEN_MATERIAL_CS_FILENAME),
     )
 
 

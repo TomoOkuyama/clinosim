@@ -103,6 +103,9 @@ class Package(_Model):
     alias_id: str | None = None
     alias_version: str | None = None
     mirrors: list[Mirror] = Field(default_factory=list)
+    # Environment variable naming a directory that holds this package's files (a loader's
+    # explicit override, spec section 4); omitted when the package has none.
+    env_dir_var: str | None = None
     note: str | None = None
 
     @field_validator("version", "alias_version", mode="before")

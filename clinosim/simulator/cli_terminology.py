@@ -1,0 +1,197 @@
+"""``clinosim terminology status / fetch / import`` (Issue #4814).
+
+Obtain and inspect the external terminologies and FHIR packages clinosim reads.
+Everything is driven by the manifest ``clinosim/codes/sources.yaml``; the rules
+are in ``docs/design-guides/terminology-sources-spec.md``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from typing import Any
+
+from clinosim.codes.sources import Package, Source, load_sources
+from clinosim.codes.terminology_cache import FetchError, cache_dir, fetch_package, locate_package, package_dir_name
+
+_FETCH_HINT = "clinosim terminology fetch --country {country}"
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    t = sub.add_parser(
+        "terminology",
+        help="Show, fetch and import the external terminologies and FHIR packages (JP-CLINS, JP Core, ...)",
+        description=(
+            "External terminologies are listed in clinosim/codes/sources.yaml. Packages that clinosim "
+            "does not bundle (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup, ...) are fetched into "
+            "the cache directory ($CLINOSIM_TERMINOLOGY_DIR, else the platform user cache) after their "
+            "SHA256 and version are verified."
+        ),
+    )
+    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,import}")
+
+    st = tsub.add_parser("status", help="Per source: handling, pinned edition, installed location, license")
+    st.add_argument("--country", default=None, help="Only the sources of this country (ISO 3166-1 alpha-2, e.g. jp)")
+    st.add_argument(
+        "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
+    )
+    st.add_argument("--json", action="store_true", help="Machine-readable output")
+    st.set_defaults(handler=run_status)
+
+    fe = tsub.add_parser(
+        "fetch",
+        help="Download fetched-package sources into the cache (SHA256 and version verified)",
+        description=(
+            "Select by --country (the packages generation needs; add --with-validation for the packages "
+            "only the validators use) or by SOURCE_ID (every package of the source). Already installed "
+            "and verified packages are skipped."
+        ),
+    )
+    fe.add_argument("sources", nargs="*", metavar="SOURCE_ID", help="Source ids (see `clinosim terminology status`)")
+    fe.add_argument("--country", default=None, help="Fetch what this country's generation needs (e.g. jp)")
+    fe.add_argument(
+        "--with-validation",
+        action="store_true",
+        help="With --country: also the packages only validators use (JP Core, JP-eCheckup)",
+    )
+    fe.add_argument(
+        "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
+    )
+    fe.add_argument("--force", action="store_true", help="Download again even when present and verified")
+    fe.set_defaults(handler=run_fetch)
+
+    im = tsub.add_parser("import", help="Import a master you obtained under your own license (user-imported sources)")
+    im.add_argument("source_id", metavar="SOURCE_ID")
+    im.add_argument("path", metavar="PATH", help="File or directory you downloaded")
+    im.add_argument(
+        "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
+    )
+    im.set_defaults(handler=run_import)
+
+    t.set_defaults(handler=lambda args, parser: t.print_help())
+
+
+def _matches(source: Source, country: str | None) -> bool:
+    return country is None or country.lower() in source.countries or "*" in source.countries
+
+
+def _source_report(source: Source, cache: str | None) -> dict[str, Any]:
+    packages = []
+    for pkg in source.packages:
+        loc = locate_package(pkg, cache=cache)
+        packages.append(
+            {
+                "id": pkg.id,
+                "pinned_version": pkg.version,
+                "role": pkg.role,
+                "fetchable": bool(pkg.url and pkg.sha256),
+                "generation": bool(pkg.required_files),
+                "installed": loc is not None,
+                "origin": loc.origin if loc else None,
+                "location": str(loc.path) if loc else None,
+                "installed_version": loc.version if loc else None,
+            }
+        )
+    return {
+        "id": source.id,
+        "name": source.name,
+        "countries": source.countries,
+        "handling": source.handling,
+        "edition": source.edition,
+        "license": source.license.name,
+        "license_handled_as": source.license.handled_as,
+        "attribution": source.attribution,
+        "packages": packages,
+    }
+
+
+def run_status(args: Any, parser: argparse.ArgumentParser) -> None:
+    reports = [_source_report(s, args.dir) for s in load_sources().sources if _matches(s, args.country)]
+    if args.json:
+        print(json.dumps({"cache_dir": str(cache_dir(args.dir)), "sources": reports}, ensure_ascii=False, indent=2))
+        return
+    print(f"cache directory: {cache_dir(args.dir)}")
+    for r in reports:
+        lic = r["license"] + (f" (handled as {r['license_handled_as']})" if r["license_handled_as"] else "")
+        print(f"\n{r['id']}  [{r['handling']}]  edition: {r['edition'] or '-'}  countries: {','.join(r['countries'])}")
+        print(f"  license: {lic}")
+        if r["attribution"]:
+            print(f"  attribution: {r['attribution']}")
+        for p in r["packages"]:
+            if p["installed"]:
+                state = f"installed ({p['origin']}) {p['location']}"
+            elif p["fetchable"]:
+                state = "not installed"
+            else:
+                state = "no URL pinned (not fetchable)"
+            print(f"  package {p['id']}#{p['pinned_version']}: {state}")
+
+
+def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple[Source, Package]]:
+    manifest = load_sources()
+    if args.sources and args.country:
+        parser.error("give SOURCE_ID or --country, not both")
+    if not args.sources and not args.country:
+        parser.error("give --country XX or one or more SOURCE_ID (see `clinosim terminology status`)")
+    chosen: list[tuple[Source, Package]] = []
+    if args.sources:
+        known = {s.id: s for s in manifest.sources}
+        for sid in args.sources:
+            if sid not in known:
+                parser.error(f"unknown source {sid!r}; known: {sorted(known)}")
+            if known[sid].handling != "fetched-package":
+                parser.error(f"source {sid!r} is {known[sid].handling}; only fetched-package sources are fetched")
+            chosen += [(known[sid], p) for p in known[sid].packages]
+        return chosen
+    country = args.country.lower()
+    for s in manifest.sources:
+        if s.handling == "fetched-package" and country in s.countries:
+            chosen += [(s, p) for p in s.packages if p.required_files or args.with_validation]
+    if not chosen:
+        parser.error(f"no fetched-package source for country {args.country!r}")
+    return chosen
+
+
+def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
+    failures = 0
+    for source, pkg in _selected_packages(args, parser):
+        label = f"{source.id}: {package_dir_name(pkg)}"
+        try:
+            path, downloaded = fetch_package(pkg, cache=args.dir, force=args.force)
+        except FetchError as exc:
+            failures += 1
+            print(f"FAILED  {label}\n  {exc}", file=sys.stderr)
+            continue
+        print(f"{'fetched' if downloaded else 'present'}  {label}  {path}")
+    if failures:
+        sys.exit(1)
+
+
+def run_import(args: Any, parser: argparse.ArgumentParser) -> None:
+    manifest = load_sources()
+    importable = sorted(s.id for s in manifest.sources if s.handling == "user-imported")
+    known = {s.id: s for s in manifest.sources}
+    if args.source_id not in known or known[args.source_id].handling != "user-imported":
+        listing = ", ".join(importable) if importable else "none yet"
+        print(
+            f"clinosim terminology import: {args.source_id!r} is not an importable source. "
+            f"Importable sources: {listing}. (No clinosim run reads a user-imported master yet; "
+            "see docs/design-guides/terminology-sources-spec.md section 2.)",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    from pathlib import Path
+
+    src = Path(args.path).expanduser()
+    if not src.exists():
+        parser.error(f"{src} does not exist")
+    source = known[args.source_id]
+    dest = cache_dir(args.dir) / f"{source.id}#{source.edition or 'user'}"
+    dest.mkdir(parents=True, exist_ok=True)
+    if src.is_dir():
+        shutil.copytree(src, dest, dirs_exist_ok=True)
+    else:
+        shutil.copy2(src, dest / src.name)
+    print(f"imported  {source.id}  {dest}")
