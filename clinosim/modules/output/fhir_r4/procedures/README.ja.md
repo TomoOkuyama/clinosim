@@ -157,6 +157,28 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import (
   [`../../../device/enricher.py`](../../../device/enricher.py) が
   populate)。`DeviceUseStatement.timingPeriod` は per-device
   line-days count から導出。
+- **植込み型 Device の emit (US, Issue #4832)** — `implant_device.py` は
+  手技の `implants_used` の各要素 (ステント、ペースメーカー本体とリード、
+  人工膝関節・人工骨頭、ヒップスクリュー、髄内釘、プレート、脊椎固定材) を
+  US Core `us-core-device` の Device にし、`Procedure.focalDevice` に
+  並べる。Device は GS1 の UDI carrier (`udiCarrier.deviceIdentifier` =
+  チェックディジット付き GTIN-14、`carrierHRF` =
+  `(01)GTIN(11)YYMMDD(17)YYMMDD(10)LOT[(21)SERIAL]`)、`manufactureDate`、
+  `expirationDate`、`lotNumber`、`serialNumber` (シリアル管理の機器のみ。
+  いずれも HRF の値と一致)、SNOMED CT の `type`、`manufacturer`、
+  `modelNumber`、`deviceName`、`patient` を持つ。`distinctIdentifier` は
+  US Core がヒト細胞・組織製品用と定めるため出さない。値はすべて合成で、
+  手技の安定キーの SHA-256 から導出する (乱数ストリームは使わない)。GTIN は
+  GS1 プレフィックス `989` (GS1 General Specifications Release 18 の
+  Figure 1.4.2-1 で「将来のクーポン識別用に予約」とされ、同版では企業
+  プレフィックスが割り当てられていない) と架空のメーカーで構成する。後の版で
+  割り当てられる可能性はある。制限流通番号 `04` は同文書が GTIN での使用を
+  禁じる (2.1.8.1、1.4.1.2 節) ため使わない。機器一覧 (SNOMED コード、メーカー、型番、
+  使用期限) は `../reference_data/implant-devices.yaml`。製造日は手技の
+  30〜540 日前、有効期限は製造日から使用期限月数後で、留置日に期限内となる。
+  US 出力のみ (`profile.uses("us_core")`)。`device.py` の ICU 機器は
+  従来どおり US Core profile を宣言しない。snapshot 日より後の手技は
+  Device を出さない。
 - **看護 survey Observation** — NEWS2 / GCS / Braden / Morse /
   Barthel と摂取 / 尿 / 排液を
   `Observation.category = "survey"` で emit。AGENTS.md AD-64 の
@@ -172,6 +194,7 @@ clinosim/modules/output/fhir_r4/procedures/
   procedures.py                      _build_procedure (手術 + bedside + rehab)
   immunization.py                    _bb_immunizations (CVX + lot number)
   device.py                          _bb_device + _bb_device_use (extensions["device"] 由来)
+  implant_device.py                  _bb_implantable_device (implant ごとに GS1 UDI 付き US Core 植込み型 Device, Issue #4832)
   nursing.py                         _bb_nursing_observations (NEWS2 / GCS / Braden / Morse / Barthel / intake-output survey Observation)
   oxygen_therapy.py                  _bb_oxygen_therapy + _SINGLE_TIMESTAMP_DWELL + _SNOMED_OXYGEN_THERAPY (Issue #796)
   rehab_sessions.py                  _bb_rehab_sessions (RehabSession ごとの Procedure と担当療法士 performer、Issue #3319)

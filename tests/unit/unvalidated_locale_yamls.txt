@@ -27,7 +27,6 @@ jp/demographics.yaml
 jp/egfr_equation.yaml
 jp/encounter_type_profiles.yaml
 jp/external_organizations.yaml
-jp/facility_identity.yaml
 jp/family_history_prevalence.yaml
 jp/formatting.yaml
 jp/identity.yaml

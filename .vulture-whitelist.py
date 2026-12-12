@@ -1211,3 +1211,5 @@ enrolled_share  # unused variable
 individual_sex  # unused variable
 gender_identity  # unused variable
 tribal_affiliation  # unused variable
+_.institution_code  # facility_identity model field (validated yaml key, read by key, Issue #4832)
+_.npi  # facility_identity model field (validated yaml key, read by key, Issue #4832)

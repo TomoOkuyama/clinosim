@@ -126,6 +126,8 @@ PINNED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("fhir_r4/post_process/populate.py", "system_coding", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/post_process/specimen.py", "code_lookup", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/procedures/device.py", "registry_display", "en"): (1, ENGLISH_ONLY),
+    # SNOMED CT coding.display of an implant; the label is text.
+    ("fhir_r4/procedures/implant_device.py", "registry_display", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/procedures/immunization.py", "code_lookup", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/procedures/procedures.py", "procedure_type_display", "en"): (1, ENGLISH_FALLBACK),
 }

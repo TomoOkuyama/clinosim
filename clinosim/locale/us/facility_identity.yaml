@@ -1,0 +1,20 @@
+# What it is: The simulated US hospital's own identity: its national provider number, street address and phone number.
+# Affects: The identifier, address and phone of the hospital Organization and of the hospital, department, ward and operating-room Locations in US FHIR output. Japanese output is not affected.
+# Read by: clinosim/modules/output/fhir_r4/encounters/facility.py through clinosim.locale.loader.load_facility_identity.
+# How to edit: Edit as text only. The NPI must stay a valid 10-digit number (first digit 1 or 2, last digit the Luhn check digit computed over 80840 plus the first nine digits); tests/unit/output/test_us_implant_device_and_facility_4832.py checks it. The postal code must belong to the city.
+# Units: n/a (every value is text; digit strings are identifiers, not quantities).
+# Source: modelling choice of this simulator; the NPI structure follows the CMS National Provider Identifier standard and the address layout follows US Core 9.0.0 us-core-location.
+# Terms: NPI = National Provider Identifier, the 10-digit number the US assigns to a healthcare provider or facility; Luhn check digit = the last digit, computed from the others so that a mistyped number is detected; postal_code = the 5-digit ZIP code.
+# Notes: Every value is synthetic. The NPI 1999000015 was generated for this file; on 2026-12-12 the public NPPES registry API (https://npiregistry.cms.hhs.gov/api/?number=1999000015&version=2.1) answered result_count 0, so it is not assigned to any provider at that date (a later assignment cannot be excluded). The telephone number 617-555-0100 uses the 555-01xx block, which is commonly used for fictional numbers (not checked against the numbering-plan administrator). The street address "1 Synthetic Hospital Way" is an invented name; the city and ZIP code are taken from locale/us/addresses.yaml (Boston, 02115).
+metadata:
+  kind: locale
+  name: facility_identity
+  source: clinosim
+
+hospital:
+  npi: "1999000015"
+  phone: "617-555-0100"
+  address_line: "1 Synthetic Hospital Way"
+  city: "Boston"
+  state: "MA"
+  postal_code: "02115"

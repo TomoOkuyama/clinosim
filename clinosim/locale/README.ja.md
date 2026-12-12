@@ -148,7 +148,7 @@ clinosim/locale/
                                    (Issue #3140。clinosim.country_profile が
                                    読み込み・検証する。
                                    docs/design-guides/country-profile-spec.ja.md)
-  us/                             US 固有バンドル (22 YAML):
+  us/                             US 固有バンドル (23 YAML):
                                    addresses / ambulatory_visit_length /
                                    care_practice / ckd_under60_prevalence /
                                    clinic_calendar /
@@ -156,6 +156,8 @@ clinosim/locale/
                                    code_mapping_{diagnosis,discharge_disposition,drug,lab,procedure}
                                    / code_status_rates / demographics /
                                    egfr_equation /
+                                   facility_identity (病院の NPI・電話番号・
+                                   住所、Issue #4832) /
                                    family_history_prevalence / formatting
                                    / identity / immunization_schedule /
                                    population_genetics /
@@ -174,8 +176,8 @@ clinosim/locale/
                                    checkup_report_items (健診報告書の
                                    Observation の健診項目コード、Issue #3154;
                                    身体計測、Issue #3167) /
-                                   facility_identity (病院の医療機関コード、
-                                   Issue #3129) /
+                                   (自前の facility_identity が病院の
+                                   医療機関コードを持つ、Issue #3129) /
                                    patient_instructions_ja /
                                    practitioner_qualifications /
                                    checkup_questionnaire /

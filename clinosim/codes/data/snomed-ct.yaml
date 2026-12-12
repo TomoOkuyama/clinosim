@@ -326,6 +326,38 @@ codes:
   '702172008':
     en: Home CPAP unit
     ja: 在宅用CPAP装置
+  # Issue #4832: implantable devices left in the patient by an operation (tx.fhir.org
+  # $lookup 2026-12-12, edition 20260701), the Device.type of a US Core implantable device.
+  '705637003':
+    en: Drug-eluting coronary artery stent
+    ja: 薬剤溶出性冠動脈ステント
+  '118378005':
+    en: Pacemaker pulse generator
+    ja: ペースメーカー本体
+  '360129009':
+    en: Cardiac pacemaker lead
+    ja: 心臓ペースメーカーリード
+  '313062001':
+    en: Total knee joint prosthesis
+    ja: 人工膝関節（全置換型）
+  '469999008':
+    en: Bipolar femoral head prosthesis
+    ja: バイポーラ人工骨頭
+  '470237009':
+    en: Hip internal fixation system
+    ja: 股関節内固定システム
+  '257302005':
+    en: Rigid intramedullary nail
+    ja: 硬性髄内釘
+  '68183006':
+    en: Bone screw
+    ja: 骨スクリュー
+  '271003':
+    en: Bone plate
+    ja: 骨プレート
+  '705856006':
+    en: Internal spinal fixation system
+    ja: 脊椎内固定システム
   # === HAI conditions (AD-55 Module: hai, PR-B) ===
   # All verified via tx.fhir.org $lookup / $expand against SNOMED CT
   # International edition. Spec's CLABSI tentative 433142000 and

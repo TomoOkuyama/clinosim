@@ -5,11 +5,11 @@
     "source_file": "https://tx.fhir.org/r4/CodeSystem/$lookup (preferred term, synonyms, FSN)",
     "extracted_at": "2026-11-10",
     "edition_version": "http://snomed.info/sct/900000000000207008/version/20250201",
-    "clinosim_codes_total": 309,
+    "clinosim_codes_total": 319,
     "clinosim_codes_missing_from_source": [
       "303408005"
     ],
-    "note": "SNOMED CT codes in codes/data/snomed-ct.yaml with their English preferred term, synonyms and FSN (Issue #3127). Codes missing from the source are unknown to the International Edition. Issue #3680 added seven body-structure concepts (looked up on tx.fhir.org 2026-11-24, edition 20260701; display and active English designations). Issue #3837 added 702172008 \"Home CPAP unit\" (looked up on tx.fhir.org 2026-11-26, edition 20260701). Issue #4424 added 10828004 \"Positive\" (looked up on tx.fhir.org 2026-12-07, edition 20260701; display and active English designations). Issue #4825 added 248234008, 300202002, 450847001 and 422768004, the AVPU level-of-consciousness findings (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4830 added 736271009 \"Outpatient care plan\" and 736372004 \"Discharge care plan\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and FSN). Issue #4829 added thirteen answer concepts of the US Core patient demographic elements (individual sex, gender identity, sexual orientation, interpreter needed), looked up on tx.fhir.org 2026-12-12. Issue #4835 added 106292003 \"Professional nurse\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations)."
+    "note": "SNOMED CT codes in codes/data/snomed-ct.yaml with their English preferred term, synonyms and FSN (Issue #3127). Codes missing from the source are unknown to the International Edition. Issue #3680 added seven body-structure concepts (looked up on tx.fhir.org 2026-11-24, edition 20260701; display and active English designations). Issue #3837 added 702172008 \"Home CPAP unit\" (looked up on tx.fhir.org 2026-11-26, edition 20260701). Issue #4424 added 10828004 \"Positive\" (looked up on tx.fhir.org 2026-12-07, edition 20260701; display and active English designations). Issue #4825 added 248234008, 300202002, 450847001 and 422768004, the AVPU level-of-consciousness findings (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4830 added 736271009 \"Outpatient care plan\" and 736372004 \"Discharge care plan\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and FSN). Issue #4829 added thirteen answer concepts of the US Core patient demographic elements (individual sex, gender identity, sexual orientation, interpreter needed), looked up on tx.fhir.org 2026-12-12. Issue #4835 added 106292003 \"Professional nurse\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4832 added the implantable-device concepts 705637003, 118378005, 360129009, 313062001, 469999008, 470237009, 257302005, 68183006, 271003 and 705856006 (looked up on tx.fhir.org 2026-12-12, edition 20260701; display only)."
   },
   "concept": [
     {
@@ -5893,6 +5893,56 @@
           "value": "Professional nurse (occupation)"
         }
       ]
+    },
+    {
+      "code": "705637003",
+      "display": "Drug-eluting coronary artery stent",
+      "designation": []
+    },
+    {
+      "code": "118378005",
+      "display": "Pacemaker pulse generator",
+      "designation": []
+    },
+    {
+      "code": "360129009",
+      "display": "Cardiac pacemaker lead",
+      "designation": []
+    },
+    {
+      "code": "313062001",
+      "display": "Total knee joint prosthesis",
+      "designation": []
+    },
+    {
+      "code": "469999008",
+      "display": "Bipolar femoral head prosthesis",
+      "designation": []
+    },
+    {
+      "code": "470237009",
+      "display": "Hip internal fixation system",
+      "designation": []
+    },
+    {
+      "code": "257302005",
+      "display": "Rigid intramedullary nail",
+      "designation": []
+    },
+    {
+      "code": "68183006",
+      "display": "Bone screw",
+      "designation": []
+    },
+    {
+      "code": "271003",
+      "display": "Bone plate",
+      "designation": []
+    },
+    {
+      "code": "705856006",
+      "display": "Internal spinal fixation system",
+      "designation": []
     }
   ]
 }
