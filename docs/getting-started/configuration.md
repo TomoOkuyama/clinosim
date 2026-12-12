@@ -14,7 +14,7 @@ Runtime configuration is loaded from `clinosim/config/*.yaml`. The tables below 
 | `--format {cif,fhir-r4,csv}` | `cif` | One or more output formats (`fhir` is an alias of `fhir-r4`); each lands in its own subdirectory (`cif/`, `fhir_r4/`, `csv/`) |
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` | Hospital-shape override YAML |
 | `--jp-insurance` / `--no-jp-insurance` | on | (JP only) Emit insurance enrollment / 被保険者番号 as FHIR Coverage |
-| `--allow-legacy` | off | (JP only) Continue without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes (otherwise a JP run without the package exits with an error) |
+| `--allow-legacy` | off | (JP only, test-harness escape hatch, not for generating data) Continue without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes that are not JP-CLINS compliant (otherwise a JP run without the package exits with an error) |
 | `--cache-dir PATH` | unset | F4 memoize: reuse a previous snapshot output directory as a cache |
 | `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log |
 
@@ -22,9 +22,9 @@ Runtime configuration is loaded from `clinosim/config/*.yaml`. The tables below 
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `CLINOSIM_JP_CLINS_PKG_DIR` | unset | Path to the JP-CLINS package's `package/` directory. Searched first; otherwise the `fhir` CLI cache (`~/.fhir/packages/`) is used. `--country JP` needs the package (see [`jp-clins.md`](../jp-clins.md)) |
+| `CLINOSIM_JP_CLINS_PKG_DIR` | unset | Path to the JP-CLINS package's `package/` directory. Searched first; otherwise the `fhir` CLI cache (`~/.fhir/packages/`) is used. `--country JP` needs the packages, which you install yourself (see [`jp-clins.md`](../jp-clins.md)) |
 | `CLINOSIM_LOG_LEVEL` | `INFO` | Python logging level for the simulator (`DEBUG` / `INFO` / `WARNING` / `ERROR`) |
-| `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | unset | When set to `1`, equivalent to passing `--allow-legacy` (a JP run proceeds without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes) |
+| `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | unset | Test-harness escape hatch, not for users: when set to `1`, equivalent to passing `--allow-legacy` (a JP run proceeds without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes) |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS default chain | Only needed for AWS Bedrock narrative provider (`--provider bedrock`) |
 
 ## Named-preset datasets

@@ -41,7 +41,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 ## 5. The package installs and runs
 
 - [ ] Build the wheel (`python -m build`, `twine check dist/*`), install it in a clean virtual environment and run a small `clinosim simulate` for US and JP; no missing data file or import error.
-- [ ] The dataset presets that `release.yml` builds (us-100 / us-1000 / jp-100 / jp-1000) build locally with the same environment the workflow uses.
+- [ ] The dataset presets that `release.yml` builds (us-100 / us-1000 / jp-100 / jp-1000) build locally with the same environment the workflow uses (JP presets with the JP-CLINS packages from `clinosim terminology fetch --country jp`).
 
 ## 6. Issues and pull requests are settled
 

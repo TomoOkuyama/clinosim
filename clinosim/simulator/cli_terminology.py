@@ -14,7 +14,15 @@ import sys
 from typing import Any
 
 from clinosim.codes.sources import Package, Source, load_sources
-from clinosim.codes.terminology_cache import FetchError, cache_dir, fetch_package, locate_package, package_dir_name
+from clinosim.codes.terminology_cache import (
+    FetchError,
+    cache_dir,
+    fetch_package,
+    install_for_validator,
+    locate_artifact,
+    locate_package,
+    package_dir_name,
+)
 
 _FETCH_HINT = "clinosim terminology fetch --country {country}"
 
@@ -30,7 +38,7 @@ def register(sub: argparse._SubParsersAction) -> None:
             "SHA256 and version are verified."
         ),
     )
-    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,import}")
+    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,validator,import}")
 
     st = tsub.add_parser("status", help="Per source: handling, pinned edition, installed location, license")
     st.add_argument("--country", default=None, help="Only the sources of this country (ISO 3166-1 alpha-2, e.g. jp)")
@@ -61,6 +69,26 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     fe.add_argument("--force", action="store_true", help="Download again even when present and verified")
     fe.set_defaults(handler=run_fetch)
+
+    va = tsub.add_parser(
+        "validator",
+        help="Where the FHIR validator jar is, and install the validation packages for it",
+        description=(
+            "For --country: with --jar print the path of the fetched validator_cli.jar; with --home DIR copy the "
+            "fetched validation packages into DIR/.fhir/packages (where the validator looks, run it with "
+            "-Duser.home=DIR) and print one tab-separated line per package: `ig` or `dependency`, the source "
+            "id and <id>#<version>. A package is passed to the validator as `-ig <id>#<version>` when its line "
+            "says `ig`. Fetch first: clinosim terminology fetch --country CC --with-validation."
+        ),
+    )
+    va.add_argument("--country", required=True, help="Country of the validation (e.g. jp, us)")
+    vg = va.add_mutually_exclusive_group(required=True)
+    vg.add_argument("--jar", action="store_true", help="Print the path of validator_cli.jar")
+    vg.add_argument("--home", default=None, help="Install the packages under HOME/.fhir/packages")
+    va.add_argument(
+        "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
+    )
+    va.set_defaults(handler=run_validator)
 
     im = tsub.add_parser("import", help="Import a master you obtained under your own license (user-imported sources)")
     im.add_argument("source_id", metavar="SOURCE_ID")
@@ -149,6 +177,11 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
     for s in manifest.sources:
         if s.handling == "fetched-package" and country in s.countries:
             chosen += [(s, p) for p in s.packages if p.required_files or args.with_validation]
+    if args.with_validation:
+        # the validator itself serves every country ("*")
+        for s in manifest.sources:
+            if s.handling == "fetched-package" and "*" in s.countries:
+                chosen += [(s, p) for p in s.packages]
     if not chosen:
         parser.error(f"no fetched-package source for country {args.country!r}")
     return chosen
@@ -166,6 +199,37 @@ def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
             continue
         print(f"{'fetched' if downloaded else 'present'}  {label}  {path}")
     if failures:
+        sys.exit(1)
+
+
+def run_validator(args: Any, parser: argparse.ArgumentParser) -> None:
+    manifest = load_sources()
+    country = args.country.lower()
+    fetched = [s for s in manifest.sources if s.handling == "fetched-package"]
+    if args.jar:
+        for s in fetched:
+            for pkg in s.packages:
+                if pkg.url and pkg.url.endswith(".jar"):
+                    jar = locate_artifact(pkg, cache=args.dir)
+                    if jar is None:
+                        print(
+                            f"{package_dir_name(pkg)} is not in the cache {cache_dir(args.dir)}; run "
+                            f"`clinosim terminology fetch --country {country} --with-validation`",
+                            file=sys.stderr,
+                        )
+                        sys.exit(1)
+                    print(jar)
+                    return
+        parser.error("the manifest lists no validator jar")
+    chosen = [(s, p) for s in fetched if country in s.countries for p in s.packages if p.validator]
+    if not chosen:
+        parser.error(f"no validation package for country {args.country!r}")
+    try:
+        for s, pkg in chosen:
+            name = install_for_validator(pkg, args.home, cache=args.dir)
+            print(f"{pkg.validator}\t{s.id}\t{name}")
+    except FetchError as exc:
+        print(str(exc), file=sys.stderr)
         sys.exit(1)
 
 

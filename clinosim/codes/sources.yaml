@@ -134,17 +134,31 @@ sources:
     handling: fetched-package
     edition: 9.0.0
     notes: >-
-      The registry file names US Core 9.0.0; the validator pin
-      (.github/us-validator-pins.env) names 8.0.0. Not reconciled in #4813:
-      which one is intended is a maintainer decision (see the spec, section 9).
+      clinosim's US target is US Core 9.0.0 (USCDI v6), a maintainer decision of
+      2026-12-12; the registry file and the validator both name 9.0.0 (the validator
+      pinned 8.0.0 before #4815). Generator conformance to 9.0.0 is separate work:
+      the US validation workflow is on demand / nightly, not a required PR check
+      (spec section 10).
     registry:
       - {file: fhir-profiles-us-core.yaml}
     packages:
       - id: hl7.fhir.us.core
-        version: 8.0.0
-        role: validation pin (US FHIR validator, resolved from the package registry)
-        note: no URL or checksum pinned; the validator resolves hl7.fhir.us.core#8.0.0 from packages.fhir.org
-    license: {name: not confirmed, note: The package license was not read.}
+        version: 9.0.0
+        url: https://hl7.org/fhir/us/core/STU9/package.tgz
+        sha256: d7b54d2ec2a48cea94ffea5d939ad67a681f80b94d69594a08cebac36da9e059
+        role: US Core IG for the US FHIR validator
+        validator: ig
+        note: >-
+          The versioned (immutable) URL. packages.fhir.org/hl7.fhir.us.core/9.0.0 serves the
+          same bytes (checked 2026-12-12); https://hl7.org/fhir/us/core/package.tgz is the
+          current-release URL and served other bytes (SHA256 af873979...), so it is not used.
+          package.json: name hl7.fhir.us.core, version 9.0.0, license CC0-1.0, date 20260531032750.
+    license:
+      name: not confirmed
+      statements:
+        - where: package.json (package.tgz 9.0.0)
+          text: "license: CC0-1.0"
+      note: The package.json states CC0-1.0; the IG page license was not read.
 
   - id: hapi-fhir-validator
     name: HL7 FHIR Validator CLI (validator_cli.jar)
@@ -416,7 +430,8 @@ sources:
         version: 1.13.0
         url: https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
         sha256: 37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc
-        role: JP-CLINS IG; the structure of JP Observation LabResult eCS
+        role: JP-CLINS IG; the structure of JP Observation LabResult eCS; validator IG
+        validator: ig
         env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
         required_files:
           - StructureDefinition-JP-Observation-LabResult-eCS.json
@@ -471,6 +486,7 @@ sources:
         url: https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
         sha256: 831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff
         role: JLAC10 / JLAC11 lab CodeSystems for the JP lab coding; validator dependency
+        validator: dependency
         alias_id: jpfhir-terminology.r4
         alias_version: 2.0.0
         env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
@@ -514,6 +530,7 @@ sources:
         url: https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
         sha256: 4f3600b2d99c65547e7e60396b919d9a36762bcc6400f49c7a90e1999b6c45fe
         role: JP-CLINS 1.13.0 dependency; validator
+        validator: dependency
         alias_id: jp-core.r4
         alias_version: 1.1.2-clins
     license:
@@ -556,6 +573,7 @@ sources:
         url: https://jpfhir.jp/fhir/eCheckup/igv170/package.tgz
         sha256: c4f9e3a302f817279f21ecf8d9a9302502df430660f94ba2c7e39a55ef3dba4a
         role: validator
+        validator: ig
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/eCheckup/igv170/

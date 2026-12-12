@@ -16,7 +16,7 @@ machine-readable リストは `clinosim simulate --help` を実行。
 | `--format {cif,fhir-r4,csv}` | `cif` | 1 つ以上の出力形式 (`fhir` は `fhir-r4` の alias)。形式ごとにサブディレクトリ (`cif/` / `fhir_r4/` / `csv/`) に出力 |
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` | 病院形状 override YAML |
 | `--jp-insurance` / `--no-jp-insurance` | on | (JP のみ) 保険加入 / 被保険者番号を FHIR Coverage として出力 |
-| `--allow-legacy` | off | (JP のみ) JP-CLINS パッケージ無しで続行し旧 5 桁 JLAC10 コードを出力 (指定しないとパッケージ無しの JP 実行はエラー終了) |
+| `--allow-legacy` | off | (JP のみ、テストハーネス用の逃げ道でデータ生成には使わない) JP-CLINS パッケージ無しで続行し、JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力 (指定しないとパッケージ無しの JP 実行はエラー終了) |
 | `--cache-dir PATH` | 未設定 | F4 memoize: 以前のスナップショット出力ディレクトリをキャッシュとして再利用 |
 | `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL シミュレータログ |
 
@@ -24,9 +24,9 @@ machine-readable リストは `clinosim simulate --help` を実行。
 
 | 変数 | Default | 意味 |
 | --- | --- | --- |
-| `CLINOSIM_JP_CLINS_PKG_DIR` | 未設定 | JP-CLINS パッケージの `package/` ディレクトリへのパス。最初に探索され、無ければ `fhir` CLI キャッシュ (`~/.fhir/packages/`) を使用。`--country JP` にはパッケージが必要 ([`jp-clins.ja.md`](../jp-clins.ja.md) 参照) |
+| `CLINOSIM_JP_CLINS_PKG_DIR` | 未設定 | JP-CLINS パッケージの `package/` ディレクトリへのパス。最初に探索され、無ければ `fhir` CLI キャッシュ (`~/.fhir/packages/`) を使用。`--country JP` にはパッケージが必要で、利用者自身で導入する ([`jp-clins.ja.md`](../jp-clins.ja.md) 参照) |
 | `CLINOSIM_LOG_LEVEL` | `INFO` | シミュレータの Python logging level (`DEBUG` / `INFO` / `WARNING` / `ERROR`) |
-| `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | 未設定 | `1` を設定すると `--allow-legacy` と等価 (JP 実行が JP-CLINS パッケージ無しで続行し、旧 5 桁 JLAC10 コードを出力) |
+| `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | 未設定 | テストハーネス用の逃げ道 (利用者向けではない): `1` を設定すると `--allow-legacy` と等価 (JP 実行が JP-CLINS パッケージ無しで続行し、旧 5 桁 JLAC10 コードを出力) |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS デフォルトチェーン | AWS Bedrock narrative provider (`--provider bedrock`) にのみ必要 |
 
 ## 名前付きプリセットデータセット

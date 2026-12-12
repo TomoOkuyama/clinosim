@@ -41,7 +41,7 @@
 ## 5. パッケージがインストールでき、動く
 
 - [ ] wheel をビルド (`python -m build`、`twine check dist/*`) し、空の仮想環境にインストールして US と JP で小さな `clinosim simulate` を実行する。データファイルの欠落や import エラーがない。
-- [ ] `release.yml` がビルドするデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、workflow と同じ環境設定でローカルでもビルドできる。
+- [ ] `release.yml` がビルドするデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、workflow と同じ環境設定でローカルでもビルドできる (JP プリセットは `clinosim terminology fetch --country jp` で取得した JP-CLINS パッケージ付き)。
 
 ## 6. Issue と PR が整理されている
 

@@ -44,7 +44,7 @@
 | `edition` | clinosim が照合している版 (文字列)。版を持たない出典は `null` |
 | `registry` | 反映先のレジストリファイル: `file`、任意の `version`、`note`。`version` 省略 = 出典の `edition`、値あり = そのファイルの `metadata.version`、`null` = ファイルに無い |
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
-| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4) |
+| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
 | `refresh_script` | 同梱抜粋を更新するスクリプト (ある場合) |
 | `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_on`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
@@ -71,6 +71,16 @@
 - `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]`: 各パッケージの URL (次に `mirrors`) をダウンロードし、その URL の SHA256 を検証し、`.tgz` を安全に展開する (絶対パス・`..`・リンク・特殊ファイルは拒否)。`package/package.json` が pin した `version` であることと `required_files` が全て在ることを確認し、`<cache>/<package id>#<version>/` へ原子的に移す。失敗してもキャッシュには何も残らない。`.jar` 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ `.clinosim-package.json` マーカー) のパッケージは飛ばし、`--force` で再取得する。`--country` はその国の `fetched-package` 出典のうち `required_files` を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は `--with-validation` が要る。全国共通 (`*`、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。
 - `import SOURCE_ID PATH`: `user-imported` 出典のファイルまたはディレクトリを `<cache>/<source id>#<edition>/` へコピーする。マニフェストに `user-imported` 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。
 
+## 4b. FHIR validator と CI
+
+検証ワークフロー (`jp-validate.yml`、`us-validate.yml`) と `scripts/validate_jp.sh` / `scripts/validate_us.sh` は、validator の jar と IG パッケージを、独自の URL でなくキャッシュから得る。
+
+- `clinosim terminology fetch --country CC --with-validation` が、その国のパッケージと validator の jar (`hapi-fhir-validator` 出典、countries `*`) を取得する。
+- `clinosim terminology validator --country CC --jar` は jar のパスを表示する。`--home DIR` は `validator` の役割を持つ各パッケージを `DIR/.fhir/packages/<alias_id または id>#<alias_version または version>/package` (validator が探す場所。`-Duser.home=DIR` で実行する) にコピーし、コピーから LOINC の CodeSystem fragment を除き (tx.fhir.org は完全な LOINC を持ち、tx-resource として送られた LOINC を拒否する。Issue #4735)、パッケージごとに 1 行 (`ig` または `dependency`、出典 id、`<id>#<version>`) を表示する。スクリプトは `ig` の行を `-ig <id>#<version>` として渡す。オンラインのパッケージ解決は残さないので、pin されていない IG に対して検証することはない。
+- パッケージが必要なワークフローはすべて、コンポジットアクション `.github/actions/fetch-terminology` を呼ぶ。これは `clinosim terminology fetch` を実行し、既定のキャッシュディレクトリを `clinosim/codes/sources.yaml` のハッシュをキーに `actions/cache` でキャッシュする。ゲート・`release.yml`・`nightly.yml` は `--country jp`、検証ワークフローは `--with-validation`。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI では `CLINOSIM_JP_CLINS_PKG_DIR` を設定しない。ローダーが各パッケージをキャッシュから見つける。
+- `release.yml` は JP プリセットと JP コードカタログをパッケージ付きで (旧フォールバックなしに) ビルドし、各 JP プリセットに `clinosim eval --strict --only-axes jp_clins_lab_compliance` を実行する。軸が失敗すればリリースも失敗する。
+- unit / integration のテストハーネスは `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` (`tests/integration/conftest.py`) を、record-invariants ジョブは JP を `--allow-legacy` で実行する。検査するのは構造・時刻・件数で、検体コーディングでは変わらず、シャードごとのパッケージ取得は PR ごとにネットワーク時間を要するため。データを出荷する処理は逃げ道を使わない。
+
 ## 5. 更新手順
 
 出典を新しい版に移すとき:
@@ -81,7 +91,7 @@
 4. `pytest tests/unit/codes/test_terminology_sources_4813.py` を実行する。旧版のままのファイルや pin はすべて失敗する。
 5. `NOTICE` と `THIRD_PARTY_TERMINOLOGIES(.ja).md` (件数、表示文) を更新し、所有者のライセンスページを読み直して `read_on` を記録する。
 
-CI フェーズ (§9) が pin ファイルとワークフローをマニフェスト参照にするまでは、同じ PR でそれらも更新する。
+pin ファイルやワークフローの変更は要らない。validator・ゲート・リリース・nightly はマニフェストを読む (§4b)。CI アクションのキャッシュキーはマニフェストとともに変わるので、新しいパッケージが取得される。
 
 ## 6. 表示文とライセンスの事実
 
@@ -110,7 +120,8 @@ CI フェーズ (§9) が pin ファイルとワークフローをマニフェ�
 | ライセンス名を書く場合はページと読んだ日付がある | `test_license_facts_are_dated_when_a_license_is_named` |
 | JAMI パッケージの事実 (CC0-1.0 と CC BY-ND 4.0) がマニフェスト・`NOTICE`・`THIRD_PARTY_TERMINOLOGIES(.ja).md` にあり、ライセンスの結論を出していない | `test_jami_package_license_facts_are_recorded` |
 | `coding_package.py` がパッケージ id・版をマニフェストから読み、ファイル名定数が `required_files` と等しい | `test_coding_package_reads_its_pins_from_the_manifest` |
-| `.github/jp-validator-pins.env`、`.github/us-validator-pins.env`、JP-CLINS ゲートのワークフローがマニフェスト (URL、SHA256、id、版) と等しい | `test_jp_validator_pins_equal_the_manifest`、`test_us_validator_pins_equal_the_manifest`、`test_jp_clins_gate_workflow_pins_equal_the_manifest` |
+| どのワークフロー・コンポジットアクション・スクリプト・`.github` 配下のファイルも、マニフェストのパッケージまたは validator jar の URL・SHA256 を書き直さず、旧 pin ファイルは無い (単一の出所) | `test_no_workflow_or_script_restates_a_manifest_pin` (`tests/unit/codes/test_terminology_sources_4815.py`) |
+| validator 用パッケージは alias の名前で配置され、LOINC fragment は除かれ、jar のパスが表示される | `tests/unit/codes/test_terminology_validator_4815.py` |
 | 取得が SHA256 と `package.json` の版を検証する・安全でないアーカイブメンバーを拒否する・冪等であること、解決順、status の出力、JP のエラーが取得コマンドを示すこと | `tests/unit/codes/test_terminology_cli_4814.py` |
 | NOTICE と一覧が sdist に入る | `tests/unit/codes/test_code_file_versions_4027.py` |
 
@@ -121,7 +132,7 @@ CI フェーズ (§9) が pin ファイルとワークフローをマニフェ�
 | フェーズ | Issue | 追加するもの |
 |---|---|---|
 | CLI (完了) | #4814 | `clinosim terminology status / fetch / import` (§4a)、§4 のキャッシュディレクトリ、マニフェストからのローダー解決 (Python に版の定数を置かない) |
-| CI | #4815 | ワークフロー・リリース・nightly 監査がコマンド経由で取得。pin ファイルとゲートの inline pin を廃止してマニフェストを参照 |
+| CI (完了) | #4815 | ゲート・リリース・nightly・検証ワークフローがコマンド経由で取得 (§4b)。pin ファイルとゲートの inline pin を廃止してマニフェストを参照 |
 | 利用者向け文書 | #4816 | 国別の「用語体系の入手と更新」、データセットカード |
 | Refresh | #4817 | すべての同梱出典についてマニフェスト駆動の refresh スクリプト |
 | 由来 | #4818 | display ごとの由来マップと表示文チェック |
@@ -132,9 +143,9 @@ CI フェーズ (§9) が pin ファイルとワークフローをマニフェ�
 
 マニフェスト作成時 (2026-12-12) に見つけたもの。正しい値が判断事項のため、記録のみで変更していない。
 
-- `fhir-profiles-us-core.yaml` は US Core 9.0.0、`.github/us-validator-pins.env` は 8.0.0 (チェックサムなし)。マニフェストは両方を持つ (`edition` 9.0.0、パッケージ `8.0.0`)。
+- US Core: #4815 (2026-12-12) で解消。メンテナが、clinosim の US の対象は US Core 9.0.0 (USCDI v6) と決定した。マニフェストは `hl7.fhir.us.core#9.0.0` を pin し (バージョン付き URL `https://hl7.org/fhir/us/core/STU9/package.tgz`、SHA256 `d7b54d2e...`、`packages.fhir.org/hl7.fhir.us.core/9.0.0` と同一バイト。現行リリース URL `https://hl7.org/fhir/us/core/package.tgz` は別のバイトを配信した)、US の検証はこれを使う。新しい経路での実測 (p=100、seed 42、end 2026-06-30、validator 7.0.9、プロファイル 9 サンプル): US Core 9.0.0 は 9/9 通過、従来の 8.0.0 は 8/9 (AllergyIntolerance、無アレルギーコードの SNOMED 表示)。ジェネレーターは 9.0.0 にまだ準拠していない (別作業)。US 検証ワークフローは手動・ラベル・nightly で実行され、PR ゲートの必須チェックではなく、合否の意味は変えない。
 - `fhir-profiles-jp-core.yaml` は JP Core 1.2.0、validator は JP-CLINS 1.13.0 が依存する JP Core 1.1.2-clins を固定している。
-- `jp-validator-pins.env` は jpfhir-terminology を `jpfhir-terminology.r4#2.0.0` として固定するが URL は 2.2606.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは `alias_version` として保持する。
-- JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。`.../clins/igv1.13.0/package.tgz` (SHA256 `37ac6859...`、package.json の date 20260831230235) と `.../clins/igv1/package.tgz` (SHA256 `1a3a77f9...`、date 20260831023035)。validator の pin は前者、JP-CLINS ゲートは後者を使う。各 SHA256 は各 URL に対して正しい。マニフェストはバージョン付き URL を本体、もう一方を mirror として持つ。どちらにそろえるかは CI フェーズ (#4815) で決める。
+- validator は jpfhir-terminology を `jpfhir-terminology.r4#2.0.0` として展開するが URL は 2.2606.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは `alias_version` として保持する。
+- JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。`.../clins/igv1.13.0/package.tgz` (SHA256 `37ac6859...`、package.json の date 20260831230235) と `.../clins/igv1/package.tgz` (SHA256 `1a3a77f9...`、date 20260831023035)。各 SHA256 は各 URL に対して正しい。決定 (#4815): すべてを不変なバージョン付き URL (`igv1.13.0`) にそろえ、チャンネル URL は `mirror` のフォールバックにだけ残す。根拠: `igv1.13.0` のパッケージで JP ゲート (p=300、seed=300、end 2026-11-22) は `jp_clins_lab_compliance` の 3 チェックすべてで 6247/6247、`jp_core_compliance` 100.0 で、どちらも `--strict` の exit 0。`jp-100` プリセットは 425/425。
 - JP-eCheckup のレジストリファイルは、パッケージ版 1.7.0 でなく CodeSystem の版 `1.0.0` を持つか版を持たない。`mhlw-echeckup-section-codes.yaml` は `jpfhir-eCheckup#1.7.0`。マニフェストは各ファイルをそのまま記録する (`version` 上書き)。
 - `yj_strengths.yaml` と `rxnorm_scd.yaml` は `metadata.version` を持たない。読んだ版は `metadata.source` にある。

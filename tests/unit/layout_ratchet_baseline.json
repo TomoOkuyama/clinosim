@@ -333,7 +333,6 @@
       "flat_test_files::<module>::test_jp_smoking_copd_multiplier_3648.py": 1,
       "flat_test_files::<module>::test_jp_usage_code_asneeded_3675.py": 1,
       "flat_test_files::<module>::test_jp_vaccination_visit_reason_3008.py": 1,
-      "flat_test_files::<module>::test_jp_validate_pins.py": 1,
       "flat_test_files::<module>::test_jp_who_icd10_3010.py": 1,
       "flat_test_files::<module>::test_jpfhir_codes_lookup.py": 1,
       "flat_test_files::<module>::test_k74_chronic_promotion_1752.py": 1,
@@ -688,7 +687,7 @@
     }
   },
   "totals": {
-    "flat_test_files": 583,
+    "flat_test_files": 582,
     "local_patient_builders": 55,
     "local_record_builders": 42,
     "local_stay_builders": 16

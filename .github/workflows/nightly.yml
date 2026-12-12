@@ -70,6 +70,15 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (runtime deps only; dev extras not needed for the script)
         run: uv pip install --system -e "."
+      - name: Fetch the JP-CLINS packages (clinosim terminology fetch)
+        # The JP preset assets of a release are built with the JP-CLINS
+        # packages, so the JP determinism check runs on that same code path
+        # (no package -> reproduce.sh falls back to --allow-legacy, which does
+        # nothing when the packages are present).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run scripts/reproduce.sh
         run: bash scripts/reproduce.sh
 
@@ -118,7 +127,8 @@ jobs:
     timeout-minutes: 30
     # Tier C: the audit framework (`clinosim audit run`) checks
     # silent_no_op / structural / clinical / jp_language axes on real
-    # cohort data. Runs both US and JP so JP-CLINS / JP Core axes fire.
+    # cohort data. Runs both US and JP so JP-CLINS / JP Core axes fire (the JP
+    # cohort is generated with the JP-CLINS packages, as the release does).
     # p=100 is small enough for a ~5 min job total but large enough that
     # per-module gates (HAI empirical, antibiotic narrow rate, JP-CLINS
     # slice presence) have non-degenerate cohort sizes.
@@ -140,13 +150,18 @@ jobs:
           mkdir -p audit-cohort/us
           clinosim simulate --country US -p 100 -s 42 \
             --format fhir-r4 -o audit-cohort/us
-      - name: Generate JP cohort (p=100 seed=42, --allow-legacy for CI)
-        env:
-          CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG: "1"
+      - name: Fetch the JP-CLINS packages (clinosim terminology fetch)
+        # The audit checks the JP data that ships, and released JP data is
+        # built with the JP-CLINS packages (JLAC10 17-digit coding, eCS slices).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
+      - name: Generate JP cohort (p=100 seed=42)
         run: |
           mkdir -p audit-cohort/jp
           clinosim simulate --country JP -p 100 -s 42 \
-            --format fhir-r4 --allow-legacy -o audit-cohort/jp
+            --format fhir-r4 -o audit-cohort/jp
       - name: Run audit on US cohort
         # `--strict` promotes any FAIL check to exit code 1. Nightly
         # cadence means a real regression gets one workday of visibility

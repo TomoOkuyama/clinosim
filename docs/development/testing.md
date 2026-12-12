@@ -46,8 +46,9 @@ bash scripts/reproduce.sh
 ```
 
 The script runs `clinosim simulate --format fhir` twice per locale
-(US + JP by default; JP with `--allow-legacy`, so no JP-CLINS package is
-needed) to two isolated temp directories, sha256s every
+(US + JP by default; JP is passed `--allow-legacy`, which only matters when
+no JP-CLINS package is found; the nightly workflow fetches the package
+and sets `CLINOSIM_JP_CLINS_PKG_DIR`, so JP runs on the released code path) to two isolated temp directories, sha256s every
 NDJSON + CIF JSON, and diffs the hash lists. Exit 0 = byte-identical,
 exit 1 = determinism regression with the offending file(s) listed in
 the diff. Environment variables `CLINOSIM_REPRO_COUNTRIES`,

@@ -106,6 +106,10 @@ class Package(_Model):
     # Environment variable naming a directory that holds this package's files (a loader's
     # explicit override, spec section 4); omitted when the package has none.
     env_dir_var: str | None = None
+    # How the FHIR validator takes this package (spec section 4b): "ig" = passed as ``-ig``,
+    # "dependency" = only placed in the validator's package cache (an IG depends on it);
+    # omitted = the validators do not use it.
+    validator: Literal["ig", "dependency"] | None = None
     note: str | None = None
 
     @field_validator("version", "alias_version", mode="before")

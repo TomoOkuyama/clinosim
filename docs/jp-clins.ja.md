@@ -6,13 +6,55 @@ clinosim は `country=JP` コホートに対し **JP-CLINS (電子カルテ情�
 ます; 3 種類の Composition (退院時サマリー / 診療情報提供書 / opt-in
 健康診断結果報告書) は PR2 と PR3 で追加されます。
 
-jpfhir.jp JP-CLINS **v1.13.0** (2026-08-31、現時点の CI pin — 
-`.github/workflows/jp-clins-lab-compliance-gate.yml`) に対して検証済。
+jpfhir.jp JP-CLINS **v1.13.0** (2026-08-31、現時点の CI pin —
+`clinosim/codes/sources.yaml`) に対して検証済。
 <https://jpfhir.jp/fhir/clins/igv1/artifacts.html> 参照。
 StructureDefinition canonical URL は v1.12.0 (2026-02-16) baseline
 から未変更。v1.13.0 の追加は **9 新規 ValueSet** (hepatitis serology
 + labo split) に限定された terminology-only の additive 追加であり、
 本ドキュメントの emit path 記述はすべて維持されます。
+
+## JP-CLINS パッケージの導入 (JP 生成に必須)
+
+`--country JP` と JP データセットプリセット (`jp-100` / `jp-1000`) は、
+JP-CLINS の検体検査コーディング (eCS StructureDefinition と JLAC10 17 桁
+の CoreLabo / InfectionLabo CodeSystem) を、公式 FHIR パッケージから実行時
+に読み込みます。パッケージは jpfhir.jp が CC0-1.0 で公開しています。
+リポジトリにも PyPI パッケージにも **同梱されていない** ので、利用者自身で
+一度導入してください。
+
+```bash
+clinosim terminology fetch --country jp
+```
+
+このコマンドは下の 2 つのパッケージをダウンロードし、各ダウンロードの SHA256 と
+`package.json` のバージョンを検証して、clinosim のキャッシュ
+(`$CLINOSIM_TERMINOLOGY_DIR`、無ければユーザーのキャッシュディレクトリ。
+`clinosim terminology status --country jp` で確認できます) に導入します。
+これだけで十分で、JP 実行はそこから見つけます。Java も `fhir` CLI も使いません。
+
+| パッケージ | バージョン | ダウンロード | SHA256 |
+|---|---|---|---|
+| `clinical-information-sharing` (JP-CLINS) | 1.13.0 | <https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz> | `37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc` |
+| `jpfhir-terminology` | 2.2606.0 | <https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz> | `831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff` |
+
+pin しているのはチャンネル URL (`igv1`) ではなくバージョン付き URL
+(`igv1.13.0`) です。2026-12-12 時点で両者は 1.13.0 の異なる tarball を配信して
+おり、チャンネルは動き得ます。チャンネル URL の tarball はフォールバックとして
+受け付けます (その SHA256 も manifest にあります)。URL・バージョン・SHA256 の
+pin は `clinosim/codes/sources.yaml` にだけあり、CI とリリース済み JP データセット
+が使うものです。同じバージョンならリリース済み JP プリセットと同じバイト列が
+得られます。
+
+ネットワークが無い場合は、パッケージファイルのディレクトリ
+(`CLINOSIM_JP_CLINS_PKG_DIR`) か `fhir` CLI キャッシュ
+(`~/.fhir/packages/<id>#<version>/package/`) も使えます。探索順は
+`docs/design-guides/terminology-sources-spec.md` の第 4 節にあります。
+
+パッケージが無いと JP 実行はエラー終了します。`--allow-legacy` /
+`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` はテストハーネス用の逃げ道に限られ
+(JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力します)、データ生成には使わ
+ないでください。
 
 ## スコープ
 
@@ -331,43 +373,12 @@ pin + auto-fail gate 化** に高度化しました。**JP 出力を HL7 公式
 FHIR Validator で JP Core / JP-CLINS / JP-eCheckup に適合検証** し、
 pin mismatch や validation failure で CI が自動 fail します。
 
-### Pin ファイル (2026-07-13 追加)
+### パッケージと pin
 
-`.github/jp-validator-pins.env` に validator と IG package の
-バージョン / SHA256 が集約:
+validator の jar と IG パッケージ (JP Core、jpfhir-terminology、JP-CLINS、JP-eCheckup) は `clinosim terminology fetch --country jp --with-validation` で取得する。バージョン・URL・SHA256 の pin は `clinosim/codes/sources.yaml` にだけあり (Issue #4815)、SHA256 か `package.json` のバージョンが異なるダウンロードは fetch が失敗させる。
 
-```env
-VALIDATOR_VERSION=7.0.9
-VALIDATOR_SHA256=231fad8b...
-
-# Installed into the validator's package cache under the id#version that
-# JP-CLINS / JP-eCheckup declare as dependencies (no registry publishes them)
-JP_TERMINOLOGY_PACKAGE_ID=jpfhir-terminology.r4
-JP_TERMINOLOGY_PACKAGE_VERSION=2.0.0
-JP_TERMINOLOGY_PACKAGE_URL=https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
-JP_CORE_PACKAGE_ID=jp-core.r4
-JP_CORE_PACKAGE_VERSION=1.1.2-clins
-JP_CORE_PACKAGE_URL=https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
-
-# Passed to the validator with -ig
-JP_CLINS_PACKAGE_URL=https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
-JP_ECHECKUP_PACKAGE_URL=https://jpfhir.jp/fhir/eCheckup/igv170/package.tgz
-# (each *_PACKAGE_URL has a *_PACKAGE_SHA256)
-```
-
-- SHA256 空欄 + STRICT モード = fail (bootstrap 指示メッセージを出力)
-- SHA256 記入済 = 実測との一致確認 → mismatch で fail
-- URL に ID と VERSION も書いた package は validator の package cache (`<user.home>/.fhir/packages`、`CLINOSIM_JP_VAL_HOME` で変更可) にその id#version で展開する (Issue #3123)
-
-### 初回 pin bootstrap
-
-```bash
-bash scripts/pin_jp_validator.sh
-git diff .github/jp-validator-pins.env  # ← 差分確認
-git commit -m "chore(jp-validate): pin validator + IG SHA256"
-```
-
-`PIN_FILE=<path>` / `DRY_RUN=1` で挙動を上書き可能。
+- `clinosim terminology validator --country jp --home DIR` はパッケージを validator の package cache (`<user.home>/.fhir/packages`、`CLINOSIM_JP_VAL_HOME` で変更可) に、IG が依存として宣言する id#version で配置する (`jpfhir-terminology.r4#2.0.0` と `jp-core.r4#1.1.2-clins` はどのレジストリにもない。manifest の `alias_id` / `alias_version`)。`-ig` で渡すものも表示する。
+- pin を動かすには manifest を変更する (`docs/design-guides/terminology-sources-spec.ja.md` 第 5 節)。pin ファイルはもう無い。
 
 ### 文書 Composition
 
@@ -379,18 +390,16 @@ git commit -m "chore(jp-validate): pin validator + IG SHA256"
 # サンプル抽出のみ (validator jar 未指定なら skip)
 ./scripts/validate_jp.sh
 
-# 実際の validator 実行 + pin gate (要 Java 11+)
-VALIDATOR_JAR=/path/to/validator_cli.jar \
-CLINOSIM_JP_VAL_PINS=.github/jp-validator-pins.env \
+# 実際の validator 実行 (要 Java 11+)
+clinosim terminology fetch --country jp --with-validation
+VALIDATOR_JAR=$(clinosim terminology validator --country jp --jar) \
 CLINOSIM_JP_VAL_STRICT=1 \
 ./scripts/validate_jp.sh
 ```
 
 環境変数:
 - `VALIDATOR_JAR` (必須): HL7 公式 validator jar のパス。
-- `CLINOSIM_JP_VAL_PINS`: pin file 参照 (未指定なら IG resolve は
-  skip)。
-- `CLINOSIM_JP_VAL_STRICT`: `1` で SHA256 mismatch / sample 0 抽出
+- `CLINOSIM_JP_VAL_STRICT`: `1` で sample 0 抽出
   → exit 1。
 - `CLINOSIM_JP_VAL_POPULATION`: default 10
 - `CLINOSIM_JP_VAL_SEED`: default 42
@@ -416,7 +425,7 @@ CLINOSIM_JP_VAL_STRICT=1 \
 `.github/workflows/jp-validate.yml`:
 
 - **workflow_dispatch**: `run_validator=true` (default) +
-  `strict_pins=true` (default) → SHA256 mismatch / validator FAIL /
+  `strict=true` (default) → fetch 失敗 (SHA256 mismatch) / validator FAIL /
   sample 0 抽出のいずれかで **job が自動 fail**
 - **PR label**: `jp-validate` ラベルを付けた PR で自動実行 (default
   STRICT)

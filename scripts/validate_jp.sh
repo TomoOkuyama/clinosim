@@ -10,8 +10,9 @@
 #   # 単純実行(validator jar 環境変数指定不要、自動 skip):
 #   ./scripts/validate_jp.sh
 #
-#   # 実際に validator を回す(推奨):
-#   VALIDATOR_JAR=/path/to/validator_cli.jar ./scripts/validate_jp.sh
+#   # 実際に validator を回す(推奨。jar と IG は manifest の pin で取得、Issue #4815):
+#   clinosim terminology fetch --country jp --with-validation
+#   VALIDATOR_JAR=$(clinosim terminology validator --country jp --jar) ./scripts/validate_jp.sh
 #
 # 環境変数:
 #   VALIDATOR_JAR              HL7 公式 validator jar のパス。未設定なら
@@ -21,14 +22,10 @@
 #   CLINOSIM_JP_VAL_END        snapshot date(default 2026-06-30)
 #   CLINOSIM_JP_VAL_HEALTH     "1" のとき health_checkup opt-in module を有効化
 #
-# validator jar 取得(手動):
-#   https://github.com/hapifhir/org.hl7.fhir.core/releases から
-#   validator_cli.jar を取得(Java 11+ 必要)。
-#
-# JP IG パッケージ:
-#   JP Core:      https://jpfhir.jp/fhir/core/
-#   JP-CLINS:     https://jpfhir.jp/fhir/clins/
-#   JP-eCheckup:  https://jpfhir.jp/fhir/eCheckup/
+# validator jar と JP IG パッケージ(JP Core / JP-CLINS / jpfhir-terminology /
+# JP-eCheckup)の URL・version・SHA256 は clinosim/codes/sources.yaml が唯一の
+# 出所。`clinosim terminology fetch --country jp --with-validation` が検証して
+# 取得する(Java 11+ が必要なのは validator の実行だけ)。
 #
 # 検証範囲(MVP):
 #   - JP Core Bundle 生成後、以下の profile 対象 resource 各 1 件を抽出:
@@ -217,24 +214,15 @@ echo "== Step 3: HL7 FHIR Validator 実行 =="
 if [ -z "${VALIDATOR_JAR:-}" ]; then
     cat << 'MSG'
   VALIDATOR_JAR が未設定のため、実行を skip します。
-  以下の手順で手動検証してください:
+  以下の手順で検証してください:
 
     1. Java 11+ をインストール
-    2. https://github.com/hapifhir/org.hl7.fhir.core/releases から
-       validator_cli.jar を取得
-    3. JP IG パッケージを取得(将来 sub-PR で URL 固定化予定):
-       - JP Core:     https://jpfhir.jp/fhir/core/
-       - JP-CLINS:    https://jpfhir.jp/fhir/clins/
-       - JP-eCheckup: https://jpfhir.jp/fhir/eCheckup/
-    4. 例:
-       java -jar validator_cli.jar \
-         -version 4.0.1 \
-         -ig <path-to-jp-core-package.tgz> \
-         -ig <path-to-jp-clins-package.tgz> \
-         -profile http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_MedicationRequest_eCS \
-         Samples/MedicationRequest.json
-    5. スクリプト再実行時に VALIDATOR_JAR=... を設定すれば自動 dispatch:
-       VALIDATOR_JAR=/path/to/validator_cli.jar ./scripts/validate_jp.sh
+    2. clinosim terminology fetch --country jp --with-validation
+       (validator_cli.jar と JP IG パッケージを SHA256 検証して取得)
+    3. VALIDATOR_JAR=$(clinosim terminology validator --country jp --jar) \
+         ./scripts/validate_jp.sh
+       (パッケージは validator の package cache に配置され、IG は
+        `-ig <id>#<version>` で渡される)
 MSG
     echo ""
     echo "validate_jp.sh: サンプル抽出まで完了(VALIDATOR_JAR 未設定のため validation skip)"
@@ -252,144 +240,44 @@ if [ ! -f "$VALIDATOR_JAR" ]; then
 fi
 
 # --------------------------------------------------------------------------- #
-# 3a. IG package pinning(sub-PR-C 高度化, session 48)
+# 3a. IG packages (Issue #4815)
 #
-# `.github/jp-validator-pins.env` を source すると *_PACKAGE_ID / _VERSION /
-# _URL / _SHA256 が入り、validator の `-ig` オプションに変換する。
-# 未指定なら profile URL 経由の online 解決に fallback(v0.2 挙動、warn)。
+# The JP packages and their URLs, versions and SHA256 are in the manifest
+# (clinosim/codes/sources.yaml); `clinosim terminology fetch --country jp
+# --with-validation` downloads and verifies them, and `clinosim terminology
+# validator --country jp --home DIR` copies them into the validator's package
+# cache (DIR/.fhir/packages), where the validator resolves them. A dependency
+# that no package registry serves under the id#version an IG declares
+# (jpfhir-terminology.r4#2.0.0, jp-core.r4#1.1.2-clins) is installed under that
+# name (the manifest's alias_id / alias_version). A LOINC CodeSystem fragment
+# is dropped from the copies (Issue #4735: tx.fhir.org refuses LOINC sent by the
+# validator as a tx-resource and holds the full LOINC itself).
 #
-# STRICT=1 のとき:pin 済み SHA256 と実測値が不一致 → exit 1(CI gate)。
-# STRICT=0(default)でも placeholder が無設定なら警告のみ。
+# STRICT=1: a run that validated no sample fails.
 STRICT="${CLINOSIM_JP_VAL_STRICT:-0}"
-
-IG_ARGS=()
 
 # The validator's package cache is <user.home>/.fhir/packages.
 # CLINOSIM_JP_VAL_HOME moves it (a local run can keep it out of $HOME).
 VAL_HOME="${CLINOSIM_JP_VAL_HOME:-$HOME}"
-FHIR_PACKAGE_CACHE="$VAL_HOME/.fhir/packages"
-mkdir -p "$FHIR_PACKAGE_CACHE"
+mkdir -p "$VAL_HOME/.fhir/packages"
 
-_verify_sha256() {
-    local file="$1"; local expected="$2"; local label="$3"
-    if [ -z "$expected" ]; then
-        if [ "$STRICT" = "1" ]; then
-            echo "validate_jp.sh: STRICT モードで $label の SHA256 が未設定" >&2
-            return 1
-        fi
-        echo "  warn: $label SHA256 未設定(bootstrap モード扱い)"
-        return 0
-    fi
-    local actual
-    actual=$(shasum -a 256 "$file" | awk '{print $1}')
-    if [ "$actual" != "$expected" ]; then
-        echo "validate_jp.sh: $label SHA256 mismatch" >&2
-        echo "  expected: $expected" >&2
-        echo "  actual:   $actual" >&2
-        return 1
-    fi
-    echo "  ok: $label SHA256 verified"
-    return 0
-}
-
-# Issue #4735: the JP terminology package carries a fragment of LOINC
-# (CodeSystem url http://loinc.org, content "fragment"). The validator sends
-# a loaded code system to the terminology server as a tx-resource, and from
-# 2026-12-07 tx.fhir.org refuses LOINC sent that way, failing every LOINC-coded
-# element. tx.fhir.org holds the full LOINC, so drop the fragment from the
-# cached package (file, .index.json entry, and the .index.db the validator
-# rebuilds) and let the server check LOINC codes itself. The Japanese display
-# supplement of LOINC is a different CodeSystem and stays.
-_drop_loinc_fragment() {
-    local pkg_dir="$1"
-    python3 - "$pkg_dir" <<'PY'
-import json, os, sys
-pkg = sys.argv[1]
-index_path = os.path.join(pkg, ".index.json")
-if not os.path.isfile(index_path):
-    sys.exit(0)
-with open(index_path, encoding="utf-8") as fh:
-    index = json.load(fh)
-drop = [
-    e["filename"] for e in index.get("files", [])
-    if e.get("resourceType") == "CodeSystem"
-    and e.get("url") == "http://loinc.org"
-    and e.get("content") == "fragment"
-]
-if not drop:
-    sys.exit(0)
-for name in drop:
-    os.remove(os.path.join(pkg, name))
-    print(f"  drop: {name} (LOINC fragment; tx.fhir.org checks LOINC)")
-index["files"] = [e for e in index["files"] if e["filename"] not in drop]
-with open(index_path, "w", encoding="utf-8") as fh:
-    json.dump(index, fh)
-db = os.path.join(pkg, ".index.db")
-if os.path.exists(db):
-    os.remove(db)
-PY
-}
-
-# JP Core:優先順位 = 直接 URL > package id#version > profile URL fallback
-_resolve_ig() {
-    local label="$1"; local pkg_id="$2"; local pkg_ver="$3"
-    local pkg_url="$4"; local pkg_sha="$5"
-    if [ -n "$pkg_url" ]; then
-        local dest="$TMP/${label}.tgz"
-        echo "  fetch: $label from $pkg_url"
-        curl -sSL --fail -o "$dest" "$pkg_url" || {
-            echo "validate_jp.sh: $label のダウンロード失敗($pkg_url)" >&2
-            return 1
-        }
-        _verify_sha256 "$dest" "$pkg_sha" "$label" || return 1
-        if [ -n "$pkg_id" ] && [ -n "$pkg_ver" ]; then
-            # Issue #3123: a dependency of the JP-CLINS / JP-eCheckup packages
-            # that no package registry publishes under the id#version they
-            # declare. Install the pinned tarball into the validator's package
-            # cache under that id#version, where the validator resolves it.
-            local cached="$FHIR_PACKAGE_CACHE/${pkg_id}#${pkg_ver}"
-            rm -rf "$cached"
-            mkdir -p "$cached"
-            tar -xzf "$dest" -C "$cached"
-            _drop_loinc_fragment "$cached/package"
-            echo "  cache: $label -> ${pkg_id}#${pkg_ver}"
-            return 0
-        fi
-        IG_ARGS+=("-ig" "$dest")
-        return 0
-    fi
-    if [ -n "$pkg_id" ] && [ -n "$pkg_ver" ]; then
-        echo "  pin: $label -> $pkg_id#$pkg_ver (validator が package registry から解決)"
-        IG_ARGS+=("-ig" "${pkg_id}#${pkg_ver}")
-        return 0
-    fi
-    echo "  warn: $label 未 pin(validator が profile URL からオンライン解決を試みる)"
-    return 0
-}
-
-if [ -n "${CLINOSIM_JP_VAL_PINS:-}" ] && [ -f "${CLINOSIM_JP_VAL_PINS}" ]; then
-    echo ""
-    echo "== Step 3a: IG package pin 解決 =="
-    # shellcheck source=/dev/null
-    set -a; source "${CLINOSIM_JP_VAL_PINS}"; set +a
-    # Dependencies first (installed into the package cache), then the IGs.
-    _resolve_ig "jp-terminology" \
-        "${JP_TERMINOLOGY_PACKAGE_ID:-}" "${JP_TERMINOLOGY_PACKAGE_VERSION:-}" \
-        "${JP_TERMINOLOGY_PACKAGE_URL:-}" "${JP_TERMINOLOGY_PACKAGE_SHA256:-}" \
-        || exit 1
-    _resolve_ig "jp-core" \
-        "${JP_CORE_PACKAGE_ID:-}" "${JP_CORE_PACKAGE_VERSION:-}" \
-        "${JP_CORE_PACKAGE_URL:-}" "${JP_CORE_PACKAGE_SHA256:-}" \
-        || exit 1
-    _resolve_ig "jp-clins" \
-        "${JP_CLINS_PACKAGE_ID:-}" "${JP_CLINS_PACKAGE_VERSION:-}" \
-        "${JP_CLINS_PACKAGE_URL:-}" "${JP_CLINS_PACKAGE_SHA256:-}" \
-        || exit 1
-    _resolve_ig "jp-eCheckup" \
-        "${JP_ECHECKUP_PACKAGE_ID:-}" "${JP_ECHECKUP_PACKAGE_VERSION:-}" \
-        "${JP_ECHECKUP_PACKAGE_URL:-}" "${JP_ECHECKUP_PACKAGE_SHA256:-}" \
-        || exit 1
+IG_NAMES=()
+CLINS_IG=""
+echo ""
+echo "== Step 3a: IG package install =="
+if ! PKG_LINES=$(clinosim terminology validator --country jp --home "$VAL_HOME"); then
+    echo "validate_jp.sh: the validation packages are not in the terminology cache" >&2
+    echo "  run: clinosim terminology fetch --country jp --with-validation" >&2
+    exit 2
 fi
+while IFS=$'\t' read -r _kind _source _name; do
+    [ -n "$_name" ] || continue
+    echo "  $_kind: $_source -> $_name"
+    if [ "$_kind" = "ig" ]; then
+        IG_NAMES+=("$_name")
+        [ "$_source" = "jp-clins" ] && CLINS_IG="$_name"
+    fi
+done <<< "$PKG_LINES"
 
 # 各サンプルを検証(profile URL は JP FHIR IG の canonical URL を使用)
 # (a function rather than an associative array, so the script also runs
@@ -441,19 +329,11 @@ for sample in "$SAMPLES"/*.json; do
     # without it. The validator takes the later version, so a health-checkup
     # report is validated without the JP-CLINS package.
     SAMPLE_IG_ARGS=()
-    _skip_next=0
-    for _arg in ${IG_ARGS[@]+"${IG_ARGS[@]}"}; do
-        if [ "$filename" = "Composition_HealthCheckupReport.json" ] && [ "$_arg" = "-ig" ]; then
-            _skip_next=1; continue
+    for _name in ${IG_NAMES[@]+"${IG_NAMES[@]}"}; do
+        if [ "$filename" = "Composition_HealthCheckupReport.json" ] && [ "$_name" = "$CLINS_IG" ]; then
+            continue
         fi
-        if [ "$_skip_next" = "1" ]; then
-            _skip_next=0
-            case "$_arg" in
-                */jp-clins.tgz) continue ;;
-                *) SAMPLE_IG_ARGS+=("-ig" "$_arg"); continue ;;
-            esac
-        fi
-        SAMPLE_IG_ARGS+=("$_arg")
+        SAMPLE_IG_ARGS+=("-ig" "$_name")
     done
     if java -Duser.home="$VAL_HOME" -jar "$VALIDATOR_JAR" \
             -version 4.0.1 \

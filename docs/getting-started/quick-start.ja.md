@@ -12,7 +12,7 @@ clinosim dataset list                                    # プリセット一覧
 clinosim dataset build jp-100 --output ./jp-100          # ~30 秒
 ```
 
-JP プリセットには JP-CLINS FHIR パッケージが必要。無い場合は `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` を設定すると旧 5 桁 JLAC10 コードでビルドできる (`dataset build` に `--allow-legacy` フラグは無い) — [インストール](installation.ja.md) 参照。
+JP プリセットには JP-CLINS FHIR パッケージが必要で、利用者自身で導入する (同梱されていない) — [インストール](installation.ja.md) と [JP-CLINS](../jp-clins.ja.md) 参照。
 
 出力レイアウト:
 

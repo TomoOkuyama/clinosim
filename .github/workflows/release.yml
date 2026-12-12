@@ -108,28 +108,40 @@ jobs:
           echo "--- release_notes.md preview ---"
           head -30 release_notes.md
 
+      - name: Fetch the JP-CLINS packages (clinosim terminology fetch)
+        # The JP presets and the JP code catalog are built with the JP-CLINS
+        # packages (JLAC10 17-digit coding, eCS lab slices). The packages are
+        # not bundled in the repository or the PyPI package: the release
+        # fetches them, and users fetch them with the same command
+        # (docs/jp-clins.md). Installing them needs no Java. Their URLs and
+        # SHA256 pins are in clinosim/codes/sources.yaml; the loader finds them
+        # in the cache, so no environment variable is set.
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
+
       - name: Build dataset presets (P1-6)
-        # Deterministic — same clinosim version + same seed = byte-identical
-        # output — so every user who downloads these tarballs can rebuild
-        # them locally with `clinosim dataset build <name>` and get the
-        # same bytes. Total build time on ubuntu-latest ~5-8 min
-        # (us-100 + jp-100 ≤ 30 s each, us-1000 + jp-1000 ~2-3 min each).
-        env:
-          # Issue #418 fail-loud gate: JP presets fail without a JP-CLINS
-          # package present, but installing the pkg in this CI runner is
-          # heavy (Java + fhir-toolkit) and the release job is
-          # deliberately a pkg-less environment (same posture as
-          # nightly.yml + scripts/reproduce.sh). Opt into the documented
-          # env-var override so JP presets fall back to the legacy
-          # 5-digit JLAC10 OIDs used by v0.6.3 and earlier release assets
-          # — CI-test-harness / release-artifact use case, exactly what
-          # the env var was added for.
-          CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG: "1"
+        # Deterministic: same clinosim version + same seed (+ same JP-CLINS
+        # packages for the JP presets) = byte-identical output, so every user
+        # who downloads these tarballs can rebuild them locally with
+        # `clinosim dataset build <name>` and get the same bytes. Total build
+        # time on ubuntu-latest ~5-8 min (us-100 + jp-100 <= 30 s each,
+        # us-1000 + jp-1000 ~2-3 min each).
         run: |
           mkdir -p dataset-dist
           for name in us-100 us-1000 jp-100 jp-1000; do
             echo "== Building preset ${name} =="
             clinosim dataset build "${name}" --output "dataset-dist/${name}"
+            case "${name}" in
+              jp-*)
+                # Fail the release if a JP preset is not JP-CLINS compliant
+                # (for example the packages were not picked up and the build
+                # fell back to the legacy coding). Takes a few seconds.
+                clinosim eval -d "dataset-dist/${name}" --country JP --strict \
+                  --only-axes jp_clins_lab_compliance
+                ;;
+            esac
             (cd dataset-dist && \
               tar -czf "clinosim-dataset-${name}-${GITHUB_REF_NAME}.tar.gz" "${name}")
             rm -rf "dataset-dist/${name}"
@@ -144,11 +156,10 @@ jobs:
         # unit changed) is appended to the release notes. The comparison uses
         # only `gh` (already on the runner) and the CLI; when the previous
         # release has no catalog (the first release with this step), it is
-        # skipped. JP follows the same pkg-less posture as the dataset
-        # presets above.
+        # skipped. JP is built with the JP-CLINS packages fetched above, like
+        # the dataset presets.
         env:
           GH_TOKEN: ${{ github.token }}
-          CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG: "1"
         run: |
           mkdir -p catalog-dist previous-catalog
           PREVIOUS_TAG=$(gh release list --exclude-pre-releases --limit 20 --json tagName --jq '.[].tagName' \

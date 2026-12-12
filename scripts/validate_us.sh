@@ -12,7 +12,8 @@
 #   ./scripts/validate_us.sh
 #
 #   # 実際に validator を回す (推奨):
-#   VALIDATOR_JAR=/path/to/validator_cli.jar ./scripts/validate_us.sh
+#   clinosim terminology fetch --country us --with-validation
+#   VALIDATOR_JAR=$(clinosim terminology validator --country us --jar) ./scripts/validate_us.sh
 #
 # 環境変数:
 #   VALIDATOR_JAR              HL7 公式 validator jar のパス。未設定なら
@@ -20,11 +21,14 @@
 #   CLINOSIM_US_VAL_POPULATION 生成 population (default 100)
 #   CLINOSIM_US_VAL_SEED       乱数 seed (default 42)
 #   CLINOSIM_US_VAL_END        snapshot date (default 2026-06-30)
-#   CLINOSIM_US_VAL_PINS       pin file path (default .github/us-validator-pins.env)
-#   CLINOSIM_US_VAL_STRICT     "1" のとき pin SHA256 mismatch を fail に
+#   CLINOSIM_US_VAL_HOME       validator の package cache (HOME/.fhir/packages) の置き場 (default $HOME)
+#   CLINOSIM_US_VAL_STRICT     "1" のとき検証サンプル 0 件を fail に
+#
+# jar と US Core package の URL / version / SHA256 は clinosim/codes/sources.yaml
+# が唯一の出所で、`clinosim terminology fetch` が検証して取得する (Issue #4815)。
 #
 # 検証範囲:
-#   US Core 8.0 の主要 must-support profile に対してサンプル 1 件ずつ:
+#   US Core の主要 must-support profile に対してサンプル 1 件ずつ:
 #     - us-core-patient
 #     - us-core-encounter
 #     - us-core-condition-encounter-diagnosis
@@ -171,14 +175,15 @@ if [ -z "${VALIDATOR_JAR:-}" ]; then
   以下の手順で手動検証してください:
 
     1. Java 11+ をインストール
-    2. https://github.com/hapifhir/org.hl7.fhir.core/releases から
-       validator_cli.jar を取得
-    3. US Core IG package の指定 (例):
-       -ig hl7.fhir.us.core#8.0.0
-    4. 例:
-       java -jar validator_cli.jar \
+    2. clinosim terminology fetch --country us --with-validation
+       (validator_cli.jar と US Core package を SHA256 検証して取得)
+    3. clinosim terminology validator --country us --jar  (jar のパス)
+       clinosim terminology validator --country us --home DIR
+       (DIR/.fhir/packages に US Core を配置し、`ig` 行の <id>#<version> を -ig に渡す)
+    4. 例 (US Core 9.0.0):
+       java -Duser.home=DIR -jar validator_cli.jar \
          -version 4.0.1 \
-         -ig hl7.fhir.us.core#8.0.0 \
+         -ig hl7.fhir.us.core#9.0.0 \
          -profile http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient \
          Samples/Patient.json
     5. スクリプト再実行時に VALIDATOR_JAR=... を設定すれば自動 dispatch:
@@ -200,75 +205,41 @@ if [ ! -f "$VALIDATOR_JAR" ]; then
 fi
 
 # --------------------------------------------------------------------------- #
-# 3a. IG package pinning
+# 3a. IG packages (Issue #4815)
 #
-# `.github/us-validator-pins.env` を source すると US_CORE_PACKAGE_ID / _VERSION /
-# _URL / _SHA256 が入り、validator の `-ig` オプションに変換する。
-# 未指定なら profile URL 経由の online 解決に fallback (warn)。
+# The US Core package and its URL, version and SHA256 are in the manifest
+# (clinosim/codes/sources.yaml); `clinosim terminology fetch --country us
+# --with-validation` downloads and verifies it, and `clinosim terminology
+# validator --country us --home DIR` copies it into the validator's package
+# cache (DIR/.fhir/packages), which the validator reads. A package the cache
+# does not hold fails here (no online fallback), so a run never validates
+# against an unpinned IG.
 #
-# STRICT=1 のとき: pin 済み SHA256 と実測値が不一致 → exit 1 (CI gate)。
-# STRICT=0 (default) でも placeholder が無設定なら警告のみ。
+# STRICT=1: a run that validated no sample fails.
 STRICT="${CLINOSIM_US_VAL_STRICT:-0}"
 
+# The validator's package cache is <user.home>/.fhir/packages.
+# CLINOSIM_US_VAL_HOME moves it (a local run can keep it out of $HOME).
+VAL_HOME="${CLINOSIM_US_VAL_HOME:-$HOME}"
+mkdir -p "$VAL_HOME/.fhir/packages"
+
 IG_ARGS=()
-
-_verify_sha256() {
-    local file="$1"; local expected="$2"; local label="$3"
-    if [ -z "$expected" ]; then
-        if [ "$STRICT" = "1" ]; then
-            echo "validate_us.sh: STRICT モードで $label の SHA256 が未設定" >&2
-            return 1
-        fi
-        echo "  warn: $label SHA256 未設定 (bootstrap モード扱い)"
-        return 0
-    fi
-    local actual
-    actual=$(shasum -a 256 "$file" | awk '{print $1}')
-    if [ "$actual" != "$expected" ]; then
-        echo "validate_us.sh: $label SHA256 mismatch" >&2
-        echo "  expected: $expected" >&2
-        echo "  actual:   $actual" >&2
-        return 1
-    fi
-    echo "  ok: $label SHA256 verified"
-    return 0
-}
-
-_resolve_ig() {
-    local label="$1"; local pkg_id="$2"; local pkg_ver="$3"
-    local pkg_url="$4"; local pkg_sha="$5"
-    if [ -n "$pkg_url" ]; then
-        local dest="$TMP/${label}.tgz"
-        echo "  fetch: $label from $pkg_url"
-        curl -sSL -o "$dest" "$pkg_url" || {
-            echo "validate_us.sh: $label のダウンロード失敗 ($pkg_url)" >&2
-            return 1
-        }
-        _verify_sha256 "$dest" "$pkg_sha" "$label" || return 1
-        IG_ARGS+=("-ig" "$dest")
-        return 0
-    fi
-    if [ -n "$pkg_id" ] && [ -n "$pkg_ver" ]; then
-        echo "  pin: $label -> $pkg_id#$pkg_ver (validator が package registry から解決)"
-        IG_ARGS+=("-ig" "${pkg_id}#${pkg_ver}")
-        return 0
-    fi
-    echo "  warn: $label 未 pin (validator が profile URL からオンライン解決を試みる)"
-    return 0
-}
-
-if [ -n "${CLINOSIM_US_VAL_PINS:-}" ] && [ -f "${CLINOSIM_US_VAL_PINS}" ]; then
-    echo ""
-    echo "== Step 3a: IG package pin 解決 =="
-    # shellcheck source=/dev/null
-    set -a; source "${CLINOSIM_US_VAL_PINS}"; set +a
-    _resolve_ig "us-core" \
-        "${US_CORE_PACKAGE_ID:-}" "${US_CORE_PACKAGE_VERSION:-}" \
-        "${US_CORE_PACKAGE_URL:-}" "${US_CORE_PACKAGE_SHA256:-}" \
-        || exit 1
+echo ""
+echo "== Step 3a: IG package install =="
+if ! PKG_LINES=$(clinosim terminology validator --country us --home "$VAL_HOME"); then
+    echo "validate_us.sh: the validation packages are not in the terminology cache" >&2
+    echo "  run: clinosim terminology fetch --country us --with-validation" >&2
+    exit 2
 fi
+while IFS=$'\t' read -r _kind _source _name; do
+    [ -n "$_name" ] || continue
+    echo "  $_kind: $_source -> $_name"
+    if [ "$_kind" = "ig" ]; then
+        IG_ARGS+=("-ig" "$_name")
+    fi
+done <<< "$PKG_LINES"
 
-# 各サンプルを検証 (profile URL は US Core 8.0 IG の canonical URL を使用)
+# 各サンプルを検証 (profile URL は US Core IG の canonical URL を使用)
 # (a function rather than an associative array, so the script also runs
 # under the bash 3.2 that macOS ships)
 _profile_for() {
@@ -297,7 +268,7 @@ for sample in "$SAMPLES"/*.json; do
     fi
     TOTAL=$((TOTAL + 1))
     echo "  validating $filename against $profile"
-    if java -jar "$VALIDATOR_JAR" \
+    if java -Duser.home="$VAL_HOME" -jar "$VALIDATOR_JAR" \
             -version 4.0.1 \
             ${IG_ARGS[@]+"${IG_ARGS[@]}"} \
             -profile "$profile" \
