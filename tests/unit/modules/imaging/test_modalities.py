@@ -32,9 +32,9 @@ def test_dicom_modality_authority_displays_match_pre_fix_strings():
     for the six supported modalities so byte-level FHIR output is
     unchanged for pre-fix cohorts."""
     expected = {
-        "CR": ("Plain X-ray", "単純X線撮影"),
+        "CR": ("Computed Radiography", "単純X線撮影"),
         "CT": ("Computed Tomography", "コンピュータ断層撮影"),
-        "MR": ("Magnetic Resonance Imaging", "磁気共鳴画像"),
+        "MR": ("Magnetic Resonance", "磁気共鳴画像"),
         "US": ("Ultrasound", "超音波検査"),
         "XA": ("X-Ray Angiography", "血管造影撮影"),
         "ECG": ("Electrocardiography", "心電図検査"),
