@@ -46,6 +46,7 @@
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
 | `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
 | `refresh_script` | 同梱抜粋を更新するスクリプト (ある場合) |
+| `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir-package-registry` / `url-regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`note`。省略 = その出典は未調査 |
 | `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_on`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
 | `notes` | メンテナーが知るべきこと (逸脱、判断) |
@@ -71,6 +72,8 @@
 - `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]`: 各パッケージの URL (次に `mirrors`) をダウンロードし、その URL の SHA256 を検証し、`.tgz` を安全に展開する (絶対パス・`..`・リンク・特殊ファイルは拒否)。`package/package.json` が pin した `version` であることと `required_files` が全て在ることを確認し、`<cache>/<package id>#<version>/` へ原子的に移す。失敗してもキャッシュには何も残らない。`.jar` 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ `.clinosim-package.json` マーカー) のパッケージは飛ばし、`--force` で再取得する。`--country` はその国の `fetched-package` 出典のうち `required_files` を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は `--with-validation` が要る。全国共通 (`*`、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。
 - `import SOURCE_ID PATH`: `user-imported` 出典のファイルまたはディレクトリを `<cache>/<source id>#<edition>/` へコピーする。マニフェストに `user-imported` 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。
 
+- `update --check [--country XX] [--json] [--fail-on-newer] [--timeout 秒]`: 公開されている新しい版を報告する (§4c)。
+
 ## 4b. FHIR validator と CI
 
 検証ワークフロー (`jp-validate.yml`、`us-validate.yml`) と `scripts/validate_jp.sh` / `scripts/validate_us.sh` は、validator の jar と IG パッケージを、独自の URL でなくキャッシュから得る。
@@ -80,6 +83,19 @@
 - パッケージが必要なワークフローはすべて、コンポジットアクション `.github/actions/fetch-terminology` を呼ぶ。これは `clinosim terminology fetch` を実行し、既定のキャッシュディレクトリを `clinosim/codes/sources.yaml` のハッシュをキーに `actions/cache` でキャッシュする。ゲート・`release.yml`・`nightly.yml` は `--country jp`、検証ワークフローは `--with-validation`。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI では `CLINOSIM_JP_CLINS_PKG_DIR` を設定しない。ローダーが各パッケージをキャッシュから見つける。
 - `release.yml` は JP プリセットと JP コードカタログをパッケージ付きで (旧フォールバックなしに) ビルドし、各 JP プリセットに `clinosim eval --strict --only-axes jp_clins_lab_compliance` を実行する。軸が失敗すればリリースも失敗する。
 - unit / integration のテストハーネスは `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` (`tests/integration/conftest.py`) を、record-invariants ジョブは JP を `--allow-legacy` で実行する。検査するのは構造・時刻・件数で、検体コーディングでは変わらず、シャードごとのパッケージ取得は PR ごとにネットワーク時間を要するため。データを出荷する処理は逃げ道を使わない。
+
+## 4c. 新しい版の確認
+
+`clinosim terminology update --check` (`clinosim/codes/update_check.py`、標準ライブラリのみ) は、各出典の `edition` を、その出典の `update_check` が指す提供元の一覧にある最新版と比べる。キャッシュへのダウンロードも、ファイルの変更も行わない。
+
+- `kind: fhir-package-registry`: `GET <registry_url>/<package_id>` (既定のレジストリは `https://packages.fhir.org`)。JSON の `versions` に公開済みの全版が並ぶ。最新の安定版を採る (`-ballot` などの接尾辞付きは、安定版が無いときだけ対象)。
+- `kind: url-regex`: `GET url` し、`pattern` (捕捉グループはちょうど 1 つ) の一致をすべて版とみなし、`scheme` で最新を採る。
+- `kind: none`: 提供元が安定した機械可読の一覧を出していない。`note` に試した内容と日付を残す。`update_check` 自体が無い出典は未調査。どちらも `unknown` と表示する。
+- `scheme`: `semver` (数値の `major.minor.patch`、リリースはプレリリースより新しい)、`date` (ISO の `2026-10-28`。一覧の書式が違うときは `date_format` に `strptime` 書式、例 `%d-%b-%Y`)、`year` (先頭の 4 桁: `FY2027` と `2027` は同じ)。
+- 出力: `source / current / latest / status` の表、または `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`)。`status` は `up-to-date`、`newer available`、`reason` 付きの `unknown`。通信失敗・JSON でない応答・版が書かれていない一覧・方式に合わない版は、その出典だけ `unknown` にし、他の出典は引き続き確認する。出典ごとに 1 リクエスト、再試行なし、既定タイムアウト 10 秒、`User-Agent: clinosim/<version>`。
+- 終了コードは結果によらず 0。`--fail-on-newer` を付けると、`newer available` が 1 件でもあれば 1 (定期 CI 用)。
+- `update_check` は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: `us-core` (上記レジストリの一覧)、`rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、`icd10cm-cms` (`https://www.cms.gov/medicare/coding-billing/icd-10-codes` の「`<年>` ICD-10-CM files」)。`none` と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に `package-list.json` も無い)。
+- `newer available` は判断のきっかけであり指示ではない。出典の更新は §5 に従い、同梱する出典では §2 のライセンスと同梱の規則にも従う。
 
 ## 5. 更新手順
 
@@ -123,6 +139,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 | どのワークフロー・コンポジットアクション・スクリプト・`.github` 配下のファイルも、マニフェストのパッケージまたは validator jar の URL・SHA256 を書き直さず、旧 pin ファイルは無い (単一の出所) | `test_no_workflow_or_script_restates_a_manifest_pin` (`tests/unit/codes/test_terminology_sources_4815.py`) |
 | validator 用パッケージは alias の名前で配置され、LOINC fragment は除かれ、jar のパスが表示される | `tests/unit/codes/test_terminology_validator_4815.py` |
 | 取得が SHA256 と `package.json` の版を検証する・安全でないアーカイブメンバーを拒否する・冪等であること、解決順、status の出力、JP のエラーが取得コマンドを示すこと | `tests/unit/codes/test_terminology_cli_4814.py` |
+| `update_check` の検証、方式ごとの版比較、出典単位の通信失敗・不正 JSON・ページ変更が `unknown` になること、CLI の表・`--json`・`--fail-on-newer` (HTTP はモック、通信なし) | `tests/unit/codes/test_terminology_update_check_4819.py` |
 | NOTICE と一覧が sdist に入る | `tests/unit/codes/test_code_file_versions_4027.py` |
 
 ## 9. 予定のフェーズ (META #4812)
@@ -136,7 +153,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 | 利用者向け文書 | #4816 | 国別の「用語体系の入手と更新」、データセットカード |
 | Refresh | #4817 | すべての同梱出典についてマニフェスト駆動の refresh スクリプト |
 | 由来 | #4818 | display ごとの由来マップと表示文チェック |
-| 更新確認 | #4819 | `clinosim terminology update --check` (新しい公開版の報告) |
+| 更新確認 (完了) | #4819 | `clinosim terminology update --check` (新しい公開版の報告) |
 | 国別データ | #4820 | プロファイルファミリーと実装をデータとして宣言 |
 
 ## 10. 既知の不一致

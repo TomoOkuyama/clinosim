@@ -26,6 +26,13 @@ sources:
       - {file: icd-10-cm.yaml}
     snapshots:
       - {file: icd10cm_2027_cms.json}
+    update_check:
+      kind: url-regex
+      scheme: year
+      url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
+      pattern: '(\d{4}) ICD-10-CM files'
+      note: >-
+        The CMS page lists one "<year> ICD-10-CM files" entry per fiscal year (read 2026-12-12: 2021 to 2027).
     license:
       name: not confirmed
       url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
@@ -43,6 +50,10 @@ sources:
     snapshots:
       - {file: loinc_2_83_tx.json, edition_text: LOINC 2.83}
     refresh_script: scripts/refresh_authoritative_loinc.py
+    update_check:
+      kind: none
+      note: >-
+        https://loinc.org/downloads/ answers with a bot-check page, not a listing (read 2026-12-12); no stable machine-readable release list was found.
     license:
       name: not confirmed
       url: https://loinc.org/license/
@@ -60,6 +71,9 @@ sources:
     snapshots:
       - {file: snomed_ct_tx.json}
       - {file: snomed_allergy_tx.json}
+    update_check:
+      kind: none
+      note: SNOMED International publishes its release list behind the MLDS login; no public machine-readable listing was found.
     license:
       name: SNOMED CT Affiliate License (as named by the owner)
       url: https://www.snomed.org/get-snomed
@@ -82,6 +96,15 @@ sources:
     snapshots:
       - {file: rxnorm_rxnav_snapshot.json}
     refresh_script: scripts/refresh_rxnorm_scd.py
+    update_check:
+      kind: url-regex
+      scheme: date
+      url: https://rxnav.nlm.nih.gov/REST/version.json
+      pattern: '"version":\s*"([^"]+)"'
+      date_format: "%d-%b-%Y"
+      note: >-
+        RxNav reports the date of the data it serves (read 2026-12-12: {"version":"07-Dec-2026"}),
+        the same kind of date as this manifest's edition; it is not an RxNorm release name.
     license:
       name: RxNorm Terms of Service
       url: https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html
@@ -110,6 +133,9 @@ sources:
     edition: 2026-06
     registry:
       - {file: cvx.yaml}
+    update_check:
+      kind: none
+      note: The CDC CVX page carries no edition or release date in its text (read 2026-12-12); no stable machine-readable listing was found.
     license:
       name: not confirmed
       url: https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx
@@ -153,6 +179,12 @@ sources:
           same bytes (checked 2026-12-12); https://hl7.org/fhir/us/core/package.tgz is the
           current-release URL and served other bytes (SHA256 af873979...), so it is not used.
           package.json: name hl7.fhir.us.core, version 9.0.0, license CC0-1.0, date 20260531032750.
+    update_check:
+      kind: fhir-package-registry
+      scheme: semver
+      package_id: hl7.fhir.us.core
+      note: >-
+        https://packages.fhir.org/hl7.fhir.us.core lists every published version as JSON (read 2026-12-12).
     license:
       name: not confirmed
       statements:
@@ -440,6 +472,11 @@ sources:
           - url: https://jpfhir.jp/fhir/clins/igv1/package.tgz
             sha256: 1a3a77f9a2f8923ef402c8920fc84a8beb859ff02a45b258cd3e611feb4f388c
             note: channel URL; package.json date 20260831023035 (the versioned URL serves 20260831230235)
+    update_check:
+      kind: none
+      note: >-
+        Not on packages.fhir.org or packages2.fhir.org (HTTP 404) and no package-list.json under
+        jpfhir.jp (HTTP 404 or 403); the owner's pages are HTML publication histories (read 2026-12-12).
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/clins/igv1.13.0/
@@ -496,6 +533,11 @@ sources:
           - CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json
+    update_check:
+      kind: none
+      note: >-
+        Not on packages.fhir.org or packages2.fhir.org (HTTP 404) and no package-list.json under
+        jpfhir.jp (HTTP 404 or 403); the owner's pages are HTML publication histories (read 2026-12-12).
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/core/terminology/
@@ -534,6 +576,11 @@ sources:
         validator: dependency
         alias_id: jp-core.r4
         alias_version: 1.1.2-clins
+    update_check:
+      kind: none
+      note: >-
+        Not on packages.fhir.org or packages2.fhir.org (HTTP 404) and no package-list.json under
+        jpfhir.jp (HTTP 404 or 403); the owner's pages are HTML publication histories (read 2026-12-12).
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/core/1.2.0/
@@ -575,6 +622,11 @@ sources:
         sha256: c4f9e3a302f817279f21ecf8d9a9302502df430660f94ba2c7e39a55ef3dba4a
         role: validator
         validator: ig
+    update_check:
+      kind: none
+      note: >-
+        Not on packages.fhir.org or packages2.fhir.org (HTTP 404) and no package-list.json under
+        jpfhir.jp (HTTP 404 or 403); the owner's pages are HTML publication histories (read 2026-12-12).
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/eCheckup/igv170/

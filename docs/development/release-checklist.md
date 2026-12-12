@@ -61,6 +61,7 @@ The release is read by people who use the data to build AI systems and by clinic
 - [ ] The validation and known-limitations text links the current known issues; a claim about calibration names its source and is still true for this release.
 - [ ] The release notes summarise, for data users, what changed in the data (CIF drift) and whether data from the previous release remains comparable.
 - [ ] `THIRD_PARTY_TERMINOLOGIES.md` and `NOTICE` list every terminology the release adds or updates (owner, edition, counts).
+- [ ] `clinosim terminology update --check` was run; for every source reported `newer available` the maintainer decided to move to it (terminology spec section 5) or to stay, and the decision is recorded in the release notes or the issue.
 - [ ] The commands documented for clinical contributors (`docs/clinical/`) still run as written: the fixed-seed before/after recipe and `clinosim regenerate-goldens`.
 - [ ] No internal working material in the tree: the private-path and session-label guards under `tests/unit/docs/` pass, and no AI session notes or executed plans were added outside the archival folders.
 - [ ] Links that outside users follow are alive: Discussions, the roadmap labels, the docs site and the repository homepage.

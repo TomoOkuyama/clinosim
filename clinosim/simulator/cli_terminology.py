@@ -28,6 +28,7 @@ from clinosim.codes.terminology_cache import (
     locate_package,
     package_dir_name,
 )
+from clinosim.codes.update_check import DEFAULT_TIMEOUT_SECONDS, NEWER, check_source
 
 _FETCH_HINT = "clinosim terminology fetch --country {country}"
 
@@ -44,7 +45,7 @@ def register(sub: argparse._SubParsersAction) -> None:
             "SHA256 and version are verified."
         ),
     )
-    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,validator,import}")
+    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,validator,update,import}")
 
     st = tsub.add_parser("status", help="Per source: handling, pinned edition, installed location, license")
     st.add_argument("--country", default=None, help="Only the sources of this country (ISO 3166-1 alpha-2, e.g. jp)")
@@ -95,6 +96,34 @@ def register(sub: argparse._SubParsersAction) -> None:
         "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
     )
     va.set_defaults(handler=run_validator)
+
+    up = tsub.add_parser(
+        "update",
+        help="Report which sources have published a newer edition than the manifest records",
+        description=(
+            "With --check: for each source whose manifest entry declares an update_check, read the owner's "
+            "version listing (FHIR package registry, a release page or API) and report up-to-date, "
+            "'newer available' or unknown with the reason. Nothing is downloaded or changed. A network "
+            "failure marks that source unknown and the others are still checked. The exit status is 0 unless "
+            "--fail-on-newer is given and a newer edition exists (for CI). Sources with kind none publish no "
+            "stable machine-readable listing and are reported unknown."
+        ),
+    )
+    up.add_argument(
+        "--check", action="store_true", required=True, help="Compare the manifest editions with the owners' listings"
+    )
+    up.add_argument("--country", default=None, help="Only the sources of this country (ISO 3166-1 alpha-2, e.g. jp)")
+    up.add_argument("--json", action="store_true", help="Machine-readable output")
+    up.add_argument(
+        "--fail-on-newer", action="store_true", help="Exit with status 1 when any source has a newer edition"
+    )
+    up.add_argument(
+        "--timeout",
+        type=float,
+        default=DEFAULT_TIMEOUT_SECONDS,
+        help="Seconds to wait per request (default: %(default)s)",
+    )
+    up.set_defaults(handler=run_update)
 
     im = tsub.add_parser("import", help="Import a master you obtained under your own license (user-imported sources)")
     im.add_argument("source_id", metavar="SOURCE_ID")
@@ -243,6 +272,23 @@ def run_validator(args: Any, parser: argparse.ArgumentParser) -> None:
             print(f"{pkg.validator}\t{s.id}\t{name}")
     except FetchError as exc:
         print(str(exc), file=sys.stderr)
+        sys.exit(1)
+
+
+def run_update(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Print, per source, the pinned edition, the newest published one and whether a newer edition exists."""
+    results = [check_source(s, args.timeout) for s in load_sources().sources if _matches(s, args.country)]
+    if args.json:
+        print(json.dumps({"sources": [r.to_dict() for r in results]}, ensure_ascii=False, indent=2))
+    else:
+        rows = [("source", "current", "latest", "status")]
+        for r in results:
+            status = r.status if r.reason is None else f"{r.status} ({r.reason})"
+            rows.append((r.source_id, r.current or "-", r.latest or "-", status))
+        widths = [max(len(row[i]) for row in rows) for i in range(3)]
+        for row in rows:
+            print("  ".join(row[i].ljust(widths[i]) for i in range(3)) + "  " + row[3])
+    if args.fail_on_newer and any(r.status == NEWER for r in results):
         sys.exit(1)
 
 

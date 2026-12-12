@@ -34,6 +34,7 @@ __all__ = [
     "Source",
     "SourceManifest",
     "Statement",
+    "UpdateCheck",
     "load_sources",
     "package",
     "source",
@@ -153,6 +154,44 @@ class License(_Model):
     note: str | None = None
 
 
+class UpdateCheck(_Model):
+    """How ``clinosim terminology update --check`` finds the newest published edition of a source.
+
+    ``kind``:
+
+    * ``fhir-package-registry``: ask the FHIR package registry (``registry_url``, default
+      ``https://packages.fhir.org``) for ``package_id``; its JSON lists every published version.
+    * ``url-regex``: fetch ``url`` and read every match of ``pattern`` (one capture group) as an edition.
+    * ``none``: the owner publishes no stable machine-readable listing; ``note`` says what was tried.
+
+    ``scheme`` says how editions are compared: ``semver`` (``9.0.0``, a ``-suffix`` is a pre-release),
+    ``date`` (ISO ``2026-10-28``, or ``date_format`` when the listing writes dates another way, e.g.
+    ``%d-%b-%Y``) or ``year`` (the first four digits, e.g. ``FY2027`` or ``2027``).
+    """
+
+    kind: Literal["fhir-package-registry", "url-regex", "none"]
+    scheme: Literal["semver", "date", "year"] = "semver"
+    package_id: str | None = None
+    registry_url: str = "https://packages.fhir.org"
+    url: str | None = None
+    pattern: str | None = None
+    date_format: str | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _check_kind(self) -> UpdateCheck:
+        if self.kind == "fhir-package-registry" and not self.package_id:
+            raise ValueError("update_check kind fhir-package-registry needs package_id")
+        if self.kind == "url-regex":
+            if not self.url or not self.pattern:
+                raise ValueError("update_check kind url-regex needs url and pattern")
+            if re.compile(self.pattern).groups != 1:
+                raise ValueError("update_check pattern needs exactly one capture group")
+        if self.kind == "none" and not self.note:
+            raise ValueError("update_check kind none needs a note saying what was tried")
+        return self
+
+
 class Source(_Model):
     id: str
     name: str
@@ -164,6 +203,8 @@ class Source(_Model):
     snapshots: list[Feed] = Field(default_factory=list)
     packages: list[Package] = Field(default_factory=list)
     refresh_script: str | None = None
+    # How to find the newest published edition (`clinosim terminology update --check`); omitted = not examined.
+    update_check: UpdateCheck | None = None
     license: License
     attribution: str | None = None
     notes: str | None = None
