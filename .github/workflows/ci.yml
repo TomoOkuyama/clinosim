@@ -20,7 +20,7 @@
 # Informational (does not block merge; master pushes only, Issue #3772):
 #   - unit test coverage combine (80 % soft floor)
 #
-# Rate-of-change gates (moved off the PR path per session 82 CI review):
+# Rate-of-change gates (moved off the PR path per the CI review):
 #   - reproducibility (`scripts/reproduce.sh`)  → runs nightly, see `nightly.yml`.
 #     Determinism regressions are rare, the check costs ~5-6 min, and nightly
 #     detection is soon enough to unwind the offending PR before it ships.
@@ -178,8 +178,8 @@ jobs:
     needs: unit
     # Historical:
     #   * Single-worker serial:  ~42-50 min on GitHub-hosted ubuntu-latest
-    #   * PR #373 (session 65):  xdist -n 2 (2 vCPUs)                  ≈ 25 min
-    #   * PR E   (session 65):   xdist -n 2  ×  pytest-split N=3       ≈ 8-10 min
+    #   * PR #373:          xdist -n 2 (2 vCPUs)                  ≈ 25 min
+    #   * PR E:             xdist -n 2  ×  pytest-split N=3       ≈ 8-10 min
     #   * S114 (2026-09-14):     xdist -n 2  ×  pytest-split N=5       ≈ 5-6 min
     #   * S115 (2026-09-14):     xdist -n 2  ×  pytest-split N=10      ≈ 3-4 min
     #   * Issue #3766 (2026-11-25): xdist -n 4 --dist=loadfile × N=4    ≈ 10-20 min

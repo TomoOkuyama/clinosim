@@ -16,10 +16,9 @@ root](../index.md) and [`docs/getting-started/`](../getting-started/).
   complete (`simulator.py` split into `simulator/{engine,inpatient,
   outpatient,emergency,helpers,cli}.py`, `simulator/des_engine.py` in place).
   Retained for design continuity.
-- [`session-prompts/`](session-prompts/) — Per-session resume prompts for
-  the maintainer's long-running development context. See the sub-README.
 - [`scratchpad-archive/`](scratchpad-archive/) — Per-PR byte-diff scripts
   and Data-Quality Review reports from past investigation chains.
 
-Files moved into this directory as part of the session 82 repo-hygiene
-series (PRs A-G).
+These are archival maintainer notes, not user documentation. They are
+excluded from the published documentation site and may mention tooling,
+labels and decisions that no longer exist.

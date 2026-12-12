@@ -25,7 +25,7 @@ on:
     # green baseline so incoming PRs can compare against it.
   pull_request:
     branches: [master]
-    # Paths filter (session 82 CI review pattern): the gate is only
+    # Paths filter (CI review pattern): the gate is only
     # meaningful when code, YAML, or tests that shape US FHIR output
     # change. Docs-only / workflow / infra PRs don't affect the emitted
     # data and don't need a full US cohort run.

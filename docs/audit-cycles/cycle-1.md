@@ -5,7 +5,7 @@
 **Start date:** 2026-07-07 (session 40 tail, transitioning to cycle format)
 **Population:** US 10000 + JP 10000
 **Seed:** 42
-**Output paths:** `/private/tmp/claude-818441110/-Users-tokuyama-workspace-clinosim/8cd1b570-652b-43c2-81ab-741830e596eb/scratchpad/cycle-1/{us,jp}`
+**Output paths:** local scratchpad (not tracked), `cycle-1/{us,jp}`
 
 ## Generation command
 

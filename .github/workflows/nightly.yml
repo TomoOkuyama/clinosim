@@ -12,13 +12,13 @@
 #   - unit tests on Python 3.11: the compatibility floor. Weekly cadence
 #     covers it without paying 2× runner cost on every PR — a 3.11-only
 #     break gets one workday of latency, which the maintainer can absorb.
-#   - clinical-integrity audit (session 82 Tier C): `clinosim audit run`
+#   - clinical-integrity audit (Tier C): `clinosim audit run`
 #     on a small US + JP cohort. Surfaces silent_no_op / structural /
 #     clinical / jp_language axis regressions that unit tests can't see
 #     because they only fire on real cohort data. Failures here are
 #     data-quality signals that should be triaged like reproducibility
 #     failures — bisect the last night's merges.
-#   - cohort byte-diff vs prior master (session 82 Tier C): generates a
+#   - cohort byte-diff vs prior master (Tier C): generates a
 #     small deterministic cohort at the current master HEAD, diffs it
 #     against a cached baseline (previous nightly's cohort), and
 #     surfaces any silent output drift. Complements the reproducibility
@@ -116,7 +116,7 @@ jobs:
     name: Clinical-integrity audit (US + JP p=100 seed=42)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Session 82 Tier C: the audit framework (`clinosim audit run`) checks
+    # Tier C: the audit framework (`clinosim audit run`) checks
     # silent_no_op / structural / clinical / jp_language axes on real
     # cohort data. Runs both US and JP so JP-CLINS / JP Core axes fire.
     # p=100 is small enough for a ~5 min job total but large enough that
@@ -359,7 +359,7 @@ jobs:
     name: Cohort byte-diff vs master (US p=100 seed=42)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Session 82 Tier C: complements the reproducibility gate.
+    # Tier C: complements the reproducibility gate.
     # Reproducibility: same code → same output (SemVer determinism).
     # This job: generates today's cohort at HEAD, restores yesterday's
     # cohort from cache, byte-diffs the NDJSON. Any drift is either

@@ -65,10 +65,10 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
     "pytest-cov>=5.0",
-    "pytest-xdist>=3.5",  # parallel test execution (PR #373, session 65 — CI Integration -40%)
+    "pytest-xdist>=3.5",  # parallel test execution (PR #373 — CI Integration -40%)
     "pytest-split>=0.9",  # --store-durations for .test_durations (nightly); ci.yml shards by file via scripts/ci_split_by_file.py
-    # exact-pinned (session 73, Issue #449): an unpinned range let local and
-    # CI resolve to different ruff versions for 3 sessions, which kept the
+    # exact-pinned (Issue #449): an unpinned range let local and
+    # CI resolve to different ruff versions for several sessions, which kept the
     # `Lint (informational)` job red and masked a real F541 debt until it
     # was cleaned up in PR #448. Bumping this pin is now an intentional,
     # reviewable change; sync with `.github/workflows/ci.yml` in the same PR.
@@ -80,7 +80,7 @@ dev = [
     # line is an intentional, reviewable change (sync with the local toolchain
     # by `uv pip install -e .[dev]` after the bump).
     "mypy==2.4.1",
-    "types-PyYAML>=6.0",  # mypy stubs for pyyaml (P0-2, session 46)
+    "types-PyYAML>=6.0",  # mypy stubs for pyyaml (P0-2)
     "build>=1.0",         # sdist/wheel build (P0-2, used by the CI static-checks job)
 ]
 llm = [
@@ -104,7 +104,7 @@ clinosim = "clinosim.simulator.cli:main"
 [tool.hatch.version]
 # Single source of truth: version lives in clinosim/__init__.py::__version__.
 # Bump there and it flows to `clinosim.__version__`, `pip show clinosim`, and
-# PyPI listing simultaneously (P0 #1 packaging, session 46).
+# PyPI listing simultaneously (P0 #1 packaging).
 path = "clinosim/__init__.py"
 
 [tool.hatch.build.targets.wheel]
@@ -150,7 +150,7 @@ markers = [
 
 [tool.ruff]
 target-version = "py311"
-# Session 73 Issue #449: exclude Markdown from format/check. ruff 0.16.0
+# Issue #449: exclude Markdown from format/check. ruff 0.16.0
 # extended `ruff format` to Python code blocks embedded in .md docs; the
 # reformats compress hand-aligned tables and expand compact enum-style dicts,
 # both of which regress docs readability. Format target is Python source only.
@@ -162,7 +162,7 @@ extend-exclude = ["*.md"]
 # `ruff format docs/whatever.md` cannot inadvertently reformat markdown.
 force-exclude = true
 
-# Session 52 lint sweep: bumped from 100 → 120. The remaining 312 pre-existing
+# Lint sweep: bumped from 100 → 120. The remaining 312 pre-existing
 # E501 hits after auto-fix + noqa sweep concentrate on (a) spec-anchored URIs
 # (JP Core / JP-CLINS / SNOMED / LOINC URLs are load-bearing literals that
 # should not be split), (b) long f-strings in audit / DQR reporters, and
@@ -184,7 +184,7 @@ select = ["E", "F", "I", "N", "W", "UP"]
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
-# Session 52 lint sweep: `per-file-ignores` protects intentional naming choices
+# Lint sweep: `per-file-ignores` protects intentional naming choices
 # so noise doesn't drown out real lint findings. Every entry corresponds to a
 # spec-anchored or convention-anchored decision noted below.
 [tool.ruff.lint.per-file-ignores]
@@ -237,23 +237,22 @@ convention = "google"
 [tool.mypy]
 python_version = "3.11"
 strict = true
-# Session 52: prepend the local shim so `typing-stubs/numpy/*.pyi` loads
+# prepend the local shim so `typing-stubs/numpy/*.pyi` loads
 # before site-packages numpy stubs (which use PEP 695 syntax incompatible
 # with python_version = 3.11 — see numpy override below).
 mypy_path = "typing-stubs"
 
-# Session 52 Type check chain: `strict = true` surfaces 293 + 50 + 43 + 18 =
+# Type check chain: `strict = true` surfaces 293 + 50 + 43 + 18 =
 # 404 annotation-only complaints that were previously hidden by the numpy-
 # stub parse failure ("checking prevented"). Disabling them exposes just the
 # real-bug rules (arg-type / attr-defined / union-attr / assignment / index /
-# return-value / no-redef / var-annotated) that a session-53+ strict-typing
+# return-value / no-redef / var-annotated) that a later strict-typing
 # chain can gradually re-enable module-by-module.
 disable_error_code = ["type-arg", "no-untyped-def", "no-any-return", "no-untyped-call"]
 
 [[tool.mypy.overrides]]
 # boto3 is optional (installed only for the Bedrock LLM provider); skipping
 # its stubs keeps CI Type check green without forcing every dev to install it.
-# Session 52 fix.
 module = ["boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
@@ -263,7 +262,7 @@ ignore_missing_imports = true
 # stub itself fails to load ("Type statement is only supported in Python 3.12
 # and greater"), which halts further checking. Skipping stub follow-through
 # keeps mypy running on our source without weakening type coverage on our
-# own code. Session 52 fix for the常時 CI Type check informational failure.
+# own code. Fix for the常時 CI Type check informational failure.
 module = ["numpy", "numpy.*"]
 follow_imports = "skip"
 

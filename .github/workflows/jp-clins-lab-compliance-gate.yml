@@ -40,7 +40,7 @@ on:
     # so a new PR can rely on the last-known-green baseline.
   pull_request:
     branches: [master]
-    # Paths filter (session 82 CI review): the gate is only meaningful when
+    # Paths filter (CI review): the gate is only meaningful when
     # code, YAML, or tests that shape JP FHIR output change. Docs-only /
     # workflow / infra PRs (e.g. this file, .gitignore-only) don't affect
     # the emitted lab data and don't need a full JP cohort run. This cuts
@@ -120,7 +120,7 @@ jobs:
           set -euo pipefail
           mkdir -p pkg-merged/package
           # Report any file present in BOTH pkgs — cp -n silently drops
-          # the second one, which is what the previous session cautioned
+          # the second one, which is what the previous run cautioned
           # against. Print them so an unexpected new collision surfaces.
           overlap=$(comm -12 \
             <(ls clins-ext/package/ | sort) \
