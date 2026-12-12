@@ -1,12 +1,29 @@
-# N40 adult-chronic onset — event pattern (Phase 4b.2.β).
+# What it is: How likely a person is to be newly diagnosed with benign prostatic hyperplasia (BPH,
+#   men only) in one year, by age band. When the event fires, the person gets the chronic diagnosis
+#   for good (it fires at most once per person).
+# Affects: The chronic conditions that simulated people acquire as they age, and so the diagnoses,
+#   medications, visits and lab results that follow from them.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change the rate numbers inside base_rate_by_age_band; keep every age
+#   band (age_lo to age_hi, in years) in order and without gaps. Keep one_shot: true.
+# Units: Rates are probabilities per person per year (0.0 to 1.0, for example 0.0015 = 0.15 % per
+#   year); ages in years.
+# Source: Derived from the point-prevalence tables of the country demographics files (or, where the
+#   source: key says so, from the cited incidence paper) by converting prevalence per age band into
+#   a yearly rate; the citations are in the source: key at the bottom of this file.
+# Terms: Event, one_shot, age band and the other keys are explained in the directory README.md.
+#   ICD-10 and the disease names: see docs/reference/glossary.md.
 #
-# BPH — male only, ~8 % age 50+.
+# Notes:
+#   N40 adult-chronic onset — event pattern.
 #
-# Migrated from `clinosim/modules/population/aging.py::_annual_chronic_onset`
-# (retired in the same PR). Age-band rates derived via the Phase 2
-# `_derive_annual_incidence_from_prevalence` band-diff formula against
-# the point-prevalence rows in `clinosim/locale/us/demographics.yaml::
-# chronic_prevalence.N40`. See spec §7 for migration rationale.
+#   BPH — male only, ~8 % age 50+.
+#
+#   Migrated from `clinosim/modules/population/aging.py::_annual_chronic_onset`
+#   (that function has since been removed). Age-band rates derived via the
+#   `_derive_annual_incidence_from_prevalence` band-difference formula against
+#   the point-prevalence rows in `clinosim/locale/us/demographics.yaml`, key `chronic_prevalence.N40`.
 
 attribute_id: n40_onset
 pattern: event

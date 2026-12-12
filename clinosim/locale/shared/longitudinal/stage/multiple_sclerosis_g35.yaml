@@ -1,13 +1,32 @@
-# G35 Multiple Sclerosis — Markov banded EDSS.
+# What it is: How multiple sclerosis moves through severity stages over the years: banded EDSS
+#   disability score. Lists the starting mix of stages and the yearly chance of stepping to the next
+#   stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   G35 Multiple Sclerosis — Markov banded EDSS.
 #
-# Clinical basis: Kurtzke 1983 (Neurology) EDSS; Confavreux 2006 (NEJM)
-# natural-history median trajectory — median time to EDSS 6 (walking
-# impairment, assistive device) is ~20 years from onset in untreated
-# RRMS, substantially faster in primary-progressive MS. Mean time to
-# EDSS 7.5+ (wheelchair) is ~30 years. Disease-modifying-therapy
-# effect is NOT conditioned on at this layer. EDSS 7.5-10 is terminal.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
+#
+#   Clinical basis: Kurtzke 1983 (Neurology) EDSS; Confavreux 2006 (NEJM)
+#   natural-history median trajectory — median time to EDSS 6 (walking
+#   impairment, assistive device) is ~20 years from onset in untreated
+#   RRMS, substantially faster in primary-progressive MS. Mean time to
+#   EDSS 7.5+ (wheelchair) is ~30 years. Disease-modifying-therapy
+#   effect is NOT conditioned on at this layer. EDSS 7.5-10 is terminal.
 
 attribute_id: multiple_sclerosis_stage_g35
 pattern: markov

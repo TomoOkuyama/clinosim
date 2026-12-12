@@ -1,20 +1,38 @@
-# Diabetic neuropathy onset (E11.42) — event pattern.
+# What it is: How likely a person with type 2 diabetes is to develop diabetic nerve damage
+#   (neuropathy) in one year. The yearly chance is multiplied up when the blood sugar marker HbA1c
+#   is high.
+# Affects: Whether and when simulated people with type 2 diabetes receive this complication
+#   diagnosis, and the care and results that follow.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change base_annual_rate or the factor of a rate_modifiers entry; each
+#   entry applies its factor when its "when" condition on the HbA1c latent value holds.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier
+#   (dimensionless). HbA1c thresholds in the conditions: percent (%).
+# Source: Published diabetes studies listed in the source: key at the bottom of this file (and in
+#   the Notes below).
+# Terms: HbA1c = glycated haemoglobin, the average blood sugar over about 3 months. Latent = a
+#   hidden yearly value the simulator tracks (here HbA1c). Rate modifier, one_shot: see the
+#   directory README.md. E11 = type 2 diabetes in ICD-10. See docs/reference/glossary.md.
 #
-# Phase 3 of the longitudinal state-evolution subsystem (Issue #1697).
+# Notes:
+#   Diabetic neuropathy onset (E11.42) — event pattern.
 #
-# Clinical basis: Dyck PJ et al, Neurology 1993;43:817 (Rochester
-# Diabetic Neuropathy Study); Pop-Busui R et al, Diabetes Care
-# 2017;40:136 (ADA position statement on diabetic neuropathy).
-# Cumulative polyneuropathy incidence ~2 %/yr in diagnosed T2DM;
-# A1c > 9.0 roughly doubles the rate. Phase 3 uses E11.42 (diabetic
-# polyneuropathy); autonomic + mononeuropathy subcodes defer to Phase 4.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
+#
+#   Clinical basis: Dyck PJ et al, Neurology 1993;43:817 (Rochester
+#   Diabetic Neuropathy Study); Pop-Busui R et al, Diabetes Care
+#   2017;40:136 (ADA position statement on diabetic neuropathy).
+#   Cumulative polyneuropathy incidence ~2 %/yr in diagnosed T2DM;
+#   A1c > 9.0 roughly doubles the rate. This file uses E11.42 (diabetic
+#   polyneuropathy); autonomic + mononeuropathy subcodes are not yet implemented.
 
 attribute_id: dm_neuropathy_onset_e11_42
 pattern: event
 depends_on: [hba1c]
 clinical_scope:
-  # Phase 3 ships T2DM (E11) complications only; T1DM (E10) neuropathy
-  # (emits_icd would be E10.42) is deferred to Phase 4 companion yaml.
+  # This version ships T2DM (E11) complications only; T1DM (E10) neuropathy
+  # (emits_icd would be E10.42) is not yet implemented (a companion file would be needed).
   requires_chronic_codes: ["E11"]
   requires_age_band: [18, 120]
 

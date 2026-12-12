@@ -1,14 +1,33 @@
-# K70 Alcoholic Liver Disease / Cirrhosis — Markov Child-Pugh A/B/C.
+# What it is: How alcoholic liver disease / cirrhosis moves through severity stages over the years:
+#   Child-Pugh grade A, B or C (A = mild, C = severe liver failure). Lists the starting mix of
+#   stages and the yearly chance of stepping to the next stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   K70 Alcoholic Liver Disease / Cirrhosis — Markov Child-Pugh A/B/C.
 #
-# Clinical basis: D'Amico 2006 (J Hepatol) natural-history meta-analysis of
-# compensated → decompensated progression; Pugh 1973 (Br J Surg) original
-# Child-Pugh scoring. 1-year mortality in untreated cohorts tracks
-# ~5 % (A) / ~20 % (B) / ~55 % (C), so decompensation is the dominant
-# time-driven process. Rates reflect all-cohort baseline without
-# conditioning on continued alcohol use, HCC surveillance, or transplant
-# availability. Child-Pugh C is terminal.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
+#
+#   Clinical basis: D'Amico 2006 (J Hepatol) natural-history meta-analysis of
+#   compensated → decompensated progression; Pugh 1973 (Br J Surg) original
+#   Child-Pugh scoring. 1-year mortality in untreated cohorts tracks
+#   ~5 % (A) / ~20 % (B) / ~55 % (C), so decompensation is the dominant
+#   time-driven process. Rates reflect all-cohort baseline without
+#   conditioning on continued alcohol use, HCC surveillance, or transplant
+#   availability. Child-Pugh C is terminal.
 
 attribute_id: alcoholic_liver_stage_k70
 pattern: markov

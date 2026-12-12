@@ -1,16 +1,35 @@
-# I25 Ischemic Heart Disease — Markov stage transitions (CCS I-III).
+# What it is: How ischaemic heart disease moves through severity stages over the years: CCS class I
+#   to III (angina severity). Lists the starting mix of stages and the yearly chance of stepping to
+#   the next stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   I25 Ischemic Heart Disease — Markov stage transitions (CCS I-III).
 #
-# Clinical basis: COURAGE optimal medical arm long-term follow-up
-# (Boden WE et al, NEJM 2007 and Sedlis SP et al, NEJM 2015); SOLVD
-# stable-angina natural history. CCS class reflects functional
-# limitation and worsens with CAD progression + suboptimal secondary
-# prevention. Rates reflect all-cohort average without conditioning on
-# revascularisation status, LVEF, or guideline-directed therapy
-# adherence. CCS IV (angina at rest) is intentionally omitted here —
-# CCS IV arrives via the disease-YAML encounter path as an active
-# acute-coronary scenario, not a chronic stage. CCS III is terminal.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
+#
+#   Clinical basis: COURAGE optimal medical arm long-term follow-up
+#   (Boden WE et al, NEJM 2007 and Sedlis SP et al, NEJM 2015); SOLVD
+#   stable-angina natural history. CCS class reflects functional
+#   limitation and worsens with CAD progression + suboptimal secondary
+#   prevention. Rates reflect all-cohort average without conditioning on
+#   revascularisation status, LVEF, or guideline-directed therapy
+#   adherence. CCS IV (angina at rest) is intentionally omitted here —
+#   CCS IV arrives via the disease-YAML encounter path as an active
+#   acute-coronary scenario, not a chronic stage. CCS III is terminal.
 
 attribute_id: ischemic_heart_stage_i25
 pattern: markov

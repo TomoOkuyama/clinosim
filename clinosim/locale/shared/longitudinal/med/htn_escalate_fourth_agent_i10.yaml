@@ -1,21 +1,40 @@
-# HTN fourth-agent treatment escalation — event pattern (Issue #1762).
+# What it is: The yearly chance of adding a fourth blood-pressure drug when systolic pressure stays
+#   high despite three. When the event fires: the drug is added to the medication list.
+# Affects: The medication list of simulated patients with this chronic disease, and the drug orders,
+#   prescriptions and later lab or blood-pressure values that follow from it.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change base_annual_rate or a factor in rate_modifiers; a factor of
+#   0.0 switches the event off under that condition. Drug keys in emits_meds / removes_meds must
+#   exist in the drug catalogue.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier.
+#   Thresholds in the "when" conditions: HbA1c in %, systolic blood pressure in mmHg.
+#   latent_effect.delta: change of the tracked value, in its own unit (HbA1c percentage points).
+# Source: Guidelines and drug labels listed in the source: key at the bottom of this file; the rates
+#   are modelling choices of this simulator.
+# Terms: Escalation = adding or intensifying a drug when control is poor. SGLT2i = sodium-glucose
+#   cotransporter-2 inhibitor. HTN = hypertension. Latent, rate modifier, one_shot: see the
+#   directory README.md. See docs/reference/glossary.md.
 #
-# Follows `htn_escalate_third_agent_i10.yaml` (Phase 4b.1). When a
-# patient's SBP remains > 150 mmHg despite the third agent (thiazide)
-# plus the CCB + ARB/ACEi baseline, ACC-AHA 2017 guidelines recommend
-# adding a mineralocorticoid-receptor antagonist (Spironolactone) as
-# the preferred fourth agent for resistant hypertension (PATHWAY-2
-# trial, 2015).
+# Notes:
+#   HTN fourth-agent treatment escalation — event pattern (Issue #1762).
 #
-# Issue #1762 motivation: 650 patients in the US p=10k seed=42 5y
-# cohort had I10 + SBP > 150 for 3+ consecutive years AFTER the
-# third-agent event already fired. Pre-fix no escalation existed to
-# add a 4th-line agent; patients drifted uncontrolled across the full
-# sim window.
+#   Follows `htn_escalate_third_agent_i10.yaml`. When a
+#   patient's SBP remains > 150 mmHg despite the third agent (thiazide)
+#   plus the CCB + ARB/ACEi baseline, ACC-AHA 2017 guidelines recommend
+#   adding a mineralocorticoid-receptor antagonist (Spironolactone) as
+#   the preferred fourth agent for resistant hypertension (PATHWAY-2
+#   trial, 2015).
 #
-# Scope: this event alone covers HTN 4th agent. DM 2nd-line (GLP-1,
-# prandial insulin) and Lipid 2nd-line (PCSK9) escalations are
-# separate events deferred to follow-up PRs under META #1762.
+#   Issue #1762 motivation: 650 patients in the US p=10k seed=42 5y
+#   cohort had I10 + SBP > 150 for 3+ consecutive years AFTER the
+#   third-agent event already fired. Before this change no escalation existed to
+#   add a 4th-line agent; patients drifted uncontrolled across the full
+#   sim window.
+#
+#   Scope: this event alone covers HTN 4th agent. DM 2nd-line (GLP-1,
+#   prandial insulin) and Lipid 2nd-line (PCSK9) escalations are
+#   separate events deferred to follow-up PRs under META #1762.
 
 attribute_id: htn_escalate_fourth_agent_i10
 pattern: event

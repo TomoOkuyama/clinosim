@@ -1,16 +1,32 @@
-# HbA1c trajectory — AR(1) continuous latent for E11 / E10 adults.
+# What it is: How the average-blood-sugar marker HbA1c of an adult with type 1 or type 2 diabetes
+#   drifts from year to year around a long-run level.
+# Affects: The HbA1c lab values of diabetic patients, and (through it) diabetic complications and
+#   diabetes drug escalation.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep clamp as [lower, upper]; phi must stay between 0 and 1.
+# Units: HbA1c in percent (%); phi is a dimensionless year-to-year persistence factor (0 to 1);
+#   sigma of the yearly change is in HbA1c percentage points; the initial block is on the
+#   natural-log scale.
+# Source: Published long-term diabetes cohort data listed in the source: key at the bottom of this
+#   file; the numbers are modelling choices within that literature.
+# Terms: AR(1) = autoregressive model of order 1: next year value = phi x this year deviation from
+#   the target + random change. Clamp = hard lower and upper limit. Lognormal = a distribution whose
+#   logarithm is normal. NGSP = US programme certifying HbA1c assays. See
+#   docs/reference/glossary.md.
 #
-# Phase 1 of the longitudinal state-evolution subsystem (Issue #1695).
-# See docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md
-# §4.2.1 for schema.
+# Notes:
+#   HbA1c trajectory — AR(1) continuous latent for E11 / E10 adults.
 #
-# Clinical primitive: HbA1c (%). Replaces the retired
-# PersonRecord.glycemic_trajectory proxy. Written annually by
-# clinosim.modules.longitudinal.engine.advance_one_year; read by the
-# per-encounter HbA1c lab emit in clinosim/modules/physiology/engine.py.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1695).
 #
-# Parameters calibrated against published long-term DM cohort data.
-# See `source:` list at the bottom.
+#   Clinical primitive: HbA1c (%). Replaces the retired
+#   PersonRecord.glycemic_trajectory proxy. Written annually by
+#   clinosim.modules.longitudinal.engine.advance_one_year; read by the
+#   per-encounter HbA1c lab emit in clinosim/modules/physiology/engine.py.
+#
+#   Parameters calibrated against published long-term DM cohort data.
+#   See `source:` list at the bottom.
 
 attribute_id: hba1c
 pattern: ar1

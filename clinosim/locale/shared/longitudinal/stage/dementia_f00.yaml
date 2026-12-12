@@ -1,14 +1,32 @@
-# F00 Dementia — Markov stage transitions (Clinical Dementia Rating 0.5-3).
+# What it is: How dementia moves through severity stages over the years: Clinical Dementia Rating
+#   0.5 to 3. Lists the starting mix of stages and the yearly chance of stepping to the next stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   F00 Dementia — Markov stage transitions (Clinical Dementia Rating 0.5-3).
 #
-# Clinical basis: Morris JC 1993 (Neurology 43:2412); Hughes 1982
-# (Br J Psychiatry 140:566); Mitchell SL 2009 NEJM (natural history
-# of advanced dementia); Dubois B 2016 Lancet Neurol (preclinical AD).
-# Progression is monotonic in the natural history under baseline care.
-# Annual advance rates reflect the diagnosed-F00 population (not
-# preclinical). Cholinesterase-inhibitor / memantine effect is NOT
-# modelled as a per-patient modifier here. CDR 3 is terminal.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
+#
+#   Clinical basis: Morris JC 1993 (Neurology 43:2412); Hughes 1982
+#   (Br J Psychiatry 140:566); Mitchell SL 2009 NEJM (natural history
+#   of advanced dementia); Dubois B 2016 Lancet Neurol (preclinical AD).
+#   Progression is monotonic in the natural history under baseline care.
+#   Annual advance rates reflect the diagnosed-F00 population (not
+#   preclinical). Cholinesterase-inhibitor / memantine effect is NOT
+#   modelled as a per-patient modifier here. CDR 3 is terminal.
 
 attribute_id: dementia_stage_f00
 pattern: markov

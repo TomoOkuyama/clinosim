@@ -1,16 +1,35 @@
-# Basal insulin initiation — event pattern.
+# What it is: The yearly chance of starting basal (long-acting) insulin in type 2 diabetes with very
+#   high HbA1c. When the event fires: insulin glargine is added; HbA1c then falls by delta.
+# Affects: The medication list of simulated patients with this chronic disease, and the drug orders,
+#   prescriptions and later lab or blood-pressure values that follow from it.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change base_annual_rate or a factor in rate_modifiers; a factor of
+#   0.0 switches the event off under that condition. Drug keys in emits_meds / removes_meds must
+#   exist in the drug catalogue.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier.
+#   Thresholds in the "when" conditions: HbA1c in %, systolic blood pressure in mmHg.
+#   latent_effect.delta: change of the tracked value, in its own unit (HbA1c percentage points).
+# Source: Guidelines and drug labels listed in the source: key at the bottom of this file; the rates
+#   are modelling choices of this simulator.
+# Terms: Escalation = adding or intensifying a drug when control is poor. SGLT2i = sodium-glucose
+#   cotransporter-2 inhibitor. HTN = hypertension. Latent, rate modifier, one_shot: see the
+#   directory README.md. See docs/reference/glossary.md.
 #
-# Phase 4a of the longitudinal state-evolution subsystem (Issue #1697).
-# Base rate 50 %/yr under severe uncontrolled HbA1c (> 10.0 %), gated
-# OUT when HbA1c ≤ 10.0 % via a factor-zero modifier. Independent of
-# the SGLT2i escalation yaml — a patient at sustained HbA1c > 10.0
-# accumulates both agents across sim years.
+# Notes:
+#   Basal insulin initiation — event pattern.
 #
-# Clinical basis: ADA Standards of Care in Diabetes 2024, §9 Figure 9.3
-# — insulin initiation when HbA1c > 10 %, severe symptomatic
-# hyperglycemia, or failure of oral intensification. Insulin glargine
-# ships as the representative long-acting basal; detemir / degludec
-# alternatives are a Phase 4b locale variant.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
+#   Base rate 50 %/yr under severe uncontrolled HbA1c (> 10.0 %), gated
+#   OUT when HbA1c ≤ 10.0 % via a factor-zero modifier. Independent of
+#   the SGLT2i escalation yaml — a patient at sustained HbA1c > 10.0
+#   accumulates both agents across sim years.
+#
+#   Clinical basis: ADA Standards of Care in Diabetes 2024, §9 Figure 9.3
+#   — insulin initiation when HbA1c > 10 %, severe symptomatic
+#   hyperglycemia, or failure of oral intensification. Insulin glargine
+#   ships as the representative long-acting basal; detemir / degludec
+#   alternatives are a possible per-country variant.
 
 attribute_id: dm_escalate_insulin_e11
 pattern: event

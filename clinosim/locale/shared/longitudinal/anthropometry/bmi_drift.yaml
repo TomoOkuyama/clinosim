@@ -1,20 +1,35 @@
-# Adult BMI drift — AR(1) around the person's Layer-1 BMI anchor.
+# What it is: How the body mass index (BMI) of an adult drifts slowly from year to year around the
+#   BMI the person had at the start.
+# Affects: The BMI and weight recorded for adults over the years and the conditions that depend on
+#   weight.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep clamp as [lower, upper]; phi must stay between 0 and 1.
+# Units: BMI in kg/m2; phi dimensionless (0 to 1); sigma of the yearly change in BMI units; the
+#   initial block is on the natural-log scale of BMI and is a placeholder.
+# Source: Rissanen 1991 and the Framingham Heart Study, listed in the source: key at the bottom of
+#   this file.
+# Terms: BMI = weight in kg divided by height in metres squared. AR(1), clamp, lognormal: see
+#   hba1c_trajectory.yaml and the directory README.md. See docs/reference/glossary.md.
 #
-# Phase 3 of the longitudinal state-evolution subsystem (Issue #1705).
+# Notes:
+#   Adult BMI drift — AR(1) around the BMI the person started with.
 #
-# Clinical basis: Rissanen AM et al, Int J Obes 1991;15:647 (Finnish
-# adult weight-change epidemiology) + Framingham longitudinal BMI
-# tracking. phi=0.95 reflects strong year-to-year persistence
-# (someone at BMI 32 this year will be ~32 next year, not 24).
-# sigma=0.6 BMI units matches the ~1 kg/yr adult drift SD after age
-# 30 (one BMI unit ≈ 2.9 kg at 170 cm, so ~0.6 BMI/yr SD matches
-# the published ~1 kg/yr).
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1705).
 #
-# initial_distribution is NOT consumed under production — Layer-1
-# seeds snapshot.continuous["bmi"] = person.bmi directly after
-# initial_snapshot returns (see population/engine.py Phase 3 wiring).
-# The initial block below exists so the AttributeSpec validates;
-# values are a dummy lognormal around the US adult median.
+#   Clinical basis: Rissanen AM et al, Int J Obes 1991;15:647 (Finnish
+#   adult weight-change epidemiology) + Framingham longitudinal BMI
+#   tracking. phi=0.95 reflects strong year-to-year persistence
+#   (someone at BMI 32 this year will be ~32 next year, not 24).
+#   sigma=0.6 BMI units matches the ~1 kg/yr adult drift SD after age
+#   30 (one BMI unit ≈ 2.9 kg at 170 cm, so ~0.6 BMI/yr SD matches
+#   the published ~1 kg/yr).
+#
+#   initial_distribution is NOT consumed in normal runs — the population step
+#   seeds snapshot.continuous["bmi"] = person.bmi directly after
+#   initial_snapshot returns (see population/engine.py).
+#   The initial block below exists so the AttributeSpec validates;
+#   values are a dummy lognormal around the US adult median.
 
 attribute_id: bmi_drift
 pattern: ar1
