@@ -174,13 +174,11 @@ git push --force-with-lease
 The `DCO` GitHub Actions job blocks merges when any PR commit is missing
 the trailer.
 
-**In the GitHub web editor** (no Git needed): the editor does not add the
-line. In the commit dialog, type the title in the first box, then type the
-`Signed-off-by: Your Name <your-email>` line on its own in the larger
-**Extended description** box below it, at every commit. A GitHub no-reply
-address (`ID+username@users.noreply.github.com`, shown in your GitHub email
-settings) is fine. If an earlier commit has no line, say so in the PR and a
-maintainer will help.
+**In the GitHub web editor** (no Git needed): the repository requires
+sign-off for web commits, so GitHub adds the line for you, using your
+account name and commit email address (choose "Keep my email addresses
+private" in your GitHub email settings to use the no-reply address). If an
+earlier commit has no line, say so in the PR and a maintainer will help.
 
 **Clinicians and other non-developers:** you can file a one-value
 correction with the
