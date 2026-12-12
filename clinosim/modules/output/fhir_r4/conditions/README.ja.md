@@ -163,7 +163,48 @@ clinosim/modules/output/fhir_r4/conditions/
   hai.py                         _bb_hai_conditions (extensions["hai"] 由来)
   code_status.py                 _bb_code_status (custom survey Observation)
   primary_ref.py                 primary_condition_ref + is_chronic_primary + _icd_base + opaque Condition id helper (canonical resolver)
+  care_goals.py                  慢性疾患の治療目標ルール (../reference_data/care-goals.yaml の型付き reader) + 目標の判定
+  goal.py                        _bb_goals (US Core Goal) + chronic_problems (record の problem-list Condition)
 ```
+
+## Goal と CarePlan (US Core 9.0.0, Issue #4830)
+
+`goal.py` が US 出力の `Goal`、`../encounters/care_plan.py` が `CarePlan` を出力する
+(`us-core-goal`, `us-core-careplan`; USCDI v6 の Goals と Care Plan)。どちらも
+[`../reference_data/care-goals.yaml`](../reference_data/care-goals.yaml) のルールを `care_goals.py`
+経由で読み、CIF record の事実だけを使う。乱数は引かず (RNG なし、CIF 変更なし)、JP 出力では
+どちらも出さない (country profile が `us_core` を使う場合のみ builder が出力する)。
+
+5 軸での設計判断:
+
+- **データ品質**: 目標はすべて測定可能な目標値で、coded な measure (LOINC、tx.fhir.org $lookup で
+  確認) と、UCUM 単位・comparator `<` の `detailQuantity` を持つ。数値の上限は読んだガイドラインに
+  基づく: HbA1c < 7 % (ADA Standards of Care 2026 推奨 6.3a)、血圧 < 130/80 mmHg (2025 AHA/ACC 高血圧
+  ガイドライン)、LDL コレステロール < 100 mg/dL (臨床的 ASCVD があれば < 55 mg/dL。2026 ACC/AHA
+  脂質異常症ガイドライン)。禁煙・断酒の目標 (社会歴 Observation の健全な状態を目指す) は modelling
+  choice で `basis: modelling-choice` と明記する。CarePlan の narrative (`text`、US Core must-support)
+  は生成してエスケープする。category は FHIR `care-plan-category` value set の SNOMED CT (US Core の
+  `assess-plan` CodeSystem は 9.0.0 で retired)。
+- **臨床的整合**: 目標は record が持つ慢性疾患 (`codes/data/valuesets.yaml` の value set) の成人にだけ
+  存在し、ASCVD 患者は一次予防の LDL 目標の代わりに二次予防の目標を持つ。計画の評価はその受診の
+  HbA1c・血圧・LDL を目標と比べ (上限を厳密に下回る場合のみ達成。単位が違う値・値なしは「今回は測定
+  なし」と書く)、計画には現在の処方 (入院は退院処方)、各目標の monitoring、
+  `locale/shared/chronic_followup.yaml` の再診間隔を載せる。
+- **時間的整合**: Goal は患者×ルールにつき 1 件、それを確立する record (その問題を持つ患者の最初の
+  record。export の first-seen 表で、`Condition.recordedDate` と同じ日付) が出力する。`startDate` は
+  その record の開始、`expressedBy` はその担当医。CarePlan は 1 encounter を覆う: `period` は
+  encounter の期間、`status` は encounter 終了後は `completed` (過去の受診の計画は次の受診で閉じる。
+  snapshot 時点で未終了なら `active`)、`intent` は `plan`。入院の計画は snapshot 前に生存退院した
+  入院だけで、`created` は退院時刻。
+- **モジュール責務**: ルールと判定はデータ + 純粋な reader (`care_goals.py`)、2 つの builder は
+  シリアライズだけ。Goal / CarePlan は FHIR のみで CIF には持たないため、CIF reader に影響しない。
+- **統計的整合**: 乱数は使わない。件数はコホートに従う (US `-p 300 -s 300` 2026 年 1-6 月: Goal 184、
+  CarePlan 564 (うち退院計画 3))。CarePlan は慢性疾患の受診ごとに 1 件で、k 回受診した患者は計画 k 件
+  とルールごとの Goal 1 件を持つ。
+
+既知の単純化: Goal は `active` のまま (`achievementStatus` なし。患者の全 record をまたぐ最新値が必要
+になる)。SDOH 目標は出さない (CIF に SDOH の needs / goal がない)。脂質ガイドラインの 10 年リスク層は
+計算せず、最も緩い層を使い、臨床的 ASCVD を超高リスクの代わりにする。
 
 ## テスト
 

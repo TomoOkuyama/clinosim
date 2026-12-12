@@ -38,6 +38,7 @@ from clinosim.modules.output.cif_reader import CIFReader
 from clinosim.modules.output.fhir_r4.conditions.allergy_intolerance import _bb_allergy_intolerances
 from clinosim.modules.output.fhir_r4.conditions.clinical_impression import _bb_clinical_impressions
 from clinosim.modules.output.fhir_r4.conditions.code_status import _bb_code_status
+from clinosim.modules.output.fhir_r4.conditions.goal import _bb_goals
 from clinosim.modules.output.fhir_r4.conditions.hai import _bb_hai_conditions
 from clinosim.modules.output.fhir_r4.demographics.family_history import _bb_family_history
 from clinosim.modules.output.fhir_r4.demographics.related_person import _bb_related_person
@@ -53,6 +54,7 @@ from clinosim.modules.output.fhir_r4.documents.document_reference_checkup import
 from clinosim.modules.output.fhir_r4.documents.documents import _bb_document_references
 from clinosim.modules.output.fhir_r4.documents.imaging_report import _bb_imaging_report_compositions
 from clinosim.modules.output.fhir_r4.encounters.care_level import _bb_care_level
+from clinosim.modules.output.fhir_r4.encounters.care_plan import _bb_care_plans
 from clinosim.modules.output.fhir_r4.encounters.care_team import _bb_care_teams
 from clinosim.modules.output.fhir_r4.encounters.encounter import discharge_death_codes, discharge_disposition_concept
 from clinosim.modules.output.fhir_r4.encounters.endpoint import _bb_endpoints
@@ -613,6 +615,8 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
     _bb_encounters,
     _bb_care_teams,  # α-min-2 Task 11: 1 CareTeam per encounter (attending + nurse)
     _bb_conditions,
+    _bb_goals,  # Issue #4830: US Core Goal, written by the record that establishes it
+    _bb_care_plans,  # Issue #4830: US Core CarePlan (assessment and plan) per chronic visit / discharge
     _bb_allergy_intolerances,  # Task 9 / Task 15: 8-field SNOMED-coded schema (sole emit path)
     _bb_clinical_impressions,  # Task 9: ClinicalImpression (daily working diagnosis)
     _bb_occupation,

@@ -1128,3 +1128,12 @@ codes:
   '273554001':
     en: Kurtzke multiple sclerosis rating scale
     ja: Kurtzke多発性硬化症評価尺度 (EDSS)
+  # === Issue #4830: CarePlan.category (the FHIR care-plan-category value set) ===
+  # Verified via tx.fhir.org $lookup 2026-12-12; both are members of
+  # http://hl7.org/fhir/ValueSet/care-plan-category (US Core 9.0.0 preferred binding).
+  '736271009':
+    en: Outpatient care plan
+    ja: 外来診療計画
+  '736372004':
+    en: Discharge care plan
+    ja: 退院計画

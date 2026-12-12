@@ -70,10 +70,11 @@ helper modules each declare their own `__all__`; see
 
 Every `_bb_*` bundle-builder function implements the same signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`. The default
-registry holds 46 builders: 28 in the seven domain subpackages, 11 in
+registry holds 53 builders: 34 in the seven domain subpackages (including
+the Goal and CarePlan builders of Issue #4830, US output only), 11 in
 `lib/inline_bb.py` (Patient, Coverage, Encounter, Condition,
 Occupation, vitals, MedicationRequest / discharge MedicationRequest,
-MedicationAdministration, Procedure, Practitioner) and 7 newborn
+MedicationAdministration, Procedure, Practitioner) and 8 newborn
 builders in [`clinosim/modules/newborn/fhir_emit.py`](../../newborn/fhir_emit.py).
 Domain-README files enumerate the per-family builders.
 

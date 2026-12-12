@@ -47,6 +47,13 @@ profiles:
   # (`fhir_r4/provenance/`), which builds the resource complete.
   Provenance:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-provenance
+  # Issue #4830: treatment goals and the assessment-and-plan care plan
+  # (URLs read from hl7.fhir.us.core#9.0.0 StructureDefinition-us-core-goal /
+  # -careplan `.url`).
+  Goal:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-goal
+  CarePlan:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-careplan
 
 # Condition category-dispatched profile URLs (Issue #1768 T8b-1).
 # Dispatch inspects `category.coding[].code`. A Condition without a

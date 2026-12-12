@@ -1,0 +1,155 @@
+# Care goals of chronic conditions, and the settings of the care plan that lists them.
+#
+# What it is: the treatment goals a clinic sets for a patient with a chronic
+#   condition (an HbA1c below 7 %, a blood pressure below 130/80 mmHg, ...), the
+#   test each goal is checked with, and which visits get a written care plan.
+# Affects: the US FHIR `Goal` and `CarePlan` resources (US Core 9.0.0
+#   us-core-goal / us-core-careplan). Nothing in the simulation or the CIF reads
+#   it; JP output does not emit these resources.
+# Read by: clinosim/modules/output/fhir_r4/conditions/care_goals.py (loader,
+#   checked against typed models), then conditions/goal.py and encounters/care_plan.py.
+# How to edit: add a goal as a new key under `goals`. Pick `value_sets` from
+#   clinosim/codes/data/valuesets.yaml (the goal applies when the patient has a
+#   problem in each listed group). A LOINC or SNOMED CT code must be registered in
+#   clinosim/codes/data/ and read from its authority first. A new numeric limit
+#   needs a `basis` that names a `metadata.sources` entry you read; a value that is
+#   only a modelling choice says `basis: modelling-choice`. Edit the text in place
+#   (do not load and re-dump the file: that drops these comments).
+# Units: limits are written in the unit shown in `unit`; `ucum` is the same unit in
+#   UCUM for the FHIR Quantity. A laboratory value is compared only when its unit
+#   equals `unit`.
+# Source: the guidelines listed in `metadata.sources` below.
+# Terms: HbA1c = glycated haemoglobin (a 2-3 month average of blood glucose). LDL =
+#   low-density-lipoprotein cholesterol. ASCVD = atherosclerotic cardiovascular
+#   disease (a heart attack, angina, ischaemic stroke, arterial disease). A "goal"
+#   is a target the patient and clinician work toward; a "care plan" is the written
+#   assessment and plan of one visit or stay.
+metadata:
+  kind: reference
+  name: Chronic-condition care goals
+  description: Treatment goals of chronic conditions and the care-plan settings, for the US Goal and CarePlan resources.
+  sources:
+    - id: ada-soc-2026-s6
+      kind: guideline
+      title: "American Diabetes Association, Standards of Care in Diabetes-2026, section 6 Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises (recommendation 6.3a: an A1C goal of <7% is appropriate for many nonpregnant adults)"
+      version: "2026"
+      read_on: 2026-12-12
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178
+    - id: aha-acc-hbp-2025
+      kind: guideline
+      title: "2025 AHA/ACC guideline for high blood pressure in adults, as summarised by ACC 'New in Clinical Guidance': the overarching BP treatment goal is <130/80 mm Hg for all adults, with additional considerations"
+      version: "2025"
+      read_on: 2026-12-12
+      url: https://www.acc.org/latest-in-cardiology/articles/2025/10/01/01/new-in-clinical-guidance-hbp
+    - id: acc-aha-dyslipidemia-2026
+      kind: guideline
+      title: "2026 ACC/AHA guideline on the management of dyslipidemia, as summarised by ACC (LDL-C goal <100 mg/dL for borderline or intermediate risk, <70 mg/dL for high risk, <55 mg/dL for secondary prevention in ASCVD)"
+      version: "2026"
+      read_on: 2026-12-12
+      url: https://www.acc.org/latest-in-cardiology/journal-scans/2026/03/13/15/20/acc-aha-release-new-clinical-guideline-for-managing-dyslipidemia
+
+# What a care plan covers.
+care_plan:
+  # The visit kinds (CIF `condition_event.condition_type`) of an outpatient
+  # encounter that get a care plan: a chronic follow-up visit and the visit after
+  # a hospital stay. An acute visit (a sore throat) is not an assessment and plan
+  # of the chronic problems.
+  outpatient_condition_types: [chronic_followup, post_discharge_followup]
+  # A stay that ends with one of these discharge dispositions has no care plan
+  # (the patient died; there is no plan to follow after discharge).
+  no_plan_dispositions: [exp]
+  # CarePlan.category, by kind of plan: SNOMED CT concepts of the FHIR value set
+  # http://hl7.org/fhir/ValueSet/care-plan-category (US Core 9.0.0 binds it as
+  # `preferred`; both codes read in its expansion on tx.fhir.org, 2026-12-12). The
+  # US Core code `assess-plan` is not used: its CodeSystem is retired in 9.0.0.
+  category:
+    outpatient: "736271009"   # Outpatient care plan
+    discharge: "736372004"    # Discharge care plan
+
+# One entry per goal. The key is the goal's stable name; it is part of the Goal's
+# identifier, so renaming a key changes the id of every Goal of that kind.
+#   value_sets: every group must hold one of the patient's chronic conditions.
+#   excludes:   the goal does not apply when one of these groups holds one.
+#   min_age:    age in years from which the goal applies.
+#   targets[]:  what is measured. `upper_limit` = the value should stay below it;
+#               `desired_state` = a coded state (for example "Ex-smoker").
+#               `observed` = where a visit's value of the measure is read from
+#               (`lab` = the laboratory result of that name; `vital` = the vital-sign field).
+goals:
+  diabetes:
+    basis: ada-soc-2026-s6
+    value_sets: [diabetes]
+    min_age: 18
+    description: {en: "Keep HbA1c below 7%", ja: "HbA1c を 7% 未満に保つ"}
+    monitoring: {en: "Check HbA1c at follow-up visits", ja: "受診ごとに HbA1c を確認する"}
+    targets:
+      - measure: {system: loinc, code: "4548-4"}
+        label: {en: HbA1c, ja: HbA1c}
+        upper_limit: {value: 7, unit: "%", ucum: "%"}
+        observed: {source: lab, key: HbA1c}
+  hypertension:
+    basis: aha-acc-hbp-2025
+    value_sets: [hypertension]
+    min_age: 18
+    description: {en: "Keep blood pressure below 130/80 mmHg", ja: "血圧を 130/80 mmHg 未満に保つ"}
+    monitoring: {en: "Measure blood pressure at every visit", ja: "受診ごとに血圧を測定する"}
+    targets:
+      - measure: {system: loinc, code: "8480-6"}
+        label: {en: Systolic blood pressure, ja: 収縮期血圧}
+        upper_limit: {value: 130, unit: mmHg, ucum: "mm[Hg]"}
+        observed: {source: vital, key: systolic_bp}
+      - measure: {system: loinc, code: "8462-4"}
+        label: {en: Diastolic blood pressure, ja: 拡張期血圧}
+        upper_limit: {value: 80, unit: mmHg, ucum: "mm[Hg]"}
+        observed: {source: vital, key: diastolic_bp}
+  # Dyslipidemia without a known atherosclerotic disease. The source gives one goal
+  # per risk tier; the simulator does not compute a 10-year risk, so the goal of the
+  # least strict tier (borderline or intermediate risk) is used (modelling choice
+  # for the tier; the 100 mg/dL value is the guideline's).
+  ldl_primary:
+    basis: acc-aha-dyslipidemia-2026
+    value_sets: [dyslipidemia]
+    excludes: [clinical_ascvd]
+    min_age: 18
+    description: {en: "Keep LDL cholesterol below 100 mg/dL", ja: "LDLコレステロールを 100 mg/dL 未満に保つ"}
+    monitoring: {en: "Check LDL cholesterol at follow-up visits", ja: "受診ごとに LDLコレステロールを確認する"}
+    targets:
+      - measure: {system: loinc, code: "13457-7"}
+        label: {en: LDL cholesterol, ja: LDLコレステロール}
+        upper_limit: {value: 100, unit: mg/dL, ucum: mg/dL}
+        observed: {source: lab, key: LDL}
+  # Dyslipidemia with clinical ASCVD (the `clinical_ascvd` group, a modelling choice
+  # for "very high risk"): the secondary-prevention goal of the source.
+  ldl_secondary_prevention:
+    basis: acc-aha-dyslipidemia-2026
+    value_sets: [dyslipidemia, clinical_ascvd]
+    min_age: 18
+    description: {en: "Keep LDL cholesterol below 55 mg/dL", ja: "LDLコレステロールを 55 mg/dL 未満に保つ"}
+    monitoring: {en: "Check LDL cholesterol at follow-up visits", ja: "受診ごとに LDLコレステロールを確認する"}
+    targets:
+      - measure: {system: loinc, code: "13457-7"}
+        label: {en: LDL cholesterol, ja: LDLコレステロール}
+        upper_limit: {value: 55, unit: mg/dL, ucum: mg/dL}
+        observed: {source: lab, key: LDL}
+  # Behavioural goals. No guideline was read for them: the goal is to reach the
+  # healthy state of the social-history observation (a modelling choice).
+  tobacco_cessation:
+    basis: modelling-choice
+    value_sets: [tobacco_use]
+    min_age: 18
+    description: {en: "Stop using tobacco", ja: "禁煙する"}
+    monitoring: {en: "Ask about tobacco use and offer cessation support at every visit", ja: "受診ごとに喫煙状況を確認し、禁煙支援を行う"}
+    targets:
+      - measure: {system: loinc, code: "72166-2"}
+        label: {en: Tobacco smoking status, ja: 喫煙状況}
+        desired_state: {system: snomed-ct, code: "8517006"}
+  alcohol_abstinence:
+    basis: modelling-choice
+    value_sets: [alcohol_dependence]
+    min_age: 18
+    description: {en: "Stop drinking alcohol", ja: "断酒する"}
+    monitoring: {en: "Ask about alcohol use and offer support at every visit", ja: "受診ごとに飲酒状況を確認し、断酒を支援する"}
+    targets:
+      - measure: {system: loinc, code: "11331-6"}
+        label: {en: History of alcohol use, ja: 飲酒歴}
+        desired_state: {system: snomed-ct, code: "105542008"}

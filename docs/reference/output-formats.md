@@ -87,6 +87,8 @@ output/fhir_r4/
 ├── Composition.ndjson               # Sectioned clinical documents (documents whose format is `composition`, e.g. H&P, discharge / nursing summaries, outpatient SOAP, ED note)
 ├── ClinicalImpression.ndjson        # Physician clinical impressions (one per CIF `clinical_impressions` record)
 ├── CareTeam.ndjson                  # 1 per encounter (attending physician + primary nurse)
+├── Goal.ndjson                      # US only: treatment goals of chronic conditions (HbA1c, blood pressure, LDL; US Core Goal), one per patient and goal
+├── CarePlan.ndjson                  # US only: assessment and plan of each chronic follow-up visit and discharge (US Core CarePlan)
 ├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
 ├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
 ├── Provenance.ndjson                # US only (US Core 9.0.0 us-core-provenance): author, author role, author time and author organization of the clinical records; one per authoring act, targets by reference

@@ -3782,6 +3782,19 @@ care_team_fhir:
   # CareTeam.name: the category and the start date of the encounter (Issue #4760);
   # the encounter key stays in CareTeam.identifier.
   name_dated: {ja: "{category} ({date})", en: "{category} ({date})"}
+# CarePlan (US Core assessment and plan) text, activities and title (Issue #4830).
+care_plan_fhir:
+  title_chronic: {ja: "評価と計画（{date}）", en: "Assessment and plan ({date})"}
+  title_discharge: {ja: "退院計画（{date}）", en: "Discharge plan ({date})"}
+  heading_problems: {ja: "対象の問題", en: "Problems addressed"}
+  heading_goals: {ja: "目標", en: "Goals"}
+  heading_assessment: {ja: "評価", en: "Assessment"}
+  heading_plan: {ja: "計画", en: "Plan"}
+  assess_at_goal: {ja: "{label} {value} {unit}（{date}）: 目標達成", en: "{label} {value} {unit} on {date}: at goal"}
+  assess_above_goal: {ja: "{label} {value} {unit}（{date}）: 目標未達成", en: "{label} {value} {unit} on {date}: above goal"}
+  assess_not_measured: {ja: "{label}: 今回は測定なし", en: "{label}: not measured at this visit"}
+  followup_visit: {ja: "{months}か月後に再診する", en: "Follow-up visit in {months} months"}
+  discharged_to: {ja: "退院先: {disposition}", en: "Discharged to: {disposition}"}
 medication_administration_fhir:
   # MedicationAdministration.statusReason of a refused dose when the CIF records
   # no refusal reason (Issue #4761): the status itself says the patient refused.

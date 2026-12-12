@@ -47,6 +47,6 @@ def test_iter_chronic_codes_accepts_every_shape() -> None:
 
 
 def test_severity_and_complication_tables_come_from_the_value_sets() -> None:
-    internal = {n for n in group_names() if concept_group(n).space == "internal"}
+    internal = {n for n in group_names() if concept_group(n).space == "internal" and concept_group(n).patient_condition}
     assert PATIENT_CONDITIONS == internal
     assert internal <= EVALUABLE_CONDITIONS

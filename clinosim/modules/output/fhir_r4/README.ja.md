@@ -69,12 +69,13 @@ helper module はそれぞれ自前の `__all__` を持つ
 
 全 `_bb_*` bundle-builder 関数は同 signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`。default registry
-は 46 builder: 7 domain subpackage に 28、`lib/inline_bb.py` に 11
+は 53 builder: 7 domain subpackage に 34 (US 出力のみの Goal / CarePlan builder、
+Issue #4830 を含む)、`lib/inline_bb.py` に 11
 (Patient, Coverage, Encounter, Condition, Occupation, vitals,
 MedicationRequest / 退院時 MedicationRequest, MedicationAdministration,
 Procedure, Practitioner)、
 [`clinosim/modules/newborn/fhir_emit.py`](../../newborn/fhir_emit.py)
-に新生児 builder 7。domain README file が family 別 builder を列挙する。
+に新生児 builder 8。domain README file が family 別 builder を列挙する。
 
 ## 決定論
 
