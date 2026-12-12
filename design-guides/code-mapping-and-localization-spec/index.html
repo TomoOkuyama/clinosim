@@ -3621,7 +3621,7 @@
 <ul>
 <li><code>space</code> is either <code>internal</code> (codes as stored in CIF chronic conditions) or <code>emitted</code> (codes after the country mapping).</li>
 <li><code>match</code> is either <code>prefix</code> or <code>exact</code>.</li>
-<li>Every internal group is also a named patient condition that disease YAMLs may reference.</li>
+<li>Every internal group is also a named patient condition that disease YAMLs may reference, unless it is marked <code>patient_condition: false</code> (a group that only selects data, such as the care goals of <code>care-goals.yaml</code>, Issue #4830).</li>
 <li>Decision logic tests code membership only through a value set; code literals in conditions are not allowed.</li>
 </ul>
 <h3 id="37-display-tables">3.7 Display tables<a class="headerlink" href="#37-display-tables" title="Permanent link">&para;</a></h3>

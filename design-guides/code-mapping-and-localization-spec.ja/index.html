@@ -3620,7 +3620,7 @@
 <ul>
 <li><code>space</code> は <code>internal</code> (CIF の慢性疾患に保存された形のコード) か <code>emitted</code> (国別対応を通した後のコード)。</li>
 <li><code>match</code> は <code>prefix</code> か <code>exact</code>。</li>
-<li>internal のグループは、疾患 YAML から参照できる名前付き患者状態にもなる。</li>
+<li>internal のグループは、疾患 YAML から参照できる名前付き患者状態にもなる。ただし <code>patient_condition: false</code> を付けたグループ (データの選択だけに使う。<code>care-goals.yaml</code> の治療目標、Issue #4830) は除く。</li>
 <li>判定ロジックがコードの該当を調べるときは value set を使う。条件にコードのリテラルを書かない。</li>
 </ul>
 <h3 id="37-表示表">3.7 表示表<a class="headerlink" href="#37-表示表" title="Permanent link">&para;</a></h3>
