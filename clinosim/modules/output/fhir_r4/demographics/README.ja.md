@@ -138,7 +138,23 @@ NDJSON を id で sort する。
   `JP_Practitioner` / `JP_PractitionerRole` を inline で付与。他の
   JP Core / JP-CLINS / US Core profile URI は
   [`../post_process/profile.py`](../post_process/profile.py) が積む。
-  US Patient は US Core race / ethnicity / birthsex extension を持つ。
+  US Patient は US Core race / ethnicity / birthsex extension と
+  USCDI v6 の人口統計要素(下記)を持つ。
+- **USCDI v6 の患者人口統計要素(US のみ)** — `us_core_demographics.py` が
+  US Patient に次を追加する: `us-core-individual-sex` extension(記録された
+  性別、全員)、`us-core-genderIdentity` extension(成人のうち記録がある割合、
+  「尋ねたが回答拒否」を含む)、`us-core-tribal-affiliation` extension
+  (American Indian / Alaska Native の患者のみ、`isEnrolled` 付き)、
+  `us-core-interpreter-needed` extension(全員。通訳が必要な患者は
+  その母語が `communication.language` にもなる)、ミドルネーム
+  (`name.given` の 2 番目)、email の `telecom`(例示用の予約ドメイン)。
+  `sexual_orientation.py` は `us-core-observation-sexual-orientation`
+  Observation(LOINC 76690-7、回答が記録されている成人)を出力する。
+  判定はすべて患者 ID のハッシュ(`determinism.sha_bernoulli` /
+  `sha_weighted_choice`)から行い、共有乱数ストリームを読まないため CIF は
+  変わらない。割合・出典・コードは
+  [`clinosim/locale/us/sogi_demographics.yaml`](../../../../locale/us/sogi_demographics.yaml)。
+  `deceasedDateTime` はこれまでどおり CIF の死亡時刻(死亡退院の退院時刻)。
 - **緊急連絡先の続柄コード** — `v2-0131#C` と HL7 v3-RoleCode の続柄。
   表示は `codes/data/hl7-v2-0131.yaml` / `hl7-v3-rolecode.yaml`
   (coding.display は英語、出力言語のラベルは `text`)。JP Core

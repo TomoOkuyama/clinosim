@@ -43,7 +43,9 @@ def test_us_named_patient_unchanged() -> None:
     p = _baby(given="Anna")
     p["patient_id"] = "POP-000001"
     name = _build_patient(p, "US")["name"][0]
-    assert name["given"] == ["Anna"]
+    # A US patient may also carry a middle name as the second given name (Issue #4829).
+    assert name["given"][0] == "Anna"
+    assert len(name["given"]) <= 2
     assert "text" not in name
 
 

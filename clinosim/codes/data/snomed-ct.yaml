@@ -1137,3 +1137,31 @@ codes:
   '736372004':
     en: Discharge care plan
     ja: 退院計画
+  # === Patient demographic answers: US Core individual sex, gender identity, sexual orientation and
+  # interpreter needed (Issue #4829). Displays as tx.fhir.org $lookup returns them (2026-12-12). ===
+  '248152002':
+    en: Female
+  '248153007':
+    en: Male
+  '446151000124109':
+    en: Identifies as male gender
+  '446141000124107':
+    en: Identifies as female gender
+  '407376001':
+    en: Male-to-female transsexual
+  '407377005':
+    en: Female-to-male transsexual
+  '33791000087105':
+    en: Identifies as nonbinary gender
+  '20430005':
+    en: Heterosexual
+  '38628009':
+    en: Gay
+  '42035005':
+    en: Bisexual
+  '765288000':
+    en: Sexually attracted to neither male nor female sex
+  '373066001':
+    en: 'Yes'
+  '373067005':
+    en: 'No'

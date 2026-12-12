@@ -1,0 +1,18 @@
+# What it is: The reasons HL7 defines for a data element having no value, such as 'asked but declined'.
+# Affects: The coded answer of the US sexual-orientation Observation and of the gender-identity extension when the patient declined to answer.
+# Read by: clinosim/codes/loader.py (the generic code-system accessors), through clinosim/modules/output/fhir_r4/demographics/us_core_demographics.py.
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the
+#   display the HL7 Terminology server (tx.fhir.org) returns for that code. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem data-absent-reason (http://terminology.hl7.org/CodeSystem/data-absent-reason), checked against tx.fhir.org on 2026-12-12.
+# Terms: CodeSystem = a named list of codes. FHIR = the healthcare data-exchange standard the output follows.
+#   Other terms: see docs/reference/glossary.md.
+metadata:
+  kind: code-system
+  name: HL7 Data Absent Reason
+  uri: http://terminology.hl7.org/CodeSystem/data-absent-reason
+  source: "HL7 Terminology (THO)"
+codes:
+  asked-declined: {en: "Asked But Declined"}
+  asked-unknown: {en: "Asked But Unknown"}
+  unknown: {en: "Unknown"}

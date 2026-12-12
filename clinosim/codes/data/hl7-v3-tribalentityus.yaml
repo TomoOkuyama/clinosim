@@ -1,0 +1,34 @@
+# What it is: The tribal entities recognised by the US Bureau of Indian Affairs, as HL7 lists them. Only the entities this simulator can assign are registered here.
+# Affects: The tribe named in the US tribal-affiliation extension of an American Indian or Alaska Native patient.
+# Read by: clinosim/codes/loader.py (the generic code-system accessors), through clinosim/modules/output/fhir_r4/demographics/us_core_demographics.py.
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the
+#   display the HL7 Terminology server (tx.fhir.org) returns for that code. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem v3-TribalEntityUS (http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS), checked against tx.fhir.org on 2026-12-12.
+# Terms: CodeSystem = a named list of codes. FHIR = the healthcare data-exchange standard the output follows.
+#   Other terms: see docs/reference/glossary.md.
+metadata:
+  kind: code-system
+  name: HL7 v3 Tribal Entity US
+  uri: http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS
+  source: "HL7 Terminology (THO)"
+codes:
+  "40": {en: "Cherokee Nation"}
+  "78": {en: "Eastern Band of Cherokee Indians"}
+  "315": {en: "United Keetoowah Band of Cherokee Indians in Oklahoma"}
+  "170": {en: "Navajo Nation, Arizona, New Mexico, & Utah"}
+  "20": {en: "Blackfeet Tribe of the Blackfeet Indian Reservation of Montana"}
+  "47": {en: "The Choctaw Nation of Oklahoma"}
+  "161": {en: "Mississippi Band of Choctaw Indians"}
+  "168": {en: "The Muscogee (Creek) Nation"}
+  "43": {en: "The Chickasaw Nation"}
+  "177": {en: "Oglala Sioux Tribe"}
+  "243": {en: "Rosebud Sioux Tribe of the Rosebud Indian Reservation, South Dakota"}
+  "289": {en: "Standing Rock Sioux Tribe of North & South Dakota"}
+  "264": {en: "The Seminole Nation of Oklahoma"}
+  "311": {en: "Turtle Mountain Band of Chippewa Indians of North Dakota"}
+  "262": {en: "Sault Ste. Marie Tribe of Chippewa Indians, Michigan"}
+  "155": {en: "Mescalero Apache Tribe of the Mescalero Reservation, New Mexico"}
+  "252": {en: "San Carlos Apache Tribe of the San Carlos Reservation, Arizona"}
+  "337": {en: "Zuni Tribe of the Zuni Reservation, New Mexico"}
+  "549": {en: "Central Council of the Tlingit & Haida Indian Tribes"}

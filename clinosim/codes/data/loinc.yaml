@@ -1170,6 +1170,9 @@ codes:
     ja: 尿中乱用薬物スクリーニング
 
   # === Issue #2260: emitted codes registered with their tx.fhir.org LOINC display ===
+  76690-7:
+    en: "Sexual orientation"
+    ja: "性的指向"
   11341-5:
     en: "History of Occupation"
     ja: "職歴"

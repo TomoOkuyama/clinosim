@@ -28,6 +28,15 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_identity_config, resident_insurer_number, vocab_display
 from clinosim.locale.loaders.fhir_identity import load_facility_identity
 from clinosim.modules.identity.copay import age_gate_config, age_on
+from clinosim.modules.output.fhir_r4.demographics.us_core_demographics import (
+    email_telecom,
+    gender_identity_extension,
+    individual_sex_extension,
+    interpreter_language,
+    interpreter_needed_extension,
+    middle_name,
+    tribal_affiliation_extension,
+)
 from clinosim.modules.output.fhir_r4.lib.common import (
     _social_category,
     build_address,
@@ -914,6 +923,9 @@ def _build_patient(
             )
     else:
         us_name: dict[str, Any] = {"use": "official", "family": family, **_given_part(given)}
+        if _profile.uses("us_core") and (_middle := middle_name(p, country)):
+            # Issue #4829: a middle name is the second given name (FHIR HumanName.given order).
+            us_name["given"] = [given, _middle]
         if not given and str(p.get("patient_id", "")).endswith("-BABY"):
             # An unnamed newborn (Issue #1247) is "Baby <family>" in US usage.
             us_name["text"] = f"Baby {family}".strip()
@@ -1017,6 +1029,16 @@ def _build_patient(
         _bs_ext = _build_us_core_birthsex_extension(str(p.get("sex") or ""))
         if _bs_ext:
             _uc_extensions.append(_bs_ext)
+        # Issue #4829: the USCDI v6 demographic extensions. Each is decided from a hash of the
+        # patient id (``us_core_demographics``), so no shared random stream is read.
+        for _ext in (
+            individual_sex_extension(p, country),
+            gender_identity_extension(p, country),
+            tribal_affiliation_extension(p, country),
+            interpreter_needed_extension(p, country),
+        ):
+            if _ext:
+                _uc_extensions.append(_ext)
         if _uc_extensions:
             resource.setdefault("extension", []).extend(_uc_extensions)
 
@@ -1073,6 +1095,11 @@ def _build_patient(
         telecoms = build_telecom(contact)
         if telecoms:
             resource["telecom"] = telecoms
+    if _profile.uses("us_core") and not any(t_.get("system") == "email" for t_ in resource.get("telecom", [])):
+        # Issue #4829: an email contact point for the share of patients with one on file.
+        _email = email_telecom(p, country)
+        if _email:
+            resource.setdefault("telecom", []).append(_email)
 
     # Marital status
     marital = p.get("marital_status", "")
@@ -1082,6 +1109,10 @@ def _build_patient(
 
     # Communication / preferred language
     lang = p.get("preferred_language", "")
+    if _profile.uses("us_core") and (_home := interpreter_language(p, country)):
+        # Issue #4829: a patient who needs an interpreter prefers the home language, so the
+        # interpreter-needed extension and the preferred language agree.
+        lang = _home
     if lang:
         # BCP-47 (`urn:ietf:bcp:47`) is English-only per both validators'
         # tx-server loadouts, but the two we target expect different

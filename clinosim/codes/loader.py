@@ -497,6 +497,10 @@ _BUILTIN_URIS: dict[str, str] = {
     "hl7-v3-participationtype": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
     "hl7-v3-administrativegender": "http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender",
     "hl7-v3-actpriority": "http://terminology.hl7.org/CodeSystem/v3-ActPriority",
+    # Issue #4829: answers of the US Core demographic elements.
+    "hl7-v3-nullflavor": "http://terminology.hl7.org/CodeSystem/v3-NullFlavor",
+    "hl7-data-absent-reason": "http://terminology.hl7.org/CodeSystem/data-absent-reason",
+    "hl7-v3-tribalentityus": "http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS",
     # C1-19: Immunization.statusReason for status="not-done".
     "hl7-v3-actreason": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
     # Issue #2628: Immunization.reportOrigin of a reported dose.

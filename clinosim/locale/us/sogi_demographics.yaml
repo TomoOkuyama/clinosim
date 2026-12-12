@@ -1,0 +1,231 @@
+# What it is: The shares used to give each US patient the extra demographic details that the US national
+#   record standard (USCDI version 6, US Core 9.0.0) asks for: sex, gender identity, sexual orientation,
+#   tribal membership, whether a language interpreter is needed, a middle name and an email address.
+#   Every share is a probability of a stable per-patient chance draw, so one patient always gets the same
+#   answers.
+# Affects: The US FHIR Patient resource (new individual-sex, gender-identity, tribal-affiliation and
+#   interpreter-needed extensions, a second given name, an email contact point, and for patients who need
+#   an interpreter the preferred language) and the US sexual-orientation Observation. Japan output is not
+#   affected.
+# Read by: clinosim/locale/loaders/demographics.py (load_us_core_demographics), used by
+#   clinosim/modules/output/fhir_r4/demographics/us_core_demographics.py.
+# How to edit: Text edit only. Keep every group of weights non-negative with a positive sum (weights are
+#   normalised when read); keep age bands in ascending order and the last band open-ended with a very
+#   large maximum age. Do not change a code, only the numbers; codes come from the HL7 US Core value sets.
+# Units: Shares and probabilities are fractions between 0 and 1 (0.05 = 5 percent). Ages are whole years.
+#   Weights are relative (only their ratios matter).
+# Source: Each block names its own source under `metadata.sources`; a value marked "modelling choice" has no
+#   published source and is a judgement of this simulator.
+# Terms: SOGI = sexual orientation and gender identity. LEP = limited English proficiency (a person who says
+#   they speak English "not well" or "not at all"). US Core = the US national FHIR profile family. USCDI =
+#   United States Core Data for Interoperability. ACS = American Community Survey of the US Census Bureau.
+#   AIAN = American Indian and Alaska Native. Other terms: see docs/reference/glossary.md.
+#
+# Notes: The probabilities in the draw order below never change the other generated data: they come from a
+#   hash of the patient id and a fixed label, not from the shared random streams.
+metadata:
+  kind: reference
+  name: sogi_demographics
+  verified: "2026-12-12"
+  # Each source below is followed by what it supplies (kept as comments because a source entry has fixed fields).
+  sources:
+    # Gallup 2024: straight 85.7 percent, bisexual 5.2, gay 2.0, lesbian 1.4, transgender 1.3, other under 1,
+    # declined to answer 5; LGBTQ+ share by generation (Gen Z 22.7, Millennials 12.0, Gen X 4.8, born
+    # before 1946 1.8).
+    - id: gallup-lgbtq-2024
+      kind: statistic
+      title: "Gallup, LGBTQ+ Identification in U.S. Rises to 9.3% (survey of 14,162 adults, 2024)"
+      version: "2025-02"
+      read_on: 2026-12-12
+      url: https://news.gallup.com/poll/656708/lgbtq-identification-rises.aspx
+    # Sexual orientation recorded for 23 percent and gender identity for 37 percent of patients
+    # (Grasso et al. 2019, Am J Public Health 109(8), quoted in this article's introduction; the
+    # underlying paper was not read).
+    - id: sogi-documentation-pmc9483721
+      kind: paper
+      title: "Sexual orientation and gender identity documentation at an academic movement disorders neurology clinic (quotes the 1,367 health centers, 25 million patients analysis)"
+      read_on: 2026-12-12
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9483721/
+    # Share of people speaking English "not well" or "not at all", by age band.
+    - id: acs-2024-b16004
+      kind: statistic
+      title: "US Census Bureau, American Community Survey 2024 1-year, table B16004 (age by language spoken at home by ability to speak English), read through the Census Reporter API"
+      version: "ACS 2024 1-year"
+      read_on: 2026-12-12
+      url: https://api.censusreporter.org/1.0/data/show/latest?table_ids=B16004&geo_ids=01000US
+    # Relative size of the language groups among people who speak English less than very well.
+    - id: acs-2024-c16001
+      kind: statistic
+      title: "US Census Bureau, American Community Survey 2024 1-year, table C16001 (language spoken at home, population 5 years and over), read through the Census Reporter API"
+      version: "ACS 2024 1-year"
+      read_on: 2026-12-12
+      url: https://api.censusreporter.org/1.0/data/show/latest?table_ids=C16001&geo_ids=01000US
+    # Share of people in a household with a broadband internet subscription, by age band.
+    - id: acs-2024-b28005
+      kind: statistic
+      title: "US Census Bureau, American Community Survey 2024 1-year, table B28005 (age by presence of a computer and types of internet subscription), read through the Census Reporter API"
+      version: "ACS 2024 1-year"
+      read_on: 2026-12-12
+      url: https://api.censusreporter.org/1.0/data/show/latest?table_ids=B28005&geo_ids=01000US
+    # Share of the American Indian alone-or-in-any-combination population: Cherokee 23.8 percent,
+    # Navajo Nation 6.7, Blackfeet 4.7, Choctaw 4.0.
+    - id: census-2020-dhc-a-aian
+      kind: statistic
+      title: "US Census Bureau, 2020 Census Detailed DHC-A: A Look at the Largest American Indian and Alaska Native Tribes and Villages"
+      version: "2023-10"
+      read_on: 2026-12-12
+      url: https://www.census.gov/library/stories/2023/10/2020-census-dhc-a-aian-population.html
+    # The allowed answer codes and tribal entity codes (checked with $expand and $lookup).
+    - id: hl7-us-core-9-valuesets
+      kind: terminology
+      title: "HL7 US Core 9.0.0 value sets and HL7 Terminology v3-TribalEntityUS, read through tx.fhir.org"
+      version: "9.0.0"
+      read_on: 2026-12-12
+      url: https://tx.fhir.org
+
+# --- Individual sex (Federal administrative sex) -------------------------------------------------------
+# The sex stored for the patient (M or F) is stated as the US Core "individual sex" value; no share is
+# needed. Each slug maps to a code of the named code system (system keys as in clinosim/codes/data).
+individual_sex:
+  codes:
+    M: {system: snomed-ct, code: "248153007"}   # Male
+    F: {system: snomed-ct, code: "248152002"}   # Female
+
+# --- Sexual orientation --------------------------------------------------------------------------------
+sexual_orientation:
+  # The code of each answer. The LOINC question code of the Observation is 76690-7 (Sexual orientation).
+  codes:
+    heterosexual: {system: snomed-ct, code: "20430005"}          # Heterosexual
+    homosexual: {system: snomed-ct, code: "38628009"}            # Gay (also used for lesbian)
+    bisexual: {system: snomed-ct, code: "42035005"}              # Bisexual
+    other: {system: hl7-v3-nullflavor, code: OTH}                # Other
+    declined: {system: hl7-data-absent-reason, code: asked-declined}   # Asked but declined
+  # Lowest age at which orientation is recorded (modelling choice: the Gallup survey covers adults).
+  min_age: 18
+  # Probability that the orientation is on file at all (23 percent of health-center patients, Grasso 2019).
+  # A patient with nothing on file gets no sexual-orientation Observation.
+  recorded_share: 0.23
+  # Of the patients with the orientation on file, the share who were asked and declined to answer
+  # (Gallup: 5 percent declined to answer).
+  declined_share: 0.05
+  # Share of adults identifying as lesbian, gay, bisexual, transgender or another non-straight identity, by
+  # age band (Gallup 2024 by generation, translated to ages in 2024: Gen Z 18-27, Millennials 28-43,
+  # Gen X 44-59, and the oldest born before 1946, aged 79 and over). The 60-78 band is a modelling choice
+  # (Gallup reports no value for the Baby Boomers); it lies between Gen X and the oldest.
+  non_straight_share_by_age:
+    - {max_age: 27, share: 0.227}
+    - {max_age: 43, share: 0.120}
+    - {max_age: 59, share: 0.048}
+    - {max_age: 78, share: 0.028}
+    - {max_age: 200, share: 0.018}
+  # How the non-straight share divides (weights; Gallup shares of all adults: bisexual 5.2, gay 2.0 plus
+  # lesbian 1.4 = 3.4, other identity just under 1 taken as 0.9). Keys: bisexual, homosexual (the US Core
+  # value set calls the code "Gay"; it covers lesbian women too), other.
+  non_straight_split: {bisexual: 5.2, homosexual: 3.4, other: 0.9}
+
+# --- Gender identity -----------------------------------------------------------------------------------
+gender_identity:
+  # The code of each answer (transgender_to_female = recorded male, identifies as female; the other way
+  # round for transgender_to_male).
+  codes:
+    male: {system: snomed-ct, code: "446151000124109"}               # Identifies as male gender
+    female: {system: snomed-ct, code: "446141000124107"}             # Identifies as female gender
+    transgender_to_female: {system: snomed-ct, code: "407376001"}    # Male-to-female transsexual
+    transgender_to_male: {system: snomed-ct, code: "407377005"}      # Female-to-male transsexual
+    nonbinary: {system: snomed-ct, code: "33791000087105"}           # Identifies as nonbinary gender
+    declined: {system: hl7-data-absent-reason, code: asked-declined} # Asked but declined
+  # Lowest age at which gender identity is recorded (modelling choice).
+  min_age: 18
+  # Probability that gender identity is on file (37 percent, Grasso 2019).
+  recorded_share: 0.37
+  # Of the patients with it on file, the share who were asked and declined (modelling choice: set equal to
+  # the Gallup declined-to-answer share of 5 percent, since no source gives the gender-identity figure).
+  declined_share: 0.05
+  # Share of adults who are transgender (Gallup 2024: 1.3 percent), before age scaling.
+  transgender_share: 0.013
+  # The transgender share is multiplied by this age band's non-straight share divided by Gallup's overall
+  # 9.3 percent (modelling choice: Gallup gives no transgender figure by age).
+  overall_non_straight_share: 0.093
+  # Of transgender patients, the share whose identity is non-binary (modelling choice; no source splits
+  # it). The rest identify as the gender opposite to the recorded sex (male-to-female or female-to-male).
+  nonbinary_share_of_transgender: 0.40
+
+# --- Language and interpreter ---------------------------------------------------------------------------
+language:
+  # The answer codes of the interpreter-needed extension (US Core "Yes/No/Unknown" answer set).
+  interpreter_codes:
+    "yes": {system: snomed-ct, code: "373066001"}   # Yes
+    "no": {system: snomed-ct, code: "373067005"}    # No
+  # Probability the person speaks English "not well" or "not at all" (ACS 2024 table B16004, all
+  # languages), by age band. Such a person prefers their home language and needs an interpreter. Children
+  # under 5 use the 5-17 value (modelling choice: the ACS counts people aged 5 and over).
+  interpreter_needed_share_by_age:
+    - {max_age: 17, share: 0.0197}
+    - {max_age: 64, share: 0.0507}
+    - {max_age: 200, share: 0.0544}
+  # Home language of those people (ACS 2024 table C16001, people speaking English less than very well; the
+  # three "other" groups were left out and the rest renormalised, 86 percent of the total kept). Keys are
+  # BCP 47 language tags; weights are the group sizes in people.
+  home_language_weights:
+    es: 18432220     # Spanish
+    zh: 1895001      # Chinese (including Mandarin and Cantonese)
+    ru: 926829       # Russian, Polish or other Slavic languages (tagged Russian)
+    vi: 918210       # Vietnamese
+    fr: 734200       # French, Haitian or Cajun (tagged French)
+    tl: 584724       # Tagalog (including Filipino)
+    ko: 565989       # Korean
+    ar: 513293       # Arabic
+    de: 352759       # German or other West Germanic languages (tagged German)
+
+# --- Email ---------------------------------------------------------------------------------------------
+email:
+  # Lowest age with an email of the person's own (modelling choice).
+  min_age: 13
+  # Probability an email address is on file, by age band: modelling choice set equal to the share of people
+  # living in a household with a broadband internet subscription (ACS 2024 table B28005: under 18 96.6
+  # percent, 18-64 95.7, 65 and over 88.2).
+  on_file_share_by_age:
+    - {max_age: 17, share: 0.966}
+    - {max_age: 64, share: 0.957}
+    - {max_age: 200, share: 0.882}
+  # Domains of the generated addresses: names reserved for examples (RFC 2606), so no real mailbox exists.
+  domains: [example.com, example.org, example.net]
+
+# --- Middle name ---------------------------------------------------------------------------------------
+middle_name:
+  # Probability a person has a middle name in the record (modelling choice: no source found). The name is
+  # drawn from the same sex-specific given-name table (SSA counts) as the first name.
+  share: 0.70
+
+# --- Tribal affiliation ----------------------------------------------------------------------------------
+tribal_affiliation:
+  # Only patients whose race is American Indian or Alaska Native (race slug native_american) get it.
+  race_slug: native_american
+  # Probability the tribe is on file for such a patient (modelling choice).
+  recorded_share: 0.70
+  # Probability a patient with a tribe on file is an enrolled member (modelling choice).
+  enrolled_share: 0.50
+  # Tribal entities with the HL7 v3-TribalEntityUS code. The weight is the Census 2020 share of the American
+  # Indian population (alone or in combination) for Cherokee, Navajo, Blackfeet and Choctaw, divided
+  # among the federally recognised bodies of the same name (the division is a modelling choice). The
+  # remaining weight is spread equally over the other listed tribes (modelling choice).
+  entities:
+    - {code: "40", weight: 15.0}     # Cherokee Nation
+    - {code: "78", weight: 5.0}      # Eastern Band of Cherokee Indians
+    - {code: "315", weight: 3.8}     # United Keetoowah Band of Cherokee Indians in Oklahoma
+    - {code: "170", weight: 6.7}     # Navajo Nation, Arizona, New Mexico, and Utah
+    - {code: "20", weight: 4.7}      # Blackfeet Tribe of the Blackfeet Indian Reservation of Montana
+    - {code: "47", weight: 3.0}      # The Choctaw Nation of Oklahoma
+    - {code: "161", weight: 1.0}     # Mississippi Band of Choctaw Indians
+    - {code: "168", weight: 5.0}     # The Muscogee (Creek) Nation
+    - {code: "43", weight: 5.0}      # The Chickasaw Nation
+    - {code: "177", weight: 5.0}     # Oglala Sioux Tribe
+    - {code: "243", weight: 5.0}     # Rosebud Sioux Tribe of the Rosebud Indian Reservation, South Dakota
+    - {code: "289", weight: 5.0}     # Standing Rock Sioux Tribe of North and South Dakota
+    - {code: "264", weight: 5.0}     # The Seminole Nation of Oklahoma
+    - {code: "311", weight: 5.0}     # Turtle Mountain Band of Chippewa Indians of North Dakota
+    - {code: "262", weight: 5.0}     # Sault Ste. Marie Tribe of Chippewa Indians, Michigan
+    - {code: "155", weight: 5.0}     # Mescalero Apache Tribe of the Mescalero Reservation, New Mexico
+    - {code: "252", weight: 5.0}     # San Carlos Apache Tribe of the San Carlos Reservation, Arizona
+    - {code: "337", weight: 5.0}     # Zuni Tribe of the Zuni Reservation, New Mexico
+    - {code: "549", weight: 5.0}     # Central Council of the Tlingit and Haida Indian Tribes
