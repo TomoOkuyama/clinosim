@@ -88,6 +88,17 @@ JP-CLINS URL 非追加):
 - Encounter / Practitioner / PractitionerRole / Coverage /
   FamilyMemberHistory / MedicationAdministration 等 (JP Core が適用基底)
 
+## JP-CLINS パッケージの入手
+
+JP-CLINS と jpfhir-terminology のパッケージは同梱しない。`clinosim simulate --country JP` はこれらを必要とする (無いと終了コード 2 で止まる)。最初に一度だけ取得する。
+
+```bash
+clinosim terminology fetch --country jp     # ダウンロード、SHA256 と版の検証、キャッシュへ配置
+clinosim terminology status --country jp    # 何がどこに入っているか
+```
+
+保存先は `$CLINOSIM_TERMINOLOGY_DIR`、なければプラットフォームのユーザーキャッシュ (macOS は `~/Library/Caches/clinosim/terminology`)。解決順は `$CLINOSIM_JP_CLINS_PKG_DIR` (パッケージのファイルを置いたディレクトリ)、clinosim のキャッシュ、`~/.fhir/packages`。版は `clinosim/codes/sources.yaml` に固定している ([仕様](design-guides/terminology-sources-spec.ja.md))。`--with-validation` を付けると validator だけが使う JP Core と JP-eCheckup も取得する。
+
 ## 例
 
 ```json

@@ -21,8 +21,8 @@ Each source has one `handling`.
 |---|---|---|---|
 | `bundled-registry` | Codes and displays copied into the repository as a curated registry file | `codes/data/<system>.yaml` | a PR that changes the file and the manifest edition together |
 | `bundled-snapshot` | A verified extract kept as a snapshot, which the registry is cross-checked against; also feeds a registry file | `codes/authoritative/*.json` (+ `codes/data`) | the source's refresh script (`refresh_script`), or a manual PR |
-| `fetched-package` | A package or artifact the user fetches. Never bundled in the repository or the PyPI package. Extracts clinosim needs for its registry may still be bundled | the user's cache (§4) | the planned `clinosim terminology fetch` (§9), until then a manual download |
-| `user-imported` | A master the user obtains under their own license and imports (no clinosim copy) | the user's cache (§4) | the planned `clinosim terminology import` (§9) |
+| `fetched-package` | A package or artifact the user fetches. Never bundled in the repository or the PyPI package. Extracts clinosim needs for its registry may still be bundled | the user's cache (§4) | `clinosim terminology fetch` (§4a) |
+| `user-imported` | A master the user obtains under their own license and imports (no clinosim copy) | the user's cache (§4) | `clinosim terminology import` (§4a) |
 | `reference-only` | Only an identifier or URL is used; nothing is copied | nowhere | — |
 
 A source whose license is `not confirmed` is not given a handling that widens what is copied. Copying more of it needs a maintainer decision (`THIRD_PARTY_TERMINOLOGIES.md` section 5).
@@ -44,7 +44,7 @@ A **source**:
 | `edition` | the edition clinosim is verified against, as a string; `null` when the source has none |
 | `registry` | registry files it feeds: `file`, optional `version`, `note`. `version` omitted = the source `edition`; a value = that file's `metadata.version`; `null` = the file has none |
 | `snapshots` | snapshots it feeds: `file`, optional `edition_text` (text the snapshot's `metadata` must contain; omitted = `edition`) |
-| `packages` | for a fetched source, each package or artifact: `id`, `version`, `url`, `sha256`, `role`, `required_files` (files the loader reads from it), `alias_id` / `alias_version` (the id and version the validator expands it under), `mirrors` (another URL serving the same version with different bytes: `url`, `sha256`, `note`) |
+| `packages` | for a fetched source, each package or artifact: `id`, `version`, `url`, `sha256`, `role`, `required_files` (files the loader reads from it), `alias_id` / `alias_version` (the id and version the validator expands it under), `mirrors` (another URL serving the same version with different bytes: `url`, `sha256`, `note`), `env_dir_var` (the environment variable a loader reads as an explicit directory of this package's files, §4) |
 | `refresh_script` | the script that refreshes the bundled extract, if one exists |
 | `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_on`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
 | `attribution` | the attribution text the owner asks for, where known; NOTICE carries it |
@@ -61,7 +61,15 @@ The loader that needs a fetched package (today the JP lab coding, `labs/coding_p
 3. `~/.fhir/packages/<package id>#<version>/package/` (the FHIR package cache).
 4. Otherwise an error that names the package, the version and the fetch command.
 
-The package id and version come from the manifest. Steps 2 and the fetch command are implemented by the CLI phase (§9); until then the loader keeps its current search order and reads only the id and version from the manifest. A fetched package's bytes are verified against `sha256` when fetched; `package.json` `version` pins the release, the SHA256 pins the bytes (a URL path can be republished).
+The package id and version come from the manifest. Each package is resolved on its own, so no merging of packages is needed (the JP-CLINS structure definition is looked up in the JP-CLINS package, the JLAC CodeSystems in the jpfhir-terminology package). A location counts when every file in the package's `required_files` is present. The environment variable is named in the manifest (`env_dir_var`), not in Python; its directory may hold several packages' files (a merged directory), and when its `package.json` names the package at another version a warning is logged and the files are used. The location used is logged at debug level and shown by `clinosim terminology status`. The development fallback to a sibling `../fhir-jp-validator` checkout is removed: a location the user cannot see or set is not a resolution step. A fetched package's bytes are verified against `sha256` when fetched; `package.json` `version` pins the release, the SHA256 pins the bytes (a URL path can be republished).
+
+## 4a. The `clinosim terminology` command
+
+`clinosim terminology` (`clinosim/simulator/cli_terminology.py`; the cache and fetch code is `clinosim/codes/terminology_cache.py`, standard library only):
+
+- `status [--country XX] [--dir PATH] [--json]`: per source its handling, edition, license name and `handled_as`, attribution, and for each package its pinned version, where it resolves (§4) and the version found there.
+- `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]`: downloads each package URL (then its `mirrors`), checks the SHA256 of that URL, extracts a `.tgz` safely (absolute paths, `..`, links and special files are rejected), checks that `package/package.json` carries the pinned `version` and that every `required_files` entry exists, and moves the result into `<cache>/<package id>#<version>/` atomically; a failed fetch leaves nothing in the cache. A `.jar` artifact is stored as the file. A package already present and verified (a `.clinosim-package.json` marker with a known SHA256) is skipped; `--force` downloads again. `--country` selects the `fetched-package` sources of that country and, of their packages, those that list `required_files` (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need `--with-validation`. A source of every country (`*`, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails.
+- `import SOURCE_ID PATH`: copies a file or directory into `<cache>/<source id>#<edition>/` for a `user-imported` source. The manifest lists no `user-imported` source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.
 
 ## 5. Update workflow
 
@@ -103,6 +111,7 @@ All in `tests/unit/codes/test_terminology_sources_4813.py` unless noted.
 | The JAMI package facts (CC0-1.0 vs CC BY-ND 4.0) are in the manifest, `NOTICE` and `THIRD_PARTY_TERMINOLOGIES(.ja).md`; no license conclusion is drawn | `test_jami_package_license_facts_are_recorded` |
 | `coding_package.py` reads package ids and versions from the manifest, and its file-name constants equal `required_files` | `test_coding_package_reads_its_pins_from_the_manifest` |
 | `.github/jp-validator-pins.env`, `.github/us-validator-pins.env` and the JP-CLINS gate workflow equal the manifest (URL, SHA256, id, version) | `test_jp_validator_pins_equal_the_manifest`, `test_us_validator_pins_equal_the_manifest`, `test_jp_clins_gate_workflow_pins_equal_the_manifest` |
+| Fetch verifies SHA256 and `package.json` version, rejects unsafe archive members, is idempotent; resolution order; status output; the JP error names the fetch command | `tests/unit/codes/test_terminology_cli_4814.py` |
 | NOTICE and the inventory ship in the sdist | `tests/unit/codes/test_code_file_versions_4027.py` |
 
 ## 9. Planned phases (META #4812)
@@ -111,7 +120,7 @@ Each phase adds optional fields to the manifest; none changes a field's meaning.
 
 | Phase | Issue | Adds |
 |---|---|---|
-| CLI | #4814 | `clinosim terminology status / fetch / import`, the cache directory of §4, loader resolution from the manifest (no version constants in Python) |
+| CLI (done) | #4814 | `clinosim terminology status / fetch / import` (§4a), the cache directory of §4, loader resolution from the manifest (no version constants in Python) |
 | CI | #4815 | the workflows, the release and the nightly audit fetch through the command; the pin files and the gate's inline pins are removed in favor of the manifest |
 | User docs | #4816 | "Getting and updating terminologies" per country, dataset cards |
 | Refresh | #4817 | refresh scripts driven by the manifest for every bundled source |

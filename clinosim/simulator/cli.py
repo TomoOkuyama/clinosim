@@ -20,6 +20,7 @@ from clinosim.simulator import (
     cli_narrate,
     cli_regenerate,
     cli_simulate,
+    cli_terminology,
     cli_test_disease,
     cli_test_encounter,
     cli_validate,
@@ -49,6 +50,7 @@ def main() -> None:
     cli_diff.register(sub)
     cli_regenerate.register(sub)
     cli_narrate.register_check_narratives(sub)
+    cli_terminology.register(sub)
 
     from clinosim.audit.cli import add_audit_subparser, dispatch_audit
     from clinosim.benchmarks.cli import add_benchmark_subparser, dispatch_benchmark

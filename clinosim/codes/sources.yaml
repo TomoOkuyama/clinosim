@@ -417,6 +417,7 @@ sources:
         url: https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
         sha256: 37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc
         role: JP-CLINS IG; the structure of JP Observation LabResult eCS
+        env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
         required_files:
           - StructureDefinition-JP-Observation-LabResult-eCS.json
         mirrors:
@@ -472,6 +473,7 @@ sources:
         role: JLAC10 / JLAC11 lab CodeSystems for the JP lab coding; validator dependency
         alias_id: jpfhir-terminology.r4
         alias_version: 2.0.0
+        env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
         required_files:
           - CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json

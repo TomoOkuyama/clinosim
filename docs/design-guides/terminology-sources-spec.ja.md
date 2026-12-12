@@ -21,8 +21,8 @@
 |---|---|---|---|
 | `bundled-registry` | コードと display をキュレーション済みのレジストリファイルとして同梱 | `codes/data/<system>.yaml` | ファイルとマニフェストの版を同時に変える PR |
 | `bundled-snapshot` | 検証済みの抜粋をスナップショットとして同梱し、レジストリはこれと突き合わせる。レジストリファイルにも反映される | `codes/authoritative/*.json` (+ `codes/data`) | 出典の refresh スクリプト (`refresh_script`)、または手作業の PR |
-| `fetched-package` | 利用者が取得するパッケージ・成果物。リポジトリにも PyPI パッケージにも同梱しない。レジストリ用の抜粋は同梱することがある | 利用者のキャッシュ (§4) | 予定の `clinosim terminology fetch` (§9)。それまでは手動ダウンロード |
-| `user-imported` | 利用者が自分のライセンスで入手して取り込むマスター (clinosim の複製なし) | 利用者のキャッシュ (§4) | 予定の `clinosim terminology import` (§9) |
+| `fetched-package` | 利用者が取得するパッケージ・成果物。リポジトリにも PyPI パッケージにも同梱しない。レジストリ用の抜粋は同梱することがある | 利用者のキャッシュ (§4) | `clinosim terminology fetch` (§4a) |
+| `user-imported` | 利用者が自分のライセンスで入手して取り込むマスター (clinosim の複製なし) | 利用者のキャッシュ (§4) | `clinosim terminology import` (§4a) |
 | `reference-only` | 識別子や URL だけを使う。複製しない | なし | — |
 
 ライセンスが `not confirmed` の出典に対し、複製範囲を広げる取り扱いは与えない。広げるにはメンテナーの判断が要る (`THIRD_PARTY_TERMINOLOGIES.ja.md` 5 章)。
@@ -44,7 +44,7 @@
 | `edition` | clinosim が照合している版 (文字列)。版を持たない出典は `null` |
 | `registry` | 反映先のレジストリファイル: `file`、任意の `version`、`note`。`version` 省略 = 出典の `edition`、値あり = そのファイルの `metadata.version`、`null` = ファイルに無い |
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
-| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`) |
+| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4) |
 | `refresh_script` | 同梱抜粋を更新するスクリプト (ある場合) |
 | `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_on`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
@@ -61,7 +61,15 @@
 3. `~/.fhir/packages/<package id>#<version>/package/` (FHIR パッケージキャッシュ)。
 4. どれも無ければ、パッケージ・版・取得コマンドを名指すエラー。
 
-パッケージ id と版はマニフェストから得る。手順 2 と取得コマンドは CLI フェーズ (§9) で実装する。それまでローダーは現在の探索順を保ち、マニフェストからは id と版だけを読む。取得するパッケージのバイト列は取得時に `sha256` で検証する。`package.json` の `version` がリリースを、SHA256 がバイト列を固定する (URL のパスは再公開され得る)。
+パッケージ id と版はマニフェストから得る。各パッケージは個別に解決するので、パッケージの結合は不要である (JP-CLINS の StructureDefinition は JP-CLINS パッケージから、JLAC の CodeSystem は jpfhir-terminology パッケージから探す)。置き場所は、そのパッケージの `required_files` が全て揃っているときに有効とする。環境変数名は Python ではなくマニフェスト (`env_dir_var`) が持つ。そのディレクトリには複数パッケージのファイルを置いてよく (結合ディレクトリ)、`package.json` が同じパッケージの別の版を名乗るときは警告を出してそのファイルを使う。使った場所は debug ログに出し、`clinosim terminology status` が表示する。隣の `../fhir-jp-validator` チェックアウトへの開発用フォールバックは廃止した (利用者に見えず設定もできない場所は解決手順ではない)。取得するパッケージのバイト列は取得時に `sha256` で検証する。`package.json` の `version` がリリースを、SHA256 がバイト列を固定する (URL のパスは再公開され得る)。
+
+## 4a. `clinosim terminology` コマンド
+
+`clinosim terminology` (`clinosim/simulator/cli_terminology.py`。キャッシュと取得のコードは標準ライブラリのみの `clinosim/codes/terminology_cache.py`):
+
+- `status [--country XX] [--dir PATH] [--json]`: 出典ごとに handling、版、ライセンス名と `handled_as`、attribution、各パッケージの pin した版・解決先 (§4)・そこで見つかった版を表示する。
+- `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]`: 各パッケージの URL (次に `mirrors`) をダウンロードし、その URL の SHA256 を検証し、`.tgz` を安全に展開する (絶対パス・`..`・リンク・特殊ファイルは拒否)。`package/package.json` が pin した `version` であることと `required_files` が全て在ることを確認し、`<cache>/<package id>#<version>/` へ原子的に移す。失敗してもキャッシュには何も残らない。`.jar` 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ `.clinosim-package.json` マーカー) のパッケージは飛ばし、`--force` で再取得する。`--country` はその国の `fetched-package` 出典のうち `required_files` を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は `--with-validation` が要る。全国共通 (`*`、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。
+- `import SOURCE_ID PATH`: `user-imported` 出典のファイルまたはディレクトリを `<cache>/<source id>#<edition>/` へコピーする。マニフェストに `user-imported` 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。
 
 ## 5. 更新手順
 
@@ -103,6 +111,7 @@ CI フェーズ (§9) が pin ファイルとワークフローをマニフェ�
 | JAMI パッケージの事実 (CC0-1.0 と CC BY-ND 4.0) がマニフェスト・`NOTICE`・`THIRD_PARTY_TERMINOLOGIES(.ja).md` にあり、ライセンスの結論を出していない | `test_jami_package_license_facts_are_recorded` |
 | `coding_package.py` がパッケージ id・版をマニフェストから読み、ファイル名定数が `required_files` と等しい | `test_coding_package_reads_its_pins_from_the_manifest` |
 | `.github/jp-validator-pins.env`、`.github/us-validator-pins.env`、JP-CLINS ゲートのワークフローがマニフェスト (URL、SHA256、id、版) と等しい | `test_jp_validator_pins_equal_the_manifest`、`test_us_validator_pins_equal_the_manifest`、`test_jp_clins_gate_workflow_pins_equal_the_manifest` |
+| 取得が SHA256 と `package.json` の版を検証する・安全でないアーカイブメンバーを拒否する・冪等であること、解決順、status の出力、JP のエラーが取得コマンドを示すこと | `tests/unit/codes/test_terminology_cli_4814.py` |
 | NOTICE と一覧が sdist に入る | `tests/unit/codes/test_code_file_versions_4027.py` |
 
 ## 9. 予定のフェーズ (META #4812)
@@ -111,7 +120,7 @@ CI フェーズ (§9) が pin ファイルとワークフローをマニフェ�
 
 | フェーズ | Issue | 追加するもの |
 |---|---|---|
-| CLI | #4814 | `clinosim terminology status / fetch / import`、§4 のキャッシュディレクトリ、マニフェストからのローダー解決 (Python に版の定数を置かない) |
+| CLI (完了) | #4814 | `clinosim terminology status / fetch / import` (§4a)、§4 のキャッシュディレクトリ、マニフェストからのローダー解決 (Python に版の定数を置かない) |
 | CI | #4815 | ワークフロー・リリース・nightly 監査がコマンド経由で取得。pin ファイルとゲートの inline pin を廃止してマニフェストを参照 |
 | 利用者向け文書 | #4816 | 国別の「用語体系の入手と更新」、データセットカード |
 | Refresh | #4817 | すべての同梱出典についてマニフェスト駆動の refresh スクリプト |

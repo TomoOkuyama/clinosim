@@ -296,8 +296,8 @@ def test_fixed_display_returns_na_when_pkg_absent(monkeypatch):
     check = _check_fixed_display([obs])
     assert check.outcome == Outcome.NA
     assert check.detail.get("pkg_missing") is True
-    # Message must be actionable — mention the pkg id and env var override.
-    assert "clinical-information-sharing" in check.message
+    # Message must be actionable — name the fetch command and the env var override.
+    assert "clinosim terminology fetch --country jp" in check.message
     assert "CLINOSIM_JP_CLINS_PKG_DIR" in check.message
 
 

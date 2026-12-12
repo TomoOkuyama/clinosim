@@ -49,9 +49,9 @@ class TestEnforceJpClinsPkgGate:
         assert "JP-CLINS package not detected" in err
         assert "--allow-legacy" in err
         # The error message must tell the caller both install paths, not
-        # just one — the two paths are non-equivalent (fhir install ships
-        # jpfhir-terminology too; the env var is a manual override).
-        assert "fhir install clinical-information-sharing" in err
+        # just one — the two paths are non-equivalent (fetch downloads both
+        # packages; the env var is a manual override).
+        assert "clinosim terminology fetch --country jp" in err
         assert "CLINOSIM_JP_CLINS_PKG_DIR" in err
 
     def test_pkg_absent_with_allow_legacy_warns_and_returns(self, capsys):
