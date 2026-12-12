@@ -3126,13 +3126,15 @@
 </span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>├── CareTeam.ndjson                  # encounter ごとに 1 件 (主治医 + 担当看護師)
 </span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>├── Goal.ndjson                      # US のみ: 慢性疾患の治療目標 (HbA1c・血圧・LDL。US Core Goal)。患者と目標ごとに 1 件
 </span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>├── CarePlan.ndjson                  # US のみ: 慢性疾患の受診・退院ごとの評価と計画 (US Core CarePlan)
-</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>├── AllergyIntolerance.ndjson        # 患者レベル (重複排除済み)
-</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>├── Coverage.ndjson                  # 保険加入 (US は payor; JP は JP Core 被保険者番号/記号/番号/枝番)
-</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>├── Provenance.ndjson                # US のみ (US Core 9.0.0 us-core-provenance): 臨床記録の作成者・作成者の役割・作成時刻・作成者の組織。記録行為 1 回につき 1 件、対象は参照で指す
-</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>├── Practitioner.ndjson              # 医師、看護師、技師
-</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>├── PractitionerRole.ndjson          # 専門科 + organization + 病棟位置
-</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>├── Organization.ndjson              # 病院 + 診療科 + 保険者 (保険者、JP)
-</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>└── Location.ndjson                  # 病棟 + ベッド + 手術室
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>├── QuestionnaireResponse.ndjson     # US のみ: 健診・ウェルネス受診で記入するスクリーニング票 (社会的ニーズ・PHQ-9・運動。US Core QuestionnaireResponse)。回答の Observation は `derivedFrom` で戻る
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>├── AllergyIntolerance.ndjson        # 患者レベル (重複排除済み)
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>├── Coverage.ndjson                  # 保険加入 (US は payor; JP は JP Core 被保険者番号/記号/番号/枝番)
+</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>├── MedicationDispense.ndjson        # US のみ (US Core 9.0.0 us-core-medicationdispense): 持ち帰り処方の薬局での調剤 (初回調剤と再調剤、または未受取)。更新された MedicationRequest には患者申告の服薬状況 extension が付く
+</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>├── Provenance.ndjson                # US のみ (US Core 9.0.0 us-core-provenance): 臨床記録の作成者・作成者の役割・作成時刻・作成者の組織。記録行為 1 回につき 1 件、対象は参照で指す
+</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>├── Practitioner.ndjson              # 医師、看護師、技師
+</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>├── PractitionerRole.ndjson          # 専門科 + organization + 病棟位置
+</span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>├── Organization.ndjson              # 病院 + 診療科 + 保険者 (保険者、JP)
+</span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>└── Location.ndjson                  # 病棟 + ベッド + 手術室
 </span></code></pre></div>
 <p>各行 = 1 FHIR リソース。<code>Resource.id</code> は全 resource type 横断で一意。
 Reference integrity を維持。</p>
@@ -3344,6 +3346,10 @@ Reference integrity を維持。</p>
 <tr>
 <td>MedicationRequest</td>
 <td>medicationCodeableConcept (RxNorm)、dosageInstruction (text + doseAndRate + timing repeat + route SNOMED)、encounter、requester、reasonReference</td>
+</tr>
+<tr>
+<td>MedicationDispense (US のみ)</td>
+<td>status (completed / 未受取は cancelled)、medicationCodeableConcept、subject、context (初回調剤)、performer (薬局 Organization)、authorizingPrescription、type (初回 / 再調剤)、quantity、daysSupply、whenPrepared、whenHandedOver、dosageInstruction</td>
 </tr>
 <tr>
 <td>MedicationAdministration</td>

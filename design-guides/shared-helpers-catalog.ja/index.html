@@ -3212,6 +3212,10 @@
 <td>国別 YAML ブロックのセクションキー。</td>
 </tr>
 <tr>
+<td><code>clinosim/countries/__init__.py</code> <code>optional_country_yaml(country, filename)</code></td>
+<td>国ごとの任意の locale ファイル (<code>locale/&lt;cc&gt;/&lt;filename&gt;</code>)。その国にプロファイルまたはファイルが無ければ <code>{}</code>。任意モジュールの入口。<code>is_us(...) or is_jp(...)</code> は使わない。</td>
+</tr>
+<tr>
 <td><code>clinosim/countries/__init__.py</code> <code>lang_name(lang, in_lang=)</code> / <code>output_language_instruction(lang)</code> / <code>has_authored_narrative(lang)</code></td>
 <td>言語名、LLM への「この言語で書け」指示、その言語に記述済みの narrative があるか。</td>
 </tr>
@@ -3918,6 +3922,10 @@
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/common.py</code> <code>system_coding(system_key, code, lang)</code> / <code>dual_slot_concept(system_key, code, lang, text=)</code></td>
 <td>すべての Coding と CodeableConcept。英語のみの体系の dual-slot 規則を内蔵。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/us_core_terminology.py</code> <code>us_core_coding(section, key, country, lang)</code></td>
+<td>全国共通のコードが US Core の value set に無いときに足す Coding (手術室の <code>Location.type</code>、<code>PractitionerRole.code</code> の機能)。US Core を適用しない国では <code>None</code>。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/common.py</code> <code>display_entry(text)</code></td>

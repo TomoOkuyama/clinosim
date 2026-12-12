@@ -2932,6 +2932,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4d-refreshing-a-bundled-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4d. Refreshing a bundled source
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-update-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3123,8 +3134,20 @@
 <td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>), <code>env_dir_var</code> (the environment variable a loader reads as an explicit directory of this package's files, §4), <code>validator</code> (<code>ig</code> = passed to the FHIR validator as <code>-ig</code>; <code>dependency</code> = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b)</td>
 </tr>
 <tr>
+<td><code>validator_args</code></td>
+<td>extra FHIR validator flags by country code, for the jar's source only (§4b)</td>
+</tr>
+<tr>
 <td><code>refresh_script</code></td>
-<td>the script that refreshes the bundled extract, if one exists</td>
+<td>the repository script that rebuilds the bundled extract from the owner's public service or download (§4d); <code>refresh_args</code> are its fixed arguments</td>
+</tr>
+<tr>
+<td><code>refresh_procedure</code></td>
+<td>the manual procedure for a bundled source without a script, or for the extracts bundled from a fetched package (§4d)</td>
+</tr>
+<tr>
+<td><code>later_editions</code></td>
+<td>editions other than <code>edition</code> that some bundled concepts were read from (a mixed snapshot); empty when the snapshot has one edition</td>
 </tr>
 <tr>
 <td><code>update_check</code></td>
@@ -3165,12 +3188,13 @@
 <li>
 <p><code>update --check [--country XX] [--json] [--fail-on-newer] [--timeout SECONDS]</code>: reports newer published editions (§4c).</p>
 </li>
+<li><code>refresh SOURCE_ID [--dry-run] [-- SCRIPT_ARGS]</code>: runs the source's <code>refresh_script</code> (§4d).</li>
 </ul>
 <h2 id="4b-the-fhir-validator-and-ci">4b. The FHIR validator and CI<a class="headerlink" href="#4b-the-fhir-validator-and-ci" title="Permanent link">&para;</a></h2>
 <p>The validation workflows (<code>jp-validate.yml</code>, <code>us-validate.yml</code>) and <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> take the validator jar and the IG packages from the cache, never from a URL of their own:</p>
 <ul>
 <li><code>clinosim terminology fetch --country CC --with-validation</code> fetches the packages of the country and the validator jar (the <code>hapi-fhir-validator</code> source, countries <code>*</code>).</li>
-<li><code>clinosim terminology validator --country CC --jar</code> prints the jar path. <code>--home DIR</code> copies every package with a <code>validator</code> role into <code>DIR/.fhir/packages/&lt;alias_id or id&gt;#&lt;alias_version or version&gt;/package</code> (where the validator looks; run it with <code>-Duser.home=DIR</code>), drops a LOINC CodeSystem fragment from the copy (tx.fhir.org holds the full LOINC and refuses LOINC sent as a tx-resource, Issue #4735), and prints one line per package: <code>ig</code> or <code>dependency</code>, the source id, <code>&lt;id&gt;#&lt;version&gt;</code>. The scripts pass the <code>ig</code> lines as <code>-ig &lt;id&gt;#&lt;version&gt;</code>; no online package resolution is left, so a run never validates against an unpinned IG.</li>
+<li><code>clinosim terminology validator --country CC --jar</code> prints the jar path. <code>--home DIR</code> copies every package with a <code>validator</code> role into <code>DIR/.fhir/packages/&lt;alias_id or id&gt;#&lt;alias_version or version&gt;/package</code> (where the validator looks; run it with <code>-Duser.home=DIR</code>), drops a LOINC CodeSystem fragment from the copy (tx.fhir.org holds the full LOINC and refuses LOINC sent as a tx-resource, Issue #4735), and prints one line per package: <code>ig</code> or <code>dependency</code>, the source id, <code>&lt;id&gt;#&lt;version&gt;</code>. <code>--args</code> prints the extra validator flags the manifest holds for the country (<code>validator_args</code> of the <code>hapi-fhir-validator</code> source, one per line; US: <code>-locale en-US -sct us</code>, JP: <code>-locale en-US</code>, so displays are checked in English whatever the machine language and the US Core value sets that use SNOMED CT US Edition concepts resolve). The scripts pass the <code>--args</code> flags and the <code>ig</code> lines as <code>-ig &lt;id&gt;#&lt;version&gt;</code>; no online package resolution is left, so a run never validates against an unpinned IG.</li>
 <li>Every workflow that needs a package calls the composite action <code>.github/actions/fetch-terminology</code>, which runs <code>clinosim terminology fetch</code> and caches the default cache directory with <code>actions/cache</code>, keyed on the hash of <code>clinosim/codes/sources.yaml</code>. The gate, <code>release.yml</code> and <code>nightly.yml</code> use <code>--country jp</code>; the validation workflows <code>--with-validation</code>. No workflow or script holds a package URL or SHA256 (§8). The <code>CLINOSIM_JP_CLINS_PKG_DIR</code> variable is no longer set in CI: the loader finds each package in the cache.</li>
 <li><code>release.yml</code> builds the JP presets and the JP code catalog with the packages (no legacy fallback) and runs <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> on each JP preset; the release fails when the axis fails.</li>
 <li>The unit and integration test harnesses keep <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>), the record-invariants job runs JP with <code>--allow-legacy</code>: they check structure, times and counts that the lab coding does not change, and a package fetch per shard would cost network time on every PR. Nothing that ships data uses the escape hatch.</li>
@@ -3184,13 +3208,23 @@
 <li><code>scheme</code>: <code>semver</code> (numeric <code>major.minor.patch</code>; a release sorts after its pre-releases), <code>date</code> (ISO <code>2026-10-28</code>; <code>date_format</code> is the <code>strptime</code> format when the listing writes it differently, e.g. <code>%d-%b-%Y</code>), <code>year</code> (the first four digits: <code>FY2027</code> and <code>2027</code> compare equal).</li>
 <li>Output: a table <code>source / current / latest / status</code>, or <code>--json</code> (<code>{"sources": [{source_id, current, latest, status, reason}]}</code>). <code>status</code> is <code>up-to-date</code>, <code>newer available</code> or <code>unknown</code> with a <code>reason</code>. A network failure, a non-JSON answer, a listing that names no edition or an edition that does not fit the scheme makes that source <code>unknown</code>; the other sources are still checked. One request per source, no retry, a 10 s default timeout, <code>User-Agent: clinosim/&lt;version&gt;</code>.</li>
 <li>The exit status is 0 whatever the result; with <code>--fail-on-newer</code> it is 1 when any source is <code>newer available</code> (for a scheduled CI job).</li>
-<li>An <code>update_check</code> is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: <code>us-core</code> (the registry listing above), <code>rxnorm</code> (<code>https://rxnav.nlm.nih.gov/REST/version.json</code>; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), <code>icd10cm-cms</code> (the "<code>&lt;year&gt;</code> ICD-10-CM files" entries on <code>https://www.cms.gov/medicare/coding-billing/icd-10-codes</code>). <code>none</code> with a note: LOINC (bot-check page), SNOMED CT (login), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no <code>package-list.json</code> under jpfhir.jp).</li>
+<li>An <code>update_check</code> is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: <code>us-core</code> (the registry listing above), <code>rxnorm</code> (<code>https://rxnav.nlm.nih.gov/REST/version.json</code>; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), <code>icd10cm-cms</code> (the "<code>&lt;year&gt;</code> ICD-10-CM files" entries on <code>https://www.cms.gov/medicare/coding-billing/icd-10-codes</code>). <code>snomed-ct</code> reads the edition <code>tx.fhir.org</code> serves when no version is given (a lookup of the root concept; the server's default edition, not the owner's release list, which is behind a login). <code>none</code> with a note: LOINC (bot-check page), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no <code>package-list.json</code> under jpfhir.jp).</li>
 <li>A <code>newer available</code> is a prompt to decide, not an instruction: moving a source follows §5 and, for a bundled source, the license and bundling rules of §2.</li>
 </ul>
+<h2 id="4d-refreshing-a-bundled-source">4d. Refreshing a bundled source<a class="headerlink" href="#4d-refreshing-a-bundled-source" title="Permanent link">&para;</a></h2>
+<p><code>clinosim terminology refresh SOURCE_ID [--dry-run] [-- SCRIPT_ARGS]</code> (<code>clinosim/codes/refresh.py</code>) is the one entry point for rebuilding a bundled snapshot. It needs a repository checkout and, for most scripts, the owner's public service.</p>
+<ul>
+<li>A bundled source (<code>bundled-registry</code>, <code>bundled-snapshot</code>) with a <code>refresh_script</code> runs that script with its <code>refresh_args</code>; <code>--dry-run</code> is passed through (the script reads and reports and writes nothing) and everything after <code>--</code> goes to the script unchanged (a script that needs a downloaded master takes its path there).</li>
+<li>A bundled source without a script (the owner publishes no stable machine-readable service, or the file is a download whose URL changes) prints its <code>refresh_procedure</code> and exits with status 2. Every bundled source has a script or a procedure; the guard tests check this.</li>
+<li>A <code>fetched-package</code>, <code>user-imported</code> or <code>reference-only</code> source is refused: it is not rebuilt into the repository (a fetched package is obtained with <code>fetch</code>). The procedure for the extracts clinosim bundles from a fetched package is printed with the refusal.</li>
+<li>Scripts today: for SNOMED CT and LOINC, <code>scripts/refresh_authoritative_tx.py</code> (tx.fhir.org <code>CodeSystem/$lookup</code> at the manifest edition, the registry codes as the code list; the SNOMED snapshots and the LOINC snapshot are rewritten); for RxNorm, <code>scripts/refresh_rxnorm_scd.py</code> (RxNav); for the MEDIS drug master, <code>scripts/refresh_authoritative_yj_used.py</code> (a master file the maintainer downloads under the MEDIS terms).</li>
+<li>A mixed-edition snapshot is recorded as <code>edition</code> (the base) plus <code>later_editions</code>; the SNOMED CT snapshots were built at 20250201 with later additions at 20260701, and a refresh at one edition removes the mix.</li>
+</ul>
+<p>Moving a bundled source to a new edition is: change <code>edition</code> (and a snapshot file name that carries it) in the manifest, run <code>clinosim terminology refresh SOURCE_ID</code>, review the diff, update <code>metadata.version</code> of the registry files, <code>NOTICE</code> and <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code>, then run the tests of §8.</p>
 <h2 id="5-update-workflow">5. Update workflow<a class="headerlink" href="#5-update-workflow" title="Permanent link">&para;</a></h2>
 <p>To move a source to a new edition:</p>
 <ol>
-<li>Obtain the new edition from the owner (for a bundled source, with the refresh script when there is one).</li>
+<li>Obtain the new edition from the owner (for a bundled source, <code>clinosim terminology refresh SOURCE_ID</code>, §4d, or the source's manual <code>refresh_procedure</code>).</li>
 <li>Update the registry file(s) and snapshot(s); set each file's <code>metadata.version</code>.</li>
 <li>Update the source's <code>edition</code> (and a <code>version</code> / <code>edition_text</code> override only where the file legitimately differs, with a <code>note</code>) and, for a fetched package, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>mirrors</code>.</li>
 <li>Run <code>pytest tests/unit/codes/test_terminology_sources_4813.py</code>. It fails for every file or pin that still names the old edition.</li>
@@ -3240,6 +3274,14 @@
 <tr>
 <td>A <code>refresh_script</code> exists</td>
 <td><code>test_refresh_scripts_exist</code></td>
+</tr>
+<tr>
+<td>Every bundled source has a script or a manual procedure; scripts accept <code>--dry-run</code>; <code>terminology refresh</code> refuses fetched / imported / reference-only sources and prints the procedure of a source without a script</td>
+<td><code>tests/unit/codes/test_terminology_refresh_4817.py</code></td>
+</tr>
+<tr>
+<td>The attribution documents (<code>NOTICE</code>, <code>THIRD_PARTY_TERMINOLOGIES.md</code>) name each bundled source's edition and every <code>later_editions</code> entry; a snapshot file name that carries an edition equals the manifest edition; a mixed snapshot's metadata names the later edition</td>
+<td>same file</td>
 </tr>
 <tr>
 <td>A named license has a page and a read date</td>
@@ -3302,9 +3344,9 @@
 <td>"Getting and updating terminologies" per country, dataset cards</td>
 </tr>
 <tr>
-<td>Refresh</td>
+<td>Refresh (done)</td>
 <td>#4817</td>
-<td>refresh scripts driven by the manifest for every bundled source</td>
+<td><code>clinosim terminology refresh</code> and a script or procedure for every bundled source (§4d)</td>
 </tr>
 <tr>
 <td>Provenance</td>

@@ -3165,6 +3165,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#54-表示名を付けない体系-cpt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 表示名を付けない体系 (CPT)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-us-core-用の追加-coding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 US Core 用の追加 coding
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3774,6 +3796,11 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>withholds_coding_display(key_or_uri)</code></td>
+<td>その体系の Coding に <code>display</code> を付けないか。レジストリのラベルが権威の文言ではなく clinosim 自身の名称である場合 (§5.4)</td>
+<td><code>False</code></td>
+</tr>
+<tr>
 <td><code>slug_to_code(system)</code></td>
 <td>体系の <code>slug_to_code</code> ブロック</td>
 <td><code>{}</code></td>
@@ -4095,7 +4122,7 @@
 <li><strong>新しい言語</strong>は、データに <code>&lt;lang&gt;</code> キーを足すだけで追加できる。コードの変更は要らない。</li>
 </ul>
 <h3 id="53-英語のみのコード体系-dual-slot">5.3 英語のみのコード体系 (dual slot)<a class="headerlink" href="#53-英語のみのコード体系-dual-slot" title="Permanent link">&para;</a></h3>
-<p><code>is_english_only_system</code> は LOINC、SNOMED CT、HL7 terminology、<code>http://hl7.org/fhir/</code>、DICOM、UCUM を対象にする。これらの体系では次のとおりにする。</p>
+<p><code>is_english_only_system</code> は LOINC、SNOMED CT、HL7 terminology、<code>http://hl7.org/fhir/</code>、DICOM、UCUM、IHE の format code、CDC の Healthcare Service Location コードを対象にする。これらの体系では次のとおりにする。</p>
 <ul>
 <li><strong>JP 出力</strong>: <code>coding.display</code> は英語の正規表示名にし、日本語のラベルは <code>CodeableConcept.text</code> に入れる。coding の中に日本語の display を入れると検証エラーになる。</li>
 <li><strong>それ以外の体系</strong>: JP Core、JP-CLINS、MEDIS、YJ、clinosim 独自の体系は、出力言語の表示名をそのまま使う。</li>
@@ -4104,6 +4131,10 @@
 <li><strong>HL7 の語彙</strong>: 生成器が出力する HL7 CodeSystem には、それぞれコードをキーにしたレジストリファイルがある (<code>hl7-v3-actcode</code>、<code>hl7-v3-actpriority</code>、<code>hl7-observation-category</code>、<code>hl7-condition-category</code>、<code>hl7-v3-participationtype</code>、<code>hl7-diagnosis-role</code>、<code>hl7-organization-type</code>、<code>hl7-observation-interpretation</code> …)。日本語ラベルはコードで引き、英語の表示名では引かない。</li>
 <li><strong>コードを持つ語彙のラベル</strong>: コード付き概念の <code>text</code> ラベルは、その概念のコードの横にある言語マップから取る。生成器がコードに対応付けた内部の英語トークン (<code>PO</code> などのオーダ経路、<code>BID</code> などの頻度) を持つ場合は、そのトークンの翻訳表 (<code>locale/shared/fhir_text_translations.yaml</code>) から取り、英語ではトークンをそのまま使う。同様に、臨床での書き方がコード体系の表示と異なる内部トークンの語彙は、トークンをキーとし言語マップを持つラベル表を 1 つ持つ。酸素投与デバイスは <code>llm_prompt_labels.yaml</code> の <code>oxygen_device</code> (<code>oxygen_device_label</code>。SNOMED CT 336623009 "Oxygen nasal cannula" に "nasal cannula" / 鼻カニューラ)。このラベルを <code>text</code> と narrative の文言に使い、<code>coding.display</code> はコード体系の表示のまま。言語ごとの別表は使わない。</li>
 </ul>
+<h3 id="54-表示名を付けない体系-cpt">5.4 表示名を付けない体系 (CPT)<a class="headerlink" href="#54-表示名を付けない体系-cpt" title="Permanent link">&para;</a></h3>
+<p>表示文言がライセンス対象で、そのライセンスが確認できていないコード体系は、<code>metadata.coding_display: false</code> で登録する (CPT、<code>cpt.yaml</code>)。レジストリのラベルは clinosim 自身の平易な名称であり、権威の descriptor をそのまま写してはならない。<code>withholds_coding_display</code> がこれを返し、<code>system_coding</code> と Procedure ビルダーは <code>coding.display</code> を出力しない。名称は <code>CodeableConcept.text</code> に入れる。権威の表示名と照合する検証器 (CPT を含む US Core 9.0.0) は、display のない coding を受理し、それ以外の文言を拒否する。ライセンス対象の体系を新しく足すときも同じ規則に従う。</p>
+<h3 id="55-us-core-用の追加-coding">5.5 US Core 用の追加 coding<a class="headerlink" href="#55-us-core-用の追加-coding" title="Permanent link">&para;</a></h3>
+<p>clinosim が全国共通で出すコードが US Core の value set に無い場合、<code>codes/data/us-core-terminology.yaml</code> に US Core が受理するコードを書き、<code>fhir_r4/lib/us_core_terminology.us_core_coding</code> が US Core を適用する国 (<code>profile.uses("us_core")</code>) にだけそれを返す。ほかの国は従来の単一 coding のままである。現在は手術室の <code>Location.type</code> (CDC HSLOC) と <code>PractitionerRole.code</code> に足す SNOMED CT coding である。</p>
 <h2 id="6-フォールバック規則">6. フォールバック規則<a class="headerlink" href="#6-フォールバック規則" title="Permanent link">&para;</a></h2>
 <p>§4 のすべての解決関数に、両方の層で共通に適用する。</p>
 <ol>

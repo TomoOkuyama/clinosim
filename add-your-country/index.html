@@ -3115,9 +3115,11 @@ separate registration step and no country-to-directory map
 <li>A healthcare-system config in <code>clinosim/config/</code></li>
 <li>Entries for the new country in a few shared and module reference-data files
    that are keyed by country (listed below; some fail loudly when missing)</li>
-<li>Code only when the country needs an algorithm no existing country has
-   (a named implementation) or a FHIR profile clinosim does not know yet — both
-   edit core files, as described below</li>
+<li>Code only for genuinely new behaviour: an algorithm no existing country has
+   (a named implementation) or the structure of a FHIR profile family no
+   builder writes yet. Which families a country uses, and the package of each
+   family, are data: a country that uses <code>us_core</code>, <code>jp_core</code>, <code>jp_clins</code> or
+   <code>jp_echeckup</code> needs no Python edit at all (below)</li>
 <li>Testing against the country flag through the standard CLI</li>
 </ol>
 <p>Locale data is strictly <strong>culture / regulatory / linguistic</strong>. International
@@ -3181,11 +3183,11 @@ or from the <code>us</code> / <code>jp</code> file. The keys are specified in
 </tr>
 <tr>
 <td><code>fhir_profiles</code></td>
-<td>A list drawn from <code>us_core</code>, <code>jp_core</code>, <code>jp_clins</code>, <code>jp_echeckup</code> (<code>FHIR_PROFILES</code> in <code>clinosim/country_profile.py</code>); <code>[]</code> means base FHIR</td>
+<td>A list drawn from the families declared in <code>clinosim/locale/_root/fhir_profile_families.yaml</code> (<code>us_core</code>, <code>jp_core</code>, <code>jp_clins</code>, <code>jp_echeckup</code>); each family's package must be published for your country (the <code>countries</code> of its entry in <code>clinosim/codes/sources.yaml</code>), else the profile fails to load; <code>[]</code> means base FHIR</td>
 </tr>
 <tr>
 <td><code>features</code></td>
-<td>Switches declared in the root (<code>health_checkup</code>, <code>care_level</code>, <code>maternal_tdap</code>); a country cannot add a new feature name by itself</td>
+<td>Switches declared in the root (<code>health_checkup</code>, <code>care_level</code>, <code>maternal_tdap</code>, <code>insurance_numbers_optional</code>); a country cannot add a new feature name by itself</td>
 </tr>
 <tr>
 <td><code>formats</code></td>
@@ -3501,18 +3503,39 @@ and applies <code>_apply_jp_core_profile</code>, <code>_apply_jp_clins_profile</
 with <code>fhir_profiles: []</code> gets base FHIR; a third country is never given a
 foreign profile.</p>
 <p>So for a country that uses US Core or the JP profiles, setting <code>fhir_profiles</code>
-is all that is needed. For a profile clinosim does not know (DE Basisprofil,
-AU Core, ...) you must edit core files: add the name to <code>FHIR_PROFILES</code> in
-<code>clinosim/country_profile.py</code>, add a registry YAML mirroring the existing ones,
-add an <code>_apply_&lt;name&gt;_profile</code> helper, and add an <code>if profile.uses("&lt;name&gt;"):</code>
-gate in <code>_finalize_resource</code>. Per the spec (§5) such a branch only decides
-whether the structure the profile mandates is emitted; the values inside it
-come from YAML.</p>
+is all that is needed. A profile family is itself data, in
+<code>clinosim/locale/_root/fhir_profile_families.yaml</code>
+(<a href="../design-guides/country-profile-spec/">spec §3.4</a>):</p>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">families</span><span class="p">:</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">de_basis</span><span class="p">:</span><span class="w">                       </span><span class="c1"># the name a country lists in fhir_profiles</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">de-basisprofil</span><span class="w">        </span><span class="c1"># the id of its entry in clinosim/codes/sources.yaml</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">registry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fhir-profiles-de-basis</span><span class="w">   </span><span class="c1"># codes/data table: resource type -&gt; profile URL; null if none</span>
+</span></code></pre></div>
+<p>To add a family clinosim does not know (DE Basisprofil, AU Core, ...):</p>
+<ol>
+<li>Add its guide to <code>clinosim/codes/sources.yaml</code> (owner, edition, <code>countries</code>,
+   package URL and checksum, license facts; see the
+   <a href="../design-guides/terminology-sources-spec/">terminology sources spec</a>).</li>
+<li>Add the family entry above, and the registry table
+   <code>clinosim/codes/data/fhir-profiles-&lt;name&gt;.yaml</code> (<code>profiles</code>: resource type to
+   URL list). <code>lib/profile_meta.py</code> reads the URLs from it.</li>
+<li>List the family in the country's <code>fhir_profiles</code>. The loader checks that the
+   family exists and that its source is published for the country.</li>
+<li>Only the structure the profile mandates is new code: an <code>_apply_&lt;name&gt;_profile</code>
+   helper and an <code>if profile.uses("&lt;name&gt;"):</code> gate in <code>_finalize_resource</code>
+   (<code>clinosim/modules/output/fhir_r4/builder.py</code>). Per the spec (§5) such a
+   branch only decides whether the structure is emitted; the values inside it
+   come from YAML.</li>
+</ol>
+<p>Steps 1 to 3 are data only. Code asks the profile (<code>uses</code>, <code>feature</code>,
+<code>implementation</code>, <code>code_system</code>, <code>profile_family</code>); a literal country code or
+language in a comparison outside <code>clinosim/countries/</code> fails
+<code>tests/unit/countries/test_country_branches_are_data_4820.py</code>.</p>
 <h2 id="country-features-opt-in-modules">Country features (opt-in modules)<a class="headerlink" href="#country-features-opt-in-modules" title="Permanent link">&para;</a></h2>
 <p>Country-specific modules are switched by <code>features:</code> in the profile, not by a
 country check:</p>
 <ul>
-<li><code>identity</code> — always on (JP honours <code>--no-jp-insurance</code>); <code>assign_identities</code>
+<li><code>identity</code> — always on (a country with <code>features.insurance_numbers_optional</code>, JP, honours <code>--no-jp-insurance</code>); <code>assign_identities</code>
   no-ops when the locale has no <code>identity.yaml</code></li>
 <li><code>care_level</code> — <code>features.care_level</code> (JP only today); skip</li>
 <li><code>health_checkup</code> — <code>features.health_checkup</code> (JP-eCheckup); skip unless
@@ -3530,9 +3553,9 @@ country check:</p>
       valid FHIR R4 resources</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Two independent runs with the same seed produce byte-identical output
       (determinism check — clinosim's core invariant, AD-16):
-      <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>XX<span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>-o<span class="w"> </span>/tmp/xx-run1
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>XX<span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>-o<span class="w"> </span>/tmp/xx-run2
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>diff<span class="w"> </span>-r<span class="w"> </span>/tmp/xx-run1<span class="w"> </span>/tmp/xx-run2<span class="w">  </span><span class="c1"># must show only manifest transactionTime</span>
+      <div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>XX<span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>-o<span class="w"> </span>/tmp/xx-run1
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>XX<span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>-o<span class="w"> </span>/tmp/xx-run2
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>diff<span class="w"> </span>-r<span class="w"> </span>/tmp/xx-run1<span class="w"> </span>/tmp/xx-run2<span class="w">  </span><span class="c1"># must show only manifest transactionTime</span>
 </span></code></pre></div></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Names / addresses / dates render in the expected local convention</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Lab reference ranges match the authoritative source</li>

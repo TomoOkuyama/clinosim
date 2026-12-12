@@ -2938,6 +2938,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#同梱している抜粋の更新-メンテナ向け" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        同梱している抜粋の更新 (メンテナ向け)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#オフラインエアギャップ環境" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3140,6 +3151,13 @@
 <li><code>unknown (理由)</code>: 提供元が機械可読な一覧を公開していないか、問い合わせに失敗しました (ネットワーク無し、ページの変更など)。インストールに問題があるという意味ではありません。</li>
 </ul>
 <p>CI では <code>--fail-on-newer</code> を付けると、新しい版があるソースが 1 つでもあれば終了コードが 0 以外になります。</p>
+<h2 id="同梱している抜粋の更新-メンテナ向け">同梱している抜粋の更新 (メンテナ向け)<a class="headerlink" href="#同梱している抜粋の更新-メンテナ向け" title="Permanent link">&para;</a></h2>
+<p>一部のソースは、検証済みの小さな抜粋として同梱されています (SNOMED CT、LOINC、RxNorm、ICD-10-CM、MEDIS・厚労省の医薬品リスト、JLAC10 など。<code>clinosim terminology status</code> で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>snomed-ct<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># tx.fhir.org を読み、変わる内容を報告 (書き込まない)</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>snomed-ct<span class="w">             </span><span class="c1"># スナップショットを書き換える</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>medis-hot<span class="w"> </span>--<span class="w"> </span>--source<span class="w"> </span>MEDIS20261031.TXT<span class="w"> </span>--fetched<span class="w"> </span><span class="m">2026</span>-12-02<span class="w">   </span><span class="c1"># -- 以降はスクリプトへ渡す引数</span>
+</span></code></pre></div>
+<p>先に <code>clinosim/codes/sources.yaml</code> の版を変え、コマンドを実行し、差分を確認してから <code>pytest tests/unit/codes -k terminology</code> を実行します。機械可読な公開サービスが無いソース (CPT、CVX、HL7 の表、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は<a href="../../design-guides/terminology-sources-spec.ja/#4d-同梱ソースの更新">用語体系ソース仕様 §4d</a>にあります。</p>
 <h2 id="オフラインエアギャップ環境">オフライン・エアギャップ環境<a class="headerlink" href="#オフラインエアギャップ環境" title="Permanent link">&para;</a></h2>
 <p>ネットワークのあるマシンで <code>clinosim terminology fetch --country jp</code> を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを <code>CLINOSIM_TERMINOLOGY_DIR</code> に設定します。あるいは、パッケージのファイルを置いたフォルダを <code>CLINOSIM_JP_CLINS_PKG_DIR</code> で指すか、<code>~/.fhir/packages/&lt;パッケージ id&gt;#&lt;版&gt;/package/</code> に置きます。<code>clinosim terminology status --country jp</code> で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: <code>clinical-information-sharing#1.13.0</code>)。</p>
 <h2 id="fhir-validator-で出力を検証する">FHIR validator で出力を検証する<a class="headerlink" href="#fhir-validator-で出力を検証する" title="Permanent link">&para;</a></h2>

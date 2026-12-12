@@ -3367,12 +3367,16 @@
 <td>The section key of a per-country YAML block.</td>
 </tr>
 <tr>
+<td><code>clinosim/countries/__init__.py</code> <code>optional_country_yaml(country, filename)</code></td>
+<td>An optional per-country locale file (<code>locale/&lt;cc&gt;/&lt;filename&gt;</code>), <code>{}</code> when the country has no profile or no such file. The gate of opt-in modules; never <code>is_us(...) or is_jp(...)</code>.</td>
+</tr>
+<tr>
 <td><code>clinosim/countries/__init__.py</code> <code>lang_name(lang, in_lang=)</code> / <code>output_language_instruction(lang)</code> / <code>has_authored_narrative(lang)</code></td>
 <td>Language names, the LLM "write in this language" instruction, and whether a language has authored narrative content.</td>
 </tr>
 <tr>
 <td><code>clinosim/country_profile.py</code> <code>country_profile(country).uses(fhir_profile)</code></td>
-<td>Whether the country's FHIR output applies a FHIR profile (<code>jp_core</code>, <code>jp_clins</code>, <code>jp_echeckup</code>, <code>us_core</code>); builders take the country, never decide profile structure from the output language (Issue #3216).</td>
+<td>Whether the country's FHIR output applies a FHIR profile (a family declared in <code>locale/_root/fhir_profile_families.yaml</code>: <code>jp_core</code>, <code>jp_clins</code>, <code>jp_echeckup</code>, <code>us_core</code>); builders take the country, never decide profile structure from the output language (Issue #3216).</td>
 </tr>
 </tbody>
 </table>
@@ -4073,6 +4077,10 @@
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/common.py</code> <code>system_coding(system_key, code, lang)</code> / <code>dual_slot_concept(system_key, code, lang, text=)</code></td>
 <td>Every Coding and CodeableConcept: the dual-slot rule for English-only systems is built in.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/us_core_terminology.py</code> <code>us_core_coding(section, key, country, lang)</code></td>
+<td>The extra Coding a US Core value set needs where the all-country code is not listed (operating-room <code>Location.type</code>, <code>PractitionerRole.code</code> function); <code>None</code> for a country that does not apply US Core.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/common.py</code> <code>display_entry(text)</code></td>

@@ -3280,13 +3280,15 @@
 </span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>├── CareTeam.ndjson                  # 1 per encounter (attending physician + primary nurse)
 </span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>├── Goal.ndjson                      # US only: treatment goals of chronic conditions (HbA1c, blood pressure, LDL; US Core Goal), one per patient and goal
 </span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>├── CarePlan.ndjson                  # US only: assessment and plan of each chronic follow-up visit and discharge (US Core CarePlan)
-</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
-</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
-</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>├── Provenance.ndjson                # US only (US Core 9.0.0 us-core-provenance): author, author role, author time and author organization of the clinical records; one per authoring act, targets by reference
-</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>├── Practitioner.ndjson              # Doctors, nurses, technicians
-</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>├── PractitionerRole.ndjson          # Specialty + organization + ward location
-</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>├── Organization.ndjson              # Hospital + departments + insurers (保険者, JP)
-</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>└── Location.ndjson                  # Wards + beds + operating rooms
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>├── QuestionnaireResponse.ndjson     # US only: the filled-in wellness-visit screening forms (social needs, PHQ-9, exercise; US Core QuestionnaireResponse); the Observations of the answers point back with `derivedFrom`
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
+</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>├── MedicationDispense.ndjson        # US only (US Core 9.0.0 us-core-medicationdispense): the pharmacy fills of the take-home prescriptions (first fill and refills, or not picked up); a renewed MedicationRequest carries the patient-reported adherence extension
+</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>├── Provenance.ndjson                # US only (US Core 9.0.0 us-core-provenance): author, author role, author time and author organization of the clinical records; one per authoring act, targets by reference
+</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>├── Practitioner.ndjson              # Doctors, nurses, technicians
+</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>├── PractitionerRole.ndjson          # Specialty + organization + ward location
+</span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>├── Organization.ndjson              # Hospital + departments + insurers (保険者, JP)
+</span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>└── Location.ndjson                  # Wards + beds + operating rooms
 </span></code></pre></div>
 <p>Each line = 1 FHIR resource. <code>Resource.id</code> is unique across all resource types. Reference integrity is maintained.</p>
 <p>Every export also writes <code>output/catalog/codes-used.ndjson</code> next to <code>fhir_r4/</code> (never inside it) — see <a href="#used-codes-catalog">Used-codes catalog</a> — and every simulation writes <code>output/summary/cohort-summary.json</code> — see <a href="#cohort-summary">Cohort summary</a>.</p>
@@ -3523,6 +3525,10 @@ described in
 <tr>
 <td>MedicationRequest</td>
 <td>medicationCodeableConcept (RxNorm), dosageInstruction (text + doseAndRate + timing repeat + route SNOMED), encounter, requester, reasonReference</td>
+</tr>
+<tr>
+<td>MedicationDispense (US only)</td>
+<td>status (completed / cancelled when not picked up), medicationCodeableConcept, subject, context (first fill), performer (pharmacy Organization), authorizingPrescription, type (first fill / refill), quantity, daysSupply, whenPrepared, whenHandedOver, dosageInstruction</td>
 </tr>
 <tr>
 <td>MedicationAdministration</td>

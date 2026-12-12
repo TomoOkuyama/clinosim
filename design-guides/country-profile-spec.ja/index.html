@@ -2921,6 +2921,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#34-fhir-プロファイルのファミリー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 FHIR プロファイルのファミリー
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3081,11 +3092,11 @@ YAML の読み込みと検証は
 </tr>
 <tr>
 <td><code>fhir_profiles</code></td>
-<td>出力に適用する FHIR プロファイル (<code>us_core</code>、<code>jp_core</code>、<code>jp_clins</code>、<code>jp_echeckup</code>)。</td>
+<td>出力に適用する FHIR プロファイルのファミリー。<code>clinosim/locale/_root/fhir_profile_families.yaml</code> が宣言するファミリー (§3.4。現在は <code>us_core</code>、<code>jp_core</code>、<code>jp_clins</code>、<code>jp_echeckup</code>) から選ぶ。</td>
 </tr>
 <tr>
 <td><code>features</code></td>
-<td>国ごとに有効・無効を切り替える機能 (<code>health_checkup</code>、<code>care_level</code>、<code>maternal_tdap</code> など)。</td>
+<td>国ごとに有効・無効を切り替える機能 (<code>health_checkup</code>、<code>care_level</code>、<code>maternal_tdap</code>、<code>insurance_numbers_optional</code> = 実行オプションで保険番号の付与を止められるか、JP のみ)。</td>
 </tr>
 <tr>
 <td><code>formats</code></td>
@@ -3121,13 +3132,15 @@ YAML の読み込みと検証は
 <li><code>profile.code</code>、<code>profile.language</code>、<code>profile.language_tag</code> (BCP 47 の
   <code>&lt;language&gt;-&lt;code&gt;</code>、例 <code>ja-JP</code>)、<code>profile.timezone</code> (<code>"Z"</code> または
   <code>+HH:MM</code> / <code>-HH:MM</code> の UTC オフセット)、<code>profile.formats</code>。</li>
-<li><code>profile.uses(profile_name) -&gt; bool</code>、<code>profile.feature(name) -&gt; bool</code>、
+<li><code>profile.uses(profile_name) -&gt; bool</code>、<code>profile.profile_family(profile_name) -&gt; ProfileFamily</code>、<code>profile.feature(name) -&gt; bool</code>、
   <code>profile.code_system(kind) -&gt; str</code>、<code>profile.implementation(kind) -&gt; str</code>。
   未知の名前 (既知の集合にない FHIR プロファイル、プロファイルが持たない
   feature や種類) はどれも <code>KeyError</code> にし、綴り間違いを「無効」として
   読まない。</li>
 <li><code>implementation(kind, country)</code> — プロファイルが選んだ名前で登録された実装
   (§4)。</li>
+<li><code>fhir_profile_families() -&gt; dict[str, ProfileFamily]</code> — 宣言された FHIR プロファイルファミリー (§3.4)。</li>
+<li><code>clinosim.countries.optional_country_yaml(country, filename)</code> — 国ごとの任意の locale ファイル。その国にプロファイルまたはファイルが無ければ <code>{}</code>。任意モジュールの入口はこれ 1 つで、<code>is_us(...) or is_jp(...)</code> は使わない。</li>
 <li><code>supported_countries()</code> — <code>country.yaml</code> を持つ locale ディレクトリの
   国コード (大文字。<code>_root</code> と <code>_template</code> を除く)。</li>
 <li><code>load_profile_data(country)</code> — 検証前のマージ結果 (ルートに国のファイルを
@@ -3137,11 +3150,41 @@ YAML の読み込みと検証は
   <code>country_profile</code> は返す前にこれを呼ぶ。</li>
 </ul>
 <p>読み込み時の検証: コード体系はすべて <code>clinosim.codes</code> のキーで、5 種類を
-過不足なく持つ。FHIR プロファイル名は既知のもの。feature と実装の種類は
+過不足なく持つ。FHIR プロファイル名は宣言済みのファミリーで、そのファミリーのパッケージがその国向けに公開されている (§3.4)。feature と実装の種類は
 <code>_root/country.yaml</code> で宣言されていなければならない。
 <code>locale/&lt;cc&gt;/country.yaml</code> の <code>code</code> は <code>&lt;cc&gt;</code> と一致しなければならない。</p>
 <p><code>is_jp</code> / <code>is_us</code> はプロファイルのローダーでは使わない。新しいコードは
 プロファイルを呼ぶ。</p>
+<h3 id="34-fhir-プロファイルのファミリー">3.4 FHIR プロファイルのファミリー<a class="headerlink" href="#34-fhir-プロファイルのファミリー" title="Permanent link">&para;</a></h3>
+<p>ファミリーとは、clinosim が適用できる 1 つの国別実装ガイドのプロファイル群
+(<code>us_core</code>、<code>jp_core</code>、<code>jp_clins</code>、<code>jp_echeckup</code>)。ファミリーは
+<code>clinosim/locale/_root/fhir_profile_families.yaml</code> のデータで、<code>ProfileFamily</code>
+(<code>extra="forbid"</code>) が検証する。</p>
+<table>
+<thead>
+<tr>
+<th>キー</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td>用語マニフェスト <code>clinosim/codes/sources.yaml</code> におけるそのガイドの id (提供元、版、公開対象の国、取得するパッケージ。<a href="../terminology-sources-spec.ja/"><code>terminology-sources-spec.ja.md</code></a>)。</td>
+</tr>
+<tr>
+<td><code>registry</code></td>
+<td>リソース種別ごとにファミリーのプロファイル URL を並べた <code>clinosim/codes/data/</code> の表のファイル名 (拡張子なし)。clinosim が URL を宣言しない場合は <code>null</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>国は使うファミリーを <code>fhir_profiles</code> に書く。どの国がどのファミリーを使うかは
+つまり国のデータで、ソースの <code>countries</code> にその国が含まれないファミリーは
+ローダーが拒否する。コードはプロファイルに尋ねる: 構造の判定は
+<code>profile.uses("jp_clins")</code>、宣言の参照は <code>profile.profile_family("jp_clins")</code>、
+プロファイル URL は <code>lib/profile_meta.py</code> がファミリーの指す表から読む。
+ファミリーの追加、または既存ファミリーを使う国の追加に Python の編集は要らない。
+新しい振る舞いになるのは、そのファミリーの構造を書く組み立てコードだけである。</p>
 <h2 id="4-名前付きの実装">4. 名前付きの実装<a class="headerlink" href="#4-名前付きの実装" title="Permanent link">&para;</a></h2>
 <ul>
 <li>アルゴリズムの種類は、それを呼ぶ汎用コードの隣でシグネチャを 1 回宣言する
@@ -3169,6 +3212,12 @@ YAML の読み込みと検証は
 決めるときだけ許す (<code>if profile.uses("jp_core"):</code> で JP Core のスライスを足す)。
 その構造の中の値は YAML から取る。値を選ぶ分岐は、表をコードで書いたものなので
 YAML に移す (ポリシー §5.1)。</p>
+<p>国や言語のリテラルによる分岐 (<code>is_jp(...)</code>、<code>== "JP"</code>、<code>== "ja"</code>) は
+<code>clinosim/countries/</code> の外では許さない。残る 4 件は、それぞれの理由とともに
+<code>tests/unit/countries/test_country_branches_are_data_4820.py</code> の <code>KEPT_BRANCHES</code>
+に列挙する: locale 評価軸 (日本と米国の慣行向けに書いたチェック群)、
+<code>localized_field</code> の英語フォールバック、Encounter レコードの日本語主訴スロット、
+JP-CLINS CodeSystem 内の designation の言語 <code>ja</code>。それ以外はプロファイルに尋ねる。</p>
 <h2 id="6-守らせ方">6. 守らせ方<a class="headerlink" href="#6-守らせ方" title="Permanent link">&para;</a></h2>
 <ul>
 <li>改名・移動に強いラチェット: 国・言語の分岐と比較中の数値リテラルを数え、
@@ -3190,6 +3239,9 @@ YAML に移す (ポリシー §5.1)。</p>
 <li>国のアルゴリズムを登録し、プロファイルで選ぶ。</li>
 <li>FHIR 出力に残る <code>is_jp</code> の分岐を <code>profile.uses(...)</code> による構造の判定に
    置き換える。リソースの種類ごとに 1 PR。</li>
+<li>FHIR プロファイルのファミリーをデータとして宣言する (§3.4)。プロファイル外の
+   国・言語の比較を見直す (開始時 23 件: 19 件をプロファイルの参照に置き換え、
+   4 件は理由を付けて残す、§5)。新しい比較は閉じた一覧で失敗させる。</li>
 </ol>
 <p>FHIR の組み立てをプロファイルごとのプラグインに分割することは、この移行に含めない。
 ステップ 7 の後、プロファイル固有のコードがなお大きいリソースの種類があれば、その

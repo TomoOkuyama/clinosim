@@ -3165,6 +3165,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#54-systems-whose-display-is-withheld-cpt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Systems whose display is withheld (CPT)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-extra-us-core-codings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Extra US Core codings
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3775,6 +3797,11 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>withholds_coding_display(key_or_uri)</code></td>
+<td>whether a Coding of the system carries no <code>display</code>: the registry's labels are clinosim's own, not the authority's text (§5.4)</td>
+<td><code>False</code></td>
+</tr>
+<tr>
 <td><code>slug_to_code(system)</code></td>
 <td>a system's <code>slug_to_code</code> block</td>
 <td><code>{}</code></td>
@@ -4096,7 +4123,7 @@
 <li><strong>New languages</strong> are added by putting a <code>&lt;lang&gt;</code> key in the data. No code change is needed.</li>
 </ul>
 <h3 id="53-english-only-code-systems-dual-slot">5.3 English-only code systems (dual slot)<a class="headerlink" href="#53-english-only-code-systems-dual-slot" title="Permanent link">&para;</a></h3>
-<p><code>is_english_only_system</code> covers LOINC, SNOMED CT, HL7 terminology, <code>http://hl7.org/fhir/</code>, DICOM and UCUM. For these systems:</p>
+<p><code>is_english_only_system</code> covers LOINC, SNOMED CT, HL7 terminology, <code>http://hl7.org/fhir/</code>, DICOM, UCUM, the IHE format codes and the CDC Healthcare Service Location codes. For these systems:</p>
 <ul>
 <li><strong>JP output.</strong> <code>coding.display</code> is the English canonical display. The Japanese label goes in <code>CodeableConcept.text</code>. A Japanese display inside the coding is a validation error.</li>
 <li><strong>Other systems.</strong> JP Core, JP-CLINS, MEDIS, YJ and clinosim-owned systems keep the display in the output language.</li>
@@ -4105,6 +4132,10 @@
 <li><strong>HL7 vocabularies.</strong> Each HL7 CodeSystem the generator emits has a code-keyed registry file (<code>hl7-v3-actcode</code>, <code>hl7-v3-actpriority</code>, <code>hl7-observation-category</code>, <code>hl7-condition-category</code>, <code>hl7-v3-participationtype</code>, <code>hl7-diagnosis-role</code>, <code>hl7-organization-type</code>, <code>hl7-observation-interpretation</code>, ...). Japanese labels are looked up by code, never by the English display.</li>
 <li><strong>Labels for coded vocabularies.</strong> The <code>text</code> label of a coded concept comes from the language map beside that concept's code. When the generator holds an internal English token mapped to the code (an order route such as <code>PO</code>, a frequency such as <code>BID</code>), the label comes from that token's translation table (<code>locale/shared/fhir_text_translations.yaml</code>), so English keeps the token as written. Likewise, a vocabulary of internal tokens whose clinical wording differs from the code system's display has one label table keyed by the token, with a language map per token: oxygen devices use <code>llm_prompt_labels.yaml</code> <code>oxygen_device</code> (<code>oxygen_device_label</code>; "nasal cannula" / 鼻カニューラ for SNOMED CT 336623009 "Oxygen nasal cannula"). That label is the <code>text</code> and the narrative wording; <code>coding.display</code> stays the code system's display. A per-language table is never used.</li>
 </ul>
+<h3 id="54-systems-whose-display-is-withheld-cpt">5.4 Systems whose display is withheld (CPT)<a class="headerlink" href="#54-systems-whose-display-is-withheld-cpt" title="Permanent link">&para;</a></h3>
+<p>A code system whose display text is licensed, and whose licence is not confirmed, is registered with <code>metadata.coding_display: false</code> (CPT, <code>cpt.yaml</code>). Its registry labels are then clinosim's own plain-language names, never the authority's descriptors (copying a descriptor is not allowed). <code>withholds_coding_display</code> reports it, and <code>system_coding</code> and the Procedure builder omit <code>coding.display</code>. The name goes in <code>CodeableConcept.text</code>. A validator that checks displays against the authority (US Core 9.0.0 with CPT) accepts a coding with no display and rejects any other text. A new licensed system follows the same rule.</p>
+<h3 id="55-extra-us-core-codings">5.5 Extra US Core codings<a class="headerlink" href="#55-extra-us-core-codings" title="Permanent link">&para;</a></h3>
+<p>Where the code clinosim emits for every country is not in a US Core value set, <code>codes/data/us-core-terminology.yaml</code> names the code US Core accepts and <code>fhir_r4/lib/us_core_terminology.us_core_coding</code> returns it only for a country whose profile applies US Core (<code>profile.uses("us_core")</code>); other countries keep their single coding. Today: <code>Location.type</code> of an operating room (CDC HSLOC) and an added SNOMED CT coding on <code>PractitionerRole.code</code>.</p>
 <h2 id="6-fallback-rules">6. Fallback rules<a class="headerlink" href="#6-fallback-rules" title="Permanent link">&para;</a></h2>
 <p>These rules are common to every resolver in §4, in both layers.</p>
 <ol>

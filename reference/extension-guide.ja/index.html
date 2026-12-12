@@ -2980,8 +2980,10 @@
    ロード時に失敗する)</li>
 <li>(オプション) どの国にも無いアルゴリズムの名前付き実装
    (<code>clinosim/country_profile.py</code> の <code>IMPLEMENTATION_MODULES</code> に載るモジュールで
-   登録) または clinosim が知らない FHIR プロファイル (<code>FHIR_PROFILES</code> と
-   ビルダー側の gate): いずれも core ファイルの編集になる</li>
+   登録) (その一覧の編集)。FHIR プロファイルのファミリーはデータ
+   (<code>clinosim/locale/_root/fhir_profile_families.yaml</code>、ガイドは
+   <code>clinosim/codes/sources.yaml</code> に登録) で、コードになるのはその構造を書く
+   ビルダー側の gate だけ</li>
 <li>(オプション) 国固有コードシステムを <code>codes/data/</code> に追加</li>
 </ol>
 <p>完全なチェックリスト: <a href="../../add-your-country.ja/"><code>../add-your-country.ja.md</code></a>。</p>

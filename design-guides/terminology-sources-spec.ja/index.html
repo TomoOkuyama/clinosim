@@ -2932,6 +2932,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4d-同梱ソースの更新" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4d. 同梱ソースの更新
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-更新手順" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3123,8 +3134,20 @@
 <td>取得する出典の各パッケージ・成果物: <code>id</code>、<code>version</code>、<code>url</code>、<code>sha256</code>、<code>role</code>、<code>required_files</code> (ローダーが読むファイル)、<code>alias_id</code> / <code>alias_version</code> (validator が展開する際の id と version)、<code>mirrors</code> (同じ版で内容が異なる別 URL: <code>url</code>、<code>sha256</code>、<code>note</code>)、<code>env_dir_var</code> (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、<code>validator</code> (<code>ig</code> = FHIR validator に <code>-ig</code> で渡す、<code>dependency</code> = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b)</td>
 </tr>
 <tr>
+<td><code>validator_args</code></td>
+<td>国コードごとの FHIR validator の追加フラグ。jar の出典のみ (§4b)</td>
+</tr>
+<tr>
 <td><code>refresh_script</code></td>
-<td>同梱抜粋を更新するスクリプト (ある場合)</td>
+<td>提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。<code>refresh_args</code> はその固定引数</td>
+</tr>
+<tr>
+<td><code>refresh_procedure</code></td>
+<td>スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d)</td>
+</tr>
+<tr>
+<td><code>later_editions</code></td>
+<td><code>edition</code> 以外の版から読んだ同梱コンセプトがある場合のその版 (版が混在するスナップショット)。版が 1 つなら空</td>
 </tr>
 <tr>
 <td><code>update_check</code></td>
@@ -3165,12 +3188,13 @@
 <li>
 <p><code>update --check [--country XX] [--json] [--fail-on-newer] [--timeout 秒]</code>: 公開されている新しい版を報告する (§4c)。</p>
 </li>
+<li><code>refresh SOURCE_ID [--dry-run] [-- スクリプトの引数]</code>: その出典の <code>refresh_script</code> を実行する (§4d)。</li>
 </ul>
 <h2 id="4b-fhir-validator-と-ci">4b. FHIR validator と CI<a class="headerlink" href="#4b-fhir-validator-と-ci" title="Permanent link">&para;</a></h2>
 <p>検証ワークフロー (<code>jp-validate.yml</code>、<code>us-validate.yml</code>) と <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> は、validator の jar と IG パッケージを、独自の URL でなくキャッシュから得る。</p>
 <ul>
 <li><code>clinosim terminology fetch --country CC --with-validation</code> が、その国のパッケージと validator の jar (<code>hapi-fhir-validator</code> 出典、countries <code>*</code>) を取得する。</li>
-<li><code>clinosim terminology validator --country CC --jar</code> は jar のパスを表示する。<code>--home DIR</code> は <code>validator</code> の役割を持つ各パッケージを <code>DIR/.fhir/packages/&lt;alias_id または id&gt;#&lt;alias_version または version&gt;/package</code> (validator が探す場所。<code>-Duser.home=DIR</code> で実行する) にコピーし、コピーから LOINC の CodeSystem fragment を除き (tx.fhir.org は完全な LOINC を持ち、tx-resource として送られた LOINC を拒否する。Issue #4735)、パッケージごとに 1 行 (<code>ig</code> または <code>dependency</code>、出典 id、<code>&lt;id&gt;#&lt;version&gt;</code>) を表示する。スクリプトは <code>ig</code> の行を <code>-ig &lt;id&gt;#&lt;version&gt;</code> として渡す。オンラインのパッケージ解決は残さないので、pin されていない IG に対して検証することはない。</li>
+<li><code>clinosim terminology validator --country CC --jar</code> は jar のパスを表示する。<code>--home DIR</code> は <code>validator</code> の役割を持つ各パッケージを <code>DIR/.fhir/packages/&lt;alias_id または id&gt;#&lt;alias_version または version&gt;/package</code> (validator が探す場所。<code>-Duser.home=DIR</code> で実行する) にコピーし、コピーから LOINC の CodeSystem fragment を除き (tx.fhir.org は完全な LOINC を持ち、tx-resource として送られた LOINC を拒否する。Issue #4735)、パッケージごとに 1 行 (<code>ig</code> または <code>dependency</code>、出典 id、<code>&lt;id&gt;#&lt;version&gt;</code>) を表示する。<code>--args</code> は、マニフェストが国ごとに持つ validator の追加フラグ (<code>hapi-fhir-validator</code> 出典の <code>validator_args</code>。US は <code>-locale en-US -sct us</code>、JP は <code>-locale en-US</code>。マシンの言語に依らず display を英語で検査し、SNOMED CT US Edition の概念を含む US Core の value set を解決する) を 1 行 1 個で表示する。スクリプトは <code>--args</code> のフラグと <code>ig</code> の行を <code>-ig &lt;id&gt;#&lt;version&gt;</code> として渡す。オンラインのパッケージ解決は残さないので、pin されていない IG に対して検証することはない。</li>
 <li>パッケージが必要なワークフローはすべて、コンポジットアクション <code>.github/actions/fetch-terminology</code> を呼ぶ。これは <code>clinosim terminology fetch</code> を実行し、既定のキャッシュディレクトリを <code>clinosim/codes/sources.yaml</code> のハッシュをキーに <code>actions/cache</code> でキャッシュする。ゲート・<code>release.yml</code>・<code>nightly.yml</code> は <code>--country jp</code>、検証ワークフローは <code>--with-validation</code>。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI では <code>CLINOSIM_JP_CLINS_PKG_DIR</code> を設定しない。ローダーが各パッケージをキャッシュから見つける。</li>
 <li><code>release.yml</code> は JP プリセットと JP コードカタログをパッケージ付きで (旧フォールバックなしに) ビルドし、各 JP プリセットに <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> を実行する。軸が失敗すればリリースも失敗する。</li>
 <li>unit / integration のテストハーネスは <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>) を、record-invariants ジョブは JP を <code>--allow-legacy</code> で実行する。検査するのは構造・時刻・件数で、検体コーディングでは変わらず、シャードごとのパッケージ取得は PR ごとにネットワーク時間を要するため。データを出荷する処理は逃げ道を使わない。</li>
@@ -3187,6 +3211,16 @@
 <li><code>update_check</code> は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: <code>us-core</code> (上記レジストリの一覧)、<code>rxnorm</code> (<code>https://rxnav.nlm.nih.gov/REST/version.json</code>。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、<code>icd10cm-cms</code> (<code>https://www.cms.gov/medicare/coding-billing/icd-10-codes</code> の「<code>&lt;年&gt;</code> ICD-10-CM files」)。<code>none</code> と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に <code>package-list.json</code> も無い)。</li>
 <li><code>newer available</code> は判断のきっかけであり指示ではない。出典の更新は §5 に従い、同梱する出典では §2 のライセンスと同梱の規則にも従う。</li>
 </ul>
+<h2 id="4d-同梱ソースの更新">4d. 同梱ソースの更新<a class="headerlink" href="#4d-同梱ソースの更新" title="Permanent link">&para;</a></h2>
+<p><code>clinosim terminology refresh SOURCE_ID [--dry-run] [-- スクリプトの引数]</code> (<code>clinosim/codes/refresh.py</code>) は、同梱スナップショットを作り直す唯一の入口である。リポジトリのチェックアウトが必要で、多くのスクリプトは提供元の公開サービスにアクセスする。</p>
+<ul>
+<li><code>refresh_script</code> を持つ同梱ソース (<code>bundled-registry</code>、<code>bundled-snapshot</code>) は、そのスクリプトを <code>refresh_args</code> 付きで実行する。<code>--dry-run</code> はそのまま渡され (読み取りと報告だけで書き込まない)、<code>--</code> 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。</li>
+<li>スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、<code>refresh_procedure</code> を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。</li>
+<li><code>fetched-package</code>、<code>user-imported</code>、<code>reference-only</code> のソースは拒否する。リポジトリには作り直さない (取得パッケージは <code>fetch</code> で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。</li>
+<li>現在のスクリプト: SNOMED CT と LOINC は <code>scripts/refresh_authoritative_tx.py</code> (マニフェストの版で tx.fhir.org の <code>CodeSystem/$lookup</code> を引き、レジストリのコードを一覧として SNOMED と LOINC のスナップショットを書き換える)、RxNorm は <code>scripts/refresh_rxnorm_scd.py</code> (RxNav)、MEDIS の医薬品マスターは <code>scripts/refresh_authoritative_yj_used.py</code> (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。</li>
+<li>版が混在するスナップショットは <code>edition</code> (基準) と <code>later_editions</code> で記録する。SNOMED CT のスナップショットは 20250201 で作り、あとから追加した分は 20260701 で読んでいる。1 つの版で更新すると混在は解消する。</li>
+</ul>
+<p>同梱ソースを新しい版に移す手順: マニフェストの <code>edition</code> (と、版を含むスナップショットのファイル名) を変え、<code>clinosim terminology refresh SOURCE_ID</code> を実行し、差分を確認し、レジストリファイルの <code>metadata.version</code>、<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> を更新して、§8 のテストを実行する。</p>
 <h2 id="5-更新手順">5. 更新手順<a class="headerlink" href="#5-更新手順" title="Permanent link">&para;</a></h2>
 <p>出典を新しい版に移すとき:</p>
 <ol>
@@ -3240,6 +3274,14 @@
 <tr>
 <td><code>refresh_script</code> が存在する</td>
 <td><code>test_refresh_scripts_exist</code></td>
+</tr>
+<tr>
+<td>同梱ソースはすべてスクリプトか手作業の手順を持つ。スクリプトは <code>--dry-run</code> を受け付ける。<code>terminology refresh</code> は取得・取り込み・参照のみのソースを拒否し、スクリプトの無いソースは手順を表示する</td>
+<td><code>tests/unit/codes/test_terminology_refresh_4817.py</code></td>
+</tr>
+<tr>
+<td>出典表示文書 (<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>) が各同梱ソースの版と <code>later_editions</code> を名指しする。版を含むスナップショットのファイル名がマニフェストの版と一致する。混在スナップショットのメタデータが後の版を名指しする</td>
+<td>同じファイル</td>
 </tr>
 <tr>
 <td>ライセンス名を書く場合はページと読んだ日付がある</td>
@@ -3302,9 +3344,9 @@
 <td>国別の「用語体系の入手と更新」、データセットカード</td>
 </tr>
 <tr>
-<td>Refresh</td>
+<td>Refresh (完了)</td>
 <td>#4817</td>
-<td>すべての同梱出典についてマニフェスト駆動の refresh スクリプト</td>
+<td><code>clinosim terminology refresh</code> と、すべての同梱出典のスクリプトまたは手順 (§4d)</td>
 </tr>
 <tr>
 <td>由来</td>

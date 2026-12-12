@@ -740,6 +740,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#refreshing-the-bundled-extracts-maintainers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refreshing the bundled extracts (maintainers)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#offline-and-air-gapped-machines" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3110,6 +3121,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#refreshing-the-bundled-extracts-maintainers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refreshing the bundled extracts (maintainers)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#offline-and-air-gapped-machines" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3312,6 +3334,13 @@
 <li><code>unknown (reason)</code>: the owner publishes no machine-readable listing, or the request failed (no network, a changed page). This does not mean anything is wrong with your installation.</li>
 </ul>
 <p>In CI, <code>--fail-on-newer</code> makes the command exit non-zero when any source has a newer edition.</p>
+<h2 id="refreshing-the-bundled-extracts-maintainers">Refreshing the bundled extracts (maintainers)<a class="headerlink" href="#refreshing-the-bundled-extracts-maintainers" title="Permanent link">&para;</a></h2>
+<p>Some sources are bundled as small verified extracts (SNOMED CT, LOINC, RxNorm, ICD-10-CM, the MEDIS and MHLW drug lists, JLAC10 and others; see <code>clinosim terminology status</code>). They are rebuilt from the owner's service with one command, from a clone of the repository:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>snomed-ct<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># read tx.fhir.org and report what would change</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>snomed-ct<span class="w">             </span><span class="c1"># rewrite the snapshots</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>medis-hot<span class="w"> </span>--<span class="w"> </span>--source<span class="w"> </span>MEDIS20261031.TXT<span class="w"> </span>--fetched<span class="w"> </span><span class="m">2026</span>-12-02<span class="w">   </span><span class="c1"># arguments after -- go to the script</span>
+</span></code></pre></div>
+<p>Change the edition in <code>clinosim/codes/sources.yaml</code> first, run the command, review the diff, then run <code>pytest tests/unit/codes -k terminology</code>. A source that has no public machine-readable service (CPT, CVX, the HL7 tables, the JP master Excel files and others) prints a manual procedure instead and exits with status 2; a fetched package (JP-CLINS, JP Core, ...) is refused because it is never bundled. Details: <a href="../../design-guides/terminology-sources-spec/#4d-refreshing-a-bundled-source">terminology sources specification, section 4d</a>.</p>
 <h2 id="offline-and-air-gapped-machines">Offline and air-gapped machines<a class="headerlink" href="#offline-and-air-gapped-machines" title="Permanent link">&para;</a></h2>
 <p>On a machine with network access run <code>clinosim terminology fetch --country jp</code>, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set <code>CLINOSIM_TERMINOLOGY_DIR</code> to the copied folder. Alternatively copy a folder of the package files and point <code>CLINOSIM_JP_CLINS_PKG_DIR</code> at it, or place the packages under <code>~/.fhir/packages/&lt;package id&gt;#&lt;version&gt;/package/</code>. Check with <code>clinosim terminology status --country jp</code>; it prints the location it found and the version there. The package id and version to look for are in the status output (for example <code>clinical-information-sharing#1.13.0</code>).</p>
 <h2 id="checking-your-output-with-the-fhir-validator">Checking your output with the FHIR validator<a class="headerlink" href="#checking-your-output-with-the-fhir-validator" title="Permanent link">&para;</a></h2>
