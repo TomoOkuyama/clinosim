@@ -45,13 +45,14 @@ from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import vital_sign_encounter_id
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
     wrap_as_identifier,
 )
-from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.modules.output.fhir_r4.lib.profile_meta import vital_sign_profile_meta
 from clinosim.modules.population.encounter_anthropometry import (
     age_at_measurement,
     encounter_anthropometrics,
@@ -113,6 +114,7 @@ def _build_one_observation(
     effective_dt: str,
     country: str,
     suffix: str,
+    performer_id: str = "",
 ) -> dict[str, Any]:
     """Assemble one FHIR anthropometric Observation resource."""
     display = t(_LABEL_KEY[loinc], lang_for(country))
@@ -122,7 +124,7 @@ def _build_one_observation(
         "resourceType": "Observation",
         "id": _resolve_anthropometric_id(structural_key),
         "identifier": [wrap_as_identifier(structural_key, ANTHROPOMETRIC_OBSERVATION_KEY_SYSTEM)],
-        **profile_meta("Observation", country),
+        **vital_sign_profile_meta(loinc, country),
         "status": "final",
         "category": [dual_slot_concept("hl7-observation-category", "vital-signs", lang_for(country))],
         "code": {
@@ -143,6 +145,8 @@ def _build_one_observation(
         obs["effectiveDateTime"] = effective_dt
     if encounter_id:
         obs["encounter"] = encounter_ref(encounter_id)
+    if performer_id:
+        obs["performer"] = [{"reference": f"Practitioner/{performer_id}"}]
     return obs
 
 
@@ -157,11 +161,13 @@ def build_anthropometric_observations(
     encounter: dict,
     country: str,
     reported: frozenset[str] = frozenset(),
+    performer_id: str = "",
 ) -> list[dict[str, Any]]:
     """Return a list of body-height / body-weight / BMI [ / head-circ]
     Observation resources for one encounter. Empty list if the patient
     lacks a usable date_of_birth. A measurement whose lab name is in
-    ``reported`` (the encounter's own results report it) is left out.
+    ``reported`` (the encounter's own results report it) is left out. Each
+    Observation names ``performer_id`` as its performer (Issue #4825).
     """
     patient_id = str(patient_data.get("patient_id", "") or "")
     encounter_id = str(get_attr_or_key(encounter, "encounter_id", "") or "")
@@ -177,12 +183,26 @@ def build_anthropometric_observations(
     out: list[dict[str, Any]] = []
     out.append(
         _build_one_observation(
-            LOINC_BODY_HEIGHT, values["height_cm"], patient_id, encounter_id, effective_dt, country, "height"
+            LOINC_BODY_HEIGHT,
+            values["height_cm"],
+            patient_id,
+            encounter_id,
+            effective_dt,
+            country,
+            "height",
+            performer_id,
         )
     )
     out.append(
         _build_one_observation(
-            LOINC_BODY_WEIGHT, values["weight_kg"], patient_id, encounter_id, effective_dt, country, "weight"
+            LOINC_BODY_WEIGHT,
+            values["weight_kg"],
+            patient_id,
+            encounter_id,
+            effective_dt,
+            country,
+            "weight",
+            performer_id,
         )
     )
     # Issue #1322: BMI is not a valid metric under age 2 (WHO / AAP: use
@@ -190,7 +210,9 @@ def build_anthropometric_observations(
     # for infants; height + weight alone suffice for growth analytics.
     if age_years >= 2 and _RESULT_LAB_NAME["bmi"] not in reported:
         out.append(
-            _build_one_observation(LOINC_BMI, values["bmi"], patient_id, encounter_id, effective_dt, country, "bmi")
+            _build_one_observation(
+                LOINC_BMI, values["bmi"], patient_id, encounter_id, effective_dt, country, "bmi", performer_id
+            )
         )
     if "head_circumference_cm" in values:
         out.append(
@@ -202,8 +224,33 @@ def build_anthropometric_observations(
                 effective_dt,
                 country,
                 "hc",
+                performer_id,
             )
         )
+    return out
+
+
+def _performer_by_encounter(ctx: BundleContext) -> dict[str, str]:
+    """The practitioner who measured each encounter's body measurements (Issue #4825).
+
+    The nurse who took the encounter's first vital-sign set (the measurements
+    are charted at the same visit, ``measured_by``), else the encounter's
+    attending physician. An encounter with neither has no performer.
+    """
+    out: dict[str, str] = {}
+    sets = sorted(
+        ctx.record.get("vital_signs", []) or [], key=lambda vs: str(get_attr_or_key(vs, "timestamp", "") or "")
+    )
+    for vs in sets:
+        nurse = str(get_attr_or_key(vs, "measured_by", "") or "")
+        enc_id = vital_sign_encounter_id(vs, ctx)
+        if nurse and enc_id:
+            out.setdefault(enc_id, nurse)
+    for enc in ctx.record.get("encounters", []) or []:
+        enc_id = str(get_attr_or_key(enc, "encounter_id", "") or "")
+        attending = str(get_attr_or_key(enc, "attending_physician_id", "") or "")
+        if enc_id and attending:
+            out.setdefault(enc_id, attending)
     return out
 
 
@@ -223,6 +270,7 @@ def _bb_anthropometrics(ctx: BundleContext) -> list[dict]:
         lab_name = get_attr_or_key(result, "lab_name", "") if result else ""
         if lab_name:
             reported.setdefault(str(get_attr_or_key(order, "encounter_id", "") or ""), set()).add(str(lab_name))
+    performers = _performer_by_encounter(ctx)
     for enc in encounters:
         enc_dict = (
             enc
@@ -234,6 +282,8 @@ def _bb_anthropometrics(ctx: BundleContext) -> list[dict]:
         )
         enc_id = str(enc_dict.get("encounter_id", "") or "")
         out.extend(
-            build_anthropometric_observations(patient_data, enc_dict, ctx.country, frozenset(reported.get(enc_id, ())))
+            build_anthropometric_observations(
+                patient_data, enc_dict, ctx.country, frozenset(reported.get(enc_id, ())), performers.get(enc_id, "")
+            )
         )
     return out

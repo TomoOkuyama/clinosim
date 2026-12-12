@@ -22,6 +22,8 @@ The apnea-hypopnea index of a polysomnography (`PROCEDURE_RESULT_ANALYTES` in `l
 Questionnaire total scores (`QUESTIONNAIRE_SCORE_ANALYTES` in `lib/common.py`: PHQ-9, GAD-7, C-SSRS, EPDS; Issue #3802) are `survey` Observations with no `specimen`, no analyzer `method` and no companion Specimen; their ServiceRequest and DiagnosticReport are evaluation procedures (SNOMED 386053000), not laboratory ones, and the report declares no lab profile.
 A questionnaire score is coded with its LOINC instrument code alone (no JP-CLINS uncoded or local-code codings, no laboratory profile), and its `performer` is the clinician: the orderer, else the attending of the Encounter, never the laboratory technician (Issue #3807).
 
+A US vital-sign Observation (vitals and anthropometrics, Issue #4825) declares its US Core 9.0.0 profile (`vital_sign_profile_meta`, `lib/profile_meta.py`; the LOINC-to-profile table is `vital_sign_variant_by_loinc` in `codes/data/fhir-profiles-us-core.yaml`; a vital sign with no dedicated profile declares `us-core-vital-signs`) and conforms to it: SpO2 carries LOINC 2708-6 and 59408-5 and, on oxygen with a recorded flow, the 3151-8 flow component (the record holds no inhaled oxygen concentration, so 3150-0 is never emitted); head circumference is LOINC 9843-4 (every country); height, weight, BMI and head circumference carry the `performer` of the encounter's first vital-sign set (`measured_by`), else the attending (every country); the level of consciousness value is the SNOMED CT concept of the AVPU level (`snomed-maps.yaml` `consciousness_level`). JP output keeps its JP Core profile and its single SpO2 coding.
+
 ## Scope
 
 - **In scope**: `_bb_labs` (lab Observation) + `_build_vital_observations`

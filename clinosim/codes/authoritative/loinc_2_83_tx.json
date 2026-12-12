@@ -4017,13 +4017,13 @@
       "status": "ACTIVE"
     },
     {
-      "code": "8287-5",
-      "display": "Head Occipital-frontal circumference by Tape measure",
-      "short_display": "Head Circumf OFC by Tape measure",
+      "code": "9843-4",
+      "display": "Head Occipital-frontal circumference",
+      "short_display": "Head Circumf OFC",
       "designation": [
         {
           "use": "SHORTNAME",
-          "value": "Head Circumf OFC by Tape measure"
+          "value": "Head Circumf OFC"
         }
       ],
       "status": "ACTIVE"

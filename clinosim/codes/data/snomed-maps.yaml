@@ -82,6 +82,14 @@ oxygen_device:
   BiPAP: '706226000'              # CPAP/BiPAP mask
   ventilator: '706172005'         # Ventilator
 
+# AVPU level of consciousness (CIF `consciousness_level`) → finding concept
+# of the vital-sign Observation 80288-4 (Issue #4825).
+consciousness_level:
+  A: '248234008'   # Mentally alert
+  V: '300202002'   # Responds to voice
+  P: '450847001'   # Responds to pain
+  U: '422768004'   # Unresponsive
+
 # Clinical stage label → Condition.stage.summary concept (KDIGO, NYHA, GOLD,
 # GINA, ACC/AHA hypertension, CCS angina).
 stage:

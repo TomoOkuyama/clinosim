@@ -40,3 +40,26 @@ def profile_meta(resource_type: str, country: str, *fhir_profiles: str) -> dict[
     else ``{}`` — spread into a resource literal where ``meta`` belongs."""
     urls = declared_profiles(resource_type, country, *(fhir_profiles or ("jp_core",)))
     return {"meta": {"profile": urls}} if urls else {}
+
+
+_VITAL_SIGN_GENERIC_VARIANT = "Observation/VitalSigns"
+
+
+@cache
+def _vital_sign_variant_by_loinc() -> dict[str, str]:
+    raw = data_table("fhir-profiles-us-core")
+    return {str(code): str(key) for code, key in (raw.get("vital_sign_variant_by_loinc") or {}).items()}
+
+
+def vital_sign_profile_meta(loinc: str, country: str) -> dict[str, Any]:
+    """``meta.profile`` of a vital-sign Observation coded ``loinc`` (Issue #4825).
+
+    The JP Core profile where the country applies it (``Observation``), then the
+    US Core profile of that vital sign where it applies US Core: the dedicated
+    profile (heart rate, pulse oximetry, ...) or, for a vital sign with none
+    (pain score, level of consciousness, inhaled oxygen flow rate), the generic
+    ``us-core-vital-signs``. A country applying neither gets no ``meta``.
+    """
+    variant = _vital_sign_variant_by_loinc().get(loinc, _VITAL_SIGN_GENERIC_VARIANT)
+    urls = declared_profiles("Observation", country, "jp_core") + declared_profiles(variant, country, "us_core")
+    return {"meta": {"profile": urls}} if urls else {}

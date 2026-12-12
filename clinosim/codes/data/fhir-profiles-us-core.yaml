@@ -51,3 +51,44 @@ profiles:
 condition_category_profiles:
   encounter-diagnosis: http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis
   problem-list-item: http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns
+
+# Issue #4825: US Core vital-sign profiles a builder declares itself, keyed
+# `<ResourceType>/<variant>` (same convention as fhir-profiles-jp-core.yaml
+# `variants`). URLs quoted from the hl7.fhir.us.core@9.0.0 package
+# (`StructureDefinition-us-core-*.json` `.url`).
+variants:
+  Observation/HeartRate:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate
+  Observation/RespiratoryRate:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-respiratory-rate
+  Observation/BodyTemperature:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-temperature
+  Observation/PulseOximetry:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-pulse-oximetry
+  Observation/BloodPressure:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure
+  Observation/Bmi:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-bmi
+  Observation/BodyHeight:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-height
+  Observation/BodyWeight:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-weight
+  Observation/HeadCircumference:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-head-circumference
+  # A vital sign with no dedicated US Core profile (pain score, level of
+  # consciousness, inhaled oxygen flow rate) declares the generic one.
+  Observation/VitalSigns:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-vital-signs
+
+# The variant of a vital-sign Observation by its LOINC code (any code absent
+# here uses `Observation/VitalSigns`).
+vital_sign_variant_by_loinc:
+  8867-4: Observation/HeartRate
+  9279-1: Observation/RespiratoryRate
+  8310-5: Observation/BodyTemperature
+  2708-6: Observation/PulseOximetry
+  85354-9: Observation/BloodPressure
+  39156-5: Observation/Bmi
+  8302-2: Observation/BodyHeight
+  29463-7: Observation/BodyWeight
+  9843-4: Observation/HeadCircumference
