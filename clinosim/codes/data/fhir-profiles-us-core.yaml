@@ -59,6 +59,10 @@ profiles:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-goal
   CarePlan:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-careplan
+  # Issue #4833: declared by the dispense pass itself
+  # (`fhir_r4/medications/dispense.py`), which builds the resource complete.
+  MedicationDispense:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense
 
 # Condition category-dispatched profile URLs (Issue #1768 T8b-1).
 # Dispatch inspects `category.coding[].code`. A Condition without a

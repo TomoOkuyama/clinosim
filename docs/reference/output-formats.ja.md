@@ -98,6 +98,7 @@ output/fhir_r4/
 ├── CarePlan.ndjson                  # US のみ: 慢性疾患の受診・退院ごとの評価と計画 (US Core CarePlan)
 ├── AllergyIntolerance.ndjson        # 患者レベル (重複排除済み)
 ├── Coverage.ndjson                  # 保険加入 (US は payor; JP は JP Core 被保険者番号/記号/番号/枝番)
+├── MedicationDispense.ndjson        # US のみ (US Core 9.0.0 us-core-medicationdispense): 持ち帰り処方の薬局での調剤 (初回調剤と再調剤、または未受取)。更新された MedicationRequest には患者申告の服薬状況 extension が付く
 ├── Provenance.ndjson                # US のみ (US Core 9.0.0 us-core-provenance): 臨床記録の作成者・作成者の役割・作成時刻・作成者の組織。記録行為 1 回につき 1 件、対象は参照で指す
 ├── Practitioner.ndjson              # 医師、看護師、技師
 ├── PractitionerRole.ndjson          # 専門科 + organization + 病棟位置
@@ -241,6 +242,7 @@ output/
 | Observation | code (LOINC)、valueQuantity (UCUM 単位 + system + code)、referenceRange (low/high/text/source extension for JP Core)、interpretation (N/H/L/HH/LL)、encounter、performer |
 | Condition | code (ICD-10-CM with display)、category (encounter-diagnosis / problem-list-item)、severity (SNOMED)、stage (NYHA、CKD G、GOLD 等)、clinicalStatus (active/resolved)、onsetDateTime、recordedDate、encounter |
 | MedicationRequest | medicationCodeableConcept (RxNorm)、dosageInstruction (text + doseAndRate + timing repeat + route SNOMED)、encounter、requester、reasonReference |
+| MedicationDispense (US のみ) | status (completed / 未受取は cancelled)、medicationCodeableConcept、subject、context (初回調剤)、performer (薬局 Organization)、authorizingPrescription、type (初回 / 再調剤)、quantity、daysSupply、whenPrepared、whenHandedOver、dosageInstruction |
 | MedicationAdministration | dosage (dose SimpleQuantity + route + rateQuantity for continuous)、context、performer、reasonReference |
 | Procedure | code (CPT / K-code)、category (SNOMED: surgical/diagnostic/therapeutic)、encounter、performedPeriod、performer[] with function (surgeon/anaesthetist)、recorder、reasonReference、bodySite (SNOMED)、location (手術室)、outcome (SNOMED)、complication (SNOMED) |
 | DocumentReference | type (LOINC; 文書ごとのコードは [`../clinical_documents.md`](../clinical_documents.md#document-scope) を参照)、category (clinical-note)、subject、date、author、content.attachment (base64 text/plain、size、sha1 hash)、context (encounter period、related Procedure) |

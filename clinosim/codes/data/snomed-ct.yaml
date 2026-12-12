@@ -1201,3 +1201,17 @@ codes:
     en: 'Yes'
   '373067005':
     en: 'No'
+  # === Issue #4833: medication adherence (US Core medication adherence value set; displays
+  # verified via tx.fhir.org $lookup) and the patient as the source of an adherence statement ===
+  '182884001':
+    en: Drug compliance good
+    ja: 服薬状況良好
+  '400978007':
+    en: Drug compliance poor
+    ja: 服薬状況不良
+  '715036001':
+    en: Does not take medication
+    ja: 服薬していない
+  '116154003':
+    en: Patient
+    ja: 患者

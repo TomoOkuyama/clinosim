@@ -3815,6 +3815,9 @@ medication_administration_fhir:
   # MedicationAdministration.statusReason of a refused dose when the CIF records
   # no refusal reason (Issue #4761): the status itself says the patient refused.
   refused_dose: {ja: "患者が投与を拒否", en: "Patient refused the dose"}
+medication_dispense_fhir:
+  # MedicationDispense.statusReasonCodeableConcept of a fill that was prepared and never collected.
+  not_picked_up: {ja: "患者が受け取らなかった", en: "Not picked up by the patient"}
 allergy_intolerance_fhir:
   nka_text: {ja: "アレルギー歴なし", en: "No known allergies"}
 family_history_fhir:
