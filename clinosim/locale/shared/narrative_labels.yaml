@@ -17,7 +17,7 @@
 #   Extracted from the 12 module-level ``_XXX_JA`` / ``_XXX_EN`` dict
 #   constants previously embedded in
 #   ``clinosim/modules/document/narrative/template_generator.py``. Same
-#   ``{section: {slug: {lang: display}}}`` shape as Phase 1d-2
+#   ``{section: {slug: {lang: display}}}`` shape as
 #   ``llm_prompt_labels.yaml``.
 #
 #   Adding a new target language (fr / zh / …) extends each entry with
@@ -55,7 +55,7 @@ rp_phase:
   late: {en: 'Late phase (independent ambulation, ADL practice)', ja: 後期(独立歩行・ADL練習)}
   mid: {en: 'Mid phase (walker ambulation, transfer training)', ja: 中期(歩行器歩行・移乗動作練習)}
 
-# Phase 1d-16 additions (2026-09-24): newborn FHIR emit + code-system
+# Additions: newborn FHIR emit + code-system
 # selector + physical-exam body-system labels. Extracted from
 # ``clinosim/modules/newborn/fhir_emit.py`` (8 Pattern C sites, 2 dict
 # tables) and ``clinosim/modules/document/narrative/template_generator.py``
@@ -188,7 +188,7 @@ procedure_site_name:
   '9454009': {en: subclavian vein, ja: 鎖骨下静脈}
   '83419000': {en: femoral vein, ja: 大腿静脈}
 
-# Op-note anesthesia_type dictionary (Phase 1d-24). Was module-level
+# Op-note anesthesia_type dictionary. Was module-level
 # ``_OP_ANESTHESIA_JA`` / ``_OP_ANESTHESIA_EN`` in template_generator.py.
 op_anesthesia_type:
   general: {en: General anesthesia, ja: 全身麻酔}
@@ -199,14 +199,14 @@ op_anesthesia_type:
   regional: {en: Regional anesthesia, ja: 区域麻酔}
   none: {en: No anesthesia, ja: 麻酔なし}
 
-# Op-note SNOMED outcome-code dictionary (Phase 1d-24). Was
+# Op-note SNOMED outcome-code dictionary. Was
 # ``_OP_OUTCOME_JA`` / ``_OP_OUTCOME_EN``.
 op_outcome_code:
   '385669000': {en: successful, ja: 順調に終了}
   '385670004': {en: 'partially successful (minor intraop complications)', ja: '部分的成功（軽度合併症あり）'}
   '385671000': {en: unsuccessful, ja: 不成功}
 
-# Procedure-note analgesia_type dictionary (Phase 1d-25).
+# Procedure-note analgesia_type dictionary.
 # Was inline dict in ``build_pn_analgesia``. Fallback is
 # ``local`` (bedside procedures default).
 pn_analgesia_type:
@@ -215,7 +215,7 @@ pn_analgesia_type:
   spinal: {en: spinal anesthesia, ja: 脊椎麻酔}
   general: {en: general anesthesia, ja: 全身麻酔}
 
-# Procedure-note SNOMED outcome-code narrative phrases (Phase 1d-25).
+# Procedure-note SNOMED outcome-code narrative phrases.
 # Different wording than op_outcome_code — this is the "手技は…した"
 # sentence-style narrative used inside build_pn_course. With no outcome code
 # recorded the course states no outcome (Issue #3550).
@@ -224,7 +224,7 @@ pn_outcome_code:
   '385670004': {en: The procedure was partially completed, ja: 手技は部分的に完遂した}
   '385671000': {en: The procedure could not be completed, ja: 手技は完遂できなかった}
 
-# DDS severity vocabulary (Phase 1d-26). Was ``_dds_severity_ja/en``
+# DDS severity vocabulary. Was ``_dds_severity_ja/en``
 # helper methods in template_generator.py. JA locale falls back to
 # ``moderate`` for unknown values; EN locale relies on
 # ``.capitalize()`` in the composer for unknown values.
@@ -233,7 +233,7 @@ dds_severity:
   moderate: {en: Moderate, ja: 中等症}
   severe: {en: Severe, ja: 重症}
 
-# Checkup questionnaire smoking / alcohol vocabulary (Phase 1d-38).
+# Checkup questionnaire smoking / alcohol vocabulary.
 # JA renders full-word narrative labels; EN keeps the raw enum slug
 # (checkup narratives cite the CIF enum verbatim per current spec).
 # A value without an entry is left out of the lifestyle line (Issue #3211).
@@ -250,7 +250,7 @@ checkup_alcohol_use:
   regular: {ja: 習慣的飲酒, en: regular}
   heavy: {ja: 多量飲酒, en: heavy}
 
-# Referral purpose 4-option pool (Phase 1d-28). Was inline
+# Referral purpose 4-option pool. Was inline
 # ``purposes_ja/en`` lists in ``build_referral_purpose``. Selection is
 # by SHA256 hash of encounter_id modulo len(keys), so key ORDER
 # matters for RNG-neutral determinism — the Python side keeps a small
@@ -259,7 +259,7 @@ referral_purpose_options:
   continued_treatment: {en: continued treatment, ja: 継続加療}
   rehabilitation: {en: continued rehabilitation, ja: リハビリテーション継続}
 
-# Discharge disposition labels (Phase 1d-32). Was ``_JA_DISPO_LABEL``
+# Discharge disposition labels. Was ``_JA_DISPO_LABEL``
 # and ``_EN_DISPO_LABEL`` module-level dicts. FHIR / eDS
 # discharge_disposition slugs → per-locale narrative display.
 discharge_disposition:
@@ -269,7 +269,7 @@ discharge_disposition:
   snf: {en: discharged to skilled nursing facility, ja: 施設退院}
   exp: {en: expired, ja: 死亡退院}
 
-# ADL Barthel-detail item labels (Phase 1d-35). Was inline
+# ADL Barthel-detail item labels. Was inline
 # ``[("feeding", "食事"), ...]`` tuple in ``build_adl_assessment``.
 # Issue #3025: both languages name the Barthel item ("Toilet use 10",
 # "トイレ動作10"), never the slug.
@@ -279,7 +279,7 @@ adl_detail_key:
   mobility: {en: Mobility, ja: 移動}
   toilet_use: {en: Toilet use, ja: トイレ動作}
 
-# SOAP progress-note section header prefixes (Phase 1d-45). Was
+# SOAP progress-note section header prefixes. Was
 # `_SOAP_JA` / `_SOAP_EN` module-level tuples in
 # `template_generator._render_progress_note_text`. The renderer
 # looks these up by ordered slug (subjective → objective →
@@ -299,7 +299,7 @@ surgical_specimen:
   colon_segment: {en: Resected colon segment, ja: 切除結腸}
   gallbladder: {en: Gallbladder, ja: 胆嚢}
 
-# Microbiology specimen container text (Phase 1d-50). Was
+# Microbiology specimen container text. Was
 # `_container_text_ja` / `_container_text_en` dict pair inside
 # `microbiology._bb_microbiology`. Emitted at
 # `Specimen.container[0].type.text`.
@@ -312,7 +312,7 @@ mb_container_text:
   stool: {en: Stool container, ja: 便検体容器}
 
 # CareTeam.participant.role display per SNOMED clinical role code
-# (Phase 1d-57). Was inline `ja if lang == "ja" else en` argument
+#. Was inline `ja if lang == "ja" else en` argument
 # pair in `care_team._role_coding`, with each callsite passing per-
 # role JA/EN literals. Keyed by the SNOMED code so the callsite
 # stays code-driven (no locale-specific args) and the display map
@@ -324,7 +324,7 @@ allergy_criticality:
   high: {en: high, ja: 高リスク}
   unable-to-assess: {en: unable to assess, ja: 評価不能}
 
-# Lab-trend direction label (Phase 1d-62). Was `_TREND_LABEL_JA` /
+# Lab-trend direction label. Was `_TREND_LABEL_JA` /
 # `_TREND_LABEL_EN` module-level dicts in `replacement_strategy.py`.
 # Used by `_render_lab_trend_today` to annotate current-vs-prior
 # arrow prose (e.g. `→ improving`).
@@ -334,7 +334,7 @@ lab_trend_direction:
   stable: {en: stable, ja: 不変}
   initial: {en: initial, ja: 初回測定}
 
-# Unknown-condition pattern labels (Phase 1d-65). From
+# Unknown-condition pattern labels. From
 # `_population_workflow_thresholds.UNKNOWN_CONDITION_PATTERNS_FALLBACK`.
 # The population engine samples one of these slugs when an
 # undifferentiated / idiopathic presentation is generated for an older

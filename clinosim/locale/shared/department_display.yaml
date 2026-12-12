@@ -54,7 +54,7 @@ departments:
   psychiatry: {en: "Psychiatry", ja: "精神科", specialty_snomed: "394587001"}
   radiology: {en: "Radiology", ja: "放射線科", specialty_snomed: "394914008"}
   rehabilitation: {en: "Rehabilitation", ja: "リハビリテーション科", specialty_snomed: "394602003"}
-  # CY6-01 (Chain-6, session 44 backfill): allied-health service lines added
+  # allied-health service lines added
   # so PractitionerRole.organization refs to allied-health staff resolve.
   nutrition: {en: "Clinical Nutrition", ja: "栄養管理科", specialty_snomed: "1256115008"}
   medical_social_work: {en: "Medical Social Work", ja: "医療社会事業科"}

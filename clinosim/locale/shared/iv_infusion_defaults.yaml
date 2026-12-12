@@ -32,7 +32,7 @@
 #   mEq/h, vancomycin > 10 mg/min, phenytoin > 50 mg/min) and nursing-side
 #   administration reconstruction depend on it.
 #
-#   Rule (feedback_constants_live_in_external_config.md): drip rates and
+#   Rule: drip rates and
 #   infusion durations are tunable clinical constants that non-engineers
 #   (pharmacists, nurses) must be able to adjust — they belong in this
 #   yaml, not in Python. The Python side only holds `mode` dispatch logic

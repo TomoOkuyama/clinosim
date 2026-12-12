@@ -298,7 +298,7 @@ C18:  # Colon cancer
   prescriptions_renewed: true
   radiation_therapy_eligible: true    # Issue #957 slice 3
   visit_duration_minutes: 20
-  # Phase 4e horizontal — NCCN v3.2024 Colon Cancer §COL-E: colonoscopy
+  # NCCN v3.2024 Colon Cancer §COL-E: colonoscopy
   # annually post-dx (CPT 45378, SNOMED 73761001 verified 2026-10-21 via
   # tx.fhir.org $lookup against SCT 20250201 Intl Edition).
   procedures:
@@ -315,9 +315,8 @@ C22:  # Liver cancer
   prescriptions_renewed: true
   radiation_therapy_eligible: true    # Issue #957 slice 3
   visit_duration_minutes: 20
-  # Phase 4e horizontal — NCCN v2.2024 HCC §HCC-G: abdominal US. Phase 4e
-  # shipped as `annual` with semi-annual noted as deferred; Phase 4f lands
-  # the `semi_annual` frequency and this entry is upgraded. CPT 76700,
+  # NCCN v2.2024 HCC §HCC-G: abdominal US. This entry
+  # was first written as `annual`; it now uses the `semi_annual` frequency. CPT 76700,
   # SNOMED 45036003 verified 2026-10-21 via tx.fhir.org $lookup against
   # SCT 20250201 Intl Edition.
   procedures:
@@ -334,7 +333,7 @@ C34:  # Lung cancer
   prescriptions_renewed: true
   radiation_therapy_eligible: true    # Issue #957 slice 3
   visit_duration_minutes: 20
-  # Phase 4e horizontal — NCCN v3.2024 NSCLC §FOLL-A: CT chest annually
+  # NCCN v3.2024 NSCLC §FOLL-A: CT chest annually
   # post-dx. CPT 71250, SNOMED 169069000 verified 2026-10-21 via
   # tx.fhir.org $lookup against SCT 20250201 Intl Edition.
   procedures:
@@ -353,7 +352,7 @@ C50:  # Breast cancer — female-dominant but ~1% male incidence (Issue #957);
   prescriptions_renewed: true
   radiation_therapy_eligible: true    # Issue #957 slice 3
   visit_duration_minutes: 20
-  # Phase 4e (#1701 partial) — NCCN v4.2024 Breast Cancer survivorship:
+  # NCCN v4.2024 Breast Cancer survivorship:
   # mammography annually post-dx. First C50 cancer family to pilot the
   # ``annual`` frequency semantics; horizontal extension to C34 chest CT,
   # C18 colonoscopy, C16 EGD, C22 abdominal US tracked under #1701 残.
@@ -398,7 +397,7 @@ C16:  # Gastric cancer follow-up
   prescriptions_renewed: true
   radiation_therapy_eligible: true    # Issue #957 slice 3
   visit_duration_minutes: 20
-  # Phase 4e horizontal — NCCN v2.2024 Gastric Cancer §GAST-D: EGD
+  # NCCN v2.2024 Gastric Cancer §GAST-D: EGD
   # annually post-dx. CPT 43235, SNOMED 76009000 verified 2026-10-21 via
   # tx.fhir.org $lookup against SCT 20250201 Intl Edition (plan-author
   # candidate 1919006 was wrong — tx.fhir.org returned "Egyptians"
@@ -640,11 +639,11 @@ _post_discharge_by_disease:
     labs: []
 
 G47.30:  # Obstructive sleep apnea, unspecified
-  # Phase 4d (#1701 partial) — AASM 2024 CPAP as first-line for moderate-severe
+  # AASM 2024 CPAP as first-line for moderate-severe
   # OSA (AHI >= 15), confirmed by polysomnography. CPAP is chronic ongoing
   # therapy (every follow-up visit); polysomnography is a baseline-only
   # one-shot per patient. Severity-gated prescribing and periodic
-  # re-titration are out of Phase 4d scope (future Phase 4e).
+  # re-titration are not modelled yet.
   visit_reason:
     en: "OSA / CPAP therapy follow-up"
     ja: "睡眠時無呼吸・CPAP 療法フォローアップ"
@@ -659,6 +658,6 @@ G47.30:  # Obstructive sleep apnea, unspecified
     # (registered in codes/data/snomed-ct.yaml; the FHIR coding comes from
     # codes/data/procedure-phrase-to-snomed.yaml).
     - {code: "94660", snomed: "47545007", name: {en: "CPAP therapy", ja: "CPAP 療法"}, frequency: "every_visit", anesthesia: none}
-    # Polysomnography — SNOMED 60554003, newly registered in Phase 4d Task 2
+    # Polysomnography — SNOMED 60554003, added to the code catalogue for this file
     # (verified 2026-10-20 via tx.fhir.org $lookup).
     - {code: "95810", snomed: "60554003", name: {en: "Polysomnography", ja: "ポリソムノグラフィー"}, frequency: "baseline_only", anesthesia: none}

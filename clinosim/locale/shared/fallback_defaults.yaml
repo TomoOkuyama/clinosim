@@ -23,7 +23,7 @@
 #   file supplies a safe default so a newly-registered locale without a
 #   full population of yamls still boots.
 #
-#   Policy (hardcoded-review Phase A14):
+#   Policy:
 #   the semantics stay identical to the pre-A14 Python literal defaults —
 #   a missing per-country yaml returns the fallback block below, so
 #   downstream code doesn't KeyError on dict access. The data was never

@@ -105,7 +105,7 @@ procedures:
   NIV BiPAP: {en: "Noninvasive positive pressure ventilation (BiPAP)", ja: "非侵襲的陽圧換気 (BiPAP)"}
   Non-invasive ventilation (BiPAP): {ja: "非侵襲的陽圧換気 (BiPAP)"}
   Intubation and mechanical ventilation: {ja: "気管挿管・人工呼吸管理"}
-  # Issue #1701 Phase 4d.1 — chronic OSA follow-up (G47.30 cohort).
+  # Issue #1701: chronic OSA follow-up (G47.30 cohort).
   CPAP therapy: {ja: "CPAP 療法"}
   Polysomnography: {ja: "ポリソムノグラフィー"}
 
@@ -119,7 +119,7 @@ procedures:
   Procedural sedation: {ja: "手技時鎮静"}
   Catheter-directed thrombolysis: {ja: "カテーテル血栓溶解療法"}
   Foley catheter insertion: {ja: "膀胱留置カテーテル挿入"}
-  # Compound-phrase entries (Phase 1d-65) — cover the high-frequency
+  # Compound-phrase entries — cover the high-frequency
   # procedure_orders `detail` phrases that leak partially localized
   # (`urinary カテーテル: フォーリーカテーテル の perioperative period`)
   # through the drug-name substring matcher. Adding whole-phrase entries
