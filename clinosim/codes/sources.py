@@ -212,11 +212,17 @@ class Source(_Model):
     registry: list[Feed] = Field(default_factory=list)
     snapshots: list[Feed] = Field(default_factory=list)
     packages: list[Package] = Field(default_factory=list)
+    # The script that rebuilds the bundled extract (repository-relative), its fixed arguments, and, for a
+    # bundled source without a script, the manual procedure (spec section 4d). ``later_editions`` lists
+    # editions other than ``edition`` that some bundled concepts were read from.
     refresh_script: str | None = None
     # Extra command-line flags the validators pass to the FHIR validator jar, by lower-case country
     # code (`clinosim terminology validator --country CC --args`); omitted = none. Only the source of
     # the jar itself sets it.
     validator_args: dict[str, list[str]] = Field(default_factory=dict)
+    refresh_args: list[str] = Field(default_factory=list)
+    refresh_procedure: str | None = None
+    later_editions: list[str] = Field(default_factory=list)
     # How to find the newest published edition (`clinosim terminology update --check`); omitted = not examined.
     update_check: UpdateCheck | None = None
     license: License
@@ -235,6 +241,8 @@ class Source(_Model):
                 feed.version = self.edition
         if self.handling == "fetched-package" and not self.packages:
             raise ValueError(f"{self.id}: a fetched-package source lists its packages")
+        if self.refresh_args and not self.refresh_script:
+            raise ValueError(f"{self.id}: refresh_args needs a refresh_script")
         return self
 
 

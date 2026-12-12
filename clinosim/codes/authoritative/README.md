@@ -87,10 +87,12 @@ This is the 5th layer of the silent-no-op defense.
 
 ## Refresh workflow
 
-1. Pull the latest `../fhir-jp-validator/tx-server-build/` (or the upstream
-   terminology package).
-2. Re-run the extraction script (per-code-system script in `scripts/`,
-   TBD as each system migrates in; YJ: see "Verifying a new YJ code").
+1. Change the edition of the source in `../sources.yaml`.
+2. Run `clinosim terminology refresh <source id>` (`--dry-run` first). SNOMED CT and
+   LOINC are rebuilt from tx.fhir.org by `scripts/refresh_authoritative_tx.py`, RxNorm by
+   `scripts/refresh_rxnorm_scd.py`, the MEDIS YJ subset by
+   `scripts/refresh_authoritative_yj_used.py` (see "Verifying a new YJ code"); a source
+   without a script prints its manual procedure (`refresh_procedure` in the manifest).
 3. Inspect the diff in the snapshot files.
 4. For every changed entry:
    - Match now → curated data was already correct, no clinosim change needed.

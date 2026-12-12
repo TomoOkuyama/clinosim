@@ -55,7 +55,7 @@ tests/unit/codes/
 scripts/
   refresh_authoritative_yj.py           # extraction scripts (per system)
   refresh_authoritative_yj_used.py
-  refresh_authoritative_loinc.py
+  refresh_authoritative_tx.py           # SNOMED CT + LOINC from tx.fhir.org
 ```
 
 ## Snapshot format

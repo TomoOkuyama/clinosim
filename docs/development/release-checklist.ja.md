@@ -62,6 +62,7 @@
 - [ ] リリースノートに、データ利用者向けに、データの何が変わったか (CIF の変化) と、前のリリースのデータと比較できるかを書く。
 - [ ] `THIRD_PARTY_TERMINOLOGIES.md` と `NOTICE` に、このリリースで追加・更新した用語体系 (所有者、版、件数) がすべて載っている。
 - [ ] `clinosim terminology update --check` を実行し、`newer available` と報告された出典ごとに、新しい版へ移すか据え置くかをメンテナが決め (用語体系仕様 §5)、その決定をリリースノートまたは Issue に残した。
+- [ ] `update --check` が `newer available` と報告した同梱ソースごとに、メンテナが `clinosim terminology refresh SOURCE_ID --dry-run` を実行し、更新する (用語体系仕様 §4d: マニフェストの版を変え、`--dry-run` なしで実行し、スナップショットの差分を確認し、`NOTICE` と `THIRD_PARTY_TERMINOLOGIES.md` を更新する) か据え置くかを決めた。手作業の手順を持つソースは提供元のページと手で照合し、版の整合テスト (`tests/unit/codes/test_terminology_refresh_4817.py`、`test_terminology_sources_4813.py`) が通る。
 - [ ] 臨床の貢献者向けに書いたコマンド (`docs/clinical/`) が書かれたとおりに動く: 固定 seed での変更前後の比較手順と `clinosim regenerate-goldens`。
 - [ ] 内部の作業資料がツリーにない: `tests/unit/docs/` の個人パスとセッションラベルのガードが通り、アーカイブ用フォルダ以外に AI のセッションメモや実行済みの計画が追加されていない。
 - [ ] 外部の利用者がたどるリンクが生きている: Discussions、ロードマップのラベル、ドキュメントサイト、リポジトリのホームページ。

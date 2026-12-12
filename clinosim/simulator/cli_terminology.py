@@ -18,6 +18,7 @@ import shutil
 import sys
 from typing import Any
 
+from clinosim.codes.refresh import RefreshRefusedError, plan_refresh
 from clinosim.codes.sources import Package, Source, load_sources
 from clinosim.codes.terminology_cache import (
     FetchError,
@@ -45,7 +46,7 @@ def register(sub: argparse._SubParsersAction) -> None:
             "SHA256 and version are verified."
         ),
     )
-    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,validator,update,import}")
+    tsub = t.add_subparsers(dest="terminology_command", metavar="{status,fetch,validator,update,refresh,import}")
 
     st = tsub.add_parser("status", help="Per source: handling, pinned edition, installed location, license")
     st.add_argument("--country", default=None, help="Only the sources of this country (ISO 3166-1 alpha-2, e.g. jp)")
@@ -130,6 +131,22 @@ def register(sub: argparse._SubParsersAction) -> None:
         help="Seconds to wait per request (default: %(default)s)",
     )
     up.set_defaults(handler=run_update)
+
+    rf = tsub.add_parser(
+        "refresh",
+        help="Rebuild the bundled snapshots of one source with the script its manifest entry names (maintainers)",
+        description=(
+            "Runs the refresh_script of a bundled source from clinosim/codes/sources.yaml (needs a repository "
+            "checkout and network access to the owner's service). --dry-run reads and reports without writing. "
+            "Arguments after `--` go to the script unchanged. A fetched, imported or reference-only source is "
+            "refused; a bundled source without a script prints its manual procedure and exits with status 2. "
+            "Review the resulting diff, then run the terminology tests."
+        ),
+    )
+    rf.add_argument("source_id", metavar="SOURCE_ID")
+    rf.add_argument("--dry-run", action="store_true", help="Read the owner's service and report; write nothing")
+    rf.add_argument("script_args", nargs=argparse.REMAINDER, help="`--` then arguments for the script")
+    rf.set_defaults(handler=run_refresh)
 
     im = tsub.add_parser("import", help="Import a master you obtained under your own license (user-imported sources)")
     im.add_argument("source_id", metavar="SOURCE_ID")
@@ -301,6 +318,30 @@ def run_update(args: Any, parser: argparse.ArgumentParser) -> None:
             print("  ".join(row[i].ljust(widths[i]) for i in range(3)) + "  " + row[3])
     if args.fail_on_newer and any(r.status == NEWER for r in results):
         sys.exit(1)
+
+
+def run_refresh(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Run the refresh script a bundled source declares in the manifest, or explain why none applies."""
+    import subprocess
+
+    try:
+        plan = plan_refresh(args.source_id)
+    except KeyError as exc:
+        parser.error(str(exc.args[0]))
+    except RefreshRefusedError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(2)
+    extra = [a for a in args.script_args if a != "--"]
+    command = plan.command(args.dry_run, extra)
+    print("running:", " ".join(command), file=sys.stderr)
+    code = subprocess.run(command, check=False).returncode  # noqa: S603  (script path comes from the manifest)
+    if code == 0 and not args.dry_run and "--limit" not in extra:
+        print(
+            f"refreshed {plan.source_id}: review `git diff`, update NOTICE / THIRD_PARTY_TERMINOLOGIES, then run "
+            "pytest tests/unit/codes -k terminology",
+            file=sys.stderr,
+        )
+    sys.exit(code)
 
 
 def run_import(args: Any, parser: argparse.ArgumentParser) -> None:

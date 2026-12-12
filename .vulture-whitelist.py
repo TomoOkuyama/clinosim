@@ -1218,3 +1218,4 @@ _.npi  # facility_identity model field (validated yaml key, read by key, Issue #
 _.rate_basis
 _.age_factor_basis
 _.status_basis
+later_editions  # unused variable (read by tests/unit/codes/test_terminology_refresh_4817.py)

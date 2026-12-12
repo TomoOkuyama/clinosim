@@ -53,7 +53,7 @@ any regular schedule.
 
 | Script | Purpose |
 | --- | --- |
-| [`refresh_authoritative_loinc.py`](refresh_authoritative_loinc.py) | Refresh the LOINC common-lab table from the authoritative dump |
+| [`refresh_authoritative_tx.py`](refresh_authoritative_tx.py) | Rebuild the SNOMED CT and LOINC display snapshots from tx.fhir.org at the edition the manifest names (`clinosim terminology refresh snomed-ct` / `loinc`; `--dry-run`, `--limit N`) |
 | [`refresh_authoritative_yj.py`](refresh_authoritative_yj.py) | Refresh YJ-code (drug) canonical map |
 | [`refresh_authoritative_yj_used.py`](refresh_authoritative_yj_used.py) | Check every `yj.yaml` code against a downloaded MEDIS 医薬品HOTコードマスター and write `clinosim/codes/authoritative/yj_medis_hot_used.json` (the codes clinosim uses, with the master edition and fetch date) for the YJ gate of Issue #1220. Only the codes are taken from the master; the complete code system is not shipped (Issue #4026). |
 | [`convert_ja_narrative_style.py`](convert_ja_narrative_style.py) | One-off stylistic conversion pass (JP narrative corpus) |

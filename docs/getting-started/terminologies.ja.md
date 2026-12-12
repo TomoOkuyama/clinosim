@@ -103,6 +103,18 @@ clinosim terminology update --check --json     # 機械可読
 
 CI では `--fail-on-newer` を付けると、新しい版があるソースが 1 つでもあれば終了コードが 0 以外になります。
 
+## 同梱している抜粋の更新 (メンテナ向け)
+
+一部のソースは、検証済みの小さな抜粋として同梱されています (SNOMED CT、LOINC、RxNorm、ICD-10-CM、MEDIS・厚労省の医薬品リスト、JLAC10 など。`clinosim terminology status` で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。
+
+```bash
+clinosim terminology refresh snomed-ct --dry-run   # tx.fhir.org を読み、変わる内容を報告 (書き込まない)
+clinosim terminology refresh snomed-ct             # スナップショットを書き換える
+clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2026-12-02   # -- 以降はスクリプトへ渡す引数
+```
+
+先に `clinosim/codes/sources.yaml` の版を変え、コマンドを実行し、差分を確認してから `pytest tests/unit/codes -k terminology` を実行します。機械可読な公開サービスが無いソース (CPT、CVX、HL7 の表、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は[用語体系ソース仕様 §4d](../design-guides/terminology-sources-spec.ja.md#4d-同梱ソースの更新)にあります。
+
 ## オフライン・エアギャップ環境
 
 ネットワークのあるマシンで `clinosim terminology fetch --country jp` を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを `CLINOSIM_TERMINOLOGY_DIR` に設定します。あるいは、パッケージのファイルを置いたフォルダを `CLINOSIM_JP_CLINS_PKG_DIR` で指すか、`~/.fhir/packages/<パッケージ id>#<版>/package/` に置きます。`clinosim terminology status --country jp` で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: `clinical-information-sharing#1.13.0`)。

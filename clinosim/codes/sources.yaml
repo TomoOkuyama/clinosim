@@ -33,6 +33,8 @@ sources:
       pattern: '(\d{4}) ICD-10-CM files'
       note: >-
         The CMS page lists one "<year> ICD-10-CM files" entry per fiscal year (read 2026-12-12: 2021 to 2027).
+    refresh_procedure: >-
+      Manual (no script: the file is a fixed-width text inside a zip whose URL changes every fiscal year). Download the CMS code descriptions in tabular order for the new fiscal year from the page in update_check, read icd10cm_order_<year>.txt, and rewrite the snapshot of the codes in icd-10-cm.yaml (code, long description, billable flag; the file name carries the year, so rename it in this manifest). Then set the edition and every metadata.version and run tests/unit/codes/test_display_matches_authoritative.py.
     license:
       name: not confirmed
       url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
@@ -49,7 +51,8 @@ sources:
       - {file: loinc.yaml}
     snapshots:
       - {file: loinc_2_83_tx.json, edition_text: LOINC 2.83}
-    refresh_script: scripts/refresh_authoritative_loinc.py
+    refresh_script: scripts/refresh_authoritative_tx.py
+    refresh_args: [--source-id, loinc]
     update_check:
       kind: none
       note: >-
@@ -66,14 +69,32 @@ sources:
     countries: ["*"]
     handling: bundled-snapshot
     edition: 2025-02-01
+    later_editions: ["2026-07-01"]
+    notes: >-
+      The edition is mixed, as the snapshot metadata records (read 2026-12-12). The snapshots were built on 2026-11-10
+      from tx.fhir.org at the International Edition 20250201 (edition_version of snomed_ct_tx.json, version of
+      snomed_allergy_tx.json). Concepts added to snomed_ct_tx.json afterwards were looked up at 20260701 (its note names this
+      for Issues #3680, #3837, #4424, #4825 and #4830; for #4829 it gives only the date 2026-12-12), the edition tx.fhir.org
+      serves when no version is given (a lookup without a version answered version/20260701 on 2026-12-12).
+      The edition field names the base edition; later_editions names the other. Running the refresh script with
+      edition 2026-07-01 reads every code at one edition.
     registry:
       - {file: snomed-ct.yaml}
     snapshots:
       - {file: snomed_ct_tx.json}
       - {file: snomed_allergy_tx.json}
+    refresh_script: scripts/refresh_authoritative_tx.py
+    refresh_args: [--source-id, snomed-ct]
     update_check:
-      kind: none
-      note: SNOMED International publishes its release list behind the MLDS login; no public machine-readable listing was found.
+      kind: url-regex
+      scheme: date
+      url: https://tx.fhir.org/r4/CodeSystem/$lookup?system=http://snomed.info/sct&code=138875005
+      pattern: '/version/(\d{8})'
+      date_format: "%Y%m%d"
+      note: >-
+        The HL7 terminology server answers a lookup without a version with the edition it serves by default
+        (read 2026-12-12: .../version/20260701); this is the edition the server serves, not the owner's release list,
+        which is behind the MLDS login.
     license:
       name: SNOMED CT Affiliate License (as named by the owner)
       url: https://www.snomed.org/get-snomed
@@ -105,6 +126,8 @@ sources:
       note: >-
         RxNav reports the date of the data it serves (read 2026-12-12: {"version":"07-Dec-2026"}),
         the same kind of date as this manifest's edition; it is not an RxNorm release name.
+    refresh_procedure: >-
+      Run the script; it asks RxNav for every RxCUI clinosim ships and rewrites rxnorm_scd.yaml, the generated block of rxnorm.yaml and the snapshot. Then set the edition here to the RxNav data date the snapshot records (rxnav_data_date) and the metadata.version of rxnorm.yaml to `RxNav <date>`.
     license:
       name: RxNorm Terms of Service
       url: https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html
@@ -119,6 +142,8 @@ sources:
     edition: "2024"
     registry:
       - {file: cpt.yaml}
+    refresh_procedure: >-
+      Manual (no script: CPT is proprietary and the AMA publishes no public machine-readable service). Edit cpt.yaml by hand against the AMA code set the maintainer licenses, then change the edition here in the same change.
     license:
       name: not confirmed
       url: https://www.ama-assn.org/practice-management/cpt/cpt-licensing
@@ -136,6 +161,8 @@ sources:
     update_check:
       kind: none
       note: The CDC CVX page carries no edition or release date in its text (read 2026-12-12); no stable machine-readable listing was found.
+    refresh_procedure: >-
+      Manual (no script: the CDC page lists the codes as HTML with no edition or date). Compare cvx.yaml with the CDC CVX list, add or retire codes by hand, and set the edition to the month the list was read.
     license:
       name: not confirmed
       url: https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx
@@ -151,6 +178,8 @@ sources:
     registry:
       - {file: omb-race.yaml}
       - {file: omb-ethnicity.yaml}
+    refresh_procedure: >-
+      Manual (no script): edit omb-race.yaml and omb-ethnicity.yaml against the CDC race and ethnicity code system and change the edition here in the same change.
     license: {name: not confirmed, note: The owner's page was not read.}
 
   - id: us-core
@@ -234,6 +263,8 @@ sources:
       - {file: icd-10.yaml, version: WHO 2019}
     snapshots:
       - {file: icd10_who_tx.json, edition_text: fhir.tx.support.r4 0.37.0}
+    refresh_procedure: >-
+      Manual (no script yet). The snapshot is the package fhir.tx.support.r4 (packages.fhir.org) filtered to the codes of icd-10.yaml: fetch the package, read CodeSystem-icd-10.json, filter, and record the package version in the snapshot metadata and the edition_text here.
     license:
       name: not confirmed
       url: https://www.who.int/about/policies/publishing/copyright
@@ -276,6 +307,8 @@ sources:
       - {file: hl7-v3-participationtype.yaml}
       - {file: hl7-v3-rolecode.yaml}
       - {file: hl7-v3-tribalentityus.yaml}
+    refresh_procedure: >-
+      Manual (no script; the registry files carry no edition). Compare each file with the CodeSystem it copies (terminology.hl7.org, or tx.fhir.org CodeSystem/$lookup) and edit the file; record the date read in the file header.
     license:
       name: not confirmed
       url: https://terminology.hl7.org/license.html
@@ -290,6 +323,8 @@ sources:
     edition: "2.1"
     registry:
       - {file: ucum-aliases.yaml}
+    refresh_procedure: >-
+      Manual (no script): edit ucum-aliases.yaml against the UCUM specification at ucum.org and change the edition here in the same change.
     license:
       name: UCUM Copyright Notice and License
       url: https://ucum.org/license
@@ -303,6 +338,8 @@ sources:
     edition: null
     registry:
       - {file: dicom-modality.yaml, version: null}
+    refresh_procedure: >-
+      Manual (no script): edit dicom-modality.yaml against DICOM PS3.3 Table C.7-1 and record the date read in the file header.
     license:
       name: not confirmed
       url: https://www.dicomstandard.org/current
@@ -337,6 +374,8 @@ sources:
     edition: null
     registry:
       - {file: bcp-47-language.yaml}
+    refresh_procedure: >-
+      Manual (no script): edit bcp-47-language.yaml against the IANA language subtag registry and record the date read in the file header.
     license: {name: not confirmed, note: The owner's page was not read.}
 
   # ------------------------------------------------------------------ JP (national masters)
@@ -349,6 +388,8 @@ sources:
     notes: The Japanese names are carried by icd-10.yaml (fed by icd10-who).
     snapshots:
       - {file: icd10_mhlw_2013_ja.json}
+    refresh_procedure: >-
+      Manual (no script: the owner publishes an Excel file at a fixed URL, kihon2013.xlsx, without a listing). Download it, read the sheet named in the snapshot metadata (columns code and name) for the codes of icd-10.yaml, rewrite icd10_mhlw_2013_ja.json, then run the display cross-check test.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
@@ -363,6 +404,8 @@ sources:
     edition: 2026-06-12
     snapshots:
       - {file: yj_mhlw_snapshot.json, edition_text: 令和8年6月12日適用}
+    refresh_procedure: >-
+      Manual (no script: the MHLW price list is an Excel file whose URL changes with each application date). Download the new list from the MHLW page named in the snapshot metadata, rewrite yj_mhlw_snapshot.json for the YJ codes of drugs.yaml, set the edition to the application date, then run the JP drug-code tests.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
@@ -383,6 +426,8 @@ sources:
       - {file: yj_medis_hot_20261031.json}
       - {file: yj_medis_hot_used.json, edition_text: "2026.10.31"}
     refresh_script: scripts/refresh_authoritative_yj_used.py
+    refresh_procedure: >-
+      Download h<YYYYMMDD>.zip from the MEDIS HOT page and extract MEDIS<YYYYMMDD>.TXT, then run the script with --source MEDIS<YYYYMMDD>.TXT --fetched <date> (arguments follow the source id: `clinosim terminology refresh medis-hot -- --source ... --fetched ...`). The strengths table and the product-name snapshot are rebuilt with scripts/refresh_yj_strengths.py (see clinosim/codes/authoritative/README.md, Verifying a new YJ code). Set the edition to the master date.
     license:
       name: not confirmed
       url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
@@ -409,6 +454,8 @@ sources:
     notes: Two names taken from the jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-diseasekanricodes (a fragment of MEDIS 5.18).
     registry:
       - {file: medis-disease-keyno.yaml}
+    refresh_procedure: >-
+      Manual (no script): the two codes come from the jpfhir-terminology CodeSystem named in notes; change them with that package (fetch it with `clinosim terminology fetch jpfhir-terminology`).
     license:
       name: not confirmed
       url: https://www2.medis.or.jp/stdcd/byomei/
@@ -426,6 +473,8 @@ sources:
       - {file: k-codes.yaml}
     snapshots:
       - {file: shinryo_koui_ssk_20261013_ja.json, edition_text: s_ALL20261013.csv}
+    refresh_procedure: >-
+      Manual (no script: the SSK master is a CSV zip whose file name carries the date). Download s_ALL<date>.csv from the SSK page, rewrite the snapshot for the codes of k-codes.yaml (keyed by the point-table section number, or section-branch), rename the file with the new date here, then run the display cross-check test.
     license:
       name: not confirmed
       url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
@@ -442,6 +491,8 @@ sources:
       - {file: jlac10.yaml}
     snapshots:
       - {file: jlac10_jslm_137.json, edition_text: version 137}
+    refresh_procedure: >-
+      Manual (no script: the JSLM code table is an Excel file at a version-numbered URL). Download the new table from the JSLM page, read the analyte-code sheet for the codes of jlac10.yaml, rewrite jlac10_jslm_<version>.json (rename it here), then run tests/unit/codes/test_jlac10_master_3164.py.
     license:
       name: not confirmed
       url: https://www.jslm.org/committees/code/
@@ -456,6 +507,8 @@ sources:
     edition: "2010"
     registry:
       - {file: jis-x-0401-prefectures.yaml}
+    refresh_procedure: >-
+      Manual (no script): the 47 prefecture codes are fixed by the standard; edit jis-x-0401-prefectures.yaml only if JISC revises it.
     license: {name: not confirmed, note: The owner's page was not read.}
 
   - id: mhlw-care-level
@@ -466,6 +519,8 @@ sources:
     edition: null
     registry:
       - {file: jp-care-level.yaml, version: null}
+    refresh_procedure: >-
+      Manual (no script): edit jp-care-level.yaml when the MHLW changes the care-need categories.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
@@ -567,6 +622,8 @@ sources:
           - CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json
+    refresh_procedure: >-
+      Not refreshed by clinosim: the package is fetched (`clinosim terminology fetch jpfhir-terminology`) and the bundled extracts are rebuilt from it by hand: scripts/refresh_authoritative_yj.py (yj_tx_fragment.json; it reads a fhir-jp-validator checkout) and a manual filter of the JFAGY CodeSystems for jfagy_jpfhir_terminology.json.
     update_check:
       kind: none
       note: >-

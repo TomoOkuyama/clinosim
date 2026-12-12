@@ -88,10 +88,12 @@ Drift (curated display ≠ 権威 かつ allowlist に無し) は CI fail。
 
 ## Refresh workflow
 
-1. 最新の `../fhir-jp-validator/tx-server-build/` (または上流
-   terminology パッケージ) を pull。
-2. 抽出スクリプトを再実行 (per-code-system スクリプトを `scripts/`
-   に配置、各 system の移行に伴い TBD。YJ は「新しい YJ コードの照合」を参照)。
+1. `../sources.yaml` の該当ソースの版 (edition) を変更。
+2. `clinosim terminology refresh <source id>` を実行 (先に `--dry-run`)。SNOMED CT と
+   LOINC は `scripts/refresh_authoritative_tx.py` が tx.fhir.org から、RxNorm は
+   `scripts/refresh_rxnorm_scd.py` が、MEDIS の YJ サブセットは
+   `scripts/refresh_authoritative_yj_used.py` が作り直す (「新しい YJ コードの照合」を参照)。
+   スクリプトの無いソースは手作業の手順 (マニフェストの `refresh_procedure`) を表示する。
 3. snapshot ファイルの diff を検査。
 4. 変更エントリごと:
    - Now 一致 → curated データが既に正しく、clinosim 変更不要。
