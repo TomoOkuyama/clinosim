@@ -11,6 +11,8 @@ allowlist below).
 
 Companion documentation: [`docs/design-guides/code-display-authoritative-sync.md`](../../../docs/design-guides/code-display-authoritative-sync.md).
 
+Which display texts equal which snapshot (and which are clinosim's own wording or a named authority's) is recorded per registry file and language in [`../display_provenance.yaml`](../display_provenance.yaml) (spec section 8a); `tests/unit/codes/test_display_provenance_4818.py` checks it against these files, so a snapshot that lacks a code of its registry is found there.
+
 ## Files
 
 | File | Source | Fetched | Notes |

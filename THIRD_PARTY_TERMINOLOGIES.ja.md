@@ -19,51 +19,88 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | ファイルに記録された出典 | 記録された版・バージョン | 取得 (日付、取得元) | 複製している内容 | 件数 |
 |---|---|---|---|---|---|
-| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`。後の追加も同じファイルから | コード、CMS の long description、billable フラグ | 602 |
-| `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (409)、kind / parent / inclusion などの property (421)、designation (4) | 427 |
-| `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-11-27 まで同じファイルから追加 | コード、日本語の正式名称 | 475 (metadata によれば元の表は 15,296 コード) |
-| `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC | LOINC 2.83 | 2026-11-10、`https://tx.fhir.org/r4/CodeSystem/$lookup` | コード、LONG_COMMON_NAME、SHORTNAME (367)、その他の英語 designation、status | 373 |
+| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`。後の追加も同じファイルから | コード、CMS の long description、billable フラグ | 616 |
+| `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (409)、kind / parent / inclusion などの property (421)、designation (4) | 492 |
+| `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-12-12 まで同じファイルから追加 | コード、日本語の正式名称 | 492 (metadata によれば元の表は 15,296 コード) |
+| `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC | LOINC 2.83 | 2026-11-10、`https://tx.fhir.org/r4/CodeSystem/$lookup` | コード、LONG_COMMON_NAME、SHORTNAME (367)、その他の英語 designation、status | 427 |
 | `snomed_ct_tx.json` | tx.fhir.org 経由の SNOMED CT International Edition | `http://snomed.info/sct/900000000000207008/version/20250201`。あとから追加した概念は edition 20260701 で参照した (スナップショットのメタデータが Issue #3680、#3837、#4424、#4825、#4830 についてこれを記録し、#4829 は日付 2026-12-12 のみで、当時のサーバー既定は 20260701) | 2026-11-10 (追加は 2026-11-24 から 2026-12-12)、tx.fhir.org `$lookup` | コード、preferred term、synonym、fully specified name | 328 |
 | `snomed_allergy_tx.json` | tx.fhir.org 経由の SNOMED CT International Edition | 2025-02-01 | 2026-11-10、tx.fhir.org R4 `CodeSystem/$lookup` | コード、display、fully specified name、inactive フラグ | 12 |
 | `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 記録なし | 2026-12-12 (RxNav データ 2026-12-07 に対して)、RxNav REST API | RxCUI、status、name、term type | 1,503 |
-| `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター (`MEDIS20261031.TXT`)。`scripts/refresh_authoritative_yj_used.py` が `yj.yaml` のコードをこれと照合する (Issue #4426 までは版 2026.8.31 を記録しており、当初は Issue #4026 までリポジトリが同梱していた完全版 YJ CodeSystem `JP_MedicationCodeYJ_CS_full.json` から抽出した) | 2026.10.31 | 2026-12-02、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | コードと、`yj.yaml` にあるそのコードの `ja` 名 (マスターの他の文字列は含まない) | 377 |
-| `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31) と jpfhir-terminology 2.2606.0 の YJ CodeSystem (fragment) | マスター 2026-10-31、パッケージ 2.2606.0 | 2026-11-10 (2026-12-02 に同じアーカイブを再取得して 1 コード追加、Issue #4426)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | コード、販売名、その他の販売名 (2) | 373 |
+| `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター (`MEDIS20261031.TXT`)。`scripts/refresh_authoritative_yj_used.py` が `yj.yaml` のコードをこれと照合する (Issue #4426 までは版 2026.8.31 を記録しており、当初は Issue #4026 までリポジトリが同梱していた完全版 YJ CodeSystem `JP_MedicationCodeYJ_CS_full.json` から抽出した) | 2026.10.31 | 2026-12-02、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | コードと、`yj.yaml` にあるそのコードの `ja` 名 (マスターの他の文字列は含まない) | 379 |
+| `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31) と jpfhir-terminology 2.2606.0 の YJ CodeSystem (fragment) | マスター 2026-10-31、パッケージ 2.2606.0 | 2026-11-10 (2026-12-02 に同じアーカイブを再取得して 1 コード追加、Issue #4426)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | コード、販売名、その他の販売名 (2) | 375 |
 | `yj_tx_fragment.json` | jpfhir-terminology 2.2606.0 `CodeSystem-jp-medicationcodeyj-cs.json` (content `fragment`) | 2.2606.0 | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/` | コード、display | 9 |
-| `yj_mhlw_snapshot.json` | 厚生労働省 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用) | 2026-06-12 適用 | 2026-10-31 (2026-12-02 に同じリストを再取得して 1 コード追加、Issue #4426)、`https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | YJ コードごとの成分名と品名 (4 件はリスト側のコード付き) | 225 |
+| `yj_mhlw_snapshot.json` | 厚生労働省 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用) | 2026-06-12 適用 | 2026-10-31 (2026-12-02 に同じリストを再取得して 1 コード追加、Issue #4426)、`https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | YJ コードごとの成分名と品名 (4 件はリスト側のコード付き) | 229 |
 | `shinryo_koui_ssk_20261013_ja.json` | 社会保険診療報酬支払基金 基本マスター 医科診療行為マスター (`s_ALL20261013.csv`。一部の行は `s_ALL20261102.csv`) | 2026-10-13 と 2026-11-02 のマスター | 2026-11-01 (行の追加 2026-11-06、2026-11-21、2026-11-23)、`https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html` | コードごとに最大 8 件のマスター名称 | 49 コード、149 名称 |
-| `jlac10_jslm_137.json` | 日本臨床検査医学会 (JSLM) 検査項目コード委員会「JLAC10コード表_臨床検査」 | version 137 (2026-06)、元ファイルの sha256 を記録 | 2026-11-10、`https://www.jslm.org/committees/code/137jlac10_1.xlsx` (シート 分析物コード) | 分析物コード、日本語名、略称 (37)、英名 | 53 |
+| `jlac10_jslm_137.json` | 日本臨床検査医学会 (JSLM) 検査項目コード委員会「JLAC10コード表_臨床検査」 | version 137 (2026-06)、元ファイルの sha256 を記録 | 2026-11-10、`https://www.jslm.org/committees/code/137jlac10_1.xlsx` (シート 分析物コード) | 分析物コード、日本語名、略称 (37)、英名 | 54 |
 | `jfagy_jpfhir_terminology.json` | jpfhir-terminology 2.2606.0 (JFAGY アレルゲンの CodeSystem) | パッケージ 2.2606.0。CodeSystem の版 2026.5.31、2026.6.15、2024.7.9 | 2026-11-10、`https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz` (sha256 を記録) | system、CodeSystem の版、content、コード、display | 6 |
 
 ## 2. 出典の文言を複製している `clinosim/codes/data/` のファイル
 
-`clinosim/codes/data/` には 85 の YAML ファイルがある。下表は、第三者の体系のコードとその体系の文言 (表示名、名称) を一緒に持つファイルを挙げる。「記録された版」はファイルの `metadata.version` のまま。1 章のスナップショットの版と異なる場合は両方を示す。「一致」は 2026-11-28 に各エントリをスナップショットと比較して数えた。
+下表は、`clinosim/codes/data/` のうち、第三者の体系のコードとその体系の文言 (表示名、名称) を一緒に持つファイルを挙げる。「記録された版」はファイルの `metadata.version` のまま。1 章のスナップショットの版と異なる場合は両方を示す。各ファイルの文言のうち、所有者の文言がいくつで clinosim が自分で書いたものがいくつかは手書きせず、2.1 に `clinosim/codes/display_provenance.yaml` から生成して示す。
 
-| ファイル | 記録された体系と所有者 | 記録された版 | 件数 | 複製している内容 | スナップショットとの一致 |
-|---|---|---|---|---|---|
-| `icd-10-cm.yaml` | ICD-10-CM、CMS / NCHS | `FY2027` | 621 (`en`)、193 (`ja`) | `en` = CMS の long description。CM のみのコードの `ja` は clinosim の翻訳 (ファイルヘッダー) | `en` 621 件中 602 件がスナップショットと一致 (19 コードはスナップショットにない) |
-| `icd-10.yaml` | WHO ICD-10。`ja` は厚労省の基本分類表 | `WHO 2019` | 491 | `en` = WHO の display、`ja` = 厚労省の正式名称 (そのまま) | `en`: 491 件中 427 件が WHO スナップショットの語と一致。`ja`: 491 件中 475 件が厚労省スナップショットと一致 |
-| `loinc.yaml` | LOINC、Regenstrief Institute | `2.83` | 373 | `en` = LOINC の designation (注記がなければ LONG_COMMON_NAME)。`ja` の出典は記録なし | 373 件中 373 件 |
-| `snomed-ct.yaml` | SNOMED CT、SNOMED International | `2025-02-01` (スナップショット: 2025-02-01 / 20260701) | 329 | `en` = preferred term、synonym または FSN。`ja` の出典は記録なし | 329 件中 326 件 |
-| `rxnorm.yaml` | RxNorm、NLM | `RxNav 2026-12-07` (スナップショットが読んだ RxNav のデータ日付。RxNorm のリリースは記録なし) | 1,503 (`en`)、243 (`ja`) | `en` = 薬剤名 | `en` 1,503 件中 1,317 件が RxNav の name と一致 |
-| `rxnorm_scd.yaml` | NLM RxNav 経由の RxNorm SCD | 取得 2026-12-12 (RxNav データ 2026-12-07) | 213 薬剤、1,276 RxCUI | RxCUI、規格量、単位 (名称なし) | — |
-| `yj_strengths.yaml` | MEDIS-DC 医薬品HOTコードマスター: `MEDIS20260831.TXT` (`https://www2.medis.or.jp/hcode/moto_data/h20260831.zip`)。各製品を `MEDIS20261031.TXT` (`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip`) で確認 | 2026.8.31 と 2026.10.31 | 110 薬剤、218 製品 (Issue #4297) | 各製品の 12 桁 YJ コード (個別医薬品コード) と、規格単位から読んだ錠剤・カプセル 1 個あたりの規格。`yj.yaml` に新たに加えた 102 コードの販売名は `yj.yaml`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json` に複製している。マスターの他の文言は複製しない | 各製品の販売名と規格が両方の版で一致 |
-| `yj.yaml` | YJ コード (厚労省 薬価基準 YJ / MEDIS HOT-YJ マスター / JP Core) | `2026-10-31` (名称のスナップショットと照合用サブセットの版) | 377 | `ja` = 販売名、`en` = 英語の成分名 | `ja`: 373 件が MEDIS 2026-10-31 スナップショットと一致。377 コードすべてが `yj_medis_hot_used.json` にある |
-| `jlac10.yaml` | JLAC10、JSLM | `137` | 53 | `ja` = マスターの名称または略称、`en` 英名 | `ja` 53 件中 48 件がマスターの名称または略称と一致 |
-| `k-codes.yaml` | 診療報酬点数表 (厚労省)。診療行為マスターで照合 | `2026-10-13` | 49 | `ja` = マスター名称、またはそれが始まる区分名 (ファイルヘッダー)。`en` = 英訳 (ファイルヘッダー) | `ja` 49 件中 23 件がマスター名称と完全一致 |
-| `cpt.yaml` | CPT、American Medical Association | `2024` | 95 | 英語と日本語のラベル。ヘッダーには "CPT is proprietary (AMA license)" と "not yet machine-verified" とある。`en` ラベルが AMA の descriptor の文言かどうかは記録なし | スナップショットなし |
-| `cvx.yaml` | CVX、CDC IIS | `2026-06` | 39 | `en` は CDC の CVX 一覧で照合 (ファイルヘッダー) | スナップショットなし |
-| `medis-disease-keyno.yaml` | MEDIS 標準病名マスター 病名管理番号。jpfhir-terminology 2.2606.0 の CodeSystem `medis-codesystem-diseasekanricodes` (MEDIS 5.18 の fragment) から | `5.18-fragment-seed` | 2 | コードと MEDIS の名称 | — |
-| `mhlw-medication-usage-code.yaml` | 厚労省 MedicationUsage_ePrescription CodeSystem (jpfhir-terminology 2.2606.0) | `2.2606.0` | 13 | コードと日本語の用法文 | — |
-| `hl7-*.yaml` (25 ファイル) | HL7 Terminology (THO) | 記録なし | 126 | コードと `en` の display。25 ファイル中 23 ファイルは `ja` の display も持つ | — |
-| `jpfhir-*.yaml`、`jp-*.yaml` (`jp-care-level.yaml` を除く)、`mhlw-checkup-*.yaml`、`medication-nocoded.yaml` (22 ファイル) | JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology の CodeSystem (JAMI)、厚労省の健診コード | ファイルごと。例: JP-CLINS 1.13.0、JP-eCheckup 1.7.0、jpfhir-terminology 2.2606.0 | 116 コード、および JP-CLINS 退院時サマリーの 10 セクション | コードと `en`・`ja` の display | — |
-| `dicom-modality.yaml` | DICOM PS3.3 Table C.7-1 (NEMA) | 記録なし | 8 | コードと英語名。`ja` は "the common JIS / JRS (Japan Radiological Society) katakana forms" (ファイルヘッダー) | — |
-| `omb-race.yaml`、`omb-ethnicity.yaml` | CDC race and ethnicity CodeSystem (OID 2.16.840.1.113883.6.238)、OMB の区分 | `2024` | 6 + 2 | コードと英語名 | — |
-| `bcp-47-language.yaml` | IETF BCP 47 | 記録なし | 2 | 言語タグ | — |
-| `jis-x-0401-prefectures.yaml` | JIS X 0401:2010 都道府県コード | `2010` | 47 | 都道府県名から 2 桁コード | — |
-| `ucum-aliases.yaml` | UCUM | `2.1` | 10 | clinosim の単位表記から UCUM コード | — |
-| `hot7.yaml` | MEDIS HOT7 | `2024` | 0 | システム URI のみ、コードなし (Issue #2347) | — |
+| ファイル | 記録された体系と所有者 | 記録された版 | 複製している内容 |
+| --- | --- | --- | --- |
+| `icd-10-cm.yaml` | ICD-10-CM、CMS / NCHS | `FY2027` | `en` = CMS の long description。CM のみのコードの `ja` は clinosim の翻訳 (ファイルヘッダー) |
+| `icd-10.yaml` | WHO ICD-10。`ja` は厚労省の基本分類表 | `WHO 2019` | `en` = WHO の display、`ja` = 厚労省の正式名称 (そのまま) |
+| `loinc.yaml` | LOINC、Regenstrief Institute | `2.83` | `en` = LOINC の designation (注記がなければ LONG_COMMON_NAME)。`ja` の出典は記録なし |
+| `snomed-ct.yaml` | SNOMED CT、SNOMED International | `2025-02-01` (スナップショット: 2025-02-01 / 20260701) | `en` = preferred term、synonym または FSN。`ja` の出典は記録なし |
+| `rxnorm.yaml` | RxNorm、NLM | `RxNav 2026-12-07` (スナップショットが読んだ RxNav のデータ日付。RxNorm のリリースは記録なし) | `en` = 薬剤名 |
+| `rxnorm_scd.yaml` | NLM RxNav 経由の RxNorm SCD | 取得 2026-12-12 (RxNav データ 2026-12-07) | RxCUI、規格量、単位 (名称なし) |
+| `yj_strengths.yaml` | MEDIS-DC 医薬品HOTコードマスター: `MEDIS20260831.TXT` (`https://www2.medis.or.jp/hcode/moto_data/h20260831.zip`)。各製品を `MEDIS20261031.TXT` (`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip`) で確認 | 2026.8.31 と 2026.10.31 | 各製品の 12 桁 YJ コード (個別医薬品コード) と、規格単位から読んだ錠剤・カプセル 1 個あたりの規格。`yj.yaml` に新たに加えた 102 コードの販売名は `yj.yaml`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json` に複製している。マスターの他の文言は複製しない; 各製品の販売名と規格が両方の版で一致 |
+| `yj.yaml` | YJ コード (厚労省 薬価基準 YJ / MEDIS HOT-YJ マスター / JP Core) | `2026-10-31` (名称のスナップショットと照合用サブセットの版) | `ja` = 販売名、`en` = 英語の成分名 |
+| `jlac10.yaml` | JLAC10、JSLM | `137` | `ja` = マスターの名称または略称、`en` 英名 |
+| `k-codes.yaml` | 診療報酬点数表 (厚労省)。診療行為マスターで照合 | `2026-10-13` | `ja` = マスター名称、またはそれが始まる区分名 (ファイルヘッダー)。`en` = 英訳 (ファイルヘッダー) |
+| `cpt.yaml` | CPT、American Medical Association | `2024` | 英語と日本語のラベル。ヘッダーには "CPT is proprietary (AMA license)" と "not yet machine-verified" とある。`en` ラベルが AMA の descriptor の文言かどうかは記録なし; スナップショットなし |
+| `cvx.yaml` | CVX、CDC IIS | `2026-06` | `en` は CDC の CVX 一覧で照合 (ファイルヘッダー); スナップショットなし |
+| `medis-disease-keyno.yaml` | MEDIS 標準病名マスター 病名管理番号。jpfhir-terminology 2.2606.0 の CodeSystem `medis-codesystem-diseasekanricodes` (MEDIS 5.18 の fragment) から | `5.18-fragment-seed` | コードと MEDIS の名称 |
+| `mhlw-medication-usage-code.yaml` | 厚労省 MedicationUsage_ePrescription CodeSystem (jpfhir-terminology 2.2606.0) | `2.2606.0` | コードと日本語の用法文 |
+| `hl7-*.yaml` | HL7 Terminology (THO) | 記録なし | コードと `en` の display。多くのファイルは `ja` の display も持つ |
+| `jpfhir-*.yaml`、`jp-*.yaml` (`jp-care-level.yaml` を除く)、`mhlw-checkup-*.yaml`、`medication-nocoded.yaml` | JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology の CodeSystem (JAMI)、厚労省の健診コード | ファイルごと。例: JP-CLINS 1.13.0、JP-eCheckup 1.7.0、jpfhir-terminology 2.2606.0 | コードと `en`・`ja` の display |
+| `dicom-modality.yaml` | DICOM PS3.3 Table C.7-1 (NEMA) | 記録なし | コードと英語名。`ja` は "the common JIS / JRS (Japan Radiological Society) katakana forms" (ファイルヘッダー) |
+| `omb-race.yaml`、`omb-ethnicity.yaml` | CDC race and ethnicity CodeSystem (OID 2.16.840.1.113883.6.238)、OMB の区分 | `2024` | コードと英語名 |
+| `bcp-47-language.yaml` | IETF BCP 47 | 記録なし | 言語タグと英語の display |
+| `cdc-hsloc.yaml` | CDC NHSN Healthcare Service Location (HSLOC) code system | 記録なし | 1 コードとその display (2026-12-12 に tx.fhir.org の `$lookup` で読んだ) |
+| `ihe-formatcode.yaml` | IHE format code CodeSystem | 記録なし | 1 コードとその display (2026-12-12 に tx.fhir.org の `$lookup` で読んだ) |
+| `jis-x-0401-prefectures.yaml` | JIS X 0401:2010 都道府県コード | `2010` | 都道府県名から 2 桁コード |
+| `ucum-aliases.yaml` | UCUM | `2.1` | clinosim の単位表記から UCUM コード |
+| `hot7.yaml` | MEDIS HOT7 | `2024` | システム URI のみ、コードなし (Issue #2347) |
 
 `clinosim/codes/data/` のその他のファイルは clinosim のために書かれたもの (例: `condition-short-name.yaml`、`clinosim-*.yaml`、`jp-care-level.yaml`、`drugs.yaml`、`valuesets.yaml`) か、出典の文言なしに clinosim のキーをコードに対応づけるもの (`loinc-maps.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml`、`icd10-condition-bodysite-crosswalk.yaml`、`frequency-tokens.yaml`) である。`drugs.yaml` (275 薬剤) は RxNorm と YJ のコードを英語・日本語の薬剤名と別名とともに持ち、別名の一部は商品名である。
+
+### 2.1 由来別の表示文 (生成)
+
+`clinosim/codes/display_provenance.yaml` は、レジストリファイルと言語ごとに、表示文が (1) 同梱スナップショットと一致する (テストで確認)、(2) 取得パッケージと一致する (パッケージがインストールされていれば同じテストで確認)、(3) 写しを持たない名指しの出典のものである (オフラインでは確認できない)、(4) clinosim が自分で書いたもの、のどれかを記録する。ファイルの既定と異なるコードは例外として名指しする。下表は `codes` テーブルの表示文を出典と由来ごとに数えたものである。表は生成物で、ファイルと食い違うと `tests/unit/codes/test_display_provenance_4818.py` が失敗し、`clinosim terminology provenance` が同じ表を出力するので、件数はずれない。`clinosim terminology provenance FILE --code CODE` で個々の文言の由来がわかる。
+
+<!-- BEGIN GENERATED: display-provenance-counts -->
+| 出典 | 表示文の由来 | 英語の表示数 | 日本語の表示数 |
+|---|---|---:|---:|
+| `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
+| `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
+| `clinosim` | clinosim が作成 | 1,039 | 1,803 |
+| `cvx` | 名指しの出典 (写しは持たない) | 39 | 0 |
+| `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
+| `hl7-terminology` | 名指しの出典 (写しは持たない) | 154 | 0 |
+| `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 492 |
+| `icd10-who` | 同梱スナップショットと一致 | 492 | 0 |
+| `icd10cm-cms` | 同梱スナップショットと一致 | 616 | 0 |
+| `ihe-formatcode` | 名指しの出典 (写しは持たない) | 1 | 0 |
+| `jlac10` | 同梱スナップショットと一致 | 47 | 49 |
+| `jp-clins` | 取得パッケージと一致 | 0 | 55 |
+| `jp-core` | 取得パッケージと一致 | 0 | 1 |
+| `jp-echeckup` | 名指しの出典 (写しは持たない) | 0 | 1 |
+| `jp-echeckup` | 取得パッケージと一致 | 0 | 48 |
+| `jpfhir-terminology` | 取得パッケージと一致 | 0 | 4 |
+| `jpfhir-terminology` | 同梱スナップショットと一致 | 0 | 6 |
+| `loinc` | 同梱スナップショットと一致 | 427 | 0 |
+| `medis-hot` | 同梱スナップショットと一致 | 0 | 379 |
+| `mhlw-care-level` | 名指しの出典 (写しは持たない) | 0 | 8 |
+| `omb-race-ethnicity` | 名指しの出典 (写しは持たない) | 8 | 0 |
+| `rxnorm` | 同梱スナップショットと一致 | 1,460 | 0 |
+| `snomed-ct` | 同梱スナップショットと一致 | 326 | 0 |
+| `ssk-medical-procedures` | 名指しの出典 (写しは持たない) | 0 | 3 |
+| `ssk-medical-procedures` | 同梱スナップショットと一致 | 0 | 46 |
+| `us-core` | 取得パッケージと一致 | 4 | 0 |
+<!-- END GENERATED: display-provenance-counts -->
 
 ## 3. その他の場所で参照しているコード
 
@@ -110,7 +147,7 @@ JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup のパッケージは同�
 
 `package.json` の値 (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) は食い違う。どちらも読んだとおりに記録しており、この文書は法的な結論を出さない。
 
-**適用している取り扱い** (メンテナーの判断。JAMI への問い合わせはしていない): より厳しい読み方である CC BY-ND 4.0 として扱う。パッケージは同梱しない。そこから抜き出した display は改変せず原文のまま保持する (ガードテストは Issue #4818 で追加予定)。clinosim が別の表現を必要とする場合は、改変した JAMI の display ではなく clinosim 自身の文言を使う。[`NOTICE`](NOTICE) に「（一社）日本医療情報学会. CC BY-ND 4.0」、JP-eCheckup には「（一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0」の表示を載せる。マニフェストでは `license.handled_as` に記録する。
+**適用している取り扱い** (メンテナーの判断。JAMI への問い合わせはしていない): より厳しい読み方である CC BY-ND 4.0 として扱う。パッケージは同梱しない。そこから抜き出した display は改変せず原文のまま保持する (ガードテスト `tests/unit/codes/test_display_provenance_4818.py` が、JAMI の display をインストール済みのパッケージと比較する)。clinosim が別の表現を必要とする場合は、改変した JAMI の display ではなく clinosim 自身の文言を使う。[`NOTICE`](NOTICE) に「（一社）日本医療情報学会. CC BY-ND 4.0」、JP-eCheckup には「（一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0」の表示を載せる。マニフェストでは `license.handled_as` に記録する。
 
 この文書に出るすべての出典の版は [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml) に 1 か所だけ記し、これを版の正本とする ([仕様](docs/design-guides/terminology-sources-spec.ja.md))。`tests/unit/codes/test_terminology_sources_4813.py` が全レジストリファイルとスナップショットをこれと照合する。
 

@@ -116,7 +116,7 @@ codes:
   S01.81XA:
     en: "Laceration without foreign body of other part of head, initial encounter"
   S51:
-    en: "Open wound of forearm"
+    en: "Open wound of elbow and forearm"
   S51.811A:
     en: "Laceration without foreign body of right forearm, initial encounter"
   S61:
@@ -126,7 +126,7 @@ codes:
   S61.411A:
     en: "Laceration without foreign body of right hand, initial encounter"
   S81:
-    en: "Open wound of lower leg"
+    en: "Open wound of knee and lower leg"
   S81.811A:
     en: "Laceration without foreign body, right lower leg, initial encounter"
   S52:

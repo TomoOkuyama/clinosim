@@ -5,7 +5,7 @@
     "source_file": "kihon2013.xlsx (sheet 基本分類表データ, columns コード / コード名)",
     "extracted_at": "2026-11-01",
     "note": "Japanese official names of the ICD-10 codes clinosim emits for JP, filtered from the full table (15,296 codes).",
-    "later_additions": "E11.2, E11.3 and E11.4 (Issue #3259), G35, I69.1 and I69.3 (Issue #3327) were added on 2026-11-16 from the same kihon2013.xlsx table. T20.0-T25.0 (Issue #3258) were added on 2026-11-18 from the same kihon2013.xlsx table. F05 (Issue #3519) was added on 2026-11-21 from the same kihon2013.xlsx table. J14 and J15.5 (Issue #3645) were added on 2026-11-24 from the same kihon2013.xlsx table. A40.3, A41.3 and A41.8 (Issue #3833) were added on 2026-11-26 from the same kihon2013.xlsx table. A04.7, A49.9, E16.2, E87.5, E87.6, J98.1, L89.9, N15.1 and R56.8 (Issue #3872) were added on 2026-11-26 from the same kihon2013.xlsx table. D68.4, D69.1, D75.8, E46, E87.8, F06.3, G56.1, G62.8, G91.1, G93.4, I24.1, I27.2, I47.2, I51.8, I82.8, I87.0, I89.0, J11.8, J70.8, J81, J86.9, J91, K63.1, K76.8, K86.3, K86.8, K91.8, M62.8, R57.8, T79.6, T81.3 and T81.4 (Issue #3872, the remaining in-hospital complication diagnosis codes) were added on 2026-11-27 from the same kihon2013.xlsx table. I42.8 (Issue #3907) was added on 2026-11-27 from the same kihon2013.xlsx table. N18.5 (Issue #4644) was added on 2026-12-07 from the same kihon2013.xlsx table."
+    "later_additions": "E11.2, E11.3 and E11.4 (Issue #3259), G35, I69.1 and I69.3 (Issue #3327) were added on 2026-11-16 from the same kihon2013.xlsx table. T20.0-T25.0 (Issue #3258) were added on 2026-11-18 from the same kihon2013.xlsx table. F05 (Issue #3519) was added on 2026-11-21 from the same kihon2013.xlsx table. J14 and J15.5 (Issue #3645) were added on 2026-11-24 from the same kihon2013.xlsx table. A40.3, A41.3 and A41.8 (Issue #3833) were added on 2026-11-26 from the same kihon2013.xlsx table. A04.7, A49.9, E16.2, E87.5, E87.6, J98.1, L89.9, N15.1 and R56.8 (Issue #3872) were added on 2026-11-26 from the same kihon2013.xlsx table. D68.4, D69.1, D75.8, E46, E87.8, F06.3, G56.1, G62.8, G91.1, G93.4, I24.1, I27.2, I47.2, I51.8, I82.8, I87.0, I89.0, J11.8, J70.8, J81, J86.9, J91, K63.1, K76.8, K86.3, K86.8, K91.8, M62.8, R57.8, T79.6, T81.3 and T81.4 (Issue #3872, the remaining in-hospital complication diagnosis codes) were added on 2026-11-27 from the same kihon2013.xlsx table. I42.8 (Issue #3907) was added on 2026-11-27 from the same kihon2013.xlsx table. N18.5 (Issue #4644) was added on 2026-12-07 from the same kihon2013.xlsx table. J21.9, H66.9, S01, S01.0, S01.4, S01.5, S01.8, S51, S51.8, S61, S61.0, S61.8, S81, S81.8, C16 and C71 (the codes of icd-10.yaml that the snapshot did not yet hold, found by the display provenance check, Issue #4818) were added on 2026-12-12 from the same kihon2013.xlsx table."
   },
   "concept": [
     {
@@ -73,6 +73,10 @@
       "display": "食道，部位不明"
     },
     {
+      "code": "C16",
+      "display": "胃の悪性新生物＜腫瘍＞"
+    },
+    {
       "code": "C16.9",
       "display": "胃，部位不明"
     },
@@ -127,6 +131,10 @@
     {
       "code": "C67.9",
       "display": "膀胱，部位不明"
+    },
+    {
+      "code": "C71",
+      "display": "脳の悪性新生物＜腫瘍＞"
     },
     {
       "code": "C71.9",
@@ -443,6 +451,10 @@
     {
       "code": "H26.9",
       "display": "白内障，詳細不明"
+    },
+    {
+      "code": "H66.9",
+      "display": "中耳炎，詳細不明"
     },
     {
       "code": "I10",
@@ -763,6 +775,10 @@
     {
       "code": "J18.9",
       "display": "肺炎，詳細不明"
+    },
+    {
+      "code": "J21.9",
+      "display": "急性細気管支炎，詳細不明"
     },
     {
       "code": "J44",
@@ -1497,6 +1513,26 @@
       "display": "高血糖，詳細不明"
     },
     {
+      "code": "S01",
+      "display": "頭部の開放創"
+    },
+    {
+      "code": "S01.0",
+      "display": "頭皮の開放創"
+    },
+    {
+      "code": "S01.4",
+      "display": "頬部及び側頭下顎部の開放創"
+    },
+    {
+      "code": "S01.5",
+      "display": "口唇及び口腔の開放創"
+    },
+    {
+      "code": "S01.8",
+      "display": "頭部のその他の部位の開放創"
+    },
+    {
       "code": "S06",
       "display": "頭蓋内損傷"
     },
@@ -1565,6 +1601,14 @@
       "display": "肩関節脱臼"
     },
     {
+      "code": "S51",
+      "display": "前腕の開放創"
+    },
+    {
+      "code": "S51.8",
+      "display": "前腕のその他の部位の開放創"
+    },
+    {
       "code": "S52",
       "display": "前腕の骨折"
     },
@@ -1575,6 +1619,18 @@
     {
       "code": "S52.9",
       "display": "前腕の骨折，部位不明"
+    },
+    {
+      "code": "S61",
+      "display": "手首及び手の開放創"
+    },
+    {
+      "code": "S61.0",
+      "display": "爪の傷害を伴わない指の開放創"
+    },
+    {
+      "code": "S61.8",
+      "display": "手首及び手のその他の部位の開放創"
     },
     {
       "code": "S62",
@@ -1611,6 +1667,14 @@
     {
       "code": "S72.2",
       "display": "転子下骨折"
+    },
+    {
+      "code": "S81",
+      "display": "下腿の開放創"
+    },
+    {
+      "code": "S81.8",
+      "display": "下腿のその他の部位の開放創"
     },
     {
       "code": "S86.9",

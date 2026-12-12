@@ -132,7 +132,10 @@ sources:
       name: RxNorm Terms of Service
       url: https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html
       read_on: 2026-11-28
-    attribution: See NOTICE (the statement the RxNorm Terms of Service page requests).
+    attribution: >-
+      This product uses publicly available data courtesy of the U.S. National Library of Medicine (NLM), National
+      Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and
+      does not endorse or recommend this or any other product.
 
   - id: cpt
     name: CPT
@@ -446,7 +449,7 @@ sources:
       note: No license name is given; the repository records no 使用許諾申請書 or permission.
     attribution: >-
       clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and ICD10対応標準病名マスター of
-      一般財団法人医療情報システム開発センター (MEDIS-DC); the codes and names listed are extracts of them.
+      一般財団法人医療情報システム開発センター (MEDIS-DC); the codes and names this file lists are extracts of them.
       clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、ICD10対応標準病名マスター）を利用しています。
 
   - id: medis-disease
@@ -465,7 +468,10 @@ sources:
       url: https://www2.medis.or.jp/stdcd/byomei/
       read_on: 2026-11-28
       note: Same statements as medis-hot (the 使用許諾申請書 and 明記 sentences).
-    attribution: See medis-hot.
+    attribution: >-
+      clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and ICD10対応標準病名マスター of
+      一般財団法人医療情報システム開発センター (MEDIS-DC); the codes and names this file lists are extracts of them.
+      clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、ICD10対応標準病名マスター）を利用しています。
 
   - id: ssk-medical-procedures
     name: 医科診療行為マスター (K / D / G / J codes)

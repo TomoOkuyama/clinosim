@@ -1,0 +1,787 @@
+# What it is: A table that says, for every list of codes in the code-registry folder and for each language,
+#   where the display text of the codes comes from: copied from a saved copy of the owner's list (a
+#   snapshot), copied from a package the user downloads, taken from a named authority that clinosim holds no
+#   copy of, or written by clinosim itself. A code whose text does not follow the default of its list is
+#   named in an exception.
+# Affects: No generated record. It documents and checks the origin of the display text that appears in
+#   every FHIR file and clinical note, so that the right owner is credited and no text is claimed from a
+#   source it does not match.
+# Read by: clinosim/codes/provenance.py, the check tests/unit/codes/test_display_provenance_4818.py and the
+#   command `clinosim terminology provenance`.
+# How to edit: Text edit only. A new code in a registry file under clinosim/codes/data needs no edit when its
+#   text equals the snapshot or package the list names; otherwise the test prints the code and you add it to an
+#   exception with a reason, or correct the display. Never claim a source for text that does not equal it.
+#   The rules are in docs/design-guides/terminology-sources-spec.md, section 8a.
+# Units: n/a (no numeric values).
+# Source: modelling choice of this simulator; every `snapshot` and `package` claim is checked against the
+#   file it names, and every `source` is an id of clinosim/codes/sources.yaml.
+# Terms: origin = where a display text comes from. snapshot = a JSON copy of the owner's list in
+#   clinosim/codes/authoritative, which a test compares with the registry. package = a FHIR package the user
+#   fetches with `clinosim terminology fetch`, checked when it is installed. authority = a named owner whose
+#   text clinosim holds no copy of, so it cannot be checked offline. clinosim = wording written by this
+#   project. match: exact = equal; casefold = equal ignoring upper and lower case; prefix = the display is the
+#   beginning of a longer source text (a heading of a fee schedule). CodeSystem = a named list of codes.
+#   Registry = a file under clinosim/codes/data. More: docs/reference/glossary.md.
+metadata:
+  kind: map
+  name: display-provenance
+  schema_version: 1
+  source: "modelling choice of this simulator, checked against the snapshots and packages named in each entry"
+labels:
+  en:
+    head: ["Source", "Where the text comes from", "English texts", "Japanese texts"]
+    origin:
+      snapshot: "equals a bundled snapshot"
+      package: "equals a fetched package"
+      authority: "named authority, no copy held"
+      clinosim: "written by clinosim"
+  ja:
+    head: ["出典", "表示文の由来", "英語の表示数", "日本語の表示数"]
+    origin:
+      snapshot: "同梱スナップショットと一致"
+      package: "取得パッケージと一致"
+      authority: "名指しの出典 (写しは持たない)"
+      clinosim: "clinosim が作成"
+files:
+  bcp-47-language.yaml:
+    en:
+      origin: authority
+      source: bcp47
+      authority: "IETF BCP 47 registry spelling, as the file header records"
+    ja:
+      origin: clinosim
+      note: "Japanese text is a modelling choice of this simulator (file header)."
+  cdc-hsloc.yaml:
+    en:
+      origin: authority
+      source: cdc-hsloc
+      authority: >-
+        CDC NHSN HSLOC display read with $lookup on tx.fhir.org 2026-12-12, as the file header
+        records
+    ja:
+      origin: clinosim
+  clinosim-clinician-role.yaml:
+    other:
+      origin: clinosim
+      note: "Role names and suffixes written by clinosim."
+  clinosim-nursing-scores.yaml:
+    en:
+      origin: clinosim
+    ja:
+      origin: clinosim
+  clinosim-procedure-catalog.yaml:
+    other:
+      origin: clinosim
+      note: "Specimen, implant, bedside and named-procedure names written by clinosim."
+  composition-section-entry-types.yaml:
+    other:
+      origin: clinosim
+      note: "Maps document sections to resource types; no display text."
+  condition-short-name.yaml:
+    en:
+      origin: clinosim
+      note: "clinosim's own abbreviation convention (file header)."
+    ja:
+      origin: clinosim
+  cpt.yaml:
+    en:
+      origin: clinosim
+      note: "clinosim's own short wording, not AMA descriptor text (file header)."
+    ja:
+      origin: clinosim
+  cvx.yaml:
+    en:
+      origin: authority
+      source: cvx
+      authority: "CDC IIS CVX list, checked 2026-06 as the file header records (not held as a snapshot)"
+    ja:
+      origin: clinosim
+  dicom-modality.yaml:
+    en:
+      origin: authority
+      source: dicom
+      authority: "DICOM PS3.3 Table C.7-1 modality names, as the file header records (not held as a snapshot)"
+    ja:
+      origin: clinosim
+      note: "Katakana forms in common clinical use (file header); clinosim wording."
+  drugs.yaml:
+    other:
+      origin: clinosim
+      note: >-
+        Drug names and aliases written by clinosim; the RxNorm and YJ codes beside them are those of
+        rxnorm.yaml and yj.yaml.
+  fhir-profiles-jp-clins.yaml:
+    other:
+      origin: clinosim
+      note: "Profile URLs only; no display text."
+  fhir-profiles-jp-core.yaml:
+    other:
+      origin: clinosim
+      note: "Profile URLs only; no display text."
+  fhir-profiles-us-core.yaml:
+    other:
+      origin: clinosim
+      note: "Profile URLs only; no display text."
+  frequency-tokens.yaml:
+    other:
+      origin: clinosim
+      note: "Dosing-frequency tokens of clinosim; no source display text."
+  hl7-admit-source.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-allergyintolerance-clinical.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-allergyintolerance-verification.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-condition-category.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-condition-clinical.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-condition-ver-status.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-data-absent-reason.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+  hl7-diagnosis-role.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-discharge-disposition.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-endpoint-connection-type.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+  hl7-endpoint-payload-type.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+  hl7-immunization-origin.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-observation-category.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-observation-interpretation.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-organization-type.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-practitioner-role.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-provenance-participant-type.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-referencerange-meaning.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-subscriber-relationship.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v2-0131.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-actcode.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-actpriority.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-actreason.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-administrativegender.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-maritalstatus.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-nullflavor.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+  hl7-v3-participationtype.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-rolecode.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+    ja:
+      origin: clinosim
+  hl7-v3-tribalentityus.yaml:
+    en:
+      origin: authority
+      source: hl7-terminology
+      authority: >-
+        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
+        snapshot)
+  hot7.yaml:
+    other:
+      origin: clinosim
+      note: "The file registers only the system URI of the MEDIS HOT7 code and holds no code or display."
+  icd-10-cm.yaml:
+    en:
+      origin: snapshot
+      source: icd10cm-cms
+      snapshots: ["icd10cm_2027_cms.json"]
+      exceptions:
+        - origin: clinosim
+          why: >-
+            The code is not in ICD-10-CM FY2027 (an internal base code kept for chronic-condition
+            tracking, or a WHO ICD-10 code); the text is not a CMS description.
+          codes: ["F00", "J46", "K35.9", "S06.50", "S06.51", "S06.52", "S67.8"]
+    ja:
+      origin: clinosim
+      note: >-
+        ICD-10-CM is published in English only; the Japanese text of the codes that exist only in
+        ICD-10-CM is clinosim translation (file header).
+  icd-10.yaml:
+    en:
+      origin: snapshot
+      source: icd10-who
+      snapshots: ["icd10_who_tx.json"]
+    ja:
+      origin: snapshot
+      source: icd10-mhlw-ja
+      snapshots: ["icd10_mhlw_2013_ja.json"]
+  icd10-condition-bodysite-crosswalk.yaml:
+    other:
+      origin: clinosim
+      note: "Maps ICD-10 prefixes to SNOMED CT codes; displays are read from snomed-ct.yaml."
+  ihe-formatcode.yaml:
+    en:
+      origin: authority
+      source: ihe-formatcode
+      authority: >-
+        IHE format code display read with $lookup on tx.fhir.org 2026-12-12, as the file header
+        records
+  jis-x-0401-prefectures.yaml:
+    other:
+      origin: authority
+      source: jis-x-0401
+      authority: "JIS X 0401 prefecture names and codes, as the file header records (not held as a snapshot)"
+  jlac10.yaml:
+    en:
+      origin: snapshot
+      source: jlac10
+      snapshots: ["jlac10_jslm_137.json"]
+      match: casefold
+      exceptions:
+        - origin: clinosim
+          why: "clinosim's English wording, which differs from the English name of the master."
+          codes: ["2B020", "3A010", "3B035", "3B090", "3D046", "3L970", "6C010"]
+    ja:
+      origin: snapshot
+      source: jlac10
+      snapshots: ["jlac10_jslm_137.json"]
+      exceptions:
+        - origin: clinosim
+          why: "The master name with the common abbreviation added in parentheses."
+          codes: ["3B015", "3B035", "3B045", "4A055", "5C070"]
+  jp-care-level.yaml:
+    en:
+      origin: clinosim
+    ja:
+      origin: authority
+      source: mhlw-care-level
+      authority: "MHLW 介護保険 要支援・要介護 区分 names, as the file header records (not held as a snapshot)"
+  jp-clins-eds-section-codes.yaml:
+    other:
+      origin: authority
+      source: jp-clins
+      authority: >-
+        JP-CLINS eDischargeSummary section codes and titles, as the file header records (not checked
+        against the package)
+  jp-clins-lab-uncoded.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-clins
+      package: clinical-information-sharing
+      codesystem: "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_Uncoded_CS"
+  jp-condition-severity.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jpfhir-terminology
+      package: jpfhir-terminology
+      codesystem: "http://jpfhir.jp/fhir/core/CodeSystem/JP_ConditionSeverity_CS"
+  jp-document-codes.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-core
+      package: jpfhir.jp.core
+      codesystem: "http://jpfhir.jp/fhir/core/CodeSystem/JP_DocumentCodes_CS"
+  jp-jfagy-food-allergen.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
+    ja:
+      origin: snapshot
+      source: jpfhir-terminology
+      snapshots: ["jfagy_jpfhir_terminology.json"]
+  jp-jfagy-medication-allergen-gcm.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
+    ja:
+      origin: snapshot
+      source: jpfhir-terminology
+      snapshots: ["jfagy_jpfhir_terminology.json"]
+  jp-jfagy-medication-allergen.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
+    ja:
+      origin: snapshot
+      source: jpfhir-terminology
+      snapshots: ["jfagy_jpfhir_terminology.json"]
+  jp-jfagy-nonfood-nonmedication-allergen.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
+    ja:
+      origin: snapshot
+      source: jpfhir-terminology
+      snapshots: ["jfagy_jpfhir_terminology.json"]
+  jp-medication-ingredient-strength-type.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jpfhir-terminology
+      package: jpfhir-terminology
+      codesystem: "http://jpfhir.jp/fhir/core/mhlw/CodeSystem/MedicationIngredientStrengthStrengthType"
+  jpfhir-discharge-disposition.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-clins
+      package: clinical-information-sharing
+      codesystem: "http://jpfhir.jp/fhir/Common/CodeSystem/discharge-disposition"
+  jpfhir-doc-section.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-clins
+      package: clinical-information-sharing
+      codesystem: "http://jpfhir.jp/fhir/clins/CodeSystem/document-section"
+  jpfhir-doc-typecodes.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-clins
+      package: clinical-information-sharing
+      codesystem: "http://jpfhir.jp/fhir/Common/CodeSystem/doc-typecodes"
+      exceptions:
+        - origin: authority
+          source: jp-echeckup
+          authority: "JP-eCheckup 1.7.0 CodeSystem doc-typecodes (eCheckupReport package)"
+          why: >-
+            The code is defined in the doc-typecodes CodeSystem of the JP-eCheckup package, not of
+            the JP-CLINS package.
+          codes: ["53576-5"]
+        - origin: clinosim
+          why: >-
+            The CodeSystem defines no code for a death certificate; clinosim reuses the LOINC code
+            and writes the title of the form named in Japanese medical practitioners law (file
+            header).
+          codes: ["64297-5"]
+  jpfhir-eCheckup-encounter-category.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "http://jpfhir.jp/fhir/eCheckup/CodeSystem/encounter-category"
+  jpfhir-eCheckup-observation.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "urn:oid:1.2.392.200119.6.1005"
+  jpfhir-eCheckup-program-service.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "urn:oid:1.2.392.200119.6.1002"
+  jpfhir-eCheckup-report-category.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "urn:oid:1.2.392.200119.6.1001"
+  jpfhir-eCheckup-section.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "http://jpfhir.jp/fhir/eCheckup/CodeSystem/section-code"
+  k-codes.yaml:
+    en:
+      origin: clinosim
+      note: "An English rendering written by clinosim (file header)."
+    ja:
+      origin: snapshot
+      source: ssk-medical-procedures
+      snapshots: ["shinryo_koui_ssk_20261013_ja.json"]
+      match: prefix
+      exceptions:
+        - origin: authority
+          source: ssk-medical-procedures
+          authority: "診療報酬点数表 区分 heading (MHLW), as the file header records"
+          why: >-
+            A 区分 heading of the 点数表 that no master row starts with; the master names its items, not
+            the heading.
+          codes: ["E001", "E200", "K920"]
+  loinc-maps.yaml:
+    other:
+      origin: clinosim
+      note: "Maps clinosim keys to LOINC codes; displays are read from loinc.yaml."
+  loinc.yaml:
+    en:
+      origin: snapshot
+      source: loinc
+      snapshots: ["loinc_2_83_tx.json"]
+    ja:
+      origin: clinosim
+  medication-nocoded.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-clins
+      package: clinical-information-sharing
+      codesystem: "http://jpfhir.jp/fhir/eCS/CodeSystem/MedicationCodeNocoded_CS"
+  medis-disease-keyno.yaml:
+    other:
+      origin: authority
+      source: medis-disease
+      authority: >-
+        MEDIS disease names taken from the jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-
+        diseasekanricodes, as the file header records
+  mhlw-checkup-smoking-late.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "urn:oid:1.2.392.200119.6.19120"
+  mhlw-checkup-smoking.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "urn:oid:1.2.392.200119.6.24060"
+  mhlw-checkup-yes-no.yaml:
+    en:
+      origin: clinosim
+      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
+    ja:
+      origin: package
+      source: jp-echeckup
+      package: eCheckupReport
+      codesystem: "urn:oid:1.2.392.200119.6.2003"
+  mhlw-echeckup-section-codes.yaml:
+    other:
+      origin: authority
+      source: jp-echeckup
+      authority: "JP-eCheckup section codes, as the file header records (not checked against the package)"
+  mhlw-medication-usage-code.yaml:
+    other:
+      origin: authority
+      source: jpfhir-terminology
+      authority: >-
+        MHLW MedicationUsage_ePrescription codes and usage text (jpfhir-terminology 2.2606.0), as
+        the file header records (not checked against the package)
+  omb-ethnicity.yaml:
+    en:
+      origin: authority
+      source: omb-race-ethnicity
+      authority: "CDC race and ethnicity CodeSystem category names (OMB), as the file header records"
+    ja:
+      origin: clinosim
+      note: "Follows the wording of MHLW surveys where one exists (file header); clinosim wording."
+  omb-race.yaml:
+    en:
+      origin: authority
+      source: omb-race-ethnicity
+      authority: "CDC race and ethnicity CodeSystem category names (OMB), as the file header records"
+    ja:
+      origin: clinosim
+      note: "Follows the wording of MHLW surveys where one exists (file header); clinosim wording."
+  procedure-phrase-to-snomed.yaml:
+    other:
+      origin: clinosim
+      note: "Maps procedure phrases to SNOMED CT codes; displays are read from snomed-ct.yaml."
+  procedure-snomed-metadata.yaml:
+    other:
+      origin: clinosim
+      note: "Maps procedures to SNOMED CT codes; displays are read from snomed-ct.yaml."
+  rxnorm.yaml:
+    en:
+      origin: snapshot
+      source: rxnorm
+      snapshots: ["rxnorm_rxnav_snapshot.json"]
+      match: casefold
+      exceptions:
+        - origin: clinosim
+          why: >-
+            Curated drug name that differs from the RxNav name (a brand name in parentheses, a
+            different spelling or a combined wording).
+          codes: ["10582", "10759", "10831", "11149", "11253", "11289", "1272", "135447", "1364430",
+            "139462", "140587", "1484959", "161", "17128", "17767", "18631", "19711", "20352", "20481",
+            "214354", "2180", "2186", "2193", "2551", "29046", "309090", "32968", "3423", "3443", "3827",
+            "435", "4603", "4917", "67108", "6809", "723", "74169", "7512", "77492", "7804", "8308",
+            "83367", "847630"]
+    ja:
+      origin: clinosim
+  rxnorm_scd.yaml:
+    other:
+      origin: clinosim
+      note: "RxCUI, strength and unit only; no drug name (names are read from rxnorm.yaml)."
+  snomed-ct.yaml:
+    en:
+      origin: snapshot
+      source: snomed-ct
+      snapshots: ["snomed_ct_tx.json", "snomed_allergy_tx.json"]
+      exceptions:
+        - origin: clinosim
+          why: >-
+            Legacy code kept so that an older stored record still resolves; the code denotes another
+            concept, or none, in SNOMED CT International, so the text is not a SNOMED CT display
+            (tracked in tests/unit/codes/authoritative_override_allowlist.yaml).
+          codes: ["227037002", "256349002", "303408005"]
+    ja:
+      origin: clinosim
+  snomed-maps.yaml:
+    other:
+      origin: clinosim
+      note: "Maps clinosim keys to SNOMED CT codes; displays are read from snomed-ct.yaml."
+  ucum-aliases.yaml:
+    other:
+      origin: clinosim
+      note: "Maps unit tokens to UCUM codes; no display text."
+  us-core-category.yaml:
+    en:
+      origin: package
+      source: us-core
+      package: hl7.fhir.us.core
+      codesystem: "http://hl7.org/fhir/us/core/CodeSystem/us-core-category"
+  us-core-terminology.yaml:
+    other:
+      origin: clinosim
+      note: "Maps clinosim keys to US Core value-set codes; displays are read from the code files."
+  valuesets.yaml:
+    other:
+      origin: clinosim
+      note: "Groups of codes of clinosim; no display text."
+  yj.yaml:
+    en:
+      origin: clinosim
+      note: "English ingredient name written by clinosim; the MEDIS master carries Japanese names only."
+    ja:
+      origin: snapshot
+      source: medis-hot
+      snapshots: ["yj_medis_hot_20261031.json", "yj_medis_hot_used.json"]
+  yj_strengths.yaml:
+    other:
+      origin: clinosim
+      note: "YJ code and strength only; no display text."

@@ -128,7 +128,7 @@ No pin file or workflow needs changing: the validator, the gate, the release and
 ## 6. Attribution and license facts
 
 - `license.name` is the license the owner **names**; it is `not confirmed` when the page could not be read or names none. A package whose `package.json` and resource copyright differ is recorded with both as `statements`, and the name stays `not confirmed`.
-- `license.handled_as` records the handling clinosim applies when the facts conflict or the license is not confirmed. It is a maintainer decision, not a legal conclusion. For the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) it is `CC-BY-ND-4.0`, the stricter reading of the package.json (CC0-1.0) versus the resource copyright (CC BY-ND 4.0), and JAMI is not asked: the packages are not bundled; extracted displays are kept verbatim, without modification (a guard test is planned for #4818); where clinosim needs different wording it uses its own text, never a modified JAMI display; `NOTICE` carries the attribution.
+- `license.handled_as` records the handling clinosim applies when the facts conflict or the license is not confirmed. It is a maintainer decision, not a legal conclusion. For the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) it is `CC-BY-ND-4.0`, the stricter reading of the package.json (CC0-1.0) versus the resource copyright (CC BY-ND 4.0), and JAMI is not asked: the packages are not bundled; extracted displays are kept verbatim, without modification (guarded by section 8a); where clinosim needs different wording it uses its own text, never a modified JAMI display; `NOTICE` carries the attribution.
 - `license.read_on` is the date the page or package was read. A fact is never carried forward without a date.
 - `attribution` holds the text an owner asks for. `NOTICE` carries every attribution; a source with an `attribution` has it in `NOTICE`.
 - Sources are cited only from what was read (never from memory).
@@ -159,6 +159,30 @@ All in `tests/unit/codes/test_terminology_sources_4813.py` unless noted.
 | Fetch verifies SHA256 and `package.json` version, rejects unsafe archive members, is idempotent; resolution order; status output; the JP error names the fetch command | `tests/unit/codes/test_terminology_cli_4814.py` |
 | `update_check` fields validate; versions compare per scheme; network failures, bad JSON and changed pages are `unknown` per source; the CLI table, `--json` and `--fail-on-newer` (HTTP mocked, no network) | `tests/unit/codes/test_terminology_update_check_4819.py` |
 | NOTICE and the inventory ship in the sdist | `tests/unit/codes/test_code_file_versions_4027.py` |
+| Every registry file and language has a provenance claim; every `snapshot` claim equals its snapshot, every `package` claim its installed package; exceptions are neither stale nor unknown; attribution texts stand in NOTICE; the generated count table and the snapshot `Entries` column equal the files | `tests/unit/codes/test_display_provenance_4818.py` (§8a) |
+
+## 8a. Display provenance
+
+`clinosim/codes/display_provenance.yaml` records, for every file of `codes/data/` and every language it holds text in, where the display texts come from. It is read through `clinosim.codes.provenance` (`load_provenance()`, `origin_of(file, code, lang)`), validated at load (Pydantic, `extra="forbid"`), printed by `clinosim terminology provenance [FILE [--code CODE]]`, and checked by `tests/unit/codes/test_display_provenance_4818.py`.
+
+**Representation (decided on the five axes).** A per-file, per-language default plus per-code exceptions, not an entry per code. A registry has thousands of texts and nearly all of a file follow one rule; an entry per code would be thousands of lines to keep in step with the registry and would hide the few texts that differ. The default is checked against the owner's text, so it cannot drift silently (data quality); the exceptions name the codes that need a human reason (clinical coherence: a legacy code whose text is not a SNOMED CT display is visible, not hidden); no value is added to a registry file, so generated data are untouched (module responsibility); and the check is exact, never a share or a threshold (statistical coherence). The map lives beside the manifest, not in the registries, so a registry edit and its provenance are two small diffs reviewed together by the test.
+
+An entry is keyed by the registry file name. Under it, `en` and `ja` each hold a claim, or `other` holds one claim for a file without a `codes` table of `{code: {lang: text}}` (a crosswalk, a catalog, a map). A claim has:
+
+| Field | Meaning |
+|---|---|
+| `origin` | `snapshot`: equals a text of a bundled snapshot (`codes/authoritative/*.json`), checked offline. `package`: equals a text of a CodeSystem of a fetched package, checked when the package is installed (the release and nightly jobs fetch them; the unit job skips the check). `authority`: taken from a named authority of which clinosim holds no copy; the claim is the file header's own and is not machine-checked. `clinosim`: worded by clinosim; the original authors recorded no external source for it and it equals no source clinosim holds |
+| `source` | the manifest source id (omitted for `clinosim`); a snapshot must be a snapshot of this source and a package a package of this source |
+| `snapshots` / `package`, `codesystem` | the files, or the package id and the CodeSystem URL, the text is compared with (a code may be in any of the listed snapshots) |
+| `match` | `exact` (default), `casefold` (equal ignoring case: the RxNav drug names are lower case) or `prefix` (the display is the beginning of a longer source text: a heading of the fee schedule) |
+| `authority`, `note` | who the text is taken from; a plain-language note |
+| `exceptions` | a list of `{origin: authority | clinosim, why, codes, source, authority}`: the codes that do not follow the default, each group with its reason |
+
+The test fails when a code of a `snapshot` or `package` claim is not an exception and does not equal the source text, when an exception equals it (a stale exception), when an exception names a code the file does not hold, when a file or language is missing from the map, or when the map names a source id the manifest does not have. Adding a code whose text equals the snapshot needs no edit of the map; a code that does not is either corrected or added to an exception with a reason.
+
+**Attribution checks.** For every source the map names: its `attribution` text, when the manifest has one, stands in `NOTICE` word for word (white space ignored); a source whose license facts ask for attribution (`明記`, "attribution", "acknowledg", "following statement", `BY-ND`) has an `attribution` in the manifest; `NOTICE` or `THIRD_PARTY_TERMINOLOGIES.md` names its owner. The inventory counts are not written by hand: the table of `THIRD_PARTY_TERMINOLOGIES(.ja).md` section 2.1 is generated from the map and the files and compared by the test, and the `Entries` column of section 1 equals the number of entries of each snapshot.
+
+**Verbatim JAMI displays.** The `package` claims of the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) are the guard of section 6: the Japanese display of a code equals the package's display letter for letter; clinosim's own English renderings are `clinosim` claims, never a modified JAMI text.
 
 ## 9. Planned phases (META #4812)
 
@@ -170,7 +194,7 @@ Each phase adds optional fields to the manifest; none changes a field's meaning.
 | CI (done) | #4815 | the gate, release, nightly and validation workflows fetch through the command (§4b); the pin files and the gate's inline pins are removed in favor of the manifest |
 | User docs | #4816 | "Getting and updating terminologies" per country, dataset cards |
 | Refresh (done) | #4817 | `clinosim terminology refresh` and a script or procedure for every bundled source (§4d) |
-| Provenance | #4818 | a per-display provenance map and attribution checks |
+| Provenance (done) | #4818 | a per-display provenance map and attribution checks (§8a) |
 | Update check (done) | #4819 | `clinosim terminology update --check` (newer published editions) |
 | Country data | #4820 | profile families and implementations declared as data |
 

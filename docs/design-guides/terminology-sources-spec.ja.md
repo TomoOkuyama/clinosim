@@ -128,7 +128,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 ## 6. 表示文とライセンスの事実
 
 - `license.name` は所有者が**名指す**ライセンス。ページを読めなかった、またはライセンス名がない場合は `not confirmed`。`package.json` とリソースの copyright が食い違うパッケージは、両方を `statements` に記録し、`name` は `not confirmed` のままにする。
-- `license.handled_as` は、事実が食い違う、またはライセンスが未確認のときに clinosim が適用する取り扱いを記録する。メンテナーの判断であり、法的結論ではない。JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) は `CC-BY-ND-4.0` で、package.json (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) のうち厳しい読み方を採り、JAMI への問い合わせはしない。パッケージは同梱しない。抜き出した display は改変せず原文のまま保持する (ガードテストは #4818 で追加予定)。別の表現が必要なら、改変した JAMI の display ではなく clinosim 自身の文言を使う。`NOTICE` に表示文を載せる。
+- `license.handled_as` は、事実が食い違う、またはライセンスが未確認のときに clinosim が適用する取り扱いを記録する。メンテナーの判断であり、法的結論ではない。JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) は `CC-BY-ND-4.0` で、package.json (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) のうち厳しい読み方を採り、JAMI への問い合わせはしない。パッケージは同梱しない。抜き出した display は改変せず原文のまま保持する (§8a のガードテストがある)。別の表現が必要なら、改変した JAMI の display ではなく clinosim 自身の文言を使う。`NOTICE` に表示文を載せる。
 - `license.read_on` はページまたはパッケージを読んだ日付。日付なしで事実を引き継がない。
 - `attribution` は所有者が求める文。`NOTICE` がすべての表示文を載せる。`attribution` を持つ出典は NOTICE にも載る。
 - 出典は読んだものからのみ引用する (記憶からは引かない)。
@@ -159,6 +159,30 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 | 取得が SHA256 と `package.json` の版を検証する・安全でないアーカイブメンバーを拒否する・冪等であること、解決順、status の出力、JP のエラーが取得コマンドを示すこと | `tests/unit/codes/test_terminology_cli_4814.py` |
 | `update_check` の検証、方式ごとの版比較、出典単位の通信失敗・不正 JSON・ページ変更が `unknown` になること、CLI の表・`--json`・`--fail-on-newer` (HTTP はモック、通信なし) | `tests/unit/codes/test_terminology_update_check_4819.py` |
 | NOTICE と一覧が sdist に入る | `tests/unit/codes/test_code_file_versions_4027.py` |
+| すべてのレジストリファイルと言語に由来の主張がある。`snapshot` の主張はスナップショットと、`package` の主張はインストール済みパッケージと一致する。例外は古くも未知でもない。帰属表示の文言が NOTICE にある。生成した件数表とスナップショットの「件数」列がファイルと一致する | `tests/unit/codes/test_display_provenance_4818.py` (§8a) |
+
+## 8a. 表示文の由来
+
+`clinosim/codes/display_provenance.yaml` は、`codes/data/` の各ファイルと、そのファイルが文言を持つ言語ごとに、表示文がどこから来たかを記録する。`clinosim.codes.provenance` (`load_provenance()`、`origin_of(file, code, lang)`) で読み、読み込み時に検証し (Pydantic、`extra="forbid"`)、`clinosim terminology provenance [FILE [--code CODE]]` で表示し、`tests/unit/codes/test_display_provenance_4818.py` で検査する。
+
+**表現 (5 軸で決めた)。** コード 1 件ごとのエントリではなく、ファイル × 言語ごとの既定と、コードごとの例外にする。レジストリには数千の文言があり、ファイルの大半は 1 つの規則に従う。コードごとのエントリはレジストリと足並みを揃える数千行になり、違う少数の文言を埋もれさせる。既定は所有者の文言と照合するので黙ってずれない (データ品質)。例外は人間の理由が要るコードを名指しする (臨床的整合: SNOMED CT の display ではない旧コードが隠れず見える)。レジストリファイルには何も足さないので生成データは変わらない (モジュールの責務)。検査は完全一致で、割合や閾値は使わない (統計的整合)。マップはレジストリではなくマニフェストの隣に置くので、レジストリの編集と由来の編集は 2 つの小さな差分としてテストが突き合わせる。
+
+エントリはレジストリのファイル名をキーにする。その下の `en` と `ja` がそれぞれ主張を持つ。`{code: {lang: text}}` の `codes` テーブルを持たないファイル (対応表、カタログ、マップ) は `other` が 1 つ主張を持つ。主張のフィールド:
+
+| フィールド | 意味 |
+|---|---|
+| `origin` | `snapshot`: 同梱スナップショット (`codes/authoritative/*.json`) の文言と一致する。オフラインで検査する。`package`: 取得パッケージの CodeSystem の文言と一致する。パッケージがインストールされていれば検査する (リリースと nightly は取得する。単体テストのジョブは検査を飛ばす)。`authority`: clinosim が写しを持たない名指しの出典の文言。ファイルヘッダー自身の主張で、機械的には検査しない。`clinosim`: clinosim が書いた文言。元の作者は外部の出典を記録しておらず、clinosim が持つどの出典とも一致しない |
+| `source` | マニフェストの出典 id (`clinosim` では省略)。スナップショットはこの出典のスナップショット、パッケージはこの出典のパッケージでなければならない |
+| `snapshots` / `package`、`codesystem` | 比較先のファイル、またはパッケージ id と CodeSystem の URL (コードは挙げたスナップショットのどれにあってもよい) |
+| `match` | `exact` (既定)、`casefold` (大文字小文字を無視して一致: RxNav の薬剤名は小文字)、`prefix` (表示が長い出典文言の先頭: 点数表の区分見出し) |
+| `authority`、`note` | 文言の取得元、平易な注記 |
+| `exceptions` | `{origin: authority | clinosim, why, codes, source, authority}` のリスト。既定に従わないコードを、理由ごとにまとめて挙げる |
+
+テストは次のとき失敗する: `snapshot` または `package` の主張のコードが例外でなく出典の文言と一致しない、例外が出典と一致している (古い例外)、例外がファイルにないコードを挙げている、ファイルや言語がマップにない、マップがマニフェストにない出典 id を挙げている。スナップショットと一致する文言のコードを足してもマップの編集は要らない。一致しないコードは、表示を直すか、理由付きで例外に足す。
+
+**帰属表示の検査。** マップが挙げる出典ごとに、マニフェストの `attribution` があれば `NOTICE` に一字一句 (空白は無視) 載っている。ライセンスの事実が帰属表示を求める (`明記`、"attribution"、"acknowledg"、"following statement"、`BY-ND`) 出典は、マニフェストに `attribution` がある。`NOTICE` または `THIRD_PARTY_TERMINOLOGIES.md` がその所有者を名指しする。一覧の件数は手書きしない。`THIRD_PARTY_TERMINOLOGIES(.ja).md` 2.1 の表はマップとファイルから生成し、テストが突き合わせる。1 章の「件数」列は各スナップショットのエントリ数と等しい。
+
+**JAMI の display は原文のまま。** JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) の `package` の主張が §6 のガードである。コードの日本語 display はパッケージの display と一字一句一致する。clinosim 自身の英訳は `clinosim` の主張で、改変した JAMI の文言ではない。
 
 ## 9. 予定のフェーズ (META #4812)
 
@@ -170,7 +194,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 | CI (完了) | #4815 | ゲート・リリース・nightly・検証ワークフローがコマンド経由で取得 (§4b)。pin ファイルとゲートの inline pin を廃止してマニフェストを参照 |
 | 利用者向け文書 | #4816 | 国別の「用語体系の入手と更新」、データセットカード |
 | Refresh (完了) | #4817 | `clinosim terminology refresh` と、すべての同梱出典のスクリプトまたは手順 (§4d) |
-| 由来 | #4818 | display ごとの由来マップと表示文チェック |
+| 由来 (完了) | #4818 | display ごとの由来マップと帰属表示の検査 (§8a) |
 | 更新確認 (完了) | #4819 | `clinosim terminology update --check` (新しい公開版の報告) |
 | 国別データ | #4820 | プロファイルファミリーと実装をデータとして宣言 |
 

@@ -65,14 +65,14 @@ codes:
     en: Mental and behavioural disorders due to use of alcohol
     ja: "アルコール使用＜飲酒＞による精神及び行動の障害"
   F10.3:
-    en: Mental and behavioural disorders due to use of alcohol, withdrawal state
+    en: "Mental and behavioural disorders due to use of alcohol : Withdrawal state"
     ja: "アルコール使用＜飲酒＞による精神及び行動の障害，離脱状態"
   # Issue #2154 (tx.fhir.org $lookup).
   F11.3:
-    en: Mental and behavioural disorders due to use of opioids, withdrawal state
+    en: "Mental and behavioural disorders due to use of opioids : Withdrawal state"
     ja: "アヘン類使用による精神及び行動の障害，離脱状態"
   F10.4:
-    en: Mental and behavioural disorders due to use of alcohol, withdrawal state with delirium
+    en: "Mental and behavioural disorders due to use of alcohol : Withdrawal state with delirium"
     ja: "アルコール使用＜飲酒＞による精神及び行動の障害，せん妄を伴う離脱状態"
   # Issue #2140: schizophrenia (verified on tx.fhir.org).
   F20:
@@ -349,11 +349,11 @@ codes:
     en: Atopic dermatitis
     ja: "アトピー性皮膚炎"
   L22:
-    en: Diaper dermatitis
+    en: Diaper [napkin] dermatitis
     ja: "おむつ＜ナプキン＞皮膚炎"
   # ── Perinatal conditions (Issue #957 Tier-3-B slice 3).
   P07:
-    en: Disorders of newborn related to short gestation and low birth weight
+    en: Disorders related to short gestation and low birth weight, not elsewhere classified
     ja: "妊娠期間短縮及び低出産体重に関連する障害，他に分類されないもの"
   P22:
     en: Respiratory distress of newborn
@@ -674,7 +674,7 @@ codes:
     en: Need for immunization against other combinations of infectious diseases
     ja: "感染症のその他の混合予防接種の必要性"
   Z34:
-    en: Encounter for supervision of normal pregnancy
+    en: Supervision of normal pregnancy
     ja: "正常妊娠の管理"
   Z37:
     en: Outcome of delivery
@@ -683,7 +683,7 @@ codes:
     en: Liveborn infants according to place of birth
     ja: "出生児，出生の場所による"
   Z39:
-    en: Encounter for maternal postpartum care and examination
+    en: Postpartum care and examination
     ja: "分娩後のケア及び検査"
   Z48:
     en: Other surgical follow-up care
