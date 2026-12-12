@@ -46,6 +46,7 @@ __all__ = [
     "GeneralDirective",
     "OrderDirective",
     "directive_facts_by_patient",
+    "adi_document_type_codes",
     "load_advance_directives",
     "plan_for_patient",
     "record_stance_class",
@@ -339,6 +340,11 @@ _GENERAL_LOINC = {
 }
 _POLST_LOINC = "93037-0"
 _DNR_ORDER_LOINC = "84095-9"
+
+
+def adi_document_type_codes() -> list[str]:
+    """Return every LOINC document type an advance-directive DocumentReference can carry (US only)."""
+    return [*_GENERAL_LOINC.values(), _POLST_LOINC, _DNR_ORDER_LOINC]
 
 
 def _adult_birthday(date_of_birth: str, minimum_age: int) -> date | None:

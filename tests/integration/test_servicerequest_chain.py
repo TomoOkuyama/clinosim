@@ -155,9 +155,12 @@ def test_run_beta_emits_service_request_ndjson_us():
         # value emitted by _sr_intent_from_clinical_intent (order /
         # instance-order / original-order); the first line's specific intent
         # shifts with any RNG-visible cohort change (session 44).
-        sr = json.loads(lines[0])
+        # A portable medical order (POLST / DNR, intent ``directive``) is not a placed order and
+        # carries no placer identifier, so the structure check reads the first placed order.
+        srs = [json.loads(ln) for ln in lines]
+        assert all(r["intent"] in {"order", "instance-order", "original-order", "directive"} for r in srs)
+        sr = next(r for r in srs if r["intent"] != "directive")
         assert sr["resourceType"] == "ServiceRequest"
-        assert sr["intent"] in {"order", "instance-order", "original-order"}
         assert "identifier" in sr
         plac = sr["identifier"][0]["type"]["coding"][0]
         assert plac["code"] == "PLAC"

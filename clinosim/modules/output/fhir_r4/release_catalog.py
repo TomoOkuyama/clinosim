@@ -105,6 +105,12 @@ def _documents(emit: Emit, country: str, lang: str) -> None:
 
     for spec in specs_for_country(country):
         emit({"resourceType": "DocumentReference", "type": _concept("loinc", spec.loinc_code, lang)})
+    if country_profile(country).uses("us_core"):
+        # Advance directives the patient brought (US Core ADI DocumentReference), not generated notes.
+        from clinosim.modules.output.fhir_r4.conditions.advance_directive import adi_document_type_codes
+
+        for code in adi_document_type_codes():
+            emit({"resourceType": "DocumentReference", "type": _concept("loinc", code, lang)})
 
 
 def _vaccines(emit: Emit, country: str, lang: str) -> None:
