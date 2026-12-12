@@ -85,6 +85,24 @@ Editions are not updated by you one file at a time. The edition clinosim is chec
 
 The same edition and the same options give the same data. If you compare datasets, record the clinosim version and the output of `clinosim terminology status --json`.
 
+## Checking for newer editions
+
+`clinosim terminology update --check` asks each source that publishes a machine-readable version listing whether a newer edition exists than the one clinosim uses. It changes nothing and downloads nothing.
+
+```bash
+clinosim terminology update --check            # all sources
+clinosim terminology update --check --country jp
+clinosim terminology update --check --json     # machine-readable
+```
+
+Each source gets one of three statuses:
+
+- `up-to-date`: the newest published edition is the one clinosim uses.
+- `newer available`: a newer edition is published. This is a prompt to decide whether to move to it, not an error.
+- `unknown (reason)`: the owner publishes no machine-readable listing, or the request failed (no network, a changed page). This does not mean anything is wrong with your installation.
+
+In CI, `--fail-on-newer` makes the command exit non-zero when any source has a newer edition.
+
 ## Offline and air-gapped machines
 
 On a machine with network access run `clinosim terminology fetch --country jp`, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set `CLINOSIM_TERMINOLOGY_DIR` to the copied folder. Alternatively copy a folder of the package files and point `CLINOSIM_JP_CLINS_PKG_DIR` at it, or place the packages under `~/.fhir/packages/<package id>#<version>/package/`. Check with `clinosim terminology status --country jp`; it prints the location it found and the version there. The package id and version to look for are in the status output (for example `clinical-information-sharing#1.13.0`).
