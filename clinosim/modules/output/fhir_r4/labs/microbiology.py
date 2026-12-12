@@ -490,11 +490,25 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
             + [
                 {
                     "coding": [
+                        # Issue #4827: US Core's lab report profile requires the v2-0074 LAB
+                        # category; microbiology is a section of the laboratory, so a US
+                        # report states both (JP output is unchanged).
+                        *(
+                            [
+                                {
+                                    "system": get_system_uri("hl7-diagnostic-service-section"),
+                                    "code": "LAB",
+                                    "display": "Laboratory",
+                                }
+                            ]
+                            if country_profile(ctx.country).uses("us_core")
+                            else []
+                        ),
                         {
                             "system": get_system_uri("hl7-diagnostic-service-section"),
                             "code": "MB",
                             "display": "Microbiology",
-                        }
+                        },
                     ]
                 }
             ],

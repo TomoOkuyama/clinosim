@@ -184,7 +184,8 @@ def test_mb_dr_us_unchanged() -> None:
     assert "meta" not in dr, "US MB DR must not declare a JP profile"
     cat = dr["category"]
     assert len(cat) == 1
-    assert cat[0]["coding"][0]["code"] == "MB"
+    # Issue #4827: US Core's lab report profile requires LAB; MB stays alongside it.
+    assert [c["code"] for c in cat[0]["coding"]] == ["LAB", "MB"]
     for c in dr["code"].get("coding", []):
         assert c.get("system") != JP_MB_DR_CODE_CS, "US MB DR must NOT emit JP_DocumentCodes_CS"
 

@@ -245,6 +245,25 @@ clinosim/modules/output/fhir_r4/
 
 `release_catalog.py` は release 側の対応物を作る: `clinosim catalog-codes --country US|JP` (`simulator/cli_catalog_codes.py`) が、バージョンが出力しうる全コードを同じ行形式 (`count` と `patients` なし) で一覧する。参照データは builder が解決に使う関数 (`_resolve_medication_concept`、`build_route_concept`、`_build_lab_observation`、`resolve_culture_code`、`dual_slot_concept`、コード体系レジストリ) を通して解決し、各コードを最小のリソースにして `_finalize_resource` に通し、同じ `UsedCodesCatalog` に渡す。結果は上界 (薬剤名は全ての指示経路と組で載る)。release workflow は US と JP のファイルを添付し、前リリースとの差 (`diff_catalogs`) をリリースノートに追記する。テスト: `tests/integration/test_release_catalog_subset_3763.py` (データセットの使用コードが部分集合になる、US と JP)。
 
+## US Core プロファイル宣言
+
+US の resource は、満たす US Core 9.0.0 のプロファイルを `meta.profile` に宣言し、満たさないものは宣言しない。登録先は [`fhir-profiles-us-core.yaml`](../../../codes/data/fhir-profiles-us-core.yaml): `profiles` (resource 型ごとに 1 つ)、`dispatch` (Observation・DiagnosticReport・DocumentReference の category / code 規則)、`variants` (バイタルサインなど builder 自身が宣言するもの)、`exclusions` (US Core に profile があるが宣言しない型とその理由)。`_apply_us_core_profile` が仕上げ段で前の 2 つを適用し、builder が宣言済みの profile は保つ。宣言は、HL7 validator 7.0.9 (`-ig hl7.fhir.us.core#9.0.0`、各グループ 30 件) でその profile を付けてエラー 0 を確認した場合のみ。ガード: `tests/unit/output/test_us_core_profile_declarations_4827.py` (US Core の全 resource 型が宣言済みか、理由付きで除外)、`tests/integration/test_us_core_profile_declarations_4827.py` (US コホート)。
+
+| Resource | Profile | 宣言 |
+|---|---|---|
+| Observation、category laboratory (検査結果・微生物) | `us-core-observation-lab` | あり |
+| Observation、喫煙状況 (LOINC 72166-2) | `us-core-smokingstatus` | あり |
+| Observation、職業 (11341-5) | `us-core-observation-occupation` | あり |
+| Observation、飲酒歴・無呼吸低呼吸指数・24 時間水分量・蘇生処置の状態 | `us-core-simple-observation` | あり |
+| Observation、survey (GCS・NEWS2・Braden・PHQ-9 など) | `us-core-observation-screening-assessment` | あり |
+| DiagnosticReport、category LAB (微生物報告は LAB と MB を併記) | `us-core-diagnosticreport-lab` | あり |
+| DiagnosticReport、放射線報告・質問票スコア報告 | `us-core-diagnosticreport-note` | あり |
+| DocumentReference、臨床ノート | `us-core-documentreference` | あり |
+| CareTeam・FamilyMemberHistory・PractitionerRole・ServiceRequest・Specimen | `us-core-<型名の小文字>` | あり |
+| Device、埋込でないもの (輸液ポンプ・カテーテル・人工呼吸器) | `us-core-device` | なし: この profile は UDI を持つ埋込機器のもので、埋込機器のみ宣言する |
+| Medication | `us-core-medication` | なし: Medication resource は出力しない (薬は `MedicationRequest.medicationCodeableConcept`) |
+| Composition・ClinicalImpression・DeviceUseStatement・Endpoint・ImagingStudy・MedicationAdministration | なし | US Core に profile がない |
+
 ## Output surface (consumers)
 
 | Consumer | 場所 | 役割 |
