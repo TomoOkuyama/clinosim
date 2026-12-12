@@ -1,17 +1,36 @@
-# I69.1 Sequelae of Non-traumatic Intracerebral Haemorrhage — Markov mRS.
+# What it is: How the after-effects of a brain haemorrhage moves through severity stages over the
+#   years: modified Rankin Scale (mRS) grade 0 to 5. Lists the starting mix of stages and the yearly
+#   chance of stepping to the next stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   I69.1 Sequelae of Non-traumatic Intracerebral Haemorrhage — Markov mRS.
 #
-# Longest-prefix precedence: an I69.1-carrying person engages THIS yaml.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
 #
-# Clinical basis: Survivor-selection effect — those who survive the acute
-# ICH + first-year rebleed window are a relatively stable subgroup, with
-# rebleed rates after year 1 dropping to ~1-2 %/yr (van Asch 2010 Lancet
-# Neurol). Long-term trajectory therefore progresses slightly SLOWER
-# than ischemic sequela per stage. Rates ~25 % below the I69.3
-# counterpart. Initial distribution shifts rightward (worse mRS at
-# discharge) reflecting ICH acute-care prognosis per Kleindorfer 2021
-# AHA/ASA Stroke guideline + GWTG-Stroke subgroup data.
+#   Longest-prefix precedence: an I69.1-carrying person engages THIS yaml.
+#
+#   Clinical basis: Survivor-selection effect — those who survive the acute
+#   ICH + first-year rebleed window are a relatively stable subgroup, with
+#   rebleed rates after year 1 dropping to ~1-2 %/yr (van Asch 2010 Lancet
+#   Neurol). Long-term trajectory therefore progresses slightly SLOWER
+#   than ischemic sequela per stage. Rates ~25 % below the I69.3
+#   counterpart. Initial distribution shifts rightward (worse mRS at
+#   discharge) reflecting ICH acute-care prognosis per Kleindorfer 2021
+#   AHA/ASA Stroke guideline + GWTG-Stroke subgroup data.
 
 attribute_id: stroke_sequela_stage_i69_1
 pattern: markov

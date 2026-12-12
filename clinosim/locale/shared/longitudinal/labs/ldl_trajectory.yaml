@@ -1,10 +1,24 @@
-# LDL cholesterol trajectory — AR(1) latent.
+# What it is: How the LDL ("bad") cholesterol of an adult with dyslipidaemia drifts from year to
+#   year around a long-run level.
+# Affects: The untreated LDL level that drives lipid lab values and the need for lipid-lowering
+#   drugs.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep clamp as [lower, upper]; phi must stay between 0 and 1.
+# Units: LDL in mg/dL; phi dimensionless (0 to 1); sigma of the yearly change in mg/dL; the initial
+#   block is on the natural-log scale of mg/dL.
+# Source: ACC/AHA 2018 cholesterol guideline and the STELLAR trial, listed in the source: key at the
+#   bottom of this file.
+# Terms: LDL = low-density lipoprotein cholesterol. AR(1), clamp, lognormal: see the Terms of
+#   hba1c_trajectory.yaml and the directory README.md. See docs/reference/glossary.md.
 #
-# Phase 4b.1 of the longitudinal state-evolution subsystem (Issue #1697).
-# Scoped to adults carrying E78 dyslipidemia chronic. No Layer-1 anchor
-# in Phase 4b.1 — the yaml initial: block seeds the sim-start value.
+# Notes:
+#   LDL cholesterol trajectory — AR(1) latent.
 #
-# Clinical calibration:
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
+#   Scoped to adults carrying E78 dyslipidemia chronic. No anchor on the person record, so the yaml initial: block seeds the sim-start value.
+#
+#   Clinical calibration:
 #   phi 0.80       — statin response plateau (STELLAR trial within-individual stability)
 #   sigma 12 mg/dL — biological variability midpoint (ACC-AHA 2018 cites 10-15)
 #   target 165     — uncontrolled dyslipidemia cohort median under moderate-intensity statin

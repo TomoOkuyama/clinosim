@@ -1,29 +1,48 @@
-# Lipid Ezetimibe add-on — retired event (Issue #2942).
+# What it is: The yearly chance of adding ezetimibe (a cholesterol drug) - now retired and set to
+#   never fire. When the event fires: nothing (the rate is 0.0).
+# Affects: The medication list of simulated patients with this chronic disease, and the drug orders,
+#   prescriptions and later lab or blood-pressure values that follow from it.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change base_annual_rate or a factor in rate_modifiers; a factor of
+#   0.0 switches the event off under that condition. Drug keys in emits_meds / removes_meds must
+#   exist in the drug catalogue.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier.
+#   Thresholds in the "when" conditions: HbA1c in %, systolic blood pressure in mmHg.
+#   latent_effect.delta: change of the tracked value, in its own unit (HbA1c percentage points).
+# Source: Guidelines and drug labels listed in the source: key at the bottom of this file; the rates
+#   are modelling choices of this simulator.
+# Terms: Escalation = adding or intensifying a drug when control is poor. SGLT2i = sodium-glucose
+#   cotransporter-2 inhibitor. HTN = hypertension. Latent, rate modifier, one_shot: see the
+#   directory README.md. See docs/reference/glossary.md.
 #
-# Phase 4b.1 of the longitudinal state-evolution subsystem (Issue #1697)
-# added Ezetimibe to a dyslipidemia patient at 30 %/yr while the `ldl`
-# latent (labs/ldl_trajectory.yaml) was above 190 mg/dL. That latent is the
-# untreated LDL and never reflects the statin the patient takes, so patients
-# at goal on their statin were given Ezetimibe.
+# Notes:
+#   Lipid Ezetimibe add-on — retired event (Issue #2942).
 #
-# Ezetimibe is now added only on the measured LDL: at the chronic follow-up
-# visit of modules/metabolic/statin_monitoring.py (`add_lipid_add_on`), for a patient
-# on maximal statin therapy whose last lipid panel is still above the add-on
-# threshold (modules/metabolic/reference_data/statin_monitoring.yaml — US 2018
-# ACC/AHA: LDL >= 70 mg/dL with clinical ASCVD, >= 100 otherwise; JP JAS
-# 2022: the LDL target of the patient's risk tier).
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697)
+#   added Ezetimibe to a dyslipidemia patient at 30 %/yr while the `ldl`
+#   latent (labs/ldl_trajectory.yaml) was above 190 mg/dL. That latent is the
+#   untreated LDL and never reflects the statin the patient takes, so patients
+#   at goal on their statin were given Ezetimibe.
 #
-# The event is kept at base_annual_rate 0.0 rather than deleted, as
-# lipid_escalate_high_intensity_e78 (Issue #2927): the engine draws one
-# `year_rng` number per in-scope person-year for every event, and the
-# attributes after this one in the dispatch order draw from the same
-# generator. Keeping the draw leaves those unchanged for every patient who
-# was never given Ezetimibe here; only patients who were (and so stopped
-# drawing in later years under `one_shot`) see a later draw move.
+#   Ezetimibe is now added only on the measured LDL: at the chronic follow-up
+#   visit of modules/metabolic/statin_monitoring.py (`add_lipid_add_on`), for a patient
+#   on maximal statin therapy whose last lipid panel is still above the add-on
+#   threshold (modules/metabolic/reference_data/statin_monitoring.yaml — US 2018
+#   ACC/AHA: LDL >= 70 mg/dL with clinical ASCVD, >= 100 otherwise; JP JAS
+#   2022: the LDL target of the patient's risk tier).
 #
-# Clinical basis of the original add-on: ACC-AHA 2018 Cholesterol Guideline
-# (Grundy et al, Circulation 2019) + IMPROVE-IT trial (Cannon et al, NEJM
-# 2015).
+#   The event is kept at base_annual_rate 0.0 rather than deleted, as
+#   lipid_escalate_high_intensity_e78 (Issue #2927): the engine draws one
+#   `year_rng` number per in-scope person-year for every event, and the
+#   attributes after this one in the dispatch order draw from the same
+#   generator. Keeping the draw leaves those unchanged for every patient who
+#   was never given Ezetimibe here; only patients who were (and so stopped
+#   drawing in later years under `one_shot`) see a later draw move.
+#
+#   Clinical basis of the original add-on: ACC-AHA 2018 Cholesterol Guideline
+#   (Grundy et al, Circulation 2019) + IMPROVE-IT trial (Cannon et al, NEJM
+#   2015).
 
 attribute_id: lipid_escalate_ezetimibe_e78
 pattern: event

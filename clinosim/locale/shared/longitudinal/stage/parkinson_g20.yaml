@@ -1,14 +1,33 @@
-# G20 Parkinson's Disease — Markov Hoehn & Yahr 1-5.
+# What it is: How Parkinson's disease moves through severity stages over the years: Hoehn and Yahr
+#   stage 1 to 5. Lists the starting mix of stages and the yearly chance of stepping to the next
+#   stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   G20 Parkinson's Disease — Markov Hoehn & Yahr 1-5.
 #
-# Clinical basis: Hoehn & Yahr 1967 (Neurology 17:427) original scale;
-# Zhao 2010 (Mov Disord) outpatient cohort progression data; Jankovic
-# 2008 (JNNP) natural history under modern levodopa therapy. Mean time
-# per stage in the Jankovic review is ~2-3 years for stages 1-3 and
-# lengthens at stage 4 as patients plateau on levodopa response plus
-# wheelchair use. Rates reflect all-cohort average without conditioning
-# on age at onset or levodopa-responder phenotype. H&Y 5 is terminal.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
+#
+#   Clinical basis: Hoehn & Yahr 1967 (Neurology 17:427) original scale;
+#   Zhao 2010 (Mov Disord) outpatient cohort progression data; Jankovic
+#   2008 (JNNP) natural history under modern levodopa therapy. Mean time
+#   per stage in the Jankovic review is ~2-3 years for stages 1-3 and
+#   lengthens at stage 4 as patients plateau on levodopa response plus
+#   wheelchair use. Rates reflect all-cohort average without conditioning
+#   on age at onset or levodopa-responder phenotype. H&Y 5 is terminal.
 
 attribute_id: parkinson_stage_g20
 pattern: markov

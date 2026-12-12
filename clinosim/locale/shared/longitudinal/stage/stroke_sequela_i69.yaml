@@ -1,15 +1,34 @@
-# I69 Sequelae of Cerebrovascular Disease (base-code fallback) — Markov mRS.
+# What it is: How the after-effects of stroke in general (used when no more specific stroke code
+#   applies) moves through severity stages over the years: modified Rankin Scale (mRS) grade 0 to 5.
+#   Lists the starting mix of stages and the yearly chance of stepping to the next stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
+# Notes:
+#   I69 Sequelae of Cerebrovascular Disease (base-code fallback) — Markov mRS.
 #
-# Covers I69.0 (SAH sequela), I69.2 (other sequela), and bare I69 codes
-# — any sub-code not explicitly broken out above. Loses to the I69.3 /
-# I69.1 yamls via engine._select_markov_winners longest-prefix precedence
-# when the person carries a specific sub-code.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
 #
-# Clinical basis: inherits the I69.3 ischemic trajectory shape since
-# ischemic strokes dominate incidence; a dedicated I69.0 (SAH) curve
-# could be split later per Rinkel 2016 Nat Rev Neurol SAH natural history.
+#   Covers I69.0 (SAH sequela), I69.2 (other sequela), and bare I69 codes
+#   — any sub-code not explicitly broken out above. Loses to the I69.3 /
+#   I69.1 yamls via engine._select_markov_winners longest-prefix precedence
+#   when the person carries a specific sub-code.
+#
+#   Clinical basis: inherits the I69.3 ischemic trajectory shape since
+#   ischemic strokes dominate incidence; a dedicated I69.0 (SAH) curve
+#   could be split later per Rinkel 2016 Nat Rev Neurol SAH natural history.
 
 attribute_id: stroke_sequela_stage_i69
 pattern: markov

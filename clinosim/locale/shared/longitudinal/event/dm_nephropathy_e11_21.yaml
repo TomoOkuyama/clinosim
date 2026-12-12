@@ -1,22 +1,38 @@
-# Diabetic nephropathy onset (E11.21) — event pattern.
+# What it is: How likely a person with type 2 diabetes is to develop diabetic kidney disease
+#   (nephropathy) in one year. The yearly chance is multiplied up when the blood sugar marker HbA1c
+#   is high.
+# Affects: Whether and when simulated people with type 2 diabetes receive this complication
+#   diagnosis, and the care and results that follow.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change base_annual_rate or the factor of a rate_modifiers entry; each
+#   entry applies its factor when its "when" condition on the HbA1c latent value holds.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier
+#   (dimensionless). HbA1c thresholds in the conditions: percent (%).
+# Source: Published diabetes studies listed in the source: key at the bottom of this file (and in
+#   the Notes below).
+# Terms: HbA1c = glycated haemoglobin, the average blood sugar over about 3 months. Latent = a
+#   hidden yearly value the simulator tracks (here HbA1c). Rate modifier, one_shot: see the
+#   directory README.md. E11 = type 2 diabetes in ICD-10. See docs/reference/glossary.md.
 #
-# Phase 3 of the longitudinal state-evolution subsystem (Issue #1697).
-# See docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md
-# §4.2.3 for schema.
+# Notes:
+#   Diabetic nephropathy onset (E11.21) — event pattern.
 #
-# Clinical basis: Molitch ME et al, Diabetes Care 2004;27 Suppl1:S79
-# (DCCT/EDIC nephropathy incidence); UKPDS 1998 NEJM 358:837; Nathan DM
-# et al JAMA 2003;290:2159. Microalbuminuria onset ~2 %/yr base in
-# diagnosed T2DM, with 3-4× acceleration under uncontrolled glycemic
-# control (HbA1c > 9.0 %). Phase 3 lumps E11.2x into a single E11.21
-# "diabetic nephropathy" onset event per the ICD-10-CM parent code.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
+#
+#   Clinical basis: Molitch ME et al, Diabetes Care 2004;27 Suppl1:S79
+#   (DCCT/EDIC nephropathy incidence); UKPDS 1998 NEJM 358:837; Nathan DM
+#   et al JAMA 2003;290:2159. Microalbuminuria onset ~2 %/yr base in
+#   diagnosed T2DM, with 3-4× acceleration under uncontrolled glycemic
+#   control (HbA1c > 9.0 %). This file lumps E11.2x into a single E11.21
+#   "diabetic nephropathy" onset event per the ICD-10-CM parent code.
 
 attribute_id: dm_nephropathy_onset_e11_21
 pattern: event
 depends_on: [hba1c]
 clinical_scope:
-  # Phase 3 ships T2DM (E11) complications only. T1DM (E10) companion
-  # yamls that emit E10.21 / E10.311 / E10.42 are deferred to Phase 4
+  # This version ships T2DM (E11) complications only. T1DM (E10) companion
+  # yamls that emit E10.21 / E10.311 / E10.42 are not yet implemented
   # — scoping E11-emitting events to E10 patients would route T2DM-
   # coded nephropathy onto T1DM-only patients.
   requires_chronic_codes: ["E11"]

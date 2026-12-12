@@ -1,13 +1,27 @@
-# Systolic BP (SBP) trajectory — AR(1) latent.
+# What it is: How the systolic blood pressure (the upper number) of an adult with hypertension
+#   drifts from year to year around a long-run level.
+# Affects: The blood pressure values of hypertensive patients and the need for added blood-pressure
+#   drugs.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep clamp as [lower, upper]; phi must stay between 0 and 1.
+# Units: Systolic blood pressure in mmHg; phi dimensionless (0 to 1); sigma of the yearly change in
+#   mmHg; the initial block is on the natural-log scale of mmHg.
+# Source: Published hypertension studies listed in the source: key at the bottom of this file.
+# Terms: SBP = systolic blood pressure. AR(1), clamp, lognormal: see hba1c_trajectory.yaml and the
+#   directory README.md. See docs/reference/glossary.md.
 #
-# Phase 4b.1 of the longitudinal state-evolution subsystem (Issue #1697).
-# Scoped to adults carrying I10-I15 HTN chronic. Unlike bmi_drift, there
-# is no Layer-1 BP seed on PersonRecord (BP lives on PatientProfile only),
-# so the yaml initial: block is the actual base-year distribution for
-# every HTN adult. A future phase that adds PersonRecord.systolic_bp can
-# slot in a population/engine.py seed step mirroring the BMI pattern.
+# Notes:
+#   Systolic BP (SBP) trajectory — AR(1) latent.
 #
-# Clinical calibration:
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
+#   Scoped to adults carrying I10-I15 HTN chronic. Unlike bmi_drift, there
+#   is no starting blood-pressure seed on PersonRecord (BP lives on PatientProfile only),
+#   so the yaml initial: block is the actual base-year distribution for
+#   every HTN adult. A future phase that adds PersonRecord.systolic_bp can
+#   slot in a population/engine.py seed step mirroring the BMI pattern.
+#
+#   Clinical calibration:
 #   phi 0.80       — within-individual annual SBP tracking (Framingham + ALLHAT)
 #   sigma 8 mmHg   — innovation SD (JNC 8 between-visit BP variability minus 3 mmHg measurement noise)
 #   target 145     — uncontrolled HTN cohort median (JNC 8 untreated stage-1 range)

@@ -1,19 +1,36 @@
-# N18 Chronic Kidney Disease — Markov stage transitions (KDIGO G1-G5).
+# What it is: How chronic kidney disease moves through severity stages over the years: KDIGO stage
+#   G1 to G5 (G5 = kidney failure). Lists the starting mix of stages and the yearly chance of
+#   stepping to the next stage.
+# Affects: The disease stage a simulated person has at each visit, and so the severity-dependent
+#   diagnoses, medications, lab values and narrative wording.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
+#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   should add up to 1.0.
+# Units: All numbers are probabilities: initial_distribution = share of people starting in each
+#   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
+# Source: Published natural-history studies and guidelines listed in the source: key at the bottom
+#   of this file; the exact rates are modelling choices of this simulator within that literature.
+# Terms: Markov = the next stage depends only on the current stage. State/stage, transitions,
+#   initial_distribution: see the directory README.md. Stage scales are explained in
+#   docs/reference/glossary.md.
 #
-# Phase 2 of the longitudinal state-evolution subsystem (Issue #1696).
-# See docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md
-# §4.2.2 for schema.
+# Notes:
+#   N18 Chronic Kidney Disease — Markov stage transitions (KDIGO G1-G5).
 #
-# Clinical basis: Thompson S et al, Kidney Int 2013; CRIC cohort (Grams ME
-# et al, JASN 2013); NEPTUNE natural-history data. Progression accelerates
-# with stage; G4 → G5 is the fastest single-year transition in the natural
-# history. G5 is terminal here — further mortality is driven by the
-# N18 SMR in the forward community-mortality draw
-# (`clinosim/modules/population/mortality.py`, Issue #2167).
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1696).
 #
-# Modifier scaling (uncontrolled DM, HTN) is applied externally via the
-# engine's `multiplier_fn` kwarg (Phase 2 Task 7) sourced from
-# `comorbidity_progression_multipliers.yaml`.
+#   Clinical basis: Thompson S et al, Kidney Int 2013; CRIC cohort (Grams ME
+#   et al, JASN 2013); NEPTUNE natural-history data. Progression accelerates
+#   with stage; G4 → G5 is the fastest single-year transition in the natural
+#   history. G5 is terminal here — further mortality is driven by the
+#   N18 SMR in the forward community-mortality draw
+#   (`clinosim/modules/population/mortality.py`, Issue #2167).
+#
+#   Modifier scaling (uncontrolled DM, HTN) is applied externally via the
+#   engine's `multiplier_fn` kwarg sourced from
+#   `comorbidity_progression_multipliers.yaml`.
 
 attribute_id: ckd_stage_n18
 pattern: markov

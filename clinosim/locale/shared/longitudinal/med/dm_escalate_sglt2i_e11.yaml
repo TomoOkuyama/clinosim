@@ -1,17 +1,36 @@
-# SGLT2i treatment escalation — event pattern.
+# What it is: The yearly chance of adding an SGLT2 inhibitor (a diabetes tablet) when HbA1c is high.
+#   When the event fires: the drug is added to the medication list.
+# Affects: The medication list of simulated patients with this chronic disease, and the drug orders,
+#   prescriptions and later lab or blood-pressure values that follow from it.
+# Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
+#   (the keys are explained in the "How to read these files" section of the directory README.md).
+# How to edit: Text edit only. Change base_annual_rate or a factor in rate_modifiers; a factor of
+#   0.0 switches the event off under that condition. Drug keys in emits_meds / removes_meds must
+#   exist in the drug catalogue.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier.
+#   Thresholds in the "when" conditions: HbA1c in %, systolic blood pressure in mmHg.
+#   latent_effect.delta: change of the tracked value, in its own unit (HbA1c percentage points).
+# Source: Guidelines and drug labels listed in the source: key at the bottom of this file; the rates
+#   are modelling choices of this simulator.
+# Terms: Escalation = adding or intensifying a drug when control is poor. SGLT2i = sodium-glucose
+#   cotransporter-2 inhibitor. HTN = hypertension. Latent, rate modifier, one_shot: see the
+#   directory README.md. See docs/reference/glossary.md.
 #
-# Phase 4a of the longitudinal state-evolution subsystem (Issue #1697).
-# Base rate 60 %/yr under uncontrolled HbA1c (> 9.0 %), gated OUT when
-# HbA1c ≤ 9.0 % via a factor-zero modifier.
+# Notes:
+#   SGLT2i treatment escalation — event pattern.
 #
-# Clinical basis: ADA Standards of Care in Diabetes 2024, §9 Figure 9.3
-# (second-agent intensification). SGLT2i (empagliflozin / dapagliflozin
-# / canagliflozin) and GLP-1 RA (semaglutide / liraglutide) are the
-# preferred second-line agents on top of metformin when HbA1c remains
-# above target; SGLT2i is preferred when ASCVD / HF / CKD comorbidity
-# is present. Phase 4a emits Empagliflozin as a single representative
-# SGLT2i; locale JP alternative (Dapagliflozin / Luseogliflozin) can
-# ship as a Phase 4b locale_exclude variant.
+#   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
+#   Base rate 60 %/yr under uncontrolled HbA1c (> 9.0 %), gated OUT when
+#   HbA1c ≤ 9.0 % via a factor-zero modifier.
+#
+#   Clinical basis: ADA Standards of Care in Diabetes 2024, §9 Figure 9.3
+#   (second-agent intensification). SGLT2i (empagliflozin / dapagliflozin
+#   / canagliflozin) and GLP-1 RA (semaglutide / liraglutide) are the
+#   preferred second-line agents on top of metformin when HbA1c remains
+#   above target; SGLT2i is preferred when ASCVD / HF / CKD comorbidity
+#   is present. This file emits Empagliflozin as a single representative
+#   SGLT2i; locale JP alternative (Dapagliflozin / Luseogliflozin) can
+#   ship as a a possible per-country variant.
 
 attribute_id: dm_escalate_sglt2i_e11
 pattern: event
