@@ -4,7 +4,7 @@
     "source_url": "http://loinc.org",
     "source_file": "https://tx.fhir.org/r4/CodeSystem/$lookup (display + designations); $validate-code display where $lookup failed",
     "extracted_at": "2026-11-10",
-    "clinosim_codes_total": 375,
+    "clinosim_codes_total": 415,
     "clinosim_codes_missing_from_source": [],
     "note": "LOINC codes in codes/data/loinc.yaml with the LONG_COMMON_NAME (display), SHORTNAME and other English designations of LOINC 2.83 as served by tx.fhir.org, the terminology server of the HL7 FHIR validator (Issue #3127; replaces the 2.82 extract). Codes missing from the source are unknown to LOINC 2.83. Issue #4829 added 76690-7 (looked up on tx.fhir.org 2026-12-12)."
   },
@@ -4746,6 +4746,296 @@
         }
       ],
       "status": "ACTIVE"
+    },
+    {
+      "code": "71802-3",
+      "display": "Housing status",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "88122-7",
+      "display": "Within the past 12 months we worried whether our food would run out before we got money to buy more",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "88123-5",
+      "display": "Within the past 12 months the food we bought just didn't last and we didn't have money to get more",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "93030-5",
+      "display": "Has lack of transportation kept you from medical appointments, meetings, work, or from getting things needed for daily living",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "96779-4",
+      "display": "Has the electric, gas, oil, or water company threatened to shut off services in your home in past 12 months",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44261-6",
+      "display": "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44250-9",
+      "display": "Little interest or pleasure in doing things in last 2 weeks",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44255-8",
+      "display": "Feeling down, depressed, or hopeless in last 2 weeks",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44259-0",
+      "display": "Trouble falling or staying asleep, or sleeping too much in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44254-1",
+      "display": "Feeling tired or having little energy in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44251-7",
+      "display": "Poor appetite or overeating in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44258-2",
+      "display": "Feeling bad about yourself - or that you are a failure or have let yourself or your family down in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44252-5",
+      "display": "Trouble concentrating on things, such as reading the newspaper or watching television in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44253-3",
+      "display": "Moving or speaking so slowly that other people could have noticed. Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "44260-8",
+      "display": "Thoughts that you would be better off dead, or of hurting yourself in some way in last 2 weeks [Reported.PHQ]",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "89555-7",
+      "display": "How many days per week did you engage in moderate to strenuous physical activity in the last 30 days",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "68516-4",
+      "display": "On those days that you engage in moderate to strenuous exercise, how many minutes, on average, do you exercise",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "89574-8",
+      "display": "Exercise Vital Sign (EVS)",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "69856-3",
+      "display": "Are you deaf, or do you have serious difficulty hearing",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "69857-1",
+      "display": "Are you blind, or do you have serious difficulty seeing, even when wearing glasses",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "69858-9",
+      "display": "Because of a physical, mental, or emotional condition, do you have serious difficulty concentrating, remembering, or making decisions",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "69859-7",
+      "display": "Do you have serious difficulty walking or climbing stairs",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "69860-5",
+      "display": "Do you have difficulty dressing or bathing",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "69861-3",
+      "display": "Because of a physical, mental, or emotional condition, do you have difficulty doing errands alone such as visiting a physician's office or shopping",
+      "short_display": null,
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "82810-3",
+      "display": "Pregnancy status",
+      "short_display": "Pregnancy status",
+      "designation": [
+        {
+          "use": "SHORTNAME",
+          "value": "Pregnancy status"
+        }
+      ],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "86645-9",
+      "display": "Pregnancy intention in the next year - Reported",
+      "short_display": "Pregnancy intention next year Pt Rpted",
+      "designation": [
+        {
+          "use": "SHORTNAME",
+          "value": "Pregnancy intention next year Pt Rpted"
+        }
+      ],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "LA31993-1",
+      "display": "I have a steady place to live",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA31994-9",
+      "display": "I have a place to live today, but I am worried about losing it in the future",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA31995-6",
+      "display": "I do not have a steady place to live (I am temporarily staying with others, in a hotel, in a shelter, living outside on the street, on a beach, in a car, abandoned building, bus or train station, or in a park)",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA28397-0",
+      "display": "Often true",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA6729-3",
+      "display": "Sometimes true",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA28398-8",
+      "display": "Never true",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA33-6",
+      "display": "Yes",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA32-8",
+      "display": "No",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA30133-5",
+      "display": "Yes, it has kept me from medical appointments or from getting my medications",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA30134-3",
+      "display": "Yes, it has kept me from non-medical meetings, appointments, work, or from getting things that I need",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA6568-5",
+      "display": "Not at all",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA6569-3",
+      "display": "Several days",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA6570-1",
+      "display": "More than half the days",
+      "short_display": null,
+      "designation": [],
+      "status": null
+    },
+    {
+      "code": "LA6571-9",
+      "display": "Nearly every day",
+      "short_display": null,
+      "designation": [],
+      "status": null
     }
   ]
 }

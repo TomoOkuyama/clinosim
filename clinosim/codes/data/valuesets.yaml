@@ -84,3 +84,17 @@ groups:
   # A known primary headache disorder (migraine G43, other headache syndromes
   # G44): a headache in such a patient is not a headache of new onset.
   primary_headache_disorder: {space: internal, match: prefix, members: [G43, G44]}
+  # --- Disability questions of the US screening assessments (Issue #4831) ---
+  # The chronic conditions (ICD-10 prefixes) that carry each of the six ACS disability
+  # difficulties, so a patient with one is more likely to answer yes. The lists are a
+  # modelling choice (no published crosswalk from diagnosis to survey answer was read);
+  # they select data only, so none is a patient condition a disease YAML may name.
+  # Depression on the problem list (F32 single episode, F33 recurrent): the patients whose PHQ-9
+  # score follows their recorded severity (Issue #4831).
+  depression: {space: internal, match: prefix, members: [F32, F33], patient_condition: false}
+  disability_hearing: {space: internal, match: prefix, members: [H90, H91], patient_condition: false}
+  disability_vision: {space: internal, match: prefix, members: [H25, H26, H35, H40, H54, E11.3, E10.3], patient_condition: false}
+  disability_cognition: {space: internal, match: prefix, members: [F00, F01, F02, F03, G30, C71, I69], patient_condition: false}
+  disability_mobility: {space: internal, match: prefix, members: [G20, G35, G81, G82, G83, I69, M16, M17, M05, M06, J44, E11.4, I50], patient_condition: false}
+  disability_self_care: {space: internal, match: prefix, members: [F00, F01, F02, F03, G30, G20, I69], patient_condition: false}
+  disability_independent_living: {space: internal, match: prefix, members: [F00, F01, F02, F03, G30, G20, I69, I50], patient_condition: false}

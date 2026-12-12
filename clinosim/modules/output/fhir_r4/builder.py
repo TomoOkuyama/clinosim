@@ -35,6 +35,8 @@ from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_screening_laboratory,
 )
 from clinosim.modules.output.cif_reader import CIFReader
+from clinosim.modules.output.fhir_r4.assessments.pregnancy import _bb_pregnancy_assessments
+from clinosim.modules.output.fhir_r4.assessments.screening import _bb_screening_assessments
 from clinosim.modules.output.fhir_r4.conditions.allergy_intolerance import _bb_allergy_intolerances
 from clinosim.modules.output.fhir_r4.conditions.clinical_impression import _bb_clinical_impressions
 from clinosim.modules.output.fhir_r4.conditions.code_status import _bb_code_status
@@ -656,6 +658,8 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
     _bb_code_status,
     _bb_smoking_status,
     _bb_alcohol_use,
+    _bb_screening_assessments,  # Issue #4831: SDOH, PHQ-9, exercise and disability screening (US Core)
+    _bb_pregnancy_assessments,  # Issue #4831: pregnancy status and intention (US Core)
     _bb_checkup_questionnaire,  # Issue #3163: health-checkup questionnaire answers (JP-eCheckup)
     _bb_blood_type,
     _bb_care_level,
@@ -1194,6 +1198,7 @@ def _dt_fields(resource: dict):
         "effectiveDateTime",
         "issued",
         "authoredOn",
+        "authored",  # QuestionnaireResponse (Issue #4831)
         "occurrenceDateTime",
         "recorded",
         # Condition / AllergyIntolerance / Immunization use `recordedDate`
@@ -1265,6 +1270,7 @@ def _snapshot_ts_iter(resource: dict):
         "effectiveDateTime",
         "issued",
         "authoredOn",
+        "authored",  # QuestionnaireResponse (Issue #4831)
         "occurrenceDateTime",
         "recorded",
         # Symmetric with `_dt_fields` — Condition / AllergyIntolerance /

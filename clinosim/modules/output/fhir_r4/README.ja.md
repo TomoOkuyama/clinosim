@@ -6,7 +6,7 @@
 resource type ごとに 1 NDJSON + `manifest.json`、per-encounter
 Bundle wrapping は行わない)。AD-56 の
 `register_bundle_builder` / `_BUNDLE_BUILDERS` plug-in 面、domain 別
-resource builder (7 臨床 domain subpackage)、共有 FHIR fragment
+resource builder (8 臨床 domain subpackage)、共有 FHIR fragment
 helper (`lib/`)、timestamp / JP-CLINS profile / specimen / bundle
 strip を最終化する post-processing pipeline (`post_process/`) を所有。
 
@@ -21,8 +21,8 @@ strip を最終化する post-processing pipeline (`post_process/`) を所有。
   (`CIFReader` で CIF を read、患者を walk、全 builder を呼び出し、
   post-processing を適用、resource type ごとに NDJSON + manifest を
   書く);`_build_bundle` fan-out;`_fhir_id_is_spec_valid` guard;
-  `_sort_ndjson_by_id_inplace` write 後 sort;7 臨床 domain
-  subpackage (`conditions/`, `demographics/`, `documents/`,
+  `_sort_ndjson_by_id_inplace` write 後 sort;8 臨床 domain
+  subpackage (`assessments/`, `conditions/`, `demographics/`, `documents/`,
   `encounters/`, `labs/`, `medications/`, `procedures/`);共有
   library (`lib/`);post-processing pipeline
   (`post_process/`)。
@@ -69,8 +69,7 @@ helper module はそれぞれ自前の `__all__` を持つ
 
 全 `_bb_*` bundle-builder 関数は同 signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`。default registry
-は 53 builder: 7 domain subpackage に 34 (US 出力のみの Goal / CarePlan builder、
-Issue #4830 を含む)、`lib/inline_bb.py` に 11
+は 55 builder: 8 domain subpackage に 36 (US 出力のみの Goal / CarePlan builder (Issue #4830) と健康状態評価 builder 2 つ (Issue #4831) を含む)、`lib/inline_bb.py` に 11
 (Patient, Coverage, Encounter, Condition, Occupation, vitals,
 MedicationRequest / 退院時 MedicationRequest, MedicationAdministration,
 Procedure, Practitioner)、
@@ -159,6 +158,7 @@ clinosim/modules/output/fhir_r4/
   conditions/                        Condition / AllergyIntolerance / ClinicalImpression / HAI Condition / CodeStatus (custom Observation) / primary_ref
   documents/                         Composition / DocumentReference / DocumentReference (checkup / eCheckup) / imaging_report / referral_orgs / jp_clins/ (文書別 JP-CLINS section builder)
   medications/dispense.py            US Core MedicationDispense pass (pharmacy fills of the take-home prescriptions + patient-reported adherence; US only; see medications/README)
+  assessments/                       US Core 健康状態評価: SDOH / PHQ-9 / 運動 / 障害のスクリーニング (QuestionnaireResponse + Observation) と妊娠状態・妊娠意図 (US のみ。README 参照)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime 正規化 / profile / specimen / strip / populate)
   reference_data/                    FHIR 層 yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py)、evaluation-orders (labs/service_request.py)
@@ -197,6 +197,8 @@ clinosim/modules/output/fhir_r4/
 | Procedure (酸素療法 session) | `procedures/oxygen_therapy.py` |
 | Immunization | `procedures/immunization.py` |
 | MedicationDispense (US only) | `medications/dispense.py` (`build_medication_dispense_resources`, called by `_build_bundle` after the death and snapshot gates, before Provenance; not a `_bb_*` builder) |
+| QuestionnaireResponse + screening Observation (US only) | `assessments/screening.py` (`_bb_screening_assessments`) |
+| Observation (pregnancy status / intent, US only) | `assessments/pregnancy.py` (`_bb_pregnancy_assessments`) |
 | Provenance (US only) | `provenance/builder.py` (`build_provenance_resources`, called by `_build_bundle` after the death and snapshot gates; not a `_bb_*` builder) |
 | Device + DeviceUseStatement | `procedures/device.py` |
 | Observation (nursing flowsheet) | `procedures/nursing.py` |

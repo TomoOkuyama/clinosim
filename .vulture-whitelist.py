@@ -1213,3 +1213,8 @@ gender_identity  # unused variable
 tribal_affiliation  # unused variable
 _.institution_code  # facility_identity model field (validated yaml key, read by key, Issue #4832)
 _.npi  # facility_identity model field (validated yaml key, read by key, Issue #4832)
+# ----- clinosim/modules/output/fhir_r4/assessments/data.py (Pydantic, Issue #4831) -----
+# `basis` fields are checked against metadata.sources by load_assessments through getattr.
+_.rate_basis
+_.age_factor_basis
+_.status_basis

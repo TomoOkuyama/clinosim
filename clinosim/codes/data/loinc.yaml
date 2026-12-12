@@ -1393,3 +1393,126 @@ codes:
   11572-5:
     en: Rheumatoid factor [Units/volume] in Serum or Plasma
     ja: リウマトイド因子
+
+  # === Issue #4831: US Core screening assessments (SDOH, depression, exercise, disability) and pregnancy ===
+  # Every code and answer code read on tx.fhir.org ($lookup, LOINC 2.83) 2026-12-12.
+  71802-3:
+    en: "Housing status"
+    ja: 住居の状況
+  88122-7:
+    en: "Within the past 12 months we worried whether our food would run out before we got money to buy more"
+    ja: 過去12か月間、お金を得て食料を買う前に食料がなくなるのではないかと心配した
+  88123-5:
+    en: "Within the past 12 months the food we bought just didn't last and we didn't have money to get more"
+    ja: 過去12か月間、買った食料が足りなくなり、買い足すお金がなかった
+  93030-5:
+    en: "Has lack of transportation kept you from medical appointments, meetings, work, or from getting things needed for daily living"
+    ja: 交通手段がないために、通院、会合、仕事、日常生活に必要なものの入手ができなかったことがありますか
+  96779-4:
+    en: "Has the electric, gas, oil, or water company threatened to shut off services in your home in past 12 months"
+    ja: 過去12か月間に、電気・ガス・石油・水道の会社から自宅の供給停止を警告されたことがありますか
+  44261-6:
+    en: "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]"
+    ja: 患者健康質問票9項目 (PHQ-9) 合計点 [報告]
+  44250-9:
+    en: "Little interest or pleasure in doing things in last 2 weeks"
+    ja: 過去2週間の物事への興味や楽しみの低下
+  44255-8:
+    en: "Feeling down, depressed, or hopeless in last 2 weeks"
+    ja: 過去2週間の気分の落ち込み、憂うつ、絶望感
+  44259-0:
+    en: "Trouble falling or staying asleep, or sleeping too much in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の寝つきの悪さ、中途覚醒、または寝すぎ [報告.PHQ]
+  44254-1:
+    en: "Feeling tired or having little energy in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の疲れやすさ、気力の低下 [報告.PHQ]
+  44251-7:
+    en: "Poor appetite or overeating in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の食欲不振または食べすぎ [報告.PHQ]
+  44258-2:
+    en: "Feeling bad about yourself - or that you are a failure or have let yourself or your family down in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の自分は失敗者だ、自分や家族に申し訳ないという気持ち [報告.PHQ]
+  44252-5:
+    en: "Trouble concentrating on things, such as reading the newspaper or watching television in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の新聞やテレビなどへの集中困難 [報告.PHQ]
+  44253-3:
+    en: "Moving or speaking so slowly that other people could have noticed. Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の動作や話し方が遅くなった、またはそわそわして落ち着かない [報告.PHQ]
+  44260-8:
+    en: "Thoughts that you would be better off dead, or of hurting yourself in some way in last 2 weeks [Reported.PHQ]"
+    ja: 過去2週間の死んだ方がましだ、自分を傷つけようという考え [報告.PHQ]
+  89555-7:
+    en: "How many days per week did you engage in moderate to strenuous physical activity in the last 30 days"
+    ja: 過去30日間に、週に何日、中等度から強度の身体活動をしましたか
+  68516-4:
+    en: "On those days that you engage in moderate to strenuous exercise, how many minutes, on average, do you exercise"
+    ja: 中等度から強度の運動をした日は、平均して1日何分運動しますか
+  89574-8:
+    en: "Exercise Vital Sign (EVS)"
+    ja: 運動バイタルサイン (EVS)
+  69856-3:
+    en: "Are you deaf, or do you have serious difficulty hearing"
+    ja: 耳が聞こえない、または聞こえにくくて重い困難がありますか
+  69857-1:
+    en: "Are you blind, or do you have serious difficulty seeing, even when wearing glasses"
+    ja: 目が見えない、または眼鏡をかけても見えにくくて重い困難がありますか
+  69858-9:
+    en: "Because of a physical, mental, or emotional condition, do you have serious difficulty concentrating, remembering, or making decisions"
+    ja: 身体的・精神的・感情的な状態のために、集中、記憶、判断に重い困難がありますか
+  69859-7:
+    en: "Do you have serious difficulty walking or climbing stairs"
+    ja: 歩行や階段の昇りに重い困難がありますか
+  69860-5:
+    en: "Do you have difficulty dressing or bathing"
+    ja: 着替えや入浴に困難がありますか
+  69861-3:
+    en: "Because of a physical, mental, or emotional condition, do you have difficulty doing errands alone such as visiting a physician's office or shopping"
+    ja: 身体的・精神的・感情的な状態のために、診察や買い物など一人での用事に困難がありますか
+  82810-3:
+    en: "Pregnancy status"
+    ja: 妊娠状態
+  86645-9:
+    en: "Pregnancy intention in the next year - Reported"
+    ja: 今後1年間の妊娠の希望 - 報告
+  LA31993-1:
+    en: "I have a steady place to live"
+    ja: 安定した住まいがある
+  LA31994-9:
+    en: "I have a place to live today, but I am worried about losing it in the future"
+    ja: 今は住まいがあるが、将来失うことが心配だ
+  LA31995-6:
+    en: "I do not have a steady place to live (I am temporarily staying with others, in a hotel, in a shelter, living outside on the street, on a beach, in a car, abandoned building, bus or train station, or in a park)"
+    ja: 安定した住まいがない (一時的に他人宅・ホテル・シェルターに滞在、路上・車・空き家・駅・公園で生活など)
+  LA28397-0:
+    en: "Often true"
+    ja: よくあてはまる
+  LA6729-3:
+    en: "Sometimes true"
+    ja: ときどきあてはまる
+  LA28398-8:
+    en: "Never true"
+    ja: あてはまらない
+  LA33-6:
+    en: "Yes"
+    ja: はい
+  LA32-8:
+    en: "No"
+    ja: いいえ
+  LA30133-5:
+    en: "Yes, it has kept me from medical appointments or from getting my medications"
+    ja: はい、通院や薬の入手ができなかった
+  LA30134-3:
+    en: "Yes, it has kept me from non-medical meetings, appointments, work, or from getting things that I need"
+    ja: はい、通院以外の会合・用事・仕事・必要なものの入手ができなかった
+  LA6568-5:
+    en: "Not at all"
+    ja: まったくない
+  LA6569-3:
+    en: "Several days"
+    ja: 数日
+  LA6570-1:
+    en: "More than half the days"
+    ja: 半分以上の日
+  LA6571-9:
+    en: "Nearly every day"
+    ja: ほとんど毎日
