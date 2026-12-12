@@ -2,7 +2,7 @@
 
 `us-100`、`us-1000`、`jp-100`、`jp-1000` の 4 つの名前付きプリセットのデータシートです。データシートの流れに沿って、動機、構成、収集過程、前処理、用途、既知の限界、配布、保守の順に書いています。4 つの[データセットカード](datasets.ja.md)が共有し、各カードはそのプリセット固有の事柄を足します。安全な使い方は[データを使うときの手引き](using-the-data.ja.md)、何に対して確認されているかは[検証と限界](validation-and-limitations.ja.md)を読んでください。
 
-以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット `1f738008`) で `clinosim dataset build` を使って 4 つのプリセットを作ったビルドと、v0.7.5 のリリース成果物から取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わるので、リリースごとに専用の tarball が公開されます。使うバージョンで数え直してください。各 tarball には、そのための `summary/cohort-summary.json` が入っています。
+以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット `1f738008`。`us-100` と `jp-100` の列と `us-100` のファイル一覧はコミット `cd285a257` で数え直しました) で `clinosim dataset build` を使って 4 つのプリセットを作ったビルドと、v0.7.5 のリリース成果物から取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わるので、リリースごとに専用の tarball が公開されます。使うバージョンで数え直してください。各 tarball には、そのための `summary/cohort-summary.json` が入っています。
 
 ## 動機
 
@@ -18,12 +18,13 @@
 us-100/
 ├── cif/                      hospital.json, metadata.json, structural/patients/*.json,
 │                             narratives/{current_version.txt, template/}
-├── fhir_r4/                  manifest.json、_generator_metadata.json と 27 個の NDJSON:
-│                             AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition,
-│                             Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference,
-│                             Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization,
-│                             Location, MedicationAdministration, MedicationRequest, Observation,
-│                             Organization, Patient, Practitioner, PractitionerRole, Procedure,
+├── fhir_r4/                  manifest.json、_generator_metadata.json と 31 個の NDJSON:
+│                             AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition,
+│                             Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport,
+│                             DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal,
+│                             ImagingStudy, Immunization, Location, MedicationAdministration,
+│                             MedicationDispense, MedicationRequest, Observation, Organization,
+│                             Patient, Practitioner, PractitionerRole, Procedure, Provenance,
 │                             RelatedPerson, ServiceRequest, Specimen
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
@@ -31,7 +32,7 @@ us-100/
 └── simulator.log
 ```
 
-`jp-100`、`jp-1000`、`us-1000` も同じ構成です。`MedicationStatement.ndjson` は、コホートにそのリソースがあるときだけ現れます (2 つの 1000 人ビルドにはあります)。NDJSON の組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。
+`jp-100`、`jp-1000`、`us-1000` も同じ構成です。ただし JP のプリセットには `CarePlan`、`Goal`、`MedicationDispense`、`Provenance` のファイルがありません (US のビルドは書き出します。`jp-100` の確認では JP のビルドは書き出しませんでした)。`MedicationStatement.ndjson` は、コホートにそのリソースがあるときだけ現れます (2 つの 1000 人ビルドにはあります)。NDJSON の組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。
 
 **インスタンスはいくつか。** プリセット名は人口 (サンプルされる診療圏の大きさ) を表します。出力に入るのは期間内に 1 件でもレコードがある人だけなので、患者数はそれより少なくなります。
 
@@ -45,8 +46,8 @@ us-100/
 | 死亡 (全体、院内) | 0、0 | 0、0 | 4、3 | 7、2 |
 | FHIR `Patient` | 58 | 47 | 680 | 590 |
 | FHIR `Encounter` | 121 | 93 | 2,580 | 2,290 |
-| FHIR `Condition` | 191 | 163 | 2,090 | 2,152 |
-| FHIR `Observation` | 1,880 | 2,464 | 40,920 | 62,963 |
+| FHIR `Condition` | 191 | 160 | 2,090 | 2,152 |
+| FHIR `Observation` | 1,941 | 2,464 | 40,920 | 62,963 |
 | FHIR `MedicationRequest` | 309 | 255 | 5,778 | 5,776 |
 | FHIR `DiagnosticReport` | 234 | 321 | 6,677 | 8,408 |
 | narrative 文書 (テンプレート) | 158 (英語) | 203 (日本語) | 3,473 (英語) | 4,847 (日本語) |

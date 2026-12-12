@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (commit `1f738008`), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds `summary/cohort-summary.json` for that purpose.
+The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (commit `1f738008`; the `us-100` and `jp-100` columns and the `us-100` file list were re-counted at commit `cd285a257`), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -18,12 +18,13 @@ The figures below come from builds of the four presets made with `clinosim datas
 us-100/
 ├── cif/                      hospital.json, metadata.json, structural/patients/*.json,
 │                             narratives/{current_version.txt, template/}
-├── fhir_r4/                  manifest.json, _generator_metadata.json and 27 NDJSON files:
-│                             AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition,
-│                             Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference,
-│                             Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization,
-│                             Location, MedicationAdministration, MedicationRequest, Observation,
-│                             Organization, Patient, Practitioner, PractitionerRole, Procedure,
+├── fhir_r4/                  manifest.json, _generator_metadata.json and 31 NDJSON files:
+│                             AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition,
+│                             Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport,
+│                             DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal,
+│                             ImagingStudy, Immunization, Location, MedicationAdministration,
+│                             MedicationDispense, MedicationRequest, Observation, Organization,
+│                             Patient, Practitioner, PractitionerRole, Procedure, Provenance,
 │                             RelatedPerson, ServiceRequest, Specimen
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
@@ -31,7 +32,7 @@ us-100/
 └── simulator.log
 ```
 
-`jp-100`, `jp-1000` and `us-1000` have the same layout. `MedicationStatement.ndjson` appears when the cohort contains such a resource (the two 1000-patient builds do); the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.
+`jp-100`, `jp-1000` and `us-1000` have the same layout, except that the JP presets have no `CarePlan`, `Goal`, `MedicationDispense` or `Provenance` file (the US build writes them; the JP build did not in the `jp-100` check). `MedicationStatement.ndjson` appears when the cohort contains such a resource (the two 1000-patient builds do); the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.
 
 **How many instances are there?** The preset names state the population (the size of the sampled catchment). The output holds the persons with at least one record in the window, so the patient counts are lower:
 
@@ -45,8 +46,8 @@ us-100/
 | Deaths (all; in hospital) | 0; 0 | 0; 0 | 4; 3 | 7; 2 |
 | FHIR `Patient` | 58 | 47 | 680 | 590 |
 | FHIR `Encounter` | 121 | 93 | 2,580 | 2,290 |
-| FHIR `Condition` | 191 | 163 | 2,090 | 2,152 |
-| FHIR `Observation` | 1,880 | 2,464 | 40,920 | 62,963 |
+| FHIR `Condition` | 191 | 160 | 2,090 | 2,152 |
+| FHIR `Observation` | 1,941 | 2,464 | 40,920 | 62,963 |
 | FHIR `MedicationRequest` | 309 | 255 | 5,778 | 5,776 |
 | FHIR `DiagnosticReport` | 234 | 321 | 6,677 | 8,408 |
 | Narrative documents (template) | 158 (en) | 203 (ja) | 3,473 (en) | 4,847 (ja) |
