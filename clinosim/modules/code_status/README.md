@@ -143,6 +143,7 @@ Registered in
 |---|---|---|
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | Writes `code_status.csv` from `record["code_status"]`. |
 | FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/conditions/code_status.py`](../output/fhir_r4/conditions/code_status.py) (`_bb_code_status`) | Survey-category `Observation` with opaque id `codestatus-<hash>` derived from the encounter id (kept as an identifier), `code` = observable 304251008, `valueCodeableConcept` = tier SNOMED, `effectiveDateTime` = admission datetime. JP encounters additionally carry `meta.profile = JP_Observation_Common`. |
+| US advance directives (Issue #4834) | [`clinosim/modules/output/fhir_r4/conditions/advance_directive.py`](../output/fhir_r4/conditions/advance_directive.py) | Reads `record["code_status"]` (and `airway_declined`, `deceased`) of every record of a patient, so the patient's POLST / do-not-resuscitate order and treatment preference say what the stay's code status says; see the conditions README. FHIR-only: no CIF change. |
 | Enricher registry | [`clinosim/simulator/enrichers.py:267`](../../simulator/enrichers.py) | POST_RECORDS registration. |
 
 ## Testing

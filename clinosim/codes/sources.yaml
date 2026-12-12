@@ -167,6 +167,7 @@ sources:
       (spec section 10).
     registry:
       - {file: fhir-profiles-us-core.yaml}
+      - {file: us-core-category.yaml}
     packages:
       - id: hl7.fhir.us.core
         version: 9.0.0

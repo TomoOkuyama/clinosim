@@ -1,0 +1,191 @@
+# Advance directives, portable medical orders and care preferences of US patients.
+#
+# What it is: how likely a patient is to have an advance directive (a living will or
+#   a health care power of attorney), a portable medical order such as a POLST form
+#   (a signed doctor's order that follows the patient between care settings), or a
+#   written care preference, and the short generated texts of those documents.
+# Affects: the US FHIR output only (US Core 9.0.0): the advance-directive
+#   DocumentReference, the "advance directive completed" Observation, the treatment
+#   intervention preference and care experience preference Observations, and the
+#   portable-medical-order ServiceRequest. JP output and the CIF are not affected.
+# Read by: clinosim/modules/output/fhir_r4/conditions/advance_directive.py (loader,
+#   checked against typed models), then conditions/advance_directive_resources.py.
+# How to edit: change a probability in place and keep it between 0 and 1. A number
+#   taken from a source names that source in the comment above it (an id of
+#   `metadata.sources`); a number that is only a choice of this simulator says
+#   "modelling choice". Age bands are closed ("18-44") and must cover every age
+#   from the first band's start to 120 without gaps. Edit the text in place (do not
+#   load and re-dump the file: that drops these comments). A `{name}` in a text is
+#   replaced at output time; use only the names already used in that text.
+# Units: probabilities and shares are fractions from 0 to 1; ages are in years;
+#   `lookback_days` is in days.
+# Source: the pages listed in `metadata.sources` below (ScienceDaily summaries of Yadav 2017 and of a 2016 California study, and the Zive 2019 paper read on PMC); everything else is a
+#   modelling choice of this simulator.
+# Terms: Advance directive = a document in which a person states in advance the care
+#   they want or do not want, or names someone to decide for them. Living will = an
+#   advance directive about treatment. Health care power of attorney (HCPOA) = an
+#   advance directive that names the person (the agent) who decides when the patient
+#   cannot. POLST (physician orders for life-sustaining treatment) = a portable
+#   medical order for seriously ill or frail patients, signed by a clinician.
+#   DNR = do not resuscitate (no cardiopulmonary resuscitation, CPR, if the heart or
+#   breathing stops). DNI = do not intubate (no breathing tube). Code status = the
+#   resuscitation status recorded in the hospital stay. More: docs/reference/glossary.md.
+metadata:
+  kind: reference
+  name: Advance directives and care preferences
+  description: Rates and generated texts of the US advance directive, portable medical order and care preference resources.
+  sources:
+    - id: yadav-2017-sciencedaily
+      kind: other
+      title: "ScienceDaily, 'Two out of three U.S. adults have not completed an advance directive' (5 July 2017), a news summary of Yadav KN et al., Health Affairs 36(7):1244-1251 (the paper itself was not read). As read on that page: 63 % had not completed any advance directive, so about 37 % had; 45.6 % of adults aged 65 and older against 31.6 % of younger adults; 38.2 % of chronically ill patients against 32.7 % of healthy adults; 29.3 % a living will with specific wishes; 33.4 % a designated health care power of attorney; systematic review of 150 studies from 2011 to 2016 covering more than 795,000 people. The pooled 36.7 % and the 38.2 % / 32.7 % pair were also read on the University of Pennsylvania PAIR page, https://pair.upenn.edu/publication/approximately-one-in-three-us-adults-completes-any-type-of-advance-directive-for-end-of-life-care/"
+      version: "2017"
+      read_on: 2026-12-12
+      url: https://www.sciencedaily.com/releases/2017/07/170705184048.htm
+    - id: zive-2019-oregon-polst
+      kind: paper
+      title: "Zive DM et al., Changes over time in the Oregon Physician Orders for Life-Sustaining Treatment registry: a study of two decedent cohorts, J Palliat Med 2019 (registered POLST at death in the 2015-2016 decedent cohort: 45.3 % overall; by age 19-44 17.0 %, 45-64 28.1 %, 65-74 38.6 %, 75-84 48.7 %, 85-94 57.4 %, 95 and older 59.4 %; of registered forms 87.1 % ask for no CPR and 12.8 % ask to attempt CPR; scope of treatment comfort measures only 51.6 %, limited 36.5 %, full 11.3 %). Oregon has the longest-running POLST registry, so its rates are an upper bound for the US"
+      version: "2019"
+      read_on: 2026-12-12
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6531902/
+    - id: sciencedaily-2016-ca-nursing-home-polst
+      kind: other
+      title: "ScienceDaily, 'Nearly half of California nursing home residents complete end-of-life care orders' (13 July 2016), a news summary of a study of POLST use in California nursing homes reported in J Gen Intern Med 2016 (the paper itself was not read). As read on that page: POLST completion rose from 33 % to 49 % of residents during 2011; 13 % of forms were unsigned. It shows that a POLST is common but not universal among frail, seriously ill residents"
+      version: "2016"
+      read_on: 2026-12-12
+      url: https://www.sciencedaily.com/releases/2016/07/160713101629.htm
+
+# The general advance directive: a living will, a health care power of attorney or
+# both, written by the patient before the first contact with this hospital. Only
+# adults have one.
+general_directive:
+  adult_min_age: 18
+  # Share of adults of each age band who have any advance directive. Source: the
+  # sourced anchors are 31.6 % for adults under 65 and 45.6 % for those 65 and older
+  # (yadav-2017-sciencedaily); the split into four bands is a modelling choice
+  # chosen so that, over a typical US adult age mix (half of the under-65 adults
+  # in each of the two younger bands; about 70 % of the 65-and-older adults aged
+  # 65-79), each anchor is reproduced to within one percentage point.
+  completion_by_age:
+    "18-44": 0.24
+    "45-64": 0.39
+    "65-79": 0.43
+    "80-120": 0.52
+  # Chronic illness (the patient has at least one chronic condition) raises the
+  # chance, health lowers it. Derived from yadav-2017-sciencedaily as the group
+  # rate over the pooled rate: 38.2 / 36.7 for the ill and 32.7 / 36.7 for the
+  # healthy, so the pooled rate of the age bands is kept.
+  illness_multiplier:
+    ill: 1.041
+    healthy: 0.891
+  # Which kinds a patient with an advance directive has. Source: yadav-2017-sciencedaily
+  # (29.3 % living will and 33.4 % health care power of attorney, out of 36.7 % with
+  # any directive: 0.80 and 0.91). A patient who draws neither gets a general
+  # "advance directive" document. The two draws are independent (modelling choice).
+  living_will_share: 0.80
+  hcpoa_share: 0.91
+  # The document is dated this many days before the patient's first contact with the
+  # hospital: a value drawn uniformly between the two numbers, but never before the
+  # patient's 18th birthday. Modelling choice of this simulator.
+  lookback_days: [30, 3650]
+
+# The portable medical order (POLST) and the do-not-resuscitate order.
+portable_order:
+  # A patient whose code status in a hospital stay is not "for resuscitation" always
+  # has an order document that agrees with it. It is a POLST form with this
+  # probability and a hospital do-not-resuscitate order otherwise. Modelling choice,
+  # set near the Oregon registered-POLST rate of decedents (zive-2019-oregon-polst,
+  # 45.3 %) because these patients are seriously ill.
+  polst_share_of_not_for_resuscitation: 0.45
+  # A patient who died in hospital but whose code status was "for resuscitation" can
+  # still have a POLST that asks to attempt CPR. The probability is the Oregon rate of
+  # decedents with a registered POLST by age (zive-2019-oregon-polst, 2015-2016)
+  # times the share of registered forms that ask to attempt CPR (12.8 %).
+  attempt_cpr_share_of_polst: 0.128
+  decedent_polst_by_age:
+    "0-18": 0.067
+    "19-44": 0.170
+    "45-64": 0.281
+    "65-74": 0.386
+    "75-84": 0.487
+    "85-94": 0.574
+    "95-120": 0.594
+
+# Written care preferences of the patient (the care experience preference): what
+# makes the care bearable, such as spiritual care or family at the bedside.
+care_experience:
+  # Share of patients with any advance directive document who also have a recorded
+  # care experience preference, and the same for patients whose code status is not
+  # "for resuscitation". Modelling choice of this simulator; no source gives a rate.
+  share_with_directive: 0.30
+  share_not_for_resuscitation: 0.40
+  # One of these is recorded, picked by the patient identity. They say nothing about
+  # resuscitation, so they agree with every code status.
+  phrases:
+    - "I would like a chaplain or spiritual care visit if I become seriously ill."
+    - "I want my family to be able to stay with me, including outside visiting hours."
+    - "Please keep me comfortable and treat pain early; I would rather be drowsy than in pain."
+    - "I prefer to be told the plain facts about my condition, together with my family."
+    - "If I can choose, I would like to spend my last days at home."
+    - "Soft music and low light help me rest; please keep night-time disturbances to a minimum."
+
+# The generated texts. They are short sample documents for the simulated patient,
+# not copies of any real form.
+texts:
+  # The three kinds of general advance directive. The living-will wording agrees
+  # with every code status because it only speaks about what to do if recovery is
+  # not expected.
+  living_will: >-
+    Living will (generated sample text). I, {patient}, want treatment aimed at recovery while
+    I can reasonably be expected to recover. If I have a terminal condition or am permanently
+    unconscious, I do not want treatment that only prolongs dying; I want comfort and pain
+    relief. Signed {date}.
+  hcpoa: >-
+    Health care power of attorney (generated sample text). I, {patient}, name {agent} to make
+    health care decisions for me if I cannot make them myself. Signed {date}.
+  general: >-
+    Advance directive (generated sample text). I, {patient}, name {agent} to make health care
+    decisions for me if I cannot make them myself. If I have a terminal condition or am
+    permanently unconscious, I do not want treatment that only prolongs dying; I want comfort
+    and pain relief. Signed {date}.
+  # The order documents, by the patient's stance (see `stances`).
+  polst:
+    full_code: >-
+      Portable medical order (POLST, generated sample text) for {patient}. Section A: attempt
+      resuscitation (CPR). Section B: full treatment, including intubation and intensive
+      care. Signed {date}.
+    dnr: >-
+      Portable medical order (POLST, generated sample text) for {patient}. Section A: do not
+      attempt resuscitation (DNR). Section B: selective treatment; treat medical conditions,
+      a time-limited trial of ventilation is acceptable. Signed {date}.
+    dnr_dni: >-
+      Portable medical order (POLST, generated sample text) for {patient}. Section A: do not
+      attempt resuscitation (DNR). Section B: comfort-focused treatment; do not intubate;
+      transfer to hospital only if comfort cannot be provided where the patient is. Signed {date}.
+  dnr_order:
+    dnr: >-
+      Do-not-resuscitate order (generated sample text) for {patient}. No cardiopulmonary
+      resuscitation if the heart or breathing stops. All other treatment continues as
+      indicated. Written {date}.
+    dnr_dni: >-
+      Do-not-resuscitate order (generated sample text) for {patient}. No cardiopulmonary
+      resuscitation and no intubation if the heart or breathing stops. Other treatment
+      continues as indicated, with the focus on comfort. Written {date}.
+  # The treatment intervention preference as the patient states it, by stance.
+  treatment_preference:
+    full_code: "I want everything done to keep me alive, including resuscitation and a breathing machine if I need it."
+    dnr: "If my heart or breathing stops, I do not want resuscitation. I want other treatment for my illness, and a time-limited trial of a breathing machine is acceptable."
+    dnr_dni: "If my heart or breathing stops, I do not want resuscitation or a breathing tube. I want treatment that keeps me comfortable."
+    living_will: "I want treatment aimed at recovery while I can recover. If I am terminally ill or permanently unconscious, I do not want treatment that only prolongs dying."
+
+# The stance of a patient with an order document, from the code status of the stay
+# (clinosim/modules/code_status). `full_code`: the code status is "for resuscitation".
+# `dnr`: "not for resuscitation". `dnr_dni`: not for resuscitation and the patient
+# declined intubation in the stay (the CIF flag `airway_declined`). Each stance names
+# the LOINC answer code of the CPR order of the portable-medical-order ServiceRequest.
+stances:
+  full_code:
+    cpr_order_loinc_answer: LA33470-8
+  dnr:
+    cpr_order_loinc_answer: LA33471-6
+  dnr_dni:
+    cpr_order_loinc_answer: LA33471-6

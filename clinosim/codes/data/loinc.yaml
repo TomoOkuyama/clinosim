@@ -1516,3 +1516,45 @@ codes:
   LA6571-9:
     en: "Nearly every day"
     ja: ほとんど毎日
+  # === US Core 9.0.0 advance directives and care preferences ===
+  # Displays are the LOINC 2.83 designations returned by tx.fhir.org $lookup on 2026-12-12.
+  # The first six are members of the ADI DocumentReference type value set
+  # (VSAC 2.16.840.1.113762.1.4.1115.41); 42348-3 and 93037-0 are also members of the
+  # ADI category value set (2.16.840.1.113883.11.20.9.69.4).
+  42348-3:
+    en: Advance Healthcare Directives
+    ja: 事前指示
+  86533-7:
+    en: Patient Living Will
+    ja: リビングウィル
+  64298-3:
+    en: Power of Attorney
+    ja: 医療代理人指定
+  92664-2:
+    en: Power of Attorney and Living Will
+    ja: 医療代理人指定とリビングウィル
+  84095-9:
+    en: Do Not Resuscitate
+    ja: 蘇生処置拒否 (DNR)
+  93037-0:
+    en: Portable Medical Order Form
+    ja: 携帯用医療指示書
+  45473-6:
+    en: Advance healthcare directive completed
+    ja: 事前指示の作成済み
+  75773-2:
+    en: Goals, preferences, and priorities for medical treatment Narrative - Reported
+    ja: 治療に関する目標・意向・優先事項
+  95541-9:
+    en: Care experience preference
+    ja: ケア体験の意向
+  # Portable medical order ServiceRequest: the category and the CPR order answers.
+  100822-6:
+    en: Cardiopulmonary resuscitation orders
+    ja: 心肺蘇生の指示
+  LA33470-8:
+    en: Yes CPR
+    ja: CPR を行う
+  LA33471-6:
+    en: "No CPR: Do Not Attempt Resuscitation."
+    ja: CPR を行わない (蘇生を試みない)

@@ -165,6 +165,8 @@ clinosim/modules/output/fhir_r4/conditions/
   primary_ref.py                 primary_condition_ref + is_chronic_primary + _icd_base + opaque Condition id helper (canonical resolver)
   care_goals.py                  慢性疾患の治療目標ルール (../reference_data/care-goals.yaml の型付き reader) + 目標の判定
   goal.py                        _bb_goals (US Core Goal) + chronic_problems (record の problem-list Condition)
+  advance_directive.py           患者の事前指示・携帯用医療指示・意向の有無 (../reference_data/advance-directives.yaml の型付き reader、事実、plan)
+  advance_directive_resources.py _bb_advance_directives + _bb_portable_medical_orders (US Core ADI DocumentReference、ADI / 意向 Observation、PMO ServiceRequest)
 ```
 
 ## Goal と CarePlan (US Core 9.0.0, Issue #4830)
@@ -205,6 +207,55 @@ clinosim/modules/output/fhir_r4/conditions/
 既知の単純化: Goal は `active` のまま (`achievementStatus` なし。患者の全 record をまたぐ最新値が必要
 になる)。SDOH 目標は出さない (CIF に SDOH の needs / goal がない)。脂質ガイドラインの 10 年リスク層は
 計算せず、最も緩い層を使い、臨床的 ASCVD を超高リスクの代わりにする。
+
+## 事前指示・治療の意向・携帯用医療指示 (US Core 9.0.0, Issue #4834)
+
+`advance_directive.py` が患者ごとに事前指示関連のリソースの有無と内容を決め、`advance_directive_resources.py`
+が FHIR に直す (`_bb_advance_directives`、`_bb_portable_medical_orders`)。US 出力のみ (国プロファイルが
+`us_core` を使うときだけ出力し、それ以外は何も返さない)。FHIR のみで CIF は変わらない。確率と生成文は
+[`../reference_data/advance-directives.yaml`](../reference_data/advance-directives.yaml) にある
+(型付き reader は `advance_directive.py`、出典は `metadata.sources`)。
+
+出力するもの (US Core 9.0.0 のプロファイル):
+
+| リソース | プロファイル | 内容 |
+|---|---|---|
+| `DocumentReference` | `us-core-adi-documentreference` | 初回受診前に本人が書いた リビングウィル (LOINC 86533-7)・医療代理人指定 (64298-3)・両方 (92664-2)・一般の事前指示 (42348-3)、入院中に主治医が書いた POLST (93037-0、携帯用医療指示) または DNR 指示 (84095-9)。添付は生成した短い平文 (base64) |
+| `Observation` | `us-core-observation-adi-documentation` | LOINC 45473-6「事前指示の作成済み」。文書があれば SNOMED Yes (373066001) と文書への `workflow-supportingInfo`、入院歴のある成人で文書がなければ No (373067005) |
+| `Observation` | `us-core-treatment-intervention-preference` | LOINC 75773-2。指示文書 (またはリビングウィル) の方針を述べる `valueString` と、その文書を指す `derivedFrom` |
+| `Observation` | `us-core-care-experience-preference` | LOINC 95541-9。蘇生には触れない YAML の一文 |
+| `ServiceRequest` | `us-core-servicerequest` | その入院のための携帯用医療指示 (`intent` directive、カテゴリ PMO と LOINC 100822-6、コード LA33471-6「CPR なし」または LA33470-8「CPR あり」、`reasonReference` は指示文書) |
+
+五つの軸での設計判断:
+
+- **データ品質。** コードは tx.fhir.org で確認した (LOINC / SNOMED CT の `$lookup`、プロファイルの binding の値セットの `$expand`)。文書は
+  生成した短文で、実在の書式の複写ではない。出典付きの数値は実際に読んだ論文を `metadata.sources` に挙げ、それ以外は
+  モデル化上の選択と明記した。HL7 validator 7.0.9 (`-ig hl7.fhir.us.core#9.0.0 -locale en-US`) は下記コホートの
+  全リソースでエラー 0 (`dom-6` のみ)。
+- **臨床整合。** 指示文書は患者の入院の蘇生方針 (`modules/code_status`) に従う。「蘇生を行わない」入院のある患者には、
+  必ず POLST (確率 0.45、Oregon の登録率に近いモデル化上の選択) か DNR 指示があり、方針は `dnr`、入院中に挿管を断った
+  (`airway_declined`) 患者は `dnr_dni`。すべての入院が「蘇生を行う」の患者は、院内で死亡した場合のみ POLST を持ちうる
+  (年齢別の Oregon 死亡者の登録率に、POLST の 12.8 % が CPR 実施を求める割合を掛ける)。内容は「CPR を行う」。治療の意向は
+  方針を繰り返し、リビングウィルはどの蘇生方針とも矛盾しない文言にした。患者の文書が入院の蘇生方針と矛盾する例は
+  コホートで 0 件。
+- **時間整合。** 本人の文書は初回受診の 30 日〜10 年前で、18 歳の誕生日より前にはならない。指示は属する入院の入院時刻、
+  ADI の Observation は初回受診と最新の文書のうち遅い方。スナップショットや死亡より後の日付はない。
+- **モジュール責務。** 事実は出力ごとに患者の全 record から 1 回集める (`directive_facts_by_patient`。どの record
+  でも同じ患者単位のリソースを作り、出力には 1 件だけ残る)。決定は事実の純関数、builder は直列化のみ。
+- **統計整合。** 確率はすべて患者 ID の `sha_*` 抽選 (シミュレーションの乱数列は消費しない)。一般の事前指示を持つ成人は
+  18-44 歳 24 %、45-64 歳 39 %、65-79 歳 43 %、80 歳以上 52 % (出典のある 2 つの基準値 65 歳未満 31.6 %・65 歳以上
+  45.6 % (Yadav 2017。論文ではなく ScienceDaily の要約記事を読んだ) をモデル化上の選択で分割)。慢性疾患ありは 1.041 倍、なしは 0.891 倍 (38.2 / 36.7 と 32.7 / 36.7)。
+  指示のある人のうちリビングウィル 80 %、医療代理人指定 91 %。
+- **実測** (US `-p 2500 -s 301`、2026 年 1〜6 月: 1,738 人、成人 1,481 人): 事前指示の DocumentReference 572 件
+  (リビングウィルと医療代理人指定 405、医療代理人指定 103、リビングウィル 46、一般の事前指示 10、DNR 指示 7、POLST 1)、
+  ADI の Observation 586 件 (Yes 568、No 18)、治療の意向 466 件、ケア体験の意向 178 件、携帯用医療指示の ServiceRequest 8 件。
+  一般の事前指示を持つ成人は 65 歳未満 35.6 % (出典 31.6 %)、65 歳以上 44.6 % (出典 45.6 %)、全体 38.1 % (出典 36.7 %)、
+  年齢帯別 30.2 / 39.8 / 43.5 / 47.2 %、慢性疾患あり 38.5 % に対しなし 32.0 % (出典 38.2 / 32.7 %)。事前指示のうち 80 % がリビング
+  ウィル、90 % が医療代理人指定を含む。指示文書 8 件はすべて入院の蘇生方針と一致 (矛盾 0、未解決参照 0、スナップショット後の
+  日付 0)。`-p 300 -s 300` では DocumentReference 54、Observation 111、ServiceRequest 1。指示文書を持つ患者は少数 (コホートの
+  蘇生方針の入院は 46 件) なので、一致は単体テストで数千人の生成患者に対して確認している。
+既知の単純化: CIF は蘇生方針の SNOMED コードしか持たないため、コンフォートケアの入院は `dnr_dni` か `dnr` の方針になる。
+他施設の文書の Consent や Provenance は出力しない。添付は PDF ではなく平文。
 
 ## テスト
 

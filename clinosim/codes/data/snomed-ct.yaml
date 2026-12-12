@@ -1197,6 +1197,9 @@ codes:
     en: Bisexual
   '765288000':
     en: Sexually attracted to neither male nor female sex
+
+  # Advance directive documented? answer set (US Core 9.0.0 us-core-observation-adi-documentation,
+  # value set 2.16.840.1.113762.1.4.1267.16). Verified via tx.fhir.org $lookup 2026-12-12.
   '373066001':
     en: 'Yes'
   '373067005':

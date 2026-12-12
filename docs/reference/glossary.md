@@ -28,6 +28,9 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Triage | Sorting arriving patients by urgency. ESI (Emergency Severity Index, 1 to 5) and JTAS (the Japanese equivalent) use 1 for most urgent. |
 | Disposition | Where a patient goes after an emergency visit: home, admitted, transferred. |
 | HAI | Healthcare-associated infection: an infection caught because of hospital care (for example a catheter infection). |
+| Advance directive | A document in which a person states in advance the care they want or do not want, or names someone to decide for them when they cannot. A living will is about treatment; a health care power of attorney (HCPOA) names the person who decides. |
+| POLST | Physician orders for life-sustaining treatment: a portable medical order, signed by a clinician, for a seriously ill or frail patient; it covers resuscitation and the level of treatment and follows the patient between care settings. |
+| DNR / DNI / code status | Do not resuscitate (no cardiopulmonary resuscitation if the heart or breathing stops) / do not intubate (no breathing tube). Code status is the resuscitation status recorded for a hospital stay (for resuscitation, or not for resuscitation). |
 | DPC | Diagnosis Procedure Combination: the Japanese per-diem payment system for acute hospitals, grouped by diagnosis. |
 | PCP | Primary care physician: the family doctor. |
 | Well-child visit | A routine check-up of a healthy infant or child (growth and vaccines). |

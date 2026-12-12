@@ -137,6 +137,7 @@ clinosim/modules/code_status/
 | --- | --- | --- |
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | `record["code_status"]` から `code_status.csv` を書き出し。 |
 | FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/conditions/code_status.py`](../output/fhir_r4/conditions/code_status.py) (`_bb_code_status`) | survey カテゴリの `Observation`、id は encounter id から導出した opaque な `codestatus-<hash>` (identifier に元 key を保持)、`code` = observable 304251008、`valueCodeableConcept` = tier SNOMED、`effectiveDateTime` = 入院日時。JP encounter は追加で `meta.profile = JP_Observation_Common` を付与。 |
+| US の事前指示 (Issue #4834) | [`clinosim/modules/output/fhir_r4/conditions/advance_directive.py`](../output/fhir_r4/conditions/advance_directive.py) | 患者の全 record の `record["code_status"]` (と `airway_declined`、`deceased`) を読み、POLST・DNR 指示・治療の意向が入院の蘇生方針と一致するようにする。詳細は conditions の README。FHIR のみで CIF は変わらない。 |
 | Enricher registry | [`clinosim/simulator/enrichers.py:267`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
 
 ## テスト

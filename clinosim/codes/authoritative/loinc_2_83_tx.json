@@ -4,7 +4,7 @@
     "source_url": "http://loinc.org",
     "source_file": "https://tx.fhir.org/r4/CodeSystem/$lookup (display + designations); $validate-code display where $lookup failed",
     "extracted_at": "2026-11-10",
-    "clinosim_codes_total": 415,
+    "clinosim_codes_total": 427,
     "clinosim_codes_missing_from_source": [],
     "note": "LOINC codes in codes/data/loinc.yaml with the LONG_COMMON_NAME (display), SHORTNAME and other English designations of LOINC 2.83 as served by tx.fhir.org, the terminology server of the HL7 FHIR validator (Issue #3127; replaces the 2.82 extract). Codes missing from the source are unknown to LOINC 2.83. Issue #4829 added 76690-7 (looked up on tx.fhir.org 2026-12-12)."
   },
@@ -5036,6 +5036,90 @@
       "short_display": null,
       "designation": [],
       "status": null
+    },
+    {
+      "code": "42348-3",
+      "display": "Advance Healthcare Directives",
+      "short_display": "Advance Healthcare Directives",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "86533-7",
+      "display": "Patient Living Will",
+      "short_display": "Patient Living Will",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "64298-3",
+      "display": "Power of Attorney",
+      "short_display": "Power of Attorney",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "92664-2",
+      "display": "Power of Attorney and Living Will",
+      "short_display": "Power of Attorney and Living Will",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "84095-9",
+      "display": "Do Not Resuscitate",
+      "short_display": "Do Not Resuscitate",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "93037-0",
+      "display": "Portable Medical Order Form",
+      "short_display": "Portable Medical Order Form",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "45473-6",
+      "display": "Advance healthcare directive completed",
+      "short_display": "Advance healthcare directive completed",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "75773-2",
+      "display": "Goals, preferences, and priorities for medical treatment Narrative - Reported",
+      "short_display": "Goals, preferences, and priorities for medical treatment Narrative - Reported",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "95541-9",
+      "display": "Care experience preference",
+      "short_display": "Care experience preference",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "100822-6",
+      "display": "Cardiopulmonary resuscitation orders",
+      "short_display": "Cardiopulmonary resuscitation orders",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "LA33470-8",
+      "display": "Yes CPR",
+      "short_display": "Yes CPR",
+      "designation": [],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "LA33471-6",
+      "display": "No CPR: Do Not Attempt Resuscitation.",
+      "short_display": "No CPR: Do Not Attempt Resuscitation.",
+      "designation": [],
+      "status": "ACTIVE"
     }
   ]
 }
