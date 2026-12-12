@@ -1,3 +1,12 @@
+# What it is: The rules for what the simulator actually does when an in-hospital complication happens (start antibiotics, move the patient to intensive care, put in a breathing tube, start blood thinners or stomach-acid protection, stop a drug), plus the drug-dose rules those actions use.
+# Affects: Orders and medication changes that appear in the daily course after a complication: which drug is started, at what hour, which running drugs are stopped, and the dose adjustments by age, weight and kidney function.
+# Read by: The complication-action executor of the clinical-course module, called from the daily loop of the inpatient simulator.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Only the actions listed here are executed; any other action text in a disease file is a clinical note. Keep action names spelled as the canonical key (an alias maps a variant spelling to it). Drug names must exist in the drug catalog.
+# Units: Hours of the day (0 to 23) for order times, days and hours for durations, mg for drug doses, kg for weight limits, mL/min for kidney-function limits.
+# Source: Doses, thresholds and durations follow the drug labels, guideline passages and package inserts named in the comments next to each rule (read when the rule was written); where a comment says "convention", it is a modelling choice of this simulator.
+# Terms: See docs/reference/glossary.md. Used here: complication (a new problem during the stay), empirical antibiotic (started before the germ is known), anticoagulant, PPI (stomach-acid-lowering drug), NSAID, intubation (a breathing tube), NIV (breathing support through a mask), CDI (Clostridioides difficile infection, a bowel infection after antibiotics), stop action (an action that ends a running drug), discharge hold (a home drug paused at discharge).
+#
+# Notes:
 # What the `actions` a disease YAML declares on a complication do (Issue #3543).
 #
 # Read by clinosim/modules/clinical_course/complication_actions.py and applied in the

@@ -1,3 +1,12 @@
+# What it is: A list saying which in-hospital complications count as a coded diagnosis (for example acute kidney injury or pulmonary embolism) and which diagnosis code each one gets.
+# Affects: Which complications are added to a stay as a dated secondary diagnosis, so the diagnosis list, the visit record and the discharge summary agree with the narrated course; complications not listed stay narrative-only.
+# Read by: The inpatient simulator (it turns each complication token into a working diagnosis) and the tests that check every complication is classified.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Every complication a disease file can fire must be listed (coded here, a delirium token, a non-diagnosis token, or pending); every code must be registered in the code tables. A code that depends on the stay's diabetes type uses the `by_stay_category` form described in the notes.
+# Units: n/a for quantities; the values are ICD-10-CM diagnosis codes (text).
+# Source: ICD-10-CM FY2027 tabular list and order file (CMS) and the Japanese ICD-10 names of MHLW, as quoted in the comments next to the codes; the choice of which complication is a diagnosis is a modelling choice of this simulator.
+# Terms: See docs/reference/glossary.md. Used here: token (the complication name a disease file fires), secondary diagnosis (a diagnosis other than the main reason for the stay), narrative-only (written in the notes but not coded), leaf code (a full-length billable ICD-10-CM code).
+#
+# Notes:
 # Which in-hospital complications are a coded diagnosis of the stay (Issue #3673).
 #
 # `complications_occurred` tokens (the names disease protocols fire, with the

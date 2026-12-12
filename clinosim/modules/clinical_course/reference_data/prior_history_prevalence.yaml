@@ -1,3 +1,12 @@
+# What it is: A table of how many admitted patients of a disease already had a related earlier illness (for example a previous stroke among stroke admissions), with the published figure behind each share.
+# Affects: Whether a generated patient carries a prior stroke, clot or ulcer stay in the record at admission, which in turn shifts that patient's course, severity and complication chances.
+# Read by: The prior-history step of the clinical-course module (`seed_prior_history`) at the patient's first admission for the disease.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Add an entry only with a published share that was read; each entry needs `share`, `recorded_share` (re-measure with the measurement script named in the notes), `stay` and a source comment. A name absent here simply keeps the stays of the simulated window.
+# Units: Shares as fractions from 0 to 1 of the admitted patients; ICD-10 codes as text.
+# Source: Published registries and cohort studies quoted in the comment above each entry (Riksstroke, RIETE and others, as named there).
+# Terms: See docs/reference/glossary.md. Used here: prior history (an illness before the simulated window), share (fraction of admitted patients), recorded share (the part already present in the simulated record), registry (a population-wide list of patients with a disease).
+#
+# Notes:
 # prior_history_prevalence.yaml — the history that precedes the simulated window, among the admitted patients of a
 # disease (Issue #4677).
 #

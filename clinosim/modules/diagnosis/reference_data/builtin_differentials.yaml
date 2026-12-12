@@ -1,7 +1,16 @@
-# Built-in Bayesian differential reference data (YAML-driven, AD-18 internal table).
+# What it is: The built-in list of alternative diagnoses (differential diagnosis) for each main disease, each with its disease name, ICD-10 code and a prior probability.
+# Affects: Which other conditions are considered while the simulated doctor works toward a diagnosis, and so the working diagnoses, ordered tests and final diagnosis codes of an admission.
+# Read by: The diagnosis engine of the diagnosis module.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the priors of one disease summing to 1; register every `icd` code (and every progression code) in the code tables as required in AGENTS.md ("Diagnosis code coverage"); display names are not stored here.
+# Units: Priors are probabilities from 0 to 1; `icd` values are ICD-10 codes (text).
+# Source: Modelling choice of this simulator (clinical-literature-informed priors authored by the maintainers; no single source).
+# Terms: See docs/reference/glossary.md. Used here: differential (the list of possible diagnoses), prior (the starting probability of a diagnosis before test results), `disease: other` (everything not listed).
+#
+# Notes:
+# Built-in Bayesian differential reference data (YAML-driven internal table).
 # Display names are NOT stored here — resolved at use time via clinosim.codes.lookup
-# (AD-30). This file is the 3rd emittable diagnosis-code source; keep every `icd` and
-# progression code registered per CLAUDE.md 'Diagnosis code coverage'.
+# . This file is the 3rd emittable diagnosis-code source; keep every `icd` and
+# progression code registered as required by AGENTS.md ("Diagnosis code coverage").
 metadata:
   kind: reference
   name: builtin_differentials

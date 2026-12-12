@@ -1,8 +1,17 @@
+# What it is: The rule that decides when a stay's recorded drowsiness is counted as delirium (an acute confused state) and how it is recorded.
+# Affects: Whether a hospital stay gets a delirium complication and the secondary diagnosis F05, its onset and its resolution, in the generated record and notes.
+# Read by: The delirium module of the clinical-course engine, applied once per inpatient stay after the daily loop.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). The thresholds are modelling choices; keep `qualifying_levels` within the AVPU letters and `existing_names` equal to the delirium complication names that disease files use.
+# Units: `susceptibility_min` is a fraction from 0 to 1; `min_reduced_days` is a number of days; the other values are text.
+# Source: Clinical frame: Inouye SK et al., Lancet 2014;383:911-22 (read for this rule, see the notes); the thresholds are modelling choices of this simulator; the code F05 was checked in the sources named in the notes.
+# Terms: See docs/reference/glossary.md. Used here: delirium (an acute confused state), AVPU (a four-level scale of alertness: A alert, V responds to voice, P responds to pain, U unresponsive), delirium susceptibility (a per-patient number from 0 to 1 that is higher with old age or dementia), episode (a run of days with reduced alertness).
+#
+# Notes:
 # When a stay's reduced level of consciousness is recorded as delirium
 # (Issue #3519).
 #
 # Read by clinosim/modules/clinical_course/delirium.py and applied once per inpatient stay in
-# simulator/inpatient.py, after the daily loop. Everything is RNG-free: the
+# simulator/inpatient.py, after the daily loop. Everything is deterministic (no random draw): the
 # episode is derived from the recorded AVPU of the stay and the patient's
 # `delirium_susceptibility` (patient/activator.py: a Beta(2, 8) draw plus
 # premiums for age >= 75, dementia and Parkinson disease).
@@ -49,9 +58,9 @@ metadata:
   name: delirium_derivation
   source: clinosim
 
-complication_name: delirium
-icd_code: F05
-susceptibility_min: 0.3
-min_reduced_days: 2
-qualifying_levels: [V, P]
-existing_names: [delirium, icu_delirium, postoperative_delirium]
+complication_name: delirium   # name of the complication entry written into the stay
+icd_code: F05   # ICD-10 code recorded as a secondary diagnosis (delirium due to a known physiological condition)
+susceptibility_min: 0.3   # smallest per-patient delirium susceptibility (0 to 1) that can be given delirium
+min_reduced_days: 2   # days of reduced alertness (at a qualifying level) needed to call a run an episode
+qualifying_levels: [V, P]   # AVPU levels that count: V responds to voice, P responds to pain (U unresponsive is excluded)
+existing_names: [delirium, icu_delirium, postoperative_delirium]   # a stay that already has one of these complications gets no second entry

@@ -1,3 +1,12 @@
+# What it is: A table that turns the germ found in a patient's blood culture into the specific sepsis diagnosis code (for example Escherichia coli gives A41.51).
+# Affects: The discharge diagnosis code of sepsis stays: it becomes organism-specific only when a germ was isolated from the blood.
+# Read by: The organism-code step of the diagnosis module, applied by the inpatient simulator after the stay's cultures are produced.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). `organisms` maps a SNOMED CT code of the germ to an ICD-10-CM code; keep the rule for Staphylococcus aureus (the code depends on the cefazolin result) in step with the microbiology table.
+# Units: n/a for quantities; the values are SNOMED CT and ICD-10-CM codes (text).
+# Source: ICD-10-CM FY2027 tabular order file (CMS), WHO ICD-10 via tx.fhir.org and the MHLW ICD-10 2013 classification, read on 2026-11-26 (details in the notes).
+# Terms: See docs/reference/glossary.md. Used here: MSSA / MRSA (Staphylococcus aureus that is sensitive / resistant to methicillin), Gram-negative (a large group of bacteria), isolate, specimen, cefazolin (an antibiotic used here to tell MSSA from MRSA).
+#
+# Notes:
 # The organism-specific discharge code of a sepsis stay (Issue #3833).
 #
 # Read by clinosim/modules/diagnosis/organism_code.py (the same mechanism as

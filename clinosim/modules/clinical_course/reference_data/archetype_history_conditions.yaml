@@ -1,3 +1,12 @@
+# What it is: A dictionary of named patient-history conditions (for example "prior stroke" or "peptic ulcer history") used by the disease files, with the rule that decides from the patient record whether each name is true.
+# Affects: Which patients are treated as having a prior stroke, clot, ulcer, severe lung disease or earlier ICU stay when a disease file shifts the course type, the severity or a complication chance for such patients; this changes the generated courses and complications of those admissions.
+# Read by: The condition evaluator of the clinical-course module (`modifier_conditions`), when a disease file names a condition.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). A name written in a disease file must exist here. Each key of a name (`chronic_icd_prefixes`, `chronic_stage`, `stay_disease_ids`, `stay_discharge_icd_prefixes`, `stay_icu`, `counts`) is explained in the notes below; do not invent new keys without changing the evaluator.
+# Units: ICD-10 code prefixes (text), disease names (text), counts of earlier stays (whole numbers); no other numbers.
+# Source: Modelling choice of this simulator (the names are the maintainers' wording; the COPD grade in the notes is from the GOLD report).
+# Terms: See docs/reference/glossary.md. Used here: problem list (the patient's list of long-term conditions), stage text (the grade written on a chronic condition), earlier stay (a hospital stay of the same person before this admission), GOLD 4 (the most severe grade of COPD, lung function below 30 % of the predicted value).
+#
+# Notes:
 # archetype_history_conditions.yaml — the names that read what the patient record holds of the person's history
 # (Issues #4641, #4676).
 #

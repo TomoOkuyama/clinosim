@@ -1,6 +1,10 @@
-# Acute Myocardial Infarction (AMI) — Complete Reference Data
-# Sources cited per section. All rates are approximate and should be validated
-# against the most current published data before production use.
+# What it is: The rulebook for one hospital admission type, Acute Myocardial Infarction (AMI): how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Chest pain, diaphoresis, dyspnea" (admitting department: cardiology).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: Cited next to each block in the comments below (all rates are approximate, taken from the published sources named there); a block that cites none is a modelling choice of this simulator.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); ACS (acute coronary syndrome), STEMI / NSTEMI (heart attack with / without the typical ECG lift), PCI (a catheter procedure that reopens a heart artery), troponin and CK-MB (heart-muscle damage markers).
 
 metadata:
   kind: protocol
@@ -12,7 +16,7 @@ disease_id: acute_mi
 traits:
   emergency_priority: true
   critical_monitoring_days: true
-causes_myocardial_injury: true   # ACS → primary myocardial necrosis (high troponin/CK-MB), AD-55
+causes_myocardial_injury: true   # ACS → primary myocardial necrosis (high troponin/CK-MB)
 # Issue #3234: with an oral anticoagulant the in-stay antiplatelets follow the
 # drug_safety triple_therapy_after_acs plan (OAC + clopidogrel, short aspirin),
 # as the discharge prescription does (AUGUSTUS, NEJM 2019;380:1509).
@@ -291,7 +295,7 @@ drugs:
         indication: "cardiogenic_shock_with_hypotension"
 
   discharge_oral:
-    # META #1804 Phase 2.d cardiac cluster: discharge_oral entries carry
+    # Drug-catalog migration (cardiac group, META #1804): discharge_oral entries carry
     # drug_id into clinosim/codes/data/drugs.yaml. Legacy drug/drug_ja/
     # code_yj/code_rxnorm fields were unused by the discharge-Rx emit
     # path (code_* only applied to admission orders) and are retired
@@ -479,7 +483,7 @@ archetype_modifiers:
     effect: {smooth_recovery: 0.10, treatment_resistant: -0.05}
 
 # ============================================================
-# IMAGING (RM-5 / CO-1, session 42): baseline CXR for LV function evaluation.
+# IMAGING ORDERS: baseline CXR for LV function evaluation.
 # ============================================================
 imaging_orders:
   - modality: CR

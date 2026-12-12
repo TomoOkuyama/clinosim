@@ -1,6 +1,13 @@
-# Electrical Injury (Occupational)
+# What it is: The rulebook for one hospital admission type, Electrical Injury (Occupational): how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Electrical injury with burns and cardiac monitoring required" (admitting department: trauma_surgery).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: OSHA electrical safety data, Japan Electric Safety guidelines. Each block below may name more specific sources.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); arrhythmia (an abnormal heart rhythm), rhabdomyolysis (muscle breakdown that can harm the kidneys).
+#
+# Notes:
 # High-voltage or moderate-voltage electrical shock with tissue damage or arrhythmia risk
-# Sources: OSHA electrical safety data, Japan Electric Safety guidelines
 metadata:
   kind: protocol
   name: electrical_injury
@@ -58,7 +65,7 @@ initial_state_impact:
     anion_gap_status: 0.4     # AG axis: severe rhabdo + AKI (AG 15-20)
 
 # ============================================================
-# COURSE ARCHETYPES (FP-ARCH-2/3)
+# COURSE ARCHETYPES
 # Electrical injury is a short-LOS course: aggressive fluids clear myoglobin so
 # renal_function recovers, inflammation (burn/muscle) settles, and the transient
 # perfusion/cardiac hit resolves. Arrhythmia / rhabdo-AKI / compartment syndrome
@@ -271,7 +278,7 @@ narrative:
       ja: "バランスの良い食事を心がけてください。"
 
 # ============================================================
-# IMAGING ORDERS (CO-1 / RM-5 continuation — session 43)
+# IMAGING ORDERS (imaging studies ordered at admission)
 # ============================================================
 imaging_orders:
   - modality: CR

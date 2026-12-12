@@ -1,3 +1,12 @@
+# What it is: Two numbers that say when a worsening hospital course turns around: how many days after the last treatment escalation the treatment starts to work, and how fast inflammation then falls.
+# Affects: The length of fever and raised inflammation in courses of the gradually worsening or treatment-resistant type, and so the length of stay of those admissions.
+# Read by: The clinical-course engine, when it builds the daily trajectory.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). The `archetypes` list names the course types the rule applies to; keep names equal to those in the disease files.
+# Units: `response_delay_days` is days; `resolution_inflammation_delta` is the change of the inflammation_level state per day (negative means falling), a dimensionless number on a scale of about -1 to 1.
+# Source: Halm EA et al., JAMA 1998;279:1452-7 for the delay; the fall rate is the value the disease files already author for their resolving phase (details in the notes).
+# Terms: See docs/reference/glossary.md. Used here: course archetype, gradual_deterioration (a course that keeps worsening at first), treatment_resistant (a course that does not respond to the first treatment), inflammation_level (a 0 to 1 state of how inflamed the body is, which drives fever).
+#
+# Notes:
 # treatment_response.yaml — when a deteriorating course turns (Issue #3838).
 #
 # A `gradual_deterioration` or `treatment_resistant` trajectory is authored
@@ -29,8 +38,8 @@ metadata:
   name: treatment_response
   source: clinosim
 
-response_delay_days: 3
-resolution_inflammation_delta: -0.08
-archetypes:
+response_delay_days: 3   # days after the last treatment escalation before the treatment is taken to act
+resolution_inflammation_delta: -0.08   # inflammation_level change per day once the treatment acts (negative = falling)
+archetypes:   # the course types this rule applies to
   - gradual_deterioration
   - treatment_resistant

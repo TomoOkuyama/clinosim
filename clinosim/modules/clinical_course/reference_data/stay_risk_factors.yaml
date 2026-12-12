@@ -1,3 +1,12 @@
+# What it is: A dictionary of complication risk-factor names that are decided from what the stay already holds: a lab result (for example BUN above 80) or the medicines the patient is on (for example a blood thinner together with an antiplatelet).
+# Affects: Which patients count as having a risk factor of a complication, and so the chance of that complication on each hospital day.
+# Read by: The complication risk-condition evaluator of the clinical-course module (`complication_risk_conditions`).
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). A name used in a disease file must exist here or be listed as planned in code. `labs` entries need `lab`, `reading` (`latest` or `first`) and `above` and / or `below`; `medications` entries use `all` and `none` drug-class lists. Re-measure risk_factor_expectation.yaml after adding a name.
+# Units: Lab limits are in the unit of the lab (BUN mg/dL, INR ratio, potassium mmol/L, pCO2 mmHg, bilirubin mg/dL); other values are text names.
+# Source: Lab limits are taken from the names of the risk factors in the disease files or from the standard reference interval of this repository (see the notes); the choice of factors is a modelling choice of this simulator.
+# Terms: See docs/reference/glossary.md. Used here: BUN, INR, PT_INR, pCO2 (carbon dioxide pressure in the blood), bilirubin (T_Bil), hypercapnia (high carbon dioxide), P2Y12 inhibitor / antiplatelet / anticoagulant (drug classes that stop clots), PPI, thrombolytic (clot-dissolving drug), reading (`latest` is the newest result, `first` the admission value).
+#
+# Notes:
 # stay_risk_factors.yaml — complication risk-factor names the stay's own record decides (Issues #4555).
 #
 # Each name below is written in disease YAMLs as `complications[].risk_factors[].condition` and is

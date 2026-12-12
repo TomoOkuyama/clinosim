@@ -1,13 +1,15 @@
-# Severe Depressive Episode with Suicidal Ideation — Reference Data (Issue #2132)
+# What it is: The rulebook for one hospital admission type, Severe Depressive Episode with Suicidal Ideation: how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Depressed mood with suicidal ideation" (admitting department: psychiatry).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: HCUP Statistical Brief #249 (2016 NIS: depressive disorders 26.1% of principal mental / substance-use stays, mean LOS 6.1 days); MHLW Patient Survey 2023 table 6 (mood disorders, mean stay of discharged patients 118.2 days in all hospitals including long-stay psychiatric hospitals; shorter in general-hospital psychiatric units); APA Practice Guideline for Major Depressive Disorder (3rd ed.). Each block below may name more specific sources.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); suicidal ideation (thoughts of ending one's life), SSRI (a common antidepressant class), PHQ-9 (a depression questionnaire).
+#
+# Notes:
 # Admitted to the psychiatric unit, which only hospitals with an inpatient
 # psychiatry ward have (the large configuration); elsewhere the crisis is an
 # ED visit with transfer (encounter condition suicidal_ideation_depression).
-# Sources: HCUP Statistical Brief #249 (2016 NIS: depressive disorders 26.1%
-# of principal mental / substance-use stays, mean LOS 6.1 days); MHLW Patient
-# Survey 2023 table 6 (mood disorders, mean stay of discharged patients 118.2
-# days in all hospitals including long-stay psychiatric hospitals; shorter in
-# general-hospital psychiatric units); APA Practice Guideline for Major
-# Depressive Disorder (3rd ed.).
 # Codes verified 2026-10-28: F32.2 / F33.2 on tx.fhir.org (ICD-10-CM and WHO
 # ICD-10); sertraline, escitalopram, mirtazapine and lorazepam already mapped
 # in both locales.

@@ -1,3 +1,12 @@
+# What it is: A table of the average effect that history-based patient conditions have on the severity draw of a disease, measured on simulated cohorts.
+# Affects: It keeps the overall mix of mild, moderate and severe admissions equal to the authored mix while still shifting patients who have the history (for example a very severe COPD grade) toward severe disease.
+# Read by: The severity draw of the disease module.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Measured values: do not hand-edit a number; re-measure with the script named in the notes.
+# Units: Multipliers (a plain factor; 1 means no effect), per severity category.
+# Source: Measured on simulated cohorts of this simulator (US and JP, seeds and sizes in the notes).
+# Terms: See docs/reference/glossary.md. Used here: severity category (mild, moderate, severe), severity modifier (a patient condition that multiplies the weight of a category), expected multiplier (average product over the draws).
+#
+# Notes:
 # severity_modifier_expectation.yaml — the expected multiplier of the history-kind severity modifiers (Issue #4676).
 #
 # A `severity.modifiers[].condition` that names a history (`FEV1_below_30`, `prior_icu_admission`,

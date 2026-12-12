@@ -88,6 +88,11 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | KDIGO | Kidney Disease: Improving Global Outcomes: the guideline body whose stages define CKD and AKI. |
 | PHQ-9 / GAD-7 | Short questionnaires scoring depression / anxiety. |
 | Archetype | In this simulator, a typical shape of a patient's course in hospital (smooth recovery, slow recovery, deterioration). |
+| State variable / trajectory | A body measure the simulator tracks day by day (for example `inflammation_level`, `volume_status`, `renal_function`), usually a number on a scale of about -1 to 1; a trajectory is its change by day over a course. |
+| Delirium | An acute confused state, often with reduced alertness, common in older or very sick hospital patients. |
+| Differential diagnosis / prior | The list of conditions that could explain the findings; the prior is the starting probability of each before test results are known. |
+| Marginal-preserving | A way of applying patient-specific adjustments so that the average over all patients stays equal to the authored overall rate. |
+| Sex-locked code | A diagnosis code that only applies to one sex (for example a prostate disease), so it is never given to the other sex. |
 
 ## Drugs and dosing
 

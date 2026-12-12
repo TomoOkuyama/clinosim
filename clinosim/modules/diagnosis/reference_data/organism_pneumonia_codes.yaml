@@ -1,3 +1,12 @@
+# What it is: A table that turns the germ found in a patient's sputum or blood culture into the specific pneumonia diagnosis code (for example Streptococcus pneumoniae gives J13).
+# Affects: The discharge diagnosis code of pneumonia stays: it becomes organism-specific only when a germ was isolated.
+# Read by: The organism-code step of the diagnosis module, applied by the inpatient simulator after the stay's cultures are produced.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). `organisms` maps a SNOMED CT code of the germ to an ICD-10-CM code; the SNOMED codes must exist in the microbiology table; keep `refines` equal to the non-specific pneumonia codes of the disease files.
+# Units: n/a for quantities; the values are SNOMED CT and ICD-10-CM codes (text).
+# Source: ICD-10-CM FY2027 tabular order file (CMS), WHO ICD-10 via tx.fhir.org and the MHLW ICD-10 2013 classification, read on 2026-11-24 (details in the notes).
+# Terms: See docs/reference/glossary.md. Used here: organism (the germ), isolate (a germ grown from a sample), culture, specimen (the sample type, sputum or blood), refines (the non-specific code that a specific code replaces).
+#
+# Notes:
 # The organism-specific discharge code of a pneumonia stay (Issue #3645).
 #
 # Read by clinosim/modules/diagnosis/organism_code.py and applied in

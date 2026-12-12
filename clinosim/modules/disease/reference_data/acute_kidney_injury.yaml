@@ -1,6 +1,10 @@
-# Acute Kidney Injury — Complete Reference Data
-# Sources cited per section. All rates are approximate and should be validated
-# against the most current published data before production use.
+# What it is: The rulebook for one hospital admission type, Acute Kidney Injury: how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Decreased urine output, edema, nausea, confusion" (admitting department: nephrology).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: Cited next to each block in the comments below (all rates are approximate, taken from the published sources named there); a block that cites none is a modelling choice of this simulator.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); AKI (sudden loss of kidney function), prerenal (caused by low blood flow to the kidney), ATN (acute tubular necrosis, damage to the kidney tubules), KDIGO stage.
 
 metadata:
   kind: protocol
@@ -62,7 +66,7 @@ medication_holds:
     reason: "AKI — NSAIDs contraindicated in renal impairment (afferent arteriolar vasoconstriction)"
     applies_at_discharge: true
     resume: {when: never}
-  # Issue #1335 (META #1392 Cluster A part 3): ACE-I / ARB block efferent
+  # Issue #1335 (part of the META #1392 batch of clinical-coherence fixes): ACE-I / ARB block efferent
   # arteriolar tone and worsen intraglomerular hemodynamics in AKI. The
   # reasons cite KDIGO 2012 Chapter 3.2 (discontinuation of all potentially
   # nephrotoxic drugs; the guideline names no RAAS-specific recommendation).
@@ -206,7 +210,7 @@ diagnostic:
   # differential does not converge on this branch. When it does converge
   # (prior 0.05), the emitted code is ``N14.1``; distinct treatment
   # modeling for AIN (drug d/c + steroid rather than antibiotic) is
-  # deferred (see by-design registry #1353) and would require its own
+  # deferred (deliberately not modelled, Issue #1353) and would require its own
   # disease branch, not this AKI differential row.
   differential:
     - {disease: "prerenal_aki", icd: "N17.9", name: "Prerenal AKI (dehydration, hypoperfusion)", prior: 0.55}
@@ -344,7 +348,7 @@ drugs:
         indication: "same"
 
   discharge_oral:
-    # META #1804 Phase 2.d liver-cardiac-renal cluster: discharge_oral
+    # Drug-catalog migration (liver-cardiac-renal group, META #1804): discharge_oral
     # entries carry drug_id into clinosim/codes/data/drugs.yaml.
     # sodium_bicarbonate was added to the catalog by #1843 (RxCUI
     # 36676, TTY=IN, verified via NLM RxNav — corrected from the
@@ -621,7 +625,7 @@ narrative:
       ja: "バランスの良い食事を心がけてください。"
 
 # ============================================================
-# IMAGING ORDERS (CO-1 / RM-5 continuation — session 43)
+# IMAGING ORDERS (imaging studies ordered at admission)
 # ============================================================
 imaging_orders:
   - modality: US
