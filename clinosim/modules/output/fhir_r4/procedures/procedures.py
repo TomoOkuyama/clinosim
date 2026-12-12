@@ -34,6 +34,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
 )
 from clinosim.modules.output.fhir_r4.lib.localization import _procedure_display
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.modules.output.fhir_r4.procedures.implant_device import implant_devices_of_procedure
 
 # Issue #854 Bucket A: opaque id + identifier[] round-trip for Procedure
 # (same pattern PR #357 established for antibiotic MedicationRequest, PR
@@ -317,6 +318,14 @@ def _build_procedure(
         resource["performedPeriod"] = {"start": _start_fhir, "end": _end_fhir}
     elif _start_fhir:
         resource["performedDateTime"] = _start_fhir
+
+    # The implants the operation left in the patient (US Core implantable Devices).
+    focal = [
+        {"manipulated": {"reference": f"Device/{d['id']}"}}
+        for d in implant_devices_of_procedure(proc, structural_key, patient_id, country)
+    ]
+    if focal:
+        resource["focalDevice"] = focal
 
     if proc.get("encounter_id"):
         resource["encounter"] = encounter_ref(

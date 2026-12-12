@@ -15,6 +15,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_facility_identity, vocab_display
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, entry, text_if_localized
 from clinosim.modules.output.fhir_r4.lib.ecs_extensions import hospital_institution_code
+from clinosim.modules.output.fhir_r4.lib.ids import structural_key_system, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
     JP_INSURANCE_MEDICAL_INSTITUTION_NO_SYSTEM,
     JP_ORGANIZATION_ECS_PROFILE,
@@ -23,6 +24,8 @@ from clinosim.modules.output.fhir_r4.lib.localization import _dept_display
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
 from clinosim.modules.output.fhir_r4.lib.us_core_terminology import us_core_coding
 from clinosim.modules.staff.engine import roster_departments
+
+LOCATION_KEY_SYSTEM = structural_key_system("location-key")
 
 
 def _operating_room_type(country: str) -> dict[str, Any]:
@@ -45,6 +48,44 @@ def _physical_type(code: str, phrase: str, country: str) -> dict[str, Any]:
     }
     concept.update(text_if_localized(display_en, t(f"fhir_emit_text.{phrase}", lang_for(country))))
     return concept
+
+
+def _us_facility_identity(country: str) -> dict[str, Any] | None:
+    """The hospital's US identity (NPI, phone, address) when ``country`` applies US
+    Core and its locale data defines one, else ``None`` (Japanese output has none)."""
+    if not country_profile(country).uses("us_core"):
+        return None
+    return load_facility_identity(country) or None
+
+
+def _us_address(identity: dict[str, Any], country: str) -> dict[str, Any]:
+    """FHIR Address of the hospital from its locale identity data."""
+    return {
+        "use": "work",
+        "line": [str(identity["address_line"])],
+        "city": str(identity["city"]),
+        "state": str(identity["state"]),
+        "postalCode": str(identity["postal_code"]),
+        "country": country,
+    }
+
+
+def _add_us_location_identity(loc: dict[str, Any], country: str, *, address: bool = True) -> dict[str, Any]:
+    """Add the US Core Location identity to ``loc``: the business identifier (the
+    hospital's NPI on the building Location, the Location id as a local key on
+    every Location) and, for a Location with a street address, its phone and
+    address (the hospital's; a bed has none of its own). No-op outside US output."""
+    identity = _us_facility_identity(country)
+    if identity is None:
+        return loc
+    identifiers = [wrap_as_identifier(str(loc["id"]), LOCATION_KEY_SYSTEM)]
+    if loc["id"] == "loc-hospital-main":
+        identifiers.insert(0, {"system": get_system_uri("us-npi"), "value": str(identity["npi"])})
+    loc["identifier"] = identifiers
+    if address:
+        loc["telecom"] = [{"system": "phone", "value": str(identity["phone"]), "use": "work"}]
+        loc["address"] = _us_address(identity, country)
+    return loc
 
 
 def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
@@ -130,6 +171,14 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
         postal_code = str(load_facility_identity(country).get("postal_code") or "")
         if postal_code:
             root_org["address"][0]["postalCode"] = postal_code
+    us_identity = _us_facility_identity(country)
+    if us_identity is not None:
+        # US Core Organization: the hospital's NPI, phone and address (locale data).
+        root_org["identifier"] = [
+            {"use": "official", "system": get_system_uri("us-npi"), "value": str(us_identity["npi"])}
+        ]
+        root_org["telecom"] = [{"system": "phone", "value": str(us_identity["phone"]), "use": "work"}]
+        root_org["address"] = [_us_address(us_identity, country)]
     entries.append(entry(root_org))
 
     # Main-building Location — referenced by PractitionerRole.location fallback
@@ -139,7 +188,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
     main_loc = {
         "resourceType": "Location",
         "id": "loc-hospital-main",
-        **profile_meta("Location", country),
+        **profile_meta("Location", country, "jp_core", "us_core"),
         "status": "active",
         "name": hosp_name,
         "type": [
@@ -156,7 +205,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
         "physicalType": _physical_type("bu", "location_type_building", country),
         "managingOrganization": {"reference": "Organization/hospital-main"},
     }
-    entries.append(entry(main_loc))
+    entries.append(entry(_add_us_location_identity(main_loc, country)))
 
     # Facility-shared generic infusion pump Device — referenced by
     # MedicationAdministration.device for continuous IV infusions (CY8-20).
@@ -206,7 +255,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
             "resourceType": "Location",
             "id": f"loc-dept-{dept.replace('_', '-')}",
             # chain #2: JP Core Location profile.
-            **profile_meta("Location", country),
+            **profile_meta("Location", country, "jp_core", "us_core"),
             "status": "active",
             "name": display,
             # C4-14: Location.type per FHIR spec
@@ -228,7 +277,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
             "partOf": {"reference": "Location/loc-hospital-main"},
             "managingOrganization": {"reference": f"Organization/dept-{dept.replace('_', '-')}"},
         }
-        entries.append(entry(dept_loc))
+        entries.append(entry(_add_us_location_identity(dept_loc, country)))
 
     # Ward Location resources + Bed Locations (partOf ward)
     ward_capacity = hospital_config.get("ward_capacity", {}) or {}
@@ -267,7 +316,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                 "resourceType": "Location",
                 "id": f"loc-ward-{ward}",
                 # chain #2: JP Core Location profile.
-                **profile_meta("Location", country),
+                **profile_meta("Location", country, "jp_core", "us_core"),
                 "status": "active",
                 "name": t("fhir_emit_text.ward", lang_for(country), n=ward)
                 if ward not in ("ER", "OPD")
@@ -295,7 +344,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                 "partOf": {"reference": "Location/loc-hospital-main"},
                 "managingOrganization": {"reference": org_ref},
             }
-            entries.append(entry(ward_loc))
+            entries.append(entry(_add_us_location_identity(ward_loc, country)))
 
             # Bed Location resources for inpatient wards
             if ward not in ("ER", "OPD"):
@@ -306,7 +355,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                         "resourceType": "Location",
                         "id": f"loc-bed-{bed_id}",
                         # chain #2: JP Core Location profile.
-                        **profile_meta("Location", country),
+                        **profile_meta("Location", country, "jp_core", "us_core"),
                         "status": "active",
                         "name": t("fhir_emit_text.bed", lang_for(country), n=bed_id),
                         # C4-14: Location.type per HL7 v3-RoleCode.
@@ -333,7 +382,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                         "partOf": {"reference": f"Location/loc-ward-{ward}"},
                         "managingOrganization": {"reference": org_ref},
                     }
-                    entries.append(entry(bed_loc))
+                    entries.append(entry(_add_us_location_identity(bed_loc, country, address=False)))
 
     # Operating room Location resources
     n_or = int((hospital_config.get("resource_capacity") or {}).get("operating_rooms", 0))
@@ -347,7 +396,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                 "resourceType": "Location",
                 "id": f"loc-or-{i}",
                 # chain #2: JP Core Location profile.
-                **profile_meta("Location", country),
+                **profile_meta("Location", country, "jp_core", "us_core"),
                 "status": "active",
                 "name": t("fhir_emit_text.operating_room", lang_for(country), n=i),
                 "physicalType": {
@@ -368,7 +417,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                 "partOf": {"reference": "Location/loc-hospital-main"},
                 "managingOrganization": {"reference": or_org_ref},
             }
-            entries.append(entry(or_loc))
+            entries.append(entry(_add_us_location_identity(or_loc, country)))
 
     return {
         "resourceType": "Bundle",

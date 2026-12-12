@@ -107,6 +107,14 @@ NDJSON by id.
   `lib/profile_meta.py`, including `Location`) and the JP-CLINS eCS hospital
   Organization (identifier, telecom from `locale/<cc>/facility_identity.yaml`,
   address) follow `profile.uses("jp_core" | "jp_clins")` (Issue #3203).
+  In US output (`profile.uses("us_core")`, Issue #4832) the hospital
+  Organization carries the hospital's NPI (a valid 10-digit number, Luhn check
+  digit over `80840` + 9 digits), phone and address from
+  `locale/us/facility_identity.yaml`; every Location declares
+  `us-core-location` and carries an identifier (the NPI plus a local key on
+  the building Location, the local key on the others), and every Location
+  except a bed carries the hospital's phone and street address. All values are
+  synthetic.
 - `clinosim.modules.output.fhir_r4.lib.{common,context,dosage,fhir_time}` — `BundleContext`,
   `system_coding`, `_social_category`, `loinc_coding`,
   `attach_ecs_institutional_extensions`.

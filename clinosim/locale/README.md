@@ -157,13 +157,15 @@ clinosim/locale/
                                    inherits (Issue #3140; loaded and
                                    validated by clinosim.country_profile;
                                    docs/design-guides/country-profile-spec.md)
-  us/                             US-specific bundle (22 YAMLs):
+  us/                             US-specific bundle (23 YAMLs):
                                    addresses, ambulatory_visit_length,
                                    care_practice, ckd_under60_prevalence,
                                    clinic_calendar,
                                    country (profile overrides),
                                    code_mapping_{diagnosis,discharge_disposition,drug,lab,procedure},
                                    code_status_rates, demographics, egfr_equation,
+                                   facility_identity (the hospital's NPI,
+                                   phone and address, Issue #4832),
                                    family_history_prevalence, formatting,
                                    identity, immunization_schedule,
                                    population_genetics,
@@ -183,8 +185,8 @@ clinosim/locale/
                                    item codes of the report
                                    Observations, Issue #3154; body
                                    measurements, Issue #3167),
-                                   facility_identity (the hospital's
-                                   医療機関コード, Issue #3129),
+                                   (its own facility_identity holds the
+                                   hospital's 医療機関コード, Issue #3129),
                                    patient_instructions_ja,
                                    practitioner_qualifications,
                                    checkup_questionnaire,

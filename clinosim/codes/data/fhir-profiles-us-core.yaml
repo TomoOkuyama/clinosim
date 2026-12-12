@@ -43,6 +43,11 @@ profiles:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization
   Encounter:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter
+  # Issue #4832: every facility Location carries a name, a status, an identifier,
+  # a phone number and an address (bed Locations: identifier and name, the address
+  # is that of the ward and building they are part of).
+  Location:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-location
   # Issue #4828: declared by the Provenance pass itself
   # (`fhir_r4/provenance/`), which builds the resource complete.
   Provenance:
@@ -68,6 +73,11 @@ condition_category_profiles:
 # `variants`). URLs quoted from the hl7.fhir.us.core@9.0.0 package
 # (`StructureDefinition-us-core-*.json` `.url`).
 variants:
+  # Issue #4832: an implant (stent, pacemaker part, joint prosthesis, screw, nail,
+  # plate) with its UDI; declared by the implantable-device builder. The other
+  # Devices (infusion pump, catheters, ventilators) declare no US Core profile.
+  Device/Implantable:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-device
   Observation/HeartRate:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate
   Observation/RespiratoryRate:

@@ -102,6 +102,12 @@ NDJSON を id で sort する。
   から、`Location` を含む) と JP-CLINS eCS の病院 Organization (identifier、
   `locale/<cc>/facility_identity.yaml` の telecom、address) は
   `profile.uses("jp_core" | "jp_clins")` で出し分ける (Issue #3203)。
+  US 出力 (`profile.uses("us_core")`, Issue #4832) では病院 Organization に
+  病院の NPI (有効な 10 桁。`80840` + 9 桁に対する Luhn チェックディジット)、
+  電話番号、住所を `locale/us/facility_identity.yaml` から載せる。全 Location は
+  `us-core-location` を宣言し、identifier (建物 Location は NPI とローカルキー、
+  他はローカルキー) を持ち、ベッド以外は病院の電話番号と番地付き住所を持つ。
+  値はすべて合成。
 - `clinosim.modules.output.fhir_r4.lib.{common,context,dosage,fhir_time}` — `BundleContext`,
   `system_coding`, `_social_category`, `loinc_coding`,
   `attach_ecs_institutional_extensions`。

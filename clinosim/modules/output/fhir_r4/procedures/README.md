@@ -168,6 +168,31 @@ Not applicable — pure builders over CIF procedures / immunizations /
   [`../../../device/enricher.py`](../../../device/enricher.py) at
   POST_ENCOUNTER order=70). `DeviceUseStatement.timingPeriod` is
   derived from the per-device line-days count.
+- **Implantable Device emit (US, Issue #4832)** — `implant_device.py`
+  turns each entry of a procedure's `implants_used` (stent, pacemaker
+  generator and leads, knee and hip prostheses, hip screws, nails,
+  plates, spinal construct) into a US Core `us-core-device` Device and
+  lists it in `Procedure.focalDevice`. The Device carries a GS1 UDI carrier
+  (`udiCarrier.deviceIdentifier` = GTIN-14 with its check digit,
+  `carrierHRF` = `(01)GTIN(11)YYMMDD(17)YYMMDD(10)LOT[(21)SERIAL]`),
+  `manufactureDate`, `expirationDate`, `lotNumber`, `serialNumber` (only
+  for a serialized device) — each equal to the value in the HRF — the
+  SNOMED CT `type`, `manufacturer`, `modelNumber`, `deviceName` and the
+  `patient`. `distinctIdentifier` is not emitted: US Core defines it for
+  human cell and tissue products only. All values are synthetic and
+  derived from a SHA-256 of the procedure's stable key (no random
+  stream): the GTIN starts with GS1 prefix `989`, which GS1 General
+  Specifications Release 18 (Figure 1.4.2-1) lists as reserved for future
+  coupon identification, so no company prefix of that release begins with
+  it, and invented makers; a later GS1 release could allocate the range.
+  Prefix `04` (restricted circulation) is not used: the same document
+  forbids Restricted Circulation Numbers in a GTIN (sections 2.1.8.1, 1.4.1.2). The device list (SNOMED code, maker, model,
+  shelf life) is `../reference_data/implant-devices.yaml`; the
+  manufacture date lies 30 to 540 days before the operation and the
+  expiry date a shelf life after it, so the device is within its date on
+  the day it is placed. US output only (`profile.uses("us_core")`); ICU
+  Devices from `device.py` keep declaring no US Core profile. An
+  operation after the snapshot date emits no Device.
 - **Nursing survey Observation** — emits under
   `Observation.category = "survey"` for NEWS2 / GCS / Braden /
   Morse / Barthel and intake / urine / fluid-output rows. Per AGENTS.md AD-64 nursing_flowsheets vs
@@ -182,6 +207,7 @@ clinosim/modules/output/fhir_r4/procedures/
   procedures.py                      _build_procedure (surgery + bedside + rehab)
   immunization.py                    _bb_immunizations (CVX + lot number)
   device.py                          _bb_device + _bb_device_use (from extensions["device"])
+  implant_device.py                  _bb_implantable_device (US Core implantable Device with a GS1 UDI per implant, Issue #4832)
   nursing.py                         _bb_nursing_observations (NEWS2 / GCS / Braden / Morse / Barthel / intake-output survey Observation)
   oxygen_therapy.py                  _bb_oxygen_therapy + _SINGLE_TIMESTAMP_DWELL + _SNOMED_OXYGEN_THERAPY (Issue #796)
   rehab_sessions.py                  _bb_rehab_sessions (Procedure per RehabSession with its therapist performer, Issue #3319)

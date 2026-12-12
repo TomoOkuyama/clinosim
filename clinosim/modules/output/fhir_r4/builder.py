@@ -125,6 +125,7 @@ from clinosim.modules.output.fhir_r4.procedures.device import (
     _bb_device_use,
 )
 from clinosim.modules.output.fhir_r4.procedures.immunization import _bb_immunizations
+from clinosim.modules.output.fhir_r4.procedures.implant_device import _bb_implantable_device
 from clinosim.modules.output.fhir_r4.procedures.nursing import _bb_nursing_observations
 from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen_therapy
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
@@ -659,6 +660,7 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
     _bb_care_level,
     _bb_device,
     _bb_device_use,
+    _bb_implantable_device,  # Issue #4832: US Core implantable Devices (UDI) of an operation's implants
     _bb_hai_conditions,
     _bb_document_references,  # Task 10: DocumentReference from record.documents (free_text, §2.2)
     _bb_compositions,  # Task 9: Composition (section-structured H&P / Discharge)

@@ -1,0 +1,122 @@
+# What it is: The list of implantable medical devices (stents, pacemaker parts, joint prostheses, bone screws, nails and plates) that a procedure can leave in a patient, with the product data a device label carries (code, maker, model, shelf life).
+# Affects: The US FHIR Device resources of implants (type, manufacturer, model, Unique Device Identifier, lot, serial number, manufacture and expiry dates) and the Procedure's link to them. Japanese output is not affected.
+# Read by: The US implantable-device builder in clinosim/modules/output/fhir_r4/procedures/implant_device.py.
+# How to edit: Edit as text only. Keep every key of a device equal to a key of locale/shared/narrative_op_implants.yaml (the name the procedure records). A new device needs a SNOMED CT code verified on tx.fhir.org and a model number not used by another device of the same maker.
+# Units: shelf_life_months in calendar months; manufacture_lead_days in days; labeler_number and model_number are digit strings (no unit).
+# Source: modelling choice of this simulator for the makers, numbers and shelf lives (all synthetic); SNOMED CT codes looked up on tx.fhir.org; UDI structure per the GS1 General Specifications (GTIN-14, application identifiers 01, 11, 17, 10, 21) and US Core 9.0.0 us-core-device.
+# Terms: UDI = Unique Device Identifier, the code printed on a device label; DI = device identifier, the fixed part (here a GTIN-14, the 14-digit GS1 product number); PI = production identifier, the part that changes per unit (lot, serial number, dates); HRF = human readable form, the text printed beside the barcode; lot = the production batch; serialized = every unit has its own serial number; GS1 = the standards body that issues product numbers.
+# Notes: Every number here is synthetic and the makers are invented. The product numbers start with GS1 prefix 989. GS1 General Specifications Release 18 (Jan 2018), section 1.4.2 Figure 1.4.2-1, lists 985-989 as "Reserved for future GS1 coupon identification", so no GS1 Company Prefix issued under that release begins with 989 and a generated number matches no real product of that release; a later GS1 release could allocate the range, so a match with a future real product cannot be excluded. The same Release (sections 2.1.8.1 and 1.4.1.2) forbids Restricted Circulation Numbers, such as prefix 04, in a GTIN element string, which is why prefix 04 is not used. Read on 2026-12-12 from the PDF at https://gs1ca.org/documents/standards/GS1-General-Specifications.pdf (the copy hosted by GS1 Canada).
+metadata:
+  kind: reference
+  name: implant-devices
+  source: clinosim
+
+# How a product number (GTIN-14) is built: indicator digit (1) + synthetic prefix (3)
+# + the maker's labeler number (4) + the device's model number (5) + check digit (1).
+gs1:
+  indicator_digit: "0"
+  synthetic_prefix: "989"
+  # Order of the label text (HRF): (01) product number, (11) manufacture date, (17) expiry
+  # date, (10) lot, (21) serial number; dates as YYMMDD. The order is fixed in the builder.
+
+# Days between the manufacture date and the day of the implantation (stock kept at the
+# hospital); a value per device is drawn from the device's id by a hash, not a random stream.
+manufacture_lead_days: {min: 30, max: 540}
+
+manufacturers:
+  cardiac: {name: "Synthetic Cardiac Devices Inc.", labeler_number: "9001"}
+  orthopedic: {name: "Synthetic Orthopedics Inc.", labeler_number: "9002"}
+  spine: {name: "Synthetic Spine Systems Inc.", labeler_number: "9003"}
+
+implants:
+  drug-eluting stent:
+    snomed_code: "705637003"
+    manufacturer: cardiac
+    model_number: "00101"
+    model_name: "Synthetic drug-eluting coronary stent"
+    serialized: false
+    shelf_life_months: 36
+  pacemaker generator:
+    snomed_code: "118378005"
+    manufacturer: cardiac
+    model_number: "00201"
+    model_name: "Synthetic dual-chamber pacemaker pulse generator"
+    serialized: true
+    shelf_life_months: 36
+  pacing leads:
+    snomed_code: "360129009"
+    manufacturer: cardiac
+    model_number: "00202"
+    model_name: "Synthetic transvenous pacing lead"
+    serialized: true
+    shelf_life_months: 36
+  total knee prosthesis:
+    snomed_code: "313062001"
+    manufacturer: orthopedic
+    model_number: "00301"
+    model_name: "Synthetic total knee system"
+    serialized: true
+    shelf_life_months: 60
+  bipolar femoral prosthesis:
+    snomed_code: "469999008"
+    manufacturer: orthopedic
+    model_number: "00302"
+    model_name: "Synthetic bipolar hemiarthroplasty hip system"
+    serialized: true
+    shelf_life_months: 60
+  compression hip screw:
+    snomed_code: "470237009"
+    manufacturer: orthopedic
+    model_number: "00311"
+    model_name: "Synthetic compression hip screw system"
+    serialized: false
+    shelf_life_months: 60
+  dynamic hip screw:
+    snomed_code: "470237009"
+    manufacturer: orthopedic
+    model_number: "00312"
+    model_name: "Synthetic dynamic hip screw system"
+    serialized: false
+    shelf_life_months: 60
+  sliding hip screw:
+    snomed_code: "470237009"
+    manufacturer: orthopedic
+    model_number: "00313"
+    model_name: "Synthetic sliding hip screw system"
+    serialized: false
+    shelf_life_months: 60
+  intramedullary nail:
+    snomed_code: "257302005"
+    manufacturer: orthopedic
+    model_number: "00321"
+    model_name: "Synthetic intramedullary nail"
+    serialized: false
+    shelf_life_months: 60
+  cephalomedullary nail:
+    snomed_code: "257302005"
+    manufacturer: orthopedic
+    model_number: "00322"
+    model_name: "Synthetic cephalomedullary nail"
+    serialized: false
+    shelf_life_months: 60
+  cannulated screw:
+    snomed_code: "68183006"
+    manufacturer: orthopedic
+    model_number: "00331"
+    model_name: "Synthetic cannulated bone screw"
+    serialized: false
+    shelf_life_months: 60
+  volar locking plate:
+    snomed_code: "271003"
+    manufacturer: orthopedic
+    model_number: "00341"
+    model_name: "Synthetic volar locking bone plate"
+    serialized: false
+    shelf_life_months: 60
+  pedicle screw and rod construct:
+    snomed_code: "705856006"
+    manufacturer: spine
+    model_number: "00401"
+    model_name: "Synthetic pedicle screw and rod system"
+    serialized: false
+    shelf_life_months: 60

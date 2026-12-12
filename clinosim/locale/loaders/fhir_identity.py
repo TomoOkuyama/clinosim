@@ -145,16 +145,42 @@ def load_external_organizations(country: str) -> list[dict[str, Any]]:
     return list(entries) if isinstance(entries, list) else []
 
 
+class _HospitalIdentity(BaseModel):
+    """The ``hospital`` block of ``locale/<country>/facility_identity.yaml``.
+
+    JP states ``prefecture``, ``institution_code``, ``postal_code`` and ``phone``;
+    US states ``npi``, ``phone`` and the address."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    prefecture: str | None = None
+    institution_code: str | None = None
+    postal_code: str | None = None
+    phone: str | None = None
+    npi: str | None = None
+    address_line: str | None = None
+    city: str | None = None
+    state: str | None = None
+
+
+class FacilityIdentity(BaseModel):
+    """Shape of ``locale/<country>/facility_identity.yaml``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    hospital: _HospitalIdentity = Field(default_factory=_HospitalIdentity)
+
+
 @lru_cache(maxsize=8)
 def load_facility_identity(country: str) -> dict[str, Any]:
-    """The simulated hospital's own identity (Issue #3129): ``prefecture``,
-    the 10-digit ``institution_code`` (医療機関コード) and the address's
-    ``postal_code`` (Issue #3155) from
-    ``<country>/facility_identity.yaml``; empty for a country without the
-    file (US)."""
+    """The simulated hospital's own identity from
+    ``<country>/facility_identity.yaml``, the keys the file states (empty for a
+    country without the file). JP (Issue #3129, #3155, #3203): ``prefecture``,
+    the 10-digit ``institution_code`` (医療機関コード), the address's
+    ``postal_code`` and the ``phone``. US (Issue #4832): the ``npi``, ``phone``,
+    ``address_line``, ``city``, ``state`` and ``postal_code``."""
     data = _load_yaml(_country_dir(country) / "facility_identity.yaml", fallback={})
-    hospital = data.get("hospital") if isinstance(data, dict) else None
-    return dict(hospital) if isinstance(hospital, dict) else {}
+    return FacilityIdentity.model_validate(data or {}).hospital.model_dump(exclude_none=True)
 
 
 @lru_cache(maxsize=8)
