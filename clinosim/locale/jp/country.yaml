@@ -38,6 +38,7 @@ fhir_profiles: [jp_core, jp_clins, jp_echeckup]
 features:
   care_level: true
   health_checkup: true
+  insurance_numbers_optional: true
 formats:
   name_order: family_given
   date_format: "yyyy/MM/dd"

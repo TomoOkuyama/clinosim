@@ -8,8 +8,9 @@ example a lab result Observation).
 ``docs/design-guides/country-profile-spec.md`` §5: whether a profile's
 structure is emitted is decided by the country profile
 (``profile.uses(name)``); the profile URLs are data, read from
-``clinosim/codes/data/fhir-profiles-<name>.yaml`` (``profiles``: resource type
-→ URL list), the same tables the post-process profile stacking reads, plus
+the table the family declares in
+``clinosim/locale/_root/fhir_profile_families.yaml`` (``profiles``: resource
+type → URL list), the same tables the post-process profile stacking reads, plus
 their ``variants`` (``<ResourceType>/<variant>`` → URL list, Issue #3201) for
 a profile variant a builder declares itself (``Observation/LabResult``).
 
@@ -26,8 +27,8 @@ from clinosim.country_profile import country_profile
 
 
 @cache
-def _profile_urls(fhir_profile: str) -> dict[str, tuple[str, ...]]:
-    raw = data_table(f"fhir-profiles-{fhir_profile.replace('_', '-')}")
+def _profile_urls(registry: str | None) -> dict[str, tuple[str, ...]]:
+    raw = data_table(registry) if registry else {}
     table = {**(raw.get("profiles") or {}), **(raw.get("variants") or {})}
     return {str(key): tuple(str(u) for u in urls) for key, urls in table.items()}
 
@@ -37,7 +38,12 @@ def declared_profiles(resource_type: str, country: str, *fhir_profiles: str) -> 
     ``<ResourceType>/<variant>`` key) for those of ``fhir_profiles`` that
     ``country``'s output applies, in the order given (a new list each call)."""
     profile = country_profile(country)
-    return [url for name in fhir_profiles if profile.uses(name) for url in _profile_urls(name).get(resource_type, ())]
+    return [
+        url
+        for name in fhir_profiles
+        if profile.uses(name)
+        for url in _profile_urls(profile.profile_family(name).registry).get(resource_type, ())
+    ]
 
 
 def profile_meta(resource_type: str, country: str, *fhir_profiles: str) -> dict[str, Any]:

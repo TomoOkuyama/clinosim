@@ -30,7 +30,7 @@ Measured sequence of the scaffold: [`docs/recipes/country.md`](../recipes/countr
 2. Add `names.yaml`, `addresses.yaml`, `demographics.yaml`, `reference_range_lab.yaml`, `formatting.yaml`, `care_practice.yaml`, `population_genetics.yaml` and the `code_mapping_*.yaml` files
 3. Create the healthcare-system config `clinosim/config/<stem>.yaml` named by `healthcare_system` in `country.yaml`
 4. Add the entries that live outside the country folder: `clinosim/locale/shared/naming_rules.yaml`, the `pediatric_growth` block of `clinosim/modules/population/reference_data/anthropometric_reference.yaml`, and the `codes` of the `diagnosis_variants` in `clinosim/modules/encounter/reference_data/minor_burn.yaml` and `minor_laceration.yaml` (each fails loudly when missing)
-5. (Optional) A named implementation for an algorithm no country has (registered in a module listed in `IMPLEMENTATION_MODULES`, `clinosim/country_profile.py`) or a FHIR profile clinosim does not know (`FHIR_PROFILES` plus a builder gate): these edit core files
+5. (Optional) A named implementation for an algorithm no country has (registered in a module listed in `IMPLEMENTATION_MODULES`, `clinosim/country_profile.py`) (an edit of that list); a FHIR profile family is data (`clinosim/locale/_root/fhir_profile_families.yaml`, naming its guide in `clinosim/codes/sources.yaml`), only the builder gate that writes its structure is code
 6. (Optional) Add a country-specific code system to `codes/data/`
 
 Full checklist: [`../add-your-country.md`](../add-your-country.md).

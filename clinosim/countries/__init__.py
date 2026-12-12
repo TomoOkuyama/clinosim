@@ -31,6 +31,7 @@ __all__ = [
     "is_us",
     "lang_for",
     "lang_name",
+    "optional_country_yaml",
     "output_language_instruction",
 ]
 
@@ -72,6 +73,7 @@ def is_us(country: str) -> bool:
     return str(country).strip().lower() == "us"
 
 
+_LOCALE_DIR = Path(__file__).parent.parent / "locale"
 _COUNTRY_LANGUAGE_YAML = Path(__file__).parent.parent / "locale" / "shared" / "country_language.yaml"
 
 
@@ -142,6 +144,23 @@ def country_slot(country: str, *, scheme: Literal["code", "legacy_japan"] = "cod
     """
     slot = country_code(country).lower()
     return _LEGACY_SLOTS.get(slot, slot) if scheme == "legacy_japan" else slot
+
+
+def optional_country_yaml(country: str, filename: str) -> dict:
+    """Content of the optional locale file ``locale/<cc>/<filename>`` (``{}``
+    when it is absent), without its ``metadata`` header.
+
+    A country without a profile also gives ``{}``: an opt-in module never falls
+    back to another country's data (locale-loader unsupported-country
+    contract). A country that has the file is not named here, so a country
+    added by a profile and a data file needs no edit in the module.
+    """
+    try:
+        slot = country_slot(country)
+    except KeyError:
+        return {}
+    path = _LOCALE_DIR / slot / filename
+    return load_data_yaml(path) if path.is_file() else {}
 
 
 def lang_name(lang: str, *, in_lang: str | None = None) -> str:

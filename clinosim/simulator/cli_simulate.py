@@ -9,7 +9,7 @@ import sys
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from clinosim.modules._shared import is_jp
+from clinosim.country_profile import country_profile
 from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats
 from clinosim.simulator.engine import run_beta
 from clinosim.types.config import SimulatorConfig
@@ -211,8 +211,10 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     hospital_ops = getattr(args, "hospital_config", None)
     pop_label = str(population_arg) if population_arg is not None else "hospital recommended"
     print(f"clinosim simulate: population={pop_label}, seed={args.seed}, country={args.country}, period={start}~{end}")
-    if is_jp(args.country):
+    profile = country_profile(args.country)
+    if profile.uses("jp_clins"):
         _enforce_jp_clins_pkg_gate(allow_legacy=getattr(args, "allow_legacy", False))
+    if profile.feature("insurance_numbers_optional"):
         status = "on" if args.jp_insurance else "off"
         print(f"  JP insurance numbers (被保険者番号): {status}")
     if hospital_ops:

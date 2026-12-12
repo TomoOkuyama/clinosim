@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from clinosim.audit.types import Cohort, iter_ndjson
+from clinosim.country_profile import country_profile
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 
 
@@ -126,7 +127,7 @@ def _check_meta_profile_declared(cohort: Cohort, country: str) -> EvalCheck:
     # cohorts where the directory doesn't encode the country).
     from clinosim.eval.axes.locale import _detect_country_from_cohort
 
-    if _detect_country_from_cohort(cohort, country) != "JP":
+    if not country_profile(_detect_country_from_cohort(cohort, country)).uses("jp_core"):
         return EvalCheck(
             name="meta_profile_declared",
             outcome=Outcome.NA,

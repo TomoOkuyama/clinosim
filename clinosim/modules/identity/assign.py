@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Any
 
 from clinosim import determinism
-from clinosim.countries import is_jp
+from clinosim.country_profile import country_profile
 from clinosim.locale.loader import load_identity_config
 from clinosim.modules.identity.registry import get_provider
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, identity_person_seed
@@ -23,11 +23,15 @@ from clinosim.types import IdentityTimeline
 
 def identity_enabled(config: Any) -> bool:
     """Whether resident identity / insurance numbering runs for ``config``:
-    always, except for JP with ``--no-jp-insurance``
-    (``jp_insurance_numbers=False``). The batch pass (identity enricher) and
-    the per-person entry of a newborn read the same switch (Issue #3070)."""
+    always, except in a country whose profile makes the numbering optional
+    (feature ``insurance_numbers_optional``; JP) when the run switched it off
+    (``--no-jp-insurance``, ``jp_insurance_numbers=False``). The batch pass
+    (identity enricher) and the per-person entry of a newborn read the same
+    switch (Issue #3070)."""
     country = getattr(config, "country", "US") or "US"
-    return bool(getattr(config, "jp_insurance_numbers", True)) if is_jp(country) else True
+    if not country_profile(country).feature("insurance_numbers_optional"):
+        return True
+    return bool(getattr(config, "jp_insurance_numbers", True))
 
 
 def assign_identities(registry: Any, country: str, master_seed: int) -> None:

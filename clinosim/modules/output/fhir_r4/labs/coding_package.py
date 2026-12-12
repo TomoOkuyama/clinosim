@@ -419,6 +419,10 @@ class EcsRuntimePackage:
                     if not code or not display or len(code) != 17:
                         continue
                     designation_ja: str | None = None
+                    # "ja" is the language code that the JP-CLINS CodeSystem itself
+                    # uses on the Japanese designation of a code; it describes
+                    # the package's content, not a country decision
+                    # (guard: test_country_branches_are_data_4820).
                     for dg in c.get("designation", []):
                         if dg.get("language") == "ja":
                             designation_ja = dg.get("value")

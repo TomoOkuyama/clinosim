@@ -9,6 +9,8 @@ import argparse
 import json
 from typing import Any
 
+from clinosim.country_profile import supported_countries
+
 
 def register(sub: argparse._SubParsersAction) -> None:
     """Add the `catalog-codes` command and its options to the command-line parser."""
@@ -19,7 +21,9 @@ def register(sub: argparse._SubParsersAction) -> None:
             "(same format as a dataset's catalog/codes-used.ndjson)"
         ),
     )
-    cc.add_argument("--country", required=True, choices=["US", "JP"], help="Country whose codes are listed")
+    cc.add_argument(
+        "--country", required=True, choices=list(supported_countries()), help="Country whose codes are listed"
+    )
     cc.add_argument("-o", "--output", required=True, help="Output NDJSON file")
     cc.add_argument("--previous", default=None, help="The same country's catalog of the previous release, to compare")
     cc.add_argument("--diff-label", default="the previous release", help="Name of the previous release in the diff")

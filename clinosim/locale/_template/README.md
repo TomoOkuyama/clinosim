@@ -12,6 +12,7 @@ full walk-through.
 
 | File | Required? | Purpose |
 |---|---|---|
+| `country.yaml` | ✓ | The country profile: language, time zone, code systems, FHIR profile families, features, named implementations. Profiles and the terminology packages behind them are data only (`fhir_profile_families.yaml` and `clinosim/codes/sources.yaml`); see the placeholders in this file |
 | `names.yaml` | ✓ | Given / family names + frequency weights |
 | `addresses.yaml` | ✓ | Regions / postal codes |
 | `demographics.yaml` | ✓ | Age / blood type / chronic-disease prevalence / disease incidence |

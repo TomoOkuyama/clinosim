@@ -43,6 +43,7 @@ from typing import Any
 from clinosim.audit.registry import ModuleAuditSpec
 from clinosim.audit.types import AuditFinding, AxisResult, Cohort, Severity
 from clinosim.codes import get_system_uri, jp_clins_lab_system
+from clinosim.country_profile import supported_countries
 
 # ────────────────────────────────────────────────────────────────────
 # Predicates
@@ -219,7 +220,7 @@ def _detect_flat_country(cohort: Cohort) -> str | None:
     for row in cohort.ndjson("", "Patient"):
         for addr in row.get("address") or []:
             code = (addr.get("country") or "").upper()
-            if code in {"JP", "US"}:
+            if code in supported_countries():
                 return code.lower()
         break  # only inspect the first Patient
     return None

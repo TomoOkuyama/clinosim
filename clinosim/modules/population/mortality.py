@@ -39,8 +39,8 @@ from typing import Any
 
 import numpy as np
 
+from clinosim.countries import country_slot
 from clinosim.locale.loader import load_actuarial_life_table, load_condition_mortality_smr
-from clinosim.modules._shared import is_jp
 from clinosim.modules.population._population_thresholds import BMI_OBESE_THRESHOLD
 from clinosim.modules.population._population_workflow_thresholds import LEGAL_ADULT_AGE
 from clinosim.types.population import PersonRecord
@@ -71,7 +71,10 @@ def _locale_key(country: str, section: str) -> str:
     US block (Issue #2203: a third country used to get the US data even when
     the yaml carried its own).
     """
-    key = "jp" if is_jp(country) else str(country).lower()
+    try:
+        key = country_slot(country)
+    except KeyError:  # no profile: the lower-case code names its own block, if the table has one
+        key = str(country).strip().lower()
     return key if key in (_life_table().get(section) or {}) else "us"
 
 

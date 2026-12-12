@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
+from clinosim.country_profile import supported_countries
 from clinosim.simulator.cli_common import _print_summary, _run_exports
 
 
@@ -32,7 +33,7 @@ def _run_enumerate(args: Any) -> None:
     from clinosim.modules.output.cohort_summary import write_cohort_summary
     from clinosim.simulator.enumerate import CoverageExplosionError, plan_enumeration, run_enumeration
 
-    countries = ["JP", "US"] if args.include_both_countries else [args.country]
+    countries = list(supported_countries()) if args.include_both_countries else [args.country]
 
     try:
         plan = plan_enumeration(
@@ -137,7 +138,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     en.add_argument(
         "--country",
         default="US",
-        choices=["JP", "US"],
+        choices=list(supported_countries()),
         help="Country locale (single). Default: US (Issue #570 convention).",
     )
     en.add_argument(

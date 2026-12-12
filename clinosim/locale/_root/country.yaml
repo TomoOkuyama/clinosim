@@ -36,7 +36,9 @@ code_systems:
   drug: rxnorm
   procedure: cpt
   microbiology: loinc
-# FHIR profiles applied to output (us_core, jp_core, jp_clins, jp_echeckup).
+# FHIR profile families applied to output: names declared in
+# clinosim/locale/_root/fhir_profile_families.yaml (each family names its package in
+# clinosim/codes/sources.yaml, and a country may use only a family published for it).
 fhir_profiles: []
 # Country features (off unless a country switches them on).
 features:
@@ -44,6 +46,9 @@ features:
   # a country switches it on (it never ran for the US).
   health_checkup: false
   care_level: false
+  # The household / resident insurance numbering can be switched off by a run option
+  # (JP --no-jp-insurance); off means the numbering always runs.
+  insurance_numbers_optional: false
   maternal_tdap: false
 formats:
   name_order: given_family

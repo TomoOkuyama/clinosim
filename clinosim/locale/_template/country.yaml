@@ -31,8 +31,10 @@ code: XX
 # language: xx
 # timezone: "+00:00"
 # code_systems: {lab: loinc, diagnosis: icd-10-cm, drug: rxnorm, procedure: cpt, microbiology: loinc}
-# fhir_profiles: []
-# features: {care_level: false}
+# fhir_profiles: []          # families declared in clinosim/locale/_root/fhir_profile_families.yaml
+#                            # (us_core, jp_core, jp_clins, jp_echeckup); each one's package must be
+#                            # published for this country in clinosim/codes/sources.yaml (countries)
+# features: {care_level: false, insurance_numbers_optional: false}
 # formats: {name_order: given_family, physician_name_prefix: "Dr."}
 # healthcare_system: xx          # stem of the healthcare-system YAML in clinosim/config/
 # implementations: {egfr_equation: ckd_epi_2021}

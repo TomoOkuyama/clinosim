@@ -12,8 +12,6 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Protocol, runtime_checkable
 
-from clinosim.countries import is_jp
-
 
 class FormatType(StrEnum):
     """Document content format type."""
@@ -144,7 +142,8 @@ class DocumentTypeSpec:
 
     Empty tuple (default) means no JP-specific override; the
     country-neutral ``composition_sections`` is used. When non-empty,
-    this replaces ``composition_sections`` for ``country == "JP"``. The
+    this replaces ``composition_sections`` for a country whose profile
+    applies the ``jp_clins`` family (JP). The
     section keys themselves are English snake_case identifiers that the
     narrative renderer consumes; conversion to the FHIR numeric section
     codes (``jp-codeSystem-clins-document-section``) happens inside the
@@ -155,11 +154,19 @@ class DocumentTypeSpec:
     """JP-CLINS-specific LLM-replacement sections.
 
     Empty tuple (default) means fall through to
-    ``llm_enabled_sections``. Non-empty replaces it for ``country ==
-    "JP"``. Keeping a JP-specific field lets JP LLM-replacement
+    ``llm_enabled_sections``. Non-empty replaces it for a country
+    whose profile applies the ``jp_clins`` family. Keeping a JP-specific field lets JP LLM-replacement
     candidates be declared independently of the US-side list (which may
     contain US-only section names).
     """
+
+    @staticmethod
+    def _jp_clins_structure(country: str) -> bool:
+        """Whether ``country`` writes documents in the JP-CLINS structure
+        (its profile applies the ``jp_clins`` family)."""
+        from clinosim.country_profile import country_profile
+
+        return country_profile(country).uses("jp_clins")
 
     def composition_sections_for(self, country: str) -> tuple[str, ...]:
         """Return the section list for ``country``.
@@ -170,7 +177,7 @@ class DocumentTypeSpec:
         the JP-specific list is preferred. Otherwise the
         country-neutral ``composition_sections`` is returned as-is.
         """
-        if is_jp(country) and self.composition_sections_jp:
+        if self._jp_clins_structure(country) and self.composition_sections_jp:
             return self.composition_sections_jp
         return self.composition_sections
 
@@ -188,7 +195,7 @@ class DocumentTypeSpec:
         review flagged. The US path always returns
         ``llm_enabled_sections`` unchanged.
         """
-        if is_jp(country) and self.llm_enabled_sections_jp:
+        if self._jp_clins_structure(country) and self.llm_enabled_sections_jp:
             merged: list[str] = list(self.llm_enabled_sections)
             for s in self.llm_enabled_sections_jp:
                 if s not in merged:

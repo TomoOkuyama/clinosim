@@ -80,8 +80,9 @@ Governing spec: [`code-mapping-and-localization-spec.md`](code-mapping-and-local
 | `clinosim/countries/__init__.py` `lang_for(country)` / `normalize_lang(lang)` | The output language of a country, and the one normalisation of a language argument. |
 | `clinosim/countries/__init__.py` `country_code(country)` | `"JP"` / `"US"` from any spelling (`"jp"`, the legacy locale key `"japan"`, ...) for helpers that take the upper-case code. `is_jp` accepts the same spellings. |
 | `clinosim/countries/__init__.py` `country_slot(country, scheme=...)` | The section key of a per-country YAML block. |
+| `clinosim/countries/__init__.py` `optional_country_yaml(country, filename)` | An optional per-country locale file (`locale/<cc>/<filename>`), `{}` when the country has no profile or no such file. The gate of opt-in modules; never `is_us(...) or is_jp(...)`. |
 | `clinosim/countries/__init__.py` `lang_name(lang, in_lang=)` / `output_language_instruction(lang)` / `has_authored_narrative(lang)` | Language names, the LLM "write in this language" instruction, and whether a language has authored narrative content. |
-| `clinosim/country_profile.py` `country_profile(country).uses(fhir_profile)` | Whether the country's FHIR output applies a FHIR profile (`jp_core`, `jp_clins`, `jp_echeckup`, `us_core`); builders take the country, never decide profile structure from the output language (Issue #3216). |
+| `clinosim/country_profile.py` `country_profile(country).uses(fhir_profile)` | Whether the country's FHIR output applies a FHIR profile (a family declared in `locale/_root/fhir_profile_families.yaml`: `jp_core`, `jp_clins`, `jp_echeckup`, `us_core`); builders take the country, never decide profile structure from the output language (Issue #3216). |
 
 ## 4. Codes and display text
 

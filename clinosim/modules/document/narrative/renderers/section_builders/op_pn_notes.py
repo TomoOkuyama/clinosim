@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import lookup as code_lookup
+from clinosim.codes import system_key_for
 from clinosim.codes.procedures import (
     procedure_aftercare,
     procedure_default_body_site,
@@ -35,7 +36,6 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_narrative_labels
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules._shared import is_jp
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._localization import (
     _localize_op_approach,
@@ -486,16 +486,14 @@ def build_pn_procedure_name(generator: TemplateNarrativeGenerator, ctx: Narrativ
     code_jp = str(_o(proc, "procedure_code_jp", "") or "")
     code_us = str(_o(proc, "procedure_code_us", "") or "")
     code = str(_o(proc, "procedure_code", "") or "")
-    # The procedure code system is a country rule: JP uses ``code_jp``
-    # (K-codes / 診療報酬点数コード), other countries ``code_us`` (CPT);
-    # fall back to the base ``code`` field when that slot is empty.
-    jp = is_jp(ctx.locale)
-    if jp and code_jp:
-        primary_code = code_jp
-        system_key = "k-codes"
-    elif not jp and code_us:
-        primary_code = code_us
-        system_key = "cpt"
+    # The procedure code system is the country profile's: the procedure carries
+    # one slot per code system (``code_jp`` for K-codes / 診療報酬点数コード,
+    # ``code_us`` for CPT); the slot of the country's system is used, and the
+    # base ``code`` field when that slot is empty or the system has no slot.
+    country_system = system_key_for("procedure", ctx.locale)
+    primary_code = {"k-codes": code_jp, "cpt": code_us}.get(country_system, "")
+    if primary_code:
+        system_key = country_system
     else:
         primary_code = code
         system_key = "k-codes"
