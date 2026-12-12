@@ -1,4 +1,10 @@
-"""Where a fetched terminology package lives, and how to fetch one (Issue #4814).
+"""Find and download the external terminology packages that clinosim reads.
+
+Some code lists and FHIR profile packages (for example the Japanese JP-CLINS
+package) are not shipped with clinosim; users download them once into a local
+cache. This module knows where that cache is, finds a package in it, and
+downloads and checks a package. It affects which codes and displays can appear
+in the generated FHIR output and which packages the validators use.
 
 Resolution order, the cache layout and the fetch rules are in
 ``docs/design-guides/terminology-sources-spec.md`` (sections 4 and 10). The
