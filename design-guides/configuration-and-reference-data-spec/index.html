@@ -1048,6 +1048,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -2849,6 +2879,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#6-human-readable-headers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Human-readable headers
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3112,6 +3153,24 @@
 <tr>
 <td>Unread keys: authored keys that no code reads (§2). The loader report of Issue #4482 (<code>planned_keys_report</code>) lists the keys under <code>planned:</code>; keys outside it that nothing reads are not yet reported, so the count is taken by hand at the stage checkpoint (META #4479).</td>
 <td>no guard yet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-human-readable-headers">6. Human-readable headers<a class="headerlink" href="#6-human-readable-headers" title="Permanent link">&para;</a></h2>
+<p>Every YAML under <code>clinosim/</code> and <code>datasets/*/spec.yaml</code> explains itself to a reader who knows neither clinosim nor medical informatics. The rules (the seven header labels, key comments, language, what stays out of the first lines, where long explanations go) are held in one place, <a href="../documentation-and-code-quality-policy/"><code>documentation-and-code-quality-policy.md</code></a> §4.1; this section lists the guard only.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Canonical code</th>
+<th>Guard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A YAML data file starts with the seven labelled header lines (<code>What it is</code>, <code>Affects</code>, <code>Read by</code>, <code>How to edit</code>, <code>Units</code>, <code>Source</code>, <code>Terms</code>), each with text; <code>What it is</code>, <code>Affects</code> and <code>Units</code> carry no internal label; <code>Units</code> is not <code>n/a</code> when the file has a numeric value. A new file conforms; a file that does not yet conform is on an allow-list that may only shrink. The shared meanings are in <a href="../../reference/glossary/"><code>docs/reference/glossary.md</code></a>, and a family of files is explained once in its directory <code>README.md</code> / <code>README.ja.md</code>.</td>
+<td><code>scripts/check_comments.py</code>, <code>scripts/check_yaml_headers.py</code>; <code>scripts/check_yaml_comment_only.py</code> proves that a header edit left the data unchanged</td>
+<td><code>tests/unit/repo/test_comment_standard.py</code> (<code>tests/unit/repo/yaml_header_allowlist.txt</code>)</td>
 </tr>
 </tbody>
 </table>

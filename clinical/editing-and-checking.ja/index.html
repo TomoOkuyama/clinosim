@@ -1048,6 +1048,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -2851,6 +2881,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#書く-yaml-のコメントとヘッダ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        書く YAML のコメントとヘッダ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#日本向けの内容の日本語表記" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3208,6 +3249,8 @@
 <li>どの値がモデリング上の選択かを PR の本文に書きます。出典がまだ欲しい間は、メンテナが <code>needs-source</code> ラベルを付けます。後で出典が見つかれば、<code>metadata.sources</code> に追加し (kind は <code>guideline</code>、<code>label</code>、<code>statistic</code>、<code>paper</code>)、コメントを外します。</li>
 <li>モデリング上の選択は臨床的な主張ではありません。出典が述べている値を変えるために使わないでください。出典のある値は、その出典によってのみ変更します。</li>
 </ul>
+<h3 id="書く-yaml-のコメントとヘッダ">書く YAML のコメントとヘッダ<a class="headerlink" href="#書く-yaml-のコメントとヘッダ" title="Permanent link">&para;</a></h3>
+<p>すべての YAML は、7 つのラベル付きコメント行 (<code>What it is</code>, <code>Affects</code>, <code>Read by</code>, <code>How to edit</code>, <code>Units</code>, <code>Source</code>, <code>Terms</code>) で始め、医療の外の読者にも分かるようにします。医学用語・略語の初出、単位が自明でない数値、列挙値、順序に意味のあるリストにはコメントを付けます。レビュー項目: 変更が触れた YAML のヘッダを読み、平易な英語で、単位と出典が書かれ、冒頭に Issue 番号がないことを確かめます。規則は <a href="../../design-guides/documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §4.1、共通用語は<a href="../../reference/glossary.ja/">用語集</a>にあり、機械的な部分は <code>python scripts/check_comments.py --ratchet</code> で確認できます。</p>
 <h3 id="日本向けの内容の日本語表記">日本向けの内容の日本語表記<a class="headerlink" href="#日本向けの内容の日本語表記" title="Permanent link">&para;</a></h3>
 <p>日本語の出力は、日本の電子カルテのように読めるものにします。</p>
 <ul>

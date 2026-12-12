@@ -1048,6 +1048,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -2849,6 +2879,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#6-人が読めるヘッダ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 人が読めるヘッダ
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3112,6 +3153,24 @@
 <tr>
 <td>未読のキー: どのコードも読まない、書かれたキー(§2)。Issue #4482 のローダーの報告 (<code>planned_keys_report</code>) は <code>planned:</code> の下のキーを列挙する。その外にあって誰も読まないキーはまだ報告されないため、数えるのは段階のチェックポイントでの手作業になる(META #4479)。</td>
 <td>ガードはまだ無い</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-人が読めるヘッダ">6. 人が読めるヘッダ<a class="headerlink" href="#6-人が読めるヘッダ" title="Permanent link">&para;</a></h2>
+<p><code>clinosim/</code> 以下と <code>datasets/*/spec.yaml</code> の全 YAML は、clinosim も医療情報学も知らない読者に自分自身を説明します。規則 (7 つのヘッダラベル、キーコメント、言語、冒頭に書かないもの、長い説明の置き場所) は <a href="../documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §4.1 の 1 か所に置き、この節はガードのみを挙げます。</p>
+<table>
+<thead>
+<tr>
+<th>規則</th>
+<th>正準コード</th>
+<th>ガード</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YAML データファイルは 7 つのラベル付きヘッダ行 (<code>What it is</code>, <code>Affects</code>, <code>Read by</code>, <code>How to edit</code>, <code>Units</code>, <code>Source</code>, <code>Terms</code>) で始まり、各行に本文がある。<code>What it is</code>・<code>Affects</code>・<code>Units</code> に内部ラベルを書かない。数値があるファイルの <code>Units</code> は <code>n/a</code> にしない。新規ファイルは適合させ、未適合のファイルは縮む一方の許可リストに載せる。共通の意味は <a href="../../reference/glossary.ja/"><code>docs/reference/glossary.ja.md</code></a>、ファイル群の説明は各ディレクトリの <code>README.md</code> / <code>README.ja.md</code> に 1 回だけ書く。</td>
+<td><code>scripts/check_comments.py</code>, <code>scripts/check_yaml_headers.py</code>。<code>scripts/check_yaml_comment_only.py</code> はヘッダの編集でデータが変わっていないことを確かめる</td>
+<td><code>tests/unit/repo/test_comment_standard.py</code> (<code>tests/unit/repo/yaml_header_allowlist.txt</code>)</td>
 </tr>
 </tbody>
 </table>

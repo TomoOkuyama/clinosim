@@ -1054,6 +1054,8 @@
       
         
       
+        
+      
     
     
     
@@ -1340,6 +1342,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -3063,6 +3093,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Every English page changed since the previous tag has its <code>.ja.md</code> counterpart updated, and the reverse (<code>git diff --stat vPREV..HEAD -- '*.md'</code>).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Counts and defaults stated in <code>README.md</code> and <code>docs/</code> (diseases, resource types, CLI defaults) match the code.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Every user-visible string added to a configuration file since the previous tag (for example a hold reason or a document label) has its Japanese and English text; nothing falls back to a key or to the other language.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>python scripts/check_comments.py</code> passes: every YAML data file has the plain-language header and every Python module and public function a docstring, and both allow-lists (<code>tests/unit/repo/yaml_header_allowlist.txt</code>, <code>tests/unit/repo/python_docstring_allowlist.txt</code>) are empty. The command prints the conforming and non-conforming counts. A reviewer reads the headers and docstrings of the files changed since the previous tag (<code>git diff --name-only vPREV..HEAD -- '*.yaml' '*.py'</code>) for plain-language accuracy (<a href="../../design-guides/documentation-and-code-quality-policy/">policy §4.1</a>).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>mkdocs build --strict</code> passes locally (the <code>docs.yml</code> workflow runs the same command).</li>
 </ul>
 <h2 id="2-generation-speed-has-not-regressed">2. Generation speed has not regressed<a class="headerlink" href="#2-generation-speed-has-not-regressed" title="Permanent link">&para;</a></h2>

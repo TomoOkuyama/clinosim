@@ -1048,6 +1048,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -2919,6 +2949,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に変更した英語ページの <code>.ja.md</code> 版も更新されている (逆も同様、<code>git diff --stat vPREV..HEAD -- '*.md'</code>)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>README.md</code> と <code>docs/</code> に書かれた件数・既定値 (疾患数、リソース種別、CLI の既定値) がコードと一致する。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に設定ファイルへ追加した利用者に見える文字列 (保留理由や文書ラベルなど) に日本語と英語の両方がある。キーや他言語に落ちていない。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>python scripts/check_comments.py</code> が通る。全 YAML データファイルに平易なヘッダがあり、全 Python モジュールと公開関数に docstring があり、2 つの許可リスト (<code>tests/unit/repo/yaml_header_allowlist.txt</code>, <code>tests/unit/repo/python_docstring_allowlist.txt</code>) が空である。コマンドは適合・不適合の件数を出力する。前回タグ以降に変更したファイル (<code>git diff --name-only vPREV..HEAD -- '*.yaml' '*.py'</code>) のヘッダと docstring を、レビュアーが平易さと正確さの観点で読む (<a href="../../design-guides/documentation-and-code-quality-policy.ja/">ポリシー §4.1</a>)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> ローカルで <code>mkdocs build --strict</code> が通る (<code>docs.yml</code> workflow も同じコマンドを実行する)。</li>
 </ul>
 <h2 id="2-生成速度が劣化していない">2. 生成速度が劣化していない<a class="headerlink" href="#2-生成速度が劣化していない" title="Permanent link">&para;</a></h2>

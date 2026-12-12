@@ -1010,6 +1010,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="4. Source-code comment language">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-comment-rules-for-yaml-data-files-and-python-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Comment rules for YAML data files and Python code
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1198,6 +1215,8 @@
   
     
     
+      
+        
       
         
       
@@ -1523,6 +1542,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -3036,6 +3083,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="4. Source-code comment language">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-comment-rules-for-yaml-data-files-and-python-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Comment rules for YAML data files and Python code
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3264,7 +3328,9 @@ its history.</p>
 <h2 id="4-source-code-comment-language">4. Source-code comment language<a class="headerlink" href="#4-source-code-comment-language" title="Permanent link">&para;</a></h2>
 <p><strong>Default: English.</strong> Every comment (line comment, docstring, TODO/FIXME
 marker, block comment) is written in English unless it falls into an
-explicitly permitted Japanese-comment category listed below.</p>
+explicitly permitted Japanese-comment category listed below. The content
+rules for comments, docstrings and YAML headers are in
+<a href="#41-comment-rules-for-yaml-data-files-and-python-code">§4.1</a>.</p>
 <p><strong>Permitted Japanese-comment categories</strong>:</p>
 <ol>
 <li><strong>JP-Core / JP-CLINS profile invariants.</strong> When a comment exists to
@@ -3293,6 +3359,56 @@ explicitly permitted Japanese-comment category listed below.</p>
 <p>A comment that only says "Japanese output" or "JP handling" without
 quoting the spec text does <strong>not</strong> qualify for the Japanese exception —
 write it in English.</p>
+<h3 id="41-comment-rules-for-yaml-data-files-and-python-code">4.1 Comment rules for YAML data files and Python code<a class="headerlink" href="#41-comment-rules-for-yaml-data-files-and-python-code" title="Permanent link">&para;</a></h3>
+<p>One comment policy covers the YAML data files and the Python source. The aim is that a reader who knows neither clinosim nor medical informatics can tell what a file or function is, what it changes in the generated data, and what each medical term and number means. This section adds to §4 (comment language) and does not replace it: the language rule of §4 applies to both, with the YAML extension below. Where a rule here and a rule above differ, this section governs the points it names (header, docstring and key-comment content) and §4 governs the language.</p>
+<p><strong>YAML header (every YAML under <code>clinosim/</code> and <code>datasets/*/spec.yaml</code>).</strong> Comment lines before the first key (after <code>---</code> if present) carry seven labels, each with text:</p>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>What it is:</code></td>
+<td>1 to 3 plain sentences, no jargon.</td>
+</tr>
+<tr>
+<td><code>Affects:</code></td>
+<td>Which generated output changes when the file changes.</td>
+</tr>
+<tr>
+<td><code>Read by:</code></td>
+<td>The module or loader that reads it (for maintainers).</td>
+</tr>
+<tr>
+<td><code>How to edit:</code></td>
+<td>Safe-edit rules; the file is edited as text only.</td>
+</tr>
+<tr>
+<td><code>Units:</code></td>
+<td>The unit of every numeric value, or <code>n/a</code> when the file has no numeric value.</td>
+</tr>
+<tr>
+<td><code>Source:</code></td>
+<td>The <code>metadata.sources</code> entry, a named authority, or "modelling choice of this simulator".</td>
+</tr>
+<tr>
+<td><code>Terms:</code></td>
+<td>Each term or abbreviation used, with a plain meaning, or a pointer to <a href="../../reference/glossary/"><code>docs/reference/glossary.md</code></a> plus the few terms specific to this file (<code>n/a</code> allowed for a tiny file).</td>
+</tr>
+</tbody>
+</table>
+<p>Maintainer history (issue numbers, decision ids, source notes) is kept, below the seven labels, under <code>History:</code> or <code>Notes:</code>; its content is never deleted, but it is rewritten to be self-contained (next paragraph).</p>
+<p><strong>Every comment is self-contained.</strong> This applies to every comment and docstring in YAML and Python, including <code>History:</code> and <code>Notes:</code>, and follows §3. A comment states its meaning in its own words: a reader who has only this file must understand it without opening an issue, a pull request, another document or the git history. An issue or PR number, a decision id or a link may follow the explanation as a pointer for more detail, never replace it (write "rounded to whole days because the source table reports days (Issue #123)", not "see #123"). Session or conversation labels, insider references ("as discussed", "the previous fix"), local or gitignored paths and time-relative words without a date are not allowed in comments; replace them with the fact they stood for.</p>
+<p><strong>YAML key comments.</strong> A comment is required on the first use of a medical or statistical term or abbreviation, on a numeric parameter whose unit is not obvious from the key, on every enumerated string value (what each value means) and on every list whose order matters. A repeated structure (the 48 encounter files, the disease files) is documented once, in the header <code>Terms:</code> or the directory <code>README.md</code> / <code>README.ja.md</code> "How to read these files" section, not per entry.</p>
+<p><strong>Python.</strong> Under <code>clinosim/</code>: every module has a docstring whose first paragraph says in plain words what the module does and which generated output it affects. A public function or class that encodes clinical or statistical logic has a docstring that explains the rule in plain words, the units of its parameters and return value, and the source of any clinical number (or "modelling choice"). A medical term or abbreviation is explained at its first use in a module, or the module links to <a href="../../reference/glossary/"><code>docs/reference/glossary.md</code></a>. Inline comments explain why, not what. A numeric constant that remains in code (the rest move to YAML, §5) carries its unit and source. Private helpers (a leading <code>_</code>), properties and functions of at most two statements need no docstring. Test modules keep a one-line purpose docstring; they are exempt from the clinical-docstring rule.</p>
+<p><strong>What must not be in these comments.</strong> The first paragraph of a module docstring, and the YAML <code>What it is:</code>, <code>Affects:</code> and <code>Units:</code> lines, carry no internal label: no issue number, decision id (<code>AD-nn</code>), session label, pull-request number, and for YAML no RNG, golden-file or internal-path jargon. History goes below, under <code>History:</code> / <code>Notes:</code> or a later paragraph, or stays in git.</p>
+<p><strong>Language.</strong> English by default, as in §4. For YAML, Japanese may be added for Japan-specific content (<code>locale/jp</code>, Japanese code systems and code mappings) and for verbatim quotes of Japanese authorities with an English gloss; <code>What it is:</code> and <code>Affects:</code> are always English. For Python only the three categories of §4 apply.</p>
+<p><strong>Where long explanations go.</strong> The directory README for a file family, <a href="../../reference/glossary/"><code>docs/reference/glossary.md</code></a> for shared terms (and its Japanese counterpart), and the specification documents for rules; a comment points to them instead of repeating them.</p>
+<p><strong>How to check.</strong> <code>python scripts/check_comments.py</code> checks both halves in one command (<code>--ratchet</code> for development, <code>--measure</code> for counts by package); <code>python scripts/check_yaml_comment_only.py</code> proves that a documentation-only YAML edit left the data unchanged. The guard is <code>tests/unit/repo/test_comment_standard.py</code>, with two allow-lists (<code>yaml_header_allowlist.txt</code>, <code>python_docstring_allowlist.txt</code>) that may only shrink: a file or item that conforms leaves the list, and a new file must conform. Both lists are empty at a release (<a href="../../development/release-checklist/">release checklist</a>). The review item is in <a href="../../clinical/editing-and-checking/">Editing and checking clinical content</a>.</p>
+<p>Related: the YAML rules are listed with their guard in <a href="../configuration-and-reference-data-spec/"><code>configuration-and-reference-data-spec.md</code></a> §2.</p>
 <hr />
 <h2 id="5-constants-and-configuration">5. Constants and configuration<a class="headerlink" href="#5-constants-and-configuration" title="Permanent link">&para;</a></h2>
 <p>Every scalar constant, threshold, cutoff, or magic number that affects

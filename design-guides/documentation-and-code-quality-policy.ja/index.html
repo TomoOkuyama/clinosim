@@ -1048,6 +1048,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -2847,6 +2877,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="4. ソースコードコメント言語">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-yaml-データファイルと-python-のコメント規則" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 YAML データファイルと Python のコメント規則
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3077,7 +3124,8 @@ Issue を起票し PR description に link)。</p>
 <h2 id="4-ソースコードコメント言語">4. ソースコードコメント言語<a class="headerlink" href="#4-ソースコードコメント言語" title="Permanent link">&para;</a></h2>
 <p><strong>デフォルト: 英語</strong>。全コメント (line comment、docstring、TODO/FIXME
 マーカー、block comment) は英語。以下の明示的許可カテゴリに該当する
-場合のみ日本語コメント許可。</p>
+場合のみ日本語コメント許可。コメント・docstring・YAML ヘッダの内容規則は
+<a href="#41-yaml-データファイルと-python-のコメント規則">§4.1</a> にあります。</p>
 <p><strong>日本語コメント許可カテゴリ</strong>:</p>
 <ol>
 <li><strong>JP-Core / JP-CLINS プロファイル不変条件。</strong> 日本の医療プロファ
@@ -3105,6 +3153,56 @@ Issue を起票し PR description に link)。</p>
 </ul>
 <p>spec テキストを引用せず単に "Japanese output" や "JP handling" と
 述べるコメントは日本語例外 <strong>に該当しない</strong> — 英語で書く。</p>
+<h3 id="41-yaml-データファイルと-python-のコメント規則">4.1 YAML データファイルと Python のコメント規則<a class="headerlink" href="#41-yaml-データファイルと-python-のコメント規則" title="Permanent link">&para;</a></h3>
+<p>YAML データファイルと Python ソースに、1 つのコメント方針を適用します。clinosim も医療情報学も知らない読者が、ファイルや関数が何で、生成データの何を変え、医学用語や数値が何を意味するかを読み取れることが目的です。この節は §4 (コメント言語) を補うもので置き換えません。言語の規則は §4 を両方に適用し、YAML のみ下記の拡張があります。ここと上の規則が食い違う場合、この節が扱う点 (ヘッダ・docstring・キーコメントの内容) はこの節が、言語は §4 が優先します。</p>
+<p><strong>YAML ヘッダ (<code>clinosim/</code> 以下の全 YAML と <code>datasets/*/spec.yaml</code>)。</strong> 最初のキーの前 (<code>---</code> があればその後) のコメント行に、7 つのラベルを本文付きで書きます。</p>
+<table>
+<thead>
+<tr>
+<th>ラベル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>What it is:</code></td>
+<td>1〜3 文の平易な説明 (専門用語なし)。</td>
+</tr>
+<tr>
+<td><code>Affects:</code></td>
+<td>ファイルを変えると生成物のどこが変わるか。</td>
+</tr>
+<tr>
+<td><code>Read by:</code></td>
+<td>読み込むモジュール / ローダ (メンテナ向け)。</td>
+</tr>
+<tr>
+<td><code>How to edit:</code></td>
+<td>安全な編集のルール。編集はテキストのみ。</td>
+</tr>
+<tr>
+<td><code>Units:</code></td>
+<td>全数値の単位。数値がなければ <code>n/a</code>。</td>
+</tr>
+<tr>
+<td><code>Source:</code></td>
+<td><code>metadata.sources</code> の項目、名前を挙げた権威、または "modelling choice of this simulator"。</td>
+</tr>
+<tr>
+<td><code>Terms:</code></td>
+<td>使う用語・略語の平易な意味、または <a href="../../reference/glossary.ja/"><code>docs/reference/glossary.ja.md</code></a> への参照とそのファイル固有の用語 (小さなファイルは <code>n/a</code> 可)。</td>
+</tr>
+</tbody>
+</table>
+<p>メンテナの履歴 (Issue 番号、決定 ID、出典メモ) は、7 ラベルの下の <code>History:</code> または <code>Notes:</code> に残す。内容は削除しないが、次の段落に従って自己完結した文に書き直す。</p>
+<p><strong>コメントはすべて自己完結させる。</strong> YAML と Python のすべてのコメントと docstring (<code>History:</code> と <code>Notes:</code> を含む) に適用し、§3 に従う。コメントは意味を自分の言葉で述べる。そのファイルだけを持つ読み手が、Issue・pull request・他の文書・git の履歴を開かずに理解できなければならない。Issue や PR の番号、決定 ID、リンクは、詳しい情報への参照として説明の後に添えてよいが、説明の代わりにはしない (「#123 参照」ではなく「出典の表が日数で報告しているため日単位に丸める (Issue #123)」と書く)。セッションや会話のラベル、内輪の参照 (「前に話した通り」「前回の修正」)、ローカルや gitignore されたパス、日付のない相対的な時間表現はコメントに書かない。それが指していた事実に置き換える。</p>
+<p><strong>YAML キーコメント。</strong> 医学・統計の用語や略語の初出、キー名から単位が自明でない数値パラメータ、列挙された文字列値 (各値の意味)、順序に意味のあるリストにコメントが必要です。繰り返し構造 (48 個の encounter ファイル、disease ファイル) は、エントリごとではなく、ヘッダの <code>Terms:</code> かディレクトリの <code>README.md</code> / <code>README.ja.md</code> の「ファイルの読み方」に 1 回だけ書きます。</p>
+<p><strong>Python。</strong> <code>clinosim/</code> 以下では、全モジュールに docstring を置き、第 1 段落でそのモジュールが何をし、生成物のどこに影響するかを平易に書きます。臨床・統計ロジックを持つ公開関数・クラスの docstring には、規則を平易に、引数と戻り値の単位、臨床数値の出典 (または "modelling choice") を書きます。医学用語・略語はモジュール内の初出で説明するか、<a href="../../reference/glossary.ja/"><code>docs/reference/glossary.ja.md</code></a> にリンクします。インラインコメントは what でなく why を書きます。コードに残る数値定数 (他は YAML へ、§5) には単位と出典を付けます。private ヘルパ (先頭 <code>_</code>)、property、2 文以下の関数には docstring を求めません。テストモジュールには目的を 1 行で書いた docstring を置き、臨床 docstring の規則は免除されます。</p>
+<p><strong>コメントに書いてはならないもの。</strong> モジュール docstring の第 1 段落と、YAML の <code>What it is:</code>・<code>Affects:</code>・<code>Units:</code> には内部ラベルを書きません。Issue 番号、決定 ID (<code>AD-nn</code>)、セッション名、PR 番号、YAML では RNG・golden・内部パスの用語も不可です。履歴は下 (<code>History:</code> / <code>Notes:</code> または後段の段落) か git に残します。</p>
+<p><strong>言語。</strong> §4 のとおり既定は英語。YAML では、日本固有の内容 (<code>locale/jp</code>、日本のコード体系・コード対応表) と、日本の権威資料の逐語引用 (英語の注釈付き) に限り日本語を追加できます。<code>What it is:</code> と <code>Affects:</code> は常に英語です。Python は §4 の 3 カテゴリのみです。</p>
+<p><strong>長い説明の置き場所。</strong> ファイル群のディレクトリ README、共通用語は <a href="../../reference/glossary.ja/"><code>docs/reference/glossary.ja.md</code></a>、規則は仕様書。コメントはそれらを指し、繰り返しません。</p>
+<p><strong>確認方法。</strong> <code>python scripts/check_comments.py</code> が YAML と Python の両方を 1 コマンドで確認します (<code>--ratchet</code> は開発時、<code>--measure</code> はパッケージ別の件数)。<code>python scripts/check_yaml_comment_only.py</code> は、ドキュメントだけの YAML 編集でデータが変わっていないことを確かめます。ガードは <code>tests/unit/repo/test_comment_standard.py</code> で、2 つの許可リスト (<code>yaml_header_allowlist.txt</code>, <code>python_docstring_allowlist.txt</code>) は縮小のみ可能です。適合したファイルや項目はリストから外し、新規ファイルは適合させます。リリース時は両リストが空です (<a href="../../development/release-checklist.ja/">リリース前チェックリスト</a>)。レビュー項目は<a href="../../clinical/editing-and-checking.ja/">臨床内容の編集と確認</a>にあります。</p>
+<p>関連: YAML の規則とガードは <a href="../configuration-and-reference-data-spec.ja/"><code>configuration-and-reference-data-spec.ja.md</code></a> §2 に載せています。</p>
 <hr />
 <h2 id="5-定数と設定">5. 定数と設定<a class="headerlink" href="#5-定数と設定" title="Permanent link">&para;</a></h2>
 <p>患者 state / 臨床ロジック / リソース出力 / user-visible 数値に影響

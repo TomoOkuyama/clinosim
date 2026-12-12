@@ -1054,6 +1054,8 @@
       
         
       
+        
+      
     
     
     
@@ -1340,6 +1342,34 @@
     
   
     Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary of YAML terms
   
 
     
@@ -2118,6 +2148,17 @@
     <span class="md-ellipsis">
       
         A value with no external source is a modelling choice: say so
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comments-and-header-of-the-yaml-you-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments and header of the YAML you write
       
     </span>
   </a>
@@ -3040,6 +3081,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#comments-and-header-of-the-yaml-you-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments and header of the YAML you write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#japanese-wording-for-japanese-content" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3397,6 +3449,8 @@
 <li>State in the PR text which values are modelling choices. A maintainer adds the <code>needs-source</code> label while a source is still wanted; if you later find one, add it to <code>metadata.sources</code> (kind <code>guideline</code>, <code>label</code>, <code>statistic</code> or <code>paper</code>) and remove the comment.</li>
 <li>A modelling choice is not a clinical claim. Do not use it to change a value that a source states; a value that a source states is changed only with that source.</li>
 </ul>
+<h3 id="comments-and-header-of-the-yaml-you-write">Comments and header of the YAML you write<a class="headerlink" href="#comments-and-header-of-the-yaml-you-write" title="Permanent link">&para;</a></h3>
+<p>Every YAML file starts with seven labelled comment lines (<code>What it is</code>, <code>Affects</code>, <code>Read by</code>, <code>How to edit</code>, <code>Units</code>, <code>Source</code>, <code>Terms</code>) that a reader outside medicine can follow, and a comment on the first use of each medical term or abbreviation, on each number whose unit is not obvious, on each enumerated value and on each list whose order matters. Review item: read the header of every YAML the change touches and check that it is plain, in English, names the unit and the source, and has no issue number in its first lines. The rules are in <a href="../../design-guides/documentation-and-code-quality-policy/"><code>documentation-and-code-quality-policy.md</code></a> §4.1; shared terms are in the <a href="../../reference/glossary/">glossary</a>; <code>python scripts/check_comments.py --ratchet</code> checks the mechanical part.</p>
 <h3 id="japanese-wording-for-japanese-content">Japanese wording for Japanese content<a class="headerlink" href="#japanese-wording-for-japanese-content" title="Permanent link">&para;</a></h3>
 <p>Japanese output should read as a Japanese electronic health record does:</p>
 <ul>
