@@ -1,17 +1,33 @@
-# Condition stage labels (Issue #3032).
+# What it is: The Japanese wording of disease stage labels (for example CKD G3a, NYHA class II, AJCC
+#   stage III) used for the stage text of a condition.
+# Affects: The stage text on generated Condition records when the output language is Japanese;
+#   English output keeps the stored label.
+# Read by: clinosim/locale/loaders/narrative.py (condition_stage_display in
+#   clinosim/locale/loader.py).
+# How to edit: Text edit only; keep the YAML structure and quoting. Every stage label produced by
+#   the stage files must be listed here (a test checks it). An unlisted label is shown as stored.
+# Units: n/a (no numeric values).
+# Source: Japanese conventions of the Japan Society of Allergology asthma guideline and the Japanese
+#   Circulation Society arrhythmia guideline, as quoted in the notes; other labels are modelling
+#   choices.
+# Terms: NYHA, CCS, CKD G, GOLD, CDR, mRS, EDSS, BCLC, Child-Pugh, AJCC, PHQ-9, GAD-7 = clinical
+#   severity scales; see docs/reference/glossary.md.
 #
-# The stage text a chronic condition carries (longitudinal stage YAMLs and
-# patient/reference_data/stage_severity.yaml) in the output language, for
-# FHIR Condition.stage.summary.text. Read through
-# ``clinosim.locale.loader.condition_stage_display(stage, lang)``; English
-# output keeps the stored label, and a label not listed is kept as stored.
-# Japanese follows each disease's Japanese convention: scale names written
-# in Latin script where Japanese records do (NYHA, CCS, CKD G, GOLD, CDR,
-# mRS, EDSS, BCLC, Child-Pugh, PHQ-9, GAD-7), 度 for NYHA / CCS /
-# Hoehn-Yahr grades, 期 for the AJCC cancer stage, and the Japanese names of
-# the asthma severity and atrial-fibrillation types (日本アレルギー学会 喘息
-# 予防・管理ガイドライン; 日本循環器学会 不整脈薬物治療ガイドライン).
-# A guard test requires every stage label to be listed here.
+# Notes:
+#   Condition stage labels (Issue #3032).
+#
+#   The stage text a chronic condition carries (longitudinal stage YAMLs and
+#   patient/reference_data/stage_severity.yaml) in the output language, for
+#   FHIR Condition.stage.summary.text. Read through
+#   ``clinosim.locale.loader.condition_stage_display(stage, lang)``; English
+#   output keeps the stored label, and a label not listed is kept as stored.
+#   Japanese follows each disease's Japanese convention: scale names written
+#   in Latin script where Japanese records do (NYHA, CCS, CKD G, GOLD, CDR,
+#   mRS, EDSS, BCLC, Child-Pugh, PHQ-9, GAD-7), 度 for NYHA / CCS /
+#   Hoehn-Yahr grades, 期 for the AJCC cancer stage, and the Japanese names of
+#   the asthma severity and atrial-fibrillation types (日本アレルギー学会 喘息
+#   予防・管理ガイドライン; 日本循環器学会 不整脈薬物治療ガイドライン).
+#   A guard test requires every stage label to be listed here.
 
 metadata:
   kind: display-table

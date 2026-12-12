@@ -1,12 +1,34 @@
-# Perinatal delivery configuration (Issue #957 Tier-3-B slice 1).
+# What it is: Settings for childbirth around the pregnancy: the delivery hospital stay, delivery
+#   procedure, timing of births, newborn and postpartum care, postpartum depression screening,
+#   complications, caesarean sections and abortion rates.
+# Affects: Delivery admissions of pregnant patients, newborn records and their care, postpartum
+#   visits, and the rates of complications and caesarean births in the generated population.
+# Read by: clinosim/locale/loaders/clinical.py (perinatal configuration), used by the population and
+#   encounter generators.
+# How to edit: Text edit only; keep the YAML structure and quoting. Per-country values are under jp:
+#   and us: keys. Probabilities and cutoffs come from the sources in the comments; change them only
+#   with a source.
+# Units: Length of stay in days; durations in minutes; gestation in days; rates and probabilities
+#   are fractions (0.0 to 1.0) unless a comment says per 1000; score values are points of the
+#   screening scale.
+# Source: MHLW (Japan Ministry of Health, Labour and Welfare) vital statistics and facility survey,
+#   JSOG (Japan Society of Obstetrics and Gynecology) delivery guidance 2020, CDC natality data,
+#   ACOG; individual numbers cite their source in the comment beside them.
+# Terms: ICD-10 O80 = single spontaneous delivery; Z37.0 = single live birth; Z34 = supervision of
+#   normal pregnancy. LOS = length of stay. Postpartum = after delivery. Puerperium = the weeks
+#   after delivery. EPDS = Edinburgh Postnatal Depression Scale (score 0 to 30). Caesarean =
+#   surgical delivery. See docs/reference/glossary.md.
 #
-# MVP scope: mother-side delivery Encounter emission for Z34-carrying
-# pregnant women during the sim window. Newborn Patient generation +
-# postpartum Z38 birth-outcome + puerperium visits remain a follow-up
-# slice (multi-patient linked-encounter architecture is deferred).
+# Notes:
+#   Perinatal delivery configuration (Issue #957 Tier-3-B slice 1).
 #
-# Cadence source: MHLW 人口動態統計 出生率 + JSOG 分娩管理指針 2020
-# (spontaneous vaginal delivery LOS ~4-5 days in JP; ~2 days in US).
+#   MVP scope: mother-side delivery Encounter emission for Z34-carrying
+#   pregnant women during the sim window. Newborn Patient generation +
+#   postpartum Z38 birth-outcome + puerperium visits remain a follow-up
+#   slice (multi-patient linked-encounter architecture is deferred).
+#
+#   Cadence source: MHLW 人口動態統計 出生率 + JSOG 分娩管理指針 2020
+#   (spontaneous vaginal delivery LOS ~4-5 days in JP; ~2 days in US).
 
 # ---------------------------------------------------------------------------
 # Encounter shape. Delivery is emitted as one inpatient encounter with

@@ -1,11 +1,29 @@
-# clinosim/locale/shared/pregnancy_substitutions.yaml
+# What it is: A table of medicines that should not be taken in pregnancy and the pregnancy-safe
+#   medicine that replaces each one (for example blood-pressure drugs replaced by methyldopa or
+#   labetalol).
+# Affects: The prescriptions of pregnant patients at prenatal visits; after delivery the original
+#   medicine returns.
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/simulator/outpatient.py
+#   (prescription renewal).
+# How to edit: Text edit only; keep the YAML structure and quoting. The key is the exact English
+#   drug name; each entry gives the replacement drug and its dose.
+# Units: Doses are written as text with their unit.
+# Source: ACOG 2019 guidance on hypertension in pregnancy (first-line methyldopa, labetalol,
+#   long-acting nifedipine) and US FDA pregnancy categories, as stated in the notes; the exact
+#   choices are modelling choices of this simulator.
+# Terms: ACOG = American College of Obstetricians and Gynecologists. Prenatal = before birth. FDA
+#   Pregnancy Category C-D = drugs with possible fetal risk. HTN = hypertension. See
+#   docs/reference/glossary.md.
 #
-# Pregnancy-contraindicated → pregnancy-safe substitution table.
-# Consumed by ``simulator/outpatient.py`` prescription-renewal loop (and
-# any future callers) when the patient's ``state_periods`` contain an
-# active pregnancy period at the visit date.
+# Notes:
+#   clinosim/locale/shared/pregnancy_substitutions.yaml
 #
-# Design (Issue #1321, META #1392 Cluster A part 5):
+#   Pregnancy-contraindicated → pregnancy-safe substitution table.
+#   Consumed by ``simulator/outpatient.py`` prescription-renewal loop (and
+#   any future callers) when the patient's ``state_periods`` contain an
+#   active pregnancy period at the visit date.
+#
+#   Design (Issue #1321, META #1392 Cluster A part 5):
 #   * Prior to this table, chronic HTN meds (Amlodipine / Lisinopril /
 #     Losartan) refilled at every prenatal visit — including drugs
 #     with FDA Pregnancy Category C-D and no ACOG recommendation for
@@ -20,10 +38,10 @@
 #     preferred first-line (longest safety record); Labetalol chosen
 #     for severe HTN or when Methyldopa contraindicated.
 #
-# Match key is exact drug_name (canonical English form). Loosely
-# structured to accept future additions (statins → skip, warfarin →
-# LMWH, etc.) — for now the entries cover the finding scope (HTN meds
-# in Z34 prenatal visits).
+#   Match key is exact drug_name (canonical English form). Loosely
+#   structured to accept future additions (statins → skip, warfarin →
+#   LMWH, etc.) — for now the entries cover the finding scope (HTN meds
+#   in Z34 prenatal visits).
 
 metadata:
   kind: reference

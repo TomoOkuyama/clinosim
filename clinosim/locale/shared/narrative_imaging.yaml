@@ -1,16 +1,29 @@
-# Imaging exam display names (underscore + spaced-CamelCase forms).
+# What it is: The English and Japanese display names of imaging examinations (chest X-ray, head CT
+#   and so on).
+# Affects: The imaging exam names in FHIR ImagingStudy descriptions and in narratives.
+# Read by: clinosim/modules/imaging/display.py (imaging_exam_display), falling back to
+#   clinosim/locale/loaders/narrative.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are exam ids in underscore
+#   or spaced form. English output keeps the text as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: CT = computed tomography. MRI = magnetic resonance imaging. ImagingStudy = the FHIR record
+#   of an imaging examination. See docs/reference/glossary.md.
 #
-# Issue #2268: the one imaging-exam display table. FHIR (ImagingStudy
-# description) and narrative both read it through
-# ``clinosim.modules.imaging.display.imaging_exam_display(exam_id, lang)``,
-# which falls back to ``clinosim.locale.loader.imaging_exam_table_display``
-# after the LOINC names of ``body_sites.yaml`` (Issue #4139); the entries
-# of the former FHIR-only catalog (codes/data/clinosim-imaging-exam-name.yaml)
-# are merged here.
+# Notes:
+#   Imaging exam display names (underscore + spaced-CamelCase forms).
 #
-# Format: <slug>: {en: <english>, ja: <日本語>}
-# Add new language: extend each entry with `<lang_code>: <display>`.
-# Load via ``clinosim.locale.loader.load_narrative_imaging()``.
+#   Issue #2268: the one imaging-exam display table. FHIR (ImagingStudy
+#   description) and narrative both read it through
+#   ``clinosim.modules.imaging.display.imaging_exam_display(exam_id, lang)``,
+#   which falls back to ``clinosim.locale.loader.imaging_exam_table_display``
+#   after the LOINC names of ``body_sites.yaml`` (Issue #4139); the entries
+#   of the former FHIR-only catalog (codes/data/clinosim-imaging-exam-name.yaml)
+#   are merged here.
+#
+#   Format: <slug>: {en: <english>, ja: <日本語>}
+#   Add new language: extend each entry with `<lang_code>: <display>`.
+#   Load via ``clinosim.locale.loader.load_narrative_imaging()``.
 
 metadata:
   kind: display-table

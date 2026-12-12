@@ -1,25 +1,41 @@
-# Multi-language medication dosage / category / term catalog
-# (Phase 1d-3, 2026-09-23).
+# What it is: A multi-language table of medication words (dose, route, frequency and category terms
+#   such as PRN, PO, IV, weekly) and treatment names, used to translate drug text.
+# Affects: The Japanese (or other language) wording of dosage text, drug categories and treatment
+#   names in generated records.
+# Read by: clinosim/locale/loaders/medical_display.py (load_med_terms), applied by
+#   clinosim/locale/free_text.py (localize_dosage_terms).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys match as whole words,
+#   longest key first; short all-capital keys (PRN, PO, IV) match case-sensitively. English entries
+#   are only needed where the English text itself must change.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese prescription
+#   usage.
+# Terms: PRN = as needed; PO = by mouth; IV = into a vein. Slug = an internal treatment id such as
+#   iv_fluid. See docs/reference/glossary.md.
 #
-# Previously ``med_terms_ja.yaml`` (JA-only flat map). Restructured to
-# ``{key: {lang: display}}`` so adding a new target language (fr / zh /
-# ko / …) is a data change — extend each entry with ``<lang>: <display>``.
+# Notes:
+#   Multi-language medication dosage / category / term catalog
+#   .
 #
-# Consumers: ``clinosim.locale.free_text.localize_dosage_terms(text, lang)`` applies these as
-# case-insensitive word-boundary substitutions (categories first,
-# longest-key-first per section, all-uppercase keys of at most 3
-# letters (PRN, PO, IV, ...) stay case-sensitive to avoid tail-of-word collisions
-# like ``po`` inside ``clopidogrel``; a longer upper-case key such as ``WEEKLY`` is
-# a word and also matches ``weekly``, Issue #3562).
+#   Previously ``med_terms_ja.yaml`` (JA-only flat map). Restructured to
+#   ``{key: {lang: display}}`` so adding a new target language (fr / zh /
+#   ko / …) is a data change — extend each entry with ``<lang>: <display>``.
 #
-# EN slots are omitted for ordinary English terms: the source language for
-# dosage / route / category text is English, so ``lang=en`` output is a
-# pass-through for them. Issue #2650: a protocol slug (``iv_fluid``,
-# ``pain_management``) carries an ``en`` slot so English text names the
-# treatment for a reader; ``localize_drug_name(..., "en")`` applies only the
-# entries that have one.
+#   Consumers: ``clinosim.locale.free_text.localize_dosage_terms(text, lang)`` applies these as
+#   case-insensitive word-boundary substitutions (categories first,
+#   longest-key-first per section, all-uppercase keys of at most 3
+#   letters (PRN, PO, IV, ...) stay case-sensitive to avoid tail-of-word collisions
+#   like ``po`` inside ``clopidogrel``; a longer upper-case key such as ``WEEKLY`` is
+#   a word and also matches ``weekly``, Issue #3562).
 #
-# Loader: ``clinosim.locale.loader.load_med_terms``.
+#   EN slots are omitted for ordinary English terms: the source language for
+#   dosage / route / category text is English, so ``lang=en`` output is a
+#   pass-through for them. Issue #2650: a protocol slug (``iv_fluid``,
+#   ``pain_management``) carries an ``en`` slot so English text names the
+#   treatment for a reader; ``localize_drug_name(..., "en")`` applies only the
+#   entries that have one.
+#
+#   Loader: ``clinosim.locale.loader.load_med_terms``.
 
 metadata:
   kind: translation-table

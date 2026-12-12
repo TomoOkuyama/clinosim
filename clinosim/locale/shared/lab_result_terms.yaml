@@ -1,18 +1,32 @@
-# Qualitative lab result wording (Issue #3031).
+# What it is: The Japanese wording of qualitative lab results, for example "negative", urine
+#   dipstick grades such as 2+, and drug-screen classes.
+# Affects: The text of qualitative lab values and report conclusions in Japanese output; English
+#   output keeps the stored wording.
+# Read by: clinosim/locale/loaders/narrative.py (lab_result_display in clinosim/locale/loader.py).
+# How to edit: Text edit only; keep the YAML structure and quoting. English output needs no entry. A
+#   part without an entry for the language stays as written.
+# Units: n/a (no numeric values).
+# Source: Wording of the Japanese Society of Laboratory Medicine (JSLM) and Japanese clinical
+#   laboratory practice, as stated in the notes.
+# Terms: Dipstick = a urine test strip read by colour; 1+ to 4+ = grade of the reading. See
+#   docs/reference/glossary.md.
 #
-# The simulator stores qualitative results in English ("2+ leukocytes,
-# trace blood", "Positive: opiates", "A+; antibody screen negative"). The
-# FHIR Observation.valueString and the DiagnosticReport conclusion show them
-# in the output language through
-# ``clinosim.locale.loader.lab_result_display(value, lang)``:
+# Notes:
+#   Qualitative lab result wording (Issue #3031).
+#
+#   The simulator stores qualitative results in English ("2+ leukocytes,
+#   trace blood", "Positive: opiates", "A+; antibody screen negative"). The
+#   FHIR Observation.valueString and the DiagnosticReport conclusion show them
+#   in the output language through
+#   ``clinosim.locale.loader.lab_result_display(value, lang)``:
 #   results       a whole result
 #   dipstick      urine dipstick analytes, shown "<analyte>(<grade>)"
 #   grades        dipstick grades other than "1+".."4+" (kept as written)
 #   drug_classes  urine drug screen classes after "Positive: "
 #   phrases       the blood-type result parts
-# English output keeps the stored wording (no `en` slot needed); a part with
-# no entry for the language stays as written.
-# Japanese: JSLM / 臨床検査 wording (尿蛋白(±), 尿潜血(2+), 白血球(1+)).
+#   English output keeps the stored wording (no `en` slot needed); a part with
+#   no entry for the language stays as written.
+#   Japanese: JSLM / 臨床検査 wording (尿蛋白(±), 尿潜血(2+), 白血球(1+)).
 
 metadata:
   kind: display-table

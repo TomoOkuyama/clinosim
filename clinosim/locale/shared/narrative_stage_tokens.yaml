@@ -1,8 +1,19 @@
-# Severity / persistence / grade descriptor token localization for PMH.
+# What it is: The Japanese words for severity, persistence and grade descriptors (mild, moderate,
+#   severe, persistent, grade) used in the past medical history.
+# Affects: The severity wording in the past-medical-history section of generated notes.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the English tokens.
+#   English output keeps the text as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: PMH = past medical history. See docs/reference/glossary.md.
 #
-# Format: <slug>: {en: <english>, ja: <日本語>}
-# Add new language: extend each entry with `<lang_code>: <display>`.
-# Load via ``clinosim.locale.loader.load_narrative_stage_tokens()``.
+# Notes:
+#   Severity / persistence / grade descriptor token localization for PMH.
+#
+#   Format: <slug>: {en: <english>, ja: <日本語>}
+#   Add new language: extend each entry with `<lang_code>: <display>`.
+#   Load via ``clinosim.locale.loader.load_narrative_stage_tokens()``.
 
 metadata:
   kind: translation-table

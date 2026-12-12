@@ -1,11 +1,30 @@
-# Single-gene disease catalog + inheritance patterns (Issue #1581
-# Phase C.3). Carrier status is sampled at initial cohort generation
-# via a stable SHA-based quantile per (person_id, disease_code) so
-# this layer draws from no random stream. At newborn
-# registration, child carrier/affected is computed from the parent
-# phenotypes via Mendelian Punnett rules.
+# What it is: A catalogue of diseases caused by a single gene (for example cystic fibrosis, sickle
+#   cell disease): how they are inherited and how common carriers are in each ancestry group.
+# Affects: Which generated people are carriers or have a genetic disease, and the genetic risk
+#   passed to newborns, so also the matching chronic diagnoses.
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/modules/population/engine.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are ICD-10 codes.
+#   inheritance_pattern decides how carrier_frequency_by_race is read (see the comments in the
+#   file). Race keys follow the OMB categories of the demographics file; "default" covers unknown
+#   race.
+# Units: carrier_frequency_by_race values are fractions of the population (0.0 to 1.0, for example
+#   0.04 = 1 in 25).
+# Source: Published carrier-frequency and newborn-screening data named in the comment above each
+#   disease (for example Watts 2015, CDC newborn screening 2022).
+# Terms: Carrier = a person with one copy of a recessive disease gene, usually without symptoms.
+#   Autosomal recessive / dominant, X-linked = patterns of inheritance. Hardy-Weinberg = the
+#   standard formula linking allele and carrier frequency. OMB = US Office of Management and Budget
+#   race categories. See docs/reference/glossary.md.
 #
-# Phenotype values stored on ``PersonRecord.carrier_status[icd]``:
+# Notes:
+#   Single-gene disease catalog + inheritance patterns (Issue #1581
+#   Phase C.3). Carrier status is sampled at initial cohort generation
+#   via a stable SHA-based quantile per (person_id, disease_code) so
+#   this layer draws from no random stream. At newborn
+#   registration, child carrier/affected is computed from the parent
+#   phenotypes via Mendelian Punnett rules.
+#
+#   Phenotype values stored on ``PersonRecord.carrier_status[icd]``:
 #   "normal"   — no disease allele (homozygous reference for
 #                autosomal; XX normal + male XY normal for X-linked)
 #   "carrier"  — heterozygous (one disease allele; asymptomatic for
@@ -16,7 +35,7 @@
 #                to ``chronic_conditions`` so the condition emits
 #                through the standard FHIR disease pipeline.
 #
-# `carrier_frequency_by_race` meaning depends on inheritance_pattern:
+#   `carrier_frequency_by_race` meaning depends on inheritance_pattern:
 #   autosomal_recessive  — P(≥ 1 disease allele) = 2pq + q². The
 #                          allele frequency q = 1 - sqrt(1 - carrier_
 #                          freq) is derived via Hardy-Weinberg.
@@ -26,13 +45,13 @@
 #                          carrier state; both Dd and DD show
 #                          phenotype, but we assume all affected are
 #                          Dd since DD is typically embryonic-lethal).
-# The initial-cohort sampler derives the per-person phenotype from a
-# race-conditional draw against this value.
+#   The initial-cohort sampler derives the per-person phenotype from a
+#   race-conditional draw against this value.
 #
-# Race keys match the OMB categories in demographics.yaml:race_
-# distribution ("white", "black", "asian", "native_american",
-# "other"). Unknown race or empty-race locales (JP) fall through to
-# the ``default`` entry.
+#   Race keys match the OMB categories in demographics.yaml:race_
+#   distribution ("white", "black", "asian", "native_american",
+#   "other"). Unknown race or empty-race locales (JP) fall through to
+#   the ``default`` entry.
 
 metadata:
   kind: reference

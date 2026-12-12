@@ -1,20 +1,35 @@
-# LLM prompt-time locale labels (Phase 1d-2, 2026-09-23).
+# What it is: Lookup tables that turn internal tokens (inpatient, walk_in, mild, nasal_cannula,
+#   employer_group) into plain clinician-style phrases for the prompts sent to the language model.
+# Affects: The wording of the context in the prompts of the language-model narrative generator, and
+#   so indirectly the text of generated notes.
+# Read by: clinosim/locale/loaders/medical_display.py, used by
+#   clinosim/modules/document/narrative/replacement_strategy.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the internal tokens;
+#   each entry has a language slot. Sections that only have ja fall back to the raw token for
+#   English.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator.
+# Terms: LLM = large language model. Token / slug = an internal identifier such as walk_in. See
+#   docs/reference/glossary.md.
 #
-# Extracted from the module-level ``_XXX_JA`` / ``_XXX_LABELS`` dicts
-# previously embedded in
-# ``clinosim/modules/document/narrative/replacement_strategy.py``.
-# Consumers: the LLM ``_build_extra_context`` pipeline uses these to
-# turn CIF enum-style tokens (``inpatient`` / ``walk_in`` / ``mild`` /
-# ``nasal_cannula`` / ``dependent`` / ``employer_group`` / …) into a
-# clinician-natural anchor phrase before the JA prompt is rendered.
+# Notes:
+#   LLM prompt-time locale labels.
 #
-# Adding a new language (fr / zh / …): extend each entry with
-# ``<lang>: <display>`` and update ``_localize_token`` /
-# ``_lookup_ja_label`` callers to pass the new lang code. No code
-# change required inside this repository beyond that.
+#   Extracted from the module-level ``_XXX_JA`` / ``_XXX_LABELS`` dicts
+#   previously embedded in
+#   ``clinosim/modules/document/narrative/replacement_strategy.py``.
+#   Consumers: the LLM ``_build_extra_context`` pipeline uses these to
+#   turn CIF enum-style tokens (``inpatient`` / ``walk_in`` / ``mild`` /
+#   ``nasal_cannula`` / ``dependent`` / ``employer_group`` / …) into a
+#   clinician-natural anchor phrase before the JA prompt is rendered.
 #
-# Structure: ``<section>: {<slug>: {<lang>: <display>}}``.
-# Two flavours coexist:
+#   Adding a new language (fr / zh / …): extend each entry with
+#   ``<lang>: <display>`` and update ``_localize_token`` /
+#   ``_lookup_ja_label`` callers to pass the new lang code. No code
+#   change required inside this repository beyond that.
+#
+#   Structure: ``<section>: {<slug>: {<lang>: <display>}}``.
+#   Two flavours coexist:
 #   - JA-only sections (encounter_type, disposition, severity, …)
 #     carry only the ``ja`` slot; EN falls back to the raw slug at
 #     lookup time (matches pre-refactor behaviour).

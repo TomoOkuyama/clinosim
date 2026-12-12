@@ -1,3 +1,17 @@
+# What it is: The English and Japanese names of hospital departments, with the SNOMED CT code of the
+#   matching medical specialty.
+# Affects: Department names on generated facility records, encounters (service type) and
+#   practitioner roles (specialty).
+# Read by: clinosim/locale/loaders/medical_display.py (department_display), used by the FHIR output.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the simulator's
+#   internal department ids. A missing language falls back to English. A department without a SNOMED
+#   specialty has no specialty_snomed.
+# Units: n/a (no numeric values; specialty_snomed is a code, not a number).
+# Source: SNOMED CT specialty codes checked against the tx.fhir.org terminology server on 2026-11-05
+#   (as noted below); Japanese names follow the department names Japanese hospitals may advertise.
+# Terms: SNOMED CT = an international clinical terminology. Service type = the kind of service an
+#   encounter belongs to. See docs/reference/glossary.md.
+
 # Department display names (locale-independent key -> per-language display).
 #
 # Used by the FHIR adapter for Organization.name (facility bundle) and

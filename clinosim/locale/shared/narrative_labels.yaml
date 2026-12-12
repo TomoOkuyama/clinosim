@@ -1,15 +1,29 @@
-# Narrative renderer label tables (Phase 1d-15, 2026-09-23).
+# What it is: Several small English and Japanese label tables used by the narrative text writer:
+#   shift names, family relations, emergency-department acuity reasons, rehabilitation terms and
+#   similar.
+# Affects: The wording of labels in generated notes.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader); used by
+#   clinosim/modules/document/narrative/.
+# How to edit: Text edit only; keep the YAML structure and quoting. One section per kind of label;
+#   keys are the internal ids, and each entry has a slot per language. English output keeps the text
+#   as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: Acuity = how urgent a case is. ED = emergency department. See docs/reference/glossary.md.
 #
-# Extracted from the 12 module-level ``_XXX_JA`` / ``_XXX_EN`` dict
-# constants previously embedded in
-# ``clinosim/modules/document/narrative/template_generator.py``. Same
-# ``{section: {slug: {lang: display}}}`` shape as Phase 1d-2
-# ``llm_prompt_labels.yaml``.
+# Notes:
+#   Narrative renderer label tables.
 #
-# Adding a new target language (fr / zh / …) extends each entry with
-# ``<lang>: <display>``. No code change needed.
+#   Extracted from the 12 module-level ``_XXX_JA`` / ``_XXX_EN`` dict
+#   constants previously embedded in
+#   ``clinosim/modules/document/narrative/template_generator.py``. Same
+#   ``{section: {slug: {lang: display}}}`` shape as Phase 1d-2
+#   ``llm_prompt_labels.yaml``.
 #
-# Loader: ``clinosim.locale.loader.load_narrative_labels()``.
+#   Adding a new target language (fr / zh / …) extends each entry with
+#   ``<lang>: <display>``. No code change needed.
+#
+#   Loader: ``clinosim.locale.loader.load_narrative_labels()``.
 
 metadata:
   kind: display-table

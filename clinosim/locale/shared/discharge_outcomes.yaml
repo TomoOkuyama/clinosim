@@ -1,3 +1,17 @@
+# What it is: The rules that decide how a finished hospital stay ended: improved, remission,
+#   unchanged, worsened, death from the condition, death from another cause, or other.
+# Affects: The discharge outcome code on generated inpatient encounters.
+# Read by: clinosim/modules/encounter/discharge_outcome.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Rules are tried from the top;
+#   the first rule whose conditions all hold gives the outcome, so order matters. Outcome names must
+#   appear in the outcomes list.
+# Units: n/a (no numeric values).
+# Source: The outcome categories of the Japanese DPC form 1 (Ministry of Health, Labour and Welfare,
+#   DPC impact-assessment survey "discharged patient survey").
+# Terms: DPC = Diagnosis Procedure Combination, the Japanese hospital payment and case-data system.
+#   Outcome codes are mapped per country in code_mapping_discharge_disposition.yaml. See
+#   docs/reference/glossary.md.
+
 # Discharge outcome of a finished inpatient stay (Issue #3150).
 #
 # Source: DPC 様式1 退院時転帰 (厚生労働省 DPC 導入の影響評価に係る調査

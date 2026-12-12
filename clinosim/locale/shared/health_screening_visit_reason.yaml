@@ -1,12 +1,25 @@
-# health_screening_visit_reason.yaml — cross-locale visit-reason display
-# per `event_type == "health_screening"` sub-kind.
+# What it is: The visit-reason wording (English and Japanese) for health-screening visits such as an
+#   annual check-up, colonoscopy or mammography.
+# Affects: The reason written on generated health-screening encounters.
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/simulator/engine.py when a
+#   screening event is emitted.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the screening kinds the
+#   calendar produces. A kind without an entry uses the fallback block, so adding a row is safe.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator.
+# Terms: Health screening = a planned check of people without symptoms. See
+#   docs/reference/glossary.md.
 #
-# Consumed by `clinosim/simulator/engine.py` at the point where
-# `generate_healthcare_calendar` emits a `health_screening` event. The
-# screening sub-kind (`event.disease_id`) selects a row; the chosen
-# row's `en:` / `ja:` fields become the encounter's visit reason.
+# Notes:
+#   health_screening_visit_reason.yaml — cross-locale visit-reason display
+#   per `event_type == "health_screening"` sub-kind.
 #
-# Design (Phase 3.β / Phase A7 of hardcoded-review):
+#   Consumed by `clinosim/simulator/engine.py` at the point where
+#   `generate_healthcare_calendar` emits a `health_screening` event. The
+#   screening sub-kind (`event.disease_id`) selects a row; the chosen
+#   row's `en:` / `ja:` fields become the encounter's visit reason.
+#
+#   Design:
 #   * Why not a disease YAML field: health screenings aren't disease
 #     protocols — they are population-level calendar events that lack
 #     a disease YAML home.
@@ -17,9 +30,9 @@
 #     screening kind without an entry falls through to the fallback;
 #     adding a row here is strictly additive.
 #
-# Membership: one row per screening sub-kind that `generate_
-# healthcare_calendar` emits (verified against the P4 calendar loop
-# `ev_key` branches in `simulator/engine.py`).
+#   Membership: one row per screening sub-kind that `generate_
+#   healthcare_calendar` emits (verified against the P4 calendar loop
+#   `ev_key` branches in `simulator/engine.py`).
 
 metadata:
   kind: reference

@@ -1,20 +1,35 @@
-# Social-history and encounter vocabularies — one display table per
-# vocabulary (Issue #2269).
+# What it is: English and Japanese display tables for social-history and encounter vocabularies:
+#   occupation, smoking, alcohol, arrival mode, care location and ward name.
+# Affects: The occupation extension on generated Patient records, narrative wording and the
+#   language-model prompts.
+# Read by: clinosim/locale/loader.py (vocab_display), clinosim/locale/localized.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. One section per vocabulary; a
+#   missing language falls back to English. Alias ids that other producers emit are listed as their
+#   own rows with the same display. English output keeps the text as written unless an en entry is
+#   given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: Arrival mode = how the patient reached the hospital (walk-in, ambulance). See
+#   docs/reference/glossary.md.
 #
-# FHIR (Patient occupation extension), narrative templates and LLM prompts all
-# read these sections: `load_narrative_labels()` and `load_llm_prompt_labels()`
-# take these sections from here, and `load_occupation_display()` returns
-# `occupation`. New code calls `clinosim.locale.loader.vocab_display(vocab,
-# slug, lang)`. Missing language → English (the shared fallback policy).
+# Notes:
+#   Social-history and encounter vocabularies — one display table per
+#   vocabulary (Issue #2269).
 #
-# Format: <slug>: {en: <English>, ja: <日本語>}. Alias slugs that other
-# producers emit (never_smoker, walk_in, ems, ...) are listed as their own
-# rows with the same display.
+#   FHIR (Patient occupation extension), narrative templates and LLM prompts all
+#   read these sections: `load_narrative_labels()` and `load_llm_prompt_labels()`
+#   take these sections from here, and `load_occupation_display()` returns
+#   `occupation`. New code calls `clinosim.locale.loader.vocab_display(vocab,
+#   slug, lang)`. Missing language → English (the shared fallback policy).
 #
-# Merged from locale/shared/occupation_display.yaml (FHIR) and the
-# occupation / smoking / alcohol / arrival_mode sections of
-# narrative_labels.yaml and llm_prompt_labels.yaml, which had diverged
-# (office: 事務・専門職 vs 事務職, walk-in: 自来院（Walk-in） vs 独歩来院, ...).
+#   Format: <slug>: {en: <English>, ja: <日本語>}. Alias slugs that other
+#   producers emit (never_smoker, walk_in, ems, ...) are listed as their own
+#   rows with the same display.
+#
+#   Merged from locale/shared/occupation_display.yaml (FHIR) and the
+#   occupation / smoking / alcohol / arrival_mode sections of
+#   narrative_labels.yaml and llm_prompt_labels.yaml, which had diverged
+#   (office: 事務・専門職 vs 事務職, walk-in: 自来院（Walk-in） vs 独歩来院, ...).
 
 metadata:
   kind: display-table

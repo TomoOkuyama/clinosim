@@ -1,24 +1,41 @@
-# clinosim Administration-Form / Narrative Display Catalog — EN ↔ JA
-# display mapping for drug / substance entries whose display carries an
-# administration route, specific formulation, or vague class label that
-# their generic catalog drug_id does not capture.
+# What it is: An English to Japanese display table for drug names that include a route, a
+#   formulation or a vague class (for example a nasal spray, a hypertonic saline, "broad-spectrum
+#   antibiotic").
+# Affects: The Japanese wording of those drug and class names in generated notes and FHIR text;
+#   English output is unchanged.
+# Read by: clinosim/locale/loaders/narrative.py, merged into the narrative display dictionary used
+#   by the free-text drug-name translator.
+# How to edit: Text edit only; keep the YAML structure and quoting. Add one entry per English phrase
+#   exactly as it appears in the disease files. This table carries no codes; codes live in
+#   clinosim/codes/data/drugs.yaml.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese drug and
+#   clinical usage.
+# Terms: Display name = the text a reader sees. Route = how a drug enters the body (nasal, eye,
+#   oral). See docs/reference/glossary.md.
 #
-# META #1849 Phase 5 Step 2 admin-form display: these entries used to
-# live in the retired `drug_names_ja.yaml`. They are display
-# variants where the JA includes a route-decoration ("点鼻", "点眼",
-# "経口"), concentration qualifier ("高張", "レギュラー", "ヒト"), or
-# class-level qualifier ("広域スペクトラム", "配合"). The underlying
-# active ingredient is already in `drugs.yaml` (sodium_bicarbonate,
-# insulin, calcitonin, ofloxacin, normal_saline, …) — these entries
-# are not drug identities but narrative display decorations the
-# `localize_drug_name_for_country` free-text helper looks up when a non-canonical
-# string appears in the generated text.
+# Notes:
+#   clinosim Administration-Form / Narrative Display Catalog — EN ↔ JA
+#   display mapping for drug / substance entries whose display carries an
+#   administration route, specific formulation, or vague class label that
+#   their generic catalog drug_id does not capture.
 #
-# This catalog is the semantic home for those display variants. Loader
-# unions it into the `_load_narrative_display_dict()` return value so no caller
-# change is required.
+#   these entries used to
+#   live in the retired `drug_names_ja.yaml`. They are display
+#   variants where the JA includes a route-decoration ("点鼻", "点眼",
+#   "経口"), concentration qualifier ("高張", "レギュラー", "ヒト"), or
+#   class-level qualifier ("広域スペクトラム", "配合"). The underlying
+#   active ingredient is already in `drugs.yaml` (sodium_bicarbonate,
+#   insulin, calcitonin, ofloxacin, normal_saline, …) — these entries
+#   are not drug identities but narrative display decorations the
+#   `localize_drug_name_for_country` free-text helper looks up when a non-canonical
+#   string appears in the generated text.
 #
-# Non-goals:
+#   This catalog is the semantic home for those display variants. Loader
+#   unions it into the `_load_narrative_display_dict()` return value so no caller
+#   change is required.
+#
+#   Non-goals:
 #   - This catalog does NOT carry FHIR codes. The underlying drug_ids
 #     in `drugs.yaml` carry the RxNorm / YJ / HOT7 pointers; look up
 #     the base ingredient (sodium_bicarbonate / insulin / calcitonin /

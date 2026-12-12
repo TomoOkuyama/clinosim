@@ -1,22 +1,39 @@
-# Encounter.hospitalization fallback defaults for admitSource /
-# dischargeDisposition. Consumed by the FHIR emit path
-# (clinosim/modules/output/fhir_r4/encounters/encounter.py) when the CIF
-# encounter does not carry an explicit value.
+# What it is: The fallback values for where a patient was admitted from and where they went after
+#   discharge, used when the encounter record does not state them, together with the value-set links
+#   Japanese output must cite.
+# Affects: The admit-source and discharge-disposition fields of generated FHIR encounters, in the
+#   output language.
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/encounters/encounter.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The code lists themselves live
+#   in clinosim/codes/data/hl7-admit-source.yaml and hl7-discharge-disposition.yaml; this file only
+#   picks the fallback.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; the code lists are HL7 value sets.
+# Terms: FHIR = the HL7 health-data exchange standard. Admit source = where the patient came from.
+#   Discharge disposition = where the patient went. HL7 = the standards body. See
+#   docs/reference/glossary.md.
 #
-# Issue #941 (2026-08-30): pre-fix behaviour left the CodeableConcept with
-# only a bare `code` populated. Downstream JP consumers that scan for
-# `.text` (or the JP-visible `coding[0].display` after the "English-only-CS"
-# strip walker) saw the field as empty on 100% of IMP encounters. Fix pairs
-# an EN-canonical `coding[0].display` (survives HAPI validation on the
-# English-only HL7 CodeSystem) with a locale-appropriate CodeableConcept
-# `.text` — the dual-slot pattern documented in AGENTS.md /
-# feedback_dual_slot_english_only_cs.md.
+# Notes:
+#   Encounter.hospitalization fallback defaults for admitSource /
+#   dischargeDisposition. Consumed by the FHIR emit path
+#   (clinosim/modules/output/fhir_r4/encounters/encounter.py) when the CIF
+#   encounter does not carry an explicit value.
 #
-# The canonical HL7 value sets themselves live at
-# `clinosim/codes/data/hl7-admit-source.yaml` and
-# `clinosim/codes/data/hl7-discharge-disposition.yaml` — this file only
-# pins the fallback selection and the JP-CLINS ValueSet binding URLs so
-# non-engineers can adjust either without touching the emit code.
+#   Issue #941 (2026-08-30): pre-fix behaviour left the CodeableConcept with
+#   only a bare `code` populated. Downstream JP consumers that scan for
+#   `.text` (or the JP-visible `coding[0].display` after the "English-only-CS"
+#   strip walker) saw the field as empty on 100% of IMP encounters. Fix pairs
+#   an EN-canonical `coding[0].display` (survives HAPI validation on the
+#   English-only HL7 CodeSystem) with a locale-appropriate CodeableConcept
+#   `.text` — the dual-slot pattern documented in AGENTS.md /
+#   feedback_dual_slot_english_only_cs.md.
+#
+#   The canonical HL7 value sets themselves live at
+#   `clinosim/codes/data/hl7-admit-source.yaml` and
+#   `clinosim/codes/data/hl7-discharge-disposition.yaml` — this file only
+#   pins the fallback selection and the JP-CLINS ValueSet binding URLs so
+#   non-engineers can adjust either without touching the emit code.
 
 metadata:
   kind: reference

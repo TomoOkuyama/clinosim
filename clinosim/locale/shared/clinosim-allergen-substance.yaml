@@ -1,27 +1,41 @@
-# clinosim Allergen / Substance Display Catalog — EN ↔ JA display mapping
-# for the free-text allergen and substance names that reach the FHIR
-# AllergyIntolerance emit path and other narrative sites without a SNOMED
-# allergen_code binding.
+# What it is: An English to Japanese display table for free-text allergen and substance names (for
+#   example Penicillin, Latex, Peanut).
+# Affects: The Japanese wording of allergies in generated allergy records and notes; English output
+#   is unchanged.
+# Read by: clinosim/locale/loaders/narrative.py, merged into the narrative display dictionary.
+# How to edit: Text edit only; keep the YAML structure and quoting. Add one entry per English name
+#   as it appears in the generated data. The structured allergen list used when allergies are drawn
+#   is a different file (clinosim/modules/allergy/reference_data/allergens.yaml).
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: Allergen = a substance that can cause an allergic reaction. SNOMED CT = an international
+#   clinical terminology. See docs/reference/glossary.md.
 #
-# META #1849 Phase 5 Step 2.c + partial 2.f: these entries used to live
-# in the retired `drug_names_ja.yaml` under the "Allergens"
-# comment block. They are not drugs; the mapping was tactically placed
-# in that file because `localize_drug_name_for_country` is the generic string-
-# translation helper the FHIR narrative emit paths fall back to.
+# Notes:
+#   clinosim Allergen / Substance Display Catalog — EN ↔ JA display mapping
+#   for the free-text allergen and substance names that reach the FHIR
+#   AllergyIntolerance emit path and other narrative sites without a SNOMED
+#   allergen_code binding.
 #
-# This catalog is the semantic home for these entries. Loader unions it
-# into the same `_load_narrative_display_dict()` return value so no caller change
-# is required.
+#   + partial 2.f: these entries used to live
+#   in the retired `drug_names_ja.yaml` under the "Allergens"
+#   comment block. They are not drugs; the mapping was tactically placed
+#   in that file because `localize_drug_name_for_country` is the generic string-
+#   translation helper the FHIR narrative emit paths fall back to.
 #
-# Scope: free-text allergen class and allergen food/environmental names
-# appearing in CIF AllergyIntoleranceRecord.substance_display and
-# narrative references. The structured allergen catalog
-# (`modules/allergy/reference_data/allergens.yaml`) remains the authority
-# for sampling-time allergen selection with its SNOMED allergen_code + JA
-# display via snomed-ct.yaml; this catalog only covers free-text display
-# translation for narrative use.
+#   This catalog is the semantic home for these entries. Loader unions it
+#   into the same `_load_narrative_display_dict()` return value so no caller change
+#   is required.
 #
-# Non-goals:
+#   Scope: free-text allergen class and allergen food/environmental names
+#   appearing in CIF AllergyIntoleranceRecord.substance_display and
+#   narrative references. The structured allergen catalog
+#   (`modules/allergy/reference_data/allergens.yaml`) remains the authority
+#   for sampling-time allergen selection with its SNOMED allergen_code + JA
+#   display via snomed-ct.yaml; this catalog only covers free-text display
+#   translation for narrative use.
+#
+#   Non-goals:
 #   - SNOMED binding on individual entries. Entries that gain a SNOMED
 #     code (Latex 111088007, Peanut 762952008, Shellfish 44027008,
 #     Egg 102263004) can migrate into snomed-ct.yaml as a follow-up.

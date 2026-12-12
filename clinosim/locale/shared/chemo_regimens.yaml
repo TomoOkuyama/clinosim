@@ -1,22 +1,45 @@
-# Chemotherapy regimen library — cycle-based scheduling (Issue #957 Tier-3-A).
+# What it is: A library of cancer chemotherapy regimens (for example FOLFOX or CHOP): how many days
+#   apart the cycles are, how many cycles a usual course has, and which drugs are given on which day
+#   of a cycle and over how long.
+# Affects: The chemotherapy visits of cancer patients (how often they come), and the infusions, drug
+#   administrations and pre-treatment blood tests recorded at each visit.
+# Read by: clinosim/locale/loaders/clinical.py (chemo regimen loader), used by the healthcare
+#   calendar and the medication emit code.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each regimen needs
+#   cycle_interval_days, course_cycles and cycle_orders. A dose must state exactly one amount (a
+#   test parses it). Entries after the first of an IV regimen must say starts.
+# Units: cycle_interval_days: days between cycle starts. course_cycles: number of cycles. day: day
+#   of the cycle (1 = first). infusion_hours: hours the drug runs. Doses are written as text with
+#   their unit (mg/m2 = milligrams per square metre of body surface).
+# Source: Cadence from NCCN 2024 guidelines, JSCO practice guidelines and JCOG protocol handbooks;
+#   the per-drug doses quote the product labels named in the comments of each regimen (US labels
+#   read through openFDA, Japanese package inserts from PMDA).
+# Terms: Chemotherapy cycle = one round of treatment followed by a rest period. FOLFOX / CHOP =
+#   named drug combinations. Day 1 = first day of a cycle. IV = intravenous. Drug class, starts,
+#   with_previous / after_previous: see the comments in the file. NCCN = US National Comprehensive
+#   Cancer Network; JSCO = Japanese Society of Clinical Oncology; JCOG = Japan Clinical Oncology
+#   Group. See docs/reference/glossary.md.
 #
-# Purpose: real chemo regimens are cycle-based (FOLFOX q14d, CHOP q21d,
-# LHRH q28d, etc.), not continuous daily therapy. Pre-#957 the simulator
-# only carried chemo drugs as chronic daily MedicationRequests — the
-# temporal signature was flat and any consumer computing "chemo cycles
-# received in the year" got nonsense. This YAML declares real cycle
-# intervals + per-cycle Day-1 drugs so the healthcare calendar can emit
-# ``chemo_visit`` events at the right cadence.
+# Notes:
+#   Chemotherapy regimen library — cycle-based scheduling (Issue #957 Tier-3-A).
 #
-# Slice-1 scope: schedule + Encounter + Procedure emit. Per-cycle
-# MedicationRequest / MedicationAdministration remains a follow-up
-# slice (kept out of this MVP to bound scope). Oral daily chemo
-# (Capecitabine, Tamoxifen, Anastrozole, Bicalutamide) continues to
-# flow through ``chronic_medications.yaml`` unchanged — those ARE
-# daily home meds, not cycle drugs.
+#   Purpose: real chemo regimens are cycle-based (FOLFOX q14d, CHOP q21d,
+#   LHRH q28d, etc.), not continuous daily therapy. Pre-#957 the simulator
+#   only carried chemo drugs as chronic daily MedicationRequests — the
+#   temporal signature was flat and any consumer computing "chemo cycles
+#   received in the year" got nonsense. This YAML declares real cycle
+#   intervals + per-cycle Day-1 drugs so the healthcare calendar can emit
+#   ``chemo_visit`` events at the right cadence.
 #
-# Cadence sources: NCCN 2024 guidelines, JSCO practice guidelines,
-# JCOG protocol handbooks (adjuvant colon / lung / breast / prostate).
+#   Slice-1 scope: schedule + Encounter + Procedure emit. Per-cycle
+#   MedicationRequest / MedicationAdministration remains a follow-up
+#   slice (kept out of this MVP to bound scope). Oral daily chemo
+#   (Capecitabine, Tamoxifen, Anastrozole, Bicalutamide) continues to
+#   flow through ``chronic_medications.yaml`` unchanged — those ARE
+#   daily home meds, not cycle drugs.
+#
+#   Cadence sources: NCCN 2024 guidelines, JSCO practice guidelines,
+#   JCOG protocol handbooks (adjuvant colon / lung / breast / prostate).
 
 # ---------------------------------------------------------------------------
 # Regimen library. Each regimen names its cycle interval (days), the number

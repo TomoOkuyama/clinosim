@@ -1,7 +1,28 @@
-# Chronic disease outpatient follow-up schedules
-# Defines what happens at routine clinic visits for each chronic condition
+# What it is: For each long-term (chronic) condition, what happens at its routine clinic visits: why
+#   the patient comes, how many months apart the visits are, what is measured, which lab tests and
+#   procedures are done.
+# Affects: The schedule and content of generated outpatient follow-up visits of patients with
+#   chronic conditions: visit dates, vital signs, lab orders, procedures and the reason written on
+#   the visit.
+# Read by: clinosim/locale/loaders/clinical.py (via clinosim.locale.loader); used by the population
+#   calendar and the outpatient visit generator.
+# How to edit: Text edit only; keep the YAML structure and quoting. Top-level keys are ICD-10 codes
+#   (I10 = hypertension, and so on). Add a condition by copying an existing block. visit_reason is
+#   given in English (en) and Japanese (ja).
+# Units: follow_up_interval_months: months between visits. Lab, vital and procedure names are
+#   identifiers, not numbers.
+# Source: Modelling choice of this simulator, guided by clinical practice guidelines (for example
+#   the Japanese Society of Hypertension guideline for visit intervals, as noted per condition
+#   below).
+# Terms: Follow-up interval = time between routine visits. Vital signs = blood pressure, pulse,
+#   oxygen saturation (SpO2), respiratory rate, temperature, weight. Anesthesia none = no
+#   anaesthetic. ICD-10 and the disease codes: See docs/reference/glossary.md.
 #
-# Issue #2287: this file is the one source for a follow-up visit.
+# Notes:
+#   Chronic disease outpatient follow-up schedules
+#   Defines what happens at routine clinic visits for each chronic condition
+#
+#   Issue #2287: this file is the one source for a follow-up visit.
 #   follow_up_interval_months — the population calendar schedules a patient's
 #     chronic visits at the shortest interval among their followed-up
 #     conditions, and the outpatient note states that interval.

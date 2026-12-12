@@ -1,35 +1,50 @@
-# clinosim Procedure Phrase Display Catalog — EN ↔ JA display mapping for
-# the free-text procedure phrases that CIF Order.display_name and
-# ProcedureRecord.description carry from disease YAMLs (Suture closure,
-# Short arm cast, Foley catheter insertion, Observation, …).
+# What it is: An English to Japanese display table for free-text procedure and order phrases (for
+#   example Suture closure, Short arm cast, Foley catheter insertion) that have no standard
+#   procedure code.
+# Affects: The Japanese wording of orders and procedures in generated records and FHIR text, plus
+#   the phrasing of medication orders and doses; English output is unchanged.
+# Read by: clinosim/locale/loaders/narrative.py, merged into the narrative display dictionary used
+#   when a procedure has no code binding.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys must match the English text
+#   exactly as it appears in the data (underscores are turned into spaces before lookup).
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: Foley catheter = a urinary catheter. SNOMED / CPT / K-code = procedure code systems
+#   (international, US, Japanese fee schedule). See docs/reference/glossary.md.
 #
-# META #1849 Phase 5 Step 2.d: these entries used to live in
-# the retired `drug_names_ja.yaml` under the "Non-drug orders",
-# "Dialysis", "Ventilation", "Interventional procedures", "Procedures
-# (ED)", "Procedures (order-derived)", and "PE/DVT treatment" comment
-# blocks. They are not drugs; the mapping was tactically placed in that
-# file because `localize_drug_name_for_country` is the generic string-translation
-# helper the FHIR Procedure emit path (`procedures/procedures.py`) falls
-# back to when no SNOMED/CPT/K-code binding is available.
+# Notes:
+#   clinosim Procedure Phrase Display Catalog — EN ↔ JA display mapping for
+#   the free-text procedure phrases that CIF Order.display_name and
+#   ProcedureRecord.description carry from disease YAMLs (Suture closure,
+#   Short arm cast, Foley catheter insertion, Observation, …).
 #
-# This catalog is the semantic home for these entries. Loader unions it
-# into the same `_load_narrative_display_dict()` return value so no caller change
-# is required.
+#   these entries used to live in
+#   the retired `drug_names_ja.yaml` under the "Non-drug orders",
+#   "Dialysis", "Ventilation", "Interventional procedures", "Procedures
+#   (ED)", "Procedures (order-derived)", and "PE/DVT treatment" comment
+#   blocks. They are not drugs; the mapping was tactically placed in that
+#   file because `localize_drug_name_for_country` is the generic string-translation
+#   helper the FHIR Procedure emit path (`procedures/procedures.py`) falls
+#   back to when no SNOMED/CPT/K-code binding is available.
 #
-# Scope: the free-text procedure phrases appearing in CIF
-# Order.display_name / ProcedureRecord.description across disease YAMLs
-# that have no authoritative code (SNOMED / CPT / JP K-code) binding yet.
-# Keys use the exact form the CIF ships; the emit-time normalizer at
-# `localize_drug_name_for_country` strips "_" → " " and a leading "key:" prefix
-# before lookup.
+#   This catalog is the semantic home for these entries. Loader unions it
+#   into the same `_load_narrative_display_dict()` return value so no caller change
+#   is required.
 #
-# Non-goals:
+#   Scope: the free-text procedure phrases appearing in CIF
+#   Order.display_name / ProcedureRecord.description across disease YAMLs
+#   that have no authoritative code (SNOMED / CPT / JP K-code) binding yet.
+#   Keys use the exact form the CIF ships; the emit-time normalizer at
+#   `localize_drug_name_for_country` strips "_" → " " and a leading "key:" prefix
+#   before lookup.
+#
+#   Non-goals:
 #   - SNOMED / CPT / K-code binding. If an authoritative code becomes
 #     available, the entry migrates to the appropriate authority yaml
 #     (`snomed-ct.yaml`, `cpt.yaml`, `k-codes.yaml`) and the FHIR emit
 #     path begins carrying `coding[]` instead of only `.text` fallback.
 #   - Imaging exam names. Those migrate separately via
-#     `clinosim-imaging-exam-name.yaml` (Phase 5 Step 2.e, PR #1863).
+#     `clinosim-imaging-exam-name.yaml`.
 
 metadata:
   kind: translation-table

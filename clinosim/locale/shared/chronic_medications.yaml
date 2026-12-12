@@ -1,15 +1,35 @@
-# Home medications by chronic condition (ICD-10 code)
-# These are continued during hospitalization unless contraindicated.
-# Source: Standard clinical guidelines (JCS, AHA/ACC, KDIGO, GOLD, ADA)
+# What it is: The usual home (regular) medicines of a patient with each chronic condition, with
+#   dose, route and how often, and the lab tests that monitor them. They are continued during a
+#   hospital stay unless unsafe.
+# Affects: The medication lists of generated patients (home medicines, discharge prescriptions,
+#   outpatient prescriptions) and the monitoring lab orders that go with them.
+# Read by: clinosim/modules/patient/activator.py (derive_home_medications), read through
+#   clinosim/locale/loader.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Top-level keys are ICD-10 codes.
+#   Give the drug as a bare generic name and the dose as a separate field. Keep drug names in the
+#   drug catalogue (clinosim/codes/data/drugs.yaml).
+# Units: dose: a text with its own unit (mg, IU, mg/mg combination). frequency: how often the drug
+#   is taken. No other numbers.
+# Source: Standard clinical guidelines (JCS, AHA/ACC, KDIGO, GOLD, ADA), as stated in the notes
+#   below; the choice of drugs is a modelling choice of this simulator.
+# Terms: PO = by mouth, IV = into a vein, SC = under the skin, INH = inhaled. bid / tid / qid = two
+#   / three / four times a day; prn = only when needed. JCS = Japanese Circulation Society; AHA/ACC
+#   = American Heart Association / American College of Cardiology; KDIGO = kidney guidelines group;
+#   GOLD = COPD guideline; ADA = American Diabetes Association. See docs/reference/glossary.md.
 #
-# Module-specific sections (axis-5 context lives with the module README):
+# Notes:
+#   Home medications by chronic condition (ICD-10 code)
+#   These are continued during hospitalization unless contraindicated.
+#   Source: Standard clinical guidelines (JCS, AHA/ACC, KDIGO, GOLD, ADA)
+#
+#   Module-specific sections (axis-5 context lives with the module README):
 #   E66.9 / E66.01 (obesity) — GLP-1 agonist pharmacotherapy ships as
 #       cluster-2 axis 5 of META #1137 cluster-2 scope. See
 #       clinosim/modules/metabolic/README.md "Public API" + "Output
 #       surfaces" sections for the enricher chain that assigns the
 #       E66.* chronic conditions these entries respond to.
 #
-# Fields:
+#   Fields:
 #   drug: Generic drug name (English, bare — no dose)
 #   dose: Dose string (language-neutral numeric+unit, e.g. "5mg", "100/25mg", "1000IU")
 #   route: PO | IV | SC | INH
@@ -22,20 +42,20 @@
 #     `stage_in` and no drug of `any_of_classes` was picked, one member of
 #     `fill_class` is added by a SHA-salted weighted choice (no RNG draw).
 #
-# Issue #442 (bare-name + separate dose migration): dose was formerly baked
-# into `drug` / `drug_ja` strings (e.g. "Atorvastatin 10mg"). It's now a
-# separate field so downstream dedup can collapse the chronic path and the
-# disease-protocol `discharge_oral` path (which always used bare names +
-# separate dose). The activator copies `dose` into `HomeMedication.dose`
-# which flows through to `discharge_prescription.items[].dose`,
-# `PrescriptionRecord.items[].dose` (OPD), and Order fields (inpatient
-# home-med continue orders).
+#   Issue #442 (bare-name + separate dose migration): dose was formerly baked
+#   into `drug` / `drug_ja` strings (e.g. "Atorvastatin 10mg"). It's now a
+#   separate field so downstream dedup can collapse the chronic path and the
+#   disease-protocol `discharge_oral` path (which always used bare names +
+#   separate dose). The activator copies `dose` into `HomeMedication.dose`
+#   which flows through to `discharge_prescription.items[].dose`,
+#   `PrescriptionRecord.items[].dose` (OPD), and Order fields (inpatient
+#   home-med continue orders).
 #
-# Rivaroxaban (I26 / I82) carries one entry per country because the VTE
-# maintenance dose differs (Issue #4452): US 20mg, JP 15mg — see the I26 block.
-# The bare-name variant duplicate class targeted by #442 (atorvastatin /
-# aspirin / furosemide / carvedilol / amlodipine / acetaminophen) does not
-# involve Rivaroxaban.
+#   Rivaroxaban (I26 / I82) carries one entry per country because the VTE
+#   maintenance dose differs (Issue #4452): US 20mg, JP 15mg — see the I26 block.
+#   The bare-name variant duplicate class targeted by #442 (atorvastatin /
+#   aspirin / furosemide / carvedilol / amlodipine / acetaminophen) does not
+#   involve Rivaroxaban.
 
 metadata:
   kind: reference

@@ -1,24 +1,39 @@
-# fallback_defaults.yaml — cross-locale fallback payloads returned when
-# a per-country locale yaml is absent.
+# What it is: Generic default values for names, date formatting, demographics and encounter
+#   disposition, used when a country has no file of its own for them.
+# Affects: Only a country that is missing its own locale files: its generated people, dates and
+#   encounters use these defaults instead of failing.
+# Read by: clinosim/locale/_io.py and clinosim/locale/loader.py (the fallback argument of the
+#   loaders).
+# How to edit: Text edit only; keep the YAML structure and quoting. Country files always take
+#   precedence. These values are placeholders, not tuned data; prefer adding the country file.
+# Units: See the individual blocks: age and share values are fractions or years as in the country
+#   demographics file.
+# Source: Modelling choice of this simulator (generic reasonable defaults, never clinically tuned).
+# Terms: Locale = a country plus its language and conventions. Fallback = a value used when a more
+#   specific one is missing. See docs/reference/glossary.md.
 #
-# Consumed by `clinosim/locale/loader.py` as the `fallback=` argument on
-# the respective loaders (`load_names`, `load_formatting`,
-# `load_demographics`, `load_encounter_disposition_defaults`). The
-# country-level yaml (e.g. `locale/jp/names.yaml`) takes precedence; this
-# file supplies a safe default so a newly-registered locale without a
-# full population of yamls still boots.
+# Notes:
+#   fallback_defaults.yaml — cross-locale fallback payloads returned when
+#   a per-country locale yaml is absent.
 #
-# Policy (hardcoded-review Phase A14):
-# the semantics stay identical to the pre-A14 Python literal defaults —
-# a missing per-country yaml returns the fallback block below, so
-# downstream code doesn't KeyError on dict access. The data was never
-# clinically-tuned; these are "generic reasonable defaults" that keep
-# the fixture-pipeline working for an unfinished locale.
+#   Consumed by `clinosim/locale/loader.py` as the `fallback=` argument on
+#   the respective loaders (`load_names`, `load_formatting`,
+#   `load_demographics`, `load_encounter_disposition_defaults`). The
+#   country-level yaml (e.g. `locale/jp/names.yaml`) takes precedence; this
+#   file supplies a safe default so a newly-registered locale without a
+#   full population of yamls still boots.
 #
-# A reviewer who wants a strict fail-loud policy on missing per-locale
-# yamls can delete the matching block here and change the loader
-# `fallback=` argument to `None`; a follow-up PR is tracked for that
-# migration once every active locale has its yamls populated.
+#   Policy (hardcoded-review Phase A14):
+#   the semantics stay identical to the pre-A14 Python literal defaults —
+#   a missing per-country yaml returns the fallback block below, so
+#   downstream code doesn't KeyError on dict access. The data was never
+#   clinically-tuned; these are "generic reasonable defaults" that keep
+#   the fixture-pipeline working for an unfinished locale.
+#
+#   A reviewer who wants a strict fail-loud policy on missing per-locale
+#   yamls can delete the matching block here and change the loader
+#   `fallback=` argument to `None`; a follow-up PR is tracked for that
+#   migration once every active locale has its yamls populated.
 
 metadata:
   kind: reference

@@ -1,8 +1,20 @@
-# Complication / disease-id token localization for the narrative renderer.
+# What it is: The English and Japanese names of complications and disease ids (acute kidney injury,
+#   abscess formation and so on) as they are written in narrative text.
+# Affects: The names of complications and diseases in generated narratives.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the complication or
+#   disease ids used in the data. English output keeps the text as written unless an en entry is
+#   given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: See docs/reference/glossary.md.
 #
-# Format: <slug>: {en: <english>, ja: <日本語>}
-# Add new language: extend each entry with `<lang_code>: <display>`.
-# Load via ``clinosim.locale.loader.load_narrative_complications()``.
+# Notes:
+#   Complication / disease-id token localization for the narrative renderer.
+#
+#   Format: <slug>: {en: <english>, ja: <日本語>}
+#   Add new language: extend each entry with `<lang_code>: <display>`.
+#   Load via ``clinosim.locale.loader.load_narrative_complications()``.
 
 metadata:
   kind: display-table
