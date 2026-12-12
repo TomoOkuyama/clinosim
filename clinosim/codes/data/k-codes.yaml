@@ -1,3 +1,17 @@
+# What it is: Japanese procedure fee codes (K surgery, D tests, G and J treatments) with Japanese names and English
+#   renderings.
+# Affects: The code and name of Japanese procedures.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Each code is the master's category number (for example J063, G005-2) or, for one item of a
+#   category, its fee-table number (K0463 = K046 item 3). `ja` is the master's name; `en` is an English
+#   rendering. Never invent a code; update on each fee revision (every two years).
+# Units: n/a (no numeric values).
+# Source: MHLW medical fee schedule (shinryo hoshu tensuhyo), checked on 2026-11-01 against the Social Insurance
+#   Medical Fee Payment Fund procedure master (s_ALL20261013).
+# Terms: K-code = a Japanese procedure fee code. Fee schedule = the national price list of medical services. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # K-codes — Japanese procedure codes (診療報酬点数表)
 #
 # AUTHORITATIVE SOURCE: MHLW 診療報酬点数表 (厚生労働省告示; K手術・D検査・G処置・J処置).
@@ -7,6 +21,7 @@
 # or, for one item of a 区分, its 点数表区分番号 (``K0463`` = K046 item 3).
 # ``ja`` is the master's name (the 区分 name for a 区分-level code); ``en`` is
 # an English rendering (Issue #2340).
+
 metadata:
   kind: code-system
   name: K-codes

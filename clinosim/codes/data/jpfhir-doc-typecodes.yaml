@@ -1,12 +1,27 @@
+# What it is: The JP-CLINS codes and names of document types (discharge summary, referral letter, checkup report,
+#   prescription, plan).
+# Affects: The type code on a Japanese clinical document. US documents use LOINC instead.
+# Read by: clinosim/modules/output/fhir_r4/documents/
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-CLINS v1.13.0 (published 2026-02-16), CodeSystem jp-codeSystem-documentTypeCode
+#   (https://jpfhir.jp/fhir/clins/igv1/CodeSystem-jp-codeSystem-documentTypeCode.html), checked on 2026-07-12.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-CLINS 文書種別 CodeSystem — Composition.type 用 coding(JP-only)
 #
 # 一次出典:jpfhir.jp JP-CLINS v1.13.0(2026-02-16)。
 # https://jpfhir.jp/fhir/clins/igv1/CodeSystem-jp-codeSystem-documentTypeCode.html
-# を 2026-07-12(session 47 P2-13 PR2a)に照合。
+# を 2026-07-12に照合。
 #
 # country=JP かつ JP-CLINS 対応文書種別(退院時サマリー / 診療情報提供書 /
 # 健診結果報告書 / 処方箋 / 計画書)の Composition.type.coding に使用する。
 # US Composition 出力は LOINC を直接使用し、本 CodeSystem は経由しない。
+
 metadata:
   kind: code-system
   name: JP-CLINS Document Type Code
@@ -21,7 +36,7 @@ codes:
   "57133-1":
     en: "Referral note"
     ja: "診療情報提供書"
-  # JP-eCheckup v1.7.0 で LOINC 53576-5 が正式 code(session 47 PR3 で確認)
+  # JP-eCheckup v1.7.0 で LOINC 53576-5 が正式 code
   "53576-5":
     en: "Health checkup report"
     ja: "検診・健診報告書"

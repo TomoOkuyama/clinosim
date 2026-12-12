@@ -1,3 +1,20 @@
+# What it is: The JP-eCheckup health-checkup item code list: the items a checkup measures, asks or derives.
+# Affects: The code and Japanese name of each result in a Japanese health-checkup report. Only the items the simulator
+#   measures or derives are listed.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup General v1.7.0 package, CodeSystem specialCheckup-observations-cs
+#   (urn:oid:1.2.392.200119.6.1005, 322 codes); the MHLW XML item information for the specific health checkup
+#   (XMLhc18tab.csv, retrieved 2026-11-10) for the test method and unit; MHLW electronic standard format, fourth
+#   period, appendix 2 Ver.4 (retrieved 2026-11-10) for the questionnaire items.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. Specific health checkup = Japan's national metabolic-syndrome checkup. JP-CLINS = the
+#   Japanese standard for exchanging clinical documents between electronic medical records. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-eCheckup 健診項目コード CodeSystem — Observation.code of the health-checkup
 # results (Issue #3154).
 #
@@ -15,6 +32,7 @@
 #     Issue #3163).
 # Only the items clinosim's checkup measures or derives are listed; English
 # displays are clinosim translations.
+
 metadata:
   kind: code-system
   name: JP-eCheckup Health-Checkup Item Code

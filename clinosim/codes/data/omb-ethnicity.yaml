@@ -1,3 +1,15 @@
+# What it is: The US OMB ethnicity categories (Hispanic or Latino, Not Hispanic or Latino).
+# Affects: The ethnicity on US patient records (US Core ethnicity extension).
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep the codes and English names as published. Race and ethnicity share one CDC code system
+#   but sit in two separate profile slots.
+# Units: n/a (no numeric values).
+# Source: CDC Race & Ethnicity code system (OID 2.16.840.1.113883.6.238); US Core ethnicity extension
+#   (http://hl7.org/fhir/us/core/StructureDefinition-us-core-ethnicity.html).
+# Terms: OMB = the US Office of Management and Budget, which sets the categories. Ethnicity = a cultural origin,
+#   separate from race. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # OMB Ethnicity categories — authority code system for US Core Patient
 # ``us-core-ethnicity`` extension (Phase 3.γ, #1808 follow-up).
 #
@@ -9,6 +21,7 @@
 # Authoritative source: CDC race+ethnicity CodeSystem (OID
 # 2.16.840.1.113883.6.238); HL7 US Core Patient value set
 # http://hl7.org/fhir/us/core/StructureDefinition-us-core-ethnicity.html.
+
 metadata:
   kind: code-system
   name: OMB Ethnicity Categories (CDC race+ethnicity CodeSystem)

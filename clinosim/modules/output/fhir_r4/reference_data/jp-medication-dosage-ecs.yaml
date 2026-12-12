@@ -1,3 +1,17 @@
+# What it is: The fixed dosage shapes the JP-CLINS medication profile requires on Japanese prescriptions.
+# Affects: The dosage fields (timing text, duration bounds, rate per day) written on Japanese prescriptions. US output
+#   does not read this file.
+# Read by: clinosim/modules/output/fhir_r4/post_process/populate.py
+# How to edit: Text edit only. Each value mirrors a rule of the named profile; change one only to follow a new version of
+#   that profile.
+# Units: durations and rates follow the units written in the file (days); the denominator is fixed to 1 day (UCUM d).
+# Source: JP-CLINS 1.13.0 StructureDefinition jp-medicationdosage-eCS (timing text required; the uncoded timing slice
+#   fixes the display to the dummy usage code; duration bounds only; rate only as a ratio per day) and JP Core
+#   1.1.2 jp-medicationratio-doseperday (denominator fixed to 1 day).
+# Terms: Dosage = how much, how often and how a drug is given. JP-CLINS = the Japanese standard for sharing clinical
+#   information. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP MedicationRequest dosage shapes required by JP-CLINS eCS (Issue #3130).
 #
 # Sources (pinned packages):
@@ -10,6 +24,7 @@
 #     (http://unitsofmeasure.org, d).
 # Applied by post_process/populate.py::_populate_jp_medication_dosage_ecs_fields
 # to JP MedicationRequests only; US output does not read this file.
+
 metadata:
   kind: reference
   name: jp-medication-dosage-ecs

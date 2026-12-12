@@ -1,3 +1,17 @@
+# What it is: The JP-eCheckup report categories (specific checkup, employer checkup, other and so on).
+# Affects: The category on a Japanese health-checkup report. The codes 10, 41, 42, 43, 44, 60, 70, 80 and 99 are the
+#   ones the value set includes.
+# Read by: clinosim/modules/output/fhir_r4/documents/jp_clins/echeckup_general.py
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup General v1.7.0 package, CodeSystem reportCategory (urn:oid:1.2.392.200119.6.1001, version
+#   1.0.0).
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-eCheckup 報告区分 CodeSystem — Composition.category (Issue #3153).
 #
 # 一次出典: JP-eCheckup General v1.7.0 package (jpfhir.jp
@@ -7,6 +21,7 @@
 # checkup-report-category, which includes 10 / 41 / 42 / 43 / 44 / 60 / 70 /
 # 80 / 99; those are listed here with the CodeSystem's Japanese display.
 # English displays are clinosim translations.
+
 metadata:
   kind: code-system
   name: JP-eCheckup Report Category

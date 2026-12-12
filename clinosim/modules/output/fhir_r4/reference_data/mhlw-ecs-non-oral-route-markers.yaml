@@ -1,3 +1,17 @@
+# What it is: Japanese words that mark a non-oral route of giving a drug (injection, inhalation, sublingual, rectal, eye
+#   drops and so on).
+# Affects: Whether a Japanese prescription gets a usage code: a dosage whose route text contains one of these words
+#   gets none, and keeps only the standard route coding.
+# Read by: clinosim/modules/output/fhir_r4/post_process/populate.py
+# How to edit: Text edit only. Add a new route word as a list item in its family; the order inside a group does not matter
+#   (the check is 'contains any'). The usage code system covers only oral and oral-topical routes; these routes
+#   have no code, or clinosim chooses not to emit one.
+# Units: n/a (no numeric values).
+# Source: MHLW eCS usage code system scope (oral and oral-topical routes only).
+# Terms: Route = how a drug is given. Usage code = a code for how a drug is taken. eCS = the Japanese electronic
+#   prescription profile. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # MHLW eCS prescription non-oral route marker catalog.
 #
 # JA tokens that identify routes **ineligible** for MHLW eCS

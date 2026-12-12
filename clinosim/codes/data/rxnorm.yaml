@@ -1,9 +1,22 @@
+# What it is: RxNorm, the US standard names for drugs, with the codes (RXCUIs) the simulator uses.
+# Affects: The code and name of every drug in US output.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/drugs.py
+# How to edit: Text edit only. Never invent a code: check each RXCUI on the free NLM RxNav service (rxnav.nlm.nih.gov). The
+#   code list is not yet machine-verified end to end.
+# Units: n/a (no numeric values).
+# Source: US National Library of Medicine, RxNorm (nlm.nih.gov/research/umls/rxnorm).
+# Terms: RxNorm = the US standard drug names. RXCUI = the code of one RxNorm concept. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # RxNorm — normalized US drug nomenclature
 #
 # AUTHORITATIVE SOURCE: U.S. National Library of Medicine (NLM), nlm.nih.gov/research/umls/rxnorm.
 # Codes (RXCUIs) verifiable via the free NLM RxNav/RxNorm API
 # (https://rxnav.nlm.nih.gov/REST/rxcui/<rxcui>/property.json?propName=RxNorm%20Name).
 # Do not fabricate a code (AD-57). NOTE: not yet machine-verified end-to-end.
+
 metadata:
   kind: code-system
   name: RxNorm
@@ -294,7 +307,7 @@ codes:
   '9793':
     en: Silver sulfadiazine
     ja: スルファジアジン銀
-  # session 45 authoritative additions (NLM RxNav verified 2026-07-11).
+  # authoritative additions (NLM RxNav verified 2026-07-11).
   '5224':
     en: Heparin
     ja: ヘパリン
@@ -319,7 +332,7 @@ codes:
   '828529':
     en: Albumin human, USP
     ja: 人血清アルブミン
-  # Session 45 seed=300 verification finding + antibiotic module coverage.
+  # verification finding + antibiotic module coverage.
   '20481':
     en: Cefepime (Maxipime)
     ja: セフェピム（マキシピーム）
@@ -346,7 +359,7 @@ codes:
     ja: スルファメトキサゾール／トリメトプリム（バクタ）
 
   # === C2 / Issue #1088: top-frequency US MA text-only drugs ===
-  # Session-100 review counted these as the top drugs emitting with
+  # review counted these as the top drugs emitting with
   # medicationCodeableConcept.text only (no coding[]) on a US p=10k s=1000
   # cohort — 7,062/64,317 (10.98 %) of all MAs. Every RxCUI below was
   # verified via NLM RxNav (rxnav.nlm.nih.gov/REST/rxcui/<cui>/property.json

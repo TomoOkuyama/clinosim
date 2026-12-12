@@ -1,6 +1,17 @@
+# What it is: JP Core's document codes for laboratory-report types, as used for microbiology reports.
+# Affects: The code on Japanese microbiology (culture) reports.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the JP Core display; `en` is the LOINC display of the same code.
+# Units: n/a (no numeric values).
+# Source: JP Core JP_DocumentCodes_CS.
+# Terms: Microbiology = laboratory work on bacteria and other microbes. LOINC = an international code list for tests
+#   and measurements. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP Core JP_DocumentCodes_CS — DiagnosticReport.code for JP microbiology
 # reports. `ja` moved from modules/output/fhir_r4/labs/microbiology.py
 # (Issue #2403); `en` is the LOINC display of the same code.
+
 metadata:
   kind: code-system
   name: JP Core Document Codes

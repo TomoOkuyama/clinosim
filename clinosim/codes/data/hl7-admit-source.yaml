@@ -1,8 +1,22 @@
+# What it is: HL7's list of where an admitted patient came from (home, another hospital, emergency room, and so on).
+# Affects: The admit source written on inpatient encounters; 'other' is used when no source is known.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
+#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
+#   label. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem admit-source (http://terminology.hl7.org/CodeSystem/admit-source). Every
+#   value the simulator can set is registered here; a missing one is caught when the program starts.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # HL7 FHIR admit-source. Authoritative source: HL7 Terminology (THO),
 # CodeSystem admit-source (http://terminology.hl7.org/CodeSystem/admit-source).
 # Every member of `clinosim.codes.hl7_encounter.AdmitSource` must be registered
 # here (checked at import, Issue #2464); "other" is the fallback for IMP
 # encounters with no explicit admit source.
+
 metadata:
   kind: code-system
   name: HL7 FHIR Admit Source
@@ -15,7 +29,7 @@ codes:
   # was not registered, so the coding had no display. Display verified with
   # tx.fhir.org CodeSystem/$lookup (admit-source, code born).
   born: {en: "Born in hospital", ja: "院内出生"}
-  # Issue #332 (session 62): default fallback code for IMP encounters missing
+  # Issue #332: default fallback code for IMP encounters missing
   # an explicit admit_source in CIF. 従来 "hosp" は authoritative HL7
   # admit-source CS(r4 7.2.0)に未収録で v9 validation で unknown-code
   # error 発火 → semantic-honest な "other" へ訂正

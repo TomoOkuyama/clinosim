@@ -1,8 +1,21 @@
+# What it is: The JFAGY list of allergens that are neither food nor medicine (pollen, dust mite, latex and so on).
+# Affects: The environmental allergen on Japanese allergy records.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the code system's display, verbatim; `en` is a clinosim translation (every code
+#   carries an English fallback). Do not change a code.
+# Units: n/a (no numeric values).
+# Source: jpfhir-terminology 2.2606.0, CodeSystem jp-jfagynonfoodnonmedicationallergen-cs (v2024.7.9).
+# Terms: JFAGY = the Japanese allergen code list. Allergen = a substance that triggers an allergy. CodeSystem = a
+#   named list of codes, each with a display text. FHIR = the healthcare data-exchange standard the output
+#   follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JFAGY アレルゲンコード（非食品・非医薬品） — JP AllergyIntolerance.code for
 # environmental allergens (in JP_AllergyIntolerance_VS; Issue #3128). `ja` is
 # the CodeSystem display verbatim (jpfhir-terminology 2.2606.0,
 # CodeSystem-jp-jfagynonfoodnonmedicationallergen-cs.json v2024.7.9); `en`
 # is a clinosim translation.
+
 metadata:
   kind: code-system
   name: JFAGY Non-food Non-medication Allergen

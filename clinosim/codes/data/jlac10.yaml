@@ -1,3 +1,17 @@
+# What it is: JLAC10, the Japanese laboratory test code list: the 5-character analyte part of each test code, with names.
+# Affects: The Japanese code and name of laboratory tests in Japanese output.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/jlac10.py
+# How to edit: Text edit only. Each code is the 5-character analyte part of the 17-digit JLAC10. Never add a code without
+#   finding it in the official master; no invented codes.
+# Units: n/a (no numeric values).
+# Source: Japanese Society of Laboratory Medicine, JLAC10 code table version 137 (June 2026), sheet analyte codes
+#   (https://www.jslm.org/committees/code/). The lipid codes were also cross-checked against the JP-CLINS JLAC10
+#   core laboratory CodeSystem and the JP eCheckup JLAC10-based CodeSystem.
+# Terms: JLAC10 = the Japanese laboratory test classification, 10th revision. Analyte = the substance a test
+#   measures. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JLAC10 — 日本臨床検査医学会 臨床検査項目分類コード（第10回改訂）分析物コード
 #
 # AUTHORITATIVE SOURCE (analyte codes 分析物コード verified against the official master):
@@ -12,6 +26,7 @@
 #
 # NOTE: codes here are the 5-character 分析物コード (analyte portion of the 17-digit JLAC10).
 # Do NOT add a code without verifying it against the master above (no fabrication — AD-57).
+
 metadata:
   kind: code-system
   name: JLAC10

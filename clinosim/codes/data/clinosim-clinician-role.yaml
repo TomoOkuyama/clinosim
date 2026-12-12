@@ -1,4 +1,20 @@
 ---
+# What it is: The table of clinician roles (physician, nurse, pharmacist, therapists and so on) with the id prefix, the
+#   title added after a name, and the qualification code of each.
+# Affects: How staff names read in narrative text (for example 'Kase Yukio (physician)' in English, a Japanese title
+#   after the name in Japanese output), the qualification on each Practitioner record, and the rehabilitation
+#   sessions the therapist roles deliver.
+# Read by: clinosim/locale/loaders/medical_display.py and the FHIR practitioner and rehabilitation builders
+# How to edit: Text edit only. One row per role key; add a new clinician role here as one row. Each row may hold
+#   `staff_prefix` (2-letter id prefix), `suffix: {en, ja}` (title added after the name), `qualification` (code
+#   and display) and, for therapists, `rehab_discipline` and `rehab_session_snomed`.
+# Units: n/a (no numeric values).
+# Source: clinosim's own table. Qualification and procedure codes are taken from the SNOMED CT registry in the same
+#   folder.
+# Terms: Practitioner = the FHIR record of a staff member. Qualification = a licence or credential of a clinician.
+#   SNOMED CT = an international clinical vocabulary. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # clinosim-clinician-role.yaml — clinician role registry
 #
 # Consolidates three previously-inline Python dicts into one yaml table

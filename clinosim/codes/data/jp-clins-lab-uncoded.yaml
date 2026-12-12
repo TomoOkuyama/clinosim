@@ -1,6 +1,18 @@
+# What it is: The fixed code JP-CLINS uses for a laboratory test that has no JLAC code.
+# Affects: The code and name on a Japanese laboratory result that has no JLAC code.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the Japanese display; `en` is a clinosim translation (every code carries an English
+#   fallback).
+# Units: n/a (no numeric values).
+# Source: JP-CLINS uncoded-laboratory CodeSystem (Japanese display); English is clinosim's own translation.
+# Terms: JLAC = the Japanese laboratory test code list. Uncoded = a placeholder code for an item with no standard
+#   code. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-CLINS uncoded laboratory-test CodeSystem — the fixed code for a lab
 # without a JLAC code. `ja` moved from modules/output/fhir_r4/labs/
 # coding_package.py (Issue #2403); `en` is a clinosim translation.
+
 metadata:
   kind: code-system
   name: JP-CLINS Uncoded Laboratory Test

@@ -1,5 +1,20 @@
+# What it is: HL7 version 3 participation types: the part a person plays in an encounter (attender, admitter, referrer and
+#   so on).
+# Affects: The participant type written on the clinicians listed on an encounter.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
+#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
+#   label. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem v3-ParticipationType
+#   (http://terminology.hl7.org/CodeSystem/v3-ParticipationType). English displays checked on tx.fhir.org.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # HL7 v3 ParticipationType — Encounter.participant.type. English displays
 # verified on tx.fhir.org $lookup (THO).
+
 metadata:
   kind: code-system
   name: HL7 v3 ParticipationType

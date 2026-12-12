@@ -1,3 +1,16 @@
+# What it is: The yes / no answer codes of the questionnaire items of a Japanese health checkup.
+# Affects: The answer coded on the yes / no questions (medication, past history) of a Japanese health-checkup report.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup General v1.7.0 package, CodeSystem specialCheckup-choice-2003-cs (urn:oid:1.2.392.200119.6.2003,
+#   version 1.0.0); the MHLW electronic standard format, fourth period, appendix 2 Ver.4 (1 yes, 2 no).
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # 特定健診 はい・いいえコード(質問項目) — the answer code of the yes / no
 # questionnaire items of a health-checkup report (Issue #3163).
 #
@@ -11,6 +24,7 @@
 #     (https://www.mhlw.go.jp/content/12400000/001082795.xlsx), 結果コードOID
 #     of 服薬1-3 / 既往歴1-3: 1.2.392.200119.6.2003 (1：はい、2：いいえ).
 # English displays are clinosim translations.
+
 metadata:
   kind: code-system
   name: MHLW Health-Checkup Yes / No Answer Code

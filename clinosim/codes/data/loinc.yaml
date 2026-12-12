@@ -1,3 +1,19 @@
+# What it is: LOINC codes and names used for laboratory tests, measurements and documents.
+# Affects: The code and name of every laboratory result, vital sign and similar measurement, in US output and as the
+#   English name in Japanese output.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/loinc.py
+# How to edit: Text edit only. Every `en` is a LOINC designation (the long common name unless noted) of the LOINC release
+#   tx.fhir.org serves (2.83). A short label like 'Total cholesterol' is rejected by the validator; put a
+#   readable label in the text of the concept, not in the display. Never add a code without finding it in LOINC.
+# Units: n/a (no numeric values).
+# Source: Regenstrief Institute LOINC (loinc.org), release 2.83; the codes used for laboratory mapping were verified
+#   in June 2026 against the NLM Clinical Table Search LOINC service. Displays are checked against the snapshot
+#   clinosim/codes/authoritative/loinc_2_83_tx.json.
+# Terms: LOINC = an international code list for tests and measurements. Display = the official name shown next to a
+#   code. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # LOINC — Logical Observation Identifiers Names and Codes
 #
 # AUTHORITATIVE SOURCE: Regenstrief Institute (loinc.org).
@@ -13,6 +29,7 @@
 # clinosim/codes/authoritative/loinc_2_83_tx.json. The FHIR validator rejects
 # clinical shorthand ("Total cholesterol" for 2093-3), so a readable label
 # belongs in CodeableConcept.text, not in the coding display.
+
 metadata:
   kind: code-system
   name: LOINC
@@ -95,11 +112,11 @@ codes:
   34823-5:
     en: "Physical Medicine and Rehab Note"
     ja: リハビリテーション実施計画書
-  # P2-13 PR2b (session 47) JP-CLINS 診療情報提供書 (Referral note)
+  # P2-13 PR2b JP-CLINS 診療情報提供書 (Referral note)
   57133-1:
     en: "Referral Note"
     ja: 診療情報提供書
-  # P2-13 PR3 (session 47) JP-eCheckup General 健診結果報告書
+  # P2-13 PR3 JP-eCheckup General 健診結果報告書
   53576-5:
     en: Personal Health Monitoring Report
     ja: 検診・健診報告書
@@ -176,7 +193,7 @@ codes:
     # Verified: LONG_COMMON_NAME = "Emergency department Triage note"
     en: "Emergency Department Triage Note"
     ja: トリアージ記録
-  # === C4-04 (session 43 cycle 4): Composition.section[].code narrative LOINCs ===
+  # ===  Composition.section[].code narrative LOINCs ===
   # HL7 CCDA v2.1 canonical section codes, cited in HL7 US-CCDA IG Vol 2.
   # `_SECTION_LOINC` maps document section titles (subjective / objective /
   # assessment / plan / etc.) to these codes so Composition.section[].code
@@ -282,13 +299,13 @@ codes:
   14804-9:
     en: Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma by Lactate to pyruvate reaction
     ja: LDH（血清）
-  # Issue #380 (session 66): 14-code LOINC canonical alignment
+  # Issue #380: 14-code LOINC canonical alignment
   # (SHORTNAME → LONG_COMMON_NAME) for v25 Pattern A #1-3. Under strict
   # HAPI validation the SHORTNAME is rejected as "Wrong Display Name";
   # snapshot LONG_COMMON_NAME (then loinc_2_82_tx.json, now loinc_2_83_tx.json,
-  # sourced tx.fhir.org $lookup) is the canonical ja display. Session-58
+  # sourced tx.fhir.org $lookup) is the canonical ja display.
   # override_allowlist "clinical shorthand" entries for 11331-6 and 80288-4
-  # removed accordingly. Prior sibling: PR #371 (LOINC 11506-3) session 65.
+  # removed accordingly. Prior sibling: PR #371 (LOINC 11506-3).
   1742-6:
     en: Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma
     ja: ALT(GPT)
@@ -456,7 +473,7 @@ codes:
     en: "Erythrocytes [#/volume] in Blood by Automated count"
     ja: 赤血球数（血液）
   80288-4:
-    # Issue #384 wave 4 (session 66): the actual fhirserver LOINC 2.82
+    # Issue #384 wave 4: the actual fhirserver LOINC 2.82
     # canonical for 80288-4 is "Level of consciousness" (simple, no AVPU,
     # no score) — verified via direct SQLite Codes.Description query +
     # curl against fhirserver. Snapshot (tx.fhir.org $lookup) agrees.
@@ -726,7 +743,7 @@ codes:
   18928-2:
     en: Gentamicin [Susceptibility]
     ja: ゲンタマイシン感受性
-  # session 58 Issue #264: 18991-2 / 18949-0 / 18943-3 / 18996-1 were retired
+  # Issue #264: 18991-2 / 18949-0 / 18943-3 / 18996-1 were retired
   # from LOINC. Replaced with the corresponding LOINC 2.82 ACTIVE codes.
   19000-9:
     en: Vancomycin [Susceptibility]
@@ -762,7 +779,7 @@ codes:
   # DiagnosticReport panel grouping codes (2026-06-22)
   # Verified vs Regenstrief LOINC via NLM Clinical Tables API.
   # ---------------------------------------------------------------------------
-  # session 48 cycle 8 CY8-01 fix: 労安衛法定健診 panel の canonical LOINC。
+  # fix: 労安衛法定健診 panel の canonical LOINC。
   # NLM Clinical Tables API 検証済(2026-07-13)。
   55418-8:
     en: "Weight and Height tracking panel"
@@ -809,22 +826,22 @@ codes:
   115635-5:
     en: Early warning score EWS
     ja: 早期警告スコア
-  # session 58 Issue #269: 90557-9 removed — NEWS2 does not have a
-  # canonical LOINC 2.82 code (the earlier session 42 verification comment
+  # Issue #269: 90557-9 removed — NEWS2 does not have a
+  # canonical LOINC 2.82 code (the earlier verification comment
   # was mistaken). Now emitted under the clinosim-owned `nursing-scores`
   # CodeSystem — see `clinosim/codes/data/clinosim-nursing-scores.yaml`.
-  # C5-01 residual (session 43 cycle 5): analyte LOINCs verified via NLM
+  #  analyte LOINCs verified via NLM
   # Clinical Table Search Service (clinicaltables.nlm.nih.gov/api/loinc_items/v3/search).
   2777-1:
     en: "Phosphate [Mass/volume] in Serum or Plasma"
     ja: リン
-  # session 58 Issue #264: 32340-6 was retired from LOINC. Real active
+  # Issue #264: 32340-6 was retired from LOINC. Real active
   # replacement for Beta hydroxybutyrate in Blood is 104816-4 (verified
   # against LOINC 2.82 master table).
   104816-4:
     en: "Beta hydroxybutyrate [Moles/volume] in Blood"
     ja: β-ヒドロキシ酪酸
-  # session 58 Issue #264: 30794-3 was retired from LOINC. Real active
+  # Issue #264: 30794-3 was retired from LOINC. Real active
   # replacements for Chest CT (verified against LOINC 2.82) are 29252-4 for
   # WO contrast and 24628-0 for W contrast IV.
   29252-4:
@@ -990,7 +1007,7 @@ codes:
     en: XR Chest AP
     ja: 胸部単純X線撮影 正面 (AP)
   # 29252-4 (CT Chest WO contrast) and 24628-0 (CT Chest W contrast IV)
-  # are already registered above (session 58 Issue #264 — Chest CT
+  # are already registered above (Issue #264 — Chest CT
   # replacement for retired 30794-3). Not duplicated here.
   30799-1:
     en: CT Head WO contrast

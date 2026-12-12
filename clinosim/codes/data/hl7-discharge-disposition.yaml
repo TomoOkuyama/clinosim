@@ -1,9 +1,24 @@
+# What it is: HL7's list of where a patient goes at the end of a stay, such as home or death in hospital.
+# Affects: The discharge disposition of an inpatient encounter. Only 'home' (routine discharge) and 'expired' (the
+#   patient died) are emitted today.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
+#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
+#   label. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem discharge-disposition (http://terminology.hl7.org/CodeSystem/discharge-
+#   disposition). Add a code here only together with the simulation step that emits it.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # HL7 FHIR discharge-disposition. Authoritative source: HL7 Terminology (THO),
 # CodeSystem discharge-disposition
-# (http://terminology.hl7.org/CodeSystem/discharge-disposition). Cycle-1 C1-03
-# fix (session 41): clinosim currently emits "home" (routine discharge) and
+# (http://terminology.hl7.org/CodeSystem/discharge-disposition). Cycle-1 
+# fix: clinosim currently emits "home" (routine discharge) and
 # "expired" (patient died); adding more codes here should be paired with the
 # emitter in simulator/inpatient.py.
+
 metadata:
   kind: code-system
   name: HL7 FHIR Discharge Disposition
@@ -11,7 +26,7 @@ metadata:
   source: "HL7 Terminology (THO)"
 codes:
   home:    {en: "Home", ja: "自宅退院"}
-  # session 59 #299:HL7 authoritative code is "exp" (not "expired"). See
+  # HL7 authoritative code is "exp" (not "expired"). See
   # tx-server-build/.../CodeSystem-discharge-disposition.json 権威 concept。
   exp: {en: "Expired", ja: "死亡退院"}
   # Issue #2084: unresolved hypoxemia / consciousness / perfusion at the maximum stay.

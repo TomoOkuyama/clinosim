@@ -1,3 +1,17 @@
+# What it is: The web addresses of the JP-CLINS profiles (the Japanese rules for exchanging clinical information) for each
+#   kind of record.
+# Affects: The profile address declared on Japanese records, which tells a validator which rules to check them against.
+# Read by: clinosim/modules/output/fhir_r4/post_process/ (the profile step)
+# How to edit: Text edit only. Quote each address from the published specification; never guess one. Format: `ResourceType:
+#   [profile_url, ...]`.
+# Units: n/a (no numeric values).
+# Source: JP-CLINS implementation guide v1.13.0 (jpfhir.jp/fhir/clins/igv1/artifacts.html, published 2026-02-16),
+#   checked on 2026-07-12. Five profiles cover the six information items; diagnosis and infection share one
+#   profile, and lab results use the observation profile.
+# Terms: Profile = a set of extra rules on a FHIR record type. JP-CLINS = the Japanese standard for sharing clinical
+#   information between electronic medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-CLINS eCS profile URLs — resource_type → [profile_url, ...].
 #
 # URLs verified against jpfhir.jp/fhir/clins/igv1/artifacts.html

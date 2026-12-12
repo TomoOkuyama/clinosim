@@ -1,3 +1,19 @@
+# What it is: A list that turns the free-text name of an ordered procedure (for example 'O2: Nasal cannula', a Japanese
+#   dialysis order) into a SNOMED CT code.
+# Affects: The code on procedure records made from emergency and inpatient supportive-care orders; without it the
+#   record carries text only and a consumer searching by code misses it.
+# Read by: clinosim/codes/snomed.py and the order-to-procedure builder
+# How to edit: Text edit only. Each entry is `{match: <lowercase text>, snomed: <code>}`; `match` is a case-insensitive
+#   part of the order name (Japanese text matches as written). The first match wins, so put a specific pattern
+#   (CRRT) above its family (hemodialysis). Every code must be registered in snomed-ct.yaml and its meaning
+#   checked with tx.fhir.org.
+# Units: n/a (no numeric values).
+# Source: SNOMED CT International (http://snomed.info/sct). Meanings re-checked with tx.fhir.org on 2026-11-01; 24
+#   entries with the wrong meaning were corrected then.
+# Terms: SNOMED CT = an international clinical vocabulary. CRRT = continuous renal replacement therapy (continuous
+#   dialysis). More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Order → Procedure display-name → SNOMED CT crosswalk (Issue #1282 Sub-B).
 #
 # `simulator/emergency.py` (ED treatment orders) and

@@ -1,3 +1,18 @@
+# What it is: The table of dosing-schedule abbreviations (qd, bid, tid, weekly, every 3 weeks and so on) and what each
+#   means as a repeat pattern.
+# Affects: How many times a day an ordered drug is given, and the timing (how often, per what period) written on
+#   medication dosages.
+# Read by: clinosim/modules/order/frequency.py and the order simulation
+# How to edit: Text edit only. One row per token: `frequency` = number of doses per period, `period` = the length of the
+#   period, `period_unit` = d (day), wk (week), mo (month) or a (year). The per-day count is derived from the
+#   rows whose unit is days.
+# Units: frequency = doses per period; period = number of period_unit; period_unit is d, wk, mo or a.
+# Source: Standard clinical dosing vocabulary (qd, bid, tid and so on) mapped to the FHIR Timing repeat fields;
+#   clinosim's own table.
+# Terms: qd / bid / tid = once / twice / three times a day. Timing repeat = the FHIR way to write how often something
+#   recurs. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Frequency token catalog — EN cadence tokens → FHIR Timing.repeat
 # (frequency / period / periodUnit) + simple per-day summary.
 #

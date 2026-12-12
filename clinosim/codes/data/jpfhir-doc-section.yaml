@@ -1,8 +1,24 @@
+# What it is: The JP-CLINS codes and names of document sections (chief complaint, history, discharge medications and so
+#   on).
+# Affects: The code on each section of a Japanese clinical document. US documents use LOINC section codes instead.
+# Read by: clinosim/modules/output/fhir_r4/documents/jp_clins/ and composition.py
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-CLINS v1.13.0 (published 2026-02-16), CodeSystem jp-codeSystem-clins-document-section
+#   (https://jpfhir.jp/fhir/clins/igv1/CodeSystem-jp-codeSystem-clins-document-section.html), checked on
+#   2026-07-12. The sections are grouped by document kind (common, discharge summary, referral, patient care
+#   summary); the kind is a label only.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-CLINS 文書セクション CodeSystem — Composition.section[].code 用 coding(JP-only)
 #
 # 一次出典:jpfhir.jp JP-CLINS v1.13.0(2026-02-16)。
 # https://jpfhir.jp/fhir/clins/igv1/CodeSystem-jp-codeSystem-clins-document-section.html
-# を 2026-07-12(session 47 P2-13 PR2a)に照合。
+# を 2026-07-12に照合。
 #
 # country=JP の Composition.section[].code.coding に使用する。US Composition
 # 出力は LOINC section code を用い、本 CodeSystem は経由しない。
@@ -12,12 +28,13 @@
 #   DIS(退院時サマリー):312 / 322 / 324 / 333 / 342 / 344 / 352 / 424 / 432 / 444 / 612 / 614 / 623 / 713
 #   REF(診療情報提供書):220 / 330 / 340 / 420 / 430 / 520 / 610 / 620 / 720 / 730 / 740 / 910 / 920 / 950
 #   PCS(患者ケアサマリー):422
+
 metadata:
   kind: code-system
   name: JP-CLINS Document Section Code
   # spec `.url` fixedUri:resource id (`jp-codeSystem-clins-document-section`)
-  # を path segment に含めない(session 53 iris4h-ai feedback D 修正、
-  # session 51 rule「spec fixedUri 直接引用」準拠)。
+  # を path segment に含めない(iris4h-ai feedback D 修正、
+  # rule「spec fixedUri 直接引用」準拠)。
   uri: http://jpfhir.jp/fhir/clins/CodeSystem/document-section
   version: "1.13.0"
   source: "jpfhir.jp JP-CLINS v1.13.0 CodeSystem jp-codeSystem-clins-document-section"
@@ -33,7 +50,7 @@ codes:
   "230":
     en: "PDF section"
     ja: "PDFセクション"
-  # Session 58 Chain #8/#9: yaml `ja` carries the canonical
+  # Chain #8/#9: yaml `ja` carries the canonical
   # `code.coding.display` form (`patternString` with `セクション` suffix)
   # per JP-CLINS eDS / eReferral spec. `Composition.section.title` is
   # derived from this by stripping the trailing `セクション`

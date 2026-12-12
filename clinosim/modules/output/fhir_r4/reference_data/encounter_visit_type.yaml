@@ -1,3 +1,19 @@
+# What it is: The rules that give an outpatient visit its SNOMED visit type from the reason for the visit, and the neutral
+#   text for a check-up type.
+# Affects: The type and type text written on outpatient encounters.
+# Read by: clinosim/modules/output/fhir_r4/encounters/encounter.py
+# How to edit: Text edit only. First match wins: (1) a chief complaint holding a `generic_keywords` entry, or a reason code
+#   in `generic_reason_prefixes`, gives the generic type (vaccination, screening); (2) a pediatric acute-illness
+#   visit gives consultation; (3) a chief complaint starting with a `check_up_prefixes` entry, or any other
+#   visit with a diagnosis, gives check-up (follow-up). `type_text` is the text of a check-up-typed visit by its
+#   visit type; `default` names an unlisted type neutrally.
+# Units: n/a (no numeric values).
+# Source: SNOMED CT codes registered in snomed-ct.yaml: patient-initiated encounter 270427003, encounter for check up
+#   185349003, consultation 11429006. The matching rules are clinosim's own.
+# Terms: Chief complaint = the reason the patient gives for the visit. SNOMED CT = an international clinical
+#   vocabulary. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # SNOMED Encounter.type of an outpatient visit by its reason (Issue #3657;
 # code-mapping spec, encounter-type table). First match wins:
 #   1. a visit whose chief complaint (either language, case-insensitive) holds
@@ -19,6 +35,7 @@
 # code and display; `default` names a visit of an unlisted type neutrally.
 # 定期健診 is the periodic health check of a child (pediatric_visit typed
 # check_up: a well-child visit).
+
 metadata:
   kind: reference
   name: encounter_visit_type

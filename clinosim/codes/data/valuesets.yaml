@@ -1,3 +1,19 @@
+# What it is: Named groups of ICD-10 codes (for example kidney disease, prior heart attack) used to decide on diseases,
+#   risks and care goals.
+# Affects: Which patients count as having a condition, which risk factors and severity modifiers apply, and which care
+#   goals are set.
+# Read by: clinosim/codes/valuesets.py (concept_group, has_condition)
+# How to edit: Text edit only. Each group has `space` (internal = codes as stored on the patient; emitted = codes after the
+#   per-country translation), `match` (prefix: a code belongs when it starts with a member; exact: it equals a
+#   member), `members` (ICD-10 codes or prefixes) and optionally `patient_condition` (default true; false keeps
+#   an internal group out of the names a disease file may use as a patient condition). When two meanings are
+#   needed, give two names.
+# Units: n/a (no numeric values).
+# Source: clinosim's own groupings of ICD-10 codes.
+# Terms: Value set = a named group of codes. ICD-10 = the WHO disease classification. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Shared code groups (value sets) for decision logic (Issue #2280).
 #
 # Each group declares:
@@ -17,6 +33,7 @@
 # evaluators resolve a name the same way (Issue #2285). When two meanings are
 # needed, they get distinct names (prior_MI vs pre_existing_cardiac_disease,
 # liver_cirrhosis vs liver_disease).
+
 metadata:
   kind: value-set
   name: valuesets

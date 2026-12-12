@@ -1,3 +1,15 @@
+# What it is: The sections of a Japanese discharge summary: their codes, titles, and which kinds of record each lists.
+# Affects: The sections, titles and linked records of a Japanese discharge summary document.
+# Read by: the clinical-document builder under clinosim/modules/output/fhir_r4/documents/
+# How to edit: Text edit only. Each section has `code` (the section code in the specification), `title` (the fixed title
+#   text; the specification forbids changes), optional `multi_entry_types` (record types of the encounter
+#   appended to the section) and optional `entry_ref` (a template for one linked record).
+# Units: n/a (no numeric values).
+# Source: JP-CLINS discharge summary specification (JP_Composition_eDischargeSummary), v1.13.0.
+# Terms: Composition = the FHIR clinical document. Section slice = a fixed, coded part of the document. JP-CLINS =
+#   the Japanese standard for sharing clinical information. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-CLINS eDischargeSummary (eDS) section slice registry.
 #
 # Each section slice carries:

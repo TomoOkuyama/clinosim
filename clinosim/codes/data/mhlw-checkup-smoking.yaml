@@ -1,3 +1,18 @@
+# What it is: The answer codes of the smoking question in the specific health checkup questionnaire (yes / quit more than
+#   a month ago / no).
+# Affects: The answer coded on the smoking question of a Japanese health-checkup report.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup General v1.7.0 package, CodeSystem specialCheckup-choice-24060-cs
+#   (urn:oid:1.2.392.200119.6.24060, version 1.0.0); the MHLW electronic standard format, fourth period,
+#   appendix 2 Ver.4, item 2420.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # 特定健診 喫煙習慣コード — the answer code of questionnaire item 喫煙
 # (9N736000000000011) of a health-checkup report (Issue #3163).
 #
@@ -11,6 +26,7 @@
 #     喫煙: 結果コードOID 1.2.392.200119.6.24060 (1：はい、2：以前は吸っていたが、
 #     最近1ヶ月間は吸っていない、3：いいえ).
 # English displays are clinosim translations.
+
 metadata:
   kind: code-system
   name: MHLW Health-Checkup Smoking Habit Code
