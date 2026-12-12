@@ -576,8 +576,8 @@ opted in.
 ### Defaults (locale/jp/identity.yaml — researched, `# TODO: verify` where provisional)
 
 - My Number card holding rate (マイナンバーカード保有率, age-banded):
-  0–14 ≈0.70, 15–49 ≈0.77, 50s ≈0.82, 60s ≈0.90, 70s ≈0.91 (peak), 80+ ≈0.72 (総務省/デジタル庁 2025)
-- マイナ保険証 registration rate: lower, same age shape (peak 60–70s)
+  0–14 ≈0.71, 15–29 ≈0.77, 30–49 ≈0.78, 50s ≈0.81, 60s ≈0.86, 70s ≈0.86, 80+ ≈0.77 (総務省, end of September 2025, read 2026-12-12)
+- マイナ保険証 registration rate (share of the whole age band): the card holding rate times 0.878, the share of card holders registered at the end of October 2025 (MHLW; no age-specific figure was found)
 - Within-household correlation via `household_icc` (Gaussian-copula preserving marginal card rates)
 - **被用者保険 (employee insurance) vs 国保 (National Health Insurance) is
   occupation-driven**: the household's most-likely-employed

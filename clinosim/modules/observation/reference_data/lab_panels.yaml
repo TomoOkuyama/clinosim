@@ -131,8 +131,10 @@ panels:
 
   # The legally required occupational health check (労働安全衛生法に基づく定期健康診断),
   # 5 items: BMI, systolic and diastolic blood pressure, HbA1c and LDL cholesterol, grouped
-  # into one DiagnosticReport. LOINC 55418-8 is the "Physical exam panel" code used for the
-  # health-check panel. The components are canonical test names and the only definition of
+  # into one DiagnosticReport. LOINC 55418-8 is "Weight and Height tracking panel" (tx.fhir.org
+  # $lookup, read 2026-12-12), not a "Physical exam panel" as an earlier comment said. LOINC has no
+  # panel for a legally required health check of BMI, blood pressure, HbA1c and LDL, so this
+  # nearest body-measurement panel is a modelling choice; the FHIR output shows the LOINC display. The components are canonical test names and the only definition of
   # the health-check items (Issue #2300); the health-checkup generator and the JP-CLINS
   # health-check document read them from here.
   Checkup:

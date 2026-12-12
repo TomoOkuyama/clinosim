@@ -19,8 +19,9 @@
 #   condition-name registry of clinosim/modules/clinical_course/predicates.py). The rules are:
 #   head_imaging_abnormal = a head CT or MRI whose impression is an abnormal read;
 #   consciousness_impaired = arrival AVPU below Alert or GCS below 15; fever_present = the first
-#   recorded temperature is at or above the fever line of progress_vitals.yaml (37.5 degrees
-#   Celsius). Every "no fever" entry should list fever_present. An entry without `symptoms` (for
+#   recorded temperature is at or above the fever exit line (37.5 degrees Celsius: the line below
+#   which a fever counts as gone; a fever itself starts at 38.0 degrees Celsius; both lines belong to the one
+#   "fever" finding of observation/reference_data/clinical_findings.yaml, which explains them). Every "no fever" entry should list fever_present. An entry without `symptoms` (for
 #   example "外傷の既往確認", "他部位外傷精査中") denies nothing the patient presents with and is never
 #   filtered. An empty list means no per-disease negatives. Keep entries short so the whole history
 #   stays realistic in length (about 100-150 characters). See README.md in this directory for the

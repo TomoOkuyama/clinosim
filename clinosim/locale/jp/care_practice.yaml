@@ -12,8 +12,9 @@
 #   comments). Rates are probabilities (0.0 to 1.0). Times in hours (time_to_surgery_hours) and
 #   minutes (rehab_session_minutes).
 # Source: Tuned for this simulator; the nursing-facility discharge share comes from the Japanese
-#   Patient Survey 2020 (MHLW) as stated in the comments, and the age mix from HCUP Statistical
-#   Brief 205.
+#   Patient Survey 2020 (MHLW) as stated in the comments. The age mix of the facility discharges is a
+#   modelling choice that borrows the US skilled-nursing-facility age mix of HCUP Statistical Brief 205
+#   (see the comment at discharge_facility).
 # Terms: Discharge gate = the check that a patient is stable enough to leave. Barthel index = a
 #   score of daily-living ability (0 to 100). LOS = length of stay. HCUP = US Healthcare Cost and
 #   Utilization Project. See docs/reference/glossary.md.
@@ -44,8 +45,12 @@ discharge_criteria:
 # discharged patients going to a care-health, nursing-home, long-term-care
 # medical or social-welfare facility (Patient Survey, September 2020, MHLW,
 # Figure 11, total row: 1.5 + 1.6 + 0.1 + 1.7). No Japanese age-specific figure
-# was read, so the age mix of the facility discharges is that of the US source
-# (HCUP Statistical Brief #205 Table 1: 82.2 % aged 65+, 15.7 % 45-64). `rate`
+# was found (the MHLW Patient Survey summary of 2023, read 2026-12-12, gives the destination of
+# discharge in total and by the place before admission, not by age), so the age mix of the facility
+# discharges is a MODELLING CHOICE that borrows the US one: HCUP Statistical Brief #205 (An All-Payer
+# View of Hospital Discharge to Postacute Care, 2013), Table 1, column SNF: 82.2 % aged 65+, 15.7 %
+# 45-64 (read 2026-12-12 at https://hcup-us.ahrq.gov/reports/statbriefs/sb205-Hospital-Discharge-Postacute-Care.pdf).
+# Replace it when a Japanese table of discharge destination by age is read. `rate`
 # is the share of the band's home-eligible live discharges sent on, net of the
 # discharges the state already sends to a facility; `expected_compound` is the
 # mean of the two weights below over those discharges. Both measured on a

@@ -10,7 +10,8 @@
 #   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
 # Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); mg, mL and similar units
 #   in drug names; every other probability and share is a fraction between 0 and 1.
-# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no source was read. The visit
+#   is one 30-minute eye examination a year with a fixed even monthly weight.
 # Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Diabetic
 #   retinopathy = damage to the retina's blood vessels caused by diabetes. Fundoscopy = looking at the
 #   back of the eye with a lighted instrument. Z13.5 = ICD-10-CM screening for eye disorders. Triage

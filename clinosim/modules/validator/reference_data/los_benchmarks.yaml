@@ -7,9 +7,15 @@
 # How to edit: Text edit. Per country: median_los and mean_los, each with expected (the reference value) and
 #   range ([low, high], the band reported as a pass). Keep low not above high.
 # Units: days of an inpatient stay.
-# Source: modelling choice of this simulator; the values were carried over unchanged from the code they
-#   replaced, and no published source was recorded with them. A maintainer should replace them with cited
-#   national statistics.
+# Source: the two means are published national averages (below); the medians and the pass ranges are
+#   modelling choices of this simulator, because the national statistics give averages only.
+#   jp mean 15.7 days: 厚生労働省 令和5(2023)年医療施設(静態・動態)調査・病院報告の概況, 3 平均在院日数,
+#   "「一般病床」は 15.7 日" (the all-bed hospital average, 26.3 days, includes psychiatric and long-term
+#   beds that the simulator does not model), https://www.mhlw.go.jp/toukei/saikin/hw/iryosd/23/dl/11gaikyo05.pdf,
+#   read 2026-12-12. us mean 5.8 days (2023): KFF, Key Facts About Hospitals (2025-02-19), community
+#   hospitals, from the AHA Annual Survey, https://www.kff.org/health-costs/key-facts-about-hospitals/,
+#   read 2026-12-12 (5.4 in 2019, 6.0 in 2022). The medians 4.5 and 14 are earlier choices kept: a median
+#   of stays is below the mean, as stay lengths are right-skewed.
 # Terms: LOS: see docs/reference/glossary.md. Median = the middle value; mean = the average; "us" and "jp" =
 #   the United States and Japan locales.
 #
@@ -22,7 +28,7 @@ metadata:
 
 us:
   median_los: {expected: 4.5, range: [3, 7]}
-  mean_los: {expected: 5, range: [3, 8]}
+  mean_los: {expected: 5.8, range: [3, 8]}
 jp:
   median_los: {expected: 14, range: [10, 20]}
-  mean_los: {expected: 15, range: [10, 22]}
+  mean_los: {expected: 15.7, range: [10, 22]}

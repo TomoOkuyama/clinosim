@@ -10,7 +10,8 @@
 #   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
 # Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); mg, mL and similar units
 #   in drug names; every other probability and share is a fraction between 0 and 1.
-# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no source was read. The monthly
+#   weights (peak in October and November) only place the visits in the vaccination season.
 # Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Z23 =
 #   ICD-10-CM encounter for immunization. Influenza = the flu, a viral respiratory illness. Triage level
 #   = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.

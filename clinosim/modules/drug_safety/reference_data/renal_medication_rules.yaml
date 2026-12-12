@@ -15,7 +15,7 @@
 #   (crcl) in mL/min (Cockcroft-Gault estimate). admission_hold_reason is a text sentence.
 # Source: US limits: openFDA drug labels read on 2026-12-02; JP limits: PMDA package inserts read on the
 #   same date (each quoted in the comments below). The Japanese severe-impairment clearance value of 29
-#   is flagged in the file as still needing a source.
+#   is the upper end of CKD stage G4 (eGFR 15-29) of the Japanese Society of Nephrology (read 2026-12-12).
 # Terms: eGFR = estimated glomerular filtration rate; crcl = creatinine clearance; both measure how well
 #   the kidneys filter blood. Cockcroft-Gault = a formula from age, weight, sex and creatinine. NSAID =
 #   anti-inflammatory painkiller. withhold = do not give. needs-source = a number a maintainer must
@@ -152,9 +152,12 @@ withhold_max_crcl:
 #     eGFR or "eCLcr: estimated creatinine clearance based on the C-G
 #     equation"); its footnote c says the classification is for dedicated renal
 #     impairment studies, the studies the labels' renal statements come from.
-#   JP: needs-source. The inserts below name no value for "重篤な腎障害"; no
-#     Japanese classification was read in this change, so the US value is
-#     used and flagged here.
+#   JP: 日本腎臓学会, エビデンスに基づくCKD診療ガイドライン2023, 第1章 CKD診断とその臨床的意義,
+#     CKD重症度分類 (GFR区分): "G4 高度低下〜末期腎不全 15〜29", "G5 末期腎不全(ESKD) <15"
+#     (https://jsn.or.jp/data/gl2023_ckd_ch01.pdf, read 2026-12-12; the chapter prints G4 as 15〜29
+#     in both of its tables, only the stage names differ). So a Japanese 重篤な腎障害 starts below 30, the same as the
+#     US value, and 29 is the highest value read as severe. The inserts below name no value
+#     for "重篤な腎障害".
 #   US (openFDA, read on 2026-12-02): celecoxib CELEBREX (set id
 #     2d6675e4-5859-4be2-8037-a20ce9f707aa) 8.7 "not recommended in patients
 #     with severe renal insufficiency"; meloxicam (06a401f0-4380-4081-86ed-
@@ -195,7 +198,7 @@ withhold_max_crcl:
 #     not read: the drug catalog gives them no YJ code and no Japanese protocol
 #     prescribes them.
 severe_renal_impairment:
-  max_crcl: {US: 29, JP: 29}  # JP: needs-source (see above)
+  max_crcl: {US: 29, JP: 29}  # JP: CKD stage G4 upper end (see above)
   drugs:
     US: [celecoxib, meloxicam, ketorolac, ibuprofen, diclofenac, indomethacin]
     JP: [celecoxib, ibuprofen, naproxen, diclofenac, loxoprofen]

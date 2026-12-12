@@ -11,7 +11,8 @@
 #   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
 # Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); mg, mL and similar units
 #   in drug names; every other probability and share is a fraction between 0 and 1.
-# Source: modelling choice of this simulator (metadata.source: clinosim); the extra tests cite USPSTF
+# Source: modelling choice of this simulator (metadata.source: clinosim): the share of persons who take each
+#   test and the monthly visit weights are authored (no participation statistic was read); the extra tests cite USPSTF
 #   2022 and 2021 recommendations and the Japanese health-check rules named at the comments.
 # Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Z00.00 =
 #   ICD-10-CM general adult examination without findings. Tokutei Kenshin (特定健診) = Japan's specific

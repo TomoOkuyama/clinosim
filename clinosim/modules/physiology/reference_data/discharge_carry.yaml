@@ -7,11 +7,14 @@
 #   of the body-state model; an axis missing here is not carried.
 # How to edit: Text edit only. The carried offset is halved every half_life_days days since the last
 #   discharge, and is zero once window_days days have passed (whole calendar days). All three half-lives
-#   are marked in the file as needing a source.
+#   are modelling choices of this simulator (see the Source line).
 # Units: half_life_days and window_days in days.
 # Source: Window lengths: ADQI 16 consensus (Nat Rev Nephrol 2017;13:241-257) for kidney, Warner MA et
 #   al., JAMA Netw Open 2020;3(9):e2017843 for anaemia; Kellum JA et al., Am J Respir Crit Care Med 2017
-#   for AKI recovery. The half-lives are modelling choices of this simulator.
+#   for AKI recovery. The half-lives are modelling choices of this simulator: the three papers give how
+#   many patients are still affected at a time point, not a rate of recovery, and no paper read gives a
+#   recovery curve; the values (14, 60 and 3 days) only fix that a kidney offset fades within weeks, an
+#   anaemia over months and a sodium disturbance within days, as the window lengths imply.
 # Terms: AKI = acute kidney injury. Axis = one body-state value such as renal_function (1 is normal) or
 #   anemia_level. Offset = the amount by which the value differs from the patient's usual level.
 #   Half-life = the time in which the offset halves. General medical words are in
@@ -52,24 +55,24 @@
 #     the anemia offset recovers over months, so its window is 12 months.
 #
 # None of them gives a rate of recovery after discharge: every
-# `half_life_days` is a modelling choice and needs a source.
+# `half_life_days` is a modelling choice of this simulator, not a sourced value.
 
 metadata:
   kind: reference
   source: >-
     Issue #4544 (design docs/superpowers/specs/2026-11-28-modular-hooks-design.md
-    §7.2 item 5). half_life_days: modelling choices, needs source.
+    §7.2 item 5). half_life_days: modelling choices of this simulator.
 
 axes:
   renal_function:
-    # needs source: the post-discharge recovery rate of an unresolved AKI.
+    # Modelling choice (no source gives a recovery rate): an unresolved AKI recovers within weeks.
     half_life_days: 14
     window_days: 90
   anemia_level:
-    # needs source: the post-discharge recovery rate of a hospital anemia.
+    # Modelling choice (no source gives a recovery rate): a hospital anaemia recovers over months.
     half_life_days: 60
     window_days: 365
   sodium_status:
-    # needs source: the post-discharge correction rate of a dysnatremia.
+    # Modelling choice (no source gives a correction rate): a sodium disturbance corrects within days.
     half_life_days: 3
     window_days: 90
