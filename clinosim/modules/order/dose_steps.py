@@ -2,8 +2,6 @@
 example a short-acting bronchodilator that is intensive while the patient is acutely ill and steps
 down as they improve). It sets the doses and frequencies of such drugs in generated stays.
 
-A drug given in steps over the stay (Issue #4048; ADR AD-73).
-
 A ``drugs.first_line`` entry may carry a ``schedule`` (``DoseSchedule``): the
 steps of one drug, each with its own dose text and so its own frequency, one
 after the other, the last either open (to the end of the stay) or ending the
@@ -27,6 +25,8 @@ instead of keeping its first frequency to the day of discharge.
   charted on its trigger (``order.prn_bronchodilator``).
 
 Nothing draws a random number.
+
+See Issue #4048.
 """
 
 from __future__ import annotations

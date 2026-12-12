@@ -2,8 +2,6 @@
 saturation and so on): the vital, the side, the adult threshold, how a child is judged and the exit
 margin. It decides when findings are flagged and described in the generated data.
 
-The clinical findings of a vital sign: one table of cut-offs (Issue #4502).
-
 ``reference_data/clinical_findings.yaml`` defines each finding once (fever,
 tachycardia, low SpO2, ...): the vital it judges, the side, the adult
 threshold, whether a value at the threshold counts, how a child is judged and
@@ -12,6 +10,8 @@ asks :func:`has_finding` (is this value the finding?), :func:`finding_threshold`
 (the cut-off that applies to the patient) or :func:`exit_threshold` (the value
 at which the finding is left). Where two readers used different numbers for
 what looks like one finding, they are two named findings.
+
+See Issue #4502.
 """
 
 from __future__ import annotations

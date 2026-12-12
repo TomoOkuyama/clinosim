@@ -2,8 +2,6 @@
 INR checks for warfarin) to chronic follow-up visits, from a medication-to-lab table. It adds lab
 orders and results to the generated visits.
 
-Chronic-medication-driven monitoring pipeline (Issue #757).
-
 Injects standard-of-care monitoring labs into chronic follow-up visits based
 on the patient's ``current_medications`` list. Complements the disease-YAML
 ``labs`` path — a warfarin-treated DVT patient whose only chronic
@@ -13,6 +11,8 @@ schedule doesn't specify.
 Data-driven from ``reference_data/medication_monitoring.yaml`` (medication name
 patterns → monitoring labs + per-visit probability). Consumers call
 :func:`monitoring_labs_for_patient` from the visit-schedule dispatch.
+
+See Issue #757.
 """
 
 from __future__ import annotations

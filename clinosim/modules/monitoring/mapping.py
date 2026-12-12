@@ -2,8 +2,6 @@
 a typo in the YAML fails loudly instead of silently never matching a drug. It sets which labs a
 medication triggers.
 
-YAML loader for the chronic-medication → monitoring-lab mapping (Issue #757).
-
 Loads `reference_data/medication_monitoring.yaml` into a lookup structure
 consumed by `enrich_medication_monitoring`. The loader is intentionally
 minimal:
@@ -14,6 +12,8 @@ minimal:
   Pydantic model ``_MonitoringFile`` (configuration spec), so a typo in the
   YAML fails loud instead of surfacing as a silent "drug never matched"
   downstream.
+
+See Issue #757.
 """
 
 from __future__ import annotations

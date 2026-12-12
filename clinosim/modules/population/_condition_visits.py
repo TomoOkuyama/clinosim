@@ -3,13 +3,13 @@ cessation and a person with knee osteoarthritis (M17) attends orthopedic injecti
 probability of the protocol's schedule, drawn as a hash of the person, protocol and year so no
 random stream moves. It adds those visits to the generated calendar.
 
-Yearly calendar visits of a person with a fixed attribute (Issue #4679).
-
 A current smoker attends ``smoking_cessation`` and a person with knee
 osteoarthritis (M17) attends ``orthopedic_injection`` with the probability of
 the protocol's ``condition_schedule``. Both draws are hashes of the person, the
 protocol and the year, so no random stream moves: a person without the
 attribute, and every other event of the calendar, is unchanged.
+
+See Issue #4679.
 """
 
 from __future__ import annotations

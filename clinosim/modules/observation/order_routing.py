@@ -2,13 +2,13 @@
 or history item is not ordered, an imaging study is ordered as imaging, and a named group is
 ordered as its component labs. It sets which lab and imaging orders a protocol step generates.
 
-What a protocol lab-list entry orders (Issue #2583).
-
 Disease and encounter YAML list everything a clinician asks for at a step
 under ``labs`` / ``add_labs``. Most entries are one lab test (resolved through
 ``lab_aliases.yaml``); ``reference_data/order_routing.yaml`` routes the rest:
 a vital sign or a history item is not ordered, an imaging study is ordered as imaging, and a
 named group is ordered as its component labs.
+
+See Issue #2583.
 """
 
 from __future__ import annotations

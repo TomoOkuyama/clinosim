@@ -2,8 +2,6 @@
 the patient's oxygen saturation band, with a bounded random flow rate per band. They set the oxygen
 therapy orders and flow rates in the generated data.
 
-Oxygen therapy device selection thresholds (Issue #637).
-
 ``clinosim/modules/critical_care/oxygen_therapy.py::o2_for`` dispatches an
 oxygen-therapy device (nasal cannula / simple mask / non-rebreather)
 based on the patient's SpO2 severity band. Each band samples a flow
@@ -17,6 +15,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.uniform``
 consumes identical bytes whether its arguments come from literals or
 module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

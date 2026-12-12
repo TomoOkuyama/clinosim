@@ -3,8 +3,6 @@ read: the simulation changes the list at encounters (discharge prescription, sta
 at year boundaries, and the forward loop notes the list after each encounter. The health-checkup
 enricher reads it. It sets the home medication list recorded on generated encounters.
 
-The home medications in effect on a given day (Issue #3199).
-
 The simulation changes a patient's home medications at encounters (a
 discharge prescription, a statin titration or add-on at a monitoring
 visit) and at year boundaries (the longitudinal engine), and a record's
@@ -20,6 +18,8 @@ run after the forward loop take a record's list from
 :func:`medications_of_record` (Issue #4577), since the patient a record
 shares with the person's other records holds the list the simulation ends
 with. No random draws.
+
+See Issue #3199.
 """
 
 from __future__ import annotations

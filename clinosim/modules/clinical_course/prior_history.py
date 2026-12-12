@@ -3,8 +3,6 @@ patients known from published epidemiology to have an earlier stay for the same 
 one earlier hospitalization. It affects the history that rules and documents of the generated data
 read.
 
-History that precedes the simulated window (Issue #4677).
-
 ``reference_data/prior_history_prevalence.yaml`` gives, per disease and history name, the share of the disease's
 admitted patients with a history that published epidemiology reports and the record of a simulated window cannot
 hold (no stay before the window). :func:`seed_prior_history` writes it at the admission of a patient of the disease:
@@ -18,6 +16,8 @@ stay's generator per name, at the person's first admission for the disease (the 
 ledger), which makes the total the published share. The stay is dated before the window
 (:data:`PRE_WINDOW_DATE`) and is not added to ``PersonRecord.hospitalization_history``: the readmission and
 recurrence rules read that list and are about the stays the simulation ran.
+
+See Issue #4677.
 """
 
 from __future__ import annotations

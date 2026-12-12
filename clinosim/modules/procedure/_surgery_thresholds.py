@@ -3,9 +3,6 @@ defaults, the ASA (anesthesia risk) class ladder by age and comorbidity, intra-o
 complication rates, the hip-fracture implant split and the post-operative physiological impact.
 They set the surgery records of generated stays.
 
-Surgical-procedure timing, duration, and state-impact thresholds
-(Issue #637).
-
 The ``simulate_surgery`` function in ``modules/procedure/engine.py``
 composes each surgical procedure record from a set of scalars — per-procedure
 duration + EBL defaults, ASA-class age/comorbidity ladder, intraop
@@ -37,6 +34,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal`` /
 ``rng.random`` produce bit-identical draws whether their arguments
 come from literals or module-scope floats.
+
+See Issue #637.
 """
 
 from __future__ import annotations

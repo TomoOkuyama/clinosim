@@ -1,7 +1,8 @@
 """Finds the day that the authored steps of a course archetype reach, which is the single source for
 the stay length and the discharge-release gate. It sets the length of stay of generated inpatients.
 
-Background: Issues #4551, #4633.
+It makes a stay last long enough for the steps a course archetype authors, and keeps an early
+release from cutting one short (Issues #4551, #4633).
 """
 
 from __future__ import annotations

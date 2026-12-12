@@ -2,7 +2,8 @@
 generates the daily Braden and Morse risk assessments, using its own random sub-stream. It adds the
 nursing scores to the generated output.
 
-Background: AD-55; AD-56.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55). Enrichers run in a registered order (AD-56).
 
 Fills NEWS2/GCS on each vital record and generates daily Braden/Morse risk
 assessments. Uses a dedicated sub-seed so the main random stream is untouched.

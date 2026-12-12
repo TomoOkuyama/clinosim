@@ -3,12 +3,12 @@ creatinine clearance is below a threshold, using the Cockcroft-Gault formula; th
 prophylaxis_rules.yaml and passed in by the callers. They are pure functions with no random draw
 and set the prophylaxis doses of generated stays.
 
-Clearance-based dose tiers of VTE prophylaxis (Issue #3449), owned by ``renal`` (Issue #4200).
-
 Pure functions, no RNG. The constants (equation terms, the CrCl threshold, the
 reduced dose) live in ``reference_data/prophylaxis_rules.yaml``; the callers
 pass them in. The clearance itself is the shared Cockcroft-Gault formula
 (``clinosim.modules.renal.clearance.cockcroft_gault``, Issue #4136).
+
+See Issue #3449, #4200.
 """
 
 from __future__ import annotations

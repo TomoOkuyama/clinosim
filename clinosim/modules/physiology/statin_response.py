@@ -3,8 +3,6 @@ guideline, Table 3), and how much a non-statin drug such as ezetimibe removes fr
 patient's place within each range is one deterministic quantile, so no randomness is drawn. It sets
 LDL values of treated patients.
 
-LDL lowering by statin intensity and by non-statin add-ons (Issues #2917, #2947).
-
 The statin a patient takes, at its dose, has an intensity (2018 ACC/AHA
 cholesterol guideline, Table 3), and the intensity lowers the untreated LDL by
 a fraction within the guideline's range. A non-statin LDL-lowering drug
@@ -18,6 +16,8 @@ Data: ``reference_data/statin_ldl_response.yaml``.
 in ``engine.lipid_panel``, the lipid panel of both the encounter labs and the
 health checkup (``engine.patient_lipid_panel``, Issues #2928, #2941), so one
 lipid-lowering model sets both the encounter and the checkup LDL.
+
+See Issue #2917.
 """
 
 from __future__ import annotations

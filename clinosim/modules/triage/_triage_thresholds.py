@@ -3,8 +3,6 @@ a fixed offset from the arrival and carries a pain score from the ED pain model,
 than baseline because ED presentations are acute. The ED simulator reads the same offset and pain
 bounds. They set the arrival vitals and pain scores of ED patients.
 
-ED arrival vital-sign thresholds (Issue #637, moved here by Issue #4003).
-
 The arrival vital-sign set of an ED patient (``arrival_vitals.ed_arrival_vitals``)
 is recorded at a fixed offset from the arrival and carries a pain score from the
 ED pain model. ED presentations are acute → pain skews higher than baseline.
@@ -17,6 +15,8 @@ Byte-diff verification: the constants keep their values and the order of the
 draws of the arrival set is unchanged. ``rng.normal(mean, std)`` produces
 bit-identical draws whether the arguments come from literals or module-scope
 floats.
+
+See Issue #637, #4003.
 """
 
 from __future__ import annotations

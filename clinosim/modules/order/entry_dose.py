@@ -2,12 +2,12 @@
 transition: the home regimen resumed, else a start dose, else the entry's own fields. It is
 deterministic and sets the doses of those prescriptions.
 
-The dose of a protocol drug entry (Issues #3461, #3462, #4186).
-
 One resolver shared by the discharge prescription (``discharge_oral`` entries)
 and the ketoacidosis subcutaneous transition (the ``transition_to_subcutaneous``
 basal entry): the home regimen resumed, else a start dose, else the entry's own
 fields. Deterministic; draws nothing.
+
+See Issue #3461, #3462, #4186.
 """
 
 from __future__ import annotations

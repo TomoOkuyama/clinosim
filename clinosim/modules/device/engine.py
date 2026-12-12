@@ -2,8 +2,6 @@
 encounter from the placement criteria of devices.yaml, deterministically and without changing the
 patient's state. It sets the device placement and removal dates of generated stays.
 
-Pure functions for the device module (AD-55).
-
 place_devices_for_encounter takes a CIFPatientRecord + Encounter and
 returns a list of DeviceRecord for that encounter (deterministic; no RNG),
 honouring devices.yaml placement criteria. State unchanged
@@ -12,6 +10,8 @@ honouring devices.yaml placement criteria. State unchanged
 Placement and removal dates follow the placing event and the end of the
 device's indication (Issue #3516, ``modules/device/device_removal.py``); a device
 whose indication never ends is removed on the discharge date.
+
+See AD-55.
 """
 
 from __future__ import annotations

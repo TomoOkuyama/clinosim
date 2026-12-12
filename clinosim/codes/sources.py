@@ -2,7 +2,8 @@
 only points at (owner, countries, edition, licence and attribution). It does not change generated
 patient data; it keeps edition, URL and checksum facts in one place.
 
-Background: Issue #4813.
+The manifest is the single place where editions, URLs and checksums of external sources are written
+(Issue #4813).
 
 ``clinosim/codes/sources.yaml`` lists every external source clinosim bundles an
 extract of, fetches, or only points at: its owner, countries, handling class,

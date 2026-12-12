@@ -2,7 +2,8 @@
 encounter, day, verdict and reason), for debugging. It is off by default and changes none of the
 generated output.
 
-Background: Issue #4594.
+The log was added so that a contributor can find out why a rule did not fire for one patient
+without changing any output (Issue #4594).
 
 ``clinosim.log`` events are run- and phase-level and ``clinosim.fired_counters``
 counters are aggregates over a run; neither carries a patient, an encounter, a

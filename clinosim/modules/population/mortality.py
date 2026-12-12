@@ -3,8 +3,6 @@ drawn year by year as the simulation reaches each year, from the age- and sex-sp
 probability scaled by the person's relative risk and a community share. In-hospital deaths come
 from the inpatient simulator. It sets who dies and when in the generated population.
 
-Forward annual mortality — community deaths (Issue #2167).
-
 Deaths outside this hospital's inpatient stays ("community" deaths) are drawn
 year by year, as the simulation reaches each year, instead of being
 pre-sampled for the whole window at t0. In-hospital deaths come from the
@@ -26,6 +24,8 @@ Hazard for person *i* in year *y*::
 
 The draw for a partial year of exposure (window start, birth) uses
 ``1 − (1 − q)^fraction``, and the death day is uniform over the exposure.
+
+See Issue #2167.
 """
 
 from __future__ import annotations

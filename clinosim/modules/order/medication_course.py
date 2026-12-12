@@ -3,8 +3,6 @@ or joins the course of its drug and a stop marker ends it, with two references b
 when their drug keys are equal. It tells which order still gives a drug, writes no order and draws
 nothing.
 
-Medication courses of one encounter's orders: which order still gives a drug (Issue #4187).
-
 A read view over the order list as placed, in list order. A placed medication
 order starts the course of its drug, or joins the drug's running course (the
 later order is the one that gives it); a ``DISCONTINUE: <drug>`` stop marker
@@ -21,6 +19,8 @@ prophylaxis order the POST_ENCOUNTER prophylaxis enricher appends after the
 day loop's markers). There a marker ends only the orders placed strictly
 before it, the rule ``clinosim.modules.order.supersede.drop_doses_after_stop``
 cuts doses by.
+
+See Issue #4187.
 """
 
 from __future__ import annotations

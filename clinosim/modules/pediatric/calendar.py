@@ -2,8 +2,6 @@
 year, from pediatric_schedule.yaml. It takes a caller-supplied random generator, so the same
 options give the same data. It adds pediatric visits to the generated calendar.
 
-Pediatric encounter calendar generation (Issue #760 META).
-
 Reads `reference_data/pediatric_schedule.yaml` and, for a given person +
 year, emits the pediatric encounters the schedule prescribes for their
 age band. Foundation pass ships with an empty schema — the loader
@@ -20,6 +18,8 @@ Determinism notes:
   the schedule ran uncached inside the per-patient generator hot loop.
   Tests that mutate the schedule file can invalidate via
   ``load_pediatric_schedule.cache_clear()``.
+
+See Issue #760.
 """
 
 from __future__ import annotations

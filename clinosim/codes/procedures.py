@@ -2,7 +2,7 @@
 Japanese fee schedule for Japan, and the English and Japanese names. It affects the codes and names
 of Procedure resources in the generated FHIR output.
 
-Background: Issue #2263.
+Procedure codes and names were moved out of Python into this one accessor (Issue #2263).
 
 The catalog (``codes/data/clinosim-procedure-catalog.yaml``) holds, per
 procedure type, the CPT code (US), the 診療行為 K-code (JP) and the en/ja

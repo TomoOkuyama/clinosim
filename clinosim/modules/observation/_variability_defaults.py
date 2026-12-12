@@ -2,9 +2,6 @@
 when an analyte has no entry of its own, and the distributions of qualitative results. They set the
 spread of lab values in the generated output.
 
-Lab-observation variability defaults + qualitative-result distributions
-(Issue #637 observation hotspot).
-
 Two families of scalars in
 ``clinosim/modules/observation/engine.py`` are lifted here so they follow
 policy §5 (constants must be named, docstring-annotated with purpose /
@@ -32,6 +29,8 @@ constants MUST NOT change any RNG-consuming call. All
 ``rng.choice(options, p=weights)`` calls continue to receive the exact
 same option order + weight vector; numpy's sampling is deterministic
 modulo those inputs.
+
+See Issue #637.
 """
 
 from __future__ import annotations

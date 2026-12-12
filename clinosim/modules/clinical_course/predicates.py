@@ -2,8 +2,6 @@
 age_over_75, renal_function < 0.5) and the registry turns it into a test, with the first matching
 entry winning. It decides which patients a protocol rule applies to in the generated data.
 
-Named-predicate registry for the condition vocabularies of disease protocols (Issue #4488).
-
 A disease YAML names conditions as strings (``dementia``, ``age_over_75``,
 ``renal_function < 0.5``, ``sepsis``). Each vocabulary that reads such strings
 is one :class:`PredicateRegistry`: an ordered list of steps, each either a table
@@ -33,6 +31,8 @@ file/key that may write them (Issue #4490), so one registry holds every
 condition name a reference YAML may write; the owner's load-time check reads
 its allowed names through :func:`named_conditions`. The normative rules are
 ``docs/design-guides/condition-vocabulary-spec.md``.
+
+See Issue #4488.
 """
 
 from __future__ import annotations

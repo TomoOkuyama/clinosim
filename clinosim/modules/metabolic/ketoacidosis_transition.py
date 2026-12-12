@@ -2,9 +2,6 @@
 patient's home dose or else a weight-based start dose, with the first dose given before the
 intravenous infusions end. It adds this order to the generated stay.
 
-The subcutaneous basal-insulin order of a resolved diabetic ketoacidosis
-(Issues #3450, #4186).
-
 When ``ketoacidosis_resolution.ketoacidosis_transition_due`` says the stay
 switches at the start of a hospital day, the protocol's basal entry of
 ``transition_to_subcutaneous`` is ordered at the patient's home dose, else at
@@ -15,6 +12,8 @@ later. The first basal dose is given at the order time, before the infusions
 end (Issue #4402: the consensus report's 1-2 h overlap of subcutaneous and
 intravenous insulin), not at the order's daily slot; the next doses follow every
 24 hours at that time (Issue #4440). Draws nothing.
+
+See Issue #3450, #4186.
 """
 
 from __future__ import annotations

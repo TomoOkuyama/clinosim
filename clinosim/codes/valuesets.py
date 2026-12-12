@@ -1,7 +1,7 @@
 """Reads the shared code groups (for example the ICD codes that count as dementia) and tests whether a
 code belongs to a group. Decision logic uses it to decide which patients are affected by a rule.
 
-Background: Issue #2280.
+One shared facility replaces the code lists that modules wrote for themselves (Issue #2280).
 
 Decision logic asks questions such as "does this patient have dementia?" by
 testing ICD codes. The code groups live in ``clinosim/codes/data/valuesets.yaml``;

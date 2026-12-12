@@ -2,8 +2,6 @@
 weekend detection and staffing fallback, and the queueing-delay calculation (an M/M/1 queue) of
 shared resources. They set the waiting times and staffing in the generated data.
 
-Hospital-state / queueing-delay thresholds (Issue #637).
-
 ``clinosim/modules/facility/hospital_state.py`` models the hospital
 operational state — shift-based staffing, resource-queue utilization,
 and M/M/1-style delay calculation. Every scalar the module carried
@@ -22,6 +20,8 @@ Byte-diff verification: hospital-state math is deterministic (no
 RNG). Byte-identity at the pinned seed is guaranteed as long as
 arithmetic order is preserved, which the constant substitution does
 exactly.
+
+See Issue #637.
 """
 
 from __future__ import annotations

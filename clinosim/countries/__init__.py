@@ -2,7 +2,7 @@
 algorithms. It lets the lowest layers branch on the country without importing the simulation
 modules.
 
-Background: Issue #2210.
+It keeps the lowest layers free of imports from the simulation modules (Issue #2210).
 
 A foundation (L0) file: it imports only ``clinosim.datafiles`` and
 ``clinosim.country_profile``, so ``clinosim.types`` can use the predicates

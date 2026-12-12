@@ -3,14 +3,14 @@ kidney disease is lifted by an amount for the stage or, for a person on maintena
 the amount that reproduces the hemoglobin of the treated dialysis population. It draws nothing and
 sets the hemoglobin of these patients.
 
-Anemia of kidney disease by CKD stage and dialysis status (Issue #4670).
-
 ``initialize_state`` lifts ``anemia_level`` of a person with a CKD problem by
 the value of ``reference_data/ckd_anemia.yaml``: the lift of the problem's
 stage, or, for a person on maintenance dialysis (CKD G5 with the Z99.2
 problem), the lift that reproduces the hemoglobin of the treated dialysis
 population. The blood count derivation puts a person on maintenance dialysis
 at one registry hemoglobin for either sex (Issue #4674). Draws nothing.
+
+See Issue #4670.
 """
 
 from __future__ import annotations

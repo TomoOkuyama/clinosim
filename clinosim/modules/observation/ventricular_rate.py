@@ -2,8 +2,6 @@
 presenting rate until the first rate-control dose, then a linear fall to the controlled rate. It
 sets the recorded heart rate of these stays.
 
-The ventricular rate of an arrhythmia stay (Issue #3274).
-
 A protocol that declares ``ventricular_rate`` (``VentricularRateSpec``; atrial
 fibrillation with rapid ventricular response) records a heart rate that
 follows the ventricular response, not the sinus baseline: the presenting rate
@@ -22,6 +20,8 @@ compares the rate at the end of a hospital day with the protocol's
 ``clinical_course.discharge_criteria`` (Issue #4142) blocks an early release
 while it holds and keeps the patient at the stay ceiling up to the protocol's
 maximum stay.
+
+See Issue #3274.
 """
 
 from __future__ import annotations

@@ -3,8 +3,6 @@ known then, and records the written first dose when the label fixes it (for exam
 It also decides the admission order of a continued home drug. It sets the doses of antibiotic
 orders in generated stays.
 
-The renal dose of an antibiotic decided when the order is placed (Issue #4179).
-
 ``decide_renal_dose_at_placement`` is the one call every placement site makes
 (the daily loop's admission orders and starts, a complication's antibiotic, the
 unknown-condition stay): the order's renal dose (``renal_antibiotic_dose``) is
@@ -25,6 +23,8 @@ band of a running oral drug (Issue #4422, a continued home drug): a clearance
 its label rules out stops it (reason ``renal_withhold``), with no
 replacement. A drug a class switch has replaced
 (``supersede.class_switch_replacement``) is not reviewed (Issue #4651). Draws nothing.
+
+See Issue #4179.
 """
 
 from __future__ import annotations

@@ -3,8 +3,6 @@ assigned to patients of the other sex. Every site that assigns a diagnosis consu
 is_sex_locked_for, and pick_sex_compatible_dx_code walks a ranked candidate list without drawing a
 random number. It affects which diagnoses appear on generated patients.
 
-Sex-gating for ICD-10 diagnosis dispatch (Issue #947).
-
 Every site that assigns an ICD-10 Condition / Encounter.reasonCode to a
 patient MUST consult :func:`is_sex_locked_for` before emitting. When the
 site iterates a *ranked* candidate list (differential diagnosis) it should

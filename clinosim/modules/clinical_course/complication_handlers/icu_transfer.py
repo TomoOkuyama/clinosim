@@ -1,7 +1,7 @@
 """Transfers the patient to the intensive care unit when a complication requires it. It adds the ICU
 transfer to the generated stay.
 
-Background: Issue #3555; Issue #4183.
+The ICU transfer of a complication is now a registered handler (Issues #3555, #4183).
 """
 
 from __future__ import annotations

@@ -2,10 +2,10 @@
 drug-safety gate checks a candidate drug, replacing hand-built lists in the prescribing paths. It
 decides which new prescriptions are blocked in the generated data.
 
-The active-medication list the drug-safety gate checks a candidate against (Issue #4191).
-
 One function replaces the hand-built "home medications plus running orders"
 lists the prescribing paths passed to ``check_candidate_against_active``.
+
+See Issue #4191.
 """
 
 from __future__ import annotations

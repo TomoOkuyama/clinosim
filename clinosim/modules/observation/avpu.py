@@ -3,8 +3,6 @@ consciousness-impairment axis of the physiological state, then perfusion and dis
 vital-sign pipelines and the emergency triage use it. It sets the recorded consciousness level and
 the Glasgow Coma Scale derived from it.
 
-The AVPU consciousness level inferred from a physiological state (Issue #4003).
-
 ``avpu_from_state`` infers a discrete AVPU level (Alert / Verbal / Pain /
 Unresponsive) from the ``consciousness_impairment`` state axis first (Issue
 #2058), then the patient's perfusion status and disease context. It is read by
@@ -14,6 +12,8 @@ the triage module; the GCS derived from the level is ``nursing.compute_gcs``.
 
 The draws are taken from the stream passed in, in the order of the function: the
 level of a reading is the same whoever calls it.
+
+See Issue #4003.
 """
 
 from __future__ import annotations

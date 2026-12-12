@@ -3,8 +3,6 @@ the device and flow are carried across readings instead of being decided afresh 
 room-air oxygen saturation (SpO2). Oxygen starts at the first low reading, is titrated up or down
 and stops once the room-air SpO2 stays above target. It sets the oxygen orders and flows of a stay.
 
-The supplemental-oxygen course of one stay (Issue #3469).
-
 A patient is on oxygen or not, and stays so until weaned: the on / off state,
 device and flow are carried across the readings of a stay instead of being
 decided afresh from each noisy room-air SpO2. Oxygen starts at the first
@@ -16,6 +14,8 @@ the target plus ``down_margin_spo2`` (Issue #3632), and is stopped once the
 room-air SpO2 has stayed at or above the target plus a margin for
 ``wean_hours`` (``reference_data/oxygen_course.yaml``). Everything
 here is RNG-free: the caller keeps making the per-reading draw and passes it.
+
+See Issue #3469.
 """
 
 from __future__ import annotations

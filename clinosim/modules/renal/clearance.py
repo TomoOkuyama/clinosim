@@ -3,8 +3,6 @@ weight and creatinine). Each caller passes its own coefficients and edge policy,
 and anticoagulant renal dose and the venous thromboembolism prophylaxis dose keep their values. It
 is pure and draws no random number, and it sets the renal dose decisions of generated orders.
 
-The one Cockcroft-Gault creatinine-clearance formula (Issue #4136).
-
 Every caller passes its own coefficients and edge policy, so the callers keep
 the values they had before the formula was shared: the antibiotic and
 anticoagulant renal dose (``renal_antibiotic_dose.creatinine_clearance``,
@@ -14,6 +12,8 @@ and the VTE prophylaxis dose (``prophylaxis.engine``, coefficients in
 age, weight and creatinine a caller passes, and what it does with the value,
 stay the caller's (``docs/design-guides/medication-lifecycle-spec.md``).
 Pure and RNG-free; imports nothing from another module.
+
+See Issue #4136.
 """
 
 from __future__ import annotations

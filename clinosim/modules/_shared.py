@@ -1,7 +1,8 @@
 """Helpers shared by the enricher modules (the modules that add one kind of data, such as allergies or
 immunizations, to a finished patient record), kept here so they are not duplicated.
 
-Background: AD-55.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55).
 
 Helpers used across multiple modules under ``clinosim/modules/<name>/enricher.py``
 that would otherwise be duplicated. Add new cross-module helpers here when

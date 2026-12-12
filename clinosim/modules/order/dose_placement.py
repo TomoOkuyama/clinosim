@@ -3,8 +3,6 @@ it: every placement site of the daily loop calls decide_dose_at_placement. A chi
 by weight, and the renal dose of an antibiotic is decided for adults only. It draws nothing and
 sets the doses in generated orders.
 
-The dose of an order decided when it is placed (Issues #4179, #4340, #4427).
-
 ``decide_dose_at_placement`` is the one call every placement site of the daily
 loop makes (the admission orders, the starts, the escalation, a complication's
 orders, the antithrombotic plan), and the unknown-condition stay for its
@@ -14,6 +12,8 @@ order is dosed by weight (``pediatric_dose.dose_orders_for_child``, Issue
 #3004) and nothing else: the renal dose of an antibiotic
 (``renal_placement.decide_renal_dose_at_placement``) is decided for an adult
 only, as the weight-based dose is the dose a child is given. Draws nothing.
+
+See Issue #4179, #4340.
 """
 
 from __future__ import annotations

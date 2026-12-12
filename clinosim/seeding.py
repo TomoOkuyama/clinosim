@@ -2,8 +2,6 @@
 only the derivations that must be reproducible from identifiers alone, such as a stream per module
 or phase and key. It makes the generated data reproducible.
 
-Deterministic sub-seed derivation (AD-16, AD-74).
-
 Determinism in clinosim means the same options give the same data (see
 ``docs/design-guides/determinism-and-rng-spec.md``). Randomness is drawn from
 the generator in scope (the cohort stream, a person's stream, a stay stream);
@@ -32,6 +30,8 @@ This module sits below every domain module so any of them can use it without
 creating a dependency cycle. The single ``from clinosim import determinism``
 import wires ``derive_phase_rng`` into the bit-reproducible RNG proxy -- the
 ``determinism`` module itself has no ``clinosim.*`` imports, so no cycle.
+
+See AD-16, AD-74.
 """
 
 from __future__ import annotations

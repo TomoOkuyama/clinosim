@@ -2,8 +2,6 @@
 (culture-directed) therapy, for normal kidney function. It sets the doses written on
 narrow-spectrum antibiotic orders.
 
-Narrow-target antibiotic dose + frequency defaults (Issue #637).
-
 ``clinosim/modules/antibiotic/enricher.py::_narrow_dose_frequency``
 returns a default (dose_string, frequency) pair for each drug that can
 be picked as a narrow-therapy target in the narrowing pass. The table
@@ -15,6 +13,8 @@ are dosed for the creatinine clearance when they are written, by the renal
 dose rule of the protocol antibiotics (``clinosim.modules.renal``, Issue
 #4019), and a minor's by weight (Issue #3082). Frequencies match ``hai_empirical.yaml`` conventions
 (``q<hours>h`` shorthand — e.g. ``q12h`` = every 12 hours).
+
+See Issue #637.
 """
 
 from __future__ import annotations

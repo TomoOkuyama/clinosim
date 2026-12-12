@@ -3,8 +3,6 @@ chronic kidney disease G category from the eGFR (kidney filtration rate) held ov
 window, and the diabetes stage from the latest HbA1c. It keeps the stored stage consistent with the
 labs shown beside it and draws no random number.
 
-Chronic stages from the labs (Issues #3273, #4549).
-
 The longitudinal engine draws a chronic condition's stage once a year, apart
 from the labs the simulation then produces, so a record's stored stage could
 read "CKD G3a" beside an eGFR of 27. ``refresh_stages_from_labs`` is a
@@ -15,6 +13,8 @@ results drawn while an acute kidney injury is active do not count, Issue
 #4549) and the latest HbA1c of a diabetes problem whose stage is an HbA1c.
 It draws no random number; thresholds and formats are in
 ``modules/longitudinal/reference_data/stage_from_labs.yaml``.
+
+See Issue #3273.
 """
 
 from __future__ import annotations

@@ -2,8 +2,6 @@
 FHIR profiles, features and named algorithms), and returns it for a country code. It decides which
 country-specific rules and outputs the simulator uses.
 
-Country profile — the data that selects a country's behaviour (Issue #3140).
-
 ``docs/design-guides/country-profile-spec.md`` §3-§4. A country's profile is
 ``clinosim/locale/<cc>/country.yaml`` deep-merged over
 ``clinosim/locale/_root/country.yaml`` and validated by :class:`CountryProfile`
@@ -16,6 +14,8 @@ Named implementations: an algorithm a country selects by name registers with
 country's profile names. Registration happens when the modules in
 :data:`IMPLEMENTATION_MODULES` are imported (explicit, no discovery); a profile
 naming an unregistered implementation fails when it is loaded.
+
+See Issue #3140.
 """
 
 from __future__ import annotations

@@ -2,7 +2,7 @@
 insurance history) to each person record in place. It uses its own random sub-stream so the main
 simulation stream is untouched. It sets identifiers and insurance numbers of generated people.
 
-Background: AD-54.
+Identifiers are assigned after population generation so the main stream is untouched (AD-54).
 
 Runs AFTER population generation as a separate pass with a dedicated sub-seed
 Generator, so the main simulation random stream (and golden files) is untouched

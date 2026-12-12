@@ -3,7 +3,7 @@ country without changing the engine. A structural type for a resident keeps this
 importing the population module. It sets how identifiers and insurance numbers are assigned per
 country.
 
-Background: AD-54.
+Each country supplies its own numbering rules through this interface (AD-54).
 
 `IdentityProvider` is the seam for adding countries: implement it + add a
 `locale/<cc>/identity.yaml`, with no engine changes (same philosophy as

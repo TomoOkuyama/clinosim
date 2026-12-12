@@ -3,8 +3,6 @@ the dose of a cycle day to the neutrophil and platelet counts, and this module a
 bands to give the dose level, how it carries to the next cycle and how long a delayed Day 1 waits
 for a re-check. It draws no random number and sets chemotherapy doses in the generated data.
 
-The dose of a chemotherapy visit that follows the blood count of the day (Issue #4665).
-
 Some regimens tie the dose of a cycle day to that day's neutrophil and platelet
 counts (GemNabP: the ABRAXANE label's Table 4 and the アブラキサン insert's C法
 table). ``chemo_regimens.yaml`` ``count_dose_rule`` gives, per country, the
@@ -13,6 +11,8 @@ on Day 8 and on Day 15 by the Day-8 band, the dose of each level); this module
 judges a visit against them. It also states how a dose level carries to the next cycle and how
 long a delayed Day 1 waits for its re-check (Issue #4689). It draws no randomness and states no
 constant.
+
+See Issue #4665.
 """
 
 from __future__ import annotations

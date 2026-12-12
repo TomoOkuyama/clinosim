@@ -3,8 +3,6 @@ post-operative day 1 to discharge): phase cut-offs, pain-model parameters and pa
 sampling. The session length per country is in the care-practice locale file. They set the
 rehabilitation sessions of generated stays.
 
-Post-operative rehabilitation session thresholds (Issue #637).
-
 ``generate_rehab_sessions`` in ``clinosim/modules/procedure/engine.py``
 simulates a daily PT schedule from post-op day 1 through discharge.
 The phase cutoffs, pain-model parameters, and
@@ -16,6 +14,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.choice`` /
 ``rng.normal`` / ``rng.random`` all consume identical bytes whether
 the parameters come from literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

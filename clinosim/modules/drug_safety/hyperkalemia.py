@@ -4,8 +4,6 @@ holds digoxin while the potassium stays high, and places the country's treatment
 (calcium, insulin with dextrose, a potassium binder). It sets the held doses and treatment orders
 of generated stays.
 
-Inpatient hyperkalemia response (Issue #2981).
-
 A resulted potassium at or above ``treat_threshold_mmol_l``
 (``reference_data/hyperkalemia_response.yaml``) starts a hold on every drug in
 ``hold_classes`` (ACE inhibitors, ARBs, potassium-sparing diuretics) for the
@@ -23,6 +21,8 @@ Pure functions of the lab results — no randomness, so a stay whose potassium
 never reaches the threshold is unchanged. ``respond_to_hyperkalemia`` is the
 inpatient day's response after the day's results (Issue #4140): the daily loop
 calls it and applies the returned hold, last day and orders to the stay.
+
+See Issue #2981.
 """
 
 from __future__ import annotations

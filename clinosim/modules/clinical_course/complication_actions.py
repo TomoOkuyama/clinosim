@@ -4,8 +4,6 @@ therapeutic anticoagulation of a blood clot, holding an anticoagulant on a bleed
 suppression of a gastrointestinal bleed. It adds the matching orders to the generated inpatient
 stay.
 
-Executing the actions a complication declares (Issues #3543, #3639, #3864).
-
 A disease YAML lists ``actions`` on a complication. Only ``icu_transfer`` was
 ever acted on, so an infectious complication (aspiration pneumonia, urinary
 tract infection, surgical site infection, sepsis, ...) got no antibiotic. This
@@ -22,6 +20,8 @@ anticoagulant); the diagnosis a complication gives the stay is in
 ``complication_dx`` (Issue #3673).
 Values live in ``reference_data/complication_actions.yaml``. Everything here is
 RNG-free.
+
+See Issue #3543.
 """
 
 from __future__ import annotations

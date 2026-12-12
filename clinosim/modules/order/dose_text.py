@@ -2,8 +2,6 @@
 PO" or "80-125 mL/h", and rewrites it. Several modules used to carry their own patterns, which are
 now named variants of one parser. It sets the doses read from protocol text.
 
-The one place that parses a strength out of a dose text (Issue #4507).
-
 A dose text ("Ibuprofen 600mg PO", "4.5g IV q6h", "875/125mg", "80-125 mL/h")
 states its strength as a number and a unit. Modules used to carry their own
 regular expression for it, each with its own unit set and anchoring; they now
@@ -52,6 +50,8 @@ course length by :func:`stated_course_days`.
 
 The amounts are the written numbers; converting a unit is the caller's.
 Nothing here draws or reads data.
+
+See Issue #4507.
 """
 
 from __future__ import annotations

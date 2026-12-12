@@ -3,8 +3,6 @@ measured at on an encounter, used by the FHIR anthropometric Observation builder
 weight-based dosing so that a dose matches the weight charted at the visit. It sets these
 measurements in the generated output.
 
-Body measurements charted at one encounter (Issue #946, #2876, #2990).
-
 The single derivation of the height / weight / BMI (/ head circumference)
 a patient is measured at on an encounter. The FHIR anthropometric
 Observation builder (``modules/output/fhir_r4/labs/anthropometrics.py``)
@@ -43,6 +41,8 @@ or ``{patient_id}|{encounter_id}|<suffix>`` (noise). The adult weight
 drift keeps its original SHA256 → ``mpmath.erfinv`` formula
 (``_sha256_gaussian``) so adult output is unchanged. The same
 (patient, encounter id, encounter date) always gives the same values.
+
+See Issue #946, #2990.
 """
 
 from __future__ import annotations

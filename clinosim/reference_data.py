@@ -2,7 +2,8 @@
 code nor a display, kept in the owning module's reference_data directory as YAML. The shared code
 systems and maps live in clinosim/codes/data instead. It lets modules set their rules from data.
 
-Background: Issue #2466.
+Module reference data was moved out of the shared codes data so each module owns its rules (Issue
+#2466).
 
 Reference data — thresholds, keyword lists, content that is not code or
 display data — lives with the module that owns the rule, in

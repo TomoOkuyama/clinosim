@@ -3,13 +3,13 @@ draws around, and the volume-status feedback of the day's net balance. The param
 sources and which are modelling choices are in fluid_balance.yaml. It sets the daily fluid volumes
 and the volume status.
 
-Physiological coupling of the daily intake / output record (Issue #3271).
-
 Pure functions: the means the daily sampler draws around (the draws themselves
 stay in ``clinosim.simulator.vitals_pipeline._generate_daily_io``, in their
 original order, so the stay RNG is unchanged) and the volume-status feedback of
 the day's net balance. Parameters are in ``reference_data/fluid_balance.yaml``;
 see that file for sources and for which values are modelling choices.
+
+See Issue #3271.
 """
 
 from __future__ import annotations

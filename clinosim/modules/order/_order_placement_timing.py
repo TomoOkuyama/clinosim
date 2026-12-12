@@ -2,8 +2,6 @@
 are bundled at admission, medications take longer because of pharmacy verification, supportive
 orders come later. They set the order times in the generated data.
 
-Order-placement timing offsets (Issue #637).
-
 Companion to :mod:`clinosim.modules.order._lab_result_timing` and
 :mod:`clinosim.modules.order._imaging_result_timing` — those files
 model how long AFTER an order is placed the RESULT is available.
@@ -22,6 +20,8 @@ typical inpatient workflow observed in the JP-CLINS and US Synthea
 comparison cohorts. Real EHR extracts show all values within ±5
 minutes of these means; the σ values are chosen to reproduce the
 observed spread without letting the tail cross day boundaries.
+
+See Issue #637.
 """
 
 from __future__ import annotations

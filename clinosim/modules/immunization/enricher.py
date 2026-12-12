@@ -2,7 +2,8 @@
 the main simulation stream is untouched, and never dates a dose after the snapshot date. It adds
 the Immunization records of the generated output.
 
-Background: AD-55; AD-56.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55). Enrichers run in a registered order (AD-56).
 
 Generates each patient's vaccine history with a dedicated sub-seed so the main
 simulation random stream is untouched (AD-16). occurrence dates <= snapshot (AD-32).

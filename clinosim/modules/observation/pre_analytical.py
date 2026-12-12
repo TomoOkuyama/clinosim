@@ -2,8 +2,6 @@
 hemolysis) used by the lab-result loop to inject specimen problems. They set how often specimens
 are rejected or compromised in the generated data.
 
-Pre-analytical error-rate constants for lab specimen handling (Issue #561).
-
 The 4 constants below govern the lab-result simulation loop's pre-analytical
 error injection. They would otherwise be duplicated as bare literals at 2 sites
 in ``clinosim/simulator/inpatient.py`` (lines 1008-1014 and 1054-1075), so a
@@ -29,6 +27,8 @@ Clinical citations:
   material-artefact tables flag as sensitive to hemolysis. The set is
   intentionally minimal; extending it requires an evidence-based rationale
   per analyte.
+
+See Issue #561.
 """
 
 from __future__ import annotations

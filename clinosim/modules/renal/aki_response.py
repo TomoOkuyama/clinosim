@@ -4,9 +4,6 @@ receptor blockers, thiazide and potassium-sparing diuretics, metformin) are held
 and the discharge gate keeps the patient while creatinine is rising, a fever persists or potassium
 or total CO2 stays abnormal. It sets the held doses and the length of stay of generated AKI stays.
 
-Acute kidney injury during the stay: held drugs and the discharge gate
-(Issue #3281).
-
 From the stay's serum creatinine results the KDIGO 2012 AKI definition is
 applied (``aki_course``). While the latest creatinine meets it, scheduled doses
 of nephrotoxic or renally cleared drugs (NSAIDs, ACE inhibitors / ARBs,
@@ -18,6 +15,8 @@ reaches the extension cap with any of them unresolved is discharged to a skilled
 nursing facility (its outcome is then unchanged or worsened, never improved,
 Issue #3830) and the discharge instructions carry the recheck. Values live in
 ``reference_data/aki_response.yaml``. Everything here is RNG-free.
+
+See Issue #3281.
 """
 
 from __future__ import annotations

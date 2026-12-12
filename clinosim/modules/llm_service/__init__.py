@@ -2,7 +2,8 @@
 imports from this package and never calls a provider SDK (Ollama, Bedrock, Anthropic) directly. It
 matters only when narratives are written by an LLM.
 
-Background: AD-11; AD-24.
+All LLM calls go through this module, and the judgment and narrative tasks use independently
+configured providers (AD-11, AD-24).
 
 Public API surface. All other modules import from
 this package root; provider SDKs (Ollama / Bedrock / Anthropic) are never

@@ -3,13 +3,13 @@ prophylaxis enricher and the delivery bundle), which otherwise had no administra
 times and a stable nurse, so the result is deterministic. It adds administration records to the
 generated output.
 
-Administrations for orders placed outside the daily MAR loop (Issue #2607).
-
 The daily loop writes the MAR of the orders it places. Orders added after it
 (the VTE prophylaxis enricher) or by a pathway with its own timeline (the
 delivery bundle) had none, so their MedicationRequests were active with no
 administration. These helpers build those administrations deterministically
 (no RNG): fixed times and a stable nurse.
+
+See Issue #2607.
 """
 
 from __future__ import annotations

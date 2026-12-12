@@ -3,8 +3,6 @@ early after an acute stroke): a protocol supportive item gives the systolic limi
 hours, and a scheduled antihypertensive dose in the window is held while the latest systolic
 pressure is below the limit. It sets held doses and draws no random number.
 
-Antihypertensives held during permissive hypertension (Issue #3557).
-
 A disease protocol's supportive item may carry a structured
 ``permissive_hypertension`` block (``PermissiveHypertension``: the systolic
 limit, the limit once a thrombolytic is ordered, and the window in hours).
@@ -14,6 +12,8 @@ reason of a scheduled dose of an antihypertensive that falls in a window while
 the latest systolic pressure is below the limit. Values live in
 ``reference_data/permissive_hypertension_hold.yaml`` and the protocol.
 Everything here is RNG-free.
+
+See Issue #3557.
 """
 
 from __future__ import annotations

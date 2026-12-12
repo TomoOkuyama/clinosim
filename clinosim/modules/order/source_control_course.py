@@ -3,8 +3,6 @@ protocol may give, by severity, the days the course lasts after the operation, z
 course around the operation only. The intravenous order and its oral step-down are ended
 accordingly. It sets antibiotic course lengths of operated stays.
 
-The length of an operated stay's antibiotic course follows the source control (Issue #4718).
-
 A ``drugs.first_line`` entry of an operated disease's protocol may carry
 ``course_after_source_control_days``: by the stay's severity, the days the course lasts after the
 operation (the source control). ``0`` is a course around the operation only: the admission IV
@@ -20,6 +18,8 @@ severities (``simulator.discharge_rx``).
 
 ``reference_data`` of the disease protocols quotes the guideline of each number and says which
 severity is the complicated stay. Nothing draws a random number.
+
+See Issue #4718.
 """
 
 from __future__ import annotations

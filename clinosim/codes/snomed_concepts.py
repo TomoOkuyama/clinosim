@@ -2,7 +2,7 @@
 bare code number is not repeated in the code. It affects which SNOMED CT concepts appear in the
 generated FHIR output.
 
-Background: Issue #2290.
+The names replace bare SNOMED CT code literals in comparisons (Issue #2290).
 
 Bare SNOMED literals in comparisons hide what they mean; these names make the
 check readable and keep one definition per concept. Each code is registered

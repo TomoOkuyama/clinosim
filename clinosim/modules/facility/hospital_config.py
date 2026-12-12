@@ -2,8 +2,6 @@
 rejects unknown keys, nested maps are typed and the cross-field rules are checked at load. It
 changes no generated data but rejects malformed hospital configurations.
 
-Typed model of ``clinosim/config/hospital_*.yaml`` (Issue #4496).
-
 A hospital configuration is validated at load: every level rejects unknown
 keys (``extra="forbid"``), nested maps are typed, and the cross-field rules
 of the old hand-written check (Issue #2128) are model validators. The loaders
@@ -14,6 +12,8 @@ so the readers of the configuration are unchanged.
 Only ``available_departments``, ``department_rollup``, ``wards``,
 ``ward_capacity`` and ``resource_capacity`` are required (the readers carry
 fallbacks for the other keys); the three shipped files set all of them.
+
+See Issue #4496.
 """
 
 from __future__ import annotations

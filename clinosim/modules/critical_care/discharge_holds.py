@@ -3,8 +3,6 @@ a ventilator or non-invasive ventilation, and none on or within the observation 
 vasopressor or inotrope infusion. It lengthens the stay of critically ill patients in the generated
 data.
 
-Critical-care reasons that hold an inpatient in hospital (Issues #3270, #3535, #3705).
-
 Two discharge criteria of ``clinical_course.discharge_criteria`` (Issue #4142) live here:
 
 - **Ventilation.** No discharge on a hospital day the patient was on the
@@ -18,6 +16,8 @@ Two discharge criteria of ``clinical_course.discharge_criteria`` (Issue #4142) l
   passed in by the caller).
 
 Every function is side-effect free and draws nothing.
+
+See Issue #3270, #3535, #3705.
 """
 
 from __future__ import annotations

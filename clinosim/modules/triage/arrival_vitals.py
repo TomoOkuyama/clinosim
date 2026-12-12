@@ -3,12 +3,12 @@ by the triage enricher (a stay admitted through the ED) and by the ED simulator 
 the pain model and the capture offset are in _triage_thresholds. It sets the arrival vital signs of
 ED patients.
 
-The vital-sign set an ED triage nurse records on arrival (Issue #4003).
-
 ``ed_arrival_vitals`` is called by the triage enricher (a stay admitted through
 the ED) and by the ED simulator (an ED-only visit); the ED rules belong to
 ``triage`` (design: modular hooks, section 3.2). The constants it reads (the
 ED pain model and the vital-sign capture offset) are in ``_triage_thresholds``.
+
+See Issue #4003.
 """
 
 from __future__ import annotations

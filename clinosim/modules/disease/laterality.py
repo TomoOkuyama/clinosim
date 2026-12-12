@@ -3,8 +3,6 @@ random number is drawn. The side of the weakness in the admission exam and the s
 in the head imaging reports are consistent (the lesion lies opposite to the weakness). It sets the
 laterality wording in the generated documents.
 
-The side of an acute stroke, one canonical value per stay (Issue #3557).
-
 The CIF records the stroke and its severity but not the hemisphere, so the side
 is derived from a hash of the encounter id (no random draw) and shared by every
 consumer: the admission exam (side of the weakness) and the head imaging
@@ -12,6 +10,8 @@ reports (side of the lesion). The lesion lies in the hemisphere opposite to the
 weakness (a corticospinal deficit is contralateral to its lesion), so right
 weakness with left gaze deviation is a left-hemisphere (left MCA territory)
 lesion.
+
+See Issue #3557.
 """
 
 from __future__ import annotations

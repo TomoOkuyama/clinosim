@@ -2,14 +2,14 @@
 secured, whether the patient is in shock and whether ICU care is needed. The daily loop uses them
 to intubate and transfer to ICU. They draw no random number.
 
-Airway, shock and ICU escalation predicates of a physiological state (Issues #2091, #2110, #3270, #3962).
-
 Pure functions of a :class:`~clinosim.types.clinical.PhysiologicalState`; the
 thresholds are in ``_critical_care_thresholds.py``. They draw nothing. The
 daily loop reads them to secure the airway and transfer to the ICU, the
 vasopressor and step-down logic read ``in_shock`` and
 ``icu_escalation_needed``, and the device removal rule reads
 ``icu_escalation_needed`` (Issue #4000).
+
+See Issue #2091, #2110, #3270, #3962.
 """
 
 from __future__ import annotations

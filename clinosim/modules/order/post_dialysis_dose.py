@@ -3,8 +3,6 @@ whose label states one (US piperacillin/tazobactam 0.75 g, US aztreonam one-eigh
 dose). It adds these administrations to generated dialysis patients' stays and draws no random
 number.
 
-The supplemental dose charted after each hemodialysis session (Issue #4657).
-
 A renally dosed antibiotic of a patient on maintenance dialysis takes the
 label's hemodialysis row (``renal.renal_antibiotic_dose``); two labels state a
 dose after each hemodialysis session in addition to the regimen (US
@@ -13,6 +11,8 @@ The band records that dose on the order (``Order.hemodialysis_supplemental_dose_
 this step charts it as an administration at the end of each session of the
 stay, for every running order that carries it. No random draw: the staff
 member comes from the caller.
+
+See Issue #4657.
 """
 
 from __future__ import annotations

@@ -2,8 +2,6 @@
 pressure-injury risk, Morse fall risk): clamp bounds, jitter ranges and lookup cut-offs beyond the
 published band tables. They set the nursing scores recorded in the generated data.
 
-Nursing-score thresholds (Issue #637).
-
 Lifts the scalars of
 :mod:`clinosim.modules.observation.nursing` into named constants. The
 four scoring instruments (NEWS2, GCS, Braden, Morse) are already
@@ -16,6 +14,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.integers``
 consumes identical bytes whether ``low`` / ``high`` come from
 literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

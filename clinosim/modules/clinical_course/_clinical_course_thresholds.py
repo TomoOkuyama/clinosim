@@ -2,8 +2,6 @@
 and the curve that turns diagnostic accuracy into treatment effectiveness. It shapes the course of
 every inpatient.
 
-Clinical-course residual thresholds (Issue #637).
-
 Companion to :mod:`clinosim.modules.clinical_course._archetype_modifiers`
 (which covers per-archetype delta / speed multipliers): this file
 lifts the scalars of three remaining functions in
@@ -26,6 +24,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.random`` /
 ``rng.normal`` consume identical bytes whether their arguments come
 from literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

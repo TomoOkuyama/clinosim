@@ -2,7 +2,7 @@
 surgery, and population genetics such as blood-group and drug-metabolizer frequencies) from the
 locale YAML files and validates them. It sets these values in the generated data per country.
 
-Background: Issue #3142.
+These values were hard-coded in Python before they moved to per-country YAML (Issue #3142).
 
 ``docs/design-guides/country-profile-spec.md`` §3.2 / §7 step 3: values that
 differ by country live in ``clinosim/locale/<cc>/<topic>.yaml`` and are read

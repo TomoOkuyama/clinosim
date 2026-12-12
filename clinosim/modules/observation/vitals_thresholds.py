@@ -2,8 +2,6 @@
 degrees Celsius triggers provider notification and a short-interval recheck. Fever itself is
 defined in the clinical findings table. They set the vital-sign recheck pattern of generated stays.
 
-Nursing vital-sign thresholds — febrile recheck cadence (Issue #561).
-
 Fever itself (38.0 °C, at or above which the nursing note surfaces as
 "febrile") is the ``fever`` finding of ``reference_data/clinical_findings.yaml``
 (``observation.findings``, Issue #4502).
@@ -20,6 +18,8 @@ Clinical citations:
 All values would otherwise be bare literals inside
 ``clinosim/simulator/vitals_pipeline.py``; extracted here so a clinician review
 can adjust the cutoffs in one place with a code-level citation.
+
+See Issue #561.
 """
 
 from __future__ import annotations

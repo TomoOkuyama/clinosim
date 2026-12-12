@@ -1,7 +1,7 @@
 """Looks up the two-digit JIS X 0401 code of a Japanese prefecture. It sets the state code of patient
 addresses in the Japanese FHIR output.
 
-Background: Issue #2265.
+Prefecture codes are resolved through the code registry (Issue #2265).
 
 Reads ``codes/data/jis-x-0401-prefectures.yaml``. The JP-locale FHIR Address
 emit path uses :func:`prefecture_code` for the ``Address.state`` code.

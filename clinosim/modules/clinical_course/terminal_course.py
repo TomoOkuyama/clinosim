@@ -2,8 +2,6 @@
 a terminal state (circulatory, respiratory and neurological failure) and the vital signs of the
 final hours follow it. It changes the vitals and last state of patients who die in hospital.
 
-Terminal course before an in-hospital death (Issue #2985).
-
 The daily loop decides a death at the end of a hospital day from the
 disease's mortality benchmark; the day's state and vitals were produced
 before that decision and could be those of a recovering patient. When a
@@ -15,6 +13,8 @@ from the day's state to it, ending in a full set charted shortly before
 death when the last round was hours earlier.
 
 The measurement noise is drawn from the stay's RNG, passed in.
+
+See Issue #2985.
 """
 
 from __future__ import annotations

@@ -1,7 +1,8 @@
 """Assigns chronic kidney disease (N18) to residents under 60. It sets which young adults carry the
 diagnosis in the generated population.
 
-Background: Issue #2023.
+Before this rule the US population had no chronic kidney disease prevalence below age 60 (Issue
+#2023).
 """
 
 from __future__ import annotations

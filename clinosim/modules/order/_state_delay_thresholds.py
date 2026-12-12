@@ -2,8 +2,6 @@
 state (resource utilisation and staffing): the random jitter, the floor and the offset of
 non-result orders. They set result times in the generated data.
 
-Hospital-state-driven order-result delay thresholds (Issue #637).
-
 ``calculate_result_time_from_state`` in
 ``clinosim/modules/order/engine.py`` computes the result-return time
 for lab and imaging orders when a live ``hospital_state`` object is
@@ -22,6 +20,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal``
 consumes identical bytes whether its parameters come from literals or
 module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

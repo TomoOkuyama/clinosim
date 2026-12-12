@@ -3,7 +3,7 @@ provider chosen per country. get_provider resolves a country's numbering rules a
 assign_identities runs the numbering pass after the population is generated. It sets identifiers
 and insurance numbers.
 
-Background: AD-54.
+Identifiers and insurance numbering are a country-pluggable module (AD-54).
 
 Country-pluggable: `get_provider(country)` resolves the numbering rules;
 `assign_identities(...)` runs the post-population numbering pass.

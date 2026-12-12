@@ -2,12 +2,12 @@
 always measured, but the diagnosis is recorded at a documented rate that rises with the BMI class;
 the sources are in e66_coding_rates.yaml. It decides which patients carry an E66 diagnosis.
 
-How often an E66 diagnosis is recorded for a measured BMI (Issue #4776).
-
 The BMI of a person is always measured; the E66 Condition (overweight, obesity)
 is recorded at a documented rate that rises with the BMI class
 (``reference_data/e66_coding_rates.yaml``, sources there). This module owns that
 rate; the ``e66_bmi`` enricher in ``engine.py`` owns the draw.
+
+See Issue #4776.
 """
 
 from __future__ import annotations

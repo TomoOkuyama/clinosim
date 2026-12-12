@@ -2,8 +2,6 @@
 explicit fallback; never another language, a key or a code. It decides the language of every label
 in the generated output.
 
-The one retrieval API for localized strings and fields (Issue #2395).
-
 Fallback order, for every localized source (code-mapping spec §6): the
 requested language, then English, then the caller's explicit ``fallback``.
 Never Japanese or another language, never the key, a raw code or a slug —
@@ -20,6 +18,8 @@ only an absent slot falls back (Issue #3339).
 
 ``lang`` is matched case-insensitively and may be a country code (``"JP"``),
 which maps to its language through ``countries.lang_for``.
+
+See Issue #2395.
 """
 
 from __future__ import annotations

@@ -2,8 +2,6 @@
 night-shift work to the next morning, weekend slowdown, random congestion and the evening
 throughput drop. They set the result times of labs in the generated data.
 
-Lab-result turnaround-time distributions (Issue #637).
-
 The ``calculate_lab_result_time`` function in
 ``modules/order/engine.py`` models real-world lab-result timing —
 STAT vs routine base delay, night-shift deferral to next-morning
@@ -27,6 +25,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal`` /
 ``rng.random`` / ``rng.exponential`` produce bit-identical draws
 whether their arguments come from literals or module-scope floats.
+
+See Issue #637.
 """
 
 from __future__ import annotations

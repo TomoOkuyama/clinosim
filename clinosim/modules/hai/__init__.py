@@ -2,7 +2,8 @@
 (CLABSI), catheter-associated urinary tract infection (CAUTI) and ventilator-associated pneumonia
 (VAP) for patients with devices. It adds infection events and cultures to the generated data.
 
-Background: AD-55.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55).
 """
 
 from __future__ import annotations

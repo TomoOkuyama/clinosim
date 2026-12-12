@@ -1,7 +1,7 @@
 """Looks up the display name of a language tag (IETF BCP 47, for example "ja" or "en-US") for the
 Language fields of the generated FHIR resources.
 
-Background: Issue #2481.
+Language-tag displays no longer use a non-language key as the language (Issue #2481).
 
 The registry (``codes/data/bcp-47-language.yaml``) keeps the IETF canonical
 display under ``en``. A profile family whose validator registers a different

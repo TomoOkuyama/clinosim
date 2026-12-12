@@ -3,14 +3,14 @@
 prescription or administration states one dose. It is deterministic and sets the doses in generated
 orders.
 
-Resolve a protocol dose range to one dose (Issue #3265).
-
 A disease protocol may write a dose as a range ("25-100mg PO daily", "15-20mg/kg
 IV q12h", "NS 80-125 mL/h"); a prescription, an infusion order or an
 administration record states one dose. :func:`resolve_dose_ranges` replaces
 every dose range of a string by one end of it, by the rule of the range's unit
 (``dose_range_resolution.yaml``: the starting, lower dose by default, the upper
 rate for a maintenance-fluid rate). Deterministic; draws nothing.
+
+See Issue #3265.
 """
 
 from __future__ import annotations

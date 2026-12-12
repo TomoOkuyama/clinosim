@@ -2,8 +2,6 @@
 oxygen starts, the choice of on or off, flow and device, and the SpO2 recorded on a given flow. It
 sets the oxygen devices, flows and SpO2 values of generated stays.
 
-The per-reading oxygen therapy of a room-air SpO2 (Issues #2083, #4188).
-
 ``o2_target`` is the room-air SpO2 below which oxygen starts, ``o2_for`` the
 per-reading dispatch (on, flow, device) and ``spo2_on_oxygen`` the SpO2
 recorded on a given flow. The vital-sign loop (``simulator/vitals_pipeline.py``)
@@ -12,6 +10,8 @@ each reading and pass the result to ``OxygenCourse.resolve``. ``o2_for`` draws
 its flow from the ``rng`` it is given (the caller's stream; the number and order
 of draws are the caller's); the other two are pure. Constants in
 ``_oxygen_therapy_thresholds.py`` and ``clinosim.modules.observation.oxygenation``.
+
+See Issue #2083, #4188.
 """
 
 from __future__ import annotations

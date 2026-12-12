@@ -4,8 +4,6 @@ kidney-failure diagnosis exists yet, a secondary acute kidney injury diagnosis (
 so the diagnosis list matches the lab values. It adds a Condition to the generated output and draws
 no random number.
 
-Lab-derived complication diagnosis enricher (Issue #1326).
-
 Some acute complications (AKI on top of another admission, hyperkalemia,
 metabolic-acidosis crises) develop mid-admission with a definitive
 laboratory signature. When the sim samples an admission for one disease

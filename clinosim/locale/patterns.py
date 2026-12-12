@@ -1,8 +1,6 @@
 """Formats address lines and phone numbers from per-country templates held in YAML, so the code never
 branches on the country. It sets the address and phone text of patients in the generated output.
 
-Format patterns as data — address lines and phone numbers (Issue #3141).
-
 ``docs/design-guides/country-profile-spec.md`` §2 ("formats as metadata",
 libaddressinput / libphonenumber style): one formatter here, the per-country
 templates in ``clinosim/locale/<cc>/addresses.yaml``. Code never selects a
@@ -29,6 +27,8 @@ A *hash pattern* (:func:`format_hash_pattern`) formats a deterministic integer
 instead of drawing: ``{"format": "03-{high:04d}-{low:04d}", "low_modulus":
 10000, "high_modulus": 10000}`` gives ``low = h % low_modulus`` and
 ``high = (h // low_modulus) % high_modulus``.
+
+See Issue #3141.
 """
 
 from __future__ import annotations

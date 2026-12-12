@@ -3,8 +3,6 @@ sourced share per country. The mark is derived from the person id and a named sa
 random stream moves, and it stays once set. It sets dialysis visits and dialysis-related doses of
 generated patients.
 
-Maintenance-dialysis marker of a CKD stage G5 person (Issue #4644).
-
 A sourced share of the persons whose CKD (N18) problem is at stage G5 is on
 maintenance dialysis (``locale/<country>/maintenance_dialysis_share.yaml``).
 Which G5 persons are marked is a per-person value derived from the person id
@@ -13,6 +11,8 @@ CKD G5 is unchanged. The marker is sticky: dialysis dependence does not lapse
 when a later stage restatement moves the label. It is carried on
 ``PersonRecord.maintenance_dialysis`` and ``PatientProfile.maintenance_dialysis``
 and read by the dialysis visits and the hemodialysis dose rows.
+
+See Issue #4644.
 """
 
 from __future__ import annotations

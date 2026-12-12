@@ -3,8 +3,6 @@ slots of each order's frequency, the first dose given off the schedule and the d
 checks. The renal dose of an antibiotic is decided when the order is placed, so the MAR only charts
 it. It writes the MedicationAdministration records of the generated output.
 
-The daily MAR of the inpatient orders (Issue #4206).
-
 ``generate_mar`` gives the MedicationAdministration records of one hospital
 day for the placed medication orders: the scheduled slots of each order's
 frequency, the first dose given off the schedule and the hold checks of
@@ -17,6 +15,8 @@ from ``rng`` is the staff assignment. The refusal and the timing jitter are
 hashes of the administration, not draws: the renal dose review charts an order
 alone to read its dose times (``renal_placement._doses_at``) and those times must
 equal the ones the stay's MAR charts (Issue #2815).
+
+See Issue #4206.
 """
 
 from __future__ import annotations

@@ -2,8 +2,6 @@
 (encounter and date of the visit), so a dose is not charted on another day or on a synthesised
 encounter. It sets the encounter and date of Immunization records.
 
-Vaccination visits record the vaccines given at them (Issue #2868).
-
 The healthcare calendar schedules vaccination visits (the seasonal flu
 visit, the pediatric immunization visits) and the immunization engine
 draws the patient's doses on its own calendar. This pass binds the two
@@ -39,6 +37,8 @@ date), so the dose is not charted on another day or on a synthesised
   not caught up; a series without the limit is never caught up.
 
 Deterministic, draws nothing.
+
+See Issue #2868.
 """
 
 from __future__ import annotations

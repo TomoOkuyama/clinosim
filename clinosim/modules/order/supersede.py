@@ -3,8 +3,6 @@ order (or a listed class switch), the earlier order stops at the new order's tim
 administrations are dropped and the new order is linked to it. A duplicate placed at the same time
 is cancelled. It sets order status and the prior-prescription links in the generated output.
 
-Supersede earlier medication orders (Issue #2615).
-
 A POST_ENCOUNTER enricher: within each record, a medication order for a drug
 that already has an active order (or a class switch listed in
 ``reference_data/medication_supersede.yaml``) stops the earlier order at the
@@ -21,6 +19,8 @@ it to start at the course's end are a sequence (Issue #4095).
 Runs after the daily loop, like ``discontinue_flip``: the per-day MAR
 generation has finished, so stopping an order here moves no random draw
 (AD-16). RNG-free.
+
+See Issue #2615.
 """
 
 from __future__ import annotations

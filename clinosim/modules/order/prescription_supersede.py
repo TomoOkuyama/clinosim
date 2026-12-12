@@ -3,8 +3,6 @@ discharge writes its own prescription, which left one active MedicationRequest p
 same chronic drug. A renewed prescription ends on the renewal date and the renewal records it. It
 sets the status of prescriptions in the generated FHIR output.
 
-Renewals end the previous prescription (Issue #2610).
-
 Each outpatient follow-up and each discharge writes a take-home prescription
 (``record.discharge_prescription``) in its own record, so the FHIR output had
 one ``active`` MedicationRequest per visit for the same chronic drug and none
@@ -26,6 +24,8 @@ from the CIF and never written into it: the CIF of a shared window stays
 identical across snapshots. Items are numbered as the FHIR emitter numbers
 them (blank drug names skipped), so ``prior_rx`` resolves to the emitted
 request id. RNG-free.
+
+See Issue #2610.
 """
 
 from __future__ import annotations

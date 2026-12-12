@@ -1,6 +1,6 @@
 """Japan identity provider: assigns health-insurance numbers and cards to people and households.
 
-Background: AD-54.
+The identity module lets each country supply its own numbering rules (AD-54).
 
 Numbering rules:
   - 社保 (employee): 記号 shared at the employer level (simplification: one

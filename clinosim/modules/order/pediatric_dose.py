@@ -3,8 +3,6 @@ maintenance rates, and for a patient below the pediatric age cut-off a listed dr
 the weight (and not given below its minimum age) and a listed fluid bolus becomes a per-kilogram
 volume capped at the adult volume. It sets the doses of children's orders.
 
-Weight-based doses for children (Issue #2857, #2977, #3004).
-
 Protocols write adult fixed strengths ("Acetaminophen 500mg"), fixed fluid
 boluses ("IV normal saline 1000mL") and adult maintenance rates ("NS 80-125
 mL/h"). For a patient below the pediatric cut-off (``clinosim.age_bands.pediatric_upper_age_years``):
@@ -19,6 +17,8 @@ mL/h"). For a patient below the pediatric cut-off (``clinosim.age_bands.pediatri
   Holliday-Segar rate, never more than the written adult dose or rate.
   Antibiotics are listed too, and a dose written in grams is re-dosed in mg
   (Issue #3082); the antibiotic enricher's regimens use the same table.
+
+See Issue #2857, #2977.
 """
 
 from __future__ import annotations
