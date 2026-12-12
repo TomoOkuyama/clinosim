@@ -1,3 +1,16 @@
+# What it is: Bedside evaluation procedures ordered through the lab path (for example an ECG) that are neither imaging nor
+#   specimen tests.
+# Affects: The category on the matching order (service request): SNOMED CT 'Evaluation procedure', plus an HL7
+#   diagnostic service section where one fits.
+# Read by: clinosim/modules/output/fhir_r4/labs/service_request.py
+# How to edit: Text edit only. Add an order name with its category and, if one fits, its HL7 v2-0074 diagnostic service
+#   section. Check each code with tx.fhir.org `$lookup`.
+# Units: n/a (no numeric values).
+# Source: SNOMED CT 386053000 (Evaluation procedure) and HL7 v2-0074; codes checked with tx.fhir.org on 2026-11-06.
+# Terms: Service request = the FHIR record of an order. ECG = electrocardiogram, a recording of the heart's
+#   electrical activity. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Issue #2789: orders placed on the lab path that are bedside
 # evaluation procedures, not imaging studies or specimen tests. Their
 # ServiceRequest.category is SNOMED CT 386053000 "Evaluation procedure"

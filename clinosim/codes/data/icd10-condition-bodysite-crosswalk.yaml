@@ -1,3 +1,17 @@
+# What it is: A map from ICD-10 diagnosis category to the body part (SNOMED CT code) where the condition sits.
+# Affects: The body site written on a diagnosis record. A diagnosis with no clear site (high blood pressure, diabetes)
+#   has no entry and gets no body site.
+# Read by: clinosim/modules/output/fhir_r4/conditions/ (the diagnosis builder)
+# How to edit: Text edit only. Key = the 3-character ICD-10 category (upper case, no dot); value = the SNOMED CT code of
+#   the body site. Names are looked up in the SNOMED CT registry, so adding a prefix is a two-line edit. Leave
+#   out a condition with no body site: nothing is made up.
+# Units: n/a (no numeric values).
+# Source: clinosim's own mapping onto SNOMED CT body-structure codes (about 15 prefixes); the codes are registered and
+#   checked in snomed-ct.yaml.
+# Terms: SNOMED CT = an international clinical vocabulary. Body site = the part of the body a condition affects.
+#   More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # ICD-10 → SNOMED body-site crosswalk for FHIR Condition.bodySite emit.
 #
 # Keyed by the 3-character ICD-10 prefix (upper-cased, no dot). The

@@ -1,3 +1,14 @@
+# What it is: The 47 Japanese prefectures with their two-digit JIS X 0401 codes (01 Hokkaido to 47 Okinawa).
+# Affects: The prefecture code on the state part of a Japanese address.
+# Read by: clinosim/codes/prefectures.py and the Japanese address builder
+# How to edit: Text edit only. Codes are two-digit text, zero-padded, in the order of the standard. Do not change one.
+# Units: n/a (no numeric values).
+# Source: JIS X 0401:2010 prefecture codes (Japanese Industrial Standard;
+#   https://kikakurui.com/x0/X0401-2010-01.html).
+# Terms: JIS = Japanese Industrial Standards. Prefecture = one of Japan's 47 regional governments. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JIS X 0401 — Japan Industrial Standard prefecture codes (都道府県コード)
 #
 # Authoritative source: JIS X 0401:2010 都道府県コード (日本工業規格,
@@ -13,6 +24,7 @@
 # post-#1849 review (hardcoded-audit Finding 4) — JIS X 0401 is a
 # standards registry; data belongs in a yaml beside the other authority-
 # adjacent catalogs.
+
 metadata:
   kind: map
   name: JIS X 0401 Prefecture Codes

@@ -1,3 +1,13 @@
+# What it is: Internal names mapped to LOINC codes, grouped by kind (for example vital signs, scores).
+# Affects: The LOINC code on measurements whose code the simulator picks by an internal name.
+# Read by: clinosim/codes/loinc.py (loinc_for)
+# How to edit: Text edit only. `kind: {internal_key: LOINC code}`. Every code must be registered in loinc.yaml, where its
+#   display lives. Document-type and section codes live in the document module's own files.
+# Units: n/a (no numeric values).
+# Source: clinosim's own mapping onto LOINC codes registered in loinc.yaml.
+# Terms: LOINC = an international code list for tests and measurements. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Internal key → LOINC code, per vocabulary kind (Issue #2392). Emitters read
 # these through `clinosim.codes.loinc.loinc_for(kind, key)` instead of holding
 # LOINC literals; every code is registered in loinc.yaml (displays there).

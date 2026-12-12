@@ -1,8 +1,20 @@
+# What it is: The severity codes JP Core allows on a diagnosis (mild, moderate, severe).
+# Affects: The severity written on Japanese diagnosis records.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Japanese displays are the code system's own (note 中度, not 中等度). `en` is a clinosim
+#   translation.
+# Units: n/a (no numeric values).
+# Source: JP Core JP_ConditionSeverity_CS; the matching value set allows only these codes.
+# Terms: Severity = how serious a condition is. JP Core = the Japanese base profiles for FHIR. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP Core JP_ConditionSeverity_CS — Condition.severity primary coding for JP
 # output (JP_ConditionSeverity_VS allows only these codes). Displays are the
 # CodeSystem's own (note 中度, not 中等度); moved from
 # modules/output/fhir_r4/lib/reference_data.py (Issue #2402). `en` is a
 # clinosim translation (the English fallback every code carries).
+
 metadata:
   kind: code-system
   name: JP Core Condition Severity

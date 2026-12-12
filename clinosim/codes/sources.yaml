@@ -1,3 +1,18 @@
+# What it is: The manifest of external terminologies and standards: for each, its edition, where it is fetched, its
+#   checksum and its licence terms.
+# Affects: Which terminologies the fetch and update commands download, which editions the checks expect, and what the
+#   licence notices say.
+# Read by: clinosim/codes/sources.py and the terminology command
+# How to edit: Text edit only; this is the only place an edition, a package address or a checksum is written. Registry
+#   files, snapshots and the pin files under .github/ are checked against it by the tests. The licence fields
+#   are facts read on the stated date, not legal conclusions; keep `read_on` current.
+# Units: n/a (no numeric values).
+# Source: Each entry names its own publisher and the page its facts were read from. See docs/design-
+#   guides/terminology-sources-spec.md.
+# Terms: Manifest = the single list that describes every external source. Edition = a dated release of a terminology.
+#   Checksum = a fingerprint that proves a download is unchanged. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # The manifest of external terminologies and standards (Issue #4813).
 # Spec: docs/design-guides/terminology-sources-spec.md
 #
@@ -6,6 +21,7 @@
 # coding_package.py and the pin files under .github/ are checked against it by
 # tests/unit/codes/test_terminology_sources_4813.py. The license fields are
 # facts as read on `read_on`; none is a legal conclusion.
+
 metadata:
   schema_version: 1
   kind: terminology-sources

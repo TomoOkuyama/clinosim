@@ -1,6 +1,17 @@
+# What it is: The MHLW list of kinds of ingredient strength on a Japanese prescription.
+# Affects: The strength type written on the ingredients of Japanese medication records.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the MHLW display; `en` is a clinosim translation.
+# Units: n/a (no numeric values).
+# Source: MHLW MedicationIngredientStrengthStrengthType code system.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # MHLW MedicationIngredientStrengthStrengthType — strength type of a JP
 # prescription ingredient. `ja` moved from fhir_r4/post_process/populate.py
 # (Issue #2404); `en` is a clinosim translation.
+
 metadata:
   kind: code-system
   name: MHLW Medication Ingredient Strength Type

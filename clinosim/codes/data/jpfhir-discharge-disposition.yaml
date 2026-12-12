@@ -1,3 +1,16 @@
+# What it is: The DPC (Diagnosis Procedure Combination) list of how a stay ended: cured, improved, unchanged, died and so
+#   on.
+# Affects: The discharge outcome on Japanese inpatient encounters; the Japanese profile requires this code system.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the package display; `en` is a clinosim translation. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: JP-CLINS 1.13.0 package, CodeSystem discharge-disposition
+#   (http://jpfhir.jp/fhir/Common/CodeSystem/discharge-disposition, version 1.0.0), which the JP encounter
+#   profile binds as required to the discharge disposition.
+# Terms: DPC = Japan's case-mix payment system for hospitals. Discharge outcome = the condition of the patient at the
+#   end of the stay. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # DPC 退院時転帰 (discharge outcome). Authoritative source: JP-CLINS 1.13.0
 # package (jp-clins), CodeSystem-jp-codeSystem-dischargeDisposition.json —
 # http://jpfhir.jp/fhir/Common/CodeSystem/discharge-disposition version
@@ -5,6 +18,7 @@
 # http://jpfhir.jp/fhir/Common/ValueSet/discharge-disposition that
 # JP_Encounter_eCS binds (required) to hospitalization.dischargeDisposition.
 # `ja` is the package display; `en` is a translation (Issue #3150).
+
 metadata:
   kind: code-system
   name: JP DPC Discharge Disposition (退院時転帰)

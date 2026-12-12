@@ -1,3 +1,17 @@
+# What it is: The short names and abbreviations clinicians use for diagnoses (for example COPD), keyed by ICD-10 code.
+# Affects: The plain text of a diagnosis record (what a clinician would type, and what search finds) and the name of a
+#   diagnosis in narrative text. The long official name stays in the code display.
+# Read by: clinosim/codes/icd10.py (the diagnosis name lookup)
+# How to edit: Text edit only. The key is a 3-character ICD-10 category shared by the US and Japanese code lists. A longer
+#   key (E11.3, J44.1) names a code more specifically and also covers longer codes it starts (E11.311); add one
+#   only where both code lists mean the same thing. The longest matching key wins.
+# Units: n/a (no numeric values).
+# Source: clinosim's own convention, no external code system: kept consistent with the clinical short names the
+#   project already used.
+# Terms: ICD-10 = the WHO classification of diseases; ICD-10-CM = its US clinical modification. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Clinical short-name / abbreviation for diagnosis codes (FHIR
 # Condition.code.text — "what clinicians type", search-friendly — and the
 # name of a diagnosis in narrative prose). Distinct from the official long
@@ -15,6 +29,7 @@
 # system — no authoritative source beyond internal clinical-writing
 # consistency (matches the project's existing _CONDITION_SHORT_NAME values
 # verbatim; migrated from Python, not newly authored).
+
 metadata:
   kind: code-system
   name: Clinical Short Name (Condition.code.text abbreviation)

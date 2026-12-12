@@ -1,5 +1,18 @@
+# What it is: HL7 version 3 marital status: married, never married, divorced, widowed and so on.
+# Affects: The marital status written on patient records.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
+#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
+#   label. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem v3-MaritalStatus (http://terminology.hl7.org/CodeSystem/v3-MaritalStatus).
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # HL7 v3 Marital Status. Authoritative source: HL7 Terminology (THO),
 # CodeSystem v3-MaritalStatus (http://terminology.hl7.org/CodeSystem/v3-MaritalStatus).
+
 metadata:
   kind: code-system
   name: HL7 v3 Marital Status

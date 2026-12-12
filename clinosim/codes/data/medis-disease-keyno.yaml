@@ -1,3 +1,21 @@
+# What it is: A starter map from ICD-10 diagnosis codes to MEDIS standard disease master numbers (8 digits).
+# Affects: The MEDIS disease number on Japanese diagnoses. Without a match, the placeholder 99999999 ('uncoded
+#   disease') is written, as the Japanese profile allows.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/medis.py
+# How to edit: Text edit only. Add an entry only for a clean one-to-one match found in the MEDIS master or its published
+#   fragment: not a disease-with-complication subtype (MEDIS 20105909 type 2 diabetes with chronic kidney
+#   disease maps to E11.2 plus N18, not N18 alone). If no clean match exists leave the diagnosis out; nothing is
+#   made up.
+# Units: n/a (no numeric values).
+# Source: MEDIS standard disease master (medis.or.jp, about 24,000 codes, obtained by hand). The entries were cross-
+#   checked on 2026-09-12 against the jpfhir-terminology 2.2606.0 package CodeSystem medis-codesystem-
+#   diseasekanricodes (a 2000-concept fragment of MEDIS 5.18). Web address of the code system:
+#   http://medis.or.jp/CodeSystem/master-disease-keyNumber.
+# Terms: MEDIS = the Japanese Medical Information System Development Center. Crosswalk = a table that maps codes of
+#   one list to another. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # MEDIS 標準病名マスター 病名管理番号 (8-digit) crosswalk seed.
 #
 # CodeSystem URI: http://medis.or.jp/CodeSystem/master-disease-keyNumber
@@ -49,6 +67,7 @@
 # Seed contents (verified 2026-09-12 against fhir-jp-validator
 # jpfhir-terminology 2.2606.0 / MEDIS 5.18 fragment):
 # ---------------------------------------------------------------------
+
 metadata:
   kind: crosswalk
   name: MEDIS 標準病名マスター 病名管理番号 (crosswalk seed)

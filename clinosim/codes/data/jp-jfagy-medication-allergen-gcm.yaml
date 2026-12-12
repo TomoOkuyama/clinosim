@@ -1,8 +1,22 @@
+# What it is: The JFAGY GCM master of medicines whose form, strength and brand are unknown, named by ingredient.
+# Affects: The code on a Japanese allergy record for a drug allergen named only by its ingredient.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the code system's display, verbatim; `en` is a clinosim translation (every code
+#   carries an English fallback). Do not change a code.
+# Units: n/a (no numeric values).
+# Source: jpfhir-terminology 2.2606.0, CodeSystem jp-jfagymedicationallergengcm-cs (v2026.6.15, a fragment of the full
+#   code system).
+# Terms: JFAGY = the Japanese allergen code list. Allergen = a substance that triggers an allergy. CodeSystem = a
+#   named list of codes, each with a display text. FHIR = the healthcare data-exchange standard the output
+#   follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JFAGY GCM 剤形・規格・銘柄不明コードマスタ — JP AllergyIntolerance.code for a
 # drug allergen named by its ingredient (in JP_AllergyIntolerance_VS; Issue
 # #3128). `ja` is the CodeSystem display verbatim (jpfhir-terminology
 # 2.2606.0, CodeSystem-jp-jfagymedicationallergengcm-cs.json v2026.6.15, a
 # fragment); `en` is a clinosim translation.
+
 metadata:
   kind: code-system
   name: JFAGY GCM Medication Allergen

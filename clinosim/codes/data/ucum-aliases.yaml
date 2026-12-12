@@ -1,3 +1,16 @@
+# What it is: A table from the unit spellings the simulator writes (mg/dL, mmol/L, /min and so on) to the exact UCUM unit
+#   codes.
+# Affects: The unit code written on every measurement and dose.
+# Read by: clinosim/codes/ucum.py (ucum_code)
+# How to edit: Text edit only. List only tokens the simulator actually emits (an unused token is dead weight; a missing one
+#   leaves an invalid unit). Add the token here and a pin test for it. A token already in UCUM form passes
+#   through unchanged.
+# Units: n/a (no numeric values).
+# Source: UCUM, the Unified Code for Units of Measure (https://ucum.org/).
+# Terms: UCUM = the standard code for units of measure. Token = one written form of a unit. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # ucum-aliases.yaml — clinosim-emitted unit tokens → UCUM canonical codes.
 #
 # Consumed by `clinosim/codes/ucum.py::ucum_code`

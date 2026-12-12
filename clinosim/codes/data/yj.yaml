@@ -1,3 +1,14 @@
+# What it is: Japanese YJ drug codes (12-character product codes of the MHLW price list) with names.
+# Affects: The Japanese product code and name on prescriptions.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/yj.py; HOT7 codes are looked up as a fallback
+# How to edit: Text edit only. Add a code only after finding it in the MHLW YJ master; no invented codes. A YJ code names
+#   one product (form and strength).
+# Units: n/a (no numeric values).
+# Source: MHLW drug price list (YJ codes), kept as the snapshot clinosim/codes/authoritative/yj_mhlw_snapshot.json.
+# Terms: YJ code = the 12-character Japanese drug product code. MHLW = the Japanese Ministry of Health, Labour and
+#   Welfare. More: docs/reference/glossary.md.
+
 metadata:
   kind: code-system
   name: YJ Code

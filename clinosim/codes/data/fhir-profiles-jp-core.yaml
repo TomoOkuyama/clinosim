@@ -1,3 +1,16 @@
+# What it is: The web addresses of the JP Core profiles (the Japanese base rules for FHIR records) for each kind of
+#   record.
+# Affects: The profile address declared on Japanese records, which tells a validator which rules to check them against.
+# Read by: clinosim/modules/output/fhir_r4/post_process/ (the profile step)
+# How to edit: Text edit only. Quote each address from the `url` of the profile in the JP Core package; never guess one.
+#   Format: `ResourceType: [profile_url, ...]`.
+# Units: n/a (no numeric values).
+# Source: JP Core implementation guide package jp_core 1.2.0, StructureDefinition-jp-*.json, the fixed `url` of each
+#   profile.
+# Terms: Profile = a set of extra rules on a FHIR record type. JP Core = the Japanese base profiles for FHIR. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP Core profile URLs — resource_type → [profile_url, ...].
 #
 # URLs quoted verbatim from the `jp_core@1.2.0` IG package
@@ -57,7 +70,7 @@ profiles:
     - http://jpfhir.jp/fhir/core/StructureDefinition/JP_Location
   DiagnosticReport:
     - http://jpfhir.jp/fhir/core/StructureDefinition/JP_DiagnosticReport_Common
-  # RM-6c: Procedure profile so RECORD-based and ORDER-based
+  # c: Procedure profile so RECORD-based and ORDER-based
   # Procedure emissions both carry JP Core conformance.
   Procedure:
     - http://jpfhir.jp/fhir/core/StructureDefinition/JP_Procedure

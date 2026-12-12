@@ -1,3 +1,16 @@
+# What it is: Japan's long-term-care need levels (support levels and care levels 1 to 5) as a clinosim-owned code system.
+# Affects: The care level written on Japanese patient and encounter records.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   the care-level builder
+# How to edit: Text edit only. The web address in `metadata.uri` uses a real domain, not an example one, because validators
+#   reject example domains. MHLW has no registered FHIR address for the care levels, so a clinosim-owned address
+#   is the only valid option.
+# Units: n/a (no numeric values).
+# Source: MHLW long-term-care insurance classification (kaigo hoken). No clean international code exists.
+# Terms: Long-term care = the Japanese public insurance for nursing care of older people. Care level = how much care
+#   a person needs. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP long-term-care need level (要介護度). Authoritative classification: MHLW
 # 介護保険 区分 (厚生労働省). Local code system (no clean international code).
 #
@@ -6,6 +19,7 @@
 # it with the hard-coded "Example URL not allowed" rule. MHLW 要介護度 has
 # no officially registered FHIR CodeSystem URI, so a clinosim-owned URI is
 # the only spec-conformant option.
+
 metadata:
   kind: code-system
   name: JP Long-term Care Need Level

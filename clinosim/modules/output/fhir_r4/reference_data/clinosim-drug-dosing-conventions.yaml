@@ -1,4 +1,18 @@
 ---
+# What it is: Japanese dosing habits for individual drugs: how often and at what meal time each is usually taken.
+# Affects: The timing filled in on a Japanese prescription whose dosage has none, and the as-needed condition code for
+#   drugs taken only when needed.
+# Read by: clinosim/modules/output/fhir_r4/post_process/populate.py
+# How to edit: Text edit only. One row per drug. `freq_implied` = the daily frequency (qd, bid, tid) when the dosage has
+#   none; `meal_context` = the Japanese outpatient meal timing that goes with it; `prn_mhlw` = an as-needed
+#   condition code from the MHLW code system. A drug may carry both; the as-needed code wins. Leave out a drug
+#   with a variable schedule, so the resolver falls back to the dummy code.
+# Units: n/a (no numeric values).
+# Source: Japanese outpatient dosing convention; the as-needed codes are quoted from jpfhir-terminology 2.2606.0.
+# Terms: PRN = as needed. qd / bid / tid = once / twice / three times a day. Meal context = timing relative to a
+#   meal. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # clinosim-drug-dosing-conventions.yaml — JA outpatient / inpatient
 # dosing conventions used when the FHIR MedicationRequest Dosage
 # carries incomplete timing information.

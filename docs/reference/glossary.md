@@ -204,6 +204,10 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | CDC / CMS / FDA / NLM / AHA / ACC | United States bodies: Centers for Disease Control, Centers for Medicare and Medicaid Services, Food and Drug Administration, National Library of Medicine, American Heart Association, American College of Cardiology. |
 | HCUP | Healthcare Cost and Utilization Project: US hospital statistics. |
 | MEDIS / PMDA | Japanese organisations: Medical Information System Development Center (drug and code masters) and the Pharmaceuticals and Medical Devices Agency (drug labels). |
+| Snapshot | A saved copy of an official code list (or the part of it clinosim uses) kept in the repository, so the tests can compare each display text with the owner's own text without internet access. |
+| Display provenance | The record of where each display text of a code list comes from: a snapshot, a fetched package, a named authority, or clinosim's own wording (clinosim/codes/display_provenance.yaml). |
+| Crosswalk | A table that maps the codes of one list to the codes of another (for example ICD-10 to a body-site code). |
+| Manifest | The single list that describes every external terminology: its edition, where it is fetched, its checksum and its licence terms. |
 | CIF | Clinical Intermediate Format: this simulator's own internal record of a patient's life, from which FHIR and notes are produced. |
 | YAML | The plain-text file format of these data files: `key: value` lines; a line starting with # is a comment. |
 | ZIP code | The US postal code (Japan: 郵便番号, written NNN-NNNN). |

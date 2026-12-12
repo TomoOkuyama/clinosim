@@ -1,3 +1,16 @@
+# What it is: For each section of a clinical document, the kinds of record (resource types) that section may list.
+# Affects: Which records are linked under each section of a generated clinical document. A section with an empty list
+#   links none.
+# Read by: the clinical-document (Composition) builder under clinosim/modules/output/fhir_r4/documents/
+# How to edit: Text edit only. One row per section title; an empty list `[]` means the section lists no entries. Values are
+#   FHIR resource names, verbatim. Add a row when the builder starts a new section.
+# Units: n/a (no numeric values).
+# Source: clinosim's reading of the FHIR Composition section rules; a reviewer can check each row against the profile
+#   guidance. Unknown section titles fall back to no entries.
+# Terms: Composition = the FHIR clinical document. Section = a titled part of the document. Resource = one FHIR
+#   record. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # composition-section-entry-types.yaml — Composition.section[].entry
 # resource-type eligibility registry.
 #

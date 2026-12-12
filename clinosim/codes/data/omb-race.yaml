@@ -1,3 +1,17 @@
+# What it is: The US OMB race categories (American Indian or Alaska Native, Asian, Black, Native Hawaiian or Pacific
+#   Islander, White, other).
+# Affects: The race on US patient records (US Core race extension).
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep the codes and English names as published. A Japanese name follows MHLW and national-
+#   survey wording and is left out where no standard Japanese name exists; the display then falls back to
+#   English.
+# Units: n/a (no numeric values).
+# Source: CDC Race & Ethnicity code system (OID 2.16.840.1.113883.6.238), checked against OMB Statistical Policy
+#   Directive No. 15 and the US Core race extension (http://hl7.org/fhir/us/core/StructureDefinition-us-core-
+#   race.html).
+# Terms: OMB = the US Office of Management and Budget, which sets the categories. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # OMB Race categories — authority code system for US Core Patient
 # ``us-core-race`` extension (Phase 3.γ, #1808 follow-up).
 #
@@ -10,6 +24,7 @@
 # race / ethnicity, where applicable; omitted for categories without
 # a canonical JA equivalent — the display lookup falls through to EN
 # via resolve_localized_display's standard chain.
+
 metadata:
   kind: code-system
   name: OMB Race Categories (CDC race+ethnicity CodeSystem)

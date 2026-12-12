@@ -1,3 +1,20 @@
+# What it is: The catalog of bedside and routine inpatient procedures with their US and Japanese codes and names, how long
+#   each takes, and the care plan that follows.
+# Affects: The procedures generated during a stay (their codes, names, durations, emergency wording of the consent, and
+#   the aftercare plan written in the procedure note).
+# Read by: clinosim/codes/procedures.py, used by the procedure simulation
+# How to edit: Text edit only. A blank code is deliberate (the procedure has no code of its own). `emergent: true` marks a
+#   life-saving emergency procedure. `duration_minutes: {mean, sd, min, max}` is a normal draw clipped to the
+#   range; a type without it uses 30 +/- 10 minutes (floor 10). `aftercare` names the post-procedure plan; every
+#   procedure that has a procedure note carries one.
+# Units: duration_minutes in minutes; codes have no unit.
+# Source: CPT codes: AMA CPT 2024. Japanese K-codes: the MHLW fee schedule (reiwa 6), checked against the Social
+#   Insurance Fund procedure master on 2026-11-01. The durations are clinosim modelling choices, not published
+#   figures: replace one only with a figure read from its source and cite it here.
+# Terms: CPT = the US procedure code list. K-code = a Japanese procedure fee code. Aftercare = the care given after a
+#   procedure. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Procedure catalog: codes and names per procedure type (Issue #2263).
 #
 # `bedside` lists the bedside / routine inpatient procedures in dispatch order

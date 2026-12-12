@@ -1,3 +1,16 @@
+# What it is: The DICOM list of imaging-device types (X-ray, CT, MRI and so on) the simulator uses.
+# Affects: The modality code and name on imaging study records, in English and Japanese.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep the English name as DICOM publishes it. The Japanese names are the common katakana
+#   forms used in Japanese radiology.
+# Units: n/a (no numeric values).
+# Source: DICOM standard PS3.3, Table C.7-1 (Modality attribute), web address
+#   http://dicom.nema.org/resources/ontology/DCM. Japanese names follow common JIS and Japan Radiological
+#   Society usage.
+# Terms: DICOM = the standard for medical images. Modality = the type of imaging device. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # DICOM Modality code authority (META #1805 Phase C).
 #
 # Source: DICOM PS3.3 Table C.7-1 (Modality attribute). The authority

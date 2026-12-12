@@ -1,7 +1,18 @@
+# What it is: The JP-CLINS code for a medicine that has no standard code.
+# Affects: The code on a Japanese prescription for a drug with no standard code.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. `ja` is the code system's display; `en` is a clinosim translation.
+# Units: n/a (no numeric values).
+# Source: JP eCS MedicationCodeNocoded CodeSystem (CodeSystem-jp-eCS-medicationcode-nocoded-cs.json).
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP eCS MedicationCodeNocoded_CS — MedicationRequest code for a drug with
 # no standard code. `ja` is the CodeSystem display (CodeSystem-jp-eCS-
 # medicationcode-nocoded-cs.json), moved from fhir_r4/medications/
 # medications.py (Issue #2404); `en` is a clinosim translation.
+
 metadata:
   kind: code-system
   name: JP eCS Medication Code Nocoded

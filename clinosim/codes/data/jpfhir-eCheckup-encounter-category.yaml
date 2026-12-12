@@ -1,3 +1,17 @@
+# What it is: The JP-eCheckup visit-category code system, whose only concept is a health checkup.
+# Affects: The class of a Japanese health-checkup encounter.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup General v1.7.0 package (jpfhir.jp/fhir/eCheckup/igv170/package.tgz), CodeSystem encounter-
+#   category (http://jpfhir.jp/fhir/eCheckup/CodeSystem/encounter-category, version 1.0.0); the encounter
+#   profile fixes the class to it.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-eCheckup 受診区分 CodeSystem — Encounter.class of a health-checkup
 # encounter (Issue #3155).
 #
@@ -8,6 +22,7 @@
 # 1.0.0), whose only concept is checkup 健診. JP_Encounter_eCheckupGeneral
 # fixes Encounter.class to it (patternCoding, display 健診). The English
 # display is a clinosim translation.
+
 metadata:
   kind: code-system
   name: JP-eCheckup Encounter Category

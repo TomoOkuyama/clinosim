@@ -1,3 +1,17 @@
+# What it is: clinosim's own code system for nursing and early-warning scores that LOINC has no code for, starting with
+#   NEWS2 (a bedside score of how sick a patient is getting).
+# Affects: The code on the early-warning score measurement. It replaces a LOINC code that does not exist, which the
+#   validator rejected.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a further score as a new code under `codes`; keep the web address in `metadata.uri` (it
+#   uses a real domain, because validators reject example domains).
+# Units: n/a (no numeric values).
+# Source: clinosim's own code system. The score definition is NEWS2, Royal College of Physicians 2017 revision. LOINC
+#   2.82 has no code for the total score.
+# Terms: NEWS2 = National Early Warning Score 2. LOINC = an international code list for tests and measurements. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # clinosim custom CodeSystem for nursing / early-warning scores that have
 # no canonical LOINC 2.82 code (Issue #269 fix).
 #
@@ -11,7 +25,7 @@
 # to a clinosim-owned CodeSystem so validators either recognize it or
 # accept it as a locally-defined coding.
 #
-# URI convention: session 56 #213 established `http://clinosim.dev/` as the
+# URI convention: the project settled on `http://clinosim.dev/` as the
 # non-example TLD for clinosim-owned CodeSystems (previously
 # `clinosim.example.org` was rejected by HAPI's "Example URL not allowed"
 # check). Same convention as `jp-care-level`.
@@ -19,6 +33,7 @@
 # Extension: additional non-LOINC nursing scores (e.g. MEWS, PEWS, qSOFA if
 # LOINC lacks an active canonical) land here without introducing a fresh
 # CodeSystem per score.
+
 metadata:
   kind: code-system
   name: clinosim Nursing / Early-Warning Scores

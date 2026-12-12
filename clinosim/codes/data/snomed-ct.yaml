@@ -1,3 +1,16 @@
+# What it is: SNOMED CT codes and names used for procedures, body sites, findings and visit types.
+# Affects: The SNOMED CT code and name on procedures, body sites, encounter types and other coded fields, in English
+#   and Japanese.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/snomed.py
+# How to edit: Text edit only. Every code must exist in SNOMED CT International: check its meaning with tx.fhir.org
+#   `$lookup` before adding it. English displays follow the SNOMED CT preferred term served there.
+# Units: n/a (no numeric values).
+# Source: SNOMED CT International edition (http://snomed.info/sct), displays checked on tx.fhir.org. See
+#   THIRD_PARTY_TERMINOLOGIES.md for the terms of use.
+# Terms: SNOMED CT = an international clinical vocabulary. $lookup = the terminology-server call that returns the
+#   official name of a code. More: docs/reference/glossary.md.
+
 metadata:
   kind: code-system
   name: SNOMED CT
@@ -427,7 +440,7 @@ codes:
   # === Allergen substances (Tier 1 #3 α-min-1 PR1, allergy module) ===
   # Verified via SNOMED International browser
   # (https://browser.ihtsdotools.org/), 2026-07-01.
-  # Session 57 v3 fix: the code-display pairs that used to live here (387207008
+  # fix: the code-display pairs that used to live here (387207008
   # "Penicillin", 372687004 "Aspirin", 303408005 "Sulfonamide") were misassigned:
   # per SNOMED CT International 2026-06-01 the concepts are Ibuprofen,
   # Amoxicillin, and (absent) respectively. Replaced by the correct substance
@@ -500,7 +513,7 @@ codes:
 
   # === Allergic reaction manifestations (Tier 1 #3 α-min-1 PR1) ===
   # Verified via SNOMED International browser, 2026-07-01.
-  # Session 57 v3 fix: the previous mappings for "Rash" (247472004) and
+  # fix: the previous mappings for "Rash" (247472004) and
   # "Allergic rhinitis" (21719001) were misassigned per SNOMED CT
   # International 2026-06-01 (actual concepts: Weal and Pollinosis).
   # Correct concepts registered below; legacy entries updated.
@@ -523,7 +536,7 @@ codes:
     en: Abdominal pain     # FSN: Abdominal pain (finding)
     ja: 腹痛
 
-  # === Encounter type (session 37 display-dict migration, matches
+  # === Encounter type (display-dict migration, matches
   # previously-hardcoded _ENCOUNTER_TYPE_SNOMED / _ENCOUNTER_TYPE_SNOMED_JA
   # display text verbatim — codes already in production use, not newly
   # sourced) ===
@@ -539,10 +552,10 @@ codes:
   '183452005':
     en: Emergency hospital admission
     ja: 救急入院
-  # C1-05 (session 41 cycle 1) — AMB Encounter.type diversification. Codes
+  #  AMB Encounter.type diversification. Codes
   # emitted by clinosim/modules/output/fhir_r4/encounters/encounter.py. Cycle 1 fix note
   # claimed to add these, but they were never committed (silent regression
-  # discovered as C2-01 in cycle 2, session 42). Verified via SNOMED CT $lookup.
+  # discovered as in cycle 2,). Verified via SNOMED CT $lookup.
   # Issue #1766: canonical SNOMED CT preferred term is "Encounter for
   # check up" (no hyphen) — verified 2026-10-22 via tx.fhir.org $lookup.
   # The hyphenated form "Encounter for check-up" is a legacy variant
@@ -554,12 +567,12 @@ codes:
   '11429006':
     en: Consultation
     ja: 初診
-  # C2-08 (session 42 cycle 2) — DiagnosticReport.category for radiology
+  #  DiagnosticReport.category for radiology
   # imaging reports emitted by _fhir_diagnostic_report / imaging chain.
   '394914008':
     en: Radiology
     ja: 放射線科
-  # RM-4 (session 42, cycle-3 tail) — COPD severity SNOMED (GOLD 1/2/3),
+  #  COPD severity SNOMED (GOLD 1/2/3),
   # verified via tx.fhir.org $lookup. GOLD 4 (very severe) not registered
   # until authoritative code is identified.
   '313296004':
@@ -572,7 +585,7 @@ codes:
     en: Severe chronic obstructive pulmonary disease
     ja: 重症 慢性閉塞性肺疾患
   # === Condition.stage.summary — chronic-condition staging (verified via
-  # tx.fhir.org $lookup, session 39). Only staging systems with unambiguous
+  # tx.fhir.org $lookup,). Only staging systems with unambiguous
   # SNOMED CT concepts are coded; GOLD / asthma-severity / hypertension-stage /
   # CCS remain text-only until an authoritative code is verified. ===
   # CKD (KDIGO G-stage) — N18
@@ -607,10 +620,10 @@ codes:
   '422293003':
     en: New York Heart Association Classification - Class IV
     ja: NYHA心機能分類 クラスIV
-  # === CO-6 (Chain 4, 2026-07-11): staging SNOMED codes newly verified via
+  # === Chain 4, 2026-07-11): staging SNOMED codes newly verified via
   # tx.fhir.org $lookup. Covers GOLD 4 / hypertension stage 1-2 / asthma
   # severity 4-tier (mild intermittent → severe persistent) / CCS angina
-  # class I-IV. Previously text-only (session 42 RM-4, session 43 cycle 5). ===
+  # class I-IV. Previously text-only. ===
   # GOLD 4 (very severe COPD) — clinical practice equates GOLD 4 with
   # "end-stage COPD" (both denote FEV1<30% predicted or FEV1<50% with
   # chronic respiratory failure). SNOMED CT does not carry a distinct
@@ -652,7 +665,7 @@ codes:
   '89323001':
     en: Angina, class IV
     ja: 狭心症 クラスIV
-  # === C5-05 (session 43 cycle 5): PractitionerRole specialty SNOMED codes.
+  # ===  PractitionerRole specialty SNOMED codes.
   # WHO SNOMED CT concepts, JP display added for JP output localization.
   '419192003':
     en: Internal medicine
@@ -682,7 +695,7 @@ codes:
   '1258957008':
     en: Hospital pharmacy specialization  # FSN: ... (qualifier value)
     ja: 薬剤科
-  # === CO-1 continuation (session 43): body site SNOMED codes for imaging
+  # === continuation: body site SNOMED codes for imaging
   # expansion. Well-established SNOMED CT International concepts, verified
   # via standard SNOMED CT browsers. Used in body_sites.yaml.
   # Note: 818983003 Abdomen and 29836001 Hip region already registered
@@ -705,7 +718,7 @@ codes:
   '8205005':
     en: Wrist region structure
     ja: 手関節部
-  # Device (facility-shared infusion pump, session 52 fix 2 — verified via
+  # Device (facility-shared infusion pump, fix 2 — verified via
   # tx.fhir.org $expand 2026-07-14)
   '433296005':
     en: Infusion pump for intravenous fluids

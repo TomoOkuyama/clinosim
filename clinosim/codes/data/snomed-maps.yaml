@@ -1,3 +1,14 @@
+# What it is: Internal names mapped to SNOMED CT codes, grouped by kind (order route, order category and so on).
+# Affects: The SNOMED CT code on administration routes, order categories and similar fields.
+# Read by: clinosim/codes/snomed.py and clinosim/codes/route.py
+# How to edit: Text edit only. Codes only: every code must be registered in snomed-ct.yaml, where its display lives. Route
+#   keys are upper-case canonical tokens; aliases such as INH and NEB resolve to them.
+# Units: n/a (no numeric values).
+# Source: clinosim's own mapping onto SNOMED CT codes whose displays are checked on tx.fhir.org.
+# Terms: SNOMED CT = an international clinical vocabulary. Route = how a drug is given. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Internal key → SNOMED CT code, per vocabulary (Issue #2258).
 #
 # Codes only: displays live in snomed-ct.yaml and are read through

@@ -1,3 +1,21 @@
+# What it is: ICD-10-CM, the US clinical modification of the WHO disease classification: the diagnosis codes and names the
+#   simulator uses for US output.
+# Affects: The code and name of every diagnosis in US output, and the billable code a general condition is translated
+#   to.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/icd10.py
+# How to edit: Text edit only. Never invent a code: check it on the CMS list or the NLM Clinical Table Search. A code is
+#   never renamed in place (that would change what is shown). The `ja` on a code that exists only in ICD-10-CM
+#   is a clinosim translation; codes shared with WHO ICD-10 carry no `ja` here because Japanese output uses the
+#   WHO list.
+# Units: n/a (no numeric values).
+# Source: CMS / NCHS ICD-10-CM (cms.gov/medicare/coding-billing/icd-10-codes); codes verifiable through the NLM
+#   Clinical Table Search Service. The provenance of each display is recorded in
+#   clinosim/codes/display_provenance.yaml.
+# Terms: ICD-10-CM = US diagnosis codes. Billable code = a code specific enough to be claimed. CMS / NCHS = US
+#   government bodies that publish it. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # ICD-10-CM — International Classification of Diseases, 10th Rev, Clinical Modification (US)
 #
 # AUTHORITATIVE SOURCE: CMS / NCHS (cms.gov/medicare/coding-billing/icd-10-codes).
@@ -16,6 +34,7 @@
 # JAPANESE (`ja`): ICD-10-CM is published in English only. JP output uses the MHLW
 # ICD-10 (icd-10.yaml), so codes shared with WHO carry no `ja` here (Issue #2360).
 # The `ja` on CM-only codes is a clinosim translation, not an authority display.
+
 metadata:
   kind: code-system
   name: ICD-10-CM
@@ -634,7 +653,7 @@ codes:
     en: "Obstructed labor due to malposition and malpresentation, unspecified, not applicable or unspecified"
   O80:
     en: "Encounter for full-term uncomplicated delivery"
-  # Cesarean-section admission diagnosis (session 98 F7 — Incr 1.5).
+  # Cesarean-section admission diagnosis.
   # US ICD-10-CM keeps a bare O82 category for coded cesarean deliveries;
   # sub-codes (O82.0 planned CS in labor / O82.1 emergency CS in labor)
   # exist but the category code itself is emittable per CDC coding

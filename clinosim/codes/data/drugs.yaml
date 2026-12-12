@@ -1,3 +1,21 @@
+# What it is: The drug identity catalog: for each drug, its English and Japanese name, its codes in the US, Japanese and
+#   MEDIS lists, its classes and its usual administration.
+# Affects: Every drug name shown in orders, medication records and narratives, which code a drug gets in each country,
+#   drug-safety checks (which match by class) and default intervals and routes.
+# Read by: clinosim/codes/drugs.py (find_drug, identify_drug) and the medication and drug-safety modules
+# How to edit: Text edit only. Key = an internal lower_snake_case drug id. `names.en` / `names.ja` = the bare generic name
+#   (no brand). `codes.rxnorm` = RxNorm code; `codes.yj` = Japanese product code per route class; `codes.hot7` =
+#   MEDIS HOT code. `classes` = dotted drug classes (a drug given an existing class inherits its safety rules);
+#   `aliases` = other names that resolve to this drug. Every code must exist in its own registry file; the tests
+#   check this.
+# Units: scheduled_interval_hours and default_interval_hours are hours; names and codes have no unit.
+# Source: clinosim's own catalog that points into the authoritative code tables kept in the neighbouring files
+#   (RxNorm: US National Library of Medicine; YJ: MHLW; HOT: MEDIS). Every YJ code is listed in the MHLW YJ
+#   master and the MEDIS HOT master.
+# Terms: RxNorm / YJ / HOT = US and Japanese drug code lists. Route class = how a drug is given (oral, injection,
+#   inhaled). Drug class = a group such as statin or beta blocker. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Clinosim Drug Identity Catalog — Single Source of Truth for drug display
 # and the pointers from an internal (authority-neutral) drug_id to the
 # authoritative code-system tables.

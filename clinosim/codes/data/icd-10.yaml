@@ -1,3 +1,19 @@
+# What it is: ICD-10 from the World Health Organization, as used for Japanese diagnosis output (Japan's version follows
+#   the 2013 MHLW edition).
+# Affects: The code and name of every diagnosis in Japanese output; the English name is the WHO display and the
+#   Japanese name is the MHLW official name.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
+#   clinosim/codes/icd10.py
+# How to edit: Text edit only. Never invent a code (check WHO ICD-10 at icd.who.int/browse10). `en` must equal the WHO text
+#   on tx.fhir.org; `ja` must equal the MHLW basic classification table (2013). Short clinical names for prose
+#   are in condition-short-name.yaml, not here.
+# Units: n/a (no numeric values).
+# Source: WHO ICD-10 (icd.who.int/browse10) for `en`, and the MHLW ICD-10 basic classification table, 2013 edition,
+#   for `ja`; both are kept as snapshots under clinosim/codes/authoritative/ and checked by the tests.
+# Terms: ICD-10 = the WHO disease classification. MHLW = the Japanese Ministry of Health, Labour and Welfare. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # ICD-10 (WHO) — used for JP diagnosis output (icd_system_key = icd-10 when country=JP)
 #
 # AUTHORITATIVE SOURCE: World Health Organization (WHO) ICD-10, icd.who.int/browse10.
@@ -6,6 +22,7 @@
 # `ja` is the official name in the MHLW 基本分類表 (ICD-10 2013年版準拠), verbatim
 # (snapshot: codes/authoritative/icd10_mhlw_2013_ja.json, Issue #2360). Clinical
 # short names for prose live in condition-short-name.yaml, not here.
+
 metadata:
   kind: code-system
   name: ICD-10
@@ -378,7 +395,7 @@ codes:
   O80:
     en: "Single spontaneous delivery"
     ja: "単胎自然分娩"
-  # Cesarean-section admission diagnosis (session 98 F7 — Incr 1.5).
+  # Cesarean-section admission diagnosis.
   # WHO ICD-10 category O82 = single delivery by cesarean section.
   # Referenced by clinosim/locale/shared/perinatal.yaml as the
   # admission_diagnosis_code when the per-mother cesarean sub-RNG

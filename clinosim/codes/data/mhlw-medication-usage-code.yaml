@@ -1,3 +1,18 @@
+# What it is: Tables that choose the MHLW medication usage code (when to take a drug) from how often and when a drug is
+#   taken.
+# Affects: The usage code and Japanese wording on Japanese prescriptions.
+# Read by: clinosim/modules/output/fhir_r4/post_process/populate.py
+# How to edit: Text edit only. Three tables: `default_meal_context_by_freq` (a fallback meal timing by doses per day),
+#   `freq_context_to_code` (the main table: doses per day plus meal timing gives a code and its Japanese
+#   display) and `hourly_cadence_by_freq` (codes for equal spacing such as every 6 hours with no meal marker).
+#   Quote codes from the specification.
+# Units: n/a (no numeric values).
+# Source: MHLW MedicationUsage_ePrescription code system in jpfhir-terminology 2.2606.0
+#   (https://jpfhir.jp/fhir/eprescription/); codes checked against the JP-CLINS 1.13.0 examples.
+# Terms: Usage code = a code for how a drug is taken (for example 'after breakfast'). Meal context = timing relative
+#   to a meal. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # mhlw-medication-usage-code.yaml — MHLW MedicationUsage_ePrescription
 # CS code dispatch tables.
 #

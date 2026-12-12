@@ -1,3 +1,15 @@
+# What it is: MEDIS HOT7 medication codes (Japan's 7-digit drug master codes) used by the simulator.
+# Affects: The Japanese medication code and name on prescriptions that carry a HOT code.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders; also
+#   consulted as a name fallback for the Japanese product code list
+# How to edit: Text edit only. Add a code only after finding it in the MEDIS HOT master; no invented codes. The metadata
+#   block names the web address of the code system.
+# Units: n/a (no numeric values).
+# Source: MEDIS-DC medical drug HOT code master (clinosim ships only the codes the simulator uses; see
+#   THIRD_PARTY_TERMINOLOGIES.md for the terms).
+# Terms: HOT = MEDIS's drug code list. MEDIS = the Medical Information System Development Center in Japan. More:
+#   docs/reference/glossary.md.
+
 metadata:
   kind: code-system
   name: MEDIS HOT7 Medication Code

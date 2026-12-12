@@ -1,3 +1,16 @@
+# What it is: For each procedure type: its SNOMED CT category and body-site code, plus the complication codes and the
+#   three outcome codes.
+# Affects: The category, body site, complications and outcome written on procedure records.
+# Read by: clinosim/modules/procedure/engine.py
+# How to edit: Text edit only. One row per procedure type the simulator uses. An empty `body_site_code` means no body site
+#   (the field is omitted instead of filled wrongly). Confirm each new code in the SNOMED CT browser before
+#   adding it.
+# Units: n/a (no numeric values).
+# Source: SNOMED CT International (http://snomed.info/sct; browser https://browser.ihtsdotools.org/).
+# Terms: SNOMED CT = an international clinical vocabulary. Body site = the part of the body a procedure acts on.
+#   More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # procedure-snomed-metadata.yaml — SNOMED CT category + body-site codes
 # per clinosim procedure type, plus the complication-type SNOMED
 # dispatch and the three outcome-code sentinels.
@@ -84,7 +97,7 @@ procedures:
   bronchoscopy:         {category: diagnostic,  body_site: '39607008'}     # lung
   echocardiography:     {category: diagnostic,  body_site: '113257007'}    # cardiovascular
 
-  # --- CO-3: ED procedures ---
+  # ---  ED procedures ---
   ecg_12lead:           {category: diagnostic,  body_site: '80891009'}     # heart
   iv_line:              {category: therapeutic, body_site: '421466002'}    # peripheral vein (Issue #3127)
   wound_care:           {category: therapeutic, body_site: '127856007'}    # skin (Issue #3127)

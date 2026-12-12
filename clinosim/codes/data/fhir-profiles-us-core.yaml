@@ -1,3 +1,15 @@
+# What it is: The web addresses of the US Core profiles (the US base rules for FHIR records) for each kind of record.
+# Affects: The profile address declared on US records, which tells a validator which rules to check them against.
+# Read by: clinosim/modules/output/fhir_r4/post_process/ (the profile step)
+# How to edit: Text edit only. Quote each address from the `url` of the profile in the US Core package; never guess one.
+#   Format: `ResourceType: [profile_url, ...]`; the condition categories have their own table.
+# Units: n/a (no numeric values).
+# Source: US Core implementation guide package hl7.fhir.us.core 9.0.0, StructureDefinition-us-core-*.json, the fixed
+#   `url` of each profile.
+# Terms: Profile = a set of extra rules on a FHIR record type. US Core = the US base profiles for FHIR. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # US Core profile URLs — resource_type → [profile_url, ...].
 #
 # URLs quoted verbatim from the `hl7.fhir.us.core@9.0.0` IG package

@@ -1,12 +1,29 @@
+# What it is: The JP-eCheckup section codes of a health-checkup report (five-digit numbers, separate from the three-digit
+#   JP-CLINS sections).
+# Affects: The code on each section of a Japanese health-checkup report. Used only when the health-checkup module is
+#   enabled for Japanese output.
+# Read by: clinosim/modules/output/fhir_r4/documents/jp_clins/echeckup_general.py
+# How to edit: Text edit only. Keep every code, title and Japanese display exactly as the named specification publishes it;
+#   add a row only after finding it in that specification. English texts are clinosim's own translations.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup General v1.7.0 (published 2026-02-16), StructureDefinition JP-Composition-eCheckupGeneral
+#   (https://jpfhir.jp/fhir/eCheckup/igv1/StructureDefinition-JP-Composition-eCheckupGeneral.html), checked on
+#   2026-07-12.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. JP-CLINS = the Japanese standard for exchanging clinical documents between electronic
+#   medical records. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # JP-eCheckup セクションコード CodeSystem — Composition.section[].code 用(JP-only)
 #
 # 一次出典:jpfhir.jp JP-eCheckup General v1.7.0(2026-02-16)。
 # https://jpfhir.jp/fhir/eCheckup/igv1/StructureDefinition-JP-Composition-eCheckupGeneral.html
-# を 2026-07-12(session 47 P2-13 PR3)に照合。
+# を 2026-07-12に照合。
 #
 # JP-CLINS の doc-section CodeSystem(3 桁数値)と別 IG の CodeSystem(5 桁数値)。
 # country=JP かつ health_checkup opt-in module 有効時の
 # Composition.section[].code.coding に使用する。
+
 metadata:
   kind: code-system
   name: JP-eCheckup Section Code

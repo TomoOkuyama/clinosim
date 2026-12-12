@@ -1,3 +1,16 @@
+# What it is: Which checkup section codes a Japanese health-checkup report uses, by checkup type.
+# Affects: The two sections (lab results and questionnaire) of a Japanese health-checkup report, by the patient's
+#   checkup type (employer checkup by default).
+# Read by: clinosim/modules/output/fhir_r4/documents/jp_clins/echeckup_general.py
+# How to edit: Text edit only. One row per (checkup type, section key) pair; adding a row declares that the pair exists in
+#   the section code system. The report needs exactly two flat sections; nesting is not allowed.
+# Units: n/a (no numeric values).
+# Source: JP-eCheckup implementation guide v1.7.0, section code system
+#   http://jpfhir.jp/fhir/eCheckup/CodeSystem/section-code (https://jpfhir.jp/fhir/eCheckup/).
+# Terms: eCheckup = the Japanese standard for health-checkup reports. Section = a titled part of a document. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # mhlw-echeckup-section-codes.yaml — jpfhir eCheckup section codes
 # dispatched by (checkup_type, section_key) tuple.
 #

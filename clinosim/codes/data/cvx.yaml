@@ -1,3 +1,16 @@
+# What it is: CDC's CVX list of vaccine codes (the kind of vaccine given).
+# Affects: The vaccine code and name on every vaccination (Immunization) record.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code only after checking it on the CDC list; no invented codes. Only Active codes are
+#   kept, plus the earlier products a historical dose is coded with in its era (CVX 140, 208, 300).
+# Units: n/a (no numeric values).
+# Source: CDC Immunization Information System, CVX list
+#   (https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx), checked in June 2026 against cvx.txt;
+#   the historical-product displays checked on tx.fhir.org on 2026-11-05.
+# Terms: CVX = CDC's vaccine administered code list. CDC = the US Centers for Disease Control and Prevention. More:
+#   docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # CVX — Vaccine Administered codes.
 # AUTHORITATIVE SOURCE: CDC IIS (https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx).
 # Verified 2026-06 against the CDC CVX list (https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt).
@@ -5,6 +18,7 @@
 # historical dose is coded with in its era (CVX 140 / 208 / 300; displays checked
 # with tx.fhir.org $lookup 2026-11-05). Do not add a code without verifying
 # against CDC (no fabrication).
+
 metadata:
   kind: code-system
   name: CVX

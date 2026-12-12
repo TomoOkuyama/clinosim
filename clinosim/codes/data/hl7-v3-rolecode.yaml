@@ -1,3 +1,18 @@
+# What it is: HL7 version 3 RoleCode: family and personal relationships (mother, sibling, spouse and so on).
+# Affects: The relationship on family-history records and on the emergency-contact record. The code system publishes
+#   English only; the Japanese label is clinosim's, carried in the text.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
+#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
+#   label. Do not change a code.
+# Units: n/a (no numeric values).
+# Source: HL7 Terminology (THO), CodeSystem v3-RoleCode (http://terminology.hl7.org/CodeSystem/v3-RoleCode). English
+#   displays checked on tx.fhir.org on 2026-11-06 and against the hl7.terminology.r4 7.3.0 package (2026-11-10)
+#   and 7.2.0 package (2026-11-22); SON and DAU read 'natural son' and 'natural daughter'.
+# Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
+#   the output follows. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # HL7 v3 RoleCode — family-member relationships used on FamilyMemberHistory
 # (Issue #2764) and on the emergency-contact RelatedPerson (Issue #3182).
 # Authoritative source: HL7 Terminology (THO), CodeSystem v3-RoleCode
@@ -8,6 +23,7 @@
 # 7.2.0 package, 2026-11-22 (BRO / SIS / SON / DAU / HUSB / WIFE; SON and DAU
 # display "natural son" / "natural daughter"). The code system publishes English
 # only; `ja` is the clinosim label carried in `text`.
+
 metadata:
   kind: code-system
   name: HL7 v3 RoleCode
