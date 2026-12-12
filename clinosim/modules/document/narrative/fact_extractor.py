@@ -51,7 +51,7 @@ def extract_lab_facts(lab_results: list[Any]) -> list[FactTag]:
     with ``value=0.0`` produced ``0.0 or None → None`` and the fact was
     silently dropped. Dict-from-JSON path worked correctly (0.0 stays 0.0).
     Silent divergence between test fixtures and production is exactly the
-    β-JP-1 LLM hallucination surface AD-65 is trying to prevent.
+    LLM hallucination surface AD-65 is trying to prevent.
     """
     facts: list[FactTag] = []
     for lab in lab_results or []:

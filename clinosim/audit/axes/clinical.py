@@ -228,7 +228,7 @@ def _hai_specimens(cohort: Cohort, country: str) -> set[str]:
 
 
 def _check_care_team_coverage(cohort: Cohort, country: str, result: AxisResult) -> None:
-    """Tier 1 #3 α-min-2 Task 13 clinical gate: CareTeam ref integrity.
+    """Clinical gate: CareTeam reference integrity.
 
     Walks CareTeam.ndjson for one country. Verifies:
     - each CareTeam.subject.reference resolves to a Patient id in Patient.ndjson
@@ -429,7 +429,7 @@ def _check_lab_obs_basedon(cohort: Cohort, country: str, result: AxisResult) -> 
 
 
 def _check_imaging_basedon(cohort: Cohort, country: str, result: AxisResult) -> None:
-    """Tier 1 #2 PR1 clinical gate: ImagingStudy basedOn + endpoint ref integrity.
+    """PR1 clinical gate: ImagingStudy basedOn + endpoint ref integrity.
 
     Walks ImagingStudy.ndjson for one country. Verifies:
     - every ImagingStudy.basedOn[].reference resolves to a ServiceRequest id
@@ -521,12 +521,12 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
         for country in cohort.countries():
             _check_lab_obs_basedon(cohort, country, result)
 
-    # Tier 1 #2 PR1 imaging basedOn + endpoint coverage gate.
+    # PR1 imaging basedOn + endpoint coverage gate.
     if "imaging_basedon_coverage" in spec.clinical_acceptance:
         for country in cohort.countries():
             _check_imaging_basedon(cohort, country, result)
 
-    # Tier 1 #3 α-min-2 CareTeam ref integrity gate.
+    # CareTeam reference integrity gate.
     if "care_team_per_encounter" in spec.clinical_acceptance:
         for country in cohort.countries():
             _check_care_team_coverage(cohort, country, result)

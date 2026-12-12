@@ -3,7 +3,7 @@ the facts that belong to it, so a section can be replaced by LLM text without ch
 
 Provides section_facts[<section_key>] for each COMPOSITION section
 (hpi / assessment_plan / etc.). Enables section-level LLM replacement
-(β-JP-1) without contaminating other sections.
+ without contaminating other sections.
 """
 
 from __future__ import annotations

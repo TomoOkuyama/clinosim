@@ -37,14 +37,14 @@ from clinosim.types.document import (
 # COMPOSITION_ID_PREFIX:   FHIR Composition.id      = "comp-{encounter_id}-{seq}"
 # ALLERGY_ID_PREFIX:       document module convention for referencing Allergy FHIR resources
 #   NOTE: fhir_r4/demographics/patient.py uses "allergy-{patient_id}-{index:02d}" inline;
-#   this constant canonicalises the prefix for Task 9 FHIR builders. (concern logged)
+#   this constant canonicalises the prefix for the FHIR builders. (concern logged)
 # CLINICAL_IMPRESSION_ID_PREFIX: FHIR ClinicalImpression.id = "ci-{encounter_id}-{day}"
 DOC_REFERENCE_ID_PREFIX = "doc-"
 COMPOSITION_ID_PREFIX = "comp-"
 ALLERGY_ID_PREFIX = "allergy-"
 CLINICAL_IMPRESSION_ID_PREFIX = "ci-"
 
-# AD-65 Bug B (Task 12): nursing-authored document LOINC codes, used by
+# nursing-authored document LOINC codes, used by
 # clinosim.modules.document.engine._pick_document_author to dispatch author
 # to encounter.primary_nurse_id instead of encounter.attending_physician_id.
 # Imported here (after the constants above are defined) rather than at the

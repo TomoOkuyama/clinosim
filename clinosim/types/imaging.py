@@ -42,9 +42,9 @@ class RadiologyReport:
     report_id: str = ""  # "imgrpt-{enc}-{n}"
     status: str = "final"  # FHIR registered/preliminary/final/amended
     findings_text: str = ""  # Structured findings narrative (English).
-    findings_text_ja: str = ""  # ja copy for JP cohort (Task 6 FHIR builder picks by lang)
+    findings_text_ja: str = ""  # ja copy for JP cohort (the FHIR builder picks by language)
     impression_text: str = ""  # clinical impression / conclusion (en)
-    impression_text_ja: str = ""  # ja copy for JP cohort (Task 6 FHIR builder picks by lang)
+    impression_text_ja: str = ""  # ja copy for JP cohort (the FHIR builder picks by language)
     findings_codes: list[str] = field(default_factory=list)  # Optional SNOMED finding codes.
     # Issue #2999: when the radiologist's read is signed (DiagnosticReport.issued):
     # the study start plus the modality's read time (modalities.yaml).

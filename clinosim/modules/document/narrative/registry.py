@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel, model_validator
 
 from clinosim.datafiles import load_validated_yaml
 
-# DocumentTypeSpec moved to clinosim/types/document.py (N-chain, types rule);
+# DocumentTypeSpec moved to clinosim/types/document.py (types rule);
 # re-exported here so all historical imports keep working.
 from clinosim.types.document import DocumentType, DocumentTypeSpec, FormatType
 
@@ -38,7 +38,7 @@ _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE.parent / "reference_data"
 
 
-# α-min-3: canonical allowlist of generation_frequency values. The engine
+# canonical allowlist of generation_frequency values. The engine
 # plans documents per frequency (``engine._PLANNERS``, Issue #2532); a
 # frequency without a planner would silently emit ZERO documents for that
 # spec (PR-90 class silent-no-op). Fail-loud here at YAML load time so a typo
@@ -50,7 +50,7 @@ GENERATION_FREQUENCIES: frozenset[str] = frozenset(
         "admission_once_los_gt_7",  # chain 2: nutrition_care_plan (MHLW LOS>7 mandate)
         "admission_once_if_rehab_sessions",  # chain 2: rehabilitation_plan (RehabSession presence gate)
         "daily",
-        "daily_3shift",  # α-min-3: 3 nursing notes per LOS day (night/day/evening)
+        "daily_3shift",  # 3 nursing notes per LOS day (night/day/evening)
         "discharge_once",
         "discharge_once_if_alive",  # Issue #961 ext: generic 退院時サマリー — skips deceased encounters (DDS replaces)
         "discharge_referral",  # Issue #3460: JP-CLINS referral_note (a discharge that transfers care)
@@ -68,7 +68,7 @@ GENERATION_FREQUENCIES: frozenset[str] = frozenset(
     }
 )
 
-# N-chain adv-1 I-1: canonical allowlist of stage2_strategy values. The
+# adv-1 I-1: canonical allowlist of stage2_strategy values. The
 # replacement-strategy dispatch (replacement_strategy.apply_replacement_strategy)
 # treats an unknown value as "return template output" — a typo like
 # "template-seed" would silently no-op the ENTIRE LLM path (PR-90 class).
@@ -78,7 +78,7 @@ STAGE2_STRATEGIES: frozenset[str] = frozenset(
     {
         "template_only",
         "template_seed",
-        # Session 88j Tier 1 uplift: bundle every `llm_enabled_sections`
+        # Bundle every `llm_enabled_sections`
         # entry into ONE LLM call per document so cache keys are still
         # bucket-level (disease/day/severity) but request count drops from
         # per-section to per-document, and generated sections share one
@@ -87,14 +87,13 @@ STAGE2_STRATEGIES: frozenset[str] = frozenset(
     }
 )
 
-# α-min-2 scope = 9 doc types (α-min-1 3 + α-min-2 6); chain 2 adds 3 = 12
+# scope = 9 doc types (3 admission-time types + 6 later ones); a further stage adds 3 = 12
 SUPPORTED_DOCUMENT_TYPES: frozenset[DocumentType] = frozenset(
     {
-        # α-min-1
         DocumentType.ADMISSION_HP,
         DocumentType.PROGRESS_NOTE,
         DocumentType.DISCHARGE_SUMMARY,
-        # α-min-2 additions
+        # additions
         DocumentType.ADMISSION_NURSING_ASSESSMENT,
         DocumentType.NURSING_SHIFT_NOTE,
         DocumentType.NURSING_DISCHARGE_SUMMARY,
@@ -133,12 +132,12 @@ def _validate_document_type_specs(data: dict[str, Any]) -> None:
     Layer 4: forward + reverse coverage vs SUPPORTED_DOCUMENT_TYPES
     Layer 5: required-field check per entry
     Layer 6: countries_supported non-empty guard
-    Layer 7: generation_frequency ∈ GENERATION_FREQUENCIES allowlist (α-min-3;
+    Layer 7: generation_frequency ∈ GENERATION_FREQUENCIES allowlist (
              unknown value would silently no-op in the engine dispatch)
-    Layer 8: stage2_strategy ∈ STAGE2_STRATEGIES allowlist (N-chain adv-1 I-1;
+    Layer 8: stage2_strategy ∈ STAGE2_STRATEGIES allowlist (review finding I-1;
              the replacement-strategy dispatch returns template output on an
              unknown value → typo = silent-no-op of the whole LLM path)
-    Layer 9: template_seed coherence (N-chain adv-1 I-1) — requires non-empty
+    Layer 9: template_seed coherence (review finding I-1) — requires non-empty
              llm_enabled_sections, composition format (free_text /
              questionnaire_response renderers emit no sections to seed from),
              and llm_enabled_sections ⊆ composition_sections (an undeclared
@@ -202,7 +201,7 @@ def _validate_document_type_specs(data: dict[str, Any]) -> None:
             # text documents (e.g. progress_note) may also participate when
             # their template renderer populates `sections` alongside `raw_text`
             # AND declares `composition_sections` here so `llm_enabled_sections`
-            # can be validated against a known set (session-88j Tier 1 uplift).
+            # can be validated against a known set.
             # The FREE_TEXT `_apply_template_seed_strategy` post-hook rebuilds
             # `raw_text` from the possibly-replaced sections via the
             # renderer-set `raw_text_rejoin` metadata.
@@ -308,14 +307,14 @@ def specs_for_encounter_type(encounter_type: str) -> list[DocumentTypeSpec]:
 
     Semantics:
     - ``encounter_types_supported == ()`` (default) → no restriction; spec matches any encounter type.
-      This is the backwards-compat path for α-min-1 specs (ADMISSION_HP / PROGRESS_NOTE /
+      This is the backwards-compat path for the first document specs (ADMISSION_HP / PROGRESS_NOTE /
       DISCHARGE_SUMMARY) which do not declare an explicit encounter-type scope.
     - Non-empty tuple → spec is restricted to the listed encounter types only.
 
     Matching is case-insensitive on the input: 'INPATIENT' and 'inpatient' both match a spec
     whose tuple contains 'inpatient'. YAML values are expected to be lowercase.
 
-    Task 10 will intersect this result with ``specs_for_country`` to produce the final
+    will intersect this result with ``specs_for_country`` to produce the final
     dispatch list for the document enricher.
     """
     encounter_type_lower = encounter_type.lower()
@@ -328,7 +327,7 @@ def specs_for_encounter_type(encounter_type: str) -> list[DocumentTypeSpec]:
 
 
 # =============================================================================
-# Section catalog (META #957 close-out session 97, 2026-09-02)
+# Section catalog (2026-09-02)
 # =============================================================================
 #
 # Single source of truth for section slug metadata (title_ja / title_en /

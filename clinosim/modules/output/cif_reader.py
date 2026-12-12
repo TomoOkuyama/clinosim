@@ -6,8 +6,8 @@ matching structural stub's `narrative` field when it is read.
 
 All FHIR / CSV adapters read patient records via this reader instead of
 walking ``structural/patients/*.json`` directly. Narrative content written by
-a NarrativePass (``cif/narratives/<version>/documents/<enc>/<doc_id>.json``,
-Task 3) is merged into the matching structural stub's ``narrative`` field at
+a NarrativePass (``cif/narratives/<version>/documents/<enc>/<doc_id>.json``)
+is merged into the matching structural stub's ``narrative`` field at
 read time, so downstream builders always see the two-layer CIF as a single
 merged dict tree (spec §"CIF file layout on disk (two-layer)").
 

@@ -218,7 +218,7 @@ class NarrativePass(ABC):
     Walk order is (spec, language, patient) — LLMNarrativePass groups
     by (doc_type, language) to maximize Bedrock prompt cache hits.
 
-    N-1 (N-chain): the content generator is constructor-injected as a
+    N-1: the content generator is constructor-injected as a
     ``NarrativeGenerator`` (Protocol in ``clinosim/types/document.py``); the
     base ``_generate`` delegates to it. Subclasses supply the generator and
     the manifest identity via ``_generator_name``.
@@ -1198,7 +1198,7 @@ class TemplateNarrativePass(NarrativePass):
         # consumed — TemplateNarrativeGenerator is deterministic given the
         # structural CIF (fact ordering only; no RNG draws).
         # Removed to eliminate the aspirational-scaffold no-op wiring
-        # (β-JP-1 LLMNarrativePass will re-allocate if it needs one).
+        # (LLMNarrativePass will re-allocate if it needs one).
         super().__init__(
             cif_dir,
             version_id,
@@ -1224,7 +1224,7 @@ class TemplateNarrativePass(NarrativePass):
 
 
 class LLMNarrativePass(NarrativePass):
-    """Stage 2 LLM-backed narrative pass (N-1b, N-chain).
+    """Stage 2 LLM-backed narrative pass.
 
     Wraps ``LLMNarrativeGenerator`` (template base + per-section LLM
     replacement per ``DocumentTypeSpec.stage2_strategy``) around the base

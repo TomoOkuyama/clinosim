@@ -18,22 +18,22 @@ Registered checks:
   (5 constants, import-time ownership enforced via import from module writers).
 - clinical_acceptance: per-encounter doc count + ClinicalImpression daily
   emission + AllergyIntolerance distribution targets + CareTeam/triage/nursing/
-  outpatient/ED per-encounter targets for Task 12+ DQR gate (13 keys total).
+  outpatient/ED per-encounter targets for the data-quality-review gate (13 keys total).
 - lift_firing_proof (_build_document_proof): exercises FHIR builders on
   synthetic CIF inputs.
-  α-min-1 17 equality_checks:
+  17 equality_checks:
     4 canonical constants + 4 emission counts + 3 ID-prefix invariants +
     5 no-drop invariants (Section 3.4 CIF→FHIR emission matrix) + 1 extra.
-  α-min-2 +9 equality_checks (total = 26):
+  +9 equality_checks (total = 26):
     1 canonical constant (CARE_TEAM_ID_PREFIX) + 2 emission/prefix invariants +
     2 CIF→FHIR no-drop for CareTeam fields + 4 dispatch no-drop invariants
     (outpatient/emergency/inpatient specs_for_encounter_type coverage +
     LOINC 54094-8 dispatch gate).
-  AD-65 Bug A +1 equality_check (total = 27):
+  +1 equality_check (total = 27):
     `us_admission_hp_zero_ja_chars` — see `_count_us_hp_ja_chars` /
     `_proof_us_hp_ja_chars` docstrings. Companion integration test:
     `tests/integration/test_bug_a_us_hp_english_only.py`.
-  AD-65 Bug B +1 equality_check (total = 28):
+  +1 equality_check (total = 28):
     `nursing_doc_author_is_nurse_ratio` — see `_nursing_author_ratio` /
     `_proof_nursing_author_ratio` docstrings. Companion unit test:
     `tests/unit/modules/document/test_document_author_selection.py`; companion integration
@@ -49,7 +49,7 @@ Registered checks:
       clean input); `nursing_author_fallback_fires_on_missing_nurse`
       verifies the fallback branch actually picks the attending id when
       the encounter has no primary_nurse_id.
-  α-min-3 nursing 3-shift cadence (+3, total = 37):
+  nursing 3-shift cadence (+3, total = 37):
     `nursing_shift_note_3_per_day_count` (LOS=3 → 9 stubs, proving the
     daily_3shift dispatch actually fires — a silently-unknown frequency
     value would emit 0), `nursing_shift_note_shift_keys_complete`
@@ -84,7 +84,7 @@ does not have a jp_language_checks field. Deferred to a follow-up sweep
 verify: DocumentReference.type.coding[].display in ja / Composition.section[].title
 in ja / AllergyIntolerance.code.text in ja / ClinicalImpression.description in ja.
 
-Historical (AD-65 Bug A residual gap, closed by PR #149):
+Historical (the residual gap of the US Japanese-contamination fix, closed by PR #149):
 `hpi_template.onset_pattern` / `physical_exam_findings` / `daily_trajectory`
 disease YAML values are Japanese-only strings. Previously the template
 generator emitted them into US narratives with a `:ja_only_fallback` fact
@@ -98,7 +98,7 @@ leak at the code path.
 ``KNOWN_JA_ONLY_FALLBACK_SECTIONS`` is retained as a defensive audit
 workaround-slot so any *new* data-authoring gap for these sections would
 be picked up quickly; per-disease English wording quality remains
-deferred to the β-JP-1 LLM narrative pass.
+deferred to the LLM narrative pass.
 """
 
 from __future__ import annotations
@@ -127,13 +127,13 @@ from clinosim.modules.document.reference_data_loaders import JaOnlyFallbackSecti
 from clinosim.modules.output.cif_reader import resolve_current_narrative_dir
 from clinosim.modules.output.fhir_r4.encounters.care_team import CARE_TEAM_ID_PREFIX
 
-# AD-65 Bug A (US H&P Japanese contamination, Task 11): ja char range used by
+# (US H&P Japanese contamination): ja char range used by
 # both this module's gate and tests/integration/test_bug_a_us_hp_english_only.py.
 _JA_CHAR_RE = re.compile(r"[぀-ゟ゠-ヿ一-鿿]")
 
 # ADMISSION_HP composition_sections whose builders emit Japanese text as
 # their :ja_only_fallback output (see audit.py module docstring, the
-# "AD-65 Bug A residual gap" section, and β-JP-1 chain 1a extension for
+# "residual gap" section of the Japanese-contamination fix, and the extension for
 # the per-section rationale). The membership list is authoritative data
 # — adding a new section here is a formal "excuse this section from the
 # ja-char regression gate" declaration — so it lives in
@@ -173,7 +173,7 @@ def _count_us_hp_ja_chars(cif_dir: str) -> int:
     """
     structural_dir = os.path.join(cif_dir, "structural", "patients")
     # F-3 fix: `narratives/current_version.txt` pointer 経由で解決するので、
-    # LLMNarrativePass 導入(β-JP-1)後は "template" 以外の version にも
+    # LLMNarrativePass 導入後は "template" 以外の version にも
     # 追従する。pointer 無 → "template" fallback で後方互換。
     narrative_dir = resolve_current_narrative_dir(cif_dir)
     if not os.path.isdir(structural_dir) or not os.path.isdir(narrative_dir):
@@ -282,7 +282,7 @@ def _write_us_hp_fixture(tmp: str, *, contaminate_counted_section: bool) -> None
 
 
 def _nursing_author_ratio(cif_dir: str) -> float:
-    """AD-65 Bug B (Task 12): fraction of nursing docs authored by the assigned nurse.
+    """Fraction of nursing docs authored by the assigned nurse.
 
     Walks `cif_dir/structural/patients/*.json` and, for every
     `ClinicalDocument` whose `loinc_code` is in `NURSING_LOINCS`
@@ -593,7 +593,7 @@ def _proof_explicit_population_respected() -> bool:
 
 
 def _proof_nursing_shift_3_per_day() -> dict[str, Any]:
-    """α-min-3: prove the daily_3shift dispatch fires with the 3-per-day cadence.
+    """Prove the daily_3shift dispatch fires with the 3-per-day cadence.
 
     Runs `document_enricher` on a synthetic LOS=3 completed inpatient
     encounter (dict record — production JSON-deserialized CIF path) and
@@ -656,8 +656,8 @@ def _proof_admission_care_plan() -> dict[str, Any]:
     Three synthetic encounters (JP inpatient, US inpatient, JP rehab_inpatient)
     run through document_enricher; a regression that widens countries_supported
     or encounter_types_supported would silently leak this legally-scoped
-    document into the wrong cohort (PR-90 class — same pattern as the α-min-1
-    Task 10 encounter_types_supported fix).
+    document into the wrong cohort (PR-90 class — same pattern as the first-phase
+    encounter_types_supported fix).
     """
     from datetime import datetime
     from types import SimpleNamespace
@@ -856,7 +856,7 @@ def _build_document_proof() -> dict[str, Any]:
         "language": "en",
         "format_type": "free_text",
         "content_type": "text/plain",
-        # AD-65 Task 4: content lives in the narrative subtree (merged in by
+        # content lives in the narrative subtree (merged in by
         # CIFReader in production); the proof supplies it directly so the
         # builder is exercised on a "narrative already generated" stub, same
         # as what CIFReader hands to builders after a NarrativePass has run.
@@ -886,7 +886,7 @@ def _build_document_proof() -> dict[str, Any]:
         "language": "en",
         "format_type": "composition",
         "content_type": "text/plain",
-        # AD-65 Task 4: sections live in the narrative subtree (see free_text_doc
+        # sections live in the narrative subtree (see free_text_doc
         # comment above for the CIFReader-parity rationale).
         "narrative": {
             "text": "",
@@ -932,7 +932,7 @@ def _build_document_proof() -> dict[str, Any]:
         "practitioner_id": "dr-proof",
     }
 
-    # Synthetic encounter for CareTeam proof (α-min-2 Task 13).
+    # Synthetic encounter for CareTeam proof.
     # nurse_id is non-empty so _bb_care_teams emits participant[1] (nurse slot).
     proof_encounter = {
         "encounter_id": "enc-ct-proof",
@@ -1007,7 +1007,7 @@ def _build_document_proof() -> dict[str, Any]:
     ci = ci_out[0]
     ct = ct_out[0]
 
-    # α-min-2: encounter-type dispatch proof via specs_for_encounter_type.
+    # encounter-type dispatch proof via specs_for_encounter_type.
     outpatient_type_keys = {s.type_key for s in specs_for_encounter_type("outpatient")}
     emergency_type_keys = {s.type_key for s in specs_for_encounter_type("emergency")}
     inpatient_type_keys = {s.type_key for s in specs_for_encounter_type("inpatient")}
@@ -1017,7 +1017,7 @@ def _build_document_proof() -> dict[str, Any]:
         "nursing_discharge_summary",
     }
 
-    # α-min-3: nursing 3-shift cadence proof (synthetic LOS=3 → 9 stubs).
+    # nursing 3-shift cadence proof (synthetic LOS=3 → 9 stubs).
     _shift_proof = _proof_nursing_shift_3_per_day()
 
     # chain 2: admission_care_plan JP-only / inpatient+icu gate proof.
@@ -1121,7 +1121,7 @@ def _build_document_proof() -> dict[str, Any]:
                 ci["id"].startswith(CLINICAL_IMPRESSION_ID_PREFIX),
                 True,
             ),
-            # === α-min-2 additions (Task 13) — 7 new checks; total = 24 ===
+            # === additions — 7 new checks; total = 24 ===
             # --- 1 canonical constant: CARE_TEAM_ID_PREFIX ---
             (
                 "CARE_TEAM_ID_PREFIX",
@@ -1171,13 +1171,13 @@ def _build_document_proof() -> dict[str, Any]:
                 _nursing_type_keys.issubset(inpatient_type_keys),
                 True,
             ),
-            # === AD-65 Bug A addition (Task 11) — 1 new check; total = 25 ===
+            # === addition — 1 new check; total = 25 ===
             (
                 "us_admission_hp_zero_ja_chars",
                 _proof_us_hp_ja_chars(),
                 0,
             ),
-            # === AD-65 Bug B addition (Task 12) — 1 new check; total = 26 ===
+            # === addition — 1 new check; total = 26 ===
             (
                 "nursing_doc_author_is_nurse_ratio",
                 _proof_nursing_author_ratio(),
@@ -1218,7 +1218,7 @@ def _build_document_proof() -> dict[str, Any]:
                 _proof_nursing_author_fallback_fires_on_missing_nurse(),
                 True,
             ),
-            # === α-min-3 nursing 3-shift cadence (+3, total = 37) ===
+            # === nursing 3-shift cadence (+3, total = 37) ===
             (
                 "nursing_shift_note_3_per_day_count",
                 _shift_proof["count"],
@@ -1309,12 +1309,12 @@ register_audit_module(
             "composition_id_prefix": (COMPOSITION_ID_PREFIX,),
             "allergy_id_prefix": (ALLERGY_ID_PREFIX,),
             "clinical_impression_id_prefix": (CLINICAL_IMPRESSION_ID_PREFIX,),
-            # α-min-2 addition (Task 13)
+            # addition
             "care_team_id_prefix": (CARE_TEAM_ID_PREFIX,),
         },
         lift_firing_proof=_build_document_proof,
         clinical_acceptance={
-            # α-min-1 (5 keys)
+            # (5 keys)
             "h_and_p_per_inpatient_encounter": "== 1",
             "progress_note_per_day_per_inpatient": ">= 0.8",
             "discharge_summary_per_completed_inpatient": "== 1",
@@ -1322,11 +1322,11 @@ register_audit_module(
             "allergy_per_patient_distribution": (
                 "matches allergens.yaml prevalence ±0.05 (overall 15% ±0.05 baseline-calibrated Task 2)"
             ),
-            # α-min-2 additions (8 keys, Task 13 per spec §9.3)
+            # additions (8 keys, per spec §9.3)
             "care_team_per_encounter": "== 1",
             "triage_data_per_ed_encounter": "== 1",
             "admission_nursing_assessment_per_inpatient_encounter": "== 1",
-            # α-min-3: daily_3shift cadence = 3 notes/day (night/day/evening);
+            # daily_3shift cadence = 3 notes/day (night/day/evening);
             # 0.8 tolerance factor retained from the 1/day era → 3 × 0.8 = 2.4.
             "nursing_shift_note_per_day_per_inpatient": ">= 2.4",
             "nursing_discharge_summary_per_completed_inpatient": "== 1",

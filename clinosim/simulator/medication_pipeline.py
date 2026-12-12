@@ -1202,7 +1202,7 @@ def apply_drug_safety_gate_to_orders(
 
         # Issue #1066: home-medication continuation orders re-emit drugs already
         # in ``patient.current_medications``. The activator has already made
-        # the chronic-pair decision (Task 8); re-gating a home-med continuation
+        # the chronic-pair decision; re-gating a home-med continuation
         # against its own siblings would spuriously skip legitimate chronic
         # co-therapy (e.g. Apixaban continuation getting flagged against a
         # sibling Aspirin that itself sits in current_medications from a

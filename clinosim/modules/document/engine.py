@@ -16,13 +16,13 @@ Architecture:
   record.extensions["clinical_impressions"] (list[ClinicalImpressionRecord])
 - Locale gating via specs_for_country(country) — only applicable specs emitted
 - Encounter-type gating via specs_for_encounter_type(enc_type) — per-spec allowlist
-  (DocumentTypeSpec.encounter_types_supported); α-min-1 specs declare [inpatient,
-  icu, rehab_inpatient]; α-min-2 outpatient/ED specs declare their own allowlists
+  (DocumentTypeSpec.encounter_types_supported); the inpatient document specs declare [inpatient,
+  icu, rehab_inpatient]; outpatient/ED specs declare their own allowlists
 - All field reads via _o() for dict/dataclass dual access (silent-no-op defense)
 - DOC_REFERENCE_ID_PREFIX + CLINICAL_IMPRESSION_ID_PREFIX from __init__.py
-  are the writer-owned canonical constants (reader Task 9 imports from here)
+  are the writer-owned canonical constants (readers import from here)
 
-Supported generation_frequency values (α-min-2, extended in α-min-3):
+Supported generation_frequency values:
   admission_once  → 1 document at day 0 (inpatient H&P, nursing assessment)
   admission_once_if_rehab_sessions → 1 document at the first RehabSession's
                     date, only if the encounter has ≥1 RehabSession record
@@ -32,7 +32,7 @@ Supported generation_frequency values (α-min-2, extended in α-min-3):
                     08:00-16:00 / evening 16:00-24:00 shifts, each authored at
                     the END of its shift (period = the shift; a shift running
                     past discharge ends there; Issue #3395) (nursing shift
-                    note, α-min-3); mirrors
+                    note); mirrors
                     `daily` skip rules (LOS=1 skip, AD-32 in-progress proxy)
   discharge_once  → 1 document at final day, skipped if in-progress (AD-32)
   encounter_once  → 1 document at day 0 for outpatient/ED encounters
@@ -91,7 +91,7 @@ from clinosim.types.document import DocumentType
 
 logger = logging.getLogger(__name__)
 
-# AD-65 Bug B: nursing-authored document types (LOINC codes) — DERIVED FROM
+# nursing-authored document types (LOINC codes) — DERIVED FROM
 # document_type_specs.yaml (F-7 adv-1 fix). Pre-fix this was a hardcoded
 # frozenset of the three nursing LOINC codes that duplicated the YAML
 # values, so a future LOINC swap in the YAML would silently leave the
@@ -171,7 +171,7 @@ def _effective_outpatient_loinc(spec_loinc: str, encounter: Any) -> str:
     return spec_loinc
 
 
-# α-min-3: acute-care nursing 3-shift schedule for `daily_3shift` specs.
+# acute-care nursing 3-shift schedule for `daily_3shift` specs.
 # Writer-owned canonical constant (single edit point — sibling to
 # DOC_REFERENCE_ID_PREFIX ownership). Neutral shift keys are stored in
 # structural CIF (`ClinicalDocument.shift`); localized labels (JP 深夜/日勤/
@@ -189,7 +189,7 @@ SHIFT_HOURS = 8  # length of each shift in SHIFT_SCHEDULE (Issue #2651: MAR wind
 
 
 def _pick_document_author(spec: Any, encounter: Any) -> str:
-    """AD-65 Bug B fix: author dispatch by document type.
+    """fix: author dispatch by document type.
 
     clinical-integrity review found 23,279 nursing docs (LOINC
     34746-8 / 78390-2 / 34745-0) had ``author_practitioner_id`` set to the
@@ -410,7 +410,7 @@ def _plan_daily(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
 
 
 def _plan_daily_3shift(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
-    # α-min-3: 3 nursing notes per LOS day (night 00:00 / day 08:00 / evening
+    # 3 nursing notes per LOS day (night 00:00 / day 08:00 / evening
     # 16:00); skipped for LOS=1 same-day encounters (spec §7). In-progress
     # encounters (AD-32) use the same los_days proxy as `daily`.
     # Issue #3395: a shift note is written at the END of its shift, so its
@@ -695,7 +695,7 @@ def _clinical_impression_records(
     # C4-11: richer template description.
     # Pre-fix was a 25-char stub ("Day N clinical assessment").
     # Now includes disease id + severity + phase hint. Purely
-    # template-driven (deterministic, no LLM) — β-JP-1 is a
+    # template-driven (deterministic, no LLM) — the LLM pass is a
     # DocumentReference/Composition narrative pass and does not
     # touch ClinicalImpression.description.
     _disease_id = _o(encounter, "disease_id", "") or ""
@@ -709,7 +709,7 @@ def _clinical_impression_records(
         # (encounter still open; prior days remain "completed").
         last_day_of_in_progress = is_in_progress and (day == last_day)
         # Phase hint (deterministic by day-index vs LOS) and the LOINC
-        # visit-type code per phase (session-88j P1-12).
+        # visit-type code per phase.
         if los_days <= 2:
             _phase_key, _doc_type = "brief_admission", "admission_hp"
         elif day == 0:
@@ -779,7 +779,7 @@ def document_enricher(ctx: Any) -> None:
       - admission_once specs  → 1 document at day 0
       - daily specs           → 1 document per LOS day (skipped for LOS=1; spec §7)
       - daily_3shift specs    → 3 documents per LOS day (night/day/evening;
-                                same LOS=1 skip; α-min-3)
+                                same LOS=1 skip)
       - discharge_once specs  → 1 document at day LOS-1, skipped if in-progress (AD-32)
       - encounter_once specs  → 1 document at day 0 (outpatient / ED single-visit)
       - ClinicalImpressionRecord → 1 per LOS day (inpatient/icu/rehab_inpatient only; spec §3.3)

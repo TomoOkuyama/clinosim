@@ -103,7 +103,7 @@ class Encounter:
     # still unsafe for home.
     discharge_facility_by_record: bool = False
     priority: str = ""  # "EM" (emergency) | "UR" (urgent) | "R" (routine)
-    # Tier 1 #3 additions
+    # additions
     primary_nurse_id: str = ""  # Set by nursing_enricher (inpatient only).
     # The ED nurse who charted the triage vitals (ED visits only; Issue #3703):
     # the author of the ED triage note.
@@ -115,7 +115,7 @@ class Encounter:
     # ED physician) and for every other stay.
     ed_physician_id: str = ""
     triage_data: TriageData | None = None  # Set by triage_enricher (ED visits and via-ED admissions).
-    # AD-65 Bug C fix: severity sampled in emergency.py ("mild"/"moderate"/"severe"),
+    # Severity sampled in emergency.py ("mild"/"moderate"/"severe"),
     # consumed by triage_enricher.pick_triage_level(). Previously sampled but never
     # stored on Encounter -> triage_enricher always defaulted to "moderate" -> no
     # L1/L5 triage levels ever emitted (see clinosim/simulator/emergency.py:82-87).
@@ -343,7 +343,7 @@ class Order:
     imaging_modality: str = ""  # DCM code(CR/CT/MR/US/NM/...)
     imaging_body_site_code: str = ""  # SNOMED body structure
     imaging_views: list[str] = field(default_factory=list)
-    imaging_spec_meta: dict[str, Any] = field(default_factory=dict)  # abnormal_rate_by_severity etc. (Task 4)
+    imaging_spec_meta: dict[str, Any] = field(default_factory=dict)  # abnormal_rate_by_severity etc.
     # Issue #349 Phase 2: medication_intent carries "empirical" or "narrowed"
     # for antibiotic regimens. Empty for non-antibiotic orders.
     medication_intent: str = ""  # "empirical" | "narrowed" (antibiotic regimens only)

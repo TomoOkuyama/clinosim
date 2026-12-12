@@ -19,7 +19,7 @@ def _country_from_cif_metadata(cif_dir: str) -> str | None:
     CIF carries ``"country": "JP"``. Reading it here lets the narrate CLI
     default to the CIF's actual country instead of the ``--country US``
     static default (which silently produced EN narratives from JP CIFs
-    for callers who forgot the flag — session 97 verify surfaced 34,908
+    for callers who forgot the flag — a verification run surfaced 34,908
     such long EN sections on a p=10000 JP sim before this fix).
     """
     meta_path = os.path.join(cif_dir, "metadata.json")
@@ -99,7 +99,7 @@ def _resolve_narrate_country(args: Any) -> str:
 
 
 def _build_llm_service_for_narrate(provider: str, llm_config: str | None) -> Any:
-    """Construct the LLMService behind ``narrate --provider <llm>`` (N-chain).
+    """Construct the LLMService behind ``narrate --provider <llm>``.
 
     Resolution order: explicit ``--llm-config PATH`` wins; otherwise
     bedrock → ``config/llm_service.bedrock.yaml``, ollama →
@@ -197,7 +197,7 @@ def _run_narrate(args: Any) -> None:
         )
 
     manifest = pass_impl.run()
-    # M-3 (N-chain adv-1): tri-state --set-current. None (no flag) resolves to
+    # M-3: tri-state --set-current. None (no flag) resolves to
     # True only for the template provider — an LLM/mock trial must not
     # silently repoint current_version.txt (export-fhir defaults to "current",
     # so a repointed trial would leak mock narratives into production
@@ -228,7 +228,7 @@ def _run_narrate(args: Any) -> None:
 
 
 def _run_check_narratives(args: Any) -> None:
-    """β-JP-1 chain 1b T2: semantic check CLI over one narrative version.
+    """semantic check CLI over one narrative version.
 
     Expectations resolution: explicit ``--expectations PATH`` wins; else
     ``--profile <name>`` resolves ``<fixtures>/<name>.llm-expectations.yaml``
@@ -326,7 +326,7 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
     )
     nr.add_argument("--tasks", default=None, help="Comma-separated LLMTaskType filter (default: all)")
     # `--country` for narrate is auto-detected from cif/metadata.json in
-    # _resolve_narrate_country (session 97 fix — a JP-generated CIF used
+    # _resolve_narrate_country (fix — a JP-generated CIF used
     # to silently render EN narratives when this flag was omitted). The
     # sentinel default "" lets the resolver distinguish "not passed" from
     # "explicitly passed" (an explicit --country US on a JP CIF fails
@@ -390,7 +390,7 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
 def register_check_narratives(sub: argparse._SubParsersAction) -> None:
     """Add the `check-narratives` command (semantic check of a narrative version) and its options to the command-line
     parser."""
-    # === check-narratives: β-JP-1 chain 1b T2 semantic check ===
+    # === check-narratives: semantic check ===
     cn = sub.add_parser(
         "check-narratives",
         help=(

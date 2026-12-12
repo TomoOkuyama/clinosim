@@ -104,7 +104,7 @@ class ForcedScenario(BaseModel):
     # Issue #3392: a co-disease makes the admission a mixed one (condition_type "mixed").
     secondary_disease_id: str | None = None
 
-    # PR3b-1 Task 7b: deterministically force one HAI event per matching device.
+    # Deterministically force one HAI event per matching device.
     # Shape: {"hai_type": "cauti", "onset_offset_days": 3,
     #         "organism_snomed": "112283007"}. None = use stochastic Poisson sampling.
     # hai_type must be in HAI_TYPES (validated by enrich_hai at consume time).
@@ -124,13 +124,13 @@ class ForcedScenario(BaseModel):
     force_alive_through_day: int | None = Field(default=None, ge=1)
 
 
-# --- AD-66 α-min-2c: Canonical Patient Profile fixture library ---
+# --- Canonical Patient Profile fixture library ---
 
 PATIENT_PROFILE_DIR: Path = Path(__file__).parent.parent.parent / "tests" / "fixtures" / "patient_profiles"
 
 
 class PatientProfile(BaseModel):
-    """Canonical patient scenario fixture for narrative regression testing (α-min-2c, AD-66).
+    """Canonical patient scenario fixture for narrative regression testing.
 
     Loaded from tests/fixtures/patient_profiles/<name>.yaml. Transformed to
     ForcedScenario at CLI dispatch via .to_forced_scenario(). extends

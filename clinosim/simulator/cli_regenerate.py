@@ -77,7 +77,7 @@ def write_variant_goldens(variant_dir: Path, documents: dict[str, dict]) -> tupl
 
 
 def _run_regenerate_goldens(args: Any) -> None:
-    """AD-66 α-min-2c T3: regenerate narrative goldens for canonical profiles.
+    """Regenerate narrative goldens for canonical profiles.
 
     For each target profile: run test-disease pipeline into a tmpdir, walk
     cif/narratives/<version>/documents/**/*.json, write the merged dict to
@@ -86,7 +86,7 @@ def _run_regenerate_goldens(args: Any) -> None:
     file). Emits stderr note prompting user to `git diff + commit if
     intentional`.
 
-    β-JP-1 chain 1b T1: ``--provider mock|bedrock|ollama`` inserts a
+    ``--provider mock|bedrock|ollama`` inserts a
     ``narrate --provider`` subprocess step on top of the structural CIF and
     writes the ``llm-<tag>`` variant directory instead of ``template``.
     ``<tag>`` defaults to the provider name; override
@@ -231,7 +231,7 @@ def _run_regenerate_goldens(args: Any) -> None:
 def register(sub: argparse._SubParsersAction) -> None:
     """Add the `regenerate-goldens` command (rebuild the reference narratives of the canonical patient profiles) and its
     options to the command-line parser."""
-    # === regenerate-goldens: AD-66 α-min-2c golden narrative bootstrap ===
+    # === regenerate-goldens: golden narrative bootstrap ===
     rg = sub.add_parser(
         "regenerate-goldens",
         help="Regenerate narrative goldens for canonical patient profiles (AD-66)",
@@ -247,7 +247,7 @@ def register(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Regenerate goldens for all profiles in the fixtures dir",
     )
-    # β-JP-1 chain 1b T1: LLM parallel goldens. template (default) writes
+    # LLM parallel goldens. template (default) writes
     # <name>/template/; LLM providers write <name>/llm-<tag>/ via a
     # `narrate --provider` subprocess step (one file per document, Issue #3982).
     rg.add_argument(

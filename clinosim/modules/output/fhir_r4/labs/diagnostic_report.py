@@ -11,7 +11,7 @@ read, no Observation-resource mutation. The bundle builder appends new
 ``dr-{panel}-{enc}-{seq}`` DRs after the existing microbiology ``dr-mb-*``
 DRs.
 
-Also emits radiology DiagnosticReports (Tier 1 #2 PR1) for ImagingStudy
+Also emits radiology DiagnosticReports for ImagingStudy
 records that carry a RadiologyReport. Radiology DRs use SNOMED 394914008
 + HL7 v2-0074 RAD dual coding (AD-46). text.div narrative carries
 findings_text + impression_text (FHIR Radiology IG standard). conclusion
@@ -90,7 +90,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import localize_fixed_labe
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 from clinosim.types.encounter import OrderType
 
-# === Radiology DR constants (Tier 1 #2 PR1) ===
+# === Radiology DR constants ===
 # RADIOLOGY_REPORT_ID_PREFIX is canonical in imaging/engine.py; this alias
 # provides a stable import path for consumers of _fhir_diagnostic_report.
 # The CIF-side `report.report_id` retains the pre-#854 shape
@@ -267,7 +267,7 @@ def group_lab_orders(
     # Issue #821 (N-7): track the max (latest) full timestamp per bucket
     # so DR.effectiveDateTime can carry time precision (was date-only bucket).
     #
-    # Session-98 F11: prefer the parent Order.ordered_datetime (a close
+    # F11: prefer the parent Order.ordered_datetime (a close
     # proxy for sample-collection time) over result_datetime. `effective`
     # on a DiagnosticReport is the clinically-relevant time (collection
     # window end), not the result-availability time — the latter belongs
@@ -505,7 +505,7 @@ def _build_lab_panel_conclusion(
 ) -> tuple[str, bool]:
     """Compose a fact-only ``DiagnosticReport.conclusion`` for a lab panel.
 
-    P1-10 (session-88j META #774 follow-up): PR #791 removed the static
+    P1-10 (META #774 follow-up): PR #791 removed the static
     template sentence ("XX パネル(N項目):個別検査値および解釈は関連
     Observation を参照。") because it added zero clinical information and
     read as an assertion the report never made. The follow-up requirement
@@ -750,7 +750,7 @@ def _lab_report_resource(
     # sentence ("XX パネル(N項目):個別検査値および解釈は関連 Observation を
     # 参照。") on every lab DR — no clinical value, silently asserting a
     # summary the report never made.
-    # P1-10 (session-88j META #774 follow-up): compose ``conclusion`` from
+    # P1-10 (META #774 follow-up): compose ``conclusion`` from
     # the contributing Observations' values + flags. Fact-only aggregation
     # (no interpretation, no counsel — audit paper §4.4 A9) so list-view
     # consumers can identify + triage the report without walking
@@ -1045,7 +1045,7 @@ def build_lab_panel_reports(ctx) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Polymorphic bundle builder entry point (Tier 1 #2 PR1)
+# Polymorphic bundle builder entry point
 # ---------------------------------------------------------------------------
 
 
@@ -1380,7 +1380,7 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
     # ignored negation — "急性期異常所見を認めず" ("no acute abnormal
     # findings") matched both "異常" and "認め" and read as Abnormal
     # even though the impression explicitly excludes abnormality.
-    # Result: 2,857 imaging DR in the JP p=10000 s500 sample carried a
+    # Result: 2,857 imaging DR in the JP sample of 10,000 patients carried a
     # 263654008 verdict while impression text stated the opposite.
     # Fix: check normal-phrasing patterns FIRST — any radiologist
     # negation phrase (認めず / 認めない / no acute / negative /

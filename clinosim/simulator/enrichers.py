@@ -115,7 +115,7 @@ def register_builtin_enrichers() -> None:
         return
     _BUILTINS_REGISTERED = True
 
-    # Patient allergy sampling (Tier 1 #3 α-min-1, AD-55 Base). Always-on.
+    # Patient allergy sampling (AD-55 Base). Always-on.
     # 15% patient-level overall gate + category-weighted single allergy.
     # POST_POPULATION order=10 so allergies are available to all downstream
     # enrichers and simulation stages.
@@ -132,7 +132,7 @@ def register_builtin_enrichers() -> None:
     )
 
     # Resident identifier & insurance numbering (AD-54 + Issue #1107).
-    # JP: opt-out via ``--no-jp-insurance`` (session 103: US also enrolls
+    # JP: opt-out via ``--no-jp-insurance`` (US also enrolls
     # now, so the gate is country-aware — JP respects its opt-out flag,
     # US is always on). ``assign_identities`` internally no-ops when
     # ``load_identity_config(country)`` returns empty, so future locales
@@ -386,7 +386,7 @@ def register_builtin_enrichers() -> None:
         )
     )
 
-    # Imaging study enricher (Tier 1 #2, AD-55 always-on Module). Consumes
+    # Imaging study enricher (AD-55 always-on Module). Consumes
     # Order(IMAGING) from record.orders; skips CANCELLED. Writes
     # extensions["imaging"] = list[ImagingStudyRecord]. Order 90 ensures
     # it runs after antibiotic (85) — imaging is independent of HAI cascade
@@ -404,7 +404,7 @@ def register_builtin_enrichers() -> None:
         )
     )
 
-    # Triage enricher (Tier 1 #3 α-min-2, AD-55 always-on Base Module).
+    # Triage enricher (AD-55 always-on Base Module).
     # Populates EncounterRecord.triage_data on ED (emergency) encounters.
     # Country-gated: JP→JTAS, US→ESI. Per-encounter sub-seed via
     # derive_sub_seed(master, TRIAGE_SEED, encounter_id). Order 93 ensures
@@ -421,7 +421,7 @@ def register_builtin_enrichers() -> None:
         )
     )
 
-    # Nursing primary-nurse assignment (Tier 1 #3 α-min-2, AD-55 always-on Module).
+    # Nursing primary-nurse assignment (AD-55 always-on Module).
     # Sets EncounterRecord.primary_nurse_id for inpatient/icu/rehab_inpatient encounters
     # by sampling uniformly from ctx.roster nurses. Falls back to "" when roster is None.
     # Order 94 ensures it runs after triage (93) and before document (95).
@@ -525,7 +525,7 @@ def register_builtin_enrichers() -> None:
         )
     )
 
-    # Document module (Tier 1 #3 α-min-1, AD-55 always-on Module). Generates
+    # Document module (AD-55 always-on Module). Generates
     # ClinicalDocument stubs (Stage 1 template text) + ClinicalImpressionRecord
     # entries for each inpatient encounter. Locale-gated via specs_for_country().
     # Order 95 ensures it runs after imaging (90) — document enricher is

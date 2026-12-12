@@ -41,7 +41,7 @@ study). A MedicationAdministration carries its Encounter in ``context``
 (Issue #3866).
 
 **Why other documents stay type-routed:** an earlier draft routed documents by
-timestamp too. Testing against the p=200 s800 baseline showed CIF timestamps
+timestamp too. Testing against the 200-patient baseline showed CIF timestamps
 are unreliable proxies for the locus of a *document* — nursing intake notes
 are stamped at 08:00 (which happens to land in the ED window preceding an
 08:37 admission) but are clinically ward activity, not ED activity. So

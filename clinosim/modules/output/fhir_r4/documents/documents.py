@@ -7,22 +7,22 @@ DocumentReference.
 Extracted verbatim from ``fhir_r4_adapter``. Self-contained: imports only
 leaf data, shared helpers, and stdlib/first-party deps — never the adapter.
 
-Stage 1 (Task 10 / Task 15): _bb_document_references reads record.documents
-(populated by document_enricher POST_ENCOUNTER, Task 8) where
+Stage 1: _bb_document_references reads record.documents
+(populated by document_enricher POST_ENCOUNTER) where
 format_type='free_text'. This is the sole DocumentReference emit path; the
-legacy narrate-walk path was removed in Task 15 (narrate subcommand
+legacy narrate-walk path was removed (narrate subcommand
 deprecated, document_generator.py deleted).
 
-AD-65 Task 4: the flat ClinicalDocument.text field was removed in Task 1;
+the flat ClinicalDocument.text field was removed;
 content now lives at doc["narrative"]["text"], merged in by CIFReader
-(Task 4) before builders run. A stub whose narrative is still None (Stage 2
+ before builders run. A stub whose narrative is still None (Stage 2
 narrative pass hasn't run for this doc yet) is skipped with a warning
 rather than emitting an empty-attachment DocumentReference.
 
-α-min-1 FREE_TEXT doc types (Task 10 / Task 15):
+FREE_TEXT doc types:
   PROGRESS_NOTE (LOINC 11506-3)
 
-α-min-2 FREE_TEXT doc types (Task 12 — automatically dispatched via
+FREE_TEXT doc types (automatically dispatched via
 format_type string match; no engine code changes required):
   NURSING_SHIFT_NOTE (LOINC 34746-8)
   ED_TRIAGE_NOTE     (LOINC 54094-8)
@@ -30,7 +30,7 @@ format_type string match; no engine code changes required):
 COMPOSITION format docs (ADMISSION_HP, DISCHARGE_SUMMARY, ADMISSION_NURSING_
 ASSESSMENT, NURSING_DISCHARGE_SUMMARY, OUTPATIENT_SOAP, ED_NOTE) are handled
 by fhir_r4/documents/composition.py; this builder skips them. QUESTIONNAIRE_RESPONSE is
-infrastructure-stub (Task 7) and not yet emitted.
+infrastructure-stub and not yet emitted.
 """
 
 from __future__ import annotations
@@ -112,14 +112,14 @@ __all__ = [
 ]
 
 
-# === Stage 1 default: record.documents path (Task 10) ===
+# === Stage 1 default: record.documents path ===
 
 
 def _bb_document_references(ctx: BundleContext) -> list[dict[str, Any]]:
     """Bundle builder: emit DocumentReference for record.documents where format_type='free_text'.
 
     COMPOSITION format docs are handled by fhir_r4/documents/composition.py; this builder
-    skips them. QUESTIONNAIRE_RESPONSE is infrastructure-stub (Task 7) and
+    skips them. QUESTIONNAIRE_RESPONSE is infrastructure-stub and
     not yet emitted.
 
     Called by _BUNDLE_BUILDERS registry (fhir_r4_adapter.py) after ImagingStudy
@@ -285,7 +285,7 @@ def _build_dref_from_clinical_doc(
         ],
         "status": "current",
         # Stage 1 (template) output IS production; "preliminary" would imply draft.
-        # Stage 2 (LLM-augmented, β-JP-1) will re-evaluate this when llm_service is wired.
+        # Stage 2 (LLM-augmented) will re-evaluate this when llm_service is wired.
         "docStatus": "final",
         "type": {
             "coding": [
@@ -352,7 +352,7 @@ def _build_dref_from_clinical_doc(
         ],
     }
 
-    # session-88j P2-4: DocumentReference.description — first non-empty
+    # P2-4: DocumentReference.description — first non-empty
     # line of the narrative body (≤100 chars). Consumers list documents
     # by (type + date + description); with description=null they see only
     # type+date and cannot distinguish sibling documents of the same
