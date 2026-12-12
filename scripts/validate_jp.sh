@@ -279,6 +279,13 @@ while IFS=$'\t' read -r _kind _source _name; do
     fi
 done <<< "$PKG_LINES"
 
+# Extra validator flags of the country (-locale, -sct ...): the manifest holds them,
+# `clinosim terminology validator --args` prints them one per line.
+VALIDATOR_ARGS=()
+while IFS= read -r _flag; do
+    [ -n "$_flag" ] && VALIDATOR_ARGS+=("$_flag")
+done < <(clinosim terminology validator --country jp --args)
+
 # 各サンプルを検証(profile URL は JP FHIR IG の canonical URL を使用)
 # (a function rather than an associative array, so the script also runs
 # under the bash 3.2 that macOS ships)
@@ -337,6 +344,7 @@ for sample in "$SAMPLES"/*.json; do
     done
     if java -Duser.home="$VAL_HOME" -jar "$VALIDATOR_JAR" \
             -version 4.0.1 \
+            ${VALIDATOR_ARGS[@]+"${VALIDATOR_ARGS[@]}"} \
             ${SAMPLE_IG_ARGS[@]+"${SAMPLE_IG_ARGS[@]}"} \
             ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} \
             "$sample" >"$TMP/val_${filename}.log" 2>&1; then

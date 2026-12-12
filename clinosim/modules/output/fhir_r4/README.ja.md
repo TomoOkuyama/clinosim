@@ -143,6 +143,26 @@ Procedure, Practitioner)、
   — bundle-level pipeline (PR3、Issue #556 を fold): timestamp
   正規化、JP-CLINS profile URI、specimen 合成、strip pass。
 
+## 生成 narrative
+
+`post_process/narrative.py` は、`text` を持たない resource に 1 行の生成 narrative を
+書き出し時に付ける (`builder.py::write`。唯一のシリアライズ箇所なので builder 個別の
+修正は不要)。`text.status` は `generated`、`text.div` は XHTML 名前空間の `<div>` 内の
+エスケープ済み `<p>` 1 つで、resource type・名称または主コードの display・`subject`
+参照・日付 1 つ・status を並べる (例: `Observation; Heart rate; subject Patient/p1; 2026-03-01T10:00:00Z; status final`)。
+既存の `text` (CarePlan, Goal, 文書) は上書きしない。出力は決定的。FHIR の best-practice
+規則 dom-6 への対応である。
+
+判断 (5 軸): データ品質・モジュール責務の面で builder 個別でなく writer での単一汎用生成を選ぶ。
+臨床・時間整合は、resource が既に持つ項目を言い直すだけで何も創作しないため保たれる。
+統計はコホート不変。対象国は `reference_data/generated-narrative.yaml` で **US のみ**。
+文は英語で FHIR 要素名から作るため、日本語の EHR 文言が必要な JP は変更しない。
+JP の 108 resource サンプル (JP-CLINS 1.13.0 と JP-eCheckup 1.7.0 を読み込み、`-locale en-US`)
+で測ると、英語 narrative を付けると dom-6 警告 108 件が 0 になり、エラー 23 件は同一のままである。
+日本語の生成器ができるまで JP は対象外とする。
+US コホート
+(`-p 300 -s 300 --start 2026-01-01 --end 2026-06-30`) で NDJSON は 12.6 % 増 (48.7 MB から 54.9 MB)。
+
 ## ディレクトリ構造
 
 ```

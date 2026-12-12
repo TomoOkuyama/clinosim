@@ -162,3 +162,22 @@ def test_validator_command_without_a_fetch_names_the_fetch_command(world, tmp_pa
 def test_fetch_with_validation_includes_the_validator_jar(world, monkeypatch, capsys):
     _run(monkeypatch, "fetch", "--country", "jp", "--with-validation")
     assert "validator_cli#7.0.9" in capsys.readouterr().out
+
+
+def test_validator_args_come_from_the_manifest_for_us(monkeypatch, capsys):
+    """Every US validator run passes the English locale and the SNOMED CT US Edition (Issue #4836)."""
+    monkeypatch.setattr(sys, "argv", ["clinosim", "terminology", "validator", "--country", "us", "--args"])
+    main()
+    assert capsys.readouterr().out.split() == ["-locale", "en-US", "-sct", "us"]
+
+
+def test_validator_args_for_jp_set_the_english_locale(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["clinosim", "terminology", "validator", "--country", "jp", "--args"])
+    main()
+    assert capsys.readouterr().out.split() == ["-locale", "en-US"]
+
+
+def test_validator_args_are_empty_for_a_country_without_flags(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["clinosim", "terminology", "validator", "--country", "zz", "--args"])
+    main()
+    assert capsys.readouterr().out == ""

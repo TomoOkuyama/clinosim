@@ -180,6 +180,7 @@ clinosim/modules/output/fhir_r4/post_process/
   specimen.py                       companion Specimen 合成 (spec- prefix、blood / urine SNOMED)
   profile.py                        JP Core / JP-CLINS / US Core profile URI stacking + resource-type 判別子
   populate.py                       JP eCS + MHLW + MEDIS + UCUM populate pass (~1,300 LOC)
+  narrative.py                      text を持たない resource への生成 Resource.text (US。../builder.py write() から呼ぶ)
   strip.py                          禁止 referenceRange extension + English-only system 上の日本語 display を削除
 ```
 

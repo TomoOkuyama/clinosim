@@ -81,7 +81,8 @@ def register(sub: argparse._SubParsersAction) -> None:
         "validator",
         help="Where the FHIR validator jar is, and install the validation packages for it",
         description=(
-            "For --country: with --jar print the path of the fetched validator_cli.jar; with --home DIR copy the "
+            "For --country: with --jar print the path of the fetched validator_cli.jar; with --args print the "
+            "extra validator flags of the country, one per line (the manifest holds them); with --home DIR copy the "
             "fetched validation packages into DIR/.fhir/packages (where the validator looks, run it with "
             "-Duser.home=DIR) and print one tab-separated line per package: `ig` or `dependency`, the source "
             "id and <id>#<version>. A package is passed to the validator as `-ig <id>#<version>` when its line "
@@ -91,6 +92,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     va.add_argument("--country", required=True, help="Country of the validation (e.g. jp, us)")
     vg = va.add_mutually_exclusive_group(required=True)
     vg.add_argument("--jar", action="store_true", help="Print the path of validator_cli.jar")
+    vg.add_argument(
+        "--args",
+        action="store_true",
+        help="Print the extra validator flags of the country (e.g. -locale en-US -sct us), one per line",
+    )
     vg.add_argument("--home", default=None, help="Install the packages under HOME/.fhir/packages")
     va.add_argument(
         "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
@@ -248,6 +254,11 @@ def run_validator(args: Any, parser: argparse.ArgumentParser) -> None:
     manifest = load_sources()
     country = args.country.lower()
     fetched = [s for s in manifest.sources if s.handling == "fetched-package"]
+    if args.args:
+        for s in manifest.sources:
+            for flag in s.validator_args.get(country, []):
+                print(flag)
+        return
     if args.jar:
         for s in fetched:
             for pkg in s.packages:
