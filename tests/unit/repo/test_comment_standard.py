@@ -24,7 +24,7 @@ yh = cc.yaml_headers
 
 # The sizes of the allow-lists when the standard was introduced. They never rise.
 _YAML_MAX = 519
-_PYTHON_MAX = 553
+_PYTHON_MAX = 0
 
 _GOOD = """\
 # What it is: A list of things.

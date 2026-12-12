@@ -354,6 +354,8 @@ sources:
     edition: null
     registry:
       - {file: cdc-hsloc.yaml, version: null}
+    refresh_procedure: >-
+      Manual (no script: the codes are few and were looked up one by one). Look each code in cdc-hsloc.yaml up on tx.fhir.org (CodeSystem/$lookup, system https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html), correct the display by hand and record the lookup date in the file header.
     license: {name: not confirmed, note: The owner's page was not read; the code was looked up on tx.fhir.org.}
 
   - id: ihe-formatcode
@@ -364,6 +366,8 @@ sources:
     edition: null
     registry:
       - {file: ihe-formatcode.yaml, version: null}
+    refresh_procedure: >-
+      Manual (no script: the codes are few and were looked up one by one). Look each code in ihe-formatcode.yaml up on tx.fhir.org (CodeSystem/$lookup), correct the display by hand and record the lookup date in the file header.
     license: {name: not confirmed, note: The owner's page was not read; the code was looked up on tx.fhir.org.}
 
   - id: bcp47

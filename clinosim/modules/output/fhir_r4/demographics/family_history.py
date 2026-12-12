@@ -1,4 +1,7 @@
-"""FHIR FamilyMemberHistory builder (AD-55 Base, AD-56 builder registry)."""
+"""Build the FHIR FamilyMemberHistory resources: the illnesses recorded for the patient's relatives.
+
+It is registered in the builder registry like every other resource builder (decision AD-56).
+"""
 
 from __future__ import annotations
 

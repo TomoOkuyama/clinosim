@@ -1,4 +1,6 @@
-"""FHIR RelatedPerson builder for the patient's emergency contact (Issue #3182).
+"""Build the FHIR RelatedPerson resource for the patient's emergency contact.
+
+Added in Issue #3182.
 
 The emergency contact (CIF ``ContactInfo.emergency_contact_*``) is emitted as
 a ``RelatedPerson`` that references the patient, not as ``Patient.contact``:
