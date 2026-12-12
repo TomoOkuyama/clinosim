@@ -6,13 +6,13 @@ text, so a hit always means identical content. The cache lives for one process a
 
 Cache key = hash(disease + archetype + day + severity + demographics_bucket
 + lang + section + seed_hash). The ``seed_hash`` component (sha256 of the
-template seed text, N-chain adv-1 C-1) makes wrong-patient reuse structurally
+template seed text, review finding C-1) makes wrong-patient reuse structurally
 impossible: a cache hit implies an identical template seed, while genuinely
 identical seeds still enable cross-patient reuse.
 In-memory only; no eviction — flushed on process exit (session-lifetime cache).
 In-process LRU replay: same context inputs → identical hash → no LLM re-call.
 
-Two-layer cache design (N-chain, 2026-07-02):
+Two-layer cache design (2026-07-02):
 
 - ``NarrativeCache`` (THIS module) = layer 1: in-memory, clinical-context key.
   Enables cross-patient reuse — two patients in the same clinical bucket share
@@ -36,7 +36,7 @@ from clinosim.modules._shared import get_attr_or_key
 
 
 def template_seed_hash(template_text: str) -> str:
-    """Short deterministic hash of a template seed text (C-1, N-chain adv-1).
+    """Short deterministic hash of a template seed text (review finding C-1).
 
     Used as the ``seed_hash`` component of :func:`cache_key`. 16 hex chars of
     sha256 — collision-safe at cohort scale while keeping keys compact.
@@ -59,7 +59,7 @@ def cache_key(
     All inputs are serialized to JSON with sorted keys to guarantee
     byte-identical output regardless of dict-insertion order.
 
-    ``seed_hash`` (C-1, N-chain adv-1) is a hash of the template seed text
+    ``seed_hash`` (review finding C-1) is a hash of the template seed text
     supplied by ``_apply_template_seed_strategy`` (see
     :func:`template_seed_hash`). Including it makes a cache hit equivalent to
     "identical seed": two patients only share an entry when their template
@@ -87,7 +87,7 @@ def demographics_bucket(patient: Any) -> str:
 
     Formula: ``f"{age // 10}0s-{sex}"``. Example: age=55, sex="M" → "50s-M".
 
-    C-1 (N-chain adv-1): age/sex are read via ``get_attr_or_key`` (dict +
+    C-1: age/sex are read via ``get_attr_or_key`` (dict +
     dataclass dual access, repo rule) — the production ``NarrativePass``
     supplies ``ctx.patient`` as a JSON-deserialized dict, and plain
     ``getattr`` silently bucketed EVERY patient to "0s-U" (cache key collapse

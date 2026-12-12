@@ -5,19 +5,19 @@ Each file is checked when it is loaded (an empty top level, a missing key or an 
 silently producing no text).
 
 Provides loaders for disease-agnostic baseline + per-disease override
-reference data used by TemplateNarrativeGenerator (Task 6) and the
-document enricher (Task 8).
+reference data used by TemplateNarrativeGenerator and the
+document enricher.
 
-Pattern follows clinosim/modules/allergy/engine.py (Task 2 precedent)
-and clinosim/modules/document/narrative/registry.py (Task 3 precedent):
+Pattern follows clinosim/modules/allergy/engine.py (precedent)
+and clinosim/modules/document/narrative/registry.py (precedent):
 - @lru_cache(maxsize=1) loader singletons
 - a Pydantic model per file (silent-no-op defense): empty top-level,
   missing required keys, empty buckets and missing per-entry fields all
   fail loud, and the model runs BEFORE the data is returned
 
 File ownership:
-  Task 5 (this file): loaders + YAML models
-  Task 8: enricher engine (imports from this file)
+  (this file): loaders + YAML models
+  enricher engine (imports from this file)
 """
 
 from __future__ import annotations
@@ -236,7 +236,7 @@ def load_physical_exam_findings() -> dict[str, Any]:
     """Load physical_exam_findings.yaml + validate. Cached singleton.
 
     Returns the full top-level dict (with 'baseline' and 'findings' keys).
-    Task 6 TemplateNarrativeGenerator uses the 'baseline' section as
+    TemplateNarrativeGenerator uses the 'baseline' section as
     fallback and the 'findings' section for per-disease overrides.
     """
     return load_validated_yaml(_REF_DIR / "physical_exam_findings.yaml", PhysicalExamFindings)
@@ -420,7 +420,7 @@ def load_discharge_instructions() -> dict[str, Any]:
     """Load clinosim-discharge-instruction.yaml + validate. Cached singleton.
 
     Returns the full top-level dict (with 'baseline' and 'disease_specific' keys).
-    Task 6 TemplateNarrativeGenerator merges baseline + disease_specific entries,
+    TemplateNarrativeGenerator merges baseline + disease_specific entries,
     with disease_specific taking precedence for shared keys.
     """
     data: dict[str, Any] = load_reference_yaml(_REF_DIR / "clinosim-discharge-instruction.yaml")
@@ -870,7 +870,7 @@ def load_bedside_procedure_codes() -> dict[str, frozenset[str]]:
 
 
 # ─────────────────────────────────────────────────────────────────
-# clinosim-nursing-content.yaml (Session 104 Tier 2)
+# clinosim-nursing-content.yaml
 # ─────────────────────────────────────────────────────────────────
 
 _TextList = Annotated[list[_Text], Field(min_length=1)]
@@ -934,7 +934,7 @@ class _NursingCategoryEntry(_NursingContentEntry):
 
 
 class NursingContent(BaseModel):
-    """Shape of clinosim-nursing-content.yaml (session-104 Tier 2): at least
+    """Shape of clinosim-nursing-content.yaml: at least
     one of the ``acute_disease`` / ``chronic_icd10`` axes, each a non-empty
     mapping whose entries carry nursing diagnoses, care plan and patient
     education as non-empty ``ja`` and ``en`` string lists."""

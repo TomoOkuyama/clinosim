@@ -20,7 +20,7 @@ No-drop invariant: every populated CIF field maps to a FHIR target
   modality_code        -> ImagingStudy.modality[0] (DCM system)
   series[*]            -> ImagingStudy.series[*]
   endpoint_id          -> ImagingStudy.endpoint[Endpoint]
-  report               -> DiagnosticReport (Task 6 builder)
+  report               -> DiagnosticReport (radiology report builder)
 
 Canonical constant ownership:
 - IMAGING_STUDY_ID_PREFIX, ENDPOINT_ID_PREFIX: engine.py (writer-owner),

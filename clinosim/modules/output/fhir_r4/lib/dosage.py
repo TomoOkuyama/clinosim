@@ -158,7 +158,7 @@ _validate_route_maps()
 # Issue #848: `Dosage.patientInstruction` template families, keyed by
 # clinical administration route. Prior emit used a single oral-specific
 # template ("毎日1回、指示された時間帯に内服してください") for every route
-# — 33% of populated PI on the JP p=10000 s500 sample carried a
+# — 33% of populated PI on the JP sample of 10,000 patients carried a
 # non-oral route while asserting "内服" in the same resource (saline
 # 100% wrong at 838 records). Each entry below produces the correct
 # JA phrase for its route family; unknown routes yield None so
@@ -864,7 +864,7 @@ def build_dosage_instruction(
     return dosage if dosage else None
 
 
-# Promoted to clinosim/modules/_shared.py (β-JP-1 chain 1a adv-1 I-1) so the
+# Promoted to clinosim/modules/_shared.py (review finding I-1) so the
 # narrative renderer shares the same normalization; kept as an alias here for
 # the existing FHIR-builder import sites.
 strip_protocol_prefix = strip_protocol_prefix

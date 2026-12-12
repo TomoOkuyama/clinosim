@@ -58,7 +58,7 @@ hours 8-19."""
 
 
 def _run_test_encounter(args: Any) -> None:
-    """test-encounter dispatch (AD-65 Phase 4 / Task 17).
+    """test-encounter dispatch.
 
     -o omitted (default): original stdout debug print, unchanged.
     -o set: mini-generate (N patients of one encounter condition) through the full
@@ -127,7 +127,7 @@ def _run_test_encounter_generate(args: Any) -> None:
 
     Produces the same on-disk layout as `clinosim generate` (cif/structural,
     cif/narratives/template, fhir_r4/*.ndjson, csv/*) but scoped to one encounter
-    condition and a tiny cohort — the AD-65 Phase 4 dev facility for 10-second
+    condition and a tiny cohort — the dev facility for 10-second
     targeted verify.
     """
     from clinosim.locale.loader import load_demographics as _ld
@@ -169,7 +169,7 @@ def _run_test_encounter_generate(args: Any) -> None:
     # (triage_enricher + document_enricher). Without a config the ED-only
     # POST_ENCOUNTER gate in emergency.py:276 short-circuits, producing
     # zero triage_data and zero ED_NOTE / ED_TRIAGE_NOTE documents on the
-    # generated CIF — exactly the α-min-2 gap this dev facility exists to
+    # generated CIF — exactly the gap this dev facility exists to
     # catch, silently reintroduced.
     config = SimulatorConfig(
         random_seed=args.seed,
@@ -263,7 +263,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     te.add_argument("--country", default="US", help="Country code")
     te.add_argument("--age", type=int, default=None, help="Force patient age")
     te.add_argument("--sex", default=None, help="Force patient sex (M/F)")
-    # AD-65 Phase 4 (Task 17): mirrors test-disease pattern — when -o is set, run the
+    # mirrors test-disease pattern — when -o is set, run the
     # full 3-stage pipeline (structural CIF + template narrative + FHIR/CSV) for a tiny
     # encounter-specific cohort. When -o is omitted (default), original stdout debug
     # print is unchanged.

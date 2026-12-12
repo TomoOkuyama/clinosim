@@ -39,7 +39,7 @@ def _resolve_test_disease_defaults(args: Any) -> None:
 
 
 def _run_test_disease(args: Any) -> None:
-    """test-disease dispatch (AD-65 Phase 4 / Task 16).
+    """test-disease dispatch.
 
     -o omitted (default): original stdout debug print, unchanged.
     -o set: mini-generate (N patients of one disease) through the full 3-stage
@@ -104,9 +104,9 @@ def _run_test_disease_generate(args: Any) -> None:
 
     Produces the same on-disk layout as `clinosim generate` (cif/structural,
     cif/narratives/template, fhir_r4/*.ndjson, csv/*) but scoped to one disease and
-    a tiny cohort — the AD-65 Phase 4 dev facility for 10-second targeted verify.
+    a tiny cohort — the dev facility for 10-second targeted verify.
 
-    AD-66 α-min-2c: when --patient-profile is set, the profile YAML feeds
+    When --patient-profile is set, the profile YAML feeds
     ForcedScenario + SimulatorConfig; CLI args override profile fields with
     stderr WARN (Bug D lesson — explicit user input wins).
     """
@@ -240,7 +240,7 @@ def register(sub: argparse._SubParsersAction) -> None:
         default=None,
         help="Country code (US or JP; default: US, or profile country)",
     )
-    # AD-65 Phase 4 (Task 16): when -o is set, run the full 3-stage pipeline
+    # when -o is set, run the full 3-stage pipeline
     # (structural + narrative + FHIR/CSV) for a tiny disease-specific cohort — a
     # 10-second targeted verify without regenerating a full cohort. When -o is
     # omitted (default), the original stdout debug print is unchanged.

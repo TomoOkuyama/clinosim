@@ -8,16 +8,16 @@ empty Composition.
 Reads CIF record.documents where format_type='composition'. Emits one
 Composition resource per matching ClinicalDocument. Section structure is
 derived from doc["narrative"]["sections"] (dict[section_title, section_text])
-— the flat ClinicalDocument.sections field was removed in AD-65 Task 1; the
-narrative subtree is merged in by CIFReader (Task 4) before builders run.
+— the flat ClinicalDocument.sections field was removed when the two-layer CIF was introduced; the
+narrative subtree is merged in by CIFReader before builders run.
 A stub whose narrative is still None (Stage 2 narrative pass hasn't run for
 this doc yet) is skipped with a warning rather than emitting an empty
 Composition.
 
-α-min-1 COMPOSITION doc types (Task 9):
+COMPOSITION doc types:
   ADMISSION_HP (LOINC 34117-2), DISCHARGE_SUMMARY (LOINC 18842-5)
 
-α-min-2 COMPOSITION doc types (Task 12 — automatically dispatched via format_type
+COMPOSITION doc types (automatically dispatched via format_type
 string match; no engine code changes required):
   ADMISSION_NURSING_ASSESSMENT (LOINC 78390-2)
   NURSING_DISCHARGE_SUMMARY    (LOINC 34745-0)
@@ -25,12 +25,12 @@ string match; no engine code changes required):
   ED_NOTE                      (LOINC 34878-9)
 
 Section rendering (doc["narrative"]["sections"] dict → Composition.section[])
-is otherwise unchanged; TemplateNarrativeGenerator (Task 6 α-min-1 + Task 8
-α-min-2, invoked by TemplateNarrativePass Task 3) is the source of sections
+is otherwise unchanged; TemplateNarrativeGenerator (invoked by
+TemplateNarrativePass) is the source of sections
 dict content.
 
-JP section.title locale mapping is deferred to β-JP-1 per α-min-1 adv-1 Lens 3
-I-3 TODO (section titles remain as English snake_case keys).
+JP section.title locale mapping is deferred to the Japanese narrative work (review item I-3);
+section titles remain as English snake_case keys.
 
 No-drop invariant (CIF → FHIR):
   document_id         -> Composition.id (comp- prefix)
@@ -224,7 +224,7 @@ def _localize_practitioner_ids_in_text(text: str, roster_map: dict[str, dict], l
 
 
 # =============================================================================
-# Section catalog lookup (META #957 close-out session 97, 2026-09-02)
+# Section catalog lookup (2026-09-02)
 # =============================================================================
 #
 # Section slug metadata (title_ja / title_en / LOINC) previously lived in
@@ -556,7 +556,7 @@ def _bb_compositions(ctx: BundleContext) -> list[dict[str, Any]]:
     # `diagnosesOnDischargeSection.entry` slice resolves to the correct
     # Condition. For chronic-primary encounters that resolves to
     # `cond-chronic-{patient}-{ICD code}` (the encounter-specific
-    # `cond-{enc}-primary` is no longer emitted — session 88j Condition
+    # `cond-{enc}-primary` is no longer emitted — Condition
     # dedup).
     from clinosim.modules.output.fhir_r4.conditions.primary_ref import primary_condition_ref
 
@@ -855,7 +855,7 @@ def _build_composition_generic(
         # this branch should never fire in production. Placeholder surfaces
         # failures via reference integrity audit (dangling Practitioner/UNKNOWN)
         # rather than silently emitting [] (non-conformant) or hiding the bug.
-        # TODO(Task 10/15): document enricher must always populate author_practitioner_id.
+        # TODO: document enricher must always populate author_practitioner_id.
         "author": [{"reference": f"Practitioner/{author_id}"}]
         if author_id
         else [{"reference": "Practitioner/UNKNOWN"}],  # noqa: E501
@@ -930,7 +930,7 @@ def _build_composition_generic(
         loinc_section = _loinc_for_section(section_title)
         if loinc_section:
             _loinc_disp = registry_display("loinc", loinc_section, _doc_lang) or section_title
-            # p=500 review finding (session 89): LOINC is on the
+            # p=500 review finding: LOINC is on the
             # English-only-CS list, so `_strip_japanese_display_on_english_only_systems`
             # post-processes `coding.display` away when it contains JP
             # characters. Without a sibling `text`, JP consumers lose the
@@ -1040,7 +1040,7 @@ _JPFHIR_DOC_SECTION_SYSTEM = get_system_uri("jpfhir-doc-section")
 # medicationOnDischargeSection, instructionOnDischargeSection) is present.
 #
 # Section-key names are the narrative-sections dict keys that
-# `TemplateNarrativeGenerator` (Task 6 α-min-1 / Task 8 α-min-2) emits into
+# `TemplateNarrativeGenerator` emits into
 # `doc["narrative"]["sections"]`. When a discharge section key is absent
 # on a specific ClinicalDocument (older narrative pass version), the builder
 # emits the slice with an empty div — the slice is present with min=1 which

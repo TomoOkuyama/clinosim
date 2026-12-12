@@ -185,7 +185,7 @@ LAB_CATEGORY_V2_0074 = "LAB"
 NON_ORDER_DRIVEN_LAB_OBS_ID_PREFIXES: tuple[str, ...] = (
     # Microbiology: culture + susceptibility observations are emitted from
     # ``modules/output/fhir_r4/labs/microbiology.py`` without a paired
-    # ServiceRequest — microbiology SR support is Tier 2 backlog.
+    # ServiceRequest — microbiology SR support is backlog.
     "mb-org-",
     "mb-sus-",
     # Blood-type (ABO / RhD): patient-lifetime demographic facts emitted
@@ -196,7 +196,7 @@ NON_ORDER_DRIVEN_LAB_OBS_ID_PREFIXES: tuple[str, ...] = (
     "blood-abo-",
     "blood-rh-",
 )
-# === Imaging category constants (Tier 1 #2 PR1) ===
+# === Imaging category constants ===
 # SNOMED CT 363679005 "Imaging" — owner: this file (builder that emits imaging SRs).
 IMAGING_CATEGORY_SNOMED: str = snomed_for("order_category", "imaging") or ""
 # HL7 v2-0074 "Radiology" — owner: this file.
@@ -319,7 +319,7 @@ def _clamp_authored_to_earliest_report(authored_naive: str, earliest_dr_issued: 
     - ``SR.authoredOn`` comes from the real ``Order.ordered_datetime`` (mid-day
       timestamp for most acute orders), so for any lab SR whose order was
       placed after 00:00 on the result day, ``authoredOn > DR.issued`` —
-      2,592 records in JP p=1000 s500.
+      2,592 records in a JP sample of 1,000 patients.
 
     Fixing at the DR-issued source (assigning a real report-signing time)
     would drift the CIF and cascade the RNG (MINOR-bump per
@@ -574,7 +574,7 @@ def order_to_sr_id(
 def _bb_service_requests(ctx: BundleContext) -> list[dict[str, Any]]:
     """Builder entry point — emit ServiceRequest resources for LAB + IMAGING orders.
 
-    Polymorphic dispatch (Tier 1 #2 PR1):
+    Polymorphic dispatch:
     - LAB orders  → panel-aware grouping (existing PR1 path, unchanged).
     - IMAGING orders → 1 Order = 1 SR (multi-series handled by ImagingStudy).
 

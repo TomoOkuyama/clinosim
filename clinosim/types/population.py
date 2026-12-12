@@ -159,10 +159,10 @@ class PersonRecord:
     # Resident identifier & insurance enrollment (AD-54); populated by a separate
     # post-generation pass (clinosim.modules.identity.assign_identities).
     identity: IdentityTimeline | None = None
-    # Allergy history (Tier 1 #3 α-min-1); populated by allergy enricher
+    # Allergy history; populated by allergy enricher
     # (POST_POPULATION). activator.py reads this instead of generating its own.
     # None = enricher hasn't run; [] = enricher ran, patient has no allergy.
-    # Task 15 will make the enricher the sole source and remove the activator block.
+    # will make the enricher the sole source and remove the activator block.
     allergies: list[Allergy] | None = None
     # Atopic-march inheritance multiplier (Issue #1581 Phase C.2). Scales
     # the annual Bernoulli rate for new-allergy emergence in

@@ -232,7 +232,7 @@ class LabCodeCandidate:
       ``LabSliceInfo.fixed_display`` (SD Fixed value, e.g. ``K``,
       ``WBC``, ``血液型-ABO``). ``designation_ja`` MUST NOT be used
       here — the slice discriminator is ``value:display``, and any
-      non-Fixed display silently mis-matches → Tier 2 silent
+      non-Fixed display silently mis-matches → silent
       non-compliance (workspace:5 Gate 2 measurement).
     - **LocalCode slice ``coding.display``** MAY use ``designation_ja``
       after PR 3 whitespace sanitize.

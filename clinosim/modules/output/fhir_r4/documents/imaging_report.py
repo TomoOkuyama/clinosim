@@ -132,7 +132,7 @@ def _build_imaging_report_composition(
     impression = localized_field(report, "impression_text", lang)
 
     sections: list[dict[str, Any]] = []
-    # p=500 review finding (session 89): LOINC is on the English-only-CS
+    # p=500 review finding: LOINC is on the English-only-CS
     # list, so `_strip_japanese_display_on_english_only_systems` strips
     # `coding.display` when JP. Populate `.text` on the CodeableConcept
     # so the dual-slot pattern (coding.display=EN-canonical-or-stripped

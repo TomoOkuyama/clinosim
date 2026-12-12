@@ -263,7 +263,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
 
     # Stage 2 (AD-65): auto-invoke the template narrative pass so cohorts are
     # always emit-ready. `clinosim narrate` remains available to regenerate
-    # (or LLM-narrate, once β-JP-1 lands) on top of an existing structural CIF.
+    # (or LLM-narrate, once the LLM pass lands) on top of an existing structural CIF.
     from clinosim.modules.document.narrative.passes import TemplateNarrativePass
 
     _narrative_pass = TemplateNarrativePass(

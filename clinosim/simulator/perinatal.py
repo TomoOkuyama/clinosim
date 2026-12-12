@@ -770,7 +770,7 @@ def simulate_delivery_encounter(
     enc_cfg = cfg.get("encounter") or {}
     proc_cfg = cfg.get("procedure") or {}
 
-    # ── Cesarean-section roll (session 98 F7 — Incr 1.5) ─────────────
+    # ── Cesarean-section roll (Incr 1.5) ─────────────
     # Real-world share: US 32.1 %, JP 20.4 %. Pre-fix all deliveries
     # emitted as O80 (spontaneous vaginal), which produced 100 %
     # vaginal cohorts — clinically unrealistic. Rolled per mother from
@@ -1426,7 +1426,7 @@ def simulate_delivery_encounter(
     if _open_at is not None:
         _open_delivery_stay(records, _open_at)
 
-    # POST_ENCOUNTER stage — session-98 F3 follow-up. Delivery + newborn
+    # POST_ENCOUNTER stage — follow-up. Delivery + newborn
     # inpatient encounters previously skipped the enricher stage,
     # producing 4 IMP encounters / p=1000 (2 Z37.0 mothers + 2 Z38.0
     # newborns) with ZERO Compositions in the extended verify. Documents

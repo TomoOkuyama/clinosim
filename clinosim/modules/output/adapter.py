@@ -26,9 +26,9 @@ class OutputContext:
     """
 
     country: str = "US"
-    # Narrative layer to merge in via CIFReader (AD-65 Task 4) — "current"
+    # Narrative layer to merge in via CIFReader — "current"
     # resolves cif/narratives/current_version.txt (falling back to "template"
-    # when absent); an explicit version_id may also be passed. Task 5 wires
+    # when absent); an explicit version_id may also be passed. The CLI wires
     # this from the CLI (`export-fhir --narrative-version`).
     narrative_version: str = "current"
     # format-specific extras (forward-compatible)

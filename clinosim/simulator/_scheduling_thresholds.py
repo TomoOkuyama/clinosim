@@ -99,7 +99,7 @@ occupations whose workplace is an office / school / home / retirement
 chief complaint is semantically a mis-fit — the person simply picks
 one of the non-work-related ED CCs instead.
 
-Audit s103 cohort finding: pre-fix a 5-sample pull surfaced an
+Audit cohort finding: pre-fix a 5-sample pull surfaced an
 ``occupation=office`` patient carrying ``chief_complaint="Chemical
 exposure at workplace"`` on an ED visit, which should not happen.
 Issue #1702. The pre-fix fallback was 0.05 (5 % residual rate for all

@@ -470,7 +470,7 @@ def _simulate_unknown_condition(
         physiological_states=state_history,
     )
 
-    # POST_ENCOUNTER stage — session-98 F3 fix. The original code path
+    # POST_ENCOUNTER stage — fix. The original code path
     # intentionally skipped POST_ENCOUNTER, motivated by device + hai
     # enrichers no-op'ing on unknown-condition records (icu_transferred is
     # always False here). But `document_enricher`, `nursing_enricher`,
