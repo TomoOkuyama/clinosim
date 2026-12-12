@@ -199,7 +199,7 @@ structured CIF the emitters now produce.
 
 Genuinely new patterns surfaced across the batch that may be worth
 persisting to maintainer auto-memory. Left here for the maintainer's
-own decision — not written into `~/.claude/projects/.../memory/`.
+own decision — not written into the maintainer's private notes.
 
 - **Sex-locked ICD-10 dispatch requires a canonical yaml, not inline
   tables (#947)**. Two per-file inline `_SEX_RESTRICTED_ICD = {"N40":

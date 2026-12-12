@@ -39,13 +39,13 @@ without showing the arithmetic. Reverse-checking:
 gain past 32, but that was pre-v22". So 1.35 doc/s came from an earlier
 session's measurement — the memory reference itself is presumably in
 one of the memory files under
-`~/.claude/projects/-Users-tokuyama-workspace-clinosim/memory/` but I
+the maintainer's private notes but I
 did not chase this down in this session.
 
 ## Gaps (not recoverable in this session)
 
 - **When exactly was 1.35 doc/s measured?** Not in `.resume-prompt.md`
-  and not in `docs/history/session-prompts/` (stops at S78).
+  and not in the archived session notes.
 - **What prompt version generated 1.35 doc/s?** Likely v21 or v20 given
   the sessions before S117 (S114-S116 saw v18→v21).
 - **Was the 1.35 measurement at max-model-len 12288 (pre-widening) or

@@ -46,7 +46,7 @@ venv/
 .superpowers/
 
 # Scratchpad: ignore generated cohort outputs + run logs (keep tracked dev scripts).
-# Prevents accidental commit of large generated data (see session-38 84GB cleanup).
+# Prevents accidental commit of large generated data (an earlier 84 GB cleanup).
 scratchpad/*/
 scratchpad/*_gen.log
 scratchpad/*_audit.txt
@@ -54,11 +54,11 @@ scratchpad/*_narrate.log
 scratchpad/*_mock.log
 scratchpad/*_report.txt
 
-# session 49 F4 memoize + smoke output directories
+# F4 memoize + smoke output directories
 # `/` anchors to repo root, so `tests/unit/output/` etc. are NOT matched.
 /output-p*-seed*/
 /output/
-# Session 57: catch scratch CIF/FHIR generation dirs a maintainer may create
+# catch scratch CIF/FHIR generation dirs a maintainer may create
 # in-repo by accident when passing a relative `-o` to `clinosim generate`.
 /test_*_output/
 /verify-*/
@@ -67,7 +67,7 @@ scratchpad/*_report.txt
 # LLM narrative eval outputs — accumulated locally, not versioned data.
 # Nothing under `tests/` or `clinosim/` references this path; keeping it
 # tracked would ship 200MB of past run artifacts to every clone. Same
-# rationale as the .tar.gz maintainer artifacts above (session 82 PR C).
+# rationale as the .tar.gz maintainer artifacts above.
 /test_data/
 
 # Maintainer-local continuation notes(shared repo has only the shared roadmap).
@@ -77,7 +77,7 @@ docs/session-resume/
 
 # Session-local resume prompts at repo root (personal / one-off).
 # `.resume-prompt-<name>.md` for named variants; `.resume-prompt.md` for the
-# default one written at end of a session (see s78 handover convention).
+# default one written at end of a session (see the handover convention).
 .resume-prompt.md
 .resume-prompt-*.md
 # Retired: the former tracked cold-start note. Its durable content now lives
@@ -85,11 +85,9 @@ docs/session-resume/
 .session-resume-prompt.md
 
 # Personal roadmap / backlog. TODO.md was previously tracked (contributor-
-# facing docs), but per session 80 convention it is now personal / per-
+# facing docs), but per convention it is now personal / per-
 # session-local — the shared roadmap lives in GitHub Issues, and
-# per-session narrative lives in `docs/session-NN-resume-prompt.md`
-# (for numbered wraps that ARE tracked) or `.resume-prompt.md`
-# (for the current session's personal one).
+# per-session narrative lives in the untracked `.resume-prompt.md`.
 TODO.md
 
 # mkdocs local build output (`mkdocs build` default writes here). CI uses

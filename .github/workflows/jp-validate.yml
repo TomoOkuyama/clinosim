@@ -1,7 +1,7 @@
-# JP FHIR profile validation (session 47 PR3 sub-PR-C, session 48 高度化)
+# JP FHIR profile validation (P2-13 PR3 sub-PR-C)
 #
 # HL7 official FHIR Validator を JP Core / JP-CLINS / JP-eCheckup profile に
-# 対して自動実行する CI gate。session 48 で下記を追加:
+# 対して自動実行する CI gate。下記を追加:
 #   - validator_cli.jar の version + SHA256 pin(`.github/jp-validator-pins.env`)
 #   - JP IG package の version / URL / SHA256 pin
 #   - STRICT モード(pin mismatch → fail)

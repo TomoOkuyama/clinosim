@@ -1,5 +1,7 @@
 # CIF/FHIR Audit Cycles — Issue Tracker
 
+> Archival maintainer notes, not user documentation; excluded from the published site.
+
 This directory records the sequential CIF/FHIR data-quality audit cycles that
 became the default workflow for clinosim from **2026-07-07 onward**
 (user directive at the 2026-07-07 wrap-up).

@@ -1,28 +1,10 @@
 # docs/superpowers/
 
-進行中ワークストリームの in-flight brainstorming / spec / plan
-ファイル置き場。ここのファイルは進行中の PR で参照される作業
-文書。
+メンテナ向けのアーカイブ文書であり、利用者向けドキュメントではありません (公開サイトからは除外)。
+ここにある設計 spec は、longitudinal-state と drug-safety の実装根拠としてコードや YAML の
+コメントから参照されているため保存しています。実行済みの段階的な実装計画は削除しました。
 
-ワークストリームが ship する (PR merge、Issue close) と、その spec
-と plan ファイルは `docs/history/{specs,plans}-archive/` に移動、
-このフォルダを signal-heavy に保つ。
+- `specs/` - コードから参照される設計 spec。
+- `plans/` - 残っている計画 (参照されるものだけ保存)。
 
-## レイアウト期待値
-
-- ほとんどの時間空 — アクティブな作業のみ。
-- ファイル名規約: `YYYY-MM-DD-<issue-or-topic>-{design,plan}.md`。
-- 完了ファイル: `../history/{specs,plans}-archive/` に移動。
-
-## 歴史的アーカイブ
-
-2026-04 以降の全 spec + plan は以下に存在:
-
-- `docs/history/specs-archive/` — 歴史的設計文書 (Issue #568 PR E
-  時点で 66 ファイル)
-- `docs/history/plans-archive/` — 歴史的実装 plan (Issue #568 PR E
-  時点で 62 ファイル)
-
-## 関連
-
-- Issue #568 PR E (2026-08-09): 128 ファイルをここにアーカイブ。
+現在の挙動は[ドキュメント索引](../index.ja.md)を参照してください。

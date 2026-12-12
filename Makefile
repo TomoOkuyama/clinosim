@@ -1,7 +1,7 @@
 .PHONY: install test-unit test-integration test-e2e test-all lint typecheck format
 
 # Package lives at repo-root `clinosim/` (flat layout, not `src/clinosim/`).
-# Fixed in P0-2 (session 46) — earlier Makefile pointed at a nonexistent
+# Fixed in P0-2  — earlier Makefile pointed at a nonexistent
 # `src/` prefix so `make lint`/`make typecheck`/`make format` all failed
 # immediately. CI depends on these targets now.
 
