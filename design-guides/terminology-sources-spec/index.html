@@ -2891,6 +2891,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4c-checking-for-newer-editions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4c. Checking for newer editions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-update-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3086,6 +3097,10 @@
 <td>the script that refreshes the bundled extract, if one exists</td>
 </tr>
 <tr>
+<td><code>update_check</code></td>
+<td>how to find the newest published edition (§4c): <code>kind</code> (<code>fhir-package-registry</code>, <code>url-regex</code>, <code>none</code>), <code>scheme</code> (<code>semver</code>, <code>date</code>, <code>year</code>), <code>package_id</code> / <code>registry_url</code>, <code>url</code> / <code>pattern</code>, <code>date_format</code>, <code>note</code>; omitted = the source was not examined</td>
+</tr>
+<tr>
 <td><code>license</code></td>
 <td><code>name</code> (the license the owner names, or <code>not confirmed</code>), <code>url</code>, <code>read_on</code>, <code>statements</code> (<code>where</code>, <code>text</code>, <code>url</code>: verbatim), <code>handled_as</code> (§6), <code>note</code></td>
 </tr>
@@ -3114,7 +3129,12 @@
 <ul>
 <li><code>status [--country XX] [--dir PATH] [--json]</code>: per source its handling, edition, license name and <code>handled_as</code>, attribution, and for each package its pinned version, where it resolves (§4) and the version found there.</li>
 <li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]</code>: downloads each package URL (then its <code>mirrors</code>), checks the SHA256 of that URL, extracts a <code>.tgz</code> safely (absolute paths, <code>..</code>, links and special files are rejected), checks that <code>package/package.json</code> carries the pinned <code>version</code> and that every <code>required_files</code> entry exists, and moves the result into <code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> atomically; a failed fetch leaves nothing in the cache. A <code>.jar</code> artifact is stored as the file. A package already present and verified (a <code>.clinosim-package.json</code> marker with a known SHA256) is skipped; <code>--force</code> downloads again. <code>--country</code> selects the <code>fetched-package</code> sources of that country and, of their packages, those that list <code>required_files</code> (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need <code>--with-validation</code>. A source of every country (<code>*</code>, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails.</li>
-<li><code>import SOURCE_ID PATH</code>: copies a file or directory into <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> for a <code>user-imported</code> source. The manifest lists no <code>user-imported</code> source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.</li>
+<li>
+<p><code>import SOURCE_ID PATH</code>: copies a file or directory into <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> for a <code>user-imported</code> source. The manifest lists no <code>user-imported</code> source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.</p>
+</li>
+<li>
+<p><code>update --check [--country XX] [--json] [--fail-on-newer] [--timeout SECONDS]</code>: reports newer published editions (§4c).</p>
+</li>
 </ul>
 <h2 id="4b-the-fhir-validator-and-ci">4b. The FHIR validator and CI<a class="headerlink" href="#4b-the-fhir-validator-and-ci" title="Permanent link">&para;</a></h2>
 <p>The validation workflows (<code>jp-validate.yml</code>, <code>us-validate.yml</code>) and <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> take the validator jar and the IG packages from the cache, never from a URL of their own:</p>
@@ -3124,6 +3144,18 @@
 <li>Every workflow that needs a package calls the composite action <code>.github/actions/fetch-terminology</code>, which runs <code>clinosim terminology fetch</code> and caches the default cache directory with <code>actions/cache</code>, keyed on the hash of <code>clinosim/codes/sources.yaml</code>. The gate, <code>release.yml</code> and <code>nightly.yml</code> use <code>--country jp</code>; the validation workflows <code>--with-validation</code>. No workflow or script holds a package URL or SHA256 (§8). The <code>CLINOSIM_JP_CLINS_PKG_DIR</code> variable is no longer set in CI: the loader finds each package in the cache.</li>
 <li><code>release.yml</code> builds the JP presets and the JP code catalog with the packages (no legacy fallback) and runs <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> on each JP preset; the release fails when the axis fails.</li>
 <li>The unit and integration test harnesses keep <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>), the record-invariants job runs JP with <code>--allow-legacy</code>: they check structure, times and counts that the lab coding does not change, and a package fetch per shard would cost network time on every PR. Nothing that ships data uses the escape hatch.</li>
+</ul>
+<h2 id="4c-checking-for-newer-editions">4c. Checking for newer editions<a class="headerlink" href="#4c-checking-for-newer-editions" title="Permanent link">&para;</a></h2>
+<p><code>clinosim terminology update --check</code> (<code>clinosim/codes/update_check.py</code>, standard library only) compares each source's <code>edition</code> with the newest edition its owner publishes, using the source's <code>update_check</code> field. Nothing is downloaded into the cache and nothing is changed.</p>
+<ul>
+<li><code>kind: fhir-package-registry</code>: <code>GET &lt;registry_url&gt;/&lt;package_id&gt;</code> (default registry <code>https://packages.fhir.org</code>); the JSON <code>versions</code> object lists every published version. The newest stable version wins (a <code>-ballot</code> or other <code>-suffix</code> version counts only when no stable one exists).</li>
+<li><code>kind: url-regex</code>: <code>GET url</code>; every match of <code>pattern</code> (exactly one capture group) is an edition and the newest under <code>scheme</code> wins.</li>
+<li><code>kind: none</code>: the owner publishes no stable machine-readable listing; <code>note</code> records what was tried and when. A source with no <code>update_check</code> at all was not examined. Both print <code>unknown</code>.</li>
+<li><code>scheme</code>: <code>semver</code> (numeric <code>major.minor.patch</code>; a release sorts after its pre-releases), <code>date</code> (ISO <code>2026-10-28</code>; <code>date_format</code> is the <code>strptime</code> format when the listing writes it differently, e.g. <code>%d-%b-%Y</code>), <code>year</code> (the first four digits: <code>FY2027</code> and <code>2027</code> compare equal).</li>
+<li>Output: a table <code>source / current / latest / status</code>, or <code>--json</code> (<code>{"sources": [{source_id, current, latest, status, reason}]}</code>). <code>status</code> is <code>up-to-date</code>, <code>newer available</code> or <code>unknown</code> with a <code>reason</code>. A network failure, a non-JSON answer, a listing that names no edition or an edition that does not fit the scheme makes that source <code>unknown</code>; the other sources are still checked. One request per source, no retry, a 10 s default timeout, <code>User-Agent: clinosim/&lt;version&gt;</code>.</li>
+<li>The exit status is 0 whatever the result; with <code>--fail-on-newer</code> it is 1 when any source is <code>newer available</code> (for a scheduled CI job).</li>
+<li>An <code>update_check</code> is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: <code>us-core</code> (the registry listing above), <code>rxnorm</code> (<code>https://rxnav.nlm.nih.gov/REST/version.json</code>; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), <code>icd10cm-cms</code> (the "<code>&lt;year&gt;</code> ICD-10-CM files" entries on <code>https://www.cms.gov/medicare/coding-billing/icd-10-codes</code>). <code>none</code> with a note: LOINC (bot-check page), SNOMED CT (login), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no <code>package-list.json</code> under jpfhir.jp).</li>
+<li>A <code>newer available</code> is a prompt to decide, not an instruction: moving a source follows §5 and, for a bundled source, the license and bundling rules of §2.</li>
 </ul>
 <h2 id="5-update-workflow">5. Update workflow<a class="headerlink" href="#5-update-workflow" title="Permanent link">&para;</a></h2>
 <p>To move a source to a new edition:</p>
@@ -3204,6 +3236,10 @@
 <td><code>tests/unit/codes/test_terminology_cli_4814.py</code></td>
 </tr>
 <tr>
+<td><code>update_check</code> fields validate; versions compare per scheme; network failures, bad JSON and changed pages are <code>unknown</code> per source; the CLI table, <code>--json</code> and <code>--fail-on-newer</code> (HTTP mocked, no network)</td>
+<td><code>tests/unit/codes/test_terminology_update_check_4819.py</code></td>
+</tr>
+<tr>
 <td>NOTICE and the inventory ship in the sdist</td>
 <td><code>tests/unit/codes/test_code_file_versions_4027.py</code></td>
 </tr>
@@ -3246,7 +3282,7 @@
 <td>a per-display provenance map and attribution checks</td>
 </tr>
 <tr>
-<td>Update check</td>
+<td>Update check (done)</td>
 <td>#4819</td>
 <td><code>clinosim terminology update --check</code> (newer published editions)</td>
 </tr>

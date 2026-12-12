@@ -2891,6 +2891,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4c-新しい版の確認" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4c. 新しい版の確認
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-更新手順" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3086,6 +3097,10 @@
 <td>同梱抜粋を更新するスクリプト (ある場合)</td>
 </tr>
 <tr>
+<td><code>update_check</code></td>
+<td>公開されている最新版の調べ方 (§4c): <code>kind</code> (<code>fhir-package-registry</code> / <code>url-regex</code> / <code>none</code>)、<code>scheme</code> (<code>semver</code> / <code>date</code> / <code>year</code>)、<code>package_id</code> / <code>registry_url</code>、<code>url</code> / <code>pattern</code>、<code>date_format</code>、<code>note</code>。省略 = その出典は未調査</td>
+</tr>
+<tr>
 <td><code>license</code></td>
 <td><code>name</code> (所有者が名指すライセンス、なければ <code>not confirmed</code>)、<code>url</code>、<code>read_on</code>、<code>statements</code> (<code>where</code>、<code>text</code>、<code>url</code>、原文どおり)、<code>handled_as</code> (§6)、<code>note</code></td>
 </tr>
@@ -3114,7 +3129,12 @@
 <ul>
 <li><code>status [--country XX] [--dir PATH] [--json]</code>: 出典ごとに handling、版、ライセンス名と <code>handled_as</code>、attribution、各パッケージの pin した版・解決先 (§4)・そこで見つかった版を表示する。</li>
 <li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]</code>: 各パッケージの URL (次に <code>mirrors</code>) をダウンロードし、その URL の SHA256 を検証し、<code>.tgz</code> を安全に展開する (絶対パス・<code>..</code>・リンク・特殊ファイルは拒否)。<code>package/package.json</code> が pin した <code>version</code> であることと <code>required_files</code> が全て在ることを確認し、<code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> へ原子的に移す。失敗してもキャッシュには何も残らない。<code>.jar</code> 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ <code>.clinosim-package.json</code> マーカー) のパッケージは飛ばし、<code>--force</code> で再取得する。<code>--country</code> はその国の <code>fetched-package</code> 出典のうち <code>required_files</code> を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は <code>--with-validation</code> が要る。全国共通 (<code>*</code>、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。</li>
-<li><code>import SOURCE_ID PATH</code>: <code>user-imported</code> 出典のファイルまたはディレクトリを <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> へコピーする。マニフェストに <code>user-imported</code> 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。</li>
+<li>
+<p><code>import SOURCE_ID PATH</code>: <code>user-imported</code> 出典のファイルまたはディレクトリを <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> へコピーする。マニフェストに <code>user-imported</code> 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。</p>
+</li>
+<li>
+<p><code>update --check [--country XX] [--json] [--fail-on-newer] [--timeout 秒]</code>: 公開されている新しい版を報告する (§4c)。</p>
+</li>
 </ul>
 <h2 id="4b-fhir-validator-と-ci">4b. FHIR validator と CI<a class="headerlink" href="#4b-fhir-validator-と-ci" title="Permanent link">&para;</a></h2>
 <p>検証ワークフロー (<code>jp-validate.yml</code>、<code>us-validate.yml</code>) と <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> は、validator の jar と IG パッケージを、独自の URL でなくキャッシュから得る。</p>
@@ -3124,6 +3144,18 @@
 <li>パッケージが必要なワークフローはすべて、コンポジットアクション <code>.github/actions/fetch-terminology</code> を呼ぶ。これは <code>clinosim terminology fetch</code> を実行し、既定のキャッシュディレクトリを <code>clinosim/codes/sources.yaml</code> のハッシュをキーに <code>actions/cache</code> でキャッシュする。ゲート・<code>release.yml</code>・<code>nightly.yml</code> は <code>--country jp</code>、検証ワークフローは <code>--with-validation</code>。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI では <code>CLINOSIM_JP_CLINS_PKG_DIR</code> を設定しない。ローダーが各パッケージをキャッシュから見つける。</li>
 <li><code>release.yml</code> は JP プリセットと JP コードカタログをパッケージ付きで (旧フォールバックなしに) ビルドし、各 JP プリセットに <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code> を実行する。軸が失敗すればリリースも失敗する。</li>
 <li>unit / integration のテストハーネスは <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>) を、record-invariants ジョブは JP を <code>--allow-legacy</code> で実行する。検査するのは構造・時刻・件数で、検体コーディングでは変わらず、シャードごとのパッケージ取得は PR ごとにネットワーク時間を要するため。データを出荷する処理は逃げ道を使わない。</li>
+</ul>
+<h2 id="4c-新しい版の確認">4c. 新しい版の確認<a class="headerlink" href="#4c-新しい版の確認" title="Permanent link">&para;</a></h2>
+<p><code>clinosim terminology update --check</code> (<code>clinosim/codes/update_check.py</code>、標準ライブラリのみ) は、各出典の <code>edition</code> を、その出典の <code>update_check</code> が指す提供元の一覧にある最新版と比べる。キャッシュへのダウンロードも、ファイルの変更も行わない。</p>
+<ul>
+<li><code>kind: fhir-package-registry</code>: <code>GET &lt;registry_url&gt;/&lt;package_id&gt;</code> (既定のレジストリは <code>https://packages.fhir.org</code>)。JSON の <code>versions</code> に公開済みの全版が並ぶ。最新の安定版を採る (<code>-ballot</code> などの接尾辞付きは、安定版が無いときだけ対象)。</li>
+<li><code>kind: url-regex</code>: <code>GET url</code> し、<code>pattern</code> (捕捉グループはちょうど 1 つ) の一致をすべて版とみなし、<code>scheme</code> で最新を採る。</li>
+<li><code>kind: none</code>: 提供元が安定した機械可読の一覧を出していない。<code>note</code> に試した内容と日付を残す。<code>update_check</code> 自体が無い出典は未調査。どちらも <code>unknown</code> と表示する。</li>
+<li><code>scheme</code>: <code>semver</code> (数値の <code>major.minor.patch</code>、リリースはプレリリースより新しい)、<code>date</code> (ISO の <code>2026-10-28</code>。一覧の書式が違うときは <code>date_format</code> に <code>strptime</code> 書式、例 <code>%d-%b-%Y</code>)、<code>year</code> (先頭の 4 桁: <code>FY2027</code> と <code>2027</code> は同じ)。</li>
+<li>出力: <code>source / current / latest / status</code> の表、または <code>--json</code> (<code>{"sources": [{source_id, current, latest, status, reason}]}</code>)。<code>status</code> は <code>up-to-date</code>、<code>newer available</code>、<code>reason</code> 付きの <code>unknown</code>。通信失敗・JSON でない応答・版が書かれていない一覧・方式に合わない版は、その出典だけ <code>unknown</code> にし、他の出典は引き続き確認する。出典ごとに 1 リクエスト、再試行なし、既定タイムアウト 10 秒、<code>User-Agent: clinosim/&lt;version&gt;</code>。</li>
+<li>終了コードは結果によらず 0。<code>--fail-on-newer</code> を付けると、<code>newer available</code> が 1 件でもあれば 1 (定期 CI 用)。</li>
+<li><code>update_check</code> は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: <code>us-core</code> (上記レジストリの一覧)、<code>rxnorm</code> (<code>https://rxnav.nlm.nih.gov/REST/version.json</code>。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、<code>icd10cm-cms</code> (<code>https://www.cms.gov/medicare/coding-billing/icd-10-codes</code> の「<code>&lt;年&gt;</code> ICD-10-CM files」)。<code>none</code> と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に <code>package-list.json</code> も無い)。</li>
+<li><code>newer available</code> は判断のきっかけであり指示ではない。出典の更新は §5 に従い、同梱する出典では §2 のライセンスと同梱の規則にも従う。</li>
 </ul>
 <h2 id="5-更新手順">5. 更新手順<a class="headerlink" href="#5-更新手順" title="Permanent link">&para;</a></h2>
 <p>出典を新しい版に移すとき:</p>
@@ -3204,6 +3236,10 @@
 <td><code>tests/unit/codes/test_terminology_cli_4814.py</code></td>
 </tr>
 <tr>
+<td><code>update_check</code> の検証、方式ごとの版比較、出典単位の通信失敗・不正 JSON・ページ変更が <code>unknown</code> になること、CLI の表・<code>--json</code>・<code>--fail-on-newer</code> (HTTP はモック、通信なし)</td>
+<td><code>tests/unit/codes/test_terminology_update_check_4819.py</code></td>
+</tr>
+<tr>
 <td>NOTICE と一覧が sdist に入る</td>
 <td><code>tests/unit/codes/test_code_file_versions_4027.py</code></td>
 </tr>
@@ -3246,7 +3282,7 @@
 <td>display ごとの由来マップと表示文チェック</td>
 </tr>
 <tr>
-<td>更新確認</td>
+<td>更新確認 (完了)</td>
 <td>#4819</td>
 <td><code>clinosim terminology update --check</code> (新しい公開版の報告)</td>
 </tr>
