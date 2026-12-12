@@ -37,10 +37,10 @@ def test_jp_specimen_declares_the_profile_and_last_updated() -> None:
     assert spec["meta"]["lastUpdated"].startswith("2026-01-05T09:30:00")
 
 
-def test_us_specimen_is_unchanged() -> None:
+def test_us_specimen_declares_only_the_us_core_profile() -> None:
     spec = _specimen()
     _finalize_resource(spec, "US", {})
-    assert "meta" not in spec
+    assert spec["meta"]["profile"] == ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen"]
 
 
 def test_jp_companion_specimen_declares_the_profile() -> None:

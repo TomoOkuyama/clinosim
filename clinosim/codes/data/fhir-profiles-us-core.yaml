@@ -3,7 +3,7 @@
 # Read by: clinosim/modules/output/fhir_r4/post_process/ (the profile step)
 # How to edit: Text edit only. Quote each address from the `url` of the profile in the US Core package; never guess one.
 #   Format: `ResourceType: [profile_url, ...]`; the condition categories have their own table.
-# Units: n/a (no numeric values).
+# Units: none. The numbers in the file are codes (LOINC codes in the dispatch rules), not quantities.
 # Source: US Core implementation guide package hl7.fhir.us.core 9.0.0, StructureDefinition-us-core-*.json, the fixed
 #   `url` of each profile.
 # Terms: Profile = a set of extra rules on a FHIR record type. US Core = the US base profiles for FHIR. More:
@@ -75,6 +75,18 @@ profiles:
   # (`fhir_r4/medications/dispense.py`), which builds the resource complete.
   MedicationDispense:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense
+  # Issue #4827: resources whose US Core profile holds for every one of them
+  # (validated with the HL7 validator 7.0.9 on a sample of each, 0 errors).
+  CareTeam:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam
+  FamilyMemberHistory:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-familymemberhistory
+  PractitionerRole:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitionerrole
+  ServiceRequest:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest
+  Specimen:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen
   # Issue #4831: the filled-in screening forms (URL read from
   # hl7.fhir.us.core#9.0.0 StructureDefinition-us-core-questionnaireresponse `.url`).
   QuestionnaireResponse:
@@ -87,6 +99,53 @@ profiles:
 condition_category_profiles:
   encounter-diagnosis: http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis
   problem-list-item: http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns
+
+# Issue #4827: US Core publishes several profiles for one resource type, told
+# apart by the category or the code. Per resource type, the first rule whose
+# `category` (any `category.coding.code`) and `code` (any `code.coding.code`)
+# conditions both hold gives the profile; a rule with neither condition always
+# holds. Nothing is declared when no rule holds, and a resource that already
+# declares a US Core profile (a builder's own variant) is left as it is.
+dispatch:
+  Observation:
+    - category: laboratory
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab
+    - code: 72166-2
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus
+    - code: 11341-5
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-occupation
+    # The 24-hour fluid balance totals and the resuscitation status are
+    # measurements and statuses, not screening or assessment instruments.
+    - code: [9108-2, 9192-6, 9262-7, 304251008]
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation
+    - category: survey
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment
+    # Alcohol use history and the apnea-hypopnea index.
+    - category: [social-history, procedure]
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation
+  DiagnosticReport:
+    # v2-0074 LAB (a microbiology report states LAB and MB).
+    - category: LAB
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab
+    # Radiology reports and the questionnaire score reports (evaluation procedure).
+    - category: [RAD, 394914008, 386053000]
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-note
+  DocumentReference:
+    - category: clinical-note
+      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-documentreference
+
+# Issue #4827: resource types for which US Core 9.0.0 publishes a profile and
+# clinosim declares none, with the reason. A test (tests/unit/output/
+# test_us_core_profile_declarations_4827.py) requires every US Core resource type
+# to be declared above or listed here.
+exclusions:
+  Device: >
+    US Core Device is the profile of implantable devices with a UDI; only the
+    implanted devices (Device/Implantable) declare it, the infusion pumps,
+    catheters and ventilators are not implantable.
+  Medication: >
+    clinosim emits no Medication resource; a medication is coded in
+    MedicationRequest.medicationCodeableConcept.
 
 # Issue #4825: US Core vital-sign profiles a builder declares itself, keyed
 # `<ResourceType>/<variant>` (same convention as fhir-profiles-jp-core.yaml

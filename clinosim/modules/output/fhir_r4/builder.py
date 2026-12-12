@@ -803,6 +803,9 @@ def _finalize_resource(resource: dict, country: str, roster_map: dict[str, dict]
             # SNOMED `display` on Specimen.type is English-only; the JP text
             # stays in `type.text`.
             _strip_japanese_display_on_english_only_systems(specimen)
+        if profile.uses("us_core"):
+            # Issue #4827: the companion Specimen declares the US Core profile too.
+            _apply_us_core_profile(specimen)
         _normalize_dt_fields(specimen, country)
     # PR-G (2026-07-17): JP-CLINS eCS-required fields on Condition /
     # AllergyIntolerance / MedicationRequest. Universal.

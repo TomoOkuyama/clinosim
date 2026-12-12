@@ -258,6 +258,25 @@ offset in `ENRICHER_SEED_OFFSETS`.
 
 `release_catalog.py` builds the release counterpart: `clinosim catalog-codes --country US|JP` (`simulator/cli_catalog_codes.py`) lists every code the version can emit in the same line format without `count` and `patients`. It resolves the reference data through the functions the builders resolve with (`_resolve_medication_concept`, `build_route_concept`, `_build_lab_observation`, `resolve_culture_code`, `dual_slot_concept`, the code-system registries), turns each code into a minimal resource, passes it through `_finalize_resource` and feeds the same `UsedCodesCatalog`; the result is an upper bound (a drug name is listed with every order route). The release workflow attaches the US and JP files and appends the difference from the previous release (`diff_catalogs`) to the release notes. Test: `tests/integration/test_release_catalog_subset_3763.py` (a dataset's used codes are a subset, US and JP).
 
+## US Core profile declarations
+
+A US resource declares the US Core 9.0.0 profile it meets in `meta.profile`; none declares one it does not meet. The registry is [`fhir-profiles-us-core.yaml`](../../../codes/data/fhir-profiles-us-core.yaml): `profiles` (one profile per resource type), `dispatch` (category / code rules for Observation, DiagnosticReport and DocumentReference), `variants` (a profile a builder declares itself, such as the vital signs) and `exclusions` (a US Core resource type with no declaration, and why). `_apply_us_core_profile` applies the first two in the finishing pass and keeps a profile a builder declared. A profile was declared only after the HL7 validator 7.0.9 (`-ig hl7.fhir.us.core#9.0.0`, 30 resources per group) reported no error with it. Guards: `tests/unit/output/test_us_core_profile_declarations_4827.py` (every US Core resource type is declared or excluded with a reason) and `tests/integration/test_us_core_profile_declarations_4827.py` (a US cohort).
+
+| Resource | Profile | Declared |
+|---|---|---|
+| Observation, category laboratory (lab results, microbiology) | `us-core-observation-lab` | yes |
+| Observation, tobacco smoking status (LOINC 72166-2) | `us-core-smokingstatus` | yes |
+| Observation, occupation (11341-5) | `us-core-observation-occupation` | yes |
+| Observation, alcohol use history, apnea-hypopnea index, 24-hour fluid totals, resuscitation status | `us-core-simple-observation` | yes |
+| Observation, survey (GCS, NEWS2, Braden, PHQ-9 ...) | `us-core-observation-screening-assessment` | yes |
+| DiagnosticReport, category LAB (a microbiology report states LAB and MB) | `us-core-diagnosticreport-lab` | yes |
+| DiagnosticReport, radiology and questionnaire-score reports | `us-core-diagnosticreport-note` | yes |
+| DocumentReference, clinical notes | `us-core-documentreference` | yes |
+| CareTeam, FamilyMemberHistory, PractitionerRole, ServiceRequest, Specimen | `us-core-<lowercase type>` | yes |
+| Device, not implantable (infusion pump, catheter, ventilator) | `us-core-device` | no: the profile is the implantable device with its UDI, and only those declare it |
+| Medication | `us-core-medication` | no: no Medication resource is emitted (the drug is `MedicationRequest.medicationCodeableConcept`) |
+| Composition, ClinicalImpression, DeviceUseStatement, Endpoint, ImagingStudy, MedicationAdministration | none | US Core publishes no profile |
+
 ## Output surfaces (consumers)
 
 | Consumer | Where | Role |

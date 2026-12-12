@@ -52,6 +52,66 @@ def _us_core_condition_category_profiles() -> dict[str, str]:
     return {str(k): str(v) for k, v in (raw.get("condition_category_profiles", {}) or {}).items()}
 
 
+_US_CORE_PROFILE_PREFIX = "http://hl7.org/fhir/us/core/StructureDefinition/"
+
+
+@cache
+def _us_core_dispatch() -> dict[str, list[dict[str, tuple[str, ...] | str]]]:
+    """Per resource type, the ordered category / code rules that pick its US Core
+    profile (Issue #4827), from ``fhir-profiles-us-core.yaml`` ``dispatch``."""
+
+    def _codes(value: object) -> tuple[str, ...]:
+        if value is None:
+            return ()
+        return tuple(str(v) for v in value) if isinstance(value, list) else (str(value),)
+
+    raw = data_table("fhir-profiles-us-core")
+    return {
+        str(rt): [
+            {"category": _codes(r.get("category")), "code": _codes(r.get("code")), "profile": str(r["profile"])}
+            for r in rules
+        ]
+        for rt, rules in (raw.get("dispatch", {}) or {}).items()
+    }
+
+
+def _coding_codes(concepts: object) -> set[str]:
+    """Every ``coding.code`` of a CodeableConcept or a list of them."""
+    if isinstance(concepts, dict):
+        concepts = [concepts]
+    if not isinstance(concepts, list):
+        return set()
+    return {
+        str(coding["code"])
+        for concept in concepts
+        if isinstance(concept, dict)
+        for coding in concept.get("coding", []) or []
+        if isinstance(coding, dict) and "code" in coding
+    }
+
+
+def _apply_us_core_dispatched_profile(resource: dict) -> None:
+    """Declare the US Core profile a ``dispatch`` rule picks by category / code.
+
+    Does nothing when the resource already declares a US Core profile (a builder's
+    own variant) or when no rule holds.
+    """
+    rules = _us_core_dispatch().get(resource.get("resourceType", ""))
+    if not rules:
+        return
+    profs = (resource.get("meta") or {}).get("profile") or []
+    if any(isinstance(p, str) and p.startswith(_US_CORE_PROFILE_PREFIX) for p in profs):
+        return
+    categories = _coding_codes(resource.get("category"))
+    codes = _coding_codes(resource.get("code"))
+    for rule in rules:
+        if (not rule["category"] or categories & set(rule["category"])) and (
+            not rule["code"] or codes & set(rule["code"])
+        ):
+            resource.setdefault("meta", {}).setdefault("profile", []).append(str(rule["profile"]))
+            return
+
+
 @cache
 def _jp_clins_profiles() -> dict[str, list[str]]:
 
@@ -127,8 +187,8 @@ def _apply_us_core_profile(resource: dict) -> None:
     helpers:
 
     * Condition → ``_apply_us_core_condition_profile`` (T8b-1).
-    * Observation / DiagnosticReport → still deferred (T8b-2 / later),
-      the single-profile registry excludes them.
+    * Observation / DiagnosticReport / DocumentReference → the category / code
+      ``dispatch`` rules of the registry (Issue #4827).
 
     Issue #1768: declaring the US Core profile URL lets the HL7 FHIR
     validator check the resource against US Core v9 constraints rather
@@ -144,6 +204,7 @@ def _apply_us_core_profile(resource: dict) -> None:
     if rt == "Condition":
         _apply_us_core_condition_profile(resource)
         return
+    _apply_us_core_dispatched_profile(resource)
     profiles = _us_core_profiles().get(rt)
     if not profiles:
         return
