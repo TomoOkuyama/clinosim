@@ -1,36 +1,39 @@
-# bedside_procedure_codes.yaml — dispatch registry for #991/#992
-# ================================================================
-# Maps every ProcedureRecord.procedure_code (K/D/G/J code or CPT) to the
-# document type the narrative pass should emit for that procedure:
+# What it is: The list that decides which kind of procedure document is written for each procedure code. Procedures at
+#   the bedside (a line into an artery, a tube into the chest, a lumbar puncture, intubation) get a
+#   procedure note; operations in the operating room get an operative note. A code in neither list gets no
+#   procedure document.
+# Affects: Which procedures produce a procedure note or an operative note in the generated records (and in the FHIR
+#   Composition documents built from them).
+# Read by: clinosim/modules/document/reference_data_loaders.py (load_bedside_procedure_codes) and the document
+#   engine, which test each recorded procedure's code against the two lists. The loader rejects a code that
+#   appears in both lists.
+# How to edit: Text edit only. To add a code: first add it to the code table (Japanese K / D / G / J codes in
+#   clinosim/codes/data/k-codes.yaml, US CPT codes in clinosim/codes/data/cpt.yaml) so its display text can
+#   be found; then list it here under procedure_note_codes (bedside) or operative_note_codes (surgical); and
+#   make sure a disease file actually records a procedure with that code, otherwise it never fires. A code
+#   is quoted when it contains a hyphen or is all digits.
+# Units: n/a (the entries are procedure codes, which are identifiers, not quantities).
+# Source: Japanese codes follow the Ministry of Health, Labour and Welfare fee schedule for medical services
+#   (診療報酬点数表), as held in clinosim/codes/data/k-codes.yaml; US codes are CPT as held in
+#   clinosim/codes/data/cpt.yaml. Which codes count as bedside or surgical is a modelling choice of this
+#   simulator.
+# Terms: General terms: docs/reference/glossary.md. K / D / G / J code = chapters of the Japanese fee schedule: K
+#   operations (手術), D tests (検査), G injections and infusions (注射), J treatments (処置). CPT = the US
+#   procedure code set. Each comment after a code gives the Japanese name, then the English name. LOINC
+#   28570-0 = the document type "Procedure note"; LOINC 11504-8 = "Operative note". PCI = percutaneous
+#   coronary intervention (opening a heart artery with a catheter). ORIF = open reduction and internal
+#   fixation of a fracture. SDH = subdural hematoma. ICH = intracerebral hemorrhage.
 #
-#   procedure_note_codes:  # #992 — invasive bedside procedures
-#     - LOINC 28570-0 (procedure_note) is emitted per Procedure whose
-#       ``procedure_code`` appears in this list.
-#
-#   operative_note_codes:  # #991 — surgical procedures
-#     - LOINC 11504-8 (operative_note) is emitted per Procedure whose
-#       ``procedure_code`` appears in this list. Listed here as the
-#       partner set so a single audit sweep confirms every code the
-#       simulator can emit for a Procedure resolves to exactly one
-#       document type.
-#
-# AUTHORITATIVE SOURCE for code labels: clinosim/codes/data/k-codes.yaml
-# (MHLW 診療報酬点数表 K/D/G/J codes). CPT codes for the US locale are
-# resolved via clinosim/codes/data/cpt.yaml.
-#
-# Codes NOT listed in either bucket receive no per-procedure document
-# (a small `K002 wound debridement` bedside cleanup is not a formal
-# note-worthy procedure, e.g.).
-#
-# ADD-A-CODE checklist
-# --------------------
-# 1. Add the code to k-codes.yaml (or cpt.yaml) so ``code_lookup`` can
-#    resolve its display.
-# 2. Add it here under ``procedure_note_codes`` (bedside) or
-#    ``operative_note_codes`` (surgical).
-# 3. Ensure the disease YAML that emits a ProcedureRecord with that
-#    code is actually reachable from the corresponding archetype —
-#    otherwise the dispatch never fires.
+# Notes:
+#   The two lists also act as a check: every code the simulator can record for a procedure should resolve to
+#   exactly one document type. A code in neither list gets no document; a small bedside wound cleanup is the
+#   example of a procedure that needs no formal note. (K002, wound debridement, is nevertheless listed under
+#   operative_note_codes below, as the operating-room debridement.)
+#   Some K-series codes (PCI, pacemaker implantation, blood transfusion) are listed under
+#   procedure_note_codes on purpose: they are done at the bedside, in the cardiac catheter laboratory or in
+#   the electrophysiology suite without a formal surgical opening, so they get a procedure note and not an
+#   operative note.
+#   The US CPT block under operative_note_codes mirrors the Japanese K-code surgical set.
 
 metadata:
   kind: reference

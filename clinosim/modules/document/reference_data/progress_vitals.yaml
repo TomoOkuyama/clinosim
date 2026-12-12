@@ -1,25 +1,41 @@
-# How an inpatient progress note reads the vital signs of its period
-# (Issues #3235, #3247). Read by
-# narrative/_narrative_interpretation_thresholds.py::progress_vitals_rules and
-# applied by narrative/renderers/_composers.py (progress Subjective and the
-# Objective vitals line).
+# What it is: Rules for how a hospital progress note (the daily doctor's note) describes the patient's vital
+#   signs: which change counts as a worsening fever or falling oxygen level, which extreme readings are
+#   printed, and which pain site to name for each disease.
+# Affects: The "Subjective" and "Objective" parts of generated inpatient progress notes and of the nursing
+#   shift note (fever, oxygen saturation, pain wording), in English and Japanese. It does not change any
+#   recorded vital sign, only how the note words them.
+# Read by: clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py (progress_vitals_rules),
+#   applied by clinosim/modules/document/narrative/renderers/_composers.py; the nursing shift note reads
+#   the same file.
+# How to edit: Text edit only. The finding names in `extremes` must exist in
+#   clinosim/modules/observation/reference_data/clinical_findings.yaml, and the keys of `pain_sites` must
+#   be disease ids from clinosim/modules/disease/reference_data/. Keep the `extremes` order: it is the
+#   order the note prints them. See README.md in this directory for the file family.
+# Units: fever_rise_c in degrees Celsius; spo2_drop in percentage points of oxygen saturation (SpO2);
+#   the temperatures and percentages quoted in the notes below are Celsius and percent.
+# Source: modelling choice of this simulator (the thresholds themselves are findings defined, with their
+#   sources, in clinosim/modules/observation/reference_data/clinical_findings.yaml).
+# Terms: SpO2 = oxygen saturation of the blood measured by a finger sensor (percent). AVPU = a four-level
+#   scale of alertness: A alert, V responds to voice, P responds only to pain, U unresponsive. NRS =
+#   numeric rating scale, the patient's own 0-10 pain score. COPD = chronic obstructive pulmonary disease.
+#   CPOT / BPS / PAINAD = pain scales scored by an observer for patients who cannot report pain. Objective
+#   / Subjective = the examination-and-measurement part and the patient-reported part of a note. More:
+#   docs/reference/glossary.md.
 #
-# A progress note with an authored time summarises the readings of the
-# notable_labs.yaml `window_hours` up to that time (the period since the
-# previous day's note); without an authored time, the readings of its
-# hospital day. The Objective prints the latest recorded value of each vital
-# (with the oxygen device and flow of the SpO2 reading), then the extreme
-# values of the period that are abnormal and differ from the latest value.
-# Trend words in the Subjective (new / persistent / worsening / resolving
-# fever, SpO2 trend) compare the period's extremes with the previous
-# period's extremes, never single readings. A trend word describes the
-# patient's present state, so it is written only when the latest reading of
-# the period is itself beyond the threshold, and then with the latest value
-# and the period's peak; a peak the latest reading no longer shows is stated
-# as "the past 24 h's peak, now back at X" (Issue #3401). A patient with a
-# lower SpO2 target (progress_exam.yaml limit_overrides, COPD 88 %) uses that
-# floor for the desaturation threshold and recovers at the floor plus the
-# low_spo2 finding's exit margin, as the course item does (Issue #4559).
+# Notes: A progress note with an authored time summarises the readings of the `window_hours` of
+#   notable_labs.yaml up to that time (the period since the previous day's note); without an authored
+#   time it uses the readings of its hospital day. The Objective prints the latest recorded value of each
+#   vital sign (with the oxygen device and flow of the SpO2 reading), then the extreme values of the
+#   period that are abnormal and differ from the latest value. Trend words in the Subjective (new /
+#   persistent / worsening / resolving fever, SpO2 trend) compare the period's extremes with the previous
+#   period's extremes, never single readings. A trend word describes the patient's present state, so it is
+#   written only when the latest reading of the period is itself beyond the threshold, and then with the
+#   latest value and the period's peak; a peak the latest reading no longer shows is stated as "the past
+#   24 h's peak, now back at X" (Issue #3401). A patient with a lower SpO2 target (progress_exam.yaml
+#   `limit_overrides`, for example COPD at 88 %) uses that floor as the desaturation threshold and counts
+#   as recovered at the floor plus the exit margin of the low_spo2 finding, the same as the course item
+#   (Issue #4559). Further decisions are recorded at Issues #3235 and #3247.
+
 metadata:
   kind: reference
   name: progress_vitals
@@ -40,8 +56,8 @@ metadata:
 #   spo2_drop: an SpO2 desaturation is worsening when the minimum fell more
 #     than this many points below the previous minimum.
 trend:
-  fever_rise_c: 0.3
-  spo2_drop: 2
+  fever_rise_c: 0.3  # degrees Celsius
+  spo2_drop: 2  # percentage points of SpO2
 
 # A self-reported pain score (NRS) is quoted only while the patient's latest
 # AVPU level of the period is one of these (Issue #3455: the same reading the

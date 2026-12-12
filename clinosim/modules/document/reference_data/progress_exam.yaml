@@ -1,16 +1,38 @@
-# How a daily progress note's physical exam and general state follow the
-# vital signs of the note's period (Issue #3235). Read by
-# narrative/_progress_exam.py and applied by narrative/renderers/progress_note.py
-# (the H&P exam is the admission-day exam and is not judged here).
+# What it is: Rules for how a hospital progress note's physical-exam text and "general state" line follow the
+#   patient's vital signs: which vital readings count as abnormal, which phrases of the authored exam
+#   a reading contradicts (and so are dropped), what is added when a reading is abnormal, and how the
+#   note words the course (new, persisting, improving, resolved).
+# Affects: The physical-exam, general-state and assessment-of-course wording of generated inpatient progress
+#   notes and nursing notes, in English and Japanese. It does not change any recorded measurement.
+# Read by: clinosim/modules/document/narrative/_progress_exam.py, _progress_symptoms.py, _state_change.py and
+#   _nursing_shift_items.py, applied by clinosim/modules/document/narrative/renderers/progress_note.py
+#   and _composers.py. (The admission-day exam is not judged by this file.)
+# How to edit: Text edit only. Finding names under `limits` must exist in
+#   clinosim/modules/observation/reference_data/clinical_findings.yaml; vital names are the vital-sign
+#   fields of the patient record. Keep lists in their order where noted. See README.md in this directory
+#   for the file family.
+# Units: oxygen saturation floor (`low` of limit_overrides) in percent SpO2; `min_change` in the unit of
+#   its vital (degrees Celsius for temperature, beats per minute for heart rate, breaths per minute for
+#   respiratory rate, percentage points for SpO2, mmHg for systolic blood pressure); `max_age_months`
+#   in months; `min_readings` and `min_days` as counts; `resolved_window_hours` in hours.
+# Source: modelling choice of this simulator. The COPD oxygen target of 88-92 % follows the GOLD (Global
+#   Initiative for Chronic Obstructive Lung Disease) and BTS (British Thoracic Society) practice cited in
+#   the oxygen-therapy settings of this simulator; the newborn rule cites the PALS (Pediatric Advanced
+#   Life Support) low-blood-pressure cut-off. The persistence rules, course-item changes and windows are
+#   conventions of this simulator (none was verified against a guideline).
+# Terms: SpO2 = oxygen saturation (percent). AVPU = alertness scale: A alert, V responds to voice, P responds
+#   only to pain, U unresponsive. RR = respiratory rate; HR = heart rate; BP = blood pressure. COPD =
+#   chronic obstructive pulmonary disease. NRS = patient-reported 0-10 pain score. Objective /
+#   Subjective / Assessment = parts of a note. "Exit margin" = how far back inside the limit a reading
+#   must be before the abnormal state is considered over. More: docs/reference/glossary.md.
 #
-# The progress-note exam is the disease's authored exam of the nearest earlier
-# day, written per severity and not from the patient's readings. A statement
-# of that text a reading of the note's period contradicts ("全身状態良好" on a
-# febrile day, "呼吸数正常" at RR 28, "頻脈" at HR 80) is left out, and an
-# abnormal reading the exam does not state is added to the matching system
-# ("発熱あり", "頻脈", "SpO2 低下、酸素投与下"). The same vocabulary of vital-
-# stating terms as the ED note of an admitted patient
-# (ed_note_admitted.yaml exam_vital_terms) is read, plus ``extra_terms``.
+# Notes: The progress-note exam is the disease's authored exam of the nearest earlier day, written per
+#   severity and not from the patient's readings. A statement of that text that a reading of the note's
+#   period contradicts ("全身状態良好" on a febrile day, "呼吸数正常" at a respiratory rate of 28, "頻脈"
+#   at a heart rate of 80) is left out, and an abnormal reading the exam does not state is added to the
+#   matching body system ("発熱あり", "頻脈", "SpO2 低下、酸素投与下"). The same vocabulary of vital-sign
+#   phrases as the emergency-department note of an admitted patient (ed_note_admitted.yaml
+#   `exam_vital_terms`) is read, plus `extra_terms` below. Original decisions: Issue #3235.
 
 metadata:
   kind: reference
@@ -74,8 +96,8 @@ limits:
 # Adults and older children are judged on a single reading as before.
 sustained_low:
   systolic_bp:
-    max_age_months: 0
-    min_readings: 2
+    max_age_months: 0  # months of age: 0 = a newborn (0 months old)
+    min_readings: 2  # consecutive low readings needed
     accompanying_vitals: [heart_rate, respiratory_rate, spo2, temperature_celsius]
 
 # A patient's own target range replaces the adult ``low`` of the vital
@@ -89,7 +111,7 @@ sustained_low:
 # (narrative/renderers/_composers.py) reads the same floor.
 limit_overrides:
   - vital: spo2
-    low: 88
+    low: 88  # percent SpO2: the lowest value not counted as low for these patients
     disease_ids: [copd_exacerbation]
     chronic_code_prefixes: [J44]
 
@@ -166,6 +188,8 @@ state_findings:
 # worth a course statement (not guideline cut-offs; none was verified against
 # a source); the pseudo-vitals have no value and need none.
 course_items:
+  # min_change is in the vital's own unit: degrees Celsius (temperature), beats/min (heart rate),
+  # breaths/min (respiratory rate), percentage points (SpO2), mmHg (systolic blood pressure)
   - {vital: temperature_celsius, state: high, min_change: 0.5, name: {ja: 発熱, en: fever}}
   - {vital: heart_rate, state: high, min_change: 10, name: {ja: 頻脈, en: tachycardia}}
   - {vital: heart_rate, state: low, min_change: 10, name: {ja: 徐脈, en: bradycardia}}
@@ -189,8 +213,8 @@ course_items:
 #     hold, so one normal reading is never "resolved"; likewise a modelling
 #     choice.
 course_state:
-  resolved_window_hours: 24
-  resolved_min_readings: 2
+  resolved_window_hours: 24  # hours
+  resolved_min_readings: 2  # readings
 
 # The Assessment of a note names the problem when the level of consciousness
 # stays below Alert (Issue #3471). AVPU comes from the physiology, not from a
@@ -205,7 +229,7 @@ course_state:
 #   work_up: the causes the work-up looks for, the usual reversible causes of
 #     delirium and acute confusion.
 consciousness_course:
-  min_days: 2
+  min_days: 2  # consecutive hospital days
   delirium_complications: [delirium, postoperative_delirium, icu_delirium, delirium_tremens]
   work_up:
     ja: [薬剤, 感染, 電解質, 低酸素]

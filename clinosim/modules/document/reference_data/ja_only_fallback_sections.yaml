@@ -1,31 +1,25 @@
-# ja_only_fallback_sections.yaml — US ADMISSION_HP narrative sections
-# whose template-side builders emit Japanese text as the authored
-# fallback (not a locale-routing regression).
+# What it is: A short list of section names of the US admission history-and-physical note whose text is
+#   intentionally written in Japanese when no English text was authored. The list keeps a quality
+#   check from counting that Japanese as a mistake.
+# Affects: Only the quality-check counters and the note-composition check, not the generated notes
+#   themselves. The check that counts Japanese characters in US admission notes skips the sections
+#   listed here.
+# Read by: clinosim/modules/document/audit.py (the Japanese-character counter for US admission notes) and
+#   clinosim/modules/document/narrative/semantic_check.py (the per-section composition check).
+# How to edit: Text edit only. Add a section slug only when its builder is documented to tag its output
+#   as a Japanese-only fallback when the note is generated and the underlying source data (the
+#   disease files' course archetypes, history-of-present-illness templates and so on) has no
+#   per-language text. Do not add a section to hide a real language mistake.
+# Units: n/a (section names only).
+# Source: Moved here from a fixed list in the audit code (a modelling choice of this simulator).
+# Terms: slug = the machine name of a note section; H&P = history and physical (the admission note);
+#   HPI = history of present illness; fallback = the text used when no authored text exists. More:
+#   docs/reference/glossary.md.
 #
-# Consumed by `clinosim/modules/document/audit.py` (`_count_us_hp_ja_chars`
-# → the US HP-note Bug A residual-gap counter) and by
-# `clinosim/modules/document/narrative/semantic_check.py` (the per-section
-# composition walker). The audit counts Japanese chars in every
-# ADMISSION_HP section EXCEPT the ones listed here; the Japanese chars in
-# an excluded section are the intentional :ja_only_fallback output of
-# `_build_<section>` and must not be treated as a regression.
-#
-# Membership is opt-in: add a section slug ONLY when its builder is
-# documented to tag `:ja_only_fallback` at generation time and the
-# underlying source data (disease YAML course_archetypes, HPI templates,
-# etc.) has no per-language split. The paired commentary lives in
-# audit.py's module-level docstring (see "AD-65 Bug A code fix" + the
-# β-JP-1 chain 1a extension).
-#
-# Current entries:
-#   - hpi: `build_hpi` fallback — pre-F-3 HPI generation emitted ja
-#     text whenever disease YAML HPI templates were absent (which is
-#     every disease at the time of audit).
-#   - physical_examination: `build_physical_examination` fallback —
-#     same source gap, matching builder.
-#   - assessment_and_plan: `build_assessment_and_plan` fallback added
-#     at β-JP-1 chain 1a once `ctx.disease_protocol` wiring surfaced
-#     the same per-section data-authoring gap.
+# Notes: Current entries. hpi: the history builder wrote Japanese text whenever the disease files had no
+#   history templates, which was every disease when the audit was made. physical_examination: the
+#   exam builder has the same gap in its source data. assessment_and_plan: added once the disease
+#   protocol was wired into that builder and the same per-section authoring gap appeared.
 
 metadata:
   kind: reference
@@ -33,6 +27,7 @@ metadata:
     clinosim/modules/document/audit.py (KNOWN_JA_ONLY_FALLBACK_SECTIONS
     frozenset) prior to hardcoded-review Phase A2.
 
+# Section slugs excluded from the check.
 sections:
   - hpi
   - physical_examination

@@ -1,28 +1,35 @@
-# How a daily note's plan lists the medications (Issue #3247). Read by
-# narrative/_medication_plan.py::medication_plan_rules and applied by
-# narrative/_medication_plan.py::note_medications (progress-note plan) and
-# ranked_medication_names (H&P initial medications).
+# What it is: The rules for how a daily progress note's plan lists the patient's medicines: which kinds of
+#   medicine are named first (life-sustaining drips, then infection-fighting drugs, blood thinners,
+#   insulin and pain relief, then other injected drugs, then the usual tablets), how a single-dose
+#   order and an "only if needed" order are worded, and how many drugs one list names before the
+#   rest are counted.
+# Affects: The medication line of the plan in generated progress notes and the "initial medications" list
+#   of the admission history and physical, in English and Japanese. Which medicines the patient
+#   receives is not changed, only their order and wording in the note.
+# Read by: clinosim/modules/document/narrative/_medication_plan.py (medication_plan_rules, note_medications and
+#   ranked_medication_names).
+# How to edit: Text edit only. `tiers` is an ordered list, highest priority first (order matters). A drug
+#   belongs to the first tier whose drug classes (classes in codes/data/drugs.yaml, including their
+#   parent classes) it has or, failing that, whose route classes (route_classes in the same file) its
+#   administration route is in; every other drug comes after all tiers (chronic oral drugs). Within
+#   a tier drugs keep the order of the medication record. Aspirin is an antiplatelet in heart attack
+#   and stroke, so it ranks in the antithrombotic tier ahead of its anti-inflammatory (nsaid) class.
+#   See README.md in this directory for the file family.
+# Units: max_listed is a number of drugs per list; the other values are class names and words.
+# Source: Clinical convention for daily progress-note plans (life-sustaining and time-critical therapy
+#   first); a modelling choice of this simulator rather than a published ranking.
+# Terms: vasopressor / inotrope = drugs that raise blood pressure / strengthen the heartbeat; antithrombotic
+#   = anticoagulant (blood thinner), thrombolytic (clot buster) or antiplatelet; NSAID = non-steroidal
+#   anti-inflammatory drug; PRN = "as needed"; STAT = immediately; parenteral = given by injection or
+#   drip. More: docs/reference/glossary.md.
 #
-# tiers: the order in which a list names its drugs, highest first. A drug
-#   belongs to the first tier one of whose catalog classes
-#   (codes/data/drugs.yaml `classes`, with their dotted ancestors) it has, or
-#   failing that whose route class (codes/data/drugs.yaml `route_classes`)
-#   its administration route is in; every other drug comes after the tiers
-#   (chronic oral drugs). Within a tier the drugs keep the order the
-#   medication record lists them in. Life-sustaining infusions come first,
-#   then antimicrobials, antithrombotics (anticoagulants, thrombolytics and
-#   antiplatelets: aspirin is an antiplatelet in ACS and stroke, so it ranks
-#   here ahead of its nsaid class), insulin and analgesia, then other
-#   parenteral drugs.
-# one_time_frequencies: order frequencies (case-insensitive) of a one-time
-#   order; such a dose (or one of an order marked single_dose) is written as
-#   given, not as a medication being continued.
-# as_needed_marker: the word (case-insensitive) in an order frequency that
-#   makes it an as-needed order ("Q6H PRN"); a drug given only as needed is
-#   continued when given, never started or stopped by a day it is (not)
-#   needed.
-# max_listed: how many drugs one list names; the rest are counted
-#   (narrative_phrases.yaml current_medications.truncate_suffix).
+# Notes: one_time_frequencies: order frequencies (case-insensitive) of a one-time order; such a dose (or
+#   one of an order marked single_dose) is written as given, not as a medication being continued.
+#   as_needed_marker: the word (case-insensitive) in an order frequency that makes it an as-needed
+#   order ("Q6H PRN", every 6 hours as needed); a drug given only as needed is continued when
+#   given, never started or stopped by a day it is (not) needed. max_listed: how many drugs one list
+#   names; the rest are counted (narrative_phrases.yaml current_medications.truncate_suffix).
+#   Added with Issue #3247.
 
 metadata:
   kind: reference
@@ -30,6 +37,7 @@ metadata:
     Clinical convention for daily progress-note plans (life-sustaining and
     time-critical therapy first); Issue #3247.
 
+# Priority order, highest first: a drug takes the first tier it matches.
 tiers:
   - name: vasoactive
     classes: [vasopressor, inotrope]
@@ -44,8 +52,11 @@ tiers:
   - name: parenteral
     route_classes: [injection]
 
+# Frequencies that mean a one-time dose (once, stat = immediately).
 one_time_frequencies: [once, stat]
 
+# The word that marks an as-needed order (prn = pro re nata, "as needed").
 as_needed_marker: prn
 
+# Most drugs one list names (a count); the rest are summarised as "+k others".
 max_listed: 8

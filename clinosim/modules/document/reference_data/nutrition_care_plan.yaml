@@ -1,25 +1,34 @@
-# nutrition_care_plan.yaml — which record findings feed the fields of the JP
-# nutrition care plan (栄養管理計画書, MHLW form 別紙23) and of the admission
-# care plan's 特別な栄養管理の必要性 (Issue #3553). Read by
-# clinosim/modules/document/narrative/renderers/section_builders/care_plans.py
-# through clinosim.modules.document.reference_data_loaders.load_nutrition_care_plan.
+# What it is: A small table that says which findings in a Japanese patient's record switch on the "special
+#   nutrition management needed" entries of the nutrition care plan form (栄養管理計画書) and of the
+#   admission care plan. It lists chronic conditions that carry a diet restriction and diagnoses after which
+#   swallowing must be evaluated.
+# Affects: The nutrition care plan and the nutrition part of the admission care plan in generated Japanese
+#   documents: whether special nutrition management is stated as needed, which diet restriction is named,
+#   and whether swallowing is stated as "not yet evaluated".
+# Read by: clinosim/modules/document/narrative/renderers/section_builders/care_plans.py, through
+#   clinosim.modules.document.reference_data_loaders.load_nutrition_care_plan.
+# How to edit: Text edit only. The phrase keys on the right of `restriction_conditions` must exist in
+#   clinosim/locale/shared/narrative_phrases.yaml; the left-hand keys and the list entries are
+#   3-character ICD-10 categories. See README.md in this directory for the file family.
+# Units: n/a
+# Source: modelling choice of this simulator for which findings the form reflects; no guideline threshold
+#   is claimed.
+# Terms: ICD-10 = International Classification of Diseases, 10th revision; a 3-character category is the
+#   first level, e.g. E11 = type 2 diabetes. BMI = body mass index. 栄養管理計画書 = the nutrition care plan
+#   form of the Ministry of Health, Labour and Welfare (別紙23). 特別な栄養管理の必要性 = "need for special
+#   nutrition management" (yes 有 / no 無). More: docs/reference/glossary.md.
 #
-# Both forms read one nutrition state derived from the record, so they agree:
-# special nutrition management is 有 when the malnutrition risk is high
-# (underweight BMI band), the patient has a chronic condition that carries a
-# diet restriction, the active diet is nil by mouth, or a swallowing-related
-# diagnosis is on record. These are clinosim modelling choices for which
-# findings the form reflects; no guideline threshold is claimed (the BMI band
-# itself is the narrative band of _narrative_interpretation_thresholds.py).
-#
-# restriction_conditions: ICD-10 3-character category -> the narrative phrase
-#   key (narrative_phrases.yaml) naming the diet restriction. The same four
-#   conditions the nutrition assessment section already lists.
-# dysphagia_risk_categories: ICD-10 3-character categories of diagnoses after
-#   which a swallowing evaluation precedes the choice of the texture-modified
-#   diet: stroke (I60-I64) and the sequelae of aspiration (J69) and dysphagia
-#   itself (R13). The CIF holds no swallowing evaluation, so the form then
-#   says the need is not yet evaluated instead of asserting none.
+# Notes: Both forms read one nutrition state derived from the record, so they agree: special nutrition
+#   management is 有 when the malnutrition risk is high (underweight BMI band), the patient has a chronic
+#   condition that carries a diet restriction, the active diet is nil by mouth, or a swallowing-related
+#   diagnosis is on record. The BMI band itself is the narrative band of
+#   clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py.
+#   restriction_conditions: ICD-10 3-character category -> the narrative phrase key naming the diet
+#     restriction (the same four conditions the nutrition assessment section already lists).
+#   dysphagia_risk_categories: ICD-10 3-character categories of diagnoses after which a swallowing
+#     evaluation precedes the choice of the texture-modified diet: stroke (I60-I64), aspiration
+#     pneumonitis (J69) and dysphagia itself (R13). The patient record holds no swallowing evaluation,
+#     so the form then says the need is not yet evaluated instead of asserting none (Issue #3553).
 
 metadata:
   kind: reference

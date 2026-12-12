@@ -1,28 +1,33 @@
-# Per-disease chief-complaint variants (Issue #983).
+# What it is: For each disease, a short list of alternative ways a patient might state the main reason for the
+#   visit (the "chief complaint"), written in Japanese the way a Japanese chart records it. The first entry
+#   is the standard wording; the others are more natural variations.
+# Affects: The chief-complaint line of generated Japanese admission and outpatient notes (the English
+#   complaint is not taken from this file). Which variant a patient gets is fixed by the patient and
+#   encounter identifiers, so the same encounter always reads the same.
+# Read by: clinosim/modules/document/narrative/renderers/section_builders/chief_complaint.py, through
+#   clinosim/modules/document/reference_data_loaders.py; the consistency checker
+#   clinosim/modules/document/narrative/semantic_check.py also reads it.
+# How to edit: Text edit only. A bare string is a plain variant; a mapping {text, min_age, max_age, onset_types,
+#   onset_stated, encounter_types} is a variant that applies only when the visit meets those conditions.
+#   Keep the first entry of every disease unconditional (it is the standard complaint). A variant must
+#   say what the patient reports, never an examination finding, and no cause (sports, a staircase) that the
+#   visit's own complaint does not have. The keys are disease ids matching
+#   clinosim/modules/disease/reference_data/. See README.md in this directory for the file family.
+# Units: min_age and max_age in years of age (both ends included; a visit of unknown age keeps the variant); other values are text or lists of words.
+# Source: modelling choice of this simulator (patterns of complaint wording seen in Japanese charts).
+# Terms: Chief complaint = the patient's own short statement of why they came. onset_types = how the illness
+#   began (acute = sudden, subacute = over days, gradual = slowly); onset_stated = the visit records when
+#   it started. Japanese only: the English complaint comes from the disease protocol. More:
+#   docs/reference/glossary.md.
 #
-# Each disease lists 3-5 JP-only variants selected deterministically at
-# narrative-build time via a SHA256 sub-seed on (patient_id + encounter_id)
-# — a pure function of the ids (no random stream).
-#
-# Design principles (issue #983 acceptance):
-#   * First variant in each pool is the historical disease_protocol.chief_complaint.ja
-#     value (preserves the pre-fix top pattern; regression-safe on encounters that
-#     match the pool head).
-#   * Later variants introduce naturalistic diversity: atypical presentations,
-#     duration prefixes (「3日前より…」), single-symptom leads (元気消失など),
-#     and colloquial ordering — patterns actually seen in Japanese chart CCs.
-#   * Variants may carry visit conditions (Issue #3275): a mapping
-#     {text, min_age, max_age, onset_types, encounter_types} instead of a bare
-#     string. Only variants whose conditions the visit meets are picked; the
-#     first entry of a pool is the canonical complaint and has none. A variant
-#     names what the patient reports, never an examination finding, and no
-#     mechanism (sports, a stair) the visit's own complaint does not have.
-#   * JP-only. EN CCs go through the existing disease_protocol chain (no US
-#     equivalent needed — US narrative uses the encounter.chief_complaint EN
-#     string set at simulator time).
-#   * disease_id keys mirror clinosim/modules/disease/reference_data/*.yaml so a
-#     future audit can `set(disease_id_files) == set(variant_keys)` — extension
-#     coverage is by-design.
+# Notes: Each disease lists 3-5 Japanese variants. The variant is chosen at note-writing time by a hash of
+#   the patient id and the encounter id (a pure function of the identifiers, with no random draw), so the
+#   choice never disturbs anything else. The first variant of each list is the original disease-protocol
+#   complaint, so an encounter that matches it is unchanged. Later variants add natural variety: atypical
+#   presentations, duration prefixes (「3日前より…」), single-symptom leads (元気消失 and the like) and
+#   colloquial ordering, the patterns seen in Japanese chart complaints (Issue #983). Conditions on a variant
+#   were added in Issue #3275. The disease keys mirror the disease files so an audit can compare the two
+#   sets; a disease without variants simply uses its standard complaint.
 
 metadata:
   kind: reference

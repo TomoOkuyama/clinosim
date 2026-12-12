@@ -1,35 +1,52 @@
-# Outpatient SOAP content by the reason for the visit (Issues #3249, #3251, #3252).
+# What it is: The wording of an outpatient SOAP note organised by the reason for the visit: chemotherapy visit,
+#   post-discharge or post-operative visit, acute illness, screening, vaccination, well-child check,
+#   prenatal and postpartum visit. For each kind it holds the lines of each SOAP section in English and
+#   Japanese, with placeholders filled from the visit's data, plus the wording tables for vital-sign
+#   findings, vaccines and child development.
+# Affects: The Subjective, Objective, Assessment and Plan text of outpatient visit notes that are not an ordinary
+#   chronic follow-up, and the line that states the next visit.
+# Read by: clinosim/modules/document/narrative/_visit_reason.py (loads and validates this file; composes the
+#   placeholders) and clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py
+#   (applies it).
+# How to edit: Text edit only. Every line is a pair of languages (English required). A {placeholder} is filled from the
+#   visit's data; a line whose placeholder has no value for the visit is left out, because a fact the record
+#   does not hold is not written. Placeholders named {no_rx}, {all_normal}, {no_labs} and {labs_pending}
+#   have an empty value: the line is written only in that case. Write findings and decisions, never
+#   instructions to the reader: no "assess ...", "evaluate for ...", 「...を確認。」, 「...を聴取。」 or 「...評価要」 (a
+#   unit test guards this). Keep the order of lines; they are written in order.
+# Units: Age bands of well_child are in completed months (for example "0-3" = 0 to 3 months).
+#   prenatal_fundal_exam_from_weeks is in weeks of gestation. Other values are text.
+# Source: Developmental milestones (well_child.development): CDC "Learn the Signs. Act Early." milestone
+#   checklists, https://www.cdc.gov/act-early/milestones/ (pages for 2 months to 5 years, read 2026-11-16):
+#   milestones most children (75 % or more) reach by that age, one movement, one language and one social
+#   milestone per age. The infant feeding and examination wording (well_child.feeding / exam, issue #3566),
+#   the pregnancy-visit findings and the fundal-exam start week are modelling wording of this simulator, not
+#   sourced to a guideline. The remaining wording is modelling choice of this simulator unless a comment
+#   below says otherwise.
+# Terms: General terms: docs/reference/glossary.md. SOAP = Subjective, Objective, Assessment, Plan. visit_kinds =
+#   how a visit is mapped to a kind: by the simulator's visit type, by the condition the visit was for
+#   (takes precedence), or by the chronic ICD-10 code of a follow-up visit (Z34 = supervision of normal
+#   pregnancy, Z39 = postpartum care). Cytotoxic = chemotherapy that kills dividing cells (as opposed to
+#   hormone or antibody treatment). Febrile neutropenia = fever with a very low white-cell count after
+#   chemotherapy. HER2 = a protein targeted by an antibody drug. GnRH agonist = a hormone drug used to lower
+#   testosterone. BCG = bacillus Calmette-Guerin, an immunotherapy given into the bladder. Fundal height =
+#   the height of the top of the womb, measured in pregnancy. LMP = last menstrual period. Lochia = the
+#   discharge after delivery. VIS = Vaccine Information Statement (US). 予診票 = the pre-vaccination
+#   questionnaire (Japan). Tachycardia / hypoxemia / AF = fast heart rate / low blood oxygen / atrial
+#   fibrillation.
 #
-# The outpatient SOAP (narrative/renderers/section_builders/outpatient_soap.py)
-# is organised around the reason for the visit: the simulator records the kind
-# of visit it ran (CIF ``condition_event.visit_type``) and the condition it was
-# for (``condition_event.visit_condition_id``); ``visit_kinds`` maps them to one
-# of the kinds below. A visit with no kind is a chronic follow-up (or an
-# encounter-protocol visit) and keeps the chronic-condition note.
-#
-# Each kind lists the lines of each SOAP section, each a language map (English
-# required). ``{placeholder}`` values are composed from the visit's CIF data by
-# ``narrative/_visit_reason.py``; a line whose placeholder has no value for the
-# visit is left out (a fact the record does not hold is not written). A few
-# placeholders are conditions with an empty value (``{no_rx}``, ``{all_normal}``,
-# ``{no_labs}``, ``{labs_pending}``): the line is written only in that case.
-# ``conditions`` adds lines for one visit condition after the kind's lines.
-#
-# Text records findings and decisions, never instructions to the reader
-# (Issue #3251): no "assess ...", "evaluate for ...", 「…を確認。」, 「…を聴取。」,
-# 「…評価要」 (guard: tests/unit/modules/document/narrative/test_visit_reason_soap_3249.py).
-#
-# Infant feeding and examination (``well_child.feeding`` / ``exam``, Issue
-# #3566): clinosim modelling wording, not sourced to a guideline. The record
-# holds no feeding history or examination finding, so each entry is the
-# generic observation of a well infant of that age band and never an abnormal
-# finding; the lines are written for infants only (the bands stop at 11 months).
-#
-# Developmental milestones (``well_child.development``): CDC "Learn the Signs.
-# Act Early." milestone checklists (https://www.cdc.gov/act-early/milestones/,
-# pages for 2 months to 5 years, read 2026-11-16) — milestones most children
-# (75 % or more) reach by that age; one movement, one language and one social
-# milestone per age.
+# Notes:
+#   The outpatient SOAP is organised around the reason for the visit (issues #3249, #3251, #3252): the
+#   simulator records the kind of visit it ran (the visit_type of the condition event) and the condition it
+#   was for (visit_condition_id); visit_kinds maps them to one of the kinds below. A visit with no kind is a
+#   chronic follow-up (or an encounter-protocol visit) and keeps the chronic-condition note. Each kind lists
+#   the lines of each SOAP section, each a language map; the placeholders are composed by _visit_reason.py.
+#   conditions adds lines for one visit condition after the kind's lines.
+#   Infant feeding and examination (well_child.feeding / exam, issue #3566): the record holds no feeding
+#   history or examination finding, so each entry is the generic observation of a well infant of that age
+#   band and never an abnormal finding; the lines are written for infants only (the bands stop at 11
+#   months).
+
 metadata:
   kind: reference
   name: visit_reason_soap
@@ -223,7 +240,7 @@ kinds:
   # postpartum visit. The record holds no fundal height, fetal heart rate,
   # lochia or wound finding and no depression-screening result, so the
   # objective lines are the generic normal-course findings of an uncomplicated
-  # pregnancy / puerperium (clinosim modelling wording, not a measurement, as
+  # pregnancy / puerperium (modelling wording of this simulator, not a measurement, as
   # ``well_child.exam``); no screening score is written. A line whose
   # placeholder has no value is left out. {pregnancy_known} / {fundal_exam}
   # have empty values: the line is written when the record holds the pregnancy
@@ -384,7 +401,7 @@ vaccine_detail:
     ja: " ({site})"
 
 # Gestational age (weeks) from which a prenatal visit states the fundal height
-# and fetal movements (Issue #3666); a clinosim modelling choice.
+# and fetal movements (Issue #3666); a modelling choice of this simulator.
 prenatal_fundal_exam_from_weeks: 20
 
 # Prose of the route and site of a dose (the schedule's ``administration``

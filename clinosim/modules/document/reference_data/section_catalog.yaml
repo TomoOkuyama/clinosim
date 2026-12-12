@@ -1,65 +1,64 @@
-# Document section catalog — single source of truth for section slug metadata.
+# What it is: The list of section types that generated clinical documents are built from (for example
+#   "Chief complaint", "Plan", "Discharge medications"). Each entry gives the section's English title, its
+#   Japanese title and the standard code (a LOINC code) that labels that kind of section.
+# Affects: The section headings and section codes of every generated clinical document (admission note,
+#   progress note, discharge summary, nursing note and so on), in the English and Japanese output.
+# Read by: clinosim/locale/loader.py (load_section_catalog); the FHIR document builder
+#   clinosim/modules/output/fhir_r4/documents/composition.py and
+#   clinosim/modules/document/narrative/registry.py. Every section named in document_type_specs.yaml must
+#   have an entry here, otherwise loading fails.
+# How to edit: Text edit only. Adding a section type is one new entry here plus a reference to its key in
+#   document_type_specs.yaml. Keep a code empty ("") rather than guessing one. See README.md in this
+#   directory for the common layout of these files.
+# Units: n/a
+# Source: LOINC section codes (Regenstrief Institute), each one checked against the terminology server
+#   tx.fhir.org or the LOINC search service and registered in clinosim/codes/data/loinc.yaml; Japanese
+#   titles follow the Japanese record-keeping conventions (JSOG, MHLW standard medical record guidance)
+#   where the section is an established one; other titles are a modelling choice of this simulator.
+# Terms: LOINC = a standard code system for clinical observations and document sections. SOAP = Subjective /
+#   Objective / Assessment / Plan, the layout of an outpatient note. H&P = history and physical (the
+#   admission note). ED = emergency department. More: docs/reference/glossary.md.
 #
-# Introduced by META #957 close-out session 97 (2026-09-02): before this file,
-# section metadata (JA title / EN title / LOINC coding) was authored across
-# three parallel dicts in
-# `clinosim/modules/output/fhir_r4/documents/composition.py` (`_SECTION_TITLE_JA`,
-# `_SECTION_TITLE_EN`, `_SECTION_LOINC`). PRs adding a new section type (e.g. #991
-# OPERATIVE_NOTE, #992 PROCEDURE_NOTE, #961 death certificate) had to update all
-# three tables plus the section builder in `template_generator.py` — asymmetric
-# updates produced silent drift (raw machine slug leaking as
-# `Composition.section.title` in JP output; 36 hits in a p=500 JP verify sim
-# were caused by PR #991 forgetting the JA-side dict, patched by PR #1055).
+# Key layout (each entry):
+#   <section key>:        a short machine name, for example "subjective"
+#     title: {en, ja}     the heading shown in English or Japanese output
+#     loinc: "<code>"     the standard code of the section, or "" when no LOINC code means the same thing
+#                         (staff, ward, length of stay, ...); such a section is output with title and text only
+#     description: ...    optional one-line note on the clinical scope (for maintainers; never output)
 #
-# ``loinc`` is the section code and must mean the section (Issue #2391,
-# checked by tests/unit/modules/document/test_section_loinc_meaning_2391.py). A section whose
-# meaning has no LOINC section code (staff, ward, length of stay, ...) has
-# ``loinc: ""`` and is emitted with its title and text only.
+# Naming of the keys:
+#   * subjective / objective / assessment / plan: the four parts of an outpatient or progress note
+#   * admission_*, hospital_course, discharge_*: inpatient course documents
+#   * nursing_*, care_plan, adl_assessment: nursing note sections (ADL = activities of daily living)
+#   * op_*: operative note (surgery) sections; pn_*: procedure note (non-surgical procedure) sections
+#   * dds_*: discharge summary of a patient who died; nutrition_*: dietitian / nutrition plan sections
 #
-# This file is the single SoT. Every section slug authored in
-# `document_type_specs.yaml` MUST have an entry here (fail-loud at import time
-# in `_validate_section_catalog_coverage`). Adding a new slug is one edit:
-# add an entry here and reference it from `document_type_specs.yaml`.
-#
-# Schema (validated by Pydantic in `clinosim/locale/loader.py::load_section_catalog`):
-#
-#   <slug>:
-#     title_ja: <str>      # Japanese display title for JP output
-#     title_en: <str>      # English display title for US output
-#     loinc: <str>         # LOINC section code (codes/data/loinc.yaml), or "" for none
-#     description: <str>   # (optional) one-line maintainer note — clinical scope
-#
-# Naming conventions:
-#   * `subjective` / `objective` / `assessment` / `plan` — SOAP outpatient / progress notes
-#   * `admission_*` / `hospital_course` / `discharge_*` — inpatient course docs
-#   * `nursing_*` / `care_plan` / `adl_assessment` — nursing note sections
-#   * `op_*` — operative note (surgical) sections (Issue #991)
-#   * `pn_*` — procedure note (non-surgical procedure) sections (Issue #992)
-#   * `dds_*` — death discharge summary sections (Issue #961)
-#   * `nutrition_*` — dietitian / nutrition management plan sections
-#
-# LOINC selection guidance:
-#   * Use the LOINC section code whose meaning is the section's (C-CDA
-#     section codes where one exists), verified on tx.fhir.org `$lookup` and
-#     registered in codes/data/loinc.yaml. Issue #2391 found sections coded
-#     from a guidance list that named codes by the wrong meaning (51852-2 is
-#     "Letter", 51897-7 "Healthcare Associated Infection report", 8646-2
-#     "Hospital admission diagnosis").
+# How a code is chosen:
+#   * Use the LOINC section code whose meaning is the section's (a C-CDA section code where one exists).
+#     A past review found sections coded from a list that named codes by the wrong meaning (51852-2 is
+#     "Letter", 51897-7 "Healthcare Associated Infection report", 8646-2 "Hospital admission
+#     diagnosis"); a test (tests/unit/modules/document/test_section_loinc_meaning_2391.py) now checks
+#     each code against its meaning (Issue #2391).
 #   * A broader code is acceptable when it contains the section's meaning:
-#       18776-5 "Plan of care note"           — plan / policy / schedule / follow-up
-#       29554-3 "Procedure narrative"         — procedure body text without a
-#                                               specific operative-note code
-#       85847-2 "Patient Care team information" — surgeon / operator / staff
-#       61144-2 "Diet and nutrition Narrative" — dietitian / nutrition family
-#       69453-9 "Cause of death"              — the cause-of-death fields
-#   * Otherwise leave ``loinc: ""``: an empty code is unknown, a wrong code is
-#     a false statement.
+#       18776-5 "Plan of care note"           - plan / policy / schedule / follow-up
+#       29554-3 "Procedure narrative"         - procedure body text without a specific operative-note code
+#       85847-2 "Patient Care team information" - surgeon / operator / staff
+#       61144-2 "Diet and nutrition Narrative" - dietitian / nutrition family
+#       69453-9 "Cause of death"              - the cause-of-death fields
+#   * Otherwise leave loinc as "": an empty code means unknown, a wrong code is a false statement.
 #
-# JA translation guidance:
-#   * Follow JSOG / MHLW 標準診療録記載要領 conventions when the section is
-#     clinically established.
-#   * Match existing `_SECTION_TITLE_JA` values verbatim (behavior-preserving
-#     migration); only novel entries use fresh translations.
+# Japanese titles: follow the JSOG / MHLW 標準診療録記載要領 (JSOG conventions and the Ministry of Health,
+#   Labour and Welfare standard medical-record guidance; "standard medical record entry guidance") when
+#   the section is clinically established; the titles first written before this file existed were kept
+#   unchanged, and only new sections have fresh translations.
+#
+# History: This file replaced three separate title / code tables that lived in the FHIR document builder
+#   (a Japanese-title table, an English-title table and a LOINC table). Adding a section type then meant
+#   editing all three plus the section builder, and a missed edit let the raw machine key appear as the
+#   section title in Japanese output (36 occurrences in a 500-patient Japanese test run, fixed in PR #1055
+#   after PR #991 added the operative note without its Japanese title). The consolidation was made under
+#   META issue #957 (2026-09-02); section types added since: operative note (Issue #991), procedure note
+#   (Issue #992), death certificate sections (Issue #961).
 
 # ---------------------------------------------------------------------------
 # SOAP outpatient / progress notes

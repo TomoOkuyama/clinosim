@@ -1,48 +1,47 @@
-# Per-disease pertinent-negative pool for HPI enrichment (Issue #984).
+# What it is: For each disease, a short ordered list of "pertinent negatives": things a doctor would
+#   explicitly note as absent when taking the history of that disease ("no fever", "no chest pain"
+#   for diabetic ketoacidosis). In a real chart they show what was asked and ruled out. Each entry
+#   gives the wording in Japanese and English, optionally the symptom words it must not contradict,
+#   and optionally a record rule that cancels it.
+# Affects: The review-of-systems ("ROS: ...") tail of the history of present illness in generated admission
+#   and emergency notes. The note writes the first two entries left after filtering. A disease with
+#   no entry gets no tail rather than an invented one. The US locale does not read this file at
+#   present; only languages with authored narrative content use it.
+# Read by: clinosim/modules/document/reference_data_loaders.py (the shape check and the list of known
+#   contradiction rules) and the history builder in clinosim/modules/document/narrative/ (the
+#   record rules are evaluated by _ros_contradictions.py).
+# How to edit: Text edit only. Each disease_id key must be a disease file name; the list order is the
+#   writing order. An entry has `text` (per language; `ja` and `en`, English required because it is
+#   the fallback language), optional `symptoms` (per language, the symptom words the negative
+#   denies; if one of them appears, not itself negated, in the chief complaint or the onset text, the
+#   entry is skipped because it would deny the patient's own complaint; matching ignores letter
+#   case) and optional `contradicted_by` (a closed list of record rules, names registered in the
+#   condition-name registry of clinosim/modules/clinical_course/predicates.py). The rules are:
+#   head_imaging_abnormal = a head CT or MRI whose impression is an abnormal read;
+#   consciousness_impaired = arrival AVPU below Alert or GCS below 15; fever_present = the first
+#   recorded temperature is at or above the fever line of progress_vitals.yaml (37.5 degrees
+#   Celsius). Every "no fever" entry should list fever_present. An entry without `symptoms` (for
+#   example "外傷の既往確認", "他部位外傷精査中") denies nothing the patient presents with and is never
+#   filtered. An empty list means no per-disease negatives. Keep entries short so the whole history
+#   stays realistic in length (about 100-150 characters). See README.md in this directory for the
+#   file family.
+# Units: n/a (phrases and symptom words only).
+# Source: modelling choice of this simulator; the entries are disease-specific mnemonics of what an
+#   admitting physician would explicitly note as negative when working up that diagnosis.
+# Terms: ROS = review of systems (a checklist of symptoms asked about); HPI = history of present illness;
+#   CT / MRI = imaging scans; AVPU = Alert / responds to Voice / responds to Pain / Unresponsive;
+#   GCS = Glasgow Coma Scale (15 = normal); DKA = diabetic ketoacidosis. More: docs/reference/glossary.md.
 #
-# Real EHR HPI narratives include ROS pertinent negatives ("発熱なし・下痢なし"
-# for DKA, "胸痛なし・片麻痺なし" for PE) that document what was actively
-# asked and ruled out — clinically essential for disposition reasoning.
-#
-# Each disease_id maps to an ordered list of negatives. An entry has:
-#   text:     the negative phrase per language (``ja``, ``en``; English is
-#             required and is the fallback language, Issue #3206)
-#   symptoms: (optional) per language, the symptom terms the negative denies.
-#             When one of them is present (not itself negated) in the chief
-#             complaint or the onset text of the encounter, the negative would
-#             deny the patient's own complaint and is skipped (Issue #3228).
-#   contradicted_by: (optional) closed list of record rules (evaluated by
-#             ``narrative/_ros_contradictions.py``; the names are entries of
-#             the condition-name registry, ``clinical_course/predicates.py``
-#             ``NAMED_CONDITIONS``, Issue #4490): the negative is dropped
-#             when one holds for the encounter -- ``head_imaging_abnormal``
-#             (a head CT/MRI whose impression is an abnormal read) and
-#             ``consciousness_impaired`` (arrival AVPU below Alert or GCS
-#             below 15) (Issue #3391) and ``fever_present`` (the first
-#             recorded temperature is at or above the fever line of
-#             ``progress_vitals.yaml``, 37.5 °C; every "no fever" negative
-#             lists it, Issue #3558).
-#             Entries without ``symptoms`` (e.g. "外傷の既往確認",
-#             "他部位外傷精査中") deny nothing the patient presents with and are
-#             never filtered. Matching ignores letter case.
-# The HPI writes the first 2 entries left after filtering as a "ROS: ..." tail
-# in the document language (``narrative_text.hpi.ros`` / ``list_sep``).
-# Missing disease_id → no ROS tail rather than a fabricated one.
-#
-# Design notes:
-#   - Content is disease-specific mnemonics for "what an admitting physician
-#     would explicitly note as negative when working up this diagnosis"
-#   - Kept short so total HPI length stays realistic (target 100-150 chars)
-#   - The HPI extras are written only for languages with authored narrative
-#     content (``authored_narrative_languages``); the US locale emits its
-#     own generic onset phrase and does not read this file today.
-#   - Empty list = no per-disease negatives; template emits nothing.
+# History: The list was added in Issue #984. The English-required rule came with Issue #3206, the `symptoms`
+#   filter with Issue #3228, `contradicted_by` with Issue #3391 and the fever rule with Issue #3558.
 
 metadata:
   kind: reference
   name: hpi_pertinent_negatives
   source: clinosim
 
+# One list per disease id. Per entry: text = wording, symptoms = words it must not contradict,
+# contradicted_by = record rule that cancels it (see the header).
 diabetic_ketoacidosis:
   - text: {ja: "発熱なし", en: "no fever"}
     symptoms: {ja: ["発熱", "高熱", "微熱", "熱発"], en: ["fever"]}

@@ -1,37 +1,39 @@
-# Hedging phrase registry — narrative template density improvement (2026-08-17).
+# What it is: A phrase bank for softening statements in generated notes. When a note mentions something
+#   that comes from the typical course of a disease (an expected symptom, a usual trajectory, a
+#   possible complication) but the patient's record does not actually confirm it, the note must
+#   not state it as fact. This file holds, per topic (symptom, trajectory, lab finding,
+#   treatment, complication, chronic status), a "confirmed" wording that asserts the item and an
+#   "unconfirmed" wording that says it was not reported or is only a possibility, in Japanese
+#   and English.
+# Affects: Hedged sentences in generated notes, in Japanese and English, for items that the record does
+#   or does not back. At the time of writing no note builder calls the helper yet (it is available
+#   to the narrative templates and covered by tests), so the generated notes do not change when
+#   this file is edited.
+# Read by: clinosim/modules/document/narrative/_hedging.py (hedged_phrase), which gets the registry through
+#   load_document_data_yaml in clinosim/modules/document/reference_data_loaders.py.
+# How to edit: Text edit only. To add a topic: (1) choose a stable snake_case key such as chest_pain or
+#   dyspnea; (2) give `confirmed` and `unconfirmed` lists under both `ja` and `en`; (3) every phrase
+#   must contain exactly one `{value}` placeholder, which is replaced by the localized noun; (4)
+#   optionally add a `neutral` list for a case that is neither confirmed nor unconfirmed (for
+#   example "sedation status to be determined"). When the caller passes no random chooser the
+#   first phrase of a list is used, so put the preferred wording first. See README.md in this directory for the file family.
+# Units: n/a (phrases only).
+# Source: modelling choice of this simulator.
+# Terms: confirmed = the patient's record holds the item (a measured lab, a given medicine, an observed
+#   event); unconfirmed = the item comes only from the disease's typical course. More:
+#   docs/reference/glossary.md.
 #
-# Purpose: enforce the design principle "Template = adequate density on its
-# own, LLM = optional quality enhancement". When a narrative section needs
-# to reference SCENARIO-derived information (未確定情報 — expected symptoms
-# / typical trajectory / differential diagnoses etc.) that is NOT backed by
-# a confirmed CIF record (measured labs / actual medications / observed
-# events), the text MUST be softened to avoid asserting scenario as fact.
-#
-# Consumed by ``_hedged_phrase(topic, confirmed, ctx)`` in template_generator.py.
-# The helper looks up ``topic`` and picks a phrase list keyed on
-# ``confirmed`` (bool). Phrases contain a single ``{value}`` placeholder
-# that receives the localized noun.
-#
-# Design contract:
-#   - CONFIRMED branch  → 断定形 ("患者は{value}を訴える。")
-#   - UNCONFIRMED branch → 不在の明示 / possibility phrasing
-#                          ("本疾患で典型的な{value}は本日訴えなし。"
-#                           "The typical {value} for this condition was
-#                           not endorsed today.")
-#
-# Adding a new topic:
-#   1. Pick a stable key (snake_case, e.g. `chest_pain`, `dyspnea`)
-#   2. Provide `confirmed` and `unconfirmed` lists in both `ja` and `en`
-#   3. Every phrase MUST carry exactly one `{value}` placeholder
-#   4. Optional: `neutral` list for cases where the topic is neither
-#      confirmed nor unconfirmed (used e.g. for "sedation status TBD")
+# History: Introduced in 2026-08 to enforce a design rule: a note template must read adequately on its
+#   own, and an optional language model only improves it. Confirmed wording asserts ("The patient
+#   complains of {value}."); unconfirmed wording states the absence or a possibility ("The typical
+#   {value} for this condition was not endorsed today.").
 
-# ── Symptom-class hedging ─────────────────────────────────────────
 metadata:
   kind: reference
   name: hedging_phrases
   source: clinosim
 
+# ── Symptom-class hedging ─────────────────────────────────────────
 symptom:
   confirmed:
     ja:

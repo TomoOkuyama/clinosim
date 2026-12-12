@@ -1,14 +1,28 @@
-# The symptom a daily progress note's Subjective states from the recorded vital
-# signs (Issue #3454). Read by narrative/_progress_symptoms.py and applied by
-# narrative/renderers/_composers.py (progress Subjective).
+# What it is: Settings for the one symptom a daily progress note states in its Subjective part: how breathing is
+#   going, worked out from the recorded respiratory rate, oxygen saturation and oxygen therapy. It also
+#   lists the diseases whose course is described by a withdrawal syndrome's heart rate.
+# Affects: The Subjective sentence of inpatient progress notes for respiratory diseases ("breathing improving" or
+#   "呼吸困難感 improving"), and the course line of an alcohol-withdrawal admission (active, then settling).
+# Read by: clinosim/modules/document/narrative/_progress_symptoms.py; the sentences are composed by
+#   clinosim/modules/document/narrative/renderers/_composers.py.
+# How to edit: Text edit only. diseases are disease ids (a file clinosim/modules/disease/reference_data/<id>.yaml must
+#   exist). dyspnea_terms are matched in the admission chief complaint, in the language of the note.
+# Units: Beats per minute (heart_rate_above_bpm). Respiratory-rate and oxygen limits come from
+#   progress_exam.yaml, not from this file.
+# Source: modelling choice of this simulator; the heart-rate cut-off is the usual tachycardia limit of 100 beats
+#   per minute, and no source was read when it was moved here.
+# Terms: General terms: docs/reference/glossary.md. Dyspnea (呼吸困難) = breathlessness. Respiratory state (呼吸状態) =
+#   the neutral wording used when the complaint does not name breathlessness. SpO2 = blood oxygen
+#   saturation. Withdrawal syndrome = the illness after stopping a substance such as alcohol; its heart rate
+#   is high while it is active. onset_known_types values: acute, injury.
 #
-# clinosim records no cough, wheeze or sputum; the one symptom of a respiratory
-# admission the CIF supports is the respiratory state: the respiratory rate, the
-# SpO2 and the oxygen therapy of the latest reading of the note's period against
-# the previous period's (progress_exam.yaml: the high-rate / low-SpO2 limits,
-# the patient's own SpO2 target, and the ``min_change`` of the course items that
-# decides whether a persisting abnormality is improving or worsening). The
-# note therefore states only how breathing is going, never a cough or wheeze.
+# Notes:
+#   The simulator records no cough, wheeze or sputum. The one symptom of a respiratory admission it can
+#   support is the respiratory state: the respiratory rate, the SpO2 and the oxygen therapy of the latest
+#   reading of the note's period against the previous period's (the limits and the minimum change that
+#   decides whether a persisting abnormality is improving or worsening are in progress_exam.yaml). The note
+#   therefore states only how breathing is going, never a cough or wheeze (issue #3454).
+
 metadata:
   kind: reference
   name: progress_symptoms
@@ -38,8 +52,8 @@ respiratory:
 # written for ``alcohol_withdrawal`` in narrative/renderers/_composers.py):
 # active withdrawal while the highest rate is above ``heart_rate_above_bpm``,
 # settling once it is no longer above it after a previous period that was. The
-# cut-off is the tachycardia limit of 100/min (clinosim modelling choice; no
-# source read when it was moved here).
+# cut-off is the tachycardia limit of 100/min (a modelling choice of
+# this simulator; no source was read for it).
 withdrawal:
   diseases:
     - alcohol_withdrawal

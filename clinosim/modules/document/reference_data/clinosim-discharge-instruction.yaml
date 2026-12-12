@@ -1,71 +1,74 @@
-# Discharge instructions catalog.
+# What it is: The instruction sheet given to a patient when they leave hospital: what to eat and drink,
+#   how much to rest, which warning signs mean "come back", and when to see a doctor again. It has
+#   a general set for every patient, a set for newborns, a set for mothers after delivery, and
+#   extra or replacement instructions for about thirty specific diseases. Every instruction is
+#   written in English and in Japanese.
+# Affects: The "discharge instructions" section of generated discharge summaries (English and Japanese).
+#   Which instructions appear depends on the patient's disease, age, sex, smoking, alcohol use,
+#   discharge medicines, kidney function at discharge and whether they go home or to a care facility.
+# Read by: clinosim/modules/document/narrative/renderers/_resolvers.py (resolve_discharge_instructions,
+#   baseline_instruction_set), through the shape check in
+#   clinosim/modules/document/reference_data_loaders.py.
+# How to edit: Text edit only. Every instruction needs both `en` and `ja` text (English is the fallback).
+#   The baseline must keep the keys hydrate, rest and follow_up. Layers are merged in this order and
+#   a later layer replaces an earlier one for the same key: baseline, then disease_specific, then the
+#   disease protocol's own narrative.discharge_instructions. Write one patient-specific statement
+#   per entry (smoking, alcohol, sex-specific care, a named drug) so that each can be switched on
+#   its own with `applies_when`. `applies_when` keys, all optional and all must hold; an entry
+#   whose gate fails is skipped (it neither shows nor replaces the entry below it):
+#     sex / smoking_status / alcohol_use: the patient values the entry is for (a value that is not
+#       recorded keeps the entry).
+#     age_min / age_max: age in whole years at the encounter, both ends included (unknown age keeps it).
+#     conditions / exclude_conditions: condition groups from codes/data/valuesets.yaml, matched
+#       against the chronic conditions and the encounter's diagnoses.
+#     vitamin_k_given: true = the newborn's medication record shows a vitamin K dose.
+#     discharge_drugs: drug ids or drug classes from codes/data/drugs.yaml; at least one must be on
+#       the discharge prescription. `{drugs}` in the text names the prescribed drugs that matched.
+#     aki_at_discharge: true = the final creatinine of the stay still meets the KDIGO definition
+#       of acute kidney injury (AKI).
+#     fever_at_discharge: true = a temperature at or above the discharge fever limit was recorded on
+#       the last day of the stay, i.e. the stay reached its extension limit still febrile.
+#     metabolic_at_discharge: true = the final potassium or total CO2 of the stay is still that of
+#       unrecovered kidney failure.
+#     setting: home | facility = where the patient goes; a facility discharge is one whose
+#       disposition is listed in `facility_dispositions`; an unrecorded disposition counts as home.
+#     drug_course: chronic = only discharge drugs on a continuing prescription match; a prescription
+#       of at most `fixed_course_max_days` days is a fixed course ("do not stop" does not fit it).
+#     withheld_for_bleed: true = the discharge prescription left off a blood thinner (anticoagulant
+#       or antiplatelet) that a bleed had put on hold in hospital. `{drugs}` names the held drugs.
+#     delivery_mode: list of vaginal / cesarean (obstetric set only).
+#   See README.md in this directory for the file family.
+# Units: fixed_course_max_days is a number of days. Times and doses inside the sentences are written as
+#   normal text (days, weeks, g, mg, degrees Celsius or Fahrenheit).
+# Source: modelling choice of this simulator unless a comment next to an entry names a source (for example
+#   the 2022 AHA/ACC/HFSA heart failure guideline at heart_failure_self_care, and the CDC urgent
+#   maternal warning signs list at the obstetric set). fixed_course_max_days is a modelling choice,
+#   not a guideline figure.
+# Terms: AKI = acute kidney injury; KDIGO = Kidney Disease: Improving Global Outcomes (the group that defines
+#   AKI); SNF = skilled nursing facility; RVR = rapid ventricular response (a fast heart rhythm);
+#   X-P = X-ray (Japanese chart abbreviation). More: docs/reference/glossary.md.
 #
-# baseline       = disease-agnostic fallback instructions
-# disease_specific = per-disease override / supplement instructions
-#
-# Each entry must have BOTH 'en' (English) and 'ja' (Japanese) fields.
-# Required baseline keys: hydrate, rest, follow_up
-#
-# TemplateNarrativeGenerator merges baseline + disease_specific + the disease
-# protocol's narrative.discharge_instructions, a later layer taking
-# precedence for shared keys (renderers/_resolvers.py
-# resolve_discharge_instructions).
-#
-# Issue #3254: an entry may carry an `applies_when` gate; an entry whose gate
-# does not hold for the patient is skipped (it neither shows nor replaces the
-# layer below). Keys (all optional, all must hold):
-#   sex / smoking_status / alcohol_use: patient values the entry is for
-#     (an unrecorded value keeps the entry)
-#   age_min / age_max: inclusive age in years at the encounter (Issue #3264;
-#     an unknown age keeps the entry)
-#   conditions / exclude_conditions: codes/data/valuesets.yaml groups, matched
-#     against chronic conditions and the encounter's diagnoses
-#   vitamin_k_given: true (newborn set) - the newborn's medication record has a
-#     vitamin K dose
-#   discharge_drugs: catalog drug ids or classes (codes/data/drugs.yaml); at
-#     least one must be on the discharge prescription. `{drugs}` in the text
-#     names the prescribed drugs that matched.
-#   aki_at_discharge: true — the stay's final creatinine still meets the KDIGO
-#     AKI definition (modules/renal/aki_response.py; Issue #3281).
-#   fever_at_discharge: true — a temperature at or above the discharge gate's
-#     fever threshold was recorded in the last day of the stay, i.e. the stay
-#     reached its extension cap still febrile (Issue #3637).
-#   metabolic_at_discharge: true — the stay's final potassium or total CO2 is
-#     still that of unrecovered kidney failure (modules/renal/aki_response.py
-#     `metabolic_findings_unresolved`; Issue #3830).
-#   setting: home | facility - where the patient goes (Issue #3554); a facility
-#     discharge is one whose disposition is in `facility_dispositions`. An
-#     unrecorded disposition counts as home.
-#   drug_course: chronic - only discharge drugs on a continuing prescription
-#     match (Issue #3554); a prescription of at most `fixed_course_max_days`
-#     days is a fixed course ("do not stop" does not fit it).
-#   withheld_for_bleed: true — the discharge prescription left off an
-#     anticoagulant or antiplatelet a bleed held in hospital (Issue #4294; the
-#     discharge hold `discharge-bleed-withhold`). `{drugs}` names the held drugs.
-# Write one patient-specific statement per entry (smoking, alcohol, sex-
-# specific care, a named drug) so each can be gated on its own.
-#
-# Issue #986: expanded from 2 disease entries → 30 entries covering every
-# disease in modules/disease/reference_data/. Each entry carries at least
-# daily_care / warning_signs / follow_up so the discharge summary reads
-# as a genuine per-diagnosis instruction sheet, not a generic template.
+# History: The file grew from two disease entries to thirty (Issue #986), covering every disease file, so
+#   that each discharge summary reads as a per-diagnosis instruction sheet and not a generic
+#   template; every disease entry carries at least daily_care, warning_signs and follow_up.
+#   The `applies_when` gate was added in Issue #3254, the age keys in Issue #3264 and the
+#   home / facility keys in Issue #3554.
 
 metadata:
   kind: reference
   name: clinosim-discharge-instruction
   source: clinosim
 
-# Issue #3554: the HL7 discharge dispositions (types.encounter
-# discharge_disposition) after which the patient is not at home.
+# The discharge dispositions (HL7 codes: snf = skilled nursing facility, other-hcf = other health care
+# facility, hosp = transfer to another hospital) after which the patient is not at home (Issue #3554).
 facility_dispositions: [snf, other-hcf, hosp]
 
 # A discharge prescription of at most this many days is a fixed course, not a
-# drug taken indefinitely. Same bound as the simulator's acute course
-# (types/encounter.py ACUTE_COURSE_MAX_DAYS); a clinosim modelling
-# choice, not a guideline figure.
+# drug taken indefinitely. Same limit (in days) as the simulator's definition of an acute
+# course of treatment; a modelling choice, not a guideline figure.
 fixed_course_max_days: 14
 
-# Issue #3554: slots filled by one entry. The disease-specific layer and the
+# Slots filled by one entry (Issue #3554). The disease-specific layer and the
 # disease protocol each carry an emergency and a diet sentence under different
 # keys (warning_signs / emergency, diet / diet_lifestyle), which both showed.
 # The resolver shows the first entry of `precedence` that applies. The disease
@@ -177,12 +180,12 @@ baseline:
     applies_when: {setting: facility}
 
 # Newborn set (Issue #3260): replaces `baseline` for a patient in the neonatal
-# period (renderers/_resolvers.baseline_instruction_set), written to the parents.
+# period (first 28 days of life) and is written to the parents.
 # The adult baseline (drink plenty of fluids, take all medications by mouth)
 # does not apply to a newborn. The statements are general newborn-care guidance
-# without numeric thresholds; the AAP policy statement "Hospital Stay for
-# Healthy Term Newborn Infants" (Pediatrics 2015) could not be read in this
-# change (publisher returned 403), so none of its figures is quoted.
+# without numeric thresholds. The American Academy of Pediatrics (AAP) policy statement
+# "Hospital Stay for Healthy Term Newborn Infants" (Pediatrics 2015) was not read, so none
+# of its figures is quoted.
 neonatal:
   feeding:
     en: "Feed your baby breast milk or formula whenever he or she shows hunger cues, and keep a record of feeds."
@@ -216,7 +219,7 @@ neonatal:
     ja: "退院時に案内した時期に、小児科で赤ちゃんの診察 (1か月健診を含む) を受けてください。"
 
 # Obstetric set (Issue #3663): replaces `baseline` for the mother of a
-# delivery stay (renderers/_resolvers.baseline_instruction_set). The adult
+# delivery stay. The adult
 # baseline sends her to a primary care physician within 7-10 days and tells her
 # to drink plenty of fluids. Warning signs: CDC "Urgent Maternal Warning Signs
 # and Symptoms" (https://www.cdc.gov/hearher/maternal-warning-signs/index.html,
@@ -224,8 +227,8 @@ neonatal:
 # the year after delivery; the fever threshold is the page's 100.4 F (38.0 C).
 # The Japanese text is a translation of the same list. Wound and perineal care
 # and the rest advice are general postpartum guidance with no numeric
-# threshold. `{postpartum_days}`: the first scheduled postpartum visit
-# (perinatal.yaml lifecycle.postpartum_visit_offsets_days). No statement of
+# threshold. `{postpartum_days}`: days after the birth of the first scheduled postpartum visit
+# (taken from the perinatal module's reference data). No statement of
 # breastfeeding or contraception: the record holds neither.
 obstetric:
   recovery:

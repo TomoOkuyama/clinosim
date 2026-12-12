@@ -1,27 +1,19 @@
 ---
-# narrative_extras_whitelists.yaml — per-doc-type extras eligibility
-#
-# Governs which `type_key` values receive which optional context payloads
-# in the narrative LLM prompt (see `clinosim/modules/document/narrative/
-# _extra_context_builder.py::_build_extra_context`).
-#
-# Each list is a frozenset expressed in yaml form: one `type_key` per
-# row. Membership rules:
-#
-# * `biometrics` — doc types where the patient's biometric facts
-#   (height / weight / BMI / blood type) are narratively load-bearing:
-#   surgical, anaesthesia, procedure, and discharge-planning contexts.
-#   These are populated via `_render_patient_biometrics` and inserted
-#   into `extra["patient_biometrics"]`.
-#
-# * `health_literacy` — doc types that generate patient- or
-#   family-facing text (admission H&P, discharge summary, referral
-#   note, and death discharge summary). Other doc types are
-#   physician-to-physician and the tone is invariant, so the tag is
-#   omitted to keep prompt payload small.
-#
-# Both sets are strict allow-lists: a `type_key` not listed here never
-# receives that extra, regardless of its DocumentTypeSpec fields.
+# What it is: Two allow-lists of document types. They decide which documents receive an extra block of facts in the
+#   prompt sent to the language model that polishes the note text: the patient's body measurements, and a
+#   note about the reader's health literacy.
+# Affects: Only the optional LLM-written text of the documents listed here; a template-only run is unchanged. A
+#   listed document type gets the extra block; every other type never does.
+# Read by: clinosim/modules/document/narrative/_extra_context_builder.py (loads the file and builds the extras).
+# How to edit: Text edit only; one document type key per row, as written in document_type_specs.yaml. Both lists are
+#   strict allow-lists: a type that is not listed never receives that extra, whatever its other settings.
+# Units: n/a (no numeric values).
+# Source: modelling choice of this simulator; the lists were moved here from the code that built them.
+# Terms: General terms: docs/reference/glossary.md. biometrics = height, weight, BMI and blood type; they matter
+#   for surgical, anesthesia, procedure and discharge-planning documents. health_literacy = a tag that sets
+#   the tone of text read by patients or families (admission history and physical, discharge summary,
+#   referral letter, death discharge summary); the other document types are doctor-to-doctor and their tone
+#   does not vary, so the tag is left out to keep the prompt small. LLM = large language model.
 
 metadata:
   kind: reference
@@ -31,6 +23,7 @@ metadata:
   purpose: >-
     Allow-list membership for narrative LLM prompt-extras per doc type.
 
+# Documents whose prompt gets the patient's height, weight, BMI and blood type.
 biometrics:
   - admission_hp
   - operative_note
@@ -38,6 +31,7 @@ biometrics:
   - discharge_summary
   - death_discharge_summary
 
+# Documents read by patients or families: their prompt gets the health-literacy tag.
 health_literacy:
   - admission_hp
   - discharge_summary

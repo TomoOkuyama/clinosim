@@ -1,20 +1,29 @@
-# Which events between two outpatient visits the later note states
-# (Issue #3407). Read by narrative/_interval_events.py.
+# What it is: Limits for the "since the last visit" sentence of an outpatient note: how far back to look for an
+#   admission or an emergency visit when the patient has no earlier outpatient visit, how many events to
+#   state, and how many procedures of an admission to name.
+# Affects: The interval-history sentence of outpatient notes, for example "admitted for pneumonia since the last
+#   visit; procedures: chest tube".
+# Read by: clinosim/modules/document/narrative/_interval_events.py.
+# How to edit: Text edit only. non_operative_anesthesia is a list of anesthesia type values; the empty string is a real
+#   entry (no anesthesia recorded).
+# Units: Days (lookback_days_without_prior_visit); counts of events or procedures (max_events, max_procedures).
+# Source: modelling choice of this simulator.
+# Terms: General terms: docs/reference/glossary.md. Anesthesia type = the kind of anesthesia recorded on a
+#   procedure. A procedure marked with one of the non_operative_anesthesia values is a bedside procedure and
+#   is not named in the admission sentence; only a procedure with another anesthesia type (an operation) is
+#   named.
 #
-# lookback_days_without_prior_visit: a note whose patient has no earlier
-#   outpatient visit looks back this many days for an admission or an
-#   emergency visit.
-# max_events: at most this many events (the latest) are stated.
-# max_procedures: at most this many procedures of an admission are named.
-# non_operative_anesthesia: an `anesthesia_type` of a procedure that marks it
-#   as a bedside procedure; only a procedure with another anesthesia type (an
-#   operation) is named in the admission sentence.
+# Notes:
+#   lookback_days_without_prior_visit: a note whose patient has no earlier outpatient visit looks back this
+#   many days for an admission or an emergency visit. max_events: at most this many events (the latest) are
+#   stated. max_procedures: at most this many procedures of an admission are named (issue #3407).
+
 metadata:
   kind: reference
   name: interval_events
   source: clinosim
 
-lookback_days_without_prior_visit: 365
-max_events: 3
-max_procedures: 2
-non_operative_anesthesia: ["", "none"]
+lookback_days_without_prior_visit: 365  # days
+max_events: 3  # count of events stated (the latest)
+max_procedures: 2  # count of procedures named per admission
+non_operative_anesthesia: ["", "none"]  # anesthesia_type values of a bedside procedure; "" = nothing recorded

@@ -1,17 +1,33 @@
-# Per-country blood-pressure and LDL-cholesterol bands and targets used to word
-# chronic-disease control in narratives (outpatient SOAP assessment, JP-CLINS
-# checkup judgements). Issue #2860: US notes used the Japanese values.
+# What it is: Blood-pressure and LDL-cholesterol cut-offs and treatment targets for each country (Japan and the US).
+#   They are used to put into words whether a long-term condition (high blood pressure, high cholesterol) is
+#   controlled.
+# Affects: The assessment sentences of outpatient visit notes (SOAP notes) and the Japanese health-checkup
+#   judgements: for example "blood pressure 142/88, above the target of 130/80". A US note uses the US
+#   cut-offs, a Japanese note the Japanese ones.
+# Read by: clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py.
+# How to edit: Text edit only; keep both countries and every key. A blood-pressure pair is written [systolic,
+#   diastolic]; a reading counts when either value reaches or exceeds the pair. Do not put an LDL target
+#   here: the target stated in a note is the patient's own risk-tier target in
+#   clinosim/modules/metabolic/reference_data/statin_monitoring.yaml (ldl_target), the same value the statin
+#   dose adjustment uses.
+# Units: Blood pressure in mmHg ([systolic, diastolic]); LDL cholesterol in mg/dL; min_age in years.
+# Source: Japan: Japanese Society of Hypertension guideline 2019 (JSH 2019, 高血圧治療ガイドライン2019) for office blood
+#   pressure; Japan Atherosclerosis Society guideline 2022 (JAS 2022, 動脈硬化性疾患予防ガイドライン2022) for the LDL
+#   categories. US: 2017 ACC/AHA hypertension guideline for blood pressure; NCEP ATP III (US cholesterol
+#   guideline) for the LDL categories. As stated in the comments below; not re-read when this header was
+#   written.
+# Terms: General terms: docs/reference/glossary.md. SBP / DBP = systolic (upper) / diastolic (lower) blood
+#   pressure. hypertension = the pressure at or above which the reading is called high blood pressure.
+#   high_normal = the band just below it (the US guideline calls it "elevated"). target = the pressure a
+#   treated patient should stay under. older = a looser target from min_age on, kept at the normal target
+#   when the patient has one of the listed conditions (ICD-10 code prefixes E10, E11, E13, E14 = diabetes;
+#   I20, I21, I22, I24, I25 = coronary artery disease). LDL bands: high, borderline and elevated are the
+#   three thresholds above which a note names the LDL level as high, borderline high or elevated.
 #
-# bp.hypertension / bp.high_normal: [SBP, DBP] at or above which (either value)
-#   the reading is "hypertension" / "high-normal" (US: "elevated").
-# bp.target: [SBP, DBP] stated as the treatment target ("target < SBP/DBP").
-# bp.older (optional): the target from min_age on, unless the patient has one
-#   of the conditions (ICD-10 prefixes) that keep bp.target (Issue #3021).
-# ldl.high / borderline / elevated: LDL (mg/dL) band thresholds.
-# The LDL target the note states is not here: it is the patient's risk-tier
-# target of modules/metabolic/reference_data/statin_monitoring.yaml
-# (statin_monitoring.ldl_target), the threshold the statin titration uses
-# (Issue #2942).
+# History:
+#   US notes once quoted the Japanese cut-offs; each country now has its own values (issue #2860). The
+#   older-adult target was added in issue #3021.
+
 metadata:
   kind: reference
   name: chronic_control_targets
@@ -25,14 +41,15 @@ countries:
     # 降圧目標 (JSH 2019 表 3-3): < 130/80 under 75; < 140/90 from 75, but
     # < 130/80 (if tolerated) with diabetes or coronary artery disease.
     bp:
-      hypertension: [140, 90]
-      high_normal: [130, 85]
-      target: [130, 80]
+      hypertension: [140, 90]  # [SBP, DBP] mmHg: either value at or above this means high blood pressure
+      high_normal: [130, 85]  # [SBP, DBP] mmHg: high-normal band
+      target: [130, 80]  # [SBP, DBP] mmHg: treatment target (stay below)
       older: {min_age: 75, target: [140, 90], keep_target_with: [E10, E11, E13, E14, I20, I21, I22, I24, I25]}
-    ldl: {high: 160, borderline: 140, elevated: 120}
+      # older: from min_age (years) the looser target applies, unless the patient has a listed condition (ICD-10 prefixes)
+    ldl: {high: 160, borderline: 140, elevated: 120}  # mg/dL thresholds for the LDL wording (high / borderline / elevated)
   us:
     # 2017 ACC/AHA hypertension guideline: stage 1 hypertension >= 130 / 80,
     # elevated 120-129 / < 80, treatment target < 130 / 80. LDL categories from
     # NCEP ATP III (very high >= 190, high 160-189, borderline high 130-159).
-    bp: {hypertension: [130, 80], high_normal: [120, 80], target: [130, 80]}
-    ldl: {high: 190, borderline: 160, elevated: 130}
+    bp: {hypertension: [130, 80], high_normal: [120, 80], target: [130, 80]}  # [SBP, DBP] mmHg, same meaning as under jp
+    ldl: {high: 190, borderline: 160, elevated: 130}  # mg/dL, same meaning as under jp

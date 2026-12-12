@@ -1,20 +1,34 @@
 ---
-# cc-pe-consistency-keywords.yaml — chief-complaint ↔ physical-exam
-# consistency rails
+# What it is: Word lists that keep two parts of a generated Japanese note from contradicting each other:
+#   the chief complaint (the reason the patient came) and the physical-examination text. If the
+#   complaint says the patient has an impaired level of consciousness, the exam must not say
+#   "alert and clear" (意識清明); if it says severe breathlessness, the exam must not say "clear
+#   breath sounds" (呼吸音清明). This file holds the complaint keywords, the negation words that cancel
+#   a keyword, and the replacement exam sentences.
+# Affects: The physical-examination sentence of Japanese notes (admission note, emergency note) for
+#   patients whose complaint matches one of the keyword groups. English notes are not touched.
+# Read by: clinosim/modules/document/narrative/_narrative_utils.py (function _apply_cc_pe_consistency),
+#   through the shape check in clinosim/modules/document/reference_data_loaders.py.
+# How to edit: Text edit only. Keep every list non-empty. A keyword counts only when no word from
+#   negation_tokens.right directly follows it (for example 意識障害なし does not match). When one
+#   replacement is needed it is picked by a hash of the encounter id, so the same encounter always
+#   gets the same sentence; adding or removing a sentence therefore changes which sentence some
+#   encounters get.
+# Units: n/a (word lists and sentences only; the scores inside the sentences are clinical scale values,
+#   not parameters).
+# Source: modelling choice of this simulator. The lists were moved here from constants in the code.
+# Terms: chief complaint (CC) = the patient's own words for why they came; PE = physical examination;
+#   JCS = Japan Coma Scale (I = awake, II = wakes to a call or stimulus, III = does not wake; the
+#   number refines the level); GCS = Glasgow Coma Scale (E eye, V verbal, M motor, 15 = normal);
+#   AVPU = Alert / responds to Voice / responds to Pain / Unresponsive; SpO2 = blood oxygen
+#   saturation. More: docs/reference/glossary.md.
 #
-# Governs `_apply_cc_pe_consistency` in
-# `clinosim/modules/document/narrative/_narrative_utils.py`. Two clinical
-# rails: an altered-consciousness CC should never co-exist with a
-# 「意識清明」 PE finding, and a severe-dyspnea CC should never co-exist
-# with a 「呼吸音清明」 PE finding. When the CC keyword is present AND
-# not negated by a right-adjacent `negation_tokens.right` token, the
-# PE prose is rewritten with a clinically plausible finding drawn
-# deterministically from the matching replacement pool (SHA256 keyed
-# on encounter_id — RNG-neutral).
-#
-# All patterns are JP-only; English narrative is handled upstream by
-# a different renderer. ASCII negation tokens would never match CC
-# text here.
+# Notes: pe_replacement_pool_by_avpu (Issue #2086) picks the consciousness sentence from the worst
+#   AVPU level recorded that day (V, P or U); it uses JCS only, because the recorded GCS already
+#   carries the numeric score. pe_replacement_pool_delirium (Issue #3678) is used while a delirium
+#   complication is active and the day's AVPU is Alert: delirium is a disturbance of attention and
+#   awareness, so "意識清明" cannot stand beside it. It is chosen by the same hash as the other pools.
+#   All patterns are Japanese-only; English narrative is handled by a different renderer.
 
 metadata:
   kind: reference
@@ -27,19 +41,21 @@ metadata:
      _PE_SEVERE_DYSPNEA_POOL_JA)
     prior to hardcoded-audit Finding 16.
 
+# Chief-complaint keywords that trigger a rule (substring match on the complaint text).
 cc_keywords:
-  altered_consciousness:
+  altered_consciousness:  # complaint says the level of consciousness is impaired
     - 意識障害
     - 意識消失
     - 意識レベル低下
     - 意識もうろう
     - 昏睡
-  severe_dyspnea:
+  severe_dyspnea:  # complaint says breathing is severely difficult (dyspnea = breathlessness)
     - 呼吸困難
     - 息苦しさ
     - 息苦しい
     - 喘鳴
 
+# Words that, written directly after a keyword, cancel it ("no impaired consciousness").
 negation_tokens:
   right:
     - なし
@@ -49,6 +65,7 @@ negation_tokens:
     - 否定
     - なく
 
+# Replacement exam sentences, one pool per rule; one is picked by a hash of the encounter id.
 pe_replacement_pool:
   altered_consciousness:
     - GCS E3V4M5 (12/15)、JCS I-2 相当の応答遅延あり
@@ -61,8 +78,8 @@ pe_replacement_pool:
     - 呼気時の笛声音著明、SpO2 低下
     - 頻呼吸、努力呼吸あり、両側にいびき音聴取
 
-# Issue #2086: PE consciousness clause by the day's recorded AVPU (worst of the
-# day). JCS only — the recorded GCS carries the numeric score.
+# Consciousness sentence chosen by the day's recorded AVPU level (the worst of the day):
+# V = responds to voice, P = responds to pain, U = unresponsive.
 pe_replacement_pool_by_avpu:
   V:
     - JCS I-3、呼びかけに応答するも見当識障害あり
@@ -75,10 +92,8 @@ pe_replacement_pool_by_avpu:
     - JCS III-300、痛み刺激に反応なし
     - JCS III-200、痛み刺激で四肢をわずかに動かすのみ
 
-# Issue #3678: PE consciousness clause while a delirium complication is active
-# and the day's AVPU is Alert (delirium is a disturbance of attention and
-# awareness, so "意識清明" cannot stand beside it). Chosen by the same SHA256
-# mechanism as the pools above.
+# Consciousness sentence while a delirium complication is active and the day's AVPU is
+# Alert (delirium = acute confusion with poor attention; see the header notes).
 pe_replacement_pool_delirium:
   - 覚醒しているが見当識障害・注意障害あり
   - 覚醒しているが注意が持続せず、見当識障害を認める

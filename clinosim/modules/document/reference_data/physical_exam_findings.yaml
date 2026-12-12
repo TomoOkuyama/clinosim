@@ -1,19 +1,49 @@
-# Physical exam findings catalog (Tier 1 #3 α-min-1 PR1 Task 5)
+# What it is: The physical-examination wording used in generated hospital notes when a disease does not supply
+#   its own: a plain "baseline" exam by day of stay and course type, a full exam set for newborns, and a
+#   worked example for bacterial pneumonia. Each entry is one short Japanese phrase per body system.
+# Affects: The "Physical exam" sections of generated admission and progress notes, mainly in Japanese
+#   output, and the newborn admission note (English and Japanese).
+# Read by: clinosim/modules/document/reference_data_loaders.py and clinosim/modules/disease/protocol.py;
+#   the note builders under clinosim/modules/document/narrative/ pick the nearest earlier day entry.
+# How to edit: Text edit only. Keep the body-system keys (general, cardiovascular, respiratory, abdominal,
+#   neurological) and the day keys (day_0, day_3, day_7); a plain string applies to every severity. See
+#   README.md in this directory for the file family.
+# Units: below_kg in kilograms; min_mg_dl in mg/dL (milligrams per decilitre) of total bilirubin; days are
+#   hospital-day numbers inside the keys day_0 / day_3 / day_7.
+# Source: modelling choice of this simulator for the baseline and pneumonia text; the newborn exam follows
+#   Lewis ML, A Comprehensive Newborn Examination Parts I and II, Am Fam Physician 2014;90(5):289-296 and
+#   297-302; jaundice zones follow Kramer as summarised in Sampurna MTA et al., Int J Environ Res Public
+#   Health 2021;18:6173; the birth-weight classes follow WHO ICD-10 (2019) P07.0 / P07.1. See Notes.
+# Terms: JCS = Japan Coma Scale (a consciousness score, I is awake, III is unresponsive). SpO2 = oxygen
+#   saturation. Rales / 水泡音 = crackling lung sounds. Barlow / Ortolani = newborn hip tests. Moro =
+#   startle reflex. Kramer zones = a way to judge the extent of newborn jaundice by how far down the body
+#   the yellow colour reaches. More: docs/reference/glossary.md.
 #
-# baseline  = disease-agnostic fallback used when per-disease override absent
-# findings  = per-disease per-archetype per-day per-system per-severity entries
-#
-# System keys (required ≥1 per day_N entry):
-#   general | cardiovascular | respiratory | abdominal | neurological
-#
-# Severity keys per system: mild | moderate | severe | all
-#   Use "all" when severity does not differentiate the finding.
-#   Use a plain string (not a dict) when a single value applies regardless of severity.
-#
-# Day keys: day_0 (admission), day_3 (early recovery), day_7 (late recovery)
-#   Task 6 TemplateNarrativeGenerator picks nearest earlier day ≤ current_day.
-#
-# Structure is intentionally human-readable; Task 6 is the consumer.
+# Notes: `baseline` is the disease-independent fallback used when a disease has no exam of its own;
+#   `findings` holds per-disease entries by course type (for example uncomplicated_improvement,
+#   complicated_deterioration), then day, then body system, then severity (mild / moderate / severe /
+#   all; "all" is used when severity does not change the finding). The note builder picks the nearest
+#   earlier day entry at or before the day of the note. Only bacterial_pneumonia is filled in below as a
+#   worked example; the other priority diseases (aspiration pneumonia, hemorrhagic stroke, acute myocardial
+#   infarction, heart failure) keep their findings in the `narrative.physical_exam_findings` block of
+#   their own disease file, and both sources are merged.
+#   `neonatal` (Issue #3260) is used instead of `baseline` for a patient in the neonatal period when the
+#   disease authors no exam of its own, in every output language. Its elements and normal findings follow
+#   Lewis ML, "A Comprehensive Newborn Examination: Part I. General, Head and Neck, Cardiopulmonary" and
+#   "Part II. Skin, Trunk, Extremities, Neurologic", Am Fam Physician 2014;90(5):289-296 and 297-302
+#   (pink skin, flexed posture, vigorous cry, equal movement of the extremities; anterior fontanelle;
+#   equal breath sounds, no retractions / grunting / nasal flaring; benign vs pathologic murmurs; cord
+#   checked for bleeding and infection; Barlow and Ortolani maneuvers; tone and the suck, root, grasp and
+#   Moro reflexes).
+#   `jaundice` is the skin finding, chosen by the latest total bilirubin measured by the note's time (none
+#   measured: the first band). Each band is the lowest value (mg/dL) at which it applies. The extent
+#   follows the Kramer dermal zones (1 head and neck, 2 trunk to the umbilicus, 3 groin and upper
+#   thighs, 4 knees / elbows to ankles / wrists, 5 hands and feet) with Kramer's finding that zone 2
+#   corresponds to bilirubin below 12 mg/dL and zone 3 below 15 mg/dL, as summarised in Sampurna MTA et
+#   al., "Kramer Score, an Evidence of Its Use in Accordance with Indonesian Hyperbilirubinemia Published
+#   Guideline", Int J Environ Res Public Health 2021;18:6173. Below 5 mg/dL is reported as no jaundice:
+#   total bilirubin >= 5 mg/dL is the jaundice threshold of "The Effect of Maternal Diet on Neonatal
+#   Jaundice: A Case-Control Study", Sultan Qaboos Univ Med J 2025.
 
 metadata:
   kind: reference

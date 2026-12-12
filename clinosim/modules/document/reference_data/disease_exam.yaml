@@ -1,24 +1,39 @@
-# Admission physical examination of the admitting disease (Issues #3245,
-# #3227).
+# What it is: The physical-examination findings written for the disease that brought the patient into
+#   hospital, in English and Japanese: for example "tenderness at McBurney point with rebound
+#   tenderness and guarding" for appendicitis. It also holds the wording of the level-of-
+#   consciousness clause, the general appearance by severity, the irregular pulse of atrial
+#   fibrillation, the weakness and brain-scale score of an acute stroke, and the exam of a mother
+#   admitted to deliver a baby.
+# Affects: The physical-examination paragraph of the admission note and of the emergency note of a
+#   patient who is then admitted. Only body systems the disease affects are written; no "normal"
+#   finding is invented for an unaffected system.
+# Read by: clinosim/modules/document/reference_data_loaders.py (the shape check; every disease needs an
+#   English text) and the admission and emergency note builders of
+#   clinosim/modules/document/narrative/.
+# How to edit: Text edit only. Under `diseases.<disease_id>.systems.<body system>` give either one
+#   language map ({en: ..., ja: ...}, English required) or a map per severity ({mild, moderate,
+#   severe}, each with en and ja). Body systems are the ones the loader accepts (a misspelt one stops
+#   loading). Separate findings with ", " in English and "、" in Japanese so the clauses can be told
+#   apart. A clause that states a vital sign ("tachycardia", "hypotension", "tachypnea",
+#   "hypoxemia"; the list is ed_note_admitted.yaml exam_vital_terms) is left out automatically when
+#   the vital sign quoted in the note contradicts it, so a recorded value always wins over this text.
+#   See README.md in this directory for the file family.
+# Units: nihss: score ranges (lowest, highest) of the NIH Stroke Scale for each severity; MMT: muscle
+#   strength grade 0-5 inside the sentences; gestational age in weeks and days ({weeks}, {days}).
+# Source: modelling choice of this simulator: the findings are the author's description of the typical
+#   textbook presentation of each condition, not measurements; nothing here is a recorded value
+#   or a threshold. The NIHSS bands follow the stroke disease files (moderate 5-15, severe above
+#   15) with 1-4 for mild.
+# Terms: AF = atrial fibrillation (an irregular heart rhythm); AVPU = Alert / responds to Voice / responds
+#   to Pain / Unresponsive; NIHSS = National Institutes of Health Stroke Scale (0-42, higher = worse);
+#   MMT = manual muscle test grade (5 = normal strength); LMP = last menstrual period; ICD-10 O80 / O82
+#   = delivery without / by caesarean section; Z37 = outcome of delivery; "irregularly irregular" =
+#   the pulse of AF; McBurney point and Murphy sign = classic abdominal exam signs of appendicitis and
+#   gallbladder inflammation. More: docs/reference/glossary.md.
 #
-# The admission H&P (and the ED note of a patient admitted through the ED)
-# writes the examination of the problem that brought the patient in: the
-# findings of the systems the disease affects, in English and Japanese, after
-# the vital signs and a general-appearance clause. A system the disease does
-# not touch is left unwritten (no "normal" assertion is invented for it).
-#
-# ``diseases.<disease_id>.systems.<body system>`` is one language map
-# (``{en: ..., ja: ...}``, English required) or a per-severity map
-# (``{mild: {en, ja}, moderate: {en, ja}, severe: {en, ja}}``). A clause that
-# states a vital sign ("tachycardia", "hypotension", "tachypnea",
-# "hypoxemia"; ed_note_admitted.yaml::exam_vital_terms) is left out when the
-# reading the note quotes contradicts it, and the findings are separated by
-# ", " (English) or "、" (Japanese) so the clauses can be told apart.
-#
-# The findings are the textbook examination findings of each condition. They
-# are the clinosim author's description of a typical presentation, not
-# measurements: nothing here is a CIF value or a threshold, and a CIF value
-# that disagrees (the vitals) wins by the clause filter above.
+# History: The first version covered the admission exam (Issues #3245 and #3227).
+# Notes: A recorded value (the vital signs of the record) that disagrees with a finding wins through the
+#   clause filter described under How to edit.
 
 metadata:
   kind: reference
@@ -27,6 +42,7 @@ metadata:
 
 # The consciousness clause, from the AVPU level of the quoted reading. A note
 # without a reading states no level.
+# keys are AVPU levels: A alert, V responds to voice, P responds to pain, U unresponsive.
 consciousness:
   A: {en: "alert", ja: "意識清明"}
   V: {en: "drowsy, responds to voice", ja: "傾眠、呼びかけに反応する"}
@@ -48,6 +64,7 @@ general:
 # (ICD-10 I48) is not in the paroxysmal stage (a paroxysmal AF patient may be
 # in sinus rhythm between episodes, so the regular rhythm stays).
 atrial_fibrillation:
+  # diagnoses (ICD-10 I48) and stages of atrial fibrillation that count as an irregular pulse
   disease_ids: [atrial_fibrillation_rvr]
   condition_code_prefixes: ["I48"]
   irregular_stages: ["Persistent", "Long-standing persistent", "Permanent"]
@@ -57,7 +74,7 @@ atrial_fibrillation:
     ja: ["整"]
 
 # Acute stroke (Issue #3227): the focal deficit that brought the patient in,
-# never "no paralysis". The CIF records the stroke and its severity but not
+# never "no paralysis". The patient record holds the stroke and its severity but not
 # which hemisphere, so the side of the weakness is drawn per encounter from a
 # hash of the encounter id (the same in every document of the stay) and the
 # deficit follows from it: weakness of the right side comes from the dominant
@@ -69,7 +86,7 @@ atrial_fibrillation:
 # from a hash of the encounter id. It is written on the admission day only.
 stroke:
   disease_ids: [cerebral_infarction, hemorrhagic_stroke]
-  nihss: {mild: [1, 4], moderate: [5, 15], severe: [16, 25]}
+  nihss: {mild: [1, 4], moderate: [5, 15], severe: [16, 25]}  # NIHSS score range [lowest, highest] per severity
   # weakness of the right side (dominant-hemisphere lesion)
   right:
     mild:
@@ -142,6 +159,8 @@ delivery:
         en: "fundus firm at or below the umbilicus, lochia scant to moderate, abdominal incision dressing clean, dry and intact"
         ja: "子宮底は臍高以下で硬く収縮良好、悪露は少量から中等量、腹部の創部ドレッシングは清潔乾燥で滲出なし"
 
+# One entry per disease id (the names of the disease files). `general` is the general appearance;
+# `systems` maps a body system to its findings.
 diseases:
   acute_appendicitis:
     systems:
