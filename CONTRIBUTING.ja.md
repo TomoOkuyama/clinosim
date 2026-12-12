@@ -167,6 +167,10 @@ git push --force-with-lease
 `DCO` GitHub Actions job は trailer 欠落 commit があれば merge を
 block します。
 
+**GitHub の Web エディタの場合** (Git は不要): エディタはこの行を自動では付けません。コミットのダイアログで、上の欄にタイトルを書き、その下の大きな **Extended description** 欄に `Signed-off-by: お名前 <メールアドレス>` の行を 1 行だけで、コミットのたびに入力してください。GitHub の no-reply アドレス (`ID+username@users.noreply.github.com`。GitHub のメール設定に表示されます) で構いません。以前のコミットに行がない場合は、PR にその旨を書いてください。メンテナが手伝います。
+
+**臨床の方など開発者でない方へ:** 1 つの値の訂正は、[臨床データ訂正フォーム](https://github.com/TomoOkuyama/clinosim/issues/new?template=clinical_data_correction.yml) で issue にすればメンテナが適用します。Web エディタでデータファイルを編集する方法もあります。ローカルでの確認は省略して CI に任せて構いません。変更が出力を動かす意図のものであれば、メンテナが回帰テストの golden を再生成し、失敗したチェックの対応も手伝います。詳しくは [`docs/clinical/README.ja.md`](docs/clinical/README.ja.md#git-を使わない場合の手軽な方法) と [変更がチェックに失敗したとき](docs/clinical/when-a-check-fails.ja.md) を参照してください。
+
 ---
 
 ## 良い PR とは

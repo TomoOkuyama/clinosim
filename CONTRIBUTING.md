@@ -174,6 +174,24 @@ git push --force-with-lease
 The `DCO` GitHub Actions job blocks merges when any PR commit is missing
 the trailer.
 
+**In the GitHub web editor** (no Git needed): the editor does not add the
+line. In the commit dialog, type the title in the first box, then type the
+`Signed-off-by: Your Name <your-email>` line on its own in the larger
+**Extended description** box below it, at every commit. A GitHub no-reply
+address (`ID+username@users.noreply.github.com`, shown in your GitHub email
+settings) is fine. If an earlier commit has no line, say so in the PR and a
+maintainer will help.
+
+**Clinicians and other non-developers:** you can file a one-value
+correction with the
+[clinical-data correction form](https://github.com/TomoOkuyama/clinosim/issues/new?template=clinical_data_correction.yml)
+and a maintainer applies it, or edit a data file in the web editor. You may
+skip the local checks and let CI run. When your change is intended to move
+the output, a maintainer regenerates the regression goldens and will help
+with any failing check. See
+[`docs/clinical/README.md`](docs/clinical/README.md#a-lighter-path-if-you-do-not-use-git)
+and [when your change fails a check](docs/clinical/when-a-check-fails.md).
+
 ---
 
 ## What makes a good PR

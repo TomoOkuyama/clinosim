@@ -11,7 +11,7 @@
 
 **[InterSystems](https://www.intersystems.com/) のエンジニアが開発 · InterSystems の公式製品ではありません ([詳細](#所属について))**
 
-📚 **[ドキュメントサイト (英語)](https://tomookuyama.github.io/clinosim/)**  |  🇺🇸 **[README.md](README.md)**
+🩺 **[臨床の方へ: 医療内容の訂正・追加 (プログラミング不要)](docs/clinical/README.ja.md)**  |  📚 **[ドキュメントサイト (英語)](https://tomookuyama.github.io/clinosim/)**  |  🇺🇸 **[README.md](README.md)**
 
 > ⚠️ **合成データのみ** — 出力はすべて完全合成。臨床用途不可。clinosim は実患者データ / PHI / PII を取り込み・参照・再現しません。
 
