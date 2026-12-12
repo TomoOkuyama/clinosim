@@ -1,4 +1,7 @@
-"""When an outpatient order is placed inside its visit (Issue #3918)."""
+"""Decides when inside an outpatient visit an order is placed, as a fraction of the visit's length, so the orders of a
+visit are in a plausible time order.
+
+Background: see Issue #3918 for the discussion behind this module."""
 
 from __future__ import annotations
 

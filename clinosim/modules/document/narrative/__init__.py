@@ -1,4 +1,9 @@
-"""Narrative generation subpackage (AD-65 Stage 2, unified in the N-chain).
+"""Narrative generation: the pass that fills the structural document stubs of a CIF directory with text, in the
+language of the country.
+
+The pass walks the documents in (document type, language) order and hands the content to a generator: the
+deterministic template generator (the default) or an LLM-backed generator that replaces selected sections of the
+template text.
 
 Architecture: ``NarrativePass`` (``passes.py``) walks structural CIF in
 (doc_type, language) group order and delegates content to a constructor-

@@ -1,4 +1,5 @@
-"""One formatter for vital-signs one-liners (Issue #2523).
+"""Formats a vital-signs record as a one-line text in the house style of each narrative surface (field order,
+separators, units, integer or raw values, a room-air marker), so a change to how a vital is shown is made once.
 
 Each narrative surface summarises a vitals record in its own house style
 (field order, separators, units, integer vs raw values, a room-air marker).
@@ -10,6 +11,8 @@ Placeholders available to a style's formats: the raw values ``{sbp}``
 ``{dbp_i}`` ``{hr_i}`` ``{rr_i}``; float forms ``{spo2_f}`` ``{temp_f}``; and
 the localized units ``{hr_unit}`` ``{rr_unit}``; and ``{o2}``, the oxygen
 device and flow of the reading (:func:`oxygen_text`).
+
+Background: see Issue #2523 for the discussion behind this module.
 """
 
 from __future__ import annotations

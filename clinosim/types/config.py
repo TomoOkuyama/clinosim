@@ -1,4 +1,5 @@
-"""Configuration types. Loaded from YAML, validated by Pydantic (AD-18)."""
+"""Configuration types of the simulator (the simulator configuration, the healthcare system and LLM service settings,
+the forced scenario and the patient profile used by test commands), loaded from YAML and validated with Pydantic."""
 
 from __future__ import annotations
 
@@ -273,6 +274,9 @@ class SimulatorConfig(BaseModel):
         return self.modules.get(name, default)
 
     def override(self, overrides: dict) -> SimulatorConfig:
+        """Return a copy of the configuration with `overrides` applied; a dotted key such as `llm.judgment.mode`
+        sets a nested
+        value."""
         data = self.model_dump()
         for key, value in overrides.items():
             # Support dot notation: "llm.judgment.mode" → nested update

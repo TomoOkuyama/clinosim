@@ -1,4 +1,4 @@
-"""Outpatient rehabilitation courses after a home discharge (Issue #4680).
+"""Generates the outpatient rehabilitation courses (series of visits) that follow a discharge to home.
 
 A patient discharged home alive from an index stay of a disease named in
 ``reference_data/post_discharge_rehab.yaml`` attends, with that disease's
@@ -14,6 +14,8 @@ the snapshot.
 Every draw (participation, start delay, session count, weekday pattern) comes
 from the outpatient-calendar sub-RNG keyed by the person and the stay
 (``derive_phase_rng``), like the post-discharge visit.
+
+Background: see Issue #4680 for the discussion behind this module.
 """
 
 from __future__ import annotations

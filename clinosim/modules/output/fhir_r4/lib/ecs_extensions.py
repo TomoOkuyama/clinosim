@@ -1,5 +1,6 @@
-"""JP-CLINS eCS institutional-attribution extensions (Issue #743; split out of
-``common.py`` in Issue #2530)."""
+"""Builds the JP-CLINS eCS institutional-attribution extensions of FHIR resources (Japan output).
+
+Background: see Issues #743, #2530 for the discussion behind this module."""
 
 from __future__ import annotations
 

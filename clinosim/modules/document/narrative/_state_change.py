@@ -1,4 +1,9 @@
-"""The course words of the notes and the rules that choose them (Issue #4503).
+"""The course words of the notes (new, persisting, improving, resolved, worsening, stable, changed) and the rules that
+choose them from two points in time.
+
+A vital finding, a lab and the breathing each have their own rule object; each reproduces its caller's decision
+exactly (thresholds, inclusive or strict edges, margins), and `classify_transition` applies a rule to the previous
+and the current observation.
 
 A note says how something moved between two points in time: a vital finding
 is new, persisting or resolved, a lab is improving or worsening, the breathing
@@ -26,6 +31,8 @@ exactly (thresholds, inclusive or strict edges, margins):
 
 The two lab rules answer different questions with different thresholds; they
 are not merged here.
+
+Background: see Issue #4503 for the discussion behind this module.
 """
 
 from __future__ import annotations
@@ -127,6 +134,9 @@ class FindingCourseRule:
     resolved_min_readings: int
 
     def classify(self, prev: FindingPeriod, cur: FindingPeriod) -> Transition:
+        """Classify how a vital-sign finding moved between the previous period and the current one: new,
+        persisting, improving,
+        resolved, or unknown when the current period has no reading."""
         now = cur.present
         if not now:
             return Transition.UNKNOWN
@@ -208,6 +218,13 @@ class LabFlagTrendRule:
         return None
 
     def classify(self, prev: LabReading, cur: LabReading) -> Transition:
+        """Classify a lab's course between two readings as improving, worsening or stable.
+
+        The abnormal-flag severity (for example high or critical high) is compared first, and a value that moved
+        toward the
+        normal range counts as improving; with equal severity, a relative change within the stable band is stable, and
+        otherwise the direction of the value decides.
+        """
         cur_sev = self.severity(cur.flag)
         pri_sev = self.severity(prev.flag)
         toward_range = (cur.flag in self.high_flags and cur.value < prev.value) or (
@@ -263,6 +280,12 @@ class LabMeaningfulChangeRule:
     min_absolute_change: Mapping[str, tuple[float, str]]
 
     def classify(self, prev: LabValue, cur: LabValue) -> Transition:
+        """Classify a lab as changed or stable between two values.
+
+        A change counts when it reaches the analyte's minimum absolute change (in the unit of the analyte) or
+        the minimum
+        relative change (a fraction of the earlier value); a non-numeric value is stable.
+        """
         try:
             before, now = float(prev.value), float(cur.value)
         except (TypeError, ValueError):
@@ -302,6 +325,14 @@ class RespiratoryDirectionRule:
     min_change: Mapping[str, float]
 
     def classify(self, prev: RespiratoryPeriod, cur: RespiratoryPeriod) -> Transition:
+        """Classify whether breathing got better or worse between two periods, from the respiratory rate, oxygen
+        saturation
+        (SpO2) and whether the patient is on oxygen.
+
+        Each vital that moved by at least its minimum change votes for better or worse; going off oxygen counts
+        as better,
+        going on oxygen as worse.
+        """
         score = 0
         for vital, higher_is_better in self.better_when_higher.items():
             sign = 1 if higher_is_better else -1

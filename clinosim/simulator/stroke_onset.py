@@ -1,10 +1,16 @@
-"""Last known well of an acute stroke admission (Issue #3558).
+"""Sets the last-known-well time of an acute stroke admission (the last time the patient was known to be free of
+symptoms): the arrival time minus an onset-to-arrival interval drawn from the per-country distribution in
+`reference_data/stroke_onset_to_arrival.yaml`.
+
+The interval is drawn from a hash of the encounter id, so no simulation random stream is used.
 
 ``last_known_well`` is the arrival at the hospital minus an onset-to-arrival
 interval drawn from a hash of the encounter id (:func:`sha_lognormal`), so no
 simulation RNG stream is consumed. The distribution (per country) is
 ``reference_data/stroke_onset_to_arrival.yaml``. The simulator does not model
 thrombolysis, so no treatment decision depends on the interval.
+
+Background: see Issue #3558 for the discussion behind this module.
 """
 
 from __future__ import annotations

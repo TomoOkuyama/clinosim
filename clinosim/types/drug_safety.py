@@ -59,6 +59,10 @@ EventType = Literal["avoid", "hold", "substitute", "switch", "deescalate"]
 
 @dataclass(frozen=True)
 class SafetyVerdict:
+    """The outcome of checking a candidate drug against the patient's active drugs: a severity, the rule that
+    matched and
+    its rationale in English and Japanese."""
+
     severity: Severity
     rule_id: str | None
     matched_classes: tuple[str, str] | None
@@ -78,6 +82,10 @@ class SafetyVerdict:
 
 @dataclass
 class SafetySkipEntry:
+    """The record of a drug that was considered but avoided, held, substituted, switched or de-escalated for
+    safety, with
+    the conflict and the verdict that caused it."""
+
     encounter_id: str
     candidate_drug: str
     candidate_drug_ja: str

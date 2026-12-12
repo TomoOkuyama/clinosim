@@ -1,4 +1,7 @@
-"""Endpoint FHIR R4 builder (Tier 1 #2 PR1).
+"""Builds one FHIR Endpoint for each imaging study: the address where the images could be retrieved.
+
+The address is a placeholder DICOM web (WADO-RS) URL taken from the hospital configuration
+(`imaging.wado_base_url`); the imaging study's DICOM unique identifier is the real lookup key.
 
 One Endpoint per ImagingStudyRecord (1:1 invariant). Endpoint.address is a
 WADO-RS placeholder URL (clinosim/config/hospital_*.yaml imaging.wado_base_url

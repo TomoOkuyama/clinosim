@@ -1,5 +1,8 @@
-"""Perinatal delivery encounter emission (Issue #957 Tier-3-B; the
-scheduling side was extended to a full lifecycle in META #957 Incr 1).
+"""Generates the delivery stay of a pregnant woman whose planned delivery date falls in the simulated year, and the
+newborn's records.
+
+The mother gets an inpatient delivery encounter with its delivery procedure, and the newborn gets its own Patient
+and an inpatient encounter linked to the mother's.
 
 Mother-side delivery + newborn Patient chain for a pregnant woman whose
 active pregnancy period's planned_delivery_date falls in the current
@@ -19,6 +22,8 @@ Prenatal visits (weeks 12 / 24 / 36) + postpartum visits × 2
 generator (``_pregnancy_lifecycle_events`` in ``population/engine.py``)
 and dispatch through the standard chronic-followup path, routed to
 obstetrics_gynecology via ``_CHRONIC_DISEASE_SPECIALTY``.
+
+Background: see Issue #957 for the discussion behind this module.
 """
 
 from __future__ import annotations

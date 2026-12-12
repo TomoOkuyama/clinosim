@@ -1,4 +1,8 @@
-"""JP-eCheckup DocumentReference builder(P2-13 PR3 sub-PR-E).
+"""Builds the JP-eCheckup DocumentReference that accompanies the health-checkup report Composition (Japan only).
+
+The Composition holds the structured sections; the DocumentReference is the portable wrapper with an attachment that
+refers back to the Composition, as used when checkup results are exchanged between employer, insurer and examination
+facility. It is emitted only for Japanese cohorts that enable the `health_checkup` module.
 
 HEALTH_CHECKUP_REPORT の Composition に対して、対応する DocumentReference を
 併存させる。実 EHR での健診結果交換シナリオ(事業所 ⇄ 保険者 ⇄ 実施機関)で

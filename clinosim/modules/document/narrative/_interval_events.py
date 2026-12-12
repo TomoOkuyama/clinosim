@@ -1,5 +1,6 @@
-"""The admissions and emergency visits between a patient's two outpatient
-visits, stated in the later visit's subjective (Issue #3407).
+"""Finds the admissions and emergency visits between a patient's two outpatient visits and words them for the later
+visit's note, so that the note does not say "no exacerbation since the last visit" when an event happened in
+between.
 
 ``NarrativeContext.interval_encounters`` holds the patient's other encounters
 (:func:`other_encounters`, built from the patient's other structural records
@@ -7,6 +8,8 @@ like ``prior_lab_results``). :func:`interval_events` picks those between the
 previous outpatient visit and this one; :func:`interval_event_line` states
 them. A note with such an event does not state "no exacerbation since the last
 visit" (``no_interval_event`` of the chronic SOAP template).
+
+Background: see Issue #3407 for the discussion behind this module.
 """
 
 from __future__ import annotations

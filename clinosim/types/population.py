@@ -346,6 +346,10 @@ class PersonRecord:
 
 @dataclass
 class LifeEvent:
+    """A scheduled event in a person's life (an acute disease onset, a chronic visit, a screening, an ED visit and
+    so on)
+    with its date."""
+
     person_id: str
     event_type: str  # "acute_disease_onset" | "chronic_exacerbation" | "trauma" |
     #                   "unknown_condition" | "chronic_visit" | "health_screening" |

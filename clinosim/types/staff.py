@@ -1,4 +1,5 @@
-"""Staff types — roster members and the roster container (AD-18).
+"""Data types for the hospital staff (a roster member and the roster that holds them), shared by the staff, simulator,
+order and procedure code.
 
 Runtime dataclasses shared across the staff, simulator, order, and procedure paths.
 Defined here per the "all shared types live in clinosim/types/" rule.
@@ -13,6 +14,9 @@ __all__ = ["StaffMember", "StaffRoster"]
 
 @dataclass
 class StaffMember:
+    """One hospital staff member: id, name, role (physician, nurse, lab technician, radiologist, pharmacist), department
+    and specialty."""
+
     staff_id: str
     name: str
     role: str  # "physician" | "nurse" | "lab_technician" | "radiologist" | "pharmacist"
@@ -32,6 +36,8 @@ class StaffMember:
 
 @dataclass
 class StaffRoster:
+    """The hospital's staff, with a lookup by role and department."""
+
     members: list[StaffMember] = field(default_factory=list)
 
     def get_by_role(self, role: str, department: str = "") -> list[StaffMember]:

@@ -1,4 +1,9 @@
-"""Catalog of every code a release can emit, per country (Issue #3763).
+"""Builds the catalog of every code a release can emit, per country, in the line format of the per-dataset used-codes
+catalog (without the usage counts).
+
+Consumers can prepare their master tables before generating data and are not surprised by a new code when the seed
+or the population changes. The catalog is built by walking the reference data through the same functions the
+simulator and the FHIR builders resolve codes with (drugs, routes, labs, microbiology, concepts).
 
 The per-dataset used-codes catalog (``lib/used_codes.py``) lists what one
 dataset contains. This module lists what the version can emit, in the same
@@ -22,6 +27,8 @@ what a given seed draws. A medication is listed with every route text its
 route class admits. Observation codes that no resolver table attributes to a
 more specific kind (the LOINC codes the builders write as literals) are listed
 as kind ``observation``.
+
+Background: see Issue #3763 for the discussion behind this module.
 """
 
 from __future__ import annotations

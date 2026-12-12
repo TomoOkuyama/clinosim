@@ -1,11 +1,11 @@
-"""The respiratory symptom a daily progress note's Subjective states (Issue
-#3454): how breathing is going, from the respiratory rate, SpO2 and oxygen
-therapy of the latest reading of the note's period against the previous
-period's, for the diseases of ``progress_symptoms.yaml``. New / resolved is
-decided by ``finding_states`` (entry limit and exit margin of
-``progress_exam.yaml``, Issue #4016), as in the Objective. The CIF holds no
-cough, wheeze or sputum, so none is stated.
-Data: ``reference_data/progress_symptoms.yaml``."""
+"""Writes the respiratory symptom a daily progress note's Subjective states: how breathing is going, from the
+respiratory rate, oxygen saturation (SpO2) and oxygen therapy of the latest reading of the period against the
+previous period, for the diseases listed in `reference_data/progress_symptoms.yaml`.
+
+Whether the symptom is new or resolved is decided as in the Objective section. The CIF holds no cough, wheeze or
+sputum, so none is stated.
+
+Background: see Issues #3454, #4016 for the discussion behind this module."""
 
 from __future__ import annotations
 

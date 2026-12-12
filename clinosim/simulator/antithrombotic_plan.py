@@ -1,4 +1,9 @@
-"""Antithrombotic plan of a stroke stay (Issue #3277).
+"""Turns a stroke protocol's antithrombotic plan (antiplatelet and anticoagulant drugs, the chronic conditions that
+call for an oral anticoagulant, the in-stay start days by country and severity) into the start or stop steps of each
+hospital day and into the drugs of the discharge prescription.
+
+The discharge regimen continues the in-stay one: an anticoagulant for a patient with an indication, otherwise
+aspirin (plus clopidogrel for a minor stroke).
 
 A protocol's ``antithrombotic_plan`` (``DiseaseProtocol.antithrombotic_plan``)
 names its antiplatelet and anticoagulant ``drugs`` blocks, the chronic
@@ -15,6 +20,8 @@ country and severity. This module turns it into
 Nothing here draws from a random stream: the anticoagulant of a stay is chosen
 by a hash of the patient and encounter ids, the same choice in the stay and at
 discharge.
+
+Background: see Issue #3277 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,8 @@
-"""Timing of the bedside procedures performed in an ED visit (Issue #2863).
+"""Times the bedside procedures of an emergency-department (ED) visit inside the visit itself: arrival procedures with
+the triage vital signs, fracture care after the imaging read, and everything else after the treatment orders, one
+after another.
+
+Only the start and end times move, so every procedure fits inside the visit.
 
 The procedure engine places a bedside procedure hours into an admission; an
 ED visit lasts a few hours, so its procedures are placed on the visit's own
@@ -7,6 +11,8 @@ later than the first IV drug order), fracture care after the imaging read,
 everything else after the treatment orders, one after another. Every
 procedure then fits inside the visit. Only start / end move: the engine's
 draws are kept, so no random stream shifts.
+
+Background: see Issue #2863 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,9 @@
-"""Make a patient's chronic-condition onsets agree with their encounters (Issue #3263).
+"""Makes a patient's chronic-condition onset dates agree with their encounters: a condition that was first listed later
+than an earlier visit gets its onset moved to the day after the last earlier encounter that did not list it (never
+later than the first encounter that lists it).
+
+A condition that no earlier encounter contradicts keeps its onset; the step is deterministic and draws no random
+numbers.
 
 A condition is dated when the patient's profile is built (population time, a
 yearly aging pass, or the workup of an admission), so a visit made before the
@@ -8,6 +13,8 @@ after the last earlier encounter that did not list it (the condition was first
 documented later), capped at the first encounter that lists it. A condition
 that no earlier encounter contradicts keeps its onset. Deterministic; draws
 nothing.
+
+Background: see Issue #3263 for the discussion behind this module.
 """
 
 from __future__ import annotations

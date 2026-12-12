@@ -1,11 +1,13 @@
-"""One phrasing of drug-safety events for the template and LLM paths
-(Issue #2519).
+"""Words the drug-safety events (a drug considered but avoided, held, substituted, switched or de-escalated) once, for
+both the deterministic template text and the LLM prompt, so the two paths state the same facts.
 
 A safety-skip entry records a drug that was considered but avoided, held,
 substituted, switched or de-escalated. The deterministic template renders it
 in the plan section (``safety_skips.*`` phrases); the LLM prompt receives the
 same facts as a leading-marker bullet (``safety_skips_prompt.*`` phrases).
 Both read the event the same way through :func:`safety_skip_line`.
+
+Background: see Issue #2519 for the discussion behind this module.
 """
 
 from __future__ import annotations

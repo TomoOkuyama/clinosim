@@ -1,4 +1,5 @@
-"""The forward simulation loop — every phase advances month by month (Issue #2169).
+"""The forward simulation loop: each simulated month it advances the population at the year boundary, generates the
+monthly life events and the emergency-department visits, and dispatches the queued events in date order.
 
 Each simulated month runs these steps in order:
 
@@ -24,6 +25,8 @@ part in everything from enrollment on.
 
 All draws use event-keyed sub-RNGs (``derive_phase_rng``), so an event's own
 randomness depends on the event, not on the order of dispatch.
+
+Background: see Issue #2169 for the discussion behind this module.
 """
 
 from __future__ import annotations
@@ -53,6 +56,8 @@ _KIND_ORDER = {"life": 0, "readmission": 1, "calendar": 2, "post_discharge": 3, 
 
 @dataclass
 class QueuedEvent:
+    """An event waiting in the forward loop's queue: when it happens, its kind and its payload."""
+
     when: datetime
     kind: str
     payload: Any

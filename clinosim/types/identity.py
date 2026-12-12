@@ -1,4 +1,7 @@
-"""Resident identifier & insurance enrollment types (AD-54).
+"""Data types for the national identity, the insurance enrollment and the identity timeline of a person, with
+country-neutral field names (Japanese concepts map to generic fields).
+
+The national identifier is excluded from the FHIR and CSV output unless explicitly requested.
 
 Runtime dataclasses (AD-18). Country-neutral field names; Japanese concepts map to
 generic fields (記号 → group_symbol, 枝番 → branch_number).

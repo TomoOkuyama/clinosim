@@ -421,6 +421,10 @@ def check_coverage_size(cases: list[EnumerationCase], bypass_size_guard: bool = 
 
 @dataclass
 class ManifestCase:
+    """One generated case of an enumeration run: the patient id, the kind of case (disease or encounter), the
+    scenario id,
+    the severity and the course archetype."""
+
     patient_id: str
     kind: str
     scenario_id: str
@@ -432,6 +436,10 @@ class ManifestCase:
 
 @dataclass
 class EnumerationManifest:
+    """The manifest written with an enumeration run: schema version, git commit, level, countries, base seed and
+    the list
+    of generated cases."""
+
     schema_version: str = _MANIFEST_SCHEMA_VERSION
     clinosim_git_commit: str = ""
     level: str = "full"

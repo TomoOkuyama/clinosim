@@ -11,6 +11,8 @@ from clinosim.types.config import SimulatorConfig
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `validate` command (data quality checks on a freshly generated population) and its options to the
+    command-line parser."""
     # === validate: run quality checks on generated data ===
     val = sub.add_parser("validate", help="Run data quality checks on generated data")
     val.add_argument("-p", "--population", type=int, default=5_000, help="Population size")
@@ -20,6 +22,8 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Generate a population with the given size, seed and country, then run the quality checks and the rule-based
+    consistency checks on it."""
     config = SimulatorConfig(
         catchment_population=args.population,
         random_seed=args.seed,

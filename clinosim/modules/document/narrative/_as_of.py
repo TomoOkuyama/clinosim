@@ -1,9 +1,12 @@
-"""What a document knew at its authored time (Issue #3236).
+"""Picks the data a document could know at the time it was written: the notes only reflect what had been recorded up to
+the document's authored time, so no section reads a later value of the stay.
 
 A narrative document reflects only the data recorded up to the time it was
 written (``NarrativeContext.authored_datetime``). The helpers here pick that
 data out of the stay-wide CIF lists so that no builder reads the last entry
 of the stay by position.
+
+Background: see Issue #3236 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,8 @@
-"""Document module reference data loaders (Tier 1 #3 α-min-1 PR1 Task 5).
+"""Loaders and validation models for the reference data of the document module: a baseline that applies to every
+disease and per-disease overrides, used by the template narrative generator and by the document pass.
+
+Each file is checked when it is loaded (an empty top level, a missing key or an empty bucket fails loudly instead of
+silently producing no text).
 
 Provides loaders for disease-agnostic baseline + per-disease override
 reference data used by TemplateNarrativeGenerator (Task 6) and the

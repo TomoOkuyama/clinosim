@@ -1,5 +1,8 @@
-"""FHIR R4 DocumentReference resource builder (FA-1 documents,
-refactored to two-layer CIF in AD-65 Task 4).
+"""Builds the FHIR DocumentReference resources of free-text documents (notes, letters) from the record's structural
+documents, with the text taken from the merged narrative.
+
+A document whose narrative has not been generated yet is skipped with a warning instead of emitting an empty
+DocumentReference.
 
 Extracted verbatim from ``fhir_r4_adapter``. Self-contained: imports only
 leaf data, shared helpers, and stdlib/first-party deps — never the adapter.

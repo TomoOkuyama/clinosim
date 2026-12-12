@@ -1,5 +1,9 @@
-"""Composition FHIR R4 builder (Tier 1 #3 α-min-1 Task 9, extended α-min-2 Task 12,
-refactored to two-layer CIF in AD-65 Task 4).
+"""Builds the FHIR Composition resources (admission history and physical, discharge summary, referral letter and other
+sectioned documents) from the structural documents of the record.
+
+One Composition is built per document whose format is `composition`; its sections come from the document's merged
+narrative. A document whose narrative has not been generated yet is skipped with a warning instead of emitting an
+empty Composition.
 
 Reads CIF record.documents where format_type='composition'. Emits one
 Composition resource per matching ClinicalDocument. Section structure is

@@ -1,4 +1,8 @@
-"""NarrativePass base + TemplateNarrativePass (AD-65 Stage 2 workhorse).
+"""The narrative pass: it reads the structural CIF, builds the context of each encounter, runs a generator and writes
+the narrative of each document to `narratives/<version>/documents/<encounter>/<doc_type>.json`.
+
+Documents are visited in (document type, language) order; the template pass is the default and the LLM pass inherits
+the same order.
 
 Reads structural CIF, builds per-encounter NarrativeContext, runs the
 generator, writes cif/narratives/<version>/documents/<enc>/<doc_type>.json.
@@ -285,6 +289,13 @@ class NarrativePass(ABC):
             return {}
 
     def run(self) -> NarrativeVersionManifest:
+        """Write the narrative of every structural document of the country's CIF directory, group by group, and
+        return the
+        manifest of the narrative version.
+
+        The documents are visited in (document type, language) order; each result is written to
+        `narratives/<version>/documents/<encounter>/`.
+        """
         specs = specs_for_country(self.country)
         if self.tasks_filter:
             specs = [s for s in specs if s.type_key in self.tasks_filter]

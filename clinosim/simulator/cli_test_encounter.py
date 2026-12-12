@@ -252,6 +252,9 @@ def _run_test_encounter_generate(args: Any) -> None:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `test-encounter` command (simulate patients for one encounter condition, for debugging) and its
+    options to
+    the command-line parser."""
     # === test-encounter: debug single encounter condition ===
     te = sub.add_parser("test-encounter", help="Simulate one patient for an encounter condition (debug)")
     te.add_argument("condition_id", help="Condition ID (e.g., chest_pain_noncardiac, flu_vaccination)")

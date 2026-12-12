@@ -1,4 +1,8 @@
-"""Section-builder registry (Issue #2531).
+"""Registry of the section builders of the composition documents: each builder is a function `(generator, ctx) ->
+(text, facts)` registered under its section name, so adding a section is one decorated function.
+
+A section that one document type writes differently (for example the emergency-department note's assessment)
+registers a builder for that document type, which is preferred over the shared builder.
 
 Every section builder is a function ``(generator, ctx) -> (text, facts)``
 registered under its section name with :func:`section`. The composition
@@ -9,6 +13,8 @@ A section that one document type writes differently from the others (the
 ED note's assessment, Issue #2871) registers a builder for that document
 type with ``@section(name, document_type=...)``; the renderer prefers it
 over the shared builder of the same name.
+
+Background: see Issue #2531 for the discussion behind this module.
 """
 
 from __future__ import annotations

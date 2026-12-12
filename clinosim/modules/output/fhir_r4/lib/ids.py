@@ -1,4 +1,9 @@
-"""Opaque id derivation for FHIR Resource.id (Issue #349 Phase 1 foundation).
+"""Builds opaque, deterministic ids for FHIR `Resource.id`: a short id derived from a compound key, with the compound
+key kept as a FHIR Identifier.
+
+FHIR defines the id as an opaque reference limited to 64 characters. Encoding structure (parent references,
+subsystem tags) in the id made the limit a data-model constraint and forced consumers to parse ids, so the structure
+is kept in dedicated fields and Identifiers instead.
 
 FHIR R4 defines Resource.id as an opaque logical identifier for referencing.
 Historically clinosim encoded structural metadata (parent references, subsystem
@@ -32,6 +37,8 @@ that threshold should raise ``hash_len`` to 16 (64 bits, threshold ≈ 5·10⁹)
 Composed length: a short lowercase prefix such as ``"mr-"`` (3 chars) plus the
 default 12-hex digest gives a 15-char Resource.id — well under FHIR R4's
 64-char limit and close to Issue #349's aspirational ≤ 16-char target.
+
+Background: see Issue #349 for the discussion behind this module.
 """
 
 from __future__ import annotations

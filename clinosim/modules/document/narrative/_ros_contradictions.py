@@ -1,4 +1,6 @@
-"""Record rules that contradict a ROS pertinent negative (Issue #3391).
+"""Evaluates the record rules that contradict a review-of-systems (ROS) pertinent negative, so that a negative such as
+"no head strike" is left out of the note when the encounter's record shows otherwise (for example a head CT with a
+contusion).
 
 ``hpi_pertinent_negatives.yaml`` lists, per negative, the rules it is
 ``contradicted_by``; a negative one of whose rules holds for the encounter is
@@ -8,6 +10,8 @@ data. The rule names are the ROS-contradiction entries of the condition-name
 registry (``clinical_course/predicates.py::NAMED_CONDITIONS``, Issue #4490),
 which the YAML loader checks. History is a fact of the encounter, so every imaging study of the
 encounter counts, not only the reads signed before the note.
+
+Background: see Issue #3391 for the discussion behind this module.
 """
 
 from __future__ import annotations

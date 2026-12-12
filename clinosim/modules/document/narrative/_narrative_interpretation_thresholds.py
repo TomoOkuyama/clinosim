@@ -1,4 +1,9 @@
-"""Narrative-interpretation thresholds (Issue #637).
+"""The clinical cut-offs that turn lab and vital-sign numbers into the interpretation words of the notes (for example
+normal, borderline, hypertension, diabetes range).
+
+They are the published values of the Japanese specific health checkup, the hypertension and atherosclerosis
+guidelines and the diabetes diagnostic criteria, named in each constant's docstring, so they change only with the
+guideline.
 
 Lifts previously-inline clinical cutoffs from
 :mod:`clinosim.modules.document.narrative.template_generator`. These
@@ -15,6 +20,8 @@ adjusted without a matching guideline update.
 Byte-diff verification: the narrative-generation code path is
 deterministic given a fixed set of lab values; the constant
 substitution preserves the branch decisions bit-identically.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,5 +1,9 @@
-"""A daily progress note's exam, general state and course from the vital signs
-of its period (Issues #3235, #3247).
+"""Writes the exam, the general state and the course line of a daily progress note from the vital signs of the note's
+period.
+
+The disease exam text is written per severity, so clauses that a reading of the period contradicts are left out,
+abnormal readings the exam does not state are added, and the course line says whether the abnormal states grew or
+shrank against the previous period (`reference_data/progress_exam.yaml`).
 
 The exam text of a progress note is the disease exam of the note's day (the
 H&P's exam source, with the AF rhythm and the stroke deficit), written per
@@ -8,6 +12,8 @@ severity and not from the patient's readings.
 period contradicts and adds the abnormal readings the exam does not state
 (``reference_data/progress_exam.yaml``); :func:`course_line` says whether the
 abnormal states of the period grew or shrank against the previous period.
+
+Background: see Issues #3235, #3247 for the discussion behind this module.
 """
 
 from __future__ import annotations

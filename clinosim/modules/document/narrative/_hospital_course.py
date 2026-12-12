@@ -1,4 +1,7 @@
-"""The sentences of a discharge summary's hospital course (Issue #3246).
+"""Writes the sentences of the hospital-course section of a discharge summary (readmission, treatments, procedures,
+complications, notable labs, medication changes).
+
+A sentence is empty when the record holds nothing for it.
 
 Each function reads one part of the record and returns its sentence in the
 note's language, with the ``ctx`` field it read, or ``("", "")`` when the
@@ -34,6 +37,8 @@ record has nothing for it (silence, never a filler):
 The limits and the abnormality-treatment table are in
 ``reference_data/hospital_course.yaml``. Hospital day N is the calendar day
 N-1 after admission (the admission day is hospital day 1).
+
+Background: see Issue #3246 for the discussion behind this module.
 """
 
 from __future__ import annotations

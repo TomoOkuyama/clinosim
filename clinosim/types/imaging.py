@@ -1,4 +1,5 @@
-"""Imaging CIF dataclasses (Tier 1 #2 PR1).
+"""Data types of the imaging records in the CIF (an imaging series, a radiology report and an imaging study), kept in
+`record.extensions["imaging"]`; the FHIR ImagingStudy, Endpoint and radiology DiagnosticReport are built from them.
 
 ImagingStudyRecord lives in record.extensions["imaging"] (AD-55 Module pattern,
 device/hai/antibiotic precedent). FHIR ImagingStudy + Endpoint + radiology

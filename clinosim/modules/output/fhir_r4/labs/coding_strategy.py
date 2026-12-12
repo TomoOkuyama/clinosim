@@ -242,6 +242,9 @@ class LegacyJSLMStrategy:
         result: dict,
         country: str,
     ) -> list[dict]:
+        """Return the lab codings from the country's JSLM (Japanese Society of Laboratory Medicine) code mapping,
+        keyed by the
+        analyte name."""
         code_map = load_code_mapping("lab", country)
         if lab_name in code_map:
             code_value = code_map[lab_name]
@@ -299,6 +302,7 @@ class LegacyLOINCStrategy:
         result: dict,
         country: str,
     ) -> list[dict]:
+        """Return the LOINC coding of a lab result, or an empty list when the analyte has no LOINC code."""
         code_value = lab_loinc(lab_name, order)
         if code_value:
             code_system_key = system_key_for("lab", country)
@@ -413,6 +417,8 @@ class UncodedStrategy:
         }
 
     def localcode_text(self, *, lab_name: str, **_kwargs: Any) -> str | None:
+        """Return the Japanese display text for a lab that has no standard code, or None when the eCS package is
+        not available."""
         from clinosim.modules.output.fhir_r4.labs.coding_package import load_lab_coding_package
 
         if not load_lab_coding_package().is_available():
@@ -494,6 +500,9 @@ class CoreLaboStrategy:
         result: dict,
         country: str,
     ) -> list[dict]:
+        """Return the JLAC10 (Japanese lab test code) codings of a lab result from the JP eCS core-lab package, or
+        the fallback
+        codings when the analyte has no slice or the package is not installed."""
         from clinosim.modules.output.fhir_r4.labs.coding_package import load_lab_coding_package
 
         slice_name = _slice_name_for_analyte(lab_name)
@@ -565,6 +574,9 @@ class CoreLaboStrategy:
         }
 
     def localcode_text(self, *, lab_name: str, **_kwargs: Any) -> str | None:
+        """Return the Japanese display text of the lab's core-lab JLAC10 code, or None when the analyte has no
+        slice or the
+        package is not available."""
         from clinosim.modules.output.fhir_r4.labs.coding_package import load_lab_coding_package
 
         slice_name = _slice_name_for_analyte(lab_name)

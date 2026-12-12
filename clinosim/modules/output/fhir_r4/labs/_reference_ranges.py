@@ -1,4 +1,7 @@
-"""Vital-sign reference and critical ranges (Issue #637 PR-C).
+"""Reference and critical ranges of the vital signs the FHIR builder emits, as named, typed constants: the LOINC code,
+the display texts, the UCUM unit and the normal and critical bounds of each vital.
+
+The named constants make each bound easy to find and review; each carries a docstring naming its clinical source.
 
 The FHIR builder in ``fhir_r4/labs/observations.py`` used to carry
 vital-sign metadata as positional tuples (LOINC code, JP / EN display,
@@ -31,6 +34,8 @@ Byte-diff verification: swapping the positional tuples for these
 constants MUST NOT change any generated FHIR resource. Adding a new
 vital or shifting an existing bound requires a fresh golden-cohort
 byte-diff (Issue #637 acceptance criterion).
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

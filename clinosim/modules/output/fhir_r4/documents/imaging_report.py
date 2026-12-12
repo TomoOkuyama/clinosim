@@ -1,4 +1,8 @@
-"""Imaging report Composition builder (Issue #818 / N-4).
+"""Builds a sectioned FHIR Composition for each radiology report, so consumers get the findings and impression as a
+structured document and not only the one-line DiagnosticReport conclusion.
+
+The Composition is typed with the LOINC diagnostic imaging report code and has two sections (Findings, Impression)
+in the country's language; sections the CIF does not hold are not invented.
 
 Emits a formal `Composition` resource per `RadiologyReport` (one per
 `ImagingStudyRecord.report`) so consumers get a section-structured
@@ -22,6 +26,8 @@ Composition shape (mirrors JP-CLINS eDS / eReferral layout):
 The Composition id follows the pattern
 ``comp-{encounter_id}-imgrpt-{n}`` — parallels the imaging DR's
 ``imgrpt-{encounter_id}-{n}`` prefix for easy cross-reference.
+
+Background: see Issue #818 for the discussion behind this module.
 """
 
 from __future__ import annotations

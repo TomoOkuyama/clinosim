@@ -15,6 +15,8 @@ _UNSET_DATE = date(1970, 1, 1)
 
 
 class EncounterType(StrEnum):
+    """Kind of encounter: outpatient, emergency, inpatient, ICU, day surgery and so on."""
+
     OUTPATIENT = "outpatient"
     EMERGENCY = "emergency"
     INPATIENT = "inpatient"
@@ -31,6 +33,8 @@ class EncounterType(StrEnum):
 
 
 class EncounterStatus(StrEnum):
+    """Life-cycle state of an encounter: planned, in progress, completed or cancelled."""
+
     PLANNED = "planned"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -61,6 +65,9 @@ ED_WARD_ID: str = "ER"
 
 @dataclass
 class Encounter:
+    """One contact between a patient and the hospital (an outpatient visit, an emergency visit, an inpatient stay and so
+    on) with its type, status and period."""
+
     encounter_id: str = ""
     patient_id: str = ""
     episode_id: str = ""
@@ -152,6 +159,8 @@ class Encounter:
 
 
 class OrderType(StrEnum):
+    """Kind of order: lab, imaging, medication, procedure, consultation and so on."""
+
     LAB = "lab"
     IMAGING = "imaging"
     MEDICATION = "medication"
@@ -163,6 +172,9 @@ class OrderType(StrEnum):
 
 
 class OrderStatus(StrEnum):
+    """Life-cycle state of an order, from placed through accepted, in progress and resulted to reviewed (or
+    cancelled)."""
+
     PLACED = "placed"
     ACCEPTED = "accepted"
     IN_PROGRESS = "in_progress"
@@ -174,6 +186,8 @@ class OrderStatus(StrEnum):
 
 @dataclass
 class OrderResult:
+    """The result of an order: when it was resulted and by whom, and for a lab the test name, value and unit."""
+
     result_datetime: datetime = field(default_factory=lambda: _UNSET_DATETIME)
     performed_by: str = ""
     lab_name: str = ""  # display name of the test (e.g., "CRP", "WBC")
@@ -248,6 +262,9 @@ class PrescriptionRecord:
 
 @dataclass
 class Order:
+    """A clinical order (lab test, imaging, medication, procedure, consultation) placed during an encounter, with its
+    status and result."""
+
     order_id: str = ""
     encounter_id: str = ""
     patient_id: str = ""
@@ -434,6 +451,10 @@ class Order:
 
 @dataclass
 class VitalSignRecord:
+    """One set of vital signs taken at one time: temperature in degrees Celsius, heart and respiratory rate per minute,
+    blood pressure in mmHg, oxygen saturation (SpO2) in percent, pain score, consciousness level (AVPU), oxygen therapy
+    and the NEWS2 and Glasgow Coma Scale scores derived from them."""
+
     timestamp: datetime = field(default_factory=lambda: _UNSET_DATETIME)
     temperature_celsius: float | None = None
     heart_rate: int | None = None

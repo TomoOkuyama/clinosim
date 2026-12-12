@@ -1,10 +1,13 @@
-"""Wording of a note's notable lab results (Issue #3230).
+"""Words the notable lab results of a note (the progress-note assessment line and the LLM context): `<name> <value>
+<unit> [<flag>]` with the prior value, at the analyte's reported precision, and a count of the results left out.
 
 One wording for the progress-note Assessment ("Notable labs today: ...") and
 the LLM context (``abnormal_labs_today`` / ``abnormal_labs_during_stay``):
 the analytes :func:`lab_timeseries.select_notable_labs` picks, each as
 ``<name> <value> <unit> [<flag>] (<prior value>; <finding>)`` at the
 analyte's reported precision, capped with a count of the rest.
+
+Background: see Issue #3230 for the discussion behind this module.
 """
 
 from __future__ import annotations
@@ -33,6 +36,11 @@ def lab_unit_text(raw_name: str, unit: str, lang: str) -> str:
 
 
 def notable_lab_entry(item: NotableLab, lang: str) -> str:
+    """Word one notable lab result for a note: `<name> <value> <unit> [<flag>]`, followed in brackets by the prior value
+    and the finding when they are known.
+
+    `lang` is the note's language (`en` or `ja`); the value is shown at the analyte's reported precision.
+    """
     lab = item.lab
     raw_name = str(_get(lab, "lab_name") or _get(lab, "name") or "")
     unit = str(_get(lab, "unit") or "")

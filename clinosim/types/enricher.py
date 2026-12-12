@@ -1,4 +1,6 @@
-"""The context every enricher receives (AD-56).
+"""The context object that every enricher receives (the configuration, the master seed, the patient records and a view
+of the population); it is part of the public API, and the fields an out-of-tree enricher may rely on are stated per
+field.
 
 ``EnricherContext`` is part of the public API (``clinosim.api``). Which of its
 fields an out-of-tree enricher may rely on is stated per field below: ``config``,

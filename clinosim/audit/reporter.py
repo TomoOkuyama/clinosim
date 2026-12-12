@@ -34,6 +34,8 @@ def _findings_block(findings: list[AuditFinding]) -> str:
 
 
 def render_markdown(result: AuditResult) -> str:
+    """Render an `AuditResult` as a Markdown report: an overall status, a module-by-axis summary table and the
+    findings."""
     parts: list[str] = []
     parts.append("# clinosim audit report\n")
     parts.append(f"**Overall: {result.overall_status()}**\n")
@@ -76,6 +78,7 @@ def render_markdown(result: AuditResult) -> str:
 
 
 def write_markdown(result: AuditResult, path: Path | str) -> None:
+    """Write the Markdown report of an `AuditResult` to `path`, creating the parent directory when needed."""
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(render_markdown(result), encoding="utf-8")

@@ -1,4 +1,5 @@
-"""Per-section extraction for COMPOSITION documents (AD-65 E3).
+"""Extracts, for each section of a composition document (history of present illness, assessment and plan and so on),
+the facts that belong to it, so a section can be replaced by LLM text without changing the other sections.
 
 Provides section_facts[<section_key>] for each COMPOSITION section
 (hpi / assessment_plan / etc.). Enables section-level LLM replacement

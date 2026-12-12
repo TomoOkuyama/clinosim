@@ -40,6 +40,10 @@ CIF_SCHEMA_VERSION = 1
 
 @dataclass
 class CIFMetadata:
+    """Metadata of a CIF dataset: the clinosim version, the CIF schema version, when it was generated, the random
+    seed and
+    the country."""
+
     clinosim_version: str = ""
     cif_schema_version: int = CIF_SCHEMA_VERSION
     generation_timestamp: datetime = field(default_factory=datetime.now)
@@ -171,6 +175,9 @@ def _order_type_value(order: Any) -> str:
 
 @dataclass
 class CIFDataset:
+    """The whole simulation output held in memory before it is written as CIF files: metadata, patient records, hospital
+    staff roster and hospital configuration."""
+
     metadata: CIFMetadata = field(default_factory=CIFMetadata)
     patients: list[CIFPatientRecord] = field(default_factory=list)
     hospital_roster: list = field(default_factory=list)  # list[StaffMember]

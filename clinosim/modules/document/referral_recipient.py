@@ -1,4 +1,9 @@
-"""The recipient of a 診療情報提供書, chosen once for the narrative and FHIR (Issue #3460).
+"""Chooses the recipient institution of a referral letter (診療情報提供書) once, so the letter's narrative
+section and the FHIR Composition name the same institution.
+
+The institution is picked from the country's external-organization catalog by a hash of the patient and encounter
+ids, so the same ids always give the same institution. The addressee physician is not in the CIF, so the letter is
+addressed to the institution's 御担当医 (the physician in charge) rather than to an invented name.
 
 The letter's 紹介先 (910) section names an institution of the country's
 external-organization catalog. The narrative section and the FHIR Composition
@@ -7,6 +12,8 @@ institution in both. The pick is a sha256 modulo (RNG-neutral): the same
 ``(patient_id, encounter_id)`` resolves to the same catalog row everywhere.
 The addressee physician is not in the CIF, so the letter is addressed to the
 institution's 御担当医 rather than to an invented name.
+
+Background: see Issue #3460 for the discussion behind this module.
 """
 
 from __future__ import annotations

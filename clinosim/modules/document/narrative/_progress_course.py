@@ -1,8 +1,10 @@
-"""What a daily progress note says about the hospital course beyond the vital
-signs and the drug list (Issues #3235, #3247): the day after an operation or
-procedure, how the key labs of the admission problem moved, and the Plan items
-beyond medications (diet, rehabilitation, discharge arrangement).
-Data: ``reference_data/progress_course.yaml``."""
+"""Writes what a daily progress note says about the hospital course beyond the vital signs and the drug list: the day
+after an operation or procedure, how the key labs of the admission problem moved, and the plan items other than
+medications (diet, rehabilitation, discharge arrangement).
+
+The wording is data in `reference_data/progress_course.yaml`.
+
+Background: see Issues #3235, #3247 for the discussion behind this module."""
 
 from __future__ import annotations
 

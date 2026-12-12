@@ -1,4 +1,7 @@
-"""Output-format adapter registry (AD-58).
+"""Registry of output-format adapters: an adapter reads a CIF directory and writes one export format, so a new format
+registers one adapter here instead of changing the command-line dispatch.
+
+The CIF is the only simulation output; adapters depend only on the CIF, `clinosim.codes` and `clinosim.locale`.
 
 CIF is the only simulation output (AD-17). Format adapters read the CIF directory and
 emit a concrete export format. New formats (SS-MIX, FHIR R3, ...) register one adapter

@@ -1,5 +1,10 @@
-"""The admission physical examination of the admitting disease (Issues
-#3245, #3227).
+"""Writes the admission physical examination of the admitting disease for the admission note and for the
+emergency-department note of an admitted patient.
+
+`disease_exam.yaml` holds, per disease and language, the findings of the affected body systems; the general
+appearance follows the consciousness level of the quoted vital signs, clauses that reading contradicts are left out,
+and the cardiovascular and neurological findings are made to agree with atrial fibrillation and with an acute stroke
+(focal deficit, NIH Stroke Scale score on the admission day).
 
 ``disease_exam.yaml`` holds, per disease, the findings of the systems it
 affects in every language. :func:`admission_exam` returns them for the note
@@ -10,6 +15,8 @@ the system findings without the clauses that reading contradicts.
 findings agree with the patient's atrial fibrillation (an irregularly
 irregular pulse) and with an acute stroke (the focal deficit, with the NIH
 Stroke Scale score on the admission day), on any day.
+
+Background: see Issues #3245, #3227 for the discussion behind this module.
 """
 
 from __future__ import annotations

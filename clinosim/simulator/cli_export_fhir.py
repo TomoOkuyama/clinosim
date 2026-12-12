@@ -60,6 +60,8 @@ def _run_export_fhir(args: Any) -> None:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `export-fhir` command (convert an existing CIF directory to FHIR R4 NDJSON) and its options to the
+    command-line parser."""
     # === export-fhir: Stage 3 — convert CIF to FHIR NDJSON ===
     ef = sub.add_parser(
         "export-fhir",

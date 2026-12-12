@@ -1,8 +1,11 @@
-"""Chronic conditions a stay implies (Issue #3263).
+"""Derives the chronic conditions that a stay implies and adds them to the problem list, with one rule for the
+encounter profile and the person record, so the condition is also kept for the person's later encounters.
 
 One rule, used by both the encounter profile (``inpatient``) and the person
 record (``helpers._deactivate_to_layer1``) so a condition the stay adds to the
 problem list is also kept for the person's later encounters.
+
+Background: see Issue #3263 for the discussion behind this module.
 """
 
 from __future__ import annotations

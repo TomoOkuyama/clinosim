@@ -1,4 +1,7 @@
-"""``clinosim catalog-codes``: the catalog of every code a release can emit (Issue #3763)."""
+"""The `clinosim catalog-codes` command: it writes the catalog of every code a release can emit for a country, and can
+compare it with the previous release's catalog.
+
+Background: see Issue #3763 for the discussion behind this module."""
 
 from __future__ import annotations
 
@@ -8,6 +11,7 @@ from typing import Any
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `catalog-codes` command and its options to the command-line parser."""
     cc = sub.add_parser(
         "catalog-codes",
         help=(
@@ -24,6 +28,9 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Write the catalog of every code the release can emit for the chosen country; with `--previous`, also compare
+    it with
+    the previous release's catalog."""
     from clinosim.modules.output.fhir_r4.release_catalog import build_release_catalog, diff_catalogs, format_diff
 
     if args.diff_output and not args.previous:

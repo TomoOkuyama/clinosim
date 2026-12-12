@@ -1,5 +1,8 @@
-"""Severity code of a sepsis discharge diagnosis from the stay's recorded
-facts (Issue #3269).
+"""Chooses the severity code of the discharge diagnosis of a sepsis stay from the facts recorded during the stay:
+septic shock only with shock physiology (a vasopressor given, a mean arterial pressure below target and a raised
+lactate), severe sepsis only with a recorded organ dysfunction, otherwise sepsis.
+
+The rules are in `reference_data/diagnosis_rules.yaml`; no random numbers are drawn.
 
 A sepsis stay is coded septic shock only with shock physiology — a vasopressor
 given, a mean arterial pressure below target and a raised lactate (Sepsis-3) —
@@ -7,6 +10,8 @@ and severe sepsis only with a recorded organ dysfunction; otherwise it keeps
 the sepsis code. Diagnostic confidence does not pick the severity. The rules
 live in ``reference_data/diagnosis_rules.yaml`` (``sepsis_severity``). The
 function reads CIF facts only and draws nothing.
+
+Background: see Issue #3269 for the discussion behind this module.
 """
 
 from __future__ import annotations

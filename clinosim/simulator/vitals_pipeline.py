@@ -1,4 +1,7 @@
-"""Vitals / IO / ADL per-day generators (Issue #552 PR B).
+"""The per-day generators of an inpatient's vital signs, intake and output (IO) and ADL (activities of daily living)
+assessment.
+
+The output is the stay's vital-sign, IO and ADL records in the CIF.
 
 Extracted verbatim from ``clinosim/simulator/inpatient.py`` — no logic
 changes. Groups the 5 per-day physiological-observation producers plus
@@ -36,6 +39,8 @@ perfusion-based LOC rule of the ``neurological_hypoperfusion`` trait) lives in
 ``clinosim.modules.observation.avpu``;
 disease-driven impairment itself comes from the ``consciousness_impairment``
 state axis (Issue #2058).
+
+Background: see Issue #552 for the discussion behind this module.
 """
 
 from __future__ import annotations

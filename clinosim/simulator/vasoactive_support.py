@@ -1,5 +1,5 @@
-"""Weaning vasopressor / inotrope infusions and the discharge gate after them
-(Issue #3270).
+"""Weans vasopressor and inotrope infusions (drugs that support blood pressure) during a stay and sets the discharge
+gate after them: a patient is not discharged while still on such an infusion.
 
 A vasopressor or inotrope (``trigger_classes`` of
 drug_safety's ``vasoactive_hold.yaml``) given as a continuous infusion runs
@@ -10,6 +10,8 @@ window met the mean-arterial-pressure target and the patient is out of shock
 patient in hospital while an infusion ran within the observation period
 before discharge (``vasoactive_support_after``). Values live in
 ``reference_data/vasoactive_weaning.yaml``. Everything here is RNG-free.
+
+Background: see Issue #3270 for the discussion behind this module.
 """
 
 from __future__ import annotations

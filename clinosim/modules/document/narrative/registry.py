@@ -1,4 +1,6 @@
-"""DocumentTypeSpec registry (α-min-1 PR1).
+"""Registry of the document type specifications read from `document_type_specs.yaml`.
+
+The `countries_supported` field of each entry decides which country gets which document type.
 
 Source = document_type_specs.yaml. The ``countries_supported`` field on
 each entry drives locale gating (AD-55 PR3b-1 supplement pattern).

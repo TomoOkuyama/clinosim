@@ -506,6 +506,11 @@ def _check_imaging_basedon(cohort: Cohort, country: str, result: AxisResult) -> 
 
 
 def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
+    """Check the clinical-acceptance rules of one module against a generated cohort and return the findings.
+
+    The module's `clinical_acceptance` entries (for example the share of lab Observations that reference their order)
+    are evaluated per country; a module with no such entries returns an empty (not applicable) result.
+    """
     result = AxisResult(axis="clinical", module=spec.name)
     if not spec.clinical_acceptance:
         return result  # N/A

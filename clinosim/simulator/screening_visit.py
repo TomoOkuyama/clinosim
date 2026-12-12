@@ -1,4 +1,5 @@
-"""What a scheduled screening visit does, read from its encounter protocol (Issue #2870).
+"""Decides what a scheduled screening visit does (which tests and which outputs), by reading the visit's encounter
+protocol.
 
 A healthcare-calendar screening (annual exam, mammogram, colonoscopy) runs
 the protocol's ``workup`` (labs and imaging, each drawn with its
@@ -6,6 +7,8 @@ probability), the ``screening_labs`` recommended for the person's age, sex,
 BMI and country, the ``procedures`` every visit performs and the
 ``treatment`` drugs given for them. The result is the follow-up spec the
 outpatient visit simulator takes.
+
+Background: see Issue #2870 for the discussion behind this module.
 """
 
 from __future__ import annotations

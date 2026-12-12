@@ -431,6 +431,13 @@ def radiation_therapy(
     country: str,
     rng: np.random.Generator,
 ) -> list:
+    """Return the radiation-therapy Procedure records of one cancer follow-up visit (an empty list when none is given).
+
+    Only follow-up specs flagged `radiation_therapy_eligible` can fire. The visit gets a session with the probability
+    `visit_probability` of the `_radiation_therapy` entry of the chronic follow-up YAML (default 0.4, a modelling choice
+    that folds a course of about five sessions a week for five to seven weeks into a per-visit chance); the session
+    lasts `duration_minutes` (default 20).
+    """
     procedures_list: list = []
 
     # Issue #957 slice 3: radiation-therapy Procedure emit for cancer

@@ -1,4 +1,5 @@
-"""Scenario-driven narrative spine (AD-65 E1).
+"""Reads the typical clinical course (the "spine") of a disease from its disease and encounter protocol YAML, so the
+template generator can anchor a note's story to the patient's course archetype.
 
 Extracts canonical clinical trajectory hints from DiseaseProtocol /
 EncounterProtocol YAML into a NarrativeSpine dataclass. The spine is

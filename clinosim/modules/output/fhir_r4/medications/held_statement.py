@@ -1,4 +1,9 @@
-"""FHIR R4 MedicationStatement of a held home medication (Issue #4352).
+"""Builds the FHIR MedicationStatement of a home medication that a discharge held, because such a drug is not on the
+discharge prescription and no MedicationRequest states it.
+
+One statement is built per hold: an open hold is `on-hold` with the hold date and reason in the country's language,
+and a hold that ended (the drug was restarted at a visit or on a later prescription) is `active` again. No random
+numbers are drawn.
 
 A home medication a discharge held (``PersonRecord.held_medications``,
 Issue #4243) is not on the discharge prescription, so no MedicationRequest
@@ -26,6 +31,8 @@ defines no MedicationStatement profile). The JP statement claims
 has no MedicationStatement profile and the eCS discharge-summary Composition
 takes only ``JP_MedicationRequest_eCS`` in its medication sections, so it is
 not referenced from any Composition.
+
+Background: see Issue #4352 for the discussion behind this module.
 """
 
 from __future__ import annotations

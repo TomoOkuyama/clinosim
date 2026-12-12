@@ -1,4 +1,8 @@
-"""Outpatient SOAP content by the reason for the visit (Issues #3249, #3251, #3252).
+"""Writes the content of an outpatient SOAP note (subjective, objective, assessment, plan) by the reason for the visit:
+chemotherapy, post-discharge, post-operative, acute illness, screening, vaccination or well-child.
+
+The kinds and their lines are data in `reference_data/visit_reason_soap.yaml`; the lines are filled from the visit's
+CIF data.
 
 The simulator records the kind of outpatient visit it ran
 (``condition_event.visit_type``) and the condition the visit was for
@@ -9,6 +13,8 @@ well-child). :func:`kind_lines` renders the kind's lines of one SOAP section
 from the visit's CIF data, :func:`vital_findings` words the visit's abnormal
 vital signs as a finding linked to the known diagnosis with a plan line, and
 :func:`next_visit_line` states the return the kind calls for.
+
+Background: see Issues #3249, #3251, #3252 for the discussion behind this module.
 """
 
 from __future__ import annotations

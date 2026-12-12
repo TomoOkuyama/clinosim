@@ -1,4 +1,7 @@
-"""One state per vital finding of a progress note (Issue #3541).
+"""Decides one state per vital-sign finding of a progress note (new, persisting, improving, resolved and so on), so
+that one note never says a finding both resolved and persists.
+
+The states are judged only on the readings up to the note's authored time.
 
 The Subjective sentences (fever, consciousness) and the Assessment's course
 line of a daily note are written from the table :func:`finding_states`
@@ -26,6 +29,8 @@ States of an ``progress_exam.yaml`` course item:
 
 The states are :class:`~clinosim.modules.document.narrative._state_change.Transition`
 members, chosen by its ``FindingCourseRule`` (Issue #4503).
+
+Background: see Issue #3541 for the discussion behind this module.
 """
 
 from __future__ import annotations

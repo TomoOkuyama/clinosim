@@ -1,11 +1,15 @@
-"""JP Core / JP-CLINS profile and identifier-system URIs used in more than one
-place by the FHIR R4 builders (Issue #2842).
+"""Constants for the JP Core and JP-CLINS profile and identifier-system URIs that more than one FHIR builder uses.
+
+Each value is the specification's canonical URL, defined once here (rule in
+`docs/design-guides/implementation-rules.md`).
 
 ``docs/design-guides/implementation-rules.md`` §4: a profile or identifier
 URI used in more than one place is one module-level constant. Each value is
 the spec ``fixedUri`` / canonical URL, unchanged from the literals it
 replaces, and is pinned by ``tests/unit/output/test_jp_uri_constants_2842.py``
 (which also asserts the literal appears nowhere else under ``clinosim/``).
+
+Background: see Issue #2842 for the discussion behind this module.
 """
 
 from __future__ import annotations

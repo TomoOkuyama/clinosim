@@ -1,4 +1,8 @@
-"""Enricher registry (AD-56) — opt-in module passes around the core simulation.
+"""Registry of enrichers: optional module passes that run around the core simulation (for example after each encounter
+or after all records are built) and add their data to the patient record.
+
+An enricher is registered with a name, a stage and an order, and runs when its `enabled` check on the configuration
+is true.
 
 Modules contribute a post-population or post-records pass by registering an
 ``Enricher`` instead of editing ``run_beta``. Enrichers run in ascending ``order``
@@ -56,6 +60,9 @@ POST_RECORDS = "post_records"
 
 @dataclass
 class Enricher:
+    """One registered enricher: a named pass that runs at a given stage around the core simulation, in `order` (lower
+    first), when `enabled(config)` is true."""
+
     name: str
     stage: str
     run: Callable[[EnricherContext], None]

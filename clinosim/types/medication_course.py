@@ -1,4 +1,7 @@
-"""The medication course of one drug within one encounter (Issue #4187).
+"""Data types for the medication course of one drug within one encounter (when it started and stopped, how it was
+given) and for the list of medications in effect on a stay day.
+
+They are read views built from the encounter's orders; they are not stored in the CIF.
 
 A read view built from the encounter's orders by
 ``clinosim.modules.order.medication_course.medication_courses``; it is not
@@ -7,6 +10,8 @@ stored in CIF and generates nothing. It is not a ``TemporalStatePeriod``
 
 ``MedicationsInEffect`` is the in-effect medication list of a stay day and the
 drugs of it in their washout after a stop (Issue #4280).
+
+Background: see Issue #4187 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""Test-only forcing of in-stay complications for ``run_forced`` (Issue #3976).
+"""Forces named in-stay complications to fire on a stated day in the test-only `run_forced` scenario, so tests can
+reach complication paths that occur about once per thousand stays.
+
+A population run never reads this module, so its output does not depend on it.
 
 The refactoring corpus (``tests/refactor_corpus/``) must execute complication
 paths that fire about once per thousand stays. ``ForcedScenario`` already
@@ -10,6 +13,8 @@ every protocol), and a copied entry is certain to fire on its day.
 
 ``run_forced`` is the only caller. A population run never reads
 ``force_complications``, so its output cannot depend on this module.
+
+Background: see Issue #3976 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,8 @@
-"""FHIR R4 anthropometric Observation builder (Issue #946).
+"""Builds the body-measurement FHIR Observations (height, weight, BMI and, for children aged three or less, head
+circumference) of every encounter.
+
+One Observation is built per patient, encounter and measurement, coded with LOINC and UCUM units (cm, kg, kg/m2), so
+weight-based dose checks, BMI statistics and growth charts have data.
 
 Emits body-measurement Observations — height, weight, BMI, and (for
 patients aged ≤ 3 y) head-circumference — on every encounter. Prior
@@ -27,6 +31,8 @@ The values come from
 — the one derivation shared with weight-based dosing (Issue #2990), which
 documents the adult / pediatric growth-percentile model and its
 RNG-neutral (SHA256-keyed) noise.
+
+Background: see Issue #946 for the discussion behind this module.
 """
 
 from __future__ import annotations

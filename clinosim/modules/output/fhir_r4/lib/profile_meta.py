@@ -1,5 +1,9 @@
-"""``meta.profile`` a builder declares for the FHIR profiles a country applies
-(Issue #3145).
+"""Returns the `meta.profile` URLs a builder declares for the FHIR profiles a country applies.
+
+Whether a profile's structure is emitted is decided by the country profile
+(`docs/design-guides/country-profile-spec.md`); the URLs are data in
+`clinosim/codes/data/fhir-profiles-<name>.yaml`, with `variants` for a variant a builder declares itself (for
+example a lab result Observation).
 
 ``docs/design-guides/country-profile-spec.md`` §5: whether a profile's
 structure is emitted is decided by the country profile
@@ -8,6 +12,8 @@ structure is emitted is decided by the country profile
 → URL list), the same tables the post-process profile stacking reads, plus
 their ``variants`` (``<ResourceType>/<variant>`` → URL list, Issue #3201) for
 a profile variant a builder declares itself (``Observation/LabResult``).
+
+Background: see Issue #3145 for the discussion behind this module.
 """
 
 from __future__ import annotations

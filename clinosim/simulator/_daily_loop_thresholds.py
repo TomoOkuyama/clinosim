@@ -1,4 +1,9 @@
-"""Daily-loop workflow thresholds (Issue #637).
+"""Named constants of the daily inpatient loop (`run_daily_loop`): the lab-order frequency modulation (morning-draw
+jitter, severity, discharge proximity, weekend and late-stay effects), the day jitter of archetype-driven orders and
+treatment changes, the treatment-escalation trigger and the diet-advancement thresholds.
+
+The frequency multipliers and thresholds are modelling choices of this simulator; each constant carries its unit in
+its comment.
 
 ``clinosim/simulator/daily_loop.py::run_daily_loop`` orchestrates each
 inpatient day: physiology update, lab-order placement (with morning-
@@ -17,6 +22,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.random`` /
 ``rng.integers`` / ``rng.choice`` consume identical bytes whether the
 arguments come from literals or module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

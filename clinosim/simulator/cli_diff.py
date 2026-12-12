@@ -9,6 +9,8 @@ from typing import Any
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `diff` command (FHIR Bundle transaction from two snapshots) and its options to the command-line
+    parser."""
     # === diff: F3 snapshot diff → Bundle transaction ===
     df = sub.add_parser(
         "diff",
@@ -32,6 +34,9 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Compare two snapshot output directories and write the FHIR Bundle transaction that turns the old snapshot
+    into the
+    new one, plus a summary."""
     from pathlib import Path
 
     from clinosim.simulator.diff import build_diff_bundle, format_summary

@@ -1,9 +1,10 @@
-"""What a delivery complication leaves in the record (Issue #3662): the
-vital-sign override, the laboratory results and the drug orders that
-``perinatal.yaml complications.effects`` gives each kept complication code.
+"""Applies what a delivery complication leaves in the record: the vital-sign override, the lab results and the drug
+orders that the `complications.effects` section of `perinatal.yaml` gives each kept complication code.
 
 Every value is drawn from the delivery's own generator; a delivery without a
 kept complication draws nothing here and is unchanged.
+
+Background: see Issue #3662 for the discussion behind this module.
 """
 
 from __future__ import annotations

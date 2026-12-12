@@ -1,9 +1,13 @@
-"""Diagnosis-coding rule tables of the encounter simulators (Issue #2552).
+"""Loads and validates the diagnosis-coding rule tables of `reference_data/diagnosis_rules.yaml` and answers the
+lookups the outpatient, unknown-condition and inpatient daily-loop simulators make (which code a condition is
+recorded under).
 
 The tables live in ``reference_data/diagnosis_rules.yaml``; this module loads
 them once, validates every code, id and lab name they name, and answers the
 lookups the outpatient, unknown-condition and inpatient daily-loop simulators
 make.
+
+Background: see Issue #2552 for the discussion behind this module.
 """
 
 from __future__ import annotations

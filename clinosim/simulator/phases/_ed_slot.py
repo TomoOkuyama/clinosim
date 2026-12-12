@@ -78,6 +78,14 @@ class EDSlotSampler:
         self.prefix_share = _chronic_prefix_share(self.ctx.population, self.prefixes)
 
     def slots_for_month(self, year: int, month: int) -> list[EDSlot]:
+        """Draw the emergency-department visit slots (who, which day, which condition) of one calendar month for the
+        not-admitted ED visits.
+
+        The number of slots follows the yearly rate per 1,000 person-years of the demographic data, applied to
+        the residents
+        of that month, with the fraction carried over to the next month; each slot picks a resident and a condition by
+        weighted draw.
+        """
         if not self.conditions or self.rate <= 0:
             return []
         first = date(year, month, 1)

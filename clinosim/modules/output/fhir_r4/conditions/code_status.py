@@ -1,4 +1,5 @@
-"""FHIR code-status (resuscitation status) Observation builder (AD-55 Base)."""
+"""Builds the FHIR Observation that states a patient's code status (resuscitation status, for example full code or
+do-not-resuscitate) from the CIF."""
 
 from __future__ import annotations
 
