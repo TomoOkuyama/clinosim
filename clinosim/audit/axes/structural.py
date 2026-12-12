@@ -29,6 +29,8 @@ def _wanted_codes(spec: ModuleAuditSpec) -> set[str]:
 
 
 def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
+    """Check the Observations that carry the module's expected codes in a cohort: ids are unique within a country, the
+    display text differs from the code, and a reference range and an interpretation are present (counted per code)."""
     result = AxisResult(axis="structural", module=spec.name)
     wanted = _wanted_codes(spec)
     if not wanted:

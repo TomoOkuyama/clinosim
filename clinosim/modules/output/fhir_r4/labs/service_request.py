@@ -1,4 +1,8 @@
-"""ServiceRequest FHIR R4 builder (PR1: lab + imaging orders).
+"""Builds the FHIR ServiceRequest resources of lab and imaging orders.
+
+A lab panel (for example a blood count) becomes one ServiceRequest with the panel's LOINC code and a stand-alone lab
+order gets its own; an imaging order becomes one ServiceRequest with the body site. The profiles followed are US
+Core and JP Core.
 
 Reads CIF Orders (with ``order_type=OrderType.LAB`` and Order.panel_key
 populated by the order engine), emits one ServiceRequest per panel

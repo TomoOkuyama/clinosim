@@ -1,4 +1,8 @@
-"""Health-checkup questionnaire answers as JP-eCheckup Observations (Issue #3163).
+"""Builds the health-checkup questionnaire answers (medication for blood pressure, glucose or lipids, history of
+stroke, heart or kidney disease, smoking) as JP-eCheckup Observations (Japan only).
+
+The items, answer codes and derivation rules are in `locale/<cc>/checkup_questionnaire.yaml`; every answer is read
+from the record without random draws, and an item whose source the record lacks is omitted.
 
 The questionnaire section of a health-checkup report references one
 ``JP_Observation_eCheckupGeneral`` per questionnaire item the record can
@@ -10,6 +14,8 @@ the file (US) emits none. No random draws: every answer is read from the
 record, and an item whose source the record lacks is omitted. The checkup
 record's patient carries the medications in effect on the checkup date
 (Issue #3199), so a drug started after the checkup is not answered as taken.
+
+Background: see Issue #3163 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,8 @@
-"""Outpatient hemodialysis visits of a patient on maintenance dialysis (Issue #4645).
+"""Schedules the outpatient hemodialysis sessions of a person on maintenance dialysis: three visits a week on one of
+the weekday patterns, chosen from the person id.
+
+Each session is a `dialysis_visit` calendar event dispatched like the chemotherapy cycle visits; a session that
+falls in an inpatient stay is not held. The schedule draws no random numbers.
 
 A person marked as on maintenance dialysis (``modules/patient/dialysis_marker``)
 attends the ``dialysis_session`` protocol on its weekly schedule
@@ -8,6 +12,8 @@ person id). The schedule is a calendar of ``dialysis_visit`` events, one per
 session, in the same form as the chemotherapy cycle visits; each is dispatched
 by ``phases/_healthcare_calendar.py``. A session that falls in an inpatient
 stay is not held (the stay replaces it). The schedule draws no randomness.
+
+Background: see Issue #4645 for the discussion behind this module.
 """
 
 from __future__ import annotations

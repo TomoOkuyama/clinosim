@@ -1,4 +1,8 @@
-"""ImagingStudy FHIR R4 builder (Tier 1 #2 PR1).
+"""Builds one FHIR ImagingStudy for each imaging study of the record.
+
+Every populated CIF field has a FHIR target (the study id, the DICOM study UID, the encounter, the patient, the
+ordering ServiceRequest, the status, the start time, the modality, the series and the Endpoint), so no recorded fact
+is dropped.
 
 Reads CIF extensions['imaging']: list[ImagingStudyRecord]. Emits one
 ImagingStudy resource per Record. References ServiceRequest (via basedOn),

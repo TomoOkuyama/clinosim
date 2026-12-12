@@ -1,4 +1,8 @@
-"""Forced-scenario (``run_forced`` / ``clinosim test-disease``) thresholds (Issue #637).
+"""Named constants of the forced scenarios (`run_forced`, used by the `clinosim test-disease` command and by tests):
+fixed reference year, event date and severity map, so two runs with the same seed, disease and archetype give the
+same output.
+
+They do not affect the population simulation (`clinosim simulate`).
 
 Lifts the previously-inline literals used only inside
 :func:`clinosim.simulator.engine.run_forced` — the QA / documentation
@@ -14,6 +18,8 @@ fraction map so any two ``run_forced`` calls with the same
 NOT re-tune these to match live-cohort statistics; that would break
 the "identical inputs → identical outputs" contract that the QA
 harness relies on.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

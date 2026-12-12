@@ -1,7 +1,11 @@
-"""The result of an OSA patient's baseline polysomnography (Issue #3837).
+"""Generates the result of the baseline polysomnography (sleep study) of a patient with obstructive sleep apnea (OSA):
+the apnea-hypopnea index (AHI, breathing pauses per hour of sleep) is one draw, and
+`reference_data/sleep_study.yaml` gives the severity bands.
 
 ``reference_data/sleep_study.yaml`` holds the AHI severity bands and the
 procedure the result belongs to. The AHI is one draw from the visit's RNG.
+
+Background: see Issue #3837 for the discussion behind this module.
 """
 
 from __future__ import annotations

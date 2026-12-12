@@ -235,6 +235,8 @@ class EncounterAttribution:
 
     @classmethod
     def of_record(cls, record: Any) -> EncounterAttribution:
+        """Work out, for one patient record, which encounter id an emergency-department (ED) visit is attributed to: the
+        primary encounter, the ED impression id, the bridge encounter, the ED time window and the ED physician."""
         encounters = record.get("encounters", []) if isinstance(record, dict) else []
         primary = str(get_attr_or_key(encounters[0], "encounter_id", "") or "") if encounters else ""
         imp_id = _ed_imp_id_of_record(record)

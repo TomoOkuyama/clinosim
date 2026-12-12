@@ -10,6 +10,8 @@ from clinosim.modules.output.adapter import OutputContext, register_output_adapt
 
 
 class CsvAdapter:
+    """Output adapter that converts a CIF directory into CSV tables, one file per resource type."""
+
     format_id = "csv"
     description = "CSV tables (one file per resource type)"
     subdir = "csv"
@@ -30,6 +32,8 @@ class CsvAdapter:
 
 
 class FhirR4Adapter:
+    """Output adapter that converts a CIF directory into HL7 FHIR R4 Bulk Data NDJSON, one file per resource type."""
+
     format_id = "fhir-r4"
     description = "HL7 FHIR R4 Bulk Data NDJSON"
     subdir = "fhir_r4"

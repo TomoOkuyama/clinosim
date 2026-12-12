@@ -1,4 +1,5 @@
-"""Device use records (AD-55 Module: device)."""
+"""Data types for the medical-device use records (a device and the period it was in use) that the device module
+generates."""
 
 from __future__ import annotations
 

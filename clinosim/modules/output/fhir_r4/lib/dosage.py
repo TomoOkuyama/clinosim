@@ -1,6 +1,7 @@
-"""Dosage fragments: route concepts, patient instructions, IV infusion rates,
-timing and ``Dosage`` construction, MAR dose parsing and status (split out of
-``common.py`` in Issue #2530)."""
+"""Builds the dosage part of FHIR medication resources: route concepts, patient instructions, IV infusion rates, timing
+and the Dosage element, and reads the dose and status of a medication administration record row.
+
+Background: see Issue #2530 for the discussion behind this module."""
 
 from __future__ import annotations
 

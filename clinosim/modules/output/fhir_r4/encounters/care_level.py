@@ -1,5 +1,7 @@
-"""FHIR JP 要介護度 (long-term-care need level) social-history Observation
-builder (AD-55 Base, JP only).
+"""Builds the FHIR social-history Observation of a patient's long-term-care need level (要介護度) for Japan.
+
+The level comes from the patient record (set by the care-level module) and uses the Japanese long-term-care code
+system of the Ministry of Health, Labour and Welfare.
 
 Extracted from the former _fhir_sdoh.py (PR2 G2 SDOH integrity refactor,
 2026-06-24) for single-responsibility separation. care_level uses a

@@ -1,4 +1,7 @@
-"""The delivery facts a note of a delivery stay states (Issue #3663).
+"""Reads the delivery facts (mode of delivery, gestational age, estimated blood loss, complications) that the notes of
+a delivery stay state.
+
+A fact the record does not hold is left out of the note rather than guessed.
 
 The mother's record holds them in ``extensions["delivery"]`` (mode,
 gestational age, estimated blood loss, complication codes), projected on
@@ -6,6 +9,8 @@ gestational age, estimated blood loss, complication codes), projected on
 the admission diagnosis (O80 / O82) for the mode and to the pregnancy period
 for the gestational age. Every function returns ``None`` / ``""`` / ``[]``
 for a fact the record does not hold: a note states what the record holds.
+
+Background: see Issue #3663 for the discussion behind this module.
 """
 
 from __future__ import annotations

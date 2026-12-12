@@ -14,6 +14,10 @@ from typing import Any
 
 @dataclass
 class ModuleAuditSpec:
+    """What one module declares to the audit framework: its canonical constants, the YAML keys that must agree with
+    them,
+    an optional cohort filter, per-event checks and the lift-firing proof (see `audit/axes/silent_no_op.py`)."""
+
     name: str
     canonical_constants: dict[str, tuple[str, ...]] = field(default_factory=dict)
     yaml_keys_to_validate: dict[str, tuple[str, ...]] = field(default_factory=dict)

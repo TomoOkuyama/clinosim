@@ -1,4 +1,6 @@
-"""Starting a vasopressor infusion from the recorded blood pressure (Issue #3332).
+"""Starts a vasopressor infusion (a drug that raises blood pressure) from the recorded blood pressure instead of on a
+fixed day: the protocol's first-line vasopressor is started when enough of the day's mean arterial pressures are
+below the target after the fluid-resuscitation window.
 
 A vasopressor is started when the simulated pressure is low despite fluids,
 not on a fixed hospital day: once the day's vital signs are recorded, a stay
@@ -12,6 +14,8 @@ protocols are not applied on their day (``is_vasopressor_start``); a second
 vasopressor listed there starts only while a vasopressor runs and the pressure
 stays low (``add_on_vasopressor_indicated``). Values live in
 ``reference_data/vasopressor_initiation.yaml``. Everything here is RNG-free.
+
+Background: see Issue #3332 for the discussion behind this module.
 """
 
 from __future__ import annotations

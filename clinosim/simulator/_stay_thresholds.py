@@ -1,4 +1,7 @@
-"""Per-stay clinical thresholds for the inpatient simulator (Issue #637).
+"""Named constants of the clinical decisions of one inpatient stay (the admission time of day, the state after a
+readmission, the effect of a transfusion, the missed-diagnosis flag), each with its unit in its comment.
+
+Each value shapes a FHIR resource of the output, so changing one changes the generated data.
 
 Constants lifted from previously-inline literals in
 ``clinosim/simulator/inpatient.py`` per policy §5. Every value below
@@ -33,6 +36,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.choice`` and
 ``rng.normal`` behave identically whether their arguments come from a
 literal or a module-scope tuple / float.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

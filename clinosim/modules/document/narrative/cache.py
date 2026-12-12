@@ -1,4 +1,8 @@
-"""Deterministic narrative cache (Tier 1 #3 α-min-1 PR1 Task 7, Idea E).
+"""In-memory cache of generated narrative sections, so that two patients in the same clinical situation share one
+generated section and the same input never calls the text generator twice.
+
+The key combines disease, archetype, day, severity, demographic bucket, language, section and a hash of the template
+text, so a hit always means identical content. The cache lives for one process and has no eviction.
 
 Cache key = hash(disease + archetype + day + severity + demographics_bucket
 + lang + section + seed_hash). The ``seed_hash`` component (sha256 of the

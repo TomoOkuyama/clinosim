@@ -1,5 +1,6 @@
-"""Emergency-department workflow-timing and clinical-assessment thresholds
-(Issue #637).
+"""Named constants of the emergency-department (ED) simulator: the workflow timings of each visit, the default basic
+triage lab panel (white cell count, CRP, creatinine) used when a scenario names no work-up, and the other
+clinical-assessment thresholds, each with its unit in its comment.
 
 The ED simulator in ``clinosim/simulator/emergency.py`` shapes each
 visit's workflow via families of previously-inline scalars — lifted here per
@@ -22,6 +23,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal(mean,
 std)`` produces bit-identical draws whether the arguments come from
 literals or module-scope floats.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

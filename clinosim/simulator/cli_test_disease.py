@@ -199,6 +199,8 @@ def _run_test_disease_generate(args: Any) -> None:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `test-disease` command (generate data for one disease and course archetype) and its options to the
+    command-line parser."""
     # === test-disease: generate specific disease/archetype ===
     td = sub.add_parser("test-disease", help="Generate data for a specific disease and archetype")
     td.add_argument(

@@ -35,6 +35,11 @@ _COHORT_MODULE_SENTINEL = "_cohort_"
 
 
 class AuditEngine:
+    """Runs the registered audit modules over a generated cohort directory, one result per (module, axis).
+
+    A module or axis filter limits the run; a name that is not registered raises an error instead of being skipped.
+    """
+
     def __init__(
         self,
         cohort_dir: Path | str,
@@ -46,6 +51,10 @@ class AuditEngine:
         self.axis_filter = axes
 
     def run(self) -> AuditResult:
+        """Run every selected module on every selected axis and return the collected `AuditResult`.
+
+        Raises `ValueError` for a module name that is not registered.
+        """
         discover()
         registered = get_registered()
         if self.module_filter is None:

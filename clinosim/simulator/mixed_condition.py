@@ -1,4 +1,5 @@
-"""The co-disease of a mixed admission (Issue #3392).
+"""Chooses the co-disease of a mixed admission (an admission for two diseases at once) and the diagnoses that go with
+it.
 
 An admission with ``condition_type == "mixed"`` has two diseases: the primary
 one and a co-disease (``helpers._select_secondary_disease``). The co-disease
@@ -15,6 +16,8 @@ raises fever, hypoxemia and CRP from the admission, so it is also
 
 The values are in ``reference_data/mixed_condition.yaml``. The decisions follow a SHA of the
 encounter id and the orders are placed with the stay's RNG, passed in.
+
+Background: see Issue #3392 for the discussion behind this module.
 """
 
 from __future__ import annotations

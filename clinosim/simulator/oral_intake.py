@@ -1,9 +1,15 @@
-"""Oral intake of a patient who cannot swallow safely (Issue #3552).
+"""Models the oral intake of a patient who cannot swallow safely: a patient whose latest consciousness level (AVPU) is
+Pain or Unresponsive, or who is ventilated, gets a nil-by-mouth (NPO) diet order and every oral dose scheduled in
+that state is held with a reason.
+
+No random numbers are drawn.
 
 A patient whose latest recorded AVPU level is P or U is nil by mouth, and so
 is a ventilated one or one on non-invasive ventilation (``reference_data/oral_intake.yaml``): the diet order is
 NPO and every oral-route dose scheduled in that state is held with a reason.
 Everything here is RNG-free.
+
+Background: see Issue #3552 for the discussion behind this module.
 """
 
 from __future__ import annotations

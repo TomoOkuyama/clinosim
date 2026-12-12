@@ -148,6 +148,8 @@ class PersonName:
 
 @dataclass
 class ChronicCondition:
+    """A chronic condition of a patient: code and code system, onset date, severity and whether it is controlled."""
+
     code: str = ""
     system: str = "icd-10-cm"  # code system key (lookup via clinosim.codes)
     onset_date: date | None = None

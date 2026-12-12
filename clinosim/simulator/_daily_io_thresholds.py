@@ -1,4 +1,8 @@
-"""Daily intake/output (IO) sampling thresholds (Issue #637).
+"""Named constants of the daily intake and output sampling of an inpatient: the oral-intake distributions (day 0
+nothing by mouth, poor appetite, recovering) and the urine-output calculation constants, in the units given in each
+constant's comment.
+
+The IV-fluid distributions and the anuria floor are in `clinosim.modules.observation.fluid_balance`.
 
 ``clinosim/simulator/vitals_pipeline.py::_generate_daily_io`` samples
 oral intake and urine output for each hospital day. The IV-fluid
@@ -11,6 +15,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal``
 consumes identical bytes whether its arguments come from literals or
 module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

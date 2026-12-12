@@ -1,4 +1,7 @@
-"""Per-day state machine extracted from `inpatient.py` (Issue #552 residual).
+"""The day-by-day state machine of an inpatient stay: for each hospital day it advances the patient's clinical state,
+orders and results labs and drugs, records vital signs and decides on discharge.
+
+It was split out of `inpatient.py`; its output is the stay's daily records in the CIF.
 
 Contains the per-day loop that drives state update, orders, labs, MAR,
 vitals, ADL/IO, complications, and discharge check for each simulated
@@ -7,6 +10,8 @@ size ('s sibling-file convention: `lab_pipeline.py`,
 `vitals_pipeline.py`, etc.).
 
 Function bodies moved verbatim; byte-diff-neutral vs pre-extraction.
+
+Background: see Issue #552 for the discussion behind this module.
 """
 
 from __future__ import annotations

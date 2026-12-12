@@ -1,4 +1,9 @@
-"""FHIR R4 Specimen for the tissue a procedure sends to pathology (Issue #3284).
+"""Builds one FHIR Specimen for each piece of tissue a procedure sends to pathology (for example an appendix, a
+gallbladder or a colon segment).
+
+The Specimen is typed with a SNOMED CT concept, collected at the end of the procedure from the procedure's body site
+by the operating surgeon, and linked to the Procedure that collected it through an extension (FHIR R4 has no element
+for that link).
 
 A resection records its specimens in ``ProcedureRecord.specimens_sent``
 (``specimen_type`` keys: ``appendix``, ``gallbladder``, ``colon_segment``).
@@ -17,6 +22,8 @@ Each entry becomes one Specimen:
 
 Ids follow the shared Specimen resolver (``spec-<12hex>``) with the structural
 key ``<procedure structural key>-specimen-<n>``.
+
+Background: see Issue #3284 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""Microbiology culture & antibiotic susceptibility types (AD-55 Base).
+"""Data types for microbiology cultures and antibiotic susceptibility results.
+
+They hold codes only (organism as a SNOMED CT code, antibiotic as a LOINC susceptibility code, interpretation as an
+S/I/R code); the display text is resolved when the output is written.
 
 Codes only (AD-30): organism is a SNOMED code, antibiotic is a LOINC susceptibility
 code, interpretation is an S/I/R code. Display text is resolved at output time via

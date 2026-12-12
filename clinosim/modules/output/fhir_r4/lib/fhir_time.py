@@ -1,6 +1,7 @@
-"""FHIR date / dateTime / instant conversion with the country's time-zone
-suffix, and ``meta.lastUpdated`` derivation (split out of ``common.py`` in
-Issue #2530)."""
+"""Converts dates and timestamps to FHIR date, dateTime and instant strings with the country's time-zone suffix, and
+derives the `meta.lastUpdated` value of a resource.
+
+Background: see Issue #2530 for the discussion behind this module."""
 
 from __future__ import annotations
 

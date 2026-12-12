@@ -19,6 +19,8 @@ from clinosim.audit.reporter import render_markdown, write_markdown
 
 
 def add_audit_subparser(subparsers: argparse._SubParsersAction) -> None:
+    """Register the `audit` command (with its `run`, `smoke` and `list` sub-commands) on the top-level argument
+    parser."""
     audit = subparsers.add_parser("audit", help="Verification framework")
     audit_sub = audit.add_subparsers(dest="audit_command")
 
@@ -89,6 +91,9 @@ def _dispatch_list(_args) -> int:
 
 
 def dispatch_audit(args) -> int:
+    """Run the `audit` sub-command chosen on the command line and return the process exit code (2 when no
+    sub-command was
+    given)."""
     cmd = getattr(args, "audit_command", None)
     if cmd == "run":
         return _dispatch_run(args)

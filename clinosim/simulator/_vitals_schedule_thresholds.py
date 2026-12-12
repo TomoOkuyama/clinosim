@@ -1,4 +1,6 @@
-"""Vitals-scheduling thresholds for the inpatient daily vitals loop (Issue #637).
+"""Named constants of the vital-sign schedule of an inpatient: the cadence (every 2, 4 or 6 hours, twice or three times
+a day) chosen from acuity markers and length of stay, the time jitter of each measurement, the pain-score offsets
+and the nursing-note triggers, each with its unit in its comment.
 
 ``clinosim/simulator/vitals_pipeline.py::_generate_vitals`` decides the
 per-day vitals cadence (q2h / q4h / q6h / bid / tid) based on acuity
@@ -13,6 +15,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal`` /
 ``list(range(...))`` produce identical sequences whether their
 arguments come from literals or module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

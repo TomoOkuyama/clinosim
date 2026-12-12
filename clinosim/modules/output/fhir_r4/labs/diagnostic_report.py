@@ -1,4 +1,9 @@
-"""FHIR DiagnosticReport panel grouping + radiology variant (AD-56 builder).
+"""Groups the lab Observations into FHIR DiagnosticReport resources by panel, and builds the radiology
+DiagnosticReports of imaging studies that have a report.
+
+The grouping happens when the bundle is written and changes no Observation. A radiology report is coded with SNOMED
+CT and the HL7 v2-0074 `RAD` category, its findings and impression are the narrative text, and the impression is the
+conclusion.
 
 Post-hoc grouping of lab Observations into DiagnosticReport resources at
 emit time. Pure function over the CIF orders list: no RNG, no CIF schema

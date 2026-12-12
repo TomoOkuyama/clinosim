@@ -1,5 +1,7 @@
-"""Premorbid Barthel Index ceiling from staged chronic functional conditions
-(Issue #3237).
+"""Computes the premorbid ceiling of the Barthel Index items (ADL, activities of daily living) of a patient whose
+chronic condition has a stage listed in `reference_data/adl_functional_ceilings.yaml` (for example dementia by CDR
+stage), so an inpatient's ADL score never exceeds what the chronic disease allows however far the acute illness
+recovers.
 
 A patient whose chronic condition carries a stage listed in
 ``reference_data/adl_functional_ceilings.yaml`` (dementia by CDR stage) cannot
@@ -7,6 +9,8 @@ score above that stage's Barthel item ceilings, however far the acute illness
 recovers. ``barthel_item_caps`` returns the per-item ceiling (the full Barthel
 item maximum when no staged condition applies); the total ceiling is its sum.
 Pure lookup, no RNG.
+
+Background: see Issue #3237 for the discussion behind this module.
 """
 
 from __future__ import annotations

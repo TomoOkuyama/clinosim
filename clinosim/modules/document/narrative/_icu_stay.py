@@ -1,4 +1,8 @@
-"""What the notes say about an ICU stay (Issue #3555).
+"""Writes what the notes say about an intensive care unit (ICU) stay: that the patient is in the ICU, when the patient
+returned to the ward, and the ICU dates in the discharge summary.
+
+The ICU transfer day, the step-down day and the complications that began on the transfer day come from the record;
+the note states no reason for the transfer when no complication began that day.
 
 The record flags a stay as transferred to the ICU on a hospital day
 (``icu_transferred`` / ``icu_transferred_day``); the FHIR Encounter's
@@ -14,6 +18,8 @@ The reason for the transfer is not recorded as such; the note names the
 complications that began on the transfer day ("in the setting of ...") and
 states no reason when there are none. Phrases: the ``icu_stay`` block of
 ``locale/shared/narrative_phrases.yaml``.
+
+Background: see Issue #3555 for the discussion behind this module.
 """
 
 from __future__ import annotations

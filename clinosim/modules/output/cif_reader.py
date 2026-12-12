@@ -1,4 +1,8 @@
-"""CIFReader — Two-pass CIF merge loader (AD-65 Task 4).
+"""Reader that loads a patient record from a CIF directory and merges the narrative layer into it, so the FHIR and CSV
+adapters see one record instead of two layers.
+
+The narrative file of each document (`narratives/<version>/documents/<encounter>/<doc_id>.json`) is merged into the
+matching structural stub's `narrative` field when it is read.
 
 All FHIR / CSV adapters read patient records via this reader instead of
 walking ``structural/patients/*.json`` directly. Narrative content written by

@@ -1,4 +1,6 @@
-"""Pre-operative visit before an elective admission (Issue #4681).
+"""Generates the pre-operative assessment visit that precedes an elective admission: one outpatient visit a few days
+(`min_lead_days` to `max_lead_days` of the protocol) before the admission, on the latest clinic day not after the
+drawn day.
 
 When the forward loop has dispatched an elective admission (a disease whose
 protocol has ``admission_route: elective``), one outpatient
@@ -10,6 +12,8 @@ inpatient-stay and population checks), so it is a deterministic consequence of
 an admission that was actually made. It is not held when it would fall before
 the start of the window, or when a stay or a day off keeps the patient from the
 clinic on a day before the admission.
+
+Background: see Issue #4681 for the discussion behind this module.
 """
 
 from __future__ import annotations

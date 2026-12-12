@@ -1,4 +1,7 @@
-"""The schedule of one prescription line, shared by every renderer (Issue #3389).
+"""Reads the schedule of one prescription line (drug, dose, route, frequency, number of days) in one place, so the
+emergency-department take-home prescription, the discharge summary and the outpatient note state the same facts.
+
+The number of days is the value recorded in the CIF; no "ongoing" label is derived from it.
 
 ``NarrativeContext.discharge_medications`` entries are normalized by
 ``_collect_discharge_medications`` (``narrative/passes.py``) to
@@ -10,6 +13,8 @@ read a raw simulator key (``frequency`` / ``days_supply``) printed a bare dose.
 
 The number of days is the CIF's ``duration_days`` as written (a chronic renewal
 is 28-30 days); no "ongoing" label is derived from it.
+
+Background: see Issue #3389 for the discussion behind this module.
 """
 
 from __future__ import annotations

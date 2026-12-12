@@ -1,4 +1,5 @@
-"""The next visit of the series a visit belongs to (Issue #3465).
+"""Finds the next visit of the same series (the same kind of follow-up) for a note's "next visit" line, so the note
+names the visit the patient is really scheduled for and never reads beyond the simulated period.
 
 A note's "next visit" line states the visit the patient is actually scheduled
 for: the next outpatient visit of the same series in
@@ -10,6 +11,8 @@ chronic follow-up of one condition, a post-discharge visit, a screening).
 Emergency, inpatient and unplanned visits of other series are not the next
 visit. The encounters are all within the simulated period, so the line never
 reads beyond it.
+
+Background: see Issue #3465 for the discussion behind this module.
 """
 
 from __future__ import annotations

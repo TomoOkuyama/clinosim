@@ -1,4 +1,4 @@
-"""Hospital-acquired infection events (AD-55 Module: hai)."""
+"""Data types for hospital-acquired infection (HAI) events, which the hai module generates."""
 
 from __future__ import annotations
 

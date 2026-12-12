@@ -1,4 +1,6 @@
-"""Per-bundle build context shared by the FHIR bundle builders (Issue #2530)."""
+"""The per-bundle build context (record, country, ids, lookup tables) that the FHIR bundle builders share.
+
+Background: see Issue #2530 for the discussion behind this module."""
 
 from __future__ import annotations
 

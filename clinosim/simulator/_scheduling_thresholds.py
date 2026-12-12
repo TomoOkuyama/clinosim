@@ -1,4 +1,6 @@
-"""Encounter-scheduling thresholds for the simulator top-level loop (Issue #637).
+"""Named constants of the encounter scheduling of the simulator's top-level loop: the fixed hour and minute jitter of
+outpatient visits, the sampling of emergency visits that are not admitted, and the other scheduling choices, each
+with its unit in its comment.
 
 ``clinosim/simulator/engine.py`` schedules three families of encounters
 based on population events:
@@ -20,6 +22,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.integers`` /
 ``rng.random`` / ``rng.choice`` consume identical bytes whether the
 arguments come from literals or module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

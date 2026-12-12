@@ -1,4 +1,7 @@
-"""Medication order / MAR / chronic-monitoring per-day generators (Issue #552 PR C).
+"""The per-day generators of an inpatient's medications: the drug orders, the medication administration record (MAR)
+and the monitoring of chronic drugs.
+
+The output is the stay's medication records in the CIF.
 
 Extracted verbatim from ``clinosim/simulator/inpatient.py`` — no logic
 changes. Groups the 3 standalone medication-related producers into one
@@ -19,6 +22,8 @@ The daily MAR of the placed medication orders is
 
 These functions consume the master RNG in specific orders; extraction
 preserves the byte-neutral contract by moving them verbatim.
+
+Background: see Issue #552 for the discussion behind this module.
 """
 
 from __future__ import annotations

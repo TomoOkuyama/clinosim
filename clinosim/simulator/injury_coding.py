@@ -1,4 +1,8 @@
-"""Coding of an injury admission from the disease YAML (Issue #3258).
+"""Chooses the coding of an injury admission from the disease YAML: the injury diagnosis, the surgery that diagnosis
+calls for and the secondary external-cause code.
+
+The choices are drawn from a hash of the encounter id, not from the simulation's random stream, and a country
+without an external-cause list records none.
 
 Three facts follow the stay's own identity, never the master RNG stream:
 
@@ -8,6 +12,8 @@ Three facts follow the stay's own identity, never the master RNG stream:
   operation, or none, per diagnosis and severity);
 * the secondary external-cause code (``external_cause.<country slot>``), drawn
   from a SHA of the encounter id; a country without a list records none.
+
+Background: see Issue #3258 for the discussion behind this module.
 """
 
 from __future__ import annotations

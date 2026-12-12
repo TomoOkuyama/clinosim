@@ -1,4 +1,7 @@
-"""Lab-result generation pipeline (Issue #552 PR A).
+"""The lab-result generation pipeline of the inpatient simulator: it decides which lab tests are ordered on each
+hospital day and generates their results from the patient's state.
+
+The output is the stay's lab orders and results in the CIF.
 
 Extracted from ``_run_daily_loop`` in ``clinosim/simulator/inpatient.py`` —
 the two-pass lab-result generation (~117 LOC in the caller) that turns
@@ -21,6 +24,7 @@ The pipeline MUTATES ``orders`` in place (assigning ``order.result`` /
 returned list. Callers extend their own ``all_lab_results`` list from
 that return value.
 
+Background: see Issue #552 for the discussion behind this module.
 """
 
 from __future__ import annotations

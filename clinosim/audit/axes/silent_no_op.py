@@ -1,4 +1,5 @@
-"""silent_no_op axis: the gate that catches PR-90's class of bug.
+"""The `silent_no_op` audit axis: it catches code that runs but changes nothing in the generated data (a "silent
+no-op"), for example a canonical constant that no longer matches its YAML file.
 
 Two checks, each independently severable so a Module can opt in to
 either or both:
@@ -194,6 +195,8 @@ def _check_proof(spec: ModuleAuditSpec, result: AxisResult) -> None:
 
 
 def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
+    """Check that the module's canonical constants match its YAML and that its lift-firing proof (a probe that the
+    production code path really changes the data) fires."""
     result = AxisResult(axis="silent_no_op", module=spec.name)
     _check_constants(spec, result)
     _check_proof(spec, result)

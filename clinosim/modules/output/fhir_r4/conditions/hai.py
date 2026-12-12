@@ -1,4 +1,8 @@
-"""FHIR R4 HAI Condition builder (AD-55 Module: hai, PR-B).
+"""Builds one FHIR Condition for each hospital-acquired infection (HAI) recorded in the patient record
+(`extensions["hai"]`).
+
+Each Condition is coded with ICD-10-CM for the US, WHO ICD-10 for Japan and SNOMED CT for both. The cultures of the
+infection are emitted by the microbiology builder.
 
 Reads list[HAIEvent] from ctx.record.extensions["hai"] and emits one
 Condition per HAI. Cultures are emitted by the existing

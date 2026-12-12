@@ -1,4 +1,4 @@
-"""The wound-check / suture-removal visit after a sutured laceration (Issue #4682).
+"""Generates the wound-check and suture-removal visit after a sutured laceration.
 
 A ``minor_laceration`` ED visit that ordered "Suture closure" or "Skin
 staples" tells the patient to return for the removal
@@ -14,6 +14,8 @@ own stream, after the visit; the wound-care visit itself draws on streams keyed
 by the ED encounter id, as the post-discharge visit does. The visit is not held
 for a person who has left the population or died by then, nor while the person is admitted (the same rules as the
 post-discharge visit); a visit after the snapshot is not queued.
+
+Background: see Issue #4682 for the discussion behind this module.
 """
 
 from __future__ import annotations

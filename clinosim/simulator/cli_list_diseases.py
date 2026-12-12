@@ -16,6 +16,7 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Print the inpatient disease protocols, one line per disease with the start of its chief complaint."""
     protocols = load_all_disease_protocols()
     print(f"\n{len(protocols)} inpatient disease protocols:")
     for name in sorted(protocols.keys()):

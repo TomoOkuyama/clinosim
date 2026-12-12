@@ -10,6 +10,9 @@ _UNSET_DATETIME = datetime(1970, 1, 1)
 
 @dataclass
 class DiagnosisCandidate:
+    """One disease the clinician considers: its disease code, ICD-10 code, display name, probability (0 to 1) and the
+    evidence for it."""
+
     disease_code: str
     icd_code: str
     display_name: str
@@ -19,6 +22,9 @@ class DiagnosisCandidate:
 
 @dataclass
 class DifferentialDiagnosis:
+    """The differential diagnosis at one time: the candidate diseases with their probabilities, the working diagnosis,
+    whether it is confirmed, and the findings already counted."""
+
     candidates: list[DiagnosisCandidate] = field(default_factory=list)
     working_diagnosis: str | None = None
     confirmed: bool = False

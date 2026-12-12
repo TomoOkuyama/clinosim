@@ -1,4 +1,8 @@
-"""Document module (Tier 1 #3 α-min-1 always-on Module, AD-55 near-essential cascade).
+"""Document module: it builds the structural stubs of the clinical documents (discharge summary, progress notes,
+referral letters and so on) and the daily ClinicalImpression records of an encounter, and exports the types and id
+prefixes the document pipeline shares.
+
+The narrative text of the documents is written by a separate pass (see `narrative/`).
 
 統一 narrative generation interface + ClinicalImpression daily generation。
 

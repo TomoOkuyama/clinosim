@@ -1,4 +1,8 @@
-"""Deterministic fact-first extraction (AD-65 E2).
+"""Extracts the facts a note may state (patient age and sex, chronic conditions, diagnoses, administered drugs with
+their doses) from the structural CIF as a list of fact tags, kept on the narrative context as grounding data for the
+generators.
+
+Nothing here rejects generated numbers; the check of LLM output is `check_narratives`.
 
 Materializes a list of FactTag entries from structural CIF and stores it on
 the narrative context (``ctx.materialized_facts``) as grounding data for
@@ -15,6 +19,7 @@ from clinosim.types.document import FactTag
 
 
 def extract_patient_facts(patient_dict: dict[str, Any]) -> list[FactTag]:
+    """Return the patient facts (age in years, sex and chronic-condition codes) of a patient record as fact tags."""
     profile = patient_dict.get("patient", {}) or {}
     facts: list[FactTag] = []
     if age := profile.get("age"):
@@ -29,6 +34,7 @@ def extract_patient_facts(patient_dict: dict[str, Any]) -> list[FactTag]:
 
 
 def extract_encounter_facts(encounter_dict: dict[str, Any]) -> list[FactTag]:
+    """Return the diagnosis facts (admission and discharge ICD-10 code) of one encounter record as fact tags."""
     facts: list[FactTag] = []
     if dx := encounter_dict.get("admission_diagnosis_code"):
         facts.append(FactTag(key="diagnosis.admission_icd", value=str(dx), source="structural.encounter"))
@@ -64,6 +70,8 @@ def extract_lab_facts(lab_results: list[Any]) -> list[FactTag]:
 
 
 def extract_medication_facts(medications: list[Any]) -> list[FactTag]:
+    """Return one fact tag per administered drug, holding the drug name and its dose (or `administered` when no dose is
+    recorded)."""
     facts: list[FactTag] = []
     for m in medications or []:
         name = get_attr_or_key(m, "drug_name", None)

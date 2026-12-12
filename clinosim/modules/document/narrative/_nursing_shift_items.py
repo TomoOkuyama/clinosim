@@ -1,4 +1,8 @@
-"""The data-driven nursing items of a shift note (Issue #3478).
+"""Reads the items of a nursing shift note (vital-sign trends, devices, intake, held doses and so on) from the readings
+and the medication administration record of the shift window.
+
+`reference_data/nursing_shift_items.yaml` lists the items in order; an item the shift's record does not show is left
+out, and nothing recorded after the note's authored time is used.
 
 ``reference_data/nursing_shift_items.yaml`` lists the items in order; each id
 names a function below that reads the readings (and MAR) of the note's shift
@@ -6,6 +10,8 @@ window and returns ``(text, fact_tag)`` or ``None`` when the shift's record
 does not show the item. Nothing is stated that the record of the shift does not
 hold, and nothing recorded after the note's authored time (the window ends
 there).
+
+Background: see Issue #3478 for the discussion behind this module.
 """
 
 from __future__ import annotations
@@ -45,6 +51,10 @@ _AVPU_ORDER = {"A": 0, "V": 1, "P": 2, "U": 3}
 
 
 class NursingShiftItem(BaseModel):
+    """One entry of `nursing_shift_items.yaml`: the item id, the record it reads, the rule that decides whether the
+    shift
+    shows it, and the fact tag it adds to the note."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
     id: str
     source: str
@@ -56,6 +66,10 @@ class NursingShiftItem(BaseModel):
 
 
 class HoldReasonPattern(BaseModel):
+    """A text pattern that recognises why a dose was held in a medication administration record, and the phrase the
+    shift
+    note uses for it."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
     pattern: str
     phrase: str
@@ -67,6 +81,9 @@ class HoldReasonPattern(BaseModel):
 
 
 class DeviceKind(BaseModel):
+    """One kind of device (for example a urinary catheter) the nursing shift note reports on, with the device types,
+    procedure types and order-text patterns that identify it in the record."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
     kind: str
     device_types: list[str]
@@ -92,6 +109,9 @@ _SITE_KINDS = ("wound", "access_site", "pocket")
 
 
 class NursingShiftItems(BaseModel):
+    """The validated content of `nursing_shift_items.yaml`: the ordered items, the device kinds, the oral routes and the
+    hold-reason patterns."""
+
     model_config = ConfigDict(extra="forbid")
     items: list[NursingShiftItem] = Field(min_length=1)
     device_kinds: list[DeviceKind] = Field(min_length=1)

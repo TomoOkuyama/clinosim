@@ -1,5 +1,8 @@
-"""Document chain AD-60 audit module (Tier 1 #3 α-min-1 Task 11; α-min-2 Task 13;
-AD-65 Bug A Task 11; AD-65 Bug B Task 12; PR #131 adv-1 F-6/F-6b; α-min-3 3-shift).
+"""Audit checks for the document chain: they verify that what the simulator recorded reaches the FHIR output
+(DocumentReference, Composition, AllergyIntolerance, ClinicalImpression and CareTeam resources).
+
+The checks cover the canonical id-prefix constants, per-encounter document counts and the no-drop emission paths, so
+a document that is generated but not emitted shows up as an audit failure.
 
 AD-60 plug-in #5 (after hai, antibiotic, order_service_request, imaging).
 

@@ -456,11 +456,17 @@ class EcsRuntimePackage:
         self._by_system_display = by_system_display
 
     def slice_info(self, slice_name: str) -> LabSliceInfo | None:
+        """Return the JP eCS lab-code slice with this name (its code system, value set and candidate codes), or
+        None when the
+        package has no such slice."""
         self._ensure_loaded()
         assert self._slices_by_name is not None  # for mypy
         return self._slices_by_name.get(slice_name)
 
     def uncoded_slice(self) -> LabSliceInfo:
+        """Return the fixed `unCoded` slice, used for a lab that has no standard code; it holds the single
+        placeholder concept
+        the JP eCS specification prescribes."""
         self._ensure_loaded()
         # Uncoded is one concept, pinned by spec; construct directly.
         segments = CodeSegments.from_code(_UNCODED_CODE)
@@ -474,6 +480,7 @@ class EcsRuntimePackage:
         )
 
     def all_slices_by_system_display(self) -> dict[tuple[str, str], str]:
+        """Return a map from (code system, display text) to the name of the JP eCS lab-code slice that holds it."""
         self._ensure_loaded()
         assert self._by_system_display is not None
         return self._by_system_display

@@ -1,10 +1,14 @@
-"""Agreement of an authored exam text with the vital-sign reading a note quotes
-(Issues #3243, #3245).
+"""Keeps an exam text consistent with the vital signs a note quotes: the exam is written per disease and severity, so a
+clause that states a vital sign (tachycardia, hypotension, tachypnea) is left out when the reading contradicts it.
+
+The terms and limits are those of `ed_note_admitted.yaml`.
 
 An exam is written per disease and severity, not from the patient's readings,
 so a clause that states a vital sign ("tachycardia", "hypotension",
 "tachypnea") is left out when the reading contradicts it. The terms and
 limits are those of ``ed_note_admitted.yaml``.
+
+Background: see Issues #3243, #3245 for the discussion behind this module.
 """
 
 from __future__ import annotations

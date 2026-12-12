@@ -78,6 +78,9 @@ def simulation_window(start: str | None, end: str | None, *, today: date) -> tup
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `simulate` command (population-driven simulation, with the deprecated alias `generate`) and its
+    options to
+    the command-line parser."""
     # === simulate: population-driven simulation ===
     # The original command name was "generate"; the canonical command is
     # now "simulate", reflecting that this is a physiology-driven simulator
@@ -174,6 +177,8 @@ def register(sub: argparse._SubParsersAction) -> None:
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Run the simulation with the options given on the command line and write the output; prints a deprecation warning
+    when invoked as `generate`."""
     # Canonical command is "simulate"; "generate" is a deprecation alias.
     # argparse's alias mechanism returns the token the user actually typed in
     # args.command, so both are accepted and the alias path emits a

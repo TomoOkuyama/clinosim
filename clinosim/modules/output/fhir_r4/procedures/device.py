@@ -1,4 +1,5 @@
-"""FHIR R4 Device + DeviceUseStatement builders (AD-55 Module: device).
+"""Builds the FHIR Device and DeviceUseStatement of each medical device (catheters, lines and so on) recorded in the
+patient record (`extensions["device"]`).
 
 Reads list[DeviceRecord] from ctx.record.extensions['device'] and emits
 one Device + one DeviceUseStatement per record. PR-A introduces this

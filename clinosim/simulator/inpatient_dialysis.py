@@ -1,4 +1,6 @@
-"""Hemodialysis of a maintenance-dialysis patient during an inpatient stay (Issue #4656).
+"""Places the hemodialysis sessions of a maintenance-dialysis patient during an inpatient stay: on each full day of the
+stay that is a session day of the patient's weekday pattern, a session is recorded as an inpatient Procedure
+performed by the attending, because the stay replaces the outpatient session of that day.
 
 An inpatient stay replaces the outpatient sessions it covers
 (``dialysis_visits.session_overlaps_stay``, Issue #4645); the stay itself records
@@ -20,6 +22,8 @@ of the span therefore has exactly one session. No random draw.
 After each session the supplemental dose some labels state is charted
 (``order.post_dialysis_dose``, Issue #4657); the staff draw is made on the
 stay's stream.
+
+Background: see Issue #4656 for the discussion behind this module.
 """
 
 from __future__ import annotations

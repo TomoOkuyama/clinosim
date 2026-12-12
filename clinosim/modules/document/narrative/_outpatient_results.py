@@ -1,4 +1,6 @@
-"""The results an outpatient note states behind a chronic problem (Issues #3231, #3273).
+"""Reads the results an outpatient note states for a chronic problem: the latest earlier result of each analyte listed
+in `reference_data/outpatient_results.yaml`, the CKD stage (G category) of an eGFR, the screening scores, and the
+visit's own results and pending tests as of the note's authored time.
 
 ``reference_data/outpatient_results.yaml`` names the analytes whose latest
 earlier result a note cites when the visit has none of its own and the
@@ -12,6 +14,8 @@ screening scores. The helpers here read them:
 - :func:`known_labs` / :func:`pending_lab_names`: the visit's results reported
   by the note's authored time, and the tests drawn that day and not yet
   resulted (Issue #3396).
+
+Background: see Issues #3231, #3273 for the discussion behind this module.
 """
 
 from __future__ import annotations

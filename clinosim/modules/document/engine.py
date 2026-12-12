@@ -1,5 +1,8 @@
-"""Document module POST_ENCOUNTER enricher (Tier 1 #3 α-min-2 Task 10, AD-55;
-refactored to stub-only in AD-65 Task 3).
+"""Post-encounter pass of the document module: for each encounter that has document specifications it adds the
+structural document stubs (without narrative text) and the daily ClinicalImpression records (working diagnosis
+updates) to the patient record.
+
+The narrative text is written later by a separate pass, so the record first holds only the structure of each document.
 
 Generates ClinicalDocument STRUCTURAL STUBS (narrative=None) and
 ClinicalImpressionRecord entries (daily working-diagnosis updates) for each

@@ -229,6 +229,8 @@ def _run_regenerate_goldens(args: Any) -> None:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `regenerate-goldens` command (rebuild the reference narratives of the canonical patient profiles) and its
+    options to the command-line parser."""
     # === regenerate-goldens: AD-66 α-min-2c golden narrative bootstrap ===
     rg = sub.add_parser(
         "regenerate-goldens",

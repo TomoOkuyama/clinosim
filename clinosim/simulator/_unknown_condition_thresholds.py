@@ -1,4 +1,6 @@
-"""Unknown-condition simulator thresholds (Issue #637).
+"""Named constants of the unknown-condition simulation (a stay whose presenting condition matches no disease protocol):
+the length and breadth of the work-up and the parameters of the slow random-walk course, each with its unit in its
+comment.
 
 Lifts the previously-inline scalars from
 :func:`clinosim.simulator.unknown_condition._simulate_unknown_condition`
@@ -17,6 +19,8 @@ Empirical tuning notes: values were selected to reproduce the
 observed shape of "diagnosis-uncertain" admissions in real EHR
 extracts — LOS 7-13 days, morning-heavy admission timing (8am-9pm),
 and a ~50% "partial resolution" discharge rate.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

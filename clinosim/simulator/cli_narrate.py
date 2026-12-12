@@ -288,6 +288,8 @@ def _run_check_narratives(args: Any) -> None:
 
 
 def register_narrate(sub: argparse._SubParsersAction) -> None:
+    """Add the `narrate` command (write the narrative layer for a structural CIF directory) and its options to the
+    command-line parser."""
     # === narrate: Stage 2 template narrative generation (AD-65) ===
     nr = sub.add_parser(
         "narrate",
@@ -386,6 +388,8 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
 
 
 def register_check_narratives(sub: argparse._SubParsersAction) -> None:
+    """Add the `check-narratives` command (semantic check of a narrative version) and its options to the command-line
+    parser."""
     # === check-narratives: β-JP-1 chain 1b T2 semantic check ===
     cn = sub.add_parser(
         "check-narratives",

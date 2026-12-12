@@ -1,4 +1,5 @@
-"""Outpatient follow-up workflow thresholds (Issue #637).
+"""Named constants of the outpatient follow-up visit: the four timing points of the visit (arrival, triage vital signs,
+provider assessment, lab order) and the default prescription duration, each with its unit in its comment.
 
 The outpatient simulator in ``clinosim/simulator/outpatient.py`` shapes
 each follow-up visit's timing and prescription defaults with a small
@@ -15,6 +16,8 @@ constants MUST NOT change any RNG-consuming call.
 ``rng.integers(low, high)`` and ``timedelta(...)`` both produce
 bit-identical values whether their args come from literals or
 module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

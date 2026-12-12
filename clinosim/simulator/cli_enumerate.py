@@ -106,6 +106,8 @@ _TD_DEFAULT_COUNTRY = "US"
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the `enumerate` command (one debug patient per disease, severity and course archetype) and its options to the
+    command-line parser."""
     # === enumerate: exhaustive debug enumeration (Issue #345) ===
     # Generates exactly one patient per (disease × severity × course_archetype)
     # plus per (encounter × severity). Purpose: comprehensive FHIR validation

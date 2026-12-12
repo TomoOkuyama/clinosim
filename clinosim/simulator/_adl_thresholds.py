@@ -1,4 +1,10 @@
-"""ADL (Barthel Index) assessment thresholds (Issue #637).
+"""Named constants of the daily ADL (activities of daily living) assessment of an inpatient: the Barthel Index score (0
+to 100) is drawn from age, clinical state and length of stay with some random jitter, then split into the ten
+standard Barthel components.
+
+The component maximums are the Barthel standard (feeding 10, bathing 5, grooming 5, dressing 10, bowels 10, bladder
+10, toilet 10, transfers 15, mobility 15, stairs 10; total 100); the per-component ratio offsets are modelling
+choices of this simulator, so that easier tasks recover before harder ones.
 
 ``clinosim/simulator/vitals_pipeline.py::_generate_adl_assessment``
 generates a daily Barthel Index score for each inpatient, driven by
@@ -18,6 +24,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal``
 consumes identical bytes whether its arguments come from literals or
 module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

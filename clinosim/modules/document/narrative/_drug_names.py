@@ -1,4 +1,9 @@
-"""The one reading of an administered drug from a medication row (Issue #3560).
+"""Reads the name of an administered drug from a medication row, the single reading used by the medication
+administration and discharge prescription text.
+
+A supportive order is stored as `<type>: <detail>`: when the type is only a category label (for example
+`antipyretic`) the drug is in the detail, and when the type is itself a catalog drug (for example `lactulose`) it is
+the drug name.
 
 A supportive order is stored as ``"<type>: <detail>"``. When ``<type>`` is a
 category label (``antipyretic``, ``IV_fluid``) the drug is in ``<detail>`` and
@@ -8,6 +13,8 @@ Every narrative that names a drug from a row (MAR administration, discharge
 prescription) goes through here rather than stripping the prefix itself
 (see ``docs/design-guides/code-mapping-and-localization-spec.md``, section
 "Administered drug label").
+
+Background: see Issue #3560 for the discussion behind this module.
 """
 
 from __future__ import annotations

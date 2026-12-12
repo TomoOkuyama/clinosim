@@ -1,9 +1,14 @@
-"""The discharge consequences of a stay's complications (Issue #4201).
+"""Data types for what a stay's complications change at discharge (for example antithrombotic drugs held after a bleed).
+
+The value is computed from the stay's orders and passed to the discharge prescription builder; it is not stored in
+the CIF.
 
 Computed by ``clinosim.modules.clinical_course.complication_handlers.complication_discharge_effects``
 from the stay's orders (each complication action handler contributes its part, in registry
 order) and passed unchanged to ``simulator/discharge_rx.py::build_discharge_rx``. Not stored in
 CIF; it generates nothing.
+
+Background: see Issue #4201 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,8 @@
-"""Discharge-gate thresholds (Issue #637).
+"""Named constants of the discharge gate: the shared safety limits of the daily discharge-readiness check, and the
+constants of the 30-day readmission risk and the daily in-hospital mortality calculations.
+
+The per-country discharge thresholds are in `locale/<cc>/care_practice.yaml`; each constant carries its unit in its
+comment.
 
 ``clinosim/simulator/discharge_gate.py`` implements three related
 end-of-encounter decisions:
@@ -21,6 +25,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.random`` /
 ``rng.integers`` / ``rng.uniform`` all consume identical bytes whether
 the arguments come from literals or module-scope constants.
+
+Background: see Issue #637 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -1,4 +1,7 @@
-"""The medications a daily note's plan names (Issue #3247).
+"""Decides which medications a daily progress note's plan names as started, stopped, given once, held or continued, by
+comparing the doses of the note's period with the period before.
+
+The lists are ranked by the tiers of `reference_data/drug_plan_priority.yaml`.
 
 A progress note covers the doses of its period — with an authored time, the
 ``window_hours`` up to it (``notable_labs.yaml``, since the previous day's
@@ -9,6 +12,8 @@ again is stopped, a dose of a one-time order is given (not continued), a
 held dose is held; a drug given only as needed is neither started nor
 stopped. Each list is ranked by the tiers of
 ``reference_data/drug_plan_priority.yaml``.
+
+Background: see Issue #3247 for the discussion behind this module.
 """
 
 from __future__ import annotations

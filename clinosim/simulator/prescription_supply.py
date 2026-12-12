@@ -1,4 +1,8 @@
-"""The supply a patient holds of each home medication (Issue #4785).
+"""Tracks the supply a patient holds of each home medication (the day the latest prescription's supply ends and its
+dose), so a visit that renews prescriptions reviews a drug whose supply still runs past the refill margin without
+writing a second prescription.
+
+No random numbers are drawn.
 
 A prescription covers the patient for its ``duration_days``. The visit ledger
 (``OutpatientVisitLedger.prescription_supply``) records, per drug, the day the
@@ -9,6 +13,8 @@ same drug are never active at once). The margin is
 ``chronic_followup.yaml::_prescription_renewal.refill_margin_days``.
 
 Nothing here draws from a random stream.
+
+Background: see Issue #4785 for the discussion behind this module.
 """
 
 from __future__ import annotations

@@ -18,6 +18,8 @@ from pathlib import Path
 
 
 class Severity(StrEnum):
+    """Severity of an audit finding: `INFO` (note), `WARN` (suspicious) or `FAIL` (the check failed)."""
+
     INFO = "INFO"
     WARN = "WARN"
     FAIL = "FAIL"
@@ -25,6 +27,8 @@ class Severity(StrEnum):
 
 @dataclass
 class AuditFinding:
+    """One finding of an audit axis: a severity, a message and optional detail."""
+
     severity: Severity
     message: str
     detail: dict | None = None
@@ -32,6 +36,8 @@ class AuditFinding:
 
 @dataclass
 class AxisResult:
+    """The result of one module on one audit axis: its findings and a free-form `info` dict of counts."""
+
     axis: str
     module: str
     findings: list[AuditFinding] = field(default_factory=list)
@@ -50,6 +56,9 @@ class AxisResult:
 
 @dataclass
 class AuditResult:
+    """The result of a whole audit run: the cohort directory, the modules and axes audited, and one `AxisResult` per
+    (module, axis)."""
+
     cohort_dir: Path
     modules: list[str]
     axes: list[str]
@@ -59,6 +68,7 @@ class AuditResult:
         self.results[(axis, module)] = result
 
     def overall_status(self) -> str:
+        """Return the worst status over all results: `FAIL` if any failed, else `WARN` if any warned, else `PASS`."""
         statuses = [r.status for r in self.results.values()]
         if "FAIL" in statuses:
             return "FAIL"
@@ -80,6 +90,9 @@ class Cohort:
         return cls(Path(root))
 
     def countries(self) -> list[str]:
+        """Return the country sub-directories of the cohort (those holding `fhir_r4/`), or `[""]` for a
+        single-country cohort
+        written without a country sub-directory, or `[]` when the cohort root does not exist."""
         if not self.root.exists():
             return []
         multi = sorted(p.name for p in self.root.iterdir() if p.is_dir() and (p / "fhir_r4").exists())

@@ -1,5 +1,9 @@
-"""Post-emit resource-shape pipeline — split from ``_fhir_post_process.py``
-(Issue #555 PR3, folds Issue #556).
+"""Post-processing of the emitted FHIR resources: it normalises dates, fills coding and status fields, strips forbidden
+coding fragments, adds the companion Specimen of lab Observations and stacks the JP Core and JP-CLINS profiles.
+
+The five concerns live in `datetime_normalize`, `populate`, `strip`, `specimen` and `profile`; this package also
+re-exports the names of the earlier single module for callers that still import them, but new code should import
+from the concern module.
 
 Five concern-scoped modules:
   - ``datetime_normalize`` — datetime / period / instant field normalization.
@@ -13,6 +17,8 @@ module exposed to its 18 callers. New code should import from the specific
 concern module (``from clinosim.modules.output.fhir_r4.post_process.profile
 import _apply_jp_clins_profile``) rather than through this facade — the
 facade exists for atomic-migration source compatibility only.
+
+Background: see Issues #555, #556 for the discussion behind this module.
 """
 
 from __future__ import annotations

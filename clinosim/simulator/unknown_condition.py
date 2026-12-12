@@ -1,4 +1,5 @@
-"""Unknown / idiopathic condition simulation (Issue #552 PR D).
+"""Simulates a stay whose presenting condition matches no known disease protocol: the workup is longer and broader than
+for a known disease and the course is a slow random walk instead of an archetype-driven curve.
 
 Extracted verbatim from ``clinosim/simulator/inpatient.py`` — no logic
 changes. Isolates the ~265 LOC unknown-condition simulator from the
@@ -24,6 +25,8 @@ Extracting those two helpers into their own topic modules is scheduled
 for PRs B and C of Issue #552; when they land, this module's imports
 update to point at the new topic modules and the ``inpatient.py``
 dependency drops.
+
+Background: see Issue #552 for the discussion behind this module.
 """
 
 from __future__ import annotations

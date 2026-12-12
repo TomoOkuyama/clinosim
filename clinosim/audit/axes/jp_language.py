@@ -302,6 +302,12 @@ def _key(rtype: str, slot: str) -> str:
 
 
 def run(spec: ModuleAuditSpec | None, cohort: Cohort) -> AxisResult:
+    """Check the language of a generated cohort: any Japanese character in US output fails; Japanese output is
+    checked slot
+    by slot, where a violation warns and a violation in a locked slot fails.
+
+    The check is cohort-wide, so `spec` is ignored (it may be None); the counts found are stored in the result's `info`.
+    """
     result = AxisResult(axis="jp_language", module=spec.name if spec else "_cohort_")
 
     # US: any JP char is a leakage bug. FAIL immediately.

@@ -1,4 +1,6 @@
-"""Core data types for clinosim. Split by domain per AD-18."""
+"""Core data types of clinosim (patients, encounters, orders, documents, output records), split by domain.
+
+They hold data only and import no module package."""
 
 from clinosim.types.clinical import *  # noqa: F401,F403
 from clinosim.types.config import *  # noqa: F401,F403
