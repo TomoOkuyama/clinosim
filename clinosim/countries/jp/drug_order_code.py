@@ -2,7 +2,8 @@
 drug and its route of administration. It is the same code the FHIR builders write on Japanese
 medication orders.
 
-Background: Issue #3194; Issue #2351.
+The Japanese order code is derived from the drug catalog instead of an inline code in each disease
+YAML (Issues #3194, #2351).
 
 The drug catalog's YJ product for the drug and its route (the entry's
 ``route``, else the route in its dose string, else the name heuristic) — the

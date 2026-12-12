@@ -2,7 +2,8 @@
 it moved were actually exercised. It is for observation only and changes none of the generated
 output.
 
-Background: Issue #3976.
+The counters were added so that a refactoring can prove the code paths it moved were exercised
+(Issue #3976).
 
 A refactoring that moves a code path must show that the path ran in the
 comparison it is proven by; a path that never ran is not proven by a

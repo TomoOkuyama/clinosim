@@ -4,8 +4,6 @@ creatinine-clearance bands is given at the dose and interval of the patient's cl
 the first dose, else the home creatinine. It rewrites the order's dose, frequency and note so the
 order, administrations and MedicationRequest agree.
 
-Renal dose adjustment of inpatient antibiotics (Issue #3638).
-
 A listed antibiotic (``reference_data/renal_antibiotic_dosing.yaml``: the drugs
 and countries whose label was read and states creatinine-clearance bands) is
 given at a dose and interval chosen from the patient's creatinine clearance
@@ -20,6 +18,8 @@ uses ``apply_renal_dose``. A creatinine resulted later is reviewed
 (``review_renal_dose``, Issue #4316): a result that gives another regimen
 changes it by a new order from the written regimen
 (``Order.renal_written_regimen``). RNG-free.
+
+See Issue #3638.
 """
 
 from __future__ import annotations

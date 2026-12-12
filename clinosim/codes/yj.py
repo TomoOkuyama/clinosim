@@ -2,15 +2,14 @@
 and tells which code system a drug code belongs to. It affects the medication codes in the Japanese
 FHIR output.
 
-YJ / HOT accessor — JP drug code formats and the YJ master (code-mapping
-spec §2.2, Issue #2463).
-
 A JP drug code's system follows its format (JP Core NamingSystem), and a YJ
 code is checked against the codes of the MEDIS 医薬品HOTコードマスター that
 clinosim uses (``codes/authoritative/yj_medis_hot_used.json``,
 Issue #4026; the complete code system is not shipped). The drug catalog
 (``clinosim.codes.drugs``) holds which product a drug has per route class and
 calls this module for these authority rules.
+
+See Issue #2463.
 """
 
 from __future__ import annotations

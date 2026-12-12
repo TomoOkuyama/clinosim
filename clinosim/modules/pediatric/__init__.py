@@ -3,8 +3,6 @@ immunization visits, acute pediatric visits) to the yearly healthcare calendar o
 See README.md for the overview and pediatric_schedule.yaml for the encounter types. It adds
 pediatric encounters to the generated data.
 
-Pediatric encounter emission module (Issue #760 META).
-
 Adds age-band-driven pediatric encounters (well-child visits, immunization
 visits, pediatric acute) to the population's yearly healthcare calendar.
 See `README.md` for the pipeline overview and

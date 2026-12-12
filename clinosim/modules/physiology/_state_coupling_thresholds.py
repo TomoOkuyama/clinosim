@@ -4,8 +4,6 @@ worsens with severe inflammation and liver dysfunction, anemia tracks chronic in
 sodium tracks dehydration. They shape the daily state and so the vitals and labs of generated
 stays.
 
-State-variable coupling-rule thresholds (Issue #637).
-
 Companion to :mod:`clinosim.modules.physiology._coupling_coefficients`
 (which covers per-chronic-condition state-initialization coefficients):
 this file lifts the scalars of
@@ -23,6 +21,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any state trajectory. The couplings are
 deterministic algebra (no RNG), so byte-identity at the pinned seed
 is guaranteed as long as arithmetic order is preserved.
+
+See Issue #637.
 """
 
 from __future__ import annotations

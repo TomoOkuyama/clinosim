@@ -3,8 +3,6 @@ lifted. It returns the drugs held off the discharge prescription, which the simu
 held medications and the discharge documents name, and the rule for restarting them at an
 outpatient visit. It sets the discharge medication list and the held-medication records.
 
-The home medications a disease protocol holds at discharge (Issue #4243).
-
 A protocol's ``medication_holds`` entry with ``applies_at_discharge`` holds its
 drugs on the discharge prescription (Issues #3441, #4221), the patient's home
 medications included. :func:`discharge_hold_drug_keys` is that rule, by drug
@@ -15,6 +13,8 @@ function. :func:`resumption_due` is the restart rule of such a hold (an
 entry's ``resume`` block, Issue #4288; a renal-recovery condition for the
 holds of an acute kidney injury, Issue #4350), applied at an outpatient visit.
 Draws nothing.
+
+See Issue #4243.
 """
 
 from __future__ import annotations

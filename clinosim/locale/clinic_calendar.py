@@ -2,7 +2,7 @@
 holiday or a closed period such as the Japanese new-year break. It sets the dates of scheduled
 outpatient visits; the emergency department is not affected.
 
-Background: Issue #3018.
+It keeps scheduled outpatient visits off closed days (Issue #3018).
 
 A scheduled outpatient visit (chronic follow-up, screening, vaccination,
 pediatric, chemotherapy, post-discharge) is held on a clinic day of the

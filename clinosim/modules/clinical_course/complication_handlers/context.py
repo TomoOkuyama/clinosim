@@ -3,13 +3,13 @@ declares its kind, its order and the functions that tell whether it applies and 
 the simulator passes in the capabilities the handlers may use. It changes no generated data by
 itself.
 
-The contract between the complication action handlers and the stay (Issue #4183, AD-72).
-
 A handler is a ``ComplicationActionHandler``: a kind, an ``order`` and two functions,
 ``applies(entry)`` over the triggered complication entry and ``run(event, ctx)``, and, when its
 actions have a discharge consequence, a third, ``discharge_effects`` (Issue #4201). The
 handlers do not import the simulator; the simulator passes a ``ComplicationActionContext``
 that exposes exactly the capabilities the handlers use, implemented over the stay it runs.
+
+See Issue #4183, AD-72.
 """
 
 from __future__ import annotations

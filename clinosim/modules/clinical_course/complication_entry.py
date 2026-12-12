@@ -2,8 +2,6 @@
 wrong type or a null key, and leaves the data unchanged. It changes no generated data but stops
 malformed protocols from loading.
 
-The shape of one complication block of a disease protocol (Issue #4138).
-
 A disease YAML lists its in-stay complications under ``complications:``. The
 protocol keeps exposing each block as the plain dict it was written as (the
 key order of ``state_impact`` and ``risk_factors`` is the order of the RNG
@@ -18,6 +16,8 @@ The vocabularies inside a block are checked by their owners at the same load:
 risk-factor conditions by ``engine.validate_complication_risk_factors``, the
 state variables of ``state_impact`` by
 ``physiology.engine.validate_complications_state_impact``.
+
+See Issue #4138.
 """
 
 from __future__ import annotations

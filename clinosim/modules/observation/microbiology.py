@@ -3,7 +3,8 @@
 main simulation stream is unperturbed. It adds culture and susceptibility results to the generated
 output.
 
-Background: AD-55.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55).
 
 Reads ``reference_data/microbiology.yaml`` — all codes and probabilities are
 data-driven (nothing hardcoded). Generation uses an encounter-scoped sub-seed so the

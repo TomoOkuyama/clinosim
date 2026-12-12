@@ -2,7 +2,7 @@
 the specimen-material system) and the JLAC10 analyte display names. It decides how Japanese lab
 results are coded in the generated FHIR output.
 
-Background: Issue #2463.
+JLAC10, MEDIS and YJ / HOT each have their own accessor module (Issue #2463).
 
 The JP lab CodeSystems (JP-CLINS core / infection labo, JLAC10 / JLAC11,
 uncoded and local codes, the 17-digit JLAC10 and the specimen-material

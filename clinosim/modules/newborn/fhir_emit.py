@@ -2,14 +2,14 @@
 adapter), kept here so all newborn-specific resource shapes live in one place. It writes the
 newborn resources of the FHIR output.
 
-FHIR bundle-builders owned by `clinosim.modules.newborn` (#1252 N4+).
-
 Follows the `_bb_*` convention documented in
 `clinosim/modules/output/README.md` — one function per bundle-builder,
 imports registered in the FHIR adapter's `_BUNDLE_BUILDERS` list. Emit
 logic stays inside the newborn module (rather than moving to
 `fhir_r4/labs/` etc.) so all newborn-specific resource shapes live in
 one place; the adapter only imports.
+
+See Issue #1252.
 """
 
 from __future__ import annotations

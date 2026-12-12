@@ -2,7 +2,7 @@
 the coding keeps the English LOINC display and the Japanese label goes in the text of the concept.
 It affects the codes and names of Observations in the generated FHIR output.
 
-Background: Issue #2260.
+Every emitted LOINC code is registered and resolved through this one accessor (Issue #2260).
 
 Displays come from ``codes/data/loinc.yaml``; every entry's ``en`` is the LOINC
 display verified against loinc.org / tx.fhir.org (spec §7). LOINC is an

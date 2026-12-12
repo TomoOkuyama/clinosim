@@ -2,11 +2,11 @@
 neither a trigger for treatment nor a treatment value and the lab repeats the draw. It adds the
 repeat lab result to the generated data.
 
-Repeat draw after a hemolyzed specimen (Issue #3452).
-
 A hemolyzed potassium (flag ``H*`` / ``L*``) reads falsely high, so it is
 neither a hyperkalemia trigger nor a treatment value; the lab repeats the
 draw. Rules live in ``reference_data/hemolysis_redraw.yaml``.
+
+See Issue #3452.
 """
 
 from __future__ import annotations

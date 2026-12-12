@@ -2,10 +2,10 @@
 encounters and the main simulation random stream is untouched. It sets the family history records
 of generated patients.
 
-Family history enricher (AD-55 Base, AD-56 post_records).
-
 Seeded by person_id so the family history is identical across a patient's
 encounters and the main simulation stream is untouched (AD-16).
+
+See AD-55, AD-56.
 """
 
 from __future__ import annotations

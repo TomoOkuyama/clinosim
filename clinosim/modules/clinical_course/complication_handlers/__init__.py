@@ -2,8 +2,6 @@
 treatment and stop orders, airway, ICU transfer and so on), run in a fixed order. It decides which
 orders and events a complication adds to the generated stay.
 
-The complication action handler registry of ``clinical_course`` (Issue #4183, AD-72).
-
 For every complication triggered on an inpatient day, the day loop
 (``simulator/daily_loop.py::_apply_complications``) applies the state impact, the sustained
 holds, the complication record and the lowered consciousness, and then runs
@@ -20,6 +18,8 @@ prescription also sets the handler's ``discharge_effects``: at discharge the sim
 ``ComplicationDischargeEffects`` value ``build_discharge_rx`` takes (Issue #4201). A kind that
 draws a random number draws from the stay's RNG, through a method of the context (``chart``
 makes the staff draw of its doses on the stay's stream).
+
+See Issue #4183, AD-72.
 """
 
 from __future__ import annotations

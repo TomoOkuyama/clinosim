@@ -3,8 +3,6 @@ plus a random offset can fall outside the window, so it is clamped after the dra
 stream does not change. It keeps the order, specimen, result and report times of generated
 encounters inside the encounter.
 
-The window of an encounter and the placement of a timed item in it (Issue #4202).
-
 A timed CIF item of an encounter (an order, and the specimen, result and
 report that inherit its time) lies in the encounter's window. A placement
 time drawn as an anchor plus a normal offset can fall outside it, so the time
@@ -12,6 +10,8 @@ is placed after the draw and the random stream does not change (Issue #3957).
 
 Only the ``clamp`` policy exists today; the other placement policies of the
 encounter-window design are added with their first caller.
+
+See Issue #4202.
 """
 
 from __future__ import annotations

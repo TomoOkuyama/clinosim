@@ -2,8 +2,6 @@
 name, the short clinical name and, for Japan, the MEDIS disease management number. These names and
 codes appear on every Condition and diagnosis in the generated FHIR output.
 
-ICD-10 accessor — diagnosis code system, display names and the MEDIS crosswalk (Issue #2257).
-
 Internal diagnosis codes are ICD-10-CM (AD-30); the output code system is
 ICD-10-CM for the US and the MHLW ICD-10 (``icd-10-mhlw``, same data as WHO
 ``icd-10``) for JP. Every consumer resolves the system, the official display,
@@ -13,6 +11,8 @@ instead of re-coding the country choice or reading the data YAMLs.
 Display resolution follows :func:`clinosim.codes.loader.display`: exact code,
 its category (:class:`Icd10CodeSystem`) in the system, then its declared sibling (``icd-10`` /
 ``icd-10-mhlw`` ↔ ``icd-10-cm``), in ``lang`` then English. A miss is ``None``.
+
+See Issue #2257.
 """
 
 from __future__ import annotations

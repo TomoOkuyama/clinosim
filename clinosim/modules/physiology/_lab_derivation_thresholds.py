@@ -3,8 +3,6 @@ white cells, procalcitonin, albumin), renal (creatinine, BUN, eGFR, potassium, s
 (BNP, troponin, CK-MB), hepatic (AST, ALT, bilirubin, PT-INR), anemia and coagulation labs. They
 set the lab values of the generated data.
 
-Lab-value derivation formula constants (Issue #637).
-
 Extracts the scalars of
 :func:`clinosim.modules.physiology.engine.derive_lab_values` per
 policy §5, in five groups:
@@ -31,6 +29,8 @@ Byte-diff verification: the lab-derivation formulas are deterministic
 algebra (no RNG). Byte-identity at the pinned seed is guaranteed as
 long as arithmetic order is preserved, which the constant substitution
 does exactly.
+
+See Issue #637.
 """
 
 from __future__ import annotations

@@ -2,8 +2,6 @@
 hypotension of distributive shock (the shock of widespread vessel dilation, for example sepsis).
 They set the vital signs of the generated data.
 
-Vital-signs derivation formula constants (Issue #637).
-
 Extracts the scalars of
 :func:`clinosim.modules.physiology.engine.derive_vital_signs` per
 policy §5. Companion to the ``derive_lab_values`` extraction series
@@ -18,6 +16,8 @@ Byte-diff verification: the vital-signs formulas are deterministic
 algebra (no RNG). Byte-identity at the pinned seed is guaranteed as
 long as arithmetic order is preserved, which the constant substitution
 does exactly.
+
+See Issue #637.
 """
 
 from __future__ import annotations

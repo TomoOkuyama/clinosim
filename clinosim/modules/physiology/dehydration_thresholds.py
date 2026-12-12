@@ -3,8 +3,6 @@ depletion, 0.0 normal volume, +1.0 overload). The three thresholds trigger clini
 effects at different depths of dehydration. They set when dehydration effects appear in generated
 stays.
 
-Dehydration thresholds on ``volume_status`` (Issue #561).
-
 ``volume_status`` in clinosim's physiology state is a signed normalized
 proxy (roughly ``-1.0`` = severe intravascular depletion, ``0.0`` =
 euvolemic, ``+1.0`` = volume overload). Below-zero values are increasingly
@@ -43,6 +41,8 @@ a progression:
 The divergence is intentional. Extraction to named constants makes the
 progression explicit in the reading experience without collapsing the
 three distinct thresholds into one.
+
+See Issue #561.
 """
 
 from __future__ import annotations

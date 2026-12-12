@@ -3,8 +3,6 @@ reporting delay (exam to radiologist report), by modality (X-ray, CT, MRI, echo 
 by STAT or routine urgency, with extra delay on weekends and at night. They set the times of
 imaging results in the generated data.
 
-Imaging-result turnaround-time distributions (Issue #637 sibling).
-
 The ``calculate_imaging_result_time`` function in
 ``modules/order/engine.py`` models real-world imaging TAT — a
 combination of a scheduling delay (order → exam start) and a reporting
@@ -31,6 +29,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal(mean,
 std)`` produces bit-identical draws whether the arguments come from
 literals or module-scope floats.
+
+See Issue #637.
 """
 
 from __future__ import annotations

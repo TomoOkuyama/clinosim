@@ -3,8 +3,6 @@
 it). Other files call this module instead of spelling the text. It sets how stopped medications are
 marked in the generated data.
 
-The one place that knows how a medication stop is written (Issue #3989).
-
 A medication stop is an ``Order`` whose ``display_name`` is ``DISCONTINUE: <drug>``
 and whose id carries ``MED_STOP_ORDER_ID_MARKER`` (``-STOP-``); a stop a
 complication wrote also carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``
@@ -36,6 +34,8 @@ no class.
 
 The helpers draw nothing and change no order, except :func:`stop_order`, which
 stops the order it is given and records why (Issue #4353).
+
+See Issue #3989.
 """
 
 from __future__ import annotations

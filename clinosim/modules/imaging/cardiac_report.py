@@ -3,8 +3,6 @@ ST-T changes and an angiogram for the culprit lesion, following the patient's di
 rate instead of the generic radiology report text. It sets the text of cardiac reports in the
 generated output.
 
-ECG and coronary angiography reports (Issue #3020).
-
 An ECG is read for rhythm, rate, axis, intervals and ST-T changes, and a
 coronary angiogram for the culprit lesion — not with the radiology impression
 templates or the generic "no acute findings in the imaged field" report. The
@@ -13,6 +11,8 @@ acute-MI territory), a chronic atrial fibrillation diagnosis and the heart
 rate recorded nearest the study. Data: ``reference_data/cardiac_reports.yaml``;
 wording: ``cardiac_report.*`` in ``locale/shared/narrative_phrases.yaml``.
 No RNG (the echo phenotype and LVEF come from SHA-seeded quantiles).
+
+See Issue #3020.
 """
 
 from __future__ import annotations

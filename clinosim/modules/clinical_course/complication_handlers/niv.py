@@ -1,7 +1,8 @@
 """Starts non-invasive ventilation (mask-based breathing support) when a complication requires it. It
 adds the ventilation support to the generated stay.
 
-Background: Issue #3705; Issue #4183.
+A complication that requires non-invasive ventilation used to be ignored (Issue #3705); the action
+is now a registered handler (Issue #4183).
 """
 
 from __future__ import annotations

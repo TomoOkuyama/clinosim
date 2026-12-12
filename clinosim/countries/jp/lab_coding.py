@@ -2,7 +2,7 @@
 for gets the JLAC10 code, any other analyte gets the uncoded slice. It affects the code of lab
 Observations in the Japanese FHIR output.
 
-Background: Issue #3144.
+Country algorithms are registered by name and selected by the country profile (Issue #3144).
 
 An analyte JP-CLINS slices (``ANALYTE_TO_SLICE_NAME``) is coded CoreLabo
 JLAC10; any other — known-uncoded or unrecognised — takes the Uncoded slice

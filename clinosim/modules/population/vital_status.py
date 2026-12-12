@@ -3,8 +3,6 @@ and place of death are the source of truth, record_hospital_death records an in-
 the time of discharge of the expired encounter, and death_counts_by_place counts deaths by place
 for calibration. It sets deaths in the generated data.
 
-Vital status — the single place deaths are recorded and propagated (Issue #2166).
-
 ``PersonRecord.date_of_death`` / ``death_place`` is the source of truth for a
 person's death. This module holds the two operations around it that the
 simulator needs:
@@ -18,6 +16,8 @@ simulator needs:
   Every ``PatientProfile`` of the person (including profiles activated before
   the death, which are shared with earlier records) gets the same death date
   and time, so ``Patient.deceasedDateTime`` agrees across encounters.
+
+See Issue #2166.
 """
 
 from __future__ import annotations

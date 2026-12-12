@@ -2,7 +2,8 @@
 before the device and infection enrichers, so what they append needs its own pass. It removes
 events dated after the snapshot from the generated data.
 
-Background: AD-32.
+Items dated after the snapshot date are dropped so that in-progress encounters stay consistent
+(AD-32).
 
 The pre-POST_ENCOUNTER snapshot filter runs before the device and hai
 enrichers, so what they append needs its own pass at the snapshot date.

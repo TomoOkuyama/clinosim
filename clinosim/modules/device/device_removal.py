@@ -4,8 +4,6 @@ intake and output or haemodynamic monitoring, and only once the patient needs no
 catheter whose indication never ends is removed on the discharge date. Values and sources are in
 device_removal.yaml. It sets device dates and draws no random number.
 
-When a catheter is placed and when its indication ends (Issue #3516).
-
 A urinary or central venous catheter is placed by an insertion procedure or a
 catheter order (an ICU device with neither: on the ICU transfer day) and is
 removed on the first day its indication has ended: after the operation for a
@@ -15,6 +13,8 @@ needs no ICU-level care (``critical_care.escalation.icu_escalation_needed``). A 
 whose indication never ends is removed on the discharge date. Values and
 sources live in ``reference_data/device_removal.yaml``. Everything here is
 RNG-free.
+
+See Issue #3516.
 """
 
 from __future__ import annotations

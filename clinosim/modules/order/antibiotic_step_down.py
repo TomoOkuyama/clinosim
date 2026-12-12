@@ -4,8 +4,6 @@ ordered and, once the drug-safety gate accepts it, the intravenous course ends a
 first given at its next dose slot. It sets the antibiotic orders and administrations of generated
 stays.
 
-The in-hospital IV-to-oral step-down of an antibiotic course, decided by criteria (Issue #4112).
-
 A ``drugs.first_line`` entry of a disease protocol may carry ``step_down_criteria`` (a criteria
 set of ``reference_data/antibiotic_step_down.yaml``) and ``step_down`` (the ``drug_id`` of a
 ``drugs.discharge_oral`` entry of the same country); a companion IV antibiotic of the same
@@ -17,6 +15,8 @@ and the oral drug is first given at its first dose slot of the day (:func:`end_i
 the switch of #4113 (``-STEPDOWN`` order, ``administer_from``, ``first_dose_at_start``). The
 discharge prescription continues the days of the oral course left (``step_down_days_left``).
 Nothing draws a random number.
+
+See Issue #4112.
 """
 
 from __future__ import annotations

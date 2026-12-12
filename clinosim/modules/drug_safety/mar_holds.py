@@ -2,8 +2,6 @@
 the hold checks in a fixed order; the reason recorded is the last applying check. It sets which
 doses are marked as held and why in the generated MAR.
 
-May this scheduled dose be given now: the MAR hold checks (Issue #4135).
-
 The inpatient MAR (``modules/order/mar.py::generate_mar``) asks
 one function, :func:`mar_hold_reason`, whether a scheduled dose is held. The
 checks run in a fixed order and each one that applies counts
@@ -26,6 +24,8 @@ call from its own arguments. Which checks can apply to a drug
 (:func:`mar_hold_flags`) depends only on the drug and on which hold sources are
 present, so the caller evaluates it once per order; the time conditions are
 evaluated per dose. No check draws a random number.
+
+See Issue #4135.
 """
 
 from __future__ import annotations

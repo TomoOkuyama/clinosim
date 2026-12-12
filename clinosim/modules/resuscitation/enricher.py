@@ -4,15 +4,14 @@ epinephrine doses given during it, and a not-for-resuscitation or unknown code s
 The duration comes from the enricher's per-stay generator. It adds the CPR procedure and doses to
 the generated records.
 
-POST_RECORDS enricher: the resuscitation attempt of a full-code in-hospital
-death (Issue #3483).
-
 Runs after ``code_status`` (order 50), whose tier it reads. A deceased
 inpatient / emergency record whose code status is the full-code tier gets a
 CPR procedure ending at the discharge (death) time and the epinephrine
 doses given during it; a not-for-resuscitation or unknown code status gets
 nothing. The duration comes from the enricher's per-stay generator
 (``ENRICHER_SEED_OFFSETS["resuscitation"]``); no other random number is drawn.
+
+See Issue #3483.
 """
 
 from __future__ import annotations

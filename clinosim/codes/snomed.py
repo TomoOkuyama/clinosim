@@ -2,7 +2,7 @@
 CT codes. It affects the coded concepts that the FHIR builders write for conditions, routes and
 similar fields.
 
-Background: Issue #2258.
+SNOMED CT codes and displays were moved out of the emitters into this one accessor (Issue #2258).
 
 Every SNOMED code clinosim emits is registered in ``codes/data/snomed-ct.yaml``
 with an English display (the SNOMED International preferred term, verified on

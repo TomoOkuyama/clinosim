@@ -3,8 +3,6 @@ from BMI, metabolic syndrome from BMI plus hypertension, dyslipidemia and diabet
 fatty liver disease, and obstructive sleep apnea. It sets these diagnoses on the generated
 patients.
 
-Metabolic module engine (Issue #1137 cluster 2).
-
 Four enrichers that extend ``person.chronic_conditions``:
 
 - ``e66_bmi_enricher`` (axis 1): BMI-derived E66 obesity sub-code.
@@ -83,6 +81,8 @@ Clinical basis:
   The ~2× male-vs-female gap is well documented and primarily
   anatomical (upper-airway dimensions, fat-distribution pattern).
   Per-person Bernoulli from the person's own generator, like axis 3.
+
+See Issue #1137.
 """
 
 from __future__ import annotations

@@ -3,11 +3,11 @@ order win, else the catalog default route of the drug, else oral. It is shared b
 the medication administration record and the Japanese drug order code, and draws no random number.
 It sets the route in generated orders.
 
-Medication administration route of an order (Issue #2295, #2389, #3999).
-
 ``determine_route`` is the order-side heuristic the order engine, the MAR and
 the JP drug-order-code plug-in share: route words in the order win, else the
 drug's catalog ``default_route`` applies, else PO. RNG-free.
+
+See Issue #2295, #2389, #3999.
 """
 
 from __future__ import annotations

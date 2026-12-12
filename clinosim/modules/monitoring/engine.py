@@ -3,8 +3,6 @@ the monitoring labs due at a chronic follow-up visit, filtered per visit by a pr
 labs with a longer real cadence do not fire at every visit. It adds lab orders and results to the
 generated visits.
 
-Chronic-medication-driven monitoring pipeline (Issue #757) — engine.
-
 Provides :func:`monitoring_labs_for_patient` which walks
 ``patient.current_medications`` and returns the standard-of-care
 monitoring labs the patient should receive at each chronic follow-up
@@ -41,6 +39,8 @@ schedule) do not fire every time.
 - The mapping covers warfarin, levothyroxine, metformin, insulin,
   digoxin, statins, ACE-I/ARB/diuretics, lithium, tacrolimus and
   ciclosporin; see the yaml for the labs of each entry.
+
+See Issue #757.
 """
 
 from __future__ import annotations

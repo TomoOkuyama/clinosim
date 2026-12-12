@@ -4,8 +4,6 @@ unknown-cause conditions, mixed presentations) and the healthcare calendar (chro
 annual physicals, seasonal flu vaccination). They set the events and visits of the generated
 population.
 
-Population life-event and healthcare-calendar workflow thresholds (Issue #637).
-
 ``clinosim/modules/population/engine.py`` runs two monthly loops per
 person after ``generate_population`` has done the demographic sampling:
 
@@ -28,6 +26,8 @@ constants MUST NOT change any RNG-consuming call. ``rng.integers``,
 ``rng.random``, ``rng.choice``, and ``rng.beta`` all consume identical
 bytes whether their arguments come from literals or module-scope
 constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

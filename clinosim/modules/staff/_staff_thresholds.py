@@ -3,8 +3,6 @@ qualification-year ranges per role, the staffing formulas (doctors per departmen
 ward scaled by bed count) and fixed counts of laboratory technicians, radiologists and pharmacists.
 They set the staff of the generated hospital.
 
-Staff-engine thresholds (Issue #637).
-
 Lifts the scalars of
 :mod:`clinosim.modules.staff.engine` per policy §5 into a single
 per-topic threshold file:
@@ -26,6 +24,8 @@ constants must extract without reordering, without type change, and
 without renaming — or the entire golden cohort shifts. The named
 constants below preserve the values verbatim; the extraction is
 mechanical, not a retune.
+
+See Issue #637.
 """
 
 from __future__ import annotations

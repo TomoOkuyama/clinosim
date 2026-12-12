@@ -1,7 +1,7 @@
 """Turns a number into its English ordinal suffix (1st, 2nd, 3rd, 71st) from a data table. It sets the
 wording of ordinals, such as percentiles, in the English narrative documents.
 
-Background: Issue #3701.
+It fixes wrong ordinal suffixes in English growth-percentile phrases (Issue #3701).
 
 The single place that turns a number into its ordinal suffix, so every English
 narrative phrase that prints an ordinal ("71st percentile") reuses one rule

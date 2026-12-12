@@ -3,9 +3,6 @@ intravascular coagulation, which continues while systemic inflammation lasts and
 resolves). It keeps the affected vital state and lab values abnormal for the right number of days
 in the generated stay.
 
-A complication whose physiological effect is held while its cause lasts
-(Issue #3827).
-
 ``state_impact`` of a complication is a one-time delta that the course then
 recovers. Disseminated intravascular coagulation (DIC) is not a one-time
 event: the consumption of platelets and clotting factors continues while the
@@ -21,6 +18,8 @@ value, falling linearly to zero as the driver falls to
 ``release_below``. The held amount is added to the state variable on top of
 the course (as a delta, so the course's own recovery is kept), and is gone
 once the driver is below ``release_below``. RNG-free.
+
+See Issue #3827.
 """
 
 from __future__ import annotations

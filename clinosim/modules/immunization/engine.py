@@ -2,7 +2,8 @@
 availability date, season and coverage). The vaccine codes (CVX) live in clinosim.codes and the
 schedules in clinosim/locale/<country>/. It sets the Immunization records of the generated output.
 
-Background: AD-55.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55).
 
 Pure functions deriving a patient's adult vaccine history from demographics and a
 locale schedule (eligibility age, availability date, season, age/sex coverage).

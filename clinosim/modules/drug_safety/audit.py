@@ -2,8 +2,6 @@
 drug-safety gate should have blocked, which catches a new prescribing path that skips the gate. It
 is a plain function called directly and does not change generated data.
 
-AD-60 audit plug-in for drug_safety (minimal MVP).
-
 Provides a stand-alone ``audit_drug_safety(patients)`` free function that
 post-hoc walks generated cohorts for contraindicated drug pairs that
 should have been blocked by the gate but were not. Catches integration

@@ -3,8 +3,6 @@ statin gets a full lipid panel at the visit that renews the prescription, and wh
 is at or above the step-up threshold the statin moves one step up the country's dose ladder. It
 sets the lipid labs and statin doses of follow-up visits.
 
-Lipid monitoring and statin titration at chronic follow-up visits (Issue #2877).
-
 A patient with dyslipidemia on a statin has a full lipid panel (TC, LDL, HDL,
 TG) at the follow-up visit that renews their prescriptions: at their first
 monitoring visit, 4 weeks or more after a statin change, and otherwise every
@@ -30,6 +28,8 @@ the last panel's LDL, taken on that statin, is at or above the add-on
 threshold (``add_lipid_add_on``); ``restore_lipid_add_on`` carries it into the
 next year's profile. This replaces the longitudinal
 ``lipid_escalate_ezetimibe_e78`` event, which read the untreated LDL latent.
+
+See Issue #2877.
 """
 
 from __future__ import annotations

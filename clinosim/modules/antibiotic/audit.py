@@ -3,7 +3,7 @@ urinary tract infection and checks that exactly one regimen, one order and the e
 administrations are produced, and that the susceptibility results of a bloodstream infection are
 generated. It does not change generated data.
 
-Background: AD-60.
+It is one of the audit plug-ins of the clinosim audit framework (AD-60).
 
 Mirrors modules/hai/audit.py but the lift_firing_proof exercises the
 real enricher path (enrich_antibiotic) against a synthetic CAUTI

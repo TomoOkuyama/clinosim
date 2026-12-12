@@ -3,7 +3,7 @@ builds the nursing assessment scaffolding (activities of daily living, risk asse
 disease-specific focus). It runs after each encounter, after triage and before the documents are
 written.
 
-Background: AD-64.
+The nursing, outpatient and emergency data density was added as a foundation in AD-64.
 
 Inpatient/ICU/rehab encounters: primary_nurse assignment +
 nursing assessment scaffolding (ADL / risk assessment / disease-specific focus).

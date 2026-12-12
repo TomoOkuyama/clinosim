@@ -3,8 +3,6 @@ prescribed frequency, the first dose given off the schedule and the spacing afte
 of an administration, the first hospital day of a scheduled order and the as-needed trigger class.
 No random number is drawn. It sets the administration times of generated stays.
 
-MAR schedule and first-dose helpers (Issue #4208; medication-lifecycle spec).
-
 Pure helpers of ``clinosim.modules.order.mar.generate_mar``,
 moved verbatim: the administration-hour slots of a prescribed frequency, the
 first dose given off the schedule and the spacing that follows it (or, after a
@@ -12,6 +10,8 @@ first dose at the start of an order, the doses at its clock time, Issue #4440), 
 text an administration records, the first hospital day of a scheduled order
 and the PRN trigger class. None of them draws from a random stream: the first
 dose delay is a hash of the patient, the order and the kind of dose.
+
+See Issue #4208.
 """
 
 from __future__ import annotations

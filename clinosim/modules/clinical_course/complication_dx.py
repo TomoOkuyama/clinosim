@@ -2,7 +2,7 @@
 diagnosis code becomes a secondary diagnosis with its own onset date, which the FHIR output writes
 as a secondary encounter-diagnosis Condition. No random draw is made.
 
-Background: Issue #3673.
+In-hospital complications are emitted as dated Conditions (Issue #3673).
 
 A complication the daily loop (or the delirium rule) records in
 ``complications_occurred`` is only an event until it names a diagnosis. The

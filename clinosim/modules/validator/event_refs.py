@@ -3,9 +3,6 @@ disease protocol), an encounter or ED condition id, or one of the other declared
 event_ref_kind, so consumers do not guess from the shape of the string. It does not change
 generated data.
 
-Declared namespaces of ``LifeEvent.disease_id`` and
-``ConditionEvent.ground_truth_diseases`` values (Issue #2291).
-
 Both fields carry one of four kinds of identifier. Consumers call
 :func:`event_ref_kind` to tell them apart instead of guessing from the
 string's shape:
@@ -18,6 +15,8 @@ string's shape:
   (pregnancy, delivery, newborn, cancer and chronic follow-up events)
 - ``"label"``     — an event label from :data:`EVENT_LABELS`, the pediatric
   schedule, or ``unknown_<pattern>``
+
+See Issue #2291.
 """
 
 from __future__ import annotations

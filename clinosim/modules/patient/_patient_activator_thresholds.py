@@ -2,8 +2,6 @@
 patient profile with sampled physiological reserves, baseline vitals, chronic-condition onset dates
 and per-condition vital-sign adjustments. They set the baseline physiology of generated patients.
 
-Patient-activator thresholds (Issue #637).
-
 ``clinosim/modules/patient/activator.py::activate_patient`` converts a
 Layer 1 ``PersonRecord`` into a full ``PatientProfile`` with sampled
 physiological reserves, baseline vitals, chronic-condition onset
@@ -18,6 +16,8 @@ constants MUST NOT change any RNG-consuming call. ``rng.beta``,
 ``rng.normal``, ``rng.uniform``, ``rng.integers``, ``rng.choice``,
 ``rng.random`` all consume identical bytes whether their arguments
 come from literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

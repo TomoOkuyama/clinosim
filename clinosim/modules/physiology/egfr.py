@@ -3,13 +3,13 @@ creatinine, age, sex and, for children, height, with the country's equation (Jap
 2014; US: CKD-EPI 2021 and bedside Schwartz). It involves no randomness and sets the eGFR values of
 generated labs.
 
-Estimated GFR from serum creatinine (Issue #3019).
-
 eGFR is a calculation, not a measurement: laboratories report it from the
 serum creatinine, the patient's age and sex (and, for children, height) with
 their country's equation. The equations and their coefficients live in
 ``locale/<cc>/egfr_equation.yaml`` (JP: JSN / Uemura 2014; US: CKD-EPI 2021 /
 bedside Schwartz). No randomness.
+
+See Issue #3019.
 """
 
 from __future__ import annotations

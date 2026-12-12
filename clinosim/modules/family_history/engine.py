@@ -1,7 +1,9 @@
 """Generates a person's family history of disease, deterministically from a seeded random draw. It
 sets the family history records of generated patients.
 
-Background: AD-55; AD-30.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55). Only codes are stored, never display text
+(AD-30).
 """
 
 from __future__ import annotations

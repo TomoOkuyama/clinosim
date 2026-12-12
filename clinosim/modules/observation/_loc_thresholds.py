@@ -4,8 +4,6 @@ points to Unresponsive or Pain, a moderate drop to Verbal or Pain, and a mild dr
 neurological patient to Verbal or Alert. The perfusion cut-offs follow the sepsis protocol. They
 set the recorded consciousness level.
 
-AVPU consciousness-level (Level of Consciousness) inference thresholds (Issue #637).
-
 ``clinosim/modules/observation/avpu.py::avpu_from_state`` infers a discrete
 AVPU consciousness level (Alert / Verbal / Pain / Unresponsive) from
 the ``consciousness_impairment`` state axis first (Issue #2058), then
@@ -21,6 +19,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.random`` /
 ``rng.choice`` consume identical bytes whether their arguments come
 from literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

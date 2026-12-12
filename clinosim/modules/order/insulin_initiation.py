@@ -3,13 +3,13 @@ weight, rounded to whole units), shared by every place that starts basal insulin
 regimen, such as the discharge prescription of a diabetic ketoacidosis stay. It is deterministic
 and sets the insulin dose.
 
-The starting basal-insulin dose of an insulin-naive patient (Issues #3462, #3450).
-
 One rule (``reference_data/insulin_initiation.yaml``: units per kg of body
 weight, rounded to whole units) shared by every place that starts basal insulin
 without a home regimen to continue: the discharge prescription of a DKA stay
 and, later, the inpatient conversion to subcutaneous insulin. Deterministic;
 draws nothing.
+
+See Issue #3462, #3450.
 """
 
 from __future__ import annotations

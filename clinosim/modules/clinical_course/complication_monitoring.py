@@ -2,8 +2,6 @@
 disseminated intravascular coagulation) are drawn, and when the complication is recorded as
 resolved. It adds the follow-up lab results of a complication to the generated stay.
 
-When a complication's monitoring labs are drawn, and when it is recorded resolved (Issue #4175).
-
 A complication entry of a disease protocol may name the labs that follow its
 course (``monitoring_labs``, e.g. the DIC panel of disseminated intravascular
 coagulation). They are drawn with the morning labs from the day after the onset
@@ -28,6 +26,8 @@ complication with only a one-time ``state_impact`` has no recorded end, so its
 monitoring labs are drawn to discharge.
 
 RNG-free.
+
+See Issue #4175.
 """
 
 from __future__ import annotations

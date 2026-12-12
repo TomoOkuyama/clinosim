@@ -1,12 +1,12 @@
 """Looks up the display label (English and Japanese) of a complication, used by the narrative
 documents and the order text. It sets the wording of complications in the generated output.
 
-Display labels of complication tokens (Issue #3992).
-
 The label of a complication token (``locale/shared/narrative_complications.yaml``,
 English and Japanese) is read by the narrative documents and by the order text
 the simulator writes; ``clinical_course`` owns the complication vocabulary, so
 the one lookup lives here. It reads only ``clinosim.locale``.
+
+See Issue #3992.
 """
 
 from __future__ import annotations

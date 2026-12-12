@@ -3,13 +3,13 @@ codes) for the FHIR builders. It has no assignment logic: the values are set on 
 during activation from the demographics locale files. It sets the codes of the social-history
 Observations.
 
-SDOH reference data loader (AD-55 Base, data-only module variant).
-
 No assignment / generation logic — smoking_status and alcohol_use are
 demographics-driven attributes set on PatientProfile during activation
 (see patient/activator.py + locale/{us,jp}/demographics.yaml). This
 module only provides the enum→SNOMED + LOINC reference data needed by
 FHIR builders.
+
+See AD-55.
 """
 
 from __future__ import annotations

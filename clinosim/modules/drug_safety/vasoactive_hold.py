@@ -3,9 +3,6 @@ data names the drugs whose infusion starts the hold and the drugs whose doses ar
 stay's infusion intervals and judges one dose against them, drawing no random number. It sets held
 doses in generated stays.
 
-The vasopressor / inotrope dose hold: "may this dose be given while a
-vasoactive infusion runs" (Issues #3233, #4209).
-
 ``reference_data/vasoactive_hold.yaml`` names the ``trigger_classes`` (the
 drugs whose continuous infusion starts the hold) and the ``held_classes`` (the
 drugs whose scheduled doses are held while one runs). :func:`vasoactive_infusions`
@@ -13,6 +10,8 @@ lists the ``(start, end)`` of a stay's infusions, and :func:`vasoactive_hold_rea
 judges one dose against them; ``mar_holds.MarHolds`` is handed both.
 :func:`is_vasoactive_infusion` is also read by the simulator's vasoactive
 weaning. No function draws a random number.
+
+See Issue #3233, #4209.
 """
 
 from __future__ import annotations

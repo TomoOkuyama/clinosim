@@ -3,8 +3,6 @@ antithrombotic therapy or no acid suppression: they are read from the results an
 already present when a complication is drawn. It changes the complication risk of individual
 inpatients in the generated data.
 
-Complication risk factors the stay's own record decides (Issue #4555).
-
 Disease protocols name risk factors such as ``Plt_below_50``, ``triple_therapy`` or ``no_ppi``. The
 names of ``reference_data/stay_risk_factors.yaml`` are read from what the stay already holds when a
 complication is drawn: the results resulted so far (:attr:`ComplicationContext.lab_results`, read by
@@ -18,6 +16,8 @@ disease and complication (the stay-evaluated names and the history names of ``ar
 Issue #4676); :func:`expected_risk_multiplier` reads it and ``engine.evaluate_complications``
 divides the probability of a draw by it, so the rate of the complication in the cohort stays the authored one.
 All of it draws nothing.
+
+See Issue #4555.
 """
 
 from __future__ import annotations

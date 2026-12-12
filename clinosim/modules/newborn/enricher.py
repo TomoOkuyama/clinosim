@@ -3,8 +3,6 @@ prophylaxis (oral in Japan, injection in the US), US erythromycin eye prophylaxi
 Apgar scores, the hearing and metabolic screening procedures and the bilirubin, heart-defect and
 metabolic-screen workflow data. It adds these events to newborn records.
 
-POST_ENCOUNTER enricher for newborn birth-admission workup (#1252).
-
 Runs after every simulated encounter, gates on the newborn-birth record
 (perinatal.py stamps ``condition_event.condition_type = "newborn_birth"``
 on the baby-side CIF record) and appends the clinical events this
@@ -17,6 +15,8 @@ bilirubin / CCHD SpO2 / metabolic-screen workflow data under
 Enricher order (see `clinosim/simulator/enrichers.py`): 92 — placed
 before `document` (95) so any downstream document narrative that
 references Vitamin K administration has the MAR entry in hand.
+
+See Issue #1252.
 """
 
 from __future__ import annotations

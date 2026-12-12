@@ -3,8 +3,6 @@ modifiers (age thresholds, obesity, smoking, comorbidity count, patient code gro
 how each name is evaluated. It decides which patients get a more severe or different course in the
 generated data.
 
-Vocabularies of the severity-modifier and archetype-modifier conditions of disease YAMLs (Issue #4489).
-
 ``severity.modifiers[].condition`` and ``archetype_modifiers[].condition`` are
 named-predicate registries (``predicates.py``), like the complication risk
 factors (``complication_risk_conditions.py``):
@@ -35,6 +33,8 @@ False; any other name is unknown and the disease-protocol loader rejects it
 naming the file and the key path. ``clinosim.modules.disease.severity`` evaluates the severity modifiers
 through this module (dependency direction disease -> clinical_course), so the
 vocabulary does not import the disease module.
+
+See Issue #4489.
 """
 
 from __future__ import annotations

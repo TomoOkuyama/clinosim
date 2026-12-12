@@ -2,8 +2,6 @@
 probability, the timing distribution after admission and the duration bounds. They set when and how
 long bedside procedures occur in generated stays.
 
-Bedside / routine inpatient procedure thresholds (Issue #637).
-
 ``generate_bedside_procedures`` in ``clinosim/modules/procedure/engine.py``
 fires each rule-matched procedure with a base probability that is scaled
 by disease severity, then samples a post-admission time offset and
@@ -16,6 +14,8 @@ constants MUST NOT change any RNG-consuming call. ``rng.exponential`` /
 ``rng.normal`` / ``rng.random`` all consume identical bytes whether the
 mean/sd/probability arguments come from literals or module-scope
 constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

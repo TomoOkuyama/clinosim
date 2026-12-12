@@ -2,8 +2,6 @@
 demographics, naming or address locale files omit the key. They set household and address values of
 the generated population in those cases.
 
-Household-composition and address defaults (Issue #637).
-
 Completes the ``clinosim/modules/population/engine.py`` extraction
 for the demographic sampling defaults (_population_thresholds.py) and the
 monthly-event and healthcare-calendar workflow thresholds
@@ -19,6 +17,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.random`` /
 ``rng.choice`` / ``rng.integers`` consume identical bytes whether the
 arguments come from literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

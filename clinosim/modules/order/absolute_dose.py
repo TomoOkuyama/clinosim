@@ -3,8 +3,6 @@ per-kilogram dose times weight, or the per-square-metre dose times body surface 
 formula), capped by a written maximum, or the Calvert dose for a target area under the curve
 (carboplatin). A rate is not a dose. It sets the dose amounts on generated administrations.
 
-The absolute amount given for a weight- or BSA-based dose (Issue #2750).
-
 An order may be prescribed per kilogram ("20 mg/kg") or per square metre of
 body surface area ("400 mg/m2"); the administration records what was given,
 an absolute amount: the per-kg dose x weight, or the per-m2 dose x body
@@ -13,6 +11,8 @@ surface area (Mosteller: sqrt(height_cm x weight_kg / 3600)). A rate
 A maximum written with the dose ("0.9 mg/kg IV (max 90mg)") caps the amount
 (Issue #2991). A target area under the curve ("AUC5", carboplatin) is given as
 the Calvert dose in mg for the patient's estimated GFR (Issue #4292).
+
+See Issue #2750.
 """
 
 from __future__ import annotations

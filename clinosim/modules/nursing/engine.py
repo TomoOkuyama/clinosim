@@ -1,7 +1,7 @@
 """Nursing engine: loads and validates the nursing assessment data and assigns the primary nurse of an
 encounter. It sets the nurse and the nursing assessments of inpatient stays.
 
-Background: AD-64.
+The nursing, outpatient and emergency data density was added as a foundation in AD-64.
 
 Loader (validated by the ``NursingAssessment`` model) + primary_nurse assignment.
 POST_ENCOUNTER enricher entry: nursing_enricher.

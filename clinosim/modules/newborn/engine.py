@@ -4,8 +4,6 @@ prophylaxis, Apgar scores, hearing and metabolic screens, bilirubin and critical
 disease oxygen-saturation checks, and eye prophylaxis. It changes no record itself; the enricher
 appends the events.
 
-Newborn birth-admission clinical workup — pure event emission (#1252).
-
 Reads `reference_data/newborn_screening.yaml` for locale-specific
 protocol parameters and emits the clinical events every real neonatal
 chart carries during the birth admission: Vitamin K prophylaxis
@@ -18,6 +16,8 @@ records and appends the returned events.
 Trigger contract: only fires on records whose ``condition_event
 .condition_type == "newborn_birth"`` (set by simulator/perinatal.py at
 delivery encounter construction). Any other record is a no-op.
+
+See Issue #1252.
 """
 
 from __future__ import annotations

@@ -1,7 +1,8 @@
 """Orders the empirical antibiotic of an infectious complication at its onset. It adds the antibiotic
 order to the generated stay.
 
-Background: Issue #3543; Issue #4182.
+An infectious complication used to get no antibiotic (Issue #3543); the order is now a registered
+handler (Issue #4182).
 """
 
 from __future__ import annotations

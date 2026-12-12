@@ -2,8 +2,6 @@
 length-of-stay ceiling. The daily loop releases a patient early only when no reason blocks release.
 It sets the length of stay of inpatients in the generated data.
 
-The inpatient discharge criteria: a list of named criteria (Issue #4142, AD-72).
-
 Every hospital day of an inpatient stay ends with the discharge decision of the
 day loop (``simulator/daily_loop.py``): release the patient early, keep the
 patient one more day at the stay ceiling, or stop at the ceiling. The reasons
@@ -28,6 +26,8 @@ the cap decided the extension.
 A new criterion is a function pair in its owner module and one entry here (plus
 a field of ``DischargeInputs`` and its value in the loop when the criterion
 needs a value the loop does not pass yet).
+
+See Issue #4142, AD-72.
 """
 
 from __future__ import annotations

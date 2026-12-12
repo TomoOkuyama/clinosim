@@ -2,12 +2,12 @@
 country for oral take-home and emergency department drugs, for example Japanese ibuprofen at 200 mg
 three times daily. It sets the doses of those prescriptions.
 
-Per-country label dose limits of oral take-home and ED drugs (Issue #3012).
-
 Protocol YAMLs write one regimen for every country ("Ibuprofen 600mg" three
 times daily). Where a country's package insert allows less — Japanese
 ibuprofen (ブルフェン) is 200 mg three times daily, 600 mg/day — the written
 regimen is brought within that label (``label_dose_limits.yaml``).
+
+See Issue #3012.
 """
 
 from __future__ import annotations

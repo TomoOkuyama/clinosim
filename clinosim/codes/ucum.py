@@ -1,7 +1,7 @@
 """Converts clinical unit spellings to UCUM unit codes and builds FHIR Quantity values with them. It
 decides the unit code written on every numeric measurement in the generated FHIR output.
 
-Background: Issue #2265.
+UCUM codes are resolved through the code registry instead of inside each emitter (Issue #2265).
 
 :func:`ucum_code` maps a clinical unit spelling to its UCUM code and
 :func:`ucum_quantity` builds a FHIR ``Quantity``; emitters use these for every

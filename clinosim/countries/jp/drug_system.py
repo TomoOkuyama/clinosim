@@ -1,7 +1,7 @@
 """Tells which Japanese drug code system (YJ, HOT7, HOT9 or HOT13) a drug code belongs to from the
 shape of the code. It sets the code system URL on Japanese medication codes.
 
-Background: Issue #3144.
+Country algorithms are registered by name and selected by the country profile (Issue #3144).
 """
 
 from __future__ import annotations

@@ -2,9 +2,6 @@
 confirmed diagnosis and the other scalars used while the candidate probability distribution is
 updated. They decide which diagnoses the generated encounters record and when.
 
-Diagnostic-reasoning thresholds for the Bayesian differential engine
-(Issue #637).
-
 The differential-diagnosis engine in ``engine.py`` uses three families
 of scalar thresholds when maintaining and progressing a candidate
 probability distribution. This module lifts them out of the inline
@@ -38,6 +35,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any Bayesian update. Every ``candidate
 .probability *= lr`` and ``candidate.probability > 0.5`` retains
 its exact arithmetic; no RNG is involved in this module.
+
+See Issue #637.
 """
 
 from __future__ import annotations

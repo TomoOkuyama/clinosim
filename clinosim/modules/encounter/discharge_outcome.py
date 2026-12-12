@@ -3,14 +3,14 @@ from the condition and so on), as the Japanese DPC discharge outcome records it.
 the clinical course, not the destination, and is derived from the discharge record by ordered
 rules. It sets the discharge outcome of generated stays.
 
-Discharge outcome of a finished inpatient stay (Issue #3150).
-
 The DPC 退院時転帰 a Japanese hospital records: improved, unchanged,
 worsened, death from the condition, ... — a fact of the clinical course, not
 the destination. Derived from what the CIF records at discharge (death,
 destination, course archetype, admission diagnosis) by the ordered rules of
 ``locale/shared/discharge_outcomes.yaml``; each country codes it through its
 ``code_mapping_discharge_disposition.yaml``.
+
+See Issue #3150.
 """
 
 from __future__ import annotations

@@ -2,8 +2,6 @@
 marker order exists, but the original medication order stayed in the placed state until discharge,
 so the FHIR MedicationRequest showed it as still active. It ends such orders in the generated data.
 
-Treatment-modification stop enricher (Issue #1346).
-
 Antibiotic stewardship & other treatment-modification archetypes in
 disease YAMLs declare ``treatment_modifications.day_N.stop: [DrugName]``
 blocks. ``simulator/daily_loop`` emits these as a stand-alone

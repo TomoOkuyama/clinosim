@@ -1,7 +1,7 @@
 """Constants of the pass that lets a renewed medication order supersede the previous one. They decide
 which earlier orders are ended in the generated data.
 
-Background: Issue #2983.
+The pass prevents duplicate and overlapping doses of the same drug (Issue #2983).
 """
 
 from __future__ import annotations

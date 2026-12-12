@@ -2,7 +2,8 @@
 kind; this module returns the content without it and the metadata separately, so every layer reads
 data files the same way. It changes no generated data.
 
-Background: Issue #2465.
+Every data file carries a metadata block with its kind and source, which this reader validates
+(Issue #2465).
 
 Every data file starts with a ``metadata`` block naming its ``kind``. The
 block describes the file; it is not one of its sections, so

@@ -3,8 +3,6 @@ drawn, the protocol's reversal entries are ordered as one-time doses (prothrombi
 concentrate dosed by the INR band, andexanet alfa as a bolus plus infusion, vitamin K or
 idarucizumab). It adds these orders to generated bleeding stays.
 
-Reversal of a home anticoagulant held at a bleed admission (Issue #4306).
-
 A disease protocol that authors ``drugs.anticoagulant_reversal`` (per country,
 the hemorrhagic stroke protocol) reverses the home anticoagulants it holds at
 admission. Once the admission day's results are drawn, the protocol entries
@@ -16,6 +14,8 @@ the pre-treatment PT-INR band, up to 100 kg (KCENTRA Table 1, the
 two-hour infusion; every other entry (vitamin K, idarucizumab) at the dose the
 protocol writes. The orders go through the stay's drug-safety gate like any
 order the day loop places. Pure function of its inputs; draws nothing.
+
+See Issue #4306.
 """
 
 from __future__ import annotations

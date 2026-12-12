@@ -2,7 +2,7 @@
 service requests in the CIF (the simulator's internal record) reach the FHIR output without being
 dropped, and guards the canonical constants. It does not change generated data.
 
-Background: AD-60.
+It is one of the audit plug-ins of the clinosim audit framework (AD-60).
 
 AD-60 plug-in #4 (after hai, antibiotic, order_service_request).
 

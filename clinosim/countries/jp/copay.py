@@ -2,7 +2,7 @@
 date (school entry, 70, 75) and, from 70, by income quantile. It affects the co-payment shown on
 Japanese coverage and claim data.
 
-Background: Issue #3016; Issue #3194.
+The co-payment share is set by age and income instead of a fixed value (Issues #3016, #3194).
 
 By age on the coverage date (school entry, 70, 75) and, from 70, by a
 per-person income quantile; the rates are identity.yaml ``copay``. Without a

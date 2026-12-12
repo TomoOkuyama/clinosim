@@ -2,7 +2,8 @@
 replacing each known name inside the string, then by translating dosage, route and frequency terms.
 It affects the wording of medication and order text in the generated output.
 
-Background: Issue #2367.
+The translator was moved out of the FHIR layer and split by kind of name so the order, narrative
+and FHIR layers share it (Issue #2367).
 
 Translates a free-text medication / order string into the target language:
 an exact lookup in the merged display dictionary (drug catalog names plus

@@ -3,8 +3,6 @@
 range applies to a child of a given age; no result means the caller keeps the adult range. It sets
 reference ranges and abnormal flags in the output.
 
-Pediatric vital-sign ranges and lab reference intervals (Issue #2872).
-
 ``reference_data/pediatric_reference_ranges.yaml`` holds age-banded normal
 ranges for children: vital signs by age in completed months (Fleming et al.
 2011 centiles, PALS 2020 blood pressure), labs by age in completed years
@@ -18,6 +16,8 @@ interpretation), :func:`clinosim.modules.observation.engine.determine_flag`
 (CIF lab flag), the physiology lab derivation (a child's true value), the
 physiology vital-sign derivation (a child's respiratory-rate ceiling,
 Issue #2926) and the patient activator (a child's baseline vitals).
+
+See Issue #2872.
 """
 
 from __future__ import annotations

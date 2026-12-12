@@ -1,7 +1,8 @@
 """Secures the airway (intubation) at the onset of a complication that requires it. It adds the airway
 procedure and ventilator support to the generated stay.
 
-Background: Issue #3639; Issue #4183.
+A complication that requires intubation used to be ignored (Issue #3639); the action is now a
+registered handler (Issue #4183).
 """
 
 from __future__ import annotations

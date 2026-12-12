@@ -2,13 +2,13 @@
 shared by the FHIR Coverage builder and the country plug-ins, reading the age gates and rates from
 the identity locale configuration. It sets the co-payment on generated coverage data.
 
-Copay helpers of the resident identity (Issue #3194, made public by Issue #4009).
-
 The identity locale config (``identity.yaml``) holds the age gates and the
 copay rates. This module is the public home of the age helpers and of the
 category-rate copay rule that the FHIR Coverage builder and the country
 plug-ins (``clinosim/countries/jp/copay.py``) share; they read the config
 through ``clinosim.locale.loader.load_identity_config``.
+
+See Issue #3194, #4009.
 """
 
 from __future__ import annotations

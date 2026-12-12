@@ -2,9 +2,6 @@
 key to its text per language. It finds the entry of a key, picks the requested language and falls
 back to English, which sets the language of labels in the generated output.
 
-LocalizedTable — the base class of display and translation tables
-(code-mapping spec §2.3, Issue #2471).
-
 A table is one section of a ``locale/shared`` YAML: ``{key: {lang: text}}``.
 The base class owns the operations every table shares — finding a key's
 entry, choosing its language (requested, then English) and falling back.
@@ -17,6 +14,8 @@ single place a file is parsed and the public entry points
 (``vocab_display``, ``imaging_exam_table_display``, ``prompt_label``,
 ``narrative_label``) delegate here. ``localized_tables()`` lists every table so
 tests can iterate them.
+
+See Issue #2471.
 """
 
 from __future__ import annotations

@@ -3,8 +3,6 @@ have a chronic baseline (renal function, anemia, sodium), for example a creatini
 home value, and the person's next encounter starts from the chronic baseline plus that offset,
 decayed over the days since discharge. It sets the lab values of later encounters.
 
-The discharge state carried into later encounters (Issue #4544).
-
 A stay ends with acute offsets on the axes with a chronic baseline
 (``CHRONIC_BASELINE_AXES``: renal function, anemia, sodium): a creatinine
 still above the home value, a hemoglobin still below it. The next encounter
@@ -26,6 +24,8 @@ Rules (physiology SPEC "Discharge state carried into later encounters"):
   readmissions do not stack beyond the worst single stay.
 
 Draws nothing; reads only the person's own discharge states.
+
+See Issue #4544.
 """
 
 from __future__ import annotations

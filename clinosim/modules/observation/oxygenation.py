@@ -2,8 +2,6 @@
 88 percent escalates to a higher-flow device. They set when oxygen therapy is ordered in the
 generated stay.
 
-SpO2 hypoxemia thresholds for oxygen therapy triggers (Issue #561).
-
 Clinical citations:
 
 - ``SPO2_HYPOXEMIA_TRIGGER`` (92%) — standard ward-level oxygen-therapy
@@ -17,6 +15,8 @@ Clinical citations:
 
 Both values would otherwise be bare literals inside
 ``clinosim/simulator/vitals_pipeline.py``.
+
+See Issue #561.
 """
 
 from __future__ import annotations

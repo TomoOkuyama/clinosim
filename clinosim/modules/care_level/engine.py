@@ -1,7 +1,8 @@
 """Assigns the Japanese long-term-care need level (youkaigo-do) to a person, with a seeded random
 draw. It sets the care level on Japanese patient records.
 
-Background: AD-55.
+It belongs to the enrichers that are always on because the data they add is near-essential: without
+it a record would be clinically inconsistent (AD-55).
 """
 
 from __future__ import annotations

@@ -3,8 +3,6 @@ to its drug (systolic blood pressure below a limit, heart rate below a limit), j
 vital signs before the dose, or while a permissive-hypertension window holds an antihypertensive.
 It sets held doses in the generated medication record and draws no random number.
 
-The vital-sign dose holds of the inpatient MAR (Issues #2296, #3233, #3557, #4207).
-
 A scheduled dose is held when a vital-sign hold parameter of the
 ``hold_conditions`` of ``chronic_medications.yaml`` applies to its drug (SBP
 below, HR below), judged on the latest vital signs recorded before the dose
@@ -12,6 +10,8 @@ below, HR below), judged on the latest vital signs recorded before the dose
 antihypertensive (``order.permissive_hypertension``). Both inpatient loops call
 :func:`apply_vital_holds` once the day's vital signs are recorded. No function
 draws a random number.
+
+See Issue #2296, #3233, #3557, #4207.
 """
 
 from __future__ import annotations

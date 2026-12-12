@@ -2,8 +2,6 @@
 name or LOINC code of a procedure to the registry display and then falling back to the imaging-exam
 table. It sets exam names in the FHIR and narrative output.
 
-Imaging exam display names, used by FHIR and narrative (Issues #2268, #3399).
-
 A structured imaging order stores the English LOINC long name of its procedure
 as its display name, so the exam display first maps an English LOINC long name
 (or an imaging LOINC code) of a ``body_sites.yaml`` procedure to the registry
@@ -11,6 +9,8 @@ display in the target language, then falls back to the imaging-exam table of
 ``locale`` (``narrative_imaging.yaml``). The index lives here because
 ``body_sites.yaml`` is this module's reference data; the foundation package
 ``locale`` reads no module's data (Issue #4139).
+
+See Issue #2268, #3399.
 """
 
 from __future__ import annotations

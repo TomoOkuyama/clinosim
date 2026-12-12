@@ -2,8 +2,6 @@
 JSON round trip) through one function, parse_iso_datetime. Writing FHIR date-times with the country
 time zone is done in the FHIR output package. It changes no generated data.
 
-Canonical parsing of CIF timestamps (Issue #2841).
-
 CIF timestamps reach their readers either as ``datetime`` objects (in-memory
 dataclasses) or as ISO 8601 strings (after the structural-CIF JSON round
 trip). :func:`parse_iso_datetime` is the one reader for both shapes; do not
@@ -11,6 +9,8 @@ write a local ``_parse_dt`` helper.
 
 The writing side (FHIR ``dateTime`` / ``instant`` strings with the country
 time zone) lives in ``clinosim/modules/output/fhir_r4/lib/fhir_time.py``.
+
+See Issue #2841.
 """
 
 from __future__ import annotations

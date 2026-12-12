@@ -2,7 +2,7 @@
 disposition and priority) so the code does not repeat bare string literals. The values appear in
 the Encounter records of the generated FHIR output.
 
-Background: Issue #562.
+These codes were bare string literals across the simulator and the FHIR output (Issue #562).
 
 Extracts three small vocabularies previously threaded through the simulator
 and FHIR emit paths as bare string literals:

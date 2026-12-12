@@ -3,8 +3,6 @@ id so the value is the same in every encounter. Only people eligible for long-te
 (age 40 and over, and from 40 to 64 only with a qualifying disease) get a level. It sets the care
 level on Japanese patient records.
 
-JP 要介護度 enricher (AD-55 Base, AD-56 post_records, JP only).
-
 Seeded by person_id so the value is stable across encounters and the main
 simulation stream is untouched (AD-16).
 
@@ -13,6 +11,8 @@ age 40, and only 相当疾病 patients qualify in the 40-64 band (第2号被保�
 The gate runs after ``assign_care_level`` so the per-patient sub-RNG advances
 identically whether or not the patient is eligible — code drops to empty
 for the ineligible cohort without cascading to any other patient's RNG.
+
+See AD-55, AD-56.
 """
 
 from __future__ import annotations

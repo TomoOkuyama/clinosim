@@ -2,8 +2,6 @@
 nursing pipeline and the anuria floor that guards the urine-output sampling. They set the daily
 intake and output volumes in the generated data.
 
-Daily intake / output balance thresholds (Issue #561).
-
 These values would otherwise be bare literals inside
 ``_generate_daily_io`` (``clinosim/simulator/vitals_pipeline.py``). They
 describe the three IV-fluid regimens the nursing pipeline models plus the
@@ -38,6 +36,8 @@ Clinical citations:
   progression (mild IV trigger → moderate BUN rise → severe hypernatremia)
   and are intentionally distinct — see the physiology-side module
   docstring for citations.
+
+See Issue #561.
 """
 
 from __future__ import annotations

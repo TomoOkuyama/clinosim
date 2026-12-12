@@ -1,10 +1,10 @@
 """Cancels the medications that are contraindicated when an acute kidney injury develops as a
 complication. It marks the affected medication orders as cancelled in the generated stay.
 
-Contraindicated medications cancelled when an acute kidney injury develops as a complication (Issue #4183).
-
 The complication name and the drug are literals here until a behavior-changing issue declares
 them in YAML (AD-72 point 4). The orders are set to ``CANCELLED``, not stopped with a stop marker.
+
+See Issue #4183.
 """
 
 from __future__ import annotations

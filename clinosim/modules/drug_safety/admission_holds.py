@@ -3,8 +3,6 @@ at an outpatient visit that re-evaluates the hold, using the drug label's limit 
 the patient's eGFR (estimated kidney filtration rate) or creatinine clearance. It sets which home
 medications are held or continued in generated stays.
 
-The renal holds of the renal drug list (Issues #2296, #3641, #4207, #4394, #4548).
-
 ``reference_data/renal_medication_rules.yaml`` lists each renally relevant
 drug (each has a label rule below) and names the reason
 logged for a drug held at admission; the same list is the discharge
@@ -15,6 +13,8 @@ and at the outpatient visit that re-evaluates a renal hold is
 with the patient's eGFR or creatinine clearance at the decision as the label
 states it (Issue #4548: never a CKD diagnosis code or the unitless renal
 state), else no hold. No function draws a random number.
+
+See Issue #2296, #3641, #4207, #4394.
 """
 
 from __future__ import annotations

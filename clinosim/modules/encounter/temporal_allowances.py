@@ -2,8 +2,6 @@
 late-reported result) with a bound in hours and a reason; a class not listed gets no allowance. The
 record invariant tests use it. It changes no generated data.
 
-Timed item classes that may follow the end of their encounter (Issue #3983).
-
 The record invariants (``tests/invariants/``) check that every timed CIF item
 of an encounter lies in the encounter's window. ``reference_data/rules/
 temporal_allowances.yaml`` names the item classes that may follow the end of
@@ -11,6 +9,8 @@ the encounter, each with a bound in hours and its reason; a class that is not
 listed gets no allowance. The file is in a subdirectory because every
 ``*.yaml`` directly in ``reference_data/`` is loaded as an encounter condition
 (``protocol.load_all_encounter_conditions``).
+
+See Issue #3983.
 """
 
 from __future__ import annotations

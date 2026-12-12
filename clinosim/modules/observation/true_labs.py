@@ -3,8 +3,6 @@ enricher, and reports a resulted eGFR (estimated kidney filtration rate) as the 
 applied to the creatinine measured with it. It draws no random number and sets the lab values of
 the generated data.
 
-True lab values of a patient and the eGFR reported with a creatinine (Issues #2521, #3019, #4143).
-
 The one place every encounter kind (inpatient daily loop, ED, outpatient,
 unknown condition) and the medication-monitoring enricher take a patient's
 true lab values from (``patient_true_labs``), and the one rule that reports a
@@ -14,6 +12,8 @@ resulted eGFR as the country's equation on the creatinine measured with it
 
 Neither function draws a random number; the fired counters
 (``clinosim.fired_counters``) they add draw from no random stream.
+
+See Issue #2521, #3019.
 """
 
 from __future__ import annotations

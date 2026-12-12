@@ -2,8 +2,6 @@
 care-seeking threshold), used when the demographics YAML lacks an entry or a cut-off cannot be set
 per locale. They set the physiology and lifestyle of the generated population.
 
-Population-sampling defaults and fallback thresholds (Issue #637).
-
 The population engine in ``clinosim/modules/population/engine.py``
 samples each synthetic person's physiology (BMI, height), lifestyle
 (smoking, alcohol), and healthcare-access parameters (care-seeking
@@ -17,6 +15,8 @@ constants MUST NOT change any RNG-consuming call. Every fallback here
 is invoked through the exact same ``rng.normal`` / ``rng.choice`` /
 ``rng.random`` code path with identical arguments, so the constant
 substitution is bit-identical at the pinned seed.
+
+See Issue #637.
 """
 
 from __future__ import annotations

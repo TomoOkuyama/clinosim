@@ -2,8 +2,6 @@
 outpatient encounter of each record (else the first encounter), skipping a lab drawn within its
 minimum interval. It adds lab orders and results to the generated output.
 
-POST_RECORDS enricher: inject chronic-med → monitoring labs (Issue #757).
-
 For each patient record, look up every drug the patient took when the
 record's encounter began (``medication_timeline.medications_of_record``,
 Issue #4577) against ``medication_monitoring.yaml`` and inject the standard-of-care
@@ -30,6 +28,8 @@ Dedup:
   OrderResult for that analyte. Disease-YAML flows that legitimately
   order INR (sepsis, PE, GI bleed) are respected; only the medication-
   driven gap is filled.
+
+See Issue #757.
 """
 
 from __future__ import annotations

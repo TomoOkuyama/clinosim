@@ -4,9 +4,6 @@ potassium or total CO2 meets the indication, kidney function has not recovered a
 already held a set number of days earlier. A session lowers potassium and urea and wears off daily.
 It adds dialysis sessions to generated stays and draws no random number.
 
-Renal replacement therapy for AKI whose hyperkalemia or severe metabolic
-acidosis persists (Issue #3830).
-
 A session of intermittent hemodialysis is due on a hospital day when the day's
 potassium or total CO2 meets the indication, the kidney function has not
 recovered and the indication already held ``medical_response_days`` earlier (the
@@ -18,6 +15,8 @@ and the effect wears off daily (``decay_dialysis_clearance``). Values live in
 ``renal_replacement_step`` is the inpatient day's renal replacement response
 after the day's results (Issue #4140): the daily loop calls it and applies the
 returned indication day, session day and procedure to the stay.
+
+See Issue #3830.
 """
 
 from __future__ import annotations

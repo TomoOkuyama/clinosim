@@ -3,8 +3,6 @@
 the running insulin, saline and potassium infusions stop after an overlap period. It sets when
 these orders end in the generated stay and draws no random number.
 
-Ending the intravenous treatment of diabetic ketoacidosis (Issue #3450).
-
 At the start of a hospital day, once the resulted labs meet the resolution
 criteria of ``reference_data/ketoacidosis_resolution.yaml`` (or the insulin
 infusion reached its day cap), the stay switches to subcutaneous basal insulin
@@ -12,6 +10,8 @@ infusion reached its day cap), the stay switches to subcutaneous basal insulin
 potassium orders end ``overlap_hours`` later (``stop_ketoacidosis_infusions``):
 status STOPPED and ``end_datetime`` set, so the MAR gives no dose of them from
 then on. Everything here is RNG-free.
+
+See Issue #3450.
 """
 
 from __future__ import annotations

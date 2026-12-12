@@ -2,8 +2,6 @@
 of STAT one-time doses: random draws that decide timing, refusal and similar. They set the
 administration times in the generated data.
 
-Medication-Administration Record (MAR) generation thresholds (Issue #637).
-
 Lifts the scalars of
 :func:`clinosim.modules.order.mar.generate_mar` and its
 STAT ad-hoc dose pre-scheduling per policy §5.
@@ -11,6 +9,8 @@ STAT ad-hoc dose pre-scheduling per policy §5.
 Every scalar here fires deterministically off the master RNG
 (``rng.integers``, ``rng.random``, ``rng.normal``), so byte-identity
 of golden cohorts is the required acceptance for the extraction.
+
+See Issue #637.
 """
 
 from __future__ import annotations

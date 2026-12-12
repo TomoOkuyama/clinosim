@@ -3,8 +3,6 @@ per-patient fallback baselines, physiological clamp bounds and disease-status mo
 interpretation cut-offs (specific health checkup guidance values) are in the locale reference range
 file. They set the checkup values in the generated data.
 
-Japanese health-checkup (法定健診) value-derivation + interpretation thresholds (Issue #637).
-
 Extracts the scalars of
 ``clinosim/modules/health_checkup/engine.py`` per policy §5:
 
@@ -18,6 +16,8 @@ Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal`` /
 ``np.clip`` produce identical results whether the arguments come from
 literals or module-scope constants.
+
+See Issue #637.
 """
 
 from __future__ import annotations

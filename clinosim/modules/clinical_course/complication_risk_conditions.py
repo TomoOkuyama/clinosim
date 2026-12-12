@@ -2,8 +2,6 @@
 thresholds, severity, sex, immobility days, lab comparisons and so on) and how each name is
 resolved. It decides which patients are at higher risk of a complication in the generated data.
 
-Vocabulary for disease-YAML ``complications[].risk_factors[].condition`` (Issues #2093, #4488).
-
 Every name is an entry of the named-predicate registry (``predicates.py``)
 that :func:`build_risk_factor_registry` builds and ``engine.RISK_FACTOR_PREDICATES``
 holds. A name resolves to the first step that knows it,
@@ -34,6 +32,8 @@ in this order:
 
 Any other name is unknown: the disease-protocol loader rejects it naming the
 file and the key path, so a typo can no longer silently disable a risk factor.
+
+See Issue #2093, #4488.
 """
 
 from __future__ import annotations

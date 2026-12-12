@@ -3,14 +3,14 @@ consciousness (AVPU scale) stays below Alert for days, and who is susceptible en
 delirium episode with onset, duration and resolution taken from the course. It adds delirium as a
 secondary diagnosis; no random draw is made.
 
-Delirium derived from a persistent reduced level of consciousness (Issue #3519).
-
 An inpatient whose recorded AVPU stays below Alert for days, and whose
 ``delirium_susceptibility`` is high enough, has a delirium episode: onset,
 duration and resolution come from the recorded course and the entry goes into
 ``complications_occurred`` (ICD-10-CM / ICD-10 F05 as a secondary diagnosis).
 The rule is ``reference_data/delirium_derivation.yaml``; nothing here draws
 from an RNG.
+
+See Issue #3519.
 """
 
 from __future__ import annotations

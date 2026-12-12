@@ -3,7 +3,7 @@ older) of the YAML tables that give age-dependent values, and reads the pediatri
 decides which age-specific value, such as a prevalence or a dose, a patient receives in the
 generated data.
 
-Background: Issue #2516.
+The helpers replace separate age-band parsers in several modules (Issue #2516).
 
 Data tables key age-dependent values by inclusive age bands: ``"18-49"``
 covers ages 18 to 49 and ``"85+"`` covers 85 and older. These helpers are
