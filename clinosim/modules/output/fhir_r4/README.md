@@ -162,6 +162,7 @@ clinosim/modules/output/fhir_r4/
   procedures/                        Procedure / Immunization / Device + DeviceUseStatement / nursing (survey Observation) / oxygen_therapy
   conditions/                        Condition / AllergyIntolerance / ClinicalImpression / HAI Condition / CodeStatus (custom Observation) / primary_ref
   documents/                         Composition / DocumentReference / DocumentReference (checkup / eCheckup) / imaging_report / referral_orgs / jp_clins/ (per-document JP-CLINS section builders)
+  provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime normalise / profile / specimen / strip / populate)
   reference_data/                    FHIR-layer yaml: clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py), evaluation-orders (labs/service_request.py)
 ```
@@ -198,6 +199,7 @@ clinosim/modules/output/fhir_r4/
 | Procedure | `procedures/procedures.py` (registry entry `_bb_procedures` in `lib/inline_bb.py`) |
 | Procedure (oxygen-therapy session) | `procedures/oxygen_therapy.py` |
 | Immunization | `procedures/immunization.py` |
+| Provenance (US only) | `provenance/builder.py` (`build_provenance_resources`, called by `_build_bundle` after the death and snapshot gates; not a `_bb_*` builder) |
 | Device + DeviceUseStatement | `procedures/device.py` |
 | Observation (nursing flowsheet) | `procedures/nursing.py` |
 | Condition (primary + secondary + chronic) | `conditions/conditions.py` |

@@ -104,7 +104,7 @@ for rt in Organization Endpoint Practitioner Location PractitionerRole \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
           Procedure DeviceUseStatement ClinicalImpression CareTeam \
-          DocumentReference Composition
+          DocumentReference Composition Provenance
 do
     [ -f "${SRC}/${rt}.ndjson" ] || continue
     echo "== Loading ${rt} =="
@@ -119,8 +119,8 @@ do
 done
 ```
 
-上のリストは FHIR writer が emit しうる 27 リソース型すべてを含み
-ます。コホートに loop が skip する型が無いことは `manifest.json` と
+上のリストは FHIR writer が emit しうる 28 リソース型すべてを含み
+ます (`Provenance` は US コホートのみ)。コホートに loop が skip する型が無いことは `manifest.json` と
 突き合わせて確認できます:
 
 ```bash
@@ -138,7 +138,7 @@ for rt in Organization Endpoint Practitioner Location PractitionerRole \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
           Procedure DeviceUseStatement ClinicalImpression CareTeam \
-          DocumentReference Composition
+          DocumentReference Composition Provenance
 do
     [ -f "${SRC}/${rt}.ndjson" ] || continue
     echo "== Loading ${rt} =="

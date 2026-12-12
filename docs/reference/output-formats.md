@@ -89,6 +89,7 @@ output/fhir_r4/
 ├── CareTeam.ndjson                  # 1 per encounter (attending physician + primary nurse)
 ├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
 ├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
+├── Provenance.ndjson                # US only (US Core 9.0.0 us-core-provenance): author, author role, author time and author organization of the clinical records; one per authoring act, targets by reference
 ├── Practitioner.ndjson              # Doctors, nurses, technicians
 ├── PractitionerRole.ndjson          # Specialty + organization + ward location
 ├── Organization.ndjson              # Hospital + departments + insurers (保険者, JP)

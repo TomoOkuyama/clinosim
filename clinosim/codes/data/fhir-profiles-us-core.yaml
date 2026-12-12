@@ -43,6 +43,10 @@ profiles:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization
   Encounter:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter
+  # Issue #4828: declared by the Provenance pass itself
+  # (`fhir_r4/provenance/`), which builds the resource complete.
+  Provenance:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-provenance
 
 # Condition category-dispatched profile URLs (Issue #1768 T8b-1).
 # Dispatch inspects `category.coding[].code`. A Condition without a

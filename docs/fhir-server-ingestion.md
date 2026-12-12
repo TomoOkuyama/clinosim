@@ -105,7 +105,7 @@ for rt in Organization Endpoint Practitioner Location PractitionerRole \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
           Procedure DeviceUseStatement ClinicalImpression CareTeam \
-          DocumentReference Composition
+          DocumentReference Composition Provenance
 do
     [ -f "${SRC}/${rt}.ndjson" ] || continue
     echo "== Loading ${rt} =="
@@ -120,7 +120,7 @@ do
 done
 ```
 
-The list above covers all 27 resource types the FHIR writer can emit.
+The list above covers all 28 resource types the FHIR writer can emit (`Provenance` only in a US cohort).
 To check that a cohort contains nothing the loop would skip, compare it
 with `manifest.json`:
 
@@ -139,7 +139,7 @@ for rt in Organization Endpoint Practitioner Location PractitionerRole \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
           Procedure DeviceUseStatement ClinicalImpression CareTeam \
-          DocumentReference Composition
+          DocumentReference Composition Provenance
 do
     [ -f "${SRC}/${rt}.ndjson" ] || continue
     echo "== Loading ${rt} =="

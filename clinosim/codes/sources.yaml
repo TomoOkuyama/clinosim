@@ -219,6 +219,7 @@ sources:
       - {file: hl7-observation-interpretation.yaml}
       - {file: hl7-organization-type.yaml}
       - {file: hl7-practitioner-role.yaml}
+      - {file: hl7-provenance-participant-type.yaml}
       - {file: hl7-referencerange-meaning.yaml}
       - {file: hl7-subscriber-relationship.yaml}
       - {file: hl7-v2-0131.yaml}

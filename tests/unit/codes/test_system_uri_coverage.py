@@ -34,6 +34,7 @@ EXPECTED_URIS = {
     "hl7-v2-0092": "http://terminology.hl7.org/CodeSystem/v2-0092",
     "hl7-service-type": "http://terminology.hl7.org/CodeSystem/service-type",
     "hl7-practitioner-role": "http://terminology.hl7.org/CodeSystem/practitioner-role",
+    "hl7-provenance-participant-type": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
     "hl7-discharge-disposition": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
     "hl7-diagnosis-role": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
     "hl7-allergyintolerance-verification": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
