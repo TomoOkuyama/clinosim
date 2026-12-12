@@ -3178,6 +3178,11 @@
 <td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_immunization_and_culture_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_immunization_culture_stable_id_4391.py</code></td>
 </tr>
 <tr>
+<td>Provenance は記録行為の安定したキーをハッシュする。同じ受診で同じ作成者が同じ時刻に書いた記録 (bundle が受診ごとに 1 回だけ出す型) は <code>{受診参照}|{リソース型}|{作成者}|{作成時刻}</code>、患者のすべての受診 bundle で再出力されるが出力は 1 回だけの記録は <code>{リソース型}|{id}</code>。並び順は使わないので、ほかの記録を足したり消したりしても Provenance の id は変わらない。作成時刻は対象がすでに持つ時刻で、乱数は引かない (Issue #4828)。</td>
+<td><code>fhir_r4/provenance/builder.py::build_provenance_resources</code></td>
+<td><code>tests/unit/output/test_us_core_provenance_4828.py::test_id_is_stable_when_another_item_is_added_or_removed</code></td>
+</tr>
+<tr>
 <td>パネルの ServiceRequest、CIF の処置の代替 id、慢性問題リストの Condition にも同じ規則が成り立つ (Issue #4392)。パネルの ServiceRequest は <code>{受診 id}-{パネルキー}-{所属オーダー id を並べ替えたもののハッシュ}</code> をハッシュする (<code>_order_to_sr_structural_key</code>。<code>build_panel_counter</code> が各パネルの所属オーダーを列挙する)。<code>procedure_id</code> のない CIF の処置は <code>{受診 id または患者 id}-{処置コード (なければ種別)}-{開始時刻 YYYYMMDDTHHMMSS}</code> をハッシュし、これらが同じ 2 件目以降には <code>-n{順位}</code> が付く (<code>procedure_structural_key</code>, <code>procedure_occurrences</code>)。リスト上の添字を使うのは、コードも開始時刻もない処置 (合成フィクスチャ) だけである。慢性問題リストの Condition は <code>chronic-{患者 id}-{ICD コード}</code> をハッシュし、同じコードの項目の間では <code>-n{順位}</code> が付く (<code>chronic_condition_key</code>, <code>chronic_condition_ids</code>)。それへの参照 (<code>Encounter.diagnosis</code>、<code>Procedure.reasonReference</code>、主診断の解決関数) はすべて <code>chronic_condition_ids</code> を通して id を読む。キーは <code>identifier</code> として残す。</td>
 <td><code>fhir_r4/labs/service_request.py::_order_to_sr_structural_key</code>, <code>fhir_r4/procedures/procedures.py::procedure_structural_key</code>, <code>fhir_r4/conditions/primary_ref.py::chronic_condition_ids</code></td>
 <td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_panel_procedure_and_problem_list_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_panel_procedure_problem_stable_id_4392.py</code></td>

@@ -3250,10 +3250,11 @@
 </span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>├── CareTeam.ndjson                  # 1 per encounter (attending physician + primary nurse)
 </span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
 </span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
-</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>├── Practitioner.ndjson              # Doctors, nurses, technicians
-</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>├── PractitionerRole.ndjson          # Specialty + organization + ward location
-</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>├── Organization.ndjson              # Hospital + departments + insurers (保険者, JP)
-</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>└── Location.ndjson                  # Wards + beds + operating rooms
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>├── Provenance.ndjson                # US only (US Core 9.0.0 us-core-provenance): author, author role, author time and author organization of the clinical records; one per authoring act, targets by reference
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>├── Practitioner.ndjson              # Doctors, nurses, technicians
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>├── PractitionerRole.ndjson          # Specialty + organization + ward location
+</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>├── Organization.ndjson              # Hospital + departments + insurers (保険者, JP)
+</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>└── Location.ndjson                  # Wards + beds + operating rooms
 </span></code></pre></div>
 <p>Each line = 1 FHIR resource. <code>Resource.id</code> is unique across all resource types. Reference integrity is maintained.</p>
 <p>Every export also writes <code>output/catalog/codes-used.ndjson</code> next to <code>fhir_r4/</code> (never inside it) — see <a href="#used-codes-catalog">Used-codes catalog</a> — and every simulation writes <code>output/summary/cohort-summary.json</code> — see <a href="#cohort-summary">Cohort summary</a>.</p>
