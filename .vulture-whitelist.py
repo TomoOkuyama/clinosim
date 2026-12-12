@@ -1196,3 +1196,18 @@ _.refresh_script  # terminology manifest model field (Issue #4813), read through
 _.required_files  # terminology manifest model field (Issue #4813), read through the validated model
 _.snapshots  # terminology manifest model field (Issue #4813), read through the validated model
 _.statements  # terminology manifest model field (Issue #4813), read through the validated model
+
+# US Core demographics model (clinosim/locale/loaders/demographics.py): the
+# output builders read these fields from the validated YAML as dict keys.
+declined_share  # unused variable
+non_straight_split  # unused variable
+transgender_share  # unused variable
+overall_non_straight_share  # unused variable
+nonbinary_share_of_transgender  # unused variable
+interpreter_codes  # unused variable
+home_language_weights  # unused variable
+race_slug  # unused variable
+enrolled_share  # unused variable
+individual_sex  # unused variable
+gender_identity  # unused variable
+tribal_affiliation  # unused variable
