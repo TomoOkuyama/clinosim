@@ -1,28 +1,35 @@
-# Timed item classes that may follow the end of their encounter (Issue #3983).
+# What it is: A table of how long after the end of a hospital or clinic visit a timed item (a lab
+#   result, a culture report, an imaging report) may still be dated. A result is often ready only after
+#   the patient has left, so a small delay is allowed for each kind of item; every other item must fall
+#   inside its visit.
+# Affects: Only the consistency checks that the record invariants run on generated patient records (rule
+#   window.after_end). It does not change any generated value: it tells the checks which late-dated
+#   items are acceptable.
+# Read by: clinosim/modules/encounter/temporal_allowances.py (load_temporal_allowances, model
+#   TemporalAllowanceTable); applied by the record invariants in tests/invariants/.
+# How to edit: Text edit only. Add an entry only with its reason. item_class is one of
+#   TIMED_ITEM_CLASSES in the loader, or document.<task_type>; encounter_types (optional) limits the
+#   entry to those visit types. One class may have several entries when their encounter_types do not
+#   overlap; an entry without encounter_types applies to every type and must stand alone. basis:
+#   modelling means the bound is this simulator's existing behaviour, named in reason; basis: source
+#   requires a source field naming the document and section the bound is taken from.
+# Units: hours for after_end_hours (the longest delay allowed after the end of the visit); the text of
+#   reason also quotes minutes and days where it describes the cause.
+# Source: modelling choice of this simulator (metadata.source: clinosim). Each entry has basis:
+#   modelling: the bound is the simulator's existing behaviour, named in its reason, and no clinical
+#   source was read for it; it is not a claim about how long such an item may follow a real visit.
+# Terms: Plain meanings are in docs/reference/glossary.md. In this file: encounter = one visit or stay
+#   (discharge or death ends it). Item class = a kind of timed record (lab_result, microbiology_report,
+#   imaging_report, newborn_screening_result, document.imaging_report). Culture = growing bacteria from
+#   a sample to identify them. Composition = the FHIR record of a clinical document. Nothing may follow
+#   a death, or the snapshot day of a visit still open when the data were cut, whatever this table says.
 #
-# Read by clinosim/modules/encounter/temporal_allowances.py
-# (`load_temporal_allowances`, model `TemporalAllowanceTable`) and applied by
-# the record invariants of tests/invariants/ (rule `window.after_end`): an item
-# of a listed class may be dated after the end of its encounter (discharge, or
-# death) by at most `after_end_hours`; every other class, and every item
-# before the start of its encounter, stays strict. Nothing may follow a death
-# or the snapshot day of an encounter still open at the snapshot, whatever the
-# table says.
-#
-# `item_class` is one of `TIMED_ITEM_CLASSES` (or `document.<task_type>`);
-# `encounter_types` (optional) limits the allowance to those encounter types.
-# One class may have several entries when their `encounter_types` are disjoint
-# (an entry without `encounter_types` applies to every type and stands alone).
-# `basis: modelling` states that the bound is this simulator's existing
-# behaviour, named in `reason`; no clinical source was read for it, and it is
-# not a claim about how long such an item may follow a real encounter.
-# `basis: source` requires `source` (the document and section the bound is
-# taken from). A class is added here only with its reason.
-#
-# This file is in a subdirectory of reference_data/ because every *.yaml
-# directly in reference_data/ is loaded as an encounter condition
-# (protocol.py `load_all_encounter_conditions`, simulator/enumerate.py,
-# modules/procedure/engine.py).
+# Notes:
+# Why the file sits in a subdirectory: every *.yaml directly in reference_data/ is loaded as an
+# encounter condition (load_all_encounter_conditions in protocol.py, the case enumeration in
+# simulator/enumerate.py and the procedure engine), so a table of another kind is kept in rules/.
+# The table was added for Issue #3983 (timed items dated after the end of their visit).
+
 metadata:
   kind: reference
   name: temporal_allowances

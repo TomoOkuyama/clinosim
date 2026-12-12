@@ -1,10 +1,37 @@
-# Opioid withdrawal — ED visit protocol (Issue #2154)
+# What it is: One kind of emergency-department (ED) visit: opioid withdrawal in a person with opioid use
+#   disorder, with anxiety, muscle aches, vomiting, diarrhea and a racing heart. The ED starts
+#   buprenorphine (a treatment drug), treats symptoms and links the patient to outpatient treatment.
+#   Only people with an opioid use diagnosis are drawn for it.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); D'Onofrio 2015 (JAMA) and the
+#   NHAMCS / NEDS visit shares, as named at the notes.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Withdrawal =
+#   the illness that follows stopping an opioid. F11.23 = ICD-10-CM opioid dependence with withdrawal.
+#   Buprenorphine = a medicine that treats opioid dependence. MOUD = medication for opioid use disorder.
+#   Sympathetic activation = racing heart, sweating and tremor. ESI = Emergency Severity Index (1 is
+#   most urgent). NHAMCS / NEDS = US national ED visit surveys. Triage level = urgency class 1 (most
+#   urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
+#
+# Notes:
 # Withdrawal in a patient with opioid use disorder (F11): anxiety, myalgia,
 # vomiting, diarrhea and sympathetic activation. The ED starts buprenorphine
 # (ED-initiated buprenorphine raises engagement in treatment at 30 days,
 # D'Onofrio 2015 JAMA), treats symptoms and links to outpatient MOUD.
 # Benchmark: opioid withdrawal ~0.1% of US ED visits (NHAMCS / NEDS opioid-
 # related visits); withdrawal is managed as an outpatient condition.
+# (Added for Issue #2154.)
 
 metadata:
   kind: protocol
@@ -107,6 +134,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.45

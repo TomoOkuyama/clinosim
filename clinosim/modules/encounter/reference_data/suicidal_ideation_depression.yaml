@@ -1,9 +1,37 @@
-# Suicidal ideation in a severe depressive episode — ED visit protocol (Issue #2124)
+# What it is: One kind of emergency-department (ED) visit: a person with a severe depressive episode and
+#   thoughts of suicide. The ED checks medical safety, assesses risk, keeps the patient under one-to-one
+#   observation and transfers them to a psychiatric facility (or, where the hospital has a psychiatric
+#   ward, admits the more severe cases there). Only people with a depressive diagnosis are drawn for it.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); years of age for min_age; 0 (none) to 1 (worst) for
+#   pain_level; mg, mL and similar units in drug names; every other probability and share is a fraction
+#   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); HCUP Statistical Brief #220,
+#   as named at the notes.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Suicidal
+#   ideation = thoughts of ending one's life. F32.2 = ICD-10 severe depressive episode without psychotic
+#   symptoms; F33 = recurrent depression. Medical clearance = checking that no physical illness or
+#   poisoning explains the state. 1:1 observation = one staff member watching the patient continuously.
+#   C-SSRS = Columbia Suicide Severity Rating Scale. PHQ-9 = a 9-item depression questionnaire (0-27).
+#   HCUP SB = US Healthcare Cost and Utilization Project Statistical Brief. ESI / JTAS = triage scales
+#   (1 is most urgent). Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth /
+#   into a vein / into a muscle.
+#
+# Notes:
 # The default hospital has no inpatient psychiatric unit, so patients who need
 # inpatient psychiatric care are evaluated in the ED (medical clearance, risk
 # assessment, 1:1 observation) and transferred to a psychiatric facility.
 # Benchmark: HCUP Statistical Brief #220 (NEDS 2006-2013) — about 1% of adult
 # ED visits involve suicidal ideation; 72% end in admission or transfer.
+# (Added for Issue #2124.)
 
 metadata:
   kind: protocol
@@ -126,6 +154,6 @@ narrative:
     - '2'
     - '3'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.0

@@ -1,5 +1,27 @@
-# Concussion (Mild Traumatic Brain Injury) — ED visit protocol
-# Head injury with transient neurological symptoms. CT to rule out bleed, observe, discharge.
+# What it is: One kind of emergency-department (ED) visit: a mild head injury with short-lived brain
+#   symptoms. The visit may include a head CT scan to rule out bleeding, then observation and discharge.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the head-CT rule for patients
+#   on blood thinners cites NICE NG232 (2023), as named at the comment.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Concussion =
+#   mild traumatic brain injury. S06.0X0A = ICD-10-CM concussion without loss of consciousness, initial
+#   encounter. LOC = loss of consciousness. GCS = Glasgow Coma Scale, a 3-15 score of alertness (15 =
+#   fully alert). CT = computed tomography scan. Canadian CT Head Rule = a decision rule for when to
+#   scan. VKA / DOAC = warfarin-type / newer oral blood thinners. Hematoma / bleed = blood collection in
+#   the skull. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein
+#   / into a muscle.
 
 metadata:
   kind: protocol
@@ -92,7 +114,7 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   scenarios:
     mild:

@@ -1,5 +1,24 @@
-# Vertigo — ED visit protocol
-# Peripheral vs central vertigo evaluation. Symptomatic treatment.
+# What it is: One kind of emergency-department (ED) visit: vertigo, a spinning sensation. The visit
+#   separates an inner-ear (peripheral) cause from a brain (central) cause, treats the symptoms and
+#   sends the patient home.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; mg, mL and similar units in drug names; every other probability and share is a fraction
+#   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Vertigo =
+#   ICD-10 R42 (dizziness). Peripheral vertigo = from the inner ear, usually harmless. Central vertigo =
+#   from the brain (for example a stroke), dangerous. Meclizine (US) / betahistine (Japan) =
+#   anti-dizziness drugs. Antiemetic = anti-nausea drug. Triage level = urgency class 1 (most urgent) to
+#   5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -12,7 +31,7 @@ chief_complaint:
   en: "Dizziness, room spinning, nausea"
   ja: "めまい・回転性めまい・嘔気"
 encounter_type: emergency
-min_age: 12  # Issue #2174: presentation not drawn for younger children
+min_age: 12  # years: youngest patient this visit is drawn for; younger patients are not drawn (Issue #2174)
 department: emergency_medicine
 disposition: discharge_home
 
@@ -33,8 +52,8 @@ workup:
   imaging:
     - {test: "CT_Head", probability: 0.2}
 
-# Issue #2136: drugs not marketed in Japan carry a JP alternative
-# (locale_name) or are not given on JP (locale_exclude).
+# Drugs not marketed in Japan carry a Japanese alternative (locale_name) or are not given
+# in Japan (locale_exclude) (Issue #2136).
 treatment:
   - {name: "Meclizine 25mg", locale_name: {jp: "Betahistine 12mg", us: "Meclizine 25mg"}, probability: 0.7, route: "PO", intent: "antivertiginous"}
   - {name: "Ondansetron 4mg", probability: 0.5, route: "IV", intent: "antiemetic"}
@@ -81,6 +100,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.6

@@ -1,5 +1,27 @@
-# Uncomplicated UTI — ED visit protocol
-# Lower urinary tract infection. Urinalysis, antibiotics, discharge.
+# What it is: One kind of emergency-department (ED) visit: an uncomplicated lower urinary tract
+#   infection (cystitis, bladder infection), found by urinalysis and treated with an antibiotic. It is
+#   much more common in women.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); IDSA 2011 first-line agents,
+#   as named at the comment.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: UTI = urinary
+#   tract infection, ICD-10 N39.0. Urinalysis = a urine test. Pyuria = white blood cells in urine.
+#   Nitrite = a urine marker of bacteria. Pyelonephritis = infection that has reached the kidney. WBC /
+#   CRP = infection blood markers. IDSA = Infectious Diseases Society of America. Culture = growing the
+#   bacteria to identify them. choose_one = exactly one of the listed drugs is given. Triage level =
+#   urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -25,7 +47,7 @@ ed_stay_hours:
   moderate: {mean: 3, sd: 1}
   severe: {mean: 4.5, sd: 1.5}
 
-# Acute physiological signature (AD-57): drives true labs/vitals via the physiology engine.
+# Acute physiological signature (how the condition shifts the patient's true body state, from which the generated labs and vital signs follow): drives true labs/vitals via the physiology engine.
 # UTI → systemic inflammation (WBC/CRP/temp); early pyelonephritis adds mild dehydration.
 initial_state_impact:
   mild: {inflammation_level: 0.12, pain_level: 0.2}
@@ -50,8 +72,8 @@ workup:
   imaging:
     - {test: "CT_Abdomen_Pelvis", probability: 0.05}  # only if complicated UTI suspected
 
-# Issue #2136: drugs not marketed in Japan carry a JP alternative
-# (locale_name) or are not given on JP (locale_exclude).
+# Drugs not marketed in Japan carry a Japanese alternative (locale_name) or are not given
+# in Japan (locale_exclude) (Issue #2136).
 treatment:
   - {name: "Trimethoprim/Sulfamethoxazole 160/800mg", probability: 0.4, route: "PO", intent: "antibiotic"}
   - {name: "Nitrofurantoin 100mg", locale_name: {jp: "Cefcapene pivoxil 100mg", us: "Nitrofurantoin 100mg"}, probability: 0.35, route: "PO", intent: "antibiotic"}
@@ -105,6 +127,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 4.0  # much more common in women

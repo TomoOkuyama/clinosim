@@ -1,5 +1,29 @@
-# Dialysis Session — Outpatient visit protocol
-# Scheduled hemodialysis with pre/post vitals and lab monitoring.
+# What it is: One kind of outpatient visit: a hemodialysis session, in which a machine cleans the blood
+#   of a patient whose kidneys have failed. Patients on maintenance dialysis attend on a fixed weekly
+#   pattern, with blood tests and the drugs given at the session.
+# Affects: The outpatient visits generated for this condition: their diagnosis, triage or visit length,
+#   tests, treatment, discharge prescriptions and the English / Japanese note text, and which patients
+#   are offered the visit and when.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the simulator's scheduling code reaches the visit, and the loader validates the file.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: days / years for the intervals of the visit schedule (named in each key); fractions for
+#   chances; mg, mL and similar units in drug names; every other probability and share is a fraction
+#   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the drug doses cite the Pfizer
+#   heparin and Amgen Epogen US labels (openFDA / DailyMed) and the Japanese package inserts; the weekly
+#   pattern cites KDOQI 2015 and JSDT 2013, all as named at the comments.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Hemodialysis =
+#   blood cleaning by a machine, usually three times a week. Z99.2 = ICD-10-CM dependence on dialysis.
+#   Heparin = a blood thinner that stops the circuit clotting. Epoetin alfa = a drug that treats the
+#   anaemia of kidney disease. Hemoglobin = the oxygen-carrying blood protein. Kt/V = a measure of how
+#   much a dialysis session cleans the blood. KDOQI = US kidney-care guideline body. JSDT = Japanese
+#   Society for Dialysis Therapy. CPT 90935 = US dialysis procedure code. J038 = the Japanese
+#   fee-schedule code of artificial kidney (人工腎臓). IU = international units. Triage level = urgency
+#   class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -17,11 +41,10 @@ disposition: discharge_home
 
 workup:
   vitals: true   # before and after dialysis (twice-measured protocol handled by simulator)
-  # NOTE (FP-YAML-KEY-COVERAGE, session 40): vitals_pre_and_post was authored here
-  # but no consumer reads workup.vitals_pre_and_post — silent-drop. The twice-
-  # measured pattern is implicit in the twice-per-encounter vitals emission; if
-  # a proper pre/post structural distinction is needed, wire a schema-aware
-  # consumer first.
+  # A key `vitals_pre_and_post` was once written here but nothing reads it, so it was removed (an
+  # unread key would be silently ignored). The twice-measured pattern (before and after the session)
+  # follows from the vital signs being recorded twice per visit; add a separate pre / post key only
+  # together with code that reads it.
   labs:
     - {test: "K", probability: 0.9}
     - {test: "BUN", probability: 0.9}
@@ -143,7 +166,7 @@ narrative:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 # (The session length is modelled: ``ambulatory_visit_length.yaml`` of each country.)
 planned:
   followup_instructions:

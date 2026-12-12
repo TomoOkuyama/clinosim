@@ -1,5 +1,26 @@
-# Non-specific Abdominal Pain — ED visit protocol
-# Most common ED chief complaint. Wide differential, often self-limiting.
+# What it is: One kind of emergency-department (ED) visit: a patient with abdominal pain and nausea but
+#   no single clear cause. This is among the most common ED complaints, has a wide range of possible
+#   causes and is often self-limiting.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Abdominal
+#   pain, non-specific = ICD-10 R10.9, pain in the abdomen without a named cause. Periumbilical = around
+#   the navel. Guarding / rebound = muscle tightening / pain on release of pressure, signs of peritoneal
+#   irritation. Murphy sign = pain on pressing under the right rib margin (gallbladder test). Buscopan =
+#   hyoscine butylbromide, a drug that relaxes gut muscle (antispasmodic). Triage level = urgency class
+#   1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -12,7 +33,7 @@ chief_complaint:
   en: "Abdominal pain, nausea"
   ja: "腹痛・嘔気"
 encounter_type: emergency
-min_age: 2  # Issue #2174: presentation not drawn for younger children
+min_age: 2  # years: youngest patient this visit is drawn for; younger patients are not drawn (Issue #2174)
 department: emergency_medicine
 disposition: discharge_home
 
@@ -98,7 +119,7 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   scenarios:
     benign_self_limiting:

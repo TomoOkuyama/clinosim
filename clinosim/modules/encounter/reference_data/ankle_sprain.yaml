@@ -128,6 +128,6 @@ narrative:  # generated note wording; {name} placeholders are filled from the va
     - '4'
     - '5'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.1

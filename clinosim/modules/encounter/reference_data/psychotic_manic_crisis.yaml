@@ -1,4 +1,32 @@
-# Psychotic or manic crisis — ED visit protocol (Issue #2148)
+# What it is: One kind of emergency-department (ED) visit: an acute flare-up of schizophrenia or bipolar
+#   disorder, with agitation, hallucinations, delusions or mania. The ED calms the patient (an injected
+#   antipsychotic, sometimes with a sedative), rules out medical causes and transfers the patient to a
+#   psychiatric hospital; at a hospital with its own psychiatric ward the more severe cases are admitted
+#   there instead. Only people with these diagnoses are drawn for it.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); years of age for min_age; 0 (none) to 1 (worst) for
+#   pain_level; mg, mL and similar units in drug names; every other probability and share is a fraction
+#   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); HCUP Statistical Brief #249,
+#   as named at the notes.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Psychosis =
+#   loss of contact with reality (hallucinations, delusions). Mania = a period of abnormally high energy
+#   and mood. F20 = ICD-10 schizophrenia; F31 = bipolar disorder. De-escalation = calming without force.
+#   Antipsychotic / benzodiazepine = a drug class for psychosis / a sedative class. IM = into a muscle.
+#   HCUP SB = US Healthcare Cost and Utilization Project Statistical Brief. ESI = Emergency Severity
+#   Index (1 is most urgent). disposition_by_severity / admitted_with_inpatient_unit = see the README.
+#   Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a
+#   muscle.
+#
+# Notes:
 # Acute exacerbation of schizophrenia (F20) or bipolar disorder (F31):
 # agitation, hallucinations / delusions or mania. The ED de-escalates
 # (IM antipsychotic ± benzodiazepine), clears medically, and transfers to a
@@ -8,6 +36,7 @@
 # Benchmark: HCUP Statistical Brief #249 (schizophrenia 18.2% and bipolar
 # 12.5% of principal mental / substance-use stays) and US ED visits with a
 # psychotic or bipolar primary diagnosis (~0.75% of ED visits).
+# (Added for Issue #2148.)
 
 metadata:
   kind: protocol
@@ -111,6 +140,6 @@ narrative:
     - '2'
     - '3'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.0

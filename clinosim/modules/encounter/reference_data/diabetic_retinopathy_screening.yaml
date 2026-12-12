@@ -1,5 +1,20 @@
-# Diabetic Retinopathy Screening — Outpatient visit protocol
-# Annual fundoscopy screening for diabetic patients to detect retinopathy.
+# What it is: One kind of outpatient visit: a yearly eye examination of a patient with diabetes, looking
+#   at the back of the eye for damage to its blood vessels.
+# Affects: The outpatient visits generated for this condition: their diagnosis, triage or visit length,
+#   tests, treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the simulator's scheduling code reaches the visit, and the loader validates the file.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); mg, mL and similar units
+#   in drug names; every other probability and share is a fraction between 0 and 1.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Diabetic
+#   retinopathy = damage to the retina's blood vessels caused by diabetes. Fundoscopy = looking at the
+#   back of the eye with a lighted instrument. Z13.5 = ICD-10-CM screening for eye disorders. Triage
+#   level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -56,6 +71,6 @@ narrative:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.0

@@ -1,5 +1,35 @@
-# Fever in a neonate (1-28 days of life) — ED visit protocol (Issue #3063)
+# What it is: One kind of emergency-department (ED) visit: a newborn aged 1 to 28 days with a fever.
+#   Because a fever in a newborn can signal a dangerous infection, the visit does a full infection
+#   work-up, gives the first intravenous antibiotic doses and transfers the infant to a children's
+#   hospital (or admits it where a children's ward exists). It is drawn once per birth at a stated rate,
+#   not from the general ED mix.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text, and how often a newborn is
+#   drawn for it.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); 0 (none) to 1 (worst) for pain_level; cases per
+#   1,000 births for incidence_per_1000_births; days of life for min_age_days / max_age_days; degrees
+#   Celsius for triage_temperature_c; mg, mL and similar units in drug names; every other probability
+#   and share is a fraction between 0 and 1; the top-level probability is a relative weight among
+#   visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); AAP 2021 guideline (Pantell et
+#   al.), Wu et al. 2019 for the rate and CDC/NCHS birth reports for the births, as named at the notes.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Neonate = a
+#   baby in its first 28 days. P81.9 = ICD-10-CM temperature regulation disorder of newborn, unspecified
+#   (fever of a newborn). Serious bacterial infection = infection of blood, urine or the membranes
+#   around the brain. CSF = cerebrospinal fluid. Lumbar puncture = a needle sample of spinal fluid.
+#   Procalcitonin / CRP / ANC = blood markers of infection. ESI = Emergency Severity Index (1 is most
+#   urgent). incidence_per_1000_births = cases per 1,000 births. min_age_days / max_age_days =
+#   day-of-life range. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into
+#   a vein / into a muscle.
 #
+# Notes:
 # A febrile neonate is evaluated for a serious bacterial infection (bacteremia,
 # urinary tract infection, bacterial meningitis) and treated with parenteral
 # antibiotics until cultures are negative. AAP Clinical Practice Guideline
@@ -12,7 +42,8 @@
 # inpatient ward, so the ED performs the evaluation, gives the first
 # weight-based doses (pediatric_dosing.yaml ``neonatal``) and transfers the
 # infant to a pediatric facility. A hospital with a pediatric inpatient ward
-# admits the infant instead (``admitted_with_inpatient_unit``).
+# admits the infant instead (``admitted_with_inpatient_unit``). (Added for
+# Issue #3063.)
 #
 # Incidence (US only) is per birth, not a share of ED visits: 2,745 ED visits
 # of neonates diagnosed with fever in North Carolina from October 2010 to

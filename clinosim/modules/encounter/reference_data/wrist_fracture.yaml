@@ -1,5 +1,25 @@
-# Wrist Fracture (Distal Radius) — ED visit protocol
-# FOOSH injury. X-ray confirms. Splint/cast if non-displaced, refer ortho if displaced.
+# What it is: One kind of emergency-department (ED) visit: a broken wrist (the end of the radius bone),
+#   usually from a fall on an outstretched hand. An X-ray confirms it; a splint or cast is applied, and
+#   a displaced fracture is referred to the orthopedic surgeons.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Distal radius
+#   = the forearm bone at the wrist. S62.90XA = ICD-10-CM unspecified fracture of the wrist, initial
+#   encounter. FOOSH = fall on an outstretched hand. Displaced = the bone ends have moved out of line.
+#   Closed reduction = setting the bone without surgery. Cast / splint = a rigid support. Triage level =
+#   urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -12,7 +32,7 @@ chief_complaint:
   en: "Fall on outstretched hand, wrist pain and swelling"
   ja: "転倒後の手関節痛・腫脹"
 encounter_type: emergency
-min_age: 4  # Issue #2174: presentation not drawn for younger children
+min_age: 4  # years: youngest patient this visit is drawn for; younger patients are not drawn (Issue #2174)
 department: orthopedics
 disposition: discharge_home
 
@@ -35,8 +55,8 @@ workup:
   vitals: true
   labs: []  # no labs for isolated wrist fracture
   imaging:
-    # Issue #3294: the visit's diagnosis is the film's finding, so the read is
-    # abnormal (impression_templates.yaml, wrist_fracture).
+    # The visit's diagnosis is the film's finding, so the read is
+    # abnormal (impression_templates.yaml, wrist_fracture) (Issue #3294).
     - {test: "Wrist_Xray_AP_Lateral", probability: 0.95, abnormal_rate_by_severity: {any: 1.0}}
 
 treatment:
@@ -60,12 +80,11 @@ discharge_prescriptions:
   - {drug: "Acetaminophen 500mg", route: "PO", frequency: "tid PRN", duration_days: 7, probability: 0.5}
   - {drug: "Oxycodone 5mg", locale_exclude: [JP], route: "PO", frequency: "q6h PRN", duration_days: 3, probability: 0.2}
 
-# NOTE (FP-YAML-KEY-COVERAGE, session 40): surgical_referral was authored as
-# {probability: 0.20, criteria: "...", referral_to: "wrist_fracture_surgical"}
-# but no simulator consumer reads this key — silent-drop of referral-routing
-# intent. Removed to fail-loud on future typos; wiring ED-to-elective-surgical
-# escalation is deferred. wrist_fracture_surgical.yaml still exists as an
-# independent inpatient scenario.
+# Note: a key `surgical_referral` ({probability: 0.20, criteria: "...", referral_to:
+# "wrist_fracture_surgical"}) was once written here, but nothing reads it, so it would have been
+# silently ignored; it was removed so that a misspelt key fails loudly. Sending a displaced fracture
+# from the ED to elective surgery is not modelled yet. The disease file wrist_fracture_surgical.yaml
+# still exists as an independent inpatient scenario.
 
 probability: 0.04  # relative frequency among ED visits
 age_distribution: all
@@ -98,6 +117,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.3  # higher in postmenopausal women (osteoporosis)

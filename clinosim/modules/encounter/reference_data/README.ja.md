@@ -34,6 +34,12 @@
 | `screening_schedule`, `screening_labs`, `procedures` | 健診系の受診。対象 (`eligible_age`, `sex`)、頻度 (`interval_years`)、受診率 (`annual_uptake`、割合)、年齢・性別・BMI による追加検査、毎回行う処置。 | 年、割合 |
 | `recurring_schedule`, `condition_schedule`, `preadmission_schedule`, `scheduled_after` | 暦に沿う受診。継続治療の週次受診、固定属性を持つ人の年次受診、予定入院前の受診、救急受診後の再来。 | `protocol.py` を参照 |
 | `narrative` | 生成される記録の文言。`onset` (受診の何時間 / 何日前に症状が始まったか: `unit` と `range`)、`ed_note_template` (主訴・現病歴・身体所見・検査まとめ・行き先。`en` と `ja`。`{placeholder}` は `variants` から埋める)、`outpatient_soap_template`、`ed_triage_template`。 | 文字列 |
+| `locale_name`, `locale_exclude` | 治療や処方の項目で使う。`locale_name` は、通常の薬がその国で使われない場合に、国 (`us` / `jp`) ごとの別の薬名・用量を与える。`locale_exclude` はその薬を全く出さない国の一覧。 | 国; 文字列 |
+| `choose_one` | 退院時処方で使う。同じグループ名の項目は代替薬で、そのうち 1 つだけが書かれる。`probability` は流通している代替薬の間の相対的な重み。 | グループ名 |
+| `drug_id`, `given_as`, `given_when`, `purpose` | 予定受診の薬で使う。`drug_id` は受診が薬を指示・投与することを表す。`given_as` は `sedation` (鎮静) か `treatment` (治療)。`purpose` は理由を各言語で述べる。`given_when` は、確率ではなく検査値 (`lab`) が限界値 (`below`) を下回る間だけ投与する。 | 文字列 |
+| `diagnosis_variants` の各項目 (`weight`, `codes`, `site`, `body_site_snomed`) | 受診の診断候補 1 つ。相対的な重み、国ごとのコード (`us`, `jp`)、創傷では検査の条件となる部位グループと身体部位の SNOMED CT コード。記録文テンプレートの `group__name` 形式のリスト (例 `wound__site`) は、候補と同じ順序で対応する。 | 重み; コード |
+| `follow_up_by_closure` | 創の閉鎖方法 (縫合・ステープラー・接着剤) ごとの退院時の指示。`return_days` は再診の目安を `[最初, 最後]` の日数で表す。 | 日 |
+| `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。 | 年あたりの割合; 日; 割合 |
 | `planned` | 書き留めたがまだモデル化していない案。どのコードも読まない。 | 任意 |
 
 `variants` の各リストは順序に意味があります。1 人の抽選は、同じ条件の各リストの同じ位置を選ぶためです。

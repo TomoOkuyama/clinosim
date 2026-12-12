@@ -1,4 +1,31 @@
-# Opioid overdose — ED visit protocol (Issue #2154)
+# What it is: One kind of emergency-department (ED) visit: a non-fatal opioid overdose in a person with
+#   opioid use disorder, who arrives drowsy with slowed breathing (often after naloxone given by
+#   ambulance crews). The ED gives the antidote naloxone, supports breathing, watches for the drowsiness
+#   returning, then discharges with a take-home naloxone kit and a referral to treatment. Only people
+#   with an opioid use diagnosis are drawn for it.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for prescription
+#   duration_days; years of age for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar
+#   units in drug names; every other probability and share is a fraction between 0 and 1; the top-level
+#   probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); CDC DOSE, the ACEP clinical
+#   policy (2020) and the SAMHSA Overdose Prevention Toolkit, as named at the notes.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Opioid = a
+#   strong painkiller class (morphine, fentanyl) or illicit equivalent. Naloxone = the antidote that
+#   reverses opioid effects. T40.411A = ICD-10-CM poisoning by fentanyl, accidental, initial encounter.
+#   F11 = ICD-10 opioid-related disorders. Hypoventilation = too-shallow breathing. Re-sedation =
+#   drowsiness returning as naloxone wears off. MOUD = medication for opioid use disorder. ESI =
+#   Emergency Severity Index (1 is most urgent). Immunoassay = a urine drug test. Triage level = urgency
+#   class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
+#
+# Notes:
 # Nonfatal overdose in a patient with opioid use disorder (F11), now mostly
 # illicitly manufactured fentanyl. Arrives with a depressed level of
 # consciousness and hypoventilation (often after prehospital naloxone); the
@@ -7,7 +34,7 @@
 # opioid use disorder. Overdoses needing ICU care are out of scope.
 # Benchmark: CDC DOSE — nonfatal opioid overdose about 0.2% of US ED visits;
 # ACEP clinical policy (2020) and SAMHSA Overdose Prevention Toolkit for
-# naloxone distribution at discharge.
+# naloxone distribution at discharge. (Added for Issue #2154.)
 
 metadata:
   kind: protocol
@@ -126,6 +153,6 @@ narrative:
     - '1'
     - '2'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.45

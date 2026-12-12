@@ -1,5 +1,25 @@
-# Acute Urinary Retention — ED visit protocol
-# Inability to urinate, common in elderly men with BPH.
+# What it is: One kind of emergency-department (ED) visit: acute urinary retention, the inability to
+#   pass urine, which is mostly seen in older men with an enlarged prostate. The visit passes a catheter
+#   to drain the bladder.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Urinary
+#   retention = ICD-10 R33.9. BPH = benign prostatic hyperplasia, an enlarged prostate. Foley catheter =
+#   a thin tube passed into the bladder to drain it. Tamsulosin = an alpha-blocker drug that relaxes the
+#   prostate and bladder outlet. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by
+#   mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -12,7 +32,7 @@ chief_complaint:
   en: "Unable to urinate, suprapubic pain and distension"
   ja: "排尿不能・恥骨上部痛・腹部膨満"
 encounter_type: emergency
-min_age: 18  # Issue #2174: presentation not drawn for younger children
+min_age: 18  # years: youngest patient this visit is drawn for; younger patients are not drawn (Issue #2174)
 department: emergency_medicine
 disposition: discharge_home
 
@@ -89,7 +109,7 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   scenarios:
     simple_retention:

@@ -1,5 +1,25 @@
-# Smoking Cessation — Outpatient visit protocol
-# Counseling and pharmacotherapy for tobacco cessation.
+# What it is: One kind of outpatient visit: counselling and medicine to help a current smoker quit. A
+#   current smoker is offered such a visit from time to time.
+# Affects: The outpatient visits generated for this condition: their diagnosis, triage or visit length,
+#   tests, treatment, discharge prescriptions and the English / Japanese note text, and which patients
+#   are offered the visit and when.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the simulator's scheduling code reaches the visit, and the loader validates the file.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: days / years for the intervals of the visit schedule (named in each key); fractions for
+#   chances; mg, mL and similar units in drug names; every other probability and share is a fraction
+#   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); CDC MMWR 2016;65(52) (NHIS
+#   2015), as named at the comment.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Smoking
+#   cessation = quitting smoking. Z71.6 = ICD-10-CM tobacco abuse counselling. Varenicline = a
+#   prescription drug that helps quit. Quitline = a telephone support service. NHIS = US National Health
+#   Interview Survey. condition_schedule = the rule that offers the visit to people with the condition.
+#   annual_probability = chance per year. Triage level = urgency class 1 (most urgent) to 5. PO / IV /
+#   IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -65,7 +85,7 @@ narrative:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   visit_duration_minutes:
     mean: 20
