@@ -1,45 +1,42 @@
-# When a urinary catheter or a central venous catheter is removed, and which
-# event placed it (Issue #3516).
+# What it is: The rules for when a urinary catheter (a tube into the bladder) or a central venous catheter (a
+#   tube into a large vein) is removed during a hospital stay, and which events count as placing it. A
+#   catheter stays while there is a medical reason (after an operation, strict fluid-balance monitoring,
+#   blood-pressure monitoring) and is removed once the patient has been stable for a number of days.
+# Affects: The placement and removal dates on every simulated catheter record, and so the device status and
+#   the period of use in the output (FHIR Device status and DeviceUseStatement timingPeriod).
+# Read by: clinosim/modules/device/device_removal.py, applied by the device step of the simulation
+#   (clinosim/modules/device/engine.py). The device types are the keys of devices.yaml in the same folder.
+# How to edit: Text edit. Per device type: procedure_types (catalog procedure names that place the device),
+#   order_patterns (text patterns matched against order names), and indications in priority order, each with
+#   when / anchor / days_after_anchor / stable_consecutive_days. A device type with no indication stays
+#   until discharge.
+# Units: days_after_anchor and stable_consecutive_days in days; order_patterns are regular expressions
+#   matched ignoring case.
+# Source: CDC / HICPAC, Guideline for Prevention of Catheter-Associated Urinary Tract Infections (2009),
+#   Recommendation I.A and I.A.4, Table 2A; and CDC / HICPAC, Guidelines for the Prevention of Intravascular
+#   Catheter-Related Infections (2011) ("Promptly remove any intravascular catheter that is no longer
+#   essential"). Neither gives a number of days for a medical patient, so the two-day minimum stay and the
+#   use of the ICU-level-care criteria as the end of critical illness are modelling choices of this
+#   simulator.
+# Terms: ICU, I/O: see docs/reference/glossary.md. Indwelling catheter = a urinary catheter left in place.
+#   CVC = central venous catheter. Anchor = the event the removal day is counted from (placement, or the
+#   last surgery). Perioperative = around an operation.
 #
-# Read by clinosim/modules/device/device_removal.py and applied by the device
-# enricher (modules/device/engine.py), which writes the placement and removal
-# dates on each DeviceRecord (FHIR Device status and DeviceUseStatement
-# timingPeriod follow them).
-#
-# Per device type (keys of modules/device/reference_data/devices.yaml):
-#   - `procedure_types` / `order_patterns`: the events that place the device.
-#     The earliest of the encounter's insertion procedures (catalog procedure
-#     types) and catheter orders (regular expressions matched, ignoring case,
-#     against the order's display name and code) is the placement; an ICU
-#     device with neither is placed on the ICU transfer day.
-#   - `indications`: the reasons the device stays, in priority order. The first
-#     whose `when` holds for the stay is the device's indication (`always`, or
-#     `surgery_in_stay`: a surgical procedure, SNOMED 387713003, in the
-#     encounter). The device is removed on the first day on or after
-#     `anchor` (`placement`, or `last_surgery`) plus `days_after_anchor` on
-#     which the patient has needed no ICU-level care (the criteria that
-#     transfer a patient to the ICU: airway escalation, shock-level perfusion,
-#     a high-flow oxygen requirement) for `stable_consecutive_days` days, or on
-#     the discharge date when that never happens. A device type with no
-#     indication stays until discharge.
-#
-# Sources read for this rule:
-#   - CDC / HICPAC, Guideline for Prevention of Catheter-Associated Urinary
-#     Tract Infections (2009), Recommendation I.A: "Insert catheters only for
-#     appropriate indications ..., and leave in place only as long as needed"
-#     (Category IB); I.A.4: "For operative patients who have an indication for
-#     an indwelling catheter, remove the catheter as soon as possible
-#     postoperatively, preferably within 24 hours, unless there are
-#     appropriate indications for continued use" (Category IB); Table 2A lists
-#     "Need for accurate measurements of urinary output in critically ill
-#     patients" as an appropriate indication.
-#   - CDC / HICPAC, Guidelines for the Prevention of Intravascular
-#     Catheter-Related Infections (2011), Recommendation: "Promptly remove any
-#     intravascular catheter that is no longer essential" (Category IA).
-# Neither source gives a number of days for a medical patient or defines
-# "no longer essential"; the two-day minimum dwell for the strict intake and
-# output indication and for the central line, and the use of the ICU-level
-# care criteria as the end of critical illness, are clinosim modelling choices.
+# History / Notes (kept from earlier maintainers, issue #3516):
+#   The placement is the earliest of the encounter's insertion procedures (catalog procedure types) and
+#   catheter orders (matched against the order's display name and code); an ICU device with neither is
+#   placed on the ICU transfer day. The first indication whose `when` holds for the stay is the device's
+#   indication (`always`, or `surgery_in_stay`: a surgical procedure, SNOMED 387713003, in the encounter).
+#   The device is removed on the first day on or after the anchor plus days_after_anchor on which the
+#   patient has needed no ICU-level care (the criteria that transfer a patient to the ICU: airway
+#   escalation, shock-level blood flow, a high-flow oxygen need) for stable_consecutive_days days, or on the
+#   discharge date if that never happens.
+#   Guideline quotes: "Insert catheters only for appropriate indications ..., and leave in place only as long
+#   as needed" (Category IB); "For operative patients who have an indication for an indwelling catheter,
+#   remove the catheter as soon as possible postoperatively, preferably within 24 hours, unless there are
+#   appropriate indications for continued use" (Category IB); Table 2A lists "Need for accurate measurements
+#   of urinary output in critically ill patients" as an appropriate indication.
+
 metadata:
   kind: reference
   name: device_removal

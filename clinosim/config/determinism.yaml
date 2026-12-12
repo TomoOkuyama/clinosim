@@ -1,9 +1,20 @@
-# Determinism module configuration.
+# What it is: One setting: how many binary digits of precision the high-precision maths library uses when the
+#   simulator turns random numbers into logarithms, cosines and powers.
+# Affects: Whether the generated records come out identical, bit for bit, on different computers (a laptop, a Linux
+#   server, a GPU server). A change can alter every random draw and so every generated record.
+# Read by: clinosim/determinism.py (sets the mpmath precision once, when the module is imported).
+# How to edit: Text edit only. Do not change the number unless the whole simulator output has been re-checked to be
+#   identical across platforms (docs/development/reproducibility.md). Never lower it.
+# Units: Binary digits (bits) of the working precision of the maths library.
+# Source: Modelling choice of this simulator.
+# Terms: mpmath = a Python library for arbitrary-precision arithmetic. float64 = the standard 64-bit
+#   floating-point number (53 significant bits). ULP = unit in the last place, the gap between two neighbouring
+#   float64 numbers. Bit-reproducibility = the same inputs give byte-identical output. More:
+#   docs/reference/glossary.md.
 #
-# 128 bits ≈ 38 decimal digits, > 2× the 53-bit float64 significand.
-# This is a bit-reproducibility floor — every reasonable input rounds to
-# the nearest float64 within 0.5 ULP.
-#
-# Do NOT change without re-verifying cross-platform byte-identity of the
-# entire simulator output (see docs/development/reproducibility.md).
+# Notes:
+#   128 bits is about 38 decimal digits, more than twice the 53 bits of a float64. This is a floor for
+#     bit-reproducibility: every reasonable input then rounds to the nearest float64 within half a ULP, so
+#     the result is the same on every machine.
+
 mpmath_precision_bits: 128

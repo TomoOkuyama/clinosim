@@ -1,7 +1,24 @@
-# Family history generation — country-neutral biology (AD-55 Base).
-# Country-specific base prevalence lives in locale/<country>/family_history_prevalence.yaml.
+# What it is: How the simulator invents a patient's family history (the diseases of the mother, father and
+#   siblings): how many siblings, how old relatives are, how likely a parent is to have died, and for ten
+#   diseases how much more likely a relative is to have the disease when the patient has it too.
+# Affects: The family-history records of simulated patients (which relatives are listed, their ages, whether
+#   they are deceased and which conditions they carry).
+# Read by: clinosim/modules/family_history/engine.py (loader and validation). The base disease rates per
+#   country are in the country's own file locale/<country>/family_history_prevalence.yaml.
+# How to edit: Text edit. sibling_count_weights are relative weights for 0, 1 and 2 siblings (they need a
+#   positive sum). Offsets are {min, max} with min not above max. Add a disease as a new ICD-10 prefix key
+#   with a heritability multiplier and, if it affects only one sex, sex: male or female.
+# Units: ages and offsets in years; parent_deceased_* parameters in years (age) and as a fraction between 0
+#   and 1 (the maximum); heritability is a multiplier (2.0 = twice as likely).
+# Source: modelling choice of this simulator (country-neutral biology); the relationship codes (mother,
+#   father, sibling) come from the HL7 v3 RoleCode table kept in the simulator's code tables.
+# Terms: ICD-10: see docs/reference/glossary.md. Heritability multiplier = factor applied to a relative's
+#   disease probability when the patient carries the same disease (same ICD-10 base code).
+#
+# History / Notes (kept from earlier maintainers):
+#   The relationship codes (HL7 v3 RoleCode MTH = mother, FTH = father, NSIB = natural sibling) and their
+#   displays live in the simulator's code table for HL7 v3 RoleCode (issue #2764).
 
-# Relationship codes (HL7 v3-RoleCode) with display.
 metadata:
   kind: reference
   name: family_history

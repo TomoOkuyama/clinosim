@@ -90,6 +90,27 @@ Python API はありません。`__init__.py` は意図的に空。consumer は
 いずれも `hospital_operations.yaml` と同じスキーマ。生成時に
 `clinosim simulate --hospital-config <path>` で選択。
 
+### 病院ファイルの読み方
+
+3 つの `hospital_*.yaml` は同じ構造です。各ファイルの冒頭ヘッダがファイルの概要を説明し、キーの意味はここで一度だけ説明します。ファイルはテキスト編集のみで、読み込み時に検証されるため、未知のキーや病床数の不整合があると実行が止まります。
+
+| キー | 意味 |
+|---|---|
+| `hospital_scale` | 病院規模のラベル (small / medium / large)。職員名簿の規模を決めます。 |
+| `recommended_population` | 病院が担当する診療圏の人口。既定の人口サイズ。数値、または国別 (`US`, `JP`, `default`)。 |
+| `imaging.wado_base_url` | 画像サーバのダミー URL。生成される画像 Endpoint に書かれます。 |
+| `available_departments` | 存在する診療科。 |
+| `departments_without_physicians` | 医師を持たない部門 (栄養士・ソーシャルワーカー・放射線科・健診センター)。 |
+| `department_rollup` | 独自の診療科がない専門領域を、担当する診療科へ対応付けます。 |
+| `wards` / `ward_capacity` | 診療科ごとの病棟 ID (`ER`・`OPD*` は病床のない外来エリア) と病棟ごとの病床数。合計は `inpatient_beds + perinatal_beds` に一致する必要があります。 |
+| `resource_capacity` | 検査機器・CT/MRI・X 線室・超音波室・手術室・救急ベッド・入院ベッド・周産期 (産科と新生児) ベッドの数。0 はその設備がないことを表します。 |
+| `staffing` | 日勤 (8-16 時)・準夜 (16-24 時)・夜勤 (0-8 時) ごとの職種別の充足率 (0.0-1.0)。`weekend_modifier` は土日の倍率。 |
+| `daily_patterns` | 予測できる混雑時間帯 (時間帯および/または曜日、0 = 月曜) と、資源の待ち行列に加わる負荷。 |
+| `base_processing_time` | 待ちなし・人員充足時に 1 件を処理する分数 (緊急 `stat`・通常 `routine`)。 |
+| `delay_limits` | 夜間の混雑で非現実的な待ち時間にならないよう、資源ごとの所要時間に上限を設けます。公表されている検査室ベンチマークで較正 (出典はファイル内)。 |
+| `reporting_time` | 放射線科医が画像を読影・報告するまでの分数。 |
+| `perinatal_wards` | 分娩経路が入院させる産科病棟と新生児室。 |
+
 ### `japan.yaml` / `us.yaml`
 
 国別デフォルト overriding。それぞれ `country: "JP" | "US"` と国別の

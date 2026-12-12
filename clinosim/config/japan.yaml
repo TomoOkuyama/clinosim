@@ -1,6 +1,21 @@
-# Japan Healthcare System Configuration (v0.1-alpha: essential params only)
+# What it is: The country-level defaults for Japan: the country code and a multiplier that makes routine lab testing
+#   during a hospital stay more or less frequent than the baseline written in the clinical protocols.
+# Affects: How many lab tests are ordered per hospital day for patients of this country, and so the number of
+#   laboratory results in the generated Japan records.
+# Read by: clinosim/modules/healthcare_system/loader.py (load_healthcare_config) into the HealthcareSystemConfig
+#   type; the multiplier is applied in the inpatient daily loop and the order engine.
+# How to edit: Text edit only. Add a key only if HealthcareSystemConfig declares it. Keep country equal to the file's
+#   country code.
+# Units: lab_frequency_multiplier is a plain factor (1.0 = the protocol baseline; 1.3 = more lab orders than the
+#   baseline). country is a two-letter code.
+# Source: Modelling choice of this simulator; no published figure was read for this value.
+# Terms: Lab order = a request for a blood or urine test. Protocol = the list of tests and treatments written for
+#   one disease. More: docs/reference/glossary.md.
+#
+# Notes:
+#   The file started as a first draft that declares only the essential parameters.
 
-country: "JP"
+country: "JP"  # two-letter country code (Japan)
 
 # Clinical practice
-lab_frequency_multiplier: 1.3
+lab_frequency_multiplier: 1.3  # factor on the per-day lab-order rate; 1.0 = protocol baseline

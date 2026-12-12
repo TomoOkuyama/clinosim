@@ -1,33 +1,39 @@
-# condition-lab-pairings.yaml — condition × lab clinical pairings
-# consumed by the clinical eval axis's coherence check.
+# What it is: A list of well-known links between a diagnosis and a lab result. For each diagnosis it gives the lab
+#   test that should be abnormal in a patient who really has it, and the value range that counts as
+#   consistent (for example, sepsis goes with a raised lactate).
+# Affects: Nothing in the generated records. It only changes the quality report of the clinical evaluation: a
+#   patient whose lab value near the diagnosis date falls outside the expected range is counted as a
+#   clinical contradiction.
+# Read by: clinosim/eval/axes/clinical.py (the pairings are loaded into _CONDITION_LAB_PAIRINGS;
+#   _check_condition_lab_coherence applies them).
+# How to edit: Text edit only. Add one row per well-sourced pairing, with a rationale that names the source; one row
+#   per lab when a diagnosis involves several labs. Keep `expected_band` in the unit of the LOINC code's
+#   usual reporting unit (see Units).
+# Units: expected_band values are in each lab's usual unit: lactate mmol/L, bicarbonate (HCO3) mEq/L, troponin I
+#   ng/mL, creatinine mg/dL, HbA1c percent, white-cell count 10^9 cells/L, haemoglobin g/dL, BNP pg/mL. The
+#   time window around the diagnosis date (+/-7 days) is set in the code, not here.
+# Source: Each row's `rationale` names its source: Surviving Sepsis Campaign 2021; American Diabetes Association
+#   (ADA) criteria; Universal Definition of Myocardial Infarction; KDIGO 2012 CKD guideline; ADA HbA1c
+#   threshold; the SIRS criteria; WHO anaemia cut-offs; Framingham and ACC/AHA heart-failure criteria.
+# Terms: ICD-10 = diagnosis code system; an `icd_prefixes` entry matches any code that starts with it. LOINC =
+#   lab test code system. Band = the allowed range of the lab value. DKA = diabetic ketoacidosis. MI =
+#   myocardial infarction. CKD = chronic kidney disease. T2DM = type 2 diabetes. CHF = heart failure. BNP =
+#   a heart-strain blood marker. WBC = white blood cell count. Hb = haemoglobin. HCO3 = bicarbonate. More:
+#   docs/reference/glossary.md.
 #
-# Each pairing declares: given a patient carrying a Condition whose
-# ICD-10 code matches one of `icd_prefixes`, a related lab drawn within
-# the ±window of the condition onset is expected to be in
-# `expected_band`. Otherwise the eval axis flags a clinical
-# contradiction (sepsis without lactate lift, DKA with normal HCO3,
-# etc.).
-#
-# Consumed by `clinosim/eval/axes/clinical.py::
-# _check_condition_lab_coherence` via `_CONDITION_LAB_PAIRINGS`.
-# `direction` is one of `high` / `low` / `band`:
-#   * `high`: expect the value above `expected_band[0]`
-#   * `low`:  expect the value below `expected_band[1]`
-#   * `band`: expect the value between `expected_band[0]` and [1]
-#
-# Each `rationale` cites the literature source backing the band; the
-# eval axis report echoes this when a pairing fails, so a reader can
-# audit the clinical basis without opening the yaml.
-#
-# Membership policy:
-#   * one row per well-sourced clinical pairing (reference literature,
-#     ADA / KDIGO / Surviving Sepsis / WHO / Universal Definition of
-#     MI — see docs/eval-rules.md)
-#   * `icd_prefixes` match via `startswith` on
-#     `Condition.code.coding[].code`; the pairing fires on any match
-#   * `loinc` is a single LOINC; a condition that fires on multiple
-#     labs gets one row per lab (e.g. hypothetical "DKA on BG + HCO3"
-#     would be 2 rows)
+# Notes:
+#   Each pairing says: when a patient carries a diagnosis whose ICD-10 code starts with one of
+#     `icd_prefixes`, a related lab drawn within the window around the diagnosis date is expected to be
+#     inside `expected_band`; otherwise the evaluation flags a clinical contradiction (sepsis without a
+#     lactate rise, diabetic ketoacidosis with normal bicarbonate, and so on). The evaluation report
+#     repeats the `rationale` when a pairing fails, so a reader can audit the clinical basis without
+#     opening this file.
+#   `direction` is one of: high = the value is expected above expected_band[0]; low = the value is
+#     expected below expected_band[1]; band = the value is expected between expected_band[0] and
+#     expected_band[1].
+#   Membership policy: one row per well-sourced pairing (see docs/eval-rules.md); `icd_prefixes` match the
+#     start of the diagnosis code in the FHIR Condition; `loinc` is a single LOINC code, so a diagnosis
+#     that involves several labs gets one row per lab.
 
 metadata:
   kind: reference
@@ -35,11 +41,13 @@ metadata:
     clinosim/eval/axes/clinical.py (_CONDITION_LAB_PAIRINGS) prior to
     hardcoded-review Phase A13.
 
+# One entry per pairing. Fields: icd_prefixes = diagnosis code prefixes that trigger it; loinc = the lab test; expected_band =
+# [low, high] allowed range; direction = high | low | band (see Notes in the header); rationale = the source.
 pairings:
   sepsis_lactate:
     icd_prefixes: [A41]
     loinc: '2524-7'    # Serum lactate (venous)
-    expected_band: [2.0, 100.0]
+    expected_band: [2.0, 100.0]  # mmol/L; the upper end is only a sanity ceiling
     direction: high
     rationale: >-
       Surviving Sepsis 2021: lactate > 2 mmol/L is a defining feature of
@@ -48,7 +56,7 @@ pairings:
   dka_hco3:
     icd_prefixes: [E10.10, E10.11, E11.10, E11.11]
     loinc: '1963-8'    # HCO3 serum
-    expected_band: [0.0, 18.0]
+    expected_band: [0.0, 18.0]  # mEq/L
     direction: low
     rationale: >-
       ADA severity criteria: HCO3 < 18 mEq/L on presentation defines
@@ -57,19 +65,19 @@ pairings:
   acute_mi_troponin:
     icd_prefixes: [I21, I22]
     loinc: '10839-9'   # Troponin I
-    expected_band: [0.04, 100.0]
+    expected_band: [0.04, 100.0]  # ng/mL; 0.04 is the 99th-percentile upper reference limit of most assays
     direction: high
     rationale: >-
       Universal Definition of MI: Troponin I above 99th-percentile URL
       (0.04 ng/mL for most assays).
 
-  # Issue #2282: emitted CKD codes do not carry the stage (US N18.9, JP N18),
-  # so stage 3+ is matched on Condition.stage[].summary.text.
+  # The CKD codes the simulator emits do not carry the stage (US N18.9, JP N18), so stage 3 or higher is matched on the
+  # stage text of the diagnosis instead: `stage_in` lists the stage names that trigger the pairing (Issue #2282).
   ckd_stage_creatinine:
     icd_prefixes: [N18]
     stage_in: [CKD G3a, CKD G3b, CKD G4, CKD G5]
     loinc: '2160-0'    # Serum creatinine
-    expected_band: [1.3, 20.0]
+    expected_band: [1.3, 20.0]  # mg/dL
     direction: high
     rationale: >-
       KDIGO 2012: CKD stage 3+ corresponds to eGFR ≤ 60 mL/min/1.73m²,
@@ -78,7 +86,7 @@ pairings:
   t2dm_hba1c:
     icd_prefixes: [E11.9]
     loinc: '4548-4'    # HbA1c
-    expected_band: [6.5, 20.0]
+    expected_band: [6.5, 20.0]  # percent
     direction: high
     rationale: >-
       ADA: HbA1c ≥ 6.5% is diagnostic threshold for type-2 diabetes.
@@ -86,7 +94,7 @@ pairings:
   bacterial_pneumonia_wbc:
     icd_prefixes: [J13, J14, J15]
     loinc: '6690-2'    # WBC
-    expected_band: [11.0, 500.0]
+    expected_band: [11.0, 500.0]  # 10^9 cells/L
     direction: high
     rationale: >-
       Infection response: WBC > 11 × 10^9/L is one of the SIRS criteria
@@ -95,7 +103,7 @@ pairings:
   anemia_hgb:
     icd_prefixes: [D50, D51, D52, D53, D62, D63, D64]
     loinc: '718-7'     # Hb
-    expected_band: [0.0, 12.0]
+    expected_band: [0.0, 12.0]  # g/dL
     direction: low
     rationale: >-
       WHO anemia cutoffs: Hgb < 12 g/dL (non-pregnant adult female) /
@@ -105,7 +113,7 @@ pairings:
   chf_bnp:
     icd_prefixes: [I50]
     loinc: '30934-4'   # BNP serum
-    expected_band: [100.0, 5000.0]
+    expected_band: [100.0, 5000.0]  # pg/mL
     direction: high
     rationale: >-
       Framingham / ACC-AHA heart failure criteria: BNP > 100 pg/mL

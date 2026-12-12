@@ -1,21 +1,35 @@
-# PR3b-3 narrow / de-escalation ladder per (hai_type, organism_snomed).
-# Each list is the narrow→broad preference order: walk top-down, accept the
-# first drug whose susceptibility result is "S". "I" / "R" / missing skip
-# to the next ladder entry. Empty / all-non-S → empirical continues.
+# What it is: For each hospital-acquired infection type and each germ (identified by its SNOMED code), the
+#   antibiotics in order from the narrowest (most targeted) to the broadest. Once the lab reports which drugs
+#   the germ is sensitive to, the simulator walks down the list and switches to the first drug the germ is
+#   sensitive to ("S").
+# Affects: The de-escalation step of simulated infection treatment: which narrower antibiotic replaces the
+#   broad first-line regimen after the culture result, and therefore the antibiotic orders of those patients.
+# Read by: clinosim/modules/antibiotic/engine.py (narrow-ladder loader and its load-time validation).
+# How to edit: Text edit. Each list is ordered narrow to broad; the order matters. Every
+#   (infection type, germ code, drug) triple must also appear in the hospital antibiogram file
+#   hai_antibiogram.yaml in the same folder (the table of which germ is sensitive to which drug), and the
+#   drug must be an antibiotic the simulator knows; the loader refuses the file otherwise.
+# Units: n/a (the file holds codes and drug names; no numeric values).
+# Source: modelling choice of this simulator; the order follows common narrow-to-broad practice described in
+#   the notes below.
+# Terms: HAI, culture, S / I / R, SNOMED CT: see docs/reference/glossary.md. De-escalation = switching to a
+#   narrower drug once the germ is known. MSSA = methicillin-sensitive Staphylococcus aureus; MRSA =
+#   methicillin-resistant S. aureus. CoNS = coagulase-negative staphylococci. Gram-positive (G+) and
+#   Gram-negative (G-) are the two broad germ groups. AmpC = an enzyme that makes some germs resist
+#   ceftriaxone. TMP-SMX = trimethoprim-sulfamethoxazole.
 #
-# Every (hai_type, organism_snomed, drug_key) entry MUST be present in
-# hai_antibiogram.yaml (3-way validation at load time). The validation also
-# verifies hai_type ∈ HAI_TYPES and drug_key ∈ ANTIBIOTIC_DRUGS.
-#
-# Clinical narrow→broad rationale:
-#   G+ (S.aureus, S.epidermidis): cefazolin (MSSA narrow) → vancomycin (MRSA)
-#   G- bloodstream (CLABSI/VAP): ceftriaxone → ciprofloxacin → cefepime →
-#                                piperacillin_tazobactam → meropenem
-#   G- urinary (CAUTI): trimethoprim_sulfamethoxazole (PO UTI standard) →
-#                       ciprofloxacin → ceftriaxone → cefepime → meropenem
-#   P.aeruginosa: cefepime → piperacillin_tazobactam → ciprofloxacin → meropenem
-#                 (no ceftriaxone — intrinsic R)
-#   S.maltophilia: trimethoprim_sulfamethoxazole only (intrinsic R to β-lactams)
+# History / Notes (kept from earlier maintainers):
+#   How a list is used: walk top-down and accept the first drug whose susceptibility result is "S"
+#   (sensitive). "I" (intermediate), "R" (resistant) or a missing result skip to the next entry. If the list
+#   is empty or no entry is "S", the first-line (empirical) regimen continues.
+#   Clinical reasoning per germ group:
+#     G+ (S. aureus, S. epidermidis): cefazolin (narrow, for MSSA) then vancomycin (for MRSA).
+#     G- bloodstream (clabsi, vap): ceftriaxone, ciprofloxacin, cefepime, piperacillin_tazobactam, meropenem.
+#     G- urinary (cauti): trimethoprim_sulfamethoxazole (the usual oral choice for urinary infection), then
+#       ciprofloxacin, ceftriaxone, cefepime, meropenem.
+#     P. aeruginosa: cefepime, piperacillin_tazobactam, ciprofloxacin, meropenem (no ceftriaxone: the germ
+#       is naturally resistant).
+#     S. maltophilia: trimethoprim_sulfamethoxazole only (naturally resistant to beta-lactam drugs).
 
 metadata:
   kind: reference

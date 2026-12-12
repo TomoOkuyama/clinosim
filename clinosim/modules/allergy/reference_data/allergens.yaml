@@ -1,42 +1,53 @@
-# Allergen catalog (PR1 scope = medication + food + environment 3 category)
-# Each entry: allergen_code (SNOMED CT) + display + prevalence (age-group reference)
-#             + criticality + common_reactions
-# Sampling: 15% patient overall_prob gate → category-weighted single allergy
-# validated by the AllergenConfig Pydantic model in engine.py
+# What it is: The list of allergies the simulator can give a patient: seven allergens (three drug groups,
+#   two foods and two environmental allergens) with their SNOMED CT code, how common each is, how serious a
+#   reaction is, and the typical reactions. It also sets how many patients have an allergy at all, how many
+#   have several, how allergies appear or fade as people age, the youngest age for each kind, and how the
+#   "no known allergy" statement is recorded.
+# Affects: The allergy records (FHIR AllergyIntolerance) of simulated patients, the drug-safety checks that
+#   avoid a drug a patient is allergic to, and the allergy lines of generated notes.
+# Read by: clinosim/modules/allergy/engine.py (shape validated by the AllergenConfig model there);
+#   clinosim/modules/population/aging.py (the yearly allergy drift); the FHIR builder
+#   clinosim/modules/output/fhir_r4/conditions/allergy_intolerance.py.
+# How to edit: Text edit. Each allergen needs allergen_code (SNOMED CT, must be a currently active concept),
+#   prevalence, criticality (low / high), common_reactions (manifestation_snomed + severity mild / moderate /
+#   severe) and optional country_codes (a country's own code in place of SNOMED CT). Age keys of
+#   polyallergy.probability_given_any_allergy must cover every age once, the last one open-ended.
+# Units: prevalence values are fractions between 0 and 1 (0.08 = 8 % of adults); minimum_age_months in
+#   completed months of age; ages in years; annual_rate_* are probabilities per year (0.005 = 0.5 % a year);
+#   additional_count_weights are relative weights; boosts are added fractions.
+# Source: SNOMED CT International codes checked on the SNOMED International browser
+#   (https://browser.ihtsdotools.org/) and tx.fhir.org $lookup on 2026-07-01 and re-checked against the
+#   International Edition 2025-02-01. Age limits: Boyce et al., NIAID food allergy guidelines, JACI
+#   2010;126:S1-S58; the Japanese Society of Pediatric Allergy and Clinical Immunology food allergy guideline
+#   2021; the MHLW weaning guide 2019 (離乳は生後5-6か月); ARIA 2008 update, Bousquet et al., Allergy
+#   2008;63 Suppl 86:8-160. Drift: Sicherer & Sampson, JACI 2014; Thong, Allergol Int 2016. The prevalence
+#   figures themselves are modelling choices of this simulator, chosen against the benchmarks in the notes.
+# Terms: SNOMED CT, FHIR resource, JP Core / JP-CLINS: see docs/reference/glossary.md. Allergen = the
+#   substance that causes the allergy. NKA = "no known allergy", recorded as a positive statement.
+#   Criticality = how dangerous a reaction could be (low / high). Polyallergy = more than one allergy.
+#   Cross-reactivity = an allergy to one drug making another related drug likely to cause a reaction (for
+#   example penicillin and cephalosporins). JFAGY = the Japanese allergen code set required by JP-CLINS.
 #
-# SCOPE (B-4 2026-08-28): the 15% overall_prob reflects the fraction of
-# patients with a CLINICALLY DOCUMENTED AllergyIntolerance record in an
-# EHR — medication (Penicillin/Aspirin/Sulfa/etc.), severe food (peanut,
-# shellfish, egg), or environmental substance (latex). This is NOT the
-# fraction of the population with ANY allergic disease.
-#
-# Real-world benchmarks:
-#   * MHLW アレルギー疾患実態調査 2011: 30-40% 一般人口が「何らかの
-#     アレルギー疾患」を持つ。この統計は花粉症 (J30) や食物不耐 (K90.4)
-#     を含み、それらは FHIR 上 Condition として emit されるので
-#     AllergyIntolerance の指標としては使えない (apples-to-oranges)。
-#   * 薬物アレルギー documented rate: 5-10% (single item).
-#   * Combined clinically documented AllergyIntolerance in real hospital
-#     EHR: typically 10-20% depending on documentation practice.
-#
-# 15% is a defensible middle ground for "AllergyIntolerance documented".
-# Comparing the emitted rate against the 30-40% ANY-allergy statistic is
-# a scope mismatch — see scripts/audit_realworld_stats_jp.py notes and
-# modules/allergy/README.md "Scope: AllergyIntolerance ≠ any allergic disease".
-#
-# SNOMED CT codes verified via SNOMED International browser
-# (https://browser.ihtsdotools.org/) and tx.fhir.org $lookup, 2026-07-01;
-# re-verified against the International Edition 2025-02-01 on tx.fhir.org
-# (Issue #3128, codes/authoritative/snomed_allergy_tx.json).
-#
-# country_codes (Issue #3128): the code a country's profile requires in place
-# of SNOMED CT, as {system: <codes/data registry key>, code}. JP-CLINS 1.13.0
-# binds AllergyIntolerance.code.coding (required) to JP_AllergyIntolerance_VS,
-# which holds the JFAGY allergen CodeSystems only. A drug-class allergy with
-# no JFAGY drug code (penicillins, sulfonamides) takes the JFAGY medication
-# dummy code, which the profile allows, and is named in code.text.
-# Allergen substance codes: SNOMED CT International edition.
-# Reaction manifestation codes: SNOMED CT findings / disorders.
+# History / Notes (kept from earlier maintainers):
+#   Scope: the overall allergy gate of 15 % of patients is the share with a clinically documented
+#   AllergyIntolerance record in an electronic health record (a drug such as penicillin, aspirin or
+#   sulfonamide, a severe food such as peanut, shellfish or egg, or an environmental substance such as
+#   latex). It is not the share of the population with any allergic disease.
+#   Real-world benchmarks: the Japanese MHLW allergic-disease survey of 2011 reports 30-40 % of the general
+#   population with some allergic disease; that includes hay fever (J30) and food intolerance (K90.4), which
+#   the simulator writes as Conditions, so it is not comparable with AllergyIntolerance. A documented drug
+#   allergy rate is 5-10 % (single item); documented AllergyIntolerance in real hospital records is
+#   typically 10-20 % depending on documentation practice. 15 % is a defensible middle. Comparing the
+#   emitted rate with the 30-40 % statistic is a scope mismatch (see clinosim/modules/allergy/README.md,
+#   "Scope: AllergyIntolerance is not any allergic disease").
+#   Sampling: a patient passes the 15 % gate, then one allergy is drawn by category weight.
+#   country_codes (issue #3128): the code a country's profile requires in place of SNOMED CT, as
+#   {system: <registry key of the code table>, code}. JP-CLINS 1.13.0 binds AllergyIntolerance.code.coding
+#   (required) to JP_AllergyIntolerance_VS, which holds the JFAGY allergen code systems only. A drug-class
+#   allergy with no JFAGY drug code (penicillins, sulfonamides) takes the JFAGY medication dummy code, which
+#   the profile allows, and is named in code.text.
+#   Allergen substance codes are SNOMED CT International; reaction manifestation codes are SNOMED CT
+#   findings and disorders.
 
 metadata:
   kind: reference
@@ -45,11 +56,9 @@ metadata:
 
 allergens:
   medication:
-    # Session 57 v3 fix: 387207008 is Ibuprofen in SNOMED CT International
-    # 2026-06-01 — swap to 764146007 ("Penicillin"). The previous choice
-    # 373270004 ("Substance with penicillin structure") became INACTIVE
-    # in SNOMED CT International; verified 2026-10-22 via tx.fhir.org
-    # $lookup. 764146007 is the active replacement (Issue #1768).
+    # Penicillin. An earlier code, 387207008, is Ibuprofen in SNOMED CT International (2026-06-01), and
+    # the choice after it, 373270004 ("Substance with penicillin structure"), became inactive; 764146007
+    # ("Penicillin") is the active replacement, verified 2026-10-22 via tx.fhir.org $lookup (issue #1768).
     - allergen_code: "764146007"
       country_codes:
         JP: {system: jp-jfagy-medication-allergen, code: "D9M000000000"}
@@ -57,14 +66,12 @@ allergens:
         adult: 0.08              # 8% population
       criticality: high
       common_reactions:
-        # Session 57 v3 fix: 247472004 is Weal in SNOMED CT International
-        # 2026-06-01 — swap to 271807003 (Eruption of skin) for "Rash".
+        # Rash: 271807003 (Eruption of skin). The earlier code 247472004 is "Weal" in SNOMED CT (2026-06-01).
         - manifestation_snomed: "271807003"
           severity: mild
         - manifestation_snomed: "39579001"
           severity: severe
-    # Session 57 v3 fix: 372687004 is Amoxicillin in SNOMED CT International
-    # 2026-06-01 — swap to 387458008 (Aspirin, substance).
+    # Aspirin (substance) 387458008. The earlier code 372687004 is Amoxicillin in SNOMED CT (2026-06-01).
     - allergen_code: "387458008"
       country_codes:
         JP: {system: jp-jfagy-medication-allergen-gcm, code: "GCM1143001X1ZZZ"}
@@ -74,9 +81,8 @@ allergens:
       common_reactions:
         - manifestation_snomed: "271807003"
           severity: mild
-    # Session 57 v3 fix: 303408005 is not present in SNOMED CT International
-    # 2026-06-01. Issue #3128: 115556009 is unknown to the 2025-02-01 edition
-    # too — 387406002 (Sulfonamide, substance).
+    # Sulfonamide (substance) 387406002. Earlier codes 303408005 (absent from SNOMED CT International,
+    # 2026-06-01) and 115556009 (unknown to the 2025-02-01 edition, issue #3128) were replaced.
     - allergen_code: "387406002"
       country_codes:
         JP: {system: jp-jfagy-medication-allergen, code: "D9M000000000"}
@@ -88,9 +94,8 @@ allergens:
           severity: moderate
 
   food:
-    # feedback FB-F8 (session 48 cycle 8): SNOMED CT 227037002 は inactive、
-    # Issue #3128: 735038006 は 2025-02-01 版に存在しない — 303300008
-    # "Egg protein (substance)"。JP は JFAGY 鶏卵。
+    # Egg protein (substance) 303300008; JP uses the JFAGY code for hen's egg (鶏卵). Earlier codes 227037002
+    # (inactive) and 735038006 (absent from the 2025-02-01 edition, issue #3128) were replaced.
     - allergen_code: "303300008"
       country_codes:
         JP: {system: jp-jfagy-food-allergen, code: "J9FB13110000"}
@@ -100,8 +105,8 @@ allergens:
       common_reactions:
         - manifestation_snomed: "271807003"
           severity: mild
-    # feedback FB-F8: SNOMED CT 256349002 は inactive、
-    # Issue #3128: 735029006 は Shellfish だった — 412071004 "Wheat (substance)"。
+    # Wheat (substance) 412071004. Earlier codes 256349002 (inactive) and 735029006 (which is Shellfish,
+    # issue #3128) were replaced.
     - allergen_code: "412071004"
       country_codes:
         JP: {system: jp-jfagy-food-allergen, code: "J9FA15000000"}
@@ -113,8 +118,8 @@ allergens:
           severity: mild
 
   environment:
-    # Issue #3128: 256262001 is European white birch pollen — 782576004
-    # Tree pollen (substance); JP JFAGY 樹木.
+    # Tree pollen (substance) 782576004; JP uses the JFAGY code for trees (樹木). The earlier code 256262001
+    # is European white birch pollen (issue #3128).
     - allergen_code: "782576004"
       country_codes:
         JP: {system: jp-jfagy-nonfood-nonmedication-allergen, code: "J9NK13000000"}
@@ -122,12 +127,11 @@ allergens:
         adult: 0.20              # 20% — 高頻度
       criticality: low
       common_reactions:
-        # Session 57 v3 fix: 21719001 is Pollinosis in SNOMED CT International
-        # 2026-06-01 — swap to 61582004 (Allergic rhinitis, disorder).
+        # Allergic rhinitis (disorder) 61582004. The earlier code 21719001 is Pollinosis in SNOMED CT (2026-06-01).
         - manifestation_snomed: "61582004"
           severity: mild
-    # Issue #3128: 260219005 is unknown to the 2025-02-01 edition — 260147004
-    # House dust mite (organism); JP JFAGY ダニ.
+    # House dust mite (organism) 260147004; JP uses the JFAGY code for mites (ダニ). The earlier code
+    # 260219005 is unknown to the 2025-02-01 edition (issue #3128).
     - allergen_code: "260147004"
       country_codes:
         JP: {system: jp-jfagy-nonfood-nonmedication-allergen, code: "J9NM12000000"}
@@ -135,8 +139,7 @@ allergens:
         adult: 0.15
       criticality: low
       common_reactions:
-        # Session 57 v3 fix: 21719001 is Pollinosis in SNOMED CT International
-        # 2026-06-01 — swap to 61582004 (Allergic rhinitis, disorder).
+        # Allergic rhinitis (disorder) 61582004. The earlier code 21719001 is Pollinosis in SNOMED CT (2026-06-01).
         - manifestation_snomed: "61582004"
           severity: mild
 
@@ -175,13 +178,12 @@ minimum_age_months:
 # positive "No Known Allergies" AllergyIntolerance record, not left silent.
 #
 # SNOMED 716186003 "No known allergy" is the standard code per HL7 Argonaut /
-# US Core / JP Core guidance. See feedback_empty_vs_wrong_assertion.md —
-# absence-of-record and positive-NKA-assertion carry different clinical
-# meanings and must not collapse into the same signal.
+# US Core / JP Core guidance. An absent record and a positive "no known allergy" statement carry different
+# clinical meanings (empty means unknown, not none) and must not collapse into the same signal.
 # ---------------------------------------------------------------------------
 nka:
-  # META #1805 Phase A: allergen_code points to snomed-ct.yaml authority;
-  # EN+JA displays live there (716186003 → "No known allergy" / "アレルギー歴なし")
+  # allergen_code points to the simulator's SNOMED CT table (clinosim/codes/data/snomed-ct.yaml, the
+  # authority; issue #1805); the English and Japanese displays live there (716186003 → "No known allergy" / "アレルギー歴なし")
   # and resolve via code_lookup("snomed-ct", code, lang) at emit time.
   allergen_code: "716186003"    # SNOMED CT: No known allergy
   # Issue #2790: a current NKA assertion is active (HL7 R4 example

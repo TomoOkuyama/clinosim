@@ -1,54 +1,58 @@
-# Weaning a vasopressor / inotrope infusion and the discharge gate after it
-# (Issue #3270).
+# What it is: When to stop the drip of a blood-pressure-raising drug (vasopressor or inotrope) in intensive care, and
+#   the rule that a patient is not sent home until they have been off that drip for a day. The drip is
+#   stopped once the blood pressure has stayed at or above the target long enough.
+# Affects: The stop time of vasopressor and inotrope infusions in the medication records, and the length of stay: a
+#   patient who was on such a drip stays at least one more hospital day after it, up to a cap.
+# Read by: clinosim/simulator/vasoactive_support.py (vasoactive_weaning_rules), applied in the inpatient daily loop
+#   (clinosim/simulator/daily_loop.py) and the discharge gate.
+# How to edit: Text edit only. map_target_mmhg is shared with vasopressor_initiation.yaml: keep the two consistent.
+# Units: map_target_mmhg is millimetres of mercury (mmHg); stable_hours is hours;
+#   off_support_days_before_discharge and max_extension_days are hospital days; min_bp_readings is a count
+#   of readings.
+# Source: Surviving Sepsis Campaign 2021 (Evans et al., Intensive Care Med 2021;47:1181-1247), Recommendation 9;
+#   the US prescribing information of norepinephrine and dobutamine (openFDA). The window lengths and the
+#   extension cap are modelling choices of this simulator; see Notes.
+# Terms: Vasopressor = a drug that raises blood pressure. Inotrope = a drug that strengthens the heartbeat.
+#   Infusion = a continuous drip. MAP = mean arterial pressure. Wean = reduce and stop gradually. Shock =
+#   dangerously low blood flow. Discharge gate = the checks a patient must pass before going home. More:
+#   docs/reference/glossary.md.
 #
-# Read by clinosim/simulator/vasoactive_support.py (`vasoactive_weaning_rules`)
-# and applied in the inpatient daily loop (simulator/daily_loop.py):
-#
-#   - Wean. At the start of each hospital day the running vasopressor and
-#     inotrope infusions (the `trigger_classes` of drug_safety's vasoactive_hold.yaml, given
-#     as continuous infusions) are stopped together when, over the
-#     `stable_hours` before, every blood pressure recorded has a mean arterial
-#     pressure of at least `map_target_mmhg`, at least `min_bp_readings` were
-#     recorded, no vasoactive infusion was started in that window, and the
-#     patient is out of shock (the daily loop's `in_shock`: shock-level
-#     perfusion or distributive shock, the same physiology that sends a patient
-#     to the ICU). The order ends at the start of the day; no dose of it is
-#     given after. Residual hypoperfusion without shock keeps the patient from
-#     going home through the discharge gate's own perfusion limit.
-#   - Discharge gate. A patient is not discharge-ready, not safe for home, and
-#     the stay is extended (up to the protocol's maximum stay, then by at most
-#     `max_extension_days` more), while a vasoactive infusion ran on any of the
-#     last `off_support_days_before_discharge` hospital days: the patient is
-#     observed off support before going home.
-#
-# Sources:
-#   - Surviving Sepsis Campaign: International Guidelines for Management of
-#     Sepsis and Septic Shock 2021 (Evans et al., Intensive Care Med 2021;
-#     47:1181-1247), Recommendation 9: "For adults with septic shock on
-#     vasopressors, we recommend an initial target mean arterial pressure
-#     (MAP) of 65 mm Hg over higher MAP targets." -> map_target_mmhg.
-#   - Norepinephrine bitartrate injection, US FDA prescribing information
-#     (openFDA set id 0ea48ab6-e166-df31-b132-70ef982a2d02), 2.1
-#     Discontinuation: "When discontinuing the infusion, reduce the flow rate
-#     gradually. Avoid abrupt withdrawal."; 5.2 Hypotension after Abrupt
-#     Discontinuation: "Sudden cessation of the infusion rate may result in
-#     marked hypotension." -> the infusion is stopped only after a stable
-#     period, and the patient is observed off support before discharge.
-#   - Dobutamine in 5% dextrose injection, US FDA prescribing information
-#     (openFDA set id 3418aa46-2d9a-39f3-e063-6294a90a2961): "ECG and blood
-#     pressure should be continuously monitored" (Precautions) — an inotrope
-#     infusion is monitored care, not care at home.
-# The lengths of the stable window (one day of recorded pressures) and of the
-# observation off support (one hospital day) and the extension cap are
-# clinosim modelling choices: the sources above require a gradual stop and
-# monitoring but give no duration.
+# Notes:
+#   Wean: at the start of each hospital day the running vasopressor and inotrope infusions (the
+#     `trigger_classes` of drug_safety's vasoactive_hold.yaml, given as continuous infusions) are stopped
+#     together when, over the `stable_hours` before, every blood pressure recorded has a mean arterial
+#     pressure of at least `map_target_mmhg`, at least `min_bp_readings` were recorded, no vasoactive
+#     infusion was started in that window, and the patient is out of shock (the daily loop's `in_shock`:
+#     shock-level perfusion or distributive shock, the same physiology that sends a patient to the ICU).
+#     The order ends at the start of the day; no dose of it is given after. Residual poor perfusion
+#     without shock keeps the patient from going home through the discharge gate's own perfusion limit.
+#   Discharge gate: a patient is not discharge-ready, not safe for home, and the stay is extended (up to
+#     the protocol's maximum stay, then by at most `max_extension_days` more), while a vasoactive infusion
+#     ran on any of the last `off_support_days_before_discharge` hospital days: the patient is observed
+#     off support before going home.
+#   Sources read: Surviving Sepsis Campaign 2021, Recommendation 9: 'For adults with septic shock on
+#     vasopressors, we recommend an initial target mean arterial pressure (MAP) of 65 mm Hg over higher
+#     MAP targets' (-> map_target_mmhg). Norepinephrine bitartrate injection, US FDA prescribing
+#     information (openFDA set id 0ea48ab6-e166-df31-b132-70ef982a2d02), 2.1 Discontinuation: 'When
+#     discontinuing the infusion, reduce the flow rate gradually. Avoid abrupt withdrawal.'; 5.2
+#     Hypotension after Abrupt Discontinuation: 'Sudden cessation of the infusion rate may result in
+#     marked hypotension.' (-> the infusion is stopped only after a stable period, and the patient is
+#     observed off support before discharge). Dobutamine in 5% dextrose injection, US FDA prescribing
+#     information (openFDA set id 3418aa46-2d9a-39f3-e063-6294a90a2961), Precautions: 'ECG and blood
+#     pressure should be continuously monitored' (an inotrope infusion is monitored care, not care at
+#     home).
+#   The lengths of the stable window (one day of recorded pressures), of the observation off support (one
+#     hospital day) and the extension cap are modelling choices of this simulator: the sources require a
+#     gradual stop and monitoring but give no duration.
+#   Added for Issue #3270.
+
 metadata:
   kind: reference
   name: vasoactive_weaning
   source: clinosim
 
-map_target_mmhg: 65
-stable_hours: 24
-min_bp_readings: 2
-off_support_days_before_discharge: 1
-max_extension_days: 7
+map_target_mmhg: 65   # mean arterial pressure at or above which the patient counts as stable
+stable_hours: 24   # hours of recorded pressures that must all be at or above the target
+min_bp_readings: 2   # fewest pressure readings that make the window count
+off_support_days_before_discharge: 1   # hospital days off the drip required before going home
+max_extension_days: 7   # most extra days the stay may be lengthened for this rule

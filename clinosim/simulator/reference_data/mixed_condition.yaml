@@ -1,48 +1,55 @@
-# How the co-disease of a mixed admission (condition_type "mixed") is managed
-# (Issue #3392).
+# What it is: How a second disease of a combined admission is handled. A 'mixed' admission carries two diseases, the
+#   main one and a co-disease (bacterial pneumonia when its protocol exists); this file says how often the
+#   second one is noticed late, on which hospital day, and how fast its effects fade once it is treated.
+# Affects: The diagnoses, orders and course of mixed admissions: the co-disease is always coded as a secondary
+#   diagnosis, but its work-up and treatment may start on hospital day 1-3 instead of at admission, and its
+#   fever and inflammation settle gradually after treatment.
+# Read by: clinosim/simulator/mixed_condition.py, applied in the inpatient simulator
+#   (clinosim/simulator/inpatient.py) and the daily loop (clinosim/simulator/daily_loop.py).
+# How to edit: Text edit only. Keep recognition_day_min at 1 or more and not above recognition_day_max (the file will
+#   not load otherwise); recovery_days is at least 1; the probability is between 0 and 1.
+# Units: delayed_recognition_probability is a fraction (0-1); recognition_day_min and recognition_day_max are
+#   hospital days (1 = admission day); recovery_days is a number of days.
+# Source: Modelling choice of this simulator: no source was read for these values. The 30 percent is the value the
+#   simulator's missed-secondary-diagnosis rate has always had; the days are the first days of an acute
+#   stay. They are not guideline figures.
+# Terms: Mixed admission = an admission with two diseases. Co-disease = the second disease. Work-up = tests
+#   ordered to find or confirm a diagnosis. Protocol = the list of tests and treatments of a disease. Axis =
+#   one tracked body-state variable (inflammation, oxygenation and so on). IV fluid = a drip. DVT
+#   prophylaxis = drugs or devices that prevent leg-vein clots. More: docs/reference/glossary.md.
 #
-# Read by clinosim/simulator/mixed_condition.py and applied in the inpatient
-# simulator (simulator/inpatient.py, simulator/daily_loop.py). A mixed
-# admission carries two diseases: the primary one and a co-disease (bacterial
-# pneumonia when its protocol exists). The co-disease drives physiology from
-# the admission, so it is always coded as a secondary diagnosis and always
-# worked up and treated by its own protocol's admission orders.
-#
-#   - Delayed recognition. `delayed_recognition_probability` of the co-diseases
-#     are recognised late (the finding of the primary stay hides them): their
-#     work-up and treatment start on a hospital day between
-#     `recognition_day_min` and `recognition_day_max` instead of the
-#     admission. The decision and the day follow a SHA of the encounter id, so
-#     no random stream of the stay is read. A late recognised co-disease is
-#     the missed diagnosis of the stay (`ClinicalDiagnosis.missed_diagnoses`),
-#     which raises the readmission rate as before.
-#   - Recovery. From the day the co-disease is treated, the axes of
-#     `recovered_axes` that its onset raised return to where they were, in
-#     equal daily steps over `recovery_days` days. Without it the co-disease
-#     has no course and the fever / CRP it caused would last the whole stay.
-#   - Orders. The co-disease protocol's admission orders are merged into the
-#     stay's: a lab or study the stay already has is not ordered twice, and a
-#     supportive entry whose type the stay already carries is left out
-#     (`always_skipped_supportive_types` are never ordered a second time: one
-#     maintenance fluid and one thromboprophylaxis per stay).
-#
-# Source: none read for these values. They are model choices (the 30 % is the
-# value the missed-secondary-diagnosis rate of the simulator has always had;
-# the days are the first days of an acute stay), not guideline figures.
+# Notes:
+#   The co-disease drives the patient's physiology from admission, so it is always coded as a secondary
+#     diagnosis and always worked up and treated by its own protocol's admission orders.
+#   Delayed recognition: `delayed_recognition_probability` of the co-diseases are recognised late (the
+#     findings of the main disease hide them): their work-up and treatment start on a hospital day between
+#     `recognition_day_min` and `recognition_day_max` instead of at admission. The decision and the day
+#     are taken from a hash of the encounter id, so no random stream of the stay is used. A
+#     late-recognised co-disease counts as the missed diagnosis of the stay, which raises the readmission
+#     rate as before.
+#   Recovery: from the day the co-disease is treated, the body-state axes in `recovered_axes` that its
+#     onset raised return to where they were, in equal daily steps over `recovery_days` days. Without it
+#     the co-disease would have no course and the fever and CRP it caused would last the whole stay.
+#   Orders: the co-disease protocol's admission orders are merged into the stay's: a lab or study the stay
+#     already has is not ordered twice, and a supportive entry whose type the stay already carries is left
+#     out; types in `always_skipped_supportive_types` are never ordered a second time (one maintenance
+#     fluid and one thromboprophylaxis per stay).
+#   Added for Issue #3392.
+
 metadata:
   kind: reference
   name: mixed_condition
   source: clinosim
 
-delayed_recognition_probability: 0.30
-recognition_day_min: 1
-recognition_day_max: 3
-recovery_days: 7
-recovered_axes:
+delayed_recognition_probability: 0.30  # share of co-diseases that are recognised late
+recognition_day_min: 1   # earliest hospital day of late recognition
+recognition_day_max: 3   # latest hospital day of late recognition
+recovery_days: 7   # days over which the raised axes return to baseline after treatment starts
+recovered_axes:   # body-state axes raised by the co-disease's onset that recover after treatment
   - inflammation_level
   - oxygenation_impairment
   - sympathetic_activation
   - perfusion_status
-always_skipped_supportive_types:
+always_skipped_supportive_types:   # supportive order types never added twice to one stay
   - IV_fluid
   - DVT_prophylaxis

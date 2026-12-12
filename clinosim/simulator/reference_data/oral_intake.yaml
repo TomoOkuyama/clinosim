@@ -1,40 +1,51 @@
-# Oral intake of a patient who cannot swallow safely (Issue #3552).
+# What it is: The rule for feeding a patient who cannot swallow safely. A patient whose level of consciousness is
+#   reduced (responds only to pain, or not at all), or who is on a breathing machine, is made nil by mouth,
+#   and their tablets and other oral doses are held.
+# Affects: The diet orders and the medication administration records of inpatients: a held oral dose is recorded as
+#   'held' with a reason instead of 'given', and the diet shows nil by mouth (NPO) while the patient is in
+#   that state.
+# Read by: clinosim/simulator/oral_intake.py (oral_intake_rules), applied in clinosim/simulator/daily_loop.py
+#   (_order_diet and _hold_oral_intake).
+# How to edit: Text edit only. Each `hold_reason_*` text must match a key of
+#   clinosim/locale/shared/medication_hold_reasons.yaml, which gives its English and Japanese display; a
+#   text with no such key stops loading.
+# Units: n/a (the file holds level codes, switches and sentences; it has no number).
+# Source: Modelling choice of this simulator. No guideline was read for this file; the rule rests on the general
+#   nursing principle that a patient who does not respond to voice cannot be fed or given tablets by mouth
+#   without a risk of choking on the food or drug (aspiration).
+# Terms: AVPU = a four-level scale of consciousness: A alert, V responds to voice, P responds to pain, U
+#   unresponsive. NPO (nil per os) = nothing by mouth. PO = by mouth. NIV = non-invasive ventilation
+#   (breathing support through a mask). MAR = medication administration record. NEWS2 = a national
+#   early-warning score for deterioration. More: docs/reference/glossary.md.
 #
-# Read by clinosim/simulator/oral_intake.py (`oral_intake_rules`) and applied
-# in clinosim/simulator/daily_loop.py (`_order_diet`, `_hold_oral_intake`).
-# A patient whose latest recorded AVPU level is one of `npo_consciousness_levels`
-# (P = responds to pain, U = unresponsive) is made nil by mouth: the diet order
-# is `npo_diet` from that reading until the first diet order of a later hospital
-# day that follows a reading at a better level, and every oral-route
-# (`oral_route`) dose scheduled while the patient is in that state, or while
-# on the ventilator (`npo_while_ventilated`), is held with the matching
-# reason. The reasons are keys of locale/shared/medication_hold_reasons.yaml,
-# which gives their English and Japanese display. A dose under a nil-by-mouth
-# diet order alone (the first hospital day) is still given: the nursing note
-# states that the medication is taken with sips of water.
-#
-# Source status: no guideline was read in the session that wrote this file.
-# The rule is a clinosim modelling choice from the general nursing principle
-# that a patient who does not respond to voice cannot be fed or given tablets
-# by mouth without aspiration risk; `npo_consciousness_levels` reuses the AVPU
-# levels the vital-sign pipeline already records (a reading at P or U is the
-# "reduced level of consciousness" of NEWS2). No list of "essential drugs
-# given with sips" is applied to an unresponsive patient, because a sip is not
-# safe for one; a clinician would convert the drug to an intravenous or
-# enteral route, which this model does not do (the dose is recorded as held),
-# except for the oral step-down of a parenteral course: its parenteral drug is
-# given while the patient is nil by mouth (Issue #4466,
-# order/step_down.py::continue_parenteral_while_nil_by_mouth).
+# Notes:
+#   A patient whose latest recorded AVPU level is one of `npo_consciousness_levels` is made nil by mouth:
+#     the diet order is `npo_diet` from that reading until the first diet order of a later hospital day
+#     that follows a reading at a better level, and every oral-route (`oral_route`) dose scheduled while
+#     the patient is in that state, or while on the ventilator (`npo_while_ventilated`) or on non-invasive
+#     ventilation (`npo_while_niv`), is held with the matching reason. A dose under a nil-by-mouth diet
+#     order alone (the first hospital day) is still given: the nursing note states that the medication is
+#     taken with sips of water.
+#   `npo_consciousness_levels` reuses the AVPU levels the vital-sign pipeline already records (a reading
+#     at P or U is the 'reduced level of consciousness' of NEWS2). No list of 'essential drugs given with
+#     sips' is applied to an unresponsive patient, because a sip is not safe for one. A clinician would
+#     convert the drug to an intravenous or enteral (tube) route, which this model does not do: the dose
+#     is recorded as held. The exception is the oral step-down of a parenteral (injected) course: its
+#     injected drug is given while the patient is nil by mouth (Issue #4466; the step-down logic is in the
+#     order module's step_down.py).
+#   Added for Issue #3552.
+
 metadata:
   kind: reference
   name: oral_intake
   source: clinosim
 
-npo_consciousness_levels: [P, U]
-npo_while_ventilated: true
-npo_while_niv: true
-npo_diet: NPO
-oral_route: PO
+npo_consciousness_levels: [P, U]   # AVPU levels that make the patient nil by mouth: P = responds to pain, U = unresponsive
+npo_while_ventilated: true   # nil by mouth, and oral doses held, while on a ventilator
+npo_while_niv: true   # the same while on non-invasive ventilation
+npo_diet: NPO   # diet order written while nil by mouth
+oral_route: PO   # the route code of the doses that are held
+# Reasons recorded on a held dose (each is a key of medication_hold_reasons.yaml):
 hold_reason_consciousness: "Nil by mouth: level of consciousness reduced (oral dose held)"
 hold_reason_ventilated: "Nil by mouth: on mechanical ventilation (oral dose held)"
 hold_reason_niv: "Nil by mouth: on non-invasive ventilation (oral dose held)"

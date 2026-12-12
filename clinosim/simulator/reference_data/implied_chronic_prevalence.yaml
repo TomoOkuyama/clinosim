@@ -1,16 +1,32 @@
-# Prevalence of a chronic condition among the patients of a disease whose YAML
-# lists it in ``implied_chronic_codes`` (Issue #3263).
+# What it is: For a disease that always comes with another long-term condition in its definition (for example a stroke
+#   usually with atrial fibrillation), this file gives the share of that disease's patients who really carry
+#   the other condition.
+# Affects: How many patients admitted for the disease are recorded with the implied chronic condition (and so its
+#   diagnosis, medicines and follow-up). Without an entry here every patient of the disease carries it.
+# Read by: clinosim/simulator/helpers.py, used where a stay adds the chronic conditions implied by its disease (the
+#   disease YAML's `implied_chronic_codes`).
+# How to edit: Text edit only. Add an entry only for a code that the disease YAML lists in `implied_chronic_codes`,
+#   with a published share as a fraction and its source in a comment.
+# Units: Fractions between 0 and 1 (0.22 = 22 percent of the disease's patients).
+# Source: Oxford Vascular Study, Yiin GSC et al., Stroke 2019;50:21-27 (PMC6314508) for atrial fibrillation before
+#   an ischaemic stroke; ORBIT-AF registry, Steinberg BA et al., Am Heart J 2014;167:735-742 (PMC4006943)
+#   for heart failure with atrial fibrillation. Details at each entry.
+# Terms: Implied chronic condition = a long-term condition that the disease definition lists as usually present.
+#   ICD-10 I48 = atrial fibrillation (AF, an irregular heartbeat); I50 = heart failure; RVR = rapid
+#   ventricular rate. More: docs/reference/glossary.md.
 #
-# An implied code absent from this file is carried by every patient of the
-# disease (the former behaviour). A code listed here is carried by that share
-# of the disease's patients: each patient is drawn once, from a hash of
-# (patient_id, disease_id, code), so the same patient gets the same answer at
-# every stay and no master RNG stream moves.
+# Notes:
+#   An implied code absent from this file is carried by every patient of the disease (the earlier
+#     behaviour). A code listed here is carried by that share of the disease's patients: each patient is
+#     decided once, from a fingerprint (hash) of patient id, disease id and code, so the same patient gets
+#     the same answer at every stay and no other random draw in the simulation moves (Issue #3263).
+
 metadata:
   kind: reference
   name: implied_chronic_prevalence
   source: clinosim
 
+# disease id -> ICD-10 code -> share of the disease's patients who carry it.
 prevalence:
   cerebral_infarction:
     # Known atrial fibrillation before an ischemic stroke: 425 of 1,928
@@ -19,7 +35,7 @@ prevalence:
     # Fibrillation-Associated Stroke and Premorbid Anticoagulation:
     # Population-Based Study and Systematic Review. Stroke 2019;50:21-27
     # (PMC6314508). AF first found at or after the stroke is not "implied".
-    I48: 0.22
+    I48: 0.22   # atrial fibrillation among ischaemic-stroke patients
   atrial_fibrillation_rvr:
     # Heart failure among patients with atrial fibrillation: 67% of the 9,484
     # patients of the ORBIT-AF registry had no heart failure, so about 33% did
@@ -28,4 +44,4 @@ prevalence:
     # atrial fibrillation: results from ORBIT-AF. Am Heart J 2014;167:735-742
     # (PMC4006943). An outpatient registry, so a conservative value for an
     # admitted cohort.
-    I50: 0.33
+    I50: 0.33   # heart failure among patients with atrial fibrillation and rapid ventricular rate

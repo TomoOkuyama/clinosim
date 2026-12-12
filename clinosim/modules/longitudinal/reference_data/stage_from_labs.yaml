@@ -1,47 +1,56 @@
-# Chronic stages the simulated lab results state (Issues #3273, #4549).
-# Read by modules/longitudinal/stage_refresh.py, which rewrites
-# `chronic_conditions[].stage` of each record from the results (up to the end
-# of the record) of the stage's lab.
+# What it is: The rules that turn simulated lab results into the stage label of two long-term conditions:
+#   chronic kidney disease (CKD, stage G1 to G5 from the kidney-filtering value eGFR) and diabetes (the
+#   latest HbA1c blood-sugar value). It gives the stage cut-offs, which lab to read and how the label is
+#   written ("CKD G3a", "HbA1c 7.2%").
+# Affects: The stage text stored on each simulated patient's chronic-condition record (and shown in
+#   outpatient notes), so a patient's stage follows their latest results instead of staying fixed.
+# Read by: clinosim/modules/longitudinal/stage_refresh.py, which rewrites the stage of each chronic-condition
+#   record from the results (up to the end of the record) of the stage's lab.
+# How to edit: Text edit. ckd.stages is a list from the highest min_egfr to the lowest; the first row whose
+#   min_egfr the eGFR reaches wins, so keep the descending order. lab / creatinine_lab are lab names the
+#   simulator already produces.
+# Units: min_egfr in mL/min/1.73 m2 (a kidney-filtration rate); creatinine_unit mg/dL; chronicity_days in
+#   days; decimals = digits after the decimal point of the HbA1c value; HbA1c in percent.
+# Source: KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD, Kidney Int
+#   2024;105(4S), Table 2 "GFR categories in CKD" (G1 >= 90, G2 60-89, G3a 45-59, G3b 30-44, G4 15-29,
+#   G5 < 15) and section 1.1.3 / Practice Point 1.1.3.2 on chronicity, read in the guideline PDF. KDIGO 2012
+#   for the acute kidney injury course. The HbA1c rule is a modelling choice of this simulator.
+# Terms: CKD, AKI, eGFR, KDIGO, HbA1c, creatinine: see docs/reference/glossary.md. G-stage = KDIGO GFR
+#   category. Chronicity = a finding counts as chronic only if present for a minimum of 3 months (90 days).
+#   N18 = the ICD-10 code of CKD.
 #
-# ckd: the KDIGO CKD G category the eGFR (mL/min/1.73 m2) has held over the
-#   chronicity window, for an N18 problem. Source: KDIGO 2024 Clinical Practice Guideline for the
-#   Evaluation and Management of CKD, Kidney Int 2024;105(4S), Table 2 "GFR
-#   categories in CKD" (read in the guideline PDF): G1 >= 90, G2 60-89,
-#   G3a 45-59, G3b 30-44, G4 15-29, G5 < 15. `min_egfr` is the lower bound of
-#   each category, descending. `format` writes the stored label ("CKD G3a").
-#   When a patient has no eGFR result, the eGFR is calculated from the serum
-#   creatinine result (`creatinine_lab`, in `creatinine_unit`) with the
-#   country's equation (modules/physiology/egfr.py, locale/<cc>/egfr_equation.yaml),
-#   as a laboratory reports it (Issue #3466); an eGFR result measured at the
-#   same time as a creatinine is the one used.
-#   `chronicity_days` (Issue #4549): the same guideline defines CKD as
-#   "abnormalities of kidney structure or function, present for a minimum of
-#   3 months, with implications for health", explicitly "a minimum of 3
-#   months (>90 days)" (section 1.1.3), and Practice Point 1.1.3.2 reads "Do
-#   not assume chronicity based upon a single abnormal level for eGFR and ACR,
-#   as the finding could be the result of a recent acute kidney injury (AKI)
-#   event or acute kidney disease (AKD)" (read in the guideline PDF). The
-#   stage is restated only from results spanning more than `chronicity_days`
-#   (the window runs from the latest result more than that long before the
-#   latest one): a worse stage when every result of the window is in it, a
-#   better one likewise; a result drawn while the record's AKI course
-#   (modules/renal/aki_response.py, KDIGO 2012) is active does not count.
-# hba1c: a diabetes problem whose stored stage is an HbA1c ("HbA1c 7.2%";
-#   `prefix`) is restated from the latest HbA1c result, at `decimals` (an
-#   HbA1c already averages about three months).
+# History / Notes (kept from earlier maintainers, issues #3273, #4549, #3466):
+#   ckd: the KDIGO CKD G category that the eGFR has held over the chronicity window, for an N18 problem.
+#   min_egfr is the lower bound of each category, descending; format writes the stored label. When a patient
+#   has no eGFR result, the eGFR is calculated from the serum creatinine result (creatinine_lab, in
+#   creatinine_unit) with the country's equation (clinosim/modules/physiology/egfr.py and the file
+#   locale/<cc>/egfr_equation.yaml), as a laboratory reports it; an eGFR result measured at the same time as
+#   a creatinine is the one used.
+#   chronicity_days: the guideline defines CKD as "abnormalities of kidney structure or function, present
+#   for a minimum of 3 months, with implications for health", explicitly "a minimum of 3 months (>90 days)"
+#   (section 1.1.3), and Practice Point 1.1.3.2 reads "Do not assume chronicity based upon a single abnormal
+#   level for eGFR and ACR, as the finding could be the result of a recent acute kidney injury (AKI) event or
+#   acute kidney disease (AKD)". So the stage is restated only from results spanning more than
+#   chronicity_days (the window runs from the latest result more than that long before the latest one): a
+#   worse stage when every result of the window is in it, a better one likewise; a result drawn while the
+#   record's AKI course (clinosim/modules/renal/aki_response.py, KDIGO 2012) is active does not count.
+#   hba1c: a diabetes problem whose stored stage is an HbA1c value ("HbA1c 7.2%", the label starts with
+#   prefix) is restated from the latest HbA1c result, at `decimals` (an HbA1c already averages about three
+#   months).
+
 metadata:
   kind: reference
   name: stage_from_labs
   source: clinosim
 
 ckd:
-  icd_base: N18
+  icd_base: N18      # ICD-10 code of chronic kidney disease
   lab: eGFR
   creatinine_lab: Creatinine
   creatinine_unit: mg/dL
   format: "CKD {stage}"
-  chronicity_days: 90
-  stages:
+  chronicity_days: 90   # days
+  stages:   # min_egfr = lowest eGFR (mL/min/1.73 m2) of the stage; descending order matters
     - {min_egfr: 90, stage: G1}
     - {min_egfr: 60, stage: G2}
     - {min_egfr: 45, stage: G3a}

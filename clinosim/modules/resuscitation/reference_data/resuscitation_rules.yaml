@@ -1,33 +1,37 @@
-# clinosim/modules/resuscitation/reference_data/resuscitation_rules.yaml
-# The resuscitation attempt that ends the in-hospital death of a full-code
-# patient (Issue #3483). Read by clinosim.modules.resuscitation.engine.
+# What it is: The settings for the cardiopulmonary resuscitation (CPR) attempt that precedes the in-hospital
+#   death of a patient whose status is "full resuscitation": which deaths get an attempt, how long it lasts,
+#   and the adrenaline (epinephrine) injections given during it.
+# Affects: The CPR procedure record and the epinephrine administrations in the record of a simulated patient
+#   who dies in hospital while on full-code status; patients with a do-not-resuscitate status get none.
+# Read by: clinosim/modules/resuscitation/engine.py.
+# How to edit: Text edit. attempt_tier names a tier key of code_status.yaml (clinosim/modules/code_status/
+#   reference_data/). duration_minutes is {min, max}. The epinephrine block sets the drug, dose, route, first
+#   dose time, repeat interval and the youngest age that receives it.
+# Units: duration_minutes, interval_minutes, first_dose_offset_minutes in minutes; dose_quantity in the
+#   unit dose_unit (mg); min_age in years.
+# Source: epinephrine 1 mg IV/IO every 3-5 minutes from the American Heart Association (AHA) 2020 Adult
+#   Cardiac Arrest Algorithm (read as: "Epinephrine IV/IO dose: 1 mg every 3-5 minutes"). The 4-minute
+#   interval (the middle of that range), the timing of the first dose and the duration of the attempt are
+#   modelling choices of this simulator; the guideline gives no figure for the last two.
+# Terms: CPR, IV, ED: see docs/reference/glossary.md. IV/IO = into a vein or into the bone marrow. Full code =
+#   the patient wants all resuscitation. Nonshockable rhythm = a heart rhythm (such as asystole) that a
+#   defibrillator shock cannot correct.
 #
-# Sources and model choices:
-#   * Epinephrine 1 mg IV/IO every 3-5 minutes: AHA 2020 Adult Cardiac Arrest
-#     Algorithm (American Heart Association, "Adult Cardiac Arrest Algorithm",
-#     2020 guidelines for CPR and ECC; read in this form: "Epinephrine IV/IO
-#     dose: 1 mg every 3-5 minutes"). The interval used is 4 minutes, the
-#     middle of the guideline's range (a model choice inside it).
-#   * Timing of the first dose, and the duration of the attempt, are model
-#     choices: the guideline gives no figure for either. The first dose is
-#     given `first_dose_offset_minutes` after the start (nonshockable rhythm:
-#     "as soon as feasible", after the first compressions and IV access). The
-#     duration is drawn per stay between `min` and `max` minutes from the
-#     resuscitation enricher's per-stay generator
-#     (ENRICHER_SEED_OFFSETS["resuscitation"]).
-#   * The 1 mg dose is the adult dose; a patient under `epinephrine.min_age`
-#     has the CPR record but no epinephrine administration (the paediatric
-#     weight-based dose was not read in this change, so none is invented).
-#   * No intubation is added: an airway the record already holds stays as
-#     recorded, and the attempt does not invent one (the record has no
-#     advanced-airway or rhythm data to base it on).
+# History / Notes (kept from earlier maintainers, issue #3483):
+#   The first dose is given first_dose_offset_minutes after the start (for a nonshockable rhythm "as soon as
+#   feasible", after the first compressions and IV access). The duration is drawn per stay between min and
+#   max minutes from a random generator of its own.
+#   The 1 mg dose is the adult dose; a patient under epinephrine.min_age has the CPR record but no
+#   epinephrine administration (the child weight-based dose was not read, so none is invented).
+#   No intubation is added: an airway the record already holds stays as recorded, and the attempt does not
+#   invent one (the record has no advanced-airway or rhythm data to base it on).
+
 metadata:
   kind: reference
   name: resuscitation_rules
   source: clinosim
 
-# The tier of code_status.yaml (key) for which an attempt is made; the
-# not-for-resuscitation tiers get none.
+# The tier (key) of code_status.yaml for which an attempt is made; the not-for-resuscitation tiers get none.
 attempt_tier: full_code
 
 # Encounter types (Encounter.encounter_type values) whose death is a

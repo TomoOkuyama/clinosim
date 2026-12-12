@@ -8,6 +8,8 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 
 | Term | Meaning |
 |---|---|
+| Antibiogram | A table of how often each bacterium responds to each antibiotic in a hospital. |
+| Code status / DNR / DNI | The resuscitation wish recorded for a patient: full code, do-not-resuscitate (DNR) or do-not-intubate (DNI). |
 | ED / ER | Emergency department / emergency room: where people arrive with urgent problems and are treated without an appointment. |
 | LOC | Loss of consciousness: a person is briefly or longer not responsive (fainting, head injury). |
 | MVC | Motor-vehicle collision (a road traffic accident). |
@@ -18,11 +20,15 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Inpatient / outpatient | An inpatient is admitted and stays overnight or longer; an outpatient visits and goes home the same day. |
 | Admission / discharge | Admission is the start of a hospital stay; discharge is the end, when the patient leaves. |
 | LOS | Length of stay: number of days between admission and discharge. |
+| Seed / preset | A seed is the number that starts the random generator, so the same seed gives the same data; a preset is a ready-made set of options. |
+| Skilled nursing facility | A care home that gives nursing care after a hospital stay. |
+| Step-down | Moving a patient from intensive care to a general ward, or switching a drug from a vein to the mouth. |
 | Triage | Sorting arriving patients by urgency. ESI (Emergency Severity Index, 1 to 5) and JTAS (the Japanese equivalent) use 1 for most urgent. |
 | Disposition | Where a patient goes after an emergency visit: home, admitted, transferred. |
 | HAI | Healthcare-associated infection: an infection caught because of hospital care (for example a catheter infection). |
 | DPC | Diagnosis Procedure Combination: the Japanese per-diem payment system for acute hospitals, grouped by diagnosis. |
 | PCP | Primary care physician: the family doctor. |
+| Well-child visit | A routine check-up of a healthy infant or child (growth and vaccines). |
 | Work-up | The tests ordered to find out what is wrong. |
 | SOAP note | A doctor's note in four parts: Subjective (what the patient says), Objective (findings), Assessment, Plan. |
 | HPI | History of present illness: the story of the current problem in a note. |
@@ -34,6 +40,17 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 
 | Term | Meaning |
 |---|---|
+| AHI / polysomnography | Apnoea-hypopnoea index: breathing pauses per hour of sleep; polysomnography is the overnight sleep test that measures it. |
+| Anion gap | A calculated blood value that helps find the cause of acid in the blood. |
+| Apgar score | A 0 to 10 score of a newborn's condition at 1 and 5 minutes after birth. |
+| CrCl / Cockcroft-Gault | Creatinine clearance: how much blood the kidneys clear per minute, estimated by the Cockcroft-Gault formula from age, weight, sex and creatinine. |
+| CV (coefficient of variation) | Spread of repeated measurements as a fraction of the mean; biological CV is the natural variation within a person, analytical CV the measuring error of the test. |
+| Hemolysis | Burst red blood cells in a sample, which make potassium read falsely high. |
+| Lochia / fundal height / LMP | After birth: the vaginal discharge (lochia). In pregnancy: the measured height of the top of the womb (fundal height) and the last menstrual period (LMP). |
+| LVEF | Left ventricular ejection fraction: the share of blood the main heart chamber pumps out with each beat (normal about 55 percent or more). |
+| NIHSS | National Institutes of Health Stroke Scale: a 0 to 42 score of stroke severity, higher is worse. |
+| Panic / critical value | A lab result so abnormal that the laboratory phones the clinician at once. |
+| TcB | Transcutaneous bilirubin: jaundice level in a newborn measured through the skin. |
 | Vital signs | Basic body measurements: temperature, pulse, blood pressure, breathing rate, oxygen saturation. |
 | BP / SBP | Blood pressure / systolic (upper) blood pressure, in mmHg. |
 | HR | Heart rate, in beats per minute (bpm). |
@@ -64,20 +81,32 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Culture / S / I / R | A lab test that grows bacteria from a sample; the result for each antibiotic is S (susceptible, the drug works), I (intermediate) or R (resistant). |
 | Imaging: X-ray / CT / MRI / CXR | Radiograph; computed tomography (cross-section scan); magnetic resonance imaging; chest X-ray. |
 | ENT | Ear, nose and throat (specialty). |
+| z-score / LMS | How far a child's measurement is from the average of children of the same age and sex, in standard deviations; LMS is the growth-chart method that computes it. |
 
 ## Conditions
 
 | Term | Meaning |
 |---|---|
+| ASCVD | Atherosclerotic cardiovascular disease: heart attack, stroke and artery disease caused by fatty build-up in arteries. |
+| Bacteraemia | Bacteria in the blood. |
+| DIC | Disseminated intravascular coagulation: widespread clotting and bleeding caused by a severe illness. |
+| Febrile neutropenia | Fever while the neutrophil count is very low, usually after chemotherapy; an emergency. |
+| G6PD deficiency | An inherited enzyme lack that makes red cells break down with some drugs. |
+| Hyperkalaemia | Too much potassium in the blood, which can disturb the heart rhythm. |
 | MI / ACS / PCI | Myocardial infarction (heart attack); acute coronary syndrome (heart-attack family); percutaneous coronary intervention (opening a blocked heart artery with a balloon or stent). |
 | HF / CHF | Heart failure: the heart cannot pump enough blood. |
 | AF / RVR | Atrial fibrillation (an irregular fast heart rhythm) / rapid ventricular response (the heartbeat is too fast). |
 | COPD | Chronic obstructive pulmonary disease: long-term lung disease, often from smoking. |
 | CKD / AKI | Chronic kidney disease (slow, lasting loss of kidney function) / acute kidney injury (sudden loss). |
 | DM / DKA | Diabetes mellitus / diabetic ketoacidosis (a dangerous high-sugar, high-acid emergency). |
+| MRSA / VRE / ESBL / CRE | Antibiotic-resistant bacteria: meticillin-resistant Staphylococcus aureus, vancomycin-resistant enterococci, extended-spectrum beta-lactamase producers, carbapenem-resistant Enterobacterales. |
+| Myelosuppression / neutropenia | Reduced blood-cell production in the bone marrow (often from chemotherapy); neutropenia is the resulting low neutrophil count. |
+| NSTEMI / ST elevation | Heart attack types seen on the ECG: ST elevation is a raised segment of the tracing; NSTEMI is a heart attack without it. |
+| Oliguria | Very low urine output. |
 | PE / DVT / VTE | Pulmonary embolism (a clot in the lung), deep vein thrombosis (a clot in a leg vein), venous thromboembolism (both together). |
 | GI | Gastrointestinal: the stomach and bowels. |
 | GERD | Gastro-oesophageal reflux disease: stomach acid rising into the gullet. |
+| Septic shock | Sepsis with dangerously low blood pressure despite fluids. |
 | URI / UTI | Upper respiratory infection (a cold) / urinary tract infection. |
 | ARDS | Acute respiratory distress syndrome: severe lung failure. |
 | BPH | Benign prostatic hyperplasia: non-cancerous enlargement of the prostate. |
@@ -91,7 +120,11 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 
 | Term | Meaning |
 |---|---|
+| Barthel Index | A 0 to 100 score of independence in daily activities; higher is more independent. |
+| Braden / Morse scales | Nursing risk scores: Braden for pressure ulcers (lower is riskier), Morse for falls (higher is riskier). |
+| CDR | Clinical Dementia Rating: 0, 0.5, 1, 2, 3; higher is more severe. |
 | GOLD | Global Initiative for Chronic Obstructive Lung Disease: grades COPD severity from 1 (mild) to 4 (very severe). |
+| NEWS2 | National Early Warning Score 2: a bedside score of how likely a patient is to deteriorate. |
 | NYHA | New York Heart Association class I to IV: how much heart failure limits daily activity. |
 | KDIGO | Kidney Disease: Improving Global Outcomes: the guideline body whose stages define CKD and AKI. |
 | PHQ-9 / GAD-7 | Short questionnaires scoring depression / anxiety. |
@@ -101,11 +134,13 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Differential diagnosis / prior | The list of conditions that could explain the findings; the prior is the starting probability of each before test results are known. |
 | Marginal-preserving | A way of applying patient-specific adjustments so that the average over all patients stays equal to the authored overall rate. |
 | Sex-locked code | A diagnosis code that only applies to one sex (for example a prostate disease), so it is never given to the other sex. |
+| SOFA / SIRS | SOFA scores organ failure; SIRS are criteria for whole-body inflammation. |
 
 ## Drugs and dosing
 
 | Term | Meaning |
 |---|---|
+| Calvert formula / AUC | Formula that sets a carboplatin dose from the target drug exposure (AUC, area under the concentration curve) and kidney function. |
 | PO / IV / IM / SC | Routes of giving a drug: by mouth / into a vein / into a muscle / under the skin. |
 | PRN | Only when needed (as required). |
 | QD / BID / TID / QID | Once / twice / three times / four times a day. |
@@ -116,13 +151,19 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Chemotherapy regimen | A named combination of cancer drugs, for example FOLFOX. |
 | Prophylaxis | Treatment given to prevent a problem, for example clot prevention after surgery. |
 | IU / mg / mL | International unit / milligram / millilitre. |
+| Statin / ezetimibe | Cholesterol-lowering drugs. |
+| Vasopressor / inotrope | Drugs that raise blood pressure / strengthen the heartbeat; weaning is stopping them gradually. |
+| VKA / PCC | Vitamin K antagonist (warfarin-type blood thinner) and prothrombin complex concentrate (a reversal product). |
+| Wean (oxygen) | Gradually reducing oxygen or support as the patient recovers. |
 
 ## Codes, standards and data formats
 
 | Term | Meaning |
 |---|---|
+| DICOM / modality | DICOM is the standard format of medical images; modality is the type of imaging machine (CR, CT, MR, US and so on). |
 | ICD-10 / ICD-10-CM | International Classification of Diseases, 10th revision (WHO), and its United States clinical modification: the diagnosis code lists. A code such as E11 means type 2 diabetes. |
 | LOINC | A code list for lab tests and clinical observations (for example 4548-4 for HbA1c). |
+| NANDA-I / NIC | Nursing diagnosis (NANDA-I) and nursing intervention (NIC) classifications; both are copyrighted. |
 | SNOMED CT | A very large clinical vocabulary of diseases, findings and procedures with numeric codes. |
 | RxNorm | The US code list for medicines; each drug and strength has an RxCUI. |
 | YJ / HOT | Japanese drug codes: YJ code from the MHLW price list; HOT code from the MEDIS drug master. |

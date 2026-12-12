@@ -1,28 +1,42 @@
-# When supplemental oxygen is weaned during an inpatient stay (Issue #3469).
+# What it is: The rules for how supplemental oxygen, and breathing machines, change during a hospital stay:
+#   when oxygen is turned down and stopped (weaned), how big each step of the flow is, when the flow is
+#   raised, and how long a patient stays on a ventilator (a breathing tube) or on non-invasive ventilation
+#   (a tight mask that pushes air, BiPAP) before being taken off.
+# Affects: The oxygen flow, oxygen device (nasal cannula, mask, ventilator ...) and diet recorded with the
+#   vital signs of every day of a stay, the SpO2 values that follow from them, and the start and end days of
+#   mechanical ventilation and non-invasive ventilation in the record.
+# Read by: clinosim/modules/critical_care/oxygen_course.py (function oxygen_course_rules); used by the daily
+#   inpatient simulation and the vital-sign step (clinosim/simulator/daily_loop.py,
+#   clinosim/simulator/vitals_pipeline.py).
+# How to edit: Text edit. Keys must keep their names. Hours and days are whole numbers or decimals as shown.
+#   The margins are in percentage points of SpO2; "below" thresholds are fractions of impairment between 0
+#   (none) and 1 (worst) of the simulated body state.
+# Units: wean_hours, down_hours in hours; wean_margin_spo2, down_margin_spo2 in percentage points of SpO2;
+#   flows (flow_step_lpm, up_step_lpm, down_step_lpm, min_flow_lpm, equivalent_flow_lpm, post_*_flow_lpm) in
+#   litres of oxygen per minute (L/min); consecutive_days, min_days_*, max_days in days; *_readings are
+#   counts of readings; *_impairment_below are fractions between 0 and 1.
+# Source: the target oxygen saturations and the wording "reduce and eventually discontinue in stable
+#   patients" come from the British Thoracic Society (BTS) guideline for oxygen use in adults, O'Driscoll et
+#   al., Thorax 2017;72 Suppl 1:ii1-ii90 (summary for hospital use, BTS web appendix 3). The guideline gives
+#   no durations, margins or step sizes: all numbers here are modelling choices of this simulator.
+# Terms: SpO2, ICU, NPO, COPD, intubation: see docs/reference/glossary.md. Wean = reduce and stop.
+#   Hysteresis = needing a clearly better value to turn oxygen off than to turn it on, so a noisy reading
+#   near the target does not switch oxygen on and off. Target saturation = 92 % (88 % for a COPD
+#   exacerbation). NIV = non-invasive ventilation. BiPAP = a mask device giving two pressure levels.
+#   FiO2 = fraction of oxygen in the air delivered. Flowmeter = the dial that sets the oxygen flow.
 #
-# Read by clinosim/modules/critical_care/oxygen_course.py (`oxygen_course_rules`). The
-# oxygen state of a stay (on / off, device, flow) is carried across readings
-# and days: oxygen starts at the first room-air SpO2 below the target (92 %,
-# 88 % for a COPD exacerbation: modules/critical_care/_oxygen_therapy_thresholds.py and
-# modules/observation/oxygenation.py), is titrated up only while the SpO2
-# recorded on oxygen is still below the target, and is stopped (weaned) only
-# when the room-air SpO2 has stayed at or above `target + wean_margin_spo2`
-# for `wean_hours`, over at least `wean_min_readings` readings. A later
-# reading below the target starts a new course. Before this, each reading
-# decided on its own, so the flag flipped on and off between readings.
-#
-# Source (read in the session that wrote this file):
-#   - BTS Guideline for oxygen use in adults in healthcare and emergency
-#     settings (O'Driscoll et al., Thorax 2017; 72 Suppl 1: ii1-ii90), summary
-#     for hospital use (BTS web appendix 3): "Oxygen should be prescribed to
-#     achieve target saturations of 94-98% for most acutely ill patients or
-#     88-92% for those at risk of hypercapnic respiratory failure." and
-#     "Oxygen therapy should be reduced and eventually discontinued in stable
-#     patients with satisfactory oxygen saturation." -> oxygen is stopped only
-#     in a stable patient whose saturation is satisfactory, not on one reading.
-# The guideline gives no duration or margin: `wean_hours`, `wean_margin_spo2`
-# and `wean_min_readings` are clinosim modelling choices (hysteresis so that a
-# noisy reading near the target does not toggle oxygen).
+# History / Notes (kept from earlier maintainers):
+#   Oxygen course (issue #3469). The oxygen state of a stay (on / off, device, flow) is carried across
+#   readings and days. Oxygen starts at the first room-air SpO2 below the target (92 %, or 88 % for a COPD
+#   exacerbation; thresholds in clinosim/modules/critical_care/_oxygen_therapy_thresholds.py and
+#   clinosim/modules/observation/oxygenation.py), is turned up only while the SpO2 recorded on oxygen is
+#   still below the target, and is stopped only when the room-air SpO2 has stayed at or above
+#   target + wean_margin_spo2 for wean_hours, over at least wean_min_readings readings. A later reading
+#   below the target starts a new course. Before this rule each reading decided on its own and the oxygen
+#   flag flipped on and off between readings.
+#   The BTS text supports only "stop oxygen in a stable patient whose saturation is satisfactory, not on one
+#   reading"; the hours, margin and reading count are hysteresis choices of this simulator.
+
 metadata:
   kind: reference
   name: oxygen_course
@@ -32,38 +46,24 @@ wean_hours: 12
 wean_margin_spo2: 1.0
 wean_min_readings: 2
 
-# Recorded oxygen flows are rounded to this step (Issue #3556): flowmeters are
-# set in whole or half litres, so "2.9 L/min" is not a setting. Applied when
-# the flow is recorded, after the SpO2 has been computed from the unrounded
-# flow. Source status: the step is a clinosim modelling choice (not taken from
-# a guideline read in the session that wrote it).
+# Recorded oxygen flows are rounded to this step (issue #3556): flowmeters are set in whole or half litres,
+# so "2.9 L/min" is not a setting. Applied when the flow is recorded, after the SpO2 has been computed from
+# the unrounded flow. Source: a modelling choice of this simulator, not taken from a guideline.
 flow_step_lpm: 0.5
 
-# Downward titration (Issue #3632). The flow was only ever raised, so a stay
-# that started on a 8-10 L/min mask stayed there until the room-air SpO2 had
-# recovered, leaving ICU-level oxygen on the ward. When the SpO2 recorded on
-# oxygen stays above `target + down_margin_spo2` (see the Issue #3643 values
-# below) for `down_hours` over at least `down_min_readings`
-# readings, the flow is lowered by one `flow_step_lpm` (never below
-# `min_flow_lpm`) and the device follows the flow (nasal cannula / simple
-# mask / non-rebreather by the same flow cut-offs as the per-reading
-# dispatcher). The span restarts after each step. The BTS guideline quoted above says only that
-# oxygen "should be reduced and eventually discontinued in stable patients";
-# the margin, span, reading count and minimum flow are clinosim modelling
-# choices.
-#
-# Issue #3643: the titration is stepwise in both directions. While already on
-# oxygen, a reading whose SpO2 on oxygen is below the target raises the flow
-# by `up_step_lpm` (towards the per-reading draw's flow, never beyond it)
-# instead of jumping to the draw, so no several-litre jump follows a
-# satisfactory reading and the chart shows the hypoxic trigger. Starting from
-# room air still starts at the draw's flow. The downward step is
-# `down_step_lpm` once the SpO2 on oxygen has stayed above
-# `target + down_margin_spo2` (94 % for the 92 % target, 90 % for COPD) for
-# `down_hours`; the margin stays above `down_step_lpm * 1.5` (the model's SpO2
-# gain per litre) so one step does not take the SpO2 below the target. BTS 2017
-# (quoted above) gives target bands and "reduce and eventually discontinue";
-# the step sizes, margin and span are clinosim modelling choices.
+# Stepwise titration in both directions (issues #3632, #3643). The flow used to be only raised, so a stay
+# that started on an 8-10 L/min mask stayed there until the room-air SpO2 had recovered, leaving ICU-level
+# oxygen on the ward. Now, while the patient is on oxygen, a reading whose SpO2 on oxygen is below the target
+# raises the flow by up_step_lpm (towards the flow the per-reading draw would give, never beyond it), so no
+# several-litre jump follows a satisfactory reading and the chart shows the low-oxygen trigger. Starting from
+# room air still starts at the draw's flow. When the SpO2 on oxygen stays above target + down_margin_spo2
+# (94 % for the 92 % target, 90 % for COPD) for down_hours over at least down_min_readings readings, the flow
+# is lowered by one down_step_lpm (never below min_flow_lpm) and the device follows the flow (nasal cannula,
+# simple mask or non-rebreather mask by the same flow cut-offs as the per-reading choice). The span restarts
+# after each step. The margin stays above down_step_lpm * 1.5 (the model's SpO2 gain per litre) so one step
+# does not take the SpO2 below the target. The BTS guideline gives target bands and "reduce and eventually
+# discontinue"; the step sizes, margin, span, reading count and minimum flow are modelling choices of this
+# simulator.
 up_step_lpm: 1.0
 down_step_lpm: 1.0
 down_margin_spo2: 2.0
@@ -71,7 +71,7 @@ down_hours: 2
 down_min_readings: 2
 min_flow_lpm: 1.0
 
-# Mechanical ventilation after an intubation (Issue #3535). The stay is
+# Mechanical ventilation after an intubation (issue #3535). The stay is
 # ventilated from the intubation until the extubation rule below is met, or
 # until death. While ventilated the recorded oxygen device is the ventilator
 # (no flow: a ventilator has a FiO2, not an oxygen flow), the SpO2 is the
@@ -86,15 +86,12 @@ min_flow_lpm: 1.0
 # After extubation the patient is on `post_extubation_device` at
 # `post_extubation_flow_lpm` and oxygen is weaned by the rules above.
 #
-# Source status: NONE of the values below is taken from a guideline read in
-# the session that wrote this block. They are clinosim modelling choices:
-# `oxygenation_impairment_below` and `consciousness_impairment_below` are set
-# well under the intubation thresholds (AIRWAY_OXYGENATION_MIN 0.6,
-# AIRWAY_CONSCIOUSNESS_MIN 0.62 in modules/critical_care/_critical_care_thresholds.py) so
-# that an extubated patient no longer meets the airway criteria; the day
-# counts and `equivalent_flow_lpm` are plain choices (a ventilated patient is
-# oxygenated at least as well as on a 10 L/min mask). Reviewers with a
-# weaning guideline at hand should replace them.
+# Source: none of the values below comes from a guideline; they are modelling choices of this simulator.
+# oxygenation_impairment_below and consciousness_impairment_below are set well under the intubation
+# thresholds (AIRWAY_OXYGENATION_MIN 0.6 and AIRWAY_CONSCIOUSNESS_MIN 0.62 in
+# clinosim/modules/critical_care/_critical_care_thresholds.py) so that an extubated patient no longer meets
+# the airway criteria; the day counts and equivalent_flow_lpm are plain choices (a ventilated patient is
+# oxygenated at least as well as on a 10 L/min mask). A reviewer with a weaning guideline should replace them.
 ventilation:
   device: ventilator
   equivalent_flow_lpm: 10.0
@@ -107,7 +104,7 @@ ventilation:
   post_extubation_device: nasal_cannula
   post_extubation_flow_lpm: 4.0
 
-# Non-invasive ventilation (Issue #3705). A stay whose `respiratory_failure_requiring_niv`
+# Non-invasive ventilation (issue #3705). A stay whose `respiratory_failure_requiring_niv`
 # complication fires is put on NIV from its onset: the readings carry `device`
 # (no oxygen flow: NIV delivers a pressure support and a FiO2), the SpO2 is the
 # room-air value raised as by `equivalent_flow_lpm` of oxygen, the diet is `diet`
@@ -121,11 +118,9 @@ ventilation:
 # An intubation during NIV (NIV failure) ends NIV at the intubation. No discharge
 # happens on a day on NIV.
 #
-# Source status: NONE of the values below is taken from a guideline read in the
-# session that wrote this block. They are clinosim modelling choices, parallel to
-# the `ventilation` block above (the SpO2 gain of a high-flow device, the day
-# counts and the weaning thresholds). Reviewers with an NIV weaning guideline at
-# hand should replace them.
+# Source: none of the values below comes from a guideline; they are modelling choices of this simulator,
+# parallel to the `ventilation` block above (the SpO2 gain of a high-flow device, the day counts and the
+# weaning thresholds). A reviewer with an NIV weaning guideline should replace them.
 niv:
   # The complication action (disease YAML `actions`) that starts NIV, and the name of its order.
   start_action: initiate_NIV_BiPAP

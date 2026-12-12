@@ -1,31 +1,46 @@
-# clinosim LLM Service Configuration
+# What it is: The settings for the language model that writes the free-text clinical documents (notes, summaries)
+#   after the structured data has been generated. This is the default: a model running on the user's own
+#   computer through Ollama, which needs no account.
+# Affects: The text of the generated clinical documents when `clinosim narrate` is run in LLM mode: which model
+#   writes them, how long and how often it is tried, and where its answers are cached. It does not change
+#   the structured records (diagnoses, labs, drugs).
+# Read by: clinosim/simulator/cli_narrate.py, which builds the service through
+#   clinosim/modules/llm_service/factory.py; an explicit file can be passed with --llm-config.
+# How to edit: Text edit only. Keep the key names; copy this file and change the provider block to use another service
+#   (see the Bedrock and Sakura variants in this directory). Larger models give better text but run slower.
+# Units: timeout_seconds and retry_backoff_seconds are seconds; retry_attempts is a count of tries;
+#   max_tokens_per_run is tokens; max_entries is a count of cached answers; endpoint is a web address.
+# Source: Modelling choice of this simulator (deployment settings; no published figure).
+# Terms: LLM = large language model (a text-generating AI). Narrative = the free-text clinical documents (notes,
+#   summaries) written for a stay. Provider = the service that runs the model. Token = a piece of text the
+#   model reads or writes (a few characters). Cache = a disk store of earlier answers so the same request is
+#   not paid for twice. More: docs/reference/glossary.md. Ollama = a program that runs open language models
+#   locally. llama3.1:8b = a Meta open model with 8 billion parameters.
 #
-# Default: local Ollama (no API key needed)
-# Setup: brew install ollama && ollama pull llama3.1:8b
-#
-# To use AWS Bedrock, see llm_service.bedrock.yaml; for Ollama on a remote
-# Sakura GPU VM, see llm_service.sakura.yaml
+# Notes:
+#   The default needs a local Ollama server: brew install ollama, then ollama pull llama3.1:8b. For AWS
+#     Bedrock use llm_service.bedrock.yaml; for Ollama on a remote Sakura GPU server use
+#     llm_service.sakura.yaml. The document types that are written are defined by the document registry
+#     (clinosim/modules/document/reference_data/); see docs/clinical_documents.md.
 
-# NARRATIVE: clinical document generation (`clinosim narrate`). The document
-# types are defined by the document registry
-# (clinosim/modules/document/reference_data/); see docs/clinical_documents.md.
+# Narrative: clinical document generation (`clinosim narrate`).
 narrative:
-  mode: "llm"               # "llm" | "template" | "none"
-  provider: "local"
+  mode: "llm"               # how documents are written: "llm" = by the model, "template" = fixed text templates, "none" = no narrative
+  provider: "local"         # which service runs the model; "local" = Ollama on this computer
   local:
     endpoint: "http://localhost:11434"
     model: "llama3.1:8b"     # upgrade to llama3.1:70b or qwen2.5:72b for better quality
-  model_map:
+  model_map:                # model per document size tier (small / medium / large documents)
     small: "llama3.1:8b"
     medium: "llama3.1:8b"
     large: "llama3.1:8b"
   timeout_seconds: 180       # narrative can be slow on local models
-  retry_attempts: 2
-  retry_backoff_seconds: 2
-  max_tokens_per_run: 10000000
-  fallback_on_budget_exceeded: "template"
+  retry_attempts: 2          # tries per request before giving up
+  retry_backoff_seconds: 2   # wait before the next try, multiplied by the try number
+  max_tokens_per_run: 10000000  # token budget of one run; when it is used up, the fallback below applies
+  fallback_on_budget_exceeded: "template"  # once the budget is spent, write the remaining documents from templates
 
-# Shared cache (content-addressed responses on disk, relative to the
+# Shared cache: the model answers kept on disk, keyed by a hash of the request (path relative to the
 # working directory).
 cache:
   enabled: true

@@ -1,41 +1,52 @@
-# Interval from the last time an acute stroke patient was known to be well to
-# the arrival at the hospital (Issue #3558). Read by
-# clinosim/simulator/stroke_onset.py, which sets Encounter.last_known_well of an
-# acute stroke admission to the arrival time minus a log-normal draw
-# (median `median_minutes`, log-scale `sigma`) from a hash of the encounter id
-# (no simulation RNG stream is consumed), clamped to
-# [`min_minutes`, `max_minutes`].
+# What it is: How long before arriving at the hospital an acute stroke patient was last known to be well. The time is
+#   drawn from a skewed (log-normal) distribution whose centre and spread are set separately for the United
+#   States and Japan.
+# Affects: The 'last known well' time recorded on the Encounter of an acute stroke admission: the arrival time
+#   minus the drawn interval.
+# Read by: clinosim/simulator/stroke_onset.py, called from the inpatient simulator
+#   (clinosim/simulator/inpatient.py).
+# How to edit: Text edit only. `default` must name a key of `countries`; every country needs median_minutes (above 0)
+#   and sigma (0 or more); min_minutes must be below max_minutes.
+# Units: median_minutes, min_minutes and max_minutes are minutes (4320 minutes = 72 hours); sigma is the spread
+#   on the natural-log scale (no unit).
+# Source: United States: Ader J et al., Neurology 2019 (PMC6711658), AHA Get With The Guidelines-Stroke. Japan:
+#   Japan Standard Stroke Registry Study, Japanese Journal of Stroke 2002 (abstract only). Details and the
+#   way the numbers were derived are in the Notes. The clamp bounds are modelling choices of this simulator.
+# Terms: Log-normal = a distribution of values whose logarithm is normally distributed (a few very long delays,
+#   most short). Median = the middle value. Sigma = the spread of the logarithm. IQR = interquartile range
+#   (the middle half of the values). EMS = emergency medical services. Last known well = the last time the
+#   patient was known to be free of stroke symptoms. More: docs/reference/glossary.md.
 #
-# Sources read in this change:
-#   - United States: Ader J et al., Neurology 2019 (PMC6711658), AHA Get With
-#     The Guidelines-Stroke 2015-2017, 118,683 ischemic stroke patients
-#     brought by ground EMS to 1,489 hospitals. Onset-to-arrival time (the
-#     time symptoms were discovered to arrival) median 155 min,
-#     IQR 64-484 min; 52.7-58.2% arrived within 3.5 h (by driving-time
-#     quartile). A log-normal with median 155 and sigma 1.5 reproduces the
-#     quartiles (sigma = ln(484/64) / (2 * 0.6745) = 1.50) and puts 58% within
-#     3.5 h.
-#   - Japan: the Japan Standard Stroke Registry Study (Japanese Journal of
-#     Stroke 2002, abstract only): 38% of ischemic stroke patients were
-#     admitted within 3 h (about 8,000 acute stroke cases, 45 stroke centers,
-#     1999-2002). That is the only figure read, so the log-scale sigma is
-#     borrowed from the US quartiles and the median is set so that 38% fall
-#     within 3 h: median = 180 min * exp(0.305 * 1.5) = 285 min.
-# MODELLING CHOICES (no source read): the same distribution is used for
-# haemorrhagic stroke (no registry figure for it was read), and the clamp
-# bounds (5 min, 72 h) are simulation choices that keep the draw inside the
-# documented care pathway. Thrombolysis is not modelled in clinosim, so no
-# treatment decision depends on this interval.
+# Notes:
+#   The interval is a log-normal draw (median `median_minutes`, log-scale `sigma`) taken from a hash of
+#     the encounter id, so no simulation random stream is consumed, clamped to [`min_minutes`,
+#     `max_minutes`] (Issue #3558).
+#   United States: Ader J et al., Neurology 2019 (PMC6711658), AHA Get With The Guidelines-Stroke
+#     2015-2017, 118,683 ischemic stroke patients brought by ground EMS to 1,489 hospitals.
+#     Onset-to-arrival time (from the time symptoms were discovered to arrival): median 155 min, IQR
+#     64-484 min; 52.7-58.2% arrived within 3.5 h (by driving-time quartile). A log-normal with median 155
+#     and sigma 1.5 reproduces the quartiles (sigma = ln(484/64) / (2 x 0.6745) = 1.50) and puts 58%
+#     within 3.5 h.
+#   Japan: the Japan Standard Stroke Registry Study (Japanese Journal of Stroke 2002, abstract only): 38%
+#     of ischemic stroke patients were admitted within 3 h (about 8,000 acute stroke cases, 45 stroke
+#     centers, 1999-2002). That is the only figure read, so the log-scale sigma is borrowed from the US
+#     quartiles and the median is set so that 38% fall within 3 h: median = 180 min x exp(0.305 x 1.5) =
+#     285 min.
+#   Modelling choices (no source read): the same distribution is used for haemorrhagic stroke (no registry
+#     figure for it was read), and the clamp bounds (5 min, 72 h) keep the draw inside the documented care
+#     pathway. Thrombolysis (clot-dissolving treatment) is not modelled, so no treatment decision depends
+#     on this interval.
+
 metadata:
   kind: reference
   name: stroke_onset_to_arrival
   source: clinosim
 
-disease_ids: [cerebral_infarction, hemorrhagic_stroke]
-min_minutes: 5
-max_minutes: 4320
+disease_ids: [cerebral_infarction, hemorrhagic_stroke]   # the diseases this interval is drawn for (ischaemic and haemorrhagic stroke)
+min_minutes: 5   # shortest interval allowed
+max_minutes: 4320   # longest interval allowed (72 hours)
 # Per-country log-normal; `default` applies to a country without an entry.
-default: us
+default: us   # country used when the patient's country has no entry
 countries:
   us: {median_minutes: 155, sigma: 1.5}
   japan: {median_minutes: 285, sigma: 1.5}

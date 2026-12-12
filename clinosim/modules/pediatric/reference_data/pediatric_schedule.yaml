@@ -1,24 +1,40 @@
-# Pediatric encounter schedule (Issue #760 META).
+# What it is: The yearly schedule of children's visits (age 0-18): routine well-child checkups, and common
+#   acute illness visits (colds, ear infections, bronchiolitis, minor injuries,
+#   adolescent mental-health follow-up), with the age range, how many visits a year, the visit reason in
+#   English and Japanese, and (in the second part) the clinical picture of each acute illness: fever
+#   chance, vital signs measured, body-state change and take-home prescriptions.
+# Affects: Which outpatient (and some emergency) visits a simulated child has each year, their reason, the
+#   vital signs, the diagnosis dispatch, the prescriptions and the child's physiology at the visit.
+# Read by: clinosim/modules/pediatric/calendar.py (the visit calendar) and clinosim/modules/pediatric/
+#   __init__.py; clinosim/simulator/_setup.py and clinosim/simulator/diagnosis_rules.py for the dispatch.
+# How to edit: Text edit. Per encounter entry: age_min, age_max (years, inclusive), visits_per_year (a list
+#   of whole numbers; one is picked uniformly per child per year, so a list like [0, 0, 0, 1] means "one
+#   visit in four years"), encounter_type, disease_id, visit_reason {en, ja}. Optional fixed_age_days
+#   {min, max} places one visit on a day of life. Per presentation: see the schema comment above
+#   `presentations:`.
+# Units: ages in years (age_min, age_max); fixed_age_days in days of life; visits_per_year in visits per
+#   year; febrile_probability and body-state deltas are fractions between 0 and 1; duration_days in days;
+#   doses in mg per kg of body weight per dose.
+# Source: American Academy of Pediatrics (AAP) / Bright Futures 2023 periodicity schedule (well-child
+#   visits); MHLW infant health examinations (乳幼児健康診査: 1 month, 3-4 months, 6-7 months, 9-10 months,
+#   1.5 years, 3 years); MHLW Patient Survey 2020 for outpatient use; AAP 2014 bronchiolitis guideline
+#   (Ralston, Pediatrics 2014;134:e1474); AAP 2013 otitis media guideline (Lieberthal, Pediatrics
+#   2013;131:e964); the cefdinir DailyMed label. The visit frequencies and the 1-month check window are
+#   modelling choices of this simulator.
+# Terms: URI, SpO2, PRN / PO / BID, ICD-10: see docs/reference/glossary.md. Well-child visit = a routine
+#   health check of a healthy child. 乳幼児健診 = infant and toddler health examinations. Febrile = with
+#   fever. Presentation = the clinical picture of one acute illness.
 #
-# Schema (per encounter entry under `encounters:`):
-#   <canonical encounter-type key>:
-#     age_min:         <int, inclusive>
-#     age_max:         <int, inclusive>
-#     visits_per_year: <list[int], sampled uniformly per patient per year>
-#     encounter_type:  "outpatient" | "emergency" | "inpatient"
-#     disease_id:      <string — reused by engine.py dispatch to identify the visit>
-#     visit_reason:    <bilingual {en, ja} dict OR string — human-readable,
-#                       emitted as the encounter's chief_complaint. Bilingual
-#                       dict lets `clinosim.locale.text.resolve_text` pick the
-#                       matching locale so JP cohorts get 日本語 chief_complaint
-#                       and the JP template narrative fallback does not leak
-#                       English (session 90 narrative review finding).>
-#
-# Foundation pass (pass 1) ships with `encounters:` intentionally empty —
-# the module scaffold is wired in but produces zero events, so cohort
-# output is byte-identical to pre-module runs. Pass 2 adds well-child
-# and immunization; pass 3+ add pediatric acute and adolescent
-# behavioural. See `README.md` for the roadmap.
+# History / Notes (kept from earlier maintainers, issues #760, #922, #2873, #3566, #3654):
+#   Schema of an encounter entry under `encounters:`:
+#     <encounter-type key>: age_min, age_max (years, inclusive); visits_per_year (list of whole numbers,
+#     sampled uniformly per child per year); encounter_type ("outpatient", "emergency" or "inpatient");
+#     disease_id (reused by the dispatch in the simulator to identify the visit); visit_reason (a
+#     {en, ja} pair, or a plain string; it becomes the encounter's chief complaint, and the pair lets the
+#     locale pick the matching language so Japanese cohorts get a Japanese chief complaint and the
+#     Japanese template narrative fallback does not leak English).
+#   The module was first built as an empty scaffold (no encounters), so a run was unchanged by it; the
+#   well-child visits, immunization and the acute and adolescent visits were added in later steps.
 
 metadata:
   kind: reference
@@ -260,7 +276,7 @@ encounters:
       en: "Sports-related injury or minor trauma — adolescent outpatient visit"
       ja: "スポーツ関連外傷・軽度外傷 (思春期外来受診)"
 
-  # ---- Adolescent behavioural health (#760 pass 5) ----
+  # ---- Adolescent behavioural health (issue #760) ----
   # AAP Bright Futures 2023 includes annual behavioural / mental health
   # screening for adolescents 12+, with a fraction converting to
   # a dedicated follow-up visit when screening flags anxiety / depression /

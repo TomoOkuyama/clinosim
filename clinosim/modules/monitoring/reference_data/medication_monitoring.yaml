@@ -1,50 +1,49 @@
-# Chronic-medication → standard-of-care monitoring lab mapping (Issue #757).
+# What it is: A table that says, for each long-term medicine (warfarin, levothyroxine, metformin, insulin,
+#   statins, lithium, digoxin, tacrolimus and others), which blood tests a doctor routinely orders to watch
+#   for effect or harm, how often (in months), how likely the test is at a given follow-up visit, and the
+#   one-sentence reason in English and Japanese. It also sets the time of day the extra lab is drawn.
+# Affects: The routine monitoring lab orders added to the visits of simulated patients who take these
+#   medicines (the order, specimen and result of each lab) and the reason text shown on the order.
+# Read by: clinosim/modules/monitoring/mapping.py and the monitoring step in clinosim/modules/monitoring/
+#   enricher.py (the post-record step and the chronic follow-up visit both read this one table).
+# How to edit: Text edit; adding a new medicine-and-lab pair needs no code change. Per rule: drugs (ids from
+#   the drug catalog, clinosim/codes/data/drugs.yaml) and/or classes (catalog drug classes); per_visit_probability
+#   (0 to 1); monitoring list entries with lab (must be a key of locale/us/code_mapping_lab.yaml, the lab
+#   mapping used for results), interval_months, and rationale {en, ja}.
+# Units: interval_months in months; per_visit_probability a fraction 0 to 1; draw_minutes in minutes after
+#   the visit or admission anchor; admission_result_delay_hours in hours; order_at_fraction_of_visit and
+#   result_at_fraction_of_remaining are fractions of the visit length (0 to 1).
+# Source: the clinical reason of each rule quotes the guideline it follows in its rationale text (for
+#   example INR targets for warfarin, ADA / JDS for HbA1c, ACC/AHA/JAS lipid guidelines); the frequencies and
+#   probabilities are modelling choices of this simulator.
+# Terms: INR, HbA1c, TSH, AST / ALT, LOINC: see docs/reference/glossary.md. Therapeutic drug monitoring =
+#   measuring the drug level in blood (lithium, tacrolimus, digoxin). DOAC = direct oral anticoagulant.
+#   Enricher = the simulation step that adds records after the main visit. Rationale = the stated reason for
+#   the order (shown as the reason of the lab order; the Japanese text is used in Japanese output).
 #
-# One table for both monitoring paths (Issue #2786): the POST_RECORDS enricher
-# (interval_months per lab) and the chronic follow-up visit (per_visit_probability).
-#
-# Schema (per drug entry):
-#   <Rule label>:
-#     drugs:          [<catalog drug_id>, ...]     (codes/data/drugs.yaml)
-#     classes:        [<catalog drug class>, ...]  (either or both; Issue #2371)
-#     monitoring:
-#       - lab:        <internal analyte name — matches clinosim/modules/observation/engine.py>
-#         rationale:
-#           en: "<one-sentence clinical justification>"
-#           ja: "<Japanese translation — used for reasonCode.text JP>"
-#
-# The enricher (`clinosim/modules/monitoring/enricher.py`) matches each entry in
-# `patient.current_medications` by catalog identity (its drug_id, or the drug
-# its name resolves to) — `codes.drugs.medication_matches` — so "Warfarin 3mg
-# PO", "ワルファリン" and "Coumadin" all match the Warfarin rule. Brand and
-# Japanese names live in the drug catalog's aliases.
-#
-# `drug_ja` and `rationale_ja` (Issue #871) are consumed by the FHIR
-# `ServiceRequest.reasonCode.text` JP emit path (via `Order.clinical_intent_ja`).
-# The EN `rationale_en` remains the CIF canonical and is still emitted on US output
-# and read by behavior parsers (`_sr_intent_from_clinical_intent`, etc.).
-#
-# The order code is not declared here: the enricher reads the analyte's LOINC
-# from `locale/us/code_mapping_lab.yaml`, the same mapping the lab results use
-# (Issue #2301), so a `lab` must be a key of that mapping.
-#
-# Adding a new drug → labs pair is a pure YAML edit; no code change required.
-# Draw frequency is controlled per lab by `interval_months` (below); there is
-# no induction-vs-maintenance distinction.
+# History / Notes (kept from earlier maintainers, issues #757, #871, #2143, #2301, #2371, #2786, #3867):
+#   One table serves both monitoring paths: the post-record step (interval_months per lab) and the chronic
+#   follow-up visit (per_visit_probability).
+#   Matching: the step matches each of a patient's current medications by catalog identity (the drug id, or
+#   the drug the name resolves to) through the shared drug matcher, so "Warfarin 3mg PO", "ワルファリン" and
+#   "Coumadin" all match the Warfarin rule; brand and Japanese names live in the drug catalog's aliases.
+#   rationale: the English text is the canonical record text and is emitted on US output; the Japanese text
+#   is used as the reason text (reasonCode.text) of the lab order in Japanese output.
+#   The order code is not declared here: the step reads the analyte's LOINC code from the US lab code
+#   mapping, the same mapping the lab results use.
+#   Draw frequency is set per lab by interval_months: the minimum months between draws of the lab for a
+#   patient on the drug; the step skips an encounter when the lab was drawn (ordered or resulted) within the
+#   interval. There is no induction-versus-maintenance distinction.
+#   timing: an admission keeps the fixed offset after admission; an ambulatory visit (outpatient, ED) with a
+#   known end draws inside the visit, so the order, specimen and result never fall after the encounter's
+#   end. The step makes one integer draw in [low, high] per lab either way; draw_minutes is that range.
 
-# interval_months (Issue #2143): minimum months between draws of the lab for
-# a patient on the drug; the enricher skips an encounter when the lab was
-# drawn (ordered or resulted) within the interval.
 metadata:
   kind: reference
   name: medication_monitoring
   source: clinosim
 
-# Draw time of an injected monitoring lab (Issue #3867). An admission keeps the
-# fixed offset after admission; an ambulatory visit (outpatient, ED) with a
-# known end draws inside the visit, so the order, the specimen and the result
-# never follow the Encounter's end. The enricher makes one integers(low, high)
-# draw per lab either way; `draw_minutes` is that draw's range.
+# Draw time of an added monitoring lab: see the "timing" note in the header.
 timing:
   draw_minutes: {low: 10, high: 30}
   admission_result_delay_hours: 2
@@ -101,13 +100,11 @@ mappings:
           en: "Chronic glycemic control monitoring on insulin — HbA1c target <7% (ADA/JDS individualized). Guideline: every 3-6 months on stable therapy, every 3 months during titration."
           ja: "インスリン療法下の慢性血糖コントロールモニタリング — HbA1c 目標 <7% (ADA/JDS 個別化)。ガイドライン: 安定治療下は 3-6 か月毎、用量調整期は 3 か月毎。"
 
-  # Statin hepatotoxicity monitoring (Issue #757 pass 5). AST + ALT baseline
-  # + as-clinically-indicated per ACC/AHA/JAS lipid guidelines — routine
-  # frequency is on the low side of the META scope, but baseline coverage
-  # analysis showed only 58-60% of statin patients emit LFTs today (via
-  # incidental disease-YAML fires), so the enricher closes the remaining
-  # gap. AST + ALT are both physiology-modeled in
-  # observation/engine.py (BIOLOGICAL_CV 0.120 / 0.195 respectively).
+  # Statin liver-safety monitoring (issue #757). AST + ALT (liver enzymes) at baseline and as clinically
+  # indicated per the ACC/AHA/JAS lipid guidelines. The routine frequency is low, but a coverage check showed
+  # only 58-60 % of statin patients had liver tests recorded (only through incidental disease rules), so the
+  # monitoring step closes the remaining gap. AST and ALT are both modelled in
+  # clinosim/modules/observation/engine.py (biological variation coefficients 0.120 and 0.195).
   Atorvastatin:
     per_visit_probability: 0.25
     classes: [statin]

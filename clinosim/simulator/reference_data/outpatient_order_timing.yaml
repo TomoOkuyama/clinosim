@@ -1,19 +1,29 @@
-# When an outpatient order is placed inside its visit (Issue #3918).
+# What it is: A timing rule for orders placed during an outpatient visit. An order is normally placed 10 minutes after
+#   the visit starts, after the vital signs and a brief history; a visit shorter than that would end before
+#   the order, so the order is placed at a fraction of the visit length instead.
+# Affects: The time stamp of lab and other orders of short outpatient visits: no order falls after the end of its
+#   visit.
+# Read by: clinosim/simulator/outpatient_order_timing.py (outpatient_order_time), used by
+#   clinosim/simulator/outpatient.py.
+# How to edit: Text edit only. Keep the fraction between 0 and 1.
+# Units: max_fraction_of_visit is a fraction of the visit length (0.4 = 40 percent); the 10-minute offset it
+#   replaces is set in the code.
+# Source: Modelling choice of this simulator: no guideline fixes the minute at which a clinician places a routine
+#   order. The 0.4 is the midpoint of the 0.2-0.6 band that medication_monitoring.yaml uses for the same
+#   purpose.
+# Terms: Order = a request for a test or treatment. Encounter = one visit or stay. More:
+#   docs/reference/glossary.md.
 #
-# Read by clinosim/simulator/outpatient_order_timing.py (`outpatient_order_time`).
-# An order is placed OUTPATIENT_LAB_ORDER_OFFSET_MIN (10) minutes after the visit
-# starts ("vitals, brief history, order"), but a visit shorter than that ends
-# before the order. The order is then placed at `max_fraction_of_visit` of the
-# visit length, so it never falls after the Encounter's end (the same rule
-# Issue #3867 set for the drug-monitoring labs). A visit long enough for the
-# 10-minute offset keeps it unchanged.
-#
-# Source status: a clinosim modelling choice; no guideline fixes the minute at
-# which a clinician places a routine order. The fraction is the midpoint of the
-# 0.2-0.6 band medication_monitoring.yaml uses for the same purpose.
+# Notes:
+#   The order is placed 10 minutes after the visit starts ('vitals, brief history, order'), but a visit
+#     shorter than that ends before the order. The order is then placed at `max_fraction_of_visit` of the
+#     visit length, so it never falls after the Encounter's end. This is the same rule that keeps
+#     drug-monitoring labs inside their visit (Issues #3867, #3918). A visit long enough for the 10-minute
+#     offset keeps it unchanged.
+
 metadata:
   kind: reference
   name: outpatient_order_timing
   source: clinosim
 
-max_fraction_of_visit: 0.4
+max_fraction_of_visit: 0.4   # fraction of the visit length at which an order is placed when the visit is shorter than 10 minutes

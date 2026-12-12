@@ -1,61 +1,74 @@
-# Chronic conditions that a discharge diagnosis may add to
-# PersonRecord.chronic_conditions (Issue #2284).
+# What it is: The list of long-term (chronic) conditions that a hospital discharge diagnosis can add to a person's
+#   lifelong problem list. A diagnosis whose code is on the list becomes a chronic condition of the person;
+#   one that is not on the list stays a one-off episode.
+# Affects: Which people carry which chronic conditions after a hospital stay, and therefore the chronic-disease
+#   diagnoses, medications and follow-up visits generated for them afterwards.
+# Read by: clinosim/simulator/helpers.py (the loader of chronic_propagatable), which adds the code to
+#   PersonRecord.chronic_conditions.
+# How to edit: Text edit only. Add a code only if the simulator models that condition (see Notes). Write each
+#   code as the ICD-10 base code, one per line.
+# Units: n/a (the file holds diagnosis codes only; it has no numeric value).
+# Source: Modelling choice of this simulator: the list is the chronic conditions the simulator models.
+# Terms: ICD-10 = the international diagnosis code system; the base code is the part before the dot (E11.9 has
+#   base code E11). Chronic = lifelong or long-lasting. Discharge diagnosis = the main diagnosis given when
+#   the patient leaves hospital. More: docs/reference/glossary.md.
 #
-# Matched on the ICD-10 base code (the part before the dot). The list is the
-# chronic conditions the simulator models: the ``chronic_prevalence`` keys of
-# locale/{us,jp}/demographics.yaml and the chronic_followup.yaml keys, plus
-# K70 (alcoholic liver disease), which the longitudinal alcoholic-liver model
-# needs in scope after a discharge (Issue #1752).
-#
-# Acute diagnoses (acute MI I21, PE I26, intracerebral haemorrhage I61,
-# cerebral infarction I63, DVT I80/I82, fractures) are deliberately absent:
-# they are episodes, not lifelong conditions. Pregnancy and delivery Z codes
-# are not chronic either. Type 1 diabetes (E10) is absent so a DKA discharge
-# does not give a type 2 diabetic a second diabetes type.
+# Notes:
+#   The list is the chronic conditions the simulator models: the keys of `chronic_prevalence` in
+#     locale/{us,jp}/demographics.yaml and of chronic_followup.yaml, plus K70 (alcoholic liver disease),
+#     which the longitudinal alcoholic-liver model needs in scope after a discharge (Issue #1752).
+#   Acute diagnoses (acute myocardial infarction I21, pulmonary embolism I26, intracerebral haemorrhage
+#     I61, cerebral infarction I63, deep-vein thrombosis I80 and I82, fractures) are deliberately absent:
+#     they are episodes, not lifelong conditions. Pregnancy and delivery Z codes are not chronic either.
+#     Type 1 diabetes (E10) is absent so that a diabetic ketoacidosis discharge does not give a type 2
+#     diabetic a second diabetes type.
+#   Added for Issue #2284.
+
 metadata:
   kind: reference
   name: chronic_propagation
   source: clinosim
 
+# ICD-10 base codes (the part before the dot). The order has no meaning.
 chronic_propagatable:
-  - C15
-  - C16
-  - C18
-  - C22
-  - C25
-  - C34
-  - C50
-  - C61
-  - C67
-  - C71
-  - E03
-  - E11
-  - E78
-  - E79
-  - F00
-  - F11
-  - F20
-  - F31
-  - F32
-  - F33
-  - F41
-  - G20
-  - G35
-  - G47
-  - H26
-  - I10
-  - I25
-  - I48
-  - I50
-  - J44
-  - J45
-  - K21
-  - K59
-  - K64
-  - K70
-  - K74
-  - M17
-  - M54
-  - M81
-  - N18
-  - N40
+  - C15  # oesophageal cancer
+  - C16  # stomach cancer
+  - C18  # colon cancer
+  - C22  # liver cancer
+  - C25  # pancreatic cancer
+  - C34  # lung cancer
+  - C50  # breast cancer
+  - C61  # prostate cancer
+  - C67  # bladder cancer
+  - C71  # brain cancer
+  - E03  # hypothyroidism (underactive thyroid)
+  - E11  # type 2 diabetes
+  - E78  # lipid disorders (high cholesterol)
+  - E79  # disorders of purine metabolism (high uric acid, gout)
+  - F00  # dementia in Alzheimer disease
+  - F11  # opioid use disorder
+  - F20  # schizophrenia
+  - F31  # bipolar disorder
+  - F32  # depressive episode
+  - F33  # recurrent depression
+  - F41  # anxiety disorders
+  - G20  # Parkinson disease
+  - G35  # multiple sclerosis
+  - G47  # sleep disorders (including sleep apnoea)
+  - H26  # cataract
+  - I10  # hypertension (high blood pressure)
+  - I25  # chronic ischaemic heart disease
+  - I48  # atrial fibrillation
+  - I50  # heart failure
+  - J44  # COPD (chronic obstructive pulmonary disease)
+  - J45  # asthma
+  - K21  # reflux disease (GERD)
+  - K59  # functional bowel disorders (constipation)
+  - K64  # haemorrhoids
+  - K70  # alcoholic liver disease
+  - K74  # liver fibrosis and cirrhosis
+  - M17  # knee osteoarthritis
+  - M54  # back pain
+  - M81  # osteoporosis
+  - N18  # chronic kidney disease
+  - N40  # enlarged prostate (BPH)
