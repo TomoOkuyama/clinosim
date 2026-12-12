@@ -3254,6 +3254,7 @@
 <h1 id="code-mapping-name-resolution-and-localization--specification">Code mapping, name resolution and localization — specification<a class="headerlink" href="#code-mapping-name-resolution-and-localization--specification" title="Permanent link">&para;</a></h1>
 <p>Status: <strong>normative</strong>. Every change that adds, maps, resolves or displays a code, a code system, or a localized name follows this document. A change that cannot follow it updates this document in the same PR, with the reason.</p>
 <p>Japanese counterpart: <a href="../code-mapping-and-localization-spec.ja/"><code>code-mapping-and-localization-spec.ja.md</code></a>.</p>
+<p>Editions, package pins, checksums and license facts of the external terminologies behind these code systems are written once, in the manifest <code>clinosim/codes/sources.yaml</code>, and governed by <a href="../terminology-sources-spec/"><code>terminology-sources-spec.md</code></a>. A snapshot or registry <code>metadata.version</code> equals the manifest edition (§8 step 3 updates both).</p>
 <h2 id="1-principles">1. Principles<a class="headerlink" href="#1-principles" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>One source per fact.</strong> Each code, code-system URI, display name and mapping lives in exactly one data file. Python reads it; Python never restates it.</li>

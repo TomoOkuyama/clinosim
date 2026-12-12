@@ -3254,6 +3254,7 @@
 <h1 id="コードマッピング名称解決多言語対応-仕様">コードマッピング・名称解決・多言語対応 仕様<a class="headerlink" href="#コードマッピング名称解決多言語対応-仕様" title="Permanent link">&para;</a></h1>
 <p>位置づけ: <strong>規範 (normative)</strong>。コード・コード体系・多言語名称を追加、対応付け、解決、表示する変更は、すべてこの文書に従う。従えない場合は、同じ PR でこの文書を理由とともに改訂する。</p>
 <p>英語版: <a href="../code-mapping-and-localization-spec/"><code>code-mapping-and-localization-spec.md</code></a>。</p>
+<p>これらのコード体系の背後にある外部用語体系の版・パッケージ pin・チェックサム・ライセンスの事実は、マニフェスト <code>clinosim/codes/sources.yaml</code> に 1 か所だけ書き、<a href="../terminology-sources-spec.ja/"><code>terminology-sources-spec.ja.md</code></a> に従う。スナップショットとレジストリの <code>metadata.version</code> はマニフェストの版と等しい (§8 の手順 3 で両方を更新する)。</p>
 <h2 id="1-原則">1. 原則<a class="headerlink" href="#1-原則" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>1 つの事実は 1 つのソースに置く。</strong> コード、コード体系 URI、表示名、対応表は、それぞれ 1 つのデータファイルにだけ置く。Python はそれを読むだけで、書き写さない。</li>
