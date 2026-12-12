@@ -9,7 +9,7 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Term | Meaning |
 |---|---|
 | Antibiogram | A table of how often each bacterium responds to each antibiotic in a hospital. |
-| Code status / DNR / DNI | The resuscitation wish recorded for a patient: full code, do-not-resuscitate (DNR) or do-not-intubate (DNI). |
+| Code status / DNR / DNI | A patient's stated wish about resuscitation: full code (do everything), DNR (do not resuscitate: no chest compressions), DNI (do not intubate: no breathing tube), or comfort care only. |
 | ED / ER | Emergency department / emergency room: where people arrive with urgent problems and are treated without an appointment. |
 | LOC | Loss of consciousness: a person is briefly or longer not responsive (fainting, head injury). |
 | MVC | Motor-vehicle collision (a road traffic accident). |
@@ -23,6 +23,8 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Seed / preset | A seed is the number that starts the random generator, so the same seed gives the same data; a preset is a ready-made set of options. |
 | Skilled nursing facility | A care home that gives nursing care after a hospital stay. |
 | Step-down | Moving a patient from intensive care to a general ward, or switching a drug from a vein to the mouth. |
+| Medicare / Medicaid / payer | Medicare is US public health insurance for people 65 and over; Medicaid is US public insurance for people with low income; a payer is the insurer that pays the bill. |
+| Referral letter | The letter a doctor writes to send a patient to another facility or specialist (Japanese: 診療情報提供書). |
 | Triage | Sorting arriving patients by urgency. ESI (Emergency Severity Index, 1 to 5) and JTAS (the Japanese equivalent) use 1 for most urgent. |
 | Disposition | Where a patient goes after an emergency visit: home, admitted, transferred. |
 | HAI | Healthcare-associated infection: an infection caught because of hospital care (for example a catheter infection). |
@@ -51,6 +53,9 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | NIHSS | National Institutes of Health Stroke Scale: a 0 to 42 score of stroke severity, higher is worse. |
 | Panic / critical value | A lab result so abnormal that the laboratory phones the clinician at once. |
 | TcB | Transcutaneous bilirubin: jaundice level in a newborn measured through the skin. |
+| Analyte | The substance a lab test measures (for example glucose or sodium). |
+| Dipstick | A urine test strip whose colour pads are read to grade protein, blood, white cells and so on (1+ to 4+). |
+| Specimen | The sample a lab test is done on (blood, urine, sputum, a wound swab). |
 | Vital signs | Basic body measurements: temperature, pulse, blood pressure, breathing rate, oxygen saturation. |
 | BP / SBP | Blood pressure / systolic (upper) blood pressure, in mmHg. |
 | HR | Heart rate, in beats per minute (bpm). |
@@ -93,6 +98,7 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Febrile neutropenia | Fever while the neutrophil count is very low, usually after chemotherapy; an emergency. |
 | G6PD deficiency | An inherited enzyme lack that makes red cells break down with some drugs. |
 | Hyperkalaemia | Too much potassium in the blood, which can disturb the heart rhythm. |
+| Carrier | A person with one copy of a recessive disease gene, who usually has no symptoms but can pass the gene on. |
 | MI / ACS / PCI | Myocardial infarction (heart attack); acute coronary syndrome (heart-attack family); percutaneous coronary intervention (opening a blocked heart artery with a balloon or stent). |
 | HF / CHF | Heart failure: the heart cannot pump enough blood. |
 | AF / RVR | Atrial fibrillation (an irregular fast heart rhythm) / rapid ventricular response (the heartbeat is too fast). |
@@ -107,6 +113,8 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | GI | Gastrointestinal: the stomach and bowels. |
 | GERD | Gastro-oesophageal reflux disease: stomach acid rising into the gullet. |
 | Septic shock | Sepsis with dangerously low blood pressure despite fluids. |
+| Postpartum / puerperium | The weeks after childbirth. |
+| Prevalence / incidence | Prevalence is the share of people who have a condition at a point in time; incidence is the number of new cases in a period (usually a year). |
 | URI / UTI | Upper respiratory infection (a cold) / urinary tract infection. |
 | ARDS | Acute respiratory distress syndrome: severe lung failure. |
 | BPH | Benign prostatic hyperplasia: non-cancerous enlargement of the prostate. |
@@ -125,6 +133,12 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | CDR | Clinical Dementia Rating: 0, 0.5, 1, 2, 3; higher is more severe. |
 | GOLD | Global Initiative for Chronic Obstructive Lung Disease: grades COPD severity from 1 (mild) to 4 (very severe). |
 | NEWS2 | National Early Warning Score 2: a bedside score of how likely a patient is to deteriorate. |
+| AJCC stage | Cancer stage I to IV from the American Joint Committee on Cancer: how far a tumour has grown and spread. |
+| BCLC | Barcelona Clinic Liver Cancer staging for liver cancer. |
+| CCS class | Canadian Cardiovascular Society class I to IV: how much angina (heart pain) limits activity. |
+| Child-Pugh | Grade A, B or C of liver failure in cirrhosis (A mild, C severe). |
+| EDSS | Expanded Disability Status Scale: disability score for multiple sclerosis (0 to 10). |
+| mRS | Modified Rankin Scale 0 to 6: disability after a stroke (0 none, 5 severe, 6 death). |
 | NYHA | New York Heart Association class I to IV: how much heart failure limits daily activity. |
 | KDIGO | Kidney Disease: Improving Global Outcomes: the guideline body whose stages define CKD and AKI. |
 | PHQ-9 / GAD-7 | Short questionnaires scoring depression / anxiety. |
@@ -141,6 +155,7 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Term | Meaning |
 |---|---|
 | Calvert formula / AUC | Formula that sets a carboplatin dose from the target drug exposure (AUC, area under the concentration curve) and kidney function. |
+| Escalation | Adding or intensifying a drug when the condition stays poorly controlled. |
 | PO / IV / IM / SC | Routes of giving a drug: by mouth / into a vein / into a muscle / under the skin. |
 | PRN | Only when needed (as required). |
 | QD / BID / TID / QID | Once / twice / three times / four times a day. |
@@ -150,6 +165,7 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Antiplatelet / anticoagulant | Drugs that stop clots forming (aspirin-like / blood-thinning). |
 | Chemotherapy regimen | A named combination of cancer drugs, for example FOLFOX. |
 | Prophylaxis | Treatment given to prevent a problem, for example clot prevention after surgery. |
+| SGLT2 inhibitor | A diabetes tablet that makes the kidneys pass sugar in the urine (for example empagliflozin). |
 | IU / mg / mL | International unit / milligram / millilitre. |
 | Statin / ezetimibe | Cholesterol-lowering drugs. |
 | Vasopressor / inotrope | Drugs that raise blood pressure / strengthen the heartbeat; weaning is stopping them gradually. |
@@ -161,9 +177,14 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Term | Meaning |
 |---|---|
 | DICOM / modality | DICOM is the standard format of medical images; modality is the type of imaging machine (CR, CT, MR, US and so on). |
+| AR(1) / Markov / lognormal / triangular | Statistical models used in the data files: AR(1) = next year's value depends on this year's; Markov = the next stage depends only on the current stage; lognormal = a distribution whose logarithm is normal; triangular = a value drawn between a minimum and a maximum, most often near a most-likely value. |
+| Clamp | A hard lower and upper limit that a value may not leave. |
+| CVX | The US vaccine code list of the CDC. |
 | ICD-10 / ICD-10-CM | International Classification of Diseases, 10th revision (WHO), and its United States clinical modification: the diagnosis code lists. A code such as E11 means type 2 diabetes. |
+| K-code | A surgery item of the Japanese medical fee schedule. |
 | LOINC | A code list for lab tests and clinical observations (for example 4548-4 for HbA1c). |
 | NANDA-I / NIC | Nursing diagnosis (NANDA-I) and nursing intervention (NIC) classifications; both are copyrighted. |
+| qx | The probability that a person who has just reached age x dies before age x+1 (from a life table). |
 | SNOMED CT | A very large clinical vocabulary of diseases, findings and procedures with numeric codes. |
 | RxNorm | The US code list for medicines; each drug and strength has an RxCUI. |
 | YJ / HOT | Japanese drug codes: YJ code from the MHLW price list; HOT code from the MEDIS drug master. |
@@ -182,4 +203,5 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | MEDIS / PMDA | Japanese organisations: Medical Information System Development Center (drug and code masters) and the Pharmaceuticals and Medical Devices Agency (drug labels). |
 | CIF | Clinical Intermediate Format: this simulator's own internal record of a patient's life, from which FHIR and notes are produced. |
 | YAML | The plain-text file format of these data files: `key: value` lines; a line starting with # is a comment. |
+| ZIP code | The US postal code (Japan: 郵便番号, written NNN-NNNN). |
 | LLM | Large language model: the AI used to write narrative text when enabled. |
