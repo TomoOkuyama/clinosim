@@ -1,4 +1,9 @@
-"""Antibiotic audit — second per-Module AD-60 plug-in.
+"""Audit proof for the antibiotic module: runs the real enricher on a synthetic catheter-associated
+urinary tract infection and checks that exactly one regimen, one order and the expected
+administrations are produced, and that the susceptibility results of a bloodstream infection are
+generated. It does not change generated data.
+
+Background: AD-60.
 
 Mirrors modules/hai/audit.py but the lift_firing_proof exercises the
 real enricher path (enrich_antibiotic) against a synthetic CAUTI
@@ -8,35 +13,35 @@ HAIEvent, asserting:
   - record.orders has 1 MEDICATION order with display_name "Ceftriaxone"
   - record.medication_administrations has 7 MAR entries (q24h × 7d)
 
-PR3b-2 extension: combined proof adds antibiogram_firing_proof checks:
+The combined proof also adds antibiogram_firing_proof checks:
   - Synthetic CLABSI/S. aureus HAIEvent → 6 susceptibility results
   - Vancomycin (LOINC via ANTIBIOTIC_LOINC_LOOKUP) always S ([1.00, 0.00, 0.00])
   - Cefazolin seed=0 deterministic interpretation = S (non-degenerate probe)
 
-This is the load-bearing PR-90 silent-no-op gate for PR3b-1 + PR3b-2.
+This is the load-bearing silent-no-op gate: an audit that passes without checking anything would hide a broken enricher.
 
 Registered checks:
 - canonical_constants: HAI_TYPES + ANTIBIOTIC_DRUGS cross-validate
   against hai_empirical.yaml at import time (via load_hai_empirical).
-  PR3b-3 adds load_narrow_ladder() touch with 4-way validation (forward
+  The module also touches load_narrow_ladder() with 4-way validation (forward
   + reverse-coverage + empty-container) at audit module import.
 - structural_obs_codes: empty — susceptibility Observations use
   valueCodeableConcept (categorical S/I/R) rather than valueQuantity +
   referenceRange + interpretation; the structural axis numeric-coverage
   check does not apply to categorical observations. See _ABX_LOINCS for
-  the full set. PR3b-3 extended the clinical axis with population-level
+  the full set. The clinical axis also checks a population-level
   R-rate gate against these LOINCs (per-organism filter deferred to
   follow-up; see clinical.py TODO).
 - clinical_acceptance: per-HAI-type expected drug set + duration +
   min_mar_per_event + NHSN resistance band metadata (nhsn_r_bands key) +
-  PR3b-3 narrow_rate_bands (per-hai_type aggregate) +
+  narrow_rate_bands (narrowing rate, per-hai_type aggregate) +
   hai_empty_susceptibilities_max_rate. The clinical axis enforces all
   three gates (R-rate + empty-rate + narrow-rate) with n<30 → WARN
   guards.
-- lift_firing_proof (_build_combined_proof): merged PR3b-1 + PR3b-2 + PR3b-3.
-    PR3b-1 (regimen): CAUTI ceftriaxone — 8 equality_checks.
-    PR3b-2 (antibiogram): CLABSI S. aureus susceptibility chain — 3 checks.
-    PR3b-3 (narrow): CLABSI MSSA SWITCH → cefazolin — 6 checks.
+- lift_firing_proof (_build_combined_proof): the merged proof of three parts.
+    regimen: CAUTI ceftriaxone — 8 equality_checks.
+    antibiogram: CLABSI S. aureus susceptibility chain — 3 checks.
+    narrow: CLABSI MSSA SWITCH → cefazolin — 6 checks.
   All 17 equality_checks run in one silent_no_op axis pass.
 """
 
@@ -54,15 +59,15 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic
 from clinosim.modules.hai import HAI_TYPES, hai_icd10_code
 from clinosim.types.hai import HAIEvent
 
-# PR3b-2: All antibiotic susceptibility LOINC codes emitted by append_hai_culture.
+# All antibiotic susceptibility LOINC codes emitted by append_hai_culture.
 # These codes appear as Observation.code.coding[].code in FHIR output for
 # susceptibility Observations. Presence is verified by the combined proof
 # (clabsi_saureus_susceptibility_count=6 + vancomycin_is_S checks) rather than
 # structural_obs_codes because categorical observations have no referenceRange.
 _ABX_LOINCS: frozenset[str] = frozenset(ANTIBIOTIC_LOINC_LOOKUP.values())
 
-# PR3b-3 wired active enforcement of these bands in
-# clinosim/audit/axes/clinical.py (complete 2026-06-29):
+# The clinical audit axis enforces these bands in
+# clinosim/audit/axes/clinical.py:
 #   - NHSN R-rate gate per-(hai_type, organism, antibiotic) cohort — uses
 #     _organism_per_encounter to filter cohort by per-organism culture so
 #     bands measure pure per-organism resistance rates.
@@ -70,9 +75,9 @@ _ABX_LOINCS: frozenset[str] = frozenset(ANTIBIOTIC_LOINC_LOOKUP.values())
 #     uses _panel_eligible_organisms to restrict denominator to encounters
 #     with at least one organism that has an antibiogram S/I/R panel.
 #   - narrow-rate gate (per-hai_type aggregate) — see clinical.py
-#     "PR3b-3: narrow-rate gate" block. Cohort key format is per-hai_type
-#     only (single string), not per-(hai_type, organism) — adversarial-1
-#     C-1 fix corrected the format mismatch.
+#     "narrow-rate gate" block. Cohort key format is per-hai_type
+#     only (single string), not per-(hai_type, organism); an earlier
+#     per-organism key never matched the cohorts and was corrected.
 #
 # Cohort string convention (NHSN R-bands): "<hai_type>/<organism_snomed>"
 # (exactly 2 components). Parse with: hai_type, org_snomed = band["cohort"]
@@ -80,7 +85,7 @@ _ABX_LOINCS: frozenset[str] = frozenset(ANTIBIOTIC_LOINC_LOOKUP.values())
 # requires changing to a structured type (dataclass or TypedDict). Do NOT
 # use split("/") without maxsplit.
 #
-# Cohort string convention (narrow rate bands, PR3b-3 adv-1):
+# Cohort string convention:
 # "<hai_type>" only. Single string, no slash. Validated by
 # _validate_narrow_rate_bands.
 #
@@ -109,7 +114,7 @@ _NHSN_RESISTANCE_BANDS: list[dict[str, Any]] = [
     },
 ]
 
-# Empty-susceptibilities rate acceptance bound (PR3b-3 D2 complete, 2026-06-29).
+# Empty-susceptibilities rate acceptance bound.
 #
 # Denominator: PANEL-ELIGIBLE HAI cultures only — those whose organism appears
 # in hai_antibiogram.yaml. Excludes no-panel organisms (E.faecalis 78065002,
@@ -124,18 +129,18 @@ HAI_EMPTY_SUSCEPTIBILITIES_MAX_RATE: float = 0.05
 
 
 def _build_synthetic_proof() -> dict[str, Any]:
-    """Drive enrich_antibiotic against a synthetic CAUTI record (PR3b-1 regimen proof).
+    """Drive enrich_antibiotic against a synthetic CAUTI record.
 
     Uses the **equality_checks** proof format (silent_no_op axis post-fix
     extension), which the AD-60 framework iterates and asserts hard
     equality on. This format is appropriate for structural verification
-    (Order count, MAR count, regimen properties) where the Phase 3a
+    (Order count, MAR count, regimen properties) where the lab-style
     Observation-delta format does not fit.
 
-    PR-90 教訓: canonical strings + actual enricher invocation, NOT a
-    fixture bypass; AND the proof MUST be consumed by the axis (the
-    PR-93 first attempt returned a plain dict that silent_no_op skipped
-    without raising — itself a PR-90 class bug in the proof harness).
+    Lesson: canonical strings + actual enricher invocation, NOT a
+    fixture bypass; AND the proof MUST be consumed by the axis (an early
+    version returned a plain dict that the silent-no-op axis skipped
+    without raising, itself a silent no-op in the proof harness).
     """
     ev = HAIEvent(
         hai_id="h-cauti-proof",
@@ -187,7 +192,7 @@ def _build_synthetic_proof() -> dict[str, Any]:
 def _antibiogram_firing_proof_checks() -> list[tuple[str, Any, Any]]:
     """Synthetic CLABSI/S. aureus → exact susceptibility count + vancomycin = S.
 
-    Exercises the PR3b-2 chain end-to-end:
+    Exercises the chain end-to-end:
       load_hai_antibiogram() → append_hai_culture() → MicrobiologyResult.susceptibilities
 
     CLABSI/S. aureus (organism_snomed "3092008") has 6 antibiotic entries in
@@ -195,7 +200,7 @@ def _antibiogram_firing_proof_checks() -> list[tuple[str, Any, Any]]:
     ciprofloxacin, trimethoprim_sulfamethoxazole. Vancomycin probability
     [1.00, 0.00, 0.00] → interpretation is always "S" for any rng state.
 
-    PR-90 教訓: uses HAI_TYPES[0] (not literal "clabsi"), uses
+    Lesson: uses HAI_TYPES[0] (not literal "clabsi"), uses
     ANTIBIOTIC_LOINC_LOOKUP["vancomycin"] (not hardcoded "18991-2"),
     verifies actual enricher invocation not a fixture shortcut.
     """
@@ -243,7 +248,7 @@ def _antibiogram_firing_proof_checks() -> list[tuple[str, Any, Any]]:
         ("clabsi_saureus_susceptibility_count", len(susc), 6),
         # Vancomycin [1.00, 0.00, 0.00] is always S; any other value = antibiogram load bug.
         ("clabsi_saureus_vancomycin_is_S", vanc_interp, "S"),
-        # PR3b-2 Adv #6 F3: cefazolin probs are [0.53, 0.00, 0.47] — non-degenerate.
+        # Cefazolin probs are [0.53, 0.00, 0.47] — non-degenerate.
         # At rng seed=0: deterministic outcome is "S". If YAML key order shifts,
         # the rng draws a different probability row → different interpretation.
         ("clabsi_saureus_cefazolin_seed0_interp", cefaz_interp, "S"),
@@ -332,16 +337,16 @@ def _pr3b3_narrow_proof_checks() -> list[tuple[str, Any, Any]]:
 
 
 def _build_combined_proof() -> dict[str, Any]:
-    """Combined proof: PR3b-1 antibiotic regimen + PR3b-2 antibiogram S/I/R chain
-    + PR3b-3 narrow / de-escalation chain.
+    """Combined proof: antibiotic regimen + antibiogram S/I/R chain
+    + narrow / de-escalation chain.
 
     Merges equality_checks from sub-proofs so the silent_no_op axis verifies
-    the full PR3b-1 + PR3b-2 + PR3b-3 pipeline in a single pass.
+    the full regimen, antibiogram and narrowing pipeline in a single pass.
 
     Produces 17 equality_checks total:
-      8 from _build_synthetic_proof  — CAUTI ceftriaxone regimen (PR3b-1)
-      3 from _antibiogram_firing_proof_checks — CLABSI S. aureus susc (PR3b-2)
-      6 from _pr3b3_narrow_proof_checks — CLABSI MSSA SWITCH (PR3b-3)
+      8 from _build_synthetic_proof  — CAUTI ceftriaxone regimen
+      3 from _antibiogram_firing_proof_checks — CLABSI S. aureus susc
+      6 from _pr3b3_narrow_proof_checks — CLABSI MSSA SWITCH
     """
     regimen_result = _build_synthetic_proof()
     try:
@@ -363,8 +368,7 @@ def _build_combined_proof() -> dict[str, Any]:
     }
 
 
-# PR3b-3 narrow rate bands per hai_type (adversarial-1 C-1 + C-2 fix:
-# previously the cohort key was "<hai_type>/<organism_snomed>" but the
+# Narrow rate bands per hai_type. The cohort key used to be "<hai_type>/<organism_snomed>" but the
 # clinical-axis gate parsed and DISCARDED organism, filtering only by hai_type.
 # Bands were calibrated as if per-organism but enforced per-hai_type → would
 # FAIL at production n≥30 on correct behavior. Realign cohort format to match
@@ -410,23 +414,23 @@ _NARROW_RATE_BANDS: list[dict[str, Any]] = [
 ]
 
 
-# adversarial-1 I-G3 fix: validate _NARROW_RATE_BANDS at import time so a typo
+# Validate _NARROW_RATE_BANDS at import time so a typo
 # in cohort string (e.g. "clabis" instead of "clabsi") raises ValueError
 # instead of silently no-op'ing the gate (matches _validate_nhsn_resistance_bands
 # pattern). Cohort format is per-hai_type only (no slash).
 def _validate_narrow_rate_bands() -> None:
-    """Cross-check _NARROW_RATE_BANDS cohort + band shape (adversarial-1 I-G3).
+    """Cross-check _NARROW_RATE_BANDS cohort + band shape.
 
-    Stage-3 fix (adversarial-2 Agent A1 I-3): also rejects empty
+    Also rejects empty
     _NARROW_RATE_BANDS = [] which previously silent-passed the loop and
     combined with `if narrow_bands:` short-circuit in clinical.py would
     silently disable the entire narrow rate gate.
 
-    pr112-adv-3 fix (Agent 2 MEDIUM): also enforce **forward-coverage** —
+    Also enforces **forward-coverage** —
     every HAI_TYPES entry must have at least one band. If a new HAI_TYPE
     were added without a corresponding _NARROW_RATE_BANDS entry, the
     narrow rate gate would silently no-op for that hai_type. Matches the
-    silent-no-op defense layer 4 reverse-coverage pattern adv-1 applied
+    silent-no-op defense layer 4 reverse-coverage pattern applied
     to _NHSN_RESISTANCE_BANDS.
     """
     if not _NARROW_RATE_BANDS:
@@ -456,7 +460,7 @@ def _validate_narrow_rate_bands() -> None:
             )
         banded_hai_types.add(cohort)
 
-    # pr112-adv-3 forward-coverage: every HAI_TYPE must have a band.
+    # Forward coverage: every HAI_TYPE must have a band.
     missing = valid_hai_types - banded_hai_types
     if missing:
         raise ValueError(
@@ -467,14 +471,13 @@ def _validate_narrow_rate_bands() -> None:
         )
 
 
-# adversarial-1 I-D3 fix + pr112-adv-2 ordering fix: ALL validators
+# Ordering: ALL validators
 # (_validate_narrow_rate_bands, _validate_nhsn_resistance_bands,
 # _validate_narrow_ladder_at_import) MUST run BEFORE register_audit_module so
 # that ANY band-shape / canonical-constants / reverse-coverage failure
 # prevents stale spec from registering into the audit registry.
 #
-# PR3b-3 stage-2 adversarial finding (Agent 1 CRITICAL): the original adv-1
-# placed only _validate_narrow_rate_bands before register; the new
+# An earlier version placed only _validate_narrow_rate_bands before register; the new
 # _validate_nhsn_resistance_bands (with I3 reverse-coverage check) and the
 # pre-existing _validate_narrow_ladder_at_import were still invoked at the
 # bottom of the module → AFTER register_audit_module. A reverse-coverage
@@ -482,7 +485,7 @@ def _validate_narrow_rate_bands() -> None:
 # by moving all 3 validators (+ their dependent constants + function
 # bodies) ABOVE register_audit_module.
 
-# PR3b-3 stage-1 adversarial finding I3 (2026-06-29): organisms intentionally
+# Organisms intentionally
 # not banded in _NHSN_RESISTANCE_BANDS but present in hai_antibiogram.yaml.
 # Each entry MUST include a one-line rationale comment so a future contributor
 # understands why the silent-no-op exemption is intentional. SNOMED codes
@@ -541,22 +544,22 @@ _NHSN_REVERSE_COVERAGE_EXEMPT: frozenset[tuple[str, str]] = frozenset(
 )
 
 
-# PR-90 lesson: validate canonical-constants references at import time.
+# Lesson from a silent no-op: validate canonical-constants references at import time.
 def _validate_nhsn_resistance_bands() -> None:
     """Cross-check _NHSN_RESISTANCE_BANDS entries against canonical constants.
 
-    Adv #7 F3: a typo in band["cohort"] / band["antibiotic"] would silently
-    fail to match downstream cohorts at PR3b-3 wiring. Validate at import.
+    A typo in band["cohort"] / band["antibiotic"] would silently
+    fail to match downstream cohorts. Validate at import.
 
-    PR3b-3 stage-1 adversarial finding I3 (2026-06-29): reverse-coverage
+    Reverse coverage:
     check — every (hai_type, organism) in `hai_antibiogram.yaml` that has
     panel data SHOULD have at least one band covering it, OR be explicitly
     exempted in _NHSN_REVERSE_COVERAGE_EXEMPT below. Otherwise adding a
     new organism to the antibiogram silently grows the panel-eligible set
-    + D1 per-organism cohort without any band firing → silent
+    + per-organism cohort without any band firing → silent
     under-enforcement.
 
-    PR3b-3 stage-2 adversarial finding (Agent 2 MED): also check exempt
+    Also check exempt
     list freshness — every entry in _NHSN_REVERSE_COVERAGE_EXEMPT must
     correspond to an actual (hai_type, organism) pair in the antibiogram,
     so that dropping an organism from the YAML doesn't leave a stale
@@ -608,7 +611,7 @@ def _validate_nhsn_resistance_bands() -> None:
             f"_NHSN_REVERSE_COVERAGE_EXEMPT with rationale."
         )
 
-    # Reverse-coverage (staleness, pr112-adv-2 Agent 2 MED): every exempt
+    # Reverse coverage (staleness): every exempt
     # entry must correspond to a present antibiogram pair, so dropping an
     # organism from the YAML doesn't leave a stale exempt.
     for pair in _NHSN_REVERSE_COVERAGE_EXEMPT:
@@ -623,10 +626,10 @@ def _validate_nhsn_resistance_bands() -> None:
 
 
 def _validate_narrow_ladder_at_import() -> None:
-    """PR3b-3: touch load_narrow_ladder() at module import to surface any
+    """Touch load_narrow_ladder() at module import to surface any
     3-way validation failure BEFORE audit harness runs. Otherwise an unknown
     hai_type / organism / drug_key would silently no-op the narrow chain
-    (PR-90 教訓 / silent-no-op defense triplet)."""
+    (silent-no-op defense)."""
     from clinosim.modules.antibiotic.engine import load_narrow_ladder
 
     load_narrow_ladder()
@@ -654,20 +657,20 @@ register_audit_module(
             # Top-level metadata: full band list + empty-rate cap surfaced for
             # the clinical axis. R-rate gate + empty-rate gate are wired with
             # per-(hai_type, organism, antibiotic) filter + panel-eligible
-            # denominator (PR3b-3 D1+D2 complete, 2026-06-29).
+            # denominator.
             "hai_resistance_bands": _NHSN_RESISTANCE_BANDS,
             "hai_empty_susceptibilities_max_rate": HAI_EMPTY_SUSCEPTIBILITIES_MAX_RATE,
-            # PR3b-3: narrow rate per (hai_type, organism) cohort. Consumed by
-            # audit clinical axis active enforcement (Task 6).
+            # Narrow rate per (hai_type, organism) cohort. Consumed by
+            # audit clinical axis active enforcement.
             "narrow_rate_bands": _NARROW_RATE_BANDS,
             "clabsi": {
                 "icd10_code": hai_icd10_code("clabsi"),
                 "expected_drugs": ("vancomycin", "piperacillin_tazobactam"),
                 "expected_duration_days": 14,
                 "min_mar_per_event": 14 * 2 + 14 * 4,  # Vanc q12h + Pip-Tazo q6h
-                # PR3b-2: NHSN resistance-band metadata. R-rate checks wired
+                # NHSN resistance-band metadata. R-rate checks wired
                 # in clinical axis per-(hai_type, organism, antibiotic) cohort
-                # (PR3b-3 D1 complete, 2026-06-29).
+                # (NHSN resistance-band metadata; the R-rate checks use it).
                 "nhsn_r_bands": [b for b in _NHSN_RESISTANCE_BANDS if b["cohort"].startswith("clabsi/")],
             },
             "cauti": {

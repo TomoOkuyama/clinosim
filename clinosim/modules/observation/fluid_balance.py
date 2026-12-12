@@ -1,6 +1,10 @@
-"""Daily intake / output balance thresholds (Issue #561).
+"""Constants of the daily fluid intake and output balance: the three intravenous fluid regimens of the
+nursing pipeline and the anuria floor that guards the urine-output sampling. They set the daily
+intake and output volumes in the generated data.
 
-Values previously appeared as bare literals inside
+Daily intake / output balance thresholds (Issue #561).
+
+These values would otherwise be bare literals inside
 ``_generate_daily_io`` (``clinosim/simulator/vitals_pipeline.py``). They
 describe the three IV-fluid regimens the nursing pipeline models plus the
 anuria floor that guards the urine-output sampling.

@@ -1,11 +1,15 @@
-"""Population-sampling defaults and fallback thresholds (Issue #637).
+"""Defaults and fallback thresholds of population sampling (BMI, height, smoking, alcohol and the
+care-seeking threshold), used when the demographics YAML lacks an entry or a cut-off cannot be set
+per locale. They set the physiology and lifestyle of the generated population.
+
+Population-sampling defaults and fallback thresholds (Issue #637).
 
 The population engine in ``clinosim/modules/population/engine.py``
 samples each synthetic person's physiology (BMI, height), lifestyle
 (smoking, alcohol), and healthcare-access parameters (care-seeking
 threshold) from the demographics YAML. When a YAML entry is missing
 or a category-comparison cutoff is not locale-overridable, the engine
-falls back to a set of previously-inline scalars — lifted here per
+falls back to a set of scalars — lifted here per
 policy §5.
 
 Byte-diff verification: swapping the inline literals for these named

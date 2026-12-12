@@ -1,4 +1,7 @@
-"""UCUM units for FHIR Quantities (Issue #2265).
+"""Converts clinical unit spellings to UCUM unit codes and builds FHIR Quantity values with them. It
+decides the unit code written on every numeric measurement in the generated FHIR output.
+
+Background: Issue #2265.
 
 :func:`ucum_code` maps a clinical unit spelling to its UCUM code and
 :func:`ucum_quantity` builds a FHIR ``Quantity``; emitters use these for every
@@ -80,7 +83,7 @@ def ucum_quantity(value: Any, unit: str, *, code: str | None = None) -> dict[str
     ``IU`` → ``[iU]``, ``u`` → ``U``, ``mEq`` → ``meq``, ``mmHg`` →
     ``mm[Hg]``) that UCUM rejects.
 
-    Introduced (2026-07-16, PR-A) so every UCUM Quantity site — MA.dose,
+    Introduced so every UCUM Quantity site — MA.dose,
     MA.rateQuantity, MR.dosageInstruction[].doseAndRate[].doseQuantity,
     Observation.referenceRange.low/high — goes through one edit point.
     Extended (2026-07-17, issue #204) with the ``_UCUM_CODE_MAP``

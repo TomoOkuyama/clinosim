@@ -54,6 +54,10 @@ def los_benchmarks(country: str) -> dict[str, Any]:
 
 @dataclass
 class BenchmarkResult:
+    """One benchmark comparison: the generated value of a metric against its expected value and range,
+    with the status (pass, warn or fail) and the percent deviation.
+    """
+
     name: str
     metric: str
     generated_value: float
@@ -76,6 +80,10 @@ class BenchmarkResult:
 
 @dataclass
 class BenchmarkReport:
+    """The collected results of the benchmark checks of a generated cohort, with counts of passes,
+    warnings and failures.
+    """
+
     results: list[BenchmarkResult] = field(default_factory=list)
 
     def add(self, result: BenchmarkResult) -> None:

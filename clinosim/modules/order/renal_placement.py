@@ -1,4 +1,9 @@
-"""The renal dose of an antibiotic decided when the order is placed (Issue #4179).
+"""Decides the kidney-function (renal) dose of an antibiotic when the order is placed, from what is
+known then, and records the written first dose when the label fixes it (for example US vancomycin).
+It also decides the admission order of a continued home drug. It sets the doses of antibiotic
+orders in generated stays.
+
+The renal dose of an antibiotic decided when the order is placed (Issue #4179).
 
 ``decide_renal_dose_at_placement`` is the one call every placement site makes
 (the daily loop's admission orders and starts, a complication's antibiotic, the

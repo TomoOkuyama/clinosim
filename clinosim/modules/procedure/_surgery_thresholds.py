@@ -1,9 +1,13 @@
-"""Surgical-procedure timing, duration, and state-impact thresholds
+"""Constants of the surgical procedure model: per-procedure duration and estimated blood loss
+defaults, the ASA (anesthesia risk) class ladder by age and comorbidity, intra-operative
+complication rates, the hip-fracture implant split and the post-operative physiological impact.
+They set the surgery records of generated stays.
+
+Surgical-procedure timing, duration, and state-impact thresholds
 (Issue #637).
 
 The ``simulate_surgery`` function in ``modules/procedure/engine.py``
-composes each surgical procedure record from a set of previously-
-inline scalars — per-procedure
+composes each surgical procedure record from a set of scalars — per-procedure
 duration + EBL defaults, ASA-class age/comorbidity ladder, intraop
 complication rates, hip-fracture implant split, and post-op
 physiologic state impacts.

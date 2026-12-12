@@ -1,3 +1,5 @@
+"""Tests the narrate command: template and mock-provider runs, pointer options, task filter, missing provider."""
+
 import json
 import subprocess
 import sys
@@ -171,7 +173,7 @@ def test_narrate_mock_provider_writes_llm_version_dir(tmp_path):
     assert not (tmp_path / "narratives/current_version.txt").exists()
 
 
-# === M-3 (N-chain adv-1): --set-current tri-state default ===
+# === M-3: --set-current tri-state default ===
 
 
 @pytest.mark.unit

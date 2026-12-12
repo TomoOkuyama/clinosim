@@ -1,3 +1,5 @@
+"""Tests that the FHIR builder writes the smoking and alcohol social-history Observations and handles missing values."""
+
 import pytest
 
 from clinosim.modules.output.fhir_r4.demographics.smoking_alcohol import (

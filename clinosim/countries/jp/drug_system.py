@@ -1,6 +1,8 @@
-"""JP drug code system by code format (``drug_system`` "jp_code_format",
-Issue #3144): the JP drug code family (YJ, HOT7 / HOT9 / HOT13) read from the
-code's shape (:func:`clinosim.codes.yj.jp_drug_system_key`)."""
+"""Tells which Japanese drug code system (YJ, HOT7, HOT9 or HOT13) a drug code belongs to from the
+shape of the code. It sets the code system URL on Japanese medication codes.
+
+Background: Issue #3144.
+"""
 
 from __future__ import annotations
 

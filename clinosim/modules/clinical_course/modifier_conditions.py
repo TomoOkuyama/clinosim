@@ -1,4 +1,9 @@
-"""Vocabularies of the severity-modifier and archetype-modifier conditions of disease YAMLs (Issue #4489).
+"""Defines the condition names that disease protocols may use for severity modifiers and archetype
+modifiers (age thresholds, obesity, smoking, comorbidity count, patient code groups and so on) and
+how each name is evaluated. It decides which patients get a more severe or different course in the
+generated data.
+
+Vocabularies of the severity-modifier and archetype-modifier conditions of disease YAMLs (Issue #4489).
 
 ``severity.modifiers[].condition`` and ``archetype_modifiers[].condition`` are
 named-predicate registries (``predicates.py``), like the complication risk
@@ -269,6 +274,10 @@ def _count_stays(var: str, patient: Any, admitted_on: date | None, *, dated: boo
 
 
 def person_count_comparison(name: str) -> Callable[[Any], bool] | None:
+    """Resolve an archetype-modifier condition written as a comparison of a count of the person's
+    stays (for example hospitalizations in the history) with a number. Returns a test on a patient,
+    or None when the name is not such a comparison.
+    """
     c = parse_comparison(name, allowed_vars=ARCHETYPE_COMPARISON_VARS, allowed_ops=ARCHETYPE_COMPARISON_OPS)
     if c is None or c.var not in ARCHETYPE_COUNT_VARS:
         return None

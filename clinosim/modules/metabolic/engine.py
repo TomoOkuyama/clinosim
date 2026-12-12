@@ -1,4 +1,9 @@
-"""Metabolic module engine (Issue #1137 cluster 2).
+"""Metabolic engine with four enrichers that add chronic conditions to a person: the obesity sub-code
+from BMI, metabolic syndrome from BMI plus hypertension, dyslipidemia and diabetes, non-alcoholic
+fatty liver disease, and obstructive sleep apnea. It sets these diagnoses on the generated
+patients.
+
+Metabolic module engine (Issue #1137 cluster 2).
 
 Four enrichers that extend ``person.chronic_conditions``:
 
@@ -58,7 +63,7 @@ Clinical basis:
                         probability, capped at 100 %.
 
   The per-person assignment is a Bernoulli drawn from the person's own
-  generator for the axis (see above). A follow-up PR will
+  generator for the axis (see above). A later change is planned to
   tie K76.0 chronic presence to elevated ALT/AST baselines so the
   "lab-conditional" half of the issue scope is also satisfied.
 

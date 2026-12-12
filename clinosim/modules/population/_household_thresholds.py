@@ -1,8 +1,13 @@
-"""Household-composition and address defaults (Issue #637).
+"""Fallback defaults for household composition and address generation, used only when the
+demographics, naming or address locale files omit the key. They set household and address values of
+the generated population in those cases.
+
+Household-composition and address defaults (Issue #637).
 
 Completes the ``clinosim/modules/population/engine.py`` extraction
-started by PR #679 (demographic sampling defaults) and PR #684
-(monthly-event + healthcare-calendar workflow thresholds). This file
+for the demographic sampling defaults (_population_thresholds.py) and the
+monthly-event and healthcare-calendar workflow thresholds
+(_population_workflow_thresholds.py). This file
 covers the residual household-setup defaults used in
 ``generate_population`` and the address-generation helpers.
 

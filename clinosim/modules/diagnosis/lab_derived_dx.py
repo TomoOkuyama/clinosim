@@ -1,4 +1,10 @@
-"""Lab-derived complication diagnosis enricher (Issue #1326).
+"""Adds a diagnosis that a definitive lab result implies: when the creatinine of an inpatient
+encounter peaks at 4.0 mg/dL or more (stage 3 acute kidney injury by the KDIGO criteria) and no
+kidney-failure diagnosis exists yet, a secondary acute kidney injury diagnosis (N17.9) is appended,
+so the diagnosis list matches the lab values. It adds a Condition to the generated output and draws
+no random number.
+
+Lab-derived complication diagnosis enricher (Issue #1326).
 
 Some acute complications (AKI on top of another admission, hyperkalemia,
 metabolic-acidosis crises) develop mid-admission with a definitive

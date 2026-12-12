@@ -1,4 +1,8 @@
-"""Timed item classes that may follow the end of their encounter (Issue #3983).
+"""Names the timed item classes that may follow the end of their encounter (for example a
+late-reported result) with a bound in hours and a reason; a class not listed gets no allowance. The
+record invariant tests use it. It changes no generated data.
+
+Timed item classes that may follow the end of their encounter (Issue #3983).
 
 The record invariants (``tests/invariants/``) check that every timed CIF item
 of an encounter lies in the encounter's window. ``reference_data/rules/
@@ -124,6 +128,10 @@ class ItemClassAllowances:
 
 
 class TemporalAllowanceTable(BaseModel):
+    """The table of item classes allowed to follow the end of their encounter, with the bound in hours
+    and the reason of each; at most one entry per item class and encounter type.
+    """
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     allowances: list[TemporalAllowance]

@@ -1,3 +1,5 @@
+"""Tests the FHIR care-level Observation: LOINC code present, nothing written when empty."""
+
 import pytest
 
 from clinosim.modules.output.fhir_r4.encounters.care_level import _bb_care_level

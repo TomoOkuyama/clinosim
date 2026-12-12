@@ -1,4 +1,8 @@
-"""The per-reading oxygen therapy of a room-air SpO2 (Issues #2083, #4188).
+"""Decides the oxygen therapy of each room-air oxygen saturation (SpO2) reading: the SpO2 below which
+oxygen starts, the choice of on or off, flow and device, and the SpO2 recorded on a given flow. It
+sets the oxygen devices, flows and SpO2 values of generated stays.
+
+The per-reading oxygen therapy of a room-air SpO2 (Issues #2083, #4188).
 
 ``o2_target`` is the room-air SpO2 below which oxygen starts, ``o2_for`` the
 per-reading dispatch (on, flow, device) and ``spo2_on_oxygen`` the SpO2

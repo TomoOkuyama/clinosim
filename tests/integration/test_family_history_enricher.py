@@ -1,3 +1,5 @@
+"""Tests the family-history enricher: filled, stable across encounters, and passed to a newborn."""
+
 import pytest
 
 from clinosim.modules.family_history.enricher import enrich_family_history

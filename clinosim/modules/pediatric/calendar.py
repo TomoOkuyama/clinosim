@@ -1,4 +1,8 @@
-"""Pediatric encounter calendar generation (Issue #760 META).
+"""Generates the pediatric encounters that the schedule prescribes for a person's age band in a given
+year, from pediatric_schedule.yaml. It takes a caller-supplied random generator, so the same
+options give the same data. It adds pediatric visits to the generated calendar.
+
+Pediatric encounter calendar generation (Issue #760 META).
 
 Reads `reference_data/pediatric_schedule.yaml` and, for a given person +
 year, emits the pediatric encounters the schedule prescribes for their
@@ -409,7 +413,7 @@ def generate_pediatric_events(
     # empty-schedule invariant style for the >18 case).
     if age > 18:
         return []
-    # Issue #1564 Phase 1 follow-up: short-circuit for persons not yet
+    # Issue #1564: short-circuit for persons not yet
     # born in this cal_year. Newborns registered mid-sim appear in the
     # registry from year 0 of the sim (not from their birth year), and
     # ``generate_healthcare_calendar`` iterates every cal_year in the sim

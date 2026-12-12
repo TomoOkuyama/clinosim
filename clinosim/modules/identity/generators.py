@@ -1,4 +1,9 @@
-"""Check-digit number generators for resident / insurance identifiers (AD-54).
+"""Generates identifiers with check digits (resident and insurance numbers) for the identity module.
+They are country-neutral pure functions and follow published Japanese number structures.
+Check-digit formulas marked "TODO: verify" still await confirmation against an authoritative
+source. The numbers appear on patient and coverage records in the generated output.
+
+Check-digit number generators for resident / insurance identifiers (AD-54).
 
 Country-agnostic pure functions. Number structures follow published Japanese
 specifications. Algorithms are deterministic given the rng; check-digit formulas

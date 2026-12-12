@@ -1,3 +1,5 @@
+"""Tests that the document enricher produces a stub document whose narrative is still empty."""
+
 from datetime import date, datetime
 
 import pytest

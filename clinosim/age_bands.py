@@ -1,4 +1,9 @@
-"""Age-band keys of YAML tables (Issue #2516).
+"""Parses and matches the age-band keys ("18-49" means ages 18 to 49 inclusive, "85+" means 85 and
+older) of the YAML tables that give age-dependent values, and reads the pediatric age cut-off. It
+decides which age-specific value, such as a prevalence or a dose, a patient receives in the
+generated data.
+
+Background: Issue #2516.
 
 Data tables key age-dependent values by inclusive age bands: ``"18-49"``
 covers ages 18 to 49 and ``"85+"`` covers 85 and older. These helpers are

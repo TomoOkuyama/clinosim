@@ -1,4 +1,8 @@
-"""Country → IdentityProvider resolution (AD-54).
+"""Finds the identity provider of a country. A provider registers itself under a name and the country
+profile selects it, so adding a country means naming a provider in its profile and adding its
+identity YAML. It decides which insurance and identity rules a country's patients follow.
+
+Background: AD-54.
 
 A provider registers itself with
 ``@register_implementation("identity_provider", name)`` and the country profile

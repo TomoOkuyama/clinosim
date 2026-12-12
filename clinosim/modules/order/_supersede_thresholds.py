@@ -1,4 +1,8 @@
-"""Constants of the medication-order supersede pass (Issue #2983)."""
+"""Constants of the pass that lets a renewed medication order supersede the previous one. They decide
+which earlier orders are ended in the generated data.
+
+Background: Issue #2983.
+"""
 
 from __future__ import annotations
 

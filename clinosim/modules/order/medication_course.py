@@ -1,4 +1,9 @@
-"""Medication courses of one encounter's orders: which order still gives a drug (Issue #4187).
+"""A read view of the medication courses of one encounter's orders: a placed medication order starts
+or joins the course of its drug and a stop marker ends it, with two references being the same drug
+when their drug keys are equal. It tells which order still gives a drug, writes no order and draws
+nothing.
+
+Medication courses of one encounter's orders: which order still gives a drug (Issue #4187).
 
 A read view over the order list as placed, in list order. A placed medication
 order starts the course of its drug, or joins the drug's running course (the

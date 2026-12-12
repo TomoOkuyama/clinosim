@@ -1,4 +1,8 @@
-"""Per-patient decision log: why did my rule not fire? (Issue #4594).
+"""Optional per-patient log that records why a rule fired or did not fire (rule name, patient,
+encounter, day, verdict and reason), for debugging. It is off by default and changes none of the
+generated output.
+
+Background: Issue #4594.
 
 ``clinosim.log`` events are run- and phase-level and ``clinosim.fired_counters``
 counters are aggregates over a run; neither carries a patient, an encounter, a

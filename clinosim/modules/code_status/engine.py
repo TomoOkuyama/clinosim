@@ -1,4 +1,9 @@
-"""Code status (resuscitation status) assignment (AD-55 Base). Pure + seeded."""
+"""Assigns the resuscitation status (code status, for example full code or do-not-resuscitate) to a
+patient, with a seeded random draw. It sets the code status of serious encounters in the generated
+data.
+
+Background: AD-55.
+"""
 
 from __future__ import annotations
 
@@ -66,6 +71,9 @@ def _registered_snomed(code: str) -> str:
 
 @lru_cache(maxsize=1)
 def load_reference() -> dict:
+    """Load the code-status reference data (the resuscitation-status tiers and rates per country) and
+    validate it against the typed model.
+    """
     data = load_data_yaml(_REF_DIR / "code_status.yaml") or {}
     _CodeStatusConfig.model_validate(data)
     return data

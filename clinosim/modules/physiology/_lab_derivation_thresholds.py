@@ -1,20 +1,25 @@
-"""Lab-value derivation formula constants (Issue #637).
+"""Constants of the formulas that derive lab values from the physiological state: inflammation (CRP,
+white cells, procalcitonin, albumin), renal (creatinine, BUN, eGFR, potassium, sodium), cardiac
+(BNP, troponin, CK-MB), hepatic (AST, ALT, bilirubin, PT-INR), anemia and coagulation labs. They
+set the lab values of the generated data.
 
-Extracts the previously-inline scalars from
+Lab-value derivation formula constants (Issue #637).
+
+Extracts the scalars of
 :func:`clinosim.modules.physiology.engine.derive_lab_values` per
-policy §5. Grown in phases across sub-PRs of C2:
+policy §5, in five groups:
 
-* **C2a** — inflammation (CRP, WBC, PCT, Albumin) + renal
+* inflammation (CRP, WBC, PCT, Albumin) + renal
   (Creatinine, BUN, eGFR, K, Na).
-* **C2b** — cardiac (BNP, Troponin, CK_MB) + hepatic (AST, ALT,
+* cardiac (BNP, Troponin, CK_MB) + hepatic (AST, ALT,
   T_Bil, PT_INR).
-* **C2c** — anemia (Hb, Hct, Plt) + coagulation (APTT, PT,
+* anemia (Hb, Hct, Plt) + coagulation (APTT, PT,
   Fibrinogen, D-dimer) + perfusion (Lactate).
-* **C2d** — blood gas (HCO3, pCO2, pH, pO2) + electrolytes (Cl, Ca)
+* blood gas (HCO3, pCO2, pH, pO2) + electrolytes (Cl, Ca)
   + glucose (base + hyperglycemia + hypoglycemia + stress +
   postprandial + clamp) + non-DM HbA1c age term + WBC circadian.
 
-With C2d, the ``derive_lab_values`` extraction is complete.
+All lab families of ``derive_lab_values`` are covered.
 
 Every constant is a formula coefficient — clinically motivated (JCCLS
 reference-range centers, KDIGO CKD staging, ADA hyperkalemia bands)

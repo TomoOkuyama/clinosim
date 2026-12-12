@@ -1,4 +1,8 @@
-"""The one place that parses a strength out of a dose text (Issue #4507).
+"""The one place that parses a strength (number and unit) out of a dose text such as "Ibuprofen 600mg
+PO" or "80-125 mL/h", and rewrites it. Several modules used to carry their own patterns, which are
+now named variants of one parser. It sets the doses read from protocol text.
+
+The one place that parses a strength out of a dose text (Issue #4507).
 
 A dose text ("Ibuprofen 600mg PO", "4.5g IV q6h", "875/125mg", "80-125 mL/h")
 states its strength as a number and a unit. Modules used to carry their own

@@ -1,4 +1,10 @@
-"""The in-hospital oral step-down of a protocol's parenteral course (Issue #4113).
+"""Orders and gives the oral step-down of a protocol's parenteral course in hospital: the oral drug
+(for example prednisolone after intravenous methylprednisolone in an asthma exacerbation) is
+ordered with the parenteral course and first given on the day after the parenteral course ends, so
+the drug class does not pause before discharge. It sets the orders and administrations of those
+drugs in generated stays.
+
+The in-hospital oral step-down of a protocol's parenteral course (Issue #4113).
 
 A ``drugs.first_line`` entry of a disease protocol may name its oral step-down
 (``step_down``: the ``drug_id`` of a ``drugs.discharge_oral`` entry of the

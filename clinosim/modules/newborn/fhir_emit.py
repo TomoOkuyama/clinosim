@@ -1,4 +1,8 @@
-"""FHIR bundle-builders owned by `clinosim.modules.newborn` (#1252 N4+).
+"""FHIR bundle-builders of the newborn module (one function per builder, registered in the FHIR
+adapter), kept here so all newborn-specific resource shapes live in one place. It writes the
+newborn resources of the FHIR output.
+
+FHIR bundle-builders owned by `clinosim.modules.newborn` (#1252 N4+).
 
 Follows the `_bb_*` convention documented in
 `clinosim/modules/output/README.md` — one function per bundle-builder,
@@ -37,7 +41,7 @@ def _encounter_ref(encounter_id: str) -> dict[str, str]:
 # resuscitation — out of scope for the well-newborn slice.
 _APGAR_MINUTE_TO_LOINC: dict[int, str] = {int(k): v for k, v in loinc_map("apgar").items()}
 
-# Phase 1d-16: Apgar minute display moved to narrative_labels.yaml
+# Apgar minute display moved to narrative_labels.yaml
 # (``newborn_apgar_minute`` section). Resolved via ``_label()`` +
 # ``resolve_localized_display``.
 
@@ -256,7 +260,7 @@ def _bb_newborn_bilirubin(ctx: Any) -> list[dict]:
 # structure / 56459004 Foot structure); displays resolve through
 # ``code_lookup("snomed-ct", …)`` against the authority yaml.
 
-# Phase 1d-16: CCHD per-site display moved to narrative_labels.yaml
+# CCHD per-site display moved to narrative_labels.yaml
 # (``newborn_cchd_site`` and ``newborn_cchd_body_site`` sections).
 
 
@@ -363,7 +367,7 @@ def _read_metabolic_screen_ext(ctx: Any) -> tuple[dict[str, Any], str, str, str]
     """Shared preamble for the three N6b bundle-builders. Returns
     ``(ext_dict, patient_id, encounter_id, lang)`` or None on no-op.
 
-    Phase 1d-16: the tuple's 4th element is the ISO-639-1 lang code
+    the tuple's 4th element is the ISO-639-1 lang code
     (``"ja" / "en" / ...``) resolved via
     ``clinosim.modules._shared.lang_for``. Prior signature returned
     ``is_ja: bool`` — replaced to unify the multi-language pattern
@@ -475,7 +479,7 @@ def _bb_newborn_metabolic_screen_specimen(ctx: Any) -> list[dict]:
     """Emit the heel-stick capillary-blood `Specimen` for the metabolic
     screen (#1252 N6b). SNOMED 122554006 "Capillary blood specimen".
     Body site + collection method emit as text only (no SNOMED coding)
-    — the repo's `feedback_verify_fhir_profile_uri_from_spec` rule
+    — the repo's `the project rule` rule
     forbids fabricating codes, and verified codes for "heel structure"
     / "heel-stick collection method" are not available on the tx
     servers used elsewhere in this codebase. Text-only is honest and

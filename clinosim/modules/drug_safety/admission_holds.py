@@ -1,4 +1,9 @@
-"""The renal holds of the renal drug list (Issues #2296, #3641, #4207, #4394, #4548).
+"""Decides whether a renally relevant drug is held for kidney function at admission, at discharge and
+at an outpatient visit that re-evaluates the hold, using the drug label's limit for the country and
+the patient's eGFR (estimated kidney filtration rate) or creatinine clearance. It sets which home
+medications are held or continued in generated stays.
+
+The renal holds of the renal drug list (Issues #2296, #3641, #4207, #4394, #4548).
 
 ``reference_data/renal_medication_rules.yaml`` lists each renally relevant
 drug (each has a label rule below) and names the reason

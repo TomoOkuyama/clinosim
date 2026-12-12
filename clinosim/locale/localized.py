@@ -1,4 +1,8 @@
-"""The one retrieval API for localized strings and fields (Issue #2395).
+"""The one way to retrieve a localized string or field: the requested language, then English, then an
+explicit fallback; never another language, a key or a code. It decides the language of every label
+in the generated output.
+
+The one retrieval API for localized strings and fields (Issue #2395).
 
 Fallback order, for every localized source (code-mapping spec §6): the
 requested language, then English, then the caller's explicit ``fallback``.

@@ -1,7 +1,10 @@
-"""Nursing module engine (Tier 1 #3 α-min-2, AD-64).
+"""Nursing engine: loads and validates the nursing assessment data and assigns the primary nurse of an
+encounter. It sets the nurse and the nursing assessments of inpatient stays.
+
+Background: AD-64.
 
 Loader (validated by the ``NursingAssessment`` model) + primary_nurse assignment.
-POST_ENCOUNTER enricher entry: nursing_enricher (Task 5 owns, not here).
+POST_ENCOUNTER enricher entry: nursing_enricher.
 """
 
 from __future__ import annotations
@@ -191,7 +194,7 @@ def assign_primary_nurse(encounter: Any, roster: StaffRoster | None, rng: np.ran
 
 
 # ---------------------------------------------------------------------------
-# POST_ENCOUNTER enricher (Task 5)
+# POST_ENCOUNTER enricher
 # ---------------------------------------------------------------------------
 
 from clinosim.modules._shared import (

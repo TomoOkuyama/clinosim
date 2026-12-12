@@ -1,4 +1,9 @@
-"""Disease traits: the clinical properties of a disease that core code reads
+"""Reads the traits of a disease protocol: clinical properties that core code reads (for example
+emergency priority or critical monitoring days), set in the protocol YAML instead of in Python sets
+of disease ids, so a new disease behaves like an existing one by setting a trait. A disease without
+a traits block has every trait at its default.
+
+Disease traits: the clinical properties of a disease that core code reads
 (Issue #4499; modular-hooks design sections 3.2 and 8.1 scenario (c)).
 
 A disease protocol states under ``traits:`` the properties that used to be

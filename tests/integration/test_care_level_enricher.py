@@ -1,3 +1,5 @@
+"""Tests the care-level enricher: set for Japan, stable per person, empty for the US."""
+
 import pytest
 
 from clinosim.modules.care_level.enricher import enrich_care_level

@@ -1,4 +1,10 @@
-"""The in-hospital IV-to-oral step-down of an antibiotic course, decided by criteria (Issue #4112).
+"""Decides the in-hospital switch of an antibiotic course from intravenous to oral: each hospital day
+the patient is judged against the step-down criteria, and when they are met the oral drug is
+ordered and, once the drug-safety gate accepts it, the intravenous course ends and the oral drug is
+first given at its next dose slot. It sets the antibiotic orders and administrations of generated
+stays.
+
+The in-hospital IV-to-oral step-down of an antibiotic course, decided by criteria (Issue #4112).
 
 A ``drugs.first_line`` entry of a disease protocol may carry ``step_down_criteria`` (a criteria
 set of ``reference_data/antibiotic_step_down.yaml``) and ``step_down`` (the ``drug_id`` of a

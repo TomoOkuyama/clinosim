@@ -1,4 +1,8 @@
-"""Typed model of ``clinosim/config/hospital_*.yaml`` (Issue #4496).
+"""Typed model of the hospital configuration files (clinosim/config/hospital_*.yaml): every level
+rejects unknown keys, nested maps are typed and the cross-field rules are checked at load. It
+changes no generated data but rejects malformed hospital configurations.
+
+Typed model of ``clinosim/config/hospital_*.yaml`` (Issue #4496).
 
 A hospital configuration is validated at load: every level rejects unknown
 keys (``extra="forbid"``), nested maps are typed, and the cross-field rules
@@ -29,6 +33,10 @@ def is_outpatient_area(ward: str) -> bool:
 
 
 class ImagingConfig(BaseModel):
+    """Imaging settings of a hospital: the base URL of the image viewer (WADO) endpoint written on
+    imaging studies.
+    """
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     wado_base_url: str
@@ -64,6 +72,10 @@ class ShiftStaffing(BaseModel):
 
 
 class Staffing(BaseModel):
+    """Staffing of a hospital by shift (day, evening, night) and the weekend modifier, which scales
+    weekend staffing.
+    """
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     day: ShiftStaffing | None = None
@@ -90,6 +102,8 @@ class DailyPattern(BaseModel):
 
 
 class StatRoutineMinutes(BaseModel):
+    """Turnaround time in minutes for urgent (STAT) and routine requests."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     stat: float | None = None
@@ -115,6 +129,10 @@ class PerinatalWards(BaseModel):
 
 
 class HospitalConfig(BaseModel):
+    """A hospital configuration file: scale, recommended population, imaging endpoint, departments and
+    their roll-up, wards, ward and resource capacity and staffing. Unknown keys are rejected.
+    """
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     hospital_scale: str | None = None

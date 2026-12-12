@@ -1,4 +1,8 @@
-"""Population-facing numbering pass (AD-54).
+"""Numbering pass after population generation: attaches an identity timeline (identifiers and
+insurance history) to each person record in place. It uses its own random sub-stream so the main
+simulation stream is untouched. It sets identifiers and insurance numbers of generated people.
+
+Background: AD-54.
 
 Runs AFTER population generation as a separate pass with a dedicated sub-seed
 Generator, so the main simulation random stream (and golden files) is untouched

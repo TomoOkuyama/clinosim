@@ -176,7 +176,7 @@ __all__ = [
     "PersonRecord",
 ]
 
-# META #957 Incr 1: ICD codes that may appear in demographics ``chronic_prevalence``
+# Issue #957: ICD codes that may appear in demographics ``chronic_prevalence``
 # yaml but represent time-boxed states rather than truly chronic diseases.
 # The chronic sampling loop skips them: they are never appended to
 # ``PersonRecord.chronic_conditions``.
@@ -186,7 +186,7 @@ __all__ = [
 #   pregnancy is active; the pregnancy-lifecycle generator handles it.
 # - Z37 (outcome of delivery): derived by the FHIR emit adapter from
 #   ``state_history("pregnancy")`` entries with ``outcome="delivered"``.
-#   This replaces the pre-Incr-1 s95-z37 "chronic proxy" past-birth
+#   This replaces an earlier "chronic proxy" past-birth
 #   marker, upgrading it from an independently-sampled Bernoulli to a
 #   biology-consistent record of the woman's actual delivered
 #   pregnancies (one Z37 problem-list-item per delivered period).
@@ -195,6 +195,10 @@ _STATE_PERIOD_CHRONIC_CODES = frozenset({"Z34", "Z37"})
 
 @dataclass
 class Household:
+    """A household of the generated population: its id, members, region and the latent value that
+    correlates the insurance-card holding of its members.
+    """
+
     household_id: str
     members: list[PersonRecord] = field(default_factory=list)
     region: str = "urban"
@@ -212,10 +216,14 @@ class Household:
 
 @dataclass
 class PopulationRegistry:
+    """All households and persons of the generated population, and the ids present at the end of
+    initial generation, so that persons added later (such as newborns) can be told apart.
+    """
+
     households: list[Household] = field(default_factory=list)
     persons: dict[str, PersonRecord] = field(default_factory=dict)
     # Snapshot of person_ids present at the end of initial population
-    # generation (Issue #1564 Phase 1). Any pid in `.persons` that is not
+    # generation. Any pid in `.persons` that is not
     # in this set was added mid-simulation (e.g. a newborn registered by
     # `clinosim.modules.population.newborn.register_newborn`). Downstream
     # code uses this to tell the initial persons from the ones added later.
@@ -512,7 +520,7 @@ def _add_derived_conditions(conditions: list[str], smoking_status: str, alcohol_
     # Deterministic (derives from already-sampled attributes), no
     # rng draw. Same insertion phase as E66 (after
     # chronic loops, before care-seeking threshold).
-    # See META #1137 for design authority.
+    # See Issue #1137 for the design.
     if smoking_status == "current":
         conditions.append("F17.210")  # Nicotine dependence, cigarettes, uncomplicated
     if alcohol_use == "heavy":
@@ -522,8 +530,8 @@ def _add_derived_conditions(conditions: list[str], smoking_status: str, alcohol_
 def _sample_care_seeking_threshold(src: _PopulationSources, age: int, rng: np.random.Generator) -> float:
     """Care seeking threshold (JP: lower = more willing).
 
-    RM-7e: care-seeking threshold from locale (JP: 20% reflects 健診
-    culture; US: 30% baseline). Issue #922 (session 91): the mean is now
+    care-seeking threshold from locale (JP: 20% reflects 健診
+    culture; US: 30% baseline). Issue #922: the mean is now
     age-conditional so the flat threshold is not artificially over-passing
     pediatric well-child + immunization visits into the emitted cohort.
     RNG-shape neutral — one `rng.normal(mean, sd)` call per person
@@ -539,7 +547,7 @@ def _sample_care_seeking_threshold(src: _PopulationSources, age: int, rng: np.ra
 def _seed_person_extras(person: PersonRecord, country: str, base_year: int, rng: np.random.Generator) -> None:
     """Additions after the person is built: single-gene
     carriers, CKD below 60 and the sim-start longitudinal snapshot."""
-    # Issue #1581 Phase C.3 — sample single-gene carrier status for every
+    # Issue #1581: sample single-gene carrier status for every
     # catalogued disease. Affected persons get the ICD code appended to
     # chronic_conditions.
     from clinosim.locale.loader import load_single_gene_diseases
@@ -558,17 +566,17 @@ def _seed_person_extras(person: PersonRecord, country: str, base_year: int, rng:
     from clinosim.modules.population._ckd_under60 import assign_ckd_under60
 
     assign_ckd_under60(person, country, rng)
-    # Phase 1 longitudinal subsystem (Issue #1695) — seed each
+    # Longitudinal subsystem (Issue #1695) — seed each
     # person's longitudinal_history at the sim-start year so
     # per-encounter emit (physiology / activator) can read via
     # ``state_at`` from year 1 onward. Non-DM persons get an
     # empty snapshot (scope gate drops the HbA1c attribute);
-    # Phase 2 / 3 attributes populate additional continuous
-    # latents / stages / events here when they land.
+    # further attributes populate additional continuous
+    # latents / stages / events here when they are added.
     from clinosim.modules.longitudinal.engine import initial_snapshot
 
     initial_snapshot(person, year=base_year, init_rng=rng, country=country)
-    # Phase 3 longitudinal (Issue #1705): seed the per-person
+    # Longitudinal (Issue #1705): seed the per-person
     # BMI drift chain from the just-generated Layer-1 bmi value
     # so the sim-start snapshot's continuous["bmi"] matches
     # person.bmi exactly, instead of resampling from the yaml's
@@ -683,7 +691,7 @@ def generate_population(
 
         registry.households.append(draw.household)
 
-    # Issue #1564 Phase 1: snapshot the initial person set so persons
+    # Issue #1564: snapshot the initial person set so persons
     # added mid-simulation (e.g. newborns from `register_newborn`) can be
     # distinguished from the initial cohort. Deterministic — same pids as
     # we just inserted into `registry.persons`.
@@ -707,7 +715,7 @@ def generate_monthly_events(
     demo: dict | None = None,
     inpatient_departments: frozenset[str] | None = None,
 ) -> list[LifeEvent]:
-    """Generate life events for one month across the population. All Phase 1 diseases.
+    """Generate life events for one month across the population.
 
     ``disease_incidence`` entries with ``requires_inpatient_ward: <dept>``
     (admissions only a unit of that department takes, e.g. psychiatry,
@@ -1018,7 +1026,7 @@ def generate_healthcare_calendar(
 
         events.extend(generate_pediatric_events(person, year, prng, country=country))
 
-        # --- Pregnancy lifecycle (META #957 Incr 1) ---
+        # --- Pregnancy lifecycle ---
         # Runs for everyone, for the same reason as pediatric encounters
         # above: healthy childbearing-age women typically have no chronic
         # conditions in ``followup_data`` (Z34 is no longer in

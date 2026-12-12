@@ -1,3 +1,5 @@
+"""Tests that the narrative pass walks documents grouped by document type and then language."""
+
 import json
 from pathlib import Path
 from typing import Any
@@ -44,7 +46,7 @@ def _cohort(tmp_path: Path, encounter_ids: list[str]):
 
 
 class _RecordingGenerator:
-    """NarrativeGenerator stub that records (doc_type, language) call order (N-1)."""
+    """NarrativeGenerator stub that records (doc_type, language) call order."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, str]] = []

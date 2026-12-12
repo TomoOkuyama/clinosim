@@ -1,4 +1,8 @@
-"""Nursing flowsheet enricher (AD-55 Base, AD-56 post_records).
+"""Nursing flowsheet enricher: fills the NEWS2 and Glasgow Coma Scale scores on each vital record and
+generates the daily Braden and Morse risk assessments, using its own random sub-stream. It adds the
+nursing scores to the generated output.
+
+Background: AD-55; AD-56.
 
 Fills NEWS2/GCS on each vital record and generates daily Braden/Morse risk
 assessments. Uses a dedicated sub-seed so the main random stream is untouched.

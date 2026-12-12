@@ -1,4 +1,9 @@
-"""Chronic-condition stage sampling + severity-score tables (Issue #637 PR-D).
+"""Samples a clinical stage for each chronic condition (such as CKD G3a, NYHA III or GOLD 2) when a
+person becomes a patient, and looks up a severity score from 0 to 1 for that stage, which drives
+the physiology engine. It sets the stage text and severity of chronic conditions in generated
+patients.
+
+Chronic-condition stage sampling + severity-score tables.
 
 When ``activate_patient`` promotes a ``PersonRecord`` from the population
 layer into a ``PatientProfile``, each chronic condition is annotated with:
@@ -8,8 +13,7 @@ layer into a ``PatientProfile``, each chronic condition is annotated with:
 2. **A ``severity_score`` in ``[0.0, 1.0]``** looked up from that stage
    text, which drives the physiology engine's per-code coupling
    (``modules/physiology/engine.py::initialize_state``; see the
-   companion constants in ``modules/physiology/_coupling_coefficients.py``
-   introduced in PR-B).
+   companion constants in ``modules/physiology/_coupling_coefficients.py``).
 
 Before this refactor the stage distributions were inline weight lists
 buried inside ``_generate_stage`` — one list per ``if code == …`` branch,

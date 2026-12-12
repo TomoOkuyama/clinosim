@@ -1,6 +1,10 @@
-"""Nursing-score thresholds (Issue #637).
+"""Thresholds of the nursing scores (NEWS2 early warning score, Glasgow Coma Scale, Braden
+pressure-injury risk, Morse fall risk): clamp bounds, jitter ranges and lookup cut-offs beyond the
+published band tables. They set the nursing scores recorded in the generated data.
 
-Lifts the previously-inline scalars from
+Nursing-score thresholds (Issue #637).
+
+Lifts the scalars of
 :mod:`clinosim.modules.observation.nursing` into named constants. The
 four scoring instruments (NEWS2, GCS, Braden, Morse) are already
 data-driven through ``reference_data/nursing_scores.yaml`` for their

@@ -1,4 +1,7 @@
-"""IETF BCP 47 language-tag accessor (Issue #2481).
+"""Looks up the display name of a language tag (IETF BCP 47, for example "ja" or "en-US") for the
+Language fields of the generated FHIR resources.
+
+Background: Issue #2481.
 
 The registry (``codes/data/bcp-47-language.yaml``) keeps the IETF canonical
 display under ``en``. A profile family whose validator registers a different

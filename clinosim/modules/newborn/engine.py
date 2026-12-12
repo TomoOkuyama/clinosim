@@ -1,10 +1,16 @@
-"""Newborn birth-admission clinical workup — pure event emission (#1252).
+"""Newborn birth-admission workup, as pure event creation: reads the locale protocol
+(newborn_screening.yaml) and returns the events every neonatal chart carries, such as the vitamin K
+prophylaxis, Apgar scores, hearing and metabolic screens, bilirubin and critical congenital heart
+disease oxygen-saturation checks, and eye prophylaxis. It changes no record itself; the enricher
+appends the events.
+
+Newborn birth-admission clinical workup — pure event emission (#1252).
 
 Reads `reference_data/newborn_screening.yaml` for locale-specific
 protocol parameters and emits the clinical events every real neonatal
 chart carries during the birth admission: Vitamin K prophylaxis
-(this PR's slice), plus Apgar / hearing screen / metabolic screen /
-bilirubin / CCHD SpO2 / ophthalmic prophylaxis in follow-up PRs.
+plus Apgar / hearing screen / metabolic screen /
+bilirubin / CCHD SpO2 / ophthalmic prophylaxis.
 
 Pure engine — no CIF mutation here; the enricher (enricher.py) walks
 records and appends the returned events.
@@ -220,7 +226,7 @@ def load_newborn_config() -> dict[str, Any]:
 
 
 # Issue #1736 — once-per-newborn baseline-screen dedup tracker. Mirrors
-# the Phase 4d ``visit_ledger.baseline_procedures`` pattern in
+# the ``visit_ledger.baseline_procedures`` pattern in
 # ``clinosim/simulator/outpatient.py`` (CPAP / polysomnography), scoped
 # per-``patient_id`` and per-SNOMED-code. Attribute storage on the
 # baby's ``PatientProfile`` is unsuitable here because sibling deliveries
@@ -299,7 +305,7 @@ def build_vitamin_k_administrations(
     * JP: Konakion oral syrup 2 mg, days 0 and 7 (schedule per MHLW
       新生児 ビタミン K 欠乏性出血症予防). Only doses whose scheduled
       day falls within the birth-admission LOS are emitted here —
-      the 1-month post-discharge dose is not part of this PR's scope.
+      the 1-month post-discharge dose is not emitted here.
     * US: Vitamin K1 1 mg IM once, within 6 h of birth (AAP guideline).
 
     Returns an empty list for non-newborn-birth records (defensive; the
@@ -621,7 +627,7 @@ def build_metabolic_screen_procedure(
     US day 1 24 h post-birth before a 2-day discharge — #1263). The
     SNOMED procedure code and result distribution are locale-invariant.
 
-    This PR (N6) emits only the `Procedure` event for the collection.
+    This function emits only the `Procedure` event for the collection.
     `ServiceRequest` (screening order) + `Specimen` (heel-stick blood)
     + `DiagnosticReport` (per-analyte results) are deliberately deferred
     to a follow-up — the Procedure alone gives evidence "the screening
@@ -722,7 +728,7 @@ def build_metabolic_screen_workflow_data(
     sampled outcome and result time, which both read the same ``draw``.
 
     Per-analyte Observations are deferred to a follow-up sub-scope;
-    this slice ships the workflow shape (order → specimen → aggregate
+    the workflow shape is built here (order → specimen → aggregate
     report) with a single conclusionCode reflecting the pass / refer
     verdict.
 

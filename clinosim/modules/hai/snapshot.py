@@ -1,4 +1,8 @@
-"""Snapshot truncation of the HAI outputs (AD-32).
+"""Cuts the hospital-acquired infection outputs at the snapshot date. The general snapshot filter runs
+before the device and infection enrichers, so what they append needs its own pass. It removes
+events dated after the snapshot from the generated data.
+
+Background: AD-32.
 
 The pre-POST_ENCOUNTER snapshot filter runs before the device and hai
 enrichers, so what they append needs its own pass at the snapshot date.

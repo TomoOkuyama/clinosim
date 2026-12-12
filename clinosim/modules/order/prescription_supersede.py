@@ -1,4 +1,9 @@
-"""Renewals end the previous prescription (Issue #2610).
+"""Ends the previous take-home prescription when a later one renews it: each follow-up visit and
+discharge writes its own prescription, which left one active MedicationRequest per visit for the
+same chronic drug. A renewed prescription ends on the renewal date and the renewal records it. It
+sets the status of prescriptions in the generated FHIR output.
+
+Renewals end the previous prescription (Issue #2610).
 
 Each outpatient follow-up and each discharge writes a take-home prescription
 (``record.discharge_prescription``) in its own record, so the FHIR output had

@@ -1,4 +1,9 @@
-"""MAR schedule and first-dose helpers (Issue #4208; medication-lifecycle spec).
+"""Pure helpers of the medication administration record generator: the administration-hour slots of a
+prescribed frequency, the first dose given off the schedule and the spacing after it, the dose text
+of an administration, the first hospital day of a scheduled order and the as-needed trigger class.
+No random number is drawn. It sets the administration times of generated stays.
+
+MAR schedule and first-dose helpers (Issue #4208; medication-lifecycle spec).
 
 Pure helpers of ``clinosim.modules.order.mar.generate_mar``,
 moved verbatim: the administration-hour slots of a prescribed frequency, the

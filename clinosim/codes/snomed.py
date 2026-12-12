@@ -1,4 +1,8 @@
-"""SNOMED CT accessor — displays and internal-key → code maps (Issue #2258).
+"""Looks up SNOMED CT display names and maps internal keys (order route, condition severity) to SNOMED
+CT codes. It affects the coded concepts that the FHIR builders write for conditions, routes and
+similar fields.
+
+Background: Issue #2258.
 
 Every SNOMED code clinosim emits is registered in ``codes/data/snomed-ct.yaml``
 with an English display (the SNOMED International preferred term, verified on

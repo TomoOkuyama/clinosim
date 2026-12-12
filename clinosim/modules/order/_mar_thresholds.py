@@ -1,6 +1,10 @@
-"""Medication-Administration Record (MAR) generation thresholds (Issue #637).
+"""Thresholds of the generation of the medication administration record (MAR) and the pre-scheduling
+of STAT one-time doses: random draws that decide timing, refusal and similar. They set the
+administration times in the generated data.
 
-Lifts the previously-inline scalars from
+Medication-Administration Record (MAR) generation thresholds (Issue #637).
+
+Lifts the scalars of
 :func:`clinosim.modules.order.mar.generate_mar` and its
 STAT ad-hoc dose pre-scheduling per policy §5.
 

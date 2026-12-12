@@ -1,4 +1,8 @@
-"""The shape of one complication block of a disease protocol (Issue #4138).
+"""Checks the shape of one complication block of a disease protocol: it raises on an unknown key, a
+wrong type or a null key, and leaves the data unchanged. It changes no generated data but stops
+malformed protocols from loading.
+
+The shape of one complication block of a disease protocol (Issue #4138).
 
 A disease YAML lists its in-stay complications under ``complications:``. The
 protocol keeps exposing each block as the plain dict it was written as (the

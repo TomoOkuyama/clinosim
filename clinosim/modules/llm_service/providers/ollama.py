@@ -35,6 +35,9 @@ class OllamaProvider:
         temperature: float = 0.4,
         stop_sequences: list[str] | None = None,
     ) -> ProviderResponse:
+        """Send the prompt to a local Ollama server and return its text with the token counts. The
+        maximum output tokens, system prompt, temperature and stop sequences are passed through.
+        """
         import httpx
 
         actual_model = model or self.default_model

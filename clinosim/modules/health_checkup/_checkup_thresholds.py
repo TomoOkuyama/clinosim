@@ -1,6 +1,11 @@
-"""Japanese health-checkup (法定健診) value-derivation + interpretation thresholds (Issue #637).
+"""Constants of the Japanese health-checkup (statutory checkup) value derivation: measurement noise,
+per-patient fallback baselines, physiological clamp bounds and disease-status modifiers. The
+interpretation cut-offs (specific health checkup guidance values) are in the locale reference range
+file. They set the checkup values in the generated data.
 
-Extracts the previously-inline scalars from
+Japanese health-checkup (法定健診) value-derivation + interpretation thresholds (Issue #637).
+
+Extracts the scalars of
 ``clinosim/modules/health_checkup/engine.py`` per policy §5:
 
 1. **Value derivation** — measurement noise SDs, per-patient fallback

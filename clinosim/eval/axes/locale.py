@@ -72,6 +72,10 @@ def _detect_country_from_cohort(cohort: Cohort, country: str) -> str:
 
 
 def run(cohort: Cohort, country: str) -> list[EvalCheck]:
+    """Run the locale checks of the evaluation: Japanese cohorts are checked for Japanese displays,
+    JLAC10 or LOINC lab codes, YJ drug codes, the JP-Core profile and the name order; other cohorts
+    for ASCII displays, RxNorm and LOINC codes and no Japanese text. Returns one result per check.
+    """
     is_jp = _detect_country_from_cohort(cohort, country) == "JP"
     if is_jp:
         return [

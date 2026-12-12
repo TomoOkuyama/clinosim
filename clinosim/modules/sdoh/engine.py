@@ -1,4 +1,9 @@
-"""SDOH reference data loader (AD-55 Base, data-only module variant).
+"""Loads the SDOH reference data (the mapping from smoking status and alcohol use to SNOMED and LOINC
+codes) for the FHIR builders. It has no assignment logic: the values are set on the patient profile
+during activation from the demographics locale files. It sets the codes of the social-history
+Observations.
+
+SDOH reference data loader (AD-55 Base, data-only module variant).
 
 No assignment / generation logic — smoking_status and alcohol_use are
 demographics-driven attributes set on PatientProfile during activation

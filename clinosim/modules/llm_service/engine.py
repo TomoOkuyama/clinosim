@@ -30,23 +30,32 @@ class LLMCompletionError(RuntimeError):
     or all retry attempts are exhausted.
 
     This API intentionally has NO template fallback — the caller (e.g.
-    ``LLMNarrativeGenerator``) owns the fallback decision (N-2, N-chain).
+    ``LLMNarrativeGenerator``) owns the fallback decision.
     """
 
 
 class LLMTaskCategory(StrEnum):
+    """The two kinds of LLM task: judgment (clinical reasoning, always in English) and narrative
+    (clinical documents in the output language).
+    """
+
     JUDGMENT = "judgment"
     NARRATIVE = "narrative"
 
 
 class LLMTaskType(StrEnum):
+    """Every task the LLM service can run: the judgment tasks (diagnostic reasoning, treatment
+    decision, clinical judgment, consistency review) and one narrative task per clinical document
+    type.
+    """
+
     # JUDGMENT (always English)
     DIAGNOSTIC_REASONING = "diagnostic_reasoning"
     TREATMENT_DECISION = "treatment_decision"
     CLINICAL_JUDGMENT = "clinical_judgment"
     CONSISTENCY_REVIEW = "consistency_review"
     # NARRATIVE — clinical documents (produce FHIR DocumentReference /
-    # Composition). N-3 (N-chain): kept in sync with
+    # Composition). N-3: kept in sync with
     # clinosim.types.document.DocumentType — every DocumentType value MUST
     # exist here as a NARRATIVE task (validated at import, see
     # _validate_document_task_sync). LLMTaskType-only extras (death_summary,
@@ -59,7 +68,7 @@ class LLMTaskType(StrEnum):
     DEATH_SUMMARY = "death_summary"  # LOINC 47046-8 Summary of Death Note (Issue #2807)
     OPERATIVE_NOTE = "operative_note"  # LOINC 11504-8
     PROCEDURE_NOTE = "procedure_note"  # LOINC 28570-0
-    # α-min-2/3 document types (N-3 enum sync; coarse NURSING_NOTE removed)
+    # Nursing document types (the coarse NURSING_NOTE was removed)
     ADMISSION_NURSING_ASSESSMENT = "admission_nursing_assessment"  # LOINC 78390-2
     NURSING_SHIFT_NOTE = "nursing_shift_note"  # LOINC 34746-8
     NURSING_DISCHARGE_SUMMARY = "nursing_discharge_summary"  # LOINC 34745-0
@@ -70,9 +79,9 @@ class LLMTaskType(StrEnum):
     ADMISSION_CARE_PLAN = "admission_care_plan"  # LOINC 18776-5
     NUTRITION_CARE_PLAN = "nutrition_care_plan"  # LOINC 80791-7
     REHABILITATION_PLAN = "rehabilitation_plan"  # LOINC 34823-5
-    # P2-13 PR2b JP-CLINS 診療情報提供書
+    # JP-CLINS referral letter (診療情報提供書)
     REFERRAL_NOTE = "referral_note"  # LOINC 57133-1
-    # P2-13 PR3 JP-eCheckup General 健診結果報告書(opt-in)
+    # JP-eCheckup General health-checkup result report (健診結果報告書; opt-in)
     HEALTH_CHECKUP_REPORT = "health_checkup_report"  # LOINC 53576-5
     # Issue #961 死亡診断書 (Death certificate; 医師法第 20 条 mandate)
     DEATH_CERTIFICATE = "death_certificate"  # LOINC 64297-5
@@ -83,7 +92,7 @@ class LLMTaskType(StrEnum):
 
 # LLMTaskType → LLMTaskCategory dispatch classification.
 # Authority yaml: `clinosim/modules/llm_service/reference_data/
-# task_categories.yaml` (hardcoded-review Phase A10). The loader
+# task_categories.yaml`. The loader
 # validates coverage at import time — a new LLMTaskType enum value
 # without a corresponding yaml row raises ImportError.
 
@@ -153,7 +162,7 @@ TASK_CATEGORY: dict[LLMTaskType, LLMTaskCategory] = _task_category_from_yaml()
 # Clinical document metadata
 # LOINC codes from Regenstrief LOINC Reference (https://loinc.org/).
 # Authority yaml: `clinosim/modules/llm_service/reference_data/
-# task_loincs.yaml` (hardcoded-review Phase A10). The sync test
+# task_loincs.yaml`. The sync test
 # `tests/unit/modules/llm_service/test_llm_task_enum_sync.py::test_document_loinc_
 # matches_document_type_specs_yaml` continues to enforce agreement
 # with the 18 overlapping entries in `document_type_specs.yaml`;
@@ -217,7 +226,7 @@ def _validate_document_task_sync(
     document_type_values: frozenset[str] | None = None,
     narrative_task_values: frozenset[str] | None = None,
 ) -> None:
-    """Import-time canonical-constants sync (N-3, PR-90 discipline).
+    """Import-time canonical-constants sync.
 
     Every ``clinosim.types.document.DocumentType`` value MUST exist as a
     NARRATIVE-category ``LLMTaskType`` value — otherwise the Stage 2 LLM path

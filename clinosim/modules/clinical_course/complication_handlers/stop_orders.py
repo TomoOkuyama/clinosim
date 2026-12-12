@@ -1,4 +1,8 @@
-"""The stop markers and the anticoagulation withhold of a complication (Issues #3864, #3960, #3972;
+"""Writes the discontinue markers of a complication's stop actions and records the withholding of a
+therapeutic anticoagulant that is unsafe to give. It stops or skips orders in the generated stay
+and draws no random number.
+
+The stop markers and the anticoagulation withhold of a complication (Issues #3864, #3960, #3972;
 moved here from the day loop, Issue #4184).
 
 The half of the treatment / stop step (``TREATMENT_ORDER``) that orders nothing: the ``DISCONTINUE``

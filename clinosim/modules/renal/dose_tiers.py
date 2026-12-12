@@ -1,4 +1,9 @@
-"""Clearance-based dose tiers of VTE prophylaxis (Issue #3449), owned by ``renal`` (Issue #4200).
+"""Clearance-based dose tiers of venous thromboembolism prophylaxis: a reduced dose when the
+creatinine clearance is below a threshold, using the Cockcroft-Gault formula; the constants are in
+prophylaxis_rules.yaml and passed in by the callers. They are pure functions with no random draw
+and set the prophylaxis doses of generated stays.
+
+Clearance-based dose tiers of VTE prophylaxis (Issue #3449), owned by ``renal`` (Issue #4200).
 
 Pure functions, no RNG. The constants (equation terms, the CrCl threshold, the
 reduced dose) live in ``reference_data/prophylaxis_rules.yaml``; the callers

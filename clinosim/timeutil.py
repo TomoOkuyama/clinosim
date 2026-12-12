@@ -1,4 +1,8 @@
-"""Canonical parsing of CIF timestamps (Issue #2841).
+"""Reads CIF timestamps in either shape (a datetime object in memory, or an ISO 8601 string after the
+JSON round trip) through one function, parse_iso_datetime. Writing FHIR date-times with the country
+time zone is done in the FHIR output package. It changes no generated data.
+
+Canonical parsing of CIF timestamps (Issue #2841).
 
 CIF timestamps reach their readers either as ``datetime`` objects (in-memory
 dataclasses) or as ISO 8601 strings (after the structural-CIF JSON round

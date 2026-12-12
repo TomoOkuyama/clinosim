@@ -1,4 +1,10 @@
-"""Population life-event and healthcare-calendar workflow thresholds (Issue #637).
+"""Thresholds of the two monthly loops run per person after the demographics are sampled: monthly life
+events (disease incidence with prior hospitalization, occupation and lifestyle modifiers,
+unknown-cause conditions, mixed presentations) and the healthcare calendar (chronic follow-ups,
+annual physicals, seasonal flu vaccination). They set the events and visits of the generated
+population.
+
+Population life-event and healthcare-calendar workflow thresholds (Issue #637).
 
 ``clinosim/modules/population/engine.py`` runs two monthly loops per
 person after ``generate_population`` has done the demographic sampling:

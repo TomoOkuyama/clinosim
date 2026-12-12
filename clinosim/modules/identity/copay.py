@@ -1,4 +1,8 @@
-"""Copay helpers of the resident identity (Issue #3194, made public by Issue #4009).
+"""Co-payment helpers of the resident identity: the age helpers and the category-rate co-payment rule
+shared by the FHIR Coverage builder and the country plug-ins, reading the age gates and rates from
+the identity locale configuration. It sets the co-payment on generated coverage data.
+
+Copay helpers of the resident identity (Issue #3194, made public by Issue #4009).
 
 The identity locale config (``identity.yaml``) holds the age gates and the
 copay rates. This module is the public home of the age helpers and of the

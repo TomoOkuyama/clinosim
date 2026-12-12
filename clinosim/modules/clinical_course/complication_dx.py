@@ -1,4 +1,8 @@
-"""In-hospital complications as dated diagnoses of the stay (Issue #3673).
+"""Records in-hospital complications as dated diagnoses of the stay. A complication that has a
+diagnosis code becomes a secondary diagnosis with its own onset date, which the FHIR output writes
+as a secondary encounter-diagnosis Condition. No random draw is made.
+
+Background: Issue #3673.
 
 A complication the daily loop (or the delirium rule) records in
 ``complications_occurred`` is only an event until it names a diagnosis. The

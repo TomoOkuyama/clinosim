@@ -1,4 +1,7 @@
-"""MEDIS accessor — 標準病名マスター 病名管理番号 (code-mapping spec §2.2,
+"""Looks up the MEDIS disease management number (a Japanese standard disease master key) for an ICD-10
+diagnosis code. It affects the Japanese disease coding in the generated FHIR output.
+
+MEDIS accessor — 標準病名マスター 病名管理番号 (code-mapping spec §2.2,
 Issue #2463).
 
 The verified seed crosswalk ICD-10 → MEDIS 病名管理番号 lives in

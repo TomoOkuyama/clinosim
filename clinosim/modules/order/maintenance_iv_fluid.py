@@ -1,4 +1,9 @@
-"""Stopping the maintenance IV-fluid order of an admission (Issue #3409).
+"""Stops the maintenance intravenous fluid order of an admission once the patient is on an oral diet
+(after a grace period) or after a maximum number of days, so the administration record gives no
+later dose and the intake record carries no maintenance fluid. It sets when the fluid order ends
+and draws no random number.
+
+Stopping the maintenance IV-fluid order of an admission (Issue #3409).
 
 The admission ``IV_fluid`` supportive order (for example "NS 125 mL/h"; the
 protocol line's ``regimen`` is ``maintenance``, Issue #4398) ends

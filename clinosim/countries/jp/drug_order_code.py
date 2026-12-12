@@ -1,5 +1,8 @@
-"""JP order code of a disease-YAML drug entry (``drug_order_code``
-"jp_route_product", Issue #3194; Issue #2351).
+"""Gives the Japanese order code (the YJ drug code) of a drug entry of a disease YAML, chosen by the
+drug and its route of administration. It is the same code the FHIR builders write on Japanese
+medication orders.
+
+Background: Issue #3194; Issue #2351.
 
 The drug catalog's YJ product for the drug and its route (the entry's
 ``route``, else the route in its dose string, else the name heuristic) — the

@@ -1,4 +1,7 @@
-"""Format patterns as data — address lines and phone numbers (Issue #3141).
+"""Formats address lines and phone numbers from per-country templates held in YAML, so the code never
+branches on the country. It sets the address and phone text of patients in the generated output.
+
+Format patterns as data — address lines and phone numbers (Issue #3141).
 
 ``docs/design-guides/country-profile-spec.md`` §2 ("formats as metadata",
 libaddressinput / libphonenumber style): one formatter here, the per-country

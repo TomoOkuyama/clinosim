@@ -1,4 +1,8 @@
-"""How often an E66 diagnosis is recorded for a measured BMI (Issue #4776).
+"""Rate at which an E66 diagnosis (overweight or obesity) is recorded for a measured BMI. The BMI is
+always measured, but the diagnosis is recorded at a documented rate that rises with the BMI class;
+the sources are in e66_coding_rates.yaml. It decides which patients carry an E66 diagnosis.
+
+How often an E66 diagnosis is recorded for a measured BMI (Issue #4776).
 
 The BMI of a person is always measured; the E66 Condition (overweight, obesity)
 is recorded at a documented rate that rises with the BMI class

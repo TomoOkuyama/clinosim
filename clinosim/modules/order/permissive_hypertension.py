@@ -1,4 +1,9 @@
-"""Antihypertensives held during permissive hypertension (Issue #3557).
+"""Holds antihypertensives during permissive hypertension (blood pressure deliberately left high, as
+early after an acute stroke): a protocol supportive item gives the systolic limit and the window in
+hours, and a scheduled antihypertensive dose in the window is held while the latest systolic
+pressure is below the limit. It sets held doses and draws no random number.
+
+Antihypertensives held during permissive hypertension (Issue #3557).
 
 A disease protocol's supportive item may carry a structured
 ``permissive_hypertension`` block (``PermissiveHypertension``: the systolic

@@ -1,4 +1,9 @@
-"""The vasopressor / inotrope dose hold: "may this dose be given while a
+"""Holds scheduled doses of certain drugs while a vasopressor or inotrope infusion runs: the reference
+data names the drugs whose infusion starts the hold and the drugs whose doses are held. It lists a
+stay's infusion intervals and judges one dose against them, drawing no random number. It sets held
+doses in generated stays.
+
+The vasopressor / inotrope dose hold: "may this dose be given while a
 vasoactive infusion runs" (Issues #3233, #4209).
 
 ``reference_data/vasoactive_hold.yaml`` names the ``trigger_classes`` (the

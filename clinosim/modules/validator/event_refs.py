@@ -1,4 +1,9 @@
-"""Declared namespaces of ``LifeEvent.disease_id`` and
+"""Tells which kind of identifier a life event or condition event refers to: a disease id (with a
+disease protocol), an encounter or ED condition id, or one of the other declared kinds, through
+event_ref_kind, so consumers do not guess from the shape of the string. It does not change
+generated data.
+
+Declared namespaces of ``LifeEvent.disease_id`` and
 ``ConditionEvent.ground_truth_diseases`` values (Issue #2291).
 
 Both fields carry one of four kinds of identifier. Consumers call

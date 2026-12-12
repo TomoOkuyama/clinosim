@@ -1,4 +1,8 @@
-"""When a complication's monitoring labs are drawn, and when it is recorded resolved (Issue #4175).
+"""Decides on which days the monitoring labs of a complication (for example the coagulation panel of
+disseminated intravascular coagulation) are drawn, and when the complication is recorded as
+resolved. It adds the follow-up lab results of a complication to the generated stay.
+
+When a complication's monitoring labs are drawn, and when it is recorded resolved (Issue #4175).
 
 A complication entry of a disease protocol may name the labs that follow its
 course (``monitoring_labs``, e.g. the DIC panel of disseminated intravascular

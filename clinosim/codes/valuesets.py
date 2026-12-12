@@ -1,4 +1,7 @@
-"""Shared value sets (code groups) for decision logic (Issue #2280).
+"""Reads the shared code groups (for example the ICD codes that count as dementia) and tests whether a
+code belongs to a group. Decision logic uses it to decide which patients are affected by a rule.
+
+Background: Issue #2280.
 
 Decision logic asks questions such as "does this patient have dementia?" by
 testing ICD codes. The code groups live in ``clinosim/codes/data/valuesets.yaml``;
@@ -54,6 +57,9 @@ class ValueSet:
     patient_condition: bool = True
 
     def contains(self, code: str) -> bool:
+        """Tell whether an ICD code belongs to this value set, by exact match or by prefix match as
+        the set declares; an empty code is never a member.
+        """
         c = normalize_icd(code)
         if not c:
             return False

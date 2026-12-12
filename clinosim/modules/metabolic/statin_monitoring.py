@@ -1,4 +1,9 @@
-"""Lipid monitoring and statin titration at chronic follow-up visits (Issue #2877).
+"""Lipid monitoring and statin titration at chronic follow-up visits: a patient with dyslipidemia on a
+statin gets a full lipid panel at the visit that renews the prescription, and when LDL cholesterol
+is at or above the step-up threshold the statin moves one step up the country's dose ladder. It
+sets the lipid labs and statin doses of follow-up visits.
+
+Lipid monitoring and statin titration at chronic follow-up visits (Issue #2877).
 
 A patient with dyslipidemia on a statin has a full lipid panel (TC, LDL, HDL,
 TG) at the follow-up visit that renews their prescriptions: at their first
@@ -96,6 +101,11 @@ class _CountryRules(BaseModel):
 
 
 class StatinMonitoringRules(BaseModel):
+    """Typed model of the statin monitoring rules file: the lipid panel, the add-on drug, the minimum
+    days before a recheck after a statin change and between maintenance checks, and the per-country
+    rules (thresholds and dose ladders).
+    """
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     lipid_panel: list[str] = Field(min_length=1)

@@ -73,6 +73,10 @@ class BedrockProvider:
         temperature: float = 0.4,
         stop_sequences: list[str] | None = None,
     ) -> ProviderResponse:
+        """Send the prompt to the model on Amazon Bedrock and return its text with the token counts.
+        The maximum output tokens, system prompt, temperature and stop sequences are passed through
+        to the service.
+        """
         client = self._ensure_client()
         model_id = self._resolve_model(model)
 

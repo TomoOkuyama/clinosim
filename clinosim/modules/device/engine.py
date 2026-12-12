@@ -1,4 +1,8 @@
-"""Pure functions for the device module (AD-55).
+"""Pure functions of the device module: place_devices_for_encounter returns the device records of an
+encounter from the placement criteria of devices.yaml, deterministically and without changing the
+patient's state. It sets the device placement and removal dates of generated stays.
+
+Pure functions for the device module (AD-55).
 
 place_devices_for_encounter takes a CIFPatientRecord + Encounter and
 returns a list of DeviceRecord for that encounter (deterministic; no RNG),

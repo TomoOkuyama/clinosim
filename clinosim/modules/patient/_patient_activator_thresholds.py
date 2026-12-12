@@ -1,11 +1,15 @@
-"""Patient-activator thresholds (Issue #637).
+"""Constants of the patient activator, which turns a population-layer person record into a full
+patient profile with sampled physiological reserves, baseline vitals, chronic-condition onset dates
+and per-condition vital-sign adjustments. They set the baseline physiology of generated patients.
+
+Patient-activator thresholds (Issue #637).
 
 ``clinosim/modules/patient/activator.py::activate_patient`` converts a
 Layer 1 ``PersonRecord`` into a full ``PatientProfile`` with sampled
 physiological reserves, baseline vitals, chronic-condition onset
 dates, and per-condition vital-sign adjustments.
 
-Every scalar the function previously carried inline is lifted here
+Every scalar of the function is held here
 per policy §5. Companion to the existing ``_severity_activation.py``
 (which covers per-ICD-code stage weights and STAGE_SEVERITY lookup).
 

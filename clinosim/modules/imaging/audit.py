@@ -1,4 +1,8 @@
-"""Imaging chain AD-60 audit module (Tier 1 #2 PR1).
+"""Audit module for the imaging chain: checks that imaging studies, endpoints, radiology reports and
+service requests in the CIF (the simulator's internal record) reach the FHIR output without being
+dropped, and guards the canonical constants. It does not change generated data.
+
+Background: AD-60.
 
 AD-60 plug-in #4 (after hai, antibiotic, order_service_request).
 
@@ -6,7 +10,7 @@ Verifies CIF -> FHIR emission integrity for the imaging pipeline:
 ImagingStudy / Endpoint / radiology DiagnosticReport / ServiceRequest.
 
 15 equality_checks in lift_firing_proof guard canonical constants and
-no-drop emission paths against PR-90 class silent-no-op regression.
+no-drop emission paths against silent-no-op class regression.
 
 Registered checks:
 - canonical_constants: IMAGING_STUDY_ID_PREFIX / ENDPOINT_ID_PREFIX /
@@ -58,7 +62,7 @@ def _build_imaging_proof() -> dict[str, Any]:
     Exercises _bb_imaging_studies, _bb_endpoints, _build_radiology_dr on a
     synthetic ImagingStudyRecord (CXR chest, CR modality) so that a builder
     that silently returns [] without raising would produce count=0 failures
-    instead of a green audit (PR-90 class of bug, order_service_request
+    instead of a green audit (silent-no-op class, order_service_request
     precedent).
 
     Returns equality_checks format: list[tuple[label, actual, expected]].
@@ -100,7 +104,7 @@ def _build_imaging_proof() -> dict[str, Any]:
             status="final",
             findings_text="No acute cardiopulmonary process.",
             impression_text="Clear lungs bilaterally.",
-            findings_codes=[],  # PR1 default empty -> conclusionCode gate skipped
+            findings_codes=[],  # default empty -> conclusionCode gate skipped
         ),
     )
 

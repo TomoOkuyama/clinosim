@@ -1,4 +1,9 @@
-"""Forward annual mortality — community deaths (Issue #2167).
+"""Forward annual mortality: deaths outside the hospital's inpatient stays (community deaths) are
+drawn year by year as the simulation reaches each year, from the age- and sex-specific death
+probability scaled by the person's relative risk and a community share. In-hospital deaths come
+from the inpatient simulator. It sets who dies and when in the generated population.
+
+Forward annual mortality — community deaths (Issue #2167).
 
 Deaths outside this hospital's inpatient stays ("community" deaths) are drawn
 year by year, as the simulation reaches each year, instead of being

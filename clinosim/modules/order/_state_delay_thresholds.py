@@ -1,4 +1,8 @@
-"""Hospital-state-driven order-result delay thresholds (Issue #637).
+"""Constants used when the result time of a lab or imaging order is computed from the live hospital
+state (resource utilisation and staffing): the random jitter, the floor and the offset of
+non-result orders. They set result times in the generated data.
+
+Hospital-state-driven order-result delay thresholds (Issue #637).
 
 ``calculate_result_time_from_state`` in
 ``clinosim/modules/order/engine.py`` computes the result-return time

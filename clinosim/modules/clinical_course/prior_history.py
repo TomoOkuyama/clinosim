@@ -1,4 +1,9 @@
-"""History that precedes the simulated window (Issue #4677).
+"""Adds the history that precedes the simulated window: for each disease, the share of admitted
+patients known from published epidemiology to have an earlier stay for the same condition is given
+one earlier hospitalization. It affects the history that rules and documents of the generated data
+read.
+
+History that precedes the simulated window (Issue #4677).
 
 ``reference_data/prior_history_prevalence.yaml`` gives, per disease and history name, the share of the disease's
 admitted patients with a history that published epidemiology reports and the record of a simulated window cannot

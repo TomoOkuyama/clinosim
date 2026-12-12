@@ -1,4 +1,8 @@
-"""The inpatient discharge criteria: a list of named criteria (Issue #4142, AD-72).
+"""The list of named reasons that block an early discharge or keep a patient in hospital at the
+length-of-stay ceiling. The daily loop releases a patient early only when no reason blocks release.
+It sets the length of stay of inpatients in the generated data.
+
+The inpatient discharge criteria: a list of named criteria (Issue #4142, AD-72).
 
 Every hospital day of an inpatient stay ends with the discharge decision of the
 day loop (``simulator/daily_loop.py``): release the patient early, keep the

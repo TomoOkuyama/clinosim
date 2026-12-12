@@ -1,4 +1,8 @@
-"""Lab-result turnaround-time distributions (Issue #637).
+"""Turnaround-time distributions of lab results: the STAT versus routine base delay, deferral of
+night-shift work to the next morning, weekend slowdown, random congestion and the evening
+throughput drop. They set the result times of labs in the generated data.
+
+Lab-result turnaround-time distributions (Issue #637).
 
 The ``calculate_lab_result_time`` function in
 ``modules/order/engine.py`` models real-world lab-result timing —

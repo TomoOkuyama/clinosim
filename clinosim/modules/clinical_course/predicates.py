@@ -1,4 +1,8 @@
-"""Named-predicate registry for the condition vocabularies of disease protocols (Issue #4488).
+"""A registry of named conditions: a disease protocol names a condition as a string (dementia,
+age_over_75, renal_function < 0.5) and the registry turns it into a test, with the first matching
+entry winning. It decides which patients a protocol rule applies to in the generated data.
+
+Named-predicate registry for the condition vocabularies of disease protocols (Issue #4488).
 
 A disease YAML names conditions as strings (``dementia``, ``age_over_75``,
 ``renal_function < 0.5``, ``sepsis``). Each vocabulary that reads such strings

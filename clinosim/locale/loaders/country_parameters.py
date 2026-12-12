@@ -1,4 +1,8 @@
-"""Country parameters moved from Python constants to locale YAML (Issue #3142).
+"""Reads the country-specific parameters (care practice such as discharge criteria and time to
+surgery, and population genetics such as blood-group and drug-metabolizer frequencies) from the
+locale YAML files and validates them. It sets these values in the generated data per country.
+
+Background: Issue #3142.
 
 ``docs/design-guides/country-profile-spec.md`` §3.2 / §7 step 3: values that
 differ by country live in ``clinosim/locale/<cc>/<topic>.yaml`` and are read

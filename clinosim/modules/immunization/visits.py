@@ -1,4 +1,8 @@
-"""Vaccination visits record the vaccines given at them (Issue #2868).
+"""Binds vaccination doses to vaccination visits: a visit coded Z23 records the doses given at it
+(encounter and date of the visit), so a dose is not charted on another day or on a synthesised
+encounter. It sets the encounter and date of Immunization records.
+
+Vaccination visits record the vaccines given at them (Issue #2868).
 
 The healthcare calendar schedules vaccination visits (the seasonal flu
 visit, the pediatric immunization visits) and the immunization engine

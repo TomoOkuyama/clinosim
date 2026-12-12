@@ -1,4 +1,9 @@
-"""Complication risk factors the stay's own record decides (Issue #4555).
+"""Complication risk factors decided from the stay's own record, such as a low platelet count, triple
+antithrombotic therapy or no acid suppression: they are read from the results and medications
+already present when a complication is drawn. It changes the complication risk of individual
+inpatients in the generated data.
+
+Complication risk factors the stay's own record decides (Issue #4555).
 
 Disease protocols name risk factors such as ``Plt_below_50``, ``triple_therapy`` or ``no_ppi``. The
 names of ``reference_data/stay_risk_factors.yaml`` are read from what the stay already holds when a

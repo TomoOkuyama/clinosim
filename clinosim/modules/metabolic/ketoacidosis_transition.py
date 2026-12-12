@@ -1,4 +1,8 @@
-"""The subcutaneous basal-insulin order of a resolved diabetic ketoacidosis
+"""Builds the subcutaneous basal-insulin order that follows resolved diabetic ketoacidosis, at the
+patient's home dose or else a weight-based start dose, with the first dose given before the
+intravenous infusions end. It adds this order to the generated stay.
+
+The subcutaneous basal-insulin order of a resolved diabetic ketoacidosis
 (Issues #3450, #4186).
 
 When ``ketoacidosis_resolution.ketoacidosis_transition_due`` says the stay

@@ -1,8 +1,14 @@
-"""State-variable coupling-rule thresholds (Issue #637).
+"""Thresholds of the daily coupling rules between state variables: perfusion depends on cardiac
+function and volume, renal function on perfusion, pH on renal function and perfusion, coagulation
+worsens with severe inflammation and liver dysfunction, anemia tracks chronic inflammation and high
+sodium tracks dehydration. They shape the daily state and so the vitals and labs of generated
+stays.
+
+State-variable coupling-rule thresholds (Issue #637).
 
 Companion to :mod:`clinosim.modules.physiology._coupling_coefficients`
 (which covers per-chronic-condition state-initialization coefficients):
-this file lifts the previously-inline scalars from
+this file lifts the scalars of
 :func:`clinosim.modules.physiology.engine.apply_coupling_rules`, which
 runs each simulation day to enforce the physiological couplings between
 state variables (perfusion depends on cardiac + volume; renal depends

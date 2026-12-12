@@ -1,4 +1,10 @@
-"""Acute kidney injury during the stay: held drugs and the discharge gate
+"""Response to acute kidney injury (AKI) during the stay: the KDIGO 2012 definition is applied to the
+serum creatinine results, nephrotoxic or renally cleared drugs (NSAIDs, ACE inhibitors, angiotensin
+receptor blockers, thiazide and potassium-sparing diuretics, metformin) are held while it is met,
+and the discharge gate keeps the patient while creatinine is rising, a fever persists or potassium
+or total CO2 stays abnormal. It sets the held doses and the length of stay of generated AKI stays.
+
+Acute kidney injury during the stay: held drugs and the discharge gate
 (Issue #3281).
 
 From the stay's serum creatinine results the KDIGO 2012 AKI definition is

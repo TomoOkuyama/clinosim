@@ -1,4 +1,8 @@
-"""JTAS — Japan Triage and Acuity Scale (``triage_scale`` "jtas", Issue #3144).
+"""Japan Triage and Acuity Scale (JTAS): records the emergency triage level under the Japanese scale.
+The level itself is drawn from the same severity distribution as the US Emergency Severity Index.
+It affects the triage level of Japanese emergency visits.
+
+Background: Issue #3144.
 
 The level is drawn from the severity distribution shared with ESI
 (:func:`clinosim.modules.triage.engine.pick_triage_level`); the scale names

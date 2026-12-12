@@ -1,4 +1,9 @@
-"""Supersede earlier medication orders (Issue #2615).
+"""Supersedes earlier medication orders: when a new order is for a drug that already has an active
+order (or a listed class switch), the earlier order stops at the new order's time, its later
+administrations are dropped and the new order is linked to it. A duplicate placed at the same time
+is cancelled. It sets order status and the prior-prescription links in the generated output.
+
+Supersede earlier medication orders (Issue #2615).
 
 A POST_ENCOUNTER enricher: within each record, a medication order for a drug
 that already has an active order (or a class switch listed in

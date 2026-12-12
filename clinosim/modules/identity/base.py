@@ -1,4 +1,9 @@
-"""Country-pluggable identity provider interface (AD-54).
+"""Interface of a country identity provider: implement it and add a locale identity YAML to add a
+country without changing the engine. A structural type for a resident keeps this module from
+importing the population module. It sets how identifiers and insurance numbers are assigned per
+country.
+
+Background: AD-54.
 
 `IdentityProvider` is the seam for adding countries: implement it + add a
 `locale/<cc>/identity.yaml`, with no engine changes (same philosophy as

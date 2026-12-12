@@ -1,4 +1,8 @@
-"""Order-placement timing offsets (Issue #637).
+"""Offsets that decide how long after admission, or after a per-day anchor, an order is placed: labs
+are bundled at admission, medications take longer because of pharmacy verification, supportive
+orders come later. They set the order times in the generated data.
+
+Order-placement timing offsets (Issue #637).
 
 Companion to :mod:`clinosim.modules.order._lab_result_timing` and
 :mod:`clinosim.modules.order._imaging_result_timing` — those files

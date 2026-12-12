@@ -1,4 +1,9 @@
-"""Vital status — the single place deaths are recorded and propagated (Issue #2166).
+"""Vital status: the single place where deaths are recorded and propagated. The person record's date
+and place of death are the source of truth, record_hospital_death records an in-hospital death at
+the time of discharge of the expired encounter, and death_counts_by_place counts deaths by place
+for calibration. It sets deaths in the generated data.
+
+Vital status — the single place deaths are recorded and propagated (Issue #2166).
 
 ``PersonRecord.date_of_death`` / ``death_place`` is the source of truth for a
 person's death. This module holds the two operations around it that the

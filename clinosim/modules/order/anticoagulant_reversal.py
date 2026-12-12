@@ -1,4 +1,9 @@
-"""Reversal of a home anticoagulant held at a bleed admission (Issue #4306).
+"""Reverses a home anticoagulant held at a bleeding admission: once the admission day's results are
+drawn, the protocol's reversal entries are ordered as one-time doses (prothrombin complex
+concentrate dosed by the INR band, andexanet alfa as a bolus plus infusion, vitamin K or
+idarucizumab). It adds these orders to generated bleeding stays.
+
+Reversal of a home anticoagulant held at a bleed admission (Issue #4306).
 
 A disease protocol that authors ``drugs.anticoagulant_reversal`` (per country,
 the hemorrhagic stroke protocol) reverses the home anticoagulants it holds at

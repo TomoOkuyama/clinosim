@@ -1,6 +1,11 @@
-"""Staff-engine thresholds (Issue #637).
+"""Constants of the staff engine: the sex ratios of physicians, nurses and allied-health roles, the
+qualification-year ranges per role, the staffing formulas (doctors per department and nurses per
+ward scaled by bed count) and fixed counts of laboratory technicians, radiologists and pharmacists.
+They set the staff of the generated hospital.
 
-Lifts the previously-inline scalars from
+Staff-engine thresholds (Issue #637).
+
+Lifts the scalars of
 :mod:`clinosim.modules.staff.engine` per policy §5 into a single
 per-topic threshold file:
 

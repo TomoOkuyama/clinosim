@@ -1,4 +1,9 @@
-"""ECG and coronary angiography reports (Issue #3020).
+"""Writes ECG and coronary angiography reports. An ECG is read for rhythm, rate, axis, intervals and
+ST-T changes and an angiogram for the culprit lesion, following the patient's disease and heart
+rate instead of the generic radiology report text. It sets the text of cardiac reports in the
+generated output.
+
+ECG and coronary angiography reports (Issue #3020).
 
 An ECG is read for rhythm, rate, axis, intervals and ST-T changes, and a
 coronary angiogram for the culprit lesion — not with the radiology impression

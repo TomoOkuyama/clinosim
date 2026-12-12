@@ -71,6 +71,9 @@ class PromptCache:
         return self.dir / key[:2] / f"{key}.json"
 
     def get(self, system: str, user: str, model: str) -> ProviderResponse | None:
+        """Return the cached response for the system prompt, user prompt and model, or None when the
+        cache is off or the entry is missing or unreadable; counts hits and misses.
+        """
         if not self.enabled or self.dir is None:
             return None
         key = self._hash(system, user, model)
@@ -97,6 +100,9 @@ class PromptCache:
         )
 
     def put(self, system: str, user: str, model: str, response: ProviderResponse) -> None:
+        """Store the response of a system prompt, user prompt and model on disk so that a repeated
+        call is answered from the cache; does nothing when the cache is off.
+        """
         if not self.enabled or self.dir is None:
             return
         key = self._hash(system, user, model)

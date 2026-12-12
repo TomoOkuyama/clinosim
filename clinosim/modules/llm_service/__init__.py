@@ -1,6 +1,10 @@
-"""LLM service module — the single gateway for all LLM calls (AD-11, AD-24).
+"""LLM service module: the single gateway for all calls to a large language model. Every other module
+imports from this package and never calls a provider SDK (Ollama, Bedrock, Anthropic) directly. It
+matters only when narratives are written by an LLM.
 
-Public API surface (N-3, N-chain 2026-07-02). All other modules import from
+Background: AD-11; AD-24.
+
+Public API surface. All other modules import from
 this package root; provider SDKs (Ollama / Bedrock / Anthropic) are never
 called directly by any other module.
 """

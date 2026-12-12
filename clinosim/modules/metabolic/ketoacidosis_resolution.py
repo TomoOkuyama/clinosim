@@ -1,4 +1,9 @@
-"""Ending the intravenous treatment of diabetic ketoacidosis (Issue #3450).
+"""Ends the intravenous treatment of diabetic ketoacidosis: once the labs meet the resolution criteria
+(or the insulin infusion reaches its daily cap) the stay switches to subcutaneous basal insulin and
+the running insulin, saline and potassium infusions stop after an overlap period. It sets when
+these orders end in the generated stay and draws no random number.
+
+Ending the intravenous treatment of diabetic ketoacidosis (Issue #3450).
 
 At the start of a hospital day, once the resulted labs meet the resolution
 criteria of ``reference_data/ketoacidosis_resolution.yaml`` (or the insulin

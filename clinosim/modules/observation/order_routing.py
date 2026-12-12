@@ -1,4 +1,8 @@
-"""What a protocol lab-list entry orders (Issue #2583).
+"""Decides what a lab-list entry of a protocol orders: most entries are one lab test, but a vital sign
+or history item is not ordered, an imaging study is ordered as imaging, and a named group is
+ordered as its component labs. It sets which lab and imaging orders a protocol step generates.
+
+What a protocol lab-list entry orders (Issue #2583).
 
 Disease and encounter YAML list everything a clinician asks for at a step
 under ``labs`` / ``add_labs``. Most entries are one lab test (resolved through

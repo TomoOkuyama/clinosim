@@ -1,8 +1,10 @@
-"""Imaging module engine (Tier 1 #2 PR1).
+"""Imaging engine: loads and validates the imaging reference data (cached, failing at import when the
+data is malformed) and provides the entry point of the imaging enricher. It decides which imaging
+studies are generated.
 
-This file contains the reference data loaders + validators (Task 2) and the
-enricher entry point (Task 4). Loaders are @lru_cache'd singletons (PR-B1
-canonical form); validators fail-loud at import time (silent-no-op defense
+This file contains the reference data loaders + validators and the
+enricher entry point. Loaders are @lru_cache'd singletons
+(canonical form); validators fail-loud at import time (silent-no-op defense
 Layer 3-6).
 """
 
@@ -31,13 +33,13 @@ from clinosim.types.imaging import ImagingSeries, ImagingStudyRecord, RadiologyR
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
 
-# Canonical DICOM modality set (PR1 scope). Extension here triggers validators
+# Canonical DICOM modality set. Extension here triggers validators
 # (forward + reverse coverage), so adding a modality is one-edit-one-check.
 SUPPORTED_MODALITIES: frozenset[str] = frozenset(
     {
         "CR",
         "CT",
-        # CO-1 continuation: MR + US added — modalities.yaml carries
+        # MR + US added — modalities.yaml carries
         # matching entries with DICOM code + display_en/ja.
         "MR",
         "US",
@@ -52,7 +54,7 @@ SUPPORTED_MODALITIES: frozenset[str] = frozenset(
     }
 )
 
-# Canonical body site set. CO-1 continuation: expanded from
+# Canonical body site set. expanded from
 # {chest, head} to 10 sites, each with SNOMED code + procedure_codes
 # verified via NLM Clinical Table Search Service + AMA CPT 2024 + MHLW
 # Source: JP 診療報酬点数表 令和6年 (JP procedure-reimbursement master, Reiwa 6).
@@ -92,9 +94,9 @@ SUPPORTED_BODY_SITES: frozenset[str] = frozenset(
 )
 
 # Canonical disease set with imaging coverage.
-# RM-5 (cycle-3 tail): expanded to include sepsis / heart failure /
+# expanded to include sepsis / heart failure /
 # acute MI — all commonly workup with CXR.
-# CO-1 continuation: expanded to 26 additional diseases with
+# expanded to 26 additional diseases with
 # clinically-warranted imaging orders (see disease/*.yaml `imaging_orders`
 # blocks and impression_templates.yaml for the paired coverage).
 SUPPORTED_IMAGING_DISEASES: frozenset[str] = frozenset(
@@ -105,7 +107,7 @@ SUPPORTED_IMAGING_DISEASES: frozenset[str] = frozenset(
         "sepsis",
         "heart_failure_exacerbation",
         "acute_mi",
-        # CO-1 continuation additions:
+        # Additions:
         "acute_appendicitis",
         "acute_cholecystitis",
         "acute_kidney_injury",
@@ -209,7 +211,7 @@ def imaging_impression_keywords() -> dict[str, tuple[str, ...]]:
 
 class _Modality(BaseModel):
     """CR uses a per-view instance range, CT a per-series range per body site.
-    Displays resolve from codes/data/dicom-modality.yaml (META #1805 Phase C)."""
+    Displays resolve from codes/data/dicom-modality.yaml."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -282,7 +284,7 @@ class ImagingModalities(BaseModel):
 
 
 class _ProcedureCodes(BaseModel):
-    """Displays resolve from the LOINC authority (META #1805 Phase B.2)."""
+    """Displays resolve from the LOINC authority."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -531,7 +533,7 @@ def resolve_imaging_procedure_code_key(
 ) -> str:
     """Resolve (modality, body_site, views, contrast) → procedure_codes key.
 
-    CO-1 continuation: expanded from PR1 chest+head scope to
+    covers
     10 body sites × CR/CT/MR/US modalities. Mapping picks the closest
     procedure_codes entry defined in body_sites.yaml.
     """
@@ -665,7 +667,7 @@ def imaging_procedure_loinc(modality: str, body_site: str, views: list[str], con
 
 
 # ---------------------------------------------------------------------------
-# Canonical ID prefixes (writer-owned; Task 5 FHIR builders import from here).
+# Canonical ID prefixes.
 # Shared constant pattern = silent-no-op defense Layer 2 (writer↔reader).
 # ---------------------------------------------------------------------------
 IMAGING_STUDY_ID_PREFIX = "imgst-"
@@ -970,16 +972,16 @@ def _with_side(text: str, laterality: str, lang: str) -> str:
 #: Generic negative-findings radiology report content. Emitted whenever
 #: the per-disease impression_templates.yaml lookup misses (stub_only /
 #: template-lookup ValueError) so every ImagingStudy carries a report and
-#: `_bb_diagnostic_reports` does not silent-drop the RAD DR (P1-11
-#: consumer-side coverage fix, session 88j — 2,559 studies with 0 DR
-#: (RAD) in production output). Facts-only: no acuity claim beyond "no
+#: `_bb_diagnostic_reports` does not silent-drop the RAD DR (an
+#: earlier version left 2,559 studies with no radiology
+#: DiagnosticReport in a production cohort). Facts-only: no acuity claim beyond "no
 #: acute abnormal findings", no anatomic assumptions.
 #: Text lives in narrative_phrases.yaml (imaging_report.generic_negative_*).
 
 
 def _build_generic_negative_report(encounter_id: str, idx: int) -> RadiologyReport:
     """Radiology fallback report used by both stub_only and
-    template-lookup ValueError paths (P1-11).
+    template-lookup ValueError paths.
 
     Content is deliberately generic (chest / abdomen / head are not
     distinguished) since these paths hit precisely when we do not know
@@ -1070,7 +1072,7 @@ def imaging_enricher(ctx: Any) -> None:
             continue
 
         # disease_id: stored in extensions._disease_id by inpatient simulation
-        # (Task 8 fix: enrichers run after record creation, disease_id not in CIF core).
+        # (enrichers run after the record is created, so the disease id is not in the CIF core).
         # Fallback to direct record.disease_id for tests (SimpleNamespace fixtures).
         extensions = _o(record, "extensions", {}) or {}
         disease_id: str = extensions.get("_disease_id", "") or _o(record, "disease_id", "") or ""
@@ -1123,8 +1125,8 @@ def imaging_enricher(ctx: Any) -> None:
                 except (ValueError, KeyError):
                     stub_only = True
 
-            # Issue #822 (N-9) dedup — applies to BOTH stub-only and
-            # non-stub paths (follow-up: the original PR #825 only wired
+            # Issue #822 dedup — applies to BOTH stub-only and
+            # non-stub paths (an earlier version only wired
             # the stub-only branch, so non-stub cosmetic duplicates like
             # `Chest_Xray_PA_Lateral` + `Chest X-ray PA and Lateral`
             # ordered at the same minute both emitted). Skip this order
@@ -1188,13 +1190,13 @@ def imaging_enricher(ctx: Any) -> None:
                     series=[],  # 0 series is spec-valid for FHIR R4 ImagingStudy.
                     endpoint_id="",  # No PACS reference.
                     contrast=False,
-                    # P1-11 (session 88j): emit generic negative-findings
+                    # Emit a generic negative-findings
                     # report instead of None so consumers get a RAD DR
                     # for every ImagingStudy. Prior behaviour left
                     # 2,559/2,559 studies without a report in JP p=10000
                     # cohorts (0.0% coverage).
                     report=_build_generic_negative_report(encounter_id_stub, idx),
-                    # Issue #822 (N-9): carry the order's display_name so
+                    # Issue #822: carry the order's display_name so
                     # FHIR ImagingStudy.description is informative even
                     # when metadata inference failed. Reader UIs default
                     # empty description to the generic "画像検査"
@@ -1217,7 +1219,7 @@ def imaging_enricher(ctx: Any) -> None:
             study_uid = _study_uid_from(sub_seed, "study")
 
             # abnormal_rate_by_severity + contrast are carried on Order via imaging_spec_meta
-            # (set by place_imaging_orders, Task 3 Step 5 + I-2 fix 2026-06-30).
+            # (set by place_imaging_orders).
             spec_meta: dict[str, Any] = _o(order, "imaging_spec_meta", {}) or {}
             abnormal_rate: dict[str, float] = spec_meta.get("abnormal_rate_by_severity", {})
             # Issue #2654: an order without a structured spec (free-text
@@ -1263,11 +1265,11 @@ def imaging_enricher(ctx: Any) -> None:
                     findings_text_ja=_with_side(localized(template["findings"], "ja"), _laterality, "ja"),
                     impression_text=_with_side(localized(template["impression"], "en"), _laterality, "en"),
                     impression_text_ja=_with_side(localized(template["impression"], "ja"), _laterality, "ja"),
-                    # findings_codes: forward-compat slot — PR1 leaves empty.
+                    # findings_codes: forward-compat slot, left empty.
                 )
             except ValueError:
                 _template_abnormal = False
-                # Template unregistered → P1-11 (session 88j): emit
+                # Template unregistered → emit a
                 # generic negative-findings report instead of None so
                 # the ED / unknown_condition path still gets a RAD DR.
                 # Prior behaviour silent-dropped these studies from the
@@ -1288,7 +1290,7 @@ def imaging_enricher(ctx: Any) -> None:
 
             # Issue #822 follow-up: non-stub studies were the majority of
             # the 916 / 4863 (18.8%) empty-description hits in the deployed
-            # cohort — PR #825 only wired the stub-only branch.
+            # cohort — an earlier version only wired the stub-only branch.
             # emit-time (imaging_study.py) prefers the body_sites-driven
             # `_proc_display` when the (modality, body_site, contrast)
             # tuple matches a `procedure_codes` entry, and falls back to
@@ -1330,6 +1332,6 @@ def imaging_enricher(ctx: Any) -> None:
             extensions = record.extensions
         extensions["imaging"] = studies
 
-    # _disease_id IPC cleanup moved to inpatient.py (I-6 fix, 2026-06-30).
+    # _disease_id IPC cleanup moved to inpatient.py.
     # Cleanup now fires unconditionally after run_stage() returns so it is
     # exception-safe and accessible to future POST_ENCOUNTER enrichers at order > 90.

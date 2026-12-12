@@ -1,4 +1,9 @@
-"""The treatment / stop step of a complication (Issues #3864, #3896, #3960, #3972, #4088, #4104;
+"""Treatment and stop step of a complication: the stop markers of its stop actions, then the orders of
+its treatment actions (therapeutic anticoagulation, IV acid suppression, the oral regimen for
+Clostridioides difficile infection), then the withholding of anticoagulation after an intracranial
+bleed. Every order passes the drug-safety check. It adds these orders to the generated stay.
+
+The treatment / stop step of a complication (Issues #3864, #3896, #3960, #3972, #4088, #4104;
 handler 20 of the registry, Issue #4185).
 
 The stop markers of the complication's stop actions, then the treatment orders of its treatment

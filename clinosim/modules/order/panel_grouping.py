@@ -1,7 +1,11 @@
-"""Panel detection for lab Order grouping (PR1 ServiceRequest foundation).
+"""Groups lab tests into panels for ordering: reads the lab panel definitions and sorts a list of lab
+specs into panel groups and stand-alone tests, with a priority order when a test belongs to two
+panels (bicarbonate is assigned to the blood-gas panel first). It sets how lab service requests are
+grouped in the generated output.
 
-Reads ``lab_panels.yaml`` (moved from ``output/reference_data/`` in this task
-to unify panel data ownership; "panel" is fundamentally an ordering concept) and
+Panel detection for lab Order grouping.
+
+Reads ``lab_panels.yaml`` (owned by the order module because a panel is an ordering concept) and
 classifies a list of lab specs into panel groups and stand-alone tests.
 
 Priority order is critical for HCO3 dual-membership (ABG ∧ BMP) — HCO3 is

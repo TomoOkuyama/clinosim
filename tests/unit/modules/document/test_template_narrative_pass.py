@@ -1,3 +1,5 @@
+"""Tests the template narrative pass: output layout, determinism, task filter, pointer manifest, daily documents."""
+
 import json
 from pathlib import Path
 

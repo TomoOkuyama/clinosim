@@ -1,4 +1,8 @@
-"""Archetype-probability and trajectory-progression modifiers (Issue #637).
+"""Probability and speed modifiers of the clinical course: how a patient's severity re-weights the
+choice of course archetype (smooth recovery, sudden deterioration and so on) and how fast the
+physiological trajectory progresses. It shapes the day-by-day course of every inpatient.
+
+Archetype-probability and trajectory-progression modifiers (Issue #637).
 
 The clinical-course engine shapes each patient's day-by-day physiologic
 trajectory in three algorithmic stages:

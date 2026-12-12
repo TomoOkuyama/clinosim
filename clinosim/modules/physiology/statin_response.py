@@ -1,4 +1,9 @@
-"""LDL lowering by statin intensity and by non-statin add-ons (Issues #2917, #2947).
+"""Models how much a statin lowers LDL cholesterol by its intensity (2018 ACC/AHA cholesterol
+guideline, Table 3), and how much a non-statin drug such as ezetimibe removes from what remains. A
+patient's place within each range is one deterministic quantile, so no randomness is drawn. It sets
+LDL values of treated patients.
+
+LDL lowering by statin intensity and by non-statin add-ons (Issues #2917, #2947).
 
 The statin a patient takes, at its dose, has an intensity (2018 ACC/AHA
 cholesterol guideline, Table 3), and the intensity lowers the untreated LDL by
@@ -73,6 +78,10 @@ class _AddOn(BaseModel):
 
 
 class StatinLdlResponse(BaseModel):
+    """Typed model of the statin LDL-response file: the dose bands of each statin intensity, the
+    default intensity, the range of LDL reduction per intensity and the non-statin add-ons.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
     intensity: dict[str, _Bands] = Field(min_length=1)

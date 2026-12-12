@@ -1,4 +1,8 @@
-"""AD-55 Module: device — ICU device placement (CVC / catheter / ventilator)."""
+"""Device module: places intensive-care devices (central venous catheter, urinary catheter,
+ventilator) for inpatient encounters. It adds the device records of the generated data.
+
+Background: AD-55.
+"""
 
 from __future__ import annotations
 

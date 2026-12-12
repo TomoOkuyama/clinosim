@@ -1,4 +1,9 @@
-"""US identity provider (Issue #1107, session 103).
+"""US identity provider: samples an insurance enrollment for each household member from the
+age-dependent distribution declared in the US identity YAML (Kaiser Family Foundation 2023 and CMS,
+calibrated). The sampled category (Medicare, Medicaid, employer-sponsored private and so on)
+decides the payer organization and Coverage resource in the generated FHIR output.
+
+US identity provider.
 
 Samples an ``InsuranceEnrollment`` per household member from the age-conditional
 distribution declared in ``us/identity.yaml sampling.insurance_distribution``
@@ -66,6 +71,10 @@ def _first_payer_number(payers_cfg: dict[str, Any], category: str) -> str:
 
 @register_implementation("identity_provider", "us")
 class USIdentityProvider:
+    """Identity provider of the United States: samples the health-insurance enrollment of each
+    household member.
+    """
+
     country = "US"
 
     def assign_household(
@@ -74,6 +83,11 @@ class USIdentityProvider:
         rng: np.random.Generator,
         config: dict[str, Any],
     ) -> dict[str, InsuranceEnrollment]:
+        """Sample each member's insurance category (Medicare, Medicaid, employer-sponsored private and
+        so on) from the age-conditional distribution of the identity configuration. Returns the
+        enrollment by member id, or nothing when the configuration lacks the distribution or the
+        payers.
+        """
         distribution = ((config.get("sampling") or {}).get("insurance_distribution")) or []
         payers = config.get("payers", {}) or {}
         if not distribution or not payers:

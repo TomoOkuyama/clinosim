@@ -1,6 +1,11 @@
-"""HAI enricher (AD-55 Module, AD-56 post_records, PR-B).
+"""Hospital-acquired infection enricher: samples infection onsets from the CDC NHSN per-line-day risk
+rates for each device record, stores the infection events in the record and appends a microbiology
+result so the FHIR builder writes the culture. It uses its own random sub-stream so the main stream
+is untouched. It adds infections and cultures to the generated output.
 
-Consumes extensions["device"] from PR-A. Samples HAI onsets via CDC NHSN
+HAI enricher.
+
+Consumes extensions["device"] written by the device enricher. Samples HAI onsets via CDC NHSN
 per-line-day risk rates, writes list[HAIEvent] under extensions["hai"],
 appends a MicrobiologyResult to record.microbiology so the existing
 fhir_r4/labs/microbiology.py builder emits the culture automatically.
@@ -48,12 +53,12 @@ _REQUIRED_FORCE_HAI_KEYS = ("hai_type", "onset_offset_days", "organism_snomed")
 def _get_forced_hai_event(ctx) -> dict | None:
     """Return the first ForcedScenario.force_hai_event if set + valid, else None.
 
-    PR3b-1 Task 7b: deterministic HAI testing infrastructure. A non-None
+    deterministic HAI testing infrastructure. A non-None
     return overrides stochastic per-line-day risk sampling — for each
     device of the matching hai_type, exactly one HAI event is emitted
     at placement_date + onset_offset_days using the supplied organism.
 
-    PR-93 adversarial review fix: validate ``hai_type`` against the
+    validate ``hai_type`` against the
     canonical ``HAI_TYPES`` tuple AT CONSUME TIME so case-mismatch /
     typo (e.g. ``"CAUTI"`` uppercase, ``"cauti "`` trailing space)
     raises ``ValueError`` loudly instead of silently no-op'ing every
@@ -89,7 +94,7 @@ def enrich_hai(ctx) -> None:
     Walks ctx.records, samples HAI per device, writes
     extensions["hai"] + appends culture MicrobiologyResults.
 
-    PR3b-1 Task 7b: if any ForcedScenario.force_hai_event is set, bypass
+    if any ForcedScenario.force_hai_event is set, bypass
     Poisson per-line-day sampling for matching devices (deterministic
     test infrastructure).
     """
@@ -127,7 +132,7 @@ def enrich_hai(ctx) -> None:
             if not hai_type:
                 continue
             if forced is not None:
-                # PR-95 adversarial review fix (AD-16 RNG isolation):
+                # RNG isolation (AD-16):
                 # mirror the non-forced firing path's EXACT rng-method
                 # sequence so downstream consumers see an identical
                 # stream offset. The non-forced firing path executes:
@@ -230,7 +235,7 @@ def append_hai_culture(
     """Append a MicrobiologyResult so fhir_r4/labs/microbiology.py emits the culture.
 
     Populates susceptibilities via NHSN-anchored antibiogram lookup keyed by
-    (hai_type, organism_snomed). Sets hai_event_id as a backref for PR3b-3.
+    (hai_type, organism_snomed). Sets hai_event_id as a backref for the antibiotic narrowing pass.
     """
     onset_dt = datetime.fromisoformat(onset_date)
     micro = MicrobiologyResult(
@@ -250,7 +255,7 @@ def append_hai_culture(
     for abx_key, sir_probs in organism_table.items():
         loinc = ANTIBIOTIC_LOINC_LOOKUP.get(abx_key)
         if not loinc:
-            continue  # unreachable at runtime (Task 4 validates load time)
+            continue  # unreachable at runtime
         probs_arr = np.asarray(sir_probs, dtype=float)
         if probs_arr.sum() <= 0:
             continue

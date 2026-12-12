@@ -1,4 +1,8 @@
-"""Airway, shock and ICU escalation predicates of a physiological state (Issues #2091, #2110, #3270, #3962).
+"""Pure functions that decide, from a patient's physiological state, whether the airway must be
+secured, whether the patient is in shock and whether ICU care is needed. The daily loop uses them
+to intubate and transfer to ICU. They draw no random number.
+
+Airway, shock and ICU escalation predicates of a physiological state (Issues #2091, #2110, #3270, #3962).
 
 Pure functions of a :class:`~clinosim.types.clinical.PhysiologicalState`; the
 thresholds are in ``_critical_care_thresholds.py``. They draw nothing. The

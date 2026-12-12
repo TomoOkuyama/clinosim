@@ -1,3 +1,5 @@
+"""Tests that the template narrative pass gives byte-identical output for the same seed."""
+
 import json
 
 import pytest

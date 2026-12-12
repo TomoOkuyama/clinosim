@@ -1,4 +1,8 @@
-"""The day an archetype's authored steps reach (Issues #4551, #4633): one source for stay length and release gate."""
+"""Finds the day that the authored steps of a course archetype reach, which is the single source for
+the stay length and the discharge-release gate. It sets the length of stay of generated inpatients.
+
+Background: Issues #4551, #4633.
+"""
 
 from __future__ import annotations
 

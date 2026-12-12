@@ -30,6 +30,9 @@ class MockProvider:
         temperature: float = 0.4,
         stop_sequences: list[str] | None = None,
     ) -> ProviderResponse:
+        """Return a canned response without calling any model, and count the call; used in tests and
+        offline runs.
+        """
         self.call_count += 1
         self.last_prompt = prompt
         self.last_system_prompt = system_prompt
@@ -37,8 +40,8 @@ class MockProvider:
 
         # Produce a stable, prompt-aware stub so tests can assert routing worked.
         snippet = prompt.strip().splitlines()[0] if prompt.strip() else ""
-        # Session-88j bundle strategy: when the prompt asks for a JSON
-        # object with a specific schema (session-88j narrative_seed_bundle
+        # Bundle strategy: when the prompt asks for a JSON
+        # object with a specific schema (narrative_seed_bundle
         # rendered `output_schema_block` as a JSON snippet), emit a
         # matching JSON object so `_parse_bundle_response` succeeds without
         # falling back to per-section. Detects the schema by looking for

@@ -77,6 +77,10 @@ def news2_inputs_complete(vs: dict) -> bool:
 
 
 def compute_news2(vs: dict) -> int:
+    """Compute the NEWS2 early warning score (National Early Warning Score 2) from a set of vital
+    signs by summing the points of each band of the published scale; the band tables are in
+    nursing_scores.yaml. Returns the total score.
+    """
     cfg = _scores()["news2"]
     total = 0
     total += _band_points(vs.get("respiratory_rate"), cfg["respiratory_rate"])
@@ -97,6 +101,10 @@ def news2_urgent_response_threshold() -> int:
 
 
 def compute_gcs(consciousness_level: str, perfusion_status: float, rng: np.random.Generator) -> int:
+    """Compute the Glasgow Coma Scale total (3 to 15) from the AVPU level of consciousness with a
+    small downward nudge for poor perfusion. An Alert patient is always 15; other bands get a
+    random jitter of one point.
+    """
     cfg = _scores()["gcs"]
     base = int(cfg["avpu_base"].get(consciousness_level, 15))
     # Poor perfusion (shock/encephalopathy) nudges GCS down slightly, deterministic + small noise.
@@ -126,6 +134,10 @@ def _barthel_to_subscale(barthel: int) -> int:
 
 
 def compute_braden(adl: dict, consciousness_level: str, volume_status: float, rng: np.random.Generator) -> dict:
+    """Compute the Braden score of pressure-injury risk (sum of six subscales, lower is higher risk)
+    from the activities-of-daily-living (Barthel) score, the level of consciousness and the volume
+    status. Returns the subscales and the total.
+    """
     barthel = adl.get("barthel_score", BARTHEL_DEFAULT) if adl else BARTHEL_DEFAULT
     activity = _barthel_to_subscale(barthel)
     mobility = _barthel_to_subscale(barthel)
@@ -216,7 +228,7 @@ def compute_morse_fall_risk(
     cfg = _scores()["morse"]
     barthel = adl.get("barthel_score", BARTHEL_DEFAULT) if adl else BARTHEL_DEFAULT
     items = {
-        # ``fell_recently`` comes from the stay (Issue #2692); without it the
+        # ``fell_recently`` comes from the stay (Issue #2692, a fall during the stay); without it the
         # age proxy applies.
         "morse_history": cfg["history_of_falling"]
         if (fell_recently if fell_recently is not None else age >= MORSE_HISTORY_AGE_THRESHOLD)

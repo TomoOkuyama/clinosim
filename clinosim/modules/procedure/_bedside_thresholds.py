@@ -1,4 +1,8 @@
-"""Bedside / routine inpatient procedure thresholds (Issue #637).
+"""Constants of the bedside and routine inpatient procedures: the severity scaling of each rule's base
+probability, the timing distribution after admission and the duration bounds. They set when and how
+long bedside procedures occur in generated stays.
+
+Bedside / routine inpatient procedure thresholds (Issue #637).
 
 ``generate_bedside_procedures`` in ``clinosim/modules/procedure/engine.py``
 fires each rule-matched procedure with a base probability that is scaled

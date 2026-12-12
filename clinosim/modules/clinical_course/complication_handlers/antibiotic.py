@@ -1,4 +1,8 @@
-"""The empirical antibiotic of an infectious complication at its onset (Issue #3543; a handler, Issue #4182)."""
+"""Orders the empirical antibiotic of an infectious complication at its onset. It adds the antibiotic
+order to the generated stay.
+
+Background: Issue #3543; Issue #4182.
+"""
 
 from __future__ import annotations
 

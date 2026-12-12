@@ -1,4 +1,8 @@
-"""The trigger of an as-needed short-acting bronchodilator (Issue #4048).
+"""Decides the trigger of an as-needed short-acting bronchodilator: it is given on demand, not on a
+fixed clock, when a vitals round shows respiratory distress. The thresholds are a modelling
+convention in prn_bronchodilator_trigger.yaml. It draws nothing and sets when such doses are given.
+
+The trigger of an as-needed short-acting bronchodilator (Issue #4048).
 
 A PRN order of a ``bronchodilator.saba`` drug is given on demand, not on a
 fixed clock (the way ``mar_schedule.prn_category`` classes the triggers of

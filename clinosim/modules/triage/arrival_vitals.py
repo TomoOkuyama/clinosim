@@ -1,4 +1,9 @@
-"""The vital-sign set an ED triage nurse records on arrival (Issue #4003).
+"""Records the vital-sign set that an emergency department triage nurse takes on arrival. It is called
+by the triage enricher (a stay admitted through the ED) and by the ED simulator (an ED-only visit);
+the pain model and the capture offset are in _triage_thresholds. It sets the arrival vital signs of
+ED patients.
+
+The vital-sign set an ED triage nurse records on arrival (Issue #4003).
 
 ``ed_arrival_vitals`` is called by the triage enricher (a stay admitted through
 the ED) and by the ED simulator (an ED-only visit); the ED rules belong to

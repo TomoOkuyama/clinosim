@@ -1,4 +1,9 @@
-"""The daily MAR of the inpatient orders (Issue #4206).
+"""Generates the daily medication administration record (MAR) of the inpatient orders: the scheduled
+slots of each order's frequency, the first dose given off the schedule and the drug-safety hold
+checks. The renal dose of an antibiotic is decided when the order is placed, so the MAR only charts
+it. It writes the MedicationAdministration records of the generated output.
+
+The daily MAR of the inpatient orders (Issue #4206).
 
 ``generate_mar`` gives the MedicationAdministration records of one hospital
 day for the placed medication orders: the scheduled slots of each order's
@@ -123,7 +128,7 @@ def generate_mar(
 
     mars: list[MedicationAdministration] = []
 
-    # Session-98 F4/F5 fix: DISCONTINUE orders describe a treatment
+    # DISCONTINUE orders describe a treatment
     # STOP event, not an administration. `daily_loop._apply_treatment_modifier`
     # emits them as `Order(order_type=MEDICATION, display_name="DISCONTINUE: X",
     # status=PLACED)` for downstream visibility, but rendering them as
@@ -131,8 +136,7 @@ def generate_mar(
     # neither dose nor rate (dosage.text = "SC", dose.value absent) — 1,005
     # such MAs on a US p=10000 seed=300 run (Ampicillin/Sulbactam 544,
     # Piperacillin/Tazobactam 324, Ceftriaxone 103; all reported as F4
-    # empty-dose AND F5 IV-drug-with-SC-route defects in the session-98
-    # extended verify). The FHIR way to represent a stop is
+    # empty-dose AND IV-drug-with-SC-route defects). The FHIR way to represent a stop is
     # `MedicationRequest.status="stopped"` on the parent Rx, NOT a MAR.
     # Filter here so the downstream MAR builder never sees these orders.
     count(

@@ -1,4 +1,9 @@
-"""Weight-based doses for children (Issue #2857, #2977, #3004).
+"""Weight-based doses for children: protocols write adult fixed strengths, fluid boluses and
+maintenance rates, and for a patient below the pediatric age cut-off a listed drug is re-dosed from
+the weight (and not given below its minimum age) and a listed fluid bolus becomes a per-kilogram
+volume capped at the adult volume. It sets the doses of children's orders.
+
+Weight-based doses for children (Issue #2857, #2977, #3004).
 
 Protocols write adult fixed strengths ("Acetaminophen 500mg"), fixed fluid
 boluses ("IV normal saline 1000mL") and adult maintenance rates ("NS 80-125

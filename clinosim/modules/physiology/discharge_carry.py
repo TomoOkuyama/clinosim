@@ -1,4 +1,9 @@
-"""The discharge state carried into later encounters (Issue #4544).
+"""Carries the discharge state into later encounters: a stay ends with acute offsets on the axes that
+have a chronic baseline (renal function, anemia, sodium), for example a creatinine still above the
+home value, and the person's next encounter starts from the chronic baseline plus that offset,
+decayed over the days since discharge. It sets the lab values of later encounters.
+
+The discharge state carried into later encounters (Issue #4544).
 
 A stay ends with acute offsets on the axes with a chronic baseline
 (``CHRONIC_BASELINE_AXES``: renal function, anemia, sodium): a creatinine

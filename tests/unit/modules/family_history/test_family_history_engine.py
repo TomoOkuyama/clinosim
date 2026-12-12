@@ -1,3 +1,5 @@
+"""Tests the family-history engine: parents present, deterministic, sex-specific conditions, heritability."""
+
 import numpy as np
 import pytest
 

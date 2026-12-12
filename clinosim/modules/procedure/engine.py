@@ -299,8 +299,7 @@ def simulate_surgery(
 # ============================================================
 # SNOMED CT category / outcome sentinels, complication map, and the
 # per-procedure_type metadata table all live in
-# `clinosim/codes/data/procedure-snomed-metadata.yaml` (hardcoded-review
-# Phase A9). The module-level aliases below preserve the historical
+# `clinosim/codes/data/procedure-snomed-metadata.yaml`. The module-level aliases below preserve the historical
 # Python names so every call site (`simulate_surgery`,
 # `generate_bedside_procedures`, `_map_complications`, `_derive_outcome`)
 # stays unchanged.
@@ -350,6 +349,10 @@ _COMPLICATION_SCT: dict[str, str] = _complication_sct_from_yaml()
 # the structural FHIR fields.
 @dataclass(frozen=True)
 class ProcedureMeta:
+    """Coding metadata of a procedure type: the SNOMED CT category code and, when it applies, the
+    body-site code.
+    """
+
     category_code: str  # SNOMED category
     body_site_code: str = ""  # SNOMED body site (empty if n/a)
 

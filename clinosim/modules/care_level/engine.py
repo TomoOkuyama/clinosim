@@ -1,4 +1,8 @@
-"""JP 要介護度 (long-term-care need level) assignment (AD-55 Base). Pure + seeded."""
+"""Assigns the Japanese long-term-care need level (youkaigo-do) to a person, with a seeded random
+draw. It sets the care level on Japanese patient records.
+
+Background: AD-55.
+"""
 
 from __future__ import annotations
 
@@ -54,6 +58,9 @@ class _CareLevelConfig(BaseModel):
 
 @lru_cache(maxsize=1)
 def load_reference() -> dict:
+    """Load the care-level reference data (the Japanese long-term-care level distributions) and
+    validate it against the typed model.
+    """
     data = load_data_yaml(_REF_DIR / "care_level.yaml") or {}
     _CareLevelConfig.model_validate(data)
     return data

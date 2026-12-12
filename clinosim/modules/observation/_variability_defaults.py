@@ -1,7 +1,11 @@
-"""Lab-observation variability defaults + qualitative-result distributions
+"""Defaults for lab variability and qualitative results: the fallback coefficients of variation used
+when an analyte has no entry of its own, and the distributions of qualitative results. They set the
+spread of lab values in the generated output.
+
+Lab-observation variability defaults + qualitative-result distributions
 (Issue #637 observation hotspot).
 
-Two families of previously-inline scalars in
+Two families of scalars in
 ``clinosim/modules/observation/engine.py`` are lifted here so they follow
 policy §5 (constants must be named, docstring-annotated with purpose /
 unit / source, and located in the right place):

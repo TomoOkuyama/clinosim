@@ -1,4 +1,8 @@
-"""LocalizedTable — the base class of display and translation tables
+"""Base class of the display and translation tables: a table is one section of a locale YAML mapping a
+key to its text per language. It finds the entry of a key, picks the requested language and falls
+back to English, which sets the language of labels in the generated output.
+
+LocalizedTable — the base class of display and translation tables
 (code-mapping spec §2.3, Issue #2471).
 
 A table is one section of a ``locale/shared`` YAML: ``{key: {lang: text}}``.

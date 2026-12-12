@@ -1,4 +1,8 @@
-"""The complication action handler registry of ``clinical_course`` (Issue #4183, AD-72).
+"""Registry of the handlers that act on a triggered complication of an inpatient day (antibiotic,
+treatment and stop orders, airway, ICU transfer and so on), run in a fixed order. It decides which
+orders and events a complication adds to the generated stay.
+
+The complication action handler registry of ``clinical_course`` (Issue #4183, AD-72).
 
 For every complication triggered on an inpatient day, the day loop
 (``simulator/daily_loop.py::_apply_complications``) applies the state impact, the sustained

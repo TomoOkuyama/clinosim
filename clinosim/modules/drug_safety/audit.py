@@ -1,4 +1,8 @@
-"""AD-60 audit plug-in for drug_safety (minimal MVP).
+"""Audit function that walks generated cohorts after the fact for contraindicated drug pairs that the
+drug-safety gate should have blocked, which catches a new prescribing path that skips the gate. It
+is a plain function called directly and does not change generated data.
+
+AD-60 audit plug-in for drug_safety (minimal MVP).
 
 Provides a stand-alone ``audit_drug_safety(patients)`` free function that
 post-hoc walks generated cohorts for contraindicated drug pairs that
@@ -22,6 +26,10 @@ from clinosim.modules.drug_safety.engine import check_pair
 
 @dataclass
 class AuditFinding:
+    """One contraindicated drug pair found on a patient by the audit: patient id, description and the
+    severity of the safety verdict.
+    """
+
     patient_id: str
     description: str
     severity: str  # matches SafetyVerdict.severity

@@ -1,4 +1,8 @@
-"""Imaging exam display names, used by FHIR and narrative (Issues #2268, #3399).
+"""Gives the display name of an imaging exam in the output language, mapping the English LOINC long
+name or LOINC code of a procedure to the registry display and then falling back to the imaging-exam
+table. It sets exam names in the FHIR and narrative output.
+
+Imaging exam display names, used by FHIR and narrative (Issues #2268, #3399).
 
 A structured imaging order stores the English LOINC long name of its procedure
 as its display name, so the exam display first maps an English LOINC long name

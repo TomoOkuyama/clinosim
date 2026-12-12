@@ -1,3 +1,5 @@
+"""Tests the antibiotic-to-LOINC lookup: coverage, LOINC format, known keys and two specific codes."""
+
 import re
 
 import pytest

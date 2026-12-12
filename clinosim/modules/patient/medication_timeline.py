@@ -1,4 +1,9 @@
-"""The home medications in effect on a given day (Issue #3199).
+"""Keeps the timeline of a person's home medications so the list in effect on any given day can be
+read: the simulation changes the list at encounters (discharge prescription, statin titration) and
+at year boundaries, and the forward loop notes the list after each encounter. The health-checkup
+enricher reads it. It sets the home medication list recorded on generated encounters.
+
+The home medications in effect on a given day (Issue #3199).
 
 The simulation changes a patient's home medications at encounters (a
 discharge prescription, a statin titration or add-on at a monitoring

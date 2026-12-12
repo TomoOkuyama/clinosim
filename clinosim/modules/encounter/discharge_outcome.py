@@ -1,4 +1,9 @@
-"""Discharge outcome of a finished inpatient stay (Issue #3150).
+"""Derives the discharge outcome of a finished inpatient stay (improved, unchanged, worsened, death
+from the condition and so on), as the Japanese DPC discharge outcome records it. It is a fact of
+the clinical course, not the destination, and is derived from the discharge record by ordered
+rules. It sets the discharge outcome of generated stays.
+
+Discharge outcome of a finished inpatient stay (Issue #3150).
 
 The DPC 退院時転帰 a Japanese hospital records: improved, unchanged,
 worsened, death from the condition, ... — a fact of the clinical course, not
