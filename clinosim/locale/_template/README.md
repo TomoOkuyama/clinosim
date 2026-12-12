@@ -27,3 +27,7 @@ full walk-through.
 The scaffold intentionally is NOT a supported country (`_`-prefixed
 directories are never countries, and `_country_dir` rejects them). Running `clinosim simulate --country _template` will
 fail. This prevents accidental "runs with placeholder data" errors.
+
+## How to read these files
+
+Each template file starts with the same plain-language header as a real locale file (what it is, what it affects, who reads it, how to edit it, units, source, terms), written for a person adding a country. A value `__TODO__` (or `__TODO_<name>__`) is a placeholder that must be replaced with real data from an authoritative source before the file is used; the loaders reject or mis-handle a file that still contains one. The structure and key names are those of `locale/us/` and `locale/jp/`: read the matching file there for a complete worked example.

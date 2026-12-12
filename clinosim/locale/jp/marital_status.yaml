@@ -1,3 +1,15 @@
+# What it is: The marital-status mix of Japanese adults by sex and age band (single, married,
+#   widowed, divorced) and who is named as the emergency contact.
+# Affects: The marital status and emergency contact of generated Japanese adults.
+# Read by: clinosim/locale/loader.py (via seeding), used by clinosim/modules/population/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Rows hold population counts that
+#   are normalised at load; the codes are HL7 v3 MaritalStatus (S, M, W, D).
+# Units: Counts or relative weights of people (only ratios matter); adult_age_min in years.
+# Source: Statistics Bureau of Japan, 2020 Census, basic complete tabulation table 4-1 (e-Stat), as
+#   quoted in the notes.
+# Terms: HL7 v3 MaritalStatus codes: S = never married, M = married, W = widowed, D = divorced. 配偶関係
+#   = marital relationship. See docs/reference/glossary.md.
+
 # 配偶関係 (性・年齢階級別) と、それに条件付けた成人の緊急連絡先の続柄 (Issue #3189)。
 #
 # 配偶関係は `adult_age_min` 以上で初めて activate されたときに、性・年齢階級の

@@ -1,5 +1,17 @@
-# Procedure code mapping — Internal name → CPT code (US)
-# Source: CPT (AMA)
+# What it is: A table that turns the simulator's procedure names into CPT codes, the US procedure
+#   billing codes.
+# Affects: The procedure code on generated US surgery and procedure records.
+# Read by: clinosim/modules/disease/protocol_blocks.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal procedure name,
+#   value = CPT code in quotes.
+# Units: n/a (no numeric values).
+# Source: CPT (American Medical Association), as stated in the first lines below.
+# Terms: CPT = Current Procedural Terminology. ORIF = open reduction and internal fixation. See
+#   docs/reference/glossary.md.
+#
+# Notes:
+#   Procedure code mapping — Internal name → CPT code (US)
+#   Source: CPT (AMA)
 
 metadata:
   kind: country-mapping

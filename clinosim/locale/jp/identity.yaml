@@ -1,10 +1,29 @@
-# Resident identifier & insurance numbering — Japan (AD-54)
+# What it is: Settings for how people in Japan are identified and insured: the 12-digit My Number,
+#   the health-insurance cards (employee, national, late-elderly), the main insurers, and how many
+#   people hold a My Number card.
+# Affects: The insurance coverage, insurer numbers and identifiers on generated Japanese patients
+#   and their households.
+# Read by: clinosim/modules/identity/ (provider "jp"), through clinosim/locale/loader.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Insurer numbers are synthetic
+#   but keep a valid check digit. Items marked TODO verify are provisional and wait for an
+#   authoritative source.
+# Units: Rates and probabilities are fractions (0.0 to 1.0) by age band (years) or occupation.
+#   Insurer numbers and IDs are text.
+# Source: Card holding rates: Ministry of Internal Affairs and Communications and Digital Agency,
+#   2025; insurance split: MHLW insurance statistics; some values are provisional (marked TODO
+#   verify in the file).
+# Terms: My Number (マイナンバー / 個人番号) = the 12-digit national ID. 被用者保険 = employee health insurance; 国保
+#   = national health insurance; 後期高齢者医療 = late-elderly (75+) insurance. 保険者番号 = insurer number.
+#   Payer = the insurer. See docs/reference/glossary.md.
 #
-# Sources:
+# Notes:
+#   Resident identifier & insurance numbering — Japan
+#
+#   Sources:
 #   - マイナンバーカード保有率 (age-banded): 総務省 / デジタル庁 2025
 #     (0-14 ~0.70, 15-49 ~0.77, 50s ~0.82, 60s ~0.90, 70s ~0.91 peak, 80+ ~0.72)
 #   - マイナ保険証 登録率: lower, same age shape, peak 60-70s (厚労省 2025)
-# Values marked `# TODO: verify` are provisional pending authoritative sourcing.
+#   Values marked `# TODO: verify` are provisional pending authoritative sourcing.
 
 # Generate the 12-digit 個人番号 (national_id). Held in CIF only; never emitted to
 # clinical output (privacy chokepoint). Set false to skip generation entirely.
@@ -13,7 +32,7 @@ generate_national_id: true
 # Representative payers (kept small for realism without thousands of insurers).
 # Each has an explicit 保険者番号 (valid 検証番号 / check digit) + name. The provider
 # picks one per household; the FHIR adapter resolves number → name for the payor
-# Organization (display text resolved at output time per AD-30).
+# Organization (display text resolved at output time).
 # 8 digits = 被用者保険 (法別2+都道府県2+保険者別3+検証1) / 後期高齢; 6 digits = 国保.
 # TODO: verify representative numbers against official 保険者番号 registries.
 payers:

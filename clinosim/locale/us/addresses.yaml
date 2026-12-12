@@ -1,5 +1,18 @@
-# US address data — Massachusetts area (northeastern US)
-# Source: US Census Bureau, USPS ZIP code database
+# What it is: US addresses for simulated people: cities in Massachusetts with their ZIP codes and a
+#   sampling weight, plus street names, apartment settings and phone-number patterns.
+# Affects: The address, ZIP code and phone number of every generated US patient.
+# Read by: clinosim/locale/loaders/demographics.py and clinosim/locale/patterns.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. A higher weight means more
+#   people live in that city. ZIP codes are written as text with the leading zero.
+# Units: weight: relative share (only the ratios matter). apartment_probability: probability per
+#   address (0.0 to 1.0).
+# Source: US Census Bureau and USPS ZIP code database (as stated in the first line below); the
+#   weights are modelling choices of this simulator.
+# Terms: ZIP = US postal code. MA = Massachusetts. See docs/reference/glossary.md.
+#
+# Notes:
+#   US address data — Massachusetts area (northeastern US)
+#   Source: US Census Bureau, USPS ZIP code database
 
 state: "MA"
 country: "US"

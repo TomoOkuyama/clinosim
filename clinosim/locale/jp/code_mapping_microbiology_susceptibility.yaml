@@ -1,3 +1,17 @@
+# What it is: A table that gives the JLAC10 analyte code of a drug-susceptibility test (does an
+#   antibiotic kill the bacteria?) for each antibiotic. All use the same code.
+# Affects: The test code on generated Japanese susceptibility results.
+# Read by: clinosim/modules/output/fhir_r4/labs/microbiology.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The key is the LOINC
+#   susceptibility test code already stored on the result. JLAC10 has one generic code for all drug
+#   susceptibility tests (6C010); the antibiotic is stated separately in the FHIR output.
+# Units: n/a (no numeric values).
+# Source: JLAC10 master list v137 (2026-06) of the Japanese Society of Laboratory Medicine, as
+#   quoted in the notes.
+# Terms: Susceptibility = whether bacteria are killed by a given antibiotic. LOINC = an
+#   international lab code system. JLAC10 = Japanese lab code system. See
+#   docs/reference/glossary.md.
+
 # antibiotic_loinc (the LOINC "<drug> [Susceptibility]" test code already stored on
 # SusceptibilityResult) → JLAC10 analyte code (分析物コード) mapping for drug
 # susceptibility tests.
@@ -6,7 +20,7 @@
 #   日本臨床検査医学会 (JSLM) 検査項目コード委員会
 #   "JLAC10コード表_臨床検査" v137 (2026-06): https://www.jslm.org/committees/code/
 #   (137jlac10_1.xlsx, sheet「分析物コード」)
-# Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code (AD-57).
+# Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code.
 #
 # NOTE: unlike code_mapping_lab.yaml, all ten antibiotics share the same code.
 # JLAC10 category 6C (微生物学的検査/薬剤感受性検査) has a single generic analyte
@@ -32,7 +46,7 @@ metadata:
 "18879-7": "6C010"
 "18906-8": "6C010"
 "18928-2": "6C010"
-# session 58 Issue #264: 18943-3 / 18949-0 / 18991-2 / 18996-1 retired from
+# Issue #264: the LOINC codes 18943-3 / 18949-0 / 18991-2 / 18996-1 retired from
 # LOINC. Substitutes are the corresponding real active LOINCs (verified
 # against LOINC 2.82). Keys must stay in sync with
 # `modules/observation/reference_data/microbiology.yaml`.

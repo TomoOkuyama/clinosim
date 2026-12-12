@@ -1,11 +1,28 @@
-# US resident insurance / Coverage config (Issue #1107, session 103).
+# What it is: Settings for how people in the US are insured: the main payers (Medicare, Medicaid,
+#   private plans), the age at which Medicare starts, how payers are sampled, coverage labels and
+#   co-payment rates.
+# Affects: The insurance coverage, payer organisations and co-payments on generated US patients.
+# Read by: clinosim/modules/identity/ (provider "us"), through clinosim/locale/loader.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Companion to
+#   locale/jp/identity.yaml with the same shape.
+# Units: Rates and probabilities are fractions (0.0 to 1.0); ages in years; co-payment percentages
+#   as stated in the copay block.
+# Source: Kaiser Family Foundation 2023 and CMS enrollment data for the payer mix, and the payer
+#   roster sources listed in the comments.
+# Terms: Payer = the insurer. Medicare = US public insurance for people 65 and over; Medicaid = US
+#   public insurance for low income. Coverage = a FHIR record of insurance. Copay = the part of a
+#   bill the patient pays. CMS = Centers for Medicare and Medicaid Services. See
+#   docs/reference/glossary.md.
 #
-# Companion to jp/identity.yaml — same shape, populated with US-specific
-# payors + US-Core Coverage profile URL. Consumed by the identity module
-# (assign.py) via load_identity_config("US"), and by the FHIR adapter's
-# _build_coverage_resources for Coverage + payor Organization emit.
+# Notes:
+#   US resident insurance / Coverage config (Issue #1107).
 #
-# Semantic differences from JP:
+#   Companion to jp/identity.yaml — same shape, populated with US-specific
+#   payors + US-Core Coverage profile URL. Consumed by the identity module
+#   (assign.py) via load_identity_config("US"), and by the FHIR adapter's
+#   _build_coverage_resources for Coverage + payor Organization emit.
+#
+#   Semantic differences from JP:
 #   - No fiscal-year re-aging (US benefit plans typically run calendar
 #     year; Medicare Part A/B eligibility is birthday-driven and rides
 #     over calendar years unchanged).
@@ -14,12 +31,12 @@
 #   - Age gate: 65 → Medicare auto-enrollment (CMS).
 #   - CHIP as a distinct age-conditional payor for <18 Medicaid variant.
 #
-# Sources for the payor roster:
+#   Sources for the payor roster:
 #   - Kaiser Family Foundation 2023 Health Coverage of Children + Adults
 #   - CMS.gov: Medicare, Medicaid, and CHIP program overviews
 #   - VA / TRICARE / Marketplace: HHS enrollment fact sheets
-# Representative payor IDs are synthetic (not real CMS Provider IDs) so
-# this file never carries actual identifiable federal-payor identifiers.
+#   Representative payor IDs are synthetic (not real CMS Provider IDs) so
+#   this file never carries actual identifiable federal-payor identifiers.
 
 # US uses calendar year for benefit periods.
 fiscal_year:

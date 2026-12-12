@@ -1,3 +1,15 @@
+# What it is: The marital-status mix of US adults by sex and age band (single, married, widowed,
+#   divorced) and who is named as the emergency contact.
+# Affects: The marital status and emergency contact of generated US adults.
+# Read by: clinosim/locale/loader.py (via seeding), used by clinosim/modules/population/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Rows hold population counts that
+#   are normalised at load; the codes are HL7 v3 MaritalStatus (S, M, W, D).
+# Units: Counts or relative weights of people (only ratios matter); adult_age_min in years.
+# Source: US Census Bureau, American Community Survey 2023 1-year estimates, table B12002, as quoted
+#   in the notes.
+# Terms: HL7 v3 MaritalStatus codes: S = never married, M = married, W = widowed, D = divorced. See
+#   docs/reference/glossary.md.
+
 # Marital status by sex and age (US) and the adult emergency-contact
 # relationship conditional on it (Issue #3189).
 #

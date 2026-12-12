@@ -1,15 +1,33 @@
-# Name pool template.
+# What it is: A template for the name lists of a new country: family names and given names for each
+#   sex, with a weight that follows how common each name is, and an optional phonetic reading.
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it sets the names of generated
+#   people.
+# Read by: clinosim/locale/loaders/ (the loader named in the matching locale/us file) once the file
+#   has been copied to locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md. Weights are relative and need not add up to 1; the engine normalises
+#   them. Do not invent names: use national statistics.
+# Units: weight is a relative frequency (only ratios matter).
+# Source: Placeholder; the real file takes its data from the national statistics office or civil
+#   registry (as noted below).
+# Terms: Given name = first name. Reading = phonetic or romanised form for scripts that need it. See
+#   docs/reference/glossary.md.
 #
-# Structure:
+# Notes:
+#   Name pool template.
+#
+#   Structure:
 #   family_names:      list of {name, weight}
 #   given_names_male:  list of {name, weight}
 #   given_names_female: list of {name, weight}
 #
-# Weights are sampled proportionally. They don't have to sum to 1;
-# clinosim normalizes internally (`normalize_probabilities`).
+#   Weights are sampled proportionally. They don't have to sum to 1;
+#   clinosim normalizes internally (`normalize_probabilities`).
 #
-# Sources: national statistics office / civil registry / open datasets.
-# DO NOT fabricate — cite the source in a top-level comment when authoring.
+#   Sources: national statistics office / civil registry / open datasets.
+#   DO NOT fabricate — cite the source in a top-level comment when authoring.
 
 family_names:
   - {name: "__TODO_family_1__", weight: 100}

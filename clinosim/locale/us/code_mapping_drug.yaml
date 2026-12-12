@@ -1,6 +1,19 @@
-# Drug code mapping — RxNorm (US)
-# Internal name → RxNorm CUI
-# Source: NLM RxNorm
+# What it is: A table that turns the simulator's drug names into RxNorm codes, the US standard for
+#   drug names.
+# Affects: The drug code on every generated US medication order, administration and prescription.
+# Read by: clinosim/locale/loaders/demographics.py, used by
+#   clinosim/modules/output/fhir_r4/medications/medications.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal drug name, value
+#   = RxNorm concept code (CUI) in quotes. Take codes only from RxNorm; never invent one.
+# Units: n/a (no numeric values).
+# Source: NLM RxNorm (as stated in the first lines below).
+# Terms: RxNorm = the US National Library of Medicine drug vocabulary. CUI = concept unique
+#   identifier. See docs/reference/glossary.md.
+#
+# Notes:
+#   Drug code mapping — RxNorm (US)
+#   Internal name → RxNorm CUI
+#   Source: NLM RxNorm
 
 # Antibiotics
 metadata:
@@ -74,7 +87,7 @@ Levothyroxine: "10582"
 Tamsulosin: "77492"
 
 # C2 / Issue #1088: top-frequency drugs emitting as text-only in US MA on
-# the session-100 p=10k cohort (7,062/64,317, 10.98 %). Every RxCUI here
+# a generated 10,000-patient US cohort (7,062/64,317, 10.98 %). Every RxCUI here
 # was verified via NLM RxNav /REST/rxcui/<cui>/property.json?propName=RxNorm%20Name.
 # Keys match the exact sim string (Order.display_name); aliases like
 # "NS" / "KCl" / "5-FU" are the canonical sim names — one entry per CUI
@@ -152,7 +165,7 @@ Temozolomide: "37776"
 BCG: "221050"                    # BCG Vaccine RxCUI — intravesical bladder immunotherapy uses the same organism
 
 # === Issue #1994: raise MedicationRequest RxNorm coverage from 98.98 % to 100 % ===
-# Session-aggregate-QA on the US s=342 p=10000 cohort found 4,719 of
+# A cohort-wide quality check of a generated 10,000-patient US cohort found 4,719 of
 # 462,333 MR (1.02 %) emitting without an RxNorm coding. Buckets:
 #   * route/formulation prefixes ("IV normal saline …", "Nebulized …")
 #     that the resolver's prefix+suffix match could not resolve against

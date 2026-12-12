@@ -1,3 +1,17 @@
+# What it is: How likely it is that a Japanese adult has a first-degree relative (parent, sibling or
+#   child) with a given condition, by age band and sex.
+# Affects: The family-history entries of generated Japanese patients.
+# Read by: clinosim/modules/family_history/engine.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are ICD-10 codes; under
+#   each, age bands (40-59, 60-120) and sex hold a probability.
+# Units: Probabilities (0.0 to 1.0) that a person has an affected relative; age bands in years.
+# Source: Approximate Japanese adult epidemiology, refined by internal audit (as stated in the
+#   notes); a modelling choice of this simulator.
+# Terms: First-degree relative = parent, sibling or child. CAD = coronary artery disease. ICD-10
+#   codes: E11 diabetes, I10 hypertension, I25 ischaemic heart disease, I63 cerebral infarction, E78
+#   dyslipidaemia, C50 breast, C18 colon, C34 lung, C61 prostate cancer. See
+#   docs/reference/glossary.md.
+
 # Base lifetime prevalence in a first-degree relative, by age band and sex.
 # Approximate JP adult epidemiology (lower CAD/breast/prostate, higher stroke);
 # rates, not codes; audit-refined.

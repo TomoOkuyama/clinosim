@@ -1,3 +1,18 @@
+# What it is: The default country profile that every country inherits: language, time zone, which
+#   code system is used for each kind of data, FHIR profiles, optional features, display formats and
+#   which algorithm each calculation uses.
+# Affects: Every country's output unless that country overrides the value in its own country.yaml:
+#   codes, formats and the algorithms used (eGFR equation, triage scale, lab coding).
+# Read by: clinosim/country_profile.py (CountryProfile, extra="forbid"); loaded and validated at
+#   start-up.
+# How to edit: Text edit only; keep the YAML structure and quoting. This file declares the full
+#   vocabulary: a country may not add a feature, a code-system kind or an implementation kind that
+#   is not declared here. Country files store only their differences.
+# Units: timezone is an offset from UTC (Z = UTC). Other values are names and flags.
+# Source: Modelling choice of this simulator; the defaults follow the US conventions.
+# Terms: FHIR = the HL7 health-data exchange standard. eGFR = estimated kidney filtration. ESI =
+#   Emergency Severity Index (a triage scale). See docs/reference/glossary.md.
+
 # Country profile defaults (Issue #3140; docs/design-guides/country-profile-spec.md §3).
 #
 # Every country inherits these; clinosim/locale/<cc>/country.yaml stores only

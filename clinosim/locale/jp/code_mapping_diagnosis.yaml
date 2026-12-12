@@ -1,12 +1,29 @@
-# Diagnosis code mapping — Internal chronic/history base code → ICD-10 (Japan)
+# What it is: A table that turns the simulator's internal diagnosis codes into ICD-10 codes as used
+#   in Japan (WHO ICD-10, 2013 edition of the Ministry of Health, Labour and Welfare).
+# Affects: The diagnosis code on every generated Japanese Condition, encounter and claim-related
+#   record.
+# Read by: clinosim/locale/loaders/demographics.py, used by the FHIR output (for example
+#   clinosim/modules/output/fhir_r4/conditions/).
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = internal code, value =
+#   Japanese ICD-10 code in quotes. Any target code must also exist in
+#   clinosim/codes/data/icd-10.yaml so it has a display name.
+# Units: n/a (no numeric values).
+# Source: ICD-10 (WHO), 2013 edition as adopted by the Japanese Ministry of Health, Labour and
+#   Welfare statistical classification (統計分類提要).
+# Terms: ICD-10 = International Classification of Diseases, 10th revision. A "3-character leaf" is a
+#   code such as I10 that has no finer sub-codes. Billable code = a code specific enough to be used
+#   for claims. See docs/reference/glossary.md.
 #
-# AUTHORITATIVE SOURCE: ICD-10 (WHO, 2013年版準拠 — 厚生労働省 統計分類提要).
-# Chronic Condition emit was historically identity at 3-char category level;
-# Issue #1320 (session 111) lifted the identity mappings to billable 4-char
-# leaves (".9 unspecified" or the dominant subtype like K59.0 constipation)
-# so downstream billable analytics keying on WHO ICD-10 4-char precision see
-# the full cohort. WHO 3-char true-leaves (I10, N40, C61, G20, F00, N10, R55,
-# external causes, Z-status codes) are preserved as identity.
+# Notes:
+#   Diagnosis code mapping — Internal chronic/history base code → ICD-10 (Japan)
+#
+#   AUTHORITATIVE SOURCE: ICD-10 (WHO, 2013年版準拠 — 厚生労働省 統計分類提要).
+#   Chronic Condition emit was historically identity at 3-char category level;
+#   Issue #1320 lifted the identity mappings to billable 4-char
+#   leaves (".9 unspecified" or the dominant subtype like K59.0 constipation)
+#   so downstream billable analytics keying on WHO ICD-10 4-char precision see
+#   the full cohort. WHO 3-char true-leaves (I10, N40, C61, G20, F00, N10, R55,
+#   external causes, Z-status codes) are preserved as identity.
 
 # --- Chronic conditions ---
 # Identity (WHO 3-char leaves — no 4-char subclassification, or intentionally
@@ -210,7 +227,7 @@ V89.2XXA: "V89.2"
 K56.9: "K56.7"
 R07.9: "R07.4"
 
-# === HAI conditions (AD-55 Module: hai, PR-B) — fold CM granular to WHO 4-char ===
+# === HAI conditions (hospital-acquired infection module) — fold CM granular to WHO 4-char ===
 T80.211A: "T80.2"
 T83.511A: "T83.5"
 J95.851: "J95.8"

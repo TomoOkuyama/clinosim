@@ -1,3 +1,15 @@
+# What it is: A table that gives, for each vaccine given (by CVX code), the Japanese ICD-10 code for
+#   the reason of an immunisation visit (Z23 to Z27 family).
+# Affects: The reason code of generated Japanese vaccination encounters (the US output keeps Z23).
+# Read by: clinosim/modules/immunization/visits.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Key = CVX vaccine code; the
+#   unspecified entry is the fallback. Codes must exist in clinosim/codes/data/icd-10.yaml.
+# Units: n/a (no numeric values).
+# Source: MHLW basic classification table of ICD-10 (2013 edition) and WHO ICD-10, as stated in
+#   metadata.source.
+# Terms: CVX = the US vaccine code list. Z23-Z27 = ICD-10 "need for immunisation" codes. ICD-10-CM =
+#   the US clinical modification of ICD-10. See docs/reference/glossary.md.
+
 # JP 予防接種受診の理由コード (Issue #3008): 接種したワクチン (CVX) → WHO
 # ICD-10 (厚生労働省 ICD-10 2013年版準拠) の予防接種の必要性コード。
 #

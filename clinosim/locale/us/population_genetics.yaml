@@ -1,3 +1,19 @@
+# What it is: Genetic frequencies of the US population: the share who are RhD positive, ABO gene
+#   frequencies and the shares of drug-metabolism types.
+# Affects: The blood group inheritance of newborns and the drug-metabolism type of generated people.
+# Read by: clinosim/locale/loader.py (load_population_genetics, PopulationGenetics model), used by
+#   clinosim/modules/population/.
+# How to edit: Text edit only; keep the YAML structure and quoting. The keys are fixed by the
+#   PopulationGenetics model; an unknown key stops loading. Fractions should add up to 1.0 within a
+#   group.
+# Units: All numbers are fractions (0.0 to 1.0).
+# Source: Modelling choice of this simulator (RhD positive about 85 % in the US; ABO frequencies
+#   derived from the blood-type distribution of the demographics file by the Hardy-Weinberg
+#   formula).
+# Terms: RhD = the Rhesus D blood-group antigen. ABO = the main blood-group system. Allele = a gene
+#   variant. Hardy-Weinberg = formula linking gene and phenotype frequencies. See
+#   docs/reference/glossary.md.
+
 # Population genetics — United States (Issue #3142).
 # Read by clinosim.locale.loader.load_population_genetics
 # (PopulationGenetics model, extra="forbid"). Moved verbatim from Python

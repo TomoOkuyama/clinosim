@@ -1,14 +1,33 @@
-# Lab reference range template.
+# What it is: A template for the normal (reference) ranges of laboratory tests in a new country,
+#   with optional rows by sex and age.
+# Affects: Nothing in a normal run: this is a scaffold, and the template folder is never used as a
+#   country. After you copy it to locale/<cc>/ and fill it in, it sets the reference ranges and
+#   abnormal flags on generated lab results.
+# Read by: clinosim/locale/loaders/ (the loader named in the matching locale/us file) once the file
+#   has been copied to locale/<cc>/; the template itself is never loaded.
+# How to edit: Text edit only; keep the YAML structure and quoting. Copy to clinosim/locale/<cc>/
+#   and replace every __TODO__ value with data for the country, from authoritative sources. See
+#   docs/add-your-country.md. Where a test has no sex or age dependence use a single row with an
+#   empty sex.
+# Units: low and high are in the unit given on the same row (UCUM strings such as mg/L or /uL);
+#   age_min and age_max in years.
+# Source: Placeholder; the real file takes its ranges from the national clinical society (for
+#   example JCCLS in Japan, Tietz in the US).
+# Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
+#   notation. See docs/reference/glossary.md.
 #
-# Structure:
+# Notes:
+#   Lab reference range template.
+#
+#   Structure:
 #   ranges:
 #     <internal_lab_name>:
 #       - {sex: M|F|"", age_min: 0, age_max: 150, low: X, high: Y, unit: "..."}
 #       - ... more strata
 #
-# When a lab has no sex/age dependency use a single row with sex="".
-# Sources: national clinical society / hospital consensus (JCCLS for JP,
-# Tietz for US, etc.)
+#   When a lab has no sex/age dependency use a single row with sex="".
+#   Sources: national clinical society / hospital consensus (JCCLS for JP,
+#   Tietz for US, etc.)
 
 ranges:
   CRP:

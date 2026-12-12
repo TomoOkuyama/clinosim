@@ -57,3 +57,14 @@ US ファイルを明示的に追加する。
 
 データが US と JP で同一なら、代わりに `clinosim/locale/shared/` に
 追加し、両 locale が自動的に拾うようにする。
+
+## これらのファイルの読み方
+
+ここにある各 YAML は、平易なヘッダ (内容・影響する出力・読み込み元・編集方法・単位・出典・用語) で始まる。複数ファイルで繰り返される構造:
+
+- コードマッピング (`code_mapping_*.yaml`): `metadata:` ブロック (`kind: country-mapping`) の後に `<内部名またはコード>: "<米国のコード>"` が並ぶ。載っていない名前はそのまま出力される。変換先のコードは、表示名を持たせるため `clinosim/codes/data/` の対応ファイルにも登録する。
+- 年齢帯テーブル (`code_status_rates.yaml`, `family_history_prevalence.yaml`, `ckd_under60_prevalence.yaml`): `"50-69"` のようなキーは歳の範囲 (両端を含む)。重みの行は相対値で比だけが意味を持ち、確率の行は 0.0〜1.0。
+- 受診時間テーブル (`ambulatory_visit_length.yaml`): `min`・`mode`・`max` は三角分布の分数 (`mode` 付近が最も出やすい)。
+- 人口テーブル (`demographics.yaml`, `names.yaml`, `addresses.yaml`): 重みが大きいほど出やすい。重みは読み込み時に正規化される。
+
+編集はテキストとしてのみ行う (YAML を読み込んで書き戻すとコメントが失われる)。`jp/` ディレクトリは同じファイル名・構造で、日本の値が入っている。

@@ -1,3 +1,18 @@
+# What it is: The days on which US clinics are closed (Sundays and federal holidays), with the list
+#   of federal holidays per year.
+# Affects: The dates of generated scheduled outpatient visits; they are never placed on a closed day
+#   (emergency visits are not affected).
+# Read by: clinosim/locale/clinic_calendar.py and clinosim/locale/loaders/fhir_identity.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Add a new year by adding a list
+#   of "MM-DD" federal holidays (observed dates). A year not listed closes only on Sundays.
+# Units: closed_weekdays uses Python weekday numbers (Monday = 0, Sunday = 6). Dates are month-day
+#   text.
+# Source: 5 U.S.C. 6103(a) and US Office of Personnel Management federal holiday rules (a Saturday
+#   holiday is observed on the Friday before, a Sunday holiday on the Monday after; Juneteenth from
+#   2021).
+# Terms: Federal holiday = a US national public holiday. ED = emergency department. See
+#   docs/reference/glossary.md.
+
 # Clinic calendar — United States (Issue #3018).
 #
 # Scheduled outpatient visits (chronic follow-up, screening, vaccination,

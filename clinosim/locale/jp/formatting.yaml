@@ -1,4 +1,15 @@
-# Japan formatting rules
+# What it is: How dates, times, names and measurement units are written for Japan (yyyy/MM/dd,
+#   24-hour clock, family name first, Celsius, kg, cm, mmHg).
+# Affects: The formatting of dates, times, names and units in generated Japanese text.
+# Read by: clinosim/locale/_io.py and clinosim/locale/loaders/demographics.py (load_formatting).
+# How to edit: Text edit only; keep the YAML structure and quoting. Date patterns use the Java-style
+#   letters shown in the examples beside each value.
+# Units: No quantities; the unit settings name the unit used (C, kg, cm, mmHg).
+# Source: Modelling choice of this simulator following Japanese conventions.
+# Terms: Locale = a country plus its language and conventions. See docs/reference/glossary.md.
+#
+# Notes:
+#   Japan formatting rules
 
 date_format: "yyyy/MM/dd"          # 2024/06/15
 time_format: "24h"                  # 14:30

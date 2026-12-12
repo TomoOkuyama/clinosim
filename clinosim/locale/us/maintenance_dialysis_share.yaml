@@ -1,3 +1,16 @@
+# What it is: The share of patients with kidney failure at stage G5 who are on regular dialysis, for
+#   the US (0.62).
+# Affects: How many generated stage-G5 kidney patients are marked as being on maintenance dialysis,
+#   and so their dialysis visits.
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/modules/patient/dialysis_marker.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. One number between 0 and 1.
+# Units: A fraction of patients (0.0 to 1.0).
+# Source: USRDS 2018 Annual Data Report Vol 1 and Vol 2 and the US Census Bureau Vintage 2016
+#   population estimate, as derived in the notes.
+# Terms: CKD G5 = kidney failure (filtration under 15). Dialysis = machine filtering of the blood.
+#   ESRD = end-stage renal disease. HD = haemodialysis. USRDS = US Renal Data System. See
+#   docs/reference/glossary.md.
+
 # Share of CKD stage G5 patients who are on maintenance dialysis, US.
 #
 # Sources, each read in full text:

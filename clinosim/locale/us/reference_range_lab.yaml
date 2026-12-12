@@ -1,9 +1,24 @@
-# Laboratory reference ranges — United States
-# Primary source: Tietz Clinical Guide to Laboratory Tests, 4th Edition (Wu, 2006)
-# Cross-referenced with: Mayo Clinic Laboratories, Quest Diagnostics reference intervals
-# https://www.mayocliniclabs.com/test-catalog
+# What it is: The normal (reference) ranges of laboratory tests for adults in the US, by sex where
+#   it matters, together with the unit and the text shown, plus treatment target ranges.
+# Affects: The reference-range text and abnormal flags on generated US lab results.
+# Read by: clinosim/locale/loaders/clinical.py, used by
+#   clinosim/modules/output/hospital_course_extractor.py and the FHIR lab output.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each test has one or more rows;
+#   a row may be limited to one sex. The unit must match the unit of the reported result.
+# Units: low and high are in the unit given on the same row (UCUM unit strings such as mg/dL, g/dL,
+#   /uL, %).
+# Source: Tietz Clinical Guide to Laboratory Tests, 4th edition (Wu, 2006), cross-checked against
+#   Mayo Clinic Laboratories and Quest Diagnostics reference intervals.
+# Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
+#   notation. See docs/reference/glossary.md.
 #
-# These are adult reference intervals. Sex-specific ranges noted where applicable.
+# Notes:
+#   Laboratory reference ranges — United States
+#   Primary source: Tietz Clinical Guide to Laboratory Tests, 4th Edition (Wu, 2006)
+#   Cross-referenced with: Mayo Clinic Laboratories, Quest Diagnostics reference intervals
+#   https://www.mayocliniclabs.com/test-catalog
+#
+#   These are adult reference intervals. Sex-specific ranges noted where applicable.
 
 source_url: "https://www.mayocliniclabs.com/test-catalog"
 source_name: "Standard US Reference Intervals (Tietz/Mayo)"

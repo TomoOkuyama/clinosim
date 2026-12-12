@@ -1,3 +1,18 @@
+# What it is: How common chronic kidney disease (CKD) is in US adults under 60, in two age bands
+#   (18-39 and 40-59).
+# Affects: How many generated young and middle-aged US adults start with chronic kidney disease, and
+#   so their kidney stage, medications and visits.
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/modules/population/_ckd_under60.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each band needs age_lo, age_hi
+#   (years) and a prevalence between 0 and 1. Older ages are in demographics.yaml
+#   (chronic_prevalence N18).
+# Units: age_lo and age_hi in years; prevalence is a fraction of people (0.0 to 1.0).
+# Source: USRDS 2018 Annual Data Report Vol 1, Table 1.2 (NHANES 2013-2016), all CKD: 20-39 years
+#   6.3 %, 40-59 years 10.4 %.
+# Terms: CKD = chronic kidney disease. USRDS = US Renal Data System. NHANES = US National Health and
+#   Nutrition Examination Survey. eGFR = estimated kidney filtration; ACR = albumin-to-creatinine
+#   ratio in urine. See docs/reference/glossary.md.
+
 # CKD (N18) baseline prevalence below age 60 for the US catchment.
 #
 # demographics.yaml chronic_prevalence.N18 covers 60-99 only; adding younger

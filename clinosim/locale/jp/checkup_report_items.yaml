@@ -1,3 +1,21 @@
+# What it is: The national item codes under which health-checkup results (BMI, blood pressure,
+#   HbA1c, LDL cholesterol) are reported in the Japanese electronic health-checkup format, with the
+#   unit of each.
+# Affects: The coding and structure of checkup result Observations in generated Japanese FHIR
+#   output.
+# Read by: clinosim/locale/loaders/fhir_identity.py, used by
+#   clinosim/modules/output/fhir_r4/labs/observations.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Item codes are the 17-digit
+#   national codes; change them only from the national item list. forbidden_elements lists FHIR
+#   elements the profile does not allow.
+# Units: Units are given per item (kg/m2, mm[Hg], %, mg/dL). category_max is a count of allowed
+#   categories.
+# Source: MHLW XML specific-health-checkup item information (XMLhc18tab.csv), as quoted in the
+#   notes; JP_Observation_eCheckupGeneral 1.7.0.
+# Terms: HbA1c = average blood sugar marker. LDL = low-density lipoprotein (cholesterol). SBP / DBP
+#   = systolic / diastolic blood pressure. JLAC10 = the Japanese laboratory test code system. LOINC
+#   = an international lab code system. See docs/reference/glossary.md.
+
 # Health-checkup results as JP-eCheckup Observations (Issue #3154).
 #
 # The checkup encounter's results (orders with clinical_intent

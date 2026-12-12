@@ -1,3 +1,20 @@
+# What it is: The formulas that estimate kidney filtration rate (eGFR) from the blood creatinine
+#   level, age and sex for Japanese adults and children.
+# Affects: The eGFR value computed for generated Japanese patients and the kidney-disease stage and
+#   reports that depend on it.
+# Read by: clinosim/modules/physiology/egfr.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The coefficients belong to the
+#   published equations; change them only to follow a new publication. Patients under 2 years get no
+#   eGFR.
+# Units: Creatinine in mg/dL (enzymatic method); age in years; result in mL/min/1.73 m2; body length
+#   in metres for the child equation.
+# Source: Japanese Society of Nephrology adult equation (Matsuo et al., Am J Kidney Dis
+#   2009;53:982-992); Japanese child equation (Uemura et al., Clin Exp Nephrol 2014;18:626-633), as
+#   quoted in the notes.
+# Terms: eGFR = estimated glomerular filtration rate (how well the kidneys filter the blood).
+#   Creatinine = a waste product measured in blood. CKD = chronic kidney disease. JSN = Japanese
+#   Society of Nephrology. See docs/reference/glossary.md.
+
 # Estimated GFR equations — Japan (Issue #3019). eGFR (mL/min/1.73m²) is
 # computed from the serum creatinine (mg/dL, enzymatic), age and sex; the
 # simulator never draws it.
