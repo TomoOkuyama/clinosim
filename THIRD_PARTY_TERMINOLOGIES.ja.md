@@ -9,6 +9,10 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 - **配布されるもの:** sdist は `clinosim/**/*.yaml` と `clinosim/**/*.json` を含む ([`pyproject.toml`](pyproject.toml) の `[tool.hatch.build.targets.sdist]`) ので、以下のファイルはすべて sdist に入る。wheel のターゲットは `clinosim` をパッケージし (`packages = ["clinosim"]`)、sdist の節のコメントは wheel がヒントなしで YAML データを含めると述べている。このファイルのために wheel をビルドして中身を確認してはいない。Issue #4027 以降、sdist は `NOTICE` とこのファイル (英語版・日本語版) も含み、ビルドした wheel は `clinosim-<version>.dist-info/licenses/` に `NOTICE` と `LICENSE` を含む (ビルドして確認)。
 - **同梱していないもの:** JP-CLINS の `clinical-information-sharing` と `jpfhir-terminology` の FHIR パッケージ。検体検査コーディングのローダーは実行時に `$CLINOSIM_JP_CLINS_PKG_DIR`、`~/.fhir/packages/` のキャッシュ、または隣接する `../fhir-jp-validator` チェックアウトから読む (`clinosim/modules/output/fhir_r4/labs/coding_package.py::_find_pkg_files`)。
 
+## clinosim とその出力を使う方へ
+
+生成データ (CIF、FHIR、ナラティブ文書、リリースに添付するデータセットプリセット) とパッケージには、以下に列挙する第三者のコードとコード体系の文言が含まれる。たとえば US の出力には SNOMED CT、LOINC、RxNorm、ICD-10-CM、CPT が、JP の出力には WHO ICD-10、JLAC10、YJ / MEDIS マスターの名称、診療行為コードが含まれる。MIT ライセンスが対象とするのは clinosim 自身のコードとデータだけであり、用語体系の内容はそれぞれの所有者に帰属する (所有者ごとのページは [`NOTICE`](NOTICE) と 4 章を参照)。clinosim やその出力を利用・再配布し、またはそれを使って製品を作る場合、その利用に所有者が求めるライセンスを確認し取得するのは利用者の責任である (たとえば SNOMED CT を加盟国以外で使う場合や、CPT を商用で使う場合)。この節は法的な結論を述べるものではない。
+
 ## 1. `clinosim/codes/authoritative/` のスナップショット
 
 これらの JSON は照合用の参照データである。単体テストが `clinosim/codes/data/` の表示名をこれらと比較し、`yj_medis_hot_used.json` は `clinosim/codes/yj.py` が実行時にも読む。「件数」はファイル内の概念数 (`len(concept)`、または `codes` のキー数)。

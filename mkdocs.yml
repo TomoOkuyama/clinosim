@@ -201,6 +201,7 @@ nav:
       - Publishing to PyPI: development/publishing-to-pypi.md
       - Changelog: development/changelog.md
   - Governance:
+      - Governance: governance/governance.md
       - Contributing: governance/contributing.md
       - Code of Conduct: governance/code-of-conduct.md
       - Security: governance/security.md

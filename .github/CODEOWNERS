@@ -1,6 +1,7 @@
 # Path-to-domain ownership, following the domain map of the modular-hooks design (section 3.2).
 # Later matching patterns win, so entries run from general to specific.
 # Today the maintainer owns every domain. To add a domain owner, replace the handle on that one line.
+# Clinical reviewers are wanted (GOVERNANCE.md): a reviewer for an area is added on that area's line.
 # Code-owner review is not required by the branch ruleset (required approvals: 0); it is turned on for a path when a second maintainer or a named domain owner exists for it.
 
 *  @TomoOkuyama

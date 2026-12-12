@@ -8,8 +8,8 @@ version**. Anything older should upgrade first.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.x   | ✅ |
-| < 0.2   | ❌ |
+| 0.8.x (latest) | ✅ |
+| < 0.8   | ❌ |
 
 ## Reporting a vulnerability
 
@@ -26,6 +26,9 @@ Instead, report vulnerabilities privately through GitHub's built-in
 - Include a clear description of the issue, the impact (what data /
   behavior can be compromised), a proof-of-concept or minimal
   reproduction, and any known mitigation.
+
+If you cannot use GitHub Security Advisories, email the maintainer at
+tomo.okuyama@gmail.com with "clinosim security" in the subject.
 
 Draft advisories are only visible to you and the project maintainer
 until they are published.
