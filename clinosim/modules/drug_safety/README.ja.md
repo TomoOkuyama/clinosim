@@ -51,6 +51,11 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   `awaiting_result_reason`)、K が基準を下回れば再開する。この規則がすべての K
   結果を見られるよう、入院の保留状態 (`PotassiumHold`、K が 6.0 に達するまで
   `since` は `None`) は最初の応答から存在する。
+  その日の遅い時刻に採血した K は翌日の結果と一緒に結果が出るため、その日の投与は
+  すでに記録されている。結果が保留状態の履歴に入った時点で
+  `hold_supplement_doses_after_late_results` がその後に予定された補充薬の投与を
+  判定し直し、同じ理由で保留する (Issue #4783、カウンタ
+  `mar_hold.potassium.late_result`)。
 - MAR の投与保留 (`mar_holds.py`、Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` が予定投与を保留するかを、固定順の 4 つの
   チェック (昇圧薬・強心薬の持続静注、カリウム、AKI、乳酸) で判定する。
