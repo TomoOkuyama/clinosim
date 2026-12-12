@@ -17,7 +17,7 @@ from typing import Any
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import get_system_uri
-from clinosim.codes.loinc import loinc_coding
+from clinosim.codes.loinc import loinc_coding, loinc_for
 from clinosim.codes.snomed import snomed_for
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import country_code as _country_code
@@ -41,6 +41,7 @@ from clinosim.modules.output.fhir_r4.labs._reference_ranges import (
     BP_DIASTOLIC,
     BP_SYSTOLIC,
     STANDALONE_VITAL_SIGNS,
+    VITAL_SPO2,
     BloodPressureComponentReferenceRange,
 )
 from clinosim.modules.output.fhir_r4.labs.coding_strategy import select_lab_coding_strategy, uncoded_analyte_display
@@ -73,7 +74,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
     vital_sign_structural_key,
     wrap_as_identifier,
 )
-from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
+from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, vital_sign_profile_meta
 from clinosim.timeutil import parse_iso_date
 from clinosim.types.encounter import Order, OrderType
 
@@ -517,6 +518,30 @@ def _vital_interpretation(
     return "N"
 
 
+_SPO2_LOINC = VITAL_SPO2.loinc
+_BP_PANEL_LOINC = "85354-9"
+
+
+def _add_us_core_pulse_oximetry(obs: dict[str, Any], vs: dict) -> None:
+    """Shape an SpO2 Observation as US Core Pulse Oximetry (Issue #4825).
+
+    ``us-core-pulse-oximetry`` requires both LOINC 2708-6 (oxygen saturation in
+    arterial blood) and 59408-5 (by pulse oximetry) in ``code.coding`` and
+    allows the inhaled oxygen flow rate (3151-8, L/min) as a component. The
+    flow is the set's ``oxygen_flow_rate_lpm`` while the patient is on oxygen;
+    the record holds no inhaled oxygen concentration (3150-0), so none is emitted.
+    """
+    obs["code"]["coding"].append(_vital_loinc_coding(loinc_for("vital_sign", "pulse_oximetry"), ""))
+    flow = vs.get("oxygen_flow_rate_lpm")
+    if vs.get("on_supplemental_oxygen") and flow is not None:
+        obs["component"] = [
+            {
+                "code": {"coding": [_vital_loinc_coding(loinc_for("vital_sign", "oxygen_flow_rate"), "")]},
+                "valueQuantity": ucum_quantity(flow, "L/min"),
+            }
+        ]
+
+
 def _vital_loinc_coding(code: str, fallback_en: str) -> dict[str, Any]:
     """A vital-sign LOINC Coding with the English canonical display (Issue #3026):
     the LOINC display of the code (Issue #3127 — the validator rejects a label
@@ -661,8 +686,8 @@ def _build_vital_observations(
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_vs_structural_key),
             "identifier": [wrap_as_identifier(_vs_structural_key, VITAL_SIGN_OBSERVATION_KEY_SYSTEM)],
-            # chain #2: JP Core Observation_Common profile for vitals.
-            **profile_meta("Observation", country),
+            # chain #2: JP Core Observation_Common profile for vitals; US Core vital-sign profile (Issue #4825).
+            **vital_sign_profile_meta(loinc, country),
             "status": "final",
             "category": [dual_slot_concept("hl7-observation-category", "vital-signs", lang_for(country))],
             "code": {
@@ -672,6 +697,8 @@ def _build_vital_observations(
             "subject": patient_ref(patient_id),
             "valueQuantity": ucum_quantity(value, unit),
         }
+        if loinc == _SPO2_LOINC and country_profile(country).uses("us_core"):
+            _add_us_core_pulse_oximetry(obs, vs)
         # Add timestamp with per-field offset (BP/HR same, Temp +30s, RR +60s, SpO2 +5s)
         timestamp = vs.get("timestamp")
         if timestamp:
@@ -727,11 +754,11 @@ def _build_vital_observations(
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_bp_structural_key),
             "identifier": [wrap_as_identifier(_bp_structural_key, VITAL_SIGN_OBSERVATION_KEY_SYSTEM)],
-            **profile_meta("Observation", country),
+            **vital_sign_profile_meta(_BP_PANEL_LOINC, country),
             "status": "final",
             "category": [dual_slot_concept("hl7-observation-category", "vital-signs", lang_for(country))],
             "code": {
-                "coding": [_vital_loinc_coding("85354-9", t("fhir_obs_text.bp_panel", "en"))],
+                "coding": [_vital_loinc_coding(_BP_PANEL_LOINC, t("fhir_obs_text.bp_panel", "en"))],
                 "text": bp_display,
             },
             "subject": patient_ref(patient_id),
@@ -762,14 +789,12 @@ def _build_vital_observations(
     # Consciousness level (AVPU) — Glasgow Coma Scale-related
     loc = vs.get("consciousness_level", "")
     if loc:
-        loc_display_map = {
-            "A": ("Alert", "248234008"),
-            "V": ("Responds to voice", "248236005"),
-            "P": ("Responds to pain", "248237001"),
-            "U": ("Unresponsive", "422768004"),
-        }
-        loc_display, loc_snomed = loc_display_map.get(loc, ("Alert", "248234008"))
-        display = t(f"fhir_obs_text.avpu_{loc}", lang_for(country)) or loc_display
+        # Issue #4825: the finding is the SNOMED CT concept of the AVPU level
+        # (snomed-maps.yaml `consciousness_level`), its English display from the
+        # registry; the clinical label in the output language is the text. An
+        # unlisted level is read as alert, as before.
+        loc_snomed = snomed_for("consciousness_level", loc) or snomed_for("consciousness_level", "A")
+        loc_label = t(f"fhir_obs_text.avpu_{loc}", lang_for(country)) or None
         _loc_structural_key = vital_sign_structural_key(
             vs, encounter_id or patient_id, index, "loc", occurrence=occurrence
         )
@@ -777,8 +802,8 @@ def _build_vital_observations(
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_loc_structural_key),
             "identifier": [wrap_as_identifier(_loc_structural_key, VITAL_SIGN_OBSERVATION_KEY_SYSTEM)],
-            # chain #2: JP Core Observation_Common profile for vitals.
-            **profile_meta("Observation", country),
+            # chain #2: JP Core Observation_Common profile for vitals; US Core vital-sign profile (Issue #4825).
+            **vital_sign_profile_meta("80288-4", country),
             "status": "final",
             "category": [dual_slot_concept("hl7-observation-category", "vital-signs", lang_for(country))],
             "code": {
@@ -806,17 +831,7 @@ def _build_vital_observations(
                 "text": t("fhir_obs_text.loc_avpu", lang_for(country)),
             },
             "subject": patient_ref(patient_id),
-            "valueCodeableConcept": {
-                "coding": [
-                    {
-                        "system": get_system_uri("snomed-ct"),
-                        "code": loc_snomed,
-                        # Issue #3026: English SNOMED display; the label in text.
-                        "display": loc_display,
-                    }
-                ],
-                "text": display,
-            },
+            "valueCodeableConcept": dual_slot_concept("snomed-ct", str(loc_snomed), lang_for(country), text=loc_label),
         }
         timestamp = vs.get("timestamp")
         if timestamp:
@@ -842,7 +857,7 @@ def _build_vital_observations(
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_pain_structural_key),
             "identifier": [wrap_as_identifier(_pain_structural_key, VITAL_SIGN_OBSERVATION_KEY_SYSTEM)],
-            **profile_meta("Observation", country),
+            **vital_sign_profile_meta("72514-3", country),
             "status": "final",
             "category": [dual_slot_concept("hl7-observation-category", "vital-signs", lang_for(country))],
             "code": {
@@ -881,8 +896,8 @@ def _build_vital_observations(
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_o2_structural_key),
             "identifier": [wrap_as_identifier(_o2_structural_key, VITAL_SIGN_OBSERVATION_KEY_SYSTEM)],
-            # chain #2: JP Core Observation_Common profile for vitals.
-            **profile_meta("Observation", country),
+            # chain #2: JP Core Observation_Common profile for vitals; US Core vital-sign profile (Issue #4825).
+            **vital_sign_profile_meta("3151-8", country),
             "status": "final",
             "category": [dual_slot_concept("hl7-observation-category", "vital-signs", lang_for(country))],
             "code": {

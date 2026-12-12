@@ -268,7 +268,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `modules.observation.engine.reported_lab_value(lab_name, value, unit, country)`, `reported_lab_results(lab_results, country)` | 国が報告する単位での検査値 (Issue #3011): `locale/<cc>/reference_range_lab.yaml` の `reporting_units` (`{unit, from, factor, decimals}`、例: JP の CRP mg/L → mg/dL) が内部値を換算し、その検査項目の `ranges` は報告単位で書く。CIF・フラグ・閾値は内部単位のまま、FHIR Observation・叙述の文脈・入院経過の要約は換算後の値を報告する | 値と単位はそのまま |
 | `codes.prefectures.prefecture_code(name)` | JIS X 0401 コード | `""` |
 | `codes.snomed_concepts` | ロジックで使う名前付き SNOMED 概念 | — |
-| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED 表示名 / 内部キー → コード (`route`、`severity`、`abo`、`rh`、`cchd_site`、`encounter_type`、`oxygen_device`、`stage`、`procedure_category`、`order_category`、`specimen_type`、`newborn_screen`。`codes/data/snomed-maps.yaml`) / 処置・オーダの自由文字列 → コード (`codes/data/procedure-phrase-to-snomed.yaml` で最初に合う語句) | `None` / `None` / `KeyError` / `None` |
+| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED 表示名 / 内部キー → コード (`route`、`severity`、`abo`、`rh`、`cchd_site`、`encounter_type`、`oxygen_device`、`consciousness_level`、`stage`、`procedure_category`、`order_category`、`specimen_type`、`newborn_screen`。`codes/data/snomed-maps.yaml`) / 処置・オーダの自由文字列 → コード (`codes/data/procedure-phrase-to-snomed.yaml` で最初に合う語句) | `None` / `None` / `KeyError` / `None` |
 
 `lookup(system, code, lang)` は、見つからないときに `""` を返す `display(...)` で、コード自身は返さない。新しいコードでは `display(...) or <明示的な代替>` を使う。
 

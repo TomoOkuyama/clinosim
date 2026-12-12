@@ -489,8 +489,10 @@ codes:
   29463-7:
     en: Body weight
     ja: 体重
-  8287-5:
-    en: "Head Occipital-frontal circumference by Tape measure"
+  # Issue #4825: 9843-4 is the head circumference of the FHIR vital-signs
+  # profile (headcircum) and US Core head-circumference; it replaces 8287-5.
+  9843-4:
+    en: "Head Occipital-frontal circumference"
     ja: 頭囲
   39156-5:
     en: Body mass index (BMI) [Ratio]

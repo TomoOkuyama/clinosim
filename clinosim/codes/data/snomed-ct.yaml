@@ -714,6 +714,24 @@ codes:
     en: Non-invasive ventilation
     ja: 非侵襲的陽圧換気
 
+  # Level of consciousness on the AVPU scale (Issue #4825), the values of the
+  # vital-sign Observation 80288-4. Displays are the preferred terms served by
+  # tx.fhir.org $lookup (SNOMED CT International 20260701, all active,
+  # 2026-12-12). They replace 248236005 (is "Mentally vague", not "Responds to
+  # voice") and 248237001 (is "Response to stimulus", not "Responds to pain").
+  '248234008':
+    en: Mentally alert
+    ja: 意識清明
+  '300202002':
+    en: Responds to voice
+    ja: 呼びかけに反応
+  '450847001':
+    en: Responds to pain
+    ja: 痛み刺激に反応
+  '422768004':
+    en: Unresponsive
+    ja: 無反応
+
   # Blood group findings (ABO + RhD) — used by blood-type Observation
   # emit path (LOINC 883-9 for ABO, 10331-7 for Rh). Codes and English
   # displays are the SNOMED CT International preferred terms (Issue #2622,

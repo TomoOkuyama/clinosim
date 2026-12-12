@@ -190,8 +190,10 @@ def test_us_display_localization():
     obs = _by_code(build_anthropometric_observations(_adult(), _encounter(), "US"))
     assert obs[LOINC_BODY_HEIGHT]["code"]["text"] == "Body height"
     assert obs[LOINC_BODY_WEIGHT]["code"]["text"] == "Body weight"
-    # US emit: no JP profile stamp.
-    assert "meta" not in obs[LOINC_BODY_HEIGHT]
+    # US emit: the US Core profile (Issue #4825), no JP profile stamp.
+    assert obs[LOINC_BODY_HEIGHT]["meta"]["profile"] == [
+        "http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-height"
+    ]
 
 
 # ---------------------------------------------------------------------------

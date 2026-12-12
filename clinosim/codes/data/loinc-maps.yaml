@@ -12,8 +12,12 @@ metadata:
 anthropometric:
   body_height: "8302-2"          # Body height
   body_weight: "29463-7"         # Body weight
-  head_circumference: "8287-5"   # Head Occipital-frontal circumference
+  head_circumference: "9843-4"   # Head Occipital-frontal circumference (FHIR vital-signs / US Core code; Issue #4825)
   bmi: "39156-5"                 # Body mass index (BMI) [Ratio]
+
+vital_sign:
+  pulse_oximetry: "59408-5"      # Oxygen saturation in Arterial blood by Pulse oximetry (US Core second SpO2 code; Issue #4825)
+  oxygen_flow_rate: "3151-8"     # Inhaled oxygen flow rate (US Core pulse oximetry component)
 
 blood_group:
   abo: "883-9"                   # ABO group [Type] in Blood
