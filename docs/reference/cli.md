@@ -68,9 +68,9 @@ Writes a new narrative version to `<cif>/narratives/<version_id>/`.
 | `--version-id ID` | provider name | Narrative version directory name |
 | `--tasks LIST` | all registered types | Comma-separated document-type filter (registry `type_key` values, e.g. `admission_hp,discharge_summary,operative_note,procedure_note,death_certificate`) |
 | `--country CODE` | auto-detected | Country code (display language). Read from `cif/metadata.json` when omitted; an explicit value that contradicts the CIF metadata fails loud. |
-| `--set-current / --no-set-current` | provider-dependent | Update `current_version.txt`. Default: yes for `--provider template`, no for LLM providers (M-3 / N-chain guard: a trial run cannot silently repoint production exports), and always no when `--patient-filter` is set (chain 1b adv-1 I-1). Explicit `--set-current` / `--no-set-current` always wins. |
+| `--set-current / --no-set-current` | provider-dependent | Update `current_version.txt`. Default: yes for `--provider template`, no for LLM providers (so a trial run cannot silently repoint production exports), and always no when `--patient-filter` is set (a partial run must not become the current version). Explicit `--set-current` / `--no-set-current` always wins. |
 | `--seed N` | `42` | RNG seed for determinism |
-| `--patient-filter REGEX` | (unset) | Regex over patient filename stem / `patient_id` — narrate only matching patients (remote per-patient iteration, chain 1b T3). The version manifest records the filter. |
+| `--patient-filter REGEX` | (unset) | Regex over patient filename stem / `patient_id` — narrate only matching patients (for running patients one at a time on a remote machine). The version manifest records the filter. |
 | `--merge-into-version` | off | With `--patient-filter`: allow writing into an existing version directory that already contains documents (iterate-one-patient loop). Without this, a filtered write into a non-empty version is refused. |
 | `--concurrency N` | `1` | Number of narrate worker threads. Higher values let a batching LLM backend (vLLM continuous batching, etc.) absorb N in-flight `generate()` calls — set to match the server's `--max-num-seqs` or a fraction of it. Requires thread-safe provider (Ollama, vLLM, Mock are). |
 
@@ -115,12 +115,12 @@ Writes the catalog of every code this version can emit for a country, in the for
 ## `clinosim test-disease [DISEASE_ID]`
 
 Generate a forced scenario for a specific inpatient disease (debug /
-golden fixtures / AD-66 patient-profile bootstraps). `DISEASE_ID` is
+golden fixtures / starting from a patient profile). `DISEASE_ID` is
 optional when `--patient-profile` is set.
 
 | Option | Default | Description |
 |---|---|---|
-| `--patient-profile NAME` | (unset) | Patient profile fixture name or path (AD-66); CLI args override profile fields with a stderr `WARN` |
+| `--patient-profile NAME` | (unset) | Patient profile fixture name or path; CLI args override profile fields with a stderr `WARN` |
 | `-n, --count N` | 3 (or profile count) | Number of patients |
 | `--severity LEVEL` | (from YAML) | Force severity: `mild` / `moderate` / `severe` |
 | `--archetype NAME` | (from YAML) | Force archetype name |

@@ -234,7 +234,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     # === regenerate-goldens: golden narrative bootstrap ===
     rg = sub.add_parser(
         "regenerate-goldens",
-        help="Regenerate narrative goldens for canonical patient profiles (AD-66)",
+        help="Regenerate narrative goldens for canonical patient profiles",
     )
     rg_group = rg.add_mutually_exclusive_group(required=True)
     rg_group.add_argument(

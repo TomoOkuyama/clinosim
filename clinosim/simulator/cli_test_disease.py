@@ -212,7 +212,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     td.add_argument(
         "--patient-profile",
         default=None,
-        help="Patient profile fixture name or path (AD-66); CLI args override profile fields with stderr WARN",
+        help="Patient profile fixture name or path; CLI args override profile fields with stderr WARN",
     )
     # adv-1 F-2: -n/--seed/--country default to None (not 3/42/US) so an EXPLICIT
     # value equal to the old default is distinguishable from "flag omitted" when

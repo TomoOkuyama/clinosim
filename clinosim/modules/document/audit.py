@@ -1320,7 +1320,7 @@ register_audit_module(
             "discharge_summary_per_completed_inpatient": "== 1",
             "clinical_impression_per_day_per_inpatient": ">= 0.8",
             "allergy_per_patient_distribution": (
-                "matches allergens.yaml prevalence ±0.05 (overall 15% ±0.05 baseline-calibrated Task 2)"
+                "matches allergens.yaml prevalence ±0.05 (overall 15% ±0.05, calibrated on a baseline cohort)"
             ),
             # additions (8 keys, per spec §9.3)
             "care_team_per_encounter": "== 1",

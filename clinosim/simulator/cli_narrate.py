@@ -343,9 +343,9 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
             "Update current_version.txt to point to the new version. "
             "Default: yes for --provider template, no for LLM providers "
             "(bedrock/ollama/mock) so a trial run cannot silently repoint "
-            "production exports (M-3, N-chain adv-1), and no for ANY "
+            "production exports, and no for ANY "
             "provider when --patient-filter is set (a partial version "
-            "must not silently become current — chain 1b adv-1 I-1). "
+            "must not silently become current). "
             "Explicit --set-current / --no-set-current always wins"
         ),
     )
