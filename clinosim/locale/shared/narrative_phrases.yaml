@@ -1,20 +1,37 @@
-# Narrative phrase catalog (Phase 1d-4, 2026-09-23).
+# What it is: The catalogue of sentences and sentence templates of the narrative text writer
+#   (admission reasons, progress notes, emergency department text, discharge text and so on) in
+#   English and Japanese. Words in {braces} are filled in when the text is written.
+# Affects: Nearly all fixed wording of the generated clinical documents (notes, summaries, reports)
+#   in each language.
+# Read by: clinosim/locale/i18n.py (t(key, lang, **params)), used by the narrative renderers and
+#   FHIR output.
+# How to edit: Text edit only; keep the YAML structure and quoting. The file is a tree: group names
+#   are dotted key paths and each leaf is a {lang: template} entry. Keep every {placeholder}
+#   identical across languages. Add a language by adding a slot to each leaf.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese wording follows common Japanese clinical
+#   record style.
+# Terms: Template = text with {placeholders}. Leaf = a language-keyed entry. SOAP / HPI / PMH and
+#   other note sections: See docs/reference/glossary.md.
 #
-# Rails-i18n-style YAML tree consumed by
-# ``clinosim.locale.i18n.t(key, lang, **params)``. Adding a new
-# target language (fr / zh / ko / …) is a data change — extend each
-# entry with ``<lang>: <template>``.
+# Notes:
+#   Narrative phrase catalog.
 #
-# Structure: nested tree with dot-notation reachable leaves. A leaf
-# is a ``{lang: template}`` dict; ``{param}`` placeholders inside the
-# template are interpolated by ``str.format`` at call time.
+#   Rails-i18n-style YAML tree consumed by
+#   ``clinosim.locale.i18n.t(key, lang, **params)``. Adding a new
+#   target language (fr / zh / ko / …) is a data change — extend each
+#   entry with ``<lang>: <template>``.
 #
-# Migration convention: extract each ``"X: {y}" if is_ja else "Y: {y}"``
-# inline branch into a leaf here. Group leaves by document
-# section / renderer (chief_complaint, progress, admission, …) so
-# translators can review a coherent slice.
+#   Structure: nested tree with dot-notation reachable leaves. A leaf
+#   is a ``{lang: template}`` dict; ``{param}`` placeholders inside the
+#   template are interpolated by ``str.format`` at call time.
 #
-# ---------------------------------------------------------------------
+#   Migration convention: extract each ``"X: {y}" if is_ja else "Y: {y}"``
+#   inline branch into a leaf here. Group leaves by document
+#   section / renderer (chief_complaint, progress, admission, …) so
+#   translators can review a coherent slice.
+#
+#   ---------------------------------------------------------------------
 
 metadata:
   kind: phrase-catalog

@@ -1,8 +1,20 @@
-# Operative-note implant / device localization.
+# What it is: The English and Japanese names of implants and devices written in operative notes (hip
+#   screw, intramedullary nail, drug-eluting stent).
+# Affects: The implant and device names in generated operative notes.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are lower-case implant
+#   names. English output keeps the text as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: Implant = a device left in the body. Intramedullary = inside the bone marrow cavity. See
+#   docs/reference/glossary.md.
 #
-# Format: <slug>: {en: <english>, ja: <日本語>}
-# Add new language: extend each entry with `<lang_code>: <display>`.
-# Load via ``clinosim.locale.loader.load_narrative_op_implants()``.
+# Notes:
+#   Operative-note implant / device localization.
+#
+#   Format: <slug>: {en: <english>, ja: <日本語>}
+#   Add new language: extend each entry with `<lang_code>: <display>`.
+#   Load via ``clinosim.locale.loader.load_narrative_op_implants()``.
 
 metadata:
   kind: translation-table

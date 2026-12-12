@@ -1,20 +1,37 @@
-# Specialty routing (Phase 1 — US, Issue #1698).
+# What it is: Which medical specialty a patient with a given chronic condition also visits, how
+#   often (annual, twice a year, quarterly) and the visit reason, in addition to the routine
+#   primary-care follow-up.
+# Affects: The extra specialist outpatient visits generated for patients with chronic conditions
+#   (cardiology, oncology and so on).
+# Read by: clinosim/locale/loaders/clinical.py, used by clinosim/simulator/outpatient.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each route names the conditions
+#   it needs (requires_chronic or requires_concept_group), the specialty, a visit_reason in English
+#   and Japanese and a cadence: annual, semi_annual or quarterly.
+# Units: cadence is a word (annual = once per calendar year, semi_annual = once per half year,
+#   quarterly = once per quarter); no other numbers.
+# Source: The guideline named in each route's clinical_basis field (for example ACC/AHA, NCCN); the
+#   choice of cadence is a modelling choice of this simulator.
+# Terms: Cadence = how often. Survivorship = follow-up after cancer treatment. AFib = atrial
+#   fibrillation. HF = heart failure. IHD = ischaemic heart disease. See docs/reference/glossary.md.
 #
-# Chronic condition → clinical specialty + guideline-based visit cadence.
-# The outpatient dispatcher reads this table on each chronic_followup
-# iteration and synthesises one additional per-(specialty, cadence period)
-# encounter per patient-year, additively on top of the primary care /
-# internal medicine chronic_followup stream.
+# Notes:
+#   Specialty routing.
 #
-# Phase 1 ships cadence-driven fan-out only. Phase 2 adds:
+#   Chronic condition → clinical specialty + guideline-based visit cadence.
+#   The outpatient dispatcher reads this table on each chronic_followup
+#   iteration and synthesises one additional per-(specialty, cadence period)
+#   encounter per patient-year, additively on top of the primary care /
+#   internal medicine chronic_followup stream.
+#
+#   Phase 1 ships cadence-driven fan-out only. Phase 2 adds:
 #   - stage gating (CCS I → PCP only vs CCS III → cardio every 6 mo)
 #   - per-specialty chief-complaint catalog
 #   - JP locale split (JP 診療科 differ from US names)
 #   - ServiceRequest / Encounter.referralRequest emit
-# Phase 2 is tracked under META #1694.
+#   Phase 2 is tracked under META #1694.
 #
-# Cadence values match the Phase 4e / 4f tracker shape in
-# clinosim/simulator/outpatient.py:
+#   Cadence values match the Phase 4e / 4f tracker shape in
+#   clinosim/simulator/outpatient.py:
 #   annual       — once per calendar year
 #   semi_annual  — once per calendar half (H1 Jan-Jun, H2 Jul-Dec)
 #   quarterly    — once per calendar quarter (Q1-Q4)

@@ -1,15 +1,27 @@
-# Hospital diet-type display catalog — slug → {en, ja} localization
-# pairs for inpatient diet orders emitted on FHIR
-# Encounter.hospitalization.dietPreference.text.
+# What it is: The English and Japanese names of the hospital diet types (for example soft diet,
+#   clear liquids) and of the feeding routes.
+# Affects: The diet preference written on generated inpatient encounters, in the output language.
+# Read by: clinosim/locale/loaders/medical_display.py, used by
+#   clinosim/modules/output/fhir_r4/encounters/encounter.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the diet ids the order
+#   engine emits; add a language by adding a column under each key.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese names follow common hospital diet terms.
+# Terms: NPO = nothing by mouth. See docs/reference/glossary.md.
 #
-# The order engine emits the slug (e.g. "diabetic_diet"); this catalog
-# carries the display pair for JA / EN narrative output. Parallel to
-# `department_display.yaml` and `vocabulary.yaml`.
+# Notes:
+#   Hospital diet-type display catalog — slug → {en, ja} localization
+#   pairs for inpatient diet orders emitted on FHIR
+#   Encounter.hospitalization.dietPreference.text.
 #
-# Migrated from the inline `_diet_labels` conditional in
-# `clinosim/modules/output/fhir_r4/encounters/encounter.py` under the
-# post-#1849 review (hardcoded-audit Finding 13). Multi-locale extension
-# (`zh`, `ko`, …) is a column add here, not a Python edit.
+#   The order engine emits the slug (e.g. "diabetic_diet"); this catalog
+#   carries the display pair for JA / EN narrative output. Parallel to
+#   `department_display.yaml` and `vocabulary.yaml`.
+#
+#   Migrated from the inline `_diet_labels` conditional in
+#   `clinosim/modules/output/fhir_r4/encounters/encounter.py` under the
+#   post-#1849 review (hardcoded-audit Finding 13). Multi-locale extension
+#   (`zh`, `ko`, …) is a column add here, not a Python edit.
 
 metadata:
   kind: display-table

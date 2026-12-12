@@ -1,9 +1,25 @@
-# fhir_text_translations.yaml — translation tables for FHIR text (Issue #2459)
+# What it is: Translation tables for the short English words the FHIR output writes as text: drug
+#   routes (PO, IV), dosing frequencies and fixed labels, translated into other languages
+#   (Japanese).
+# Affects: The route, frequency and label text on generated FHIR medication orders and other
+#   resources in Japanese output; English output is the key as written.
+# Read by: clinosim/locale/loaders/narrative.py through clinosim.locale.table.LocalizedTable.
+# How to edit: Text edit only; keep the YAML structure and quoting. The key is the English token
+#   exactly as the code emits it; add a language by adding a <lang>: entry. Route aliases are
+#   resolved in code before lookup.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese prescription
+#   usage.
+# Terms: PO = by mouth, IV = into a vein, INH = inhaled, NEB = nebulised. FHIR CodeableConcept.text
+#   = the free-text label of a coded value. See docs/reference/glossary.md.
 #
-# English tokens and short English labels the FHIR emitters write, translated
-# into other languages. Translation tables (spec §3.2): the key is the English
-# source, English output is the key as written, so entries carry the target
-# languages only. Read through `clinosim.locale.table.LocalizedTable`.
+# Notes:
+#   fhir_text_translations.yaml — translation tables for FHIR text (Issue #2459)
+#
+#   English tokens and short English labels the FHIR emitters write, translated
+#   into other languages. Translation tables (spec §3.2): the key is the English
+#   source, English output is the key as written, so entries carry the target
+#   languages only. Read through `clinosim.locale.table.LocalizedTable`.
 #
 #   * `route:` — canonical order-route token (`ROUTE_SNOMED` key) →
 #     `CodeableConcept.text` label; alias forms (`INH`, `NEB`) are resolved
@@ -12,8 +28,8 @@
 #   * `frequency:` — frequency token → `dosageInstruction.text` label.
 #   * `fixed_label:` — short English labels of FHIR text fields.
 #
-# Formerly `codes/data/fhir-ja-labels.yaml` (a Japanese-only table in the code
-# data directory).
+#   Formerly `codes/data/fhir-ja-labels.yaml` (a Japanese-only table in the code
+#   data directory).
 
 metadata:
   kind: translation-table

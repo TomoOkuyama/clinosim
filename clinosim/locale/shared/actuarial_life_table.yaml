@@ -1,22 +1,40 @@
-# All-cause age × sex annual mortality probability (qx) for US + JP,
-# sourced from national period life tables (Issue #1114).
+# What it is: The chance that a person of a given age and sex dies within the next year, for the US
+#   and Japan, taken from national life tables. Ages are grouped in 5-year bands.
+# Affects: When simulated people die outside the hospital (community deaths) and so how long they
+#   live; the overall death rate of the simulated population.
+# Read by: clinosim/locale/loaders/clinical.py (load_actuarial_life_table), used by
+#   clinosim/modules/population/mortality.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each age key is the lowest age
+#   of a 5-year band (the 85 band is open-ended). Values are the mean of the single-year values of
+#   the band; keep both sexes and both countries.
+# Units: qx values are probabilities per person per year (0.0 to 1.0); age keys are in years;
+#   community_death_share is a fraction (0 to 1).
+# Source: US: CDC NCHS National Vital Statistics Reports Vol 71 No 1, "United States Life Tables,
+#   2020" (Arias and Xu, 2022), tables 2 and 3. Japan: Ministry of Health, Labour and Welfare, 23rd
+#   complete life table (2020). Details below under Notes.
+# Terms: qx = probability that a person who has just reached exact age x dies before age x+1 (period
+#   life table). Community death = a death outside this hospital. See docs/reference/glossary.md.
 #
-# Loaded at runtime by `load_actuarial_life_table()`
-# (clinosim/locale/loaders/clinical.py). The community-mortality draw in
-# clinosim/modules/population/mortality.py reads `annual_mortality_qx`
-# (per-person yearly hazard, scaled by comorbidity SMR) and
-# `community_death_share` (fraction of all-cause deaths drawn outside
-# this hospital's inpatient stays).
-# Kept in `shared/` (matches perinatal.yaml's cross-country layout).
+# Notes:
+#   All-cause age × sex annual mortality probability (qx) for US + JP,
+#   sourced from national period life tables (Issue #1114).
 #
-# Semantics:
+#   Loaded at runtime by `load_actuarial_life_table()`
+#   (clinosim/locale/loaders/clinical.py). The community-mortality draw in
+#   clinosim/modules/population/mortality.py reads `annual_mortality_qx`
+#   (per-person yearly hazard, scaled by comorbidity SMR) and
+#   `community_death_share` (fraction of all-cause deaths drawn outside
+#   this hospital's inpatient stays).
+#   Kept in `shared/` (matches perinatal.yaml's cross-country layout).
+#
+#   Semantics:
 #   qx (also written nqx with n=1 in the sources) = annual probability
 #   that a person exactly age x dies before reaching age x+1, under
 #   period life-table assumptions (age-specific death rates prevailing
 #   in the reference year applied for the full life of a hypothetical
 #   cohort). This is the standard actuarial mortality input.
 #
-# Representation:
+#   Representation:
 #   Age is binned into 5-year lower-bound bands (matching the
 #   demographics.yaml disease_incidence convention). Each band value
 #   is the arithmetic mean of the single-year qx values for the five
@@ -25,7 +43,7 @@
 #   consumers that need finer granularity in the very-old tail should
 #   consult the source PDFs directly (URLs below).
 #
-# Sources:
+#   Sources:
 #   US 2020 — CDC NCHS, National Vital Statistics Reports, Vol 71 No 1
 #     "United States Life Tables, 2020" (Arias & Xu, Aug 8 2022).
 #     Tables 2 (males) + 3 (females), qx column, single-year values.
@@ -35,7 +53,7 @@
 #     生命表(男) + 生命表(女), 死亡率 (nqx) column, single-year values.
 #     https://www.mhlw.go.jp/toukei/saikin/hw/life/23th/dl/23th-11.pdf
 #
-# Sanity check (cohort-scale weighted average):
+#   Sanity check (cohort-scale weighted average):
 #   Applying these values to typical age-sex distributions produces
 #   ~8.5 /kyr all-cause mortality (US, matches CDC ~8.7) and
 #   ~11 /kyr (JP, matches MHLW ~11.4). The subsystem's target

@@ -1,8 +1,19 @@
-# Clinical-course archetype token localization (safety_skip switch cadence).
+# What it is: The English and Japanese names of the clinical-course archetypes, the typical shapes
+#   of a hospital stay (smooth recovery, early readmission and so on).
+# Affects: The wording of the course of a stay in generated narrative text.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the archetype ids the
+#   simulator emits. English output keeps the text as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: Archetype = a named typical pattern. See docs/reference/glossary.md.
 #
-# Format: <slug>: {en: <english>, ja: <日本語>}
-# Add new language: extend each entry with `<lang_code>: <display>`.
-# Load via ``clinosim.locale.loader.load_narrative_archetypes()``.
+# Notes:
+#   Clinical-course archetype token localization (safety_skip switch cadence).
+#
+#   Format: <slug>: {en: <english>, ja: <日本語>}
+#   Add new language: extend each entry with `<lang_code>: <display>`.
+#   Load via ``clinosim.locale.loader.load_narrative_archetypes()``.
 
 metadata:
   kind: display-table

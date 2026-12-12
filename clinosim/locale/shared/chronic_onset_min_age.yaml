@@ -1,3 +1,18 @@
+# What it is: The youngest age, in years, at which each chronic condition can plausibly first
+#   appear. A randomly drawn onset date is never earlier than the birthday at that age.
+# Affects: The age at which simulated children and young people first get a chronic diagnosis (for
+#   example no adult-type diabetes in an infant).
+# Read by: clinosim/locale/loaders/clinical.py; applied by clinosim/modules/patient/activator.py
+#   (activate_patient).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are ICD-10 base codes
+#   without the decimal part (E11, not E11.9). A code not listed uses default_min_years.
+# Units: Ages in whole years.
+# Source: Typical onset ages from Japanese paediatric epidemiology guidelines and Nelson Textbook of
+#   Pediatrics 2023, chosen as the "minimum plausible" age, not the typical age.
+# Terms: ICD-10 = WHO International Classification of Diseases, 10th revision. T1DM / T2DM = type 1
+#   / type 2 diabetes. IHD = ischaemic heart disease. COPD = chronic obstructive pulmonary disease.
+#   See docs/reference/glossary.md.
+
 # Minimum age (years) at which each chronic condition can plausibly present.
 # Used by :func:`clinosim.modules.patient.activator.activate_patient` to clamp
 # the randomly-sampled chronic-condition onset date so it never precedes

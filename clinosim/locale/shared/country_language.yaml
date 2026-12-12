@@ -1,14 +1,28 @@
-# Country code → display language code mapping (Phase 1d-2, 2026-09-23).
+# What it is: Which language each country's output is written in, the names of the languages, and
+#   the instruction that tells the language model which language to write.
+# Affects: The language of the generated narrative text and of the prompts to the language model for
+#   each country.
+# Read by: clinosim/countries/__init__.py (lang_for), clinosim/locale/loaders/narrative.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. To add a language: add the
+#   country here, and add the language entries to the narrative_*.yaml and llm_prompt_labels.yaml
+#   files. A country without an entry uses English.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; language codes follow ISO 639-1.
+# Terms: ISO 639-1 = two-letter language codes (ja, en). Locale = a country plus its language and
+#   conventions. See docs/reference/glossary.md.
 #
-# Consumers: ``clinosim.countries.lang_for(country)`` reads
-# this map to pick the target ISO-639-1 language code from a country
-# code. Adding a new locale is a data change here + adding
-# ``<lang>: <display>`` entries in the narrative / llm_prompt YAML
-# files — no code edit required to route the lookup.
+# Notes:
+#   Country code → display language code mapping.
 #
-# Country codes are lower-cased at lookup time (case-insensitive).
-# The default when a country code has no entry is ``en`` (the
-# canonical universal fallback used across the codebase).
+#   Consumers: ``clinosim.countries.lang_for(country)`` reads
+#   this map to pick the target ISO-639-1 language code from a country
+#   code. Adding a new locale is a data change here + adding
+#   ``<lang>: <display>`` entries in the narrative / llm_prompt YAML
+#   files — no code edit required to route the lookup.
+#
+#   Country codes are lower-cased at lookup time (case-insensitive).
+#   The default when a country code has no entry is ``en`` (the
+#   canonical universal fallback used across the codebase).
 
 metadata:
   kind: reference

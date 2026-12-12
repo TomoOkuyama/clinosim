@@ -1,3 +1,13 @@
+# What it is: The endings of English ordinal numbers (1st, 2nd, 3rd, 4th ...). Other languages have
+#   no entry and need no ending.
+# Affects: Ordinal numbers in generated English text (for example "3rd cycle").
+# Read by: clinosim/locale/ordinal.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. This is English grammar, not a
+#   clinical value; there is rarely a reason to edit it.
+# Units: by_last_digit and default_for_last_two_digits hold digits written as text; no quantities.
+# Source: English grammar (not a clinical value).
+# Terms: Ordinal = a number that gives a position (first, second). See docs/reference/glossary.md.
+
 # English ordinal suffixes (Issue #3701), read by clinosim/locale/ordinal.py.
 #
 # A language without an entry has no ordinal suffix. English: 1st, 2nd, 3rd and

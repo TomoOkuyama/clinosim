@@ -1,17 +1,32 @@
-# Inpatient progress_note fallback subjective pool (Phase 1d-17, 2026-09-24).
+# What it is: Short neutral sentences (English and Japanese) for the "subjective" part of an
+#   inpatient progress note on days when nothing abnormal shows in the vital signs.
+# Affects: The wording of daily inpatient progress notes on uneventful days, by phase of the stay.
+# Read by: clinosim/locale/loaders/narrative.py (load_inpatient_subjective_pool), used by
+#   clinosim/modules/document/narrative/renderers/.
+# How to edit: Text edit only; keep the YAML structure and quoting. Keep the same number of phrases
+#   in every language of a phase: the same list position is used for every language. Keep phrases
+#   neutral (no symptom the simulation did not model).
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator.
+# Terms: Progress note = the doctor's daily record. Subjective = what the patient reports. Phases:
+#   early = day 1-2, mid = day 3 to two days before the end, late = next-to-last day, eve = last
+#   day, terminal = last two days of a stay that ends in death. See docs/reference/glossary.md.
 #
-# Neutral-observation phrases picked when today's vitals show no
-# abnormal marker. Rotated deterministically by day_index so
-# consecutive hospital days differ (Issue #1327). Every phrase
-# describes the day's clinical hold without asserting an unmodeled
-# symptom.
+# Notes:
+#   Inpatient progress_note fallback subjective pool.
 #
-# Structure: ``{phase: [{lang: phrase}, ...]}``. The list index is
-# shared across languages (same rotation index → same slot in each
-# lang) so seed-reproducibility is preserved. Adding a new language
-# extends each entry with ``<lang>: <phrase>`` — no code change.
+#   Neutral-observation phrases picked when today's vitals show no
+#   abnormal marker. Rotated deterministically by day_index so
+#   consecutive hospital days differ (Issue #1327). Every phrase
+#   describes the day's clinical hold without asserting an unmodeled
+#   symptom.
 #
-# Phases (from _pick_stable_progress_phrase):
+#   Structure: ``{phase: [{lang: phrase}, ...]}``. The list index is
+#   shared across languages (same rotation index → same slot in each
+#   lang) so seed-reproducibility is preserved. Adding a new language
+#   extends each entry with ``<lang>: <phrase>`` — no code change.
+#
+#   Phases (from _pick_stable_progress_phrase):
 #   early — day 1-2 of the stay
 #   mid   — days 3..(los-2)
 #   late  — penultimate day
@@ -20,7 +35,7 @@
 #              (discharge disposition exp; Issue #2875), in place of
 #              late / eve, which speak of discharge preparation
 #
-# Loader: ``clinosim.locale.loader.load_inpatient_subjective_pool()``.
+#   Loader: ``clinosim.locale.loader.load_inpatient_subjective_pool()``.
 
 metadata:
   kind: phrase-catalog

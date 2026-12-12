@@ -1,3 +1,17 @@
+# What it is: The English and Japanese text of the reasons why a medicine is held (not given), for
+#   example because of acute kidney injury or low blood pressure.
+# Affects: The hold reason shown on generated medication administration records and orders.
+# Read by: clinosim/locale/loaders/medical_display.py (hold_reason_display), used by
+#   clinosim/simulator/medication_pipeline.py and oral_intake.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. The key is the reason text
+#   exactly as written in the disease files; a reason without an entry is shown as written.
+# Units: n/a (no numeric values).
+# Source: Guideline references quoted inside the reasons (for example KDIGO 2012); the wording is a
+#   modelling choice of this simulator.
+# Terms: AKI = acute kidney injury. ACE-I / ARB = blood-pressure drug classes. NSAID = non-steroidal
+#   anti-inflammatory drug. KDIGO = kidney guideline group. MAR = medication administration record.
+#   See docs/reference/glossary.md.
+
 # Medication hold reasons (clinosim/simulator/medication_pipeline.py,
 # Issue #2405): the reason text authored in disease YAMLs (`reason:`), or
 # stored as a MAR hold reason (Issue #3233), → its English and Japanese

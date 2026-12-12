@@ -1,8 +1,20 @@
-# Abnormal-flag marker localization (severity-2 markers only; H/L pass through).
+# What it is: The Japanese wording of the abnormal-result flags on lab values (critical, H, L); only
+#   flags of severity 2 need a translation, H and L pass through.
+# Affects: The flag next to an abnormal lab value in Japanese generated text.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are lower-case flags.
+#   English output keeps the text as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: H / L = high / low. Critical = a dangerously abnormal value. See
+#   docs/reference/glossary.md.
 #
-# Format: <slug>: {en: <english>, ja: <日本語>}
-# Add new language: extend each entry with `<lang_code>: <display>`.
-# Load via ``clinosim.locale.loader.load_narrative_lab_flags()``.
+# Notes:
+#   Abnormal-flag marker localization (severity-2 markers only; H/L pass through).
+#
+#   Format: <slug>: {en: <english>, ja: <日本語>}
+#   Add new language: extend each entry with `<lang_code>: <display>`.
+#   Load via ``clinosim.locale.loader.load_narrative_lab_flags()``.
 
 metadata:
   kind: translation-table

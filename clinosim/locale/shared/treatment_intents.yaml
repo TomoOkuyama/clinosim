@@ -1,3 +1,15 @@
+# What it is: The Japanese wording of the purpose ("intent") text that emergency-department
+#   treatment protocols attach to orders, such as analgesic, antibiotic, anemia management.
+# Affects: The order reason text on generated ServiceRequest and MedicationRequest records in
+#   Japanese output.
+# Read by: clinosim/locale/loaders/narrative.py (through clinosim.locale.loader).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are the English intent text
+#   as written in the encounter protocols; every intent used there must be listed (a test checks
+#   it). English output keeps the text as written unless an en entry is given.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese terms follow common Japanese clinical usage.
+# Terms: ED = emergency department. Intent = why an order is given. See docs/reference/glossary.md.
+
 # ED treatment intents (Issue #3107): the English intent text the encounter
 # protocols write on `treatment[].intent` → its wording in other languages, for
 # the order reason (ServiceRequest / MedicationRequest reasonCode.text).

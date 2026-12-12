@@ -1,25 +1,45 @@
-# iv_infusion_defaults.yaml — per-drug default infusion rate / bolus duration
-# ------------------------------------------------------------------------
-# Referenced by ``clinosim.modules.output.fhir_r4.lib.common.resolve_iv_infusion_default``
-# when emitting ``MedicationRequest.dosageInstruction.doseAndRate.rateQuantity``
-# (continuous drips) or ``dosageInstruction.timing.repeat.duration`` +
-# ``durationUnit=min`` (intermittent bolus) for IV-route orders.
+# What it is: The usual speed at which each intravenous (IV) drug is given: a rate for drips (for
+#   example mL per hour) or a duration in minutes for short infusions. Fast IV pushes carry no rate.
+# Affects: The infusion rate or duration written on generated IV medication orders, and the timing
+#   of the administrations.
+# Read by: clinosim/locale/loaders/clinical.py, used by
+#   clinosim/modules/output/fhir_r4/lib/common.py (resolve_iv_infusion_default) and the medication
+#   emit code.
+# How to edit: Text edit only; keep the YAML structure and quoting. Each drug has a mode
+#   (continuous, bolus or push); continuous needs rate_value and rate_unit, bolus needs
+#   duration_min. Lookup tries the full name, then the longest matching prefix, the first word, the
+#   aliases block and finally the default block.
+# Units: rate_value with rate_unit (mL/h, mcg/min, U/kg/h and so on, UCUM unit strings);
+#   duration_min in minutes.
+# Source: Modelling choice of this simulator, each entry with a rationale in its note: key (typical
+#   product-label and practice ranges).
+# Terms: Continuous = a drip; bolus = a short infusion; push = a very fast injection (under 5
+#   minutes). UCUM = standard unit notation. mcg = microgram. U = unit. See
+#   docs/reference/glossary.md.
 #
-# Background — Issue #966: PR #920 populated ``doseQuantity`` to 94.4 %
-# but skipped the IV-specific rate emission, leaving 421/421 IV-route
-# MedicationRequests without an infusion rate. Real EHRs order IV drugs
-# with explicit rates because downstream drug-safety alerts (KCl > 10
-# mEq/h, vancomycin > 10 mg/min, phenytoin > 50 mg/min) and nursing-side
-# administration reconstruction depend on it.
+# Notes:
+#   iv_infusion_defaults.yaml — per-drug default infusion rate / bolus duration
+#   ------------------------------------------------------------------------
+#   Referenced by ``clinosim.modules.output.fhir_r4.lib.common.resolve_iv_infusion_default``
+#   when emitting ``MedicationRequest.dosageInstruction.doseAndRate.rateQuantity``
+#   (continuous drips) or ``dosageInstruction.timing.repeat.duration`` +
+#   ``durationUnit=min`` (intermittent bolus) for IV-route orders.
 #
-# Rule (feedback_constants_live_in_external_config.md): drip rates and
-# infusion durations are tunable clinical constants that non-engineers
-# (pharmacists, nurses) must be able to adjust — they belong in this
-# yaml, not in Python. The Python side only holds `mode` dispatch logic
-# and the fallback default block below.
+#   Background — Issue #966: PR #920 populated ``doseQuantity`` to 94.4 %
+#   but skipped the IV-specific rate emission, leaving 421/421 IV-route
+#   MedicationRequests without an infusion rate. Real EHRs order IV drugs
+#   with explicit rates because downstream drug-safety alerts (KCl > 10
+#   mEq/h, vancomycin > 10 mg/min, phenytoin > 50 mg/min) and nursing-side
+#   administration reconstruction depend on it.
 #
-# Format
-# ------
+#   Rule (feedback_constants_live_in_external_config.md): drip rates and
+#   infusion durations are tunable clinical constants that non-engineers
+#   (pharmacists, nurses) must be able to adjust — they belong in this
+#   yaml, not in Python. The Python side only holds `mode` dispatch logic
+#   and the fallback default block below.
+#
+#   Format
+#   ------
 #   drugs:
 #     <normalized name (lowercase; spaces + underscores + parens as authored)>:
 #       mode: continuous | bolus | push
@@ -34,7 +54,7 @@
 #       duration_min: <int>        # required for bolus; typical 15 / 30 / 60 / 120
 #       note: "..."                # human-readable rationale (SoT for maintenance)
 #
-# Lookup semantics (see resolve_iv_infusion_default):
+#   Lookup semantics (see resolve_iv_infusion_default):
 #   1. Normalize display_name — strip_protocol_prefix + lowercase
 #   2. Full-string match against drugs map
 #   3. Longest-prefix token match (so "Ceftriaxone 1g IV q8h" → "ceftriaxone")

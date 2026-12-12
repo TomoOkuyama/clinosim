@@ -1,20 +1,35 @@
-# Lab analyte display names — the one table for every output (Issue #2267).
+# What it is: The English and Japanese display names of laboratory tests (analytes), including
+#   alternative spellings used in protocols and text, with an optional full formal name.
+# Affects: The lab names in generated narratives, language-model prompts, diagnostic report
+#   conclusions and FHIR Observation text.
+# Read by: clinosim/locale/loaders/narrative.py (lab_display in clinosim/locale/loader.py).
+# How to edit: Text edit only; keep the YAML structure and quoting. Keys are lower-case lab tokens
+#   (spaces become underscores on lookup). Every entry needs en. formal is only for entries whose
+#   full name differs from the short form.
+# Units: n/a (no numeric values).
+# Source: Modelling choice of this simulator; Japanese names follow standard Japanese laboratory
+#   usage.
+# Terms: Analyte = the substance a lab test measures. Short form = what clinicians write in prose.
+#   Formal = the full analyte name. See docs/reference/glossary.md.
 #
-# Keyed by a lower-cased lab token: the canonical lab name the simulator
-# stores (`lab_constants.yaml` units, `lab_panels.yaml` panels, lowered),
-# plus the alternate spellings that protocols, narrative templates and LLM
-# text use (`hgb`, `total bilirubin`, ...). Lookup lower-cases the token and
-# turns whitespace into `_`.
+# Notes:
+#   Lab analyte display names — the one table for every output (Issue #2267).
 #
-# Entry: {en, ja, formal?: {<lang>: ...}}
+#   Keyed by a lower-cased lab token: the canonical lab name the simulator
+#   stores (`lab_constants.yaml` units, `lab_panels.yaml` panels, lowered),
+#   plus the alternate spellings that protocols, narrative templates and LLM
+#   text use (`hgb`, `total bilirubin`, ...). Lookup lower-cases the token and
+#   turns whitespace into `_`.
+#
+#   Entry: {en, ja, formal?: {<lang>: ...}}
 #   en / ja  — the clinician short form used in prose: narrative lab lists,
 #              LLM prompts and output, DiagnosticReport.conclusion.
 #   formal   — the full analyte name, only where it differs from the short
 #              form; used for FHIR Observation.code.text and the JP-CLINS
 #              LocalCode display of analytes with no standard code.
-# Every entry carries `en` (fallback for any other language).
-# Add a language: add `<lang>: <display>` to the entries.
-# Read through `clinosim.locale.loader.lab_display(name, lang, style=...)`.
+#   Every entry carries `en` (fallback for any other language).
+#   Add a language: add `<lang>: <display>` to the entries.
+#   Read through `clinosim.locale.loader.lab_display(name, lang, style=...)`.
 
 metadata:
   kind: display-table

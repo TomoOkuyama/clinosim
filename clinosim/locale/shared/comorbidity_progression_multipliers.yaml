@@ -1,30 +1,49 @@
-# Comorbidity interaction multipliers for the aging hook's
-# `_disease_progression` pass. When a person carries both a target
-# chronic condition AND a configured trigger comorbidity, the
-# annual stage-advance probability (from `stage_transition.yaml`)
-# is multiplied by the configured factor.
+# What it is: How much faster a chronic disease worsens when the person also has another condition
+#   (for example kidney disease progresses faster in poorly controlled diabetes). The yearly chance
+#   of moving to the next stage is multiplied by a factor.
+# Affects: How quickly simulated chronic diseases advance in people with several conditions or risk
+#   factors (smoking, poor blood sugar control), and so the stages seen at later visits.
+# Read by: clinosim/locale/loaders/clinical.py; applied by clinosim/modules/population/aging.py and
+#   the longitudinal engine.
+# How to edit: Text edit only; keep the YAML structure and quoting. A rule fires only when all of
+#   its conditions match. Several matching rules multiply. Tiers are checked in the listed order and
+#   the first match wins.
+# Units: Multipliers are dimensionless (1.0 = no change, 2.0 = twice as fast). gc (glycemic control)
+#   is a score from 0 to 1; HbA1c in %.
+# Source: Clinical trials cited in the comment above each block (KDIGO 2024, UKPDS 35, ADVANCE); the
+#   factors are rounded modelling choices of this simulator.
+# Terms: CKD = chronic kidney disease. HF = heart failure. DM = diabetes mellitus. IHD = ischaemic
+#   heart disease. NYHA / CCS = heart failure / angina severity classes. HbA1c = average blood sugar
+#   marker. G4+ = kidney stage G4 or worse. See docs/reference/glossary.md.
 #
-# Current scope:
-#  - diabetic nephropathy (DM → CKD with gc-tiered multiplier)
-#  - cardiorenal syndrome (bidirectional: HF → CKD AND CKD → HF)
-#  - cor pulmonale (COPD → HF NYHA progression)
-#  - diabetic atherogenesis (DM → IHD CCS progression with gc tier)
-#  - smoking → COPD progression (current smoker 2.0x, former 1.3x)
-#  - CKD stage-conditional cardiorenal (G4+ bumps HF multiplier up)
+# Notes:
+#   Comorbidity interaction multipliers for the aging hook's
+#   `_disease_progression` pass. When a person carries both a target
+#   chronic condition AND a configured trigger comorbidity, the
+#   annual stage-advance probability (from `stage_transition.yaml`)
+#   is multiplied by the configured factor.
 #
-# Trigger fields recognised by `_comorbidity_multiplier` (all
-# optional; a rule fires only when every supplied trigger matches):
+#   Current scope:
+#   - diabetic nephropathy (DM → CKD with gc-tiered multiplier)
+#   - cardiorenal syndrome (bidirectional: HF → CKD AND CKD → HF)
+#   - cor pulmonale (COPD → HF NYHA progression)
+#   - diabetic atherogenesis (DM → IHD CCS progression with gc tier)
+#   - smoking → COPD progression (current smoker 2.0x, former 1.3x)
+#   - CKD stage-conditional cardiorenal (G4+ bumps HF multiplier up)
 #
-#  requires_any_chronic   -> list of ICDs. ANY match against
+#   Trigger fields recognised by `_comorbidity_multiplier` (all
+#   optional; a rule fires only when every supplied trigger matches):
+#
+#   requires_any_chronic   -> list of ICDs. ANY match against
 #                            person.chronic_conditions activates.
-#  requires_smoking_in    -> list of smoking_status values
+#   requires_smoking_in    -> list of smoking_status values
 #                            ("current"/"former"/"never"). ANY match.
-#  requires_target_stage_in -> list of stage strings. Matched against
+#   requires_target_stage_in -> list of stage strings. Matched against
 #                            person.disease_stages[target_icd], so the
 #                            rule only fires when the target itself
 #                            has advanced to one of the listed stages.
 #
-# Lookup lifecycle (per-person, per-year, per-ICD):
+#   Lookup lifecycle (per-person, per-year, per-ICD):
 #   1. aging._disease_progression picks the target ICD's stage
 #      transition entry from stage_transition.yaml (gives base rate).
 #   2. for every rule under
@@ -37,15 +56,15 @@
 #      in listed order, first match wins. If no tier matches,
 #      default_multiplier (if present, else 1.0) is used.
 #
-# Why previous-year gc: the pass_fn ordering inside
-# advance_population runs _disease_progression as the second of
-# four passes, and chronic_conditions iteration order determines
-# whether E11's glycemic_trajectory entry for the CURRENT year has
-# been written before N18 is evaluated. Reading
-# person.glycemic_trajectory[year - 1] (end of previous year) gives
-# deterministic, order-independent behavior and is clinically
-# well-defined (year y's progression reflects the control attained
-# through year y-1).
+#   Why previous-year gc: the pass_fn ordering inside
+#   advance_population runs _disease_progression as the second of
+#   four passes, and chronic_conditions iteration order determines
+#   whether E11's glycemic_trajectory entry for the CURRENT year has
+#   been written before N18 is evaluated. Reading
+#   person.glycemic_trajectory[year - 1] (end of previous year) gives
+#   deterministic, order-independent behavior and is clinically
+#   well-defined (year y's progression reflects the control attained
+#   through year y-1).
 
 metadata:
   kind: reference

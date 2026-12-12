@@ -1,6 +1,20 @@
-# Country-specific naming rules
-# Used by population engine to generate household-appropriate names
-# Adding a new country = adding a section here + a names/{country}.yaml file
+# What it is: How people are named in each country: whether the family name comes first, which name
+#   parts exist, whether a phonetic reading is needed, and how spouses and children get their
+#   surnames.
+# Affects: The names of generated people and the surnames shared inside a household.
+# Read by: clinosim/locale/loaders/demographics.py, used by clinosim/modules/population/engine.py.
+# How to edit: Text edit only; keep the YAML structure and quoting. One block per country code.
+#   Adding a country also needs a names file (locale/<cc>/names.yaml).
+# Units: Keys ending in _probability are probabilities per person (0.0 to 1.0); everything else is a
+#   text setting.
+# Source: Modelling choice of this simulator, following each country's general naming custom.
+# Terms: Patronymic = a name derived from the father's name. Katakana = the Japanese script used for
+#   phonetic readings. See docs/reference/glossary.md.
+#
+# Notes:
+#   Country-specific naming rules
+#   Used by population engine to generate household-appropriate names
+#   Adding a new country = adding a section here + a names/{country}.yaml file
 
 metadata:
   kind: reference
