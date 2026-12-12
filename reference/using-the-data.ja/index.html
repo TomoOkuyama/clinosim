@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -3015,7 +3045,7 @@
 <li>期間は明示してください。<code>clinosim simulate</code> は <code>--end</code> の既定が<strong>昨日</strong>、<code>--start</code> の既定がその 1 年前なので、<code>--start</code> と <code>--end</code> を省くと明日には違うデータになります。プリセットは <code>datasets/&lt;name&gt;/spec.yaml</code> で両方の日付を固定しています。</li>
 <li>実行ごとに変わるのは時刻まわりのメタデータです: <code>fhir_r4/manifest.json</code>、<code>fhir_r4/_generator_metadata.json</code>、<code>cif/metadata.json</code>、narrative の <code>manifest.json</code>。</li>
 <li>LLM プロバイダが書いた narrative は、この契約の対象外です。契約が覆うのは構造化データとテンプレート narrative です。<a href="#narrative-の出どころ">テンプレート文と LLM 文の見分け方</a>を参照してください。</li>
-<li>リリースの JP プリセットは JP-CLINS パッケージ無しでビルドされ、旧形式の 5 桁 JLAC10 OID を持ちます。パッケージの無いマシンでバイト単位で再現するには <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> を設定します。設定せず、パッケージも無いと、<code>clinosim dataset build jp-100</code> はエラーで止まります。パッケージを入れた環境のビルドはリリースと一致しません。</li>
+<li>JP プリセットは JP-CLINS パッケージを使ってビルドされ、17 桁の JLAC10 検査コードを持ちます。パッケージは <code>clinosim terminology fetch --country jp</code> で一度取得してください (<a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a>)。同じ clinosim バージョンで同じ版のパッケージなら同じバイト列になります。パッケージが無いと <code>clinosim dataset build jp-100</code> は、このコマンドを示すエラーで止まります。</li>
 </ul>
 <h2 id="時刻の扱い">時刻の扱い<a class="headerlink" href="#時刻の扱い" title="Permanent link">&para;</a></h2>
 <ul>

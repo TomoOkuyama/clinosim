@@ -510,6 +510,8 @@
       
         
       
+        
+      
     
     
     
@@ -572,6 +574,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -1383,6 +1413,17 @@
     <span class="md-ellipsis">
       
         Distribution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terminology-editions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terminology editions
       
     </span>
   </a>
@@ -3046,6 +3087,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#terminology-editions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terminology editions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#maintenance" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3236,7 +3288,7 @@
 <p><strong>Over what time frame?</strong> The simulated window is 3 months (<code>-100</code> presets) or 6 months (<code>-1000</code> presets) starting 2026-01-01. The dates are simulated dates, not collection dates; the generator has not observed any real period.</p>
 <p><strong>Were there ethical reviews or consent processes?</strong> Not applicable: no human subjects or real records are involved.</p>
 <h2 id="preprocessing-cleaning-and-labelling">Preprocessing, cleaning and labelling<a class="headerlink" href="#preprocessing-cleaning-and-labelling" title="Permanent link">&para;</a></h2>
-<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built <strong>without the JP-CLINS package</strong> (the release runner has none) and with <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code>, so they carry the legacy 5-digit JLAC10 OIDs instead of JP-CLINS eCS laboratory codings. <code>clinosim eval -d</code> on the <code>jp-100</code> build therefore reports 0 of 425 laboratory Observations on the JP-CLINS laboratory axis (overall score 76.9, status FAIL), while the JP Core axis passes; the <code>us-100</code> build scores 91.6 (PASS). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
+<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built <strong>with the JP-CLINS packages</strong> (the release workflow fetches them with <code>clinosim terminology fetch --country jp</code>), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (checked on 2026-12-12). The release fails if a JP preset does not pass that axis. See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
 <h2 id="uses">Uses<a class="headerlink" href="#uses" title="Permanent link">&para;</a></h2>
 <p><strong>Intended uses.</strong></p>
 <ul>
@@ -3273,6 +3325,110 @@
 </ul>
 <p>The owner, the edition and the files in which clinosim carries each terminology are listed in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> and <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a>; the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.</p>
 <p><strong>Citation.</strong> Cite the clinosim release you built or downloaded; <code>CITATION.cff</code> at the repository root gives the reference text.</p>
+<h2 id="terminology-editions">Terminology editions<a class="headerlink" href="#terminology-editions" title="Permanent link">&para;</a></h2>
+<p>The presets are built with the editions that <code>clinosim/codes/sources.yaml</code> (the manifest) names; <code>clinosim terminology status</code> prints the same list for the version you installed. At the time of writing:</p>
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Terminology</th>
+<th>Edition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US</td>
+<td>ICD-10-CM (CMS)</td>
+<td>FY2027</td>
+</tr>
+<tr>
+<td>US</td>
+<td>RxNorm</td>
+<td>2026-10-28</td>
+</tr>
+<tr>
+<td>US</td>
+<td>CPT</td>
+<td>2024</td>
+</tr>
+<tr>
+<td>US</td>
+<td>CVX</td>
+<td>2026-06</td>
+</tr>
+<tr>
+<td>US</td>
+<td>OMB race and ethnicity categories</td>
+<td>2024</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>ICD-10 with the MHLW Japanese names</td>
+<td>2013</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>YJ drug price list (MHLW)</td>
+<td>2026-06-12</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>MEDIS-DC 医薬品HOTコードマスター</td>
+<td>2026-10-31</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>MEDIS-DC 標準病名マスター</td>
+<td>5.18, a fragment (the diseases clinosim emits)</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>医科診療行為マスター (SSK)</td>
+<td>2026-10-13</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JLAC10 snapshot</td>
+<td>137</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JP-CLINS (fetched)</td>
+<td>1.13.0</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>jpfhir-terminology (fetched; the 17-digit JLAC10 CodeSystems)</td>
+<td>2.2606.0</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JIS X 0401 prefecture codes</td>
+<td>2010</td>
+</tr>
+<tr>
+<td>US and JP</td>
+<td>LOINC</td>
+<td>2.83</td>
+</tr>
+<tr>
+<td>US and JP</td>
+<td>SNOMED CT</td>
+<td>2025-02-01</td>
+</tr>
+<tr>
+<td>US and JP</td>
+<td>WHO ICD-10</td>
+<td>2019</td>
+</tr>
+<tr>
+<td>US and JP</td>
+<td>UCUM</td>
+<td>2.1</td>
+</tr>
+</tbody>
+</table>
+<p>How to obtain the fetched packages and how to move to a newer edition: <a href="../../getting-started/terminologies/">Terminologies: obtaining and updating</a>. The JP-CLINS and jpfhir-terminology packages are not redistributed with clinosim or with the datasets.</p>
 <h2 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h2>
 <p><strong>Who maintains it?</strong> The clinosim maintainers, through the GitHub repository. Report a problem as an issue; the severity scale is in <a href="../../development/issue-severity/">Issue severity</a>.</p>
 <p><strong>Will it be updated?</strong> The presets are rebuilt by the release workflow for every tagged release, with the options above. A release's data can differ from the previous release's (see <a href="../../getting-started/versioning/#what-a-release-means-for-your-data">what a release means for your data</a>), so pin the tag.</p>

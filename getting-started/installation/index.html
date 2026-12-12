@@ -17,7 +17,7 @@
         <link rel="prev" href="../..">
       
       
-        <link rel="next" href="../quick-start/">
+        <link rel="next" href="../terminologies/">
       
       
         
@@ -512,6 +512,8 @@
       
         
       
+        
+      
     
     
     
@@ -674,6 +676,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3016,15 +3046,7 @@
 <ul>
 <li>Python 3.11+</li>
 <li>Main dependencies: numpy, scipy, pydantic, pyyaml, httpx, mpmath</li>
-<li><strong>JP generation (<code>--country JP</code>)</strong> needs the JP-CLINS FHIR package
-  (<code>clinical-information-sharing#1.13.0</code> + <code>jpfhir-terminology#2.2606.0</code>),
-  installed with <code>clinosim terminology fetch --country jp</code> (or found in the
-  <code>fhir</code> CLI cache <code>~/.fhir/packages/</code>, or pointed to by
-  <code>CLINOSIM_JP_CLINS_PKG_DIR</code>). The packages are not bundled with
-  clinosim or the PyPI package: you fetch them yourself (download URLs,
-  versions and SHA256 in <a href="../../jp-clins/#installing-the-jp-clins-packages-required-for-jp-generation">JP-CLINS</a>).
-  Without them a JP run (and <code>dataset build jp-100</code> / <code>jp-1000</code>) exits
-  with an error.</li>
+<li><strong>JP generation (<code>--country JP</code>)</strong> needs the JP-CLINS FHIR packages. They are not bundled with clinosim or the PyPI package; fetch them once with <code>clinosim terminology fetch --country jp</code>. Without them a JP run (and <code>dataset build jp-100</code> / <code>jp-1000</code>) exits with an error that names this command. US generation needs nothing to be fetched. Where the files go, offline use and updating: <a href="../terminologies/">Terminologies: obtaining and updating</a>.</li>
 <li><strong>Optional:</strong><ul>
 <li>Ollama for local LLM narrative generation</li>
 <li>The <code>clinosim[parquet]</code> extra (pyarrow + pandas) is a placeholder:
@@ -3095,13 +3117,13 @@ well as from a source checkout.</p>
         
         
           
-          <a href="../quick-start/" class="md-footer__link md-footer__link--next" aria-label="Next: Quick start">
+          <a href="../terminologies/" class="md-footer__link md-footer__link--next" aria-label="Next: Terminologies: obtaining and updating">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Quick start
+                Terminologies: obtaining and updating
               </div>
             </div>
             <div class="md-footer__button md-icon">

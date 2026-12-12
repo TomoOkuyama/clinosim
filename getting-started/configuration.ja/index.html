@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -2975,9 +3005,14 @@ machine-readable リストは <code>clinosim simulate --help</code> を実行。
 </thead>
 <tbody>
 <tr>
+<td><code>CLINOSIM_TERMINOLOGY_DIR</code></td>
+<td>プラットフォームのユーザーキャッシュ</td>
+<td><code>clinosim terminology fetch</code> がパッケージを保存し、実行が探す場所。<a href="../terminologies.ja/">用語体系の取得と更新</a>参照</td>
+</tr>
+<tr>
 <td><code>CLINOSIM_JP_CLINS_PKG_DIR</code></td>
 <td>未設定</td>
-<td>JP-CLINS パッケージの <code>package/</code> ディレクトリへのパス。最初に探索され、無ければ <code>fhir</code> CLI キャッシュ (<code>~/.fhir/packages/</code>) を使用。<code>--country JP</code> にはパッケージが必要で、利用者自身で導入する (<a href="../../jp-clins.ja/"><code>jp-clins.ja.md</code></a> 参照)</td>
+<td>JP-CLINS と jpfhir-terminology のパッケージファイルを置いたフォルダ。キャッシュより先に探されます。オフラインのコピーにだけ必要で、通常は <code>clinosim terminology fetch --country jp</code> で足ります (<a href="../terminologies.ja/">用語体系</a>)</td>
 </tr>
 <tr>
 <td><code>CLINOSIM_LOG_LEVEL</code></td>

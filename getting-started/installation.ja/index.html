@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -2916,14 +2946,7 @@
 <ul>
 <li>Python 3.11+</li>
 <li>主要依存: numpy / scipy / pydantic / pyyaml / httpx / mpmath</li>
-<li><strong>JP 生成 (<code>--country JP</code>)</strong> には JP-CLINS FHIR パッケージ
-  (<code>clinical-information-sharing#1.13.0</code> + <code>jpfhir-terminology#2.2606.0</code>)
-  が必要。<code>fhir</code> CLI キャッシュ (<code>~/.fhir/packages/</code>) に導入するか、
-  <code>CLINOSIM_JP_CLINS_PKG_DIR</code> で指定する。パッケージは clinosim にも PyPI
-  パッケージにも同梱されていないため、<code>clinosim terminology fetch --country jp</code>
-  で利用者自身が取得する (ダウンロード
-  URL・バージョン・SHA256 は <a href="../../jp-clins.ja/">JP-CLINS</a> 参照)。無い場合、
-  JP 実行 (<code>dataset build jp-100</code> / <code>jp-1000</code> を含む) はエラー終了する。</li>
+<li><strong>JP 生成 (<code>--country JP</code>)</strong> には JP-CLINS FHIR パッケージが必要。clinosim にも PyPI パッケージにも同梱されていないため、<code>clinosim terminology fetch --country jp</code> で一度だけ取得する。無い場合、JP 実行 (<code>dataset build jp-100</code> / <code>jp-1000</code> を含む) は、このコマンドを示すエラーで終了する。US 生成に取得は不要。保存先、オフラインでの使い方、更新は<a href="../terminologies.ja/">用語体系の取得と更新</a>を参照。</li>
 <li><strong>オプション:</strong><ul>
 <li>ローカル LLM narrative 生成用 Ollama</li>
 <li><code>clinosim[parquet]</code> extra (pyarrow + pandas) は予約のみ: CIF の

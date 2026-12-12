@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -3093,55 +3123,18 @@ StructureDefinition canonical URL は v1.12.0 (2026-02-16) baseline
 <p><code>--country JP</code> と JP データセットプリセット (<code>jp-100</code> / <code>jp-1000</code>) は、
 JP-CLINS の検体検査コーディング (eCS StructureDefinition と JLAC10 17 桁
 の CoreLabo / InfectionLabo CodeSystem) を、公式 FHIR パッケージから実行時
-に読み込みます。パッケージは jpfhir.jp が CC0-1.0 で公開しています。
+に読み込みます。パッケージは jpfhir.jp が公開しています (clinosim が記録したライセンス上の事実と、再配布しない理由は<a href="../getting-started/terminologies.ja/">用語体系の取得と更新</a>にあります)。
 リポジトリにも PyPI パッケージにも <strong>同梱されていない</strong> ので、利用者自身で
 一度導入してください。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp
 </span></code></pre></div>
-<p>このコマンドは下の 2 つのパッケージをダウンロードし、各ダウンロードの SHA256 と
+<p>このコマンドは 2 つのパッケージ (JP-CLINS と jpfhir-terminology) をダウンロードし、各ダウンロードの SHA256 と
 <code>package.json</code> のバージョンを検証して、clinosim のキャッシュ
 (<code>$CLINOSIM_TERMINOLOGY_DIR</code>、無ければユーザーのキャッシュディレクトリ。
 <code>clinosim terminology status --country jp</code> で確認できます) に導入します。
 これだけで十分で、JP 実行はそこから見つけます。Java も <code>fhir</code> CLI も使いません。</p>
-<table>
-<thead>
-<tr>
-<th>パッケージ</th>
-<th>バージョン</th>
-<th>ダウンロード</th>
-<th>SHA256</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>clinical-information-sharing</code> (JP-CLINS)</td>
-<td>1.13.0</td>
-<td><a href="https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz">https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz</a></td>
-<td><code>37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc</code></td>
-</tr>
-<tr>
-<td><code>jpfhir-terminology</code></td>
-<td>2.2606.0</td>
-<td><a href="https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz">https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz</a></td>
-<td><code>831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff</code></td>
-</tr>
-</tbody>
-</table>
-<p>pin しているのはチャンネル URL (<code>igv1</code>) ではなくバージョン付き URL
-(<code>igv1.13.0</code>) です。2026-12-12 時点で両者は 1.13.0 の異なる tarball を配信して
-おり、チャンネルは動き得ます。チャンネル URL の tarball はフォールバックとして
-受け付けます (その SHA256 も manifest にあります)。URL・バージョン・SHA256 の
-pin は <code>clinosim/codes/sources.yaml</code> にだけあり、CI とリリース済み JP データセット
-が使うものです。同じバージョンならリリース済み JP プリセットと同じバイト列が
-得られます。</p>
-<p>ネットワークが無い場合は、パッケージファイルのディレクトリ
-(<code>CLINOSIM_JP_CLINS_PKG_DIR</code>) か <code>fhir</code> CLI キャッシュ
-(<code>~/.fhir/packages/&lt;id&gt;#&lt;version&gt;/package/</code>) も使えます。探索順は
-<code>docs/design-guides/terminology-sources-spec.md</code> の第 4 節にあります。</p>
-<p>パッケージが無いと JP 実行はエラー終了します。<code>--allow-legacy</code> /
-<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> はテストハーネス用の逃げ道に限られ
-(JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力します)、データ生成には使わ
-ないでください。</p>
+<p>どのパッケージのどのバージョンが、どこに入っているかは <code>clinosim terminology status --country jp</code> で確認できます。各パッケージの URL・バージョン・SHA256 は <code>clinosim/codes/sources.yaml</code> にだけ書かれ、より新しい版を名指しする clinosim のリリースが出たら、取得コマンドをもう一度実行すれば取り込めます。オフラインでの使い方、キャッシュの場所、環境変数、更新は<a href="../getting-started/terminologies.ja/">用語体系の取得と更新</a>にあります。</p>
+<p>パッケージが無いと JP 実行は、取得コマンドを示すエラーで終了します。<code>--allow-legacy</code> / <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> はテストハーネス用の逃げ道に限られ (JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力します)、データ生成には使わないでください。</p>
 <h2 id="スコープ">スコープ<a class="headerlink" href="#スコープ" title="Permanent link">&para;</a></h2>
 <p>急性期病院 EHR/EMR データ生成、<code>country=JP</code>。</p>
 <h3 id="6-情報項目--5-プロファイル-pr1">6 情報項目 / 5 プロファイル (PR1)<a class="headerlink" href="#6-情報項目--5-プロファイル-pr1" title="Permanent link">&para;</a></h3>

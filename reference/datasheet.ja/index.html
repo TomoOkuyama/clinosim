@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -2902,6 +2932,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#用語体系の版" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        用語体系の版
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#保守" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3092,7 +3133,7 @@
 <p><strong>対象期間は。</strong> シミュレートされる期間は、<code>-100</code> プリセットが 3 か月、<code>-1000</code> プリセットが 6 か月で、2026-01-01 に始まります。日付はシミュレート上の日付であり、収集日ではありません。生成器は実在のどの期間も観測していません。</p>
 <p><strong>倫理審査や同意は。</strong> 該当しません。人を対象とする情報も実記録も使っていません。</p>
 <h2 id="前処理クリーニングラベル付け">前処理、クリーニング、ラベル付け<a class="headerlink" href="#前処理クリーニングラベル付け" title="Permanent link">&para;</a></h2>
-<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。リリースの JP プリセットは <strong>JP-CLINS パッケージ無し</strong>でビルドされ (リリースのランナーに入っていません)、<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> を付けるため、JP-CLINS eCS の検査コーディングではなく旧形式の 5 桁 JLAC10 OID を持ちます。そのため <code>jp-100</code> のビルドに <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 0 件 (総合スコア 76.9、判定 FAIL) となり、JP Core の軸は通ります。<code>us-100</code> のビルドは 91.6 (PASS) です。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
+<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。リリースの JP プリセットは <strong>JP-CLINS パッケージを使って</strong>ビルドされます (リリースのワークフローが <code>clinosim terminology fetch --country jp</code> で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 425 件で通ります (2026-12-12 確認)。JP プリセットがこの軸を通らなければリリースは失敗します。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
 <h2 id="用途">用途<a class="headerlink" href="#用途" title="Permanent link">&para;</a></h2>
 <p><strong>想定する用途。</strong></p>
 <ul>
@@ -3129,6 +3170,110 @@
 </ul>
 <p>各用語体系の所有者、版、clinosim でそれを収めているファイルは <a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> と <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.ja.md"><code>THIRD_PARTY_TERMINOLOGIES.ja.md</code></a> にあります。各所有者のページが、その内容の利用条件を示します。データセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。</p>
 <p><strong>引用。</strong> 作成またはダウンロードした clinosim のリリースを引用してください。引用文はリポジトリ直下の <code>CITATION.cff</code> にあります。</p>
+<h2 id="用語体系の版">用語体系の版<a class="headerlink" href="#用語体系の版" title="Permanent link">&para;</a></h2>
+<p>プリセットは、<code>clinosim/codes/sources.yaml</code> (manifest) が名指しする版でビルドされます。インストールしたバージョンについて同じ一覧を <code>clinosim terminology status</code> が表示します。執筆時点では次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>プリセット</th>
+<th>用語体系</th>
+<th>版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>US</td>
+<td>ICD-10-CM (CMS)</td>
+<td>FY2027</td>
+</tr>
+<tr>
+<td>US</td>
+<td>RxNorm</td>
+<td>2026-10-28</td>
+</tr>
+<tr>
+<td>US</td>
+<td>CPT</td>
+<td>2024</td>
+</tr>
+<tr>
+<td>US</td>
+<td>CVX</td>
+<td>2026-06</td>
+</tr>
+<tr>
+<td>US</td>
+<td>OMB 人種・民族区分</td>
+<td>2024</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>厚生労働省の日本語名を持つ ICD-10</td>
+<td>2013</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>YJ 薬価基準収載品目リスト (厚生労働省)</td>
+<td>2026-06-12</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>MEDIS-DC 医薬品HOTコードマスター</td>
+<td>2026-10-31</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>MEDIS-DC 標準病名マスター</td>
+<td>5.18 の一部 (clinosim が出力する病名)</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>医科診療行為マスター (社会保険診療報酬支払基金)</td>
+<td>2026-10-13</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JLAC10 スナップショット</td>
+<td>137</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JP-CLINS (取得して使用)</td>
+<td>1.13.0</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系)</td>
+<td>2.2606.0</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JIS X 0401 都道府県コード</td>
+<td>2010</td>
+</tr>
+<tr>
+<td>US と JP</td>
+<td>LOINC</td>
+<td>2.83</td>
+</tr>
+<tr>
+<td>US と JP</td>
+<td>SNOMED CT</td>
+<td>2025-02-01</td>
+</tr>
+<tr>
+<td>US と JP</td>
+<td>WHO ICD-10</td>
+<td>2019</td>
+</tr>
+<tr>
+<td>US と JP</td>
+<td>UCUM</td>
+<td>2.1</td>
+</tr>
+</tbody>
+</table>
+<p>取得して使うパッケージの入手方法と新しい版への移り方は<a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a>にあります。JP-CLINS と jpfhir-terminology のパッケージは、clinosim にもデータセットにも再配布していません。</p>
 <h2 id="保守">保守<a class="headerlink" href="#保守" title="Permanent link">&para;</a></h2>
 <p><strong>誰が保守するか。</strong> GitHub リポジトリを通じて clinosim のメンテナです。問題は Issue で報告してください。重大度の尺度は <a href="../../development/issue-severity.ja/">Issue の重大度</a>にあります。</p>
 <p><strong>更新されるか。</strong> タグ付きリリースごとに、リリースのワークフローが上のオプションでプリセットを作り直します。リリース間でデータが変わることがあるため (<a href="../../getting-started/versioning.ja/#リリース番号がデータに意味すること">リリース番号がデータに意味すること</a>参照)、タグを固定してください。</p>

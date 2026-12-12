@@ -510,6 +510,8 @@
       
         
       
+        
+      
     
     
     
@@ -572,6 +574,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -3181,7 +3211,7 @@
 <li>Give the window explicitly. <code>clinosim simulate</code> defaults <code>--end</code> to <strong>yesterday</strong> and <code>--start</code> to one year before that, so a command without <code>--start</code> and <code>--end</code> gives different data tomorrow. The presets fix both dates in <code>datasets/&lt;name&gt;/spec.yaml</code>.</li>
 <li>Wall-clock metadata is expected to differ between runs: <code>fhir_r4/manifest.json</code>, <code>fhir_r4/_generator_metadata.json</code>, <code>cif/metadata.json</code> and the narrative <code>manifest.json</code>.</li>
 <li>Narratives written by an LLM provider are outside this contract: the contract covers the structural data and the template narratives. See <a href="#narrative-provenance">How to tell template text from LLM text</a>.</li>
-<li>The released JP presets are built without the JP-CLINS package and carry legacy 5-digit JLAC10 OIDs. To rebuild them byte-for-byte on a machine without the package, set <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code>; without it (and without the package) <code>clinosim dataset build jp-100</code> stops with an error. With the package installed the build differs from the release.</li>
+<li>The JP presets are built with the JP-CLINS packages and carry 17-digit JLAC10 laboratory codes. Fetch the packages once with <code>clinosim terminology fetch --country jp</code> (<a href="../../getting-started/terminologies/">Terminologies: obtaining and updating</a>); the same clinosim version with the same package editions gives the same bytes. Without the packages <code>clinosim dataset build jp-100</code> stops with an error that names this command.</li>
 </ul>
 <h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">&para;</a></h2>
 <ul>

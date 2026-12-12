@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -3089,53 +3119,18 @@ this document continue to hold.</p>
 <p><code>--country JP</code> and the JP dataset presets (<code>jp-100</code>, <code>jp-1000</code>) read the
 JP-CLINS lab coding (the eCS StructureDefinition and the JLAC10 17-digit
 CoreLabo / InfectionLabo CodeSystems) from the official FHIR packages at
-run time. The packages are published by jpfhir.jp under CC0-1.0. They are
+run time. The packages are published by jpfhir.jp (the licence facts clinosim recorded for them, and why they are not redistributed, are in <a href="../getting-started/terminologies/#why-jp-packages-are-fetched-not-shipped">Terminologies: obtaining and updating</a>). They are
 <strong>not</strong> bundled in the repository or in the PyPI package, so install them
 yourself once:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp
 </span></code></pre></div>
-<p>The command downloads the two packages below, checks the SHA256 of each download and
+<p>The command downloads the two packages (JP-CLINS and jpfhir-terminology), checks the SHA256 of each download and
 the version in its <code>package.json</code>, and installs them into the clinosim cache
 (<code>$CLINOSIM_TERMINOLOGY_DIR</code>, else the user cache directory; see
 <code>clinosim terminology status --country jp</code>). Nothing else is needed: a JP run
 finds them there. No Java and no <code>fhir</code> CLI is involved.</p>
-<table>
-<thead>
-<tr>
-<th>Package</th>
-<th>Version</th>
-<th>Download</th>
-<th>SHA256</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>clinical-information-sharing</code> (JP-CLINS)</td>
-<td>1.13.0</td>
-<td><a href="https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz">https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz</a></td>
-<td><code>37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc</code></td>
-</tr>
-<tr>
-<td><code>jpfhir-terminology</code></td>
-<td>2.2606.0</td>
-<td><a href="https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz">https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz</a></td>
-<td><code>831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff</code></td>
-</tr>
-</tbody>
-</table>
-<p>The versioned URL (<code>igv1.13.0</code>) is pinned, not the channel URL (<code>igv1</code>): the two served
-different tarballs of 1.13.0 on 2026-12-12, and the channel can move. The channel tarball
-is accepted as a fallback (its own SHA256 is in the manifest). The URL, version and SHA256
-pins live only in <code>clinosim/codes/sources.yaml</code>; they are what CI and the released JP
-datasets use, so the same versions give the same bytes as the released JP presets.</p>
-<p>Without network access, a directory of the package files can be used instead
-(<code>CLINOSIM_JP_CLINS_PKG_DIR</code>), or the packages can sit in the <code>fhir</code> CLI cache
-(<code>~/.fhir/packages/&lt;id&gt;#&lt;version&gt;/package/</code>); the lookup order is in
-<code>docs/design-guides/terminology-sources-spec.md</code> section 4.</p>
-<p>Without the packages a JP run exits with an error;
-<code>--allow-legacy</code> / <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> exist only as an
-escape hatch for test harnesses (they emit legacy 5-digit JLAC10 codes that
-are not JP-CLINS compliant) and are not meant for generating data.</p>
+<p>Which packages, which versions and where the files go: <code>clinosim terminology status --country jp</code>. The URL, version and SHA256 of each package are written once, in <code>clinosim/codes/sources.yaml</code>; a new clinosim release that names a newer edition is picked up by running the fetch command again. Offline use, the cache folder, the environment variables and updating are explained in <a href="../getting-started/terminologies/">Terminologies: obtaining and updating</a>.</p>
+<p>Without the packages a JP run exits with an error that names the fetch command. <code>--allow-legacy</code> / <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> exist only as an escape hatch for test harnesses (they emit legacy 5-digit JLAC10 codes that are not JP-CLINS compliant) and are not meant for generating data.</p>
 <h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
 <p>Acute-care hospital EHR/EMR data generation, <code>country=JP</code>.</p>
 <h3 id="6-information-items--5-profiles-pr1">6 information items / 5 profiles (PR1)<a class="headerlink" href="#6-information-items--5-profiles-pr1" title="Permanent link">&para;</a></h3>

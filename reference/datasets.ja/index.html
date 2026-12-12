@@ -504,6 +504,8 @@
       
         
       
+        
+      
     
     
     
@@ -566,6 +568,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -2923,12 +2953,7 @@ Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。「人口」�
 <code>cif/metadata.json</code>、narrative の <code>manifest.json</code>) を除いてリリースの build と
 一致します。これが決定性の契約で、<code>reproducibility</code> CI ジョブが全 push で
 確認しています (<a href="../../development/reproducibility.ja/">再現性</a>参照)。</p>
-<p>リリースの JP プリセットは <strong>JP-CLINS パッケージ無し</strong>で
-<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> を付けてビルドされるため、旧形式の
-5 桁 JLAC10 OID を持ちます。パッケージ無しで JP プリセットを再ビルドするには同じ変数を
-設定します (<code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100
---output ./jp-100-out</code>)。変数もパッケージも無いとビルドはエラーで止まり、
-パッケージを入れた環境の出力はリリースと一致しません。</p>
+<p>JP プリセットは JP-CLINS パッケージを使ってビルドされます (リリースのワークフローが先に <code>clinosim terminology fetch --country jp</code> を実行します)。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に <code>clinosim terminology fetch --country jp</code> でパッケージを一度取得します (<a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a>)。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版のパッケージなら、同じバイト列になります。</p>
 <h2 id="pre-built-データセットのダウンロード">Pre-built データセットのダウンロード<a class="headerlink" href="#pre-built-データセットのダウンロード" title="Permanent link">&para;</a></h2>
 <p>タグ付きリリースごとに、4 つのプリセットが
 <code>clinosim-dataset-&lt;name&gt;-v&lt;VERSION&gt;.tar.gz</code> として

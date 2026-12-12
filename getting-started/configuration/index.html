@@ -512,6 +512,8 @@
       
         
       
+        
+      
     
     
     
@@ -575,6 +577,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminologies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminologies: obtaining and updating
   
 
     
@@ -3073,9 +3103,14 @@
 </thead>
 <tbody>
 <tr>
+<td><code>CLINOSIM_TERMINOLOGY_DIR</code></td>
+<td>the platform user cache</td>
+<td>Folder where <code>clinosim terminology fetch</code> stores packages and where runs look for them. See <a href="../terminologies/">Terminologies: obtaining and updating</a></td>
+</tr>
+<tr>
 <td><code>CLINOSIM_JP_CLINS_PKG_DIR</code></td>
 <td>unset</td>
-<td>Path to the JP-CLINS package's <code>package/</code> directory. Searched first; otherwise the <code>fhir</code> CLI cache (<code>~/.fhir/packages/</code>) is used. <code>--country JP</code> needs the packages, which you install yourself (see <a href="../../jp-clins/"><code>jp-clins.md</code></a>)</td>
+<td>A folder holding the JP-CLINS and jpfhir-terminology package files, looked at before the cache. Only needed for an offline copy; normally <code>clinosim terminology fetch --country jp</code> is enough (<a href="../terminologies/">Terminologies</a>)</td>
 </tr>
 <tr>
 <td><code>CLINOSIM_LOG_LEVEL</code></td>
