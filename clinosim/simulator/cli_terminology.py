@@ -1,4 +1,9 @@
-"""``clinosim terminology status / fetch / import`` (Issue #4814).
+"""The ``clinosim terminology status / fetch / import`` commands.
+
+These commands show, download and import the external code lists and FHIR
+packages that clinosim reads but does not ship (for example JP-CLINS). They
+change no generated data by themselves; they make the packages available so
+that generation and validation can use them.
 
 Obtain and inspect the external terminologies and FHIR packages clinosim reads.
 Everything is driven by the manifest ``clinosim/codes/sources.yaml``; the rules
@@ -28,6 +33,7 @@ _FETCH_HINT = "clinosim terminology fetch --country {country}"
 
 
 def register(sub: argparse._SubParsersAction) -> None:
+    """Add the ``terminology`` command and its subcommands to the CLI parser."""
     t = sub.add_parser(
         "terminology",
         help="Show, fetch and import the external terminologies and FHIR packages (JP-CLINS, JP Core, ...)",
@@ -136,6 +142,7 @@ def _source_report(source: Source, cache: str | None) -> dict[str, Any]:
 
 
 def run_status(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Print, for each terminology source, its version and whether it is installed locally."""
     reports = [_source_report(s, args.dir) for s in load_sources().sources if _matches(s, args.country)]
     if args.json:
         print(json.dumps({"cache_dir": str(cache_dir(args.dir)), "sources": reports}, ensure_ascii=False, indent=2))
@@ -188,6 +195,7 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
 
 
 def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Download the selected packages into the local cache and verify their checksums."""
     failures = 0
     for source, pkg in _selected_packages(args, parser):
         label = f"{source.id}: {package_dir_name(pkg)}"
@@ -234,6 +242,7 @@ def run_validator(args: Any, parser: argparse.ArgumentParser) -> None:
 
 
 def run_import(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Copy a user-supplied terminology file into the cache for a source that cannot be downloaded."""
     manifest = load_sources()
     importable = sorted(s.id for s in manifest.sources if s.handling == "user-imported")
     known = {s.id: s for s in manifest.sources}
