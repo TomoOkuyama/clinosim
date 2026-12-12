@@ -47,7 +47,7 @@ clinosim guarantees that the **same clinosim version with the same options gives
 - Give the window explicitly. `clinosim simulate` defaults `--end` to **yesterday** and `--start` to one year before that, so a command without `--start` and `--end` gives different data tomorrow. The presets fix both dates in `datasets/<name>/spec.yaml`.
 - Wall-clock metadata is expected to differ between runs: `fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json` and the narrative `manifest.json`.
 - Narratives written by an LLM provider are outside this contract: the contract covers the structural data and the template narratives. See [How to tell template text from LLM text](#narrative-provenance).
-- The released JP presets are built without the JP-CLINS package and carry legacy 5-digit JLAC10 OIDs. To rebuild them byte-for-byte on a machine without the package, set `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`; without it (and without the package) `clinosim dataset build jp-100` stops with an error. With the package installed the build differs from the release.
+- The JP presets are built with the JP-CLINS packages and carry 17-digit JLAC10 laboratory codes. Fetch the packages once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](../getting-started/terminologies.md)); the same clinosim version with the same package editions gives the same bytes. Without the packages `clinosim dataset build jp-100` stops with an error that names this command.
 
 ## Time
 

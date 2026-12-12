@@ -1,0 +1,98 @@
+# 用語体系の取得と更新
+
+clinosim は、公開されているコード表 (ここでは**用語体系**と呼びます) から、コード (検査、診断、薬) とその名前を出力します ([用語集](../reference/glossary.ja.md)に LOINC、JLAC10、ICD-10、FHIR、JP-CLINS など、このページに出てくる名前の説明があります)。ほとんどは clinosim に同梱されています。いくつかは、公開元の条件のために clinosim が配布できないため、コマンド 1 つで一度だけダウンロードします。このページは、どれがどちらか、国ごとに何を実行するか、どう更新するかを説明します。
+
+コード表の知識は要りません。US データだけ生成するなら、以下はすべて読み飛ばせます。ダウンロードは不要です。
+
+## 要点
+
+| やりたいこと | 一度だけ実行 |
+|---|---|
+| US データ (`--country US`) | 不要 |
+| JP データ (`--country JP`、`jp-100`、`jp-1000`) | `clinosim terminology fetch --country jp` |
+| 生成した US ファイルを FHIR validator で検証 | `clinosim terminology fetch --country us --with-validation` |
+| 生成した JP ファイルを FHIR validator で検証 | `clinosim terminology fetch --country jp --with-validation` |
+| 何が入っているか、どの版かを見る | `clinosim terminology status` (`--country jp` で絞り込み) |
+
+取得にはネットワーク接続と、ドキュメントのパッケージ数個分のディスク容量が要ります。Java などの追加ツールは要りません。すでに生成したデータは変わりません。
+
+## clinosim に同梱されるものと、取得するもの
+
+clinosim が使う用語体系の一覧は 1 つのファイル `clinosim/codes/sources.yaml` (manifest) です。manifest には、各用語体系について、clinosim が照合した版、公開元、公開元のページから読み取ったライセンス上の事実、clinosim の扱い方が書かれています。
+
+| 扱い (`handling`) | 意味 | 利用者がすること |
+|---|---|---|
+| `bundled-registry`、`bundled-snapshot` | 必要な抜粋 (clinosim が出力しうるコードと名前) だけを同梱。一覧全体ではない | 不要。`pip install clinosim` に含まれる |
+| `fetched-package` | ダウンロードできるパッケージで、リポジトリにも PyPI パッケージにも**入れない** | 取得する (下記) |
+| `user-imported` | 利用者が自分のライセンスで持つマスター | 取り込む (下記)。manifest にはまだ無い |
+| `reference-only` | 識別子や URL だけを使う | 不要 |
+
+日本では、取得するパッケージは日本医療情報学会 (JAMI) が公開しています。
+
+| パッケージ | clinosim が読むもの | 取得するオプション |
+|---|---|---|
+| JP-CLINS (`clinical-information-sharing`) | 日本の検査結果レコードの構造 | `--country jp` |
+| jpfhir-terminology | 17 桁 JLAC10 検査コードの一覧 | `--country jp` |
+| JP Core、JP-eCheckup | FHIR validator だけが使う | `--country jp --with-validation` |
+
+US では、US Core 実装ガイドと FHIR validator プログラム (Java のファイル) を `--country us --with-validation` で取得します。US の生成そのものにはどちらも要りません。
+
+### JP のパッケージを同梱せず取得する理由
+
+manifest は、これらのパッケージについて 2 つの記述を、2026-12-12 に読んだとおりに記録しています。パッケージのファイルには `license: CC0-1.0` とあり、ガイドのページとリソースの著作権表示は「（一社）日本医療情報学会. CC BY-ND 4.0」です。両者が異なるため、clinosim は厳しい方の読み方を適用します (manifest の `handled_as` は `CC-BY-ND-4.0`)。パッケージを再配布せず、そこから写した名前は一字一句そのまま保ち、`NOTICE` で公開元を明記します。これは clinosim の振る舞いについてのメンテナの判断で、法的助言でも、利用者に何が許されるかの説明でもありません。ご自身の利用については公開元の条件を確認してください。文言、ページ、日付は manifest と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。
+
+## ファイルの置き場所
+
+`clinosim terminology fetch` は、各パッケージをダウンロードし、SHA256 チェックサム (ファイルの指紋。manifest に記録されています) とパッケージ内に書かれた版を確認してから、**キャッシュディレクトリ**へ移します。ダウンロードに失敗しても何も残りません。導入済みで検証済みのパッケージはスキップされ、`--force` で再ダウンロードします。
+
+キャッシュディレクトリは次の順に決まります。
+
+1. `--dir PATH` で渡したフォルダ (`fetch`、`status`、`validator`)
+2. 環境変数 `CLINOSIM_TERMINOLOGY_DIR` のフォルダ
+3. どちらも無ければ、ユーザーのキャッシュフォルダの中の `clinosim` フォルダにある `terminology` フォルダ。macOS は `~/Library/Caches`、Linux は `$XDG_CACHE_HOME` (無ければ `~/.cache`)、Windows は `%LOCALAPPDATA%`
+
+実行がパッケージを必要とするとき、次の順に探して最初に見つかったものを使います。
+
+1. パッケージ固有の環境変数が指すフォルダ (設定している場合)。JP のパッケージでは `CLINOSIM_JP_CLINS_PKG_DIR` (パッケージのファイルを置いたフォルダ。1 つのフォルダに両方の JP パッケージのファイルを置けます)。変数名は `clinosim terminology status` がパッケージごとに表示します
+2. 上のキャッシュディレクトリの `<パッケージ id>#<版>/package/`
+3. `~/.fhir/packages/<パッケージ id>#<版>/package/`。標準の FHIR ツール (`fhir` コマンド、HL7 validator) が使うフォルダです
+4. どれにも無ければ、パッケージ名、版、実行するコマンドを示すエラー
+
+`clinosim terminology status` は、パッケージごとに manifest が固定する版、見つかった場所、そこにある版を表示します。
+
+## パッケージが無いとき
+
+JP の実行は、何も生成する前に止まります。
+
+```text
+ERROR: JP-CLINS package not detected. `clinosim simulate --country JP`
+requires either:
+  - `clinosim terminology fetch --country jp` (downloads the JP-CLINS and
+    jpfhir-terminology packages, checks their checksums, one time), OR
+  - set $CLINOSIM_JP_CLINS_PKG_DIR to a directory holding the package files.
+`clinosim terminology status --country jp` shows what is installed.
+```
+
+1 つ目のコマンドを実行してから、もう一度始めてください。`--allow-legacy` は自動テストをパッケージ無しで走らせるためだけにあります。JP の検査コードが JP-CLINS の受け付けない旧 5 桁の形になるので、データ生成には使わないでください。
+
+## 更新
+
+版の更新を、利用者が 1 ファイルずつ行うことはありません。clinosim が照合する版は manifest に書かれ、manifest は clinosim のリリースに付いてきます。
+
+- **新しい clinosim が、より新しい版を名指ししている。** clinosim を更新したあと、同じコマンド `clinosim terminology fetch --country jp` をもう一度実行します。固定された版がキャッシュに無いので、ダウンロードされます。古い版はフォルダ名に版が入っているため、削除するまでキャッシュに残ります。違いを先に見るには `clinosim terminology status --country jp` を実行します。
+- **公開元が clinosim の名指しより新しい版を出した。** clinosim はデータの再現性を保つため、固定された版を使い続けます。固定を動かすのは manifest の変更です (clinosim へのプルリクエスト、またはクローンで作業する場合はご自身の編集)。パッケージの `version`、`url`、`sha256` を変えてから `fetch` を実行します。古い版を名指ししたままのファイルがあれば、`tests/unit/codes/` のユニットテストが失敗します。メンテナ向けの手順は[用語体系ソース仕様](../design-guides/terminology-sources-spec.ja.md)にあります。
+- **ご自身のライセンスで入手したマスター** (`user-imported` のソース) は `clinosim terminology import SOURCE_ID PATH` で取り込みます。この種のソースはまだ無いため、現在このコマンドは「取り込めるソースは無い」と表示し、ほかはすべて拒否します。
+
+同じ版と同じオプションなら同じデータになります。データセットを比べるときは、clinosim のバージョンと `clinosim terminology status --json` の出力を記録してください。
+
+## オフライン・エアギャップ環境
+
+ネットワークのあるマシンで `clinosim terminology fetch --country jp` を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを `CLINOSIM_TERMINOLOGY_DIR` に設定します。あるいは、パッケージのファイルを置いたフォルダを `CLINOSIM_JP_CLINS_PKG_DIR` で指すか、`~/.fhir/packages/<パッケージ id>#<版>/package/` に置きます。`clinosim terminology status --country jp` で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: `clinical-information-sharing#1.13.0`)。
+
+## FHIR validator で出力を検証する
+
+`clinosim terminology fetch --country CC --with-validation` は、validator プログラムと、それが必要とするガイドもダウンロードします。`clinosim terminology validator --country CC --jar` は validator プログラムのパスを表示し、`--home DIR` は validator が探す場所へガイドを導入します (`-Duser.home=DIR` を付けて実行します)。リポジトリのスクリプト `scripts/validate_jp.sh` と `scripts/validate_us.sh` がこれを行います。validator には Java が必要です。
+
+## リリース済みデータセットのビルドに使った版
+
+データセットプリセット (`us-100`、`us-1000`、`jp-100`、`jp-1000`) は、リリースのワークフローが、そのリリースの manifest が名指しする版でビルドします。執筆時点の版は[データシート](../reference/datasheet.ja.md#用語体系の版)に一覧があり、導入したバージョンについては `clinosim terminology status` が表示します。JP の検査コーディングの中身は [JP-CLINS](../jp-clins.ja.md) を参照してください。

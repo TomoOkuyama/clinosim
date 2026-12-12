@@ -48,12 +48,7 @@ clinosim simulate \
 一致します。これが決定性の契約で、`reproducibility` CI ジョブが全 push で
 確認しています ([再現性](../docs/development/reproducibility.ja.md)参照)。
 
-リリースの JP プリセットは **JP-CLINS パッケージ無し**で
-`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` を付けてビルドされるため、旧形式の
-5 桁 JLAC10 OID を持ちます。パッケージ無しで JP プリセットを再ビルドするには同じ変数を
-設定します (`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100
---output ./jp-100-out`)。変数もパッケージも無いとビルドはエラーで止まり、
-パッケージを入れた環境の出力はリリースと一致しません。
+JP プリセットは JP-CLINS パッケージを使ってビルドされます (リリースのワークフローが先に `clinosim terminology fetch --country jp` を実行します)。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に `clinosim terminology fetch --country jp` でパッケージを一度取得します ([用語体系の取得と更新](../docs/getting-started/terminologies.ja.md))。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版のパッケージなら、同じバイト列になります。
 
 ## Pre-built データセットのダウンロード
 

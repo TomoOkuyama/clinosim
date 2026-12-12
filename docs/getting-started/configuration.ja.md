@@ -24,7 +24,8 @@ machine-readable リストは `clinosim simulate --help` を実行。
 
 | 変数 | Default | 意味 |
 | --- | --- | --- |
-| `CLINOSIM_JP_CLINS_PKG_DIR` | 未設定 | JP-CLINS パッケージの `package/` ディレクトリへのパス。最初に探索され、無ければ `fhir` CLI キャッシュ (`~/.fhir/packages/`) を使用。`--country JP` にはパッケージが必要で、利用者自身で導入する ([`jp-clins.ja.md`](../jp-clins.ja.md) 参照) |
+| `CLINOSIM_TERMINOLOGY_DIR` | プラットフォームのユーザーキャッシュ | `clinosim terminology fetch` がパッケージを保存し、実行が探す場所。[用語体系の取得と更新](terminologies.ja.md)参照 |
+| `CLINOSIM_JP_CLINS_PKG_DIR` | 未設定 | JP-CLINS と jpfhir-terminology のパッケージファイルを置いたフォルダ。キャッシュより先に探されます。オフラインのコピーにだけ必要で、通常は `clinosim terminology fetch --country jp` で足ります ([用語体系](terminologies.ja.md)) |
 | `CLINOSIM_LOG_LEVEL` | `INFO` | シミュレータの Python logging level (`DEBUG` / `INFO` / `WARNING` / `ERROR`) |
 | `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | 未設定 | テストハーネス用の逃げ道 (利用者向けではない): `1` を設定すると `--allow-legacy` と等価 (JP 実行が JP-CLINS パッケージ無しで続行し、旧 5 桁 JLAC10 コードを出力) |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS デフォルトチェーン | AWS Bedrock narrative provider (`--provider bedrock`) にのみ必要 |

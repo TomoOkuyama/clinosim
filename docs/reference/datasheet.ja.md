@@ -77,7 +77,7 @@ us-100/
 
 ## 前処理、クリーニング、ラベル付け
 
-整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。リリースの JP プリセットは **JP-CLINS パッケージ無し**でビルドされ (リリースのランナーに入っていません)、`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` を付けるため、JP-CLINS eCS の検査コーディングではなく旧形式の 5 桁 JLAC10 OID を持ちます。そのため `jp-100` のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 0 件 (総合スコア 76.9、判定 FAIL) となり、JP Core の軸は通ります。`us-100` のビルドは 91.6 (PASS) です。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
+整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。リリースの JP プリセットは **JP-CLINS パッケージを使って**ビルドされます (リリースのワークフローが `clinosim terminology fetch --country jp` で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 425 件で通ります (2026-12-12 確認)。JP プリセットがこの軸を通らなければリリースは失敗します。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
 
 ## 用途
 
@@ -121,6 +121,33 @@ us-100/
 各用語体系の所有者、版、clinosim でそれを収めているファイルは [`NOTICE`](../../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。各所有者のページが、その内容の利用条件を示します。データセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。
 
 **引用。** 作成またはダウンロードした clinosim のリリースを引用してください。引用文はリポジトリ直下の `CITATION.cff` にあります。
+
+## 用語体系の版
+
+プリセットは、`clinosim/codes/sources.yaml` (manifest) が名指しする版でビルドされます。インストールしたバージョンについて同じ一覧を `clinosim terminology status` が表示します。執筆時点では次のとおりです。
+
+| プリセット | 用語体系 | 版 |
+|---|---|---|
+| US | ICD-10-CM (CMS) | FY2027 |
+| US | RxNorm | 2026-10-28 |
+| US | CPT | 2024 |
+| US | CVX | 2026-06 |
+| US | OMB 人種・民族区分 | 2024 |
+| JP | 厚生労働省の日本語名を持つ ICD-10 | 2013 |
+| JP | YJ 薬価基準収載品目リスト (厚生労働省) | 2026-06-12 |
+| JP | MEDIS-DC 医薬品HOTコードマスター | 2026-10-31 |
+| JP | MEDIS-DC 標準病名マスター | 5.18 の一部 (clinosim が出力する病名) |
+| JP | 医科診療行為マスター (社会保険診療報酬支払基金) | 2026-10-13 |
+| JP | JLAC10 スナップショット | 137 |
+| JP | JP-CLINS (取得して使用) | 1.13.0 |
+| JP | jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系) | 2.2606.0 |
+| JP | JIS X 0401 都道府県コード | 2010 |
+| US と JP | LOINC | 2.83 |
+| US と JP | SNOMED CT | 2025-02-01 |
+| US と JP | WHO ICD-10 | 2019 |
+| US と JP | UCUM | 2.1 |
+
+取得して使うパッケージの入手方法と新しい版への移り方は[用語体系の取得と更新](../getting-started/terminologies.ja.md)にあります。JP-CLINS と jpfhir-terminology のパッケージは、clinosim にもデータセットにも再配布していません。
 
 ## 保守
 

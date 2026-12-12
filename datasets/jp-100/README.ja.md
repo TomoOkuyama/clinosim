@@ -7,7 +7,7 @@
 日本向けの特徴:
 
 - JP Core プロファイルがあるリソース種別 (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner など) に **JP Core FHIR プロファイル**を宣言。
-- **JLAC10** 検査コードと **LOINC** の二重コーディング。このリリース用プリセットは JP-CLINS パッケージ無しでビルドされるため、JLAC10 は JP-CLINS eCS のコーディングではなく**旧形式の 5 桁 OID** です ([データシートの前処理](../../docs/reference/datasheet.ja.md#前処理クリーニングラベル付け)参照)。このためこのビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation {d['labn']} 件中 0 件になり、JP Core の軸は通ります。
+- **JLAC10** 検査コードと **LOINC** の二重コーディング。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード)、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (執筆時点で `jp-100` は 425 件中 425 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
 - **YJ** 薬価基準コード (MEDIS-DC 医薬品HOTコードマスターの抜粋)。
 - 日本語の氏名・住所。漢字 (IDE) とカナ (SYL) の氏名を、姓 + 名の順で持ちます。
 - FHIR `Coverage` に保険者番号 / 被保険者番号 (`--jp-insurance`。JP では既定でオン)。
@@ -82,13 +82,13 @@ clinosim dataset build jp-100 --output ./jp-100      # 開発機で約 10 秒。
 
 同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。タグ付きリリースごとに `clinosim-dataset-jp-100-v<VERSION>.tar.gz` が [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases) に添付されます。
 
-リリースの JP プリセットは JP-CLINS パッケージ無しで、`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` を付けてビルドされます。パッケージの無いマシンで再ビルドするには、同じ変数を設定します。
+JP プリセットには、同梱されていない JP-CLINS パッケージが必要です。一度だけ取得してください ([用語体系の取得と更新](../../docs/getting-started/terminologies.ja.md))。
 
 ```bash
-CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100 --output ./jp-100
+clinosim terminology fetch --country jp
 ```
 
-変数を設定せず、パッケージも無いとビルドはエラーで止まります。パッケージを入れた環境の出力はリリースと一致しません。
+パッケージが無いと、ビルドはこのコマンドを示すエラーで止まります。
 
 ## データに含まれる用語体系
 

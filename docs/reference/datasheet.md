@@ -77,7 +77,7 @@ The counts of one preset move between versions: the `jp-100` of v0.7.5 holds 43 
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built **without the JP-CLINS package** (the release runner has none) and with `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`, so they carry the legacy 5-digit JLAC10 OIDs instead of JP-CLINS eCS laboratory codings. `clinosim eval -d` on the `jp-100` build therefore reports 0 of 425 laboratory Observations on the JP-CLINS laboratory axis (overall score 76.9, status FAIL), while the JP Core axis passes; the `us-100` build scores 91.6 (PASS). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built **with the JP-CLINS packages** (the release workflow fetches them with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (checked on 2026-12-12). The release fails if a JP preset does not pass that axis. See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -121,6 +121,33 @@ The full list, with the sources of the calibration, is in [Validation and limita
 The owner, the edition and the files in which clinosim carries each terminology are listed in [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md); the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.
 
 **Citation.** Cite the clinosim release you built or downloaded; `CITATION.cff` at the repository root gives the reference text.
+
+## Terminology editions
+
+The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed. At the time of writing:
+
+| Preset | Terminology | Edition |
+|---|---|---|
+| US | ICD-10-CM (CMS) | FY2027 |
+| US | RxNorm | 2026-10-28 |
+| US | CPT | 2024 |
+| US | CVX | 2026-06 |
+| US | OMB race and ethnicity categories | 2024 |
+| JP | ICD-10 with the MHLW Japanese names | 2013 |
+| JP | YJ drug price list (MHLW) | 2026-06-12 |
+| JP | MEDIS-DC 医薬品HOTコードマスター | 2026-10-31 |
+| JP | MEDIS-DC 標準病名マスター | 5.18, a fragment (the diseases clinosim emits) |
+| JP | 医科診療行為マスター (SSK) | 2026-10-13 |
+| JP | JLAC10 snapshot | 137 |
+| JP | JP-CLINS (fetched) | 1.13.0 |
+| JP | jpfhir-terminology (fetched; the 17-digit JLAC10 CodeSystems) | 2.2606.0 |
+| JP | JIS X 0401 prefecture codes | 2010 |
+| US and JP | LOINC | 2.83 |
+| US and JP | SNOMED CT | 2025-02-01 |
+| US and JP | WHO ICD-10 | 2019 |
+| US and JP | UCUM | 2.1 |
+
+How to obtain the fetched packages and how to move to a newer edition: [Terminologies: obtaining and updating](../getting-started/terminologies.md). The JP-CLINS and jpfhir-terminology packages are not redistributed with clinosim or with the datasets.
 
 ## Maintenance
 

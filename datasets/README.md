@@ -50,13 +50,7 @@ and the same options, except the wall-clock metadata files
 determinism contract, which the `reproducibility` CI job checks on every
 push (see [Reproducibility](../docs/development/reproducibility.md)).
 
-The JP presets of a release are built **without the JP-CLINS package**, with
-`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`, and therefore carry the legacy 5-digit
-JLAC10 OIDs. To rebuild a JP preset without the package, set the same
-variable (`CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1 clinosim dataset build jp-100
---output ./jp-100-out`); without the variable and without the package the
-build stops with an error, and with the package installed the output differs
-from the release.
+The JP presets are built with the JP-CLINS packages (the release workflow runs `clinosim terminology fetch --country jp` first), so their laboratory Observations carry the 17-digit JLAC10 codes of the JP-CLINS CoreLabo code system. To rebuild a JP preset, fetch the packages once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](../docs/getting-started/terminologies.md)); without them the build stops with an error that names this command. The same clinosim version with the same package editions gives the same bytes.
 
 ## Downloading pre-built datasets
 

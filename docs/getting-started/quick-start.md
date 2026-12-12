@@ -12,7 +12,7 @@ clinosim dataset list                                    # enumerate presets
 clinosim dataset build jp-100 --output ./jp-100          # ~30 s
 ```
 
-JP presets need the JP-CLINS FHIR packages, which you install yourself (they are not bundled) — see [Installation](installation.md) and [JP-CLINS](../jp-clins.md#installing-the-jp-clins-packages-required-for-jp-generation).
+JP presets need the JP-CLINS FHIR packages, which are not bundled. Fetch them once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](terminologies.md)).
 
 Output layout:
 

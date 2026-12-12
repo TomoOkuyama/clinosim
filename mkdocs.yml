@@ -143,6 +143,7 @@ nav:
   - Home: index.md
   - Getting started:
       - Installation: getting-started/installation.md
+      - "Terminologies: obtaining and updating": getting-started/terminologies.md
       - Quick start: getting-started/quick-start.md
       - Your first cohort: getting-started/first-cohort.md
       - Configuration: getting-started/configuration.md

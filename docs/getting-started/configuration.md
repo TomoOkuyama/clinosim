@@ -22,7 +22,8 @@ Runtime configuration is loaded from `clinosim/config/*.yaml`. The tables below 
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `CLINOSIM_JP_CLINS_PKG_DIR` | unset | Path to the JP-CLINS package's `package/` directory. Searched first; otherwise the `fhir` CLI cache (`~/.fhir/packages/`) is used. `--country JP` needs the packages, which you install yourself (see [`jp-clins.md`](../jp-clins.md)) |
+| `CLINOSIM_TERMINOLOGY_DIR` | the platform user cache | Folder where `clinosim terminology fetch` stores packages and where runs look for them. See [Terminologies: obtaining and updating](terminologies.md) |
+| `CLINOSIM_JP_CLINS_PKG_DIR` | unset | A folder holding the JP-CLINS and jpfhir-terminology package files, looked at before the cache. Only needed for an offline copy; normally `clinosim terminology fetch --country jp` is enough ([Terminologies](terminologies.md)) |
 | `CLINOSIM_LOG_LEVEL` | `INFO` | Python logging level for the simulator (`DEBUG` / `INFO` / `WARNING` / `ERROR`) |
 | `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | unset | Test-harness escape hatch, not for users: when set to `1`, equivalent to passing `--allow-legacy` (a JP run proceeds without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes) |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS default chain | Only needed for AWS Bedrock narrative provider (`--provider bedrock`) |
