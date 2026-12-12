@@ -28,7 +28,12 @@ It writes:
   hand-written part untouched;
 - the SCD concepts of ``clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json``
   (status Active, name, tty), checked offline by
-  ``tests/unit/codes/test_rxnorm_codes_name_their_drug.py``.
+  ``tests/unit/codes/test_rxnorm_codes_name_their_drug.py``. SCDs that are no
+  longer selected and not named by hand are dropped; every other concept (ingredients, hand-written
+  codes) is re-read with ``/REST/rxcui/<rxcui>/historystatus.json`` and its
+  status, name and term type are rewritten from the answer. A concept that is
+  no longer Active stops the run: replace it by hand with the current RxCUI.
+  The snapshot records the RxNav data version (``/REST/version.json``).
 
 Deterministic: sorted output; the RxNav answer is the only input.
 """
@@ -40,7 +45,7 @@ import json
 import re
 import time
 import urllib.request
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import yaml
@@ -49,6 +54,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 _DRUGS = _ROOT / "clinosim/codes/data/drugs.yaml"
 _TABLE = _ROOT / "clinosim/codes/data/rxnorm_scd.yaml"
 _RXNORM = _ROOT / "clinosim/codes/data/rxnorm.yaml"
+_US_MAPPING = _ROOT / "clinosim/locale/us/code_mapping_drug.yaml"
 _SNAPSHOT = _ROOT / "clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json"
 _API = "https://rxnav.nlm.nih.gov/REST"
 _BEGIN = "  # BEGIN generated RxNorm SCD (scripts/refresh_rxnorm_scd.py, Issue #2614) — do not edit by hand\n"
@@ -170,6 +176,27 @@ def build(catalog: dict) -> tuple[dict, dict[str, str]]:
     return table, names
 
 
+def _concept(rxcui: str) -> dict:
+    """Status, name and term type of one RxCUI from RxNav's history endpoint."""
+    history = _get(f"{_API}/rxcui/{rxcui}/historystatus.json")["rxcuiStatusHistory"]
+    attributes = history["attributes"]
+    return {
+        "code": rxcui,
+        "status": history["metaData"]["status"],
+        "name": attributes["name"],
+        "tty": attributes["tty"],
+    }
+
+
+def _mapped_codes() -> set[str]:
+    """RxCUIs that ``drugs.yaml`` and the US drug mapping name directly."""
+    catalog = yaml.safe_load(_DRUGS.read_text(encoding="utf-8"))["drugs"]
+    codes = {str((v.get("codes") or {}).get("rxnorm") or "") for v in catalog.values() if isinstance(v, dict)}
+    mapping = yaml.safe_load(_US_MAPPING.read_text(encoding="utf-8"))
+    codes |= {str(v) for k, v in mapping.items() if k != "metadata"}
+    return codes - {""}
+
+
 def _by_number(item: tuple[str, str]) -> int:
     return int(item[0])
 
@@ -209,7 +236,17 @@ def write(table: dict, names: dict[str, str]) -> None:
     _RXNORM.write_text(text, encoding="utf-8")
 
     snap = json.loads(_SNAPSHOT.read_text(encoding="utf-8"))
-    kept = list(snap["concept"])
+    elsewhere = hand_written | _mapped_codes()
+    kept = []
+    for old in snap["concept"]:
+        if old["tty"] == "SCD" and old["code"] not in names and old["code"] not in elsewhere:
+            continue  # no longer selected by the table and not shipped by hand
+        if old["code"] not in names:
+            time.sleep(0.05)
+            old = _concept(old["code"])
+            if old["status"] != "Active":
+                raise SystemExit(f"{old['code']} {old['name']} is {old['status']}: replace it by hand")
+        kept.append(old)
     known = {c["code"] for c in kept}
     added = [
         {"code": code, "status": "Active", "name": name, "tty": "SCD"}
@@ -217,7 +254,11 @@ def write(table: dict, names: dict[str, str]) -> None:
         if code not in known
     ]
     snap["concept"] = kept + added
+    snap["metadata"]["fetched_at"] = str(date.today())
     snap["metadata"]["scd_fetched_at"] = str(date.today())
+    version = _get(f"{_API}/version.json")["version"]  # e.g. "07-Dec-2026"
+    snap["metadata"]["rxnav_version"] = version
+    snap["metadata"]["rxnav_data_date"] = datetime.strptime(version, "%d-%b-%Y").date().isoformat()
     _SNAPSHOT.write_text(json.dumps(snap, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

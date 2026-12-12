@@ -88,11 +88,11 @@ sources:
     owner: U.S. National Library of Medicine
     countries: [us]
     handling: bundled-snapshot
-    edition: 2026-10-28
-    notes: The edition is the date the snapshot read RxNav; no RxNorm release is recorded.
+    edition: 2026-12-07
+    notes: The edition is the RxNav data date (/REST/version.json, "07-Dec-2026") the snapshot was read against; no RxNorm release is recorded.
     registry:
-      - {file: rxnorm.yaml, version: RxNav 2026-10-28}
-      - {file: rxnorm_scd.yaml, version: null, note: "RxCUI strengths fetched 2026-11-09; the file carries no version"}
+      - {file: rxnorm.yaml, version: RxNav 2026-12-07}
+      - {file: rxnorm_scd.yaml, version: null, note: "RxCUI strengths fetched 2026-12-12 against RxNav data of 2026-12-07; the file carries no version"}
     snapshots:
       - {file: rxnorm_rxnav_snapshot.json}
     refresh_script: scripts/refresh_rxnorm_scd.py

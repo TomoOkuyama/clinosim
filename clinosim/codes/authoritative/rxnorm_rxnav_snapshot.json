@@ -1,9 +1,11 @@
 {
  "metadata": {
   "source": "RxNav (NLM) /REST/rxcui/{code}/historystatus",
-  "fetched_at": "2026-10-28",
+  "fetched_at": "2026-12-12",
   "note": "RxNorm status / name / term type for every RxCUI clinosim ships (rxnorm.yaml, drugs.yaml, US drug mapping). Used offline by tests/unit/codes/test_rxnorm_codes_name_their_drug.py (Issue #2150).",
-  "scd_fetched_at": "2026-11-09"
+  "scd_fetched_at": "2026-12-12",
+  "rxnav_version": "07-Dec-2026",
+  "rxnav_data_date": "2026-12-07"
  },
  "concept": [
   {
@@ -2551,12 +2553,6 @@
    "tty": "SCD"
   },
   {
-   "code": "251201",
-   "status": "Active",
-   "name": "sertraline 200 MG Oral Capsule",
-   "tty": "SCD"
-  },
-  {
    "code": "251872",
    "status": "Active",
    "name": "pantoprazole 20 MG Delayed Release Oral Tablet",
@@ -3706,12 +3702,6 @@
    "code": "403921",
    "status": "Active",
    "name": "24 HR ciprofloxacin 1000 MG Extended Release Oral Tablet",
-   "tty": "SCD"
-  },
-  {
-   "code": "410584",
-   "status": "Active",
-   "name": "sertraline 150 MG Oral Capsule",
    "tty": "SCD"
   },
   {
@@ -8723,6 +8713,318 @@
    "status": "Active",
    "name": "triamcinolone",
    "tty": "IN"
+  },
+  {
+   "code": "198301",
+   "status": "Active",
+   "name": "triamcinolone 1 MG Oral Tablet",
+   "tty": "SCD"
+  },
+  {
+   "code": "198303",
+   "status": "Active",
+   "name": "triamcinolone 4 MG Oral Tablet",
+   "tty": "SCD"
+  },
+  {
+   "code": "200346",
+   "status": "Active",
+   "name": "cefdinir 300 MG Oral Capsule",
+   "tty": "SCD"
+  },
+  {
+   "code": "237649",
+   "status": "Active",
+   "name": "500 ML glucose 200 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "237650",
+   "status": "Active",
+   "name": "500 ML glucose 400 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "239998",
+   "status": "Active",
+   "name": "1 ML epoetin alfa 2000 UNT/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "239999",
+   "status": "Active",
+   "name": "1 ML epoetin alfa 4000 UNT/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "240377",
+   "status": "Active",
+   "name": "1 ML epoetin alfa 3000 UNT/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "242694",
+   "status": "Active",
+   "name": "500 ML glucose 300 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "242706",
+   "status": "Active",
+   "name": "1 ML epoetin alfa 40000 UNT/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "247047",
+   "status": "Active",
+   "name": "budesonide 0.2 MG Inhalation Powder",
+   "tty": "SCD"
+  },
+  {
+   "code": "251200",
+   "status": "Active",
+   "name": "sertraline 200 MG Oral Tablet",
+   "tty": "SCD"
+  },
+  {
+   "code": "794947",
+   "status": "Active",
+   "name": "sertraline 150 MG Oral Tablet",
+   "tty": "SCD"
+  },
+  {
+   "code": "830261",
+   "status": "Active",
+   "name": "1 ML hepatitis B surface antigen vaccine 0.04 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "895994",
+   "status": "Active",
+   "name": "120 ACTUAT fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "895999",
+   "status": "Active",
+   "name": "120 ACTUAT fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "896004",
+   "status": "Active",
+   "name": "120 ACTUAT fluticasone propionate 0.22 MG/ACTUAT Metered Dose Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "896018",
+   "status": "Active",
+   "name": "60 ACTUAT fluticasone propionate 0.05 MG/ACTUAT Dry Powder Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "896021",
+   "status": "Active",
+   "name": "60 ACTUAT fluticasone propionate 0.1 MG/ACTUAT Dry Powder Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "896025",
+   "status": "Active",
+   "name": "60 ACTUAT fluticasone propionate 0.25 MG/ACTUAT Dry Powder Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "966522",
+   "status": "Active",
+   "name": "120 ACTUAT budesonide 0.18 MG/ACTUAT Dry Powder Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "966527",
+   "status": "Active",
+   "name": "60 ACTUAT budesonide 0.09 MG/ACTUAT Dry Powder Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "1244214",
+   "status": "Active",
+   "name": "budesonide 3 MG Delayed Release Oral Capsule",
+   "tty": "SCD"
+  },
+  {
+   "code": "1366550",
+   "status": "Active",
+   "name": "24 HR budesonide 9 MG Extended Release Oral Tablet",
+   "tty": "SCD"
+  },
+  {
+   "code": "1547671",
+   "status": "Active",
+   "name": "30 ACTUAT fluticasone furoate 0.2 MG/ACTUAT Dry Powder Inhaler",
+   "tty": "SCD"
+  },
+  {
+   "code": "1658142",
+   "status": "Active",
+   "name": "0.5 ML hepatitis B surface antigen vaccine 0.02 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1658154",
+   "status": "Active",
+   "name": "0.5 ML hepatitis B surface antigen vaccine 0.01 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1658156",
+   "status": "Active",
+   "name": "1 ML hepatitis B surface antigen vaccine 0.02 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1721684",
+   "status": "Active",
+   "name": "1 ML epoetin alfa 10000 UNT/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1792144",
+   "status": "Active",
+   "name": "1 ML triamcinolone acetonide 40 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795477",
+   "status": "Active",
+   "name": "500 ML glucose 100 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795480",
+   "status": "Active",
+   "name": "250 ML glucose 100 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795518",
+   "status": "Active",
+   "name": "500 ML glucose 500 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795519",
+   "status": "Active",
+   "name": "1000 ML glucose 500 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795609",
+   "status": "Active",
+   "name": "100 ML glucose 50 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795610",
+   "status": "Active",
+   "name": "250 ML glucose 50 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795616",
+   "status": "Active",
+   "name": "50 ML glucose 50 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795618",
+   "status": "Active",
+   "name": "25 ML glucose 50 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1795621",
+   "status": "Active",
+   "name": "150 ML glucose 50 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1947131",
+   "status": "Active",
+   "name": "triamcinolone acetonide 32 MG Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "1986825",
+   "status": "Active",
+   "name": "0.5 ML varicella zoster virus glycoprotein E, recombinant 0.1 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2168095",
+   "status": "Active",
+   "name": "1 ML triamcinolone acetonide 80 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2262603",
+   "status": "Active",
+   "name": "100 ML glucose 100 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2269305",
+   "status": "Active",
+   "name": "24 HR budesonide 6 MG Extended Release Oral Capsule",
+   "tty": "SCD"
+  },
+  {
+   "code": "2585221",
+   "status": "Active",
+   "name": "0.9 ML triamcinolone acetonide 40 MG/ML Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2587883",
+   "status": "Active",
+   "name": "budesonide 4 MG Delayed Release Oral Capsule",
+   "tty": "SCD"
+  },
+  {
+   "code": "2755810",
+   "status": "Active",
+   "name": "leuprolide 21 MG Prefilled Syringe",
+   "tty": "SCD"
+  },
+  {
+   "code": "2755820",
+   "status": "Active",
+   "name": "sertraline 75 MG Oral Tablet",
+   "tty": "SCD"
+  },
+  {
+   "code": "2755828",
+   "status": "Active",
+   "name": "olanzapine 318 MG Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2755835",
+   "status": "Active",
+   "name": "olanzapine 425 MG Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2755839",
+   "status": "Active",
+   "name": "olanzapine 531 MG Injection",
+   "tty": "SCD"
+  },
+  {
+   "code": "2756330",
+   "status": "Active",
+   "name": "5 ML ketamine 10 MG/ML Prefilled Syringe",
+   "tty": "SCD"
   }
  ]
 }
