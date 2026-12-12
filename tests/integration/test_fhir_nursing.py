@@ -278,7 +278,11 @@ def test_output_value_is_sum_of_components():
 
 
 def test_fluid_observations_have_ml_unit():
-    """Fluid volume Observations must use mL as unit."""
+    """24-hour fluid volume Observations carry mL per 24 hours (UCUM mL/(24.h)).
+
+    LOINC 9108-2, 9192-6 and 9262-7 measure a volume per 24 hours, so the unit is a rate,
+    not a plain volume.
+    """
     from clinosim.modules.output.fhir_r4.procedures.nursing import _bb_nursing_observations
 
     ctx = _make_ctx(_record(), country="US")
@@ -288,8 +292,9 @@ def test_fluid_observations_have_ml_unit():
     fluid_obs = [o for o in obs if any(o["id"].startswith(p) for p in fluid_ids)]
     assert fluid_obs
     for o in fluid_obs:
-        unit = o.get("valueQuantity", {}).get("unit")
-        assert unit == "mL", f"Expected mL unit, got {unit!r} in {o['id']}"
+        quantity = o.get("valueQuantity", {})
+        assert quantity.get("unit") == "mL/24h", f"Expected mL/24h unit, got {quantity.get('unit')!r} in {o['id']}"
+        assert quantity.get("code") == "mL/(24.h)", f"Expected UCUM mL/(24.h), got {quantity.get('code')!r}"
 
 
 def test_jp_output_may_have_japanese():
