@@ -1,4 +1,9 @@
-"""SDOH (social determinants of health) module — AD-55 Base.
+"""Social determinants of health (SDOH) module: the social-history attributes populated on the patient
+profile at activation, namely smoking status (US Core LOINC 72166-2 and SNOMED) and alcohol use
+(LOINC 11331-6 and SNOMED). It is a data-only module: the assignment logic lives in the patient
+activator. It sets the social-history Observations of generated patients.
+
+SDOH (social determinants of health) module — AD-55 Base.
 
 Currently scopes social-history attributes that the simulator populates
 on PatientProfile during activation: smoking_status (US Core LOINC

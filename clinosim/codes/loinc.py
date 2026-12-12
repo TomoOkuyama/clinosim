@@ -1,4 +1,8 @@
-"""LOINC display and coding (Issue #2260).
+"""Looks up the LOINC code and display name of each laboratory test or observation. On Japanese output
+the coding keeps the English LOINC display and the Japanese label goes in the text of the concept.
+It affects the codes and names of Observations in the generated FHIR output.
+
+Background: Issue #2260.
 
 Displays come from ``codes/data/loinc.yaml``; every entry's ``en`` is the LOINC
 display verified against loinc.org / tx.fhir.org (spec §7). LOINC is an

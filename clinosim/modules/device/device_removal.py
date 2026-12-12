@@ -1,4 +1,10 @@
-"""When a catheter is placed and when its indication ends (Issue #3516).
+"""Decides when a urinary or central venous catheter is placed and when its indication ends: it is
+removed after the operation for a post-operative catheter, after the minimum dwell for strict
+intake and output or haemodynamic monitoring, and only once the patient needs no ICU-level care; a
+catheter whose indication never ends is removed on the discharge date. Values and sources are in
+device_removal.yaml. It sets device dates and draws no random number.
+
+When a catheter is placed and when its indication ends (Issue #3516).
 
 A urinary or central venous catheter is placed by an insertion procedure or a
 catheter order (an ICU device with neither: on the ICU transfer day) and is

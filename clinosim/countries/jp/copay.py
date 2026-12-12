@@ -1,5 +1,8 @@
-"""JP 一部負担金割合 — the copay rule (``copay_rule`` "jp_age_income";
-Issue #3016, moved here by Issue #3194).
+"""Japan patient co-payment rule: the share of the medical bill a patient pays, by age on the coverage
+date (school entry, 70, 75) and, from 70, by income quantile. It affects the co-payment shown on
+Japanese coverage and claim data.
+
+Background: Issue #3016; Issue #3194.
 
 By age on the coverage date (school entry, 70, 75) and, from 70, by a
 per-person income quantile; the rates are identity.yaml ``copay``. Without a

@@ -1,4 +1,9 @@
-"""Pediatric vital-sign ranges and lab reference intervals (Issue #2872).
+"""Pediatric vital-sign ranges and lab reference intervals by age band (vitals from Fleming et al.
+2011 centiles and PALS 2020 blood pressure, labs from the Harriet Lane Handbook). It answers which
+range applies to a child of a given age; no result means the caller keeps the adult range. It sets
+reference ranges and abnormal flags in the output.
+
+Pediatric vital-sign ranges and lab reference intervals (Issue #2872).
 
 ``reference_data/pediatric_reference_ranges.yaml`` holds age-banded normal
 ranges for children: vital signs by age in completed months (Fleming et al.

@@ -1,4 +1,10 @@
-"""Renal dose adjustment of inpatient antibiotics (Issue #3638).
+"""Renal dose adjustment of inpatient antibiotics: a listed antibiotic whose label states
+creatinine-clearance bands is given at the dose and interval of the patient's clearance
+(Cockcroft-Gault), decided once per order when it is placed from the latest creatinine resulted by
+the first dose, else the home creatinine. It rewrites the order's dose, frequency and note so the
+order, administrations and MedicationRequest agree.
+
+Renal dose adjustment of inpatient antibiotics (Issue #3638).
 
 A listed antibiotic (``reference_data/renal_antibiotic_dosing.yaml``: the drugs
 and countries whose label was read and states creatinine-clearance bands) is

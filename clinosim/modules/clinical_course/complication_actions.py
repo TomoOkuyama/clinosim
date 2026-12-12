@@ -1,4 +1,10 @@
-"""Executing the actions a complication declares (Issues #3543, #3639, #3864).
+"""Carries out the actions that a complication of a disease protocol declares: the empirical
+antibiotic of an infectious complication, the airway action (intubation, mechanical ventilation),
+therapeutic anticoagulation of a blood clot, holding an anticoagulant on a bleed, and the IV acid
+suppression of a gastrointestinal bleed. It adds the matching orders to the generated inpatient
+stay.
+
+Executing the actions a complication declares (Issues #3543, #3639, #3864).
 
 A disease YAML lists ``actions`` on a complication. Only ``icu_transfer`` was
 ever acted on, so an infectious complication (aspiration pneumonia, urinary

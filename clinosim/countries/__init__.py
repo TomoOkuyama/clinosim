@@ -1,4 +1,8 @@
-"""Country-code predicates (Issue #2210) and the country packages.
+"""Country-code tests (is this the US or Japan) and the packages that hold country-specific
+algorithms. It lets the lowest layers branch on the country without importing the simulation
+modules.
+
+Background: Issue #2210.
 
 A foundation (L0) file: it imports only ``clinosim.datafiles`` and
 ``clinosim.country_profile``, so ``clinosim.types`` can use the predicates

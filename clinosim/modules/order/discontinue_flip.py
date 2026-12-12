@@ -1,12 +1,15 @@
-"""Treatment-modification stop enricher (Issue #1346).
+"""Marks the original order as discontinued when a treatment modification stops a drug: the stop
+marker order exists, but the original medication order stayed in the placed state until discharge,
+so the FHIR MedicationRequest showed it as still active. It ends such orders in the generated data.
+
+Treatment-modification stop enricher (Issue #1346).
 
 Antibiotic stewardship & other treatment-modification archetypes in
 disease YAMLs declare ``treatment_modifications.day_N.stop: [DrugName]``
 blocks. ``simulator/daily_loop`` emits these as a stand-alone
 ``Order(order_type=MEDICATION, display_name="DISCONTINUE: DrugName")``
 so the downstream MAR builder can filter phantom administrations
-(session-98 F4/F5 fix; see ``medication_pipeline._generate_mar_entries``
-line 371). What was previously missing is the counterpart on the
+(see ``medication_pipeline._generate_mar_entries``). What was missing is the counterpart on the
 ORIGINAL ``Cefazolin`` (or Metformin, or …) order — its ``status``
 remained ``PLACED`` through discharge, so FHIR ``MedicationRequest``
 rendered the original antibiotic as still-active even after the
@@ -60,7 +63,7 @@ from clinosim.types.encounter import OrderStatus, OrderType
 from clinosim.types.enricher import EnricherContext
 
 # Clinical-course archetype token localization was moved to
-# ``clinosim/locale/shared/narrative_archetypes.yaml`` (Phase 1d-1).
+# ``clinosim/locale/shared/narrative_archetypes.yaml``.
 # The daily_loop DISCONTINUE marker's clinical_intent field encodes the
 # archetype (``treatment_resistant`` / ``gradual_deterioration`` / …)
 # and ``_log_treatment_change`` propagates it into the safety-skip
@@ -184,7 +187,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
         # pre-#1413 default of `"deescalate"` mislabeled 100 % of
         # these switches. This block now emits `"switch"` (neutral —
         # "X was discontinued on day N; Y started") by default. A
-        # future PR with an explicit `stewardship_action: "de_escalate"`
+        # future change with an explicit `stewardship_action: "de_escalate"`
         # YAML flag or a spectrum-comparison verdict may upgrade the
         # event_type to `"deescalate"` on a case-by-case basis.
         patient = getattr(record, "patient", None)
@@ -229,7 +232,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                     # the DISCONTINUE marker's bare drug name — narrative
                     # cites the drug + dose for clinical specificity
                     # ("Cefazolin 2g" > "Cefazolin").
-                    # Phase 1c-3 (2026-09-22): fall through to
+                    # fall through to
                     # ``localize_drug_name_for_country`` when the order carries no
                     # explicit ``display_name_ja`` (most treatment_
                     # modifications entries don't). Pre-fix
@@ -451,7 +454,7 @@ def _log_treatment_change(
     de-escalations when they are actually escalations (see #1413).
     An explicit `stewardship_action: "de_escalate"` YAML flag or a
     spectrum-comparison verdict can upgrade to `"deescalate"` in a
-    future PR.
+    future change.
     """
     from clinosim.modules.drug_safety.verdict import (
         SafetySkipEntry,
@@ -462,7 +465,7 @@ def _log_treatment_change(
     # active_conflict phrase like "day 3 treatment-resistant course"
     # for the JA rationale variant.
     #
-    # Phase 1c-5 (2026-09-23): the pre-fix code inlined the raw
+    # the pre-fix code inlined the raw
     # archetype slug (``treatment_resistant`` /
     # ``gradual_deterioration`` / ``complicated_delayed`` / …) into
     # both ``conflict_en`` and ``conflict_ja``. In JA that surfaced as
@@ -510,7 +513,7 @@ def _log_treatment_change(
         substitution_hint=replacement_agent,
     )
     ts = timestamp.isoformat() if hasattr(timestamp, "isoformat") else str(timestamp or "")
-    # Phase 1c-3 (2026-09-22): resolve the replacement-agent drug name to
+    # resolve the replacement-agent drug name to
     # katakana JA via the shared `load_narrative_display_dict` catalog so the narrative
     # renderer's ``substituted_with_ja`` clause emits 「メロペネム 1g 静注
     # 8時間毎」 rather than the raw English "Meropenem 1g IV q8h" that

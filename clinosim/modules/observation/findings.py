@@ -1,4 +1,8 @@
-"""The clinical findings of a vital sign: one table of cut-offs (Issue #4502).
+"""One table of cut-offs for the clinical findings of a vital sign (fever, tachycardia, low oxygen
+saturation and so on): the vital, the side, the adult threshold, how a child is judged and the exit
+margin. It decides when findings are flagged and described in the generated data.
+
+The clinical findings of a vital sign: one table of cut-offs (Issue #4502).
 
 ``reference_data/clinical_findings.yaml`` defines each finding once (fever,
 tachycardia, low SpO2, ...): the vital it judges, the side, the adult

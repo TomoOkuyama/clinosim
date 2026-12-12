@@ -1,4 +1,10 @@
-"""POST_RECORDS enricher: the resuscitation attempt of a full-code in-hospital
+"""Resuscitation enricher: runs after the code-status step; a deceased inpatient or emergency record
+whose code status is full code gets a CPR procedure ending at the discharge (death) time and the
+epinephrine doses given during it, and a not-for-resuscitation or unknown code status gets nothing.
+The duration comes from the enricher's per-stay generator. It adds the CPR procedure and doses to
+the generated records.
+
+POST_RECORDS enricher: the resuscitation attempt of a full-code in-hospital
 death (Issue #3483).
 
 Runs after ``code_status`` (order 50), whose tier it reads. A deceased
@@ -29,6 +35,9 @@ def _enum_value(x: Any) -> str:
 
 
 def enrich_resuscitation(ctx: Any) -> None:
+    """Add the resuscitation attempt (a CPR procedure ending at the death time and the epinephrine
+    doses) to every deceased inpatient or emergency record whose code status is full code.
+    """
     from clinosim.modules.order.placed_order_mar import stable_nurse
 
     rules = load_rules()

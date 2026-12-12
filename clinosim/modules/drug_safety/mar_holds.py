@@ -1,4 +1,8 @@
-"""May this scheduled dose be given now: the MAR hold checks (Issue #4135).
+"""Decides whether a scheduled dose on the medication administration record (MAR) is held, by running
+the hold checks in a fixed order; the reason recorded is the last applying check. It sets which
+doses are marked as held and why in the generated MAR.
+
+May this scheduled dose be given now: the MAR hold checks (Issue #4135).
 
 The inpatient MAR (``modules/order/mar.py::generate_mar``) asks
 one function, :func:`mar_hold_reason`, whether a scheduled dose is held. The

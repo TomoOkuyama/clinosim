@@ -1,4 +1,8 @@
-"""Oxygen therapy device selection thresholds (Issue #637).
+"""Thresholds that select the oxygen device (nasal cannula, simple mask or non-rebreather mask) from
+the patient's oxygen saturation band, with a bounded random flow rate per band. They set the oxygen
+therapy orders and flow rates in the generated data.
+
+Oxygen therapy device selection thresholds (Issue #637).
 
 ``clinosim/modules/critical_care/oxygen_therapy.py::o2_for`` dispatches an
 oxygen-therapy device (nasal cannula / simple mask / non-rebreather)
@@ -6,7 +10,7 @@ based on the patient's SpO2 severity band. Each band samples a flow
 rate from a bounded uniform distribution and picks the device from
 a flow-based cutoff.
 
-Every scalar the function previously carried inline is lifted here
+Every scalar of the function is held here
 per policy §5.
 
 Byte-diff verification: swapping the inline literals for these named

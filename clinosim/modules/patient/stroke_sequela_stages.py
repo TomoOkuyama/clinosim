@@ -1,4 +1,9 @@
-"""Public stroke-sequela stage tables of the ``patient`` module (Issue #4129).
+"""Public tables of the stage labels (modified Rankin Scale) and discharge-time stage weights of
+stroke sequelae (I69.3 ischemic, I69.1 hemorrhagic), which other packages import so that the
+stroke-to-sequela promotion at discharge does not reach into a private module. They set the sequela
+stage of stroke survivors.
+
+Public stroke-sequela stage tables of the ``patient`` module (Issue #4129).
 
 The modified Rankin Scale stage labels and the discharge-time stage weights of
 I69.3 (ischemic) and I69.1 (hemorrhagic) stroke sequelae. The values are the

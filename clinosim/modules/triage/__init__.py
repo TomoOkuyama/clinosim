@@ -1,9 +1,6 @@
-"""Triage module(Tier 1 #3 α-min-2 always-on Module, AD-55).
-
-ED encounter で JTAS(JP)/ ESI(US)level + arrival_mode + acuity_score を
-sampling、EncounterRecord.triage_data に populate。
-
-POST_ENCOUNTER enricher、order=93(before nursing=94, before document=95)。
+"""Triage module: for each emergency department encounter it samples the triage level (JTAS in Japan,
+ESI in the US), the arrival mode and an acuity score and stores them in the encounter's triage
+data. It runs after each encounter, before the nursing step and the document step.
 """
 
 from __future__ import annotations

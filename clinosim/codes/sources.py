@@ -1,4 +1,8 @@
-"""The one manifest of external terminologies and standards (Issue #4813).
+"""Reads the manifest of the external terminologies and standards that clinosim bundles, fetches or
+only points at (owner, countries, edition, licence and attribution). It does not change generated
+patient data; it keeps edition, URL and checksum facts in one place.
+
+Background: Issue #4813.
 
 ``clinosim/codes/sources.yaml`` lists every external source clinosim bundles an
 extract of, fetches, or only points at: its owner, countries, handling class,
@@ -193,6 +197,11 @@ class UpdateCheck(_Model):
 
 
 class Source(_Model):
+    """One external terminology or standard: its owner, countries, how clinosim handles it (bundled
+    extract, fetched or only pointed at), edition, the registry files and snapshots it feeds,
+    package pins, licence and attribution.
+    """
+
     id: str
     name: str
     owner: str
@@ -225,6 +234,10 @@ class Source(_Model):
 
 
 class SourceManifest(_Model):
+    """The whole manifest of external sources, plus the clinosim-authored registry files that are
+    listed so that no data file escapes the check. Duplicate source ids are rejected.
+    """
+
     schema_version: int
     sources: list[Source]
     # clinosim-authored registry files: not an external source, listed so that no data file escapes the check

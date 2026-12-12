@@ -1,4 +1,9 @@
-"""JP 要介護度 enricher (AD-55 Base, AD-56 post_records, JP only).
+"""Care-level enricher for Japan: assigns the long-term-care need level to patients, seeded by person
+id so the value is the same in every encounter. Only people eligible for long-term-care insurance
+(age 40 and over, and from 40 to 64 only with a qualifying disease) get a level. It sets the care
+level on Japanese patient records.
+
+JP 要介護度 enricher (AD-55 Base, AD-56 post_records, JP only).
 
 Seeded by person_id so the value is stable across encounters and the main
 simulation stream is untouched (AD-16).

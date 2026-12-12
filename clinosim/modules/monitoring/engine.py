@@ -1,4 +1,9 @@
-"""Chronic-medication-driven monitoring pipeline (Issue #757) — engine.
+"""Engine of the medication monitoring pipeline: walks the patient's current medications and returns
+the monitoring labs due at a chronic follow-up visit, filtered per visit by a probability so that
+labs with a longer real cadence do not fire at every visit. It adds lab orders and results to the
+generated visits.
+
+Chronic-medication-driven monitoring pipeline (Issue #757) — engine.
 
 Provides :func:`monitoring_labs_for_patient` which walks
 ``patient.current_medications`` and returns the standard-of-care

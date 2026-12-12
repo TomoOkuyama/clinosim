@@ -1,4 +1,8 @@
-"""Procedure codes and names (Issue #2263).
+"""Looks up the code and name of each procedure type: the CPT code for the US, the K-code of the
+Japanese fee schedule for Japan, and the English and Japanese names. It affects the codes and names
+of Procedure resources in the generated FHIR output.
+
+Background: Issue #2263.
 
 The catalog (``codes/data/clinosim-procedure-catalog.yaml``) holds, per
 procedure type, the CPT code (US), the 診療行為 K-code (JP) and the en/ja

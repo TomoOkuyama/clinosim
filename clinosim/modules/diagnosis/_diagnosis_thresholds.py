@@ -1,4 +1,8 @@
-"""Diagnostic-reasoning thresholds for the Bayesian differential engine
+"""Thresholds of the Bayesian differential-diagnosis engine: the probability cut-offs for a working or
+confirmed diagnosis and the other scalars used while the candidate probability distribution is
+updated. They decide which diagnoses the generated encounters record and when.
+
+Diagnostic-reasoning thresholds for the Bayesian differential engine
 (Issue #637).
 
 The differential-diagnosis engine in ``engine.py`` uses three families

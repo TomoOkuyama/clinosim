@@ -1,4 +1,8 @@
-"""Family history enricher (AD-55 Base, AD-56 post_records).
+"""Family-history enricher: seeded by person id so the family history is the same across a patient's
+encounters and the main simulation random stream is untouched. It sets the family history records
+of generated patients.
+
+Family history enricher (AD-55 Base, AD-56 post_records).
 
 Seeded by person_id so the family history is identical across a patient's
 encounters and the main simulation stream is untouched (AD-16).
@@ -30,6 +34,9 @@ def _maternal_condition_codes(records) -> dict[str, list[str]]:
 
 
 def enrich_family_history(ctx) -> None:
+    """Add a family history to every patient record of the run, seeded by the person id so it is the
+    same in every encounter; a newborn also carries the mother's chronic conditions.
+    """
     country = _get(_get(ctx, "config"), "country", "US") if _get(ctx, "config") else "US"
     maternal = _maternal_condition_codes(ctx.records)
     for rec in ctx.records:

@@ -1,3 +1,5 @@
+"""Tests the discontinuation date-time of the antibiotic regimen: default, set value, other fields intact."""
+
 from datetime import datetime
 
 import pytest

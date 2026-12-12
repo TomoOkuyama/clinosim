@@ -1,3 +1,5 @@
+"""Tests the FHIR family-history builder: one resource per relative, unique ids, Japanese relationship."""
+
 import pytest
 
 from clinosim.modules.output.fhir_r4.demographics.family_history import _bb_family_history

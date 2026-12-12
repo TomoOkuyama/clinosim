@@ -1,4 +1,8 @@
-"""Named SNOMED CT concepts used in decision logic and emitters (Issue #2290).
+"""Gives readable names to the SNOMED CT codes that decision logic and emitters compare against, so a
+bare code number is not repeated in the code. It affects which SNOMED CT concepts appear in the
+generated FHIR output.
+
+Background: Issue #2290.
 
 Bare SNOMED literals in comparisons hide what they mean; these names make the
 check readable and keep one definition per concept. Each code is registered

@@ -1,4 +1,9 @@
-"""The contract between the complication action handlers and the stay (Issue #4183, AD-72).
+"""Defines the interface between the complication handlers and the stay they act on: a handler
+declares its kind, its order and the functions that tell whether it applies and what it does, and
+the simulator passes in the capabilities the handlers may use. It changes no generated data by
+itself.
+
+The contract between the complication action handlers and the stay (Issue #4183, AD-72).
 
 A handler is a ``ComplicationActionHandler``: a kind, an ``order`` and two functions,
 ``applies(entry)`` over the triggered complication entry and ``run(event, ctx)``, and, when its

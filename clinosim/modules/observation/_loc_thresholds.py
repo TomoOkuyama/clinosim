@@ -1,4 +1,10 @@
-"""AVPU consciousness-level (Level of Consciousness) inference thresholds (Issue #637).
+"""Thresholds for inferring the AVPU level of consciousness (Alert, Verbal, Pain, Unresponsive) from a
+patient's state: first the consciousness-impairment axis, then perfusion, where a severe drop
+points to Unresponsive or Pain, a moderate drop to Verbal or Pain, and a mild drop in a
+neurological patient to Verbal or Alert. The perfusion cut-offs follow the sepsis protocol. They
+set the recorded consciousness level.
+
+AVPU consciousness-level (Level of Consciousness) inference thresholds (Issue #637).
 
 ``clinosim/modules/observation/avpu.py::avpu_from_state`` infers a discrete
 AVPU consciousness level (Alert / Verbal / Pain / Unresponsive) from
@@ -7,7 +13,7 @@ the patient's perfusion status and disease context. The perfusion
 dispatch is a cascading if-chain: severe perfusion drop → likely U/P,
 moderate → V/P, mild in a neuro cohort → V/A.
 
-Every scalar the function previously carried inline is lifted here per
+Every scalar of the function is held here per
 policy §5. The perfusion cutoffs are cross-referenced to the sepsis
 protocol (``sepsis.yaml``).
 

@@ -1,4 +1,8 @@
-"""When an ICU stay ends (Issue #3555).
+"""Derives the day an ICU stay ends: the daily loop records for each hospital day whether the patient
+had ICU-level support, and after the loop the step-down day is derived from that record. It sets
+the ICU discharge date of generated stays and draws no random number.
+
+When an ICU stay ends (Issue #3555).
 
 The daily loop records, for every hospital day, whether the patient had
 ICU-level support (``day_has_icu_support``); after the loop the step-down day

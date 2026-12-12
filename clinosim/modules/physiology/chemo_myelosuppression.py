@@ -1,4 +1,10 @@
-"""Marrow suppression of a cytotoxic chemotherapy cycle (Issue #4687).
+"""Marrow suppression of a cytotoxic chemotherapy cycle: a regimen's profile gives the depth of
+suppression on each cycle day and the spread of a patient's sensitivity, and this module turns two
+standard-normal scores, the cycle day and the days a dose was delayed into the factors the blood
+counts are multiplied by. It draws nothing and sets neutrophil and platelet counts of chemotherapy
+patients.
+
+Marrow suppression of a cytotoxic chemotherapy cycle (Issue #4687).
 
 A regimen's profile (``reference_data/chemo_myelosuppression.yaml``) gives the
 depth of the suppression on each cycle day and the distribution of a patient's

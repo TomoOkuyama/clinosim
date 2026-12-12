@@ -1,4 +1,9 @@
-"""Chronic stages from the labs (Issues #3273, #4549).
+"""Restates the stage of chronic conditions from the lab results after the records are built: the
+chronic kidney disease G category from the eGFR (kidney filtration rate) held over the chronicity
+window, and the diabetes stage from the latest HbA1c. It keeps the stored stage consistent with the
+labs shown beside it and draws no random number.
+
+Chronic stages from the labs (Issues #3273, #4549).
 
 The longitudinal engine draws a chronic condition's stage once a year, apart
 from the labs the simulation then produces, so a record's stored stage could

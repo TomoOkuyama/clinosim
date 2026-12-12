@@ -1,7 +1,11 @@
-"""Pre-analytical error-rate constants for lab specimen handling (Issue #561).
+"""Error-rate constants of lab specimen handling before analysis (such as specimen rejection and
+hemolysis) used by the lab-result loop to inject specimen problems. They set how often specimens
+are rejected or compromised in the generated data.
+
+Pre-analytical error-rate constants for lab specimen handling (Issue #561).
 
 The 4 constants below govern the lab-result simulation loop's pre-analytical
-error injection. They were previously duplicated as bare literals at 2 sites
+error injection. They would otherwise be duplicated as bare literals at 2 sites
 in ``clinosim/simulator/inpatient.py`` (lines 1008-1014 and 1054-1075), so a
 tuning change to the specimen-rejection rate silently touched only one
 branch. Extracted here so a single edit propagates everywhere.

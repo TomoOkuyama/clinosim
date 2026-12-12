@@ -11,6 +11,9 @@ from clinosim.eval.report import render_markdown, write_json, write_markdown
 
 
 def add_eval_subparser(subparsers: argparse._SubParsersAction) -> None:
+    """Register the "eval" command, which scores a generated cohort on the structural, clinical and
+    locale axes, with its options, on the command-line parser.
+    """
     ev = subparsers.add_parser(
         "eval",
         help="Score a generated cohort on structural / clinical / locale axes.",
@@ -73,6 +76,9 @@ def add_eval_subparser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def dispatch_eval(args: argparse.Namespace) -> int:
+    """Run the "eval" command: normalize a Synthea-style bundle directory into the clinosim layout
+    when one is given, evaluate the cohort, write the report and return the process exit code.
+    """
     # Synthea layout detection — if `--cohort-dir` looks like a Synthea
     # per-patient-Bundle directory, normalize it into a clinosim-shaped
     # layout first, then evaluate.

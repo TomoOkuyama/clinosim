@@ -2,7 +2,7 @@
 
 Third pattern of the longitudinal engine (§4.2.3 of the spec). An
 event attribute fires at most once per patient (``one_shot: true``,
-the Phase 3 default) and emits an ICD onto
+the default) and emits an ICD onto
 ``YearSnapshot.new_complications`` + ``person.chronic_conditions``
 through the engine dispatch. Rate = ``base_annual_rate`` scaled by
 each matching ``rate_modifiers`` factor, clamped to ``[0.0, 1.0]``.
@@ -71,13 +71,13 @@ class RateModifierWhen(BaseModel):
     """Trigger clause for a rate modifier.
 
     Three mutually exclusive trigger shapes, exactly one must be populated:
-    * ``attribute + operator + value`` — same-year AR(1) latent threshold
-      (Phase 3). Fires when ``continuous[attribute] <op> value``.
+    * ``attribute + operator + value`` — same-year AR(1) latent threshold.
+      Fires when ``continuous[attribute] <op> value``.
     * ``has_chronic`` — any-of-list EXACT membership check on the person's
-      ``chronic_conditions`` (Phase 4b.2.α). Fires when the person
+      ``chronic_conditions``. Fires when the person
       carries ANY of the listed ICD codes verbatim.
     * ``has_chronic_prefix`` — any-of-list STARTSWITH check on the
-      person's ``chronic_conditions`` (Phase 4b.2.β). Fires when any of
+      person's ``chronic_conditions``. Fires when any of
       the person's codes starts with any listed prefix (e.g. ``["C"]``
       matches any cancer family; ``["I69"]`` matches every stroke
       sequela sub-code). Mirrors the retired Python helper
@@ -93,6 +93,9 @@ class RateModifierWhen(BaseModel):
     has_chronic_prefix: list[str] = Field(default_factory=list)
 
     def model_post_init(self, _ctx: Any) -> None:
+        """Check after loading that the condition of a rate modifier has exactly one trigger: an
+        attribute comparison, a chronic condition, or a chronic-condition prefix.
+        """
         has_attribute_trigger = self.attribute is not None and self.operator is not None and self.value is not None
         has_chronic_trigger = bool(self.has_chronic)
         has_prefix_trigger = bool(self.has_chronic_prefix)
@@ -116,7 +119,7 @@ class RateModifier(BaseModel):
 
 
 class AgeBandRate(BaseModel):
-    """One per-age-band Bernoulli rate (Phase 4b.2.α).
+    """One per-age-band Bernoulli rate.
 
     Used by events whose base annual rate varies by age — e.g. chronic
     onset incidence that climbs from ``[18, 44]: 0.001`` to
@@ -173,6 +176,10 @@ class EventSpec(BaseModel):
     latent_effect: LatentEffect | None = None
 
     def model_post_init(self, _ctx: Any) -> None:
+        """Check after loading that the event emits a diagnosis or a medication, and that every drug
+        it adds or removes is a known catalog drug (stored under its catalog English name); an
+        unknown drug fails at load.
+        """
         if self.emits_icd == "" and not self.emits_meds:
             raise ValueError(f"EventSpec {self.event_name!r}: emits_icd and emits_meds cannot both be empty")
         # Issue #2292: drugs are referenced by catalog drug_id and stored as
@@ -198,11 +205,11 @@ def _modifier_matches(modifier: RateModifier, context: dict[str, Any]) -> bool:
     """Evaluate one ``when:`` trigger against ``context``.
 
     Two trigger shapes (RateModifierWhen enforces exactly-one):
-    * ``attribute`` triggers — same-year AR(1) latent threshold (Phase 3).
+    * ``attribute`` triggers — same-year AR(1) latent threshold.
       An ``attribute`` absent from ``context["continuous"]`` returns
       False (no-op) — e.g. a non-DM person running against a yaml with
       an hba1c modifier.
-    * ``has_chronic`` triggers (Phase 4b.2.α) — fire when the person
+    * ``has_chronic`` triggers — fire when the person
       carries ANY of the listed codes in ``context["chronic_conditions"]``.
       Absent context key is treated as empty list (no match).
     """
@@ -274,8 +281,7 @@ def _resolve_base_rate(spec: EventSpec, context: dict[str, Any]) -> float:
     When ``base_rate_by_age_band`` is populated AND ``context["age"]``
     is present, the band whose ``[age_lo, age_hi]`` includes the age
     wins; age outside every band yields 0 (no fire). Otherwise falls
-    through to the scalar ``base_annual_rate`` for backwards compat
-    (Phase 3 / 4a / 4b.1 call sites).
+    through to the scalar ``base_annual_rate`` for backwards compat.
     """
     if spec.base_rate_by_age_band and "age" in context:
         age = int(context["age"])

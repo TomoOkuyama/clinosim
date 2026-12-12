@@ -1,4 +1,8 @@
-"""Single-gene disease inheritance (Issue #1581 Phase C.3).
+"""Single-gene disease inheritance: autosomal recessive (cystic fibrosis, sickle cell disease) and
+X-linked recessive (G6PD deficiency, hemophilia-like) conditions, with each person's status stored
+as normal, carrier or affected. It sets inherited genetic conditions in the generated population.
+
+Single-gene disease inheritance.
 
 Supports autosomal recessive (CF / SCD) and X-linked recessive
 (G6PD / hemophilia-like).

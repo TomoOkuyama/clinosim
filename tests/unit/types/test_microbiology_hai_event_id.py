@@ -1,3 +1,5 @@
+"""Tests the infection event id of the microbiology result: default, set value, other fields intact."""
+
 import pytest
 
 from clinosim.types.microbiology import MicrobiologyResult

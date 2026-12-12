@@ -1,8 +1,12 @@
-"""modules/antibiotic — HAI empirical antibiotic regimens (PR3b-1).
+"""Antibiotic module: the empirical antibiotic regimens given for hospital-acquired infections, and
+the one list of antibiotic drug names the other files check their drug keys against. It affects the
+antibiotic orders and administrations in the generated data.
+
+modules/antibiotic — HAI empirical antibiotic regimens.
 
 Single source of truth for antibiotic drug names. The hai_empirical.yaml
 loader validates all drug_key strings against this dict at import time
-to surface case-mismatch / typo class of bugs (PR-90 教訓).
+to surface case-mismatch / typo class of bugs.
 
 ANTIBIOTIC_DRUGS keys are lowercase snake_case (e.g. "vancomycin",
 "piperacillin_tazobactam") matching the microbiology.yaml antibiotics

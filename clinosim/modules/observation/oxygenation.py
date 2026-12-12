@@ -1,4 +1,8 @@
-"""SpO2 hypoxemia thresholds for oxygen therapy triggers (Issue #561).
+"""Oxygen-saturation (SpO2) thresholds that trigger oxygen therapy: 92 percent starts ward oxygen and
+88 percent escalates to a higher-flow device. They set when oxygen therapy is ordered in the
+generated stay.
+
+SpO2 hypoxemia thresholds for oxygen therapy triggers (Issue #561).
 
 Clinical citations:
 
@@ -11,7 +15,7 @@ Clinical citations:
   insufficient (BTS emergency oxygen guideline). Below this the nursing
   pipeline records a higher-flow device.
 
-Both values were previously bare literals inside
+Both values would otherwise be bare literals inside
 ``clinosim/simulator/vitals_pipeline.py``.
 """
 

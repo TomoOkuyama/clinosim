@@ -1,16 +1,19 @@
-"""Sex-gating for ICD-10 diagnosis dispatch (Issue #947).
+"""Prevents sex-specific ICD-10 diagnoses (for example prostate conditions or pregnancy) from being
+assigned to patients of the other sex. Every site that assigns a diagnosis consults
+is_sex_locked_for, and pick_sex_compatible_dx_code walks a ranked candidate list without drawing a
+random number. It affects which diagnoses appear on generated patients.
+
+Sex-gating for ICD-10 diagnosis dispatch (Issue #947).
 
 Every site that assigns an ICD-10 Condition / Encounter.reasonCode to a
 patient MUST consult :func:`is_sex_locked_for` before emitting. When the
 site iterates a *ranked* candidate list (differential diagnosis) it should
 use :func:`pick_sex_compatible_dx_code` — a bounded walk over ranked
 candidates that consumes no RNG state (safe for cross-platform
-determinism per ``feedback_deterministic_rng_proxy_pattern``).
+determinism).
 
-Rationale (Issue #947, memory:
-``feedback_dispatch_table_age_sex_gate_symmetry``,
-``feedback_constants_live_in_external_config``,
-``feedback_check_sibling_bugs_across_modules``):
+Rationale (Issue #947): a dispatch table needs symmetric age and sex gates, constants belong in
+external configuration, and one found defect calls for a sweep of the sibling modules.
 
 The pre-fix generator had inline ``_SEX_RESTRICTED_ICD = {"N40": "M"}``
 tables at two dispatch sites (``simulator/inpatient.py``,
@@ -148,8 +151,7 @@ def pick_sex_compatible_dx_code(
 
     ``candidates`` are already ordered by probability (highest first) —
     walking them is a "redraw" that consumes NO RNG state, so it is safe
-    for cross-platform bit-reproducibility (memory:
-    ``feedback_deterministic_rng_proxy_pattern``). Returns ``None`` if
+    for cross-platform bit-reproducibility. Returns ``None`` if
     every candidate is locked (extremely unlikely; caller then falls back
     to whatever default it uses for the "differential did not converge"
     branch).

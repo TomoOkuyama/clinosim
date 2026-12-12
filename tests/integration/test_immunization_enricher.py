@@ -1,3 +1,5 @@
+"""Tests the immunization enricher: filled, deterministic, one hosting record per vaccination encounter."""
+
 import pytest
 
 pytestmark = pytest.mark.integration

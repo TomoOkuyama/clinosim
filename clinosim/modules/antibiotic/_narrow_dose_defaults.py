@@ -1,8 +1,12 @@
-"""Narrow-target antibiotic dose + frequency defaults (Issue #637).
+"""Default dose and frequency of each antibiotic that can be chosen as a narrowed-down
+(culture-directed) therapy, for normal kidney function. It sets the doses written on
+narrow-spectrum antibiotic orders.
+
+Narrow-target antibiotic dose + frequency defaults (Issue #637).
 
 ``clinosim/modules/antibiotic/enricher.py::_narrow_dose_frequency``
 returns a default (dose_string, frequency) pair for each drug that can
-be picked as a narrow-therapy target during PR3b-3 Pass 2. The table
+be picked as a narrow-therapy target in the narrowing pass. The table
 is lifted here per policy §5 so a maintainer can update the per-drug
 regimen defaults without editing the enricher flow.
 

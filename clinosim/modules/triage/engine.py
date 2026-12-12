@@ -1,7 +1,9 @@
-"""Triage module engine(Tier 1 #3 α-min-2 PR1).
+"""Triage engine: loads and validates the triage protocols, then samples the triage level (JTAS or
+ESI) and the arrival mode of an emergency encounter. It sets the triage level of generated ED
+encounters.
 
 Loader + 6-layer validator + JTAS/ESI level + arrival_mode sampling.
-POST_ENCOUNTER enricher entry:triage_enricher(Task 3)。
+POST_ENCOUNTER enricher entry:triage_enricher。
 """
 
 from __future__ import annotations
@@ -271,7 +273,7 @@ def pick_arrival_mode(severity: str, rng: np.random.Generator) -> str:
 
 
 # ---------------------------------------------------------------------------
-# POST_ENCOUNTER enricher (Task 3)
+# POST_ENCOUNTER enricher
 # ---------------------------------------------------------------------------
 
 
@@ -438,7 +440,7 @@ def triage_enricher(ctx: Any) -> None:
     # Prefer ctx.config.country (production EnricherContext shape); fall back to
     # ctx.country (SimpleNamespace test fixtures). Without the ctx.config path
     # every production call defaulted to "us" → JP cohort silently produced ESI
-    # instead of JTAS (PR-90 class silent-no-op; fixed 2026-07-01).
+    # instead of JTAS.
     config = _o(ctx, "config", None)
     country = (_o(config, "country", None) or _o(ctx, "country", "us") or "us").lower()
     level_system = triage_scale(country)
@@ -476,6 +478,6 @@ def triage_enricher(ctx: Any) -> None:
                 level_system=level_system,
                 arrival_mode=arrival_mode,
                 triage_time=triage_time,
-                acuity_score=None,  # acuity_score は α-min-2 で未 populate、β-JP-1 で追加
+                acuity_score=None,  # acuity_score is not populated by this module
                 chief_complaint_summary=_o(enc, "chief_complaint", "") or "",
             )

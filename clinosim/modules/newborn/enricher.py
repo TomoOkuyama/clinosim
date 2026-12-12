@@ -1,4 +1,9 @@
-"""POST_ENCOUNTER enricher for newborn birth-admission workup (#1252).
+"""Newborn enricher: after each encounter, for the baby-side record of a birth it appends vitamin K
+prophylaxis (oral in Japan, injection in the US), US erythromycin eye prophylaxis, shift vitals,
+Apgar scores, the hearing and metabolic screening procedures and the bilirubin, heart-defect and
+metabolic-screen workflow data. It adds these events to newborn records.
+
+POST_ENCOUNTER enricher for newborn birth-admission workup (#1252).
 
 Runs after every simulated encounter, gates on the newborn-birth record
 (perinatal.py stamps ``condition_event.condition_type = "newborn_birth"``
@@ -153,7 +158,7 @@ def enrich_newborn(ctx: Any) -> None:
         # helpers above stay pure (they always compute the Procedure so
         # the determinism / shape unit tests keep working); we only
         # suppress the APPEND here when the tracker already records this
-        # ``(patient_id, snomed)`` pair. Mirrors Phase 4d
+        # ``(patient_id, snomed)`` pair. Mirrors the
         # ``baseline_only`` dedup in simulator/outpatient.py (CPAP /
         # polysomnography).
         _pid = str(_get(_get(record, "patient", None), "patient_id", "") or "")

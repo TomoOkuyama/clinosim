@@ -1,4 +1,8 @@
-"""Imaging module (always-on, AD-55 supplement pattern).
+"""Imaging module: always on, but only diseases whose YAML declares imaging orders get imaging
+studies; others are unaffected. It adds ImagingStudy, radiology report and related resources to the
+generated output.
+
+Imaging module (always-on, AD-55 supplement pattern).
 
 Always enabled (near-essential clinical cascade). Only diseases whose
 YAML declares ``imaging_orders[]`` populate ``extensions["imaging"]``;

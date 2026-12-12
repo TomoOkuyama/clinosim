@@ -1,4 +1,10 @@
-"""Chronic-condition → physiology-state coupling coefficients (Issue #637 PR-B).
+"""Coefficients that couple each chronic condition to the baseline physiology state: a severity-scaled
+shift of axes such as renal, cardiac and hepatic function, pH, sodium, coagulation, anemia and
+volume status. They are modelling choices of this simulator, tuned so that a patient with a given
+ICD-10 code at a given severity lands in a clinically defensible range on admission, and are not
+taken from one guideline. They set the baseline state of generated patients.
+
+Chronic-condition → physiology-state coupling coefficients.
 
 Every chronic condition mapped in ``initialize_state`` (engine.py) applies a
 severity-scaled multiplicative or additive shift to one or more baseline

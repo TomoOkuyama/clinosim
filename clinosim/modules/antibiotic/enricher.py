@@ -1,7 +1,12 @@
-"""Antibiotic enricher (PR3b-1, POST_ENCOUNTER stage, order=85).
+"""Antibiotic enricher: after the encounter is simulated, gives each hospital-acquired infection that
+has begun by the snapshot date its empirical antibiotic regimen, as one order per drug plus the
+daily administration records. It adds antibiotic MedicationRequests and administrations to the
+generated output.
+
+Antibiotic enricher.
 
 Always-on (AD-55 near-essential clinical cascade Module). Consumes
-extensions["hai"] from PR-B. For each HAIEvent whose onset is on/before
+extensions["hai"] written by the hai enricher. For each HAIEvent whose onset is on/before
 the snapshot date (AD-32 future-onset skip), materializes the IDSA
 empirical regimen as:
   - 1 Order(MEDICATION) per drug, appended to record.orders, so the
@@ -9,7 +14,7 @@ empirical regimen as:
   - N MedicationAdministration per regimen, appended to
     record.medication_administrations, so the same builder emits MAR.
   - 1 AntibioticRegimen per drug, appended to
-    record.extensions["antibiotic"], for PR3b-2/3/4 consumption.
+    record.extensions["antibiotic"], for consumption.
 
 AD-32 future-onset skip rationale: inpatient.py:464-490 runs AD-32
 HAI/microbiology truncation AFTER POST_ENCOUNTER stage completes. If
@@ -61,7 +66,7 @@ _DEFAULT_SNAPSHOT_FALLBACK = "2099-12-31"
 def _resolve_snapshot(cfg) -> datetime:
     """Return the simulation snapshot datetime (AD-32).
 
-    PR-93 adversarial review fix: guard against empty / malformed
+    guard against empty / malformed
     ``time_range``. Previously ``time_range=()`` would raise IndexError
     on ``[-1]``; now falls back to the hardcoded 2099-12-31 sentinel
     (matching the no-time_range default behaviour).
@@ -111,7 +116,7 @@ def enrich_antibiotic(ctx) -> None:
             for regimen in build_regimens(ev, start_datetime=start_dt):
                 regimen.dose = _child_dose(rec, regimen.encounter_id, regimen.drug_key, regimen.dose, country)
                 order_id = f"{ABX_ORDER_REQ_PREFIX}{regimen.regimen_id}"
-                # P1-3: Parse dose string to split quantity/unit
+                # Parse dose string to split quantity/unit
                 dose_parsed = parse_dose_string(regimen.dose)
                 order = Order(
                     order_id=order_id,
@@ -149,7 +154,7 @@ def enrich_antibiotic(ctx) -> None:
         if regimens_out:
             ext = get_or_create_container(rec, "extensions", dict)
             get_or_create_container(ext, "antibiotic", list).extend(regimens_out)
-        # PR3b-3 Pass 2: narrow / de-escalation
+        # narrow / de-escalation
         _apply_pass2(rec, snapshot, roster, country)
 
 
@@ -268,7 +273,7 @@ def _lookup_encounter_end(record, encounter_id: str) -> datetime | None:
 
 
 # ---------------------------------------------------------------------------
-# PR3b-3 Pass 2 helpers
+# helpers
 # ---------------------------------------------------------------------------
 
 
@@ -306,7 +311,7 @@ def _narrow_dose_frequency(drug_key: str) -> tuple[str, str]:
 
 
 def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
-    """PR3b-3 Pass 2: walk extensions['antibiotic'] empirical regimens, look
+    """walk extensions['antibiotic'] empirical regimens, look
     up the HAI culture via MicrobiologyResult.hai_event_id, pick narrow target
     via ladder, dispatch one of the three outcomes (spec §2.4)."""
     ladder = load_narrow_ladder()
@@ -371,7 +376,7 @@ def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
             narrow_dose, narrow_freq = _narrow_dose_frequency(target)
             narrow_dose = _child_dose(rec, template.encounter_id, target, narrow_dose, country)
             slug = _drug_slug(target)
-            # Phase 2 (Issue #349): move intent from id suffix to meta.tag[].
+            # move intent from id suffix to meta.tag[].
             # Regimen_id is now unique by virtue of different drug_slug or
             # (ELIMINATION case) discontinuation, so no narrowed suffix is needed.
             regimen_id = f"{ABX_REGIMEN_ID_PREFIX}{hai_id}-{slug}"
@@ -398,7 +403,7 @@ def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
             )
             new_regimens.append(new_regimen)
             order_id = f"{ABX_ORDER_REQ_PREFIX}{new_regimen.regimen_id}"
-            # P1-3: Parse narrow_dose to split quantity/unit
+            # Parse narrow_dose to split quantity/unit
             dose_parsed_narrow = parse_dose_string(narrow_dose)
             order = Order(
                 order_id=order_id,

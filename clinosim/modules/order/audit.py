@@ -1,4 +1,8 @@
-"""Audit module for lab ServiceRequest (PR1 — AD-60 plug-in #3, after HAI and antibiotic).
+"""Audit module for the lab service requests: checks the canonical constants against the production
+values and that building service requests from synthetic orders gives the expected identifiers and
+categories. It does not change generated data.
+
+Audit module for lab ServiceRequest.
 
 Registered checks (canonical_constants + lift_firing_proof + clinical_acceptance):
 
@@ -20,7 +24,7 @@ Registered checks (canonical_constants + lift_firing_proof + clinical_acceptance
   _check_lab_obs_basedon() gate: 100% of LAB Observations must carry
   basedOn pointing to an existing ServiceRequest (n<30 → WARN).
 
-PR-90 silent-no-op lesson: the lift_firing_proof is the load-bearing
+silent-no-op lesson: the lift_firing_proof is the load-bearing
 verification that catches a ServiceRequest builder that emits zero
 resources without raising. clinical_acceptance["basedon_coverage"]
 catches the case where basedOn is present in unit tests but missing
@@ -111,7 +115,7 @@ def _build_order_proof() -> dict[str, Any]:
     )
     srs = _bb_service_requests(ctx)
 
-    # Count panel SRs via identifier[] round-trip (Issue #854 Bucket A row 3, PR #869).
+    # Count panel SRs via identifier[] round-trip.
     # Post-#869 SR.id is opaque `sr-<12hex>` so panel-name substring is no longer
     # present in id — the structural_key (`{enc_id}-{panel_key}-{N}`) is preserved on
     # ServiceRequest.identifier[] under SERVICE_REQUEST_KEY_SYSTEM. Match on that.

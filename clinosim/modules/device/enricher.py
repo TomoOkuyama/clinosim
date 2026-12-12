@@ -1,10 +1,14 @@
-"""Device enricher (AD-55 Module, AD-56 post_records).
+"""Device enricher: for each inpatient encounter of each record it places devices and stores the
+device records in the record's extensions. Placement is deterministic and draws no random number.
+The hospital-acquired-infection enricher reads these records.
+
+Device enricher (AD-55 Module, AD-56 post_records).
 
 Walks every CIFPatientRecord, calls place_devices_for_encounter for each
 inpatient encounter, and writes list[DeviceRecord] under
 extensions["device"]. Placement is deterministic and draws no RNG
-(``ENRICHER_SEED_OFFSETS["device"]`` stays reserved, #2208). Phase 1 of the device + HAI 4-PR series; Phase 2
-hai enricher consumes extensions["device"].
+(``ENRICHER_SEED_OFFSETS["device"]`` stays reserved, #2208). The hai enricher
+consumes extensions["device"].
 """
 
 from __future__ import annotations

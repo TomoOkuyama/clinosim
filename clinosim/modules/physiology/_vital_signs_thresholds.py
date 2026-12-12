@@ -1,9 +1,13 @@
-"""Vital-signs derivation formula constants (Issue #637).
+"""Constants of the formulas that derive vital signs from the physiological state, including the
+hypotension of distributive shock (the shock of widespread vessel dilation, for example sepsis).
+They set the vital signs of the generated data.
 
-Extracts the previously-inline scalars from
+Vital-signs derivation formula constants (Issue #637).
+
+Extracts the scalars of
 :func:`clinosim.modules.physiology.engine.derive_vital_signs` per
 policy §5. Companion to the ``derive_lab_values`` extraction series
-(C2a/C2b/C2c/C2d in ``_lab_derivation_thresholds.py``).
+(``_lab_derivation_thresholds.py``).
 
 The two module-level constants that already lived in engine.py
 (``DISTRIBUTIVE_THRESHOLD`` and ``DISTRIBUTIVE_SBP_COEFF``) are moved

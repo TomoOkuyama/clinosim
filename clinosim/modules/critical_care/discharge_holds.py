@@ -1,4 +1,9 @@
-"""Critical-care reasons that hold an inpatient in hospital (Issues #3270, #3535, #3705).
+"""Critical-care reasons that keep an inpatient in hospital: no discharge on a day the patient was on
+a ventilator or non-invasive ventilation, and none on or within the observation days after a
+vasopressor or inotrope infusion. It lengthens the stay of critically ill patients in the generated
+data.
+
+Critical-care reasons that hold an inpatient in hospital (Issues #3270, #3535, #3705).
 
 Two discharge criteria of ``clinical_course.discharge_criteria`` (Issue #4142) live here:
 

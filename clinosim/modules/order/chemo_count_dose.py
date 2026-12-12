@@ -1,4 +1,9 @@
-"""The dose of a chemotherapy visit that follows the blood count of the day (Issue #4665).
+"""Judges the dose of a chemotherapy visit that follows the blood count of the day: some regimens tie
+the dose of a cycle day to the neutrophil and platelet counts, and this module applies the count
+bands to give the dose level, how it carries to the next cycle and how long a delayed Day 1 waits
+for a re-check. It draws no random number and sets chemotherapy doses in the generated data.
+
+The dose of a chemotherapy visit that follows the blood count of the day (Issue #4665).
 
 Some regimens tie the dose of a cycle day to that day's neutrophil and platelet
 counts (GemNabP: the ABRAXANE label's Table 4 and the アブラキサン insert's C法

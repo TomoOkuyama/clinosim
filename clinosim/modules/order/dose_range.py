@@ -1,4 +1,9 @@
-"""Resolve a protocol dose range to one dose (Issue #3265).
+"""Resolves a protocol dose range ("25-100mg PO daily") to one dose, by the rule of the range's unit
+(the starting lower dose by default, the upper rate for a maintenance-fluid rate), because a
+prescription or administration states one dose. It is deterministic and sets the doses in generated
+orders.
+
+Resolve a protocol dose range to one dose (Issue #3265).
 
 A disease protocol may write a dose as a range ("25-100mg PO daily", "15-20mg/kg
 IV q12h", "NS 80-125 mL/h"); a prescription, an infusion order or an

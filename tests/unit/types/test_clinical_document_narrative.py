@@ -1,3 +1,5 @@
+"""Tests the narrative wrapper of the clinical document type: defaults, no legacy fields, version manifest."""
+
 import pytest
 
 from clinosim.types.clinical import (

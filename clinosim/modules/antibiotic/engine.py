@@ -1,9 +1,14 @@
-"""Pure functions for the antibiotic module (PR3b-1).
+"""Pure functions of the antibiotic module: loads the empirical hospital-acquired-infection regimens,
+checks their keys against the known infection types and drug names, and builds the regimens and the
+daily administration records. It sets the antibiotic orders and administrations in the generated
+data.
+
+Pure functions for the antibiotic module.
 
 load_hai_empirical reads reference_data/hai_empirical.yaml once and
 validates keys against HAI_TYPES + ANTIBIOTIC_DRUGS canonical
 constants — surfacing case-mismatch / typo class of bugs at import
-time (PR-90 教訓). build_regimens + generate_mar_doses produce the
+time. build_regimens + generate_mar_doses produce the
 typed records the enricher attaches to the CIF record.
 """
 
@@ -32,8 +37,8 @@ _HAI_EMPIRICAL_YAML = _REF_DIR / "hai_empirical.yaml"
 _NARROW_LADDER_YAML = _REF_DIR / "narrow_ladder.yaml"
 
 
-# Canonical id prefixes for antibiotic regimens / orders (PR3b-3 stage-2
-# adversarial finding F3, 2026-06-29). Audit gates that filter MedicationRequest
+# Canonical id prefixes for antibiotic regimens / orders (
+# audit gates that filter MedicationRequest
 # by antibiotic origin (clinosim/audit/axes/clinical.py narrow-rate gate) import
 # these constants instead of duplicating literals, so a rename here triggers an
 # ImportError downstream rather than a silent gate skip — same defense pattern
@@ -58,9 +63,9 @@ def _validate_narrow_ladder(data: dict[str, dict[str, list[str]]]) -> None:
     """4-way cross-validation: every (hai_type, organism, drug_key) entry must
     be in HAI_TYPES + hai_antibiogram + ANTIBIOTIC_DRUGS, AND every
     (hai_type, organism) in the antibiogram MUST have a ladder entry
-    (reverse-coverage = adversarial-1 fix). Empty top-level / empty drug
+    (reverse coverage). Empty top-level / empty drug
     list also rejected. Raises ValueError at load time to surface
-    silent-no-op risk (PR-90 教訓 / CLAUDE.md silent-no-op defense triplet)."""
+    silent-no-op risk."""
     from clinosim.modules.hai import load_hai_antibiogram  # local: avoid circular import
 
     if not data:
@@ -102,8 +107,8 @@ def _validate_narrow_ladder(data: dict[str, dict[str, list[str]]]) -> None:
                     )
 
     # Reverse: every (hai_type, organism) in antibiogram must have a ladder entry
-    # (adversarial-1 fix). Otherwise a new antibiogram organism silently no-ops
-    # narrow attempts for that organism — exact PR-90 class regression.
+    # Otherwise a new antibiogram organism silently no-ops
+    # narrow attempts for that organism — exact silent-no-op class.
     for hai_type, organisms in antibiogram.items():
         ladder_organisms = set(data.get(hai_type, {}).keys())
         missing = set(organisms.keys()) - ladder_organisms
@@ -162,7 +167,7 @@ class _HaiEmpiricalFile(BaseModel):
 
 @lru_cache(maxsize=1)
 def load_narrow_ladder() -> dict[str, dict[str, list[str]]]:
-    """Load + 3-way validate the PR3b-3 narrow ladder. Returns
+    """Load + 3-way validate the narrow ladder. Returns
     ``{hai_type: {organism_snomed: [drug_key, ...]}}`` where the list is the
     narrow→broad preference order."""
     raw = load_data_yaml(_NARROW_LADDER_YAML)
@@ -192,11 +197,11 @@ def load_hai_empirical() -> dict[str, dict[str, Any]]:
             f"(case-sensitive)"
         )
 
-    # Adversarial-2 stage-3 fix (Agent A2 sibling sweep): reverse-coverage.
+    # Reverse coverage:
     # Every HAI_TYPES member MUST have an empirical regimen, otherwise a new
-    # HAI_TYPE addition (e.g., 'ssi') would silently no-op PR3b-1 empirical
+    # HAI_TYPE addition (e.g., 'ssi') would silently no-op empirical
     # emission for that type until first KeyError at runtime. Matches the
-    # same defense pattern adv-1 introduced for narrow_ladder (PR-90 class).
+    # same defense pattern as for narrow_ladder.
     missing_hai = set(HAI_TYPES) - set(data)
     if missing_hai:
         raise ValueError(
@@ -374,12 +379,12 @@ def generate_mar_doses(
 
 
 # ---------------------------------------------------------------------------
-# PR3b-3: narrow / de-escalation pure helpers (consumed by enricher Pass 2)
+# narrow / de-escalation pure helpers (consumed by enricher Pass 2)
 # ---------------------------------------------------------------------------
 
 
 class NarrowOutcome(Enum):
-    """Three dispatched outcomes of narrow_outcome (PR3b-3 spec §2.4)."""
+    """Three dispatched outcomes of narrow_outcome."""
 
     NO_CHANGE = "no_change"  # case (iii): no target or target == single empirical
     ELIMINATION = "elimination"  # case (ii): target in multi-drug empirical, keep target
@@ -407,7 +412,7 @@ def narrow_outcome(
     narrow_target: str | None,
     empirical_regimens: list[AntibioticRegimen],
 ) -> NarrowOutcome:
-    """Dispatch the three narrowing-by-elimination cases (PR3b-3 spec §2.4)."""
+    """Dispatch the three narrowing-by-elimination cases."""
     if narrow_target is None:
         return NarrowOutcome.NO_CHANGE
     empirical_drug_keys = {r.drug_key for r in empirical_regimens}

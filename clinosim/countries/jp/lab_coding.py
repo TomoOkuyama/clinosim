@@ -1,4 +1,8 @@
-"""JP-CLINS lab coding (``lab_coding`` "jp_clins", Issue #3144).
+"""Chooses how a laboratory result is coded in Japan: an analyte that the JP-CLINS profile has a slice
+for gets the JLAC10 code, any other analyte gets the uncoded slice. It affects the code of lab
+Observations in the Japanese FHIR output.
+
+Background: Issue #3144.
 
 An analyte JP-CLINS slices (``ANALYTE_TO_SLICE_NAME``) is coded CoreLabo
 JLAC10; any other — known-uncoded or unrecognised — takes the Uncoded slice

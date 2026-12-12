@@ -72,6 +72,9 @@ class EvalCheck:
         return self.severity.weight
 
     def to_dict(self) -> dict:
+        """Return the check as a plain dictionary for the JSON report, with the outcome and severity
+        as their text values.
+        """
         d = asdict(self)
         d["outcome"] = self.outcome.value
         d["severity"] = self.severity.value
@@ -207,6 +210,10 @@ class EvalEngine:
         self.country_filter = countries
 
     def run(self) -> EvalReport:
+        """Evaluate the cohort on every axis for every country it contains (optionally only the
+        filtered countries) and return the report with resource counts, axis results and the
+        overall score. Raises FileNotFoundError when the cohort holds no FHIR output.
+        """
         cohort = Cohort.open(self.cohort_dir)
         countries = cohort.countries()
         if self.country_filter is not None:

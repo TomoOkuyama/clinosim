@@ -1,4 +1,9 @@
-"""The vital-sign dose holds of the inpatient MAR (Issues #2296, #3233, #3557, #4207).
+"""Holds scheduled inpatient doses on vital signs: a dose is held when a vital-sign parameter applies
+to its drug (systolic blood pressure below a limit, heart rate below a limit), judged on the latest
+vital signs before the dose, or while a permissive-hypertension window holds an antihypertensive.
+It sets held doses in the generated medication record and draws no random number.
+
+The vital-sign dose holds of the inpatient MAR (Issues #2296, #3233, #3557, #4207).
 
 A scheduled dose is held when a vital-sign hold parameter of the
 ``hold_conditions`` of ``chronic_medications.yaml`` applies to its drug (SBP

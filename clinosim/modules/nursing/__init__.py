@@ -1,4 +1,9 @@
-"""Nursing module (Tier 1 #3 α-min-2 always-on Module, AD-64).
+"""Nursing module: for inpatient, ICU and rehabilitation encounters it assigns a primary nurse and
+builds the nursing assessment scaffolding (activities of daily living, risk assessments and
+disease-specific focus). It runs after each encounter, after triage and before the documents are
+written.
+
+Background: AD-64.
 
 Inpatient/ICU/rehab encounters: primary_nurse assignment +
 nursing assessment scaffolding (ADL / risk assessment / disease-specific focus).

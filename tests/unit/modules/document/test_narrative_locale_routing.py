@@ -1,3 +1,5 @@
+"""Tests the localized narrative pick: authored language only, never another language, warning when missing."""
+
 from types import SimpleNamespace
 
 import pytest

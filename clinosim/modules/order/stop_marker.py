@@ -1,4 +1,9 @@
-"""The one place that knows how a medication stop is written (Issue #3989).
+"""The one place that knows how a medication stop is written: an order whose display name is
+"DISCONTINUE: <drug>" with a stop marker in its id (and a second marker when a complication wrote
+it). Other files call this module instead of spelling the text. It sets how stopped medications are
+marked in the generated data.
+
+The one place that knows how a medication stop is written (Issue #3989).
 
 A medication stop is an ``Order`` whose ``display_name`` is ``DISCONTINUE: <drug>``
 and whose id carries ``MED_STOP_ORDER_ID_MARKER`` (``-STOP-``); a stop a

@@ -1,4 +1,9 @@
-"""Marital status and the emergency-contact relationship it allows (Issue #3189).
+"""Marital status and the emergency-contact relationship it allows, from the country's census counts
+by sex and age band and contact-relationship weights. A person's status is drawn once from a
+person-scoped random sub-stream and kept on the person record, so every record of the person
+carries the same status. It sets marital status and contact relationships of generated patients.
+
+Marital status and the emergency-contact relationship it allows (Issue #3189).
 
 The tables are the country's ``locale/<cc>/marital_status.yaml`` (census
 counts by sex and age band, and contact-relationship weights by marital

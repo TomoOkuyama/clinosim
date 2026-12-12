@@ -1,4 +1,9 @@
-"""Delirium derived from a persistent reduced level of consciousness (Issue #3519).
+"""Derives delirium from a persistent reduced level of consciousness: an inpatient whose recorded
+consciousness (AVPU scale) stays below Alert for days, and who is susceptible enough, has a
+delirium episode with onset, duration and resolution taken from the course. It adds delirium as a
+secondary diagnosis; no random draw is made.
+
+Delirium derived from a persistent reduced level of consciousness (Issue #3519).
 
 An inpatient whose recorded AVPU stays below Alert for days, and whose
 ``delirium_susceptibility`` is high enough, has a delirium episode: onset,

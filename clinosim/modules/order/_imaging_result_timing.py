@@ -1,4 +1,9 @@
-"""Imaging-result turnaround-time distributions (Issue #637 sibling).
+"""Turnaround-time distributions of imaging results: a scheduling delay (order to exam start) plus a
+reporting delay (exam to radiologist report), by modality (X-ray, CT, MRI, echo and ultrasound) and
+by STAT or routine urgency, with extra delay on weekends and at night. They set the times of
+imaging results in the generated data.
+
+Imaging-result turnaround-time distributions (Issue #637 sibling).
 
 The ``calculate_imaging_result_time`` function in
 ``modules/order/engine.py`` models real-world imaging TAT — a

@@ -1,4 +1,9 @@
-"""The supplemental dose charted after each hemodialysis session (Issue #4657).
+"""Charts the supplemental dose given after each hemodialysis session for renally dosed antibiotics
+whose label states one (US piperacillin/tazobactam 0.75 g, US aztreonam one-eighth of the initial
+dose). It adds these administrations to generated dialysis patients' stays and draws no random
+number.
+
+The supplemental dose charted after each hemodialysis session (Issue #4657).
 
 A renally dosed antibiotic of a patient on maintenance dialysis takes the
 label's hemodialysis row (``renal.renal_antibiotic_dose``); two labels state a

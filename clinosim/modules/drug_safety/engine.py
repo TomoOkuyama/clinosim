@@ -44,6 +44,10 @@ _ALLERGY_CONTRAINDICATIONS_YAML = _HERE / "reference_data" / "allergy_contraindi
 
 @dataclass(frozen=True)
 class AlternativeDrug:
+    """A safer substitute drug proposed by the drug-safety gate: English and Japanese names, default
+    dose, route and frequency, and the YAML entry it came from.
+    """
+
     drug: str
     drug_ja: str
     default_dose: str
@@ -332,6 +336,9 @@ def _match_rule(classes_a: list[str], classes_b: list[str]) -> SafetyVerdict:
 
 
 def check_pair(drug_a: str, drug_b: str) -> SafetyVerdict:
+    """Check two drugs against the interaction rules by their drug classes. Returns the safety verdict
+    of the matching rule, or "allowed" when either drug has no known class or no rule matches.
+    """
     classes_a = resolve_classes(drug_a)
     classes_b = resolve_classes(drug_b)
     if not classes_a or not classes_b:
@@ -684,7 +691,7 @@ def _alt_is_safe(alt_drug: str, active_meds: Sequence[str], allergen_codes: Sequ
 def _resolve_substitution_display(entry: dict[str, Any]) -> tuple[str, str]:
     """Resolve (en, ja) display for a drug_substitution.yaml alternative.
 
-    META #1804 Phase 2.b: prefer the catalog's resolve_drug when the
+    Prefer the catalog's resolve_drug when the
     entry carries ``drug_id``; fall back to the legacy ``drug`` /
     ``drug_ja`` fields for entries not yet migrated. The catalog is
     the display SoT once a drug_id is set.

@@ -1,4 +1,9 @@
-"""The one Cockcroft-Gault creatinine-clearance formula (Issue #4136).
+"""The one Cockcroft-Gault creatinine-clearance formula (an estimate of kidney filtration from age,
+weight and creatinine). Each caller passes its own coefficients and edge policy, so the antibiotic
+and anticoagulant renal dose and the venous thromboembolism prophylaxis dose keep their values. It
+is pure and draws no random number, and it sets the renal dose decisions of generated orders.
+
+The one Cockcroft-Gault creatinine-clearance formula (Issue #4136).
 
 Every caller passes its own coefficients and edge policy, so the callers keep
 the values they had before the formula was shared: the antibiotic and

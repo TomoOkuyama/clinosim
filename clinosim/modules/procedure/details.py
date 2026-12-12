@@ -1,4 +1,10 @@
-"""Site details of a procedure (Issue #3549).
+"""Chooses the site details of a procedure once per encounter and procedure type: the side of a
+paired-site operation, the access site and target vessel of a coronary intervention (PCI) and the
+insertion vein of a central line. The stay's canonical side is used where one exists (stroke lesion
+side, imaging side), else a draw from the stay's random generator. It sets site details on the
+generated procedures.
+
+Site details of a procedure (Issue #3549).
 
 The side of a paired-site operation, the access site and target vessel of a
 PCI and the insertion vein of a central line, chosen once per (encounter,

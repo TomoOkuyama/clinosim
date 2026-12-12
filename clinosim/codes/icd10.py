@@ -1,4 +1,8 @@
-"""ICD-10 accessor — diagnosis code system, display names and the MEDIS crosswalk (Issue #2257).
+"""Looks up ICD-10 diagnosis codes: the code system to output for a country, the official display
+name, the short clinical name and, for Japan, the MEDIS disease management number. These names and
+codes appear on every Condition and diagnosis in the generated FHIR output.
+
+ICD-10 accessor — diagnosis code system, display names and the MEDIS crosswalk (Issue #2257).
 
 Internal diagnosis codes are ICD-10-CM (AD-30); the output code system is
 ICD-10-CM for the US and the MHLW ICD-10 (``icd-10-mhlw``, same data as WHO

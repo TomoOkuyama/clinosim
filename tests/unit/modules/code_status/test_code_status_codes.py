@@ -1,3 +1,5 @@
+"""Tests that every code-status tier code resolves to a SNOMED CT concept."""
+
 import pytest
 
 from clinosim.codes import lookup

@@ -1,4 +1,5 @@
-"""Allergy module engine (Tier 1 #3 α-min-1 PR1).
+"""Allergy engine: loads and validates the allergy reference data and samples a patient's allergies.
+It sets the allergy list of every generated patient.
 
 Loader + validator (silent-no-op defense) + POST_POPULATION enricher。
 """
@@ -363,7 +364,7 @@ def allergy_enricher(ctx: Any) -> None:
          record (``minimum_age_months``, age at the simulation start) is
          dropped after all draws (Issue #3108) — a newborn has none.
       6. every patient ends with ``allergies`` = list of ≥1 record — the
-         empty list is never emitted (`feedback_empty_vs_wrong_assertion`).
+         empty list is never emitted (`the project rule`).
     """
     cfg = load_allergen_config()
     allergens = cfg["allergens"]

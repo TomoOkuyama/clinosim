@@ -1,4 +1,9 @@
-"""The dose of an order decided when it is placed (Issues #4179, #4340, #4427).
+"""Decides the dose of an order at the moment it is placed, so the administration record only charts
+it: every placement site of the daily loop calls decide_dose_at_placement. A child's order is dosed
+by weight, and the renal dose of an antibiotic is decided for adults only. It draws nothing and
+sets the doses in generated orders.
+
+The dose of an order decided when it is placed (Issues #4179, #4340, #4427).
 
 ``decide_dose_at_placement`` is the one call every placement site of the daily
 loop makes (the admission orders, the starts, the escalation, a complication's

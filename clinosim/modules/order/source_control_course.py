@@ -1,4 +1,9 @@
-"""The length of an operated stay's antibiotic course follows the source control (Issue #4718).
+"""Sets the length of an operated stay's antibiotic course from the source control (the operation): a
+protocol may give, by severity, the days the course lasts after the operation, zero meaning a
+course around the operation only. The intravenous order and its oral step-down are ended
+accordingly. It sets antibiotic course lengths of operated stays.
+
+The length of an operated stay's antibiotic course follows the source control (Issue #4718).
 
 A ``drugs.first_line`` entry of an operated disease's protocol may carry
 ``course_after_source_control_days``: by the stay's severity, the days the course lasts after the

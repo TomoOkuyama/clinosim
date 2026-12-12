@@ -1,4 +1,8 @@
-"""Immunization history generation (AD-55 Base).
+"""Derives a patient's adult vaccine history from age, sex and a country schedule (eligibility age,
+availability date, season and coverage). The vaccine codes (CVX) live in clinosim.codes and the
+schedules in clinosim/locale/<country>/. It sets the Immunization records of the generated output.
+
+Background: AD-55.
 
 Pure functions deriving a patient's adult vaccine history from demographics and a
 locale schedule (eligibility age, availability date, season, age/sex coverage).
@@ -47,7 +51,7 @@ def _det_hash(*args: object) -> int:
 
     Python's builtin :func:`hash` on strings is salted per-interpreter (see
     ``PYTHONHASHSEED``), so two runs of the same clinosim invocation produce
-    different lot numbers. P1-7 uncovered this via the
+    different lot numbers. This was found through the
     reproduce.sh determinism gate — the immunization ``lotNumber`` was the
     only field in the whole FHIR bundle that varied across runs at a fixed
     seed. This helper substitutes ``hashlib.sha256`` so the value is
@@ -112,7 +116,7 @@ def _declined(rng: np.random.Generator, coverage: float) -> bool:
 # windows in `locale/{us,jp}/immunization_schedule.yaml` are drawn
 # around these anchors; snapping to the anchor collapses the ~5 per-dose
 # random offsets into one per-anchor date so the same-day consolidator
-# (PR #1714) bundles all co-administered CVXs into one encounter.
+# bundles all co-administered CVXs into one encounter.
 _WELL_CHILD_ANCHOR_AGE_DAYS: tuple[int, ...] = (
     60,  # 2 months
     120,  # 4 months
@@ -143,7 +147,7 @@ def _snap_dose_date_to_well_child(dob: date, d_min: int, d_max: int, pid: str) -
 
     Doses whose windows share the same canonical anchor (e.g. DTaP + Hib
     + PCV13 + IPV all at [60, 90]) land on the SAME date for the same
-    patient — PR #1714's same-day consolidator folds them into one
+    patient — the same-day consolidator folds them into one
     encounter. Different anchors (2mo vs 4mo) stay on different days,
     so the schedule still produces the expected well-child visit cadence.
 
@@ -828,7 +832,7 @@ def generate_immunizations_for_country(
     base_age = int(getattr(patient, "age", 0) or 0)
     sex = getattr(patient, "sex", "M") or "M"
     pid = getattr(patient, "patient_id", "") or ""
-    # RM-3: pick a stable "family nurse" per patient (nurses
+    # pick a stable "family nurse" per patient (nurses
     # administer routine vaccinations in JP practice).
     default_nurse = ""
     if nurse_ids:

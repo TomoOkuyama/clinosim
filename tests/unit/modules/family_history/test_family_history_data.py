@@ -1,3 +1,5 @@
+"""Tests the family-history record construction and the shape of the reference and prevalence data."""
+
 from pathlib import Path
 
 import pytest
@@ -22,7 +24,7 @@ def test_reference_data_shape():
     #   MTH  = "mother"   (lowercase)
     #   FTH  = "father"   (lowercase)
     #   NSIB = "natural sibling"  (this ONE has the "natural" qualifier)
-    # PR #372 (session 65) speculatively applied NSIB's "natural" prefix
+    # PR #372 speculatively applied NSIB's "natural" prefix
     # to MTH/FTH → 1,164 strict-validator errors → reverted here.
     # Issue #2764: the displays live in the v3-RoleCode registry.
     from clinosim.codes import display

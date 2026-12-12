@@ -1,11 +1,16 @@
-"""Parent → child biological inheritance (Issue #1581 Phase C.1).
+"""Biological inheritance from parent to child: lets a newborn inherit family-level attributes from
+the mother and, where available, the father, starting with the ABO and Rh blood type. The draws
+come from the generator the caller passes, so the same options give the same newborn. It sets the
+newborn's blood type.
+
+Parent → child biological inheritance.
 
 Hosts the sampling that lets a newborn inherit family-level biological
 attributes from the mother (and, where available, the father). The draws
 come from the generator the caller passes: the delivery's generator, so the
 same options give the same newborn.
 
-Current scope (Phase C.1 — ABO + Rh):
+Current scope:
 
 * :func:`derive_newborn_blood_type` — mother phenotype × population
   allele distribution (father genotype treated as a draw from the
@@ -22,11 +27,11 @@ Current scope (Phase C.1 — ABO + Rh):
 Deliberately not here:
 
 * Atopic (allergy) predisposition — would need to extend
-  ``_allergy_drift`` with a per-person multiplier field. Phase C.2.
+  ``_allergy_drift`` with a per-person multiplier field (not yet implemented).
 * Single-gene disease inheritance (CF / SCD / G6PD / thalassemia) —
   no inheritance-pattern-tagged entries in the current chronic
-  disease catalog. Phase C.3, deferred until a catalog addition is
-  agreed.
+  disease catalog (not yet implemented; deferred until a catalog addition is
+  agreed).
 """
 
 from __future__ import annotations
@@ -113,7 +118,7 @@ def derive_newborn_blood_type(
 ) -> str:
     """Return the newborn's ABO phenotype inherited from the mother's
     phenotype crossed with the father's phenotype when a household
-    father is identified (Phase C.2 extension), otherwise falls
+    father is identified, otherwise falls
     through to the locale ABO allele distribution for an
     unidentified father.
 
@@ -171,7 +176,7 @@ def derive_newborn_rh_factor(
 ) -> str:
     """Return the newborn's RhD phenotype ("+" or "-") inherited from
     the mother's RhD phenotype crossed with the father's phenotype
-    when a household father is identified (Phase C.2 extension),
+    when a household father is identified,
     otherwise falls through to the locale d-allele frequency for an
     unidentified father.
 

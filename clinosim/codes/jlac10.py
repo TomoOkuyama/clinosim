@@ -1,4 +1,8 @@
-"""JLAC10 / JP-CLINS lab accessor (code-mapping spec §2.2, Issue #2463).
+"""Looks up the Japanese laboratory code systems (JLAC10, JLAC11, the JP-CLINS lab code systems and
+the specimen-material system) and the JLAC10 analyte display names. It decides how Japanese lab
+results are coded in the generated FHIR output.
+
+Background: Issue #2463.
 
 The JP lab CodeSystems (JP-CLINS core / infection labo, JLAC10 / JLAC11,
 uncoded and local codes, the 17-digit JLAC10 and the specimen-material

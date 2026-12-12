@@ -1,3 +1,5 @@
+"""Tests that the FHIR builder writes the code-status Observation and writes nothing when no code status is set."""
+
 import pytest
 
 from clinosim.modules.output.fhir_r4.conditions.code_status import _bb_code_status

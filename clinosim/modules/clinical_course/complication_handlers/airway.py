@@ -1,4 +1,8 @@
-"""The airway secured at the onset of a complication that requires intubation (Issue #3639; a handler, Issue #4183)."""
+"""Secures the airway (intubation) at the onset of a complication that requires it. It adds the airway
+procedure and ventilator support to the generated stay.
+
+Background: Issue #3639; Issue #4183.
+"""
 
 from __future__ import annotations
 

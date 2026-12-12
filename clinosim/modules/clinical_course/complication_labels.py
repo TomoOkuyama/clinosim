@@ -1,4 +1,7 @@
-"""Display labels of complication tokens (Issue #3992).
+"""Looks up the display label (English and Japanese) of a complication, used by the narrative
+documents and the order text. It sets the wording of complications in the generated output.
+
+Display labels of complication tokens (Issue #3992).
 
 The label of a complication token (``locale/shared/narrative_complications.yaml``,
 English and Japanese) is read by the narrative documents and by the order text
@@ -23,7 +26,7 @@ def complication_label(name: str, lang: str) -> str:
     complications authored in disease YAML, e.g.
     ``"urinary tract infection"``) collapse to underscore-slug lookup
     (``urinary_tract_infection``) so both forms resolve to the same
-    entry — matches the Phase 1c-5 behaviour.
+    entry — the same behaviour as the label lookup of the narrative.
 
     Every complication token the disease YAMLs emit has an ``en`` and a
     ``ja`` name (guard test ``test_complication_labels_3300``, Issue #3300),

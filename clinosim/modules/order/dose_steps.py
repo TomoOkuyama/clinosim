@@ -1,4 +1,8 @@
-"""A drug given in steps over the stay (Issue #4048; ADR AD-73).
+"""Handles a drug given in steps over the stay, each step with its own dose text and frequency (for
+example a short-acting bronchodilator that is intensive while the patient is acutely ill and steps
+down as they improve). It sets the doses and frequencies of such drugs in generated stays.
+
+A drug given in steps over the stay (Issue #4048; ADR AD-73).
 
 A ``drugs.first_line`` entry may carry a ``schedule`` (``DoseSchedule``): the
 steps of one drug, each with its own dose text and so its own frequency, one

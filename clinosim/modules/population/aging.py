@@ -1,17 +1,21 @@
-"""Annual population-aging hook (Issue #1564 Phase 2).
+"""Annual population aging hook: at the top of each simulated year it walks every living person in the
+registry and lets per-person aging passes update their state before that year's events are
+generated. It sets the yearly change of the population.
+
+Annual population-aging hook.
 
 Called by the engine at the top of each simulated year. Walks every
 alive person in the registry and lets per-person "aging passes" update
 their state before the year's events are generated:
 
-* Chronic onset — Phase 4b.2.β (Issue #1697) retired the former
+* Chronic onset — Issue #1697 retired the former
   ``_annual_chronic_onset`` aging pass. All 30 adult-chronic ICDs now
   live as event-pattern yamls under
   ``locale/shared/longitudinal/event/<code>_onset.yaml`` and run from
   the longitudinal engine's ``advance_one_year`` dispatch (which runs
   after the aging passes). The band-diff formula + mental-health
   comorbidity multipliers were migrated verbatim.
-* Stage progression — Phase 2 of the longitudinal subsystem (Issue
+* Stage progression — the longitudinal subsystem (Issue
   #1696) retired the former ``_disease_progression`` aging pass and
   moved CKD / COPD / heart-failure / IHD / dementia / liver / Parkinson
   / AF / MS / stroke-sequela stage advancement into the Markov
@@ -58,7 +62,7 @@ __all__ = [
 ]
 
 
-# Phase 4b.2.β (Issue #1697): `_MIN_INCIDENCE_AGE`,
+# `_MIN_INCIDENCE_AGE`,
 # `_STATE_PERIOD_ONSET_SKIP_CODES`, `_ChronicIncidenceSpec`,
 # `_derive_annual_incidence_from_prevalence`,
 # `_load_annual_incidence_for_locale`, `_annual_chronic_onset`,
@@ -108,12 +112,12 @@ def _current_age(person: PersonRecord, year: int) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Stubs (Phase 2 follow-up PRs attach behaviour)
+# Stubs
 # ---------------------------------------------------------------------------
 
 
 # ---------------------------------------------------------------------------
-# Disease stage progression (Issue #1572 Phase 2.5 — CKD + COPD, plus HF
+# Disease stage progression (Issue #1572: CKD + COPD, plus HF
 # NYHA added as a yaml-pattern-fit extension)
 # ---------------------------------------------------------------------------
 
@@ -162,8 +166,8 @@ def _comorbidity_multiplier(person: PersonRecord, target_icd: str, year: int) ->
         return 1.0
     chronic = set(person.chronic_conditions or [])
     smoking = str(getattr(person, "smoking_status", "") or "")
-    # Phase 2 longitudinal (Issue #1696): stage lookup moved from
-    # person.disease_stages (retired in Task 11) to the latest-year
+    # Longitudinal (Issue #1696): stage lookup moved from
+    # person.disease_stages to the latest-year
     # YearSnapshot.chronic_stages. Pre-year-1 fixtures with empty
     # longitudinal_history return an empty stage map — matching the
     # previous "no stage set yet" behavior.
@@ -172,7 +176,7 @@ def _comorbidity_multiplier(person: PersonRecord, target_icd: str, year: int) ->
         if snap.year <= year - 1:
             stages = dict(snap.chronic_stages)
             break
-    # Phase 1 longitudinal migration (Issue #1695): the prior year's
+    # Longitudinal migration (Issue #1695): the prior year's
     # glycemic control predictor now reads HbA1c from
     # PersonRecord.longitudinal_history and inverts the Layer-2
     # linearisation hba1c = 6 + (1 - gc) * 6, giving
@@ -288,7 +292,7 @@ def _allergy_drift(
     elderly_floor = int(emerge_cfg.get("elderly_age_floor", 65))
     rate_key = "annual_rate_elderly" if age >= elderly_floor else "annual_rate_adult"
     emerge_rate = float(emerge_cfg.get(rate_key) or 0.0)
-    # Issue #1581 Phase C.2: scale the emergence rate by the person's
+    # Issue #1581: scale the emergence rate by the person's
     # atopic-predisposition multiplier (default 1.0 = no bump, no
     # cascade for initial-cohort persons; raised at register_newborn
     # time when the mother is atopic). Clamp at 1.0 upper bound after
@@ -419,7 +423,7 @@ def advance_population(
     *,
     rng: np.random.Generator,
 ) -> None:
-    """Advance the population by one simulated year (Phase 2).
+    """Advance the population by one simulated year.
 
     Called by the forward loop at each year boundary, before that
     year's monthly events are generated. For every person alive on
@@ -479,7 +483,7 @@ def advance_population(
                 exposure=(lo, exposure_hi),
                 normalizer=normalizers.get((band_of(age_in_year(person, year)), person.sex), 1.0),
             )
-        # Phase 4b.2.β moved the retired chronic-onset pass out of this
+        # moved the retired chronic-onset pass out of this
         # tuple — the 30 adult-chronic onset events now dispatch from
         # the longitudinal engine's `advance_one_year` call below.
         for pass_fn in (
@@ -487,10 +491,10 @@ def advance_population(
             _allergy_drift,
         ):
             pass_fn(person, year, person_rng, locale=locale)
-        # Phase 1 longitudinal subsystem (Issue #1695) — advance the
+        # Longitudinal subsystem (Issue #1695) — advance the
         # per-year state_history snapshot once the aging passes have
-        # finalised chronic_conditions for this year. Phase 4b.2.β
-        # moved adult-chronic onset into this dispatch too.
+        # finalised chronic_conditions for this year. Adult-chronic
+        # onset is dispatched here too.
         from clinosim.modules.longitudinal.engine import advance_one_year
 
         if person.longitudinal_history and person.longitudinal_history[-1].year < year:

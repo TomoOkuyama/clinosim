@@ -1,4 +1,9 @@
-"""The home medications a disease protocol holds at discharge (Issue #4243).
+"""Decides which home medications a disease protocol holds at discharge and when such a hold is
+lifted. It returns the drugs held off the discharge prescription, which the simulator records as
+held medications and the discharge documents name, and the rule for restarting them at an
+outpatient visit. It sets the discharge medication list and the held-medication records.
+
+The home medications a disease protocol holds at discharge (Issue #4243).
 
 A protocol's ``medication_holds`` entry with ``applies_at_discharge`` holds its
 drugs on the discharge prescription (Issues #3441, #4221), the patient's home

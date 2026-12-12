@@ -1,4 +1,7 @@
-"""Allergy module (Tier 1 #3 α-min-1 always-on Module, AD-55 Base).
+"""Allergy module: samples each patient's allergies (by age and sex) and stores them on the patient
+profile. It sets the allergy list of every generated patient.
+
+Background: AD-55.
 
 Patient allergy sampling、PatientProfile.allergies に populate。
 POST_POPULATION enricher、age/sex-driven prevalence sampling。

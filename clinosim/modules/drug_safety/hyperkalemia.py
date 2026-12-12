@@ -1,4 +1,10 @@
-"""Inpatient hyperkalemia response (Issue #2981).
+"""Inpatient hyperkalemia (high potassium) response: a potassium result at or above the treatment
+threshold holds ACE inhibitors, angiotensin receptor blockers and potassium-sparing diuretics,
+holds digoxin while the potassium stays high, and places the country's treatment order set
+(calcium, insulin with dextrose, a potassium binder). It sets the held doses and treatment orders
+of generated stays.
+
+Inpatient hyperkalemia response (Issue #2981).
 
 A resulted potassium at or above ``treat_threshold_mmol_l``
 (``reference_data/hyperkalemia_response.yaml``) starts a hold on every drug in

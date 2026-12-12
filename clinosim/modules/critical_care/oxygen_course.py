@@ -1,4 +1,9 @@
-"""The supplemental-oxygen course of one stay (Issue #3469).
+"""Tracks the supplemental-oxygen course of one stay: a patient is on oxygen or not until weaned, and
+the device and flow are carried across readings instead of being decided afresh from each noisy
+room-air oxygen saturation (SpO2). Oxygen starts at the first low reading, is titrated up or down
+and stops once the room-air SpO2 stays above target. It sets the oxygen orders and flows of a stay.
+
+The supplemental-oxygen course of one stay (Issue #3469).
 
 A patient is on oxygen or not, and stays so until weaned: the on / off state,
 device and flow are carried across the readings of a stay instead of being

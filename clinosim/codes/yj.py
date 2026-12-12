@@ -1,4 +1,8 @@
-"""YJ / HOT accessor — JP drug code formats and the YJ master (code-mapping
+"""Checks the format of Japanese drug codes (YJ and HOT codes) and the YJ codes that clinosim uses,
+and tells which code system a drug code belongs to. It affects the medication codes in the Japanese
+FHIR output.
+
+YJ / HOT accessor — JP drug code formats and the YJ master (code-mapping
 spec §2.2, Issue #2463).
 
 A JP drug code's system follows its format (JP Core NamingSystem), and a YJ

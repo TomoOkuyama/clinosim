@@ -1,4 +1,8 @@
-"""Metabolic module (Issue #1137 cluster 2).
+"""Metabolic module: conditions derived from body-mass index (BMI), namely the obesity sub-codes (E66)
+and metabolic syndrome (E88.81). They are derived from the person's BMI and the chronic conditions
+already sampled, not drawn separately. It sets these diagnoses on the generated patients.
+
+Metabolic module (Issue #1137 cluster 2).
 
 BMI-derived chronic conditions (E66 obesity sub-codes) and metabolic
 syndrome derivation (E88.81) land here, split out of the shared

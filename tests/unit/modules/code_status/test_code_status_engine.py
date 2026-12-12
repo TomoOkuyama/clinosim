@@ -1,3 +1,5 @@
+"""Tests the code-status engine: valid SNOMED CT output, determinism, terminal and age effects, country gate."""
+
 import numpy as np
 import pytest
 

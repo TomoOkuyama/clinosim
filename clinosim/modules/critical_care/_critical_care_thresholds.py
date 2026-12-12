@@ -1,4 +1,9 @@
-"""Airway, shock and ICU escalation thresholds (Issues #637, #2091, #2110).
+"""Numeric thresholds that decide airway securing, shock and ICU escalation: the level of
+consciousness and the oxygenation impairment that require an airway, the perfusion and inflammation
+levels of shock, and the oxygen requirement that needs intensive care. They are modelling choices
+of this simulator. They decide which patients are intubated or moved to ICU in the generated data.
+
+Airway, shock and ICU escalation thresholds (Issues #637, #2091, #2110).
 
 The constants of the model that ``escalation.py`` compares a physiological
 state with: the level of consciousness and of oxygenation impairment that

@@ -1,3 +1,5 @@
+"""Tests the nursing enricher: scores filled, consciousness effect, GCS vs AVPU band, deterministic."""
+
 import pytest
 
 pytestmark = pytest.mark.integration

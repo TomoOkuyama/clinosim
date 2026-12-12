@@ -1,3 +1,5 @@
+"""Tests that the CIF writer strips the narrative from documents and keeps the structural fields."""
+
 import json
 from datetime import date, datetime
 

@@ -1,4 +1,9 @@
-"""True lab values of a patient and the eGFR reported with a creatinine (Issues #2521, #3019, #4143).
+"""Provides a patient's true lab values to every encounter kind and the medication-monitoring
+enricher, and reports a resulted eGFR (estimated kidney filtration rate) as the country's equation
+applied to the creatinine measured with it. It draws no random number and sets the lab values of
+the generated data.
+
+True lab values of a patient and the eGFR reported with a creatinine (Issues #2521, #3019, #4143).
 
 The one place every encounter kind (inpatient daily loop, ED, outpatient,
 unknown condition) and the medication-monitoring enricher take a patient's

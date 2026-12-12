@@ -1,4 +1,8 @@
-"""POST_RECORDS enricher: inject chronic-med → monitoring labs (Issue #757).
+"""Enricher that adds the monitoring labs required by a patient's chronic medications to the first
+outpatient encounter of each record (else the first encounter), skipping a lab drawn within its
+minimum interval. It adds lab orders and results to the generated output.
+
+POST_RECORDS enricher: inject chronic-med → monitoring labs (Issue #757).
 
 For each patient record, look up every drug the patient took when the
 record's encounter began (``medication_timeline.medications_of_record``,

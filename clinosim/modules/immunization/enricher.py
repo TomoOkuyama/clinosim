@@ -1,4 +1,8 @@
-"""Immunization enricher (AD-55 Base, AD-56 post_records).
+"""Immunization enricher: generates each patient's vaccine history using its own random sub-stream, so
+the main simulation stream is untouched, and never dates a dose after the snapshot date. It adds
+the Immunization records of the generated output.
+
+Background: AD-55; AD-56.
 
 Generates each patient's vaccine history with a dedicated sub-seed so the main
 simulation random stream is untouched (AD-16). occurrence dates <= snapshot (AD-32).
@@ -598,8 +602,7 @@ def _synthesize_vaccination_encounter(
 ) -> Encounter:
     """Create a minimal outpatient Encounter for an orphan immunization.
 
-    Issue #1197 verify Pass 5 follow-up — companion encounter emit per the
-    responsibility-decomposition design (see PR description). When
+    Issue #1197: companion encounter emit, kept in the immunization module. When
     ``_align_to_encounters`` cannot find an existing outpatient encounter
     within ±60 days of an in-sim-window immunization, this helper emits
     the encounter the FHIR world implicitly requires (a shot cannot be
@@ -750,9 +753,12 @@ def _sim_window_start(ctx) -> date | None:
 
 
 def enrich_immunizations(ctx) -> None:
+    """Generate the vaccine history of every patient record of the run from the country schedule, give
+    each dose an administering nurse and bind vaccination doses to vaccination encounters.
+    """
     country = _get(_get(ctx, "config"), "country", "US") if _get(ctx, "config") else "US"
     schedule = load_schedule(country)
-    # RM-3: pass a sorted nurse roster so administered_by can be
+    # pass a sorted nurse roster so administered_by can be
     # populated per-Immunization deterministically (real JP practice: nurses
     # administer routine vaccinations).
     roster = getattr(ctx, "roster", None)

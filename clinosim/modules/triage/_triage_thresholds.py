@@ -1,4 +1,9 @@
-"""ED arrival vital-sign thresholds (Issue #637, moved here by Issue #4003).
+"""Thresholds of the emergency department (ED) arrival vital signs: the vital-sign set is recorded at
+a fixed offset from the arrival and carries a pain score from the ED pain model, which skews higher
+than baseline because ED presentations are acute. The ED simulator reads the same offset and pain
+bounds. They set the arrival vitals and pain scores of ED patients.
+
+ED arrival vital-sign thresholds (Issue #637, moved here by Issue #4003).
 
 The arrival vital-sign set of an ED patient (``arrival_vitals.ed_arrival_vitals``)
 is recorded at a fixed offset from the arrival and carries a pain score from the

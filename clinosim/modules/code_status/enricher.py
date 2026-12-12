@@ -1,4 +1,8 @@
-"""Code status enricher (AD-55 Base, AD-56 post_records).
+"""Code-status enricher: assigns the resuscitation status to serious encounters only, seeded by
+encounter id so the value is the same within an encounter. It sets the code status in the generated
+data.
+
+Code status enricher (AD-55 Base, AD-56 post_records).
 
 Seeded by encounter_id (an enricher sub-seed) so the value is stable within an
 encounter. Assigned only to serious encounters.

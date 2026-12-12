@@ -1,4 +1,8 @@
-"""HL7 v2/v3 vocabulary StrEnums for the Encounter resource (Issue #562).
+"""Names the HL7 v2 and v3 code values used on the Encounter resource (admit source, discharge
+disposition and priority) so the code does not repeat bare string literals. The values appear in
+the Encounter records of the generated FHIR output.
+
+Background: Issue #562.
 
 Extracts three small vocabularies previously threaded through the simulator
 and FHIR emit paths as bare string literals:

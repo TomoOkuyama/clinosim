@@ -1,4 +1,8 @@
-"""Deterministic sub-seed derivation (AD-16, AD-74).
+"""Derives deterministic random sub-seeds: the same options give the same data, and this module holds
+only the derivations that must be reproducible from identifiers alone, such as a stream per module
+or phase and key. It makes the generated data reproducible.
+
+Deterministic sub-seed derivation (AD-16, AD-74).
 
 Determinism in clinosim means the same options give the same data (see
 ``docs/design-guides/determinism-and-rng-spec.md``). Randomness is drawn from
@@ -122,7 +126,7 @@ def baseline_vitals_seed(master_seed: int, person_id: str) -> int:
 
 # AD-55 Module enricher sub-seed offsets.
 #
-# Convention (PR1 2026-06-24): new modules MUST use a 16-bit hex ASCII
+# Convention: new modules MUST use a 16-bit hex ASCII
 # offset (2 letters), e.g. 0x4944 = "ID". Identity (540_054) and
 # microbiology (770_077) are grandfathered at their legacy decimal values
 # to preserve byte-identical output for the 2026-06-24 master. Future
@@ -143,7 +147,7 @@ def baseline_vitals_seed(master_seed: int, person_id: str) -> int:
 # server-side; the pass RNG is only for local sampling like fact-order
 # permutation, currently unused). Adding an aspirational scaffold
 # offset that no code path calls is a PR-90 class "green tripwire"
-# risk (see PR #131 adv-1 F-5 for the removal rationale).
+# risk.
 ENRICHER_SEED_OFFSETS = {
     "identity": 540_054,  # legacy decimal (grandfathered)
     "microbiology": 770_077,  # legacy decimal (grandfathered)
@@ -152,13 +156,13 @@ ENRICHER_SEED_OFFSETS = {
     "family_history": 0x4648,  # "FH"
     "care_level": 0x434C,  # "CL"
     "nursing": 0x4E55,  # "NU"
-    "device": 0x4445,  # "DE" (PR-A) — reserved; placement is deterministic (#2208)
-    "hai": 0x4841,  # "HA" (PR-B)
-    "antibiotic": 0x4142,  # "AB" (PR3b-1) — reserved; the enricher draws no RNG
-    "imaging": 0x4947,  # "IG" (Tier 1 #2 PR1, imaging chain)
-    "allergy": 0x414C,  # "AL" (Tier 1 #3 α-min-1 PR1, allergy module)
-    "document": 0x444F,  # "DO" (Tier 1 #3 α-min-1 PR1) — reserved; document stubs draw no RNG
-    "triage": 0x5452,  # "TR" (Tier 1 #3 α-min-2 PR1, triage module)
+    "device": 0x4445,  # "DE" — reserved; placement is deterministic (#2208)
+    "hai": 0x4841,  # "HA"
+    "antibiotic": 0x4142,  # "AB" — reserved; the enricher draws no RNG
+    "imaging": 0x4947,  # "IG"
+    "allergy": 0x414C,  # "AL"
+    "document": 0x444F,  # "DO" — reserved; document stubs draw no RNG
+    "triage": 0x5452,  # "TR"
     "health_checkup": 0x4843,  # "HC" (per-patient checkup lab sampling)
     "medication_monitoring": 0x4D4D,  # "MM" (#757 chronic-med → monitoring lab pairs)
     "prophylaxis": 0x5052,  # "PR" (#1071 B6) — reserved; the rule engine draws no RNG

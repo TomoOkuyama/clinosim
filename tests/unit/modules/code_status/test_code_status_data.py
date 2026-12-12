@@ -1,3 +1,5 @@
+"""Tests the code-status data: CIF default, reference tiers and rate shape per country."""
+
 import dataclasses
 from pathlib import Path
 

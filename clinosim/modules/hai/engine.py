@@ -1,4 +1,8 @@
-"""Pure functions for the hai module (AD-55 PR-B).
+"""Pure functions of the hospital-acquired infection module: sample_hai_onset takes a device record,
+the CDC NHSN rate configuration and a random sub-stream and returns whether an infection occurs and
+its onset offset, and the organism is a weighted choice. It sets the infections of generated stays.
+
+Pure functions for the hai module.
 
 sample_hai_onset takes a DeviceRecord + CDC NHSN rate config + sub-rng
 and returns (occurred, onset_offset). _sample_organism is a weighted
@@ -352,7 +356,7 @@ def sample_hai_onset(
     k uniformly drawn from [2, line_days).
 
     Snapshot in-progress (device.removal_date is None) uses a
-    conservative line_days = 7 (Phase 2 simplification).
+    conservative line_days = 7.
     """
     placement = date.fromisoformat(device.placement_date)
     if device.removal_date:

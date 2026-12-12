@@ -1,3 +1,5 @@
+"""Tests the code-status enricher: inpatient and terminal ED encounters get a status, stable per encounter."""
+
 import pytest
 
 from clinosim.modules.code_status.enricher import enrich_code_status

@@ -1,3 +1,5 @@
+"""Tests the care-level engine: valid output, determinism, age effect, none outside Japan."""
+
 import numpy as np
 import pytest
 

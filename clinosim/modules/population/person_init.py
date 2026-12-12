@@ -1,4 +1,9 @@
-"""Per-person biology initialisation for newborns (Issue #1581 Phase A).
+"""Initialises the per-person biology of a newborn registered during the simulation so that from
+enrollment on it is simulated like every other person: a no-known-allergy baseline, the community
+death draw for the rest of the birth year and a care-seeking threshold from the pediatric band. It
+sets the baseline state of newborns.
+
+Per-person biology initialisation for newborns.
 
 A newborn registered mid-simulation via
 :func:`clinosim.modules.population.newborn.register_newborn` must end up
@@ -84,8 +89,8 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None, *
     """Attach the per-person state a newborn needs to be indistinguishable
     from an initial-cohort citizen at age 0.
 
-    Currently populates two fields that the Phase 1 ``register_newborn``
-    left at their dataclass defaults:
+    Currently populates two fields that ``register_newborn``
+    leaves at their dataclass defaults:
 
     * ``person.allergies`` — set to a single NKA (no known allergies)
       positive-assertion record, matching the invariant the

@@ -1,4 +1,8 @@
-"""Family history generation (AD-55 Base). Pure + seeded; codes only (AD-30)."""
+"""Generates a person's family history of disease, deterministically from a seeded random draw. It
+sets the family history records of generated patients.
+
+Background: AD-55; AD-30.
+"""
 
 from __future__ import annotations
 
@@ -79,6 +83,9 @@ class _FamilyHistoryConfig(BaseModel):
 
 @lru_cache(maxsize=1)
 def load_reference() -> dict:
+    """Load the family-history reference data (relatives, conditions, prevalence and heritability per
+    country) and validate it against the typed model.
+    """
     data = load_data_yaml(_REF_DIR / "family_history.yaml") or {}
     _FamilyHistoryConfig.model_validate(data)
     return data

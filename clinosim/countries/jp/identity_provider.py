@@ -1,7 +1,9 @@
-"""Japan identity provider (AD-54).
+"""Japan identity provider: assigns health-insurance numbers and cards to people and households.
+
+Background: AD-54.
 
 Numbering rules:
-  - 社保 (employee): 記号 shared at the employer level (Phase 1 simplification: one
+  - 社保 (employee): 記号 shared at the employer level (simplification: one
     記号 per household for the head's employer), member id shared, 枝番 per individual.
     Non-working dependents under 75 are 被扶養者 on the head's record.
   - 国保 (national): insurer + 記号 shared at the household level, 枝番 per individual.
@@ -35,6 +37,10 @@ def _rate_for_age(table: dict[str, float], age: int) -> float:
 
 @register_implementation("identity_provider", "jp")
 class JPIdentityProvider:
+    """Identity provider of Japan: health-insurance enrollment of a household and the national
+    identity (My Number card and insurance registration) of a person.
+    """
+
     country = "JP"
 
     def assign_household(
@@ -43,6 +49,10 @@ class JPIdentityProvider:
         rng: np.random.Generator,
         config: dict[str, Any],
     ) -> dict[str, InsuranceEnrollment]:
+        """Assign each household member a Japanese insurance enrollment (employee insurance, national
+        health insurance or the late-elderly scheme from the configured age) with the numbering
+        rules described in the module docstring. Returns the enrollment by member id.
+        """
         count("identity.jp.household")
         result: dict[str, InsuranceEnrollment] = {}
         payers = config.get("payers", {})
@@ -96,6 +106,10 @@ class JPIdentityProvider:
         rng: np.random.Generator,
         config: dict[str, Any],
     ) -> NationalIdentity:
+        """Draw whether a member holds the My Number card and has registered it as the
+        health-insurance card, from the age-banded rates of the configuration and a household-level
+        latent value that correlates the household. Returns the person's national identity.
+        """
         count("identity.jp.personal")
         icc = float(config.get("household_icc", 0.5))
         card_rate = _rate_for_age(config.get("card_holding_rate", {}), member.age)

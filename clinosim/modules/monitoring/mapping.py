@@ -1,4 +1,8 @@
-"""YAML loader for the chronic-medication → monitoring-lab mapping (Issue #757).
+"""Loads the table that maps a chronic medication to its monitoring labs and validates it at load, so
+a typo in the YAML fails loudly instead of silently never matching a drug. It sets which labs a
+medication triggers.
+
+YAML loader for the chronic-medication → monitoring-lab mapping (Issue #757).
 
 Loads `reference_data/medication_monitoring.yaml` into a lookup structure
 consumed by `enrich_medication_monitoring`. The loader is intentionally

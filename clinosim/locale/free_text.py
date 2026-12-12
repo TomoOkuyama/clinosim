@@ -1,4 +1,8 @@
-"""Free-text name translator (Issue #2367).
+"""Translates free-text medication and order strings into the output language by exact lookup, then by
+replacing each known name inside the string, then by translating dosage, route and frequency terms.
+It affects the wording of medication and order text in the generated output.
+
+Background: Issue #2367.
 
 Translates a free-text medication / order string into the target language:
 an exact lookup in the merged display dictionary (drug catalog names plus
@@ -61,8 +65,8 @@ __all__ = [
 # Pattern caches for the localization hot paths. Keyed on `(id(dict), lang)`
 # so `_load_med_terms.cache_clear()` (tests) transparently invalidates the
 # derived pattern cache: the next loader call returns a fresh dict object,
-# `id()` differs, and the compiled-pattern rebuild kicks in. Phase 1d-3
-# widened the cache key to include ``lang`` so future non-JA locales share
+# `id()` differs, and the compiled-pattern rebuild kicks in. The cache
+# key includes ``lang`` so future non-JA locales share
 # the same cache without collisions.
 DOSAGE_PATTERNS_CACHE: dict[tuple[int, str], tuple[object, tuple[tuple[re.Pattern[str], str], ...]]] = {}
 # Value keeps the table itself: an ``id`` is reused once its object is freed
@@ -84,7 +88,7 @@ def _dosage_term_patterns(lang: str = "ja") -> tuple[tuple[re.Pattern[str], str]
     descending-by-length once and returning the compiled patterns as a
     tuple lets the hot-path skip both.
 
-    Phase 1d-3 (2026-09-23): the per-language display is resolved via
+    the per-language display is resolved via
     ``resolve_localized_display`` at compile time (not per-call), so
     adding a new locale extends the YAML with ``<lang>: <display>`` and
     ``localize_dosage_terms(text, "<lang>")`` picks it up. An entry
@@ -130,7 +134,7 @@ def localize_dosage_terms(text: str, lang: str = "ja") -> str:
     target language. Word-level replacements with case-insensitive
     matching for common terms.
 
-    Phase 1d-3 (2026-09-23): the second parameter accepts any ISO-639-1
+    the second parameter accepts any ISO-639-1
     code. When ``lang`` has no substitution entries (e.g. ``en``, or a
     locale that has not yet been populated in ``med_terms.yaml``) the
     input is passed through unchanged — no code branch is needed. The

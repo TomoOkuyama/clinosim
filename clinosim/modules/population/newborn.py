@@ -1,4 +1,8 @@
-"""Newborn → PersonRecord registration (Issue #1564 Phase 1 scaffold).
+"""Registers a liveborn baby as a long-lived person record in the population registry, so the baby
+gets pediatric well-child visits, immunizations and later life events instead of disappearing after
+the delivery encounter. It adds newborns to the generated population.
+
+Newborn → PersonRecord registration.
 
 Perinatal (``clinosim.simulator.perinatal``) emits a
 ``PatientProfile`` for every liveborn baby at the delivery encounter.
@@ -14,7 +18,7 @@ registry's ``persons`` dict and the mother's ``Household.members`` list.
 Downstream iteration over ``registry.persons.values()`` picks the
 newborn up on the next loop automatically.
 
-Scope of this PR (Issue #1564 Phase 1 — scaffold only):
+Scope:
 
 * Mint and register the ``PersonRecord``.
 * Idempotent: re-registration with the same newborn id is a no-op.
@@ -22,15 +26,15 @@ Scope of this PR (Issue #1564 Phase 1 — scaffold only):
   ``registry.initial_person_ids``, so callers can keep iterating the
   initial cohort under its original RNG spawn shape.
 
-Explicitly NOT in this PR (follow-up within Phase 1):
+Explicitly not covered:
 
 * Actually generating pediatric calendar / immunization events for the
   registered newborn. The event-generation path in
   ``clinosim.simulator.engine`` iterates the registry *before* the
   delivery dispatcher runs, so no newborn pediatric events fire yet
-  even after this scaffold lands. A follow-up PR adds a secondary
+  even with this scaffold. A secondary
   pass that re-runs ``generate_monthly_events`` for newborns over the
-  years after birth.
+  years after birth is still to be added.
 """
 
 from __future__ import annotations
@@ -60,7 +64,7 @@ _ATOPIC_INHERITANCE_MULTIPLIER_TWO_PARENTS = 3.5
 
 
 def find_household_father(mother: PersonRecord, registry: PopulationRegistry) -> PersonRecord | None:
-    """Heuristic household-father lookup for Phase C.2 inheritance paths.
+    """Heuristic household-father lookup for the inheritance paths.
 
     Returns the registered male adult (age ≥ 18) in the mother's
     household who is closest in age to the mother, or ``None`` when
@@ -69,7 +73,7 @@ def find_household_father(mother: PersonRecord, registry: PopulationRegistry) ->
     this heuristic is a best-effort proxy and is intentionally
     conservative — same-sex partnerships and single-mother households
     simply get ``None`` here, falling through to the mother-only
-    inheritance path used in Phase C.1.
+    inheritance path.
 
     The heuristic is monotone in household membership, so adding a
     newborn (who is age 0, not an adult) does not change the father
@@ -112,8 +116,8 @@ def _atopic_predisposition_from_parents(
     """Return the atopic-predisposition multiplier for a newborn given
     both parents. 1.0 when neither is atopic (clinically neutral), 2.0
     when only one is atopic (single-parent OR), 3.5 when both are
-    atopic (two-parent OR). ``father=None`` collapses to the Phase C.1
-    behaviour (mother-only).
+    atopic (two-parent OR). ``father=None`` collapses to the
+    mother-only behaviour.
     """
     atopic_parents = int(_is_atopic(mother)) + int(_is_atopic(father))
     if atopic_parents >= 2:
@@ -151,26 +155,26 @@ def register_newborn(
     sim still works but household membership is incomplete for that
     newborn.
 
-    When ``config`` is provided (Issue #1581 Phase A), the registered
+    When ``config`` is provided, the registered
     newborn also goes through
     :func:`~clinosim.modules.population.person_init.initialize_newborn_biology`,
     which attaches the per-person state an initial-cohort citizen gets
     from POST_POPULATION enrichers (NKA allergy baseline, birth-year
-    community-death draw). Callers that pre-date the Phase A hook (test
+    community-death draw). Callers that pre-date the biology init hook (test
     fixtures that build a ``PatientProfile`` directly without a config)
     may pass ``config=None`` to skip the biology init and preserve the
-    original Phase 1 behaviour.
+    original behaviour.
     """
     # Idempotent re-registration.
     existing = registry.persons.get(newborn.patient_id)
     if existing is not None:
         return existing
 
-    # Issue #1581 Phase C.2 extension — look up the household father
+    # Issue #1581: look up the household father
     # (heuristic: opposite-sex adult in the same household closest in
     # age to the mother). ``None`` collapses the parent-aware
     # inheritance paths to the single-parent / population-fallback
-    # behaviour from Phase C.1.
+    # behaviour.
     father = find_household_father(mother, registry)
 
     # `PatientProfile.date_of_birth` is `date | None`; `PersonRecord`
@@ -197,21 +201,20 @@ def register_newborn(
         date_of_birth=newborn.date_of_birth,
         family_name=name.family_name if name is not None else "",
         given_name=name.given_name if name is not None else "",
-        # Issue #1581 Phase C.1 — phonetic (JP 戸籍 kana reading of the
+        # Issue #1581: phonetic (JP 戸籍 kana reading of the
         # surname) is inherited from the mother's PatientProfile via
         # `_build_newborn_patient`. This writethrough carries that
         # phonetic to the long-lived PersonRecord so later encounters
         # of the same child re-use the family phonetic reading.
         phonetic=name.phonetic if name is not None else None,
-        # Issue #1581 Phase C.1 — ABO and Rh factor arrive from
+        # Issue #1581: ABO and Rh factor arrive from
         # `_build_newborn_patient` where they were sampled via
         # `inheritance.derive_newborn_blood_type` / `derive_newborn_rh_factor`
         # (mother and household-father phenotypes, else the locale allele
         # frequency for the father side). The `else "A"` /
         # `else "+"` fallbacks remain for test fixtures that bypass the
         # perinatal builder and construct a PatientProfile with the
-        # dataclass defaults, which clinosim treated as blank sentinels
-        # before this PR.
+        # dataclass defaults, which clinosim treated as blank sentinels.
         blood_type=newborn.blood_type if newborn.blood_type else "A",
         rh_factor=newborn.rh_factor if newborn.rh_factor else "+",
         postal_code=address.postal_code,
@@ -236,7 +239,7 @@ def register_newborn(
         bmi=float(newborn.bmi) if newborn.bmi else 12.8,
         smoking_status="never",
         alcohol_use="none",
-        # Issue #1581 Phase C.2 — atopic-march inheritance multiplier.
+        # Issue #1581: atopic-march inheritance multiplier.
         # When the mother carries any real (non-NKA, non-resolved)
         # allergy, raise the newborn's per-year emergence rate for new
         # allergies in `aging._allergy_drift` by `_ATOPIC_INHERITANCE_
@@ -258,9 +261,9 @@ def register_newborn(
         ethnicity=getattr(mother, "ethnicity", "") or "",
     )
 
-    # Issue #1581 Phase C.3 — Mendelian inheritance for single-gene
-    # diseases (CF / SCD autosomal recessive in this slice; X-linked
-    # follow-up). Walk the catalog and compute each disease's child
+    # Issue #1581: Mendelian inheritance for single-gene
+    # diseases (cystic fibrosis and sickle cell disease autosomal recessive; X-linked
+    # conditions are handled by the same function). Walk the catalog and compute each disease's child
     # phenotype from (mother, father) phenotypes by Punnett sampling from the delivery's generator.
     # Affected newborns get the ICD code appended to chronic_conditions.
     from clinosim.locale.loader import load_single_gene_diseases
@@ -285,14 +288,14 @@ def register_newborn(
                 household.members.append(record)
             break
 
-    # Phase A biology init — matches the per-person state an initial-
+    # Biology init — matches the per-person state an initial-
     # cohort citizen at age 0 would have (NKA allergy baseline, birth-
     # year community-death draw, pediatric care-seeking threshold,
     # Issue #1581 identity-timeline when the locale has a yaml). The
     # ``registry`` is passed through so the identity init can resolve
     # the mother's household and reuse the persisted intra-household
     # latent. ``initialize_newborn_biology`` is a no-op when ``config``
-    # is None (test fixtures), preserving the original Phase 1 behaviour.
+    # is None (test fixtures), preserving the original behaviour.
     initialize_newborn_biology(record, config, registry, rng=rng)
 
     return record

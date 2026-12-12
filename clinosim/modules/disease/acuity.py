@@ -1,4 +1,8 @@
-"""Canonical acuity-tier disease sets (Issues #563, #4499).
+"""Names the sets of diseases that are routed as emergencies (Encounter priority EM) and that need
+critical monitoring (vital signs every one to two hours). Each set is read from the traits of the
+disease protocols. It sets the encounter priority and vital-sign frequency of generated stays.
+
+Canonical acuity-tier disease sets (Issues #563, #4499).
 
 Two related but distinct clinical routings:
 

@@ -1,3 +1,5 @@
+"""Tests that alcohol use appears in the patients CSV and the care level in its own CSV."""
+
 import csv
 import json
 import os

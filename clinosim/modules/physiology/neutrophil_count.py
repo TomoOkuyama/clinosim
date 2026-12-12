@@ -1,4 +1,8 @@
-"""The absolute neutrophil count of a blood count (Issue #4688).
+"""Calculates the absolute neutrophil count of a blood count as the white-cell count times a
+neutrophil share that rises with inflammation. It draws nothing and sets the neutrophil counts of
+the generated labs.
+
+The absolute neutrophil count of a blood count (Issue #4688).
 
 ``reference_data/neutrophil_fraction.yaml`` gives the share of the white-cell
 count that is neutrophils and how it rises with inflammation; the count is the

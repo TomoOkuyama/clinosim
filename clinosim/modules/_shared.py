@@ -1,4 +1,7 @@
-"""Shared utilities for AD-55 enricher modules.
+"""Helpers shared by the enricher modules (the modules that add one kind of data, such as allergies or
+immunizations, to a finished patient record), kept here so they are not duplicated.
+
+Background: AD-55.
 
 Helpers used across multiple modules under ``clinosim/modules/<name>/enricher.py``
 that would otherwise be duplicated. Add new cross-module helpers here when
@@ -120,8 +123,7 @@ def strip_protocol_prefix(name: str) -> tuple[str, str]:
 
     Returns (cleaned_name, protocol_category).
 
-    Promoted from ``modules/output/_fhir_common.py`` (β-JP-1 chain 1a adv-1
-    I-1): narrative rendering (``modules/document``) needs the same
+    Promoted from ``modules/output/_fhir_common.py`` so that narrative rendering (``modules/document``) needs the same
     normalization as the FHIR medication builders — single edit point per the
     data-logic unification rule. ``_fhir_common.strip_protocol_prefix`` is an
     alias of this function.
@@ -427,15 +429,14 @@ def normalize_probabilities(
         fallback: "uniform" (default) returns equal weight on non-positive sum;
             "raise" raises ValueError instead.
 
-    Conventions (PR-A / Fix #100 / PR #102 2026-06-27 確立):
+    Conventions:
 
     - **YAML-sourced callsites MUST use ``fallback="raise"``** so a YAML edit
       accident (e.g. all weights set to 0) is caught loudly at runtime instead
-      of silently defaulting to uniform sampling (= PR-90 class silent-no-op).
+      of silently defaulting to uniform sampling.
       All 15 YAML-sourced callsites have been migrated as of 2026-06-27
-      (PR #102 added 10 callsites in hai / population / clinical_course;
-      pre-PR migration covered 5 in code_status / family_history / care_level
-      / observation/microbiology via PR-A Fix #100/#101).
+      (10 of them in hai / population / clinical_course and 5 in
+      code_status / family_history / care_level / observation/microbiology).
     - **Inline literal weight callsites MAY use ``fallback="uniform"``** (the
       default), since literal weight lists cannot zero out via YAML editing.
     - Upstream validators (``MicrobiologyConfig``,

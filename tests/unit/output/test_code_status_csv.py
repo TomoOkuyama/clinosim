@@ -1,3 +1,5 @@
+"""Tests that the code-status CSV file is written."""
+
 import csv
 import json
 import os

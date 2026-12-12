@@ -1,4 +1,8 @@
-"""Country profile — the data that selects a country's behaviour (Issue #3140).
+"""Loads and validates the country profile, the data that selects a country's behaviour (code systems,
+FHIR profiles, features and named algorithms), and returns it for a country code. It decides which
+country-specific rules and outputs the simulator uses.
+
+Country profile — the data that selects a country's behaviour (Issue #3140).
 
 ``docs/design-guides/country-profile-spec.md`` §3-§4. A country's profile is
 ``clinosim/locale/<cc>/country.yaml`` deep-merged over

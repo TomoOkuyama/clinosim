@@ -1,18 +1,10 @@
-"""JP-eCheckup 事業者健診 opt-in module(P2-13 PR3 sub-PR-A、).
-
-opt-in 制御は SimulatorConfig.modules["health_checkup"]=True + country=JP。
-default OFF で急性期病院想定を維持する。
-
-このモジュールは POST_RECORDS enricher として動作し、選定サブセットの
-患者に対して以下を追加する:
-
-- CHECKUP encounter(1 日完結の年次法定健診)
-- 法定健診項目 ObservationRecord 5 種
-  (BMI / 収縮期 BP / 拡張期 BP / HbA1c / LDL コレステロール)
-- HEALTH_CHECKUP_REPORT の ClinicalDocument stub(narrative=None)
-
-narrative content は TemplateNarrativePass(Stage 2)が事後に populate する。
-FHIR emit path は fhir_r4/documents/composition.py の JP-eCheckup builder が担う。
+"""Japan health-checkup module (opt-in). It is switched on by the simulator setting
+modules["health_checkup"] together with country JP, and is off by default so that the data stay
+those of an acute-care hospital. As a post-records enricher it adds, for a selected subset of
+patients, a one-day annual statutory health-checkup encounter, five checkup observations (BMI,
+systolic and diastolic blood pressure, HbA1c and LDL cholesterol) and a health-checkup report
+document stub. The narrative text is filled afterwards by the template narrative pass, and the FHIR
+output is built by the JP-eCheckup builder in fhir_r4/documents/composition.py.
 """
 
 from clinosim.modules.health_checkup.engine import (

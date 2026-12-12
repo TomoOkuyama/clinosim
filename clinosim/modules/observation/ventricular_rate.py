@@ -1,4 +1,8 @@
-"""The ventricular rate of an arrhythmia stay (Issue #3274).
+"""Heart rate of an arrhythmia stay such as atrial fibrillation with rapid ventricular response: the
+presenting rate until the first rate-control dose, then a linear fall to the controlled rate. It
+sets the recorded heart rate of these stays.
+
+The ventricular rate of an arrhythmia stay (Issue #3274).
 
 A protocol that declares ``ventricular_rate`` (``VentricularRateSpec``; atrial
 fibrillation with rapid ventricular response) records a heart rate that

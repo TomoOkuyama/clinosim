@@ -1,4 +1,8 @@
-"""Clinic days — when scheduled outpatient care is held (Issue #3018).
+"""Decides the days on which scheduled outpatient care is held: not on a closed weekday, a public
+holiday or a closed period such as the Japanese new-year break. It sets the dates of scheduled
+outpatient visits; the emergency department is not affected.
+
+Background: Issue #3018.
 
 A scheduled outpatient visit (chronic follow-up, screening, vaccination,
 pediatric, chemotherapy, post-discharge) is held on a clinic day of the

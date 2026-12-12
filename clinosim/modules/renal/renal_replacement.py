@@ -1,4 +1,10 @@
-"""Renal replacement therapy for AKI whose hyperkalemia or severe metabolic
+"""Renal replacement therapy for acute kidney injury whose hyperkalemia (high potassium) or severe
+metabolic acidosis persists: an intermittent hemodialysis session is due on a hospital day when the
+potassium or total CO2 meets the indication, kidney function has not recovered and the indication
+already held a set number of days earlier. A session lowers potassium and urea and wears off daily.
+It adds dialysis sessions to generated stays and draws no random number.
+
+Renal replacement therapy for AKI whose hyperkalemia or severe metabolic
 acidosis persists (Issue #3830).
 
 A session of intermittent hemodialysis is due on a hospital day when the day's

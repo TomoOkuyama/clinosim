@@ -1,4 +1,9 @@
-"""Microbiology culture & susceptibility generation (AD-55 Base).
+"""Generates microbiology cultures and susceptibility results from the microbiology reference data
+(all codes and probabilities are data-driven), with an encounter-scoped random sub-stream so the
+main simulation stream is unperturbed. It adds culture and susceptibility results to the generated
+output.
+
+Background: AD-55.
 
 Reads ``reference_data/microbiology.yaml`` — all codes and probabilities are
 data-driven (nothing hardcoded). Generation uses an encounter-scoped sub-seed so the

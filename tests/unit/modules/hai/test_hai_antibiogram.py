@@ -1,3 +1,5 @@
+"""Tests loading of the infection antibiogram table: shape, caching and rejection of bad entries."""
+
 import pytest
 
 from clinosim.modules.hai import HAI_TYPES, load_hai_antibiogram

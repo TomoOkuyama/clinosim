@@ -1,4 +1,8 @@
-"""Algorithm constants of the inpatient hyperkalemia response (Issue #2981).
+"""Timing constant of the inpatient hyperkalemia response (when the treatment orders are placed after
+a high potassium result). The clinical threshold, held drug classes and order sets are data in
+hyperkalemia_response.yaml. It sets the time of those orders in generated stays.
+
+Algorithm constants of the inpatient hyperkalemia response (Issue #2981).
 
 The clinical threshold, the held drug classes and the order sets are data
 (``reference_data/hyperkalemia_response.yaml``); this module keeps only the

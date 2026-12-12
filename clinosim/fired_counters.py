@@ -1,4 +1,8 @@
-"""Fired counters: how many times each named code path ran in one run (Issue #3976).
+"""Counts how many times each named code path ran in one run, so a refactoring can show that the paths
+it moved were actually exercised. It is for observation only and changes none of the generated
+output.
+
+Background: Issue #3976.
 
 A refactoring that moves a code path must show that the path ran in the
 comparison it is proven by; a path that never ran is not proven by a

@@ -1,4 +1,9 @@
-"""Triage chain AD-60 audit module (AD-65 Bug C fix, Task 14).
+"""Audit module for the triage chain: guards against a past defect in which the ED simulator sampled a
+severity for every ED encounter but never stored it, so every encounter defaulted to moderate and
+the triage levels 1 and 5, which only the severe and mild severities reach, never occurred. It does
+not change generated data.
+
+Triage chain AD-60 audit module.
 
 Guards against the Bug C class regression discovered in the AD-65 chain:
 `clinosim/simulator/emergency.py` samples `severity` ("mild"/"moderate"/

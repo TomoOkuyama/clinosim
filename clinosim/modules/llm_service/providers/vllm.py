@@ -51,6 +51,10 @@ class VLLMProvider:
         temperature: float = 0.4,
         stop_sequences: list[str] | None = None,
     ) -> ProviderResponse:
+        """Send the prompt to a vLLM server (OpenAI-compatible endpoint) and return its text with the
+        token counts. The maximum output tokens, system prompt, temperature and stop sequences are
+        passed through.
+        """
         import time
 
         import httpx

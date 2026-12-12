@@ -1,4 +1,8 @@
-"""Per-country label dose limits of oral take-home and ED drugs (Issue #3012).
+"""Brings the regimen written in a protocol within the package-insert (label) dose limit of the
+country for oral take-home and emergency department drugs, for example Japanese ibuprofen at 200 mg
+three times daily. It sets the doses of those prescriptions.
+
+Per-country label dose limits of oral take-home and ED drugs (Issue #3012).
 
 Protocol YAMLs write one regimen for every country ("Ibuprofen 600mg" three
 times daily). Where a country's package insert allows less — Japanese

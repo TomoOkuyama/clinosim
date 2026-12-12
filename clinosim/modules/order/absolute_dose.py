@@ -1,4 +1,9 @@
-"""The absolute amount given for a weight- or BSA-based dose (Issue #2750).
+"""Computes the absolute amount given for a weight-based or body-surface-area-based dose: the
+per-kilogram dose times weight, or the per-square-metre dose times body surface area (Mosteller
+formula), capped by a written maximum, or the Calvert dose for a target area under the curve
+(carboplatin). A rate is not a dose. It sets the dose amounts on generated administrations.
+
+The absolute amount given for a weight- or BSA-based dose (Issue #2750).
 
 An order may be prescribed per kilogram ("20 mg/kg") or per square metre of
 body surface area ("400 mg/m2"); the administration records what was given,

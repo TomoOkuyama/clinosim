@@ -1,4 +1,8 @@
-"""Hospital-state / queueing-delay thresholds (Issue #637).
+"""Constants of the hospital operational state model: the day, evening and night shift boundary hours,
+weekend detection and staffing fallback, and the queueing-delay calculation (an M/M/1 queue) of
+shared resources. They set the waiting times and staffing in the generated data.
+
+Hospital-state / queueing-delay thresholds (Issue #637).
 
 ``clinosim/modules/facility/hospital_state.py`` models the hospital
 operational state — shift-based staffing, resource-queue utilization,

@@ -1,4 +1,9 @@
-"""A complication whose physiological effect is held while its cause lasts
+"""A complication whose physiological effect is held while its cause lasts (for example disseminated
+intravascular coagulation, which continues while systemic inflammation lasts and fades as it
+resolves). It keeps the affected vital state and lab values abnormal for the right number of days
+in the generated stay.
+
+A complication whose physiological effect is held while its cause lasts
 (Issue #3827).
 
 ``state_impact`` of a complication is a one-time delta that the course then

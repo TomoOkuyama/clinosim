@@ -1,4 +1,9 @@
-"""Administrations for orders placed outside the daily MAR loop (Issue #2607).
+"""Builds the administrations for orders placed outside the daily MAR loop (the venous thromboembolism
+prophylaxis enricher and the delivery bundle), which otherwise had no administration. It uses fixed
+times and a stable nurse, so the result is deterministic. It adds administration records to the
+generated output.
+
+Administrations for orders placed outside the daily MAR loop (Issue #2607).
 
 The daily loop writes the MAR of the orders it places. Orders added after it
 (the VTE prophylaxis enricher) or by a pathway with its own timeline (the

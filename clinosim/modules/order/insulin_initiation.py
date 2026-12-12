@@ -1,4 +1,9 @@
-"""The starting basal-insulin dose of an insulin-naive patient (Issues #3462, #3450).
+"""Gives the starting basal insulin dose of an insulin-naive patient (units per kilogram of body
+weight, rounded to whole units), shared by every place that starts basal insulin without a home
+regimen, such as the discharge prescription of a diabetic ketoacidosis stay. It is deterministic
+and sets the insulin dose.
+
+The starting basal-insulin dose of an insulin-naive patient (Issues #3462, #3450).
 
 One rule (``reference_data/insulin_initiation.yaml``: units per kg of body
 weight, rounded to whole units) shared by every place that starts basal insulin

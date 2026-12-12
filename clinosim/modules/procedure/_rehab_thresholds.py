@@ -1,4 +1,9 @@
-"""Post-operative rehabilitation session thresholds (Issue #637).
+"""Constants of the post-operative rehabilitation sessions (a daily physiotherapy schedule from
+post-operative day 1 to discharge): phase cut-offs, pain-model parameters and participation
+sampling. The session length per country is in the care-practice locale file. They set the
+rehabilitation sessions of generated stays.
+
+Post-operative rehabilitation session thresholds (Issue #637).
 
 ``generate_rehab_sessions`` in ``clinosim/modules/procedure/engine.py``
 simulates a daily PT schedule from post-op day 1 through discharge.

@@ -1,3 +1,5 @@
+"""Tests that the cancer family-history codes resolve for the US and Japan."""
+
 import pytest
 
 from clinosim.codes import lookup

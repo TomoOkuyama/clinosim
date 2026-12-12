@@ -1,4 +1,9 @@
-"""AD-55 Module: hai — HAI onset sampling (CLABSI / CAUTI / VAP)."""
+"""Hospital-acquired infection module: samples the onset of central-line bloodstream infection
+(CLABSI), catheter-associated urinary tract infection (CAUTI) and ventilator-associated pneumonia
+(VAP) for patients with devices. It adds infection events and cultures to the generated data.
+
+Background: AD-55.
+"""
 
 from __future__ import annotations
 
@@ -14,11 +19,11 @@ from clinosim.datafiles import load_validated_yaml
 # import to avoid circular import (enricher imports HAI_TYPES for validation).
 # These MUST be used everywhere a hai_type appears (HAIEvent construction,
 # YAML key, lift table lookup, tests). The earlier mismatch (UPPERCASE YAML
-# keys + lowercase enricher writes) silently no-op'd the entire Phase 3a
+# keys + lowercase enricher writes) silently no-op'd the entire lab
 # lift in production; a YAML integrity test plus this single source of truth
 # prevents that class of regression.
 # Defined BEFORE submodule imports so enricher can import it without circular
-# dependency (PR-93 adversarial review fix).
+# dependency.
 HAI_TYPES: tuple[str, ...] = ("clabsi", "cauti", "vap")
 
 from clinosim.modules.hai.engine import (  # noqa: E402
@@ -53,13 +58,13 @@ def _check_hai_antibiogram(raw: Any) -> None:
     A typo (uppercase hai_type, unknown organism, unknown antibiotic,
     malformed probability triple) raises ValueError loudly instead of
     silently producing a no-op antibiogram lookup at runtime.
-    Lesson from PR-90 silent-no-op (xhigh review).
+    Lesson from silent-no-op.
     """
     from clinosim.modules.antibiotic import ANTIBIOTIC_LOINC_LOOKUP
 
     abg = (raw.get("hai_antibiogram") if isinstance(raw, dict) else None) or {}
-    # PR3b-3 stage-1 adversarial finding I2: empty top-level antibiogram would
-    # silently disable downstream consumers (PR3b-3 D2 panel-eligible
+    # empty top-level antibiogram would
+    # silently disable downstream consumers (the panel-eligible
     # filter — _panel_eligible_organisms returns {} → D2 skips all
     # encounters). Fail loud at load time (silent-no-op defense layer 2).
     if not abg:
@@ -72,14 +77,14 @@ def _check_hai_antibiogram(raw: Any) -> None:
     valid_antibiotics = set(ANTIBIOTIC_LOINC_LOOKUP.keys())
 
     for hai_type, organisms in abg.items():
-        # pr112-adv-3 Agent 1 cosmetic fix: check hai_type validity FIRST so
+        # Check hai_type validity FIRST so
         # `{INVALID_TYPE: {}}` reports the more-actionable "unknown hai_type"
         # error before falling through to "bucket empty".
         if hai_type not in valid_hai_types:
             raise ValueError(
                 f"hai_antibiogram.yaml: unknown hai_type {hai_type!r}, expected one of {sorted(valid_hai_types)}"
             )
-        # PR3b-3 stage-2 adversarial finding (Agent 2 HIGH): per-hai_type
+        # per-hai_type
         # bucket empty is same silent-no-op class as I2 top-level empty —
         # `{hai_antibiogram: {clabsi: {}}}` would silently disable
         # _panel_eligible_organisms for clabsi → D2 skips every CLABSI

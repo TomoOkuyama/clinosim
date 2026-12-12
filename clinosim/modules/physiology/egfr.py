@@ -1,4 +1,9 @@
-"""Estimated GFR from serum creatinine (Issue #3019).
+"""Calculates the estimated glomerular filtration rate (eGFR, the kidney filtration rate) from serum
+creatinine, age, sex and, for children, height, with the country's equation (Japan: JSN / Uemura
+2014; US: CKD-EPI 2021 and bedside Schwartz). It involves no randomness and sets the eGFR values of
+generated labs.
+
+Estimated GFR from serum creatinine (Issue #3019).
 
 eGFR is a calculation, not a measurement: laboratories report it from the
 serum creatinine, the patient's age and sex (and, for children, height) with

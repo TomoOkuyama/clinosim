@@ -1,4 +1,9 @@
-"""Maintenance-dialysis marker of a CKD stage G5 person (Issue #4644).
+"""Marks which persons with chronic kidney disease stage G5 are on maintenance dialysis, using a
+sourced share per country. The mark is derived from the person id and a named salt (SHA-256), so no
+random stream moves, and it stays once set. It sets dialysis visits and dialysis-related doses of
+generated patients.
+
+Maintenance-dialysis marker of a CKD stage G5 person (Issue #4644).
 
 A sourced share of the persons whose CKD (N18) problem is at stage G5 is on
 maintenance dialysis (``locale/<country>/maintenance_dialysis_share.yaml``).

@@ -1,4 +1,9 @@
-"""Anemia of kidney disease by CKD stage and dialysis status (Issue #4670).
+"""Anemia of chronic kidney disease by stage and dialysis status: the anemia level of a person with
+kidney disease is lifted by an amount for the stage or, for a person on maintenance dialysis, by
+the amount that reproduces the hemoglobin of the treated dialysis population. It draws nothing and
+sets the hemoglobin of these patients.
+
+Anemia of kidney disease by CKD stage and dialysis status (Issue #4670).
 
 ``initialize_state`` lifts ``anemia_level`` of a person with a CKD problem by
 the value of ``reference_data/ckd_anemia.yaml``: the lift of the problem's

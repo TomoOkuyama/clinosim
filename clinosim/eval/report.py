@@ -13,6 +13,9 @@ def render_json(report: EvalReport) -> str:
 
 
 def render_markdown(report: EvalReport) -> str:
+    """Render an evaluation report as Markdown: the cohort, the overall score out of 100, the resource
+    counts and the checks of each axis.
+    """
     lines: list[str] = []
     lines.append("# clinosim eval report")
     lines.append("")

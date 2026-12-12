@@ -1,4 +1,9 @@
-"""Body measurements charted at one encounter (Issue #946, #2876, #2990).
+"""The single derivation of the height, weight, BMI and (for infants) head circumference a patient is
+measured at on an encounter, used by the FHIR anthropometric Observation builder and by
+weight-based dosing so that a dose matches the weight charted at the visit. It sets these
+measurements in the generated output.
+
+Body measurements charted at one encounter (Issue #946, #2876, #2990).
 
 The single derivation of the height / weight / BMI (/ head circumference)
 a patient is measured at on an encounter. The FHIR anthropometric
@@ -102,6 +107,9 @@ def _clamp(value: float, lo: float, hi: float) -> float:
 
 
 def parse_encounter_datetime(raw: Any) -> datetime | None:
+    """Read an encounter date or date-time given as a datetime, a date or an ISO string; the time zone
+    is dropped. Returns None when the value is empty or cannot be read.
+    """
     if raw is None or raw == "":
         return None
     if isinstance(raw, datetime):

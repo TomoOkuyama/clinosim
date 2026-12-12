@@ -1,4 +1,8 @@
-"""Repeat draw after a hemolyzed specimen (Issue #3452).
+"""Repeats the draw after a hemolyzed specimen: a hemolyzed potassium reads falsely high, so it is
+neither a trigger for treatment nor a treatment value and the lab repeats the draw. It adds the
+repeat lab result to the generated data.
+
+Repeat draw after a hemolyzed specimen (Issue #3452).
 
 A hemolyzed potassium (flag ``H*`` / ``L*``) reads falsely high, so it is
 neither a hyperkalemia trigger nor a treatment value; the lab repeats the
