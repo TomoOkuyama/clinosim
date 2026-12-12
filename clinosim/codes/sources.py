@@ -213,6 +213,10 @@ class Source(_Model):
     snapshots: list[Feed] = Field(default_factory=list)
     packages: list[Package] = Field(default_factory=list)
     refresh_script: str | None = None
+    # Extra command-line flags the validators pass to the FHIR validator jar, by lower-case country
+    # code (`clinosim terminology validator --country CC --args`); omitted = none. Only the source of
+    # the jar itself sets it.
+    validator_args: dict[str, list[str]] = Field(default_factory=dict)
     # How to find the newest published edition (`clinosim terminology update --check`); omitted = not examined.
     update_check: UpdateCheck | None = None
     license: License

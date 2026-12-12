@@ -123,6 +123,7 @@ from clinosim.modules.output.fhir_r4.post_process import (
     _strip_forbidden_observation_reference_range_extensions,
     _strip_japanese_display_on_english_only_systems,
 )
+from clinosim.modules.output.fhir_r4.post_process.narrative import add_generated_narrative, narrative_countries
 
 # Post-emit helpers (fhir_r4/post_process/).
 # Imported for use inside `_build_bundle` (see finalize pass).
@@ -230,6 +231,7 @@ def convert_cif_to_fhir(
     written_ids: dict[str, set[str]] = {}  # de-dup Patient and Practitioner
     invalid_id_counts: dict[str, int] = {}  # per-resource-type spec-violation tally
     used_codes = UsedCodesCatalog()  # Issue #3762: codes of the emitted resources
+    with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
 
     def write(resource: dict) -> None:
         rt = resource.get("resourceType", "")
@@ -253,6 +255,8 @@ def convert_cif_to_fhir(
                 return
             ids.add(rid)
         used_codes.observe(resource)
+        if with_narrative:
+            add_generated_narrative(resource)
         if rt not in writers:
             path = os.path.join(output_dir, f"{rt}.ndjson")
             writers[rt] = open(path, "w", encoding="utf-8")

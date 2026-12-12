@@ -1,0 +1,23 @@
+# What it is: The list of countries whose FHIR resources get a short machine-written summary line
+#   (the "narrative") when the resource has no narrative of its own.
+# Affects: The FHIR output: every resource of a listed country that has no `text` element gains one
+#   (a one-line summary of the resource). Other countries and the CIF are not affected.
+# Read by: clinosim/modules/output/fhir_r4/builder.py, through post_process/narrative.py.
+# How to edit: Text edit only. Add a country code only after checking that the validator results for
+#   that country do not get worse (the summary is in English, so a Japanese record needs more than
+#   adding JP here).
+# Units: n/a
+# Source: modelling choice of this simulator; the rule it answers is FHIR R4 dom-6 (a resource should
+#   have narrative), checked by the HL7 validator.
+# Terms: narrative = the human-readable `text` of a FHIR resource. dom-6 = the FHIR best-practice
+#   rule that asks for it. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
+# Added with Issue #4836. US only: see fhir_r4/README.md "Generated narrative" for the JP measurement.
+metadata:
+  kind: reference
+  name: generated-narrative
+  source: "modelling choice of this simulator; FHIR R4 dom-6"
+
+# Upper-case country codes (as in --country).
+countries: [US]

@@ -180,6 +180,7 @@ clinosim/modules/output/fhir_r4/post_process/
   specimen.py                       companion Specimen synthesis (spec- prefix, blood/urine SNOMED)
   profile.py                        JP Core / JP-CLINS / US Core profile URI stacking + resource-type discriminators
   populate.py                       large JP eCS + MHLW + MEDIS + UCUM populate pass (~1,300 LOC)
+  narrative.py                      generated Resource.text for resources without one (US; called from ../builder.py write())
   strip.py                          strip forbidden referenceRange extensions + Japanese display on English-only systems
 ```
 

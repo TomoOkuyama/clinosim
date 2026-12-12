@@ -199,6 +199,16 @@ sources:
     countries: ["*"]
     handling: fetched-package
     edition: 7.0.9
+    validator_args:
+      # -locale en-US: check displays against English, whatever the machine's language is (a non-English
+      # locale makes the validator report spurious display errors).
+      # -sct us: SNOMED CT US Edition (module 731000124108); US Core value sets, for example pregnancy
+      # intent, contain US Edition concepts the International Edition does not have.
+      us: ["-locale", "en-US", "-sct", "us"]
+      # JP: the same -locale. On a machine whose language is Japanese the validator otherwise checks
+      # displays in Japanese and reports spurious "Wrong Display Name" errors (13 of 36 errors on a
+      # 108-resource JP sample, Issue #4836); on an English machine the flag changes nothing.
+      jp: ["-locale", "en-US"]
     packages:
       - id: validator_cli
         version: 7.0.9

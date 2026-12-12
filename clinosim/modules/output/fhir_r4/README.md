@@ -150,6 +150,32 @@ Domain-README files enumerate the per-family builders.
   normalisation, JP-CLINS profile URIs, specimen synthesis, strip
   passes.
 
+## Generated narrative
+
+`post_process/narrative.py` gives every resource that has no `text` a
+one-line generated narrative when it is written (`builder.py::write`, the
+single serialisation point, so no builder is edited): `text.status` is
+`generated` and `text.div` is one escaped `<p>` inside an XHTML-namespace
+`<div>`: the resource type, its name or main code display, `subject`
+reference, one date and the status, for example
+`Observation; Heart rate; subject Patient/p1; 2026-03-01T10:00:00Z; status final`.
+An existing `text` (CarePlan, Goal, documents) is never replaced; the output
+is deterministic. It answers the FHIR best-practice rule dom-6.
+
+Decision (five axes): data quality and module responsibility favour one
+generic generator at the writer over per-builder edits; clinical and
+temporal coherence hold because the text only restates fields the resource
+already carries (nothing is invented); statistically the cohort is unchanged.
+Countries are listed in `reference_data/generated-narrative.yaml`: **US only**.
+The text is English and built from FHIR element names, so JP, which needs
+Japanese EHR wording, is left unchanged. Measured on a 108-resource JP sample
+(JP-CLINS 1.13.0 and JP-eCheckup 1.7.0 loaded, `-locale en-US`): adding the
+English narrative removes all 108 dom-6 warnings and leaves the 23 errors
+identical, so a Japanese-language generator would be a pure warning cleanup;
+until one exists JP stays off. On the US cohort
+(`-p 300 -s 300 --start 2026-01-01 --end 2026-06-30`) the NDJSON grows by
+12.6 % (48.7 MB to 54.9 MB).
+
 ## Directory contents
 
 ```
