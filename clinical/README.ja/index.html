@@ -393,7 +393,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../governance/contributing/" class="md-tabs__link">
+        <a href="../../governance/governance/" class="md-tabs__link">
           
   
   
@@ -1761,6 +1761,8 @@
       
         
       
+        
+      
     
     
     
@@ -1916,6 +1918,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../when-a-check-fails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When a check fails
   
 
     
@@ -2452,6 +2482,8 @@
       
         
       
+        
+      
     
     
     
@@ -2498,6 +2530,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2667,6 +2727,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#git-を使わない場合の手軽な方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Git を使わない場合の手軽な方法
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ご自身の領域を探す" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2751,6 +2822,15 @@
 <li><strong>データファイルを自分で編集して PR を出す。</strong> データファイルにある内容はすべてこの方法で変更できます。下の 5 つの手順に従ってください。</li>
 <li><strong>コードにある内容の変更を依頼する。</strong> 臨床ルールの一部は Python に書かれています (たとえば検査値が患者の状態にどう追従するか)。同じ訂正フォームを使い、ルールを特定してください。<a href="../editing-and-checking.ja/">編集と確認</a> の「コードにあるもの」の表に、それぞれの場所があります。</li>
 </ol>
+<h2 id="git-を使わない場合の手軽な方法">Git を使わない場合の手軽な方法<a class="headerlink" href="#git-を使わない場合の手軽な方法" title="Permanent link">&para;</a></h2>
+<p>臨床内容の訂正に、Git、Python、手元のプロジェクトのコピーは必要ありません。</p>
+<ul>
+<li><strong>訂正する値が 1 つのとき。</strong> <a href="https://github.com/TomoOkuyama/clinosim/issues/new?template=clinical_data_correction.yml">臨床データ訂正フォーム</a> に、何が誤りか、あるべき値、読んだ出典を書いてください。メンテナが変更を適用し、再生成が必要なものを再生成して、結果を issue にリンクします。どのファイルに値があるかを知る必要はありません。</li>
+<li><strong>1 つのファイルの数か所のとき。</strong> GitHub の Web エディタで編集します (GitHub 上でファイルを開き、鉛筆アイコンを押します)。GitHub があなた用のコピーを作り、プルリクエストも開いてくれます。コミットのダイアログでは次の 2 点が重要です。</li>
+<li><strong>sign-off の行。</strong> すべてのコミットに <code>Signed-off-by: お名前 &lt;メールアドレス&gt;</code> の行が必要です。これは変更を提供する権利があることの表明です (Developer Certificate of Origin)。Web エディタは自動では付けません。コミットのダイアログで、上の欄にコミットのタイトル (たとえば <code>fix(sepsis): correct severe stay length</code>) を書き、その下の大きな欄 <strong>Extended description (詳細な説明)</strong> をクリックして、その中に 1 行だけで <code>Signed-off-by: Jane Doe &lt;jane@example.com&gt;</code> のように入力します。アドレスを見せたくない場合は、GitHub のメール設定にある <code>12345678+username@users.noreply.github.com</code> の形式のアドレスを使えます。エディタでコミットするたびに行います。以前のコミットに行がない場合は、PR にコメントしてください。メンテナが手伝いますので、ご自身で直す必要はありません。</li>
+<li><strong>出典。</strong> PR の本文に、読んだ出典と変更内容を書きます (<a href="../editing-and-checking.ja/#提出">編集と確認</a> の「提出」を参照)。</li>
+<li><strong>ローカルでの確認は省略できます。</strong> 何かをインストールしたり、<a href="../editing-and-checking.ja/#コードを書かずに変更を確認する">変更を確認する</a> のコマンドを実行したりする必要はありません。PR では自動チェック (CI) が走ります。失敗したときは、<a href="../when-a-check-fails.ja/">何を意味し、誰が直すか</a> を説明してあります。出力が正当に変わったことによる失敗 (回帰テストの golden) は、変更が意図したものであればメンテナが再生成し、残りもメンテナが手伝います。出力の何が変わる見込みかを PR の本文に書いてください。</li>
+</ul>
 <p>新しいもの (疾患、検査項目、薬剤、合併症、相互作用ルール、文書種別、国) の追加は複数のファイルに及びます。手作業で組み立てず、該当する <a href="../../recipes/README.ja/"><code>docs/recipes/</code></a> のページに従ってください。触るファイルすべてと、1 つ飛ばすと落ちるテストが載っています。このガイドは、すでにあるものを探して変更する方法を扱います。</p>
 <h2 id="ご自身の領域を探す">ご自身の領域を探す<a class="headerlink" href="#ご自身の領域を探す" title="Permanent link">&para;</a></h2>
 <table>
@@ -2772,6 +2852,10 @@
 <tr>
 <td>検査、薬剤と薬剤安全性、画像・処置、集中治療、感染対策、文書と記録文、診断コード、日本と米国の違い</td>
 <td><a href="../cross-cutting.ja/">領域横断の内容</a></td>
+</tr>
+<tr>
+<td>PR のチェックが失敗したときの対処、編集の効果の見方</td>
+<td><a href="../when-a-check-fails.ja/">変更がチェックに失敗したとき</a></td>
 </tr>
 <tr>
 <td>疾患ファイルの構成、出典の書き方、変更の確認方法、開発者が必要なもの、提出方法</td>

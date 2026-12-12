@@ -393,7 +393,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../governance/contributing/" class="md-tabs__link">
+        <a href="../../governance/governance/" class="md-tabs__link">
           
   
   
@@ -1761,6 +1761,8 @@
       
         
       
+        
+      
     
     
     
@@ -1916,6 +1918,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../when-a-check-fails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When a check fails
   
 
     
@@ -2452,6 +2482,8 @@
       
         
       
+        
+      
     
     
     
@@ -2498,6 +2530,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2667,6 +2727,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#書く内容のルール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        書く内容のルール
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="書く内容のルール">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#国ごとに異なる値-その国自身の出典を引用する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        国ごとに異なる値: その国自身の出典を引用する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#外部の出典がない値はモデリング上の選択と明記する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        外部の出典がない値は「モデリング上の選択」と明記する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#日本向けの内容の日本語表記" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        日本向けの内容の日本語表記
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#コードを書かずに変更を確認する" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2691,6 +2801,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#既知の注意点-すべての臨床数値がデータになっているわけではない" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        既知の注意点: すべての臨床数値がデータになっているわけではない
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2744,7 +2865,7 @@
 <h1 id="臨床内容の編集確認提出">臨床内容の編集、確認、提出<a class="headerlink" href="#臨床内容の編集確認提出" title="Permanent link">&para;</a></h1>
 <p>英語版: <a href="../editing-and-checking/"><code>editing-and-checking.md</code></a>。目次: <a href="../README.ja/"><code>README.ja.md</code></a>。</p>
 <h2 id="疾患ファイルの構成">疾患ファイルの構成<a class="headerlink" href="#疾患ファイルの構成" title="Permanent link">&para;</a></h2>
-<p>入院疾患のファイルは、完結した 1 つのプロトコルです。見本は <code>clinosim/modules/disease/reference_data/sepsis.yaml</code> です。どのファイルも、冒頭に出典を書いたコメントがあり、続いて下のキーが並びます。最上位のキーを綴り間違えると、ファイルの読み込み時にプログラムが止まり、メッセージにファイル名が出ます。</p>
+<p>入院疾患のファイルは、完結した 1 つのプロトコルです。見本は <code>clinosim/modules/disease/reference_data/sepsis.yaml</code> です。どのファイルも、冒頭に出典を書いたコメントがあり、続いて下のキーが並びます。最上位のキーを綴り間違えると、ファイルの読み込み時にプログラムが止まり、メッセージにそのキー名が出ます (<a href="../when-a-check-fails.ja/">変更がチェックに失敗したとき</a> 参照)。</p>
 <table>
 <thead>
 <tr>
@@ -2959,6 +3080,53 @@
 <li>出典はファイル単位で、1 つの数値を指すものではありません。どの値がどの出典に由来するかは PR に書きます。既存のファイルは混在した書き方をしています (冒頭コメント、自由記述の <code>metadata.source</code>、ルールごとの <code>source:</code> 文字列、長期経過ファイル末尾のリスト)。移行は不要ですが、PR で変更するファイルには構造化した項目を加えてください。<code>source: clinosim</code> は既定のプレースホルダで、出典ではありません。</li>
 <li><code>sources</code> の形式が不正だと、読み込みが止まりファイル名が示されます。</li>
 </ul>
+<h2 id="書く内容のルール">書く内容のルール<a class="headerlink" href="#書く内容のルール" title="Permanent link">&para;</a></h2>
+<h3 id="国ごとに異なる値-その国自身の出典を引用する">国ごとに異なる値: その国自身の出典を引用する<a class="headerlink" href="#国ごとに異なる値-その国自身の出典を引用する" title="Permanent link">&para;</a></h3>
+<p>国ごとの値 (疾患ファイルの <code>japan</code> と <code>us</code> の枠、<code>clinosim/locale/jp/</code> や <code>us/</code> の locale ファイル) は、その国自身の出典から引用します。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>日本</th>
+<th>米国</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>薬剤の用量、投与経路、腎機能による調整、禁忌</td>
+<td>PMDA の添付文書、または該当する日本の学会のガイドライン</td>
+<td>FDA ラベル (DailyMed)、または該当する米国のガイドライン</td>
+</tr>
+<tr>
+<td>疾患の管理</td>
+<td>日本の学会のガイドライン</td>
+<td>米国の学会のガイドライン</td>
+</tr>
+<tr>
+<td>在院日数、死亡率、各種の率</td>
+<td>日本の統計 (たとえば厚生労働省の調査)</td>
+<td>米国の統計 (たとえば HCUP、CDC)</td>
+</tr>
+</tbody>
+</table>
+<p>もう一方の国の出典がそう書いているからといって、米国の値を日本の枠に、あるいはその逆に持ち込まないでください。診療が国で異なる場合 (一方でのみ承認された用量、未発売の薬剤) は、その違い自体が内容です。国ごとの枠に記録してください。読んだ出典が、ファイルにある値や、もう一方の国の出典と食い違うときは、PR の本文に書いてください。両方の出典を挙げ、両方の値を引用し、どちらを適用したかとその理由を書きます。本当に食い違う場合はメンテナが判断します。ご自身で解決する必要はありません。</p>
+<h3 id="外部の出典がない値はモデリング上の選択と明記する">外部の出典がない値は「モデリング上の選択」と明記する<a class="headerlink" href="#外部の出典がない値はモデリング上の選択と明記する" title="Permanent link">&para;</a></h3>
+<p>公表された出典がない数値もあります。シミュレーションに値が必要なために存在するもの (確率表の重み、レジメンの来院間隔など) です。これを表す専用のフィールドは今のところなく、このガイドも新設しません。現在のデータファイルでの慣行は、値のそばに、出典のないモデリング上の選択であることを書くコメントです (複数のファイルが "a modelling choice" や "a modelling assumption" と書いています)。同じようにしてください。</p>
+<ul>
+<li>値のそばに、たとえば <code># modelling choice, no external source</code> というコメントを書き、その値がなぜ妥当かを添えます。</li>
+<li>作り物の引用を <code>metadata.sources</code> に入れたり、<code>source: clinosim</code> のようなプレースホルダを残したりしないでください。</li>
+<li>どの値がモデリング上の選択かを PR の本文に書きます。出典がまだ欲しい間は、メンテナが <code>needs-source</code> ラベルを付けます。後で出典が見つかれば、<code>metadata.sources</code> に追加し (kind は <code>guideline</code>、<code>label</code>、<code>statistic</code>、<code>paper</code>)、コメントを外します。</li>
+<li>モデリング上の選択は臨床的な主張ではありません。出典が述べている値を変えるために使わないでください。出典のある値は、その出典によってのみ変更します。</li>
+</ul>
+<h3 id="日本向けの内容の日本語表記">日本向けの内容の日本語表記<a class="headerlink" href="#日本向けの内容の日本語表記" title="Permanent link">&para;</a></h3>
+<p>日本語の出力は、日本の電子カルテのように読めるものにします。</p>
+<ul>
+<li>臨床内容 (疾患、薬剤、処置、所見、指示の名称と文) は日本語で書きます。英語表記を残すのは、日本の診療録でも英語で書かれるものだけです。たとえば CRP、HbA1c、CT、MRI、ECG などの略語と、mg/dL などの単位です。</li>
+<li>読み手に表示される文は、<code>ja:</code> と <code>en:</code> の組で書きます (英語が先)。英語は必須です。日本語はデータ形式上は任意ですが、日本の記録に表示されるものには期待されます。</li>
+<li>言語が欠けても、キー、内部 ID、コードが出力に出ることはありません。日本語が欠ければ英語の文に戻り、英語が欠けるのはデータの誤りで、テストが検出します。したがって、<code>ja:</code> が未翻訳でも壊れた文字列ではなく英語が表示されます。英語の文だけを先に提出し、日本語を依頼することもできます。</li>
+<li>薬剤名やコードの名称はコード表から取られ、ご自身が書く文からは取られません。薬剤はカタログ上の名称、診断はコード化された名称で表示されます。別の表示名を手で書かないでください。</li>
+</ul>
+<p>規則の全文、フォールバックの順序、英語のみのコード体系の扱いは <a href="../../design-guides/code-mapping-and-localization-spec.ja/"><code>docs/design-guides/code-mapping-and-localization-spec.ja.md</code></a> (5 章と 6 章) にあります。</p>
 <h2 id="コードを書かずに変更を確認する">コードを書かずに変更を確認する<a class="headerlink" href="#コードを書かずに変更を確認する" title="Permanent link">&para;</a></h2>
 <p>コマンドは <code>clinosim</code> です (パッケージと一緒にインストールされます)。ソースの取得物からは、<code>PYTHONPATH=. python -c "from clinosim.simulator.cli import main; main()"</code> に続けて同じ語を書いても同じことができます。どのコマンドも <code>--help</code> でオプションが分かります。全一覧は <a href="../../reference/cli.ja/"><code>docs/reference/cli.ja.md</code></a> にあります。</p>
 <table>
@@ -3020,7 +3188,7 @@
 <tbody>
 <tr>
 <td>入院疾患のファイル (<code>clinosim/modules/disease/reference_data/</code>)</td>
-<td>される。綴り間違いや未知のキー、誤った型、未知の条件名、不正な薬剤ブロックは読み込みを止め、ファイル名が出る。モデルは <code>clinosim/modules/disease/protocol.py</code> の <code>DiseaseProtocol</code></td>
+<td>される。綴り間違いや未知のキー、誤った型、未知の条件名、不正な薬剤ブロックは読み込みを止める。メッセージにはキー名、またはファイル名とその中の位置が出る。実際の見え方は <a href="../when-a-check-fails.ja/">変更がチェックに失敗したとき</a> にある。モデルは <code>clinosim/modules/disease/protocol.py</code> の <code>DiseaseProtocol</code></td>
 </tr>
 <tr>
 <td>救急・外来の病態ファイル (<code>clinosim/modules/encounter/reference_data/</code>)</td>
@@ -3052,7 +3220,13 @@
 </tr>
 </tbody>
 </table>
-<p>したがって、locale のファイル、コード表、自由形式の文を編集した後は、その値を使うはずの患者を生成し、値が現れることを確認してください。</p>
+<p>したがって、locale のファイル、コード表、自由形式の文を編集した後は、その値を使うはずの患者を生成し、値が現れることを確認してください。たとえば国の基準範囲を変えたら、その検査をオーダーする疾患で <code>clinosim test-disease &lt;疾患&gt; -n 3 --seed 42 --country JP --format fhir-r4 -o &lt;新しいフォルダ&gt;</code> を実行し、出力 (<code>Observation.ndjson</code>) でその値を検索します。値がなければ、キーの綴り間違いか、その値がこのファイルから読まれていない可能性があります。PR か issue で尋ねてください。</p>
+<h2 id="既知の注意点-すべての臨床数値がデータになっているわけではない">既知の注意点: すべての臨床数値がデータになっているわけではない<a class="headerlink" href="#既知の注意点-すべての臨床数値がデータになっているわけではない" title="Permanent link">&para;</a></h2>
+<p>編集が効かない原因になるものが 2 つあります。どちらも既知です。</p>
+<ul>
+<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。抗菌薬の既定用量、看護スコアの区切り値、名前付き条件 (<code>CKD</code>、<code>age_over_75</code>) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術・ベッドサイド処置・リハビリの時期、退院と在院の閾値、記録文の「上昇」「著明」の基準です。特に重要な 2 つがあります。<strong>看護スコアの区切り値は 2 か所にあり</strong>、<code>clinosim/modules/observation/_nursing_score_thresholds.py</code> と <code>nursing_scores.yaml</code> です。YAML だけを編集しても生成結果が変わらない場合があり、2 つが食い違うこともあります。<strong>狭域抗菌薬の既定用量</strong> (バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなど) は薬剤ファイルではなく <code>clinosim/modules/antibiotic/_narrow_dose_defaults.py</code> にあるため、YAML で直した用量が使われるとは限りません。これらは編集せず、訂正 issue を起こしてください。</li>
+<li><strong>一部の locale ファイルは検査されません。</strong> <code>clinosim/locale/</code> 下の約 160 の YAML にはまだスキーマがありません (一覧は <code>tests/unit/unvalidated_locale_yamls.txt</code>)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。</li>
+</ul>
 <h2 id="コードにあるものと変更の依頼方法">コードにあるものと、変更の依頼方法<a class="headerlink" href="#コードにあるものと変更の依頼方法" title="Permanent link">&para;</a></h2>
 <p>次の臨床ルールは Python の定数またはロジックで、データとして編集できません。変更を依頼するには、ルール、提案する値、読んだ出典を書いて <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/ISSUE_TEMPLATE/clinical_data_correction.yml">臨床データ訂正 issue</a> を起こしてください。重大度の定義は <a href="../../development/issue-severity.ja/"><code>docs/development/issue-severity.ja.md</code></a> にあります。</p>
 <table>
@@ -3165,11 +3339,11 @@
 <ol>
 <li>GitHub でリポジトリをフォークし、変更用のブランチを作ります (1 ブランチにつき 1 つの臨床テーマ)。</li>
 <li>ファイルを編集し、出典を追加し、上の確認を実行します。</li>
-<li>sign-off の行を付けてコミットします。<code>git commit -s -m "fix(heart-failure): ..."</code>。sign-off (Developer Certificate of Origin) は変更を提供する権利があることの表明で、すべてのコミットに必要です。実患者のデータは使わないでください。</li>
+<li>sign-off の行を付けてコミットします。<code>git commit -s -m "fix(heart-failure): ..."</code>。sign-off (Developer Certificate of Origin) は変更を提供する権利があることの表明で、すべてのコミットに必要です。実患者のデータは使わないでください。(GitHub の Web エディタでは、この行を手で入力します。<a href="../README.ja/#git-を使わない場合の手軽な方法">手軽な方法</a> を参照。)</li>
 <li>プルリクエストを開きます。本文に、読んだ出典、変更前後の値、生成された記録で確認したことを書きます。</li>
 <li>自動テストを待ちます。失敗したテストのメッセージには、不足しているファイルや表が示されます。新しい項目の場合は、該当する <a href="../../recipes/README.ja/">recipe</a> にすべてが載っています。</li>
 </ol>
-<p>詳細とリポジトリの規則は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CONTRIBUTING.ja.md"><code>CONTRIBUTING.ja.md</code></a> にあります。変更に開発者が必要なとき、または迷うときは、代わりに臨床データ訂正フォームで issue を起こしてください。</p>
+<p>失敗が回帰テストの golden に関するものなら、メンテナが対応します (<a href="../when-a-check-fails.ja/">変更がチェックに失敗したとき</a> 参照)。詳細とリポジトリの規則は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CONTRIBUTING.ja.md"><code>CONTRIBUTING.ja.md</code></a> にあります。変更に開発者が必要なとき、または迷うときは、代わりに臨床データ訂正フォームで issue を起こしてください。</p>
 
 
 

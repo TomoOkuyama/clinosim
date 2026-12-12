@@ -393,7 +393,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../governance/contributing/" class="md-tabs__link">
+        <a href="../governance/governance/" class="md-tabs__link">
           
   
   
@@ -1761,6 +1761,8 @@
       
         
       
+        
+      
     
     
     
@@ -1916,6 +1918,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../clinical/when-a-check-fails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When a check fails
   
 
     
@@ -2452,6 +2482,8 @@
       
         
       
+        
+      
     
     
     
@@ -2498,6 +2530,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../governance/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2645,6 +2705,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#どこを見るか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        どこを見るか
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#見通し" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        見通し
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ロードマップへの貢献" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2681,37 +2763,27 @@
 
 
 <h1 id="ロードマップ">ロードマップ<a class="headerlink" href="#ロードマップ" title="Permanent link">&para;</a></h1>
-<p><strong>clinosim</strong> の正式なロードマップは GitHub 上にあります:</p>
+<p><strong>clinosim</strong> の正式なロードマップは GitHub の issue トラッカーです。このページは、その読み方を説明します。GitHub のマイルストーンはなく、予定された作業は issue と、まとめ役の issue (META) で追跡されます。</p>
+<h2 id="どこを見るか">どこを見るか<a class="headerlink" href="#どこを見るか" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Open work</strong>: <a href="https://github.com/TomoOkuyama/clinosim/issues"><code>gh issue list --state open</code></a> — 予定される全ての変更をここで追跡。</li>
-<li><strong>優先度</strong>: ラベルで絞り込み
-  (<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Apriority%3Ahigh"><code>priority:high</code></a>、
-  <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Apriority%3Amedium"><code>priority:medium</code></a>、
-  <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Apriority%3Alow"><code>priority:low</code></a>)、
-  または領域で絞り込み
-  (<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Adata-quality"><code>data-quality</code></a>、
-  <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Arefactor"><code>refactor</code></a>、
-  <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aoss-hygiene"><code>oss-hygiene</code></a>、
-  <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Afhir"><code>fhir</code></a>、
-  …)。</li>
-<li><strong>最近完了した項目</strong>: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md">CHANGELOG</a> 参照。</li>
+<li><strong>未完了の作業</strong>: <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen">未完了の issue 全体</a> と、子 issue をまとめた <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Ameta">META issue</a>。</li>
+<li><strong>重大度別</strong> (定義は <a href="../development/issue-severity.ja/"><code>docs/development/issue-severity.ja.md</code></a>): <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aseverity%3Acritical"><code>severity:critical</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aseverity%3Ahigh"><code>severity:high</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aseverity%3Amedium"><code>severity:medium</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aseverity%3Alow"><code>severity:low</code></a>。</li>
+<li><strong>領域別</strong>: <a href="https://github.com/TomoOkuyama/clinosim/labels?q=domain"><code>domain:*</code></a> ラベルは issue が属するモジュールを示します (たとえば <code>domain:disease</code>、<code>domain:locale-jp</code>、<code>domain:locale-us</code>)。<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Adata-quality"><code>data-quality</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aclinical-coherence"><code>clinical-coherence</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Astatistical-coherence"><code>statistical-coherence</code></a> は指摘の種類を示します。</li>
+<li><strong>助けが欲しい項目</strong>: <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><code>good first issue</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3A%22help+wanted%22"><code>help wanted</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aopen+label%3Aneeds-source"><code>needs-source</code></a> (臨床の数値、コード、用量で、読んだ出典がまだないもの)。これらのラベルは必要に応じて付けられるため、一覧が空のこともあります。</li>
+<li><strong>最近完了した項目</strong>: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md">CHANGELOG</a>。</li>
 </ul>
-<p>設計ノートとアーキテクチャ判断は
-<a href="https://github.com/TomoOkuyama/clinosim/tree/master/docs/design-notes"><code>docs/design-notes/</code></a>、
-安定化したものは
-<a href="https://github.com/TomoOkuyama/clinosim/tree/master/docs/architecture"><code>docs/architecture/</code></a>。
-session 単位の履歴プロンプトは
-<a href="https://github.com/TomoOkuyama/clinosim/tree/master/docs/history/session-prompts"><code>docs/history/session-prompts/</code></a>
-にアーカイブ。</p>
+<h2 id="見通し">見通し<a class="headerlink" href="#見通し" title="Permanent link">&para;</a></h2>
+<ul>
+<li>次のリリースは v0.8.0 の系列です。範囲は issue と、CHANGELOG の <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md"><code>[Unreleased]</code></a> の節です。リリース時期はメンテナが決めるもので、ここでは約束しません。</li>
+<li>v0.8.0 の後に、<a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> が予定されています。いまも Python にある臨床の値を、出典付きの検証済み YAML に移し、臨床の方がデータとして編集できるようにするものです。それまでは、<a href="../clinical/editing-and-checking.ja/#コードにあるものと変更の依頼方法">編集と確認</a> の一覧が、編集ではなく issue が必要なものを示します。</li>
+<li>外部の貢献者による臨床内容の訂正は、いつでも歓迎します。<a href="../clinical/README.ja/">臨床の方へ</a> を参照してください。</li>
+</ul>
+<p>設計ノートとアーキテクチャ判断は <a href="https://github.com/TomoOkuyama/clinosim/tree/master/docs/design-notes"><code>docs/design-notes/</code></a>、安定化したものは <a href="https://github.com/TomoOkuyama/clinosim/tree/master/docs/architecture"><code>docs/architecture/</code></a> にあります。</p>
 <h2 id="ロードマップへの貢献">ロードマップへの貢献<a class="headerlink" href="#ロードマップへの貢献" title="Permanent link">&para;</a></h2>
 <ul>
-<li>新規項目は適切なラベルを付けた GitHub Issue を open してください。</li>
-<li>実装する design note や PR は Issue 番号を参照してください — 静的
-  ファイルでステータスを重複させることなくロードマップとコードを
-  接続します。</li>
-<li>PR フローは
-  <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CONTRIBUTING.md">CONTRIBUTING.md</a>
-  参照。</li>
+<li>新規項目は GitHub の issue として起票してください (<a href="https://github.com/TomoOkuyama/clinosim/issues/new/choose">issue テンプレート</a> がラベルを設定し、重大度と <code>domain:*</code> ラベルはメンテナが付けます)。</li>
+<li>実装する design note や PR は issue 番号を参照してください。静的ファイルでステータスを重複させることなく、ロードマップとコードがつながります。</li>
+<li>PR の流れは <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CONTRIBUTING.ja.md">CONTRIBUTING.md</a> を参照してください。</li>
 </ul>
 
 

@@ -14,7 +14,7 @@
         <link rel="canonical" href="https://tomookuyama.github.io/clinosim/governance/contributing/">
       
       
-        <link rel="prev" href="../../development/changelog/">
+        <link rel="prev" href="../governance/">
       
       
         <link rel="next" href="../code-of-conduct/">
@@ -399,7 +399,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="./" class="md-tabs__link">
+        <a href="../governance/" class="md-tabs__link">
           
   
   
@@ -1767,6 +1767,8 @@
       
         
       
+        
+      
     
     
     
@@ -1922,6 +1924,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/when-a-check-fails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When a check fails
   
 
     
@@ -2460,6 +2490,8 @@
       
         
       
+        
+      
     
     
     
@@ -2507,6 +2539,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2825,6 +2885,22 @@ license.</p>
 </span></code></pre></div>
 <p>The <code>DCO</code> GitHub Actions job blocks merges when any PR commit is missing
 the trailer.</p>
+<p><strong>In the GitHub web editor</strong> (no Git needed): the editor does not add the
+line. In the commit dialog, type the title in the first box, then type the
+<code>Signed-off-by: Your Name &lt;your-email&gt;</code> line on its own in the larger
+<strong>Extended description</strong> box below it, at every commit. A GitHub no-reply
+address (<code>ID+username@users.noreply.github.com</code>, shown in your GitHub email
+settings) is fine. If an earlier commit has no line, say so in the PR and a
+maintainer will help.</p>
+<p><strong>Clinicians and other non-developers:</strong> you can file a one-value
+correction with the
+<a href="https://github.com/TomoOkuyama/clinosim/issues/new?template=clinical_data_correction.yml">clinical-data correction form</a>
+and a maintainer applies it, or edit a data file in the web editor. You may
+skip the local checks and let CI run. When your change is intended to move
+the output, a maintainer regenerates the regression goldens and will help
+with any failing check. See
+<a href="../../clinical/#a-lighter-path-if-you-do-not-use-git"><code>docs/clinical/README.md</code></a>
+and <a href="../../clinical/when-a-check-fails/">when your change fails a check</a>.</p>
 <hr />
 <h2 id="what-makes-a-good-pr">What makes a good PR<a class="headerlink" href="#what-makes-a-good-pr" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2927,7 +3003,7 @@ the code under that license.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../../development/changelog/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Changelog">
+          <a href="../governance/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Governance">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2937,7 +3013,7 @@ the code under that license.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Changelog
+                Governance
               </div>
             </div>
           </a>

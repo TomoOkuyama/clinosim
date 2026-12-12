@@ -17,7 +17,7 @@
         <link rel="prev" href="../publishing-to-pypi/">
       
       
-        <link rel="next" href="../../governance/contributing/">
+        <link rel="next" href="../../governance/governance/">
       
       
         
@@ -399,7 +399,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../governance/contributing/" class="md-tabs__link">
+        <a href="../../governance/governance/" class="md-tabs__link">
           
   
   
@@ -1767,6 +1767,8 @@
       
         
       
+        
+      
     
     
     
@@ -1922,6 +1924,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/when-a-check-fails/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When a check fails
   
 
     
@@ -2471,6 +2501,8 @@
       
         
       
+        
+      
     
     
     
@@ -2517,6 +2549,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -8387,7 +8447,7 @@ distribution work that makes it installable.</p>
   had all been describing v0.2 while <code>pyproject.toml</code> still declared
   <code>0.1.0</code>. The v0.2 label was the truth; the version string was stale.</li>
 <li><strong>Removed <code>requirements.txt</code>.</strong> It carried a <code>pip freeze</code> snapshot
-  including a hard-coded <code>-e /Users/tokuyama/workspace/clinosim</code> local
+  including a hard-coded <code>-e &lt;local checkout path&gt;</code> local
   path, which broke <code>pip install -r requirements.txt</code> for anyone else.
   Runtime + development dependencies are now single-sourced from
   <code>pyproject.toml</code> <code>[project.dependencies]</code> and
@@ -8545,13 +8605,13 @@ distribution work that makes it installable.</p>
         
         
           
-          <a href="../../governance/contributing/" class="md-footer__link md-footer__link--next" aria-label="Next: Contributing">
+          <a href="../../governance/governance/" class="md-footer__link md-footer__link--next" aria-label="Next: Governance">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Contributing
+                Governance
               </div>
             </div>
             <div class="md-footer__button md-icon">
