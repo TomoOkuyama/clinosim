@@ -21,7 +21,19 @@ from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
 )
 from clinosim.modules.output.fhir_r4.lib.localization import _dept_display
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
+from clinosim.modules.output.fhir_r4.lib.us_core_terminology import us_core_coding
 from clinosim.modules.staff.engine import roster_departments
+
+
+def _operating_room_type(country: str) -> dict[str, Any]:
+    """Location.type of an operating room: the HSLOC coding where US Core applies
+    (``us-core-location`` requires a coding), the room's name as ``text``."""
+    lang = lang_for(country)
+    concept: dict[str, Any] = {"text": vocab_display("care_location", "operating_room", lang)}
+    coding = us_core_coding("location_type", "operating_room", country, lang)
+    if coding:
+        concept = {"coding": [coding], **concept}
+    return concept
 
 
 def _physical_type(code: str, phrase: str, country: str) -> dict[str, Any]:
@@ -347,14 +359,12 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                         }
                     ],
                 },
-                # #327 v3-RoleCode CS には "OR" 概念が存在
-                # しない(authoritative 確認、v6.1 で 2 件 unknown-code
-                # error 発火)。近似 SU (Surgery clinic) は semantic 別
-                # 概念 (clinic ≠ room)、fabrication 回避のため coding を
-                # drop し text-only CodeableConcept で emit。FHIR R4
-                # Location.type binding は preferred strength = coding
-                # 無くても spec-valid。
-                "type": [{"text": vocab_display("care_location", "operating_room", lang_for(country))}],
+                # v3-RoleCode has no operating-room code (#327: two unknown-code
+                # errors; the near code SU is a clinic, not a room). US output
+                # codes the type in the CDC HSLOC system that us-core-location's
+                # value set lists (Issue #4835); Japanese output stays text-only
+                # (FHIR R4 Location.type is a preferred binding there).
+                "type": [_operating_room_type(country)],
                 "partOf": {"reference": "Location/loc-hospital-main"},
                 "managingOrganization": {"reference": or_org_ref},
             }

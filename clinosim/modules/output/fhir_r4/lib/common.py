@@ -17,7 +17,7 @@ import uuid
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri, is_english_only_system
+from clinosim.codes import get_system_uri, is_english_only_system, withholds_coding_display
 from clinosim.codes.icd10 import condition_short_name
 from clinosim.codes.prefectures import prefecture_code
 from clinosim.codes.ucum import ucum_quantity
@@ -84,7 +84,7 @@ def system_coding(system_key: str, code: str, lang: str, *, fallback_display: st
     if not display and not english_only:
         display = registry_display(system_key, code, "en")
     coding: dict[str, Any] = {"system": get_system_uri(system_key), "code": code}
-    if display or fallback_display:
+    if (display or fallback_display) and not withholds_coding_display(system_key):
         coding["display"] = display or fallback_display
     return coding
 

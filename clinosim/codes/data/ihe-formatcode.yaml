@@ -1,0 +1,25 @@
+# What it is: the one IHE document format code clinosim puts on a document
+#   reference, saying that the file's MIME type (text/plain) is enough to read it.
+# Affects: DocumentReference.content.format in US and Japanese output.
+# Read by: clinosim.codes.loader (registry "ihe-formatcode"), the DocumentReference
+#   builders under clinosim/modules/output/fhir_r4/documents.
+# How to edit: edit as text only. Add a code only after looking it up on a
+#   terminology server; never invent a code.
+# Units: n/a (no numeric value).
+# Source: IHE format code CodeSystem (canonical URL below), whose code and display
+#   were read with the CodeSystem $lookup operation of tx.fhir.org on 2026-12-12;
+#   the code is also a member of the HL7 value set v3-HL7FormatCodes that US Core
+#   9.0.0 binds DocumentReference.content.format to (checked with $validate-code
+#   on the same date).
+# Terms: IHE = Integrating the Healthcare Enterprise; MIME type = the internet
+#   media type of a file, such as text/plain (see docs/reference/glossary.md).
+
+metadata:
+  kind: code-system
+  name: IHE format code
+  uri: "http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode"
+  source: "IHE format code CodeSystem"
+
+codes:
+  "urn:ihe:iti:xds:2017:mimeTypeSufficient":
+    en: mimeType Sufficient

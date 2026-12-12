@@ -1,0 +1,27 @@
+# What it is: the few codes of the CDC Healthcare Service Location (HSLOC) code
+#   system that clinosim uses to say what kind of place a FHIR Location is.
+# Affects: Location.type of the operating-room Locations in US output (US Core
+#   requires a coded Location.type); Japanese output does not use it.
+# Read by: clinosim.codes.loader (registry "cdc-hsloc"), read through the US Core
+#   terminology table clinosim/codes/data/us-core-terminology.yaml.
+# How to edit: edit as text only. Add a code only after looking it up on a
+#   terminology server or in the CDC list; never invent a code.
+# Units: n/a (no numeric value).
+# Source: CDC National Healthcare Safety Network, Healthcare Service Location
+#   code system (https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html).
+#   The code and its display were read with the CodeSystem $lookup operation of
+#   tx.fhir.org on 2026-12-12 and checked against the US Core 9.0.0 value set
+#   us-core-location-type with $validate-code on the same date.
+# Terms: HSLOC = Healthcare Service Location; Location.type = the FHIR element
+#   that says what kind of place a Location is (see docs/reference/glossary.md).
+
+metadata:
+  kind: code-system
+  name: CDC Healthcare Service Location (HSLOC)
+  uri: "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html"
+  source: "CDC NHSN Healthcare Service Location code system"
+
+codes:
+  "1096-7":
+    en: Operating Room/Suite
+    ja: 手術室

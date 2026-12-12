@@ -50,6 +50,12 @@ from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 # assessment date, preserving the encounter's timezone.
 _POST_ADMIT_SHIFT_TIME = time(9, 0)
 
+# A 24-hour fluid volume (intake, urine output, total output) is a rate: LOINC
+# 9108-2, 9192-6 and 9262-7 measure volume per 24 hours, so the quantity's unit
+# is mL per 24 hours, not mL (Issue #4835). Display unit and its UCUM code.
+_VOLUME_PER_DAY_UNIT = "mL/24h"
+_VOLUME_PER_DAY_UCUM = "mL/(24.h)"
+
 
 def _resolve_assessment_effective(
     assessment_date: Any,
@@ -516,7 +522,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
                 "coding": [loinc_coding("9108-2", lang)],
                 "text": registry_display("loinc", "9108-2", lang) or "Fluid intake total 24 hour",
             }
-            obs["valueQuantity"] = ucum_quantity(int(intake_total), "mL")
+            obs["valueQuantity"] = ucum_quantity(int(intake_total), _VOLUME_PER_DAY_UNIT, code=_VOLUME_PER_DAY_UCUM)
             out.append(obs)
 
         # Urine output 24h (component; LOINC 9192-6)
@@ -529,7 +535,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
                 "coding": [loinc_coding("9192-6", lang)],
                 "text": registry_display("loinc", "9192-6", lang) or "Urine output 24 hour",
             }
-            obs["valueQuantity"] = ucum_quantity(int(urine_ml), "mL")
+            obs["valueQuantity"] = ucum_quantity(int(urine_ml), _VOLUME_PER_DAY_UNIT, code=_VOLUME_PER_DAY_UCUM)
             out.append(obs)
 
         # Fluid output total 24h = urine + drain + other (aggregate; LOINC 9262-7)
@@ -544,7 +550,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
                 "coding": [loinc_coding("9262-7", lang)],
                 "text": registry_display("loinc", "9262-7", lang) or "Fluid output total 24 hour",
             }
-            obs["valueQuantity"] = ucum_quantity(int(output_total), "mL")
+            obs["valueQuantity"] = ucum_quantity(int(output_total), _VOLUME_PER_DAY_UNIT, code=_VOLUME_PER_DAY_UCUM)
             out.append(obs)
 
     return out

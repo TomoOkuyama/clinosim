@@ -214,7 +214,9 @@ JP-only-display 検出、システム別データ形状不変条件を網羅。
 | `rxnorm` | RxNorm | `http://www.nlm.nih.gov/research/umls/rxnorm` | NLM RxNorm |
 | `yj` | YJ code | `http://capstandard.jp/iyaku.info/CodeSystem/YJ-code` | JP Core / capstandard; MHLW YJ master |
 | `hot7` | HOT7 (JP MEDIS) | `http://medis.or.jp/CodeSystem/master-HOT7` | MEDIS — URI のみ、コードデータなし (Issue #2347) |
-| `cpt` | CPT | `http://www.ama-assn.org/go/cpt` | AMA CPT |
+| `cpt` | CPT | `http://www.ama-assn.org/go/cpt` | AMA CPT — コードのみ。`en` / `ja` の名称は clinosim 独自で、Coding に `display` を付けない (`metadata.coding_display: false`) |
+| `cdc-hsloc` | CDC Healthcare Service Location | `https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html` | CDC NHSN — 手術室の Location type (US) |
+| `ihe-formatcode` | IHE format code | `http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode` | IHE — DocumentReference.content.format |
 | `k-codes` | K codes | `urn:oid:1.2.392.200119.4.401` | MHLW 診療報酬 |
 | `cvx` | CVX (ワクチンコード) | `http://hl7.org/fhir/sid/cvx` | CDC |
 

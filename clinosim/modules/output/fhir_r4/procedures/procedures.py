@@ -13,6 +13,7 @@ from clinosim.codes import display as registry_display
 from clinosim.codes import (
     get_system_uri,
     system_key_for,
+    withholds_coding_display,
 )
 from clinosim.codes.procedures import catalog_procedure_types, procedure_type_display
 from clinosim.codes.snomed import snomed_for, snomed_for_phrase
@@ -256,11 +257,12 @@ def _build_procedure(
 
     # No primary coding without a code (an empty ``code`` is invalid FHIR);
     # the text and the SNOMED coding still describe it.
-    coding_entries: list[dict[str, Any]] = (
-        [{"system": _primary_system, "code": primary_code, "display": primary_display}]
-        if primary_code and not _drop_primary
-        else []
-    )
+    # Issue #4835: a system whose display text is licensed (CPT) carries the
+    # code alone; the name is ``code.text``.
+    _primary_coding: dict[str, Any] = {"system": _primary_system, "code": primary_code}
+    if not withholds_coding_display(_primary_system):
+        _primary_coding["display"] = primary_display
+    coding_entries: list[dict[str, Any]] = [_primary_coding] if primary_code and not _drop_primary else []
     if coding_entries and _primary_system_key_override:
         # Issue #3081: a code pinned to its own system (the SNOMED CT newborn
         # screens) carries that system's display, English for an

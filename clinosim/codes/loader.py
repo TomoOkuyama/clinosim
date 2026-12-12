@@ -50,6 +50,10 @@ class CodeSystem:
     version: str  # version / year
     codes: dict[str, dict[str, str]]  # code → {en, ja, ...}
     siblings: tuple[str, ...] = field(default=())  # lookup siblings, in order
+    # False when the registry's labels are clinosim's own wording, not the
+    # authority's display text (CPT: the descriptors are licensed), so a FHIR
+    # Coding of this system carries no ``display``.
+    coding_display: bool = True
 
     # Operations a subclass must not override.
     FINAL_OPERATIONS: ClassVar[tuple[str, ...]] = ("entry", "own_entry", "text", "display", "code_exists")
@@ -223,6 +227,8 @@ ENGLISH_ONLY_SYSTEM_PREFIXES: tuple[str, ...] = (
     "http://hl7.org/fhir/",
     "http://dicom.nema.org/",
     "http://unitsofmeasure.org",
+    "http://ihe.net/",
+    "https://www.cdc.gov/nhsn/",
 )
 
 
@@ -265,7 +271,20 @@ def _load_system(system_key: str) -> CodeSystem | None:
         version=meta.get("version", ""),
         codes=data.get("codes", {}) or {},
         siblings=_SYSTEM_LOOKUP_SIBLINGS.get(system_key, ()),
+        coding_display=bool(meta.get("coding_display", True)),
     )
+
+
+def withholds_coding_display(system_key_or_uri: str) -> bool:
+    """True when a FHIR Coding of this system (registry key or URI) must carry
+    no ``display``: the registry's labels are clinosim's own names for the
+    codes, because the authority's display text is licensed and its use is not
+    confirmed (CPT; ``metadata.coding_display: false`` in the registry file).
+    The name belongs in ``CodeableConcept.text``."""
+    value = str(system_key_or_uri or "")
+    key = system_key_for_uri(value) if value.startswith(("http://", "https://", "urn:")) else value
+    cs = _load_system(key) if key else None
+    return cs is not None and not cs.coding_display
 
 
 def code_system(system_key: str) -> CodeSystem | None:
@@ -530,6 +549,11 @@ _BUILTIN_URIS: dict[str, str] = {
     "hl7-coverage-copay-type": "http://terminology.hl7.org/CodeSystem/coverage-copay-type",
     "hl7-ex-diagnosistype": "http://terminology.hl7.org/CodeSystem/ex-diagnosistype",
     "hl7-v3-confidentiality": "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+    # Issue #4835: the IHE format code CodeSystem (the system of
+    # DocumentReference.content.format) and the CDC Healthcare Service
+    # Location CodeSystem (US Core Location.type).
+    "ihe-formatcode": "http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode",
+    "cdc-hsloc": "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html",
     "us-core-documentreference-category": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
     # clinosim-owned CodeSystems for values that have no authoritative
     # standard-body CodeSystem URI (patient occupation category is a good

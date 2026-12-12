@@ -31,6 +31,9 @@ def test_english_only_prefix_allowlist_pinned():
         "http://hl7.org/fhir/",
         "http://dicom.nema.org/",
         "http://unitsofmeasure.org",
+        # Issue #4835: IHE format codes and CDC HSLOC codes publish English only.
+        "http://ihe.net/",
+        "https://www.cdc.gov/nhsn/",
     }
 
 

@@ -35,6 +35,7 @@ from clinosim.codes.loader import (
     system_key_for,
     system_key_for_uri,
     system_keys,
+    withholds_coding_display,
 )
 from clinosim.codes.valuesets import has_icd_prefix
 
@@ -43,6 +44,7 @@ __all__ = [
     "jp_clins_lab_system",
     "ENGLISH_ONLY_SYSTEM_PREFIXES",
     "is_english_only_system",
+    "withholds_coding_display",
     "CodeSystem",
     "code_exists",
     "code_system",

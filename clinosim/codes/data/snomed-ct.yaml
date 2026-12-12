@@ -913,6 +913,10 @@ codes:
   '224535009':
     en: Registered nurse
     ja: 看護師
+  # Issue #4835: US Core Care Team Member Function value set member for a nurse.
+  '106292003':
+    en: Professional nurse
+    ja: 看護師
   '46255001':
     en: Pharmacist
     ja: 薬剤師

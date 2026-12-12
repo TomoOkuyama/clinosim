@@ -5,7 +5,6 @@ clinosim/codes/data/clinosim-nursing-scores.yaml
 clinosim/codes/data/clinosim-procedure-catalog.yaml
 clinosim/codes/data/composition-section-entry-types.yaml
 clinosim/codes/data/condition-short-name.yaml
-clinosim/codes/data/cpt.yaml
 clinosim/codes/data/cvx.yaml
 clinosim/codes/data/dicom-modality.yaml
 clinosim/codes/data/drugs.yaml

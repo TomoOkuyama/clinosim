@@ -277,6 +277,7 @@ Governing guide: [`fhir-data-generation-logic.ja.md`](fhir-data-generation-logic
 |---|---|
 | `clinosim/modules/output/fhir_r4/lib/context.py` `BundleContext` | 全ビルダー共通の入力 (record、国、名簿、病院設定)。 |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `system_coding(system_key, code, lang)` / `dual_slot_concept(system_key, code, lang, text=)` | すべての Coding と CodeableConcept。英語のみの体系の dual-slot 規則を内蔵。 |
+| `clinosim/modules/output/fhir_r4/lib/us_core_terminology.py` `us_core_coding(section, key, country, lang)` | 全国共通のコードが US Core の value set に無いときに足す Coding (手術室の `Location.type`、`PractitionerRole.code` の機能)。US Core を適用しない国では `None`。 |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `display_entry(text)` | `{"display": text}` または `{}`。Coding に空の display を入れない。 |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `build_diagnosis_codeable_concept`, `severity_coding`, `survey_category`, `make_participant`, `build_reference_range`, `build_address`, `build_telecom`, `build_presented_form`, `map_encounter_status`, `entry` | Condition・Observation・Encounter・Patient・DiagnosticReport の定型部品。 |
 | `clinosim/modules/output/fhir_r4/lib/dosage.py` `build_dosage_instruction`, `build_route_concept`, `canonicalize_route`, `is_rate_unit`, `augment_iv_dosage_with_rate`, `map_mar_status` | 用法・経路・タイミング・投与ステータス。 |
