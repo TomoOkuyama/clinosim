@@ -116,7 +116,7 @@ def register(sub: argparse._SubParsersAction) -> None:
         "--format",
         nargs="+",
         default=["cif"],
-        help="Output formats: cif, csv, fhir-r4 (alias: fhir). Add more by registering an OutputAdapter (AD-58).",
+        help="Output formats: cif, csv, fhir-r4 (alias: fhir). Add more by registering an OutputAdapter.",
     )
     gen.add_argument(
         "--hospital-config",

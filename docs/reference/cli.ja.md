@@ -38,7 +38,7 @@ template Stage 2 narrative pass を自動実行するので
 | `--start YYYY-MM-DD` | `--end` の 1 年前 | シミュレーション開始日 |
 | `--end YYYY-MM-DD` | 前日 | シミュレーション終了日 = snapshot 日 |
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` (50 床) | Hospital config YAML |
-| `--format ...` | `cif` | `cif` / `csv` / `fhir-r4` (alias: `fhir`) から 1 個以上。`OutputAdapter` (AD-58) を register することで追加可能。 |
+| `--format ...` | `cif` | `cif` / `csv` / `fhir-r4` (alias: `fhir`) から 1 個以上。出力アダプタのレジストリに `OutputAdapter` を登録することで追加できる。 |
 | `-s, --seed N` | `42` | ランダム seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP のみ) | JP 保険加入 / 被保険者番号 の含有 (FHIR `Coverage` として emit)。非 JP では無視。 |
 | `--cache-dir DIR` | (未設定) | F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。 |
@@ -200,9 +200,8 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。
 
 ## `clinosim regenerate-goldens`
 
-AD-66 α-min-2c golden narrative bootstrap。
-`tests/fixtures/patient_profiles/` 下の canonical 患者 profile に
-対する golden を再生成。1 document 1 ファイル:
+回帰テストが比較の基準とする叙述文書 (golden) を、
+`tests/fixtures/patient_profiles/` 下の canonical 患者 profile について再生成する。1 document 1 ファイル:
 `<profile>/<variant>/<document_id>.json` (`<variant>` は `template` または
 `llm-<tag>`)。実行は再生成する profile と variant のディレクトリだけを書き換え、
 生成されなくなった document のファイルを削除し、document が 1 件も生成されない
@@ -217,8 +216,8 @@ AD-66 α-min-2c golden narrative bootstrap。
 
 ## `clinosim check-narratives` — 意味的 narrative-CIF ゲート
 
-β-JP-1 chain 1b T2 意味 check: byte-diff が適用されない LLM 出力
-ゲート。exit 0 = pass、1 = 検出あり。
+LLM が書いた叙述文書の内容を、患者プロファイルの期待値と照合するゲート。LLM の文章は
+毎回変わるため byte 比較が使えない。exit 0 = pass、1 = 検出あり。
 
 | Option | Default | 説明 |
 | --- | --- | --- |
@@ -238,7 +237,7 @@ AD-66 α-min-2c golden narrative bootstrap。
 | `clinosim audit smoke` | `-d, --cohort-dir DIR` (**必須**) | 高速な配管チェック。`silent_no_op` axis だけを実行。FAIL なら exit 1。 |
 | `clinosim audit list` | (なし) | 登録済み module と、各 module が宣言する check を一覧表示。 |
 
-AD-60 audit フレームワーク — 現在登録済みの per-module プラグインは
+audit はモジュールごとのプラグインで動く。現在登録済みのプラグインは
 6 つ (`antibiotic`、`document_chain`、`hai`、`imaging_chain`、
 `order_service_request`、`triage_chain`。最新の一覧は
 `clinosim audit list` で確認)。`drug_safety` は audit プラグインではない。

@@ -145,7 +145,7 @@ def _run_narrate(args: Any) -> None:
     # forgot `--country JP`. See `_resolve_narrate_country` for full semantics.
     _country = _resolve_narrate_country(args)
 
-    # I-1 (chain 1b adv-1): a filtered write into a version dir that already
+    # A filtered write into a version dir that already
     # contains documents leaves stale files from the previous generation on
     # disk (mixed version; manifest records only the last run) — refuse
     # unless the user explicitly opts in with --merge-into-version.
@@ -197,11 +197,11 @@ def _run_narrate(args: Any) -> None:
         )
 
     manifest = pass_impl.run()
-    # M-3: tri-state --set-current. None (no flag) resolves to
+    # --set-current is tri-state. None (no flag) resolves to
     # True only for the template provider — an LLM/mock trial must not
     # silently repoint current_version.txt (export-fhir defaults to "current",
     # so a repointed trial would leak mock narratives into production
-    # exports). I-1 (chain 1b adv-1): with --patient-filter the default is
+    # exports). With --patient-filter the default is
     # False for ALL providers — a partial version must not silently become
     # current. Explicit --set-current / --no-set-current always wins.
     if args.set_current is not None:
@@ -293,7 +293,7 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
     # === narrate: Stage 2 template narrative generation (AD-65) ===
     nr = sub.add_parser(
         "narrate",
-        help="Generate narrative CIF from a structural CIF directory (AD-65 Stage 2)",
+        help="Generate narrative CIF from a structural CIF directory (the second stage, after simulate)",
     )
     nr.add_argument("--cif-dir", required=True, help="Path to structural CIF directory")
     nr.add_argument(
@@ -355,7 +355,7 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
         default=None,
         help=(
             "Regex over patient filename stem / patient_id — narrate only "
-            "matching patients (remote per-patient iteration, chain 1b T3). "
+            "matching patients (to iterate on one patient at a time). "
             "The version manifest records the filter. Default: all patients"
         ),
     )
@@ -367,8 +367,7 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
             "directory that already contains documents (iterate-one-patient "
             "loop). Files from previous runs remain on disk and "
             "manifest.json reflects only the last run. Without this flag a "
-            "filtered write into a non-empty version is refused "
-            "(chain 1b adv-1 I-1)"
+            "filtered write into a non-empty version is refused"
         ),
     )
     nr.add_argument(

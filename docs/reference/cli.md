@@ -39,7 +39,7 @@ FHIR bundle. `clinosim generate` accepts the same options.
 | `--start YYYY-MM-DD` | `--end` minus 1 year | Simulation start date |
 | `--end YYYY-MM-DD` | yesterday | Simulation end date = snapshot date |
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` (50-bed) | Hospital config YAML |
-| `--format ...` | `cif` | One or more of `cif`, `csv`, `fhir-r4` (alias: `fhir`). Add more by registering an `OutputAdapter` (AD-58). |
+| `--format ...` | `cif` | One or more of `cif`, `csv`, `fhir-r4` (alias: `fhir`). Add more by registering an `OutputAdapter` in the output adapter registry. |
 | `-s, --seed N` | `42` | Random seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP only) | Include Japanese insurance enrollment / 被保険者番号 (emitted as FHIR `Coverage`). Ignored for non-JP. |
 | `--cache-dir DIR` | (unset) | F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes). |
@@ -204,8 +204,8 @@ day-N vs day-M append). Runs on already-exported FHIR directories.
 
 ## `clinosim regenerate-goldens`
 
-AD-66 α-min-2c golden narrative bootstrap. Regenerates goldens for
-canonical patient profiles under
+Regenerates the reference narrative documents (goldens) that the regression tests compare
+against, for the canonical patient profiles under
 `tests/fixtures/patient_profiles/`. One file per document:
 `<profile>/<variant>/<document_id>.json`, where `<variant>` is `template` or
 `llm-<tag>`. A run rewrites only the directory of the profile and variant it
@@ -221,8 +221,8 @@ regenerates, deletes the files of documents it no longer produces, and fails
 
 ## `clinosim check-narratives` — semantic narrative-CIF gate
 
-β-JP-1 chain 1b T2 semantic check: the LLM-output gate where
-byte-diff does not apply. Exit 0 = pass, 1 = findings.
+Checks the content of LLM-written narrative documents against the expectations of a
+patient profile; byte comparison cannot be used there because LLM text varies. Exit 0 = pass, 1 = findings.
 
 | Option | Default | Description |
 |---|---|---|
@@ -242,7 +242,7 @@ Three subcommands:
 | `clinosim audit smoke` | `-d, --cohort-dir DIR` (**required**) | Fast plumbing check: runs only the `silent_no_op` axis. Exit 1 on FAIL. |
 | `clinosim audit list` | (none) | List the registered modules and the checks each one declares. |
 
-AD-60 audit framework — six registered per-module plug-ins today
+The audit runs per-module plug-ins; six are registered today
 (`antibiotic`, `document_chain`, `hai`, `imaging_chain`,
 `order_service_request`, `triage_chain`; `clinosim audit list` prints
 the live set). `drug_safety` is not an audit plug-in. See
