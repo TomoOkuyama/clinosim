@@ -291,7 +291,7 @@ blocker in the same session.
 
 ### Releases
 
-Before a release tag is pushed, every item of [`docs/development/release-checklist.md`](docs/development/release-checklist.md) must be complete: documentation matches the code, generation speed has not regressed, the quality gates are green on the release commit, changes against the previous release are explained, the package installs and runs, and issues and pull requests are settled. The version bump, the CHANGELOG heading and the tag push need the maintainer's explicit approval.
+Before a release tag is pushed, every item of [`docs/development/release-checklist.md`](docs/development/release-checklist.md) must be complete: documentation matches the code, generation speed has not regressed, the quality gates are green on the release commit, changes against the previous release are explained, the package installs and runs, issues and pull requests are settled, and the project is ready for outside users (security policy, citation, dataset cards, terminology notice, contributor commands, no internal material). The version bump, the CHANGELOG heading and the tag push need the maintainer's explicit approval.
 
 ## When modifying a module
 
