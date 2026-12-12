@@ -3819,6 +3819,22 @@
 <td>Japanese organisations: Medical Information System Development Center (drug and code masters) and the Pharmaceuticals and Medical Devices Agency (drug labels).</td>
 </tr>
 <tr>
+<td>Snapshot</td>
+<td>A saved copy of an official code list (or the part of it clinosim uses) kept in the repository, so the tests can compare each display text with the owner's own text without internet access.</td>
+</tr>
+<tr>
+<td>Display provenance</td>
+<td>The record of where each display text of a code list comes from: a snapshot, a fetched package, a named authority, or clinosim's own wording (clinosim/codes/display_provenance.yaml).</td>
+</tr>
+<tr>
+<td>Crosswalk</td>
+<td>A table that maps the codes of one list to the codes of another (for example ICD-10 to a body-site code).</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td>The single list that describes every external terminology: its edition, where it is fetched, its checksum and its licence terms.</td>
+</tr>
+<tr>
 <td>CIF</td>
 <td>Clinical Intermediate Format: this simulator's own internal record of a patient's life, from which FHIR and notes are produced.</td>
 </tr>

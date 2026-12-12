@@ -2987,6 +2987,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#8a-表示文の由来" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8a. 表示文の由来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#9-予定のフェーズ-meta-4812" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3234,7 +3245,7 @@
 <h2 id="6-表示文とライセンスの事実">6. 表示文とライセンスの事実<a class="headerlink" href="#6-表示文とライセンスの事実" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>license.name</code> は所有者が<strong>名指す</strong>ライセンス。ページを読めなかった、またはライセンス名がない場合は <code>not confirmed</code>。<code>package.json</code> とリソースの copyright が食い違うパッケージは、両方を <code>statements</code> に記録し、<code>name</code> は <code>not confirmed</code> のままにする。</li>
-<li><code>license.handled_as</code> は、事実が食い違う、またはライセンスが未確認のときに clinosim が適用する取り扱いを記録する。メンテナーの判断であり、法的結論ではない。JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) は <code>CC-BY-ND-4.0</code> で、package.json (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) のうち厳しい読み方を採り、JAMI への問い合わせはしない。パッケージは同梱しない。抜き出した display は改変せず原文のまま保持する (ガードテストは #4818 で追加予定)。別の表現が必要なら、改変した JAMI の display ではなく clinosim 自身の文言を使う。<code>NOTICE</code> に表示文を載せる。</li>
+<li><code>license.handled_as</code> は、事実が食い違う、またはライセンスが未確認のときに clinosim が適用する取り扱いを記録する。メンテナーの判断であり、法的結論ではない。JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) は <code>CC-BY-ND-4.0</code> で、package.json (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) のうち厳しい読み方を採り、JAMI への問い合わせはしない。パッケージは同梱しない。抜き出した display は改変せず原文のまま保持する (§8a のガードテストがある)。別の表現が必要なら、改変した JAMI の display ではなく clinosim 自身の文言を使う。<code>NOTICE</code> に表示文を載せる。</li>
 <li><code>license.read_on</code> はページまたはパッケージを読んだ日付。日付なしで事実を引き継がない。</li>
 <li><code>attribution</code> は所有者が求める文。<code>NOTICE</code> がすべての表示文を載せる。<code>attribution</code> を持つ出典は NOTICE にも載る。</li>
 <li>出典は読んだものからのみ引用する (記憶からは引かない)。</li>
@@ -3315,8 +3326,53 @@
 <td>NOTICE と一覧が sdist に入る</td>
 <td><code>tests/unit/codes/test_code_file_versions_4027.py</code></td>
 </tr>
+<tr>
+<td>すべてのレジストリファイルと言語に由来の主張がある。<code>snapshot</code> の主張はスナップショットと、<code>package</code> の主張はインストール済みパッケージと一致する。例外は古くも未知でもない。帰属表示の文言が NOTICE にある。生成した件数表とスナップショットの「件数」列がファイルと一致する</td>
+<td><code>tests/unit/codes/test_display_provenance_4818.py</code> (§8a)</td>
+</tr>
 </tbody>
 </table>
+<h2 id="8a-表示文の由来">8a. 表示文の由来<a class="headerlink" href="#8a-表示文の由来" title="Permanent link">&para;</a></h2>
+<p><code>clinosim/codes/display_provenance.yaml</code> は、<code>codes/data/</code> の各ファイルと、そのファイルが文言を持つ言語ごとに、表示文がどこから来たかを記録する。<code>clinosim.codes.provenance</code> (<code>load_provenance()</code>、<code>origin_of(file, code, lang)</code>) で読み、読み込み時に検証し (Pydantic、<code>extra="forbid"</code>)、<code>clinosim terminology provenance [FILE [--code CODE]]</code> で表示し、<code>tests/unit/codes/test_display_provenance_4818.py</code> で検査する。</p>
+<p><strong>表現 (5 軸で決めた)。</strong> コード 1 件ごとのエントリではなく、ファイル × 言語ごとの既定と、コードごとの例外にする。レジストリには数千の文言があり、ファイルの大半は 1 つの規則に従う。コードごとのエントリはレジストリと足並みを揃える数千行になり、違う少数の文言を埋もれさせる。既定は所有者の文言と照合するので黙ってずれない (データ品質)。例外は人間の理由が要るコードを名指しする (臨床的整合: SNOMED CT の display ではない旧コードが隠れず見える)。レジストリファイルには何も足さないので生成データは変わらない (モジュールの責務)。検査は完全一致で、割合や閾値は使わない (統計的整合)。マップはレジストリではなくマニフェストの隣に置くので、レジストリの編集と由来の編集は 2 つの小さな差分としてテストが突き合わせる。</p>
+<p>エントリはレジストリのファイル名をキーにする。その下の <code>en</code> と <code>ja</code> がそれぞれ主張を持つ。<code>{code: {lang: text}}</code> の <code>codes</code> テーブルを持たないファイル (対応表、カタログ、マップ) は <code>other</code> が 1 つ主張を持つ。主張のフィールド:</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>origin</code></td>
+<td><code>snapshot</code>: 同梱スナップショット (<code>codes/authoritative/*.json</code>) の文言と一致する。オフラインで検査する。<code>package</code>: 取得パッケージの CodeSystem の文言と一致する。パッケージがインストールされていれば検査する (リリースと nightly は取得する。単体テストのジョブは検査を飛ばす)。<code>authority</code>: clinosim が写しを持たない名指しの出典の文言。ファイルヘッダー自身の主張で、機械的には検査しない。<code>clinosim</code>: clinosim が書いた文言。元の作者は外部の出典を記録しておらず、clinosim が持つどの出典とも一致しない</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>マニフェストの出典 id (<code>clinosim</code> では省略)。スナップショットはこの出典のスナップショット、パッケージはこの出典のパッケージでなければならない</td>
+</tr>
+<tr>
+<td><code>snapshots</code> / <code>package</code>、<code>codesystem</code></td>
+<td>比較先のファイル、またはパッケージ id と CodeSystem の URL (コードは挙げたスナップショットのどれにあってもよい)</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td><code>exact</code> (既定)、<code>casefold</code> (大文字小文字を無視して一致: RxNav の薬剤名は小文字)、<code>prefix</code> (表示が長い出典文言の先頭: 点数表の区分見出し)</td>
+</tr>
+<tr>
+<td><code>authority</code>、<code>note</code></td>
+<td>文言の取得元、平易な注記</td>
+</tr>
+<tr>
+<td><code>exceptions</code></td>
+<td><code>{origin: authority | clinosim, why, codes, source, authority}</code> のリスト。既定に従わないコードを、理由ごとにまとめて挙げる</td>
+</tr>
+</tbody>
+</table>
+<p>テストは次のとき失敗する: <code>snapshot</code> または <code>package</code> の主張のコードが例外でなく出典の文言と一致しない、例外が出典と一致している (古い例外)、例外がファイルにないコードを挙げている、ファイルや言語がマップにない、マップがマニフェストにない出典 id を挙げている。スナップショットと一致する文言のコードを足してもマップの編集は要らない。一致しないコードは、表示を直すか、理由付きで例外に足す。</p>
+<p><strong>帰属表示の検査。</strong> マップが挙げる出典ごとに、マニフェストの <code>attribution</code> があれば <code>NOTICE</code> に一字一句 (空白は無視) 載っている。ライセンスの事実が帰属表示を求める (<code>明記</code>、"attribution"、"acknowledg"、"following statement"、<code>BY-ND</code>) 出典は、マニフェストに <code>attribution</code> がある。<code>NOTICE</code> または <code>THIRD_PARTY_TERMINOLOGIES.md</code> がその所有者を名指しする。一覧の件数は手書きしない。<code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> 2.1 の表はマップとファイルから生成し、テストが突き合わせる。1 章の「件数」列は各スナップショットのエントリ数と等しい。</p>
+<p><strong>JAMI の display は原文のまま。</strong> JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) の <code>package</code> の主張が §6 のガードである。コードの日本語 display はパッケージの display と一字一句一致する。clinosim 自身の英訳は <code>clinosim</code> の主張で、改変した JAMI の文言ではない。</p>
 <h2 id="9-予定のフェーズ-meta-4812">9. 予定のフェーズ (META #4812)<a class="headerlink" href="#9-予定のフェーズ-meta-4812" title="Permanent link">&para;</a></h2>
 <p>各フェーズはマニフェストに任意フィールドを足す。既存フィールドの意味は変えない。</p>
 <table>
@@ -3349,9 +3405,9 @@
 <td><code>clinosim terminology refresh</code> と、すべての同梱出典のスクリプトまたは手順 (§4d)</td>
 </tr>
 <tr>
-<td>由来</td>
+<td>由来 (完了)</td>
 <td>#4818</td>
-<td>display ごとの由来マップと表示文チェック</td>
+<td>display ごとの由来マップと帰属表示の検査 (§8a)</td>
 </tr>
 <tr>
 <td>更新確認 (完了)</td>

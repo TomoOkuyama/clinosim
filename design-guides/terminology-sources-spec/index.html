@@ -2987,6 +2987,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#8a-display-provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8a. Display provenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#9-planned-phases-meta-4812" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3234,7 +3245,7 @@
 <h2 id="6-attribution-and-license-facts">6. Attribution and license facts<a class="headerlink" href="#6-attribution-and-license-facts" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>license.name</code> is the license the owner <strong>names</strong>; it is <code>not confirmed</code> when the page could not be read or names none. A package whose <code>package.json</code> and resource copyright differ is recorded with both as <code>statements</code>, and the name stays <code>not confirmed</code>.</li>
-<li><code>license.handled_as</code> records the handling clinosim applies when the facts conflict or the license is not confirmed. It is a maintainer decision, not a legal conclusion. For the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) it is <code>CC-BY-ND-4.0</code>, the stricter reading of the package.json (CC0-1.0) versus the resource copyright (CC BY-ND 4.0), and JAMI is not asked: the packages are not bundled; extracted displays are kept verbatim, without modification (a guard test is planned for #4818); where clinosim needs different wording it uses its own text, never a modified JAMI display; <code>NOTICE</code> carries the attribution.</li>
+<li><code>license.handled_as</code> records the handling clinosim applies when the facts conflict or the license is not confirmed. It is a maintainer decision, not a legal conclusion. For the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) it is <code>CC-BY-ND-4.0</code>, the stricter reading of the package.json (CC0-1.0) versus the resource copyright (CC BY-ND 4.0), and JAMI is not asked: the packages are not bundled; extracted displays are kept verbatim, without modification (guarded by section 8a); where clinosim needs different wording it uses its own text, never a modified JAMI display; <code>NOTICE</code> carries the attribution.</li>
 <li><code>license.read_on</code> is the date the page or package was read. A fact is never carried forward without a date.</li>
 <li><code>attribution</code> holds the text an owner asks for. <code>NOTICE</code> carries every attribution; a source with an <code>attribution</code> has it in <code>NOTICE</code>.</li>
 <li>Sources are cited only from what was read (never from memory).</li>
@@ -3315,8 +3326,53 @@
 <td>NOTICE and the inventory ship in the sdist</td>
 <td><code>tests/unit/codes/test_code_file_versions_4027.py</code></td>
 </tr>
+<tr>
+<td>Every registry file and language has a provenance claim; every <code>snapshot</code> claim equals its snapshot, every <code>package</code> claim its installed package; exceptions are neither stale nor unknown; attribution texts stand in NOTICE; the generated count table and the snapshot <code>Entries</code> column equal the files</td>
+<td><code>tests/unit/codes/test_display_provenance_4818.py</code> (§8a)</td>
+</tr>
 </tbody>
 </table>
+<h2 id="8a-display-provenance">8a. Display provenance<a class="headerlink" href="#8a-display-provenance" title="Permanent link">&para;</a></h2>
+<p><code>clinosim/codes/display_provenance.yaml</code> records, for every file of <code>codes/data/</code> and every language it holds text in, where the display texts come from. It is read through <code>clinosim.codes.provenance</code> (<code>load_provenance()</code>, <code>origin_of(file, code, lang)</code>), validated at load (Pydantic, <code>extra="forbid"</code>), printed by <code>clinosim terminology provenance [FILE [--code CODE]]</code>, and checked by <code>tests/unit/codes/test_display_provenance_4818.py</code>.</p>
+<p><strong>Representation (decided on the five axes).</strong> A per-file, per-language default plus per-code exceptions, not an entry per code. A registry has thousands of texts and nearly all of a file follow one rule; an entry per code would be thousands of lines to keep in step with the registry and would hide the few texts that differ. The default is checked against the owner's text, so it cannot drift silently (data quality); the exceptions name the codes that need a human reason (clinical coherence: a legacy code whose text is not a SNOMED CT display is visible, not hidden); no value is added to a registry file, so generated data are untouched (module responsibility); and the check is exact, never a share or a threshold (statistical coherence). The map lives beside the manifest, not in the registries, so a registry edit and its provenance are two small diffs reviewed together by the test.</p>
+<p>An entry is keyed by the registry file name. Under it, <code>en</code> and <code>ja</code> each hold a claim, or <code>other</code> holds one claim for a file without a <code>codes</code> table of <code>{code: {lang: text}}</code> (a crosswalk, a catalog, a map). A claim has:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>origin</code></td>
+<td><code>snapshot</code>: equals a text of a bundled snapshot (<code>codes/authoritative/*.json</code>), checked offline. <code>package</code>: equals a text of a CodeSystem of a fetched package, checked when the package is installed (the release and nightly jobs fetch them; the unit job skips the check). <code>authority</code>: taken from a named authority of which clinosim holds no copy; the claim is the file header's own and is not machine-checked. <code>clinosim</code>: worded by clinosim; the original authors recorded no external source for it and it equals no source clinosim holds</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>the manifest source id (omitted for <code>clinosim</code>); a snapshot must be a snapshot of this source and a package a package of this source</td>
+</tr>
+<tr>
+<td><code>snapshots</code> / <code>package</code>, <code>codesystem</code></td>
+<td>the files, or the package id and the CodeSystem URL, the text is compared with (a code may be in any of the listed snapshots)</td>
+</tr>
+<tr>
+<td><code>match</code></td>
+<td><code>exact</code> (default), <code>casefold</code> (equal ignoring case: the RxNav drug names are lower case) or <code>prefix</code> (the display is the beginning of a longer source text: a heading of the fee schedule)</td>
+</tr>
+<tr>
+<td><code>authority</code>, <code>note</code></td>
+<td>who the text is taken from; a plain-language note</td>
+</tr>
+<tr>
+<td><code>exceptions</code></td>
+<td>a list of <code>{origin: authority | clinosim, why, codes, source, authority}</code>: the codes that do not follow the default, each group with its reason</td>
+</tr>
+</tbody>
+</table>
+<p>The test fails when a code of a <code>snapshot</code> or <code>package</code> claim is not an exception and does not equal the source text, when an exception equals it (a stale exception), when an exception names a code the file does not hold, when a file or language is missing from the map, or when the map names a source id the manifest does not have. Adding a code whose text equals the snapshot needs no edit of the map; a code that does not is either corrected or added to an exception with a reason.</p>
+<p><strong>Attribution checks.</strong> For every source the map names: its <code>attribution</code> text, when the manifest has one, stands in <code>NOTICE</code> word for word (white space ignored); a source whose license facts ask for attribution (<code>明記</code>, "attribution", "acknowledg", "following statement", <code>BY-ND</code>) has an <code>attribution</code> in the manifest; <code>NOTICE</code> or <code>THIRD_PARTY_TERMINOLOGIES.md</code> names its owner. The inventory counts are not written by hand: the table of <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> section 2.1 is generated from the map and the files and compared by the test, and the <code>Entries</code> column of section 1 equals the number of entries of each snapshot.</p>
+<p><strong>Verbatim JAMI displays.</strong> The <code>package</code> claims of the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) are the guard of section 6: the Japanese display of a code equals the package's display letter for letter; clinosim's own English renderings are <code>clinosim</code> claims, never a modified JAMI text.</p>
 <h2 id="9-planned-phases-meta-4812">9. Planned phases (META #4812)<a class="headerlink" href="#9-planned-phases-meta-4812" title="Permanent link">&para;</a></h2>
 <p>Each phase adds optional fields to the manifest; none changes a field's meaning.</p>
 <table>
@@ -3349,9 +3405,9 @@
 <td><code>clinosim terminology refresh</code> and a script or procedure for every bundled source (§4d)</td>
 </tr>
 <tr>
-<td>Provenance</td>
+<td>Provenance (done)</td>
 <td>#4818</td>
-<td>a per-display provenance map and attribution checks</td>
+<td>a per-display provenance map and attribution checks (§8a)</td>
 </tr>
 <tr>
 <td>Update check (done)</td>
