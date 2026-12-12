@@ -85,6 +85,24 @@ requires either:
 
 同じ版と同じオプションなら同じデータになります。データセットを比べるときは、clinosim のバージョンと `clinosim terminology status --json` の出力を記録してください。
 
+## 新しい版の確認
+
+`clinosim terminology update --check` は、機械可読な版一覧を公開している各ソースについて、clinosim が使う版より新しい版が出ているかを確認します。何も変更せず、何もダウンロードしません。
+
+```bash
+clinosim terminology update --check            # すべてのソース
+clinosim terminology update --check --country jp
+clinosim terminology update --check --json     # 機械可読
+```
+
+各ソースの状態は次の 3 つのどれかです。
+
+- `up-to-date`: 公開されている最新版が、clinosim の使っている版です。
+- `newer available`: より新しい版が公開されています。エラーではなく、新しい版に移るかを判断するきっかけです。
+- `unknown (理由)`: 提供元が機械可読な一覧を公開していないか、問い合わせに失敗しました (ネットワーク無し、ページの変更など)。インストールに問題があるという意味ではありません。
+
+CI では `--fail-on-newer` を付けると、新しい版があるソースが 1 つでもあれば終了コードが 0 以外になります。
+
 ## オフライン・エアギャップ環境
 
 ネットワークのあるマシンで `clinosim terminology fetch --country jp` を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを `CLINOSIM_TERMINOLOGY_DIR` に設定します。あるいは、パッケージのファイルを置いたフォルダを `CLINOSIM_JP_CLINS_PKG_DIR` で指すか、`~/.fhir/packages/<パッケージ id>#<版>/package/` に置きます。`clinosim terminology status --country jp` で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: `clinical-information-sharing#1.13.0`)。
