@@ -211,6 +211,11 @@ def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
 
 
 def run_validator(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Run the HL7 FHIR validator against a country's fetched profile packages.
+
+    The validator jar and the packages come from the local terminology cache
+    (download them first with ``clinosim terminology fetch``).
+    """
     manifest = load_sources()
     country = args.country.lower()
     fetched = [s for s in manifest.sources if s.handling == "fetched-package"]
