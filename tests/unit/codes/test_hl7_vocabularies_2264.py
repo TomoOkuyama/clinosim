@@ -39,6 +39,7 @@ _THO_DISPLAYS = {
     "hl7-v3-participationtype": {"ATND": "attender", "ADM": "admitter", "DIS": "discharger"},
     "hl7-diagnosis-role": {"AD": "Admission diagnosis", "DD": "Discharge diagnosis", "CM": "Comorbidity diagnosis"},
     "hl7-organization-type": {"prov": "Healthcare Provider", "dept": "Hospital Department"},
+    "hl7-provenance-participant-type": {"author": "Author", "transmitter": "Transmitter"},
     "hl7-observation-interpretation": {
         "N": "Normal",
         "H": "High",

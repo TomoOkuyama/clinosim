@@ -96,6 +96,7 @@ output/fhir_r4/
 ├── CareTeam.ndjson                  # encounter ごとに 1 件 (主治医 + 担当看護師)
 ├── AllergyIntolerance.ndjson        # 患者レベル (重複排除済み)
 ├── Coverage.ndjson                  # 保険加入 (US は payor; JP は JP Core 被保険者番号/記号/番号/枝番)
+├── Provenance.ndjson                # US のみ (US Core 9.0.0 us-core-provenance): 臨床記録の作成者・作成者の役割・作成時刻・作成者の組織。記録行為 1 回につき 1 件、対象は参照で指す
 ├── Practitioner.ndjson              # 医師、看護師、技師
 ├── PractitionerRole.ndjson          # 専門科 + organization + 病棟位置
 ├── Organization.ndjson              # 病院 + 診療科 + 保険者 (保険者、JP)

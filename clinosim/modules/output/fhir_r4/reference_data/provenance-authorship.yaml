@@ -1,0 +1,85 @@
+# Where each FHIR resource type records who authored it and when (Issue #4828).
+#
+# Read by `fhir_r4/provenance/` to build one US Core Provenance per authoring
+# act. For every resource type:
+#   author   Ordered field paths of the resource that name the person who authored
+#            it. A path is dotted ("performer.actor"); a list on the way is walked
+#            element by element. The first Practitioner reference found wins.
+#   recorded Ordered field paths of the time the record was authored. The first
+#            time that is not later than the end of the snapshot day wins; a
+#            date without a time of day is lifted to the start of the resource's
+#            Encounter when that Encounter starts on that day, else to midnight.
+#   batch_by_encounter
+#            true: the records of this type that one author wrote at one time
+#            in one Encounter are the targets of ONE Provenance (one authoring
+#            act). Only for types a bundle emits once per Encounter. false: each
+#            record has its own Provenance; used for a record the export
+#            re-emits in every Encounter bundle of the patient (allergy,
+#            immunization, problem-list condition) and writes once, so that
+#            its Provenance is written once with it.
+# `organization_authored` lists the resource types the facility itself records
+# (registration of the patient, the coverage and the emergency contact): the
+# author is the facility Organization and the time is the patient's first contact.
+#
+# Which resource types are listed follows the US Core 9.0.0 Basic Provenance
+# guidance (a Provenance may target any resource) and the USCDI v6 Provenance
+# data class (author, author role, author time stamp, author organization); only
+# types that carry a Practitioner author in the emitted data are listed, so no
+# author is ever invented. A type with no author field in the data (Observation
+# without a performer, a historical Immunization) simply gets no Provenance.
+metadata:
+  kind: reference
+  name: provenance-authorship
+  source: "clinosim; US Core 9.0.0 us-core-provenance (hl7.org/fhir/us/core)"
+
+# The facility Organization the export comes from: the author organization of a
+# record registered by the facility and the transmitter of every Provenance.
+facility_organization: Organization/hospital-main
+
+authorship:
+  AllergyIntolerance:
+    author: [recorder, asserter]
+    recorded: [recordedDate]
+    batch_by_encounter: false
+  CareTeam:
+    author: [participant.member]
+    recorded: [period.start]
+    batch_by_encounter: false
+  Condition:
+    author: [recorder, asserter]
+    recorded: [recordedDate]
+    batch_by_encounter: false
+  DiagnosticReport:
+    author: [resultsInterpreter, performer]
+    recorded: [issued, effectiveDateTime]
+    batch_by_encounter: true
+  DocumentReference:
+    author: [author]
+    recorded: [date]
+    batch_by_encounter: false
+  Encounter:
+    author: [participant.individual]
+    recorded: [period.start]
+    batch_by_encounter: false
+  Immunization:
+    author: [performer.actor]
+    recorded: [recorded, occurrenceDateTime]
+    batch_by_encounter: false
+  MedicationRequest:
+    author: [requester, recorder]
+    recorded: [authoredOn]
+    batch_by_encounter: true
+  Observation:
+    author: [performer]
+    recorded: [issued, effectiveDateTime]
+    batch_by_encounter: true
+  Procedure:
+    author: [recorder, performer.actor]
+    recorded: [performedDateTime, performedPeriod.start]
+    batch_by_encounter: true
+  ServiceRequest:
+    author: [requester]
+    recorded: [authoredOn]
+    batch_by_encounter: true
+
+organization_authored: [Patient, Coverage, RelatedPerson]

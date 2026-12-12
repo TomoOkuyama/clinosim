@@ -126,6 +126,7 @@ from clinosim.modules.output.fhir_r4.procedures.nursing import _bb_nursing_obser
 from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen_therapy
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
 from clinosim.modules.output.fhir_r4.procedures.surgical_specimens import _bb_procedure_specimens
+from clinosim.modules.output.fhir_r4.provenance import build_provenance_resources
 
 # FHIR R4 `Resource.id` type: `[A-Za-z0-9\-\.]{1,64}`. iris4h-ai P0 finding
 # (2026-07-17): 812,606 ids across the export violated this spec — `_` in id
@@ -1009,6 +1010,22 @@ def _build_bundle(
             snapshot_drop_counter["__scrubbed_refs__"] = (
                 snapshot_drop_counter.get("__scrubbed_refs__", 0) + _snap_scrubbed
             )
+
+    # Issue #4828: US Core Provenance (author, author role, author time, author
+    # organization) for the resources that survived the gates above, so it never
+    # names a dropped resource. Pure derivation from the entries; no RNG.
+    if country_profile(country).uses("us_core"):
+        from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
+
+        first_contact = ctx.first_seen.get("") or record_first_start(record) or None
+        for provenance in build_provenance_resources(
+            entries,
+            country=country,
+            roster_map=roster_map,
+            snapshot_date=ctx.snapshot_date,
+            first_contact=first_contact,
+        ):
+            entries.append(entry(provenance))
 
     return {
         "resourceType": "Bundle",

@@ -1,0 +1,10 @@
+# HL7 FHIR provenance-participant-type — Provenance.agent.type. English displays
+# verified on tx.fhir.org $lookup (THO, version 2.0.0, read 2026-12-12).
+metadata:
+  kind: code-system
+  name: HL7 FHIR Provenance Participant Type
+  uri: http://terminology.hl7.org/CodeSystem/provenance-participant-type
+  source: "HL7 Terminology (THO)"
+codes:
+  author: {en: "Author", ja: "作成者"}
+  transmitter: {en: "Transmitter", ja: "送信者"}
