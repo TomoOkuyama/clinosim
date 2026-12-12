@@ -1,5 +1,24 @@
-# Rehabilitation Outpatient — Outpatient visit protocol
-# Physical/occupational therapy session.
+# What it is: One kind of outpatient visit: a physical or occupational therapy session. After discharge
+#   a patient attends a short course of two sessions a week.
+# Affects: The outpatient visits generated for this condition: their diagnosis, triage or visit length,
+#   tests, treatment, discharge prescriptions and the English / Japanese note text, and which patients
+#   are offered the visit and when.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the simulator's scheduling code reaches the visit, and the loader validates the file.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: days / years for the intervals of the visit schedule (named in each key); fractions for
+#   chances; mg, mL and similar units in drug names; every other probability and share is a fraction
+#   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the schedule is a modelling
+#   convention; the course itself is described in simulator/reference_data/post_discharge_rehab.yaml.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Rehabilitation
+#   = therapy to restore movement and daily-living skills. Z51.89 = ICD-10-CM other specified aftercare.
+#   Physical therapy (PT) = exercise and movement training. Occupational therapy (OT) = training for
+#   daily tasks. recurring_schedule = the weekly calendar of a course. Triage level = urgency class 1
+#   (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -59,7 +78,7 @@ narrative:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   visit_duration_minutes:
     mean: 60

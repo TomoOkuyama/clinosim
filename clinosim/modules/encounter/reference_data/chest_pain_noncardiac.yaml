@@ -1,5 +1,27 @@
-# Non-cardiac Chest Pain — ED visit protocol
-# Rule-out ACS. Serial troponins, ECG, then discharge if negative.
+# What it is: One kind of emergency-department (ED) visit: an adult with chest pain whose work-up
+#   (repeated blood tests for heart damage and a heart tracing) turns out normal, so the pain is judged
+#   not to come from the heart.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the triage level cites ESI v4
+#   at the comment on it.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Non-cardiac
+#   chest pain = ICD-10 R07.89, other chest pain. ACS = acute coronary syndrome (heart attack or
+#   unstable angina). Troponin = a blood marker of heart-muscle damage; repeated ('serial') samples show
+#   a rise. ECG = heart tracing. Stress test = heart test under exercise. ESI = Emergency Severity
+#   Index, a 1-5 triage scale. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by
+#   mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -14,12 +36,10 @@ chief_complaint:
 encounter_type: emergency
 department: emergency_medicine
 disposition: discharge_home
-# Issue #1760: adult-pattern cardiac workup. Rule-out ACS is not
-# clinically indicated for patients under 18 (pediatric ACS prevalence
-# is near zero), so the sampler at `simulator/engine.py` filters this
-# condition out when `person.age < min_age`. The gate is RNG-neutral:
-# the condition remains in the probability list with weight 0 for
-# minors, so the length-N `slot_rng.choice` stays stable.
+# Adult-style cardiac work-up. Ruling out a heart attack is not indicated for patients under 18
+# (a child almost never has one), so the visit is not drawn for a patient younger than min_age. The
+# visit stays in the list of conditions with weight 0 for minors, so that the draw for everyone else
+# is unchanged (Issue #1760).
 min_age: 18
 
 severity_distribution:
@@ -103,7 +123,7 @@ narrative:
     high_risk_orders:
     - Aspirin 325mg
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   scenarios:
     quick_ruleout:

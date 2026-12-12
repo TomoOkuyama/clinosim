@@ -1,5 +1,25 @@
-# Minor Traffic Accident — ED visit protocol
-# MVC with no LOC, soft tissue injuries. Imaging to rule out fracture/hemorrhage.
+# What it is: One kind of emergency-department (ED) visit: a minor motor-vehicle collision with bruising
+#   and soft-tissue injury, no loss of consciousness. The visit uses imaging to rule out a fracture or
+#   bleeding.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: V89.2XXA =
+#   ICD-10-CM person injured in a traffic accident, initial encounter. MVC = motor-vehicle collision.
+#   LOC = loss of consciousness. Soft-tissue injury = bruise, strain or sprain. Cervical collar = a neck
+#   brace. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein /
+#   into a muscle.
 
 metadata:
   kind: protocol
@@ -92,6 +112,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.9

@@ -9,6 +9,11 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Term | Meaning |
 |---|---|
 | ED / ER | Emergency department / emergency room: where people arrive with urgent problems and are treated without an appointment. |
+| LOC | Loss of consciousness: a person is briefly or longer not responsive (fainting, head injury). |
+| MVC | Motor-vehicle collision (a road traffic accident). |
+| MOUD | Medication for opioid use disorder: drugs such as buprenorphine that treat opioid dependence. |
+| USPSTF | US Preventive Services Task Force: the body that issues US screening recommendations. |
+| Kt/V | A dialysis dose: how much a dialysis session cleans the blood relative to the patient's body water; higher means more cleaning. |
 | ICU | Intensive care unit: ward for the sickest patients, with constant monitoring. |
 | Inpatient / outpatient | An inpatient is admitted and stays overnight or longer; an outpatient visits and goes home the same day. |
 | Admission / discharge | Admission is the start of a hospital stay; discharge is the end, when the patient leaves. |
@@ -37,6 +42,8 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | BMI | Body mass index: weight in kg divided by height in metres squared. |
 | GCS / JCS / AVPU | Scales for how awake a patient is: Glasgow Coma Scale (3 to 15, higher is better), Japan Coma Scale (0 to 300, higher is worse), and AVPU (Alert, Voice, Pain, Unresponsive). |
 | ECG | Electrocardiogram: recording of the heart's electrical activity. |
+| ESR | Erythrocyte sedimentation rate: a blood test of general inflammation (how fast red cells settle in a tube). |
+| BI-RADS | Breast Imaging Reporting and Data System: a 0-6 scale for reporting mammograms; 0 means a recall for more imaging. |
 | Reference range | The range of a lab result found in healthy people; results outside it are flagged high or low. |
 | CBC / WBC / Hb | Complete blood count; white blood cell count (infection and inflammation); haemoglobin (oxygen-carrying protein, low in anaemia). |
 | CRP | C-reactive protein: a blood marker that rises with inflammation or infection. |
@@ -56,6 +63,7 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Troponin | A protein released when heart muscle is damaged; the key heart-attack blood test. |
 | Culture / S / I / R | A lab test that grows bacteria from a sample; the result for each antibiotic is S (susceptible, the drug works), I (intermediate) or R (resistant). |
 | Imaging: X-ray / CT / MRI / CXR | Radiograph; computed tomography (cross-section scan); magnetic resonance imaging; chest X-ray. |
+| ENT | Ear, nose and throat (specialty). |
 
 ## Conditions
 

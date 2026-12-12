@@ -1,5 +1,26 @@
-# Viral Gastroenteritis — ED visit protocol
-# Most common ED visit condition. Usually discharged after IV fluid + antiemetics.
+# What it is: One kind of emergency-department (ED) visit: viral stomach flu, with vomiting and
+#   diarrhea. This is the most common ED condition in the simulator; most patients are given intravenous
+#   fluids and an anti-nausea drug and discharged.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Viral
+#   gastroenteritis = ICD-10 A08.4 (stomach and bowel infection by a virus). Dehydration = loss of body
+#   water. BUN = blood urea nitrogen, a kidney marker that rises in dehydration. Anion gap (AG) = a
+#   blood-chemistry value; stool loss of bicarbonate causes a non-AG acidosis. Antiemetic = anti-nausea
+#   drug. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein /
+#   into a muscle.
 
 metadata:
   kind: protocol
@@ -25,7 +46,7 @@ ed_stay_hours:
   moderate: {mean: 4, sd: 1}
   severe: {mean: 6, sd: 1.5}
 
-# Acute physiological signature (AD-57): dehydration (volume↓ → BUN↑, BP↓/HR↑) with mild
+# Acute physiological signature (how the condition shifts the patient's true body state, from which the generated labs and vital signs follow): dehydration (volume↓ → BUN↑, BP↓/HR↑) with mild
 # viral inflammation; severe volume loss tips into mild metabolic acidosis.
 initial_state_impact:
   # AG axis: HCO3 stool loss → non-AG hyperchloremic acidosis (textbook
@@ -92,6 +113,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.0

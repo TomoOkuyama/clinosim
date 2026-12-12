@@ -1,5 +1,27 @@
-# Mild Asthma Attack — ED visit protocol
-# Bronchospasm management. Nebulized bronchodilator and steroid.
+# What it is: One kind of emergency-department (ED) visit: a mild asthma attack, treated with inhaled
+#   bronchodilator (nebulizer) and a steroid tablet. Only people with an asthma diagnosis are drawn for
+#   it.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the share of ED visits cites
+#   CDC NHAMCS as named at the comment on probability.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Asthma = a
+#   lung condition with episodes of airway narrowing. Bronchospasm = tightening of the airway muscle.
+#   Nebulizer = a device that turns liquid drug into a breathable mist. Corticosteroid =
+#   anti-inflammatory steroid; prednisolone (Japan) and prednisone (US) are the same kind. Tachypnea =
+#   fast breathing. pCO2 = carbon dioxide pressure in blood. Triage level = urgency class 1 (most
+#   urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -25,7 +47,7 @@ ed_stay_hours:
   moderate: {mean: 3, sd: 1}
   severe: {mean: 5, sd: 1.5}
 
-# Acute physiological signature (AD-57): a mild attack drives tachypnea → respiratory
+# Acute physiological signature (how the condition shifts the patient's true body state, from which the generated labs and vital signs follow): a mild attack drives tachypnea → respiratory
 # alkalosis (low pCO2, high pH). The respiratory axis routes the disturbance to pCO2.
 acid_base_type: respiratory
 initial_state_impact:
@@ -41,11 +63,10 @@ workup:
 treatment:
   - {name: "Nebulized salbutamol 2.5mg", probability: 0.95, route: "INH", intent: "bronchodilation"}
   - {name: "Ipratropium bromide 0.5mg nebulized", probability: 0.4, route: "INH", intent: "bronchodilation"}
-  # Issue #1323: locale-aware corticosteroid emit. JP uses Prednisolone,
-  # US uses Prednisone (the prodrug) — sim previously emitted the JP name
-  # on both locales, and downstream chronic/discharge paths emitted the
-  # US-form separately, producing duplicate-steroid MedicationAdministration
-  # pairs on US asthma outpatient encounters.
+  # The corticosteroid differs by country: Japan uses prednisolone, the US uses prednisone (the
+  # prodrug, which the body converts to prednisolone). One name is written per country so that a US
+  # visit does not record the Japanese drug next to the US one, which had produced two steroid
+  # administrations for one visit (Issue #1323).
   - name: "Prednisolone 40mg"
     locale_name:
       jp: "Prednisolone 40mg"
@@ -104,6 +125,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.55

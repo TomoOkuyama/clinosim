@@ -1,5 +1,28 @@
-# Minor Burn — ED visit protocol
-# Partial thickness burn management. Wound care and pain control.
+# What it is: One kind of emergency-department (ED) visit: a partial-thickness (second-degree) burn of
+#   the hand or forearm, treated with wound care and pain control. Each visit draws the burned site and
+#   side, and the diagnosis code and note follow it.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the hand share cites Lee A et
+#   al., Burns 2022 (NEISS 2000-2018); the other weights are estimates of this simulator, as stated at
+#   the comment.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file:
+#   Partial-thickness burn = second-degree burn, a blistering burn of the upper skin layers. ICD-10-CM
+#   T23.2 / T22.2 = burn of second degree of the hand / forearm; the 7th character A means initial
+#   encounter. diagnosis_variants = weighted list of diagnoses; codes holds one code per country (us,
+#   jp). MHLW ICD-10 2013 = the Japanese standard disease-name table. Triage level = urgency class 1
+#   (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -10,7 +33,7 @@ condition_id: minor_burn
 # Issue #3279: coded by site, side and depth, consistent with the chief
 # complaint (a partial-thickness = second-degree burn of the hand or arm),
 # never T30.0 (unspecified body region, unspecified degree). Each visit draws
-# one variant from a SHA of its encounter id; ``codes`` holds the code in each
+# one variant, chosen deterministically from its encounter id (the same visit always gets the same one); ``codes`` holds the code in each
 # country's diagnosis system (us: ICD-10-CM FY2027, initial encounter "A";
 # jp: MHLW ICD-10 2013 基本分類表).
 # Weights: the hand is the most commonly burned region in US ED burn visits
@@ -40,7 +63,7 @@ ed_stay_hours:
   moderate: {mean: 2.5, sd: 1}
   severe: {mean: 4, sd: 1.5}
 
-# Acute physiological signature (AD-57): a small superficial burn is local; larger/deeper
+# Acute physiological signature (how the condition shifts the patient's true body state, from which the generated labs and vital signs follow): a small superficial burn is local; larger/deeper
 # burns drive an inflammatory response and (severe) early fluid shift.
 initial_state_impact:
   mild: {pain_level: 0.35}
@@ -112,6 +135,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.4

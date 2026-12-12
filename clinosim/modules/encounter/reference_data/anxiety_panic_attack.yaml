@@ -1,5 +1,25 @@
-# Anxiety / Panic Attack — ED visit protocol
-# Often presents mimicking cardiac or respiratory emergency.
+# What it is: One kind of emergency-department (ED) visit: a panic attack, in which fear and
+#   over-breathing mimic a heart or lung emergency. The visit rules those out, calms the patient and
+#   sends them home.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Panic disorder
+#   = ICD-10 F41.0, repeated sudden attacks of intense fear. Hyperventilation = fast deep breathing.
+#   Respiratory alkalosis = blood that is too alkaline because too much carbon dioxide is breathed out
+#   (low pCO2, high pH). Lorazepam = a sedative of the benzodiazepine class that eases anxiety. Triage
+#   level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -14,11 +34,11 @@ chief_complaint:
 encounter_type: emergency
 department: emergency_medicine
 disposition: discharge_home
-# Issue #1760: adult panic phenomenology. Pediatric chest-tightness /
-# anxiety presentations route to a different diagnostic pathway
-# (growing pains, foreign body, viral myocarditis workup, …) and
-# F41.0 Panic disorder is clinically rare in children. Age-gated at
-# the sampler per the same RNG-neutral pattern as chest_pain_noncardiac.
+# Adult panic attack only. A child with chest tightness or anxiety follows a different diagnostic
+# pathway (growing pains, a swallowed object, a work-up for viral heart-muscle inflammation) and panic
+# disorder (F41.0) is rare in children, so the visit is not drawn for patients under min_age. The
+# visit stays in the list of conditions with weight 0 for them, so that the draw for everyone else is
+# unchanged (Issue #1760).
 min_age: 15
 
 severity_distribution:
@@ -31,7 +51,7 @@ ed_stay_hours:
   moderate: {mean: 3, sd: 1}
   severe: {mean: 5, sd: 1.5}
 
-# Acute physiological signature (AD-57): hyperventilation → respiratory alkalosis
+# Acute physiological signature (how the condition shifts the patient's true body state, from which the generated labs and vital signs follow): hyperventilation → respiratory alkalosis
 # (low pCO2, high pH) — the classic panic-attack blood gas. No inflammation.
 acid_base_type: respiratory
 initial_state_impact:
@@ -100,6 +120,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.5

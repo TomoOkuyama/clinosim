@@ -1,5 +1,28 @@
-# COPD exacerbation (treated and released) — ED visit protocol
-# Moderate exacerbation managed in the ED: short-acting bronchodilators,
+# What it is: One kind of emergency-department (ED) visit: a worsening of chronic obstructive pulmonary
+#   disease (COPD) that is treated in the ED and the patient then goes home. Only people with a COPD
+#   diagnosis are drawn for it; severe flare-ups that need admission follow a separate disease pathway.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; years of age
+#   for min_age; 0 (none) to 1 (worst) for pain_level; mg, mL and similar units in drug names; every
+#   other probability and share is a fraction between 0 and 1; the top-level probability is a relative
+#   weight among visits, not a percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the treatment cites GOLD 2024
+#   and the visit share cites NHAMCS 2005-2018, as named at the comments.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: COPD = a
+#   long-term lung disease that narrows the airways. Exacerbation = a flare-up. J44.1 = ICD-10-CM COPD
+#   with acute exacerbation. Bronchodilator = drug that opens the airways. Systemic corticosteroid =
+#   steroid taken by mouth or vein. Hypoxemia = low blood oxygen. Respiratory acidosis = blood too acid
+#   because carbon dioxide is retained. GOLD = the international COPD guideline. Triage level = urgency
+#   class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
+
 # systemic corticosteroid, antibiotic when sputum is purulent (GOLD 2024).
 # Severe exacerbations are admitted through the disease-level
 # copd_exacerbation pathway, not here.
@@ -107,6 +130,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.5

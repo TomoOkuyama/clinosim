@@ -1,5 +1,27 @@
-# Pre-operative Assessment — Outpatient visit protocol
-# Scheduled pre-surgical evaluation including labs, imaging, and anesthesia review.
+# What it is: One kind of outpatient visit: the check-up before planned surgery, with a history and
+#   physical examination, blood tests, imaging and review by the anaesthetist. Every planned (elective)
+#   admission is preceded by one such visit.
+# Affects: The outpatient visits generated for this condition: their diagnosis, triage or visit length,
+#   tests, treatment, discharge prescriptions and the English / Japanese note text, and which patients
+#   are offered the visit and when.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the simulator's scheduling code reaches the visit, and the loader validates the file.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days / years for the
+#   intervals of the visit schedule (named in each key); fractions for chances; mg, mL and similar units
+#   in drug names; every other probability and share is a fraction between 0 and 1.
+# Source: modelling choice of this simulator (metadata.source: clinosim); 42 CFR 482.22(c)(5)(i) and a
+#   UCSF Health patient page, as named at the comment; the spread and the attendance are modelling
+#   conventions.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Pre-operative
+#   = before surgery. Z01.818 = ICD-10-CM encounter for other preprocedural examination. Elective
+#   admission = a planned, non-urgent hospital stay. Anesthesia review = assessment of the patient's
+#   fitness for anaesthesia. preadmission_schedule = the rule that places the visit before an elective
+#   admission (window in days, chance of attending). Triage level = urgency class 1 (most urgent) to 5.
+#   PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -90,6 +112,6 @@ narrative:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 1.0

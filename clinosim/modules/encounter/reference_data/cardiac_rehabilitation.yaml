@@ -1,5 +1,27 @@
-# Cardiac Rehabilitation — Outpatient visit protocol
-# Supervised exercise and education session for post-MI or post-cardiac surgery patients.
+# What it is: One kind of outpatient visit: a supervised exercise and education session for a patient
+#   recovering from a heart attack or heart surgery. A patient attends a course of sessions, three a
+#   week.
+# Affects: The outpatient visits generated for this condition: their diagnosis, triage or visit length,
+#   tests, treatment, discharge prescriptions and the English / Japanese note text, and which patients
+#   are offered the visit and when.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the simulator's scheduling code reaches the visit, and the loader validates the file.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); days / years for the
+#   intervals of the visit schedule (named in each key); fractions for chances; mg, mL and similar units
+#   in drug names; every other probability and share is a fraction between 0 and 1.
+# Source: modelling choice of this simulator (metadata.source: clinosim); the sessions per week cite
+#   Ritchey et al., Circ Cardiovasc Qual Outcomes 2020 and the Japanese fee schedule, as quoted at the
+#   schedule comment.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Cardiac
+#   rehabilitation (CR) = supervised exercise and education after a heart event. MI = myocardial
+#   infarction (heart attack). Z51.89 = ICD-10-CM other specified aftercare. HR / BP = heart rate /
+#   blood pressure. recurring_schedule = the weekly calendar of a course (weekday patterns, sessions per
+#   week). Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein /
+#   into a muscle.
 
 metadata:
   kind: protocol
@@ -75,6 +97,6 @@ narrative:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.4

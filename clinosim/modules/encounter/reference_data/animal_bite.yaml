@@ -1,5 +1,23 @@
-# Animal Bite — ED visit protocol
-# Wound management, infection prevention, tetanus assessment.
+# What it is: One kind of emergency-department (ED) visit: a patient bitten by an animal. The visit
+#   cleans the wound, prevents infection and checks whether a tetanus shot is needed.
+# Affects: The ED visits generated for this condition: their diagnosis, triage or visit length, tests,
+#   treatment, discharge prescriptions and the English / Japanese note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep the severities mild / moderate / severe;
+#   the shares in severity_distribution must sum to 1. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the ED or clinic: mean and sd); hours for narrative onset
+#   (how long before the visit the symptoms began); days for prescription duration_days; 0 (none) to 1
+#   (worst) for pain_level; mg, mL and similar units in drug names; every other probability and share is
+#   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
+#   percentage.
+# Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Animal bite =
+#   ICD-10 W54.0XXA (bitten by a dog, initial encounter). Tetanus = a serious bacterial illness entered
+#   through wounds; a booster vaccine prevents it. Puncture wound = a deep narrow wound. Triage level =
+#   urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
 metadata:
   kind: protocol
@@ -25,7 +43,7 @@ ed_stay_hours:
   moderate: {mean: 2.5, sd: 1}
   severe: {mean: 4, sd: 1.5}
 
-# Acute physiological signature (AD-57): a fresh bite is a local wound (no systemic
+# Acute physiological signature (how the condition shifts the patient's true body state, from which the generated labs and vital signs follow): a fresh bite is a local wound (no systemic
 # response); deeper/infected presentations add modest inflammation.
 initial_state_impact:
   mild: {pain_level: 0.3}
@@ -92,6 +110,6 @@ narrative:
     - '3'
     - '4'
 
-# Authored but not yet modelled (configuration spec: planned); no code reads it.
+# Ideas written down but not yet modelled: nothing reads this block (see "planned" in the README).
 planned:
   sex_ratio_female: 0.45
