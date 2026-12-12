@@ -2826,16 +2826,21 @@ the baseline itself reproducible.</p>
 <tbody>
 <tr>
 <td><code>sepsis</code></td>
-<td><code>condition_event.disease_id == "sepsis"</code> OR admission dx exactly in <code>sepsis.yaml</code> <code>icd_codes</code> (A40.0, A41.01/.02/.51/.52/.9, R65.20/.21)</td>
+<td><code>"sepsis"</code> in <code>condition_event.ground_truth_diseases</code> OR admission dx exactly in <code>sepsis.yaml</code> <code>icd_codes</code> (A40.0, A41.01/.02/.51/.52/.9, R65.20/.21)</td>
 <td>Peak Lactate over the encounter record (mmol/L)</td>
 </tr>
 <tr>
 <td><code>aki</code></td>
-<td><code>condition_event.disease_id == "acute_kidney_injury"</code> OR admission dx exactly in <code>acute_kidney_injury.yaml</code> <code>icd_codes</code> (N17.0/.1/.2/.8/.9)</td>
+<td><code>"acute_kidney_injury"</code> in <code>condition_event.ground_truth_diseases</code> OR admission dx exactly in <code>acute_kidney_injury.yaml</code> <code>icd_codes</code> (N17.0/.1/.2/.8/.9)</td>
 <td>Peak SCr − baseline SCr (mg/dL)</td>
 </tr>
 </tbody>
 </table>
+<p>The label is the generator's own ground truth (the diseases it generated for
+the encounter, plus the admission diagnosis code as a fallback), not an
+independent clinical adjudication. A model that is given the diagnosis codes
+or the clinical notes as input sees the label source and is therefore
+evaluated circularly; benchmark such models on inputs that exclude them.</p>
 <h2 id="baselines-shipped">Baselines shipped<a class="headerlink" href="#baselines-shipped" title="Permanent link">&para;</a></h2>
 <p>Each task ships with two reference baselines:</p>
 <ul>

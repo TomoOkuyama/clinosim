@@ -2826,16 +2826,17 @@
 <tbody>
 <tr>
 <td><code>sepsis</code></td>
-<td><code>condition_event.disease_id == "sepsis"</code> または入院時診断が <code>sepsis.yaml</code> の <code>icd_codes</code> に完全一致 (A40.0、A41.01/.02/.51/.52/.9、R65.20/.21)</td>
+<td><code>condition_event.ground_truth_diseases</code> に <code>"sepsis"</code> を含む、または入院時診断が <code>sepsis.yaml</code> の <code>icd_codes</code> に完全一致 (A40.0、A41.01/.02/.51/.52/.9、R65.20/.21)</td>
 <td>encounter 記録中の Lactate 最大値 (mmol/L)</td>
 </tr>
 <tr>
 <td><code>aki</code></td>
-<td><code>condition_event.disease_id == "acute_kidney_injury"</code> または入院時診断が <code>acute_kidney_injury.yaml</code> の <code>icd_codes</code> に完全一致 (N17.0/.1/.2/.8/.9)</td>
+<td><code>condition_event.ground_truth_diseases</code> に <code>"acute_kidney_injury"</code> を含む、または入院時診断が <code>acute_kidney_injury.yaml</code> の <code>icd_codes</code> に完全一致 (N17.0/.1/.2/.8/.9)</td>
 <td>peak SCr − baseline SCr (mg/dL)</td>
 </tr>
 </tbody>
 </table>
+<p>ラベルは生成器自身の正解 (その encounter に対して生成した疾患と、フォールバックとしての入院時診断コード) であり、独立した臨床判定ではない。診断コードや臨床ノートを入力として与えたモデルはラベルの出所を見ているため循環評価になる。そのようなモデルはこれらを除いた入力で評価すること。</p>
 <h2 id="同梱ベースライン">同梱ベースライン<a class="headerlink" href="#同梱ベースライン" title="Permanent link">&para;</a></h2>
 <p>各タスクは 2 つの参照ベースラインを同梱:</p>
 <ul>
