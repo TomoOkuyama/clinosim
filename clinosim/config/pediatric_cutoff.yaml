@@ -1,3 +1,21 @@
+# What it is: The one age at which this simulator stops treating a patient as a child. A patient younger
+#   than this many completed years is a child; from this age on the patient is an adult.
+# Affects: Everything that differs between children and adults in the generated records: lab reference
+#   ranges, drug doses by weight, growth measurements, vaccine and well-child visits, and which
+#   adult-only conditions can be generated.
+# Read by: clinosim/age_bands.py (pediatric_upper_age_years, pediatric_upper_age_months).
+# How to edit: Text edit only. Change the number and nothing else; the child growth tables
+#   (clinosim/modules/population/reference_data/anthropometric_reference.yaml) must cover every age below
+#   it, and the loader refuses to start if they do not. The legal age of adulthood (20 in Japan) is a
+#   separate setting and is not read from here.
+# Units: years of age (completed years).
+# Source: modelling choice of this simulator (18 is the usual paediatric upper bound in clinical practice).
+# Terms: Paediatric = relating to children. Reference range = the normal range of a lab test for an age
+#   group. Growth chart = height/weight percentiles by age. SpO2 = blood oxygen saturation (percent).
+#   VTE = venous thromboembolism (a blood clot in a vein). OSA = obstructive sleep apnoea. BMI = body
+#   mass index (weight / height squared). More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 metadata:
   kind: reference
   name: pediatric_cutoff

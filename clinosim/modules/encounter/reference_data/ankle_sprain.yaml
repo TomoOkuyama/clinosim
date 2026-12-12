@@ -1,3 +1,23 @@
+# What it is: One kind of emergency-department (ED) visit: a patient who twisted an ankle (ankle sprain).
+#   It says how often this visit happens, how severe it is, which tests and treatments are given, how
+#   long the patient stays, and the wording of the generated doctor's note.
+# Affects: The ED visits generated for ankle sprains: their diagnosis, triage, X-ray, treatment, discharge
+#   prescriptions, length of stay and the English / Japanese ED note text.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_protocol);
+#   the ED slot of the simulator draws visits from it.
+# How to edit: Text edit only. Every key must be one the model declares (a misspelt key stops loading).
+#   Fields are explained in clinosim/modules/encounter/reference_data/README.md. Keep the severities
+#   mild / moderate / severe; probabilities per severity must sum to 1.
+# Units: hours for ed_stay_hours and narrative onset; days for prescription duration_days; years of age
+#   for min_age; mg in drug names; other probabilities are fractions between 0 and 1.
+# Source: modelling choice of this simulator; the X-ray fracture rate cites Schiper et al., Acta Ortop Bras
+#   2023 (see the comment at the imaging line).
+# Terms: ED = emergency department. X-ray = radiograph. RICE = Rest, Ice, Compression, Elevation (first aid).
+#   PO = by mouth. tid = three times a day. PRN = only when needed. ROM = range of motion. Ottawa ankle
+#   rules = a decision rule for when to X-ray an ankle. ICD-10 S93.40 = the diagnosis code for an ankle
+#   sprain. Triage level = urgency class 1 (most urgent) to 5. More: docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # Ankle Sprain — ED visit protocol
 # Common injury. X-ray to rule out fracture, RICE, discharge.
 
@@ -7,33 +27,33 @@ metadata:
   source: clinosim
 
 condition_id: ankle_sprain
-icd10_code: "S93.40"
+icd10_code: "S93.40"  # ICD-10 diagnosis code of the visit (S93.40 = sprain of an unspecified ankle ligament)
 chief_complaint:
   en: "Ankle injury after fall, pain, swelling"
   ja: "足関節捻挫（転倒後）"
-encounter_type: emergency
-min_age: 5  # Issue #2174: presentation not drawn for younger children
-department: emergency_medicine
-disposition: discharge_home
+encounter_type: emergency  # kind of visit: emergency = ED visit
+min_age: 5  # years: youngest patient this visit is drawn for (not drawn for younger children)
+department: emergency_medicine  # department that owns the visit
+disposition: discharge_home  # where the patient goes after the visit: discharge_home = back home
 
-severity_distribution:
+severity_distribution:  # share of visits per severity; the three values sum to 1
   mild: 0.50    # Grade I, no imaging needed
   moderate: 0.40 # Grade II, X-ray, short splint
   severe: 0.10   # Grade III, X-ray, posterior splint, orthopedic follow-up
 
-ed_stay_hours:
+ed_stay_hours:  # hours in the ED per severity: mean and sd (standard deviation) of a bell-shaped draw
   mild: {mean: 1.5, sd: 0.5}
   moderate: {mean: 2.5, sd: 0.8}
   severe: {mean: 3.5, sd: 1}
 
-initial_state_impact:
+initial_state_impact:  # starting body state at arrival, per severity; pain_level runs from 0 (none) to 1 (worst)
   mild: {pain_level: 0.4}
   moderate: {pain_level: 0.55}
   severe: {pain_level: 0.65}
 
-workup:
+workup:  # tests ordered at the visit
   vitals: true
-  labs: []  # no labs for isolated ankle sprain
+  labs: []  # lab tests ordered: none for isolated ankle sprain
   imaging:
     # Ottawa ankle rules. Issue #3294: 17 of 156 radiographed adults with an
     # acute ankle sprain had a fracture (10.9%; Schiper et al., Acta Ortop
@@ -41,7 +61,7 @@ workup:
     # groups pooled from the reported counts, a small single-centre study).
     - {test: "Ankle_Xray", probability: 0.7, abnormal_rate_by_severity: {any: 0.109}}
 
-treatment:
+treatment:  # treatments given in the ED; probability = chance each is given; route: topical = on the skin, PO = by mouth
   - {name: "Ice pack application", probability: 0.9, route: "topical"}
   - {name: "Elastic bandage wrap", probability: 0.8, route: "topical"}
   - {name: "Posterior splint", probability: 0.15, route: "topical", intent: "immobilization for severe"}
@@ -54,16 +74,16 @@ discharge_instructions:
   - {en: "Return if unable to bear weight or significant swelling increase", ja: "荷重不能、腫脹の著明な増強があれば再受診"}
 follow_up: {en: "orthopedics in 1 week if not improving", ja: "改善がなければ1週間後に整形外科を受診"}
 
-discharge_prescriptions:
+discharge_prescriptions:  # medicines prescribed on discharge; frequency tid = three times a day; duration_days = days supplied
   - {drug: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, route: "PO", frequency: "tid", duration_days: 7, probability: 0.7}
   - {drug: "Acetaminophen 500mg", route: "PO", frequency: "tid PRN", duration_days: 7, probability: 0.5}
 
-probability: 0.10  # relative frequency among ED visits
-age_distribution: all
-seasonal: {1: 1.1, 2: 1.0, 3: 0.9, 4: 1.0, 5: 1.1, 6: 1.2, 7: 1.2, 8: 1.1, 9: 1.1, 10: 1.0, 11: 1.0, 12: 1.1}
+probability: 0.10  # relative weight of this condition among ED visits (not a percentage)
+age_distribution: all  # who presents: all = every age at or above min_age
+seasonal: {1: 1.1, 2: 1.0, 3: 0.9, 4: 1.0, 5: 1.1, 6: 1.2, 7: 1.2, 8: 1.1, 9: 1.1, 10: 1.0, 11: 1.0, 12: 1.1}  # month number -> multiplier of the draw weight (1.0 = average month)
 
-narrative:
-  onset: {unit: hours, range: [1, 12]}
+narrative:  # generated note wording; {name} placeholders are filled from the variants below
+  onset: {unit: hours, range: [1, 12]}  # symptoms began 1 to 12 hours before the visit
   ed_note_template:
     chief_complaint:
       en: Ankle sprain (after fall)
@@ -104,7 +124,7 @@ narrative:
       en: "{disposition_display_en}"
       ja: "{disposition_display_ja}"
   ed_triage_template:
-    common_triage_levels:
+    common_triage_levels:  # triage urgency levels (1 = resuscitation ... 5 = non-urgent) this visit usually gets
     - '4'
     - '5'
 

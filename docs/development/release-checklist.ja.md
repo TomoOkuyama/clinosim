@@ -13,6 +13,7 @@
 - [ ] 前回タグ以降に変更した英語ページの `.ja.md` 版も更新されている (逆も同様、`git diff --stat vPREV..HEAD -- '*.md'`)。
 - [ ] `README.md` と `docs/` に書かれた件数・既定値 (疾患数、リソース種別、CLI の既定値) がコードと一致する。
 - [ ] 前回タグ以降に設定ファイルへ追加した利用者に見える文字列 (保留理由や文書ラベルなど) に日本語と英語の両方がある。キーや他言語に落ちていない。
+- [ ] `python scripts/check_comments.py` が通る。全 YAML データファイルに平易なヘッダがあり、全 Python モジュールと公開関数に docstring があり、2 つの許可リスト (`tests/unit/repo/yaml_header_allowlist.txt`, `tests/unit/repo/python_docstring_allowlist.txt`) が空である。コマンドは適合・不適合の件数を出力する。前回タグ以降に変更したファイル (`git diff --name-only vPREV..HEAD -- '*.yaml' '*.py'`) のヘッダと docstring を、レビュアーが平易さと正確さの観点で読む ([ポリシー §4.1](../design-guides/documentation-and-code-quality-policy.ja.md))。
 - [ ] ローカルで `mkdocs build --strict` が通る (`docs.yml` workflow も同じコマンドを実行する)。
 
 ## 2. 生成速度が劣化していない

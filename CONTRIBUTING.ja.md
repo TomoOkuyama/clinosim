@@ -221,6 +221,7 @@ block します。
 - 全 scalar 定数 / threshold / magic number は名前付与 + docstring
   (purpose / unit / source) 付与し、ポリシーに従った適切な場所に
   配置。
+- YAML ファイルには 7 行の平易なヘッダを、Python モジュールには平易な第 1 段落の docstring を置きます。規則はポリシー §4.1 にあり、`python scripts/check_comments.py --ratchet` で確認できます。
 - CI が dead-code baseline (`ruff` F401 / F841) と DCO signoff を
   強制。
 - 仕様書の表・共有ヘルパーカタログ・README の追記専用の節への新しい行は、共有の表を編集せず、[`docs/design-guides/pending-rows/`](docs/design-guides/pending-rows/README.ja.md) に断片ファイルとして追加する。断片は定期的な統合で表へ移す。

@@ -243,6 +243,7 @@ The short version:
 - Every scalar constant / threshold / magic number is named, docstring-
   annotated (purpose / unit / source), and located in the right place per
   the policy.
+- YAML files carry a seven-line plain-language header and Python modules a plain first-paragraph docstring; the rules are in policy §4.1 and `python scripts/check_comments.py --ratchet` checks them.
 - CI enforces the dead-code baseline (`ruff` F401 / F841) and DCO signoff.
 - A new row of a specification table, of the shared-helpers catalog or of an append-only README section is added as a fragment file in [`docs/design-guides/pending-rows/`](docs/design-guides/pending-rows/README.md), not by editing the shared table; a periodic consolidation moves the fragments into the tables.
 

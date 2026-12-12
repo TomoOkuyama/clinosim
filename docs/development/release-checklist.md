@@ -13,6 +13,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 - [ ] Every English page changed since the previous tag has its `.ja.md` counterpart updated, and the reverse (`git diff --stat vPREV..HEAD -- '*.md'`).
 - [ ] Counts and defaults stated in `README.md` and `docs/` (diseases, resource types, CLI defaults) match the code.
 - [ ] Every user-visible string added to a configuration file since the previous tag (for example a hold reason or a document label) has its Japanese and English text; nothing falls back to a key or to the other language.
+- [ ] `python scripts/check_comments.py` passes: every YAML data file has the plain-language header and every Python module and public function a docstring, and both allow-lists (`tests/unit/repo/yaml_header_allowlist.txt`, `tests/unit/repo/python_docstring_allowlist.txt`) are empty. The command prints the conforming and non-conforming counts. A reviewer reads the headers and docstrings of the files changed since the previous tag (`git diff --name-only vPREV..HEAD -- '*.yaml' '*.py'`) for plain-language accuracy ([policy §4.1](../design-guides/documentation-and-code-quality-policy.md)).
 - [ ] `mkdocs build --strict` passes locally (the `docs.yml` workflow runs the same command).
 
 ## 2. Generation speed has not regressed

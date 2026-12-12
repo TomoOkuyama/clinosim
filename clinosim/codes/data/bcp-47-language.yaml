@@ -1,3 +1,21 @@
+# What it is: The list of language tags this simulator uses to say which language a patient speaks
+#   (for example "en-US" for American English, "ja-JP" for Japanese in Japan), with the display
+#   text shown for each tag in English and Japanese.
+# Affects: The language shown on every generated patient record (the FHIR Patient.communication.language
+#   element) and the validator-specific spelling of that language name.
+# Read by: clinosim/codes/bcp47.py (bcp47_display) through the code-system loader.
+# How to edit: Text edit only. Add a tag under `codes:` as `<tag>: {en: "...", ja: "..."}`; the English
+#   display must follow the BCP 47 registry spelling (a space before the parenthesis). Do not rename a tag
+#   that a country profile already names.
+# Units: n/a (no numeric values).
+# Source: IETF BCP 47 (https://www.rfc-editor.org/info/bcp47); the Japanese text is a modelling choice
+#   of this simulator.
+# Terms: BCP 47 = the internet standard for language tags (language-REGION). FHIR = the healthcare
+#   data-exchange standard the output follows. CodeSystem = a named list of codes. Validator = a program
+#   that checks FHIR files against a profile. JP Core = the Japanese national FHIR profile family.
+#   Other terms: see docs/reference/glossary.md.
+#
+# History / Notes (kept from earlier maintainers):
 # IETF BCP 47 language tags used for FHIR Patient.communication.language.
 # Authoritative source: IETF BCP 47 (https://www.rfc-editor.org/info/bcp47).
 metadata:
