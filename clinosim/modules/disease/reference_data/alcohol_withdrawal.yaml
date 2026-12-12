@@ -1,8 +1,13 @@
-# Alcohol Withdrawal Syndrome — Reference Data
+# What it is: The rulebook for one hospital admission type, Alcohol Withdrawal Syndrome: how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Tremor, sweating and anxiety after stopping alcohol" (admitting department: internal_medicine).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: HCUP Statistical Brief #249 (2016 NIS: alcohol-related disorders 18.5% of principal mental / substance-use stays, mean LOS 4.9 days), ASAM Clinical Practice Guideline on Alcohol Withdrawal Management (2020). Each block below may name more specific sources.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); CIWA-Ar (a score of withdrawal symptoms), benzodiazepine (a sedative drug class, for example lorazepam), thiamine (vitamin B1).
+#
+# Notes:
 # Admitted through the ED to internal medicine (no psychiatric unit needed).
-# Sources: HCUP Statistical Brief #249 (2016 NIS: alcohol-related disorders
-# 18.5% of principal mental / substance-use stays, mean LOS 4.9 days),
-# ASAM Clinical Practice Guideline on Alcohol Withdrawal Management (2020).
 # Codes verified 2026-10-27: ICD-10-CM F10.239 / F10.230 / F10.231 (NLM
 # Clinical Tables); lorazepam 6470, thiamine 10454, folic acid 4511 (RxNav).
 
@@ -92,7 +97,7 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [1, 4]
     risk_factors:
-      - {condition: "sympathetic_activation > 0.55", multiplier: 3.0}  # Issue #2094
+      - {condition: "sympathetic_activation > 0.55", multiplier: 3.0}  # risk factor: the complication chance is multiplied by 3.0 while this body-state condition holds (Issue #2094)
       - {condition: "severity_severe", multiplier: 3.0}
       - {condition: "age_over_65", multiplier: 1.5}
     state_impact:
@@ -107,7 +112,7 @@ complications:
     probability_per_day: 0.01
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: "sympathetic_activation > 0.5", multiplier: 2.5}  # Issue #2094
+      - {condition: "sympathetic_activation > 0.5", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
       - {condition: "severity_severe", multiplier: 2.5}
     state_impact:
       consciousness_impairment: 0.15

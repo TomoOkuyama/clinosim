@@ -1,3 +1,12 @@
+# What it is: Six built-in typical course shapes (smooth recovery, slow recovery, deterioration and so on), with day-by-day changes of the body states, used when a disease file does not define its own.
+# Affects: The day-by-day vital signs and lab trends of an admission for a disease that has no authored course types, and the baseline chance of each course type.
+# Read by: The clinical-course engine and the disease protocol loader (the check that every course name is known).
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the six archetype names (the engine dispatches on them), keep day keys as whole numbers, and keep the six probabilities summing to 1 (checked at load).
+# Units: Probabilities are fractions from 0 to 1; each trajectory value is a dimensionless change of a body-state variable per day on a scale of about -1 to 1; day keys are days from admission.
+# Source: Modelling choice of this simulator (shapes tuned to the clinical literature by the maintainers; no single published table).
+# Terms: See docs/reference/glossary.md. Used here: archetype (a typical shape of a stay), trajectory (a body-state change by day), state variables (inflammation_level, volume_status, renal_function, perfusion_status and so on, each a number the simulator tracks), additive delta (a change added to the current value).
+#
+# Notes:
 # fallback_archetypes.yaml — course-archetype trajectories + per-archetype
 # probability priors used when a disease YAML does NOT define its own
 # `course_archetypes` block.
@@ -16,7 +25,7 @@
 #     has to pick a baseline for an archetype not present in the
 #     disease's own `probs` dict).
 #
-# Why this is yaml, not Python literal (hardcoded-review Phase A11):
+# Why this is yaml, not Python literal (the move of these tables from Python code to YAML):
 # the six archetypes are the authoritative trajectory shapes clinosim
 # simulates, with per-day deltas tuned to the clinical literature.
 # Treating them as data rather than code lets a clinical reviewer

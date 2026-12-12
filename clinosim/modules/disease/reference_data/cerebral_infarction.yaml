@@ -1,6 +1,10 @@
-# Cerebral Infarction (Ischemic Stroke) — Complete Reference Data
-# Sources cited per section. All rates are approximate and should be validated
-# against the most current published data before production use.
+# What it is: The rulebook for one hospital admission type, Cerebral Infarction (Ischemic Stroke): how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Sudden onset weakness, speech difficulty, facial droop" (admitting department: neurology).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: Cited next to each block in the comments below (all rates are approximate, taken from the published sources named there); a block that cites none is a modelling choice of this simulator.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); ischemic stroke (a brain artery blocked by a clot), tPA (a clot-dissolving drug), NIHSS (a stroke severity score), sequela (lasting after-effect).
 
 metadata:
   kind: protocol
@@ -11,13 +15,13 @@ disease_id: cerebral_infarction
 # Clinical properties read by core code (disease/traits.py, Issue #4499).
 traits:
   neurological_hypoperfusion: true
-# Phase 2a: most cerebral infarctions are embolic (cardioembolic or large-
+# D-dimer model: most cerebral infarctions are embolic (cardioembolic or large-
 # artery thrombo-embolic); D-dimer behaves like VTE. NOT appropriate for
 # hemorrhagic_stroke.yaml — that mechanism is intracerebral fibrinolysis,
 # captured by coagulation_status alone.
 causes_vte: true
 
-# Issue #1335 (META #1392 Cluster A part 3): acute stroke patients face
+# Issue #1335 (part of the META #1392 batch of clinical-coherence fixes): acute stroke patients face
 # high dysphagia prevalence (~45 % on admission, ASHA 2020) with
 # corresponding aspiration risk. Bisphosphonates (Alendronate,
 # Risedronate, Ibandronate) MUST be taken orally with the patient
@@ -305,7 +309,7 @@ drugs:
         dose: "1-5mg PO daily"
         instruction:
           en: "Titrate to INR 2.0-3.0 (1.6-2.6 if age >= 70)"
-          ja: "INR 2.0-3.0 に調整（70歳以上は 1.6-2.6）"  # Issue #3107
+          ja: "INR 2.0-3.0 に調整（70歳以上は 1.6-2.6）"  # INR target range of the Japanese guideline, 1.6-2.6 from age 70 (Issue #3107)
         route: PO
         frequency: "daily"                 # Issue #2613: once daily, dose titrated to INR
         note: "Used if mechanical valve or DOAC contraindicated (JCS 2019)"
@@ -578,7 +582,7 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [1, 10]
     risk_factors:
-      - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # Issue #2094
+      - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
       - {condition: "dysphagia", multiplier: 4.0}
       - {condition: "decreased_consciousness", multiplier: 3.0}
       - {condition: "age_over_75", multiplier: 1.5}
@@ -732,7 +736,7 @@ narrative:
       ja: "バランスの良い食事を心がけてください。"
 
 # ============================================================
-# IMAGING ORDERS (CO-1 / RM-5 continuation — session 43)
+# IMAGING ORDERS (imaging studies ordered at admission)
 # ============================================================
 imaging_orders:
   - modality: CT

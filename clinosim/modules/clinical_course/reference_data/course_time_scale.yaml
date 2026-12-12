@@ -1,3 +1,12 @@
+# What it is: A table of how many times faster than the authored day-by-day course each disease and severity should run, so that the simulated recovery time matches the US length of stay.
+# Affects: How quickly a simulated patient's inflammation, oxygen and other body states recover or worsen; this decides when discharge criteria are met and so the length of stay and the vital signs and lab values on each hospital day.
+# Read by: The clinical-course engine, when it applies the daily trajectory.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Each value is the Japanese mean length of stay divided by the US mean length of stay of the disease protocol, rounded to two decimals; a test keeps the table equal to that ratio, so change the protocols, not this table.
+# Units: Scale factors (a plain multiplier, 1.0 means the authored speed); `min_scale` and `max_scale` are the same kind of factor.
+# Source: Derived from the target lengths of stay of the disease files; the use of the US length as time to clinical stability is a modelling choice of this simulator; the order of magnitude is supported by Halm et al., JAMA 1998 (cited in the notes).
+# Terms: See docs/reference/glossary.md. Used here: course archetype, target length of stay, clinical stability (vital signs back to a safe range), trajectory (the day-by-day change of a body state).
+#
+# Notes:
 # course_time_scale.yaml — how much faster than authored a disease course runs, per disease and severity (Issue #3931).
 #
 # The disease trajectories (`course_archetypes`) and the daily natural recovery were authored on the Japanese stay
@@ -31,9 +40,9 @@ metadata:
   name: course_time_scale
   source: clinosim
 
-min_scale: 1.0
-max_scale: 4.0
-scales:
+min_scale: 1.0   # lowest scale allowed (1.0 = authored speed)
+max_scale: 4.0   # highest scale allowed (keeps one-day steps meaningful)
+scales:   # disease -> {severity: scale}; a missing severity runs at the authored speed
   acute_appendicitis: {mild: 4.0, moderate: 4.0, severe: 2.8}
   acute_cholecystitis: {mild: 4.0, moderate: 3.0, severe: 2.57}
   acute_kidney_injury: {mild: 2.8, moderate: 2.57, severe: 2.08}

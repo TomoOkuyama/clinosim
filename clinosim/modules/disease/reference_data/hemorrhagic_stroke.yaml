@@ -1,6 +1,10 @@
-# Hemorrhagic Stroke (Intracerebral Hemorrhage) — Complete Reference Data
-# Sources cited per section. All rates are approximate and should be validated
-# against the most current published data before production use.
+# What it is: The rulebook for one hospital admission type, Hemorrhagic Stroke (Intracerebral Hemorrhage): how severe a case is, how the patient's condition changes day by day, which tests and medicines are ordered, how long the stay lasts and how the discharge advice reads. Typical reason for admission: "Sudden severe headache, vomiting, altered consciousness" (admitting department: neurosurgery).
+# Affects: Every generated admission for this condition (US and Japan): its diagnosis codes, day-by-day vital signs and lab values, orders and medicines, complications, length of stay, outcome, and the wording of the clinical notes.
+# Read by: The disease module (the `DiseaseProtocol` loader and block models); each block is then read by the clinical-course, order, diagnosis, medication and narrative generators, as listed in the directory README.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Keep the `en` and `ja` wording in step; shares written as a distribution sum to 1; every new diagnosis code must be registered in the code tables; do not change a key name (an unknown key stops the file from loading). Structure of every key: README.md in this directory ("How to read these files").
+# Units: Probabilities, shares and rates are fractions from 0 to 1; durations and lengths of stay are days; drug doses are written with their unit (mg, mcg, units) in the dose text; the body-state numbers (inflammation_level, volume_status and similar) are dimensionless changes on a scale of about -1 to 1.
+# Source: Cited next to each block in the comments below (all rates are approximate, taken from the published sources named there); a block that cites none is a modelling choice of this simulator.
+# Terms: General medical and coding terms are explained in docs/reference/glossary.md. Used here beyond that: severity (mild / moderate / severe, drawn at admission); course archetype (a typical shape of the stay, for example smooth recovery or deterioration); state variable (a body measure the simulator tracks day by day); risk factor / modifier (a patient trait that shifts a probability); ICH (intracerebral hemorrhage: bleeding inside the brain), GCS (see glossary), hematoma (a collection of blood).
 
 metadata:
   kind: protocol
@@ -106,7 +110,7 @@ initial_state_impact:
     perfusion_status: -0.10
     volume_status: -0.05
     anion_gap_status: 0.2     # AG axis: large ICH with perfusion compromise
-    # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status (GCS↓, focal
+    # NOTE: neurological_status (GCS↓, focal
     # deficit) was authored here but is not a canonical state var — silently
     # dropped. Neurological findings are produced via the nursing flowsheet
     # enricher (GCS scoring) and daily narrative independently of physiological
@@ -121,7 +125,7 @@ initial_state_impact:
     ph_status: -0.05
     renal_function: -0.05
     anion_gap_status: 0.3     # AG axis: severe ICH with lactate (AG 13-16)
-    # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status silently dropped
+    # NOTE: neurological_status silently dropped
     # — see moderate branch above for full rationale.
 
 # ============================================================
@@ -300,7 +304,7 @@ drugs:
     us: []
 
   discharge_oral:
-    # META #1804 Phase 2.d neuro-metabolic cluster: discharge_oral
+    # Drug-catalog migration (neuro-metabolic group, META #1804): discharge_oral
     # entries carry drug_id into clinosim/codes/data/drugs.yaml.
     # Display resolved via the catalog.
     japan:
@@ -382,7 +386,7 @@ course_archetypes:
     description: "Small hematoma, stable course, neurological improvement, transfer to rehab"
     trajectory:
       inflammation_level: {0: 0.05, 1: 0.02, 2: -0.02, 3: -0.02, 5: -0.02, 7: -0.02, 14: -0.01, 21: -0.01, 28: -0.01}
-      # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status trajectory
+      # NOTE: neurological_status trajectory
       # removed — not a canonical trajectory-able state var (silently dropped
       # by get_state_changes). GCS is produced by the nursing flowsheet enricher.
       perfusion_status: {0: 0.00, 1: 0.01, 2: 0.01, 3: 0.01, 5: 0.00, 7: 0.00, 14: 0.00, 21: 0.00, 28: 0.00}
@@ -394,7 +398,7 @@ course_archetypes:
     description: "Mild hematoma expansion or edema Day 2-4, then stabilization and gradual recovery"
     trajectory:
       inflammation_level: {0: 0.08, 1: 0.05, 2: 0.03, 3: 0.00, 5: -0.02, 7: -0.03, 14: -0.02, 21: -0.01, 28: -0.01}
-      # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status trajectory
+      # NOTE: neurological_status trajectory
       # removed — silently dropped. See smooth_recovery archetype.
       perfusion_status: {0: -0.03, 1: -0.02, 2: 0.00, 3: 0.01, 5: 0.01, 7: 0.00, 14: 0.00, 21: 0.00, 28: 0.00}
     order_modifications:
@@ -408,7 +412,7 @@ course_archetypes:
     description: "No neurological change for 7-10 days, then gradual improvement with rehabilitation"
     trajectory:
       inflammation_level: {0: 0.05, 1: 0.03, 2: 0.01, 3: 0.00, 5: 0.00, 7: -0.01, 14: -0.02, 21: -0.02, 28: -0.01}
-      # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status trajectory
+      # NOTE: neurological_status trajectory
       # removed — silently dropped. See smooth_recovery archetype.
     order_modifications:
       day_5:
@@ -420,7 +424,7 @@ course_archetypes:
     description: "Significant hematoma expansion despite BP control, requires surgical consideration"
     trajectory:
       inflammation_level: {0: 0.10, 1: 0.08, 2: 0.05, 3: 0.03, 5: 0.00, 7: -0.02, 14: -0.03, 21: -0.02, 28: -0.01}
-      # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status trajectory
+      # NOTE: neurological_status trajectory
       # removed — silently dropped. See smooth_recovery archetype.
       perfusion_status: {0: -0.05, 1: -0.03, 2: -0.01, 3: 0.00, 5: 0.01, 7: 0.01, 14: 0.00, 21: 0.00, 28: 0.00}
     order_modifications:
@@ -438,7 +442,7 @@ course_archetypes:
     trajectory:
       consciousness_impairment: {0: 0.04, 1: 0.08, 2: 0.06, 3: 0.03, 5: 0.00}
       inflammation_level: {0: 0.10, 1: 0.08, 2: 0.06, 3: 0.05, 5: 0.03, 7: 0.02, 14: 0.00, 21: -0.01, 28: -0.01}
-      # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status trajectory
+      # NOTE: neurological_status trajectory
       # removed — silently dropped. See smooth_recovery archetype.
       perfusion_status: {0: -0.05, 1: -0.05, 2: -0.03, 3: -0.02, 5: -0.01, 7: 0.00, 14: 0.01, 21: 0.01, 28: 0.00}
       renal_function: {0: -0.02, 1: -0.02, 2: -0.01, 3: -0.01, 5: 0.00, 7: 0.01, 14: 0.01, 21: 0.00, 28: 0.00}
@@ -460,7 +464,7 @@ course_archetypes:
     trajectory:
       consciousness_impairment: {0: 0.03, 1: 0.22, 2: 0.10, 3: 0.00, 5: 0.00}
       inflammation_level: {0: 0.08, 1: 0.20, 2: 0.10, 3: 0.00, 5: -0.03, 7: -0.05, 14: -0.03, 21: -0.02, 28: -0.01}
-      # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status trajectory
+      # NOTE: neurological_status trajectory
       # removed — silently dropped. See smooth_recovery archetype.
       perfusion_status: {0: 0.00, 1: -0.20, 2: -0.05, 3: 0.03, 5: 0.03, 7: 0.02, 14: 0.01, 21: 0.00, 28: 0.00}
     order_modifications:
@@ -486,7 +490,7 @@ archetype_modifiers:
 # COMPLICATIONS
 # ============================================================
 complications:
-  # NOTE (FP-DELTA-VALIDATE, session 40): neurological_status was authored on
+  # NOTE: neurological_status was authored on
   # the following 5 complications but is not a canonical state var — silently
   # dropped in apply_state_delta. GCS / focal deficit are produced independently
   # by the nursing flowsheet enricher and daily narrative; modeling ICH
@@ -549,7 +553,7 @@ complications:
     probability_per_day: 0.010
     onset_day_range: [2, 14]
     risk_factors:
-      - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # Issue #2094
+      - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
       - {condition: "GCS_below_10", multiplier: 3.0}
       - {condition: "dysphagia", multiplier: 4.0}
       - {condition: "intubation", multiplier: 2.0}

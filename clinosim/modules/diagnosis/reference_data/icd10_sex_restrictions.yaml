@@ -1,3 +1,12 @@
+# What it is: A list of diagnosis codes that only make sense for one sex (prostate and testis diseases for males, ovary, uterus and cervix diseases for females).
+# Affects: It stops a generated patient from receiving a diagnosis of the opposite sex, in differentials, implied chronic conditions and follow-up visits.
+# Read by: The sex-gating helper of the diagnosis module (`is_sex_locked_for`), which every diagnosis-choosing step calls.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Spell out every locked code (prefixes are not supported); put each code under `male_only` or `female_only` according to the sex it is locked to; run the sex-gating test after adding one.
+# Units: n/a for quantities; the values are ICD-10 codes (text).
+# Source: WHO ICD-10 Volume 2 sex-specific chapter exclusions plus anatomy locks (prostate, testis, ovary, uterus, cervix), as stated in the notes below.
+# Terms: See docs/reference/glossary.md. Used here: sex-locked (a code that applies to one sex only), NEC (not elsewhere classified), chapter XIV (the ICD-10 chapter on genital and urinary diseases), `male_only` / `female_only` (the sex a code is locked to).
+#
+# Notes:
 # Sex-locked ICD-10 codes — anatomy-appropriate diagnosis dispatch (Issue #947).
 #
 # Scope: every diagnosis-dispatch site in the generator (differential-final
@@ -12,7 +21,7 @@
 # outside the anatomical chapter (e.g. N39.0 acute UTI is NOT sex-locked
 # even though it lives in the same block as N40).
 #
-# Source: ICD-10 Volume 2 (WHO) sex-specific chapter exclusions plus obvious
+# Basis: ICD-10 Volume 2 (WHO) sex-specific chapter exclusions plus obvious
 # anatomy locks (prostate, testis, ovary, uterus, cervix). Note: C50 (breast)
 # is NOT in this list — real-world male breast cancer is ~1 % of C50 total
 # (MHLW 患者調査 / SEER), and Issue #957 activated male C50 via the
@@ -24,11 +33,11 @@
 # propagation) picks a code that is locked for the OPPOSITE sex:
 #
 #   * differential picker → walk to the next-ranked sex-compatible candidate
-#     (bounded, non-RNG; the candidate order already carries the probability
-#     ranking so this is a "redraw" that consumes NO fresh RNG state — safe
+#     (bounded, no random draw; the candidate order already carries the probability
+#     ranking so this is a "redraw" that consumes NO fresh random draw — safe
 #     for cross-platform determinism).
 #   * implied-chronic table + chronic propagation → skip the assignment
-#     (there is no RNG draw at these sites; they iterate a static table).
+#     (there is no random draw at these sites; they iterate a static table).
 #
 # Adding a new entry: (a) put the code here, (b) add a comment naming the
 # anatomy + the sex the code is locked TO (male_only means "emit for males

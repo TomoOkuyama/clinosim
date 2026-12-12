@@ -1,3 +1,12 @@
+# What it is: A table of the average effect that patient risk factors have on each complication's daily chance, measured on simulated cohorts.
+# Affects: It keeps the overall rate of each complication equal to the authored rate while still raising the chance for patients who have the risk factor and lowering it slightly for those who do not; changes which patients get which complications.
+# Read by: The complication evaluator of the clinical-course module (`evaluate_complications`).
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Measured values: do not hand-edit a number; re-measure with the script named in the notes whenever a factor is added to stay_risk_factors.yaml or a disease changes a complication's risk-factor list.
+# Units: Multipliers (a plain factor; 1 means no effect) averaged over simulated draws.
+# Source: Measured on simulated cohorts of this simulator (US and JP, seeds and sizes in the notes).
+# Terms: See docs/reference/glossary.md. Used here: risk factor (a patient trait that raises a chance), marginal-preserving (the average over patients is kept at the authored rate), expected multiplier (average product of the factors that hold).
+#
+# Notes:
 # risk_factor_expectation.yaml — the expected multiplier of the stay-evaluated risk factors, per disease and
 # complication (Issue #4555).
 #

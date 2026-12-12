@@ -1,3 +1,12 @@
+# What it is: A table of how common each patient-history condition is among the people admitted for a disease (for example the share of stroke admissions who already had a stroke).
+# Affects: It keeps the overall mix of course types of a disease at the authored mix: patients who have the condition are shifted toward the modified course and patients without it slightly away, so the cohort average does not move. Changes the share of each hospital-course type in the generated admissions.
+# Read by: The course-type selection of the clinical-course module (`select_archetype`).
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Measured values: do not hand-edit a number; re-measure with the measurement script named in the notes and paste the result. A key must be a disease name followed by a condition text exactly as written in that disease file.
+# Units: Shares as fractions from 0 to 1 of the admitted patients of the disease.
+# Source: Measured on simulated cohorts of this simulator (sample sizes in the notes); the history shares it relies on come from the sources of prior_history_prevalence.yaml.
+# Terms: See docs/reference/glossary.md. Used here: course archetype (a typical shape of the stay), archetype modifier (a patient condition that shifts the chance of a course type), prevalence (how common a condition is), marginal-preserving (the average over patients stays equal to the authored value).
+#
+# Notes:
 # archetype_modifier_prevalence.yaml — the share of a disease's admitted patients for whom a patient-decided
 # archetype-modifier condition holds (Issue #4554).
 #
