@@ -7,7 +7,7 @@ metadata:
   kind: map
   name: rxnorm_scd
   source: NLM RxNav
-  fetched_at: '2026-11-09'
+  fetched_at: '2026-12-12'
 drugs:
   acamprosate:
     oral:
@@ -261,6 +261,16 @@ drugs:
     - {rxcui: '854905', strength: 5.0, unit: mg}
     - {rxcui: '865159', strength: 7.5, unit: mg}
     - {rxcui: '854901', strength: 10.0, unit: mg}
+  budesonide:
+    inhalation:
+    - {rxcui: '966527', strength: 0.09, unit: mg}
+    - {rxcui: '966522', strength: 0.18, unit: mg}
+    - {rxcui: '247047', strength: 0.2, unit: mg}
+    oral:
+    - {rxcui: '1244214', strength: 3.0, unit: mg}
+    - {rxcui: '2587883', strength: 4.0, unit: mg}
+    - {rxcui: '2269305', strength: 6.0, unit: mg}
+    - {rxcui: '1366550', strength: 9.0, unit: mg}
   bupivacaine:
     injection:
     - {rxcui: '2178759', strength: 12.5, unit: mg}
@@ -362,6 +372,9 @@ drugs:
     - {rxcui: '1665050', strength: 1000.0, unit: mg}
     - {rxcui: '1665060', strength: 2000.0, unit: mg}
     - {rxcui: '2630753', strength: 3000.0, unit: mg}
+  cefdinir:
+    oral:
+    - {rxcui: '200346', strength: 300.0, unit: mg}
   cefditoren:
     oral:
     - {rxcui: '351127', strength: 200.0, unit: mg}
@@ -489,6 +502,21 @@ drugs:
     - rxcui: '1099074'
       strength: [60.0, 1200.0]
       unit: mg
+  dextrose_50:
+    injection:
+    - {rxcui: '1795618', strength: 1250.0, unit: mg}
+    - {rxcui: '1795616', strength: 2500.0, unit: mg}
+    - {rxcui: '1795609', strength: 5000.0, unit: mg}
+    - {rxcui: '1795621', strength: 7500.0, unit: mg}
+    - {rxcui: '2262603', strength: 10000.0, unit: mg}
+    - {rxcui: '1795610', strength: 12500.0, unit: mg}
+    - {rxcui: '1795480', strength: 25000.0, unit: mg}
+    - {rxcui: '1795477', strength: 50000.0, unit: mg}
+    - {rxcui: '237649', strength: 100000.0, unit: mg}
+    - {rxcui: '242694', strength: 150000.0, unit: mg}
+    - {rxcui: '237650', strength: 200000.0, unit: mg}
+    - {rxcui: '1795518', strength: 250000.0, unit: mg}
+    - {rxcui: '1795519', strength: 500000.0, unit: mg}
   diclofenac:
     oral:
     - {rxcui: '1442116', strength: 18.0, unit: mg}
@@ -600,6 +628,13 @@ drugs:
     - {rxcui: '2707356', strength: 8.0, unit: mg}
     - {rxcui: '2719203', strength: 10.0, unit: mg}
     - {rxcui: '2707568', strength: 16.0, unit: mg}
+  epoetin_alfa:
+    injection:
+    - {rxcui: '239998', strength: 2000.0, unit: unit}
+    - {rxcui: '240377', strength: 3000.0, unit: unit}
+    - {rxcui: '239999', strength: 4000.0, unit: unit}
+    - {rxcui: '1721684', strength: 10000.0, unit: unit}
+    - {rxcui: '242706', strength: 40000.0, unit: unit}
   erythromycin:
     injection:
     - {rxcui: '1668264', strength: 500.0, unit: mg}
@@ -670,6 +705,9 @@ drugs:
     - {rxcui: '198635', strength: 300.0, unit: mg}
     - {rxcui: '1860100', strength: 324.0, unit: mg}
     - {rxcui: '310325', strength: 325.0, unit: mg}
+  fidaxomicin:
+    oral:
+    - {rxcui: '1111106', strength: 200.0, unit: mg}
   fluconazole:
     injection:
     - {rxcui: '1721310', strength: 100.0, unit: mg}
@@ -694,6 +732,15 @@ drugs:
     - {rxcui: '313989', strength: 40.0, unit: mg}
     - {rxcui: '1190110', strength: 60.0, unit: mg}
     - {rxcui: '313995', strength: 90.0, unit: mg}
+  fluticasone_propionate:
+    inhalation:
+    - {rxcui: '895994', strength: 0.044, unit: mg}
+    - {rxcui: '896018', strength: 0.05, unit: mg}
+    - {rxcui: '896021', strength: 0.1, unit: mg}
+    - {rxcui: '895999', strength: 0.11, unit: mg}
+    - {rxcui: '1547671', strength: 0.2, unit: mg}
+    - {rxcui: '896004', strength: 0.22, unit: mg}
+    - {rxcui: '896025', strength: 0.25, unit: mg}
   fluticasone_salmeterol:
     inhalation:
     - rxcui: '896236'
@@ -803,6 +850,12 @@ drugs:
     - {rxcui: '1659197', strength: 12500.0, unit: unit}
     - {rxcui: '1361607', strength: 20000.0, unit: unit}
     - {rxcui: '1658717', strength: 25000.0, unit: unit}
+  hepatitis_b_vaccine:
+    injection:
+    - {rxcui: '1658154', strength: 0.005, unit: mg}
+    - {rxcui: '1658142', strength: 0.01, unit: mg}
+    - {rxcui: '1658156', strength: 0.02, unit: mg}
+    - {rxcui: '830261', strength: 0.04, unit: mg}
   hydrochlorothiazide:
     oral:
     - {rxcui: '429503', strength: 12.5, unit: mg}
@@ -905,6 +958,7 @@ drugs:
     - {rxcui: '1726492', strength: 500.0, unit: mg}
   ketamine:
     injection:
+    - {rxcui: '2756330', strength: 50.0, unit: mg}
     - {rxcui: '2723913', strength: 100.0, unit: mg}
   ketorolac:
     injection:
@@ -962,6 +1016,7 @@ drugs:
     - {rxcui: '752899', strength: 7.5, unit: mg}
     - {rxcui: '1115447', strength: 11.25, unit: mg}
     - {rxcui: '1115454', strength: 15.0, unit: mg}
+    - {rxcui: '2755810', strength: 21.0, unit: mg}
     - {rxcui: '2606516', strength: 22.5, unit: mg}
     - {rxcui: '752889', strength: 30.0, unit: mg}
     - {rxcui: '2595044', strength: 42.0, unit: mg}
@@ -1400,7 +1455,10 @@ drugs:
     - {rxcui: '485968', strength: 10.0, unit: mg}
     - {rxcui: '1718934', strength: 210.0, unit: mg}
     - {rxcui: '1718930', strength: 300.0, unit: mg}
+    - {rxcui: '2755828', strength: 318.0, unit: mg}
     - {rxcui: '1718925', strength: 405.0, unit: mg}
+    - {rxcui: '2755835', strength: 425.0, unit: mg}
+    - {rxcui: '2755839', strength: 531.0, unit: mg}
     oral:
     - {rxcui: '200034', strength: 2.5, unit: mg}
     - {rxcui: '312078', strength: 5.0, unit: mg}
@@ -1686,9 +1744,10 @@ drugs:
     oral:
     - {rxcui: '312940', strength: 25.0, unit: mg}
     - {rxcui: '312941', strength: 50.0, unit: mg}
+    - {rxcui: '2755820', strength: 75.0, unit: mg}
     - {rxcui: '312938', strength: 100.0, unit: mg}
-    - {rxcui: '410584', strength: 150.0, unit: mg}
-    - {rxcui: '251201', strength: 200.0, unit: mg}
+    - {rxcui: '794947', strength: 150.0, unit: mg}
+    - {rxcui: '251200', strength: 200.0, unit: mg}
   simvastatin:
     oral:
     - {rxcui: '312962', strength: 5.0, unit: mg}
@@ -1798,6 +1857,15 @@ drugs:
     - {rxcui: '1658084', strength: 100.0, unit: mg}
     - {rxcui: '1922509', strength: 150.0, unit: mg}
     - {rxcui: '1658089', strength: 160.0, unit: mg}
+  triamcinolone:
+    injection:
+    - {rxcui: '1947131', strength: 32.0, unit: mg}
+    - {rxcui: '2585221', strength: 36.0, unit: mg}
+    - {rxcui: '1792144', strength: 40.0, unit: mg}
+    - {rxcui: '2168095', strength: 80.0, unit: mg}
+    oral:
+    - {rxcui: '198301', strength: 1.0, unit: mg}
+    - {rxcui: '198303', strength: 4.0, unit: mg}
   trimethoprim_sulfamethoxazole:
     injection:
     - rxcui: '1809083'
@@ -1878,3 +1946,6 @@ drugs:
     - {rxcui: '855338', strength: 6.0, unit: mg}
     - {rxcui: '855344', strength: 7.5, unit: mg}
     - {rxcui: '855296', strength: 10.0, unit: mg}
+  zoster_vaccine:
+    injection:
+    - {rxcui: '1986825', strength: 0.05, unit: mg}

@@ -8,7 +8,7 @@ metadata:
   kind: code-system
   name: RxNorm
   uri: http://www.nlm.nih.gov/research/umls/rxnorm
-  version: RxNav 2026-10-28  # edition of codes/authoritative/rxnorm_rxnav_snapshot.json; the date RxNav was read, no RxNorm release is recorded (Issue #4027)
+  version: RxNav 2026-12-07  # edition of codes/authoritative/rxnorm_rxnav_snapshot.json: the RxNav data date (/REST/version.json), no RxNorm release is recorded (Issue #4027)
   source: "NLM RxNorm; RXCUIs verifiable via NLM RxNav API"
   description: RxNorm (US NLM)
 codes:
@@ -1052,6 +1052,10 @@ codes:
     en: "spironolactone 50 MG Oral Tablet"
   '198240':
     en: "tamoxifen 10 MG Oral Tablet"
+  '198301':
+    en: "triamcinolone 1 MG Oral Tablet"
+  '198303':
+    en: "triamcinolone 4 MG Oral Tablet"
   '198334':
     en: "sulfamethoxazole 400 MG / trimethoprim 80 MG Oral Tablet"
   '198335':
@@ -1170,6 +1174,8 @@ codes:
     en: "capecitabine 500 MG Oral Tablet"
   '200345':
     en: "simvastatin 80 MG Oral Tablet"
+  '200346':
+    en: "cefdinir 300 MG Oral Capsule"
   '200371':
     en: "citalopram 20 MG Oral Tablet"
   '204466':
@@ -1200,10 +1206,24 @@ codes:
     en: "10 ML nitroglycerin 5 MG/ML Injection"
   '237420':
     en: "calcium carbonate 1500 MG Oral Tablet"
+  '237649':
+    en: "500 ML glucose 200 MG/ML Injection"
+  '237650':
+    en: "500 ML glucose 400 MG/ML Injection"
   '237788':
     en: "leucovorin 350 MG Injection"
   '238755':
     en: "hydrocortisone 100 MG Injection"
+  '239998':
+    en: "1 ML epoetin alfa 2000 UNT/ML Injection"
+  '239999':
+    en: "1 ML epoetin alfa 4000 UNT/ML Injection"
+  '240377':
+    en: "1 ML epoetin alfa 3000 UNT/ML Injection"
+  '242694':
+    en: "500 ML glucose 300 MG/ML Injection"
+  '242706':
+    en: "1 ML epoetin alfa 40000 UNT/ML Injection"
   '242969':
     en: "4 ML norepinephrine 1 MG/ML Injection"
   '243670':
@@ -1224,6 +1244,8 @@ codes:
     en: "vitamin K1 10 MG Oral Tablet"
   '246461':
     en: "aspirin 100 MG Oral Tablet"
+  '247047':
+    en: "budesonide 0.2 MG Inhalation Powder"
   '248306':
     en: "lithium carbonate 200 MG Extended Release Oral Tablet"
   '248506':
@@ -1246,8 +1268,8 @@ codes:
     en: "carbidopa 12.5 MG / levodopa 50 MG Oral Tablet"
   '250712':
     en: "metoclopramide 15 MG Extended Release Oral Tablet"
-  '251201':
-    en: "sertraline 200 MG Oral Capsule"
+  '251200':
+    en: "sertraline 200 MG Oral Tablet"
   '251872':
     en: "pantoprazole 20 MG Delayed Release Oral Tablet"
   '252298':
@@ -1632,8 +1654,6 @@ codes:
     en: "Microencapsulated potassium chloride 15 MEQ Extended Release Oral Tablet"
   '403921':
     en: "24 HR ciprofloxacin 1000 MG Extended Release Oral Tablet"
-  '410584':
-    en: "sertraline 150 MG Oral Capsule"
   '428485':
     en: "calcium carbonate 1500 MG / cholecalciferol 0.01 MG Oral Tablet"
   '428971':
@@ -1780,6 +1800,8 @@ codes:
     en: "amoxicillin 100 MG Oral Tablet"
   '791947':
     en: "amoxicillin 50 MG Oral Tablet"
+  '794947':
+    en: "sertraline 150 MG Oral Tablet"
   '800531':
     en: "ferrous sulfate 27 MG Oral Tablet"
   '801663':
@@ -1806,6 +1828,8 @@ codes:
     en: "50 ML magnesium sulfate 80 MG/ML Injection"
   '829757':
     en: "100 ML magnesium sulfate 10 MG/ML Injection"
+  '830261':
+    en: "1 ML hepatitis B surface antigen vaccine 0.04 MG/ML Injection"
   '830877':
     en: "24 HR diltiazem hydrochloride 180 MG Extended Release Oral Tablet"
   '830882':
@@ -2078,6 +2102,18 @@ codes:
     en: "morphine sulfate 50 MG Oral Tablet"
   '895247':
     en: "morphine sulfate 60 MG Oral Tablet"
+  '895994':
+    en: "120 ACTUAT fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler"
+  '895999':
+    en: "120 ACTUAT fluticasone propionate 0.11 MG/ACTUAT Metered Dose Inhaler"
+  '896004':
+    en: "120 ACTUAT fluticasone propionate 0.22 MG/ACTUAT Metered Dose Inhaler"
+  '896018':
+    en: "60 ACTUAT fluticasone propionate 0.05 MG/ACTUAT Dry Powder Inhaler"
+  '896021':
+    en: "60 ACTUAT fluticasone propionate 0.1 MG/ACTUAT Dry Powder Inhaler"
+  '896025':
+    en: "60 ACTUAT fluticasone propionate 0.25 MG/ACTUAT Dry Powder Inhaler"
   '896184':
     en: "60 ACTUAT fluticasone propionate 0.1 MG/ACTUAT / salmeterol 0.05 MG/ACTUAT Dry Powder Inhaler"
   '896209':
@@ -2176,6 +2212,10 @@ codes:
     en: "levothyroxine sodium 0.0125 MG Oral Tablet"
   '966412':
     en: "levothyroxine sodium 0.013 MG Oral Capsule"
+  '966522':
+    en: "120 ACTUAT budesonide 0.18 MG/ACTUAT Dry Powder Inhaler"
+  '966527':
+    en: "60 ACTUAT budesonide 0.09 MG/ACTUAT Dry Powder Inhaler"
   '978010':
     en: "loperamide hydrochloride 2 MG Oral Tablet"
   '979480':
@@ -2348,6 +2388,8 @@ codes:
     en: "calcium carbonate 1625 MG Oral Tablet"
   '1100184':
     en: "donepezil hydrochloride 23 MG Oral Tablet"
+  '1111106':
+    en: "fidaxomicin 200 MG Oral Tablet"
   '1113314':
     en: "oxycodone hydrochloride 7.5 MG Oral Tablet"
   '1114198':
@@ -2408,6 +2450,8 @@ codes:
     en: "rivaroxaban 15 MG Oral Tablet"
   '1232086':
     en: "rivaroxaban 20 MG Oral Tablet"
+  '1244214':
+    en: "budesonide 3 MG Delayed Release Oral Capsule"
   '1291276':
     en: "cholecalciferol 1.25 MG Oral Tablet"
   '1298324':
@@ -2442,6 +2486,8 @@ codes:
     en: "apixaban 2.5 MG Oral Tablet"
   '1364445':
     en: "apixaban 5 MG Oral Tablet"
+  '1366550':
+    en: "24 HR budesonide 9 MG Extended Release Oral Tablet"
   '1374807':
     en: "folic acid 2 MG Oral Capsule"
   '1430122':
@@ -2476,6 +2522,8 @@ codes:
     en: "empagliflozin 10 MG Oral Tablet"
   '1545666':
     en: "empagliflozin 25 MG Oral Tablet"
+  '1547671':
+    en: "30 ACTUAT fluticasone furoate 0.2 MG/ACTUAT Dry Powder Inhaler"
   '1552002':
     en: "60 ACTUAT tiotropium 0.0025 MG/ACTUAT Inhalation Spray"
   '1597568':
@@ -2530,6 +2578,12 @@ codes:
     en: "ado-trastuzumab emtansine 100 MG Injection"
   '1658089':
     en: "ado-trastuzumab emtansine 160 MG Injection"
+  '1658142':
+    en: "0.5 ML hepatitis B surface antigen vaccine 0.02 MG/ML Injection"
+  '1658154':
+    en: "0.5 ML hepatitis B surface antigen vaccine 0.01 MG/ML Injection"
+  '1658156':
+    en: "1 ML hepatitis B surface antigen vaccine 0.02 MG/ML Injection"
   '1658236':
     en: "20 ML magnesium sulfate 500 MG/ML Injection"
   '1658244':
@@ -2700,6 +2754,8 @@ codes:
     en: "osimertinib 40 MG Oral Tablet"
   '1721581':
     en: "osimertinib 80 MG Oral Tablet"
+  '1721684':
+    en: "1 ML epoetin alfa 10000 UNT/ML Injection"
   '1722934':
     en: "meropenem 500 MG Injection"
   '1722939':
@@ -2880,12 +2936,32 @@ codes:
     en: "1 ML oxytocin 10 UNT/ML Injection"
   '1791736':
     en: "20 ML fluorouracil 50 MG/ML Injection"
+  '1792144':
+    en: "1 ML triamcinolone acetonide 40 MG/ML Injection"
   '1792327':
     en: "cholecalciferol 0.35 MG Oral Capsule"
   '1794552':
     en: "2 ML hydroxyzine hydrochloride 50 MG/ML Injection"
   '1794554':
     en: "1 ML hydroxyzine hydrochloride 50 MG/ML Injection"
+  '1795477':
+    en: "500 ML glucose 100 MG/ML Injection"
+  '1795480':
+    en: "250 ML glucose 100 MG/ML Injection"
+  '1795518':
+    en: "500 ML glucose 500 MG/ML Injection"
+  '1795519':
+    en: "1000 ML glucose 500 MG/ML Injection"
+  '1795609':
+    en: "100 ML glucose 50 MG/ML Injection"
+  '1795610':
+    en: "250 ML glucose 50 MG/ML Injection"
+  '1795616':
+    en: "50 ML glucose 50 MG/ML Injection"
+  '1795618':
+    en: "25 ML glucose 50 MG/ML Injection"
+  '1795621':
+    en: "150 ML glucose 50 MG/ML Injection"
   '1797528':
     en: "40 ML oxaliplatin 5 MG/ML Injection"
   '1803930':
@@ -2990,6 +3066,10 @@ codes:
     en: "vitamin K1 0.5 MG Sublingual Tablet"
   '1923484':
     en: "10 ML sodium bicarbonate 84 MG/ML Injection"
+  '1947131':
+    en: "triamcinolone acetonide 32 MG Injection"
+  '1986825':
+    en: "0.5 ML varicella zoster virus glycoprotein E, recombinant 0.1 MG/ML Injection"
   '1988974':
     en: "24 HR pregabalin 165 MG Extended Release Oral Tablet"
   '1988977':
@@ -3044,6 +3124,8 @@ codes:
     en: "400 ML vancomycin 5 MG/ML Injection"
   '2123165':
     en: "ferrous sulfate 144 MG Extended Release Oral Tablet"
+  '2168095':
+    en: "1 ML triamcinolone acetonide 80 MG/ML Injection"
   '2168270':
     en: "1 ML fentanyl 0.05 MG/ML Injection"
   '2173726':
@@ -3070,10 +3152,14 @@ codes:
     en: "semaglutide 7 MG Oral Tablet"
   '2261746':
     en: "1 ML cetirizine hydrochloride 10 MG/ML Injection"
+  '2262603':
+    en: "100 ML glucose 100 MG/ML Injection"
   '2263077':
     en: "100 ML mannitol 200 MG/ML Injection"
   '2263078':
     en: "100 ML sodium bicarbonate 84 MG/ML Injection"
+  '2269305':
+    en: "24 HR budesonide 6 MG Extended Release Oral Capsule"
   '2277368':
     en: "1 ML hydromorphone hydrochloride 0.2 MG/ML Prefilled Syringe"
   '2370234':
@@ -3118,10 +3204,14 @@ codes:
     en: "5 ML bupivacaine 132 MG/ML Injection"
   '2569577':
     en: "24 HR lorazepam 3 MG Extended Release Oral Capsule"
+  '2585221':
+    en: "0.9 ML triamcinolone acetonide 40 MG/ML Injection"
   '2585478':
     en: "50 ML levetiracetam 5 MG/ML Injection"
   '2586036':
     en: "250 ML diltiazem hydrochloride 1 MG/ML Injection"
+  '2587883':
+    en: "budesonide 4 MG Delayed Release Oral Capsule"
   '2589612':
     en: "0.5 ML naloxone hydrochloride 10 MG/ML Prefilled Syringe"
   '2591786':
@@ -3294,6 +3384,18 @@ codes:
     en: "1 ML furosemide 80 MG/ML Auto-Injector"
   '2753518':
     en: "diclofenac potassium 75 MG Oral Tablet"
+  '2755810':
+    en: "leuprolide 21 MG Prefilled Syringe"
+  '2755820':
+    en: "sertraline 75 MG Oral Tablet"
+  '2755828':
+    en: "olanzapine 318 MG Injection"
+  '2755835':
+    en: "olanzapine 425 MG Injection"
+  '2755839':
+    en: "olanzapine 531 MG Injection"
+  '2756330':
+    en: "5 ML ketamine 10 MG/ML Prefilled Syringe"
   # END generated RxNorm SCD
   # Issue #4655 (NLM RxNav 2026-12-08).
   '105694':

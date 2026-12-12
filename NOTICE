@@ -51,8 +51,8 @@ RxNorm
 ------
 Owner: U.S. National Library of Medicine (NLM)
 Bundled: RxCUIs with drug names (clinosim/codes/data/rxnorm.yaml,
-  rxnorm_scd.yaml, drugs.yaml), checked against RxNav as read on 2026-10-28
-  and 2026-11-09 (clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json).
+  rxnorm_scd.yaml, drugs.yaml), checked against RxNav as read on 2026-12-12
+  against RxNav data of 2026-12-07 (clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json).
 Statement NLM requests:
   "This product uses publicly available data courtesy of the U.S. National
   Library of Medicine (NLM), National Institutes of Health, Department of
