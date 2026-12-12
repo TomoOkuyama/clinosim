@@ -12,6 +12,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 - [ ] Module `README.md` / `SPEC.md` files of every module changed since the previous tag describe the current behavior: formulas, constants, defaults and file names quoted in them match the code.
 - [ ] Every English page changed since the previous tag has its `.ja.md` counterpart updated, and the reverse (`git diff --stat vPREV..HEAD -- '*.md'`).
 - [ ] Counts and defaults stated in `README.md` and `docs/` (diseases, resource types, CLI defaults) match the code.
+- [ ] Every user-visible string added to a configuration file since the previous tag (for example a hold reason or a document label) has its Japanese and English text; nothing falls back to a key or to the other language.
 - [ ] `mkdocs build --strict` passes locally (the `docs.yml` workflow runs the same command).
 
 ## 2. Generation speed has not regressed
@@ -28,6 +29,8 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 - [ ] `US FHIR validate` and `JP FHIR validate` green (run manually if they did not run on the release commit).
 - [ ] A fresh US and JP cohort from the release commit scored with `clinosim eval` ([eval](../eval.md)); no axis is lower than at the previous tag without an explanation.
 - [ ] Whole-cohort data-quality review of the fresh cohorts (structural, temporal, causal, longitudinal, locale, terminology, narrative, document density) and a per-patient review of a stratified sample; every confirmed problem is filed as an issue and triaged as release blocker or not.
+- [ ] Determinism: generate the same cohort twice from the release commit with the same options; the outputs are byte-identical except the files that record the generation time (`cif/metadata.json`, the narrative manifest, `fhir_r4/_generator_metadata.json`, `fhir_r4/manifest.json`).
+- [ ] Every issue fixed since the previous tag is re-checked on the fresh cohorts (the violation count it reported is now zero or explained).
 - [ ] `python scripts/verify_medical_stats.py <cohort_dir> <US|JP>` on both cohorts; prevalence, LOS, mortality and event rates stay within their target bands, and every metric that moved is explained by a CHANGELOG entry.
 
 ## 4. Changes against the previous release are explained
@@ -44,8 +47,25 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 
 - [ ] No open pull request that is meant for this release.
 - [ ] Open `bug` and `data-quality` issues triaged; none is a release blocker, or the blocker is fixed.
+- [ ] Severity gate ([issue severity](issue-severity.md)): no open Critical or High issue; every Medium issue is fixed before the release; Low findings are recorded in their area's roll-up issue and listed as known issues in the release notes.
 - [ ] Every issue fixed by a merged PR is closed (a PR body without `Addresses #N` does not close its issue).
 
-## 7. Cut the release
+## 7. The project is ready for outside users
+
+The release is read by people who use the data to build AI systems and by clinical experts who correct it. Check what they see:
+
+- [ ] `SECURITY.md` (en / ja) lists the release line as supported; the private vulnerability reporting it points to is enabled on the repository.
+- [ ] `CITATION.cff` carries the new version and release date; the version placeholders of `.github/ISSUE_TEMPLATE/*.yml` show the new version.
+- [ ] The dataset cards (`datasets/*/README.md`) and the data-user pages match what `release.yml` builds: file list, composition figures, narrative type and language, the JLAC10 coding of the JP presets, the terminology notice.
+- [ ] The validation and known-limitations text links the current known issues; a claim about calibration names its source and is still true for this release.
+- [ ] The release notes summarise, for data users, what changed in the data (CIF drift) and whether data from the previous release remains comparable.
+- [ ] `THIRD_PARTY_TERMINOLOGIES.md` and `NOTICE` list every terminology the release adds or updates (owner, edition, counts).
+- [ ] The commands documented for clinical contributors (`docs/clinical/`) still run as written: the fixed-seed before/after recipe and `clinosim regenerate-goldens`.
+- [ ] No internal working material in the tree: the private-path and session-label guards under `tests/unit/docs/` pass, and no AI session notes or executed plans were added outside the archival folders.
+- [ ] Links that outside users follow are alive: Discussions, the roadmap labels, the docs site and the repository homepage.
+
+## 8. Cut the release
 
 Only after the maintainer's approval, follow [Publishing to PyPI](publishing-to-pypi.md) "Cutting a release": bump `__version__`, move the `## [Unreleased]` content under the new version heading, commit, push the tag, and watch `release.yml` until the GitHub Release and the PyPI upload are complete.
+
+The release notes list the known issues (the open Low issues and roll-ups) and anything the presets depend on, such as a coding fallback used when the release workflow builds them.
