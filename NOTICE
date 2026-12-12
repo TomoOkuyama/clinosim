@@ -12,6 +12,11 @@ does not grant, describe or interpret any licence on behalf of an owner, and
 it is not legal advice. The files, the counts and what each one copies are
 listed in THIRD_PARTY_TERMINOLOGIES.md.
 
+The generated data and the dataset presets contain these codes and texts too.
+A user who uses or redistributes clinosim or its output is responsible for
+checking and holding any licence an owner requires for that use
+(THIRD_PARTY_TERMINOLOGIES.md, "For users of clinosim and its output").
+
 
 MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター
 -------------------------------------------------------

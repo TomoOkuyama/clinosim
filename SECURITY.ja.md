@@ -8,8 +8,8 @@ clinosim は pre-1.0 リリーストラックの独立した個人プロジェ�
 
 | Version | Supported |
 | --------- | ----------- |
-| 0.2.x   | ✅ |
-| < 0.2   | ❌ |
+| 0.8.x (latest) | ✅ |
+| < 0.8   | ❌ |
 
 ## 脆弱性の報告
 
@@ -24,6 +24,9 @@ clinosim は pre-1.0 リリーストラックの独立した個人プロジェ�
   にアクセスして draft advisory を作成。
 - 問題の明確な説明、影響 (何のデータ / 挙動が侵害されうるか)、
   proof-of-concept または最小再現手順、既知の緩和策 を含める。
+
+GitHub Security Advisories を使えない場合は、件名に「clinosim security」と書いて
+メンテナー (tomo.okuyama@gmail.com) にメールしてください。
 
 draft advisory は published されるまで報告者とプロジェクト
 メンテナのみに可視です。

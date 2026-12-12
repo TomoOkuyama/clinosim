@@ -5746,7 +5746,7 @@ distribution work that makes it installable.
   had all been describing v0.2 while `pyproject.toml` still declared
   `0.1.0`. The v0.2 label was the truth; the version string was stale.
 - **Removed `requirements.txt`.** It carried a `pip freeze` snapshot
-  including a hard-coded `-e /Users/tokuyama/workspace/clinosim` local
+  including a hard-coded `-e <local checkout path>` local
   path, which broke `pip install -r requirements.txt` for anyone else.
   Runtime + development dependencies are now single-sourced from
   `pyproject.toml` `[project.dependencies]` and
