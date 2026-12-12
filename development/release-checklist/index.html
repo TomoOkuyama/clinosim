@@ -2488,10 +2488,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-cut-the-release" class="md-nav__link">
+  <a href="#7-the-project-is-ready-for-outside-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Cut the release
+        7. The project is ready for outside users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-cut-the-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Cut the release
       
     </span>
   </a>
@@ -2904,10 +2915,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-cut-the-release" class="md-nav__link">
+  <a href="#7-the-project-is-ready-for-outside-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Cut the release
+        7. The project is ready for outside users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-cut-the-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Cut the release
       
     </span>
   </a>
@@ -2950,6 +2972,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Module <code>README.md</code> / <code>SPEC.md</code> files of every module changed since the previous tag describe the current behavior: formulas, constants, defaults and file names quoted in them match the code.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Every English page changed since the previous tag has its <code>.ja.md</code> counterpart updated, and the reverse (<code>git diff --stat vPREV..HEAD -- '*.md'</code>).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Counts and defaults stated in <code>README.md</code> and <code>docs/</code> (diseases, resource types, CLI defaults) match the code.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Every user-visible string added to a configuration file since the previous tag (for example a hold reason or a document label) has its Japanese and English text; nothing falls back to a key or to the other language.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>mkdocs build --strict</code> passes locally (the <code>docs.yml</code> workflow runs the same command).</li>
 </ul>
 <h2 id="2-generation-speed-has-not-regressed">2. Generation speed has not regressed<a class="headerlink" href="#2-generation-speed-has-not-regressed" title="Permanent link">&para;</a></h2>
@@ -2966,6 +2989,8 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>US FHIR validate</code> and <code>JP FHIR validate</code> green (run manually if they did not run on the release commit).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> A fresh US and JP cohort from the release commit scored with <code>clinosim eval</code> (<a href="../../eval/">eval</a>); no axis is lower than at the previous tag without an explanation.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Whole-cohort data-quality review of the fresh cohorts (structural, temporal, causal, longitudinal, locale, terminology, narrative, document density) and a per-patient review of a stratified sample; every confirmed problem is filed as an issue and triaged as release blocker or not.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Determinism: generate the same cohort twice from the release commit with the same options; the outputs are byte-identical except the files that record the generation time (<code>cif/metadata.json</code>, the narrative manifest, <code>fhir_r4/_generator_metadata.json</code>, <code>fhir_r4/manifest.json</code>).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Every issue fixed since the previous tag is re-checked on the fresh cohorts (the violation count it reported is now zero or explained).</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>python scripts/verify_medical_stats.py &lt;cohort_dir&gt; &lt;US|JP&gt;</code> on both cohorts; prevalence, LOS, mortality and event rates stay within their target bands, and every metric that moved is explained by a CHANGELOG entry.</li>
 </ul>
 <h2 id="4-changes-against-the-previous-release-are-explained">4. Changes against the previous release are explained<a class="headerlink" href="#4-changes-against-the-previous-release-are-explained" title="Permanent link">&para;</a></h2>
@@ -2982,10 +3007,25 @@
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> No open pull request that is meant for this release.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Open <code>bug</code> and <code>data-quality</code> issues triaged; none is a release blocker, or the blocker is fixed.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Severity gate (<a href="../issue-severity/">issue severity</a>): no open Critical or High issue; every Medium issue is fixed before the release; Low findings are recorded in their area's roll-up issue and listed as known issues in the release notes.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Every issue fixed by a merged PR is closed (a PR body without <code>Addresses #N</code> does not close its issue).</li>
 </ul>
-<h2 id="7-cut-the-release">7. Cut the release<a class="headerlink" href="#7-cut-the-release" title="Permanent link">&para;</a></h2>
+<h2 id="7-the-project-is-ready-for-outside-users">7. The project is ready for outside users<a class="headerlink" href="#7-the-project-is-ready-for-outside-users" title="Permanent link">&para;</a></h2>
+<p>The release is read by people who use the data to build AI systems and by clinical experts who correct it. Check what they see:</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>SECURITY.md</code> (en / ja) lists the release line as supported; the private vulnerability reporting it points to is enabled on the repository.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>CITATION.cff</code> carries the new version and release date; the version placeholders of <code>.github/ISSUE_TEMPLATE/*.yml</code> show the new version.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The dataset cards (<code>datasets/*/README.md</code>) and the data-user pages match what <code>release.yml</code> builds: file list, composition figures, narrative type and language, the JLAC10 coding of the JP presets, the terminology notice.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The validation and known-limitations text links the current known issues; a claim about calibration names its source and is still true for this release.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The release notes summarise, for data users, what changed in the data (CIF drift) and whether data from the previous release remains comparable.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>THIRD_PARTY_TERMINOLOGIES.md</code> and <code>NOTICE</code> list every terminology the release adds or updates (owner, edition, counts).</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> The commands documented for clinical contributors (<code>docs/clinical/</code>) still run as written: the fixed-seed before/after recipe and <code>clinosim regenerate-goldens</code>.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> No internal working material in the tree: the private-path and session-label guards under <code>tests/unit/docs/</code> pass, and no AI session notes or executed plans were added outside the archival folders.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Links that outside users follow are alive: Discussions, the roadmap labels, the docs site and the repository homepage.</li>
+</ul>
+<h2 id="8-cut-the-release">8. Cut the release<a class="headerlink" href="#8-cut-the-release" title="Permanent link">&para;</a></h2>
 <p>Only after the maintainer's approval, follow <a href="../publishing-to-pypi/">Publishing to PyPI</a> "Cutting a release": bump <code>__version__</code>, move the <code>## [Unreleased]</code> content under the new version heading, commit, push the tag, and watch <code>release.yml</code> until the GitHub Release and the PyPI upload are complete.</p>
+<p>The release notes list the known issues (the open Low issues and roll-ups) and anything the presets depend on, such as a coding fallback used when the release workflow builds them.</p>
 
 
 

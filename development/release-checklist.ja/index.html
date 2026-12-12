@@ -2771,10 +2771,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-リリースを切る" class="md-nav__link">
+  <a href="#7-外部の利用者を迎える準備ができている" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. リリースを切る
+        7. 外部の利用者を迎える準備ができている
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-リリースを切る" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. リリースを切る
       
     </span>
   </a>
@@ -2817,6 +2828,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に変更したモジュールの <code>README.md</code> / <code>SPEC.md</code> が現在の挙動を記述している。記載された式・定数・既定値・ファイル名がコードと一致する。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に変更した英語ページの <code>.ja.md</code> 版も更新されている (逆も同様、<code>git diff --stat vPREV..HEAD -- '*.md'</code>)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>README.md</code> と <code>docs/</code> に書かれた件数・既定値 (疾患数、リソース種別、CLI の既定値) がコードと一致する。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に設定ファイルへ追加した利用者に見える文字列 (保留理由や文書ラベルなど) に日本語と英語の両方がある。キーや他言語に落ちていない。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> ローカルで <code>mkdocs build --strict</code> が通る (<code>docs.yml</code> workflow も同じコマンドを実行する)。</li>
 </ul>
 <h2 id="2-生成速度が劣化していない">2. 生成速度が劣化していない<a class="headerlink" href="#2-生成速度が劣化していない" title="Permanent link">&para;</a></h2>
@@ -2833,6 +2845,8 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>US FHIR validate</code> と <code>JP FHIR validate</code> が green (リリースコミットで走っていなければ手動実行する)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> リリースコミットで生成した US と JP の新しいコホートを <code>clinosim eval</code> (<a href="../../eval.ja/">eval</a>) で採点し、前回タグより下がった軸がない (下がった場合は理由を説明する)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 新しいコホートに対してコホート全体のデータ品質レビュー (構造、時系列、因果、経年、ロケール、用語、narrative、文書密度) と、層化抽出した患者単位のレビューを行う。確認された問題はすべて Issue 化し、リリースを止めるかどうかを判定する。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 決定性: リリースコミットで同じオプションのコホートを 2 回生成し、生成時刻を記録するファイル (<code>cif/metadata.json</code>、narrative の manifest、<code>fhir_r4/_generator_metadata.json</code>、<code>fhir_r4/manifest.json</code>) 以外がバイト単位で一致する。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に直した Issue を新しいコホートで再確認する (報告された違反件数が 0 になったか、理由を説明できる)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 両コホートで <code>python scripts/verify_medical_stats.py &lt;cohort_dir&gt; &lt;US|JP&gt;</code> を実行し、有病率・在院日数・死亡率・イベント発生率が目標範囲内にあり、動いた指標はすべて CHANGELOG の項目で説明できる。</li>
 </ul>
 <h2 id="4-前回リリースからの変化を説明できる">4. 前回リリースからの変化を説明できる<a class="headerlink" href="#4-前回リリースからの変化を説明できる" title="Permanent link">&para;</a></h2>
@@ -2849,10 +2863,25 @@
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> このリリースに入れる予定の未 merge の PR がない。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> open の <code>bug</code> と <code>data-quality</code> の Issue を判定済みで、リリースを止めるものがない (あれば修正済み)。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 重大度のゲート (<a href="../issue-severity.ja/">Issue の重大度</a>): open の Critical と High がない。Medium はすべてリリース前に直す。Low は領域ごとの取りまとめ Issue に記録し、リリースノートの既知の問題に載せる。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> merge した PR で直した Issue がすべて close されている (PR 本文に <code>Addresses #N</code> がないと Issue は close されない)。</li>
 </ul>
-<h2 id="7-リリースを切る">7. リリースを切る<a class="headerlink" href="#7-リリースを切る" title="Permanent link">&para;</a></h2>
+<h2 id="7-外部の利用者を迎える準備ができている">7. 外部の利用者を迎える準備ができている<a class="headerlink" href="#7-外部の利用者を迎える準備ができている" title="Permanent link">&para;</a></h2>
+<p>リリースは、データを使って AI を開発する人と、データを直す臨床の専門家が読みます。その人たちに見えるものを確認します。</p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>SECURITY.md</code> (英語版・日本語版) のサポート対象にリリース系列が載り、案内している非公開の脆弱性報告がリポジトリで有効になっている。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>CITATION.cff</code> が新しいバージョンとリリース日になっている。<code>.github/ISSUE_TEMPLATE/*.yml</code> のバージョンの記入例が新しいバージョンになっている。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> データセットカード (<code>datasets/*/README.md</code>) とデータ利用者向けのページが <code>release.yml</code> のビルド結果と一致する: ファイル一覧、構成の数値、ナラティブの種類と言語、JP プリセットの JLAC10 コーディング、用語体系の注記。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検証範囲と既知の限界の記述が、現在の既知の問題にリンクしている。較正についての主張は出典を示し、このリリースでも正しい。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> リリースノートに、データ利用者向けに、データの何が変わったか (CIF の変化) と、前のリリースのデータと比較できるかを書く。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>THIRD_PARTY_TERMINOLOGIES.md</code> と <code>NOTICE</code> に、このリリースで追加・更新した用語体系 (所有者、版、件数) がすべて載っている。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 臨床の貢献者向けに書いたコマンド (<code>docs/clinical/</code>) が書かれたとおりに動く: 固定 seed での変更前後の比較手順と <code>clinosim regenerate-goldens</code>。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 内部の作業資料がツリーにない: <code>tests/unit/docs/</code> の個人パスとセッションラベルのガードが通り、アーカイブ用フォルダ以外に AI のセッションメモや実行済みの計画が追加されていない。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 外部の利用者がたどるリンクが生きている: Discussions、ロードマップのラベル、ドキュメントサイト、リポジトリのホームページ。</li>
+</ul>
+<h2 id="8-リリースを切る">8. リリースを切る<a class="headerlink" href="#8-リリースを切る" title="Permanent link">&para;</a></h2>
 <p>メンテナの承認後にのみ、<a href="../publishing-to-pypi.ja/">PyPI への公開</a> の「リリースを切る」に従う。<code>__version__</code> を更新し、<code>## [Unreleased]</code> の内容を新しいバージョン見出しの下に移し、commit し、タグを push して、<code>release.yml</code> が GitHub Release と PyPI へのアップロードを完了するまで見届ける。</p>
+<p>リリースノートには、既知の問題 (open の Low Issue と取りまとめ Issue) と、プリセットが依存していること (リリース workflow がビルドするときに使うコーディングの代替など) を載せる。</p>
 
 
 
