@@ -79,7 +79,8 @@ Between releases, use `clinosim dataset build` locally.
 Some releases (starting v0.6.1) also attach much larger, opportunistic
 LLM-polished sample cohorts generated on Sakura H100 (Qwen3.8-27B-FP8
 via vLLM). These are *not* CLI-buildable presets — they carry a
-non-42 seed and the H100 vLLM tuning of the run that made them —
+non-42 seed and the H100 vLLM tuning contract described in
+[`verify/EMPIRICAL_RESULTS.md`](../verify/EMPIRICAL_RESULTS.md) —
 but they follow a **stable naming convention** so downstream users
 can script bulk-download and diff-across-releases:
 
