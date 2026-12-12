@@ -89,6 +89,7 @@ output/fhir_r4/
 ├── CareTeam.ndjson                  # 1 per encounter (attending physician + primary nurse)
 ├── Goal.ndjson                      # US only: treatment goals of chronic conditions (HbA1c, blood pressure, LDL; US Core Goal), one per patient and goal
 ├── CarePlan.ndjson                  # US only: assessment and plan of each chronic follow-up visit and discharge (US Core CarePlan)
+├── QuestionnaireResponse.ndjson     # US only: the filled-in wellness-visit screening forms (social needs, PHQ-9, exercise; US Core QuestionnaireResponse); the Observations of the answers point back with `derivedFrom`
 ├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
 ├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
 ├── MedicationDispense.ndjson        # US only (US Core 9.0.0 us-core-medicationdispense): the pharmacy fills of the take-home prescriptions (first fill and refills, or not picked up); a renewed MedicationRequest carries the patient-reported adherence extension

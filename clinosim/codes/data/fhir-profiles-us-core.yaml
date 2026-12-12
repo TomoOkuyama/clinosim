@@ -63,6 +63,10 @@ profiles:
   # (`fhir_r4/medications/dispense.py`), which builds the resource complete.
   MedicationDispense:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense
+  # Issue #4831: the filled-in screening forms (URL read from
+  # hl7.fhir.us.core#9.0.0 StructureDefinition-us-core-questionnaireresponse `.url`).
+  QuestionnaireResponse:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse
 
 # Condition category-dispatched profile URLs (Issue #1768 T8b-1).
 # Dispatch inspects `category.coding[].code`. A Condition without a
@@ -103,6 +107,14 @@ variants:
   # Issue #4829: the sexual-orientation social-history Observation.
   Observation/SexualOrientation:
     - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-sexual-orientation
+  # Issue #4831: the health status assessment Observations a builder declares itself
+  # (URLs read from the hl7.fhir.us.core@9.0.0 package `StructureDefinition-*.json` `.url`).
+  Observation/ScreeningAssessment:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment
+  Observation/PregnancyStatus:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-pregnancystatus
+  Observation/PregnancyIntent:
+    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-pregnancyintent
   # A vital sign with no dedicated US Core profile (pain score, level of
   # consciousness, inhaled oxygen flow rate) declares the generic one.
   Observation/VitalSigns:

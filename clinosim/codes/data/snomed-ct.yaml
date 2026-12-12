@@ -1215,3 +1215,16 @@ codes:
   '116154003':
     en: Patient
     ja: 患者
+  # === Issue #4831: pregnancy status and pregnancy intention (US Core pregnancy profiles) ===
+  # Read on tx.fhir.org $lookup 2026-12-12; 454381000124105, 454401000124105 and
+  # 454411000124108 are SNOMED CT US Edition concepts (US Core 9.0.0 pregnancy intent examples).
+  '60001007':
+    en: "Not pregnant"
+  '77386006':
+    en: "Pregnancy"
+  '454411000124108':
+    en: "Wants to become pregnant"
+  '454401000124105':
+    en: "No desire to become pregnant"
+  '454381000124105':
+    en: "Not sure of desire to become pregnant"

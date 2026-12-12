@@ -6,7 +6,7 @@ Emits FHIR R4 Bulk-Data NDJSON from generated CIF (AD-31 —
 one NDJSON per resource type + `manifest.json`, no per-encounter
 Bundle wrapping). Owns the AD-56 `register_bundle_builder` /
 `_BUNDLE_BUILDERS` plug-in surface, per-domain resource builders
-(seven clinical-domain subpackages), shared FHIR fragment helpers
+(eight clinical-domain subpackages), shared FHIR fragment helpers
 (`lib/`), and the post-processing pipeline (`post_process/`) that
 finalises timestamps, JP-CLINS profiles, specimens, and bundle
 stripping.
@@ -22,8 +22,8 @@ adapter calls (the built-in `FhirR4Adapter` in
   (reads CIF via `CIFReader`, walks patients, calls every builder,
   applies post-processing, writes NDJSON per resource type + manifest);
   `_build_bundle` fan-out; `_fhir_id_is_spec_valid` guard;
-  `_sort_ndjson_by_id_inplace` post-write sort; the seven clinical
-  domain subpackages (`conditions/`, `demographics/`, `documents/`,
+  `_sort_ndjson_by_id_inplace` post-write sort; the eight clinical
+  domain subpackages (`assessments/`, `conditions/`, `demographics/`, `documents/`,
   `encounters/`, `labs/`, `medications/`, `procedures/`); the
   shared library (`lib/`); the post-processing pipeline
   (`post_process/`).
@@ -70,8 +70,9 @@ helper modules each declare their own `__all__`; see
 
 Every `_bb_*` bundle-builder function implements the same signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`. The default
-registry holds 53 builders: 34 in the seven domain subpackages (including
-the Goal and CarePlan builders of Issue #4830, US output only), 11 in
+registry holds 55 builders: 36 in the eight domain subpackages (including
+the Goal and CarePlan builders of Issue #4830 and the two health status
+assessment builders of Issue #4831, US output only), 11 in
 `lib/inline_bb.py` (Patient, Coverage, Encounter, Condition,
 Occupation, vitals, MedicationRequest / discharge MedicationRequest,
 MedicationAdministration, Procedure, Practitioner) and 8 newborn
@@ -156,6 +157,7 @@ clinosim/modules/output/fhir_r4/
   __init__.py                        thin re-export facade (public + back-compat private names)
   builder.py                         convert_cif_to_fhir + _BUNDLE_BUILDERS registry + _build_bundle + snapshot / death reconciliation + NDJSON sort
   lib/                               shared FHIR fragment helpers (common / context / dosage / ecs_extensions / fhir_time / localization / reference_data / inline_bb / generator_metadata / ids / ed_reattribution)
+  assessments/                       US Core health status assessments: SDOH / PHQ-9 / exercise / disability screening (QuestionnaireResponse + Observation) and pregnancy status / intent (US only; see its README)
   demographics/                      Patient / RelatedPerson / Practitioner / FamilyMemberHistory / smoking + alcohol Observation
   encounters/                        Encounter / CareTeam / CareLevel / Location + Organization (facility) / Endpoint
   medications/                       MedicationRequest + MedicationAdministration
@@ -202,6 +204,8 @@ clinosim/modules/output/fhir_r4/
 | Procedure (oxygen-therapy session) | `procedures/oxygen_therapy.py` |
 | Immunization | `procedures/immunization.py` |
 | MedicationDispense (US only) | `medications/dispense.py` (`build_medication_dispense_resources`, called by `_build_bundle` after the death and snapshot gates, before Provenance; not a `_bb_*` builder) |
+| QuestionnaireResponse + screening Observation (US only) | `assessments/screening.py` (`_bb_screening_assessments`) |
+| Observation (pregnancy status / intent, US only) | `assessments/pregnancy.py` (`_bb_pregnancy_assessments`) |
 | Provenance (US only) | `provenance/builder.py` (`build_provenance_resources`, called by `_build_bundle` after the death and snapshot gates; not a `_bb_*` builder) |
 | Device + DeviceUseStatement | `procedures/device.py` |
 | Observation (nursing flowsheet) | `procedures/nursing.py` |

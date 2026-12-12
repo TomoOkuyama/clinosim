@@ -44,8 +44,9 @@ manifest.json
 した入院患者に CVC / 留置カテーテル / 人工呼吸器が使われた時のみ emit
 (`Device.ndjson` には施設共用の輸液ポンプが常に含まれる)、
 `Specimen.ndjson` は 微生物培養 encounter chain が発火した時のみ emit。
-US コホートには `Goal.ndjson` と `CarePlan.ndjson` (治療目標と、慢性疾患の受診・退院ごとの評価と計画) も
-あり、JP 出力にはどちらもない。
+US コホートには `Goal.ndjson` と `CarePlan.ndjson` (治療目標と、慢性疾患の受診・退院ごとの評価と計画) と
+`QuestionnaireResponse.ndjson` (健診・ウェルネス受診で記入する社会的ニーズ・PHQ-9・運動のスクリーニング票) も
+あり、JP 出力にはいずれもない。
 
 各 `.ndjson` は 1 行 1 FHIR リソース。`manifest.json` はそれら
 ファイルを指す Bulk Data descriptor。
@@ -104,7 +105,7 @@ SRC=jp-100/fhir_r4
 # skip される。
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
-          FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
+          FamilyMemberHistory Immunization ServiceRequest Specimen QuestionnaireResponse Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
@@ -122,8 +123,8 @@ do
 done
 ```
 
-上のリストは FHIR writer が emit しうる 31 リソース型すべてを含み
-ます (`Provenance`・`Goal`・`CarePlan`・`MedicationDispense` は US コホートのみ)。コホートに loop が skip する型が無いことは `manifest.json` と
+上のリストは FHIR writer が emit しうる 32 リソース型すべてを含み
+ます (`Provenance`・`Goal`・`CarePlan`・`MedicationDispense`・`QuestionnaireResponse` は US コホートのみ)。コホートに loop が skip する型が無いことは `manifest.json` と
 突き合わせて確認できます:
 
 ```bash
@@ -138,7 +139,7 @@ jq -r '.output[].type' "${SRC}/manifest.json" | sort
 ```bash
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
-          FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
+          FamilyMemberHistory Immunization ServiceRequest Specimen QuestionnaireResponse Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance

@@ -31,6 +31,8 @@ category `social-history` の `Observation` を出力する。
   ([`clinosim.modules.output.fhir_r4.demographics.smoking_alcohol`](../output/fhir_r4/demographics/smoking_alcohol.py))、
   SNOMED 表示テキスト
   ([`clinosim/codes/data/snomed-ct.yaml`](../../codes/data/snomed-ct.yaml))、
+  US のスクリーニング票 (社会的ニーズ・PHQ-9・運動・障害) と妊娠状態・妊娠意図
+  ([`fhir_r4/assessments/`](../output/fhir_r4/assessments/README.ja.md)、Issue #4831)、
   未だ `PatientProfile` に無い SDOH topic (職業、教育、住居、食料
   insecurity 等、「拡張」節参照)。
 

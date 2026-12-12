@@ -96,6 +96,7 @@ output/fhir_r4/
 ├── CareTeam.ndjson                  # encounter ごとに 1 件 (主治医 + 担当看護師)
 ├── Goal.ndjson                      # US のみ: 慢性疾患の治療目標 (HbA1c・血圧・LDL。US Core Goal)。患者と目標ごとに 1 件
 ├── CarePlan.ndjson                  # US のみ: 慢性疾患の受診・退院ごとの評価と計画 (US Core CarePlan)
+├── QuestionnaireResponse.ndjson     # US のみ: 健診・ウェルネス受診で記入するスクリーニング票 (社会的ニーズ・PHQ-9・運動。US Core QuestionnaireResponse)。回答の Observation は `derivedFrom` で戻る
 ├── AllergyIntolerance.ndjson        # 患者レベル (重複排除済み)
 ├── Coverage.ndjson                  # 保険加入 (US は payor; JP は JP Core 被保険者番号/記号/番号/枝番)
 ├── MedicationDispense.ndjson        # US のみ (US Core 9.0.0 us-core-medicationdispense): 持ち帰り処方の薬局での調剤 (初回調剤と再調剤、または未受取)。更新された MedicationRequest には患者申告の服薬状況 extension が付く

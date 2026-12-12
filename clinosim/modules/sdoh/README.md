@@ -32,6 +32,9 @@ to `never` / `none`); `patient/activator.py` copies the values from the
   FHIR `Observation` emission (in
   [`clinosim.modules.output.fhir_r4.demographics.smoking_alcohol`](../output/fhir_r4/demographics/smoking_alcohol.py)),
   SNOMED display text (in [`clinosim/codes/data/snomed-ct.yaml`](../../codes/data/snomed-ct.yaml)),
+  the US screening questionnaires (social needs, PHQ-9, exercise, disability) and
+  pregnancy status / intention, written by
+  [`fhir_r4/assessments/`](../output/fhir_r4/assessments/README.md) (Issue #4831),
   future SDOH topics not yet in `PatientProfile` (occupation,
   education, housing, food insecurity — see "Extending" below).
 

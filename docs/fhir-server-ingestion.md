@@ -46,7 +46,8 @@ carries the shared facility infusion pump), and
 `Specimen.ndjson` only when microbiology-cultures encounter chain
 fires. A US cohort also has `Goal.ndjson` and `CarePlan.ndjson` (treatment
 goals and the assessment and plan of chronic follow-up visits and
-discharges); JP output has neither.
+discharges) and `QuestionnaireResponse.ndjson` (the filled-in wellness-visit screening forms: social needs,
+PHQ-9 depression, exercise); JP output has none of them.
 
 Each `.ndjson` is one FHIR resource per line. `manifest.json` is the
 Bulk Data descriptor pointing at those files.
@@ -105,7 +106,7 @@ SRC=jp-100/fhir_r4
 # not produce are skipped.
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
-          FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
+          FamilyMemberHistory Immunization ServiceRequest Specimen QuestionnaireResponse Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
@@ -123,7 +124,7 @@ do
 done
 ```
 
-The list above covers all 31 resource types the FHIR writer can emit (`Provenance`, `Goal`, `CarePlan` and `MedicationDispense` only in a US cohort).
+The list above covers all 32 resource types the FHIR writer can emit (`Provenance`, `Goal`, `CarePlan`, `MedicationDispense` and `QuestionnaireResponse` only in a US cohort).
 To check that a cohort contains nothing the loop would skip, compare it
 with `manifest.json`:
 
@@ -139,7 +140,7 @@ exactly as with the loop above.
 ```bash
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
-          FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
+          FamilyMemberHistory Immunization ServiceRequest Specimen QuestionnaireResponse Observation \
           ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance

@@ -1,0 +1,251 @@
+# Health status assessments of a US visit: social needs, depression, exercise, disability and pregnancy.
+#
+# What it is: the questionnaires a US clinic asks at a yearly wellness visit (a
+#   social-needs screen, the PHQ-9 depression questionnaire, the two-question
+#   exercise screen, the six disability questions) and the pregnancy status and
+#   pregnancy intention it records, with the answer rates the simulation uses.
+# Affects: the US FHIR output only. It adds `QuestionnaireResponse` resources
+#   (the filled-in form) and `Observation` resources (US Core 9.0.0
+#   us-core-observation-screening-assessment, -pregnancystatus, -pregnancyintent).
+#   Nothing in the simulation or the CIF reads it; JP output does not emit them.
+# Read by: clinosim/modules/output/fhir_r4/assessments/data.py (loader), then
+#   screening.py and pregnancy.py.
+# How to edit: change a number in place (do not load and re-dump the file: that drops
+#   these comments). A number backed by a source says `basis: <source id>` and the id
+#   must be in `metadata.sources`; a number nobody has published says
+#   `basis: modelling-choice` (it is the author's estimate). A LOINC or SNOMED CT code
+#   must be registered in clinosim/codes/data/ and read from its authority first.
+# Units: rates are probabilities from 0 to 1. Ages are whole years. A `lo-hi` key is an
+#   inclusive age band.
+# Source: the documents listed in `metadata.sources` below.
+# Terms: SDOH = social determinants of health (housing, food, transport, utilities).
+#   HRSN = health-related social need. AHC = the CMS Accountable Health Communities
+#   screening tool. PHQ-9 = nine-question depression questionnaire (score 0-27; 10 or
+#   more is a positive screen). EVS = Exercise Vital Sign (days a week and minutes a
+#   day of moderate to strenuous exercise). ACS = American Community Survey; its six
+#   disability questions are the US standard. Wellness visit = the yearly preventive
+#   checkup (CIF `visit_condition_id` annual_health_screening) or a school-age
+#   well-child visit.
+metadata:
+  kind: reference
+  name: US health status assessments
+  description: Questionnaire items, answer rates and the visits that carry the assessments, for the US screening Observations and QuestionnaireResponses.
+  sources:
+    - id: cms-ahc-2020
+      kind: statistic
+      title: "CMS Innovation Center, Accountable Health Communities Model fact sheet 'First 750,000 Completed Screenings': 33% of screenings reported at least one core need; of those, 67% food, 47% housing, 41% transportation, 28% utility, 5% safety"
+      version: "2020"
+      read_on: 2026-12-12
+      url: https://www.cms.gov/priorities/innovation/media/document/ahc-fact-sheet-2020-prelim-findings
+    - id: nchs-db527
+      kind: statistic
+      title: "NCHS Data Brief No. 527, Depression Prevalence in Adolescents and Adults: United States, August 2021-August 2023 (PHQ-9 of 10 or more: 13.1% of people 12 and over; by sex and age group)"
+      version: "2025"
+      read_on: 2026-12-12
+      url: https://www.cdc.gov/nchs/products/databriefs/db527.htm
+    - id: cdc-dhds-disability
+      kind: statistic
+      title: "CDC infographic 'Disability Impacts All of Us' (Disability and Health Data System, updated July 2024): adults with difficulty in cognition 13.9%, mobility 12.2%, independent living 7.7%, hearing 6.2%, vision 5.5%, self-care 3.6%"
+      version: "2026-05-05"
+      read_on: 2026-12-12
+      url: https://www.cdc.gov/disability-and-health/articles-documents/disability-impacts-all-of-us-infographic.html
+    - id: nchs-db443
+      kind: statistic
+      title: "NCHS Data Brief No. 443, Participation in leisure-time aerobic and muscle-strengthening activities that meet the federal guidelines for adults: United States, 2020 (2020 National Health Interview Survey): 46.9% of adults met the aerobic guideline; 24.2% met the aerobic and muscle-strengthening guidelines (men 41.3/29.4/21.6/15.3%, women 28.7/22.7/17.6/10.8% in the age groups 18-34/35-49/50-64/65 and over)"
+      version: "2022"
+      read_on: 2026-12-12
+      url: https://www.cdc.gov/nchs/products/databriefs/db443.htm
+    - id: us-core-9
+      kind: other
+      title: "HL7 US Core Implementation Guide 9.0.0 (package hl7.fhir.us.core#9.0.0): the screening-assessment, pregnancy-status and pregnancy-intent profiles and the examples that fix the codes of the Exercise Vital Sign, PHQ-9 and AHC items"
+      version: "9.0.0"
+      read_on: 2026-12-12
+      url: https://hl7.org/fhir/us/core/
+
+# --- the visits that carry the questionnaires ------------------------------------------------
+visits:
+  # A visit whose CIF `condition_event.visit_condition_id` is one of these is a wellness
+  # visit. The questionnaires below are asked there, not at every encounter (a sick
+  # visit or an emergency visit does not run a social-needs screen).
+  wellness_visit_condition_ids: [annual_health_screening, well_child_school]
+  basis: modelling-choice
+
+# --- code values the builders write ----------------------------------------------------------
+categories:
+  # Observation.category codings. `survey` and `activity` come from the FHIR
+  # observation-category code system; `sdoh` and `disability-status` from the US Core
+  # category code system.
+  survey: {system: "http://terminology.hl7.org/CodeSystem/observation-category", code: survey, display: Survey}
+  activity: {system: "http://terminology.hl7.org/CodeSystem/observation-category", code: activity, display: Activity}
+  social-history: {system: "http://terminology.hl7.org/CodeSystem/observation-category", code: social-history, display: Social History}
+  sdoh: {system: "http://hl7.org/fhir/us/core/CodeSystem/us-core-category", code: sdoh, display: SDOH}
+  disability-status: {system: "http://hl7.org/fhir/us/core/CodeSystem/us-core-category", code: disability-status, display: Disability Status}
+
+# Questionnaire canonical URLs of QuestionnaireResponse.questionnaire: the LOINC panel
+# of each form (LOINC publishes its forms at http://loinc.org/q/<code>).
+questionnaires:
+  hrsn: "http://loinc.org/q/96777-8"
+  phq9: "http://loinc.org/q/44249-1"
+  evs: "http://loinc.org/q/89574-8"
+
+# --- social needs (AHC HRSN core questions) ---------------------------------------------------
+hrsn:
+  min_age: 18
+  # Share of wellness visits at which the screen is done (not every wellness visit has it).
+  uptake: {value: 0.7, basis: modelling-choice}
+  # Chance that a patient reports at least one core need, by how the visit is paid for.
+  # The AHC population was 63% Medicaid and 37% Medicare; 33% of its screenings found a
+  # need, so that rate is used for public payers. Private insurance is half of it and no
+  # insurance 1.3 times it (modelling choices: the AHC report has no breakdown by payer).
+  any_need_probability:
+    public: {value: 0.33, basis: cms-ahc-2020}
+    private: {value: 0.165, basis: modelling-choice}
+    uninsured: {value: 0.43, basis: modelling-choice}
+  # CIF `insurance_type` -> payer group above.
+  payer_group:
+    medicaid: public
+    medicaid_chip: public
+    medicare: public
+    medicare_medicaid: public
+    medicare_medicaid_dual: public
+    medicare_plus_private: public
+    other_public: public
+    private: private
+    private_employer: private
+    other: private
+    uninsured: uninsured
+  # Of the patients with a need, the share who report each domain (a patient may report
+  # several). The domains are asked by the items below; safety (5%) is not asked.
+  domain_share_given_need:
+    housing: {value: 0.47, basis: cms-ahc-2020}
+    food: {value: 0.67, basis: cms-ahc-2020}
+    transportation: {value: 0.41, basis: cms-ahc-2020}
+    utilities: {value: 0.28, basis: cms-ahc-2020}
+  # The items, in form order. `need_answers` are the answers that mean a need, with the
+  # weight of each when the patient reports the domain (modelling choices); `no_need` is
+  # the answer when there is none. LA codes are LOINC answer codes.
+  items:
+    - {domain: housing, loinc: "71802-3", no_need: "LA31993-1", need_answers: {"LA31994-9": 0.75, "LA31995-6": 0.25}}
+    - {domain: food, loinc: "88122-7", no_need: "LA28398-8", need_answers: {"LA28397-0": 0.4, "LA6729-3": 0.6}}
+    - {domain: food, loinc: "88123-5", no_need: "LA28398-8", need_answers: {"LA28397-0": 0.4, "LA6729-3": 0.6}}
+    - {domain: transportation, loinc: "93030-5", no_need: "LA32-8", need_answers: {"LA30133-5": 0.6, "LA30134-3": 0.4}}
+    - {domain: utilities, loinc: "96779-4", no_need: "LA32-8", need_answers: {"LA33-6": 1.0}}
+
+# --- depression (PHQ-9) ----------------------------------------------------------------------
+phq9:
+  min_age: 12
+  uptake: {value: 0.8, basis: modelling-choice}
+  total_loinc: "44261-6"
+  # The nine questions in form order; each is answered 0 to 3.
+  item_loinc: ["44250-9", "44255-8", "44259-0", "44254-1", "44251-7", "44258-2", "44252-5", "44253-3", "44260-8"]
+  answers: ["LA6568-5", "LA6569-3", "LA6570-1", "LA6571-9"]   # 0, 1, 2, 3 points; the last is the most an item can score
+  # A patient with depression on the problem list (F32, F33) scores in the band of the
+  # severity the problem list records (CIF `stage`); the bands are the standard PHQ-9
+  # severity bands (0-4 minimal, 5-9 mild, 10-14 moderate, 15-19 moderately severe, 20-27 severe).
+  stage_bands:
+    "PHQ-9 none": [0, 4]
+    "PHQ-9 mild": [5, 9]
+    "PHQ-9 moderate": [10, 14]
+    "PHQ-9 moderately severe": [15, 19]
+    "PHQ-9 severe": [20, 27]
+  # A patient with depression and no recorded stage.
+  default_stage_band: [5, 14]
+  # Chance of a positive screen (10 or more) in a patient without depression on the
+  # problem list, by sex and age band. It is the published rate for everyone times
+  # `undiagnosed_share`, because the published rate already contains the people whose
+  # depression the clinic knows about.
+  positive_rate:
+    female: {"12-19": 0.265, "20-39": 0.19, "40-59": 0.138, "60-120": 0.106}
+    male: {"12-19": 0.122, "20-39": 0.143, "40-59": 0.079, "60-120": 0.065}
+    basis: nchs-db527
+  undiagnosed_share: {value: 0.5, basis: modelling-choice}
+  # Positive screens of a patient without a diagnosis score 10 to 19; the other patients
+  # score 0 to 9 with these weights (modelling choice: the data brief gives no distribution).
+  positive_band: [10, 19]
+  negative_weights: [0.30, 0.20, 0.14, 0.11, 0.08, 0.07, 0.04, 0.03, 0.02, 0.01]
+
+# --- physical activity (Exercise Vital Sign) --------------------------------------------------
+evs:
+  min_age: 18
+  uptake: {value: 0.9, basis: modelling-choice}
+  panel_loinc: "89574-8"
+  days_loinc: "89555-7"
+  minutes_loinc: "68516-4"
+  # Chance of meeting the aerobic guideline (150 minutes a week), by age band. The 2020
+  # survey gives 46.9% of all adults, and the shares meeting both guidelines by age and
+  # sex; the band values below are 46.9% / 24.2% = 1.94 times the mean of the men's and
+  # women's "both guidelines" shares (35.0, 26.1, 19.6, 13.1%), rounded.
+  meets_aerobic_guideline:
+    by_age: {"18-34": 0.68, "35-49": 0.5, "50-64": 0.38, "65-120": 0.25}
+    basis: nchs-db443
+  # The aerobic guideline in minutes a week (days a week times minutes a day).
+  guideline_minutes_per_week: 150
+  # A patient with a condition that limits walking is half as likely to meet it.
+  limited_mobility_factor: {value: 0.5, basis: modelling-choice}
+  # Days a week and minutes a day, as `[value, weight]` lists (modelling choices: the
+  # screen's own answers are not published as a distribution). Meeting the guideline
+  # needs days x minutes of 150 or more.
+  days_meeting: [[3, 0.3], [4, 0.25], [5, 0.3], [6, 0.1], [7, 0.05]]
+  minutes_meeting: [[30, 0.45], [45, 0.2], [60, 0.25], [90, 0.1]]
+  days_not_meeting: [[0, 0.45], [1, 0.2], [2, 0.25], [3, 0.1]]
+  minutes_not_meeting: [[10, 0.2], [20, 0.35], [30, 0.3], [40, 0.15]]
+
+# --- disability status (ACS six questions) -----------------------------------------------------
+disability:
+  min_age: 18
+  uptake: {value: 0.6, basis: modelling-choice}
+  # One question per type. `rate` is the share of US adults with that difficulty.
+  # `conditions` are the value-set groups (codes/data/valuesets.yaml) of chronic
+  # conditions that carry the difficulty; a patient with one of them has it with
+  # `with_condition_probability` (modelling choice). `from_adl` marks the two types
+  # that are answered from the stay's Barthel assessment instead when the record has one:
+  # dressing below 10 or bathing below 5 points means difficulty dressing or bathing.
+  questions:
+    hearing: {loinc: "69856-3", rate: 0.062, conditions: [disability_hearing]}
+    vision: {loinc: "69857-1", rate: 0.055, conditions: [disability_vision]}
+    cognition: {loinc: "69858-9", rate: 0.139, conditions: [disability_cognition]}
+    mobility: {loinc: "69859-7", rate: 0.122, conditions: [disability_mobility]}
+    self_care: {loinc: "69860-5", rate: 0.036, conditions: [disability_self_care], from_adl: true}
+    independent_living: {loinc: "69861-3", rate: 0.077, conditions: [disability_independent_living]}
+  rate_basis: cdc-dhds-disability
+  with_condition_probability: {value: 0.6, basis: modelling-choice}
+  # The published rates are for all adults; a patient with none of the listed conditions
+  # has the rate times this share (the rest is carried by the patients with a condition),
+  # times the age factor.
+  no_condition_share: {value: 0.7, basis: modelling-choice}
+  age_factor: {"18-39": 0.5, "40-64": 1.0, "65-120": 2.0}
+  age_factor_basis: modelling-choice
+  # ADL cut-offs (Barthel item scores) below which the patient has the difficulty.
+  adl_dressing_below: 10
+  adl_bathing_below: 5
+  answer_yes: "LA33-6"
+  answer_no: "LA32-8"
+
+# --- pregnancy status and intention ------------------------------------------------------------
+pregnancy:
+  # Ages (years) of the people whose pregnancy status is asked. 15-49 is the range in
+  # which the simulation generates pregnancies.
+  status_age_range: [15, 49]
+  # Encounter types at which status is recorded for a person in that age range whose
+  # sex is female and who is not pregnant: before imaging or medicines the emergency
+  # department and the admitting team ask. At a wellness visit it is asked too. During a
+  # pregnancy every encounter records "pregnant".
+  status_encounter_types: [emergency, inpatient]
+  status_basis: modelling-choice
+  status_loinc: "82810-3"
+  status_values: {pregnant: "77386006", not_pregnant: "60001007"}
+  status_display_text: {pregnant: Pregnant, not_pregnant: Not pregnant}
+  intent_loinc: "86645-9"
+  # Pregnancy intention in the next year is asked at the wellness visit of a female patient
+  # in the age range who is not pregnant. The shares are modelling choices (no survey of the
+  # one-year question was found); they follow the age pattern of births.
+  intent_age_range: [15, 44]
+  intent_uptake: {value: 0.8, basis: modelling-choice}
+  # The three intention concepts exist only in the SNOMED CT US Edition, so their coding names that
+  # edition in `version` (as the US Core 9.0.0 example does); the International Edition does not know them.
+  intent_code_version: "http://snomed.info/sct/731000124108"
+  intent_values: {wants: "454411000124108", no_desire: "454401000124105", not_sure: "454381000124105"}
+  intent_weights:
+    "15-24": {wants: 0.05, no_desire: 0.8, not_sure: 0.15}
+    "25-34": {wants: 0.22, no_desire: 0.55, not_sure: 0.23}
+    "35-44": {wants: 0.09, no_desire: 0.78, not_sure: 0.13}
