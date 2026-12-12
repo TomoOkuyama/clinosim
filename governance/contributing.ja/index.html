@@ -2949,7 +2949,7 @@ extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 
 </span></code></pre></div>
 <p><code>DCO</code> GitHub Actions job は trailer 欠落 commit があれば merge を
 block します。</p>
-<p><strong>GitHub の Web エディタの場合</strong> (Git は不要): エディタはこの行を自動では付けません。コミットのダイアログで、上の欄にタイトルを書き、その下の大きな <strong>Extended description</strong> 欄に <code>Signed-off-by: お名前 &lt;メールアドレス&gt;</code> の行を 1 行だけで、コミットのたびに入力してください。GitHub の no-reply アドレス (<code>ID+username@users.noreply.github.com</code>。GitHub のメール設定に表示されます) で構いません。以前のコミットに行がない場合は、PR にその旨を書いてください。メンテナが手伝います。</p>
+<p><strong>GitHub の Web エディタの場合</strong> (Git は不要): このリポジトリは Web でのコミットに sign-off を必須にしているため、GitHub がアカウントの名前とコミット用のメールアドレスでこの行を自動で付けます。アドレスを見せたくない場合は、GitHub のメール設定で「Keep my email addresses private」を選ぶと no-reply アドレスが使われます。以前のコミットに行がない場合は、PR にその旨を書いてください。メンテナが手伝います。</p>
 <p><strong>臨床の方など開発者でない方へ:</strong> 1 つの値の訂正は、<a href="https://github.com/TomoOkuyama/clinosim/issues/new?template=clinical_data_correction.yml">臨床データ訂正フォーム</a> で issue にすればメンテナが適用します。Web エディタでデータファイルを編集する方法もあります。ローカルでの確認は省略して CI に任せて構いません。変更が出力を動かす意図のものであれば、メンテナが回帰テストの golden を再生成し、失敗したチェックの対応も手伝います。詳しくは <a href="../../clinical/README.ja/#git-を使わない場合の手軽な方法"><code>docs/clinical/README.ja.md</code></a> と <a href="../../clinical/when-a-check-fails.ja/">変更がチェックに失敗したとき</a> を参照してください。</p>
 <hr />
 <h2 id="良い-pr-とは">良い PR とは<a class="headerlink" href="#良い-pr-とは" title="Permanent link">&para;</a></h2>
