@@ -2998,6 +2998,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-terminology--外部の用語体系と-fhir-パッケージ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim terminology — 外部の用語体系と FHIR パッケージ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-dataset--名前付きプリセット-dataset-builder" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3679,6 +3690,54 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <code>clinosim audit list</code> で確認)。<code>drug_safety</code> は audit プラグインではない。
 <code>clinosim/audit/README.ja.md</code> と
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/audit-cycles/README.ja.md"><code>../audit-cycles/</code></a> の workflow 参照。</p>
+<h2 id="clinosim-terminology--外部の用語体系と-fhir-パッケージ"><code>clinosim terminology</code> — 外部の用語体系と FHIR パッケージ<a class="headerlink" href="#clinosim-terminology--外部の用語体系と-fhir-パッケージ" title="Permanent link">&para;</a></h2>
+<p><code>clinosim/codes/sources.yaml</code> に載っている外部の用語体系を表示・取得・取り込み・確認します。clinosim が同梱しないパッケージ (JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup) は、SHA256 とバージョンを検証したうえでキャッシュディレクトリ (<code>$CLINOSIM_TERMINOLOGY_DIR</code>、未設定ならユーザーのキャッシュ) に置かれます。詳しくは <a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a> を参照してください。</p>
+<table>
+<thead>
+<tr>
+<th>サブコマンド</th>
+<th>オプション</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim terminology status</code></td>
+<td><code>--country CC</code>, <code>--dir DIR</code>, <code>--json</code></td>
+<td>用語体系ごとに、扱い方・固定した版・インストール先・ライセンスを表示</td>
+</tr>
+<tr>
+<td><code>clinosim terminology fetch [SOURCE_ID ...]</code></td>
+<td><code>--country CC</code>, <code>--with-validation</code>, <code>--dir DIR</code>, <code>--force</code></td>
+<td>国の生成に必要なパッケージ (<code>--with-validation</code> で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします</td>
+</tr>
+<tr>
+<td><code>clinosim terminology import SOURCE_ID PATH</code></td>
+<td><code>--dir DIR</code></td>
+<td>ご自身のライセンスで入手したマスタを取り込む</td>
+</tr>
+<tr>
+<td><code>clinosim terminology update --check</code></td>
+<td><code>--country CC</code>, <code>--json</code>, <code>--fail-on-newer</code>, <code>--timeout S</code> (既定 10)</td>
+<td>用語体系ごとに、提供元がマニフェストの記録より新しい版を公開しているかを報告。ダウンロードも変更もせず、失敗した用語体系だけを「不明」にします</td>
+</tr>
+<tr>
+<td><code>clinosim terminology validator --country CC</code></td>
+<td><code>--jar</code> / <code>--args</code> / <code>--home HOME</code> のどれか、<code>--dir DIR</code></td>
+<td>FHIR validator の jar のパス、その国の追加フラグを表示、または検証用パッケージを <code>HOME/.fhir/packages</code> に配置</td>
+</tr>
+<tr>
+<td><code>clinosim terminology refresh SOURCE_ID</code></td>
+<td><code>--dry-run</code></td>
+<td>メンテナ向け: マニフェストが指定するスクリプトで同梱スナップショットを作り直す (リポジトリのチェックアウトとネットワークが必要)</td>
+</tr>
+<tr>
+<td><code>clinosim terminology provenance</code></td>
+<td></td>
+<td>同梱コードレジストリの表示文字列の出どころを表示</td>
+</tr>
+</tbody>
+</table>
 <h2 id="clinosim-dataset--名前付きプリセット-dataset-builder"><code>clinosim dataset</code> — 名前付きプリセット dataset builder<a class="headerlink" href="#clinosim-dataset--名前付きプリセット-dataset-builder" title="Permanent link">&para;</a></h2>
 <p>4 つの名前付きプリセット (<code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、
 <code>jp-1000</code>) をビルドまたは一覧表示。詳細は

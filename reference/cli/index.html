@@ -1346,6 +1346,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-terminology--external-terminologies-and-fhir-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim terminology — external terminologies and FHIR packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-dataset--named-preset-dataset-builder" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3241,6 +3252,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-terminology--external-terminologies-and-fhir-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim terminology — external terminologies and FHIR packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-dataset--named-preset-dataset-builder" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3927,6 +3949,54 @@ patient profile; byte comparison cannot be used there because LLM text varies. E
 the live set). <code>drug_safety</code> is not an audit plug-in. See
 <code>clinosim/audit/README.md</code> and <a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/audit-cycles/README.md"><code>../audit-cycles/</code></a>
 for the workflow.</p>
+<h2 id="clinosim-terminology--external-terminologies-and-fhir-packages"><code>clinosim terminology</code> — external terminologies and FHIR packages<a class="headerlink" href="#clinosim-terminology--external-terminologies-and-fhir-packages" title="Permanent link">&para;</a></h2>
+<p>Shows, downloads, imports and checks the external terminologies listed in <code>clinosim/codes/sources.yaml</code>. The packages that clinosim does not bundle (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup) go to the cache directory (<code>$CLINOSIM_TERMINOLOGY_DIR</code>, else the platform user cache) after their SHA256 and version are verified. See <a href="../../getting-started/terminologies/">Terminologies: obtaining and updating</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>Options</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim terminology status</code></td>
+<td><code>--country CC</code>, <code>--dir DIR</code>, <code>--json</code></td>
+<td>Per source: how it is handled, the pinned edition, where it is installed and its license</td>
+</tr>
+<tr>
+<td><code>clinosim terminology fetch [SOURCE_ID ...]</code></td>
+<td><code>--country CC</code>, <code>--with-validation</code>, <code>--dir DIR</code>, <code>--force</code></td>
+<td>Download the packages generation needs for a country (<code>--with-validation</code> adds the packages only validators use) or the named sources; installed and verified packages are skipped</td>
+</tr>
+<tr>
+<td><code>clinosim terminology import SOURCE_ID PATH</code></td>
+<td><code>--dir DIR</code></td>
+<td>Import a master you obtained under your own license</td>
+</tr>
+<tr>
+<td><code>clinosim terminology update --check</code></td>
+<td><code>--country CC</code>, <code>--json</code>, <code>--fail-on-newer</code>, <code>--timeout S</code> (default 10)</td>
+<td>Report, per source, whether the owner has published a newer edition than the manifest records; downloads and changes nothing, and a failure marks only that source unknown</td>
+</tr>
+<tr>
+<td><code>clinosim terminology validator --country CC</code></td>
+<td>one of <code>--jar</code>, <code>--args</code>, <code>--home HOME</code>; <code>--dir DIR</code></td>
+<td>Print the FHIR validator jar path, the extra validator flags of the country, or install the validation packages under <code>HOME/.fhir/packages</code></td>
+</tr>
+<tr>
+<td><code>clinosim terminology refresh SOURCE_ID</code></td>
+<td><code>--dry-run</code></td>
+<td>Maintainers: rebuild the bundled snapshots of one source with the script its manifest entry names (needs a checkout and network access)</td>
+</tr>
+<tr>
+<td><code>clinosim terminology provenance</code></td>
+<td></td>
+<td>Where the display texts of the bundled code registries come from</td>
+</tr>
+</tbody>
+</table>
 <h2 id="clinosim-dataset--named-preset-dataset-builder"><code>clinosim dataset</code> — named-preset dataset builder<a class="headerlink" href="#clinosim-dataset--named-preset-dataset-builder" title="Permanent link">&para;</a></h2>
 <p>Build the four named presets (<code>us-100</code>, <code>us-1000</code>, <code>jp-100</code>,
 <code>jp-1000</code>) or list available presets. See
