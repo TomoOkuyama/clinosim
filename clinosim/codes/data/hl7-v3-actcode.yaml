@@ -1,4 +1,5 @@
-# HL7 v3 ActCode — the Encounter.class codes clinosim emits.
+# HL7 v3 ActCode — the Encounter.class codes clinosim emits, and the pharmacy supply types of a
+# MedicationDispense (FF, RF; Issue #4833).
 # English displays verified on tx.fhir.org $lookup (THO). Encounter.class is
 # a Coding with no text slot, so JP output carries the English display there
 # (code-mapping spec §5.3); the Japanese labels serve narrative and lookups.
@@ -14,3 +15,5 @@ codes:
   ACUTE: {en: "inpatient acute",     ja: "急性期入院"}
   HH:    {en: "home health",         ja: "在宅医療"}
   FLD:   {en: "field",               ja: "現地"}
+  FF:    {en: "First Fill",           ja: "初回調剤"}
+  RF:    {en: "Refill",               ja: "再調剤"}

@@ -34,7 +34,8 @@ Condition.ndjson             ImagingStudy.ndjson          PractitionerRole.ndjso
 Coverage.ndjson              Immunization.ndjson          Procedure.ndjson
 Device.ndjson                Location.ndjson              RelatedPerson.ndjson
 DeviceUseStatement.ndjson    MedicationAdministration.ndjson  ServiceRequest.ndjson
-DiagnosticReport.ndjson      MedicationRequest.ndjson     Specimen.ndjson
+DiagnosticReport.ndjson      MedicationDispense.ndjson    Specimen.ndjson
+                             MedicationRequest.ndjson
 manifest.json
 ```
 
@@ -104,7 +105,7 @@ SRC=jp-100/fhir_r4
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
-          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
+          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do
@@ -121,8 +122,8 @@ do
 done
 ```
 
-上のリストは FHIR writer が emit しうる 30 リソース型すべてを含み
-ます (`Provenance`・`Goal`・`CarePlan` は US コホートのみ)。コホートに loop が skip する型が無いことは `manifest.json` と
+上のリストは FHIR writer が emit しうる 31 リソース型すべてを含み
+ます (`Provenance`・`Goal`・`CarePlan`・`MedicationDispense` は US コホートのみ)。コホートに loop が skip する型が無いことは `manifest.json` と
 突き合わせて確認できます:
 
 ```bash
@@ -138,7 +139,7 @@ jq -r '.output[].type' "${SRC}/manifest.json" | sort
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
-          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
+          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do

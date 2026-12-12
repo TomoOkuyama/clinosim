@@ -23,6 +23,7 @@ from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
 from clinosim.modules.output.fhir_r4.lib.localization import _dept_display
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
 from clinosim.modules.output.fhir_r4.lib.us_core_terminology import us_core_coding
+from clinosim.modules.output.fhir_r4.medications.dispense import pharmacy_organizations
 from clinosim.modules.staff.engine import roster_departments
 
 LOCATION_KEY_SYSTEM = structural_key_system("location-key")
@@ -180,6 +181,23 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
         root_org["telecom"] = [{"system": "phone", "value": str(us_identity["phone"]), "use": "work"}]
         root_org["address"] = [_us_address(us_identity, country)]
     entries.append(entry(root_org))
+
+    # Issue #4833: the community pharmacies that fill the take-home prescriptions of a
+    # US export (the performer of a MedicationDispense); a country that does not apply
+    # US Core has no dispenses and so no pharmacy records.
+    if profile.uses("us_core"):
+        for pharmacy_id, pharmacy_name in pharmacy_organizations():
+            entries.append(
+                entry(
+                    {
+                        "resourceType": "Organization",
+                        "id": pharmacy_id,
+                        "active": True,
+                        "type": [dual_slot_concept("hl7-organization-type", "prov", lang_for(country))],
+                        "name": pharmacy_name,
+                    }
+                )
+            )
 
     # Main-building Location — referenced by PractitionerRole.location fallback
     # (CY8-07) for staff without a ward assignment. fix 2: the

@@ -5,11 +5,11 @@
     "source_file": "https://tx.fhir.org/r4/CodeSystem/$lookup (preferred term, synonyms, FSN)",
     "extracted_at": "2026-11-10",
     "edition_version": "http://snomed.info/sct/900000000000207008/version/20250201",
-    "clinosim_codes_total": 319,
+    "clinosim_codes_total": 323,
     "clinosim_codes_missing_from_source": [
       "303408005"
     ],
-    "note": "SNOMED CT codes in codes/data/snomed-ct.yaml with their English preferred term, synonyms and FSN (Issue #3127). Codes missing from the source are unknown to the International Edition. Issue #3680 added seven body-structure concepts (looked up on tx.fhir.org 2026-11-24, edition 20260701; display and active English designations). Issue #3837 added 702172008 \"Home CPAP unit\" (looked up on tx.fhir.org 2026-11-26, edition 20260701). Issue #4424 added 10828004 \"Positive\" (looked up on tx.fhir.org 2026-12-07, edition 20260701; display and active English designations). Issue #4825 added 248234008, 300202002, 450847001 and 422768004, the AVPU level-of-consciousness findings (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4830 added 736271009 \"Outpatient care plan\" and 736372004 \"Discharge care plan\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and FSN). Issue #4829 added thirteen answer concepts of the US Core patient demographic elements (individual sex, gender identity, sexual orientation, interpreter needed), looked up on tx.fhir.org 2026-12-12. Issue #4835 added 106292003 \"Professional nurse\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4832 added the implantable-device concepts 705637003, 118378005, 360129009, 313062001, 469999008, 470237009, 257302005, 68183006, 271003 and 705856006 (looked up on tx.fhir.org 2026-12-12, edition 20260701; display only)."
+    "note": "SNOMED CT codes in codes/data/snomed-ct.yaml with their English preferred term, synonyms and FSN (Issue #3127). Codes missing from the source are unknown to the International Edition. Issue #3680 added seven body-structure concepts (looked up on tx.fhir.org 2026-11-24, edition 20260701; display and active English designations). Issue #3837 added 702172008 \"Home CPAP unit\" (looked up on tx.fhir.org 2026-11-26, edition 20260701). Issue #4424 added 10828004 \"Positive\" (looked up on tx.fhir.org 2026-12-07, edition 20260701; display and active English designations). Issue #4825 added 248234008, 300202002, 450847001 and 422768004, the AVPU level-of-consciousness findings (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4830 added 736271009 \"Outpatient care plan\" and 736372004 \"Discharge care plan\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and FSN). Issue #4829 added thirteen answer concepts of the US Core patient demographic elements (individual sex, gender identity, sexual orientation, interpreter needed), looked up on tx.fhir.org 2026-12-12. Issue #4835 added 106292003 \"Professional nurse\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations). Issue #4832 added the implantable-device concepts 705637003, 118378005, 360129009, 313062001, 469999008, 470237009, 257302005, 68183006, 271003 and 705856006 (looked up on tx.fhir.org 2026-12-12, edition 20260701; display only). Issue #4833 added 182884001, 400978007, 715036001 (the US Core medication adherence findings) and 116154003 \"Patient\" (looked up on tx.fhir.org 2026-12-12, edition 20260701; display and active English designations)."
   },
   "concept": [
     {
@@ -5943,6 +5943,54 @@
       "code": "705856006",
       "display": "Internal spinal fixation system",
       "designation": []
+    },
+    {
+      "code": "182884001",
+      "display": "Drug compliance good",
+      "designation": [
+        {
+          "use": "900000000000003001",
+          "value": "Drug compliance good (finding)"
+        },
+        {
+          "use": "900000000000013009",
+          "value": "Adherence to medication regime"
+        },
+        {
+          "use": "900000000000013009",
+          "value": "Adherence to medication regimen"
+        }
+      ]
+    },
+    {
+      "code": "400978007",
+      "display": "Drug compliance poor",
+      "designation": [
+        {
+          "use": "900000000000003001",
+          "value": "Drug compliance poor (finding)"
+        }
+      ]
+    },
+    {
+      "code": "715036001",
+      "display": "Does not take medication",
+      "designation": [
+        {
+          "use": "900000000000003001",
+          "value": "Does not take medication (finding)"
+        }
+      ]
+    },
+    {
+      "code": "116154003",
+      "display": "Patient",
+      "designation": [
+        {
+          "use": "900000000000003001",
+          "value": "Patient (person)"
+        }
+      ]
     }
   ]
 }

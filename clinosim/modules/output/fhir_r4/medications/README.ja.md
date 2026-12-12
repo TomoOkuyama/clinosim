@@ -1,4 +1,4 @@
-# `fhir_r4/medications/` — MedicationRequest + MedicationAdministration builder
+# `fhir_r4/medications/` — MedicationRequest + MedicationAdministration builder (+ US MedicationDispense pass)
 
 ## 概要
 
@@ -94,6 +94,20 @@ CIF の `hold_reason` を `hold_reason_display` で出力言語にして出す
 投与を拒否」。status が記録している内容そのもの) を出す。拒否の原因はモデル化
 されていないため、作り出さない。CIF に理由の無い保留には理由を出さない。
 
+### 薬局での調剤と服薬状況 (US のみ、`dispense.py`)
+
+持ち帰り処方 (外来・救急・退院の `rxdc-` / `rxopd-` MedicationRequest) は地域の薬局で調剤される。調剤 1 回が `MedicationDispense` 1 件 (US Core 9.0.0 `us-core-medicationdispense`、USCDI v6 Medications: dispense)。`build_medication_dispense_resources` は `_build_bundle` の中で死亡とスナップショットの gate の後に、gate を通った MedicationRequest を対象に走る (Provenance と同じ)。そのため export にある処方だけを指す。入院中の投与は MedicationAdministration であり調剤ではない。JP は出力しない (clinosim がモデル化する範囲で JP Core の MedicationDispense の必要はない)。CIF のフィールドは追加も変更もしない。
+
+設計 (5 軸):
+
+- **データ品質**: `authorizingPrescription` は MedicationRequest。`medicationCodeableConcept`・`subject`・`dosageInstruction` は処方からコピーする。初回調剤は処方した Encounter を `context` に持つ (再調剤は薬局での出来事で encounter は無い)。`performer.actor` は合成の薬局 Organization (`pharmacy-<key>`、`reference_data/us-medication-dispense.yaml` に列挙し、施設マスターと一緒に出す)。`type` は `v3-ActCode` の `FF` (初回) / `RF` (再調剤)。id は `mdsp-` + `{処方 id}-{調剤番号}` のハッシュで、構造キーは identifier に持つ。
+- **臨床整合**: `daysSupply` は処方の供給日数。`quantity` は 1 回量 x その供給日数に含まれる 1 回投与の回数 (`頻度 x 日数 / (周期 x 周期単位の日数)` を切り捨て)、単位は処方した 1 回量の単位 (例: 5 mg 1 日 1 回 30 日 = 150 mg)。必要時の範囲・速度・期限なしの供給のように正確な回数が決まらないときは出さない。慢性の処方は有効な間、`daysSupply` 日ごとに `refills_authorized` 回まで再調剤される。急性の処方と、供給が尽きて終わった処方には再調剤がない。シミュレーターが各再診で書く更新処方が慢性の経過であり、再調剤は処方から更新までの間だけを埋める。
+- **時間整合**: 調剤は処方の後に渡される (初回は処方の 30〜360 分後に日単位の遅れを足した時刻、再調剤は供給が尽きる日以降の受取時刻)。更新日以降、スナップショット日の終わりより後、死亡日以降には渡さない。準備されたが受け取られなかった調剤は `cancelled` (FHIR の定義: 「調剤された製品は受け取られず、今後も受け取られない」)。`whenPrepared` と `statusReasonCodeableConcept` を持ち、`whenHandedOver` は無い。初回を受け取らなければ再調剤は無い。`declined` (薬局が調剤を断る) はそのような出来事をモデル化していないので使わない。
+- **モジュールの責務**: bundle の entry (処方・Patient の生年月日・スナップショット日・死亡日) だけを読み、シミュレーションの乱数ストリームを使わず、CIF フィールドを書かない。薬局の一覧と各確率は `reference_data/us-medication-dispense.yaml` のデータ。
+- **統計整合**: 初回調剤が受け取られない割合は、export 内にその薬の先行処方が無い処方 (新規開始) で 28 %、18 歳以下の患者で 13 %。出典は Fischer ほか, J Gen Intern Med 2010 (電子処方 195,930 件: 新規処方の 72 %、18 歳以下の患者の処方の 87 % が調剤された)。更新の 15 %、再調剤の 8 %、受取の遅れと時刻、再調剤の回数、薬局の一覧は本シミュレーターのモデル上の選択で、ファイルにそう明記してある。乱数はすべて処方 id の `determinism.sha_*` ハッシュなので、同じオプションなら同じ調剤になり、別の処方が増減してもこの処方は動かない。
+
+**服薬状況** (`us-core-medication-adherence` extension、USCDI v6 Medications: adherence、`MedicationRequest` 上): 更新された処方は 1 件の申告を持つ。更新日に患者が述べたもの (`informationSource` は SNOMED CT 116154003「Patient」)。受け取った調剤が 1 件も無ければ「Does not take medication」(715036001)、処方から更新までの日数の 80 % 以上を受け取った調剤がカバーしていれば「Drug compliance good」(182884001) (proportion of days covered。80 % は Pharmacy Quality Alliance の adherence measures ページ https://www.pqa.org/adherence-measures (2026-12-12 閲覧) が示す標準の閾値)、それ未満なら「Drug compliance poor」(400978007)。更新されなかった処方は何も述べない: 不明な服薬状況は不明のままにする。
+
 ### 化学療法サイクル MR + MAR (v0.5 → v0.6.0)
 
 各 `chemo_visit` LifeEvent について、[`order`](../../../order/README.ja.md)
@@ -139,7 +153,7 @@ fragment builder のみを移し、`_bb_*` 登録は inline_bb に残した。
 
 ## 決定論
 
-該当なし — CIF order + MAR record に対する pure builder。
+builder は CIF order + MAR record に対する pure な処理。US の調剤 pass (`dispense.py`) はシミュレーションの乱数ストリームを使わず、未受取・受取の遅れ・受取時刻・薬局はすべて MedicationRequest id の `determinism.sha_*` ハッシュなので、同じオプションなら同じ調剤になる。
 
 ## 依存
 
@@ -215,6 +229,7 @@ fragment builder のみを移し、`_bb_*` 登録は inline_bb に残した。
 clinosim/modules/output/fhir_r4/medications/
   __init__.py                        namespace stub (builder は ../builder.py / ../lib/inline_bb.py が import)
   medications.py                     _build_medication_request + _build_discharge_medication_request + _build_medication_admin + JP eCS fragment
+  dispense.py                        US Core MedicationDispense pass + 服薬状況 extension (設定: ../reference_data/us-medication-dispense.yaml)
 ```
 
 ## テスト

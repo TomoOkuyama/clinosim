@@ -33,7 +33,8 @@ Condition.ndjson             ImagingStudy.ndjson          PractitionerRole.ndjso
 Coverage.ndjson              Immunization.ndjson          Procedure.ndjson
 Device.ndjson                Location.ndjson              RelatedPerson.ndjson
 DeviceUseStatement.ndjson    MedicationAdministration.ndjson  ServiceRequest.ndjson
-DiagnosticReport.ndjson      MedicationRequest.ndjson     Specimen.ndjson
+DiagnosticReport.ndjson      MedicationDispense.ndjson    Specimen.ndjson
+                             MedicationRequest.ndjson
 manifest.json
 ```
 
@@ -105,7 +106,7 @@ SRC=jp-100/fhir_r4
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
-          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
+          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do
@@ -122,7 +123,7 @@ do
 done
 ```
 
-The list above covers all 30 resource types the FHIR writer can emit (`Provenance`, `Goal` and `CarePlan` only in a US cohort).
+The list above covers all 31 resource types the FHIR writer can emit (`Provenance`, `Goal`, `CarePlan` and `MedicationDispense` only in a US cohort).
 To check that a cohort contains nothing the loop would skip, compare it
 with `manifest.json`:
 
@@ -139,7 +140,7 @@ exactly as with the loop above.
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen Observation \
-          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration \
+          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do

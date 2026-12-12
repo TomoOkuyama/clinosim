@@ -97,6 +97,7 @@ from clinosim.modules.output.fhir_r4.lib.inline_bb import (
     _bb_vitals,
 )
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for, register_in_cif_metadata
+from clinosim.modules.output.fhir_r4.medications.dispense import build_medication_dispense_resources
 from clinosim.modules.output.fhir_r4.medications.held_statement import _bb_held_medication_statements
 from clinosim.modules.output.fhir_r4.medications.medications import align_ma_category_with_encounters
 from clinosim.modules.output.fhir_r4.post_process import (
@@ -1018,6 +1019,18 @@ def _build_bundle(
             snapshot_drop_counter["__scrubbed_refs__"] = (
                 snapshot_drop_counter.get("__scrubbed_refs__", 0) + _snap_scrubbed
             )
+
+    # Issue #4833: US Core MedicationDispense (the pharmacy fills of the take-home
+    # prescriptions that survived the gates above) and the patient-reported adherence
+    # of the renewed ones; pure derivation from the entries, no RNG.
+    if country_profile(country).uses("us_core"):
+        for dispense in build_medication_dispense_resources(
+            entries,
+            country=country,
+            snapshot_date=ctx.snapshot_date,
+            death_date=str(_pat_dod_str)[:10] if _pat_dod_str else None,
+        ):
+            entries.append(entry(dispense))
 
     # Issue #4828: US Core Provenance (author, author role, author time, author
     # organization) for the resources that survived the gates above, so it never

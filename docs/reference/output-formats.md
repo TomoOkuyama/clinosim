@@ -91,6 +91,7 @@ output/fhir_r4/
 ├── CarePlan.ndjson                  # US only: assessment and plan of each chronic follow-up visit and discharge (US Core CarePlan)
 ├── AllergyIntolerance.ndjson        # Patient-level (deduplicated)
 ├── Coverage.ndjson                  # Insurance enrollment (US payors; JP Core 被保険者番号/記号/番号/枝番 for JP)
+├── MedicationDispense.ndjson        # US only (US Core 9.0.0 us-core-medicationdispense): the pharmacy fills of the take-home prescriptions (first fill and refills, or not picked up); a renewed MedicationRequest carries the patient-reported adherence extension
 ├── Provenance.ndjson                # US only (US Core 9.0.0 us-core-provenance): author, author role, author time and author organization of the clinical records; one per authoring act, targets by reference
 ├── Practitioner.ndjson              # Doctors, nurses, technicians
 ├── PractitionerRole.ndjson          # Specialty + organization + ward location
@@ -262,6 +263,7 @@ described in
 | Observation | code (LOINC), valueQuantity (UCUM units + system + code), referenceRange (low/high/text/source extension for JP Core), interpretation (N/H/L/HH/LL), encounter, performer |
 | Condition | code (ICD-10-CM with display), category (encounter-diagnosis / problem-list-item), severity (SNOMED), stage (NYHA, CKD G, GOLD, etc.), clinicalStatus (active/resolved), onsetDateTime, recordedDate, encounter |
 | MedicationRequest | medicationCodeableConcept (RxNorm), dosageInstruction (text + doseAndRate + timing repeat + route SNOMED), encounter, requester, reasonReference |
+| MedicationDispense (US only) | status (completed / cancelled when not picked up), medicationCodeableConcept, subject, context (first fill), performer (pharmacy Organization), authorizingPrescription, type (first fill / refill), quantity, daysSupply, whenPrepared, whenHandedOver, dosageInstruction |
 | MedicationAdministration | dosage (dose SimpleQuantity + route + rateQuantity for continuous), context, performer, reasonReference |
 | Procedure | code (CPT / K-code), category (SNOMED: surgical/diagnostic/therapeutic), encounter, performedPeriod, performer[] with function (surgeon/anaesthetist), recorder, reasonReference, bodySite (SNOMED), location (operating room), outcome (SNOMED), complication (SNOMED) |
 | DocumentReference | type (LOINC; see [`../clinical_documents.md`](../clinical_documents.md#document-scope) for the per-document codes), category (clinical-note), subject, date, author, content.attachment (base64 text/plain, size, sha1 hash), context (encounter period, related Procedure) |

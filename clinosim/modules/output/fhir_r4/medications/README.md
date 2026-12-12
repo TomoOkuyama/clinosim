@@ -1,4 +1,4 @@
-# `fhir_r4/medications/` — MedicationRequest + MedicationAdministration builders
+# `fhir_r4/medications/` — MedicationRequest + MedicationAdministration builders (+ US MedicationDispense pass)
 
 ## Purpose
 
@@ -86,6 +86,20 @@ the shared rule.
   discharge-medication reason / narrow-target dose defaults
   ([`antibiotic/_narrow_dose_defaults.py`](../../../antibiotic/_narrow_dose_defaults.py)).
 
+### Pharmacy fills and adherence (US only, `dispense.py`)
+
+Take-home prescriptions (the `rxdc-` / `rxopd-` MedicationRequests of an outpatient visit, an emergency visit and an inpatient discharge) are filled at a community pharmacy; each fill is one `MedicationDispense` (US Core 9.0.0 `us-core-medicationdispense`, USCDI v6 Medications: dispense). `build_medication_dispense_resources` runs in `_build_bundle` after the death and snapshot gates, on the MedicationRequests that survived them (as the Provenance pass does), so a dispense can only name a request that is in the export. Inpatient doses are MedicationAdministrations, not dispenses. A JP export gets none (JP Core has no MedicationDispense need that clinosim models), and no CIF field is added or changed.
+
+The design, on the five axes:
+
+- **Data quality**: `authorizingPrescription` is the MedicationRequest; `medicationCodeableConcept`, `subject` and `dosageInstruction` are copied from it; the first fill carries the prescribing Encounter as `context` (a refill happens at the pharmacy, with no encounter); `performer.actor` is a synthetic pharmacy Organization (`pharmacy-<key>`, listed in `reference_data/us-medication-dispense.yaml`, emitted with the facility master records); `type` is `FF` (first fill) or `RF` (refill) of `v3-ActCode`; the id is `mdsp-` + the hash of `{request id}-{fill number}` and the structural key is the identifier.
+- **Clinical coherence**: `daysSupply` is the prescription's supply duration. `quantity` is the dose times the whole doses in that supply (`frequency x days / (period x days per period unit)`, rounded down), in the unit of the prescribed dose (for example 5 mg once a day for 30 days is 150 mg), and is left out when the dosage gives no exact count (an as-needed range, a rate, an open-ended supply). A chronic prescription is refilled every `daysSupply` days while it is valid, up to `refills_authorized`; an acute course, and a prescription that ended when its supply ran out, have no refill. The renewals the simulator writes at each follow-up visit are the chronic courses, so the refills only fill the time between a prescription and its renewal.
+- **Temporal coherence**: a fill is handed over after the prescription was written (the first fill 30 to 360 minutes after it plus a delay in days, a refill at a pickup hour on or after the day the supply runs out), never on or after the renewal date, never after the end of the snapshot day, never on or after the day of death. A fill that was prepared and never collected is `cancelled` (FHIR: "the dispensed product was not and will never be picked up"), has `whenPrepared` and a `statusReasonCodeableConcept`, and no `whenHandedOver`; after a first fill that was not picked up there is no refill. `declined` (the pharmacy refused to dispense) is not used because no such event is modelled.
+- **Module responsibility**: the module reads only the bundle entries (prescription, Patient birth date, snapshot date, death date), draws nothing from the simulation's random stream and writes no CIF field; the pharmacy list and every rate are data in `reference_data/us-medication-dispense.yaml`.
+- **Statistical coherence**: the share of first fills never picked up is 28 % for a prescription with no earlier prescription of the drug in the export (a new start) and 13 % for a patient aged 18 or younger, read from Fischer et al., J Gen Intern Med 2010 (195,930 e-prescriptions: 72 % of new prescriptions and 87 % of those of patients aged 18 and younger were filled). The 15 % for a renewal, the 8 % for a refill, the pickup delays and times, the number of refills and the pharmacy list are modelling choices of this simulator, labelled as such in the file. Every draw is a `determinism.sha_*` hash of the request id, so the same options give the same fills and another prescription does not move this one's.
+
+**Medication adherence** (`us-core-medication-adherence` extension, USCDI v6 Medications: adherence, on `MedicationRequest`): a renewed prescription carries one statement, asserted on the renewal date by the patient (`informationSource` SNOMED CT 116154003 "Patient"): "Does not take medication" (715036001) when no fill was picked up, otherwise "Drug compliance good" (182884001) when at least 80 % of the days between the prescription and its renewal were covered by picked-up fills (proportion of days covered; 80 % is the standard threshold stated on the Pharmacy Quality Alliance adherence measures page, https://www.pqa.org/adherence-measures, read 2026-12-12), else "Drug compliance poor" (400978007). A prescription that was not renewed states nothing: an unknown adherence is left unknown.
+
 **Dose not given** (Issue #4761): a `MedicationAdministration` that is
 `on-hold` (CIF `held`) or `not-done` (CIF `refused`) states why in
 `statusReason[0].text` (R4 `statusReason`, 0..*, CodeableConcept, example
@@ -147,7 +161,7 @@ The `_bb_*` registered names live in
 
 ## Determinism
 
-Not applicable — pure builders over CIF orders + MAR records.
+The builders are pure over CIF orders + MAR records. The US dispense pass (`dispense.py`) draws nothing from the simulation's random stream: every choice (not picked up, pickup delay, pickup time, pharmacy) is a `determinism.sha_*` hash of the MedicationRequest id, so the same options give the same fills.
 
 ## Dependencies
 
@@ -223,6 +237,7 @@ Not applicable — pure builders over CIF orders + MAR records.
 clinosim/modules/output/fhir_r4/medications/
   __init__.py                        namespace stub (builders imported by ../builder.py / ../lib/inline_bb.py)
   medications.py                     _build_medication_request + _build_discharge_medication_request + _build_medication_admin + JP eCS fragments
+  dispense.py                        US Core MedicationDispense pass + adherence extension (settings: ../reference_data/us-medication-dispense.yaml)
 ```
 
 ## Testing

@@ -1,0 +1,98 @@
+# What it is: The settings for the pharmacy fills (MedicationDispense records) of a US export: the
+#   pharmacies that fill the prescriptions, how often a prescription is never picked up, how long a patient
+#   waits before collecting a fill, and the coverage level that separates good from poor adherence.
+# Affects: The MedicationDispense.ndjson file of a US export (which fills exist, their dates and status),
+#   the pharmacy Organization records in Organization.ndjson, and the patient-reported adherence statement
+#   on a renewed MedicationRequest. A JP export is not affected.
+# Read by: clinosim/modules/output/fhir_r4/medications/dispense.py and
+#   clinosim/modules/output/fhir_r4/encounters/facility.py (the pharmacy records).
+# How to edit: Edit as text only. Probabilities are between 0 and 1. In a day-count table (`delay_days`
+#   keys) every key is a whole number of days and the weights are relative (they need not sum to 1). A
+#   pharmacy needs a unique `key` (it becomes the id `pharmacy-<key>`), so never rename a key of a
+#   published cohort without accepting that the ids change.
+# Units: probabilities are fractions (0.28 = 28 %); delays are days; handover minutes are minutes after
+#   the prescription was written; `pickup_hour` is the hour of the day (24-hour clock, local time of the
+#   timestamps); `pdc_threshold` is a fraction of days covered.
+# Source: metadata.sources for the not-picked-up rates (Fischer 2010) and the adherence threshold (Pharmacy
+#   Quality Alliance adherence measures page); every other number and the pharmacy names are a
+#   modelling choice of this simulator (no published source was read for them).
+# Terms: see docs/reference/glossary.md. Specific to this file: "fill" is one handing-over of a medicine by a
+#   pharmacy; "first fill" is the first fill of a prescription and a "refill" a later fill of the same
+#   prescription; "renewal" is a new prescription written at a later visit for the same drug; "new start" is
+#   a prescription with no earlier prescription of the drug in the export; "not picked up" is a fill that
+#   was prepared and never collected (FHIR status `cancelled`); "PDC" is the proportion of days covered:
+#   the share of the days between a prescription and its renewal on which the patient had medicine from a
+#   fill that was picked up.
+#
+# Notes: A prescription written at an outpatient visit, an emergency visit or an inpatient discharge is
+#   filled at a community pharmacy; inpatient doses are administrations, not fills. The refill rule
+#   (`refills_authorized`) only repeats a fill while the prescription is still valid, that is before its
+#   renewal date; a prescription that ended when its supply ran out has no refill.
+metadata:
+  kind: reference
+  name: us-medication-dispense
+  sources:
+    - id: fischer-2010-primary-nonadherence
+      kind: paper
+      title: >-
+        Fischer MA, Stedman MR, Lii J, et al. Primary medication non-adherence: analysis of 195,930
+        electronic prescriptions. J Gen Intern Med 2010;25(4):284-290. In a community e-prescribing
+        initiative about 78 % of the e-prescriptions were filled and about 72 % of those for new
+        medications; patients aged 18 and younger filled 87 %; new prescriptions for hypertension,
+        hyperlipidemia and diabetes were not filled in about 28 % to 31 %.
+      url: https://pubmed.ncbi.nlm.nih.gov/20131023/
+      read_on: 2026-12-12
+    - id: pqa-pdc-80-percent
+      kind: guideline
+      title: >-
+        Pharmacy Quality Alliance, "Adherence Measures" web page: PQA assesses adherence with the
+        proportion of days covered (PDC) methodology and states that clinical evidence supports a
+        standard threshold of 80 % (90 % for the antiretroviral measure). The page shows no
+        publication date or version; read on the date given here.
+      url: https://www.pqa.org/adherence-measures
+      read_on: 2026-12-12
+
+# Synthetic community pharmacies (invented names, not real businesses). Each patient uses one of them,
+# chosen from the patient id, so every fill of a patient comes from the same pharmacy.
+pharmacies:
+  - {key: riverside, name: "Riverside Community Pharmacy"}
+  - {key: maple-street, name: "Maple Street Pharmacy"}
+  - {key: lakeview, name: "Lakeview Family Pharmacy"}
+  - {key: hillcrest, name: "Hillcrest Health Pharmacy"}
+  - {key: oakwood, name: "Oakwood Drug Store"}
+  - {key: harbor, name: "Harbor Point Pharmacy"}
+
+fill:
+  # Chance that a first fill is never picked up. `new_start` and `age_18_and_under` are read from the
+  # source above (28 % = 100 % - 72 % filled for new medications; 13 % = 100 % - 87 % filled for
+  # patients aged 18 and younger). `renewal` is a modelling choice: the source gives no figure for
+  # renewals alone, only 22 % for all e-prescriptions together with the 28 % of new ones, so a renewal
+  # is set below that.
+  not_picked_up_probability:
+    new_start: 0.28
+    renewal: 0.15
+    age_18_and_under: 0.13
+  # A patient this age or younger (whole years at the prescription date) uses the `age_18_and_under` rate.
+  child_max_age_years: 18
+  # Chance that a refill is prepared and never picked up (modelling choice; no source was read).
+  refill_not_picked_up_probability: 0.08
+  # How many refills one prescription may have (modelling choice). A 30-day prescription renewed at
+  # visits 15 to 120 days apart needs at most 3.
+  refills_authorized: 5
+  # Days between the day a first fill could be collected (the day it was written) and the day it is
+  # collected, with relative weights (modelling choice).
+  first_fill_delay_days: {0: 85, 1: 8, 2: 4, 3: 3}
+  # The same for a refill, counted from the day the previous supply runs out (modelling choice).
+  refill_delay_days: {0: 70, 1: 10, 2: 7, 3: 5, 5: 5, 7: 3}
+  # The first fill is collected between these many minutes after the prescription was written (modelling
+  # choice; the pharmacy needs time to prepare it).
+  first_fill_handover_minutes: {min: 30, max: 360}
+  # A refill is collected at an hour of the day between these (24-hour clock, inclusive), modelling choice.
+  pickup_hour: {min: 9, max: 18}
+  # The pharmacy prepares a fill this many minutes before it is handed over (modelling choice).
+  prepared_minutes_before_handover: 15
+
+adherence:
+  # A renewed prescription is rated "good" when at least this share of the days between the prescription
+  # and its renewal were covered by fills that were picked up, "poor" below it.
+  pdc_threshold: 0.8
