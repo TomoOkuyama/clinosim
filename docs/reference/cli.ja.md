@@ -244,6 +244,20 @@ audit はモジュールごとのプラグインで動く。現在登録済み�
 `clinosim/audit/README.ja.md` と
 [`../audit-cycles/`](../audit-cycles/README.ja.md) の workflow 参照。
 
+## `clinosim terminology` — 外部の用語体系と FHIR パッケージ
+
+`clinosim/codes/sources.yaml` に載っている外部の用語体系を表示・取得・取り込み・確認します。clinosim が同梱しないパッケージ (JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup) は、SHA256 とバージョンを検証したうえでキャッシュディレクトリ (`$CLINOSIM_TERMINOLOGY_DIR`、未設定ならユーザーのキャッシュ) に置かれます。詳しくは [用語体系の取得と更新](../getting-started/terminologies.ja.md) を参照してください。
+
+| サブコマンド | オプション | 説明 |
+|---|---|---|
+| `clinosim terminology status` | `--country CC`, `--dir DIR`, `--json` | 用語体系ごとに、扱い方・固定した版・インストール先・ライセンスを表示 |
+| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force` | 国の生成に必要なパッケージ (`--with-validation` で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします |
+| `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | ご自身のライセンスで入手したマスタを取り込む |
+| `clinosim terminology update --check` | `--country CC`, `--json`, `--fail-on-newer`, `--timeout S` (既定 10) | 用語体系ごとに、提供元がマニフェストの記録より新しい版を公開しているかを報告。ダウンロードも変更もせず、失敗した用語体系だけを「不明」にします |
+| `clinosim terminology validator --country CC` | `--jar` / `--args` / `--home HOME` のどれか、`--dir DIR` | FHIR validator の jar のパス、その国の追加フラグを表示、または検証用パッケージを `HOME/.fhir/packages` に配置 |
+| `clinosim terminology refresh SOURCE_ID` | `--dry-run` | メンテナ向け: マニフェストが指定するスクリプトで同梱スナップショットを作り直す (リポジトリのチェックアウトとネットワークが必要) |
+| `clinosim terminology provenance` | | 同梱コードレジストリの表示文字列の出どころを表示 |
+
 ## `clinosim dataset` — 名前付きプリセット dataset builder
 
 4 つの名前付きプリセット (`us-100`、`us-1000`、`jp-100`、

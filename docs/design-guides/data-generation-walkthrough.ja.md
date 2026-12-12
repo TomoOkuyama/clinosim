@@ -239,7 +239,7 @@ encounter binding、`narrative=None`)を作る。実際の自然文は Stage 2 �
 - FHIR resource を足す = `register_bundle_builder` で builder を登録(AD-56、dispatch は編集しない)。
 - 出力形式を足す = `register_output_adapter`(CSV が実例)。
 
-現在 25+ resource type(Patient / Encounter / Condition / Observation / MedicationRequest /
+現在 33 resource type(Patient / Encounter / Condition / Observation / MedicationRequest /
 MedicationAdministration / Procedure / DiagnosticReport / ServiceRequest / ImagingStudy /
 DocumentReference / Composition / ClinicalImpression / CareTeam / AllergyIntolerance /
 Immunization / FamilyMemberHistory / Coverage / Device / Specimen / Organization / Location /

@@ -249,6 +249,20 @@ the live set). `drug_safety` is not an audit plug-in. See
 `clinosim/audit/README.md` and [`../audit-cycles/`](../audit-cycles/README.md)
 for the workflow.
 
+## `clinosim terminology` — external terminologies and FHIR packages
+
+Shows, downloads, imports and checks the external terminologies listed in `clinosim/codes/sources.yaml`. The packages that clinosim does not bundle (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup) go to the cache directory (`$CLINOSIM_TERMINOLOGY_DIR`, else the platform user cache) after their SHA256 and version are verified. See [Terminologies: obtaining and updating](../getting-started/terminologies.md).
+
+| Subcommand | Options | Description |
+|---|---|---|
+| `clinosim terminology status` | `--country CC`, `--dir DIR`, `--json` | Per source: how it is handled, the pinned edition, where it is installed and its license |
+| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force` | Download the packages generation needs for a country (`--with-validation` adds the packages only validators use) or the named sources; installed and verified packages are skipped |
+| `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | Import a master you obtained under your own license |
+| `clinosim terminology update --check` | `--country CC`, `--json`, `--fail-on-newer`, `--timeout S` (default 10) | Report, per source, whether the owner has published a newer edition than the manifest records; downloads and changes nothing, and a failure marks only that source unknown |
+| `clinosim terminology validator --country CC` | one of `--jar`, `--args`, `--home HOME`; `--dir DIR` | Print the FHIR validator jar path, the extra validator flags of the country, or install the validation packages under `HOME/.fhir/packages` |
+| `clinosim terminology refresh SOURCE_ID` | `--dry-run` | Maintainers: rebuild the bundled snapshots of one source with the script its manifest entry names (needs a checkout and network access) |
+| `clinosim terminology provenance` | | Where the display texts of the bundled code registries come from |
+
 ## `clinosim dataset` — named-preset dataset builder
 
 Build the four named presets (`us-100`, `us-1000`, `jp-100`,

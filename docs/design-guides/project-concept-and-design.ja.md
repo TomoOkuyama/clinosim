@@ -137,8 +137,7 @@
 
 ## 7. 現在地とロードマップ(2026-12-10 時点)
 
-- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。US p=10k / JP p=5k の production cohort が audit 全 PASS で生成可能。36 疾患 + 47 外来 / ED 病態、41 モジュール、25+ FHIR R4 resource 型 emit。縦断サービスライン (腫瘍 + 産科 — がん chronic marker × 化学療法 regimen サイクル + per-cycle drug MedicationRequest/Administration × 放射線治療 Procedure × **時限 `TemporalStatePeriod` 妊娠 lifecycle** (受精 → 妊婦健診 12/24/36 週 → 分娩 encounter → 産褥) × 新生児 Patient chain × 妊娠中絶 outcome × Z37 過去出産 problem-list-item (state_history 由来)) は META #957 Incr 1 (PR #1051) で完成 — 詳細は `docs/reference/oncology-obstetric-service-lines.ja.md` + AD-71 `docs/architecture/architecture-notes.ja.md` §9。
-  32 疾患 + 46 外来/ED 条件、33 modules、FHIR R4 で 25+ resource type を emit。
+- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。US p=10k / JP p=5k の production cohort が audit 全 PASS で生成可能。36 疾患 + 47 外来 / ED 病態、41 モジュール、33 種の FHIR R4 resource 型 emit。縦断サービスライン (腫瘍 + 産科 — がん chronic marker × 化学療法 regimen サイクル + per-cycle drug MedicationRequest/Administration × 放射線治療 Procedure × **時限 `TemporalStatePeriod` 妊娠 lifecycle** (受精 → 妊婦健診 12/24/36 週 → 分娩 encounter → 産褥) × 新生児 Patient chain × 妊娠中絶 outcome × Z37 過去出産 problem-list-item (state_history 由来)) は META #957 Incr 1 (PR #1051) で完成 — 詳細は `docs/reference/oncology-obstetric-service-lines.ja.md` + AD-71 `docs/architecture/architecture-notes.ja.md` §9。
 - **β-JP-1 chain 2(厚労省帳票)は完了**: 入院診療計画書 / 看護必要度
   A・B・C 項目評価票(公式には「D 表」という帳票は存在しない、名称は訂正
   済み)/ 栄養管理計画書 / リハビリテーション実施計画書 の 4/4 文書が完了。
