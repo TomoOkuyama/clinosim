@@ -1,6 +1,26 @@
+# What it is: How much of the illness a patient still has on the day of leaving hospital (kidney injury,
+#   anaemia, abnormal blood sodium) is carried into the next hospital or clinic visit, and how fast it
+#   fades.
+# Affects: The kidney function, haemoglobin and sodium of a patient at a later visit after a hospital
+#   stay, and so their lab results.
+# Read by: clinosim/modules/physiology/discharge_carry.py. There is one entry per chronic baseline axis
+#   of the body-state model; an axis missing here is not carried.
+# How to edit: Text edit only. The carried offset is halved every half_life_days days since the last
+#   discharge, and is zero once window_days days have passed (whole calendar days). All three half-lives
+#   are marked in the file as needing a source.
+# Units: half_life_days and window_days in days.
+# Source: Window lengths: ADQI 16 consensus (Nat Rev Nephrol 2017;13:241-257) for kidney, Warner MA et
+#   al., JAMA Netw Open 2020;3(9):e2017843 for anaemia; Kellum JA et al., Am J Respir Crit Care Med 2017
+#   for AKI recovery. The half-lives are modelling choices of this simulator.
+# Terms: AKI = acute kidney injury. Axis = one body-state value such as renal_function (1 is normal) or
+#   anemia_level. Offset = the amount by which the value differs from the patient's usual level.
+#   Half-life = the time in which the offset halves. General medical words are in
+#   docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # discharge_carry.yaml — how the acute offsets a patient leaves hospital
-# with carry into the next encounter (Issue #4544; physiology SPEC
-# "Discharge state carried into later encounters").
+# with carry into the next encounter (Issue #4544; the physiology
+# specification, section "Discharge state carried into later encounters").
 #
 # Consumed by `clinosim/modules/physiology/discharge_carry.py`. One entry
 # per axis of `CHRONIC_BASELINE_AXES` (`physiology/engine.py`); an axis

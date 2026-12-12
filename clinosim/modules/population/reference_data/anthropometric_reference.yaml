@@ -1,3 +1,28 @@
+# What it is: Reference body measurements (height, weight, body-mass index and head circumference) used
+#   to chart the size of every patient at every visit. For children it holds median growth-chart values
+#   by age and sex for the US and Japan; for adults it holds only limits and the visit-to-visit noise.
+# Affects: The height, weight, BMI and head-circumference values charted at each encounter, and the
+#   weight-based drug doses that read the weight.
+# Read by: clinosim/modules/population/encounter_anthropometry.py (charted values),
+#   clinosim/modules/population/pediatric_anthropometry.py (child sampling) and
+#   clinosim/simulator/perinatal.py.
+# How to edit: Text edit only. Growth tables are keyed by whole years of age (and whole months for
+#   infants) per sex; pediatric_growth must cover every age below the paediatric cut-off (checked at
+#   load). Head circumference is given only for the ages where it is routinely measured. Keep the
+#   metadata sources in step when a table is replaced.
+# Units: height and head circumference in cm; weight in kg; BMI in kg/m2; weight noise in kg; the cv
+#   values are coefficients of variation (fractions); age keys in years (months for
+#   pediatric_growth_infant); head_circumference_max_age_years in years; z_limit in standard deviations.
+# Source: metadata.sources: WHO Child Growth Standards, CDC Growth Charts 2000, MHLW Infant Growth
+#   Survey 2010, MEXT School Health Statistics 2022, the WHO and CDC LMS tables, and de Onis M et al.,
+#   Food Nutr Bull 2004;25(1 Suppl):S27-36. The values are medians rounded for compactness.
+# Terms: Median / p50 = the middle value of the population. BMI = weight in kg divided by height in
+#   metres squared. cv = coefficient of variation (spread divided by the mean). z-score = distance from
+#   the median in standard deviations. LMS = the three parameters (skew, median, spread) of a growth
+#   chart; S is about the cv. Head circumference = distance around the head, routine up to 3 years of
+#   age. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Anthropometric reference values (Issue #946).
 #
 # Height / weight / BMI / head-circumference reference tables used by
@@ -180,7 +205,7 @@ pediatric_growth_infant:
 pediatric_growth:
   US:                          # CDC growth charts (2000)
     male:
-      0:  {height: 74.0,  weight: 9.6,  head_circumference: 46.0}
+      0:  {height: 74.0,  weight: 9.6,  head_circumference: 46.0}  # age in whole years: height in cm, weight in kg, head circumference in cm
       1:  {height: 82.0,  weight: 11.3, head_circumference: 48.0}
       2:  {height: 91.0,  weight: 13.3, head_circumference: 49.5}
       3:  {height: 98.0,  weight: 15.3, head_circumference: 50.2}
@@ -276,5 +301,5 @@ head_circumference_max_age_years: 3
 # comes from the FHIR anthropometric emit's own noise section, not
 # here. See clinosim/modules/population/pediatric_anthropometry.py.
 pediatric_sampling:
-  height_cm_sd: 3.0
-  bmi_sd: 1.0
+  height_cm_sd: 3.0  # cm of spread when sampling a child's height around the median
+  bmi_sd: 1.0  # kg/m2 of spread when sampling a child's BMI

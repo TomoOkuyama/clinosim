@@ -1,3 +1,21 @@
+# What it is: Small details of a procedure: which side of the body a one-sided operation is on, where
+#   the catheter goes in for a stent procedure (artery and target vessel) and which vein a central line
+#   is placed in, with the share of each option.
+# Affects: The body side, access site, target vessel and insertion vein written on procedure records.
+# Read by: clinosim/modules/procedure/details.py.
+# How to edit: Text edit only. weights are relative (they are scaled to add up to 1 when loaded). The
+#   keys of target_vessel, access_site and central_vein must exist in the maps of the same names in
+#   clinosim/codes/data/snomed-maps.yaml. Replace a value only with a figure read from its source, and
+#   cite it here.
+# Units: Weights are relative numbers (45 means 45 parts out of the total); sides are equal.
+# Source: modelling choice of this simulator: none of the shares is taken from a published series.
+# Terms: PCI = percutaneous coronary intervention (stent). Radial / femoral artery = the wrist or groin
+#   artery used to reach the heart. LAD / RCA / LCx / left main = the main coronary arteries. Central
+#   line = a catheter in a large vein. Laterality = which side (left or right). lesion / imaging / draw
+#   = how the side is chosen (from the stroke side, from the imaging side, or at random). General
+#   medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Site details of a procedure (Issue #3549): the side of a paired-site
 # operation, the access site and target vessel of a PCI, the insertion vein of
 # a central line. Read by modules/procedure/details.py, drawn per
@@ -29,7 +47,7 @@ metadata:
 #              this to those diseases (otherwise drawn);
 #   draw     - drawn from `sides`.
 laterality:
-  sides: {left: 1, right: 1}
+  sides: {left: 1, right: 1}  # relative weights: left and right equally likely
   types:
     craniotomy_hematoma_evacuation: {source: lesion}
     Craniotomy: {source: lesion}

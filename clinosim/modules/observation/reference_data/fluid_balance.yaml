@@ -1,3 +1,28 @@
+# What it is: The numbers of the daily fluid-balance model of a hospital stay: how much water a patient
+#   loses without noticing, how the kidneys turn intake into urine, how water pills (loop diuretics) pull
+#   fluid off, and which diseases get large drip volumes or fluid restriction.
+# Affects: The charted fluid intake and output of each inpatient day (oral and IV intake, urine volume,
+#   other losses) and the patient's fluid status (body water excess or deficit) that follows from it.
+# Read by: clinosim/modules/observation/fluid_balance_model.py.
+# How to edit: Text edit only. Keep the keys: the loader rejects unknown ones. Disease ids under
+#   `resuscitation_diseases` and `restricted_diseases` must be disease protocol ids. `_min` / `_max` pairs
+#   must satisfy min <= max. Values marked 'modelling choice' are not published constants and may be
+#   tuned.
+# Units: Volumes in mL (per day unless the key says per hour or per kg); weights in kg;
+#   `oliguria_ml_per_kg_per_h` in mL per kg of body weight per hour; `renal_*` and `volume_status` and
+#   `cardiac_function` are unitless scores from 0 to 1 (see Terms); factors and fractions are unitless
+#   ratios.
+# Source: Insensible loss: Brandis, Fluid Physiology (LibreTexts), '3.02 Insensible Water Loss' (about 800
+#   mL/day at rest in an adult). Oliguria: KDIGO urine-output criterion, below 0.5 mL/kg/h for 6 hours.
+#   Every other value is a modelling choice of this simulator.
+# Terms: Insensible loss = water lost through skin and breathing, not measured on a ward. Oliguria = very
+#   low urine output. KDIGO = the kidney guideline body (AKI criteria). Loop diuretic = a water pill such
+#   as furosemide. Euvolaemia = normal body water. `renal_function` 1.0 = healthy kidneys, 0 = none.
+#   `volume_status` = body water excess (positive) or deficit (negative), scaled so 1.0 is about 10
+#   litres. KVO = keep-vein-open, a slow drip that keeps an IV line from clotting. Resuscitation = fast
+#   fluid replacement in shock. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Daily fluid balance model (Issue #3271): how the charted intake / output
 # record couples to the patient's physiology. Consumed by
 # clinosim/modules/observation/fluid_balance_model.py.
@@ -12,6 +37,7 @@
 #     failure < 0.3 mL/kg/h for 24 h or anuria for 12 h).
 # Every other value is a modelling choice of this simulator (marked), not a
 # published clinical constant: no guideline for it was read.
+
 metadata:
   kind: reference
   name: fluid_balance

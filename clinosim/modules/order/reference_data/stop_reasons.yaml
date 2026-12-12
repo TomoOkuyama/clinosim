@@ -1,8 +1,24 @@
+# What it is: A classification of the reasons a medication order can be stopped. Each reason is either
+#   'replaced' (another order takes its place) or 'ended' (the treatment ends, or the stop does not hand
+#   over to exactly one other order).
+# Affects: How a stopped medication order is linked in the record: a 'replaced' order must name exactly
+#   one successor order (exported as the prior prescription link), an 'ended' order records only the
+#   reason.
+# Read by: clinosim/modules/order/stop_marker.py (builds the stop-reason set from these keys and fails at
+#   import when a key has no class here or a class names an unknown key).
+# How to edit: Text edit only. Every stop reason defined in the code needs one line here with the class
+#   `replaced` or `ended`, and no extra reason may be listed. Not a clinical value, so no source applies.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (definitions of the record, not clinical data).
+# Terms: Stop marker = a record line that ends an earlier order. Successor = the order that replaces a
+#   stopped one. De-escalation = narrowing an antibiotic to the culture result. Archetype switch = a
+#   course of drugs replaced by a different course. Complication hold = a drug paused because of a
+#   complication. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # The class of every stop reason of a medication order (Issue #4614).
 #
-# Read by clinosim/modules/order/stop_marker.py, which builds STOP_REASONS from
-# these keys and fails at import when a key has no class here or a class names
-# a key the code does not define. Not a clinical value: it states what each
+# Not a clinical value: it states what each
 # reason means for the record, so no source applies.
 #
 #   - replaced. Another order takes the stopped order's place. That order names
@@ -32,7 +48,7 @@ metadata:
   name: stop_reasons
   source: clinosim
 
-classes:
+classes:   # stop reason -> replaced | ended
   archetype_switch: ended
   antithrombotic_plan: ended
   complication_hold: ended

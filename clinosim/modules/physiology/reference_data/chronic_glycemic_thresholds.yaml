@@ -1,3 +1,25 @@
+# What it is: The numbers that turn a diabetic patient's level of blood-sugar control into an HbA1c
+#   result and a fasting glucose, and the share of respiratory versus metabolic cause for each type of
+#   acid-base disturbance.
+# Affects: HbA1c and fasting-glucose lab values of patients (including health-check-up values), and the
+#   breathing-versus-metabolic split of blood-gas results.
+# Read by: clinosim/modules/physiology/engine.py; clinosim/modules/health_checkup/engine.py imports the
+#   non-diabetic HbA1c base value.
+# How to edit: Text edit only. The HbA1c noise and clamp pair mirror
+#   clinosim/locale/shared/longitudinal/hba1c_trajectory.yaml; change both files together (a test checks
+#   they agree). Control runs from 0 (worst) to 1 (perfect); HbA1c at control 0 is best + span.
+# Units: HbA1c in percent; glucose in mg/dL; measurement_noise_sd in HbA1c percent; control and
+#   respiratory_fraction are unitless 0 to 1.
+# Source: Fasting glucose line fitted to the ADAG study (Wei N, Zheng H, Nathan DM. Diabetes Care
+#   2014;37:1048-51; Nathan DM et al. Diabetes Care 2008;31:1473-8). The HbA1c values and acid-base
+#   categories are modelling choices tuned by the physiology audit (the three categories follow MHLW
+#   convention).
+# Terms: HbA1c = glycated haemoglobin, the 3-month average blood-sugar marker. Glycemic control = how
+#   well blood sugar is managed. Acid-base phenotype = metabolic, mixed or respiratory cause of an
+#   acid-base disturbance; respiratory_fraction is the respiratory share. Clamp = hard lower and upper
+#   limit. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # chronic_glycemic_thresholds.yaml — HbA1c / glucose / acid-base
 # chronic-model thresholds.
 #
@@ -7,7 +29,7 @@
 # imported to compute checkup-time HbA1c).
 #
 # Each threshold is a scalar tuned by the physiology audit; moving
-# them to yaml (hardcoded-review Phase A12) surfaces the clinical
+# them to yaml (they were moved out of the Python code) surfaces the clinical
 # parameters so a reviewer can update a value (e.g. "worst-case
 # HbA1c should cap at 14 % not 15 %") without touching Python.
 #

@@ -1,3 +1,26 @@
+# What it is: Which bedside and interventional procedures (urinary catheter, central line, breathing
+#   tube, stent and so on) accompany each disease or emergency-department condition, and how likely each
+#   is.
+# Affects: The procedures recorded during hospital stays and emergency visits (and so the devices that
+#   may later cause infections).
+# Read by: clinosim/modules/procedure/engine.py (generate_bedside_procedures) and
+#   clinosim/modules/disease/acuity.py.
+# How to edit: Text edit only. Disease and condition ids must exist in the disease or encounter files
+#   (checked at load). The ORDER matters: procedures are drawn in the order first seen (rule order, then
+#   order inside a rule), one random draw each, so reordering changes which procedures happen. When
+#   several rules list the same procedure the highest probability wins.
+# Units: Probabilities between 0 and 1 for the most severe case; they are scaled down for milder
+#   severities.
+# Source: modelling choice of this simulator; the notes below give the clinical baselines used for the
+#   interventional rules (JCS guideline, JSNS criteria) and for the emergency rules (JEMS 2022
+#   protocols).
+# Terms: Bedside procedure = one done on the ward (catheter, line, tube). Interventional = a stent,
+#   pacemaker, brain or bowel operation. PCI = coronary stent; NG tube = nasogastric (nose-to-stomach)
+#   tube; ECG = electrocardiogram; ED = emergency department. isolated_rules = the second group of
+#   rules, drawn after the bedside rules (the name is historical). General medical words are in
+#   docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Bedside and interventional procedure dispatch per disease / ED condition
 # (Issue #2525; moved from procedure/engine.py `_PROCEDURE_RULES` and
 # `_ISSUE939_PROCEDURE_RULES`).
@@ -77,7 +100,7 @@ bedside_rules:
   # Severe cellulitis: wound debridement.
   - diseases: [cellulitis]
     procedures: {wound_debridement: 0.30}
-  # CO-3: ED conditions. Aligned with JP-common ED workflow; probabilities
+  # Emergency-department (ED) conditions. Aligned with JP-common ED workflow; probabilities
   # from clinical practice (JEMS 2022 protocols).
   - diseases: [chest_pain_noncardiac, syncope]
     procedures: {ecg_12lead: 0.98, iv_line: 0.85}

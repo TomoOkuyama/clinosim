@@ -1,3 +1,32 @@
+# What it is: Dose adjustments of antibiotics, and of some blood-thinner and other tablets, for patients
+#   whose kidneys clear drugs poorly. Each drug has bands of kidney clearance with the dose and the
+#   interval the drug label gives, for the US and Japan separately.
+# Affects: The dose and interval of antibiotic orders in inpatient stays (including those for
+#   hospital-acquired infections), the dose of continued home medicines in hospital and on the discharge
+#   prescription, and drugs withheld at very low clearance.
+# Read by: clinosim/modules/renal/renal_antibiotic_dose.py and clinosim/modules/renal/clearance.py;
+#   applied by clinosim/modules/order/mar.py, clinosim/modules/order/renal_placement.py,
+#   clinosim/simulator/medication_pipeline.py and clinosim/simulator/discharge_rx.py.
+# How to edit: Text edit only. A drug is listed for a country only when that country's label was read
+#   and states clearance bands. Bands run from the lowest clearance upward; max_crcl is inclusive and
+#   applies to the rounded clearance; a clearance above the last band leaves the order unchanged. Use
+#   exactly one of dose_factor, daily_dose_mg or dose_mg per band. Quote the label in a comment for
+#   every new value. Drug ids must exist in the drug catalog.
+# Units: max_crcl in mL/min (creatinine clearance); dose_factor is a multiple of the written dose;
+#   daily_dose_mg and dose_mg in mg; interval_hours in hours (48 means every other day); Cockcroft-Gault
+#   constants: age_base 140, denominator 72, female_factor 0.85, min_age_years in years; dwell_days in
+#   days.
+# Source: US FDA labels read on openFDA / DailyMed and Japanese PMDA package inserts, each quoted with
+#   its set id and date in the notes below (read on 2026-11-24 to 2026-12-08). The label numbers are
+#   copied unchanged.
+# Terms: Creatinine clearance (CrCl, Ccr) = how many millilitres of blood per minute the kidneys clear,
+#   estimated with the Cockcroft-Gault formula (age, weight, sex and creatinine). Band = a range of
+#   clearance with one dose rule. Reference dose = the dose the label's table is written for.
+#   Hemodialysis = blood cleaning by machine; the supplemental dose is an extra dose after each session.
+#   first_dose_unchanged = the label keeps the usual first (loading) dose. VTE = venous thromboembolism
+#   (clot in a vein). General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Renal dose adjustment of inpatient antibiotics (Issue #3638).
 #
 # Read by clinosim/modules/renal/renal_antibiotic_dose.py and applied by the
@@ -330,6 +359,7 @@
 #   simulator does not prescribe; "avoid ... CrCl <15 mL/min (including patients
 #   on dialysis)" for the other indications), so a dialysed patient is decided at
 #   the lowest band (a drug whose label rules out the lowest clearance is withheld).
+
 metadata:
   kind: reference
   name: renal_antibiotic_dosing
@@ -339,10 +369,10 @@ metadata:
 # creatinine mg/dL), x female_factor for a woman. Applied from min_age_years
 # (a child's renal dosing is weight-based, see pediatric_dosing.yaml).
 cockcroft_gault:
-  age_base: 140
+  age_base: 140  # Cockcroft-Gault: (140 - age) x weight / (72 x creatinine), times 0.85 for women
   denominator: 72
   female_factor: 0.85
-  min_age_years: 18
+  min_age_years: 18  # years; the formula is not used below this age
 
 # Stability of the in-stay renal review (Issue #4421). A MODELLING CHOICE OF
 # CLINOSIM: no label, guideline or other source was read for it, and none is
@@ -359,15 +389,15 @@ cockcroft_gault:
 # from the home creatinine is never held back, and an oral withhold (a
 # label's contraindication) is not a regimen change and is never held back.
 review_stability:
-  dwell_days: 3
-  min_band_steps: 2
+  dwell_days: 3  # days a new band must hold before the dose is changed again
+  min_band_steps: 2  # a change smaller than this number of bands is not acted on
 
 # Drug (catalog id) -> country code -> bands.
 drugs:
   meropenem:
     US: &meropenem
       bands:
-        - {max_crcl: 9, dose_factor: 0.5, interval_hours: 24}
+        - {max_crcl: 9, dose_factor: 0.5, interval_hours: 24}  # up to this clearance (mL/min): half the written dose every 24 hours
         - {max_crcl: 25, dose_factor: 0.5, interval_hours: 12}
         - {max_crcl: 50, dose_factor: 1.0, interval_hours: 12}
     JP: *meropenem

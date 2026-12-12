@@ -1,3 +1,18 @@
+# What it is: Who writes each nursing shift note during an inpatient stay: how often the patient's
+#   primary nurse writes the day-shift note instead of another nurse of the ward.
+# Affects: The author (nurse) of each nursing shift note in inpatient documents.
+# Read by: clinosim/modules/nursing/engine.py (the NursingShiftRotation model checks the file when it is
+#   loaded).
+# How to edit: Text edit only. day_shift_primary_share must be between 0 and 1. primary_nurse_shift must
+#   be a shift key of the document module's shift schedule.
+# Units: day_shift_primary_share = fraction between 0 and 1 of the day shifts written by the primary
+#   nurse.
+# Source: modelling choice of this simulator (no published source): a primary nurse covers the day shift
+#   on about three days in five.
+# Terms: Primary nurse = the nurse responsible for a patient's admission assessment and care plan. Shift
+#   = day, evening or night duty. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Who writes each nursing shift note of an inpatient stay (Issue #3408)
 #
 # import-time validator: the NursingShiftRotation model in engine.py

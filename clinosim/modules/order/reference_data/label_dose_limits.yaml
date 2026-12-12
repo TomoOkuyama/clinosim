@@ -1,8 +1,25 @@
+# What it is: The largest single dose and the largest daily dose that a country's package insert allows
+#   for some take-home and emergency-department drugs, so that a generated prescription never goes beyond
+#   the label.
+# Affects: The dose and frequency of ED treatment orders, ED and clinic take-home prescriptions and the
+#   postpartum take-home bundle: a dose above the limit is lowered, and a regimen above the daily maximum
+#   is given fewer times a day (for example every 6 hours as needed becomes three times a day as needed).
+# Read by: clinosim/modules/order/label_dose.py (`within_label`).
+# How to edit: Text edit only. Keys are an upper-case country code, then a drug id of the drug catalog
+#   (clinosim/codes/data/drugs.yaml). Drugs or countries not listed keep the dose written in the protocol.
+#   Quote the package insert for any new entry.
+# Units: `dose_mg` and `max_mg_per_day`: milligrams; `max_doses_per_day`: number of doses per day.
+# Source: JP: ブルフェン錠100・200 添付文書 (Kaken Pharmaceutical package insert): adult 600 mg a day in 3 divided
+#   oral doses.
+# Terms: Package insert / label = the official prescribing information of a drug. PRN = as needed.
+#   Take-home prescription = medicine given to a patient on leaving. JP = Japan. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Per-country package-insert (label) dose limits of oral take-home and ED
 # drugs (Issue #3012).
 #
-# A drug listed for a country is kept within its label by
-# `clinosim.modules.order.label_dose.within_label`: a single dose above
+# A drug listed for a country is kept within its label: a single dose above
 # `dose_mg` is lowered to it, and a regimen whose daily total
 # (dose x doses per day) is above `max_mg_per_day` is given at most
 # `max_doses_per_day` times a day ("q6h PRN" -> "tid PRN"). Applied to ED
@@ -10,6 +27,7 @@
 # take-home bundle. Drugs or countries not listed keep their written dose.
 #
 # Keys: upper-case country code -> catalog drug_id (codes/data/drugs.yaml).
+
 metadata:
   kind: reference
   name: label_dose_limits
@@ -18,4 +36,4 @@ metadata:
 limits:
   JP:
     # ブルフェン: 成人 1 日 600 mg を 3 回に分けて経口投与 (消炎・鎮痛)。
-    ibuprofen: {dose_mg: 200, max_doses_per_day: 3, max_mg_per_day: 600}
+    ibuprofen: {dose_mg: 200, max_doses_per_day: 3, max_mg_per_day: 600}   # mg per dose; doses per day; mg per day

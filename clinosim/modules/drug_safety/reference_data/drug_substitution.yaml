@@ -1,6 +1,28 @@
-# clinosim/modules/drug_safety/reference_data/drug_substitution.yaml
+# What it is: A short list of replacement drugs for each purpose (for example pain relief, or
+#   blood-pressure control). When a drug is blocked by a safety rule, the simulator picks the first
+#   replacement from this list that is itself safe for the patient.
+# Affects: The drug that is ordered instead of a blocked one, in admissions, emergency visits and
+#   discharge prescriptions, with its dose, route and frequency.
+# Read by: clinosim/modules/drug_safety/engine.py (suggest_alternative), used by
+#   clinosim/simulator/inpatient.py and the other order paths; validated by the DrugSubstitutionFile
+#   model in clinosim/modules/drug_safety/_models.py. The schema is in README.md of this directory.
+# How to edit: Text edit only. Each entry under indications is a purpose tag that the rules point to
+#   with substitution_hint. drug_id must exist in the drug catalog (the English and Japanese names come
+#   from there). The order of the alternatives list matters: the first one that does not clash with the
+#   patient's other drugs is used. not_for_classes lists drug classes for which no replacement is
+#   offered.
+# Units: Doses are text with the unit written in (for example 500mg). Frequencies are the codes daily,
+#   bid (twice a day), tid (three times a day), q6h_prn (every 6 hours when needed). Routes are PO (by
+#   mouth), IV, SC (under the skin), INH (inhaled).
+# Source: modelling choice of this simulator (the alternatives are common first-line choices; no
+#   citation is attached to them).
+# Terms: indication tag = the reason a drug is needed (pain_management). Alternative = a replacement
+#   drug. Neutral dose = a typical adult dose not adjusted for the patient. General medical words are in
+#   docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Generic indication-driven alternative drug pool for drug_safety.suggest_alternative.
-# Consulted after disease_ctx alternative_* blocks (see spec §4.4) and before
+# Consulted after disease_ctx alternative_* blocks (see section 4.4 of the drug-safety specification) and before
 # returning None. Schema documented in
 # clinosim/modules/drug_safety/reference_data/README.md.
 #
@@ -8,7 +30,7 @@
 # list, so an alternative that would form its own contraindication is skipped
 # and the iterator moves to the next entry.
 #
-# Phase 2.b of META #1804: entries carry ``drug_id`` references into
+# Entries carry ``drug_id`` references into
 # clinosim/codes/data/drugs.yaml; the engine resolves display (en + ja)
 # via clinosim.codes.drugs.resolve_drug so this file no longer
 # duplicates names.
@@ -24,11 +46,11 @@ indications:
     # Issue #3234: an analgesic is no alternative to an antiplatelet (aspirin
     # is an NSAID by class).
     not_for_classes: [antiplatelet]
-    alternatives:
+    alternatives:  # tried in this order: the first one that does not clash with the patient's other drugs is used
       - drug_id: acetaminophen
         default_dose: "500mg"
         default_route: "PO"
-        default_frequency: "q6h_prn"
+        default_frequency: "q6h_prn"  # q6h_prn = every 6 hours, only when needed
 
   hypertension_or_rate_control:
     description: "BP or heart-rate control when a specific antihypertensive class is contraindicated."

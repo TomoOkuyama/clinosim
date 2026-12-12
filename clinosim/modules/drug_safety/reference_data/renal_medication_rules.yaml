@@ -1,3 +1,27 @@
+# What it is: The list of home medicines that are held when the kidneys work poorly (for example
+#   metformin, some painkillers, enoxaparin), and for each one the kidney-function level at or below
+#   which the drug label says to hold it, separately for the US and Japan.
+# Affects: Home medicines continued or held at admission, at discharge and at an outpatient visit that
+#   re-checks kidney function. A held drug is logged with the reason; a drug the label does not restrict
+#   is ordered at the home dose.
+# Read by: clinosim/modules/drug_safety/admission_holds.py (renal_list_hold) and
+#   clinosim/simulator/discharge_rx.py (renal_hold_drugs); validated by the RenalMedicationRules model
+#   in clinosim/modules/drug_safety/_models.py. The keys are explained in README.md of this directory.
+# How to edit: Text edit only. A drug and country may appear in only one of withhold_max_egfr,
+#   withhold_max_crcl and severe_renal_impairment. A limit is the highest value at which the drug is
+#   held, after rounding (a label that says below 30 is written as 29). Quote the label in a comment for
+#   every value you add. A missing creatinine or weight means no hold.
+# Units: eGFR in mL/min/1.73 m2 (kidney filtration rate scaled to body size). Creatinine clearance
+#   (crcl) in mL/min (Cockcroft-Gault estimate). admission_hold_reason is a text sentence.
+# Source: US limits: openFDA drug labels read on 2026-12-02; JP limits: PMDA package inserts read on the
+#   same date (each quoted in the comments below). The Japanese severe-impairment clearance value of 29
+#   is flagged in the file as still needing a source.
+# Terms: eGFR = estimated glomerular filtration rate; crcl = creatinine clearance; both measure how well
+#   the kidneys filter blood. Cockcroft-Gault = a formula from age, weight, sex and creatinine. NSAID =
+#   anti-inflammatory painkiller. withhold = do not give. needs-source = a number a maintainer must
+#   still confirm against a label. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Drugs adjusted for impaired renal function (Issue #2296).
 #
 # One list for admission (simulator/medication_pipeline.py) and discharge
@@ -20,6 +44,7 @@
 # risk; enoxaparin is renally cleared (Issue #1335). Alendronate is renally cleared and
 # has no renal dose: the FOSAMAX US prescribing information does not
 # recommend it at creatinine clearance < 35 mL/min, so it is held (Issue #2982).
+
 metadata:
   kind: reference
   name: renal_medication_rules
@@ -107,10 +132,10 @@ renal_drugs:
 #     renal limit and need their own named states; the acute renal decline is
 #     the AKI hold and a raised lactate the lactate hold of aki_response.yaml.
 withhold_max_egfr:
-  metformin: {US: 29, JP: 29}
+  metformin: {US: 29, JP: 29}  # held at an eGFR of 29 or lower (label: below 30 mL/min/1.73 m2)
 
 withhold_max_crcl:
-  naproxen: {US: 29}
+  naproxen: {US: 29}  # held at a creatinine clearance of 29 mL/min or lower
   alendronate: {US: 34}
   perindopril: {US: 29}
   enoxaparin: {JP: 29}

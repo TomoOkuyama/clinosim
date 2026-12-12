@@ -1,3 +1,24 @@
+# What it is: How often an overweight or obesity diagnosis (ICD-10 code E66) is written on the problem
+#   list of an adult whose measured body-mass index (BMI) is in the overweight or obese range. Real
+#   records code it far less often than the BMI alone would suggest.
+# Affects: Whether the E66 diagnosis appears on a patient's problem list. The BMI itself is always
+#   recorded; other conditions that depend on obesity read the BMI, not this diagnosis.
+# Read by: clinosim/modules/metabolic/e66_coding.py, applied by the e66_bmi enricher
+#   (clinosim/modules/metabolic/engine.py).
+# How to edit: Text edit only. Per country, bands must be listed in ascending bmi_min; a person's rate
+#   is the rate of the last band whose bmi_min is at or below their BMI, and a BMI below the first band
+#   is never coded. Replace the JP values only with a figure from a Japanese source, and cite it here.
+# Units: bmi_min in kg/m2 (body-mass index). rate = probability between 0 and 1 that the diagnosis is
+#   recorded (0.44 = 44 %).
+# Source: US: Kuti EL et al., J Health Econ Outcomes Res 2026;13(2) (class I-III obesity); Baer HJ et
+#   al., JAMA Intern Med 2013;173:1648-52 and Mocarski M et al., Popul Health Manag 2018;21:222-30
+#   (overweight). JP: no Japanese source could be read, so the US rates are used (see the notes).
+# Terms: BMI = weight in kg divided by height in metres squared. E66 = ICD-10-CM code for overweight and
+#   obesity (E66.3 overweight, E66.9 unspecified, E66.01 morbid obesity). Problem list = the patient's
+#   list of current diagnoses. Class I / II / III obesity = BMI 30-34.9 / 35-39.9 / 40 and above.
+#   General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # How often an E66 (overweight / obesity) diagnosis is recorded for an adult
 # whose measured BMI is in the E66 range (Issue #4776; the gate was first added
 # for Issue #1773).
@@ -14,7 +35,7 @@
 # coded. The tier of the code (E66.3 / E66.9 / E66.01) is a function of the BMI
 # alone (modules/metabolic/engine.py `_derive_e66_code`).
 #
-# Sources, each read in full for this change:
+# Sources, each read in full when this file was written:
 #   - Obesity, US: Kuti EL, Richard E, Schott K, Crowe CL, Willey V, Donato B.
 #     Validity and Predictors of Medical Claims Coding for the Identification of
 #     Patients with Obesity. J Health Econ Outcomes Res 2026;13(2) (JHEOR
@@ -37,7 +58,7 @@
 #     overweight and obesity, 4.05 % with an overweight code. The two agree at
 #     4 %.
 #   JP: no source that reports how often a Japanese record carries an E66 / 肥満
-#   disease name for a measured BMI could be read for this change (a 2026 JMDC
+#   disease name for a measured BMI could be read when this file was written (a 2026 JMDC
 #   paper in J Med Econ was not readable, HTTP 403). The US rates are used. This
 #   is clinically defensible, not measured: in Japan 肥満症 (the disease) needs
 #   BMI >= 25 plus a health disorder or visceral fat (JASSO), so a BMI-only
@@ -55,7 +76,7 @@ metadata:
 countries:
   US:
     bands:
-      - {bmi_min: 25.0, rate: 0.04}
+      - {bmi_min: 25.0, rate: 0.04}  # BMI of 25 or more (overweight): 4 % of such adults carry the diagnosis
       - {bmi_min: 30.0, rate: 0.44}
       - {bmi_min: 35.0, rate: 0.598}
       - {bmi_min: 40.0, rate: 0.739}

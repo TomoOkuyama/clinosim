@@ -1,3 +1,22 @@
+# What it is: The allowed range of every body-state variable of the simulator (inflammation, kidney
+#   function, acidity, blood sodium and so on). A value pushed outside its range by a disease is cut
+#   back to the nearest limit.
+# Affects: The limits of the simulated body state, and therefore the extreme values that lab results and
+#   vital signs can reach. It also decides which state names a disease file may use.
+# Read by: clinosim/modules/physiology/engine.py (the variable-range table, variable_range and
+#   canonical_state_vars).
+# How to edit: Text edit only. Declaring a new variable here makes it known to the engine; a name that
+#   is missing is rejected in disease files and would otherwise default to 0 to 1. One-sided variables
+#   run 0 (healthy) to 1 (worst); two-sided variables run -1 to 1, the two signs meaning opposite
+#   problems.
+# Units: Unitless numbers: each variable is a normalised score between its min and max.
+# Source: modelling choice of this simulator (moved out of the Python code unchanged).
+# Terms: State variable = one number describing a part of the patient's physiology. Clamp = cut a value
+#   back to its limit. Two-sided axis: volume_status (dry vs overloaded), ph_status (acidosis vs
+#   alkalosis), glucose_status (low vs high sugar), sodium_status (low vs high sodium),
+#   anion_gap_status, potassium_status. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # state_variable_ranges.yaml — canonical clamp ranges for delta-driven
 # physiological state variables.
 #
@@ -7,8 +26,7 @@
 #
 # `canonical_state_vars()` returns the key set, which
 # `validate_initial_state_impact` consumes to reject typo'd / unmodeled
-# state-var keys in disease yamls at author time (FP-DELTA-VALIDATE
-# invariant). An unlisted var falls through to the default `(0.0, 1.0)`
+# state-var keys in disease yamls at author time. An unlisted var falls through to the default `(0.0, 1.0)`
 # in `_variable_range`; declaring it here is how a state variable
 # becomes "known" to the engine.
 #

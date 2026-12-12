@@ -1,5 +1,31 @@
-# clinosim/modules/drug_safety/reference_data/allergy_contraindications.yaml
+# What it is: Rules that stop or flag a medicine when the patient has a recorded allergy to a related
+#   substance, for example a recorded penicillin allergy and a penicillin antibiotic. Each rule has a
+#   severity, a plain-language reason in English and Japanese, and the guideline it comes from.
+# Affects: Which drugs the simulated doctors order for patients with a recorded drug allergy. A blocked
+#   drug is not ordered (it is replaced by an alternative when one exists, and the skip is logged); a
+#   cautioned drug is ordered with a caution note on the medication order.
+# Read by: clinosim/modules/drug_safety/engine.py (check_candidate_against_allergies), checked at load
+#   by the AllergyContraindicationsFile model in clinosim/modules/drug_safety/_models.py. The schema is
+#   in README.md of this directory.
+# How to edit: Text edit only. Copy a block to add a rule: the id must be unique; allergen_code must be
+#   a medication allergen code of the allergy module's allergen list; every class in drug_classes /
+#   exclude_classes must exist in the drug catalog; a misspelt key stops loading. Severity:
+#   contraindicated and major = the drug is not ordered; moderate and minor = ordered with a caution
+#   note.
+# Units: n/a (no numeric values: rules are matched by code and class names; percentages appear only
+#   inside the explanatory sentences).
+# Source: Each rule names its source in its own source line: Khan DA et al., Drug allergy: a 2022
+#   practice parameter update (J Allergy Clin Immunol 2022); Kowalski ML et al., EAACI/ENDA NSAID
+#   hypersensitivity classification (Allergy 2013); Strom BL et al. (N Engl J Med 2003); 2014 AHA/ACC
+#   NSTE-ACS guideline.
+# Terms: allergen_code = SNOMED CT code of the substance the patient is allergic to. Drug class = a
+#   dotted tag from the drug catalog (antibiotic.penicillin is a kind of antibiotic). Cross-reactivity =
+#   an allergy to one substance that also triggers a reaction to a chemically related one. NSAID =
+#   non-steroidal anti-inflammatory drug (ibuprofen, aspirin). COX-1 / COX-2 = the two forms of the
+#   enzyme these drugs block. P2Y12 inhibitor = a blood-platelet drug (clopidogrel). General medical
+#   words are in docs/reference/glossary.md.
 #
+# History (kept from earlier maintainers):
 # Drug-class × recorded-allergy rules (Issue #2924) — the drug-vs-allergy
 # companion to ``contraindications.yaml`` (drug-vs-drug) and
 # ``disease_contraindications.yaml`` (drug-vs-disease). Consumed by
@@ -45,8 +71,8 @@ metadata:
 rules:
   - id: penicillin-allergy-penicillins
     allergen_code: "764146007"   # Penicillin
-    drug_classes: [antibiotic.penicillin]
-    severity: contraindicated
+    drug_classes: [antibiotic.penicillin]  # the candidate drug belongs to one of these catalog classes (dotted tags: antibiotic.penicillin is a kind of antibiotic)
+    severity: contraindicated  # contraindicated = never ordered (a substitute is looked for); major = same; moderate / minor = ordered with a caution note
     substitution_hint: antimicrobial_penicillin_class
     rationale:
       en: "Recorded penicillin allergy: every penicillin, including the aminopenicillins (amoxicillin, ampicillin), shares the beta-lactam/thiazolidine core and is avoided."

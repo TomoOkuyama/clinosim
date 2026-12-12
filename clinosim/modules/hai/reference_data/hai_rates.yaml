@@ -1,7 +1,23 @@
+# What it is: How often a hospital-acquired infection starts for each day that a patient has a medical
+#   device (central line, urinary catheter or breathing machine) in place.
+# Affects: How many hospital-acquired infections appear in the simulated inpatient cohort, and in which
+#   patients (those with a device).
+# Read by: clinosim/modules/hai/engine.py.
+# How to edit: Text edit only. per_day_risk is the chance per device-day (the published rate per 1000
+#   device-days divided by 1000). source_device_type names the device whose days are counted.
+# Units: per_day_risk = probability per device-day (a fraction, 0.0010 = 1 per 1000 device-days).
+# Source: CDC NHSN device-associated infection rates, 2018-2020 ICU mixed wards average (NHSN annual
+#   reports, https://www.cdc.gov/nhsn/datastat).
+# Terms: device-day = one day on which a patient has the device. cvc = central venous catheter (central
+#   line); indwelling_catheter = urinary catheter; mechanical_ventilator = breathing machine. General
+#   medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # CDC NHSN device-associated infection rates per 1000 device-days
 # (2018-2020 ICU mixed wards average; NHSN annual reports,
 # https://www.cdc.gov/nhsn/datastat).
 # Per-day risk = rate / 1000.
+
 metadata:
   kind: reference
   name: hai_rates
@@ -9,8 +25,8 @@ metadata:
 
 hai_rates:
   clabsi:
-    per_day_risk: 0.0010
-    source_device_type: cvc
+    per_day_risk: 0.0010  # chance of a new infection per device-day (1 per 1000 device-days)
+    source_device_type: cvc  # cvc = central venous catheter (central line)
   cauti:
     per_day_risk: 0.0014
     source_device_type: indwelling_catheter

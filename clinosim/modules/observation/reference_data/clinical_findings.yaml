@@ -1,3 +1,33 @@
+# What it is: One table of the cut-off values at which a vital-sign reading counts as a named finding:
+#   fever, low body temperature, fast or slow heart rate, fast or slow breathing, low blood pressure, low
+#   oxygen level and notable pain.
+# Affects: Every place that says a patient has or no longer has such a finding: the progress note
+#   (subjective, exam and course lines), the nursing shift note, the outpatient assessment, the
+#   review-of-systems negatives and the printed vital-sign extremes. All of them read the same cut-off, so
+#   one note never judges one reading two ways.
+# Read by: clinosim/modules/observation/findings.py (`has_finding`, `finding_threshold`,
+#   `exit_threshold`).
+# How to edit: Text edit only. A reader of the table names the finding, never the number, so change a
+#   cut-off here and nowhere else. Keep `side` high or low; `child_edge` must be none, normal or
+#   critical_low. A value with a published source keeps its source in the comment above it.
+# Units: Per finding, in the unit of its `vital`: temperature in degrees Celsius, heart rate in beats per
+#   minute, respiratory rate in breaths per minute, blood pressure in mmHg, SpO2 in percent, pain on the
+#   0-10 numeric rating scale. `exit_margin` is in the same unit as the threshold.
+# Source: Per finding in the comments: CDC definition of fever (38 C or more); Epstein and Anna, BMJ 2006
+#   (hypothermia below 35 C); AHA/ACC adult resting heart rate 60-100 /min; adult respiratory rate 12-20
+#   /min; systolic below 90 mmHg as the hypotension cut-off; PALS 2020 for the child hypotension
+#   threshold; BTS 2017 oxygen guideline (SpO2 94-98 %). The exit margins and the severe-hypoxaemia and
+#   pain cut-offs are modelling choices of this simulator.
+# Terms: Finding = a named abnormal state read from a measurement. `vital` = the measured field; `side`
+#   high = a value above the threshold is the finding, low = below; `threshold` = the adult cut-off;
+#   `inclusive` = a value equal to the threshold counts too; `child_edge` = how a child is judged (none =
+#   the adult cut-off at every age, normal = beyond the child's age-band normal range, critical_low = at
+#   or below the band's critical low); `exit_margin` = how far inside the threshold a value must be before
+#   the finding counts as gone (this avoids a finding flickering on and off). SpO2 = blood oxygen
+#   saturation. PALS = Paediatric Advanced Life Support. NRS = numeric rating scale. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # The clinical findings of a vital sign (Issue #4502): one table of the
 # cut-offs at which a reading is a fever, a tachycardia, a low SpO2 and so on,
 # read through observation/findings.py (``has_finding``, ``finding_threshold``,

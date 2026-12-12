@@ -1,15 +1,34 @@
-# Imaging order names that name a region or an indication (Issue #3113).
+# What it is: A list of text patterns that recognise imaging orders whose name already says the body
+#   region or the reason (for example 'CT pulmonary angiography', 'FAST ultrasound', 'swallow study').
+# Affects: Which kind of imaging study (X-ray, CT, ultrasound and so on), which body part and which views
+#   a generated order is turned into when the order carries no structured imaging detail. It therefore
+#   changes the study codes and report wording of those orders.
+# Read by: clinosim/modules/imaging/inference.py (order-name inference; these studies are matched before
+#   the generic CT and ultrasound patterns).
+# How to edit: Text edit only. Each entry needs a `modality` and `body_site` that the imaging module
+#   supports (a wrong one stops loading). Patterns are regular expressions, matched without regard to
+#   capitals against the lower-cased order name; `{SEP}` stands for any run of spaces, hyphens and
+#   underscores. Put narrower patterns before broader ones.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (order-name conventions seen in the protocols).
+# Terms: Modality = type of imaging machine: CT = computed tomography, CR = plain X-ray, US = ultrasound,
+#   RF = X-ray fluoroscopy (live X-ray). CT angiography = CT of blood vessels with injected dye. CTPA = CT
+#   pulmonary angiography (looks for a blood clot in the lungs). FAST = focused ultrasound of the abdomen
+#   after injury. TEE = transoesophageal echocardiography (heart ultrasound through the gullet). VFSS =
+#   video fluoroscopic swallow study. Views = the projections or image planes taken. Regular expression =
+#   a text-matching pattern. General terms: docs/reference/glossary.md.
 #
-# The imaging enricher infers (modality, body site, views) from an order's
-# display name when the order carries no structured imaging metadata
-# (clinosim/modules/imaging/inference.py). These studies are matched before
-# the generic CT / US patterns there, so a generic pattern does not claim
-# them. CT angiography is a study of its own per region: pulmonary arteries
+# History:
+# Imaging order names that name a region or an indication (added in Issue #3113).
+#
+# The imaging step infers (modality, body site, views) from an order's display name
+# when the order carries no structured imaging detail. These studies are matched
+# before the generic CT / US patterns, so a generic pattern does not claim them. CT angiography is a study of its own per region: pulmonary arteries
 # (PE work-up), abdominal and pelvic vessels (GI bleeding), head (and neck)
 # vessels (stroke). A bare "CT angiography" names no region and is not
 # matched — a protocol names the region it orders.
 #
-# patterns: regular expressions per language, matched case-insensitively
+# patterns: regular expressions per language (en / ja), matched case-insensitively
 # against the lower-cased order name. "{SEP}" stands for any run of spaces,
 # hyphens and underscores. views: the study's views (empty = the modality's
 # default views for the body site); they pick the procedure code.

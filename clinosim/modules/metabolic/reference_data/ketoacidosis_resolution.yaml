@@ -1,3 +1,25 @@
+# What it is: When the drip treatment of diabetic ketoacidosis (a dangerous acid build-up in diabetes)
+#   is ended: the blood tests that show the acidosis has cleared, and the switch from the insulin drip
+#   to long-acting insulin injections.
+# Affects: Hospital stays for diabetic ketoacidosis: the stop times of the insulin drip, the saline and
+#   the potassium in the fluid, the start of the basal (long-acting) insulin, and the medication
+#   administration record.
+# Read by: clinosim/modules/metabolic/ketoacidosis_resolution.py, applied in the inpatient daily loop
+#   (clinosim/simulator/daily_loop.py).
+# How to edit: Text edit only. ph_lab, bicarbonate_lab and ketone_lab are lab names that must match the
+#   lab names the simulator produces; drug ids must exist in the drug catalog. Do not add the anion gap
+#   or glucose as criteria without a source (the consensus report advises against it).
+# Units: ph_min in pH units (7.3); bicarbonate_min in mmol/L; ketone_max_mmol_l in mmol/L of
+#   beta-hydroxybutyrate; overlap_hours in hours; max_infusion_days in days.
+# Source: Umpierrez GE et al., Hyperglycaemic crises in adults with diabetes: a consensus report (ADA /
+#   EASD / JBDS / AACE / DTS), Diabetes Care 2024 (PMC11343900). max_infusion_days and stop_drug_ids are
+#   modelling choices of this simulator.
+# Terms: DKA = diabetic ketoacidosis. pH = acidity of the blood (lower is more acid). Bicarbonate (HCO3)
+#   = the blood's acid buffer. Ketone = the acid produced when the body burns fat. Basal insulin = a
+#   long-acting daily insulin. Overlap = the subcutaneous insulin starts 1-2 hours before the drip stops
+#   so there is no gap. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # When the intravenous treatment of diabetic ketoacidosis ends (Issue #3450).
 #
 # Read by clinosim/modules/metabolic/ketoacidosis_resolution.py and applied in the
@@ -25,7 +47,7 @@
 #     running intravenous medication orders of `stop_drug_ids` that are not
 #     one-time doses.
 #
-# Source: Umpierrez GE, Davis GM, ElSayed NA, et al. Hyperglycaemic crises in
+# Origin of the criteria: Umpierrez GE, Davis GM, ElSayed NA, et al. Hyperglycaemic crises in
 # adults with diabetes: a consensus report (ADA / EASD / JBDS / AACE / DTS),
 # Diabetes Care 2024 (PMC11343900), the first 100,000 characters read for this rule: "Resolution of
 # DKA is defined as achieving plasma ketone <0.6 mmol/l and venous pH >=7.3 or
@@ -41,6 +63,7 @@
 # clinosim modelling choices; the consensus text read does not say when
 # intravenous fluids are stopped, so the fluid orders end with the insulin
 # infusion.
+
 metadata:
   kind: reference
   name: ketoacidosis_resolution
@@ -49,13 +72,13 @@ metadata:
 disease_ids:
   - diabetic_ketoacidosis
 ph_lab: pH
-ph_min: 7.3
+ph_min: 7.3  # blood pH at or above this (less acid) counts as resolved
 bicarbonate_lab: HCO3
-bicarbonate_min: 18.0
+bicarbonate_min: 18.0  # mmol/L; at or above this counts as resolved (instead of the pH)
 ketone_lab: Beta_hydroxybutyrate
-ketone_max_mmol_l: 0.6
-overlap_hours: 2
-max_infusion_days: 4
+ketone_max_mmol_l: 0.6  # mmol/L; ketones must be below this when a ketone result exists
+overlap_hours: 2  # hours the basal insulin is given before the insulin drip stops
+max_infusion_days: 4  # days; the switch to injections is made at the latest after this long
 regimen_block: transition_to_subcutaneous
 basal_drug_id: insulin_glargine
 infusion_insulin_drug_id: insulin_regular_human

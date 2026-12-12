@@ -1,4 +1,33 @@
-# Microbiology culture & antibiotic susceptibility reference data (AD-55 Base).
+# What it is: The reference data of the microbiology laboratory: which specimens are cultured (blood,
+#   urine, sputum, wound), which bacteria each infection grows and how often, and how likely each
+#   bacterium is to respond to each antibiotic.
+# Affects: Culture orders, culture results (growth or no growth, the organism and its count), the
+#   antibiotic susceptibility results (S, I or R per antibiotic) and the specimen transport time of the
+#   generated infections.
+# Read by: clinosim/modules/observation/microbiology.py; the FHIR microbiology writer
+#   (clinosim/modules/output/fhir_r4/labs/microbiology.py); organism code lookup in
+#   clinosim/modules/diagnosis/organism_code.py.
+# How to edit: Text edit only. Organism and antibiotic keys are used by `diseases` and `antibiogram`, so a
+#   rename must be made everywhere. Each antibiogram entry is [P(S), P(I), P(R)] and should add to 1.
+#   Organism weights under a disease are relative shares. Codes live here, display text is resolved from
+#   the code tables at output time.
+# Units: Probabilities and shares are fractions between 0 and 1; `culture_order_match_window_hours` and
+#   `workup_culture_window_hours` in hours; `specimen_transport_minutes` in minutes; `quantitation` is a
+#   colony count per mL (CFU/mL).
+# Source: LOINC antibiotic and specimen codes verified at the NLM Clinical Table Search Service and
+#   tx.fhir.org (2026-06-26 and 2026-11-06); specimen transport time: IDSA/ASM guide to the microbiology
+#   laboratory (Miller et al., Clin Infect Dis 2018;67:e1-e94) and CLSI M47; persistent bacteraemia rate:
+#   Canzoneri, Clin Infect Dis 2017;65:1776. Organism SNOMED codes are representative and marked to
+#   verify. The antibiogram probabilities are approximate (CLSI-style) modelling choices of this
+#   simulator.
+# Terms: Culture = growing bacteria from a specimen. Antibiogram = for each bacterium, the probabilities
+#   that an antibiotic works. S / I / R = susceptible / intermediate / resistant. MRSA =
+#   methicillin-resistant Staphylococcus aureus; VRE = vancomycin-resistant enterococcus. CFU =
+#   colony-forming units. Bacteraemia = bacteria in the blood. Specimen = the sample taken. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
+# Microbiology culture and antibiotic susceptibility reference data.
 #
 # ALL codes live here (data-driven, never hardcoded in Python). Display text for these
 # codes is resolved at output time via clinosim.codes (snomed-ct.yaml / loinc.yaml).
@@ -7,12 +36,12 @@
 # `# TODO: verify` against authoritative registries (SNOMED CT, Regenstrief LOINC).
 # Antibiogram S/I/R probabilities are approximate (CLSI-style); refine per locale later.
 
-# Specimen types: key -> { snomed (specimen type), test_loinc (culture test) }.
 metadata:
   kind: reference
   name: microbiology
   source: clinosim
 
+# Specimen types: key -> { snomed (specimen type), test_loinc (culture test), culture_orders }.
 # culture_orders (Issue #2585): canonical names of the lab orders that request
 # a bacterial culture of this specimen. A culture result is linked to (and
 # completes) the order(s) of its specimen drawn nearest its collection time,
@@ -51,15 +80,15 @@ workup_culture_window_hours: 24
 
 # Antibiotics: key -> LOINC "<drug> [Susceptibility]" test code.
 # All LOINCs verified at NLM clinicaltables.nlm.nih.gov/api/loinc_items/v3/search
-# and tx.fhir.org $lookup (Task 0 §6.1, 2026-06-26).
+# and tx.fhir.org $lookup (2026-06-26).
 antibiotics:
   ampicillin: "18864-9"  # Issue #2658: was 18862-3 (Amoxicillin+Clavulanate)
   cefazolin: "18878-9"  # Issue #2658: was 18866-4 (Azithromycin)
   ceftriaxone: "18895-3"
-  cefepime: "18879-7"  # Verified NLM + tx.fhir.org $lookup 2026-06-26 (Task 0 §6.1)
+  cefepime: "18879-7"  # Verified NLM + tx.fhir.org $lookup 2026-06-26
   ciprofloxacin: "18906-8"  # Verified NLM + tx.fhir.org 2026-06-26 (was incorrectly 18879-7 = Cefepime)
   gentamicin: "18928-2"  # Issue #2658: was 18908-4 (Clindamycin)
-  # session 58 Issue #264: 18943-3 / 18949-0 / 18991-2 / 18996-1 were retired
+  # The LOINC codes 18943-3 / 18949-0 / 18991-2 / 18996-1 were retired (Issue #264).
   # from LOINC. Substitutes are real active LOINCs verified against LOINC 2.82:
   #   meropenem            18943-3 → 18943-1 (Meropenem Susc Isolate)
   #   piperacillin_tazo    18949-0 → 18970-4 (Piperacillin+Tazobactam Susc Isolate)
@@ -142,9 +171,9 @@ organisms:
 diseases:
   bacterial_pneumonia:
     cultures:
-      - { specimen: blood,  order_prob: 1.0, growth_prob: 0.15 }
+      - { specimen: blood,  order_prob: 1.0, growth_prob: 0.15 }   # order_prob = chance the culture is ordered; growth_prob = chance it grows bacteria
       - { specimen: sputum, order_prob: 0.6, growth_prob: 0.50 }
-    organisms:
+    organisms:   # relative shares of the organism, given growth
       streptococcus_pneumoniae: 0.40
       haemophilus_influenzae: 0.18
       klebsiella_pneumoniae: 0.15

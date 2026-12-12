@@ -1,4 +1,25 @@
-# Nursing assessment scaffolding (Tier 1 #3 α-min-2, AD-64)
+# What it is: The building blocks of a nurse's admission assessment: the levels used to rate a patient's
+#   daily-living ability and risks, and for ten common diseases the nursing focus and the nursing
+#   actions (in Japanese) to write in the care plan. A general fallback is used for other diseases.
+# Affects: The nursing admission assessment, the care plan and the nursing notes of inpatient stays
+#   (Japanese text).
+# Read by: clinosim/modules/nursing/engine.py (the NursingAssessment model checks the file when it is
+#   loaded).
+# How to edit: Text edit only. The keys of adl_categories and risk_assessments must exactly match the
+#   lists the code supports; the keys of disease_specific_nursing_focus must be disease ids of the
+#   disease files. baseline is used when a disease has no entry. The order of the entries is free (it is
+#   not a probability list).
+# Units: n/a (no numeric values; the monitoring intervals such as q1h are written inside text).
+# Source: modelling choice of this simulator; the nursing wording follows common Japanese nursing
+#   practice (no citation is attached).
+# Terms: ADL = activities of daily living (eating, bathing, dressing, toileting, mobility). Fall risk /
+#   pressure ulcer risk / aspiration risk = the three standard nursing risk ratings. q1h / q2h / q4h =
+#   every 1 / 2 / 4 hours. VAS = visual analogue pain scale. NIHSS = a stroke severity scale. qSOFA = a
+#   quick sepsis score. SpO2 = oxygen saturation. in-out = fluid intake and output. General medical
+#   words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
+# Nursing assessment scaffolding: rating levels and per-disease nursing focus.
 #
 # adl_categories: keys MUST exactly match SUPPORTED_ADL_CATEGORIES in engine.py
 # risk_assessments: keys MUST exactly match SUPPORTED_RISK_ASSESSMENTS in engine.py
@@ -14,14 +35,14 @@ metadata:
   source: clinosim
 
 adl_categories:
-  eating: [independent, partial_assist, full_assist]
+  eating: [independent, partial_assist, full_assist]  # levels from the most to the least able: independent, needs some help, needs full help
   bathing: [independent, partial_assist, full_assist]
   dressing: [independent, partial_assist, full_assist]
   toileting: [independent, partial_assist, full_assist]
-  mobility: [independent, walker, wheelchair, bed_bound]
+  mobility: [independent, walker, wheelchair, bed_bound]  # ways of getting around, from independent to bed-bound
 
 risk_assessments:
-  fall_risk: [low, moderate, high]
+  fall_risk: [low, moderate, high]  # rating levels, lowest first
   pressure_ulcer_risk: [low, moderate, high]
   aspiration_risk: [low, moderate, high]
 

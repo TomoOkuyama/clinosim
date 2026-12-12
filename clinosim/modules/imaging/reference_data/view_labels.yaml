@@ -1,3 +1,23 @@
+# What it is: The display names of imaging views (the angle or plane of an image, such as 'PA', 'axial' or
+#   'parasternal long-axis'), in English and Japanese.
+# Affects: The description of each series of a generated imaging study (FHIR ImagingStudy series
+#   description), for example 'PA view' in English output and the Japanese name of the image in Japanese
+#   output.
+# Read by: clinosim/modules/imaging/engine.py (the view label loader).
+# How to edit: Text edit only. Every view named in modalities.yaml (and in disease protocols) must be
+#   listed here with an `en` and a `ja` name; a unit test fails otherwise. Use Japanese radiology wording;
+#   Latin letters only where Japanese reports write them that way (PA / AP, LAO / RAO, CC / MLO).
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (standard radiology view names and their usual Japanese
+#   wording).
+# Terms: PA / AP = X-ray beam passes back-to-front / front-to-back. Lateral = side view. Mortise = an
+#   ankle view taken with the foot turned in. Axial / sagittal / coronal = slice directions of CT and MRI.
+#   Doppler = ultrasound that shows blood flow. RUQ / LUQ = right / left upper abdomen. LAO / RAO = left /
+#   right anterior oblique, projections of coronary angiography. CC / MLO = craniocaudal / mediolateral
+#   oblique, the two mammography views of each breast; R / L in front means right / left. 12-lead = the
+#   standard 12-wire ECG. General terms: docs/reference/glossary.md.
+#
+# History:
 # Display names of imaging views (Issue #3030).
 #
 # A series' CIF description is "<view> view" (one image per view: CR, ECG,
@@ -16,7 +36,7 @@ metadata:
   name: view_labels
   source: clinosim
 
-views:
+views:  # key = view name as used in modalities.yaml; en / ja = display name per output language
   # Plain radiographs
   PA: {en: PA, ja: 正面像 (PA)}
   AP: {en: AP, ja: 正面像 (AP)}

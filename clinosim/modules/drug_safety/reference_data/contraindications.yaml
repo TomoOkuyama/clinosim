@@ -1,4 +1,34 @@
-# clinosim/modules/drug_safety/reference_data/contraindications.yaml
+# What it is: Rules that say which pairs of drug classes must not be given together (for example a blood
+#   thinner with an anti-inflammatory painkiller), how serious each pair is, and what to do instead. It
+#   also holds the standard three-drug blood-thinner plan used after a heart attack, and the lists of
+#   rules that the discharge prescription tidies up.
+# Affects: The medications ordered during admissions, emergency visits and chronic-medication sampling,
+#   and the discharge prescription: a blocked drug is skipped or the running drug is stopped, an
+#   alternative may be chosen, and cautions appear as notes on the order. The safety log of the record
+#   shows each skip.
+# Read by: clinosim/modules/drug_safety/engine.py (check_pair and the discharge reconciliation helpers)
+#   and clinosim/modules/patient/activator.py, validated at load by the ContraindicationsFile model in
+#   clinosim/modules/drug_safety/_models.py. The schema is in README.md of this directory.
+# How to edit: Text edit only. Add a rule by copying a block: the id is unique and written in
+#   kebab-case; lhs and rhs are drug-class tags that exist in the drug catalog; a misspelt key stops
+#   loading. The pair is matched in either order. When several rules hit the same pair the most severe
+#   one wins. Rule ids named in discharge_reconciliation_rules, discharge_reconciliation_keeps_taken and
+#   replaces_rules must exist in rules.
+# Units: Severity is a word (minor, moderate, major, contraindicated). aspirin_days in the
+#   triple-therapy plan is in days. Doses are text with the unit written in (for example 75mg PO daily).
+#   The rest of the file has no numbers.
+# Source: Each rule names its own source line (for example CHEST 2016 antithrombotic guidelines, JCS
+#   2020, BMJ 2011;343:d4094, the AUGUSTUS trial, KDIGO 2024, FDA labels). Where the long comments below
+#   quote a US label, the label's set id and date are given there.
+# Terms: lhs / rhs = the two sides of a pair. VKA = vitamin-K antagonist (warfarin). DOAC = direct oral
+#   anticoagulant. P2Y12 inhibitor = clopidogrel, prasugrel, ticagrelor. ACS = acute coronary syndrome
+#   (heart attack); PCI = coronary stent procedure; AF = atrial fibrillation. DAPT = dual antiplatelet
+#   therapy. RAAS = the blood-pressure hormone system that ACE inhibitors and ARBs block. CYP3A4 = a
+#   liver enzyme that clears many drugs. keeps = the side that stays when the pair meets. exempt = a
+#   pair the rule does not apply to. substitution_hint = which entry of drug_substitution.yaml offers an
+#   alternative. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Class × class contraindication rules. Schema documented in ./README.md.
 # - Match is order-independent (check_pair(A, B) == check_pair(B, A)).
 # - When multiple rules hit the same drug pair, the highest-severity rule wins.
@@ -12,9 +42,9 @@ metadata:
 
 rules:
   - id: vka-plus-antiplatelet
-    lhs: anticoagulant.vka
-    rhs: antiplatelet
-    severity: contraindicated
+    lhs: anticoagulant.vka  # left side of the pair: a drug class (VKA = vitamin-K antagonist, i.e. warfarin)
+    rhs: antiplatelet  # right side of the pair: any antiplatelet drug (aspirin, clopidogrel and so on)
+    severity: contraindicated  # minor / moderate / major / contraindicated: from a caution note up to never given together
     rationale:
       en: "VKA + antiplatelet substantially raises major bleeding risk. Allowed only under specific indications (recent PCI + AF ≤12mo, mechanical valve + secondary prevention) with GI protection."
       ja: "ワルファリン (VKA) と抗血小板薬の併用は重大出血リスクを大幅に上昇。特定の適応 (PCI 後 12 か月以内かつ AF、機械弁 + 二次予防) 下でのみ、消化管保護と併用。"
@@ -291,7 +321,8 @@ rules:
     substitution_hint: null
     source: "APA 2010 major depressive disorder practice guideline"
 
-  # Audit s103 (p=2000 US 5y seed=42): POP-000601 (21M, GAD-7 severe)
+  # A cohort audit (2000 patients, US, 5 years, seed 42) found patient POP-000601 (21-year-old man, severe
+  # anxiety score GAD-7):
   # home_meds carried Sertraline (SSRI) + Duloxetine (SNRI) + Alprazolam
   # concurrently. Chronic SSRI + SNRI co-prescription is not standard
   # of care — both mechanisms raise 5-HT availability, so the pair

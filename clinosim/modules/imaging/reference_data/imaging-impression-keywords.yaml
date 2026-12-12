@@ -1,10 +1,25 @@
 ---
-# imaging-impression-keywords.yaml — radiology impression classifier
+# What it is: Two word lists used to decide whether the text of a radiology report says 'normal' or
+#   'abnormal': phrases that mean nothing was found, and phrases that name a finding. Japanese and English
+#   phrases are both listed.
+# Affects: The Normal / Abnormal conclusion code that is attached to every generated radiology report
+#   (FHIR DiagnosticReport conclusionCode). It does not change the report text itself.
+# Read by: clinosim/modules/imaging/engine.py (the keyword loader); the conclusion code is derived in the
+#   radiology report writer of the FHIR output.
+# How to edit: Text edit only. One phrase per line, as a plain string. The `normal` list is checked first,
+#   so a phrase such as 'no acute consolidation' is judged normal even though it contains the abnormal
+#   word 'consolidation'. English phrases match without regard to capitals; Japanese phrases must match
+#   exactly. A short word can match inside a longer one ('embol' covers embolism and embolic).
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator; the lists were first taken from the constants of the report
+#   writer (see the metadata `source` text).
+# Terms: Impression = the conclusion paragraph of a radiology report. Negation phrase = words such as 'no
+#   evidence of' or 認めず (not seen). CXR = chest X-ray. COPD = chronic obstructive pulmonary disease, a
+#   long-term lung disease. General terms: docs/reference/glossary.md.
 #
-# Governs the Normal/Abnormal `conclusionCode` on radiology
-# DiagnosticReport resources (see
-# `clinosim/modules/output/fhir_r4/labs/diagnostic_report.py::
-# _derive_imaging_conclusion_code`).
+# History:
+# Governs the Normal / Abnormal `conclusionCode` on radiology DiagnosticReport
+# resources (derived in clinosim/modules/output/fhir_r4/labs/diagnostic_report.py).
 #
 # Two lists:
 #
@@ -16,8 +31,8 @@
 #     as Abnormal. ASCII entries match case-insensitively; CJK
 #     entries match verbatim.
 #
-# Issue #846 fu motivates the explicit negation list; Issue #1324
-# motivates the CXR/chest-imaging descriptor extension.
+# The explicit negation list was added because plain keyword matching called negated
+# phrases abnormal (Issue #846); the chest-imaging descriptors were added in Issue #1324.
 
 metadata:
   kind: reference
@@ -61,7 +76,7 @@ abnormal:
   - 腫大
   - 浸潤
   - 肥大
-  # Issue #1324: CXR / chest-imaging CJK descriptors
+  # Chest-imaging descriptors in Japanese (Issue #1324)
   - 過膨張  # hyperinflation (COPD emphysema)
   - 過膨脹  # hyperinflation (alternate JIS form)
   - 平坦化  # flattening (diaphragm — COPD)
@@ -86,7 +101,7 @@ abnormal:
   - opacity
   - effusion
   - nodule
-  # Issue #1324: English CXR / chest-imaging descriptors
+  # Chest-imaging descriptors in English (Issue #1324)
   - hyperinflation
   - flattened diaphragm
   - retrosternal

@@ -1,3 +1,26 @@
+# What it is: How low the haemoglobin (the oxygen-carrying protein of red blood cells) of a person with
+#   chronic kidney disease is, by disease stage, and the typical haemoglobin of a person on long-term
+#   dialysis.
+# Affects: The haemoglobin and related blood-count results of patients with advanced chronic kidney
+#   disease or on maintenance dialysis.
+# Read by: clinosim/modules/physiology/ckd_anemia.py, read when the patient's body state is first built
+#   (initialize_state in clinosim/modules/physiology/engine.py).
+# How to edit: Text edit only. Stage keys are the exact condition names (for example CKD G4). A value is
+#   added to anemia_level (0 to 1), where haemoglobin = baseline x (1 - 0.7 x anemia_level) with
+#   baseline 15 g/dL for men and 13 g/dL for women. The dialysis lift replaces the stage lift; it is not
+#   added to it.
+# Units: stage_lift and maintenance_dialysis_lift: unitless addition to anemia_level (0 to 1).
+#   maintenance_dialysis_hb_g_dl in g/dL.
+# Source: USRDS 2018 Annual Data Report vol. 2 ch. 2 (mean haemoglobin 10.8 g/dL on haemodialysis); JSDT
+#   Current status of chronic dialysis therapy in Japan (as of 31 December 2022; mean 11.0 g/dL);
+#   Stauffer ME, Fan T, PLoS One 2014;9(1):e84943 (anaemia prevalence by stage). The stage lift itself
+#   is a modelling choice.
+# Terms: CKD = chronic kidney disease; G4 / G5 = stage 4 / 5 (severe reduction in kidney function);
+#   Z99.2 = ICD-10 code for dependence on dialysis. Anemia = low haemoglobin (below 12 g/dL in women, 13
+#   in men). Erythropoiesis-stimulating agent = a drug that raises red-cell production. General medical
+#   words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # ckd_anemia.yaml — anemia of kidney disease by CKD stage and dialysis status
 # (Issue #4670). Consumed by `clinosim/modules/physiology/ckd_anemia.py`,
 # read in `initialize_state` (`physiology/engine.py`).
@@ -24,7 +47,7 @@
 # Both registries state ONE mean for hemodialysis patients (USRDS 10.8,
 # JSDT 11.0 +- 1.3), and the JSDT management target is 10 to <12 g/dL; the
 # erythropoiesis-stimulating agent aims at the same range for both sexes.
-# A sex-specific registry mean could not be read in this lane (the USRDS 2018
+# A sex-specific registry mean could not be read when this file was written (the USRDS 2018
 # Anemia text states only the overall mean; the JSDT 2022 pdf was not
 # reachable), so none is used.
 #
@@ -54,6 +77,7 @@
 #     the thresholds (12 F / 13 M), the value of `stage_lift` 0.15. The paper
 #     reports no mean hemoglobin by stage; stages G3a / G3b get no lift here
 #     (the engine never lifted them: the severity gate is above 0.5).
+
 metadata:
   kind: reference
   name: ckd_anemia
@@ -61,5 +85,5 @@ metadata:
 stage_lift:
   "CKD G4": 0.15
   "CKD G5": 0.15
-maintenance_dialysis_lift: 0.32
-maintenance_dialysis_hb_g_dl: 10.9
+maintenance_dialysis_lift: 0.32  # added to anemia_level; replaces the stage lift for a patient on dialysis
+maintenance_dialysis_hb_g_dl: 10.9  # g/dL of haemoglobin the dialysis patients centre on

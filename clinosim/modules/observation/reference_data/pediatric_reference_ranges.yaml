@@ -1,3 +1,28 @@
+# What it is: The normal ranges for children: vital signs (heart rate, breathing rate, blood pressure) by
+#   age band and a few lab test intervals by age, used instead of the adult ranges for patients under 18.
+# Affects: The baseline vital signs and lab values generated for a child, their High / Low / critical
+#   flags, and the child's normal range printed on the result. A child whose age no band covers keeps the
+#   adult range.
+# Read by: clinosim/modules/observation/pediatric_ranges.py (the PediatricReferenceRanges model checks the
+#   file when it loads).
+# How to edit: Text edit only. Vital-sign bands are keyed by age in completed months as "low-high"
+#   (inclusive); lab bands are keyed by age in completed years, optionally per sex (M, F, or all). Bands
+#   of one vital must not overlap. A `null` critical bound means no critical flag on that side.
+# Units: Heart rate in beats/min; respiratory rate in breaths/min; blood pressure in mmHg; temperature in
+#   degrees Celsius; SpO2 in percent; age keys in months (vital signs) or years (labs); each lab carries
+#   its own `unit` (/uL, g/dL, %, U/L, mg/dL).
+# Source: Fleming S et al., Lancet 2011;377:1011-8 (heart and respiratory rate centiles); AHA PALS
+#   Provider Manual 2020; AAP Clinical Practice Guideline for High Blood Pressure in Children (Flynn JT et
+#   al., Pediatrics 2017;140:e20171904); The Harriet Lane Handbook, 22nd ed. (Johns Hopkins Hospital,
+#   2021).
+# Terms: Normal range (`low` / `high`) = the 1st to 99th centile of healthy children. `median` = the value
+#   a child's baseline is centred on. Critical bounds = panic limits. L / H = outside the normal range; LL
+#   / HH = at or beyond a critical bound. Centile = percentile. PALS = Paediatric Advanced Life Support.
+#   AAP = American Academy of Pediatrics. SVT = supraventricular tachycardia. SD = standard deviation.
+#   `physiological_max` = the highest value the generator allows a child's vital sign. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Pediatric vital-sign ranges and lab reference intervals (Issue #2872).
 #
 # Children are judged against ranges for their age, not the adult ranges in
@@ -19,6 +44,7 @@
 #   (JP adult source) covers adults only. The generator centres a child's
 #   true value on the interval midpoint (physiology engine, scaled from the
 #   adult baseline), so disease effects keep their relative size.
+
 metadata:
   kind: reference
   name: pediatric_reference_ranges

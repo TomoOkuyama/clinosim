@@ -1,4 +1,26 @@
-# clinosim/modules/drug_safety/reference_data/demographic_gates.yaml
+# What it is: A short list of drugs that are not prescribed at all to patients of the wrong age or sex
+#   (for example aspirin for a young child, or a prostate drug for a woman), with the exceptions where
+#   the drug is still right.
+# Affects: Medication orders in emergency visits, inpatient stays and discharge prescriptions: a drug
+#   blocked by a rule is skipped and the skip is logged, so children and patients of the other sex do
+#   not receive it.
+# Read by: clinosim/modules/drug_safety/demographic.py (check_demographic_gate), called at the
+#   order-entry sites in clinosim/simulator/emergency.py and the inpatient and discharge code; validated
+#   by the DemographicGatesFile model in clinosim/modules/drug_safety/_models.py.
+# How to edit: Text edit only. Each rule needs a unique id, drug_names (aliases matched as
+#   case-insensitive pieces of the drug name, English, Japanese and brand names) and at least one of
+#   min_age or sex; a misspelt key stops loading. There is no upper age limit. When several rules fire
+#   the most severe wins.
+# Units: min_age in years of age (the patient must be at least this old). sex is the word male or
+#   female. exception_indications are ICD-10 code prefixes.
+# Source: Each rule names its source in its references line (for example FDA MedWatch on Reye's
+#   syndrome, product labels, AUA guidelines).
+# Terms: ICD-10 prefix = the first letters and digits of a diagnosis code, so N20 also covers N20.1.
+#   Reye's syndrome = a rare brain and liver illness in children given aspirin during a viral infection.
+#   BPH = benign prostatic hyperplasia (enlarged prostate). severity contraindicated or major = the drug
+#   is skipped; moderate = given with a note. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
 # Demographic contraindication catalog — drug is contraindicated (or
 # indication-restricted) based on the patient's age / sex, independent
 # of any co-prescribed medication. Complements the pair-wise
@@ -39,7 +61,7 @@ metadata:
 rules:
   - id: aspirin-pediatric-reyes
     drug_names: [Aspirin, ASA, "アスピリン", "バイアスピリン"]
-    min_age: 16
+    min_age: 16  # years: patients younger than this do not get the drug (unless an exception_indications code applies)
     exception_indications:
       # Kawasaki disease is the classic pediatric aspirin indication.
       - "M30.3"
@@ -47,7 +69,7 @@ rules:
       - "I00"
       - "I01"
       - "I02"
-    severity: contraindicated
+    severity: contraindicated  # contraindicated / major = the drug is skipped; moderate = given with a note
     rationale:
       en: >-
         Aspirin under age 16 carries a risk of Reye's syndrome (encephalopathy

@@ -1,7 +1,24 @@
+# What it is: For each drug that keeps acting on lab values for some days after it is stopped (warfarin),
+#   the number of days until its effect has gone.
+# Affects: The lab values drawn after a stop: the effect (for warfarin the clotting time INR and its
+#   target range) falls in a straight line from full on the stop day to none after the listed days.
+# Read by: clinosim/modules/observation/engine.py (`medications_in_effect`, `medication_effect_share`).
+# How to edit: Text edit only. The key is a drug id of the drug catalog (clinosim/codes/data/drugs.yaml);
+#   the value is a whole number of days. A drug not listed keeps its effect after a stop for the rest of
+#   the stay.
+# Units: days.
+# Source: FDA warfarin sodium label (DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95), section 17 and
+#   12.2 (effect persists 2 to 5 days; the upper bound is taken). The straight-line fall is a modelling
+#   choice of this simulator.
+# Terms: Washout = time until a stopped drug has no effect left. Onset (see medication_effect_onset.yaml)
+#   = time to full effect. INR = international normalised ratio, the blood test that monitors warfarin.
+#   See the directory README for the three medication_effect files. General terms:
+#   docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # Days a drug keeps acting on lab values after its stop (Issue #4178).
 #
-# Consumed by clinosim.modules.observation.engine (`medications_in_effect`,
-# `medication_effect_share`). A stop marker ends the drug's course
+# A stop marker ends the drug's course
 # (clinosim.modules.order.medication_course); the drug stays in the in-effect
 # list from the stop day until `washout_days` days later, and its effect on the
 # lab value falls linearly from full on the stop day to none at the end of the
@@ -9,8 +26,9 @@
 # the duration only). A stop before the drug reached its full effect
 # (medication_effect_onset.yaml, Issue #4274) falls at the same rate,
 # 1 / `washout_days` per day, from the level reached. A drug not listed here keeps its effect after a stop for
-# the rest of the stay, as before this file existed. Keys are catalog drug ids
+# the rest of the stay. Keys are catalog drug ids
 # (clinosim/codes/data/drugs.yaml). Unit: days.
+
 metadata:
   kind: reference
   name: medication_effect_washout

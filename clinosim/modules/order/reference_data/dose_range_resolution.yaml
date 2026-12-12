@@ -1,5 +1,23 @@
 ---
-# dose_range_resolution.yaml — which end of a protocol dose range an order or
+# What it is: The rule that decides which end of a written dose range becomes the single dose of an order.
+#   Protocols write ranges such as '25-100 mg' or 'NS 80-125 mL/h'; a prescription needs one number.
+# Affects: The dose printed on medication orders, prescriptions and administration records, and the rate
+#   of maintenance fluid drips.
+# Read by: clinosim/modules/order/ (the protocol loader resolves every range once when the protocol is
+#   loaded).
+# How to edit: Text edit only. `default_rule` is `start` (the lower bound) or `upper` (the upper bound).
+#   `rules_by_unit` gives an exception per dose unit. A range with no dose unit, or one after 'target' or
+#   a comparison sign, is not a dose and is left unchanged.
+# Units: n/a (the file has no numeric value; the dose units it names are mL/h and others written in the
+#   protocols).
+# Source: modelling choice of this simulator; the lower-bound rule follows the initial dosing in the
+#   prescribing information of titrated drugs (see the notes below).
+# Terms: Dose range = the lowest and highest dose a protocol allows. Titration = raising a dose step by
+#   step. `start` = lower bound; `upper` = upper bound. Maintenance fluid = IV fluid given to cover daily
+#   needs. mL/h = millilitres per hour. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
+# Which end of a protocol dose range an order or
 # prescription states (Issue #3265).
 #
 # Disease protocols write a dose as a range ("25-100mg PO daily", "NS 80-125
@@ -24,6 +42,7 @@
 # The unit of the range decides; a range with no dose unit ("target INR
 # 1.5-2.5", "q6-8h", "x5-7 days") and one that follows "target" or a
 # comparison sign ("target UOP > 1-1.5 mL/kg/h") is not a dose and is left.
+
 metadata:
   kind: reference
   name: dose_range_resolution

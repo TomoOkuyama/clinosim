@@ -1,5 +1,29 @@
-# clinosim/modules/drug_safety/reference_data/disease_contraindications.yaml
+# What it is: Rules that say a drug class should not be given to a patient who has a particular chronic
+#   disease, for example anti-inflammatory painkillers in heart failure or metformin in advanced kidney
+#   disease.
+# Affects: Which chronic medicines are given to patients when they are created, which drugs are ordered
+#   during admissions and emergency visits, and the take-home prescription. A blocked drug is skipped
+#   and logged; a cautioned drug is kept with a note.
+# Read by: clinosim/modules/drug_safety/engine.py (check_candidate_against_disease_state), called by the
+#   patient activator (clinosim/modules/patient/activator.py) and the medication pipeline; validated by
+#   the DiseaseContraindicationsFile model in clinosim/modules/drug_safety/_models.py. The schema is in
+#   README.md of this directory.
+# How to edit: Text edit only. Each rule needs a unique id, a drug_class that exists in the drug catalog
+#   and a disease_predicate with at least one ICD-10 prefix; a misspelt key stops loading. Use
+#   exclude_classes for a class that must not trigger the rule (low-dose aspirin is an NSAID by class
+#   but is given as an antiplatelet).
+# Units: n/a (no numeric values: diagnoses are matched by code prefix and stage words such as G3b;
+#   numbers appear only inside the explanatory sentences).
+# Source: Each rule names its source in its source line (for example the 2022 AHA/ACC/HFSA heart failure
+#   guideline, KDIGO CKD guidelines, FDA labels and safety communications, JCS guidelines).
+# Terms: icd_prefix = the start of a diagnosis code; I50 matches every heart-failure code. stage_in =
+#   the condition's stage must be one of these (CKD stage G3b to G5 = moderately-to-severely reduced
+#   kidney function). NSAID = non-steroidal anti-inflammatory drug. non-DHP CCB = verapamil or
+#   diltiazem, calcium-channel blockers that weaken the heart's pump. G6PD deficiency = an inherited
+#   enzyme lack that makes some drugs break down red blood cells. condition = the disease named in the
+#   skip note. General medical words are in docs/reference/glossary.md.
 #
+# History (kept from earlier maintainers):
 # Drug-class × active-disease-state contraindication rules — the drug-vs-
 # disease-state companion to ``contraindications.yaml`` (drug-vs-drug rules).
 # Consumed by ``clinosim.modules.drug_safety.engine.check_candidate_against_disease_state``.
@@ -52,8 +76,8 @@ rules:
   - id: nsaid-in-heart-failure
     drug_class: nsaid
     exclude_classes: [antiplatelet]
-    disease_predicate: {icd_prefix: ["I50"]}
-    severity: major
+    disease_predicate: {icd_prefix: ["I50"]}  # I50 = ICD-10 heart-failure codes; every code starting with I50 matches
+    severity: major  # major = the drug is skipped and a substitute is looked for
     substitution_hint: pain_management
     condition: {en: "heart failure", ja: "心不全"}
     rationale:

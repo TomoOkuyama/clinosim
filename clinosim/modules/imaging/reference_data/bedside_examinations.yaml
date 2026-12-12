@@ -1,8 +1,25 @@
-# Issue #2796: work-up orders placed on the imaging list that are bedside
-# examinations by the treating physician, not imaging studies. They get no
-# ImagingStudy and no radiology report (the report would assert a reading
-# nobody made); their ServiceRequest.category is SNOMED CT 386053000
-# "Evaluation procedure" (Issue #2789).
+# What it is: A short list of work-up orders that look like imaging orders but are really examinations
+#   done at the bedside by the treating doctor (an eye examination with a slit lamp, eye staining with a
+#   dye).
+# Affects: Radiology output: an order on this list gets no imaging study and no radiology report (a report
+#   would claim that someone read an image when nobody did). The order is exported as an ordinary
+#   'evaluation procedure' request instead.
+# Read by: clinosim/modules/imaging/engine.py (the bedside-examination list loader).
+# How to edit: Text edit only. Add one order name per line under `examinations`, spelled exactly as it
+#   appears in the disease or encounter protocols (underscores, same capitals). Do not add a real imaging
+#   study.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator (which order names are bedside examinations).
+# Terms: Slit lamp = a microscope with a bright light used to look at the front of the eye. Fluorescein
+#   staining = an orange dye put on the eye surface that glows under blue light and shows scratches.
+#   Evaluation procedure = SNOMED CT concept 386053000, the category used for examinations that are not
+#   imaging. General terms: docs/reference/glossary.md.
+#
+# History:
+# Work-up orders placed on the imaging list that are bedside examinations by the
+# treating physician, not imaging studies. They get no ImagingStudy and no radiology
+# report (the report would assert a reading nobody made); their ServiceRequest.category
+# is SNOMED CT 386053000 "Evaluation procedure" (Issue #2789; the list itself, Issue #2796).
 
 metadata:
   kind: reference
@@ -12,5 +29,5 @@ metadata:
     not imaging studies (Issues #2789 / #2796).
 
 examinations:
-  - Slit_lamp_exam      # slit-lamp examination of the eye
+  - Slit_lamp_exam      # slit-lamp examination of the eye (order name as written in the protocols)
   - Fluorescein_stain   # corneal fluorescein staining

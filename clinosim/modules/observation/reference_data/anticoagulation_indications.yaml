@@ -1,3 +1,25 @@
+# What it is: A short list of the reasons a patient is on blood-thinning medicine (anticoagulant): an
+#   irregular heartbeat or stroke, or a blood clot in a vein or lung. Each reason names the diseases and
+#   the long-term conditions that imply it.
+# Affects: Which target range of the clotting test INR (and the matching wording of the outpatient note)
+#   is used for a patient taking warfarin: the range depends on the reason for the treatment.
+# Read by: clinosim/modules/observation/engine.py (`anticoagulation_indication`,
+#   `record_anticoagulation_indication`).
+# How to edit: Text edit only. The order of the list matters: the first reason whose `chronic_conditions`
+#   match the patient wins. `diseases` must be disease protocol ids (modules/disease/reference_data),
+#   never encounter condition ids (a test checks it). `chronic_conditions` are ICD-10 code prefixes. A new
+#   `id` needs matching rows in the therapeutic range table of the locale reference ranges.
+# Units: n/a (the file has no numeric value).
+# Source: modelling choice of this simulator; the stroke protocol's warfarin target follows the JCS/JHRS
+#   2020 atrial fibrillation guideline (see the notes below).
+# Terms: Anticoagulant = a medicine that slows blood clotting (warfarin is one). INR = international
+#   normalised ratio, the blood test that monitors warfarin. Indication = the reason a treatment is given.
+#   Atrial fibrillation = an irregular heartbeat that can cause clots and stroke. Cardioembolic stroke = a
+#   stroke caused by a clot from the heart. VTE = venous thromboembolism (a clot in a vein or the lung).
+#   I48, I63, I26, I82 = ICD-10 categories for atrial fibrillation, cerebral infarction, pulmonary
+#   embolism and venous thrombosis. General terms: docs/reference/glossary.md.
+#
+# Notes (kept from earlier maintainers):
 # The indications a patient is anticoagulated for (Issue #4372): the key that
 # chooses a `therapeutic_ranges` row of reference_range_lab.yaml carrying an
 # `indication`.
@@ -17,6 +39,7 @@
 # indications existed (the outpatient atrial fibrillation note states them).
 # `diseases` are disease protocol ids (modules/disease/reference_data), never
 # encounter condition ids (a guard test checks it).
+
 metadata:
   kind: reference
   name: anticoagulation_indications

@@ -1,4 +1,20 @@
-# Per-HAI culture specimen mapping. All codes verified at PR-B Task 1.
+# What it is: The sample taken for the culture of each kind of hospital-acquired infection (blood, urine
+#   or sputum) with its SNOMED CT specimen code and the LOINC code of the culture test.
+# Affects: The specimen and the lab-test code of the culture result in microbiology reports of simulated
+#   hospital-acquired infections.
+# Read by: clinosim/modules/hai/engine.py.
+# How to edit: Text edit only. One entry per infection type; both codes must be real and checked on a
+#   terminology server (the comments next to each code give its meaning).
+# Units: n/a (no numeric values: all entries are code strings and words).
+# Source: Codes verified by the maintainers on the SNOMED CT and LOINC terminology services; modelling
+#   choice of this simulator for which specimen belongs to which infection.
+# Terms: specimen = the sample sent to the laboratory. LOINC = the international code system for lab
+#   tests. SNOMED CT = the international clinical term system. clabsi / cauti / vap = see
+#   hai_antibiogram.yaml. General medical words are in docs/reference/glossary.md.
+#
+# History (kept from earlier maintainers):
+# Per-HAI culture specimen mapping. All codes were verified by the maintainers on the terminology services.
+
 metadata:
   kind: reference
   name: hai_specimens
