@@ -155,7 +155,9 @@ One comment policy covers the YAML data files and the Python source. The aim is 
 | `Source:` | The `metadata.sources` entry, a named authority, or "modelling choice of this simulator". |
 | `Terms:` | Each term or abbreviation used, with a plain meaning, or a pointer to [`docs/reference/glossary.md`](../reference/glossary.md) plus the few terms specific to this file (`n/a` allowed for a tiny file). |
 
-Maintainer history (issue numbers, decision ids, session labels, source notes) is kept, below the seven labels, under `History:` or `Notes:`; it is never deleted.
+Maintainer history (issue numbers, decision ids, source notes) is kept, below the seven labels, under `History:` or `Notes:`; its content is never deleted, but it is rewritten to be self-contained (next paragraph).
+
+**Every comment is self-contained.** This applies to every comment and docstring in YAML and Python, including `History:` and `Notes:`, and follows §3. A comment states its meaning in its own words: a reader who has only this file must understand it without opening an issue, a pull request, another document or the git history. An issue or PR number, a decision id or a link may follow the explanation as a pointer for more detail, never replace it (write "rounded to whole days because the source table reports days (Issue #123)", not "see #123"). Session or conversation labels, insider references ("as discussed", "the previous fix"), local or gitignored paths and time-relative words without a date are not allowed in comments; replace them with the fact they stood for.
 
 **YAML key comments.** A comment is required on the first use of a medical or statistical term or abbreviation, on a numeric parameter whose unit is not obvious from the key, on every enumerated string value (what each value means) and on every list whose order matters. A repeated structure (the 48 encounter files, the disease files) is documented once, in the header `Terms:` or the directory `README.md` / `README.ja.md` "How to read these files" section, not per entry.
 
