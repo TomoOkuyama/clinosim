@@ -15,11 +15,11 @@ result timing captures the laboratory / imaging turnaround. Both
 apply on every emitted Order but are drawn from independent RNG
 calls.
 
-Empirical tuning notes: the means and standard deviations reflect
-typical inpatient workflow observed in the JP-CLINS and US Synthea
-comparison cohorts. Real EHR extracts show all values within ±5
-minutes of these means; the σ values are chosen to reproduce the
-observed spread without letting the tail cross day boundaries.
+The means and standard deviations are modelling choices of this simulator
+(minutes), not measurements from a real hospital or from a comparison
+cohort: they are set so that the order times look like a plausible hospital
+workflow (labs first, medications after pharmacy verification) without
+letting the tail cross day boundaries.
 
 See Issue #637.
 """

@@ -31,6 +31,16 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
 
 ## [Unreleased] (JP load-bearing 追記)
 
+- **JP の参照値を出典に合わせて修正 (CIF 変化、MINOR 相当)** (Issue #4849):
+  JP の肥満診断率は米国値の流用をやめて日本の請求データ研究の値に、
+  マイナンバーカード・保険証の登録率は 2025 年の全国統計に合わせました。
+  同じ seed でも JP の CIF が変わります。
+- **JP データセット preset の検査コードが JP-CLINS の JLAC10 に** (Issue #4815):
+  `clinosim terminology fetch --country jp` で取得した JP-CLINS パッケージで
+  preset を作るようになり、旧 5 桁 JLAC10 OID から JP-CLINS の JLAC10
+  コーディングに変わります。JP preset が JP-CLINS 検査軸を満たさない場合、
+  release は失敗します。
+
 ## [0.6.1] - 2026-09-10 (JP load-bearing 追記)
 
 - **JP national YJ CodeSystem 完全 ship** (PR #1230, Issue #1220):

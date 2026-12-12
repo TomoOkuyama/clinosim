@@ -36,6 +36,7 @@ Device.ndjson                Location.ndjson              RelatedPerson.ndjson
 DeviceUseStatement.ndjson    MedicationAdministration.ndjson  ServiceRequest.ndjson
 DiagnosticReport.ndjson      MedicationDispense.ndjson    Specimen.ndjson
                              MedicationRequest.ndjson
+                             MedicationStatement.ndjson
 manifest.json
 ```
 
@@ -106,7 +107,7 @@ SRC=jp-100/fhir_r4
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen QuestionnaireResponse Observation \
-          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
+          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense MedicationStatement \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do
@@ -123,7 +124,7 @@ do
 done
 ```
 
-上のリストは FHIR writer が emit しうる 32 リソース型すべてを含み
+上のリストは FHIR writer が emit しうる 33 リソース型すべてを含み
 ます (`Provenance`・`Goal`・`CarePlan`・`MedicationDispense`・`QuestionnaireResponse` は US コホートのみ)。コホートに loop が skip する型が無いことは `manifest.json` と
 突き合わせて確認できます:
 
@@ -140,7 +141,7 @@ jq -r '.output[].type' "${SRC}/manifest.json" | sort
 for rt in Organization Endpoint Practitioner Location PractitionerRole \
           Patient RelatedPerson Coverage Device Encounter Condition AllergyIntolerance \
           FamilyMemberHistory Immunization ServiceRequest Specimen QuestionnaireResponse Observation \
-          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense \
+          ImagingStudy DiagnosticReport MedicationRequest MedicationAdministration MedicationDispense MedicationStatement \
           Procedure DeviceUseStatement ClinicalImpression CareTeam Goal CarePlan \
           DocumentReference Composition Provenance
 do
