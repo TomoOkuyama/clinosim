@@ -3377,7 +3377,7 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <tr>
 <td><code>--format ...</code></td>
 <td><code>cif</code></td>
-<td>One or more of <code>cif</code>, <code>csv</code>, <code>fhir-r4</code> (alias: <code>fhir</code>). Add more by registering an <code>OutputAdapter</code> (AD-58).</td>
+<td>One or more of <code>cif</code>, <code>csv</code>, <code>fhir-r4</code> (alias: <code>fhir</code>). Add more by registering an <code>OutputAdapter</code> in the output adapter registry.</td>
 </tr>
 <tr>
 <td><code>-s, --seed N</code></td>
@@ -3816,8 +3816,8 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 </tbody>
 </table>
 <h2 id="clinosim-regenerate-goldens"><code>clinosim regenerate-goldens</code><a class="headerlink" href="#clinosim-regenerate-goldens" title="Permanent link">&para;</a></h2>
-<p>AD-66 α-min-2c golden narrative bootstrap. Regenerates goldens for
-canonical patient profiles under
+<p>Regenerates the reference narrative documents (goldens) that the regression tests compare
+against, for the canonical patient profiles under
 <code>tests/fixtures/patient_profiles/</code>. One file per document:
 <code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>, where <code>&lt;variant&gt;</code> is <code>template</code> or
 <code>llm-&lt;tag&gt;</code>. A run rewrites only the directory of the profile and variant it
@@ -3855,8 +3855,8 @@ regenerates, deletes the files of documents it no longer produces, and fails
 </tbody>
 </table>
 <h2 id="clinosim-check-narratives--semantic-narrative-cif-gate"><code>clinosim check-narratives</code> — semantic narrative-CIF gate<a class="headerlink" href="#clinosim-check-narratives--semantic-narrative-cif-gate" title="Permanent link">&para;</a></h2>
-<p>β-JP-1 chain 1b T2 semantic check: the LLM-output gate where
-byte-diff does not apply. Exit 0 = pass, 1 = findings.</p>
+<p>Checks the content of LLM-written narrative documents against the expectations of a
+patient profile; byte comparison cannot be used there because LLM text varies. Exit 0 = pass, 1 = findings.</p>
 <table>
 <thead>
 <tr>
@@ -3921,7 +3921,7 @@ byte-diff does not apply. Exit 0 = pass, 1 = findings.</p>
 </tr>
 </tbody>
 </table>
-<p>AD-60 audit framework — six registered per-module plug-ins today
+<p>The audit runs per-module plug-ins; six are registered today
 (<code>antibiotic</code>, <code>document_chain</code>, <code>hai</code>, <code>imaging_chain</code>,
 <code>order_service_request</code>, <code>triage_chain</code>; <code>clinosim audit list</code> prints
 the live set). <code>drug_safety</code> is not an audit plug-in. See

@@ -3133,7 +3133,7 @@ template Stage 2 narrative pass を自動実行するので
 <tr>
 <td><code>--format ...</code></td>
 <td><code>cif</code></td>
-<td><code>cif</code> / <code>csv</code> / <code>fhir-r4</code> (alias: <code>fhir</code>) から 1 個以上。<code>OutputAdapter</code> (AD-58) を register することで追加可能。</td>
+<td><code>cif</code> / <code>csv</code> / <code>fhir-r4</code> (alias: <code>fhir</code>) から 1 個以上。出力アダプタのレジストリに <code>OutputAdapter</code> を登録することで追加できる。</td>
 </tr>
 <tr>
 <td><code>-s, --seed N</code></td>
@@ -3569,9 +3569,8 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tbody>
 </table>
 <h2 id="clinosim-regenerate-goldens"><code>clinosim regenerate-goldens</code><a class="headerlink" href="#clinosim-regenerate-goldens" title="Permanent link">&para;</a></h2>
-<p>AD-66 α-min-2c golden narrative bootstrap。
-<code>tests/fixtures/patient_profiles/</code> 下の canonical 患者 profile に
-対する golden を再生成。1 document 1 ファイル:
+<p>回帰テストが比較の基準とする叙述文書 (golden) を、
+<code>tests/fixtures/patient_profiles/</code> 下の canonical 患者 profile について再生成する。1 document 1 ファイル:
 <code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code> (<code>&lt;variant&gt;</code> は <code>template</code> または
 <code>llm-&lt;tag&gt;</code>)。実行は再生成する profile と variant のディレクトリだけを書き換え、
 生成されなくなった document のファイルを削除し、document が 1 件も生成されない
@@ -3608,8 +3607,8 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tbody>
 </table>
 <h2 id="clinosim-check-narratives--意味的-narrative-cif-ゲート"><code>clinosim check-narratives</code> — 意味的 narrative-CIF ゲート<a class="headerlink" href="#clinosim-check-narratives--意味的-narrative-cif-ゲート" title="Permanent link">&para;</a></h2>
-<p>β-JP-1 chain 1b T2 意味 check: byte-diff が適用されない LLM 出力
-ゲート。exit 0 = pass、1 = 検出あり。</p>
+<p>LLM が書いた叙述文書の内容を、患者プロファイルの期待値と照合するゲート。LLM の文章は
+毎回変わるため byte 比較が使えない。exit 0 = pass、1 = 検出あり。</p>
 <table>
 <thead>
 <tr>
@@ -3674,7 +3673,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tr>
 </tbody>
 </table>
-<p>AD-60 audit フレームワーク — 現在登録済みの per-module プラグインは
+<p>audit はモジュールごとのプラグインで動く。現在登録済みのプラグインは
 6 つ (<code>antibiotic</code>、<code>document_chain</code>、<code>hai</code>、<code>imaging_chain</code>、
 <code>order_service_request</code>、<code>triage_chain</code>。最新の一覧は
 <code>clinosim audit list</code> で確認)。<code>drug_safety</code> は audit プラグインではない。
