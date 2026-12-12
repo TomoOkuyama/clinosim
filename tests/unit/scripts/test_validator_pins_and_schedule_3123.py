@@ -1,8 +1,10 @@
-"""The HL7 validator workflows are pinned and run nightly (Issue #3123)."""
+"""The HL7 validator workflows run nightly and the bridges run under bash 3 (Issue #3123).
+
+The pins moved to the manifest (Issue #4815); see ``test_terminology_sources_4815.py``.
+"""
 
 from __future__ import annotations
 
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,36 +15,6 @@ import yaml
 pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).resolve().parents[3]
-_SHA256 = re.compile(r"^[0-9a-f]{64}$")
-
-
-def _env(name: str) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for line in (ROOT / ".github" / name).read_text().splitlines():
-        m = re.match(r"([A-Z_][A-Z0-9_]*)=(.*)", line.strip())
-        if m:
-            out[m.group(1)] = m.group(2).strip()
-    return out
-
-
-@pytest.mark.parametrize("pins", ["us-validator-pins.env", "jp-validator-pins.env"])
-def test_the_validator_and_every_downloaded_package_are_pinned(pins: str) -> None:
-    env = _env(pins)
-    assert env["VALIDATOR_VERSION"]
-    assert _SHA256.match(env["VALIDATOR_SHA256"]), pins
-    for key, url in env.items():
-        if key.endswith("_PACKAGE_URL") and url:
-            assert _SHA256.match(env[key.replace("_URL", "_SHA256")]), key
-
-
-def test_jp_pins_cover_the_dependencies_no_registry_publishes() -> None:
-    env = _env("jp-validator-pins.env")
-    assert (env["JP_CORE_PACKAGE_ID"], env["JP_CORE_PACKAGE_VERSION"]) == ("jp-core.r4", "1.1.2-clins")
-    assert (env["JP_TERMINOLOGY_PACKAGE_ID"], env["JP_TERMINOLOGY_PACKAGE_VERSION"]) == (
-        "jpfhir-terminology.r4",
-        "2.0.0",
-    )
-    assert env["JP_CLINS_PACKAGE_URL"] and env["JP_ECHECKUP_PACKAGE_URL"]
 
 
 @pytest.mark.parametrize(("workflow", "job"), [("us-validate.yml", "us-validate"), ("jp-validate.yml", "jp-validate")])

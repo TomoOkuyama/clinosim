@@ -8,12 +8,10 @@ Spec: ``docs/design-guides/terminology-sources-spec.md`` (guard tests, section 8
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 import pytest
 
-from clinosim.codes import sources
 from clinosim.codes.sources import load_sources, package, source
 from clinosim.datafiles import data_metadata
 
@@ -22,18 +20,8 @@ pytestmark = pytest.mark.unit
 _REPO = Path(__file__).resolve().parents[3]
 _DATA = _REPO / "clinosim" / "codes" / "data"
 _SNAPSHOTS = _REPO / "clinosim" / "codes" / "authoritative"
-_GH = _REPO / ".github"
 
 _HANDLING = {"bundled-registry", "bundled-snapshot", "fetched-package", "user-imported", "reference-only"}
-
-
-def _env(path: Path) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^([A-Z0-9_]+)=(.*)$", line.strip())
-        if m:
-            out[m.group(1)] = m.group(2)
-    return out
 
 
 def _registry_feeds() -> list[tuple[str, str, str | None]]:
@@ -148,58 +136,3 @@ def test_coding_package_reads_its_pins_from_the_manifest() -> None:
         cp._INFECTIONLABO_JLAC10_CS_FILENAME,
         cp._INFECTIONLABO_JLAC11_CS_FILENAME,
     ]
-
-
-def _pins(env: dict[str, str], prefix: str) -> tuple[str, str, str, str]:
-    return (
-        env[f"{prefix}_PACKAGE_ID"],
-        env[f"{prefix}_PACKAGE_VERSION"],
-        env[f"{prefix}_PACKAGE_URL"],
-        env[f"{prefix}_PACKAGE_SHA256"],
-    )
-
-
-def _manifest_url_sha(pkg: sources.Package) -> set[tuple[str | None, str | None]]:
-    return {(pkg.url, pkg.sha256)} | {(m.url, m.sha256) for m in pkg.mirrors}
-
-
-def test_jp_validator_pins_equal_the_manifest() -> None:
-    env = _env(_GH / "jp-validator-pins.env")
-    hapi = package("hapi-fhir-validator", "validator_cli")
-    assert (env["VALIDATOR_VERSION"], env["VALIDATOR_SHA256"]) == (hapi.version, hapi.sha256)
-
-    for prefix, (sid, pid) in {
-        "JP_TERMINOLOGY": ("jpfhir-terminology", "jpfhir-terminology"),
-        "JP_CORE": ("jp-core", "jpfhir.jp.core"),
-        "JP_CLINS": ("jp-clins", "clinical-information-sharing"),
-        "JP_ECHECKUP": ("jp-echeckup", "eCheckupReport"),
-    }.items():
-        pkg = package(sid, pid)
-        pid_env, ver_env, url_env, sha_env = _pins(env, prefix)
-        assert (url_env, sha_env) in _manifest_url_sha(pkg), f"{prefix}: URL / SHA256 differ from the manifest"
-        if pkg.alias_id:  # the validator expands the package under id#version
-            assert (pid_env, ver_env) == (pkg.alias_id, pkg.alias_version), prefix
-        else:
-            assert (pid_env, ver_env) in {("", ""), (pkg.id, pkg.version)}, prefix
-
-
-def test_us_validator_pins_equal_the_manifest() -> None:
-    env = _env(_GH / "us-validator-pins.env")
-    hapi = package("hapi-fhir-validator", "validator_cli")
-    assert (env["VALIDATOR_VERSION"], env["VALIDATOR_SHA256"]) == (hapi.version, hapi.sha256)
-    us = package("us-core", "hl7.fhir.us.core")
-    assert (env["US_CORE_PACKAGE_ID"], env["US_CORE_PACKAGE_VERSION"]) == (us.id, us.version)
-    assert env["US_CORE_PACKAGE_URL"] == (us.url or "")
-    assert env["US_CORE_PACKAGE_SHA256"] == (us.sha256 or "")
-
-
-def test_jp_clins_gate_workflow_pins_equal_the_manifest() -> None:
-    """The gate still writes its pins inline (moved to the manifest by Issue #4815); until then they must agree."""
-    text = (_GH / "workflows" / "jp-clins-lab-compliance-gate.yml").read_text(encoding="utf-8")
-    shas = {name: sha for sha, name in re.findall(r"^\s+([0-9a-f]{64})\s+(\S+\.tgz)$", text, flags=re.M)}
-    urls = dict(re.findall(r'-o (\w+\.tgz)\s+"([^"]+)"', text))
-    for name, (sid, pid) in {
-        "clins.tgz": ("jp-clins", "clinical-information-sharing"),
-        "term.tgz": ("jpfhir-terminology", "jpfhir-terminology"),
-    }.items():
-        assert (urls[name], shas[name]) in _manifest_url_sha(package(sid, pid)), name

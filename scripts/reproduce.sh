@@ -117,14 +117,13 @@ for country in "${COUNTRIES[@]}"; do
     dir1="$REPO_TMP/${country}-run1"
     dir2="$REPO_TMP/${country}-run2"
 
-    # Issue #418: `--allow-legacy` is passed unconditionally for JP because
-    # the reproducibility script is a byte-diff invariant test (same seed →
-    # same output twice) — not a JP-CLINS compliance check. The dedicated
-    # `jp-clins-lab-compliance-gate.yml` workflow sets
-    # $CLINOSIM_JP_CLINS_PKG_DIR and verifies pkg-driven emission; this
-    # script deliberately runs in a pkg-less environment to exercise the
-    # legacy fallback code path's determinism. Passing the flag on US is a
-    # no-op (the gate only fires for --country JP).
+    # JP generation needs the JP-CLINS packages (docs/jp-clins.md). Set
+    # run `clinosim terminology fetch --country jp` first to check determinism
+    # on the code path the released JP datasets use; the nightly workflow does. `--allow-legacy` is passed for
+    # JP so the script still runs on a machine without the packages (the
+    # legacy path is then checked instead; the flag only warns when the
+    # packages are absent and does nothing when they are present). Passing it
+    # on US is a no-op.
     allow_legacy_flag=""
     if [ "$country" = "JP" ]; then
         allow_legacy_flag="--allow-legacy"

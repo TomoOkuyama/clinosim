@@ -12,7 +12,7 @@ clinosim dataset list                                    # enumerate presets
 clinosim dataset build jp-100 --output ./jp-100          # ~30 s
 ```
 
-JP presets need the JP-CLINS FHIR package. Without it, set `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` to build with legacy 5-digit JLAC10 codes (`dataset build` has no `--allow-legacy` flag) — see [Installation](installation.md).
+JP presets need the JP-CLINS FHIR packages, which you install yourself (they are not bundled) — see [Installation](installation.md) and [JP-CLINS](../jp-clins.md#installing-the-jp-clins-packages-required-for-jp-generation).
 
 Output layout:
 

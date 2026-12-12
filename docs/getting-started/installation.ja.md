@@ -35,10 +35,11 @@ pip install -e ".[dev]"
 - **JP 生成 (`--country JP`)** には JP-CLINS FHIR パッケージ
   (`clinical-information-sharing#1.13.0` + `jpfhir-terminology#2.2606.0`)
   が必要。`fhir` CLI キャッシュ (`~/.fhir/packages/`) に導入するか、
-  `CLINOSIM_JP_CLINS_PKG_DIR` で指定する。無い場合、JP 実行は
-  `--allow-legacy` (または `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`) を
-  渡さない限りエラー終了し、渡した場合は JP-CLINS 非準拠の旧 5 桁
-  JLAC10 コードを出力する。[JP-CLINS](../jp-clins.ja.md) 参照。
+  `CLINOSIM_JP_CLINS_PKG_DIR` で指定する。パッケージは clinosim にも PyPI
+  パッケージにも同梱されていないため、`clinosim terminology fetch --country jp`
+  で利用者自身が取得する (ダウンロード
+  URL・バージョン・SHA256 は [JP-CLINS](../jp-clins.ja.md) 参照)。無い場合、
+  JP 実行 (`dataset build jp-100` / `jp-1000` を含む) はエラー終了する。
 - **オプション:**
     - ローカル LLM narrative 生成用 Ollama
     - `clinosim[parquet]` extra (pyarrow + pandas) は予約のみ: CIF の

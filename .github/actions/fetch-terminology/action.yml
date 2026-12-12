@@ -1,0 +1,30 @@
+# The one way CI obtains external terminology packages (Issue #4815).
+#
+# Runs `clinosim terminology fetch` (spec docs/design-guides/terminology-sources-spec.md
+# section 4a); every URL, version and SHA256 comes from clinosim/codes/sources.yaml and
+# nowhere in a workflow. The default cache directory (the user cache) is cached across
+# runs keyed on the hash of the manifest, so a pin change fetches again and an unchanged
+# manifest does not download. fetch verifies what it restored, so a stale or damaged
+# cache entry is replaced, not trusted.
+#
+# Needs: the repository checked out and clinosim installed (`uv pip install -e .`).
+name: Fetch terminology packages
+description: Fetch and cache the terminology packages through `clinosim terminology fetch`.
+inputs:
+  args:
+    description: Arguments of `clinosim terminology fetch`, e.g. "--country jp" or "--country jp --with-validation".
+    required: true
+  cache-name:
+    description: Distinguishes the cache entries of jobs that fetch different packages.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore the terminology cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/clinosim/terminology
+        key: terminology-${{ runner.os }}-${{ inputs.cache-name }}-${{ hashFiles('clinosim/codes/sources.yaml') }}
+    - name: clinosim terminology fetch
+      shell: bash
+      run: clinosim terminology fetch ${{ inputs.args }}

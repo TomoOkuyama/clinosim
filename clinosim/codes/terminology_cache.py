@@ -31,6 +31,8 @@ __all__ = [
     "Location",
     "cache_dir",
     "fetch_package",
+    "install_for_validator",
+    "locate_artifact",
     "locate_package",
     "package_dir_name",
 ]
@@ -242,3 +244,76 @@ def fetch_package(
             staged.rename(target)
             return target, True
     raise FetchError(f"could not fetch {pkg.id}#{pkg.version}:\n  " + "\n  ".join(problems))
+
+
+# --------------------------------------------------------------------------- #
+# The FHIR validator (spec section 4b)
+
+
+def locate_artifact(pkg: Package, *, cache: str | os.PathLike[str] | None = None) -> Path | None:
+    """The file of a fetched ``.jar`` artifact (the validator) in the cache, or None when absent or unverified."""
+    if not (pkg.url and pkg.url.endswith(".jar")):
+        raise ValueError(f"{pkg.id}#{pkg.version} is not a single-file artifact")
+    target = cache_dir(cache) / package_dir_name(pkg)
+    return target / pkg.url.rsplit("/", 1)[-1] if _installed(target, pkg) else None
+
+
+def validator_package_name(pkg: Package) -> str:
+    """``<id>#<version>`` the validator expands this package under: the manifest alias when
+    one is declared (an IG that depends on a package no registry serves), else the package's own."""
+    return f"{pkg.alias_id or pkg.id}#{pkg.alias_version or pkg.version}"
+
+
+def _drop_loinc_fragment(package_dir: Path) -> list[str]:
+    """Remove a LOINC CodeSystem *fragment* from a package copied for the validator (Issue #4735).
+
+    The validator sends a loaded code system to the terminology server as a tx-resource; from
+    2026-12-07 tx.fhir.org refuses LOINC sent that way, failing every LOINC-coded element.
+    tx.fhir.org holds the full LOINC, so the fragment (file, ``.index.json`` entry and the
+    ``.index.db`` the validator rebuilds) is dropped and the server checks LOINC codes itself.
+    The Japanese display supplement of LOINC is a different CodeSystem and stays.
+    """
+    index_path = package_dir / ".index.json"
+    if not index_path.is_file():
+        return []
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    dropped = [
+        e["filename"]
+        for e in index.get("files", [])
+        if e.get("resourceType") == "CodeSystem"
+        and e.get("url") == "http://loinc.org"
+        and e.get("content") == "fragment"
+    ]
+    if not dropped:
+        return []
+    for name in dropped:
+        (package_dir / name).unlink(missing_ok=True)
+    index["files"] = [e for e in index["files"] if e["filename"] not in dropped]
+    index_path.write_text(json.dumps(index), encoding="utf-8")
+    (package_dir / ".index.db").unlink(missing_ok=True)
+    return dropped
+
+
+def install_for_validator(
+    pkg: Package, home: str | os.PathLike[str], *, cache: str | os.PathLike[str] | None = None
+) -> str:
+    """Copy a fetched package into the validator's package cache ``<home>/.fhir/packages`` and
+    return the ``<id>#<version>`` it is installed under (:func:`validator_package_name`).
+
+    The copy comes from the clinosim cache only; a package that is not fetched raises ``FetchError``
+    naming the fetch command. An older copy under the same name is replaced.
+    """
+    target = cache_dir(cache) / package_dir_name(pkg)
+    if not _installed(target, pkg):
+        raise FetchError(
+            f"{package_dir_name(pkg)} is not in the cache {cache_dir(cache)}; "
+            "run `clinosim terminology fetch --country <cc> --with-validation`"
+        )
+    name = validator_package_name(pkg)
+    dest = Path(home).expanduser() / ".fhir" / "packages" / name
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    shutil.copytree(target / "package", dest / "package")
+    _drop_loinc_fragment(dest / "package")
+    return name

@@ -46,8 +46,9 @@ narrative-pass `manifest.json`) は差分あり想定、
 bash scripts/reproduce.sh
 ```
 
-スクリプトは locale ごと (デフォルト US + JP。JP は `--allow-legacy`
-付きなので JP-CLINS パッケージ不要) に
+スクリプトは locale ごと (デフォルト US + JP。JP には `--allow-legacy` を渡すが、これは JP-CLINS
+パッケージが見つからない場合にだけ効く。nightly はパッケージを取得して
+`CLINOSIM_JP_CLINS_PKG_DIR` を設定するので、JP もリリースと同じコードパスで走る) に
 `clinosim simulate --format fhir` を 2 つの分離した temp ディレクト
 リへ 2 回実行、各 NDJSON + CIF JSON を sha256 化し、hash リストを
 diff します。exit 0 = byte-identical、exit 1 = 決定性回帰 (該当

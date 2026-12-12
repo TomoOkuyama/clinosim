@@ -34,12 +34,13 @@ pip install -e ".[dev]"
 - Main dependencies: numpy, scipy, pydantic, pyyaml, httpx, mpmath
 - **JP generation (`--country JP`)** needs the JP-CLINS FHIR package
   (`clinical-information-sharing#1.13.0` + `jpfhir-terminology#2.2606.0`),
-  either installed in the `fhir` CLI cache (`~/.fhir/packages/`) or pointed
-  to by `CLINOSIM_JP_CLINS_PKG_DIR`. Without it a JP run exits with an
-  error unless you pass `--allow-legacy` (or set
-  `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`), which emits legacy 5-digit
-  JLAC10 codes that are not JP-CLINS compliant. See
-  [JP-CLINS](../jp-clins.md).
+  installed with `clinosim terminology fetch --country jp` (or found in the
+  `fhir` CLI cache `~/.fhir/packages/`, or pointed to by
+  `CLINOSIM_JP_CLINS_PKG_DIR`). The packages are not bundled with
+  clinosim or the PyPI package: you fetch them yourself (download URLs,
+  versions and SHA256 in [JP-CLINS](../jp-clins.md#installing-the-jp-clins-packages-required-for-jp-generation)).
+  Without them a JP run (and `dataset build jp-100` / `jp-1000`) exits
+  with an error.
 - **Optional:**
     - Ollama for local LLM narrative generation
     - The `clinosim[parquet]` extra (pyarrow + pandas) is a placeholder:

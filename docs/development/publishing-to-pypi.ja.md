@@ -39,9 +39,13 @@ PyPI アップロードは Trusted Publishing を使います。GitHub OIDC で
 5. `release.yml` がタグ push で発火し以下を実行:
    - `tag == clinosim.__version__` を検証 (不一致は拒否)
    - sdist + wheel をビルドし `twine check`
-   - データセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) を
-     `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` でビルド (runner に JP-CLINS
-     パッケージが無いため、JP プリセットは旧 5 桁 JLAC10 OID)
+   - `clinosim terminology fetch --country jp` で JP-CLINS パッケージを取得
+     (URL・バージョン・SHA256 の pin は `clinosim/codes/sources.yaml`、
+     リポジトリにも PyPI パッケージにも同梱しない) し、それを使ってデータ
+     セットプリセット (us-100 / us-1000 / jp-100 / jp-1000) をビルド。各 JP
+     プリセットに `clinosim eval --strict --only-axes jp_clins_lab_compliance`
+     を実行し、検体検査軸が通らなければリリースを失敗させる。JP プリセットは
+     JLAC10 17 桁コードで、リリース資産に旧フォールバックは使わない
    - sdist / wheel / データセット tarball を添付し、CHANGELOG エントリ
      を notes として GitHub Release を公開
    - sdist + wheel を PyPI に公開 (データセット tarball は GitHub

@@ -35,9 +35,14 @@ Complete the [release checklist](release-checklist.md) first; every item in it i
 5. `release.yml` fires on the tag push and:
    - Verifies `tag == clinosim.__version__` (refuses mismatch)
    - Builds sdist + wheel and runs `twine check`
-   - Builds the dataset presets (us-100 / us-1000 / jp-100 / jp-1000) with
-     `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` (the runner has no JP-CLINS
-     package, so the JP presets carry legacy 5-digit JLAC10 OIDs)
+   - Fetches the JP-CLINS packages with `clinosim terminology fetch --country jp`
+     (URLs, versions and SHA256 pins in `clinosim/codes/sources.yaml`; not
+     bundled in the repo or the PyPI package), builds the dataset
+     presets (us-100 / us-1000 / jp-100 / jp-1000) with them, and runs
+     `clinosim eval --strict --only-axes jp_clins_lab_compliance` on each JP
+     preset, failing the release if the lab axis does not pass. The JP
+     presets carry 17-digit JLAC10 codes; the legacy fallback is not used
+     for release assets
    - Publishes the GitHub Release with the sdist, wheel and dataset tarballs
      attached and the CHANGELOG entry as notes
    - Publishes the sdist + wheel to PyPI (dataset tarballs go to the GitHub
