@@ -75,6 +75,14 @@ Full walk-through: [Installation](getting-started/installation.md) →
 
     [→ Datasets reference](reference/datasets.md)
 
+-   :material-shield-check-outline: **Using the data**
+
+    ---
+
+    Datasheet, ground truth versus observed fields, label leakage, splits, determinism, and what the data is calibrated to.
+
+    [→ Using the data](reference/using-the-data.md) · [Datasheet](reference/datasheet.md) · [Validation and limitations](reference/validation-and-limitations.md)
+
 -   :material-chart-line: **Evaluation**
 
     ---

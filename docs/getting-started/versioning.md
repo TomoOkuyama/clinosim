@@ -18,6 +18,18 @@ in [`CHANGELOG.md`](../development/changelog.md) ("Versioning policy
 
 See `CHANGELOG.md` for the full policy and the per-release reasoning.
 
+## What a release means for your data
+
+If you train, evaluate or test on clinosim output, the version number tells you what may have moved. The rules above, read for a data consumer:
+
+| Release | What can change in the data you already have | What to do |
+|---|---|---|
+| **PATCH** (for example 0.7.4 to 0.7.5) | FHIR content: emit fixes, display and locale corrections, data-quality corrections that touch neither the CIF structure nor the narrative structural fields. The CIF record shape and the CIF-narrative consistency are kept. The same options can still give different records, because a fix may move any patient. | Rebuild or re-download the datasets you depend on; re-run checks on the codes and fields you use. |
+| **MINOR** (for example 0.7 to 0.8) | The CIF: a schema change, narrative-CIF drift, a new resource type that carries structural fields through the CIF. Output may differ byte-for-byte at the same seed. A change of the CIF shape that could break a reader also changes `cif_schema_version`. | Read the changelog for the CIF and resource changes; do not mix files built by different MINOR versions in one dataset. |
+| **MAJOR** | The Python API and the CLI, not the data as such. | Check your scripts. |
+
+In every case, "same data" means the same version and the same options ([Using the data](../reference/using-the-data.md#determinism-what-the-same-data-means)); pin the exact version (including PATCH) and the narrative version in your experiment record. Release assets, the code catalogues and the dataset tarballs are named after the tag.
+
 ## Cutting a release
 
 Version lives in exactly one place: `clinosim/__init__.py::__version__`.

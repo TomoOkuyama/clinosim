@@ -73,6 +73,14 @@ clinosim eval -d ./jp-100                                # 評価
 
     [→ Datasets reference](reference/datasets.ja.md)
 
+-   :material-shield-check-outline: **Using the data**
+
+    ---
+
+    データシート、正解データと観測データ、ラベル漏れ、分割、決定性、データの較正先。
+
+    [→ データを使うときの手引き](reference/using-the-data.ja.md) · [データシート](reference/datasheet.ja.md) · [検証と限界](reference/validation-and-limitations.ja.md)
+
 -   :material-chart-line: **Evaluation**
 
     ---

@@ -1,0 +1,87 @@
+# clinosim US-100
+
+合成の米国病院 EHR データ: 診療圏人口 **100** 人、**3 か月** (2026-01-01 〜 2026-03-31)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。ノート PC で約 10 秒で作れる大きさで、スモークテスト、結合テスト、教育、デモ向けです。
+
+最初に読むもの: 共通の[データシート](../../docs/reference/datasheet.ja.md)、[データを使うときの手引き](../../docs/reference/using-the-data.ja.md) (正解データと観測データ、ラベル漏れ、分割、時刻、識別子、読み込みレシピ)、[検証と限界](../../docs/reference/validation-and-limitations.ja.md)。
+
+## 想定する用途と対象外の用途
+
+想定する用途: FHIR R4 や CIF を読むソフトウェアのスモークテスト、結合テスト、デモ。パイプラインとモデルコードの開発。教育。手法の試作 ([データを使うときの手引き](../../docs/reference/using-the-data.ja.md#ラベル漏れと循環)の循環に注意)。
+
+対象外: 臨床・診断・治療・ケアのいかなる判断。実在の集団での疾患や転帰の頻度の推定。モデルの性能を臨床的価値の根拠として報告すること。モデルや医療システムの公平性の監査。出力は**臨床用途を意図していません**。
+
+## 内容
+
+ビルドが書き出すディレクトリです (リリース tarball ではフォルダ `us-100/` の下に入っています)。
+
+```
+us-100/
+├── cif/                       hospital.json, metadata.json, structural/patients/*.json,
+│                              narratives/{current_version.txt, template/}
+├── fhir_r4/                   manifest.json, _generator_metadata.json, 27 個の *.ndjson
+├── summary/cohort-summary.json
+├── catalog/codes-used.ndjson
+├── _cache_manifest.json
+└── simulator.log
+```
+
+`fhir_r4/` は FHIR R4 Bulk Data Access に沿います (リソース種別ごとに 1 つの NDJSON): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen。ファイルの組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。`summary/cohort-summary.json` に、このビルドの患者数・病態・受診の集計があります。
+
+## 構成
+
+リリース v0.7.5 より後の開発ツリー (コミット `1f738008`) で `clinosim dataset build us-100` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+
+| | |
+|---|---:|
+| 出力の患者数 (診療圏人口 100) | 58 (女 32, 男 26) |
+| CIF レコード (受診エピソード) | 119 |
+| 受診: 外来 / 救急 / 入院 | 108 / 9 / 2 |
+| 入院 | 2 件 (退院済み 1 件、平均在院 3.71 日) |
+| `clinosim eval -d` の総合スコア | 91.6 (PASS) |
+| 死亡 (全体 / 院内) | 0 / 0 |
+| FHIR `Patient` / `Encounter` / `Condition` | 58 / 121 / 191 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,880 / 309 / 234 |
+| narrative 文書 | 158 |
+| リリース tarball と展開後の FHIR ファイル (v0.7.5) | 1.3 MB と 12.6 MB |
+
+**narrative。** テンプレート narrative のみ (英語、`llm_mode` は `none`) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` です。
+
+## 既知の限界
+
+- 期間内に 1 件でもレコードがある人だけが書き出されるため、患者数は人口より少なく、受診する人に偏ります。
+- 100 人のプリセットはスモークテスト用の素材です。ここから率を推定しないでください。
+- 記録された診断はほぼすべてのレコードで生成器の真値と一致し、診断の誤りはモデル化されていません。
+- 2026-03-31 時点でまだ入院中の患者に退院はありません (FHIR では `period.end` がありません)。
+- 疫学データではありません。[検証と限界](../../docs/reference/validation-and-limitations.ja.md)を参照してください。
+
+## ビルドのパラメータ
+
+| 項目 | 値 |
+|---|---|
+| 国 | US |
+| 人口 | 100 |
+| Seed | 42 |
+| 開始日 | 2026-01-01 |
+| 終了日 | 2026-03-31 |
+| 形式 | FHIR R4 Bulk NDJSON |
+
+## ビルド方法
+
+```bash
+pip install clinosim
+clinosim dataset build us-100 --output ./us-100      # 開発機で約 10 秒。ディレクトリが既にあれば上書き
+```
+
+同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。タグ付きリリースごとに `clinosim-dataset-us-100-v<VERSION>.tar.gz` が [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases) に添付されます。
+
+## データに含まれる用語体系
+
+出力には、第三者の用語体系のコードと表示名が含まれます: ICD-10-CM (CMS / NCHS)、LOINC (Regenstrief Institute)、SNOMED CT (SNOMED International)、RxNorm (米国国立医学図書館)、CPT (米国医師会)、CVX (CDC)、HL7 の用語コードシステム、DICOM (NEMA)、CDC の人種・民族コード。MIT ライセンスが覆うのは clinosim 自身のコードとデータで、用語体系の内容は各所有者に帰属します。所有者、版、利用条件を示す各所有者のページは [`NOTICE`](../../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。このデータセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。
+
+## ライセンス
+
+MIT ライセンスが覆うのは clinosim 自身のコードとデータです (第三者の用語体系の内容については[データに含まれる用語体系](#データに含まれる用語体系)を参照)。このデータセットは完全に**合成**で、実患者データ、PHI、PII は含みません。**臨床用途ではありません。**
+
+## 引用
+
+作成またはダウンロードした clinosim のリリースを、リポジトリ直下の [`CITATION.cff`](../../CITATION.cff) に従って引用し、プリセット名と clinosim のバージョンを併記してください。

@@ -72,6 +72,10 @@ JP のワーファリン服用患者では、clinosim の生理学エンジン�
 
 先行事例 (Synthea) との比較: [docs/synthea-comparison.md](docs/synthea-comparison.ja.md)。
 
+## データを使うときは
+
+clinosim の出力 (プリセット `us-100`、`us-1000`、`jp-100`、`jp-1000`、または自分で作ったコホート) で学習・評価・テストをする方は、まず[データを使うときの手引き](docs/reference/using-the-data.ja.md)を読んでください。どのフィールドが生成器の隠れた真値でどれが観測側か、ラベルがどこで漏れるか、患者単位でどう分割するか、「同じデータ」とは何か、時刻と識別子の扱い、を説明しています。[データシート](docs/reference/datasheet.ja.md)はプリセットを、[検証と限界](docs/reference/validation-and-limitations.ja.md)はデータが何に較正され何が確認されていないかを説明します。出力には第三者の用語体系のコードと文言が含まれます。[`NOTICE`](NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](THIRD_PARTY_TERMINOLOGIES.ja.md) を参照してください。
+
 ## 詳しくは
 
 | トピック | 場所 |
@@ -79,6 +83,7 @@ JP のワーファリン服用患者では、clinosim の生理学エンジン�
 | ドキュメントサイト (英語) | <https://tomookuyama.github.io/clinosim/> |
 | アーキテクチャリファレンス | [`docs/architecture/`](docs/architecture/README.ja.md) |
 | モジュール索引 (41 モジュール) | [`clinosim/modules/`](clinosim/modules/README.ja.md) |
+| データを使うときの手引き (データシート、正解と観測、ラベル漏れ、分割、限界) | [`docs/reference/using-the-data.md`](docs/reference/using-the-data.ja.md)、[`docs/reference/datasheet.md`](docs/reference/datasheet.ja.md)、[`docs/reference/validation-and-limitations.md`](docs/reference/validation-and-limitations.ja.md) |
 | データ品質・評価 | [`docs/eval.md`](docs/eval.ja.md) |
 | JP-CLINS プロファイル対応 | [`docs/jp-clins.md`](docs/jp-clins.ja.md) |
 | コントリビュート | [`CONTRIBUTING.md`](CONTRIBUTING.ja.md) |
