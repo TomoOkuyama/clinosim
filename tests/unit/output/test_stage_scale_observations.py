@@ -261,5 +261,26 @@ def test_identifier_round_trip():
         "2025-12-31",
     )
     ident = obs[0]["identifier"][0]
-    assert ident["value"] == "pt-1-mrs"
+    assert ident["value"] == "pt-1-mrs-enc-1"
     assert ident["system"].endswith("stage-scale-observation-key")
+
+
+def test_each_record_keeps_the_assessment_of_its_own_visit_4885():
+    """Issue #4885: the id carries the visit, so one patient's records do not share
+    (and the export does not collapse) one Observation; a record's document never
+    lists an assessment dated after it."""
+    from clinosim.modules.output.fhir_r4.documents.composition import _build_encounter_resource_index
+
+    visits = [("enc-a", "2025-08-14T10:18:00"), ("enc-b", "2026-05-07T09:30:00")]
+    per_visit = [
+        build_stage_scale_observations(_patient([{"code": "F00", "stage": "CDR 1"}]), [_enc(enc, start)], "2026-06-30")[
+            0
+        ]
+        for enc, start in visits
+    ]
+    assert len({o["id"] for o in per_visit}) == 2
+    for obs, (enc, start) in zip(per_visit, visits, strict=True):
+        assert obs["encounter"]["reference"] == _enc_ref(enc)
+        assert obs["effectiveDateTime"].startswith(start[:10])
+        index = _build_encounter_resource_index([{"resource": obs}])
+        assert list(index) == [resolve_encounter_id(enc)]
