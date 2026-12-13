@@ -6,7 +6,7 @@ labs of the day before) or its 48 hour limit: 6.4 L a day and 9 to 20 L a stay o
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 
 import pytest
 
@@ -68,3 +68,34 @@ def test_a_ketoacidosis_stay_is_not_given_fluid_at_250_ml_an_hour_for_a_whole_da
         iv = [r.intake_iv_ml for r in record.intake_output_records]
         assert max(iv) <= 5000, (i, iv)
         assert sum(iv[:3]) <= 9500, (i, iv)
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_the_infusions_end_at_the_resolving_lab_not_the_next_day(country: str) -> None:
+    """Issue #4913: the transition to subcutaneous insulin is dated at the first lab result that meets
+    the resolution criteria (plus the protocol's overlap), not at the start of the next day."""
+    from clinosim.modules.metabolic.ketoacidosis_resolution import (
+        ketoacidosis_resolution_rules,
+        ketoacidosis_resolved,
+    )
+
+    rules = ketoacidosis_resolution_rules()
+    checked = 0
+    for i in range(6):
+        record = _forced_dka_record(country, i)
+        insulin = [o for o in record.orders if o.drug_id == rules.infusion_insulin_drug_id and o.end_datetime]
+        if not insulin:
+            continue
+        times = sorted({r.result_datetime for r in record.lab_results})
+        resolving = next(
+            (t for t in times if ketoacidosis_resolved(record.lab_results, t + timedelta(seconds=1))), None
+        )
+        if resolving is None:
+            continue
+        first_day = datetime.combine(record.encounters[0].admission_datetime.date() + timedelta(days=1), time())
+        resolving = max(resolving, first_day)  # no transition on the day of admission
+        checked += 1
+        assert insulin[0].end_datetime <= max(resolving, insulin[0].ordered_datetime) + timedelta(
+            hours=rules.overlap_hours, minutes=1
+        ), (i, resolving, insulin[0].end_datetime)
+    assert checked >= 2

@@ -28,7 +28,6 @@ def test_first_basal_dose_precedes_the_infusion_stop(country: str) -> None:
     )
     overlap = timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
     switched = 0
-    same_day = 0
     for rec in dataset.patients:
         for enc in rec.encounters:
             orders = [o for o in rec.orders if o.encounter_id == enc.encounter_id]
@@ -45,8 +44,7 @@ def test_first_basal_dose_precedes_the_infusion_stop(country: str) -> None:
             assert doses, f"{enc.encounter_id}: no basal insulin dose charted"
             assert doses[0] == stop - overlap, f"{enc.encounter_id}: first basal {doses[0]} vs stop {stop}"
             assert enc.discharge_datetime is None or doses[0] < enc.discharge_datetime
-            same_day += bool(enc.discharge_datetime and enc.discharge_datetime.date() == stop.date())
     assert switched > 0
-    if country == "US":
-        # Among the stays some make the transition on the discharge day.
-        assert same_day > 0
+    # Issue #4913: the switch is dated at the resolving lab, a day earlier than the next day-start check, so
+    # a stay discharged on the day of its switch is rare; the discharge-day path is covered by
+    # ``test_ketoacidosis_basal_first_dose_4402`` (unit), which forces the transition on the discharge day.

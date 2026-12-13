@@ -83,7 +83,7 @@ from clinosim.modules.drug_safety.hyperkalemia import (
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,
-    ketoacidosis_transition_due,
+    ketoacidosis_transition_time,
     stop_ketoacidosis_infusions,
 )
 from clinosim.modules.metabolic.ketoacidosis_transition import ketoacidosis_subcutaneous_orders
@@ -2687,7 +2687,8 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
     if day == 0 or stay.disease_id not in ketoacidosis_resolution_rules().disease_ids:
         return
     day_start = hospital_day_start(stay.admission_time, day)
-    if not ketoacidosis_transition_due(run.orders, run.lab_results, day_start):
+    transition_at = ketoacidosis_transition_time(run.orders, run.lab_results, day_start)
+    if transition_at is None:
         return
     count("response.ketoacidosis.subcutaneous_transition")
     patient = stay.patient
@@ -2706,7 +2707,7 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
         patient_id=patient.patient_id,
         attending_id=stay.attending_id,
         day=day,
-        day_start=day_start,
+        day_start=transition_at,
         home_meds=list(patient.baseline_chronic_medications or []) + list(patient.current_medications or []),
         weight_kg=_weight,
     )
@@ -2719,7 +2720,7 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
         # with the discharge day's doses).
         count("ketoacidosis.basal_first_dose.charted_on_discharge_day", when=discharge_day and bool(placed))
     # Issue #4614: the placed basal order replaces the insulin infusion and names it.
-    stop_ketoacidosis_infusions(run.orders, day_start, placed[0] if placed else None)
+    stop_ketoacidosis_infusions(run.orders, transition_at, placed[0] if placed else None)
 
 
 def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:

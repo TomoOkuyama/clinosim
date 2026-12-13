@@ -108,20 +108,43 @@ def ketoacidosis_resolved(results: Iterable[OrderResult], at: datetime) -> bool:
     return resolved
 
 
-def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[OrderResult], day_start: datetime) -> bool:
-    """Whether the stay switches to subcutaneous insulin at ``day_start``: an
-    insulin infusion runs and DKA is resolved, or the infusion reached
-    ``max_infusion_days``."""
+def ketoacidosis_resolution_time(results: Iterable[OrderResult], before: datetime) -> datetime | None:
+    """The first result time, among the results resulted before ``before``, at which the labs meet the
+    resolution criteria (Issue #4913): the first lab result after which the latest pH or bicarbonate
+    reaches its limit and the latest ketone (when resulted) is below its limit; ``None`` when they never do."""
+    results = [r for r in results if r.result_datetime < before]
+    for at in sorted({r.result_datetime for r in results}):
+        if ketoacidosis_resolved(results, at + timedelta(microseconds=1)):
+            return at
+    return None
+
+
+def ketoacidosis_transition_time(
+    orders: Iterable[Order], results: Iterable[OrderResult], day_start: datetime
+) -> datetime | None:
+    """When the stay switches to subcutaneous insulin on the hospital day starting at ``day_start``, or
+    ``None`` when it does not that day (Issue #4913): an insulin infusion runs and DKA resolves at a result
+    of the day (the transition is dated at that result, at the start of the day when the labs met the
+    criteria before it), or the infusion reached ``max_infusion_days`` (at the start of the day)."""
     rules = ketoacidosis_resolution_rules()
     insulin = [o for o in running_ketoacidosis_infusions(orders) if o.drug_id == rules.infusion_insulin_drug_id]
     if not insulin:
-        return False
+        return None
     count("ketoacidosis.transition.insulin_infusion_running")
     began = min(o.ordered_datetime for o in insulin)
     if day_start - began >= timedelta(days=rules.max_infusion_days):
         count("ketoacidosis.transition.infusion_day_cap")
-        return True
-    return ketoacidosis_resolved(results, day_start)
+        return day_start
+    resolved_at = ketoacidosis_resolution_time(results, day_start + timedelta(days=1))
+    if resolved_at is None:
+        return None
+    count("ketoacidosis.resolution.dated_at_result", when=resolved_at > day_start)
+    return max(resolved_at, day_start, began)
+
+
+def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[OrderResult], day_start: datetime) -> bool:
+    """Whether the stay switches to subcutaneous insulin on the hospital day starting at ``day_start``."""
+    return ketoacidosis_transition_time(orders, results, day_start) is not None
 
 
 def basal_regimen_entry(protocol_drugs: dict[str, Any], country_key: str) -> dict[str, Any] | None:
