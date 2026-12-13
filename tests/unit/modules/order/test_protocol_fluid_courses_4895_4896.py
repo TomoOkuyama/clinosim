@@ -68,3 +68,14 @@ def test_no_continuous_protocol_fluid_runs_without_an_end_or_a_stop_rule() -> No
                 if order.fluid_regimen == "challenge":
                     continue
                 assert bounded, (path.stem, country, order.display_name, order.fluid_regimen)
+
+
+@pytest.mark.parametrize("country", ["japan", "us"])
+def test_the_dka_saline_steps_do_not_overlap(country: str) -> None:
+    """Issue #4905: each later step starts exactly when the one before ends and supersedes it, so no two
+    steps of the regimen are running at once (the invariant ``medication.ingredient_running_twice``)."""
+    steps = sorted(_fluids("diabetic_ketoacidosis", country), key=lambda o: o.administer_from or o.ordered_datetime)
+    assert len(steps) >= 2
+    for earlier, later in zip(steps, steps[1:], strict=False):
+        assert later.prior_order_id == earlier.order_id
+        assert later.ordered_datetime == later.administer_from == earlier.administer_until == earlier.end_datetime

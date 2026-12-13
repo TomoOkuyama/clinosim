@@ -1220,6 +1220,14 @@ def place_admission_orders(
                 if first_step is not None:
                     fluid.ordered_datetime = first_step.ordered_datetime
             bound_fluid_course(fluid, med_spec)
+            if med_spec.get("start_after_hours") and fluid.administer_from is not None:
+                # Issue #4905: a later step is in force from its start and supersedes the step before, which
+                # ends then (so no two steps of one regimen run at once, as ``link_dose_steps`` does).
+                before = [o for o in orders if o.drug_id == fluid.drug_id and o.fluid_regimen]
+                if before:
+                    fluid.ordered_datetime = fluid.administer_from
+                    fluid.prior_order_id = before[-1].order_id
+                    before[-1].administer_until = before[-1].end_datetime = fluid.administer_from
         orders.extend(course)
         # Issue #4048: the later steps of a drug given in steps (a bronchodilator
         # stepped down over the stay), each its own order. No RNG draw.
