@@ -59,13 +59,28 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   supplement doses scheduled after it again and holds them with the same
   reason (Issue #4783, counter `mar_hold.potassium.late_result`).
   Called by the inpatient daily loop; no RNG.
-  Outpatient (Issue #4759): a visit's renewal prescription leaves out the
-  `hold_classes` drugs while the patient's latest outpatient potassium
-  (`OutpatientVisitLedger.last_potassium`, `note_potassium`) is at or above
-  the same 6.0 mmol/L threshold (`holds_outpatient_renewal`); such a visit also
-  orders a potassium recheck (`potassium_recheck_due`), and the renewal
-  carries the drugs again once the result is below the threshold. The drugs stay
-  the patient's current medications. No RNG of its own.
+  Outpatient (Issues #4759, #4873): a visit's renewal prescription leaves out
+  the `hold_classes` drugs while the potassium it reads is at or above the same
+  6.0 mmol/L threshold (`holds_outpatient_renewal`); such a visit also orders a
+  potassium recheck (`potassium_recheck_due`), and the renewal carries the
+  drugs again once the result is below the threshold. The drugs stay the
+  patient's current medications. No RNG of its own.
+  Which potassium each path reads (one rule: the latest non-hemolyzed
+  potassium resulted at or before the moment the order or prescription is
+  written):
+  - inpatient MAR: each scheduled dose reads the latest potassium of the stay
+    resulted before it (`PotassiumHold.history`); the `hold_classes` hold
+    starts from the first result at or above the threshold and lasts the stay.
+  - discharge prescription: reads the stay's last potassium at discharge
+    (`note_discharge_potassium`), and leaves the `hold_classes` drugs off when
+    it is at or above the threshold (counter `discharge.hold.potassium`, a
+    logged hold with the reason `K <value> mmol/L`). The same call notes that
+    potassium on the patient's visit ledger.
+  - outpatient renewal: reads the visit's own potassium first (`potassium_at`);
+    the prescription is written when that result is in, not at the arrival. Without
+    an own result it reads the visit ledger (`OutpatientVisitLedger.last_potassium`),
+    which holds the last potassium of an earlier visit or of the last admission
+    (noted at discharge).
 - MAR dose holds (`mar_holds.py`, Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` answers whether a scheduled dose is held,
   with four checks in a fixed order (vasoactive infusion, potassium, AKI,

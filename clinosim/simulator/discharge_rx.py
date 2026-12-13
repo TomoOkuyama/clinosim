@@ -34,6 +34,7 @@ from clinosim.locale.localized import language_slot
 from clinosim.modules.disease.discharge_holds import discharge_hold_drug_keys
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
+from clinosim.modules.drug_safety.hyperkalemia import note_discharge_potassium
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
@@ -206,6 +207,8 @@ class _DischargeDraft:
     # once a renal-list drug needed one.
     discharge_time: datetime | None = None
     discharge_renal_values: dict[str, float | None] = field(default_factory=dict)
+    # Issue #4873: the stay's last potassium at discharge (mmol/L), ``None`` when none resulted.
+    potassium: float | None = None
     # Issue #4113: the days left at discharge of the oral courses begun in
     # hospital, by drug id (``order.step_down.step_down_days_left``).
     course_days_left: Mapping[str, int] = field(default_factory=dict)
@@ -279,6 +282,40 @@ def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool
         hold_reason_ja=hold_reason_display(reason, "ja"),
         taken=state.taken,
         rule_id=rule_id,
+    )
+    return True
+
+
+def _potassium_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+    """Issue #4873: True (and logged) when the stay's last potassium (the latest
+    non-hemolyzed result at or before the discharge) is at or above the
+    hyperkalemia treatment threshold and ``drug_name`` is one of its
+    ``hold_classes`` (ACE inhibitors, ARBs, potassium-sparing diuretics): the
+    drug stays a home medication but is left off the prescription, and the
+    first outpatient visit rechecks the potassium (the same rule as the visit
+    renewal, ``holds_outpatient_renewal``)."""
+    from clinosim.modules.drug_safety.hyperkalemia import holds_outpatient_renewal
+
+    if not holds_outpatient_renewal(drug_name, state.potassium):
+        return False
+    count("discharge.hold.potassium")
+    reason = f"K {state.potassium:.1f} mmol/L"
+    decision_log.decision(
+        "discharge.hold.potassium",
+        patient_id=state.patient.patient_id,
+        encounter_id=state.encounter_id,
+        fired=True,
+        reason=reason,
+        drug=drug_name,
+    )
+    _record_hold(
+        state,
+        encounter_id=state.encounter_id,
+        held_drug_name=drug_name,
+        held_drug_name_ja=drug_name_ja or drug_name,
+        hold_reason=reason,
+        hold_reason_ja=reason,
+        taken=state.taken,
     )
     return True
 
@@ -561,6 +598,8 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         return
     if _aki_hold(state, drug_name, drug_name_ja or drug_name):
         return
+    if _potassium_hold(state, drug_name, drug_name_ja or drug_name):
+        return
     if _protocol_hold(state, drug_name, drug_name_ja or drug_name):
         return
     key = _dedup_key(drug_name)
@@ -826,6 +865,10 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             state, drug_name, med.drug_name_ja or drug_name
         ):
             continue  # Issue #3281: held while AKI persists
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _potassium_hold(
+            state, drug_name, med.drug_name_ja or drug_name
+        ):
+            continue  # Issue #4873: held while the last potassium is high
         if _dedup_key(drug_name) not in state.seen_dedup_keys and _protocol_hold(
             state, drug_name, med.drug_name_ja or drug_name
         ):
@@ -1255,6 +1298,12 @@ def build_discharge_rx(
     hold threshold (``aki_response.yaml`` ``lactate_hold``) — metformin is held
     and logged until a later lactate is below it.
 
+    Issue #4873: the last potassium of the stay's results (``renal.results``: the latest
+    non-hemolyzed result at or before ``discharge_time``, mmol/L) is noted on the patient's
+    outpatient visit ledger (``note_discharge_potassium``), and at or above the hyperkalemia
+    treatment threshold the ACE inhibitors, ARBs and potassium-sparing diuretics are left off
+    (``_potassium_hold``).
+
     ``complication_effects`` (Issue #4201): the discharge consequences of the
     stay's complications, one value computed in ``clinical_course``
     (``complication_handlers.complication_discharge_effects``) and read here
@@ -1332,6 +1381,7 @@ def build_discharge_rx(
         ordered_drugs=ordered_drugs,
         aki_active=aki_active,
         lactate_high=lactate_high,
+        potassium=note_discharge_potassium(patient, renal.results if renal else (), discharge_time),
         complication_effects=complication_effects,
         renal=renal,
         severity=severity,
