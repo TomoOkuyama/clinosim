@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from functools import partial
 from typing import Any
 
@@ -35,6 +35,7 @@ from clinosim.modules.disease.discharge_holds import discharge_hold_drug_keys
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.drug_safety.hyperkalemia import note_discharge_potassium
+from clinosim.modules.order.dose_text import phased_dose_on, remaining_phase_text, split_phases
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
@@ -665,6 +666,14 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         if reduced:
             resolved = {**resolved, "dose": reduced}
             dose_en, dose_ja = dose_rule.dose_text.get("en", ""), dose_rule.dose_text.get("ja", "")
+    # Issue #4899: a phased regimen is prescribed from the phase in force on the discharge day: the days of
+    # its first phase already taken in hospital are not given again.
+    phased = split_phases(resolved["dose"]) is not None
+    if phased:
+        began = date.fromisoformat(drug_spec.get("regimen_start") or state.admission_time.date().isoformat())
+        taken_days = ((state.discharge_time or state.admission_time).date() - began).days
+        resolved = {**resolved, "dose": remaining_phase_text(resolved["dose"], taken_days) or resolved["dose"]}
+    count("discharge.item.phased_regimen", when=phased)
     item_days = drug_spec.get("duration_days", default_duration)
     supply = _supply_days(drug_spec.get("course"), item_days)
     state.items.append(
@@ -682,6 +691,11 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             **({"course": ACUTE_COURSE} if drug_spec.get("course") == ACUTE_COURSE else {}),
             **({"course_days": item_days} if supply != item_days else {}),
             "route": resolved["route"],
+            **(
+                {"regimen_start": drug_spec.get("regimen_start") or state.admission_time.date().isoformat()}
+                if phased
+                else {}
+            ),
             "dose_ja": dose_ja,
             "dose_en": dose_en,
             **_instruction_fields(drug_spec),
@@ -899,8 +913,13 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             {
                 "drug_name": drug_name,
                 "drug_name_ja": med.drug_name_ja,
-                "dose": label_dose if label_dose is not None else med.dose,
+                "dose": label_dose
+                if label_dose is not None
+                else phased_dose_on(med.dose, med.regimen_start, state.discharge_time.date())
+                if state.discharge_time
+                else med.dose,
                 "route": med.route,
+                **({"regimen_start": med.regimen_start} if med.regimen_start else {}),
                 "frequency": "" if label_dose is not None else med.frequency,
                 # Issue #4762: a bounded home course continues for the days it has left, not as a 28-day
                 # renewal supply.

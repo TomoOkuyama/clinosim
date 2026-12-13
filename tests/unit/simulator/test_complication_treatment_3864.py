@@ -210,7 +210,8 @@ def _given(run, order):
 def test_a_dvt_in_the_us_gets_the_protocols_oral_anticoagulant_at_onset(monkeypatch) -> None:
     stay, run = _stay(), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run)
-    (order,) = _meds(run, "anticoagulant")
+    order, later = _meds(run, "anticoagulant")  # Issue #4899: the 20 mg phase is an order of its own
+    assert later.administer_from == order.administer_until and later.dose_quantity == 20.0
     assert order.drug_id == "rivaroxaban" and order.status == OrderStatus.PLACED
     assert (order.dose_quantity, order.dose_unit, order.frequency_per_day) == (15.0, "mg", 2)
     assert order.ordered_datetime == ONSET_ORDER and order.route == "PO"
@@ -352,7 +353,7 @@ def test_a_gi_bleed_with_no_anticoagulant_still_gets_the_ppi_and_stops_nothing(m
 def test_the_protocol_hold_order_of_a_dvt_patient_stops_the_treatment_anticoagulant(monkeypatch) -> None:
     stay, run = _stay(), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run)
-    (treat,) = _meds(run, "anticoagulant")
+    treat, _later = _meds(run, "anticoagulant")
     run.active_complications = set()
     _fire(monkeypatch, stay, run, "major_bleeding", ("hold_anticoagulation", "transfuse_if_needed"))
     assert running_order(run.orders, "rivaroxaban") is None
@@ -395,6 +396,37 @@ def test_the_discharge_prescription_lists_the_started_anticoagulant() -> None:
         complication_effects=ComplicationDischargeEffects(extra_specs=(spec,)),
     )
     assert [i["drug_name"] for i in rx.items if i["drug_name"] == "Rivaroxaban"] == ["Rivaroxaban"]
+
+
+def test_the_discharge_prescription_states_the_phase_in_force_on_the_discharge_day() -> None:
+    """Issue #4899: a patient discharged on day 3 of "15 mg BID x21 days, then 20 mg daily" is prescribed
+    the 18 days left of the 15 mg phase, not 21 days again."""
+    import numpy as np
+
+    from clinosim.simulator.discharge_rx import build_discharge_rx
+
+    patient = PatientProfile(patient_id="P1", age=70, sex="M", weight_kg=70.0, height_cm=170.0)
+    spec = {
+        "drug_id": "rivaroxaban",
+        "dose": "15mg PO BID x21 days, then 20mg PO daily",
+        "route": "PO",
+        "regimen_start": ADMIT.date().isoformat(),
+    }
+    rx = build_discharge_rx(
+        patient,
+        "bacterial_pneumonia",
+        load_disease_protocol("bacterial_pneumonia"),
+        "DR1",
+        ADMIT,
+        np.random.default_rng(0),
+        encounter_id="E1",
+        country_key="us",
+        discharge_time=ADMIT + timedelta(days=3),
+        complication_effects=ComplicationDischargeEffects(extra_specs=(spec,)),
+    )
+    (item,) = [i for i in rx.items if i["drug_name"] == "Rivaroxaban"]
+    assert item["dose"] == "15mg PO BID x18 days, then 20mg PO daily"
+    assert item["regimen_start"] == ADMIT.date().isoformat()
 
 
 def _record(orders, discharge_days=8):

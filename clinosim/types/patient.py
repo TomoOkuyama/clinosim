@@ -193,6 +193,9 @@ class HomeMedication:
     # medication with no end. The drug is a home medication until that day, is not renewed by a visit,
     # and leaves the list from it on (``medication_timeline.expire_ended_courses``).
     course_end: str = ""
+    # Issue #4899: the ISO date a phased regimen ("15mg PO BID x21 days, then 20mg PO daily") began, so a
+    # later prescription states the phase in force that day; "" for a regimen with no phases.
+    regimen_start: str = ""
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.drug_name:
