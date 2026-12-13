@@ -35,7 +35,9 @@ template-seed-hash key、患者跨ぎ section 再利用用)。layer-2 disk
   文書別 / section 別 renderer (vitals / discharge / home-med /
   hedging placeholder 解決)、慢性疾患 SOAP resolver (`_chronic_soap.py`
   — disease YAML は急性入院のみカバーするため慢性疾患は ICD-10 のみで
-  現れ、独立 SOAP template library を必要とする)、hedging phrase
+  現れ、独立 SOAP template library を必要とする。計画が薬剤クラスを
+  「継続」と書くのは、エントリの `plan_medications` を通して、患者が
+  そのクラスの有効な処方を持つときだけ。Issue #4875)、hedging phrase
   pool (`_hedging.py` — 「Template = 単体で adequate density」原則を
   強制)、narrative-interpretation threshold
   (`_narrative_interpretation_thresholds.py`)、narrative cache

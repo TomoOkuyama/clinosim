@@ -40,7 +40,9 @@ disk `PromptCache` lives inside `llm_service`.
   chronic-disease SOAP resolver (`_chronic_soap.py` — the disease
   YAMLs cover acute inpatient only; chronic conditions
   appear as ICD-10 codes and need a separate SOAP template
-  library), hedging phrase pool (`_hedging.py` — enforces
+  library; a plan names a drug class as continued only through the
+  entry's `plan_medications`, for a class the patient has an active
+  prescription of, Issue #4875), hedging phrase pool (`_hedging.py` — enforces
   "Template = adequate density on its own"), narrative-interpretation
   thresholds (`_narrative_interpretation_thresholds.py`), narrative
   cache (`cache.py`), semantic-check gate (`semantic_check.py` —
