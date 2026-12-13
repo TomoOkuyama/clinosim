@@ -34,13 +34,14 @@ def _fluids(disease: str, country: str) -> list:
 
 
 @pytest.mark.parametrize("country", ["japan", "us"])
-def test_dka_saline_is_two_steps_the_first_ending_at_four_hours(country: str) -> None:
+def test_dka_saline_is_three_steps_the_first_ending_at_four_hours(country: str) -> None:
     fluids = sorted(_fluids("diabetic_ketoacidosis", country), key=lambda o: o.administer_from or o.ordered_datetime)
-    assert [o.dose_quantity for o in fluids] == [500.0, 250.0]
-    first, second = fluids
+    assert [o.dose_quantity for o in fluids] == [500.0, 250.0, 100.0]  # Issue #4905
+    first, second, third = fluids
     assert first.administer_until == first.ordered_datetime + timedelta(hours=4)
     assert second.administer_from == first.administer_until
-    assert second.administer_until is not None
+    assert second.administer_until == second.administer_from + timedelta(hours=16) == third.administer_from
+    assert third.administer_until is not None
 
 
 @pytest.mark.parametrize("country", ["japan", "us"])
