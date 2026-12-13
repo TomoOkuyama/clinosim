@@ -199,6 +199,13 @@ marginal 保存の再スケールは慢性疾患 prevalence のみが対象。�
 `E_old[multiplier] / E_new[multiplier]` 倍する (Issue #4773 で肺炎・COPD 増悪・
 心筋梗塞・脳卒中に適用)。
 
+JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は男性 24.5 %・女性 6.5 %
+= 令和6年国民健康・栄養調査、`heavy` 飲酒 = ICD-10 アルコール依存の生涯有病率 男性 1.9 %・
+女性 0.2 % = Osaki ら 2016)。JP でモデル化している喫煙の係数は慢性の J44 のみで、上記の
+再スケールにより J44 の有病率目標は変わらず、保有者だけが喫煙者に偏る。1 人あたりの乱数
+消費回数は変わらないため RNG 系列はずれない。never/former と none/social の内訳は出典
+が無く、従来の汎用比率のまま。
+
 `_chronic.py` の helper 関数 (すべて pure、新規 tunable 定数なし。yaml 側の
 `chronic_prevalence` / `comorbidity_correlations` /
 `lifestyle_risk_multipliers` / `physiology.bmi` /

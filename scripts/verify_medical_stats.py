@@ -96,15 +96,16 @@ BENCH = {
         # MHLW 2019 JP adult ~25 % have a measured BMI >= 25 (JASSO obesity criterion),
         # not 30 as in the US (Issue #4776).
         "obesity_adult_prev_pct": (20, 30),
-        # 令和元年国民健康・栄養調査結果の概要 (MHLW, 2020): current habitual smokers
-        # aged 20+ 16.7% (men 27.1%, women 7.6%).
+        # 令和6年国民健康・栄養調査結果の概要 (MHLW, 2025), 図16: current habitual
+        # smokers aged 20+ 14.8% (men 24.5%, women 6.5%).
         "tobacco_use_adult_prev_pct": (10, 20),
         # Osaki et al., Alcohol Alcohol 2016;51:465-73 (PMID 26873982, abstract read
         # via Europe PMC): lifetime ICD-10 alcohol dependence in the 2013 national
-        # survey 1.9% of men, 0.2% of women. The band below is wider than the
+        # survey 1.9% of men, 0.2% of women (about 1% of adults; Issue #4880
+        # sets the JP ``heavy`` share to these). The band is wider than the
         # survey (a hospital cohort carries more diagnosed disorders) and is a
         # sanity band, not a survey value.
-        "alcohol_use_disorder_adult_prev_pct": (2, 8),
+        "alcohol_use_disorder_adult_prev_pct": (0.5, 3),
         "depression_adult_prev_pct": (4, 8),  # MHLW lifetime 5% / elderly 8%
         "anxiety_adult_prev_pct": (2, 5),  # JP epi similar to US
         "cancer_any_active_prev_pct": (5, 10),

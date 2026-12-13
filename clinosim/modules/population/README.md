@@ -219,6 +219,14 @@ factors per person without rescaling, so a change of `physiology.bmi` or
 `E_old[multiplier] / E_new[multiplier]` in the same change (Issue #4773 did
 this for pneumonia, COPD exacerbation, MI and stroke).
 
+JP has its own `lifestyle_distribution` (Issue #4880: current smoking 24.5 % of men and
+6.5 % of women, MHLW National Health and Nutrition Survey 2024; `heavy` alcohol =
+lifetime ICD-10 alcohol dependence 1.9 % / 0.2 %, Osaki et al. 2016). JP models only
+the chronic smoking x COPD multiplier, which the rescale above keeps marginal-preserving
+(the J44 prevalence target is unchanged, only who carries it shifts); the draw count
+per person is unchanged, so no RNG stream shifts. The never/former and none/social
+splits are not sourced and keep the former generic proportions.
+
 Helper functions in `_chronic.py` (all pure, no new tunable constants — everything is
 derived from yaml `chronic_prevalence`, `comorbidity_correlations`,
 `lifestyle_risk_multipliers`, `physiology.bmi`, and

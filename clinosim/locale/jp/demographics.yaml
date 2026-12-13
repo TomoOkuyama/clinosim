@@ -352,6 +352,40 @@ chronic_prevalence:
 #   - 25-44 slightly lowered — adult primary care is currently under-
 #     represented (25-34 emits at 0.44× MHLW target).
 #   - 45+ keeps the 0.20 baseline that already matched MHLW well.
+# Lifestyle distribution -- smoking and alcohol by sex (Issue #4880). Before this
+# block the JP population used the generic fallback (15 % current smokers and
+# 10 % ``heavy`` drinkers for both sexes).
+# What it does: each adult (20+) draws a smoking state (never / former /
+# current) and an alcohol state (none / social / heavy) from the shares for
+# their sex. ``current`` smoking carries the F17.2 Condition and the COPD risk
+# multiplier below; ``heavy`` drinking is the alcohol dependence state and
+# carries the F10.2 Condition. Children never smoke or drink.
+# Units: fractions of adults of that sex; each row sums to 1.
+# Sources (read for this change):
+#   * ``current`` smoking: MHLW 令和6年(2024)国民健康・栄養調査結果の概要
+#     (https://www.mhlw.go.jp/content/10900000/001603146.pdf, read 2026-12-13),
+#     第6章 2. 喫煙の状況, 図16: 現在習慣的に喫煙している者 (20歳以上, 全国補正値)
+#     男性 24.5 %, 女性 6.5 %.
+#   * ``heavy`` alcohol: Osaki et al., Alcohol Alcohol 2016;51:465-73 (PMID
+#     26873982; abstract read via Europe PMC and OUP, 2026-12-13): 2013 national
+#     survey, lifetime ICD-10 alcohol dependence 1.9 % of men, 0.2 % of women.
+#     The lifetime value is used because a diagnosis stays on the problem list;
+#     the past-12-month overall figure (0.5 %, quoted from the same survey by
+#     Yokoyama et al. 2026, PMC12861170) is lower.
+# NOT sourced: the never / former split of non-smokers and the none / social
+# split of non-dependent adults. The National Health and Nutrition Survey
+# summary does not report former smokers or abstainers, so these keep the
+# proportions of the generic fallback (former : never = 0.30 : 0.55; none :
+# social = 0.60 : 0.30) applied to the remainder. Replace when a read source
+# is available.
+lifestyle_distribution:
+  smoking:
+    male:   {never: 0.489, former: 0.266, current: 0.245}
+    female: {never: 0.605, former: 0.330, current: 0.065}
+  alcohol:
+    male:   {none: 0.654, social: 0.327, heavy: 0.019}
+    female: {none: 0.665, social: 0.333, heavy: 0.002}
+
 # Lifestyle -> disease risk multipliers (Issue #3648). Only smoking x COPD (J44)
 # is modelled for JP; the acute-event keys of the US block (bacterial_pneumonia,
 # acute_mi, cerebral_infarction, ...) are left out because the monthly acute
