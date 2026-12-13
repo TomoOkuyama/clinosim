@@ -3390,6 +3390,11 @@
 <td></td>
 </tr>
 <tr>
+<td>段階のある用量文は段階ごとに投与する (Issue #4900, #4901, #4902)。<code>split_phases</code> (<code>order/dose_text.py</code>) は "&lt;段階&gt; x21 days, then &lt;段階&gt;"、"150mg IV over 10min, then 1mg/min x6h, then 0.5mg/min"、"500mg PO day1, then 250mg PO days 2-5" を読み、オーダーエンジンは段階ごとに 1 オーダー (<code>-PHASE&lt;n&gt;</code> (2 番目から)) を置く。各段階は前の段階の終了時に始まり (<code>administer_from</code> / <code>administer_until</code>)、前の段階を置き換える (<code>prior_order_id</code>)。退院処方の項目は退院日に残っている処方 (<code>remaining_phase_text</code>) を記載して <code>regimen_start</code> を持ち、自宅薬がそれを保持し、外来の再処方はその日の段階を記載する (<code>phased_dose_on</code>)。段階のある用量文の最初の段階だけを残さない。</td>
+<td><code>order/dose_text.py</code>、<code>order/engine.py</code>、<code>simulator/discharge_rx.py</code>、<code>simulator/outpatient.py</code></td>
+<td></td>
+</tr>
+<tr>
 <td>用量文が条件付きのプロトコル薬は、記録がその条件を示すときにだけオーダーする (Issue #4887)。AKI のフロセミド ("if fluid overloaded") は <code>acute_kidney_injury.yaml</code> で <code>only_if: fluid_overload</code> を持つ: <code>place_admission_orders</code> はオーダーせず、ループの各日 (<code>daily_loop.py::_manage_volume_gated_orders</code>、その日の MAR の前) に、患者の volume status が水分制限の水準 (<code>fluid_balance.yaml</code> の <code>restrict_if_volume_status_at_or_above</code>) 以上となった最初の朝 (<code>rounds_hour</code>) に 1 度だけオーダーする。ループで出す他のオーダーと同じく薬剤安全ゲートを通り、volume status が <code>course_ends_below_volume_status</code> を下回った朝にコースを終える。脱水の患者には出さない。KDIGO 2012 (2026-12-13 に閲覧) 推奨 3.4.2: 「AKI の治療に利尿薬を使わないことを提案する。ただし体液過剰の管理を除く (2C)」、3.4.1 (1B) は AKI 予防の利尿薬を使わないよう勧める。根拠の文章はループ利尿薬の目的として高カリウム血症・高カルシウム血症も挙げるが、本シミュレータは体液過剰のみで出す。オーダー時刻と終了水準はモデル上の選択。併存疾患プロトコルの該当エントリはオーダーしない (日次ループは入院自身のプロトコルを読む)。乱数は引かない。</td>
 <td><code>modules/order/volume_gated_orders.py</code>。データ <code>modules/order/reference_data/volume_gated_orders.yaml</code>、<code>modules/disease/reference_data/acute_kidney_injury.yaml</code>。<code>order/engine.py::place_admission_orders</code> と <code>daily_loop.py::_manage_volume_gated_orders</code> で適用</td>
 <td><code>tests/unit/modules/order/test_fluid_overload_gate_4887.py</code></td>
