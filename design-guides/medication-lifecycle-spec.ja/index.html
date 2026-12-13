@@ -3385,6 +3385,11 @@
 <td><code>tests/unit/modules/order/test_aki_crystalloid_course_4876.py</code></td>
 </tr>
 <tr>
+<td>プロトコルの晶質液はすべて期間の決まったコースである (Issue #4895, #4896)。輸液エントリは <code>drugs.first_line</code> でも <code>regimen</code> (<code>maintenance_iv_fluid.yaml</code> の <code>fluid_regimens</code>) を書く (書かないエントリは停止されず、同一成分のため停止規則を持つ入院時の行を置き換えていた)。<code>bound_fluid_course</code> (<code>order/crystalloid_course.py</code>) は維持輸液を <code>maintenance_rate_cap_ml_per_h</code> で頭打ちにし、bolus・titrated・resuscitation・周術期 (<code>other</code>) のオーダーを開始から エントリの <code>course_hours</code> (無ければ <code>crystalloid_course.yaml</code> の <code>regimen_max_hours</code>) で終了させる (<code>administer_until</code>)。<code>start_after_hours</code> は後続ステップの開始を遅らせる。維持輸液と <code>other</code> は経口摂取でも停止する (<code>oral_stop_regimens</code>)。DKA の生理食塩液は 2 オーダー (500 mL/h を 4 時間、その後ケトアシドーシス移行または最長 48 時間まで 250 mL/h。ADA/EASD/JBDS/DTS consensus 2024)。regimen の無い入院全期間の輸液オーダーを書かない。</td>
+<td><code>order/crystalloid_course.py</code>、<code>reference_data/crystalloid_course.yaml</code>、<code>maintenance_iv_fluid.yaml</code></td>
+<td></td>
+</tr>
+<tr>
 <td>用量文が条件付きのプロトコル薬は、記録がその条件を示すときにだけオーダーする (Issue #4887)。AKI のフロセミド ("if fluid overloaded") は <code>acute_kidney_injury.yaml</code> で <code>only_if: fluid_overload</code> を持つ: <code>place_admission_orders</code> はオーダーせず、ループの各日 (<code>daily_loop.py::_manage_volume_gated_orders</code>、その日の MAR の前) に、患者の volume status が水分制限の水準 (<code>fluid_balance.yaml</code> の <code>restrict_if_volume_status_at_or_above</code>) 以上となった最初の朝 (<code>rounds_hour</code>) に 1 度だけオーダーする。ループで出す他のオーダーと同じく薬剤安全ゲートを通り、volume status が <code>course_ends_below_volume_status</code> を下回った朝にコースを終える。脱水の患者には出さない。KDIGO 2012 (2026-12-13 に閲覧) 推奨 3.4.2: 「AKI の治療に利尿薬を使わないことを提案する。ただし体液過剰の管理を除く (2C)」、3.4.1 (1B) は AKI 予防の利尿薬を使わないよう勧める。根拠の文章はループ利尿薬の目的として高カリウム血症・高カルシウム血症も挙げるが、本シミュレータは体液過剰のみで出す。オーダー時刻と終了水準はモデル上の選択。併存疾患プロトコルの該当エントリはオーダーしない (日次ループは入院自身のプロトコルを読む)。乱数は引かない。</td>
 <td><code>modules/order/volume_gated_orders.py</code>。データ <code>modules/order/reference_data/volume_gated_orders.yaml</code>、<code>modules/disease/reference_data/acute_kidney_injury.yaml</code>。<code>order/engine.py::place_admission_orders</code> と <code>daily_loop.py::_manage_volume_gated_orders</code> で適用</td>
 <td><code>tests/unit/modules/order/test_fluid_overload_gate_4887.py</code></td>
