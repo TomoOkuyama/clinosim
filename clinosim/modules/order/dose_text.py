@@ -37,7 +37,7 @@ Variant                     Accepts                                      Groups
 ``ORDER_RATE_ANCHORED``     a rate at the start (``0.3ug/kg/min``)       amount, per-time unit
 ``ORDER_PER_BODY``          ``85mg/m2``, ``6mg/kg``, ``60U/kg``          amount, per-body unit
 ``ORDER_COMBINATION_FIRST`` ``875/125mg`` (the first ingredient)         first amount, unit
-``ORDER_AMOUNT``            ``500mg``, ``2 puffs``, ``1 vial``, ``mEq``  amount, unit
+``ORDER_AMOUNT``            ``500mg``, ``2 puffs``, ``1 vial``, ``1 tablet``, ``mEq``  amount, unit
 ``MAR_AMOUNT``              ``718mg``, and a per-unit suffix             amount, unit, suffix or None
 ``ML_PER_KG_BOLUS``         ``20 mL/kg bolus``                           amount
 =========================== ============================================ ==============================
@@ -117,9 +117,10 @@ _PATTERNS: dict[StrengthVariant, re.Pattern[str]] = {
     StrengthVariant.ORDER_COMBINATION_FIRST: re.compile(
         r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", re.IGNORECASE
     ),
-    # parse_dose_string: a plain amount, puffs (Issue #3594), vials (Issue #4348), mEq (Issue #4291)
+    # parse_dose_string: a plain amount, puffs (Issue #3594), vials (Issue #4348), tablets and capsules
+    # (Issue #4908), mEq (Issue #4291)
     StrengthVariant.ORDER_AMOUNT: re.compile(
-        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|mEq(?!\s*/\s*m?L\b))",
+        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|tablets?\b|tabs?\b|capsules?\b|caps?\b|mEq(?!\s*/\s*m?L\b))",
         re.IGNORECASE,
     ),
     # output/fhir_r4/lib/dosage.py _parse_dose_for_mar: an amount and its

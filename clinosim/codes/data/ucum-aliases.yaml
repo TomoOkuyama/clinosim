@@ -51,3 +51,5 @@ aliases:
   mmHg: 'mm[Hg]'          # base FHIR canonical for pressure
   puff: '{puff}'          # metered-dose inhaler actuation (UCUM annotation, Issue #3594)
   vial: '{vial}'          # one vial of a product (UCUM annotation, Issue #4348: BCG)
+  tablet: '{tablet}'      # one tablet of a product (UCUM annotation, Issue #4908: "1 tablet PO daily")
+  capsule: '{capsule}'    # one capsule of a product (UCUM annotation, Issue #4908)

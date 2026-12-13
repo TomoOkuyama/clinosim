@@ -23,6 +23,11 @@ metadata:
   source: clinosim
 
 reasons:
+  # Issue #4907: a dose that would take 24 hours past the label maximum of the drug
+  # (modules/drug_safety/reference_data/label_daily_maximum.yaml).
+  "Label daily maximum dose reached":
+    en: "label daily maximum dose reached"
+    ja: "添付文書の1日最大用量に達するため"
   "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012, Chapter 3.2)":
     en: "acute kidney injury (ACE-I blocks efferent arteriolar tone — KDIGO 2012, Chapter 3.2)"
     ja: "急性腎障害 (ACE 阻害薬 — 輸出細動脈トーン抑制、腎血行動態悪化、KDIGO 2012 第 3.2 章)"
