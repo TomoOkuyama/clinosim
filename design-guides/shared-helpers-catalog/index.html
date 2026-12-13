@@ -3695,6 +3695,14 @@
 <td>Ends a fluid challenge (a protocol fluid entry with <code>regimen: challenge</code>) at the first of its course length, an anuric day, a potassium at the treatment threshold and the start of dialysis (<code>administer_until</code>).</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/order/volume_gated_orders.py</code> <code>volume_gated_orders(drugs, *, state=, ..., ordered_at=, existing=)</code>, <code>end_resolved_overload_courses(orders, state, at, gated_ids)</code>, <code>fluid_overloaded(state)</code></td>
+<td>Orders a protocol drug stated <code>only_if: fluid_overload</code> (AKI furosemide) once, on the first day the patient's volume status is at the overload level, and ends the course when the patient is no longer above normal volume (Issue #4887).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/iv_intake.py</code> <code>iv_intake_ml(administrations, orders, on_date, *, weight_kg)</code>, <code>reconcile_iv_intake(io_records, administrations, orders, *, weight_kg)</code></td>
+<td>The IV intake of a day from its given IV administrations (rate x time for an infusion, the stated volume, else the drug's bag), and the finished record's I/O days set to it (Issue #4888).</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/order/permissive_hypertension.py</code> <code>permissive_windows(orders)</code> / <code>permissive_hold_reason(drug, at, systolic_bp, windows)</code></td>
 <td>The permissive-hypertension windows of the placed orders and the hold reason of an antihypertensive dose that falls in one while the systolic pressure is below the limit.</td>
 </tr>

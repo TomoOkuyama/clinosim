@@ -3540,6 +3540,14 @@
 <td>輸液負荷 (<code>regimen: challenge</code> のプロトコル輸液) を、コース時間・無尿の日・治療閾値のカリウム・透析開始のうち最も早い時点で終了する (<code>administer_until</code>)。</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/order/volume_gated_orders.py</code> <code>volume_gated_orders(drugs, *, state=, ..., ordered_at=, existing=)</code>、<code>end_resolved_overload_courses(orders, state, at, gated_ids)</code>、<code>fluid_overloaded(state)</code></td>
+<td><code>only_if: fluid_overload</code> のプロトコル薬 (AKI のフロセミド) を、患者の volume status が過剰の水準に達した最初の日に 1 度だけオーダーし、正常量を超えなくなればコースを終える (Issue #4887)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/iv_intake.py</code> <code>iv_intake_ml(administrations, orders, on_date, *, weight_kg)</code>、<code>reconcile_iv_intake(io_records, administrations, orders, *, weight_kg)</code></td>
+<td>その日の IV 投与記録から 1 日の IV 摂取量を導き (持続投与は速度 × 時間、量を書いた用量はその量、他は薬の袋の量)、完成した記録の I/O 各日をそれに合わせる (Issue #4888)。</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/order/permissive_hypertension.py</code> <code>permissive_windows(orders)</code> / <code>permissive_hold_reason(drug, at, systolic_bp, windows)</code></td>
 <td>発注済みオーダーの許容性高血圧の期間と、期間内で収縮期血圧が上限未満のときの降圧薬の保留理由。</td>
 </tr>
