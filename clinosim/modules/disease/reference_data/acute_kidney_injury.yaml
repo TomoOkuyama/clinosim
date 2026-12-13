@@ -276,6 +276,9 @@ drugs:
     japan:
       - drug_id: normal_saline
         dose: "200-500 mL/h IV (if prerenal, fluid-responsive)"
+        # Issue #4876: a fluid challenge, reassessed and ended by the record (modules/order/crystalloid_course.py),
+        # not a drip for the whole stay.
+        regimen: challenge
         route: IV
         note: "Fluid resuscitation for prerenal AKI"
         pregnancy_safe: true
@@ -287,6 +290,8 @@ drugs:
     us:
       - drug_id: lactated_ringer_solution
         dose: "200-500 mL/h IV (if prerenal, fluid-responsive)"
+        # Issue #4876: a fluid challenge, as for Japan.
+        regimen: challenge
         route: IV
         note: "Balanced crystalloid preferred over NS to avoid hyperchloremic acidosis"
         pregnancy_safe: true

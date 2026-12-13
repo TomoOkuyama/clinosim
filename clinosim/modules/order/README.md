@@ -265,6 +265,9 @@ from clinosim.modules.order.route import determine_route  # (drug_name, clinical
 from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid  # (order) -> bool; the order's fluid_regimen is the maintenance one (Issue #4398)
 from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> the stopped orders
 
+# AKI crystalloid challenge end (Issue #4876)
+from clinosim.modules.order.crystalloid_course import end_crystalloid_courses  # (orders, day_start=, io_records=, potassium=, dialysis_starts=) -> the orders whose end moved earlier
+
 # Permissive hypertension window and antihypertensive hold (Issue #3557, #3999)
 from clinosim.modules.order.permissive_hypertension import permissive_windows  # (orders) -> tuple[PermissiveWindow, ...]
 from clinosim.modules.order.permissive_hypertension import permissive_hold_reason  # (drug, at, systolic_bp, windows) -> hold reason | None
@@ -543,6 +546,7 @@ clinosim/modules/order/
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — weight-based doses for children (Issue #2857, #3004); child_dosing / dose_orders_for_child — the age and charted weight a minor's inpatient doses use (Issue #3999)
   route.py                           determine_route — the medication route heuristic (Issue #2295, #3999)
   maintenance_iv_fluid.py            stop of the admission maintenance IV-fluid order (Issue #3409, #3999)
+  crystalloid_course.py              end of the AKI crystalloid fluid challenge (Issue #4876)
   permissive_hypertension.py         permissive-hypertension order window and the antihypertensive hold (Issue #3557, #3999)
   label_dose.py                      within_label — per-country label dose limits (Issue #3012)
   dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — the strength of a dose text by a named variant, the only strength patterns (Issue #4507); the route, phases and course length of a dose text, read by parse_dose_string and the FHIR MAR parser (Issue #4509)
@@ -562,6 +566,7 @@ clinosim/modules/order/
     anticoagulant_reversal.yaml      reversal classes, PCC INR bands, andexanet regimens read by anticoagulant_reversal.py (Issue #4306)
     admission_order_sets.yaml        supportive order types that are ward care in the admission order set (Issue #3242)
     maintenance_iv_fluid.yaml        when the maintenance IV-fluid order is stopped, read by maintenance_iv_fluid.py (Issue #3409)
+    crystalloid_course.yaml          how long the AKI crystalloid fluid challenge lasts and what ends it early, read by crystalloid_course.py (Issue #4876)
     permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)
     calvert_dosing.yaml              Calvert formula constant and estimated-GFR cap read by absolute_dose.calvert_dose (Issue #4292)
     prn_bronchodilator_trigger.yaml  respiratory-distress trigger and minimum interval of an as-needed short-acting bronchodilator, read by prn_bronchodilator.py (Issue #4048)

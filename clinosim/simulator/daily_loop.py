@@ -77,6 +77,7 @@ from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety.hyperkalemia import (
     PotassiumHold,
     hold_supplement_doses_after_late_results,
+    potassium_history,
     respond_to_hyperkalemia,
 )
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
@@ -109,6 +110,7 @@ from clinosim.modules.order.antibiotic_step_down import (
     step_down_courses,
     step_down_orders,
 )
+from clinosim.modules.order.crystalloid_course import end_crystalloid_courses
 from clinosim.modules.order.dose_steps import end_scheduled_steps
 from clinosim.modules.order.engine import (
     parse_dose_string,
@@ -2722,6 +2724,21 @@ def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
     return vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
 
 
+def _end_crystalloid_challenge(stay: _Stay, run: _Run, day: int) -> None:
+    """End the stay's fluid challenge (the AKI crystalloid, ``regimen: challenge``) at the first of
+    its ends the record gives at the start of hospital ``day`` (Issue #4876,
+    ``order.crystalloid_course``): the course length, an anuric day, a potassium at the treatment
+    threshold, the start of a dialysis session. Draws nothing."""
+    dialysis_type = renal_replacement_rules().procedure_type
+    end_crystalloid_courses(
+        run.orders,
+        day_start=hospital_day_start(stay.admission_time, day),
+        io_records=run.io_records,
+        potassium=potassium_history(run.lab_results),
+        dialysis_starts=[p.start_datetime for p in run.escalation_procedures if p.procedure_type == dialysis_type],
+    )
+
+
 def _discharge_day_doses(stay: _Stay, run: _Run, day: int) -> list[MedicationAdministration]:
     """The doses of the discharge day, hospital ``day`` (= the length of stay),
     which no loop day charts (Issue #4430): the day starts like any other (the
@@ -2980,6 +2997,7 @@ def _run_daily_loop(
         stop_maintenance_iv_fluid(
             run.orders, day, run.oral_diet_since_day, hospital_day_start(stay.admission_time, day)
         )
+        _end_crystalloid_challenge(stay, run, day)  # Issue #4876
         _continue_parenteral_step_down(stay, run, day)
         mars_today = generate_mar(
             patient,

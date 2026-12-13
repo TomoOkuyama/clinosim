@@ -17,6 +17,7 @@
 | `anticoagulant_reversal.yaml` | 抗凝固薬服用中の患者が出血で入院したときの拮抗薬の選択と用量。 |
 | `antibiotic_step_down.yaml` | 点滴抗菌薬を内服薬へ切り替える条件 (基準セット)。 |
 | `maintenance_iv_fluid.yaml` | 維持輸液を止める条件。 |
+| `crystalloid_course.yaml` | 輸液負荷 (AKI の晶質液) の長さと早期終了の条件。 |
 | `medication_supersede.yaml` | 新しいオーダーが以前のオーダーを置き換える条件。 |
 | `stop_reasons.yaml` | 中止理由ごとの分類 (`replaced` または `ended`)。 |
 | `permissive_hypertension_hold.yaml` | 脳卒中後の許容高血圧の間に保留する降圧薬。 |

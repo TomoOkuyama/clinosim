@@ -1,0 +1,45 @@
+# What it is: The rule for how long a fluid "challenge" drip lasts. A challenge is salt-water fluid given
+#   quickly for a limited time to see whether the patient responds (for example to a kidney injury caused
+#   by too little blood volume), and then reassessed. It is not a drip left running for the whole stay.
+# Affects: The end time of the AKI (acute kidney injury) crystalloid order, and so the fluid
+#   administrations charted for it and the length of its validity period in the medication record.
+# Read by: clinosim/modules/order/crystalloid_course.py, applied each day of the inpatient daily loop
+#   (clinosim/simulator/daily_loop.py). The potassium level that ends the course is not set here: it is
+#   the treatment threshold of clinosim/modules/drug_safety/reference_data/hyperkalemia_response.yaml.
+# How to edit: Text edit only. `challenge_regimen` must be one of `fluid_regimens` in
+#   clinosim/modules/order/reference_data/maintenance_iv_fluid.yaml; a protocol drug entry marks its fluid
+#   with `regimen: challenge`. Do not decide by an order's name or dose text.
+# Units: `course_hours` in hours from the start of the order; `anuria_ml_per_day` in mL of urine per
+#   calendar day.
+# Source: KDIGO Clinical Practice Guideline for Acute Kidney Injury, Kidney Int Suppl 2012;2:1-138 (read
+#   on 2026-12-13 at https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf):
+#   recommendation 3.1.1 (isotonic crystalloids rather than colloids as the initial management for
+#   expansion of intravascular volume in AKI), chapter 3.1 ("AKI is characterized by a continuum of volume
+#   responsiveness through unresponsiveness"; "continued fluid resuscitation despite increased
+#   intravascular volume can cause harm"; "a positive fluid balance is an important factor associated
+#   with increased 60-day mortality") and recommendation 5.1.1 (start renal replacement therapy when
+#   life-threatening changes in fluid, electrolyte and acid-base balance exist). No guideline fixes the
+#   length of a challenge or an anuria limit: `course_hours` and `anuria_ml_per_day` are modelling choices
+#   of this simulator (the guideline's stage 3 urine output criterion, below 0.3 mL/kg/hour for at least
+#   24 hours, is about 500 mL a day for a 70 kg adult; the limit used is the stricter classic anuria
+#   figure).
+# Terms: Crystalloid = a salt-water IV fluid (normal saline, lactated Ringer's). Challenge = fluid given
+#   for a short time to test the response. Anuria = almost no urine. Dialysis = a machine cleans the blood
+#   when the kidneys cannot. General terms: docs/reference/glossary.md.
+#
+# The course ends at the first of these (Issue #4876):
+#   - `course_hours` after the order starts;
+#   - the start of the next calendar day after a day whose urine was below `anuria_ml_per_day` (the
+#     patient does not respond to the fluid; more fluid only adds to the overload);
+#   - a potassium result at or above the hyperkalemia treatment threshold (lactated Ringer's carries
+#     potassium; a patient this hyperkalemic is not given more fluid on the order);
+#   - the start of a dialysis session (the fluid and the potassium are then managed by the dialysis).
+
+metadata:
+  kind: reference
+  name: crystalloid_course
+  source: clinosim
+
+challenge_regimen: challenge
+course_hours: 6   # the order runs for at most this many hours (the first reassessment)
+anuria_ml_per_day: 100   # a day with less urine than this is anuric; the course ends at the next midnight

@@ -17,6 +17,7 @@ All files are edited as text only (loading and re-dumping YAML loses the comment
 | `anticoagulant_reversal.yaml` | Antidote choice and dose when an anticoagulated patient is admitted with a bleed. |
 | `antibiotic_step_down.yaml` | When an IV antibiotic is switched to the oral drug (criteria sets). |
 | `maintenance_iv_fluid.yaml` | When the standing maintenance IV fluid is stopped. |
+| `crystalloid_course.yaml` | How long a fluid challenge (AKI crystalloid) lasts and what ends it early. |
 | `medication_supersede.yaml` | When a new order replaces an earlier one. |
 | `stop_reasons.yaml` | Each stop reason classed as `replaced` or `ended`. |
 | `permissive_hypertension_hold.yaml` | Blood-pressure drugs held during permissive hypertension after a stroke. |
