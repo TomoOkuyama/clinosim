@@ -413,8 +413,8 @@ course_archetypes:
     treatment_modifications:
       day_2:
         start:
-          japan: [{drug_id: amiodarone, dose: "150mg IV over 10min then 1mg/min"}]
-          us: [{drug_id: amiodarone, dose: "150mg IV over 10min then 1mg/min"}]
+          japan: [{drug_id: amiodarone, dose: "150mg IV over 10min, then 1mg/min x6h, then 0.5mg/min"}]
+          us: [{drug_id: amiodarone, dose: "150mg IV over 10min, then 1mg/min x6h, then 0.5mg/min"}]
 
   gradual_deterioration:
     probability: 0.07

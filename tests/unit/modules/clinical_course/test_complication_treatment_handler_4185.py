@@ -222,7 +222,7 @@ def test_an_entry_the_clearance_avoids_is_passed_over_without_a_gate_call() -> N
 def test_the_us_oral_anticoagulant_is_ordered_at_onset() -> None:
     ctx = _FakeContext()
     _treatment().run(_event(_DVT), ctx)
-    (order,) = ctx.orders
+    order, _later = ctx.orders  # Issue #4899: the 20 mg phase is an order of its own
     assert (order.drug_id, order.ordered_datetime, order.ordered_by, order.urgency) == (
         "rivaroxaban",
         _WHEN,
@@ -289,7 +289,7 @@ def test_a_running_nsaid_is_stopped_when_the_anticoagulant_is_ordered() -> None:
     before = fired_counters.snapshot()
     ctx = _FakeContext(orders=[_med("Naproxen", "naproxen", "ORD-E1-ADM-M01")])
     _treatment().run(_event(_DVT), ctx)
-    _, marker, rivaroxaban = ctx.orders  # the marker is placed before the anticoagulant
+    _, marker, rivaroxaban, _later = ctx.orders  # the marker is placed before the anticoagulant
     assert rivaroxaban.drug_id == "rivaroxaban"
     assert (marker.order_id, marker.display_name) == ("ORD-E1-STOP-D4-COMPHOLD-0-naproxen", "DISCONTINUE: Naproxen")
     assert _gates(ctx)[0][3] == []  # the NSAID does not count as active for the gate
@@ -315,4 +315,4 @@ def test_a_principal_intracranial_hemorrhage_withholds_the_declared_anticoagulat
 def test_the_registry_runs_the_treatment_step_after_the_antibiotic() -> None:
     ctx = _FakeContext()
     run_complication_handlers(_event({"name": "dvt", "actions": ["start_anticoagulation", "icu_transfer"]}), ctx)
-    assert [o.drug_id for o in ctx.orders] == ["rivaroxaban"]
+    assert [o.drug_id for o in ctx.orders] == ["rivaroxaban", "rivaroxaban"]  # the two phases

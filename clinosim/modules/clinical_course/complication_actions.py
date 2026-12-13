@@ -1107,6 +1107,8 @@ def _anticoagulant_discharge_specs(
         started_dose = str(first_line.get(entry.get("drug_id"), {}).get("dose", ""))
         if entry.get("drug_id") in stay_drugs and re.search(r"\bthen\b", started_dose, re.IGNORECASE):
             out["dose"] = started_dose
+            # Issue #4899: the phases count from the day the stay started the drug.
+            out["regimen_start"] = min(o.ordered_datetime for o in started).date().isoformat()
         elif decision:
             out["dose"] = decision
         elif reduction := reduced_dose(str(entry.get("drug_id")), weight_kg, active_drugs):

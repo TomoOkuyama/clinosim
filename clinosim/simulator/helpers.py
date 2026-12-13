@@ -580,6 +580,7 @@ def _deactivate_to_layer1(
                     dose_unit=str(item.get("dose_unit") or ""),
                     frequency=str(item.get("frequency") or ""),
                     course_end=course_end,
+                    regimen_start=str(item.get("regimen_start") or ""),
                 )
             )
         person.current_medications = new_meds

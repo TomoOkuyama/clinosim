@@ -98,12 +98,14 @@ from clinosim.modules.order._state_delay_thresholds import (
 )
 from clinosim.modules.order.crystalloid_course import bound_fluid_course
 from clinosim.modules.order.dose_text import (
+    Phase,
     RouteVariant,
     StrengthVariant,
     first_phase,
     parse_route,
     parse_strength,
     split_loading_dose,
+    split_phases,
     stated_course_days,
 )
 from clinosim.modules.order.panel_grouping import classify_lab_specs, load_panel_definitions
@@ -892,6 +894,9 @@ def protocol_medication_orders(
         order.route = infusion_parsed.get("route") or order.route
         order.duration_days = med_spec.get("duration_days", infusion_parsed.get("duration_days"))
         return [bolus_order, order]
+    _phases = split_phases(dose_str)
+    if _phases:
+        return phased_orders(order, _phases, drug_name, _states_regimen)
     _loading = split_loading_dose(dose_str)
     if _loading:
         # Issue #3002: "X loading, then Y" is a one-time loading order and
@@ -920,6 +925,51 @@ def protocol_medication_orders(
         order.administer_from = datetime.combine(order.ordered_datetime.date() + timedelta(days=1), time())
     out.append(order)
     return out
+
+
+def phased_orders(order: Order, phases: list[Phase], drug_name: str, states_regimen: bool) -> list[Order]:
+    """One order per phase of a phased dose text (Issue #4899): each starts where the one before ends
+    (``administer_from`` / ``administer_until``) and supersedes it (``prior_order_id``). A phase of days
+    starts at the start of a day; a phase of minutes or hours follows its predecessor at once. A phase that
+    states a rate is a continuous infusion, one "over N min" is one dose. Draws nothing."""
+    base_id = order.order_id
+    start = order.ordered_datetime
+    orders: list[Order] = []
+    template = replace(order, notes=[])
+    for n, phase in enumerate(phases):
+        parsed = parse_dose_string(phase.text)
+        step = order if n == 0 else replace(template)
+        step.order_id = base_id if n == 0 else f"{base_id}-PHASE{n + 1}"
+        step.dose_quantity = parsed.get("dose_quantity")
+        step.dose_unit = parsed.get("dose_unit", "")
+        step.dose_max_quantity = parsed.get("dose_max_quantity")
+        step.route = parsed.get("route") or order.route
+        step.duration_days = None
+        step.single_dose = False
+        step.frequency = parsed.get("frequency", "")
+        step.frequency_per_day = parsed.get("frequency_per_day")
+        if _STATED_RATE.search(phase.text):
+            step.frequency = "CONTINUOUS"
+            step.frequency_per_day = _freq_per_day().get("continuous")
+        elif phase.length is not None and phase.length < timedelta(hours=1):
+            step.frequency, step.frequency_per_day, step.single_dose = "once", 1, True
+        if states_regimen:
+            step.display_name = regimen_order_name(drug_name, phase.text)
+        if n > 0:
+            step.urgency = "routine"
+            step.prior_order_id = orders[-1].order_id
+            step.administer_from = start
+            orders[-1].administer_until = start
+        if phase.length is not None:
+            begin = step.administer_from or order.ordered_datetime
+            start = begin + phase.length
+            if phase.length >= timedelta(days=1):
+                start = datetime.combine(start.date(), time())
+            if n == len(phases) - 1:
+                step.administer_until = start
+        orders.append(step)
+    count("order.protocol_medication.phased", len(orders))
+    return orders
 
 
 _SHARED_DOSE_TAIL = re.compile(r"^[A-Za-z][\w'-]*\s+(\d.*)$", re.DOTALL)

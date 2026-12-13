@@ -112,8 +112,10 @@ from clinosim.modules.order.antibiotic_step_down import (
 )
 from clinosim.modules.order.crystalloid_course import end_crystalloid_courses
 from clinosim.modules.order.dose_steps import end_scheduled_steps
+from clinosim.modules.order.dose_text import split_phases
 from clinosim.modules.order.engine import (
     parse_dose_string,
+    phased_orders,
     place_daily_lab_orders,
     place_imaging_orders,
     protocol_drug_order_code,
@@ -1170,8 +1172,12 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
             if not changes_running and _repeats_running_order(stay, run, order, str(med.get("drug_id") or drug)):
                 count("archetype.start.repeat_of_running_order_skipped")
                 continue
+            # Issue #4899: a start whose dose text has phases (amiodarone: a bolus, then two rates) is one
+            # order per phase.
+            phases = split_phases(str(med.get("dose") or "")) if not changes_running else None
+            placed = phased_orders(order, phases, drug, True) if phases else [order]
             # Issue #4177: gated when placed, before a dose of it is charted.
-            _place_medication_orders(stay, run, [order])
+            _place_medication_orders(stay, run, placed)
         elif proc:
             # Procedure order (not a medication)
             detail = med.get("detail", "")

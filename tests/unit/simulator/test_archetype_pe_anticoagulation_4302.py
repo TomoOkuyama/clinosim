@@ -93,7 +93,7 @@ def test_the_archetype_embolism_gets_heparin_then_the_oral_agent_in_japan() -> N
 def test_the_archetype_embolism_gets_the_protocols_oral_agent_in_the_us() -> None:
     stay, run = _fracture_stay("us"), _run(creatinine=0.8)
     dl._start_archetype_treatments(stay, run, _DAY, _pe_day())
-    (oral,) = _meds(run)
+    oral, _later = _meds(run)  # Issue #4899: the 20 mg phase is an order of its own
     assert (oral.drug_id, oral.route, oral.dose_quantity, oral.dose_unit) == ("rivaroxaban", "PO", 15.0, "mg")
     (spec,) = complication_discharge_specs(run.orders, "us")
     assert spec["drug_id"] == "rivaroxaban"

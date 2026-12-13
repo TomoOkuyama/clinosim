@@ -57,7 +57,9 @@ See Issue #4507.
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 from enum import StrEnum
+from typing import NamedTuple
 
 
 class StrengthVariant(StrEnum):
@@ -196,3 +198,92 @@ def stated_course_days(text: str) -> int | None:
     (Issue #3640)."""
     m = _STATED_COURSE.search(text)
     return int(m.group(2) or m.group(1)) if m else None
+
+
+# Issue #4899: a dose text of phases, each with its own length ("15mg PO BID x21 days, then 20mg PO daily",
+# "150mg IV over 10min, then 1mg/min x6h, then 0.5mg/min", "500mg PO day1, then 250mg PO days 2-5").
+_THEN = re.compile(r",?\s*\bthen\s+", re.IGNORECASE)
+_LENGTH_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\s*\bx\s*(\d+)\s*(?:days?|d)\b", re.IGNORECASE), "days"),
+    (re.compile(r"\s*\bx\s*(\d+)\s*(?:hours?|hrs?|h)\b", re.IGNORECASE), "hours"),
+    (re.compile(r"\s*\bover\s+(\d+)\s*min\b", re.IGNORECASE), "minutes"),
+    (re.compile(r"\s*\bdays?\s*(\d+)\s*-\s*(\d+)\b", re.IGNORECASE), "day_range"),
+    (re.compile(r"\s*\bday\s*(\d+)\b", re.IGNORECASE), "day_last"),
+)
+_NOT_PHASED = re.compile(r"\bbolus\b|\bload(?:ing)?\b", re.IGNORECASE)
+
+
+class Phase(NamedTuple):
+    """One phase of a phased dose text: its dose text (without its length) and how long it lasts
+    (``None`` for the last, open phase)."""
+
+    text: str
+    length: timedelta | None
+
+
+def _phase_of(segment: str) -> Phase:
+    for pattern, kind in _LENGTH_PATTERNS:
+        m = pattern.search(segment)
+        if not m:
+            continue
+        n = int(m.group(1))
+        length = {
+            "days": timedelta(days=n),
+            "hours": timedelta(hours=n),
+            "minutes": timedelta(minutes=n),
+            "day_last": timedelta(days=n),
+            "day_range": timedelta(days=int(m.group(2)) - n + 1) if kind == "day_range" else timedelta(),
+        }[kind]
+        return Phase(" ".join((segment[: m.start()] + segment[m.end() :]).split()), length)
+    return Phase(" ".join(segment.split()), None)
+
+
+def split_phases(dose_str: str) -> list[Phase] | None:
+    """The phases of a "<phase> <length>, then <phase> ..." dose text, or ``None`` for any other text (a
+    loading dose, a bolus then an infusion, a text with no stated length of a phase before the last)."""
+    text = (dose_str or "").strip()
+    if not text or _NOT_PHASED.search(text):
+        return None
+    segments = _THEN.split(text)
+    if len(segments) < 2:
+        return None
+    phases = [_phase_of(seg) for seg in segments]
+    if any(p.length is None for p in phases[:-1]):
+        return None
+    return phases
+
+
+def _length_text(length: timedelta) -> str:
+    if length >= timedelta(days=1):
+        return f"x{length.days} days"
+    if length >= timedelta(hours=1):
+        return f"x{int(length.total_seconds() // 3600)}h"
+    return f"over {int(length.total_seconds() // 60)}min"
+
+
+def remaining_phase_text(dose_str: str, days_taken: int) -> str:
+    """The dose text of what is left of a phased regimen after ``days_taken`` whole days of it ("15mg PO
+    BID x21 days, then 20mg PO daily" after 3 days: "15mg PO BID x18 days, then 20mg PO daily"; after 21
+    days: "20mg PO daily"; "" once a course of a stated end is over); any other text unchanged."""
+    phases = split_phases(dose_str)
+    if phases is None:
+        return dose_str
+    left = timedelta(days=max(0, days_taken))
+    for i, phase in enumerate(phases):
+        if phase.length is None:
+            return phase.text
+        if phase.length > left:
+            kept = [Phase(phase.text, phase.length - left), *phases[i + 1 :]]
+            return ", then ".join(f"{p.text} {_length_text(p.length)}" if p.length else p.text for p in kept)
+        left -= phase.length
+    return ""  # every phase is over
+
+
+def phased_dose_on(dose_str: str, regimen_start: str, day: date) -> str:
+    """The dose text of a (possibly phased) regimen begun on the ISO date ``regimen_start`` as it stands on
+    ``day`` (``remaining_phase_text`` after the days since the start); the text itself when it is not phased,
+    no start is known, or the regimen is over."""
+    if not regimen_start or split_phases(dose_str) is None:
+        return dose_str
+    started = date.fromisoformat(regimen_start)
+    return remaining_phase_text(dose_str, (day - started).days) or dose_str

@@ -46,6 +46,7 @@ from clinosim.modules.observation.engine import (
     lab_panel_components,
 )
 from clinosim.modules.observation.true_labs import patient_true_labs, relate_egfr_to_creatinine
+from clinosim.modules.order.dose_text import phased_dose_on
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.patient.medication_timeline import medications_at_encounter
 from clinosim.modules.pediatric.calendar import Presentation, pediatric_presentation
@@ -1019,7 +1020,7 @@ def _renewal_prescription(
             return {
                 "drug_name": med.drug_name,
                 "drug_name_ja": med.drug_name_ja,
-                "dose": med.dose,
+                "dose": phased_dose_on(med.dose, med.regimen_start, visit_date.date()),
                 "route": med.route,
                 "frequency": med.frequency,
                 # Issue #4762: a bounded course is renewed for the supply, never past its end.
