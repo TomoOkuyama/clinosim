@@ -18,18 +18,18 @@
 us-1000/
 ├── cif/                       hospital.json, metadata.json, structural/patients/*.json,
 │                              narratives/{current_version.txt, template/}
-├── fhir_r4/                   manifest.json, _generator_metadata.json, リソース種別ごとの *.ndjson (30 個以上)
+├── fhir_r4/                   manifest.json, _generator_metadata.json, 33 個の *.ndjson
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
 ├── _cache_manifest.json
 └── simulator.log
 ```
 
-`fhir_r4/` は FHIR R4 Bulk Data Access に沿います (リソース種別ごとに 1 つの NDJSON): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, RelatedPerson, ServiceRequest, Specimen, MedicationStatement。ファイルの組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。`summary/cohort-summary.json` に、このビルドの患者数・病態・受診の集計があります。
+`fhir_r4/` は FHIR R4 Bulk Data Access に沿います (リソース種別ごとに 1 つの NDJSON): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, QuestionnaireResponse, RelatedPerson, ServiceRequest, Specimen, MedicationStatement。ファイルの組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。`summary/cohort-summary.json` に、このビルドの患者数・病態・受診の集計があります。
 
 ## 構成
 
-リリース v0.7.5 より後の開発ツリー (コミット `1f738008`) で `clinosim dataset build us-1000` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+リリース v0.7.5 より後の開発ツリー (コミット `4e6bc1e3a`) で `clinosim dataset build us-1000` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -39,8 +39,8 @@ us-1000/
 | 入院 | 28 件 (退院済み 28 件、平均在院 5.66 日) |
 | `clinosim eval -d` の総合スコア | 93.5 (WARN) |
 | 死亡 (全体 / 院内) | 4 / 3 |
-| FHIR `Patient` / `Encounter` / `Condition` | 680 / 2,580 / 2,090 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,920 / 5,778 / 6,677 |
+| FHIR `Patient` / `Encounter` / `Condition` | 680 / 2,580 / 2,085 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 43,505 / 5,924 / 6,677 |
 | narrative 文書 | 3,473 |
 | リリース tarball と展開後の FHIR ファイル (v0.7.5) | 18.7 MB と 163 MB |
 

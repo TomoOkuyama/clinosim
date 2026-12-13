@@ -2,7 +2,7 @@
 
 This page is for people who train, evaluate or test software on clinosim output. It says which fields are the generator's hidden truth and which are what a hospital would record, where labels leak, how to split, what "the same data" means, how time and identifiers work, and how to load the files. The dataset-level description is in the [Datasheet](datasheet.md); what the data is and is not calibrated to is in [Validation and limitations](validation-and-limitations.md).
 
-Every number on this page comes from a build of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets made from the development tree after release v0.7.5 (commit `1f738008`), or from the code and docs it links to. Small presets are noisy: re-run the commands on your own build before relying on a count.
+Every number on this page comes from a build of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets made from the development tree after release v0.7.5 (commit `4e6bc1e3a`), or from the code and docs it links to. Small presets are noisy: re-run the commands on your own build before relying on a count.
 
 ## Ground truth and observed data
 
@@ -18,7 +18,7 @@ The hidden fields are written to the CIF (`cif/structural/patients/*.json`) for 
 Three things to know before you use the truth as a label:
 
 - `ground_truth_diseases` was non-empty in every record of the `us-1000` build, and what it holds depends on the encounter: the name of the disease protocol for inpatient and emergency encounters (`sepsis`, `urinary_tract_infection`, `viral_gastroenteritis`), and an ICD code for outpatient visits (the chronic condition followed up, for example `I10`, or `Z00.00` for a health screening). A stay can have more than one entry (`condition_type` is `mixed`). Map the entries to your own label set before you use them, and check `condition_type` (`known_disease`, `mixed`, `ed_visit`, `chronic_followup`, `post_discharge_followup`, `pregnancy_termination` in the `us-1000` build).
-- The diagnosis the hospital records can differ from the truth, but rarely. `clinical_diagnosis.diagnosis_correct` is `true` in every one of the 2,519 records of the `us-1000` build and in 2,235 of the 2,238 records of the `jp-1000` build; the other three `jp-1000` records list `missed_diagnoses`. A model cannot learn from diagnostic error in these presets.
+- The diagnosis the hospital records can differ from the truth, but rarely. `clinical_diagnosis.diagnosis_correct` is `true` in every one of the 2,519 records of the `us-1000` build and in 2,267 of the 2,268 records of the `jp-1000` build; the other `jp-1000` record lists `missed_diagnoses`. A model cannot learn from diagnostic error in these presets.
 - `physiological_states` is present for inpatient records only (28 of 28 inpatient records in `us-1000`; none for the 2,302 outpatient and 189 emergency records).
 
 ## Label leakage and circularity
@@ -84,7 +84,7 @@ The Patient resource also carries identifiers that look like real ones: a medica
 
 ## Load the data
 
-The recipe below reads a built preset with pandas, joins `Observation` to `Encounter` and `Patient`, and keeps numeric LOINC-coded values. It was run on the `us-100` build (output: 58 patients, 121 encounters, 1,880 observations, 1,190 joined rows; one encounter without `period.end`).
+The recipe below reads a built preset with pandas, joins `Observation` to `Encounter` and `Patient`, and keeps numeric LOINC-coded values. It was run on the `us-100` build (output: 58 patients, 121 encounters, 1,946 observations, 1,195 joined rows; one encounter without `period.end`).
 
 ```python
 from pathlib import Path

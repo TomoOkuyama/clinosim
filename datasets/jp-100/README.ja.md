@@ -37,7 +37,7 @@ jp-100/
 
 ## 構成
 
-リリース v0.7.5 より後の開発ツリー (コミット `cd285a257`) で `clinosim dataset build jp-100` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+リリース v0.7.5 より後の開発ツリー (コミット `4e6bc1e3a`) で `clinosim dataset build jp-100` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -47,8 +47,8 @@ jp-100/
 | 入院 | 2 件 (退院済み 2 件、平均在院 11.81 日) |
 | `clinosim eval -d` の総合スコア | 96.9 (PASS) |
 | 死亡 (全体 / 院内) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 160 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 2,464 / 255 / 321 |
+| FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 158 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 2,466 / 256 / 321 |
 | narrative 文書 | 203 |
 | リリース tarball と展開後の FHIR ファイル (v0.7.5) | 0.46 MB と 4.8 MB |
 

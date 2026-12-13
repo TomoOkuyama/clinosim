@@ -7,7 +7,7 @@
 日本向けの特徴:
 
 - JP Core プロファイルがあるリソース種別 (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner など) に **JP Core FHIR プロファイル**を宣言。
-- **JLAC10** 検査コードと **LOINC** の二重コーディング。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード)、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (執筆時点で `jp-100` は 425 件中 425 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
+- **JLAC10** 検査コードと **LOINC** の二重コーディング。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード)、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (執筆時点で `jp-1000` は 11,642 件中 11,642 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
 - **YJ** 薬価基準コード (MEDIS-DC 医薬品HOTコードマスターの抜粋)。
 - 日本語の氏名・住所。漢字 (IDE) とカナ (SYL) の氏名を、姓 + 名の順で持ちます。
 - FHIR `Coverage` に保険者番号 / 被保険者番号 (`--jp-insurance`。JP では既定でオン)。
@@ -37,19 +37,19 @@ jp-1000/
 
 ## 構成
 
-リリース v0.7.5 より後の開発ツリー (コミット `1f738008`) で `clinosim dataset build jp-1000` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+リリース v0.7.5 より後の開発ツリー (コミット `4e6bc1e3a`) で `clinosim dataset build jp-1000` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
-| 出力の患者数 (診療圏人口 1000) | 590 (女 331, 男 259) |
-| CIF レコード (受診エピソード) | 2,238 |
-| 受診: 外来 / 救急 / 入院 | 2,144 / 74 / 36 |
-| 入院 | 36 件 (退院済み 35 件、平均在院 15.88 日) |
-| `clinosim eval -d` の総合スコア | 78.5 (FAIL) |
-| 死亡 (全体 / 院内) | 7 / 2 |
-| FHIR `Patient` / `Encounter` / `Condition` | 590 / 2,290 / 2,152 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 62,963 / 5,776 / 8,408 |
-| narrative 文書 | 4,847 |
+| 出力の患者数 (診療圏人口 1000) | 593 (女 331, 男 262) |
+| CIF レコード (受診エピソード) | 2,268 |
+| 受診: 外来 / 救急 / 入院 | 2,173 / 74 / 38 |
+| 入院 | 38 件 (退院済み 36 件、平均在院 16.43 日) |
+| `clinosim eval -d` の総合スコア | 100.0 (PASS) |
+| 死亡 (全体 / 院内) | 5 / 0 |
+| FHIR `Patient` / `Encounter` / `Condition` | 593 / 2,323 / 2,098 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 62,018 / 5,911 / 8,505 |
+| narrative 文書 | 5,008 |
 | リリース tarball と展開後の FHIR ファイル (v0.7.5) | 25.5 MB と 254 MB |
 
 **narrative。** テンプレート narrative のみ (日本語、`llm_mode` は `none`) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` です。
@@ -58,7 +58,7 @@ jp-1000/
 
 - 期間内に 1 件でもレコードがある人だけが書き出されるため、患者数は人口より少なく、受診する人に偏ります。
 - 入院と死亡が少ない (上の表) ため、稀な転帰は調べられません。
-- **疾患の範囲。** このビルドの入院 36 件がカバーするのは、36 の入院疾患プロトコルのうち 18 です。疾患一覧の希少な側までは届きません。
+- **疾患の範囲。** このビルドの入院 38 件がカバーするのは、36 の入院疾患プロトコルのうち 16 です。疾患一覧の希少な側までは届きません。
 - 記録された診断はほぼすべてのレコードで生成器の真値と一致し、診断の誤りはモデル化されていません。
 - 2026-06-30 時点でまだ入院中の患者に退院はありません (FHIR では `period.end` がありません)。
 - 疫学データではありません。[検証と限界](../../docs/reference/validation-and-limitations.ja.md)を参照してください。
