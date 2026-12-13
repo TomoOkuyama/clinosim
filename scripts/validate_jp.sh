@@ -139,11 +139,16 @@ targets = {
     # (Issue #3128), so validating it against eCS reports a false failure.
     "AllergyIntolerance": lambda r: "http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_AllergyIntolerance_eCS"
     in ((r.get("meta") or {}).get("profile") or []),
+    # Only a laboratory Observation that declares JP_Observation_LabResult_eCS: a
+    # laboratory result without a JLAC code stays on JP Core by design, so
+    # validating it against eCS (which requires a specimen) reports a false failure.
     "Observation": lambda r: any(
         cc.get("code") == "laboratory"
         for cat in r.get("category", []) or []
         for cc in cat.get("coding", []) or []
-    ),
+    )
+    and "http://jpfhir.jp/fhir/eCS/StructureDefinition/JP_Observation_LabResult_eCS"
+    in ((r.get("meta") or {}).get("profile") or []),
     "MedicationRequest": lambda r: True,
     "Procedure": lambda r: True,
 }
@@ -274,8 +279,18 @@ while IFS=$'\t' read -r _kind _source _name; do
     [ -n "$_name" ] || continue
     echo "  $_kind: $_source -> $_name"
     if [ "$_kind" = "ig" ]; then
-        IG_NAMES+=("$_name")
-        [ "$_source" = "jp-clins" ] && CLINS_IG="$_name"
+        # Passed to the validator as a .tgz path, not as `<id>#<version>`:
+        # validator_cli 7.0.9 does not resolve an IG installed in its package cache
+        # by that name (it ends in "Unable to find/resolve/read -ig ...", a Java
+        # exception, on every run), and the IG's folder given as a path loads
+        # without its dependencies (JP Core, the HL7 extensions package). A .tgz
+        # path loads the IG and installs its dependencies. The tgz is packed from
+        # the folder the install step above put in the package cache.
+        _tgz="$TMP/ig/${_source}.tgz"
+        mkdir -p "$TMP/ig"
+        tar -czf "$_tgz" -C "$VAL_HOME/.fhir/packages/$_name" package
+        IG_NAMES+=("$_tgz")
+        [ "$_source" = "jp-clins" ] && CLINS_IG="$_tgz"
     fi
 done <<< "$PKG_LINES"
 
@@ -355,6 +370,12 @@ for sample in "$SAMPLES"/*.json; do
         echo "    FAIL — see $TMP/val_${filename}.log"
         # Every error the validator reports (the log is deleted on exit).
         grep -E "^ +(Error|Fatal) @" "$TMP/val_${filename}.log" | sed 's/^ */      /' || true
+        # A crash of the validator itself (a Java exception) is told by its first
+        # lines; the tail of a stack trace alone does not name the cause.
+        if grep -q -E "^(Exception in thread|java\.|org\.[a-z.]+\.[A-Za-z]*(Exception|Error))|^Caused by:" "$TMP/val_${filename}.log"; then
+            echo "      validator crashed; first lines of the log:"
+            head -20 "$TMP/val_${filename}.log" | sed 's/^/      | /'
+        fi
         tail -3 "$TMP/val_${filename}.log" | sed 's/^/      /'
     fi
 done
