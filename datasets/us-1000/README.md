@@ -46,7 +46,7 @@ us-1000/
 
 ## Composition
 
-As built by `clinosim dataset build us-1000` from the development tree after release v0.7.5 (commit `4e6bc1e3a`); the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-1000` from the development tree after release v0.7.5 (commit `4a60d6da2`); the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|

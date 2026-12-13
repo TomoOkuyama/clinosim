@@ -2,7 +2,7 @@
 
 This page is for people who train, evaluate or test software on clinosim output. It says which fields are the generator's hidden truth and which are what a hospital would record, where labels leak, how to split, what "the same data" means, how time and identifiers work, and how to load the files. The dataset-level description is in the [Datasheet](datasheet.md); what the data is and is not calibrated to is in [Validation and limitations](validation-and-limitations.md).
 
-Every number on this page comes from a build of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets made from the development tree after release v0.7.5 (commit `4e6bc1e3a`), or from the code and docs it links to. Small presets are noisy: re-run the commands on your own build before relying on a count.
+Every number on this page comes from a build of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets made from the development tree after release v0.7.5 (commit `4a60d6da2`), or from the code and docs it links to. Small presets are noisy: re-run the commands on your own build before relying on a count.
 
 ## Ground truth and observed data
 
