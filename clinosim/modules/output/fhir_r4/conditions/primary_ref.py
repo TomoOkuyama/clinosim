@@ -472,3 +472,18 @@ def carrying_condition_ids(
                 ids.append(str(cond["id"]))
                 break
     return ids
+
+
+def generalises(general: str, specific: str) -> bool:
+    """True when ``general`` is the unspecified code of the family ``specific`` states more precisely.
+
+    The bare category or ``.9`` form (``is_general_code``: E11.9 for E11.10, F32.9 for F32.2), or
+    an unspecified code ending in 9 whose leading characters the other code shares (ICD-10-CM
+    J45.909, unspecified asthma, for J45.901, with exacerbation). Used by ``Encounter.diagnosis``
+    (Issue #4911): a generic comorbidity is not listed beside the specific code that replaces it.
+    """
+    if not general or general == specific or _icd_base(general) != _icd_base(specific):
+        return False
+    if is_general_code(specific):
+        return False
+    return is_general_code(general) or (general.endswith("9") and specific.startswith(general[:-1]))

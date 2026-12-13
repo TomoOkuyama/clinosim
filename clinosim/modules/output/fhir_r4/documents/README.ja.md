@@ -46,12 +46,27 @@ BMI は健診 encounter で計測した身長・体重から算出し、同じ e
   本文に載る集合と同じで、入院中のオーダーは含めない。
 - Observation の section は category を 1 つずつ取る。身体所見・トリアージは
   バイタルサイン (と診察所見)、入院時検査結果は検体検査、ADL・リスク評価は
-  質問票・評価尺度。
+  質問票・評価尺度。1 回の評価を述べる section は 1 セットだけ取る。`#first` /
+  `#last` は最初または最後の時刻のリソースだけを残す (トリアージ: 最初の
+  バイタルサイン、身体所見: 最新、看護サマリーの入院時状態: 最初のバイタルと
+  評価尺度、退院可能性: 退院時の評価尺度)。ED の検査・評価にバイタルサインは
+  含めない。
+- 「入院中経過 (Hospital course)」はその入院の処置と、本文が挙げる重大な異常値
+  (`Observation@critical`、interpretation `HH` / `LL` / `AA`) を参照する。
+  入院中のバイタルサインや検査結果を全件は挙げない。
+- 診断の section は `Encounter.diagnosis[].use` の役割ごとの Condition を参照する。
+  退院時診断は `Condition@DD` とその入院の入院中診断 (JP 344)、入院時診断は
+  `Condition@AD` (JP 342)、既往歴はその入院が併存症として挙げる problem list
+  の項目 (`Condition@problem-list-item`)。退院時診断が problem list の項目で
+  ある場合も挙がり、その入院自身の診断は「既往」に入らない。
+- 「フォローアップ (Follow-up)」の `entry` は無い。外来フォローは本文だけで、
+  入院中の検査オーダーはフォローの予約や紹介ではない。記録にフォローの
+  依頼ができたら YAML に行を足す。
 - どの文書種別・国の section も、時刻 (`authoredOn`・実施/観察・記録時刻) が
   `Composition.date` より後のリソースは参照しない。文書は、まだ存在しない
   ものを引用できない。
 
-YAML の型は `<resourceType>@<category code>` で絞り込める。index は各リソース
+YAML の型は `<resourceType>@<category code>` (または `@<診断の役割>`、`@critical`、末尾に `#first` / `#last`) で絞り込める。index は各リソース
 を category code 別にも登録する。共通の選択処理は `composition.py` の
 `select_section_entries`。
 

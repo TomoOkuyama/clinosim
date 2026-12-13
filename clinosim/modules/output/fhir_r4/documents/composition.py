@@ -305,7 +305,7 @@ RESOURCE_TYPES_INDEXED = (
     "Condition",
     "ServiceRequest",
     "DiagnosticReport",
-)
+)  # Encounter / Condition roles are read separately (see ``_build_encounter_resource_index``)
 
 
 def _resource_display(resource: dict) -> str:
@@ -349,6 +349,7 @@ class _IndexedRef(dict):
     """
 
     moment: str = ""
+    categories: tuple[str, ...] = ()
 
 
 _MOMENT_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?")
@@ -407,6 +408,34 @@ def home_medication_request_ids(orders: list[Any]) -> frozenset[str]:
     return frozenset(ids)
 
 
+def _category_codes(resource: dict) -> list[str]:
+    """The ``category.coding.code`` values of a resource."""
+    return [
+        str(c.get("code"))
+        for cat in resource.get("category") or []
+        if isinstance(cat, dict)
+        for c in cat.get("coding") or []
+        if isinstance(c, dict) and c.get("code")
+    ]
+
+
+def _interpretation_codes(resource: dict) -> list[str]:
+    """The ``interpretation.coding.code`` values of an Observation."""
+    return [
+        str(c.get("code"))
+        for interp in resource.get("interpretation") or []
+        if isinstance(interp, dict)
+        for c in interp.get("coding") or []
+        if isinstance(c, dict) and c.get("code")
+    ]
+
+
+def _critical_interpretation_codes() -> frozenset[str]:
+    """The Observation interpretation codes that mark a panic result (section-entry registry)."""
+    raw = data_table("composition-section-entry-types")
+    return frozenset(str(c) for c in (raw.get("critical_interpretation_codes") or []))
+
+
 def _build_encounter_resource_index(
     entries: list[dict[str, Any]],
     home_medication_ids: frozenset[str] = frozenset(),
@@ -434,6 +463,9 @@ def _build_encounter_resource_index(
     yields a deterministic index without needing a full bundle build.
     """
     index: dict[str, dict[str, list[dict[str, str]]]] = {}
+    condition_refs: dict[str, _IndexedRef] = {}
+    encounter_diagnoses: list[tuple[str, list[dict]]] = []
+    critical_codes = _critical_interpretation_codes()
     for e in entries:
         if not isinstance(e, dict):
             continue
@@ -441,6 +473,16 @@ def _build_encounter_resource_index(
         if not isinstance(res, dict):
             continue
         rtype = res.get("resourceType")
+        if rtype == "Encounter" and res.get("id") and isinstance(res.get("diagnosis"), list):
+            encounter_diagnoses.append((str(res["id"]), res["diagnosis"]))
+        if rtype == "Condition" and res.get("id"):
+            # Also the problem-list Conditions, which carry no encounter of their own.
+            cond_ref = _IndexedRef(reference=f"Condition/{res['id']}")
+            cond_ref.moment = _resource_moment(res)
+            if disp := _resource_display(res):
+                cond_ref["display"] = disp
+            cond_ref.categories = tuple(_category_codes(res))
+            condition_refs[str(res["id"])] = cond_ref
         if rtype not in RESOURCE_TYPES_INDEXED:
             continue
         enc = res.get("encounter") or {}
@@ -465,21 +507,42 @@ def _build_encounter_resource_index(
         # Issue #3163: and by profile and category code
         # ("Observation|<profile URL>|<category code>"), which splits the
         # health-checkup results from its questionnaire answers.
-        categories = [
-            str(c.get("code"))
-            for cat in res.get("category") or []
-            if isinstance(cat, dict)
-            for c in cat.get("coding") or []
-            if isinstance(c, dict) and c.get("code")
-        ]
+        categories = _category_codes(res)
         for code in dict.fromkeys(categories):
             index[enc_id].setdefault(f"{rtype}@{code}", []).append(ref_entry)
+        # Issue (section entries): a panic result is filed as "Observation@critical", the
+        # key results the hospital-course text names first.
+        if rtype == "Observation" and "laboratory" in categories and critical_codes & set(_interpretation_codes(res)):
+            index[enc_id].setdefault("Observation@critical", []).append(ref_entry)
         if rtype == "MedicationRequest" and rid in home_medication_ids:
             index[enc_id].setdefault("MedicationRequest@home", []).append(ref_entry)
         for profile in (res.get("meta") or {}).get("profile") or []:
             index[enc_id].setdefault(f"{rtype}|{profile}", []).append(ref_entry)
             for code in dict.fromkeys(categories):
                 index[enc_id].setdefault(f"{rtype}|{profile}|{code}", []).append(ref_entry)
+    # The role each Condition plays in its Encounter (``Encounter.diagnosis[].use``): filed as
+    # "Condition@DD" / "Condition@AD" / ..., and a problem-list Condition the stay lists as
+    # comorbidity also under "Condition@problem-list-item", so the discharge and admission
+    # diagnoses and the past medical history list what their text names.
+    for enc_id, diagnoses in encounter_diagnoses:
+        bucket = index.setdefault(enc_id, {})
+        for diagnosis in diagnoses:
+            listed_ref = condition_refs.get(
+                str(((diagnosis or {}).get("condition") or {}).get("reference", "")).split("/")[-1]
+            )
+            if listed_ref is None:
+                continue
+            roles = [
+                str(c.get("code"))
+                for c in ((diagnosis.get("use") or {}).get("coding") or [])
+                if isinstance(c, dict) and c.get("code")
+            ]
+            keys = [f"Condition@{role}" for role in roles]
+            if "problem-list-item" in listed_ref.categories:
+                keys.append("Condition@problem-list-item")
+            for key in keys:
+                if all(r["reference"] != listed_ref["reference"] for r in bucket.get(key, [])):
+                    bucket.setdefault(key, []).append(listed_ref)
     return index
 
 
@@ -543,10 +606,21 @@ def select_section_entries(
     out: list[dict[str, str]] = []
     seen: set[str] = set()
     for rtype in types:
-        for ref in bucket.get(rtype, []):
+        base, _, which = rtype.partition("#")
+        refs = [
+            ref
+            for ref in bucket.get(base, [])
+            if not (limit and getattr(ref, "moment", "") and getattr(ref, "moment", "") > limit)
+        ]
+        if which in ("first", "last"):
+            # A set is what was recorded in one minute (its parts carry different seconds).
+            moments = [getattr(ref, "moment", "")[:16] for ref in refs if getattr(ref, "moment", "")]
+            if moments:
+                pick = min(moments) if which == "first" else max(moments)
+                refs = [ref for ref in refs if getattr(ref, "moment", "")[:16] == pick]
+        for ref in refs:
             reference = ref["reference"]
-            moment = getattr(ref, "moment", "")
-            if reference in seen or (limit and moment and moment > limit):
+            if reference in seen:
                 continue
             seen.add(reference)
             out.append(dict(ref))

@@ -29,7 +29,7 @@
 #
 # Section-key rationale (per JP-CLINS eDS spec + Issue #925):
 # - admission_diagnoses (342): Condition entries for the encounter
-#   (empty in the base map; mirrors 344 for the primary Condition).
+#   (the admitting-diagnosis Condition, `Condition@AD`; the stay's primary Condition when none).
 # - discharge_diagnoses (344): additional Conditions beyond the primary
 #   (comorbidities recorded at discharge).
 # - discharge_medications (444): the take-home prescriptions of the encounter
@@ -69,7 +69,7 @@ sections:
   admission_diagnoses:
     code: "342"
     title: 入院時診断                 # diagnosesOnAdmissionSection
-    multi_entry_types: [Condition]
+    multi_entry_types: ["Condition@AD"]
   chief_complaint:
     code: "352"
     title: 主訴                       # chiefComplaintsSection
@@ -92,7 +92,7 @@ sections:
     code: "344"
     title: 退院時診断                 # diagnosesOnDischargeSection
     entry_ref: ["Condition", "Condition/{primary_cond_id}"]
-    multi_entry_types: [Condition]
+    multi_entry_types: ["Condition@DD", "Condition@encounter-diagnosis"]
   discharge_medications:
     code: "444"
     title: 退院時投薬指示             # medicationOnDischargeSection
