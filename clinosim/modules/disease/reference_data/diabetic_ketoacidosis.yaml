@@ -131,7 +131,7 @@ order_protocols:
       - {test: "Chest_Xray_PA", urgency: "stat", probability: 0.70}  # infection screen
       - {test: "ECG", urgency: "stat"}   # K+ effects, cardiac assessment
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, regimen: titrated, detail: "NS 1000mL/h x 1h, then 500mL/h x 4h, then 250mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: titrated, detail: "NS 500 mL/h x 4h, then 250 mL/h"}
       - {type: "IV_insulin", detail: "Regular insulin 0.1 U/kg/h continuous drip (after K >= 3.3)"}
       - {type: "K_replacement", detail: "KCl 20-40 mEq/L in IV fluids, target K 4.0-5.0"}
       - {type: "monitoring", detail: "Continuous cardiac monitoring"}
@@ -209,8 +209,20 @@ drugs:
         dose: "0.1 U/kg/h continuous infusion"
         route: IV
         note: "Start after confirming K >= 3.3 mEq/L"
+      # Issues #4895, #4896: the saline is two orders, as the order engine charts one rate per order. ADA/EASD/
+      # JBDS/DTS consensus 2024 (Diabetes Care 2024;47:1257-1275): isotonic saline or a balanced crystalloid
+      # "at an initial rate of 500-1,000 mL/h during the first 2-4 h", then a rate by the state of hydration
+      # (deficits corrected within 24-48 h; the 250 mL/h of the second step is this simulator's choice). The
+      # second step runs until the DKA resolves (the ketoacidosis transition ends it) or 48 hours at most.
       - drug_id: normal_saline
-        dose: "1000mL/h x 1h, then 500mL/h x 4h, then 250mL/h"
+        regimen: titrated
+        course_hours: 4
+        dose: "500 mL/h"
+        route: IV
+      - drug_id: normal_saline
+        regimen: titrated
+        start_after_hours: 4
+        dose: "250 mL/h"
         route: IV
       # Issue #4291: ordered as an infusion rate, not as a strength of the IV
       # fluids (the order engine has no per-litre concentration). PMDA KCL注
@@ -233,8 +245,20 @@ drugs:
         dose: "0.1 U/kg/h continuous infusion (or 0.14 U/kg/h without bolus)"
         route: IV
         note: "ADA protocol: 0.1 U/kg bolus then 0.1 U/kg/h, OR 0.14 U/kg/h no bolus"
+      # Same two steps as the JP entry. Issues #4895, #4896: the saline is two orders, as the order engine charts one rate per order. ADA/EASD/
+      # JBDS/DTS consensus 2024 (Diabetes Care 2024;47:1257-1275): isotonic saline or a balanced crystalloid
+      # "at an initial rate of 500-1,000 mL/h during the first 2-4 h", then a rate by the state of hydration
+      # (deficits corrected within 24-48 h; the 250 mL/h of the second step is this simulator's choice). The
+      # second step runs until the DKA resolves (the ketoacidosis transition ends it) or 48 hours at most.
       - drug_id: normal_saline
-        dose: "15-20 mL/kg/h x 1h (1-1.5L), then 250-500 mL/h"
+        regimen: titrated
+        course_hours: 4
+        dose: "500 mL/h"
+        route: IV
+      - drug_id: normal_saline
+        regimen: titrated
+        start_after_hours: 4
+        dose: "250 mL/h"
         route: IV
       # Issue #4291: ordered as an infusion rate, not as a strength of the IV
       # fluids (the order engine has no per-litre concentration). ADA consensus

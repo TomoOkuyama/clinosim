@@ -19,14 +19,16 @@ RNG-free.
 from __future__ import annotations
 
 import functools
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
+from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
 from clinosim.types.encounter import IntakeOutputRecord, Order, OrderStatus, OrderType
 
 
@@ -38,6 +40,8 @@ class CrystalloidCourseRules(BaseModel):
     challenge_regimen: str = Field(min_length=1)
     course_hours: float = Field(gt=0)
     anuria_ml_per_day: int = Field(gt=0)
+    regimen_max_hours: dict[str, float]
+    maintenance_rate_cap_ml_per_h: float = Field(gt=0)
 
 
 @functools.cache
@@ -46,6 +50,36 @@ def crystalloid_course_rules() -> CrystalloidCourseRules:
     return CrystalloidCourseRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "crystalloid_course.yaml")
     )
+
+
+def bound_fluid_course(order: Order, spec: Mapping[str, Any]) -> None:
+    """Bound a protocol fluid order at placement (Issues #4895, #4896): a maintenance drip is capped
+    at ``maintenance_rate_cap_ml_per_h``; an entry's ``start_after_hours`` delays its start; and a
+    bolus, titrated, resuscitation or perioperative order ends ``course_hours`` of its entry (else the
+    regimen's ``regimen_max_hours``) after its start (``administer_until``, honoured per dose by the
+    MAR). A challenge ends by the record (``end_crystalloid_courses``). Draws nothing."""
+    rules = crystalloid_course_rules()
+    regimen = order.fluid_regimen
+    if not regimen or order.order_type != OrderType.MEDICATION:
+        return
+    if regimen == maintenance_iv_fluid_rules().maintenance_regimen:
+        capped = order.dose_unit == "mL/h" and (order.dose_quantity or 0) > rules.maintenance_rate_cap_ml_per_h
+        if capped:
+            # The name states the rate the order is charted at ("NS 125 mL/h" becomes "NS 100 mL/h").
+            was = f"{order.dose_quantity:g} mL/h"
+            order.dose_quantity = rules.maintenance_rate_cap_ml_per_h
+            order.display_name = order.display_name.replace(was, f"{order.dose_quantity:g} mL/h")
+        count("order.fluid_course.maintenance_rate_capped", when=capped)
+        return
+    hours = spec.get("course_hours") or rules.regimen_max_hours.get(regimen)
+    if hours is None:
+        return
+    delay = float(spec.get("start_after_hours") or 0)
+    if delay:
+        order.administer_from = order.ordered_datetime + timedelta(hours=delay)
+    start = order.administer_from or order.ordered_datetime
+    order.administer_until = start + timedelta(hours=float(hours))
+    count(f"order.fluid_course.bounded.{regimen}")
 
 
 def is_crystalloid_challenge(order: Order) -> bool:

@@ -9,8 +9,8 @@
 # How to edit: Text edit only. `challenge_regimen` must be one of `fluid_regimens` in
 #   clinosim/modules/order/reference_data/maintenance_iv_fluid.yaml; a protocol drug entry marks its fluid
 #   with `regimen: challenge`. Do not decide by an order's name or dose text.
-# Units: `course_hours` in hours from the start of the order; `anuria_ml_per_day` in mL of urine per
-#   calendar day.
+# Units: `course_hours` and `regimen_max_hours` in hours from the start of the order; `anuria_ml_per_day`
+#   in mL of urine per calendar day; `maintenance_rate_cap_ml_per_h` in mL per hour.
 # Source: KDIGO Clinical Practice Guideline for Acute Kidney Injury, Kidney Int Suppl 2012;2:1-138 (read
 #   on 2026-12-13 at https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf):
 #   recommendation 3.1.1 (isotonic crystalloids rather than colloids as the initial management for
@@ -23,6 +23,18 @@
 #   of this simulator (the guideline's stage 3 urine output criterion, below 0.3 mL/kg/hour for at least
 #   24 hours, is about 500 mL a day for a 70 kg adult; the limit used is the stricter classic anuria
 #   figure).
+#   Fluid courses of the other protocol regimens (Issues #4895, #4896): `regimen_max_hours` is the longest
+#   a bolus, titrated, resuscitation or perioperative ("other") fluid order runs when its protocol entry
+#   states no `course_hours` of its own; a maintenance order is capped at `maintenance_rate_cap_ml_per_h`
+#   and stopped by maintenance_iv_fluid.yaml. The ADA/EASD/JBDS/DTS consensus report on hyperglycaemic
+#   crises (Umpierrez GE et al., Diabetes Care 2024;47:1257-1275, published online 2024-06-22, read in full
+#   text on PMC11272983 on 2026-12-13) starts isotonic saline or a balanced crystalloid "at an initial
+#   rate of 500-1,000 mL/h during the first 2-4 h", then the choice and rate "depends on the state of
+#   hydration" with deficits corrected "within the first 24-48 h" (no fixed later rate is given), and
+#   defines resolution of DKA as ketones below 0.6 mmol/L and pH 7.3 or above or bicarbonate 18 mmol/L or
+#   above. NICE CG174 (intravenous fluid therapy in adults in hospital) could not be read in full from this
+#   environment (the site refused automated access), so no figure here is taken from it: the 100 mL/h cap
+#   and the 24 and 48 hour limits are modelling choices of this simulator.
 # Terms: Crystalloid = a salt-water IV fluid (normal saline, lactated Ringer's). Challenge = fluid given
 #   for a short time to test the response. Anuria = almost no urine. Dialysis = a machine cleans the blood
 #   when the kidneys cannot. General terms: docs/reference/glossary.md.
@@ -43,3 +55,11 @@ metadata:
 challenge_regimen: challenge
 course_hours: 6   # the order runs for at most this many hours (the first reassessment)
 anuria_ml_per_day: 100   # a day with less urine than this is anuric; the course ends at the next midnight
+
+# The longest each regimen runs when the protocol entry gives no `course_hours` (hours from its start).
+regimen_max_hours:
+  bolus: 24   # a bolus and the short infusion that follows it
+  titrated: 48   # a rate set to a target; DKA is also ended by the ketoacidosis transition
+  resuscitation: 24   # aggressive hydration (acute pancreatitis: "first 12-24 h")
+  other: 24   # perioperative fluid "until oral intake" (also stopped when the patient eats)
+maintenance_rate_cap_ml_per_h: 100   # a maintenance drip is never faster than this (2.4 L a day; 3 L a day was the line a stay crossed)

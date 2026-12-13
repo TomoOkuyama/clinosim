@@ -70,7 +70,6 @@ def test_cap_stops_without_oral_diet() -> None:
         ("NS or LR 500-1000mL bolus, then 125-250mL/h", "bolus"),
         ("NS or LR wide open, titrate to MAP > 65", "titrated"),
         ("Parkland formula: LR 4mL × kg × %TBSA over 24h", "resuscitation"),
-        ("Lactated Ringer's 75-100 mL/h until oral intake", "other"),
         ("Lactated Ringer 30 mL/kg bolus within 3 hours", "bolus"),
     ],
 )
@@ -114,3 +113,11 @@ def test_io_has_no_iv_after_the_stop() -> None:
     assert [r.intake_oral_ml for r in stopped[:4]] == [r.intake_oral_ml for r in running[:4]]
     # the patient drinks to cover the stopped IV volume
     assert min(r.intake_oral_ml for r in stopped[4:]) > 800
+
+
+def test_a_perioperative_fluid_is_stopped_at_oral_intake_like_a_maintenance_one() -> None:
+    """Issue #4896: the ``other`` regimen ("until oral intake") stops when the patient eats."""
+    o = _order("Lactated Ringer's 75-100 mL/h until oral intake", regimen="other")
+    assert is_maintenance_iv_fluid(o)
+    assert stop_maintenance_iv_fluid([o], 3, 2, _day_start(3)) == [o]
+    assert o.status == OrderStatus.STOPPED

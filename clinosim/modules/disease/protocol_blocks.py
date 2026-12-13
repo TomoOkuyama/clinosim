@@ -804,6 +804,10 @@ class DrugEntry(BaseModel):
     # Issue #4876: the regimen of a fluid entry (``maintenance_iv_fluid.yaml`` ``fluid_regimens``; a
     # ``challenge`` ends by the record, ``crystalloid_course.yaml``), carried by its order as ``fluid_regimen``.
     regimen: str | None = None
+    # Issues #4895, #4896: hours the fluid order runs from its start (``course_hours``; else the regimen's
+    # limit in ``crystalloid_course.yaml``) and hours its start is delayed (a later step of a titration).
+    course_hours: float | None = Field(default=None, gt=0)
+    start_after_hours: float | None = Field(default=None, gt=0)
     # Issue #4887: the entry is ordered only for a patient the named rule holds for
     # (``order.volume_gated_orders``): not at admission but on the first day the record shows it.
     only_if: str | None = None

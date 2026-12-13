@@ -335,6 +335,7 @@ _.contraindications  # ReperfusionEligibility field (validated yaml key, not rea
 _.blood_product  # DrugEntry field (validated yaml key, not read, #4495)
 _.loading_dose  # DrugEntry field (validated yaml key, read by key, #4495)
 _.start_dose  # DrugEntry field (validated yaml key, read by key, #4495)
+_.start_after_hours  # DrugEntry field (validated yaml key, read by key, #4895)
 _.dapt_addon  # DrugEntry field (validated yaml key, read by key, #4495)
 _.pregnancy_safe  # DrugEntry field (validated yaml key, not read, #4495)
 _.eligibility  # DrugEntry field (validated yaml key, not read, #4495)

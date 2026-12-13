@@ -176,6 +176,8 @@ drugs:
   first_line:
     japan:
       - drug_id: lactated_ringer_solution
+        regimen: resuscitation
+        course_hours: 24
         dose: "250-500 mL/h IV for first 12-24h"
         route: IV
         note: "Aggressive early fluid resuscitation (JP guidelines: goal-directed)"
@@ -192,6 +194,8 @@ drugs:
 
     us:
       - drug_id: lactated_ringer_solution
+        regimen: resuscitation
+        course_hours: 24
         dose: "250-500 mL/h IV for first 12-24h"
         route: IV
         pregnancy_safe: true

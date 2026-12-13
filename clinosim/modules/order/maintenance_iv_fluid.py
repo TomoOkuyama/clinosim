@@ -45,9 +45,12 @@ class MaintenanceIVFluidRules(BaseModel):
     oral_intake_sd_ml_after_stop: float = Field(ge=0)
     fluid_regimens: tuple[str, ...] = Field(min_length=1)
     maintenance_regimen: str = Field(min_length=1)
+    oral_stop_regimens: tuple[str, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _maintenance_regimen_is_one_of_them(self) -> MaintenanceIVFluidRules:
+        if not {self.maintenance_regimen, *self.oral_stop_regimens} <= set(self.fluid_regimens):
+            raise ValueError("oral_stop_regimens must be among fluid_regimens")
         if self.maintenance_regimen not in self.fluid_regimens:
             raise ValueError(f"maintenance_regimen {self.maintenance_regimen!r} is not one of fluid_regimens")
         return self
@@ -66,7 +69,7 @@ def is_maintenance_iv_fluid(order: Order) -> bool:
     titrated / resuscitation regimen): its ``fluid_regimen``, the ``regimen`` of
     its protocol line, is the maintenance one (Issue #4398)."""
     return (
-        order.fluid_regimen == maintenance_iv_fluid_rules().maintenance_regimen
+        order.fluid_regimen in maintenance_iv_fluid_rules().oral_stop_regimens
         and order.order_type == OrderType.MEDICATION
     )
 

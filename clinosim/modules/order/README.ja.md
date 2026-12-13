@@ -260,6 +260,7 @@ from clinosim.modules.order.volume_gated_orders import (  # Issue #4887: 体液�
     end_resolved_overload_courses, # (orders, state, at, gated_ids) -> 終了したオーダー: 体液量が正常を超えなくなった
 )
 from clinosim.modules.order.crystalloid_course import end_crystalloid_courses  # (orders, day_start=, io_records=, potassium=, dialysis_starts=) -> 終了が早まったオーダー
+from clinosim.modules.order.crystalloid_course import bound_fluid_course  # (order, spec) -> None; 維持輸液を頭打ちにし、bolus/titrated/resuscitation/周術期の輸液オーダーをコース終了で止める (Issue #4895, #4896)
 
 # 許容性高血圧の期間と降圧薬の保留 (Issue #3557, #3999)
 from clinosim.modules.order.permissive_hypertension import permissive_windows  # (orders) -> tuple[PermissiveWindow, ...]

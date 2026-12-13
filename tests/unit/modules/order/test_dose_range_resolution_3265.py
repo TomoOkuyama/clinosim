@@ -69,8 +69,9 @@ def test_an_iv_fluid_order_is_named_by_one_rate() -> None:
     fluids = [o for o in orders if o.supportive_type == "IV_fluid"]
     assert fluids
     assert all("-" not in o.display_name for o in fluids)
-    assert fluids[0].dose_quantity == 125.0
-    assert "125 mL/h" in fluids[0].display_name
+    # Issue #4896: a maintenance drip is capped (crystalloid_course.yaml), and its name says the capped rate.
+    assert fluids[0].dose_quantity == 100.0
+    assert "100 mL/h" in fluids[0].display_name
 
 
 def test_no_discharge_oral_entry_is_open_ended() -> None:
