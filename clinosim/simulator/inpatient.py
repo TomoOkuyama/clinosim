@@ -44,6 +44,7 @@ from clinosim.modules.disease.protocol import DiseaseProtocol, working_diagnosis
 from clinosim.modules.disease.severity import category_from_score
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
+from clinosim.modules.observation.iv_intake import reconcile_iv_intake
 from clinosim.modules.order.engine import (
     drop_legacy_duplicate_imaging,
     first_line_alternative_groups,
@@ -1597,6 +1598,17 @@ def _record_death(patient: PatientProfile, encounter: Encounter, death_occurred:
             )
 
 
+def _agree_iv_intake_with_doses(record: CIFPatientRecord) -> None:
+    """Issue #4888: the IV intake of each day agrees with the finished record's IV doses (the vital-sign
+    holds and the post-encounter stage change doses after the day's record is made)."""
+    record.intake_output_records = reconcile_iv_intake(
+        record.intake_output_records,
+        record.medication_administrations,
+        record.orders,
+        weight_kg=record.patient.weight_kg,
+    )
+
+
 def _assemble_record(
     admission: _Admission,
     loop_result: DailyLoopResult,
@@ -1742,6 +1754,7 @@ def _assemble_record(
         state_history=state_history,
         admission_time=admission_time,
     )
+    _agree_iv_intake_with_doses(record)
     return record
 
 

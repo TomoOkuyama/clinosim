@@ -2724,6 +2724,50 @@ def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
     return vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
 
 
+def _manage_volume_gated_orders(stay: _Stay, run: _Run, day: int) -> None:
+    """Order the protocol drugs that are only for a fluid-overloaded patient (``only_if:
+    fluid_overload``, the AKI furosemide, Issue #4887) on the first morning the patient's volume status
+    is at the overload level, through the drug-safety gate like any order placed in the loop, and end
+    the course the morning the overload is gone. The state is the one at the start of the day. Draws
+    nothing."""
+    from clinosim.modules.order.volume_gated_orders import (
+        end_resolved_overload_courses,
+        rounds_time,
+        volume_gated_order_ids,
+        volume_gated_orders,
+    )
+
+    drugs = stay.protocol.drugs or {}
+    ids = volume_gated_order_ids(drugs, stay.country_key, stay.encounter_id)
+    if not ids:
+        return
+    day_start = hospital_day_start(stay.admission_time, day)
+    end_resolved_overload_courses(run.orders, run.state, day_start, ids)
+    pending = not any(o.order_id in ids for o in run.orders)
+    orders = volume_gated_orders(
+        drugs,
+        state=run.state,
+        encounter_id=stay.encounter_id,
+        patient_id=stay.patient.patient_id,
+        country_key=stay.country_key,
+        attending_id=stay.attending_id,
+        ordered_at=rounds_time(day_start, stay.admission_time),
+        existing=run.orders,
+    )
+    if pending and decision_log.enabled():
+        decision_log.decision(
+            "order.volume_gated.fluid_overload",
+            patient_id=stay.patient.patient_id,
+            encounter_id=stay.encounter_id,
+            fired=bool(orders),
+            reason="overloaded" if orders else "not_overloaded",
+            day=day,
+            volume_status=run.state.volume_status,
+        )
+    if orders:
+        _place_medication_orders(stay, run, orders)
+
+
 def _end_crystalloid_challenge(stay: _Stay, run: _Run, day: int) -> None:
     """End the stay's fluid challenge (the AKI crystalloid, ``regimen: challenge``) at the first of
     its ends the record gives at the start of hospital ``day`` (Issue #4876,
@@ -2998,6 +3042,7 @@ def _run_daily_loop(
             run.orders, day, run.oral_diet_since_day, hospital_day_start(stay.admission_time, day)
         )
         _end_crystalloid_challenge(stay, run, day)  # Issue #4876
+        _manage_volume_gated_orders(stay, run, day)  # Issue #4887
         _continue_parenteral_step_down(stay, run, day)
         mars_today = generate_mar(
             patient,

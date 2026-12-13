@@ -804,6 +804,9 @@ class DrugEntry(BaseModel):
     # Issue #4876: the regimen of a fluid entry (``maintenance_iv_fluid.yaml`` ``fluid_regimens``; a
     # ``challenge`` ends by the record, ``crystalloid_course.yaml``), carried by its order as ``fluid_regimen``.
     regimen: str | None = None
+    # Issue #4887: the entry is ordered only for a patient the named rule holds for
+    # (``order.volume_gated_orders``): not at admission but on the first day the record shows it.
+    only_if: str | None = None
     # Not read (reported for a follow-up): free-text conditions and thresholds,
     # the pregnancy flag, the reperfusion eligibility.
     condition: str | None = None
@@ -814,6 +817,15 @@ class DrugEntry(BaseModel):
     # ``procedure`` / ``N/A`` are rejected by ``_validate_escalation_type_signal``.
     code_rxnorm: str | None = None
     note: str | None = None
+
+    @field_validator("only_if")
+    @classmethod
+    def _only_if_is_a_known_gate(cls, value: str | None) -> str | None:
+        from clinosim.modules.order.volume_gated_orders import volume_gate_rules
+
+        if value is not None and value not in volume_gate_rules().gates:
+            raise ValueError(f"only_if {value!r} is not one of {list(volume_gate_rules().gates)}")
+        return value
 
     @field_validator("regimen")
     @classmethod

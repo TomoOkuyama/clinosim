@@ -16,6 +16,7 @@ All files are edited as text only (loading and re-dumping YAML loses the comment
 | `clinical_findings.yaml` | Cut-offs that make a vital-sign reading a named finding (fever, tachycardia, low SpO2, ...). |
 | `nursing_scores.yaml` | Scoring tables of NEWS2, GCS, Braden, Morse and the Barthel Index. |
 | `fluid_balance.yaml` | The daily fluid intake and output model. |
+| `iv_intake.yaml` | The volume a charted IV dose adds to the day's IV intake when it states none. |
 | `hemolysis_redraw.yaml` | Repeat draw after a hemolysed sample. |
 | `microbiology.yaml` | Specimens, organisms, antibiograms and culture behaviour per disease. |
 | `anticoagulation_indications.yaml` | The reasons for anticoagulation that choose the INR target range. |

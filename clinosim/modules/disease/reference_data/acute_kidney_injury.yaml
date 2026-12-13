@@ -284,6 +284,9 @@ drugs:
         pregnancy_safe: true
       - drug_id: furosemide
         dose: "20-40mg IV (if fluid overloaded)"
+        # Issue #4887: ordered only once the record shows fluid overload (modules/order/volume_gated_orders.py);
+        # KDIGO 2012 recommendation 3.4.2 suggests no diuretic to treat AKI except in the management of volume overload.
+        only_if: fluid_overload
         route: IV
         note: "Only for volume management, does not improve renal recovery"
         pregnancy_safe: false
@@ -297,6 +300,8 @@ drugs:
         pregnancy_safe: true
       - drug_id: furosemide
         dose: "40-80mg IV (if fluid overloaded)"
+        # Issue #4887: as for Japan.
+        only_if: fluid_overload
         route: IV
         pregnancy_safe: false
 

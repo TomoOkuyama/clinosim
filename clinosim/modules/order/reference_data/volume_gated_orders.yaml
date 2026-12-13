@@ -1,0 +1,18 @@
+# What it is: The rule for a protocol drug that is only for a patient who is fluid overloaded (carrying too much water), such as the water pill (furosemide) of an acute kidney injury stay. The drug is not ordered at admission; it is ordered on the first morning the patient is overloaded and stopped when the overload is gone.
+# Affects: Whether and when the furosemide order of an acute kidney injury (AKI) stay exists, and so its administrations, its effect on urine output, and the stay's medication list in the record.
+# Read by: clinosim/modules/order/volume_gated_orders.py, applied each day of the inpatient daily loop (clinosim/simulator/daily_loop.py). What counts as overloaded is not set here: it is the volume level from which the fluid model restricts intake (`restrict_if_volume_status_at_or_above` in clinosim/modules/observation/reference_data/fluid_balance.yaml).
+# How to edit: Text edit only. A drug entry of a disease protocol (`drugs.first_line`) is marked with `only_if: fluid_overload`; the marker names a rule listed in `gates` below. Do not decide by an order's name or dose text.
+# Units: `rounds_hour` in hours of the day (0 to 23); `course_ends_below_volume_status` in the dimensionless volume level of the patient model (-1 depleted, 0 normal, +1 overloaded).
+# Source: KDIGO Clinical Practice Guideline for Acute Kidney Injury, Kidney International Supplements (2012) 2, 1-138, https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf (read in full text on 2026-12-13): recommendation 3.4.2, "We suggest not using diuretics to treat AKI, except in the management of volume overload. (2C)" (recommendation 3.4.1, graded 1B, advises against diuretics to prevent AKI). The guideline's rationale also names fluid balance, hyperkalemia and hypercalcemia as purposes of a loop diuretic in AKI; this simulator orders it for the overload only. The hour and the end level are modelling choices of this simulator.
+# Terms: Volume status = the patient model's measure of body water (negative = dry, positive = overloaded). Prerenal AKI = kidney injury from too little blood flow to the kidney, usually a dry patient; it is not given a diuretic. General terms: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: volume_gated_orders
+  source: clinosim
+
+# The gates a protocol drug entry may name with `only_if`.
+gates:
+  - fluid_overload
+rounds_hour: 8   # the order is written on the morning round of the first overloaded day (not before the admission)
+course_ends_below_volume_status: 0.0   # the course ends the morning the patient is no longer above normal volume: a loop diuretic does nothing for a patient at or below normal volume

@@ -283,6 +283,12 @@ from clinosim.modules.observation.true_labs import (
     推定値 (70 kg 成人で約 800 mL/日、「その他」排泄に計上)、日次 net
     balance の `volume_status` へのフィードバック。パラメータと出典
     (出典未確認のものは「modelling choice」) は YAML に記載。
+  - [`iv_intake.py`](iv_intake.py) + `reference_data/iv_intake.yaml`
+    (Issue #4888) — その日に記録された IV 投与から導く 1 日の IV 摂取量
+    (`iv_intake_ml`: 持続投与は速度 × 流れた時間、量を書いた用量はその量、
+    それ以外の IV 用量は溶解した袋・シリンジの量)。`reconcile_iv_intake` は
+    完成した記録の各日の `intake_iv_ml` をこの量に合わせる (net balance も
+    追従)。患者状態から引いた値は IV 用量の無い日の値にだけ残る。
   - [`oxygenation.py`](oxygenation.py) (Issue #561) — 酸素療法
     escalation の SpO₂ トリガー
     (`SPO2_HYPOXEMIA_TRIGGER = 92 %`、`SPO2_SEVERE_HYPOXEMIA = 88 %`)。
@@ -317,6 +323,7 @@ clinosim/modules/observation/
   order_routing.py                   プロトコルの lab リスト要素が出すオーダー (Issue #2583)
   fluid_balance.py                   IV regimen + urine-output 閾値 (Issue #561)
   fluid_balance_model.py             1 日の水分出納記録の生理学的な連動 (Issue #3271)
+  iv_intake.py                       その日の IV 投与記録から導く 1 日の IV 摂取量 (Issue #4888)
   oxygenation.py                     SpO₂ escalation trigger (Issue #561)
   pre_analytical.py                  specimen error rate (Issue #561)
   hemolysis_redraw.py                溶血フラグ + 再採血の規則 (Issue #3452)
@@ -336,6 +343,7 @@ clinosim/modules/observation/
     lab_constants.yaml               検査ごとの単位 / CV / 桁数 / 限界値 / 基準値 / パニック値 (Issue #2302)
     lab_panels.yaml                  panel → components
     fluid_balance.yaml               fluid_balance_model.py のパラメータ (腎 / ループ利尿 / 摂取 / feedback)
+    iv_intake.yaml                   量を書いていない IV 用量の量、iv_intake.py が読む (Issue #4888)
     hemolysis_redraw.yaml            溶血フラグ・再採血する検査項目・再採血までの遅れ (hemolysis_redraw.py)
     medication_effect_washout.yaml   中止後も薬が検査値に作用する日数 (Issue #4178)
     medication_effect_onset.yaml     コース開始から検査値への作用が全量になるまでの日数 (Issue #4274)

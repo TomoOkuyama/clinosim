@@ -16,6 +16,7 @@
 | `clinical_findings.yaml` | バイタル値を「発熱」「頻脈」「SpO2 低下」などの所見とみなすカットオフ。 |
 | `nursing_scores.yaml` | NEWS2、GCS、Braden、Morse、Barthel Index の採点表。 |
 | `fluid_balance.yaml` | 1 日の水分出納モデル。 |
+| `iv_intake.yaml` | 量を書いていない IV 用量が 1 日の IV 摂取量に加える量。 |
 | `hemolysis_redraw.yaml` | 溶血検体のときの再採血。 |
 | `microbiology.yaml` | 検体、菌、感受性、疾患ごとの培養の挙動。 |
 | `anticoagulation_indications.yaml` | INR 目標範囲を選ぶ抗凝固療法の適応。 |
