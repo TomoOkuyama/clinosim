@@ -46,6 +46,7 @@ from clinosim.countries import country_code, has_authored_narrative
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import chronic_followup_interval_months, load_chronic_followup
 from clinosim.locale.loader import narrative_label as _label
+from clinosim.locale.localized import language_slot
 from clinosim.modules._shared import drug_spec_in_age_band
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.clinical_course.complication_labels import complication_label
@@ -1456,6 +1457,12 @@ def build_outpatient_plan(generator: TemplateNarrativeGenerator, ctx: NarrativeC
     if soap is not None:
         text = _pick_localized(soap, "plan", lang, ctx)
         if text:
+            # Issue #4875: the drug classes the plan states as continued are
+            # those the patient has an active prescription of.
+            continued = _plan_continued_line(soap, ctx)
+            if continued:
+                text = f"{continued}{text}"
+                facts.append("ctx.home_medications_at_admission.plan_continue")
             text = "\n".join([text, *reason_plan])
             facts.append(f"encounter_protocol.narrative.outpatient_soap_template.plan_{lang}")
             # Issue #1180: the YAML `plan_<lang>` is a per-condition
@@ -1540,6 +1547,35 @@ def build_outpatient_plan(generator: TemplateNarrativeGenerator, ctx: NarrativeC
         return "\n".join(lines), facts
 
     return fallback, facts
+
+
+def _plan_continued_line(soap: Any, ctx: NarrativeContext) -> str:
+    """ "<drug class>継続。" for the ``plan_medications`` of a chronic plan
+    template whose class the patient has an active prescription of at the visit
+    (the medications at its start or the prescription it issues); empty when
+    none is (Issue #4875). The class is found by catalog drug class, catalog
+    drug or the name hints of ``chronic-med-class-hints.yaml``."""
+    entries = _o(soap, "plan_medications", None) or []
+    if not entries:
+        return ""
+    lang = ctx.target_lang
+    active = [*home_medications_at_admission(ctx)[0], *(getattr(ctx, "discharge_medications", None) or [])]
+    names = [str(_render_home_med_name(m, lang=lang) or "") for m in active]
+    labels: list[str] = []
+    for entry in entries:
+        hints = _chronic_med_class_hints(_o(entry, "hint_class", "") or "", lang)
+        classes = tuple(_o(entry, "drug_classes", None) or ())
+        drugs = tuple(_o(entry, "drugs", None) or ())
+        taken = any(
+            (hints and any(h in n for h in hints)) or medication_matches(m, drugs=drugs, classes=classes)
+            for m, n in zip(active, names, strict=True)
+        )
+        label = language_slot(_o(entry, "label", None), lang)
+        if taken and label:
+            labels.append(str(label))
+    if not labels:
+        return ""
+    return t("prescription.plan_continue", lang, list=t("list_sep.serial", lang).join(labels)) + "\n"
 
 
 def _compose_statin_titration_line(ctx: NarrativeContext) -> str:

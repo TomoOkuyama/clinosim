@@ -268,6 +268,7 @@ disease_specific:
     medications:
       en: "Complete the full prescribed antibiotic course even if you feel better."
       ja: "症状が改善しても処方された抗菌薬を最後まで内服してください。"
+      applies_when: {discharge_drugs: [antibiotic]}
     warning_signs:
       # Fills the `emergency` slot alone (Issue #3554), so it carries the
       # protocol's fever and dyspnea precautions too, with its one fever threshold.
@@ -301,8 +302,9 @@ disease_specific:
     # ("sodium <6 g/day" is a salt amount, not sodium; JCS/JHFS 2025 §11
     # 2.4.3 sets no numeric salt target).
     medications:
-      en: "Take diuretics and heart failure medications daily; do not skip doses. Monitor for dizziness."
-      ja: "利尿薬・心不全治療薬は毎日欠かさず内服してください。めまい・ふらつきに注意。"
+      en: "Take {drugs} daily; do not skip doses. Monitor for dizziness."
+      ja: "{drugs}は毎日欠かさず内服してください。めまい・ふらつきに注意。"
+      applies_when: {discharge_drugs: [diuretic, acei_arb, beta_blocker]}
     warning_signs:
       en: "Return to ER for worsening dyspnea, orthopnea, leg edema, palpitations, or fatigue."
       ja: "呼吸困難増悪、起坐呼吸、下肢浮腫、動悸、易疲労時は循環器科へ連絡・受診してください。"
@@ -336,9 +338,15 @@ disease_specific:
       ja: "1-2 週後に循環器科外来受診。4-6 週後に脂質パネル・心エコー再検を予定します。"
 
   atrial_fibrillation_rvr:
-    medications:
-      en: "Take anticoagulant (DOAC or warfarin) daily without missing doses. Rate control meds as prescribed."
-      ja: "抗凝固薬 (DOAC またはワルファリン) を毎日欠かさず内服してください。心拍数コントロール薬も指示通り継続。"
+    # Issue #4875: a drug class is named only for a class on the discharge prescription.
+    anticoagulant_daily:
+      en: "Take {drugs} daily without missing doses."
+      ja: "{drugs}を毎日欠かさず内服してください。"
+      applies_when: {discharge_drugs: [anticoagulant]}
+    rate_control_continue:
+      en: "Take {drugs} as prescribed to control the heart rate."
+      ja: "心拍数を調節する{drugs}を指示通り内服してください。"
+      applies_when: {discharge_drugs: [beta_blocker, ccb.non_dhp, digoxin]}
     daily_care:
       en: "Check pulse daily; log rate and rhythm. Avoid excessive alcohol and caffeine."
       ja: "毎日脈拍を確認して記録してください。過度の飲酒・カフェインは避けてください。"
@@ -351,11 +359,16 @@ disease_specific:
 
   copd_exacerbation:
     daily_care:
-      en: "Practice pursed-lip breathing during exertion. Use your inhaler with the correct technique."
-      ja: "労作時は口すぼめ呼吸を実施してください。吸入器は正しい手技で使用してください。"
-    medications:
-      en: "Continue LABA/LAMA (with or without ICS) inhaler as prescribed. Complete steroid taper as instructed."
-      ja: "LABA/LAMA (± ICS) 吸入を指示通り継続。ステロイド漸減は指示通り最後まで実施してください。"
+      en: "Practice pursed-lip breathing during exertion."
+      ja: "労作時は口すぼめ呼吸を実施してください。"
+    inhaler_continue:
+      en: "Use {drugs} as prescribed, with the correct inhaler technique."
+      ja: "{drugs}は正しい手技で、指示通り吸入してください。"
+      applies_when: {discharge_drugs: [tiotropium, fluticasone_salmeterol, budesonide, fluticasone_propionate]}
+    steroid_taper:
+      en: "Complete the steroid course ({drugs}) as instructed."
+      ja: "ステロイド ({drugs}) は指示通り最後まで内服してください。"
+      applies_when: {discharge_drugs: [corticosteroid]}
     warning_signs:
       en: "Return to ER for increased dyspnea, sputum volume/purulence increase, fever, or SpO2 <90%."
       ja: "呼吸困難増悪、痰量・膿性度増加、発熱、SpO2 90% 未満時は救急受診してください。"
@@ -391,6 +404,7 @@ disease_specific:
     reliever:
       en: "Use the short-acting reliever (SABA) when symptoms occur, up to every 4 hours."
       ja: "症状が出たときは短時間作用型β2刺激薬 (SABA) を 4 時間おきまで使用できます。"
+      applies_when: {discharge_drugs: [bronchodilator.saba]}
     warning_signs:
       en: "Return to ER for peak flow <50% personal best, SABA needed >q4h, difficulty speaking, or blue lips."
       ja: "ピークフロー個人ベスト値の 50% 未満、SABA を 4 時間より頻回使用、会話困難、チアノーゼ時は救急受診。"
@@ -416,9 +430,10 @@ disease_specific:
     daily_care:
       en: "Check blood glucose 4-6 times daily; check urine or blood ketones if BG >250 mg/dL."
       ja: "血糖を 1 日 4-6 回測定。血糖 250 mg/dL 超過時は尿ケトンまたは血中ケトンを測定してください。"
-    medications:
-      en: "Take insulin exactly as prescribed. Never skip doses even when sick; adjust per sick-day rules provided."
-      ja: "インスリンは処方通りに投与。体調不良時も欠かさず、指示された sick day rule に従って調整してください。"
+    insulin_sick_day:
+      en: "Take {drugs} exactly as prescribed. Never skip doses even when sick; adjust per sick-day rules provided."
+      ja: "{drugs}は処方通りに投与。体調不良時も欠かさず、指示された sick day rule に従って調整してください。"
+      applies_when: {discharge_drugs: [insulin]}
     warning_signs:
       en: "Return to ER for BG >300 mg/dL with ketones, persistent vomiting, deep breathing, or altered mental status."
       ja: "血糖 300 mg/dL 超過かつケトン陽性、頻回嘔吐、深く速い呼吸、意識レベル低下時は救急受診してください。"
@@ -459,6 +474,7 @@ disease_specific:
     medications:
       en: "Complete the full antibiotic course even if symptoms resolve."
       ja: "症状消失後も処方された抗菌薬は最後まで内服してください。"
+      applies_when: {discharge_drugs: [antibiotic]}
     warning_signs:
       en: "Return to ER for fever >38C with flank pain (pyelonephritis suspicion), hematuria, or symptom recurrence."
       ja: "発熱 38℃ 以上・側腹部痛 (腎盂腎炎疑い)、血尿、症状再燃時は救急受診してください。"
@@ -471,8 +487,9 @@ disease_specific:
       en: "Elevate affected limb when resting. Mark the erythema border daily to track progression."
       ja: "患肢を安静時は挙上してください。発赤の境界を毎日マーキングし進行を確認してください。"
     medications:
-      en: "Complete the full antibiotic course. Take pain relievers as needed."
-      ja: "抗菌薬は最後まで内服してください。疼痛時は指示された鎮痛薬を使用可。"
+      en: "Complete the full antibiotic course."
+      ja: "抗菌薬は最後まで内服してください。"
+      applies_when: {discharge_drugs: [antibiotic]}
     warning_signs:
       en: "Return to ER if erythema expands past marked border, fever recurs, purulent drainage, or streaking appears."
       ja: "発赤境界を超える拡大、発熱再燃、膿性排液、線状の紅斑出現時は救急受診してください。"
@@ -488,9 +505,10 @@ disease_specific:
       en: "Take {drugs} every day; do not stop without your doctor's approval."
       ja: "{drugs}は毎日内服し、医師の指示なく中止しないでください。"
       applies_when: {discharge_drugs: [antiplatelet, anticoagulant]}
-    medications:
-      en: "Do not stop antiplatelet or anticoagulant without physician approval. Statin as prescribed."
-      ja: "抗血小板薬・抗凝固薬は医師の指示なく中止しないでください。スタチンも指示通り継続。"
+    statin_continue:
+      en: "Take {drugs} as prescribed."
+      ja: "{drugs}は指示通り内服してください。"
+      applies_when: {discharge_drugs: [statin]}
     warning_signs:
       en: "Call ambulance immediately for sudden weakness, speech difficulty, facial droop, or vision changes (FAST)."
       ja: "突然の脱力・呂律不良・顔面麻痺・視野障害出現時は直ちに救急要請 (FAST 徴候)。"
@@ -596,9 +614,14 @@ disease_specific:
     diet:
       en: "Sodium restriction <5 g/day; adequate protein 1.0-1.2 g/kg/day. Avoid alcohol strictly."
       ja: "塩分 5 g/日 未満・蛋白 1.0-1.2 g/kg/日 を目安に管理してください。完全禁酒を厳守。"
-    medications:
-      en: "Continue diuretics and lactulose. Beta-blocker for varices as prescribed."
-      ja: "利尿薬・ラクツロースを継続。静脈瘤に対するβ遮断薬は指示通り内服してください。"
+    diuretic_lactulose_continue:
+      en: "Continue {drugs}."
+      ja: "{drugs}を継続してください。"
+      applies_when: {discharge_drugs: [diuretic, lactulose]}
+    beta_blocker_continue:
+      en: "Take {drugs} as prescribed."
+      ja: "{drugs}は指示通り内服してください。"
+      applies_when: {discharge_drugs: [beta_blocker]}
     warning_signs:
       en: "Return to ER for hematemesis, melena, confusion (encephalopathy), fever, or abdominal distension."
       ja: "吐血、黒色便、意識障害 (肝性脳症)、発熱、腹部膨満増悪時は救急受診してください。"
@@ -610,6 +633,7 @@ disease_specific:
     medications:
       en: "Anticoagulation (DOAC or warfarin) for minimum 3 months without missing doses."
       ja: "抗凝固薬 (DOAC またはワルファリン) を最低 3 か月間欠かさず内服してください。"
+      applies_when: {discharge_drugs: [anticoagulant]}
     daily_care:
       en: "Compression stockings if prescribed. Ambulate regularly; avoid prolonged immobility."
       ja: "弾性ストッキング処方時は着用。定期的に歩行し、長時間の同一姿勢は避けてください。"
@@ -624,6 +648,7 @@ disease_specific:
     medications:
       en: "Anticoagulation for minimum 3 months. INR check weekly if on warfarin."
       ja: "抗凝固薬を最低 3 か月間内服。ワルファリン内服中は週 1 回 INR 採血。"
+      applies_when: {discharge_drugs: [anticoagulant]}
     daily_care:
       en: "Elevate affected leg when resting. Wear compression stocking if prescribed. Ambulate regularly."
       ja: "患肢を安静時は挙上。弾性ストッキング処方時は着用してください。定期的な歩行を継続。"

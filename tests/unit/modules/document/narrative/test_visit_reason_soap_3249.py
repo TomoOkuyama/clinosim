@@ -352,6 +352,7 @@ def test_a_chronic_visit_with_a_vaccine_keeps_its_problem_and_records_the_vaccin
         dx="I10",
         chronic=["I10", "E79"],
         immunizations=[imm],
+        medications=[{"drug_name": "Amlodipine", "drug_id": "amlodipine"}],
     )
     soap = _soap(record, "JP")
     assert "予防接種" in soap["A"] and "高血圧: BP" in soap["A"]

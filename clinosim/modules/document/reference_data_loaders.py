@@ -68,6 +68,27 @@ _LangText = dict[str, str]
 _LangPhrases = dict[str, list[str]]
 
 
+class _PlanMedication(BaseModel):
+    """A drug class a chronic plan may say is continued (Issue #4875): found
+    in the patient's medications by catalog drug classes, catalog drugs or a
+    ``chronic-med-class-hints.yaml`` key."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: _LangText
+    drug_classes: list[str] = Field(default_factory=list)
+    drugs: list[str] = Field(default_factory=list)
+    hint_class: str | None = None
+
+    @model_validator(mode="after")
+    def _has_a_matcher(self) -> _PlanMedication:
+        if not (self.drug_classes or self.drugs or self.hint_class):
+            raise ValueError("plan_medications entry needs drug_classes, drugs or hint_class")
+        if "ja" not in self.label:
+            raise ValueError("plan_medications label needs a ja text")
+        return self
+
+
 class _ChronicSoapTemplate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -80,6 +101,9 @@ class _ChronicSoapTemplate(BaseModel):
     objective: _LangText | None = None
     assessment: _LangText
     plan: _LangText
+    # The drug classes the plan may state as continued, each only when the
+    # patient has an active prescription of it (Issue #4875).
+    plan_medications: list[_PlanMedication] = Field(default_factory=list)
 
 
 class ChronicSoapTemplates(RootModel[dict[str, _ChronicSoapTemplate]]):

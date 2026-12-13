@@ -41,6 +41,8 @@
 #   around it. A seed asserts only what the record holds (Issue #3547): the record has no home
 #   blood-pressure or self-monitored glucose log, no symptom history and no exam findings for these
 #   visits, so no seed says "records brought", "no complaints", "no findings" or "well controlled".
+#   A plan never names a drug class as continued by itself: `plan_medications` lists the classes and the
+#   program writes "<class>継続。" only for a class the patient has an active prescription of (Issue #4875).
 #   A section with nothing the record backs is left out (Issue #3021 likewise: no seed states a
 #   number the program composes itself).
 
@@ -50,47 +52,78 @@ metadata:
   source: clinosim
 
 # Each entry has `assessment` and `plan` (and for COPD `no_interval_event`); `ja` is the Japanese text.
+# `plan` never names a drug class. `plan_medications` lists the drug classes the plan may say are
+# continued: the program writes "<label>継続。" in front of `plan` for the classes in which the patient
+# has an active prescription at the visit, and nothing for the others (Issue #4875). A class is
+# found by `drug_classes` (catalog classes, clinosim/codes/data/drugs.yaml), `drugs` (catalog drug
+# ids) or `hint_class` (a key of chronic-med-class-hints.yaml, matched on the displayed drug name).
 # ── I10: Essential hypertension ───────────────────────────────────
 I10:
   assessment:
     ja: "本態性高血圧のフォローアップ。"
   plan:
-    ja: "降圧薬継続、家庭血圧測定を指導。減塩・適度な運動・体重管理を再指導。"
+    ja: "家庭血圧測定を指導。減塩・適度な運動・体重管理を再指導。"
+  plan_medications:
+    - label: {ja: "降圧薬", en: "antihypertensive"}
+      drug_classes: [antihypertensive]
+      hint_class: hypertension
 
 # ── E11: Type 2 diabetes mellitus ─────────────────────────────────
 E11:
   assessment:
     ja: "2 型糖尿病のフォローアップ (HbA1c 目標 7.0% 未満)。合併症 (網膜症・腎症・神経障害) のスクリーニングを継続。"
   plan:
-    ja: "経口血糖降下薬継続。食事・運動療法を再指導。眼科受診と腎機能検査は年 1 回。"
+    ja: "食事・運動療法を再指導。眼科受診と腎機能検査は年 1 回。"
+  plan_medications:
+    - label: {ja: "血糖降下薬", en: "glucose-lowering drug"}
+      drug_classes: [antidiabetic, biguanide]
+      hint_class: diabetes
 
 # ── E78: Dyslipidemia ─────────────────────────────────────────────
 E78:
   assessment:
     ja: "脂質異常症のフォローアップ (LDL 目標は心血管リスク層別による)。"
   plan:
-    ja: "スタチン継続。食事療法 (飽和脂肪酸・糖質制限) と運動療法を再指導。次回外来時に AST・ALT・CK・脂質パネルを採血。"
+    ja: "食事療法 (飽和脂肪酸・糖質制限) と運動療法を再指導。次回外来時に AST・ALT・CK・脂質パネルを採血。"
+  plan_medications:
+    - label: {ja: "スタチン", en: "statin"}
+      drug_classes: [statin]
 
 # ── N18: Chronic kidney disease ───────────────────────────────────
 N18:
   assessment:
     ja: "慢性腎臓病のフォローアップ。腎機能の推移と合併症 (貧血・電解質異常・二次性副甲状腺機能亢進症) を継続観察。"
   plan:
-    ja: "RAS 阻害薬継続、腎機能に応じて用量調整。蛋白制限 (0.6-0.8 g/kg/日)・塩分制限 (6 g/日未満) を再指導。次回外来時に Cr・eGFR・尿蛋白・電解質を採血。"
+    ja: "蛋白制限 (0.6-0.8 g/kg/日)・塩分制限 (6 g/日未満) を再指導。次回外来時に Cr・eGFR・尿蛋白・電解質を採血。"
+  plan_medications:
+    - label: {ja: "RAS 阻害薬", en: "RAS inhibitor"}
+      drug_classes: [acei_arb]
 
 # ── I50 / I11.0: Chronic heart failure ────────────────────────────
 I50:
   assessment:
     ja: "慢性心不全のフォローアップ。"
   plan:
-    ja: "利尿薬・β遮断薬・RAS 阻害薬継続。塩分制限 (6 g/日未満)・水分制限・毎日の体重測定を再指導。"
+    ja: "塩分制限 (6 g/日未満)・水分制限・毎日の体重測定を再指導。"
+  plan_medications:
+    - label: {ja: "利尿薬", en: "diuretic"}
+      drug_classes: [diuretic]
+    - label: {ja: "β遮断薬", en: "beta blocker"}
+      drug_classes: [beta_blocker]
+    - label: {ja: "RAS 阻害薬", en: "RAS inhibitor"}
+      drug_classes: [acei_arb]
 
 # ── I25: Chronic ischemic heart disease ───────────────────────────
 I25:
   assessment:
     ja: "慢性虚血性心疾患のフォローアップ。"
   plan:
-    ja: "アスピリン・スタチン継続。過度な労作を避けるよう生活指導。次回外来時に脂質パネル・心電図を予定。"
+    ja: "過度な労作を避けるよう生活指導。次回外来時に脂質パネル・心電図を予定。"
+  plan_medications:
+    - label: {ja: "アスピリン", en: "aspirin"}
+      drugs: [aspirin]
+    - label: {ja: "スタチン", en: "statin"}
+      drug_classes: [statin]
 
 # ── J44: COPD ─────────────────────────────────────────────────────
 J44:
@@ -101,18 +134,28 @@ J44:
   assessment:
     ja: "COPD のフォローアップ。"
   plan:
-    ja: "現行治療を継続。増悪時 (喀痰の増加・膿性化、息切れの増悪) は早期受診するよう説明。インフルエンザ・肺炎球菌ワクチンを勧奨。スパイロメトリは年 1 回。"
+    ja: "増悪時 (喀痰の増加・膿性化、息切れの増悪) は早期受診するよう説明。インフルエンザ・肺炎球菌ワクチンを勧奨。スパイロメトリは年 1 回。"
+  plan_medications:
+    - label: {ja: "吸入薬", en: "inhaled maintenance drug"}
+      drug_classes: [anticholinergic.inhaled]
+      hint_class: copd
 
 # ── J45: Asthma ───────────────────────────────────────────────────
 J45:
   assessment:
     ja: "気管支喘息のフォローアップ。"
   plan:
-    ja: "長期管理薬を継続。アレルゲン回避の生活指導。"
+    ja: "アレルゲン回避の生活指導。"
+  plan_medications:
+    - label: {ja: "長期管理薬", en: "controller medication"}
+      hint_class: asthma
 
 # ── K21: GERD / functional GI disorders ───────────────────────────
 K21:
   assessment:
     ja: "GERD のフォローアップ。"
   plan:
-    ja: "PPI 継続、症状増悪時は用量調整。生活指導 (少量頻回の食事、就寝 2 時間前までに食事を終える、頭部挙上)。"
+    ja: "生活指導 (少量頻回の食事、就寝 2 時間前までに食事を終える、頭部挙上)。"
+  plan_medications:
+    - label: {ja: "PPI", en: "PPI"}
+      drug_classes: [ppi]

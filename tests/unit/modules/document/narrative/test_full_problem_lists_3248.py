@@ -160,6 +160,8 @@ def test_chronic_soap_templates_have_no_line_break_inside_text() -> None:
         if code == "metadata":
             continue
         for section_name, by_lang in entry.items():
+            if section_name == "plan_medications":  # drug-class labels, not sentences (Issue #4875)
+                continue
             for lang, text in by_lang.items():
                 assert "\n" not in str(text).strip(), (code, section_name, lang, text)
 

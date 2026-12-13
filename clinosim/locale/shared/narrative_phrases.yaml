@@ -877,6 +877,11 @@ prescription:
   medication_continue:
     ja: "{med} 継続"
     en: "{med} continue"
+  # Issue #4875: a chronic follow-up plan names a drug class as continued only
+  # for a class the patient has an active prescription of.
+  plan_continue:
+    ja: "{list}継続。"
+    en: "Continue {list}."
   medication_inhalation_continue:
     ja: "{med} 吸入継続"
     en: "{med} inhalation continue"

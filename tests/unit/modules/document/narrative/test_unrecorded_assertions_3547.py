@@ -37,6 +37,8 @@ def test_seeds_assert_no_unrecorded_history_or_finding() -> None:
         for section, by_lang in entry.items():
             if section == "no_interval_event":  # backed by the encounter list
                 continue
+            if section == "plan_medications":  # backed by the prescription (Issue #4875)
+                continue
             for text in by_lang.values():
                 assert not _ASSERTIONS.search(text), (code, section, text)
 
