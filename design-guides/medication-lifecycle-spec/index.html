@@ -3619,6 +3619,16 @@
 <td><code>modules/order/source_control_course.py</code> (<code>apply_source_control_courses</code>, <code>cap_step_down_course</code>, <code>escalation_course_days</code>, <code>source_control_days_left</code>). Called from <code>simulator/daily_loop.py::_apply_source_control_courses</code> and <code>_step_down_antibiotics</code>, <code>simulator/inpatient.py::_finalize_discharge</code>, <code>simulator/discharge_rx.py::_add_protocol_discharge_oral</code></td>
 <td><code>tests/unit/modules/order/test_source_control_course_4718.py</code></td>
 </tr>
+<tr>
+<td>No rolling 24 hours of a stay holds more than the label's daily maximum of a drug, counted over every order, route and product that contains it (Issue #4907): acetaminophen 4000 mg a day, plain, with codeine or with oxycodone (<code>reference_data/label_daily_maximum.yaml</code>; openFDA acetaminophen injection label: "1000 mg every 6 hours ... to a maximum of 4000 mg per day", the maximum counting all routes and all acetaminophen-containing products; Japan: アセリオ静注液1000mg 「1日総量として4000mgを限度とする」). The administration time of a scheduled dose is its slot plus a few minutes of offset, so slots a day apart can fall within 24 hours of each other and a scheduled order beside an as-needed order can add up past the label. When the stay's record is assembled, the given doses of the ingredient are walked in time order: a dose that would take a window over the maximum is given when the earliest dose of the window has left it (at most <code>max_delay_minutes</code> later and not after the discharge), else it is held with the reason "Label daily maximum dose reached". Draws nothing.</td>
+<td><code>modules/drug_safety/daily_maximum.py::limit_to_daily_maximum</code>, called by <code>simulator/inpatient.py</code>; data <code>modules/drug_safety/reference_data/label_daily_maximum.yaml</code></td>
+<td><code>tests/unit/drug_safety/test_label_daily_maximum_4907.py</code></td>
+</tr>
+<tr>
+<td>An order written as a count of tablets or capsules ("1 tablet PO daily") carries that count as its dose quantity, with the UCUM annotation unit <code>{tablet}</code> or <code>{capsule}</code>, so that its administrations and request state an amount (Issue #4908).</td>
+<td><code>modules/order/dose_text.py</code> (<code>StrengthVariant.ORDER_AMOUNT</code>), <code>modules/order/engine.py::parse_dose_string</code>; <code>codes/data/ucum-aliases.yaml</code></td>
+<td><code>tests/unit/order/test_count_dose_quantity_4908.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>

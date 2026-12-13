@@ -3619,6 +3619,16 @@
 <td><code>modules/order/source_control_course.py</code> (<code>apply_source_control_courses</code>, <code>cap_step_down_course</code>, <code>escalation_course_days</code>, <code>source_control_days_left</code>)。呼び出しは <code>simulator/daily_loop.py::_apply_source_control_courses</code> と <code>_step_down_antibiotics</code>、<code>simulator/inpatient.py::_finalize_discharge</code>、<code>simulator/discharge_rx.py::_add_protocol_discharge_oral</code></td>
 <td><code>tests/unit/modules/order/test_source_control_course_4718.py</code></td>
 </tr>
+<tr>
+<td>入院中のどの連続 24 時間も、その薬を含む全てのオーダー・経路・製品を合わせて、添付文書の 1 日最大用量を超えない (Issue #4907): アセトアミノフェンは 1 日 4000 mg(単剤、コデイン配合、オキシコドン配合。<code>reference_data/label_daily_maximum.yaml</code>。openFDA のアセトアミノフェン注射剤ラベル:「1000 mg every 6 hours ... to a maximum of 4000 mg per day」、最大量は全ての経路とアセトアミノフェンを含む全製品を合わせる。日本: アセリオ静注液1000mg「1日総量として4000mgを限度とする」)。定時投与の投与時刻は枠の時刻に数分のずれを足したものなので、1 日離れた枠が 24 時間以内に入ることがあり、定時オーダーと頓用オーダーを合わせると添付文書を超えることがある。入院の記録をまとめるとき、その成分の投与を時刻順に見て、窓が最大量を超える投与は、窓の最も早い投与が窓から出た時刻に行う(遅れは <code>max_delay_minutes</code> 以内、退院後にはしない)。それ以上待つ場合は「添付文書の1日最大用量に達するため」の理由で保留にする。乱数は使わない。</td>
+<td><code>modules/drug_safety/daily_maximum.py::limit_to_daily_maximum</code>(<code>simulator/inpatient.py</code> から呼ぶ)。データ <code>modules/drug_safety/reference_data/label_daily_maximum.yaml</code></td>
+<td><code>tests/unit/drug_safety/test_label_daily_maximum_4907.py</code></td>
+</tr>
+<tr>
+<td>錠数・カプセル数で書いたオーダー(「1 tablet PO daily」)は、その数を用量とし、単位は UCUM の注釈単位 <code>{tablet}</code> / <code>{capsule}</code> とするので、投与記録と処方指示に量が書かれる (Issue #4908)。</td>
+<td><code>modules/order/dose_text.py</code>(<code>StrengthVariant.ORDER_AMOUNT</code>)、<code>modules/order/engine.py::parse_dose_string</code>。<code>codes/data/ucum-aliases.yaml</code></td>
+<td><code>tests/unit/order/test_count_dose_quantity_4908.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>
