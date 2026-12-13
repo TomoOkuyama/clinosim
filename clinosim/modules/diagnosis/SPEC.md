@@ -220,6 +220,17 @@ def get_current_diagnosis_code(differential: DifferentialDiagnosis,
     return stage["code"], stage["name"]
 ```
 
+### A specific visit diagnosis beside a general problem-list entry (Issue #4891)
+
+A visit diagnosis and a problem-list entry of the same 3-character family are compared by one rule (`output/fhir_r4/conditions/primary_ref.py`: `is_general_code`, `_matching_chronic_index`, `specific_problem_code`). A code is *general* when it is the bare category (`N18`) or the unspecified `.9` form (`F32.9`).
+
+| Visit code | Problem list holds | Result |
+|---|---|---|
+| general (`I50.9`, `N18`) | same code or any code of the family | the visit is about that problem-list Condition; the stay's references point at it, and when the entry is more specific (`N18.6`, `F32.2`) the visit's reason names that code (Issue #4879) |
+| specific (`J44.1`, `F32.2`, `E11.10`, `N18.3`) | a general entry (`J44`, `F32`, `E11`, `N18`) | the visit keeps its own Condition with the visit's code; `Encounter.diagnosis` (discharge diagnosis), `reasonReference` and the references of procedures, orders and notes point at it, and no extra admitting Condition is made |
+
+The problem-list entry stays beside it. The reference data `reference_data/visit_diagnosis_refinement.yaml` decides what kind of Condition the specific visit code is: an *episode* (the default: a COPD exacerbation `J44.1`, a severe depressive episode `F32.2`, ketoacidosis `E11.10`; it is resolved when the stay ends) or a *refinement* of the ongoing disease (a CKD stage `N18.x`, a chronic diabetic complication `E11.2` to `E11.5`, heart failure type `I50`, chronic ischaemic heart disease `I25`, atrial fibrillation type `I48`; it stays active after the stay). Add a code prefix to `refines_problem` only for a lasting state of the disease. A Condition keeps one code, so the problem-list entry is not re-coded (the same reason as the end-stage kidney problem, Issue #4648). Guard: `tests/unit/output/test_specific_visit_diagnosis_4891.py`.
+
 ### Diagnostic "drift" implementation
 
 ```python

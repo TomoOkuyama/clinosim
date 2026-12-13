@@ -1,0 +1,29 @@
+# What it is: For a visit diagnosed with a code more specific than a general entry of the same disease family on the patient's problem list (for example a COPD exacerbation, J44.1, beside the problem-list entry COPD, J44), this says whether the specific code is a new episode of the disease or the same ongoing disease stated more precisely.
+# Affects: The record of the visit. The specific code is always its own diagnosis entry linked to the stay. An episode is closed (resolved) when the stay ends; a more precise statement of an ongoing disease stays active after the stay.
+# Read by: clinosim/modules/diagnosis/visit_diagnosis_refinement.py (visit_code_refines_problem), used by the Condition builder of the FHIR output.
+# How to edit: Edit as text. Each entry is an ICD-10 code prefix (a 3-character category such as N18, or a longer prefix such as E11.4). A visit code that starts with a listed prefix is a refinement; every other specific code is an episode. Keep the list short: add a prefix only when the specific code describes a lasting state of the disease and not an acute event.
+# Units: n/a (diagnosis-code prefixes only).
+# Source: ICD-10-CM code titles read at https://clinicaltables.nlm.nih.gov/api/icd10cm/v3 on 2026-12-13 (J44.1 "Chronic obstructive pulmonary disease with (acute) exacerbation"; F32.2 "Major depressive disorder, single episode, severe without psychotic features"; E11.10 "Type 2 diabetes mellitus with ketoacidosis without coma"; E11.42 "Type 2 diabetes mellitus with diabetic polyneuropathy"; N18.31 "Chronic kidney disease, stage 3a"). The episode versus refinement split is a clinosim modelling decision.
+# Terms: Episode = an acute event or a time-limited period of the disease. Refinement = the same ongoing disease stated at a finer level (a stage, a type, a chronic complication). Problem list = the patient's list of long-term conditions. General docs: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: visit_diagnosis_refinement
+  source: clinosim
+
+# Prefixes of the visit codes that state an ongoing disease more precisely. A specific code of a
+# disease family on the problem list that matches none of these is an episode (resolved at discharge).
+# Examples of episodes, deliberately absent: J44.1 (COPD exacerbation), F32.2 and F33.2 (severe
+# depressive episode), E11.00 and E11.10 (hyperosmolarity and ketoacidosis), E11.65 (hyperglycaemia).
+refines_problem:
+  # Stage of chronic kidney disease: a stage is a lasting state of the same disease.
+  - N18
+  # Chronic complications of type 2 diabetes: kidney (E11.2), eye (E11.3), nerve (E11.4), circulation (E11.5).
+  - E11.2
+  - E11.3
+  - E11.4
+  - E11.5
+  # Chronic heart failure by type, chronic ischaemic heart disease, and the type of atrial fibrillation.
+  - I50
+  - I25
+  - I48

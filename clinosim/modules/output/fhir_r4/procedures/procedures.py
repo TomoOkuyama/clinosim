@@ -378,15 +378,15 @@ def _build_procedure(
     _indication = str(proc.get("indication_code", "") or "")
     if _indication:
         from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
-            _matching_chronic_index,
             chronic_condition_ids,
+            indication_chronic_index,
         )
 
         _chronic_codes = [
             str(c if isinstance(c, str) else (get_attr_or_key(c, "code", "")))
             for c in ((record or {}).get("patient") or {}).get("chronic_conditions", []) or []
         ]
-        _idx = _matching_chronic_index(_indication, _chronic_codes)
+        _idx = indication_chronic_index(_indication, _chronic_codes)
         if _idx is not None:
             resource["reasonReference"] = [
                 {"reference": f"Condition/{chronic_condition_ids(patient_id, _chronic_codes)[_idx]}"}

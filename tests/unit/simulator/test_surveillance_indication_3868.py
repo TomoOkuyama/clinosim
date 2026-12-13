@@ -119,6 +119,16 @@ def test_fhir_reason_prefers_the_indication_over_the_visits_diagnosis(country: s
     assert res["reasonReference"] == [{"reference": f"Condition/{chronic_condition_id('POP-T-3868', 'C18')}"}]
 
 
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_fhir_reason_of_a_more_specific_indication_points_at_the_problem_4891(country: str) -> None:
+    """Issue #4891: C18.7 surveillance beside the problem C18 still points at the C18 problem Condition."""
+    from clinosim.modules.output.fhir_r4.conditions.primary_ref import chronic_condition_id
+    from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
+
+    res = _build_procedure(_proc("C18.7"), "POP-T-3868", 0, country, record=_record(["I10", "C18"]))
+    assert res["reasonReference"] == [{"reference": f"Condition/{chronic_condition_id('POP-T-3868', 'C18')}"}]
+
+
 def test_fhir_reason_without_an_indication_is_the_visits_diagnosis() -> None:
     from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
 

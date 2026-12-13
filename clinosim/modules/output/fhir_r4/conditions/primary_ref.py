@@ -197,17 +197,27 @@ def encounter_secondary_condition_id(patient_id: str, encounter_id: str, idx: in
     return _resolve_condition_id(encounter_secondary_condition_key(patient_id, encounter_id, idx))
 
 
+def is_general_code(code: str) -> bool:
+    """True for a general diagnosis code: the bare category (``N18``) or an unspecified ``.9`` form (``F32.9``).
+
+    The one definition both directions of the visit/problem-list rule read (Issues #4879, #4891).
+    """
+    return bool(code) and (code == _icd_base(code) or code.endswith(".9"))
+
+
 def specific_problem_code(visit_dx_code: str, chronic_condition_codes: list[str] | None) -> str:
     """The problem-list code a generic visit diagnosis stands for, else ``visit_dx_code`` itself (Issue #4879).
 
     A visit that names its disease by the generic family code (the bare category ``N18`` or an
     unspecified ``.9`` form such as ``F32.9``) while the problem list holds a more specific code of
     the same family (N18.6 end stage renal disease, F32.2) is about that problem; it is not a new,
-    less specific diagnosis. A visit code that is itself specific (J44.1 beside J44) is a refinement
-    of the problem list and stays as it is.
+    less specific diagnosis. A visit code that is itself specific (J44.1 beside J44) is a Condition
+    of its own (Issue #4891, ``_matching_chronic_index``) and stays as it is. The two rules are the
+    two directions of one: the general code of a pair is the problem-list entry, the specific code
+    is the Condition that says more.
     """
     base = _icd_base(visit_dx_code)
-    if not base or not (visit_dx_code == base or visit_dx_code.endswith(".9")):
+    if not base or not is_general_code(visit_dx_code):
         return visit_dx_code
     for code in chronic_condition_codes or []:
         if code and code != visit_dx_code and _icd_base(code) == base and code != base and not code.endswith(".9"):
@@ -240,14 +250,15 @@ def needs_admission_diagnosis_condition(
 
     ``_build_conditions`` suppresses the encounter-primary Condition when the
     primary matches a chronic entry (``_matching_chronic_index``: identical code,
-    or the chronic is the bare category) — the
+    or a general visit code) — the
     chronic Condition then carries the encounter diagnosis. In that case the
     codes actually present in ``Encounter.diagnosis[]`` are the chronic codes
     only, NOT ``primary_dx_code``. Example: COPD-exacerbation admission emits
-    ``admit_dx=J44.1``, ``primary_dx=J44.1``, chronic=[``J44``] — the
-    encounter-primary is suppressed, chronic J44 is what appears in
-    ``diagnosis[]``, and ``reasonCode=J44.1`` has NO matching Condition without
-    this helper firing. So the check compares ``admit_dx`` against the set of
+    ``admit_dx=J44.1``, ``primary_dx=J44.1``, chronic=[``J44``] keeps the
+    encounter-primary J44.1 Condition since Issue #4891 (a specific visit code
+    is not merged), so no admission Condition is needed; a general primary
+    (``I50.9`` beside ``I50``) is merged and the chronic code is what appears in
+    ``diagnosis[]``. So the check compares ``admit_dx`` against the set of
     codes actually emitted, not against ``primary_dx_code`` alone.
 
     Codes are compared exact-match — chronic Conditions emit their raw
@@ -287,13 +298,15 @@ def _matching_chronic_index(primary_dx_code: str, chronic_codes: list[str]) -> i
     """Index of the chronic code a primary diagnosis merges into, or None.
 
     A primary merges into a chronic problem-list entry when the codes are
-    identical, or when the two are the same disease at different granularity:
-    one of them is the bare 3-character category (chronic ``I50`` / primary
-    ``I50.9``, or primary ``I50`` / chronic ``I50.9``), or the primary is the
-    "unspecified" ``.9`` form of a category whose specific code the patient
-    already carries (primary ``I50.9`` / chronic ``I50.5``). Two distinct
-    specific codes of one category (chronic E11.9 / primary E11.65, or chronic
-    E11.9 / E11.311) are different diagnoses and never merge (Issue #3333).
+    identical, or when the primary is a general code (the bare 3-character
+    category or the unspecified ``.9`` form, ``is_general_code``) of a family the
+    patient already carries: primary ``I50.9`` / chronic ``I50`` or ``I50.5``,
+    primary ``I50`` / chronic ``I50.9``. A primary that is more specific than the
+    entry is a Condition of its own and never merges (Issue #4891): chronic
+    ``J44`` / primary ``J44.1``, ``F32`` / ``F32.2``, ``E11`` / ``E11.10``. So do
+    two distinct specific codes of one category (chronic E11.9 / primary E11.65,
+    Issue #3333). Whether that Condition is an episode or a refinement of the
+    problem is ``visit_diagnosis_refinement.yaml``.
     """
     # Issue #3873: a redundant E11.9 is not an emitted problem-list entry, so a
     # visit whose principal is E11.9 resolves to the patient's complication
@@ -307,9 +320,31 @@ def _matching_chronic_index(primary_dx_code: str, chronic_codes: list[str]) -> i
     for i, c_code in enumerate(chronic_codes):
         if c_code == primary_dx_code and i not in redundant:
             return i
-    primary_is_general = primary_dx_code == base or primary_dx_code.endswith(".9")
+    if not is_general_code(primary_dx_code):
+        return None
     for i, c_code in enumerate(chronic_codes):
-        if i not in redundant and _icd_base(c_code) == base and (c_code == base or primary_is_general):
+        if i not in redundant and _icd_base(c_code) == base:
+            return i
+    return None
+
+
+def indication_chronic_index(indication_code: str, chronic_codes: list[str]) -> int | None:
+    """Index of the problem-list entry a procedure's indication code is about, or None (Issue #4891).
+
+    A procedure done for the ongoing disease (C18.7 surveillance beside the problem C18) points at that
+    disease's problem-list Condition even when the indication is more specific than the entry: the match
+    is the visit rule (``_matching_chronic_index``), else the first entry of the same family. The visit
+    diagnosis rule itself is unchanged: a specific visit code is a Condition of its own.
+    """
+    idx = _matching_chronic_index(indication_code, chronic_codes)
+    if idx is not None:
+        return idx
+    base = _icd_base(indication_code)
+    if not base:
+        return None
+    redundant = redundant_uncomplicated_diabetes_indices(chronic_codes)
+    for i, c_code in enumerate(chronic_codes):
+        if i not in redundant and _icd_base(c_code) == base:
             return i
     return None
 

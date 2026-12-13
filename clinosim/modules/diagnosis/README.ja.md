@@ -153,6 +153,27 @@ seed offset 無し)。
   `LAB_DERIVED_AKI_DIAGNOSIS_CODE = "N17.9"`、source tag
   `lab_derived_aki_kdigo_stage3`。
 
+## 受診の詳細な診断と problem list の一般形 (Issue #4891)
+
+受診の診断と、同じ 3 文字カテゴリの problem list の項目は 1 つの規則で突き合わせる
+(`output/fhir_r4/conditions/primary_ref.py` の `is_general_code`・`_matching_chronic_index`・
+`specific_problem_code`)。コードは、3 文字カテゴリそのもの (`N18`) か、unspecified の
+`.9` (`F32.9`) のとき一般形。
+
+| 受診のコード | problem list | 結果 |
+|---|---|---|
+| 一般形 (`I50.9`, `N18`) | 同じコード、または同じ系統のコード | その problem list の Condition についての受診。入院・外来の参照はそれを指し、項目の方が詳細 (`N18.6`, `F32.2`) なら受診理由もそのコードを名乗る (Issue #4879) |
+| 詳細 (`J44.1`, `F32.2`, `E11.10`, `N18.3`) | 一般形の項目 (`J44`, `F32`, `E11`, `N18`) | 受診は受診自身のコードの Condition を持つ。`Encounter.diagnosis` (退院時診断)・`reasonReference`・処置・オーダ・記録の参照はそれを指し、入院時診断用の Condition は増えない |
+
+problem list の項目はそのまま残る。詳細な受診コードがどの種類の Condition かは
+`reference_data/visit_diagnosis_refinement.yaml` で決める。*エピソード* (既定。COPD 急性増悪
+`J44.1`、重症のうつ病エピソード `F32.2`、ケトアシドーシス `E11.10`。入院の終了で resolved) か、
+続いている病気の*絞り込み* (CKD の stage `N18.x`、糖尿病の慢性合併症 `E11.2`〜`E11.5`、心不全の型
+`I50`、慢性虚血性心疾患 `I25`、心房細動の型 `I48`。入院後も active のまま)。`refines_problem`
+には病気の持続する状態を表す接頭辞だけを足す。Condition のコードは 1 つなので problem list の
+項目は付け替えない (末期腎不全の problem と同じ理由、Issue #4648)。テスト:
+`tests/unit/output/test_specific_visit_diagnosis_4891.py`。
+
 ## ディレクトリ構造
 
 ```
@@ -162,11 +183,13 @@ clinosim/modules/diagnosis/
   nonspecific_codes.py           Issue #551 named ICD-10 fallback 定数
   _diagnosis_thresholds.py       working / confirmed cutoff + age prior + neutral LR fallback (Issue #637)
   lab_derived_dx.py              POST_ENCOUNTER enricher: Creatinine peak -> N17.9 working dx (Issue #1326)
+  visit_diagnosis_refinement.py  visit_code_refines_problem: 上記 YAML を読む (Issue #4891)
   sex_gating.py                  ICD-10 性別ゲート: is_sex_locked_for、pick_sex_compatible_dx_code、SexRestrictionRules (Issue #947)
   reference_data/
     builtin_differentials.yaml   built-in 差別ライブラリ
     icd10_sex_restrictions.yaml  片方の性別にロックされた ICD-10 code (sex_gating.py)
     organism_pneumonia_codes.yaml  肺炎の分離菌 (SNOMED 菌種) -> J13 / J14 / J15.x (Issue #3645)
+    visit_diagnosis_refinement.yaml  problem list の一般形の項目の横の詳細な受診コードが、エピソードか病気の絞り込みか (visit_diagnosis_refinement.py、Issue #4891)
     organism_sepsis_codes.yaml     敗血症の血液培養分離菌 -> A40.x / A41.x (分離菌なしは A41.9。黄色ブドウ球菌はセファゾリン感受性で A41.01 / A41.02) (Issue #3833)
   SPEC.md                        拡張設計参考 (runtime data ではない)
 ```

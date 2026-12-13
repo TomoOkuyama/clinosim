@@ -119,12 +119,13 @@ def test_needs_admission_condition_when_admit_in_chronic_list() -> None:
 
 
 def test_needs_admission_condition_when_chronic_suppresses_primary() -> None:
-    """Issue #912: COPD exacerbation admission — admit=J44.1, primary=J44.1,
-    chronic=[J44]. ``is_chronic_primary`` suppresses the encounter-primary
-    Condition (base J44 matches chronic base), so ``diagnosis[]`` only
-    carries the chronic ``J44`` — the leaf ``J44.1`` reasonCode is
-    orphaned. The helper must emit an admission Condition."""
-    assert needs_admission_diagnosis_condition("J44.1", "J44.1", ["J44"])
+    """Issue #912: a general primary (``J44.9``) merges into chronic ``J44``, so
+    ``diagnosis[]`` only carries the chronic code and the leaf ``J44.1`` admission
+    reasonCode is orphaned: the helper must emit an admission Condition. Since
+    Issue #4891 a specific primary (``J44.1``) is its own Condition, so the same
+    admission needs none."""
+    assert needs_admission_diagnosis_condition("J44.1", "J44.9", ["J44"])
+    assert not needs_admission_diagnosis_condition("J44.1", "J44.1", ["J44"])
 
 
 def test_needs_admission_condition_when_discharge_differs_and_chronic_carries_it() -> None:

@@ -22,6 +22,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import condition_stage_display, map_diagnosis_code
 from clinosim.modules._shared import admitted_via_ed, get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
+from clinosim.modules.diagnosis.visit_diagnosis_refinement import visit_code_refines_problem
 from clinosim.modules.disease.protocol import working_diagnosis_code
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     CONDITION_KEY_SYSTEM,
@@ -508,6 +509,14 @@ def _primary_condition(
         clinical_status = "active" if ctx.deceased or not ctx.discharge_dt else "resolved"
     else:
         clinical_status = "resolved"
+    # Issue #4891: a specific visit code that states a problem-list disease of its family more
+    # precisely (a CKD stage, a chronic diabetic complication) is the ongoing disease, not an
+    # episode: it stays active after the stay (``visit_diagnosis_refinement.yaml``).
+    refines_problem = visit_code_refines_problem(dx_code) and any(
+        c and c.split(".")[0] == base_code for c in (_chronic_fields(x)[0] for x in chronic_list)
+    )
+    if refines_problem:
+        clinical_status = "active"
 
     # Issue #854 Bucket B (PR-condition): opaque Condition.id.
     # Structural key = pre-#854 id body (without ``cond-`` prefix).
@@ -556,7 +565,7 @@ def _primary_condition(
     # CY8-24: abatementDateTime = discharge for an acute episode (cellulitis,
     # pneumonia, …) whose encounter has completed. Chain F: never for a
     # deceased patient (the diagnosis did not resolve).
-    if ctx.encounters and not ctx.deceased:
+    if ctx.encounters and not ctx.deceased and not refines_problem:
         discharge = ctx.encounter.get("discharge_datetime", "")
         if discharge and ctx.encounter.get("status", "") in ("completed", "finished"):
             # Issue #821 (N-7): abatement is the discharge time (full datetime).

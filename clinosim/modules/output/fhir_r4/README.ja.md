@@ -235,7 +235,7 @@ clinosim/modules/output/fhir_r4/
 
 ### 受診は problem list より粗いコードを出さない (Issue #4879)
 
-受診が病名を一般形のコード (`N18` のような 3 文字カテゴリ、または `F32.9` のような unspecified の `.9`) で表し、problem list に同じ系統のより詳細なコード (透析患者の `N18.6` / JP `N18.5`、`F32.2`) がある場合、その受診はその problem のものであり、より粗い新しい診断ではない。規則は `primary_ref.specific_problem_code` の 1 つで、`Encounter.reasonCode` は problem list のコードを持ち、`needs_admission_diagnosis_condition` (Condition 側と Encounter 側の両方が読む) は追加の入院時診断 Condition を出さない。受診コード自体が詳細なもの (`J44` の横の `J44.1`) は絞り込みなので固有の Condition を持つ。同じ入院の入院時診断を最終診断が絞り込む場合 (入院時 `A41.9`、退院時 `A41.59` の敗血症) は、入院時と退院時の役割なので残る。
+受診が病名を一般形のコード (`N18` のような 3 文字カテゴリ、または `F32.9` のような unspecified の `.9`) で表し、problem list に同じ系統のより詳細なコード (透析患者の `N18.6` / JP `N18.5`、`F32.2`) がある場合、その受診はその problem のものであり、より粗い新しい診断ではない。規則は `primary_ref.specific_problem_code` の 1 つで、`Encounter.reasonCode` は problem list のコードを持ち、`needs_admission_diagnosis_condition` (Condition 側と Encounter 側の両方が読む) は追加の入院時診断 Condition を出さない。受診コード自体が詳細なもの (`J44` の横の `J44.1`) は一般形の項目にまとめず (Issue #4891)、固有の Condition を持ち、退院時診断などその入院の参照はそれを指す。エピソード (退院で resolved) か続いている病気の絞り込み (active のまま) かは `visit_diagnosis_refinement.yaml` で決める。同じ入院の入院時診断を最終診断が絞り込む場合 (入院時 `A41.9`、退院時 `A41.59` の敗血症) は、入院時と退院時の役割なので残る。
 
 ## Enricher 配線
 
