@@ -3691,6 +3691,10 @@
 <td>Whether an order is a maintenance IV fluid (its <code>fluid_regimen</code>, not a bolus or a titrated regimen), and the stop of the admission maintenance IV-fluid order once the diet is oral or after the maximum days.</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/order/crystalloid_course.py</code> <code>end_crystalloid_courses(orders, day_start=, io_records=, potassium=, dialysis_starts=)</code></td>
+<td>Ends a fluid challenge (a protocol fluid entry with <code>regimen: challenge</code>) at the first of its course length, an anuric day, a potassium at the treatment threshold and the start of dialysis (<code>administer_until</code>).</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/order/permissive_hypertension.py</code> <code>permissive_windows(orders)</code> / <code>permissive_hold_reason(drug, at, systolic_bp, windows)</code></td>
 <td>The permissive-hypertension windows of the placed orders and the hold reason of an antihypertensive dose that falls in one while the systolic pressure is below the limit.</td>
 </tr>

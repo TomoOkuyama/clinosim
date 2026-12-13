@@ -3536,6 +3536,10 @@
 <td>維持輸液か (オーダーの <code>fluid_regimen</code> で判定。ボーラスや用量調整の輸液は除く) の判定と、食事が経口になった後または最大日数で入院時の維持輸液オーダーを中止する処理。</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/order/crystalloid_course.py</code> <code>end_crystalloid_courses(orders, day_start=, io_records=, potassium=, dialysis_starts=)</code></td>
+<td>輸液負荷 (<code>regimen: challenge</code> のプロトコル輸液) を、コース時間・無尿の日・治療閾値のカリウム・透析開始のうち最も早い時点で終了する (<code>administer_until</code>)。</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/order/permissive_hypertension.py</code> <code>permissive_windows(orders)</code> / <code>permissive_hold_reason(drug, at, systolic_bp, windows)</code></td>
 <td>発注済みオーダーの許容性高血圧の期間と、期間内で収縮期血圧が上限未満のときの降圧薬の保留理由。</td>
 </tr>
