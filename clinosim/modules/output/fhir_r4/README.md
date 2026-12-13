@@ -246,6 +246,10 @@ clinosim/modules/output/fhir_r4/
 | DocumentReference (checkup / eCheckup) | `documents/document_reference_checkup.py` |
 | Composition (imaging report) | `documents/imaging_report.py` |
 
+### A visit names the problem-list code, not a less specific one (Issue #4879)
+
+A visit that names its disease by the generic family code (bare category such as `N18`, or an unspecified `.9` form such as `F32.9`) while the problem list holds a more specific code of the same family (`N18.6` / JP `N18.5` for a dialysis patient, `F32.2`) is about that problem. `primary_ref.specific_problem_code` is the single rule: `Encounter.reasonCode` carries the problem-list code, and `needs_admission_diagnosis_condition` (read by both the Condition and the Encounter builders) emits no extra admitting Condition. A visit code that is itself specific (`J44.1` beside `J44`) is a refinement and keeps its own Condition. An admitting diagnosis refined by the final diagnosis of the same stay (sepsis `A41.9` admitted, `A41.59` discharged) stays: they are the admission and discharge roles of one stay.
+
 ## Enricher wiring
 
 Not applicable — this is a serialisation layer, not an enricher. It

@@ -345,6 +345,7 @@ def _build_newborn_patient(
     rng: np.random.Generator,
     birth_order: int = 1,
     father: Any | None = None,
+    birth_code: str = "Z38.0",
 ) -> PatientProfile:
     """Build the newborn's PatientProfile — enough fields for the FHIR
     Patient emit to produce a valid resource (id, name, sex, DOB,
@@ -503,7 +504,7 @@ def _build_newborn_patient(
         # as an active indefinite problem-list item.
         chronic_conditions=_newborn_persistent,
         perinatal_history=[
-            ChronicCondition(code="Z38.0", onset_date=delivery_date),
+            ChronicCondition(code=birth_code, onset_date=delivery_date),
             *_newborn_perinatal,
         ],
     )
@@ -1216,6 +1217,12 @@ def simulate_delivery_encounter(
     # The newborn's sex comes from the delivery's generator.
     baby_sex = "M" if float(rng.random()) < 0.514 else "F"  # ~51.4% male at birth (JP MHLW / US CDC)
     delivery_date = visit_date.date()
+    # Issue #4877: the birth diagnosis (Z38.0 family) follows the delivery mode and the country's ICD-10 variant.
+    _birth_dx = str(
+        ((cfg.get("newborn") or {}).get("birth_diagnosis_code") or {})["cesarean" if is_cesarean else "vaginal"][
+            country_slot(country)
+        ]
+    )
     # Issue #1247: pass snapshot_date so `_build_newborn_patient` decides
     # given-name assignment (empty within 14 days of birth per JP 戸籍法,
     # sampled from the locale name pool afterwards). `config.snapshot_date`
@@ -1264,6 +1271,7 @@ def simulate_delivery_encounter(
         rng=rng,
         birth_order=_birth_order,
         father=_father,
+        birth_code=_birth_dx,
     )
 
     # Issue #1564 Phase 1: promote the newborn to a long-lived
@@ -1363,7 +1371,7 @@ def simulate_delivery_encounter(
                     discharge_date=_discharge_date,
                     los_days=max(1, _recorded_los),
                     outcome="discharged",
-                    discharge_diagnoses=["Z38.0"],
+                    discharge_diagnoses=[_birth_dx],
                     discharge_medications=[],
                     was_readmission=False,
                 )
@@ -1381,22 +1389,22 @@ def simulate_delivery_encounter(
             _nb_person.has_visited_hospital = True
             _nb_person.visit_count = max(1, _nb_person.visit_count + 1)
 
-    # Z38.0: single liveborn, born in hospital, without cesarean
+    # Single liveborn, born in hospital (Z38.0 family); the code follows the delivery mode.
     # Issue #3669: every other sampled perinatal condition is a diagnosis of
     # the birth encounter too (the mother's complications use the same shape).
     newborn_diagnosis = encounter_diagnosis(
-        "Z38.0",
+        _birth_dx,
         country,
         working_diagnoses=[
             {"disease_id": c.code, "onset_day": 0, "onset_datetime": visit_date.isoformat()}
             for c in newborn.perinatal_history
-            if c.code != "Z38.0"
+            if c.code != _birth_dx
         ],
     )
     newborn_condition_event = ConditionEvent(
         condition_id=f"COND-{newborn.patient_id}-BIRTH",
         condition_type="newborn_birth",
-        ground_truth_diseases=["Z38.0"],
+        ground_truth_diseases=[_birth_dx],
     )
 
     newborn_record = CIFPatientRecord(

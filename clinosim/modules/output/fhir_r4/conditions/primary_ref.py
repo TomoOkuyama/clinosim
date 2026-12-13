@@ -197,6 +197,24 @@ def encounter_secondary_condition_id(patient_id: str, encounter_id: str, idx: in
     return _resolve_condition_id(encounter_secondary_condition_key(patient_id, encounter_id, idx))
 
 
+def specific_problem_code(visit_dx_code: str, chronic_condition_codes: list[str] | None) -> str:
+    """The problem-list code a generic visit diagnosis stands for, else ``visit_dx_code`` itself (Issue #4879).
+
+    A visit that names its disease by the generic family code (the bare category ``N18`` or an
+    unspecified ``.9`` form such as ``F32.9``) while the problem list holds a more specific code of
+    the same family (N18.6 end stage renal disease, F32.2) is about that problem; it is not a new,
+    less specific diagnosis. A visit code that is itself specific (J44.1 beside J44) is a refinement
+    of the problem list and stays as it is.
+    """
+    base = _icd_base(visit_dx_code)
+    if not base or not (visit_dx_code == base or visit_dx_code.endswith(".9")):
+        return visit_dx_code
+    for code in chronic_condition_codes or []:
+        if code and code != visit_dx_code and _icd_base(code) == base and code != base and not code.endswith(".9"):
+            return code
+    return visit_dx_code
+
+
 def needs_admission_diagnosis_condition(
     admit_dx_code: str,
     primary_dx_code: str,
@@ -241,6 +259,9 @@ def needs_admission_diagnosis_condition(
     if not admit_dx_code:
         return False
     chronic_codes = [c for c in (chronic_condition_codes or []) if c]
+    # Issue #4879: a generic admission code beside a more specific problem of its family is that problem.
+    if specific_problem_code(admit_dx_code, chronic_codes) != admit_dx_code:
+        return False
     # Codes actually emitted as Conditions in this patient's record.
     codes_in_conditions: set[str] = set(chronic_codes)
     # Encounter-primary Condition is emitted only when it does NOT merge into a

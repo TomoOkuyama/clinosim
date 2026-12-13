@@ -42,9 +42,13 @@ in the [#1252 design comment](https://github.com/TomoOkuyama/clinosim/issues/125
   `mark_perinatal_baseline_emitted`), reset at the top of
   `clinosim.simulator.engine.run_beta` and by the autouse fixture in
   `tests/conftest.py`.
+- **Birth diagnosis** (Issue #4877): the newborn's Z38.0-family code follows the
+  mode of delivery and the country's ICD-10 variant (`perinatal.yaml`
+  `newborn.birth_diagnosis_code`): US ICD-10-CM Z38.00 (vaginal) / Z38.01
+  (cesarean); JP WHO ICD-10 has no such split, so both are Z38.0.
 - **Out of scope**: NICU pathology (Z38.0 well-newborn only), multiple
-  births (Z37.2 / 3 / 4 / 5 — singletons only), home / birth-centre
-  deliveries, post-discharge doses (e.g. the JP 1-month Vitamin K dose).
+  births (Z37.2 / 3 / 4 / 5, Z38.3x twins — singletons only), home /
+  birth-centre deliveries (Z38.1 / Z38.2), post-discharge doses (e.g. the JP 1-month Vitamin K dose).
 
 ## Public API
 
