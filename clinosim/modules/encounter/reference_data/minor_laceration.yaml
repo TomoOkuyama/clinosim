@@ -94,7 +94,7 @@ treatment:
   - {name: "Skin staples", probability: 0.15, route: "topical", intent: "wound closure"}
   - {name: "Tissue adhesive (glue)", probability: 0.25, route: "topical", intent: "wound closure"}
   - {name: "Tetanus toxoid 0.5mL", probability: 0.3, route: "IM", intent: "prophylaxis"}
-  - {name: "Acetaminophen 500mg", probability: 0.4, route: "PO", intent: "analgesic"}
+  - {name: "Acetaminophen 500mg", probability: 0.4, route: "PO", intent: "analgesic", at_least_one: analgesic}
 
 discharge_instructions:
   - {en: "Keep wound clean and dry for 24 hours", ja: "24時間は創部を清潔・乾燥に保つ"}

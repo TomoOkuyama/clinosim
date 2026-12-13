@@ -293,6 +293,15 @@ codes:
   2391001F3023:
     en: "Ondansetron 2 mg tablet"
     ja: "オンダンセトロンＯＤフィルム２ｍｇ「ＧＦＰ」"
+  2391008M2036:
+    en: "Aprepitant"
+    ja: "アプレピタントカプセル１２５ｍｇ「ＮＫ」"
+  2391404A1020:
+    en: "Palonosetron"
+    ja: "アロキシ静注０．７５ｍｇ"
+  2391405D1039:
+    en: "Fosaprepitant"
+    ja: "ホスアプレピタント点滴静注用１５０ｍｇ「ＮＫ」"
   2399010F1028:
     en: "Mosapride 2.5 mg tablet"
     ja: "ガスモチン錠２．５ｍｇ"
@@ -320,6 +329,9 @@ codes:
   2451401A1034:
     en: Norepinephrine (Levophed)
     ja: "ノルアドリナリン注１ｍｇ"
+  2454405H3035:
+    en: "Dexamethasone"
+    ja: "デキサート注射液３．３ｍｇ"
   2456001F2023:
     en: "Prednisolone 1 mg tablet"
     ja: "プレドニゾロン錠１ｍｇ（旭化成）"

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import datetime, timedelta
 
@@ -1172,11 +1172,10 @@ def _ed_treatment_orders(
     # yaml supportive[] ``locale_detail`` split in modules/order/engine.py.
     count("ed.workup.treatment")
     _tx_country_key = country_slot(country)
-    for i, tx in enumerate((protocol or {}).get("treatment", [])):
-        if country.upper() in {str(c).upper() for c in tx.get("locale_exclude") or []}:
-            continue  # not marketed in this country (Issue #2136)
-        if rng.random() > tx.get("probability", 1.0):
-            continue
+    treatments = (protocol or {}).get("treatment", [])
+
+    def _place(i: int, tx: dict, offset_min: Callable[[], float]) -> bool:
+        """Place treatment item ``i`` unless a gate drops it; True when it was placed."""
         _locale_name = tx.get("locale_name") or {}
         _tx_name = str(_locale_name.get(_tx_country_key) or tx.get("name", ""))
         _order_type = classify_encounter_treatment(_tx_name)
@@ -1184,7 +1183,7 @@ def _ed_treatment_orders(
             # Issue #2857: a child gets a weight-based dose (or no dose below the drug's minimum age).
             _ped_name = ed_pediatric_dose_name(_tx_name, patient, encounter, visit_time, country)
             if _ped_name is None:
-                continue
+                return False
             # Issue #3012: a single dose within the country's label (JP ibuprofen 200 mg).
             _tx_name = within_label(_ped_name, "", country)[0]
             _active_ed = drug_safety.active_medications(
@@ -1202,7 +1201,7 @@ def _ed_treatment_orders(
                 "ed_treatment",
                 same_drug_reorder=True,
             ):
-                continue
+                return False
         if _order_type == OrderType.MEDICATION:
             # Issue #4571: one order of a drug per visit (the JP IV acetaminophen
             # that replaces ketorolac and the order set's oral acetaminophen were
@@ -1219,10 +1218,9 @@ def _ed_treatment_orders(
                 if all(n.get("text") != _note for n in _earlier.notes):
                     _earlier.notes.append({"text": _note})
                 count("ed.treatment.same_drug_not_placed")
-                continue
+                return False
         _ordered_at = place_in_window(
-            visit_time
-            + timedelta(minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))),
+            visit_time + timedelta(minutes=int(offset_min())),
             EncounterWindow(visit_time),
         )
         orders.append(
@@ -1253,4 +1251,44 @@ def _ed_treatment_orders(
                 status=OrderStatus.PLACED,
             )
         )
+        return True
+
+    for i, tx in enumerate(treatments):
+        if country.upper() in {str(c).upper() for c in tx.get("locale_exclude") or []}:
+            continue  # not marketed in this country (Issue #2136)
+        if rng.random() > tx.get("probability", 1.0):
+            continue
+        _place(i, tx, lambda: rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))
+    # Issue #4889: a group of ``at_least_one`` items (the analgesics of a painful
+    # visit) always has a member. When the independent draws ordered none, one
+    # is added: the first by weighted choice, then the others by weight when a
+    # gate drops it. The choice has its own stream, seeded by the encounter id
+    # and the group, so the visit stream and the other visits do not shift.
+    ordered_ids = {o.order_id for o in orders}
+    for group in dict.fromkeys(str(tx["at_least_one"]) for tx in treatments if tx.get("at_least_one")):
+        members = [
+            (i, tx)
+            for i, tx in enumerate(treatments)
+            if tx.get("at_least_one") == group
+            and country.upper() not in {str(c).upper() for c in tx.get("locale_exclude") or []}
+        ]
+        if not members or any(f"ORD-{encounter.encounter_id}-ED-T{i}" in ordered_ids for i, _ in members):
+            continue
+        weights = [float(tx.get("probability", 1.0)) for _, tx in members]
+        if sum(weights) <= 0:
+            weights = [1.0] * len(members)
+        salt = f"at-least-one|{encounter.encounter_id}|{group}"
+        labels = tuple(str(i) for i, _ in members)
+        first = labels.index(determinism.sha_weighted_choice(salt + "|pick", labels, tuple(weights)))
+
+        def _offset() -> float:
+            return determinism.sha_normal(
+                salt + "|time", ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN
+            )
+
+        for k in sorted(range(len(members)), key=lambda k: (k != first, -weights[k], k)):
+            if _place(*members[k], _offset):
+                count("ed.treatment.at_least_one_added")
+                break
+    orders.sort(key=lambda o: int(o.order_id.rsplit("-ED-T", 1)[-1]))
     return orders

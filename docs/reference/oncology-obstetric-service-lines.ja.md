@@ -36,6 +36,7 @@
 | 放射線治療 Procedure emit | JP `M001` (体外照射) / US CPT `77412` (`chronic_followup.yaml::_radiation_therapy`)、`radiation_therapy_eligible` フラグの立ったがんの follow-up visit の ~40 % で発火 | `simulator/outpatient.py` (慢性 follow-up visit 内) |
 | サイクル型化学療法 | Regimen library (FOLFOX q14d / CarboPem q21d / Trastuzumab q3w / LHRH q28d / GemNabP q28d / BCG 膀胱内注入 q7d / Temozolomide Stupp q28d)、C15 / C16 / C18 / C25 / C34 / C50 / C61 / C67 / C71 に割当 (C22 は regimen なし) → 正しいケイデンスの `chemo_visit` encounter + 投与 Procedure | `locale/shared/chemo_regimens.yaml` + `population/_chemo.py::_chemo_cycle_events` + `simulator/outpatient.py::_simulate_outpatient_visit` の chemo 分岐 |
 | サイクル毎 chemo 薬 order | 各 `chemo_visit` で regimen の `cycle_orders` に列挙された薬剤ごとに `MedicationRequest` + `MedicationAdministration` を 1 件ずつ emit (`order_id` 一致) | `simulator/outpatient.py` chemo 分岐 (Order emit) |
+| 制吐薬の前投薬 | 催吐性リスクが中等度・軽度の regimen の `chemo_visit` は、そのリスク区分の制吐薬 (`chemo_regimens.yaml` の `emetic_risk`・`premedication_days`・`antiemetic_premedication` 表。ASCO と JSCO の区分・用量、JP の薬は YJ コード付き) を最初の抗がん薬の前に order し投与する。最小度リスクの regimen は前投薬なし。order は `...-CHEMO-A<n>`、受診記録の Plan に前投薬を記載 | `simulator/outpatient_oncology.py::_antiemetic_premedication` |
 | 経口 chemo (毎日 home meds) | Capecitabine / Tamoxifen / Anastrozole / Bicalutamide / Sorafenib / Lenvatinib / Osimertinib | `locale/shared/chronic_medications.yaml` (変更なし; 経口 chemo は毎日 home med として正しい) |
 
 ### 1.2 産科 — カバー要素

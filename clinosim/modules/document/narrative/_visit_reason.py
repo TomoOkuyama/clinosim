@@ -395,12 +395,33 @@ def _screening_items(ctx: Any) -> str:
     return t("list_sep.serial", lang).join(names)
 
 
+def _is_premedication(record: Any) -> bool:
+    """Whether a medication order or administration of the visit is its antiemetic
+    premedication (``...-CHEMO-A<n>``, Issue #4878) and not a chemotherapy drug."""
+    return "-CHEMO-A" in str(_o(record, "order_id", "") or "")
+
+
+def _premedication_given(ctx: Any) -> list[tuple[str, str]]:
+    """The visit's antiemetic premedication as ``(drug name, dose)``: the orders
+    of the premedication (an oral regimen's is dispensed, so only ordered)."""
+    return [
+        (
+            str(_o(o, "display_name", "") or ""),
+            str(_o(o, f"dose_text_{ctx.target_lang}", "") or _o(o, "dose_text_en", "") or ""),
+        )
+        for o in ctx.orders or []
+        if _is_premedication(o)
+    ]
+
+
 def _chemo_given(ctx: Any) -> list[tuple[str, str, str]]:
     """The visit's chemotherapy as ``(drug id or name, drug name, dose)``: the
     administrations charted, else (an oral regimen is dispensed, not
     administered, Issue #3568) the chemotherapy medication orders."""
     out: list[tuple[str, str, str]] = []
     for mar in ctx.medications or []:
+        if _is_premedication(mar):
+            continue
         if str(_o(mar, "status", "given") or "given") == "given":
             out.append(
                 (str(_o(mar, "drug_id", "") or ""), str(_o(mar, "drug_name", "") or ""), str(_o(mar, "dose", "") or ""))
@@ -429,6 +450,12 @@ def _chemo_values(ctx: Any, values: dict[str, Any]) -> None:
             drugs.append(f"{name} {dose}".strip())
     if drugs:
         values["drugs"] = t("list_sep.serial", lang).join(drugs)
+    # Issue #4878: the plan lists the antiemetic premedication given before the infusion.
+    premedication = [
+        f"{localize_drug_name(name, lang)} {dose}".strip() for name, dose in _premedication_given(ctx) if name
+    ]
+    if premedication:
+        values["premedication"] = t("list_sep.serial", lang).join(premedication)
 
 
 def _visit_regimen(ctx: Any) -> dict[str, Any] | None:

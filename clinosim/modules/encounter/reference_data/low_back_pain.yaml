@@ -66,10 +66,10 @@ workup:
 # (Issue #2134). Other drugs not marketed in Japan carry a Japanese alternative
 # (locale_name) or are not given in Japan (locale_exclude) (Issue #2136).
 treatment:
-  - {name: "Ketorolac 30mg", locale_name: {jp: "Acetaminophen 1000mg", us: "Ketorolac 30mg"}, probability: 0.6, route: "IV", intent: "analgesic"}
-  - {name: "Ibuprofen 600mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.4, route: "PO", intent: "anti-inflammatory"}
+  - {name: "Ketorolac 30mg", locale_name: {jp: "Acetaminophen 1000mg", us: "Ketorolac 30mg"}, probability: 0.6, route: "IV", intent: "analgesic", at_least_one: analgesic}
+  - {name: "Ibuprofen 600mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.4, route: "PO", intent: "anti-inflammatory", at_least_one: analgesic}
   - {name: "Cyclobenzaprine 10mg", locale_name: {jp: "Eperisone 50mg", us: "Cyclobenzaprine 10mg"}, probability: 0.4, route: "PO", intent: "muscle relaxant"}
-  - {name: "Acetaminophen 1000mg", probability: 0.3, route: "PO", intent: "analgesic"}
+  - {name: "Acetaminophen 1000mg", probability: 0.3, route: "PO", intent: "analgesic", at_least_one: analgesic}
   - {name: "Heat pack application", probability: 0.5, route: "topical", intent: "muscle relaxation"}
 
 discharge_instructions:

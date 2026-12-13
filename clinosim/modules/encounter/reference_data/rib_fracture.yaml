@@ -59,10 +59,10 @@ workup:
     - {test: "CT_Chest", probability: 0.2, note: "multiple fractures or suspected pneumothorax"}
 
 treatment:
-  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.7, route: "PO", intent: "anti-inflammatory"}
-  - {name: "Acetaminophen 1000mg", probability: 0.6, route: "PO"}
-  - {name: "Oxycodone 5mg", probability: 0.3, route: "PO", intent: "severe pain PRN"}
-  - {name: "Lidocaine patch 5%", probability: 0.2, route: "topical", intent: "local pain relief"}
+  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.7, route: "PO", intent: "anti-inflammatory", at_least_one: analgesic}
+  - {name: "Acetaminophen 1000mg", probability: 0.6, route: "PO", at_least_one: analgesic}
+  - {name: "Oxycodone 5mg", probability: 0.3, route: "PO", intent: "severe pain PRN", at_least_one: analgesic}
+  - {name: "Lidocaine patch 5%", probability: 0.2, route: "topical", intent: "local pain relief", at_least_one: analgesic}
   - {name: "Incentive spirometry instruction", probability: 0.8, route: "other", intent: "prevent atelectasis/pneumonia"}
   - {name: "Ice pack application", probability: 0.7, route: "topical"}
 

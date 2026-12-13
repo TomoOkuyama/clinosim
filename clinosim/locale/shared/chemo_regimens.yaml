@@ -2,7 +2,8 @@
 #   apart the cycles are, how many cycles a usual course has, and which drugs are given on which day
 #   of a cycle and over how long.
 # Affects: The chemotherapy visits of cancer patients (how often they come), and the infusions, drug
-#   administrations and pre-treatment blood tests recorded at each visit.
+#   administrations and pre-treatment blood tests recorded at each visit, and the antiemetic premedication
+#   given before the infusion (by each regimen's emetic risk class).
 # Read by: clinosim/locale/loaders/clinical.py (chemo regimen loader), used by the healthcare
 #   calendar and the medication emit code.
 # How to edit: Text edit only; keep the YAML structure and quoting. Each regimen needs
@@ -13,7 +14,8 @@
 #   their unit (mg/m2 = milligrams per square metre of body surface).
 # Source: Cadence from NCCN 2024 guidelines, JSCO practice guidelines and JCOG protocol handbooks;
 #   the per-drug doses quote the product labels named in the comments of each regimen (US labels
-#   read through openFDA, Japanese package inserts from PMDA).
+#   read through openFDA, Japanese package inserts from PMDA); the antiemetic premedication follows the
+#   ASCO and JSCO antiemetic guidelines (sources read are listed above the antiemetic_premedication table).
 # Terms: Chemotherapy cycle = one round of treatment followed by a rest period. FOLFOX / CHOP =
 #   named drug combinations. Day 1 = first day of a cycle. IV = intravenous. Drug class, starts,
 #   with_previous / after_previous: see the comments in the file. NCCN = US National Comprehensive
@@ -75,6 +77,7 @@ regimens:
   FOLFOX:                                # colorectal adjuvant
     administration: iv
     pretreatment_labs: [CBC]
+    emetic_risk: moderate                # oxaliplatin: moderate risk (ASCO; JSCO regimen table lists FOLFOX as moderate)
     cycle_interval_days: 14
     course_cycles: 12                    # ~6 months adjuvant
     contains_drug_classes: [antineoplastic.fluoropyrimidine, chemo.platinum]  # catalog classes (Issue #2388)
@@ -117,6 +120,7 @@ regimens:
     # the creatinine clearance, so the cycle also draws a creatinine before
     # dosing (Issue #4292; modules/order/reference_data/calvert_dosing.yaml).
     pretreatment_labs: [CBC, Creatinine]
+    emetic_risk: moderate_nk1            # carboplatin AUC5 (4 or more): moderate risk with an NK1 antagonist added
     cycle_interval_days: 21
     course_cycles: 4
     contains_drug_classes: [chemo.platinum, chemo.antifolate]
@@ -131,6 +135,7 @@ regimens:
       - {drug_id: carboplatin, dose: "AUC5",     route: "IV", starts: after_previous}
   Trastuzumab_q3w:                       # breast HER2+ maintenance
     administration: iv
+    emetic_risk: minimal                 # trastuzumab: no routine prophylaxis (JSCO minimal)
     cycle_interval_days: 21
     course_cycles: 18                    # 1 year
     contains_drug_classes: [her2_antibody]
@@ -146,6 +151,7 @@ regimens:
       - {drug_id: trastuzumab, dose: "6mg/kg",   route: "IV"}
   LHRH_q28d:                             # prostate ADT depot
     administration: subcutaneous
+    emetic_risk: minimal                 # hormone depot: no prophylaxis
     cycle_interval_days: 28
     course_cycles: 24                    # 2 years continuous
     contains_drug_classes: [lhrh_agonist]
@@ -178,6 +184,8 @@ regimens:
     # absolute neutrophil count (Issue #4688) the dose rule below judges.
     pretreatment_labs: [CBC, ANC]
     pretreatment_labs_days: [1, 8, 15]
+    emetic_risk: {US: low, JP: moderate}  # gemcitabine is low risk (ASCO); the JSCO regimen table lists GEM/nab-PTX as moderate
+    premedication_days: [1, 8, 15]       # every visit of the cycle gives a drug of this risk
     myelosuppression_profile: gemcitabine_nab_paclitaxel
     cycle_interval_days: 28
     course_cycles: 6                     # ~6 months first-line palliative
@@ -317,6 +325,7 @@ regimens:
             withhold: {ok: 0, withhold: withhold}
   BCG_intravesical:                      # NMIBC adjuvant induction (SWOG 8507)
     administration: intravesical
+    emetic_risk: minimal                 # intravesical instillation: no prophylaxis
     cycle_interval_days: 7               # weekly instillation
     course_cycles: 6                     # 6-week induction; maintenance q3mo is out of scope
     contains_drug_classes: [immunotherapy]
@@ -347,6 +356,7 @@ regimens:
     # after concurrent chemoradiation. Sim emits one Day-1 chemo_visit per
     # 28-day cycle (same simplification as GemNabP above).
     administration: oral
+    emetic_risk: oral_moderate           # temozolomide: moderate-risk oral drug (JSCO oral table)
     pretreatment_labs: [CBC]
     cycle_interval_days: 28
     course_cycles: 6
@@ -410,6 +420,78 @@ by_cancer:
   C25: [{regimen: GemNabP,           probability: 0.20}]  # pancreatic first-line
   C67: [{regimen: BCG_intravesical,  probability: 0.20}]  # NMIBC adjuvant induction
   C71: [{regimen: Temozolomide_stupp, probability: 0.35}]  # GBM adjuvant Stupp
+
+# ---------------------------------------------------------------------------
+# Antiemetic premedication of a chemotherapy visit, by the regimen's
+# ``emetic_risk`` (Issue #4878). A regimen states its class (one word for both
+# countries, or ``{US: ..., JP: ...}`` where the two guidelines differ) and the
+# cycle days that carry it (``premedication_days``, default [1]); the visit of
+# such a day orders and gives the drugs below to the patient before the first
+# antineoplastic drug, ``lead_minutes`` before it (15 minutes: the time the visit
+# waits after the pre-treatment blood count is resulted, so the premedication is
+# given once the count is known and before the infusion; a guideline asks only
+# that it come before the chemotherapy). A class not listed here (``minimal``) has none.
+#   moderate       oxaliplatin-type regimens: a 5-HT3 antagonist and dexamethasone.
+#   moderate_nk1   carboplatin AUC 4 or more: an NK1 antagonist is added.
+#   low            a single dose of dexamethasone.
+#   oral_moderate  an oral drug of moderate risk: a 5-HT3 antagonist by mouth.
+# Sources read (2026-12-13):
+#   ASCO "Antiemetics: American Society of Clinical Oncology Clinical Practice
+#   Guideline Update" (J Clin Oncol 2011;29:4189-4198, full text, PMC4876353):
+#   oxaliplatin and carboplatin moderate, gemcitabine / pemetrexed / trastuzumab
+#   low; "The two-drug combination of palonosetron (day 1 only) and
+#   dexamethasone ... is recommended" (moderate); "A single 8-mg dose of
+#   dexamethasone before chemotherapy is suggested" (low); Table 3 doses:
+#   palonosetron 0.25 mg IV, dexamethasone 8 mg (moderate and low), aprepitant
+#   125 mg oral on the day of chemotherapy. ASCO "Antiemetics: ASCO Guideline
+#   Update" (J Clin Oncol 2020;38:2782-2797), recommendation wording read in the
+#   search excerpts of the ASCO / PubMed pages (the full text needs a licence):
+#   "moderate-emetic-risk antineoplastic agents (excluding carboplatin AUC >= 4)
+#   ... 2-drug combination of a 5-HT3 receptor antagonist and dexamethasone
+#   (day 1)"; "carboplatin AUC >= 4 ... 3-drug combination of an NK1 receptor
+#   antagonist, a 5-HT3 receptor antagonist, and dexamethasone (day 1)".
+#   Japan: the Akita University Hospital summary of the JSCO 制吐薬適正使用ガイドライン
+#   (改訂第3版 2023-10; 第4版 2024-03, antiemetic-drug-guidelines-4rd-mar-2024.pdf,
+#   hos.akita-u.ac.jp): 中等度リスク = 5-HT3受容体拮抗薬 + デキサメタゾン 9.9 mg
+#   (パロノセトロン注 preferred), CBDCA AUC>=4 = ホスアプレピタント 150 mg (or
+#   アプレピタント) + 5-HT3 + デキサメタゾン 4.95 mg, 軽度 = デキサメタゾン 6.6 mg or a
+#   5-HT3 antagonist, 最小度 = 通常、予防的な制吐療法は推奨されない, 経口 中等度 =
+#   5-HT3受容体拮抗薬±副腎皮質ステロイド; regimen table: FOLFOX, CAPOX, GEM/nab-PTX
+#   = 中等度, CBDCA/ペメトレキセド = 中等度, 5-FU/l-LV, GEM = 軽度; doses of the
+#   hospital drug list: パロノセトロン注 0.75 mg, ホスアプレピタント注 150 mg. The
+#   JSCO guideline itself was not opened (only this hospital summary of it); the
+#   US class of temozolomide (oral) rests on the JSCO oral table alone, and the
+#   oral 5-HT3 antagonist doses (ondansetron 8 mg US, 4 mg JP) are the usual
+#   label doses chosen by this simulator.
+antiemetic_premedication:
+  lead_minutes: 15
+  classes:
+    moderate:
+      US:
+        - {drug_id: palonosetron, dose: "0.25mg", route: "IV"}
+        - {drug_id: dexamethasone, dose: "8mg", route: "IV"}
+      JP:
+        - {drug_id: palonosetron, dose: "0.75mg", route: "IV"}
+        - {drug_id: dexamethasone, dose: "9.9mg", route: "IV"}
+    moderate_nk1:
+      US:
+        - {drug_id: aprepitant, dose: "125mg", route: "PO"}
+        - {drug_id: palonosetron, dose: "0.25mg", route: "IV"}
+        - {drug_id: dexamethasone, dose: "8mg", route: "IV"}
+      JP:
+        - {drug_id: fosaprepitant, dose: "150mg", route: "IV"}
+        - {drug_id: palonosetron, dose: "0.75mg", route: "IV"}
+        - {drug_id: dexamethasone, dose: "4.95mg", route: "IV"}
+    low:
+      US:
+        - {drug_id: dexamethasone, dose: "8mg", route: "IV"}
+      JP:
+        - {drug_id: dexamethasone, dose: "6.6mg", route: "IV"}
+    oral_moderate:
+      US:
+        - {drug_id: ondansetron, dose: "8mg", route: "PO"}
+      JP:
+        - {drug_id: ondansetron, dose: "4mg", route: "PO"}
 
 # ---------------------------------------------------------------------------
 # How a chemotherapy visit is administered, by regimen ``administration``

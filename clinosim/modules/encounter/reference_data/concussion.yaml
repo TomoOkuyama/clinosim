@@ -66,7 +66,7 @@ workup:
 
 treatment:
   - {name: "Neurological observation", probability: 1.0, route: "other", intent: "serial neuro checks q1h"}
-  - {name: "Acetaminophen 500mg", probability: 0.7, route: "PO", intent: "headache relief — avoid NSAIDs"}
+  - {name: "Acetaminophen 500mg", probability: 0.7, route: "PO", intent: "headache relief — avoid NSAIDs", at_least_one: analgesic}
   - {name: "Ondansetron 4mg", probability: 0.3, route: "IV", intent: "anti-emetic for nausea"}
   - {name: "IV normal saline 500mL", probability: 0.2, route: "IV", intent: "hydration if vomiting"}
 

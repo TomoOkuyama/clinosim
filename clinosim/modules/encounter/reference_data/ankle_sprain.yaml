@@ -65,8 +65,8 @@ treatment:  # treatments given in the ED; probability = chance each is given; ro
   - {name: "Ice pack application", probability: 0.9, route: "topical"}
   - {name: "Elastic bandage wrap", probability: 0.8, route: "topical"}
   - {name: "Posterior splint", probability: 0.15, route: "topical", intent: "immobilization for severe"}
-  - {name: "Acetaminophen 500mg", probability: 0.5, route: "PO"}
-  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.6, route: "PO", intent: "anti-inflammatory"}
+  - {name: "Acetaminophen 500mg", probability: 0.5, route: "PO", at_least_one: analgesic}
+  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.6, route: "PO", intent: "anti-inflammatory", at_least_one: analgesic}
 
 discharge_instructions:
   - {en: "RICE: Rest, Ice, Compression, Elevation", ja: "RICE（安静・冷却・圧迫・挙上）"}

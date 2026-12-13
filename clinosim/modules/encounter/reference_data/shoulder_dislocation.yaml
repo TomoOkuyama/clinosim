@@ -67,8 +67,8 @@ treatment:
   - {name: "Closed reduction", probability: 1.0, route: "other", intent: "relocate glenohumeral joint"}
   - {name: "Sling immobilization", probability: 1.0, route: "topical", intent: "post-reduction support"}
   - {name: "Ice pack application", probability: 0.8, route: "topical"}
-  - {name: "Morphine 4mg IV", probability: 0.5, route: "IV", intent: "pre-reduction analgesia"}
-  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.5, route: "PO", intent: "post-reduction pain"}
+  - {name: "Morphine 4mg IV", probability: 0.5, route: "IV", intent: "pre-reduction analgesia", at_least_one: analgesic}
+  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.5, route: "PO", intent: "post-reduction pain", at_least_one: analgesic}
 
 discharge_instructions:
   - {en: "Wear sling at all times for 2-3 weeks", ja: "2〜3週間は常に三角巾で固定"}

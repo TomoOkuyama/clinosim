@@ -18,7 +18,7 @@ from clinosim.codes.procedures import country_procedure_code
 from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_dose_text
 from clinosim.locale.i18n import t
-from clinosim.locale.loader import load_chronic_followup
+from clinosim.locale.loader import chemo_premedication, load_chronic_followup
 from clinosim.modules.order.chemo_count_dose import (
     CountDose,
     any_delay,
@@ -209,6 +209,76 @@ class _DosingSchedule:
         return max(fallback_end, self.clinic_end)
 
 
+def _antiemetic_premedication(
+    patient: PatientProfile,
+    entries: list[dict],
+    encounter: Encounter,
+    visit_date: datetime,
+    given_at: datetime,
+    nurse_id: str,
+    oral_at_home: bool,
+) -> tuple[list[Order], list[MedicationAdministration]]:
+    """The antiemetic premedication orders and administrations of a chemotherapy visit (Issue #4878).
+
+    ``entries`` are the drugs ``chemo_premedication`` gives for the regimen's emetic risk and
+    country; each is given at ``given_at``, the start of the administration, before the
+    antineoplastic drugs. An oral regimen's premedication is dispensed with it, so it has an
+    order and no administration. Draws no randomness."""
+    from clinosim.codes.drugs import resolve_drug
+
+    orders: list[Order] = []
+    mars: list[MedicationAdministration] = []
+    for i, entry in enumerate(entries):
+        rec = resolve_drug(str(entry["drug_id"]))
+        name = rec.names.get("en", "") or ""
+        name_ja = rec.names.get("ja", "") or name
+        dose = str(entry["dose"])
+        route = str(entry.get("route") or "IV")
+        order_id = f"ORD-{encounter.encounter_id}-CHEMO-A{i:02d}"
+        order = Order(
+            order_id=order_id,
+            encounter_id=encounter.encounter_id,
+            patient_id=patient.patient_id,
+            order_type=OrderType.MEDICATION,
+            display_name=name,
+            urgency="routine",
+            clinical_intent=t("encounter_intent.chemo_antiemetic_premedication", "en", drug=name, dose=dose).strip(),
+            clinical_intent_ja=t(
+                "encounter_intent.chemo_antiemetic_premedication",
+                "ja",
+                drug=name_ja,
+                dose=localize_dose_text(dose, "ja"),
+            ).strip(),
+            ordered_datetime=visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN),
+            ordered_by=encounter.attending_physician_id,
+            status=OrderStatus.RESULTED,
+            dose_text_en=dose,
+            dose_text_ja=localize_dose_text(dose, "ja"),
+            route=route,
+            frequency="once",
+            frequency_per_day=1,
+            duration_days=1,
+        )
+        enrich_medication_order(order, dose_str=dose)
+        orders.append(order)
+        count("outpatient.chemo_cycle.antiemetic_premedication")
+        if oral_at_home:
+            continue
+        mars.append(
+            MedicationAdministration(
+                order_id=order_id,
+                drug_name=name,
+                scheduled_datetime=given_at,
+                actual_datetime=given_at,
+                status="given",
+                dose=dose,
+                route=route,
+                administered_by=nurse_id,
+            )
+        )
+    return orders, mars
+
+
 def chemo_cycle(
     patient: PatientProfile,
     spec: dict,
@@ -253,7 +323,11 @@ def chemo_cycle(
                 minutes=float(_pretreatment["result_minutes"])
                 + float(_pretreatment.get("dosing_after_result_minutes") or 0)
             )
-        _schedule = _DosingSchedule(_chemo_start)
+        # Issue #4878: the antiemetic premedication is given when the administration starts and
+        # the antineoplastic drugs ``lead_minutes`` after it (orders only for an oral regimen).
+        _chemo_regimen = spec.get("chemo_regimen") or {}
+        _pre_entries, _pre_lead = chemo_premedication(_chemo_regimen, int(spec.get("chemo_day") or 1), country)
+        _schedule = _DosingSchedule(_chemo_start + timedelta(minutes=_pre_lead if _pre_entries else 0))
         if _chemo_proc:
             _chemo_code_jp = str(_chemo_proc.get("jp_code") or "")
             _chemo_code_us = str(_chemo_proc.get("us_code") or "")
@@ -413,6 +487,14 @@ def chemo_cycle(
         if _count_dose and not _clinic_doses:
             # Issue #4665: a visit where every dose is held has no administration to chart.
             procedures_list.clear()
+        # Issue #4878: the antiemetic premedication of the regimen's emetic risk, given
+        # before the first antineoplastic drug; a visit whose every dose is held gives none.
+        if _clinic_doses:
+            _pre_orders, _pre_mars = _antiemetic_premedication(
+                patient, _pre_entries, encounter, visit_date, _chemo_start, chemo_admin_nurse, _oral_at_home
+            )
+            orders[:0] = _pre_orders
+            chemo_mars[:0] = _pre_mars
         # Issue #4397: the administration Procedure covers the drugs given in the
         # clinic (the visit then lasts until it ends, ``extend_visit_to_procedures``).
         for _proc in procedures_list:
