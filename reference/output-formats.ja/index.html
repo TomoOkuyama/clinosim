@@ -3307,7 +3307,7 @@ Reference integrity を維持。</p>
     サンプリング。新生児の出生 <code>Encounter</code> は
     <code>admit_source = born</code> (<code>AdmitSource.BORN</code>) と
     <code>Encounter.partOf → Encounter/&lt;母親側 delivery encounter&gt;</code> で
-    link back、discharge dx は <code>Z38.0</code>。新生児は出生入院の退院翌日に
+    link back、discharge dx は <code>Z38.0</code> (US は母の分娩様式で <code>Z38.00</code> 経腟 / <code>Z38.01</code> 帝王切開、JP の WHO ICD-10 は区別なし)。新生児は出生入院の退院翌日に
     シミュレーション人口へ加入し (<code>PersonRecord.enrolled_from</code>)、
     以降は他の人と同様にシミュレーションされる。</li>
 <li>過去出産 <code>Condition</code> — delivered pregnancy period ごとに Z37

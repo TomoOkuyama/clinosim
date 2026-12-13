@@ -3486,7 +3486,8 @@ described in
     sub-RNG. Newborn birth <code>Encounter</code> links back via
     <code>admit_source = born</code> (<code>AdmitSource.BORN</code>) and
     <code>Encounter.partOf → Encounter/&lt;mother-delivery-encounter&gt;</code>, with
-    discharge dx <code>Z38.0</code>. The newborn joins the simulated population
+    discharge dx <code>Z38.0</code> (US: <code>Z38.00</code> vaginal / <code>Z38.01</code> cesarean, by the mother's
+    delivery mode; JP WHO ICD-10 has no split). The newborn joins the simulated population
     the day after the birth stay ends (<code>PersonRecord.enrolled_from</code>)
     and is simulated like every other person from then on.</li>
 <li>Past-birth <code>Condition</code> — one Z37 <code>problem-list-item</code> per
