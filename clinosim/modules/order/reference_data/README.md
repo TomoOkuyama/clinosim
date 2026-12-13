@@ -18,6 +18,7 @@ All files are edited as text only (loading and re-dumping YAML loses the comment
 | `antibiotic_step_down.yaml` | When an IV antibiotic is switched to the oral drug (criteria sets). |
 | `maintenance_iv_fluid.yaml` | When the standing maintenance IV fluid is stopped. |
 | `crystalloid_course.yaml` | How long a fluid challenge (AKI crystalloid) lasts and what ends it early. |
+| `volume_gated_orders.yaml` | The rule for a protocol drug ordered only for a fluid-overloaded patient (AKI furosemide): the order hour and when the course ends. |
 | `medication_supersede.yaml` | When a new order replaces an earlier one. |
 | `stop_reasons.yaml` | Each stop reason classed as `replaced` or `ended`. |
 | `permissive_hypertension_hold.yaml` | Blood-pressure drugs held during permissive hypertension after a stroke. |

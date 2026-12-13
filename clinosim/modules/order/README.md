@@ -265,6 +265,14 @@ from clinosim.modules.order.route import determine_route  # (drug_name, clinical
 from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid  # (order) -> bool; the order's fluid_regimen is the maintenance one (Issue #4398)
 from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> the stopped orders
 
+# Protocol drug ordered only for a fluid-overloaded patient (Issue #4887)
+from clinosim.modules.order.volume_gated_orders import (
+    fluid_overloaded,              # (state) -> bool: the volume status is at the level the fluid model restricts intake from
+    volume_gated_order_ids,        # (drugs, country_key, encounter_id) -> frozenset of the order ids of the `only_if: fluid_overload` entries
+    volume_gated_orders,           # (drugs, *, state, encounter_id, patient_id, country_key, attending_id, ordered_at, existing) -> the orders placed (none unless overloaded, once per stay)
+    end_resolved_overload_courses, # (orders, state, at, gated_ids) -> the orders whose course ended: the patient is no longer above normal volume
+)
+
 # AKI crystalloid challenge end (Issue #4876)
 from clinosim.modules.order.crystalloid_course import end_crystalloid_courses  # (orders, day_start=, io_records=, potassium=, dialysis_starts=) -> the orders whose end moved earlier
 
@@ -547,6 +555,7 @@ clinosim/modules/order/
   route.py                           determine_route — the medication route heuristic (Issue #2295, #3999)
   maintenance_iv_fluid.py            stop of the admission maintenance IV-fluid order (Issue #3409, #3999)
   crystalloid_course.py              end of the AKI crystalloid fluid challenge (Issue #4876)
+  volume_gated_orders.py             protocol drugs ordered only while the patient is fluid overloaded (Issue #4887)
   permissive_hypertension.py         permissive-hypertension order window and the antihypertensive hold (Issue #3557, #3999)
   label_dose.py                      within_label — per-country label dose limits (Issue #3012)
   dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — the strength of a dose text by a named variant, the only strength patterns (Issue #4507); the route, phases and course length of a dose text, read by parse_dose_string and the FHIR MAR parser (Issue #4509)
@@ -567,6 +576,7 @@ clinosim/modules/order/
     admission_order_sets.yaml        supportive order types that are ward care in the admission order set (Issue #3242)
     maintenance_iv_fluid.yaml        when the maintenance IV-fluid order is stopped, read by maintenance_iv_fluid.py (Issue #3409)
     crystalloid_course.yaml          how long the AKI crystalloid fluid challenge lasts and what ends it early, read by crystalloid_course.py (Issue #4876)
+    volume_gated_orders.yaml         the gate names, the order hour and when the course ends, read by volume_gated_orders.py (Issue #4887)
     permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)
     calvert_dosing.yaml              Calvert formula constant and estimated-GFR cap read by absolute_dose.calvert_dose (Issue #4292)
     prn_bronchodilator_trigger.yaml  respiratory-distress trigger and minimum interval of an as-needed short-acting bronchodilator, read by prn_bronchodilator.py (Issue #4048)

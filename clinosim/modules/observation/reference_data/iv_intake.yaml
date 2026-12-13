@@ -1,0 +1,39 @@
+# What it is: How much intravenous (IV) fluid each charted IV dose adds to the patient's daily intake. The daily intake/output sheet adds up the volume of the day's IV doses: a drip is its rate times the hours it ran, a bag or syringe is its volume, and an IV drug with no stated volume counts the small bag it is mixed in.
+# Affects: The IV intake of every inpatient day's intake/output record (the nursing intake/output Observation, the I/O tables of the nursing notes) and, through the day's net balance, the urine output and the patient's fluid state of the next day.
+# Read by: clinosim/modules/observation/iv_intake.py, applied by the daily loop (clinosim/simulator/vitals_pipeline.py) and once more over the finished record of the stay (clinosim/simulator/inpatient.py).
+# How to edit: Text edit only. Drug ids are those of clinosim/codes/data/drugs.yaml. A dose that states its own volume (mL or L) always counts that volume; the values below are only for a dose that states none.
+# Units: Volumes in mL; rates in mL per hour; weights in kg.
+# Source: None of the numbers is a published constant: all are modelling choices of this simulator (typical sizes of the bag or syringe an IV drug is given in).
+# Terms: Intermittent dose = a drug given as one short infusion from a small bag. Push = a drug given by syringe over minutes, with a small flush. General terms: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: iv_intake
+  source: clinosim
+
+# Route names of the medication administration that are intravenous. Other routes add no IV intake.
+iv_routes: ["IV"]
+
+# Volume of the bag an intermittent IV drug dose is given in when the drug has no entry below.
+intermittent_diluent_ml: 100   # modelling choice: a 100 mL piggyback bag
+
+# Volume of a push dose (syringe plus flush), for the drugs listed here.
+push_ml: 10   # modelling choice
+push_drugs:   # drug ids given as a push
+  - furosemide
+  - ondansetron
+  - metoclopramide
+  - epinephrine
+  - fentanyl
+  - heparin
+  - insulin_regular_human
+  - calcium_gluconate
+  - methylprednisolone
+  - acetaminophen
+
+# Volume per dose of a drug that is given in a bag of a known size other than the default.
+dose_ml_by_drug:
+  oxaliplatin: 250   # modelling choice: infused in a 250 mL bag
+
+# Hourly volume of a continuous drug infusion whose dose is a drug rate (mcg/kg/min, units/kg/h), that is the drug's own solution.
+drug_infusion_ml_per_hour: 10   # modelling choice: a concentrated syringe-pump infusion

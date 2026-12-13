@@ -310,6 +310,14 @@ from clinosim.modules.observation.true_labs import (
     70 kg adult) charted with "other" output, and the feedback of the net
     balance into `volume_status`. Parameters and their sources (or "modelling
     choice" where no source was read) are in the YAML.
+  - [`iv_intake.py`](iv_intake.py) + `reference_data/iv_intake.yaml`
+    (Issue #4888) — the IV intake of a hospital day derived from the day's
+    charted IV administrations (`iv_intake_ml`: a continuous infusion is its
+    rate times the time it ran, a dose that states a volume that volume, any
+    other IV dose the bag or syringe it is given in), and
+    `reconcile_iv_intake`, which sets each day's `intake_iv_ml` of the finished
+    record to it (the net balance follows). The state-drawn value is only the
+    value of a day with no IV dose.
   - [`oxygenation.py`](oxygenation.py) (Issue #561) — SpO₂ trigger
     thresholds for oxygen-therapy escalation
     (`SPO2_HYPOXEMIA_TRIGGER = 92 %`,
@@ -344,6 +352,7 @@ clinosim/modules/observation/
   order_routing.py                   what a protocol lab-list entry orders (Issue #2583)
   fluid_balance.py                   IV regimen + urine-output thresholds (Issue #561)
   fluid_balance_model.py             physiological coupling of the daily intake / output record (Issue #3271)
+  iv_intake.py                       IV intake of a day from its charted IV administrations (Issue #4888)
   oxygenation.py                     SpO₂ escalation triggers (Issue #561)
   pre_analytical.py                  specimen-error rates (Issue #561)
   hemolysis_redraw.py                hemolyzed flags + repeat-draw rules (Issue #3452)
@@ -363,6 +372,7 @@ clinosim/modules/observation/
     lab_constants.yaml               per-lab units / CVs / precision / limits / normals / panic (Issue #2302)
     lab_panels.yaml                  panel → components
     fluid_balance.yaml               parameters of fluid_balance_model.py (kidney / loop / intake / feedback)
+    iv_intake.yaml                   volume of a charted IV dose without a stated volume, read by iv_intake.py (Issue #4888)
     hemolysis_redraw.yaml            hemolyzed flags, redrawn analytes and repeat-draw delay (hemolysis_redraw.py)
     medication_effect_washout.yaml   days a drug acts on lab values after its stop (Issue #4178)
     medication_effect_onset.yaml     days from a course start to the drug's full effect on lab values (Issue #4274)

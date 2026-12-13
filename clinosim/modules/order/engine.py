@@ -1135,6 +1135,11 @@ def place_admission_orders(
         if not isinstance(med_spec, dict):
             continue
         schedule = med_spec.get("schedule")
+        if med_spec.get("only_if"):
+            # Issue #4887: ordered by the day loop on the first day the record shows its condition
+            # (``volume_gated_orders``). The placement-time draw is still made: the stay's stream is unchanged.
+            rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN)
+            continue
         course = protocol_medication_orders(
             {**med_spec, "dose": schedule["steps"][0]["dose"]} if schedule else med_spec,
             order_id=_first_line_order_id(encounter_id, med_idx, id_infix),
