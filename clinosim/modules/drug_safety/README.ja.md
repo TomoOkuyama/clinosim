@@ -38,11 +38,19 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   レギュラーインスリン、50% ブドウ糖液 50 mL、K 吸着薬) を単回投与で出す (翌日以降も閾値以上が続く間は
   K 吸着薬のみ再オーダー)。入院 daily loop から呼ばれ、
   RNG は消費しない。
-  外来 (Issue #4759): 患者の直近の外来 K (`OutpatientVisitLedger.last_potassium`、
-  `note_potassium`) が同じ 6.0 mmol/L 以上の間、受診時の処方更新から
+  外来 (Issue #4759, #4873): 受診時の処方更新は、読んだ K が同じ 6.0 mmol/L 以上の間、
   `hold_classes` の薬剤を外す (`holds_outpatient_renewal`)。この受診では K の
   再検も出し (`potassium_recheck_due`)、結果が閾値を下回れば処方更新に再び
   含める。薬剤は現在の服用薬のまま残る。独自の乱数は使わない。
+  各経路が読む K (規則は共通: オーダー・処方を書く時点までに結果が出ている溶血でない最新の K):
+  - 入院 MAR: 各投与予定は、それより前に結果が出たその入院の最新の K を読む
+    (`PotassiumHold.history`)。`hold_classes` の休薬は閾値以上の最初の結果から入院中続く。
+  - 退院処方: 退院時のその入院の最後の K を読み (`note_discharge_potassium`)、閾値以上なら
+    `hold_classes` の薬剤を処方から外す (カウンタ `discharge.hold.potassium`、理由
+    `K <値> mmol/L` の休薬を記録)。同じ呼び出しでその K を患者の外来受診台帳に記録する。
+  - 外来の処方更新: その受診自身の K を最初に読む (`potassium_at`)。処方は到着時ではなく
+    その結果が出た時刻に書く。受診自身の結果が無ければ受診台帳
+    (`OutpatientVisitLedger.last_potassium`、前回の外来、または直近の入院の退院時に記録した K) を読む。
   カリウム補充薬 (`potassium_chloride`、class `potassium_supplement`) は、より低い
   独自の規則 (`potassium_supplement_hold`、Issue #4758) で休薬する。投与前に
   結果が出ている溶血でない最新の K が 5.0 mmol/L 以上の間 (ADA / EASD / JBDS /

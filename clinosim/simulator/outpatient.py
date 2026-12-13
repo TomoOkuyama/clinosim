@@ -26,7 +26,14 @@ from clinosim.locale.loader import (
     well_child_vitals,
 )
 from clinosim.locale.localized import localized
-from clinosim.modules.drug_safety.hyperkalemia import POTASSIUM_LAB, note_potassium, potassium_recheck_due
+from clinosim.modules.drug_safety.hyperkalemia import (
+    POTASSIUM_LAB,
+    holds_for_hyperkalemia,
+    note_potassium,
+    potassium_at,
+    potassium_recheck_due,
+    potassium_resulted_at,
+)
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.metabolic import statin_monitoring
 from clinosim.modules.observation.engine import (
@@ -931,8 +938,6 @@ def _renewal_prescription(
     # rxopd-* MedicationRequest at JP p=200 seed=42).
     rx = None
     renews = bool(spec.get("prescriptions_renewed"))
-    last_potassium = patient.visit_ledger.last_potassium
-    potassium = last_potassium[1] if last_potassium is not None else None
     issued_at = visit_date
     if renews or post_discharge:
         decided_at = _visit_creatinine_result_time(visit_date, lab_results)
@@ -943,6 +948,13 @@ def _renewal_prescription(
         renews = renews or bool(restarted)
         if restarted:
             issued_at = decided_at
+    if renews and any(holds_for_hyperkalemia(med.drug_name) for med in patient.current_medications if med.drug_name):
+        # Issue #4873: a renewal that carries a potassium-raising drug is written once the visit's own
+        # potassium is resulted, and reads it; a renewal without one does not wait for it.
+        k_resulted = potassium_resulted_at(lab_results)
+        if k_resulted is not None:
+            issued_at = max(issued_at, k_resulted)
+    potassium = potassium_at(patient, lab_results, issued_at)
     if renews and patient.current_medications:
         # Issue #452 PR 3: readers now access `HomeMedication.drug_name` directly.
         # The `_normalize_home_medications` shim previously called here (PR 2)

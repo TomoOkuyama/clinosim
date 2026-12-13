@@ -101,6 +101,42 @@ def note_potassium(patient: PatientProfile, results: Iterable[OrderResult]) -> N
         ledger.last_potassium = history[-1]
 
 
+def note_discharge_potassium(
+    patient: PatientProfile, results: Iterable[OrderResult], discharge_time: datetime | None
+) -> float | None:
+    """Note the stay's last potassium on the patient's visit ledger at discharge
+    (Issue #4873), so the first outpatient renewal after the admission reads it,
+    and return it (mmol/L) for the discharge prescription. The last potassium is
+    the latest non-hemolyzed result at or before ``discharge_time`` (every result
+    when ``None``); ``None`` and no ledger change when there is none. No draws."""
+    stay = [r for r in results if discharge_time is None or r.result_datetime <= discharge_time]
+    history = potassium_history(stay)
+    if not history:
+        return None
+    note_potassium(patient, stay)
+    return history[-1][1]
+
+
+def potassium_at(patient: PatientProfile, results: Iterable[OrderResult], at: datetime) -> float | None:
+    """The potassium an outpatient prescription written at ``at`` reads (Issue
+    #4873): the latest non-hemolyzed potassium resulted at or before ``at``
+    among ``results`` (the visit's own labs), else the one on the patient's
+    visit ledger (earlier visits, and the last potassium of an admission
+    noted at discharge). ``None`` when there is none. No draws."""
+    own = [entry for entry in potassium_history(results) if entry[0] <= at]
+    if own:
+        return own[-1][1]
+    last = patient.visit_ledger.last_potassium
+    return last[1] if last is not None and last[0] <= at else None
+
+
+def potassium_resulted_at(results: Iterable[OrderResult]) -> datetime | None:
+    """When the latest non-hemolyzed potassium of ``results`` is resulted
+    (Issue #4873): the earliest time a prescription can read it."""
+    history = potassium_history(results)
+    return history[-1][0] if history else None
+
+
 def potassium_recheck_due(patient: PatientProfile) -> bool:
     """True when the next outpatient visit leaves a current medication out for
     the patient's last potassium (Issue #4759), so that visit rechecks the

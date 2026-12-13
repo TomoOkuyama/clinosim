@@ -3,10 +3,11 @@
 #   when potassium supplements are held and when outpatient prescriptions are held back.
 # Affects: Inpatient medication administration records (held doses with the potassium value as the
 #   reason), the one-time treatment orders on the day of a high result, the potassium supplement doses,
-#   and the renewal prescriptions at outpatient visits.
+#   the discharge prescriptions, and the renewal prescriptions at outpatient visits.
 # Read by: clinosim/modules/drug_safety/hyperkalemia.py and
 #   clinosim/modules/drug_safety/_hyperkalemia_thresholds.py; the outpatient rule in
-#   clinosim/simulator/outpatient.py reads the same threshold and classes. Validated by the
+#   clinosim/simulator/outpatient.py and the discharge rule in clinosim/simulator/discharge_rx.py read the
+#   same threshold and classes. Validated by the
 #   HyperkalemiaResponseFile model in clinosim/modules/drug_safety/_models.py.
 # How to edit: Text edit only. Drug classes and drug_id values must exist in the drug catalog; a
 #   misspelt key stops loading. treatment has one list per country (US, JP); an entry with ongoing: true
@@ -49,11 +50,21 @@
 #     potassium result, not only one at the treatment threshold;
 #   - the hold reason is the latest potassium resulted before the dose;
 #   - an outpatient visit's renewal prescription leaves out every drug in
-#     `hold_classes` while the patient's latest potassium on the visit ledger
-#     is at or above `treat_threshold_mmol_l`, and the visit rechecks the
-#     potassium; the drugs are renewed again once a result falls below the
-#     threshold (Issue #4759). The outpatient rule reads this file's
-#     threshold and classes — it has no data of its own;
+#     `hold_classes` while the potassium it reads is at or above
+#     `treat_threshold_mmol_l`, and the visit rechecks the potassium; the drugs
+#     are renewed again once a result falls below the threshold (Issue #4759).
+#     The outpatient rule reads this file's threshold and classes — it has no
+#     data of its own;
+#   - which potassium each path reads (Issue #4873): always the latest
+#     non-hemolyzed potassium resulted at or before the moment the order or
+#     prescription is written. Inpatient MAR: each scheduled dose reads the
+#     stay's latest result before it. Discharge prescription: the stay's last
+#     potassium at the discharge; the `hold_classes` drugs are left off when it
+#     is at or above the threshold, and that potassium is also noted for the
+#     first outpatient visit. Outpatient renewal: the visit's own potassium
+#     first (the prescription is written when it is resulted, not at the
+#     arrival, when the renewal carries a `hold_classes` drug), then the
+#     latest one of an earlier visit or of the last admission;
 #   - the country's `treatment` order set is placed as one-time doses on
 #     the first day a result reaches the threshold; on following days that
 #     stay at or above it only the `ongoing: true` entries (the potassium
