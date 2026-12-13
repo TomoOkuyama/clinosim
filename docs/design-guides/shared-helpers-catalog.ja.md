@@ -177,6 +177,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/order/pediatric_dose.py` `child_dosing(patient, encounter_id, admission_time, country)` / `dose_orders_for_child(orders, child)` | 未成年の入院・ED・退院処方・抗菌薬の用量の基準になる年齢と入院時に記録した体重 (成人は None) と、それに基づく投薬オーダーのその場での再計算。 |
 | `clinosim/modules/order/route.py` `determine_route(drug_name, clinical_intent, drug_id="")` | オーダーの投与経路。オーダーに書かれた経路語、なければ薬剤カタログの既定経路、なければ PO。オーダーエンジン・MAR・JP 薬剤オーダーコードが共有する。 |
 | `clinosim/modules/order/maintenance_iv_fluid.py` `is_maintenance_iv_fluid(order)` / `stop_maintenance_iv_fluid(orders, day, oral_diet_since_day, day_start)` | 維持輸液か (オーダーの `fluid_regimen` で判定。ボーラスや用量調整の輸液は除く) の判定と、食事が経口になった後または最大日数で入院時の維持輸液オーダーを中止する処理。 |
+| `clinosim/modules/order/crystalloid_course.py` `end_crystalloid_courses(orders, day_start=, io_records=, potassium=, dialysis_starts=)` | 輸液負荷 (`regimen: challenge` のプロトコル輸液) を、コース時間・無尿の日・治療閾値のカリウム・透析開始のうち最も早い時点で終了する (`administer_until`)。 |
 | `clinosim/modules/order/permissive_hypertension.py` `permissive_windows(orders)` / `permissive_hold_reason(drug, at, systolic_bp, windows)` | 発注済みオーダーの許容性高血圧の期間と、期間内で収縮期血圧が上限未満のときの降圧薬の保留理由。 |
 | `clinosim/simulator/encounter_setup.py` `extend_visit_to_procedures(encounter, procedures)` | 受診が最後の処置の終了まで続くよう延長する。 |
 | `clinosim/simulator/encounter_setup.py` `fit_procedures_in_stay(procedures, start, end)` | 各処置を在院期間内に収める (`end` が None なら在院中)。 |

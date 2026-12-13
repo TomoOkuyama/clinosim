@@ -844,6 +844,7 @@ def protocol_medication_orders(
         route=parsed.get("route") or med_spec.get("route", ""),
         duration_days=med_spec.get("duration_days", parsed.get("duration_days")),
         dose_max_quantity=parsed.get("dose_max_quantity"),
+        fluid_regimen=str(med_spec.get("regimen") or ""),
         order_set=order_set,
         notes=[{"text": _instruction}] if _instruction else [],
         dose_text_ja=language_slot(med_spec.get("dose_text"), "ja"),

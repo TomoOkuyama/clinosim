@@ -14,7 +14,8 @@
 #   inside the days of an acute stay.
 # Terms: Maintenance fluid = IV fluid covering daily needs. Bolus = one quick dose of fluid. Titrated = a
 #   rate adjusted to a target. Resuscitation = fast fluid replacement in shock or burns. NS = normal
-#   saline. Oral diet = soft or regular food. SD = standard deviation. General terms:
+#   saline. Challenge = fluid given for a limited course and then reassessed (AKI protocol, ended by
+#   crystalloid_course.yaml). Oral diet = soft or regular food. SD = standard deviation. General terms:
 #   docs/reference/glossary.md.
 #
 # Notes (kept from earlier maintainers):
@@ -41,8 +42,9 @@
 #     and the order carries it; the rule does not read the order's name or the
 #     words of its detail. The other regimens are left to run: a `bolus`, a
 #     `titrated` infusion (a rate set to a target, or stepped down), a
-#     `resuscitation` regimen (aggressive hydration, a burn formula) and
-#     `other` (a fluid given with its own end, such as "until oral intake", or
+#     `resuscitation` regimen (aggressive hydration, a burn formula), a
+#     `challenge` (a bounded fluid course the record ends, Issue #4876,
+#     `crystalloid_course.yaml`) and `other` (a fluid given with its own end, such as "until oral intake", or
 #     with no rate of its own).
 #
 # Sources of the values: none read for them. They are model choices that keep the
@@ -65,5 +67,6 @@ fluid_regimens:
   - bolus
   - titrated
   - resuscitation
+  - challenge
   - other
 maintenance_regimen: maintenance

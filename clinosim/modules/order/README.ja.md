@@ -252,6 +252,9 @@ from clinosim.modules.order.route import determine_route  # (drug_name, clinical
 from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid  # (order) -> bool; オーダーの fluid_regimen が維持輸液 (Issue #4398)
 from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> 中止したオーダー
 
+# AKI 晶質液の輸液負荷の終了 (Issue #4876)
+from clinosim.modules.order.crystalloid_course import end_crystalloid_courses  # (orders, day_start=, io_records=, potassium=, dialysis_starts=) -> 終了が早まったオーダー
+
 # 許容性高血圧の期間と降圧薬の保留 (Issue #3557, #3999)
 from clinosim.modules.order.permissive_hypertension import permissive_windows  # (orders) -> tuple[PermissiveWindow, ...]
 from clinosim.modules.order.permissive_hypertension import permissive_hold_reason  # (drug, at, systolic_bp, windows) -> 保留理由 | None
@@ -509,6 +512,7 @@ clinosim/modules/order/
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004); child_dosing / dose_orders_for_child — 未成年の入院時用量の基準になる年齢と入院時体重 (Issue #3999)
   route.py                           determine_route — 投与経路のヒューリスティック (Issue #2295, #3999)
   maintenance_iv_fluid.py            入院時の維持輸液オーダーの中止 (Issue #3409, #3999)
+  crystalloid_course.py              AKI 晶質液の輸液負荷の終了 (Issue #4876)
   permissive_hypertension.py         許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557, #3999)
   label_dose.py                      within_label — 国別の添付文書用量上限 (Issue #3012)
   dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — 用量テキストの強度を名前付き変種で読む。強度パターンはここだけ (Issue #4507)。parse_dose_string と FHIR の MAR パーサが読む投与経路・相・投与期間 (Issue #4509)
@@ -528,6 +532,7 @@ clinosim/modules/order/
     anticoagulant_reversal.yaml      anticoagulant_reversal.py が読む中和薬クラス・PCC の INR 区分・アンデキサネットの用法 (Issue #4306)
     admission_order_sets.yaml        入院時オーダーセットのうち病棟ケアにあたる支持療法オーダーの種類 (Issue #3242)
     maintenance_iv_fluid.yaml        維持輸液オーダーの終了条件、maintenance_iv_fluid.py が読む (Issue #3409)
+    crystalloid_course.yaml          AKI 晶質液の輸液負荷の長さと早期終了の条件、crystalloid_course.py が読む (Issue #4876)
     permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬、permissive_hypertension.py が読む (Issue #3557)
     calvert_dosing.yaml              absolute_dose.calvert_dose が読む Calvert の式の定数と推算 GFR の上限 (Issue #4292)
     prn_bronchodilator_trigger.yaml  頓用の短時間作用型気管支拡張薬の呼吸窮迫トリガと最小投与間隔 (prn_bronchodilator.py が読む) (Issue #4048)

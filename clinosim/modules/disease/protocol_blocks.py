@@ -801,6 +801,9 @@ class DrugEntry(BaseModel):
     only_if_severity: list[Severity] | None = None
     source_control_course: bool | None = None
     dapt_addon: bool | None = None
+    # Issue #4876: the regimen of a fluid entry (``maintenance_iv_fluid.yaml`` ``fluid_regimens``; a
+    # ``challenge`` ends by the record, ``crystalloid_course.yaml``), carried by its order as ``fluid_regimen``.
+    regimen: str | None = None
     # Not read (reported for a follow-up): free-text conditions and thresholds,
     # the pregnancy flag, the reperfusion eligibility.
     condition: str | None = None
@@ -811,6 +814,15 @@ class DrugEntry(BaseModel):
     # ``procedure`` / ``N/A`` are rejected by ``_validate_escalation_type_signal``.
     code_rxnorm: str | None = None
     note: str | None = None
+
+    @field_validator("regimen")
+    @classmethod
+    def _regimen_is_a_fluid_regimen(cls, value: str | None) -> str | None:
+        from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+
+        if value is not None and value not in maintenance_iv_fluid_rules().fluid_regimens:
+            raise ValueError(f"regimen {value!r} is not one of {list(maintenance_iv_fluid_rules().fluid_regimens)}")
+        return value
 
 
 class DrugBlockSettings(BaseModel):
