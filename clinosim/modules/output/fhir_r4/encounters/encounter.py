@@ -31,6 +31,7 @@ from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     chronic_condition_ids,
     encounter_admission_condition_id,
     end_stage_aware_codes,
+    generalises,
     needs_admission_diagnosis_condition,
     primary_condition_ref_from_codes,
     primary_merges_into_chronic,
@@ -555,7 +556,14 @@ def _set_diagnoses(
         # resolved to (rank=1), and when an earlier chronic emits the same
         # code (the builder keeps one Condition per emitted code).
         if chronic_condition_codes:
-            _emitted_codes: set[str] = set()
+            # Issue #4911: one entry per code and role. The discharge diagnosis's own code is
+            # listed once, and a generic comorbidity (F32.9, J44.9, J45.909) is not listed beside
+            # the more specific code of its family that the stay carries (F32.2, J44.1, J45.901).
+            _mapped_dd = map_diagnosis_code(primary_dx_code, country, sex=patient_sex) or primary_dx_code
+            _emitted_codes: set[str] = {_mapped_dd}
+            _stating_codes = [
+                map_diagnosis_code(_c, country, sex=patient_sex) or _c for _c in chronic_condition_codes if _c
+            ] + [_mapped_dd]
             _rank = 2
             # Issue #3873: a redundant E11.9 is not an emitted Condition.
             _redundant_e119 = redundant_uncomplicated_diabetes_indices(chronic_condition_codes)
@@ -567,6 +575,8 @@ def _set_diagnoses(
                 if _chronic_ids[_i] == _dd_ref:
                     _emitted_codes.add(_emitted_code)
                     continue  # already emitted as primary rank=1
+                if any(generalises(_emitted_code, _other) for _other in _stating_codes):
+                    continue
                 # Issue #3333: chronic codes that share an ICD-10 category
                 # (E11.311 / E11.42 / E11.65) are distinct problem-list
                 # Conditions, so only an identical emitted code is skipped to

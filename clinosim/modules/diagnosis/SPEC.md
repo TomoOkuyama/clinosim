@@ -231,6 +231,18 @@ A visit diagnosis and a problem-list entry of the same 3-character family are co
 
 The problem-list entry stays beside it. The reference data `reference_data/visit_diagnosis_refinement.yaml` decides what kind of Condition the specific visit code is: an *episode* (the default: a COPD exacerbation `J44.1`, a severe depressive episode `F32.2`, ketoacidosis `E11.10`; it is resolved when the stay ends) or a *refinement* of the ongoing disease (a CKD stage `N18.x`, a chronic diabetic complication `E11.2` to `E11.5`, heart failure type `I50`, chronic ischaemic heart disease `I25`, atrial fibrillation type `I48`; it stays active after the stay). Add a code prefix to `refines_problem` only for a lasting state of the disease. A Condition keeps one code, so the problem-list entry is not re-coded (the same reason as the end-stage kidney problem, Issue #4648). Guard: `tests/unit/output/test_specific_visit_diagnosis_4891.py`.
 
+### One diagnosis per code and role in `Encounter.diagnosis` (Issue #4911)
+
+`_set_diagnosis` (`output/fhir_r4/encounters/encounter.py`) lists one entry per code and role, judged on the codes as emitted in the country's system (after the country's code mapping):
+
+| Case | Result |
+|---|---|
+| the discharge diagnosis's code also on the problem list under another source code (ICD-10-CM M54.50 and M54.59 are both M54.5 in JP) | listed once, as the discharge diagnosis |
+| a generic comorbidity (`generalises` in `primary_ref.py`: `F32.9`, `J44.9`, `E11.9`, the unspecified `J45.909`) beside a more specific code of its family that the stay carries as discharge diagnosis or comorbidity (`F32.2`, `J44.1`, `E11.10`, `J45.901`) | the generic comorbidity is not listed; the problem list keeps it |
+| a generic admitting diagnosis (`A41.9`) beside a specific discharge diagnosis (`A41.81`) | both listed: the roles differ and the diagnosis became more specific during the stay |
+
+Only problem-list comorbidities are left out, so every encounter-diagnosis Condition stays referenced from its Encounter (Issue #3597). Guard: `tests/unit/output/test_encounter_diagnosis_roles.py`.
+
 ### Diagnostic "drift" implementation
 
 ```python

@@ -182,12 +182,12 @@ def test_soap_composition_plan_section_has_medication_and_procedure_entries():
                 {"reference": "MedicationRequest/mr-a", "display": "amlodipine"},
                 {"reference": "MedicationRequest/mr-b", "display": "aspirin"},
             ],
-            "Observation": [
+            "Observation@vital-signs": [
                 {"reference": "Observation/obs-1"},
                 {"reference": "Observation/obs-2"},
                 {"reference": "Observation/obs-3"},
             ],
-            "Condition": [{"reference": "Condition/cond-hypertension"}],
+            "Condition@encounter-diagnosis": [{"reference": "Condition/cond-hypertension"}],
         }
     }
     doc = _soap_doc()
@@ -279,7 +279,7 @@ def test_jp_clins_ds_344_extends_with_extra_conditions_from_index():
     primary_ref = f"Condition/{encounter_primary_condition_id('POP-000002', 'ENC-002')}"
     index = {
         "ENC-002": {
-            "Condition": [
+            "Condition@encounter-diagnosis": [
                 # Duplicate — must be de-duplicated.
                 {"reference": primary_ref, "display": "急性腎盂腎炎"},
                 {"reference": "Condition/cond-comorbid-hypertension", "display": "高血圧"},
@@ -431,3 +431,180 @@ def test_physical_examination_lists_vitals_not_laboratory_results():
     comp = _build_composition(doc, doc["narrative"]["sections"], "en", encounter_index=index, country="US")
     assert _refs(comp, "Physical examination") == ["Observation/hr"]
     assert _refs(comp, "Results at admission") == ["Observation/k"]
+
+
+# ------------------------------------------------------------------ #
+# Sections list what their text describes (every document type)
+# ------------------------------------------------------------------ #
+
+
+def _obs(rid: str, category: str, at: str, interpretation: str = "", enc: str = "ENC-9") -> dict:
+    res = {
+        "resourceType": "Observation",
+        "id": rid,
+        "encounter": {"reference": f"Encounter/{enc}"},
+        "effectiveDateTime": at,
+        "category": [{"coding": [{"code": category}]}],
+        "code": {"text": rid},
+    }
+    if interpretation:
+        res["interpretation"] = [{"coding": [{"code": interpretation}]}]
+    return _make_entry(res)
+
+
+def _sr(rid: str, category: str, authored: str) -> dict:
+    return _make_entry(
+        {
+            "resourceType": "ServiceRequest",
+            "id": rid,
+            "encounter": {"reference": "Encounter/ENC-9"},
+            "authoredOn": authored,
+            "category": [{"coding": [{"code": category}]}],
+            "code": {"text": rid},
+        }
+    )
+
+
+def _cond(rid: str, category: str, enc: str | None = "ENC-9") -> dict:
+    res = {
+        "resourceType": "Condition",
+        "id": rid,
+        "category": [{"coding": [{"code": category}]}],
+        "code": {"text": rid},
+        "recordedDate": "2020-01-01",
+    }
+    if enc:
+        res["encounter"] = {"reference": f"Encounter/{enc}"}
+    return _make_entry(res)
+
+
+def _encounter(diagnoses: list[tuple[str, str]]) -> dict:
+    return _make_entry(
+        {
+            "resourceType": "Encounter",
+            "id": "ENC-9",
+            "diagnosis": [
+                {"condition": {"reference": f"Condition/{cid}"}, "use": {"coding": [{"code": use}]}}
+                for cid, use in diagnoses
+            ],
+        }
+    )
+
+
+def _ds_doc(sections: dict, authored: str = "2026-02-17T13:00:00") -> dict:
+    doc = _hp_doc()
+    doc.update({"loinc_code": "18842-5", "authored_datetime": authored})
+    doc["narrative"] = {"sections": sections}
+    return doc
+
+
+def _build(doc: dict, index: dict, lang: str = "en", country: str = "US") -> dict:
+    return _build_composition(doc, doc["narrative"]["sections"], lang, encounter_index=index, country=country)
+
+
+@pytest.mark.unit
+def test_discharge_summary_follow_up_lists_no_laboratory_service_requests():
+    entries = [_sr("lab-1", "108252007", "2026-02-10T08:00:00"), _sr("lab-2", "108252007", "2026-02-11T08:00:00")]
+    doc = _ds_doc({"follow_up": "Follow up with PCP in 7-10 days."})
+    comp = _build(doc, _build_encounter_resource_index(entries))
+    assert _refs(comp, "Follow-up") == []
+
+
+@pytest.mark.unit
+def test_discharge_summary_hospital_course_lists_procedures_and_critical_results_only():
+    proc = _make_entry(
+        {
+            "resourceType": "Procedure",
+            "id": "proc-hd",
+            "encounter": {"reference": "Encounter/ENC-9"},
+            "performedDateTime": "2026-02-12T09:00:00",
+            "code": {"text": "Hemodialysis"},
+        }
+    )
+    entries = [
+        proc,
+        _obs("k-critical", "laboratory", "2026-02-12T06:00:00", "HH"),
+        _obs("k-high", "laboratory", "2026-02-12T07:00:00", "H"),
+        _obs("hr-1", "vital-signs", "2026-02-12T08:00:00"),
+        _obs("spo2-critical", "vital-signs", "2026-02-12T08:00:00", "LL"),
+        _obs("braden", "survey", "2026-02-12T08:30:00"),
+    ]
+    doc = _ds_doc({"hospital_course": "Hemodialysis; K 7.1 [critical]."})
+    comp = _build(doc, _build_encounter_resource_index(entries))
+    assert _refs(comp, "Hospital course") == ["Procedure/proc-hd", "Observation/k-critical"]
+
+
+@pytest.mark.unit
+def test_discharge_diagnoses_list_the_discharge_diagnosis_even_when_it_is_a_problem_list_entry():
+    entries = [
+        _cond("cond-primary-chronic", "problem-list-item", enc=None),
+        _cond("cond-complication", "encounter-diagnosis"),
+        _cond("cond-other-chronic", "problem-list-item", enc=None),
+        _encounter([("cond-primary-chronic", "DD"), ("cond-other-chronic", "CM"), ("cond-complication", "CM")]),
+    ]
+    index = _build_encounter_resource_index(entries)
+    doc = _ds_doc({"discharge_diagnoses": "COPD; complication."})
+    comp = _build(doc, index)
+    assert set(_refs(comp, "Discharge diagnoses")) == {"Condition/cond-primary-chronic", "Condition/cond-complication"}
+
+
+@pytest.mark.unit
+def test_admission_hp_past_medical_history_lists_problem_list_entries_not_the_stays_diagnoses():
+    entries = [
+        _cond("cond-htn", "problem-list-item", enc=None),
+        _cond("cond-sepsis", "encounter-diagnosis"),
+        _encounter([("cond-sepsis", "DD"), ("cond-htn", "CM")]),
+    ]
+    doc = _hp_doc()
+    doc["narrative"] = {"sections": {"past_medical_history": "HTN"}}
+    comp = _build(doc, _build_encounter_resource_index(entries))
+    assert _refs(comp, "Past medical history") == ["Condition/cond-htn"]
+
+
+@pytest.mark.unit
+def test_jp_eds_admission_diagnoses_list_the_admitting_diagnosis_not_the_stays_complications():
+    entries = [
+        _cond("cond-ad", "encounter-diagnosis"),
+        _cond("cond-dd", "encounter-diagnosis"),
+        _encounter([("cond-dd", "DD"), ("cond-ad", "AD")]),
+    ]
+    doc = _jp_ds_doc("ENC-9")
+    doc["authored_datetime"] = "2026-02-17T13:00:00"
+    comp = _build(doc, _build_encounter_resource_index(entries), lang="ja", country="JP")
+    children = {c["code"]["coding"][0]["code"]: c for c in comp["section"][0]["section"]}
+    assert [e["reference"] for e in children["342"]["entry"]][-1] == "Condition/cond-ad"
+    assert "Condition/cond-dd" not in [e["reference"] for e in children["342"]["entry"]]
+
+
+@pytest.mark.unit
+def test_ed_workup_does_not_list_vital_signs_and_triage_takes_the_first_set():
+    entries = [
+        _obs("hr-triage", "vital-signs", "2026-02-10T08:00:12"),
+        _obs("bp-triage", "vital-signs", "2026-02-10T08:00:41"),
+        _obs("hr-later", "vital-signs", "2026-02-10T09:00:00"),
+        _obs("lactate", "laboratory", "2026-02-10T08:30:00"),
+    ]
+    doc = _soap_doc("ENC-9")
+    doc.update({"loinc_code": "34878-9", "authored_datetime": "2026-02-10T10:00:00"})
+    doc["narrative"] = {"sections": {"ed_workup": "Lactate", "triage_details": "ESI 3", "physical_exam": "BP"}}
+    comp = _build(doc, _build_encounter_resource_index(entries))
+    assert _refs(comp, "ED workup") == ["Observation/lactate"]
+    assert _refs(comp, "Triage details") == ["Observation/hr-triage", "Observation/bp-triage"]
+    assert _refs(comp, "Physical exam") == ["Observation/hr-later"]
+
+
+@pytest.mark.unit
+def test_nurse_discharge_summary_takes_admission_set_and_discharge_set_of_scales():
+    entries = [
+        _obs("braden-adm", "survey", "2026-02-10T08:00:00"),
+        _obs("hr-adm", "vital-signs", "2026-02-10T08:00:00"),
+        _obs("news-mid", "survey", "2026-02-12T08:00:00"),
+        _obs("hr-mid", "vital-signs", "2026-02-12T08:00:00"),
+        _obs("braden-dc", "survey", "2026-02-17T09:00:00"),
+        _obs("hr-dc", "vital-signs", "2026-02-17T09:00:00"),
+    ]
+    doc = _ds_doc({"admission_status": "Admitted", "discharge_readiness": "Braden 22"})
+    doc["loinc_code"] = "34745-0"
+    comp = _build(doc, _build_encounter_resource_index(entries))
+    assert _refs(comp, "Admission status") == ["Observation/hr-adm", "Observation/braden-adm"]
+    assert _refs(comp, "Discharge readiness") == ["Observation/braden-dc"]

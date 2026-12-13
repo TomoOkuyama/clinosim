@@ -51,12 +51,29 @@ and nothing written after the document:
   set its text names, not the inpatient orders.
 - Observation sections take one category each: physical examination and
   triage the vital signs (and exam findings), results at admission the
-  laboratory results, ADL and risk assessments the surveys.
+  laboratory results, ADL and risk assessments the surveys. A section about
+  one assessment takes one set: `#first` / `#last` keeps the resources of
+  the earliest or latest moment (triage: the first vital signs; physical
+  examination: the latest; admission status of the nursing summary: the first
+  vital signs and scale scores; discharge readiness: the scale scores at
+  discharge). The ED workup lists no vital signs.
+- "Hospital course" lists the stay's procedures and its panic results
+  (`Observation@critical`, interpretation `HH` / `LL` / `AA`), which the text
+  names; not every vital sign and result of the stay.
+- The diagnosis sections list the Conditions of their role, read from
+  `Encounter.diagnosis[].use`: discharge diagnoses `Condition@DD` plus the
+  stay's encounter diagnoses (JP 344), admission diagnoses `Condition@AD` (JP
+  342), past medical history the problem-list entries the stay lists
+  (`Condition@problem-list-item`), so the discharge diagnosis that is a
+  problem-list entry is listed and the stay's own diagnoses are not "history".
+- "Follow-up" lists no entries: the follow-up visit is text only, and the
+  stay's laboratory requests are not follow-up appointments or referrals.
+  Add a row to the YAML when the record holds follow-up requests.
 - Every section, of every document type and country, leaves out a resource
   whose time (`authoredOn`, effective, performed or recorded time) is later
   than `Composition.date`; a document cannot cite what did not exist yet.
 
-A type in the YAML may be narrowed as `<resourceType>@<category code>`; the
+A type in the YAML may be narrowed as `<resourceType>@<category code>` (or `@<diagnosis role>`, `@critical`, with `#first` / `#last`); the
 index files each resource under its category codes as well. The shared
 selection is `select_section_entries` in `composition.py`.
 

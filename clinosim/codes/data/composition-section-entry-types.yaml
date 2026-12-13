@@ -33,6 +33,16 @@
 # `MedicationRequest@home` = the requests that continue a home medication. A section
 # never lists a resource written after the document's own date, whatever its type.
 #
+# A section lists what its text describes (Issue: section entries). "<type>@<role>" with a
+# diagnosis role (`Condition@DD` discharge diagnosis, `Condition@AD` admitting diagnosis) takes the
+# Conditions the Encounter names with that `diagnosis.use`; `Condition@problem-list-item` also
+# takes the problem-list entries the stay lists as comorbidity; `Observation@critical` takes the
+# panic laboratory results (see `critical_interpretation_codes` below). A trailing `#first` or `#last`
+# keeps only the resources of the earliest or latest minute among those of that key (the set of
+# vital signs or scale scores taken at admission or at the end of the stay), so a section about
+# one assessment does not list every one of the stay. A section whose content the record does not
+# hold as resources (`follow_up`: the follow-up visit is text only) lists no entries.
+#
 # Membership policy:
 #   * one row per section title; an empty list `[]` means "no entry[]"
 #   * resource-type strings are FHIR R4 resource names, verbatim
@@ -48,30 +58,35 @@ metadata:
     clinosim/modules/output/fhir_r4/documents/composition.py
     (_SECTION_ENTRY_TYPES) prior to hardcoded-review Phase A6.
 
+# Observation interpretation codes that mark a panic result; the hospital-course text names
+# these results first ("Significant results: K 7.1 mmol/L [critical]").
+# HH = critical high, LL = critical low, AA = critical abnormal.
+critical_interpretation_codes: [HH, LL, AA]
+
 sections:
   # SOAP outpatient / progress notes
   subjective: []
-  objective: [Observation, DiagnosticReport]
-  assessment: [Condition]
+  objective: ["Observation@vital-signs", "Observation@laboratory", "Observation@exam", DiagnosticReport]
+  assessment: ["Condition@DD", "Condition@encounter-diagnosis"]
   plan: [MedicationRequest, ServiceRequest, Procedure]
 
   # Admission H&P / progress
   chief_complaint: []
   hpi: []
-  past_medical_history: [Condition]
+  past_medical_history: ["Condition@problem-list-item"]
   medications_at_home: ["MedicationRequest@home"]
-  physical_exam: ["Observation@vital-signs", "Observation@exam"]
-  physical_examination: ["Observation@vital-signs", "Observation@exam"]
+  physical_exam: ["Observation@vital-signs#last", "Observation@exam"]
+  physical_examination: ["Observation@vital-signs#last", "Observation@exam"]
   admission_results: ["Observation@laboratory", DiagnosticReport]
-  triage_details: ["Observation@vital-signs"]
+  triage_details: ["Observation@vital-signs#first"]
 
   # Discharge summary (US path — JP eDS uses jp-clins-eds-section-codes.yaml)
   admission_summary: []
-  hospital_course: [Procedure, Observation]
-  discharge_diagnoses: [Condition]
+  hospital_course: [Procedure, "Observation@critical"]
+  discharge_diagnoses: ["Condition@DD", "Condition@encounter-diagnosis"]
   discharge_medications: ["MedicationRequest@discharge"]
-  discharge_evaluation: [Observation]
-  discharge_readiness: ["Observation@vital-signs"]
+  discharge_evaluation: ["Observation@vital-signs#last", "Observation@survey#last"]
+  discharge_readiness: ["Observation@survey#last"]
 
   # JP-eCheckup health-checkup report (Issue #3154). A type may be
   # narrowed to one declared profile as "<resourceType>|<profile URL>",
@@ -88,26 +103,26 @@ sections:
 
   # Nursing / rehab
   nursing_history: []
-  nursing_diagnosis: [Condition]
+  nursing_diagnosis: ["Condition@DD", "Condition@encounter-diagnosis"]
   nursing_interventions_provided: [Procedure]
-  admission_status: ["Observation@vital-signs", "Observation@survey"]
+  admission_status: ["Observation@vital-signs#first", "Observation@survey#first"]
   adl_assessment: ["Observation@survey"]
   risk_assessments: ["Observation@survey"]
   care_plan: [MedicationRequest, ServiceRequest, Procedure]
 
   # Ward-info & plan sections
-  diagnosis: [Condition]
+  diagnosis: ["Condition@DD", "Condition@encounter-diagnosis"]
 
   # ED / inpatient planning
-  ed_workup: [ServiceRequest, Observation, DiagnosticReport]
-  assessment_and_plan: [Condition, MedicationRequest, ServiceRequest, Procedure]
+  ed_workup: ["Observation@laboratory", ServiceRequest, DiagnosticReport]
+  assessment_and_plan: ["Condition@DD", "Condition@encounter-diagnosis", MedicationRequest, ServiceRequest, Procedure]
   treatment_plan: [MedicationRequest, ServiceRequest, Procedure]
   test_schedule: [ServiceRequest]
   surgery_schedule: [Procedure, ServiceRequest]
   other_plans: [MedicationRequest, ServiceRequest, Procedure]
-  follow_up: [ServiceRequest]
+  follow_up: []
   discharge_instructions: []
 
   # Rehab
-  functional_status: [Observation]
-  basic_movement: [Observation]
+  functional_status: ["Observation@survey"]
+  basic_movement: ["Observation@survey"]

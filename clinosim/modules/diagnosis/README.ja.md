@@ -174,6 +174,18 @@ problem list の項目はそのまま残る。詳細な受診コードがどの�
 項目は付け替えない (末期腎不全の problem と同じ理由、Issue #4648)。テスト:
 `tests/unit/output/test_specific_visit_diagnosis_4891.py`。
 
+## `Encounter.diagnosis` はコードと役割ごとに 1 件 (Issue #4911)
+
+`_set_diagnosis` (`output/fhir_r4/encounters/encounter.py`) は、国のコード体系に変換した後の
+コードを見て、コードと役割ごとに 1 件だけ載せる。退院時診断のコードが problem list に別の元コードで
+も入っている場合 (ICD-10-CM の M54.50 と M54.59 は JP でどちらも M54.5) は退院時診断としてだけ
+載せる。退院時診断または併存症の、より詳細なコード (`F32.2`・`J44.1`・`E11.10`・`J45.901`) の隣に
+ある一般形の併存症 (`primary_ref.py` の `generalises`。`F32.9`・`J44.9`・`E11.9`・unspecified の
+`J45.909`) は載せない (problem list には残る)。入院時診断が一般形 (`A41.9`)、退院時診断が詳細
+(`A41.81`) の組は、役割が違い、入院中に診断が詳しくなったものなので両方載せる。載せないのは
+problem list の併存症だけなので、encounter-diagnosis の Condition はすべて Encounter から参照された
+まま (Issue #3597)。テスト: `tests/unit/output/test_encounter_diagnosis_roles.py`。
+
 ## ディレクトリ構造
 
 ```
