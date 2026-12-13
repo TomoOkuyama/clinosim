@@ -177,7 +177,8 @@ def stop_ketoacidosis_infusions(orders: Iterable[Order], at: datetime, successor
             stop_order(order, stop_reason=STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION)
         else:
             stop_order(order, stop_reason=STOP_REASON_KETOACIDOSIS_RESOLVED)
-        order.end_datetime = max(end, order.ordered_datetime)
+        # A step that already ended (or ends sooner) keeps its own end (Issue #4905).
+        order.end_datetime = max(min(end, order.end_datetime or end), order.ordered_datetime)
     if replaced is not None and successor is not None and not successor.prior_order_id:
         successor.prior_order_id = replaced.order_id
     count("ketoacidosis.infusions.stopped", len(stopped))
