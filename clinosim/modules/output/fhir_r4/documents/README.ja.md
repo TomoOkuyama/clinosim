@@ -32,6 +32,29 @@ LOINC のバイタルサインコードを付けると、1 測定の健診 Obser
 BMI は健診 encounter で計測した身長・体重から算出し、同じ encounter に
 2 つ目の BMI は出さない (Issue #3167)。
 
+**section が列挙するもの (Issue #4874)。** section の `entry[]` は、section
+本文と同じ記録から、その section が扱うリソースだけを、文書作成後に書かれた
+ものを除いて列挙する。
+
+- 「自宅服用薬 (Medications at home / 服薬歴)」は持参薬を継続する処方
+  (`MedicationRequest@home`。意図が "Home medication (continue)" のオーダー。
+  MedicationRequest builder と同じ規則 `is_home_medication_order` を共有)
+  だけを参照する。入院中のオーダーは自宅服用薬ではない。入院で処方されな
+  かった持参薬には処方が無く、その場合 section に `entry` は付かない。
+- 「退院時処方 (Discharge medications、JP eDS の 444 も同じ)」は退院処方
+  (`MedicationRequest@discharge`、category `discharge`) だけを参照する。
+  本文に載る集合と同じで、入院中のオーダーは含めない。
+- Observation の section は category を 1 つずつ取る。身体所見・トリアージは
+  バイタルサイン (と診察所見)、入院時検査結果は検体検査、ADL・リスク評価は
+  質問票・評価尺度。
+- どの文書種別・国の section も、時刻 (`authoredOn`・実施/観察・記録時刻) が
+  `Composition.date` より後のリソースは参照しない。文書は、まだ存在しない
+  ものを引用できない。
+
+YAML の型は `<resourceType>@<category code>` で絞り込める。index は各リソース
+を category code 別にも登録する。共通の選択処理は `composition.py` の
+`select_section_entries`。
+
 ## Scope
 
 - **In scope**: `_bb_compositions` dispatch (`record.documents` を

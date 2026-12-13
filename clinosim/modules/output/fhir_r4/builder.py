@@ -57,6 +57,7 @@ from clinosim.modules.output.fhir_r4.demographics.smoking_alcohol import (
 from clinosim.modules.output.fhir_r4.documents.composition import (
     _bb_compositions,
     _build_encounter_resource_index,
+    home_medication_request_ids,
 )
 from clinosim.modules.output.fhir_r4.documents.document_reference_checkup import _bb_document_references_checkup
 from clinosim.modules.output.fhir_r4.documents.documents import _bb_document_references
@@ -941,7 +942,9 @@ def _build_bundle(
     _composition_builder_names = {"_bb_compositions", "_bb_imaging_report_compositions"}
     for builder in _BUNDLE_BUILDERS:
         if builder.__name__ in _composition_builder_names and ctx.encounter_resource_index is None:
-            ctx.encounter_resource_index = _build_encounter_resource_index(entries)
+            ctx.encounter_resource_index = _build_encounter_resource_index(
+                entries, home_medication_ids=home_medication_request_ids(record.get("orders") or [])
+            )
         # Issue #1217: populate the post-dedup MR id set right before the
         # MA builder runs so it can gate `MedicationAdministration.request
         # .reference` on the actual emitted MR surface (not the pre-dedup

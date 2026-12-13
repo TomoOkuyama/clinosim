@@ -32,8 +32,9 @@
 #   (empty in the base map; mirrors 344 for the primary Condition).
 # - discharge_diagnoses (344): additional Conditions beyond the primary
 #   (comorbidities recorded at discharge).
-# - discharge_medications (444): every MedicationRequest on the encounter
-#   (inpatient orders finished at discharge + discharge Rx). Spec
+# - discharge_medications (444): the take-home prescriptions of the encounter
+#   (MedicationRequest category `discharge`), the set the section text lists;
+#   the inpatient orders of the stay are not listed (Issue #4874). Spec
 #   `medicationOnDischargeSection.entry` targetProfile is
 #   JP_MedicationRequest_eCS, cardinality 0..* — safe to append.
 # - hospital_course (333) is INTENTIONALLY omitted from `multi_entry_types`:
@@ -95,7 +96,7 @@ sections:
   discharge_medications:
     code: "444"
     title: 退院時投薬指示             # medicationOnDischargeSection
-    multi_entry_types: [MedicationRequest]
+    multi_entry_types: ["MedicationRequest@discharge"]
   discharge_instructions:
     code: "424"
     title: 退院時方針指示             # instructionOnDischargeSection
