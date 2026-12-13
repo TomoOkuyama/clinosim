@@ -253,14 +253,11 @@ def test_jp_clins_ds_populates_admission_diagnoses_from_primary_when_no_index():
 @pytest.mark.unit
 def test_jp_clins_ds_444_populated_with_discharge_medication_requests():
     doc = _jp_ds_doc()
-    index = {
-        "ENC-002": {
-            "MedicationRequest": [
-                {"reference": "MedicationRequest/rxdc-aaa", "display": "レボフロキサシン"},
-                {"reference": "MedicationRequest/rxdc-bbb", "display": "ロキソプロフェン"},
-            ],
-        }
-    }
+    rx = [
+        {"reference": "MedicationRequest/rxdc-aaa", "display": "レボフロキサシン"},
+        {"reference": "MedicationRequest/rxdc-bbb", "display": "ロキソプロフェン"},
+    ]
+    index = {"ENC-002": {"MedicationRequest": rx, "MedicationRequest@discharge": rx}}
     comp = _build_composition(doc, doc["narrative"]["sections"], "ja", encounter_index=index, country="JP")
     children = {c["code"]["coding"][0]["code"]: c for c in comp["section"][0]["section"]}
     entries = children["444"].get("entry") or []
@@ -307,3 +304,130 @@ def test_jp_clins_ds_444_absent_entry_when_no_medication_index():
     comp = _build_composition(doc, doc["narrative"]["sections"], "ja", encounter_index={}, country="JP")
     children = {c["code"]["coding"][0]["code"]: c for c in comp["section"][0]["section"]}
     assert "entry" not in children["444"]
+
+
+# ------------------------------------------------------------------ #
+# Issue #4874: medication sections list the requests the text is about,
+# and no section lists what was written after the document.
+# ------------------------------------------------------------------ #
+
+
+def _mr(rid: str, category: str, authored: str, drug: str) -> dict:
+    return _make_entry(
+        {
+            "resourceType": "MedicationRequest",
+            "id": rid,
+            "encounter": {"reference": "Encounter/ENC-9"},
+            "authoredOn": authored,
+            "category": [{"coding": [{"code": category}]}],
+            "medicationCodeableConcept": {"text": drug},
+        }
+    )
+
+
+def _stay_entries() -> list[dict]:
+    return [
+        _mr("mr-home", "inpatient", "2026-01-25T02:30:00", "Amlodipine"),  # home drug continued in hospital
+        _mr("mr-late-home", "inpatient", "2026-01-26T02:30:00", "Candesartan"),  # a home order written after the note
+        _mr("mr-iv", "inpatient", "2026-01-25T02:24:00", "Famotidine"),
+        _mr("mr-ins", "inpatient", "2026-01-29T07:38:00", "Insulin"),
+        _mr("mr-dc", "discharge", "2026-02-17T12:30:00", "Amlodipine"),
+    ]
+
+
+def _hp_doc() -> dict:
+    doc = _soap_doc("ENC-9")
+    doc.update(
+        {
+            "document_id": "doc-ENC-9-hp-01",
+            "loinc_code": "34117-2",
+            "authored_datetime": "2026-01-25T04:30:00",
+            "narrative": {"sections": {"medications_at_home": "Amlodipine", "assessment_and_plan": "Admit."}},
+        }
+    )
+    return doc
+
+
+def _refs(comp: dict, title: str) -> list[str]:
+    section = next(s for s in comp["section"] if s["title"] == title)
+    return [e["reference"] for e in section.get("entry", [])]
+
+
+@pytest.mark.unit
+def test_index_files_requests_by_category_and_home_with_their_moment():
+    index = _build_encounter_resource_index(
+        _stay_entries(), home_medication_ids=frozenset({"mr-home", "mr-late-home"})
+    )["ENC-9"]
+    assert [r["reference"] for r in index["MedicationRequest@home"]] == [
+        "MedicationRequest/mr-home",
+        "MedicationRequest/mr-late-home",
+    ]
+    assert [r["reference"] for r in index["MedicationRequest@discharge"]] == ["MedicationRequest/mr-dc"]
+    assert index["MedicationRequest@home"][0].moment == "2026-01-25T02:30:00"
+    assert len(index["MedicationRequest"]) == 5
+
+
+@pytest.mark.unit
+def test_admission_hp_medications_at_home_lists_only_home_requests_written_before_the_note():
+    index = _build_encounter_resource_index(_stay_entries(), home_medication_ids=frozenset({"mr-home", "mr-late-home"}))
+    doc = _hp_doc()
+    comp = _build_composition(doc, doc["narrative"]["sections"], "en", encounter_index=index, country="US")
+    assert _refs(comp, "Medications at home") == ["MedicationRequest/mr-home"]
+
+
+@pytest.mark.unit
+def test_admission_hp_medications_at_home_has_no_entry_when_no_home_request_exists():
+    index = _build_encounter_resource_index(_stay_entries())
+    doc = _hp_doc()
+    comp = _build_composition(doc, doc["narrative"]["sections"], "en", encounter_index=index, country="US")
+    assert _refs(comp, "Medications at home") == []
+
+
+@pytest.mark.unit
+def test_discharge_summary_discharge_medications_lists_only_take_home_prescriptions():
+    index = _build_encounter_resource_index(_stay_entries())
+    doc = _hp_doc()
+    doc.update({"loinc_code": "18842-5", "authored_datetime": "2026-02-17T13:00:00"})
+    doc["narrative"] = {"sections": {"discharge_medications": "Amlodipine"}}
+    comp = _build_composition(doc, doc["narrative"]["sections"], "en", encounter_index=index, country="US")
+    assert _refs(comp, "Discharge medications") == ["MedicationRequest/mr-dc"]
+
+
+@pytest.mark.unit
+def test_jp_discharge_summary_444_lists_only_take_home_prescriptions():
+    index = _build_encounter_resource_index(_stay_entries())
+    doc = _jp_ds_doc("ENC-9")
+    doc["authored_datetime"] = "2026-02-17T13:00:00"
+    comp = _build_composition(doc, doc["narrative"]["sections"], "ja", encounter_index=index, country="JP")
+    children = {c["code"]["coding"][0]["code"]: c for c in comp["section"][0]["section"]}
+    assert [e["reference"] for e in children["444"]["entry"]] == ["MedicationRequest/mr-dc"]
+
+
+@pytest.mark.unit
+def test_plan_section_leaves_out_requests_written_after_the_note():
+    index = _build_encounter_resource_index(_stay_entries())
+    doc = _hp_doc()
+    comp = _build_composition(doc, doc["narrative"]["sections"], "en", encounter_index=index, country="US")
+    assert _refs(comp, "Assessment and plan") == ["MedicationRequest/mr-home", "MedicationRequest/mr-iv"]
+
+
+@pytest.mark.unit
+def test_physical_examination_lists_vitals_not_laboratory_results():
+    def obs(rid: str, category: str) -> dict:
+        return _make_entry(
+            {
+                "resourceType": "Observation",
+                "id": rid,
+                "encounter": {"reference": "Encounter/ENC-9"},
+                "effectiveDateTime": "2026-01-25T03:00:00",
+                "category": [{"coding": [{"code": category}]}],
+                "code": {"text": rid},
+            }
+        )
+
+    index = _build_encounter_resource_index([obs("hr", "vital-signs"), obs("k", "laboratory"), obs("gcs", "survey")])
+    doc = _hp_doc()
+    doc["narrative"] = {"sections": {"physical_examination": "BP 120/80", "admission_results": "K 4.1"}}
+    comp = _build_composition(doc, doc["narrative"]["sections"], "en", encounter_index=index, country="US")
+    assert _refs(comp, "Physical examination") == ["Observation/hr"]
+    assert _refs(comp, "Results at admission") == ["Observation/k"]

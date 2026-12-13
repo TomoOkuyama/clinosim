@@ -340,8 +340,76 @@ def _resource_display(resource: dict) -> str:
     return ""
 
 
+class _IndexedRef(dict):
+    """One ``Composition.section.entry`` Reference, plus the moment it was recorded.
+
+    A plain ``{"reference", "display"?}`` dict as far as the output goes; ``moment``
+    (``YYYY-MM-DDTHH:MM:SS``, empty when the resource carries no time) lets a section
+    leave out what was written after the document (Issue #4874). It is not output.
+    """
+
+    moment: str = ""
+
+
+_MOMENT_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2})?")
+
+
+def _moment_key(value: Any) -> str:
+    """``YYYY-MM-DDTHH:MM:SS`` of an ISO date or date-time (zone dropped), or ``""``.
+
+    A date alone is the start of that day. Composition dates and resource times are
+    both built before the export applies a zone, so the two compare as written.
+    """
+    match = _MOMENT_PATTERN.match(str(value or "").strip())
+    if match is None:
+        return ""
+    text = match.group(0)
+    return text if "T" in text else f"{text}T00:00:00"
+
+
+def _resource_moment(resource: dict) -> str:
+    """When the resource was written or happened (``""`` when it carries no time).
+
+    ``authoredOn`` for requests, the effective time for observations and reports, the
+    performed time for procedures, the recorded (else onset) date for conditions.
+    """
+    rtype = resource.get("resourceType")
+    if rtype in ("MedicationRequest", "ServiceRequest"):
+        return _moment_key(resource.get("authoredOn"))
+    if rtype in ("Observation", "DiagnosticReport"):
+        return _moment_key(
+            resource.get("effectiveDateTime")
+            or (resource.get("effectivePeriod") or {}).get("start")
+            or resource.get("issued")
+        )
+    if rtype == "Procedure":
+        return _moment_key(resource.get("performedDateTime") or (resource.get("performedPeriod") or {}).get("start"))
+    if rtype == "Condition":
+        return _moment_key(resource.get("recordedDate") or resource.get("onsetDateTime"))
+    return ""
+
+
+def home_medication_request_ids(orders: list[Any]) -> frozenset[str]:
+    """The ``MedicationRequest.id`` of every home-medication order of a record (Issue #4874).
+
+    The ids the "Medications at home" section may list: the requests that continue a
+    drug the patient took before the stay (:func:`is_home_medication_order`).
+    """
+    from clinosim.modules.output.fhir_r4.medications.medications import _resolve_mr_id, is_home_medication_order
+
+    ids: set[str] = set()
+    for order in orders:
+        if not isinstance(order, dict) or order.get("order_type") != "medication":
+            continue
+        order_id = str(order.get("order_id") or "")
+        if order_id and is_home_medication_order(order):
+            ids.add(_resolve_mr_id(order_id))
+    return frozenset(ids)
+
+
 def _build_encounter_resource_index(
     entries: list[dict[str, Any]],
+    home_medication_ids: frozenset[str] = frozenset(),
 ) -> dict[str, dict[str, list[dict[str, str]]]]:
     """Bucket already-emitted bundle entries by encounter and resourceType.
 
@@ -350,6 +418,12 @@ def _build_encounter_resource_index(
     Only resource types in :data:`RESOURCE_TYPES_INDEXED` are indexed;
     resources without an ``encounter.reference`` (or with an id that
     does not match the expected ``Encounter/<id>`` shape) are skipped.
+
+    Besides the buckets named by resource type, each resource is also filed under
+    ``"<type>@<category code>"`` (``MedicationRequest@discharge``,
+    ``Observation@vital-signs``) and, for a MedicationRequest whose id is in
+    ``home_medication_ids``, under ``MedicationRequest@home`` (Issue #4874), so a
+    section takes only the kind of resource it is about.
 
     The returned Reference dicts are ready to drop into
     ``Composition.section[].entry[]``. When a resource carries a
@@ -379,7 +453,8 @@ def _build_encounter_resource_index(
         rid = res.get("id")
         if not rid:
             continue
-        ref_entry: dict[str, str] = {"reference": f"{rtype}/{rid}"}
+        ref_entry = _IndexedRef(reference=f"{rtype}/{rid}")
+        ref_entry.moment = _resource_moment(res)
         disp = _resource_display(res)
         if disp:
             ref_entry["display"] = disp
@@ -397,6 +472,10 @@ def _build_encounter_resource_index(
             for c in cat.get("coding") or []
             if isinstance(c, dict) and c.get("code")
         ]
+        for code in dict.fromkeys(categories):
+            index[enc_id].setdefault(f"{rtype}@{code}", []).append(ref_entry)
+        if rtype == "MedicationRequest" and rid in home_medication_ids:
+            index[enc_id].setdefault("MedicationRequest@home", []).append(ref_entry)
         for profile in (res.get("meta") or {}).get("profile") or []:
             index[enc_id].setdefault(f"{rtype}|{profile}", []).append(ref_entry)
             for code in dict.fromkeys(categories):
@@ -447,10 +526,38 @@ def _section_entry_types() -> dict[str, tuple[str, ...]]:
 _SECTION_ENTRY_TYPES: dict[str, tuple[str, ...]] = _section_entry_types()
 
 
+def select_section_entries(
+    bucket: dict[str, list[dict[str, str]]],
+    types: tuple[str, ...],
+    document_time: str = "",
+) -> list[dict[str, str]]:
+    """The References a section lists: the resources of its ``types``, none written after the document.
+
+    One rule for every document type and country (Issue #4874). A document cannot
+    cite what did not exist when it was written, so a resource whose time
+    (:func:`_resource_moment`) is later than ``document_time`` is left out; one
+    without a time stays. A resource named by two of the ``types`` is listed once.
+    The result holds plain ``{"reference", "display"?}`` dicts.
+    """
+    limit = _moment_key(document_time)
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for rtype in types:
+        for ref in bucket.get(rtype, []):
+            reference = ref["reference"]
+            moment = getattr(ref, "moment", "")
+            if reference in seen or (limit and moment and moment > limit):
+                continue
+            seen.add(reference)
+            out.append(dict(ref))
+    return out
+
+
 def _derive_section_entries(
     section_title: str,
     encounter_id: str,
     encounter_index: dict[str, dict[str, list[dict[str, str]]]] | None,
+    document_time: str = "",
 ) -> list[dict[str, str]]:
     """Return ``Composition.section[].entry[]`` for the generic builder.
 
@@ -480,11 +587,7 @@ def _derive_section_entries(
     # the index with the same literal — the resolver would rewrite it
     # to an opaque form the test never saw).
     bucket = encounter_index.get(resolved_enc) or encounter_index.get(encounter_id) or {}
-    out: list[dict[str, str]] = []
-    for rtype in types:
-        for ref in bucket.get(rtype, []):
-            out.append(ref)
-    return out
+    return select_section_entries(bucket, types, document_time)
 
 
 def _bb_compositions(ctx: BundleContext) -> list[dict[str, Any]]:
@@ -965,6 +1068,7 @@ def _build_composition_generic(
             section_title,
             encounter_id,
             encounter_index,
+            authored_dt,
         )
         if _section_entry_refs:
             entry["entry"] = _section_entry_refs

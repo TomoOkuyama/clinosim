@@ -333,6 +333,18 @@ def _apply_order_end(resource: dict[str, Any], order: dict, authored: str) -> No
             repeat["boundsPeriod"] = {"start": start, "end": end_iso} if start else {"end": end_iso}
 
 
+def is_home_medication_order(order: dict) -> bool:
+    """Whether a CIF medication order is the continuation of a home medication.
+
+    The one rule for "this order is a home medication" (Issue #4874): the
+    MedicationRequest builder (course of therapy, status, dispense request) and
+    the clinical-document builder (which requests the "Medications at home"
+    section lists) both read it, so they cannot disagree. The admission order
+    that continues a home drug carries the intent "Home medication (continue)".
+    """
+    return "home medication" in str(order.get("clinical_intent", "") or "").lower()
+
+
 def _resolve_mr_id(order_id: str) -> str:
     """Return the FHIR MedicationRequest.id for a CIF Order (Issue #853).
 
@@ -1169,7 +1181,7 @@ def _build_medication_request(
     medication_intent = order.get("medication_intent", "")  # Issue #349 Phase 2
     _ci_lower = str(order.get("clinical_intent", "") or "").lower()
     _episodic_kw = ("supportive:", "ed treatment:", "day ", "dvt_prophylaxis", "antibiotic", "escalation")
-    _is_home_med = "home medication" in _ci_lower
+    _is_home_med = is_home_medication_order(order)
     _is_episodic = (not _is_home_med) and any(kw in _ci_lower for kw in _episodic_kw)
     status_val, intent_val, _is_stop_order = _resolve_mr_status_and_intent(
         order, encounter_type, _structural_key, _is_home_med, _is_episodic

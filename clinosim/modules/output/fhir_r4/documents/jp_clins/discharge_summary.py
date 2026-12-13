@@ -118,6 +118,7 @@ def _build_jp_clins_discharge_summary_composition(
     from clinosim.modules.output.fhir_r4.documents.composition import (
         _build_composition_generic,
         _section_title_from_section_display,
+        select_section_entries,
     )
 
     # 共通 field(id / subject / date / author / encounter / attester /
@@ -297,13 +298,11 @@ def _build_jp_clins_discharge_summary_composition(
             # that pre-key the index with the raw id still resolve.
             _resolved_enc = resolve_encounter_id(_enc_id)
             _bucket = encounter_index.get(_resolved_enc) or encounter_index.get(_enc_id) or {}
-            _extra: list[dict[str, str]] = []
-            for _rtype in _multi_types:
-                for _ref_entry in _bucket.get(_rtype, []):
-                    if _ref_entry.get("reference") in _existing_refs:
-                        continue
-                    _extra.append(_ref_entry)
-                    _existing_refs.add(_ref_entry.get("reference"))
+            _extra = [
+                _ref_entry
+                for _ref_entry in select_section_entries(_bucket, _multi_types, _o(doc, "authored_datetime", "") or "")
+                if _ref_entry.get("reference") not in _existing_refs
+            ]
             if _extra:
                 section_obj.setdefault("entry", []).extend(_extra)
         # 342 (入院時診断) mirrors 344 primary Condition when the index

@@ -27,6 +27,12 @@
 # section) rather than a Python literal makes the surface auditable
 # and lets a reviewer check it against upstream profile guidance.
 #
+# Narrowing a type (Issue #4874): "<resourceType>@<category code>" lists only the
+# resources of that type whose category carries the code (`MedicationRequest@discharge`
+# = take-home prescriptions, `Observation@vital-signs`, `Observation@laboratory`);
+# `MedicationRequest@home` = the requests that continue a home medication. A section
+# never lists a resource written after the document's own date, whatever its type.
+#
 # Membership policy:
 #   * one row per section title; an empty list `[]` means "no entry[]"
 #   * resource-type strings are FHIR R4 resource names, verbatim
@@ -53,19 +59,19 @@ sections:
   chief_complaint: []
   hpi: []
   past_medical_history: [Condition]
-  medications_at_home: [MedicationRequest]
-  physical_exam: [Observation]
-  physical_examination: [Observation]
-  admission_results: [Observation, DiagnosticReport]
-  triage_details: [Observation]
+  medications_at_home: ["MedicationRequest@home"]
+  physical_exam: ["Observation@vital-signs", "Observation@exam"]
+  physical_examination: ["Observation@vital-signs", "Observation@exam"]
+  admission_results: ["Observation@laboratory", DiagnosticReport]
+  triage_details: ["Observation@vital-signs"]
 
   # Discharge summary (US path — JP eDS uses jp-clins-eds-section-codes.yaml)
   admission_summary: []
   hospital_course: [Procedure, Observation]
   discharge_diagnoses: [Condition]
-  discharge_medications: [MedicationRequest]
+  discharge_medications: ["MedicationRequest@discharge"]
   discharge_evaluation: [Observation]
-  discharge_readiness: [Observation]
+  discharge_readiness: ["Observation@vital-signs"]
 
   # JP-eCheckup health-checkup report (Issue #3154). A type may be
   # narrowed to one declared profile as "<resourceType>|<profile URL>",
@@ -84,9 +90,9 @@ sections:
   nursing_history: []
   nursing_diagnosis: [Condition]
   nursing_interventions_provided: [Procedure]
-  admission_status: [Observation]
-  adl_assessment: [Observation]
-  risk_assessments: [Observation]
+  admission_status: ["Observation@vital-signs", "Observation@survey"]
+  adl_assessment: ["Observation@survey"]
+  risk_assessments: ["Observation@survey"]
   care_plan: [MedicationRequest, ServiceRequest, Procedure]
 
   # Ward-info & plan sections

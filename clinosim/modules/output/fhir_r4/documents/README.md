@@ -36,6 +36,30 @@ profiles, which one checkup measurement cannot meet. The checkup BMI is
 computed from the height and weight charted on the checkup encounter, which
 charts no second BMI (Issue #3167).
 
+**What a section lists (Issue #4874).** A section's `entry[]` names the
+resources the section is about, from the same record the section text reads,
+and nothing written after the document:
+
+- "Medications at home" lists the requests that continue a home medication
+  (`MedicationRequest@home`, the orders whose intent is "Home medication
+  (continue)", one rule shared with the MedicationRequest builder in
+  `is_home_medication_order`). The inpatient orders of the stay are not
+  home medications. A home drug the stay did not order has no request, and
+  the section then carries no `entry`.
+- "Discharge medications" (JP eDS section 444 too) lists the take-home
+  prescriptions (`MedicationRequest@discharge`, category `discharge`), the
+  set its text names, not the inpatient orders.
+- Observation sections take one category each: physical examination and
+  triage the vital signs (and exam findings), results at admission the
+  laboratory results, ADL and risk assessments the surveys.
+- Every section, of every document type and country, leaves out a resource
+  whose time (`authoredOn`, effective, performed or recorded time) is later
+  than `Composition.date`; a document cannot cite what did not exist yet.
+
+A type in the YAML may be narrowed as `<resourceType>@<category code>`; the
+index files each resource under its category codes as well. The shared
+selection is `select_section_entries` in `composition.py`.
+
 ## Scope
 
 - **In scope**: `_bb_compositions` dispatch (walks `record.documents`

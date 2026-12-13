@@ -189,7 +189,9 @@ def _build_jp_echeckup_general_composition(
         )
         # Issue #3154: the results section references the checkup's
         # eCheckup Observations (composition-section-entry-types.yaml).
-        refs = _derive_section_entries(key, _o(doc, "encounter_id", "") or "", encounter_index)
+        refs = _derive_section_entries(
+            key, _o(doc, "encounter_id", "") or "", encounter_index, _o(doc, "authored_datetime", "") or ""
+        )
         if refs:
             section_entries[-1]["entry"] = refs
     comp["section"] = section_entries
