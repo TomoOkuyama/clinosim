@@ -175,11 +175,13 @@ clinosim/modules/diagnosis/
   _diagnosis_thresholds.py       working / confirmed cutoffs + age priors + neutral LR fallbacks (Issue #637)
   organism_code.py               `isolate_refined_code`: the organism-specific pneumonia and sepsis codes follow an isolate of the stay's cultures, never the confidence alone (Issues #3645, #3833)
   lab_derived_dx.py              POST_ENCOUNTER enricher: Creatinine peak -> N17.9 working dx (Issue #1326)
+  visit_diagnosis_refinement.py  visit_code_refines_problem: reads the table below (Issue #4891)
   sex_gating.py                  ICD-10 sex gating: is_sex_locked_for, pick_sex_compatible_dx_code, SexRestrictionRules (Issue #947)
   reference_data/
     builtin_differentials.yaml   built-in differential library
     icd10_sex_restrictions.yaml  ICD-10 codes locked to one sex (sex_gating.py)
     organism_pneumonia_codes.yaml  isolate (SNOMED organism) -> J13 / J14 / J15.x for a pneumonia stay (Issue #3645)
+    visit_diagnosis_refinement.yaml  a specific visit code beside a general problem-list entry: an episode or a refinement of the ongoing disease (Issue #4891; rule in SPEC.md)
     organism_sepsis_codes.yaml     blood-culture isolate -> A40.x / A41.x for a sepsis stay, A41.9 with no isolate; S. aureus by its cefazolin result (Issue #3833)
   SPEC.md                        extended design reference (not runtime)
 ```
