@@ -275,6 +275,7 @@ from clinosim.modules.order.volume_gated_orders import (
 
 # AKI crystalloid challenge end (Issue #4876)
 from clinosim.modules.order.crystalloid_course import end_crystalloid_courses  # (orders, day_start=, io_records=, potassium=, dialysis_starts=) -> the orders whose end moved earlier
+from clinosim.modules.order.crystalloid_course import bound_fluid_course  # (order, spec) -> None; caps a maintenance drip and ends a bolus/titrated/resuscitation/perioperative fluid order at its course end (Issues #4895, #4896)
 
 # Permissive hypertension window and antihypertensive hold (Issue #3557, #3999)
 from clinosim.modules.order.permissive_hypertension import permissive_windows  # (orders) -> tuple[PermissiveWindow, ...]

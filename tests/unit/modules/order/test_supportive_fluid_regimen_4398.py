@@ -10,6 +10,7 @@ medication is named by its fluid and rate, the category is not part of the name.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -20,6 +21,7 @@ import yaml
 import clinosim
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.modules.disease import protocol as protocol_module
+from clinosim.modules.order.crystalloid_course import crystalloid_course_rules
 from clinosim.modules.order.engine import place_admission_orders, supportive_detail_raw
 from clinosim.modules.order.maintenance_iv_fluid import (
     is_maintenance_iv_fluid,
@@ -105,10 +107,12 @@ def test_the_order_carries_the_regimen_of_its_line_and_no_category_name(country:
         medication = [o for o in placed if o.order_type == OrderType.MEDICATION and o.drug_id == sup["drug_id"]]
         checked += len(medication)
         for o in medication:
-            if o.display_name != detail or o.fluid_regimen != sup["regimen"]:
+            # A maintenance drip above the cap is named by the capped rate (Issue #4896).
+            capped = re.sub(r"\d+ mL/h", f"{crystalloid_course_rules().maintenance_rate_cap_ml_per_h:g} mL/h", detail)
+            if o.display_name not in {detail, capped} or o.fluid_regimen != sup["regimen"]:
                 wrong.append((disease, o.display_name, o.fluid_regimen))
-        # The stop rule selects exactly the maintenance orders.
-        assert {is_maintenance_iv_fluid(o) for o in medication} <= {sup["regimen"] == "maintenance"}
+        # The stop rule selects the maintenance orders and the perioperative ("other", Issue #4896) ones.
+        assert {is_maintenance_iv_fluid(o) for o in medication} <= {sup["regimen"] in {"maintenance", "other"}}
     assert wrong == []
     assert checked >= 20
 

@@ -5,8 +5,8 @@
 #   IV intake, and therefore the fluid balance of the stay.
 # Read by: clinosim/modules/order/maintenance_iv_fluid.py, applied in the inpatient daily loop.
 # How to edit: Text edit only. `oral_diets` are diet order names from the protocols. `fluid_regimens`
-#   lists the allowed regimens of a protocol's IV fluid line; only the one named in `maintenance_regimen`
-#   is stopped by this rule. Do not decide by an order's name or detail text.
+#   lists the allowed regimens of a protocol's IV fluid line; the regimens of `oral_stop_regimens`
+#   (maintenance, other) are stopped by this rule. Do not decide by an order's name or detail text.
 # Units: `grace_days` and `max_days` in hospital days; `oral_intake_mean_ml_after_stop` and
 #   `oral_intake_sd_ml_after_stop` in mL per day (mean and standard deviation of the drinking after the
 #   drip stops, at the reference body weight of 70 kg).
@@ -44,8 +44,9 @@
 #     `titrated` infusion (a rate set to a target, or stepped down), a
 #     `resuscitation` regimen (aggressive hydration, a burn formula), a
 #     `challenge` (a bounded fluid course the record ends, Issue #4876,
-#     `crystalloid_course.yaml`) and `other` (a fluid given with its own end, such as "until oral intake", or
-#     with no rate of its own).
+#     `crystalloid_course.yaml`). The `bolus`, `titrated`, `resuscitation` and `other` orders end at their
+#     course end (Issues #4895, #4896, `crystalloid_course.yaml`); `other` (a perioperative fluid "until oral
+#     intake") is also stopped at oral intake, as the regimens of `oral_stop_regimens` are.
 #
 # Sources of the values: none read for them. They are model choices that keep the
 # order inside the days of an acute stay; they are not guideline figures.
@@ -70,3 +71,7 @@ fluid_regimens:
   - challenge
   - other
 maintenance_regimen: maintenance
+# Regimens also stopped when the patient eats (a perioperative fluid "until oral intake")
+oral_stop_regimens:
+  - maintenance
+  - other

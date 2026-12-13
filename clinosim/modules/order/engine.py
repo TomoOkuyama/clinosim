@@ -96,6 +96,7 @@ from clinosim.modules.order._state_delay_thresholds import (
     STATE_DELAY_JITTER_MEAN,
     STATE_DELAY_JITTER_STD,
 )
+from clinosim.modules.order.crystalloid_course import bound_fluid_course
 from clinosim.modules.order.dose_text import (
     RouteVariant,
     StrengthVariant,
@@ -1151,6 +1152,13 @@ def place_admission_orders(
             ),
             ordered_by=ordered_by,
         )
+        for fluid in course:
+            if med_spec.get("start_after_hours"):
+                # A later step of a titration is written with the first step (same order time).
+                first_step = next((o for o in orders if o.drug_id == fluid.drug_id and o.fluid_regimen), None)
+                if first_step is not None:
+                    fluid.ordered_datetime = first_step.ordered_datetime
+            bound_fluid_course(fluid, med_spec)
         orders.extend(course)
         # Issue #4048: the later steps of a drug given in steps (a bronchodilator
         # stepped down over the stay), each its own order. No RNG draw.
@@ -1276,6 +1284,7 @@ def place_admission_orders(
         if order_type == OrderType.MEDICATION:
             enrich_medication_order(order, dose_str=detail_raw)
             _apply_weight_based_bolus(order, detail_raw, patient_weight_kg)
+            bound_fluid_course(order, sup)
         # Issue #1342 (and #1306 pediatric): DVT_prophylaxis is emitted
         # by the ``modules/prophylaxis/enricher.enrich_prophylaxis``
         # POST_ENCOUNTER enricher — the single canonical path with
