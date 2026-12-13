@@ -3357,6 +3357,11 @@ that carries the rest.</em></p>
 <td><code>simulator/outpatient.py</code> chemo branch (Order emit)</td>
 </tr>
 <tr>
+<td>Antiemetic premedication</td>
+<td>A <code>chemo_visit</code> of a regimen of moderate or low emetic risk also orders and gives the antiemetic premedication of its risk class (<code>emetic_risk</code>, <code>premedication_days</code> and the <code>antiemetic_premedication</code> table of <code>chemo_regimens.yaml</code>; ASCO and JSCO classes and doses, JP drugs YJ-coded) before the first antineoplastic drug; a minimal-risk regimen has none; the orders are <code>...-CHEMO-A&lt;n&gt;</code> and the visit note's plan lists them</td>
+<td><code>simulator/outpatient_oncology.py::_antiemetic_premedication</code></td>
+</tr>
+<tr>
 <td>Oral chemo (daily home meds)</td>
 <td>Capecitabine / Tamoxifen / Anastrozole / Bicalutamide / Sorafenib / Lenvatinib / Osimertinib</td>
 <td><code>locale/shared/chronic_medications.yaml</code> (unchanged; oral chemo IS a daily home med)</td>

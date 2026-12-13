@@ -3123,6 +3123,11 @@
 <td><code>simulator/outpatient.py</code> chemo 分岐 (Order emit)</td>
 </tr>
 <tr>
+<td>制吐薬の前投薬</td>
+<td>催吐性リスクが中等度・軽度の regimen の <code>chemo_visit</code> は、そのリスク区分の制吐薬 (<code>chemo_regimens.yaml</code> の <code>emetic_risk</code>・<code>premedication_days</code>・<code>antiemetic_premedication</code> 表。ASCO と JSCO の区分・用量、JP の薬は YJ コード付き) を最初の抗がん薬の前に order し投与する。最小度リスクの regimen は前投薬なし。order は <code>...-CHEMO-A&lt;n&gt;</code>、受診記録の Plan に前投薬を記載</td>
+<td><code>simulator/outpatient_oncology.py::_antiemetic_premedication</code></td>
+</tr>
+<tr>
 <td>経口 chemo (毎日 home meds)</td>
 <td>Capecitabine / Tamoxifen / Anastrozole / Bicalutamide / Sorafenib / Lenvatinib / Osimertinib</td>
 <td><code>locale/shared/chronic_medications.yaml</code> (変更なし; 経口 chemo は毎日 home med として正しい)</td>
