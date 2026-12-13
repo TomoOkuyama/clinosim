@@ -229,6 +229,28 @@ def chemo_orders_of_day(regimen: dict[str, Any], day: int) -> list[dict[str, Any
     return [e for e in regimen.get("cycle_orders") or [] if isinstance(e, dict) and int(e.get("day") or 1) == day]
 
 
+def regimen_emetic_risk(regimen: dict[str, Any], country: str) -> str:
+    """The emetic-risk class of a regimen in ``country`` (Issue #4878): the regimen's
+    ``emetic_risk`` is one word for both countries or a ``{US: .., JP: ..}`` map;
+    a regimen that states none is ``minimal`` (no premedication)."""
+    risk = regimen.get("emetic_risk") or "minimal"
+    if isinstance(risk, dict):
+        return str(risk.get(country.upper()) or "minimal")
+    return str(risk)
+
+
+def chemo_premedication(regimen: dict[str, Any], day: int, country: str) -> tuple[list[dict[str, Any]], int]:
+    """The antiemetic premedication a chemotherapy visit of cycle ``day`` gives and how many
+    minutes before the first antineoplastic drug (Issue #4878): the ``antiemetic_premedication``
+    entries of the regimen's emetic-risk class in ``country``, on the days the regimen lists in
+    ``premedication_days`` (Day 1 when it lists none); empty for a minimal-risk regimen."""
+    if day not in (regimen.get("premedication_days") or [1]):
+        return [], 0
+    table = load_chemo_regimens().get("antiemetic_premedication") or {}
+    entries = ((table.get("classes") or {}).get(regimen_emetic_risk(regimen, country)) or {}).get(country.upper()) or []
+    return [dict(e) for e in entries], int(table.get("lead_minutes") or 0)
+
+
 @lru_cache(maxsize=8)
 def load_reference_ranges(country: str) -> dict[str, Any]:
     """Load lab reference range data for a country.

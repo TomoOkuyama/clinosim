@@ -31,6 +31,12 @@ from clinosim.types.patient import PatientProfile
 
 pytestmark = pytest.mark.unit
 
+
+def _antineoplastic(records):
+    """The administrations of the antineoplastic drugs: not the antiemetic premedication (Issue #4878)."""
+    return [m for m in records if "-CHEMO-A" not in m.order_id]
+
+
 _RULE = load_chemo_regimens()["regimens"]["GemNabP"]["count_dose_rule"]
 _US = rulesets_for(_RULE, "US")[0]
 
@@ -82,7 +88,7 @@ def _prof(pid: str) -> PatientProfile:
 
 
 def _doses(rec) -> list[str]:
-    return [o.dose_text_en for o in rec.orders if o.order_type.value == "medication"]
+    return [o.dose_text_en for o in rec.orders if o.order_type.value == "medication" and "-CHEMO-A" not in o.order_id]
 
 
 def test_a_dose_level_a_reduction_left_starts_the_next_cycle(monkeypatch) -> None:
@@ -93,7 +99,7 @@ def test_a_dose_level_a_reduction_left_starts_the_next_cycle(monkeypatch) -> Non
     # next cycle: counts fine, the reduced level stands
     d1 = _visit(monkeypatch, "US", 2, 1, 250, prof, datetime(2024, 4, 1, 10))
     assert _doses(d1) == ["100mg/m2", "800mg/m2"]
-    assert [m.status for m in d1.medication_administrations] == ["given", "given"]
+    assert [m.status for m in _antineoplastic(d1.medication_administrations)] == ["given", "given"]
     # a reduction again in the second cycle goes one level further down, and carries on
     d8b = _visit(monkeypatch, "US", 2, 8, 62, prof, datetime(2024, 4, 8, 10))
     assert _doses(d8b) == ["75mg/m2", "600mg/m2"]
@@ -120,7 +126,7 @@ def test_jp_gemcitabine_is_delayed_with_the_nab_paclitaxel(monkeypatch) -> None:
     # alone, but the combination is delayed as a whole
     prof = _prof("POP-F-4689c")
     rec = _visit(monkeypatch, "JP", 1, 1, 90, prof, datetime(2024, 3, 4, 10))
-    assert [m.status for m in rec.medication_administrations] == ["held", "held"]
+    assert [m.status for m in _antineoplastic(rec.medication_administrations)] == ["held", "held"]
     assert prof.visit_ledger.chemo_day1_delayed
 
 

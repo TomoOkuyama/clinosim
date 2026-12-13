@@ -715,6 +715,30 @@ drugs:
       rxnorm: "26225"
       yj: {oral: "2391001F4020", injection: "2391401A1050"}
     classes: []
+  dexamethasone:
+    names: {en: "Dexamethasone", ja: "デキサメタゾン"}
+    codes:
+      rxnorm: "3264"
+      yj: {injection: "2454405H3035"}
+    classes: ["corticosteroid.antiemetic"]
+  palonosetron:
+    names: {en: "Palonosetron", ja: "パロノセトロン"}
+    codes:
+      rxnorm: "70561"
+      yj: {injection: "2391404A1020"}
+    classes: []
+  aprepitant:
+    names: {en: "Aprepitant", ja: "アプレピタント"}
+    codes:
+      rxnorm: "358255"
+      yj: {oral: "2391008M2036"}
+    classes: []
+  fosaprepitant:
+    names: {en: "Fosaprepitant", ja: "ホスアプレピタント"}
+    codes:
+      rxnorm: "1731071"
+      yj: {injection: "2391405D1039"}
+    classes: []
   sodium_bicarbonate:
     names: {en: "Sodium bicarbonate", ja: "炭酸水素ナトリウム"}
     codes:

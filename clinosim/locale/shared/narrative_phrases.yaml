@@ -4262,6 +4262,10 @@ encounter_intent:
   chemo_cycle:
     ja: "化学療法サイクル: {drug} {dose}"
     en: "Chemotherapy cycle: {drug} {dose}"
+  # Issue #4878: the antiemetic given before the chemotherapy.
+  chemo_antiemetic_premedication:
+    ja: "化学療法前投薬 (制吐): {drug} {dose}"
+    en: "Chemotherapy premedication (antiemetic): {drug} {dose}"
   # Issue #2870: tests and drugs of a scheduled screening visit.
   screening_workup:
     ja: "検診: {test}"

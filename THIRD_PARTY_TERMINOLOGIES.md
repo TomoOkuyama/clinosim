@@ -25,11 +25,11 @@ These JSON files are verification references: unit tests compare the curated dis
 | `loinc_2_83_tx.json` | LOINC as served by tx.fhir.org | LOINC 2.83 | 2026-11-10, `https://tx.fhir.org/r4/CodeSystem/$lookup` | code, LONG_COMMON_NAME, SHORTNAME (367), other English designations, status | 427 |
 | `snomed_ct_tx.json` | SNOMED CT International Edition via tx.fhir.org | `http://snomed.info/sct/900000000000207008/version/20250201`; concepts added later were looked up at edition 20260701 (the snapshot metadata names this for Issues #3680, #3837, #4424, #4825 and #4830; for #4829 only the date 2026-12-12, when the server's default was 20260701; 10 implantable-device concepts carry the preferred term only) | 2026-11-10 (additions from 2026-11-24 to 2026-12-12), tx.fhir.org `$lookup` | code, preferred term, synonyms, fully specified name | 328 |
 | `snomed_allergy_tx.json` | SNOMED CT International Edition via tx.fhir.org | 2025-02-01 | 2026-11-10, tx.fhir.org R4 `CodeSystem/$lookup` | code, display, fully specified name, inactive flag | 12 |
-| `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | not recorded | 2026-12-12 against RxNav data of 2026-12-07, RxNav REST API | RxCUI, status, name, term type | 1,503 |
-| `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター (`MEDIS20261031.TXT`); the codes of `yj.yaml` checked against it by `scripts/refresh_authoritative_yj_used.py` (until Issue #4426 the subset recorded edition 2026.8.31, first filtered from `JP_MedicationCodeYJ_CS_full.json`, the complete YJ CodeSystem that the repository shipped until Issue #4026) | 2026.10.31 | 2026-12-02, `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | code, and the `ja` name of the code in `yj.yaml` (no other master text) | 379 |
-| `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31) and the jpfhir-terminology 2.2606.0 YJ CodeSystem (fragment) | master 2026-10-31; package 2.2606.0 | 2026-11-10 (two codes added 2026-12-02 and 2026-12-08 from the same archive, Issues #4426 and #4655), `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | code, product name (販売名), other product names (2) | 375 |
+| `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | not recorded | 2026-12-12 against RxNav data of 2026-12-07, RxNav REST API | RxCUI, status, name, term type | 1,507 |
+| `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター (`MEDIS20261031.TXT`); the codes of `yj.yaml` checked against it by `scripts/refresh_authoritative_yj_used.py` (until Issue #4426 the subset recorded edition 2026.8.31, first filtered from `JP_MedicationCodeYJ_CS_full.json`, the complete YJ CodeSystem that the repository shipped until Issue #4026) | 2026.10.31 | 2026-12-02, `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | code, and the `ja` name of the code in `yj.yaml` (no other master text) | 383 |
+| `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31) and the jpfhir-terminology 2.2606.0 YJ CodeSystem (fragment) | master 2026-10-31; package 2.2606.0 | 2026-11-10 (two codes added 2026-12-02 and 2026-12-08 from the same archive, Issues #4426 and #4655), `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | code, product name (販売名), other product names (2) | 379 |
 | `yj_tx_fragment.json` | jpfhir-terminology 2.2606.0 `CodeSystem-jp-medicationcodeyj-cs.json` (content `fragment`) | 2.2606.0 | 2026-07-19, `https://github.com/iryohjoho/fhir-jp-validator` `tx-server-build/` | code, display | 9 |
-| `yj_mhlw_snapshot.json` | 厚生労働省 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用) | applied 2026-06-12 | 2026-10-31 (one code added 2026-12-02 from a new download of the same list, Issue #4426), `https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | per YJ code: ingredient name, product name (4 with the list's own code) | 229 |
+| `yj_mhlw_snapshot.json` | 厚生労働省 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用) | applied 2026-06-12 | 2026-10-31 (one code added 2026-12-02 from a new download of the same list, Issue #4426), `https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | per YJ code: ingredient name, product name (4 with the list's own code) | 233 |
 | `shinryo_koui_ssk_20261013_ja.json` | 社会保険診療報酬支払基金 基本マスター 医科診療行為マスター (`s_ALL20261013.csv`; some rows from `s_ALL20261102.csv`) | 2026-10-13 and 2026-11-02 masters | 2026-11-01 (rows added 2026-11-06, 2026-11-21, 2026-11-23), `https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html` | per code, up to 8 master names | 49 codes, 149 names |
 | `jlac10_jslm_137.json` | 日本臨床検査医学会 (JSLM) 検査項目コード委員会「JLAC10コード表_臨床検査」 | version 137 (2026-06), source sha256 recorded | 2026-11-10, `https://www.jslm.org/committees/code/137jlac10_1.xlsx` (sheet 分析物コード) | analyte code, Japanese name, abbreviation (37), English name | 54 |
 | `jfagy_jpfhir_terminology.json` | jpfhir-terminology 2.2606.0 (the JFAGY allergen CodeSystems) | package 2.2606.0; CodeSystem versions 2026.5.31, 2026.6.15, 2024.7.9 | 2026-11-10, `https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz` (sha256 recorded) | system, CodeSystem version, content mode, code, display | 6 |
@@ -76,7 +76,7 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 |---|---|---:|---:|
 | `bcp47` | named authority, no copy held | 11 | 0 |
 | `cdc-hsloc` | named authority, no copy held | 1 | 0 |
-| `clinosim` | written by clinosim | 1,039 | 1,804 |
+| `clinosim` | written by clinosim | 1,043 | 1,808 |
 | `cvx` | named authority, no copy held | 39 | 0 |
 | `dicom` | named authority, no copy held | 8 | 0 |
 | `hl7-terminology` | named authority, no copy held | 154 | 0 |
@@ -92,10 +92,10 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 | `jpfhir-terminology` | equals a fetched package | 0 | 4 |
 | `jpfhir-terminology` | equals a bundled snapshot | 0 | 6 |
 | `loinc` | equals a bundled snapshot | 427 | 0 |
-| `medis-hot` | equals a bundled snapshot | 0 | 379 |
+| `medis-hot` | equals a bundled snapshot | 0 | 383 |
 | `mhlw-care-level` | named authority, no copy held | 0 | 8 |
 | `omb-race-ethnicity` | named authority, no copy held | 8 | 0 |
-| `rxnorm` | equals a bundled snapshot | 1,460 | 0 |
+| `rxnorm` | equals a bundled snapshot | 1,464 | 0 |
 | `snomed-ct` | equals a bundled snapshot | 326 | 0 |
 | `ssk-medical-procedures` | named authority, no copy held | 0 | 3 |
 | `ssk-medical-procedures` | equals a bundled snapshot | 0 | 46 |

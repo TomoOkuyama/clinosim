@@ -126,6 +126,8 @@ kinds:
     plan:
       - en: "{given_plan} ({drugs})."
         ja: "{given_plan} ({drugs})。"
+      - en: "Antiemetic premedication given before the infusion ({premedication})."
+        ja: "投与前に制吐薬を前投薬 ({premedication})。"
       - en: "Patient told to come in at once for a temperature of 38°C or higher (risk of febrile neutropenia){cytotoxic}."
         ja: "38°C 以上の発熱時は直ちに受診するよう説明 (発熱性好中球減少症のリスク){cytotoxic}。"
 

@@ -72,7 +72,7 @@ workup:
         - {medication_classes: [anticoagulant]}
 
 treatment:
-  - {name: "Acetaminophen 1000mg", probability: 0.6, route: "PO", intent: "pain management"}
+  - {name: "Acetaminophen 1000mg", probability: 0.6, route: "PO", intent: "pain management", at_least_one: analgesic}
   - {name: "IV normal saline 500mL", probability: 0.3, route: "IV", intent: "hydration"}
   - {name: "Ice pack to affected area", probability: 0.4, route: "topical", intent: "swelling reduction"}
 

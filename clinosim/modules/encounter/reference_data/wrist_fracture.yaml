@@ -64,9 +64,9 @@ treatment:
   - {name: "Short arm splint", probability: 0.6, route: "topical", intent: "immobilization non-displaced"}
   - {name: "Short arm cast", probability: 0.3, route: "topical", intent: "immobilization after reduction"}
   - {name: "Closed reduction", probability: 0.25, route: "other", intent: "realign displaced fracture"}
-  - {name: "Acetaminophen 500mg", probability: 0.5, route: "PO"}
-  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.6, route: "PO", intent: "anti-inflammatory"}
-  - {name: "Morphine 4mg IV", probability: 0.2, route: "IV", intent: "severe pain or pre-reduction"}
+  - {name: "Acetaminophen 500mg", probability: 0.5, route: "PO", at_least_one: analgesic}
+  - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.6, route: "PO", intent: "anti-inflammatory", at_least_one: analgesic}
+  - {name: "Morphine 4mg IV", probability: 0.2, route: "IV", intent: "severe pain or pre-reduction", at_least_one: analgesic}
 
 discharge_instructions:
   - {en: "Keep splint/cast dry and elevated above heart level", ja: "副子／ギプスを濡らさず、心臓より高く挙上", when_ordered: ["Short arm splint", "Short arm cast"]}

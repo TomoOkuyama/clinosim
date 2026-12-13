@@ -22,6 +22,12 @@ from clinosim.types.patient import PatientProfile
 
 pytestmark = pytest.mark.unit
 
+
+def _antineoplastic(records):
+    """The administrations of the antineoplastic drugs: not the antiemetic premedication (Issue #4878)."""
+    return [m for m in records if "-CHEMO-A" not in m.order_id]
+
+
 _RULE = load_chemo_regimens()["regimens"]["GemNabP"]["count_dose_rule"]
 
 
@@ -117,38 +123,46 @@ def _prof(pid: str) -> PatientProfile:
 def test_visit_gives_the_label_dose_level_and_charts_a_withheld_day_as_held(monkeypatch) -> None:
     prof = _prof("POP-F-4665")
     d1 = _visit(monkeypatch, "US", 1, 1, 250, 6000, prof)
-    assert [m.status for m in d1.medication_administrations] == ["given", "given"] and d1.procedures
+    assert [m.status for m in _antineoplastic(d1.medication_administrations)] == ["given", "given"] and d1.procedures
     # Day 8 platelets 60,000: one dose level lower (100 / 800 mg/m2)
     d8 = _visit(monkeypatch, "US", 1, 8, 60, 6000, prof)
-    assert [o.dose_text_en for o in d8.orders if o.order_type.value == "medication"] == ["100mg/m2", "800mg/m2"]
-    assert [m.status for m in d8.medication_administrations] == ["given", "given"]
+    assert [
+        o.dose_text_en for o in d8.orders if o.order_type.value == "medication" and "-CHEMO-A" not in o.order_id
+    ] == ["100mg/m2", "800mg/m2"]
+    assert [m.status for m in _antineoplastic(d8.medication_administrations)] == ["given", "given"]
     # Day 15 platelets 60,000 again after a reduced Day 8: two levels (75 / 600)
     d15 = _visit(monkeypatch, "US", 1, 15, 60, 6000, prof)
-    assert [o.dose_text_en for o in d15.orders if o.order_type.value == "medication"] == ["75mg/m2", "600mg/m2"]
+    assert [
+        o.dose_text_en for o in d15.orders if o.order_type.value == "medication" and "-CHEMO-A" not in o.order_id
+    ] == ["75mg/m2", "600mg/m2"]
 
 
 def test_a_withheld_day_has_orders_held_administrations_and_no_procedure(monkeypatch) -> None:
     prof = _prof("POP-F-4665b")
     rec = _visit(monkeypatch, "US", 1, 8, 40, 6000, prof)
-    meds = [o for o in rec.orders if o.order_type.value == "medication"]
+    meds = [o for o in rec.orders if o.order_type.value == "medication" and "-CHEMO-A" not in o.order_id]
     assert [o.dose_text_en for o in meds] == ["125mg/m2", "1000mg/m2"]
-    assert [m.status for m in rec.medication_administrations] == ["held", "held"]
-    assert all(m.actual_datetime is None and m.hold_reason for m in rec.medication_administrations)
+    assert [m.status for m in _antineoplastic(rec.medication_administrations)] == ["held", "held"]
+    assert all(m.actual_datetime is None and m.hold_reason for m in _antineoplastic(rec.medication_administrations))
     assert not rec.procedures
     # Day 15 after a withheld Day 8: platelets back above 75,000 gives one level lower
     d15 = _visit(monkeypatch, "US", 1, 15, 250, 6000, prof)
-    assert [o.dose_text_en for o in d15.orders if o.order_type.value == "medication"] == ["100mg/m2", "800mg/m2"]
+    assert [
+        o.dose_text_en for o in d15.orders if o.order_type.value == "medication" and "-CHEMO-A" not in o.order_id
+    ] == ["100mg/m2", "800mg/m2"]
 
 
 def test_a_day_1_count_below_the_threshold_delays_both_doses(monkeypatch) -> None:
     rec = _visit(monkeypatch, "US", 1, 1, 70, 6000, _prof("POP-F-4665d"))
-    assert [m.status for m in rec.medication_administrations] == ["held", "held"]
-    assert all("delayed" in m.hold_reason for m in rec.medication_administrations) and not rec.procedures
+    assert [m.status for m in _antineoplastic(rec.medication_administrations)] == ["held", "held"]
+    assert (
+        all("delayed" in m.hold_reason for m in _antineoplastic(rec.medication_administrations)) and not rec.procedures
+    )
 
 
 def test_jp_withholds_gemcitabine_alone_on_a_white_cell_count_below_2000(monkeypatch) -> None:
     rec = _visit(monkeypatch, "JP", 1, 8, 250, 1500, _prof("POP-F-4665c"))
-    by_drug = {m.drug_name: m.status for m in rec.medication_administrations}
+    by_drug = {m.drug_name: m.status for m in _antineoplastic(rec.medication_administrations)}
     assert list(by_drug.values()) == ["given", "held"] and "Nab-paclitaxel" in by_drug
     assert rec.procedures  # the nab-paclitaxel infusion is given
 

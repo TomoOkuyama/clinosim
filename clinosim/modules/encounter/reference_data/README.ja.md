@@ -36,6 +36,7 @@
 | `narrative` | 生成される記録の文言。`onset` (受診の何時間 / 何日前に症状が始まったか: `unit` と `range`)、`ed_note_template` (主訴・現病歴・身体所見・検査まとめ・行き先。`en` と `ja`。`{placeholder}` は `variants` から埋める)、`outpatient_soap_template`、`ed_triage_template`。 | 文字列 |
 | `locale_name`, `locale_exclude` | 治療や処方の項目で使う。`locale_name` は、通常の薬がその国で使われない場合に、国 (`us` / `jp`) ごとの別の薬名・用量を与える。`locale_exclude` はその薬を全く出さない国の一覧。 | 国; 文字列 |
 | `choose_one` | 退院時処方で使う。同じグループ名の項目は代替薬で、そのうち 1 つだけが書かれる。`probability` は流通している代替薬の間の相対的な重み。 | グループ名 |
+| `at_least_one` | 治療項目で使う。同じグループ名の項目 (痛みを伴う受診の鎮痛薬) はこれまでどおり `probability` で 1 つずつ抽選し、どれも処方されなかったときは `probability` を相対的な重みとして 1 つを追加する (安全ゲートで除外された薬は次の薬に譲る)。この選択は受診 ID を種とする専用の乱数列を使うので、他の抽選はずれない。 | グループ名 |
 | `drug_id`, `given_as`, `given_when`, `purpose` | 予定受診の薬で使う。`drug_id` は受診が薬を指示・投与することを表す。`given_as` は `sedation` (鎮静) か `treatment` (治療)。`purpose` は理由を各言語で述べる。`given_when` は、確率ではなく検査値 (`lab`) が限界値 (`below`) を下回る間だけ投与する。 | 文字列 |
 | `diagnosis_variants` の各項目 (`weight`, `codes`, `site`, `body_site_snomed`) | 受診の診断候補 1 つ。相対的な重み、国ごとのコード (`us`, `jp`)、創傷では検査の条件となる部位グループと身体部位の SNOMED CT コード。記録文テンプレートの `group__name` 形式のリスト (例 `wound__site`) は、候補と同じ順序で対応する。 | 重み; コード |
 | `follow_up_by_closure` | 創の閉鎖方法 (縫合・ステープラー・接着剤) ごとの退院時の指示。`return_days` は再診の目安を `[最初, 最後]` の日数で表す。 | 日 |

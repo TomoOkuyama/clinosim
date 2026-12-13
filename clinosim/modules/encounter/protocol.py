@@ -425,6 +425,10 @@ class _Treatment(BaseModel):
     given_when: _GivenWhen | None = None
     locale_name: dict[str, str] = Field(default_factory=dict)
     locale_exclude: list[str] = Field(default_factory=list)
+    # Issue #4889: entries sharing one group name are drawn on their own, and a
+    # visit that drew none of them orders one more, chosen by ``probability``
+    # as a relative weight (a painful visit always has an analgesic).
+    at_least_one: str | None = None
 
 
 class _FollowUpByClosure(BaseModel):

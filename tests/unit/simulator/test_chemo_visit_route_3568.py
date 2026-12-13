@@ -65,7 +65,10 @@ def test_oral_regimen_has_an_oral_visit_reason_and_no_infusion_procedure() -> No
     rec = _visit("Temozolomide_stupp")
     assert rec.procedures == []
     assert rec.medication_administrations == []
-    assert [o.display_name for o in rec.orders if o.order_type.name == "MEDICATION"] == ["Temozolomide"]
+    # The antiemetic premedication of the moderate-risk drug (Issue #4878) is dispensed with it.
+    assert [o.display_name for o in rec.orders if o.order_type.name == "MEDICATION" and "-CHEMO-M" in o.order_id] == [
+        "Temozolomide"
+    ]
     assert "infusion" not in (rec.encounters[0].chief_complaint or "").lower()
     assert "oral" in (rec.encounters[0].chief_complaint or "").lower()
 

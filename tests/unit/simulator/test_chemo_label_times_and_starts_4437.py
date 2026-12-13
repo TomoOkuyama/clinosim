@@ -88,6 +88,8 @@ def _periods(rec, country: str) -> dict[str, tuple[datetime, datetime]]:
     out = {}
     for i, mar in enumerate(rec.medication_administrations):
         order = orders[mar.order_id]
+        if "-CHEMO-A" in mar.order_id:
+            continue  # the antiemetic premedication (Issue #4878), not an antineoplastic
         ma = _build_medication_admin(
             asdict(mar),
             order.patient_id,
@@ -128,6 +130,8 @@ def test_no_two_clinic_drugs_overlap_except_the_label_pair(country: str) -> None
         orders = {o.order_id: o for o in rec.orders}
         spans = []
         for mar in rec.medication_administrations:
+            if "-CHEMO-A" in mar.order_id:
+                continue  # the antiemetic premedication (Issue #4878), not an antineoplastic
             order = orders[mar.order_id]
             start = mar.actual_datetime
             minutes = 0.0 if order.single_dose else (iv_administration_minutes(mar.drug_name, route=mar.route) or 0)

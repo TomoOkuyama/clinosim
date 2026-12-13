@@ -60,6 +60,7 @@ treatment:
   - {name: "Tetanus toxoid 0.5mL", probability: 0.5, route: "IM", intent: "tetanus prophylaxis"}
   - {name: "Amoxicillin/clavulanate 875/125mg", probability: 0.7, route: "PO", intent: "prophylactic antibiotic"}
   - {name: "Lidocaine 1% local", probability: 0.6, route: "infiltration", intent: "local anesthesia for wound care"}
+  - {name: "Acetaminophen 500mg", probability: 0.4, route: "PO", intent: "analgesic", at_least_one: analgesic}
 
 discharge_instructions:
   - {en: "Wound irrigated and cleaned; no signs of deep structure injury", ja: "創は洗浄済み、深部組織損傷の所見なし", when_ordered: ["Wound irrigation with normal saline"]}
