@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (counted at commit `4e6bc1e3a`, with `scripts/dataset_figures.py`, which builds each preset with the commands of the release workflow and prints every figure on this page), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds `summary/cohort-summary.json` for that purpose.
+The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (counted at commit `4a60d6da2`, with `scripts/dataset_figures.py`, which builds each preset with the commands of the release workflow and prints every figure on this page), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -78,7 +78,7 @@ The counts of one preset move between versions: the `jp-100` of v0.7.5 holds 43 
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built **with the JP-CLINS packages** (the release workflow fetches them with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a `jp-1000` build for 11,642 of 11,642; counted at commit `4e6bc1e3a`). The release fails if a JP preset does not pass that axis. See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built **with the JP-CLINS packages** (the release workflow fetches them with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a `jp-1000` build for 11,642 of 11,642; counted at commit `4a60d6da2`). The release fails if a JP preset does not pass that axis. See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
