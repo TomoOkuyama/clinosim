@@ -33,7 +33,7 @@ The ABO group and RhD Observations (LOINC 883-9, 10331-7) always carry the `labo
   (height / weight / BMI / head circumference, Issue #946),
   `_bb_stage_scale_observations` (mRS / H&Y / EDSS / CDR stage
   scales; every one coded, LOINC or SNOMED CT; scores are UCUM `{score}`
-  `valueQuantity`, the EDSS band a `valueRange`, Issue #3598), `_bb_checkup_questionnaire` (JP health-checkup questionnaire
+  `valueQuantity`, the EDSS band a `valueRange`, Issue #3598; one per record, its id carrying the visit, so each visit keeps its own dated assessment and no document lists a later one, Issue #4885), `_bb_checkup_questionnaire` (JP health-checkup questionnaire
   answers as JP-eCheckup Observations, Issue #3163), `_bb_diagnostic_reports`,
   `_bb_service_requests` (with the `SR_ID_PREFIX` +
   `PLACER_ORDER_NUMBER_SYSTEM` + `LAB_CATEGORY_SNOMED` +

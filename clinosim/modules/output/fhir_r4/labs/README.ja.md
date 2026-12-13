@@ -29,7 +29,7 @@ ABO 式と RhD の Observation (LOINC 883-9, 10331-7) は、オーダに基づ�
   [`../lib/inline_bb.py`](../lib/inline_bb.py))、`_bb_anthropometrics`
   (身長 / 体重 / BMI / 頭囲、Issue #946)、
   `_bb_stage_scale_observations` (mRS / H&Y / EDSS / CDR stage scale。全て LOINC または SNOMED CT でコード化、
-  スコアは UCUM `{score}` の `valueQuantity`、EDSS の帯は `valueRange`、Issue #3598)、
+  スコアは UCUM `{score}` の `valueQuantity`、EDSS の帯は `valueRange`、Issue #3598。record ごとに 1 件で id に受診を含むため、各受診が自分の日付の評価を持ち、後の評価を文書が列挙することはない、Issue #4885)、
   `_bb_checkup_questionnaire` (JP 健診の問診回答を JP-eCheckup Observation
   として、Issue #3163)、
   `_bb_diagnostic_reports`、`_bb_service_requests` (canonical 定数

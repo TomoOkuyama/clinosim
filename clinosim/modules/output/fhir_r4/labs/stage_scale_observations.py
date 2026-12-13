@@ -9,8 +9,8 @@ already populated on ``chronic_conditions[].stage``:
 - I69.1 / I69.3 (post-stroke sequela) → modified Rankin Scale 0-5
 - F00 (Dementia) → Clinical Dementia Rating 0.5 / 1 / 2 / 3
 
-One Observation per patient per scale — the "latest annual assessment"
-semantic matching real-world outpatient-followup chart review. Pre-fix
+One Observation per record per scale — the assessment charted at that record's
+visit (Issue #4885), matching real-world outpatient-followup chart review. Pre-fix
 no Observation of any of these scales was emitted; downstream readers
 could see the ICD on the problem list but had no corresponding score
 Observation to anchor severity (feat gap flagged in the v0.6.5 → HEAD
@@ -37,7 +37,9 @@ coverage audit).
   index encounter when no followup exists) so chart viewers can anchor
   the assessment to a visit.
 - ``effectiveDateTime`` = that encounter's admission datetime.
-- Deterministic ``id`` derived from ``{patient_id}-{scale_suffix}``.
+- Deterministic ``id`` derived from ``{patient_id}-{scale_suffix}-{encounter_id}``
+  (``{patient_id}-{scale_suffix}`` when the record has no encounter), so every
+  record keeps the assessment of its own visit (Issue #4885).
 
 ## Determinism
 
@@ -274,7 +276,11 @@ def _build_one_observation(
     lang: str = "en",
 ) -> dict[str, Any]:
     """Assemble one FHIR stage-scale Observation."""
-    structural_key = f"{patient_id}-{spec.suffix}"
+    # Issue #4885: one assessment per visit. The id carries the anchor encounter, so
+    # each record writes its own Observation, dated at its own visit; a patient-scoped
+    # id made the export keep one record's copy, which another record's document
+    # section then listed although it was dated after that document.
+    structural_key = f"{patient_id}-{spec.suffix}-{encounter_id}" if encounter_id else f"{patient_id}-{spec.suffix}"
     # Issue #3031: the scale named in the output language (stage_scale labels).
     code_block: dict[str, Any] = {"text": narrative_label("stage_scale", spec.suffix, lang, fallback=spec.display)}
     if spec.loinc is not None:
