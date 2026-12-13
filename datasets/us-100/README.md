@@ -46,7 +46,7 @@ us-100/
 
 ## Composition
 
-As built by `clinosim dataset build us-100` from the development tree after release v0.7.5 (commit `cd285a257`); the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-100` from the development tree after release v0.7.5 (commit `4e6bc1e3a`); the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -57,7 +57,7 @@ As built by `clinosim dataset build us-100` from the development tree after rele
 | `clinosim eval -d` overall score | 91.6 (PASS) |
 | Deaths (all / in hospital) | 0 / 0 |
 | FHIR `Patient` / `Encounter` / `Condition` | 58 / 121 / 191 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,941 / 309 / 234 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,946 / 323 / 234 |
 | Narrative documents | 158 |
 | Release tarball and unpacked FHIR files (v0.7.5) | 1.3 MB and 12.6 MB |
 

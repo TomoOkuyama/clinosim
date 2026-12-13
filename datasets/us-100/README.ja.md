@@ -29,7 +29,7 @@ us-100/
 
 ## 構成
 
-リリース v0.7.5 より後の開発ツリー (コミット `cd285a257`) で `clinosim dataset build us-100` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+リリース v0.7.5 より後の開発ツリー (コミット `4e6bc1e3a`) で `clinosim dataset build us-100` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -40,7 +40,7 @@ us-100/
 | `clinosim eval -d` の総合スコア | 91.6 (PASS) |
 | 死亡 (全体 / 院内) | 0 / 0 |
 | FHIR `Patient` / `Encounter` / `Condition` | 58 / 121 / 191 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,941 / 309 / 234 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,946 / 323 / 234 |
 | narrative 文書 | 158 |
 | リリース tarball と展開後の FHIR ファイル (v0.7.5) | 1.3 MB と 12.6 MB |
 
