@@ -219,10 +219,21 @@ drugs:
         course_hours: 4
         dose: "500 mL/h"
         route: IV
+      # Issue #4905: the 250 mL/h step ends 16 hours later (about 6 L in all with the first step, the
+      # replacement of the deficit the consensus has "within the first 24-48 h"), and a slow
+      # maintenance rate runs on from it until the ketoacidosis resolves (the transition ends it) or hour 48.
+      # The length and the 100 mL/h are this simulator's choice: the consensus fixes no later rate.
       - drug_id: normal_saline
         regimen: titrated
         start_after_hours: 4
+        course_hours: 16
         dose: "250 mL/h"
+        route: IV
+      - drug_id: normal_saline
+        regimen: titrated
+        start_after_hours: 20
+        course_hours: 28
+        dose: "100 mL/h"
         route: IV
       # Issue #4291: ordered as an infusion rate, not as a strength of the IV
       # fluids (the order engine has no per-litre concentration). PMDA KCL注
@@ -255,10 +266,21 @@ drugs:
         course_hours: 4
         dose: "500 mL/h"
         route: IV
+      # Issue #4905: the 250 mL/h step ends 16 hours later (about 6 L in all with the first step, the
+      # replacement of the deficit the consensus has "within the first 24-48 h"), and a slow
+      # maintenance rate runs on from it until the ketoacidosis resolves (the transition ends it) or hour 48.
+      # The length and the 100 mL/h are this simulator's choice: the consensus fixes no later rate.
       - drug_id: normal_saline
         regimen: titrated
         start_after_hours: 4
+        course_hours: 16
         dose: "250 mL/h"
+        route: IV
+      - drug_id: normal_saline
+        regimen: titrated
+        start_after_hours: 20
+        course_hours: 28
+        dose: "100 mL/h"
         route: IV
       # Issue #4291: ordered as an infusion rate, not as a strength of the IV
       # fluids (the order engine has no per-litre concentration). ADA consensus

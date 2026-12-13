@@ -927,6 +927,18 @@ def protocol_medication_orders(
     return out
 
 
+def _placement_minutes(med_spec: dict[str, Any], delayed_drugs: set[str], rng: np.random.Generator) -> int:
+    """The placement-time draw of a first-line entry. A step that starts later than the first of its drug
+    (``start_after_hours``) takes the first step's order time, so only the first such step consumes the
+    draw (the stream of a stay stays as it was with one delayed step); a further one draws nothing."""
+    drug = str(med_spec.get("drug_id") or "")
+    if med_spec.get("start_after_hours"):
+        if drug in delayed_drugs:
+            return 0
+        delayed_drugs.add(drug)
+    return int(rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN))
+
+
 def phased_orders(order: Order, phases: list[Phase], drug_name: str, states_regimen: bool) -> list[Order]:
     """One order per phase of a phased dose text (Issue #4899): each starts where the one before ends
     (``administer_from`` / ``administer_until``) and supersedes it (``prior_order_id``). A phase of days
@@ -1182,6 +1194,7 @@ def place_admission_orders(
     first_line_raw = meds.get("first_line", {}).get(country.lower(), [])
     if isinstance(first_line_raw, dict):
         first_line_raw = [first_line_raw]
+    delayed_drugs: set[str] = set()
     for med_idx, med_spec in enumerate(first_line_raw):
         if not isinstance(med_spec, dict):
             continue
@@ -1197,9 +1210,7 @@ def place_admission_orders(
             encounter_id=encounter_id,
             patient_id=patient_id,
             country=country,
-            ordered_datetime=_workup_time(
-                int(rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN))
-            ),
+            ordered_datetime=_workup_time(_placement_minutes(med_spec, delayed_drugs, rng)),
             ordered_by=ordered_by,
         )
         for fluid in course:
