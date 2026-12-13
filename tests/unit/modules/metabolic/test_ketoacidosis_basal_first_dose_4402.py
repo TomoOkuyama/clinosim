@@ -100,7 +100,7 @@ def test_transition_leaves_the_basal_dose_to_the_day_mar(monkeypatch: pytest.Mon
     discharge-day case is counted."""
     basal = _basal()
     charted: list[tuple] = []
-    monkeypatch.setattr(dl, "ketoacidosis_transition_due", lambda *a, **k: True)
+    monkeypatch.setattr(dl, "ketoacidosis_transition_time", lambda orders, results, day_start: day_start)
     monkeypatch.setattr(dl, "ketoacidosis_subcutaneous_orders", lambda *a, **k: [basal])
     monkeypatch.setattr(dl, "_place_medication_orders", lambda stay, run, orders: list(orders))
     monkeypatch.setattr(dl, "stop_ketoacidosis_infusions", lambda *a, **k: [])

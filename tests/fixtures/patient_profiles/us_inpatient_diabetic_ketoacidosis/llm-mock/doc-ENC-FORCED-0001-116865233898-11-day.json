@@ -7,12 +7,10 @@
       "ctx.author_practitioner_id",
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
-      "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.devices.shift",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
-      "ctx.medications.today",
       "ctx.day_index"
     ],
     "generated_at": "2024-06-16T16:00:00Z",
@@ -24,6 +22,6 @@
       "shift": "day"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - day shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 99/71, HR 116, SpO2 99%, T 36.4°C.\nMeds administered: Insulin, Regular, Human, Normal Saline.\nabdominal pain reported, NRS 1.\nPotassium Chloride dose held: K 6.1 mmol/L.\nPatient refused Potassium Chloride dose.\nPrevious day (6/15) fluid balance: intake 4500 mL, output 1089 mL (urine 230 mL), net +3411 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Regular diet, feeding independent, oral intake the previous day 35 mL.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - day shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 99/71, HR 116, SpO2 99%, T 36.4°C.\nabdominal pain reported, NRS 1.\nPrevious day (6/15) fluid balance: intake 4047 mL, output 1089 mL (urine 230 mL), net +2958 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Regular diet, feeding independent, oral intake the previous day 35 mL.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
   }
 }

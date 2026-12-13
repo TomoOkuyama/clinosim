@@ -48,6 +48,8 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,   # validated reference_data/ketoacidosis_resolution.yaml
     ketoacidosis_resolved,           # the labs meet the resolution criteria
     ketoacidosis_transition_due,     # an insulin infusion runs and DKA resolved or hit the day cap
+    ketoacidosis_transition_time,    # when that switch happens: the resolving lab's result time within the day (Issue #4913)
+    ketoacidosis_resolution_time,    # the first lab result at which the resolution criteria are met
     basal_regimen_entry,             # the protocol's basal subcutaneous insulin entry
     stop_ketoacidosis_infusions,     # end the running insulin, saline and potassium orders
 )

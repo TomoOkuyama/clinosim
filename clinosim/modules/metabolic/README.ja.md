@@ -48,6 +48,8 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,   # 検証済み reference_data/ketoacidosis_resolution.yaml
     ketoacidosis_resolved,           # 検査が改善基準を満たすか
     ketoacidosis_transition_due,     # インスリン持続静注中で、DKA 改善または日数上限に達したか
+    ketoacidosis_transition_time,    # 切り替えの時刻: その日の改善を示した検査の結果時刻 (Issue #4913)
+    ketoacidosis_resolution_time,    # 改善基準を初めて満たした検査結果の時刻
     basal_regimen_entry,             # プロトコルの皮下基礎インスリンの項目
     stop_ketoacidosis_infusions,     # 実行中のインスリン・生理食塩水・カリウムのオーダーを終了
 )
