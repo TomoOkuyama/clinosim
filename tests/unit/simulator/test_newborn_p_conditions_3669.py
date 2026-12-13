@@ -90,10 +90,11 @@ def test_every_sampled_code_is_a_diagnosis_of_the_birth_encounter() -> None:
             country="US",
             hospital_ops={},
         )[1]
-        history = {c.code for c in baby.patient.perinatal_history} - {"Z38.0"}
+        birth_code = baby.clinical_diagnosis.admission_diagnosis_code
+        assert birth_code in {"Z38.0", "Z38.01"}  # the birth diagnosis follows the delivery mode (Issue #4877)
+        history = {c.code for c in baby.patient.perinatal_history} - {birth_code}
         working = {d["disease_id"] for d in baby.clinical_diagnosis.working_diagnoses}
         assert history == working
-        assert baby.clinical_diagnosis.admission_diagnosis_code == "Z38.0"
         seen |= working
     assert {"P07.3", "P22.0"} <= seen
 

@@ -905,6 +905,9 @@ codes:
   Z38.00:
     en: "Single liveborn infant, delivered vaginally"
     ja: "単胎生児、経腟分娩、院内出生"
+  Z38.01:
+    en: "Single liveborn infant, delivered by cesarean"
+    ja: "単胎生児、帝王切開分娩、院内出生"
   Z39:
     en: "Encounter for maternal postpartum care and examination"
   Z39.2:

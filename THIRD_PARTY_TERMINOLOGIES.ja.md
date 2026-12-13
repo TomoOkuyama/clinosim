@@ -19,7 +19,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | ファイルに記録された出典 | 記録された版・バージョン | 取得 (日付、取得元) | 複製している内容 | 件数 |
 |---|---|---|---|---|---|
-| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`。後の追加も同じファイルから | コード、CMS の long description、billable フラグ | 616 |
+| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`。後の追加も同じファイルから | コード、CMS の long description、billable フラグ | 617 |
 | `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (409)、kind / parent / inclusion などの property (421)、designation (4) | 492 |
 | `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-12-12 まで同じファイルから追加 | コード、日本語の正式名称 | 492 (metadata によれば元の表は 15,296 コード) |
 | `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC | LOINC 2.83 | 2026-11-10、`https://tx.fhir.org/r4/CodeSystem/$lookup` | コード、LONG_COMMON_NAME、SHORTNAME (367)、その他の英語 designation、status | 427 |
@@ -76,13 +76,13 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 |---|---|---:|---:|
 | `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
-| `clinosim` | clinosim が作成 | 1,039 | 1,803 |
+| `clinosim` | clinosim が作成 | 1,039 | 1,804 |
 | `cvx` | 名指しの出典 (写しは持たない) | 39 | 0 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `hl7-terminology` | 名指しの出典 (写しは持たない) | 154 | 0 |
 | `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 492 |
 | `icd10-who` | 同梱スナップショットと一致 | 492 | 0 |
-| `icd10cm-cms` | 同梱スナップショットと一致 | 616 | 0 |
+| `icd10cm-cms` | 同梱スナップショットと一致 | 617 | 0 |
 | `ihe-formatcode` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `jlac10` | 同梱スナップショットと一致 | 47 | 49 |
 | `jp-clins` | 取得パッケージと一致 | 0 | 55 |

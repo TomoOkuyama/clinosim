@@ -223,7 +223,7 @@ output/
     サンプリング。新生児の出生 `Encounter` は
     `admit_source = born` (`AdmitSource.BORN`) と
     `Encounter.partOf → Encounter/<母親側 delivery encounter>` で
-    link back、discharge dx は `Z38.0`。新生児は出生入院の退院翌日に
+    link back、discharge dx は `Z38.0` (US は母の分娩様式で `Z38.00` 経腟 / `Z38.01` 帝王切開、JP の WHO ICD-10 は区別なし)。新生児は出生入院の退院翌日に
     シミュレーション人口へ加入し (`PersonRecord.enrolled_from`)、
     以降は他の人と同様にシミュレーションされる。
   - 過去出産 `Condition` — delivered pregnancy period ごとに Z37

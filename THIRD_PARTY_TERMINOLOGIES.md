@@ -19,7 +19,7 @@ These JSON files are verification references: unit tests compare the curated dis
 
 | File | Source as recorded in the file | Edition / version as recorded | Obtained (date, from) | What is copied | Entries |
 |---|---|---|---|---|---|
-| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10, `https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`; later additions from the same file | code, CMS long description, billable flag | 616 |
+| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10, `https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`; later additions from the same file | code, CMS long description, billable flag | 617 |
 | `icd10_who_tx.json` | WHO ICD-10 as packaged in `fhir.tx.support.r4 0.37.0` (`CodeSystem-icd-10.json`, content `complete`) | package 0.37.0; later additions "ICD-10-EN 2019-covid-expanded" on tx.fhir.org | 2026-07-19, `https://github.com/iryohjoho/fhir-jp-validator` `tx-server-build/`; additions by tx.fhir.org `$lookup` from 2026-11-16 to 2026-12-12 | code, display, definition (409), properties such as kind / parent / inclusion (421), designations (4) | 492 |
 | `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01, `https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`; additions from the same file to 2026-12-12 | code, official Japanese name | 492 (the source table has 15,296 codes per the metadata) |
 | `loinc_2_83_tx.json` | LOINC as served by tx.fhir.org | LOINC 2.83 | 2026-11-10, `https://tx.fhir.org/r4/CodeSystem/$lookup` | code, LONG_COMMON_NAME, SHORTNAME (367), other English designations, status | 427 |
@@ -76,13 +76,13 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 |---|---|---:|---:|
 | `bcp47` | named authority, no copy held | 11 | 0 |
 | `cdc-hsloc` | named authority, no copy held | 1 | 0 |
-| `clinosim` | written by clinosim | 1,039 | 1,803 |
+| `clinosim` | written by clinosim | 1,039 | 1,804 |
 | `cvx` | named authority, no copy held | 39 | 0 |
 | `dicom` | named authority, no copy held | 8 | 0 |
 | `hl7-terminology` | named authority, no copy held | 154 | 0 |
 | `icd10-mhlw-ja` | equals a bundled snapshot | 0 | 492 |
 | `icd10-who` | equals a bundled snapshot | 492 | 0 |
-| `icd10cm-cms` | equals a bundled snapshot | 616 | 0 |
+| `icd10cm-cms` | equals a bundled snapshot | 617 | 0 |
 | `ihe-formatcode` | named authority, no copy held | 1 | 0 |
 | `jlac10` | equals a bundled snapshot | 47 | 49 |
 | `jp-clins` | equals a fetched package | 0 | 55 |

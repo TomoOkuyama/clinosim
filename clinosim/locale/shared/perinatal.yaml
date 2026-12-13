@@ -563,6 +563,16 @@ maternal_adl:
     barthel_by_day: [70, 80, 90, 95, 100]
 
 newborn:
+  # The newborn's birth diagnosis (single liveborn infant, born in hospital) by the mode of
+  # delivery and the country's ICD-10 variant (Issue #4877). ICD-10-CM splits Z38.0 into
+  # Z38.00 (delivered vaginally) and Z38.01 (delivered by cesarean); WHO ICD-10, which the
+  # JP cohort uses, has the single code Z38.0 for both. In the US vaginal slot "Z38.0" is
+  # the internal base code that the US diagnosis mapping turns into Z38.00 on output.
+  # Twins (Z38.3x) and births outside a hospital (Z38.1, Z38.2, Z38.4-) are not modelled:
+  # every simulated birth is a single birth in hospital.
+  birth_diagnosis_code:
+    vaginal: {jp: "Z38.0", us: "Z38.0"}
+    cesarean: {jp: "Z38.0", us: "Z38.01"}
   baseline_vitals:
     temperature: 36.7                   # °C — neutral thermal environment target
     heart_rate: 130                     # bpm — awake term median (100-160 range)

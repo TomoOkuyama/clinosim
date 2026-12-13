@@ -30,9 +30,11 @@ from clinosim.modules.diagnosis.nonspecific_codes import is_never_principal_dx, 
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     chronic_condition_ids,
     encounter_admission_condition_id,
+    end_stage_aware_codes,
     needs_admission_diagnosis_condition,
     primary_condition_ref_from_codes,
     primary_merges_into_chronic,
+    specific_problem_code,
 )
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import (
@@ -435,7 +437,10 @@ def _set_reason(
     # `icd-10` for JP; `map_diagnosis_code` folds CM-granular to WHO
     # roots via code_mapping_diagnosis.
     _reason_system = system_key_for("diagnosis", country)
-    _reason_code = map_diagnosis_code(admit_dx_code, country, sex=patient_sex) if admit_dx_code else ""
+    # Issue #4879: a generic visit code stands for the specific problem of its family (N18.6 on the
+    # problem list of a dialysis patient), so ``reasonCode`` names the problem the visit's Condition has.
+    _reason_raw = specific_problem_code(admit_dx_code, end_stage_aware_codes(list(chronic_condition_codes or [])))
+    _reason_code = map_diagnosis_code(_reason_raw, country, sex=patient_sex) if _reason_raw else ""
     # Issue #360 G1 (iris4h-ai 2026-07-22): the fallback path (used when
     # admit_dx_code is empty or code_lookup returns the raw code) must
     # prefer the JP chief_complaint stashed by the simulator on JP

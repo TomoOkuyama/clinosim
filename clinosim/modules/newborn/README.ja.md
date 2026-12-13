@@ -45,6 +45,7 @@ Issue #1252 で起票。module 境界の根拠と、`perinatal.py` や
   `mark_perinatal_baseline_emitted`) で gate される。tracker は
   `clinosim.simulator.engine.run_beta` の冒頭と
   `tests/conftest.py` の autouse fixture でリセットされる。
+- **出生時の診断** (Issue #4877): 新生児の Z38.0 系コードは分娩様式と国の ICD-10 版で決まる (`perinatal.yaml` の `newborn.birth_diagnosis_code`)。US の ICD-10-CM は Z38.00 (経腟) / Z38.01 (帝王切開)、JP の WHO ICD-10 にはこの区別がないためどちらも Z38.0。
 - **Out of scope**: NICU 病態 (Z38.0 の健常新生児のみ)、多胎
   (Z37.2 / 3 / 4 / 5 — 単胎のみ)、自宅 / 助産所での分娩、退院後の
   投与 (例: JP の 1 か月時ビタミン K 投与)。
