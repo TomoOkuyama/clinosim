@@ -1,0 +1,42 @@
+# What it is: The largest amount of a medicine that its package insert (label) allows a patient to receive
+#   in any 24 hours, counting every order and every route together, for example 4000 mg of acetaminophen
+#   whether it is given by vein, by mouth or inside a combination tablet.
+# Affects: The administration times and status of the generated medication administration record. A dose that
+#   would take the 24-hour total above the maximum is given a little later, when the earliest dose of the
+#   window has left it, or is held when it would have to wait longer than `max_delay_minutes`.
+# Read by: clinosim/modules/drug_safety/daily_maximum.py (`limit_to_daily_maximum`), called when a stay's
+#   record is assembled (clinosim/simulator/inpatient.py).
+# How to edit: Text edit only. One entry per active ingredient: `max_mg_per_window` and `window_hours` are the
+#   label limit, `products` lists the catalog drug ids (clinosim/codes/data/drugs.yaml) that contain the
+#   ingredient. A product given as a combination tablet written "a/b mg" names which number is the
+#   ingredient in `component` (1 = first, 2 = second); a product without `component` is the plain
+#   ingredient and its dose is the amount written. Quote the label for any new entry.
+# Units: `max_mg_per_window`: milligrams; `window_hours`: hours; `max_delay_minutes`: minutes.
+# Source: acetaminophen: openFDA drug label for acetaminophen injection (set id
+#   0f67c1bd-915b-4681-88dd-22f5154a80b3, effective 2024-05-06, read 2026-12-13): adults and adolescents of
+#   50 kg and over, "1000 mg every 6 hours or 650 mg every 4 hours to a maximum of 4000 mg per day", the
+#   maximum counting "all routes of administration and all acetaminophen-containing products including
+#   combination products". Japan: アセリオ静注液1000mg 添付文書 (text read on medley.life, 2026-12-13): 成人の疼痛
+#   「1日総量として4000mgを限度とする」. The same 4000 mg is used for both countries and for every age (a child's
+#   weight-based limit is lower, so it is never above it).
+# Terms: Package insert / label = the official prescribing information of a drug. Window = the 24 hours
+#   counted from any dose. PRN = as needed. General terms: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: label_daily_maximum
+  source: "openFDA acetaminophen injection label (2024-05-06); アセリオ静注液1000mg 添付文書"
+
+# A dose that would pass the maximum is delayed by at most this many minutes (the early-or-late spread of
+# the administration time is about this size); a dose that would wait longer is held instead.
+max_delay_minutes: 60
+
+limits:
+  # Acetaminophen (paracetamol), from every order of the stay.
+  acetaminophen:
+    max_mg_per_window: 4000      # mg of acetaminophen in any window
+    window_hours: 24             # length of the window, hours
+    products:
+      acetaminophen: {}                              # plain acetaminophen: the dose written is the amount
+      acetaminophen_codeine: {}                      # written by its acetaminophen amount ("300mg")
+      oxycodone_acetaminophen: {component: 2}        # "5/325mg": the second number is acetaminophen

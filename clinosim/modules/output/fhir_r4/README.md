@@ -250,6 +250,9 @@ clinosim/modules/output/fhir_r4/
 
 A visit that names its disease by the generic family code (bare category such as `N18`, or an unspecified `.9` form such as `F32.9`) while the problem list holds a more specific code of the same family (`N18.6` / JP `N18.5` for a dialysis patient, `F32.2`) is about that problem. `primary_ref.specific_problem_code` is the single rule: `Encounter.reasonCode` carries the problem-list code, and `needs_admission_diagnosis_condition` (read by both the Condition and the Encounter builders) emits no extra admitting Condition. A visit code that is itself specific (`J44.1` beside `J44`) is not merged into the general entry (Issue #4891): it keeps its own Condition, which the discharge diagnosis and every other reference of the stay point at; `visit_diagnosis_refinement.yaml` says whether it is an episode (resolved at discharge) or a refinement of the ongoing disease (stays active). An admitting diagnosis refined by the final diagnosis of the same stay (sepsis `A41.9` admitted, `A41.59` discharged) stays: they are the admission and discharge roles of one stay.
 
+The encounter-diagnosis Condition of a stay admitted through the ED begins at the ED arrival (`onsetDateTime`), not at the admission, so that the orders written in the ED are never dated before the Condition they name as their reason; `recordedDate` stays the admission time (Issue #4909).
+
+
 ## Enricher wiring
 
 Not applicable — this is a serialisation layer, not an enricher. It

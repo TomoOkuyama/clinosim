@@ -39,6 +39,8 @@ pytestmark = pytest.mark.unit
         ("mmHg", "mm[Hg]"),
         ("puff", "{puff}"),
         ("vial", "{vial}"),
+        ("tablet", "{tablet}"),
+        ("capsule", "{capsule}"),
         # Compound forms (split on `/`, map each factor).
         ("IU/L", "[iU]/L"),
         ("mcg/kg", "ug/kg"),

@@ -226,6 +226,17 @@ class _ConditionContext:
     def admission_dt(self) -> str:
         return self.encounter.get("admission_datetime", "")
 
+    @property
+    def onset_dt(self) -> str:
+        """Start of the encounter diagnosis of this stay: the ED arrival for a stay admitted through the
+        ED (the patient presented, and the ED orders were written, before the admission time), else the
+        admission time (Issue #4909)."""
+        admission = self.admission_dt
+        if not admission or not admitted_via_ed(self.encounter):
+            return admission
+        parsed = _parse_naive(admission)
+        return ed_arrival(parsed).isoformat() if parsed is not None else admission
+
     def recorded_dt(self, code: str = "") -> str:
         """``recordedDate`` of a problem-list Condition: when it was first
         entered in the record, i.e. the earliest Encounter start of the
@@ -552,8 +563,8 @@ def _primary_condition(
         # Encounter-diagnosis onset = admission time (full datetime). Issue #821
         # (N-7): consumer time-series UIs sort by these fields and were
         # broken by date-only precision.
-        cond["onsetDateTime"] = to_fhir_datetime(ctx.admission_dt)
-        cond["recordedDate"] = cond["onsetDateTime"]
+        cond["onsetDateTime"] = to_fhir_datetime(ctx.onset_dt)
+        cond["recordedDate"] = to_fhir_datetime(ctx.admission_dt)
         _apply_last_known_well(cond, ctx)
 
     if ctx.encounters:
@@ -632,8 +643,8 @@ def _admission_condition(ctx: _ConditionContext, dx: dict, chronic_list: list) -
         if attending:
             _set_recorder(cond, attending)
     if ctx.admission_dt:
-        cond["onsetDateTime"] = to_fhir_datetime(ctx.admission_dt)
-        cond["recordedDate"] = cond["onsetDateTime"]
+        cond["onsetDateTime"] = to_fhir_datetime(ctx.onset_dt)
+        cond["recordedDate"] = to_fhir_datetime(ctx.admission_dt)
         _apply_last_known_well(cond, ctx)
     if ctx.resolved_at_discharge:
         cond["abatementDateTime"] = to_fhir_datetime(ctx.discharge_dt)

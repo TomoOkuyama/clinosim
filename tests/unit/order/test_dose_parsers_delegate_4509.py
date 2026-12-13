@@ -94,7 +94,7 @@ def _old_parse_dose_string(dose_str: str) -> dict[str, Any]:
         m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", s, re.IGNORECASE)
     if not m:
         m = re.search(
-            r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|mEq(?!\s*/\s*m?L\b))",
+            r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|tablets?\b|tabs?\b|capsules?\b|caps?\b|mEq(?!\s*/\s*m?L\b))",
             s,
             re.IGNORECASE,
         )
@@ -104,6 +104,15 @@ def _old_parse_dose_string(dose_str: str) -> dict[str, Any]:
             result["dose_unit"] = re.sub(r"\s+", "", m.group(2)).replace("/hr", "/h")
             if result["dose_unit"].lower() in ("puffs", "vials"):
                 result["dose_unit"] = result["dose_unit"][:-1]
+            # Issue #4908: a count of tablets or capsules is a dose (the former body, extended).
+            result["dose_unit"] = {
+                "tablets": "tablet",
+                "tab": "tablet",
+                "tabs": "tablet",
+                "caps": "capsule",
+                "cap": "capsule",
+                "capsules": "capsule",
+            }.get(result["dose_unit"].lower(), result["dose_unit"])
         except ValueError:
             pass
 

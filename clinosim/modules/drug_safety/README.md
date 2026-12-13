@@ -93,6 +93,7 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   `vasoactive_hold_reason`, `is_vasoactive_infusion`, `vasoactive_hold_rules`;
   YAML `reference_data/vasoactive_hold.yaml`, model `VasoactiveHoldRules`) and
   the caller passes it in (`MarHolds.vasoactive_rule`). No RNG.
+- Label daily maximum (`daily_maximum.py`, Issue #4907): `limit_to_daily_maximum(mars, until)` keeps the given doses of a drug within the label's maximum over any rolling window (acetaminophen 4000 mg in 24 hours, every order, route and product, a combination counted by its acetaminophen content; `reference_data/label_daily_maximum.yaml`). A dose over the maximum is delayed until the earliest dose of the window has left it (at most `max_delay_minutes`, never past the discharge), else held with the reason "Label daily maximum dose reached". Called when the stay's record is assembled (`simulator/inpatient.py`). No RNG.
 - Alternative substitution: revives Issue #437 dead-data `alternative_*`
   blocks in disease YAML + new `modules/drug_safety/reference_data/drug_substitution.yaml`
   generic pool.
@@ -408,6 +409,7 @@ clinosim/modules/drug_safety/
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # potassium hold + hyperkalemia order set (Issue #2981)
 ├── mar_holds.py           # MAR dose holds: MarHolds + mar_hold_reason (Issue #4135)
+├── daily_maximum.py       # label daily maximum over rolling 24 h: limit_to_daily_maximum (Issue #4907)
 ├── vasoactive_hold.py     # vasoactive dose hold: rules model, infusions, reason (Issue #4209)
 ├── hold_conditions.py     # reader of the hold_conditions of chronic_medications.yaml (Issue #4207)
 ├── admission_holds.py     # admission renal holds: RenalMedicationRules, renal_medication_rules, metformin threshold (Issue #4207)

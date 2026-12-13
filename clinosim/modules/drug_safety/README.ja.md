@@ -64,6 +64,7 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   `hold_supplement_doses_after_late_results` がその後に予定された補充薬の投与を
   判定し直し、同じ理由で保留する (Issue #4783、カウンタ
   `mar_hold.potassium.late_result`)。
+- 添付文書の 1 日最大用量 (`daily_maximum.py`、Issue #4907): `limit_to_daily_maximum(mars, until)` は、薬の投与を連続した窓(アセトアミノフェンは 24 時間で 4000 mg。全てのオーダー・経路・製品を合わせ、配合剤はアセトアミノフェン含量で数える。`reference_data/label_daily_maximum.yaml`)で添付文書の最大量以内にする。最大量を超える投与は、窓の最も早い投与が窓から出るまで遅らせ(`max_delay_minutes` 以内、退院後にはしない)、それ以上なら「添付文書の1日最大用量に達するため」の理由で保留にする。入院の記録をまとめるとき(`simulator/inpatient.py`)に呼ぶ。乱数は使わない。
 - MAR の投与保留 (`mar_holds.py`、Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` が予定投与を保留するかを、固定順の 4 つの
   チェック (昇圧薬・強心薬の持続静注、カリウム、AKI、乳酸) で判定する。
@@ -366,6 +367,7 @@ clinosim/modules/drug_safety/
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # K による休薬 + 高カリウム血症オーダーセット (Issue #2981)
 ├── mar_holds.py           # MAR の投与保留: MarHolds + mar_hold_reason (Issue #4135)
+├── daily_maximum.py       # 連続 24 時間の添付文書上の 1 日最大用量: limit_to_daily_maximum (Issue #4907)
 ├── vasoactive_hold.py     # 昇圧薬・強心薬の投与保留: 規則 model、持続静注、理由 (Issue #4209)
 ├── hold_conditions.py     # chronic_medications.yaml の hold_conditions の読み込み (Issue #4207)
 ├── admission_holds.py     # 入院時の腎機能による保留: RenalMedicationRules、renal_medication_rules、メトホルミン閾値 (Issue #4207)

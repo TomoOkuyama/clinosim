@@ -49,7 +49,7 @@ FORMER = {
         r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", re.IGNORECASE
     ),
     StrengthVariant.ORDER_AMOUNT: re.compile(
-        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|mEq(?!\s*/\s*m?L\b))",
+        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|tablets?\b|tabs?\b|capsules?\b|caps?\b|mEq(?!\s*/\s*m?L\b))",
         re.IGNORECASE,
     ),
     StrengthVariant.MAR_AMOUNT: re.compile(

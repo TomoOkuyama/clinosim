@@ -42,6 +42,7 @@ from clinosim.modules.disease.localization import (
 )
 from clinosim.modules.disease.protocol import DiseaseProtocol, working_diagnosis_code
 from clinosim.modules.disease.severity import category_from_score
+from clinosim.modules.drug_safety.daily_maximum import limit_to_daily_maximum
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.observation.iv_intake import reconcile_iv_intake
@@ -1698,6 +1699,9 @@ def _assemble_record(
     )
     procedures.extend(dialysis_procedures)
     all_mars = all_mars + dialysis_doses
+    # Issue #4907: no rolling 24 hours of the stay holds more than a drug's label maximum
+    # (acetaminophen 4 g, counted over every order, route and product).
+    limit_to_daily_maximum(all_mars, encounter.discharge_datetime)
 
     procedures, rehab_sessions, all_io, microbiology = _record_procedures(
         disease_id,

@@ -573,6 +573,15 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
             result["dose_unit"] = re.sub(r"\s+", "", m.group(2)).replace("/hr", "/h")
             if result["dose_unit"].lower() in ("puffs", "vials"):  # Issue #3594: 2 puffs -> 2 puff
                 result["dose_unit"] = result["dose_unit"][:-1]
+            # Issue #4908: a count of tablets or capsules ("1 tablet", "2 caps") is a dose.
+            result["dose_unit"] = {
+                "tablets": "tablet",
+                "tab": "tablet",
+                "tabs": "tablet",
+                "caps": "capsule",
+                "cap": "capsule",
+                "capsules": "capsule",
+            }.get(result["dose_unit"].lower(), result["dose_unit"])
         except ValueError:
             pass
 
