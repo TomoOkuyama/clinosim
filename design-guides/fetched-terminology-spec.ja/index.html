@@ -3020,7 +3020,7 @@
 </table>
 <p><code>fetch-required</code> のソースは <code>handling</code> が <code>fetched-package</code> (URL とチェックサムを固定したパッケージ) または <code>user-imported</code> (<code>clinosim terminology import</code>) で、<code>required_for</code> と <code>licence_url</code> を持ち、登録ファイルもスナップショットも供給しない。これ以外の組み合わせはローダが拒否する。したがって、ソースを取得必須にするのは、マニフェスト 1 か所の編集と、読み手をリゾルバに切り替えること (第 4 節) だけで済む。</p>
 <h2 id="3-事前確認">3. 事前確認<a class="headerlink" href="#3-事前確認" title="Permanent link">&para;</a></h2>
-<p>国のコードを書き出すすべてのコマンドは冒頭で <code>enforce_fetched_content(country)</code> を実行する。対象は <code>simulate</code> (別名 <code>generate</code>)、<code>validate</code>、<code>test-disease</code>、<code>test-encounter</code>、<code>export-fhir</code>、<code>catalog-codes</code>、<code>enumerate</code>。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (<code>clinosim terminology fetch --country us|jp</code>。確認が必要なら <code>--accept-license SOURCE_ID</code> 付き。利用者が取り込むソースは <code>clinosim terminology import SOURCE_ID PATH</code>)、提供元のライセンスのページを示す。</p>
+<p>国のコードを書き出すすべてのコマンドは冒頭で <code>enforce_fetched_content(country)</code> を実行する。対象は <code>simulate</code> (別名 <code>generate</code>)、<code>narrate</code> (ナラティブはソースから読んだ display を印字する)、<code>validate</code>、<code>test-disease</code>、<code>test-encounter</code>、<code>export-fhir</code>、<code>catalog-codes</code>、<code>enumerate</code>。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (<code>clinosim terminology fetch --country us|jp</code>。確認が必要なら <code>--accept-license SOURCE_ID</code> 付き。利用者が取り込むソースは <code>clinosim terminology import SOURCE_ID PATH</code>)、提供元のライセンスのページを示す。</p>
 <p>メッセージの言語は <code>$CLINOSIM_LANG</code>、なければ国の言語、なければ英語。ライブラリから呼ぶ場合は <code>check_fetched_content(country)</code> が同じ文面で <code>FetchedContentMissingError</code> を送出する。</p>
 <h2 id="4-リゾルバ">4. リゾルバ<a class="headerlink" href="#4-リゾルバ" title="Permanent link">&para;</a></h2>
 <table>
@@ -3071,7 +3071,8 @@
 <li>リゾルバがキャッシュを読み、無ければ例外を出すこと。</li>
 </ul>
 <h2 id="9-既知の逸脱">9. 既知の逸脱<a class="headerlink" href="#9-既知の逸脱" title="Permanent link">&para;</a></h2>
-<p>まだ取得必須のソースは無い。SNOMED CT、JAMI のパッケージ抜粋、JLAC10、MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。</p>
+<p>JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須 (Issue 4927)。取得したパッケージから読むコードシステムは <code>clinosim/codes/fetched_systems.yaml</code> に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは <code>tests/unit/codes/test_fetched_content_4927.py</code> が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。SNOMED CT、MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。</p>
+<p>日本のデータを生成するテストで必要なソースが無い場合、開発機ではスキップし、<code>$CI</code> が設定されていれば失敗する (<code>tests/conftest.py</code>)。</p>
 
 
 

@@ -2963,21 +2963,15 @@
 </tr>
 <tr>
 <td>3</td>
-<td><code>clinosim/codes/data/jlac10.yaml</code></td>
-<td><code>3I030</code>: <code>en</code> と <code>ja</code>。<code>ja</code> は master の名称をそのまま含む</td>
-<td><code>tests/unit/codes/test_jlac10_master_3164.py::test_every_registered_analyte_code_is_in_the_master</code></td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>clinosim/codes/authoritative/jlac10_jslm_137.json</code></td>
-<td>JSLM master の <code>concept</code> 行 <code>{code, display, abbreviation, display_en}</code></td>
-<td>同じテスト</td>
+<td>(なし)</td>
+<td>JLAC10 の名称は、取得した jpfhir-terminology パッケージの JLAC10 CodeSystem から読む。何も足さない。パッケージにない分析物は名称が無く、出力側は検査名を使う</td>
+<td><code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code> (パッケージにない場合は <code>_NOT_IN_PACKAGE</code> に足す)</td>
 </tr>
 <tr>
 <td>5</td>
 <td><code>clinosim/locale/us/code_mapping_lab.yaml</code>、<code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
 <td><code>Zinc: "5763-8"</code> と <code>Zinc: "3I030"</code> (内部の検査名が他のあらゆる場所でのキー)</td>
-<td>JP 行だけで手順 3 が無い: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display</code> と <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>。US 行だけでは何も失敗しなかった</td>
+<td>JP 行だけで手順 3 が無い: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_its_jlac10_display_comes_from_the_package</code> と <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>。US 行だけでは何も失敗しなかった</td>
 </tr>
 <tr>
 <td>6</td>

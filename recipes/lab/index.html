@@ -2963,21 +2963,15 @@
 </tr>
 <tr>
 <td>3</td>
-<td><code>clinosim/codes/data/jlac10.yaml</code></td>
-<td><code>3I030</code>: <code>en</code> and <code>ja</code>; the <code>ja</code> contains the master's name verbatim</td>
-<td><code>tests/unit/codes/test_jlac10_master_3164.py::test_every_registered_analyte_code_is_in_the_master</code></td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>clinosim/codes/authoritative/jlac10_jslm_137.json</code></td>
-<td>A <code>concept</code> row <code>{code, display, abbreviation, display_en}</code> from the JSLM master</td>
-<td>the same test</td>
+<td>(none)</td>
+<td>The JLAC10 name is read from the JLAC10 CodeSystems of the fetched jpfhir-terminology package; add nothing. An analyte the package does not list has no name and the emitters use the lab name</td>
+<td><code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code> (add the code to <code>_NOT_IN_PACKAGE</code> when the package lacks it)</td>
 </tr>
 <tr>
 <td>5</td>
 <td><code>clinosim/locale/us/code_mapping_lab.yaml</code>, <code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
 <td><code>Zinc: "5763-8"</code> and <code>Zinc: "3I030"</code> (the internal lab name is the key everywhere else)</td>
-<td>JP row without row 3: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display</code> and <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>; the US row alone failed nothing</td>
+<td>JP row without row 3: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_its_jlac10_display_comes_from_the_package</code> and <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>; the US row alone failed nothing</td>
 </tr>
 <tr>
 <td>6</td>
