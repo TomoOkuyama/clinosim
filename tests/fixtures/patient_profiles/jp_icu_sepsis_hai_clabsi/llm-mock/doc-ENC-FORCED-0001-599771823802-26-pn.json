@@ -35,7 +35,7 @@
       "pn_complications": "[Mock LLM response #11 — pn_complications]",
       "pn_consent": "インフォームド・コンセント: 緊急処置であり、意識レベルが低下していたため本人から同意を得ることができず、推定同意（緊急避難）のもとに施行した。",
       "pn_course": "[Mock LLM response #11 — pn_course]",
-      "pn_performer": "実施者: 若林 淳医師。",
+      "pn_performer": "実施者: 安西 春彦医師。",
       "pn_postop_plan": "[Mock LLM response #11 — pn_postop_plan]",
       "pn_procedure_name": "処置名: 中心静脈注射用カテーテル挿入（G005-2）／術式区分: 中心静脈カテーテル挿入／穿刺部位: 鎖骨下静脈（右）。",
       "pn_specimens": "検体の有無: 検体採取なし。"
