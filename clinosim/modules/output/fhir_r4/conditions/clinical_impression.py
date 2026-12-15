@@ -153,23 +153,20 @@ def _build_clinical_impression(imp: Any, patient_id: str, country: str, record: 
                 {
                     "system": get_system_uri("loinc"),
                     "code": code_loinc,
-                    # Issue #3026: the coding keeps an English display (the
-                    # CIF's when it is English, else the LOINC registry's);
-                    # the CIF's localized name stays in text.
+                    # The coding keeps the English LOINC display (the CIF carries
+                    # the English display only); the Japanese label is clinosim's
+                    # own wording for the visit type, set in ``text`` below.
                     **display_entry(
-                        (
-                            code_loinc_display
-                            if code_loinc_display.isascii()
-                            else registry_display("loinc", code_loinc, "en") or ""
-                        )
-                        if code_loinc_display
-                        else ""
+                        code_loinc_display
+                        if code_loinc_display.isascii()
+                        else registry_display("loinc", code_loinc, "en") or ""
                     ),
                 }
             ],
         }
         if code_loinc_display:
-            code_dict["text"] = code_loinc_display
+            _own = registry_display("loinc", code_loinc, lang_for(country)) or ""
+            code_dict["text"] = _own if _own != registry_display("loinc", code_loinc) else code_loinc_display
         res["code"] = code_dict
 
     if description:

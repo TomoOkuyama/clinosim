@@ -44,6 +44,11 @@ def loinc_display(code: str, lang: str) -> str | None:
     return display("loinc", code, lang)
 
 
+def loinc_english_display(code: str) -> str | None:
+    """The English LOINC display of ``code`` (what the CIF stores); ``None`` when not registered."""
+    return display("loinc", code)
+
+
 def loinc_coding(code: str, lang: str) -> dict[str, Any]:
     """A LOINC ``Coding`` with the English canonical display whatever ``lang``
     is (LOINC is an English-only code system; the localized label belongs in
@@ -55,3 +60,13 @@ def loinc_coding(code: str, lang: str) -> dict[str, Any]:
     if disp:
         entry["display"] = disp
     return entry
+
+
+_COPYRIGHT = Path(__file__).parent / "data" / "loinc-external-copyright.yaml"
+
+
+@cache
+def loinc_external_copyright() -> dict[str, str]:
+    """``{LOINC code: third-party copyright notice}`` for the registered codes whose content belongs to a third
+    party (LOINC field EXTERNAL_COPYRIGHT_NOTICE; ``loinc-external-copyright.yaml``). The notices go in NOTICE."""
+    return {str(k): str(v) for k, v in (load_data_yaml(_COPYRIGHT).get("notices") or {}).items()}

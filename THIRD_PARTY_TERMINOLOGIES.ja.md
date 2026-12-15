@@ -22,7 +22,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`。後の追加も同じファイルから | コード、CMS の long description、billable フラグ | 617 |
 | `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (409)、kind / parent / inclusion などの property (421)、designation (4) | 492 |
 | `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-12-12 まで同じファイルから追加 | コード、日本語の正式名称 | 492 (metadata によれば元の表は 15,296 コード) |
-| `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC | LOINC 2.83 | 2026-11-10、`https://tx.fhir.org/r4/CodeSystem/$lookup` | コード、LONG_COMMON_NAME、SHORTNAME (367)、その他の英語 designation、status | 427 |
+| `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC | LOINC 2.83 | 2026-11-10、`https://tx.fhir.org/r4/CodeSystem/$lookup` | コード、LONG_COMMON_NAME、SHORTNAME (300)、その他の英語 designation、status | 427 |
 | `snomed_ct_tx.json` | tx.fhir.org 経由の SNOMED CT International Edition | `http://snomed.info/sct/900000000000207008/version/20250201`。あとから追加した概念は edition 20260701 で参照した (スナップショットのメタデータが Issue #3680、#3837、#4424、#4825、#4830 についてこれを記録し、#4829 は日付 2026-12-12 のみで、当時のサーバー既定は 20260701) | 2026-11-10 (追加は 2026-11-24 から 2026-12-12)、tx.fhir.org `$lookup` | コード、preferred term、synonym、fully specified name | 328 |
 | `snomed_allergy_tx.json` | tx.fhir.org 経由の SNOMED CT International Edition | 2025-02-01 | 2026-11-10、tx.fhir.org R4 `CodeSystem/$lookup` | コード、display、fully specified name、inactive フラグ | 12 |
 | `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 記録なし | 2026-12-12 (RxNav データ 2026-12-07 に対して)、RxNav REST API | RxCUI、status、name、term type | 1,507 |
@@ -42,7 +42,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | --- | --- | --- | --- |
 | `icd-10-cm.yaml` | ICD-10-CM、CMS / NCHS | `FY2027` | `en` = CMS の long description。CM のみのコードの `ja` は clinosim の翻訳 (ファイルヘッダー) |
 | `icd-10.yaml` | WHO ICD-10。`ja` は厚労省の基本分類表 | `WHO 2019` | `en` = WHO の display、`ja` = 厚労省の正式名称 (そのまま) |
-| `loinc.yaml` | LOINC、Regenstrief Institute | `2.83` | `en` = LOINC の designation (注記がなければ LONG_COMMON_NAME)。`ja` の出典は記録なし |
+| `loinc.yaml` | LOINC、Regenstrief Institute | `2.83` | `en` = LOINC の表示名 (注記がなければ LONG_COMMON_NAME。スナップショットとの一致をテストで確認)。英語のみで、Issue #4932 以降は `ja` を持たない |
 | `snomed-ct.yaml` | SNOMED CT、SNOMED International | `2025-02-01` (スナップショット: 2025-02-01 / 20260701) | `en` = preferred term、synonym または FSN。`ja` の出典は記録なし |
 | `rxnorm.yaml` | RxNorm、NLM | `RxNav 2026-12-07` (スナップショットが読んだ RxNav のデータ日付。RxNorm のリリースは記録なし) | `en` = 薬剤名 |
 | `rxnorm_scd.yaml` | NLM RxNav 経由の RxNorm SCD | 取得 2026-12-12 (RxNav データ 2026-12-07) | RxCUI、規格量、単位 (名称なし) |
@@ -76,7 +76,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 |---|---|---:|---:|
 | `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
-| `clinosim` | clinosim が作成 | 1,043 | 1,808 |
+| `clinosim` | clinosim が作成 | 1,043 | 1,381 |
 | `cvx` | 名指しの出典 (写しは持たない) | 39 | 0 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `hl7-terminology` | 名指しの出典 (写しは持たない) | 154 | 0 |
@@ -117,7 +117,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | ICD-10-CM | CMS / NCHS | "ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes 、https://www.cdc.gov/nchs/icd/icd-10-cm/index.html (2026-12-15 に確認) | どちらのページにも、ファイルの著作権・ライセンス・利用条件の記載はない。読んだのは CDC の機関資料に関する記載 (CVX の行) のみ。**ライセンス未確認。** |
 | ICD-10 (WHO) | World Health Organization | "International Statistical Classification of Diseases and Related Health Problems (ICD)" — https://www.who.int/standards/classifications/classification-of-diseases 、"Copyright, Licensing and Permissions" — https://www.who.int/about/policies/publishing/copyright 、"User Guide" — https://icd.who.int/browse10/Help/en | ICD のページがライセンスを示すのは ICD-11 のみ ("ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license.")。著作権ページには "Licensing of WHO Classifications" の節があり、ICD-11 について述べている。ICD-10 のライセンスの記載は見つからなかった。**ライセンス未確認。** |
 | ICD-10 の日本語名称、薬価基準収載品目リスト | 厚生労働省 | 「利用規約・リンク・著作権等｜厚生労働省」 — https://www.mhlw.go.jp/chosakuken/index.html | 「公共データ利用規約（第1.0版）」（PDL1.0）。「権利表記の記載がない限り」適用される。2 つの Excel ファイルに独自の権利表記があるかは確認していない。 |
-| LOINC | Regenstrief Institute | https://loinc.org/license/ と https://loinc.org/kb/license/ | どちらも HTTP 403。**ライセンス未確認。** (`clinosim/codes/README.md` は以前 "LOINC License" と記載していた。) |
+| LOINC | Regenstrief Institute | https://loinc.org/license/ と https://loinc.org/kb/license/ | 「LOINC Copyright Notice and License」(2026-12-15 に確認)。あらゆる目的での利用・複製・配布が無償で認められる。条件は、定型の告知、コードごとに LOINC の表示名を添えること、第三者の内容を持つコードの EXTERNAL_COPYRIGHT_NOTICE、翻訳前の Regenstrief への通知。告知と第三者の告知 22 件は [`NOTICE`](NOTICE) にある。 |
 | SNOMED CT | SNOMED International | "Get SNOMED CT \| SNOMED International" — https://www.snomed.org/get-snomed | "Affiliate License Agreement" を挙げ、"SNOMED International does not charge for Affiliate Licensing or for use of SNOMED CT in Member countries." と記載。 |
 | RxNorm、RxNav | U.S. National Library of Medicine | "RxNorm Terms of Service" — https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html 、"RxNav Terms of Service" — https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html (2026-12-15 に確認) | NLM は所定の表示を求め、再配布者にはデータを最新に保つか、最新でないことを明示するよう求めている。RxNav のページは表示文 "This product uses publicly available data from the U.S. National Library of Medicine (NLM)," を示す。文言は [`NOTICE`](NOTICE) にある。 |
 | CPT | American Medical Association | https://www.ama-assn.org/practice-management/cpt/cpt-licensing | HTTP 403。**ライセンス未確認。** |
@@ -182,7 +182,7 @@ JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup のパッケージは同�
 2. **その他の MEDIS 由来の名称。** `yj_medis_hot_20261031.json` (販売名 373 件)、`yj.yaml` の `ja` (販売名 377 件。`yj_medis_hot_used.json` にも同じ名称がある)、`medis-disease-keyno.yaml` (病名 2 件) は MEDIS マスターの文言を複製している。MEDIS のページには「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」(4 章) という文がある。[`NOTICE`](NOTICE) に MEDIS-DC 標準マスターの利用の明記を載せた (Issue #4027。問い 8 を参照)。 `yj_strengths.yaml` (Issue #4297) は同じマスターから 218 製品の YJ コードと錠剤・カプセル 1 個あたりの規格を複製し、うち 102 製品の販売名は上記のファイルにある。出典と版は 2 章の表にある。ここに引用した MEDIS の文は MEDIS-DC 標準マスターを利用したことの明記を求めている。この文書は事実を記録するもので、ライセンスの状態は主張しない。
 3. **CPT の descriptor。** `cpt.yaml` は英語ラベル付きの CPT コード 95 件を同梱する。ヘッダーは CPT を "proprietary (AMA license)" と書く。AMA のライセンスページは読めなかった。ラベルが AMA の descriptor の文言かどうかは記録がない。
 4. **SNOMED CT の文言。** 328 + 12 概念 (`snomed_ct_tx.json` と `snomed_allergy_tx.json`) を preferred term、synonym、fully specified name とともに同梱し、`snomed-ct.yaml` は 329 件の英語の語を持つ (うち 303408005 は International Edition に存在しない)。版ごとの内訳は概念単位では記録されていない: スナップショットの注記は 5 件の Issue の追加分に 20260701 を記しているが、#4829 の 13 概念には版の記載が無いため、基準版 20250201 と後の版 20260701 のみを述べ、件数は述べない。SNOMED のページは Affiliate License を挙げ、Member countries に言及している。パッケージは国の制限なく PyPI と GitHub で配布されている。
-5. **LOINC の文言。** LONG_COMMON_NAME、SHORTNAME、その他の designation 付きの 373 コードを同梱している。LOINC のライセンスページは読めなかった。
+5. **LOINC の文言。** LONG_COMMON_NAME、SHORTNAME、その他の designation 付きの 427 コードを同梱している (レジストリ `loinc.yaml` とスナップショットは同じ 427 コード)。ライセンスページは 2026-12-15 に読み、その告知を [`NOTICE`](NOTICE) に載せた。レジストリは英語のみである。LOINC コードの横に出す日本語は、clinosim 自身の概念に対する clinosim 自身の表現 (`clinosim-observation-label.yaml`、clinosim の概念キーで引く) であり、LOINC の名称の翻訳ではない。第三者の著作権告知を持つ 22 コード (Braden、Barthel、PHQ-9 とその項目、GAD-7 ほか) の日本語は削除した。LOINC の内容を翻訳していないため、Regenstrief への通知はしていない。
 6. **WHO ICD-10 の内容。** `icd10_who_tx.json` は、出典が `complete` とされたパッケージから 427 コードの display、definition、inclusion の文言を複製している。読んだ WHO のページに ICD-10 のライセンスの記載は見つからなかった。
 7. **ライセンス名が示されていない日本のマスター。** 医科診療行為マスターの名称 (149)、JLAC10 マスターの名称 (53)、JAMI の CodeSystem の display (2 章) を同梱している。読んだページにライセンス名はない。
 8. **帰属表示の文言。** [`NOTICE`](NOTICE) (Issue #4027) が用語体系ごとに所有者、同梱している版、所有者のページを挙げ、2026-11-28 にそのページで読んだ記述を引用し、読めなかったページは未確認と示す。4 章に引用した MEDIS の文に応えて clinosim のために書いた MEDIS-DC 標準マスターの利用の明記と、RxNorm Terms of Service のページが求める文を載せている。sdist は `NOTICE` とこのファイルを含む。この文言が各所有者にとって十分かどうかは未決。

@@ -78,9 +78,16 @@ def test_jp_lab_panels_and_newborn_labels_have_no_english_words() -> None:
             assert "ductal" not in narrative_label(section, key, "ja")
 
 
-def test_every_loinc_entry_has_a_japanese_label() -> None:
+def test_every_loinc_entry_has_a_japanese_label_except_the_withheld_ones() -> None:
+    """Clinosim's own wording covers every registered code except: the codes with a third-party copyright
+    notice, the two PHQ-9 items whose notice the server does not list, and 6295-0 (its former label named a
+    different analyte, so it shows the English name) (Issue #4932)."""
+    from clinosim.codes.concept_labels import concept_label
+    from clinosim.codes.loinc import loinc_external_copyright
+
     codes = yaml.safe_load(open("clinosim/codes/data/loinc.yaml"))["codes"]
-    assert [code for code, entry in codes.items() if isinstance(entry, dict) and not entry.get("ja")] == []
+    withheld = {*loinc_external_copyright(), "44250-9", "44255-8", "6295-0"}
+    assert {code for code in codes if not concept_label(code, "ja")} == withheld
 
 
 def test_every_lab_display_table_has_japanese() -> None:

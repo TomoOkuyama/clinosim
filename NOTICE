@@ -138,12 +138,34 @@ Source: CMS / NCHS, ICD-10-CM. This material is otherwise available on the agenc
 
 LOINC
 -----
-Owner: Regenstrief Institute
-Bundled: LOINC 2.83 codes with LONG_COMMON_NAME, SHORTNAME and other
-  designations as served by tx.fhir.org (clinosim/codes/authoritative/
-  loinc_2_83_tx.json; clinosim/codes/data/loinc.yaml).
-Pages: https://loinc.org/license/ and https://loinc.org/kb/license/ returned
-  HTTP 403. Not confirmed.
+Owner: Regenstrief Institute, Inc. and the LOINC Committee
+Bundled: 427 LOINC 2.83 codes with their English display names (LONG_COMMON_NAME,
+  SHORTNAME and DisplayName) as served by tx.fhir.org (clinosim/codes/authoritative/
+  loinc_2_83_tx.json; clinosim/codes/data/loinc.yaml). No translation of a LOINC
+  name is bundled: clinosim/codes/data/loinc.yaml holds English only, and the
+  Japanese wording shown next to a code in Japanese output is clinosim's own
+  wording of its own concept (clinosim/codes/data/clinosim-observation-label.yaml).
+Notice required by the LOINC license (https://loinc.org/kb/license, read 2026-12-15):
+  This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+Third-party copyright notices, which the license requires in addition for the
+  codes below (the EXTERNAL_COPYRIGHT_NOTICE of each code, read from tx.fhir.org
+  on 2026-12-15 and recorded in clinosim/codes/data/loinc-external-copyright.yaml):
+  Codes 38227-5, 38222-6, 38229-1, 38223-4, 38224-2, 38225-9, 38226-7:
+    Copyright © 1988 Barbara Braden and Nancy Bergstrom. Used with permission. It is understood that the name of the instrument and the indication that the copyright belongs to Braden and Bergstrom remain on any copies and that you do not make any changes to the wording or scoring of this tool.
+  Codes 96761-2:
+    Barthel Index© MedChi, 1965. All Rights Reserved. The Maryland State Medical Society holds the copyright for the Barthel Index. Mahoney FI, Barthel D. "Functional evaluation: the Barthel Index." Maryland State Med Journal 1965;14:56-61. Used with permission. Permission is required to modify the Barthel Index or to use it for commercial purposes.
+  Codes 44249-1, 70274-6, 55757-9, 44261-6, 44259-0, 44254-1, 44251-7, 44258-2, 44252-5, 44253-3, 44260-8:
+    Copyright © Pfizer Inc. All rights reserved. Developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce, translate, display or distribute.
+  Codes 89204-2:
+    © 2010 The Reach Institute. Used with permission. Permission granted from the GLAD-PC Steering Committee and the REACH Institute (www.TheReachInstitute.org)
+  Codes 72088-8:
+    Copyright © Washington University Charles F. and Joanne Knight Alzheimer's Disease Research Center (Knight ADRC). Used with permission.
+  Codes 100822-6:
+    © 2019 National POLST. The National POLST Form may only be used for non-commercial, personal purposes. Commercial or facility use requires a license from National POLST or an authorized reseller. For use options or to discuss permissions, please visit: https://polst.org/terms/.
+Page read: "LOINC Copyright Notice and License" https://loinc.org/kb/license
+  "Permission is hereby granted in perpetuity, without payment of license fees or royalties, to use, copy, or distribute the Licensed Materials for any commercial or non-commercial purpose"
+  "Regenstrief Institute, Inc. shall be notified via email at loinc@loinc.org prior to translation of any of the Licensed Materials into a language other than English."
+  clinosim does not translate LOINC content and does not attach a translation to a LOINC code.
 
 
 CPT

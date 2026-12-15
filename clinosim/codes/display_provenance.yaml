@@ -69,6 +69,10 @@ files:
       origin: clinosim
     ja:
       origin: clinosim
+  clinosim-observation-label.yaml:
+    other:
+      origin: clinosim
+      note: "Clinosim's own wording of its observation concepts, keyed by concept key; not a LOINC translation."
   clinosim-procedure-catalog.yaml:
     other:
       origin: clinosim
@@ -625,6 +629,10 @@ files:
             A 区分 heading of the 点数表 that no master row starts with; the master names its items, not
             the heading.
           codes: ["E001", "E200", "K920"]
+  loinc-external-copyright.yaml:
+    other:
+      origin: clinosim
+      note: "Third-party copyright notices quoted verbatim from LOINC (EXTERNAL_COPYRIGHT_NOTICE); no display text."
   loinc-maps.yaml:
     other:
       origin: clinosim
@@ -634,8 +642,6 @@ files:
       origin: snapshot
       source: loinc
       snapshots: ["loinc_2_83_tx.json"]
-    ja:
-      origin: clinosim
   medication-nocoded.yaml:
     en:
       origin: clinosim

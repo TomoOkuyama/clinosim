@@ -69,7 +69,7 @@ from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 from typing import Any
 
-from clinosim.codes.loinc import loinc_display
+from clinosim.codes.loinc import loinc_english_display
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.countries import lang_for
 from clinosim.fired_counters import count
@@ -723,7 +723,8 @@ def _clinical_impression_records(
         else:
             _phase_key, _doc_type = "recovery", "progress_note"
         _code_loinc = document_loinc(_doc_type)
-        _code_loinc_display = loinc_display(_code_loinc, lang_for(country)) or ""
+        # The CIF carries the English LOINC display only; the Japanese label is applied at output time.
+        _code_loinc_display = loinc_english_display(_code_loinc) or ""
 
         def _describe(lang: str) -> str:
             # Issue #4343 (AD-32): an open stay states no planned length.
