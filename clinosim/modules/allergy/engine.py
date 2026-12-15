@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, field
 from clinosim import determinism
 from clinosim.age_bands import lookup_age_band, parse_age_band
 from clinosim.codes import code_exists
+from clinosim.codes.fetched import FetchedContentMissingError
 from clinosim.datafiles import load_validated_yaml
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
@@ -95,7 +96,13 @@ class _CountryCode(BaseModel):
 
     @model_validator(mode="after")
     def _registered(self) -> _CountryCode:
-        if not code_exists(self.system, self.code, exact=True):
+        try:
+            known = code_exists(self.system, self.code, exact=True)
+        except FetchedContentMissingError:
+            # The country's package is not fetched (a run for another country): the check runs where it is
+            # (tests/unit/modules/allergy/test_allergen_codes_3128.py, which needs the package).
+            return self
+        if not known:
             raise ValueError(f"allergens.yaml country_codes: {self.code!r} not in codes/data/{self.system}.yaml")
         return self
 
