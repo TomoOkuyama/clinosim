@@ -4,12 +4,12 @@
 #   no text slot, so Japanese output carries the English display there; the Japanese labels serve narratives and
 #   lookups.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem v3-ActCode (http://terminology.hl7.org/CodeSystem/v3-ActCode). English
-#   displays checked on tx.fhir.org.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem v3-ActCode (http://terminology.hl7.org/CodeSystem/v3-ActCode).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-v3-ActCode.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -24,13 +24,14 @@ metadata:
   kind: code-system
   name: HL7 v3 ActCode (encounter class subset)
   uri: http://terminology.hl7.org/CodeSystem/v3-ActCode
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  AMB:   {en: "ambulatory",          ja: "外来"}
-  IMP:   {en: "inpatient encounter", ja: "入院"}
-  EMER:  {en: "emergency",           ja: "救急"}
-  ACUTE: {en: "inpatient acute",     ja: "急性期入院"}
-  HH:    {en: "home health",         ja: "在宅医療"}
-  FLD:   {en: "field",               ja: "現地"}
-  FF:    {en: "First Fill",           ja: "初回調剤"}
-  RF:    {en: "Refill",               ja: "再調剤"}
+  AMB:   {ja: "外来"}
+  IMP:   {ja: "入院"}
+  EMER:  {ja: "救急"}
+  ACUTE: {ja: "急性期入院"}
+  HH:    {ja: "在宅医療"}
+  FLD:   {ja: "現地"}
+  FF:    {ja: "初回調剤"}
+  RF:    {ja: "再調剤"}

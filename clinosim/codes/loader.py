@@ -307,6 +307,19 @@ def _load_fetched_system(system_key: str) -> CodeSystem:
     )
 
 
+_THO_PREFIX = "http://terminology.hl7.org/CodeSystem/"
+
+
+def _tho_codesystem_id(uri: str) -> str | None:
+    """The THO CodeSystem id of ``uri`` when HL7's own file for it is bundled, else ``None``."""
+    if not uri.startswith(_THO_PREFIX):
+        return None
+    from clinosim.codes import tho
+
+    ident = uri[len(_THO_PREFIX) :]
+    return ident if tho.has(ident) else None
+
+
 @cache
 def _load_system(system_key: str) -> CodeSystem | None:
     """Load a code system yaml file. Returns None if not found."""
@@ -338,6 +351,12 @@ def _load_system(system_key: str) -> CodeSystem | None:
         # the English text is the owner's, read from the file bundled as published; the registry keeps the codes
         # clinosim uses and its own (Japanese) wording
         shown = _UPSTREAM_DISPLAYS[system_key](list(codes))
+        codes = {str(code): {**dict(entry or {}), **shown.get(str(code), {})} for code, entry in codes.items()}
+    elif (tho_id := _tho_codesystem_id(uri)) is not None:
+        # an HL7 Terminology CodeSystem: the English display is HL7's, read from its file bundled as published
+        from clinosim.codes import tho
+
+        shown = tho.displays(tho_id)
         codes = {str(code): {**dict(entry or {}), **shown.get(str(code), {})} for code, entry in codes.items()}
     return _system_class(system_key)(
         key=system_key,

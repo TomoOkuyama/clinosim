@@ -25,7 +25,7 @@ A source lists its upstream files under `upstream_files` in `clinosim/codes/sour
 | `sha256` | the SHA-256 of the published bytes (64 lower-case hex digits) |
 | `url` | where the owner publishes it |
 | `retrieved` | the date the file was taken from there |
-| `format` | `tsv`, `csv` or `psv` (a plain table, tab-, comma- or `\|`-separated), `zip-member` (an archive) or `fhir-package` (a `.tgz` FHIR package) |
+| `format` | `tsv`, `csv` or `psv` (a plain table, tab-, comma- or `\|`-separated), `json` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; `members` stays empty), `zip-member` (an archive) or `fhir-package` (a `.tgz` FHIR package) |
 | `key` | for `tsv` / `csv` / `psv`: the header of the column that identifies a row (blanks around a value are not part of the key) |
 | `columns` | for `tsv` / `csv` / `psv` (file or member) the owner published without a header row: the names of the columns, in order |
 | `members` | for `zip-member` / `fhir-package`: the members that are read, each with `name`, `format` (`tsv`, `csv`, `psv`, `json`) and, for a table, `key` (and `columns`) |
@@ -82,6 +82,7 @@ For the SNOMED CT Global Patient Set the comparison is: for each concept in `cli
 `tests/unit/codes/test_snomed_not_bundled_4926.py` keeps every clinosim-written SNOMED CT description out of the tree (YAML, JSON, Python, Markdown) and allows exactly one SNOMED CT text file, the unmodified zip the manifest pins.
 
 - `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` keeps the CDC CVX text and the US Core text out of clinosim's own files (section 8).
+- `tests/unit/codes/test_hl7_terminology_unmodified_4951.py` keeps HL7's display text out of clinosim's own files and allows only HL7-owned CodeSystems among the bundled files (section 9).
 
 ## 7. SNOMED CT Global Patient Set (first consumer)
 
@@ -94,3 +95,11 @@ Source `snomed-gps`: `SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip` (CC
 **US Core** (source `us-core`, CC0 per the package's `package.json` and the IG page). The package is `hl7.fhir.us.core-9.0.0.tgz` as the FHIR package registry serves it. `clinosim/codes/us_core_package.py` reads from it (a) the canonical URL of a StructureDefinition from the package's own `.index.json`, and (b) the concept displays of the CodeSystems `us-core-category` and `us-core-documentreference-category`. `fhir-profiles-us-core.yaml` names each profile by its id (for example `us-core-patient`); `codes.data_table("fhir-profiles-us-core")` returns the table with the addresses filled in, so callers are unchanged. The two category registries list codes with empty entries. clinosim's own mapping (a resource type to a profile id, a LOINC code to a vital-sign variant) stays clinosim data. A FHIR extension address that a builder writes in code (for example `us-core-race`) stays a literal, and a test checks that every US Core address written anywhere in `clinosim/` is one the package defines.
 
 Updating either file follows section 5. For CVX the comparison lists the codes of `cvx.yaml` whose Short Description changed or that the file marks `Inactive` since the last release.
+
+## 9. HL7 Terminology (THO)
+
+Source `hl7-terminology` (HL7 International, CC0 for the content HL7 developed: the THO licence page excludes third-party intellectual property). The package `hl7.terminology.r4` is **not** bundled, because it also holds resources of other owners (for example the NUCC provider taxonomy, ADA codes, and DICOM and ISO excerpts) that the licence does not cover. Instead, each CodeSystem clinosim uses is bundled as its own file, exactly as the THO website serves it (`https://terminology.hl7.org/<version>/CodeSystem-<id>.json`, `format: json`). These are the website's files, not members of the package: the two differ in formatting. The manifest says so, and gives each file's address and SHA-256.
+
+A CodeSystem is added only after its own `copyright` element is read: it must name HL7 and THO under CC0 (a test checks every bundled file). `clinosim/codes/tho.py` reads the files: `tho.display(codesystem_id, code)` is the English display of a code (`KeyError` when HL7 does not list it, so a misspelt code never gets a made-up display) and `tho.displays(codesystem_id)` gives every code. The registries `clinosim/codes/data/hl7-*.yaml` list the codes clinosim uses and clinosim's own Japanese wording and hold no `en` text; the loader adds HL7's display when it builds the code system, so callers are unchanged. A code that a registry lists and HL7 does not fails a test. A builder that writes a Coding of an HL7 system reads the display with `tho.display`; it never writes the text itself. Where HL7's text differs from an earlier clinosim copy (for example `v3-ActReason` `PATOBJ` is "patient objection" in lower case), HL7's text is used. clinosim's own Japanese wording and its mapping from its own keys to codes stay clinosim data.
+
+Out of scope: CodeSystems that only the FHIR core specification defines (`http://hl7.org/fhir/...`, and a few under `terminology.hl7.org` such as `medication-admin-category`) are not part of the THO package and are not read here. Updating follows section 5, with the copyright check above for every file.

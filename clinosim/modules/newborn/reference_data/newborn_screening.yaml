@@ -251,7 +251,6 @@ metabolic_screen:
     # is a lab-type diagnostic report even though the collection is a
     # bedside heel-stick.
     category_code: "LAB"
-    category_display: "Laboratory"
 
 # Automated Auditory Brainstem Response (AABR) hearing screen
 # (#1252 N5). Universal newborn hearing screening — JP has ~95 %

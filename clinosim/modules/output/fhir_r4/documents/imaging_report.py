@@ -35,7 +35,7 @@ from __future__ import annotations
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri
+from clinosim.codes import get_system_uri, tho
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized_field
@@ -205,7 +205,7 @@ def _build_imaging_report_composition(
                     {
                         "system": V2_0074_SYSTEM,
                         "code": RADIOLOGY_CATEGORY_V2_0074,
-                        "display": "Radiology",
+                        "display": tho.display("v2-0074", RADIOLOGY_CATEGORY_V2_0074),
                     }
                 ]
             },

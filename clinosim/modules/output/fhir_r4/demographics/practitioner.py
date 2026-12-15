@@ -11,7 +11,7 @@ import hashlib
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri
+from clinosim.codes import get_system_uri, tho
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.locale.loader import (
@@ -90,7 +90,7 @@ def _build_us_npi_identifier(staff_id: str) -> dict[str, Any]:
                 {
                     "system": get_system_uri("hl7-v2-0203"),
                     "code": "NPI",
-                    "display": "National provider identifier",
+                    "display": tho.display("v2-0203", "NPI"),
                 }
             ],
             "text": "NPI",
@@ -364,7 +364,9 @@ def _build_practitioner(staff_id: str, roster_map: dict[str, dict] | None, count
                 # Issue #3180: HL7 v2-0360 is English-only (code-mapping spec
                 # §5.3): the coding keeps the English display, the label in
                 # the output language goes in text.
-                _qual_display_en = localized(_qual_label_map, "en")
+                # HL7's display; a code its file does not list (LPN) keeps clinosim's own English label (a follow-up)
+                _published = tho.displays("v2-0360").get(_qual_code)
+                _qual_display_en = _published["en"] if _published else localized(_qual_label_map, "en")
                 qualification: dict[str, Any] = {
                     "code": {
                         "coding": [

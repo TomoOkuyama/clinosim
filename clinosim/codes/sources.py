@@ -172,6 +172,7 @@ class UpstreamFile(_Model):
     ``file`` is the file name (kept as published). ``sha256`` is the digest of the published bytes and is checked on
     the first read in every process. ``format`` is ``tsv``, ``csv`` or ``psv`` (a plain table; ``key`` names the key
     column; ``columns`` names the columns of a file the owner published without a header row),
+    ``json`` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; no ``members``),
     ``zip-member`` (an archive; ``members`` lists what is read) or ``fhir-package`` (a ``.tgz`` FHIR package;
     ``members`` lists the JSON files read).
     """
@@ -180,7 +181,7 @@ class UpstreamFile(_Model):
     sha256: str
     url: str
     retrieved: datetime.date
-    format: Literal["tsv", "csv", "psv", "zip-member", "fhir-package"]
+    format: Literal["tsv", "csv", "psv", "json", "zip-member", "fhir-package"]
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
     members: list[UpstreamMember] = Field(default_factory=list)
@@ -200,6 +201,9 @@ class UpstreamFile(_Model):
                 raise ValueError(f"{self.file}: a {self.format} file names its key column and lists no members")
             if self.columns and self.key not in self.columns:
                 raise ValueError(f"{self.file}: the key column {self.key!r} is not among its columns")
+        elif self.format == "json":
+            if self.members or self.key or self.columns:
+                raise ValueError(f"{self.file}: a json file is one resource; it lists no members, key or columns")
         elif not self.members:
             raise ValueError(f"{self.file}: a {self.format} file lists the members that are read")
         return self

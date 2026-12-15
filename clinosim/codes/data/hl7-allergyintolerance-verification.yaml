@@ -1,12 +1,12 @@
 # What it is: HL7's statuses telling how sure the record is that the allergy is real (unconfirmed, confirmed, refuted).
 # Affects: The verification status shown on every allergy record. English only.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem allergyintolerance-verification
-#   (http://terminology.hl7.org/CodeSystem/allergyintolerance-verification).
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem allergyintolerance-verification (http://terminology.hl7.org/CodeSystem/allergyintolerance-verification).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-allergyintolerance-verification.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -21,14 +21,15 @@ metadata:
   kind: code-system
   name: HL7 FHIR AllergyIntolerance Verification Status
   uri: http://terminology.hl7.org/CodeSystem/allergyintolerance-verification
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  confirmed: {en: "Confirmed", ja: "確認済"}
-  unconfirmed: {en: "Unconfirmed", ja: "未確認"}
+  confirmed: {ja: "確認済"}
+  unconfirmed: {ja: "未確認"}
   # Phase 3.α (#1807-follow-up): ``presumed`` was carried by the retired
   # module-local _ALLERGY_VER_STATUS_DISPLAY dict but missing from this
   # authority yaml. Added so the dict can be retired without losing a
   # display mapping.
-  presumed: {en: "Presumed", ja: "推定"}
-  refuted: {en: "Refuted", ja: "否定"}
-  entered-in-error: {en: "Entered in Error", ja: "誤入力"}
+  presumed: {ja: "推定"}
+  refuted: {ja: "否定"}
+  entered-in-error: {ja: "誤入力"}

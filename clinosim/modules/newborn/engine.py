@@ -31,7 +31,7 @@ from typing import Annotated, Any, Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, PositiveInt, field_validator
 
-from clinosim.codes import code_exists
+from clinosim.codes import code_exists, tho
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.procedures import procedure_anesthesia
 from clinosim.codes.snomed import snomed_for, snomed_map
@@ -834,7 +834,7 @@ def build_metabolic_screen_workflow_data(
             language_slot(dr_cfg.get("code_display"), "ja") or t("newborn_screen_display.panel", "ja")
         ),
         "dr_category_code": str(dr_cfg.get("category_code") or "LAB"),
-        "dr_category_display": str(dr_cfg.get("category_display") or "Laboratory"),
+        "dr_category_display": tho.display("v2-0074", str(dr_cfg.get("category_code") or "LAB")),
     }
 
 

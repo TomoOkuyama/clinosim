@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from clinosim.codes import get_system_uri
+from clinosim.codes import get_system_uri, tho
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.locale.i18n import t
@@ -40,10 +40,13 @@ def _operating_room_type(country: str) -> dict[str, Any]:
     return concept
 
 
+_ROLE_CODE_DISPLAYS = tho.displays("v3-RoleCode")
+
+
 def _physical_type(code: str, phrase: str, country: str) -> dict[str, Any]:
     """``Location.physicalType``: the HL7 coding with its English display and
     the localized label in ``text`` when it differs (Issue #3026)."""
-    display_en = t(f"fhir_emit_text.{phrase}", "en")
+    display_en = tho.display("location-physical-type", code)
     concept: dict[str, Any] = {
         "coding": [{"system": get_system_uri("hl7-location-physical-type"), "code": code, "display": display_en}]
     }
@@ -215,7 +218,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                     {
                         "system": get_system_uri("hl7-v3-rolecode"),
                         "code": "HOSP",
-                        "display": "Hospital",
+                        "display": tho.display("v3-RoleCode", "HOSP"),
                     }
                 ],
             }
@@ -269,6 +272,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
         # AMB / EMER Encounter.location = Location/loc-dept-{dept} resolves.
         # Previously only ward + bed Locations existed; AMB visits linked
         # to nothing physical.
+        _dept_type = "OUTPHARM" if dept == "pharmacy" else "OF"
         dept_loc = {
             "resourceType": "Location",
             "id": f"loc-dept-{dept.replace('_', '-')}",
@@ -284,8 +288,8 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                     "coding": [
                         {
                             "system": get_system_uri("hl7-v3-rolecode"),
-                            "code": "OUTPHARM" if dept == "pharmacy" else "OF",
-                            "display": "Outpatient pharmacy" if dept == "pharmacy" else "Outpatient facility",
+                            "code": _dept_type,
+                            "display": tho.display("v3-RoleCode", _dept_type),
                         }
                     ],
                 }
@@ -306,30 +310,28 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                 continue
             seen_wards.add(ward)
             phys_type = "wa"  # Ward
-            phys_display = "Ward"
             if ward == "ER":
                 phys_type = "area"
-                # #299:location-physical-type CS の code "area"
-                # の権威 display は "Area"。従来 "Emergency Room" を出していた
-                # が HAPI Wrong Display 検出(1 件 v5)。ER 由来の semantic
-                # は Location.name / description で保持済。
-                phys_display = "Area"
+                # #299: the code "area" of location-physical-type; the ER semantic is kept in Location.name.
             elif ward == "OPD":
-                phys_type = "area"
-                phys_display = "Area"  # #299: 同 CS 権威 display
+                phys_type = "area"  # #299: the same code
             org_ref = f"Organization/dept-{dept.replace('_', '-')}"
             # C4-14: Location.type per HL7 v3-RoleCode.
             if ward == "ER":
-                _type_code, _type_disp = "ER", "Emergency room"
+                _type_code = "ER"
             elif ward == "OPD":
                 # feedback FB-F7: OUTPT は v3-RoleCode 未定義、OF (Outpatient Facility) 使用
-                _type_code, _type_disp = "OF", "Outpatient facility"
+                _type_code = "OF"
             elif ward.startswith("ICU") or ward == "ICU":
-                _type_code, _type_disp = "ICU", "Intensive care unit"
+                _type_code = "ICU"
             elif "REHAB" in ward.upper() or "回復期" in ward:
-                _type_code, _type_disp = "HUACC", "Acute care unit"
+                _type_code = "HUACC"  # not a code of v3-RoleCode: a follow-up (no HL7 display exists)
             else:
-                _type_code, _type_disp = "HU", "Hospital unit"
+                _type_code = "HU"
+            # HUACC is not a code of v3-RoleCode, so HL7 has no display for it: clinosim's own label stays
+            _type_display = (
+                _ROLE_CODE_DISPLAYS[_type_code]["en"] if _type_code in _ROLE_CODE_DISPLAYS else "Acute care unit"
+            )
             ward_loc = {
                 "resourceType": "Location",
                 "id": f"loc-ward-{ward}",
@@ -345,7 +347,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                             {
                                 "system": get_system_uri("hl7-v3-rolecode"),
                                 "code": _type_code,
-                                "display": _type_disp,
+                                "display": _type_display,
                             }
                         ],
                     }
@@ -355,7 +357,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                         {
                             "system": get_system_uri("hl7-location-physical-type"),
                             "code": phys_type,
-                            "display": phys_display,
+                            "display": tho.display("location-physical-type", phys_type),
                         }
                     ],
                 },
@@ -383,7 +385,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                                     {
                                         "system": get_system_uri("hl7-v3-rolecode"),
                                         "code": "HU",
-                                        "display": "Hospital unit",
+                                        "display": tho.display("v3-RoleCode", "HU"),
                                     }
                                 ],
                             }
@@ -393,7 +395,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                                 {
                                     "system": get_system_uri("hl7-location-physical-type"),
                                     "code": "bd",
-                                    "display": "Bed",
+                                    "display": tho.display("location-physical-type", "bd"),
                                 }
                             ],
                         },
@@ -422,7 +424,7 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                         {
                             "system": get_system_uri("hl7-location-physical-type"),
                             "code": "ro",
-                            "display": "Room",
+                            "display": tho.display("location-physical-type", "ro"),
                         }
                     ],
                 },

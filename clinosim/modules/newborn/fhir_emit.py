@@ -18,6 +18,7 @@ import hashlib
 from typing import Any
 
 from clinosim.codes import display as registry_display
+from clinosim.codes import tho
 from clinosim.codes.loinc import loinc_for, loinc_map
 from clinosim.codes.snomed import snomed_for
 from clinosim.codes.ucum import ucum_quantity
@@ -143,7 +144,7 @@ def _bb_newborn_apgar(ctx: Any) -> list[dict]:
                         {
                             "system": get_system_uri("hl7-observation-category"),
                             "code": "survey",
-                            "display": "Survey",
+                            "display": tho.display("observation-category", "survey"),
                         }
                     ],
                     "text": _label("newborn_category_text", "survey", lang),
@@ -223,7 +224,7 @@ def _bb_newborn_bilirubin(ctx: Any) -> list[dict]:
                         {
                             "system": get_system_uri("hl7-observation-category"),
                             "code": "exam",
-                            "display": "Exam",
+                            "display": tho.display("observation-category", "exam"),
                         }
                     ],
                     "text": _label("newborn_category_text", "exam", lang),
@@ -313,7 +314,7 @@ def _bb_newborn_cchd_pulse_ox(ctx: Any) -> list[dict]:
                         {
                             "system": get_system_uri("hl7-observation-category"),
                             "code": "vital-signs",
-                            "display": "Vital Signs",
+                            "display": tho.display("observation-category", "vital-signs"),
                         }
                     ],
                     "text": _label("newborn_category_text", "vital_signs", lang),
@@ -642,7 +643,7 @@ def _bb_newborn_metabolic_screen_observation(ctx: Any) -> list[dict]:
 
     loinc = loinc_for("newborn_screen", "overall_interpretation")
     display_en = "Newborn screening report - overall interpretation"
-    category_display = "Laboratory"
+    category_display = tho.display("observation-category", "laboratory")
     resource: dict[str, Any] = {
         "resourceType": "Observation",
         "id": _metabolic_screen_observation_id(patient_id),
@@ -711,7 +712,7 @@ def _bb_newborn_metabolic_screen_diagnostic_report(ctx: Any) -> list[dict]:
     # ``dr_code_display_ja`` field; fallback to the base slot.
     dr_display_local = str(ext.get(f"dr_code_display_{lang}") or dr_display)
     dr_cat_code = str(ext.get("dr_category_code") or "LAB")
-    dr_cat_display = str(ext.get("dr_category_display") or "Laboratory")
+    dr_cat_display = tho.display("v2-0074", dr_cat_code)
 
     pending = bool(ext.get("result_pending"))
     outcome_key = str(ext.get("outcome_key") or "")

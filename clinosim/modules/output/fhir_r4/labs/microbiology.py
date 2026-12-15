@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri, system_key_for
+from clinosim.codes import get_system_uri, system_key_for, tho
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.snomed_concepts import FINDING_ABNORMAL, FINDING_NORMAL, NO_GROWTH
 from clinosim.countries import country_code as _country_code
@@ -503,7 +503,7 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
                                 {
                                     "system": get_system_uri("hl7-diagnostic-service-section"),
                                     "code": "LAB",
-                                    "display": "Laboratory",
+                                    "display": tho.display("v2-0074", "LAB"),
                                 }
                             ]
                             if country_profile(ctx.country).uses("us_core")
@@ -512,7 +512,7 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
                         {
                             "system": get_system_uri("hl7-diagnostic-service-section"),
                             "code": "MB",
-                            "display": "Microbiology",
+                            "display": tho.display("v2-0074", "MB"),
                         },
                     ]
                 }

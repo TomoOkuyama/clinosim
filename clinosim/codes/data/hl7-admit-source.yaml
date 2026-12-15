@@ -1,12 +1,12 @@
 # What it is: HL7's list of where an admitted patient came from (home, another hospital, emergency room, and so on).
 # Affects: The admit source written on inpatient encounters; 'other' is used when no source is known.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem admit-source (http://terminology.hl7.org/CodeSystem/admit-source). Every
-#   value the simulator can set is registered here; a missing one is caught when the program starts.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem admit-source (http://terminology.hl7.org/CodeSystem/admit-source).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-admit-source.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -21,14 +21,15 @@ metadata:
   kind: code-system
   name: HL7 FHIR Admit Source
   uri: http://terminology.hl7.org/CodeSystem/admit-source
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  outp: {en: "From outpatient department", ja: "外来より入院"}
-  emd:  {en: "From accident/emergency department", ja: "救急外来より入院"}
+  outp: {ja: "外来より入院"}
+  emd:  {ja: "救急外来より入院"}
   # Issue #2464: emitted on a newborn's IMP Encounter (perinatal chain) but
   # was not registered, so the coding had no display. Display verified with
   # tx.fhir.org CodeSystem/$lookup (admit-source, code born).
-  born: {en: "Born in hospital", ja: "院内出生"}
+  born: {ja: "院内出生"}
   # Issue #332: default fallback code for IMP encounters missing
   # an explicit admit_source in CIF. 従来 "hosp" は authoritative HL7
   # admit-source CS(r4 7.2.0)に未収録で v9 validation で unknown-code
@@ -37,4 +38,4 @@ codes:
   # Issue #3174: `en` is the THO display (CodeSystem admit-source 1.0.1,
   # hl7.terminology.r4 6.2.0-7.3.0): "Other"; "Other, unspecified" is not a
   # display of the code and fails display validation.
-  other: {en: "Other", ja: "その他、特定できず"}
+  other: {ja: "その他、特定できず"}

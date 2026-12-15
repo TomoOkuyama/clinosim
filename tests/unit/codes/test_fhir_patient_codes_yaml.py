@@ -33,7 +33,7 @@ def test_marital_status_display_jp(patient_dict_factory):
         ("S", "Never Married"),
         ("D", "Divorced"),
         ("W", "Widowed"),
-        ("U", "Unmarried"),
+        ("U", "unmarried"),
         ("T", "Domestic partner"),
     ],
 )

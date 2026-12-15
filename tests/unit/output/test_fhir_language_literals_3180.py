@@ -50,7 +50,6 @@ PINNED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("fhir_r4/demographics/family_history.py", "registry_display", "en"): (2, ENGLISH_ONLY),
     ("fhir_r4/demographics/patient.py", "loinc_coding", "en"): (1, ENGLISH_ONLY),
     # hl7-coverage-class coding.display; the label is text_if_localized(...).
-    ("fhir_r4/demographics/patient.py", "t", "en"): (4, ENGLISH_ONLY),
     # hl7-v2-0360 coding.display; the label is text.
     ("fhir_r4/demographics/practitioner.py", "localized", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/demographics/practitioner.py", "registry_display", "en"): (1, ENGLISH_ONLY),
@@ -78,7 +77,7 @@ PINNED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("fhir_r4/encounters/care_level.py", "code_lookup", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/encounters/endpoint.py", "code_lookup", "en"): (2, ENGLISH_ONLY),
     # hl7-location-physical-type and SNOMED CT coding.display.
-    ("fhir_r4/encounters/facility.py", "t", "en"): (2, ENGLISH_ONLY),
+    ("fhir_r4/encounters/facility.py", "t", "en"): (1, ENGLISH_ONLY),
     # JP_Organization_eCS address.text (JP output only).
     ("fhir_r4/encounters/facility.py", "t", "ja"): (1, JP_PROFILE),
     # VitalSignReferenceRange.display_ja, read with localized_field(spec, "display", lang).

@@ -43,7 +43,9 @@ def test_admit_source_yaml_has_authoritative_other_fallback() -> None:
         "Issue #332: 'other' は IMP encounter admit_source 欠落時の "
         "semantic-honest な fallback として YAML に登録されていること。"
     )
-    assert codes["other"].get("en"), "'other' must carry en display"
+    from clinosim.codes import tho
+
+    assert tho.display("admit-source", "other") == "Other", "HL7's file gives 'other' its English display"
     assert codes["other"].get("ja"), "'other' must carry ja display"
 
 

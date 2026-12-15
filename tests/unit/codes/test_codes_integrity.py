@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 import clinosim
+from clinosim.codes.loader import code_system
 from clinosim.datafiles import load_data_yaml
 
 _DATA = Path(clinosim.__file__).parent / "codes" / "data"
@@ -45,6 +46,13 @@ class TestCodeSystemFiles:
         if path.name in {"cvx.yaml", "us-core-category.yaml", "us-core-documentreference-category.yaml"}:
             pytest.skip("the English text is the owner's, read from the file bundled unmodified (upstream-files spec)")
         codes = load_data_yaml(path).get("codes", {})
+        if path.name.startswith("hl7-"):
+            # an HL7 Terminology CodeSystem: the English display is HL7's, read from its bundled file
+            system = code_system(path.stem)
+            assert system is not None
+            no_en = [c for c in codes if not (system.codes.get(str(c)) or {}).get("en")]
+            assert not no_en, f"{path.name}: HL7's file has no display for {no_en}"
+            return
         no_en = [c for c, e in codes.items() if not (isinstance(e, dict) and e.get("en"))]
         assert not no_en, f"{path.name} codes missing `en`: {no_en}"
 

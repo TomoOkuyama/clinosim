@@ -8,9 +8,10 @@ without writing an extracted copy, and keeps the parsed table in memory for the 
 shares one parse. Nothing is rewritten: no extract, no re-encoding, no subset file.
 
 Canonical functions: :func:`table` (the parsed rows), :func:`row` (one row by key), :func:`value` (one column of a
-row), :func:`file_path` (where the file is), :func:`clear_cache` (tests) and :func:`parse_count` (a test asserts one
-parse per process). The rules are in ``docs/design-guides/upstream-files-spec.md``. Imports ``clinosim.codes.sources``
-and ``clinosim.codes.fetched`` only, plus the standard library.
+row), :func:`file_path` (where the file is), :func:`release` (drop a parse a caller has reduced), :func:`clear_cache`
+(tests) and :func:`parse_count` (a test asserts one parse per process). The rules are in
+``docs/design-guides/upstream-files-spec.md``. Imports ``clinosim.codes.sources`` and ``clinosim.codes.fetched`` only,
+plus the standard library.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ __all__ = [
     "file_path",
     "manifest_entry",
     "parse_count",
+    "release",
     "row",
     "table",
     "value",
@@ -177,6 +179,9 @@ def _parse_member(stream: IO[bytes], member: UpstreamMember, keys: frozenset[str
 
 def _parse(path: Path, entry: UpstreamFile, member: str | None, keys: frozenset[str] | None) -> Any:
     label = f"{entry.file}:{member}" if member else entry.file
+    if entry.format == "json":
+        with path.open("rb") as stream:
+            return json.load(stream)
     if entry.format in _DELIMITERS:
         with path.open(encoding="utf-8-sig", newline="") as text:
             return _read_rows(text, _DELIMITERS[entry.format], str(entry.key), keys, label, entry.columns)
@@ -213,9 +218,9 @@ def table(
     """The parsed upstream file (or its ``member``) of ``source_id``, read once per process.
 
     A ``tsv``/``csv``/``psv`` file or member gives ``{key: {column: text}}`` by the manifest's key column; a ``json``
-    member gives the parsed JSON. ``keys`` keeps only the rows of those keys (a caller that needs a few thousand of
-    hundreds of thousands of rows holds only those); the same ``keys`` give the same cached table, so every caller
-    passes the one set it needs. The first read checks the file's SHA-256 against the manifest and raises
+    file or member gives the parsed JSON. ``keys`` keeps only the rows of those keys (a caller that needs a few
+    thousand of hundreds of thousands of rows holds only those); the same ``keys`` give the same cached table, so
+    every caller passes the one set it needs. The first read checks the file's SHA-256 against the manifest and raises
     :class:`UpstreamFileError` on a mismatch. A fetch-required file that is not installed raises
     :class:`clinosim.codes.fetched.FetchedContentMissingError`. The returned object is shared: do not change it.
     """
@@ -232,6 +237,16 @@ def table(
         _tables[cache_key] = parsed
         _parses[(source_id, name or entry.file)] += 1
         return parsed
+
+
+def release(source_id: str, member: str | None = None, *, file: str | None = None) -> None:
+    """Drop the cached parse of an upstream file (or its ``member``) that a caller has reduced to what it needs, so
+    the full parse is not kept in memory. The file is read again if asked for again."""
+    entry = manifest_entry(source_id, file)
+    name = f"{entry.file}:{member or ''}"
+    with _lock:
+        for key in [k for k in _tables if k[0] == source_id and k[1] == name]:
+            del _tables[key]
 
 
 def row(

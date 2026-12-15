@@ -1,0 +1,113 @@
+{
+  "resourceType" : "CodeSystem",
+  "id" : "provenance-participant-type",
+  "meta" : {
+    "lastUpdated" : "2024-06-28T00:00:00+00:00",
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/shareablecodesystem"]
+  },
+  "text" : {
+    "status" : "generated",
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>Generated Narrative: CodeSystem provenance-participant-type</b></p><a name=\"provenance-participant-type\"> </a><a name=\"hcprovenance-participant-type\"> </a><div style=\"display: inline-block; background-color: #d9e0e7; padding: 6px; margin: 4px; border: 1px solid #8da1b4; border-radius: 5px; line-height: 60%\"><p style=\"margin-bottom: 0px\">Last updated: 2024-06-28 00:00:00+0000</p><p style=\"margin-bottom: 0px\">Profile: <a href=\"http://hl7.org/fhir/R5/shareablecodesystem.html\">Shareable CodeSystem</a></p></div><p>This case-sensitive code system <code>http://terminology.hl7.org/CodeSystem/provenance-participant-type</code> defines the following codes in a Is-A hierarchy:</p><table class=\"codes\"><tr><td><b>Lvl</b></td><td style=\"white-space:nowrap\"><b>Code</b></td><td><b>Display</b></td><td><b>Definition</b></td></tr><tr><td>1</td><td style=\"white-space:nowrap\">enterer<a name=\"provenance-participant-type-enterer\"> </a></td><td>Enterer</td><td>An agent entering the data into the originating system, such as a scribe or transcriptionist.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">performer<a name=\"provenance-participant-type-performer\"> </a></td><td>Performer</td><td>An agent that who actually and principally carries out the activity</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">author<a name=\"provenance-participant-type-author\"> </a></td><td>Author</td><td>An agent that originates, or significant changes to, the entity and therefore has responsibility for the information given in the entity</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0editor<a name=\"provenance-participant-type-editor\"> </a></td><td>Editor</td><td>An agent that alters the entity to change, correct, or enhance the original</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">verifier<a name=\"provenance-participant-type-verifier\"> </a></td><td>Verifier</td><td>An agent who verifies the correctness and appropriateness of activity</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0legal<a name=\"provenance-participant-type-legal\"> </a></td><td>Legal Authenticator</td><td>An agent authenticated the content and accepted legal responsibility for its content</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">attester<a name=\"provenance-participant-type-attester\"> </a></td><td>Attester</td><td>An agent (verifier) who attests to the accuracy of the entity</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">informant<a name=\"provenance-participant-type-informant\"> </a></td><td>Informant</td><td>An agent who reported information that contributed to the entity</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">custodian<a name=\"provenance-participant-type-custodian\"> </a></td><td>Custodian</td><td>The entity that is accountable for maintaining a true an accurate copy of the original record</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">transmitter<a name=\"provenance-participant-type-transmitter\"> </a></td><td>Transmitter</td><td>The entity that provided the copy to your system.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">assembler<a name=\"provenance-participant-type-assembler\"> </a></td><td>Assembler</td><td>A device that operates independently of an author using algorithms for data extraction of existing information for purpose of generating a new entity.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0transformer<a name=\"provenance-participant-type-transformer\"> </a></td><td>Transformer</td><td>A device that operates independently of an author using algorithms for data extraction and transformation of existing information for purpose of generating a new entity.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">composer<a name=\"provenance-participant-type-composer\"> </a></td><td>Composer</td><td>A device used by an author to record new information, which may also be used by the author to select existing information for aggregation with newly recorded information for the purpose of generating a new entity.</td></tr></table></div>"
+  },
+  "extension" : [{
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+    "valueCode" : "sec"
+  },
+  {
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+    "valueInteger" : 3
+  }],
+  "url" : "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+  "identifier" : [{
+    "system" : "urn:ietf:rfc:3986",
+    "value" : "urn:oid:2.16.840.1.113883.4.642.1.1131"
+  }],
+  "version" : "2.0.0",
+  "name" : "ProvenanceParticipantType",
+  "title" : "Provenance participant type",
+  "status" : "active",
+  "experimental" : false,
+  "date" : "2024-06-28T00:00:00+00:00",
+  "publisher" : "Health Level Seven International",
+  "contact" : [{
+    "telecom" : [{
+      "system" : "url",
+      "value" : "http://hl7.org"
+    },
+    {
+      "system" : "email",
+      "value" : "hq@HL7.org"
+    }]
+  }],
+  "description" : "These codes define the type of participation by an agent in a provenance activity. An agent is something that bears the responsibility identified by the type of participation in the activity taking place, for the existence of an entity, or for another agent's activity. An Agent may be An agent, device, system, organization, group, care-team, or other identifiable thing.",
+  "copyright" : "This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information see: https://terminology.hl7.org/license.html",
+  "caseSensitive" : true,
+  "valueSet" : "http://terminology.hl7.org/ValueSet/provenance-agent-type",
+  "hierarchyMeaning" : "is-a",
+  "content" : "complete",
+  "concept" : [{
+    "code" : "enterer",
+    "display" : "Enterer",
+    "definition" : "An agent entering the data into the originating system, such as a scribe or transcriptionist."
+  },
+  {
+    "code" : "performer",
+    "display" : "Performer",
+    "definition" : "An agent that who actually and principally carries out the activity"
+  },
+  {
+    "code" : "author",
+    "display" : "Author",
+    "definition" : "An agent that originates, or significant changes to, the entity and therefore has responsibility for the information given in the entity",
+    "concept" : [{
+      "code" : "editor",
+      "display" : "Editor",
+      "definition" : "An agent that alters the entity to change, correct, or enhance the original"
+    }]
+  },
+  {
+    "code" : "verifier",
+    "display" : "Verifier",
+    "definition" : "An agent who verifies the correctness and appropriateness of activity",
+    "concept" : [{
+      "code" : "legal",
+      "display" : "Legal Authenticator",
+      "definition" : "An agent authenticated the content and accepted legal responsibility for its content"
+    }]
+  },
+  {
+    "code" : "attester",
+    "display" : "Attester",
+    "definition" : "An agent (verifier) who attests to the accuracy of the entity"
+  },
+  {
+    "code" : "informant",
+    "display" : "Informant",
+    "definition" : "An agent who reported information that contributed to the entity"
+  },
+  {
+    "code" : "custodian",
+    "display" : "Custodian",
+    "definition" : "The entity that is accountable for maintaining a true an accurate copy of the original record"
+  },
+  {
+    "code" : "transmitter",
+    "display" : "Transmitter",
+    "definition" : "The entity that provided the copy to your system."
+  },
+  {
+    "code" : "assembler",
+    "display" : "Assembler",
+    "definition" : "A device that operates independently of an author using algorithms for data extraction of existing information for purpose of generating a new entity.",
+    "concept" : [{
+      "code" : "transformer",
+      "display" : "Transformer",
+      "definition" : "A device that operates independently of an author using algorithms for data extraction and transformation of existing information for purpose of generating a new entity."
+    }]
+  },
+  {
+    "code" : "composer",
+    "display" : "Composer",
+    "definition" : "A device used by an author to record new information, which may also be used by the author to select existing information for aggregation with newly recorded information for the purpose of generating a new entity."
+  }]
+}

@@ -18,7 +18,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from clinosim.codes import data_table, get_system_uri
+from clinosim.codes import data_table, get_system_uri, tho
 from clinosim.codes import display as registry_display
 from clinosim.codes.icd10 import medis_disease_keyno
 from clinosim.codes.ucum import ucum_quantity
@@ -1078,7 +1078,7 @@ def _populate_condition_ai_mr_ecs_fields(resource: dict, country: str) -> None:
         if isinstance(sub, dict) and "allowedBoolean" in sub:
             allowed_bool = bool(sub.pop("allowedBoolean"))
             _sub_code = "E" if allowed_bool else "N"
-            _sub_display = "equivalent" if allowed_bool else "none"
+            _sub_display = tho.display("v3-substanceAdminSubstitution", _sub_code)
             sub["allowedCodeableConcept"] = {
                 "coding": [
                     {

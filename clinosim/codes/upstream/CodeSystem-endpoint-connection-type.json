@@ -1,0 +1,188 @@
+{
+  "resourceType" : "CodeSystem",
+  "id" : "endpoint-connection-type",
+  "meta" : {
+    "lastUpdated" : "2024-04-24T00:00:00+00:00",
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/shareablecodesystem"]
+  },
+  "text" : {
+    "status" : "generated",
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>Generated Narrative: CodeSystem endpoint-connection-type</b></p><a name=\"endpoint-connection-type\"> </a><a name=\"hcendpoint-connection-type\"> </a><div style=\"display: inline-block; background-color: #d9e0e7; padding: 6px; margin: 4px; border: 1px solid #8da1b4; border-radius: 5px; line-height: 60%\"><p style=\"margin-bottom: 0px\">Last updated: 2024-04-24 00:00:00+0000</p><p style=\"margin-bottom: 0px\">Profile: <a href=\"http://hl7.org/fhir/R5/shareablecodesystem.html\">Shareable CodeSystem</a></p></div><p><b>Properties</b></p><p><b>This code system defines the following properties for its concepts</b></p><table class=\"grid\"><tr><td><b>Name</b></td><td><b>Code</b></td><td><b>URI</b></td><td><b>Type</b></td><td><b>Description</b></td></tr><tr><td>Status</td><td>status</td><td>http://hl7.org/fhir/concept-properties#status</td><td>code</td><td>Designation of a concept's state. Normally is not populated unless the state is retired.</td></tr></table><p><b>Concepts</b></p><p>This case-sensitive code system <code>http://terminology.hl7.org/CodeSystem/endpoint-connection-type</code> defines the following codes:</p><table class=\"codes\"><tr><td style=\"white-space:nowrap\"><b>Code</b></td><td><b>Display</b></td><td><b>Definition</b></td><td><b>Status</b></td></tr><tr><td style=\"white-space:nowrap\">dicom-wado-rs<a name=\"endpoint-connection-type-dicom-wado-rs\"> </a></td><td>DICOM WADO-RS</td><td>DICOMweb RESTful Image Retrieve - http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_6.5.html</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">dicom-qido-rs<a name=\"endpoint-connection-type-dicom-qido-rs\"> </a></td><td>DICOM QIDO-RS</td><td>DICOMweb RESTful Image query - http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_6.7.html</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">dicom-stow-rs<a name=\"endpoint-connection-type-dicom-stow-rs\"> </a></td><td>DICOM STOW-RS</td><td>DICOMweb RESTful image sending and storage - http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_6.6.html</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">dicom-wado-uri<a name=\"endpoint-connection-type-dicom-wado-uri\"> </a></td><td>DICOM WADO-URI</td><td>DICOMweb Image Retrieve - http://dicom.nema.org/dicom/2013/output/chtml/part18/sect_6.3.html</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">hl7-fhir-rest<a name=\"endpoint-connection-type-hl7-fhir-rest\"> </a></td><td>HL7 FHIR</td><td>Interact with the server interface using FHIR's RESTful interface. For details on its version/capabilities you should connect the value in Endpoint.address and retrieve the FHIR CapabilityStatement.</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">hl7-fhir-msg<a name=\"endpoint-connection-type-hl7-fhir-msg\"> </a></td><td>HL7 FHIR Messaging</td><td>Use the servers FHIR Messaging interface. Details can be found on the messaging.html page in the FHIR Specification. The FHIR server's base address is specified in the Endpoint.address property.</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">hl7v2-mllp<a name=\"endpoint-connection-type-hl7v2-mllp\"> </a></td><td>HL7 v2 MLLP</td><td>HL7v2 messages over an LLP TCP connection</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">secure-email<a name=\"endpoint-connection-type-secure-email\"> </a></td><td>Secure email</td><td>Email delivery using a digital certificate to encrypt the content using the public key, receiver must have the private key to decrypt the content</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">direct-project<a name=\"endpoint-connection-type-direct-project\"> </a></td><td>Direct Project</td><td>Direct Project information - http://wiki.directproject.org/</td><td>active</td></tr><tr><td style=\"white-space:nowrap\">cds-hooks-service<a name=\"endpoint-connection-type-cds-hooks-service\"> </a></td><td>CDS Hooks Service</td><td>A CDS Hooks Service connection. The address will be the base URL of the service as described in the CDS specification https://cds-hooks.hl7.org</td><td>active</td></tr><tr style=\"background-color: #ffeeee\"><td style=\"white-space:nowrap\">ihe-xcpd<a name=\"endpoint-connection-type-ihe-xcpd\"> </a></td><td>IHE XCPD</td><td>IHE Cross Community Patient Discovery Profile (XCPD) - http://wiki.ihe.net/index.php/Cross-Community_Patient_Discovery</td><td>deprecated</td></tr><tr style=\"background-color: #ffeeee\"><td style=\"white-space:nowrap\">ihe-xca<a name=\"endpoint-connection-type-ihe-xca\"> </a></td><td>IHE XCA</td><td>IHE Cross Community Access Profile (XCA) - http://wiki.ihe.net/index.php/Cross-Community_Access</td><td>deprecated</td></tr><tr style=\"background-color: #ffeeee\"><td style=\"white-space:nowrap\">ihe-xdr<a name=\"endpoint-connection-type-ihe-xdr\"> </a></td><td>IHE XDR</td><td>IHE Cross-Enterprise Document Reliable Exchange (XDR) - http://wiki.ihe.net/index.php/Cross-enterprise_Document_Reliable_Interchange</td><td>deprecated</td></tr><tr style=\"background-color: #ffeeee\"><td style=\"white-space:nowrap\">ihe-xds<a name=\"endpoint-connection-type-ihe-xds\"> </a></td><td>IHE XDS</td><td>IHE Cross-Enterprise Document Sharing (XDS) - http://wiki.ihe.net/index.php/Cross-Enterprise_Document_Sharing</td><td>deprecated</td></tr><tr style=\"background-color: #ffeeee\"><td style=\"white-space:nowrap\">ihe-iid<a name=\"endpoint-connection-type-ihe-iid\"> </a></td><td>IHE IID</td><td>IHE Invoke Image Display (IID) - http://wiki.ihe.net/index.php/Invoke_Image_Display</td><td>deprecated</td></tr></table></div>"
+  },
+  "extension" : [{
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+    "valueCode" : "pa"
+  },
+  {
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+    "valueInteger" : 2
+  }],
+  "url" : "http://terminology.hl7.org/CodeSystem/endpoint-connection-type",
+  "identifier" : [{
+    "system" : "urn:ietf:rfc:3986",
+    "value" : "urn:oid:2.16.840.1.113883.4.642.1.1140"
+  }],
+  "version" : "2.1.1",
+  "name" : "EndpointConnectionType",
+  "title" : "Endpoint Connection Type",
+  "status" : "active",
+  "experimental" : false,
+  "date" : "2026-10-27T07:25:42+11:00",
+  "publisher" : "Health Level Seven International",
+  "contact" : [{
+    "telecom" : [{
+      "system" : "url",
+      "value" : "http://hl7.org"
+    },
+    {
+      "system" : "email",
+      "value" : "hq@HL7.org"
+    }]
+  }],
+  "description" : "This is an example value set defined by the FHIR project, that could be used to represent possible connection type profile values.",
+  "copyright" : "This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information see: https://terminology.hl7.org/license.html\r\rSome content from IHE® Copyright © 2015 IHE International, Inc.    The IHE concepts are from the IHE Technical Frameworks and Supplements, available for free download and use at http://www.ihe.net/Technical_Frameworks/",
+  "caseSensitive" : true,
+  "valueSet" : "http://terminology.hl7.org/ValueSet/endpoint-connection-type",
+  "content" : "complete",
+  "property" : [{
+    "code" : "status",
+    "uri" : "http://hl7.org/fhir/concept-properties#status",
+    "description" : "Designation of a concept's state. Normally is not populated unless the state is retired.",
+    "type" : "code"
+  }],
+  "concept" : [{
+    "code" : "dicom-wado-rs",
+    "display" : "DICOM WADO-RS",
+    "definition" : "DICOMweb RESTful Image Retrieve - http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_6.5.html",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "dicom-qido-rs",
+    "display" : "DICOM QIDO-RS",
+    "definition" : "DICOMweb RESTful Image query - http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_6.7.html",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "dicom-stow-rs",
+    "display" : "DICOM STOW-RS",
+    "definition" : "DICOMweb RESTful image sending and storage - http://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_6.6.html",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "dicom-wado-uri",
+    "display" : "DICOM WADO-URI",
+    "definition" : "DICOMweb Image Retrieve - http://dicom.nema.org/dicom/2013/output/chtml/part18/sect_6.3.html",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "hl7-fhir-rest",
+    "display" : "HL7 FHIR",
+    "definition" : "Interact with the server interface using FHIR's RESTful interface. For details on its version/capabilities you should connect the value in Endpoint.address and retrieve the FHIR CapabilityStatement.",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "hl7-fhir-msg",
+    "display" : "HL7 FHIR Messaging",
+    "definition" : "Use the servers FHIR Messaging interface. Details can be found on the messaging.html page in the FHIR Specification. The FHIR server's base address is specified in the Endpoint.address property.",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "hl7v2-mllp",
+    "display" : "HL7 v2 MLLP",
+    "definition" : "HL7v2 messages over an LLP TCP connection",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "secure-email",
+    "display" : "Secure email",
+    "definition" : "Email delivery using a digital certificate to encrypt the content using the public key, receiver must have the private key to decrypt the content",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "direct-project",
+    "display" : "Direct Project",
+    "definition" : "Direct Project information - http://wiki.directproject.org/",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "cds-hooks-service",
+    "display" : "CDS Hooks Service",
+    "definition" : "A CDS Hooks Service connection. The address will be the base URL of the service as described in the CDS specification https://cds-hooks.hl7.org",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "active"
+    }]
+  },
+  {
+    "code" : "ihe-xcpd",
+    "display" : "IHE XCPD",
+    "definition" : "IHE Cross Community Patient Discovery Profile (XCPD) - http://wiki.ihe.net/index.php/Cross-Community_Patient_Discovery",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "deprecated"
+    }]
+  },
+  {
+    "code" : "ihe-xca",
+    "display" : "IHE XCA",
+    "definition" : "IHE Cross Community Access Profile (XCA) - http://wiki.ihe.net/index.php/Cross-Community_Access",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "deprecated"
+    }]
+  },
+  {
+    "code" : "ihe-xdr",
+    "display" : "IHE XDR",
+    "definition" : "IHE Cross-Enterprise Document Reliable Exchange (XDR) - http://wiki.ihe.net/index.php/Cross-enterprise_Document_Reliable_Interchange",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "deprecated"
+    }]
+  },
+  {
+    "code" : "ihe-xds",
+    "display" : "IHE XDS",
+    "definition" : "IHE Cross-Enterprise Document Sharing (XDS) - http://wiki.ihe.net/index.php/Cross-Enterprise_Document_Sharing",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "deprecated"
+    }]
+  },
+  {
+    "code" : "ihe-iid",
+    "display" : "IHE IID",
+    "definition" : "IHE Invoke Image Display (IID) - http://wiki.ihe.net/index.php/Invoke_Image_Display",
+    "property" : [{
+      "code" : "status",
+      "valueCode" : "deprecated"
+    }]
+  }]
+}

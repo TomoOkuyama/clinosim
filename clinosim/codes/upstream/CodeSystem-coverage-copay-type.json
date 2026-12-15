@@ -1,0 +1,183 @@
+{
+  "resourceType" : "CodeSystem",
+  "id" : "coverage-copay-type",
+  "meta" : {
+    "lastUpdated" : "2026-06-12T00:00:00+00:00",
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/shareablecodesystem"]
+  },
+  "text" : {
+    "status" : "generated",
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>Generated Narrative: CodeSystem coverage-copay-type</b></p><a name=\"coverage-copay-type\"> </a><a name=\"hccoverage-copay-type\"> </a><div style=\"display: inline-block; background-color: #d9e0e7; padding: 6px; margin: 4px; border: 1px solid #8da1b4; border-radius: 5px; line-height: 60%\"><p style=\"margin-bottom: 0px\">Last updated: 2026-06-12 00:00:00+0000</p><p style=\"margin-bottom: 0px\">Profile: <a href=\"http://hl7.org/fhir/R5/shareablecodesystem.html\">Shareable CodeSystem</a></p></div><p>This case-sensitive code system <code>http://terminology.hl7.org/CodeSystem/coverage-copay-type</code> defines the following codes in a Is-A hierarchy:</p><table class=\"codes\"><tr><td><b>Lvl</b></td><td style=\"white-space:nowrap\"><b>Code</b></td><td><b>Display</b></td><td><b>Definition</b></td></tr><tr><td>1</td><td style=\"white-space:nowrap\">gpvisit<a name=\"coverage-copay-type-gpvisit\"> </a></td><td>GP Office Visit</td><td>An office visit for a general practitioner of a discipline.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">spvisit<a name=\"coverage-copay-type-spvisit\"> </a></td><td>Specialist Office Visit</td><td>An office visit for a specialist practitioner of a discipline</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">emergency<a name=\"coverage-copay-type-emergency\"> </a></td><td>Emergency</td><td>An episode in an emergency department.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">inpthosp<a name=\"coverage-copay-type-inpthosp\"> </a></td><td>Inpatient Hospital</td><td>An episode of an Inpatient hospital stay.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">televisit<a name=\"coverage-copay-type-televisit\"> </a></td><td>Tele-visit</td><td>A visit held where the patient is remote relative to the practitioner, e.g. by phone, computer or video conference.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">urgentcare<a name=\"coverage-copay-type-urgentcare\"> </a></td><td>Urgent Care</td><td>A visit to an urgent care facility - typically a community care clinic.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">rx<a name=\"coverage-copay-type-rx\"> </a></td><td>Prescription</td><td>Prescription drug and pharmacy-related services.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">copaypct<a name=\"coverage-copay-type-copaypct\"> </a></td><td>Copay Percentage</td><td>A standard percentage applied to all classes or service or product not otherwise specified.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">copay<a name=\"coverage-copay-type-copay\"> </a></td><td>Copay Amount</td><td>A standard fixed currency amount applied to all classes or service or product not otherwise specified.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">deductible<a name=\"coverage-copay-type-deductible\"> </a></td><td>Deductible</td><td>The accumulated amount of patient payment before the coverage begins to pay for services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamOutDed<a name=\"coverage-copay-type-FamOutDed\"> </a></td><td>Family Out of Network Deductible</td><td>The accumulated amount applied toward the family's out-of-network deductible before the coverage begins to pay for covered out-of-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamInDed<a name=\"coverage-copay-type-FamInDed\"> </a></td><td>Family In Network Deductible</td><td>The accumulated amount applied toward the family's in-network deductible before the coverage begins to pay for covered in-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamRxOutDed<a name=\"coverage-copay-type-FamRxOutDed\"> </a></td><td>Family Pharmacy Out of Network Deductible</td><td>The accumulated amount applied toward the family's out-of-network pharmacy deductible before the coverage begins to pay for covered out-of-network pharmacy services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamRxInDed<a name=\"coverage-copay-type-FamRxInDed\"> </a></td><td>Family Pharmacy In Network Deductible</td><td>The accumulated amount applied toward the family's in-network pharmacy deductible before the coverage begins to pay for covered in-network pharmacy services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndOutDed<a name=\"coverage-copay-type-IndOutDed\"> </a></td><td>Invidual Out of Network Deductible</td><td>The accumulated amount applied toward the individual's out-of-network deductible before the coverage begins to pay for covered out-of-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndInDed<a name=\"coverage-copay-type-IndInDed\"> </a></td><td>Individual In Network Deductible</td><td>The accumulated amount applied toward the individual's in-network deductible before the coverage begins to pay for covered in-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndRxOutDed<a name=\"coverage-copay-type-IndRxOutDed\"> </a></td><td>Individual Pharmacy Out of Network Deductible</td><td>The accumulated amount applied toward the individual's out-of-network pharmacy deductible before the coverage begins to pay for covered out-of-network pharmacy services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndRxInDed<a name=\"coverage-copay-type-IndRxInDed\"> </a></td><td>Individual Pharmacy In Network Deductible</td><td>The accumulated amount applied toward the individual's in-network pharmacy deductible before the coverage begins to pay for covered in-network pharmacy services.</td></tr><tr><td>1</td><td style=\"white-space:nowrap\">maxoutofpocket<a name=\"coverage-copay-type-maxoutofpocket\"> </a></td><td>Maximum out of pocket</td><td>The maximum amout of payment for services which a patient, or family, is expected to incur - typically annually.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamOutMax<a name=\"coverage-copay-type-FamOutMax\"> </a></td><td>Family Out of Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that a family is expected to incur for covered out-of-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamInMax<a name=\"coverage-copay-type-FamInMax\"> </a></td><td>Family In Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that a family is expected to incur for covered in-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamRxOutMax<a name=\"coverage-copay-type-FamRxOutMax\"> </a></td><td>Family Pharmacy Out of Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that a family is expected to incur for covered out-of-network pharmacy services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0FamRxInMax<a name=\"coverage-copay-type-FamRxInMax\"> </a></td><td>Family Pharmacy In Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that a family is expected to incur for covered in-network pharmacy services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndOutMax<a name=\"coverage-copay-type-IndOutMax\"> </a></td><td>Individual Out of Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that an individual is expected to incur for covered out-of-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndInMax<a name=\"coverage-copay-type-IndInMax\"> </a></td><td>Individual In Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that an individual is expected to incur for covered in-network services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndRxOutMax<a name=\"coverage-copay-type-IndRxOutMax\"> </a></td><td>Individual Pharmacy Out of Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that an individual is expected to incur for covered out-of-network pharmacy services.</td></tr><tr><td>2</td><td style=\"white-space:nowrap\">\u00a0\u00a0IndRxInMax<a name=\"coverage-copay-type-IndRxInMax\"> </a></td><td>Individual Pharmacy In Network Out of Pocket Maximum</td><td>The maximum amount of out-of-pocket payment that an individual is expected to incur for covered in-network pharmacy services.</td></tr></table></div>"
+  },
+  "extension" : [{
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+    "valueCode" : "fm"
+  },
+  {
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+    "valueInteger" : 2
+  }],
+  "url" : "http://terminology.hl7.org/CodeSystem/coverage-copay-type",
+  "identifier" : [{
+    "system" : "urn:ietf:rfc:3986",
+    "value" : "urn:oid:2.16.840.1.113883.4.642.1.1149"
+  }],
+  "version" : "2.0.0",
+  "name" : "CoverageCopayTypeCodes",
+  "title" : "Coverage Copay Type Codes",
+  "status" : "active",
+  "experimental" : false,
+  "date" : "2026-10-27T07:25:42+11:00",
+  "publisher" : "Health Level Seven International",
+  "contact" : [{
+    "telecom" : [{
+      "system" : "url",
+      "value" : "http://hl7.org"
+    },
+    {
+      "system" : "email",
+      "value" : "hq@HL7.org"
+    }]
+  }],
+  "description" : "This value set includes sample Coverage Copayment Type codes.",
+  "copyright" : "This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information see: https://terminology.hl7.org/license",
+  "caseSensitive" : true,
+  "valueSet" : "http://terminology.hl7.org/ValueSet/coverage-copay-type",
+  "hierarchyMeaning" : "is-a",
+  "content" : "complete",
+  "concept" : [{
+    "code" : "gpvisit",
+    "display" : "GP Office Visit",
+    "definition" : "An office visit for a general practitioner of a discipline."
+  },
+  {
+    "code" : "spvisit",
+    "display" : "Specialist Office Visit",
+    "definition" : "An office visit for a specialist practitioner of a discipline"
+  },
+  {
+    "code" : "emergency",
+    "display" : "Emergency",
+    "definition" : "An episode in an emergency department."
+  },
+  {
+    "code" : "inpthosp",
+    "display" : "Inpatient Hospital",
+    "definition" : "An episode of an Inpatient hospital stay."
+  },
+  {
+    "code" : "televisit",
+    "display" : "Tele-visit",
+    "definition" : "A visit held where the patient is remote relative to the practitioner, e.g. by phone, computer or video conference."
+  },
+  {
+    "code" : "urgentcare",
+    "display" : "Urgent Care",
+    "definition" : "A visit to an urgent care facility - typically a community care clinic."
+  },
+  {
+    "code" : "rx",
+    "display" : "Prescription",
+    "definition" : "Prescription drug and pharmacy-related services."
+  },
+  {
+    "code" : "copaypct",
+    "display" : "Copay Percentage",
+    "definition" : "A standard percentage applied to all classes or service or product not otherwise specified."
+  },
+  {
+    "code" : "copay",
+    "display" : "Copay Amount",
+    "definition" : "A standard fixed currency amount applied to all classes or service or product not otherwise specified."
+  },
+  {
+    "code" : "deductible",
+    "display" : "Deductible",
+    "definition" : "The accumulated amount of patient payment before the coverage begins to pay for services.",
+    "concept" : [{
+      "code" : "FamOutDed",
+      "display" : "Family Out of Network Deductible",
+      "definition" : "The accumulated amount applied toward the family's out-of-network deductible before the coverage begins to pay for covered out-of-network services."
+    },
+    {
+      "code" : "FamInDed",
+      "display" : "Family In Network Deductible",
+      "definition" : "The accumulated amount applied toward the family's in-network deductible before the coverage begins to pay for covered in-network services."
+    },
+    {
+      "code" : "FamRxOutDed",
+      "display" : "Family Pharmacy Out of Network Deductible",
+      "definition" : "The accumulated amount applied toward the family's out-of-network pharmacy deductible before the coverage begins to pay for covered out-of-network pharmacy services."
+    },
+    {
+      "code" : "FamRxInDed",
+      "display" : "Family Pharmacy In Network Deductible",
+      "definition" : "The accumulated amount applied toward the family's in-network pharmacy deductible before the coverage begins to pay for covered in-network pharmacy services."
+    },
+    {
+      "code" : "IndOutDed",
+      "display" : "Invidual Out of Network Deductible",
+      "definition" : "The accumulated amount applied toward the individual's out-of-network deductible before the coverage begins to pay for covered out-of-network services."
+    },
+    {
+      "code" : "IndInDed",
+      "display" : "Individual In Network Deductible",
+      "definition" : "The accumulated amount applied toward the individual's in-network deductible before the coverage begins to pay for covered in-network services."
+    },
+    {
+      "code" : "IndRxOutDed",
+      "display" : "Individual Pharmacy Out of Network Deductible",
+      "definition" : "The accumulated amount applied toward the individual's out-of-network pharmacy deductible before the coverage begins to pay for covered out-of-network pharmacy services."
+    },
+    {
+      "code" : "IndRxInDed",
+      "display" : "Individual Pharmacy In Network Deductible",
+      "definition" : "The accumulated amount applied toward the individual's in-network pharmacy deductible before the coverage begins to pay for covered in-network pharmacy services."
+    }]
+  },
+  {
+    "code" : "maxoutofpocket",
+    "display" : "Maximum out of pocket",
+    "definition" : "The maximum amout of payment for services which a patient, or family, is expected to incur - typically annually.",
+    "concept" : [{
+      "code" : "FamOutMax",
+      "display" : "Family Out of Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that a family is expected to incur for covered out-of-network services."
+    },
+    {
+      "code" : "FamInMax",
+      "display" : "Family In Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that a family is expected to incur for covered in-network services."
+    },
+    {
+      "code" : "FamRxOutMax",
+      "display" : "Family Pharmacy Out of Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that a family is expected to incur for covered out-of-network pharmacy services."
+    },
+    {
+      "code" : "FamRxInMax",
+      "display" : "Family Pharmacy In Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that a family is expected to incur for covered in-network pharmacy services."
+    },
+    {
+      "code" : "IndOutMax",
+      "display" : "Individual Out of Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that an individual is expected to incur for covered out-of-network services."
+    },
+    {
+      "code" : "IndInMax",
+      "display" : "Individual In Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that an individual is expected to incur for covered in-network services."
+    },
+    {
+      "code" : "IndRxOutMax",
+      "display" : "Individual Pharmacy Out of Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that an individual is expected to incur for covered out-of-network pharmacy services."
+    },
+    {
+      "code" : "IndRxInMax",
+      "display" : "Individual Pharmacy In Network Out of Pocket Maximum",
+      "definition" : "The maximum amount of out-of-pocket payment that an individual is expected to incur for covered in-network pharmacy services."
+    }]
+  }]
+}

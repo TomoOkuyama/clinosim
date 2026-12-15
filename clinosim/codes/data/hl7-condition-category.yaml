@@ -1,12 +1,12 @@
 # What it is: HL7's categories of a diagnosis record: problem-list item or encounter diagnosis.
 # Affects: The category written on every diagnosis (Condition) record.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem condition-category (http://terminology.hl7.org/CodeSystem/condition-
-#   category). English displays checked on tx.fhir.org.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem condition-category (http://terminology.hl7.org/CodeSystem/condition-category).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-condition-category.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -18,7 +18,8 @@ metadata:
   kind: code-system
   name: HL7 FHIR Condition Category
   uri: http://terminology.hl7.org/CodeSystem/condition-category
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  encounter-diagnosis: {en: "Encounter Diagnosis", ja: "エンカウンター診断"}
-  problem-list-item:   {en: "Problem List Item",   ja: "問題リスト"}
+  encounter-diagnosis: {ja: "エンカウンター診断"}
+  problem-list-item:   {ja: "問題リスト"}

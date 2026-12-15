@@ -33,7 +33,7 @@ import logging
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri
+from clinosim.codes import get_system_uri, tho
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.locale.i18n import t
@@ -185,7 +185,7 @@ def _build_dref(doc: Any, narrative: Any, patient_id: str, country: str) -> dict
                     {
                         "system": get_system_uri("hl7-v3-confidentiality"),
                         "code": "N",
-                        "display": "Normal",
+                        "display": tho.display("v3-Confidentiality", "N"),
                     }
                 ],
             }

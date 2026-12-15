@@ -36,7 +36,7 @@ from collections import defaultdict
 from functools import lru_cache
 from typing import Any, NamedTuple
 
-from clinosim.codes import code_exists, get_system_uri, system_key_for
+from clinosim.codes import code_exists, get_system_uri, system_key_for, tho
 from clinosim.codes import display as registry_display
 from clinosim.codes import lookup as code_lookup
 from clinosim.codes.snomed import snomed_for
@@ -205,9 +205,9 @@ IMAGING_CATEGORY_V2_0074 = "RAD"
 # Issue #2621: ECG orders (SNOMED "Evaluation procedure", v2-0074 "Electrocardiac").
 EVALUATION_CATEGORY_SNOMED: str = snomed_for("order_category", "evaluation") or ""
 ELECTROCARDIAC_V2_0074 = "EC"
-ELECTROCARDIAC_V2_0074_DISPLAY = "Electrocardiac (e.g., EKG,  EEC, Holter)"  # tx.fhir.org display, verbatim
-# Issue #2789: v2-0074 sections an evaluation order may carry (tx.fhir.org displays, verbatim).
-_V2_0074_DISPLAYS = {"PF": "Pulmonary Function"}
+ELECTROCARDIAC_V2_0074_DISPLAY = tho.display("v2-0074", ELECTROCARDIAC_V2_0074)  # HL7's own text
+# Issue #2789: v2-0074 sections an evaluation order may carry (the displays are HL7's own, read from its file).
+_V2_0074_DISPLAYS = {"PF": tho.display("v2-0074", "PF")}
 
 
 @lru_cache(maxsize=1)
@@ -244,10 +244,8 @@ V2_0203_SYSTEM = get_system_uri("hl7-v2-0203")
 V2_0074_SYSTEM = get_system_uri("hl7-diagnostic-service-section")
 SNOMED_CT_SYSTEM = get_system_uri("snomed-ct")
 
-# HL7 v2 administrative labels ("Placer Identifier", "Laboratory") are NOT
-# in clinosim/codes/data/ — they are FHIR-spec-defined administrative
-# strings. Hardcoded in _build_sr_skeleton; a future locale extension could
-# move these to a per-locale YAML if JP-display variants are desired.
+# The English displays of the HL7 v2 codes ("Placer Identifier", "Laboratory", "Radiology") are HL7's own, read from
+# its CodeSystem files (clinosim.codes.tho); clinosim writes none of them.
 
 # Stand-alone Order priority → SR.priority pass-through.
 _PRIORITY_MAP = {
@@ -849,7 +847,11 @@ def _build_imaging_sr(
     snomed_imaging_display = snomed_text(IMAGING_CATEGORY_SNOMED, lang) or (localize_fixed_label("Imaging", country))
     category_coding = [
         system_coding("snomed-ct", IMAGING_CATEGORY_SNOMED, "en"),  # Issue #3026: English display
-        {"system": V2_0074_SYSTEM, "code": IMAGING_CATEGORY_V2_0074, "display": "Radiology"},
+        {
+            "system": V2_0074_SYSTEM,
+            "code": IMAGING_CATEGORY_V2_0074,
+            "display": tho.display("v2-0074", IMAGING_CATEGORY_V2_0074),
+        },
     ]
     category_text = snomed_imaging_display
     from clinosim.modules.imaging.engine import bedside_examination_names
@@ -905,7 +907,7 @@ def _build_imaging_sr(
                         {
                             "system": V2_0203_SYSTEM,
                             "code": "PLAC",
-                            "display": "Placer Identifier",
+                            "display": tho.display("v2-0203", "PLAC"),
                         }
                     ],
                 },
@@ -1203,7 +1205,11 @@ def _build_sr_skeleton(
     snomed_display = snomed_text(LAB_CATEGORY_SNOMED, lang) or (localize_fixed_label("Laboratory procedure", country))
     lab_category_coding: list[dict[str, Any]] = [
         system_coding("snomed-ct", LAB_CATEGORY_SNOMED, "en"),  # Issue #3026: English display
-        {"system": V2_0074_SYSTEM, "code": LAB_CATEGORY_V2_0074, "display": "Laboratory"},
+        {
+            "system": V2_0074_SYSTEM,
+            "code": LAB_CATEGORY_V2_0074,
+            "display": tho.display("v2-0074", LAB_CATEGORY_V2_0074),
+        },
     ]
     lab_category_text = snomed_display
     _eval_lab = _evaluation_orders()["lab_orders"]
@@ -1253,7 +1259,7 @@ def _build_sr_skeleton(
                         {
                             "system": V2_0203_SYSTEM,
                             "code": "PLAC",
-                            "display": "Placer Identifier",
+                            "display": tho.display("v2-0203", "PLAC"),
                         }
                     ]
                 },

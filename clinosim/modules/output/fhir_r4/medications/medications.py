@@ -15,6 +15,7 @@ from clinosim.codes import display as registry_display
 from clinosim.codes import (
     get_system_uri,
     system_key_for,
+    tho,
 )
 from clinosim.codes import lookup as code_lookup
 from clinosim.codes.drugs import drug_system_uri, is_verified_yj, jp_drug_code_table
@@ -121,11 +122,12 @@ def _build_course_of_therapy_block(code: str, display: str) -> dict:
 # unification proposal (decision table shared by both paths).
 #
 # HL7 CodeSystem: `medicationrequest-course-of-therapy`
-#   * `continuous` — "Continuous long term therapy" (chronic / maintenance)
-#   * `acute`      — "Short course (acute) therapy"
+#   * `continuous` — chronic / maintenance
+#   * `acute`      — short course
+# The displays are HL7's own, read from its CodeSystem file (clinosim.codes.tho).
 
-_COURSE_CONTINUOUS = ("continuous", "Continuous long term therapy")
-_COURSE_ACUTE = ("acute", "Short course (acute) therapy")
+_COURSE_CONTINUOUS = ("continuous", tho.display("medicationrequest-course-of-therapy", "continuous"))
+_COURSE_ACUTE = ("acute", tho.display("medicationrequest-course-of-therapy", "acute"))
 
 
 def _course_for_order(is_home_med: bool, category_code: str) -> tuple[str, str]:
@@ -236,16 +238,16 @@ def _derive_mr_category(
     5. otherwise (inpatient, empty or unknown) → ``inpatient``
     """
     if encounter_type == "inpatient" and is_discharge_intent:
-        return "discharge", "Discharge"
+        return "discharge", tho.display("medicationrequest-category", "discharge")
     if administered_in_facility and encounter_type in ("inpatient", "outpatient", "emergency"):
         if encounter_type == "inpatient":
-            return "inpatient", "Inpatient"
-        return "outpatient", "Outpatient"
+            return "inpatient", tho.display("medicationrequest-category", "inpatient")
+        return "outpatient", tho.display("medicationrequest-category", "outpatient")
     if is_home_med or (encounter_type == "outpatient" and not is_episodic):
-        return "community", "Community"
+        return "community", tho.display("medicationrequest-category", "community")
     if encounter_type in ("outpatient", "emergency"):
-        return "outpatient", "Outpatient"
-    return "inpatient", "Inpatient"
+        return "outpatient", tho.display("medicationrequest-category", "outpatient")
+    return "inpatient", tho.display("medicationrequest-category", "inpatient")
 
 
 # Issue #349 Phase 1b: canonical Identifier.system URI for antibiotic

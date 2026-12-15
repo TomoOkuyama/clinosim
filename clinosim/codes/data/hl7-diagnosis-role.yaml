@@ -1,12 +1,12 @@
 # What it is: HL7's roles a diagnosis can play in a hospital stay (admission, discharge, billing and so on).
 # Affects: The role written on each diagnosis listed on an encounter.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem diagnosis-role (http://terminology.hl7.org/CodeSystem/diagnosis-role).
-#   English displays checked on tx.fhir.org.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem diagnosis-role (http://terminology.hl7.org/CodeSystem/diagnosis-role).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-diagnosis-role.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -18,12 +18,13 @@ metadata:
   kind: code-system
   name: HL7 FHIR Diagnosis Role
   uri: http://terminology.hl7.org/CodeSystem/diagnosis-role
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  AD:      {en: "Admission diagnosis",   ja: "入院時診断"}
-  DD:      {en: "Discharge diagnosis",   ja: "退院時診断"}
-  CC:      {en: "Chief complaint",       ja: "主訴"}
-  CM:      {en: "Comorbidity diagnosis", ja: "併存疾患"}
-  pre-op:  {en: "pre-op diagnosis",      ja: "術前診断"}
-  post-op: {en: "post-op diagnosis",     ja: "術後診断"}
-  billing: {en: "Billing",               ja: "請求診断"}
+  AD:      {ja: "入院時診断"}
+  DD:      {ja: "退院時診断"}
+  CC:      {ja: "主訴"}
+  CM:      {ja: "併存疾患"}
+  pre-op:  {ja: "術前診断"}
+  post-op: {ja: "術後診断"}
+  billing: {ja: "請求診断"}

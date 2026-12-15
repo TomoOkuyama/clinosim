@@ -2,12 +2,12 @@
 # Affects: The discharge disposition of an inpatient encounter. Only 'home' (routine discharge) and 'expired' (the
 #   patient died) are emitted today.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem discharge-disposition (http://terminology.hl7.org/CodeSystem/discharge-
-#   disposition). Add a code here only together with the simulation step that emits it.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem discharge-disposition (http://terminology.hl7.org/CodeSystem/discharge-disposition).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-discharge-disposition.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -23,15 +23,16 @@ metadata:
   kind: code-system
   name: HL7 FHIR Discharge Disposition
   uri: http://terminology.hl7.org/CodeSystem/discharge-disposition
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  home:    {en: "Home", ja: "自宅退院"}
+  home:    {ja: "自宅退院"}
   # HL7 authoritative code is "exp" (not "expired"). See
   # tx-server-build/.../CodeSystem-discharge-disposition.json 権威 concept。
-  exp: {en: "Expired", ja: "死亡退院"}
+  exp: {ja: "死亡退院"}
   # Issue #2084: unresolved hypoxemia / consciousness / perfusion at the maximum stay.
-  snf: {en: "Skilled nursing facility", ja: "介護・療養施設"}
+  snf: {ja: "介護・療養施設"}
   # Issue #2124: ED psychiatric crisis transferred to a psychiatric facility.
-  psy: {en: "Psychiatric hospital", ja: "精神科病院"}
+  psy: {ja: "精神科病院"}
   # Issue #3063: ED febrile neonate transferred to a pediatric facility.
-  other-hcf: {en: "Other healthcare facility", ja: "他の医療機関"}
+  other-hcf: {ja: "他の医療機関"}
