@@ -2969,6 +2969,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3.4 国別コード対応">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#日本向け出力の-snomed-ct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        日本向け出力の SNOMED CT
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -3622,6 +3639,15 @@
 <li>値はすべて、その体系のレジストリファイルに登録されている。</li>
 <li>診断名を持つ合併症 (<code>complications_occurred</code> のトークン) は <code>clinical_course/reference_data/complication_diagnosis_codes.yaml</code> でコード化し、<code>clinical_course/complication_dx.py</code> が読む。コードは内部の診断コードで、この対応表が国別のコードに変換するため、表に国別のコードは置かない (Issue #3673、ガード: <code>tests/unit/modules/clinical_course/test_complication_conditions_3673.py</code>)。疾患プロトコルが起こしうる全トークンは同ファイルで「コード化」か「<code>non_diagnosis</code>」に分類する (<code>pending</code> は空で、新しい病名トークンのコードを決めるまでの置き場)。追加したコードは <code>codes/data/icd-10-cm.yaml</code> (CMS の記述) と、<code>locale/jp/code_mapping_diagnosis.yaml</code> を経由して <code>icd-10.yaml</code> (WHO の表示と厚労省の日本語名) に登録する。US のコードは内部コードそのものなので US の対応表に行は要らない (Issue #3872、ガード: <code>tests/unit/modules/clinical_course/test_complication_conditions_remaining_3872.py</code>)。入院が既に持つカテゴリ (主病名・副病名・作業病名・慢性疾患のコード、または先に入った合併症) の合併症は Condition を増やさず、<code>clinical_diagnosis.carried_complications</code> がそれを担うコードを記録する。退院時診断はそのコードを付けて合併症名を書き (担い手が慢性疾患または先の合併症の場合。主病名・副病名・作業病名が担う場合はその診断が既に載っている)、<code>Encounter.diagnosis</code> は担う Condition を参照する (Issue #3905、ガード: <code>tests/unit/simulator/test_carried_complication_3905.py</code>)。あるプロトコルで別の疾患を意味するトークンには、表の <code>protocol_codes</code> (<code>&lt;disease_id&gt;: {&lt;token&gt;: &lt;code&gt;}</code>) にプロトコル別のコードを置く (読み込み時に検証: プロトコルが存在しトークンを宣言していること)。糖尿病の病型で決まるコードは入院自身の診断コードから乱数なしで選び、主病名と同じカテゴリの組合せコードは <code>distinct_code_categories</code> に登録して独立した診断として追加する (Issue #3907、ガード: <code>tests/unit/modules/clinical_course/test_protocol_complication_codes_3907.py</code>)。</li>
 </ul>
+<h4 id="日本向け出力の-snomed-ct">日本向け出力の SNOMED CT<a class="headerlink" href="#日本向け出力の-snomed-ct" title="Permanent link">&para;</a></h4>
+<p>日本向け出力には <code>http://snomed.info/sct</code> の coding を入れない。米国向けは SNOMED CT を保つ (国の機能 <code>snomed_ct</code>、<code>locale/_root/country.yaml</code>。US は <code>true</code>、JP は <code>false</code>)。生成では SNOMED の識別子を内部に保持する (CIF は変わらない)。FHIR 出力の最終段 (<code>post_process/snomed_policy.py</code>、<code>_finalize_resource</code> から呼ぶ) が、<code>snomed_ct</code> が false の国の SNOMED coding をすべて <code>locale/&lt;country&gt;/code_mapping_snomed.yaml</code> (kind <code>country-mapping</code>、モデルは <code>locale/snomed_policy.py</code>) に従って書き換える。</p>
+<ul>
+<li><code>concepts.&lt;slug&gt;.snomed</code>: 概念が覆う SNOMED 識別子。<code>text.&lt;lang&gt;</code>: clinosim 独自の語 (SNOMED の表示名に付けた訳ではない)。<code>jp</code> / <code>jp_at.&lt;要素パス&gt;</code>: SNOMED coding を置き換える日本のコード (<code>fetched_systems.yaml</code> のコード体系キーとコード。<code>display: false</code> は display を付けない)。<code>jp</code> が無い概念は text のみとし、要素に text が無いとき、または text が SNOMED の表示名と同じときに、独自の語を <code>CodeableConcept.text</code> に入れる (builder が書いた text が優先)。</li>
+<li><code>elements.&lt;パス&gt;</code>: 要素全体の規則。<code>uncoded: omit</code> は SNOMED coding だけが残る要素を省く (<code>DiagnosticReport.category</code>、<code>ServiceRequest.category</code>)。<code>jp_code: false</code> は <code>jp</code> コードがあっても、その要素では text のみにする (<code>Specimen.condition</code>)。</li>
+<li>本文 (叙述、文書、CSV) は同じ語を <code>clinosim.locale.snomed_policy.snomed_text(code, lang)</code> で読む。語が無い言語は英語の SNOMED 表示名を読む。</li>
+<li>要素ごとの binding 強度は JP Core・JP-CLINS・eCheckupReport のパッケージで確認した。SNOMED 系 value set への required binding を持つ要素は無い。日本のコード体系がある所は SNOMED を置き換える (経路: JP 投与経路、診療科・職種、処置の区分と転帰、血液型: JP-CLINS の結果区分、検体: JLAC10 材料、検査の判定: v3 ObservationInterpretation)。パスと判断の全体は YAML の <code>jp</code> / <code>jp_at</code> / <code>elements</code> と、導入した pull request の表 (Issue #4946) にある。</li>
+<li>ガード: <code>tests/unit/locale/test_snomed_policy_4946.py</code> (規則ファイルの読込、日本のコードの実在、生成が出す SNOMED 識別子すべてに概念があること、US が不変であること、小規模な日本向けコホートに SNOMED coding が無いこと)。</li>
+</ul>
 <h3 id="35-カタログ">3.5 カタログ<a class="headerlink" href="#35-カタログ" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3751,7 +3777,7 @@
 </tr>
 </tbody>
 </table>
-<p>185349003 とした受診は SNOMED の coding と display を保ったまま、<code>Encounter.type.text</code> を simulator の visit type (レコード自身の encounter の <code>condition_event.visit_type</code>、Issue #3875) で命名する。同 YAML の <code>type_text</code> 表が visit type (<code>chronic_followup</code>・<code>chemo_visit</code>・<code>post_discharge</code>・<code>health_screening</code>・<code>pediatric_visit</code>) ごとの英語・日本語の text と、未登録 type 用の中立な <code>default</code> を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。</p>
+<p>185349003 とした受診は、US 向けでは SNOMED の coding と display を保ったまま (日本向けは §3.4 の処理で coding を外す)、<code>Encounter.type.text</code> を simulator の visit type (レコード自身の encounter の <code>condition_event.visit_type</code>、Issue #3875) で命名する。同 YAML の <code>type_text</code> 表が visit type (<code>chronic_followup</code>・<code>chemo_visit</code>・<code>post_discharge</code>・<code>health_screening</code>・<code>pediatric_visit</code>) ごとの英語・日本語の text と、未登録 type 用の中立な <code>default</code> を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。</p>
 <p>Guard: <code>tests/unit/output/test_encounter_type_3657.py</code>。<code>tests/unit/modules/pediatric/test_acute_illness_single_source_3657.py</code> は、受診記録の理由表の急性疾患 condition を小児 presentations と一致させる。</p>
 <h2 id="4-解決関数">4. 解決関数<a class="headerlink" href="#4-解決関数" title="Permanent link">&para;</a></h2>
 <p>利用側は、名称をこれらの関数でのみ解決する。</p>
