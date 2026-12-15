@@ -42,7 +42,7 @@ clinosim のレコードは 2 つの層でできています。**隠れた真値
 
 clinosim が保証するのは、**同じ clinosim バージョンと同じオプション (seed、人口、国、開始日・終了日、各種設定) なら、どのマシンでも同じデータが出る**ことです。契約と確認方法は[再現性](../development/reproducibility.ja.md)と[決定性と乱数の仕様](../design-guides/determinism-and-rng-spec.ja.md)にあります。
 
-- バージョンが違えば、同じオプションでもデータが変わりえます。MINOR リリースは CIF を変えることがあり、修正はどの患者のレコードも動かしえます。実験記録にはバージョンを固定してください。配布 tarball では `cif/metadata.json` の `clinosim_version` と、`fhir_r4/_generator_metadata.json` の `clinosim_version` と git コミットに記録されています。
+- バージョンが違えば、同じオプションでもデータが変わりえます。MINOR リリースは CIF を変えることがあり、修正はどの患者のレコードも動かしえます。実験記録にはバージョンを固定してください。どのビルドでも `cif/metadata.json` の `clinosim_version` と、`fhir_r4/_generator_metadata.json` の `clinosim_version` と git コミットに記録されています。
 - 人口を変えると患者が変わります。`--population 100` の患者は `--population 101` の患者とは別人です。大きい実行が小さい実行を含むとは限りません。
 - 期間は明示してください。`clinosim simulate` は `--end` の既定が**昨日**、`--start` の既定がその 1 年前なので、`--start` と `--end` を省くと明日には違うデータになります。プリセットは `datasets/<name>/spec.yaml` で両方の日付を固定しています。
 - 実行ごとに変わるのは時刻まわりのメタデータです: `fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`。
@@ -148,7 +148,7 @@ LLM プロバイダが書いたバージョンの証拠は、FHIR ではなく C
 
 ## CIF スキーマバージョンとリリース間の互換性
 
-`cif/metadata.json` の `cif_schema_version` (整数。現行ツリーでは `1`) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。v0.7.5 の配布 tarball にこのキーはありません。キーが無いときは「不明」として読んでください。レコードのフィールドは[出力形式](output-formats.ja.md#cif-レコードのフィールド)に一覧があります。
+`cif/metadata.json` の `cif_schema_version` (整数。現行ツリーでは `1`) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。v0.7.5 のビルドにこのキーはありません。キーが無いときは「不明」として読んでください。レコードのフィールドは[出力形式](output-formats.ja.md#cif-レコードのフィールド)に一覧があります。
 
 リリース番号がデータに意味することは、[バージョニングとリリース](../getting-started/versioning.ja.md#リリース番号がデータに意味すること)にあります。
 

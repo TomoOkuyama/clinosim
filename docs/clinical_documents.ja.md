@@ -219,16 +219,14 @@ clinosim export-fhir --cif-dir ./cif --narrative-version ollama_en_v1 -o ./fhir_
 clinosim export-fhir --cif-dir ./cif --narrative-version bedrock_en_v1 -o ./fhir_bedrock
 ```
 
-version-id 文字列は呼び出し側が任意に選択できます。公開されている
-GitHub Release tarball (`clinosim-vX.Y.Z-*-*-narrative.tar.gz` asset)
-では以下の convention を採用:
+version-id 文字列は呼び出し側が任意に選択できます。共有する narrative bundle では、
+次の convention を推奨:
 
-- **template tarball**: `cif/narratives/template/`、`current_version.txt = "template"`。
-- **llm-polished tarball**: `cif/narratives/{template,llm-polished}/`
+- **template bundle**: `cif/narratives/template/`、`current_version.txt = "template"`。
+- **llm-polished bundle**: `cif/narratives/{template,llm-polished}/`
   (両者存在)、`current_version.txt = "llm-polished"`。
 
-ローカル実行では任意のラベル使用可、release asset 側の convention
-のみ固定。
+ローカル実行では任意のラベルを使える。
 
 ---
 

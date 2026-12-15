@@ -76,7 +76,6 @@ def test_old_pin_files_are_gone() -> None:
 def test_every_workflow_that_fetches_packages_uses_the_one_action() -> None:
     for name in (
         "jp-clins-lab-compliance-gate.yml",
-        "release.yml",
         "nightly.yml",
         "jp-validate.yml",
         "us-validate.yml",
@@ -84,8 +83,17 @@ def test_every_workflow_that_fetches_packages_uses_the_one_action() -> None:
         text = (_REPO / ".github" / "workflows" / name).read_text(encoding="utf-8")
         assert "./.github/actions/fetch-terminology" in text, name
         assert "CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG" not in text or name == "ci.yml", name
+
+
+def test_release_workflow_attaches_only_the_package() -> None:
+    """Releases attach the sdist and the wheel, not dataset presets or code catalogs.
+
+    The presets and the code catalogs carry content whose owners do not allow
+    redistribution; users generate them after `clinosim terminology fetch`.
+    """
     release = (_REPO / ".github/workflows/release.yml").read_text(encoding="utf-8")
-    assert release.count("--only-axes jp_clins_lab_compliance") == 1
+    for forbidden in ("dataset build", "catalog-codes", "dataset-dist", "catalog-dist", "clinosim-codes-"):
+        assert forbidden not in release, forbidden
 
 
 def test_us_target_is_us_core_9() -> None:

@@ -102,7 +102,7 @@ selected narrative version supplies the text).
 
 ## `clinosim catalog-codes` — every code a release can emit
 
-Writes the catalog of every code this version can emit for a country, in the format of a dataset's `catalog/codes-used.ndjson` ([Output formats](output-formats.md#used-codes-catalog)) without the `count` and `patients` fields. It resolves the reference data through the functions the simulator and the FHIR builders use (drug catalog and route classes, lab and microbiology code tables, code-system registries), so the list is an upper bound: what the reference data allows, not what one seed draws. A drug name is listed with every order route. The JP catalog follows the JP-CLINS package exactly as an export does (without the package, with `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`, the legacy JLAC10 codes). Each release attaches the US and JP files.
+Writes the catalog of every code this version can emit for a country, in the format of a dataset's `catalog/codes-used.ndjson` ([Output formats](output-formats.md#used-codes-catalog)) without the `count` and `patients` fields. It resolves the reference data through the functions the simulator and the FHIR builders use (drug catalog and route classes, lab and microbiology code tables, code-system registries), so the list is an upper bound: what the reference data allows, not what one seed draws. A drug name is listed with every order route. The JP catalog follows the JP-CLINS package exactly as an export does (without the package, with `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`, the legacy JLAC10 codes). Releases do not attach the files; run the command after `clinosim terminology fetch`.
 
 | Option | Default | Description |
 |---|---|---|

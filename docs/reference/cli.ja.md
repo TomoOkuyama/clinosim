@@ -100,7 +100,7 @@ narrative version が与える) から emit。
 
 ## `clinosim catalog-codes` — リリースが出力しうる全コード
 
-このバージョンが国ごとに出力しうる全コードのカタログを、データセットの `catalog/codes-used.ndjson` ([出力形式](output-formats.ja.md)) と同じ形式 (`count` と `patients` を除く) で書く。参照データは simulator と FHIR builder が使う関数 (薬剤カタログと投与経路クラス、検査・微生物のコード表、コード体系レジストリ) を通して解決するため、一覧は上界であり、ある seed が引くコードではなく参照データが許すコードを示す。薬剤名は全ての指示経路と組で載る。JP カタログはエクスポートと同様に JP-CLINS パッケージに従う (パッケージ無しで `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` なら旧 JLAC10 コード)。各リリースは US と JP のファイルを添付する。
+このバージョンが国ごとに出力しうる全コードのカタログを、データセットの `catalog/codes-used.ndjson` ([出力形式](output-formats.ja.md)) と同じ形式 (`count` と `patients` を除く) で書く。参照データは simulator と FHIR builder が使う関数 (薬剤カタログと投与経路クラス、検査・微生物のコード表、コード体系レジストリ) を通して解決するため、一覧は上界であり、ある seed が引くコードではなく参照データが許すコードを示す。薬剤名は全ての指示経路と組で載る。JP カタログはエクスポートと同様に JP-CLINS パッケージに従う (パッケージ無しで `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` なら旧 JLAC10 コード)。リリースにファイルは添付されない。`clinosim terminology fetch` のあとでコマンドを実行する。
 
 | Option | Default | 説明 |
 | --- | --- | --- |

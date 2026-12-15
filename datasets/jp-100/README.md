@@ -39,7 +39,7 @@ Out of scope: any clinical, diagnostic, therapeutic or care decision; estimating
 
 ## Contents
 
-The directory a build writes (the release tarball holds it under the folder `jp-100/`):
+The directory a build writes (the folder `jp-100/`):
 
 ```
 jp-100/
@@ -69,7 +69,7 @@ As built by `clinosim dataset build jp-100` from the development tree after rele
 | FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 158 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 2,466 / 256 / 321 |
 | Narrative documents | 203 |
-| Release tarball and unpacked FHIR files (v0.7.5) | 0.46 MB and 4.8 MB |
+| Unpacked FHIR files (v0.7.5 build) | 4.8 MB |
 
 **Narrative.** Template narratives only (Japanese, `llm_mode` is `none`); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template`.
 
@@ -99,7 +99,7 @@ pip install clinosim
 clinosim dataset build jp-100 --output ./jp-100      # about 10 s on the development machine; overwrites the directory if it exists
 ```
 
-The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Each tagged release attaches `clinosim-dataset-jp-100-v<VERSION>.tar.gz` to its [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases).
+The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim terminology fetch --country jp` and then `clinosim dataset build jp-100`.
 
 The JP presets need the JP-CLINS packages, which are not bundled. Fetch them once ([Terminologies: obtaining and updating](../../docs/getting-started/terminologies.md)):
 
@@ -119,4 +119,4 @@ The MIT License covers clinosim's own code and data (see [Terminology in the dat
 
 ## Citation
 
-Cite the clinosim release you built or downloaded, using [`CITATION.cff`](../../CITATION.cff) at the repository root, and state the preset name and the clinosim version.
+Cite the clinosim release you built, using [`CITATION.cff`](../../CITATION.cff) at the repository root, and state the preset name and the clinosim version.

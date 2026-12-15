@@ -29,7 +29,7 @@ Out of scope: any clinical, diagnostic, therapeutic or care decision; estimating
 
 ## Contents
 
-The directory a build writes (the release tarball holds it under the folder `us-1000/`):
+The directory a build writes (the folder `us-1000/`):
 
 ```
 us-1000/
@@ -59,7 +59,7 @@ As built by `clinosim dataset build us-1000` from the development tree after rel
 | FHIR `Patient` / `Encounter` / `Condition` | 680 / 2,580 / 2,085 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 43,505 / 5,924 / 6,677 |
 | Narrative documents | 3,473 |
-| Release tarball and unpacked FHIR files (v0.7.5) | 18.7 MB and 163 MB |
+| Unpacked FHIR files (v0.7.5 build) | 163 MB |
 
 **Narrative.** Template narratives only (English, `llm_mode` is `none`); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template`.
 
@@ -90,7 +90,7 @@ pip install clinosim
 clinosim dataset build us-1000 --output ./us-1000      # about 1 min on the development machine; overwrites the directory if it exists
 ```
 
-The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Each tagged release attaches `clinosim-dataset-us-1000-v<VERSION>.tar.gz` to its [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases).
+The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim terminology fetch --country us` and then `clinosim dataset build us-1000`.
 
 ## Terminology in the data
 
@@ -102,4 +102,4 @@ The MIT License covers clinosim's own code and data (see [Terminology in the dat
 
 ## Citation
 
-Cite the clinosim release you built or downloaded, using [`CITATION.cff`](../../CITATION.cff) at the repository root, and state the preset name and the clinosim version.
+Cite the clinosim release you built, using [`CITATION.cff`](../../CITATION.cff) at the repository root, and state the preset name and the clinosim version.

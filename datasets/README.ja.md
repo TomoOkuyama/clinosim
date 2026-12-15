@@ -8,19 +8,19 @@
 
 ## 利用可能プリセット
 
-| Preset | Country | 人口 | 期間 | narrative | リリース tarball (v0.7.5) | FHIR ファイル展開後 (v0.7.5) |
-| --- | --- | ---: | ---: | --- | ---: | ---: |
-| [`us-100`](us-100/README.ja.md)   | US | 100  | 3 ヶ月 | テンプレート、英語   | 1.3 MB  | 12.6 MB |
-| [`us-1000`](us-1000/README.ja.md) | US | 1000 | 6 ヶ月 | テンプレート、英語   | 18.7 MB | 163 MB  |
-| [`jp-100`](jp-100/README.ja.md)   | JP | 100  | 3 ヶ月 | テンプレート、日本語 | 0.46 MB | 4.8 MB  |
-| [`jp-1000`](jp-1000/README.ja.md) | JP | 1000 | 6 ヶ月 | テンプレート、日本語 | 25.5 MB | 254 MB  |
+| Preset | Country | 人口 | 期間 | narrative | FHIR ファイル展開後 (v0.7.5 のビルド) |
+| --- | --- | ---: | ---: | --- | ---: |
+| [`us-100`](us-100/README.ja.md)   | US | 100  | 3 ヶ月 | テンプレート、英語   | 12.6 MB |
+| [`us-1000`](us-1000/README.ja.md) | US | 1000 | 6 ヶ月 | テンプレート、英語   | 163 MB  |
+| [`jp-100`](jp-100/README.ja.md)   | JP | 100  | 3 ヶ月 | テンプレート、日本語 | 4.8 MB  |
+| [`jp-1000`](jp-1000/README.ja.md) | JP | 1000 | 6 ヶ月 | テンプレート、日本語 | 254 MB  |
 
 全 4 プリセットは seed 42 で `--format fhir` を使用 (HL7 FHIR R4
 Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。「人口」は
 サンプルされる診療圏の大きさです。出力に入るのは期間内に 1 件でも
 レコードがある人だけなので、患者数はそれより少なくなります (例:
 リリース v0.7.5 より後の開発ツリーのビルドで `us-100` は 100 人中 58 人)。
-サイズは v0.7.5 のリリース成果物の値で、バージョンで変わります。
+サイズは v0.7.5 のビルドの値で、バージョンで変わります。
 プリセットごとの患者数とリソース数は[データシート](../docs/reference/datasheet.ja.md#構成)にあります。
 4 つともテンプレート narrative のみです (LLM が書いた文章は含みません)。
 
@@ -44,79 +44,23 @@ clinosim simulate \
 
 出力は、同じ clinosim バージョンと同じオプションなら、時刻まわりの
 メタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、
-`cif/metadata.json`、narrative の `manifest.json`) を除いてリリースの build と
+`cif/metadata.json`、narrative の `manifest.json`) を除いて別のビルドと
 一致します。これが決定性の契約で、`reproducibility` CI ジョブが全 push で
 確認しています ([再現性](../docs/development/reproducibility.ja.md)参照)。
 
-JP プリセットは JP-CLINS パッケージを使ってビルドされます (リリースのワークフローが先に `clinosim terminology fetch --country jp` を実行します)。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に `clinosim terminology fetch --country jp` でパッケージを一度取得します ([用語体系の取得と更新](../docs/getting-started/terminologies.ja.md))。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版のパッケージなら、同じバイト列になります。
+JP プリセットは JP-CLINS パッケージを使ってビルドされます (`clinosim terminology fetch --country jp` で取得します)。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に `clinosim terminology fetch --country jp` でパッケージを一度取得します ([用語体系の取得と更新](../docs/getting-started/terminologies.ja.md))。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版のパッケージなら、同じバイト列になります。
 
-## Pre-built データセットのダウンロード
+## 作り済みデータセットは配布しません
 
-タグ付きリリースごとに、4 つのプリセットが
-`clinosim-dataset-<name>-v<VERSION>.tar.gz` として
-[GitHub Release](https://github.com/TomoOkuyama/clinosim/releases) ページに添付されます。
+リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持ち clinosim が同梱しないコードと表示名 (SNOMED CT の説明文、MEDIS-DC・支払基金・WHO の名称など) が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。先に用語を取得してからビルドします。
 
 ```bash
-# 最新リリース。タグ (例: v0.7.5) を付けると固定できる
-gh release download --repo TomoOkuyama/clinosim --pattern "clinosim-dataset-jp-100-*.tar.gz"
-tar -xzf clinosim-dataset-jp-100-*.tar.gz            # ./jp-100/ に展開される
+clinosim terminology fetch --country us   # または --country jp
+clinosim dataset build us-100 --output ./us-100-out
 ```
 
-タグを固定してください。プリセットの内容は clinosim のバージョンで変わります
-([リリース番号がデータに意味すること](../docs/getting-started/versioning.ja.md#リリース番号がデータに意味すること)参照)。
-リリース間は `clinosim dataset build` をローカルで使います。
-
-## H100 で生成した大規模サンプルコホート (LLM 仕上げ)
-
-一部のリリース (v0.6.1 以降) には、Sakura H100 (vLLM 上の
-Qwen3.8-27B-FP8) で生成した、より大規模な LLM 仕上げのサンプル
-コホートも添付される。これらは CLI でビルドできるプリセットでは
-*ない* — seed は 42 以外で、
-[`verify/EMPIRICAL_RESULTS.md`](../verify/EMPIRICAL_RESULTS.md) に記載の H100 vLLM のチューニング条件に従う — が、下流利用者が一括ダウンロード
-やリリース間の差分をスクリプト化できるよう、**安定した命名規則**に
-従う:
-
-```
-clinosim-v<VERSION>-<locale>-p<POP>-s<SEED>-<narrative-generator>.tar.gz
-```
-
-各フィールド:
-
-- `<VERSION>`: リリース tag。例 `0.6.3`。
-- `<locale>`: `jp` または `us` (小文字)。
-- `<POP>`: 診療圏人口。例 `p10000`。
-- `<SEED>`: `clinosim simulate` 実行時の `--seed` 値。例 `s3532`。
-- `<narrative-generator>`: `template-narrative` (決定的、LLM なし)
-  または `llm-polished-narrative` (LLM 生成の bundle narrative)。
-
-内部構成は両 variant で同一:
-
-```
-cif/
-  hospital.json
-  metadata.json            (clinosim_version はリリース tag に固定)
-  structural/
-    patients/*.json
-  narratives/
-    current_version.txt    ("llm-polished" または "template" を指す)
-    template/              (決定的 template narrative。常に存在)
-    llm-polished/          (llm-polished-narrative アーカイブのみ)
-fhir_r4/
-  *.ndjson                 (全 FHIR R4 リソース)
-  _generator_metadata.json (clinosim_version + cif_metadata の入れ子ミラー)
-summary/
-  cohort-summary.json      (患者数、疾患別患者数、年齢帯、encounter と在院日数の集計)
-catalog/
-  codes-used.ndjson        (データセットの FHIR リソースが使う全コード)
-```
-
-両 metadata ファイルは `clinosim_version` をリリース tag に固定する。
-`_generator_metadata.json` には、コホート生成時の git commit と直近の
-PR 履歴も記録される。
-
-最近の例: `clinosim-v0.6.3-jp-p10000-s3532-llm-polished-narrative.tar.gz`
-と `clinosim-v0.6.3-us-p10000-s3532-llm-polished-narrative.tar.gz`
-(`v0.6.3` リリースページ参照)。
+プリセットの内容は clinosim のバージョンで変わります
+([リリース番号がデータに意味すること](../docs/getting-started/versioning.ja.md#リリース番号がデータに意味すること)参照)。ビルドに使ったバージョンを記録してください。
 
 ## 倫理と免責
 

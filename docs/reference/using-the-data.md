@@ -42,7 +42,7 @@ Split by **patient**, never by row, resource or encounter. One patient has one C
 
 clinosim guarantees that the **same clinosim version with the same options gives the same data** (the same seed, population, country, start and end dates and knobs), on any machine. The contract and its checks are in [Reproducibility](../development/reproducibility.md) and the [determinism and RNG specification](../design-guides/determinism-and-rng-spec.md).
 
-- A different version may give different data for the same options: a MINOR release can change the CIF, and a fix can move any patient's records. Pin the version in your experiment record. The released tarballs carry it in `cif/metadata.json` (`clinosim_version`) and `fhir_r4/_generator_metadata.json` (`clinosim_version` and the git commit).
+- A different version may give different data for the same options: a MINOR release can change the CIF, and a fix can move any patient's records. Pin the version in your experiment record. Every build carries it in `cif/metadata.json` (`clinosim_version`) and `fhir_r4/_generator_metadata.json` (`clinosim_version` and the git commit).
 - Changing the population changes the patients: a patient of `--population 100` is not a patient of `--population 101`. Do not assume that a larger run contains a smaller one.
 - Give the window explicitly. `clinosim simulate` defaults `--end` to **yesterday** and `--start` to one year before that, so a command without `--start` and `--end` gives different data tomorrow. The presets fix both dates in `datasets/<name>/spec.yaml`.
 - Wall-clock metadata is expected to differ between runs: `fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json` and the narrative `manifest.json`.
@@ -148,7 +148,7 @@ In an export of such a version the FHIR `_generator_metadata.json` still reads `
 
 ## CIF schema version and release compatibility
 
-`cif/metadata.json` carries `cif_schema_version` (an integer, `1` in the current tree), which changes only when a reader written for the previous shape would misread a file. The v0.7.5 release tarballs do not carry the key; read an absent key as unknown. The record fields are listed in [Output formats](output-formats.md#cif-record-fields).
+`cif/metadata.json` carries `cif_schema_version` (an integer, `1` in the current tree), which changes only when a reader written for the previous shape would misread a file. Builds of v0.7.5 do not carry the key; read an absent key as unknown. The record fields are listed in [Output formats](output-formats.md#cif-record-fields).
 
 What a release number means for the data is set out in [Versioning and releases](../getting-started/versioning.md#what-a-release-means-for-your-data).
 

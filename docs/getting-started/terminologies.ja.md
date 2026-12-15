@@ -125,4 +125,4 @@ clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2
 
 ## リリース済みデータセットのビルドに使った版
 
-データセットプリセット (`us-100`、`us-1000`、`jp-100`、`jp-1000`) は、リリースのワークフローが、そのリリースの manifest が名指しする版でビルドします。執筆時点の版は[データシート](../reference/datasheet.ja.md#用語体系の版)に一覧があり、導入したバージョンについては `clinosim terminology status` が表示します。JP の検査コーディングの中身は [JP-CLINS](../jp-clins.ja.md) を参照してください。
+データセットプリセット (`us-100`、`us-1000`、`jp-100`、`jp-1000`) は、導入したバージョンの manifest が名指しする版でビルドされます。執筆時点の版は[データシート](../reference/datasheet.ja.md#用語体系の版)に一覧があり、導入したバージョンについては `clinosim terminology status` が表示します。JP の検査コーディングの中身は [JP-CLINS](../jp-clins.ja.md) を参照してください。
