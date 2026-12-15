@@ -43,6 +43,10 @@ on:
   schedule:
     - cron: "17 18 * * *"
 
+# Read-only key of the private CI terminology mirror (see .github/actions/fetch-terminology).
+env:
+  CLINOSIM_CI_MIRROR_KEY: ${{ secrets.CI_TERMINOLOGY_DEPLOY_KEY }}
+
 jobs:
   us-validate:
     if: >

@@ -51,7 +51,7 @@ Content is read from the terminology cache (`$CLINOSIM_TERMINOLOGY_DIR`, else th
 
 ## 6. CI
 
-Jobs fetch through `.github/actions/fetch-terminology`, which caches the terminology directory (the acknowledgement file included) keyed on the manifest hash. A fetch-required source that needs an acknowledgement is passed to the action as `accept-license`. A job that generates for a country fetches that country's required sources first.
+Jobs fetch through `.github/actions/fetch-terminology`, which caches the terminology directory (the acknowledgement file included) keyed on the manifest hash. A fetch-required source that needs an acknowledgement is passed to the action as `accept-license`. A job that generates for a country fetches that country's required sources first. When the cache does not hold every package, the action first copies the missing packages from the maintainer's private CI mirror (a private repository read with a read-only deploy key from the `CI_TERMINOLOGY_DEPLOY_KEY` secret, exposed to the action as `CLINOSIM_CI_MIRROR_KEY`). The mirror holds unmodified fetch-cache copies; fetch verifies them against the pinned SHA256 like any cached copy. It is not a distribution channel: a source is added to it only after its terms are checked to allow the maintainer to keep a copy for this internal use. Without the key (forks), the step is skipped and fetch downloads from upstream.
 
 ## 7. Tests that need fetched content
 
