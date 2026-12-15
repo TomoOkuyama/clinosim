@@ -38,17 +38,17 @@ smoking_status:
   loinc: "72166-2"
   category: "social-history"
   values:
-    never:   {snomed: "266919005"}  # Never smoked tobacco
-    former:  {snomed: "8517006"}    # Ex-smoker
+    never:   {snomed: "266919005"}
+    former:  {snomed: "8517006"}
     current: {snomed: "449868002"}  # Current every day smoker
 
 alcohol_use:
   loinc: "11331-6"
   category: "social-history"
   values:
-    none:   {snomed: "105542008"}   # Current non-drinker of alcohol
-    social: {snomed: "28127009"}    # Social drinker
-    heavy:  {snomed: "86933000"}    # Heavy drinker
+    none:   {snomed: "105542008"}
+    social: {snomed: "28127009"}
+    heavy:  {snomed: "86933000"}
 
 # Youngest age at which each adult social-history item may be written (see the age-gate note in the header).
 age_gates:

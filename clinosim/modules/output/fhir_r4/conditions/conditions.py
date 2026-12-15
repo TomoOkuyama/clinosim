@@ -781,7 +781,7 @@ def _chronic_conditions(ctx: _ConditionContext, chronic_list: list, seen_codes: 
     return conditions
 
 
-# SNOMED CT 271903000 "History of pregnancy" (tx.fhir.org $lookup, 2026-11-06).
+# SNOMED CT 271903000 (checked 2026-11-06).
 _HISTORY_OF_PREGNANCY_SNOMED = "271903000"
 
 

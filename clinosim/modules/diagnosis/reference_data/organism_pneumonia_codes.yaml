@@ -50,8 +50,8 @@ specimens:
   - blood
 
 organisms:
-  "9861002": J13    # Streptococcus pneumoniae
-  "44470000": J14   # Haemophilus influenzae
-  "56415008": J15.0 # Klebsiella pneumoniae
-  "52499004": J15.1 # Pseudomonas aeruginosa
-  "112283007": J15.5  # Escherichia coli
+  "9861002": J13
+  "44470000": J14
+  "56415008": J15.0
+  "52499004": J15.1
+  "112283007": J15.5

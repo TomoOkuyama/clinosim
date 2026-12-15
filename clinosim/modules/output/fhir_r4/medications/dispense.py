@@ -78,9 +78,9 @@ _TZ_TAIL = re.compile(r"(Z|[+-]\d{2}:\d{2})$")
 
 # SNOMED CT codes of the US Core medication adherence value set (VSAC
 # 2.16.840.1.113762.1.4.1240.8, expanded on tx.fhir.org): the three the PDC rule chooses between.
-_ADHERENCE_GOOD = "182884001"  # Drug compliance good
-_ADHERENCE_POOR = "400978007"  # Drug compliance poor
-_ADHERENCE_NONE = "715036001"  # Does not take medication
+_ADHERENCE_GOOD = "182884001"
+_ADHERENCE_POOR = "400978007"
+_ADHERENCE_NONE = "715036001"
 _SNOMED = "snomed-ct"
 # SNOMED CT "Patient (person)": the source of the adherence statement is the patient.
 _INFORMATION_SOURCE_PATIENT = "116154003"

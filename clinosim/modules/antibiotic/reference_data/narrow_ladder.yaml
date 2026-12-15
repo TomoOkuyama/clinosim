@@ -40,11 +40,11 @@ narrow_ladder:
   clabsi:
     "3092008": [cefazolin, vancomycin]                                              # S. aureus
     "60875001": [cefazolin, vancomycin]                                             # S. epidermidis (CoNS)
-    "112283007": [ceftriaxone, ciprofloxacin, cefepime, piperacillin_tazobactam, meropenem]  # E. coli
+    "112283007": [ceftriaxone, ciprofloxacin, cefepime, piperacillin_tazobactam, meropenem]
     "56415008":  [ceftriaxone, ciprofloxacin, cefepime, piperacillin_tazobactam, meropenem]  # K. pneumoniae
     "52499004":  [cefepime, piperacillin_tazobactam, ciprofloxacin, meropenem]      # P. aeruginosa
   cauti:
-    "112283007": [trimethoprim_sulfamethoxazole, ciprofloxacin, ceftriaxone, cefepime, meropenem]  # E. coli
+    "112283007": [trimethoprim_sulfamethoxazole, ciprofloxacin, ceftriaxone, cefepime, meropenem]
     "56415008":  [ciprofloxacin, ceftriaxone, cefepime, meropenem]                  # K. pneumoniae (TMP-SMX absent from CAUTI Kp antibiogram)
     "52499004":  [cefepime, piperacillin_tazobactam, ciprofloxacin, meropenem]      # P. aeruginosa
     "73457008":  [ceftriaxone, ciprofloxacin, cefepime, meropenem]                  # P. mirabilis
@@ -52,7 +52,7 @@ narrow_ladder:
     "3092008":   [cefazolin, vancomycin]                                            # S. aureus
     "52499004":  [cefepime, piperacillin_tazobactam, ciprofloxacin, meropenem]      # P. aeruginosa
     "56415008":  [ceftriaxone, ciprofloxacin, cefepime, piperacillin_tazobactam, meropenem]  # K. pneumoniae
-    "112283007": [ceftriaxone, cefepime, piperacillin_tazobactam, meropenem]        # E. coli (ciprofloxacin absent from VAP Ec antibiogram)
+    "112283007": [ceftriaxone, cefepime, piperacillin_tazobactam, meropenem]
     "14385002":  [cefepime, ciprofloxacin, piperacillin_tazobactam, meropenem]      # E. cloacae (AmpC — skip ceftriaxone)
     "91288006":  [ciprofloxacin, cefepime, piperacillin_tazobactam, meropenem]      # A. baumannii (MDR-prone)
     "113697002": [trimethoprim_sulfamethoxazole]                                    # S. maltophilia (intrinsic R to β-lactams)

@@ -18,6 +18,7 @@ def test_lookup_miss_is_empty(system: str, code: str) -> None:
     assert display(system, code, "ja") is None
 
 
+@pytest.mark.needs_snomed
 def test_lookup_hit_equals_display() -> None:
     assert lookup("snomed-ct", "387713003", "ja") == display("snomed-ct", "387713003", "ja")
 

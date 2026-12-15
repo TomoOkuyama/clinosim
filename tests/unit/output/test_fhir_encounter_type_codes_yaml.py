@@ -12,6 +12,7 @@ from clinosim.modules.output.fhir_r4.encounters.encounter import _build_encounte
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "enc_type,code,en",
     [
@@ -28,6 +29,7 @@ def test_encounter_type_display_us(enc_type, code, en):
     assert coding["display"] == en == lookup("snomed-ct", code, "en")
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "enc_type,code,ja",
     [

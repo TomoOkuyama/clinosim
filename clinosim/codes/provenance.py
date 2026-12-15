@@ -164,8 +164,9 @@ def registry_displays(file: str) -> dict[str, dict[str, str]]:
         return {}
     out: dict[str, dict[str, str]] = {}
     for code, entry in table.items():
-        if isinstance(entry, dict):
-            out[str(code)] = {k: v for k, v in entry.items() if isinstance(v, str)}
+        texts = {k: v for k, v in entry.items() if isinstance(v, str)} if isinstance(entry, dict) else {}
+        if texts:  # an identifier-only entry (SNOMED CT) has no text to claim an origin for
+            out[str(code)] = texts
     return out
 
 

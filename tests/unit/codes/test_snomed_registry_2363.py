@@ -35,6 +35,7 @@ def _codes() -> dict[str, set[str]]:
     return out
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("source", ["phrase", "device", "hai", "followup"])
 def test_every_code_is_registered_with_english(source: str) -> None:
     assert not sorted(c for c in _codes()[source] if not snomed_display(c, "en"))
@@ -61,6 +62,7 @@ def test_snomed_for_phrase(text: str, code: str | None) -> None:
     assert snomed_for_phrase(text) == code
 
 
+@pytest.mark.needs_snomed
 def test_cauti_uses_the_catheter_associated_concept() -> None:
     assert _load("modules/hai/reference_data/hai_codes.yaml")["hai_codes"]["cauti"]["snomed"] == "700372006"
     assert snomed_display("700372006", "en") == "Catheter-associated urinary tract infection"

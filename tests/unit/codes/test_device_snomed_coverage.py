@@ -9,6 +9,7 @@ from clinosim.codes import lookup
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "code,expected_en",
     [
@@ -22,6 +23,7 @@ def test_device_snomed_codes_resolve_en(code, expected_en):
     assert display == expected_en
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "code,expected_ja",
     [

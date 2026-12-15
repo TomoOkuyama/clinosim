@@ -39,6 +39,7 @@ pytestmark = pytest.mark.unit
 # ----------------------------------------------------------------------------
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "code,expected_en,expected_ja",
     [
@@ -107,6 +108,7 @@ def test_newborn_fhir_emit_module_no_longer_exports_wrong_dict() -> None:
 # ----------------------------------------------------------------------------
 
 
+@pytest.mark.needs_snomed
 def test_cchd_pulse_ox_emit_right_hand_uses_right_upper_arm_snomed() -> None:
     """The emit path produces a FHIR Observation with
     ``bodySite.coding.code = 368209003`` (not the pre-fix 368208006)

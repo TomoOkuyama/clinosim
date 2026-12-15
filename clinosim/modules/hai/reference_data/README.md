@@ -8,7 +8,7 @@ These files describe the hospital-acquired infections (HAI) the simulator can cr
 |---|---|
 | `metadata` | File kind, name and source. `source: clinosim` means a modelling choice of this simulator unless the header names a published source. |
 | `clabsi`, `cauti`, `vap` | The three infection types: central-line bloodstream infection, urinary-catheter infection and ventilator-associated pneumonia. They are the keys of every file here and must be spelt in lower case. |
-| SNOMED CT code (a string such as `"3092008"`) | Identifies an organism (3092008 is *Staphylococcus aureus*). An organism used in one file must exist in the others (checked at load). |
+| SNOMED CT code (a string such as `"3092008"`) | Identifies an organism (for example 3092008). An organism used in one file must exist in the others (checked at load). |
 | `[S, I, R]` | Share of isolates susceptible, intermediate and resistant to an antibiotic; adds up to 1. |
 
 ## Files

@@ -31,6 +31,7 @@ def _device_component(device: str, country: str) -> dict:
     return o2["component"][-1]
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(("country", "text"), [("JP", "鼻カニューラ"), ("US", "nasal cannula")])
 def test_a_nasal_cannula_reading_emits_the_snomed_device(country: str, text: str) -> None:
     comp = _device_component("nasal_cannula", country)
@@ -53,6 +54,7 @@ def test_no_device_value_is_a_key(device: str, country: str) -> None:
     assert "_" not in concept["text"]
 
 
+@pytest.mark.needs_snomed
 def test_every_device_key_has_an_english_and_japanese_label() -> None:
     devices = snomed_map("oxygen_device")
     assert set(_GENERATED) <= set(devices)
@@ -66,6 +68,7 @@ def test_every_device_key_has_a_clinical_label() -> None:
         assert oxygen_device_label(key, "en") and oxygen_device_label(key, "ja"), key
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("device", "en", "ja"),
     [

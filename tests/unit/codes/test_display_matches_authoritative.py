@@ -74,13 +74,6 @@ _SYSTEMS_UNDER_CROSS_CHECK: tuple[dict, ...] = (
         "compare_lang": "en",
     },
     {
-        "system_key": "snomed-ct",
-        # Issue #3127: SNOMED CT International (tx.fhir.org $lookup) — the
-        # FSN and synonyms are the accepted displays.
-        "snapshot_file": "snomed_ct_tx.json",
-        "compare_lang": "en",
-    },
-    {
         "system_key": "icd-10",
         "snapshot_file": "icd10_who_tx.json",
         # WHO ICD-10 CodeSystem carries only English preferred terms; the

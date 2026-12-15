@@ -1,1246 +1,352 @@
-# What it is: SNOMED CT codes and names used for procedures, body sites, findings and visit types.
-# Affects: The SNOMED CT code and name on procedures, body sites, encounter types and other coded fields, in English
-#   and Japanese.
-# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
-#   clinosim/codes/snomed.py
-# How to edit: Text edit only. Every code must exist in SNOMED CT International: check its meaning with tx.fhir.org
-#   `$lookup` before adding it. English displays follow the SNOMED CT preferred term served there.
+# What it is: The list of SNOMED CT concept identifiers (numbers only) that clinosim can write into a record. It holds no
+#   name or description of any concept: clinosim does not ship SNOMED CT text.
+# Affects: Which SNOMED CT codes count as known, and which concepts `clinosim terminology fetch snomed-ct` looks up in
+#   the user's own SNOMED CT release or licensed terminology server. The names that appear next to these codes in US
+#   output come from that fetched content, never from this file.
+# Read by: clinosim/codes/loader.py (the code-registry loader, which adds the fetched display texts), clinosim/codes/snomed.py
+#   and clinosim/codes/snomed_content.py (the fetch). A test checks that every identifier used by a clinosim mapping table
+#   is listed here.
+# How to edit: Text edit only. Add one line per identifier, in numeric order, as `'<digits>': {}`. Never add a name,
+#   a translation or any other text of a SNOMED CT description here or anywhere else in the repository.
 # Units: n/a (no numeric values).
-# Source: SNOMED CT International edition (http://snomed.info/sct), displays checked on tx.fhir.org. See
-#   THIRD_PARTY_TERMINOLOGIES.md for the terms of use.
-# Terms: SNOMED CT = an international clinical vocabulary. $lookup = the terminology-server call that returns the
-#   official name of a code. More: docs/reference/glossary.md.
+# Source: SNOMED CT concept identifiers (http://snomed.info/sct), published by SNOMED International. Identifiers only.
+#   See THIRD_PARTY_TERMINOLOGIES.md for the licence terms.
+# Terms: SNOMED CT = an international clinical vocabulary that needs a licence from SNOMED International or its national
+#   release centre. Concept identifier = the number that names one concept. More: docs/reference/glossary.md.
 
 metadata:
   kind: code-system
   name: SNOMED CT
   uri: http://snomed.info/sct
-  version: '2025-02-01'  # edition of codes/authoritative/snomed_ct_tx.json (International Edition) (Issue #4027)
-  description: |
-    SNOMED Clinical Terms — subset used by clinosim for FHIR Procedure
-    category, performer functions, outcomes, complications, and body sites.
-    Authoritative source: SNOMED International (https://www.snomed.org/).
+  version: ''
+  description: Identifiers only; the display texts are read from the fetched content of the user's own SNOMED CT licence.
 codes:
-  # === Procedure category ===
-  '387713003':
-    en: Surgical procedure
-    ja: 手術
-  # feedback FB-F8: 103693007 は inactive、386053000 に更新。旧 entry は残置。
-  '386053000':
-    en: Evaluation procedure
-    ja: 評価的処置
-  '103693007':
-    en: Diagnostic procedure
-    ja: 診断的処置
-  '277132007':
-    en: Therapeutic procedure
-    ja: 治療的処置
-  # === Severity qualifiers (Condition.severity; Issue #2259) ===
-  # Verified via tx.fhir.org $lookup.
-  '24484000':
-    en: Severe
-    ja: 重度
-  '6736007':
-    en: Moderate severity
-    ja: 中等度
-  '255604002':
-    en: Mild
-    ja: 軽度
-  # === ServiceRequest category (PR1 lab orders, Tier 1 #2 imaging orders) ===
-  # Verified via SNOMED International browser (https://browser.ihtsdotools.org/).
-  '108252007':
-    en: Laboratory procedure
-    ja: 臨床検査
-  '363679005':
-    en: Imaging
-    ja: 画像診断
-
-  # === Performer function (role) ===
-  # Issue #3157: occupations verified on tx.fhir.org $lookup (International
-  # Edition 2025-02-01). Replaced 158967008 (Consultant physician),
-  # 158972004 (House officer) and 224549009 (unknown to the edition); the
-  # assistant-surgeon entry (158965000 = Medical practitioner) is dropped,
-  # the edition has no assistant-surgeon occupation.
-  '304292004':
-    en: Surgeon
-    ja: 執刀医
-  '88189002':
-    en: Anesthesiologist    # FSN: Anesthesiologist (occupation)
-    ja: 麻酔科医
-  '415506007':
-    en: Scrub nurse         # FSN: Scrub nurse (occupation)
-    ja: 器械出し看護師
-  '413854007':
-    en: Circulating nurse   # FSN: Circulating nurse (occupation)
-    ja: 外回り看護師
-
-  # === Procedure outcome ===
-  # DiagnosticReport.conclusionCode qualifiers (Issue #2290; tx.fhir.org $lookup).
-  '17621005':
-    en: Normal
-    ja: 正常
-  '263654008':
-    en: Abnormal
-    ja: 異常
-  '385669000':
-    en: Successful
-    ja: 成功
-  '385670004':
-    en: Partially successful
-    ja: 部分的成功
-  '385671000':
-    en: Unsuccessful
-    ja: 不成功
-
-  # === Complications ===
-  '131148009':
-    en: Bleeding
-    ja: 出血
-  '45007003':
-    en: Hypotension
-    ja: 低血圧
-  '67782005':
-    en: Acute respiratory distress syndrome
-    ja: 急性呼吸窮迫症候群
-  '125666000':
-    en: Burn
-    ja: 熱傷
-  # Issue #3127: 87317003 is "Respiratory arrest"; the surgical site
-  # infection concept is 433202001 (tx.fhir.org $lookup 2026-11-10).
-  '433202001':
-    en: Surgical site infection
-    ja: 手術部位感染
-
-  # === Body sites (procedure-specific) ===
-  '71341001':
-    en: Bone structure of femur
-    ja: 大腿骨
-  '29836001':
-    en: Hip region structure
-    ja: 股関節部
-  # Issue #2044 knee radiograph body site; verified via tx.fhir.org $lookup 2026-10-27.
-  '72696002':
-    en: Knee region structure
-    ja: 膝関節部
-  # Issue #2043 elective knee arthroplasty; verified via tx.fhir.org $lookup 2026-10-27.
-  '49076000':
-    en: Knee joint structure
-    ja: 膝関節
-  '609588000':
-    en: Total knee replacement
-    ja: 人工膝関節全置換術
-  '39607008':
-    en: Lung structure
-    ja: 肺
-  # Added under post-#1880 review (hardcoded-audit Finding 9 — ICD-10
-  # body-site crosswalk needs this SNOMED code for J45 Asthma mapping).
-  '955009':
-    en: Bronchial structure
-    ja: 気管支
-  # Issue #3680: body structure of the wound of a minor laceration (the
-  # Procedure bodySite); each concept checked via tx.fhir.org $lookup 2026-11-24.
-  '41695006':
-    en: Scalp structure
-    ja: 頭皮
-  '52795006':
-    en: Forehead structure
-    ja: 前額部
-  '60819002':
-    en: Cheek structure
-    ja: 頬部
-  '48477009':
-    en: Lip structure
-    ja: 口唇
-  '14975008':
-    en: Forearm structure
-    ja: 前腕
-  '7569003':
-    en: Finger structure
-    ja: 指
-  '30021000':
-    en: Lower leg structure
-    ja: 下腿
-  '304582006':                       # Issue #3127: was 80581009 ("Upper abdomen structure")
-    en: Structure of upper urinary tract
-    ja: 上部尿路
-  '89837001':
-    en: Urinary bladder structure
-    ja: 膀胱
-  '113257007':
-    en: Structure of cardiovascular system
-    ja: 循環器系
-  # Issue #1036: SNOMED body-site codes emitted from
-  # clinosim/modules/procedure/engine.py (ProcedureMeta bodySite) that
-  # lacked a snomed-ct.yaml entry, so the sibling-copy walker's English
-  # fallback returned nothing → JP output emitted the coding without
-  # display. Displays below match tx.fhir.org $lookup FSNs shortened to
-  # PT / clinical short form.
-  '80891009':
-    en: Heart structure
-    ja: 心臓
-  '41801008':
-    en: Coronary artery structure
-    ja: 冠動脈
-  # Issue #3127: codes checked with tx.fhir.org $lookup (2026-11-10).
-  # 26107004 ("Structure of musculoskeletal system") and 118375008 ("Cardiac
-  # septum prosthesis") named the wrong concepts; 30315005 is the small
-  # intestine and 14742008 the large intestine.
-  '30315005':
-    en: Structure of small intestine
-    ja: 小腸
-  '14742008':
-    en: Structure of large intestine
-    ja: 大腸
-  '91381003':
-    en: Pleural cavity structure
-    ja: 胸膜腔
-  '818983003':
-    en: Abdomen
-    ja: 腹部
-  '74262004':
-    en: Oral cavity structure
-    ja: 口腔
-  '12738006':
-    en: Brain structure
-    ja: 脳
-  '21483005':
-    en: Structure of central nervous system
-    ja: 中枢神経系
-  # Issue #3127: 58602004 is "Flank structure" and 32713005 "Cecum
-  # structure"; a peripheral line goes into a peripheral vein (IV line) or
-  # the radial artery (arterial line).
-  '421466002':
-    en: Structure of peripheral vein
-    ja: 末梢静脈
-  '45631007':
-    en: Structure of radial artery
-    ja: 橈骨動脈
-  '38266002':
-    en: Entire body as a whole
-    ja: 全身
-  '127856007':                       # Issue #3127: was 87642003 ("Dislocation")
-    en: Skin and/or subcutaneous tissue structure
-    ja: 皮膚・皮下組織
-
-  # === Microbiology: organisms (AD-55) ===  # TODO: verify codes vs SNOMED CT
-  '9861002':
-    en: Streptococcus pneumoniae
-    ja: 肺炎球菌
-  '44470000':
-    en: Haemophilus influenzae
-    ja: インフルエンザ菌
-  '3092008':
-    en: Staphylococcus aureus
-    ja: 黄色ブドウ球菌
-  '80166006':
-    en: Streptococcus pyogenes
-    ja: 化膿レンサ球菌
-  '112283007':
-    en: Escherichia coli
-    ja: 大腸菌
-  '56415008':
-    en: Klebsiella pneumoniae
-    ja: 肺炎桿菌
-  '52499004':
-    en: Pseudomonas aeruginosa
-    ja: 緑膿菌
-  '73457008':
-    en: Proteus mirabilis
-    ja: プロテウス・ミラビリス
-  '78065002':
-    en: Enterococcus faecalis
-    ja: 腸球菌（フェカリス）
-  # === Microbiology: specimen types ===
-  '119297000':
-    en: Blood specimen
-    ja: 血液検体
-  '122552005':
-    en: Arterial blood specimen
-    ja: 動脈血検体
-  '122575003':
-    en: Urine specimen
-    ja: 尿検体
-  '119334006':
-    en: Sputum specimen
-    ja: 喀痰検体
-  '257261003':
-    en: Swab
-    ja: スワブ検体
-  # === Surgical specimens sent to pathology (Issue #3284) ===
-  # Verified active on tx.fhir.org $lookup (International Edition 2025-02-01).
-  '421615004':
-    en: Specimen from appendix obtained by appendectomy
-    ja: 虫垂切除標本
-  '309205005':
-    en: Cholecystectomy specimen
-    ja: 胆嚢摘出標本
-  '309488006':
-    en: Partial colectomy specimen
-    ja: 結腸部分切除標本
-
-  # === Resuscitation / code status (AD-55 Base) ===
-  # Verified active against SNOMED CT International via HL7 FHIR terminology
-  # server (tx.fhir.org $lookup), 2026-06-22. Displays match each concept's FSN
-  # (semantic tag dropped).
-  '304251008':
-    en: Resuscitation status        # FSN: Resuscitation status (observable entity)
-    ja: 蘇生ステータス
-  '304252001':
-    en: For resuscitation           # FSN: For resuscitation (finding)
-    ja: 蘇生処置を行う
-  '304253006':
-    en: Not for resuscitation       # FSN: Not for resuscitation (finding)
-    ja: 蘇生処置を行わない（DNAR）
-  '103735009':
-    en: Palliative care             # FSN: Palliative care (regime/therapy)
-    ja: 緩和ケア
-
-  # === Smoking status (US Core Smoking Status value set) ===
-  '266919005':
-    en: Never smoked tobacco
-    ja: 喫煙歴なし
-  '8517006':
-    en: Ex-smoker
-    ja: 元喫煙者
-  '449868002':
-    en: Smokes tobacco daily
-    ja: 現在毎日喫煙
-  # === Alcohol use ===
-  # Verified active against SNOMED CT International via tx.fhir.org $lookup,
-  # 2026-06-22. NOTE: the former "social" code 160573003 was found INACTIVE and
-  # is the observable "Alcohol intake (observable entity)" — not a drinking
-  # pattern. Replaced with the active finding 28127009 Social drinker.
-  '105542008':
-    en: Current non-drinker of alcohol   # FSN: Current non-drinker of alcohol (finding)
-    ja: 非飲酒者
-  '28127009':
-    en: Social drinker                   # FSN: Social drinker (finding)
-    ja: 機会飲酒者
-  '86933000':
-    en: Heavy drinker                    # FSN: Heavy drinker (finding)
-    ja: 多量飲酒者
-  # === ICU devices (AD-55 Module: device, PR-A) ===
-  # All three verified via tx.fhir.org $expand text-search against
-  # SNOMED CT International edition, 2026-06-24. The spec's tentative
-  # 467021000 (indwelling urinary catheter) was not present in the
-  # International edition — replaced with the verified 23973005.
-  # The spec's "Mechanical ventilator" display was returned as the
-  # SNOMED preferred term "Ventilator" — using authoritative display.
-  '52124006':
-    en: Central venous catheter
-    ja: 中心静脈カテーテル
-  '23973005':
-    en: Indwelling urinary catheter
-    ja: 膀胱留置カテーテル
-  '706172005':
-    en: Ventilator
-    ja: 人工呼吸器
-  # Issue #3837: the CPAP unit of a patient on CPAP therapy (tx.fhir.org $lookup 2026-11-26).
-  '702172008':
-    en: Home CPAP unit
-    ja: 在宅用CPAP装置
-  # Issue #4832: implantable devices left in the patient by an operation (tx.fhir.org
-  # $lookup 2026-12-12, edition 20260701), the Device.type of a US Core implantable device.
-  '705637003':
-    en: Drug-eluting coronary artery stent
-    ja: 薬剤溶出性冠動脈ステント
-  '118378005':
-    en: Pacemaker pulse generator
-    ja: ペースメーカー本体
-  '360129009':
-    en: Cardiac pacemaker lead
-    ja: 心臓ペースメーカーリード
-  '313062001':
-    en: Total knee joint prosthesis
-    ja: 人工膝関節（全置換型）
-  '469999008':
-    en: Bipolar femoral head prosthesis
-    ja: バイポーラ人工骨頭
-  '470237009':
-    en: Hip internal fixation system
-    ja: 股関節内固定システム
-  '257302005':
-    en: Rigid intramedullary nail
-    ja: 硬性髄内釘
-  '68183006':
-    en: Bone screw
-    ja: 骨スクリュー
-  '271003':
-    en: Bone plate
-    ja: 骨プレート
-  '705856006':
-    en: Internal spinal fixation system
-    ja: 脊椎内固定システム
-  # === HAI conditions (AD-55 Module: hai, PR-B) ===
-  # All verified via tx.fhir.org $lookup / $expand against SNOMED CT
-  # International edition. Spec's CLABSI tentative 433142000 and
-  # CAUTI tentative 425500004 were not present in International;
-  # CLABSI replaced with 736442006 (Catheter related bloodstream
-  # infection, verified via $expand). CAUTI is 700372006 (Catheter-
-  # associated urinary tract infection, tx.fhir.org $lookup 2026-11-01,
-  # active; Issue #2363) — previously the generic 68566005.
-  '736442006':
-    en: Catheter related bloodstream infection
-    ja: 中心静脈カテーテル関連血流感染症
-  '700372006':
-    en: Catheter-associated urinary tract infection
-    ja: カテーテル関連尿路感染症
-  '68566005':
-    en: Urinary tract infectious disease
-    ja: 尿路感染症
-  '429271009':
-    en: Ventilator associated pneumonia
-    ja: 人工呼吸器関連肺炎
-  # === HAI organisms (CDC NHSN top organisms, PR-B) ===
-  # All 11 verified via tx.fhir.org $expand text-search.
-  # S. aureus / E. coli / K. pneumoniae / P. aeruginosa / P. mirabilis /
-  # E. faecalis already registered above (PR3 microbiology section);
-  # not duplicated here. The 4 new HAI-specific organisms:
-  '60875001':
-    en: Staphylococcus epidermidis
-    ja: 表皮ブドウ球菌
-  '53326005':
-    en: Candida albicans
-    ja: カンジダ・アルビカンス
-  '14385002':
-    en: Enterobacter cloacae
-    ja: エンテロバクター・クロアカ
-  '91288006':
-    en: Acinetobacter baumannii
-    ja: アシネトバクター・バウマニ
-  '113697002':
-    en: Stenotrophomonas maltophilia
-    ja: ステノトロフォモナス・マルトフィリア
-  # === Body sites for Imaging (Tier 1 #2 PR1) ===
-  # Verified via SNOMED International browser (https://browser.ihtsdotools.org/).
-  '51185008':
-    en: Thoracic structure
-    ja: 胸部
-  # Issue #3113: imaged body sites (tx.fhir.org $lookup 2026-11-10, active).
-  '12921003':
-    en: Pelvic structure
-    ja: 骨盤
-  '22943007':
-    en: Trunk structure
-    ja: 体幹
-  '81502006':
-    en: Hypopharyngeal structure
-    ja: 下咽頭
-  # Issue #2870: imaged body site of a mammogram (tx.fhir.org $lookup 2026-11-08).
-  '76752008':
-    en: Breast structure
-    ja: 乳房
-  '69536005':
-    en: Head structure
-    ja: 頭部
-  # === Culture specimens (PR-B) ===
-  # Blood / Urine / Sputum specimens already registered above (PR3
-  # microbiology section); not duplicated here.
-
-  # === Allergen substances (Tier 1 #3 α-min-1 PR1, allergy module) ===
-  # Verified via SNOMED International browser
-  # (https://browser.ihtsdotools.org/), 2026-07-01.
-  # fix: the code-display pairs that used to live here (387207008
-  # "Penicillin", 372687004 "Aspirin", 303408005 "Sulfonamide") were misassigned:
-  # per SNOMED CT International 2026-06-01 the concepts are Ibuprofen,
-  # Amoxicillin, and (absent) respectively. Replaced by the correct substance
-  # codes below. The obsolete entries are kept as legacy so any residual CIF
-  # references round-trip, but the new codes are the ones the emitter uses.
-  '387207008':
-    en: Ibuprofen           # actual concept per SNOMED 2026-06-01 (legacy)
-    ja: イブプロフェン
-  '372687004':
-    en: Amoxicillin         # actual concept per SNOMED 2026-06-01 (legacy)
-    ja: アモキシシリン
-  '303408005':
-    en: Sulfonamide-legacy  # not present in SNOMED CT International 2026-06-01
-    ja: サルファ剤 (legacy)
-  # SNOMED 373270004 (Substance with penicillin structure) was marked
-  # INACTIVE in SNOMED CT International Edition (verified 2026-10-22 via
-  # tx.fhir.org $lookup — `inactive: true`). Active replacement is
-  # 764146007 ("Penicillin"). See Issue #1768.
-  '764146007':
-    en: Penicillin
-    ja: ペニシリン
-  '387458008':
-    en: Aspirin             # FSN: Aspirin (substance)
-    ja: アスピリン
-  # Issue #3128: allergen substances verified on tx.fhir.org (International
-  # Edition 2025-02-01, codes/authoritative/snomed_allergy_tx.json). Replaced
-  # 115556009 / 735038006 / 260219005 (unknown to the edition), 735029006
-  # (Shellfish, not Wheat) and 256262001 (European white birch pollen).
-  '387406002':
-    en: Sulfonamide         # FSN: Sulfonamide (substance)
-    ja: サルファ剤
-  '303300008':
-    en: Egg protein         # FSN: Egg protein (substance)
-    ja: 卵タンパク
-  '412071004':
-    en: Wheat               # FSN: Wheat (substance)
-    ja: 小麦
-  # feedback FB-F8: 227037002 と 256349002 は inactive concept。
-  # 旧 code は legacy CIF migration 用に entry を残す(将来削除可)。
-  '227037002':
-    en: Egg                # FSN: Egg (substance) — display: Eggs
-    ja: 卵
-  '256349002':
-    en: Wheat              # FSN: Wheat (substance)
-    ja: 小麦
-  '782576004':
-    en: Tree pollen        # FSN: Tree pollen (substance)
-    ja: 樹木花粉
-  '260147004':
-    en: House dust mite    # FSN: House dust mite (organism)
-    ja: ハウスダスト・ダニ
-  # === No Known Allergy (Issue #942 NKA positive-assertion) ===
-  # FHIR pattern: AllergyIntolerance is emitted with this SNOMED code as the
-  # positive assertion that the patient has been asked about allergies and
-  # reports none. Verified against SNOMED International browser
-  # (https://browser.ihtsdotools.org/) and tx.fhir.org $lookup, 2026-08-30.
-  # Aligns with Argonaut / US-Core / JP-CORE NKA guidance.
-  '716186003':
-    en: No known allergy   # FSN: No known allergy (situation)
-    ja: アレルギー歴なし
-
-  # Issue #2788: past birth without a recorded complication. tx.fhir.org $lookup, 2026-11-06.
-  '271903000':
-    en: History of pregnancy
-    ja: 妊娠歴
-
-  # CareTeam.category is emitted as text only (care_team.py). Issue #3157:
-  # the SNOMED codes once registered for it (424535000, 735320007,
-  # 407484005) are unknown to the International Edition and were removed.
-
-  # === Allergic reaction manifestations (Tier 1 #3 α-min-1 PR1) ===
-  # Verified via SNOMED International browser, 2026-07-01.
-  # fix: the previous mappings for "Rash" (247472004) and
-  # "Allergic rhinitis" (21719001) were misassigned per SNOMED CT
-  # International 2026-06-01 (actual concepts: Weal and Pollinosis).
-  # Correct concepts registered below; legacy entries updated.
-  '247472004':
-    en: Weal               # actual concept (legacy — was used as "Rash")
-    ja: 蕁麻疹
-  '21719001':
-    en: Pollinosis         # actual concept (legacy — was used as "Allergic rhinitis")
-    ja: 花粉症
-  '271807003':
-    en: Eruption of skin   # substitute for the "Rash" manifestation
-    ja: 発疹
-  '61582004':
-    en: Allergic rhinitis  # FSN: Allergic rhinitis (disorder)
-    ja: アレルギー性鼻炎
-  '39579001':
-    en: Anaphylaxis        # FSN: Anaphylaxis (disorder)
-    ja: アナフィラキシー
-  '21522001':
-    en: Abdominal pain     # FSN: Abdominal pain (finding)
-    ja: 腹痛
-
-  # === Encounter type (display-dict migration, matches
-  # previously-hardcoded _ENCOUNTER_TYPE_SNOMED / _ENCOUNTER_TYPE_SNOMED_JA
-  # display text verbatim — codes already in production use, not newly
-  # sourced) ===
-  '32485007':
-    en: Hospital admission
-    ja: 入院
-  '4525004':
-    en: Emergency department patient visit
-    ja: 救急外来受診
-  '270427003':
-    en: Patient-initiated encounter
-    ja: 外来受診
-  '183452005':
-    en: Emergency hospital admission
-    ja: 救急入院
-  #  AMB Encounter.type diversification. Codes
-  # emitted by clinosim/modules/output/fhir_r4/encounters/encounter.py. Cycle 1 fix note
-  # claimed to add these, but they were never committed (silent regression
-  # discovered as in cycle 2,). Verified via SNOMED CT $lookup.
-  # Issue #1766: canonical SNOMED CT preferred term is "Encounter for
-  # check up" (no hyphen) — verified 2026-10-22 via tx.fhir.org $lookup.
-  # The hyphenated form "Encounter for check-up" is a legacy variant
-  # not registered against the Encounter.type binding, so the validator
-  # rejected it as a Wrong Display Name on 16/20 Encounter samples.
-  '185349003':
-    en: Encounter for check up
-    ja: 定期健診外来受診
-  '11429006':
-    en: Consultation
-    ja: 初診
-  #  DiagnosticReport.category for radiology
-  # imaging reports emitted by _fhir_diagnostic_report / imaging chain.
-  '394914008':
-    en: Radiology
-    ja: 放射線科
-  #  COPD severity SNOMED (GOLD 1/2/3),
-  # verified via tx.fhir.org $lookup. GOLD 4 (very severe) not registered
-  # until authoritative code is identified.
-  '313296004':
-    en: Mild chronic obstructive pulmonary disease
-    ja: 軽症 慢性閉塞性肺疾患
-  '313297008':
-    en: Moderate chronic obstructive pulmonary disease
-    ja: 中等症 慢性閉塞性肺疾患
-  '313299006':
-    en: Severe chronic obstructive pulmonary disease
-    ja: 重症 慢性閉塞性肺疾患
-  # === Condition.stage.summary — chronic-condition staging (verified via
-  # tx.fhir.org $lookup,). Only staging systems with unambiguous
-  # SNOMED CT concepts are coded; GOLD / asthma-severity / hypertension-stage /
-  # CCS remain text-only until an authoritative code is verified. ===
-  # CKD (KDIGO G-stage) — N18
-  '431855005':
-    en: Chronic kidney disease stage 1
-    ja: 慢性腎臓病ステージ1
-  '431856006':
-    en: Chronic kidney disease stage 2
-    ja: 慢性腎臓病ステージ2
-  '700378005':
-    en: Chronic kidney disease stage 3A
-    ja: 慢性腎臓病ステージ3a
-  '700379002':
-    en: Chronic kidney disease stage 3B
-    ja: 慢性腎臓病ステージ3b
-  '431857002':
-    en: Chronic kidney disease stage 4
-    ja: 慢性腎臓病ステージ4
-  '433146000':
-    en: Chronic kidney disease stage 5
-    ja: 慢性腎臓病ステージ5
-  # NYHA functional classification — I50 (heart failure)
-  '420300004':
-    en: New York Heart Association Classification - Class I
-    ja: NYHA心機能分類 クラスI
-  '421704003':
-    en: New York Heart Association Classification - Class II
-    ja: NYHA心機能分類 クラスII
-  '420913000':
-    en: New York Heart Association Classification - Class III
-    ja: NYHA心機能分類 クラスIII
-  '422293003':
-    en: New York Heart Association Classification - Class IV
-    ja: NYHA心機能分類 クラスIV
-  # === Chain 4, 2026-07-11): staging SNOMED codes newly verified via
-  # tx.fhir.org $lookup. Covers GOLD 4 / hypertension stage 1-2 / asthma
-  # severity 4-tier (mild intermittent → severe persistent) / CCS angina
-  # class I-IV. Previously text-only. ===
-  # GOLD 4 (very severe COPD) — clinical practice equates GOLD 4 with
-  # "end-stage COPD" (both denote FEV1<30% predicted or FEV1<50% with
-  # chronic respiratory failure). SNOMED CT does not carry a distinct
-  # "Very severe COPD" concept, so we map to 135836000 "End stage COPD"
-  # which SNOMED-CT lists as a descendant of 13645005 (COPD).
-  '135836000':
-    en: End stage chronic obstructive airways disease
-    ja: 末期 慢性閉塞性肺疾患
-  # Hypertension stage — I10
-  '827069000':
-    en: Hypertension stage 1
-    ja: 高血圧ステージ1
-  '827068008':
-    en: Hypertension stage 2
-    ja: 高血圧ステージ2
-  # Asthma severity 4-tier — J45
-  '427679007':
-    en: Mild intermittent asthma
-    ja: 軽症間欠型喘息
-  '426979002':
-    en: Mild persistent asthma
-    ja: 軽症持続型喘息
-  '427295004':
-    en: Moderate persistent asthma
-    ja: 中等症持続型喘息
-  '426656000':
-    en: Severe persistent asthma
-    ja: 重症持続型喘息
-  # CCS angina class I-IV — I25 (ischemic heart disease)
-  '61490001':
-    en: Angina, class I
-    ja: 狭心症 クラスI
-  '41334000':
-    en: Angina, class II
-    ja: 狭心症 クラスII
-  '85284003':
-    en: Angina, class III
-    ja: 狭心症 クラスIII
-  '89323001':
-    en: Angina, class IV
-    ja: 狭心症 クラスIV
-  # ===  PractitionerRole specialty SNOMED codes.
-  # WHO SNOMED CT concepts, JP display added for JP output localization.
-  '419192003':
-    en: Internal medicine
-    ja: 内科
-  '394579002':
-    en: Cardiology
-    ja: 循環器内科
-  '418112009':
-    en: Pulmonary medicine
-    ja: 呼吸器内科
-  '394584008':
-    en: Gastroenterology
-    ja: 消化器内科
-  '394589003':
-    en: Nephrology
-    ja: 腎臓内科
-  # Issue #3157: tx.fhir.org $lookup, International Edition 2025-02-01
-  # (isa 394658006 Clinical specialty). Replaced 394583003 (unknown to the
-  # edition), 722414000 (Vascular medicine) and 405623001 (Assigned
-  # practitioner).
-  '394583002':
-    en: Endocrinology
-    ja: 内分泌内科
-  '1255736009':
-    en: Clinical pathology  # FSN: Clinical pathology (qualifier value)
-    ja: 検査科
-  '1258957008':
-    en: Hospital pharmacy specialization  # FSN: ... (qualifier value)
-    ja: 薬剤科
-  # === continuation: body site SNOMED codes for imaging
-  # expansion. Well-established SNOMED CT International concepts, verified
-  # via standard SNOMED CT browsers. Used in body_sites.yaml.
-  # Note: 818983003 Abdomen and 29836001 Hip region already registered
-  # above; new entries below are additions only. ===
-  '64033007':
-    en: Kidney
-    ja: 腎臓
-  '61685007':
-    en: Lower extremity
-    ja: 下肢
-  '39937001':
-    en: Skin structure
-    ja: 皮膚
-  '85562004':
-    en: Hand
-    ja: 手
-  '421060004':
-    en: Vertebral column
-    ja: 脊椎
-  '8205005':
-    en: Wrist region structure
-    ja: 手関節部
-  # Device (facility-shared infusion pump, fix 2 — verified via
-  # tx.fhir.org $expand 2026-07-14)
-  '433296005':
-    en: Infusion pump for intravenous fluids
-    ja: 輸液ポンプ
-
-  # Oxygen therapy — Procedure and delivery-device codes used by the
-  # `procedures/oxygen_therapy.py` builder. Codes verified as widely-used
-  # SNOMED CT concepts recognised by JP Core / US Core downstream
-  # consumers (tx.fhir.org $lookup 2026-08-14).
-  '57485005':
-    en: Oxygen therapy (procedure)
-    ja: 酸素療法
-  # Oxygen delivery devices (Issue #3023): the `oxygen_device` concepts of
-  # snomed-maps.yaml, named on the vital-sign Observation, the oxygen-therapy
-  # Procedure and in narratives. Displays verified on tx.fhir.org $lookup
-  # (SNOMED CT International 20250201, all active, 2026-11-09); ventilator
-  # 706172005 is registered with the device codes above.
-  '336623009':
-    en: Oxygen nasal cannula
-    ja: 鼻カニューラ
-  '336602003':
-    en: Oxygen mask
-    ja: 酸素マスク
-  '465433006':
-    en: Venturi oxygen face mask
-    ja: ベンチュリーマスク
-  '427591007':
-    en: Nonrebreather oxygen mask
-    ja: リザーバー付き酸素マスク
-  '426854004':
-    en: High flow oxygen nasal cannula
-    ja: ハイフローネーザルカニューラ
-  '706226000':
-    en: Continuous positive airway pressure/Bilevel positive airway pressure mask
-    ja: NPPVマスク
-  # Issue #3705: the procedure of a non-invasive ventilation order (tx.fhir.org $lookup 2026-11-24).
-  '428311008':
-    en: Non-invasive ventilation
-    ja: 非侵襲的陽圧換気
-
-  # Level of consciousness on the AVPU scale (Issue #4825), the values of the
-  # vital-sign Observation 80288-4. Displays are the preferred terms served by
-  # tx.fhir.org $lookup (SNOMED CT International 20260701, all active,
-  # 2026-12-12). They replace 248236005 (is "Mentally vague", not "Responds to
-  # voice") and 248237001 (is "Response to stimulus", not "Responds to pain").
-  '248234008':
-    en: Mentally alert
-    ja: 意識清明
-  '300202002':
-    en: Responds to voice
-    ja: 呼びかけに反応
-  '450847001':
-    en: Responds to pain
-    ja: 痛み刺激に反応
-  '422768004':
-    en: Unresponsive
-    ja: 無反応
-
-  # Blood group findings (ABO + RhD) — used by blood-type Observation
-  # emit path (LOINC 883-9 for ABO, 10331-7 for Rh). Codes and English
-  # displays are the SNOMED CT International preferred terms (Issue #2622,
-  # checked with tx.fhir.org CodeSystem/$lookup).
-  '112144000':
-    en: Blood group A
-    ja: A型
-  '112149005':
-    en: Blood group B
-    ja: B型
-  '58460004':
-    en: Blood group O
-    ja: O型
-  '165743006':
-    en: Blood group AB
-    ja: AB型
-  '165747007':
-    en: RhD positive
-    ja: RhD陽性
-  '165746003':
-    en: RhD negative
-    ja: RhD陰性
-
-  # CCHD pulse-oximetry screening body sites (#1815 fix). Right upper
-  # arm = pre-ductal; foot = post-ductal (either foot per AAP/AHA 2011
-  # CCHD screening algorithm — the laterality-neutral SNOMED concept
-  # 56459004 matches the clinical convention). Verified against
-  # tx.fhir.org $lookup (SNOMED CT International Edition).
-  '368209003':
-    en: Right upper arm structure
-    ja: 右上腕
-  '56459004':
-    en: Foot structure
-    ja: 足部
-  # === Route of administration (Issue #2258) ===
-  # English = SNOMED International preferred term (tx.fhir.org $lookup);
-  # Japanese = the route labels of codes/data/fhir-ja-labels.yaml.
-  '26643006':
-    en: Oral route
-    ja: 経口
-  '47625008':
-    en: Intravenous route
-    ja: 静注
-  '34206005':
-    en: Subcutaneous route
-    ja: 皮下注
-  '78421000':
-    en: Intramuscular route
-    ja: 筋注
-  '37839007':
-    en: Sublingual route
-    ja: 舌下
-  '37161004':
-    en: Rectal route
-    ja: 直腸
-  '447694001':
-    en: Respiratory tract route
-    ja: 吸入
-  '6064005':
-    en: Topical route
-    ja: 外用
-  '54485002':
-    en: Ophthalmic route
-    ja: 点眼
-  '718329006':
-    en: Infiltration route
-    ja: 局所浸潤
-  '12130007':
-    en: Intra-articular route
-    ja: 関節内注
-  # === Immunization site / specimen condition (Issue #2258) ===
-  '368208006':
-    en: Left upper arm structure
-    ja: 左上腕
-  # Issue #3005: infant IM site and the BCG route (tx.fhir.org $lookup 2026-11-09).
-  '61396006':
-    en: Structure of left thigh
-    ja: 左大腿
-  '428191002':
-    en: Percutaneous route
-    ja: 経皮
-  # Issue #2660: negative culture result (tx.fhir.org $lookup 2026-11-05).
-  '264868006':
-    en: No growth
-    ja: 発育なし
-  # Issue #2644: NEWS2 total (tx.fhir.org $lookup 2026-11-05).
-  '1287358002':
-    en: National Early Warning Score
-    ja: 早期警告スコア（NEWS）
-  # Issue #2627: bedside procedures (tx.fhir.org $lookup 2026-11-05).
-  '365958005':
-    en: Packing of anterior nasal cavity
-    ja: 前鼻腔パッキング
-  '50015006':
-    en: Closure by staple
-    ja: ステープルによる閉鎖
-  '79321009':
-    en: Application of splint
-    ja: シーネ固定
-  '439535000':
-    en: Application of short arm splint
-    ja: 前腕シーネ固定
-  '438409006':
-    en: Application of short arm cast
-    ja: 前腕ギプス固定
-  '135871000':
-    en: Silver nitrate cautery
-    ja: 硝酸銀焼灼
-  '233520008':
-    en: Insertion of peripheral venous cannula into peripheral vein
-    ja: 末梢静脈カテーテル留置
-  # Issue #2654: body site of a CT abdomen and pelvis (tx.fhir.org $lookup 2026-11-05).
-  '818982008':
-    en: Abdominopelvic cross-sectional segment
-    ja: 腹部・骨盤
-  # Issue #3549: target vessel / access site of a PCI and insertion vein of a
-  # central line (tx.fhir.org $lookup 2026-11-22).
-  '59438005':
-    en: Structure of left anterior descending artery
-    ja: 左前下行枝
-  '13647002':
-    en: Right coronary artery structure
-    ja: 右冠動脈
-  '57396003':
-    en: Structure of circumflex coronary artery
-    ja: 左回旋枝
-  '3227004':
-    en: Structure of left main coronary artery
-    ja: 左主幹部
-  '7657000':
-    en: Structure of femoral artery
-    ja: 大腿動脈
-  '12123001':
-    en: Internal jugular vein structure
-    ja: 内頸静脈
-  '9454009':
-    en: Structure of subclavian vein
-    ja: 鎖骨下静脈
-  '83419000':
-    en: Femoral vein structure
-    ja: 大腿静脈
-  # Issue #2657: spine regions and laterality (tx.fhir.org 2026-11-06).
-  '122494005':
-    en: Structure of cervical vertebral column
-    ja: 頸椎
-  '122496007':
-    en: Lumbar spine structure
-    ja: 腰椎
-  '7771000':
-    en: Left
-    ja: 左
-  '24028007':
-    en: Right
-    ja: 右
-  # Issue #2655: body sites of ankle / shoulder radiographs, carotid ultrasound
-  # and MRCP (tx.fhir.org $expand 2026-11-06).
-  '70258002':
-    en: Ankle joint structure
-    ja: 足関節
-  '16982005':
-    en: Shoulder region structure
-    ja: 肩関節部
-  '69105007':
-    en: Carotid artery structure
-    ja: 頸動脈
-  '34707002':
-    en: Biliary tract structure
-    ja: 胆道
-  '260385009':
-    en: Negative
-    ja: 陰性
-  '10828004':
-    en: Positive
-    ja: 陽性
-  # === Care team roles (Issue #2258; were narrative_labels care_team_role_display) ===
-  '309343006':
-    en: Physician
-    ja: 医師
-  '224535009':
-    en: Registered nurse
-    ja: 看護師
-  # Issue #4835: US Core Care Team Member Function value set member for a nurse.
-  '106292003':
-    en: Professional nurse
-    ja: 看護師
-  '46255001':
-    en: Pharmacist
-    ja: 薬剤師
-  '36682004':
-    en: Physiotherapist
-    ja: 理学療法士
-  '80546007':
-    en: Occupational therapist
-    ja: 作業療法士
-  '159026005':
-    en: Speech and language therapist
-    ja: 言語聴覚士
-  # Rehabilitation session procedures (Issue #3319; tx.fhir.org $lookup 2026-11-18).
-  '91251008':
-    en: Physical therapy procedure
-    ja: 理学療法
-  '84478008':
-    en: Occupational therapy
-    ja: 作業療法
-  '311555007':
-    en: Speech and language therapy regime
-    ja: 言語聴覚療法
-  '159033005':
-    en: Dietitian
-    ja: 管理栄養士
-  '106328005':
-    en: Social worker
-    ja: 医療ソーシャルワーカー
-  '159282002':
-    en: Laboratory technician
-    ja: 臨床検査技師
-  '442867008':
-    en: Respiratory therapist
-    ja: 呼吸療法士
-  # === Department specialties (department_display.yaml specialty_snomed;
-  # Issue #2625). en: SNOMED CT preferred term, tx.fhir.org $lookup
-  # 2026-11-05; ja: the department's 標榜診療科名. ===
-  '394591006':
-    en: Neurology
-    ja: 神経内科
-  '394609007':
-    en: General surgery
-    ja: 外科
-  '394801008':
-    en: Trauma & orthopedics
-    ja: 整形外科
-  '394610002':
-    en: Neurosurgery
-    ja: 脳神経外科
-  '773568002':
-    en: Emergency medicine
-    ja: 救急科
-  '394577000':
-    en: Anesthetics
-    ja: 麻酔科
-  '394814009':
-    en: General practice (specialty)
-    ja: 総合診療科
-  '394585009':
-    en: Obstetrics and gynecology
-    ja: 産婦人科
-  '394537008':
-    en: Pediatric specialty
-    ja: 小児科
-  '394594003':
-    en: Ophthalmology
-    ja: 眼科
-  '394587001':
-    en: Psychiatry
-    ja: 精神科
-  '394602003':
-    en: Rehabilitation specialty
-    ja: リハビリテーション科
-  '1256115008':
-    en: Clinical nutrition
-    ja: 栄養管理科
-  '394593009':
-    en: Medical oncology
-    ja: 腫瘍内科
-  # 309360001 replaces 309362007, which is not a SNOMED CT concept.
-  '309360001':
-    en: Rehabilitation physician
-    ja: リハビリテーション科医
-  # === Order-derived procedures (procedure-phrase-to-snomed.yaml) and chronic
-  # follow-up procedures. en: SNOMED preferred term, tx.fhir.org $lookup
-  # 2026-11-01, all active (Issue #2363). ===
-  '233581009':
-    en: Hemofiltration
-    ja: 血液濾過
-  '302497006':
-    en: Hemodialysis
-    ja: 血液透析
-  '233573008':
-    en: Extracorporeal membrane oxygenation
-    ja: 体外式膜型人工肺 (ECMO)
-  '47545007':
-    en: Continuous positive airway pressure ventilation treatment
-    ja: CPAP 療法
-  '60554003':
-    en: Polysomnography
-    ja: ポリソムノグラフィー
-  '71651007':
-    en: Mammography
-    ja: 乳房 X 線撮影（マンモグラフィー）
-  '73761001':
-    en: Colonoscopy
-    ja: 大腸内視鏡検査
-  '169069000':
-    en: CT of chest
-    ja: 胸部 CT
-  '76009000':
-    en: Esophagogastroduodenoscopy
-    ja: 上部消化管内視鏡検査
-  '45036003':
-    en: Ultrasonography of abdomen
-    ja: 腹部超音波検査
-  '225358003':
-    en: Wound care
-    ja: 創傷ケア
-  '225113003':
-    en: Timed urine collection
-    ja: 時間尿採取
-  '225390008':
-    en: Triage
-    ja: トリアージ
-  '127784009':
-    en: Inhaled bronchodilator therapy
-    ja: 気管支拡張薬吸入療法
-  '1366004':
-    en: Inhalation therapy procedure
-    ja: 吸入療法
-  '391906003':
-    en: Closure of skin by suture
-    ja: 皮膚縫合
-  '746011009':
-    en: Closure of skin wound
-    ja: 皮膚創閉鎖
-  '86052008':
-    en: Closed reduction of fracture
-    ja: 骨折非観血的整復術
-  '52037006':
-    en: Application of sling
-    ja: 三角巾固定
-  '49689007':
-    en: Application of cervical collar
-    ja: 頸椎カラー装着
-  '9263008':
-    en: Application of elastic bandage
-    ja: 弾性包帯装着
-  '3895009':
-    en: Application of dressing
-    ja: 創傷被覆材貼付
-  '229585002':
-    en: Cold pack treatment
-    ja: 冷罨法
-  '182661005':
-    en: Local cooling therapy
-    ja: 局所冷却療法
-  '266694003':
-    en: Heat therapy
-    ja: 温熱療法
-  '72641008':
-    en: Sedation
-    ja: 鎮静
-  '429289005':
-    en: Intermittent pneumatic compression therapy
-    ja: 間欠的空気圧迫法
-  '410024004':
-    en: Insertion of catheter into urinary bladder
-    ja: 膀胱カテーテル留置
-  # === Newborn screening (Issue #2379; tx.fhir.org $lookup 2026-11-01, active).
-  # Replace 232717001 / 405058008, which are not SNOMED concepts. ===
-  '413083006':
-    en: Automated auditory brainstem response test
-    ja: 自動聴性脳幹反応検査 (AABR)
-  '428447008':
-    en: Newborn blood spot screening
-    ja: 新生児マススクリーニング (ろ紙血)
-  '122554006':
-    en: Capillary blood specimen
-    ja: 毛細管血検体
-  # === Procedures formerly listed as protocol drugs (Issue #2424; en verified
-  # on tx.fhir.org $lookup 2026-11-02, ja is a clinosim translation) ===
-  '1258985005':
-    en: Invasive mechanical ventilation
-    ja: 侵襲的人工呼吸管理
-  '116863004':
-    en: Transfusion of red blood cells
-    ja: 赤血球輸血
-  '401226007':
-    en: Vertebroplasty
-    ja: 椎体形成術
-  '431995006':
-    en: Kyphoplasty of fracture of spine using fluoroscopic guidance
-    ja: 透視下バルーン椎体形成術
-  '233428003':
-    en: Thrombolysis of vein
-    ja: 静脈血栓溶解療法
-  # === FamilyMemberHistory "no known condition" (Issue #3356) ===
-  # Situation concept stating that the relative has no relevant family
-  # history; emitted as FamilyMemberHistory.condition.code when the history
-  # was taken and nothing notable was found. Verified via tx.fhir.org
-  # $lookup (preferred term "No family history of" is an incomplete
-  # sentence on its own; "No significant family history" is a listed synonym
-  # and matches the narrative family-history section).
-  '160266009':
-    en: No significant family history
-    ja: 特記家族歴なし
-  # === Issue #3598: stage-scale Observation codes (verified via tx.fhir.org $lookup) ===
-  '716138005':
-    en: Hoehn and Yahr Scale score
-    ja: Hoehn-Yahr重症度スコア
-  '273554001':
-    en: Kurtzke multiple sclerosis rating scale
-    ja: Kurtzke多発性硬化症評価尺度 (EDSS)
-  # === Issue #4830: CarePlan.category (the FHIR care-plan-category value set) ===
-  # Verified via tx.fhir.org $lookup 2026-12-12; both are members of
-  # http://hl7.org/fhir/ValueSet/care-plan-category (US Core 9.0.0 preferred binding).
-  '736271009':
-    en: Outpatient care plan
-    ja: 外来診療計画
-  '736372004':
-    en: Discharge care plan
-    ja: 退院計画
-  # === Patient demographic answers: US Core individual sex, gender identity, sexual orientation and
-  # interpreter needed (Issue #4829). Displays as tx.fhir.org $lookup returns them (2026-12-12). ===
-  '248152002':
-    en: Female
-  '248153007':
-    en: Male
-  '446151000124109':
-    en: Identifies as male gender
-  '446141000124107':
-    en: Identifies as female gender
-  '407376001':
-    en: Male-to-female transsexual
-  '407377005':
-    en: Female-to-male transsexual
-  '33791000087105':
-    en: Identifies as nonbinary gender
-  '20430005':
-    en: Heterosexual
-  '38628009':
-    en: Gay
-  '42035005':
-    en: Bisexual
-  '765288000':
-    en: Sexually attracted to neither male nor female sex
-
-  # Advance directive documented? answer set (US Core 9.0.0 us-core-observation-adi-documentation,
-  # value set 2.16.840.1.113762.1.4.1267.16). Verified via tx.fhir.org $lookup 2026-12-12.
-  '373066001':
-    en: 'Yes'
-  '373067005':
-    en: 'No'
-  # === Issue #4833: medication adherence (US Core medication adherence value set; displays
-  # verified via tx.fhir.org $lookup) and the patient as the source of an adherence statement ===
-  '182884001':
-    en: Drug compliance good
-    ja: 服薬状況良好
-  '400978007':
-    en: Drug compliance poor
-    ja: 服薬状況不良
-  '715036001':
-    en: Does not take medication
-    ja: 服薬していない
-  '116154003':
-    en: Patient
-    ja: 患者
-  # === Issue #4831: pregnancy status and pregnancy intention (US Core pregnancy profiles) ===
-  # Read on tx.fhir.org $lookup 2026-12-12; 454381000124105, 454401000124105 and
-  # 454411000124108 are SNOMED CT US Edition concepts (US Core 9.0.0 pregnancy intent examples).
-  '60001007':
-    en: "Not pregnant"
-  '77386006':
-    en: "Pregnancy"
-  '454411000124108':
-    en: "Wants to become pregnant"
-  '454401000124105':
-    en: "No desire to become pregnant"
-  '454381000124105':
-    en: "Not sure of desire to become pregnant"
+  '271003': {}
+  '955009': {}
+  '1366004': {}
+  '3092008': {}
+  '3227004': {}
+  '3895009': {}
+  '4525004': {}
+  '6064005': {}
+  '6736007': {}
+  '7569003': {}
+  '7657000': {}
+  '7771000': {}
+  '8205005': {}
+  '8517006': {}
+  '9263008': {}
+  '9454009': {}
+  '9861002': {}
+  '10828004': {}
+  '11429006': {}
+  '12123001': {}
+  '12130007': {}
+  '12738006': {}
+  '12921003': {}
+  '13647002': {}
+  '14385002': {}
+  '14742008': {}
+  '14975008': {}
+  '16982005': {}
+  '17621005': {}
+  '20430005': {}
+  '21483005': {}
+  '21522001': {}
+  '21719001': {}
+  '22943007': {}
+  '23973005': {}
+  '24028007': {}
+  '24484000': {}
+  '26643006': {}
+  '28127009': {}
+  '29836001': {}
+  '30021000': {}
+  '30315005': {}
+  '32485007': {}
+  '34206005': {}
+  '34707002': {}
+  '36682004': {}
+  '37161004': {}
+  '37839007': {}
+  '38266002': {}
+  '38628009': {}
+  '39579001': {}
+  '39607008': {}
+  '39937001': {}
+  '41334000': {}
+  '41695006': {}
+  '41801008': {}
+  '42035005': {}
+  '44470000': {}
+  '45007003': {}
+  '45036003': {}
+  '45631007': {}
+  '46255001': {}
+  '47545007': {}
+  '47625008': {}
+  '48477009': {}
+  '49076000': {}
+  '49689007': {}
+  '50015006': {}
+  '51185008': {}
+  '52037006': {}
+  '52124006': {}
+  '52499004': {}
+  '52795006': {}
+  '53326005': {}
+  '54485002': {}
+  '56415008': {}
+  '56459004': {}
+  '57396003': {}
+  '57485005': {}
+  '58460004': {}
+  '59438005': {}
+  '60001007': {}
+  '60554003': {}
+  '60819002': {}
+  '60875001': {}
+  '61396006': {}
+  '61490001': {}
+  '61582004': {}
+  '61685007': {}
+  '64033007': {}
+  '67782005': {}
+  '68183006': {}
+  '68566005': {}
+  '69105007': {}
+  '69536005': {}
+  '70258002': {}
+  '71341001': {}
+  '71651007': {}
+  '72641008': {}
+  '72696002': {}
+  '73457008': {}
+  '73761001': {}
+  '74262004': {}
+  '76009000': {}
+  '76752008': {}
+  '77386006': {}
+  '78065002': {}
+  '78421000': {}
+  '79321009': {}
+  '80166006': {}
+  '80546007': {}
+  '80891009': {}
+  '81502006': {}
+  '83419000': {}
+  '84478008': {}
+  '85284003': {}
+  '85562004': {}
+  '86052008': {}
+  '86933000': {}
+  '88189002': {}
+  '89323001': {}
+  '89837001': {}
+  '91251008': {}
+  '91288006': {}
+  '91381003': {}
+  '103693007': {}
+  '103735009': {}
+  '105542008': {}
+  '106292003': {}
+  '106328005': {}
+  '108252007': {}
+  '112144000': {}
+  '112149005': {}
+  '112283007': {}
+  '113257007': {}
+  '113697002': {}
+  '116154003': {}
+  '116863004': {}
+  '118378005': {}
+  '119297000': {}
+  '119334006': {}
+  '122494005': {}
+  '122496007': {}
+  '122552005': {}
+  '122554006': {}
+  '122575003': {}
+  '125666000': {}
+  '127784009': {}
+  '127856007': {}
+  '131148009': {}
+  '135836000': {}
+  '135871000': {}
+  '159026005': {}
+  '159033005': {}
+  '159282002': {}
+  '160266009': {}
+  '165743006': {}
+  '165746003': {}
+  '165747007': {}
+  '169069000': {}
+  '182661005': {}
+  '182884001': {}
+  '183452005': {}
+  '185349003': {}
+  '224535009': {}
+  '225113003': {}
+  '225358003': {}
+  '225390008': {}
+  '227037002': {}
+  '229585002': {}
+  '233428003': {}
+  '233520008': {}
+  '233573008': {}
+  '233581009': {}
+  '247472004': {}
+  '248152002': {}
+  '248153007': {}
+  '248234008': {}
+  '255604002': {}
+  '256349002': {}
+  '257261003': {}
+  '257302005': {}
+  '260147004': {}
+  '260385009': {}
+  '263654008': {}
+  '264868006': {}
+  '266694003': {}
+  '266919005': {}
+  '270427003': {}
+  '271807003': {}
+  '271903000': {}
+  '273554001': {}
+  '277132007': {}
+  '300202002': {}
+  '302497006': {}
+  '303300008': {}
+  '303408005': {}
+  '304251008': {}
+  '304252001': {}
+  '304253006': {}
+  '304292004': {}
+  '304582006': {}
+  '309205005': {}
+  '309343006': {}
+  '309360001': {}
+  '309488006': {}
+  '311555007': {}
+  '313062001': {}
+  '313296004': {}
+  '313297008': {}
+  '313299006': {}
+  '336602003': {}
+  '336623009': {}
+  '360129009': {}
+  '363679005': {}
+  '365958005': {}
+  '368208006': {}
+  '368209003': {}
+  '372687004': {}
+  '373066001': {}
+  '373067005': {}
+  '385669000': {}
+  '385670004': {}
+  '385671000': {}
+  '386053000': {}
+  '387207008': {}
+  '387406002': {}
+  '387458008': {}
+  '387713003': {}
+  '391906003': {}
+  '394537008': {}
+  '394577000': {}
+  '394579002': {}
+  '394583002': {}
+  '394584008': {}
+  '394585009': {}
+  '394587001': {}
+  '394589003': {}
+  '394591006': {}
+  '394593009': {}
+  '394594003': {}
+  '394602003': {}
+  '394609007': {}
+  '394610002': {}
+  '394801008': {}
+  '394814009': {}
+  '394914008': {}
+  '400978007': {}
+  '401226007': {}
+  '407376001': {}
+  '407377005': {}
+  '410024004': {}
+  '412071004': {}
+  '413083006': {}
+  '413854007': {}
+  '415506007': {}
+  '418112009': {}
+  '419192003': {}
+  '420300004': {}
+  '420913000': {}
+  '421060004': {}
+  '421466002': {}
+  '421615004': {}
+  '421704003': {}
+  '422293003': {}
+  '422768004': {}
+  '426656000': {}
+  '426854004': {}
+  '426979002': {}
+  '427295004': {}
+  '427591007': {}
+  '427679007': {}
+  '428191002': {}
+  '428311008': {}
+  '428447008': {}
+  '429271009': {}
+  '429289005': {}
+  '431855005': {}
+  '431856006': {}
+  '431857002': {}
+  '431995006': {}
+  '433146000': {}
+  '433202001': {}
+  '433296005': {}
+  '438409006': {}
+  '439535000': {}
+  '442867008': {}
+  '447694001': {}
+  '449868002': {}
+  '450847001': {}
+  '465433006': {}
+  '469999008': {}
+  '470237009': {}
+  '609588000': {}
+  '700372006': {}
+  '700378005': {}
+  '700379002': {}
+  '702172008': {}
+  '705637003': {}
+  '705856006': {}
+  '706172005': {}
+  '706226000': {}
+  '715036001': {}
+  '716138005': {}
+  '716186003': {}
+  '718329006': {}
+  '736271009': {}
+  '736372004': {}
+  '736442006': {}
+  '746011009': {}
+  '764146007': {}
+  '765288000': {}
+  '773568002': {}
+  '782576004': {}
+  '818982008': {}
+  '818983003': {}
+  '827068008': {}
+  '827069000': {}
+  '1255736009': {}
+  '1256115008': {}
+  '1258957008': {}
+  '1258985005': {}
+  '1287358002': {}
+  '33791000087105': {}
+  '446141000124107': {}
+  '446151000124109': {}
+  '454381000124105': {}
+  '454401000124105': {}
+  '454411000124108': {}

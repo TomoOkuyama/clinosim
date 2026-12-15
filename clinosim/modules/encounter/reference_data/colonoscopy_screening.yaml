@@ -19,7 +19,7 @@
 #   examination of the large bowel with a flexible camera. Z12.11 = ICD-10-CM screening for colon
 #   cancer. Polyp = a small growth on the bowel wall. Adenoma = a polyp that can become cancer. Moderate
 #   sedation = drugs that make the patient drowsy but responsive. CPT 45378 = the US procedure code of
-#   diagnostic colonoscopy. SNOMED 73761001 = the SNOMED CT concept Colonoscopy. annual_uptake = chance
+#   diagnostic colonoscopy. SNOMED 73761001 = the SNOMED CT concept of the examination. annual_uptake = chance
 #   the person attends in a year the examination is due. Triage level = urgency class 1 (most urgent) to
 #   5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
@@ -58,8 +58,7 @@ treatment:
   - {name: "Fentanyl", drug_id: fentanyl, dose: "50 mcg", route: "IV", probability: 0.95}
 
 # Performed at every scheduled visit (Issue #2870). CPT 45378 (diagnostic
-# colonoscopy); SNOMED 73761001 Colonoscopy (tx.fhir.org $lookup
-# 2026-11-08). No JP 診療行為 code until one is registered in k-codes.yaml
+# colonoscopy); SNOMED 73761001 (checked 2026-11-08). No JP 診療行為 code until one is registered in k-codes.yaml
 # against the 支払基金 master; JP output codes it with CPT + SNOMED.
 procedures:
   - code: "45378"

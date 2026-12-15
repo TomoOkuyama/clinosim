@@ -18,6 +18,7 @@ _SUS = [
 ]
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("lang", ["en", "ja"])
 def test_every_tested_antibiotic_is_in_the_conclusion(lang: str) -> None:
     mb = {

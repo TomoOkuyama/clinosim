@@ -101,11 +101,21 @@ def _run(monkeypatch: pytest.MonkeyPatch, *argv: str) -> None:
 
 
 def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
-    """The JAMI packages and JLAC10 are fetch-required for Japan only (issue 4927); no source needs a licence
-    acknowledgement."""
+    """The JAMI packages and JLAC10 are fetch-required for Japan (issue 4927) and need no licence acknowledgement;
+    SNOMED CT is fetch-required for the US only (issue 4926) and needs one."""
     required = [s for s in load_sources().sources if s.distribution == "fetch-required"]
-    assert sorted(s.id for s in required) == ["jlac10", "jp-clins", "jp-core", "jp-echeckup", "jpfhir-terminology"]
-    assert all(s.required_for == ["jp"] and not s.licence_acknowledgement_required for s in required)
+    assert sorted(s.id for s in required) == [
+        "jlac10",
+        "jp-clins",
+        "jp-core",
+        "jp-echeckup",
+        "jpfhir-terminology",
+        "snomed-ct",
+    ]
+    jp = [s for s in required if s.id != "snomed-ct"]
+    assert all(s.required_for == ["jp"] and not s.licence_acknowledgement_required for s in jp)
+    snomed = next(s for s in required if s.id == "snomed-ct")
+    assert snomed.required_for == ["us"] and snomed.licence_acknowledgement_required
 
 
 def test_manifest_rules_for_fetch_required() -> None:
@@ -270,4 +280,6 @@ def test_no_fetch_required_source_feeds_a_bundled_file() -> None:
     for s in load_sources().sources:
         if s.distribution == "fetch-required":
             assert not s.registry and not s.snapshots, s.id
-            assert not list((root / "data").glob(f"{s.id}*")) and not list((root / "authoritative").glob(f"{s.id}*"))
+            # snomed-ct.yaml is the list of concept identifiers (no text), listed as a clinosim-owned file
+            data_files = [p for p in (root / "data").glob(f"{s.id}*") if s.id != "snomed-ct"]
+            assert not data_files and not list((root / "authoritative").glob(f"{s.id}*"))

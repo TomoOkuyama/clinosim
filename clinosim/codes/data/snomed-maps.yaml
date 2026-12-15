@@ -63,13 +63,13 @@ antibody_screen:
 
 # Newborn CCHD pulse-oximetry screening site → body-site concept (#1815).
 cchd_site:
-  right_hand: '368209003'  # Right upper arm structure
-  foot: '56459004'         # Foot structure (laterality-neutral)
+  right_hand: '368209003'
+  foot: '56459004'
 
 # Internal encounter type → Encounter.type concept.
 encounter_type:
   inpatient: '32485007'
-  emergency: '4525004'  # Emergency department patient visit (Issue #2878; 50849002 is an admission)
+  emergency: '4525004'  # Issue #2878
   outpatient: '270427003'
   icu: '183452005'
 
@@ -79,15 +79,15 @@ encounter_type:
 # `oxygen_delivery_device` values (vitals_pipeline writes nasal_cannula,
 # simple_mask, non-rebreather) and their spellings in other inputs.
 oxygen_device:
-  nasal_cannula: '336623009'      # Oxygen nasal cannula
-  simple_mask: '336602003'        # Oxygen mask
+  nasal_cannula: '336623009'
+  simple_mask: '336602003'
   oxygen_mask: '336602003'
-  venturi: '465433006'            # Venturi oxygen face mask
+  venturi: '465433006'
   venturi_mask: '465433006'
-  non-rebreather: '427591007'     # Nonrebreather oxygen mask
+  non-rebreather: '427591007'
   non_rebreather: '427591007'
   reservoir_mask: '427591007'
-  HFNC: '426854004'               # High flow oxygen nasal cannula
+  HFNC: '426854004'
   high_flow_nc: '426854004'
   high_flow_nasal_cannula: '426854004'
   BiPAP: '706226000'              # CPAP/BiPAP mask
@@ -96,9 +96,9 @@ oxygen_device:
 # AVPU level of consciousness (CIF `consciousness_level`) → finding concept
 # of the vital-sign Observation 80288-4 (Issue #4825).
 consciousness_level:
-  A: '248234008'   # Mentally alert
-  V: '300202002'   # Responds to voice
-  P: '450847001'   # Responds to pain
+  A: '248234008'
+  V: '300202002'
+  P: '450847001'
   U: '422768004'   # Unresponsive
 
 # Clinical stage label → Condition.stage.summary concept (KDIGO, NYHA, GOLD,
@@ -139,8 +139,7 @@ stage:
   "CCS III": "85284003"
   "CCS IV": "89323001"
 
-# Procedure.category (Issue #2379). 103693007 "Diagnostic procedure" is
-# inactive; its active successor is 386053000 "Evaluation procedure".
+# Procedure.category (Issue #2379). 103693007 is inactive; its active successor is 386053000.
 procedure_category:
   surgical: "387713003"
   evaluation: "386053000"
@@ -150,7 +149,7 @@ procedure_category:
 order_category:
   laboratory: "108252007"
   imaging: "363679005"
-  evaluation: "386053000"   # Issue #2621: ECG orders (Evaluation procedure)
+  evaluation: "386053000"  # Issue #2621
 
 # Specimen.type of the specimens the lab path emits (Issue #2379).
 specimen_type:
@@ -159,9 +158,9 @@ specimen_type:
   urine: "122575003"
   # Surgical specimens a resection sends to pathology (Issue #3284); the
   # procedure catalog names them per procedure type (`specimens`).
-  appendix: "421615004"           # Specimen from appendix obtained by appendectomy
-  gallbladder: "309205005"        # Cholecystectomy specimen
-  colon_segment: "309488006"      # Partial colectomy specimen
+  appendix: "421615004"
+  gallbladder: "309205005"
+  colon_segment: "309488006"
 
 # Newborn screening procedures (Issue #2379).
 newborn_screen:

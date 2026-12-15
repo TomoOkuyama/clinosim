@@ -26,7 +26,7 @@
 #   The placement is the earliest of the encounter's insertion procedures (catalog procedure types) and
 #   catheter orders (matched against the order's display name and code); an ICU device with neither is
 #   placed on the ICU transfer day. The first indication whose `when` holds for the stay is the device's
-#   indication (`always`, or `surgery_in_stay`: a surgical procedure, SNOMED 387713003, in the encounter).
+#   indication (`always`, or `surgery_in_stay`: a procedure of the surgical category, SNOMED 387713003, in the encounter).
 #   The device is removed on the first day on or after the anchor plus days_after_anchor on which the
 #   patient has needed no ICU-level care (the criteria that transfer a patient to the ICU: airway
 #   escalation, shock-level blood flow, a high-flow oxygen need) for stable_consecutive_days days, or on the

@@ -99,6 +99,7 @@ def test_build_companion_specimen_copies_subject():
     assert s["subject"] == {"reference": f"Patient/{resolve_patient_id('pt42')}"}
 
 
+@pytest.mark.needs_snomed
 def test_build_companion_specimen_blood_type_us():
     r = {
         "resourceType": "Observation",
@@ -113,6 +114,7 @@ def test_build_companion_specimen_blood_type_us():
     assert s["type"]["text"] == "Blood specimen"
 
 
+@pytest.mark.needs_snomed
 def test_build_companion_specimen_blood_type_jp_localized():
     r = {
         "resourceType": "Observation",

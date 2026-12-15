@@ -284,7 +284,7 @@ def _set_priority(resource: dict[str, Any], enc: dict, country: str) -> None:
     # CY7-06 (Chain-7): default priority "R" (routine) when unset. Real EHR
     # systems always carry a priority — an empty priority is a data-model
     # completeness gap. 8 IMP encounters in cycle 7 baseline had priority
-    # empty (all `type == 32485007` general hospital admission).
+    # empty (all `type == 32485007`).
     if not priority:
         priority = ActPriority.R.value
     if priority:

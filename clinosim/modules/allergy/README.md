@@ -9,7 +9,7 @@ records with a nested `AllergyReaction`. Downstream FHIR
 15 % overall gate decides whether the patient carries any real
 allergen (matching the ~15.3 % baseline the pre-refactor patient
 activator produced); patients who fail the gate get exactly one
-positive "No known allergy" (NKA, SNOMED `716186003`) record, so the
+positive NKA (SNOMED `716186003`) record, so the
 list is never empty. Allergic patients get a category-weighted
 primary allergen plus, through an age-conditional polyallergy gate,
 up to three secondary allergens.

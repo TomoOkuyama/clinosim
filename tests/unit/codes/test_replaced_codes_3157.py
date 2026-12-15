@@ -61,6 +61,7 @@ def test_display_guard_exception_list_no_longer_names_them() -> None:
     assert not _REMOVED_LOINC & set(allow.get("loinc") or {})
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("snapshot", "system", "known_missing"),
     [
@@ -81,6 +82,7 @@ def test_every_registered_code_is_in_the_authoritative_snapshot(
     assert in_snapshot <= registered
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("dept", "code", "en"),
     [
@@ -94,6 +96,7 @@ def test_department_specialty_codes(dept: str, code: str, en: str) -> None:
     assert display("snomed-ct", code, "en") == en
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("code", "en", "ja"),
     [
@@ -107,6 +110,7 @@ def test_staff_role_codes(code: str, en: str, ja: str) -> None:
     assert display("snomed-ct", code, "ja") == ja
 
 
+@pytest.mark.needs_snomed
 def test_anesthesiologist_performer_function() -> None:
     proc = {
         "procedure_id": "PROC-1",

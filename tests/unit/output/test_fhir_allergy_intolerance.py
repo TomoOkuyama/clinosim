@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date
 from types import SimpleNamespace
 
+import pytest
+
 from clinosim.modules.document import ALLERGY_ID_PREFIX
 from clinosim.modules.output.fhir_r4.conditions.allergy_intolerance import (
     _bb_allergy_intolerances,
@@ -152,6 +154,7 @@ def test_criticality_high():
     assert r["criticality"] == "high"
 
 
+@pytest.mark.needs_snomed
 def test_code_snomed_allergen():
     # allergen_code "387458008" = Aspirin in SNOMED. code_lookup resolves to "Aspirin".
     ctx = _make_ctx([_sample_allergy_dataclass()])
@@ -174,6 +177,7 @@ def test_onset_datetime():
     assert r["onsetDateTime"] == "2020-03-15"
 
 
+@pytest.mark.needs_snomed
 def test_reaction_manifestation_and_severity():
     ctx = _make_ctx([_sample_allergy_dataclass()])
     r = _bb_allergy_intolerances(ctx)[0]
@@ -248,6 +252,7 @@ def test_no_reactions_omits_reaction_field():
 # --- JP locale ---
 
 
+@pytest.mark.needs_snomed
 def test_jp_locale_resolves_snomed_display_to_ja():
     """JP cohort: allergen_code 764146007 (Penicillin) resolved to ペニシリン via code_lookup.
 
@@ -275,6 +280,7 @@ def test_jp_locale_resolves_snomed_display_to_ja():
     assert r["code"]["text"] == "ペニシリン"
 
 
+@pytest.mark.needs_snomed
 def test_jp_locale_resolves_reaction_manifestation_to_ja():
     """JP cohort: manifestation_snomed 247472004 (Rash) resolved to 発疹 via code_lookup."""
     a = _sample_allergy_dataclass()

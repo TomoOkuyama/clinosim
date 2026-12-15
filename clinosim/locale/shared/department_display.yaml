@@ -64,8 +64,8 @@ departments:
   # medical-oncology facilities.
   oncology: {en: "Oncology", ja: "腫瘍内科", specialty_snomed: "394593009"}
   # Issue #2270: support departments that staff are assigned to.
-  # Issue #3157: 1255736009 Clinical pathology / 1258957008 Hospital pharmacy
-  # specialization (tx.fhir.org $lookup, International Edition 2025-02-01).
+  # Issue #3157: the specialty codes 1255736009 and 1258957008 (checked against the
+  # International Edition 2025-02-01).
   laboratory: {en: "Laboratory", ja: "検査科", specialty_snomed: "1255736009"}
   pharmacy: {en: "Pharmacy", ja: "薬剤科", specialty_snomed: "1258957008"}
   # Issue #3153: the health-checkup unit (健診センター) the opt-in

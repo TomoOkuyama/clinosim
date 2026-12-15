@@ -253,12 +253,12 @@ def _bb_newborn_bilirubin(ctx: Any) -> list[dict]:
 
 
 # #1815 fix: the pre-fix _CCHD_SITE_SNOMED dict mapped right_hand →
-# 368208006 (SNOMED "Left upper arm structure") and foot → 22335008
-# (SNOMED "Structure of left foot"), both wrong-sided for CCHD
+# 368208006 (a left-side site) and foot → 22335008
+# (the left foot), both wrong-sided for CCHD
 # screening. The replacement catalog
 # ``clinosim/codes/data/snomed-maps.yaml`` (``cchd_site``) carries the correct
-# codes verified against tx.fhir.org (368209003 Right upper arm
-# structure / 56459004 Foot structure); displays resolve through
+# codes (368209003 / 56459004);
+# displays resolve through
 # ``code_lookup("snomed-ct", …)`` against the authority yaml.
 
 # CCHD per-site display moved to narrative_labels.yaml
@@ -425,7 +425,7 @@ def _bb_newborn_metabolic_screen_service_request(ctx: Any) -> list[dict]:
     # same fallback semantic as ``resolve_localized_display``.
     order_display_local = str(ext.get(f"order_display_{lang}") or order_display)
     cat_code = str(ext.get("order_category_code") or "108252007")
-    cat_display = str(ext.get("order_category_display") or "Laboratory procedure")
+    cat_display = registry_display("snomed-ct", cat_code, "en") or ""
 
     resource: dict[str, Any] = {
         "resourceType": "ServiceRequest",
@@ -445,7 +445,7 @@ def _bb_newborn_metabolic_screen_service_request(ctx: Any) -> list[dict]:
                     {
                         "system": get_system_uri("snomed-ct"),
                         "code": cat_code,
-                        "display": cat_display,
+                        **({"display": cat_display} if cat_display else {}),
                     }
                 ],
                 # Issue #3031: the category in the output language.
@@ -478,7 +478,7 @@ def _bb_newborn_metabolic_screen_service_request(ctx: Any) -> list[dict]:
 
 def _bb_newborn_metabolic_screen_specimen(ctx: Any) -> list[dict]:
     """Emit the heel-stick capillary-blood `Specimen` for the metabolic
-    screen (#1252 N6b). SNOMED 122554006 "Capillary blood specimen".
+    screen (
     Body site + collection method emit as text only (no SNOMED coding)
     — the repo's `the project rule` rule
     forbids fabricating codes, and verified codes for "heel structure"
@@ -496,11 +496,11 @@ def _bb_newborn_metabolic_screen_specimen(ctx: Any) -> list[dict]:
 
     spec_id = _metabolic_screen_specimen_id(patient_id)
     type_code = str(ext.get("specimen_type_code") or "122554006")
-    type_display = str(ext.get("specimen_type_display") or "Capillary blood specimen")
+    type_display = registry_display("snomed-ct", type_code, "en") or ""
     # ``specimen_type_display_<lang>`` generalises the prior
     # ``specimen_type_display_ja`` field. Falls back to the base
     # ``specimen_type_display`` slot per resolve_localized_display shape.
-    type_display_local = str(ext.get(f"specimen_type_display_{lang}") or type_display)
+    type_display_local = str(ext.get(f"specimen_type_display_{lang}") or type_display or "")
 
     body_site_text = str(
         ext.get(f"specimen_body_site_{lang}") or _label("newborn_specimen_body_site", "heel", lang, fallback="Heel")
@@ -526,7 +526,7 @@ def _bb_newborn_metabolic_screen_specimen(ctx: Any) -> list[dict]:
                 {
                     "system": get_system_uri("snomed-ct"),
                     "code": type_code,
-                    "display": type_display,
+                    **({"display": type_display} if type_display else {}),
                 }
             ],
             "text": type_display_local,

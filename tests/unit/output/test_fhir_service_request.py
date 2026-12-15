@@ -3,6 +3,8 @@
 import hashlib
 from datetime import datetime
 
+import pytest
+
 from clinosim.modules.output.fhir_r4.labs.service_request import (
     LAB_CATEGORY_SNOMED,
     LAB_CATEGORY_V2_0074,
@@ -222,6 +224,7 @@ def test_bb_service_requests_category_dual_coding():
     assert snomed_coding["system"] == SNOMED_CT_SYSTEM
 
 
+@pytest.mark.needs_snomed
 def test_bb_service_requests_jp_locale_uses_ja_snomed_display():
     """JP cohort SR category keeps the English SNOMED display and carries
     the Japanese label in text (Issue #3026)."""

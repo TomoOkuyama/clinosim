@@ -26,6 +26,7 @@ def test_drug_coding_uses_the_fhir_resolver(country: str, fragment: str) -> None
     assert code and uri and fragment in uri
 
 
+@pytest.mark.needs_snomed
 def test_procedure_name_follows_country_language_and_system() -> None:
     # A SNOMED-coded procedure resolves through its own system, in the
     # country's language (387713003 is registered: "Surgical procedure" / 手術).

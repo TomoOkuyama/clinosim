@@ -15,6 +15,7 @@ pytestmark = pytest.mark.unit
 _ROOT = Path(__file__).resolve().parents[3]
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("kind", ["route", "severity"])
 def test_every_mapped_code_is_registered_with_en_and_ja(kind: str) -> None:
     for key, code in snomed_map(kind).items():
@@ -22,6 +23,7 @@ def test_every_mapped_code_is_registered_with_en_and_ja(kind: str) -> None:
         assert snomed_display(code, "ja") != snomed_display(code, "en"), (kind, key, code)
 
 
+@pytest.mark.needs_snomed
 def test_emitter_tables_are_derived_from_the_registry() -> None:
     for table, kind in ((ROUTE_SNOMED, "route"), (_SEVERITY_SNOMED, "severity")):
         assert {k: v["code"] for k, v in table.items()} == snomed_map(kind)
@@ -36,6 +38,7 @@ def test_snomed_for() -> None:
         snomed_for("unknown-kind", "x")
 
 
+@pytest.mark.needs_snomed
 def test_care_team_roles_use_registered_codes() -> None:
     src = (_ROOT / "clinosim/modules/output/fhir_r4/encounters/care_team.py").read_text(encoding="utf-8")
     assert "309362007" not in src  # not a SNOMED CT concept; 309360001 is the rehabilitation physician

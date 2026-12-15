@@ -115,9 +115,9 @@ def test_refresh_command_passes_dry_run_and_script_arguments(monkeypatch: pytest
         return subprocess.CompletedProcess(command, 0)
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    assert _run(monkeypatch, "snomed-ct", "--dry-run", "--", "--limit", "3") == 0
+    assert _run(monkeypatch, "loinc", "--dry-run", "--", "--limit", "3") == 0
     assert seen[0][1].endswith("refresh_authoritative_tx.py")
-    assert seen[0][2:] == ["--source-id", "snomed-ct", "--dry-run", "--limit", "3"]
+    assert seen[0][2:] == ["--source-id", "loinc", "--dry-run", "--limit", "3"]
 
 
 def test_refresh_command_refuses_without_running_anything(monkeypatch: pytest.MonkeyPatch) -> None:

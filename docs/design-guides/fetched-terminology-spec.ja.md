@@ -57,6 +57,12 @@
 
 `@pytest.mark.needs_fetched("<source id>")` を付けたテストは、そのソースが入っていないとき、理由と取得コマンドを添えてスキップされる (`tests/conftest.py`)。
 
+## 7a. SNOMED CT (米国)
+
+clinosim は SNOMED CT の記述 (名称) を同梱しません。`clinosim/codes/data/snomed-ct.yaml` には clinosim が使う概念 ID だけを載せ、米国向けの表示文は利用者自身の内容を使います。`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` は、利用者がダウンロードした SNOMED CT リリース (米国国立医学図書館の US Edition、または International Edition。Description スナップショットと Language refset) から、それらの概念の米国英語の優先語 (と完全特定名) を読みます。`--tx-server URL` は、利用者が利用資格を持つ用語サーバーから `CodeSystem/$lookup` で読みます。既定のサーバーはなく、推奨するサーバーもありません。どちらもキャッシュの `snomed-ct#user/displays.json` に版 (edition) とともに書き、米国の出力の `THIRD_PARTY_NOTICES.txt` がその版を明記します。このソースは `handling: user-imported`・`distribution: fetch-required` で米国向けに必須、ライセンス確認も必須です。表示文のない概念のコーディングはコードだけで出力します。日本は SNOMED CT のコーディングを出力せず、これらは不要です。
+
+clinosim 自身のテストと CI は SNOMED CT のライセンスを持たないため、`CLINOSIM_TEST_SNOMED_CODES_ONLY=1` を設定します (pytest か CI の下でのみ有効で、他では拒否されます)。米国の生成はコードだけのコーディングで進みます。SNOMED CT の表示文を検証するテストは `@pytest.mark.needs_snomed` を付け、開発者が自分の内容を導入した環境でのみ実行します。`tests/unit/codes/test_snomed_not_bundled_4926.py` が、ツリーとパッケージに記述が残らないことを保証します。
+
 ## 8. ガードテスト
 
 `tests/unit/codes/test_fetched_content_4925.py`:
@@ -70,6 +76,6 @@
 
 ## 9. 既知の逸脱
 
-JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須 (Issue 4927)。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。SNOMED CT、MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。
+JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須 (Issue 4927)。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。
 
 日本のデータを生成するテストで必要なソースが無い場合、開発機ではスキップし、`$CI` が設定されていれば失敗する (`tests/conftest.py`)。

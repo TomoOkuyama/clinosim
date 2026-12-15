@@ -70,11 +70,11 @@ class CodeSystem:
     def own_entry(self, code: str) -> dict[str, str] | None:
         """The entry of ``code`` in this system alone: exact, then its parents."""
         entry = self.codes.get(code)
-        if entry:
+        if entry is not None:
             return entry
         for parent in self.parents(code):
             entry = self.codes.get(parent)
-            if entry:
+            if entry is not None:
                 return entry
         # No child step: a more specific code's display never stands in for
         # a less specific code (spec §4.4, Issue #2454).
@@ -298,12 +298,19 @@ def _load_system(system_key: str) -> CodeSystem | None:
         uri = _BUILTIN_URIS.get(system_key, f"urn:clinosim:{system_key}")
     else:
         uri = meta.get("uri", f"urn:clinosim:{system_key}")
+    codes = data.get("codes", {}) or {}
+    if system_key == "snomed-ct":
+        # identifiers only in the registry; the texts are the user's fetched content (fetched-terminology spec)
+        from clinosim.codes import fetched
+
+        shown = fetched.snomed_displays()
+        codes = {str(code): dict(shown.get(str(code), {})) for code in codes}
     return _system_class(system_key)(
         key=system_key,
         name=meta.get("name", system_key),
         uri=uri,
         version=meta.get("version", ""),
-        codes=data.get("codes", {}) or {},
+        codes=codes,
         siblings=_SYSTEM_LOOKUP_SIBLINGS.get(system_key, ()),
         coding_display=bool(meta.get("coding_display", True)),
     )

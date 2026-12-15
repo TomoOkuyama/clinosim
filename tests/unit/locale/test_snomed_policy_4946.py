@@ -54,6 +54,7 @@ def test_every_emitted_identifier_has_a_concept() -> None:
     assert not missing
 
 
+@pytest.mark.needs_snomed
 def test_wording_is_own_japanese() -> None:
     assert snomed_concept_label("26643006", "JP", "ja") == "経口"
     assert snomed_text("26643006", "ja") == "経口"

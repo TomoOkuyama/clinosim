@@ -12,11 +12,13 @@ def test_loinc_codes():
     assert lookup("loinc", "11331-6", "en")
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("code", ["266919005", "8517006", "449868002", "105542008", "28127009", "86933000"])
 def test_snomed_values(code):
     assert lookup("snomed-ct", code, "en") not in ("", code)
 
 
+@pytest.mark.needs_snomed
 def test_alcohol_social_uses_active_concept():
     # 160573003 is the INACTIVE observable "Alcohol intake (observable entity)",
     # not a drinking-pattern finding — verified inactive via tx.fhir.org (SNOMED

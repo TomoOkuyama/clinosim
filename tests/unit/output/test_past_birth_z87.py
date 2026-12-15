@@ -83,6 +83,7 @@ def test_past_birth_identifier_and_id_unchanged() -> None:
     assert "pregnancy-past-birth|P1|0" in idents, idents
 
 
+@pytest.mark.needs_snomed
 def test_past_birth_display_is_personal_history_wording() -> None:
     """Human-readable display should reflect the ``personal history`` scope,
     not the ``outcome of delivery`` scope."""
@@ -122,6 +123,7 @@ def test_multi_parity_codes_each_period_by_its_own_complications() -> None:
     assert codes[1] == ["271903000"]
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_uncomplicated_past_birth_is_history_of_pregnancy(country: str) -> None:
     """Issue #2788: no recorded complication -> SNOMED 271903000, not Z87.59."""

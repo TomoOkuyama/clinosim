@@ -73,7 +73,34 @@ def entries_for_country(country: str | None) -> list[dict[str, Any]]:
 def render_output_notice(country: str | None) -> str:
     """The text of ``THIRD_PARTY_NOTICES.txt`` for an output of ``country``."""
     blocks = [render_block(e) for e in entries_for_country(country)]
-    return _PREAMBLE + "\n\n" + "\n\n".join(blocks)
+    text = _PREAMBLE + "\n\n" + "\n\n".join(blocks)
+    if _writes_snomed(country):
+        text += "\n\n" + _snomed_edition_statement()
+    return text
+
+
+def _writes_snomed(country: str | None) -> bool:
+    """True when ``country``'s profile writes SNOMED CT codings (feature ``snomed_ct``)."""
+    from clinosim.country_profile import country_profile
+
+    try:
+        return bool(country) and country_profile(str(country)).feature("snomed_ct")
+    except (KeyError, ValueError):
+        return False
+
+
+def _snomed_edition_statement() -> str:
+    """The SNOMED CT edition the display texts of this output were read from (clause 8.3.2 of the Affiliate License
+    Agreement asks for the version), or the statement that this output has codes only."""
+    from clinosim.codes import fetched
+
+    edition = fetched.snomed_edition()
+    if edition:
+        return f"SNOMED CT edition of the display texts in this output: {edition}\n"
+    return (
+        "SNOMED CT edition of the display texts in this output: none (the SNOMED CT codings carry codes "
+        "without display text)\n"
+    )
 
 
 def write_output_notice(output_root: str | Path, country: str | None) -> Path:

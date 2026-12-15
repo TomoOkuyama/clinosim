@@ -85,15 +85,22 @@ Brand names in parentheses (for example "Acetaminophen (Tylenol)") and the brand
 SNOMED CT
 ---------
 Owner: SNOMED International
-Used in: US output only. Japanese output carries no SNOMED CT coding (the package still contains the concept text).
-Bundled: concept ids with preferred terms, synonyms and fully specified names,
-  SNOMED CT International Edition 2025-02-01 (some concepts from 20260701)
-  as served by tx.fhir.org (clinosim/codes/authoritative/snomed_ct_tx.json,
-  snomed_allergy_tx.json; clinosim/codes/data/snomed-ct.yaml).
-Page read: "Get SNOMED CT | SNOMED International" https://www.snomed.org/get-snomed
-  "SNOMED International does not charge for Affiliate Licensing or for use of SNOMED CT in Member countries."
-  "If you are using and/or deploying SNOMED CT in a non-Member country/territory, you are required to apply for a license through the Member Licensing & Distribution Service (MLDS) on an annual basis."
-  The page links "Download the Affiliate License Agreement"; the agreement was not read.
+Used in: US output only. Japanese output carries no SNOMED CT coding.
+Not bundled: clinosim ships no SNOMED CT description (no term, synonym or fully specified name, in any language);
+  its mapping tables hold concept identifiers only. In US output the display text of a SNOMED CT coding is read from
+  SNOMED CT content that the user installs under their own licence (`clinosim terminology fetch snomed-ct`). The
+  edition of that content is written at the end of the THIRD_PARTY_NOTICES.txt of each US output.
+Pages read on 2026-12-15:
+  "Get SNOMED CT | SNOMED International" https://www.snomed.org/get-snomed
+    "SNOMED International does not charge for Affiliate Licensing or for use of SNOMED CT in Member countries."
+    "If you are using and/or deploying SNOMED CT in a non-Member country/territory, you are required to apply for a license through the Member Licensing & Distribution Service (MLDS) on an annual basis."
+  https://www.snomed.org/members lists the United States under Americas and does not list Japan under Asia Pacific.
+Agreement read on 2026-12-15 (all 18 pages): "SNOMED CT Affiliate License Agreement", "VERSION UPDATED: APRIL 2023",
+  linked from the get-snomed page as "Download the Affiliate License Agreement".
+  Clause 8.3.1, the notice a distributed product carries:
+    "This material includes SNOMED Clinical Terms® (SNOMED CT®) which is used by permission of the International Health Terminology Standards Development Organisation (IHTSDO). All rights reserved. SNOMED CT®, was originally created by The College of American Pathologists. "SNOMED" and "SNOMED CT" are registered trademarks of the IHTSDO."
+  Clause 8.3.2: "specify in all media on which any Licensee Product is distributed the version and date of the International Release"
+  Clause 2.4: "The Licensee is not permitted to translate any part of the International Release into any other human language without the prior written consent of the Licensor."
 
 
 ICD-10 (WHO)

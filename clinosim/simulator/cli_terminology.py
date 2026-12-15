@@ -91,6 +91,28 @@ def register(sub: argparse._SubParsersAction) -> None:
             f"${fetched.ACK_ENV} (comma-separated ids) does the same for scripts"
         ),
     )
+    fe.add_argument(
+        "--snomed-rf2",
+        default=None,
+        metavar="PATH",
+        help=(
+            "For snomed-ct: a SNOMED CT release you downloaded under your own licence (the release folder or its zip; "
+            "the International Edition, or the US Edition from the U.S. National Library of Medicine). The preferred "
+            "term of each concept clinosim uses is read from its Description and Language snapshot files"
+        ),
+    )
+    fe.add_argument(
+        "--tx-server",
+        default=None,
+        metavar="URL",
+        help=(
+            "For snomed-ct: the base address of a FHIR terminology server you are licensed to use "
+            "(its CodeSystem/$lookup is asked once per concept clinosim uses). There is no default server"
+        ),
+    )
+    fe.add_argument(
+        "--tx-delay", type=float, default=0.3, metavar="SECONDS", help="With --tx-server: pause between requests"
+    )
     fe.add_argument("--force", action="store_true", help="Download again even when present and verified")
     fe.set_defaults(handler=run_fetch)
 
@@ -291,6 +313,11 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
             if s.handling == "fetched-package" and "*" in s.countries:
                 chosen += [(s, p) for p in s.packages]
     if not chosen:
+        if any(s.id == fetched.SNOMED_SOURCE for s in fetched.required_sources(country)):
+            parser.error(
+                "no package to download for us; SNOMED CT comes from your own licence: run "
+                "`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`"
+            )
         parser.error(f"no fetched-package source for country {args.country!r}")
     return chosen
 
@@ -328,9 +355,49 @@ def _acknowledge_licences(args: Any, chosen: list[Source]) -> None:
         print(fetched.message("ack_recorded", lang, source=source.id, path=path))
 
 
+def _fetch_snomed(args: Any, parser: argparse.ArgumentParser) -> None:
+    """Install the SNOMED CT preferred terms from the user's own release or terminology server."""
+    from clinosim.codes import snomed_content
+
+    source = {s.id: s for s in load_sources().sources}[fetched.SNOMED_SOURCE]
+    if args.snomed_rf2 and args.tx_server:
+        parser.error("give --snomed-rf2 or --tx-server, not both")
+    if not args.snomed_rf2 and not args.tx_server:
+        if fetched.is_installed(source, cache=args.dir):
+            print(f"present  {source.id}  {cache_dir(args.dir)}")
+            return
+        print(fetched.render_missing([fetched.Missing(source, "not-installed")], "us", cache=args.dir), file=sys.stderr)
+        sys.exit(2)
+    _acknowledge_licences(args, [source])
+    try:
+        if args.snomed_rf2:
+            edition, concepts = snomed_content.read_rf2(args.snomed_rf2)
+            origin = "rf2"
+        else:
+            edition, concepts = snomed_content.lookup_tx_server(args.tx_server, delay=args.tx_delay)
+            origin = "tx-server"
+        path, absent = snomed_content.install(edition, origin, concepts, cache=args.dir)
+    except snomed_content.SnomedContentError as exc:
+        print(f"FAILED  {source.id}\n  {exc}", file=sys.stderr)
+        sys.exit(1)
+    print(f"fetched  {source.id}: edition {edition}  {path}")
+    if absent:
+        print(
+            f"  {len(absent)} of the concepts clinosim uses are not in this content, so their codes are written "
+            f"without a display: {', '.join(absent)}",
+            file=sys.stderr,
+        )
+
+
 def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
     """Download the selected packages into the local cache and verify their checksums."""
     failures = 0
+    snomed_requested = fetched.SNOMED_SOURCE in args.sources or bool(args.snomed_rf2 or args.tx_server)
+    if snomed_requested:
+        args.sources = [i for i in args.sources if i != fetched.SNOMED_SOURCE]
+        _fetch_snomed(args, parser)
+        if not args.sources and not args.country:
+            return
     selected = _selected_packages(args, parser)
     _acknowledge_licences(args, [s for s, _ in selected])
     for source, pkg in selected:

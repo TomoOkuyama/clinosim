@@ -128,11 +128,11 @@ gender_identity:
   # The code of each answer (transgender_to_female = recorded male, identifies as female; the other way
   # round for transgender_to_male).
   codes:
-    male: {system: snomed-ct, code: "446151000124109"}               # Identifies as male gender
-    female: {system: snomed-ct, code: "446141000124107"}             # Identifies as female gender
-    transgender_to_female: {system: snomed-ct, code: "407376001"}    # Male-to-female transsexual
-    transgender_to_male: {system: snomed-ct, code: "407377005"}      # Female-to-male transsexual
-    nonbinary: {system: snomed-ct, code: "33791000087105"}           # Identifies as nonbinary gender
+    male: {system: snomed-ct, code: "446151000124109"}
+    female: {system: snomed-ct, code: "446141000124107"}
+    transgender_to_female: {system: snomed-ct, code: "407376001"}
+    transgender_to_male: {system: snomed-ct, code: "407377005"}
+    nonbinary: {system: snomed-ct, code: "33791000087105"}
     declined: {system: hl7-data-absent-reason, code: asked-declined} # Asked but declined
   # Lowest age at which gender identity is recorded (modelling choice).
   min_age: 18

@@ -17,7 +17,7 @@
 # Source: modelling choice of this simulator. The code definitions quoted in the comments (ICD-10-PCS 5A12012, CPT
 #   92950 and 99288) are as stated by the code tables; no clinical guideline is behind the numbers.
 # Terms: General terms: docs/reference/glossary.md. Code status = the patient's recorded resuscitation wish. DNR
-#   = do not resuscitate; DNI = do not intubate. 304253006 is the SNOMED CT code the code-status module
+#   = resuscitation is withheld; DNI = do not intubate. 304253006 is the SNOMED CT code the code-status module
 #   stores for the DNR, DNR + DNI and comfort-care levels. Vasopressor / inotrope = drugs that raise blood
 #   pressure / strengthen the heartbeat, given in shock. Ventilator = breathing machine. CPR =
 #   cardiopulmonary resuscitation (chest compressions). Palliative bedside care (看取り, mitori) = comfort care

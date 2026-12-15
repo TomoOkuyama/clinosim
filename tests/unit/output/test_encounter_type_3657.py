@@ -89,6 +89,7 @@ def test_unknown_visit_type_gets_a_neutral_text() -> None:
         assert "定期健診" not in _type_concept(vt, "JP")["text"]
 
 
+@pytest.mark.needs_snomed
 def test_english_text_per_visit_type_and_no_japanese_in_us() -> None:
     concept = _type_concept("chemo_visit", "US")
     assert concept["text"] == "Chemotherapy visit"

@@ -87,6 +87,7 @@ def _score(value: float) -> dict:
     return {"value": value, "unit": "{score}", "system": "http://unitsofmeasure.org", "code": "{score}"}
 
 
+@pytest.mark.needs_snomed
 def test_g20_emits_hy_coded_quantity():
     obs = build_stage_scale_observations(
         _patient([{"code": "G20", "stage": "H&Y 3"}]),

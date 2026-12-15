@@ -123,6 +123,7 @@ def test_inh_alias_resolves_to_the_canonical_ja_entry():
 # ---------------------------------------------------------------- build_route_concept
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("raw", ["INH", "inh", "Inh", "INHALATION", "NEB", "neb"])
 def test_aliased_routes_now_emit_a_coding(raw):
     concept = build_route_concept(raw, "US")
@@ -362,6 +363,7 @@ def test_common_module_confines_the_lookup_to_the_helper():
 # ---------------------------------------------------------------- Issue #479: JP dual-slot
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "raw,ja",
     [

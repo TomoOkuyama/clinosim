@@ -639,11 +639,10 @@ def conflict_display(verdict: SafetyVerdict) -> tuple[str, str]:
     if condition is not None:
         return condition
     if verdict.rule_id in _allergy_rule_ids() and verdict.matched_classes:
-        from clinosim.codes import lookup
         from clinosim.locale.i18n import t
 
         code = verdict.matched_classes[1]
-        en = t("safety_text.allergy_conflict", "en", allergen=lookup("snomed-ct", code, "en"))
+        en = t("safety_text.allergy_conflict", "en", allergen=snomed_text(code, "en"))
         ja = t("safety_text.allergy_conflict", "ja", allergen=snomed_text(code, "ja"))
         return en, ja
     active = verdict.matched_active_drug or ""

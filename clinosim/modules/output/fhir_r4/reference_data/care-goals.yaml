@@ -63,8 +63,8 @@ care_plan:
   # `preferred`; both codes read in its expansion on tx.fhir.org, 2026-12-12). The
   # US Core code `assess-plan` is not used: its CodeSystem is retired in 9.0.0.
   category:
-    outpatient: "736271009"   # Outpatient care plan
-    discharge: "736372004"    # Discharge care plan
+    outpatient: "736271009"
+    discharge: "736372004"
 
 # One entry per goal. The key is the goal's stable name; it is part of the Goal's
 # identifier, so renaming a key changes the id of every Goal of that kind.

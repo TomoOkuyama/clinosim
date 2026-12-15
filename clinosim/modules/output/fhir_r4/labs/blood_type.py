@@ -183,7 +183,7 @@ def _build_blood_type_obs(
     authority lookup is sufficient on its own.
     """
     lang = lang_for(country)
-    snomed_display = snomed_text(snomed_code, lang) or snomed_code
+    snomed_display = snomed_text(snomed_code, lang)
     loinc_display = registry_display("loinc", loinc_code, "en") or ""
     return {
         "resourceType": "Observation",
@@ -209,10 +209,10 @@ def _build_blood_type_obs(
                     "system": get_system_uri("snomed-ct"),
                     "code": snomed_code,
                     # Issue #3026: English SNOMED display; the label is text.
-                    "display": registry_display("snomed-ct", snomed_code, "en") or snomed_code,
+                    **display_entry(registry_display("snomed-ct", snomed_code, "en") or ""),
                 }
             ],
-            "text": snomed_display,
+            **({"text": snomed_display} if snomed_display else {}),
         },
     }
 

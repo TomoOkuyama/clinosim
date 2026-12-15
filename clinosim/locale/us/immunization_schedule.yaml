@@ -47,11 +47,11 @@
 # inserts (MMR / varicella SC, rotavirus oral, COVID-19 mRNA 0.3 mL).
 administration_sites:
   IM:
-    - {max_age_months: 35, site: "61396006"}   # left thigh (anterolateral thigh)
-    - {site: "368208006"}                      # left upper arm (deltoid)
+    - {max_age_months: 35, site: "61396006"}
+    - {site: "368208006"}
   SC:
-    - {max_age_months: 11, site: "61396006"}   # left thigh
-    - {site: "368208006"}                      # left upper arm (upper-outer triceps)
+    - {max_age_months: 11, site: "61396006"}
+    - {site: "368208006"}
 
 vaccines:
   influenza:

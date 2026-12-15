@@ -20,6 +20,7 @@ def test_text_filling_walkers_are_gone() -> None:
     assert "_populate_cc_text_from_coding_lookup" not in src
 
 
+@pytest.mark.needs_snomed
 def test_route_concept_has_english_coding_and_localized_text() -> None:
     concept = build_route_concept("PO", "JP")
     assert concept is not None
