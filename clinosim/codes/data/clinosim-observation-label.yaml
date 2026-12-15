@@ -6,9 +6,10 @@
 # Read by: clinosim/codes/concept_labels.py, through the code lookup in clinosim/codes/loader.py.
 # How to edit: Text edit only. Key = clinosim's concept key (the lab key where the concept is a laboratory test,
 #   otherwise a short name of the concept). `loinc` = the LOINC code the concept is coded with (must be in
-#   loinc.yaml). `ja` = the wording clinosim writes for the concept. Never copy a LOINC name, and never add
-#   wording for an instrument that carries a third-party copyright notice (see
-#   clinosim/codes/data/loinc-external-copyright.yaml); those codes show the English LOINC name.
+#   loinc.yaml). `ja` = the wording clinosim writes for the concept. Never copy a LOINC name, and never write
+#   the question or answer text of an instrument. For a code that carries a third-party copyright notice (see
+#   clinosim/codes/data/loinc-external-copyright.yaml) the wording is only clinosim's short name of the scale or
+#   of its total score, or a numbered item label such as "PHQ-9 項目1"; Braden subscales show the English LOINC name.
 # Units: n/a (no numeric values).
 # Source: clinosim's own wording, following ordinary Japanese laboratory and clinical usage. It is not a
 #   translation of LOINC content: the LOINC licence requires a notice to Regenstrief before LOINC content is
@@ -149,7 +150,7 @@ concepts:
   obs_glasgow_coma_score_eye_opening: {loinc: "9267-6", ja: "グラスゴー昏睡スケール開眼反応"}
   obs_glasgow_coma_score_verbal: {loinc: "9270-0", ja: "グラスゴー昏睡スケール言語反応"}
   obs_glasgow_coma_score_motor: {loinc: "9268-4", ja: "グラスゴー昏睡スケール運動反応"}
-  obs_history_of_falling_immediate_or_within_3_months: {loinc: "59454-9", ja: "転倒歴 (直近または 3 か月以内) [モールス転倒スケール]"}
+  obs_history_of_falling_immediate_or_within_3_months: {loinc: "59454-9", ja: "転倒歴 [モールス転倒スケール]"}
   obs_secondary_diagnosis_is_present: {loinc: "59455-6", ja: "複数の医学的診断あり"}
   obs_ambulatory_aid: {loinc: "59456-4", ja: "歩行補助 [モールス転倒スケール]"}
   obs_intravenous_apparatus: {loinc: "59457-2", ja: "静脈ライン [モールス転倒スケール]"}
@@ -167,28 +168,28 @@ concepts:
   obs_ambulation_functional_ability: {loinc: "83186-7", ja: "歩行 (機能)"}
   obs_stairs_functional_ability: {loinc: "96758-8", ja: "階段昇降 (機能)"}
   obs_unable: {loinc: "LA24937-7", ja: "不能"}
-  obs_needs_help_cutting_spreading_butter_etc_or_requi: {loinc: "LA31630-9", ja: "切る・塗るなどに介助、または形態調整食が必要"}
+  obs_needs_help_cutting_spreading_butter_etc_or_requi: {loinc: "LA31630-9", ja: "一部介助 (食事)"}
   obs_independent: {loinc: "LA12302-8", ja: "自立"}
   obs_dependent: {loinc: "LA12304-4", ja: "全介助"}
-  obs_independent_or_in_shower: {loinc: "LA31636-6", ja: "自立 (シャワー含む)"}
-  obs_needs_help_with_personal_care: {loinc: "LA31643-2", ja: "整容に介助が必要"}
-  obs_independent_face_hair_teeth_shaving_implements_p: {loinc: "LA31644-0", ja: "洗面・整髪・歯磨き・髭剃り自立 (用具準備あり)"}
-  obs_needs_help_but_can_do_about_half_unaided: {loinc: "LA31637-4", ja: "介助が必要だが半分程度は自分で可能"}
-  obs_independent_including_buttons_zips_laces_etc: {loinc: "LA31638-2", ja: "自立 (ボタン・ファスナー・靴紐含む)"}
-  obs_incontinent_or_needs_to_be_given_enemas: {loinc: "LA31627-5", ja: "失禁 (または浣腸が必要)"}
+  obs_independent_or_in_shower: {loinc: "LA31636-6", ja: "自立 (入浴)"}
+  obs_needs_help_with_personal_care: {loinc: "LA31643-2", ja: "要介助 (整容)"}
+  obs_independent_face_hair_teeth_shaving_implements_p: {loinc: "LA31644-0", ja: "自立 (整容)"}
+  obs_needs_help_but_can_do_about_half_unaided: {loinc: "LA31637-4", ja: "一部介助 (更衣)"}
+  obs_independent_including_buttons_zips_laces_etc: {loinc: "LA31638-2", ja: "自立 (更衣)"}
+  obs_incontinent_or_needs_to_be_given_enemas: {loinc: "LA31627-5", ja: "失禁あり (排便)"}
   obs_occasional_accident: {loinc: "LA31626-7", ja: "時に失禁"}
   obs_continent: {loinc: "LA31625-9", ja: "失禁なし"}
-  obs_incontinent_or_catheterized_and_unable_to_manage: {loinc: "LA31628-3", ja: "失禁、またはカテーテル留置で自己管理不能"}
-  obs_needs_some_help_but_can_do_something_alone: {loinc: "LA31631-7", ja: "一部介助、一部は自分で可能"}
-  obs_independent_on_and_off_dressing_wiping: {loinc: "LA31632-5", ja: "自立 (移動・衣服・後始末)"}
-  obs_unable_no_sitting_balance: {loinc: "LA31633-3", ja: "不能、座位保持不可"}
-  obs_major_help_one_or_two_people_physical_can_sit: {loinc: "LA31634-1", ja: "大部分介助 (1-2 人の身体介助)、座位可"}
-  obs_minor_help_verbal_or_physical: {loinc: "LA31635-8", ja: "軽度介助 (声かけまたは身体介助)"}
-  obs_immobile_or_50_yards: {loinc: "LA31639-0", ja: "移動不能または 50 ヤード未満"}
-  obs_wheelchair_independent_including_corners_50_yard: {loinc: "LA31640-8", ja: "車椅子で自立 (角の通過含む、50 ヤード以上)"}
-  obs_walks_with_help_of_one_person_verbal_or_physical: {loinc: "LA31641-6", ja: "1 人の介助 (声かけまたは身体介助) で 50 ヤード以上歩行"}
-  obs_independent_but_may_use_any_aid_for_example_stic: {loinc: "LA31642-4", ja: "自立 (杖など補助具使用可、50 ヤード以上)"}
-  obs_needs_help_verbal_physical_carrying_aid: {loinc: "LA31629-1", ja: "介助が必要 (声かけ・身体介助・補助具運搬)"}
+  obs_incontinent_or_catheterized_and_unable_to_manage: {loinc: "LA31628-3", ja: "失禁あり (排尿)"}
+  obs_needs_some_help_but_can_do_something_alone: {loinc: "LA31631-7", ja: "一部介助 (トイレ動作)"}
+  obs_independent_on_and_off_dressing_wiping: {loinc: "LA31632-5", ja: "自立 (トイレ動作)"}
+  obs_unable_no_sitting_balance: {loinc: "LA31633-3", ja: "不能 (移乗)"}
+  obs_major_help_one_or_two_people_physical_can_sit: {loinc: "LA31634-1", ja: "大部分介助 (移乗)"}
+  obs_minor_help_verbal_or_physical: {loinc: "LA31635-8", ja: "軽度介助 (移乗)"}
+  obs_immobile_or_50_yards: {loinc: "LA31639-0", ja: "移動不能 (歩行)"}
+  obs_wheelchair_independent_including_corners_50_yard: {loinc: "LA31640-8", ja: "車椅子で自立 (歩行)"}
+  obs_walks_with_help_of_one_person_verbal_or_physical: {loinc: "LA31641-6", ja: "介助歩行 (歩行)"}
+  obs_independent_but_may_use_any_aid_for_example_stic: {loinc: "LA31642-4", ja: "自立 (歩行)"}
+  obs_needs_help_verbal_physical_carrying_aid: {loinc: "LA31629-1", ja: "要介助 (階段昇降)"}
   obs_fluid_intake_total_24_hour: {loinc: "9108-2", ja: "総水分摂取量（24時間）"}
   obs_urine_output_24_hour: {loinc: "9192-6", ja: "尿量（24時間）"}
   obs_fluid_output_total_24_hour: {loinc: "9262-7", ja: "総水分排泄量（24時間）"}
@@ -246,7 +247,7 @@ concepts:
   lab_tacrolimus: {loinc: "77348-1", ja: "タクロリムス血中濃度（トラフ）"}
   lab_ciclosporin: {loinc: "3521-2", ja: "シクロスポリン血中濃度（トラフ）"}
   newborn_screen_overall_interpretation: {loinc: "57130-7", ja: "新生児マススクリーニング 総合判定"}
-  lab_c_ssrs: {loinc: "93293-9", ja: "C-SSRS 最も重度の希死念慮（過去1か月）"}
+  lab_c_ssrs: {loinc: "93293-9", ja: "C-SSRS 希死念慮の最重度"}
   lab_epds: {loinc: "99046-5", ja: "EPDS エジンバラ産後うつ病質問票 総合スコア"}
   lab_ahi: {loinc: "69990-0", ja: "無呼吸低呼吸指数"}
   obs_polysomnography_sleep_study: {loinc: "28633-6", ja: "睡眠ポリグラフ検査 (ポリソムノグラフィー)"}
@@ -384,31 +385,31 @@ concepts:
   lab_ana: {loinc: "8061-4", ja: "抗核抗体"}
   lab_rf: {loinc: "11572-5", ja: "リウマトイド因子"}
   obs_housing_status: {loinc: "71802-3", ja: "住居の状況"}
-  obs_within_the_past_12_months_we_worried_whether_our: {loinc: "88122-7", ja: "過去12か月間、お金を得て食料を買う前に食料がなくなるのではないかと心配した"}
-  obs_within_the_past_12_months_the_food_we_bought_jus: {loinc: "88123-5", ja: "過去12か月間、買った食料が足りなくなり、買い足すお金がなかった"}
-  obs_has_lack_of_transportation_kept_you_from_medical: {loinc: "93030-5", ja: "交通手段がないために、通院、会合、仕事、日常生活に必要なものの入手ができなかったことがありますか"}
-  obs_has_the_electric_gas_oil_or_water_company_threat: {loinc: "96779-4", ja: "過去12か月間に、電気・ガス・石油・水道の会社から自宅の供給停止を警告されたことがありますか"}
-  obs_how_many_days_per_week_did_you_engage_in_moderat: {loinc: "89555-7", ja: "過去30日間に、週に何日、中等度から強度の身体活動をしましたか"}
-  obs_on_those_days_that_you_engage_in_moderate_to_str: {loinc: "68516-4", ja: "中等度から強度の運動をした日は、平均して1日何分運動しますか"}
+  obs_within_the_past_12_months_we_worried_whether_our: {loinc: "88122-7", ja: "食料不安 (不足の懸念)"}
+  obs_within_the_past_12_months_the_food_we_bought_jus: {loinc: "88123-5", ja: "食料不安 (不足の経験)"}
+  obs_has_lack_of_transportation_kept_you_from_medical: {loinc: "93030-5", ja: "交通手段の不足"}
+  obs_has_the_electric_gas_oil_or_water_company_threat: {loinc: "96779-4", ja: "公共料金の供給停止の警告"}
+  obs_how_many_days_per_week_did_you_engage_in_moderat: {loinc: "89555-7", ja: "中等度以上の運動 (週あたり日数)"}
+  obs_on_those_days_that_you_engage_in_moderate_to_str: {loinc: "68516-4", ja: "運動時間 (1日あたり分)"}
   obs_exercise_vital_sign_evs: {loinc: "89574-8", ja: "運動バイタルサイン (EVS)"}
-  obs_are_you_deaf_or_do_you_have_serious_difficulty_h: {loinc: "69856-3", ja: "耳が聞こえない、または聞こえにくくて重い困難がありますか"}
-  obs_are_you_blind_or_do_you_have_serious_difficulty: {loinc: "69857-1", ja: "目が見えない、または眼鏡をかけても見えにくくて重い困難がありますか"}
-  obs_because_of_a_physical_mental_or_emotional_condit: {loinc: "69858-9", ja: "身体的・精神的・感情的な状態のために、集中、記憶、判断に重い困難がありますか"}
-  obs_do_you_have_serious_difficulty_walking_or_climbi: {loinc: "69859-7", ja: "歩行や階段の昇りに重い困難がありますか"}
-  obs_do_you_have_difficulty_dressing_or_bathing: {loinc: "69860-5", ja: "着替えや入浴に困難がありますか"}
-  obs_because_of_a_physical_mental_or_emotional_condit_2: {loinc: "69861-3", ja: "身体的・精神的・感情的な状態のために、診察や買い物など一人での用事に困難がありますか"}
+  obs_are_you_deaf_or_do_you_have_serious_difficulty_h: {loinc: "69856-3", ja: "聴覚の困難"}
+  obs_are_you_blind_or_do_you_have_serious_difficulty: {loinc: "69857-1", ja: "視覚の困難"}
+  obs_because_of_a_physical_mental_or_emotional_condit: {loinc: "69858-9", ja: "認知の困難"}
+  obs_do_you_have_serious_difficulty_walking_or_climbi: {loinc: "69859-7", ja: "歩行・階段昇降の困難"}
+  obs_do_you_have_difficulty_dressing_or_bathing: {loinc: "69860-5", ja: "更衣・入浴の困難"}
+  obs_because_of_a_physical_mental_or_emotional_condit_2: {loinc: "69861-3", ja: "単独での外出・用事の困難"}
   obs_pregnancy_status: {loinc: "82810-3", ja: "妊娠状態"}
-  obs_pregnancy_intention_in_the_next_year_reported: {loinc: "86645-9", ja: "今後1年間の妊娠の希望 - 報告"}
-  obs_i_have_a_steady_place_to_live: {loinc: "LA31993-1", ja: "安定した住まいがある"}
-  obs_i_have_a_place_to_live_today_but_i_am_worried_ab: {loinc: "LA31994-9", ja: "今は住まいがあるが、将来失うことが心配だ"}
-  obs_i_do_not_have_a_steady_place_to_live_i_am_tempor: {loinc: "LA31995-6", ja: "安定した住まいがない (一時的に他人宅・ホテル・シェルターに滞在、路上・車・空き家・駅・公園で生活など)"}
-  obs_often_true: {loinc: "LA28397-0", ja: "よくあてはまる"}
-  obs_sometimes_true: {loinc: "LA6729-3", ja: "ときどきあてはまる"}
-  obs_never_true: {loinc: "LA28398-8", ja: "あてはまらない"}
+  obs_pregnancy_intention_in_the_next_year_reported: {loinc: "86645-9", ja: "妊娠の希望 (今後1年)"}
+  obs_i_have_a_steady_place_to_live: {loinc: "LA31993-1", ja: "安定した住居あり"}
+  obs_i_have_a_place_to_live_today_but_i_am_worried_ab: {loinc: "LA31994-9", ja: "住居あり (喪失の懸念)"}
+  obs_i_do_not_have_a_steady_place_to_live_i_am_tempor: {loinc: "LA31995-6", ja: "安定した住居なし"}
+  obs_often_true: {loinc: "LA28397-0", ja: "しばしば該当"}
+  obs_sometimes_true: {loinc: "LA6729-3", ja: "ときどき該当"}
+  obs_never_true: {loinc: "LA28398-8", ja: "該当しない"}
   obs_yes: {loinc: "LA33-6", ja: "はい"}
   obs_no: {loinc: "LA32-8", ja: "いいえ"}
-  obs_yes_it_has_kept_me_from_medical_appointments_or: {loinc: "LA30133-5", ja: "はい、通院や薬の入手ができなかった"}
-  obs_yes_it_has_kept_me_from_non_medical_meetings_app: {loinc: "LA30134-3", ja: "はい、通院以外の会合・用事・仕事・必要なものの入手ができなかった"}
+  obs_yes_it_has_kept_me_from_medical_appointments_or: {loinc: "LA30133-5", ja: "はい (通院・服薬に支障)"}
+  obs_yes_it_has_kept_me_from_non_medical_meetings_app: {loinc: "LA30134-3", ja: "はい (通院以外に支障)"}
   obs_not_at_all: {loinc: "LA6568-5", ja: "まったくない"}
   obs_several_days: {loinc: "LA6569-3", ja: "数日"}
   obs_more_than_half_the_days: {loinc: "LA6570-1", ja: "半分以上の日"}
@@ -422,5 +423,23 @@ concepts:
   obs_advance_healthcare_directive_completed: {loinc: "45473-6", ja: "事前指示の作成済み"}
   obs_goals_preferences_and_priorities_for_medical_tre: {loinc: "75773-2", ja: "治療に関する目標・意向・優先事項"}
   obs_care_experience_preference: {loinc: "95541-9", ja: "ケア体験の意向"}
-  obs_yes_cpr: {loinc: "LA33470-8", ja: "CPR を行う"}
-  obs_no_cpr_do_not_attempt_resuscitation: {loinc: "LA33471-6", ja: "CPR を行わない (蘇生を試みない)"}
+  obs_yes_cpr: {loinc: "LA33470-8", ja: "CPR 実施"}
+  obs_no_cpr_do_not_attempt_resuscitation: {loinc: "LA33471-6", ja: "CPR 非実施 (蘇生を試みない)"}
+  nursing_braden_total: {loinc: "38227-5", ja: "ブレーデンスケール合計点"}
+  nursing_barthel_total: {loinc: "96761-2", ja: "バーセルインデックス合計点"}
+  screen_cdr: {loinc: "72088-8", ja: "臨床認知症評価尺度 (CDR)"}
+  screen_phq9_total: {loinc: "44249-1", ja: "PHQ-9 合計点"}
+  screen_phq9_total_reported: {loinc: "44261-6", ja: "PHQ-9 合計点"}
+  screen_phq9_adolescent_total: {loinc: "89204-2", ja: "PHQ-9 青少年版 合計点"}
+  screen_gad7_total: {loinc: "70274-6", ja: "GAD-7 合計点"}
+  screen_phq2_total: {loinc: "55757-9", ja: "PHQ-2 合計点"}
+  screen_polst_cpr_orders: {loinc: "100822-6", ja: "心肺蘇生の指示"}
+  screen_phq9_item_1: {loinc: "44250-9", ja: "PHQ-9 項目1"}
+  screen_phq9_item_2: {loinc: "44255-8", ja: "PHQ-9 項目2"}
+  screen_phq9_item_3: {loinc: "44259-0", ja: "PHQ-9 項目3"}
+  screen_phq9_item_4: {loinc: "44254-1", ja: "PHQ-9 項目4"}
+  screen_phq9_item_5: {loinc: "44251-7", ja: "PHQ-9 項目5"}
+  screen_phq9_item_6: {loinc: "44258-2", ja: "PHQ-9 項目6"}
+  screen_phq9_item_7: {loinc: "44252-5", ja: "PHQ-9 項目7"}
+  screen_phq9_item_8: {loinc: "44253-3", ja: "PHQ-9 項目8"}
+  screen_phq9_item_9: {loinc: "44260-8", ja: "PHQ-9 項目9"}

@@ -79,14 +79,12 @@ def test_jp_lab_panels_and_newborn_labels_have_no_english_words() -> None:
 
 
 def test_every_loinc_entry_has_a_japanese_label_except_the_withheld_ones() -> None:
-    """Clinosim's own wording covers every registered code except: the codes with a third-party copyright
-    notice, the two PHQ-9 items whose notice the server does not list, and 6295-0 (its former label named a
-    different analyte, so it shows the English name) (Issue #4932)."""
+    """Clinosim's own wording covers every registered code except the six Braden subscales (instrument item
+    names, English LOINC name shown) and 6295-0 (its former label named a different analyte) (Issue #4932)."""
     from clinosim.codes.concept_labels import concept_label
-    from clinosim.codes.loinc import loinc_external_copyright
 
     codes = yaml.safe_load(open("clinosim/codes/data/loinc.yaml"))["codes"]
-    withheld = {*loinc_external_copyright(), "44250-9", "44255-8", "6295-0"}
+    withheld = {"38222-6", "38229-1", "38223-4", "38224-2", "38225-9", "38226-7", "6295-0"}
     assert {code for code in codes if not concept_label(code, "ja")} == withheld
 
 

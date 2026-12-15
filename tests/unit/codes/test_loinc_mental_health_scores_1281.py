@@ -47,11 +47,10 @@ def test_mental_health_loinc_display_en(code, en_expected):
     ],
 )
 def test_mental_health_loinc_display_ja(code, ja_substr):
-    """Third-party instruments carry no Japanese rendering (Issue #4932): the
-    Japanese lookup returns the English LOINC display, which names the instrument."""
+    """JP display carries the international acronym so the JP FHIR
+    emit path renders both scripts."""
     ja = lookup("loinc", code, "ja")
-    assert ja == lookup("loinc", code, "en"), f"{code}: expected the English LOINC display, got {ja!r}"
-    assert ja_substr in ja or code == "89204-2"
+    assert ja_substr in ja, f"JP display for {code} missing acronym {ja_substr}: {ja!r}"
 
 
 def test_ssri_cohort_loinc_display_matches_registered_pattern():

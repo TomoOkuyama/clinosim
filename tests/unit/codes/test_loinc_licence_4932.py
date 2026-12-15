@@ -68,13 +68,32 @@ def test_japanese_is_clinosims_own_concept_wording() -> None:
     assert display("loinc", "2345-7", "en") == codes["2345-7"]["en"]
 
 
-def test_third_party_instruments_have_no_japanese_rendering() -> None:
-    """A code that carries a third-party notice (PHQ-9 and its items, GAD-7, Braden, Barthel...) shows the
-    English LOINC name; the PHQ-9 items without a notice in the server data are covered too."""
+def test_instrument_wording_names_the_scale_and_never_renders_an_item() -> None:
+    """For a code that carries a third-party notice (and the PHQ-9 items), Japanese is clinosim's short name of the
+    scale or total score, or a numbered item label; the Braden subscales show the English LOINC name."""
+    import re
+
     codes = _registry()
-    for code in [*loinc_external_copyright(), "44250-9", "44255-8"]:
-        assert concept_label(code, "ja") is None, code
-        assert display("loinc", code, "ja") == codes[code]["en"], code
+    assert concept_label("44249-1", "ja") == "PHQ-9 合計点"
+    items = ["44250-9", "44255-8", "44259-0", "44254-1", "44251-7", "44258-2", "44252-5", "44253-3", "44260-8"]
+    assert [concept_label(c, "ja") for c in items] == [f"PHQ-9 項目{i}" for i in range(1, 10)]
+    for code in ("38222-6", "38229-1", "38223-4", "38224-2", "38225-9", "38226-7"):
+        assert concept_label(code, "ja") is None
+        assert display("loinc", code, "ja") == codes[code]["en"]
+    total_names = re.compile(r"(合計点|尺度|インデックス|指示)")
+    for code in loinc_external_copyright():
+        label = concept_label(code, "ja")
+        assert label is None or total_names.search(label) or re.fullmatch(r"PHQ-9 項目\d", label), (code, label)
+
+
+def test_no_japanese_sentence_renders_a_loinc_question_or_answer() -> None:
+    """Question and answer codes carry short concept labels, not a rendering of the LOINC wording."""
+    table = yaml.safe_load((_CODES / "data" / "clinosim-observation-label.yaml").read_text(encoding="utf-8"))
+    questions = {"88122-7", "88123-5", "93030-5", "96779-4", "89555-7", "68516-4", "69856-3", "69857-1", "69858-9"}
+    questions |= {"69859-7", "69860-5", "69861-3"}
+    for concept in table["concepts"].values():
+        if concept["loinc"] in questions or concept["loinc"].startswith("LA"):
+            assert len(concept["ja"]) <= 20 and not concept["ja"].endswith(("か", "ますか")), concept
 
 
 def test_every_notice_is_recorded_for_a_registered_code_and_carried_in_notice_file() -> None:
