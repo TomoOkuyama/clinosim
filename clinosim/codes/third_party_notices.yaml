@@ -474,3 +474,16 @@ entries:
       The edition of every source named in this file is listed once, in
         clinosim/codes/sources.yaml (specification:
         docs/design-guides/terminology-sources-spec.md).
+
+  - id: wikidata-jp-names
+    heading: Wikidata (Japanese names)
+    source_ids: []
+    countries: [jp]
+    text: |
+      Owner: Wikidata contributors (Wikimedia Foundation)
+      Bundled: Japanese family names and given names with their readings and counts of people (clinosim/locale/jp/names.yaml),
+        built by scripts/build_jp_names_from_wikidata.py from the Wikidata Query Service (https://query.wikidata.org/).
+      Page read on 2026-12-15: "Wikidata:Licensing" https://www.wikidata.org/wiki/Wikidata:Licensing
+        "All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero."
+        Creative Commons Zero (CC0 1.0) requires no attribution; the source is stated here as a fact.
+      Source: Wikidata, https://www.wikidata.org/ (CC0 1.0).
