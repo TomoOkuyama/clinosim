@@ -50,7 +50,7 @@ def test_lipid_extension_produces_all_four_analytes() -> None:
 
 def test_healthy_lft_within_reference_range() -> None:
     labs = derive_lab_values(_healthy_state(), sex="M", age=55)
-    # JCCLS healthy adult ranges — baseline values sit mid-range.
+    # clinosim healthy adult ranges — baseline values sit mid-range.
     assert 40 <= labs["ALP"] <= 130, f"ALP {labs['ALP']} outside 40-130"
     assert 10 <= labs["GGT"] <= 50, f"GGT (M) {labs['GGT']} outside 10-50"
     assert 6.0 <= labs["TP"] <= 8.3, f"TP {labs['TP']} outside 6.0-8.3"

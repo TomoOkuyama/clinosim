@@ -4,111 +4,128 @@
 # Read by: clinosim/locale/loaders/clinical.py, used by
 #   clinosim/modules/output/hospital_course_extractor.py and the FHIR lab output.
 # How to edit: Text edit only; keep the YAML structure and quoting. Each test has one or more rows;
-#   a row may be limited to one sex. The unit must match the unit of the reported result.
+#   a row may be limited to one sex. The unit must match the unit of the reported result. Every
+#   row's text says where its numbers come from; keep that text correct when you change a number.
 # Units: low and high are in the unit given on the same row (UCUM unit strings such as mg/dL, g/dL,
 #   /uL, %).
-# Source: Tietz Clinical Guide to Laboratory Tests, 4th edition (Wu, 2006), cross-checked against
-#   Mayo Clinic Laboratories and Quest Diagnostics reference intervals.
+# Source: the following, read on 2026-12-15; every row says which one it uses:
+#   1. Harmonized reference interval: Friscic et al., "Verification of harmonized reference intervals
+#      in Croatia: is it time for a change?", Biochemia Medica 2026;36(2):020706,
+#      doi:10.11613/BM.2026.020706, Tables 3-5 (hematology, coagulation, clinical chemistry). Licence
+#      CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Values were converted from SI units
+#      to the units used here and rounded; the conversion is by clinosim. Where the paper gives age
+#      or sex bands that clinosim cannot split, the row covers both bands.
+#   2. NHLBI ATP III: National Cholesterol Education Program, "Third Report ... Detection, Evaluation,
+#      and Treatment of High Blood Cholesterol in Adults (Adult Treatment Panel III)", executive summary
+#      (https://www.nhlbi.nih.gov/files/docs/guidelines/atp3xsum.pdf), a US National Institutes of Health
+#      publication that carries no copyright notice in its text: LDL <100 optimal, HDL <40 low, triglycerides
+#      <150 normal, total cholesterol <200 desirable.
+#   3. NIDDK, "Diabetes Tests & Diagnosis" (https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis):
+#      fasting plasma glucose "99 mg/dL or below" is normal. CDC, "A1C test for prediabetes"
+#      (https://www.cdc.gov/diabetes/diabetes-testing/prediabetes-a1c-test.html): A1C "below 5.7%"
+#      is normal. Both are US government pages; they state no separate reuse terms, and no copyright
+#      is claimed on the pages.
+#   4. Simulation setting: no reusable source was read for the test. The numbers are clinosim's own
+#      setting for the simulator, not a published reference interval, and the row text says so.
+#   The earlier table was taken from a commercial textbook (Tietz) and laboratory catalogues; it was
+#   removed because their reuse terms were not found.
 # Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
 #   notation. See docs/reference/glossary.md.
 #
 # Notes:
-#   Laboratory reference ranges — United States
-#   Primary source: Tietz Clinical Guide to Laboratory Tests, 4th Edition (Wu, 2006)
-#   Cross-referenced with: Mayo Clinic Laboratories, Quest Diagnostics reference intervals
-#   https://www.mayocliniclabs.com/test-catalog
-#
-#   These are adult reference intervals. Sex-specific ranges noted where applicable.
+#   Laboratory reference ranges — United States (adult). Sex-specific ranges noted where applicable.
 
-source_url: "https://www.mayocliniclabs.com/test-catalog"
-source_name: "Standard US Reference Intervals (Tietz/Mayo)"
+source_url: "https://doi.org/10.11613/BM.2026.020706"
+source_name: "Harmonized reference intervals (Biochem Med 2026) / NHLBI ATP III / NIDDK / CDC / simulation settings"
 
 ranges:
   # === Hematology ===
   WBC:
-    - {low: 3500, high: 10500, unit: "/uL", text: "Standard reference interval"}
+    - {low: 3400, high: 9700, unit: "/uL", text: "Harmonized reference interval (Biochem Med 2026)"}
   ANC:
     # StatPearls "Neutrophilia" (PMID 34033333): the absolute neutrophil count of an adult
     # "typically ranges between 2500 to 7000 neutrophils/microL" (Issue #4688).
     - {low: 2500, high: 7000, unit: "/uL", text: "Typical adult range"}
   Hb:
-    - {low: 13.5, high: 17.5, unit: "g/dL", text: "Standard reference interval M", sex: "M"}
-    - {low: 12.0, high: 16.0, unit: "g/dL", text: "Standard reference interval F", sex: "F"}
+    - {low: 13.8, high: 17.5, unit: "g/dL", text: "Harmonized reference interval (Biochem Med 2026) M", sex: "M"}
+    - {low: 11.9, high: 15.7, unit: "g/dL", text: "Harmonized reference interval (Biochem Med 2026) F", sex: "F"}
   Hct:
-    - {low: 38.3, high: 48.6, unit: "%", text: "Standard reference interval M", sex: "M"}
-    - {low: 35.5, high: 44.9, unit: "%", text: "Standard reference interval F", sex: "F"}
+    - {low: 41.5, high: 53.0, unit: "%", text: "Harmonized reference interval (Biochem Med 2026) M", sex: "M"}
+    - {low: 35.6, high: 47.0, unit: "%", text: "Harmonized reference interval (Biochem Med 2026) F", sex: "F"}
   Plt:
-    - {low: 150, high: 400, unit: "10*3/uL", text: "Standard reference interval"}
+    - {low: 158, high: 424, unit: "10*3/uL", text: "Harmonized reference interval (Biochem Med 2026)"}
 
   # === Hepatic ===
   AST:
-    - {low: 10, high: 40, unit: "U/L", text: "Standard reference interval"}
+    - {low: 11, high: 34, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026)"}
   ALT:
-    - {low: 7, high: 56, unit: "U/L", text: "Standard reference interval"}
+    - {low: 9, high: 59, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) M", sex: "M"}
+    - {low: 8, high: 41, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) F", sex: "F"}
   GGT:
-    - {low: 9, high: 48, unit: "U/L", text: "Standard reference interval"}
+    - {low: 11, high: 55, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) M", sex: "M"}
+    - {low: 9, high: 35, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) F", sex: "F"}
   ALP:
-    - {low: 44, high: 147, unit: "U/L", text: "Standard reference interval"}
+    - {low: 60, high: 142, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) M", sex: "M"}
+    - {low: 54, high: 153, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) F (<50 y 54-119, >=50 y 64-153)", sex: "F"}
   LDH:
-    - {low: 140, high: 280, unit: "U/L", text: "Standard reference interval"}
+    - {low: 0, high: 241, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) (<241)"}
   T_Bil:
-    - {low: 0.1, high: 1.2, unit: "mg/dL", text: "Standard reference interval"}
+    - {low: 0.2, high: 1.2, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026)"}
   Albumin:
-    - {low: 3.5, high: 5.5, unit: "g/dL", text: "Standard reference interval"}
+    - {low: 4.1, high: 5.1, unit: "g/dL", text: "Harmonized reference interval (Biochem Med 2026) (<70 y)"}
   TP:
-    - {low: 6.0, high: 8.3, unit: "g/dL", text: "Standard reference interval"}
+    - {low: 6.6, high: 8.1, unit: "g/dL", text: "Harmonized reference interval (Biochem Med 2026) (<70 y)"}
   CK:
-    - {low: 55, high: 170, unit: "U/L", text: "Standard reference interval M", sex: "M"}
-    - {low: 30, high: 135, unit: "U/L", text: "Standard reference interval F", sex: "F"}
+    - {low: 0, high: 177, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) M (<177)", sex: "M"}
+    - {low: 0, high: 153, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026) F (<153)", sex: "F"}
 
   # === Renal ===
   Creatinine:
-    - {low: 0.74, high: 1.35, unit: "mg/dL", text: "Standard reference interval M", sex: "M"}
-    - {low: 0.59, high: 1.04, unit: "mg/dL", text: "Standard reference interval F", sex: "F"}
+    - {low: 0.72, high: 1.18, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026) M", sex: "M"}
+    - {low: 0.55, high: 1.02, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026) F", sex: "F"}
   BUN:
-    - {low: 6, high: 20, unit: "mg/dL", text: "Standard reference interval"}
+    - {low: 7.8, high: 23.2, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026) (urea 2.8-8.3 mmol/L)"}
   eGFR:
-    - {low: 60, high: 200, unit: "mL/min/{1.73_m2}", text: "CKD-EPI (>=60 normal)"}
+    - {low: 60, high: 200, unit: "mL/min/{1.73_m2}", text: "Simulation setting (not a published reference interval)"}
 
   # === Electrolytes ===
   Na:
-    - {low: 136, high: 145, unit: "mmol/L", text: "Standard reference interval"}
+    - {low: 137, high: 146, unit: "mmol/L", text: "Harmonized reference interval (Biochem Med 2026)"}
   K:
-    - {low: 3.5, high: 5.0, unit: "mmol/L", text: "Standard reference interval"}
+    - {low: 3.9, high: 5.1, unit: "mmol/L", text: "Harmonized reference interval (Biochem Med 2026)"}
   Cl:
-    - {low: 98, high: 106, unit: "mmol/L", text: "Standard reference interval"}
+    - {low: 97, high: 108, unit: "mmol/L", text: "Harmonized reference interval (Biochem Med 2026)"}
   Ca:
-    - {low: 8.5, high: 10.5, unit: "mg/dL", text: "Standard reference interval"}
+    - {low: 8.6, high: 10.1, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026)"}
 
   # === Glucose/Metabolic ===
   Glucose:
-    - {low: 70, high: 99, unit: "mg/dL", text: "Fasting reference interval (ADA)"}
+    - {low: 76, high: 99, unit: "mg/dL", text: "Fasting: lower bound harmonized RI (Biochem Med 2026), upper bound NIDDK (99 mg/dL or below)"}
   HbA1c:
-    - {low: 4.0, high: 5.6, unit: "%", text: "Normal (ADA), prediabetes 5.7-6.4%"}
+    - {low: 4.0, high: 5.6, unit: "%", text: "Upper bound CDC (normal: below 5.7 %); lower bound is a simulation setting"}
 
   # === Lipids ===
   LDL:
-    - {low: 0, high: 100, unit: "mg/dL", text: "Optimal (ATP III guidelines)"}
+    - {low: 0, high: 100, unit: "mg/dL", text: "NHLBI ATP III (optimal <100)"}
   HDL:
-    - {low: 40, high: 200, unit: "mg/dL", text: "Standard reference interval M", sex: "M"}
-    - {low: 50, high: 200, unit: "mg/dL", text: "Standard reference interval F", sex: "F"}
+    - {low: 40, high: 200, unit: "mg/dL", text: "NHLBI ATP III (low <40); upper bound is a simulation setting"}
   TG:
-    - {low: 0, high: 150, unit: "mg/dL", text: "Normal (ATP III guidelines)"}
+    - {low: 0, high: 150, unit: "mg/dL", text: "NHLBI ATP III (normal <150)"}
   TC:
-    - {low: 0, high: 200, unit: "mg/dL", text: "Desirable (ATP III guidelines)"}
+    - {low: 0, high: 200, unit: "mg/dL", text: "NHLBI ATP III (desirable <200)"}
 
   # === Inflammatory markers ===
   CRP:
-    - {low: 0, high: 8, unit: "mg/L", text: "Standard reference interval"}
+    - {low: 0, high: 5, unit: "mg/L", text: "Harmonized reference interval (Biochem Med 2026) (<5.0)"}
   PCT:
-    - {low: 0, high: 0.05, unit: "ng/mL", text: "Sepsis cutoff (<0.05 normal)"}
+    - {low: 0, high: 0.05, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
   ESR:
-    - {low: 0, high: 15, unit: "mm/h", text: "Standard reference interval M", sex: "M"}
-    - {low: 0, high: 20, unit: "mm/h", text: "Standard reference interval F", sex: "F"}
+    - {low: 2, high: 23, unit: "mm/h", text: "Harmonized reference interval (Biochem Med 2026) M (<50 y 2-13, >=50 y 3-23)", sex: "M"}
+    - {low: 4, high: 28, unit: "mm/h", text: "Harmonized reference interval (Biochem Med 2026) F (<50 y 4-24, >=50 y 5-28)", sex: "F"}
 
   # === Cardiac markers ===
   BNP:
-    - {low: 0, high: 100, unit: "pg/mL", text: "Rule-out heart failure (<100)"}
+    - {low: 0, high: 100, unit: "pg/mL", text: "Simulation setting (not a published reference interval)"}
   # Cardiac troponin I (cTnI). Key matches the canonical analyte name Troponin_I
   # used by observation engine + code_mapping_lab.yaml (LOINC 10839-9).
   # Cardiac troponin I sex-specific 99th-percentile URL per the 4th Universal
@@ -118,90 +135,90 @@ ranges:
     - {low: 0, high: 0.03, unit: "ng/mL", text: "99th percentile upper reference limit (F)", sex: "F"}
   # CK-MB mass. Canonical analyte CK_MB (LOINC 13969-1).
   CK_MB:
-    - {low: 0, high: 5.0, unit: "ng/mL", text: "Upper reference limit (CK-MB mass)"}
+    - {low: 0, high: 5.0, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
   D_dimer:
-    - {low: 0, high: 0.50, unit: "ug/mL", text: "Standard reference interval (<0.50 FEU)"}
+    - {low: 0, high: 0.50, unit: "ug/mL", text: "Simulation setting (not a published reference interval)"}
 
   # === Coagulation ===
   PT_INR:
-    - {low: 0.8, high: 1.1, unit: "{INR}", text: "Standard reference interval (no anticoagulation)"}
+    - {low: 0.8, high: 1.1, unit: "{INR}", text: "Simulation setting (not a published reference interval)"}
   PT:
-    - {low: 11, high: 13, unit: "s", text: "Standard reference interval (PT, seconds)"}
+    - {low: 11, high: 13, unit: "s", text: "Simulation setting (not a published reference interval)"}
   APTT:
-    - {low: 25, high: 38, unit: "s", text: "Standard reference interval"}
+    - {low: 25, high: 38, unit: "s", text: "Simulation setting (not a published reference interval)"}
   Fibrinogen:
-    - {low: 200, high: 400, unit: "mg/dL", text: "Standard reference interval"}
+    - {low: 180, high: 350, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026) (1.8-3.5 g/L)"}
 
   # === Blood gas ===
   pH:
-    - {low: 7.35, high: 7.45, unit: "[pH]", text: "Arterial blood gas reference"}
+    - {low: 7.35, high: 7.45, unit: "[pH]", text: "Simulation setting (not a published reference interval)"}
   pCO2:
-    - {low: 35, high: 45, unit: "mm[Hg]", text: "Arterial blood gas reference"}
+    - {low: 35, high: 45, unit: "mm[Hg]", text: "Simulation setting (not a published reference interval)"}
   pO2:
-    - {low: 80, high: 100, unit: "mm[Hg]", text: "Arterial blood gas reference"}
+    - {low: 80, high: 100, unit: "mm[Hg]", text: "Simulation setting (not a published reference interval)"}
   HCO3:
-    - {low: 22, high: 26, unit: "mmol/L", text: "Arterial blood gas reference"}
-  # Issue #2687: serum chemistries (Mayo Clinic Laboratories reference values).
+    - {low: 22, high: 26, unit: "mmol/L", text: "Simulation setting (not a published reference interval)"}
+  # Issue #2687: serum chemistries.
   CO2:
-    - {low: 22, high: 29, unit: "mmol/L", text: "Standard reference interval"}
+    - {low: 22, high: 29, unit: "mmol/L", text: "Simulation setting (not a published reference interval)"}
   Phosphate:
-    - {low: 2.5, high: 4.5, unit: "mg/dL", text: "Standard reference interval"}
+    - {low: 2.4, high: 4.4, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026)"}
   Mg:
-    - {low: 1.7, high: 2.3, unit: "mg/dL", text: "Standard reference interval"}
+    - {low: 1.6, high: 2.6, unit: "mg/dL", text: "Harmonized reference interval (Biochem Med 2026)"}
   Lactate:
-    - {low: 0.5, high: 2.0, unit: "mmol/L", text: "Standard reference interval"}
+    - {low: 0.5, high: 2.0, unit: "mmol/L", text: "Simulation setting (not a published reference interval)"}
 
   # === Pancreatic ===
   Amylase:
-    - {low: 28, high: 100, unit: "U/L", text: "Standard reference interval"}
+    - {low: 23, high: 91, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026)"}
   Lipase:
-    - {low: 0, high: 60, unit: "U/L", text: "Standard reference interval"}
+    - {low: 13, high: 60, unit: "U/L", text: "Harmonized reference interval (Biochem Med 2026)"}
 
   # === Thyroid ===
   TSH:
-    - {low: 0.27, high: 4.2, unit: "m[IU]/L", text: "Standard reference interval (Mayo)"}
+    - {low: 0.5, high: 5.0, unit: "m[IU]/L", text: "Simulation setting (not a published reference interval)"}
 
   # === Toxicology (Issue #2138) ===
   Ethanol:
-    - {low: 0, high: 10, unit: "mg/dL", text: "Not detected (<10 mg/dL)"}
+    - {low: 0, high: 10, unit: "mg/dL", text: "Simulation setting (not a published reference interval)"}
   Acetaminophen_level:
-    - {low: 0, high: 20, unit: "ug/mL", text: "Screening; therapeutic 10-30, toxic per nomogram"}
+    - {low: 0, high: 20, unit: "ug/mL", text: "Simulation setting (not a published reference interval)"}
   Salicylate:
-    - {low: 0, high: 30, unit: "mg/dL", text: "Screening; toxic >30 mg/dL"}
+    - {low: 0, high: 30, unit: "mg/dL", text: "Simulation setting (not a published reference interval)"}
 
   # === Other ===
   Cortisol:
-    - {low: 6.2, high: 19.4, unit: "ug/dL", text: "AM reference interval (Mayo)"}
+    - {low: 6.0, high: 18.0, unit: "ug/dL", text: "Simulation setting (not a published reference interval); morning"}
 
   # === Tumor markers (Issue #957 slice 1: cancer follow-up) ===
   # Declared under labs_quarterly / labs_annual in chronic_followup.yaml
   # (C18/C22/C34/C50/C61) but missing from reference_range_lab.yaml, so the
   # outpatient emit path was silent-dropping these labs for cancer patients
-  # in remission monitoring. Reference cutoffs from CLSI / CAP tumor-marker
-  # documents (upper limits of clinical normal, remission-expected range).
+  # in remission monitoring. The values are simulation settings (upper limits
+  # expected in remission).
   CEA:
-    - {low: 0, high: 5.0, unit: "ng/mL", text: "Nonsmoker upper limit (smokers < 10)"}
+    - {low: 0, high: 5.0, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
   CA19_9:
-    - {low: 0, high: 37.0, unit: "U/mL", text: "CLSI standard cutoff"}
+    - {low: 0, high: 37.0, unit: "U/mL", text: "Simulation setting (not a published reference interval)"}
   AFP:
-    - {low: 0, high: 10.0, unit: "ng/mL", text: "Standard reference interval"}
+    - {low: 0, high: 10.0, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
   PIVKA_II:
-    - {low: 0, high: 40.0, unit: "mAU/mL", text: "HCC screening cutoff"}
+    - {low: 0, high: 40.0, unit: "mAU/mL", text: "Simulation setting (not a published reference interval)"}
   CA15_3:
-    - {low: 0, high: 30.0, unit: "U/mL", text: "Female breast-cancer follow-up standard"}
+    - {low: 0, high: 30.0, unit: "U/mL", text: "Simulation setting (not a published reference interval)"}
   PSA:
-    - {low: 0, high: 4.0, unit: "ng/mL", text: "Age < 60 upper limit (male only; age >= 60: < 6.5)", sex: "M"}
+    - {low: 0, high: 4.0, unit: "ng/mL", text: "Simulation setting (not a published reference interval)", sex: "M"}
 
   # === Therapeutic drug monitoring (Issue #757 remaining) ===
   # low/high express the therapeutic band; excursions outside flag as H/L.
   Digoxin:
-    - {low: 0.5, high: 2.0, unit: "ng/mL", text: "Therapeutic (DIG trial target 0.5-0.9)"}
+    - {low: 0.5, high: 2.0, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
   Lithium:
-    - {low: 0.6, high: 1.2, unit: "mmol/L", text: "Therapeutic maintenance range"}
+    - {low: 0.6, high: 1.2, unit: "mmol/L", text: "Simulation setting (not a published reference interval)"}
   Tacrolimus:
-    - {low: 5.0, high: 20.0, unit: "ng/mL", text: "Trough; transplant-type dependent, early 10-15 / maintenance 5-10"}
+    - {low: 5.0, high: 20.0, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
   Ciclosporin:
-    - {low: 100, high: 300, unit: "ng/mL", text: "Trough; transplant-type dependent"}
+    - {low: 100, high: 300, unit: "ng/mL", text: "Simulation setting (not a published reference interval)"}
 
 # Therapeutic ranges that replace the reference interval for patients on a
 # listed drug (Issue #2205). `drugs` are catalog drug ids (codes/data/drugs.yaml);

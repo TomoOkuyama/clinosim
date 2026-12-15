@@ -23,7 +23,7 @@ clinosim/
 │   │   ├── addresses.yaml    # 47 prefectures / 50 states + ZIP
 │   │   ├── demographics.yaml # Age dist, incidence rates
 │   │   ├── formatting.yaml   # Date/unit formatting
-│   │   ├── reference_range_lab.yaml  # JCCLS / Tietz reference ranges
+│   │   ├── reference_range_lab.yaml  # reference ranges (cited sources, simulation settings)
 │   │   └── code_mapping_*.yaml  # Internal test name → standard code
 │   └── shared/
 │       ├── chronic_followup.yaml      # Outpatient patterns by chronic dx

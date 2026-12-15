@@ -113,7 +113,7 @@ adapters (FHIR, CSV, narrative) calling `clinosim.codes.display()` at output tim
 - `addresses.yaml` — 47 prefectures / 50 states + ZIP code patterns
 - `demographics.yaml` — population age distribution, disease incidence rates
 - `formatting.yaml` — date and unit formatting rules
-- `reference_range_lab.yaml` — JCCLS / Tietz lab reference ranges
+- `reference_range_lab.yaml` — lab reference ranges (each row cites its source or is labelled a simulation setting)
 - `code_mapping_*.yaml` — internal test name → standard code (kept here because the
   internal name "WBC" is a clinosim implementation detail, not a standard)
 

@@ -710,3 +710,21 @@ Pages read on 2026-12-16:
     「本利用ルールは、CC BY 4.0と互換性があります」 (出典 and 加工の表示 are required).
 出典と加工の表示: 出典：総務省ホームページ (https://www.soumu.go.jp/denshijiti/code.html)。都道府県名と先頭2桁の番号を clinosim contributors が抜き出して
   YAML に整理した (clinosim が加工して作成)。加工後の内容は総務省が作成・保証したものではありません。
+
+
+Laboratory reference ranges
+---------------------------
+Owners: the authors of Friščić et al., Biochemia Medica 2026;36(2):020706
+  (harmonized reference intervals); 厚生労働省 (標準的な健診・保健指導プログラム
+  令和6年度版 別紙5); US National Institutes of Health (NHLBI ATP III, NIDDK);
+  Centers for Disease Control and Prevention (A1C categories).
+Bundled: reference ranges in clinosim/locale/us/reference_range_lab.yaml and
+  clinosim/locale/jp/reference_range_lab.yaml. Every row says which source it
+  uses or that it is a clinosim simulation setting, not a published interval.
+Page read: Biochemia Medica 2026;36(2):020706, doi:10.11613/BM.2026.020706
+  (Europe PMC full text), licence statement "Creative Commons Attribution
+  (http://creativecommons.org/licenses/by/4.0/)". Values were converted from SI
+  units and rounded by clinosim.
+Page read: "利用条件・PDL1.0" https://www.mhlw.go.jp/chosakuken/index.html
+  "コンテンツを利用する際は出典を記載してください。" 出典: 厚生労働省ホームページ.
+  Edited by clinosim: the checkup judgement values are read as range limits.

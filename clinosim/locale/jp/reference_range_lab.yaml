@@ -6,19 +6,33 @@
 #   clinosim/modules/output/hospital_course_extractor.py and the FHIR lab output.
 # How to edit: Text edit only; keep the YAML structure and quoting. Each test has one or more rows;
 #   a row may be limited to one sex with sex: "M" or "F". The unit must match the unit of the
-#   reported result (see reporting_units).
+#   reported result (see reporting_units). Every row's text says where its numbers come from; keep
+#   that text correct when you change a number.
 # Units: low and high are in the unit given on the same row (UCUM unit strings such as mg/dL, g/dL,
 #   /uL, %). reporting_units factor is a dimensionless multiplier from the internal unit.
-# Source: Japan Committee for Clinical Laboratory Standards (JCCLS) common reference ranges 2022
-#   (https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf).
+# Source: the following, read on 2026-12-15; every row says which one it uses:
+#   1. 調和基準範囲 (harmonized reference intervals): Friščić et al., "Verification of harmonized
+#      reference intervals in Croatia: is it time for a change?", Biochemia Medica 2026;36(2):020706,
+#      doi:10.11613/BM.2026.020706, Tables 3-5 (hematology, coagulation, clinical chemistry). Licence
+#      CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Values were converted from SI units
+#      to the units used here and rounded; the conversion is by clinosim. Where the paper gives age
+#      or sex bands that clinosim cannot split, the row covers both bands.
+#   2. 厚労省 標準的な健診・保健指導プログラム (令和6年度版) 別紙5 健診検査項目の保健指導判定値及び
+#      受診勧奨判定値 (https://www.mhlw.go.jp/content/10900000/001231390.pdf). Ministry of Health,
+#      Labour and Welfare content under the 公共データ利用規約 (第1.0版, PDL1.0) at
+#      https://www.mhlw.go.jp/chosakuken/index.html ("コンテンツを利用する際は出典を記載してください。").
+#      出典: 厚生労働省ホームページ. 編集・加工: 判定値を基準範囲の上限・下限として clinosim が
+#      読み替えている (国が作成した基準範囲ではない)。
+#   3. シミュレーション設定値: no reusable source was read for the test. The numbers are clinosim's
+#      own setting for the simulator, not a published reference interval, and the row text says so.
+#   The earlier table copied from the Japan Committee for Clinical Laboratory Standards (JCCLS)
+#   common reference ranges was removed because its site does not allow reproduction without the
+#   owner's permission.
 # Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
-#   notation. JCCLS = Japan Committee for Clinical Laboratory Standards. CRP = C-reactive protein
-#   (inflammation marker). See docs/reference/glossary.md.
+#   notation. CRP = C-reactive protein (inflammation marker). See docs/reference/glossary.md.
 #
 # Notes:
-#   Laboratory reference ranges — Japan (JCCLS共用基準範囲 2022)
-#   Source: 日本臨床検査標準協議会（JCCLS）共用基準範囲 2022年版
-#   https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf
+#   Laboratory reference ranges — Japan
 #
 #   Format per test:
 #   low, high: numeric bounds
@@ -29,102 +43,101 @@
 #   Tests with sex-specific ranges have multiple entries (list).
 #   Tests with a single range have one entry.
 
-source_url: "https://www.jccls.org/wp-content/uploads/2022/10/kijyunhani20221031.pdf"
-source_name: "JCCLS共用基準範囲2022"
+source_url: "https://doi.org/10.11613/BM.2026.020706"
+source_name: "調和基準範囲 (Biochem Med 2026) / 厚労省 標準的な健診・保健指導プログラム / シミュレーション設定値"
 
 # Issue #3011: units in which this country reports an analyte when they
 # differ from the simulator's internal unit (`from`). The reported value is
 # the internal value x `factor`, rounded to `decimals`; the analyte's ranges
 # below are stated in the reported unit. 日本の検査室は CRP を mg/dL で報告
-# する (JCCLS 共用基準範囲 2022: 0.00-0.14 mg/dL)。
+# する。
 reporting_units:
   CRP: {unit: "mg/dL", from: "mg/L", factor: 0.1, decimals: 2}
 
 ranges:
   # === 血液学 ===
   WBC:
-    - {low: 3300, high: 8600, unit: "/uL", text: "JCCLS共用基準範囲2022"}
+    - {low: 3400, high: 9700, unit: "/uL", text: "調和基準範囲（Biochem Med 2026）"}
   Hb:
-    - {low: 13.7, high: 16.8, unit: "g/dL", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 11.6, high: 14.8, unit: "g/dL", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 13.8, high: 17.5, unit: "g/dL", text: "調和基準範囲（Biochem Med 2026） M", sex: "M"}
+    - {low: 11.9, high: 15.7, unit: "g/dL", text: "調和基準範囲（Biochem Med 2026） F", sex: "F"}
   Hct:
-    - {low: 40.7, high: 50.1, unit: "%", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 35.1, high: 44.4, unit: "%", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 41.5, high: 53.0, unit: "%", text: "調和基準範囲（Biochem Med 2026） M", sex: "M"}
+    - {low: 35.6, high: 47.0, unit: "%", text: "調和基準範囲（Biochem Med 2026） F", sex: "F"}
   Plt:
-    - {low: 158, high: 348, unit: "10*3/uL", text: "JCCLS共用基準範囲2022"}
+    - {low: 158, high: 424, unit: "10*3/uL", text: "調和基準範囲（Biochem Med 2026）"}
 
   # === 生化学（肝・胆） ===
   AST:
-    - {low: 13, high: 30, unit: "U/L", text: "JCCLS共用基準範囲2022"}
+    - {low: 11, high: 30, unit: "U/L", text: "上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 31 以上）、下限: 調和基準範囲（Biochem Med 2026）"}
   ALT:
-    - {low: 10, high: 42, unit: "U/L", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 7, high: 23, unit: "U/L", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 9, high: 30, unit: "U/L", text: "上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 31 以上）、下限: 調和基準範囲（Biochem Med 2026） M", sex: "M"}
+    - {low: 8, high: 30, unit: "U/L", text: "上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 31 以上）、下限: 調和基準範囲（Biochem Med 2026） F", sex: "F"}
   GGT:
-    - {low: 13, high: 64, unit: "U/L", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 9, high: 32, unit: "U/L", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 11, high: 50, unit: "U/L", text: "上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 51 以上）、下限: 調和基準範囲（Biochem Med 2026） M", sex: "M"}
+    - {low: 9, high: 50, unit: "U/L", text: "上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 51 以上）、下限: 調和基準範囲（Biochem Med 2026） F", sex: "F"}
   ALP:
-    - {low: 38, high: 113, unit: "U/L", text: "JCCLS共用基準範囲2022（IFCC法）"}
+    - {low: 60, high: 142, unit: "U/L", text: "調和基準範囲（Biochem Med 2026） M", sex: "M"}
+    - {low: 54, high: 153, unit: "U/L", text: "調和基準範囲（Biochem Med 2026） F（50歳未満 54-119、50歳以上 64-153）", sex: "F"}
   LDH:
-    - {low: 124, high: 222, unit: "U/L", text: "JCCLS共用基準範囲2022（IFCC法）"}
+    - {low: 0, high: 241, unit: "U/L", text: "調和基準範囲（Biochem Med 2026）（<241）"}
   T_Bil:
-    - {low: 0.4, high: 1.5, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 0.2, high: 1.2, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）"}
   Albumin:
-    - {low: 4.1, high: 5.1, unit: "g/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 4.1, high: 5.1, unit: "g/dL", text: "調和基準範囲（Biochem Med 2026）（70歳未満）"}
   TP:
-    - {low: 6.6, high: 8.1, unit: "g/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 6.6, high: 8.1, unit: "g/dL", text: "調和基準範囲（Biochem Med 2026）（70歳未満）"}
   CK:
-    - {low: 59, high: 248, unit: "U/L", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 41, high: 153, unit: "U/L", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 0, high: 177, unit: "U/L", text: "調和基準範囲（Biochem Med 2026） M（<177）", sex: "M"}
+    - {low: 0, high: 153, unit: "U/L", text: "調和基準範囲（Biochem Med 2026） F（<153）", sex: "F"}
 
   # === 腎機能 ===
   Creatinine:
-    - {low: 0.65, high: 1.07, unit: "mg/dL", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 0.46, high: 0.79, unit: "mg/dL", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 0.72, high: 1.18, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026） M", sex: "M"}
+    - {low: 0.55, high: 1.02, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026） F", sex: "F"}
   BUN:
-    - {low: 8, high: 20, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 7.8, high: 23.2, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）（尿素 2.8-8.3 mmol/L）"}
   eGFR:
-    - {low: 60, high: 200, unit: "mL/min/{1.73_m2}", text: "CKD診療ガイドライン（≥60正常）"}
+    - {low: 60, high: 200, unit: "mL/min/{1.73_m2}", text: "厚労省 標準的な健診・保健指導プログラム令和6年度版（60 未満を判定値とする）"}
 
   # === 電解質 ===
   Na:
-    - {low: 138, high: 146, unit: "mmol/L", text: "JCCLS共用基準範囲2022"}
+    - {low: 137, high: 146, unit: "mmol/L", text: "調和基準範囲（Biochem Med 2026）"}
   K:
-    - {low: 3.6, high: 4.8, unit: "mmol/L", text: "JCCLS共用基準範囲2022"}
+    - {low: 3.9, high: 5.1, unit: "mmol/L", text: "調和基準範囲（Biochem Med 2026）"}
   Cl:
-    - {low: 101, high: 108, unit: "mmol/L", text: "JCCLS共用基準範囲2022"}
+    - {low: 97, high: 108, unit: "mmol/L", text: "調和基準範囲（Biochem Med 2026）"}
   Ca:
-    - {low: 8.8, high: 10.1, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 8.6, high: 10.1, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）"}
 
   # === 糖代謝 ===
   Glucose:
-    - {low: 73, high: 109, unit: "mg/dL", text: "JCCLS共用基準範囲2022（空腹時）"}
+    - {low: 76, high: 99, unit: "mg/dL", text: "空腹時。上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 100 以上）、下限: 調和基準範囲（Biochem Med 2026）"}
   HbA1c:
-    - {low: 4.9, high: 6.0, unit: "%", text: "JCCLS共用基準範囲2022（NGSP値）"}
+    - {low: 4.0, high: 5.5, unit: "%", text: "上限: 厚労省 標準的な健診・保健指導プログラム令和6年度版（NGSP 5.6 以上で判定）、下限はシミュレーション設定値"}
 
   # === 脂質 ===
   LDL:
-    - {low: 65, high: 163, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 0, high: 119.9, unit: "mg/dL", text: "厚労省 標準的な健診・保健指導プログラム令和6年度版（保健指導判定値 120 以上）"}
   HDL:
-    - {low: 40, high: 90, unit: "mg/dL", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 48, high: 103, unit: "mg/dL", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 40, high: 200, unit: "mg/dL", text: "厚労省 標準的な健診・保健指導プログラム令和6年度版（40 未満で判定）、上限はシミュレーション設定値"}
   TG:
-    - {low: 40, high: 234, unit: "mg/dL", text: "JCCLS共用基準範囲2022 M", sex: "M"}
-    - {low: 30, high: 117, unit: "mg/dL", text: "JCCLS共用基準範囲2022 F", sex: "F"}
+    - {low: 0, high: 149.9, unit: "mg/dL", text: "厚労省 標準的な健診・保健指導プログラム令和6年度版（空腹時 150 以上で判定）"}
   TC:
-    - {low: 142, high: 248, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 130, high: 219, unit: "mg/dL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
 
   # === 炎症マーカー ===
   CRP:
-    - {low: 0, high: 0.14, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 0, high: 0.5, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）（<5.0 mg/L）"}
   PCT:
-    - {low: 0, high: 0.05, unit: "ng/mL", text: "敗血症診断カットオフ（＜0.05 正常）"}
+    - {low: 0, high: 0.05, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   ESR:
-    - {low: 2, high: 10, unit: "mm/h", text: "一般基準値 M", sex: "M"}
-    - {low: 3, high: 15, unit: "mm/h", text: "一般基準値 F", sex: "F"}
+    - {low: 2, high: 23, unit: "mm/h", text: "調和基準範囲（Biochem Med 2026） M（50歳未満 2-13、50歳以上 3-23）", sex: "M"}
+    - {low: 4, high: 28, unit: "mm/h", text: "調和基準範囲（Biochem Med 2026） F（50歳未満 4-24、50歳以上 5-28）", sex: "F"}
 
   # === 心臓マーカー ===
   BNP:
-    - {low: 0, high: 18.4, unit: "pg/mL", text: "JCCLS共用基準範囲2022"}
+    - {low: 0, high: 100, unit: "pg/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   # 心筋トロポニンI (cTnI)。キーは canonical 分析物名 Troponin_I に一致
   # (observation engine + code_mapping_lab.yaml、JLAC10 5C094)。
   # 心筋トロポニン I の性別特異的 99 パーセンタイル URL（第 4 回 MI 世界的定義
@@ -134,89 +147,89 @@ ranges:
     - {low: 0, high: 0.03, unit: "ng/mL", text: "99パーセンタイル上限基準値（cTnI, F）", sex: "F"}
   # CK-MB 質量。canonical 分析物 CK_MB (JLAC10 3B015)。
   CK_MB:
-    - {low: 0, high: 5.0, unit: "ng/mL", text: "基準値上限（CK-MB 質量）"}
+    - {low: 0, high: 5.0, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   D_dimer:
-    - {low: 0, high: 1.0, unit: "ug/mL", text: "基準値（＜1.0）"}
+    - {low: 0, high: 1.0, unit: "ug/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
 
   # === 凝固 ===
   PT_INR:
-    - {low: 0.85, high: 1.15, unit: "{INR}", text: "一般基準値（非ワーファリン服用）"}
+    - {low: 0.85, high: 1.15, unit: "{INR}", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   PT:
-    - {low: 11, high: 13, unit: "s", text: "一般基準値（プロトロンビン時間、秒）"}
+    - {low: 11, high: 13, unit: "s", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   APTT:
-    - {low: 25, high: 38, unit: "s", text: "一般基準値"}
+    - {low: 25, high: 38, unit: "s", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Fibrinogen:
-    - {low: 200, high: 400, unit: "mg/dL", text: "一般基準値"}
+    - {low: 180, high: 350, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）（1.8-3.5 g/L）"}
 
   # === 血液ガス ===
   pH:
-    - {low: 7.35, high: 7.45, unit: "[pH]", text: "動脈血ガス基準値"}
+    - {low: 7.35, high: 7.45, unit: "[pH]", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   pCO2:
-    - {low: 35, high: 45, unit: "mm[Hg]", text: "動脈血ガス基準値"}
+    - {low: 35, high: 45, unit: "mm[Hg]", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   pO2:
-    - {low: 80, high: 100, unit: "mm[Hg]", text: "動脈血ガス基準値"}
+    - {low: 80, high: 100, unit: "mm[Hg]", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   HCO3:
-    - {low: 22, high: 26, unit: "mmol/L", text: "動脈血ガス基準値"}
-  # Issue #2687: 無機リンは JCCLS 共用基準範囲、Mg・総CO2 は共用基準範囲に無く一般基準値。
+    - {low: 22, high: 26, unit: "mmol/L", text: "シミュレーション設定値（公表された基準範囲ではない）"}
+  # Issue #2687: 無機リン・Mg は調和基準範囲、総CO2 はシミュレーション設定値。
   Phosphate:
-    - {low: 2.7, high: 4.6, unit: "mg/dL", text: "JCCLS共用基準範囲2022"}
+    - {low: 2.4, high: 4.4, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）"}
   Mg:
-    - {low: 1.8, high: 2.4, unit: "mg/dL", text: "一般基準値"}
+    - {low: 1.6, high: 2.6, unit: "mg/dL", text: "調和基準範囲（Biochem Med 2026）"}
   CO2:
-    - {low: 22, high: 29, unit: "mmol/L", text: "一般基準値"}
+    - {low: 22, high: 29, unit: "mmol/L", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Lactate:
-    - {low: 0.5, high: 1.6, unit: "mmol/L", text: "一般基準値"}
+    - {low: 0.5, high: 1.6, unit: "mmol/L", text: "シミュレーション設定値（公表された基準範囲ではない）"}
 
   # === 膵酵素 ===
   Amylase:
-    - {low: 44, high: 132, unit: "U/L", text: "JCCLS共用基準範囲2022"}
+    - {low: 23, high: 91, unit: "U/L", text: "調和基準範囲（Biochem Med 2026）"}
   Lipase:
-    - {low: 13, high: 55, unit: "U/L", text: "一般基準値"}
+    - {low: 13, high: 60, unit: "U/L", text: "調和基準範囲（Biochem Med 2026）"}
 
   # === 甲状腺 ===
   TSH:
-    - {low: 0.5, high: 5.0, unit: "m[IU]/L", text: "一般基準値"}
+    - {low: 0.5, high: 5.0, unit: "m[IU]/L", text: "シミュレーション設定値（公表された基準範囲ではない）"}
 
   # === 毒物検査 (Issue #2138) ===
   Ethanol:
-    - {low: 0, high: 10, unit: "mg/dL", text: "検出せず (<10 mg/dL)"}
+    - {low: 0, high: 10, unit: "mg/dL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Acetaminophen_level:
-    - {low: 0, high: 20, unit: "ug/mL", text: "スクリーニング (治療域 10-30)"}
+    - {low: 0, high: 20, unit: "ug/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Salicylate:
-    - {low: 0, high: 30, unit: "mg/dL", text: "スクリーニング (中毒域 >30)"}
+    - {low: 0, high: 30, unit: "mg/dL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
 
   # === その他 ===
   Cortisol:
-    - {low: 6.24, high: 18.0, unit: "ug/dL", text: "早朝基準値"}
+    - {low: 6.0, high: 18.0, unit: "ug/dL", text: "シミュレーション設定値（公表された基準範囲ではない）；早朝"}
 
   # === 腫瘍マーカー (Issue #957 slice 1: cancer follow-up) ===
   # 慢性がんフォローアップ (chronic_followup.yaml: C18/C22/C34/C50/C61) で
   # labs_quarterly / labs_annual に宣言済だが reference_range_lab.yaml 側で
-  # 欠落していたため outpatient emit 経路で silent-drop していた。基準は
-  # JCCLS / メーカー添付文書の一般カットオフ (寛解期の想定範囲)。
+  # 欠落していたため outpatient emit 経路で silent-drop していた。値は
+  # シミュレーション設定値 (寛解期の想定範囲)。
   CEA:
-    - {low: 0, high: 5.0, unit: "ng/mL", text: "非喫煙者一般基準値（喫煙者は < 10）"}
+    - {low: 0, high: 5.0, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   CA19_9:
-    - {low: 0, high: 37.0, unit: "U/mL", text: "一般基準値"}
+    - {low: 0, high: 37.0, unit: "U/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   AFP:
-    - {low: 0, high: 10.0, unit: "ng/mL", text: "一般基準値"}
+    - {low: 0, high: 10.0, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   PIVKA_II:
-    - {low: 0, high: 40.0, unit: "mAU/mL", text: "一般基準値（肝細胞癌診断カットオフ）"}
+    - {low: 0, high: 40.0, unit: "mAU/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   CA15_3:
-    - {low: 0, high: 30.0, unit: "U/mL", text: "一般基準値（女性乳癌フォローアップ）"}
+    - {low: 0, high: 30.0, unit: "U/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   PSA:
-    - {low: 0, high: 4.0, unit: "ng/mL", text: "60歳未満一般基準値（男性のみ、60歳以上は < 6.5）", sex: "M"}
+    - {low: 0, high: 4.0, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）", sex: "M"}
 
   # === 薬物血中濃度モニタリング (Issue #757 remaining) ===
   # 治療域 (therapeutic range) を low/high で表現。治療域外は H/L flag。
   Digoxin:
-    - {low: 0.5, high: 2.0, unit: "ng/mL", text: "治療域（DIG trial 目標 0.5-0.9）"}
+    - {low: 0.5, high: 2.0, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Lithium:
-    - {low: 0.6, high: 1.2, unit: "mmol/L", text: "治療域（維持量 0.6-1.2 mmol/L）"}
+    - {low: 0.6, high: 1.2, unit: "mmol/L", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Tacrolimus:
-    - {low: 5.0, high: 20.0, unit: "ng/mL", text: "移植種別により目標域変動あり、初期は 10-15、維持で 5-10"}
+    - {low: 5.0, high: 20.0, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
   Ciclosporin:
-    - {low: 100, high: 300, unit: "ng/mL", text: "トラフ値、移植種別により目標域変動あり"}
+    - {low: 100, high: 300, unit: "ng/mL", text: "シミュレーション設定値（公表された基準範囲ではない）"}
 
 # 服用薬で決まる治療域 (Issue #2205)。対象薬 (drugs、drugs.yaml の drug_id。
 # 名称・別名は catalog から照合、Issue #2293) を服用中の患者では、通常の
@@ -250,7 +263,7 @@ therapeutic_ranges:
     - {drugs: [warfarin], low: 2.0, high: 3.0, unit: "{INR}", text: "治療域（ワルファリン）"}
 
 # 法定健診 (特定健診・事業者健診) の判定基準 (Issue #2300)。通常の基準範囲
-# (JCCLS) ではなく、保健指導判定値以上を H とする。high は「この値以上で H」、
+# ではなく、保健指導判定値以上を H とする。high は「この値以上で H」、
 # text は referenceRange.text。キーは正規の検査名 (lab_constants.yaml)。
 # 出典: 厚生労働省「標準的な健診・保健指導プログラム (令和6年度版)」
 # 保健指導判定値 (BMI 25、収縮期 130 / 拡張期 85 mmHg、HbA1c 5.6 %、

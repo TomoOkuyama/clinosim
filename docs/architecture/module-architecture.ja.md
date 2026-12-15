@@ -24,7 +24,7 @@ clinosim/
 │   │   ├── addresses.yaml    # 47 都道府県 / 50 州 + ZIP
 │   │   ├── demographics.yaml # 年齢分布、incidence
 │   │   ├── formatting.yaml   # 日付/単位フォーマット
-│   │   ├── reference_range_lab.yaml  # JCCLS / Tietz 基準範囲
+│   │   ├── reference_range_lab.yaml  # 基準範囲 (出典付き・シミュレーション設定値)
 │   │   └── code_mapping_*.yaml  # 内部検査名 → 標準コード
 │   └── shared/
 │       ├── chronic_followup.yaml      # 慢性疾患別外来パターン

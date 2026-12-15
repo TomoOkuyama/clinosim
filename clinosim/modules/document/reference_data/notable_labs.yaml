@@ -31,8 +31,8 @@
 #   findings: the abnormality that a flagged result of an analyte names, by the side of the reference
 #     range it is on (high / low; the panic flag "critical" is placed on its side by the panic
 #     thresholds of observation/reference_data/lab_constants.yaml). By default only a panic result
-#     names it (a value merely outside a country's reference interval, for example K above 4.8 in the
-#     Japanese JCCLS interval, is not yet "hyperkalemia"); `beyond` names it for a flagged value
+#     names it (a value merely outside a country's reference interval, for example K just above the
+#     Japanese reference interval, is not yet "hyperkalemia"); `beyond` names it for a flagged value
 #     strictly beyond that cut-off; `any_flag` for every flagged value on that side. A hemolysed
 #     specimen (flag H*) names "hemolyzed" instead. Display text: locale/shared/narrative_phrases.yaml,
 #     lab_finding.<slug>.
@@ -67,7 +67,7 @@
 #   heart markers; BUN, eGFR, Creatinine = kidney markers; ALT, AST, T-Bil = liver markers; Plt =
 #   platelets; Hb = hemoglobin; HbA1c = average blood sugar; LDL / HDL / TG / TC = cholesterol and
 #   fats; K = potassium; Na = sodium; AKI = acute kidney injury; KDIGO = Kidney Disease: Improving
-#   Global Outcomes; JCCLS = Japan Committee for Clinical Laboratory Standards. More:
+#   Global Outcomes. More:
 #   docs/reference/glossary.md.
 #
 # History: The file was added with Issue #3230; the relevance ordering came with Issue #3545.

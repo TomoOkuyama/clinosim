@@ -255,7 +255,7 @@ class TestDeriveLabValues:
         # Issue #430 (base 30->15 recalibration): thresholds updated from
         # implementation-derived targets (MI 100-400, HF >800) to clinical-guideline-
         # sourced bands:
-        #   - normal < 50 pg/mL  — JCCLS healthy reference (M<18.4 / F<22.9)
+        #   - normal < 50 pg/mL  — clinosim healthy reference (healthy-volunteer target)
         #   - MI < 200 pg/mL     — uncomplicated MI without HF is commonly <100
         #                          per JCS 2018 HF guideline; the <200 ceiling still
         #                          allows moderate elevation from ventricular stress

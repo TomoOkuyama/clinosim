@@ -7,7 +7,7 @@ that previously appeared as bare literals at 2 sites in
 Tests:
 1. Exact values pinned so a tuning change is intentional and reviewable.
 2. Correct types (float / tuple / frozenset).
-3. HEMOLYSIS_PRONE_LABS is the JCCLS-flagged K/LDH pair — adding a new
+3. HEMOLYSIS_PRONE_LABS is the laboratory-convention K/LDH pair — adding a new
    analyte here must be a conscious PR, not accidental drift.
 4. AST guard: no bare `0.02` / `0.03` / `(1.2, 1.8)` / `("K", "LDH")` for
    the pre-analytical role in `inpatient.py` outside the canonical import

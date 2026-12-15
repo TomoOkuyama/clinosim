@@ -117,7 +117,7 @@ class ClinicalDiagnosis:
 - `addresses.yaml` — 47 都道府県 / 50 州 + 郵便番号パターン
 - `demographics.yaml` — 人口年齢分布、疾患 incidence
 - `formatting.yaml` — 日付と単位のフォーマット規則
-- `reference_range_lab.yaml` — JCCLS / Tietz 検査基準範囲
+- `reference_range_lab.yaml` — 検査基準範囲 (各行に出典を記載、出典なしはシミュレーション設定値と明記)
 - `code_mapping_*.yaml` — 内部検査名 → 標準コード (内部名 "WBC"
   は clinosim 実装詳細で標準ではないため、ここに残る)
 

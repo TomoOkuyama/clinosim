@@ -11,8 +11,8 @@
 #   empty sex.
 # Units: low and high are in the unit given on the same row (UCUM strings such as mg/L or /uL);
 #   age_min and age_max in years.
-# Source: Placeholder; the real file takes its ranges from the national clinical society (for
-#   example JCCLS in Japan, Tietz in the US).
+# Source: Placeholder; the real file takes its ranges from sources whose reuse terms you have read
+#   (government documents, openly licensed publications), and records the source and the date read.
 # Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
 #   notation. See docs/reference/glossary.md.
 #
@@ -26,8 +26,8 @@
 #       - ... more strata
 #
 #   When a lab has no sex/age dependency use a single row with sex="".
-#   Sources: national clinical society / hospital consensus (JCCLS for JP,
-#   Tietz for US, etc.)
+#   Sources: only sources whose reuse terms allow copying; record the source and the
+#   date read in the file header. Where none is found, label the row as a simulation setting.
 
 ranges:
   CRP:

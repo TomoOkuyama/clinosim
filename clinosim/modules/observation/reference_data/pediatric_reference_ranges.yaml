@@ -40,8 +40,8 @@
 #   normal range. A published strict threshold ("< 60", "> 60") is stored as
 #   the nearest value flagged at-or-beyond (59, 61).
 # labs: bands are keyed by age in completed YEARS, optionally per sex. The
-#   same intervals are used for US and JP output: the JCCLS 共用基準範囲 2022
-#   (JP adult source) covers adults only. The generator centres a child's
+#   same intervals are used for US and JP output: the adult reference ranges
+#   of locale/<cc>/reference_range_lab.yaml cover adults only. The generator centres a child's
 #   true value on the interval midpoint (physiology engine, scaled from the
 #   adult baseline), so disease effects keep their relative size.
 

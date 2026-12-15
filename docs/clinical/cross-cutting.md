@@ -14,7 +14,7 @@ Lab values are not stored per patient in a file. Each patient has hidden physiol
 | Panels | `clinosim/modules/observation/reference_data/lab_panels.yaml` | Component analytes of each panel |
 | Order-name aliases and routing | `clinosim/modules/observation/reference_data/lab_aliases.yaml`, `order_routing.yaml` | What an order name resolves to. A wrong entry here fails silently |
 | Reference ranges, United States | `clinosim/locale/us/reference_range_lab.yaml` | Reference ranges |
-| Reference ranges, Japan | `clinosim/locale/jp/reference_range_lab.yaml` | JCCLS shared reference ranges (2022), therapeutic ranges and health-checkup ranges |
+| Reference ranges, Japan | `clinosim/locale/jp/reference_range_lab.yaml` | reference ranges (cited sources and labelled simulation settings), therapeutic ranges and health-checkup ranges |
 | Reference ranges, children | `clinosim/modules/observation/reference_data/pediatric_reference_ranges.yaml` | Vital-sign and lab ranges by age |
 | Microbiology | `clinosim/modules/observation/reference_data/microbiology.yaml` | Cultures, organisms, antibiotics tested for susceptibility |
 | Hemolysis and redraw | `clinosim/modules/observation/reference_data/hemolysis_redraw.yaml` | Pre-analytical redraw behavior |
@@ -134,7 +134,7 @@ Display rule: in an English code system the English display is kept; the localiz
 |---|---|
 | `clinosim/locale/us/` and `clinosim/locale/jp/` | Per-country epidemiology, reference ranges, code mappings, practice patterns (`care_practice.yaml`), code-status rates. Shared English and Japanese wording is in `clinosim/locale/shared/` |
 | Inside a disease file | `drugs.first_line` under the `japan` and `us` slots, `target_los`, `outcome_benchmarks`; text fields with `en` and `ja` |
-| Japan only | Care level, JCCLS reference ranges, JLAC10, YJ and HOT drug codes, K-codes, health-checkup content, MEDIS disease key |
+| Japan only | Care level, reference ranges, JLAC10, YJ and HOT drug codes, K-codes, health-checkup content, MEDIS disease key |
 | United States only | ICD-10-CM, RxNorm, CPT, `clinosim/locale/us/ckd_under60_prevalence.yaml` |
 | Hospital and staffing | `clinosim/config/hospital_small.yaml`, `hospital_operations.yaml`, `hospital_large.yaml`; per-country practice `clinosim/config/us.yaml`, `clinosim/config/japan.yaml` |
 | Country logic in code | `clinosim/countries/jp/` (lab coding, drug order codes, triage) |

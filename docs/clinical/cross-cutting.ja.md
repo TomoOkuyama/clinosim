@@ -14,7 +14,7 @@
 | パネル | `clinosim/modules/observation/reference_data/lab_panels.yaml` | 各パネルの構成項目 |
 | オーダー名の別名と振り分け | `clinosim/modules/observation/reference_data/lab_aliases.yaml`、`order_routing.yaml` | オーダー名がどの項目に解決されるか。ここの誤りは気付かれずに通る |
 | 基準範囲 (米国) | `clinosim/locale/us/reference_range_lab.yaml` | 基準範囲 |
-| 基準範囲 (日本) | `clinosim/locale/jp/reference_range_lab.yaml` | JCCLS 共用基準範囲 (2022)、治療域、健診の基準範囲 |
+| 基準範囲 (日本) | `clinosim/locale/jp/reference_range_lab.yaml` | 基準範囲 (出典を記載したものとシミュレーション設定値)、治療域、健診の基準範囲 |
 | 基準範囲 (小児) | `clinosim/modules/observation/reference_data/pediatric_reference_ranges.yaml` | 年齢別のバイタルサイン・検査の基準範囲 |
 | 微生物検査 | `clinosim/modules/observation/reference_data/microbiology.yaml` | 培養、菌種、感受性を調べる抗菌薬 |
 | 溶血と再採血 | `clinosim/modules/observation/reference_data/hemolysis_redraw.yaml` | 分析前の再採血の挙動 |
@@ -134,7 +134,7 @@
 |---|---|
 | `clinosim/locale/us/` と `clinosim/locale/jp/` | 国別の疫学、基準範囲、コード対応、診療の実態 (`care_practice.yaml`)、コードステータスの割合。英語・日本語共通の文言は `clinosim/locale/shared/` |
 | 疾患ファイルの中 | `japan` と `us` の枠にある `drugs.first_line`、`target_los`、`outcome_benchmarks`。`en` と `ja` を持つ文のフィールド |
-| 日本のみ | 要介護度、JCCLS 基準範囲、JLAC10、YJ・HOT の薬剤コード、K コード、健診の内容、MEDIS 病名キー |
+| 日本のみ | 要介護度、基準範囲、JLAC10、YJ・HOT の薬剤コード、K コード、健診の内容、MEDIS 病名キー |
 | 米国のみ | ICD-10-CM、RxNorm、CPT、`clinosim/locale/us/ckd_under60_prevalence.yaml` |
 | 病院と人員 | `clinosim/config/hospital_small.yaml`、`hospital_operations.yaml`、`hospital_large.yaml`。国別の診療は `clinosim/config/us.yaml`、`clinosim/config/japan.yaml` |
 | コードにある国別ロジック | `clinosim/countries/jp/` (検査のコーディング、薬剤オーダーのコード、トリアージ) |

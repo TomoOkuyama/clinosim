@@ -153,7 +153,7 @@ def test_finding_named_only_beyond_its_definition() -> None:
         labs = [_lab(name, value, flag, "2026-02-26T06:00:00", "mmol/L")]
         return [p.finding for p in select_notable_labs(labs, ADMIT, 2)]
 
-    assert finding("K", 5.0, "H") == [None]  # above a JCCLS interval only
+    assert finding("K", 5.0, "H") == [None]  # above a clinosim interval only
     assert finding("K", 6.8, "critical") == ["hyperkalemia"]
     assert finding("Na", 136.0, "L") == [None]
     assert finding("Na", 132.0, "L") == ["hyponatremia"]
