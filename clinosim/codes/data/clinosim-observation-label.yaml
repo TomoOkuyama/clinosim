@@ -425,8 +425,8 @@ concepts:
   obs_care_experience_preference: {loinc: "95541-9", ja: "ケア体験の意向"}
   obs_yes_cpr: {loinc: "LA33470-8", ja: "CPR 実施"}
   obs_no_cpr_do_not_attempt_resuscitation: {loinc: "LA33471-6", ja: "CPR 非実施 (蘇生を試みない)"}
-  nursing_braden_total: {loinc: "38227-5", ja: "ブレーデンスケール合計点"}
-  nursing_barthel_total: {loinc: "96761-2", ja: "バーセルインデックス合計点"}
+  nursing_braden_total: {loinc: "38227-5", ja: "ブレーデンスケール合計スコア"}
+  nursing_barthel_total: {loinc: "96761-2", ja: "バーセルインデックス合計スコア"}
   screen_cdr: {loinc: "72088-8", ja: "臨床認知症評価尺度 (CDR)"}
   screen_phq9_total: {loinc: "44249-1", ja: "PHQ-9 合計点"}
   screen_phq9_total_reported: {loinc: "44261-6", ja: "PHQ-9 合計点"}
