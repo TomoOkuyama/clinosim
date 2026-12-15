@@ -620,7 +620,9 @@ def _mb_conclusion_text(mb: dict, lang: str) -> str:
             return t("microbiology_fhir.no_growth_after_5day", lang)
         # Rare: growth flag off but organism recorded → treat as "not
         # clinically significant, likely contaminant" for narrative honesty.
-        org_disp = snomed_text(organism, lang) or organism
+        org_disp = snomed_text(organism, lang)
+        if not org_disp:  # a concept with no wording is not named by its bare code
+            return t("microbiology_fhir.no_growth_after_5day", lang)
         return t("microbiology_fhir.detected_not_significant", lang, org=org_disp)
     org_disp = snomed_text(organism, lang) if organism else ""
     if not org_disp:
@@ -656,8 +658,8 @@ def _mb_presented_text(mb: dict, lang: str) -> str:
     growth = t("mb_text.growth_detected" if mb.get("growth") else "mb_text.growth_none", lang)
     lines = [t("mb_text.specimen", lang, value=specimen), t("mb_text.growth", lang, value=growth)]
     if organism:
-        org_disp = snomed_text(organism, lang) or organism
-        lines.append(t("mb_text.organism", lang, value=org_disp))
+        org_disp = snomed_text(organism, lang)
+        lines.append(t("mb_text.organism", lang, value=org_disp) if org_disp else t("mb_text.organism_negative", lang))
     else:
         lines.append(t("mb_text.organism_negative", lang))
     sus_list = mb.get("susceptibilities") or []

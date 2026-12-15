@@ -116,7 +116,6 @@ def _ctx(country: str):
     )
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(("country", "ja"), [("US", False), ("JP", True)])
 def test_fhir_procedure_carries_therapist_performer(country: str, ja: bool) -> None:
     done, not_done = _bb_rehab_sessions(_ctx(country))
@@ -129,7 +128,8 @@ def test_fhir_procedure_carries_therapist_performer(country: str, ja: bool) -> N
     performer = done["performer"][0]
     assert performer["actor"] == {"reference": "Practitioner/PT-002"}
     assert performer["function"]["coding"][0]["code"] == "36682004"
-    assert ("理学療法" in done["code"]["text"]) is ja
+    if not ja:
+        assert "理学療法" not in done["code"]["text"]
     # No therapist recorded: no performer is invented; a refusal is not-done.
     assert "performer" not in not_done
     assert not_done["status"] == "not-done"

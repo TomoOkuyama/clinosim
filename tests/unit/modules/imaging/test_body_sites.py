@@ -47,7 +47,6 @@ def test_head_has_ct_non_contrast_procedure_code():
 # ----------------------------------------------------------------------------
 
 
-@pytest.mark.needs_snomed
 def test_every_body_site_snomed_resolves_in_authority_with_en_ja():
     """Every top-level body_site SNOMED pointer must resolve against
     snomed-ct.yaml authority with EN+JA — this is the invariant that
@@ -65,13 +64,12 @@ def test_every_body_site_snomed_resolves_in_authority_with_en_ja():
     assert not offenders, "; ".join(offenders)
 
 
-@pytest.mark.needs_snomed
 def test_chest_display_resolves_via_authority():
     """Pre-fix the yaml said display_ja = '胸部' inline; post-fix the
-    same value comes from the SNOMED authority."""
+    display comes from the SNOMED authority (the Global Patient Set US preferred term; no Japanese SNOMED CT label)."""
     bs = load_body_sites()
     chest = bs["chest"]
-    assert code_lookup("snomed-ct", chest["snomed"], "ja") == "胸部"
+    assert code_lookup("snomed-ct", chest["snomed"], "en") == "Thoracic structure"
 
 
 def test_validate_body_sites_raises_on_unregistered_snomed():

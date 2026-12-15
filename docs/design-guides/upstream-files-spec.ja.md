@@ -1,0 +1,85 @@
+# 上流ファイル — 仕様
+
+状態: **規範**。外部の提供元が公開するファイル (用語リリース、コード一覧、FHIR パッケージ) を同梱・取得・読み取り・更新する変更は、すべてこの文書に従う。従えない変更は、同じ PR で理由を添えてこの文書を改訂する。
+
+英語版: [`upstream-files-spec.md`](upstream-files-spec.md)
+
+版・パッケージの固定・チェックサム・ライセンスの事実は、マニフェスト `clinosim/codes/sources.yaml` に置き、[`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) が管理する。提供元が自由な再配布を認めていない内容は [`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) が扱う。この文書は、提供元のファイルそのものを使う共通の方法を定める。形式は [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md) と同じ (規則・正準関数・ガードテスト)。
+
+## 1. 規則
+
+1. **無変更で同梱するか、取得する。** ソースの条件が再配布を認めるなら、clinosim は提供元のファイルを公開されたまま (同じ名前・同じバイト列) 同梱し、実行時に読む。認めないなら `fetch-required` とし、利用者が用語キャッシュへ取得する。第 3 の方法はない。
+2. **clinosim が書き直した抜粋を置かない。** 同梱した上流ファイルの代わりに、JSON や YAML の部分集合、再エンコードしたコピー、再圧縮したアーカイブ、「整えた」表を置かない。同梱ファイルから clinosim が自分で作った派生表も同じ扱いで禁止する。ファイルは必要な場所で読み、必要な行をメモリに保持する (第 3 節)。
+3. **clinosim 自身のデータは clinosim のデータ。** clinosim が作ったマッピング (UCUM の別名、内部キーからコードへの対応、各言語の言い回し) は `codes/data/` とロケールファイルにある clinosim のデータで、上流ファイルではなく、上流のハッシュも持たない。
+4. **1 プロセスにつき 1 回だけ読む。** 上流ファイルは必ず `clinosim/codes/upstream.py` (第 3 節) を通して読む。ほかの場所でファイルを開く・解析する・独自にキャッシュすることはしない。
+5. **使う前に検証する。** プロセス内の最初の読み取りで、ファイルの SHA-256 をマニフェストと照合し、不一致なら読まない。
+6. **条件が認める範囲だけ使う。** ソースの `license` ブロックに提供元が認める内容を記録し、コードはその部分だけを読む (SNOMED CT Global Patient Set なら、識別子・有効フラグ・名称・米国の優先語まで。階層・関係・定義は使わない)。
+
+## 2. マニフェストの項目
+
+ソースは `clinosim/codes/sources.yaml` の `upstream_files` に上流ファイルを列挙する。
+
+| 項目 | 意味 |
+|---|---|
+| `file` | 公開されたままのファイル名。変更しない |
+| `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
+| `url` | 提供元が公開している場所 |
+| `retrieved` | そこから取得した日 |
+| `format` | `tsv` または `csv` (単純な表)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ) |
+| `key` | `tsv` / `csv` のとき、行を識別する列の見出し |
+| `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`json`)、表なら `key` |
+
+ファイルを同梱するソースは `handling: bundled-upstream`・`distribution: bundled` で、ファイルは `clinosim/codes/upstream/` に置く。取得必須ソースも同じ項目を持ち、ファイルは `<用語キャッシュ>/<ソース ID>#<版>/` から読む。ソースの `license`・`attribution`・`edition` は [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) の置き場所のままで、通知 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、`clinosim/codes/third_party_notices.yaml`) に提供元の著作権表示とライセンスを載せる。
+
+`clinosim/codes/upstream/` は `.gitattributes` で `-text -diff` とし、git がバイト列を書き換えないようにする。sdist と wheel にもそのまま含まれる。
+
+## 3. 正準関数
+
+すべて `clinosim/codes/upstream.py` にある。
+
+| 関数 | 役割 |
+|---|---|
+| `table(source_id, member=None, *, file=None, keys=None, cache=None)` | 解析済みのファイルまたはメンバー。1 プロセスで 1 回だけ読む。表は `{キー: {列: 文字列}}`、`json` は解析したオブジェクト。`keys` を渡すとその行だけを保持する (数十万行のうち数百行しか要らない呼び出し側向け)。 |
+| `row(source_id, key, member=None, ...)` | 1 行、無ければ `None`。 |
+| `value(source_id, key, column, member=None, ...)` | 1 行のうち 1 列、無ければ `None`。 |
+| `file_path(source_id, file=None, *, cache=None)` | ファイルの場所。同梱ソースはパッケージ内、取得必須ソースは用語キャッシュ (無ければ `FetchedContentMissingError`。ほかの取得ソースと同じ案内)。 |
+| `manifest_entry(source_id, file=None)` | そのファイルのマニフェスト項目。 |
+| `clear_cache()` | 解析済みの表・検証済みのハッシュ・回数を忘れる。ファイルやマニフェストを差し替えるテストは前後で呼ぶ。pytest-xdist のワーカーごとに別のキャッシュを持つ。 |
+| `parse_count(source_id=None, member=None)` | そのプロセスがファイルを解析した回数。テストが 1 回であることを確かめる。 |
+
+アーカイブは `zipfile` / `tarfile` でそのまま読み、ディスクには何も書かない。呼び出し側は自分の領域のそばに補助関数 (例: `clinosim/codes/snomed_gps.py`) を足し、2 つ目のリーダーは作らない。
+
+## 4. ソースの追加
+
+1. 提供元の条件を読み、マニフェストに記録する (`license`、読んだ日付つき)。変更なしの再配布を認めるなら同梱し、そうでなければ `fetch-required` にする ([`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md))。
+2. ファイルを `clinosim/codes/upstream/` にバイト単位でコピーする (同梱の場合)。開く・展開する・再圧縮する・整形することはしない。
+3. `upstream_files` (ファイル名、SHA-256、URL、取得日、形式、キー列またはメンバー) を持つソースを追加する。
+4. 1 つの補助関数から `upstream.table` で読む。同じ内容から clinosim が作った表は削除する。
+5. 提供元の著作権表示、ライセンス名と URL、リリース、「無変更で含む」旨を通知に書く。
+6. ガードテスト (第 6 節) を実行する。
+
+## 5. ソースの更新 (新しいリリース)
+
+1. `clinosim/codes/upstream/` のファイルを新しいリリースにバイト単位で置き換える (提供元がファイル名を変えたら名前も変え、古いファイルは削除する)。
+2. マニフェストの `file`・`sha256`・`retrieved` とソースの `edition` を更新する。通知と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` のリリースも更新する。
+3. 表示文の比較をやり直す。clinosim が使うコードのうち前のリリースから文言が変わったものを一覧にし、1 件ずつ判断する (表示の変化は出力の変化なので、それが現れるゴールデンを再生成し、PR に書く)。
+4. ガードテストを実行する。ハッシュがマニフェストと違うファイルや、マニフェストに無い上流ファイルは失敗する。
+
+SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml` の各概念について、新旧リリースの米国優先語と有効フラグを比べる。無効になった概念や消えた概念は、先にマッピング表で置き換える。
+
+## 6. ガードテスト
+
+`tests/unit/codes/test_upstream_files_4952.py`:
+
+- 同梱の上流ファイルはすべてマニフェストの SHA-256 と一致し、`clinosim/codes/upstream/` に未登録のファイルはない。
+- Global Patient Set の zip は公開された SHA-256 を持つ。
+- 最初の読み取りは改変されたファイルを拒否する。表は 1 回だけ解析され共有される (カウンタ)。
+- キャッシュに無い取得必須ファイルは案内のエラーになる。
+- マニフェストは、キー列・メンバー・正しいハッシュのいずれかが欠けた項目を拒否する。
+- `clinosim/` のどこにも SNOMED CT の階層・関係を使っていない。
+
+`tests/unit/codes/test_snomed_not_bundled_4926.py` は、clinosim が書いた SNOMED CT の記述がツリー (YAML・JSON・Python・Markdown) に残らないことを保証し、SNOMED CT のテキストファイルとしてはマニフェストが固定する無変更の zip 1 つだけを許す。
+
+## 7. SNOMED CT Global Patient Set (最初の利用者)
+
+ソース `snomed-gps`: `SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip` (CC BY-ND 4.0)。`clinosim/codes/snomed_gps.py` が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が `clinosim terminology fetch snomed-ct` で導入した自分の内容 (ソース `snomed-ct`、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは `clinosim/codes/data/snomed-ct.yaml` にある概念だけである。

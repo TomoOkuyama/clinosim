@@ -161,6 +161,9 @@ clinosim/codes/
   procedures.py                   procedure codes and names
   snomed.py                       SNOMED CT displays and internal-key maps
   snomed_concepts.py              named SNOMED CT concept constants
+  snomed_gps.py                   SNOMED CT US displays: bundled Global Patient Set, user content first
+  upstream.py                     shared cached loader of upstream files as published (docs/design-guides/upstream-files-spec.md)
+  upstream/                       upstream files bundled unmodified (the SNOMED CT Global Patient Set zip)
   ucum.py                         UCUM units for FHIR Quantities
   yj.py                           YJ / HOT JP drug code formats and the
                                   YJ codes verified against the MEDIS

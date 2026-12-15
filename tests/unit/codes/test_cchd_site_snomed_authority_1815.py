@@ -39,20 +39,17 @@ pytestmark = pytest.mark.unit
 # ----------------------------------------------------------------------------
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
-    "code,expected_en,expected_ja",
+    "code,expected_en",
     [
-        ("368209003", "Right upper arm structure", "右上腕"),
-        ("56459004", "Foot structure", "足部"),
+        ("368209003", "Right upper arm structure"),
+        ("56459004", "Foot structure"),
     ],
 )
-def test_cchd_body_site_codes_registered_in_snomed_authority(code: str, expected_en: str, expected_ja: str) -> None:
-    """Both CCHD body-site codes must have EN+JA displays in the
-    snomed-ct.yaml authority — regression guard against future
-    retirement."""
+def test_cchd_body_site_codes_registered_in_snomed_authority(code: str, expected_en: str) -> None:
+    """Both CCHD body-site codes must have an EN display (the Global Patient Set US preferred term) —
+    regression guard against future retirement."""
     assert code_lookup("snomed-ct", code, "en") == expected_en
-    assert code_lookup("snomed-ct", code, "ja") == expected_ja
 
 
 # ----------------------------------------------------------------------------
@@ -108,7 +105,6 @@ def test_newborn_fhir_emit_module_no_longer_exports_wrong_dict() -> None:
 # ----------------------------------------------------------------------------
 
 
-@pytest.mark.needs_snomed
 def test_cchd_pulse_ox_emit_right_hand_uses_right_upper_arm_snomed() -> None:
     """The emit path produces a FHIR Observation with
     ``bodySite.coding.code = 368209003`` (not the pre-fix 368208006)

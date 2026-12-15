@@ -12,7 +12,6 @@ from clinosim.modules.output.fhir_r4.encounters.encounter import _build_encounte
 pytestmark = pytest.mark.unit
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "enc_type,code,en",
     [
@@ -27,23 +26,3 @@ def test_encounter_type_display_us(enc_type, code, en):
     coding = resource["type"][0]["coding"][0]
     assert coding["code"] == code
     assert coding["display"] == en == lookup("snomed-ct", code, "en")
-
-
-@pytest.mark.needs_snomed
-@pytest.mark.parametrize(
-    "enc_type,code,ja",
-    [
-        ("inpatient", "32485007", "入院"),
-        ("emergency", "4525004", "救急外来受診"),
-        ("outpatient", "270427003", "外来受診"),
-        ("icu", "183452005", "救急入院"),
-    ],
-)
-def test_encounter_type_display_jp(enc_type, code, ja):
-    resource = _build_encounter({"encounter_id": "E1", "encounter_type": enc_type}, "P1", country="JP")
-    concept = resource["type"][0]
-    coding = concept["coding"][0]
-    assert coding["code"] == code
-    # Dual slot (Issue #2337): English SNOMED display in the coding, Japanese in text.
-    assert coding["display"] == lookup("snomed-ct", code, "en")
-    assert concept["text"] == ja == lookup("snomed-ct", code, "ja")

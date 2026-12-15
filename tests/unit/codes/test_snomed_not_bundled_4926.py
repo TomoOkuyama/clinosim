@@ -1,13 +1,18 @@
-"""Issue #4926: clinosim ships no SNOMED CT description; US displays come from the user's own SNOMED CT content.
+"""Issues #4926 and #4950: clinosim writes no SNOMED CT description of its own. The only SNOMED CT text it ships is the
+Global Patient Set zip, byte for byte as SNOMED International published it (``clinosim/codes/upstream/``); US displays
+come from it, or from the user's own SNOMED CT content when installed.
 
-The guard keeps every removed file and every description out of the tree (the wheel and the sdist pack all of
-``clinosim/``). The descriptions are not written here: ``snomed_removed_hashes.txt`` holds only SHA-256 digests of
+The guard keeps every clinosim-written description out of the tree (YAML, JSON, Python, Markdown; the wheel and the
+sdist pack all of ``clinosim/``) and allows exactly one SNOMED CT text file, the unmodified GPS zip whose hash the
+manifest pins (``test_upstream_files_4952.py`` checks the bytes).
+
+The descriptions are not written here: ``snomed_removed_hashes.txt`` holds only SHA-256 digests of
 ``<concept id>|<normalised description>`` for the multi-word English descriptions that were bundled before the
 removal (single words are ordinary vocabulary, not a description). A comment that sits on a line with a concept
 identifier must not equal one of them. Names that clinosim itself writes for its own concepts (a department name, a
 table key) are not descriptions and are not in scope.
 
-Also covers the test-only switch, the RF2 reader (on a synthetic fixture whose terms are placeholders, not SNOMED
+Also covers the RF2 reader (on a synthetic fixture whose terms are placeholders, not SNOMED
 text), the identifier registry and the notice file.
 """
 
@@ -16,16 +21,14 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import os
 import re
 import subprocess
-import sys
 import tokenize
 from pathlib import Path
 
 import pytest
 
-from clinosim.codes import fetched, loader, snomed_content
+from clinosim.codes import fetched, loader, snomed_content, sources
 from clinosim.codes.loader import code_system
 from clinosim.codes.notices import render_output_notice
 from clinosim.datafiles import load_data_yaml
@@ -143,34 +146,16 @@ def test_every_identifier_a_mapping_table_uses_is_in_the_registry() -> None:
     )
 
 
-# ---------------------------------------------------------------- test-only switch
+def test_the_only_snomed_ct_text_file_is_the_unmodified_gps_zip() -> None:
+    """clinosim/ holds no SNOMED CT file except the GPS package the manifest names (its bytes are pinned by hash)."""
+    from clinosim.codes import sources
 
-
-def test_codes_only_switch_is_refused_outside_pytest_and_ci(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The switch works under pytest; a plain process (no pytest, no CI) refuses it."""
-    monkeypatch.setenv(fetched.TEST_CODES_ONLY_ENV, "1")
-    assert fetched.snomed_codes_only() is True
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTEST_CURRENT_TEST", "CI")}
-    env[fetched.TEST_CODES_ONLY_ENV] = "1"
-    done = subprocess.run(
-        [sys.executable, "-c", "from clinosim.codes import fetched; fetched.snomed_codes_only()"],
-        capture_output=True,
-        text=True,
-        env=env,
-        cwd=_ROOT,
-        check=False,
+    allowed = {f.file for f in sources.source("snomed-gps").upstream_files}
+    found = {p.name for p in _CLINOSIM.rglob("*") if p.is_file() and p.name.lower().startswith("snomedintl")}
+    assert found == allowed, (
+        f"SNOMED International files in clinosim/: {sorted(found)}; the manifest allows {sorted(allowed)}"
     )
-    assert done.returncode != 0 and "tests and CI only" in done.stderr
-
-
-def test_the_switch_leaves_codes_without_display(monkeypatch: pytest.MonkeyPatch) -> None:
-    """With the switch on a registered concept resolves to an entry with no text, so a coding carries only its code."""
-    monkeypatch.setenv(fetched.TEST_CODES_ONLY_ENV, "1")
-    loader._load_system.cache_clear()
-    system = code_system("snomed-ct")
-    assert system is not None and system.code_exists("387713003", exact=True)
-    assert system.display("387713003", "en") is None
-    loader._load_system.cache_clear()
+    assert not [p for p in _CLINOSIM.rglob("*.json") if "snomed" in p.name.lower() and "tx" in p.name]
 
 
 # ---------------------------------------------------------------- RF2 reader (synthetic fixture)
@@ -269,9 +254,8 @@ def test_the_rf2_reader_names_a_missing_file(tmp_path: Path) -> None:
 
 def test_install_then_the_display_is_read_back(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """install() writes the edition and the preferred terms of the registry's concepts; the resolver and the output
-    notice read them; the codes-only switch hides them."""
+    notice read them, and they take precedence over the Global Patient Set."""
     monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(tmp_path / "cache"))
-    monkeypatch.delenv(fetched.TEST_CODES_ONLY_ENV, raising=False)
     release = _write_release(tmp_path / "rel")
     edition, found = snomed_content.read_rf2(release)
     path, absent = snomed_content.install(edition, "rf2", found)
@@ -283,10 +267,9 @@ def test_install_then_the_display_is_read_back(tmp_path: Path, monkeypatch: pyte
     assert fetched.snomed_displays()["387713003"] == {"en": "TEST TERM 387713003 (preferred)"}
     assert code_system("snomed-ct").display("387713003") == "TEST TERM 387713003 (preferred)"  # type: ignore[union-attr]
     assert fetched.snomed_edition() == "INT 20250201"
-    assert "SNOMED CT edition of the display texts in this output: INT 20250201" in render_output_notice("US")
-    monkeypatch.setenv(fetched.TEST_CODES_ONLY_ENV, "1")
-    assert fetched.snomed_displays() == {} and fetched.snomed_edition() is None
-    assert "none (the SNOMED CT codings carry codes" in render_output_notice("US")
+    assert "SNOMED CT edition of the display texts in this output: INT 20250201; Global Patient Set 20260101" in (
+        render_output_notice("US")
+    )
     loader._load_system.cache_clear()
 
 
@@ -302,16 +285,18 @@ def test_a_tx_server_must_be_named_with_https() -> None:
         snomed_content.lookup_tx_server("http://example.org/fhir", ["387713003"])
 
 
-def test_us_generation_stops_without_content_and_japan_does_not(
+def test_us_generation_needs_no_installed_content(tmp_path: Path) -> None:
+    """The bundled Global Patient Set supplies the displays: neither the US nor Japan stops for missing SNOMED CT
+    content, and the user's own content is an optional source no country requires."""
+    assert all(m.source.id != "snomed-ct" for m in fetched.missing_sources("us", cache=tmp_path))
+    assert all(m.source.id != "snomed-ct" for m in fetched.missing_sources("jp", cache=tmp_path))
+    assert all(s.id != "snomed-ct" for s in fetched.required_sources("us"))
+    assert sources.source("snomed-ct").optional is True
+
+
+def test_the_notice_names_the_gps_release_without_installed_content(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The preflight lists SNOMED CT for the US with the bilingual fetch guidance; Japan needs none of it."""
-    monkeypatch.delenv(fetched.TEST_CODES_ONLY_ENV, raising=False)
-    missing = fetched.missing_sources("us", cache=tmp_path)
-    assert [m.source.id for m in missing] == ["snomed-ct"]
-    text = fetched.render_missing(missing, "us", cache=tmp_path)
-    assert "clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct" in text
-    assert "https://www.snomed.org/get-snomed" in text
-    assert all(m.source.id != "snomed-ct" for m in fetched.missing_sources("jp", cache=tmp_path))
-    monkeypatch.setenv(fetched.TEST_CODES_ONLY_ENV, "1")
-    assert fetched.missing_sources("us", cache=tmp_path) == []
+    """With no content installed the output notice names the Global Patient Set release the displays come from."""
+    monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(tmp_path / "empty"))
+    assert "display texts in this output: Global Patient Set 20260101" in render_output_notice("US")

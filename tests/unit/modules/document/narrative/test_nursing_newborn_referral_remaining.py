@@ -291,7 +291,6 @@ def test_referral_results_carry_imaging_impressions_and_cultures(gen) -> None:
     assert {"ctx.imaging_studies", "ctx.microbiology"} <= set(facts)
 
 
-@pytest.mark.needs_snomed
 def test_referral_results_in_english_have_no_japanese(gen) -> None:
     ctx = referral_ctx("en")
     ctx.imaging_studies = [_study()]

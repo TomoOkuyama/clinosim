@@ -19,8 +19,6 @@ from __future__ import annotations
 from datetime import datetime
 from types import SimpleNamespace
 
-import pytest
-
 from clinosim.modules.output.fhir_r4.labs.diagnostic_report import (
     RADIOLOGY_CATEGORY_SNOMED,
     RADIOLOGY_CATEGORY_V2_0074,
@@ -159,7 +157,6 @@ def test_radiology_dr_text_div_has_xhtml_ns():
     assert 'xmlns="http://www.w3.org/1999/xhtml"' in dr["text"]["div"]
 
 
-@pytest.mark.needs_snomed
 def test_radiology_dr_conclusion_code_normal_when_findings_codes_empty():
     """findings_codes empty → conclusionCode = SNOMED 17621005 (Normal).
 

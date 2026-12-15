@@ -22,6 +22,11 @@
 # tests/unit/codes/test_terminology_sources_4813.py. The license fields are
 # facts as read on `read_on`; none is a legal conclusion.
 
+# Upstream files (docs/design-guides/upstream-files-spec.md): a source may list `upstream_files`, files used exactly as
+# the owner published them (file name, SHA-256, upstream URL, retrieval date, format and the archive members read).
+# `handling: bundled-upstream` files ship unmodified under clinosim/codes/upstream/; the files of a fetch-required
+# source are read from the terminology cache. `optional: true` marks a fetch-required source that no country needs.
+#
 # Distribution (docs/design-guides/fetched-terminology-spec.md): each source may carry `distribution: fetch-required`
 # (default `bundled`). A fetch-required source is never shipped; it also lists `required_for` (the countries whose
 # generation needs it), `licence_url` (the owner's licence or permission page) and, where the owner requires a
@@ -31,8 +36,8 @@ metadata:
   schema_version: 1
   kind: terminology-sources
   note: >-
-    Handling classes: bundled-registry, bundled-snapshot, fetched-package,
-    user-imported, reference-only (spec section 2). A source that is fetched
+    Handling classes: bundled-registry, bundled-snapshot, bundled-upstream,
+    fetched-package, user-imported, reference-only (spec section 2). A source that is fetched
     may still have extracts bundled in registry files and snapshots.
 
 sources:
@@ -84,25 +89,81 @@ sources:
       read_on: 2026-11-28
       note: https://loinc.org/license/ and https://loinc.org/kb/license/ both returned HTTP 403.
 
-  - id: snomed-ct
-    name: SNOMED CT (the user's own licensed release)
+  - id: snomed-gps
+    name: SNOMED CT Global Patient Set (GPS)
     owner: SNOMED International
-    # Required for US generation only: Japanese output carries no SNOMED CT coding (locale/jp/code_mapping_snomed.yaml).
+    # US output only: Japanese output carries no SNOMED CT coding (locale/jp/code_mapping_snomed.yaml).
+    countries: [us]
+    handling: bundled-upstream
+    distribution: bundled
+    edition: "20260101"
+    notes: >-
+      The GPS package as SNOMED International published it, bundled byte for byte (same file name, same bytes) under
+      clinosim/codes/upstream/ and read at run time without being extracted. It supplies the US preferred term shown
+      next to each SNOMED CT code in US output. clinosim uses nothing else from SNOMED CT: no hierarchy, no
+      relationship, no definition. A concept the GPS does not list (the US Edition extension concepts, and a concept
+      retired before the migration to RF2) is written with its code only unless the user installed their own content
+      (source snomed-ct). To update: replace the zip with the new GPS package, set the sha256, retrieved date and
+      edition here, re-run the display comparison and the guard tests (docs/design-guides/upstream-files-spec.md).
+    upstream_files:
+      - file: SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip
+        sha256: f49909beb10ce0c9897863237730cfc5362d1a8a519d3f69e59121305facec75
+        url: https://www.snomed.org/gps
+        retrieved: 2026-12-15
+        format: zip-member
+        members:
+          - name: SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.txt
+            format: tsv
+            key: ConceptID
+            note: "Columns ConceptID, Active, FSN, USPreferredTerm; the US preferred term is the display."
+    update_check:
+      kind: none
+      note: >-
+        SNOMED International publishes a new GPS package with each International Edition release (January and July);
+        the GPS page https://www.snomed.org/gps links the current package, and no stable machine-readable listing was
+        found (read 2026-12-15).
+    license:
+      name: Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)
+      url: https://creativecommons.org/licenses/by-nd/4.0/
+      read_on: 2026-12-15
+      statements:
+        - where: Readme.txt inside the GPS package
+          text: >-
+            This document forms part of the SNOMED International Global Patient Set (GPS) release, distributed by
+            International Health Terminology Standards Development Organisation, trading as SNOMED International, and
+            is subject to the terms of the Creative Commons Attribution-NoDerivatives 4.0 International Public License
+            (https://creativecommons.org/licenses/by-nd/4.0/).
+          url: https://www.snomed.org/gps
+      note: >-
+        The GPS pages and FAQ state that the GPS needs neither SNOMED CT Membership nor an Affiliate License and may
+        be used in all jurisdictions to exchange and store identifiers with their terms and to display terms; use that
+        depends on concept semantics (IS-A hierarchies, subsumption, logical definitions) is outside the GPS. CC BY-ND
+        4.0 section 2(a)(1) allows reproducing and sharing the licensed material in whole or in part, but not
+        adapted material, so the file is bundled unmodified.
+    attribution: >-
+      © 2026 International Health Terminology Standards Development Organisation. All rights reserved. SNOMED CT® was
+      originally created by the College of American Pathologists. The Global Patient Set (release 20260101) is included
+      unmodified under CC BY-ND 4.0.
+
+  - id: snomed-ct
+    name: SNOMED CT (the user's own licensed release, optional)
+    owner: SNOMED International
+    # Optional override for US generation: the bundled Global Patient Set (source snomed-gps) already supplies displays.
     countries: [us]
     handling: user-imported
     distribution: fetch-required
-    required_for: [us]
+    optional: true
     licence_url: https://www.snomed.org/get-snomed
     licence_acknowledgement_required: true
     notes: >-
-      Not bundled: clinosim ships no SNOMED CT description, in English or in any other language; only concept
-      identifiers appear in its mapping tables. The displays are read from content the user obtains under their own
-      SNOMED CT licence and installs with `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license
-      snomed-ct` (a release the user downloaded: the International Edition, or the US Edition from the U.S. National
-      Library of Medicine) or with `--tx-server URL` (a terminology server the user is licensed to use; no server is
-      a default). Only the concepts clinosim uses (clinosim/codes/data/snomed-ct.yaml) are written to the cache, as
-      the preferred US English term of each. The edition the content came from is recorded next to it and printed in
-      the notice file that accompanies the output.
+      Not needed to generate: US displays come from the bundled Global Patient Set (source snomed-gps). A user who holds
+      a SNOMED CT licence may install their own content with `clinosim terminology fetch snomed-ct --snomed-rf2 PATH
+      --accept-license snomed-ct` (a release the user downloaded: the International Edition, or the US Edition from the
+      U.S. National Library of Medicine) or with `--tx-server URL` (a terminology server the user is licensed to use;
+      no server is a default). It takes precedence over the Global Patient Set and is the way to get the displays of
+      the concepts the Global Patient Set does not list (the US Edition extension concepts). Only the concepts clinosim
+      uses (clinosim/codes/data/snomed-ct.yaml) are written to the cache, as the preferred US English term of each. The
+      edition the content came from is recorded next to it and printed in the notice file that accompanies the output.
     update_check:
       kind: none
       note: >-

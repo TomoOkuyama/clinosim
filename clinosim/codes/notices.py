@@ -91,16 +91,10 @@ def _writes_snomed(country: str | None) -> bool:
 
 def _snomed_edition_statement() -> str:
     """The SNOMED CT edition the display texts of this output were read from (clause 8.3.2 of the Affiliate License
-    Agreement asks for the version), or the statement that this output has codes only."""
-    from clinosim.codes import fetched
+    Agreement asks for the version when the user's own content is used; the Global Patient Set release otherwise)."""
+    from clinosim.codes import snomed_gps
 
-    edition = fetched.snomed_edition()
-    if edition:
-        return f"SNOMED CT edition of the display texts in this output: {edition}\n"
-    return (
-        "SNOMED CT edition of the display texts in this output: none (the SNOMED CT codings carry codes "
-        "without display text)\n"
-    )
+    return f"SNOMED CT edition of the display texts in this output: {snomed_gps.edition_label()}\n"
 
 
 def write_output_notice(output_root: str | Path, country: str | None) -> Path:

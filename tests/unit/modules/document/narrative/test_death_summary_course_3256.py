@@ -142,7 +142,6 @@ def test_ward_death_is_placed_on_the_ward(lang: str, place: str) -> None:
     assert place in _circumstances(_ctx(lang, code_status=_DNR))
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("lang", ["en", "ja"])
 def test_full_code_death_has_no_palliative_wording_and_states_the_code_status(lang: str) -> None:
     ctx = _ctx(lang, code_status=_FULL_CODE, icu=True, meds=_NOREPI_LAST_HOURS)
@@ -151,7 +150,6 @@ def test_full_code_death_has_no_palliative_wording_and_states_the_code_status(la
     assert ("For resuscitation" if lang == "en" else "蘇生処置を行う") in text
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("lang", ["en", "ja"])
 def test_dnr_death_states_the_code_status(lang: str) -> None:
     for icu, meds in ((False, []), (True, _NOREPI_LAST_HOURS)):

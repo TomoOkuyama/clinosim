@@ -154,6 +154,9 @@ clinosim/codes/
   procedures.py                   処置コードと名称
   snomed.py                       SNOMED CT 表示と内部キー map
   snomed_concepts.py              名前付き SNOMED CT 概念定数
+  snomed_gps.py                   SNOMED CT の米国向け表示文: 同梱の Global Patient Set、利用者の内容を優先
+  upstream.py                     上流ファイルを公開されたまま読む共有のキャッシュ付きローダー (docs/design-guides/upstream-files-spec.ja.md)
+  upstream/                       無変更で同梱する上流ファイル (SNOMED CT Global Patient Set の zip)
   ucum.py                         FHIR Quantity 用 UCUM 単位
   yj.py                           YJ / HOT の JP 薬剤コード形式と
                                   MEDIS マスターで照合済みの YJ コード

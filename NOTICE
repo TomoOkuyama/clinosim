@@ -86,11 +86,22 @@ SNOMED CT
 ---------
 Owner: SNOMED International
 Used in: US output only. Japanese output carries no SNOMED CT coding.
-Not bundled: clinosim ships no SNOMED CT description (no term, synonym or fully specified name, in any language);
-  its mapping tables hold concept identifiers only. In US output the display text of a SNOMED CT coding is read from
-  SNOMED CT content that the user installs under their own licence (`clinosim terminology fetch snomed-ct`). The
-  edition of that content is written at the end of the THIRD_PARTY_NOTICES.txt of each US output.
-Pages read on 2026-12-15:
+Bundled: the SNOMED CT Global Patient Set (GPS), release 20260101 (dependent International Edition 20260101), as
+  SNOMED International published it, included unmodified (SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip,
+  clinosim/codes/upstream/; the Readme.txt inside the package is as supplied). clinosim reads from it the US
+  preferred term shown next to each SNOMED CT code in US output. clinosim uses no SNOMED CT hierarchy, relationship
+  or definition.
+Creator: SNOMED International. Copyright notice, from the Readme.txt of the package:
+  "© 2026 International Health Terminology Standards Development Organisation. All rights reserved. SNOMED CT® was originally created by the College of American Pathologists."
+Licence: Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0), https://creativecommons.org/licenses/by-nd/4.0/
+  The Readme.txt states that the release "is subject to the terms of the Creative Commons Attribution-NoDerivatives 4.0 International Public License".
+  The GPS pages (https://www.snomed.org/gps) state that the GPS needs neither SNOMED CT Membership nor an Affiliate
+  License and may be used in all jurisdictions to exchange and store identifiers with their terms and to display terms.
+A concept the GPS does not list, or lists as inactive, is written with its code only. A user who holds a SNOMED CT
+  licence may install their own content (`clinosim terminology fetch snomed-ct`, optional); it takes precedence, and
+  its edition is written at the end of the THIRD_PARTY_NOTICES.txt of each US output (the GPS release is written
+  there when no such content is installed).
+Pages read on 2026-12-15 (for the user's own content):
   "Get SNOMED CT | SNOMED International" https://www.snomed.org/get-snomed
     "SNOMED International does not charge for Affiliate Licensing or for use of SNOMED CT in Member countries."
     "If you are using and/or deploying SNOMED CT in a non-Member country/territory, you are required to apply for a license through the Member Licensing & Distribution Service (MLDS) on an annual basis."

@@ -347,6 +347,10 @@ _.start_timing  # DrugBlockSettings field (validated yaml key, not read, #4495)
 _.emergency_priority  # DiseaseTraits field, read by name through acuity.DiseasesWithTrait("emergency_priority") (#4499)
 _.CRITICAL_MONITORING_DISEASES  # acuity public name kept for readers outside clinosim/ (tests); derived from the trait (#4499)
 
+# ----- clinosim/codes/sources.py UpstreamFile (Pydantic, Issue #4952) -----
+# `retrieved` is a manifest fact validated at load time and read by readers of the manifest (the date a file was taken).
+_.retrieved
+
 # ----- clinosim/modules/newborn/engine.py _MetabolicScreen (Pydantic, Issue #4424) -----
 _.procedure_outcome  # validated yaml key, read through load_newborn_config() dict access
 _.result_pass  # validated yaml key, read through load_newborn_config() dict access

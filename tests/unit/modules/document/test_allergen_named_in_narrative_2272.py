@@ -27,14 +27,12 @@ def _ctx(lang: str) -> SimpleNamespace:
     )
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("lang,name", [("en", "Penicillin"), ("ja", "ペニシリン")])
 def test_nursing_history_names_the_allergen(lang: str, name: str) -> None:
     text, _ = build_nursing_history(None, _ctx(lang))  # type: ignore[arg-type]
     assert name in text
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("lang,name", [("en", "Penicillin"), ("ja", "ペニシリン")])
 def test_care_plan_names_the_allergen(lang: str, name: str) -> None:
     text, _ = build_ncp_other_issues(None, _ctx(lang))  # type: ignore[arg-type]

@@ -110,13 +110,11 @@ def test_only_active_unrefuted_allergies_count() -> None:
     assert drug_safety.allergy_entries(allergies) == [SULFONAMIDE]
 
 
-@pytest.mark.needs_snomed
 def test_allergy_conflict_names_the_allergy() -> None:
     (verdict,) = drug_safety.check_candidate_against_allergies("Amoxicillin", [PENICILLIN])
     assert drug_safety.conflict_display(verdict) == ("Penicillin allergy", "ペニシリンアレルギー")
 
 
-@pytest.mark.needs_snomed
 def test_order_gate_substitutes_acetaminophen_for_ibuprofen_in_aspirin_allergy() -> None:
     patient = _patient(_allergy(ASPIRIN))
     out = apply_drug_safety_gate_to_orders(

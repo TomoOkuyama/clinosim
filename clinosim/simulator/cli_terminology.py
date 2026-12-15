@@ -313,9 +313,10 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
             if s.handling == "fetched-package" and "*" in s.countries:
                 chosen += [(s, p) for p in s.packages]
     if not chosen:
-        if any(s.id == fetched.SNOMED_SOURCE for s in fetched.required_sources(country)):
+        if country == "us":
             parser.error(
-                "no package to download for us; SNOMED CT comes from your own licence: run "
+                "no package to download for us; SNOMED CT displays are bundled (the Global Patient Set). To use your "
+                "own SNOMED CT licence instead, run "
                 "`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`"
             )
         parser.error(f"no fetched-package source for country {args.country!r}")

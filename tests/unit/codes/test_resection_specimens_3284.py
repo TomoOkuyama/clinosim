@@ -59,7 +59,6 @@ def test_non_resections_send_no_specimen() -> None:
     assert procedure_specimens("") == ()
 
 
-@pytest.mark.needs_snomed
 def test_every_catalog_specimen_is_coded_and_labelled() -> None:
     from clinosim.codes.procedures import _catalog
 
@@ -231,7 +230,6 @@ def _bundle_ctx(proc: ProcedureRecord, country: str) -> BundleContext:
     )
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(("country", "text"), [("US", "Appendix"), ("JP", "虫垂")])
 def test_fhir_specimen_is_collected_by_the_procedure(country: str, text: str) -> None:
     ctx = _bundle_ctx(_proc(), country)

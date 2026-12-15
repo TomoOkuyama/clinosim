@@ -63,7 +63,6 @@ def test_no_tumor_staging_code_on_noncancer_stage(code, stage_text):
 # --- stage.summary SNOMED coding for the verified staging systems (CKD, NYHA) ---
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "code,stage_text,snomed,en",
     [
@@ -89,7 +88,6 @@ def test_ckd_nyha_stage_summary_snomed_coding_us(code, stage_text, snomed, en):
     assert coding["display"] == en
 
 
-@pytest.mark.needs_snomed
 def test_stage_summary_coding_keeps_the_english_display_on_jp():
     record = {
         "patient": {
@@ -110,7 +108,6 @@ def test_stage_summary_coding_keeps_the_english_display_on_jp():
     assert c["stage"][0]["summary"]["text"] == "CKD G3a"
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "code,stage_text,snomed,en",
     [
@@ -128,7 +125,7 @@ def test_stage_summary_coding_keeps_the_english_display_on_jp():
         ("I25.10", "CCS III", "85284003", "Angina, class III"),
         ("I25.10", "CCS IV", "89323001", "Angina, class IV"),
         # GOLD 4 — mapped to 135836000 "End stage COPD" (clinical equivalence).
-        ("J44.9", "GOLD 4", "135836000", "End stage chronic obstructive airways disease"),
+        ("J44.9", "GOLD 4", "135836000", "End stage chronic obstructive pulmonary disease"),
     ],
 )
 def test_extended_staging_snomed_coding(code, stage_text, snomed, en):

@@ -102,7 +102,8 @@ def _run(monkeypatch: pytest.MonkeyPatch, *argv: str) -> None:
 
 def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
     """The JAMI packages and JLAC10 are fetch-required for Japan (issue 4927) and need no licence acknowledgement;
-    SNOMED CT is fetch-required for the US only (issue 4926) and needs one."""
+    the user's own SNOMED CT content is an optional fetch-required source that no country needs (issues 4926, 4950)
+    and needs a licence acknowledgement."""
     required = [s for s in load_sources().sources if s.distribution == "fetch-required"]
     assert sorted(s.id for s in required) == [
         "jlac10",
@@ -115,7 +116,7 @@ def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
     jp = [s for s in required if s.id != "snomed-ct"]
     assert all(s.required_for == ["jp"] and not s.licence_acknowledgement_required for s in jp)
     snomed = next(s for s in required if s.id == "snomed-ct")
-    assert snomed.required_for == ["us"] and snomed.licence_acknowledgement_required
+    assert snomed.optional and snomed.required_for == [] and snomed.licence_acknowledgement_required
 
 
 def test_manifest_rules_for_fetch_required() -> None:

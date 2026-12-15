@@ -4,7 +4,7 @@
 
 英語版: [`code-mapping-and-localization-spec.md`](code-mapping-and-localization-spec.md)。
 
-これらのコード体系の背後にある外部用語体系の版・パッケージ pin・チェックサム・ライセンスの事実は、マニフェスト `clinosim/codes/sources.yaml` に 1 か所だけ書き、[`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) に従う。スナップショットとレジストリの `metadata.version` はマニフェストの版と等しい (§8 の手順 3 で両方を更新する)。
+これらのコード体系の背後にある外部用語体系の版・パッケージ pin・チェックサム・ライセンスの事実は、マニフェスト `clinosim/codes/sources.yaml` に 1 か所だけ書き、[`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) に従う。スナップショットとレジストリの `metadata.version` はマニフェストの版と等しい (§8 の手順 3 で両方を更新する)。 clinosim が無変更で同梱する、または利用者が取得する上流ファイルは、共有のキャッシュ付きローダー ([`upstream-files-spec.ja.md`](upstream-files-spec.ja.md)) だけを通して読み、そこから表示文やコードの表を書き直さない。
 
 ## 1. 原則
 

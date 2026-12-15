@@ -22,7 +22,6 @@ _MB = {
 }
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("lang", "words"),
     [

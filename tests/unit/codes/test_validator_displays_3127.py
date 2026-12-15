@@ -37,7 +37,6 @@ def test_display_is_the_code_systems_display(system: str, code: str, lang: str, 
     assert display(system, code, lang) == expected
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("procedure", "site", "site_display"),
     [
@@ -56,7 +55,6 @@ def test_procedure_body_site_names_the_intended_site(procedure: str, site: str, 
     assert display("snomed-ct", site, "en") == site_display
 
 
-@pytest.mark.needs_snomed
 def test_surgical_site_infection_complication_code() -> None:
     meta = yaml.safe_load((_ROOT / "codes/data/procedure-snomed-metadata.yaml").read_text(encoding="utf-8"))
     assert meta["complications"]["surgical_site_infection"] == "433202001"

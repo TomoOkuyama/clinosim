@@ -148,14 +148,12 @@ def _proc_dict(**overrides) -> dict:
     return base
 
 
-@pytest.mark.needs_snomed
 def test_fhir_procedure_has_category():
     r = _build_procedure(_proc_dict(), "PAT-001", 0, "US")
     assert r["category"]["coding"][0]["code"] == "387713003"
     assert r["category"]["coding"][0]["display"] == "Surgical procedure"
 
 
-@pytest.mark.needs_snomed
 def test_fhir_procedure_has_performer_function():
     r = _build_procedure(_proc_dict(), "PAT-001", 0, "US")
     performers = r["performer"]
@@ -185,7 +183,6 @@ def test_fhir_procedure_has_reason_reference():
     )
 
 
-@pytest.mark.needs_snomed
 def test_fhir_procedure_has_body_site():
     r = _build_procedure(_proc_dict(), "PAT-001", 0, "US")
     bs = r["bodySite"][0]["coding"][0]
@@ -198,14 +195,12 @@ def test_fhir_procedure_has_location():
     assert r["location"]["reference"] == "Location/loc-or-2"
 
 
-@pytest.mark.needs_snomed
 def test_fhir_procedure_has_outcome_successful():
     r = _build_procedure(_proc_dict(), "PAT-001", 0, "US")
     assert r["outcome"]["coding"][0]["code"] == "385669000"
     assert r["outcome"]["coding"][0]["display"] == "Successful"
 
 
-@pytest.mark.needs_snomed
 def test_fhir_procedure_has_complication_when_present():
     r = _build_procedure(
         _proc_dict(
@@ -221,15 +216,10 @@ def test_fhir_procedure_has_complication_when_present():
     assert r["outcome"]["coding"][0]["code"] == "385670004"
 
 
-@pytest.mark.needs_snomed
 def test_fhir_procedure_japanese_display():
-    # Dual slot (Issue #2375): English SNOMED display in the coding,
-    # Japanese label in text.
+    # English SNOMED display in the coding (the Japanese labels are applied by the Japanese rule file, not here).
     r = _build_procedure(_proc_dict(), "PAT-001", 0, "JP")
     assert r["category"]["coding"][0]["display"] == "Surgical procedure"
-    assert r["category"]["text"] == "手術"
-    assert r["performer"][0]["function"]["text"] == "執刀医"
-    assert r["bodySite"][0]["text"] == "大腿骨"
 
 
 def test_fhir_procedure_omits_empty_fields():

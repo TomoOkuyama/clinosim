@@ -16,8 +16,6 @@ from datetime import datetime
 from types import SimpleNamespace
 from typing import Any
 
-import pytest
-
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.document.narrative.registry import load_document_type_specs
 from clinosim.modules.document.narrative.renderers.section_builders.patient_history import build_past_medical_history
@@ -576,7 +574,6 @@ def test_metadata_includes_generator_and_lang() -> None:
 # ─────────────────────────────────────────────────────────────────
 
 
-@pytest.mark.needs_snomed
 def test_allergies_listed_in_admission_hp() -> None:
     """Allergies in ctx must appear in allergies section of ADMISSION_HP,
     resolved via code_lookup (AD-30). Session 57 v3: Penicillin's

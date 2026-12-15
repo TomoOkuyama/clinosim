@@ -11,7 +11,6 @@ from clinosim.locale.free_text import localize_procedure_name
 pytestmark = pytest.mark.unit
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("name", "code", "display"),
     [

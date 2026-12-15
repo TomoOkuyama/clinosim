@@ -64,9 +64,6 @@ jobs:
           uv pip install --system -e .
 
       - name: Generate US cohort (p=300 seed=300)
-        env:
-          # The project holds no SNOMED CT licence: SNOMED CT codings carry codes only (refused outside CI and pytest).
-          CLINOSIM_TEST_SNOMED_CODES_ONLY: "1"
         run: |
           set -euo pipefail
           mkdir -p cohort
