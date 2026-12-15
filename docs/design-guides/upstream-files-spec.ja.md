@@ -25,7 +25,7 @@
 | `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
 | `url` | 提供元が公開している場所 |
 | `retrieved` | そこから取得した日 |
-| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ) |
+| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ) |
 | `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
 | `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
 | `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`json`)、表なら `key` (と `columns`) |
@@ -82,6 +82,7 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 `tests/unit/codes/test_snomed_not_bundled_4926.py` は、clinosim が書いた SNOMED CT の記述がツリー (YAML・JSON・Python・Markdown) に残らないことを保証し、SNOMED CT のテキストファイルとしてはマニフェストが固定する無変更の zip 1 つだけを許す。
 
 - `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。
+- `tests/unit/codes/test_hl7_terminology_unmodified_4951.py` は、HL7 の display の文章を clinosim 自身のファイルに入れさせず、同梱するファイルを HL7 が所有する CodeSystem に限る (第 9 節)。
 
 ## 7. SNOMED CT Global Patient Set (最初の利用者)
 
@@ -94,3 +95,11 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 **US Core** (ソース `us-core`。パッケージの `package.json` と IG ページにより CC0)。パッケージは FHIR パッケージレジストリが配布する `hl7.fhir.us.core-9.0.0.tgz` そのままである。`clinosim/codes/us_core_package.py` が、(a) パッケージ自身の `.index.json` から StructureDefinition の正規 URL を、(b) CodeSystem `us-core-category` と `us-core-documentreference-category` の概念の表示を読む。`fhir-profiles-us-core.yaml` は各プロファイルを ID (例 `us-core-patient`) で指し、`codes.data_table("fhir-profiles-us-core")` はアドレスを埋めた表を返すので、呼び出し側は変わらない。2 つのカテゴリ登録簿は空の項目でコードだけを並べる。clinosim 自身の対応づけ (リソース型からプロファイル ID、LOINC コードからバイタルサインの種類) は clinosim のデータのままである。ビルダーがコードに書く FHIR 拡張のアドレス (例 `us-core-race`) は文字列のまま残し、`clinosim/` のどこかに書かれた US Core のアドレスがすべてパッケージに定義されていることをテストが確かめる。
 
 どちらのファイルの更新も第 5 節に従う。CVX の比較では、前回のリリース以降に Short Description が変わった `cvx.yaml` のコード、およびファイルが `Inactive` とするコードを列挙する。
+
+## 9. HL7 Terminology (THO)
+
+ソース `hl7-terminology` (HL7 International。HL7 が作成した内容は CC0。THO のライセンスページは第三者の知的財産を対象外としている)。パッケージ `hl7.terminology.r4` は同梱**しない**。NUCC の医療提供者分類、ADA のコード、DICOM や ISO の抜粋など、ライセンスの及ばない他の所有者のリソースも含むためである。代わりに、clinosim が使う CodeSystem を 1 つずつ、THO の Web サイトが配布するとおりのファイル (`https://terminology.hl7.org/<version>/CodeSystem-<id>.json`、`format: json`) として同梱する。これらは Web サイトのファイルであり、パッケージのメンバーではない (両者は書式が異なる)。マニフェストにその旨と、各ファイルのアドレスと SHA-256 を記す。
+
+CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と THO を CC0 で示していると確かめてからに限る (同梱する全ファイルをテストが調べる)。`clinosim/codes/tho.py` がファイルを読む。`tho.display(codesystem_id, code)` はコードの英語 display を返し (HL7 が載せないコードは `KeyError`。綴り違いのコードに作り物の display が付かない)、`tho.displays(codesystem_id)` は全コードを返す。レジストリ `clinosim/codes/data/hl7-*.yaml` は clinosim が使うコードと clinosim 独自の日本語表記だけを持ち、`en` の文章は持たない。ローダーがコードシステムを組み立てるときに HL7 の display を加えるので、呼び出し側は変わらない。HL7 のシステムの Coding を書く builder は `tho.display` で display を読み、自分では書かない。HL7 の文章が以前の clinosim の写しと異なる場合 (たとえば `v3-ActReason` の `PATOBJ` は小文字の "patient objection")、HL7 の文章を使う。clinosim 独自の日本語表記と、clinosim 独自のキーからコードへの対応表は、clinosim のデータのままである。
+
+対象外: FHIR 本体の仕様だけが定義する CodeSystem (`http://hl7.org/fhir/...`、および `medication-admin-category` のように `terminology.hl7.org` 配下でも THO パッケージに含まれないもの) は読まない。更新は第 5 節に従い、各ファイルに上記の copyright の確認を行う。

@@ -435,8 +435,19 @@ sources:
     name: HL7 Terminology (THO)
     owner: HL7 International
     countries: ["*"]
-    handling: bundled-registry
-    edition: null
+    handling: bundled-upstream
+    distribution: bundled
+    edition: 7.5.0
+    notes: >-
+      Each HL7-owned CodeSystem that clinosim uses is bundled as its own JSON file, exactly as the THO website serves
+      it (https://terminology.hl7.org/7.5.0/CodeSystem-<id>.json), under clinosim/codes/upstream/. They are the
+      website's files, not members of the hl7.terminology.r4 package (the website copy differs from the package member
+      in formatting), and the package itself is not bundled: it also holds resources owned by third parties (NUCC, ADA,
+      DICOM and ISO excerpts) that the THO licence does not cover. Only a CodeSystem whose own copyright element names HL7
+      and THO (CC0) is listed. The English display of a code in US and Japanese output is read from the file; the
+      registry files (hl7-*.yaml) list the codes clinosim uses and its own Japanese wording and hold no HL7 text.
+      CodeSystems that FHIR itself defines (http://hl7.org/fhir/...) and a few that only the FHIR core specification
+      defines under terminology.hl7.org (for example medication-admin-category) are not part of THO and are not here.
     registry:
       - {file: hl7-admit-source.yaml}
       - {file: hl7-allergyintolerance-clinical.yaml}
@@ -467,13 +478,314 @@ sources:
       - {file: hl7-v3-participationtype.yaml}
       - {file: hl7-v3-rolecode.yaml}
       - {file: hl7-v3-tribalentityus.yaml}
+    upstream_files:
+      - file: CodeSystem-admit-source.json
+        sha256: a0ff0e29e928101e087d5d35878c38b8052d2706bfdfa74d52d890dc8cf0b0f2
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-admit-source.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem admit-source 2.0.0 (http://terminology.hl7.org/CodeSystem/admit-source); the concept list gives each code's display."
+      - file: CodeSystem-allergyintolerance-clinical.json
+        sha256: f65d5867f9df162c633de9b55ef7a239ce227c7bb11cf4f290f070998779df35
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-allergyintolerance-clinical.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem allergyintolerance-clinical 1.0.1 (http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical); the concept list gives each code's display."
+      - file: CodeSystem-allergyintolerance-verification.json
+        sha256: 1d4b4475a0fc0ef463d0a675acb22069521f9c742530b1a82a1494c93099150d
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-allergyintolerance-verification.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem allergyintolerance-verification 1.0.1 (http://terminology.hl7.org/CodeSystem/allergyintolerance-verification); the concept list gives each code's display."
+      - file: CodeSystem-condition-category.json
+        sha256: e5d69774fcb28ec552c6ba695050f597f3eb1e5b523600ccfc7575dc3a86691b
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-condition-category.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem condition-category 2.0.0 (http://terminology.hl7.org/CodeSystem/condition-category); the concept list gives each code's display."
+      - file: CodeSystem-condition-clinical.json
+        sha256: e15f1776a12b094373c3cc62f90f9cca5204382877bbc883243648f767bc629b
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-condition-clinical.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem condition-clinical 3.0.0 (http://terminology.hl7.org/CodeSystem/condition-clinical); the concept list gives each code's display."
+      - file: CodeSystem-condition-ver-status.json
+        sha256: b6ef8373f9764d322b87afe3781846a7fe50fc96d35f5d14fe4f266442ce9daf
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-condition-ver-status.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem condition-ver-status 2.0.1 (http://terminology.hl7.org/CodeSystem/condition-ver-status); the concept list gives each code's display."
+      - file: CodeSystem-coverage-class.json
+        sha256: 303b15e9b34ca2e25ce86008a6e72a1cc0abc27cd235fe1fc67cd92a31b38902
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-coverage-class.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem coverage-class 1.0.1 (http://terminology.hl7.org/CodeSystem/coverage-class); the concept list gives each code's display."
+      - file: CodeSystem-coverage-copay-type.json
+        sha256: 11f2395e6bae55c05bc1db7de6a657a8a94b77f0001b54fe9f425765966c486d
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-coverage-copay-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem coverage-copay-type 2.0.0 (http://terminology.hl7.org/CodeSystem/coverage-copay-type); the concept list gives each code's display."
+      - file: CodeSystem-data-absent-reason.json
+        sha256: b6b5907603550faefe8e49889de0b593afb7dc199b93db9c0561c81d7051915e
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-data-absent-reason.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem data-absent-reason 2.0.0 (http://terminology.hl7.org/CodeSystem/data-absent-reason); the concept list gives each code's display."
+      - file: CodeSystem-diagnosis-role.json
+        sha256: 9665fa4e572d814542d5513ada3a279c75d41a4895487834c17a457535390923
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-diagnosis-role.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem diagnosis-role 1.1.1 (http://terminology.hl7.org/CodeSystem/diagnosis-role); the concept list gives each code's display."
+      - file: CodeSystem-discharge-disposition.json
+        sha256: 0c718eb0d1d8f9441441d3abd03d559140753e21488e35e86e75cd8a415cc42a
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-discharge-disposition.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem discharge-disposition 1.0.1 (http://terminology.hl7.org/CodeSystem/discharge-disposition); the concept list gives each code's display."
+      - file: CodeSystem-endpoint-connection-type.json
+        sha256: b978b28c298b63d00597051f68beb7b1eb4dad149a8bd9526c26149cc41bc168
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-endpoint-connection-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem endpoint-connection-type 2.1.1 (http://terminology.hl7.org/CodeSystem/endpoint-connection-type); the concept list gives each code's display."
+      - file: CodeSystem-endpoint-payload-type.json
+        sha256: e96a2b45e960a006788a8e980962e46912f00e4e06930472e0821e10cab42711
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-endpoint-payload-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem endpoint-payload-type 2.0.1 (http://terminology.hl7.org/CodeSystem/endpoint-payload-type); the concept list gives each code's display."
+      - file: CodeSystem-ex-diagnosistype.json
+        sha256: e8fe2a0a437a44a70a9231593dc37ed6d49c8ea8ec7b3f40dccf45bfad0d3377
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-ex-diagnosistype.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem ex-diagnosistype 1.0.1 (http://terminology.hl7.org/CodeSystem/ex-diagnosistype); the concept list gives each code's display."
+      - file: CodeSystem-immunization-origin.json
+        sha256: 1f05b481f9898bf09667a901767df8715b12dce53fa965c9e6d6fcdce5f77e74
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-immunization-origin.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem immunization-origin 1.0.1 (http://terminology.hl7.org/CodeSystem/immunization-origin); the concept list gives each code's display."
+      - file: CodeSystem-location-physical-type.json
+        sha256: 39ae3e96426126a6d77bb5c09a87b736f2fde46b8d23ae4edfd907d0634a296e
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-location-physical-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem location-physical-type 2.0.1 (http://terminology.hl7.org/CodeSystem/location-physical-type); the concept list gives each code's display."
+      - file: CodeSystem-medicationrequest-category.json
+        sha256: de22bae9b028b74a5ce51e6154d4d646746fb9babdcd49505977663dc0b9dddd
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-medicationrequest-category.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem medicationrequest-category 2.0.0 (http://terminology.hl7.org/CodeSystem/medicationrequest-category); the concept list gives each code's display."
+      - file: CodeSystem-medicationrequest-course-of-therapy.json
+        sha256: 9201609b72f6e825322d9602f98ad5740745829628384f0ffe61c18040c87018
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-medicationrequest-course-of-therapy.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem medicationrequest-course-of-therapy 1.0.1 (http://terminology.hl7.org/CodeSystem/medicationrequest-course-of-therapy); the concept list gives each code's display."
+      - file: CodeSystem-observation-category.json
+        sha256: 0a4a96e0270a1f00a88e09461d1442c17e8f6811cf150368b7d3e12ce2ef3776
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-observation-category.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem observation-category 2.0.0 (http://terminology.hl7.org/CodeSystem/observation-category); the concept list gives each code's display."
+      - file: CodeSystem-organization-type.json
+        sha256: 5dd8da0c86e1a1bb73792a4bd57448a5123514d51d0e5d7b7382d54f07885115
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-organization-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem organization-type 3.0.0 (http://terminology.hl7.org/CodeSystem/organization-type); the concept list gives each code's display."
+      - file: CodeSystem-practitioner-role.json
+        sha256: 4b2a26c13b515a8390030164e6dacad2529a5dbd0691d0afaaf073cbbd894789
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-practitioner-role.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem practitioner-role 1.0.1 (http://terminology.hl7.org/CodeSystem/practitioner-role); the concept list gives each code's display."
+      - file: CodeSystem-provenance-participant-type.json
+        sha256: 1fe1566a3e41d15561bff213081a757e154a1b96b988d4e08c9dd1b4db154f9e
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-provenance-participant-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem provenance-participant-type 2.0.0 (http://terminology.hl7.org/CodeSystem/provenance-participant-type); the concept list gives each code's display."
+      - file: CodeSystem-referencerange-meaning.json
+        sha256: c2be258e4fdf8fab989276c0b02dac3c06ee2ef7eb420249ce56312b7900d851
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-referencerange-meaning.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem referencerange-meaning 1.0.1 (http://terminology.hl7.org/CodeSystem/referencerange-meaning); the concept list gives each code's display."
+      - file: CodeSystem-service-type.json
+        sha256: c15d65bfecba8facc19c1c235a0196f463832adceab6a031dca1e58f023f3177
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-service-type.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem service-type 1.1.1 (http://terminology.hl7.org/CodeSystem/service-type); the concept list gives each code's display."
+      - file: CodeSystem-subscriber-relationship.json
+        sha256: 8b8d2f0726af534775353df4d256302ccf1258fb519ef569045728a933b0b3b0
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-subscriber-relationship.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem subscriber-relationship 1.0.1 (http://terminology.hl7.org/CodeSystem/subscriber-relationship); the concept list gives each code's display."
+      - file: CodeSystem-v2-0074.json
+        sha256: 9343fc267b2511b6eefc79fea5cbc4c22473dc8a3a60b75b1ff7bba283e6f109
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0074.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v2-0074 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0074); the concept list gives each code's display."
+      - file: CodeSystem-v2-0092.json
+        sha256: 53896d8de89701424294232300b964e39db76cb924e446b546fcffb992b0a945
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0092.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v2-0092 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0092); the concept list gives each code's display."
+      - file: CodeSystem-v2-0131.json
+        sha256: 51eaafcd18b85ef06753902b73158ee170ead9cf372d34fa25e541d4c1e37aba
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0131.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v2-0131 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0131); the concept list gives each code's display."
+      - file: CodeSystem-v2-0203.json
+        sha256: f40a38301f3f8139d1df939f360dfdea1de4697f6a88ca9fc08f179fa5d7bd97
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0203.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v2-0203 5.0.0 (http://terminology.hl7.org/CodeSystem/v2-0203); the concept list gives each code's display."
+      - file: CodeSystem-v2-0360.json
+        sha256: 8aee428775e733615f4e97a84685b62b2a4e2c54b91b28ad39f023315cea9e42
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0360.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v2-0360 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0360); the concept list gives each code's display."
+      - file: CodeSystem-v3-ActCode.json
+        sha256: a02da2e8dea86ed6d36925261b0cf3408462c00f0eaf1e82fd74bdc9f47b7fab
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ActCode.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-ActCode 11.0.0 (http://terminology.hl7.org/CodeSystem/v3-ActCode); the concept list gives each code's display."
+      - file: CodeSystem-v3-ActPriority.json
+        sha256: 56e5214be746b299f1be166f3b430ed3b8dc9b9f4ecf2156925769b9d3149b1c
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ActPriority.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-ActPriority 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-ActPriority); the concept list gives each code's display."
+      - file: CodeSystem-v3-ActReason.json
+        sha256: 354bf1b03ca426bc7918a5cb8f22507d2451e07f91f63d55bc7087e3193698ec
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ActReason.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-ActReason 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-ActReason); the concept list gives each code's display."
+      - file: CodeSystem-v3-AdministrativeGender.json
+        sha256: 10fa82c287acbc64a4ba40658616519fde35d8017b32ece6648fa9d227db21cc
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-AdministrativeGender.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-AdministrativeGender 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender); the concept list gives each code's display."
+      - file: CodeSystem-v3-Confidentiality.json
+        sha256: 1200bc397da18ef406f31fae7a1377603226b62e07c1fe472dcdaa4d4892f7f8
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-Confidentiality.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-Confidentiality 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-Confidentiality); the concept list gives each code's display."
+      - file: CodeSystem-v3-MaritalStatus.json
+        sha256: 006af8bd5f875b70f1612506a14bf6a351d6b86657a5eed7fcdfc31a11aed85b
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-MaritalStatus.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-MaritalStatus 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-MaritalStatus); the concept list gives each code's display."
+      - file: CodeSystem-v3-NullFlavor.json
+        sha256: 6193b1b4ee8a66ad0851610179dd5cb2a5ae4e9706f482aaa698f9d143442c35
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-NullFlavor.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-NullFlavor 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-NullFlavor); the concept list gives each code's display."
+      - file: CodeSystem-v3-ObservationInterpretation.json
+        sha256: 0e20b70b31e0943a2f3b3bfae13f1c4da516d9585e0601d61be5d650ca499ed8
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ObservationInterpretation.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-ObservationInterpretation 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation); the concept list gives each code's display."
+      - file: CodeSystem-v3-ParticipationType.json
+        sha256: ea6c9aa36ab7938ed46e9720e67c5c00de88235fdec279600d8ced618c57d946
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ParticipationType.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-ParticipationType 7.0.0 (http://terminology.hl7.org/CodeSystem/v3-ParticipationType); the concept list gives each code's display."
+      - file: CodeSystem-v3-RoleCode.json
+        sha256: d97a00601c7b7951b3747303c3fc55dae146aba1c4b88e1ed4602def7eacc2b2
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-RoleCode.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-RoleCode 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-RoleCode); the concept list gives each code's display."
+      - file: CodeSystem-v3-TribalEntityUS.json
+        sha256: 8312ba6bad1adfb0d81dcf74461f2481e2efa72ad0b50724f505afe73a28a262
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-TribalEntityUS.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-TribalEntityUS 6.0.0 (http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS); the concept list gives each code's display."
+      - file: CodeSystem-v3-substanceAdminSubstitution.json
+        sha256: 7dfdd4baeb26b19ada80994cf5d6b44e993d9f880e50970f8b8ad3b358403148
+        url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-substanceAdminSubstitution.json
+        retrieved: 2026-12-16
+        format: json
+        note: "CodeSystem v3-substanceAdminSubstitution 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution); the concept list gives each code's display."
+    update_check:
+      kind: fhir-package-registry
+      scheme: semver
+      package_id: hl7.terminology.r4
+      note: >-
+        https://packages.fhir.org/hl7.terminology.r4 lists every published version as JSON (read 2026-12-16: 7.1.0 to
+        7.5.0). The per-file URLs of a version are https://terminology.hl7.org/<version>/CodeSystem-<id>.json.
     refresh_procedure: >-
-      Manual (no script; the registry files carry no edition). Compare each file with the CodeSystem it copies (terminology.hl7.org, or tx.fhir.org CodeSystem/$lookup) and edit the file; record the date read in the file header.
+      Download each file of upstream_files from https://terminology.hl7.org/<new version>/CodeSystem-<id>.json without
+      opening or editing it, replace the file under clinosim/codes/upstream/, set the sha256, url and retrieved date and
+      the edition here, check that its copyright element still names HL7 and THO, and re-run
+      tests/unit/codes/test_hl7_terminology_unmodified_4951.py. A display that changed is a decision, recorded in the
+      pull request.
     license:
-      name: not confirmed
-      url: https://terminology.hl7.org/license.html
-      read_on: 2026-11-28
-      note: The pages read served a "Redirect File" page with no license text.
+      name: Creative Commons CC0 1.0 (No Rights Reserved), for the content HL7 developed; third-party content excluded
+      url: https://terminology.hl7.org/7.5.0/en/license.html
+      read_on: 2026-12-16
+      statements:
+        - where: THO License page, https://terminology.hl7.org/7.5.0/en/license.html
+          text: >-
+            Copyright © 1989+ HL7. This content is made widely and freely available for unrestricted use, and at no cost,
+            in accordance with the Creative Commons Zero ( CC0 ) designation.
+          url: https://terminology.hl7.org/7.5.0/en/license.html
+        - where: THO License page, Additional information
+          text: >-
+            You can redistribute the HL7 Terminology. You cannot publish an altered version of the HL7 Terminology unless
+            it clearly identifies that it is a derivative work, not the HL7 Terminology itself.
+          url: https://terminology.hl7.org/7.5.0/en/license.html
+        - where: THO License page, scope
+          text: >-
+            This page describes the license terms for everything contained in these HL7 Terminology pages that has been
+            developed by HL7®(Health Level Seven, Inc.), but does not include any content developed by third parties that
+            may be available on these pages.
+          url: https://terminology.hl7.org/7.5.0/en/license.html
+        - where: THO License page, Third-party artifacts and terminologies
+          text: >-
+            The HL7 Terminology contains and references intellectual property owned by third parties ("Third Party IP").
+            Acceptance of these License Terms does not grant any rights with respect to Third Party IP.
+          url: https://terminology.hl7.org/7.5.0/en/license.html
+        - where: package.json of hl7.terminology.r4 (7.1.0 and 7.5.0 packages)
+          text: '"license" : "CC0-1.0"'
+        - where: "the copyright element of each bundled CodeSystem"
+          text: >-
+            This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International
+            and is made available under the CC0 designation. For more licensing information see:
+            https://terminology.hl7.org/license.html (the wording of a few files reads "Terminology THO" without the
+            parentheses).
+      note: >-
+        Only CodeSystems whose copyright element names HL7 and THO are bundled, unmodified, each as its own file; the
+        hl7.terminology.r4 package is not bundled because it also holds third-party resources. The files are not
+        altered, so the licence's rule on altered versions does not apply.
+    attribution: >-
+      HL7 Terminology (THO), © 1989+ Health Level Seven International, made available under CC0 1.0. The CodeSystem files
+      under clinosim/codes/upstream/ are included unmodified. HL7®, HEALTH LEVEL SEVEN® and FHIR® are trademarks of Health
+      Level Seven International; their use here does not constitute endorsement by HL7.
 
   - id: ucum
     name: UCUM

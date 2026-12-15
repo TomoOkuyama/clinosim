@@ -3,13 +3,12 @@
 # Affects: The flag on laboratory and vital-sign results, and the susceptible / intermediate / resistant result of a
 #   culture.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem v3-ObservationInterpretation
-#   (http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation). Every interpretation code the
-#   simulator emits is registered; displays checked on tx.fhir.org.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem v3-ObservationInterpretation (http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-v3-ObservationInterpretation.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -23,19 +22,20 @@ metadata:
   kind: code-system
   name: HL7 v3 ObservationInterpretation
   uri: http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  N:   {en: "Normal",             ja: "正常"}
-  H:   {en: "High",               ja: "高値"}
-  L:   {en: "Low",                ja: "低値"}
-  HH:  {en: "Critical high",      ja: "パニック高値"}
-  LL:  {en: "Critical low",       ja: "パニック低値"}
-  A:   {en: "Abnormal",           ja: "異常"}
-  AA:  {en: "Critical abnormal",  ja: "パニック異常"}
-  HU:  {en: "Significantly high", ja: "著明高値"}
-  LU:  {en: "Significantly low",  ja: "著明低値"}
-  POS: {en: "Positive",           ja: "陽性"}
-  NEG: {en: "Negative",           ja: "陰性"}
-  S:   {en: "Susceptible",        ja: "感性"}
-  I:   {en: "Intermediate",       ja: "中間"}
-  R:   {en: "Resistant",          ja: "耐性"}
+  N:   {ja: "正常"}
+  H:   {ja: "高値"}
+  L:   {ja: "低値"}
+  HH:  {ja: "パニック高値"}
+  LL:  {ja: "パニック低値"}
+  A:   {ja: "異常"}
+  AA:  {ja: "パニック異常"}
+  HU:  {ja: "著明高値"}
+  LU:  {ja: "著明低値"}
+  POS: {ja: "陽性"}
+  NEG: {ja: "陰性"}
+  S:   {ja: "感性"}
+  I:   {ja: "中間"}
+  R:   {ja: "耐性"}

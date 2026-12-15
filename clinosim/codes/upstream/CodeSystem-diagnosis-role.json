@@ -1,0 +1,74 @@
+{
+  "resourceType" : "CodeSystem",
+  "id" : "diagnosis-role",
+  "meta" : {
+    "lastUpdated" : "2024-04-24T00:00:00+00:00",
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/shareablecodesystem"]
+  },
+  "text" : {
+    "status" : "generated",
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>Generated Narrative: CodeSystem diagnosis-role</b></p><a name=\"diagnosis-role\"> </a><a name=\"hcdiagnosis-role\"> </a><div style=\"display: inline-block; background-color: #d9e0e7; padding: 6px; margin: 4px; border: 1px solid #8da1b4; border-radius: 5px; line-height: 60%\"><p style=\"margin-bottom: 0px\">Last updated: 2024-04-24 00:00:00+0000</p><p style=\"margin-bottom: 0px\">Profile: <a href=\"http://hl7.org/fhir/R5/shareablecodesystem.html\">Shareable CodeSystem</a></p></div><p>This case-sensitive code system <code>http://terminology.hl7.org/CodeSystem/diagnosis-role</code> defines the following codes:</p><table class=\"codes\"><tr><td style=\"white-space:nowrap\"><b>Code</b></td><td><b>Display</b></td><td><b>Definition</b></td></tr><tr><td style=\"white-space:nowrap\">AD<a name=\"diagnosis-role-AD\"> </a></td><td>Admission diagnosis</td><td>The diagnoses documented for administrative purposes as the basis for a hospital or other institutional admission</td></tr><tr><td style=\"white-space:nowrap\">DD<a name=\"diagnosis-role-DD\"> </a></td><td>Discharge diagnosis</td><td>The diagnoses documented for administrative purposes at the time of hospital or other institutional discharge</td></tr><tr><td style=\"white-space:nowrap\">CC<a name=\"diagnosis-role-CC\"> </a></td><td>Chief complaint</td><td/></tr><tr><td style=\"white-space:nowrap\">CM<a name=\"diagnosis-role-CM\"> </a></td><td>Comorbidity diagnosis</td><td/></tr><tr><td style=\"white-space:nowrap\">pre-op<a name=\"diagnosis-role-pre-op\"> </a></td><td>pre-op diagnosis</td><td/></tr><tr><td style=\"white-space:nowrap\">post-op<a name=\"diagnosis-role-post-op\"> </a></td><td>post-op diagnosis</td><td/></tr><tr><td style=\"white-space:nowrap\">billing<a name=\"diagnosis-role-billing\"> </a></td><td>Billing</td><td>The diagnosis documented for billing purposes</td></tr></table></div>"
+  },
+  "extension" : [{
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+    "valueCode" : "pa"
+  }],
+  "url" : "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+  "identifier" : [{
+    "system" : "urn:ietf:rfc:3986",
+    "value" : "urn:oid:2.16.840.1.113883.4.642.1.1054"
+  }],
+  "version" : "1.1.1",
+  "name" : "DiagnosisRole",
+  "title" : "Diagnosis Role",
+  "status" : "active",
+  "experimental" : false,
+  "date" : "2026-10-27T07:25:42+11:00",
+  "publisher" : "Health Level Seven International",
+  "contact" : [{
+    "telecom" : [{
+      "system" : "url",
+      "value" : "http://hl7.org"
+    },
+    {
+      "system" : "email",
+      "value" : "hq@HL7.org"
+    }]
+  }],
+  "description" : "This value set defines a set of codes that can be used to express the role of a diagnosis on the Encounter or EpisodeOfCare record.",
+  "copyright" : "This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information see: https://terminology.hl7.org/license.html",
+  "caseSensitive" : true,
+  "valueSet" : "http://terminology.hl7.org/ValueSet/diagnosis-role",
+  "content" : "complete",
+  "concept" : [{
+    "code" : "AD",
+    "display" : "Admission diagnosis",
+    "definition" : "The diagnoses documented for administrative purposes as the basis for a hospital or other institutional admission"
+  },
+  {
+    "code" : "DD",
+    "display" : "Discharge diagnosis",
+    "definition" : "The diagnoses documented for administrative purposes at the time of hospital or other institutional discharge"
+  },
+  {
+    "code" : "CC",
+    "display" : "Chief complaint"
+  },
+  {
+    "code" : "CM",
+    "display" : "Comorbidity diagnosis"
+  },
+  {
+    "code" : "pre-op",
+    "display" : "pre-op diagnosis"
+  },
+  {
+    "code" : "post-op",
+    "display" : "post-op diagnosis"
+  },
+  {
+    "code" : "billing",
+    "display" : "Billing",
+    "definition" : "The diagnosis documented for billing purposes"
+  }]
+}

@@ -3,11 +3,12 @@
 #   Japanese name.
 # Affects: The role shown for each participant (author, transmitter) in the US FHIR Provenance output.
 # Read by: clinosim/codes/loader.py (code-system registry), used by the FHIR Provenance builder.
-# How to edit: Text edit only. Add a code only if it exists in the HL7 code system named under
-#   metadata.uri; keep the English name exactly as HL7 publishes it.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a
-# Source: HL7 Terminology (THO) provenance-participant-type, version 2.0.0; English displays looked up on
-#   tx.fhir.org on 2026-12-12.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem provenance-participant-type (http://terminology.hl7.org/CodeSystem/provenance-participant-type).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-provenance-participant-type.json, as published. Japanese wording: clinosim's own.
 # Terms: Provenance = a record of who created or changed a piece of data, when, and on whose behalf.
 #   Author = the person who wrote the record. Transmitter = the organization that sent the record on.
 #   More: docs/reference/glossary.md.
@@ -19,7 +20,8 @@ metadata:
   kind: code-system
   name: HL7 FHIR Provenance Participant Type
   uri: http://terminology.hl7.org/CodeSystem/provenance-participant-type
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  author: {en: "Author", ja: "作成者"}
-  transmitter: {en: "Transmitter", ja: "送信者"}
+  author: {ja: "作成者"}
+  transmitter: {ja: "送信者"}

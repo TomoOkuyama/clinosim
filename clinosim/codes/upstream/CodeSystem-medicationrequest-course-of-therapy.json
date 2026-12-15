@@ -1,0 +1,62 @@
+{
+  "resourceType" : "CodeSystem",
+  "id" : "medicationrequest-course-of-therapy",
+  "meta" : {
+    "lastUpdated" : "2024-04-24T00:00:00+00:00",
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/shareablecodesystem"]
+  },
+  "text" : {
+    "status" : "generated",
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>Generated Narrative: CodeSystem medicationrequest-course-of-therapy</b></p><a name=\"medicationrequest-course-of-therapy\"> </a><a name=\"hcmedicationrequest-course-of-therapy\"> </a><div style=\"display: inline-block; background-color: #d9e0e7; padding: 6px; margin: 4px; border: 1px solid #8da1b4; border-radius: 5px; line-height: 60%\"><p style=\"margin-bottom: 0px\">Last updated: 2024-04-24 00:00:00+0000</p><p style=\"margin-bottom: 0px\">Profile: <a href=\"http://hl7.org/fhir/R5/shareablecodesystem.html\">Shareable CodeSystem</a></p></div><p>This case-sensitive code system <code>http://terminology.hl7.org/CodeSystem/medicationrequest-course-of-therapy</code> defines the following codes:</p><table class=\"codes\"><tr><td style=\"white-space:nowrap\"><b>Code</b></td><td><b>Display</b></td><td><b>Definition</b></td></tr><tr><td style=\"white-space:nowrap\">continuous<a name=\"medicationrequest-course-of-therapy-continuous\"> </a></td><td>Continuous long term therapy</td><td>A medication which is expected to be continued beyond the present order and which the patient should be assumed to be taking unless explicitly stopped.</td></tr><tr><td style=\"white-space:nowrap\">acute<a name=\"medicationrequest-course-of-therapy-acute\"> </a></td><td>Short course (acute) therapy</td><td>A medication which the patient is only expected to consume for the duration of the current order and which is not expected to be renewed.</td></tr><tr><td style=\"white-space:nowrap\">seasonal<a name=\"medicationrequest-course-of-therapy-seasonal\"> </a></td><td>Seasonal</td><td>A medication which is expected to be used on a part time basis at certain times of the year</td></tr></table></div>"
+  },
+  "extension" : [{
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-wg",
+    "valueCode" : "phx"
+  },
+  {
+    "url" : "http://hl7.org/fhir/StructureDefinition/structuredefinition-fmm",
+    "valueInteger" : 1
+  }],
+  "url" : "http://terminology.hl7.org/CodeSystem/medicationrequest-course-of-therapy",
+  "identifier" : [{
+    "system" : "urn:ietf:rfc:3986",
+    "value" : "urn:oid:2.16.840.1.113883.4.642.1.1327"
+  }],
+  "version" : "1.0.1",
+  "name" : "MedicationRequestCourseOfTherapyCodes",
+  "title" : "MedicationRequest Course of Therapy Codes",
+  "status" : "active",
+  "experimental" : false,
+  "date" : "2026-10-27T07:25:42+11:00",
+  "publisher" : "Health Level Seven International",
+  "contact" : [{
+    "telecom" : [{
+      "system" : "url",
+      "value" : "http://hl7.org"
+    },
+    {
+      "system" : "email",
+      "value" : "hq@HL7.org"
+    }]
+  }],
+  "description" : "MedicationRequest Course of Therapy Codes",
+  "copyright" : "This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information see: https://terminology.hl7.org/license",
+  "caseSensitive" : true,
+  "valueSet" : "http://terminology.hl7.org/ValueSet/medicationrequest-course-of-therapy",
+  "content" : "complete",
+  "concept" : [{
+    "code" : "continuous",
+    "display" : "Continuous long term therapy",
+    "definition" : "A medication which is expected to be continued beyond the present order and which the patient should be assumed to be taking unless explicitly stopped."
+  },
+  {
+    "code" : "acute",
+    "display" : "Short course (acute) therapy",
+    "definition" : "A medication which the patient is only expected to consume for the duration of the current order and which is not expected to be renewed."
+  },
+  {
+    "code" : "seasonal",
+    "display" : "Seasonal",
+    "definition" : "A medication which is expected to be used on a part time basis at certain times of the year"
+  }]
+}

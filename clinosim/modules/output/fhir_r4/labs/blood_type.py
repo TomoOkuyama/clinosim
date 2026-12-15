@@ -48,7 +48,7 @@ from __future__ import annotations
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri
+from clinosim.codes import get_system_uri, tho
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.snomed import snomed_for
 from clinosim.countries import lang_for
@@ -296,7 +296,17 @@ def _typed_stay_resources(ctx: BundleContext, order: Any, abo_snomed: str, rh_sn
         "id": derive_opaque_id(BLOOD_TS_DR_ID_PREFIX, f"{_BLOOD_TS_DR_KEY_KIND}:{oid}"),
         "identifier": [wrap_as_identifier(oid, BLOOD_TS_DR_KEY_SYSTEM)],
         "status": "final",
-        "category": [{"coding": [{"system": V2_0074_SYSTEM, "code": LAB_CATEGORY_V2_0074, "display": "Laboratory"}]}],
+        "category": [
+            {
+                "coding": [
+                    {
+                        "system": V2_0074_SYSTEM,
+                        "code": LAB_CATEGORY_V2_0074,
+                        "display": tho.display("v2-0074", LAB_CATEGORY_V2_0074),
+                    }
+                ]
+            }
+        ],
         "code": {
             "coding": [
                 {

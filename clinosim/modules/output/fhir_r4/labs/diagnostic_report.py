@@ -31,7 +31,7 @@ from datetime import datetime
 from typing import Any, NamedTuple
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri
+from clinosim.codes import get_system_uri, tho
 from clinosim.codes import lookup as _codes_lookup
 from clinosim.codes.snomed_concepts import FINDING_ABNORMAL, FINDING_NORMAL
 from clinosim.codes.ucum import ucum_prose
@@ -700,7 +700,7 @@ def _lab_report_resource(
                         {
                             "system": V2_0074_SYSTEM,
                             "code": LAB_CATEGORY_V2_0074,
-                            "display": "Laboratory",
+                            "display": tho.display("v2-0074", LAB_CATEGORY_V2_0074),
                         }
                     ],
                 }
@@ -1216,7 +1216,7 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
                     {
                         "system": V2_0074_SYSTEM,
                         "code": RADIOLOGY_CATEGORY_V2_0074,
-                        "display": "Radiology",
+                        "display": tho.display("v2-0074", RADIOLOGY_CATEGORY_V2_0074),
                     }
                 ]
             }
@@ -1242,7 +1242,7 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
                 {
                     "system": V2_0074_SYSTEM,
                     "code": RADIOLOGY_CATEGORY_V2_0074,
-                    "display": "Radiology",
+                    "display": tho.display("v2-0074", RADIOLOGY_CATEGORY_V2_0074),
                 },
             ],
         }

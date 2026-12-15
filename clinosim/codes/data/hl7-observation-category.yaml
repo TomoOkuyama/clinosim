@@ -1,12 +1,12 @@
 # What it is: HL7's categories of a measurement (laboratory, vital signs, imaging, social history and so on).
 # Affects: The category written on every measurement (Observation) record.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem observation-category (http://terminology.hl7.org/CodeSystem/observation-
-#   category). English displays checked on tx.fhir.org.
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem observation-category (http://terminology.hl7.org/CodeSystem/observation-category).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-observation-category.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -18,12 +18,13 @@ metadata:
   kind: code-system
   name: HL7 FHIR Observation Category
   uri: http://terminology.hl7.org/CodeSystem/observation-category
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  laboratory:     {en: "Laboratory",     ja: "検体検査"}
-  vital-signs:    {en: "Vital Signs",    ja: "バイタルサイン"}
-  social-history: {en: "Social History", ja: "社会歴"}
-  exam:           {en: "Exam",           ja: "診察所見"}
-  survey:         {en: "Survey",         ja: "評価尺度"}
-  imaging:        {en: "Imaging",        ja: "画像検査"}
-  procedure:      {en: "Procedure",      ja: "処置"}
+  laboratory:     {ja: "検体検査"}
+  vital-signs:    {ja: "バイタルサイン"}
+  social-history: {ja: "社会歴"}
+  exam:           {ja: "診察所見"}
+  survey:         {ja: "評価尺度"}
+  imaging:        {ja: "画像検査"}
+  procedure:      {ja: "処置"}

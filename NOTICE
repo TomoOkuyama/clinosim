@@ -280,20 +280,29 @@ The edition of every source named in this file is listed once, in
 HL7 Terminology (THO)
 ---------------------
 Owner: HL7 International
-Bundled: codes with displays in the clinosim/codes/data/hl7-*.yaml files (edition: not recorded per file;
-  the licence page read is for THO 7.1.0).
-Page read on 2026-12-15: https://terminology.hl7.org/7.1.0/en/license.html
-  "This content is made widely and freely available for unrestricted use, and at no cost"
-  "The HL7 Terminology contains and references intellectual property owned by third parties"
-  "Implementer use of SNOMED CT is not covered by this agreement"
+Edition: 7.5.0. Bundled: 42 HL7-owned CodeSystems that clinosim uses, each as its own JSON file exactly as the THO website
+  serves it (https://terminology.hl7.org/7.5.0/CodeSystem-<id>.json, retrieved on 2026-12-16; clinosim/codes/upstream/
+  CodeSystem-<id>.json, each with its SHA-256 in clinosim/codes/sources.yaml), included unmodified. They are the website's
+  files, not members of the hl7.terminology.r4 package, and the package itself is not bundled. The English display of a
+  code in US and Japanese output is read from these files. clinosim/codes/data/hl7-*.yaml list the codes clinosim uses with
+  clinosim's own Japanese wording and hold no HL7 text.
+Copyright: every bundled file carries the statement "This material derives from the HL7 Terminology (THO). THO is copyright
+  ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information
+  see: https://terminology.hl7.org/license.html". Only CodeSystems with that statement are bundled; resources of other owners
+  that the package holds (NUCC, ADA, DICOM and ISO excerpts) are not.
+Pages read on 2026-12-16 (no login, registration or licence acceptance was needed): https://terminology.hl7.org/7.5.0/en/license.html
+  "Copyright © 1989+ HL7. This content is made widely and freely available for unrestricted use, and at no cost, in accordance with the Creative Commons Zero ( CC0 ) designation."
+  "You can redistribute the HL7 Terminology"
+  "You cannot publish an altered version of the HL7 Terminology unless it clearly identifies that it is a derivative work, not the HL7 Terminology itself"
+  "This page describes the license terms for everything contained in these HL7 Terminology pages that has been developed by HL7®(Health Level Seven, Inc.), but does not include any content developed by third parties that may be available on these pages."
+  "The HL7 Terminology contains and references intellectual property owned by third parties ("Third Party IP"). Acceptance of these License Terms does not grant any rights with respect to Third Party IP."
   "Derivative works cannot redefine what conformance to HL7 standards (including FHIR) means"
-  "HL7, FHIR and the FHIR [FLAME DESIGN] are the registered trademarks of Health Level Seven International"
-  The footer of the code-system pages shows a CC0 badge ("IG © 2020+ HL7 International - Vocabulary Work Group").
-Also read on 2026-12-15: https://hl7.org/fhir/R4/license.html
-  "This document is licensed under Creative Commons "No Rights Reserved""
+  "HL7, FHIR and the FHIR [FLAME DESIGN] are the registered trademarks of Health Level Seven International and their use does not constitute endorsement by HL7."
+  The package.json of hl7.terminology.r4 (7.1.0 and 7.5.0): "license" : "CC0-1.0"
+Also read on 2026-12-16: https://hl7.org/fhir/R4/license.html
+  "This document is licensed under Creative Commons "No Rights Reserved" ( CC0 )."
   "Acceptance of these License Terms does not grant any rights with respect to Third Party IP"
-  "Implementer use of DICOM is not covered by this agreement"
-Code systems inside THO that belong to other owners were not checked one by one.
+The files are included unmodified. HL7 and its members do not endorse clinosim.
 
 
 US Core Implementation Guide

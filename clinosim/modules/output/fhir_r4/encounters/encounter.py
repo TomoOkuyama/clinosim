@@ -15,7 +15,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from clinosim.codes import get_system_uri, system_key_for
+from clinosim.codes import get_system_uri, system_key_for, tho
 from clinosim.codes import lookup as code_lookup
 from clinosim.codes.hl7_encounter import ActPriority
 from clinosim.codes.snomed import snomed_for
@@ -722,7 +722,7 @@ def _set_hospitalization(
                 {
                     "system": get_system_uri("hl7-v2-0092"),
                     "code": "R",
-                    "display": "Re-admission",
+                    "display": tho.display("v2-0092", "R"),
                 }
             ],
             "text": t("fhir_emit_text.re_admission", lang_for(country)),

@@ -17,7 +17,7 @@ from functools import lru_cache
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri, slug_to_code
+from clinosim.codes import get_system_uri, slug_to_code, tho
 from clinosim.codes.bcp47 import bcp47_display
 from clinosim.codes.loinc import loinc_coding
 from clinosim.codes.ucum import ucum_quantity
@@ -190,7 +190,7 @@ def _build_us_ssn_identifier(cif_patient_id: str) -> dict[str, Any]:
                 {
                     "system": get_system_uri("hl7-v2-0203"),
                     "code": "SS",
-                    "display": "Social Security number",
+                    "display": tho.display("v2-0203", "SS"),
                 }
             ],
             "text": "SSN",
@@ -775,11 +775,11 @@ def _build_coverage_resources(
                                 "system": get_system_uri("hl7-coverage-class"),
                                 "code": "group",
                                 # Issue #3026: English display; the label is text.
-                                "display": t("fhir_emit_text.coverage_class_group", "en"),
+                                "display": tho.display("coverage-class", "group"),
                             }
                         ],
                         **text_if_localized(
-                            t("fhir_emit_text.coverage_class_group", "en"),
+                            tho.display("coverage-class", "group"),
                             t("fhir_emit_text.coverage_class_group", lang_for(country)),
                         ),
                     },
@@ -796,11 +796,11 @@ def _build_coverage_resources(
                                     "system": get_system_uri("hl7-coverage-class"),
                                     "code": "plan",
                                     # Issue #3026: English display; the label is text.
-                                    "display": t("fhir_emit_text.coverage_class_plan", "en"),
+                                    "display": tho.display("coverage-class", "plan"),
                                 }
                             ],
                             **text_if_localized(
-                                t("fhir_emit_text.coverage_class_plan", "en"),
+                                tho.display("coverage-class", "plan"),
                                 t("fhir_emit_text.coverage_class_plan", lang_for(country)),
                             ),
                         },
@@ -821,7 +821,7 @@ def _build_coverage_resources(
                             {
                                 "system": get_system_uri("hl7-coverage-copay-type"),
                                 "code": "copaypct",
-                                "display": "Copay percentage",
+                                "display": tho.display("coverage-copay-type", "copaypct"),
                             }
                         ],
                         "text": t("fhir_emit_text.copay_percentage", lang_for(country)),
@@ -975,7 +975,7 @@ def _build_patient(
                         {
                             "system": get_system_uri("hl7-v2-0203"),
                             "code": "MR",
-                            "display": "Medical Record Number",
+                            "display": tho.display("v2-0203", "MR"),
                         }
                     ],
                     "text": t("fhir_emit_text.mrn", lang_for(country)),

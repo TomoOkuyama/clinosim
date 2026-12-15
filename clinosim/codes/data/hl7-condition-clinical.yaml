@@ -1,12 +1,12 @@
 # What it is: HL7's clinical statuses of a diagnosis: active, recurrence, remission, resolved and so on.
 # Affects: The clinical status written on every diagnosis record, including infections acquired in hospital.
 # Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code as `<code>: {en: "<display>"}`; the English display must equal the display the
-#   HL7 Terminology server (tx.fhir.org) returns for that code. A `ja` line, where present, is clinosim's own
-#   label. Do not change a code.
+# How to edit: Text edit only. List a code as `<code>: {ja: "<label>"}`, or `<code>: {}` when it has no Japanese
+#   label. Never add an `en` text: the English display is read at run time from HL7's own CodeSystem file, bundled
+#   unmodified, and a test requires it. Do not change a code.
 # Units: n/a (no numeric values).
-# Source: HL7 Terminology (THO), CodeSystem condition-clinical (http://terminology.hl7.org/CodeSystem/condition-
-#   clinical).
+# Source: Codes: HL7 Terminology (THO) 7.5.0, CodeSystem condition-clinical (http://terminology.hl7.org/CodeSystem/condition-clinical).
+#   English display: HL7's file clinosim/codes/upstream/CodeSystem-condition-clinical.json, as published. Japanese wording: clinosim's own.
 # Terms: CodeSystem = a named list of codes, each with a display text. FHIR = the healthcare data-exchange standard
 #   the output follows. More: docs/reference/glossary.md.
 #
@@ -21,11 +21,12 @@ metadata:
   kind: code-system
   name: HL7 FHIR Condition Clinical Status
   uri: http://terminology.hl7.org/CodeSystem/condition-clinical
-  source: "HL7 Terminology (THO)"
+  version: "7.5.0"
+  source: "HL7 Terminology (THO) 7.5.0; the English display is read from HL7's file bundled unmodified (clinosim/codes/upstream/)"
 codes:
-  active:     {en: "Active",     ja: "活動性"}
-  recurrence: {en: "Recurrence", ja: "再発"}
-  relapse:    {en: "Relapse",    ja: "再燃"}
-  inactive:   {en: "Inactive",   ja: "非活動性"}
-  remission:  {en: "Remission",  ja: "寛解"}
-  resolved:   {en: "Resolved",   ja: "解消"}
+  active:     {ja: "活動性"}
+  recurrence: {ja: "再発"}
+  relapse:    {ja: "再燃"}
+  inactive:   {ja: "非活動性"}
+  remission:  {ja: "寛解"}
+  resolved:   {ja: "解消"}

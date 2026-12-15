@@ -12,7 +12,7 @@ from datetime import datetime
 from functools import cache
 from typing import Any
 
-from clinosim.codes import data_table, get_system_uri, system_key_for
+from clinosim.codes import data_table, get_system_uri, system_key_for, tho
 from clinosim.codes import lookup as code_lookup
 from clinosim.codes.snomed import snomed_for
 from clinosim.countries import country_code as _country_code
@@ -123,18 +123,19 @@ _EX_DIAGNOSISTYPE_SYSTEM = get_system_uri("hl7-ex-diagnosistype")
 # targeted extension, not fabrication — every value in `ex-diagnosistype` is
 # spec-defined.
 _DIAGNOSIS_TYPE_DISPLAY_EN = {
-    "principal": "Principal Diagnosis",
-    "clinical": "Clinical Diagnosis",
+    # the displays are HL7's own, read from its ex-diagnosistype CodeSystem file (clinosim.codes.tho)
+    "principal": tho.display("ex-diagnosistype", "principal"),
+    "clinical": tho.display("ex-diagnosistype", "clinical"),
     # Issue #912: admitting-diagnosis Condition emitted alongside the
     # principal (discharge) Condition when the admission dx differs from the
     # discharge dx and from every chronic Condition — carries the
     # ``Encounter.reasonCode`` code so the invariant
     # ``reasonCode ⊆ diagnosis[].condition.code`` holds.
-    "admitting": "Admitting Diagnosis",
+    "admitting": tho.display("ex-diagnosistype", "admitting"),
     # Issue #1307: working_diagnoses secondary Condition — pregnancy
     # complications carried onto the delivery encounter and in-hospital
     # complications recorded during an active admission.
-    "differential": "Differential Diagnosis",
+    "differential": tho.display("ex-diagnosistype", "differential"),
 }
 
 

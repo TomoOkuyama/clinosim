@@ -140,256 +140,121 @@ files:
       origin: clinosim
       note: "Dosing-frequency tokens of clinosim; no source display text."
   hl7-admit-source.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-allergyintolerance-clinical.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-allergyintolerance-verification.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-condition-category.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-condition-clinical.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-condition-ver-status.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-data-absent-reason.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
+    other:
+      origin: clinosim
+      note: "Codes only; the English display is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/)."
   hl7-diagnosis-role.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-discharge-disposition.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-endpoint-connection-type.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
+    other:
+      origin: clinosim
+      note: "Codes only; the English display is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/)."
   hl7-endpoint-payload-type.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
+    other:
+      origin: clinosim
+      note: "Codes only; the English display is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/)."
   hl7-immunization-origin.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-observation-category.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-observation-interpretation.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-organization-type.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-practitioner-role.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-provenance-participant-type.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-referencerange-meaning.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-subscriber-relationship.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v2-0131.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-actcode.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-actpriority.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-actreason.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-administrativegender.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-maritalstatus.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-nullflavor.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
+    other:
+      origin: clinosim
+      note: "Codes only; the English display is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/)."
   hl7-v3-participationtype.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-rolecode.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English display of each code is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/), so the registry holds none."
   hl7-v3-tribalentityus.yaml:
-    en:
-      origin: authority
-      source: hl7-terminology
-      authority: >-
-        HL7 Terminology (THO) display, as the file header records (the displays are not held as a
-        snapshot)
+    other:
+      origin: clinosim
+      note: "Codes only; the English display is read from HL7's CodeSystem file bundled unmodified (clinosim/codes/upstream/)."
   hot7.yaml:
     other:
       origin: clinosim
