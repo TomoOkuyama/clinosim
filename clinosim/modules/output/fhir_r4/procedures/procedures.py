@@ -21,6 +21,7 @@ from clinosim.countries import lang_for
 from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_diagnosis_code, narrative_label
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
@@ -437,7 +438,7 @@ def _build_procedure(
     access_code = str(proc.get("access_site", "") or "")
     if access_code:
         access = narrative_label(
-            "procedure_site_name", access_code, lang, fallback=registry_display("snomed-ct", access_code, lang) or ""
+            "procedure_site_name", access_code, lang, fallback=snomed_text(access_code, lang) or ""
         )
         if access:
             resource["note"] = [{"text": t("fhir_text.access_site", lang, access=access)}]

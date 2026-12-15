@@ -119,6 +119,7 @@ def _pick_reason_text(source: Any, lang: str) -> str:
     return display_slugs_in_text(localized_field(source, "clinical_intent", lang), lang)
 
 
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.types.encounter import OrderStatus, OrderType
 
@@ -230,7 +231,7 @@ def _evaluation_orders() -> dict[str, dict[str, Any]]:
 
 def _evaluation_category(entry: dict[str, Any] | None, lang: str) -> tuple[list[dict[str, Any]], str]:
     """``(category coding, text)`` of an evaluation-procedure order (Issue #2789)."""
-    text = registry_display("snomed-ct", EVALUATION_CATEGORY_SNOMED, lang) or "Evaluation procedure"
+    text = snomed_text(EVALUATION_CATEGORY_SNOMED, lang) or "Evaluation procedure"
     coding: list[dict[str, Any]] = [system_coding("snomed-ct", EVALUATION_CATEGORY_SNOMED, "en")]  # Issue #3026
     section = (entry or {}).get("v2_0074")
     if section:
@@ -823,7 +824,7 @@ def _build_imaging_sr(
         if bs_def["snomed"] == body_site_snomed:
             # META #1805 Phase B: top-level body_site display_en/ja retired;
             # resolve via snomed-ct.yaml authority instead.
-            body_site_display = registry_display("snomed-ct", body_site_snomed, lang) or body_site_snomed
+            body_site_display = snomed_text(body_site_snomed, lang) or body_site_snomed
             # META #1805 Phase B.2 Part 2: procedure_codes[*].display_en/
             # display_ja retired. The LOINC authority
             # (clinosim/codes/data/loinc.yaml) carries the canonical EN
@@ -845,9 +846,7 @@ def _build_imaging_sr(
         raw_loinc_display if (raw_loinc_display and raw_loinc_display != loinc_code) else _o(order, "display_name", "")
     )
 
-    snomed_imaging_display = registry_display("snomed-ct", IMAGING_CATEGORY_SNOMED, lang) or (
-        localize_fixed_label("Imaging", country)
-    )
+    snomed_imaging_display = snomed_text(IMAGING_CATEGORY_SNOMED, lang) or (localize_fixed_label("Imaging", country))
     category_coding = [
         system_coding("snomed-ct", IMAGING_CATEGORY_SNOMED, "en"),  # Issue #3026: English display
         {"system": V2_0074_SYSTEM, "code": IMAGING_CATEGORY_V2_0074, "display": "Radiology"},
@@ -857,7 +856,7 @@ def _build_imaging_sr(
 
     if modality == "ECG":
         # Issue #2621: an electrocardiogram is not an imaging study.
-        category_text = registry_display("snomed-ct", EVALUATION_CATEGORY_SNOMED, lang) or "Evaluation procedure"
+        category_text = snomed_text(EVALUATION_CATEGORY_SNOMED, lang) or "Evaluation procedure"
         category_coding = [
             system_coding("snomed-ct", EVALUATION_CATEGORY_SNOMED, "en"),
             {
@@ -1201,9 +1200,7 @@ def _build_sr_skeleton(
     assert patient_id, f"_build_sr_skeleton: patient_id must be non-empty (sr_id={sr_id!r})"
     assert encounter_id_val, f"_build_sr_skeleton: encounter_id must be non-empty (sr_id={sr_id!r})"
 
-    snomed_display = registry_display("snomed-ct", LAB_CATEGORY_SNOMED, lang) or (
-        localize_fixed_label("Laboratory procedure", country)
-    )
+    snomed_display = snomed_text(LAB_CATEGORY_SNOMED, lang) or (localize_fixed_label("Laboratory procedure", country))
     lab_category_coding: list[dict[str, Any]] = [
         system_coding("snomed-ct", LAB_CATEGORY_SNOMED, "en"),  # Issue #3026: English display
         {"system": V2_0074_SYSTEM, "code": LAB_CATEGORY_V2_0074, "display": "Laboratory"},

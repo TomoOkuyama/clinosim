@@ -55,7 +55,7 @@ YAML の読み込みと検証は
 | `language`、`timezone` | 出力言語 (ISO 639-1) と、FHIR のタイムスタンプに使う UTC オフセットまたはゾーン。 |
 | `code_systems` | 種類 (`lab`、`diagnosis`、`drug`、`procedure`、`microbiology`) ごとのコード体系キー。`clinosim.codes` が解決する。 |
 | `fhir_profiles` | 出力に適用する FHIR プロファイルのファミリー。`clinosim/locale/_root/fhir_profile_families.yaml` が宣言するファミリー (§3.4。現在は `us_core`、`jp_core`、`jp_clins`、`jp_echeckup`) から選ぶ。 |
-| `features` | 国ごとに有効・無効を切り替える機能 (`health_checkup`、`care_level`、`maternal_tdap`、`insurance_numbers_optional` = 実行オプションで保険番号の付与を止められるか、JP のみ)。 |
+| `features` | 国ごとに有効・無効を切り替える機能 (`health_checkup`、`care_level`、`maternal_tdap`、`insurance_numbers_optional` = 実行オプションで保険番号の付与を止められるか、JP のみ、`snomed_ct` = 出力に SNOMED CT の coding を入れるか、US のみ)。 |
 | `formats` | 氏名の順序 (`given_family` / `family_given`、`formats.name_parts(family, given)` で適用)、日付・時刻・日時の書式、医師名の敬称 (`physician_name_prefix`)。 |
 | `healthcare_system` | `clinosim/config/` にある国の医療制度 YAML のファイル名 (拡張子なし、`us`・`japan`)。root の既定値は無い。 |
 | `implementations` | アルゴリズムの種類ごとに使う実装の名前 (`egfr_equation`、`pediatric_egfr_equation`、`identity_provider`、`triage_scale`、`lab_coding`、`drug_system`、`drug_order_code`、`copay_rule`。`clinosim/locale/_root/country.yaml` が宣言する種類)。 |

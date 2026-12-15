@@ -24,6 +24,7 @@ from clinosim.countries import country_code, has_authored_narrative
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_narrative_labels
 from clinosim.locale.loader import narrative_label as _label
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
     NARRATIVE_HBA1C_BORDERLINE_THRESHOLD,
@@ -406,12 +407,11 @@ def build_referral_family_history(
 def build_referral_remarks(generator: TemplateNarrativeGenerator, ctx: NarrativeContext) -> tuple[str, list[str]]:
     """220 備考・連絡情報セクション(診療情報提供書用):アレルギーと、記録が
     あればコードステータス (Issue #3268)。"""
-    from clinosim.codes import display
 
     lang = ctx.target_lang
     allergies, facts = section_builder("allergies")(generator, ctx)
     parts = [allergies] if allergies else []
-    status = str(display("snomed-ct", ctx.code_status, lang) or "") if ctx.code_status else ""
+    status = str(snomed_text(ctx.code_status, lang) or "") if ctx.code_status else ""
     if status:
         parts.append(t("referral.remarks_code_status", lang, status=status))
         facts = [*facts, "ctx.code_status"]

@@ -53,6 +53,7 @@ from clinosim.codes.loinc import loinc_for
 from clinosim.codes.snomed import snomed_for
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import display_entry, dual_slot_concept
@@ -182,7 +183,7 @@ def _build_blood_type_obs(
     authority lookup is sufficient on its own.
     """
     lang = lang_for(country)
-    snomed_display = registry_display("snomed-ct", snomed_code, lang) or snomed_code
+    snomed_display = snomed_text(snomed_code, lang) or snomed_code
     loinc_display = registry_display("loinc", loinc_code, "en") or ""
     return {
         "resourceType": "Observation",

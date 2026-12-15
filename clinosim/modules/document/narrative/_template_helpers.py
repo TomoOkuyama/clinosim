@@ -23,6 +23,7 @@ from typing import Any
 
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot, localized_field
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules._shared import practitioner_name
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
@@ -47,12 +48,11 @@ def allergen_display(allergy: Any, lang: str) -> str:
     The CIF ``Allergy`` carries only ``allergen_code`` (SNOMED substance);
     every narrative section resolves it here (Issue #2272).
     """
-    from clinosim.codes import lookup as code_lookup
 
     if bool(_o(allergy, "is_nka", False)):
         return ""
     code = _o(allergy, "allergen_code", "") or ""
-    return code_lookup("snomed-ct", code, lang) if code else ""
+    return snomed_text(code, lang) if code else ""
 
 
 def _resolve_staff_name(staff_id: str, roster_map: dict[str, dict]) -> str:

@@ -44,6 +44,12 @@ systems:
     # composition); the title is the name of the form under the Japanese Medical Practitioners Act.
     extra_codes:
       "64297-5": {ja: 死亡診断書, en: Death certificate}
+  jp-clins-blood-abo:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-clins-codesystem-resultclass-bldABO-cs.json}
+  jp-clins-blood-rh:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-clins-codesystem-resultclass-bldRh-cs.json}
   medication-nocoded:
     resources:
       - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-eCS-medicationcode-nocoded-cs.json}
@@ -54,6 +60,28 @@ systems:
       - {source: jp-core, package: jpfhir.jp.core, file: CodeSystem-jp-documentcodes-cs.json}
 
   # ---- jpfhir-terminology 2.2606.0 (source jpfhir-terminology)
+  # Japanese code systems that stand in for SNOMED CT in Japanese output (Issue #4946).
+  jp-route-codes:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationroutehl70162-cs.json}
+  jp-department-ssmix:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-department-ssmix-cs.json}
+  jp-practitioner-role:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-practitionerrole-cs.json}
+  jp-procedure-outcome:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedureoutcome-cs.json}
+  jp-procedure-category:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedurecategory-cs.json}
+  jp-specimen-material-jlac10:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationsamplematerialcodejlac10-cs.json}
+  jp-microbiology-infectious-agent:
+    resources:
+      - {source: jp-core, package: jpfhir.jp.core, file: CodeSystem-jp-microbiology-infectious-agent-cs.json}
   jp-condition-severity:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-conditionseverity-cs.json}

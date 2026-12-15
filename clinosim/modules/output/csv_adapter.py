@@ -7,6 +7,7 @@ import os
 
 from clinosim.codes import display, get_system_uri, lookup, system_key_for
 from clinosim.countries import lang_for
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
 from clinosim.modules.output.cif_reader import CIFReader
@@ -395,7 +396,7 @@ def convert_cif_to_csv(
                     "patient_id": patient_id,
                     "encounter_id": enc0.get("encounter_id", ""),
                     "code": cs,
-                    "display": lookup("snomed-ct", cs, lang_for(country)),
+                    "display": snomed_text(cs, lang_for(country)),
                 }
             )
 

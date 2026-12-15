@@ -40,6 +40,7 @@ from clinosim.country_profile import country_profile
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import lab_display, lab_result_display
 from clinosim.locale.localized import language_slot, localized_field
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.imaging.engine import (
     RADIOLOGY_REPORT_ID_PREFIX,
@@ -1167,7 +1168,7 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
         "</div>"
     )
 
-    snomed_radiology_display = registry_display("snomed-ct", RADIOLOGY_CATEGORY_SNOMED, lang) or (
+    snomed_radiology_display = snomed_text(RADIOLOGY_CATEGORY_SNOMED, lang) or (
         localize_fixed_label("Radiology", ctx.country)
     )
 

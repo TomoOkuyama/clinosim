@@ -87,7 +87,8 @@ sources:
   - id: snomed-ct
     name: SNOMED CT International Edition
     owner: SNOMED International
-    countries: ["*"]
+    # Required for US generation only: Japanese output carries no SNOMED CT coding (locale/jp/code_mapping_snomed.yaml).
+    countries: [us]
     handling: bundled-snapshot
     edition: 2025-02-01
     later_editions: ["2026-07-01"]

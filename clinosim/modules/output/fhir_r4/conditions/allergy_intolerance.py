@@ -26,9 +26,9 @@ from __future__ import annotations
 from typing import Any
 
 from clinosim.codes import get_system_uri
-from clinosim.codes import lookup as code_lookup
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.allergy.engine import country_allergen_code
 from clinosim.modules.document import ALLERGY_ID_PREFIX
@@ -158,7 +158,7 @@ def _build_allergy_intolerance(allergy: Any, patient_id: str, lang: str, country
     # Resolve allergen display via code_lookup (locale-aware, AD-30 — CIF
     # stores the code only; import-time validation guarantees every
     # allergen_code in allergens.yaml resolves).
-    resolved_display = code_lookup("snomed-ct", allergen_code, lang)
+    resolved_display = snomed_text(allergen_code, lang)
 
     # Issue #942: NKA localized text takes precedence over code_lookup
     # (which would yield the English SNOMED display "No known allergy").
@@ -232,7 +232,7 @@ def _build_allergy_intolerance(allergy: Any, patient_id: str, lang: str, country
         # Resolve manifestation display via code_lookup (locale-aware, AD-30 —
         # CIF stores the code only; import-time validation guarantees every
         # manifestation_snomed in allergens.yaml resolves).
-        resolved_manifestation = code_lookup("snomed-ct", manifestation_snomed, lang) if manifestation_snomed else ""
+        resolved_manifestation = snomed_text(manifestation_snomed, lang) if manifestation_snomed else ""
 
         manifestation: dict[str, Any] = {}
         if resolved_manifestation:

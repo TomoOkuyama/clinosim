@@ -31,6 +31,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.datafiles import load_data_yaml
 from clinosim.determinism import sha_index
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
@@ -171,7 +172,7 @@ def implant_devices_of_procedure(proc: dict, procedure_key: str, patient_id: str
                         "display": registry_display("snomed-ct", spec.snomed_code, "en") or spec.snomed_code,
                     }
                 ],
-                "text": registry_display("snomed-ct", spec.snomed_code, lang) or spec.snomed_code,
+                "text": snomed_text(spec.snomed_code, lang) or spec.snomed_code,
             },
             "patient": patient_ref(patient_id),
         }

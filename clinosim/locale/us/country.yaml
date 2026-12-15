@@ -27,3 +27,4 @@ healthcare_system: us
 fhir_profiles: [us_core]
 features:
   maternal_tdap: true
+  snomed_ct: true

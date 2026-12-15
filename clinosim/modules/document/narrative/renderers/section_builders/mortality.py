@@ -24,12 +24,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from clinosim.codes import display as registry_display
 from clinosim.codes.drugs import drug_classes, drug_display
 from clinosim.countries import country_code
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import narrative_label as _label
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.disease.protocol import working_diagnosis_code
@@ -1189,7 +1189,7 @@ def build_dds_circumstances_of_death(
             else "dds_circumstances_of_death.death_confirmed"
         )
     event = t(key, lang, place=place, support=support_text)
-    status = registry_display("snomed-ct", ctx.code_status, lang) if ctx.code_status else ""
+    status = snomed_text(ctx.code_status, lang) if ctx.code_status else ""
     if not status:
         return event, facts
     facts.append("ctx.code_status")

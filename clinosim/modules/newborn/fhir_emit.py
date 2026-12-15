@@ -22,6 +22,7 @@ from clinosim.codes.loinc import loinc_for, loinc_map
 from clinosim.codes.snomed import snomed_for
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.locale.loader import narrative_label as _label  # the one label lookup (Issue #2396)
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.timeutil import parse_iso_datetime
 
 
@@ -297,7 +298,7 @@ def _bb_newborn_cchd_pulse_ox(ctx: Any) -> list[dict]:
         site_code = snomed_for("cchd_site", site)
         if site_code is None:
             continue
-        site_display = registry_display("snomed-ct", site_code, lang) or site
+        site_display = snomed_text(site_code, lang) or site
         value = int(e.get("value_pct", 0) or 0)
         loinc = str(e.get("loinc") or loinc_for("newborn_screen", "pulse_oximetry"))
         struct_key = f"{patient_id}-cchd-{site}"

@@ -323,10 +323,11 @@ def oxygen_device_label(device: str, lang: str) -> str:
     (Issue #3023); ``coding.display`` stays the SNOMED display."""
     if not device:
         return ""
-    from clinosim.codes.snomed import snomed_display, snomed_for
+    from clinosim.codes.snomed import snomed_for
+    from clinosim.locale.snomed_policy import snomed_text
 
     code = snomed_for("oxygen_device", str(device))
-    coded = snomed_display(code, lang) if code else None
+    coded = snomed_text(code, lang) if code else None
     return prompt_label("oxygen_device", str(device), lang, fallback=coded or "")
 
 

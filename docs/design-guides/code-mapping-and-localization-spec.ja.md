@@ -141,6 +141,16 @@ CRP: "5C070"
 - 値はすべて、その体系のレジストリファイルに登録されている。
 - 診断名を持つ合併症 (`complications_occurred` のトークン) は `clinical_course/reference_data/complication_diagnosis_codes.yaml` でコード化し、`clinical_course/complication_dx.py` が読む。コードは内部の診断コードで、この対応表が国別のコードに変換するため、表に国別のコードは置かない (Issue #3673、ガード: `tests/unit/modules/clinical_course/test_complication_conditions_3673.py`)。疾患プロトコルが起こしうる全トークンは同ファイルで「コード化」か「`non_diagnosis`」に分類する (`pending` は空で、新しい病名トークンのコードを決めるまでの置き場)。追加したコードは `codes/data/icd-10-cm.yaml` (CMS の記述) と、`locale/jp/code_mapping_diagnosis.yaml` を経由して `icd-10.yaml` (WHO の表示と厚労省の日本語名) に登録する。US のコードは内部コードそのものなので US の対応表に行は要らない (Issue #3872、ガード: `tests/unit/modules/clinical_course/test_complication_conditions_remaining_3872.py`)。入院が既に持つカテゴリ (主病名・副病名・作業病名・慢性疾患のコード、または先に入った合併症) の合併症は Condition を増やさず、`clinical_diagnosis.carried_complications` がそれを担うコードを記録する。退院時診断はそのコードを付けて合併症名を書き (担い手が慢性疾患または先の合併症の場合。主病名・副病名・作業病名が担う場合はその診断が既に載っている)、`Encounter.diagnosis` は担う Condition を参照する (Issue #3905、ガード: `tests/unit/simulator/test_carried_complication_3905.py`)。あるプロトコルで別の疾患を意味するトークンには、表の `protocol_codes` (`<disease_id>: {<token>: <code>}`) にプロトコル別のコードを置く (読み込み時に検証: プロトコルが存在しトークンを宣言していること)。糖尿病の病型で決まるコードは入院自身の診断コードから乱数なしで選び、主病名と同じカテゴリの組合せコードは `distinct_code_categories` に登録して独立した診断として追加する (Issue #3907、ガード: `tests/unit/modules/clinical_course/test_protocol_complication_codes_3907.py`)。
 
+#### 日本向け出力の SNOMED CT
+
+日本向け出力には `http://snomed.info/sct` の coding を入れない。米国向けは SNOMED CT を保つ (国の機能 `snomed_ct`、`locale/_root/country.yaml`。US は `true`、JP は `false`)。生成では SNOMED の識別子を内部に保持する (CIF は変わらない)。FHIR 出力の最終段 (`post_process/snomed_policy.py`、`_finalize_resource` から呼ぶ) が、`snomed_ct` が false の国の SNOMED coding をすべて `locale/<country>/code_mapping_snomed.yaml` (kind `country-mapping`、モデルは `locale/snomed_policy.py`) に従って書き換える。
+
+- `concepts.<slug>.snomed`: 概念が覆う SNOMED 識別子。`text.<lang>`: clinosim 独自の語 (SNOMED の表示名に付けた訳ではない)。`jp` / `jp_at.<要素パス>`: SNOMED coding を置き換える日本のコード (`fetched_systems.yaml` のコード体系キーとコード。`display: false` は display を付けない)。`jp` が無い概念は text のみとし、要素に text が無いとき、または text が SNOMED の表示名と同じときに、独自の語を `CodeableConcept.text` に入れる (builder が書いた text が優先)。
+- `elements.<パス>`: 要素全体の規則。`uncoded: omit` は SNOMED coding だけが残る要素を省く (`DiagnosticReport.category`、`ServiceRequest.category`)。`jp_code: false` は `jp` コードがあっても、その要素では text のみにする (`Specimen.condition`)。
+- 本文 (叙述、文書、CSV) は同じ語を `clinosim.locale.snomed_policy.snomed_text(code, lang)` で読む。語が無い言語は英語の SNOMED 表示名を読む。
+- 要素ごとの binding 強度は JP Core・JP-CLINS・eCheckupReport のパッケージで確認した。SNOMED 系 value set への required binding を持つ要素は無い。日本のコード体系がある所は SNOMED を置き換える (経路: JP 投与経路、診療科・職種、処置の区分と転帰、血液型: JP-CLINS の結果区分、検体: JLAC10 材料、検査の判定: v3 ObservationInterpretation)。パスと判断の全体は YAML の `jp` / `jp_at` / `elements` と、導入した pull request の表 (Issue #4946) にある。
+- ガード: `tests/unit/locale/test_snomed_policy_4946.py` (規則ファイルの読込、日本のコードの実在、生成が出す SNOMED 識別子すべてに概念があること、US が不変であること、小規模な日本向けコホートに SNOMED coding が無いこと)。
+
 ### 3.5 カタログ
 
 | カタログ | ファイル | エントリの形 |
@@ -228,7 +238,7 @@ Guard: `tests/unit/output/test_immunization_program_3660.py`。
 | 小児の急性疾患 (`visit_condition_id` が小児スケジュールの `presentations` の項目、`pediatric.calendar.is_acute_illness_condition`) | 11429006 Consultation |
 | 主訴が `Follow-up`・`フォローアップ`・`Post-discharge` で始まる、または診断のあるその他の受診 | 185349003 Encounter for check up |
 
-185349003 とした受診は SNOMED の coding と display を保ったまま、`Encounter.type.text` を simulator の visit type (レコード自身の encounter の `condition_event.visit_type`、Issue #3875) で命名する。同 YAML の `type_text` 表が visit type (`chronic_followup`・`chemo_visit`・`post_discharge`・`health_screening`・`pediatric_visit`) ごとの英語・日本語の text と、未登録 type 用の中立な `default` を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。
+185349003 とした受診は、US 向けでは SNOMED の coding と display を保ったまま (日本向けは §3.4 の処理で coding を外す)、`Encounter.type.text` を simulator の visit type (レコード自身の encounter の `condition_event.visit_type`、Issue #3875) で命名する。同 YAML の `type_text` 表が visit type (`chronic_followup`・`chemo_visit`・`post_discharge`・`health_screening`・`pediatric_visit`) ごとの英語・日本語の text と、未登録 type 用の中立な `default` を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。
 
 Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/pediatric/test_acute_illness_single_source_3657.py` は、受診記録の理由表の急性疾患 condition を小児 presentations と一致させる。
 
