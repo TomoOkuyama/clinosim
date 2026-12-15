@@ -40,7 +40,6 @@ clinosim/codes/
   data/*.yaml                           # curated source of truth
   authoritative/
     README.md                           # index + fetch provenance
-    yj_tx_fragment.json                 # YJ (framework の最初の住民)
     icd10_who_tx.json                   # ICD-10 WHO、英語 display
     icd10_mhlw_2013_ja.json             # ICD-10 MHLW、日本語 display
     loinc_2_83_tx.json                  # LOINC

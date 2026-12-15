@@ -29,7 +29,7 @@ A `fetch-required` source has `handling` `fetched-package` (packages pinned with
 
 ## 3. Preflight
 
-`enforce_fetched_content(country)` runs at the start of every command that writes codes for a country: `simulate` (and its alias `generate`), `validate`, `test-disease`, `test-encounter`, `export-fhir`, `catalog-codes` and `enumerate`. It lists every fetch-required source of the country that is not installed, or is installed without the acknowledgement it needs, prints to standard error and exits with status 2. For each source the message gives: which source, the exact command (`clinosim terminology fetch --country us|jp`, with `--accept-license SOURCE_ID` where an acknowledgement is required; `clinosim terminology import SOURCE_ID PATH` for a user-imported source) and the owner's licence page.
+`enforce_fetched_content(country)` runs at the start of every command that writes codes for a country: `simulate` (and its alias `generate`), `narrate` (narratives print displays read from the sources), `validate`, `test-disease`, `test-encounter`, `export-fhir`, `catalog-codes` and `enumerate`. It lists every fetch-required source of the country that is not installed, or is installed without the acknowledgement it needs, prints to standard error and exits with status 2. For each source the message gives: which source, the exact command (`clinosim terminology fetch --country us|jp`, with `--accept-license SOURCE_ID` where an acknowledgement is required; `clinosim terminology import SOURCE_ID PATH` for a user-imported source) and the owner's licence page.
 
 The message language is `$CLINOSIM_LANG`, else the country's language, else English. Library callers use `check_fetched_content(country)`, which raises `FetchedContentMissingError` with the same text.
 
@@ -70,4 +70,6 @@ A test marked `@pytest.mark.needs_fetched("<source id>")` is skipped, with the r
 
 ## 9. Known deviations
 
-No source is fetch-required yet. SNOMED CT, the JAMI package extracts, JLAC10, the MEDIS masters, the SSK 医科診療行為マスター names and the WHO / MHLW ICD-10 text move onto this mechanism one source at a time (issue 4924 and its sub-issues).
+The JAMI packages (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) and JLAC10 are fetch-required for Japan (issue 4927): `clinosim/codes/fetched_systems.yaml` lists the code systems read from them, the loader builds those systems from the fetched CodeSystem files, and `tests/unit/codes/test_fetched_content_4927.py` keeps every removed file and extract out of the tree and the package. clinosim holds no English translation of their displays: an English request for a code of these systems gives no text and the emitter chooses its own fallback; JLAC10 names exist only for the analytes the package lists. SNOMED CT, the MEDIS masters, the SSK 医科診療行為マスター names and the WHO / MHLW ICD-10 text move onto this mechanism one source at a time (issue 4924 and its sub-issues).
+
+A test that generates Japanese data and meets a missing source is skipped on a developer machine and fails when `$CI` is set (`tests/conftest.py`).

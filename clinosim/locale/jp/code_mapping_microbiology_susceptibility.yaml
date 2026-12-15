@@ -20,7 +20,7 @@
 #   日本臨床検査医学会 (JSLM) 検査項目コード委員会
 #   "JLAC10コード表_臨床検査" v137 (2026-06): https://www.jslm.org/committees/code/
 #   (137jlac10_1.xlsx, sheet「分析物コード」)
-# Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code.
+# Display text is read from the JLAC10 CodeSystems of the fetched jpfhir-terminology package (clinosim/codes/fetched_systems.yaml). Never fabricate a code.
 #
 # NOTE: unlike code_mapping_lab.yaml, all ten antibiotics share the same code.
 # JLAC10 category 6C (微生物学的検査/薬剤感受性検査) has a single generic analyte

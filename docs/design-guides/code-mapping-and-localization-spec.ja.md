@@ -43,12 +43,12 @@
 |---|---|---|---|
 | ICD-10-CM (NLM / CMS) | `icd-10-cm.yaml` | `codes/icd10.py` | `icd10cm_2027_cms.json` |
 | ICD-10 (WHO、MHLW 日本語名) | `icd-10.yaml` (alias `icd-10-mhlw`) | `codes/icd10.py` | `icd10_who_tx.json`、`icd10_mhlw_2013_ja.json` |
-| MEDIS 病名管理番号 | `medis-disease-keyno.yaml` | `codes/medis.py` | — |
+| MEDIS 病名管理番号 | `icd10-medis-disease-keyno.yaml` | `codes/medis.py` | — |
 | LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | `loinc_2_83_tx.json` |
 | SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | `snomed_ct_tx.json` |
 | RxNorm | `rxnorm.yaml` | `codes/drugs.py` 経由 | `rxnorm_rxnav_snapshot.json` |
 | YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json`、`yj_tx_fragment.json` |
-| JLAC10 / JP-CLINS 検査 | `jlac10.yaml`、`jp-clins-lab-uncoded.yaml` | `codes/jlac10.py` | JP-CLINS パッケージ |
+| JLAC10 / JP-CLINS 検査 | (取得パッケージ: `fetched_systems.yaml`) | `codes/jlac10.py` | JP-CLINS パッケージ |
 | CPT / K コード | `cpt.yaml`、`k-codes.yaml` | `codes/procedures.py` | `shinryo_koui_ssk_20261013_ja.json` |
 | UCUM | `ucum-aliases.yaml` | `codes/ucum.py` | — |
 | JIS X 0401 | `jis-x-0401-prefectures.yaml` | `codes/prefectures.py` | — |

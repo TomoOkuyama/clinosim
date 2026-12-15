@@ -102,6 +102,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run unit tests
         run: pytest tests/unit -q --tb=short
 
@@ -122,6 +129,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run the slow e2e tests
         run: pytest tests/e2e/test_forced_scenario.py tests/e2e/test_us_mode.py tests/e2e/test_beta.py -q --tb=short
 
@@ -206,6 +220,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run the record invariants
         # Generates the inputs once; `python -m tests.invariants --examples 3`
         # prints the counts with examples when a total rose.
@@ -248,6 +269,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run the shard and store its durations
         # A test failure does not stop the measurement (a failing test still
         # has a duration); `|| true` keeps the job green, the PR CI is the

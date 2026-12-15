@@ -106,6 +106,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Runner size
         # Issue #3766: the shard layout assumes this vCPU count.
         run: echo "nproc=$(nproc) mem=$(free -g | awk '/^Mem:/{print $2}')G"
@@ -242,6 +249,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run integration tests (shard ${{ matrix.shard }}/4, xdist -n 4)
         run: >
           pytest $(python scripts/ci_split_by_file.py --splits 4 --group ${{ matrix.shard }}
@@ -336,6 +350,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run the narrative regression suite
         if: ${{ !cancelled() }}
         run: pytest tests/regression -m regression -q --tb=short
@@ -369,6 +390,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Run the record invariants
         run: pytest tests/invariants -q --tb=short
 

@@ -100,9 +100,12 @@ def _run(monkeypatch: pytest.MonkeyPatch, *argv: str) -> None:
     cli.main()
 
 
-def test_no_real_source_is_fetch_required_yet() -> None:
-    """This change builds the mechanism only: no source is switched, so generation is unchanged."""
-    assert [s.id for s in load_sources().sources if s.distribution == "fetch-required"] == []
+def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
+    """The JAMI packages and JLAC10 are fetch-required for Japan only (issue 4927); no source needs a licence
+    acknowledgement."""
+    required = [s for s in load_sources().sources if s.distribution == "fetch-required"]
+    assert sorted(s.id for s in required) == ["jlac10", "jp-clins", "jp-core", "jp-echeckup", "jpfhir-terminology"]
+    assert all(s.required_for == ["jp"] and not s.licence_acknowledgement_required for s in required)
 
 
 def test_manifest_rules_for_fetch_required() -> None:
@@ -159,9 +162,12 @@ def test_preflight_stops_generation_and_passes_after_fetch(
     assert "https://example.org/licence" in err
     assert "Nothing was generated" in err
 
-    # a country the source is not required for is not stopped
-    with pytest.raises(ReachedError):
-        _run(monkeypatch, "simulate", "--country", "JP", "-p", "5", "-o", out, "--allow-legacy")
+    # a country the stub is not required for is stopped only by its own sources, never by the stub
+    with pytest.raises(SystemExit) as stopped_jp:
+        _run(monkeypatch, "simulate", "--country", "JP", "-p", "5", "-o", out)
+    assert stopped_jp.value.code == 2
+    err_jp = capsys.readouterr().err
+    assert STUB_ID not in err_jp and "jp-clins" in err_jp
 
     _run(monkeypatch, "terminology", "fetch", "--country", "us")
     assert fetched.missing_sources("us", cache=cache) == []

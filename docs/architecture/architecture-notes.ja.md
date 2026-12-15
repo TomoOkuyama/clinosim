@@ -31,7 +31,6 @@ clinosim/codes/
     ├── icd-10-cm.yaml   # 224 コード、全て EN、多くは JA
     ├── icd-10.yaml      # WHO 版 (110 コード)
     ├── loinc.yaml       # 59 コード
-    ├── jlac10.yaml      # 30 コード
     ├── rxnorm.yaml      # 68 コード
     ├── yj.yaml          # 39 コード
     ├── cpt.yaml         # 25 コード

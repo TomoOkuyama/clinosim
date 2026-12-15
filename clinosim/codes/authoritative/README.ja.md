@@ -17,7 +17,6 @@ override を許容する (下の allowlist に登録)。
 
 | File | Source | Fetched | Notes |
 | --- | --- | --- | --- |
-| `yj_tx_fragment.json` | `jpfhir-terminology 2.2606.0` / `CodeSystem-jp-medicationcodeyj-cs.json` (`http://capstandard.jp/iyaku.info/CodeSystem/YJ-code`) | 2026-07-19 | Fragment (tx-server 上 2000 concept)、clinosim が現在 emit する 9 コードにフィルタ。 |
 | `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC 2.83 (`$lookup`: display と designation) | 2026-11-10 | `loinc.yaml` のコードと `display` (LONG_COMMON_NAME)、`short_display` (SHORTNAME)、その他の英語 designation、`status`。`en` はこのいずれかと一致しなければならない。FHIR validator は臨床略記を拒否する (Issue #3127、2.82 抽出を置換)。 |
 | `icd10cm_2027_cms.json` | CMS ICD-10-CM FY2027 code descriptions (tabular order、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip` の `icd10cm_order_2027.txt`) | 2026-11-10 | `icd-10-cm.yaml` のコードと CMS の long description。`en` はこれと一致しなければならない (Issue #3127)。 |
 | `snomed_ct_tx.json` | tx.fhir.org の SNOMED CT International Edition 2025-02-01 (`$lookup`) | 2026-11-10 | `snomed-ct.yaml` のコードと preferred term・synonym・FSN。`en` はこのいずれかと一致しなければならない (Issue #3127)。 |
@@ -29,8 +28,6 @@ override を許容する (下の allowlist に登録)。
 | `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター `MEDIS20261031.TXT` (版 `2026.10.31`)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip`。`scripts/refresh_authoritative_yj_used.py` が書き出す (Issue #4426。以前は版 2026.8.31 を記録し、当初は同梱していた YJ CodeSystem 全体 `JP_MedicationCodeYJ_CS_full.json` (Issue #4026 で削除) から抽出) | 2026-12-02 | clinosim が使う YJ コード: `yj.yaml` の 377 コードと、`yj.yaml` が収める `ja` 名 (マスターの他の文字列は含まない)。実行時に `clinosim.codes.yj.is_verified_yj` が読む (YJ スライスか eCS `nocoded` か)。カタログまたはレジストリのコードが欠けると `tests/unit/codes/test_yj_used_subset_4026.py` が失敗する。下の「新しい YJ コードの照合」を参照。 |
 | `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` (`MEDIS20261031.TXT`)、および jpfhir-terminology 2.2606.0 の YJ CodeSystem fragment | 2026-11-10 (2026-12-02 に同じアーカイブを再取得して 1 コード追加、Issue #4426) | `yj.yaml` の YJ コードと販売名。`yj.yaml` の各コードの `ja` はこのいずれかと一致しなければならない (`tests/unit/codes/test_display_matches_authoritative.py`、Issue #3127)。 |
 | `snomed_allergy_tx.json` | tx.fhir.org R4 `CodeSystem/$lookup`、SNOMED CT International Edition 2025-02-01 | 2026-11-10 | `allergens.yaml` のアレルゲン物質・アレルギー歴なし・反応 manifestation コード (display、FSN、`inactive`)。`tests/unit/modules/allergy/test_allergen_codes_3128.py` がオフラインで参照 (Issue #3128)。 |
-| `jfagy_jpfhir_terminology.json` | `jpfhir-terminology 2.2606.0` (`JP_AllergyIntolerance_VS` の JFAGY アレルゲン CodeSystem。医薬品 CodeSystem は fragment) | 2026-11-10 | JP AllergyIntolerance が emit する JFAGY コード (`allergens.yaml` `country_codes.JP`) と、各 `ja` が一致すべき CodeSystem display (Issue #3128)。 |
-| `jlac10_jslm_137.json` | 日本臨床検査医学会 検査項目コード委員会「JLAC10コード表_臨床検査」v137 (2026-06)、`https://www.jslm.org/committees/code/137jlac10_1.xlsx` (シート 分析物コード) | 2026-11-10 | `jlac10.yaml` に登録した分析物コードと、マスターの分析物名・略称・英名。`tests/unit/codes/test_jlac10_master_3164.py` がオフラインで参照 (Issue #3164)。 |
 
 snapshot の件数は clinosim の emit 範囲に合わせて増えるため上表には
 記載しません。件数は `len(json.load(open(path))["concept"])` で数えて

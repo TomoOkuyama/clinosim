@@ -110,7 +110,7 @@ def test_medication_request_jp_nocoded_fallback_when_no_code_value() -> None:
     from clinosim.modules.output.fhir_r4.medications.medications import (
         _JP_MEDICATION_CODE_NOCODED_CODE,
         _JP_MEDICATION_CODE_NOCODED_CS,
-        _JP_MEDICATION_CODE_NOCODED_DISPLAY,
+        _jp_medication_code_nocoded_display,
     )
 
     # JP:code_value 空 → nocoded fallback 発火
@@ -120,7 +120,7 @@ def test_medication_request_jp_nocoded_fallback_when_no_code_value() -> None:
     assert coding["code"] == _JP_MEDICATION_CODE_NOCODED_CODE == "NOCODED"
     # #305 session 60:display は権威 CodeSystem 定義通り
     # "標準コードなし" 固定(1-code / 1-display required binding)。
-    assert coding["display"] == _JP_MEDICATION_CODE_NOCODED_DISPLAY == "標準コードなし"
+    assert coding["display"] == _jp_medication_code_nocoded_display() == "標準コードなし"
     assert mr_jp["medicationCodeableConcept"]["text"]  # text は常に emit(薬剤名)
 
     # US:code_value 空 → fallback 発火しない(US 出力は eCS profile 対象外)

@@ -12,7 +12,7 @@ import pytest
 import clinosim
 from clinosim.modules.output.fhir_r4.lib.dosage import _resolve_patient_instruction_ja
 from clinosim.modules.output.fhir_r4.lib.ecs_extensions import build_ecs_department_extension
-from clinosim.modules.output.fhir_r4.lib.reference_data import _SEVERITY_JP
+from clinosim.modules.output.fhir_r4.lib.reference_data import severity_jp
 
 pytestmark = pytest.mark.unit
 
@@ -36,7 +36,7 @@ def test_no_japanese_literal_in_fhir_lib() -> None:
 
 
 def test_values_unchanged() -> None:
-    assert _SEVERITY_JP["moderate"] == {"code": "MO", "display": "中度"}
+    assert severity_jp()["moderate"] == {"code": "MO", "display": "中度"}
     assert build_ecs_department_extension()["valueCodeableConcept"]["text"] == "総合診療科"
     assert _resolve_patient_instruction_ja("経口", "1日2回", None) == _resolve_patient_instruction_ja(
         "経口", "bid", None

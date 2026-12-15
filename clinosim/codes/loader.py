@@ -29,6 +29,7 @@ from clinosim.countries import normalize_lang
 from clinosim.datafiles import data_metadata, load_data_yaml
 
 _DATA_DIR = Path(__file__).parent / "data"
+_FETCHED_SYSTEMS_PATH = Path(__file__).parent / "fetched_systems.yaml"
 
 
 @dataclass
@@ -248,8 +249,41 @@ def is_english_only_system(system_key_or_uri: str) -> bool:
 # access re-parsed the evicted yaml from disk — profile showed
 # ``_load_system`` accumulating ~22s / 6,538 calls despite the decorator.
 @cache
+def _fetched_bindings() -> dict[str, dict[str, Any]]:
+    """The code systems read from fetched packages (``fetched_systems.yaml``), by system key."""
+    return dict(load_data_yaml(_FETCHED_SYSTEMS_PATH).get("systems") or {})
+
+
+def _load_fetched_system(system_key: str) -> CodeSystem:
+    """Build a code system from the CodeSystem files of fetched packages (fetched-terminology spec section 4).
+    Raises ``FetchedContentMissingError`` when a package is not installed: there is no bundled text to fall back to."""
+    from clinosim.codes import fetched
+
+    binding = _fetched_bindings()[system_key]
+    codes: dict[str, dict[str, str]] = {}
+    for res in binding["resources"]:
+        entries = fetched.codesystem_entries(
+            res["source"], res["file"], res.get("package"), kind=binding.get("kind", "codesystem")
+        )
+        for code, entry in entries.items():
+            codes.setdefault(code, entry)
+    for code, entry in (binding.get("extra_codes") or {}).items():
+        codes.setdefault(str(code), dict(entry))
+    return _system_class(system_key)(
+        key=system_key,
+        name=system_key,
+        uri=_BUILTIN_URIS[system_key],
+        version="",
+        codes=codes,
+        siblings=_SYSTEM_LOOKUP_SIBLINGS.get(system_key, ()),
+    )
+
+
+@cache
 def _load_system(system_key: str) -> CodeSystem | None:
     """Load a code system yaml file. Returns None if not found."""
+    if system_key in _fetched_bindings():
+        return _load_fetched_system(system_key)
     data_key = _SYSTEM_DATA_ALIASES.get(system_key, system_key)
     path = _DATA_DIR / f"{data_key}.yaml"
     if not path.exists():
@@ -296,7 +330,12 @@ def code_system(system_key: str) -> CodeSystem | None:
 def system_keys() -> tuple[str, ...]:
     """Every system key: the registry files' keys, their data aliases and the
     URI-only keys of ``_BUILTIN_URIS`` (so tests can iterate all systems)."""
-    keys = {p.stem for p in _DATA_DIR.glob("*.yaml")} | set(_SYSTEM_DATA_ALIASES) | set(_BUILTIN_URIS)
+    keys = (
+        {p.stem for p in _DATA_DIR.glob("*.yaml")}
+        | set(_SYSTEM_DATA_ALIASES)
+        | set(_BUILTIN_URIS)
+        | set(_fetched_bindings())
+    )
     return tuple(sorted(keys))
 
 
@@ -393,6 +432,8 @@ def lookup(system: str, code: str, lang: str = "en") -> str:
 
 def get_system_uri(system: str) -> str:
     """Get the FHIR canonical system URI for a code system key."""
+    if system in _fetched_bindings():
+        return _BUILTIN_URIS[system]
     cs = _load_system(system)
     if cs:
         return cs.uri
@@ -482,7 +523,7 @@ _BUILTIN_URIS: dict[str, str] = {
     "icd-10-mhlw": "http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full",
     # MEDIS 標準病名マスター 病名管理番号 (JP-CLINS JP_Condition_eCS
     # `code.coding:medisRecordNo` fixedUri). Crosswalk data:
-    # codes/data/medis-disease-keyno.yaml via codes.icd10 (Issue #2257).
+    # codes/data/icd10-medis-disease-keyno.yaml via codes.icd10 (Issue #2257).
     "medis-disease-keyno": "http://medis.or.jp/CodeSystem/master-disease-keyNumber",
     "loinc": "http://loinc.org",
     "snomed-ct": "http://snomed.info/sct",
@@ -606,6 +647,19 @@ _BUILTIN_URIS: dict[str, str] = {
         "http://jpfhir.jp/fhir/clins/CodeSystem/JLAC11/JP_CLINS_ObsLabResult_InfectionLabo_CS"
     ),
     "jp-clins-lab-uncoded": "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_Uncoded_CS",
+    # JP-CLINS / JP-eCheckup CodeSystems whose codes and displays are read from the fetched packages
+    # (fetched_systems.yaml); only the web address is held here.
+    "jpfhir-discharge-disposition": "http://jpfhir.jp/fhir/Common/CodeSystem/discharge-disposition",
+    "jpfhir-doc-section": "http://jpfhir.jp/fhir/clins/CodeSystem/document-section",
+    "jpfhir-doc-typecodes": "http://jpfhir.jp/fhir/Common/CodeSystem/doc-typecodes",
+    "jpfhir-eCheckup-encounter-category": "http://jpfhir.jp/fhir/eCheckup/CodeSystem/encounter-category",
+    "jpfhir-eCheckup-observation": "urn:oid:1.2.392.200119.6.1005",
+    "jpfhir-eCheckup-program-service": "urn:oid:1.2.392.200119.6.1002",
+    "jpfhir-eCheckup-report-category": "urn:oid:1.2.392.200119.6.1001",
+    "jpfhir-eCheckup-section": "http://jpfhir.jp/fhir/eCheckup/CodeSystem/section-code",
+    "mhlw-checkup-smoking-late": "urn:oid:1.2.392.200119.6.19120",
+    "mhlw-checkup-smoking": "urn:oid:1.2.392.200119.6.24060",
+    "mhlw-checkup-yes-no": "urn:oid:1.2.392.200119.6.2003",
     "jp-clins-lab-localcode": "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_LocalCode_CS",
     "jlac10-17digits": "http://medis.or.jp/CodeSystem/master-JLAC10-17digits",
     "jp-specimen-material-jlac10": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ObservationSampleMaterialCodeJLAC10_CS",

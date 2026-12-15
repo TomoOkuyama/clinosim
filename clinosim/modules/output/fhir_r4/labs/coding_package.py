@@ -79,7 +79,12 @@ _ENV_PKG_DIR = _JP_CLINS_PKG.env_dir_var or ""  # the manifest names it (spec se
 # the SD.
 _UNCODED_SYSTEM = jp_clins_lab_system("uncoded")
 _UNCODED_CODE = "99999999999999999"
-_UNCODED_DISPLAY = display("jp-clins-lab-uncoded", _UNCODED_CODE, "ja") or ""
+
+
+def _uncoded_display() -> str:
+    """The Japanese display of the unCoded laboratory concept, read from the fetched JP-CLINS package."""
+    return display("jp-clins-lab-uncoded", _UNCODED_CODE, "ja") or ""
+
 
 _LOCALCODE_SYSTEM = jp_clins_lab_system("localcode")
 
@@ -474,11 +479,11 @@ class EcsRuntimePackage:
         self._ensure_loaded()
         # Uncoded is one concept, pinned by spec; construct directly.
         segments = CodeSegments.from_code(_UNCODED_CODE)
-        candidate = LabCodeCandidate(code=_UNCODED_CODE, designation_ja=_UNCODED_DISPLAY, segments=segments)
+        candidate = LabCodeCandidate(code=_UNCODED_CODE, designation_ja=_uncoded_display(), segments=segments)
         return LabSliceInfo(
             slice_name="unCoded",
             slice_system=_UNCODED_SYSTEM,
-            fixed_display=_UNCODED_DISPLAY,
+            fixed_display=_uncoded_display(),
             value_set_url="",  # SD has no VS binding on the unCoded slice
             codes=(candidate,),
         )

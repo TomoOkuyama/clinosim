@@ -53,7 +53,7 @@ _JPFHIR_DOC_SECTION_SYSTEM = get_system_uri("jpfhir-doc-section")
 @cache
 def _jp_ds_sections() -> dict[str, dict[str, Any]]:
     """Load the JP-CLINS eDS section slice registry."""
-    raw = data_table("jp-clins-eds-section-codes")
+    raw = data_table("clinosim-jp-eds-sections")
     out: dict[str, dict[str, Any]] = {}
     for k, v in (raw.get("sections", {}) or {}).items():
         if isinstance(v, dict):

@@ -6,7 +6,7 @@ but unusable for consumers doing JP DPC / claim analytics that key
 on real MEDIS 病名管理番号.
 
 Fix: seed ICD-10 → MEDIS 病名管理番号 crosswalk at
-`codes/data/medis-disease-keyno.yaml`. Two 1:1 entries verified
+`codes/data/icd10-medis-disease-keyno.yaml`. Two 1:1 entries verified
 2026-09-12 against fhir-jp-validator jpfhir-terminology 2.2606.0
 `CodeSystem-medis-codesystem-diseasekanricodes` (fragment of MEDIS
 5.18):
@@ -69,12 +69,12 @@ def test_crosswalk_yaml_loads_two_verified_seed_entries() -> None:
 
 def test_crosswalk_e11_9_maps_to_medis_20050020() -> None:
     xw = _fresh_crosswalk()
-    assert xw["E11.9"] == ("20050020", "２型糖尿病")
+    assert xw["E11.9"] == "20050020"
 
 
 def test_crosswalk_i50_maps_to_medis_20084004() -> None:
     xw = _fresh_crosswalk()
-    assert xw["I50"] == ("20084004", "うっ血性心不全")
+    assert xw["I50"] == "20084004"
 
 
 def test_lookup_falls_back_to_base_icd_when_specific_absent() -> None:

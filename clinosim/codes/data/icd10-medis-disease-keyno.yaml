@@ -1,0 +1,25 @@
+# What it is: A starter map from ICD-10 diagnosis codes to MEDIS standard disease master numbers (8 digits).
+# Affects: The MEDIS disease number on Japanese diagnoses. Without a match, the placeholder 99999999 ('uncoded
+#   disease') is written, as the Japanese profile allows. The Japanese disease name is read from the fetched
+#   jpfhir-terminology package, not from this file.
+# Read by: clinosim/codes/medis.py
+# How to edit: Text edit only. Add an entry only for a clean one-to-one match found in the MEDIS master or in the
+#   CodeSystem medis-codesystem-diseasekanricodes of the jpfhir-terminology package: not a disease-with-complication
+#   subtype (MEDIS 20105909 type 2 diabetes with chronic kidney disease maps to E11.2 plus N18, not N18 alone). If no
+#   clean match exists leave the diagnosis out; nothing is made up. Never copy a disease name here.
+# Units: n/a (no numeric values).
+# Source: The MEDIS standard disease master numbers, cross-checked on 2026-09-12 against the jpfhir-terminology 2.2606.0
+#   CodeSystem medis-codesystem-diseasekanricodes (a 2000-concept fragment of MEDIS 5.18). The ICD-10 side of the
+#   pairing is clinosim's own mapping.
+# Terms: MEDIS = the Japanese Medical Information System Development Center. Crosswalk = a table that maps codes of
+#   one list to another. More: docs/reference/glossary.md.
+
+metadata:
+  kind: crosswalk
+  name: ICD-10 to MEDIS disease management number (crosswalk seed)
+  source: clinosim
+  version: '2026-12-15'
+
+crosswalk:
+  E11.9: '20050020'
+  I50: '20084004'

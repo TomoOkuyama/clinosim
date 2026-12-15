@@ -1,0 +1,61 @@
+# What it is: How the sections of a Japanese discharge summary (JP-CLINS eDischargeSummary) are filled: for each
+#   clinosim section, the section code, which resource types may be listed in it, and the reference it carries.
+# Affects: The section codes and entries of the Japanese discharge-summary document in the generated FHIR output. The
+#   Japanese section names are read from the fetched JP-CLINS package, not from this file.
+# Read by: clinosim/modules/output/fhir_r4/documents/jp_clins/discharge_summary.py
+# How to edit: Text edit only. `code` = the code of the section in the JP-CLINS document-section code system (fetch the
+#   package with `clinosim terminology fetch --country jp`); `entry_ref` = the resource type and the reference text of
+#   the single entry; `multi_entry_types` = the resource types the section may list. Never copy section names here.
+# Units: n/a (no numeric values).
+# Source: The structure of the JP-CLINS 1.13.0 StructureDefinition JP_Composition_eDischargeSummary (the slice codes);
+#   the allowed entry types are clinosim's own mapping.
+# Terms: Section = a titled part of a clinical document. Slice = one defined section of the JP-CLINS document.
+#   JP-CLINS = the Japanese standard for exchanging clinical documents between electronic medical records.
+#   More: docs/reference/glossary.md.
+
+metadata:
+  kind: map
+  name: clinosim JP-CLINS discharge summary sections
+  source: clinosim
+  version: '2026-12-15'
+
+sections:
+  admission_reason:
+    code: '312'
+  admission_details:
+    code: '322'
+    entry_ref:
+    - Encounter
+    - Encounter/{encounter_id}
+  admission_diagnoses:
+    code: '342'
+    multi_entry_types:
+    - Condition@AD
+  chief_complaint:
+    code: '352'
+  present_illness:
+    code: '360'
+  hospital_course:
+    code: '333'
+    entry_ref:
+    - DocumentReference
+    - DocumentReference/{free_text_doc_id}
+  discharge_details:
+    code: '324'
+    entry_ref:
+    - Encounter
+    - Encounter/{encounter_id}
+  discharge_diagnoses:
+    code: '344'
+    entry_ref:
+    - Condition
+    - Condition/{primary_cond_id}
+    multi_entry_types:
+    - Condition@DD
+    - Condition@encounter-diagnosis
+  discharge_medications:
+    code: '444'
+    multi_entry_types:
+    - MedicationRequest@discharge
+  discharge_instructions:
+    code: '424'

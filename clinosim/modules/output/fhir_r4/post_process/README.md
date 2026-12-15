@@ -58,7 +58,7 @@ resource — not as a separate pass over an assembled bundle.
     uncoded fallback (`_JP_CLINS_MEDICATION_USAGE_UNCODED_CS` with
     code `"0X0XXXXXXXXX0000"`, display `"ダミー用法コード"` fixed by the
     profile, the usage in `timing.code.text`; Issue #3130) — used only when
-    `_resolve_mhlw_usage_code(drug_text, freq, period, period_unit,
+    `_resolve_mhlw_usage_code_and_display(drug_text, freq, period, period_unit,
     route_text)` (Issue #817, PRs #836/#837/#838/#840/#841) cannot
     map the (drug, cadence, route) tuple to a real
     `MedicationUsage_ePrescription` code. The resolver dispatch order
@@ -77,7 +77,7 @@ resource — not as a separate pass over an assembled bundle.
     (5) **drug-implied freq** for missing timing.repeat via
     `_DRUG_IMPLIED_FREQ_{QD,BID,TID}` sets. These dispatch tables are
     yaml-backed module constants loaded from
-    `clinosim/codes/data/mhlw-medication-usage-code.yaml` and
+    `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` and
     `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml`. Reaches ~85.9% real-code
     coverage (all coded records are 100% semantically correct — MHLW
     oral code is emitted **only** on `route.text=="経口"`) on the

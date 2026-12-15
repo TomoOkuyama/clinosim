@@ -479,11 +479,13 @@ sources:
     countries: [jp]
     handling: bundled-registry
     edition: 5.18-fragment-seed
-    notes: Two names taken from the jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-diseasekanricodes (a fragment of MEDIS 5.18).
+    notes: >-
+      Two disease numbers paired with ICD-10 codes by clinosim; the disease names are read from the fetched
+      jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-diseasekanricodes (a fragment of MEDIS 5.18).
     registry:
-      - {file: medis-disease-keyno.yaml}
+      - {file: icd10-medis-disease-keyno.yaml, version: "2026-12-15"}
     refresh_procedure: >-
-      Manual (no script): the two codes come from the jpfhir-terminology CodeSystem named in notes; change them with that package (fetch it with `clinosim terminology fetch jpfhir-terminology`).
+      Manual (no script): the two numbers come from the jpfhir-terminology CodeSystem named in notes; change them with that package (fetch it with `clinosim terminology fetch jpfhir-terminology`). The file holds no names.
     license:
       name: not confirmed
       url: https://www2.medis.or.jp/stdcd/byomei/
@@ -516,19 +518,42 @@ sources:
     name: JLAC10 (clinical laboratory test codes)
     owner: 日本臨床検査医学会 (JSLM)
     countries: [jp]
-    handling: bundled-snapshot
-    edition: "137"
-    registry:
-      - {file: jlac10.yaml}
-    snapshots:
-      - {file: jlac10_jslm_137.json, edition_text: version 137}
-    refresh_procedure: >-
-      Manual (no script: the JSLM code table is an Excel file at a version-numbered URL). Download the new table from the JSLM page, read the analyte-code sheet for the codes of jlac10.yaml, rewrite jlac10_jslm_<version>.json (rename it here), then run tests/unit/codes/test_jlac10_master_3164.py.
+    handling: fetched-package
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://www.jslm.org/committees/code/
+    licence_acknowledgement_required: false
+    edition: 2.2606.0
+    notes: >-
+      Not bundled: the JLAC10 codes and names are read from the JLAC10 CodeSystems of the jpfhir-terminology
+      package (the same package as the source jpfhir-terminology, listed here because JLAC10 has its own owner and
+      terms). The 17-digit codes of the package are read as their 5-character analyte codes; the mapping from a
+      laboratory name to an analyte code is clinosim's own (clinosim/locale/jp/code_mapping_lab.yaml).
+    packages:
+      - id: jpfhir-terminology
+        version: 2.2606.0
+        url: https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
+        sha256: 831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff
+        role: JLAC10 / JLAC11 lab CodeSystems for the JP lab coding; validator dependency
+        validator: dependency
+        alias_id: jpfhir-terminology.r4
+        alias_version: 2.0.0
+        env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
+        required_files:
+          - CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json
+          - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
+    update_check:
+      kind: none
+      note: >-
+        The JSLM code table is an Excel file at a version-numbered URL and the package is not on a FHIR package
+        registry; no stable machine-readable listing was found.
     license:
       name: not confirmed
       url: https://www.jslm.org/committees/code/
       read_on: 2026-11-28
       note: The page says to use JLAC10 as before according to the code table and its application rules; no license is named.
+      handled_as: not bundled
+    attribution: JLAC10, 日本臨床検査医学会 (JSLM); read from the jpfhir-terminology package of （一社）日本医療情報学会
 
   - id: jis-x-0401
     name: JIS X 0401 prefecture codes
@@ -563,21 +588,18 @@ sources:
     owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
     countries: [jp]
     handling: fetched-package
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://jpfhir.jp/fhir/clins/igv1.13.0/
+    licence_acknowledgement_required: false
     edition: 1.13.0
     notes: >-
-      Not bundled: users fetch the package. The versioned URL (igv1.13.0) and the
+      Not bundled: users fetch the package. Every code and display text of its CodeSystems is read from the fetched
+      package (clinosim/codes/fetched_systems.yaml). The versioned URL (igv1.13.0) and the
       channel URL (igv1) served different tarballs of 1.13.0 as read on 2026-12-12
       (package.json date 20260831230235 and 20260831023035); each URL has its own
       SHA256. The loader reads StructureDefinition-JP-Observation-LabResult-eCS.json
       from this package.
-    registry:
-      - {file: fhir-profiles-jp-clins.yaml}
-      - {file: jp-clins-eds-section-codes.yaml}
-      - {file: jp-clins-lab-uncoded.yaml, version: null}
-      - {file: jpfhir-discharge-disposition.yaml, version: null}
-      - {file: jpfhir-doc-section.yaml}
-      - {file: jpfhir-doc-typecodes.yaml}
-      - {file: medication-nocoded.yaml, version: null}
     packages:
       - id: clinical-information-sharing
         version: 1.13.0
@@ -622,22 +644,19 @@ sources:
     owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
     countries: [jp]
     handling: fetched-package
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://jpfhir.jp/fhir/core/terminology/
+    licence_acknowledgement_required: false
     edition: 2.2606.0
     notes: >-
-      Not bundled: users fetch the package. The JP-CLINS 1.13.0 package declares
+      Not bundled: users fetch the package. Every code and display text of its CodeSystems that clinosim uses (JFAGY
+      allergens, medication usage, strength type, MEDIS disease names, JLAC10) is read from the fetched package
+      (clinosim/codes/fetched_systems.yaml). The JP-CLINS 1.13.0 package declares
       its dependency as jpfhir-terminology.r4#2.0.0, which no registry serves, so
       the validator expands 2.2606.0 under that id and version (alias_id /
       alias_version). The loader reads the four JLAC10 / JLAC11 corelabo and
       infectionlabo CodeSystems from this package.
-    registry:
-      - {file: jp-jfagy-food-allergen.yaml, version: null}
-      - {file: jp-jfagy-medication-allergen-gcm.yaml, version: null}
-      - {file: jp-jfagy-medication-allergen.yaml, version: null}
-      - {file: jp-jfagy-nonfood-nonmedication-allergen.yaml, version: null}
-      - {file: mhlw-medication-usage-code.yaml}
-    snapshots:
-      - {file: jfagy_jpfhir_terminology.json}
-      - {file: yj_tx_fragment.json}
     packages:
       - id: jpfhir-terminology
         version: 2.2606.0
@@ -653,8 +672,6 @@ sources:
           - CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
           - CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json
-    refresh_procedure: >-
-      Not refreshed by clinosim: the package is fetched (`clinosim terminology fetch jpfhir-terminology`) and the bundled extracts are rebuilt from it by hand: scripts/refresh_authoritative_yj.py (yj_tx_fragment.json; it reads a fhir-jp-validator checkout) and a manual filter of the JFAGY CodeSystems for jfagy_jpfhir_terminology.json.
     update_check:
       kind: none
       note: >-
@@ -679,16 +696,15 @@ sources:
     owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
     countries: [jp]
     handling: fetched-package
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://jpfhir.jp/fhir/core/1.2.0/
+    licence_acknowledgement_required: false
     edition: 1.2.0
     notes: >-
       The registry file names JP Core 1.2.0. The validator pin is 1.1.2-clins,
       the version JP-CLINS 1.13.0 depends on (package.json name jpfhir.jp.core,
       expanded as jp-core.r4#1.1.2-clins). Both are read as intended.
-    registry:
-      - {file: fhir-profiles-jp-core.yaml}
-      - {file: jp-condition-severity.yaml, version: null}
-      - {file: jp-document-codes.yaml, version: null}
-      - {file: jp-medication-ingredient-strength-type.yaml, version: null}
     packages:
       - id: jpfhir.jp.core
         version: 1.1.2-clins
@@ -723,20 +739,14 @@ sources:
     owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG; 日本HL7協会
     countries: [jp]
     handling: fetched-package
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://jpfhir.jp/fhir/eCheckup/igv170/
+    licence_acknowledgement_required: false
     edition: 1.7.0
     notes: >-
-      Not bundled. Registry files carry the CodeSystem version of the resource
-      they copy (1.0.0), not the package version.
-    registry:
-      - {file: jpfhir-eCheckup-encounter-category.yaml, version: 1.0.0}
-      - {file: jpfhir-eCheckup-observation.yaml, version: 1.0.0}
-      - {file: jpfhir-eCheckup-program-service.yaml, version: null}
-      - {file: jpfhir-eCheckup-report-category.yaml, version: 1.0.0}
-      - {file: jpfhir-eCheckup-section.yaml}
-      - {file: mhlw-checkup-smoking-late.yaml, version: 1.0.0}
-      - {file: mhlw-checkup-smoking.yaml, version: 1.0.0}
-      - {file: mhlw-checkup-yes-no.yaml, version: 1.0.0}
-      - {file: mhlw-echeckup-section-codes.yaml, version: jpfhir-eCheckup#1.7.0}
+      Not bundled. Every code and display text of its CodeSystems is read from the fetched package
+      (clinosim/codes/fetched_systems.yaml).
     packages:
       - id: eCheckupReport
         version: 1.7.0
@@ -765,6 +775,11 @@ sources:
 # Registry files written by clinosim itself (no external edition). Listed so that
 # a new file under codes/data cannot escape the consistency test.
 internal_files:
+  - clinosim-jp-eds-sections.yaml
+  - clinosim-jp-medication-usage-codes.yaml
+  - fhir-profiles-jp-clins.yaml
+  - fhir-profiles-jp-core.yaml
+  - mhlw-echeckup-section-codes.yaml
   - clinosim-clinician-role.yaml
   - clinosim-nursing-scores.yaml
   - clinosim-observation-label.yaml

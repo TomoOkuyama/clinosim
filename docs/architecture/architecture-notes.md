@@ -29,7 +29,6 @@ clinosim/codes/
     ├── icd-10-cm.yaml   # 224 codes, all with EN, most with JA
     ├── icd-10.yaml      # WHO version (110 codes)
     ├── loinc.yaml       # 59 codes
-    ├── jlac10.yaml      # 30 codes
     ├── rxnorm.yaml      # 68 codes
     ├── yj.yaml          # 39 codes
     ├── cpt.yaml         # 25 codes

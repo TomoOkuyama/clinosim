@@ -30,8 +30,9 @@ Owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
 Bundled: YJ codes and product names (販売名) of the 医薬品HOTコードマスター,
   edition 2026-10-31 (clinosim/codes/authoritative/yj_medis_hot_used.json and
   yj_medis_hot_20261031.json; clinosim/codes/data/yj.yaml);
-  disease names of the 標準病名マスター 5.18 as packaged in jpfhir-terminology
-  2.2606.0 (clinosim/codes/data/medis-disease-keyno.yaml).
+  two disease numbers (病名管理番号) of the 標準病名マスター 5.18 paired with ICD-10 codes
+  (clinosim/codes/data/icd10-medis-disease-keyno.yaml); the disease names are read from
+  the jpfhir-terminology 2.2606.0 package that the user fetches.
 Statement of use (written for clinosim; MEDIS-DC asks that use of its
 standard masters be stated, see the sentence quoted below):
   clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and
@@ -203,26 +204,27 @@ Page read: https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_0
 JLAC10
 ------
 Owner: 日本臨床検査医学会 (JSLM) 検査項目コード委員会
-Bundled: analyte codes with the master's names, abbreviations and English
-  names, 「JLAC10コード表_臨床検査」 version 137 (2026-06)
-  (clinosim/codes/authoritative/jlac10_jslm_137.json; clinosim/codes/data/jlac10.yaml).
-Page read: 「検査項目コード委員会」 https://www.jslm.org/committees/code/
+Not bundled: the JLAC10 codes and names are read, when data is generated, from the JLAC10 CodeSystems of the
+  jpfhir-terminology package that the user fetches (clinosim terminology fetch --country jp). clinosim holds no copy of
+  the JSLM code table. The 5-character analyte codes in clinosim/locale/jp/code_mapping_lab.yaml and the two
+  microbiology mappings are clinosim's own pairing of a laboratory name with an analyte code and carry no JLAC10 name.
+Page read on 2026-12-15: 「検査項目コード委員会」 https://www.jslm.org/committees/code/
   「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」
-  No licence is named. Not confirmed.
+  The page names no licence. Its footer reads "Copyright © 2016- Japanese Society of Laboratory Medicine. All Rights Reserved."
+  Not confirmed.
 
 
 JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (including JFAGY)
 --------------------------------------------------------------------
 Owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
-Bundled: codes with displays from JP Core, JP-CLINS 1.13.0, JP-eCheckup 1.7.0
-  and jpfhir-terminology 2.2606.0 CodeSystems (clinosim/codes/data/jpfhir-*.yaml,
-  jp-*.yaml, mhlw-*.yaml, medication-nocoded.yaml;
-  clinosim/codes/authoritative/jfagy_jpfhir_terminology.json, yj_tx_fragment.json).
-Page read: https://jpfhir.jp/fhir/core/
+Not bundled: codes and displays of JP Core 1.1.2-clins, JP-CLINS 1.13.0, JP-eCheckup 1.7.0 and jpfhir-terminology 2.2606.0
+  CodeSystems are read, when data is generated, from the packages that the user fetches (clinosim terminology fetch
+  --country jp); clinosim ships no copy of their text. Generation for Japan stops until they are fetched.
+Page read on 2026-12-12: https://jpfhir.jp/fhir/core/
   "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)"
-  No licence is named on that page. Not confirmed.
-Package facts as read on 2026-12-12 (the packages are not bundled; users
-  fetch them; URLs and checksums are in clinosim/codes/sources.yaml):
+  No licence is named on that page. Not confirmed. The page could not be read on 2026-12-15 (connection refused); the
+  facts below are as read on 2026-12-12 and are recorded in clinosim/codes/sources.yaml.
+Package facts as read on 2026-12-12 (URLs and checksums are in clinosim/codes/sources.yaml):
   - package.json of JP-CLINS 1.13.0, jpfhir-terminology 2.2606.0,
     JP Core 1.1.2-clins and JP-eCheckup 1.7.0: "license": "CC0-1.0".
   - JP-CLINS IG page https://jpfhir.jp/fhir/clins/igv1.13.0/ and its ValueSet and
@@ -234,11 +236,11 @@ Package facts as read on 2026-12-12 (the packages are not bundled; users
   - JP Core 1.2.0: package.json has no licence field; the IG page
     https://jpfhir.jp/fhir/core/1.2.0/ names no licence.
   The package.json value (CC0-1.0) and the resource copyright (CC BY-ND 4.0)
-  differ. Both are recorded as read; no legal conclusion is drawn.
+  differ. Both are recorded as read; no legal conclusion is drawn. The JAMI pages read name no licence that
+  the user has to obtain, so the fetch asks for no licence acknowledgement.
 Handling applied (a maintainer decision; JAMI was not asked): the stricter
-  reading, CC BY-ND 4.0. The packages are not bundled; displays extracted from
-  them are kept verbatim, without modification; where clinosim needs different
-  wording it uses its own text instead of a modified JAMI display.
+  reading, CC BY-ND 4.0. The packages are not bundled and no extract of their text is kept; clinosim writes its own
+  wording where it needs different text.
 Attribution:
   JP Core, JP-CLINS, jpfhir-terminology: （一社）日本医療情報学会. CC BY-ND 4.0
   JP-eCheckup: （一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0

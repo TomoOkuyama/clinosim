@@ -1,0 +1,111 @@
+# What it is: The list of Japanese code systems whose codes and display texts are read from the fetched JAMI packages
+#   (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) instead of from a file shipped with clinosim. For each code
+#   system it names the package and the CodeSystem file inside it.
+# Affects: Every Japanese code and display text in the generated FHIR output, CSV and narratives that comes from one of
+#   these packages: document type and section codes, discharge disposition, health-checkup codes, allergen codes,
+#   JLAC10 laboratory names, disease and medication-usage codes.
+# Read by: clinosim/codes/loader.py (the code lookup), which asks clinosim/codes/fetched.py for the concepts. The
+#   Japanese-generation preflight (clinosim/codes/fetched.py, enforce_fetched_content) stops a command when a package
+#   named here is not installed.
+# How to edit: Text edit only. To add a code system, add an entry under `systems` (the key is the code-system key
+#   used by clinosim/codes/loader.py), name the package and the file, and register the system's web address in
+#   `_BUILTIN_URIS` of clinosim/codes/loader.py. Never copy a display text into this file. `extra_codes` holds only
+#   codes that clinosim itself adds to a system and that the package does not list, with clinosim's own wording.
+# Units: n/a (no numeric values).
+# Source: The package files named below, as pinned in clinosim/codes/sources.yaml (fetch them with
+#   `clinosim terminology fetch --country jp`).
+# Terms: CodeSystem = a named list of codes, each with a display text. Package = a downloadable archive of FHIR
+#   resources from the owner. JAMI = the Japan Association for Medical Informatics, which publishes the packages.
+#   `kind: analyte5` = JLAC10 codes are read as their 5-character analyte part; the name of an analyte is the one most of
+#   the package's concepts that start with it carry. More: docs/reference/glossary.md and
+#   docs/design-guides/fetched-terminology-spec.md.
+
+metadata:
+  kind: reference
+  source: clinosim
+  version: '2026-12-15'
+
+systems:
+  # ---- JP-CLINS 1.13.0 (source jp-clins, package clinical-information-sharing)
+  jp-clins-lab-uncoded:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-clins-obslabresult-uncoded-cs.json}
+  jpfhir-discharge-disposition:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-codeSystem-dischargeDisposition.json}
+  jpfhir-doc-section:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-codeSystem-clins-document-section.json}
+  jpfhir-doc-typecodes:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-codeSystem-documentTypeCode.json}
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-jp-codeSystem-documentTypeCode.json}
+    # Written by clinosim: the death certificate reuses the LOINC code under this system (see the FHIR death-certificate
+    # composition); the title is the name of the form under the Japanese Medical Practitioners Act.
+    extra_codes:
+      "64297-5": {ja: 死亡診断書, en: Death certificate}
+  medication-nocoded:
+    resources:
+      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-eCS-medicationcode-nocoded-cs.json}
+
+  # ---- JP Core 1.1.2-clins (source jp-core, package jpfhir.jp.core)
+  jp-document-codes:
+    resources:
+      - {source: jp-core, package: jpfhir.jp.core, file: CodeSystem-jp-documentcodes-cs.json}
+
+  # ---- jpfhir-terminology 2.2606.0 (source jpfhir-terminology)
+  jp-condition-severity:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-conditionseverity-cs.json}
+  jp-jfagy-food-allergen:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagyfoodallergen-cs.json}
+  jp-jfagy-medication-allergen:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagymedicationallergenycm-cs.json}
+  jp-jfagy-medication-allergen-gcm:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagymedicationallergengcm-cs.json}
+  jp-jfagy-nonfood-nonmedication-allergen:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagynonfoodnonmedicationallergen-cs.json}
+  jp-medication-ingredient-strength-type:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationingredientstrengthstrengthtype-cs.json}
+  jp-medication-usage-eprescription:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-mhlw-medicationusagejami-cs.json}
+  medis-disease-keyno:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-medis-codesystem-diseasekanricodes.json}
+  jlac10:
+    kind: analyte5
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json}
+
+  # ---- JP-eCheckup 1.7.0 (source jp-echeckup, package eCheckupReport)
+  jpfhir-eCheckup-encounter-category:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-eCheckup-codeSystem-encounterCategory.json}
+  jpfhir-eCheckup-observation:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-specialCheckup-observations-cs.json}
+  jpfhir-eCheckup-program-service:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-echeckup-programService-cs.json}
+  jpfhir-eCheckup-report-category:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-eCheckup-codeSystem-reportCategory.json}
+  jpfhir-eCheckup-section:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-eCheckup-codeSystem-sectionCode.json}
+  mhlw-checkup-smoking-late:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-specialCheckup-choice-19120-cs.json}
+  mhlw-checkup-smoking:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-specialCheckup-choice-24060-cs.json}
+  mhlw-checkup-yes-no:
+    resources:
+      - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-specialCheckup-choice-2003-cs.json}

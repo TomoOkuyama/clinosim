@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.codes import get_system_uri
+from clinosim.codes import code_exists, get_system_uri
 from clinosim.codes import lookup as code_lookup
 from clinosim.modules.allergy.engine import load_allergen_config
 from clinosim.modules.output.fhir_r4.conditions.allergy_intolerance import _bb_allergy_intolerances
@@ -51,15 +51,15 @@ def test_every_snomed_code_is_active_in_the_international_edition() -> None:
         assert concept["inactive"] is False, code
 
 
+@pytest.mark.needs_fetched("jpfhir-terminology")
 def test_every_allergen_has_a_jp_value_set_code_with_its_display() -> None:
-    jfagy = _snapshot("jfagy_jpfhir_terminology.json")
+    """The JFAGY code and its display are read from the fetched jpfhir-terminology package (issue 4927)."""
     for _cat, e in _entries():
         jp = e["country_codes"]["JP"]
         uri = get_system_uri(jp["system"])
         assert uri in _JP_VS_SYSTEMS, e["allergen_code"]
-        concept = jfagy.get((uri, jp["code"]))
-        assert concept is not None, f"{jp['code']} not in the JFAGY snapshot"
-        assert code_lookup(jp["system"], jp["code"], "ja") == concept["display"]
+        assert code_exists(jp["system"], jp["code"], exact=True), f"{jp['code']} not in the JFAGY CodeSystem"
+        assert code_lookup(jp["system"], jp["code"], "ja"), jp["code"]
 
 
 def _allergy(code: str, category: str) -> Allergy:
