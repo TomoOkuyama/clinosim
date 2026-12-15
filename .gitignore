@@ -117,3 +117,6 @@ verify/WORK.md
 verify/BOOT_11_INFLIGHT.md
 verify/cleanup_paths.txt
 verify/sakura_ops.md
+
+# Raw Wikidata query results cached by scripts/build_jp_names_from_wikidata.py
+/.cache/
