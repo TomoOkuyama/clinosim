@@ -131,12 +131,21 @@ entries:
     countries: [us]
     text: |
       Owner: Centers for Disease Control and Prevention (CDC), National Center for Immunization and Respiratory Diseases
-      Bundled: CVX codes with English names (clinosim/codes/data/cvx.yaml, 2026-06).
-      Pages read on 2026-12-15:
-        https://www2a.cdc.gov/vaccines/IIS/IISStandards/vaccines.asp?rpt=cvx
-          The page carries no copyright or terms text ("Content source: National Center for Immunization and Respiratory Diseases").
-        https://www.cdc.gov/other/agencymaterials.html (quoted under "CDC / NCHS material" below)
-      Source: CDC, CVX (Vaccines Administered). This material is otherwise available on the agency website for no charge.
+      Bundled: the CDC CVX file as CDC published it, included unmodified (cvx.txt, SHA-256
+        efd2a6770f0f648ce76e10ac2889602b2ea8fa8ca4b63deb33ca883e7d0d7413, retrieved on 2026-12-16 from
+        https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt; clinosim/codes/upstream/). The English name shown next to
+        a CVX code in US output is the file's Short Description. clinosim/codes/data/cvx.yaml lists the codes clinosim uses with
+        clinosim's own Japanese wording and holds no CDC text.
+      Pages read on 2026-12-16:
+        https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx
+          The page carries no copyright or terms text of its own.
+        https://www.cdc.gov/other/agencymaterials.html ("Use of Agency Materials"), which says the material "is not subject to copyright, is in the public domain, and may be freely used or reproduced" if these requirements are met:
+          "Attribution to the agency that developed the material must be provided"
+          "You must utilize a disclaimer which clearly indicates that your use of the material, including any links to the materials on the CDC, ATSDR or HHS websites, does not imply endorsement by CDC, ATSDR, HHS or the United States Government of you, your company, product, facility, service or enterprise."
+          "You may not change the substantive content of the materials"
+          "You must state that the material is otherwise available on the agency website for no charge."
+        The file needs no login, registration or licence acceptance to download. It is included unmodified.
+      Source: CDC, CVX (Vaccines Administered), https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx. The CVX file is included unmodified. This material is otherwise available on the agency website for no charge. Its use here does not imply endorsement by CDC, ATSDR, HHS or the United States Government of clinosim or of any company, product, facility, service or enterprise.
 
   - id: cdc-code-sets
     heading: CDC race and ethnicity codes, CDC NHSN HSLOC
@@ -241,15 +250,20 @@ entries:
     countries: [us]
     text: |
       Owner: HL7 International
-      Edition: 9.0.0 (USCDI v6). Bundled: the US Core profile URLs the output declares
-        (clinosim/codes/data/fhir-profiles-us-core.yaml), four display texts and the
-        category codes (us-core-category.yaml). The package itself is not bundled: the
-        US validator fetches it (clinosim terminology fetch).
-      Page read on 2026-12-15: https://hl7.org/fhir/us/core/STU9/ (footer)
-        "IG © 2026+ HL7 International / Cross-Group Projects." with a CC0 badge that links to the FHIR R4 licence page
-        (quoted under HL7 Terminology (THO) above). https://hl7.org/fhir/us/core/STU9/ip.html returned 404.
-      The package.json of hl7.fhir.us.core 9.0.0 states "license": "CC0-1.0" (read earlier, not re-read on 2026-12-15).
-      The HL7 trademark rule on the FHIR licence page was read; clinosim only refers to profile canonical URLs.
+      Edition: 9.0.0 (USCDI v6). Bundled: the package hl7.fhir.us.core#9.0.0 as the FHIR package registry serves it, included
+        unmodified (hl7.fhir.us.core-9.0.0.tgz, SHA-256 d7b54d2ec2a48cea94ffea5d939ad67a681f80b94d69594a08cebac36da9e059, retrieved on
+        2026-12-16 from https://packages.fhir.org/hl7.fhir.us.core/9.0.0; clinosim/codes/upstream/). clinosim reads from it the
+        canonical URL of each profile the output declares and the display of each code of the CodeSystems us-core-category and
+        us-core-documentreference-category. clinosim/codes/data/fhir-profiles-us-core.yaml names the profiles by id and holds
+        no address; us-core-category.yaml and us-core-documentreference-category.yaml hold codes and no text. The US validator
+        fetches the same package (clinosim terminology fetch).
+      Pages read on 2026-12-16 (no login, registration or licence acceptance was needed):
+        The package.json of hl7.fhir.us.core 9.0.0: "license" : "CC0-1.0"
+        https://hl7.org/fhir/us/core/STU9/ (footer): "IG © 2026+ HL7 International / Cross-Group Projects. Package hl7.fhir.us.core#9.0.0 based on FHIR 4.0.1.", with a badge "CC0" that links to the FHIR R4 licence page
+        https://hl7.org/fhir/R4/license.html: "This document is licensed under Creative Commons "No Rights Reserved" ( CC0 )."
+          It also says one cannot claim that HL7 or its members endorse a derived work, and that an altered version of the specification must be identified as a derivative. HL7, FHIR and the FHIR flame design are trademarks of Health Level Seven International.
+        https://hl7.org/fhir/us/core/STU9/ip.html returned 404.
+      The package is included unmodified. This product refers to HL7® FHIR® profiles by their canonical URLs only; HL7 and its members do not endorse clinosim.
 
   - id: ucum
     heading: UCUM

@@ -106,12 +106,9 @@ files:
     ja:
       origin: clinosim
   cvx.yaml:
-    en:
-      origin: authority
-      source: cvx
-      authority: "CDC IIS CVX list, checked 2026-06 as the file header records (not held as a snapshot)"
     ja:
       origin: clinosim
+      note: "The Japanese wording is clinosim's own; the English name of each code is read from the CDC file bundled unmodified (clinosim/codes/upstream/cvx.txt), so the registry holds none."
   dicom-modality.yaml:
     en:
       origin: authority
@@ -538,11 +535,13 @@ files:
       origin: clinosim
       note: "Maps unit tokens to UCUM codes; no display text."
   us-core-category.yaml:
-    en:
-      origin: package
-      source: us-core
-      package: hl7.fhir.us.core
-      codesystem: "http://hl7.org/fhir/us/core/CodeSystem/us-core-category"
+    other:
+      origin: clinosim
+      note: "Codes only; the displays are read from the US Core package bundled unmodified (clinosim/codes/upstream/)."
+  us-core-documentreference-category.yaml:
+    other:
+      origin: clinosim
+      note: "Codes only; the display is read from the US Core package bundled unmodified (clinosim/codes/upstream/)."
   us-core-terminology.yaml:
     other:
       origin: clinosim

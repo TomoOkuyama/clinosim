@@ -1,171 +1,124 @@
-# What it is: CDC's CVX list of vaccine codes (the kind of vaccine given).
-# Affects: The vaccine code and name on every vaccination (Immunization) record.
-# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
-# How to edit: Text edit only. Add a code only after checking it on the CDC list; no invented codes. Only Active codes are
-#   kept, plus the earlier products a historical dose is coded with in its era (CVX 140, 208, 300).
+# What it is: The CVX vaccine codes clinosim uses (CVX = CDC's list of the kind of vaccine given), with clinosim's own
+#   Japanese wording of each. It holds no CDC text: the English name of a code is CDC's own, read at run time from the
+#   CDC file bundled unmodified (the "Short Description" column of cvx.txt).
+# Affects: The vaccine code on every vaccination (Immunization) record, the Japanese name written in Japanese notes, and
+#   (through the CDC file) the English vaccine name in US and Japanese output.
+# Read by: clinosim/codes/loader.py (the code-registry loader, which adds the English names through clinosim/codes/cvx.py)
+# How to edit: Text edit only. Add a code only after checking it in the CDC file (cvx.txt); no invented codes. A code
+#   is listed here only when clinosim uses it; the earlier products a historical dose is coded with in its era (CVX 140,
+#   208, 300) are listed too. Never add an `en` text here: a test requires it to come from the CDC file.
 # Units: n/a (no numeric values).
-# Source: CDC Immunization Information System, CVX list
-#   (https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx), checked in June 2026 against cvx.txt;
-#   the historical-product displays checked on tx.fhir.org on 2026-11-05.
+# Source: Codes: CDC Immunization Information System, CVX list
+#   (https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt). Japanese wording: written by clinosim.
 # Terms: CVX = CDC's vaccine administered code list. CDC = the US Centers for Disease Control and Prevention. More:
 #   docs/reference/glossary.md.
 #
 # History / Notes (kept from earlier maintainers):
-# CVX — Vaccine Administered codes.
-# AUTHORITATIVE SOURCE: CDC IIS (https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx).
-# Verified 2026-06 against the CDC CVX list (https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt).
-# Only Active-status codes are included, plus (Issue #2629 / #3685) the earlier products a
-# historical dose is coded with in its era (CVX 140 / 208 / 300; displays checked
-# with tx.fhir.org $lookup 2026-11-05). Do not add a code without verifying
-# against CDC (no fabrication).
+# Issue #2629 / #3685: the earlier products a historical dose is coded with in its era (CVX 140 / 208 / 300).
 
 metadata:
   kind: code-system
   name: CVX
   uri: http://hl7.org/fhir/sid/cvx
-  version: '2026-06'
-  source: "CDC IIS CVX, verified 2026-06"
-  description: Vaccine Administered (CVX) codes used by clinosim immunization output.
+  version: '2026-09-10'
+  source: "CDC IIS CVX file (clinosim/codes/upstream/cvx.txt), as published"
+  description: The CVX codes clinosim uses, with clinosim's Japanese wording; the English name of each is read from the CDC file.
 codes:
   # === Influenza ===
   "150":
-    en: "Influenza, split virus, quadrivalent, PF"
     ja: "インフルエンザ（分割・4価・保存剤なし）"
   "140":
-    en: "Influenza, split virus, trivalent, PF"
     ja: "インフルエンザ（分割・3価・保存剤なし）"
 
   # === Pneumococcal ===
   "33":
-    en: "pneumococcal polysaccharide PPV23"
     ja: "肺炎球菌（23価多糖体, PPSV23）"
   "133":
-    en: "Pneumococcal conjugate PCV 13"
     ja: "肺炎球菌（13価結合型, PCV13）"
   "215":
-    en: "Pneumococcal conjugate PCV15, polysaccharide CRM197 conjugate, adjuvant, PF"
     ja: "肺炎球菌（15価結合型, PCV15・保存剤なし）"
   "216":
-    en: "Pneumococcal conjugate PCV20, polysaccharide CRM197 conjugate, adjuvant, PF"
     ja: "肺炎球菌（20価結合型, PCV20・保存剤なし）"
 
   # === Tetanus / Diphtheria / Pertussis ===
   "115":
-    en: "Tdap"
     ja: "破傷風・ジフテリア・百日咳（Tdap）"
   "113":
-    en: "Td (adult), 5 Lf tetanus toxoid, preservative free, adsorbed"
     ja: "破傷風・ジフテリア（Td成人用・保存剤なし）"
   # Issue #3685: the ED tetanus toxoid dose. CDC lists CVX 35 "tetanus toxoid,
   # adsorbed" with status Inactive (read on the CDC CVX table 2026-11); it is
   # the code that names the product the ED orders, so it is kept as an
   # historical code like CVX 140 / 208 / 300.
   "35":
-    en: "tetanus toxoid, adsorbed"
     ja: "破傷風トキソイド（沈降）"
 
   # === Zoster ===
   "187":
-    en: "zoster recombinant"
     ja: "帯状疱疹（組換え型, RZV/Shingrix）"
 
   # === COVID-19 ===
   "208":
-    en: "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose"
     ja: "COVID-19（mRNA・Pfizer従来型, 30mcg/0.3mL）"
   "300":
-    en: "COVID-19, mRNA, LNP-S, bivalent, PF, 30 mcg/0.3 mL dose"
     ja: "COVID-19（mRNA・Pfizer 2価, 30mcg/0.3mL）"
   "309":
-    en: "COVID-19, mRNA, LNP-S, PF, tris-sucrose, 30 mcg/0.3 mL"
     ja: "COVID-19（mRNA・Pfizer季節性, 30mcg/0.3mL）"
   "312":
-    en: "COVID-19, mRNA, LNP-S, PF, 50 mcg/0.5 mL"
     ja: "COVID-19（mRNA・Moderna季節性, 50mcg/0.5mL）"
 
   # === Pediatric routine schedule (JP 定期予防接種 + 任意接種) — Issue #917 ===
-  # Verified against CDC IIS CVX list 2026-06.
   "19":
-    en: "BCG"
     ja: "BCG（結核）"
   "20":
-    en: "DTaP"
     ja: "DTaP（ジフテリア・破傷風・百日咳）"
   "106":
-    en: "DTaP, 5 pertussis antigens"
     ja: "DTaP-IPV（四種混合・ジフテリア・破傷風・百日咳・不活化ポリオ）"
   "120":
-    en: "DTaP-Hib-IPV"
     ja: "DTaP-IPV-Hib（五種混合・ジフテリア・百日咳・破傷風・不活化ポリオ・Hib）"
   "158":
-    en: "influenza, injectable, quadrivalent, contains preservative"
     ja: "インフルエンザ（不活化・4価・小児用）"
   "03":
-    en: "MMR"
     ja: "MMR（麻疹・おたふく・風疹）"
   "04":
-    en: "M/R"
     ja: "MR（麻疹風疹混合）"
   "21":
-    en: "varicella"
     ja: "水痘"
   "39":
-    en: "Japanese encephalitis SC"
     ja: "日本脳炎（皮下）"
   "129":
-    en: "Japanese Encephalitis, unspecified formulation"
     ja: "日本脳炎（不活化・Vero細胞培養）"
   "17":
-    en: "Hib, unspecified formulation"
     ja: "Hib（インフルエンザ菌b型）"
   "118":
-    en: "HPV, bivalent"
     ja: "HPV（2価, サーバリックス）"
   "08":
-    en: "Hep B, adolescent or pediatric"
     ja: "B型肝炎（小児用）"
   "45":
-    en: "Hep B, NOS"
     ja: "B型肝炎"
   "116":
-    en: "rotavirus, pentavalent"
     ja: "ロタウイルス（5価, RotaTeq）"
   "119":
-    en: "rotavirus, monovalent"
     ja: "ロタウイルス（1価, Rotarix）"
   "07":
-    en: "mumps"
     ja: "おたふくかぜ（ムンプス）"
   "88":
-    en: "influenza, NOS"
     ja: "インフルエンザ（小児・不特定）"
   "141":
-    en: "Influenza, seasonal, injectable"
     ja: "インフルエンザ（季節性・注射用）"
 
   # === US pediatric primary series (ACIP) — Issue #1279 ===
-  # Verified against CDC IIS CVX list (public):
-  # https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx.
   "10":
-    en: "IPV"
     ja: "不活化ポリオワクチン（IPV）"
 
   # === US adolescent series (ACIP) — Issue #1279 second follow-up ===
-  # HPV / MenACWY / Hep A / MenB previously deferred from #1279's
-  # first pass; codes verified 2026-09-12 via tx.fhir.org $lookup
-  # against `http://hl7.org/fhir/sid/cvx` (CDC IIS CVX list).
+  # HPV / MenACWY / Hep A / MenB previously deferred from #1279's first pass.
   "165":
-    en: "HPV9"
     ja: "HPV（9価, ガーダシル9）"
   "147":
-    en: "meningococcal MCV4, unspecified formulation"
     ja: "髄膜炎菌（4価, MenACWY）"
   "114":
-    en: "meningococcal MCV4P"
     ja: "髄膜炎菌（4価・Menactra, MCV4P）"
   "83":
-    en: "Hep A, ped/adol, 2 dose"
     ja: "A型肝炎（小児・青少年 2 回接種）"
   "162":
-    en: "meningococcal B, recombinant"
     ja: "髄膜炎菌B（組換え型・Trumenba/Bexsero）"

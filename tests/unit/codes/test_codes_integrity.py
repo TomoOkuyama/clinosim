@@ -42,6 +42,8 @@ class TestCodeSystemFiles:
             pytest.skip(
                 "identifiers only: SNOMED CT text is the user's fetched content, never a file of the repository"
             )
+        if path.name in {"cvx.yaml", "us-core-category.yaml", "us-core-documentreference-category.yaml"}:
+            pytest.skip("the English text is the owner's, read from the file bundled unmodified (upstream-files spec)")
         codes = load_data_yaml(path).get("codes", {})
         no_en = [c for c, e in codes.items() if not (isinstance(e, dict) and e.get("en"))]
         assert not no_en, f"{path.name} codes missing `en`: {no_en}"

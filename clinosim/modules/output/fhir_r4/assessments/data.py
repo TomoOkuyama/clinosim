@@ -44,7 +44,8 @@ class _Category(BaseModel):
 
     system: str
     code: str
-    display: str
+    # absent for a code of a system whose display is read from the owner's file (US Core categories)
+    display: str | None = None
 
 
 class _Visits(BaseModel):

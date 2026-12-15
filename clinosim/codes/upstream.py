@@ -47,6 +47,7 @@ UPSTREAM_DIR = Path(__file__).resolve().parent / "upstream"
 _CHUNK = 1 << 20
 
 Row = dict[str, str]
+_DELIMITERS = {"tsv": "\t", "csv": ",", "psv": "|"}
 _Key = tuple[str, str, frozenset[str] | None]
 
 _lock = threading.RLock()
@@ -142,11 +143,18 @@ def _verify(path: Path, entry: UpstreamFile) -> None:
 
 
 def _read_rows(
-    lines: Iterable[str], delimiter: str, key: str, keys: frozenset[str] | None, label: str
+    lines: Iterable[str],
+    delimiter: str,
+    key: str,
+    keys: frozenset[str] | None,
+    label: str,
+    columns: list[str] | None = None,
 ) -> dict[str, Row]:
-    """The rows of a delimited text, by key column; only the keys in ``keys`` when it is given."""
+    """The rows of a delimited text, by key column; only the keys in ``keys`` when it is given. ``columns`` names
+    the columns of a text the owner published without a header row; the key column's padding (blanks the owner
+    adds to align a column) is not part of the key."""
     reader = csv.reader(lines, delimiter=delimiter, quoting=csv.QUOTE_NONE)
-    header = next(reader, None)
+    header = list(columns) if columns else next(reader, None)
     if not header or key not in header:
         raise UpstreamFileError(f"{label}: the header has no column {key!r}")
     at = header.index(key)
@@ -154,7 +162,7 @@ def _read_rows(
     for fields in reader:
         if len(fields) != len(header):
             continue  # a blank line, as the owner's file may end with one
-        ident = fields[at]
+        ident = fields[at].strip()
         if keys is None or ident in keys:
             out[ident] = dict(zip(header, fields, strict=True))
     return out
@@ -163,15 +171,15 @@ def _read_rows(
 def _parse_member(stream: IO[bytes], member: UpstreamMember, keys: frozenset[str] | None, label: str) -> Any:
     if member.format == "json":
         return json.load(stream)
-    text = io.TextIOWrapper(stream, encoding="utf-8", newline="")
-    return _read_rows(text, "\t" if member.format == "tsv" else ",", str(member.key), keys, label)
+    text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
+    return _read_rows(text, _DELIMITERS[member.format], str(member.key), keys, label, member.columns)
 
 
 def _parse(path: Path, entry: UpstreamFile, member: str | None, keys: frozenset[str] | None) -> Any:
     label = f"{entry.file}:{member}" if member else entry.file
-    if entry.format in ("tsv", "csv"):
-        with path.open(encoding="utf-8", newline="") as text:
-            return _read_rows(text, "\t" if entry.format == "tsv" else ",", str(entry.key), keys, label)
+    if entry.format in _DELIMITERS:
+        with path.open(encoding="utf-8-sig", newline="") as text:
+            return _read_rows(text, _DELIMITERS[entry.format], str(entry.key), keys, label, entry.columns)
     wanted = [m for m in entry.members if member in (None, m.name)]
     if member is None and len(entry.members) > 1:
         raise ValueError(f"{entry.file} lists several members; name one: {[m.name for m in entry.members]}")
@@ -204,8 +212,8 @@ def table(
 ) -> Any:
     """The parsed upstream file (or its ``member``) of ``source_id``, read once per process.
 
-    A ``tsv``/``csv`` file or member gives ``{key: {column: text}}`` by the manifest's key column; a ``json`` member
-    gives the parsed JSON. ``keys`` keeps only the rows of those keys (a caller that needs a few thousand of
+    A ``tsv``/``csv``/``psv`` file or member gives ``{key: {column: text}}`` by the manifest's key column; a ``json``
+    member gives the parsed JSON. ``keys`` keeps only the rows of those keys (a caller that needs a few thousand of
     hundreds of thousands of rows holds only those); the same ``keys`` give the same cached table, so every caller
     passes the one set it needs. The first read checks the file's SHA-256 against the manifest and raises
     :class:`UpstreamFileError` on a mismatch. A fetch-required file that is not installed raises

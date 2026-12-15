@@ -707,8 +707,13 @@ def _build_coverage_resources(
             # (no JP 記号/番号/枝番) therefore skip the key entirely.
             if extensions:
                 coverage["extension"] = extensions
-            if cfg.get("profile"):
-                coverage["meta"] = {"profile": [cfg["profile"]]}
+            # the profile of this country's own Coverage table (identity.yaml), then the US Core one the registry
+            # names (its address is read from the US Core package) where the country applies US Core
+            coverage_profiles = ([cfg["profile"]] if cfg.get("profile") else []) + declared_profiles(
+                "Coverage", country, "us_core"
+            )
+            if coverage_profiles:
+                coverage["meta"] = {"profile": coverage_profiles}
             if use_branch:
                 coverage["dependent"] = use_branch
             # C2-06: resolve display via codes/data/
@@ -1167,7 +1172,7 @@ def _build_occupation_observation(
     """Build FHIR Observation for patient occupation (social history).
 
     Uses US Core Patient Occupation profile (LOINC 11341-5).
-    Reference: http://hl7.org/fhir/us/core/StructureDefinition/us-core-occupation
+    Reference: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-occupation
     """
     if not occupation:
         return None

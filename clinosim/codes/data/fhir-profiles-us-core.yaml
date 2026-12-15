@@ -1,104 +1,102 @@
-# What it is: The web addresses of the US Core profiles (the US base rules for FHIR records) for each kind of record.
+# What it is: Which US Core profile (the US base rules for FHIR records) applies to each kind of record, by the profile's id
+#   in the US Core package (for example `us-core-patient`). It holds no web address: the address of a profile is the
+#   one the US Core package carries, read at run time from the package bundled unmodified.
 # Affects: The profile address declared on US records, which tells a validator which rules to check them against.
-# Read by: clinosim/modules/output/fhir_r4/post_process/ (the profile step)
-# How to edit: Text edit only. Quote each address from the `url` of the profile in the US Core package; never guess one.
-#   Format: `ResourceType: [profile_url, ...]`; the condition categories have their own table.
+# Read by: clinosim/modules/output/fhir_r4/post_process/ (the profile step) and clinosim/modules/output/fhir_r4/lib/profile_meta.py,
+#   through clinosim.codes.data_table, which returns the addresses.
+# How to edit: Text edit only. Write the id of a StructureDefinition of the US Core package (its file name is
+#   StructureDefinition-<id>.json); a test requires every id to exist in the package and forbids a web address here.
+#   Format: `ResourceType: [profile_id, ...]`; the condition categories have their own table.
 # Units: none. The numbers in the file are codes (LOINC codes in the dispatch rules), not quantities.
-# Source: US Core implementation guide package hl7.fhir.us.core 9.0.0, StructureDefinition-us-core-*.json, the fixed
-#   `url` of each profile.
+# Source: US Core implementation guide package hl7.fhir.us.core 9.0.0, the StructureDefinition ids (the choice of profile
+#   for each kind of record is clinosim's).
 # Terms: Profile = a set of extra rules on a FHIR record type. US Core = the US base profiles for FHIR. More:
 #   docs/reference/glossary.md.
 #
 # History / Notes (kept from earlier maintainers):
-# US Core profile URLs — resource_type → [profile_url, ...].
-#
-# URLs quoted verbatim from the `hl7.fhir.us.core@9.0.0` IG package
-# (`package/StructureDefinition-us-core-*.json` `.url` fixedUri) per the
-# repo convention (`feedback_verify_fhir_profile_uri_from_spec`).
-#
-# Migrated from the inline `_US_CORE_PROFILES` + `_US_CORE_CONDITION_CATEGORY_PROFILES`
-# dicts in `clinosim/modules/output/fhir_r4/post_process/profile.py` under
-# the post-#1849 review (hardcoded-audit Finding 11).
+# US Core profile table: resource type to profile id. Migrated from the inline `_US_CORE_PROFILES` +
+# `_US_CORE_CONDITION_CATEGORY_PROFILES` dicts in `clinosim/modules/output/fhir_r4/post_process/profile.py` under the
+# post-#1849 review (hardcoded-audit Finding 11); the web addresses were replaced by package ids when the package was
+# bundled unmodified.
 
 metadata:
   kind: map
-  name: US Core Profile URLs
+  name: US Core profiles by id
   description: >
-    Resource type → US Core v9 profile URL mapping used by
+    Resource type → US Core v9 profile id mapping used by
     `_apply_us_core_profile`. Includes a category-dispatch block for
     Condition (encounter-diagnosis vs problem-list-item) because US
     Core v9 publishes multiple variants keyed on `category.coding[].code`.
-  source: hl7.fhir.us.core@9.0.0 IG package
+  source: hl7.fhir.us.core@9.0.0 IG package (profile ids)
   version: '9.0.0'
 
 # Single-profile resource types (no category dispatch).
 profiles:
   Patient:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient
+    - us-core-patient
   # Issue #3182: the emergency contact (us-core-14: name or relationship;
   # active and patient are required, both always emitted).
   RelatedPerson:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson
+    - us-core-relatedperson
   Coverage:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-coverage
+    - us-core-coverage
   MedicationRequest:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest
+    - us-core-medicationrequest
   Immunization:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-immunization
+    - us-core-immunization
   AllergyIntolerance:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-allergyintolerance
+    - us-core-allergyintolerance
   Procedure:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure
+    - us-core-procedure
   Practitioner:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner
+    - us-core-practitioner
   Organization:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization
+    - us-core-organization
   Encounter:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-encounter
+    - us-core-encounter
   # Issue #4832: every facility Location carries a name, a status, an identifier,
   # a phone number and an address (bed Locations: identifier and name, the address
   # is that of the ward and building they are part of).
   Location:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-location
+    - us-core-location
   # Issue #4828: declared by the Provenance pass itself
   # (`fhir_r4/provenance/`), which builds the resource complete.
   Provenance:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-provenance
+    - us-core-provenance
   # Issue #4830: treatment goals and the assessment-and-plan care plan
-  # (URLs read from hl7.fhir.us.core#9.0.0 StructureDefinition-us-core-goal /
-  # -careplan `.url`).
+  # (ids of hl7.fhir.us.core#9.0.0 StructureDefinition-us-core-goal / -careplan).
   Goal:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-goal
+    - us-core-goal
   CarePlan:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-careplan
+    - us-core-careplan
   # Issue #4833: declared by the dispense pass itself
   # (`fhir_r4/medications/dispense.py`), which builds the resource complete.
   MedicationDispense:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationdispense
+    - us-core-medicationdispense
   # Issue #4827: resources whose US Core profile holds for every one of them
   # (validated with the HL7 validator 7.0.9 on a sample of each, 0 errors).
   CareTeam:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam
+    - us-core-careteam
   FamilyMemberHistory:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-familymemberhistory
+    - us-core-familymemberhistory
   PractitionerRole:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitionerrole
+    - us-core-practitionerrole
   ServiceRequest:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest
+    - us-core-servicerequest
   Specimen:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-specimen
+    - us-core-specimen
   # Issue #4831: the filled-in screening forms (URL read from
   # hl7.fhir.us.core#9.0.0 StructureDefinition-us-core-questionnaireresponse `.url`).
   QuestionnaireResponse:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse
+    - us-core-questionnaireresponse
 
-# Condition category-dispatched profile URLs (Issue #1768 T8b-1).
+# Condition category-dispatched profile ids (Issue #1768 T8b-1).
 # Dispatch inspects `category.coding[].code`. A Condition without a
 # recognized code gets no profile claim (data-completeness precondition —
 # see `feedback_profile_assertion_requires_data_completeness`).
 condition_category_profiles:
-  encounter-diagnosis: http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-encounter-diagnosis
-  problem-list-item: http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns
+  encounter-diagnosis: us-core-condition-encounter-diagnosis
+  problem-list-item: us-core-condition-problems-health-concerns
 
 # Issue #4827: US Core publishes several profiles for one resource type, told
 # apart by the category or the code. Per resource type, the first rule whose
@@ -109,30 +107,30 @@ condition_category_profiles:
 dispatch:
   Observation:
     - category: laboratory
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab
+      profile: us-core-observation-lab
     - code: 72166-2
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-smokingstatus
+      profile: us-core-smokingstatus
     - code: 11341-5
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-occupation
+      profile: us-core-observation-occupation
     # The 24-hour fluid balance totals and the resuscitation status are
     # measurements and statuses, not screening or assessment instruments.
     - code: [9108-2, 9192-6, 9262-7, 304251008]
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation
+      profile: us-core-simple-observation
     - category: survey
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment
+      profile: us-core-observation-screening-assessment
     # Alcohol use history and the apnea-hypopnea index.
     - category: [social-history, procedure]
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-simple-observation
+      profile: us-core-simple-observation
   DiagnosticReport:
     # v2-0074 LAB (a microbiology report states LAB and MB).
     - category: LAB
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-lab
+      profile: us-core-diagnosticreport-lab
     # Radiology reports and the questionnaire score reports (evaluation procedure).
     - category: [RAD, 394914008, 386053000]
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-diagnosticreport-note
+      profile: us-core-diagnosticreport-note
   DocumentReference:
     - category: clinical-note
-      profile: http://hl7.org/fhir/us/core/StructureDefinition/us-core-documentreference
+      profile: us-core-documentreference
 
 # Issue #4827: resource types for which US Core 9.0.0 publishes a profile and
 # clinosim declares none, with the reason. A test (tests/unit/output/
@@ -156,53 +154,53 @@ variants:
   # plate) with its UDI; declared by the implantable-device builder. The other
   # Devices (infusion pump, catheters, ventilators) declare no US Core profile.
   Device/Implantable:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-device
+    - us-core-device
   Observation/HeartRate:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate
+    - us-core-heart-rate
   Observation/RespiratoryRate:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-respiratory-rate
+    - us-core-respiratory-rate
   Observation/BodyTemperature:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-temperature
+    - us-core-body-temperature
   Observation/PulseOximetry:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-pulse-oximetry
+    - us-core-pulse-oximetry
   Observation/BloodPressure:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure
+    - us-core-blood-pressure
   Observation/Bmi:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-bmi
+    - us-core-bmi
   Observation/BodyHeight:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-height
+    - us-core-body-height
   Observation/BodyWeight:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-body-weight
+    - us-core-body-weight
   Observation/HeadCircumference:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-head-circumference
+    - us-core-head-circumference
   # Issue #4829: the sexual-orientation social-history Observation.
   Observation/SexualOrientation:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-sexual-orientation
+    - us-core-observation-sexual-orientation
   # Issue #4831: the health status assessment Observations a builder declares itself
   # (URLs read from the hl7.fhir.us.core@9.0.0 package `StructureDefinition-*.json` `.url`).
   Observation/ScreeningAssessment:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment
+    - us-core-observation-screening-assessment
   Observation/PregnancyStatus:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-pregnancystatus
+    - us-core-observation-pregnancystatus
   Observation/PregnancyIntent:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-pregnancyintent
+    - us-core-observation-pregnancyintent
   # A vital sign with no dedicated US Core profile (pain score, level of
   # consciousness, inhaled oxygen flow rate) declares the generic one.
   Observation/VitalSigns:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-vital-signs
+    - us-core-vital-signs
 
   # Issue #4834: advance directives and preferences, declared by their builders
   # (URLs read from hl7.fhir.us.core#9.0.0 StructureDefinition-*.json `.url`).
   DocumentReference/AdvanceDirective:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-adi-documentreference
+    - us-core-adi-documentreference
   Observation/AdiDocumentation:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-adi-documentation
+    - us-core-observation-adi-documentation
   Observation/TreatmentInterventionPreference:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-treatment-intervention-preference
+    - us-core-treatment-intervention-preference
   Observation/CareExperiencePreference:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-care-experience-preference
+    - us-core-care-experience-preference
   ServiceRequest/PortableMedicalOrder:
-    - http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest
+    - us-core-servicerequest
 
 # The variant of a vital-sign Observation by its LOINC code (any code absent
 # here uses `Observation/VitalSigns`).
