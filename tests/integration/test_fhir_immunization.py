@@ -276,6 +276,7 @@ def test_multiple_immunizations_count():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.needs_snomed
 def test_us_immunization_site_display_is_snomed_canonical():
     """``Immunization.site.coding[0].display`` for SNOMED code ``368208006``
     must be its preferred term ``Left upper arm structure`` (tx.fhir.org

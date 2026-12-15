@@ -388,8 +388,8 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
             # lookup 失敗時は SNOMED code 自体を display fallback として
             # 使う(FHIR spec:code は不明でも display 必要)。
             _org_c = system_coding("snomed-ct", mb["organism_snomed"], "en")
-            if not _org_c.get("display"):
-                _org_c["display"] = mb["organism_snomed"]
+            if not _org_c.get("display") and not country_profile(ctx.country).feature("snomed_ct"):
+                _org_c["display"] = mb["organism_snomed"]  # JP profile needs a display
             org_obs["valueCodeableConcept"] = {"coding": [_org_c]}
             if mb.get("quantitation"):
                 org_obs["note"] = [{"text": mb["quantitation"]}]
