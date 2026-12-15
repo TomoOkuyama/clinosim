@@ -14,6 +14,13 @@
 # acknowledgement lands in the same cache directory, so it is restored with the packages
 # (docs/design-guides/fetched-terminology-spec.md section 6).
 #
+# If the cache does not hold every package, the packages are first copied from the
+# maintainer's private CI mirror (a private repository read through a read-only deploy key
+# in $CLINOSIM_CI_MIRROR_KEY, set from the CI_TERMINOLOGY_DEPLOY_KEY secret at workflow
+# level). The mirror holds unmodified fetch-cache copies, and fetch verifies them against the
+# pinned SHA256 like any other cached copy, so an upstream outage (jpfhir.jp) does not fail
+# CI. Without the key (forks), this step is skipped and fetch downloads from upstream.
+#
 # Needs: the repository checked out and clinosim installed (`uv pip install -e .`).
 name: Fetch terminology packages
 description: Fetch and cache the terminology packages through `clinosim terminology fetch`.
@@ -34,12 +41,33 @@ runs:
   using: composite
   steps:
     - name: Restore the terminology cache
+      id: cache
       uses: actions/cache@v6
       with:
         path: ~/.cache/clinosim/terminology
         key: terminology-${{ runner.os }}-${{ inputs.cache-name }}-${{ hashFiles('clinosim/codes/sources.yaml') }}
         restore-keys: |
           terminology-${{ runner.os }}-${{ inputs.cache-name }}-
+    - name: Copy missing packages from the private CI mirror
+      if: steps.cache.outputs.cache-hit != 'true' && env.CLINOSIM_CI_MIRROR_KEY != ''
+      shell: bash
+      run: |
+        set -euo pipefail
+        dest="$HOME/.cache/clinosim/terminology"
+        mkdir -p "$dest"
+        work="$(mktemp -d)"
+        trap 'rm -rf "$work"' EXIT
+        printf '%s\n' "$CLINOSIM_CI_MIRROR_KEY" > "$work/key"
+        chmod 600 "$work/key"
+        if GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone -q --depth 1 git@github.com:TomoOkuyama/clinosim-ci-terminology.git "$work/mirror"; then
+          for d in "$work"/mirror/*#*/; do
+            name="$(basename "$d")"
+            if [ ! -e "$dest/$name" ]; then cp -R "$d" "$dest/$name"; echo "copied from the CI mirror: $name"; fi
+          done
+        else
+          echo "::warning::The private CI mirror could not be read; fetch will download from upstream."
+        fi
     - name: clinosim terminology fetch
       shell: bash
       env:
