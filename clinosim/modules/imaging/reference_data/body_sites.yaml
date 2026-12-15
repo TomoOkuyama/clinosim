@@ -40,7 +40,7 @@ metadata:
 
 body_sites:
   chest:
-    snomed: "51185008"   # SNOMED CT code of the body part (Thoracic structure)
+    snomed: "51185008"
     procedure_codes:
       CR_PA_Lateral:                             # 2-view chest X-ray (standing PA + lateral)
         # #1851 split from 36572-6 (XR Chest AP, portable supine) to the
@@ -146,7 +146,7 @@ body_sites:
   # CPT 74176 / 74177 are the AMA codes for CT abdomen and pelvis without /
   # with contrast. Reports use the abdomen templates (report_template_site).
   abdomen_pelvis:
-    snomed: "818982008"                          # Abdominopelvic cross-sectional segment
+    snomed: "818982008"
     report_template_site: abdomen
     procedure_codes:
       CT_non_contrast:
@@ -163,7 +163,7 @@ body_sites:
         jp_k_code: "E200"
 
   kidney:
-    snomed: "64033007"                           # Kidney (structure)
+    snomed: "64033007"
     procedure_codes:
       US:
         loinc: "38036-0"                         # US Kidney — NLM verified
@@ -171,7 +171,7 @@ body_sites:
         jp_k_code: "D215"
 
   leg:
-    snomed: "61685007"                           # Lower extremity
+    snomed: "61685007"
     paired: true                                 # Issue #2657: a study images one side
     procedure_codes:
       US_Doppler:                                # US doppler leg (DVT workup)
@@ -184,7 +184,7 @@ body_sites:
         jp_k_code: "E200"
 
   skin:
-    snomed: "39937001"                           # Skin structure
+    snomed: "39937001"
     procedure_codes:
       US:                                        # US soft tissue (skin/subcutaneous)
         loinc: "80861-8"                         # US Lower extremity soft tissue — NLM verified (used as proxy for skin/soft tissue US)
@@ -205,7 +205,7 @@ body_sites:
         jp_k_code: "E200"
 
   hip:
-    snomed: "29836001"                           # Hip region
+    snomed: "29836001"
     paired: true                                 # Issue #2657: a study images one side
     procedure_codes:
       CR_AP_Lateral:                             # 2-view hip
@@ -222,7 +222,7 @@ body_sites:
         jp_k_code: "E200"
 
   knee:
-    snomed: "72696002"                           # Knee region structure — tx.fhir.org verified
+    snomed: "72696002"
     paired: true                                 # Issue #2657: a study images one side
     procedure_codes:
       CR_AP_Lateral:                             # 2-view knee (post-arthroplasty check)
@@ -231,7 +231,7 @@ body_sites:
         jp_k_code: "E001"
 
   spine:
-    snomed: "421060004"                          # Vertebral column
+    snomed: "421060004"
     procedure_codes:
       CR_AP_Lateral:                             # 2-view spine (typical trauma workup)
         loinc: "44203-8"                         # Portable XR Cervical/Thoracic/Lumbar spine — NLM verified
@@ -273,7 +273,7 @@ body_sites:
   # checked with tx.fhir.org. CPT codes are the AMA codes for these studies
   # (not checkable against a public terminology server).
   ankle:
-    snomed: "70258002"                           # Ankle joint structure
+    snomed: "70258002"
     paired: true                                 # Issue #2657: a study images one side
     procedure_codes:
       CR_AP_Lateral_Oblique:                     # 3-view ankle (AP, mortise, lateral)
@@ -281,7 +281,7 @@ body_sites:
         cpt: "73610"
         jp_k_code: "E001"
   foot:
-    snomed: "56459004"                           # Foot structure
+    snomed: "56459004"
     paired: true                                 # Issue #2657: a study images one side
     procedure_codes:
       CR_AP_Lateral_Oblique:                     # 3-view foot
@@ -289,7 +289,7 @@ body_sites:
         cpt: "73630"
         jp_k_code: "E001"
   shoulder:
-    snomed: "16982005"                           # Shoulder region structure
+    snomed: "16982005"
     paired: true                                 # Issue #2657: a study images one side
     procedure_codes:
       CR_AP_Lateral:                             # 2-view shoulder (incl. post-reduction check)
@@ -297,7 +297,7 @@ body_sites:
         cpt: "73030"
         jp_k_code: "E001"
   heart:
-    snomed: "80891009"                           # Heart structure
+    snomed: "80891009"
     procedure_codes:
       US:                                        # transthoracic echocardiography
         loinc: "59281-6"                         # US Heart Transthoracic
@@ -308,28 +308,28 @@ body_sites:
         cpt: "93312"                             # "Echo transesophageal" — CMS PFS RVU26D (PPRRVU2026_Oct)
         jp_k_code: "D215"                        # 経食道心エコー法
   coronary_artery:
-    snomed: "41801008"                           # Coronary artery structure
+    snomed: "41801008"
     procedure_codes:
       XA_contrast:                               # coronary angiography (intra-arterial contrast)
         loinc: "37174-0"                         # RFA Coronary arteries Views W contrast IA
         cpt: "93454"
         jp_k_code: "D206"                        # 心臓カテーテル法による諸検査
   carotid_artery:
-    snomed: "69105007"                           # Carotid artery structure
+    snomed: "69105007"
     procedure_codes:
       US:                                        # carotid duplex
         loinc: "24616-5"                         # US Carotid arteries
         cpt: "93880"
         jp_k_code: "D215"
   biliary_tract:
-    snomed: "34707002"                           # Biliary tract structure
+    snomed: "34707002"
     procedure_codes:
       MR_non_contrast:                           # MRCP
         loinc: "58740-2"                         # MRCP Abdomen WO contrast
         cpt: "74181"
         jp_k_code: "E202"
   urinary_bladder:
-    snomed: "89837001"                           # Urinary bladder structure
+    snomed: "89837001"
     procedure_codes:
       US:
         loinc: "25019-1"                         # US Urinary bladder
@@ -338,7 +338,7 @@ body_sites:
 
   # === Issue #2657: spine studies name their region ===
   cervical_spine:
-    snomed: "122494005"                          # Structure of cervical vertebral column
+    snomed: "122494005"
     report_template_site: spine                  # reads with the spine report templates
     procedure_codes:
       CR_AP_Lateral:
@@ -350,7 +350,7 @@ body_sites:
         cpt: "72125"                             # "Ct neck spine w/o dye" — CMS PFS RVU26D (PPRRVU2026_Oct)
         jp_k_code: "E200"
   lumbar_spine:
-    snomed: "122496007"                          # Lumbar spine structure
+    snomed: "122496007"
     report_template_site: spine                  # reads with the spine report templates
     procedure_codes:
       CR_AP_Lateral:
@@ -365,7 +365,7 @@ body_sites:
 
   # === Issue #2870: screening mammography ===
   breast:
-    snomed: "76752008"                           # Breast structure (tx.fhir.org 2026-11-08)
+    snomed: "76752008"
     procedure_codes:
       MG_screening:
         loinc: "24606-6"                         # MG Breast Screening (tx.fhir.org 2026-11-08)
@@ -377,14 +377,14 @@ body_sites:
   # CPT codes checked against the CMS Physician Fee Schedule relative value
   # file RVU26D (PPRRVU2026_Oct, released 2026-08-26).
   pelvis:
-    snomed: "12921003"                           # Pelvic structure
+    snomed: "12921003"
     procedure_codes:
       CR_AP:                                     # trauma AP pelvis
         loinc: "37622-8"                         # XR Pelvis AP
         cpt: "72170"                             # "X-ray exam of pelvis" — CMS PFS RVU26D
         jp_k_code: "E001"
   whole_body:
-    snomed: "38266002"                           # Entire body as a whole
+    snomed: "38266002"
     covers_other_sites: true                     # Issue #3394: a pan-scan images every region
     procedure_codes:
       CT_contrast:                               # trauma pan-scan (head to pelvis, IV contrast)
@@ -393,14 +393,14 @@ body_sites:
         # 70450, 72125, 71260, 74177).
         jp_k_code: "E200"
   hypopharynx:
-    snomed: "81502006"                           # Hypopharyngeal structure
+    snomed: "81502006"
     procedure_codes:
       RF_swallow:                                # videofluoroscopic swallowing study (VF)
         loinc: "24682-7"                         # RF videography Hypopharynx and Esophagus Views W liquid and paste contrast PO during swallowing
         cpt: "74230"                             # "X-ray xm swlng funcj c+" — CMS PFS RVU26D
         jp_k_code: "E001"                        # 写真診断 (造影剤使用撮影)
   chest_abdomen_pelvis:
-    snomed: "22943007"                           # Trunk structure
+    snomed: "22943007"
     report_template_site: chest
     procedure_codes:
       # Staging CT of chest, abdomen and pelvis (malignancy work-up). No

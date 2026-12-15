@@ -12,6 +12,7 @@ pytestmark = pytest.mark.unit
 _EXPECTED = {"24484000": ("Severe", "重度"), "6736007": ("Moderate severity", "中等度"), "255604002": ("Mild", "軽度")}
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("code", sorted(_EXPECTED))
 def test_severity_code_displays(code: str) -> None:
     en, ja = _EXPECTED[code]

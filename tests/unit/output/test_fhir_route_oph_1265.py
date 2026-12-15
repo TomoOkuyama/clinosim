@@ -24,6 +24,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import ROUTE_TEXT
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.needs_snomed
 def test_oph_present_in_route_snomed_table() -> None:
     entry = ROUTE_SNOMED.get("OPH")
     assert entry is not None, "OPH must be registered in ROUTE_SNOMED"
@@ -36,6 +37,7 @@ def test_oph_has_jp_translation() -> None:
     assert ROUTE_TEXT.get("OPH", "ja") == "点眼"
 
 
+@pytest.mark.needs_snomed
 def test_build_route_concept_us_oph_returns_snomed_coding() -> None:
     concept = build_route_concept("OPH", "US")
     assert concept is not None

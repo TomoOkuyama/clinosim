@@ -38,6 +38,7 @@ def _entries() -> list[tuple[str, dict]]:
     return [(cat, e) for cat, entries in load_allergen_config()["allergens"].items() for e in entries]
 
 
+@pytest.mark.needs_snomed
 def test_every_snomed_code_is_active_in_the_international_edition() -> None:
     snomed = _snapshot("snomed_allergy_tx.json")
     cfg = load_allergen_config()
@@ -83,6 +84,7 @@ def _ctx(allergies: list, country: str) -> SimpleNamespace:
     )
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_each_allergen_is_coded_in_the_countrys_system(country: str) -> None:
     for cat, e in _entries():

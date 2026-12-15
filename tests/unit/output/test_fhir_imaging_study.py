@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from clinosim.modules.output.fhir_r4.labs.imaging_study import (
     DICOM_UID_SYSTEM,
     ENDPOINT_ID_PREFIX,
@@ -116,6 +118,7 @@ def test_series_emit_full_payload():
     assert series[0]["numberOfInstances"] == 1
 
 
+@pytest.mark.needs_snomed
 def test_jp_locale_resolves_modality_and_body_site_ja():
     ctx = _make_ctx([_sample_study()], country="jp")
     r = _bb_imaging_studies(ctx)[0]

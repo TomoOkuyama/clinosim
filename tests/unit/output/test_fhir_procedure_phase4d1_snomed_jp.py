@@ -66,6 +66,7 @@ def _snomed_codings(resource: dict) -> list[dict]:
 # === SNOMED attachment (both countries) ===
 
 
+@pytest.mark.needs_snomed
 def test_us_cpap_procedure_attaches_snomed_47545007() -> None:
     """US output of CPAP (CPT 94660) carries SNOMED 47545007 secondary coding."""
     res = _build_procedure(_cpap_proc(), "pt-g4730", 0, "US")
@@ -75,6 +76,7 @@ def test_us_cpap_procedure_attaches_snomed_47545007() -> None:
     assert sct_codings[0]["display"] == "Continuous positive airway pressure ventilation treatment"
 
 
+@pytest.mark.needs_snomed
 def test_us_polysomnography_procedure_attaches_snomed_60554003() -> None:
     """US output of Polysomnography (CPT 95810) carries SNOMED 60554003
     (verified 2026-10-20 via tx.fhir.org $lookup)."""

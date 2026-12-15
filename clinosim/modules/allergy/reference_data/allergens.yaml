@@ -57,9 +57,9 @@ metadata:
 
 allergens:
   medication:
-    # Penicillin. An earlier code, 387207008, is Ibuprofen in SNOMED CT International (2026-06-01), and
-    # the choice after it, 373270004 ("Substance with penicillin structure"), became inactive; 764146007
-    # ("Penicillin") is the active replacement, verified 2026-10-22 via tx.fhir.org $lookup (issue #1768).
+    # Penicillin. An earlier code, 387207008, is another substance in SNOMED CT International (2026-06-01), and
+    # the choice after it, 373270004, became inactive; 764146007
+    # is the active replacement, verified 2026-10-22 (issue #1768).
     - allergen_code: "764146007"
       country_codes:
         JP: {system: jp-jfagy-medication-allergen, code: "D9M000000000"}
@@ -67,12 +67,12 @@ allergens:
         adult: 0.08              # 8% population
       criticality: high
       common_reactions:
-        # Rash: 271807003 (Eruption of skin). The earlier code 247472004 is "Weal" in SNOMED CT (2026-06-01).
+        # Rash: 271807003. The earlier code 247472004 is another finding in SNOMED CT (2026-06-01).
         - manifestation_snomed: "271807003"
           severity: mild
         - manifestation_snomed: "39579001"
           severity: severe
-    # Aspirin (substance) 387458008. The earlier code 372687004 is Amoxicillin in SNOMED CT (2026-06-01).
+    # Aspirin: 387458008. The earlier code 372687004 is another substance in SNOMED CT (2026-06-01).
     - allergen_code: "387458008"
       country_codes:
         JP: {system: jp-jfagy-medication-allergen-gcm, code: "GCM1143001X1ZZZ"}
@@ -82,7 +82,7 @@ allergens:
       common_reactions:
         - manifestation_snomed: "271807003"
           severity: mild
-    # Sulfonamide (substance) 387406002. Earlier codes 303408005 (absent from SNOMED CT International,
+    # Sulfonamide: 387406002. Earlier codes 303408005 (absent from SNOMED CT International,
     # 2026-06-01) and 115556009 (unknown to the 2025-02-01 edition, issue #3128) were replaced.
     - allergen_code: "387406002"
       country_codes:
@@ -95,7 +95,7 @@ allergens:
           severity: moderate
 
   food:
-    # Egg protein (substance) 303300008; JP uses the JFAGY code for hen's egg (鶏卵). Earlier codes 227037002
+    # Egg: 303300008; JP uses the JFAGY code for hen's egg (鶏卵). Earlier codes 227037002
     # (inactive) and 735038006 (absent from the 2025-02-01 edition, issue #3128) were replaced.
     - allergen_code: "303300008"
       country_codes:
@@ -106,7 +106,7 @@ allergens:
       common_reactions:
         - manifestation_snomed: "271807003"
           severity: mild
-    # Wheat (substance) 412071004. Earlier codes 256349002 (inactive) and 735029006 (which is Shellfish,
+    # Wheat: 412071004. Earlier codes 256349002 (inactive) and 735029006 (another allergen,
     # issue #3128) were replaced.
     - allergen_code: "412071004"
       country_codes:
@@ -119,8 +119,8 @@ allergens:
           severity: mild
 
   environment:
-    # Tree pollen (substance) 782576004; JP uses the JFAGY code for trees (樹木). The earlier code 256262001
-    # is European white birch pollen (issue #3128).
+    # JP uses the JFAGY code for trees (樹木). The earlier code 256262001 was replaced by 782576004
+    # (issue #3128).
     - allergen_code: "782576004"
       country_codes:
         JP: {system: jp-jfagy-nonfood-nonmedication-allergen, code: "J9NK13000000"}
@@ -128,10 +128,10 @@ allergens:
         adult: 0.20              # 20% — 高頻度
       criticality: low
       common_reactions:
-        # Allergic rhinitis (disorder) 61582004. The earlier code 21719001 is Pollinosis in SNOMED CT (2026-06-01).
+        # 61582004 (the rhinitis finding). The earlier code 21719001 is another disorder in SNOMED CT (2026-06-01).
         - manifestation_snomed: "61582004"
           severity: mild
-    # House dust mite (organism) 260147004; JP uses the JFAGY code for mites (ダニ). The earlier code
+    # 260147004 (the mite allergen); JP uses the JFAGY code for mites (ダニ). The earlier code
     # 260219005 is unknown to the 2025-02-01 edition (issue #3128).
     - allergen_code: "260147004"
       country_codes:
@@ -140,7 +140,7 @@ allergens:
         adult: 0.15
       criticality: low
       common_reactions:
-        # Allergic rhinitis (disorder) 61582004. The earlier code 21719001 is Pollinosis in SNOMED CT (2026-06-01).
+        # 61582004 (the rhinitis finding). The earlier code 21719001 is another disorder in SNOMED CT (2026-06-01).
         - manifestation_snomed: "61582004"
           severity: mild
 
@@ -178,15 +178,15 @@ minimum_age_months:
 # safety). Patients without documented allergies MUST be emitted with a
 # positive "No Known Allergies" AllergyIntolerance record, not left silent.
 #
-# SNOMED 716186003 "No known allergy" is the standard code per HL7 Argonaut /
+# SNOMED 716186003 is the standard code per HL7 Argonaut /
 # US Core / JP Core guidance. An absent record and a positive "no known allergy" statement carry different
 # clinical meanings (empty means unknown, not none) and must not collapse into the same signal.
 # ---------------------------------------------------------------------------
 nka:
   # allergen_code points to the simulator's SNOMED CT table (clinosim/codes/data/snomed-ct.yaml, the
-  # authority; issue #1805); the English and Japanese displays live there (716186003 → "No known allergy" / "アレルギー歴なし")
+  # authority; issue #1805); the displays are read from the fetched SNOMED CT content (US) or from clinosim's own wording (JP)
   # and resolve via code_lookup("snomed-ct", code, lang) at emit time.
-  allergen_code: "716186003"    # SNOMED CT: No known allergy
+  allergen_code: "716186003"
   # Issue #2790: a current NKA assertion is active (HL7 R4 example
   # allergyintolerance-nka); "resolved" would say the assertion no longer holds.
   # Reverses the Issue #942 choice of "resolved".

@@ -8,6 +8,7 @@ from clinosim.modules.code_status.engine import load_reference
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.needs_snomed
 def test_all_tier_codes_resolve():
     ref = load_reference()
     for t in ref["tiers"]:

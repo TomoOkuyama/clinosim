@@ -12,14 +12,14 @@
 # Source: modelling choice of this simulator (which order names are bedside examinations).
 # Terms: Slit lamp = a microscope with a bright light used to look at the front of the eye. Fluorescein
 #   staining = an orange dye put on the eye surface that glows under blue light and shows scratches.
-#   Evaluation procedure = SNOMED CT concept 386053000, the category used for examinations that are not
+#   Evaluation category = SNOMED CT concept 386053000, the category used for examinations that are not
 #   imaging. General terms: docs/reference/glossary.md.
 #
 # History:
 # Work-up orders placed on the imaging list that are bedside examinations by the
 # treating physician, not imaging studies. They get no ImagingStudy and no radiology
 # report (the report would assert a reading nobody made); their ServiceRequest.category
-# is SNOMED CT 386053000 "Evaluation procedure" (Issue #2789; the list itself, Issue #2796).
+# is SNOMED CT 386053000 (Issue #2789; the list itself, Issue #2796).
 
 metadata:
   kind: reference

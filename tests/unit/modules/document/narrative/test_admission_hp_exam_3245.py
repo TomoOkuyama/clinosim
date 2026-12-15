@@ -165,6 +165,7 @@ def test_ja_hip_fracture_exam_has_the_limb_findings_and_the_plan_names_the_surge
     assert "手術予定" in plan, plan
 
 
+@pytest.mark.needs_snomed
 def test_plan_states_the_code_status_the_record_assigned() -> None:
     ctx = _ctx("acute_mi", "en", code_status="304253006")
     plan = build_assessment_and_plan(_GEN, ctx)[0]

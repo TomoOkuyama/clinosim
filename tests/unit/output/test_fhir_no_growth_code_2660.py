@@ -38,6 +38,7 @@ def _ctx(country: str) -> BundleContext:
     )
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(("country", "text"), [("US", "No growth"), ("JP", "発育なし")])
 def test_a_negative_culture_is_coded_no_growth(country: str, text: str) -> None:
     org = next(r for r in _bb_microbiology(_ctx(country)) if r["resourceType"] == "Observation")

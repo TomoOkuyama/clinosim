@@ -161,9 +161,8 @@ byte-identity is preserved across runs.
   - `_COMPANION_SPECIMEN_ID_PREFIX = "spec-"` (alias
     `SPECIMEN_ID_PREFIX`; `SPECIMEN_KEY_SYSTEM =
     structural_key_system("specimen-key")`).
-  - `_SPECIMEN_SNOMED_BLOOD = "119297000"` (Blood specimen / 血液検体)
-    and `_SPECIMEN_SNOMED_URINE = "122575003"` (Urine specimen /
-    尿検体); displays come from `codes/data/snomed-ct.yaml`.
+  - `_SPECIMEN_SNOMED_BLOOD = "119297000"` (the default for laboratory output)
+    and `_SPECIMEN_SNOMED_URINE = "122575003"` (urinalysis); displays come from `codes/data/snomed-ct.yaml`.
 - **JP-CLINS + MHLW code systems** (`populate.py`, listed in Scope
   above). Every constant is imported by JP-side downstream
   builders + the `document` AD-60 audit for cross-verification.

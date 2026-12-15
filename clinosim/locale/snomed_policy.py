@@ -194,4 +194,12 @@ def snomed_text(code: str, lang: str) -> str:
             own = snomed_concept_label(code, country, wanted)
             if own:
                 return own
-    return display("snomed-ct", code, wanted) or ""
+    shown = display("snomed-ct", code, wanted)
+    if shown:
+        return shown
+    if wanted == normalize_lang("en"):  # no SNOMED CT content installed: clinosim's own English label, if any
+        for country in supported_countries():
+            own = snomed_concept_label(code, country, wanted)
+            if own:
+                return own
+    return ""

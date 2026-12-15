@@ -26,7 +26,7 @@ __all__ = [
 
 # Order route → SNOMED CT. Codes: codes/data/snomed-maps.yaml `route`; displays:
 # the SNOMED preferred terms in codes/data/snomed-ct.yaml (Issue #2258). History:
-# #311 SL = 37839007 Sublingual route (37161004 is the rectal route); #1265 OPH;
+# #311 SL = 37839007 (37161004 is the rectal one); #1265 OPH;
 # #2352 INFILTRATION / INTRA-ARTICULAR.
 ROUTE_SNOMED: dict[str, dict[str, str]] = snomed_rows("route")
 

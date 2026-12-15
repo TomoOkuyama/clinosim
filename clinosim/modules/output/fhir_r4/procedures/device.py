@@ -18,6 +18,7 @@ from clinosim.countries import lang_for
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
+from clinosim.modules.output.fhir_r4.lib.common import display_entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -80,7 +81,7 @@ def _bb_device(ctx: BundleContext) -> list[dict]:
         removal_date = get_attr_or_key(d, "removal_date", None)
         if not snomed or not device_id:
             continue
-        display = snomed_text(snomed, lang) or snomed
+        display = snomed_text(snomed, lang)
         resource: dict[str, Any] = {
             "resourceType": "Device",
             "id": _resolve_device_id(device_id),
@@ -92,10 +93,10 @@ def _bb_device(ctx: BundleContext) -> list[dict]:
                         "system": get_system_uri("snomed-ct"),
                         "code": snomed,
                         # Issue #3026: English SNOMED display; the label is text.
-                        "display": registry_display("snomed-ct", snomed, "en") or snomed,
+                        **display_entry(registry_display("snomed-ct", snomed, "en") or ""),
                     }
                 ],
-                "text": display,
+                **({"text": display} if display else {}),
             },
             "patient": patient_ref(ctx.patient_id),
         }

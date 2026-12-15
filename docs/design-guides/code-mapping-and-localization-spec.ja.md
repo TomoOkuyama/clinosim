@@ -45,7 +45,7 @@
 | ICD-10 (WHO、MHLW 日本語名) | `icd-10.yaml` (alias `icd-10-mhlw`) | `codes/icd10.py` | `icd10_who_tx.json`、`icd10_mhlw_2013_ja.json` |
 | MEDIS 病名管理番号 | `icd10-medis-disease-keyno.yaml` | `codes/medis.py` | — |
 | LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | `loinc_2_83_tx.json` |
-| SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | `snomed_ct_tx.json` |
+| SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | なし: 識別子のみ。表示文は利用者が取得した内容 (`codes/snomed_content.py`) |
 | RxNorm | `rxnorm.yaml` | `codes/drugs.py` 経由 | `rxnorm_rxnav_snapshot.json` |
 | YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json`、`yj_tx_fragment.json` |
 | JLAC10 / JP-CLINS 検査 | (取得パッケージ: `fetched_systems.yaml`) | `codes/jlac10.py` | JP-CLINS パッケージ |

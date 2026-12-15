@@ -814,9 +814,7 @@ def build_metabolic_screen_workflow_data(
             language_slot(sr_cfg.get("order_display"), "ja") or t("newborn_screen_display.panel", "ja")
         ),
         "order_category_code": str(sr_cfg.get("category_code") or snomed_for("order_category", "laboratory")),
-        "order_category_display": str(sr_cfg.get("category_display") or "Laboratory procedure"),
         "specimen_type_code": str(spec_cfg.get("type_code") or "122554006"),
-        "specimen_type_display": localized_field(spec_cfg, "type_display", "en", fallback="Capillary blood specimen"),
         "specimen_type_display_ja": str(
             language_slot(spec_cfg.get("type_display"), "ja") or t("newborn_screen_display.capillary_specimen", "ja")
         ),

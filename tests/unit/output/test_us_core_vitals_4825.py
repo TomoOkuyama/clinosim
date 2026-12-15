@@ -108,6 +108,7 @@ def test_jp_vital_sign_profiles_are_jp_core_only() -> None:
         assert all("us/core" not in p for p in obs["meta"]["profile"])
 
 
+@pytest.mark.needs_snomed
 def test_consciousness_displays_are_the_current_snomed_terms() -> None:
     expected = {
         "A": ("248234008", "Mentally alert"),

@@ -69,6 +69,7 @@ def test_prevalence_adult_in_range():
 # ----------------------------------------------------------------------------
 
 
+@pytest.mark.needs_snomed
 def test_every_allergen_code_has_snomed_authority_display_en_ja():
     a = load_allergens()
     for category, entries in a.items():
@@ -80,6 +81,7 @@ def test_every_allergen_code_has_snomed_authority_display_en_ja():
             assert ja and ja != code, f"{category}[{code}] missing JA display in authority"
 
 
+@pytest.mark.needs_snomed
 def test_every_manifestation_snomed_has_authority_display_en_ja():
     a = load_allergens()
     for category, entries in a.items():

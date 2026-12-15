@@ -193,9 +193,7 @@ def _build_care_team(
 
     # CY2-A: CareTeam.participant.role = SNOMED role
     # code. Verified SNOMED CT concepts:
-    #   309343006 = "Physician"
-    #   224535009 = "Registered nurse"
-    #   46255001  = "Pharmacist"
+    #   309343006, 224535009 and 46255001
     # Build participant list: attending always first; nurse only when non-empty.
     # Role codes and their en/ja displays are registered in
     # codes/data/snomed-ct.yaml (Issue #2258); the concept is dual-slot.
@@ -246,13 +244,11 @@ def _build_care_team(
     #
     # SNOMED role codes verified against tx.fhir.org SNOMED International
     # 2026-06-01 loadout (see care_team.py L74 header for the tx
-    # provenance): 36682004 = "Physiotherapist", 80546007 =
-    # "Occupational therapist", 159026005 = "Speech and language
-    # therapist", 159033005 = "Dietitian", 106328005 = "Social worker".
+    # provenance): 36682004, 80546007, 159026005, 159033005 and 106328005.
     # Role JA/EN displays live in
     # `narrative_labels.yaml/care_team_role_display:` keyed by SNOMED
     # code — the spec here only names the (allied_role_name, SNOMED
-    # code) pair. Rehabilitation physician (SNOMED 309360001) is a
+    # code) pair. The physiatrist role (SNOMED 309360001) is a
     # consult member, not primary attending; verified via tx.fhir.org
     # 2026-06-01 loadout alongside the other 5 allied codes.
     _allied_role_specs = (

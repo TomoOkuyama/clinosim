@@ -57,6 +57,12 @@ Jobs fetch through `.github/actions/fetch-terminology`, which caches the termino
 
 A test marked `@pytest.mark.needs_fetched("<source id>")` is skipped, with the reason and the fetch command, when that source is not installed (`tests/conftest.py`).
 
+## 7a. SNOMED CT (US)
+
+clinosim ships no SNOMED CT description. `clinosim/codes/data/snomed-ct.yaml` lists only the concept identifiers clinosim uses; the US displays are the user's own content. `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` reads the preferred US English term (and the fully specified name) of those concepts from a SNOMED CT release the user downloaded (the US Edition from the U.S. National Library of Medicine, or the International Edition; Description snapshot and Language refset). `--tx-server URL` reads them with `CodeSystem/$lookup` from a terminology server the user is licensed to use; there is no default server and none is recommended. Both write `snomed-ct#user/displays.json` in the cache with the edition, which `THIRD_PARTY_NOTICES.txt` states in the US output. The source is `handling: user-imported` and `distribution: fetch-required`, required for the US, and the licence acknowledgement is required. A coding of a concept that has no display is written with its code only. Japan writes no SNOMED CT coding and needs none of this.
+
+clinosim's own tests and CI hold no SNOMED CT licence, so they set `CLINOSIM_TEST_SNOMED_CODES_ONLY=1` (accepted only under pytest or CI, refused anywhere else): US generation then proceeds with codings that carry codes only. Tests that assert SNOMED CT display text are marked `@pytest.mark.needs_snomed` and run only where the developer installed their own content. `tests/unit/codes/test_snomed_not_bundled_4926.py` keeps every description out of the tree and the package.
+
 ## 8. Guard tests
 
 `tests/unit/codes/test_fetched_content_4925.py`:
@@ -70,6 +76,6 @@ A test marked `@pytest.mark.needs_fetched("<source id>")` is skipped, with the r
 
 ## 9. Known deviations
 
-The JAMI packages (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) and JLAC10 are fetch-required for Japan (issue 4927): `clinosim/codes/fetched_systems.yaml` lists the code systems read from them, the loader builds those systems from the fetched CodeSystem files, and `tests/unit/codes/test_fetched_content_4927.py` keeps every removed file and extract out of the tree and the package. clinosim holds no English translation of their displays: an English request for a code of these systems gives no text and the emitter chooses its own fallback; JLAC10 names exist only for the analytes the package lists. SNOMED CT, the MEDIS masters, the SSK 医科診療行為マスター names and the WHO / MHLW ICD-10 text move onto this mechanism one source at a time (issue 4924 and its sub-issues).
+The JAMI packages (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) and JLAC10 are fetch-required for Japan (issue 4927): `clinosim/codes/fetched_systems.yaml` lists the code systems read from them, the loader builds those systems from the fetched CodeSystem files, and `tests/unit/codes/test_fetched_content_4927.py` keeps every removed file and extract out of the tree and the package. clinosim holds no English translation of their displays: an English request for a code of these systems gives no text and the emitter chooses its own fallback; JLAC10 names exist only for the analytes the package lists. the MEDIS masters, the SSK 医科診療行為マスター names and the WHO / MHLW ICD-10 text move onto this mechanism one source at a time (issue 4924 and its sub-issues).
 
 A test that generates Japanese data and meets a missing source is skipped on a developer machine and fails when `$CI` is set (`tests/conftest.py`).

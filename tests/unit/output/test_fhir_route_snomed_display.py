@@ -48,6 +48,7 @@ _AUTHORITATIVE_SNOMED_ROUTE_DISPLAY: dict[str, str] = {
 _KNOWN_SEMANTIC_MISMATCH_ROUTE_KEYS: frozenset[str] = frozenset()
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize("route_key,entry", sorted(ROUTE_SNOMED.items()))
 def test_route_snomed_display_matches_authoritative(route_key: str, entry: dict) -> None:
     if route_key in _KNOWN_SEMANTIC_MISMATCH_ROUTE_KEYS:
@@ -65,6 +66,7 @@ def test_route_snomed_display_matches_authoritative(route_key: str, entry: dict)
     )
 
 
+@pytest.mark.needs_snomed
 def test_inhalation_routes_use_respiratory_tract_display() -> None:
     """Chain #4 regression: INHALED / NEBULIZED must not re-emit the
     non-registered 'Inhalation' synonym for SNOMED 447694001."""

@@ -15,6 +15,7 @@ from clinosim.modules.output.fhir_r4.labs.observations import _build_vital_obser
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.needs_snomed
 def test_avpu_coding_display_localized_for_jp():
     entries = _build_vital_observations(
         {"consciousness_level": "U", "timestamp": "2026-01-01T08:00:00"},
@@ -36,6 +37,7 @@ def test_avpu_coding_display_localized_for_jp():
     assert text == "無反応"
 
 
+@pytest.mark.needs_snomed
 def test_avpu_coding_display_stays_english_for_us():
     entries = _build_vital_observations(
         {"consciousness_level": "U", "timestamp": "2026-01-01T08:00:00"},

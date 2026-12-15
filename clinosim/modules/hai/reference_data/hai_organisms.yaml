@@ -33,22 +33,22 @@ hai_organisms:
     - {snomed: "53326005",  weight: 0.15}   # C. albicans
     - {snomed: "78065002",  weight: 0.13}   # E. faecalis
     - {snomed: "56415008",  weight: 0.10}   # K. pneumoniae
-    - {snomed: "112283007", weight: 0.10}   # E. coli
+    - {snomed: "112283007", weight: 0.10}
     - {snomed: "52499004",  weight: 0.09}   # P. aeruginosa
     - {snomed: "3092008",   weight: 0.05}   # "other" → fall back to S. aureus
   cauti:
-    - {snomed: "112283007", weight: 0.27}   # E. coli
+    - {snomed: "112283007", weight: 0.27}
     - {snomed: "53326005",  weight: 0.18}   # C. albicans
     - {snomed: "78065002",  weight: 0.16}   # E. faecalis
     - {snomed: "56415008",  weight: 0.13}   # K. pneumoniae
     - {snomed: "52499004",  weight: 0.10}   # P. aeruginosa
     - {snomed: "73457008",  weight: 0.06}   # P. mirabilis
-    - {snomed: "112283007", weight: 0.10}   # "other" → fall back to E. coli
+    - {snomed: "112283007", weight: 0.10}
   vap:
     - {snomed: "3092008",   weight: 0.24}   # S. aureus
     - {snomed: "52499004",  weight: 0.17}   # P. aeruginosa
     - {snomed: "56415008",  weight: 0.10}   # K. pneumoniae
-    - {snomed: "112283007", weight: 0.08}   # E. coli
+    - {snomed: "112283007", weight: 0.08}
     - {snomed: "14385002",  weight: 0.08}   # E. cloacae
     - {snomed: "91288006",  weight: 0.05}   # A. baumannii
     - {snomed: "113697002", weight: 0.04}   # S. maltophilia

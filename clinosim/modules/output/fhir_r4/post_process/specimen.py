@@ -67,11 +67,11 @@ def _resolve_specimen_id(structural_key: str) -> str:
 
 # Specimen SNOMED code constants. Displays resolve via code_lookup against
 # `clinosim/codes/data/snomed-ct.yaml`:
-#   119297000 → Blood specimen / 血液検体 — default for lab output
+#   119297000 — default for lab output
 #     (CBC / chem panel / LFT / cardiac markers / coagulation / ...).
-#   122575003 → Urine specimen / 尿検体 — Urinalysis / urine dipstick tests.
+#   122575003 — Urinalysis / urine dipstick tests.
 _SPECIMEN_SNOMED_BLOOD: str = snomed_for("specimen_type", "blood") or ""
-#   122552005 → Arterial blood specimen / 動脈血検体 — blood gases (Issue #2582).
+#   122552005 — blood gases (Issue #2582).
 _SPECIMEN_SNOMED_ARTERIAL_BLOOD: str = snomed_for("specimen_type", "arterial_blood") or ""
 _SPECIMEN_SNOMED_URINE: str = snomed_for("specimen_type", "urine") or ""
 

@@ -56,17 +56,17 @@ specimens:
   - blood
 
 organisms:
-  "9861002": A40.3    # Streptococcus pneumoniae
-  "80166006": A40.0   # Streptococcus pyogenes (group A)
-  "44470000": A41.3   # Haemophilus influenzae
-  "112283007": A41.51 # Escherichia coli
-  "52499004": A41.52  # Pseudomonas aeruginosa
-  "56415008": A41.59  # Klebsiella pneumoniae (other Gram-negative)
-  "73457008": A41.59  # Proteus mirabilis (other Gram-negative)
-  "78065002": A41.81  # Enterococcus faecalis
+  "9861002": A40.3
+  "80166006": A40.0
+  "44470000": A41.3
+  "112283007": A41.51
+  "52499004": A41.52
+  "56415008": A41.59
+  "73457008": A41.59
+  "78065002": A41.81
 
 susceptibility_splits:
-  "3092008":          # Staphylococcus aureus
+  "3092008":
     marker_antibiotic: cefazolin
     susceptible: A41.01
     resistant: A41.02

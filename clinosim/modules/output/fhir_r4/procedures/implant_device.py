@@ -33,6 +33,7 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.determinism import sha_index
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
+from clinosim.modules.output.fhir_r4.lib.common import display_entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
@@ -169,10 +170,10 @@ def implant_devices_of_procedure(proc: dict, procedure_key: str, patient_id: str
                     {
                         "system": get_system_uri("snomed-ct"),
                         "code": spec.snomed_code,
-                        "display": registry_display("snomed-ct", spec.snomed_code, "en") or spec.snomed_code,
+                        **display_entry(registry_display("snomed-ct", spec.snomed_code, "en") or ""),
                     }
                 ],
-                "text": snomed_text(spec.snomed_code, lang) or spec.snomed_code,
+                **({"text": text} if (text := snomed_text(spec.snomed_code, lang)) else {}),
             },
             "patient": patient_ref(patient_id),
         }

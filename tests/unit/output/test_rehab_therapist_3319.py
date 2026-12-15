@@ -116,6 +116,7 @@ def _ctx(country: str):
     )
 
 
+@pytest.mark.needs_snomed
 @pytest.mark.parametrize(("country", "ja"), [("US", False), ("JP", True)])
 def test_fhir_procedure_carries_therapist_performer(country: str, ja: bool) -> None:
     done, not_done = _bb_rehab_sessions(_ctx(country))

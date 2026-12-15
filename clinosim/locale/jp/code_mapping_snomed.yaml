@@ -281,3 +281,106 @@ concepts:
   body_right_upper_arm: {snomed: ["368209003"], text: {ja: 右上腕}}
   side_left: {snomed: ["7771000"], text: {ja: 左}}
   side_right: {snomed: ["24028007"], text: {ja: 右}}
+
+  # Japanese wording clinosim wrote for the concepts its registry no longer names (the registry holds identifiers only);
+  # the allergen substances also carry clinosim's English label, used when no SNOMED CT content is installed.
+  label_103693007: {snomed: ["103693007"], text: {ja: 診断的処置}}
+  label_10828004: {snomed: ["10828004"], text: {ja: 陽性}}
+  label_116154003: {snomed: ["116154003"], text: {ja: 患者}}
+  label_116863004: {snomed: ["116863004"], text: {ja: 赤血球輸血}}
+  label_118378005: {snomed: ["118378005"], text: {ja: ペースメーカー本体}}
+  label_125666000: {snomed: ["125666000"], text: {ja: 熱傷}}
+  label_1258985005: {snomed: ["1258985005"], text: {ja: 侵襲的人工呼吸管理}}
+  label_127784009: {snomed: ["127784009"], text: {ja: 気管支拡張薬吸入療法}}
+  label_131148009: {snomed: ["131148009"], text: {ja: 出血}}
+  label_135871000: {snomed: ["135871000"], text: {ja: 硝酸銀焼灼}}
+  label_1366004: {snomed: ["1366004"], text: {ja: 吸入療法}}
+  label_169069000: {snomed: ["169069000"], text: {ja: 胸部 CT}}
+  label_16982005: {snomed: ["16982005"], text: {ja: 肩関節部}}
+  label_182661005: {snomed: ["182661005"], text: {ja: 局所冷却療法}}
+  label_182884001: {snomed: ["182884001"], text: {ja: 服薬状況良好}}
+  label_21483005: {snomed: ["21483005"], text: {ja: 中枢神経系}}
+  label_21719001: {snomed: ["21719001"], text: {ja: 花粉症}}
+  label_225113003: {snomed: ["225113003"], text: {ja: 時間尿採取}}
+  label_225358003: {snomed: ["225358003"], text: {ja: 創傷ケア}}
+  label_225390008: {snomed: ["225390008"], text: {ja: トリアージ}}
+  label_227037002: {snomed: ["227037002"], text: {ja: 卵}}
+  label_229585002: {snomed: ["229585002"], text: {ja: 冷罨法}}
+  label_233428003: {snomed: ["233428003"], text: {ja: 静脈血栓溶解療法}}
+  label_233520008: {snomed: ["233520008"], text: {ja: 末梢静脈カテーテル留置}}
+  label_233573008: {snomed: ["233573008"], text: {ja: 体外式膜型人工肺 (ECMO)}}
+  label_233581009: {snomed: ["233581009"], text: {ja: 血液濾過}}
+  label_256349002: {snomed: ["256349002"], text: {ja: 小麦}}
+  label_257302005: {snomed: ["257302005"], text: {ja: 硬性髄内釘}}
+  label_260147004: {snomed: ["260147004"], text: {en: House dust mite, ja: ハウスダスト・ダニ}}
+  label_266694003: {snomed: ["266694003"], text: {ja: 温熱療法}}
+  label_271003: {snomed: ["271003"], text: {ja: 骨プレート}}
+  label_302497006: {snomed: ["302497006"], text: {ja: 血液透析}}
+  label_303300008: {snomed: ["303300008"], text: {en: Egg protein, ja: 卵タンパク}}
+  label_303408005: {snomed: ["303408005"], text: {ja: サルファ剤 (legacy)}}
+  label_311555007: {snomed: ["311555007"], text: {ja: 言語聴覚療法}}
+  label_313062001: {snomed: ["313062001"], text: {ja: 人工膝関節（全置換型）}}
+  label_360129009: {snomed: ["360129009"], text: {ja: 心臓ペースメーカーリード}}
+  label_365958005: {snomed: ["365958005"], text: {ja: 前鼻腔パッキング}}
+  label_372687004: {snomed: ["372687004"], text: {ja: アモキシシリン}}
+  label_385670004: {snomed: ["385670004"], text: {ja: 部分的成功}}
+  label_385671000: {snomed: ["385671000"], text: {ja: 不成功}}
+  label_387207008: {snomed: ["387207008"], text: {ja: イブプロフェン}}
+  label_387406002: {snomed: ["387406002"], text: {en: Sulfonamide, ja: サルファ剤}}
+  label_387458008: {snomed: ["387458008"], text: {en: Aspirin, ja: アスピリン}}
+  label_3895009: {snomed: ["3895009"], text: {ja: 創傷被覆材貼付}}
+  label_391906003: {snomed: ["391906003"], text: {ja: 皮膚縫合}}
+  label_400978007: {snomed: ["400978007"], text: {ja: 服薬状況不良}}
+  label_401226007: {snomed: ["401226007"], text: {ja: 椎体形成術}}
+  label_410024004: {snomed: ["410024004"], text: {ja: 膀胱カテーテル留置}}
+  label_412071004: {snomed: ["412071004"], text: {en: Wheat, ja: 小麦}}
+  label_413083006: {snomed: ["413083006"], text: {ja: 自動聴性脳幹反応検査 (AABR)}}
+  label_413854007: {snomed: ["413854007"], text: {ja: 外回り看護師}}
+  label_415506007: {snomed: ["415506007"], text: {ja: 器械出し看護師}}
+  label_428311008: {snomed: ["428311008"], text: {ja: 非侵襲的陽圧換気}}
+  label_428447008: {snomed: ["428447008"], text: {ja: 新生児マススクリーニング (ろ紙血)}}
+  label_429271009: {snomed: ["429271009"], text: {ja: 人工呼吸器関連肺炎}}
+  label_429289005: {snomed: ["429289005"], text: {ja: 間欠的空気圧迫法}}
+  label_431995006: {snomed: ["431995006"], text: {ja: 透視下バルーン椎体形成術}}
+  label_433202001: {snomed: ["433202001"], text: {ja: 手術部位感染}}
+  label_438409006: {snomed: ["438409006"], text: {ja: 前腕ギプス固定}}
+  label_439535000: {snomed: ["439535000"], text: {ja: 前腕シーネ固定}}
+  label_45007003: {snomed: ["45007003"], text: {ja: 低血圧}}
+  label_45036003: {snomed: ["45036003"], text: {ja: 腹部超音波検査}}
+  label_469999008: {snomed: ["469999008"], text: {ja: バイポーラ人工骨頭}}
+  label_470237009: {snomed: ["470237009"], text: {ja: 股関節内固定システム}}
+  label_47545007: {snomed: ["47545007"], text: {ja: CPAP 療法}}
+  label_49076000: {snomed: ["49076000"], text: {ja: 膝関節}}
+  label_49689007: {snomed: ["49689007"], text: {ja: 頸椎カラー装着}}
+  label_50015006: {snomed: ["50015006"], text: {ja: ステープルによる閉鎖}}
+  label_52037006: {snomed: ["52037006"], text: {ja: 三角巾固定}}
+  label_57485005: {snomed: ["57485005"], text: {ja: 酸素療法}}
+  label_60554003: {snomed: ["60554003"], text: {ja: ポリソムノグラフィー}}
+  label_60819002: {snomed: ["60819002"], text: {ja: 頬部}}
+  label_609588000: {snomed: ["609588000"], text: {ja: 人工膝関節全置換術}}
+  label_61396006: {snomed: ["61396006"], text: {ja: 左大腿}}
+  label_67782005: {snomed: ["67782005"], text: {ja: 急性呼吸窮迫症候群}}
+  label_68183006: {snomed: ["68183006"], text: {ja: 骨スクリュー}}
+  label_68566005: {snomed: ["68566005"], text: {ja: 尿路感染症}}
+  label_700372006: {snomed: ["700372006"], text: {ja: カテーテル関連尿路感染症}}
+  label_705637003: {snomed: ["705637003"], text: {ja: 薬剤溶出性冠動脈ステント}}
+  label_705856006: {snomed: ["705856006"], text: {ja: 脊椎内固定システム}}
+  label_715036001: {snomed: ["715036001"], text: {ja: 服薬していない}}
+  label_71651007: {snomed: ["71651007"], text: {ja: 乳房 X 線撮影（マンモグラフィー）}}
+  label_72641008: {snomed: ["72641008"], text: {ja: 鎮静}}
+  label_72696002: {snomed: ["72696002"], text: {ja: 膝関節部}}
+  label_736271009: {snomed: ["736271009"], text: {ja: 外来診療計画}}
+  label_736372004: {snomed: ["736372004"], text: {ja: 退院計画}}
+  label_736442006: {snomed: ["736442006"], text: {ja: 中心静脈カテーテル関連血流感染症}}
+  label_73761001: {snomed: ["73761001"], text: {ja: 大腸内視鏡検査}}
+  label_746011009: {snomed: ["746011009"], text: {ja: 皮膚創閉鎖}}
+  label_76009000: {snomed: ["76009000"], text: {ja: 上部消化管内視鏡検査}}
+  label_764146007: {snomed: ["764146007"], text: {en: Penicillin, ja: ペニシリン}}
+  label_782576004: {snomed: ["782576004"], text: {en: Tree pollen, ja: 樹木花粉}}
+  label_79321009: {snomed: ["79321009"], text: {ja: シーネ固定}}
+  label_81502006: {snomed: ["81502006"], text: {ja: 下咽頭}}
+  label_84478008: {snomed: ["84478008"], text: {ja: 作業療法}}
+  label_86052008: {snomed: ["86052008"], text: {ja: 骨折非観血的整復術}}
+  label_91251008: {snomed: ["91251008"], text: {ja: 理学療法}}
+  label_91381003: {snomed: ["91381003"], text: {ja: 胸膜腔}}
+  label_9263008: {snomed: ["9263008"], text: {ja: 弾性包帯装着}}

@@ -28,12 +28,27 @@ Not covered here (deliberately, per the current AGENTS.md scope):
 
 from __future__ import annotations
 
+import os
 from datetime import date
 
 import pytest
 
+from clinosim.codes import fetched as _fetched
+from clinosim.codes.sources import source as _manifest_source
 from clinosim.modules.newborn import reset_perinatal_baseline_tracker
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
+
+
+def _snomed_installed() -> bool:
+    """True when the developer installed SNOMED CT content (``clinosim terminology fetch snomed-ct``)."""
+    return _fetched.is_installed(_manifest_source(_fetched.SNOMED_SOURCE))
+
+
+# The project holds no SNOMED CT licence, so its tests and CI run without SNOMED CT text: US generation proceeds with
+# SNOMED CT codings that carry codes only (clinosim.codes.fetched.snomed_codes_only). A developer who installed their
+# own SNOMED CT content runs the tests with it instead, and the tests marked ``needs_snomed`` then run.
+if not _snomed_installed():
+    os.environ[_fetched.TEST_CODES_ONLY_ENV] = "1"
 
 
 @pytest.fixture(autouse=True)
@@ -235,9 +250,16 @@ def record_factory():
 
 def pytest_runtest_setup(item: pytest.Item) -> None:
     """Skip a test marked ``needs_fetched("<source id>")`` with a clear reason when that fetch-required
-    source is not in the terminology cache (fetched-terminology spec, section 7)."""
+    source is not in the terminology cache (fetched-terminology spec, section 7). A test marked ``needs_snomed``
+    asserts SNOMED CT display text and is skipped unless the developer installed their own SNOMED CT content."""
     from clinosim.codes import fetched
     from clinosim.codes.sources import source as manifest_source
+
+    if item.get_closest_marker("needs_snomed") and not _snomed_installed():
+        pytest.skip(
+            "asserts SNOMED CT display text: install your own SNOMED CT content "
+            "(`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`)"
+        )
 
     for marker in item.iter_markers("needs_fetched"):
         for source_id in marker.args:

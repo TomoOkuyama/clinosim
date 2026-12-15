@@ -790,8 +790,7 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
         _lang = lang_for(ctx.country)
         _profile = profile_meta("Procedure", ctx.country)
         # C4-03/18: PROCEDURE-Order path lacked
-        # Procedure.category. Bind SNOMED 277132007 (Therapeutic procedure,
-        # SNOMED CT) — these are treatment-side procedures (splint / bandage /
+        # Procedure.category. Bind SNOMED 277132007 — these are treatment-side procedures (splint / bandage /
         # wound care / etc.) routed to PROCEDURE by emergency.py's _procedure_kw
         # filter. category is a Procedure.category coding, well-known SNOMED
         # concept from https://build.fhir.org/valueset-procedure-category.html.

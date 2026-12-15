@@ -268,7 +268,7 @@ def _onset_day(entry: Any, admitted: date | None) -> date | None:
 
 
 _ECHO_PROCEDURE = "echocardiography"
-_HEART_SNOMED = "80891009"  # body_sites.yaml: heart structure
+_HEART_SNOMED = "80891009"
 
 
 def _is_echo_order(order: Order) -> bool:

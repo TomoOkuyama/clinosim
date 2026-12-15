@@ -51,6 +51,9 @@ __all__ = [
     "record_acknowledgement",
     "render_missing",
     "required_sources",
+    "snomed_codes_only",
+    "snomed_displays",
+    "snomed_edition",
 ]
 
 ACK_FILE = "acknowledgements.json"
@@ -58,6 +61,12 @@ ACK_ENV = "CLINOSIM_ACCEPT_LICENSE"  # comma-separated source ids, for scripts a
 LANG_ENV = "CLINOSIM_LANG"
 MESSAGES_PATH = Path(__file__).resolve().parent / "fetched_messages.yaml"
 EXIT_STATUS = 2
+
+# SNOMED CT (spec section 9): clinosim ships no SNOMED CT description; the user installs the preferred terms of the
+# concepts clinosim uses from their own licensed release or terminology server. One file in the source's own directory.
+SNOMED_SOURCE = "snomed-ct"
+SNOMED_FILE = "displays.json"
+TEST_CODES_ONLY_ENV = "CLINOSIM_TEST_SNOMED_CODES_ONLY"
 
 Reason = Literal["not-installed", "not-acknowledged"]
 
@@ -201,7 +210,10 @@ def missing_sources(country: str, *, cache: str | os.PathLike[str] | None = None
     """Every fetch-required source of ``country`` that is not installed, or installed without the licence
     acknowledgement it needs."""
     out: list[Missing] = []
+    codes_only = snomed_codes_only()
     for s in required_sources(country):
+        if codes_only and s.id == SNOMED_SOURCE:
+            continue
         if not is_installed(s, cache=cache):
             out.append(Missing(s, "not-installed"))
         elif s.licence_acknowledgement_required and acknowledgement(s.id, cache=cache) is None:
@@ -215,9 +227,14 @@ def missing_sources(country: str, *, cache: str | os.PathLike[str] | None = None
 
 def fetch_command(source: Source, country: str) -> str:
     """The exact command that installs ``source`` (``country`` empty: select by source id)."""
-    if source.handling == "user-imported":
+    if source.id == SNOMED_SOURCE:
+        cmd = f"clinosim terminology fetch {source.id} --snomed-rf2 PATH"
+    elif source.handling == "user-imported":
         return f"clinosim terminology import {source.id} PATH"
-    cmd = f"clinosim terminology fetch --country {country}" if country else f"clinosim terminology fetch {source.id}"
+    else:
+        cmd = (
+            f"clinosim terminology fetch --country {country}" if country else f"clinosim terminology fetch {source.id}"
+        )
     if source.licence_acknowledgement_required:
         cmd += f" --accept-license {source.id}"
     return cmd
@@ -231,6 +248,8 @@ def render_missing(missing: list[Missing], country: str, *, cache: str | os.Path
         key = "missing_not_acknowledged" if m.reason == "not-acknowledged" else "missing_not_installed"
         lines.append(message(key, lang, source=m.source.id, name=m.source.name, cache=cache_dir(cache)))
         lines.append(message("missing_fetch_command", lang, command=fetch_command(m.source, country.lower())))
+        if m.source.id == SNOMED_SOURCE:
+            lines.append(message("missing_snomed_input", lang))
         lines.append(message("missing_licence", lang, url=m.source.licence_url))
     lines.append(message("missing_footer", lang))
     return "\n".join(lines)
@@ -255,6 +274,54 @@ def enforce_fetched_content(country: str, *, cache: str | os.PathLike[str] | Non
 def _stop(text: str) -> NoReturn:
     print(text, file=sys.stderr)
     sys.exit(EXIT_STATUS)
+
+
+# --------------------------------------------------------------------------- #
+# SNOMED CT: the displays the user installed, and the test-only switch
+
+
+def snomed_codes_only() -> bool:
+    """True when ``$CLINOSIM_TEST_SNOMED_CODES_ONLY`` is ``1``.
+
+    SNOMED CT codings then carry the code and no display, and the preflight does not ask for SNOMED CT content.
+    This switch exists for clinosim's own tests and CI, which have no SNOMED CT licence; it is refused
+    (``RuntimeError``) outside pytest and CI. It is never a way to generate US data for use: the output has no
+    SNOMED CT text."""
+    if os.environ.get(TEST_CODES_ONLY_ENV) != "1":
+        return False
+    if "pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("CI"):
+        return True
+    raise RuntimeError(
+        f"${TEST_CODES_ONLY_ENV} is for clinosim's own tests and CI only (it removes every SNOMED CT text from the "
+        "output); unset it and install your own SNOMED CT content with `clinosim terminology fetch snomed-ct`."
+    )
+
+
+def snomed_displays(*, cache: str | os.PathLike[str] | None = None) -> dict[str, dict[str, str]]:
+    """``{concept id: {"en": preferred term}}`` of the SNOMED CT content the user installed, ``{}`` when none is
+    installed or when the test-only switch is on. Never raises for absent content: the preflight is what stops a US
+    command; a library caller without content gets codes without displays."""
+    if snomed_codes_only():
+        return {}
+    source = _sources.source(SNOMED_SOURCE)
+    directory = _locate(source, None, cache)
+    if directory is None or not (directory / SNOMED_FILE).is_file():
+        return {}
+    path = directory / SNOMED_FILE
+    data = _load(str(path), path.stat().st_mtime_ns)
+    return {str(c): {"en": str(v["en"])} for c, v in (data.get("concepts") or {}).items() if v.get("en")}
+
+
+def snomed_edition(*, cache: str | os.PathLike[str] | None = None) -> str | None:
+    """The edition label of the installed SNOMED CT content (for example ``INT 20250201``), or None when none is used
+    (not installed, or the test-only switch is on)."""
+    if snomed_codes_only():
+        return None
+    directory = _locate(_sources.source(SNOMED_SOURCE), None, cache)
+    if directory is None or not (directory / SNOMED_FILE).is_file():
+        return None
+    path = directory / SNOMED_FILE
+    return str(_load(str(path), path.stat().st_mtime_ns).get("edition") or "") or None
 
 
 # --------------------------------------------------------------------------- #

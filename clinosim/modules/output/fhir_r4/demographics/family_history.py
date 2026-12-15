@@ -15,7 +15,7 @@ from clinosim.locale.loader import map_family_history_code
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
-from clinosim.modules.output.fhir_r4.lib.common import build_diagnosis_codeable_concept
+from clinosim.modules.output.fhir_r4.lib.common import build_diagnosis_codeable_concept, display_entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -32,7 +32,7 @@ FAMILY_MEMBER_HISTORY_ID_PREFIX = "fmh-"
 FAMILY_MEMBER_HISTORY_KEY_SYSTEM = structural_key_system("family-member-history-key")
 
 
-# SNOMED CT 160266009, situation "No relevant family history" (registered in
+# SNOMED CT 160266009, the situation (registered in
 # codes/data/snomed-ct.yaml, verified via tx.fhir.org $lookup).
 NO_FAMILY_HISTORY_SNOMED = "160266009"
 
@@ -104,18 +104,18 @@ def _build_no_known_condition_codeable(lang: str) -> dict[str, Any]:
     ``coding[0].display`` and the target-language label goes in ``text``
     (same dual-slot pattern as the relationship, Issue #360).
     """
-    en_display = registry_display("snomed-ct", NO_FAMILY_HISTORY_SNOMED, "en") or NO_FAMILY_HISTORY_SNOMED
+    en_display = registry_display("snomed-ct", NO_FAMILY_HISTORY_SNOMED, "en") or ""
     target_display = snomed_text(NO_FAMILY_HISTORY_SNOMED, lang) or en_display
     result: dict[str, Any] = {
         "coding": [
             {
                 "system": get_system_uri("snomed-ct"),
                 "code": NO_FAMILY_HISTORY_SNOMED,
-                "display": en_display,
+                **display_entry(en_display),
             }
         ]
     }
-    if target_display != en_display:
+    if target_display and target_display != en_display:
         result["text"] = target_display
     return result
 

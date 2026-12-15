@@ -92,13 +92,13 @@ wraps it with the gate + sub-seed derivation described below.
   - `age_bands: ["0-49", "50-69", "70-84", "85-120"]`.
   - Four `tiers` with `{key, snomed, en, ja, declines_intubation}`
     (`declines_intubation: true` on `dnr_dni` and `comfort`):
-    - `full_code` — 304252001 ("For resuscitation")
-    - `dnr` — 304253006 ("Not for resuscitation" / DNAR)
+    - `full_code` — 304252001
+    - `dnr` — 304253006 (DNAR)
     - `dnr_dni` — **also 304253006**; SNOMED CT International has no
       distinct active concept for the DNR + DNI combination, so the
       tier label carries the DNI distinction while the code is shared.
     - `comfort` — **also 304253006** (Issue #2649): comfort care is a
-      not-for-resuscitation status; 103735009 Palliative care is a
+      not-for-resuscitation status; 103735009 is a
       procedure, not a resuscitation status value.
   - Observable + resuscitation codes were $lookup-verified active
     against `tx.fhir.org` on 2026-06-22 (see file comment for the

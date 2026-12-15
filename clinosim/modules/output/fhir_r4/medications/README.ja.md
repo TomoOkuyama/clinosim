@@ -106,7 +106,7 @@ CIF の `hold_reason` を `hold_reason_display` で出力言語にして出す
 - **モジュールの責務**: bundle の entry (処方・Patient の生年月日・スナップショット日・死亡日) だけを読み、シミュレーションの乱数ストリームを使わず、CIF フィールドを書かない。薬局の一覧と各確率は `reference_data/us-medication-dispense.yaml` のデータ。
 - **統計整合**: 初回調剤が受け取られない割合は、export 内にその薬の先行処方が無い処方 (新規開始) で 28 %、18 歳以下の患者で 13 %。出典は Fischer ほか, J Gen Intern Med 2010 (電子処方 195,930 件: 新規処方の 72 %、18 歳以下の患者の処方の 87 % が調剤された)。更新の 15 %、再調剤の 8 %、受取の遅れと時刻、再調剤の回数、薬局の一覧は本シミュレーターのモデル上の選択で、ファイルにそう明記してある。乱数はすべて処方 id の `determinism.sha_*` ハッシュなので、同じオプションなら同じ調剤になり、別の処方が増減してもこの処方は動かない。
 
-**服薬状況** (`us-core-medication-adherence` extension、USCDI v6 Medications: adherence、`MedicationRequest` 上): 更新された処方は 1 件の申告を持つ。更新日に患者が述べたもの (`informationSource` は SNOMED CT 116154003「Patient」)。受け取った調剤が 1 件も無ければ「Does not take medication」(715036001)、処方から更新までの日数の 80 % 以上を受け取った調剤がカバーしていれば「Drug compliance good」(182884001) (proportion of days covered。80 % は Pharmacy Quality Alliance の adherence measures ページ https://www.pqa.org/adherence-measures (2026-12-12 閲覧) が示す標準の閾値)、それ未満なら「Drug compliance poor」(400978007)。更新されなかった処方は何も述べない: 不明な服薬状況は不明のままにする。
+**服薬状況** (`us-core-medication-adherence` extension、USCDI v6 Medications: adherence、`MedicationRequest` 上): 更新された処方は 1 件の申告を持つ。更新日に患者が述べたもの (`informationSource` は SNOMED CT 116154003)。受け取った調剤が 1 件も無ければ服薬なしの所見 (715036001)、処方から更新までの日数の 80 % 以上を受け取った調剤がカバーしていれば服薬良好の所見 (182884001) (proportion of days covered。80 % は Pharmacy Quality Alliance の adherence measures ページ https://www.pqa.org/adherence-measures (2026-12-12 閲覧) が示す標準の閾値)、それ未満なら服薬不良の所見 (400978007)。更新されなかった処方は何も述べない: 不明な服薬状況は不明のままにする。
 
 ### 化学療法サイクル MR + MAR (v0.5 → v0.6.0)
 

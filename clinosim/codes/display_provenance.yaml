@@ -425,7 +425,7 @@ files:
   icd10-condition-bodysite-crosswalk.yaml:
     other:
       origin: clinosim
-      note: "Maps ICD-10 prefixes to SNOMED CT codes; displays are read from snomed-ct.yaml."
+      note: "Maps ICD-10 prefixes to SNOMED CT codes; displays are read from the fetched SNOMED CT content."
   ihe-formatcode.yaml:
     en:
       origin: authority
@@ -498,11 +498,11 @@ files:
   procedure-phrase-to-snomed.yaml:
     other:
       origin: clinosim
-      note: "Maps procedure phrases to SNOMED CT codes; displays are read from snomed-ct.yaml."
+      note: "Maps procedure phrases to SNOMED CT codes; displays are read from the fetched SNOMED CT content."
   procedure-snomed-metadata.yaml:
     other:
       origin: clinosim
-      note: "Maps procedures to SNOMED CT codes; displays are read from snomed-ct.yaml."
+      note: "Maps procedures to SNOMED CT codes; displays are read from the fetched SNOMED CT content."
   rxnorm.yaml:
     en:
       origin: snapshot
@@ -526,23 +526,13 @@ files:
       origin: clinosim
       note: "RxCUI, strength and unit only; no drug name (names are read from rxnorm.yaml)."
   snomed-ct.yaml:
-    en:
-      origin: snapshot
-      source: snomed-ct
-      snapshots: ["snomed_ct_tx.json", "snomed_allergy_tx.json"]
-      exceptions:
-        - origin: clinosim
-          why: >-
-            Legacy code kept so that an older stored record still resolves; the code denotes another
-            concept, or none, in SNOMED CT International, so the text is not a SNOMED CT display
-            (tracked in tests/unit/codes/authoritative_override_allowlist.yaml).
-          codes: ["227037002", "256349002", "303408005"]
-    ja:
+    other:
       origin: clinosim
+      note: "Concept identifiers only; the display texts are read from the SNOMED CT content the user installed (clinosim ships none)."
   snomed-maps.yaml:
     other:
       origin: clinosim
-      note: "Maps clinosim keys to SNOMED CT codes; displays are read from snomed-ct.yaml."
+      note: "Maps clinosim keys to SNOMED CT codes; displays are read from the fetched SNOMED CT content."
   ucum-aliases.yaml:
     other:
       origin: clinosim

@@ -52,7 +52,7 @@ diagnosis_variants:
   - {weight: 0.12, site: forearm, body_site_snomed: "14975008", codes: {us: "S51.811A", jp: "S51.8"}}    # right forearm
   - {weight: 0.20, site: hand, body_site_snomed: "85562004", codes: {us: "S61.411A", jp: "S61.8"}}       # right hand
   - {weight: 0.26, site: finger, body_site_snomed: "7569003", codes: {us: "S61.210A", jp: "S61.0"}}      # right index finger
-  - {weight: 0.10, site: leg, body_site_snomed: "30021000", codes: {us: "S81.811A", jp: "S81.8"}}        # right lower leg
+  - {weight: 0.10, site: leg, body_site_snomed: "30021000", codes: {us: "S81.811A", jp: "S81.8"}}
 # Issue #3681: the closure (suture, staples, adhesive or none) is drawn per
 # visit, so the complaint does not state a suture.
 chief_complaint:

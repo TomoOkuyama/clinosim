@@ -30,6 +30,9 @@ messages:
   missing_fetch_command:
     en: "      fetch it with: {command}"
     ja: "      取得コマンド: {command}"
+  missing_snomed_input:
+    en: "      SNOMED CT content comes only from a licence you hold: pass a release you downloaded (US Edition from the U.S. National Library of Medicine, or the International Edition) as PATH, or use --tx-server URL with a terminology server you are licensed to use."
+    ja: "      SNOMED CT の内容は、お持ちのライセンスで入手したものだけを使います。ダウンロードしたリリース (米国版は米国国立医学図書館、または国際版) を PATH に指定するか、利用資格のある用語サーバーを --tx-server URL で指定してください。"
   missing_licence:
     en: "      the owner's licence or permission page: {url}"
     ja: "      提供元のライセンス・利用許諾のページ: {url}"

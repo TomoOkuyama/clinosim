@@ -37,6 +37,7 @@ def _v(hour_before: float, **fields) -> dict:
     return {"timestamp": (_DISCHARGE - timedelta(hours=hour_before)).isoformat(), **fields}
 
 
+@pytest.mark.needs_snomed
 def test_positive_culture_en() -> None:
     text = _course("en", microbiology=[_BLOOD_POS])
     assert "2025-12-05" in text and "culture" in text.lower() and "Klebsiella pneumoniae" in text

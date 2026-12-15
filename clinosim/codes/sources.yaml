@@ -85,38 +85,29 @@ sources:
       note: https://loinc.org/license/ and https://loinc.org/kb/license/ both returned HTTP 403.
 
   - id: snomed-ct
-    name: SNOMED CT International Edition
+    name: SNOMED CT (the user's own licensed release)
     owner: SNOMED International
     # Required for US generation only: Japanese output carries no SNOMED CT coding (locale/jp/code_mapping_snomed.yaml).
     countries: [us]
-    handling: bundled-snapshot
-    edition: 2025-02-01
-    later_editions: ["2026-07-01"]
+    handling: user-imported
+    distribution: fetch-required
+    required_for: [us]
+    licence_url: https://www.snomed.org/get-snomed
+    licence_acknowledgement_required: true
     notes: >-
-      The edition is mixed, as the snapshot metadata records (read 2026-12-12). The snapshots were built on 2026-11-10
-      from tx.fhir.org at the International Edition 20250201 (edition_version of snomed_ct_tx.json, version of
-      snomed_allergy_tx.json). Concepts added to snomed_ct_tx.json afterwards were looked up at 20260701 (its note names this
-      for Issues #3680, #3837, #4424, #4825 and #4830; for #4829 it gives only the date 2026-12-12), the edition tx.fhir.org
-      serves when no version is given (a lookup without a version answered version/20260701 on 2026-12-12).
-      The edition field names the base edition; later_editions names the other. Running the refresh script with
-      edition 2026-07-01 reads every code at one edition.
-    registry:
-      - {file: snomed-ct.yaml}
-    snapshots:
-      - {file: snomed_ct_tx.json}
-      - {file: snomed_allergy_tx.json}
-    refresh_script: scripts/refresh_authoritative_tx.py
-    refresh_args: [--source-id, snomed-ct]
+      Not bundled: clinosim ships no SNOMED CT description, in English or in any other language; only concept
+      identifiers appear in its mapping tables. The displays are read from content the user obtains under their own
+      SNOMED CT licence and installs with `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license
+      snomed-ct` (a release the user downloaded: the International Edition, or the US Edition from the U.S. National
+      Library of Medicine) or with `--tx-server URL` (a terminology server the user is licensed to use; no server is
+      a default). Only the concepts clinosim uses (clinosim/codes/data/snomed-ct.yaml) are written to the cache, as
+      the preferred US English term of each. The edition the content came from is recorded next to it and printed in
+      the notice file that accompanies the output.
     update_check:
-      kind: url-regex
-      scheme: date
-      url: https://tx.fhir.org/r4/CodeSystem/$lookup?system=http://snomed.info/sct&code=138875005
-      pattern: '/version/(\d{8})'
-      date_format: "%Y%m%d"
+      kind: none
       note: >-
-        The HL7 terminology server answers a lookup without a version with the edition it serves by default
-        (read 2026-12-12: .../version/20260701); this is the edition the server serves, not the owner's release list,
-        which is behind the MLDS login.
+        The owner's release list is behind the MLDS or UMLS login; the user installs the release they are licensed to
+        use, so no edition is pinned here.
     license:
       name: SNOMED CT Affiliate License (as named by the owner)
       url: https://www.snomed.org/get-snomed
@@ -776,6 +767,7 @@ sources:
 # Registry files written by clinosim itself (no external edition). Listed so that
 # a new file under codes/data cannot escape the consistency test.
 internal_files:
+  - snomed-ct.yaml
   - clinosim-jp-eds-sections.yaml
   - clinosim-jp-medication-usage-codes.yaml
   - fhir-profiles-jp-clins.yaml

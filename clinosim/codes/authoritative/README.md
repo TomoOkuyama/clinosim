@@ -19,7 +19,6 @@ Which display texts equal which snapshot (and which are clinosim's own wording o
 |---|---|---|---|
 | `loinc_2_83_tx.json` | LOINC 2.83 as served by tx.fhir.org (`$lookup`: display + designations) | 2026-11-10 | The codes of `loinc.yaml` with `display` (LONG_COMMON_NAME), `short_display` (SHORTNAME), the other English designations and `status`. Each `en` display must be one of them: the FHIR validator rejects clinical shorthand (Issue #3127, replacing the 2.82 extract). |
 | `icd10cm_2027_cms.json` | CMS ICD-10-CM FY2027 code descriptions in tabular order (`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`, `icd10cm_order_2027.txt`) | 2026-11-10 | The codes of `icd-10-cm.yaml` with the CMS long description; the `en` field must equal it (Issue #3127). |
-| `snomed_ct_tx.json` | SNOMED CT International Edition 2025-02-01 via tx.fhir.org (`$lookup`) | 2026-11-10 | The codes of `snomed-ct.yaml` with the preferred term, synonyms and FSN; the `en` field must be one of them (Issue #3127). |
 | `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` / `CodeSystem-icd-10.json` (`http://hl7.org/fhir/sid/icd-10`, content `complete`) | 2026-07-19 | The WHO ICD-10 codes clinosim emits (`metadata.clinosim_codes_missing_from_source` counts the referenced codes absent upstream). |
 | `icd10_mhlw_2013_ja.json` | MHLW 基本分類表 (ICD-10 2013年版準拠), `https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx` (sheet 基本分類表データ) | 2026-11-01 | Official Japanese names of the ICD-10 codes in `icd-10.yaml`; the `ja` field must equal them verbatim (Issue #2360). |
 | `shinryo_koui_ssk_20261013_ja.json` | 社会保険診療報酬支払基金 基本マスター 医科診療行為マスター (`s_ALL20261013.csv`), `https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html` | 2026-11-01 | Master names of the codes registered in `k-codes.yaml` (keyed by 点数表区分番号 or 区分番号-枝番); each `ja` display must be one of them, or the 区分 name they start with (Issue #2340). |
@@ -27,13 +26,12 @@ Which display texts equal which snapshot (and which are clinosim's own wording o
 | `yj_mhlw_snapshot.json` | MHLW drug-price list (薬価基準収載品目リスト, applied 2026-06-12), `https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | 2026-10-31 (one code added 2026-12-02 from a new download of the same list, Issue #4426) | MHLW ingredient and product names for the YJ codes of the drug catalog (`drugs.yaml` `codes.yj`); read offline by the JP drug-code tests (e.g. `tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py`) (Issue #2347). A product the list carries under a generic-name (統一名収載) code is keyed by its MEDIS product code with the list's code in `mhlw_code` (Issue #3013). |
 | `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター `MEDIS20261031.TXT` (edition `2026.10.31`), `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip`; written by `scripts/refresh_authoritative_yj_used.py` (Issue #4426; it recorded edition 2026.8.31 before, first filtered from the complete YJ CodeSystem formerly shipped as `JP_MedicationCodeYJ_CS_full.json`, removed in Issue #4026) | 2026-12-02 | The YJ codes clinosim uses: the 379 codes of `yj.yaml`, each with the `ja` name `yj.yaml` curates (no other master text). Read at run time by `clinosim.codes.yj.is_verified_yj` (YJ slice or eCS `nocoded`); `tests/unit/codes/test_yj_used_subset_4026.py` fails when a catalog or registry code is missing. See "Verifying a new YJ code" below. |
 | `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31), `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` (`MEDIS20261031.TXT`), and the jpfhir-terminology 2.2606.0 YJ CodeSystem fragments | 2026-11-10 (one code added 2026-12-02 from a new download of the same archive, Issue #4426) | The YJ codes of `yj.yaml` with their product name (販売名); the `ja` display of every `yj.yaml` code must be one of them (`tests/unit/codes/test_display_matches_authoritative.py`, Issue #3127). |
-| `snomed_allergy_tx.json` | tx.fhir.org R4 `CodeSystem/$lookup`, SNOMED CT International Edition 2025-02-01 | 2026-11-10 | The allergen substance, No Known Allergy and reaction manifestation codes of `allergens.yaml`, with display, FSN and `inactive`; read offline by `tests/unit/modules/allergy/test_allergen_codes_3128.py` (Issue #3128). |
 
 Snapshot sizes follow clinosim's emit surface and grow with it, so they
 are not listed above; count a snapshot's entries with
 `len(json.load(open(path))["concept"])`.
 
-Follow-on snapshots (SNOMED / MEDIS / BCP-47 etc.) are
+Follow-on snapshots (MEDIS / BCP-47 etc.; never SNOMED CT, which clinosim does not bundle) are
 tracked in the design guide and land in subsequent PRs as each Chain migrates
 to the framework.
 
@@ -87,8 +85,8 @@ This is the 5th layer of the silent-no-op defense.
 ## Refresh workflow
 
 1. Change the edition of the source in `../sources.yaml`.
-2. Run `clinosim terminology refresh <source id>` (`--dry-run` first). SNOMED CT and
-   LOINC are rebuilt from tx.fhir.org by `scripts/refresh_authoritative_tx.py`, RxNorm by
+2. Run `clinosim terminology refresh <source id>` (`--dry-run` first). LOINC is
+   rebuilt from tx.fhir.org by `scripts/refresh_authoritative_tx.py`, RxNorm by
    `scripts/refresh_rxnorm_scd.py`, the MEDIS YJ subset by
    `scripts/refresh_authoritative_yj_used.py` (see "Verifying a new YJ code"); a source
    without a script prints its manual procedure (`refresh_procedure` in the manifest).

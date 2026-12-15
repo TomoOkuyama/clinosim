@@ -99,7 +99,7 @@ _NHSN_RESISTANCE_BANDS: list[dict[str, Any]] = [
         "source": "NHSN AR 2018-2020 Table 2",
     },
     {
-        "cohort": "cauti/112283007",  # E. coli CAUTI
+        "cohort": "cauti/112283007",
         "antibiotic": "ceftriaxone",  # ESBL proxy
         "expected_R_min": 0.12,
         "expected_R_max": 0.22,

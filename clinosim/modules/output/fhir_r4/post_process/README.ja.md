@@ -161,9 +161,8 @@ byte-identity を保つ。
   - `_COMPANION_SPECIMEN_ID_PREFIX = "spec-"` (alias
     `SPECIMEN_ID_PREFIX`、`SPECIMEN_KEY_SYSTEM =
     structural_key_system("specimen-key")`)。
-  - `_SPECIMEN_SNOMED_BLOOD = "119297000"` (Blood specimen / 血液検体)
-    と `_SPECIMEN_SNOMED_URINE = "122575003"` (Urine specimen /
-    尿検体)。display は `codes/data/snomed-ct.yaml` から。
+  - `_SPECIMEN_SNOMED_BLOOD = "119297000"` (血液検体)
+    と `_SPECIMEN_SNOMED_URINE = "122575003"` (尿検体)。display は `codes/data/snomed-ct.yaml` から。
 - **JP-CLINS + MHLW code system** (`populate.py`、Scope のリスト
   参照)。JP 側 downstream builder と `document` AD-60 audit が
   cross-verify のため import する。

@@ -67,6 +67,7 @@ def test_blood_group_from_history_keeps_the_laboratory_category(country: str) ->
         assert "basedOn" not in o and "meta" not in o
 
 
+@pytest.mark.needs_snomed
 def test_imaging_category_display_is_the_current_snomed_designation() -> None:
     """The validator flags the retired synonym 'Imaging procedure' for 363679005."""
     assert registry_display("snomed-ct", "363679005", "en") == "Imaging"

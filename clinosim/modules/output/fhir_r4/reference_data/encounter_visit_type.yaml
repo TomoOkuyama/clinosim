@@ -8,8 +8,8 @@
 #   visit with a diagnosis, gives check-up (follow-up). `type_text` is the text of a check-up-typed visit by its
 #   visit type; `default` names an unlisted type neutrally.
 # Units: n/a (no numeric values).
-# Source: SNOMED CT codes registered in snomed-ct.yaml: patient-initiated encounter 270427003, encounter for check up
-#   185349003, consultation 11429006. The matching rules are clinosim's own.
+# Source: SNOMED CT codes registered in snomed-ct.yaml: 270427003 (generic), 185349003 (check up),
+#   11429006 (consultation). The matching rules are clinosim's own.
 # Terms: Chief complaint = the reason the patient gives for the visit. SNOMED CT = an international clinical
 #   vocabulary. More: docs/reference/glossary.md.
 #
@@ -24,8 +24,7 @@
 #                                  -> consultation
 #   3. a chief complaint starting with a `check_up_prefixes` entry, or any
 #      other visit with a diagnosis -> check_up (follow-up)
-# generic = SNOMED 270427003 Patient-initiated encounter; check_up = 185349003
-# Encounter for check up; consultation = 11429006 Consultation (all in
+# generic = SNOMED 270427003; check_up = 185349003; consultation = 11429006 (all in
 # codes/data/snomed-ct.yaml).
 #
 # `type_text` (Issue #3875) is the Encounter.type.text of a visit typed

@@ -52,6 +52,7 @@ def test_same_patient_same_answers() -> None:
     assert _build_patient(p, "US") == _build_patient(dict(p), "US")
 
 
+@pytest.mark.needs_snomed
 def test_individual_sex_is_stated_from_the_recorded_sex() -> None:
     female = _ext(_build_patient(_us_record(1, sex="F"), "US"), "us-core-individual-sex")
     male = _ext(_build_patient(_us_record(1, sex="M"), "US"), "us-core-individual-sex")
@@ -155,6 +156,7 @@ def _ctx(patient: dict, country: str = "US") -> SimpleNamespace:
     )
 
 
+@pytest.mark.needs_snomed
 def test_sexual_orientation_observation_structure() -> None:
     observations = [o for n in range(400) for o in _bb_sexual_orientation(_ctx(_us_record(n, age=30)))]
     assert 60 < len(observations) < 130
@@ -178,6 +180,7 @@ def test_no_sexual_orientation_observation_for_japan_or_children() -> None:
     assert all(not _bb_sexual_orientation(_ctx(_us_record(n, age=10))) for n in range(100))
 
 
+@pytest.mark.needs_snomed
 def test_every_code_in_the_data_file_has_an_english_display() -> None:
     cfg = load_us_core_demographics("US")
     entries = [

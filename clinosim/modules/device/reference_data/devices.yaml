@@ -24,7 +24,7 @@
 #   criterion.
 #   home_cpap (issue #3837): the CPAP unit of a patient with sleep apnea on CPAP therapy (the chronic
 #   follow-up visits of ICD-10 G47.30 list "CPAP therapy" as the ongoing treatment). A home device: no
-#   placement criterion and no infection sampling. SNOMED 702172008 "Home CPAP unit". Placed at the
+#   placement criterion and no infection sampling. SNOMED 702172008. Placed at the
 #   patient's first recorded CPAP therapy, else at the condition onset; it stays in use (no removal).
 
 metadata:

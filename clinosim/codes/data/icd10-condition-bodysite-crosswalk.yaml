@@ -40,24 +40,24 @@ metadata:
 
 crosswalk:
   # Respiratory
-  J18: "39607008"   # Lung structure / 肺
+  J18: "39607008"
   J13: "39607008"
   J14: "39607008"
   J15: "39607008"
   J44: "39607008"
-  J45: "955009"     # Bronchial structure / 気管支
+  J45: "955009"
   # Cardiovascular
-  I21: "80891009"   # Heart structure / 心臓
+  I21: "80891009"
   I25: "80891009"
   I50: "80891009"
   # Cerebrovascular
-  I63: "12738006"   # Brain structure / 脳
+  I63: "12738006"
   I61: "12738006"
   I60: "12738006"
   # Urinary
-  N10: "64033007"   # Kidney structure / 腎臓
+  N10: "64033007"
   N17: "64033007"
-  N39: "89837001"   # Urinary bladder structure / 膀胱
+  N39: "89837001"
   N30: "89837001"
   # Skin / soft tissue
-  L03: "39937001"   # Skin structure / 皮膚
+  L03: "39937001"

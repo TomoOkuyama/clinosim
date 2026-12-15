@@ -146,6 +146,7 @@ markers = [
     "e2e: End-to-end tests (full simulation, slow)",
     "regression: Narrative regression suite (AD-66 α-min-2c, opt-in)",
     "needs_fetched(source_id): Test reads the content of a fetch-required source; skipped with a reason when it is not in the terminology cache (docs/design-guides/fetched-terminology-spec.md)",
+    "needs_snomed: Test asserts SNOMED CT display text; skipped unless the developer installed their own SNOMED CT content (the project holds no SNOMED CT licence, so CI skips it)",
     "serial: Test cannot run in parallel with other tests (mutates shared filesystem or global state); pytest-xdist skips these in the parallel batch and runs them single-worker in a follow-up pass.",
 ]
 

@@ -394,7 +394,7 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
             if mb.get("quantitation"):
                 org_obs["note"] = [{"text": mb["quantitation"]}]
         else:
-            # Issue #2660: SNOMED CT 264868006 No growth (tx.fhir.org $lookup).
+            # Issue #2660: SNOMED CT 264868006.
             org_obs["valueCodeableConcept"] = dual_slot_concept(
                 "snomed-ct", NO_GROWTH, lang, text=localize_fixed_label("No growth", ctx.country)
             )

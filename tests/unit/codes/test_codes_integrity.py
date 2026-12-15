@@ -38,6 +38,10 @@ class TestCodeSystemFiles:
         assert not dups, f"{path.name} has duplicate code keys (last-wins bug): {dups}"
 
     def test_every_code_has_english(self, path):
+        if path.name == "snomed-ct.yaml":
+            pytest.skip(
+                "identifiers only: SNOMED CT text is the user's fetched content, never a file of the repository"
+            )
         codes = load_data_yaml(path).get("codes", {})
         no_en = [c for c, e in codes.items() if not (isinstance(e, dict) and e.get("en"))]
         assert not no_en, f"{path.name} codes missing `en`: {no_en}"
