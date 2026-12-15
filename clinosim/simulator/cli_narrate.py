@@ -11,6 +11,8 @@ import os
 import sys
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
+
 
 def _country_from_cif_metadata(cif_dir: str) -> str | None:
     """Return the country code recorded in ``cif/metadata.json``, or ``None``
@@ -144,6 +146,8 @@ def _run_narrate(args: Any) -> None:
     # JP-generated CIF does not silently render EN narratives when the caller
     # forgot `--country JP`. See `_resolve_narrate_country` for full semantics.
     _country = _resolve_narrate_country(args)
+    # Narratives print display texts read from the fetched sources of the country (fetched-terminology spec, section 3).
+    enforce_fetched_content(_country)
 
     # A filtered write into a version dir that already
     # contains documents leaves stale files from the previous generation on

@@ -39,10 +39,17 @@ def test_coding_package_reads_the_registry() -> None:
     assert defined == {jp_clins_lab_system(k) for k in _KINDS if k != "specimen_material"}
 
 
-def test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display() -> None:
+@pytest.mark.needs_fetched("jpfhir-terminology")
+def test_every_mapped_jp_lab_resolves_and_its_jlac10_display_comes_from_the_package() -> None:
+    """The analyte names are read from the JLAC10 CodeSystems of the fetched package (issue 4927); an analyte the
+    package does not list has no display, and the emitters name the test by the laboratory name instead."""
+    shown = 0
     for lab_name, code in load_code_mapping("lab", "JP").items():
         assert lab_code(lab_name, "JP") == ("jlac10", code)
-        assert jlac10_display(code, "ja"), (lab_name, code)
+        text = jlac10_display(code, "ja")
+        assert text is None or text.strip(), (lab_name, code)
+        shown += text is not None
+    assert shown >= 20, "the package lists far more of the mapped analytes than this"
 
 
 def test_uncoded_analyte_displays_come_from_data() -> None:

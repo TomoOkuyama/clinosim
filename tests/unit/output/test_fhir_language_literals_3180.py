@@ -121,7 +121,7 @@ PINNED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("fhir_r4/medications/medications.py", "get", "en"): (1, MATCHING),
     # JP-CLINS eCS post-process (runs on JP output only).
     ("fhir_r4/post_process/populate.py", "t", "ja"): (11, JP_PROFILE),
-    ("fhir_r4/post_process/populate.py", "registry_display", "ja"): (1, JP_PROFILE),
+    ("fhir_r4/post_process/populate.py", "registry_display", "ja"): (2, JP_PROFILE),
     ("fhir_r4/post_process/populate.py", "narrative_label", "ja"): (1, JP_PROFILE),
     ("fhir_r4/post_process/populate.py", "system_coding", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/post_process/specimen.py", "code_lookup", "en"): (1, ENGLISH_ONLY),

@@ -259,7 +259,7 @@ class LegacyJSLMStrategy:
         lang = lang_for(country)
         display_name = code_lookup(code_system_key, code_value, lang) if code_value else None
         if not display_name or display_name == code_value:
-            display_name = lab_name
+            display_name = lab_display(lab_name, lang, style="formal")
         # Issue #2138: an unmapped analyte without an order code has no primary
         # code — emit only the LOINC secondary instead of an empty-code coding.
         codings: list[dict] = []
@@ -317,7 +317,7 @@ class LegacyLOINCStrategy:
         lang = lang_for(country)
         display_name = code_lookup(code_system_key, code_value, lang)
         if not display_name or display_name == code_value:
-            display_name = lab_name
+            display_name = lab_display(lab_name, lang, style="formal")
         return [
             {
                 "system": get_system_uri(code_system_key),

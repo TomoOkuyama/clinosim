@@ -46,6 +46,13 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # Japanese output reads JP Core, JP-CLINS, JP-eCheckup and jpfhir-terminology (JLAC10 names included) from the
+        # fetched packages; a job that runs Japanese generation or tests fetches them first (cached, keyed on the manifest).
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
       - name: Compare the merge base with the head
         env:
           REFACTOR_DIFF_WORK: ${{ runner.temp }}/refactor-diff

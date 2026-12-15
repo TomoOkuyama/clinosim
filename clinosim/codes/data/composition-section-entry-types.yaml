@@ -80,7 +80,7 @@ sections:
   admission_results: ["Observation@laboratory", DiagnosticReport]
   triage_details: ["Observation@vital-signs#first"]
 
-  # Discharge summary (US path — JP eDS uses jp-clins-eds-section-codes.yaml)
+  # Discharge summary (US path — JP eDS uses clinosim-jp-eds-sections.yaml)
   admission_summary: []
   hospital_course: [Procedure, "Observation@critical"]
   discharge_diagnoses: ["Condition@DD", "Condition@encounter-diagnosis"]

@@ -27,9 +27,9 @@ from clinosim.modules.output.fhir_r4.post_process import (
     _JP_MHLW_MEDICATION_INGREDIENT_STRENGTH_TYPE_CS,
     _JP_MHLW_MEDICATION_USAGE_EPRESCRIPTION_CS,
     _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_CODE,
-    _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_DISPLAY,
     _UCUM_DAY_CODE,
     _UCUM_DAY_UNIT_JA,
+    _jp_mhlw_strength_type_pharmaceutical_display,
     _populate_jp_medication_dosage_ecs_fields,
 )
 
@@ -359,7 +359,7 @@ def test_dose_and_rate_type_inserted_when_missing():
     assert dr["type"]["coding"][0] == {
         "system": _JP_MHLW_MEDICATION_INGREDIENT_STRENGTH_TYPE_CS,
         "code": _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_CODE,
-        "display": _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_DISPLAY,
+        "display": _jp_mhlw_strength_type_pharmaceutical_display(),
     }
 
 

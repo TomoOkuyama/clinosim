@@ -5,7 +5,7 @@
 #   clinosim/modules/output/fhir_r4/labs/coding_strategy.py.
 # How to edit: Text edit only; keep the YAML structure and quoting. Key = internal lab name, value =
 #   JLAC10 analyte code (5 characters) in quotes. Take codes only from the official JLAC10 master;
-#   never invent one. Display names are in clinosim/codes/data/jlac10.yaml.
+#   never invent one. Display names are read from the fetched jpfhir-terminology package (clinosim/codes/fetched_systems.yaml).
 # Units: n/a (no numeric values).
 # Source: JLAC10 master list v137 (2026-06) of the Japanese Society of Laboratory Medicine (JSLM),
 #   sheet "analyte code", as quoted in the notes; lipid codes cross-checked against the jpfhir.jp
@@ -22,7 +22,7 @@
 #   "JLAC10コード表_臨床検査" v137 (2026-06): https://www.jslm.org/committees/code/
 #   (137jlac10_1.xlsx, sheet「分析物コード」)
 #   Lipids cross-checked vs jpfhir.jp JP-CLINS / eCheckup FHIR CodeSystems.
-#   Display text lives in clinosim/codes/data/jlac10.yaml. Never fabricate a code.
+#   Display text is read from the JLAC10 CodeSystems of the fetched jpfhir-terminology package (clinosim/codes/fetched_systems.yaml). Never fabricate a code.
 
 # Hematology / coagulation
 metadata:

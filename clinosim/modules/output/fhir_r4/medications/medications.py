@@ -480,7 +480,12 @@ _JP_YJ_CODE_URI = get_system_uri("yj")
 # CodeSystem-jp-eCS-medicationcode-nocoded-cs.json 権威 display "標準コードなし"。
 _JP_MEDICATION_CODE_NOCODED_CS = get_system_uri("medication-nocoded")
 _JP_MEDICATION_CODE_NOCODED_CODE = "NOCODED"
-_JP_MEDICATION_CODE_NOCODED_DISPLAY = registry_display("medication-nocoded", "NOCODED", "ja") or ""
+
+
+def _jp_medication_code_nocoded_display() -> str:
+    """The Japanese display of the NOCODED medication code, read from the fetched JP-CLINS package."""
+    return registry_display("medication-nocoded", _JP_MEDICATION_CODE_NOCODED_CODE, "ja") or ""
+
 
 # Issue #1220 (2026-09-10): YJ codes are checked against the MEDIS
 # 医薬品HOTコードマスター (since Issue #4026 only the codes clinosim uses are
@@ -814,7 +819,7 @@ def _resolve_medication_concept(
             {
                 "system": _JP_MEDICATION_CODE_NOCODED_CS,
                 "code": _JP_MEDICATION_CODE_NOCODED_CODE,
-                "display": _JP_MEDICATION_CODE_NOCODED_DISPLAY,
+                "display": _jp_medication_code_nocoded_display(),
             }
         ]
 
@@ -1107,7 +1112,7 @@ def _apply_yj_product_by_dose(resource: dict[str, Any], country: str) -> None:
             {
                 "system": _JP_MEDICATION_CODE_NOCODED_CS,
                 "code": _JP_MEDICATION_CODE_NOCODED_CODE,
-                "display": _JP_MEDICATION_CODE_NOCODED_DISPLAY,
+                "display": _jp_medication_code_nocoded_display(),
             }
         ]
     else:

@@ -5,8 +5,8 @@
 # How to edit: Text edit only. To add a source, add an entry under `entries`, copy the entry text into `NOTICE` word for
 #   word (the test names the first line that differs) and, when the source is listed in sources.yaml, put its id in
 #   `source_ids`. Quote an owner only from a page that was read; write the page and the date read; where a page could
-#   not be read or states no terms, say exactly that. Entries of sources that are not bundled in the repository
-#   (fetch-required) are not kept here; they belong to the change that owns that source.
+#   not be read or states no terms, say exactly that. Entries of fetch-required sources (not bundled) are
+#   kept here too: the output notice names them for the countries that need them.
 # Units: n/a (no numeric values).
 # Source: Each entry names its own owner, page and date read.
 # Terms: Notice = the credit, source line or statement an owner asks for. Entry = one source's notice. Heading = the
@@ -40,12 +40,8 @@ covered_elsewhere:
     source_ids: [medis-hot, medis-disease]
   - heading: 医科診療行為マスター
     source_ids: [ssk-medical-procedures]
-  - heading: JLAC10
-    source_ids: [jlac10]
   - heading: JIS X 0401
     source_ids: [jis-x-0401]
-  - heading: JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (including JFAGY)
-    source_ids: [jp-clins, jpfhir-terminology, jp-core, jp-echeckup]
 
 entries:
   - id: icd10cm
@@ -426,3 +422,55 @@ entries:
         「郵便番号データに限っては日本郵便株式会社は著作権を主張しません。自由に配布していただいて結構です。」
         The download index page has no terms; its footer reads "Copyright (c) JAPAN POST Co.,Ltd. All rights reserved."
       The terms of the 総務省 住所マスター were not read.
+
+  - id: jlac10
+    heading: JLAC10
+    source_ids: [jlac10]
+    countries: [jp]
+    text: |
+      Owner: 日本臨床検査医学会 (JSLM) 検査項目コード委員会
+      Not bundled: the JLAC10 codes and names are read, when data is generated, from the JLAC10 CodeSystems of the
+        jpfhir-terminology package that the user fetches (clinosim terminology fetch --country jp). clinosim holds no copy of
+        the JSLM code table. The 5-character analyte codes in clinosim/locale/jp/code_mapping_lab.yaml and the two
+        microbiology mappings are clinosim's own pairing of a laboratory name with an analyte code and carry no JLAC10 name.
+      Page read on 2026-12-15: 「検査項目コード委員会」 https://www.jslm.org/committees/code/
+        「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」
+        The page names no licence. Its footer reads "Copyright © 2016- Japanese Society of Laboratory Medicine. All Rights Reserved."
+        Not confirmed.
+
+  - id: jami-packages
+    heading: JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (including JFAGY)
+    source_ids: [jp-clins, jpfhir-terminology, jp-core, jp-echeckup]
+    countries: [jp]
+    text: |
+      Owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
+      Not bundled: codes and displays of JP Core 1.1.2-clins, JP-CLINS 1.13.0, JP-eCheckup 1.7.0 and jpfhir-terminology 2.2606.0
+        CodeSystems are read, when data is generated, from the packages that the user fetches (clinosim terminology fetch
+        --country jp); clinosim ships no copy of their text. Generation for Japan stops until they are fetched.
+      Page read on 2026-12-12: https://jpfhir.jp/fhir/core/
+        "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)"
+        No licence is named on that page. Not confirmed. The page could not be read on 2026-12-15 (connection refused); the
+        facts below are as read on 2026-12-12 and are recorded in clinosim/codes/sources.yaml.
+      Package facts as read on 2026-12-12 (URLs and checksums are in clinosim/codes/sources.yaml):
+        - package.json of JP-CLINS 1.13.0, jpfhir-terminology 2.2606.0,
+          JP Core 1.1.2-clins and JP-eCheckup 1.7.0: "license": "CC0-1.0".
+        - JP-CLINS IG page https://jpfhir.jp/fhir/clins/igv1.13.0/ and its ValueSet and
+          StructureDefinition resources, copyright: 「（一社）日本医療情報学会. CC BY-ND 4.0」
+        - JP-eCheckup resources, copyright: 「（一社）日本HL7協会、（一社）日本医療情報学会.
+          CC(Creative Commons) BY-ND 4.0」
+        - jpfhir-terminology resources carry mixed third-party copyrights (MEDIS-DC,
+          JLAC10 / JSLM, LOINC, UCUM, JAHIS, HL7 Japan and others).
+        - JP Core 1.2.0: package.json has no licence field; the IG page
+          https://jpfhir.jp/fhir/core/1.2.0/ names no licence.
+        The package.json value (CC0-1.0) and the resource copyright (CC BY-ND 4.0)
+        differ. Both are recorded as read; no legal conclusion is drawn. The JAMI pages read name no licence that
+        the user has to obtain, so the fetch asks for no licence acknowledgement.
+      Handling applied (a maintainer decision; JAMI was not asked): the stricter
+        reading, CC BY-ND 4.0. The packages are not bundled and no extract of their text is kept; clinosim writes its own
+        wording where it needs different text.
+      Attribution:
+        JP Core, JP-CLINS, jpfhir-terminology: （一社）日本医療情報学会. CC BY-ND 4.0
+        JP-eCheckup: （一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0
+      The edition of every source named in this file is listed once, in
+        clinosim/codes/sources.yaml (specification:
+        docs/design-guides/terminology-sources-spec.md).

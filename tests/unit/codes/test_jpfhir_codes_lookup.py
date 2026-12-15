@@ -6,6 +6,8 @@ import pytest
 
 from clinosim.codes import get_system_uri, lookup
 
+pytestmark = pytest.mark.needs_fetched("jp-clins", "jp-echeckup")
+
 
 @pytest.mark.unit
 def test_jpfhir_doc_typecodes_system_uri():
@@ -60,8 +62,10 @@ def test_jpfhir_doc_section_ja_lookup(code, ja):
 
 
 @pytest.mark.unit
-def test_jpfhir_doc_typecodes_en_fallback():
-    assert lookup("jpfhir-doc-typecodes", "18842-5", "en") == "Discharge summary"
+def test_jpfhir_doc_typecodes_has_no_english_text_of_its_own():
+    """The fetched package carries Japanese displays only; clinosim holds no English translation of them (issue 4927),
+    so an English request gives no text and the caller picks its own fallback."""
+    assert lookup("jpfhir-doc-typecodes", "18842-5", "en") == ""
 
 
 @pytest.mark.unit

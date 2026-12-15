@@ -1,0 +1,42 @@
+# What it is: Tables that choose the MHLW medication usage code (when to take a drug) from how often and when a drug is
+#   taken.
+# Affects: Which usage code a Japanese prescription carries. The Japanese wording of the code is read from the fetched
+#   jpfhir-terminology package, not from this file.
+# Read by: clinosim/modules/output/fhir_r4/post_process/populate.py
+# How to edit: Text edit only. Three tables: `default_meal_context_by_freq` (a fallback meal timing by doses per day),
+#   `freq_context_to_code` (the main table: doses per day plus meal timing gives a code) and `hourly_cadence_by_freq`
+#   (codes for equal spacing such as every 6 hours with no meal marker). Quote codes from the code system
+#   MedicationUsage_ePrescription of the jpfhir-terminology package (fetch it with `clinosim terminology fetch
+#   --country jp`); never copy its display text here.
+# Units: n/a (no numeric values).
+# Source: The codes are those of the MHLW MedicationUsage_ePrescription code system in jpfhir-terminology 2.2606.0,
+#   checked against the JP-CLINS 1.13.0 examples. The meal timings are the Japanese outpatient dosing convention.
+# Terms: Usage code = a code for how a drug is taken (for example 'after breakfast'). Meal context = timing relative
+#   to a meal. More: docs/reference/glossary.md.
+
+metadata:
+  kind: map
+  name: clinosim medication usage code dispatch
+  source: clinosim
+  version: '2026-12-15'
+
+default_meal_context_by_freq:
+  1: 朝食後
+  2: 朝夕食後
+  3: 朝昼夕食後
+  4: 朝昼夕食後と就寝前
+freq_context_to_code:
+  1|朝食後: '1011000400000000'
+  1|夕食後: '1011040000000000'
+  1|就寝前: '1011100000000000'
+  1|朝食前: '1011000100000000'
+  1|起床時: '1011000090000000'
+  2|朝夕食後: '1012040400000000'
+  2|朝食後と就寝前: '1012100400000000'
+  3|朝昼夕食後: '1013044400000000'
+  4|朝昼夕食後と就寝前: '1014144400000000'
+hourly_cadence_by_freq:
+  2: '1022000000000000'
+  3: '1023000000000000'
+  4: '1024000000000000'
+  8: '1028000000000000'

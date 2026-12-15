@@ -1224,7 +1224,7 @@ _JPFHIR_DOC_SECTION_SYSTEM = get_system_uri("jpfhir-doc-section")
 # emits the slice with an empty div — the slice is present with min=1 which
 # is what the spec requires; per-slice `text` content is optional.
 # JP-CLINS eDS section registry moved to
-# `clinosim/codes/data/jp-clins-eds-section-codes.yaml` under the
+# `clinosim/codes/data/clinosim-jp-eds-sections.yaml` under the
 # post-#1880 review (hardcoded-audit Finding 10). The yaml carries code,
 # title, multi_entry_types, and entry_ref per section in one row.
 
@@ -1234,7 +1234,7 @@ _JPFHIR_DOC_SECTION_SYSTEM = get_system_uri("jpfhir-doc-section")
 # _jp_ds_section_entry_references) moved to the JP-CLINS discharge-
 # summary submodule as part of the full-review Phase B2 split; see
 # `clinosim/modules/output/fhir_r4/documents/jp_clins/discharge_summary.py`.
-# The yaml authority at `codes/data/jp-clins-eds-section-codes.yaml`
+# The yaml authority at `codes/data/clinosim-jp-eds-sections.yaml`
 # is unchanged (hardcoded-audit Finding 10).
 
 # _build_jp_clins_discharge_summary_composition moved to

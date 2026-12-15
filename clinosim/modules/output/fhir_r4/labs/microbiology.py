@@ -122,7 +122,12 @@ def _resolve_mb_sus_id(structural_key: str) -> str:
 JP_MB_DR_CATEGORY_LOINC = "LP7819-8"
 JP_MB_DR_CODE_CS = get_system_uri("jp-document-codes")
 JP_MB_DR_CODE_VALUE = loinc_for("report", "microbiology")
-JP_MB_DR_CODE_DISPLAY = registry_display("jp-document-codes", JP_MB_DR_CODE_VALUE, "ja") or ""
+
+
+def jp_mb_dr_code_display() -> str:
+    """The Japanese display of the microbiology report code, read from the fetched JP Core package."""
+    return registry_display("jp-document-codes", JP_MB_DR_CODE_VALUE, "ja") or ""
+
 
 # Canonical URI for HAI event cross-reference identifiers (PR3b-5,
 # 2026-06-29). Emitted on Specimen + mb-org-*/mb-sus-* Observation +
@@ -469,7 +474,7 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
             _jp_doc_coding = {
                 "system": JP_MB_DR_CODE_CS,
                 "code": JP_MB_DR_CODE_VALUE,
-                "display": JP_MB_DR_CODE_DISPLAY,
+                "display": jp_mb_dr_code_display(),
             }
             report_code = {
                 **culture_code,

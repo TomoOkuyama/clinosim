@@ -1,8 +1,10 @@
-"""JLAC10 analyte-code integrity (verified vs the official JSLM master, AD-57).
+"""JLAC10 analyte-code integrity (AD-57).
 
-Guards against fabricated / mismapped codes: every JP-mapped lab must resolve to a
-JLAC10 analyte code that exists in the code table, and key analytes must map to the
-exact codes confirmed against the JSLM JLAC10 master v137.
+Guards against fabricated / mismapped codes: key analytes must map to the exact codes confirmed against the
+JSLM JLAC10 master v137, and every JP-mapped analyte code is either listed in the JLAC10 CodeSystems of the
+fetched jpfhir-terminology package or named below as an analyte the package does not list (the package carries
+the JP-CLINS core and infection laboratory sets, not the whole master). The names are read from the package
+(issue 4927); clinosim holds no copy of them.
 """
 
 from pathlib import Path
@@ -10,11 +12,23 @@ from pathlib import Path
 import pytest
 
 import clinosim
-from clinosim.codes import lookup
+from clinosim.codes import code_exists, lookup
 from clinosim.datafiles import load_data_yaml
 
 _ROOT = Path(clinosim.__file__).parent
-_JLAC10 = load_data_yaml(_ROOT / "codes/data/jlac10.yaml")["codes"]
+pytestmark = pytest.mark.needs_fetched("jpfhir-terminology")
+
+# Analytes of the clinosim mappings that the JLAC10 CodeSystems of jpfhir-terminology 2.2606.0 do not list.
+_NOT_IN_PACKAGE = frozenset(
+    "2A010 2A020 2A040 2A160 2B100 2Z010 3B015 3D045 3E010 3G125 3H025 3H040 3H050 3H055 3H060 8A065 4A055 5C094 5C215"
+    " 6B010 6C010 3Z040 3L005 3M205 3L970 3L320".split()
+)
+
+
+def _missing(codes) -> dict:
+    return {k: c for k, c in codes.items() if not code_exists("jlac10", c, exact=True) and c not in _NOT_IN_PACKAGE}
+
+
 _JP_MAP = load_data_yaml(_ROOT / "locale/jp/code_mapping_lab.yaml")
 _JP_MICRO_SUS_MAP = load_data_yaml(_ROOT / "locale/jp/code_mapping_microbiology_susceptibility.yaml")
 
@@ -22,13 +36,13 @@ _JP_MICRO_SUS_MAP = load_data_yaml(_ROOT / "locale/jp/code_mapping_microbiology_
 @pytest.mark.unit
 class TestJLAC10Integrity:
     def test_every_mapped_code_exists(self):
-        missing = {name: code for name, code in _JP_MAP.items() if code not in _JLAC10}
-        assert not missing, f"JP lab codes absent from jlac10.yaml: {missing}"
+        assert not _missing(_JP_MAP), (
+            f"JP lab codes absent from the package and from the known list: {_missing(_JP_MAP)}"
+        )
 
-    def test_every_code_has_english(self):
-        """English-first principle: every code must carry an `en` field."""
-        no_en = [c for c, e in _JLAC10.items() if not e.get("en")]
-        assert not no_en, f"JLAC10 codes missing `en`: {no_en}"
+    def test_the_known_absent_list_is_current(self):
+        stale = sorted(c for c in _NOT_IN_PACKAGE if code_exists("jlac10", c, exact=True))
+        assert not stale, f"now listed by the package, remove from _NOT_IN_PACKAGE: {stale}"
 
     def test_no_microbiology_codes_used_for_chemistry(self):
         """Regression: blood gas must not reuse the 6A0xx microbiology range."""
@@ -80,11 +94,10 @@ class TestJLAC10Integrity:
         """Codes confirmed against the JSLM JLAC10 master v137."""
         assert _JP_MAP[analyte] == code
 
-    def test_display_resolves(self):
-        assert lookup("jlac10", "5C094", "en") == "Troponin I"
-        # ja entry uses the official JCCLS Japanese name with the English
-        # abbreviation parenthesised (data-quality review 2026-06-23).
-        assert lookup("jlac10", "4A055", "ja") == "甲状腺刺激ホルモン(TSH)"
+    def test_display_resolves_from_the_package(self):
+        assert lookup("jlac10", "3H010", "ja").endswith("(Na)")
+        assert lookup("jlac10", "3H010", "en") == "Na"
+        assert lookup("jlac10", "5C094", "ja") == ""  # not in the package: no text, the caller names the test
 
 
 _JP_MICRO_MAP = load_data_yaml(_ROOT / "locale/jp/code_mapping_microbiology.yaml")
@@ -93,8 +106,7 @@ _JP_MICRO_MAP = load_data_yaml(_ROOT / "locale/jp/code_mapping_microbiology.yaml
 @pytest.mark.unit
 class TestMicrobiologyJLAC10Integrity:
     def test_every_mapped_code_exists(self):
-        missing = {specimen: code for specimen, code in _JP_MICRO_MAP.items() if code not in _JLAC10}
-        assert not missing, f"JP microbiology codes absent from jlac10.yaml: {missing}"
+        assert not _missing(_JP_MICRO_MAP)
 
     def test_all_four_specimens_mapped(self):
         assert set(_JP_MICRO_MAP) == {"blood", "urine", "sputum", "wound"}
@@ -107,16 +119,15 @@ class TestMicrobiologyJLAC10Integrity:
         2026-07-04."""
         assert all(code == "6B010" for code in _JP_MICRO_MAP.values())
 
-    def test_display_resolves(self):
-        assert lookup("jlac10", "6B010", "en") == "Culture and identification (common bacteria)"
-        assert lookup("jlac10", "6B010", "ja") == "培養同定(一般細菌)"
+    def test_display_is_left_to_the_caller(self):
+        """The package lists no culture-identification analyte, so there is no text to read (issue 4927)."""
+        assert lookup("jlac10", "6B010", "ja") == ""
 
 
 @pytest.mark.unit
 class TestMicrobiologySusceptibilityJLAC10Integrity:
     def test_every_mapped_code_exists(self):
-        missing = {loinc: code for loinc, code in _JP_MICRO_SUS_MAP.items() if code not in _JLAC10}
-        assert not missing, f"JP susceptibility codes absent from jlac10.yaml: {missing}"
+        assert not _missing(_JP_MICRO_SUS_MAP)
 
     def test_all_ten_antibiotics_mapped(self):
         # Keys are the antibiotic_loinc values from microbiology.yaml's `antibiotics`
@@ -146,6 +157,5 @@ class TestMicrobiologySusceptibilityJLAC10Integrity:
         (微生物学的検査/薬剤感受性検査), 2026-07-04."""
         assert all(code == "6C010" for code in _JP_MICRO_SUS_MAP.values())
 
-    def test_display_resolves(self):
-        assert lookup("jlac10", "6C010", "en") == "Drug susceptibility test (common bacteria)"
-        assert lookup("jlac10", "6C010", "ja") == "薬剤感受性検査(一般細菌)"
+    def test_display_is_left_to_the_caller(self):
+        assert lookup("jlac10", "6C010", "ja") == ""  # not in the package (issue 4927)

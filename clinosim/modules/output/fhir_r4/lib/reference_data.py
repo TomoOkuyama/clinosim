@@ -7,6 +7,8 @@ other adapter symbols) and are re-exported by fhir_r4_adapter as a facade.
 
 from __future__ import annotations
 
+from functools import cache
+
 from clinosim.codes import display, get_system_uri
 from clinosim.codes.snomed import snomed_rows
 
@@ -20,10 +22,17 @@ _SEVERITY_SNOMED: dict[str, dict[str, str]] = {}  # filled below from codes/data
 # URI 出典:iris4h-ai/tx-server-build/.../CodeSystem-jp-conditionseverity-cs.json
 # (JP CS の display は `中度`、`中等度` ではないので注意)
 _JP_CONDITION_SEVERITY_CS = get_system_uri("jp-condition-severity")
-_SEVERITY_JP: dict[str, dict[str, str]] = {
-    sev: {"code": code, "display": display("jp-condition-severity", code, "ja") or ""}
-    for sev, code in (("mild", "MI"), ("moderate", "MO"), ("severe", "SE"))
-}
+
+
+@cache
+def severity_jp() -> dict[str, dict[str, str]]:
+    """The JP Core condition-severity coding by clinosim severity, with the display read from the fetched package."""
+    return {
+        sev: {"code": code, "display": display("jp-condition-severity", code, "ja") or ""}
+        for sev, code in (("mild", "MI"), ("moderate", "MO"), ("severe", "SE"))
+    }
+
+
 # NOTE: 過去に定義していた `_JP_OBSERVATION_REFERENCE_RANGE_SOURCE_URL`
 # (`.../StructureDefinition/JP_Observation_ReferenceRangeSource`)は削除。
 # 2026-07-17 fhir-jp-validator report で以下 2 点が判明したため:

@@ -51,6 +51,18 @@ files:
     ja:
       origin: clinosim
       note: "Japanese text is a modelling choice of this simulator (file header)."
+  clinosim-jp-eds-sections.yaml:
+    other:
+      origin: clinosim
+      note: "Section keys, codes and entry types only; no display text."
+  clinosim-jp-medication-usage-codes.yaml:
+    other:
+      origin: clinosim
+      note: "Dispatch from dosing frequency and meal timing to codes only; the displays are read from the fetched jpfhir-terminology package."
+  icd10-medis-disease-keyno.yaml:
+    other:
+      origin: clinosim
+      note: "ICD-10 to MEDIS disease number pairs only; the disease names are read from the fetched jpfhir-terminology package."
   cdc-hsloc.yaml:
     en:
       origin: authority
@@ -426,24 +438,6 @@ files:
       origin: authority
       source: jis-x-0401
       authority: "JIS X 0401 prefecture names and codes, as the file header records (not held as a snapshot)"
-  jlac10.yaml:
-    en:
-      origin: snapshot
-      source: jlac10
-      snapshots: ["jlac10_jslm_137.json"]
-      match: casefold
-      exceptions:
-        - origin: clinosim
-          why: "clinosim's English wording, which differs from the English name of the master."
-          codes: ["2B020", "3A010", "3B035", "3B090", "3D046", "3L970", "6C010"]
-    ja:
-      origin: snapshot
-      source: jlac10
-      snapshots: ["jlac10_jslm_137.json"]
-      exceptions:
-        - origin: clinosim
-          why: "The master name with the common abbreviation added in parentheses."
-          codes: ["3B015", "3B035", "3B045", "4A055", "5C070"]
   jp-care-level.yaml:
     en:
       origin: clinosim
@@ -451,167 +445,6 @@ files:
       origin: authority
       source: mhlw-care-level
       authority: "MHLW 介護保険 要支援・要介護 区分 names, as the file header records (not held as a snapshot)"
-  jp-clins-eds-section-codes.yaml:
-    other:
-      origin: authority
-      source: jp-clins
-      authority: >-
-        JP-CLINS eDischargeSummary section codes and titles, as the file header records (not checked
-        against the package)
-  jp-clins-lab-uncoded.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-clins
-      package: clinical-information-sharing
-      codesystem: "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_Uncoded_CS"
-  jp-condition-severity.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jpfhir-terminology
-      package: jpfhir-terminology
-      codesystem: "http://jpfhir.jp/fhir/core/CodeSystem/JP_ConditionSeverity_CS"
-  jp-document-codes.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-core
-      package: jpfhir.jp.core
-      codesystem: "http://jpfhir.jp/fhir/core/CodeSystem/JP_DocumentCodes_CS"
-  jp-jfagy-food-allergen.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
-    ja:
-      origin: snapshot
-      source: jpfhir-terminology
-      snapshots: ["jfagy_jpfhir_terminology.json"]
-  jp-jfagy-medication-allergen-gcm.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
-    ja:
-      origin: snapshot
-      source: jpfhir-terminology
-      snapshots: ["jfagy_jpfhir_terminology.json"]
-  jp-jfagy-medication-allergen.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
-    ja:
-      origin: snapshot
-      source: jpfhir-terminology
-      snapshots: ["jfagy_jpfhir_terminology.json"]
-  jp-jfagy-nonfood-nonmedication-allergen.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem carries Japanese displays only."
-    ja:
-      origin: snapshot
-      source: jpfhir-terminology
-      snapshots: ["jfagy_jpfhir_terminology.json"]
-  jp-medication-ingredient-strength-type.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jpfhir-terminology
-      package: jpfhir-terminology
-      codesystem: "http://jpfhir.jp/fhir/core/mhlw/CodeSystem/MedicationIngredientStrengthStrengthType"
-  jpfhir-discharge-disposition.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-clins
-      package: clinical-information-sharing
-      codesystem: "http://jpfhir.jp/fhir/Common/CodeSystem/discharge-disposition"
-  jpfhir-doc-section.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-clins
-      package: clinical-information-sharing
-      codesystem: "http://jpfhir.jp/fhir/clins/CodeSystem/document-section"
-  jpfhir-doc-typecodes.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-clins
-      package: clinical-information-sharing
-      codesystem: "http://jpfhir.jp/fhir/Common/CodeSystem/doc-typecodes"
-      exceptions:
-        - origin: authority
-          source: jp-echeckup
-          authority: "JP-eCheckup 1.7.0 CodeSystem doc-typecodes (eCheckupReport package)"
-          why: >-
-            The code is defined in the doc-typecodes CodeSystem of the JP-eCheckup package, not of
-            the JP-CLINS package.
-          codes: ["53576-5"]
-        - origin: clinosim
-          why: >-
-            The CodeSystem defines no code for a death certificate; clinosim reuses the LOINC code
-            and writes the title of the form named in Japanese medical practitioners law (file
-            header).
-          codes: ["64297-5"]
-  jpfhir-eCheckup-encounter-category.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "http://jpfhir.jp/fhir/eCheckup/CodeSystem/encounter-category"
-  jpfhir-eCheckup-observation.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "urn:oid:1.2.392.200119.6.1005"
-  jpfhir-eCheckup-program-service.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "urn:oid:1.2.392.200119.6.1002"
-  jpfhir-eCheckup-report-category.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "urn:oid:1.2.392.200119.6.1001"
-  jpfhir-eCheckup-section.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "http://jpfhir.jp/fhir/eCheckup/CodeSystem/section-code"
   k-codes.yaml:
     en:
       origin: clinosim
@@ -642,61 +475,10 @@ files:
       origin: snapshot
       source: loinc
       snapshots: ["loinc_2_83_tx.json"]
-  medication-nocoded.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-clins
-      package: clinical-information-sharing
-      codesystem: "http://jpfhir.jp/fhir/eCS/CodeSystem/MedicationCodeNocoded_CS"
-  medis-disease-keyno.yaml:
-    other:
-      origin: authority
-      source: medis-disease
-      authority: >-
-        MEDIS disease names taken from the jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-
-        diseasekanricodes, as the file header records
-  mhlw-checkup-smoking-late.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "urn:oid:1.2.392.200119.6.19120"
-  mhlw-checkup-smoking.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "urn:oid:1.2.392.200119.6.24060"
-  mhlw-checkup-yes-no.yaml:
-    en:
-      origin: clinosim
-      note: "English rendering written by clinosim; the CodeSystem displays are Japanese."
-    ja:
-      origin: package
-      source: jp-echeckup
-      package: eCheckupReport
-      codesystem: "urn:oid:1.2.392.200119.6.2003"
   mhlw-echeckup-section-codes.yaml:
     other:
-      origin: authority
-      source: jp-echeckup
-      authority: "JP-eCheckup section codes, as the file header records (not checked against the package)"
-  mhlw-medication-usage-code.yaml:
-    other:
-      origin: authority
-      source: jpfhir-terminology
-      authority: >-
-        MHLW MedicationUsage_ePrescription codes and usage text (jpfhir-terminology 2.2606.0), as
-        the file header records (not checked against the package)
+      origin: clinosim
+      note: "Checkup type and section key to code pairs only; no display text."
   omb-ethnicity.yaml:
     en:
       origin: authority

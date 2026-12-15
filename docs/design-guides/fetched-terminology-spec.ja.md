@@ -29,7 +29,7 @@
 
 ## 3. 事前確認
 
-国のコードを書き出すすべてのコマンドは冒頭で `enforce_fetched_content(country)` を実行する。対象は `simulate` (別名 `generate`)、`validate`、`test-disease`、`test-encounter`、`export-fhir`、`catalog-codes`、`enumerate`。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (`clinosim terminology fetch --country us|jp`。確認が必要なら `--accept-license SOURCE_ID` 付き。利用者が取り込むソースは `clinosim terminology import SOURCE_ID PATH`)、提供元のライセンスのページを示す。
+国のコードを書き出すすべてのコマンドは冒頭で `enforce_fetched_content(country)` を実行する。対象は `simulate` (別名 `generate`)、`narrate` (ナラティブはソースから読んだ display を印字する)、`validate`、`test-disease`、`test-encounter`、`export-fhir`、`catalog-codes`、`enumerate`。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (`clinosim terminology fetch --country us|jp`。確認が必要なら `--accept-license SOURCE_ID` 付き。利用者が取り込むソースは `clinosim terminology import SOURCE_ID PATH`)、提供元のライセンスのページを示す。
 
 メッセージの言語は `$CLINOSIM_LANG`、なければ国の言語、なければ英語。ライブラリから呼ぶ場合は `check_fetched_content(country)` が同じ文面で `FetchedContentMissingError` を送出する。
 
@@ -70,4 +70,6 @@
 
 ## 9. 既知の逸脱
 
-まだ取得必須のソースは無い。SNOMED CT、JAMI のパッケージ抜粋、JLAC10、MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。
+JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須 (Issue 4927)。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。SNOMED CT、MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。
+
+日本のデータを生成するテストで必要なソースが無い場合、開発機ではスキップし、`$CI` が設定されていれば失敗する (`tests/conftest.py`)。

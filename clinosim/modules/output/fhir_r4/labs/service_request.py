@@ -43,7 +43,7 @@ from clinosim.codes.snomed import snomed_for
 from clinosim.countries import country_code as _country_code
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
-from clinosim.locale.loader import load_code_mapping
+from clinosim.locale.loader import lab_display, load_code_mapping
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.imaging.display import imaging_exam_display
@@ -1111,9 +1111,11 @@ def standalone_lab_order_code(o: Any, lang: str, country: str) -> LabOrderCode:
         code_system_key = "loinc"
     else:
         code_system_key = system_key_for("lab", country_code)
-    loinc_display = registry_display(code_system_key, resolved_code, lang) or display_name
+    loinc_display = registry_display(code_system_key, resolved_code, lang) or lab_display(
+        display_name, lang, style="formal"
+    )
     if loinc_display == resolved_code:  # no translation found
-        loinc_display = display_name
+        loinc_display = lab_display(display_name, lang, style="formal")
     # Issue #2636: titled like the Observation the order produces (coded
     # display, or the analyte's name when uncoded), never the prose short form.
     from clinosim.modules.output.fhir_r4.labs.observations import lab_observation_coding

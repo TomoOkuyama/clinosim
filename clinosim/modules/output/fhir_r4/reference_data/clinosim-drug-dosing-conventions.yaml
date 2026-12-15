@@ -141,6 +141,6 @@ drugs:
 
   # ============== PRN (as-needed) drugs ==============
   サルブタモール:
-    prn_mhlw: {code: "1050220000000000", display: "喘息発作時　服用"}
+    prn_mhlw: {code: "1050220000000000"}
   アセトアミノフェン:
-    prn_mhlw: {code: "1050710000000000", display: "発熱時　服用"}
+    prn_mhlw: {code: "1050710000000000"}

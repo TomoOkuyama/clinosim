@@ -20,7 +20,7 @@ Lab values are not stored per patient in a file. Each patient has hidden physiol
 | Hemolysis and redraw | `clinosim/modules/observation/reference_data/hemolysis_redraw.yaml` | Pre-analytical redraw behavior |
 | Lab display names | `clinosim/locale/shared/lab_display.yaml` | English and Japanese names |
 | Qualitative result wording, abnormal flags | `clinosim/locale/shared/lab_result_terms.yaml`, `narrative_lab_flags.yaml` | Positive/negative terms and H/L flags in notes |
-| Codes | `clinosim/codes/data/loinc.yaml`, `jlac10.yaml`, `loinc-maps.yaml`, `ucum-aliases.yaml` | LOINC (international), JLAC10 (Japan), units. Each is checked against an authoritative snapshot in `clinosim/codes/authoritative/` |
+| Codes | `clinosim/codes/data/loinc.yaml`, `loinc-maps.yaml`, `ucum-aliases.yaml` | LOINC (international), JLAC10 (Japan), units. Each is checked against an authoritative snapshot in `clinosim/codes/authoritative/` |
 | Name-to-code per country | `clinosim/locale/us/code_mapping_lab.yaml`, `clinosim/locale/jp/code_mapping_lab.yaml` | Internal lab name to national code |
 | Monitoring labs for chronic drugs | `clinosim/modules/monitoring/reference_data/medication_monitoring.yaml` | Which labs are checked for which drug |
 | Medication effect on labs | `clinosim/modules/observation/reference_data/medication_effect_onset.yaml`, `medication_effect_washout.yaml`, `medication_effect_reversal.yaml` | Days for a drug to act on a lab, wash-out and reversal |
@@ -117,9 +117,9 @@ The words a note uses for abnormal values ("elevated", "markedly") and the sente
 | Clinical item | File | What it holds |
 |---|---|---|
 | ICD-10-CM (United States) | `clinosim/codes/data/icd-10-cm.yaml` | Billable codes |
-| ICD-10 (Japan, MHLW 2013) | `clinosim/codes/data/icd-10.yaml`, `medis-disease-keyno.yaml` | Codes and the MEDIS standard disease key |
+| ICD-10 (Japan, MHLW 2013) | `clinosim/codes/data/icd-10.yaml`, `icd10-medis-disease-keyno.yaml` | Codes and the MEDIS standard disease key |
 | SNOMED CT | `clinosim/codes/data/snomed-ct.yaml`, `snomed-maps.yaml` | |
-| Short names, severity | `clinosim/codes/data/condition-short-name.yaml`, `jp-condition-severity.yaml` | |
+| Short names, severity | `clinosim/codes/data/condition-short-name.yaml` | |
 | Internal id to national code | `clinosim/locale/us/code_mapping_diagnosis.yaml`, `clinosim/locale/jp/code_mapping_diagnosis.yaml` | |
 | Coding rules | `clinosim/simulator/reference_data/diagnosis_rules.yaml` | |
 | Sex restrictions | `clinosim/modules/diagnosis/reference_data/icd10_sex_restrictions.yaml` | |

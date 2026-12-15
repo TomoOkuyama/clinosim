@@ -58,7 +58,7 @@ builder が resource を返した直後に resource 単位で呼ばれる —
     (`_JP_CLINS_MEDICATION_USAGE_UNCODED_CS`、code
     `"0X0XXXXXXXXX0000"`、display は profile 固定の `"ダミー用法コード"`、
     用法は `timing.code.text`、Issue #3130)は
-    `_resolve_mhlw_usage_code(drug_text, freq, period, period_unit,
+    `_resolve_mhlw_usage_code_and_display(drug_text, freq, period, period_unit,
     route_text)` (Issue #817 / PR #836/#837/#838/#840/#841) が
     (drug, cadence, route) tuple を実
     `MedicationUsage_ePrescription` code に mapping できない場合の
@@ -77,7 +77,7 @@ builder が resource を返した直後に resource 単位で呼ばれる —
     `_FREQ_CONTEXT_TO_MHLW_CODE` から、(5) **cadence 欠落時の薬剤別
     想定 freq** を `_DRUG_IMPLIED_FREQ_{QD,BID,TID}` set から適用。
     これら dispatch 表は
-    `clinosim/codes/data/mhlw-medication-usage-code.yaml` と
+    `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` と
     `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml` から
     load される yaml 由来 module 定数。
     JP p=10000 s500 sample で実 code coverage ~85.9% (**100%

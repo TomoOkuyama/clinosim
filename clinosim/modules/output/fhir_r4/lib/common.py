@@ -27,8 +27,8 @@ from clinosim.country_profile import country_profile
 from clinosim.locale.loader import load_addresses, load_code_mapping, load_reference_ranges
 from clinosim.modules.output.fhir_r4.lib.reference_data import (
     _JP_CONDITION_SEVERITY_CS,
-    _SEVERITY_JP,
     _SEVERITY_SNOMED,
+    severity_jp,
 )
 
 __all__ = [
@@ -320,7 +320,7 @@ def severity_coding(severity: str, country: str) -> dict[str, Any]:
         # JP: JP CS primary + SNOMED secondary(SNOMED は英語 display のまま
         # 保持 = 標準の英語 display と一致)。fallback は moderate(既存挙動と
         # 同一)。JP CS の display は spec 準拠(`中度`、`中等度` ではない)。
-        _jp_map = _SEVERITY_JP.get(sev) or _SEVERITY_JP.get("moderate") or {}
+        _jp_map = severity_jp().get(sev) or severity_jp().get("moderate") or {}
         jp_coding = {
             "system": _JP_CONDITION_SEVERITY_CS,
             **_jp_map,

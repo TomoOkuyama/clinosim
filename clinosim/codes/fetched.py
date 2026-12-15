@@ -19,6 +19,7 @@ import json
 import os
 import sys
 import time
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -37,6 +38,7 @@ __all__ = [
     "Missing",
     "acknowledgement",
     "check_fetched_content",
+    "codesystem_entries",
     "content_dir",
     "display",
     "enforce_fetched_content",
@@ -296,3 +298,65 @@ def display(
     if entry is None or isinstance(entry, str):
         return entry
     return entry.get(normalize_lang(lang)) or entry.get("en")
+
+
+_JLAC10_CODE_LENGTH = 17
+
+
+def _is_ascii(text: str) -> bool:
+    return text.isascii()
+
+
+def _concepts(nodes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for node in nodes:
+        if node.get("code"):
+            out.append(node)
+        out.extend(_concepts(node.get("concept") or []))
+    return out
+
+
+def _entry(concept: dict[str, Any]) -> dict[str, str]:
+    """``{ja, en}`` of one FHIR CodeSystem concept: a ``designation`` in the language when it has one, else the
+    ``display`` for Japanese, and the ``display`` for English only when it is plain ASCII. A language with no text is
+    left out (the caller then falls back to English, never to another language)."""
+    designation = {str(d.get("language", "")).split("-")[0]: str(d["value"]) for d in concept.get("designation") or []}
+    shown = str(concept.get("display") or "")
+    fallback = {"ja": shown, "en": shown if _is_ascii(shown) else ""}
+    entry: dict[str, str] = {}
+    for lang, plain in fallback.items():
+        text = designation.get(lang) or plain
+        if text:
+            entry[lang] = text
+    return entry
+
+
+def codesystem_entries(
+    source_id: str,
+    relpath: str,
+    package_id: str | None = None,
+    *,
+    kind: str = "codesystem",
+    cache: str | os.PathLike[str] | None = None,
+) -> dict[str, dict[str, str]]:
+    """``{code: {"ja": text, "en": text}}`` of a FHIR CodeSystem file of a fetched package.
+
+    ``kind="analyte5"`` reads a JLAC10 CodeSystem as its 5-character analyte codes: the analyte's text is the one most
+    of the package's concepts that start with it carry (the first in code order on a tie). Raises
+    :class:`FetchedContentMissingError` when the package is not installed. This is how ``clinosim.codes.loader``
+    serves the code systems listed in ``fetched_systems.yaml``.
+    """
+    resource = load_table(source_id, relpath, package_id, cache=cache)
+    concepts = _concepts(resource.get("concept") or [])
+    if kind == "analyte5":
+        groups: dict[str, list[dict[str, str]]] = {}
+        for concept in sorted(concepts, key=lambda c: str(c["code"])):
+            code = str(concept["code"])
+            if len(code) == _JLAC10_CODE_LENGTH:
+                groups.setdefault(code[:5], []).append(_entry(concept))
+        counted = {
+            analyte: Counter(tuple(sorted(e.items())) for e in entries).most_common(1)[0][0]
+            for analyte, entries in groups.items()
+        }
+        return {analyte: dict(items) for analyte, items in counted.items()}
+    return {str(c["code"]): _entry(c) for c in concepts}

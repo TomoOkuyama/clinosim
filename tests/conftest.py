@@ -245,3 +245,24 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
                 pytest.skip(
                     f"needs the fetched source {source_id!r}: run `clinosim terminology fetch --country <cc>` first"
                 )
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]):  # type: ignore[no-untyped-def]
+    """A test that generates Japanese data and meets a fetch-required source that is not installed is skipped
+    on a developer machine, with the fetch command; in CI (``$CI`` set) it fails, because every CI job fetches
+    the sources of the countries it generates (fetched-terminology spec, sections 6 and 7)."""
+    import os
+
+    from clinosim.codes.fetched import FetchedContentMissingError
+
+    outcome = yield
+    report = outcome.get_result()
+    if (
+        call.excinfo is not None
+        and call.excinfo.errisinstance(FetchedContentMissingError)
+        and not os.environ.get("CI")
+        and report.failed
+    ):
+        report.outcome = "skipped"
+        report.longrepr = (str(item.path), item.location[1] or 0, f"needs fetched content: {call.excinfo.value}"[:300])

@@ -104,7 +104,7 @@ def test_mar_nocoded_display_pinned_to_authoritative_value() -> None:
     from clinosim.modules.output.fhir_r4.medications.medications import (
         _JP_MEDICATION_CODE_NOCODED_CODE,
         _JP_MEDICATION_CODE_NOCODED_CS,
-        _JP_MEDICATION_CODE_NOCODED_DISPLAY,
+        _jp_medication_code_nocoded_display,
     )
 
     # JP + unknown drug (code_mapping にヒットしない) → nocoded fallback
@@ -127,7 +127,7 @@ def test_mar_nocoded_display_pinned_to_authoritative_value() -> None:
     coding = resource["medicationCodeableConcept"]["coding"][0]
     assert coding["system"] == _JP_MEDICATION_CODE_NOCODED_CS
     assert coding["code"] == _JP_MEDICATION_CODE_NOCODED_CODE == "NOCODED"
-    assert coding["display"] == _JP_MEDICATION_CODE_NOCODED_DISPLAY == "標準コードなし"
+    assert coding["display"] == _jp_medication_code_nocoded_display() == "標準コードなし"
     # 薬剤名は text field で保持
     assert resource["medicationCodeableConcept"]["text"]
     assert (

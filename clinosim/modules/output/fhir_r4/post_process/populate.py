@@ -205,12 +205,12 @@ def _drug_implied_freq_set(freq_label: str) -> set[str]:
     return {name for name, row in _drug_dosing_conventions().items() if row.get("freq_implied") == freq_label}
 
 
-def _drug_prn_mhlw_code() -> dict[str, tuple[str, str]]:
-    out: dict[str, tuple[str, str]] = {}
+def _drug_prn_mhlw_code() -> dict[str, str]:
+    out: dict[str, str] = {}
     for name, row in _drug_dosing_conventions().items():
         prn = row.get("prn_mhlw") if isinstance(row, dict) else None
-        if isinstance(prn, dict) and "code" in prn and "display" in prn:
-            out[name] = (str(prn["code"]), str(prn["display"]))
+        if isinstance(prn, dict) and "code" in prn:
+            out[name] = str(prn["code"])
     return out
 
 
@@ -223,7 +223,7 @@ _DRUG_TID_MEAL_CONTEXT: dict[str, str] = _drug_meal_context_by_freq("tid")
 _DRUG_IMPLIED_FREQ_QD: set[str] = _drug_implied_freq_set("qd")
 _DRUG_IMPLIED_FREQ_BID: set[str] = _drug_implied_freq_set("bid")
 _DRUG_IMPLIED_FREQ_TID: set[str] = _drug_implied_freq_set("tid")
-_DRUG_PRN_MHLW_CODE: dict[str, tuple[str, str]] = _drug_prn_mhlw_code()
+_DRUG_PRN_MHLW_CODE: dict[str, str] = _drug_prn_mhlw_code()
 
 
 # MHLW eCS non-oral route markers live in
@@ -238,7 +238,7 @@ def _non_oral_route_markers() -> frozenset[str]:
 
 
 # MHLW MedicationUsage_ePrescription CS dispatch tables. Authority yaml:
-# `clinosim/codes/data/mhlw-medication-usage-code.yaml` (hardcoded-
+# `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` (hardcoded-
 # review Phase A5). Three independent dispatch families kept as
 # module-level aliases so every call site stays unchanged.
 
@@ -247,7 +247,7 @@ def _non_oral_route_markers() -> frozenset[str]:
 def _mhlw_medication_usage_code_raw() -> dict[str, Any]:
     """Load the MHLW medication-usage CS dispatch yaml."""
 
-    return data_table("mhlw-medication-usage-code")
+    return data_table("clinosim-jp-medication-usage-codes")
 
 
 def _default_meal_context_by_freq_from_yaml() -> dict[int, str]:
@@ -255,29 +255,38 @@ def _default_meal_context_by_freq_from_yaml() -> dict[int, str]:
     return {int(k): str(v) for k, v in raw.items()}
 
 
-def _freq_context_to_mhlw_code_from_yaml() -> dict[tuple[int, str], tuple[str, str]]:
+def _freq_context_to_mhlw_code_from_yaml() -> dict[tuple[int, str], str]:
     raw = _mhlw_medication_usage_code_raw().get("freq_context_to_code", {}) or {}
-    out: dict[tuple[int, str], tuple[str, str]] = {}
-    for key, row in raw.items():
-        if not isinstance(row, dict):
-            continue
+    out: dict[tuple[int, str], str] = {}
+    for key, code in raw.items():
         freq_str, _, meal = str(key).partition("|")
-        out[(int(freq_str), meal)] = (str(row.get("code") or ""), str(row.get("display") or ""))
+        out[(int(freq_str), meal)] = str(code)
     return out
 
 
-def _hourly_cadence_mhlw_code_from_yaml() -> dict[int, tuple[str, str]]:
+def _hourly_cadence_mhlw_code_from_yaml() -> dict[int, str]:
     raw = _mhlw_medication_usage_code_raw().get("hourly_cadence_by_freq", {}) or {}
-    out: dict[int, tuple[str, str]] = {}
-    for k, row in raw.items():
-        if isinstance(row, dict):
-            out[int(k)] = (str(row.get("code") or ""), str(row.get("display") or ""))
-    return out
+    return {int(k): str(code) for k, code in raw.items()}
 
 
 _DEFAULT_MEAL_CONTEXT_BY_FREQ: dict[int, str] = _default_meal_context_by_freq_from_yaml()
-_FREQ_CONTEXT_TO_MHLW_CODE: dict[tuple[int, str], tuple[str, str]] = _freq_context_to_mhlw_code_from_yaml()
-_HOURLY_CADENCE_MHLW_CODE: dict[int, tuple[str, str]] = _hourly_cadence_mhlw_code_from_yaml()
+_FREQ_CONTEXT_TO_MHLW_CODE: dict[tuple[int, str], str] = _freq_context_to_mhlw_code_from_yaml()
+_HOURLY_CADENCE_MHLW_CODE: dict[int, str] = _hourly_cadence_mhlw_code_from_yaml()
+
+
+def _resolve_mhlw_usage_code_and_display(
+    drug_text: str,
+    freq: int | None,
+    period: int | None,
+    period_unit: str,
+    route_text: str = "",
+    as_needed: bool = False,
+) -> tuple[str, str] | None:
+    """Return (MHLW code, display) or None; the display is read from the fetched jpfhir-terminology package."""
+    code = _resolve_mhlw_usage_code(drug_text, freq, period, period_unit, route_text, as_needed)
+    if code is None:
+        return None
+    return code, registry_display("jp-medication-usage-eprescription", code, "ja") or ""
 
 
 def _resolve_mhlw_usage_code(
@@ -287,8 +296,8 @@ def _resolve_mhlw_usage_code(
     period_unit: str,
     route_text: str = "",
     as_needed: bool = False,
-) -> tuple[str, str] | None:
-    """Return (MHLW code, display) or None when the (drug, cadence) tuple
+) -> str | None:
+    """Return the MHLW code or None when the (drug, cadence) tuple
     does not map to a coded entry.
 
     Resolution order:
@@ -405,9 +414,12 @@ _JP_MHLW_MEDICATION_INGREDIENT_STRENGTH_TYPE_CS = get_system_uri("jp-medication-
 _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_CODE = "1"
 
 
-_JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_DISPLAY = (
-    registry_display("jp-medication-ingredient-strength-type", _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_CODE, "ja") or ""
-)
+def _jp_mhlw_strength_type_pharmaceutical_display() -> str:
+    """The Japanese display of the pharmaceutical-quantity strength type, read from the fetched package."""
+    return (
+        registry_display("jp-medication-ingredient-strength-type", _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_CODE, "ja")
+        or ""
+    )
 
 
 # UCUM daily unit — used to rewrite
@@ -451,7 +463,7 @@ _MEDIS_UNCODED_DISEASE_DISPLAY = t("fhir_emit_text.medis_uncoded", "ja")
 
 
 # Issue #1277: the verified ICD-10 → MEDIS 病名管理番号 seed crosswalk
-# (`codes/data/medis-disease-keyno.yaml`) is read through
+# (`codes/data/icd10-medis-disease-keyno.yaml`) is read through
 # `clinosim.codes.icd10.medis_disease_keyno` (Issue #2257); un-mapped codes get
 # the `99999999` placeholder (spec-compliant JP-CLINS behaviour).
 
@@ -650,7 +662,7 @@ def _populate_jp_medication_dosage_ecs_fields(resource: dict) -> None:
                 _repeat = timing.get("repeat") or {}
                 _drug_text = str((resource.get("medicationCodeableConcept") or {}).get("text") or "").strip()
                 _route_text = str((dosage.get("route") or {}).get("text") or "").strip()
-                _mhlw = _resolve_mhlw_usage_code(
+                _mhlw = _resolve_mhlw_usage_code_and_display(
                     _drug_text,
                     _repeat.get("frequency") if isinstance(_repeat, dict) else None,
                     _repeat.get("period") if isinstance(_repeat, dict) else None,
@@ -735,7 +747,7 @@ def _populate_jp_medication_dosage_ecs_fields(resource: dict) -> None:
                         {
                             "system": _JP_MHLW_MEDICATION_INGREDIENT_STRENGTH_TYPE_CS,
                             "code": _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_CODE,
-                            "display": _JP_MHLW_STRENGTH_TYPE_PHARMACEUTICAL_DISPLAY,
+                            "display": _jp_mhlw_strength_type_pharmaceutical_display(),
                         }
                     ]
                 }
@@ -983,7 +995,7 @@ def _populate_condition_ai_mr_ecs_fields(resource: dict, country: str) -> None:
     # Condition must carry a MEDIS 病名管理番号 coding.
     #
     # Issue #1277 (2026-09-12): the seed ICD-10 → MEDIS 病名管理番号
-    # crosswalk in `codes/data/medis-disease-keyno.yaml` provides
+    # crosswalk in `codes/data/icd10-medis-disease-keyno.yaml` provides
     # verified entries for the small subset of ICD-10 codes cross-
     # referenced against the fhir-jp-validator jpfhir-terminology
     # 2.2606.0 fragment of the MEDIS 5.18 master. For ICD-10 codes
