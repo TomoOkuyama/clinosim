@@ -3,9 +3,12 @@
 # Runs `clinosim terminology fetch` (spec docs/design-guides/terminology-sources-spec.md
 # section 4a); every URL, version and SHA256 comes from clinosim/codes/sources.yaml and
 # nowhere in a workflow. The default cache directory (the user cache) is cached across
-# runs keyed on the hash of the manifest, so a pin change fetches again and an unchanged
-# manifest does not download. fetch verifies what it restored, so a stale or damaged
-# cache entry is replaced, not trusted.
+# runs keyed on the hash of the manifest, so an unchanged manifest does not download.
+# When the manifest changes, the newest earlier entry of the same job is restored as a
+# starting point (restore-keys), so only the packages whose pin changed are downloaded and
+# an outage of one package host does not fail jobs whose packages did not change. fetch
+# verifies what it restored against the pinned SHA256, so a stale or damaged entry is
+# replaced, not trusted.
 #
 # A fetch-required source whose owner requires a licence needs `accept-license` (its source id): the
 # acknowledgement lands in the same cache directory, so it is restored with the packages
@@ -35,6 +38,8 @@ runs:
       with:
         path: ~/.cache/clinosim/terminology
         key: terminology-${{ runner.os }}-${{ inputs.cache-name }}-${{ hashFiles('clinosim/codes/sources.yaml') }}
+        restore-keys: |
+          terminology-${{ runner.os }}-${{ inputs.cache-name }}-
     - name: clinosim terminology fetch
       shell: bash
       env:
