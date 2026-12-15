@@ -18,6 +18,7 @@ Each spec states rules, the canonical code that implements them and the guard te
 | Read before you… | Spec |
 |---|---|
 | add or change a code, a display text, a code mapping, a name-resolution function, localization or a fallback | [`code-mapping-and-localization-spec.md`](code-mapping-and-localization-spec.md) |
+| move content to, or read content from, the "user fetches it first" mechanism (stop-with-guidance, licence acknowledgement, resolver) | [`fetched-terminology-spec.md`](fetched-terminology-spec.md) |
 | add, update, fetch or pin an external terminology edition or package (JP Core, JP-CLINS, MEDIS, ICD, LOINC, ...) | [`terminology-sources-spec.md`](terminology-sources-spec.md) |
 | draw a random number, derive a seed or read a clock | [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md) |
 | add or read a reference-data YAML, an age-banded table or a constant | [`configuration-and-reference-data-spec.md`](configuration-and-reference-data-spec.md) |

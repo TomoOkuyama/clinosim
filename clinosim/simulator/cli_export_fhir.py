@@ -9,11 +9,14 @@ import argparse
 import os
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
+
 
 def _run_export_fhir(args: Any) -> None:
     """Stage 3 handler: convert an existing CIF (+narrative) into FHIR NDJSON."""
     from clinosim.modules.output.adapter import OutputContext, get_adapter
 
+    enforce_fetched_content(args.country)
     cif_dir = args.cif_dir
     if not os.path.isdir(os.path.join(cif_dir, "structural", "patients")):
         print(f"❌ CIF directory not valid: {cif_dir} (missing structural/patients/)")

@@ -1,0 +1,56 @@
+# What it is: The wording of the messages that tell a user which downloaded terminology is missing, how to
+#   fetch it, and where the owner's licence is obtained, in English and Japanese.
+# Affects: Only the text printed by `clinosim simulate` and the other commands that write codes (when a required
+#   source is not installed) and by `clinosim terminology fetch` (when a licence acknowledgement is needed). No
+#   generated record changes.
+# Read by: clinosim/codes/fetched.py
+# How to edit: Text edit only. Every key needs an English text; a Japanese text is optional and the English one
+#   is shown when it is missing. Keep the placeholders in braces ({source}, {command}, ...) exactly as written;
+#   a test checks that each language uses the same placeholders.
+# Units: n/a (no numeric values).
+# Source: wording written by this project; no external text.
+# Terms: Fetch-required source = content clinosim does not ship because its owner's terms do not allow free
+#   redistribution; the user downloads it first. Acknowledgement = the user's recorded statement that they hold
+#   the owner's licence. Cache = the local folder the downloads are kept in. More: docs/reference/glossary.md.
+metadata:
+  kind: phrase-catalog
+  name: fetched-messages
+  schema_version: 1
+  source: "wording written by this project"
+messages:
+  missing_header:
+    en: "ERROR: generation for country {country} needs content that is not installed (clinosim does not ship it):"
+    ja: "エラー: 国 {country} の生成に必要な内容が入っていません (clinosim は同梱していません):"
+  missing_not_installed:
+    en: "  - {source} ({name}): not installed in {cache}"
+    ja: "  - {source} ({name}): {cache} に入っていません"
+  missing_not_acknowledged:
+    en: "  - {source} ({name}): downloaded, but no licence acknowledgement is recorded in {cache}"
+    ja: "  - {source} ({name}): 取得済みですが、{cache} にライセンス確認の記録がありません"
+  missing_fetch_command:
+    en: "      fetch it with: {command}"
+    ja: "      取得コマンド: {command}"
+  missing_licence:
+    en: "      the owner's licence or permission page: {url}"
+    ja: "      提供元のライセンス・利用許諾のページ: {url}"
+  missing_footer:
+    en: "Nothing was generated and no bundled text was used instead. Run the commands above, then run this command again."
+    ja: "何も生成していません。同梱の代用テキストも使っていません。上のコマンドを実行してから、もう一度このコマンドを実行してください。"
+  ack_required:
+    en: "{source} ({name}) is licensed by its owner. Fetching it needs your confirmation that you hold that licence (see {url})."
+    ja: "{source} ({name}) は提供元のライセンスが必要です。取得には、そのライセンスをお持ちであることの確認が必要です ({url} を参照)。"
+  ack_how:
+    en: "Re-run with --accept-license {source} to confirm, or run the command in a terminal to be asked."
+    ja: "確認する場合は --accept-license {source} を付けて再実行してください。端末で実行すると確認を求められます。"
+  ack_prompt:
+    en: "Do you hold the owner's licence for {source} and accept its terms? [y/N] "
+    ja: "{source} の提供元ライセンスをお持ちで、その条件に同意しますか? [y/N] "
+  ack_recorded:
+    en: "recorded your licence acknowledgement for {source} in {path}"
+    ja: "{source} のライセンス確認を {path} に記録しました"
+  ack_unknown_source:
+    en: "--accept-license {source}: not a source that needs an acknowledgement; see `clinosim terminology status`"
+    ja: "--accept-license {source}: 確認が必要なソースではありません。`clinosim terminology status` を参照してください"
+  absent_content:
+    en: "The content of {source} is not installed in {cache}. Run: {command}"
+    ja: "{source} の内容が {cache} にありません。次を実行してください: {command}"

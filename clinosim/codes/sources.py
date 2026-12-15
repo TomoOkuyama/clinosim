@@ -55,6 +55,11 @@ Handling = Literal[
     "reference-only",  # only a URL / identifier is used; nothing is copied
 ]
 
+Distribution = Literal[
+    "bundled",  # a copy (or an extract) ships with clinosim; the owner's terms allow it
+    "fetch-required",  # never shipped: the user fetches it before generation (spec fetched-terminology-spec)
+]
+
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -208,6 +213,16 @@ class Source(_Model):
     owner: str
     countries: list[str]  # ISO 3166-1 alpha-2 in lower case, or "*" for every country
     handling: Handling
+    # Whether the content ships with clinosim or the user fetches it before generating
+    # (docs/design-guides/fetched-terminology-spec.md). ``required_for`` lists the countries (lower-case
+    # ISO 3166-1 alpha-2, or "*") whose generation needs a fetch-required source; ``licence_url`` is the
+    # owner's licence or permission page shown when the source is missing;
+    # ``licence_acknowledgement_required`` makes ``terminology fetch`` record that the user holds the
+    # owner's licence before it downloads anything.
+    distribution: Distribution = "bundled"
+    required_for: list[str] = Field(default_factory=list)
+    licence_url: str | None = None
+    licence_acknowledgement_required: bool = False
     edition: str | None = None
     registry: list[Feed] = Field(default_factory=list)
     snapshots: list[Feed] = Field(default_factory=list)
@@ -241,6 +256,18 @@ class Source(_Model):
                 feed.version = self.edition
         if self.handling == "fetched-package" and not self.packages:
             raise ValueError(f"{self.id}: a fetched-package source lists its packages")
+        self.required_for = [c.lower() for c in self.required_for]
+        if self.distribution == "fetch-required":
+            if self.handling not in ("fetched-package", "user-imported"):
+                raise ValueError(f"{self.id}: a fetch-required source is fetched-package or user-imported")
+            if not self.required_for:
+                raise ValueError(f"{self.id}: a fetch-required source lists the countries in required_for")
+            if not self.licence_url:
+                raise ValueError(f"{self.id}: a fetch-required source gives the owner's licence_url")
+            if self.registry or self.snapshots:
+                raise ValueError(f"{self.id}: a fetch-required source feeds no bundled registry file or snapshot")
+        elif self.required_for or self.licence_acknowledgement_required:
+            raise ValueError(f"{self.id}: required_for and licence_acknowledgement_required need fetch-required")
         if self.refresh_args and not self.refresh_script:
             raise ValueError(f"{self.id}: refresh_args needs a refresh_script")
         return self

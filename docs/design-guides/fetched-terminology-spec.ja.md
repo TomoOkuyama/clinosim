@@ -1,0 +1,73 @@
+# 取得型用語 — 仕様
+
+状態: **規範**。提供元の条件が自由な再配布を認めていない内容を追加・移動・読み取る変更は、すべてこの文書に従う。従えない変更は、同じ PR で理由を添えてこの文書を改訂する。
+
+英語版: [`fetched-terminology-spec.md`](fetched-terminology-spec.md)
+
+版・パッケージの固定・チェックサム・ライセンスの事実は、マニフェスト `clinosim/codes/sources.yaml` に置き、[`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) が管理する。この文書は各ソースに 1 つの判断を足す。同梱するか、利用者が生成の前に取得するか。形式は [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md) と同じ (規則・正準関数・ガードテスト)。
+
+## 1. 原則
+
+1. **同梱しないなら同梱しない。** `fetch-required` のソースは、リポジトリ・パッケージ・リリース資産のどこにもコピーを持たない。登録ファイルとスナップショットは隠すのではなく削除する。
+2. **劣化させず、止める。** 要求された国の取得必須ソースが無いときは、案内を出して止まる。同梱や組み込みのテキストへ黙って切り替えない。
+3. **リゾルバは 1 つ。** 取得必須ソースの内容はエミッタが `clinosim/codes/fetched.py` (第 4 節) だけを通して読む。そのソース用の同梱ファイルを開かない。
+4. **ライセンスは利用者が持つ。** 提供元がライセンスを求める場合、取得時に利用者の確認を先に記録する。clinosim はライセンスを付与も検証もしない。
+5. **メッセージは 2 言語。** 利用者に見せる文言は `clinosim/codes/fetched_messages.yaml` に英語と日本語を持つ。英語がフォールバック。
+
+## 2. マニフェストの項目
+
+`clinosim/codes/sources.yaml` の各エントリに次を置ける。
+
+| 項目 | 意味 |
+|---|---|
+| `distribution` | `bundled` (既定) または `fetch-required` |
+| `required_for` | そのソースを生成に必要とする国 (小文字の ISO 3166-1 alpha-2、または `"*"`)。`fetch-required` のみ |
+| `licence_url` | 提供元のライセンス・利用許諾のページ。案内に表示する。`fetch-required` では必須 |
+| `licence_acknowledgement_required` | `true` なら `terminology fetch` がダウンロード前に利用者の確認を記録する。`fetch-required` のみ |
+
+`fetch-required` のソースは `handling` が `fetched-package` (URL とチェックサムを固定したパッケージ) または `user-imported` (`clinosim terminology import`) で、`required_for` と `licence_url` を持ち、登録ファイルもスナップショットも供給しない。これ以外の組み合わせはローダが拒否する。したがって、ソースを取得必須にするのは、マニフェスト 1 か所の編集と、読み手をリゾルバに切り替えること (第 4 節) だけで済む。
+
+## 3. 事前確認
+
+国のコードを書き出すすべてのコマンドは冒頭で `enforce_fetched_content(country)` を実行する。対象は `simulate` (別名 `generate`)、`validate`、`test-disease`、`test-encounter`、`export-fhir`、`catalog-codes`、`enumerate`。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (`clinosim terminology fetch --country us|jp`。確認が必要なら `--accept-license SOURCE_ID` 付き。利用者が取り込むソースは `clinosim terminology import SOURCE_ID PATH`)、提供元のライセンスのページを示す。
+
+メッセージの言語は `$CLINOSIM_LANG`、なければ国の言語、なければ英語。ライブラリから呼ぶ場合は `check_fetched_content(country)` が同じ文面で `FetchedContentMissingError` を送出する。
+
+## 4. リゾルバ
+
+| 関数 | 返すもの |
+|---|---|
+| `required_sources(country)` | 国が必要とする取得必須ソース |
+| `missing_sources(country)` | そのうち未取得または未確認のもの |
+| `content_dir(source_id, package_id=None)` | 取得した内容のディレクトリ。無ければ `FetchedContentMissingError` |
+| `load_table(source_id, relpath)` | 内容の JSON または YAML ファイルを解析したもの |
+| `display(source_id, relpath, code, lang)` | `コード -> 文字列` または `コード -> {言語: 文字列}` の表からの表示。その言語が無ければ英語、コードが無ければ `None` |
+
+内容は用語キャッシュ (`$CLINOSIM_TERMINOLOGY_DIR`、なければプラットフォームのユーザーキャッシュ) から、取得済みパッケージと同じ場所規則 (用語ソース仕様の第 4 節) で読む。無ければ例外で、既定のテキストは無い。
+
+## 5. 確認 (acknowledgement)
+
+`clinosim terminology fetch` は、`licence_acknowledgement_required` のソースで確認の記録が無いものを、何かをダウンロードする前に拒否する。例外は次のいずれか: `--accept-license SOURCE_ID` (複数指定可)、`$CLINOSIM_ACCEPT_LICENSE` (カンマ区切りの id。スクリプト用)、標準入力が端末のときのプロンプトでの yes。記録は用語キャッシュの `acknowledgements.json` に、ソースごとに時刻・方法 (`flag`、`env`、`interactive`)・版・ライセンスのページとして書く。ダウンロード済みでも記録が無いソースは、事前確認が未取得と報告する。`clinosim terminology status` で状態を確認できる。
+
+## 6. CI
+
+ジョブは `.github/actions/fetch-terminology` で取得する。このアクションは用語ディレクトリ (確認ファイルを含む) をマニフェストのハッシュをキーにキャッシュする。確認が必要な取得必須ソースは、アクションの `accept-license` に渡す。ある国で生成するジョブは、先にその国の必須ソースを取得する。
+
+## 7. 取得内容を必要とするテスト
+
+`@pytest.mark.needs_fetched("<source id>")` を付けたテストは、そのソースが入っていないとき、理由と取得コマンドを添えてスキップされる (`tests/conftest.py`)。
+
+## 8. ガードテスト
+
+`tests/unit/codes/test_fetched_content_4925.py`:
+
+- 第 2 節のマニフェスト規則 (登録ファイル・スナップショットを持つ、国が無い、ライセンスのページが無い取得必須ソースは拒否);
+- 取得必須ソースが同梱の登録ファイルやスナップショットを供給せず、その名前のファイルが `clinosim/codes/data`・`clinosim/codes/authoritative` に無いこと;
+- すべてのメッセージが英語と日本語を同じプレースホルダで持ち、未知の言語は英語になること;
+- 模擬ソースによるエンドツーエンド: `simulate` がメッセージと終了ステータス 2 で止まり、`terminology fetch` の後に動き、そのソースが不要な国では影響を受けないこと;
+- 確認が拒否され、記録され (フラグ・環境変数・端末)、記録が無ければ再び要求されること;
+- リゾルバがキャッシュを読み、無ければ例外を出すこと。
+
+## 9. 既知の逸脱
+
+まだ取得必須のソースは無い。SNOMED CT、JAMI のパッケージ抜粋、JLAC10、MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。

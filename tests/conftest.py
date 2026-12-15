@@ -231,3 +231,17 @@ def record_factory():
     from tests.factories import build_record
 
     return build_record
+
+
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    """Skip a test marked ``needs_fetched("<source id>")`` with a clear reason when that fetch-required
+    source is not in the terminology cache (fetched-terminology spec, section 7)."""
+    from clinosim.codes import fetched
+    from clinosim.codes.sources import source as manifest_source
+
+    for marker in item.iter_markers("needs_fetched"):
+        for source_id in marker.args:
+            if not fetched.is_installed(manifest_source(source_id)):
+                pytest.skip(
+                    f"needs the fetched source {source_id!r}: run `clinosim terminology fetch --country <cc>` first"
+                )

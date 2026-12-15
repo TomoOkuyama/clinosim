@@ -1,0 +1,298 @@
+"""The one place that decides whether a fetch-required source is installed, tells the user what is missing,
+records the licence acknowledgement, and gives emitters the text of such a source from the local cache.
+
+A source whose owner's terms do not allow free redistribution is marked ``distribution: fetch-required`` in
+``clinosim/codes/sources.yaml`` and is never shipped. The user fetches it before generating
+(``clinosim terminology fetch --country us|jp``). Before a command writes codes for a country,
+:func:`check_fetched_content` lists every fetch-required source of that country that is missing and
+:func:`enforce_fetched_content` stops the command with guidance; there is no fallback to bundled text.
+Emitters read such a source only through :func:`content_dir`, :func:`load_table` and :func:`display`.
+
+The rules are in ``docs/design-guides/fetched-terminology-spec.md``. Imports ``clinosim.codes.sources``,
+``terminology_cache``, ``clinosim.countries`` and ``clinosim.datafiles`` only.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import sys
+import time
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Literal, NoReturn
+
+from clinosim.codes import sources as _sources
+from clinosim.codes.sources import Source
+from clinosim.codes.terminology_cache import cache_dir, locate_package
+from clinosim.countries import lang_for, normalize_lang
+from clinosim.datafiles import load_data_yaml
+
+__all__ = [
+    "ACK_ENV",
+    "ACK_FILE",
+    "FetchedContentMissingError",
+    "Missing",
+    "acknowledgement",
+    "check_fetched_content",
+    "content_dir",
+    "display",
+    "enforce_fetched_content",
+    "fetch_command",
+    "is_installed",
+    "load_table",
+    "message",
+    "message_language",
+    "missing_sources",
+    "record_acknowledgement",
+    "render_missing",
+    "required_sources",
+]
+
+ACK_FILE = "acknowledgements.json"
+ACK_ENV = "CLINOSIM_ACCEPT_LICENSE"  # comma-separated source ids, for scripts and CI
+LANG_ENV = "CLINOSIM_LANG"
+MESSAGES_PATH = Path(__file__).resolve().parent / "fetched_messages.yaml"
+EXIT_STATUS = 2
+
+Reason = Literal["not-installed", "not-acknowledged"]
+
+
+@dataclass(frozen=True)
+class Missing:
+    """One fetch-required source a country needs and why it cannot be used."""
+
+    source: Source
+    reason: Reason
+
+
+class FetchedContentMissingError(RuntimeError):
+    """A fetch-required source is not installed (or not acknowledged); the text says how to fetch it."""
+
+    def __init__(self, text: str, missing: list[Missing]) -> None:
+        super().__init__(text)
+        self.missing = missing
+
+
+# --------------------------------------------------------------------------- #
+# Messages
+
+
+@lru_cache(maxsize=1)
+def _messages() -> dict[str, dict[str, str]]:
+    return load_data_yaml(MESSAGES_PATH)["messages"]
+
+
+def message_language(country: str | None) -> str:
+    """The language of the messages: ``$CLINOSIM_LANG``, else the country's language, else English."""
+    return normalize_lang(os.environ.get(LANG_ENV) or (lang_for(country) if country else "en"))
+
+
+def message(key: str, lang: str = "en", **values: object) -> str:
+    """The text of ``key`` in ``lang``; English when that language has no text for it."""
+    entry = _messages()[key]
+    return (entry.get(lang) or entry["en"]).format(**values)
+
+
+# --------------------------------------------------------------------------- #
+# Which sources, and are they there
+
+
+def required_sources(country: str) -> list[Source]:
+    """The fetch-required sources that generation for ``country`` (ISO alpha-2, any case) needs."""
+    cc = country.strip().lower()
+    return [
+        s
+        for s in _sources.load_sources().sources
+        if s.distribution == "fetch-required" and (cc in s.required_for or "*" in s.required_for)
+    ]
+
+
+def _content_dir_name(source: Source) -> str:
+    return f"{source.id}#{source.edition or 'user'}"
+
+
+def _locate(source: Source, package_id: str | None, cache: str | os.PathLike[str] | None) -> Path | None:
+    if source.packages:
+        if package_id is None and len(source.packages) > 1:
+            raise ValueError(f"{source.id} has several packages; name one with package_id")
+        chosen = [p for p in source.packages if package_id in (None, p.id)]
+        if not chosen:
+            raise KeyError(f"source {source.id!r} has no package {package_id!r}")
+        loc = locate_package(chosen[0], cache=cache)
+        return loc.path if loc else None
+    target = cache_dir(cache) / _content_dir_name(source)
+    return target if target.is_dir() and any(target.iterdir()) else None
+
+
+def content_dir(source_id: str, package_id: str | None = None, *, cache: str | os.PathLike[str] | None = None) -> Path:
+    """The directory that holds the fetched content of ``source_id`` (a package's ``package/`` directory, or
+    the source's own directory in the cache). Raises :class:`FetchedContentMissingError` when it is absent.
+
+    ``package_id`` picks one package of a source that has several; it may be omitted otherwise.
+    """
+    source = _sources.source(source_id)
+    found = _locate(source, package_id, cache)
+    if found is None:
+        raise FetchedContentMissingError(
+            message(
+                "absent_content",
+                message_language(None),
+                source=source_id,
+                cache=cache_dir(cache),
+                command=fetch_command(source, ""),
+            ),
+            [Missing(source, "not-installed")],
+        )
+    return found
+
+
+def is_installed(source: Source, *, cache: str | os.PathLike[str] | None = None) -> bool:
+    """True when every package of ``source`` (or its own directory, when it has none) is in the cache."""
+    if source.packages:
+        return all(locate_package(p, cache=cache) for p in source.packages)
+    return _locate(source, None, cache) is not None
+
+
+def _ack_path(cache: str | os.PathLike[str] | None) -> Path:
+    return cache_dir(cache) / ACK_FILE
+
+
+def _read_acks(cache: str | os.PathLike[str] | None) -> dict[str, Any]:
+    try:
+        data = json.loads(_ack_path(cache).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data.get("acknowledgements", {}) if isinstance(data, dict) else {}
+
+
+def acknowledgement(source_id: str, *, cache: str | os.PathLike[str] | None = None) -> dict[str, Any] | None:
+    """The recorded licence acknowledgement of ``source_id`` in the cache, or None."""
+    entry = _read_acks(cache).get(source_id)
+    return entry if isinstance(entry, dict) else None
+
+
+def record_acknowledgement(
+    source: Source, how: str, *, cache: str | os.PathLike[str] | None = None, now: datetime.datetime | None = None
+) -> Path:
+    """Record that the user holds the owner's licence for ``source`` (``how``: ``flag``, ``env`` or
+    ``interactive``) in the cache; return the file. Replaces an earlier record of the same source."""
+    acks = _read_acks(cache)
+    stamp = (now or datetime.datetime.fromtimestamp(time.time(), datetime.UTC)).isoformat(timespec="seconds")
+    acks[source.id] = {
+        "acknowledged_at": stamp,
+        "how": how,
+        "edition": source.edition,
+        "licence_url": source.licence_url,
+    }
+    path = _ack_path(cache)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps({"acknowledgements": acks}, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
+def missing_sources(country: str, *, cache: str | os.PathLike[str] | None = None) -> list[Missing]:
+    """Every fetch-required source of ``country`` that is not installed, or installed without the licence
+    acknowledgement it needs."""
+    out: list[Missing] = []
+    for s in required_sources(country):
+        if not is_installed(s, cache=cache):
+            out.append(Missing(s, "not-installed"))
+        elif s.licence_acknowledgement_required and acknowledgement(s.id, cache=cache) is None:
+            out.append(Missing(s, "not-acknowledged"))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Guidance and the preflight
+
+
+def fetch_command(source: Source, country: str) -> str:
+    """The exact command that installs ``source`` (``country`` empty: select by source id)."""
+    if source.handling == "user-imported":
+        return f"clinosim terminology import {source.id} PATH"
+    cmd = f"clinosim terminology fetch --country {country}" if country else f"clinosim terminology fetch {source.id}"
+    if source.licence_acknowledgement_required:
+        cmd += f" --accept-license {source.id}"
+    return cmd
+
+
+def render_missing(missing: list[Missing], country: str, *, cache: str | os.PathLike[str] | None = None) -> str:
+    """The guidance for the missing sources: which, the fetch command, the owner's licence page."""
+    lang = message_language(country)
+    lines = [message("missing_header", lang, country=country.upper())]
+    for m in missing:
+        key = "missing_not_acknowledged" if m.reason == "not-acknowledged" else "missing_not_installed"
+        lines.append(message(key, lang, source=m.source.id, name=m.source.name, cache=cache_dir(cache)))
+        lines.append(message("missing_fetch_command", lang, command=fetch_command(m.source, country.lower())))
+        lines.append(message("missing_licence", lang, url=m.source.licence_url))
+    lines.append(message("missing_footer", lang))
+    return "\n".join(lines)
+
+
+def check_fetched_content(country: str, *, cache: str | os.PathLike[str] | None = None) -> None:
+    """Raise :class:`FetchedContentMissingError` (text = the guidance) when a source the country needs is missing."""
+    missing = missing_sources(country, cache=cache)
+    if missing:
+        raise FetchedContentMissingError(render_missing(missing, country, cache=cache), missing)
+
+
+def enforce_fetched_content(country: str, *, cache: str | os.PathLike[str] | None = None) -> None:
+    """The preflight of the commands that write codes: print the guidance to stderr and exit with status 2
+    when a fetch-required source of ``country`` is missing; return silently otherwise."""
+    try:
+        check_fetched_content(country, cache=cache)
+    except FetchedContentMissingError as exc:
+        _stop(str(exc))
+
+
+def _stop(text: str) -> NoReturn:
+    print(text, file=sys.stderr)
+    sys.exit(EXIT_STATUS)
+
+
+# --------------------------------------------------------------------------- #
+# The resolver: text of a fetch-required source, read from the local cache only
+
+
+@lru_cache(maxsize=32)
+def _load(path: str, mtime_ns: int) -> Any:
+    if path.endswith(".json"):
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    return load_data_yaml(Path(path))
+
+
+def load_table(
+    source_id: str, relpath: str, package_id: str | None = None, *, cache: str | os.PathLike[str] | None = None
+) -> Any:
+    """The parsed JSON or YAML file ``relpath`` of a fetch-required source's cached content.
+
+    Raises :class:`FetchedContentMissingError` when the source is not installed and ``FileNotFoundError``
+    when the file is not part of the content. This is the only way an emitter reads such a source.
+    """
+    path = content_dir(source_id, package_id, cache=cache) / relpath
+    return _load(str(path), path.stat().st_mtime_ns)
+
+
+def display(
+    source_id: str,
+    relpath: str,
+    code: str,
+    lang: str = "en",
+    package_id: str | None = None,
+    *,
+    cache: str | os.PathLike[str] | None = None,
+) -> str | None:
+    """The display of ``code`` in ``lang`` from a display table of the fetched content, English when that
+    language has none, None when the code is not in the table.
+
+    The table maps a code to a text or to ``{language: text}``.
+    """
+    entry = load_table(source_id, relpath, package_id, cache=cache).get(code)
+    if entry is None or isinstance(entry, str):
+        return entry
+    return entry.get(normalize_lang(lang)) or entry.get("en")

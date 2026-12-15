@@ -9,6 +9,7 @@ import sys
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import country_profile
 from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats
 from clinosim.simulator.engine import run_beta
@@ -193,6 +194,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
             file=_sys.stderr,
         )
     _validate_formats(args.format, parser)  # fail fast on bad --format (AD-58)
+    enforce_fetched_content(args.country)  # stop with guidance when a fetch-required source is missing
     start_date, end_date = simulation_window(args.start, args.end, today=date.today())
     end = end_date.strftime("%Y-%m-%d")
     start = start_date.strftime("%Y-%m-%d")

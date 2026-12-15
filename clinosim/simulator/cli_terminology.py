@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from typing import Any
 
+from clinosim.codes import fetched
 from clinosim.codes.provenance import load_provenance, origin_of, provenance_table, registry_displays
 from clinosim.codes.refresh import RefreshRefusedError, plan_refresh
 from clinosim.codes.sources import Package, Source, load_sources
@@ -77,6 +79,17 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     fe.add_argument(
         "--dir", default=None, help="Cache directory (default: $CLINOSIM_TERMINOLOGY_DIR or the user cache)"
+    )
+    fe.add_argument(
+        "--accept-license",
+        action="append",
+        default=[],
+        metavar="SOURCE_ID",
+        help=(
+            "Confirm that you hold the owner's licence for this source (repeatable). Needed for a source whose "
+            "owner requires a licence; recorded in the cache. In a terminal you are asked instead; "
+            f"${fetched.ACK_ENV} (comma-separated ids) does the same for scripts"
+        ),
     )
     fe.add_argument("--force", action="store_true", help="Download again even when present and verified")
     fe.set_defaults(handler=run_fetch)
@@ -199,11 +212,17 @@ def _source_report(source: Source, cache: str | None) -> dict[str, Any]:
                 "installed_version": loc.version if loc else None,
             }
         )
+    ack = fetched.acknowledgement(source.id, cache=cache) if source.licence_acknowledgement_required else None
     return {
         "id": source.id,
         "name": source.name,
         "countries": source.countries,
         "handling": source.handling,
+        "distribution": source.distribution,
+        "required_for": source.required_for,
+        "licence_url": source.licence_url,
+        "acknowledgement_required": source.licence_acknowledgement_required,
+        "acknowledged_at": ack["acknowledged_at"] if ack else None,
         "edition": source.edition,
         "license": source.license.name,
         "license_handled_as": source.license.handled_as,
@@ -223,6 +242,15 @@ def run_status(args: Any, parser: argparse.ArgumentParser) -> None:
         lic = r["license"] + (f" (handled as {r['license_handled_as']})" if r["license_handled_as"] else "")
         print(f"\n{r['id']}  [{r['handling']}]  edition: {r['edition'] or '-'}  countries: {','.join(r['countries'])}")
         print(f"  license: {lic}")
+        if r["distribution"] == "fetch-required":
+            ack_note = ""
+            if r["acknowledgement_required"]:
+                ack_note = (
+                    f"; licence acknowledged {r['acknowledged_at']}"
+                    if r["acknowledged_at"]
+                    else "; licence NOT acknowledged"
+                )
+            print(f"  fetch-required for: {','.join(r['required_for'])}{ack_note}; owner's licence: {r['licence_url']}")
         if r["attribution"]:
             print(f"  attribution: {r['attribution']}")
         for p in r["packages"]:
@@ -253,7 +281,9 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
         return chosen
     country = args.country.lower()
     for s in manifest.sources:
-        if s.handling == "fetched-package" and country in s.countries:
+        if s.handling == "fetched-package" and s.distribution == "fetch-required" and country in s.required_for:
+            chosen += [(s, p) for p in s.packages]  # everything a fetch-required source lists is required
+        elif s.handling == "fetched-package" and country in s.countries:
             chosen += [(s, p) for p in s.packages if p.required_files or args.with_validation]
     if args.with_validation:
         # the validator itself serves every country ("*")
@@ -265,10 +295,45 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
     return chosen
 
 
+def _acknowledge_licences(args: Any, chosen: list[Source]) -> None:
+    """Before any download: for every selected source whose owner requires a licence, record the user's
+    acknowledgement (``--accept-license``, ``$CLINOSIM_ACCEPT_LICENSE`` or a yes in a terminal), or
+    refuse with status 2 and download nothing. A source already acknowledged in the cache is not asked again."""
+    manifest = {s.id: s for s in load_sources().sources}
+    env_ids = {i.strip() for i in os.environ.get(fetched.ACK_ENV, "").split(",") if i.strip()}
+    lang = fetched.message_language(args.country)
+    for sid in args.accept_license:
+        if sid not in manifest or not manifest[sid].licence_acknowledgement_required:
+            text = fetched.message("ack_unknown_source", lang, source=sid)
+            print(text, file=sys.stderr)
+            sys.exit(2)
+    seen: set[str] = set()
+    for source in chosen:
+        if source.id in seen or not source.licence_acknowledgement_required:
+            continue
+        seen.add(source.id)
+        if fetched.acknowledgement(source.id, cache=args.dir):
+            continue
+        how = "flag" if source.id in args.accept_license else "env" if source.id in env_ids else None
+        info = {"source": source.id, "name": source.name, "url": source.licence_url}
+        if how is None and sys.stdin.isatty():
+            print(fetched.message("ack_required", lang, **info), file=sys.stderr)
+            if input(fetched.message("ack_prompt", lang, source=source.id)).strip().lower() in ("y", "yes"):
+                how = "interactive"
+        if how is None:
+            print(fetched.message("ack_required", lang, **info), file=sys.stderr)
+            print(fetched.message("ack_how", lang, source=source.id), file=sys.stderr)
+            sys.exit(2)
+        path = fetched.record_acknowledgement(source, how, cache=args.dir)
+        print(fetched.message("ack_recorded", lang, source=source.id, path=path))
+
+
 def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
     """Download the selected packages into the local cache and verify their checksums."""
     failures = 0
-    for source, pkg in _selected_packages(args, parser):
+    selected = _selected_packages(args, parser)
+    _acknowledge_licences(args, [s for s, _ in selected])
+    for source, pkg in selected:
         label = f"{source.id}: {package_dir_name(pkg)}"
         try:
             path, downloaded = fetch_package(pkg, cache=args.dir, force=args.force)

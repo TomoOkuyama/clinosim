@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import supported_countries
 from clinosim.simulator.cli_common import _print_summary, _run_exports
 
@@ -34,6 +35,8 @@ def _run_enumerate(args: Any) -> None:
     from clinosim.simulator.enumerate import CoverageExplosionError, plan_enumeration, run_enumeration
 
     countries = list(supported_countries()) if args.include_both_countries else [args.country]
+    for _country in countries:
+        enforce_fetched_content(_country)
 
     try:
         plan = plan_enumeration(

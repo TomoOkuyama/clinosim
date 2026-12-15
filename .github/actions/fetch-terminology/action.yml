@@ -7,6 +7,10 @@
 # manifest does not download. fetch verifies what it restored, so a stale or damaged
 # cache entry is replaced, not trusted.
 #
+# A fetch-required source whose owner requires a licence needs `accept-license` (its source id): the
+# acknowledgement lands in the same cache directory, so it is restored with the packages
+# (docs/design-guides/fetched-terminology-spec.md section 6).
+#
 # Needs: the repository checked out and clinosim installed (`uv pip install -e .`).
 name: Fetch terminology packages
 description: Fetch and cache the terminology packages through `clinosim terminology fetch`.
@@ -17,6 +21,12 @@ inputs:
   cache-name:
     description: Distinguishes the cache entries of jobs that fetch different packages.
     required: true
+  accept-license:
+    description: >-
+      Comma-separated ids of fetch-required sources whose owner's licence the repository holds
+      (clinosim terminology fetch reads it from CLINOSIM_ACCEPT_LICENSE and records the acknowledgement).
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -27,4 +37,6 @@ runs:
         key: terminology-${{ runner.os }}-${{ inputs.cache-name }}-${{ hashFiles('clinosim/codes/sources.yaml') }}
     - name: clinosim terminology fetch
       shell: bash
+      env:
+        CLINOSIM_ACCEPT_LICENSE: ${{ inputs.accept-license }}
       run: clinosim terminology fetch ${{ inputs.args }}

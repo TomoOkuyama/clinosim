@@ -12,6 +12,7 @@ from typing import Any
 
 from clinosim import __version__ as _clinosim_version
 from clinosim import determinism
+from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.staff.engine import generate_roster
 from clinosim.simulator.cli_common import _print_debug_record, _print_summary, _run_exports
@@ -76,6 +77,7 @@ def _run_test_encounter_debug(args: Any) -> None:
     from clinosim.modules.encounter.protocol import load_encounter_condition
     from clinosim.modules.population.engine import PersonRecord
 
+    enforce_fetched_content(args.country)
     rng = determinism.default_rng(args.seed)
     roster = generate_roster("medium", args.country, rng)
 
@@ -130,6 +132,7 @@ def _run_test_encounter_generate(args: Any) -> None:
     condition and a tiny cohort — the dev facility for 10-second
     targeted verify.
     """
+    enforce_fetched_content(args.country)
     from clinosim.locale.loader import load_demographics as _ld
     from clinosim.modules.document.narrative.passes import TemplateNarrativePass
     from clinosim.modules.encounter.protocol import load_encounter_condition
