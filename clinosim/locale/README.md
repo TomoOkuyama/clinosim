@@ -13,7 +13,7 @@ Two locales ship out of the box:
 - **US** (`us/`) — English names, US address format, RxNorm / LOINC /
   ICD-10-CM code mappings, US-specific reference ranges and
   demographics.
-- **JP** (`jp/`) — Japanese names + kana, JP address format
+- **JP** (`jp/`) — Japanese names + kana (read from the Faker package at run time, not bundled), JP address format
   (都道府県 / 市区町村 / 番地), YJ / JLAC10 / HOT / ICD-10-JP code
   mappings, Japanese identity conventions (マイナンバー) and
   microbiology / susceptibility mappings.
@@ -216,7 +216,7 @@ clinosim/locale/
    scaffold; `country.yaml` (the country profile, overrides of
    `_root/country.yaml` only) makes the directory a supported country.
 2. Populate the bundle following the shape of `us/` or `jp/`:
-   - `names.yaml` — first / family / phonetic name pools.
+   - `names.yaml` — first / family / phonetic name pools (JP has none: its names are read from the Faker package at run time).
    - `addresses.yaml` — postal-format templates and city / region
      pools.
    - `demographics.yaml` — age / sex / ethnicity distributions.

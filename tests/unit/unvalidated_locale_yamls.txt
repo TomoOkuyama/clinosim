@@ -32,7 +32,6 @@ jp/formatting.yaml
 jp/identity.yaml
 jp/immunization_schedule.yaml
 jp/marital_status.yaml
-jp/names.yaml
 jp/patient_instructions_ja.yaml
 jp/practitioner_qualifications.yaml
 jp/reference_range_lab.yaml

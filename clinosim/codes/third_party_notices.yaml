@@ -396,3 +396,16 @@ entries:
         「郵便番号データに限っては日本郵便株式会社は著作権を主張しません。自由に配布していただいて結構です。」
         The download index page has no terms; its footer reads "Copyright (c) JAPAN POST Co.,Ltd. All rights reserved."
       The terms of the 総務省 住所マスター were not read.
+
+  - id: faker-ja-jp-names
+    heading: Faker (Japanese person names)
+    source_ids: []
+    countries: [jp]
+    text: |
+      Owner: Daniele Faraglia and the Faker contributors
+      Not bundled: clinosim carries no Japanese surname or given-name table. For a Japanese run it reads the data lists of the Faker package
+        (faker.providers.person.ja_JP: last_name_pairs, first_name_male_pairs, first_name_female_pairs) from the installed package at run
+        time; no Faker data is copied into this repository. Faker is a required dependency (pyproject.toml); the version used is written to
+        _generator_metadata.json (name_source) in each output directory.
+      File read on 2026-12-15: LICENSE.txt of the installed faker 40.69.0 package: the MIT licence, "Copyright (c) 2012 Daniele Faraglia".
+      Source: Faker, https://github.com/joke2k/faker.

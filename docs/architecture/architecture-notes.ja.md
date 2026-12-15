@@ -114,7 +114,7 @@ class ClinicalDiagnosis:
 
 `clinosim/locale/` は **文化 / 国依存** データのみを含む:
 
-- `names.yaml` — 氏名生成 (JP は漢字 + 読み、US は given/family)
+- `names.yaml` — US の氏名生成 (given/family)。JP の氏名 (漢字 + 読み) は同梱せず Faker パッケージから実行時に読む
 - `addresses.yaml` — 47 都道府県 / 50 州 + 郵便番号パターン
 - `demographics.yaml` — 人口年齢分布、疾患 incidence
 - `formatting.yaml` — 日付と単位のフォーマット規則

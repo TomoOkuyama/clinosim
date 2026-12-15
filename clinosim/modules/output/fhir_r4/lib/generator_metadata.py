@@ -36,7 +36,8 @@ Shape:
   "recent_merges": [
     {"pr": 205, "subject": "fix(fhir): map informal clinical unit spellings..."},
     ...
-  ]
+  ],
+  "name_source": {"package": "faker", "version": "40.69.0"}
 }
 ```
 
@@ -67,6 +68,7 @@ from typing import Any
 
 from clinosim import __version__ as _clinosim_version
 from clinosim import log as sim_log
+from clinosim.locale.loaders.runtime_names import runtime_name_source
 
 _CLINOSIM_VERSION: str = _clinosim_version
 
@@ -188,6 +190,10 @@ def write_generator_metadata(
         "git": git_info,
         "recent_merges": recent,
     }
+    # Names read from a package at run time (not bundled): record its version.
+    name_source = runtime_name_source(country)
+    if name_source:
+        payload["name_source"] = name_source
     path = os.path.join(output_dir, _SIDECAR_FILENAME)
     try:
         with open(path, "w", encoding="utf-8") as f:

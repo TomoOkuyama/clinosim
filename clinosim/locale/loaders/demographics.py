@@ -27,6 +27,7 @@ from clinosim.locale._io import (
     _country_dir,
     _load_yaml,
 )
+from clinosim.locale.loaders.runtime_names import RUNTIME_NAME_SOURCES
 
 
 def _validate_demographics(data: dict) -> None:
@@ -156,7 +157,19 @@ def _validate_addresses(data: dict) -> None:
 
 @lru_cache(maxsize=16)
 def load_names(country: str) -> dict[str, Any]:
-    """Load person name data for a country."""
+    """Load person name data for a country.
+
+    A country listed in ``RUNTIME_NAME_SOURCES`` (JP) reads its table from the
+    Faker package at run time; the others read ``names.yaml``.
+    """
+    try:
+        runtime = RUNTIME_NAME_SOURCES.get(country_code(country))
+    except KeyError:  # a country without a profile reads names.yaml (or its error)
+        runtime = None
+    if runtime is not None:
+        data = runtime()
+        _validate_names(data)
+        return data
     data = _load_yaml(_country_dir(country) / "names.yaml", fallback=_FALLBACK_NAMES)
     _validate_names(data)
     return data

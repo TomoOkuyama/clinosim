@@ -209,7 +209,7 @@ clinosim/locale/
    `country.yaml` (国プロファイル。`_root/country.yaml` との差分だけを
    書く) を置くとそのディレクトリが対応国になる。
 2. `us/` または `jp/` の形状に従いバンドルを埋める:
-   - `names.yaml` — first / family / phonetic 氏名プール。
+   - `names.yaml` — first / family / phonetic 氏名プール (JP には無い: JP の氏名は Faker パッケージから実行時に読む)。
    - `addresses.yaml` — 郵便形式テンプレートと市区 / region プール。
    - `demographics.yaml` — 年齢 / 性別 / 民族分布。
    - `code_mapping_{diagnosis,drug,lab,procedure}.yaml` — 臨床キー

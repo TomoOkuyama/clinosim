@@ -110,7 +110,7 @@ adapters (FHIR, CSV, narrative) calling `clinosim.codes.display()` at output tim
 
 `clinosim/locale/` now contains only **culture/country-dependent** data:
 
-- `names.yaml` — person name generation (kanji + reading for JP, given/family for US)
+- `names.yaml` — person name generation for US (given/family); JP names are read from the Faker package at run time (kanji + reading), not bundled
 - `addresses.yaml` — 47 prefectures / 50 states + ZIP code patterns
 - `demographics.yaml` — population age distribution, disease incidence rates
 - `formatting.yaml` — date and unit formatting rules

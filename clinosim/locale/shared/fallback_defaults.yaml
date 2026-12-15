@@ -19,7 +19,7 @@
 #   Consumed by `clinosim/locale/loader.py` as the `fallback=` argument on
 #   the respective loaders (`load_names`, `load_formatting`,
 #   `load_demographics`, `load_encounter_disposition_defaults`). The
-#   country-level yaml (e.g. `locale/jp/names.yaml`) takes precedence; this
+#   country-level yaml (e.g. `locale/us/names.yaml`) takes precedence; this
 #   file supplies a safe default so a newly-registered locale without a
 #   full population of yamls still boots.
 #

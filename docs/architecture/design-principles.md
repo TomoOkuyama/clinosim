@@ -698,7 +698,7 @@ Layer 4: Narrative text     -- generated at Stage 2 by llm_service (target langu
 Names are part of identity — generated once at creation, stored in CIF.
 
 ```
-clinosim/locale/jp/names.yaml   # surnames (weighted), given names (M/F, era-appropriate)
+clinosim/locale/loaders/runtime_names.py   # JP surnames (weighted) and given names (M/F), read from the Faker package (MIT) at run time; none bundled
 clinosim/locale/us/names.yaml   # surnames (census), given names (M/F, decade-appropriate)
 ```
 

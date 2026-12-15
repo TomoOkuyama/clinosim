@@ -51,6 +51,12 @@ dependencies = [
     # numpy.rng.{beta,normal,exponential} last-bit differences cascade
     # through the RNG and produce non-byte-identical CIF across hosts.
     "mpmath>=1.3",
+    # faker: the Japanese surname / given-name lists are read from its
+    # `faker.providers.person.ja_JP` data at run time (MIT); clinosim does not
+    # bundle a Japanese name table. Only the data lists are read, never
+    # Faker's random generator. Range pinned to the 40.x line the lists were
+    # checked against; the version used is recorded in the generation metadata.
+    "faker>=40.69,<41",
 ]
 
 [project.urls]

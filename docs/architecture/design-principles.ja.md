@@ -703,7 +703,7 @@ Layer 4: Narrative テキスト -- llm_service により Stage 2 で生成 (対�
 名前はアイデンティティの一部 — 作成時に一度生成、CIF に保存。
 
 ```
-clinosim/locale/jp/names.yaml   # 姓 (重み付き)、名 (男女別、世代相応)
+clinosim/locale/loaders/runtime_names.py   # JP の姓 (重み付き)・名 (男女別): Faker パッケージ (MIT) から実行時に読む。同梱しない
 clinosim/locale/us/names.yaml   # 姓 (国勢調査)、名 (男女別、年代相応)
 ```
 
