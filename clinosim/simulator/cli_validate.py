@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.simulator.cli_common import _run_quality_checks
 from clinosim.simulator.engine import run_beta
 from clinosim.types.config import SimulatorConfig
@@ -24,6 +25,7 @@ def register(sub: argparse._SubParsersAction) -> None:
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
     """Generate a population with the given size, seed and country, then run the quality checks and the rule-based
     consistency checks on it."""
+    enforce_fetched_content(args.country)
     config = SimulatorConfig(
         catchment_population=args.population,
         random_seed=args.seed,

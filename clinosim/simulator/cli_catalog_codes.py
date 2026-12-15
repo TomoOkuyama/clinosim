@@ -9,6 +9,7 @@ import argparse
 import json
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import supported_countries
 
 
@@ -37,6 +38,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     the previous release's catalog."""
     from clinosim.modules.output.fhir_r4.release_catalog import build_release_catalog, diff_catalogs, format_diff
 
+    enforce_fetched_content(args.country)
     if args.diff_output and not args.previous:
         parser.error("--diff-output needs --previous")
     catalog = build_release_catalog(args.country)

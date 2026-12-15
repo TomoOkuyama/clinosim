@@ -10,6 +10,7 @@ import os
 import sys
 from typing import Any
 
+from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.simulator.cli_common import _print_debug_record, _print_summary, _run_exports
 from clinosim.simulator.engine import run_forced
 from clinosim.types.config import ForcedScenario, PatientProfile, SimulatorConfig
@@ -61,6 +62,7 @@ def _run_test_disease_debug(args: Any) -> None:
         severity=args.severity,
         archetype=args.archetype,
     )
+    enforce_fetched_content(args.country)
     config = SimulatorConfig(random_seed=args.seed, country=args.country)
     print(f"clinosim test-disease: {args.disease_id} x{args.count}, country={args.country}")
     dataset = run_forced(scenario, config)
@@ -165,6 +167,7 @@ def _run_test_disease_generate(args: Any) -> None:
         effective_count = args.count
         effective_country = args.country
 
+    enforce_fetched_content(effective_country)
     print(
         f"clinosim test-disease (generate): {effective_disease_id} x{effective_count}, "
         f"country={effective_country} -> {args.output}"
