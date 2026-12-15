@@ -109,4 +109,4 @@ def test_device_extension_through_fhir_pipeline(tmp_path):
             "433296005",
             "702172008",
         )
-        assert coding["display"] != coding["code"]  # display ≠ code
+        assert coding.get("display", "") != coding["code"]  # display ≠ code (absent without SNOMED CT content)

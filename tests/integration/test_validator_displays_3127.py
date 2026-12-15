@@ -22,7 +22,7 @@ _AUTH = _ROOT / "clinosim" / "codes" / "authoritative"
 _EXTRACTS = {
     "http://loinc.org": ("loinc", "loinc_2_83_tx.json"),
     "http://hl7.org/fhir/sid/icd-10-cm": ("icd-10-cm", "icd10cm_2027_cms.json"),
-    "http://snomed.info/sct": ("snomed-ct", "snomed_ct_tx.json"),
+    "http://snomed.info/sct": ("snomed-ct", None),  # no bundled extract: the user's installed content, if any
     "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code": ("yj", "yj_medis_hot_20261031.json"),
 }
 
@@ -31,6 +31,11 @@ def _allowed() -> dict[str, dict[str, set[str]]]:
     out: dict[str, dict[str, set[str]]] = {}
     for system, (_key, name) in _EXTRACTS.items():
         names: dict[str, set[str]] = {}
+        if name is None:  # SNOMED CT: only what the user installed; none under the codes-only switch
+            from clinosim.codes import fetched
+
+            out[system] = {code: {text["en"]} for code, text in fetched.snomed_displays().items()}
+            continue
         for concept in json.loads((_AUTH / name).read_text(encoding="utf-8"))["concept"]:
             names[concept["code"]] = {concept["display"], concept.get("short_display") or ""} | {
                 d["value"] for d in concept.get("designation") or []

@@ -298,7 +298,7 @@ def _bb_newborn_cchd_pulse_ox(ctx: Any) -> list[dict]:
         site_code = snomed_for("cchd_site", site)
         if site_code is None:
             continue
-        site_display = snomed_text(site_code, lang) or site
+        site_display = snomed_text(site_code, lang)
         value = int(e.get("value_pct", 0) or 0)
         loinc = str(e.get("loinc") or loinc_for("newborn_screen", "pulse_oximetry"))
         struct_key = f"{patient_id}-cchd-{site}"
@@ -327,7 +327,7 @@ def _bb_newborn_cchd_pulse_ox(ctx: Any) -> list[dict]:
                         "display": "Oxygen saturation in Arterial blood by Pulse oximetry",
                     }
                 ],
-                "text": _label("newborn_cchd_site", site, lang, fallback=site_display),
+                "text": _label("newborn_cchd_site", site, lang, fallback=site_display or site.replace("_", " ")),
             },
             "subject": patient_ref(patient_id),
             "valueQuantity": ucum_quantity(value, "%"),
@@ -337,10 +337,10 @@ def _bb_newborn_cchd_pulse_ox(ctx: Any) -> list[dict]:
                         "system": get_system_uri("snomed-ct"),
                         "code": site_code,
                         # Issue #3026: English SNOMED display; the label is text.
-                        "display": registry_display("snomed-ct", site_code, "en") or site,
+                        **({"display": shown} if (shown := registry_display("snomed-ct", site_code, "en")) else {}),
                     }
                 ],
-                "text": _label("newborn_cchd_body_site", site, lang, fallback=site_display),
+                "text": _label("newborn_cchd_body_site", site, lang, fallback=site_display or site.replace("_", " ")),
             },
         }
         ts = e.get("timestamp")

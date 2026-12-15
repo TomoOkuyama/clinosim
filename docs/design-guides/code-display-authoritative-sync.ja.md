@@ -86,7 +86,7 @@ tx-server の loaded fragment 外にあった clinosim コードを記録 —
 fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
 fragment (`yj_tx_fragment.json`) で、`_fragment` のキーを使う snapshot はこれだけである。
 ほかの cross-check 対象の snapshot (`icd10_who_tx`、`icd10cm_2027_cms`、
-`loinc_2_83_tx`、`snomed_ct_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
+`loinc_2_83_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
 (`icd10_who_tx` は `clinosim_codes_in_source` も持つ)。自身の code-system テストだけが読む
 snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを
 持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
