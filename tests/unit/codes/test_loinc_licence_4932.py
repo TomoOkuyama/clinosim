@@ -80,7 +80,7 @@ def test_instrument_wording_names_the_scale_and_never_renders_an_item() -> None:
     for code in ("38222-6", "38229-1", "38223-4", "38224-2", "38225-9", "38226-7"):
         assert concept_label(code, "ja") is None
         assert display("loinc", code, "ja") == codes[code]["en"]
-    total_names = re.compile(r"(合計点|尺度|インデックス|指示)")
+    total_names = re.compile(r"(合計点|合計スコア|尺度|インデックス|指示)")
     for code in loinc_external_copyright():
         label = concept_label(code, "ja")
         assert label is None or total_names.search(label) or re.fullmatch(r"PHQ-9 項目\d", label), (code, label)
