@@ -2931,6 +2931,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#8-cdc-cvx-と-us-core-パッケージ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. CDC CVX と US Core パッケージ
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2997,19 +3008,23 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>tsv</code> または <code>csv</code> (単純な表)、<code>zip-member</code> (アーカイブ)、<code>fhir-package</code> (<code>.tgz</code> の FHIR パッケージ)</td>
+<td><code>tsv</code>・<code>csv</code>・<code>psv</code> (単純な表。タブ・カンマ・<code>\|</code> 区切り)、<code>zip-member</code> (アーカイブ)、<code>fhir-package</code> (<code>.tgz</code> の FHIR パッケージ)</td>
 </tr>
 <tr>
 <td><code>key</code></td>
-<td><code>tsv</code> / <code>csv</code> のとき、行を識別する列の見出し</td>
+<td><code>tsv</code> / <code>csv</code> / <code>psv</code> のとき、行を識別する列の見出し (値の前後の空白はキーに含めない)</td>
+</tr>
+<tr>
+<td><code>columns</code></td>
+<td>提供元が見出し行なしで公開した <code>tsv</code> / <code>csv</code> / <code>psv</code> (ファイルまたはメンバー) の列名を順に並べたもの</td>
 </tr>
 <tr>
 <td><code>members</code></td>
-<td><code>zip-member</code> / <code>fhir-package</code> のとき、読むメンバー。各 <code>name</code>、<code>format</code> (<code>tsv</code>・<code>csv</code>・<code>json</code>)、表なら <code>key</code></td>
+<td><code>zip-member</code> / <code>fhir-package</code> のとき、読むメンバー。各 <code>name</code>、<code>format</code> (<code>tsv</code>・<code>csv</code>・<code>psv</code>・<code>json</code>)、表なら <code>key</code> (と <code>columns</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>ファイルを同梱するソースは <code>handling: bundled-upstream</code>・<code>distribution: bundled</code> で、ファイルは <code>clinosim/codes/upstream/</code> に置く。取得必須ソースも同じ項目を持ち、ファイルは <code>&lt;用語キャッシュ&gt;/&lt;ソース ID&gt;#&lt;版&gt;/</code> から読む。ソースの <code>license</code>・<code>attribution</code>・<code>edition</code> は <a href="../terminology-sources-spec.ja/"><code>terminology-sources-spec.ja.md</code></a> の置き場所のままで、通知 (<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>、<code>clinosim/codes/third_party_notices.yaml</code>) に提供元の著作権表示とライセンスを載せる。</p>
+<p>ファイルを同梱するソースは <code>handling: bundled-upstream</code>・<code>distribution: bundled</code> で、ファイルは <code>clinosim/codes/upstream/</code> に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (<code>us-core</code>) は <code>handling: fetched-package</code> と <code>packages</code> の固定を保ち、同じバイト列を <code>upstream_files</code> にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは <code>&lt;用語キャッシュ&gt;/&lt;ソース ID&gt;#&lt;版&gt;/</code> から読む。ソースの <code>license</code>・<code>attribution</code>・<code>edition</code> は <a href="../terminology-sources-spec.ja/"><code>terminology-sources-spec.ja.md</code></a> の置き場所のままで、通知 (<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>、<code>clinosim/codes/third_party_notices.yaml</code>) に提供元の著作権表示とライセンスを載せる。</p>
 <p><code>clinosim/codes/upstream/</code> は <code>.gitattributes</code> で <code>-text -diff</code> とし、git がバイト列を書き換えないようにする。sdist と wheel にもそのまま含まれる。</p>
 <h2 id="3-正準関数">3. 正準関数<a class="headerlink" href="#3-正準関数" title="Permanent link">&para;</a></h2>
 <p>すべて <code>clinosim/codes/upstream.py</code> にある。</p>
@@ -3080,8 +3095,15 @@
 <li><code>clinosim/</code> のどこにも SNOMED CT の階層・関係を使っていない。</li>
 </ul>
 <p><code>tests/unit/codes/test_snomed_not_bundled_4926.py</code> は、clinosim が書いた SNOMED CT の記述がツリー (YAML・JSON・Python・Markdown) に残らないことを保証し、SNOMED CT のテキストファイルとしてはマニフェストが固定する無変更の zip 1 つだけを許す。</p>
+<ul>
+<li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。</li>
+</ul>
 <h2 id="7-snomed-ct-global-patient-set-最初の利用者">7. SNOMED CT Global Patient Set (最初の利用者)<a class="headerlink" href="#7-snomed-ct-global-patient-set-最初の利用者" title="Permanent link">&para;</a></h2>
 <p>ソース <code>snomed-gps</code>: <code>SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip</code> (CC BY-ND 4.0)。<code>clinosim/codes/snomed_gps.py</code> が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が <code>clinosim terminology fetch snomed-ct</code> で導入した自分の内容 (ソース <code>snomed-ct</code>、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは <code>clinosim/codes/data/snomed-ct.yaml</code> にある概念だけである。</p>
+<h2 id="8-cdc-cvx-と-us-core-パッケージ">8. CDC CVX と US Core パッケージ<a class="headerlink" href="#8-cdc-cvx-と-us-core-パッケージ" title="Permanent link">&para;</a></h2>
+<p><strong>CVX</strong> (ソース <code>cvx</code>。CDC のページ "Use of Agency Materials" の条件つきで CDC の公有資料。条件は、出典の明示、推奨ではない旨の免責、実質的な内容を変えないこと、CDC から無料で入手できる旨の記載で、4 つとも <code>NOTICE</code> にある)。ファイルは CDC が公開した <code>cvx.txt</code> そのままである (1 行 7 項目を <code>|</code> で区切り、見出し行なし。そのためマニフェストが列名を持つ。バイトオーダーマーク、CRLF、空白で埋めたコードはそのまま)。<code>clinosim/codes/cvx.py</code> が読み、CVX コードの英語名はその Short Description とする。<code>clinosim/codes/data/cvx.yaml</code> は clinosim が使うコードと clinosim 自身の日本語表記だけを持ち、英語の文章は持たない。英語名はコード体系を組み立てるときにローダーが加える。CDC のファイルに無いコードはテストが失敗させる。</p>
+<p><strong>US Core</strong> (ソース <code>us-core</code>。パッケージの <code>package.json</code> と IG ページにより CC0)。パッケージは FHIR パッケージレジストリが配布する <code>hl7.fhir.us.core-9.0.0.tgz</code> そのままである。<code>clinosim/codes/us_core_package.py</code> が、(a) パッケージ自身の <code>.index.json</code> から StructureDefinition の正規 URL を、(b) CodeSystem <code>us-core-category</code> と <code>us-core-documentreference-category</code> の概念の表示を読む。<code>fhir-profiles-us-core.yaml</code> は各プロファイルを ID (例 <code>us-core-patient</code>) で指し、<code>codes.data_table("fhir-profiles-us-core")</code> はアドレスを埋めた表を返すので、呼び出し側は変わらない。2 つのカテゴリ登録簿は空の項目でコードだけを並べる。clinosim 自身の対応づけ (リソース型からプロファイル ID、LOINC コードからバイタルサインの種類) は clinosim のデータのままである。ビルダーがコードに書く FHIR 拡張のアドレス (例 <code>us-core-race</code>) は文字列のまま残し、<code>clinosim/</code> のどこかに書かれた US Core のアドレスがすべてパッケージに定義されていることをテストが確かめる。</p>
+<p>どちらのファイルの更新も第 5 節に従う。CVX の比較では、前回のリリース以降に Short Description が変わった <code>cvx.yaml</code> のコード、およびファイルが <code>Inactive</code> とするコードを列挙する。</p>
 
 
 

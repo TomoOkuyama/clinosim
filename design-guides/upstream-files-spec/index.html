@@ -2931,6 +2931,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#8-cdc-cvx-and-the-us-core-package" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. CDC CVX and the US Core package
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2997,19 +3008,23 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>tsv</code> or <code>csv</code> (a plain table), <code>zip-member</code> (an archive) or <code>fhir-package</code> (a <code>.tgz</code> FHIR package)</td>
+<td><code>tsv</code>, <code>csv</code> or <code>psv</code> (a plain table, tab-, comma- or <code>\|</code>-separated), <code>zip-member</code> (an archive) or <code>fhir-package</code> (a <code>.tgz</code> FHIR package)</td>
 </tr>
 <tr>
 <td><code>key</code></td>
-<td>for <code>tsv</code> / <code>csv</code>: the header of the column that identifies a row</td>
+<td>for <code>tsv</code> / <code>csv</code> / <code>psv</code>: the header of the column that identifies a row (blanks around a value are not part of the key)</td>
+</tr>
+<tr>
+<td><code>columns</code></td>
+<td>for <code>tsv</code> / <code>csv</code> / <code>psv</code> (file or member) the owner published without a header row: the names of the columns, in order</td>
 </tr>
 <tr>
 <td><code>members</code></td>
-<td>for <code>zip-member</code> / <code>fhir-package</code>: the members that are read, each with <code>name</code>, <code>format</code> (<code>tsv</code>, <code>csv</code>, <code>json</code>) and, for a table, <code>key</code></td>
+<td>for <code>zip-member</code> / <code>fhir-package</code>: the members that are read, each with <code>name</code>, <code>format</code> (<code>tsv</code>, <code>csv</code>, <code>psv</code>, <code>json</code>) and, for a table, <code>key</code> (and <code>columns</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>A source whose files ship with clinosim has <code>handling: bundled-upstream</code> and <code>distribution: bundled</code>; the files are in <code>clinosim/codes/upstream/</code>. A fetch-required source lists the same fields; its files are read from <code>&lt;terminology cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code>. The source's <code>license</code>, <code>attribution</code> and <code>edition</code> stay where <a href="../terminology-sources-spec/"><code>terminology-sources-spec.md</code></a> puts them, and the notices (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>NOTICE</code>, <code>THIRD_PARTY_TERMINOLOGIES.md</code>, <code>clinosim/codes/third_party_notices.yaml</code></a>) carry the owner's copyright notice and licence.</p>
+<p>A source whose files ship with clinosim has <code>handling: bundled-upstream</code> and <code>distribution: bundled</code>; the files are in <code>clinosim/codes/upstream/</code>. A source that is also a package the FHIR validator needs in the terminology cache (<code>us-core</code>) keeps <code>handling: fetched-package</code> and its <code>packages</code> pin, and lists the same bytes under <code>upstream_files</code>; both carry the same SHA-256 (a test checks it). A fetch-required source lists the same fields; its files are read from <code>&lt;terminology cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code>. The source's <code>license</code>, <code>attribution</code> and <code>edition</code> stay where <a href="../terminology-sources-spec/"><code>terminology-sources-spec.md</code></a> puts them, and the notices (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>NOTICE</code>, <code>THIRD_PARTY_TERMINOLOGIES.md</code>, <code>clinosim/codes/third_party_notices.yaml</code></a>) carry the owner's copyright notice and licence.</p>
 <p><code>clinosim/codes/upstream/</code> is marked <code>-text -diff</code> in <code>.gitattributes</code>, so git never rewrites the bytes, and the sdist and wheel include it unchanged.</p>
 <h2 id="3-canonical-functions">3. Canonical functions<a class="headerlink" href="#3-canonical-functions" title="Permanent link">&para;</a></h2>
 <p>All in <code>clinosim/codes/upstream.py</code>:</p>
@@ -3080,8 +3095,15 @@
 <li>no SNOMED CT hierarchy or relationship is used anywhere in <code>clinosim/</code>.</li>
 </ul>
 <p><code>tests/unit/codes/test_snomed_not_bundled_4926.py</code> keeps every clinosim-written SNOMED CT description out of the tree (YAML, JSON, Python, Markdown) and allows exactly one SNOMED CT text file, the unmodified zip the manifest pins.</p>
+<ul>
+<li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> keeps the CDC CVX text and the US Core text out of clinosim's own files (section 8).</li>
+</ul>
 <h2 id="7-snomed-ct-global-patient-set-first-consumer">7. SNOMED CT Global Patient Set (first consumer)<a class="headerlink" href="#7-snomed-ct-global-patient-set-first-consumer" title="Permanent link">&para;</a></h2>
 <p>Source <code>snomed-gps</code>: <code>SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip</code> (CC BY-ND 4.0), read by <code>clinosim/codes/snomed_gps.py</code>. The US display of a SNOMED CT code is, in order: the user's own content installed with <code>clinosim terminology fetch snomed-ct</code> (source <code>snomed-ct</code>, optional), then the GPS US preferred term of an active concept, then none (the coding carries its code only). A concept the GPS does not list (the US Edition extension concepts) or lists as inactive gets no display from the GPS, so a retired concept's term is never shown as current. Only the concepts in <code>clinosim/codes/data/snomed-ct.yaml</code> are kept in memory.</p>
+<h2 id="8-cdc-cvx-and-the-us-core-package">8. CDC CVX and the US Core package<a class="headerlink" href="#8-cdc-cvx-and-the-us-core-package" title="Permanent link">&para;</a></h2>
+<p><strong>CVX</strong> (source <code>cvx</code>, CDC public-domain material under the conditions of the CDC page "Use of Agency Materials": attribution, a non-endorsement disclaimer, no change of the substantive content, a statement that the material is available free from CDC; all four are in <code>NOTICE</code>). The file is <code>cvx.txt</code> as CDC publishes it (seven <code>|</code>-separated fields per line and no header row, so the manifest names the columns; a byte order mark, CRLF line ends and codes padded with blanks, all kept). <code>clinosim/codes/cvx.py</code> reads it: the English name of a CVX code is the Short Description. <code>clinosim/codes/data/cvx.yaml</code> lists the codes clinosim uses with clinosim's own Japanese wording and holds no English text; the loader adds the English name when it builds the code system. A code that the CDC file does not list fails a test.</p>
+<p><strong>US Core</strong> (source <code>us-core</code>, CC0 per the package's <code>package.json</code> and the IG page). The package is <code>hl7.fhir.us.core-9.0.0.tgz</code> as the FHIR package registry serves it. <code>clinosim/codes/us_core_package.py</code> reads from it (a) the canonical URL of a StructureDefinition from the package's own <code>.index.json</code>, and (b) the concept displays of the CodeSystems <code>us-core-category</code> and <code>us-core-documentreference-category</code>. <code>fhir-profiles-us-core.yaml</code> names each profile by its id (for example <code>us-core-patient</code>); <code>codes.data_table("fhir-profiles-us-core")</code> returns the table with the addresses filled in, so callers are unchanged. The two category registries list codes with empty entries. clinosim's own mapping (a resource type to a profile id, a LOINC code to a vital-sign variant) stays clinosim data. A FHIR extension address that a builder writes in code (for example <code>us-core-race</code>) stays a literal, and a test checks that every US Core address written anywhere in <code>clinosim/</code> is one the package defines.</p>
+<p>Updating either file follows section 5. For CVX the comparison lists the codes of <code>cvx.yaml</code> whose Short Description changed or that the file marks <code>Inactive</code> since the last release.</p>
 
 
 
