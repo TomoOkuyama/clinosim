@@ -125,4 +125,4 @@ On a machine with network access run `clinosim terminology fetch --country jp`, 
 
 ## What the released datasets were built with
 
-The dataset presets (`us-100`, `us-1000`, `jp-100`, `jp-1000`) are built by the release workflow with the editions the manifest names at that release. The editions at the time of writing are listed in the [datasheet](../reference/datasheet.md#terminology-editions); `clinosim terminology status` prints them for the version you installed. See [JP-CLINS](../jp-clins.md) for what the JP laboratory coding looks like.
+The dataset presets (`us-100`, `us-1000`, `jp-100`, `jp-1000`) are built with the editions the manifest names for the version you installed. The editions at the time of writing are listed in the [datasheet](../reference/datasheet.md#terminology-editions); `clinosim terminology status` prints them for the version you installed. See [JP-CLINS](../jp-clins.md) for what the JP laboratory coding looks like.

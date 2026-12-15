@@ -1,9 +1,9 @@
 """Print every figure that the dataset cards and the datasheet quote.
 
-Builds each preset with the exact commands of `.github/workflows/release.yml`
-(`clinosim dataset build NAME --output DIR`; for the JP presets also the strict
-`clinosim eval --country JP --only-axes jp_clins_lab_compliance` gate, and a
-`tar -czf` of the folder), then counts the figures from the output files, so
+Builds each preset with `clinosim dataset build NAME --output DIR` (for the JP
+presets also the strict `clinosim eval --country JP --only-axes
+jp_clins_lab_compliance` gate, and a `tar -czf` of the folder to report its
+size), then counts the figures from the output files, so
 the maintainer can re-run it at the release tag and paste the result into the
 cards (`datasets/*/README*.md`) and `docs/reference/datasheet*.md`.
 
@@ -181,7 +181,7 @@ def evaluate(name: str, out: Path) -> dict:
 
 
 def build_preset(name: str, workdir: Path) -> tuple[Path, dict]:
-    """Build one preset as release.yml does and return its directory and timings."""
+    """Build one preset (the release workflow no longer builds presets) and return its directory and timings."""
     out = workdir / name
     started = time.monotonic()
     build = run_cli("dataset", "build", name, "--output", str(out))

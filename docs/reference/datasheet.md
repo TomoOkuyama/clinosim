@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (counted at commit `4a60d6da2`, with `scripts/dataset_figures.py`, which builds each preset with the commands of the release workflow and prints every figure on this page), and from the v0.7.5 release assets. A preset fixes its options, not its content: the content changes with the clinosim version, so every release publishes its own tarballs. Re-count on the version you use; each tarball holds `summary/cohort-summary.json` for that purpose.
+The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (counted at commit `4a60d6da2`, with `scripts/dataset_figures.py`, which builds each preset with `clinosim dataset build` and prints every figure on this page), . A preset fixes its options, not its content: the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -51,7 +51,6 @@ us-100/
 | FHIR `MedicationRequest` | 323 | 256 | 5,924 | 5,911 |
 | FHIR `DiagnosticReport` | 234 | 321 | 6,677 | 8,505 |
 | Narrative documents (template) | 158 (en) | 203 (ja) | 3,473 (en) | 5,008 (ja) |
-| Size of the v0.7.5 release tarball | 1.3 MB | 0.46 MB | 18.7 MB | 25.5 MB |
 | Size of the v0.7.5 FHIR files, unpacked | 12.6 MB | 4.8 MB | 163 MB | 254 MB |
 
 The counts of one preset move between versions: the `jp-100` of v0.7.5 holds 43 patients, 63 encounters and no inpatient stay, and its `us-100` holds 62 patients and 5 inpatient stays. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR `Encounter` count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an `Encounter` of its own).
@@ -78,7 +77,7 @@ The counts of one preset move between versions: the `jp-100` of v0.7.5 holds 43 
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets of a release are built **with the JP-CLINS packages** (the release workflow fetches them with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a `jp-1000` build for 11,642 of 11,642; counted at commit `4a60d6da2`). The release fails if a JP preset does not pass that axis. See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the JP-CLINS packages** (fetched with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a `jp-1000` build for 11,642 of 11,642; counted at commit `4a60d6da2`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -110,7 +109,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 ## Distribution
 
-**How is it distributed?** Each tagged release attaches `clinosim-dataset-<name>-v<VERSION>.tar.gz` for the four presets to its [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases), and the same data can be built locally with `clinosim dataset build <name> --output <dir>` (`--output` is overwritten if it exists). Tarballs hold one directory named after the preset.
+**How is it distributed?** The data is not distributed as files. Releases attach only the Python package (sdist and wheel). The presets carry codes and display texts that other organisations own and that clinosim does not bundle, so each user generates the data after `clinosim terminology fetch --country us|jp`, with `clinosim dataset build <name> --output <dir>` (`--output` is overwritten if it exists), under any licence the content owner requires. A build writes one directory named after the preset.
 
 **License.** The MIT License covers clinosim's own code and data (see `LICENSE`).
 
@@ -121,7 +120,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 The owner, the edition and the files in which clinosim carries each terminology are listed in [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md); the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.
 
-**Citation.** Cite the clinosim release you built or downloaded; `CITATION.cff` at the repository root gives the reference text.
+**Citation.** Cite the clinosim release you built; `CITATION.cff` at the repository root gives the reference text.
 
 ## Terminology editions
 
@@ -154,6 +153,6 @@ How to obtain the fetched packages and how to move to a newer edition: [Terminol
 
 **Who maintains it?** The clinosim maintainers, through the GitHub repository. Report a problem as an issue; the severity scale is in [Issue severity](../development/issue-severity.md).
 
-**Will it be updated?** The presets are rebuilt by the release workflow for every tagged release, with the options above. A release's data can differ from the previous release's (see [what a release means for your data](../getting-started/versioning.md#what-a-release-means-for-your-data)), so pin the tag.
+**Will it be updated?** The presets are not distributed as files; each release changes what the options above produce. A release's data can differ from the previous release's (see [what a release means for your data](../getting-started/versioning.md#what-a-release-means-for-your-data)), so pin the tag.
 
-**How do I know which version I have?** `cif/metadata.json` (`clinosim_version`, `cif_schema_version` where present) and `fhir_r4/_generator_metadata.json` (version, git commit). Note that the `_generator_metadata.json` of the v0.7.5 tarballs records `"dirty": true` for its commit, meaning the build tree had uncommitted changes when it ran.
+**How do I know which version I have?** `cif/metadata.json` (`clinosim_version`, `cif_schema_version` where present) and `fhir_r4/_generator_metadata.json` (version, git commit). Note that the `_generator_metadata.json` of the v0.7.5 builds records `"dirty": true` for its commit, meaning the build tree had uncommitted changes when it ran.

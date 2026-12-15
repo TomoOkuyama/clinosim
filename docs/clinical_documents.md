@@ -218,16 +218,14 @@ clinosim export-fhir --cif-dir ./cif --narrative-version ollama_en_v1 -o ./fhir_
 clinosim export-fhir --cif-dir ./cif --narrative-version bedrock_en_v1 -o ./fhir_bedrock
 ```
 
-The version-id string is chosen by the caller. In the published
-GitHub Release tarballs (see `clinosim-vX.Y.Z-*-*-narrative.tar.gz`
-assets), the shipped convention is:
+The version-id string is chosen by the caller. For narrative bundles you share,
+the suggested convention is:
 
-- **template tarball**: `cif/narratives/template/`, `current_version.txt = "template"`.
-- **llm-polished tarball**: `cif/narratives/{template,llm-polished}/`
+- **template bundle**: `cif/narratives/template/`, `current_version.txt = "template"`.
+- **llm-polished bundle**: `cif/narratives/{template,llm-polished}/`
   (both directories present), `current_version.txt = "llm-polished"`.
 
-Local runs are free to use any label; only the release-asset
-convention is fixed.
+Local runs are free to use any label.
 
 ---
 

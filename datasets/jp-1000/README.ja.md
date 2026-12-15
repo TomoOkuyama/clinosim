@@ -20,7 +20,7 @@
 
 ## 内容
 
-ビルドが書き出すディレクトリです (リリース tarball ではフォルダ `jp-1000/` の下に入っています)。
+ビルドが書き出すディレクトリです (フォルダ `jp-1000/` が書き出されます)。
 
 ```
 jp-1000/
@@ -50,7 +50,7 @@ jp-1000/
 | FHIR `Patient` / `Encounter` / `Condition` | 593 / 2,323 / 2,098 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 62,018 / 5,911 / 8,505 |
 | narrative 文書 | 5,008 |
-| リリース tarball と展開後の FHIR ファイル (v0.7.5) | 25.5 MB と 254 MB |
+| 展開後の FHIR ファイル (v0.7.5 のビルド) | 254 MB |
 
 **narrative。** テンプレート narrative のみ (日本語、`llm_mode` は `none`) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` です。
 
@@ -81,7 +81,7 @@ pip install clinosim
 clinosim dataset build jp-1000 --output ./jp-1000      # 開発機で約 1 分。ディレクトリが既にあれば上書き
 ```
 
-同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。タグ付きリリースごとに `clinosim-dataset-jp-1000-v<VERSION>.tar.gz` が [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases) に添付されます。
+同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim terminology fetch --country jp` で用語を取得してから `clinosim dataset build jp-1000` で作ってください。
 
 JP プリセットには、同梱されていない JP-CLINS パッケージが必要です。一度だけ取得してください ([用語体系の取得と更新](../../docs/getting-started/terminologies.ja.md))。
 
@@ -101,4 +101,4 @@ MIT ライセンスが覆うのは clinosim 自身のコードとデータです
 
 ## 引用
 
-作成またはダウンロードした clinosim のリリースを、リポジトリ直下の [`CITATION.cff`](../../CITATION.cff) に従って引用し、プリセット名と clinosim のバージョンを併記してください。
+作成した clinosim のリリースを、リポジトリ直下の [`CITATION.cff`](../../CITATION.cff) に従って引用し、プリセット名と clinosim のバージョンを併記してください。

@@ -2,7 +2,7 @@
 
 `us-100`、`us-1000`、`jp-100`、`jp-1000` の 4 つの名前付きプリセットのデータシートです。データシートの流れに沿って、動機、構成、収集過程、前処理、用途、既知の限界、配布、保守の順に書いています。4 つの[データセットカード](datasets.ja.md)が共有し、各カードはそのプリセット固有の事柄を足します。安全な使い方は[データを使うときの手引き](using-the-data.ja.md)、何に対して確認されているかは[検証と限界](validation-and-limitations.ja.md)を読んでください。
 
-以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット `4a60d6da2` で、`scripts/dataset_figures.py` を使って数えました。このスクリプトは、リリースのワークフローと同じコマンドで各プリセットをビルドし、このページの数字をすべて出力します) で `clinosim dataset build` を使って 4 つのプリセットを作ったビルドと、v0.7.5 のリリース成果物から取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わるので、リリースごとに専用の tarball が公開されます。使うバージョンで数え直してください。各 tarball には、そのための `summary/cohort-summary.json` が入っています。
+以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット `4a60d6da2` で、`scripts/dataset_figures.py` を使って数えました。このスクリプトは `clinosim dataset build` で各プリセットをビルドし、このページの数字をすべて出力します) で `clinosim dataset build` を使って 4 つのプリセットを作ったビルドから取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための `summary/cohort-summary.json` が書き出されます。
 
 ## 動機
 
@@ -51,7 +51,6 @@ us-100/
 | FHIR `MedicationRequest` | 323 | 256 | 5,924 | 5,911 |
 | FHIR `DiagnosticReport` | 234 | 321 | 6,677 | 8,505 |
 | narrative 文書 (テンプレート) | 158 (英語) | 203 (日本語) | 3,473 (英語) | 5,008 (日本語) |
-| v0.7.5 リリース tarball のサイズ | 1.3 MB | 0.46 MB | 18.7 MB | 25.5 MB |
 | v0.7.5 の FHIR ファイル (展開後) | 12.6 MB | 4.8 MB | 163 MB | 254 MB |
 
 同じプリセットの件数もバージョンで動きます。v0.7.5 の `jp-100` は患者 43、受診 63、入院なし、`us-100` は患者 62、入院 5 件でした。100 人のプリセットはスモークテスト用の素材であり、率を推定する標本ではありません。FHIR の `Encounter` 数は CIF のレコード数を上回ることがあります (例: 救急外来経由の入院では、救急の部分が独立した `Encounter` になります)。
@@ -78,7 +77,7 @@ us-100/
 
 ## 前処理、クリーニング、ラベル付け
 
-整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。リリースの JP プリセットは **JP-CLINS パッケージを使って**ビルドされます (リリースのワークフローが `clinosim terminology fetch --country jp` で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 425 件で通ります (`jp-1000` のビルドは 11,642 件中 11,642 件。コミット `4a60d6da2` で確認)。JP プリセットがこの軸を通らなければリリースは失敗します。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
+整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは **JP-CLINS パッケージを使って**ビルドされます (`clinosim terminology fetch --country jp` で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 425 件で通ります (`jp-1000` のビルドは 11,642 件中 11,642 件。コミット `4a60d6da2` で確認)。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
 
 ## 用途
 
@@ -110,7 +109,7 @@ us-100/
 
 ## 配布
 
-**どう配布するか。** タグ付きリリースごとに、4 つのプリセットの `clinosim-dataset-<name>-v<VERSION>.tar.gz` を [GitHub Release](https://github.com/TomoOkuyama/clinosim/releases) に添付します。同じデータは `clinosim dataset build <name> --output <dir>` でローカルにも作れます (`--output` が既にあれば上書きされます)。tarball にはプリセット名のディレクトリが 1 つ入っています。
+**どう配布するか。** データはファイルとして配布しません。リリースに添付されるのは Python パッケージ (sdist と wheel) だけです。プリセットには、他の組織が権利を持ち clinosim が同梱しないコードと表示名が入るため、利用者が `clinosim terminology fetch --country us|jp` のあとに `clinosim dataset build <name> --output <dir>` で自分で生成します。内容の所有者がライセンスを求める場合は、その下で使ってください (`--output` が既にあれば上書きされます)。ビルドはプリセット名のディレクトリを 1 つ書き出します。
 
 **ライセンス。** MIT ライセンスが覆うのは clinosim 自身のコードとデータです (`LICENSE` を参照)。
 
@@ -121,7 +120,7 @@ us-100/
 
 各用語体系の所有者、版、clinosim でそれを収めているファイルは [`NOTICE`](../../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。各所有者のページが、その内容の利用条件を示します。データセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。
 
-**引用。** 作成またはダウンロードした clinosim のリリースを引用してください。引用文はリポジトリ直下の `CITATION.cff` にあります。
+**引用。** 作成した clinosim のリリースを引用してください。引用文はリポジトリ直下の `CITATION.cff` にあります。
 
 ## 用語体系の版
 
@@ -154,6 +153,6 @@ us-100/
 
 **誰が保守するか。** GitHub リポジトリを通じて clinosim のメンテナです。問題は Issue で報告してください。重大度の尺度は [Issue の重大度](../development/issue-severity.ja.md)にあります。
 
-**更新されるか。** タグ付きリリースごとに、リリースのワークフローが上のオプションでプリセットを作り直します。リリース間でデータが変わることがあるため ([リリース番号がデータに意味すること](../getting-started/versioning.ja.md#リリース番号がデータに意味すること)参照)、タグを固定してください。
+**更新されるか。** プリセットはファイルとして配布しません。リリース間で上のオプションが作るデータが変わることがあるため ([リリース番号がデータに意味すること](../getting-started/versioning.ja.md#リリース番号がデータに意味すること)参照)、タグを固定してください。
 
-**どのバージョンか確かめるには。** `cif/metadata.json` (`clinosim_version`、あれば `cif_schema_version`) と `fhir_r4/_generator_metadata.json` (バージョン、git コミット) を見ます。v0.7.5 の tarball の `_generator_metadata.json` は、そのコミットについて `"dirty": true` と記録しています。ビルド時の作業ツリーにコミットされていない変更があったことを意味します。
+**どのバージョンか確かめるには。** `cif/metadata.json` (`clinosim_version`、あれば `cif_schema_version`) と `fhir_r4/_generator_metadata.json` (バージョン、git コミット) を見ます。v0.7.5 のビルドの `_generator_metadata.json` は、そのコミットについて `"dirty": true` と記録しています。ビルド時の作業ツリーにコミットされていない変更があったことを意味します。
