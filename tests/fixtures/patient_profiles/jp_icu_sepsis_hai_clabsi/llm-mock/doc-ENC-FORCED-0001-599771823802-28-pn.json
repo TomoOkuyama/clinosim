@@ -33,7 +33,7 @@
       "pn_complications": "[Mock LLM response #13 — pn_complications]",
       "pn_consent": "インフォームド・コンセント: 緊急処置のため、同意書の取得に先立ち推定同意（緊急避難）のもとに施行した。",
       "pn_course": "[Mock LLM response #13 — pn_course]",
-      "pn_performer": "実施者: 若林 淳医師。",
+      "pn_performer": "実施者: 安西 春彦医師。",
       "pn_postop_plan": "[Mock LLM response #13 — pn_postop_plan]",
       "pn_procedure_name": "処置名: 救命のための気管挿管（J044）／術式区分: 気管挿管。",
       "pn_specimens": "検体の有無: 検体採取なし。"
