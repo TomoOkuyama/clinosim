@@ -168,38 +168,24 @@ def test_run_beta_emits_service_request_ndjson_us():
 
 @pytest.mark.integration
 def test_run_beta_emits_service_request_jp_with_ja_label():
-    """JP cohort: SR.category SNOMED 108252007 (lab) keeps its Japanese label
-    ("臨床検査") — after P2 A the `display` on the SNOMED coding is stripped
-    (HAPI Validator rejects Japanese `display` on the SNOMED CodeSystem as
-    "Wrong Display Name") and the label survives in the enclosing
-    CodeableConcept's `text` field.
+    """JP cohort: ServiceRequest.category carries no SNOMED CT coding (Issue #4946, SNOMED CT is
+    US-only). A lab order keeps the HL7 v2-0074 "LAB" coding, and the Japanese label "臨床検査"
+    stays in the CodeableConcept's `text`.
     """
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "out"
         run_generate("JP", 100, 42, out)
         sr_files = list(out.rglob("ServiceRequest.ndjson"))
         assert sr_files, "ServiceRequest.ndjson not found for JP cohort"
-        # CY7-05 (structural): ED encounter emit added imaging SRs to the JP
-        # cohort with SNOMED 363679005 "画像診断" category — this test
-        # validates the LAB category localization only, so imaging SRs are
-        # filtered out here (the imaging category localization is
-        # separately covered by test_run_beta_emits_service_request_jp_imaging).
+        found_lab = False
         for line in sr_files[0].read_text().splitlines():
             if not line.strip():
                 continue
             sr = json.loads(line)
-            entry = next(
-                (e for e in sr["category"] if any(c.get("code") == "108252007" for c in e.get("coding", []))),
-                None,
-            )
-            if entry is None:
-                continue  # not a lab SR (imaging / other) — skip
-            snomed = next(c for c in entry["coding"] if c.get("code") == "108252007")
-            # SNOMED is English-only: the coding carries its English display
-            # (code-mapping spec §5.3, Issue #3026), never a Japanese one.
-            assert snomed.get("display") == "Laboratory procedure", (
-                f"SNOMED 108252007 display: {snomed.get('display')!r}"
-            )
-            # CodeableConcept.text preserves the Japanese label.
-            assert entry.get("text") == "臨床検査", f"Expected category.text '臨床検査', got {entry.get('text')!r}"
-            break  # one sample is sufficient
+            for entry in sr.get("category", []):
+                for c in entry.get("coding", []):
+                    assert "snomed.info" not in c.get("system", ""), f"SNOMED CT in JP SR.category: {c}"
+                if any(c.get("code") == "LAB" for c in entry.get("coding", [])):
+                    assert entry.get("text") == "臨床検査", f"category.text: {entry.get('text')!r}"
+                    found_lab = True
+        assert found_lab, "no lab ServiceRequest with the v2-0074 LAB category in the JP cohort"
