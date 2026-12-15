@@ -23,6 +23,7 @@ from clinosim.codes import get_system_uri, system_key_for
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_diagnosis_code
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
@@ -76,7 +77,7 @@ def _bb_hai_conditions(ctx: BundleContext) -> list[dict]:
         icd_country = map_diagnosis_code(icd_internal, country)
         icd_sys_key = system_key_for("diagnosis", country)
         icd_disp = registry_display(icd_sys_key, icd_country, lang) or ""
-        snomed_disp = registry_display("snomed-ct", snomed, lang) or ""
+        snomed_disp = snomed_text(snomed, lang) or ""
         coding: list[dict[str, Any]] = [
             {
                 "system": get_system_uri(icd_sys_key),

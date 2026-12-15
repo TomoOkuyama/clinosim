@@ -1,0 +1,283 @@
+# What it is: The rule that keeps SNOMED CT out of Japanese output. For every SNOMED CT concept the generator can attach to
+#   an element of a Japanese record, it gives clinosim's own Japanese wording and, where a Japanese code system defines the
+#   same concept, the Japanese code that replaces the SNOMED CT code (route, clinical department, specimen material,
+#   practitioner role, procedure outcome and category, blood group, infectious agent, severity, result interpretation).
+#   A concept with no Japanese code is written as Japanese text only (CodeableConcept.text). The `elements` section lists
+#   the few elements that follow a different rule.
+# Affects: Every Japanese FHIR record that would otherwise carry a http://snomed.info/sct coding: specimen type, order and
+#   report category, report conclusion, drug and vaccine route, vaccination site, care-team and practitioner roles and
+#   specialties, severity, stage, body site, procedure parts, device type, blood group, level of consciousness, smoking and
+#   drinking answers, resuscitation status, allergy and family-history entries, culture organisms. Japanese output carries
+#   no SNOMED CT coding after this rule runs; US output is not changed.
+# Read by: clinosim/locale/snomed_policy.py (load_snomed_policy), applied to each FHIR resource of a country whose profile
+#   has the feature snomed_ct switched off (clinosim/modules/output/fhir_r4/post_process/snomed_policy.py).
+# How to edit: Text edit only; keep one concept per line. `snomed` lists the concept identifiers the generator uses for the
+#   concept (identifiers only, no SNOMED CT text); `text` is clinosim's own wording (a language map) and is never copied from a SNOMED CT
+#   description; `jp` names a code system key of clinosim/codes (fetched_systems.yaml or a data file) and a code that exists
+#   in it. `jp_at` gives a different Japanese code for one element path. Add a concept here before a new SNOMED CT identifier
+#   can reach Japanese output; docs/design-guides/code-mapping-and-localization-spec.md section 3.4 states the rule.
+# Units: n/a (no numeric values).
+# Source: clinosim's own choices. Japanese codes: JP Core 1.1.2-clins, JP-CLINS 1.13.0 and jpfhir-terminology 2.2606.0
+#   (route codes, SS-MIX2 clinical department codes, JLAC10 sample material, practitioner role, procedure outcome and
+#   category, blood group result codes, microbiology infectious agent codes, condition severity) and HL7 v3
+#   ObservationInterpretation, each checked against the CodeSystem file of the fetched package.
+# Terms: SNOMED CT = an international clinical vocabulary that needs a licence in Japan. JP Core / JP-CLINS = Japanese FHIR
+#   profiles. CodeableConcept = a FHIR value with codes and a free-text label. Concept = one clinical meaning. See
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: country-mapping
+  name: code_mapping_snomed
+  source: clinosim
+
+# Elements (resource type and dotted path, no list positions) that follow a different rule.
+#   uncoded: omit  -> when no Japanese code remains, the element is dropped instead of kept as text.
+#   jp_code: false -> never replace by a Japanese code; keep the text only.
+elements:
+  DiagnosticReport.category: {uncoded: omit}
+  ServiceRequest.category: {uncoded: omit}
+  Specimen.condition: {jp_code: false}
+
+concepts:
+
+  # Drug and vaccine routes (Japanese code: the JP Core route codes, HL7 table 0162 based)
+  route_oral: {snomed: ["26643006"], text: {ja: 経口}, jp: {system: jp-route-codes, code: "PO"}}
+  route_intravenous: {snomed: ["47625008"], text: {ja: 静注}, jp: {system: jp-route-codes, code: "IV"}}
+  route_subcutaneous: {snomed: ["34206005"], text: {ja: 皮下注}, jp: {system: jp-route-codes, code: "SC"}}
+  route_intramuscular: {snomed: ["78421000"], text: {ja: 筋注}, jp: {system: jp-route-codes, code: "IM"}}
+  route_sublingual: {snomed: ["37839007"], text: {ja: 舌下}, jp: {system: jp-route-codes, code: "SL"}}
+  route_rectal: {snomed: ["37161004"], text: {ja: 直腸}, jp: {system: jp-route-codes, code: "PR"}}
+  route_inhaled: {snomed: ["447694001"], text: {ja: 吸入}, jp: {system: jp-route-codes, code: "IH"}}
+  route_topical: {snomed: ["6064005"], text: {ja: 外用}, jp: {system: jp-route-codes, code: "TP"}}
+  route_ophthalmic: {snomed: ["54485002"], text: {ja: 点眼}, jp: {system: jp-route-codes, code: "OP"}}
+  route_infiltration: {snomed: ["718329006"], text: {ja: 局所浸潤}}
+  route_intra_articular: {snomed: ["12130007"], text: {ja: 関節内注}}
+  route_percutaneous: {snomed: ["428191002"], text: {ja: 経皮}}
+
+  # Condition severity (Japanese code: JP Core condition severity)
+  severity_mild: {snomed: ["255604002"], text: {ja: 軽度}, jp: {system: jp-condition-severity, code: "MI"}}
+  severity_moderate: {snomed: ["6736007"], text: {ja: 中度}, jp: {system: jp-condition-severity, code: "MO"}}
+  severity_severe: {snomed: ["24484000"], text: {ja: 重度}, jp: {system: jp-condition-severity, code: "SE"}}
+
+  # Specimen type (Japanese code: JLAC10 sample material of JP Core)
+  specimen_blood: {snomed: ["119297000"], text: {ja: 血液検体}, jp: {system: jp-specimen-material-jlac10, code: "017"}}
+  specimen_arterial_blood: {snomed: ["122552005"], text: {ja: 動脈血検体}, jp: {system: jp-specimen-material-jlac10, code: "020"}}
+  specimen_capillary_blood: {snomed: ["122554006"], text: {ja: 毛細血管血検体}, jp: {system: jp-specimen-material-jlac10, code: "021"}}
+  specimen_urine: {snomed: ["122575003"], text: {ja: 尿検体}, jp: {system: jp-specimen-material-jlac10, code: "001"}}
+  specimen_sputum: {snomed: ["119334006"], text: {ja: 喀痰検体}, jp: {system: jp-specimen-material-jlac10, code: "061"}}
+  specimen_appendix: {snomed: ["421615004"], text: {ja: 虫垂標本}, jp: {system: jp-specimen-material-jlac10, code: "070"}}
+  specimen_gallbladder: {snomed: ["309205005"], text: {ja: 胆嚢標本}, jp: {system: jp-specimen-material-jlac10, code: "070"}}
+  specimen_colon_segment: {snomed: ["309488006"], text: {ja: 切除結腸標本}, jp: {system: jp-specimen-material-jlac10, code: "070"}}
+  specimen_wound_swab: {snomed: ["257261003"], text: {ja: 創部スワブ}}
+
+  # Order and report categories (the laboratory and imaging orders already carry the HL7 v2 table 0074 category)
+  order_category_laboratory: {snomed: ["108252007"], text: {ja: 臨床検査}}
+  order_category_imaging: {snomed: ["363679005"], text: {ja: 画像診断}}
+  category_evaluation: {snomed: ["386053000"], text: {ja: 評価的処置}, jp_at: {Procedure.category: {system: jp-procedure-category, code: "JPPCC005"}}}
+  procedure_category_surgical: {snomed: ["387713003"], text: {ja: 手術}, jp: {system: jp-procedure-category, code: "JPPCC004"}}
+  procedure_category_therapeutic: {snomed: ["277132007"], text: {ja: 治療的処置}}
+  procedure_outcome_successful: {snomed: ["385669000"], text: {ja: 成功}, jp: {system: jp-procedure-outcome, code: "JPPOC001"}}
+
+  # Result interpretation (Japanese code: HL7 v3 ObservationInterpretation, which JP Core also uses)
+  interpretation_normal: {snomed: ["17621005"], text: {ja: 正常}, jp: {system: hl7-observation-interpretation, code: "N"}}
+  interpretation_abnormal: {snomed: ["263654008"], text: {ja: 異常}, jp: {system: hl7-observation-interpretation, code: "A"}}
+  interpretation_negative: {snomed: ["260385009"], text: {ja: 陰性}, jp: {system: hl7-observation-interpretation, code: "NEG"}}
+  culture_no_growth: {snomed: ["264868006"], text: {ja: 発育なし}}
+
+  # Blood group (Japanese code: JP-CLINS blood group result codes; the package spells the display in full-width letters and its Japanese designation in half-width ones, so the coding carries no display)
+  blood_abo_a: {snomed: ["112144000"], text: {ja: A型}, jp: {system: jp-clins-blood-abo, code: "1", display: false}}
+  blood_abo_b: {snomed: ["112149005"], text: {ja: B型}, jp: {system: jp-clins-blood-abo, code: "2", display: false}}
+  blood_abo_ab: {snomed: ["165743006"], text: {ja: AB型}, jp: {system: jp-clins-blood-abo, code: "3", display: false}}
+  blood_abo_o: {snomed: ["58460004"], text: {ja: O型}, jp: {system: jp-clins-blood-abo, code: "4", display: false}}
+  blood_rh_positive: {snomed: ["165747007"], text: {ja: RhD陽性}, jp: {system: jp-clins-blood-rh, code: "1", display: false}}
+  blood_rh_negative: {snomed: ["165746003"], text: {ja: RhD陰性}, jp: {system: jp-clins-blood-rh, code: "2", display: false}}
+
+  # Culture organisms (Japanese code: JP Core microbiology infectious agent codes)
+  organism_streptococcus_pneumoniae: {snomed: ["9861002"], text: {ja: 肺炎球菌}, jp: {system: jp-microbiology-infectious-agent, code: "1131"}}
+  organism_haemophilus_influenzae: {snomed: ["44470000"], text: {ja: インフルエンザ菌}, jp: {system: jp-microbiology-infectious-agent, code: "3201"}}
+  organism_staphylococcus_aureus: {snomed: ["3092008"], text: {ja: 黄色ブドウ球菌}, jp: {system: jp-microbiology-infectious-agent, code: "1301"}}
+  organism_streptococcus_pyogenes: {snomed: ["80166006"], text: {ja: 化膿レンサ球菌}, jp: {system: jp-microbiology-infectious-agent, code: "1111"}}
+  organism_escherichia_coli: {snomed: ["112283007"], text: {ja: 大腸菌}, jp: {system: jp-microbiology-infectious-agent, code: "2001"}}
+  organism_klebsiella_pneumoniae: {snomed: ["56415008"], text: {ja: 肺炎桿菌}, jp: {system: jp-microbiology-infectious-agent, code: "2351"}}
+  organism_pseudomonas_aeruginosa: {snomed: ["52499004"], text: {ja: 緑膿菌}, jp: {system: jp-microbiology-infectious-agent, code: "4001"}}
+  organism_proteus_mirabilis: {snomed: ["73457008"], text: {ja: プロテウス・ミラビリス}, jp: {system: jp-microbiology-infectious-agent, code: "2201"}}
+  organism_enterococcus_faecalis: {snomed: ["78065002"], text: {ja: 腸球菌（E. faecalis）}, jp: {system: jp-microbiology-infectious-agent, code: "1201"}}
+  organism_staphylococcus_epidermidis: {snomed: ["60875001"], text: {ja: 表皮ブドウ球菌}, jp: {system: jp-microbiology-infectious-agent, code: "1312"}}
+  organism_candida_albicans: {snomed: ["53326005"], text: {ja: カンジダ・アルビカンス}, jp: {system: jp-microbiology-infectious-agent, code: "7001"}}
+  organism_enterobacter_cloacae: {snomed: ["14385002"], text: {ja: エンテロバクター・クロアカエ}, jp: {system: jp-microbiology-infectious-agent, code: "2151"}}
+  organism_acinetobacter_baumannii: {snomed: ["91288006"], text: {ja: アシネトバクター・バウマニ}, jp: {system: jp-microbiology-infectious-agent, code: "4402"}}
+  organism_stenotrophomonas_maltophilia: {snomed: ["113697002"], text: {ja: ステノトロフォモナス・マルトフィリア}, jp: {system: jp-microbiology-infectious-agent, code: "4151"}}
+
+  # Staff roles and professions (Japanese code: JP Core practitioner role)
+  role_physician: {snomed: ["309343006"], text: {ja: 医師}, jp: {system: jp-practitioner-role, code: "JPR10000"}}
+  role_rehabilitation_physician: {snomed: ["309360001"], text: {ja: リハビリテーション科医}, jp: {system: jp-practitioner-role, code: "JPR10000"}}
+  role_surgeon: {snomed: ["304292004"], text: {ja: 執刀医}, jp: {system: jp-practitioner-role, code: "JPR10000"}}
+  role_anesthesiologist: {snomed: ["88189002"], text: {ja: 麻酔科医}, jp: {system: jp-practitioner-role, code: "JPR10000"}}
+  role_nurse: {snomed: ["224535009", "106292003"], text: {ja: 看護師}, jp: {system: jp-practitioner-role, code: "JPR20000"}}
+  role_pharmacist: {snomed: ["46255001"], text: {ja: 薬剤師}, jp: {system: jp-practitioner-role, code: "JPR30000"}}
+  role_laboratory_technician: {snomed: ["159282002"], text: {ja: 臨床検査技師}, jp: {system: jp-practitioner-role, code: "JPR30100"}}
+  role_physical_therapist: {snomed: ["36682004"], text: {ja: 理学療法士}, jp: {system: jp-practitioner-role, code: "JPR30400"}}
+  role_occupational_therapist: {snomed: ["80546007"], text: {ja: 作業療法士}, jp: {system: jp-practitioner-role, code: "JPR30500"}}
+  role_speech_therapist: {snomed: ["159026005"], text: {ja: 言語聴覚士}, jp: {system: jp-practitioner-role, code: "JPR30600"}}
+  role_dietitian: {snomed: ["159033005"], text: {ja: 管理栄養士}, jp: {system: jp-practitioner-role, code: "JPR30900"}}
+  role_social_worker: {snomed: ["106328005"], text: {ja: 医療ソーシャルワーカー}, jp: {system: jp-practitioner-role, code: "JPR50300"}}
+  role_respiratory_therapist: {snomed: ["442867008"], text: {ja: 呼吸療法士}}
+
+  # Clinical departments (Japanese code: SS-MIX2 clinical department codes of JAMI; a department without an exact entry is text only)
+  department_internal_medicine: {snomed: ["419192003"], text: {ja: 内科}, jp: {system: jp-department-ssmix, code: "01"}}
+  department_cardiology: {snomed: ["394579002"], text: {ja: 循環器内科}, jp: {system: jp-department-ssmix, code: "081"}}
+  department_pulmonology: {snomed: ["418112009"], text: {ja: 呼吸器内科}, jp: {system: jp-department-ssmix, code: "45"}}
+  department_gastroenterology: {snomed: ["394584008"], text: {ja: 消化器内科}, jp: {system: jp-department-ssmix, code: "70"}}
+  department_nephrology: {snomed: ["394589003"], text: {ja: 腎臓内科}, jp: {system: jp-department-ssmix, code: "48"}}
+  department_endocrinology: {snomed: ["394583002"], text: {ja: 内分泌・代謝内科}, jp: {system: jp-department-ssmix, code: "53"}}
+  department_neurology: {snomed: ["394591006"], text: {ja: 神経内科}, jp: {system: jp-department-ssmix, code: "04"}}
+  department_general_surgery: {snomed: ["394609007"], text: {ja: 外科}, jp: {system: jp-department-ssmix, code: "10"}}
+  department_orthopedics: {snomed: ["394801008"], text: {ja: 整形外科}, jp: {system: jp-department-ssmix, code: "11"}}
+  department_neurosurgery: {snomed: ["394610002"], text: {ja: 脳神経外科}, jp: {system: jp-department-ssmix, code: "14"}}
+  department_emergency_medicine: {snomed: ["773568002"], text: {ja: 救急科}, jp: {system: jp-department-ssmix, code: "39"}}
+  department_anesthesiology: {snomed: ["394577000"], text: {ja: 麻酔科}, jp: {system: jp-department-ssmix, code: "31"}}
+  department_primary_care: {snomed: ["394814009"], text: {ja: 総合診療科}, jp: {system: jp-department-ssmix, code: "51"}}
+  department_obstetrics_gynecology: {snomed: ["394585009"], text: {ja: 産婦人科}, jp: {system: jp-department-ssmix, code: "23"}}
+  department_pediatrics: {snomed: ["394537008"], text: {ja: 小児科}, jp: {system: jp-department-ssmix, code: "09"}}
+  department_ophthalmology: {snomed: ["394594003"], text: {ja: 眼科}, jp: {system: jp-department-ssmix, code: "26"}}
+  department_psychiatry: {snomed: ["394587001"], text: {ja: 精神科}, jp: {system: jp-department-ssmix, code: "02"}}
+  department_radiology: {snomed: ["394914008"], text: {ja: 放射線科}, jp: {system: jp-department-ssmix, code: "30"}}
+  department_rehabilitation: {snomed: ["394602003"], text: {ja: リハビリテーション科}, jp: {system: jp-department-ssmix, code: "36"}}
+  department_laboratory: {snomed: ["1255736009"], text: {ja: 検査科}, jp: {system: jp-department-ssmix, code: "38"}}
+  department_pharmacy: {snomed: ["1258957008"], text: {ja: 薬剤科}, jp: {system: jp-department-ssmix, code: "8E"}}
+  department_nutrition: {snomed: ["1256115008"], text: {ja: 栄養管理科}}
+  department_oncology: {snomed: ["394593009"], text: {ja: 腫瘍内科}}
+
+  # Encounter types
+  encounter_inpatient: {snomed: ["32485007"], text: {ja: 入院}}
+  encounter_emergency: {snomed: ["4525004"], text: {ja: 救急外来受診}}
+  encounter_outpatient: {snomed: ["270427003"], text: {ja: 外来受診}}
+  encounter_icu: {snomed: ["183452005"], text: {ja: 集中治療室への入室}}
+  encounter_checkup_followup: {snomed: ["185349003"], text: {ja: 健康診断・慢性疾患フォローアップ外来}}
+  encounter_first_visit: {snomed: ["11429006"], text: {ja: 初診}}
+
+  # Level of consciousness, social history answers and resuscitation status (no Japanese code system defines these answers)
+  consciousness_alert: {snomed: ["248234008"], text: {ja: 意識清明}}
+  consciousness_voice: {snomed: ["300202002"], text: {ja: 呼びかけに反応}}
+  consciousness_pain: {snomed: ["450847001"], text: {ja: 痛み刺激に反応}}
+  consciousness_unresponsive: {snomed: ["422768004"], text: {ja: 無反応}}
+  alcohol_non_drinker: {snomed: ["105542008"], text: {ja: 非飲酒者}}
+  alcohol_social_drinker: {snomed: ["28127009"], text: {ja: 機会飲酒者}}
+  alcohol_heavy_drinker: {snomed: ["86933000"], text: {ja: 多量飲酒者}}
+  smoking_never: {snomed: ["266919005"], text: {ja: 喫煙歴なし}}
+  smoking_former: {snomed: ["8517006"], text: {ja: 元喫煙者}}
+  smoking_daily: {snomed: ["449868002"], text: {ja: 現在毎日喫煙}}
+  resuscitation_status: {snomed: ["304251008"], text: {ja: 蘇生ステータス}}
+  resuscitation_for: {snomed: ["304252001"], text: {ja: 蘇生処置を行う}}
+  resuscitation_not_for: {snomed: ["304253006"], text: {ja: 蘇生処置を行わない（DNAR）}}
+  palliative_care: {snomed: ["103735009"], text: {ja: 緩和ケア}}
+
+  # Scores and scales used as an Observation code
+  score_news2: {snomed: ["1287358002"], text: {ja: 早期警告スコア}}
+  score_hoehn_yahr: {snomed: ["716138005"], text: {ja: Hoehn-Yahr重症度}}
+  score_kurtzke: {snomed: ["273554001"], text: {ja: Kurtzke多発性硬化症評価尺度}}
+
+  # Allergy and family history entries
+  allergy_none_known: {snomed: ["716186003"], text: {ja: アレルギー歴なし}}
+  reaction_skin_eruption: {snomed: ["271807003"], text: {ja: 発疹}}
+  reaction_allergic_rhinitis: {snomed: ["61582004"], text: {ja: アレルギー性鼻炎}}
+  reaction_abdominal_pain: {snomed: ["21522001"], text: {ja: 腹痛}}
+  reaction_urticaria: {snomed: ["247472004"], text: {ja: 蕁麻疹}}
+  reaction_anaphylaxis: {snomed: ["39579001"], text: {ja: アナフィラキシー}}
+  family_history_none: {snomed: ["160266009"], text: {ja: 特記家族歴なし}}
+  history_of_pregnancy: {snomed: ["271903000"], text: {ja: 妊娠歴}}
+
+  # Devices
+  device_urinary_catheter: {snomed: ["23973005"], text: {ja: 膀胱留置カテーテル}}
+  device_home_cpap: {snomed: ["702172008"], text: {ja: 在宅用CPAP装置}}
+  device_central_venous_catheter: {snomed: ["52124006"], text: {ja: 中心静脈カテーテル}}
+  device_infusion_pump: {snomed: ["433296005"], text: {ja: 輸液ポンプ}}
+  oxygen_nasal_cannula: {snomed: ["336623009"], text: {ja: 鼻カニューラ}}
+  oxygen_mask: {snomed: ["336602003"], text: {ja: 酸素マスク}}
+  oxygen_nonrebreather_mask: {snomed: ["427591007"], text: {ja: リザーバー付き酸素マスク}}
+  oxygen_venturi_mask: {snomed: ["465433006"], text: {ja: ベンチュリーマスク}}
+  oxygen_high_flow_cannula: {snomed: ["426854004"], text: {ja: 高流量鼻カニューラ}}
+  oxygen_cpap_bipap_mask: {snomed: ["706226000"], text: {ja: CPAP・BiPAP用マスク}}
+  oxygen_ventilator: {snomed: ["706172005"], text: {ja: 人工呼吸器}}
+
+  # Disease stages and classes
+  stage_ckd_g1: {snomed: ["431855005"], text: {ja: CKD G1}}
+  stage_ckd_g2: {snomed: ["431856006"], text: {ja: CKD G2}}
+  stage_ckd_g3a: {snomed: ["700378005"], text: {ja: CKD G3a}}
+  stage_ckd_g3b: {snomed: ["700379002"], text: {ja: CKD G3b}}
+  stage_ckd_g4: {snomed: ["431857002"], text: {ja: CKD G4}}
+  stage_ckd_g5: {snomed: ["433146000"], text: {ja: CKD G5}}
+  stage_nyha_1: {snomed: ["420300004"], text: {ja: NYHA I度}}
+  stage_nyha_2: {snomed: ["421704003"], text: {ja: NYHA II度}}
+  stage_nyha_3: {snomed: ["420913000"], text: {ja: NYHA III度}}
+  stage_nyha_4: {snomed: ["422293003"], text: {ja: NYHA IV度}}
+  stage_gold_1: {snomed: ["313296004"], text: {ja: GOLD 1}}
+  stage_gold_2: {snomed: ["313297008"], text: {ja: GOLD 2}}
+  stage_gold_3: {snomed: ["313299006"], text: {ja: GOLD 3}}
+  stage_gold_4: {snomed: ["135836000"], text: {ja: GOLD 4}}
+  stage_asthma_mild_intermittent: {snomed: ["427679007"], text: {ja: 軽症間欠型}}
+  stage_asthma_mild_persistent: {snomed: ["426979002"], text: {ja: 軽症持続型}}
+  stage_asthma_moderate_persistent: {snomed: ["427295004"], text: {ja: 中等症持続型}}
+  stage_asthma_severe_persistent: {snomed: ["426656000"], text: {ja: 重症持続型}}
+  stage_hypertension_1: {snomed: ["827069000"], text: {ja: ステージ1}}
+  stage_hypertension_2: {snomed: ["827068008"], text: {ja: ステージ2}}
+  stage_angina_ccs_1: {snomed: ["61490001"], text: {ja: CCS I度}}
+  stage_angina_ccs_2: {snomed: ["41334000"], text: {ja: CCS II度}}
+  stage_angina_ccs_3: {snomed: ["85284003"], text: {ja: CCS III度}}
+  stage_angina_ccs_4: {snomed: ["89323001"], text: {ja: CCS IV度}}
+
+  # Body sites and sides (no Japanese code system defines them; JP_ProcedureBodySite and JP_ObservationBodySite are empty)
+  body_whole_body: {snomed: ["38266002"], text: {ja: 全身}}
+  body_head: {snomed: ["69536005"], text: {ja: 頭部}}
+  body_scalp: {snomed: ["41695006"], text: {ja: 頭皮}}
+  body_forehead: {snomed: ["52795006"], text: {ja: 前額部}}
+  body_lip: {snomed: ["48477009"], text: {ja: 口唇}}
+  body_oral_cavity: {snomed: ["74262004"], text: {ja: 口腔}}
+  body_brain: {snomed: ["12738006"], text: {ja: 脳}}
+  body_thorax: {snomed: ["51185008"], text: {ja: 胸部}}
+  body_lung: {snomed: ["39607008"], text: {ja: 肺}}
+  body_bronchus: {snomed: ["955009"], text: {ja: 気管支}}
+  body_heart: {snomed: ["80891009"], text: {ja: 心臓}}
+  body_cardiovascular: {snomed: ["113257007"], text: {ja: 循環器系}}
+  body_coronary_artery: {snomed: ["41801008"], text: {ja: 冠動脈}}
+  body_right_coronary_artery: {snomed: ["13647002"], text: {ja: 右冠動脈}}
+  body_lad: {snomed: ["59438005"], text: {ja: 左前下行枝}}
+  body_left_circumflex: {snomed: ["57396003"], text: {ja: 左回旋枝}}
+  body_left_main: {snomed: ["3227004"], text: {ja: 左主幹部}}
+  body_carotid_artery: {snomed: ["69105007"], text: {ja: 頸動脈}}
+  body_radial_artery: {snomed: ["45631007"], text: {ja: 橈骨動脈}}
+  body_femoral_artery: {snomed: ["7657000"], text: {ja: 大腿動脈}}
+  body_internal_jugular_vein: {snomed: ["12123001"], text: {ja: 内頸静脈}}
+  body_subclavian_vein: {snomed: ["9454009"], text: {ja: 鎖骨下静脈}}
+  body_femoral_vein: {snomed: ["83419000"], text: {ja: 大腿静脈}}
+  body_peripheral_vein: {snomed: ["421466002"], text: {ja: 末梢静脈}}
+  body_breast: {snomed: ["76752008"], text: {ja: 乳房}}
+  body_abdomen: {snomed: ["818983003"], text: {ja: 腹部}}
+  body_abdomen_pelvis: {snomed: ["818982008"], text: {ja: 腹部・骨盤}}
+  body_pelvis: {snomed: ["12921003"], text: {ja: 骨盤}}
+  body_large_intestine: {snomed: ["14742008"], text: {ja: 大腸}}
+  body_small_intestine: {snomed: ["30315005"], text: {ja: 小腸}}
+  body_biliary_tract: {snomed: ["34707002"], text: {ja: 胆道}}
+  body_kidney: {snomed: ["64033007"], text: {ja: 腎臓}}
+  body_upper_urinary_tract: {snomed: ["304582006"], text: {ja: 上部尿路}}
+  body_bladder: {snomed: ["89837001"], text: {ja: 膀胱}}
+  body_trunk: {snomed: ["22943007"], text: {ja: 体幹}}
+  body_skin: {snomed: ["39937001"], text: {ja: 皮膚}}
+  body_skin_subcutis: {snomed: ["127856007"], text: {ja: 皮膚・皮下組織}}
+  body_vertebral_column: {snomed: ["421060004"], text: {ja: 脊椎}}
+  body_cervical_spine: {snomed: ["122494005"], text: {ja: 頸椎}}
+  body_lumbar_spine: {snomed: ["122496007"], text: {ja: 腰椎}}
+  body_hip_region: {snomed: ["29836001"], text: {ja: 股関節部}}
+  body_femur: {snomed: ["71341001"], text: {ja: 大腿骨}}
+  body_lower_leg: {snomed: ["30021000"], text: {ja: 下腿}}
+  body_lower_limb: {snomed: ["61685007"], text: {ja: 下肢}}
+  body_ankle: {snomed: ["70258002"], text: {ja: 足関節}}
+  body_foot: {snomed: ["56459004"], text: {ja: 足}}
+  body_forearm: {snomed: ["14975008"], text: {ja: 前腕}}
+  body_wrist: {snomed: ["8205005"], text: {ja: 手関節部}}
+  body_hand: {snomed: ["85562004"], text: {ja: 手}}
+  body_finger: {snomed: ["7569003"], text: {ja: 指}}
+  body_left_upper_arm: {snomed: ["368208006"], text: {ja: 左上腕}}
+  body_right_upper_arm: {snomed: ["368209003"], text: {ja: 右上腕}}
+  side_left: {snomed: ["7771000"], text: {ja: 左}}
+  side_right: {snomed: ["24028007"], text: {ja: 右}}

@@ -12,6 +12,7 @@ from clinosim.codes import get_system_uri, system_key_for
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_family_history_code
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import build_diagnosis_codeable_concept
@@ -104,7 +105,7 @@ def _build_no_known_condition_codeable(lang: str) -> dict[str, Any]:
     (same dual-slot pattern as the relationship, Issue #360).
     """
     en_display = registry_display("snomed-ct", NO_FAMILY_HISTORY_SNOMED, "en") or NO_FAMILY_HISTORY_SNOMED
-    target_display = registry_display("snomed-ct", NO_FAMILY_HISTORY_SNOMED, lang) or en_display
+    target_display = snomed_text(NO_FAMILY_HISTORY_SNOMED, lang) or en_display
     result: dict[str, Any] = {
         "coding": [
             {

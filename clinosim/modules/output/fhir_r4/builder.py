@@ -130,6 +130,7 @@ from clinosim.modules.output.fhir_r4.post_process.narrative import add_generated
 # Imported for use inside `_build_bundle` (see finalize pass).
 from clinosim.modules.output.fhir_r4.post_process.populate import _conform_checkup_report_observation
 from clinosim.modules.output.fhir_r4.post_process.profile import fill_ecs_department_from_encounters
+from clinosim.modules.output.fhir_r4.post_process.snomed_policy import apply_country_snomed_policy
 from clinosim.modules.output.fhir_r4.procedures.device import (
     _bb_device,
     _bb_device_use,
@@ -817,6 +818,11 @@ def _finalize_resource(resource: dict, country: str, roster_map: dict[str, dict]
     # populator so late-added references get the same treatment; see
     # ``datetime_normalize._normalize_dt_and_fill_practitioner_display``.
     _normalize_dt_and_fill_practitioner_display(resource, country, roster_map)
+    # Issue #4946: SNOMED CT is required for US generation only; every other country emits the codes of its own
+    # code systems or text (locale/<cc>/code_mapping_snomed.yaml). Last, so a coding any pass above added is covered.
+    apply_country_snomed_policy(resource, country)
+    if specimen is not None:
+        apply_country_snomed_policy(specimen, country)
     return specimen
 
 

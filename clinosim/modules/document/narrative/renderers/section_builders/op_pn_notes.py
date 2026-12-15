@@ -22,7 +22,6 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import lookup as code_lookup
 from clinosim.codes import system_key_for
 from clinosim.codes.procedures import (
     procedure_aftercare,
@@ -35,6 +34,7 @@ from clinosim.countries import country_code
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_narrative_labels
 from clinosim.locale.loader import narrative_label as _label
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._localization import (
@@ -186,7 +186,7 @@ def _site_label(code: str, lang: str) -> str:
     named = _label("procedure_site_name", code, lang, fallback="")
     if named:
         return str(named)
-    shown = code_lookup("snomed-ct", code, lang)
+    shown = snomed_text(code, lang)
     return shown if shown and shown != code else ""
 
 
@@ -216,7 +216,7 @@ def build_op_findings(generator: TemplateNarrativeGenerator, ctx: NarrativeConte
     # snomed-ct is the canonical system key (loader.py). Lookup returns
     # the code string itself when unresolved — treat that as "no display"
     # so we never leak raw SNOMED numeric codes into the narrative.
-    body_site_disp = code_lookup("snomed-ct", body_site_code, lang) if body_site_code else ""
+    body_site_disp = snomed_text(body_site_code, lang) if body_site_code else ""
     body_site = body_site_disp if body_site_disp and body_site_disp != body_site_code else ""
     preop = _o(proc, "preop_diagnosis", "") or ""
     postop = _o(proc, "postop_diagnosis", "") or ""
@@ -679,7 +679,7 @@ def build_pn_complications(generator: TemplateNarrativeGenerator, ctx: Narrative
     if intraop or codes:
         code_display = []
         for c in codes:
-            disp = registry_display("snomed-ct", c, lang) or c
+            disp = snomed_text(c, lang) or c
             code_display.append(t("list_item.inline_dx_with_code", lang, display=disp, code=c))
         all_items = intraop + code_display
         # Complications use "; " in EN (semicolon-space) not "; ".

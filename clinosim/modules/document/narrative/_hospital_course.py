@@ -54,6 +54,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.order.dose_text import StrengthVariant, parse_strength
 from clinosim.timeutil import parse_iso_datetime
@@ -702,13 +703,12 @@ def culture_labels(culture: Any, lang: str) -> tuple[str, str]:
     registry display of its SNOMED codes (the specimen suffix dropped), the
     controlled specimen key when the code has no display. Shared with the
     referral letter's culture results (Issue #3679)."""
-    from clinosim.codes import display
 
-    specimen = str(display("snomed-ct", str(_o(culture, "specimen_snomed", "") or ""), lang) or "")
+    specimen = str(snomed_text(str(_o(culture, "specimen_snomed", "") or ""), lang) or "")
     specimen = specimen.removesuffix(t("referral.specimen_suffix", lang)).strip()
     if not specimen:
         specimen = str(_o(culture, "specimen", "") or "")
-    organism = str(display("snomed-ct", str(_o(culture, "organism_snomed", "") or ""), lang) or "")
+    organism = str(snomed_text(str(_o(culture, "organism_snomed", "") or ""), lang) or "")
     return specimen, organism
 
 

@@ -171,7 +171,8 @@ def specimen_label(slug: str, lang: str) -> str:
     SNOMED CT display of its specimen concept. The operative note's specimen
     line and FHIR ``Specimen.type.text`` (Issue #3284)."""
     from clinosim.locale.loader import narrative_label
+    from clinosim.locale.snomed_policy import snomed_text
 
     code = specimen_code(slug)
-    fallback = (display("snomed-ct", code, lang) if code else None) or slug.replace("_", " ")
+    fallback = (snomed_text(code, lang) if code else None) or slug.replace("_", " ")
     return narrative_label("surgical_specimen", slug, lang, fallback=fallback)

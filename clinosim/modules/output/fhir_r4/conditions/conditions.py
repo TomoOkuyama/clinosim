@@ -20,6 +20,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import condition_stage_display, map_diagnosis_code
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import admitted_via_ed, get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
 from clinosim.modules.diagnosis.visit_diagnosis_refinement import visit_code_refines_problem
@@ -76,7 +77,7 @@ from clinosim.modules.triage.engine import ed_arrival
 # `clinosim/codes/data/snomed-maps.yaml` (`stage`) and resolves via
 # `clinosim.codes.snomed.snomed_for("stage", label)`. The
 # authority SNOMED display stays in snomed-ct.yaml and is still fetched
-# via `code_lookup("snomed-ct", code, lang)` at emit time.
+# via `snomed_text(code, lang)` at emit time.
 
 # CY8-23 fix:Condition.bodySite mapping。
 # 特定の解剖学的部位を持つ疾患について SNOMED body structure コードを付与。
@@ -85,7 +86,7 @@ from clinosim.modules.triage.engine import ed_arrival
 # Crosswalk + display SoT moved under META #1849 post-review:
 #   `clinosim/codes/data/icd10-condition-bodysite-crosswalk.yaml` holds
 #   the 17 ICD-10 prefix → SNOMED body-site mapping; displays resolve
-#   via `code_lookup("snomed-ct", code, lang)` against snomed-ct.yaml.
+#   via `snomed_text(code, lang)` against snomed-ct.yaml.
 #   (hardcoded-audit Finding 9).
 
 
@@ -167,7 +168,7 @@ def _bodysite_for(code: str, country: str) -> dict | None:
     if not snomed_code:
         return None
     lang = lang_for(country)
-    disp = code_lookup("snomed-ct", snomed_code, lang)
+    disp = snomed_text(snomed_code, lang)
     return {
         "coding": [
             {
@@ -786,7 +787,7 @@ _HISTORY_OF_PREGNANCY_SNOMED = "271903000"
 
 def _history_of_pregnancy_code(lang: str) -> dict[str, Any]:
     """Issue #2788: the code of a past birth with no recorded complication."""
-    display = code_lookup("snomed-ct", _HISTORY_OF_PREGNANCY_SNOMED, lang)
+    display = snomed_text(_HISTORY_OF_PREGNANCY_SNOMED, lang)
     return {
         "coding": [
             {

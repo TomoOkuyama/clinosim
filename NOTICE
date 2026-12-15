@@ -85,6 +85,7 @@ Brand names in parentheses (for example "Acetaminophen (Tylenol)") and the brand
 SNOMED CT
 ---------
 Owner: SNOMED International
+Used in: US output only. Japanese output carries no SNOMED CT coding (the package still contains the concept text).
 Bundled: concept ids with preferred terms, synonyms and fully specified names,
   SNOMED CT International Edition 2025-02-01 (some concepts from 20260701)
   as served by tx.fhir.org (clinosim/codes/authoritative/snomed_ct_tx.json,

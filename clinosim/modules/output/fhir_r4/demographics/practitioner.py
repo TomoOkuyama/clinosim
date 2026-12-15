@@ -22,6 +22,7 @@ from clinosim.locale.loader import (
     role_display,
 )
 from clinosim.locale.localized import localized
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules.output.fhir_r4.demographics.patient import _given_part
 from clinosim.modules.output.fhir_r4.lib.common import (
     display_entry,
@@ -490,7 +491,7 @@ def _build_practitioner_role(
 
     if _snomed_code:
         # C5-05: specialty display from snomed-ct.yaml (内科 / 循環器内科 …).
-        _spec_display = registry_display("snomed-ct", _snomed_code, lang) or department_display(specialty, lang)
+        _spec_display = snomed_text(_snomed_code, lang) or department_display(specialty, lang)
         resource["specialty"] = [
             {
                 "coding": [

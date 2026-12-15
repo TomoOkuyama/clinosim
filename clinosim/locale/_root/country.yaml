@@ -50,6 +50,9 @@ features:
   # (JP --no-jp-insurance); off means the numbering always runs.
   insurance_numbers_optional: false
   maternal_tdap: false
+  # SNOMED CT is licensed per country: only a country that switches this on emits SNOMED CT codings. The others
+  # emit the codes of their own code systems or text only, through locale/<cc>/code_mapping_snomed.yaml (Issue #4946).
+  snomed_ct: false
 formats:
   name_order: given_family
   date_format: "MM/dd/yyyy"

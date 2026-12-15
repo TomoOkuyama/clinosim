@@ -8,6 +8,7 @@ from typing import Any
 from clinosim.codes import get_system_uri
 from clinosim.codes import lookup as code_lookup
 from clinosim.countries import lang_for
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules.code_status.engine import load_reference
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
@@ -46,7 +47,7 @@ def _bb_code_status(ctx: BundleContext) -> list[dict]:
         if disp_en and disp_en != c:
             d["display"] = disp_en
         concept: dict[str, Any] = {"coding": [d]}
-        label = code_lookup("snomed-ct", c, lang)
+        label = snomed_text(c, lang)
         if label and label != c and label != disp_en:
             concept["text"] = label
         return concept

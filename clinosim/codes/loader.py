@@ -663,6 +663,16 @@ _BUILTIN_URIS: dict[str, str] = {
     "jp-clins-lab-localcode": "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_LocalCode_CS",
     "jlac10-17digits": "http://medis.or.jp/CodeSystem/master-JLAC10-17digits",
     "jp-specimen-material-jlac10": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ObservationSampleMaterialCodeJLAC10_CS",
+    # Japanese code systems that stand in for SNOMED CT in Japanese output (Issue #4946; read from fetched
+    # packages through fetched_systems.yaml, only the web address is held here).
+    "jp-route-codes": "http://jpfhir.jp/fhir/core/CodeSystem/route-codes",
+    "jp-department-ssmix": "http://jami.jp/SS-MIX2/CodeSystem/ClinicalDepartment",
+    "jp-practitioner-role": "http://jpfhir.jp/fhir/core/CodeSystem/JP_PractitionerRole_CS",
+    "jp-procedure-outcome": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureOutcome_CS",
+    "jp-procedure-category": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureCategory_CS",
+    "jp-clins-blood-abo": "http://jpfhir.jp/fhir/LaboResult/CodeSystem/JP_BldABO_CS",
+    "jp-clins-blood-rh": "http://jpfhir.jp/fhir/LaboResult/CodeSystem/JP_BldRh_CS",
+    "jp-microbiology-infectious-agent": "urn:oid:1.2.392.100495.10.3.100.5.27.6.1",
     "us-ssn": "http://hl7.org/fhir/sid/us-ssn",
     "us-npi": "http://hl7.org/fhir/sid/us-npi",
 }

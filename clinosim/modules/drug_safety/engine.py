@@ -16,6 +16,7 @@ from typing import Any
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.localized import language_slot
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules.drug_safety._models import (
     AllergyContraindicationsFile,
     ContraindicationsFile,
@@ -643,7 +644,7 @@ def conflict_display(verdict: SafetyVerdict) -> tuple[str, str]:
 
         code = verdict.matched_classes[1]
         en = t("safety_text.allergy_conflict", "en", allergen=lookup("snomed-ct", code, "en"))
-        ja = t("safety_text.allergy_conflict", "ja", allergen=lookup("snomed-ct", code, "ja"))
+        ja = t("safety_text.allergy_conflict", "ja", allergen=snomed_text(code, "ja"))
         return en, ja
     active = verdict.matched_active_drug or ""
     return active, (japanese_display(active) or active)

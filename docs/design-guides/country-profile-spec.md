@@ -64,7 +64,7 @@ changes only when the country needs an algorithm no country has yet.
 | `language`, `timezone` | Output language (ISO 639-1) and the UTC offset or zone used for FHIR timestamps. |
 | `code_systems` | The code-system key per kind (`lab`, `diagnosis`, `drug`, `procedure`, `microbiology`), resolved by `clinosim.codes`. |
 | `fhir_profiles` | The FHIR profile families applied to output, drawn from the families declared in `clinosim/locale/_root/fhir_profile_families.yaml` (§3.4: `us_core`, `jp_core`, `jp_clins`, `jp_echeckup` today). |
-| `features` | Country features switched on or off (`health_checkup`, `care_level`, `maternal_tdap`, `insurance_numbers_optional`: whether a run option may switch the insurance numbering off, JP only). |
+| `features` | Country features switched on or off (`health_checkup`, `care_level`, `maternal_tdap`, `insurance_numbers_optional`: whether a run option may switch the insurance numbering off, JP only; `snomed_ct`: whether the output carries SNOMED CT codings, US only). |
 | `formats` | Name order (`given_family` / `family_given`, applied by `formats.name_parts(family, given)`), date, time and date-time formats, and the physician name prefix (`physician_name_prefix`). |
 | `healthcare_system` | Stem of the country's healthcare-system YAML in `clinosim/config/` (`us`, `japan`); no root default. |
 | `implementations` | The named implementation per algorithm kind (`egfr_equation`, `pediatric_egfr_equation`, `identity_provider`, `triage_scale`, `lab_coding`, `drug_system`, `drug_order_code`, `copay_rule`; the kinds `clinosim/locale/_root/country.yaml` declares). |

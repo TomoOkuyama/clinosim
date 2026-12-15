@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 from clinosim.countries import country_code, has_authored_narrative
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import CO_DISEASE_SEVERITY
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.clinical_course.complication_labels import complication_label
@@ -394,7 +395,6 @@ def admission_plan_items(ctx: NarrativeContext) -> list[str]:
     ``requires_surgery``, named from the stay's operation record) and the
     code status the record assigned. Nothing is written for a problem the
     record gives no basis for."""
-    from clinosim.codes import display as registry_display
     from clinosim.modules.document.narrative.renderers._shared_helpers import (
         primary_surgical_procedure,
         procedure_prose_name,
@@ -410,7 +410,7 @@ def admission_plan_items(ctx: NarrativeContext) -> list[str]:
     items.extend(newborn_plan_items(ctx))
     # A healthy newborn has no resuscitation-status decision to record (Issue #3565).
     routine_newborn = is_neonate(ctx) and not getattr(ctx, "complications_events", None)
-    status = registry_display("snomed-ct", ctx.code_status, lang) if ctx.code_status and not routine_newborn else ""
+    status = snomed_text(ctx.code_status, lang) if ctx.code_status and not routine_newborn else ""
     if status:
         items.append(t("ap_plan.code_status", lang, status=status))
     return items

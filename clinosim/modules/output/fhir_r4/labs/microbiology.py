@@ -14,7 +14,6 @@ from typing import Any
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import get_system_uri, system_key_for
-from clinosim.codes import lookup as code_lookup
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.snomed_concepts import FINDING_ABNORMAL, FINDING_NORMAL, NO_GROWTH
 from clinosim.countries import country_code as _country_code
@@ -22,6 +21,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_code_mapping, load_narrative_labels, resolve_localized_display
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.observation.engine import canonical_lab_name
 from clinosim.modules.observation.microbiology import (
@@ -620,9 +620,9 @@ def _mb_conclusion_text(mb: dict, lang: str) -> str:
             return t("microbiology_fhir.no_growth_after_5day", lang)
         # Rare: growth flag off but organism recorded → treat as "not
         # clinically significant, likely contaminant" for narrative honesty.
-        org_disp = registry_display("snomed-ct", organism, lang) or organism
+        org_disp = snomed_text(organism, lang) or organism
         return t("microbiology_fhir.detected_not_significant", lang, org=org_disp)
-    org_disp = code_lookup("snomed-ct", organism, lang) if organism else ""
+    org_disp = snomed_text(organism, lang) if organism else ""
     if not org_disp:
         return t("microbiology_fhir.culture_positive_pending_id", lang)
     sus_list = mb.get("susceptibilities") or []
@@ -651,14 +651,12 @@ def _mb_presented_text(mb: dict, lang: str) -> str:
     catalog (``mb_text``; Issue #2457)."""
     # Issue #2664: the specimen's name, not the CIF key.
     specimen_code = mb.get("specimen_snomed", "") or ""
-    specimen = (registry_display("snomed-ct", specimen_code, lang) if specimen_code else "") or (
-        mb.get("specimen", "") or "unknown"
-    )
+    specimen = (snomed_text(specimen_code, lang) if specimen_code else "") or (mb.get("specimen", "") or "unknown")
     organism = mb.get("organism_snomed", "") or ""
     growth = t("mb_text.growth_detected" if mb.get("growth") else "mb_text.growth_none", lang)
     lines = [t("mb_text.specimen", lang, value=specimen), t("mb_text.growth", lang, value=growth)]
     if organism:
-        org_disp = registry_display("snomed-ct", organism, lang) or organism
+        org_disp = snomed_text(organism, lang) or organism
         lines.append(t("mb_text.organism", lang, value=org_disp))
     else:
         lines.append(t("mb_text.organism_negative", lang))

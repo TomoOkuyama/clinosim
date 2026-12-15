@@ -15,6 +15,7 @@ from typing import Any
 from clinosim.codes import display as registry_display
 from clinosim.codes import get_system_uri
 from clinosim.countries import lang_for
+from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
@@ -79,7 +80,7 @@ def _bb_device(ctx: BundleContext) -> list[dict]:
         removal_date = get_attr_or_key(d, "removal_date", None)
         if not snomed or not device_id:
             continue
-        display = registry_display("snomed-ct", snomed, lang) or snomed
+        display = snomed_text(snomed, lang) or snomed
         resource: dict[str, Any] = {
             "resourceType": "Device",
             "id": _resolve_device_id(device_id),
