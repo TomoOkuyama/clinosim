@@ -1223,3 +1223,4 @@ _.status_basis
 later_editions  # unused variable (read by tests/unit/codes/test_terminology_refresh_4817.py)
 _.plan_medications  # _ChronicSoapTemplate field: validated at load, read from the entry dict by outpatient_soap._plan_continued_line (Issue #4875)
 _.ketoacidosis_transition_due  # bool wrapper of ketoacidosis_transition_time, read by tests (#4913)
+loinc_external_copyright  # read by tests/unit/codes/test_loinc_licence_4932.py (the notices are carried in NOTICE, Issue #4932)

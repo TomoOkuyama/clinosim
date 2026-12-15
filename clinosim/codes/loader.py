@@ -323,6 +323,14 @@ def display(system: str, code: str, lang: str = "en") -> str | None:
     ``display(...) or fallback`` (Issue #2256).
     """
     cs = _load_system(system)
+    if system == "loinc":
+        # The LOINC registry is English only (licence translation clause); another language is clinosim's own
+        # wording of its concept (spec §5.3). The table has no English entries, so English gets the registry.
+        from clinosim.codes.concept_labels import concept_label
+
+        own = concept_label(code, lang)
+        if own:
+            return own
     if cs is not None:
         return cs.display(code, lang)
     entry = _resolve_entry(system, code) if code else None

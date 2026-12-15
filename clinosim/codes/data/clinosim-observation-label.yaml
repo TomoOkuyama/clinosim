@@ -1,0 +1,426 @@
+# What it is: Clinosim's own Japanese wording for the laboratory tests, measurements, documents, imaging
+#   examinations and screening items it emits. One entry per clinosim concept, with the LOINC code the concept
+#   is coded with and the Japanese wording.
+# Affects: The Japanese text (CodeableConcept.text, narrative wording, report titles) shown next to a LOINC code
+#   in Japanese output. It never changes a code or the English LOINC display.
+# Read by: clinosim/codes/concept_labels.py, through the code lookup in clinosim/codes/loader.py.
+# How to edit: Text edit only. Key = clinosim's concept key (the lab key where the concept is a laboratory test,
+#   otherwise a short name of the concept). `loinc` = the LOINC code the concept is coded with (must be in
+#   loinc.yaml). `ja` = the wording clinosim writes for the concept. Never copy a LOINC name, and never add
+#   wording for an instrument that carries a third-party copyright notice (see
+#   clinosim/codes/data/loinc-external-copyright.yaml); those codes show the English LOINC name.
+# Units: n/a (no numeric values).
+# Source: clinosim's own wording, following ordinary Japanese laboratory and clinical usage. It is not a
+#   translation of LOINC content: the LOINC licence requires a notice to Regenstrief before LOINC content is
+#   translated, so the LOINC registry (loinc.yaml) holds English only.
+# Terms: LOINC = an international code list for tests and measurements. Concept = the test or item clinosim
+#   simulates. More: docs/reference/glossary.md.
+
+metadata:
+  kind: catalog
+  name: clinosim-observation-label
+  source: clinosim
+
+concepts:
+  obs_radiology: {loinc: "LP29684-5", ja: "放射線"}
+  obs_laboratory_studies_set: {loinc: "26436-6", ja: "検査所見"}
+  obs_procedure_narrative: {loinc: "29554-3", ja: "処置記録"}
+  obs_hospital_admission_diagnosis_narrative_reported: {loinc: "46241-6", ja: "入院時診断"}
+  obs_manner_of_death: {loinc: "69449-7", ja: "死亡の種類"}
+  obs_cause_of_death: {loinc: "69453-9", ja: "死因"}
+  obs_autopsy_was_performed: {loinc: "85699-7", ja: "剖検の有無"}
+  obs_hospital_admission_diagnosis: {loinc: "8646-2", ja: "入院時診断"}
+  obs_hospital_discharge_date: {loinc: "8649-6", ja: "退院日"}
+  obs_history_and_physical_note: {loinc: "34117-2", ja: "入院時記録"}
+  obs_progress_note: {loinc: "11506-3", ja: "経過記録"}
+  obs_discharge_summary: {loinc: "18842-5", ja: "退院時サマリー"}
+  obs_summary_of_episode_note: {loinc: "34133-9", ja: "サマリー文書"}
+  obs_plan_of_care_note: {loinc: "18776-5", ja: "入院診療計画書"}
+  obs_pain_severity_0_10_verbal_numeric_rating_reporte: {loinc: "72514-3", ja: "疼痛スケール (NRS 0-10)"}
+  obs_nutrition_and_dietetics_plan_of_care_note: {loinc: "80791-7", ja: "栄養管理計画書"}
+  obs_physical_medicine_and_rehab_note: {loinc: "34823-5", ja: "リハビリテーション実施計画書"}
+  obs_referral_note: {loinc: "57133-1", ja: "診療情報提供書"}
+  obs_personal_health_monitoring_report: {loinc: "53576-5", ja: "検診・健診報告書"}
+  obs_summary_of_death_note: {loinc: "47046-8", ja: "死亡時要約"}
+  obs_nurse_plan_of_care_note: {loinc: "64295-9", ja: "看護計画"}
+  obs_education_note: {loinc: "34895-3", ja: "患者教育"}
+  obs_death_certificate: {loinc: "64297-5", ja: "死亡診断書"}
+  obs_cause_of_death_2: {loinc: "79378-6", ja: "死因"}
+  obs_surgical_operation_note: {loinc: "11504-8", ja: "手術記録"}
+  obs_procedure_note: {loinc: "28570-0", ja: "処置記録"}
+  obs_nurse_admission_history_and_physical_note: {loinc: "78390-2", ja: "看護入院アセスメント"}
+  obs_nurse_note: {loinc: "34746-8", ja: "看護記録"}
+  obs_nurse_discharge_summary: {loinc: "34745-0", ja: "看護退院サマリー"}
+  obs_outpatient_progress_note: {loinc: "34131-3", ja: "外来経過記録（SOAP）"}
+  obs_emergency_medicine_note: {loinc: "34878-9", ja: "救急科記録"}
+  obs_emergency_department_triage_note: {loinc: "54094-8", ja: "トリアージ記録"}
+  obs_chief_complaint_narrative_reported: {loinc: "10154-3", ja: "主訴"}
+  obs_history_of_family_member_diseases_note: {loinc: "10157-6", ja: "家族歴"}
+  obs_history_of_medication_use_narrative: {loinc: "10160-0", ja: "服薬歴"}
+  obs_history_of_present_illness_narrative: {loinc: "10164-2", ja: "現病歴"}
+  obs_hospital_discharge_medications_narrative: {loinc: "10183-2", ja: "退院時処方"}
+  obs_hospital_discharge_physical_findings_narrative: {loinc: "10184-0", ja: "退院時介入内容"}
+  obs_review_of_systems_narrative_reported: {loinc: "10187-3", ja: "システム別レビュー"}
+  obs_history_of_past_illness_note: {loinc: "11348-0", ja: "既往歴"}
+  obs_hospital_discharge_diagnosis_note: {loinc: "11535-2", ja: "退院時診断"}
+  obs_diagnosis: {loinc: "29308-4", ja: "診断"}
+  obs_physical_findings_note: {loinc: "29545-1", ja: "身体所見"}
+  obs_social_history_note: {loinc: "29762-2", ja: "社会歴"}
+  obs_reason_for_referral_narrative: {loinc: "42349-1", ja: "受診理由"}
+  obs_allergies_and_adverse_reactions_document: {loinc: "48765-2", ja: "アレルギー・副作用歴"}
+  obs_evaluation_plan_note: {loinc: "51847-2", ja: "評価計画記録"}
+  obs_evaluation_note: {loinc: "51848-0", ja: "評価記録"}
+  obs_letter: {loinc: "51852-2", ja: "経過記録"}
+  obs_healthcare_associated_infection_report_document: {loinc: "51897-7", ja: "ケアチームメンバー"}
+  obs_diet_and_nutrition_narrative: {loinc: "61144-2", ja: "食事栄養評価"}
+  obs_hospital_letter: {loinc: "68609-7", ja: "退院時転帰"}
+  obs_problem: {loinc: "75326-9", ja: "臨床所見"}
+  section_hospital_course: {loinc: "8648-8", ja: "入院経過"}
+  obs_hospital_discharge_disposition_note: {loinc: "8650-4", ja: "退院時準備状況"}
+  obs_hospital_discharge_instructions: {loinc: "8653-8", ja: "退院時指示"}
+  obs_vital_signs_note: {loinc: "8716-3", ja: "バイタルサイン"}
+  obs_thyrotropin_in_serum_or_plasma_by_detection_limi: {loinc: "11580-8", ja: "TSH（血清）"}
+  lab_ldl: {loinc: "13457-7", ja: "LDLコレステロール（計算法）"}
+  obs_cholesterol_in_ldl_in_serum_or_plasma_by_direct: {loinc: "18262-6", ja: "LDLコレステロール（直接測定法）"}
+  obs_lactate_dehydrogenase_in_serum_or_plasma_by_lact: {loinc: "14804-9", ja: "LDH（血清）"}
+  lab_alt: {loinc: "1742-6", ja: "ALT(GPT)"}
+  lab_albumin: {loinc: "1751-7", ja: "アルブミン"}
+  lab_ca: {loinc: "17861-6", ja: "カルシウム"}
+  lab_amylase: {loinc: "1798-8", ja: "アミラーゼ"}
+  lab_ast: {loinc: "1920-8", ja: "AST(GOT)"}
+  obs_bicarbonate_in_blood: {loinc: "1959-6", ja: "HCO3（動脈血）"}
+  lab_hco3: {loinc: "1963-8", ja: "HCO3"}
+  obs_bicarbonate_in_arterial_blood: {loinc: "1960-4", ja: "HCO3"}
+  lab_t_bil: {loinc: "1975-2", ja: "総ビリルビン"}
+  lab_crp: {loinc: "1988-5", ja: "C反応性蛋白"}
+  lab_pco2: {loinc: "2019-8", ja: "pCO2"}
+  lab_cl: {loinc: "2075-0", ja: "クロール"}
+  lab_hdl: {loinc: "2085-9", ja: "HDLコレステロール"}
+  lab_tc: {loinc: "2093-3", ja: "総コレステロール"}
+  lab_ck: {loinc: "2157-6", ja: "CK(CPK)"}
+  lab_creatinine: {loinc: "2160-0", ja: "クレアチニン"}
+  lab_ggt: {loinc: "2324-2", ja: "γ-GTP"}
+  lab_glucose: {loinc: "2345-7", ja: "血糖"}
+  obs_lactate_in_arterial_blood: {loinc: "2518-9", ja: "乳酸（動脈血）"}
+  lab_lactate: {loinc: "2524-7", ja: "乳酸"}
+  lab_ldh: {loinc: "2532-0", ja: "LDH"}
+  lab_tg: {loinc: "2571-8", ja: "トリグリセリド"}
+  lab_po2: {loinc: "2703-7", ja: "動脈血酸素分圧 (pO2)"}
+  obs_oxygen_saturation_in_arterial_blood: {loinc: "2708-6", ja: "動脈血酸素飽和度"}
+  lab_ph: {loinc: "2744-1", ja: "pH"}
+  lab_k: {loinc: "2823-3", ja: "カリウム"}
+  lab_tp: {loinc: "2885-2", ja: "総蛋白"}
+  lab_na: {loinc: "2951-2", ja: "ナトリウム"}
+  obs_erythrocyte_in_blood: {loinc: "30341-2", ja: "赤血球沈降速度（ESR）"}
+  lab_lipase: {loinc: "3040-3", ja: "リパーゼ"}
+  lab_bnp: {loinc: "30934-4", ja: "BNP"}
+  lab_bun: {loinc: "3094-0", ja: "尿素窒素"}
+  vital_sign_oxygen_flow_rate: {loinc: "3151-8", ja: "吸入酸素流量"}
+  obs_method_of_oxygen_delivery: {loinc: "107117-4", ja: "酸素投与方法"}
+  lab_fibrinogen: {loinc: "3255-7", ja: "フィブリノーゲン（血漿）"}
+  obs_lactate_in_blood: {loinc: "32693-4", ja: "乳酸（血液）"}
+  obs_natriuretic_peptide_b_prohormone_n_terminal_in_s: {loinc: "33762-6", ja: "NT-proBNP"}
+  obs_glomerular_filtration_rate_in_serum_or_plasma_by: {loinc: "33914-3", ja: "推算糸球体濾過量（eGFR）"}
+  lab_hct: {loinc: "4544-3", ja: "ヘマトクリット"}
+  lab_hba1c: {loinc: "4548-4", ja: "HbA1c"}
+  obs_fibrin_d_dimer_ddu_in_platelet_poor_plasma: {loinc: "48066-5", ja: "Dダイマー（血漿）"}
+  lab_egfr: {loinc: "48642-3", ja: "推算糸球体濾過量"}
+  lab_pt: {loinc: "5902-2", ja: "プロトロンビン時間"}
+  lab_pt_inr: {loinc: "6301-6", ja: "PT-INR"}
+  lab_troponin_t: {loinc: "6598-7", ja: "心筋トロポニンT"}
+  lab_anc: {loinc: "751-8", ja: "好中球数"}
+  lab_wbc: {loinc: "6690-2", ja: "白血球数"}
+  lab_alp: {loinc: "6768-6", ja: "ALP"}
+  lab_hb: {loinc: "718-7", ja: "ヘモグロビン"}
+  lab_pct: {loinc: "75241-0", ja: "プロカルシトニン"}
+  lab_plt: {loinc: "777-3", ja: "血小板数"}
+  obs_erythrocytes_in_blood_by_automated_count: {loinc: "789-8", ja: "赤血球数（血液）"}
+  obs_level_of_consciousness: {loinc: "80288-4", ja: "意識レベル（AVPU）"}
+  obs_body_temperature: {loinc: "8310-5", ja: "体温"}
+  lab_dbp: {loinc: "8462-4", ja: "拡張期血圧"}
+  lab_sbp: {loinc: "8480-6", ja: "収縮期血圧"}
+  obs_heart_rate: {loinc: "8867-4", ja: "心拍数"}
+  obs_respiratory_rate: {loinc: "9279-1", ja: "呼吸数"}
+  anthropometric_body_height: {loinc: "8302-2", ja: "身長"}
+  anthropometric_body_weight: {loinc: "29463-7", ja: "体重"}
+  anthropometric_head_circumference: {loinc: "9843-4", ja: "頭囲"}
+  lab_bmi: {loinc: "39156-5", ja: "BMI"}
+  obs_glasgow_coma_score_total: {loinc: "9269-2", ja: "グラスゴー昏睡スケール合計"}
+  obs_glasgow_coma_score_eye_opening: {loinc: "9267-6", ja: "グラスゴー昏睡スケール開眼反応"}
+  obs_glasgow_coma_score_verbal: {loinc: "9270-0", ja: "グラスゴー昏睡スケール言語反応"}
+  obs_glasgow_coma_score_motor: {loinc: "9268-4", ja: "グラスゴー昏睡スケール運動反応"}
+  obs_history_of_falling_immediate_or_within_3_months: {loinc: "59454-9", ja: "転倒歴 (直近または 3 か月以内) [モールス転倒スケール]"}
+  obs_secondary_diagnosis_is_present: {loinc: "59455-6", ja: "複数の医学的診断あり"}
+  obs_ambulatory_aid: {loinc: "59456-4", ja: "歩行補助 [モールス転倒スケール]"}
+  obs_intravenous_apparatus: {loinc: "59457-2", ja: "静脈ライン [モールス転倒スケール]"}
+  obs_gait: {loinc: "59458-0", ja: "歩行 [モールス転倒スケール]"}
+  obs_mental_status: {loinc: "59459-8", ja: "精神状態 [モールス転倒スケール]"}
+  obs_fall_risk_total: {loinc: "59460-6", ja: "転倒リスク合計 [モールス転倒スケール]"}
+  obs_feeding_or_eating_functional_ability: {loinc: "83184-2", ja: "食事 (機能)"}
+  obs_bathing_functional_ability: {loinc: "83181-8", ja: "入浴 (機能)"}
+  obs_grooming_functional_ability: {loinc: "96767-9", ja: "整容 (機能)"}
+  obs_dressing_functional_ability: {loinc: "83182-6", ja: "更衣 (機能)"}
+  obs_bowel_control_functional_ability: {loinc: "96759-6", ja: "排便コントロール (機能)"}
+  obs_bladder_control_functional_ability: {loinc: "96760-4", ja: "排尿コントロール (機能)"}
+  obs_toileting_functional_ability: {loinc: "83183-4", ja: "トイレ動作 (機能)"}
+  obs_transferring_functional_ability: {loinc: "83185-9", ja: "移乗 (機能)"}
+  obs_ambulation_functional_ability: {loinc: "83186-7", ja: "歩行 (機能)"}
+  obs_stairs_functional_ability: {loinc: "96758-8", ja: "階段昇降 (機能)"}
+  obs_unable: {loinc: "LA24937-7", ja: "不能"}
+  obs_needs_help_cutting_spreading_butter_etc_or_requi: {loinc: "LA31630-9", ja: "切る・塗るなどに介助、または形態調整食が必要"}
+  obs_independent: {loinc: "LA12302-8", ja: "自立"}
+  obs_dependent: {loinc: "LA12304-4", ja: "全介助"}
+  obs_independent_or_in_shower: {loinc: "LA31636-6", ja: "自立 (シャワー含む)"}
+  obs_needs_help_with_personal_care: {loinc: "LA31643-2", ja: "整容に介助が必要"}
+  obs_independent_face_hair_teeth_shaving_implements_p: {loinc: "LA31644-0", ja: "洗面・整髪・歯磨き・髭剃り自立 (用具準備あり)"}
+  obs_needs_help_but_can_do_about_half_unaided: {loinc: "LA31637-4", ja: "介助が必要だが半分程度は自分で可能"}
+  obs_independent_including_buttons_zips_laces_etc: {loinc: "LA31638-2", ja: "自立 (ボタン・ファスナー・靴紐含む)"}
+  obs_incontinent_or_needs_to_be_given_enemas: {loinc: "LA31627-5", ja: "失禁 (または浣腸が必要)"}
+  obs_occasional_accident: {loinc: "LA31626-7", ja: "時に失禁"}
+  obs_continent: {loinc: "LA31625-9", ja: "失禁なし"}
+  obs_incontinent_or_catheterized_and_unable_to_manage: {loinc: "LA31628-3", ja: "失禁、またはカテーテル留置で自己管理不能"}
+  obs_needs_some_help_but_can_do_something_alone: {loinc: "LA31631-7", ja: "一部介助、一部は自分で可能"}
+  obs_independent_on_and_off_dressing_wiping: {loinc: "LA31632-5", ja: "自立 (移動・衣服・後始末)"}
+  obs_unable_no_sitting_balance: {loinc: "LA31633-3", ja: "不能、座位保持不可"}
+  obs_major_help_one_or_two_people_physical_can_sit: {loinc: "LA31634-1", ja: "大部分介助 (1-2 人の身体介助)、座位可"}
+  obs_minor_help_verbal_or_physical: {loinc: "LA31635-8", ja: "軽度介助 (声かけまたは身体介助)"}
+  obs_immobile_or_50_yards: {loinc: "LA31639-0", ja: "移動不能または 50 ヤード未満"}
+  obs_wheelchair_independent_including_corners_50_yard: {loinc: "LA31640-8", ja: "車椅子で自立 (角の通過含む、50 ヤード以上)"}
+  obs_walks_with_help_of_one_person_verbal_or_physical: {loinc: "LA31641-6", ja: "1 人の介助 (声かけまたは身体介助) で 50 ヤード以上歩行"}
+  obs_independent_but_may_use_any_aid_for_example_stic: {loinc: "LA31642-4", ja: "自立 (杖など補助具使用可、50 ヤード以上)"}
+  obs_needs_help_verbal_physical_carrying_aid: {loinc: "LA31629-1", ja: "介助が必要 (声かけ・身体介助・補助具運搬)"}
+  obs_fluid_intake_total_24_hour: {loinc: "9108-2", ja: "総水分摂取量（24時間）"}
+  obs_urine_output_24_hour: {loinc: "9192-6", ja: "尿量（24時間）"}
+  obs_fluid_output_total_24_hour: {loinc: "9262-7", ja: "総水分排泄量（24時間）"}
+  obs_cholesterol_in_ldl_in_serum_or_plasma: {loinc: "2089-1", ja: "LDLコレステロール"}
+  lab_tsh: {loinc: "3016-3", ja: "甲状腺刺激ホルモン (TSH)"}
+  lab_esr: {loinc: "4537-7", ja: "赤血球沈降速度 (ESR)"}
+  lab_troponin_i: {loinc: "10839-9", ja: "心筋トロポニンI"}
+  lab_ck_mb: {loinc: "13969-1", ja: "CK-MB"}
+  lab_blood_culture: {loinc: "600-7", ja: "血液培養（細菌同定）"}
+  lab_urine_culture: {loinc: "630-4", ja: "尿培養（細菌同定）"}
+  lab_ascitic_fluid_culture: {loinc: "619-7", ja: "腹水培養（細菌同定）"}
+  obs_bacteria_identified_in_sputum_by_respiratory_cul: {loinc: "624-7", ja: "喀痰培養（細菌同定）"}
+  obs_bacteria_identified_in_specimen_by_aerobe_cultur: {loinc: "634-6", ja: "創部培養（細菌同定）"}
+  obs_ampicillin: {loinc: "18864-9", ja: "アンピシリン感受性"}
+  obs_cefazolin: {loinc: "18878-9", ja: "セファゾリン感受性"}
+  obs_ceftriaxone: {loinc: "18895-3", ja: "セフトリアキソン感受性"}
+  obs_cefepime: {loinc: "18879-7", ja: "セフェピム感受性"}
+  obs_ciprofloxacin: {loinc: "18906-8", ja: "シプロフロキサシン感受性"}
+  obs_gentamicin: {loinc: "18928-2", ja: "ゲンタマイシン感受性"}
+  obs_vancomycin: {loinc: "19000-9", ja: "バンコマイシン感受性"}
+  obs_piperacillin_tazobactam: {loinc: "18970-4", ja: "ピペラシリン・タゾバクタム感受性"}
+  obs_meropenem: {loinc: "18943-1", ja: "メロペネム感受性"}
+  obs_trimethoprim_sulfamethoxazole: {loinc: "18998-5", ja: "ST合剤感受性"}
+  obs_tobacco_smoking_status: {loinc: "72166-2", ja: "喫煙状況"}
+  obs_history_of_alcohol_use: {loinc: "11331-6", ja: "飲酒歴"}
+  care_level_level_of_care: {loinc: "80391-6", ja: "ケアレベル"}
+  obs_weight_and_height_tracking_panel: {loinc: "55418-8", ja: "身体計測パネル"}
+  obs_cbc_panel_blood_by_automated_count: {loinc: "58410-2", ja: "全血球計算パネル"}
+  obs_basic_metabolic_2000_panel_serum_or_plasma: {loinc: "24321-2", ja: "基本代謝パネル"}
+  obs_hepatic_function_2000_panel_serum_or_plasma: {loinc: "24325-3", ja: "肝機能パネル"}
+  obs_lipid_panel_with_direct_ldl_serum_or_plasma: {loinc: "57698-3", ja: "脂質パネル"}
+  obs_urinalysis_complete_panel_urine: {loinc: "24356-8", ja: "尿検査パネル"}
+  obs_gas_panel_arterial_blood: {loinc: "24336-0", ja: "動脈血ガスパネル"}
+  lab_aptt: {loinc: "14979-9", ja: "活性化部分トロンボプラスチン時間"}
+  lab_d_dimer: {loinc: "48065-7", ja: "D ダイマー"}
+  obs_early_warning_score_ews: {loinc: "115635-5", ja: "早期警告スコア"}
+  lab_phosphate: {loinc: "2777-1", ja: "リン"}
+  lab_beta_hydroxybutyrate: {loinc: "104816-4", ja: "β-ヒドロキシ酪酸"}
+  obs_ct_chest_wo_contrast: {loinc: "29252-4", ja: "胸部CT 単純"}
+  obs_ct_chest_w_contrast_iv: {loinc: "24628-0", ja: "胸部造影CT"}
+  lab_anion_gap: {loinc: "1863-0", ja: "アニオンギャップ"}
+  lab_peak_expiratory_flow: {loinc: "33452-4", ja: "ピークフロー"}
+  obs_carbon_dioxide_total_in_blood: {loinc: "20565-8", ja: "総二酸化炭素"}
+  lab_co2: {loinc: "2028-9", ja: "総二酸化炭素"}
+  lab_mg: {loinc: "19123-9", ja: "マグネシウム"}
+  lab_urinalysis: {loinc: "24357-6", ja: "尿検査パネル"}
+  lab_cea: {loinc: "2039-6", ja: "CEA（癌胎児性抗原）"}
+  lab_ca19_9: {loinc: "24108-3", ja: "CA19-9"}
+  lab_afp: {loinc: "1834-1", ja: "AFP（α-フェトプロテイン）"}
+  lab_pivka_ii: {loinc: "93768-0", ja: "PIVKA-II"}
+  lab_ca15_3: {loinc: "6875-9", ja: "CA15-3"}
+  lab_psa: {loinc: "2857-1", ja: "PSA（前立腺特異抗原）"}
+  lab_digoxin: {loinc: "10535-3", ja: "ジゴキシン血中濃度"}
+  lab_lithium: {loinc: "14334-7", ja: "リチウム血中濃度"}
+  lab_tacrolimus: {loinc: "77348-1", ja: "タクロリムス血中濃度（トラフ）"}
+  lab_ciclosporin: {loinc: "3521-2", ja: "シクロスポリン血中濃度（トラフ）"}
+  newborn_screen_overall_interpretation: {loinc: "57130-7", ja: "新生児マススクリーニング 総合判定"}
+  lab_c_ssrs: {loinc: "93293-9", ja: "C-SSRS 最も重度の希死念慮（過去1か月）"}
+  lab_epds: {loinc: "99046-5", ja: "EPDS エジンバラ産後うつ病質問票 総合スコア"}
+  lab_ahi: {loinc: "69990-0", ja: "無呼吸低呼吸指数"}
+  obs_polysomnography_sleep_study: {loinc: "28633-6", ja: "睡眠ポリグラフ検査 (ポリソムノグラフィー)"}
+  blood_group_abo: {loinc: "883-9", ja: "ABO 血液型"}
+  blood_group_rh: {loinc: "10331-7", ja: "Rh 血液型"}
+  obs_ct_hip_wo_contrast: {loinc: "36484-4", ja: "股関節CT 単純"}
+  obs_xr_cervical_spine_2_views: {loinc: "36669-0", ja: "頸椎単純X線撮影 2方向"}
+  obs_xr_lumbar_spine_2_views: {loinc: "36670-8", ja: "腰椎単純X線撮影 2方向"}
+  obs_xr_chest_single_view: {loinc: "36554-4", ja: "胸部単純X線撮影 1方向"}
+  obs_cta_head_vessels_and_neck_vessels_w_contrast_iv: {loinc: "37498-3", ja: "頭頸部CTアンギオグラフィ (造影)"}
+  obs_mra_head_vessels_wo_contrast: {loinc: "36881-1", ja: "頭部MRアンギオグラフィ (非造影)"}
+  obs_xr_chest_ap: {loinc: "36572-6", ja: "胸部単純X線撮影 正面 (AP)"}
+  obs_ct_head_wo_contrast: {loinc: "30799-1", ja: "頭部CT 単純"}
+  obs_ct_head: {loinc: "24725-4", ja: "頭部CT"}
+  obs_mr_brain_wo_contrast: {loinc: "30657-1", ja: "頭部MRI 単純"}
+  obs_xr_abdomen_ap: {loinc: "24799-9", ja: "腹部単純X線撮影 正面"}
+  obs_xr_abdomen_views: {loinc: "37636-8", ja: "腹部単純X線撮影 臥位・立位"}
+  obs_ct_abdomen: {loinc: "41806-1", ja: "腹部CT 単純"}
+  obs_ct_abdomen_wo_contrast: {loinc: "36424-0", ja: "腹部CT 単純"}
+  obs_ct_abdomen_and_pelvis_wo_contrast: {loinc: "36952-0", ja: "腹部・骨盤CT（単純）"}
+  obs_ct_abdomen_and_pelvis_w_contrast_iv: {loinc: "36813-4", ja: "腹部・骨盤CT（造影）"}
+  obs_ct_abdomen_w_contrast_iv: {loinc: "79103-8", ja: "腹部造影CT"}
+  obs_xr_chest_pa_and_lateral: {loinc: "42272-5", ja: "胸部単純X線撮影 PA・側面"}
+  obs_cta_pulmonary_arteries_for_pulmonary_embolus_w_c: {loinc: "79077-4", ja: "肺動脈CTアンギオグラフィ（肺塞栓症評価、造影）"}
+  obs_cta_abdominal_vessels_and_pelvis_vessels_w_contr: {loinc: "69908-2", ja: "腹部・骨盤CTアンギオグラフィ（造影）"}
+  obs_ct_perfusion_head_w_contrast_iv: {loinc: "39142-5", ja: "頭部CT灌流画像（造影）"}
+  obs_ct_cervical_spine_wo_contrast: {loinc: "30592-0", ja: "頸椎CT（単純）"}
+  obs_ct_wrist_wo_contrast: {loinc: "37459-5", ja: "手関節CT（単純）"}
+  obs_ct_hand_wo_contrast: {loinc: "36477-8", ja: "手部CT（単純）"}
+  obs_ct_lower_extremity_w_contrast_iv: {loinc: "30624-1", ja: "下肢CT（造影）"}
+  obs_ct_whole_body_w_contrast_iv: {loinc: "46306-7", ja: "全身CT（造影）"}
+  obs_xr_pelvis_ap: {loinc: "37622-8", ja: "骨盤単純X線撮影 正面"}
+  obs_us_abdomen_limited: {loinc: "30704-1", ja: "腹部超音波検査（限定的）"}
+  obs_us_heart_transesophageal: {loinc: "85475-2", ja: "経食道心エコー図検査"}
+  obs_rf_videography_hypopharynx_and_esophagus_views_w: {loinc: "24682-7", ja: "嚥下造影検査"}
+  obs_ct_chest_and_abdomen_and_pelvis_w_contrast_iv: {loinc: "72254-6", ja: "胸部・腹部・骨盤CT（造影）"}
+  obs_ct_chest_and_abdomen_and_pelvis_wo_contrast: {loinc: "72253-8", ja: "胸部・腹部・骨盤CT（単純）"}
+  obs_mg_breast_screening: {loinc: "24606-6", ja: "乳房X線撮影（スクリーニング）"}
+  obs_xr_wrist_2_views: {loinc: "37925-5", ja: "手関節単純X線撮影 2方向"}
+  obs_xr_wrist_3_views: {loinc: "37926-3", ja: "手関節単純X線撮影 3方向"}
+  obs_us_abdomen: {loinc: "24558-9", ja: "腹部超音波検査"}
+  obs_us_kidney: {loinc: "38036-0", ja: "腎臓超音波検査"}
+  obs_us_doppler_lower_extremity_vein_bilateral_for_ve: {loinc: "99607-4", ja: "下肢静脈超音波検査（DVT評価）"}
+  obs_us_lower_extremity_soft_tissue: {loinc: "80861-8", ja: "下肢軟部組織超音波"}
+  obs_xr_hand_3_views: {loinc: "24722-1", ja: "手部単純X線撮影 3方向"}
+  obs_xr_hip_2_views: {loinc: "36663-3", ja: "股関節単純X線撮影 正面・側面"}
+  obs_xr_knee_1_or_2_views: {loinc: "44198-0", ja: "膝関節単純X線撮影 正面・側面"}
+  obs_ekg_study: {loinc: "11524-6", ja: "心電図検査"}
+  obs_xr_ankle_3_views: {loinc: "36294-7", ja: "足関節単純X線撮影 3方向"}
+  obs_xr_foot_3_views: {loinc: "36305-1", ja: "足部単純X線撮影 3方向"}
+  obs_xr_shoulder_2_views: {loinc: "37840-6", ja: "肩関節単純X線撮影 2方向"}
+  obs_us_heart_transthoracic: {loinc: "59281-6", ja: "経胸壁心臓超音波検査"}
+  obs_rfa_coronary_arteries_views_w_contrast_ia: {loinc: "37174-0", ja: "冠動脈造影"}
+  obs_us_carotid_arteries: {loinc: "24616-5", ja: "頸動脈超音波検査"}
+  obs_mrcp_abdomen_wo_contrast: {loinc: "58740-2", ja: "MR胆管膵管撮影 (MRCP)"}
+  obs_us_urinary_bladder: {loinc: "25019-1", ja: "膀胱超音波検査"}
+  obs_portable_xr_cervical_and_thoracic_and_lumbar_spi: {loinc: "44203-8", ja: "脊椎単純X線撮影 正面・側面"}
+  obs_ct_cervical_spine: {loinc: "24932-6", ja: "脊椎CT 単純"}
+  obs_mr_lumbar_spine: {loinc: "24968-0", ja: "脊椎MRI 単純"}
+  obs_xr_wrist_views: {loinc: "24619-9", ja: "手関節単純X線撮影 3方向"}
+  lab_ethanol: {loinc: "5643-2", ja: "エタノール (血清)"}
+  lab_acetaminophen_level: {loinc: "3298-7", ja: "アセトアミノフェン血中濃度"}
+  lab_salicylate: {loinc: "4024-6", ja: "サリチル酸血中濃度"}
+  lab_urine_drug_screen: {loinc: "69739-1", ja: "尿中乱用薬物スクリーニング"}
+  obs_sexual_orientation: {loinc: "76690-7", ja: "性的指向"}
+  obs_history_of_occupation: {loinc: "11341-5", ja: "職歴"}
+  obs_blood_pressure_panel_with_all_children_optional: {loinc: "85354-9", ja: "血圧"}
+  obs_10_minute_apgar_score: {loinc: "9271-8", ja: "10分後アプガースコア"}
+  apgar_5: {loinc: "9274-2", ja: "5分後アプガースコア"}
+  newborn_screen_bilirubin_transcutaneous: {loinc: "58941-6", ja: "経皮ビリルビン"}
+  vital_sign_pulse_oximetry: {loinc: "59408-5", ja: "経皮的動脈血酸素飽和度"}
+  newborn_screen_panel: {loinc: "54089-8", ja: "新生児マススクリーニング"}
+  obs_diagnostic_imaging_study: {loinc: "18748-4", ja: "画像検査報告書"}
+  obs_radiology_study_observation_narrative: {loinc: "18782-3", ja: "画像所見"}
+  obs_radiology_imaging_study_narrative: {loinc: "19005-8", ja: "画像診断"}
+  report_microbiology: {loinc: "18725-2", ja: "微生物学的検査"}
+  obs_lab: {loinc: "LP29693-6", ja: "検体検査"}
+  obs_micro: {loinc: "LP7819-8", ja: "微生物"}
+  obs_ferritin_in_blood: {loinc: "24373-3", ja: "フェリチン"}
+  obs_nursing_facility_initial_evaluation_note: {loinc: "34119-8", ja: "看護初期評価記録"}
+  obs_modified_rankin_scale: {loinc: "75859-9", ja: "修正ランキンスケール"}
+  obs_subjective_narrative: {loinc: "61150-9", ja: "主観的情報"}
+  obs_objective_narrative: {loinc: "61149-1", ja: "客観的情報"}
+  obs_reason_for_visit_narrative: {loinc: "29299-5", ja: "受診理由"}
+  obs_interventions_narrative: {loinc: "62387-6", ja: "実施した介入"}
+  obs_functional_status_assessment_note: {loinc: "47420-5", ja: "機能状態評価"}
+  obs_goals_narrative: {loinc: "61146-7", ja: "目標"}
+  obs_relevant_diagnostic_tests_laboratory_data_note: {loinc: "30954-2", ja: "関連する検査結果"}
+  obs_disease_onset_to_death_interval: {loinc: "69440-6", ja: "発病から死亡までの期間"}
+  obs_procedure_findings_narrative: {loinc: "59776-5", ja: "手術・処置所見"}
+  obs_procedure_specimens_taken_narrative: {loinc: "59773-2", ja: "採取検体"}
+  obs_procedure_estimated_blood_loss_narrative: {loinc: "59770-8", ja: "推定出血量"}
+  obs_procedure_anesthesia_narrative: {loinc: "59774-0", ja: "麻酔"}
+  obs_complications_document: {loinc: "55109-3", ja: "合併症"}
+  obs_patient_care_team_information: {loinc: "85847-2", ja: "ケアチーム"}
+  apgar_1: {loinc: "9272-6", ja: "1分後アプガースコア"}
+  lab_anca: {loinc: "17351-8", ja: "抗好中球細胞質抗体 (ANCA)"}
+  lab_anti_xa: {loinc: "3274-8", ja: "抗Xa活性 (未分画ヘパリン)"}
+  lab_beta_d_glucan: {loinc: "42176-8", ja: "β-D-グルカン"}
+  lab_cortisol: {loinc: "2143-6", ja: "コルチゾール"}
+  lab_d_bil: {loinc: "1968-7", ja: "直接ビリルビン"}
+  lab_eosinophils: {loinc: "711-2", ja: "好酸球数"}
+  lab_fena: {loinc: "49135-7", ja: "ナトリウム排泄分画 (FENa)"}
+  lab_ft4: {loinc: "3024-7", ja: "遊離サイロキシン (FT4)"}
+  lab_ferritin: {loinc: "2276-4", ja: "フェリチン"}
+  lab_fungal_culture: {loinc: "601-5", ja: "血液真菌培養"}
+  lab_galactomannan: {loinc: "44357-2", ja: "アスペルギルス ガラクトマンナン抗原"}
+  lab_hit_antibody: {loinc: "57761-9", ja: "HIT抗体"}
+  lab_h_pylori_urease: {loinc: "32637-1", ja: "迅速ウレアーゼ試験"}
+  lab_haptoglobin: {loinc: "4542-7", ja: "ハプトグロビン"}
+  lab_serum_osmolality: {loinc: "2692-2", ja: "血清浸透圧"}
+  lab_p1np: {loinc: "47255-5", ja: "I型プロコラーゲン-N-プロペプチド (P1NP)"}
+  lab_pth: {loinc: "2731-8", ja: "インタクトPTH"}
+  lab_prealbumin: {loinc: "14338-8", ja: "プレアルブミン"}
+  lab_hcg_urine: {loinc: "2106-3", ja: "尿中hCG (妊娠反応)"}
+  lab_rapid_influenza_ag: {loinc: "80381-7", ja: "インフルエンザウイルス抗原迅速検査"}
+  lab_rapid_strep_ag: {loinc: "78012-2", ja: "A群溶連菌迅速抗原検査"}
+  lab_reticulocytes: {loinc: "17849-1", ja: "網状赤血球"}
+  lab_sputum_culture: {loinc: "6460-0", ja: "喀痰培養（細菌同定）"}
+  lab_tracp_5b: {loinc: "17837-6", ja: "酒石酸抵抗性酸ホスファターゼ"}
+  lab_theophylline: {loinc: "4049-3", ja: "テオフィリン血中濃度"}
+  lab_urine_cr: {loinc: "2161-8", ja: "尿中クレアチニン"}
+  lab_urine_na: {loinc: "2955-3", ja: "尿中ナトリウム"}
+  lab_vitamin_d_25oh: {loinc: "62292-8", ja: "25-ヒドロキシビタミンD"}
+  lab_anti_gbm: {loinc: "49774-3", ja: "抗GBM抗体"}
+  lab_spep: {loinc: "24351-9", ja: "血清蛋白分画"}
+  lab_complement_c3_c4: {loinc: "34544-7", ja: "補体 C3・C4"}
+  lab_iron_studies: {loinc: "50190-8", ja: "血清鉄・鉄結合能"}
+  lab_type_and_screen: {loinc: "34532-2", ja: "血液型・不規則抗体スクリーニング"}
+  blood_group_antibody_screen: {loinc: "890-4", ja: "不規則抗体スクリーニング"}
+  lab_type_and_crossmatch: {loinc: "1250-0", ja: "交差適合試験 (主試験)"}
+  lab_ascitic_fluid_cell_count: {loinc: "34558-7", ja: "腹水細胞数"}
+  lab_ascitic_fluid_albumin: {loinc: "1749-1", ja: "腹水アルブミン"}
+  lab_ascitic_fluid_total_protein: {loinc: "2883-7", ja: "腹水総蛋白"}
+  lab_ana: {loinc: "8061-4", ja: "抗核抗体"}
+  lab_rf: {loinc: "11572-5", ja: "リウマトイド因子"}
+  obs_housing_status: {loinc: "71802-3", ja: "住居の状況"}
+  obs_within_the_past_12_months_we_worried_whether_our: {loinc: "88122-7", ja: "過去12か月間、お金を得て食料を買う前に食料がなくなるのではないかと心配した"}
+  obs_within_the_past_12_months_the_food_we_bought_jus: {loinc: "88123-5", ja: "過去12か月間、買った食料が足りなくなり、買い足すお金がなかった"}
+  obs_has_lack_of_transportation_kept_you_from_medical: {loinc: "93030-5", ja: "交通手段がないために、通院、会合、仕事、日常生活に必要なものの入手ができなかったことがありますか"}
+  obs_has_the_electric_gas_oil_or_water_company_threat: {loinc: "96779-4", ja: "過去12か月間に、電気・ガス・石油・水道の会社から自宅の供給停止を警告されたことがありますか"}
+  obs_how_many_days_per_week_did_you_engage_in_moderat: {loinc: "89555-7", ja: "過去30日間に、週に何日、中等度から強度の身体活動をしましたか"}
+  obs_on_those_days_that_you_engage_in_moderate_to_str: {loinc: "68516-4", ja: "中等度から強度の運動をした日は、平均して1日何分運動しますか"}
+  obs_exercise_vital_sign_evs: {loinc: "89574-8", ja: "運動バイタルサイン (EVS)"}
+  obs_are_you_deaf_or_do_you_have_serious_difficulty_h: {loinc: "69856-3", ja: "耳が聞こえない、または聞こえにくくて重い困難がありますか"}
+  obs_are_you_blind_or_do_you_have_serious_difficulty: {loinc: "69857-1", ja: "目が見えない、または眼鏡をかけても見えにくくて重い困難がありますか"}
+  obs_because_of_a_physical_mental_or_emotional_condit: {loinc: "69858-9", ja: "身体的・精神的・感情的な状態のために、集中、記憶、判断に重い困難がありますか"}
+  obs_do_you_have_serious_difficulty_walking_or_climbi: {loinc: "69859-7", ja: "歩行や階段の昇りに重い困難がありますか"}
+  obs_do_you_have_difficulty_dressing_or_bathing: {loinc: "69860-5", ja: "着替えや入浴に困難がありますか"}
+  obs_because_of_a_physical_mental_or_emotional_condit_2: {loinc: "69861-3", ja: "身体的・精神的・感情的な状態のために、診察や買い物など一人での用事に困難がありますか"}
+  obs_pregnancy_status: {loinc: "82810-3", ja: "妊娠状態"}
+  obs_pregnancy_intention_in_the_next_year_reported: {loinc: "86645-9", ja: "今後1年間の妊娠の希望 - 報告"}
+  obs_i_have_a_steady_place_to_live: {loinc: "LA31993-1", ja: "安定した住まいがある"}
+  obs_i_have_a_place_to_live_today_but_i_am_worried_ab: {loinc: "LA31994-9", ja: "今は住まいがあるが、将来失うことが心配だ"}
+  obs_i_do_not_have_a_steady_place_to_live_i_am_tempor: {loinc: "LA31995-6", ja: "安定した住まいがない (一時的に他人宅・ホテル・シェルターに滞在、路上・車・空き家・駅・公園で生活など)"}
+  obs_often_true: {loinc: "LA28397-0", ja: "よくあてはまる"}
+  obs_sometimes_true: {loinc: "LA6729-3", ja: "ときどきあてはまる"}
+  obs_never_true: {loinc: "LA28398-8", ja: "あてはまらない"}
+  obs_yes: {loinc: "LA33-6", ja: "はい"}
+  obs_no: {loinc: "LA32-8", ja: "いいえ"}
+  obs_yes_it_has_kept_me_from_medical_appointments_or: {loinc: "LA30133-5", ja: "はい、通院や薬の入手ができなかった"}
+  obs_yes_it_has_kept_me_from_non_medical_meetings_app: {loinc: "LA30134-3", ja: "はい、通院以外の会合・用事・仕事・必要なものの入手ができなかった"}
+  obs_not_at_all: {loinc: "LA6568-5", ja: "まったくない"}
+  obs_several_days: {loinc: "LA6569-3", ja: "数日"}
+  obs_more_than_half_the_days: {loinc: "LA6570-1", ja: "半分以上の日"}
+  obs_nearly_every_day: {loinc: "LA6571-9", ja: "ほとんど毎日"}
+  obs_advance_healthcare_directives: {loinc: "42348-3", ja: "事前指示"}
+  obs_patient_living_will: {loinc: "86533-7", ja: "リビングウィル"}
+  obs_power_of_attorney: {loinc: "64298-3", ja: "医療代理人指定"}
+  obs_power_of_attorney_and_living_will: {loinc: "92664-2", ja: "医療代理人指定とリビングウィル"}
+  obs_do_not_resuscitate: {loinc: "84095-9", ja: "蘇生処置拒否 (DNR)"}
+  obs_portable_medical_order_form: {loinc: "93037-0", ja: "携帯用医療指示書"}
+  obs_advance_healthcare_directive_completed: {loinc: "45473-6", ja: "事前指示の作成済み"}
+  obs_goals_preferences_and_priorities_for_medical_tre: {loinc: "75773-2", ja: "治療に関する目標・意向・優先事項"}
+  obs_care_experience_preference: {loinc: "95541-9", ja: "ケア体験の意向"}
+  obs_yes_cpr: {loinc: "LA33470-8", ja: "CPR を行う"}
+  obs_no_cpr_do_not_attempt_resuscitation: {loinc: "LA33471-6", ja: "CPR を行わない (蘇生を試みない)"}

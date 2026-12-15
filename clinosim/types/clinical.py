@@ -325,4 +325,4 @@ class ClinicalImpressionRecord:
     #   progress days                      → 11506-3 (Progress note)
     # Empty string ⇒ builder omits `code` (backwards compatible).
     code_loinc: str = ""
-    code_loinc_display: str = ""  # human-readable JP/EN label for the LOINC code
+    code_loinc_display: str = ""  # English LOINC display of the code (never a translation)

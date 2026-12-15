@@ -767,12 +767,14 @@ sources:
 internal_files:
   - clinosim-clinician-role.yaml
   - clinosim-nursing-scores.yaml
+  - clinosim-observation-label.yaml
   - clinosim-procedure-catalog.yaml
   - composition-section-entry-types.yaml
   - condition-short-name.yaml
   - drugs.yaml
   - frequency-tokens.yaml
   - icd10-condition-bodysite-crosswalk.yaml
+  - loinc-external-copyright.yaml
   - loinc-maps.yaml
   - procedure-phrase-to-snomed.yaml
   - procedure-snomed-metadata.yaml
