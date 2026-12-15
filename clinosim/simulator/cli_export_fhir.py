@@ -43,6 +43,11 @@ def _run_export_fhir(args: Any) -> None:
         ),
     )
 
+    # The third-party notice sits at the dataset root, next to cif/ (Issue #4933).
+    from clinosim.codes.notices import write_output_notice
+
+    write_output_notice(os.path.dirname(os.path.abspath(cif_dir)), getattr(args, "country", "US"))
+
     # Summarize output
     if not os.path.isdir(output_dir):
         return

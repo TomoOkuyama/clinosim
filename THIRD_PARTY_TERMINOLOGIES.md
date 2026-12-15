@@ -114,22 +114,22 @@ Each row gives the page that was opened on 2026-11-28 and what it shows. Quotes 
 
 | Terminology | Owner | Page read (title — URL) | License as published |
 |---|---|---|---|
-| ICD-10-CM | CMS / NCHS | "ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes | The page has no copyright or license statement for the files. **License not confirmed.** |
+| ICD-10-CM | CMS / NCHS | "ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes ; https://www.cdc.gov/nchs/icd/icd-10-cm/index.html (read 2026-12-15) | Neither page has a copyright, licence or terms statement for the files. Only the CDC statement on agency materials (see CVX) was read. **Licence not confirmed.** |
 | ICD-10 (WHO) | World Health Organization | "International Statistical Classification of Diseases and Related Health Problems (ICD)" — https://www.who.int/standards/classifications/classification-of-diseases ; "Copyright, Licensing and Permissions" — https://www.who.int/about/policies/publishing/copyright ; "User Guide" — https://icd.who.int/browse10/Help/en | The ICD page names a license for ICD-11 only ("ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license."). The copyright page has a section "Licensing of WHO Classifications" that refers to ICD-11. No license statement for ICD-10 was found. **License not confirmed.** |
 | ICD-10 Japanese names, drug-price list | 厚生労働省 (MHLW) | 「利用規約・リンク・著作権等｜厚生労働省」 — https://www.mhlw.go.jp/chosakuken/index.html | 「公共データ利用規約（第1.0版）」（PDL1.0）, applied "権利表記の記載がない限り" (unless a rights notice says otherwise). Whether the two Excel files carry their own rights notice was not checked. |
 | LOINC | Regenstrief Institute | https://loinc.org/license/ and https://loinc.org/kb/license/ | Both returned HTTP 403. **License not confirmed.** (`clinosim/codes/README.md` previously named it "LOINC License".) |
 | SNOMED CT | SNOMED International | "Get SNOMED CT \| SNOMED International" — https://www.snomed.org/get-snomed | The page names the "Affiliate License Agreement" and states "SNOMED International does not charge for Affiliate Licensing or for use of SNOMED CT in Member countries." |
-| RxNorm | U.S. National Library of Medicine | "RxNorm Terms of Service" — https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html | "RxNorm Terms of Service". Its first sentence: "The full RxNorm dataset includes government-created and proprietary names and codes for clinical drugs." |
+| RxNorm, RxNav | U.S. National Library of Medicine | "RxNorm Terms of Service" — https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html ; "RxNav Terms of Service" — https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html (read 2026-12-15) | NLM requests a statement, and asks republishers to keep the data current or to say clearly that it is not; the RxNav page gives the attribution line "This product uses publicly available data from the U.S. National Library of Medicine (NLM),". The words are in [`NOTICE`](NOTICE). |
 | CPT | American Medical Association | https://www.ama-assn.org/practice-management/cpt/cpt-licensing | HTTP 403. **License not confirmed.** |
-| CVX | CDC | "IIS: Current HL7 Standard Code Set" — https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx ; "Use of Agency Materials \| Other \| CDC" — https://www.cdc.gov/other/agencymaterials.html | The CVX page has no license statement. The agency page begins: "Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain". **License for CVX not confirmed.** |
+| CVX | CDC | "IIS: Current HL7 Standard Code Set" — https://www2a.cdc.gov/vaccines/IIS/IISStandards/vaccines.asp?rpt=cvx ; "Use of Agency Materials" — https://www.cdc.gov/other/agencymaterials.html (read 2026-12-15) | The CVX page has no terms text. The agency page says the material "is not subject to copyright, is in the public domain, and may be freely used or reproduced" on three conditions: attribution to the agency, no change of the substantive content, and a statement that the material is otherwise available on the agency website for no charge. [`NOTICE`](NOTICE) carries the source line and that statement. |
 | YJ codes and names (医薬品HOTコードマスター), 標準病名マスター | MEDIS-DC (一般財団法人医療情報システム開発センター) | 「医薬品HOTコードマスター」 — https://www2.medis.or.jp/hcode/ ; 「MEDIS 標準マスター総合サイト」 — https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html ; 「ICD10対応標準病名マスター　トップページ」 — https://www2.medis.or.jp/stdcd/byomei/ | The HOT page states no terms. The standard-master page, under 【標準マスターの使用について】, states 「どなたでも自由にダウンロードして使用できます。」, 「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」 and 「使用許諾を必要とするマスター種は次の通りです。」 followed by a list that begins 「医薬品HOTコードマスター、病名マスター」, and 「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」 No license name is given. |
 | 医科診療行為マスター | 社会保険診療報酬支払基金 (now 医療情報基盤・診療報酬審査支払機構) | https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html redirects to 「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」 — https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html | No terms for the master files on the page; the site-wide terms page (`/riyo.html`) was not read. **License not confirmed.** |
 | JLAC10 | 日本臨床検査医学会 (JSLM) | 「検査項目コード委員会」 — https://www.jslm.org/committees/code/ | 「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」 No license is named. **License not confirmed.** |
 | JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (incl. JFAGY) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." No license is named on that page. **License not confirmed.** The package facts read on 2026-12-12 are in [section 4.1](#41-jami-fhir-packages-as-read-on-2026-12-12). |
-| HL7 Terminology (THO) | HL7 International | https://terminology.hl7.org/license.html, https://terminology.hl7.org/ and https://build.fhir.org/ig/HL7/UTG/license.html (each served a page titled "Redirect File" with no license text); https://www.hl7.org/legal/ippolicy.cfm (no content returned) | **License not confirmed.** (`clinosim/codes/README.md` previously stated CC BY-SA 4.0.) |
-| UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license | "UCUM Copyright Notice and License" |
+| HL7 Terminology (THO), US Core | HL7 International | https://terminology.hl7.org/7.1.0/en/license.html ; https://hl7.org/fhir/R4/license.html ; https://hl7.org/fhir/us/core/STU9/ (read 2026-12-15) | "This content is made widely and freely available for unrestricted use, and at no cost"; the FHIR specification is licensed under Creative Commons "No Rights Reserved"; third-party intellectual property is excluded. |
+| UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license (read 2026-12-15) | "UCUM Copyright Notice and License" "Version 1.2, December 2026"; copies of the Work in its entirety carry the notice and the text of or the URL to the licence. [`NOTICE`](NOTICE) carries the notice and the URL. |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | The page says the standard's "copyright owned by the National Electrical Manufacturers Association"; no license is named. **License not confirmed.** |
-| CDC race and ethnicity codes, IETF BCP 47, JIS X 0401 | CDC, IETF, JISC | not read | **License not confirmed.** |
+| JIS X 0401 | JISC | not read (the JISC pages returned 404 and 502) | **Licence not confirmed.** |
 
 tx.fhir.org, RxNav and the `fhir.tx.support.r4` package were used as distribution channels; their own terms were not read.
 
@@ -150,6 +150,29 @@ The `package.json` value (CC0-1.0) and the resource copyright (CC BY-ND 4.0) dif
 **Handling applied** (a maintainer decision; JAMI was not asked): the stricter reading, CC BY-ND 4.0. The packages are not bundled. Displays extracted from them are kept verbatim, without modification (guarded by `tests/unit/codes/test_display_provenance_4818.py`, which compares each JAMI display with the installed package); where clinosim needs different wording it uses its own text instead of a modified JAMI display. [`NOTICE`](NOTICE) carries the attribution 「（一社）日本医療情報学会. CC BY-ND 4.0」 and, for JP-eCheckup, 「（一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0」. The manifest records this as `license.handled_as`.
 
 The edition of every source in this document is listed once, in [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml), the canonical edition list ([specification](docs/design-guides/terminology-sources-spec.md)). `tests/unit/codes/test_terminology_sources_4813.py` checks every registry file and snapshot against it.
+
+### 4.2 Statistics, names and other bundled sources (read 2026-12-15)
+
+These sources are not in `sources.yaml` or are listed there without terms. Each entry in [`NOTICE`](NOTICE) gives the owner, the pages read and the notice or credit the owner asks for. The text is written once in [`clinosim/codes/third_party_notices.yaml`](clinosim/codes/third_party_notices.yaml); `tests/unit/codes/test_third_party_notices_4933.py` checks that `NOTICE` carries it word for word and that every source of `sources.yaml` has an entry.
+
+| Source | Owner | What the owner states (pages read) |
+|---|---|---|
+| CDC / NCHS statistics, CDC race and ethnicity codes, HSLOC | CDC, NCHS, NHSN | General statement on agency materials: attribution, no change of substantive content, a statement that the material is otherwise available on the agency website for no charge. No terms text on the code-set pages. |
+| 厚生労働省 and e-Stat statistics, 薬価基準収載品目リスト, 標準的な質問票, care-level codes, PMDA label doses | MHLW, 総務省統計局, PMDA | 政府標準利用規約 / 公共データ利用規約 (PDL1.0): 出典 and a statement that the content was processed and by whom. The statement in `NOTICE` names clinosim contributors as the processor. |
+| NCI (SEER and cancer statistics) | National Cancer Institute | "Credit the National Cancer Institute as the source." |
+| openFDA, DailyMed | FDA, NLM | openFDA: CC0 1.0, credit asked; NLM asks for "Source: National Library of Medicine". |
+| HCUP Statistical Briefs | AHRQ | No reuse statement on the page read; suggested citation given. |
+| Census 2010 surnames, ACS values | U.S. Census Bureau | No licence statement; citation asked. |
+| SSA baby names | SSA | CC0 1.0 on the data.gov record; the ssa.gov pages returned 403. |
+| IHE format code | IHE International | Royalty-free, non-sublicensable grant for copyrights IHE owns. |
+| IETF BCP 47 | IETF / IANA | Registries may be freely used (CC0 1.0 dedication); the RFC is copyright IETF Trust. |
+| Japan Post postal codes | 日本郵便 | "郵便番号データに限っては日本郵便株式会社は著作権を主張しません。自由に配布していただいて結構です。" |
+
+Terms not found on the pages read are stated as such in `NOTICE` (for example the CDC race and ethnicity code set, HSLOC, the Census surnames file, HCUP).
+
+### 4.3 The notice file in generated output
+
+Every output directory of `clinosim simulate`, `test-encounter`, `test-disease`, `enumerate` and `export-fhir` carries `THIRD_PARTY_NOTICES.txt` at its root, next to `cif/` and the format folders. It lists the entries of the output's country (US or JP) from `third_party_notices.yaml`, which can be more than the sources a given file uses. It is written by `clinosim/codes/notices.py::write_output_notice`; no other output file changes.
 
 ## 5. Open questions for the maintainer
 
