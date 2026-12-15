@@ -1,0 +1,398 @@
+# What it is: The notices that the owners of bundled third-party content require, one entry per source, written once.
+# Affects: The `NOTICE` file at the top of the repository (a test checks that each entry appears there word for word) and
+#   the `THIRD_PARTY_NOTICES.txt` file that every generated output directory carries.
+# Read by: clinosim/codes/notices.py (write_output_notice) and tests/unit/codes/test_third_party_notices_4933.py
+# How to edit: Text edit only. To add a source, add an entry under `entries`, copy the entry text into `NOTICE` word for
+#   word (the test names the first line that differs) and, when the source is listed in sources.yaml, put its id in
+#   `source_ids`. Quote an owner only from a page that was read; write the page and the date read; where a page could
+#   not be read or states no terms, say exactly that. Entries of sources that are not bundled in the repository
+#   (fetch-required) are not kept here; they belong to the change that owns that source.
+# Units: n/a (no numeric values).
+# Source: Each entry names its own owner, page and date read.
+# Terms: Notice = the credit, source line or statement an owner asks for. Entry = one source's notice. Heading = the
+#   title line of the entry in NOTICE. `countries` = the output countries whose data can contain the source; an
+#   output lists every entry of its country, which is a superset of the code systems actually written.
+#   More: docs/reference/glossary.md.
+#
+# This file states facts as read on the stated date. It grants, describes and interprets no licence on behalf of an
+# owner, and it is not legal advice.
+
+metadata:
+  kind: reference
+  source: >-
+    The pages named in each entry, read on 2026-12-15.
+  version: '2026-12-15'
+
+# Headings in NOTICE of sources that other entries of NOTICE own; the coverage test needs one place that says which
+# NOTICE heading covers each id of sources.yaml. A change that renames one of these headings updates it here.
+covered_elsewhere:
+  - heading: SNOMED CT
+    source_ids: [snomed-ct]
+  - heading: LOINC
+    source_ids: [loinc]
+  - heading: CPT
+    source_ids: [cpt]
+  - heading: DICOM
+    source_ids: [dicom]
+  - heading: ICD-10 (WHO)
+    source_ids: [icd10-who]
+  - heading: ICD-10 Japanese names, drug-price list (厚生労働省)
+    source_ids: [icd10-mhlw-ja]
+  - heading: MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター
+    source_ids: [medis-hot, medis-disease]
+  - heading: 医科診療行為マスター
+    source_ids: [ssk-medical-procedures]
+  - heading: JLAC10
+    source_ids: [jlac10]
+  - heading: JIS X 0401
+    source_ids: [jis-x-0401]
+  - heading: JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology (including JFAGY)
+    source_ids: [jp-clins, jpfhir-terminology, jp-core, jp-echeckup]
+
+entries:
+  - id: icd10cm
+    heading: ICD-10-CM
+    source_ids: [icd10cm-cms]
+    countries: [us]
+    text: |
+      Owner: Centers for Medicare & Medicaid Services (CMS) / National Center for Health Statistics (NCHS)
+      Bundled: FY2027 code descriptions (icd10cm_order_2027.txt)
+        (clinosim/codes/authoritative/icd10cm_2027_cms.json; clinosim/codes/data/icd-10-cm.yaml).
+      Pages read on 2026-12-15:
+        "ICD-10 | CMS" https://www.cms.gov/medicare/coding-billing/icd-10-codes
+          The page has no copyright, licence or terms statement for the files.
+        https://www.cdc.gov/nchs/icd/icd-10-cm/index.html
+          The page has no licence statement.
+      The only statement read that applies is the CDC general statement on agency materials, quoted under
+        "CDC / NCHS material" below.
+      Source: CMS / NCHS, ICD-10-CM. This material is otherwise available on the agency website for no charge.
+
+  - id: cvx
+    heading: CVX
+    source_ids: [cvx]
+    countries: [us]
+    text: |
+      Owner: Centers for Disease Control and Prevention (CDC), National Center for Immunization and Respiratory Diseases
+      Bundled: CVX codes with English names (clinosim/codes/data/cvx.yaml, 2026-06).
+      Pages read on 2026-12-15:
+        https://www2a.cdc.gov/vaccines/IIS/IISStandards/vaccines.asp?rpt=cvx
+          The page carries no copyright or terms text ("Content source: National Center for Immunization and Respiratory Diseases").
+        https://www.cdc.gov/other/agencymaterials.html (quoted under "CDC / NCHS material" below)
+      Source: CDC, CVX (Vaccines Administered). This material is otherwise available on the agency website for no charge.
+
+  - id: cdc-code-sets
+    heading: CDC race and ethnicity codes, CDC NHSN HSLOC
+    source_ids: [omb-race-ethnicity, cdc-hsloc]
+    countries: [us]
+    text: |
+      Owners: Centers for Disease Control and Prevention (CDC); CDC National Healthcare Safety Network (NHSN)
+      Bundled: race and ethnicity category names (OMB categories, edition 2024; clinosim/codes/data/omb-race.yaml,
+        omb-ethnicity.yaml); one HSLOC code with its display (cdc-hsloc.yaml).
+      Pages read on 2026-12-15:
+        Race and ethnicity code set: a terms page for this code set was not found; CDC PHIN and NLM UMLS pages for it
+          were seen and carried no licence statement.
+        https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html
+          No copyright or terms statement; XLS and CSV links and "Questions regarding this table should be directed to HSLOC Team."
+        https://terminology.hl7.org/7.0.1/ECS_MR-hsloc.html
+          The copyright and licensing fields are blank.
+      Terms for these two code sets beyond the CDC general statement (quoted under "CDC / NCHS material" below): not found.
+      Source: CDC, race and ethnicity code set; CDC NHSN, Healthcare Service Location (HSLOC) code system. This material is
+        otherwise available on the agency websites for no charge.
+
+  - id: cdc-nchs-material
+    heading: CDC / NCHS material
+    source_ids: []
+    countries: [us]
+    text: |
+      Owner: Centers for Disease Control and Prevention (CDC), National Center for Health Statistics (NCHS), CDC NHSN
+      Bundled: values taken from NCHS and NHSN publications, numbers only (clinosim/locale/shared/actuarial_life_table.yaml
+        and the YAML files under clinosim/locale/us/ and clinosim/modules/hai/reference_data/ whose headers name NHANES, NHIS or NHSN):
+        "United States Life Tables, 2020", NVSR Vol 71 No 1 (Arias and Xu, 8 August 2022), as the mean of the single-year
+        values over each 5-year band; NHANES August 2021-August 2023; NHIS 2022; NHSN device-associated infection rates,
+        antibiograms and organism distributions.
+      Page read on 2026-12-15: "Use of Agency Materials" https://www.cdc.gov/other/agencymaterials.html
+        "Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain"
+        "is not subject to copyright, is in the public domain, and may be freely used or reproduced" with these conditions:
+        "Attribution to the agency that developed the material must be provided"
+        "You may not change the substantive content of the materials"
+        "You must state that the material is otherwise available on the agency website for no charge."
+        "some resources, as well as images, ... are restricted in their use"; CDC logos "may not be used without express written permission".
+      Also read on 2026-12-15: the NCHS Data User Agreement https://www.cdc.gov/nchs/data_access/restrictions.htm
+        ("Use the data in this dataset for statistical reporting and analysis only."); it is about public-use data
+        files, and clinosim uses published estimates only. The NHIS about page and the NVSR pages 1-2 carry no terms;
+        an NHANES terms page returned 404; NHSN: no terms specific to NHSN found.
+      Statement written for clinosim to meet the conditions above: Source: CDC / NCHS. This material is otherwise
+        available on the CDC website for no charge. clinosim reproduces published numbers only; the life-table values are
+        band averages computed by clinosim from the single-year values. Whether a band average counts as a change of
+        substantive content was not answered by the pages read.
+
+  - id: rxnorm
+    heading: RxNorm
+    source_ids: [rxnorm]
+    countries: [us]
+    text: |
+      Owner: U.S. National Library of Medicine (NLM)
+      Bundled: RxCUIs with drug names (clinosim/codes/data/rxnorm.yaml,
+        rxnorm_scd.yaml, drugs.yaml), checked against RxNav as read on 2026-12-12
+        against RxNav data of 2026-12-07 (clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json).
+      Statement NLM requests:
+        "This product uses publicly available data courtesy of the U.S. National
+        Library of Medicine (NLM), National Institutes of Health, Department of
+        Health and Human Services; NLM is not responsible for the product and does
+        not endorse or recommend this or any other product."
+      Page read on 2026-12-15: "RxNorm Terms of Service"
+        https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html
+        "We request that any product that makes use of RxNorm data include the following statement:" (the statement above)
+        "The RxNorm terminology normalized names and codes (e.g. RXCUI) within the RxNorm dataset is created by the National Library of Medicine (NLM) and is in the public domain as it is created by the U.S. government. Public domain information may be freely distributed and copied within and outside the U.S., but it is requested that in any subsequent use, NLM be given appropriate acknowledgement."
+        "Users who republish or redistribute the data (services, products or raw data) agree to: maintain the most current version of all distributed data, or make known in a clear and conspicuous manner that the products/services/applications do not reflect the most current/accurate data available from NLM."
+        "Developers may not use the NLM name and/or logo in conjunction with their applications."
+      Page read on 2026-12-15 for RxNav: "RxNav Terms of Service" https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html
+        "This product uses publicly available data from the U.S. National Library of Medicine (NLM),"
+        (the attribution line of that page, which continues that NLM does not endorse the product)
+        "With one exception, no license is needed to use these APIs." (the page does not name the exception)
+      Currency statement: the RxNorm codes and names bundled with clinosim were checked against RxNav on
+        the dates above (RxNav data of 2026-12-07); they do not necessarily reflect the most current data
+        available from NLM.
+      Brand names in parentheses (for example "Acetaminophen (Tylenol)") and the brand aliases in drugs.yaml: the
+        NLM pages read do not say whether RxNav brand names come only from the RxNorm source; this is not confirmed.
+
+  - id: hl7-terminology
+    heading: HL7 Terminology (THO)
+    source_ids: [hl7-terminology]
+    countries: [us, jp]
+    text: |
+      Owner: HL7 International
+      Bundled: codes with displays in the clinosim/codes/data/hl7-*.yaml files (edition: not recorded per file;
+        the licence page read is for THO 7.1.0).
+      Page read on 2026-12-15: https://terminology.hl7.org/7.1.0/en/license.html
+        "This content is made widely and freely available for unrestricted use, and at no cost"
+        "The HL7 Terminology contains and references intellectual property owned by third parties"
+        "Implementer use of SNOMED CT is not covered by this agreement"
+        "Derivative works cannot redefine what conformance to HL7 standards (including FHIR) means"
+        "HL7, FHIR and the FHIR [FLAME DESIGN] are the registered trademarks of Health Level Seven International"
+        The footer of the code-system pages shows a CC0 badge ("IG © 2020+ HL7 International - Vocabulary Work Group").
+      Also read on 2026-12-15: https://hl7.org/fhir/R4/license.html
+        "This document is licensed under Creative Commons "No Rights Reserved""
+        "Acceptance of these License Terms does not grant any rights with respect to Third Party IP"
+        "Implementer use of DICOM is not covered by this agreement"
+      Code systems inside THO that belong to other owners were not checked one by one.
+
+  - id: us-core
+    heading: US Core Implementation Guide
+    source_ids: [us-core]
+    countries: [us]
+    text: |
+      Owner: HL7 International
+      Edition: 9.0.0 (USCDI v6). Bundled: the US Core profile URLs the output declares
+        (clinosim/codes/data/fhir-profiles-us-core.yaml), four display texts and the
+        category codes (us-core-category.yaml). The package itself is not bundled: the
+        US validator fetches it (clinosim terminology fetch).
+      Page read on 2026-12-15: https://hl7.org/fhir/us/core/STU9/ (footer)
+        "IG © 2026+ HL7 International / Cross-Group Projects." with a CC0 badge that links to the FHIR R4 licence page
+        (quoted under HL7 Terminology (THO) above). https://hl7.org/fhir/us/core/STU9/ip.html returned 404.
+      The package.json of hl7.fhir.us.core 9.0.0 states "license": "CC0-1.0" (read earlier, not re-read on 2026-12-15).
+      The HL7 trademark rule on the FHIR licence page was read; clinosim only refers to profile canonical URLs.
+
+  - id: ucum
+    heading: UCUM
+    source_ids: [ucum]
+    countries: [us, jp]
+    text: |
+      Owner: Regenstrief Institute (UCUM Organization)
+      Bundled: unit codes (clinosim/codes/data/ucum-aliases.yaml).
+      Page read on 2026-12-15: "UCUM / License" https://ucum.org/license
+        "UCUM Copyright Notice and License" "Version 1.2, December 2026"
+        "Copyright © Regenstrief Institute, Inc. All rights reserved."
+        The grant: "a worldwide, non-exclusive, no-charge, royalty-free, revocable license"
+        Section 3b: when the Work is reproduced or distributed in its entirety, the copy includes a notice that refers to
+        the licence and to the disclaimer of warranties and "the text of or the URL or hyperlink to, this Copyright Notice and License".
+        Section 3a sets conditions on modifications ("add, delete, or modify the Work's content including field names, field contents, descriptions, and comments"; "use the Work to create Derivative Works"); its full wording was not captured on 2026-12-15 and the page is to be re-read.
+      Notice (the suggested form on that page): "Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License"
+        Licence text: https://ucum.org/license
+      clinosim writes UCUM unit codes as codes in Quantity.code; it does not reproduce the specification.
+
+  - id: ihe-formatcode
+    heading: IHE format code
+    source_ids: [ihe-formatcode]
+    countries: [us, jp]
+    text: |
+      Owner: IHE International
+      Bundled: one format code with its display (clinosim/codes/data/ihe-formatcode.yaml).
+      Pages read on 2026-12-15: https://profiles.ihe.net/GeneralIntro/ch-9.html (IHE copyright licence)
+        IHE grants "an irrevocable, worldwide, perpetual, royalty-free, nontransferable, nonexclusive, non-sublicensable license" "to reproduce and distribute"
+        "only to those copyrights owned or controlled by IHE International itself"
+        The page states no attribution requirement and nothing on modification.
+        The grant is non-sublicensable: the MIT License of clinosim does not apply to this content.
+      https://profiles.ihe.net/fhir/ihe.formatcode.fhir/background.html
+        Footer "IG © 2019+ Integrating the Healthcare Enterprise (IHE)"; the licence badge is labelled CC0 while the
+        image file name says cc-by, so the page is inconsistent.
+
+  - id: bcp47
+    heading: IETF BCP 47
+    source_ids: [bcp47]
+    countries: [us, jp]
+    text: |
+      Owners: IETF; IANA (the language subtag registry)
+      Bundled: language tags with an English display (clinosim/codes/data/bcp-47-language.yaml, 11 tags).
+      Pages read on 2026-12-15:
+        https://www.rfc-editor.org/rfc/rfc5646.html
+          "Copyright (c) 2009 IETF Trust and the persons identified as the document authors. All rights reserved."
+          "subject to BCP 78 and the IETF Trust's Legal Provisions" (the Legal Provisions page was not read)
+        https://www.iana.org/help/licensing-terms
+          "IANA and IETF intend that the Protocol Registries may be freely used by any party for any purpose."
+          "subject to the Creative Commons CC0 1.0 dedication"
+
+  - id: hapi-fhir-validator
+    heading: HAPI FHIR validator
+    source_ids: [hapi-fhir-validator]
+    countries: []
+    text: |
+      Owner: HAPI FHIR / HL7 International
+      Edition: validator_cli.jar 7.0.9. It is downloaded by CI and scripts and is not bundled in the repository, the
+        package or the output.
+      Page read on 2026-12-15: https://github.com/hapifhir/org.hl7.fhir.core
+        The sidebar and file list show "Apache-2.0 license"; the LICENSE file itself returned 404 and was not read.
+
+  - id: gov-standard-terms
+    heading: 厚生労働省・e-Stat の統計、薬価基準収載品目リスト、標準的な質問票、介護保険の区分、PMDA 添付文書 (政府標準利用規約)
+    source_ids: [yj-mhlw-price-list, mhlw-care-level]
+    countries: [jp]
+    text: |
+      Owners: 厚生労働省 (MHLW); 総務省統計局 (via e-Stat); 独立行政法人医薬品医療機器総合機構 (PMDA)
+      Bundled: values, names and short quoted passages, as follows (every value was processed by clinosim):
+        - 患者調査、国民健康・栄養調査、人口動態統計 (MHLW): rates, prevalences and population shares
+          (YAML files under clinosim/locale/jp/ and clinosim/locale/shared/ whose headers name these surveys)
+        - 完全生命表 (MHLW): qx values, averaged by clinosim over 5-year bands
+          (clinosim/locale/shared/actuarial_life_table.yaml)
+        - 国勢調査 (総務省統計局, via e-Stat): population shares
+        - 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用): ingredient and product names for the
+          YJ codes (clinosim/codes/authoritative/yj_mhlw_snapshot.json)
+        - 標準的な質問票: question wording quoted in comments of clinosim/locale/jp/checkup_questionnaire.yaml
+        - 介護保険の要支援・要介護区分: 8 labels (clinosim/codes/data/jp-care-level.yaml)
+        - PMDA 添付文書: doses and short passages quoted in comments of the drug YAML files
+      Pages read on 2026-12-15:
+        「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
+          「当ホームページで公開している情報（以下「コンテンツ」といいます。）は、特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます。」
+          「コンテンツを利用する際は出典を記載してください。」
+          「コンテンツを編集・加工等して利用する場合は、上記出典とは別に、編集・加工等を行ったことを記載してください。」
+        「公共データ利用規約（第1.0版）」 https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+          「編集・加工等を行ったこと及びその主体を記載してください。」
+          「商用利用も可能です。」
+          「利用者の責任で、当該第三者から利用の許諾を得てください。」
+          The 出典 example on the page: 出典：厚生労働省ホームページ（当該ページのURL）
+        「利用ルール｜e-Stat」 https://www.e-stat.go.jp/terms-of-use
+          「本利用ルールは、政府標準利用規約（第2.0版）に準拠しています。」
+          「商用利用も可能です。」 「コンテンツを利用する際は出典を記載してください。」 「編集・加工等を行ったことを記載してください。」
+          「コンテンツの中には、第三者...が著作権その他の権利を有している場合があります。」
+        PMDA https://www.pmda.go.jp/0048.html
+          「権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます」
+          「出典として...PMDAのウェブサイトのコンテンツである旨を明記してください」
+          「自動的に巡回ダウンロードする類のアプリケーションについても一切認めておりません。」
+          The page sets no separate terms for 添付文書; each insert is the manufacturer's document, whose rights notice was not read.
+      Pages not read or not matching: the 完全生命表 page of MHLW (the page reached was the 令和2年簡易生命表); the page of
+        the 令和8年6月12日 薬価基準 list (the page read, https://www.mhlw.go.jp/topics/2024/04/tp20240401-01.html,
+        is an older edition and carries only "Copyright © Ministry of Health, Labour and Welfare, All Right reserved.");
+        the Excel and PDF files themselves for a rights notice of their own. The PDF of the 標準的な質問票
+        (https://www.mhlw.go.jp/content/10900000/001153030.pdf) carries no rights notice in its text. The page for the
+        care-level labels was not read.
+      出典と加工の表示 (clinosim が上記の規約に従って記載するもの):
+        出典：厚生労働省ホームページ (https://www.mhlw.go.jp/)、総務省統計局 e-Stat (https://www.e-stat.go.jp/)、
+        独立行政法人医薬品医療機器総合機構ホームページ (https://www.pmda.go.jp/)。
+        本データには、上記の公表資料を clinosim contributors が編集・加工して作成した値が含まれます (clinosim が加工して作成)。
+        加工の主体は clinosim contributors です。加工後の内容は、各提供元が作成・保証したものではありません。
+
+  - id: nci-seer
+    heading: National Cancer Institute (SEER and Cancer Statistics)
+    source_ids: []
+    countries: [us]
+    text: |
+      Owner: National Cancer Institute (NCI)
+      Bundled: SEER-derived incidence and survival values, numbers only, in YAML files under clinosim/locale/ and
+        clinosim/modules/ whose headers name SEER (the files name SEER in their headers; the version of the SEER database is not recorded).
+      Pages read on 2026-12-15:
+        https://www.cancer.gov/policies/copyright-reuse
+          "all text within National Cancer Institute (NCI) products is free of copyright" and "may be reused without our permission"
+          "Credit the National Cancer Institute as the source."
+        https://seer.cancer.gov/data/access.html and the SEER Data Use Agreement of November 2025
+          https://seer.cancer.gov/data-software/documentation/seerstat/nov2025/seer-dua-nov2025.html
+          The DUA asks that publications acknowledge the "SEER Databases and specific version of the dataset(s)". Whether the
+          values came from the research database (covered by the DUA) or from public SEER*Explorer or Cancer Stat Facts
+          pages is not recorded.
+      Credit: Source: National Cancer Institute (NCI), Surveillance, Epidemiology, and End Results (SEER) Program.
+
+  - id: openfda-dailymed
+    heading: openFDA and DailyMed
+    source_ids: []
+    countries: [us]
+    text: |
+      Owners: U.S. Food and Drug Administration (openFDA); U.S. National Library of Medicine (DailyMed)
+      Bundled: label doses as numbers in about 50 YAML files and short quoted passages in their comments (for example
+        clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml, clinosim/modules/order/reference_data/label_dose_limits.yaml); the files cite
+        the label set ids in their headers.
+      Pages read on 2026-12-15:
+        https://open.fda.gov/terms/
+          "Unless otherwise noted, the content, data, documentation, code, and related materials on openFDA is public domain"
+          "made available with a Creative Commons CC0 1.0 Universal dedication"
+          "Some data on openFDA may not be public domain"
+          Attribution is asked, not required ("we ask that proper credit be given"); the example on the page is
+          "Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)".
+        https://dailymed.nlm.nih.gov/dailymed/about-dailymed.cfm: labeling is "submitted to the Food and Drug Administration (FDA) by companies"; the page says nothing about reuse.
+        https://www.nlm.nih.gov/web_policies.html
+          "Works produced by the U.S. government are not subject to copyright protection in the United States"; asks for "Source: National Library of Medicine".
+          Non-government content "may be protected by ... copyright"; the label text is written by the manufacturers.
+      Credit: Data provided by the U.S. Food and Drug Administration (https://open.fda.gov). Source: National Library of Medicine, DailyMed.
+
+  - id: hcup
+    heading: HCUP (Agency for Healthcare Research and Quality)
+    source_ids: []
+    countries: [us]
+    text: |
+      Owner: Agency for Healthcare Research and Quality (AHRQ), Healthcare Cost and Utilization Project (HCUP)
+      Bundled: rates and percentages from HCUP Statistical Briefs #249, #277, #205 and #220, numbers only, in 12 YAML files.
+      Pages read on 2026-12-15: https://www.hcup-us.ahrq.gov/reports/statbriefs/sb277-Top-Reasons-Hospital-Stays-2018.jsp
+        (Brief #277, "Most Frequent Principal Diagnoses for Inpatient Stays in U.S. Hospitals, 2018", McDermott, Roemer, July 2021)
+        The page has no explicit copyright or reuse-permission statement. Suggested citation:
+        "HCUP Statistical Brief #277. July, 2021. Agency for Healthcare Research and Quality, Rockville, MD."
+        https://www.hcup-us.ahrq.gov/db/publishing.jsp (rules for users of HCUP data): "You have cited the relevant AHRQ HCUP databases and Partners in all products derived from the HCUP databases". The Data Use Agreement text and AHRQ's copyright page (403) were not read; Briefs #249, #205 and #220 were not read.
+      Citation: HCUP Statistical Briefs #249, #277, #205 and #220. Agency for Healthcare Research and Quality, Rockville, MD.
+
+  - id: census
+    heading: U.S. Census Bureau
+    source_ids: []
+    countries: [us]
+    text: |
+      Owner: U.S. Census Bureau
+      Bundled: 1,083 surnames with weights from the 2010 surnames file (clinosim/locale/us/names.yaml); demographic
+        values (clinosim/locale/us/demographics.yaml, marital_status.yaml). The ZIP codes of clinosim/locale/us/addresses.yaml
+        name "US Census Bureau, USPS ZIP code database" without a file; USPS terms were not read.
+      Pages read on 2026-12-15:
+        https://www.census.gov/about/policies/open-gov/open-data.html: no licence, copyright or redistribution statement; it asks for citation:
+          "Proper citation ensures that Census Bureau statistical products ... can be discovered, reused"
+        https://www.census.gov/topics/population/genealogy/data/2010_surnames.html: no reuse terms; it says the data
+          "do not in any way identify any specific individuals".
+        https://www.census.gov/data/developers/about/terms-of-service.html (applies to API use only): "You may not use the Census Bureau name, or the like to imply endorsement of any product, service, or entity." and "You may not modify or falsely represent content accessed through the API."
+      Source: U.S. Census Bureau.
+
+  - id: ssa-names
+    heading: Social Security Administration baby names
+    source_ids: []
+    countries: [us]
+    text: |
+      Owner: U.S. Social Security Administration (SSA)
+      Bundled: 324 male and 377 female given names with cumulative 1940-2020 counts (clinosim/locale/us/names.yaml).
+      Page read on 2026-12-15: https://catalog.data.gov/dataset/baby-names-from-social-security-card-applications-national-data
+        The dataset record gives the licence "https://creativecommons.org/publicdomain/zero/1.0/" and access level "public";
+        it states no attribution requirement. The ssa.gov pages (limits.html, copyright.html) returned HTTP 403 and were not read.
+      Source: U.S. Social Security Administration, Baby Names from Social Security Card Applications (National Data).
+
+  - id: japan-post
+    heading: 日本郵便 郵便番号データ
+    source_ids: []
+    countries: [jp]
+    text: |
+      Owner: 日本郵便株式会社
+      Bundled: city and ward names with their 郵便番号 (clinosim/locale/jp/addresses.yaml, header: 「総務省住所マスター、日本郵便郵便番号データ」).
+      Page read on 2026-12-15: https://www.post.japanpost.jp/service/search/zipcode/download/readme.html
+        「郵便番号データに限っては日本郵便株式会社は著作権を主張しません。自由に配布していただいて結構です。」
+        The download index page has no terms; its footer reads "Copyright (c) JAPAN POST Co.,Ltd. All rights reserved."
+      The terms of the 総務省 住所マスター were not read.

@@ -46,8 +46,11 @@ def _run_exports(
     CIF is assumed already written. "cif" is a no-op (CIF-only). Unknown formats raise
     ValueError. Output goes to <output_root>/<adapter.subdir>.
     """
+    # The third-party notice sits at the output root, next to cif/ and the format folders (Issue #4933).
+    from clinosim.codes.notices import write_output_notice
     from clinosim.modules.output.adapter import OutputContext, get_adapter
 
+    write_output_notice(output_root, country)
     ctx = OutputContext(country=country)
     for fmt in formats:
         fmt = _FORMAT_ALIASES.get(fmt, fmt)

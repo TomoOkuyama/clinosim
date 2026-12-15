@@ -114,22 +114,22 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | 用語体系 | 所有者 | 読んだページ (タイトル — URL) | 公表されているライセンス |
 |---|---|---|---|
-| ICD-10-CM | CMS / NCHS | "ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes | ファイルの著作権・ライセンスの記載はページにない。**ライセンス未確認。** |
+| ICD-10-CM | CMS / NCHS | "ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes 、https://www.cdc.gov/nchs/icd/icd-10-cm/index.html (2026-12-15 に確認) | どちらのページにも、ファイルの著作権・ライセンス・利用条件の記載はない。読んだのは CDC の機関資料に関する記載 (CVX の行) のみ。**ライセンス未確認。** |
 | ICD-10 (WHO) | World Health Organization | "International Statistical Classification of Diseases and Related Health Problems (ICD)" — https://www.who.int/standards/classifications/classification-of-diseases 、"Copyright, Licensing and Permissions" — https://www.who.int/about/policies/publishing/copyright 、"User Guide" — https://icd.who.int/browse10/Help/en | ICD のページがライセンスを示すのは ICD-11 のみ ("ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license.")。著作権ページには "Licensing of WHO Classifications" の節があり、ICD-11 について述べている。ICD-10 のライセンスの記載は見つからなかった。**ライセンス未確認。** |
 | ICD-10 の日本語名称、薬価基準収載品目リスト | 厚生労働省 | 「利用規約・リンク・著作権等｜厚生労働省」 — https://www.mhlw.go.jp/chosakuken/index.html | 「公共データ利用規約（第1.0版）」（PDL1.0）。「権利表記の記載がない限り」適用される。2 つの Excel ファイルに独自の権利表記があるかは確認していない。 |
 | LOINC | Regenstrief Institute | https://loinc.org/license/ と https://loinc.org/kb/license/ | どちらも HTTP 403。**ライセンス未確認。** (`clinosim/codes/README.md` は以前 "LOINC License" と記載していた。) |
 | SNOMED CT | SNOMED International | "Get SNOMED CT \| SNOMED International" — https://www.snomed.org/get-snomed | "Affiliate License Agreement" を挙げ、"SNOMED International does not charge for Affiliate Licensing or for use of SNOMED CT in Member countries." と記載。 |
-| RxNorm | U.S. National Library of Medicine | "RxNorm Terms of Service" — https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html | "RxNorm Terms of Service"。最初の文は "The full RxNorm dataset includes government-created and proprietary names and codes for clinical drugs." |
+| RxNorm、RxNav | U.S. National Library of Medicine | "RxNorm Terms of Service" — https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html 、"RxNav Terms of Service" — https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html (2026-12-15 に確認) | NLM は所定の表示を求め、再配布者にはデータを最新に保つか、最新でないことを明示するよう求めている。RxNav のページは表示文 "This product uses publicly available data from the U.S. National Library of Medicine (NLM)," を示す。文言は [`NOTICE`](NOTICE) にある。 |
 | CPT | American Medical Association | https://www.ama-assn.org/practice-management/cpt/cpt-licensing | HTTP 403。**ライセンス未確認。** |
-| CVX | CDC | "IIS: Current HL7 Standard Code Set" — https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx 、"Use of Agency Materials \| Other \| CDC" — https://www.cdc.gov/other/agencymaterials.html | CVX のページにライセンスの記載はない。機関のページは "Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain" で始まる。**CVX のライセンス未確認。** |
+| CVX | CDC | "IIS: Current HL7 Standard Code Set" — https://www2a.cdc.gov/vaccines/IIS/IISStandards/vaccines.asp?rpt=cvx 、"Use of Agency Materials" — https://www.cdc.gov/other/agencymaterials.html (2026-12-15 に確認) | CVX のページに利用条件の文言はない。機関のページは、資料は "is not subject to copyright, is in the public domain, and may be freely used or reproduced" とし、条件を 3 つ挙げる (機関の明示、実質的な内容を変えないこと、機関のウェブサイトで無料で入手できる旨の記載)。[`NOTICE`](NOTICE) に出典表示とその記載がある。 |
 | YJ コードと名称 (医薬品HOTコードマスター)、標準病名マスター | MEDIS-DC (一般財団法人医療情報システム開発センター) | 「医薬品HOTコードマスター」 — https://www2.medis.or.jp/hcode/ 、「MEDIS 標準マスター総合サイト」 — https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html 、「ICD10対応標準病名マスター　トップページ」 — https://www2.medis.or.jp/stdcd/byomei/ | HOT のページには条件の記載がない。標準マスターのページは【標準マスターの使用について】の下に「どなたでも自由にダウンロードして使用できます。」「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」「使用許諾を必要とするマスター種は次の通りです。」(続く一覧は「医薬品HOTコードマスター、病名マスター」で始まる)、「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」と記載。ライセンス名の記載はない。 |
 | 医科診療行為マスター | 社会保険診療報酬支払基金 (現 医療情報基盤・診療報酬審査支払機構) | https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html は「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」 — https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html にリダイレクトされる | ページにマスターファイルの条件の記載はない。サイト全体の利用条件ページ (`/riyo.html`) は読んでいない。**ライセンス未確認。** |
 | JLAC10 | 日本臨床検査医学会 (JSLM) | 「検査項目コード委員会」 — https://www.jslm.org/committees/code/ | 「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」ライセンス名の記載はない。**ライセンス未確認。** |
 | JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology (JFAGY を含む) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." そのページにライセンス名の記載はない。**ライセンス未確認。** 2026-12-12 に読んだパッケージの事実は [4.1 節](#41-2026-12-12-に読んだ-jami-の-fhir-パッケージ) に記す。 |
-| HL7 Terminology (THO) | HL7 International | https://terminology.hl7.org/license.html 、https://terminology.hl7.org/ 、https://build.fhir.org/ig/HL7/UTG/license.html (いずれも "Redirect File" というタイトルのページでライセンスの文言なし)、https://www.hl7.org/legal/ippolicy.cfm (内容が返らなかった) | **ライセンス未確認。** (`clinosim/codes/README.md` は以前 CC BY-SA 4.0 と記載していた。) |
-| UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license | "UCUM Copyright Notice and License" |
+| HL7 Terminology (THO)、US Core | HL7 International | https://terminology.hl7.org/7.1.0/en/license.html 、https://hl7.org/fhir/R4/license.html 、https://hl7.org/fhir/us/core/STU9/ (2026-12-15 に確認) | "This content is made widely and freely available for unrestricted use, and at no cost"。FHIR 仕様は Creative Commons "No Rights Reserved"。第三者の知的財産は対象外。 |
+| UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license (2026-12-15 に確認) | "UCUM Copyright Notice and License" "Version 1.2, December 2026"。成果物の全体を複製・配布する場合は、通知とライセンス本文または URL を付ける。通知と URL は [`NOTICE`](NOTICE) にある。 |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | 規格は "copyright owned by the National Electrical Manufacturers Association" と記載。ライセンス名の記載はない。**ライセンス未確認。** |
-| CDC race and ethnicity コード、IETF BCP 47、JIS X 0401 | CDC、IETF、JISC | 読んでいない | **ライセンス未確認。** |
+| JIS X 0401 | JISC | 読んでいない (JISC のページは 404 と 502) | **ライセンス未確認。** |
 
 tx.fhir.org、RxNav、`fhir.tx.support.r4` パッケージは入手経路として使ったが、それ自体の条件は読んでいない。
 
@@ -150,6 +150,29 @@ JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup のパッケージは同�
 **適用している取り扱い** (メンテナーの判断。JAMI への問い合わせはしていない): より厳しい読み方である CC BY-ND 4.0 として扱う。パッケージは同梱しない。そこから抜き出した display は改変せず原文のまま保持する (ガードテスト `tests/unit/codes/test_display_provenance_4818.py` が、JAMI の display をインストール済みのパッケージと比較する)。clinosim が別の表現を必要とする場合は、改変した JAMI の display ではなく clinosim 自身の文言を使う。[`NOTICE`](NOTICE) に「（一社）日本医療情報学会. CC BY-ND 4.0」、JP-eCheckup には「（一社）日本HL7協会、（一社）日本医療情報学会. CC BY-ND 4.0」の表示を載せる。マニフェストでは `license.handled_as` に記録する。
 
 この文書に出るすべての出典の版は [`clinosim/codes/sources.yaml`](clinosim/codes/sources.yaml) に 1 か所だけ記し、これを版の正本とする ([仕様](docs/design-guides/terminology-sources-spec.ja.md))。`tests/unit/codes/test_terminology_sources_4813.py` が全レジストリファイルとスナップショットをこれと照合する。
+
+### 4.2 統計・氏名・その他の同梱ソース (2026-12-15 に確認)
+
+これらは `sources.yaml` にないか、条件なしで載っているソースである。[`NOTICE`](NOTICE) の各項目に、所有者、読んだページ、所有者が求める表示を記す。文面は [`clinosim/codes/third_party_notices.yaml`](clinosim/codes/third_party_notices.yaml) に 1 か所だけ書き、`tests/unit/codes/test_third_party_notices_4933.py` が `NOTICE` と一字一句同じであること、`sources.yaml` の全ソースに項目があることを検査する。
+
+| ソース | 所有者 | 所有者の記載 (読んだページ) |
+|---|---|---|
+| CDC / NCHS の統計、CDC の人種・民族コード、HSLOC | CDC、NCHS、NHSN | 機関資料の一般規定: 機関の明示、実質的な内容を変えないこと、機関のウェブサイトで無料で入手できる旨の記載。コードセットのページに利用条件の文言はない。 |
+| 厚生労働省・e-Stat の統計、薬価基準収載品目リスト、標準的な質問票、介護保険の区分、PMDA 添付文書の用量 | 厚生労働省、総務省統計局、PMDA | 政府標準利用規約 / 公共データ利用規約 (PDL1.0): 出典と、加工したこととその主体の記載。`NOTICE` の記載は、加工の主体を clinosim contributors とする。 |
+| NCI (SEER とがん統計) | National Cancer Institute | "Credit the National Cancer Institute as the source." |
+| openFDA、DailyMed | FDA、NLM | openFDA は CC0 1.0 で、クレジットを求める。NLM は "Source: National Library of Medicine" を求める。 |
+| HCUP Statistical Brief | AHRQ | 読んだページに再利用の記載はない。推奨引用が示されている。 |
+| Census の 2010 年姓、ACS の値 | U.S. Census Bureau | ライセンスの記載はない。引用を求める。 |
+| SSA の乳児名 | SSA | data.gov の記録に CC0 1.0。ssa.gov のページは 403 で読めなかった。 |
+| IHE format code | IHE International | IHE が所有する著作権について、使用料なし・再許諾不可の許諾。 |
+| IETF BCP 47 | IETF / IANA | レジストリは自由に使える (CC0 1.0 の dedication)。RFC の著作権は IETF Trust。 |
+| 日本郵便の郵便番号 | 日本郵便 | 「郵便番号データに限っては日本郵便株式会社は著作権を主張しません。自由に配布していただいて結構です。」 |
+
+読んだページに記載がなかった条件は、`NOTICE` に「見つからなかった」と書く (CDC の人種・民族コードセット、HSLOC、Census の姓ファイル、HCUP など)。
+
+### 4.3 生成物に入る表示ファイル
+
+`clinosim simulate`、`test-encounter`、`test-disease`、`enumerate`、`export-fhir` の出力ディレクトリには、`cif/` や各形式のフォルダと並べて、直下に `THIRD_PARTY_NOTICES.txt` が入る。その国 (US または JP) の項目を `third_party_notices.yaml` から写したもので、各ファイルが使うソースより多くなることがある。書くのは `clinosim/codes/notices.py::write_output_notice` で、ほかの出力ファイルは変わらない。
 
 ## 5. メンテナーへの未決事項
 
