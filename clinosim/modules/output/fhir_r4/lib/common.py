@@ -479,7 +479,7 @@ def build_reference_range(
 ) -> list[dict[str, Any]] | None:
     """Build FHIR referenceRange from locale reference range data.
 
-    For JP: uses JCCLS共用基準範囲 2022 with source extension.
+    For JP: uses the JP reference range with source extension.
     Sex-specific ranges are filtered by patient sex with appliesTo.
     When the patient takes a drug with a therapeutic range for this lab
     (e.g. INR on warfarin), that range is added with

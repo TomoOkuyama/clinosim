@@ -19,7 +19,7 @@ policy §5, in five groups:
 
 All lab families of ``derive_lab_values`` are covered.
 
-Every constant is a formula coefficient — clinically motivated (JCCLS
+Every constant is a formula coefficient — clinically motivated (clinosim
 reference-range centers, KDIGO CKD staging, ADA hyperkalemia bands)
 with the calibration derivations documented inline in ``engine.py``.
 This file lifts the numeric values without changing the surrounding
@@ -188,7 +188,7 @@ __all__ = [
 
 CRP_BASE_MG_L: float = 0.3
 """Baseline CRP (mg/L) at zero inflammation — the healthy adult
-reference lower bound (JCCLS < 0.30 mg/dL)."""
+reference lower bound (clinosim < 0.30 mg/dL)."""
 
 CRP_INFLAMMATION_SCALE: float = 400.0
 """Cubic-inflammation coefficient for CRP:
@@ -216,7 +216,7 @@ close to the clearance half-life, is the lag the daily loop used before
 
 WBC_BASE: int = 7000
 """Baseline WBC count (cells/μL) at zero inflammation — matches the
-healthy adult mid-range (JCCLS 4000-9000)."""
+healthy adult mid-range (clinosim 4000-9000)."""
 
 WBC_INFLAMMATION_SCALE: int = 12000
 """Linear-inflammation scaling factor for the low-inflammation branch:
@@ -266,7 +266,7 @@ ALBUMIN_BASELINE: float = 4.69375
 """Baseline serum albumin (g/dL) at zero inflammation and full hepatic
 function.
 
-Calibrated so the healthy-cohort median lands on the JCCLS reference-
+Calibrated so the healthy-cohort median lands on the clinosim reference-
 range center (4.6 g/dL) after the E[reserve]-adjustment convention
 introduced in Issue #416. See the derivation note in ``engine.py``
 near ``base_cr``."""
@@ -291,11 +291,11 @@ terms — matches severe-hypoalbuminemia clinical range."""
 
 CREATININE_BASE_MALE: float = 0.80625
 """Baseline serum creatinine (mg/dL) for males (see engine.py Issue
-#416 calibration note): JCCLS Cre_M center 0.86 × E[reserve=beta(30,2)]
+#416 calibration note): clinosim Cre_M center 0.86 × E[reserve=beta(30,2)]
 0.9375 = 0.80625."""
 
 CREATININE_BASE_FEMALE: float = 0.5859375
-"""Baseline serum creatinine (mg/dL) for females: JCCLS Cre_F center
+"""Baseline serum creatinine (mg/dL) for females: clinosim Cre_F center
 0.625 × E[reserve] 0.9375 = 0.5859375."""
 
 CREATININE_LOW_RENAL_THRESHOLD: float = 0.5
@@ -321,7 +321,7 @@ BUN_BASE_MG_DL: float = 15.0
 """Numerator for BUN inverse formula:
 ``BUN = 15.0 / max(renal, 0.1)``.
 
-15 mg/dL is the healthy adult BUN mid-range (JCCLS 8-20)."""
+15 mg/dL is the healthy adult BUN mid-range (clinosim 8-20)."""
 
 BUN_RENAL_FLOOR: float = 0.1
 """Minimum ``renal_function`` in the BUN divisor — prevents division-
@@ -352,7 +352,7 @@ healthy adult eGFR ceiling (KDIGO stage 1 boundary)."""
 
 POTASSIUM_BASE_MEQ_L: float = 4.0
 """Baseline serum potassium (mEq/L) at full renal function and
-neutral pH — mid-range of the JCCLS 3.5-5.0 reference band."""
+neutral pH — mid-range of the clinosim 3.5-5.0 reference band."""
 
 POTASSIUM_RENAL_SCALE: float = 2.2
 """mEq/L rise in potassium per unit ``(1 - renal_function)``.
@@ -434,7 +434,7 @@ BNP_BASELINE_PG_ML: float = 15.0
 overload.
 
 Issue #430 calibration (down from prior 30.0): 15 pg/mL centers healthy
-volunteers within the JP JCCLS reference range (M < 18.4, F < 22.9).
+volunteers within the JP reference range (healthy-volunteer target).
 Prior 30.0 exceeded the healthy upper bound at cardiac=1.0, forcing
 healthy patients into a systematically elevated BNP."""
 
@@ -555,7 +555,7 @@ keeps them in the reference range, and hepatic=0 still reaches the peaks."""
 
 AST_BASELINE_U_L: int = 25
 """Baseline AST (U/L) at full hepatic function — mid-range of the
-JCCLS healthy adult reference (10-40)."""
+clinosim healthy adult reference (10-40)."""
 
 AST_HEPATIC_SCALE: int = 500
 """AST elevation (U/L per unit ``(1 - hepatic_function)``) —
@@ -564,7 +564,7 @@ liver-injury clinical range."""
 
 ALT_BASELINE_U_L: int = 20
 """Baseline ALT (U/L) at full hepatic function — mid-range of the
-JCCLS healthy adult reference (7-45)."""
+clinosim healthy adult reference (7-45)."""
 
 ALT_HEPATIC_SCALE: int = 400
 """ALT elevation (U/L per unit ``(1 - hepatic_function)``) — slightly
@@ -573,7 +573,7 @@ severe liver injury."""
 
 T_BIL_BASELINE_MG_DL: float = 0.8
 """Baseline total bilirubin (mg/dL) at full hepatic function —
-mid-range of the JCCLS healthy adult reference (0.3-1.2)."""
+mid-range of the clinosim healthy adult reference (0.3-1.2)."""
 
 T_BIL_HEPATIC_SCALE: int = 15
 """Total bilirubin elevation (mg/dL per unit ``(1 - hepatic_function)``)
@@ -622,11 +622,11 @@ coagulation issues, but not perfectly."""
 
 HB_BASELINE_MALE_G_DL: float = 15.0
 """Baseline hemoglobin (g/dL) for adult males — mid-range of the
-WHO / JCCLS healthy adult reference (13-17)."""
+WHO / clinosim healthy adult reference (13-17)."""
 
 HB_BASELINE_FEMALE_G_DL: float = 13.0
 """Baseline hemoglobin (g/dL) for adult females — mid-range of the
-WHO / JCCLS healthy adult reference (12-15)."""
+WHO / clinosim healthy adult reference (12-15)."""
 
 HB_ANEMIA_SCALE: float = 0.7
 """Multiplicative scale on ``(1 - anemia_level * 0.7)`` — at
@@ -645,7 +645,7 @@ physiologic range) — matches the bedside-conversion convention used
 by clinicians."""
 
 PLT_BASELINE: int = 250
-"""Baseline platelet count (×10³/μL) — mid-range of the JCCLS
+"""Baseline platelet count (×10³/μL) — mid-range of the clinosim
 healthy adult reference (150-350)."""
 
 PLT_COAGULATION_SCALE: int = 200
@@ -1087,7 +1087,7 @@ period matches the diurnal cycle)."""
 
 ALP_BASELINE_U_L: int = 85
 """Baseline ALP (alkaline phosphatase, U/L) at full hepatic function —
-mid-range of the JCCLS healthy adult reference (40-130)."""
+mid-range of the clinosim healthy adult reference (40-130)."""
 
 ALP_HEPATIC_SCALE: int = 250
 """ALP elevation (U/L per unit ``(1 - hepatic_function)``) — peak
@@ -1097,7 +1097,7 @@ hepatic axis to avoid overshooting non-obstructive disease)."""
 
 GGT_BASELINE_MALE_U_L: int = 30
 """Baseline GGT (γ-glutamyl transferase, U/L) at full hepatic function
-for males — mid-range of the JCCLS healthy adult reference (<50)."""
+for males — mid-range of the clinosim healthy adult reference (<50)."""
 
 GGT_BASELINE_FEMALE_U_L: int = 20
 """Baseline GGT (U/L) at full hepatic function for females — reflects
@@ -1110,7 +1110,7 @@ mid-range."""
 
 TP_BASELINE_G_DL: float = 7.4
 """Baseline total protein (g/dL) at full hepatic function — mid-range
-of the JCCLS healthy adult reference (6.5-8.3)."""
+of the clinosim healthy adult reference (6.5-8.3)."""
 
 TP_HEPATIC_SCALE: float = 1.5
 """TP decrement (g/dL per unit ``(1 - hepatic_function)``) — mirrors
@@ -1123,7 +1123,7 @@ severe protein-losing enteropathy lower band."""
 
 LDH_BASELINE_U_L: int = 180
 """Baseline LDH (lactate dehydrogenase, U/L) at full hepatic function —
-mid-range of the JCCLS healthy adult reference (120-250)."""
+mid-range of the clinosim healthy adult reference (120-250)."""
 
 LDH_HEPATIC_SCALE: int = 200
 """LDH elevation (U/L per unit ``(1 - hepatic_function)``) — captures
@@ -1195,6 +1195,6 @@ A child's true value is the adult derivation scaled by
 ``pediatric interval midpoint / adult center`` (observation
 ``pediatric_reference_ranges.yaml``), so a healthy child sits at the centre
 of the interval for their age and disease effects keep their relative size.
-Creatinine: the JCCLS 共用基準範囲 2022 centres 0.86 (M) / 0.625 (F) that
+Creatinine: the JP reference range centres 0.86 (M) / 0.625 (F) that
 ``CREATININE_BASE_*`` are reverse-derived from (Issue #416); Hb, WBC and
 ALP: the derivation baselines. Hct follows Hb through ``HCT_HB_RATIO``."""

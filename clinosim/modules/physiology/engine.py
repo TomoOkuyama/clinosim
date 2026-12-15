@@ -1069,7 +1069,7 @@ def _add_inflammation_labs(labs: dict[str, float], state: PhysiologicalState, ha
             - (effective_infl - WBC_HIGH_INFLAMMATION_THRESHOLD) * WBC_HIGH_INFLAMMATION_LEUKOPENIA_SCALE,
         )
     labs["PCT"] = PCT_BASE_NG_ML * math.exp(infl * PCT_INFLAMMATION_EXPONENT_SCALE)
-    # Alb baseline calibrated so the healthy-cohort median lands on the JCCLS
+    # Alb baseline calibrated so the healthy-cohort median lands on the clinosim
     # reference-range center (4.6 g/dL). See the calibration note at
     # base_cr below for the derivation and design implications. Issue #416.
     labs["Albumin"] = max(
@@ -1091,12 +1091,12 @@ def _add_renal_labs(labs: dict[str, float], state: PhysiologicalState, sex: str)
     renal = _dialysis_adjusted(state.renal_function, 1.0, state.dialysis_clearance)
     ph = _dialysis_adjusted(state.ph_status, 0.0, state.dialysis_clearance)
     # base_cr calibration (Issue #416):
-    #   base = JCCLS ref center × E[reserve],  E[beta(30, 2)] = 30/32 = 0.9375
+    #   base = clinosim ref center × E[reserve],  E[beta(30, 2)] = 30/32 = 0.9375
     #     Cre_M:  0.86  × 0.9375 = 0.80625
     #     Cre_F:  0.625 × 0.9375 = 0.5859375
     #
     # Authoritative-vs-derived distinction:
-    #   JCCLS 共用基準範囲 2022 bands are authoritative:
+    #   the JP reference range bands are authoritative:
     #     Cre_M [0.65, 1.07]  Cre_F [0.46, 0.79]
     #   Their centers (0.86, 0.625) are NOT authoritative — they are our
     #   calibration targets. The base coefficients here are then reverse-
@@ -1164,8 +1164,8 @@ def _add_cardiac_labs(labs: dict[str, float], state: PhysiologicalState, myocard
     # (state -> lab, no rng).
     #
     # Base 15.0 (Issue #430, from prior 30.0): healthy cardiac=1.0 gives
-    # BNP = 15 pg/mL, centering healthy volunteers within the JP JCCLS reference
-    # (M < 18.4, F < 22.9). Base 30.0 exceeded the JP healthy upper bound at
+    # BNP = 15 pg/mL, centering healthy volunteers within the JP reference
+    # (healthy-volunteer target). Base 30.0 exceeded the JP healthy upper bound at
     # cardiac=1.0 and forced healthy patients into a systematically elevated BNP,
     # the 4th baseline-off-center after Alb / Cre F / Troponin_I (all closed in
     # PR #427). With base 15.0, HF exacerbation (cardiac~0.27 / volume~0.56)
@@ -1495,7 +1495,7 @@ def _add_electrolyte_labs(labs: dict[str, float], state: PhysiologicalState) -> 
     hco3_deficit = max(0.0, CL_HCO3_DEFICIT_REFERENCE - labs["HCO3"])
     non_ag_fraction = clamp(1.0 - state.anion_gap_status, 0.0, CL_NON_AG_FRACTION_MAX)
     labs["Cl"] = clamp(base_cl + hco3_deficit * non_ag_fraction, CL_CLAMP_MIN, CL_CLAMP_MAX)
-    # Total Ca — the lab-standard report (JCCLS 3H030 / LOINC 17861-6).
+    # Total Ca — the lab-standard report (JLAC10 3H030 / LOINC 17861-6).
     # Corrected Ca and ionized Ca (iCa) are physician-side computations from a
     # second sample and out of scope here (Phase 2). Multi-axis linear coupling:
     # sepsis (inflammation), CKD (renal), liver failure (hepatic) drop Ca;

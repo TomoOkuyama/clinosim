@@ -30,7 +30,7 @@ from clinosim.types import PhysiologicalState
 # ---------------------------------------------------------------------------
 # Test A — healthy-young in-band on K / Cre(M/F) / Alb
 
-# JP reference-range bands (JCCLS 共用基準範囲 2022) — the values the fix targets.
+# JP reference-range bands (the JP reference range) — the values the fix targets.
 _JP_REF = {
     "K": (3.6, 4.8),
     "Cre_M": (0.65, 1.07),
@@ -182,13 +182,13 @@ def test_derive_lab_values_reserve1_is_pinned() -> None:
 
     Values are the calibrated bases, NOT textbook healthy values:
       K       = 4.0        (no calibration — healthy-young in-band 99.07%)
-      Cre(M)  = 0.80625    (= 0.86 × 0.9375, JCCLS M ref center × E[reserve])
-      Cre(F)  = 0.5859375  (= 0.625 × 0.9375, JCCLS F ref center × E[reserve])
+      Cre(M)  = 0.80625    (= 0.86 × 0.9375, clinosim M ref center × E[reserve])
+      Cre(F)  = 0.5859375  (= 0.625 × 0.9375, clinosim F ref center × E[reserve])
       Alb     = 4.69375    (= 4.6 + (1 - 0.9375) × 1.5, subtractive offset
-                             so the cohort MEDIAN lands on JCCLS center 4.6)
+                             so the cohort MEDIAN lands on clinosim center 4.6)
 
     Reserve = 1.0 here is 'slightly better than typical' by design; the
-    cohort median (not this pinned value) is what lands on the JCCLS center.
+    cohort median (not this pinned value) is what lands on the clinosim center.
     """
     state = _healthy_young_state()
 

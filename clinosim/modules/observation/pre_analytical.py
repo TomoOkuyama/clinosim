@@ -17,13 +17,13 @@ Clinical citations:
   insufficient-volume, mislabeled). Reference: CLSI GP26.
 * ``HEMOLYSIS_RATE`` (0.03, 3%) — approximates the published aggregate
   hemolysis rate for phlebotomy on non-hemolysis-prone analytes; K/LDH
-  are treated as the JCCLS-flagged prone pair. Reference: Lippi et al.,
+  are treated as the laboratory-convention prone pair. Reference: Lippi et al.,
   hemolysis QI literature.
 * ``HEMOLYSIS_LIFT_RANGE`` — potassium (K) and LDH lift bounds when the
   sample is hemolysed. 1.2-1.8× true value approximates the range
   clinicians see and mirrors the corresponding UI flag ``H*`` in
   ``OrderResult``.
-* ``HEMOLYSIS_PRONE_LABS`` — the two-analyte set (K, LDH) that JCCLS
+* ``HEMOLYSIS_PRONE_LABS`` — the two-analyte set (K, LDH) that clinosim
   material-artefact tables flag as sensitive to hemolysis. The set is
   intentionally minimal; extending it requires an evidence-based rationale
   per analyte.
@@ -45,5 +45,5 @@ HEMOLYSIS_LIFT_RANGE: tuple[float, float] = (1.2, 1.8)
 uniform-sampled per hemolysed order."""
 
 HEMOLYSIS_PRONE_LABS: frozenset[str] = frozenset({"K", "LDH"})
-"""Analytes flagged as hemolysis-prone (JCCLS material-artefact table).
+"""Analytes flagged as hemolysis-prone (laboratory convention).
 Adding a new analyte requires per-analyte evidence."""

@@ -3,7 +3,7 @@ from `clinosim/locale/<country>/reference_range_lab.yaml` so the CIF flag and
 the FHIR ``Observation.interpretation`` (which reads the same YAML) agree.
 
 Verifies:
-- JP cohort uses JCCLS共用基準範囲2022 boundaries (from YAML), not the old
+- JP cohort uses the JP YAML boundaries (from YAML), not the old
   hardcoded defaults.
 - US cohort uses the US YAML boundaries.
 - Panic / critical thresholds remain hardcoded and fire regardless of country.
@@ -25,29 +25,30 @@ pytestmark = pytest.mark.unit
 
 
 class TestJpRangesMatchYaml:
-    """JP cohort must flag against JCCLS boundaries in the JP YAML."""
+    """JP cohort must flag against the boundaries in the JP YAML."""
 
-    def test_wbc_jccls_upper_bound(self):
-        # JCCLS WBC: 3300–8600. Pre-fix hardcoded upper was 9500.
-        # 9000 is normal under old defaults, "H" under JCCLS.
-        assert determine_flag("WBC", 9000, sex="F", country="JP") == "H"
+    def test_wbc_jp_upper_bound(self):
+        # JP YAML WBC: 3400-9700. Pre-fix hardcoded upper was 9500.
+        # 9600 is "H" under old defaults, normal under the YAML.
+        assert determine_flag("WBC", 9600, sex="F", country="JP") is None
+        assert determine_flag("WBC", 9800, sex="F", country="JP") == "H"
 
-    def test_wbc_jccls_within_range(self):
+    def test_wbc_jp_within_range(self):
         assert determine_flag("WBC", 5000, sex="F", country="JP") is None
 
-    def test_hb_male_jccls_lower_bound(self):
-        # JCCLS Hb M: 13.7–16.8. Pre-fix hardcoded lower was 13.5.
-        # 13.6 is normal under old defaults, "L" under JCCLS.
+    def test_hb_male_jp_lower_bound(self):
+        # JP YAML Hb M: 13.8-17.5. Pre-fix hardcoded lower was 13.5.
+        # 13.6 is normal under old defaults, "L" under the YAML.
         assert determine_flag("Hb", 13.6, sex="M", country="JP") == "L"
 
-    def test_ast_jccls_upper_bound(self):
-        # JCCLS AST: 13–30. Pre-fix hardcoded upper was 35.
+    def test_ast_jp_upper_bound(self):
+        # JP YAML AST: 11-30 (upper bound from the MHLW checkup judgement value). Pre-fix hardcoded upper was 35.
         assert determine_flag("AST", 33, sex="F", country="JP") == "H"
 
 
 class TestUsRangesMatchYaml:
     def test_wbc_us_upper_bound(self):
-        # US YAML WBC: 3500–10500.
+        # US YAML WBC: 3400-9700.
         assert determine_flag("WBC", 11000, sex="F", country="US") == "H"
         assert determine_flag("WBC", 9000, sex="F", country="US") is None
 
@@ -87,17 +88,17 @@ class TestYamlLoaderRoundTrip:
 
     def test_jp_ranges_dict_matches_yaml(self):
         ranges = _reference_ranges_by_sex("JP")
-        # JCCLS WBC 3300–8600
-        assert ranges["WBC"]["all"] == (3300.0, 8600.0)
-        # JCCLS Hb male 13.7–16.8
-        assert ranges["Hb"]["M"] == (13.7, 16.8)
-        # JCCLS AST 13–30
-        assert ranges["AST"]["all"] == (13.0, 30.0)
+        # WBC 3400-9700
+        assert ranges["WBC"]["all"] == (3400.0, 9700.0)
+        # Hb male 13.8-17.5
+        assert ranges["Hb"]["M"] == (13.8, 17.5)
+        # AST 11-30
+        assert ranges["AST"]["all"] == (11.0, 30.0)
 
     def test_us_ranges_dict_matches_yaml(self):
         ranges = _reference_ranges_by_sex("US")
-        # US WBC 3500–10500
-        assert ranges["WBC"]["all"] == (3500.0, 10500.0)
+        # US WBC 3400-9700
+        assert ranges["WBC"]["all"] == (3400.0, 9700.0)
 
 
 class TestPanicSetIsDocumentedConstant:

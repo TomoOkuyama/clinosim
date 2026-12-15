@@ -327,7 +327,7 @@ def _build_lab_observation(
         # Issue #3031: a qualitative result in the output language.
         resource["valueString"] = str(lab_result_display(value, lang_for(country)))
 
-    # Reference range (JP: JCCLS共用基準範囲). A health-checkup result is
+    # Reference range (JP: JP reference range). A health-checkup result is
     # judged against the checkup criterion (保健指導判定値) stored on the result
     # (reference_range_lab.yaml checkup_ranges), not the general range, so it
     # carries that text and its interpretation follows the stored flag
