@@ -300,10 +300,11 @@ def _load_system(system_key: str) -> CodeSystem | None:
         uri = meta.get("uri", f"urn:clinosim:{system_key}")
     codes = data.get("codes", {}) or {}
     if system_key == "snomed-ct":
-        # identifiers only in the registry; the texts are the user's fetched content (fetched-terminology spec)
-        from clinosim.codes import fetched
+        # identifiers only in the registry; the texts are the bundled Global Patient Set's US preferred terms, or the
+        # user's own SNOMED CT content when installed (upstream-files spec)
+        from clinosim.codes import snomed_gps
 
-        shown = fetched.snomed_displays()
+        shown = snomed_gps.displays()
         codes = {str(code): dict(shown.get(str(code), {})) for code in codes}
     return _system_class(system_key)(
         key=system_key,

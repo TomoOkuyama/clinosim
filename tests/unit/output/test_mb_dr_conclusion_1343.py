@@ -14,8 +14,6 @@ identification pending after positive growth.
 
 from __future__ import annotations
 
-import pytest
-
 from clinosim.modules.output.fhir_r4.labs.microbiology import _mb_conclusion_text
 
 
@@ -33,7 +31,6 @@ def test_negative_culture_conclusion_ja():
     assert "発育なし" in txt
 
 
-@pytest.mark.needs_snomed
 def test_positive_culture_with_sensitivities_en():
     # S. pneumoniae SNOMED 9861002; PEN/CTX/VAN sensitivity panel.
     mb = {
@@ -68,7 +65,6 @@ def test_positive_culture_with_sensitivities_ja():
     assert "PEN=S" in txt
 
 
-@pytest.mark.needs_snomed
 def test_positive_culture_no_sensitivities_pending_en():
     mb = {"growth": True, "organism_snomed": "9861002", "susceptibilities": []}
     txt = _mb_conclusion_text(mb, "en")
@@ -90,7 +86,6 @@ def test_positive_culture_no_organism_pending_ja():
     assert "同定中" in txt
 
 
-@pytest.mark.needs_snomed
 def test_more_than_four_sensitivities_are_all_listed():
     # Issue #2659: the conclusion is never cut off with an ellipsis.
     mb = {

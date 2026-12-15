@@ -26,10 +26,8 @@ def test_drug_coding_uses_the_fhir_resolver(country: str, fragment: str) -> None
     assert code and uri and fragment in uri
 
 
-@pytest.mark.needs_snomed
 def test_procedure_name_follows_country_language_and_system() -> None:
     # A SNOMED-coded procedure resolves through its own system, in the
-    # country's language (387713003 is registered: "Surgical procedure" / 手術).
+    # country's language (387713003 is registered: "Surgical procedure").
     proc = {"procedure_code": "387713003", "procedure_system_key": "snomed-ct", "procedure_type": "surgery"}
-    assert csv._procedure_name_and_system(proc, "JP") == ("手術", "http://snomed.info/sct")
     assert csv._procedure_name_and_system(proc, "US") == ("Surgical procedure", "http://snomed.info/sct")

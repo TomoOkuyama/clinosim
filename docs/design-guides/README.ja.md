@@ -18,6 +18,7 @@
 | こういう変更の前に | Spec |
 | --- | --- |
 | コード・表示名・コード対応・名称解決関数・多言語化・fallback を足す/変える | [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md) |
+| 上流ファイルを提供元が公開したまま同梱・取得・読み取り・更新する (共有のキャッシュ付きローダー、ハッシュ、マニフェストの `upstream_files`) | [`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) |
 | 「利用者が先に取得する」仕組み (案内つき停止・ライセンス確認・リゾルバ) へ内容を移す、またはそこから読む | [`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) |
 | 外部用語体系の版・パッケージを追加・更新・取得・固定する (JP Core、JP-CLINS、MEDIS、ICD、LOINC など) | [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) |
 | 乱数を引く・シードを導く・時計を読む | [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.md) |

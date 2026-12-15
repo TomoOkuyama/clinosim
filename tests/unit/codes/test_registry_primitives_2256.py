@@ -18,7 +18,6 @@ def test_display_returns_none_on_a_miss() -> None:
     assert lookup("snomed-ct", "999999999", "ja") == ""  # no code echo (Issue #2416)
 
 
-@pytest.mark.needs_snomed
 def test_display_resolves_like_lookup() -> None:
     assert display("snomed-ct", "387713003", "ja") == lookup("snomed-ct", "387713003", "ja")
     assert display("icd-10-cm", "E11.9", "en") == lookup("icd-10-cm", "E11.9", "en")

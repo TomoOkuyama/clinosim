@@ -3,7 +3,6 @@ JP-CLINS JP_AllergyIntolerance_VS (Issue #3128)."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,27 +28,24 @@ _JP_VS_SYSTEMS = {
 }
 
 
-def _snapshot(name: str) -> dict[tuple[str, str], dict]:
-    data = json.loads((_AUTH / name).read_text(encoding="utf-8"))
-    return {(c.get("system", "http://snomed.info/sct"), c["code"]): c for c in data["concept"]}
-
-
 def _entries() -> list[tuple[str, dict]]:
     return [(cat, e) for cat, entries in load_allergen_config()["allergens"].items() for e in entries]
 
 
-@pytest.mark.needs_snomed
 def test_every_snomed_code_is_active_in_the_international_edition() -> None:
-    snomed = _snapshot("snomed_allergy_tx.json")
+    """Every SNOMED CT code of the allergen table is an active concept of the Global Patient Set (International
+    Edition 20260101)."""
     cfg = load_allergen_config()
     codes = {cfg["nka"]["allergen_code"]}
     for _cat, e in _entries():
         codes.add(e["allergen_code"])
         codes |= {r["manifestation_snomed"] for r in e["common_reactions"]}
+    from clinosim.codes import upstream
+
+    rows = upstream.table("snomed-gps", keys=codes)
     for code in sorted(codes):
-        concept = snomed.get(("http://snomed.info/sct", code))
-        assert concept is not None, f"{code} not verified on tx.fhir.org"
-        assert concept["inactive"] is False, code
+        assert code in rows, f"{code} is not in the Global Patient Set"
+        assert rows[code]["Active"] == "1", code
 
 
 @pytest.mark.needs_fetched("jpfhir-terminology")
@@ -84,7 +80,6 @@ def _ctx(allergies: list, country: str) -> SimpleNamespace:
     )
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_each_allergen_is_coded_in_the_countrys_system(country: str) -> None:
     for cat, e in _entries():
@@ -104,7 +99,6 @@ def test_each_allergen_is_coded_in_the_countrys_system(country: str) -> None:
                 jp["code"],
                 code_lookup(jp["system"], jp["code"], "ja"),
             )
-            assert resource["code"]["text"] == code_lookup("snomed-ct", e["allergen_code"], "ja")
 
 
 def test_jp_ecs_profile_only_on_value_set_codes() -> None:

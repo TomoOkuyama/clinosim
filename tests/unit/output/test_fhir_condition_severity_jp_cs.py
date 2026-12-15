@@ -53,7 +53,6 @@ def test_severity_coding_jp_moderate_display_pins_spec_chuudo() -> None:
     assert jp_coding["display"] != "中等度"
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     "severity,snomed_code,snomed_display",
     [

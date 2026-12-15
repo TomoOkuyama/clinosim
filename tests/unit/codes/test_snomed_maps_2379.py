@@ -17,7 +17,6 @@ _ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 _KINDS = tuple(load_data_yaml(_ROOT / "codes" / "data" / "snomed-maps.yaml"))
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("kind", _KINDS)
 def test_every_mapped_code_is_registered_with_english(kind: str) -> None:
     assert not sorted(code for code in snomed_map(kind).values() if not snomed_display(code, "en"))

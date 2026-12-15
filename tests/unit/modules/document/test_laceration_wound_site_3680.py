@@ -51,7 +51,6 @@ def test_every_variant_has_its_own_jp_code_and_a_site() -> None:
     assert all(v.get("site") and v.get("body_site_snomed") for v in _VARIANTS)
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_every_code_and_body_site_is_registered(country: str) -> None:
     system = system_key_for("diagnosis", country)

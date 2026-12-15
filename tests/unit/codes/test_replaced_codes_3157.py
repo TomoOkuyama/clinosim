@@ -61,12 +61,9 @@ def test_display_guard_exception_list_no_longer_names_them() -> None:
     assert not _REMOVED_LOINC & set(allow.get("loinc") or {})
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("snapshot", "system", "known_missing"),
     [
-        # 303408005: legacy allergen entry kept for old CIF (allergens: Issue #3128).
-        ("snomed_ct_tx.json", "snomed-ct", ["303408005"]),
         ("loinc_2_83_tx.json", "loinc", []),
     ],
 )
@@ -82,7 +79,6 @@ def test_every_registered_code_is_in_the_authoritative_snapshot(
     assert in_snapshot <= registered
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
     ("dept", "code", "en"),
     [
@@ -96,21 +92,18 @@ def test_department_specialty_codes(dept: str, code: str, en: str) -> None:
     assert display("snomed-ct", code, "en") == en
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize(
-    ("code", "en", "ja"),
+    ("code", "en"),
     [
-        ("88189002", "Anesthesiologist", "麻酔科医"),
-        ("415506007", "Scrub nurse", "器械出し看護師"),
-        ("413854007", "Circulating nurse", "外回り看護師"),
+        ("88189002", "Anesthesiologist"),
+        ("415506007", "Scrub nurse"),
+        ("413854007", "Circulating nurse"),
     ],
 )
-def test_staff_role_codes(code: str, en: str, ja: str) -> None:
+def test_staff_role_codes(code: str, en: str) -> None:
     assert display("snomed-ct", code, "en") == en
-    assert display("snomed-ct", code, "ja") == ja
 
 
-@pytest.mark.needs_snomed
 def test_anesthesiologist_performer_function() -> None:
     proc = {
         "procedure_id": "PROC-1",

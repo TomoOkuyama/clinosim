@@ -15,7 +15,6 @@ from clinosim.modules.hai.engine import (
 pytestmark = pytest.mark.unit
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("hai_type", ["clabsi", "cauti", "vap"])
 def test_hai_condition_codes_resolve(hai_type):
     cfg = load_hai_codes()["hai_codes"][hai_type]
@@ -31,7 +30,6 @@ def test_hai_condition_codes_resolve(hai_type):
     assert lookup("snomed-ct", snomed, "ja"), f"snomed-ct/{snomed}/ja empty"
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("hai_type", ["clabsi", "cauti", "vap"])
 def test_hai_organism_codes_resolve(hai_type):
     organisms = load_hai_organisms()["hai_organisms"][hai_type]
@@ -42,7 +40,6 @@ def test_hai_organism_codes_resolve(hai_type):
         assert en != snomed, f"snomed-ct/{snomed}/en is the bare code"
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("hai_type", ["clabsi", "cauti", "vap"])
 def test_hai_specimen_codes_resolve(hai_type):
     spec_cfg = load_hai_specimens()["hai_specimens"][hai_type]

@@ -246,7 +246,6 @@ def test_the_triage_note_and_triage_details_state_the_allergies(lang: str, word:
     assert word in details and "ctx.allergies" in facts
 
 
-@pytest.mark.needs_snomed
 def test_a_recorded_allergy_is_named() -> None:
     allergy = SimpleNamespace(allergen_code="372687004", is_nka=False, criticality="")
     out = render_ed_triage_note(_ctx("low_back_pain", "en", allergies=[allergy]), SimpleNamespace())

@@ -679,8 +679,9 @@ def build_pn_complications(generator: TemplateNarrativeGenerator, ctx: Narrative
     if intraop or codes:
         code_display = []
         for c in codes:
-            disp = snomed_text(c, lang) or c
-            code_display.append(t("list_item.inline_dx_with_code", lang, display=disp, code=c))
+            disp = snomed_text(c, lang)
+            if disp:  # a complication with no wording is not listed as a bare code
+                code_display.append(t("list_item.inline_dx_with_code", lang, display=disp, code=c))
         all_items = intraop + code_display
         # Complications use "; " in EN (semicolon-space) not "; ".
         # Reuse list_sep.semicolon which is 「、」 / 「; 」.

@@ -43,7 +43,6 @@ def _screen(proc_type: str, country: str) -> dict:
     return _build_procedure(proc, "POP-1-BABY", 0, country)
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("proc_type", sorted(_SCREENS))
 def test_jp_newborn_screen_text_is_japanese_and_snomed_display_english(proc_type: str) -> None:
     code, ja, _ = _SCREENS[proc_type]
@@ -55,7 +54,6 @@ def test_jp_newborn_screen_text_is_japanese_and_snomed_display_english(proc_type
     assert not _CJK.search(coding["display"])
 
 
-@pytest.mark.needs_snomed
 @pytest.mark.parametrize("proc_type", sorted(_SCREENS))
 def test_us_newborn_screen_text_is_clinical_english(proc_type: str) -> None:
     code, _, en = _SCREENS[proc_type]

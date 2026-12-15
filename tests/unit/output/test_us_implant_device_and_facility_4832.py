@@ -80,7 +80,6 @@ def test_hospital_npi_is_a_valid_luhn_npi() -> None:
     assert npi[-1] == _npi_luhn_check_digit(npi[:9])
 
 
-@pytest.mark.needs_snomed
 def test_every_catalog_implant_has_a_valid_gtin_and_a_registered_snomed_code() -> None:
     from clinosim.codes import display
 

@@ -824,7 +824,7 @@ def _build_imaging_sr(
         if bs_def["snomed"] == body_site_snomed:
             # META #1805 Phase B: top-level body_site display_en/ja retired;
             # resolve via snomed-ct.yaml authority instead.
-            body_site_display = snomed_text(body_site_snomed, lang) or body_site_snomed
+            body_site_display = snomed_text(body_site_snomed, lang)
             # META #1805 Phase B.2 Part 2: procedure_codes[*].display_en/
             # display_ja retired. The LOINC authority
             # (clinosim/codes/data/loinc.yaml) carries the canonical EN
@@ -964,7 +964,7 @@ def _build_imaging_sr(
         ]
         # Issue #2657: the side of a paired structure, as on the study.
         side = _imaging_side(_o(order, "encounter_id", ""), body_site_snomed)
-        if side:
+        if side and body_site_display:
             from clinosim.locale.i18n import t as _t
 
             _lower = body_site_display[:1].lower() + body_site_display[1:]

@@ -4,7 +4,7 @@ Status: **normative**. Every change that adds, maps, resolves or displays a code
 
 Japanese counterpart: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md).
 
-Editions, package pins, checksums and license facts of the external terminologies behind these code systems are written once, in the manifest `clinosim/codes/sources.yaml`, and governed by [`terminology-sources-spec.md`](terminology-sources-spec.md). A snapshot or registry `metadata.version` equals the manifest edition (§8 step 3 updates both).
+Editions, package pins, checksums and license facts of the external terminologies behind these code systems are written once, in the manifest `clinosim/codes/sources.yaml`, and governed by [`terminology-sources-spec.md`](terminology-sources-spec.md). A snapshot or registry `metadata.version` equals the manifest edition (§8 step 3 updates both). An upstream file that clinosim bundles unmodified, or that the user fetches, is read only through the shared cached loader described in [`upstream-files-spec.md`](upstream-files-spec.md); a display or code table is never rewritten from it.
 
 ## 1. Principles
 

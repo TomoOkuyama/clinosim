@@ -59,9 +59,11 @@
 
 ## 7a. SNOMED CT (米国)
 
-clinosim は SNOMED CT の記述 (名称) を同梱しません。`clinosim/codes/data/snomed-ct.yaml` には clinosim が使う概念 ID だけを載せ、米国向けの表示文は利用者自身の内容を使います。`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` は、利用者がダウンロードした SNOMED CT リリース (米国国立医学図書館の US Edition、または International Edition。Description スナップショットと Language refset) から、それらの概念の米国英語の優先語 (と完全特定名) を読みます。`--tx-server URL` は、利用者が利用資格を持つ用語サーバーから `CodeSystem/$lookup` で読みます。既定のサーバーはなく、推奨するサーバーもありません。どちらもキャッシュの `snomed-ct#user/displays.json` に版 (edition) とともに書き、米国の出力の `THIRD_PARTY_NOTICES.txt` がその版を明記します。このソースは `handling: user-imported`・`distribution: fetch-required` で米国向けに必須、ライセンス確認も必須です。表示文のない概念のコーディングはコードだけで出力します。日本は SNOMED CT のコーディングを出力せず、これらは不要です。
+米国向けの表示文は、clinosim が無変更で同梱する SNOMED CT Global Patient Set (GPS。ソース `snomed-gps`、CC BY-ND 4.0。[`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) 第 7 節) から読むため、米国の生成に取得手順は要りません。GPS は有効な概念ごとに米国の優先語を持ちます。GPS に載っていない概念 (妊娠の意向を表す US Edition の拡張概念 `...1000124105` と `...1000124108`、および旧概念 303408005)、または GPS が無効とする概念は、コードだけで出力します。
 
-clinosim 自身のテストと CI は SNOMED CT のライセンスを持たないため、`CLINOSIM_TEST_SNOMED_CODES_ONLY=1` を設定します (pytest か CI の下でのみ有効で、他では拒否されます)。米国の生成はコードだけのコーディングで進みます。SNOMED CT の表示文を検証するテストは `@pytest.mark.needs_snomed` を付け、開発者が自分の内容を導入した環境でのみ実行します。`tests/unit/codes/test_snomed_not_bundled_4926.py` が、ツリーとパッケージに記述が残らないことを保証します。
+SNOMED CT のライセンスを持つ利用者は自分の内容を導入できます。それは GPS より優先され、GPS に無い表示文を得る方法でもあります。`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` は、利用者がダウンロードした SNOMED CT リリース (米国国立医学図書館の US Edition、または International Edition。Description スナップショットと Language refset) から、clinosim が使う概念の米国英語の優先語 (と完全特定名) を読みます。`--tx-server URL` は、利用者が利用資格を持つ用語サーバーから `CodeSystem/$lookup` で読みます。既定のサーバーはなく、推奨するサーバーもありません。どちらもキャッシュの `snomed-ct#user/displays.json` に版 (edition) とともに書きます。ソース `snomed-ct` は `handling: user-imported`・`distribution: fetch-required`・`optional: true` (どの国も必須としない) で、ライセンス確認は必須です。米国の出力の `THIRD_PARTY_NOTICES.txt` は表示文の出どころの版を明記します。導入済みなら利用者の内容、なければ GPS のリリースです。
+
+clinosim は SNOMED CT のそれ以外を使いません。階層も関係も定義も使いません。`tests/unit/codes/test_snomed_not_bundled_4926.py` は、clinosim が書いた記述がツリーに残らないことを保証し、許すのは無変更の GPS zip だけです。`tests/unit/codes/test_upstream_files_4952.py` がそのバイト列を固定します。利用者自身の内容にしかない表示文 (GPS に無い概念) を必要とするテストは `@pytest.mark.needs_snomed` を付け、開発者がその内容を導入した環境でのみ実行します。それ以外のテストは CI で GPS の表示文を使って実行します。日本は SNOMED CT のコーディングを出力せず、これらは不要です。
 
 ## 8. ガードテスト
 

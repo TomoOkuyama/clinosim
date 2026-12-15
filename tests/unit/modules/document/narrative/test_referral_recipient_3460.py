@@ -139,7 +139,6 @@ def test_a_stay_still_in_progress_has_no_letter() -> None:
     assert engine._plan_discharge_referral(None, f) == []
 
 
-@pytest.mark.needs_snomed
 def test_remarks_are_separate_sentences(gen) -> None:
     for lang in ("ja", "en"):
         text, _ = jp_clins.build_referral_remarks(gen, _ctx("P1", "E1", lang, code_status="304251008"))

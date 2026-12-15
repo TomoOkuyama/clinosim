@@ -55,9 +55,6 @@ concurrency:
 # Read-only key of the private CI terminology mirror (see .github/actions/fetch-terminology).
 env:
   CLINOSIM_CI_MIRROR_KEY: ${{ secrets.CI_TERMINOLOGY_DEPLOY_KEY }}
-  # The project holds no SNOMED CT licence: US generation in CI writes SNOMED CT codings with codes only, no display text
-  # (clinosim.codes.fetched.snomed_codes_only; refused outside pytest and CI). The private CI mirror holds no SNOMED CT content.
-  CLINOSIM_TEST_SNOMED_CODES_ONLY: "1"
 
 jobs:
   reproducibility:

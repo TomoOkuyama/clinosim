@@ -44,13 +44,6 @@ def _snomed_installed() -> bool:
     return _fetched.is_installed(_manifest_source(_fetched.SNOMED_SOURCE))
 
 
-# The project holds no SNOMED CT licence, so its tests and CI run without SNOMED CT text: US generation proceeds with
-# SNOMED CT codings that carry codes only (clinosim.codes.fetched.snomed_codes_only). A developer who installed their
-# own SNOMED CT content runs the tests with it instead, and the tests marked ``needs_snomed`` then run.
-if not _snomed_installed():
-    os.environ[_fetched.TEST_CODES_ONLY_ENV] = "1"
-
-
 @pytest.fixture(autouse=True)
 def _isolate_enricher_registry():
     """Issue #3045 — the enricher registry (``simulator.enrichers._ENRICHERS``
@@ -251,7 +244,8 @@ def record_factory():
 def pytest_runtest_setup(item: pytest.Item) -> None:
     """Skip a test marked ``needs_fetched("<source id>")`` with a clear reason when that fetch-required
     source is not in the terminology cache (fetched-terminology spec, section 7). A test marked ``needs_snomed``
-    asserts SNOMED CT display text and is skipped unless the developer installed their own SNOMED CT content."""
+    asserts display text only the user's own SNOMED CT content has (a concept the bundled Global Patient Set does not
+    list) and is skipped unless the developer installed it."""
     from clinosim.codes import fetched
     from clinosim.codes.sources import source as manifest_source
 
@@ -274,7 +268,6 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]):  
     """A test that generates Japanese data and meets a fetch-required source that is not installed is skipped
     on a developer machine, with the fetch command; in CI (``$CI`` set) it fails, because every CI job fetches
     the sources of the countries it generates (fetched-terminology spec, sections 6 and 7)."""
-    import os
 
     from clinosim.codes.fetched import FetchedContentMissingError
 

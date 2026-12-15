@@ -109,7 +109,6 @@ def test_procedure_has_performed_period_from_vitals():
     assert p["performedPeriod"]["end"].startswith("2025-06-30T20:00:00")
 
 
-@pytest.mark.needs_snomed
 def test_procedure_carries_snomed_oxygen_therapy_coding():
     ctx = _ctx(_record_with_o2_session())
     p = _bb_oxygen_therapy(ctx)[0]
@@ -147,7 +146,6 @@ def test_procedure_note_carries_spo2_target():
     assert "投与目標" in notes[0]["text"]  # JP text
 
 
-@pytest.mark.needs_snomed
 def test_procedure_usedcode_carries_device_snomed():
     ctx = _ctx(_record_with_o2_session(device="nasal_cannula"))
     p = _bb_oxygen_therapy(ctx)[0]
@@ -273,7 +271,6 @@ def test_procedure_performer_from_order_ordered_by():
     assert p["performer"] == [{"actor": {"reference": "Practitioner/DR-ATTND-42"}}]
 
 
-@pytest.mark.needs_snomed
 def test_us_locale_english_text():
     ctx = _ctx(_record_with_o2_session(display_name="O2: Nasal cannula SpO2 >= 94%"), country="US")
     p = _bb_oxygen_therapy(ctx)[0]

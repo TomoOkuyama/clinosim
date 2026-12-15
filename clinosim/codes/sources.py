@@ -40,6 +40,8 @@ __all__ = [
     "SourceManifest",
     "Statement",
     "UpdateCheck",
+    "UpstreamFile",
+    "UpstreamMember",
     "load_sources",
     "package",
     "source",
@@ -53,6 +55,7 @@ Handling = Literal[
     "fetched-package",  # a package the user fetches; never bundled
     "user-imported",  # a master the user obtains under their own license and imports
     "reference-only",  # only a URL / identifier is used; nothing is copied
+    "bundled-upstream",  # the owner's file ships unmodified and is read at run time (spec upstream-files-spec)
 ]
 
 Distribution = Literal[
@@ -139,6 +142,60 @@ class Package(_Model):
     def _sha_needs_url(self) -> Package:
         if self.sha256 and not self.url:
             raise ValueError("a package with a sha256 needs a url")
+        return self
+
+
+class UpstreamMember(_Model):
+    """One file inside an archive that clinosim reads (``zip-member``, ``fhir-package``).
+
+    ``format`` is how the member is parsed: ``tsv`` or ``csv`` (a header row, then one row per line) or ``json``.
+    ``key`` is the header of the column that identifies a row (tab-separated and comma-separated members).
+    """
+
+    name: str
+    format: Literal["tsv", "csv", "json"]
+    key: str | None = None
+    note: str | None = None
+
+    @model_validator(mode="after")
+    def _key_for_tables(self) -> UpstreamMember:
+        if self.format in ("tsv", "csv") and not self.key:
+            raise ValueError(f"member {self.name}: a tsv or csv member names its key column")
+        return self
+
+
+class UpstreamFile(_Model):
+    """An upstream file used exactly as the owner published it (docs/design-guides/upstream-files-spec.md).
+
+    ``file`` is the file name (kept as published). ``sha256`` is the digest of the published bytes and is checked on
+    the first read in every process. ``format`` is ``tsv`` or ``csv`` (a plain table; ``key`` names the key column),
+    ``zip-member`` (an archive; ``members`` lists what is read) or ``fhir-package`` (a ``.tgz`` FHIR package;
+    ``members`` lists the JSON files read).
+    """
+
+    file: str
+    sha256: str
+    url: str
+    retrieved: datetime.date
+    format: Literal["tsv", "csv", "zip-member", "fhir-package"]
+    key: str | None = None
+    members: list[UpstreamMember] = Field(default_factory=list)
+    note: str | None = None
+
+    @field_validator("sha256")
+    @classmethod
+    def _check_sha(cls, v: str) -> str:
+        if not _SHA256.match(v):
+            raise ValueError("sha256 must be 64 lowercase hex digits")
+        return v
+
+    @model_validator(mode="after")
+    def _shape(self) -> UpstreamFile:
+        if self.format in ("tsv", "csv"):
+            if not self.key or self.members:
+                raise ValueError(f"{self.file}: a {self.format} file names its key column and lists no members")
+        elif not self.members:
+            raise ValueError(f"{self.file}: a {self.format} file lists the members that are read")
         return self
 
 
@@ -240,6 +297,12 @@ class Source(_Model):
     later_editions: list[str] = Field(default_factory=list)
     # How to find the newest published edition (`clinosim terminology update --check`); omitted = not examined.
     update_check: UpdateCheck | None = None
+    # Upstream files used as published (bundled under clinosim/codes/upstream/, or, for a fetch-required source, read
+    # from the terminology cache). See docs/design-guides/upstream-files-spec.md.
+    upstream_files: list[UpstreamFile] = Field(default_factory=list)
+    # True for a source no country needs: generation never asks for it, and the user may install it to override
+    # a bundled source (for example their own SNOMED CT release over the bundled Global Patient Set).
+    optional: bool = False
     license: License
     attribution: str | None = None
     notes: str | None = None
@@ -260,14 +323,18 @@ class Source(_Model):
         if self.distribution == "fetch-required":
             if self.handling not in ("fetched-package", "user-imported"):
                 raise ValueError(f"{self.id}: a fetch-required source is fetched-package or user-imported")
-            if not self.required_for:
-                raise ValueError(f"{self.id}: a fetch-required source lists the countries in required_for")
+            if self.optional == bool(self.required_for):
+                raise ValueError(f"{self.id}: a fetch-required source lists required_for, or is optional (not both)")
             if not self.licence_url:
                 raise ValueError(f"{self.id}: a fetch-required source gives the owner's licence_url")
             if self.registry or self.snapshots:
                 raise ValueError(f"{self.id}: a fetch-required source feeds no bundled registry file or snapshot")
-        elif self.required_for or self.licence_acknowledgement_required:
-            raise ValueError(f"{self.id}: required_for and licence_acknowledgement_required need fetch-required")
+        elif self.required_for or self.licence_acknowledgement_required or self.optional:
+            raise ValueError(
+                f"{self.id}: required_for, licence_acknowledgement_required and optional need fetch-required"
+            )
+        if self.handling == "bundled-upstream" and (self.distribution != "bundled" or not self.upstream_files):
+            raise ValueError(f"{self.id}: a bundled-upstream source is bundled and lists upstream_files")
         if self.refresh_args and not self.refresh_script:
             raise ValueError(f"{self.id}: refresh_args needs a refresh_script")
         return self

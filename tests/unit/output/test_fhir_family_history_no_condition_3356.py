@@ -33,7 +33,6 @@ def _build(country: str, codes: list[str]) -> dict[str, Any]:
     return result[0]
 
 
-@pytest.mark.needs_snomed
 def test_us_empty_condition_codes_state_no_significant_history() -> None:
     fmh = _build("US", [])
     (cond,) = fmh["condition"]
@@ -41,18 +40,17 @@ def test_us_empty_condition_codes_state_no_significant_history() -> None:
     assert coding == {
         "system": "http://snomed.info/sct",
         "code": "160266009",
-        "display": "No significant family history",
+        "display": "No family history of",
     }
     assert "text" not in cond["code"]
     assert "dataAbsentReason" not in fmh
 
 
-@pytest.mark.needs_snomed
 def test_jp_empty_condition_codes_dual_slot_japanese_text() -> None:
     fmh = _build("JP", [])
     (cond,) = fmh["condition"]
     assert cond["code"]["coding"][0]["code"] == "160266009"
-    assert cond["code"]["coding"][0]["display"] == "No significant family history"
+    assert cond["code"]["coding"][0]["display"] == "No family history of"
     assert cond["code"]["text"] == "特記家族歴なし"
 
 

@@ -26,7 +26,6 @@ def test_load_hai_rates_returns_three_types():
     assert cfg["hai_rates"]["clabsi"]["per_day_risk"] == 0.0010
 
 
-@pytest.mark.needs_snomed
 def test_load_hai_codes_has_us_jp_snomed_keys():
     cfg = load_hai_codes()
     for hai_type in ("clabsi", "cauti", "vap"):

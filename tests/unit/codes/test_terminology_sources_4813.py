@@ -21,7 +21,14 @@ _REPO = Path(__file__).resolve().parents[3]
 _DATA = _REPO / "clinosim" / "codes" / "data"
 _SNAPSHOTS = _REPO / "clinosim" / "codes" / "authoritative"
 
-_HANDLING = {"bundled-registry", "bundled-snapshot", "fetched-package", "user-imported", "reference-only"}
+_HANDLING = {
+    "bundled-registry",
+    "bundled-snapshot",
+    "bundled-upstream",
+    "fetched-package",
+    "user-imported",
+    "reference-only",
+}
 
 
 def _registry_feeds() -> list[tuple[str, str, str | None]]:

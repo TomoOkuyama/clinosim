@@ -55,7 +55,6 @@ def test_no_bare_snomed_literal_in_comparisons() -> None:
     assert not offenders, offenders
 
 
-@pytest.mark.needs_snomed
 def test_named_concepts_are_registered() -> None:
     for name in ("SURGICAL_PROCEDURE", "PROCEDURE_PARTIALLY_SUCCESSFUL", "PROCEDURE_UNSUCCESSFUL"):
         assert display("snomed-ct", getattr(sc, name), "en")
