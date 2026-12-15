@@ -25,11 +25,12 @@
 | `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
 | `url` | 提供元が公開している場所 |
 | `retrieved` | そこから取得した日 |
-| `format` | `tsv` または `csv` (単純な表)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ) |
-| `key` | `tsv` / `csv` のとき、行を識別する列の見出し |
-| `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`json`)、表なら `key` |
+| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ) |
+| `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
+| `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
+| `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`json`)、表なら `key` (と `columns`) |
 
-ファイルを同梱するソースは `handling: bundled-upstream`・`distribution: bundled` で、ファイルは `clinosim/codes/upstream/` に置く。取得必須ソースも同じ項目を持ち、ファイルは `<用語キャッシュ>/<ソース ID>#<版>/` から読む。ソースの `license`・`attribution`・`edition` は [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) の置き場所のままで、通知 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、`clinosim/codes/third_party_notices.yaml`) に提供元の著作権表示とライセンスを載せる。
+ファイルを同梱するソースは `handling: bundled-upstream`・`distribution: bundled` で、ファイルは `clinosim/codes/upstream/` に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (`us-core`) は `handling: fetched-package` と `packages` の固定を保ち、同じバイト列を `upstream_files` にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは `<用語キャッシュ>/<ソース ID>#<版>/` から読む。ソースの `license`・`attribution`・`edition` は [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) の置き場所のままで、通知 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、`clinosim/codes/third_party_notices.yaml`) に提供元の著作権表示とライセンスを載せる。
 
 `clinosim/codes/upstream/` は `.gitattributes` で `-text -diff` とし、git がバイト列を書き換えないようにする。sdist と wheel にもそのまま含まれる。
 
@@ -80,6 +81,16 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 
 `tests/unit/codes/test_snomed_not_bundled_4926.py` は、clinosim が書いた SNOMED CT の記述がツリー (YAML・JSON・Python・Markdown) に残らないことを保証し、SNOMED CT のテキストファイルとしてはマニフェストが固定する無変更の zip 1 つだけを許す。
 
+- `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。
+
 ## 7. SNOMED CT Global Patient Set (最初の利用者)
 
 ソース `snomed-gps`: `SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip` (CC BY-ND 4.0)。`clinosim/codes/snomed_gps.py` が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が `clinosim terminology fetch snomed-ct` で導入した自分の内容 (ソース `snomed-ct`、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは `clinosim/codes/data/snomed-ct.yaml` にある概念だけである。
+
+## 8. CDC CVX と US Core パッケージ
+
+**CVX** (ソース `cvx`。CDC のページ "Use of Agency Materials" の条件つきで CDC の公有資料。条件は、出典の明示、推奨ではない旨の免責、実質的な内容を変えないこと、CDC から無料で入手できる旨の記載で、4 つとも `NOTICE` にある)。ファイルは CDC が公開した `cvx.txt` そのままである (1 行 7 項目を `|` で区切り、見出し行なし。そのためマニフェストが列名を持つ。バイトオーダーマーク、CRLF、空白で埋めたコードはそのまま)。`clinosim/codes/cvx.py` が読み、CVX コードの英語名はその Short Description とする。`clinosim/codes/data/cvx.yaml` は clinosim が使うコードと clinosim 自身の日本語表記だけを持ち、英語の文章は持たない。英語名はコード体系を組み立てるときにローダーが加える。CDC のファイルに無いコードはテストが失敗させる。
+
+**US Core** (ソース `us-core`。パッケージの `package.json` と IG ページにより CC0)。パッケージは FHIR パッケージレジストリが配布する `hl7.fhir.us.core-9.0.0.tgz` そのままである。`clinosim/codes/us_core_package.py` が、(a) パッケージ自身の `.index.json` から StructureDefinition の正規 URL を、(b) CodeSystem `us-core-category` と `us-core-documentreference-category` の概念の表示を読む。`fhir-profiles-us-core.yaml` は各プロファイルを ID (例 `us-core-patient`) で指し、`codes.data_table("fhir-profiles-us-core")` はアドレスを埋めた表を返すので、呼び出し側は変わらない。2 つのカテゴリ登録簿は空の項目でコードだけを並べる。clinosim 自身の対応づけ (リソース型からプロファイル ID、LOINC コードからバイタルサインの種類) は clinosim のデータのままである。ビルダーがコードに書く FHIR 拡張のアドレス (例 `us-core-race`) は文字列のまま残し、`clinosim/` のどこかに書かれた US Core のアドレスがすべてパッケージに定義されていることをテストが確かめる。
+
+どちらのファイルの更新も第 5 節に従う。CVX の比較では、前回のリリース以降に Short Description が変わった `cvx.yaml` のコード、およびファイルが `Inactive` とするコードを列挙する。

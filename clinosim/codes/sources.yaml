@@ -231,20 +231,67 @@ sources:
     name: CVX
     owner: CDC IIS
     countries: [us]
-    handling: bundled-registry
-    edition: 2026-06
+    handling: bundled-upstream
+    distribution: bundled
+    edition: 2026-09-10
     registry:
       - {file: cvx.yaml}
+    notes: >-
+      The CDC CVX file as CDC published it, bundled byte for byte (cvx.txt, same bytes) under clinosim/codes/upstream/ and
+      read at run time. The English name of a CVX code in US output is its Short Description from that file. clinosim's
+      own registry (cvx.yaml) lists only the codes clinosim uses, with its own Japanese wording of each; it holds no
+      CDC text. The edition is the newest value of the file's "Last Updated" column.
+    upstream_files:
+      - file: cvx.txt
+        sha256: efd2a6770f0f648ce76e10ac2889602b2ea8fa8ca4b63deb33ca883e7d0d7413
+        url: https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt
+        retrieved: 2026-12-16
+        format: psv
+        key: CVX Code
+        columns: [CVX Code, Short Description, Full Vaccine Name, Notes, Status, Non-Vaccine, Last Updated]
+        note: >-
+          Seven fields per line, separated by "|", no header row, UTF-8 with a byte order mark, CRLF line ends; the code
+          is padded with blanks to ten characters. The display is the Short Description.
     update_check:
       kind: none
       note: The CDC CVX page carries no edition or release date in its text (read 2026-12-12); no stable machine-readable listing was found.
     refresh_procedure: >-
-      Manual (no script: the CDC page lists the codes as HTML with no edition or date). Compare cvx.yaml with the CDC CVX list, add or retire codes by hand, and set the edition to the month the list was read.
+      Download cvx.txt from https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt without opening or editing it,
+      replace clinosim/codes/upstream/cvx.txt with it, set the sha256, retrieved date and edition (the newest "Last Updated"
+      value) here, and re-run the display comparison (docs/design-guides/upstream-files-spec.md section 5): a code of
+      cvx.yaml that CDC retired or whose Short Description changed is a decision, recorded in the pull request.
     license:
-      name: not confirmed
-      url: https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx
-      read_on: 2026-11-28
-      note: The CVX page has no license statement; the CDC agency-materials page says most CDC web information is not subject to copyright.
+      name: CDC public domain with conditions (Use of Agency Materials)
+      url: https://www.cdc.gov/other/agencymaterials.html
+      read_on: 2026-12-16
+      statements:
+        - where: https://www.cdc.gov/other/agencymaterials.html (Use of Agency Materials)
+          text: >-
+            Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain, and
+            may be freely used or reproduced without obtaining copyright permission.
+          url: https://www.cdc.gov/other/agencymaterials.html
+        - where: https://www.cdc.gov/other/agencymaterials.html (the four requirements)
+          text: >-
+            1) Attribution to the agency that developed the material must be provided in your use of the materials. Such
+            attribution should clearly state the materials were developed by CDC ATSDR and/or HHS (e.g., "Source: CDC";
+            "Materials developed by CDC"); 2) You must utilize a disclaimer which clearly indicates that your use of the
+            material, including any links to the materials on the CDC, ATSDR or HHS websites, does not imply endorsement by
+            CDC, ATSDR, HHS or the United States Government of you, your company, product, facility, service or enterprise.
+            All such disclaimers must be prominently and unambiguously displayed; 3) You may not change the substantive
+            content of the materials; and 4) You must state that the material is otherwise available on the agency website
+            for no charge.
+          url: https://www.cdc.gov/other/agencymaterials.html
+        - where: https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx (CVX page)
+          text: The page carries no copyright or terms text of its own.
+          url: https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx
+      note: >-
+        The file needs no login, registration or licence acceptance to download. It is bundled unmodified, so the
+        substantive content is unchanged.
+    attribution: >-
+      Source: CDC, CVX (Vaccines Administered), https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx. The
+      CVX file is included unmodified. This material is otherwise available on the agency website for no charge. Its use
+      here does not imply endorsement by CDC, ATSDR, HHS or the United States Government of clinosim or of any company,
+      product, facility, service or enterprise.
 
   - id: omb-race-ethnicity
     name: CDC race and ethnicity code system (OMB categories)
@@ -271,9 +318,14 @@ sources:
       pinned 8.0.0 before #4815). Generator conformance to 9.0.0 is separate work:
       the US validation workflow is on demand / nightly, not a required PR check
       (spec section 10).
+      The package is also bundled byte for byte under clinosim/codes/upstream/ (upstream_files) and read at run time:
+      the URL of each profile clinosim declares, and the display of each code of the CodeSystems us-core-category and
+      us-core-documentreference-category, come from it. The `packages` pin below is the same file, fetched by the US
+      validator command into the terminology cache for the validator; both carry the same SHA-256.
     registry:
       - {file: fhir-profiles-us-core.yaml}
       - {file: us-core-category.yaml}
+      - {file: us-core-documentreference-category.yaml}
     packages:
       - id: hl7.fhir.us.core
         version: 9.0.0
@@ -286,6 +338,25 @@ sources:
           same bytes (checked 2026-12-12); https://hl7.org/fhir/us/core/package.tgz is the
           current-release URL and served other bytes (SHA256 af873979...), so it is not used.
           package.json: name hl7.fhir.us.core, version 9.0.0, license CC0-1.0, date 20260531032750.
+    upstream_files:
+      - file: hl7.fhir.us.core-9.0.0.tgz
+        sha256: d7b54d2ec2a48cea94ffea5d939ad67a681f80b94d69594a08cebac36da9e059
+        url: https://packages.fhir.org/hl7.fhir.us.core/9.0.0
+        retrieved: 2026-12-16
+        format: fhir-package
+        members:
+          - name: package/.index.json
+            format: json
+            note: "The package's own list of its resources (file name, resource type, id, canonical URL); a profile's URL is read here."
+          - name: package/CodeSystem-us-core-category.json
+            format: json
+            note: "CodeSystem us-core-category: the concept list gives each code's display."
+          - name: package/CodeSystem-us-core-documentreference-category.json
+            format: json
+            note: "CodeSystem us-core-documentreference-category: the concept list gives each code's display."
+        note: >-
+          The tgz as the FHIR package registry serves it, byte for byte (the same bytes as
+          https://hl7.org/fhir/us/core/STU9/package.tgz).
     update_check:
       kind: fhir-package-registry
       scheme: semver
@@ -293,11 +364,23 @@ sources:
       note: >-
         https://packages.fhir.org/hl7.fhir.us.core lists every published version as JSON (read 2026-12-12).
     license:
-      name: not confirmed
+      name: Creative Commons CC0 1.0 (No Rights Reserved)
       statements:
-        - where: package.json (package.tgz 9.0.0)
-          text: "license: CC0-1.0"
-      note: The package.json states CC0-1.0; the IG page license was not read.
+        - where: package.json (package.tgz 9.0.0, re-read 2026-12-16)
+          text: '"license" : "CC0-1.0"'
+        - where: https://hl7.org/fhir/us/core/STU9/ (footer of the IG page, read 2026-12-16)
+          text: 'IG (c) 2026+ HL7 International / Cross-Group Projects. Package hl7.fhir.us.core#9.0.0 based on FHIR 4.0.1. Generated 2026-05-31; a badge with the text "CC0" links to http://hl7.org/fhir/R4/license.html'
+          url: https://hl7.org/fhir/us/core/STU9/
+        - where: https://hl7.org/fhir/R4/license.html (FHIR License, read 2026-12-16)
+          text: 'This document is licensed under Creative Commons "No Rights Reserved" ( CC0 ).'
+          url: https://hl7.org/fhir/R4/license.html
+      read_on: 2026-12-16
+      url: https://hl7.org/fhir/R4/license.html
+      note: >-
+        The package.json states CC0-1.0, and the footer of the IG page carries the CC0 badge that links to the FHIR R4
+        licence page. FHIR is (c) and (r) HL7; the licence page lets anyone redistribute FHIR and create derivative
+        works, asks that nobody claim HL7 or its members endorse a derived work and that an altered version of the
+        specification be identified as a derivative, and keeps the FHIR trademarks. The package is bundled unmodified.
 
   - id: hapi-fhir-validator
     name: HL7 FHIR Validator CLI (validator_cli.jar)

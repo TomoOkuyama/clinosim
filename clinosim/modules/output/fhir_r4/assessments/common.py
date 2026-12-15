@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from clinosim.age_bands import age_in_years
+from clinosim.codes import display as registry_display
+from clinosim.codes import system_key_for_uri
 from clinosim.codes.valuesets import iter_chronic_codes
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
@@ -23,7 +25,7 @@ from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.assessments.data import load_assessments
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
-from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
+from clinosim.modules.output.fhir_r4.lib.common import display_entry, dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
@@ -113,7 +115,9 @@ def coded(ctx: BundleContext, system: str, code: str, *, text: str | None = None
 def category(key: str) -> dict[str, Any]:
     """The Observation.category entry called ``key`` in the YAML ``categories`` block."""
     entry = load_assessments().categories[key]
-    return {"coding": [{"system": entry.system, "code": entry.code, "display": entry.display}]}
+    system_key = system_key_for_uri(entry.system)
+    shown = entry.display or (registry_display(system_key, entry.code) if system_key else "") or ""
+    return {"coding": [{"system": entry.system, "code": entry.code, **display_entry(shown)}]}
 
 
 def observation(

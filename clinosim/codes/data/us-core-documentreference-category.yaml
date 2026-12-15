@@ -1,0 +1,20 @@
+# What it is: The list of the category codes of the US Core 9.0.0 CodeSystem us-core-documentreference-category that
+#   clinosim uses (only "clinical-note"). It holds no display text: the display is US Core's own, read at run time from
+#   the US Core package bundled unmodified.
+# Affects: The category of every US DocumentReference of a clinical note; JP output is not affected.
+# Read by: clinosim/codes/loader.py (code lookup by system key `us-core-documentreference-category`, which adds the
+#   displays through clinosim/codes/us_core_package.py).
+# How to edit: Add a code only when it exists in the CodeSystem us-core-documentreference-category of the
+#   hl7.fhir.us.core package; write the code as `<code>: {}` and no text (a test forbids a display here).
+# Units: n/a
+# Source: HL7 US Core 9.0.0 package, CodeSystem us-core-documentreference-category (codes only).
+# Terms: US Core = the US national FHIR profile set. DocumentReference = the FHIR record that points to a document.
+#   More: docs/reference/glossary.md.
+metadata:
+  kind: code-system
+  name: US Core DocumentReference Category
+  uri: http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category
+  source: "HL7 US Core 9.0.0 (hl7.org/fhir/us/core), codes only"
+  version: 9.0.0
+codes:
+  clinical-note: {}

@@ -19,7 +19,7 @@ Usage:
 from __future__ import annotations
 
 import copy
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -174,6 +174,34 @@ _SYSTEM_DATA_ALIASES: dict[str, str] = {
 }
 
 
+def _cvx_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    from clinosim.codes import cvx
+
+    return cvx.english_names(codes)
+
+
+def _us_core_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    from clinosim.codes import us_core_package
+
+    return us_core_package.codesystem_displays("us-core-category")
+
+
+def _us_core_documentreference_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    from clinosim.codes import us_core_package
+
+    return us_core_package.codesystem_displays("us-core-documentreference-category")
+
+
+# Code systems whose English display is read from the owner's file, bundled as published (``upstream_files`` in
+# ``sources.yaml``; docs/design-guides/upstream-files-spec.md). The registry file lists the codes clinosim uses
+# (and clinosim's own wording in other languages); each reader returns ``{code: {"en": display}}``.
+_UPSTREAM_DISPLAYS: dict[str, Callable[[list[str]], dict[str, dict[str, str]]]] = {
+    "cvx": _cvx_names,
+    "us-core-category": _us_core_category_names,
+    "us-core-documentreference-category": _us_core_documentreference_category_names,
+}
+
+
 # Issue #415: sibling systems consulted as read-only lookup
 # fallbacks. When ``lookup(primary, code, lang)`` finds no entry in
 # ``primary``, ``lookup`` retries each sibling in order until one hits.
@@ -306,6 +334,11 @@ def _load_system(system_key: str) -> CodeSystem | None:
 
         shown = snomed_gps.displays()
         codes = {str(code): dict(shown.get(str(code), {})) for code in codes}
+    elif system_key in _UPSTREAM_DISPLAYS:
+        # the English text is the owner's, read from the file bundled as published; the registry keeps the codes
+        # clinosim uses and its own (Japanese) wording
+        shown = _UPSTREAM_DISPLAYS[system_key](list(codes))
+        codes = {str(code): {**dict(entry or {}), **shown.get(str(code), {})} for code, entry in codes.items()}
     return _system_class(system_key)(
         key=system_key,
         name=meta.get("name", system_key),
@@ -486,7 +519,13 @@ def slug_sex_to_code(system_key: str) -> dict[str, dict[str, str]]:
 
 @cache
 def _data_table(name: str) -> dict[str, Any]:
-    return load_data_yaml(_DATA_DIR / f"{name}.yaml")
+    table = load_data_yaml(_DATA_DIR / f"{name}.yaml")
+    if name == "fhir-profiles-us-core":
+        # the table names each profile by its id; the canonical URL is the one the bundled US Core package carries
+        from clinosim.codes import us_core_package
+
+        return us_core_package.resolve_profile_urls(table)
+    return table
 
 
 def data_table(name: str) -> dict[str, Any]:

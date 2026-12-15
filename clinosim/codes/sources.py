@@ -148,18 +148,20 @@ class Package(_Model):
 class UpstreamMember(_Model):
     """One file inside an archive that clinosim reads (``zip-member``, ``fhir-package``).
 
-    ``format`` is how the member is parsed: ``tsv`` or ``csv`` (a header row, then one row per line) or ``json``.
-    ``key`` is the header of the column that identifies a row (tab-separated and comma-separated members).
+    ``format`` is how the member is parsed: ``tsv``, ``csv`` or ``psv`` (tab-, comma- or ``|``-separated; a header row,
+    then one row per line, or no header row when ``columns`` names the columns) or ``json``.
+    ``key`` is the header of the column that identifies a row (tabular members).
     """
 
     name: str
-    format: Literal["tsv", "csv", "json"]
+    format: Literal["tsv", "csv", "psv", "json"]
     key: str | None = None
+    columns: list[str] = Field(default_factory=list)
     note: str | None = None
 
     @model_validator(mode="after")
     def _key_for_tables(self) -> UpstreamMember:
-        if self.format in ("tsv", "csv") and not self.key:
+        if self.format in ("tsv", "csv", "psv") and not self.key:
             raise ValueError(f"member {self.name}: a tsv or csv member names its key column")
         return self
 
@@ -168,7 +170,8 @@ class UpstreamFile(_Model):
     """An upstream file used exactly as the owner published it (docs/design-guides/upstream-files-spec.md).
 
     ``file`` is the file name (kept as published). ``sha256`` is the digest of the published bytes and is checked on
-    the first read in every process. ``format`` is ``tsv`` or ``csv`` (a plain table; ``key`` names the key column),
+    the first read in every process. ``format`` is ``tsv``, ``csv`` or ``psv`` (a plain table; ``key`` names the key
+    column; ``columns`` names the columns of a file the owner published without a header row),
     ``zip-member`` (an archive; ``members`` lists what is read) or ``fhir-package`` (a ``.tgz`` FHIR package;
     ``members`` lists the JSON files read).
     """
@@ -177,8 +180,9 @@ class UpstreamFile(_Model):
     sha256: str
     url: str
     retrieved: datetime.date
-    format: Literal["tsv", "csv", "zip-member", "fhir-package"]
+    format: Literal["tsv", "csv", "psv", "zip-member", "fhir-package"]
     key: str | None = None
+    columns: list[str] = Field(default_factory=list)
     members: list[UpstreamMember] = Field(default_factory=list)
     note: str | None = None
 
@@ -191,9 +195,11 @@ class UpstreamFile(_Model):
 
     @model_validator(mode="after")
     def _shape(self) -> UpstreamFile:
-        if self.format in ("tsv", "csv"):
+        if self.format in ("tsv", "csv", "psv"):
             if not self.key or self.members:
                 raise ValueError(f"{self.file}: a {self.format} file names its key column and lists no members")
+            if self.columns and self.key not in self.columns:
+                raise ValueError(f"{self.file}: the key column {self.key!r} is not among its columns")
         elif not self.members:
             raise ValueError(f"{self.file}: a {self.format} file lists the members that are read")
         return self

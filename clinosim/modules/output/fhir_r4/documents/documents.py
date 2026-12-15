@@ -303,7 +303,7 @@ def _build_dref_from_clinical_doc(
                     {
                         "system": get_system_uri("us-core-documentreference-category"),
                         "code": "clinical-note",
-                        "display": "Clinical Note",
+                        **display_entry(registry_display("us-core-documentreference-category", "clinical-note") or ""),
                     }
                 ]
             }

@@ -45,7 +45,8 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `yj.yaml` | YJ コード (厚労省 薬価基準 YJ / MEDIS HOT-YJ マスター / JP Core) | `2026-10-31` (名称のスナップショットと照合用サブセットの版) | `ja` = 販売名、`en` = 英語の成分名 |
 | `k-codes.yaml` | 診療報酬点数表 (厚労省)。診療行為マスターで照合 | `2026-10-13` | `ja` = マスター名称、またはそれが始まる区分名 (ファイルヘッダー)。`en` = 英訳 (ファイルヘッダー) |
 | `cpt.yaml` | CPT、American Medical Association | `2024` | 英語と日本語のラベル。ヘッダーには "CPT is proprietary (AMA license)" と "not yet machine-verified" とある。`en` ラベルが AMA の descriptor の文言かどうかは記録なし; スナップショットなし |
-| `cvx.yaml` | CVX、CDC IIS | `2026-06` | `en` は CDC の CVX 一覧で照合 (ファイルヘッダー); スナップショットなし |
+| `cvx.yaml` | CVX、CDC IIS | `2026-09-10` (同梱した CDC ファイルの "Last Updated" の最新値) | CDC の文章は持たない: clinosim が使うコードと clinosim 自身の日本語表記。各コードの英語名は、無変更で同梱した CDC のファイル `cvx.txt` (`clinosim/codes/upstream/`) から読む |
+| `fhir-profiles-us-core.yaml`、`us-core-category.yaml`、`us-core-documentreference-category.yaml` | US Core Implementation Guide、HL7 International | `9.0.0` | US Core の文章は持たない: clinosim が使うプロファイル ID とカテゴリコード。プロファイルのアドレスとカテゴリコードの表示は、無変更で同梱したパッケージ `hl7.fhir.us.core-9.0.0.tgz` (`clinosim/codes/upstream/`) から読む |
 | `icd10-medis-disease-keyno.yaml` | clinosim が作成した ICD-10 と MEDIS 病名管理番号の対応。番号は jpfhir-terminology 2.2606.0 の CodeSystem `medis-codesystem-diseasekanricodes` で照合した | `5.18-fragment-seed` | コードの対応のみ。病名は取得したパッケージから読む |
 | `hl7-*.yaml` | HL7 Terminology (THO) | 記録なし | コードと `en` の display。多くのファイルは `ja` の display も持つ |
 | (なし) | JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology の CodeSystem (JAMI) と JLAC10 (JSLM) | 該当なし | **Issue #4927 以降は同梱しない。** コードと display は、データ生成時に利用者が取得したパッケージから読む (`clinosim/codes/fetched_systems.yaml`)。`jpfhir-*.yaml`、`jp-*.yaml` (`jp-care-level.yaml` を除く)、`mhlw-checkup-*.yaml`、`medication-nocoded.yaml`、`jlac10.yaml` とスナップショット `jfagy_jpfhir_terminology.json`、`yj_tx_fragment.json`、`jlac10_jslm_137.json` は削除済みで、ガードテストがツリーとパッケージに残らないことを確認する |
@@ -70,7 +71,6 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `clinosim` | clinosim が作成 | 917 | 1,064 |
-| `cvx` | 名指しの出典 (写しは持たない) | 39 | 0 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `hl7-terminology` | 名指しの出典 (写しは持たない) | 154 | 0 |
 | `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 492 |
@@ -84,7 +84,6 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `rxnorm` | 同梱スナップショットと一致 | 1,464 | 0 |
 | `ssk-medical-procedures` | 名指しの出典 (写しは持たない) | 0 | 3 |
 | `ssk-medical-procedures` | 同梱スナップショットと一致 | 0 | 46 |
-| `us-core` | 取得パッケージと一致 | 4 | 0 |
 <!-- END GENERATED: display-provenance-counts -->
 
 ## 3. その他の場所で参照しているコード
@@ -107,12 +106,13 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | SNOMED CT Global Patient Set | SNOMED International | GPS パッケージの Readme.txt (著作権表示とライセンス)、https://www.snomed.org/gps、https://creativecommons.org/licenses/by-nd/4.0/ | 作成者: SNOMED International。リリース 20260101 を無変更で同梱 (`SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip`、SHA-256 `f49909beb10ce0c9897863237730cfc5362d1a8a519d3f69e59121305facec75`)。ライセンス: CC BY-ND 4.0。各ページは、識別子と語を交換・保存し語を表示する用途に Membership も Affiliate License も要らないと述べる。同梱。clinosim が読むのは識別子・有効フラグ・名称・米国優先語のみ。 |
 | RxNorm、RxNav | U.S. National Library of Medicine | "RxNorm Terms of Service" — https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html 、"RxNav Terms of Service" — https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html (2026-12-15 に確認) | NLM は所定の表示を求め、再配布者にはデータを最新に保つか、最新でないことを明示するよう求めている。RxNav のページは表示文 "This product uses publicly available data from the U.S. National Library of Medicine (NLM)," を示す。文言は [`NOTICE`](NOTICE) にある。 |
 | CPT | American Medical Association | https://www.ama-assn.org/practice-management/cpt/cpt-licensing | HTTP 403。**ライセンス未確認。** |
-| CVX | CDC | "IIS: Current HL7 Standard Code Set" — https://www2a.cdc.gov/vaccines/IIS/IISStandards/vaccines.asp?rpt=cvx 、"Use of Agency Materials" — https://www.cdc.gov/other/agencymaterials.html (2026-12-15 に確認) | CVX のページに利用条件の文言はない。機関のページは、資料は "is not subject to copyright, is in the public domain, and may be freely used or reproduced" とし、条件を 3 つ挙げる (機関の明示、実質的な内容を変えないこと、機関のウェブサイトで無料で入手できる旨の記載)。[`NOTICE`](NOTICE) に出典表示とその記載がある。 |
+| CVX | CDC | "IIS: Current HL7 Standard Code Set" — https://www2a.cdc.gov/vaccines/IIS/IISStandards/vaccines.asp?rpt=cvx 、"Use of Agency Materials" — https://www.cdc.gov/other/agencymaterials.html (2026-12-16 に確認) | CVX のページに利用条件の文言はない。機関のページは、資料は "is not subject to copyright, is in the public domain, and may be freely used or reproduced" とし、要件を 4 つ挙げる (機関の明示 ("Source: CDC")、CDC・ATSDR・HHS・米国政府が利用者を推奨するものではない旨の免責、実質的な内容を変えないこと、機関のウェブサイトで無料で入手できる旨の記載)。ファイル `cvx.txt` は無変更で同梱 (SHA-256 `efd2a6770f0f648ce76e10ac2889602b2ea8fa8ca4b63deb33ca883e7d0d7413`、2026-12-16 に https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt から取得)。[`NOTICE`](NOTICE) に出典表示、免責、その記載がある。 |
 | YJ コードと名称 (医薬品HOTコードマスター)、標準病名マスター | MEDIS-DC (一般財団法人医療情報システム開発センター) | 「医薬品HOTコードマスター」 — https://www2.medis.or.jp/hcode/ 、「MEDIS 標準マスター総合サイト」 — https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html 、「ICD10対応標準病名マスター　トップページ」 — https://www2.medis.or.jp/stdcd/byomei/ | HOT のページには条件の記載がない。標準マスターのページは【標準マスターの使用について】の下に「どなたでも自由にダウンロードして使用できます。」「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」「使用許諾を必要とするマスター種は次の通りです。」(続く一覧は「医薬品HOTコードマスター、病名マスター」で始まる)、「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」と記載。ライセンス名の記載はない。 |
 | 医科診療行為マスター | 社会保険診療報酬支払基金 (現 医療情報基盤・診療報酬審査支払機構) | https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html は「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」 — https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html にリダイレクトされる | ページにマスターファイルの条件の記載はない。サイト全体の利用条件ページ (`/riyo.html`) は読んでいない。**ライセンス未確認。** |
 | JLAC10 | 日本臨床検査医学会 (JSLM) | 「検査項目コード委員会」 — https://www.jslm.org/committees/code/ | 「JLAC10コードについては、従来どおりJLAC10コード表およびJLAC10適用細則に基づき、各利用主体における運用に応じてご利用ください。」ライセンス名の記載はない。**ライセンス未確認。** |
 | JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology (JFAGY を含む) | 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG | "HL7 FHIR Jp Core Implementation Guide(Jp Core実装ガイド)" — https://jpfhir.jp/fhir/core/ | "IG © 2022+ FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI)." そのページにライセンス名の記載はない。**ライセンス未確認。** 2026-12-12 に読んだパッケージの事実は [4.1 節](#41-2026-12-12-に読んだ-jami-の-fhir-パッケージ) に記す。 |
-| HL7 Terminology (THO)、US Core | HL7 International | https://terminology.hl7.org/7.1.0/en/license.html 、https://hl7.org/fhir/R4/license.html 、https://hl7.org/fhir/us/core/STU9/ (2026-12-15 に確認) | "This content is made widely and freely available for unrestricted use, and at no cost"。FHIR 仕様は Creative Commons "No Rights Reserved"。第三者の知的財産は対象外。 |
+| US Core Implementation Guide 9.0.0 | HL7 International | パッケージの `package.json` ("license" : "CC0-1.0")、https://hl7.org/fhir/us/core/STU9/ (フッター: "IG © 2026+ HL7 International / Cross-Group Projects" と、FHIR のライセンスページへ向かう CC0 バッジ)、https://hl7.org/fhir/R4/license.html ("This document is licensed under Creative Commons "No Rights Reserved" ( CC0 ).")、2026-12-16 に確認 | CC0 1.0。パッケージ `hl7.fhir.us.core-9.0.0.tgz` は無変更で同梱 (SHA-256 `d7b54d2ec2a48cea94ffea5d939ad67a681f80b94d69594a08cebac36da9e059`、https://packages.fhir.org/hl7.fhir.us.core/9.0.0 から 2026-12-16 に取得)。ライセンスページは、派生物を HL7 やその会員が推奨しているかのように主張しないこと、HL7 と FHIR の商標を守ることを求める。[`NOTICE`](NOTICE) に表示がある。 |
+| HL7 Terminology (THO) | HL7 International | https://terminology.hl7.org/7.1.0/en/license.html 、https://hl7.org/fhir/R4/license.html 、https://hl7.org/fhir/us/core/STU9/ (2026-12-15 に確認) | "This content is made widely and freely available for unrestricted use, and at no cost"。FHIR 仕様は Creative Commons "No Rights Reserved"。第三者の知的財産は対象外。 |
 | UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license (2026-12-15 に確認) | "UCUM Copyright Notice and License" "Version 1.2, December 2026"。成果物の全体を複製・配布する場合は、通知とライセンス本文または URL を付ける。通知と URL は [`NOTICE`](NOTICE) にある。 |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | 規格は "copyright owned by the National Electrical Manufacturers Association" と記載。ライセンス名の記載はない。**ライセンス未確認。** |
 | JIS X 0401 | JISC | 読んでいない (JISC のページは 404 と 502) | **ライセンス未確認。** |

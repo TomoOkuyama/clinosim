@@ -140,9 +140,8 @@ coverage_type_labels:
 # FHIR Coverage emission config (consumed by
 # clinosim/modules/output/fhir_r4/demographics/patient.py).
 fhir_coverage:
-  # US-Core Coverage profile URL (StructureDefinition).
-  # https://www.hl7.org/fhir/us/core/StructureDefinition-us-core-coverage.html
-  profile: "http://hl7.org/fhir/us/core/StructureDefinition/us-core-coverage"
+  # The US Core Coverage profile is declared from the registry codes/data/fhir-profiles-us-core.yaml (its address is
+  # read from the US Core package), not written here.
   # Identifier systems for the composite subscriber ID + insurer.
   # No US-wide "national insurer number system" exists; these URIs are
   # scoped to the clinosim synthetic cohort. HTTPS URLs under the
