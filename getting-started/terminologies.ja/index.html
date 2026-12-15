@@ -3163,7 +3163,7 @@
 <h2 id="fhir-validator-で出力を検証する">FHIR validator で出力を検証する<a class="headerlink" href="#fhir-validator-で出力を検証する" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology fetch --country CC --with-validation</code> は、validator プログラムと、それが必要とするガイドもダウンロードします。<code>clinosim terminology validator --country CC --jar</code> は validator プログラムのパスを表示し、<code>--home DIR</code> は validator が探す場所へガイドを導入します (<code>-Duser.home=DIR</code> を付けて実行します)。リポジトリのスクリプト <code>scripts/validate_jp.sh</code> と <code>scripts/validate_us.sh</code> がこれを行います。validator には Java が必要です。</p>
 <h2 id="リリース済みデータセットのビルドに使った版">リリース済みデータセットのビルドに使った版<a class="headerlink" href="#リリース済みデータセットのビルドに使った版" title="Permanent link">&para;</a></h2>
-<p>データセットプリセット (<code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、<code>jp-1000</code>) は、リリースのワークフローが、そのリリースの manifest が名指しする版でビルドします。執筆時点の版は<a href="../../reference/datasheet.ja/#用語体系の版">データシート</a>に一覧があり、導入したバージョンについては <code>clinosim terminology status</code> が表示します。JP の検査コーディングの中身は <a href="../../jp-clins.ja/">JP-CLINS</a> を参照してください。</p>
+<p>データセットプリセット (<code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、<code>jp-1000</code>) は、導入したバージョンの manifest が名指しする版でビルドされます。執筆時点の版は<a href="../../reference/datasheet.ja/#用語体系の版">データシート</a>に一覧があり、導入したバージョンについては <code>clinosim terminology status</code> が表示します。JP の検査コーディングの中身は <a href="../../jp-clins.ja/">JP-CLINS</a> を参照してください。</p>
 
 
 

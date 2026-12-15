@@ -3539,16 +3539,14 @@ attachment はセマンティクス上無意味)。</p>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>clinosim<span class="w"> </span>export-fhir<span class="w"> </span>--cif-dir<span class="w"> </span>./cif<span class="w"> </span>--narrative-version<span class="w"> </span>ollama_en_v1<span class="w"> </span>-o<span class="w"> </span>./fhir_ollama
 </span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>clinosim<span class="w"> </span>export-fhir<span class="w"> </span>--cif-dir<span class="w"> </span>./cif<span class="w"> </span>--narrative-version<span class="w"> </span>bedrock_en_v1<span class="w"> </span>-o<span class="w"> </span>./fhir_bedrock
 </span></code></pre></div>
-<p>version-id 文字列は呼び出し側が任意に選択できます。公開されている
-GitHub Release tarball (<code>clinosim-vX.Y.Z-*-*-narrative.tar.gz</code> asset)
-では以下の convention を採用:</p>
+<p>version-id 文字列は呼び出し側が任意に選択できます。共有する narrative bundle では、
+次の convention を推奨:</p>
 <ul>
-<li><strong>template tarball</strong>: <code>cif/narratives/template/</code>、<code>current_version.txt = "template"</code>。</li>
-<li><strong>llm-polished tarball</strong>: <code>cif/narratives/{template,llm-polished}/</code>
+<li><strong>template bundle</strong>: <code>cif/narratives/template/</code>、<code>current_version.txt = "template"</code>。</li>
+<li><strong>llm-polished bundle</strong>: <code>cif/narratives/{template,llm-polished}/</code>
   (両者存在)、<code>current_version.txt = "llm-polished"</code>。</li>
 </ul>
-<p>ローカル実行では任意のラベル使用可、release asset 側の convention
-のみ固定。</p>
+<p>ローカル実行では任意のラベルを使える。</p>
 <hr />
 <h2 id="prompts">Prompts<a class="headerlink" href="#prompts" title="Permanent link">&para;</a></h2>
 <p>プロンプトテンプレートは

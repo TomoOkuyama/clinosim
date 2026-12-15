@@ -3008,7 +3008,7 @@
 <h2 id="5-パッケージがインストールでき動く">5. パッケージがインストールでき、動く<a class="headerlink" href="#5-パッケージがインストールでき動く" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> wheel をビルド (<code>python -m build</code>、<code>twine check dist/*</code>) し、空の仮想環境にインストールして US と JP で小さな <code>clinosim simulate</code> を実行する。データファイルの欠落や import エラーがない。</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>release.yml</code> がビルドするデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、workflow と同じ環境設定でローカルでもビルドできる (JP プリセットは <code>clinosim terminology fetch --country jp</code> で取得した JP-CLINS パッケージ付き)。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 4 つのデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、その国の <code>clinosim terminology fetch</code> のあとにローカルでビルドできる (JP プリセットは JP-CLINS パッケージ付き)。リリースにデータセットのファイルやコードカタログは添付しない。利用者が自分で生成するので、<code>release.yml</code> はそれらをビルドも添付もしてはならない。</li>
 </ul>
 <h2 id="6-issue-と-pr-が整理されている">6. Issue と PR が整理されている<a class="headerlink" href="#6-issue-と-pr-が整理されている" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
@@ -3022,7 +3022,7 @@
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>SECURITY.md</code> (英語版・日本語版) のサポート対象にリリース系列が載り、案内している非公開の脆弱性報告がリポジトリで有効になっている。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>CITATION.cff</code> が新しいバージョンとリリース日になっている。<code>.github/ISSUE_TEMPLATE/*.yml</code> のバージョンの記入例が新しいバージョンになっている。</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> データセットカード (<code>datasets/*/README.md</code>) とデータ利用者向けのページが <code>release.yml</code> のビルド結果と一致する: ファイル一覧、構成の数値、ナラティブの種類と言語、JP プリセットの JLAC10 コーディング、用語体系の注記。</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> データセットカード (<code>datasets/*/README.md</code>) とデータ利用者向けのページが <code>clinosim dataset build</code> の結果と一致する: ファイル一覧、構成の数値、ナラティブの種類と言語、JP プリセットの JLAC10 コーディング、用語体系の注記。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検証範囲と既知の限界の記述が、現在の既知の問題にリンクしている。較正についての主張は出典を示し、このリリースでも正しい。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> リリースノートに、データ利用者向けに、データの何が変わったか (CIF の変化) と、前のリリースのデータと比較できるかを書く。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>THIRD_PARTY_TERMINOLOGIES.md</code> と <code>NOTICE</code> に、このリリースで追加・更新した用語体系 (所有者、版、件数) がすべて載っている。</li>
@@ -3034,7 +3034,7 @@
 </ul>
 <h2 id="8-リリースを切る">8. リリースを切る<a class="headerlink" href="#8-リリースを切る" title="Permanent link">&para;</a></h2>
 <p>メンテナの承認後にのみ、<a href="../publishing-to-pypi.ja/">PyPI への公開</a> の「リリースを切る」に従う。<code>__version__</code> を更新し、<code>## [Unreleased]</code> の内容を新しいバージョン見出しの下に移し、commit し、タグを push して、<code>release.yml</code> が GitHub Release と PyPI へのアップロードを完了するまで見届ける。</p>
-<p>リリースノートには、既知の問題 (open の Low Issue と取りまとめ Issue) と、プリセットが依存していること (リリース workflow がビルドするときに使うコーディングの代替など) を載せる。</p>
+<p>リリースノートには、既知の問題 (open の Low Issue と取りまとめ Issue) と、プリセットが依存していること (利用者が取得すべき用語体系の版など) を載せる。</p>
 
 
 

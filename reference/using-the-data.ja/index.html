@@ -3040,7 +3040,7 @@
 <h2 id="決定性-同じデータとは何か">決定性: 「同じデータ」とは何か<a class="headerlink" href="#決定性-同じデータとは何か" title="Permanent link">&para;</a></h2>
 <p>clinosim が保証するのは、<strong>同じ clinosim バージョンと同じオプション (seed、人口、国、開始日・終了日、各種設定) なら、どのマシンでも同じデータが出る</strong>ことです。契約と確認方法は<a href="../../development/reproducibility.ja/">再現性</a>と<a href="../../design-guides/determinism-and-rng-spec.ja/">決定性と乱数の仕様</a>にあります。</p>
 <ul>
-<li>バージョンが違えば、同じオプションでもデータが変わりえます。MINOR リリースは CIF を変えることがあり、修正はどの患者のレコードも動かしえます。実験記録にはバージョンを固定してください。配布 tarball では <code>cif/metadata.json</code> の <code>clinosim_version</code> と、<code>fhir_r4/_generator_metadata.json</code> の <code>clinosim_version</code> と git コミットに記録されています。</li>
+<li>バージョンが違えば、同じオプションでもデータが変わりえます。MINOR リリースは CIF を変えることがあり、修正はどの患者のレコードも動かしえます。実験記録にはバージョンを固定してください。どのビルドでも <code>cif/metadata.json</code> の <code>clinosim_version</code> と、<code>fhir_r4/_generator_metadata.json</code> の <code>clinosim_version</code> と git コミットに記録されています。</li>
 <li>人口を変えると患者が変わります。<code>--population 100</code> の患者は <code>--population 101</code> の患者とは別人です。大きい実行が小さい実行を含むとは限りません。</li>
 <li>期間は明示してください。<code>clinosim simulate</code> は <code>--end</code> の既定が<strong>昨日</strong>、<code>--start</code> の既定がその 1 年前なので、<code>--start</code> と <code>--end</code> を省くと明日には違うデータになります。プリセットは <code>datasets/&lt;name&gt;/spec.yaml</code> で両方の日付を固定しています。</li>
 <li>実行ごとに変わるのは時刻まわりのメタデータです: <code>fhir_r4/manifest.json</code>、<code>fhir_r4/_generator_metadata.json</code>、<code>cif/metadata.json</code>、narrative の <code>manifest.json</code>。</li>
@@ -3179,7 +3179,7 @@
 </ul>
 <p>そのバージョンをエクスポートしても、FHIR の <code>_generator_metadata.json</code> は <code>"llm_mode": "none"</code> のままで、<code>DocumentReference</code> に生成器の印はありません (<code>us-100</code> のビルドに <code>mock</code> プロバイダを使って確認)。FHIR ファイルと一緒に CIF の <code>narratives/</code> ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。<a href="../llm-integration.ja/">LLM 統合</a>と<a href="../../clinical_documents.ja/#provenance">臨床文書</a>も参照してください。</p>
 <h2 id="cif-スキーマバージョンとリリース間の互換性">CIF スキーマバージョンとリリース間の互換性<a class="headerlink" href="#cif-スキーマバージョンとリリース間の互換性" title="Permanent link">&para;</a></h2>
-<p><code>cif/metadata.json</code> の <code>cif_schema_version</code> (整数。現行ツリーでは <code>1</code>) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。v0.7.5 の配布 tarball にこのキーはありません。キーが無いときは「不明」として読んでください。レコードのフィールドは<a href="../output-formats.ja/#cif-レコードのフィールド">出力形式</a>に一覧があります。</p>
+<p><code>cif/metadata.json</code> の <code>cif_schema_version</code> (整数。現行ツリーでは <code>1</code>) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。v0.7.5 のビルドにこのキーはありません。キーが無いときは「不明」として読んでください。レコードのフィールドは<a href="../output-formats.ja/#cif-レコードのフィールド">出力形式</a>に一覧があります。</p>
 <p>リリース番号がデータに意味することは、<a href="../../getting-started/versioning.ja/#リリース番号がデータに意味すること">バージョニングとリリース</a>にあります。</p>
 <h2 id="関連ページ">関連ページ<a class="headerlink" href="#関連ページ" title="Permanent link">&para;</a></h2>
 <ul>

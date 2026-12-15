@@ -3033,7 +3033,7 @@ in <a href="../../development/changelog/"><code>CHANGELOG.md</code></a> ("Versio
 <tr>
 <td><strong>PATCH</strong> (for example 0.7.4 to 0.7.5)</td>
 <td>FHIR content: emit fixes, display and locale corrections, data-quality corrections that touch neither the CIF structure nor the narrative structural fields. The CIF record shape and the CIF-narrative consistency are kept. The same options can still give different records, because a fix may move any patient.</td>
-<td>Rebuild or re-download the datasets you depend on; re-run checks on the codes and fields you use.</td>
+<td>Rebuild the datasets you depend on; re-run checks on the codes and fields you use.</td>
 </tr>
 <tr>
 <td><strong>MINOR</strong> (for example 0.7 to 0.8)</td>
@@ -3047,7 +3047,7 @@ in <a href="../../development/changelog/"><code>CHANGELOG.md</code></a> ("Versio
 </tr>
 </tbody>
 </table>
-<p>In every case, "same data" means the same version and the same options (<a href="../../reference/using-the-data/#determinism-what-the-same-data-means">Using the data</a>); pin the exact version (including PATCH) and the narrative version in your experiment record. Release assets, the code catalogues and the dataset tarballs are named after the tag.</p>
+<p>In every case, "same data" means the same version and the same options (<a href="../../reference/using-the-data/#determinism-what-the-same-data-means">Using the data</a>); pin the exact version (including PATCH) and the narrative version in your experiment record. Release files (the sdist and the wheel) are named after the tag.</p>
 <h2 id="cutting-a-release">Cutting a release<a class="headerlink" href="#cutting-a-release" title="Permanent link">&para;</a></h2>
 <p>Version lives in exactly one place: <code>clinosim/__init__.py::__version__</code>.
 <code>pyproject.toml</code> reads it dynamically (<code>[tool.hatch.version]</code>), so PyPI
@@ -3066,9 +3066,8 @@ never drift.</p>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># 3. The release workflow fires automatically:</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1">#    - builds sdist + wheel</span>
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1">#    - twine-checks metadata</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1">#    - builds the 4 dataset presets (us-100, us-1000, jp-100, jp-1000)</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1">#    - creates a GitHub Release with wheel + sdist + dataset tarballs</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1">#    - publishes wheel + sdist to PyPI (Trusted Publishing / OIDC)</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1">#    - creates a GitHub Release with wheel + sdist (no dataset files)</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1">#    - publishes wheel + sdist to PyPI (Trusted Publishing / OIDC)</span>
 </span></code></pre></div>
 <p>Release notes are extracted automatically from <code>CHANGELOG.md</code>.</p>
 <h2 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h2>

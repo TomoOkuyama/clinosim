@@ -3302,7 +3302,7 @@ narrative version が与える) から emit。</p>
 </tbody>
 </table>
 <h2 id="clinosim-catalog-codes--リリースが出力しうる全コード"><code>clinosim catalog-codes</code> — リリースが出力しうる全コード<a class="headerlink" href="#clinosim-catalog-codes--リリースが出力しうる全コード" title="Permanent link">&para;</a></h2>
-<p>このバージョンが国ごとに出力しうる全コードのカタログを、データセットの <code>catalog/codes-used.ndjson</code> (<a href="../output-formats.ja/">出力形式</a>) と同じ形式 (<code>count</code> と <code>patients</code> を除く) で書く。参照データは simulator と FHIR builder が使う関数 (薬剤カタログと投与経路クラス、検査・微生物のコード表、コード体系レジストリ) を通して解決するため、一覧は上界であり、ある seed が引くコードではなく参照データが許すコードを示す。薬剤名は全ての指示経路と組で載る。JP カタログはエクスポートと同様に JP-CLINS パッケージに従う (パッケージ無しで <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> なら旧 JLAC10 コード)。各リリースは US と JP のファイルを添付する。</p>
+<p>このバージョンが国ごとに出力しうる全コードのカタログを、データセットの <code>catalog/codes-used.ndjson</code> (<a href="../output-formats.ja/">出力形式</a>) と同じ形式 (<code>count</code> と <code>patients</code> を除く) で書く。参照データは simulator と FHIR builder が使う関数 (薬剤カタログと投与経路クラス、検査・微生物のコード表、コード体系レジストリ) を通して解決するため、一覧は上界であり、ある seed が引くコードではなく参照データが許すコードを示す。薬剤名は全ての指示経路と組で載る。JP カタログはエクスポートと同様に JP-CLINS パッケージに従う (パッケージ無しで <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> なら旧 JLAC10 コード)。リリースにファイルは添付されない。<code>clinosim terminology fetch</code> のあとでコマンドを実行する。</p>
 <table>
 <thead>
 <tr>

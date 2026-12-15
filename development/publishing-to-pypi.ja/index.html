@@ -2959,17 +2959,11 @@ Release を作成し、同じジョブ内で wheel + sdist を PyPI にアップ
 <li><code>release.yml</code> がタグ push で発火し以下を実行:</li>
 <li><code>tag == clinosim.__version__</code> を検証 (不一致は拒否)</li>
 <li>sdist + wheel をビルドし <code>twine check</code></li>
-<li><code>clinosim terminology fetch --country jp</code> で JP-CLINS パッケージを取得
-     (URL・バージョン・SHA256 の pin は <code>clinosim/codes/sources.yaml</code>、
-     リポジトリにも PyPI パッケージにも同梱しない) し、それを使ってデータ
-     セットプリセット (us-100 / us-1000 / jp-100 / jp-1000) をビルド。各 JP
-     プリセットに <code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code>
-     を実行し、検体検査軸が通らなければリリースを失敗させる。JP プリセットは
-     JLAC10 17 桁コードで、リリース資産に旧フォールバックは使わない</li>
-<li>sdist / wheel / データセット tarball を添付し、CHANGELOG エントリ
-     を notes として GitHub Release を公開</li>
-<li>sdist + wheel を PyPI に公開 (データセット tarball は GitHub
-     Release のみ)</li>
+<li>sdist / wheel を添付し、CHANGELOG エントリを notes として GitHub Release
+     を公開する。データセットプリセットとコードカタログは添付しない。他の組織が
+     権利を持つ内容を含み、それは同梱ではなく取得するものなので、利用者が
+     <code>clinosim terminology fetch</code> を実行して自分でデータを生成する</li>
+<li>sdist + wheel を PyPI に公開</li>
 <li><code>dist/*</code> を workflow artifact としてアップロード (90 日保持)</li>
 </ol>
 <h2 id="roll-forward-only">Roll-forward-only<a class="headerlink" href="#roll-forward-only" title="Permanent link">&para;</a></h2>
