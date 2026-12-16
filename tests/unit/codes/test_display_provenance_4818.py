@@ -115,9 +115,7 @@ def test_authority_and_clinosim_claims_carry_no_snapshot_fields() -> None:
 def test_origin_of_answers_for_a_default_and_an_exception() -> None:
     assert origin_of("loinc.yaml", "10154-3", "en") == {"origin": "snapshot", "source": "loinc", "detail": None}
     exception = origin_of("icd-10-cm.yaml", "F00", "en")
-    assert (
-        exception is not None and exception["origin"] == "clinosim" and "not in ICD-10-CM" in str(exception["detail"])
-    )
+    assert exception is not None and exception["origin"] == "clinosim" and "no longer lists" in str(exception["detail"])
     assert origin_of("no-such-file.yaml", "x", "en") is None
 
 

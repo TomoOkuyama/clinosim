@@ -98,7 +98,7 @@
 - `scheme`: `semver` (数値の `major.minor.patch`、リリースはプレリリースより新しい)、`date` (ISO の `2026-10-28`。一覧の書式が違うときは `date_format` に `strptime` 書式、例 `%d-%b-%Y`)、`year` (先頭の 4 桁: `FY2027` と `2027` は同じ)。
 - 出力: `source / current / latest / status` の表、または `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`)。`status` は `up-to-date`、`newer available`、`reason` 付きの `unknown`。通信失敗・JSON でない応答・版が書かれていない一覧・方式に合わない版は、その出典だけ `unknown` にし、他の出典は引き続き確認する。出典ごとに 1 リクエスト、再試行なし、既定タイムアウト 10 秒、`User-Agent: clinosim/<version>`。
 - 終了コードは結果によらず 0。`--fail-on-newer` を付けると、`newer available` が 1 件でもあれば 1 (定期 CI 用)。
-- `update_check` は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: `us-core` (上記レジストリの一覧)、`rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、`icd10cm-cms` (`https://www.cms.gov/medicare/coding-billing/icd-10-codes` の「`<年>` ICD-10-CM files」)。`none` と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に `package-list.json` も無い)。
+- `update_check` は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: `us-core` (上記レジストリの一覧)、`rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、`icd10cm` (CDC の FTP ディレクトリ `https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/` の年フォルダ。2026-12-16 に確認。`https://www.cms.gov/medicare/coding-billing/icd-10-codes` の「`<年>` ICD-10-CM files」も同じ年を並べる)。`none` と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に `package-list.json` も無い)。
 - `newer available` は判断のきっかけであり指示ではない。出典の更新は §5 に従い、同梱する出典では §2 のライセンスと同梱の規則にも従う。
 
 ## 4d. 同梱ソースの更新

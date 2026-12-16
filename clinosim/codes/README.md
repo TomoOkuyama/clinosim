@@ -163,9 +163,10 @@ clinosim/codes/
   snomed_concepts.py              named SNOMED CT concept constants
   snomed_gps.py                   SNOMED CT US displays: bundled Global Patient Set, user content first
   cvx.py                          CVX English names: the Short Description of the bundled CDC file
+  icd10cm.py                      ICD-10-CM English names: the long description in the bundled CDC release file
   us_core_package.py              US Core profile addresses and category displays, read from the bundled package
   upstream.py                     shared cached loader of upstream files as published (docs/design-guides/upstream-files-spec.md)
-  upstream/                       upstream files bundled unmodified (the SNOMED CT Global Patient Set zip, the CDC CVX file, the US Core package)
+  upstream/                       upstream files bundled unmodified (the SNOMED CT Global Patient Set zip, the CDC CVX file, the CDC ICD-10-CM release zip, the US Core package)
   ucum.py                         UCUM units for FHIR Quantities
   yj.py                           YJ / HOT JP drug code formats and the
                                   YJ codes verified against the MEDIS
@@ -218,7 +219,7 @@ Japanese counterpart: [`README.ja.md`](README.ja.md).
 
 | Key | Name | FHIR system URI | Source |
 |---|---|---|---|
-| `icd-10-cm` | ICD-10-CM | `http://hl7.org/fhir/sid/icd-10-cm` | CMS / NCHS |
+| `icd-10-cm` | ICD-10-CM | `http://hl7.org/fhir/sid/icd-10-cm` | CDC / NCHS |
 | `icd-10` | WHO ICD-10 | `http://hl7.org/fhir/sid/icd-10` | WHO ICD-10 |
 | `icd-10-mhlw` | JP MHLW ICD-10 (2013 registry) | `http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full` | MHLW / JP-Core — code data aliased to `icd-10` |
 | `loinc` | LOINC | `http://loinc.org` | Regenstrief LOINC |
@@ -408,8 +409,8 @@ tests diff against.
 
 ## Update policy
 
-- **ICD-10-CM**: CMS ships a new edition every October 1 → clinosim
-  tracks.
+- **ICD-10-CM**: CDC / NCHS ships a new edition every October 1 → clinosim
+  tracks (replace the bundled release zip; spec `upstream-files-spec.md` section 5).
 - **LOINC**: released every six months (June / December) → we absorb
   major changes.
 - **SNOMED CT**: international release monthly → we track a stable

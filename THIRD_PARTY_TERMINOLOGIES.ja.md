@@ -19,7 +19,6 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | ファイルに記録された出典 | 記録された版・バージョン | 取得 (日付、取得元) | 複製している内容 | 件数 |
 |---|---|---|---|---|---|
-| `icd10cm_2027_cms.json` | CMS ICD-10-CM code descriptions in tabular order | FY2027 (`icd10cm_order_2027.txt`) | 2026-11-10、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip`。後の追加も同じファイルから | コード、CMS の long description、billable フラグ | 617 |
 | `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (409)、kind / parent / inclusion などの property (421)、designation (4) | 492 |
 | `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-12-12 まで同じファイルから追加 | コード、日本語の正式名称 | 492 (metadata によれば元の表は 15,296 コード) |
 | `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC | LOINC 2.83 | 2026-11-10、`https://tx.fhir.org/r4/CodeSystem/$lookup` | コード、LONG_COMMON_NAME、SHORTNAME (300)、その他の英語 designation、status | 427 |
@@ -35,7 +34,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | 記録された体系と所有者 | 記録された版 | 複製している内容 |
 | --- | --- | --- | --- |
-| `icd-10-cm.yaml` | ICD-10-CM、CMS / NCHS | `FY2027` | `en` = CMS の long description。CM のみのコードの `ja` は clinosim の翻訳 (ファイルヘッダー) |
+| `icd-10-cm.yaml` | ICD-10-CM、CDC / NCHS | `FY2027` | CDC の文章は持たない (FY2027 ファイルに載らなくなった 7 コードの `en` を除く。ファイルヘッダー参照)。clinosim が使うコードと、CM のみのコードの clinosim 自身の日本語表記。ほかのコードの英語名は CDC の公開ファイル `icd10cm-code-descriptions-2027.zip` (無改変で同梱、`clinosim/codes/upstream/`) から読む |
 | `icd-10.yaml` | WHO ICD-10。`ja` は厚労省の基本分類表 | `WHO 2019` | `en` = WHO の display、`ja` = 厚労省の正式名称 (そのまま) |
 | `loinc.yaml` | LOINC、Regenstrief Institute | `2.83` | `en` = LOINC の表示名 (注記がなければ LONG_COMMON_NAME。スナップショットとの一致をテストで確認)。英語のみで、Issue #4932 以降は `ja` を持たない |
 | `snomed-ct.yaml` | SNOMED CT、SNOMED International | なし (識別子のみ) | 文言なし: clinosim が使う概念識別子の一覧のみ。US の表示文は、同梱の Global Patient Set (`clinosim/codes/upstream/`、無変更) か、利用者が導入する内容から読む |
@@ -74,7 +73,6 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 492 |
 | `icd10-who` | 同梱スナップショットと一致 | 492 | 0 |
-| `icd10cm-cms` | 同梱スナップショットと一致 | 617 | 0 |
 | `ihe-formatcode` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `loinc` | 同梱スナップショットと一致 | 427 | 0 |
 | `medis-hot` | 同梱スナップショットと一致 | 0 | 383 |
@@ -97,7 +95,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | 用語体系 | 所有者 | 読んだページ (タイトル — URL) | 公表されているライセンス |
 |---|---|---|---|
-| ICD-10-CM | CMS / NCHS | "ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes 、https://www.cdc.gov/nchs/icd/icd-10-cm/index.html (2026-12-15 に確認) | どちらのページにも、ファイルの著作権・ライセンス・利用条件の記載はない。読んだのは CDC の機関資料に関する記載 (CVX の行) のみ。**ライセンス未確認。** |
+| ICD-10-CM | CDC / NCHS | "Use of Agency Materials" — https://www.cdc.gov/other/agencymaterials.html 、"ICD-10-CM Preface" — https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2023/Preface.pdf 、"ICD-10 \| CMS" — https://www.cms.gov/medicare/coding-billing/icd-10-codes 、CDC の FTP ディレクトリ https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/ (2026-12-16 に確認) | 機関資料のページは、資料が「著作権の対象ではなく、パブリックドメインであり、自由に使用・複製できる」と述べ、4 つの要件 (機関の表示、推奨を意味しないという免責、実質的内容を変更しないこと、その資料が機関のサイトで無料で入手できると明記すること) を挙げる。契約業者が作成した資料や第三者のライセンスを受けた資料は例外で、「他国の著作権法ではなお保護されうる」とも書かれている。序文は ICD-10-CM を「米国政府が公表する」もので、WHO の ICD-10 の「米国の臨床修正」だとし、CDC が承認した拡張だけが公式だと述べる。CMS のページには著作権・ライセンス・利用条件の記載がない。公開 zip `icd10cm-code-descriptions-2027.zip` を無改変で同梱 (SHA-256 `93e3ad6004badf470c55bfe679b748ae88fd9b2b421851e409eec382c7713b9a`、2026-12-16 に https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/ から取得)。出典行・免責・明記は [`NOTICE`](NOTICE) にある。米国政府の刊行物として、CDC の機関資料の条件の下で同梱する。ICD-10-CM は WHO の ICD-10 の米国の臨床修正であり、ICD-10-CM の本文に対する WHO の権利について公式の記述は見つからなかった (2026-12-16 に確認、読んだページは上記)。CDC NCHS のページ (`/nchs/icd/icd-10-cm/index.html`、`.../files.html`) は自動アクセスに "Access Denied" を返し、読めていない。**未解決事項: ICD-10-CM の本文に WHO が権利を持つかどうか。** |
 | ICD-10 (WHO) | World Health Organization | "International Statistical Classification of Diseases and Related Health Problems (ICD)" — https://www.who.int/standards/classifications/classification-of-diseases 、"Copyright, Licensing and Permissions" — https://www.who.int/about/policies/publishing/copyright 、"User Guide" — https://icd.who.int/browse10/Help/en | ICD のページがライセンスを示すのは ICD-11 のみ ("ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license.")。著作権ページには "Licensing of WHO Classifications" の節があり、ICD-11 について述べている。ICD-10 のライセンスの記載は見つからなかった。**ライセンス未確認。** |
 | ICD-10 の日本語名称、薬価基準収載品目リスト | 厚生労働省 | 「利用規約・リンク・著作権等｜厚生労働省」 — https://www.mhlw.go.jp/chosakuken/index.html | 「公共データ利用規約（第1.0版）」（PDL1.0）。「権利表記の記載がない限り」適用される。2 つの Excel ファイルに独自の権利表記があるかは確認していない。 |
 | LOINC | Regenstrief Institute | https://loinc.org/license/ と https://loinc.org/kb/license/ | 「LOINC Copyright Notice and License」(2026-12-15 に確認)。あらゆる目的での利用・複製・配布が無償で認められる。条件は、定型の告知、コードごとに LOINC の表示名を添えること、第三者の内容を持つコードの EXTERNAL_COPYRIGHT_NOTICE、翻訳前の Regenstrief への通知。告知と第三者の告知 22 件は [`NOTICE`](NOTICE) にある。 |

@@ -145,7 +145,7 @@ def test_manifest_declarations_are_valid_and_scoped() -> None:
     checks = {s.id: s.update_check for s in load_sources().sources if s.update_check}
     assert checks["us-core"] and checks["us-core"].kind == "fhir-package-registry"
     assert checks["rxnorm"] and checks["rxnorm"].scheme == "date"
-    assert checks["icd10cm-cms"] and checks["icd10cm-cms"].scheme == "year"
+    assert checks["icd10cm"] and checks["icd10cm"].scheme == "year"
     for bad in (
         {"kind": "fhir-package-registry"},
         {"kind": "url-regex", "url": "https://x"},

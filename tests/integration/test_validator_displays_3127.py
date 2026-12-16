@@ -21,7 +21,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 _AUTH = _ROOT / "clinosim" / "codes" / "authoritative"
 _EXTRACTS = {
     "http://loinc.org": ("loinc", "loinc_2_83_tx.json"),
-    "http://hl7.org/fhir/sid/icd-10-cm": ("icd-10-cm", "icd10cm_2027_cms.json"),
+    "http://hl7.org/fhir/sid/icd-10-cm": ("icd-10-cm", None),  # the CDC FY2027 file bundled unmodified
     "http://snomed.info/sct": ("snomed-ct", None),  # the bundled Global Patient Set, or the user's installed content
     "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code": ("yj", "yj_medis_hot_20261031.json"),
 }
@@ -31,6 +31,17 @@ def _allowed() -> dict[str, dict[str, set[str]]]:
     out: dict[str, dict[str, set[str]]] = {}
     for system, (_key, name) in _EXTRACTS.items():
         names: dict[str, set[str]] = {}
+        if name is None and system == "http://hl7.org/fhir/sid/icd-10-cm":
+            from clinosim.codes import upstream
+
+            out[system] = {
+                (code if len(code) <= 3 else f"{code[:3]}.{code[3:]}"): {
+                    row["LongDescription"],
+                    row["ShortDescription"],
+                }
+                for code, row in upstream.table("icd10cm").items()
+            }
+            continue
         if name is None:  # SNOMED CT: the Global Patient Set's US preferred terms, or what the user installed
             from clinosim.codes import snomed_gps
 

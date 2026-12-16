@@ -67,13 +67,6 @@ _SYSTEMS_UNDER_CROSS_CHECK: tuple[dict, ...] = (
         "compare_lang": "ja",
     },
     {
-        "system_key": "icd-10-cm",
-        # Issue #3127: CMS ICD-10-CM FY2027 code descriptions (long titles,
-        # tabular order file) — the US encounter-diagnosis displays.
-        "snapshot_file": "icd10cm_2027_cms.json",
-        "compare_lang": "en",
-    },
-    {
         "system_key": "icd-10",
         "snapshot_file": "icd10_who_tx.json",
         # WHO ICD-10 CodeSystem carries only English preferred terms; the

@@ -423,7 +423,8 @@ The hemorrhagic-stroke and DKA consistency checks of the validator (`clinosim/mo
 fabricate** — then:
 
 - **US billable**: if `C` is a valid billable ICD-10-CM leaf, add it to `codes/data/icd-10-cm.yaml`
-  (`en` + `ja`). If `C` is a non-billable category/header or WHO-only (e.g. `I21.2`, `I50.0`,
+  (the code, and a `ja` only for a code that exists only in ICD-10-CM; never an `en`: the English name is read from the
+  CDC file bundled under `codes/upstream/`, and a test checks the code exists in it). If `C` is a non-billable category/header or WHO-only (e.g. `I21.2`, `I50.0`,
   `N30.9`), add a `locale/us/code_mapping_diagnosis.yaml` entry `C → <billable leaf>` and register the
   leaf in `icd-10-cm.yaml`.
 - **JP (WHO)**: `locale/jp/code_mapping_diagnosis.yaml`'s mapping of `C` (else `C`) must be a **true WHO ICD-10 code

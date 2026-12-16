@@ -78,20 +78,34 @@ entries:
 
   - id: icd10cm
     heading: ICD-10-CM
-    source_ids: [icd10cm-cms]
+    source_ids: [icd10cm]
     countries: [us]
     text: |
-      Owner: Centers for Medicare & Medicaid Services (CMS) / National Center for Health Statistics (NCHS)
-      Bundled: FY2027 code descriptions (icd10cm_order_2027.txt)
-        (clinosim/codes/authoritative/icd10cm_2027_cms.json; clinosim/codes/data/icd-10-cm.yaml).
-      Pages read on 2026-12-15:
+      Owner: Centers for Disease Control and Prevention (CDC), National Center for Health Statistics (NCHS)
+      Bundled: the ICD-10-CM FY2027 code descriptions as CDC published them, included unmodified
+        (icd10cm-code-descriptions-2027.zip, SHA-256 93e3ad6004badf470c55bfe679b748ae88fd9b2b421851e409eec382c7713b9a, retrieved on
+        2026-12-16 from https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/; clinosim/codes/upstream/). The
+        English name shown next to an ICD-10-CM code in US output is the long description of the file's order member.
+        clinosim/codes/data/icd-10-cm.yaml lists the codes clinosim uses with clinosim's own Japanese wording and holds no CDC
+        text, except an English name that clinosim wrote for each of seven codes the FY2027 file no longer lists.
+      Pages read on 2026-12-16:
+        https://www.cdc.gov/other/agencymaterials.html ("Use of Agency Materials"), which says the material "is not subject to copyright, is in the public domain, and may be freely used or reproduced" if these requirements are met:
+          "Attribution to the agency that developed the material must be provided"
+          "You must utilize a disclaimer which clearly indicates that your use of the material, including any links to the materials on the CDC, ATSDR or HHS websites, does not imply endorsement by CDC, ATSDR, HHS or the United States Government of you, your company, product, facility, service or enterprise."
+          "You may not change the substantive content of the materials"
+          "You must state that the material is otherwise available on the agency website for no charge."
+          It also says some resources "have been licensed by a third party" and that "the work may still be protected under the copyright laws of other countries when used in these jurisdictions."
+        https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2023/Preface.pdf (ICD-10-CM Preface)
+          "... (ICD-10-CM) is being published by the United States Government in recognition of its responsibility to promulgate this classification throughout the United States for morbidity coding."
+          "ICD-10-CM is the United States' clinical modification of the World Health Organization's ICD-10."
+          "ICD-10-CM extensions, interpretations, modifications, addenda, or errata other than those approved by the Centers for Disease Control and Prevention are not to be considered official and should not be utilized."
         "ICD-10 | CMS" https://www.cms.gov/medicare/coding-billing/icd-10-codes
           The page has no copyright, licence or terms statement for the files.
-        https://www.cdc.gov/nchs/icd/icd-10-cm/index.html
-          The page has no licence statement.
-      The only statement read that applies is the CDC general statement on agency materials, quoted under
-        "CDC / NCHS material" below.
-      Source: CMS / NCHS, ICD-10-CM. This material is otherwise available on the agency website for no charge.
+        https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/ (directory listing of the release folders)
+        https://www.cdc.gov/nchs/icd/icd-10-cm/index.html and .../files.html answered "Access Denied" to automated requests and were not read.
+        The file needs no login, registration or licence acceptance to download. It is included unmodified.
+      Bundled as a US Government publication under CDC's agency-materials conditions. ICD-10-CM is the US clinical modification of WHO's ICD-10; no official statement on WHO rights in ICD-10-CM text was found (checked 2026-12-16, pages listed).
+      Source: CDC, National Center for Health Statistics, ICD-10-CM, https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/. The ICD-10-CM file is included unmodified. This material is otherwise available on the agency website for no charge. Its use here does not imply endorsement by CDC, ATSDR, HHS or the United States Government of clinosim or of any company, product, facility, service or enterprise. ICD-10-CM is the US clinical modification of the WHO ICD-10.
 
   - id: loinc
     heading: LOINC
