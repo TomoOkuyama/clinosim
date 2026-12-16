@@ -448,15 +448,39 @@ Page read on 2026-12-15: https://github.com/hapifhir/org.hl7.fhir.core
   The sidebar and file list show "Apache-2.0 license"; the LICENSE file itself returned 404 and was not read.
 
 
+国民の祝日 (内閣府)
+-----------
+Owner: 内閣府 (Cabinet Office of Japan)
+Bundled: the Cabinet Office list of national holidays and substitute holidays as the Office published it, included unmodified
+  (syukujitsu.csv, 1955-2027, SHA-256 cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a, retrieved on 2026-12-16
+  from https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv; clinosim/codes/upstream/). The days on which a Japanese clinic is
+  closed for a national holiday in generated records are the dates of this file; clinosim/locale/jp/clinic_calendar.yaml holds no
+  holiday date.
+Pages read on 2026-12-16:
+  「内閣府ホームページ利用規約」 https://www.cao.go.jp/notice/rule.html (令和7年3月25日現在)
+    「当ウェブサイトで公開している情報（以下「コンテンツ」という。）の著作権は、特記されていない限り内閣府に帰属し、権利表記の記載がない限り公共データ利用規約（第1.0版）（デジタル庁）が適用されます。」
+    The contents the rule does not apply to are symbol marks, logos and character designs, and contents that state another rule with a reason (政府広報オンライン, 世論調査, 地方創生ウェブサイト and others); the holiday page is not among them.
+  「「国民の祝日」について」 https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
+    The page carries no rights notice of its own and names no third party.
+  「公共データ利用規約（第1.0版）」 https://www.digital.go.jp/resources/open_data/public_data_license_v1.0
+    「本コンテンツを利用する際は出典を記載してください。」
+    「本コンテンツを編集・加工等して利用する場合は、上記出典とは別に、編集・加工等を行ったこと及びその主体を記載してください。」
+    「利用者の責任で、当該第三者から利用の許諾を得てください。」
+  The file needs no login, registration or licence acceptance to download. It is included unmodified, so no statement of editing applies to it.
+出典：内閣府「国民の祝日について」(https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)、公共データ利用規約（第1.0版）(PDL1.0) (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)。syukujitsu.csv は加工せずそのまま同梱しています。
+
+
 厚生労働省・e-Stat の統計、薬価基準収載品目リスト、標準的な質問票、介護保険の区分、PMDA 添付文書 (政府標準利用規約)
 -----------------------------------------------------------------
-Owners: 厚生労働省 (MHLW); 総務省統計局 (via e-Stat); 独立行政法人医薬品医療機器総合機構 (PMDA)
+Owners: 厚生労働省 (MHLW); 総務省統計局 (via e-Stat); 総務省 (マイナンバーカードの保有状況); 独立行政法人医薬品医療機器総合機構 (PMDA)
 Bundled: values, names and short quoted passages, as follows (every value was processed by clinosim):
   - 患者調査、国民健康・栄養調査、人口動態統計 (MHLW): rates, prevalences and population shares
     (YAML files under clinosim/locale/jp/ and clinosim/locale/shared/ whose headers name these surveys)
   - 完全生命表 (MHLW): qx values, averaged by clinosim over 5-year bands
     (clinosim/locale/shared/actuarial_life_table.yaml)
   - 国勢調査 (総務省統計局, via e-Stat): population shares
+  - マイナンバーカードの保有状況 (総務省) and 社会保障審議会医療保険部会 資料 (MHLW): card holding rates and
+    the share of card holders using the card as a health-insurance card (clinosim/locale/jp/identity.yaml)
   - 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用): ingredient and product names for the
     YJ codes (clinosim/codes/authoritative/yj_mhlw_snapshot.json)
   - 標準的な質問票: question wording quoted in comments of clinosim/locale/jp/checkup_questionnaire.yaml
@@ -484,7 +508,8 @@ Pages read on 2026-12-15:
 Pages not read or not matching: the 完全生命表 page of MHLW (the page reached was the 令和2年簡易生命表); the page of
   the 令和8年6月12日 薬価基準 list (the page read, https://www.mhlw.go.jp/topics/2024/04/tp20240401-01.html,
   is an older edition and carries only "Copyright © Ministry of Health, Labour and Welfare, All Right reserved.");
-  the Excel and PDF files themselves for a rights notice of their own. The PDF of the 標準的な質問票
+  the PDF file for a rights notice of its own. The document properties of the 薬価基準 Excel file (tp20260612-01_05.xlsx, read
+  2026-12-16) carry no rights notice. The PDF of the 標準的な質問票
   (https://www.mhlw.go.jp/content/10900000/001153030.pdf) carries no rights notice in its text. The page for the
   care-level labels was not read.
 出典と加工の表示 (clinosim が上記の規約に従って記載するもの):

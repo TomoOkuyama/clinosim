@@ -380,6 +380,7 @@ _.nth_weekday  # ClinicCalendar federal_holidays
 _.closed_weekdays  # ClinicCalendar
 _.closed_periods  # ClinicCalendar
 _.holidays  # ClinicCalendar
+_.holidays_source  # ClinicCalendar (id of the upstream file that lists the public holidays)
 _.federal_holidays  # ClinicCalendar
 
 # ----- clinosim/modules/nursing/engine.py (Pydantic BaseModel, Issue #2565) -----
