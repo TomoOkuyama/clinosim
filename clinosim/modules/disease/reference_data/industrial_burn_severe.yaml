@@ -38,14 +38,14 @@ icd_codes:
   primary: "T21.0"   # trunk: a fallback only; every stay draws a site from the variants below
   sample_variants: true
   variants:
-    - {code: "T20.0", name: "Burn of unspecified degree of head, face and neck", probability: 33}
-    - {code: "T20.07", name: "Burn of unspecified degree of neck", probability: 15}
-    - {code: "T21.0", name: "Burn of unspecified degree of trunk", probability: 38}
-    - {code: "T22.0", name: "Burn of unspecified degree of shoulder and upper limb, except wrist and hand", probability: 45}
-    - {code: "T23.0", name: "Burn of unspecified degree of wrist and hand", probability: 42}
-    - {code: "T24.0", name: "Burn of unspecified degree of hip and lower limb, except ankle and foot", probability: 39}
-    - {code: "T25.0", name: "Burn of unspecified degree of ankle and foot", probability: 19}
-    - {code: "T21.05", name: "Burn of unspecified degree of buttock", probability: 12}
+    - {code: "T20.0", probability: 33}
+    - {code: "T20.07", probability: 15}
+    - {code: "T21.0", probability: 38}
+    - {code: "T22.0", probability: 45}
+    - {code: "T23.0", probability: 42}
+    - {code: "T24.0", probability: 39}
+    - {code: "T25.0", probability: 19}
+    - {code: "T21.05", probability: 12}
 
 # The extent of the burn (ICD-10 T31, percent of body surface) is the secondary
 # diagnosis. The weights are the earlier clinosim values (T31.2 0.45 : T31.3

@@ -59,7 +59,7 @@ icd_codes:  # ICD-10 diagnosis codes of the admission
   by_chronic_prefix:
     F31: "F31.9"
   variants:  # alternative codes with weights (probability = weight among the variants)
-    - {code: "F20.9", name: "Schizophrenia, unspecified", probability: 1.0}
+    - {code: "F20.9", probability: 1.0}
 
 severity:  # how severe the episode is on arrival
   distribution:  # share of admissions per severity (sums to 1)
@@ -157,7 +157,7 @@ diagnostic:  # how the diagnosis is reached in the record
   confirmation_threshold: 0.90  # probability at which the working diagnosis is confirmed
   diagnosis_progression:
     psychosis_inpatient:
-      - [0.0, "F20.9", "Schizophrenia, unspecified"]
+      - [0.0, "F20.9"]
 
 outcome_benchmarks:  # per country: share of admissions that die in hospital, and that return within 30 days (fractions)
   japan:

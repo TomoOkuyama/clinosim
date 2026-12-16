@@ -24,10 +24,10 @@ readmission_eligible: false  # Surgical — readmissions are complication-driven
 icd_codes:
   primary: "S52.50"
   variants:
-    - {code: "S52.50", name: "Fracture of lower end of radius, unspecified", probability: 0.50}
-    - {code: "S52.51", name: "Colles' fracture (displaced)", probability: 0.30}
-    - {code: "S52.52", name: "Smith's fracture", probability: 0.10}
-    - {code: "S52.59", name: "Other fracture of lower end of radius", probability: 0.10}
+    - {code: "S52.50", probability: 0.50}
+    - {code: "S52.51", probability: 0.30}
+    - {code: "S52.52", probability: 0.10}
+    - {code: "S52.59", probability: 0.10}
 
 severity:
   distribution:
@@ -241,9 +241,9 @@ diagnostic:
   confirmation_threshold: 0.95
   diagnosis_progression:
     wrist_fracture_surgical:
-      - [0.0, "S52.50", "Fracture of lower end of radius"]
-      - [0.5, "S52.50", "Displaced distal radius fracture"]
-      - [0.9, "S52.50", "Displaced distal radius fracture, ORIF completed"]
+      - [0.0, "S52.50"]
+      - [0.5, "S52.50"]
+      - [0.9, "S52.50"]
 
 outcome_benchmarks:
   japan:

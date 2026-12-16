@@ -35,14 +35,14 @@ medication_holds:
 icd_codes:
   primary: "A41.9"  # Sepsis, unspecified organism
   variants:
-    - {code: "R65.20", name: "Severe sepsis without septic shock", probability: 0.35}
-    - {code: "R65.21", name: "Severe sepsis with septic shock", probability: 0.20}
-    - {code: "A41.9", name: "Sepsis, unspecified organism", probability: 0.20}
-    - {code: "A41.01", name: "Sepsis due to Methicillin susceptible Staphylococcus aureus", probability: 0.08}
-    - {code: "A41.02", name: "Sepsis due to Methicillin resistant Staphylococcus aureus", probability: 0.05}
-    - {code: "A41.51", name: "Sepsis due to Escherichia coli", probability: 0.07}
-    - {code: "A40.0", name: "Sepsis due to streptococcus, group A", probability: 0.03}
-    - {code: "A41.52", name: "Sepsis due to Pseudomonas", probability: 0.02}
+    - {code: "R65.20", probability: 0.35}
+    - {code: "R65.21", probability: 0.20}
+    - {code: "A41.9", probability: 0.20}
+    - {code: "A41.01", probability: 0.08}
+    - {code: "A41.02", probability: 0.05}
+    - {code: "A41.51", probability: 0.07}
+    - {code: "A40.0", probability: 0.03}
+    - {code: "A41.52", probability: 0.02}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

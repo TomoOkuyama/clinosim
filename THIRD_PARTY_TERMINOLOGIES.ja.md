@@ -33,7 +33,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | 記録された体系と所有者 | 記録された版 | 複製している内容 |
 | --- | --- | --- | --- |
-| `icd-10-cm.yaml` | ICD-10-CM、CDC / NCHS | `FY2027` | CDC の文章は持たない (FY2027 ファイルに載らなくなった 7 コードの `en` を除く。ファイルヘッダー参照)。clinosim が使うコードと、CM のみのコードの clinosim 自身の日本語表記。ほかのコードの英語名は CDC の公開ファイル `icd10cm-code-descriptions-2027.zip` (無改変で同梱、`clinosim/codes/upstream/`) から読む |
+| `icd-10-cm.yaml` | ICD-10-CM、CDC / NCHS | `FY2027` | CDC の文章は持たない。clinosim が使うコードと、CM のみのコードの clinosim 自身の日本語表記。ほかのコードの英語名は CDC の公開ファイル `icd10cm-code-descriptions-2027.zip` (無改変で同梱、`clinosim/codes/upstream/`) から読む |
 | `icd-10.yaml` | WHO ICD-10。`ja` は厚労省の基本分類表 | `WHO 2019` | `en` = WHO の display、`ja` = 厚労省の正式名称 (そのまま) |
 | `loinc.yaml` | LOINC、Regenstrief Institute | `2.83` | LOINC の文言なし: clinosim が使うコードと、PartDisplayName を表示する部品コードを指す印 (`part_display_name_codes`) だけ。各コードの英語名は、無改変で同梱した LOINC 2.83 のリリースファイル `LoincTableCore.csv` (LONG_COMMON_NAME)、`AnswerList.csv` (DisplayText)、`Part.csv` (PartName) (`clinosim/codes/upstream/`) から読む。Issue #4932 以降は `ja` を持たない |
 | `snomed-ct.yaml` | SNOMED CT、SNOMED International | なし (識別子のみ) | 文言なし: clinosim が使う概念識別子の一覧のみ。US の表示文は、同梱の Global Patient Set (`clinosim/codes/upstream/`、無変更) か、利用者が導入する内容から読む |
@@ -68,7 +68,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 |---|---|---:|---:|
 | `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
-| `clinosim` | clinosim が作成 | 917 | 1,064 |
+| `clinosim` | clinosim が作成 | 910 | 1,064 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 492 |
 | `icd10-who` | 同梱スナップショットと一致 | 492 | 0 |

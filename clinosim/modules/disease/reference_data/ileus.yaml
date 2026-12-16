@@ -26,12 +26,12 @@ diagnostic:
 icd_codes:
   primary: "K56.6"  # Other and unspecified intestinal obstruction
   variants:
-    - {code: "K56.0", name: "Paralytic ileus", probability: 0.30}
-    - {code: "K56.5", name: "Intestinal adhesions with obstruction", probability: 0.35}
-    - {code: "K56.1", name: "Intussusception", probability: 0.05}
-    - {code: "K56.2", name: "Volvulus", probability: 0.08}
-    - {code: "K56.4", name: "Other impaction of intestine", probability: 0.07}
-    - {code: "K56.69", name: "Other intestinal obstruction", probability: 0.15}
+    - {code: "K56.0", probability: 0.30}
+    - {code: "K56.5", probability: 0.35}
+    - {code: "K56.1", probability: 0.05}
+    - {code: "K56.2", probability: 0.08}
+    - {code: "K56.4", probability: 0.07}
+    - {code: "K56.69", probability: 0.15}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

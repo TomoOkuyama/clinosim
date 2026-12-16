@@ -35,9 +35,9 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["I50.0"]
   variants:
-    - {code: "I50.0", name: "Congestive heart failure", probability: 0.40}
-    - {code: "I50.1", name: "Left ventricular failure", probability: 0.30}
-    - {code: "I50.9", name: "Heart failure, unspecified", probability: 0.30}
+    - {code: "I50.0", probability: 0.40}
+    - {code: "I50.1", probability: 0.30}
+    - {code: "I50.9", probability: 0.30}
 
 severity:
   distribution:
@@ -300,9 +300,9 @@ diagnostic:
   confirmation_threshold: 0.90
   diagnosis_progression:
     heart_failure_exacerbation:
-      - [0.0, "I50.9", "Heart failure, unspecified"]
-      - [0.7, "I50.0", "Congestive heart failure"]
-      - [0.9, "I50.0", "Congestive heart failure, acute exacerbation"]
+      - [0.0, "I50.9"]
+      - [0.7, "I50.0"]
+      - [0.9, "I50.0"]
 
 outcome_benchmarks:
   japan:

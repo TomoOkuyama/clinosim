@@ -167,6 +167,17 @@ K56.6: "K56.609"      # Unspecified intestinal obstruction, unspecified as to pa
 I26.0: "I26.09"       # Other pulmonary embolism with acute cor pulmonale
 M80.08: "M80.08XA"    # Age-related osteoporosis with current pathological fracture, vertebra(e), initial
 S67.2: "S67.20XA"     # Crushing injury of unspecified hand, initial encounter
+
+# --- Disease codes that the FY2027 order file does not list (Issue #4959) ---
+#     The disease files carry the WHO ICD-10 code, which JP uses as it is. ICD-10-CM has no such code,
+#     so the US output takes the code of the same meaning from the CDC FY2027 order file
+#     (clinosim/codes/upstream/icd10cm-code-descriptions-2027.zip); each comment quotes its entry.
+J46: "J45.902"       # J45.902 "Unspecified asthma with status asthmaticus" (ICD-10-CM has no J46)
+K35.9: "K35.80"      # K35.80 "Unspecified acute appendicitis" (K35.9 is not in ICD-10-CM)
+S06.50: "S06.5X0A"   # S06.5X0A "Traumatic subdural hemorrhage without loss of consciousness, initial encounter"
+S06.51: "S06.5X1A"   # S06.5X1A "Traumatic subdural hemorrhage with loss of consciousness of 30 minutes or less, initial encounter"
+S06.52: "S06.5X2A"   # S06.5X2A "Traumatic subdural hemorrhage with loss of consciousness of 31 minutes to 59 minutes, initial encounter"
+S67.8: "S67.40XA"    # S67.40XA "Crushing injury of unspecified wrist and hand, initial encounter" (the site is not modelled)
 T75.4: "T75.4XXA"     # Electrocution, initial encounter
 S32.0: "S32.009A"     # Fracture of unspecified lumbar vertebra, initial (closed)
 S22.0: "S22.009A"     # Fracture of unspecified thoracic vertebra, initial (closed)

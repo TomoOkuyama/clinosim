@@ -30,10 +30,10 @@ readmission_eligible: false  # Trauma — readmissions are complication-driven
 icd_codes:
   primary: "T07"
   variants:
-    - {code: "S06.9", name: "Intracranial injury, unspecified", probability: 0.40}
-    - {code: "T07", name: "Multiple injuries, unspecified", probability: 0.35}
-    - {code: "S27.0", name: "Traumatic pneumothorax", probability: 0.15}
-    - {code: "S36.1", name: "Injury of liver", probability: 0.10}
+    - {code: "S06.9", probability: 0.40}
+    - {code: "T07", probability: 0.35}
+    - {code: "S27.0", probability: 0.15}
+    - {code: "S36.1", probability: 0.10}
 
 severity:
   distribution:
@@ -331,9 +331,9 @@ diagnostic:
   confirmation_threshold: 0.90
   diagnosis_progression:
     traffic_accident_severe:
-      - [0.0, "T07", "Multiple injuries, unspecified"]
-      - [0.5, "T07", "Multiple injuries — specific organ injuries identified"]
-      - [0.9, "T07", "Multiple injuries, fully characterized"]
+      - [0.0, "T07"]
+      - [0.5, "T07"]
+      - [0.9, "T07"]
 
 outcome_benchmarks:
   japan:

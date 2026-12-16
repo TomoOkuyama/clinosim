@@ -37,11 +37,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["I21.0"]
   variants:
-    - {code: "I21.0", name: "Acute transmural MI of anterior wall (anterior STEMI)", probability: 0.25}
-    - {code: "I21.1", name: "Acute transmural MI of inferior wall (inferior STEMI)", probability: 0.20}
-    - {code: "I21.2", name: "Acute transmural MI of other sites", probability: 0.05}
-    - {code: "I21.4", name: "Acute subendocardial MI (NSTEMI)", probability: 0.40}
-    - {code: "I21.9", name: "Acute myocardial infarction, unspecified", probability: 0.10}
+    - {code: "I21.0", probability: 0.25}
+    - {code: "I21.1", probability: 0.20}
+    - {code: "I21.2", probability: 0.05}
+    - {code: "I21.4", probability: 0.40}
+    - {code: "I21.9", probability: 0.10}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

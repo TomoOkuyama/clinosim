@@ -97,7 +97,7 @@ readmission_eligible: true
 icd_codes:
   primary: "J18.9"
   variants:
-    - {code: "J13", name: "Pneumonia due to Streptococcus pneumoniae", probability: 0.25}
+    - {code: "J13", probability: 0.25}
     - …
 
 severity:

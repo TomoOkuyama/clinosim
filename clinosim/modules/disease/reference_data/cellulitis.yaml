@@ -25,13 +25,13 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["L03.11"]
   variants:
-    - {code: "L03.11", name: "Cellulitis of right lower limb", probability: 0.30}
-    - {code: "L03.12", name: "Cellulitis of left lower limb", probability: 0.30}
-    - {code: "L03.01", name: "Cellulitis of finger", probability: 0.05}
-    - {code: "L03.31", name: "Cellulitis of trunk", probability: 0.05}
-    - {code: "L03.21", name: "Cellulitis of face", probability: 0.05}
-    - {code: "L03.11", name: "Cellulitis of upper limb", probability: 0.10}
-    - {code: "L03.90", name: "Cellulitis, unspecified", probability: 0.15}
+    - {code: "L03.11", probability: 0.30}
+    - {code: "L03.12", probability: 0.30}
+    - {code: "L03.01", probability: 0.05}
+    - {code: "L03.31", probability: 0.05}
+    - {code: "L03.21", probability: 0.05}
+    - {code: "L03.11", probability: 0.10}
+    - {code: "L03.90", probability: 0.15}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

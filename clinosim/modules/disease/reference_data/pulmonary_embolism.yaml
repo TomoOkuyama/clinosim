@@ -32,11 +32,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["I26.0"]
   variants:
-    - {code: "I26.9", name: "Pulmonary embolism without acute cor pulmonale", probability: 0.60}
-    - {code: "I26.0", name: "Pulmonary embolism with acute cor pulmonale", probability: 0.20}
-    - {code: "I26.92", name: "Saddle embolus of pulmonary artery without acute cor pulmonale", probability: 0.05}
-    - {code: "I26.02", name: "Saddle embolus of pulmonary artery with acute cor pulmonale", probability: 0.03}
-    - {code: "I26.99", name: "Other pulmonary embolism without acute cor pulmonale", probability: 0.12}
+    - {code: "I26.9", probability: 0.60}
+    - {code: "I26.0", probability: 0.20}
+    - {code: "I26.92", probability: 0.05}
+    - {code: "I26.02", probability: 0.03}
+    - {code: "I26.99", probability: 0.12}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

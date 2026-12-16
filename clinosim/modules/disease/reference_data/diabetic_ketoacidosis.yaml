@@ -39,10 +39,10 @@ diagnostic:
 icd_codes:
   primary: "E11.10"  # Type 2 DM with ketoacidosis without coma
   variants:
-    - {code: "E10.10", name: "Type 1 DM with ketoacidosis without coma", probability: 0.52}
-    - {code: "E11.10", name: "Type 2 DM with ketoacidosis without coma", probability: 0.38}
-    - {code: "E10.11", name: "Type 1 DM with ketoacidosis with coma", probability: 0.06}
-    - {code: "E11.11", name: "Type 2 DM with ketoacidosis with coma", probability: 0.04}
+    - {code: "E10.10", probability: 0.52}
+    - {code: "E11.10", probability: 0.38}
+    - {code: "E10.11", probability: 0.06}
+    - {code: "E11.11", probability: 0.04}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

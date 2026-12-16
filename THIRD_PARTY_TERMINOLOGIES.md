@@ -33,7 +33,7 @@ The table lists the files of `clinosim/codes/data/` whose entries carry codes of
 
 | File | System and owner as recorded | Version recorded | What is copied |
 | --- | --- | --- | --- |
-| `icd-10-cm.yaml` | ICD-10-CM, CDC / NCHS | `FY2027` | no CDC text except the `en` of seven codes the FY2027 file no longer lists (file header): the codes clinosim uses and, on CM-only codes, clinosim's own Japanese wording; the English name of every other code is read from the CDC release file `icd10cm-code-descriptions-2027.zip`, bundled unmodified (`clinosim/codes/upstream/`) |
+| `icd-10-cm.yaml` | ICD-10-CM, CDC / NCHS | `FY2027` | no CDC text: the codes clinosim uses and, on CM-only codes, clinosim's own Japanese wording; the English name of every other code is read from the CDC release file `icd10cm-code-descriptions-2027.zip`, bundled unmodified (`clinosim/codes/upstream/`) |
 | `icd-10.yaml` | WHO ICD-10; `ja` from MHLW 基本分類表 | `WHO 2019` | `en` = WHO display; `ja` = MHLW official name, verbatim |
 | `loinc.yaml` | LOINC, Regenstrief Institute | `2.83` | no LOINC text: the codes clinosim uses (and one marker, `part_display_name_codes`, naming the part code that shows its PartDisplayName); the English name of each code is read from the LOINC 2.83 release files `LoincTableCore.csv` (LONG_COMMON_NAME), `AnswerList.csv` (DisplayText) and `Part.csv` (PartName), bundled unmodified (`clinosim/codes/upstream/`); no `ja` since Issue #4932 |
 | `snomed-ct.yaml` | SNOMED CT, SNOMED International | none (identifiers only) | no text: the file lists the concept identifiers clinosim uses; the US display of each comes from the bundled Global Patient Set (`clinosim/codes/upstream/`, unmodified), or from the content the user installs |
@@ -68,7 +68,7 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 |---|---|---:|---:|
 | `bcp47` | named authority, no copy held | 11 | 0 |
 | `cdc-hsloc` | named authority, no copy held | 1 | 0 |
-| `clinosim` | written by clinosim | 917 | 1,064 |
+| `clinosim` | written by clinosim | 910 | 1,064 |
 | `dicom` | named authority, no copy held | 8 | 0 |
 | `icd10-mhlw-ja` | equals a bundled snapshot | 0 | 492 |
 | `icd10-who` | equals a bundled snapshot | 492 | 0 |

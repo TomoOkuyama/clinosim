@@ -31,10 +31,10 @@ readmission_eligible: true
 icd_codes:
   primary: "J69.0"  # Pneumonitis due to food and vomit
   variants:
-    - {code: "J69.0", name: "Pneumonitis due to food and vomit", probability: 0.75}
-    - {code: "J69.1", name: "Pneumonitis due to oils and essences", probability: 0.05}
-    - {code: "J15.9", name: "Unspecified bacterial pneumonia (aspiration-related)", probability: 0.15}
-    - {code: "J18.0", name: "Bronchopneumonia, unspecified organism", probability: 0.05}
+    - {code: "J69.0", probability: 0.75}
+    - {code: "J69.1", probability: 0.05}
+    - {code: "J15.9", probability: 0.15}
+    - {code: "J18.0", probability: 0.05}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

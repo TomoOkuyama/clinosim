@@ -260,12 +260,6 @@ files:
       origin: clinosim
       note: "The file registers only the system URI of the MEDIS HOT7 code and holds no code or display."
   icd-10-cm.yaml:
-    en:
-      origin: clinosim
-      note: >-
-        Only the codes that the FY2027 CDC file no longer lists carry an `en` (F00, J46, K35.9, S06.50, S06.51,
-        S06.52, S67.8; the file header says why); the English name of every other code is read from the CDC file
-        bundled unmodified (clinosim/codes/upstream/), so the registry holds none.
     ja:
       origin: clinosim
       note: >-

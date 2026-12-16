@@ -68,10 +68,10 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["J44.0"]
   variants:
-    - {code: "J44.0", name: "COPD with acute lower respiratory infection", probability: 0.35}
-    - {code: "J44.1", name: "COPD with acute exacerbation, unspecified", probability: 0.50}
-    - {code: "J44.9", name: "COPD, unspecified", probability: 0.10}
-    - {code: "J96.00", name: "Acute respiratory failure, unspecified (secondary)", probability: 0.05}
+    - {code: "J44.0", probability: 0.35}
+    - {code: "J44.1", probability: 0.50}
+    - {code: "J44.9", probability: 0.10}
+    - {code: "J96.00", probability: 0.05}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

@@ -76,12 +76,12 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["I61.0"]
   variants:
-    - {code: "I61.0", name: "Nontraumatic ICH in hemisphere, subcortical", probability: 0.35}
-    - {code: "I61.1", name: "Nontraumatic ICH in hemisphere, cortical", probability: 0.20}
-    - {code: "I61.3", name: "Nontraumatic ICH in brain stem", probability: 0.10}
-    - {code: "I61.4", name: "Nontraumatic ICH in cerebellum", probability: 0.10}
-    - {code: "I61.5", name: "Nontraumatic ICH, intraventricular", probability: 0.10}
-    - {code: "I61.9", name: "Nontraumatic ICH, unspecified", probability: 0.15}
+    - {code: "I61.0", probability: 0.35}
+    - {code: "I61.1", probability: 0.20}
+    - {code: "I61.3", probability: 0.10}
+    - {code: "I61.4", probability: 0.10}
+    - {code: "I61.5", probability: 0.10}
+    - {code: "I61.9", probability: 0.15}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

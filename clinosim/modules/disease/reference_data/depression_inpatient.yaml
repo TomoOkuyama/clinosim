@@ -36,7 +36,7 @@ icd_codes:
   by_chronic_prefix:
     F33: "F33.2"
   variants:
-    - {code: "F32.2", name: "Major depressive disorder, single episode, severe without psychotic features", probability: 1.0}
+    - {code: "F32.2", probability: 1.0}
 
 severity:
   distribution:
@@ -135,7 +135,7 @@ diagnostic:
   confirmation_threshold: 0.90
   diagnosis_progression:
     depression_inpatient:
-      - [0.0, "F32.2", "Major depressive disorder, single episode, severe without psychotic features"]
+      - [0.0, "F32.2"]
 
 outcome_benchmarks:
   japan:

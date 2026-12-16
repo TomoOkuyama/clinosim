@@ -39,11 +39,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["K80.0"]
   variants:
-    - {code: "K80.00", name: "Calculus of gallbladder with acute cholecystitis without obstruction", probability: 0.55}
-    - {code: "K80.01", name: "Calculus of gallbladder with acute cholecystitis with obstruction", probability: 0.15}
-    - {code: "K81.0", name: "Acute cholecystitis (acalculous)", probability: 0.10}
-    - {code: "K80.42", name: "Calculus of bile duct with acute cholecystitis without obstruction", probability: 0.10}
-    - {code: "K80.62", name: "Calculus of gallbladder and bile duct with acute cholecystitis", probability: 0.10}
+    - {code: "K80.00", probability: 0.55}
+    - {code: "K80.01", probability: 0.15}
+    - {code: "K81.0", probability: 0.10}
+    - {code: "K80.42", probability: 0.10}
+    - {code: "K80.62", probability: 0.10}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

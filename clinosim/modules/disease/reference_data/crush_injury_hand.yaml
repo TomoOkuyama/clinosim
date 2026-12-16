@@ -26,9 +26,9 @@ readmission_eligible: false
 icd_codes:
   primary: "S67.2"
   variants:
-    - {code: "S67.2", name: "Crushing injury of hand", probability: 0.60}
-    - {code: "S68.1", name: "Traumatic amputation of finger", probability: 0.25}
-    - {code: "S67.8", name: "Crushing injury of other parts of wrist and hand", probability: 0.15}
+    - {code: "S67.2", probability: 0.60}
+    - {code: "S68.1", probability: 0.25}
+    - {code: "S67.8", probability: 0.15}
 # Issue #3258: the secondary external-cause code of the admission (ICD-10-CM
 # V00-Y99, 7th character A = initial encounter), drawn per stay from a SHA of the
 # encounter id. US only: Japanese claims and the MHLW disease-name master do not
