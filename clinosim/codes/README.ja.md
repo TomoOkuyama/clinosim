@@ -147,7 +147,7 @@ clinosim/codes/
   icd10.py                        ICD-10 表示、病名短縮名、MEDIS
                                   クロスウォーク
   jlac10.py                       JLAC10 / JP-CLINS 検査アクセサ
-  loinc.py                        LOINC 表示と coding
+  loinc.py                        LOINC 表示と coding。英語名と第三者の告知は、同梱した LOINC リリースファイルから読む
   medis.py                        MEDIS 標準病名マスター 病名管理番号
   prefectures.py                  JIS X 0401 都道府県コード
   route.py                        投与経路の語彙と YAML route 値の検証
@@ -159,7 +159,7 @@ clinosim/codes/
   icd10cm.py                      ICD-10-CM の英語名: 同梱した CDC リリース zip の long description
   us_core_package.py              US Core のプロファイルのアドレスとカテゴリの表示: 同梱パッケージから読む
   upstream.py                     上流ファイルを公開されたまま読む共有のキャッシュ付きローダー (docs/design-guides/upstream-files-spec.ja.md)
-  upstream/                       無変更で同梱する上流ファイル (SNOMED CT Global Patient Set の zip、CDC の CVX ファイル、CDC の ICD-10-CM リリース zip、US Core パッケージ)
+  upstream/                       無変更で同梱する上流ファイル (SNOMED CT Global Patient Set の zip、CDC の CVX ファイル、CDC の ICD-10-CM リリース zip、US Core パッケージ、LOINC のリリースファイル 3 つとライセンス文)
   ucum.py                         FHIR Quantity 用 UCUM 単位
   yj.py                           YJ / HOT の JP 薬剤コード形式と
                                   MEDIS マスターで照合済みの YJ コード

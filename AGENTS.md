@@ -171,7 +171,7 @@ Normative: [`narrative-and-document-generation-spec.md`](docs/design-guides/narr
 
 ### Code systems and locale data
 
-- `clinosim/codes/` holds international code systems (locale-independent): every code in `codes/data/*.yaml` has an `en` entry from an authoritative source (CMS, NLM, Regenstrief, AMA, WHO, JCCLS, MHLW). Never fabricate a code.
+- `clinosim/codes/` holds international code systems (locale-independent): every code in `codes/data/*.yaml` has an `en` entry from an authoritative source (NLM, AMA, WHO, JCCLS, MHLW), except the systems whose owner's file is bundled unmodified under `codes/upstream/` (CDC ICD-10-CM and CVX, HL7, US Core, LOINC): their registries hold the codes and clinosim's own wording only, and the English name is read from the owner's file. Never fabricate a code.
 - `clinosim/locale/` holds only culture- or country-dependent data (names, addresses, demographics, formatting, reference ranges, internal-name → code mappings). Do not recreate terminology files there.
 
 ### FHIR R4 output
@@ -451,7 +451,7 @@ Adding a new encounter type:
 To add a new ICD/LOINC/RxNorm/etc. code:
 
 1. Edit `clinosim/codes/data/<system>.yaml`
-2. Required: `en` field with the official English description
+2. Required: `en` field with the official English description (not for a system read from an owner's file under `codes/upstream/`, such as LOINC: add the code as `<code>: {}`; a test checks that the file lists it)
 3. Optional: `ja` field with translation
 4. Source must be authoritative (CMS, NLM, AMA, WHO, JCCLS, MHLW)
 

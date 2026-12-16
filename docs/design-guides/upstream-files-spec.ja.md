@@ -25,7 +25,7 @@
 | `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
 | `url` | 提供元が公開している場所 |
 | `retrieved` | そこから取得した日 |
-| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)。`fixed-width` のテキストはメンバーとしてのみ読む |
+| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`document` (データと並べて置く文書。たとえば提供元のライセンス文。ハッシュを固定し、解析しない)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)。`fixed-width` のテキストはメンバーとしてのみ読む |
 | `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
 | `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
 | `encoding` | `tsv` / `csv` / `psv` (ファイル): 提供元が文字をどう符号化したか。`utf-8-sig` (既定) または `cp932` (Shift-JIS。日本の提供元がよく使う)。ディスク上のバイトは変換せず、読み込み時に復号する |
@@ -63,7 +63,7 @@
 
 ## 5. ソースの更新 (新しいリリース)
 
-メンテナが新しいリリースを知る方法: 週次のワークフロー `.github/workflows/terminology-update-watch.yml` が `clinosim terminology update --check --json` を実行し、ソースと新しい版ごとに Issue を 1 件立てる (ラベル `terminology-update`、タイトル `chore(terminology): <source id> <edition> is available`)。提供元が機械可読の一覧を出していないソース (`update_check.kind: none`) はマニフェストに `update_check.expected_months` を書き、ワークフローはその月ごとにソース 1 件につき「手作業で確認」のリマインダーを 1 件立てる (SNOMED CT GPS は 1 月と 7 月、内閣府の祝日は 2 月、CDC CVX は公開スケジュールが無いため四半期ごと)。確認に失敗した結果 (`unknown`) はジョブサマリーに書くだけである。ワークフローは自分が作っていない Issue を閉じも編集もしない。メンテナが判断 (移行するか据え置くか) を書いて Issue を閉じる。ワークフローの判断は `clinosim/codes/update_watch.py` にある (`tests/unit/codes/test_update_watch_4961.py`)。
+メンテナが新しいリリースを知る方法: 週次のワークフロー `.github/workflows/terminology-update-watch.yml` が `clinosim terminology update --check --json` を実行し、ソースと新しい版ごとに Issue を 1 件立てる (ラベル `terminology-update`、タイトル `chore(terminology): <source id> <edition> is available`)。提供元が機械可読の一覧を出していないソース (`update_check.kind: none`) はマニフェストに `update_check.expected_months` を書き、ワークフローはその月ごとにソース 1 件につき「手作業で確認」のリマインダーを 1 件立てる (SNOMED CT GPS は 1 月と 7 月、内閣府の祝日は 2 月、CDC CVX は公開スケジュールが無いため四半期ごと、LOINC はダウンロードに LOINC アカウントが必要なため 6 月と 12 月)。確認に失敗した結果 (`unknown`) はジョブサマリーに書くだけである。ワークフローは自分が作っていない Issue を閉じも編集もしない。メンテナが判断 (移行するか据え置くか) を書いて Issue を閉じる。ワークフローの判断は `clinosim/codes/update_watch.py` にある (`tests/unit/codes/test_update_watch_4961.py`)。
 
 1. `clinosim/codes/upstream/` のファイルを新しいリリースにバイト単位で置き換える (提供元がファイル名を変えたら名前も変え、古いファイルは削除する)。
 2. マニフェストの `file`・`sha256`・`retrieved` とソースの `edition` を更新する。通知と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` のリリースも更新する。
@@ -90,6 +90,7 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 - `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。
 - `tests/unit/codes/test_hl7_terminology_unmodified_4951.py` は、HL7 の display の文章を clinosim 自身のファイルに入れさせず、同梱するファイルを HL7 が所有する CodeSystem に限る (第 9 節)。
 - `tests/unit/codes/test_icd10cm_unmodified_4951.py` は、CDC の ICD-10-CM の文章を clinosim 自身のファイルに入れさせず、登録した全コードを同梱ファイルと照合する (第 10 節)。
+- `tests/unit/codes/test_loinc_unmodified_4951.py` は、LOINC のリリースファイル 3 つとライセンス文の SHA-256 を固定し、登録した全 LOINC コードをファイルと照合し、LOINC の名称を clinosim 自身のレジストリに入れさせず、`clinosim/codes/upstream/` に置く LOINC のファイルをそれらだけに限る (12 章)。
 - `tests/unit/codes/test_cao_holidays_unmodified_4951.py` は、内閣府の祝日ファイルが公開されたまま (Shift-JIS) 読まれること、日本のクリニックカレンダーが祝日の日付を持たずファイルに従うこと、ファイルの解析が 1 回であることを確認する (第 11 節)。
 
 ## 7. SNOMED CT Global Patient Set (最初の利用者)
@@ -128,3 +129,13 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 2. 報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は `NOTICE` (「厚生労働省・e-Stat の統計」で始まる項) と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` にあり、ファイルの冒頭は調査名を挙げる。
 3. 厚生労働省の ICD-10 日本語名称 (WHO の ICD-10 に由来) は、メンテナの決定どおり fetch-required のままとし、ファイルとして同梱しない。
 4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで同梱しない (薬価基準収載品目リスト `tp20260612-01_05.xlsx`: この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る)。
+
+## 12. LOINC (Regenstrief Institute)
+
+ソース `loinc`。LOINC 2.83 リリースのうち 3 ファイルを、Regenstrief が公開したまま同梱し、リリースのライセンス文を並べて置く。`LoincTableCore.csv` (`Loinc_2.83.zip` のメンバー `LoincTableCore/LoincTableCore.csv`。ライセンスの Group 1 Artifact である「LOINC Table Core」)、`AnswerList.csv` (メンバー `AccessoryFiles/AnswerFile/AnswerList.csv`。Group 3 Artifact の「LOINC Answer File」)、`Part.csv` (メンバー `AccessoryFiles/PartFile/Part.csv`。Group 3 Artifact の「LOINC Part File」)、`LoincLicense_5.8.txt` (zip のルートのメンバー。形式は `document`、ハッシュを固定し、解析しない)。3 つの表はヘッダー行つきで全フィールドを引用符で囲んだ `csv` である (RFC 4180。`csv` 形式は引用符つきのフィールドを読む。`tsv` と `psv` は従来どおりそのまま読む)。
+
+同梱するのはこれらのファイルだけで、リリース全体の zip は同梱しない。zip は 92.8 MB あり、wheel が PyPI の 1 ファイル 100 MB 上限を超え、リリースごとにリポジトリの履歴がその分増えるためである。ライセンスは Table Core、Answer File、Part File を別々の成果物と定義し、各フィールドの内容を変更してはならないこと (第 2 節)、各コピーにライセンスと版番号を含めること (第 9 節) を定めている。そのため各ファイルはリリースのメンバーとバイト単位で同一で、編集も、別ファイルへの展開も、文字コード変換もしない。マニフェストは各ファイルについて、リリース zip の名前とその SHA-256、メンバーのパス、ファイル自身の SHA-256、取得日を記録する。リリースは無料の LOINC アカウントでサインインしてから https://loinc.org/downloads/ でダウンロードするので、更新チェックは一覧を読めない。`update_check.kind: none` と `expected_months` (LOINC が年 2 回リリースする 6 月と 12 月) により、更新監視が「手作業で確認」のリマインダーを立てる。
+
+読むもの: コードの英語名は、検査・観察コードでは Table Core の `LONG_COMMON_NAME`、回答コード (`LA...`) では Answer File の `DisplayText`、部品コード (`LP...`) では Part File の `PartName` である。`loinc_external_copyright()` は、登録コードについての Table Core の `EXTERNAL_COPYRIGHT_NOTICE` 列である (告知は `NOTICE` に載せる)。1 つの `AnswerStringId` は所属する回答リストごとに 1 行ずつ現れるが、どの行も同じ `DisplayText` を持つ。これはガードテストが確認する。出力する名称が昔から `PartDisplayName` である部品コード 1 件 (`PartName` が `RAD` のところを「Radiology」とする) は、`loinc.yaml` の `part_display_name_codes` に挙げる。`clinosim/codes/data/loinc.yaml` は clinosim が使うコードを持ち、LOINC の文言は英語も他の言語も持たない。`clinosim/codes/loinc.py` (`english_names`) がローダーに登録コードの名称を渡し、メモリに持つのはその行だけである (Table Core は 112,405 行)。更新は 5 章に従う: 新しいリリース zip から 3 ファイルとライセンス文をそのまま取り出し、古いものを削除し、マニフェストを更新して `tests/unit/codes/test_loinc_unmodified_4951.py` を実行する。新リリースにないコードや名称が変わったコードは判断事項で、PR に記録する。
+
+ライセンス: 「LOINC Copyright Notice and License」(ファイル `LoincLicense_5.8.txt`) は、条件の下で、無償であらゆる目的の利用・複製・配布を認める。第 10 節の告知と、第三者の告知を持つコードの告知は `NOTICE` にある。Answer File と Part File には、ライセンスが「Required Attributions for Third-Party Content」に挙げる第三者の内容 (SNOMED CT、SNOMED CT 米国版、RadLex ほか) が含まれる。clinosim はそこから登録コードの表示名だけを読み、写しを作らない。

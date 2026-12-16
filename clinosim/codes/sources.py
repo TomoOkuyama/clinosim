@@ -203,6 +203,9 @@ class UpstreamFile(_Model):
     column; ``columns`` names the columns of a file the owner published without a header row),
     ``encoding`` is how the text of a plain table is encoded as published (``utf-8-sig``, the default, or ``cp932``,
     the Shift-JIS variant Japanese publishers use); the bytes are never re-encoded on disk.
+    A ``csv`` file follows RFC 4180 (a field may be quoted and then may hold the separator and line breaks); a ``tsv``
+    or ``psv`` file is read as is. ``document`` is a text that ships beside the data files (the owner's licence): its
+    hash is pinned, it is never parsed.
     ``json`` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; no ``members``),
     ``zip-member`` (an archive; ``members`` lists what is read) or ``fhir-package`` (a ``.tgz`` FHIR package;
     ``members`` lists the JSON files read).
@@ -212,7 +215,7 @@ class UpstreamFile(_Model):
     sha256: str
     url: str
     retrieved: datetime.date
-    format: Literal["tsv", "csv", "psv", "json", "zip-member", "fhir-package"]
+    format: Literal["tsv", "csv", "psv", "json", "zip-member", "fhir-package", "document"]
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
     members: list[UpstreamMember] = Field(default_factory=list)
@@ -233,9 +236,9 @@ class UpstreamFile(_Model):
                 raise ValueError(f"{self.file}: a {self.format} file names its key column and lists no members")
             if self.columns and self.key not in self.columns:
                 raise ValueError(f"{self.file}: the key column {self.key!r} is not among its columns")
-        elif self.format == "json":
+        elif self.format in ("json", "document"):
             if self.members or self.key or self.columns:
-                raise ValueError(f"{self.file}: a json file is one resource; it lists no members, key or columns")
+                raise ValueError(f"{self.file}: a {self.format} file lists no members, key or columns")
         elif not self.members:
             raise ValueError(f"{self.file}: a {self.format} file lists the members that are read")
         return self

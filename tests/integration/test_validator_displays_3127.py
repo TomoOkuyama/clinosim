@@ -20,7 +20,7 @@ import yaml
 _ROOT = Path(__file__).resolve().parents[2]
 _AUTH = _ROOT / "clinosim" / "codes" / "authoritative"
 _EXTRACTS = {
-    "http://loinc.org": ("loinc", "loinc_2_83_tx.json"),
+    "http://loinc.org": ("loinc", None),  # the LOINC 2.83 files bundled unmodified
     "http://hl7.org/fhir/sid/icd-10-cm": ("icd-10-cm", None),  # the CDC FY2027 file bundled unmodified
     "http://snomed.info/sct": ("snomed-ct", None),  # the bundled Global Patient Set, or the user's installed content
     "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code": ("yj", "yj_medis_hot_20261031.json"),
@@ -41,6 +41,22 @@ def _allowed() -> dict[str, dict[str, set[str]]]:
                 }
                 for code, row in upstream.table("icd10cm").items()
             }
+            continue
+        if name is None and system == "http://loinc.org":
+            from clinosim.codes import upstream
+            from clinosim.codes.loader import code_system
+
+            registered = code_system("loinc")
+            assert registered is not None
+            codes = [str(c) for c in registered.codes]
+            loinc: dict[str, set[str]] = {}
+            for code, row in upstream.table("loinc", file="LoincTableCore.csv", keys=codes).items():
+                loinc.setdefault(code, set()).update({row["LONG_COMMON_NAME"], row["SHORTNAME"]})
+            for code, row in upstream.table("loinc", file="AnswerList.csv", keys=codes).items():
+                loinc.setdefault(code, set()).add(row["DisplayText"])
+            for code, row in upstream.table("loinc", file="Part.csv", keys=codes).items():
+                loinc.setdefault(code, set()).update({row["PartName"], row["PartDisplayName"]})
+            out[system] = loinc
             continue
         if name is None:  # SNOMED CT: the Global Patient Set's US preferred terms, or what the user installed
             from clinosim.codes import snomed_gps

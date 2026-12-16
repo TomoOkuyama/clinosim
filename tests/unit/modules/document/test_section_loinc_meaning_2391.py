@@ -7,12 +7,12 @@ LOINC meaning checked. ``""`` = no LOINC section code means the section.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
 import clinosim
+from clinosim.codes import display, upstream
 from clinosim.datafiles import load_data_yaml
 
 pytestmark = pytest.mark.unit
@@ -20,10 +20,7 @@ pytestmark = pytest.mark.unit
 _ROOT = Path(clinosim.__file__).parent
 _CATALOG = load_data_yaml(_ROOT / "modules/document/reference_data/section_catalog.yaml")
 _LOINC = load_data_yaml(_ROOT / "codes/data/loinc.yaml")["codes"]
-_SNAPSHOT = {
-    c["code"]: c
-    for c in json.loads((_ROOT / "codes/authoritative/loinc_2_83_tx.json").read_text(encoding="utf-8"))["concept"]
-}
+_CORE = upstream.table("loinc", file="LoincTableCore.csv", keys=[str(c) for c in _LOINC])
 
 _REVIEWED = {
     "subjective": "61150-9",
@@ -161,8 +158,8 @@ def test_catalog_matches_the_reviewed_table() -> None:
 @pytest.mark.parametrize("code", sorted({c for c in _REVIEWED.values() if c}))
 def test_section_code_is_registered_and_active(code: str) -> None:
     # Display wording is governed by the LOINC registry tests (Issue #2260).
-    assert _LOINC[code]["en"]
-    assert _SNAPSHOT[code]["status"] == "ACTIVE"
+    assert display("loinc", code, "en")
+    assert _CORE[code]["STATUS"] == "ACTIVE"
 
 
 def test_no_section_uses_a_code_of_another_meaning() -> None:

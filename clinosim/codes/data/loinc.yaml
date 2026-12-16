@@ -1,19 +1,24 @@
-# What it is: LOINC codes and names used for laboratory tests, measurements and documents.
+# What it is: The LOINC codes clinosim uses for laboratory tests, measurements, answers and documents. It lists the
+#   codes only and holds no LOINC text: the English name of a code is Regenstrief's own, read at run time from the LOINC
+#   2.83 release files bundled unmodified (LoincTableCore.csv, AnswerList.csv, Part.csv, in the upstream folder of the
+#   codes package).
 # Affects: The code and the English LOINC name of every laboratory result, vital sign and similar measurement, in
-#   US and Japanese output. This file holds English only: no Japanese text is stored as a LOINC name (the LOINC
-#   licence requires a notice to Regenstrief before LOINC content is translated). The Japanese wording shown
-#   next to a code is clinosim's own, in clinosim-observation-label.yaml, keyed by clinosim's concept key.
-# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
-#   clinosim/codes/loinc.py
-# How to edit: Text edit only. Every `en` is a LOINC designation (the long common name unless noted) of the LOINC release
-#   tx.fhir.org serves (2.83). A short label like 'Total cholesterol' is rejected by the validator; put a
-#   readable label in the text of the concept, not in the display. Never add a code without finding it in LOINC.
+#   US and Japanese output. No Japanese text is stored as a LOINC name (the LOINC licence requires a notice to
+#   Regenstrief before LOINC content is translated). The Japanese wording shown next to a code is clinosim's own, in
+#   clinosim-observation-label.yaml, keyed by clinosim's concept key.
+# Read by: clinosim/codes/loader.py (the code-registry loader, which adds the English names through
+#   clinosim/codes/loinc.py), through the code lookup used by the FHIR builders
+# How to edit: Text edit only. Add a code as `<code>: {}` after finding it in LOINC (a test checks that the bundled files
+#   list it); never write a name here. A test code shows the LONG_COMMON_NAME of the Table Core, an answer code (LA...) the
+#   DisplayText of the Answer File, a part code (LP...) the PartName of the Part File, except the codes listed in
+#   `part_display_name_codes` at the end of this file, which show the PartDisplayName. A short label like
+#   'Total cholesterol' is rejected by the validator; put a readable label in the text of the concept, not in the display.
 # Units: n/a (no numeric values).
 # Source: Regenstrief Institute LOINC (loinc.org), release 2.83; the codes used for laboratory mapping were verified
-#   in June 2026 against the NLM Clinical Table Search LOINC service. Displays are checked against the snapshot
-#   clinosim/codes/authoritative/loinc_2_83_tx.json.
+#   in June 2026 against the NLM Clinical Table Search LOINC service and now against the bundled release files.
 # Terms: LOINC = an international code list for tests and measurements. Display = the official name shown next to a
-#   code. More: docs/reference/glossary.md.
+#   code. Table Core, Answer File, Part File = the files of the LOINC release that name test codes, answer codes (LA)
+#   and part codes (LP). More: docs/reference/glossary.md.
 #
 # History / Notes (kept from earlier maintainers; mentions of `ja` / Japanese labels below refer to the removed
 # Japanese entries, whose wording now lives in clinosim-observation-label.yaml):
@@ -26,10 +31,8 @@
 # COMPONENT / LONG_COMMON_NAME matches its analyte and specimen. Do not add a code without
 # verifying it against an authoritative LOINC source (no fabrication — AD-57).
 #
-# Issue #3127: every `en` display is a LOINC designation (the LONG_COMMON_NAME
-# unless noted) of the LOINC release tx.fhir.org serves (2.83), checked by
-# tests/unit/codes/test_display_matches_authoritative.py against
-# clinosim/codes/authoritative/loinc_2_83_tx.json. The FHIR validator rejects
+# Issue #3127: every display is a LOINC name of the release (2.83), now read from the
+# bundled LOINC files (tests/unit/codes/test_loinc_unmodified_4951.py). The FHIR validator rejects
 # clinical shorthand ("Total cholesterol" for 2093-3), so a readable label
 # belongs in CodeableConcept.text, not in the coding display.
 
@@ -37,7 +40,7 @@ metadata:
   kind: code-system
   name: LOINC
   uri: http://loinc.org
-  version: '2.83'  # edition of codes/authoritative/loinc_2_83_tx.json (Issue #4027)
+  version: '2.83'  # edition of the LOINC files bundled in codes/upstream/ (Issue #4027)
   source: "Regenstrief LOINC; US lab codes verified vs NLM Clinical Tables LOINC API (2026-06)"
   description: Logical Observation Identifiers Names and Codes
 codes:
@@ -47,40 +50,28 @@ codes:
   # diagnostic_report.py). Registering here lets the sibling-display / .text
   # walker resolve a JA label ("放射線") for JP consumers when the strip
   # walker has removed the emit-time JA display.
-  LP29684-5:
-    en: Radiology
+  LP29684-5: {}
   # === Composition section codes (section_catalog.yaml; Issue #2256) ===
   # Official displays verified with tx.fhir.org $lookup (26436-6 with the NLM
   # Clinical Tables LOINC API). The `ja` labels are clinosim's Japanese
   # names for JP output (Issue #3031).
-  26436-6:
-    en: Laboratory studies (set)
-  29554-3:
-    en: Procedure Narrative
-  46241-6:
-    en: Hospital admission diagnosis Narrative - Reported
-  69449-7:
-    en: Manner of death
-  69453-9:
-    en: Cause of death [US Standard Certificate of Death]
-  85699-7:
-    en: Autopsy was performed
-  8646-2:
-    en: Hospital admission diagnosis
-  8649-6:
-    en: Hospital discharge date
+  26436-6: {}
+  29554-3: {}
+  46241-6: {}
+  69449-7: {}
+  69453-9: {}
+  85699-7: {}
+  8646-2: {}
+  8649-6: {}
   # === Clinical document types (FHIR DocumentReference.type) ===
-  34117-2:
-    en: "History and Physical Note"
-  11506-3:
+  34117-2: {}
+  11506-3: {}
     # Issue #369: LOINC canonical LONG_COMMON_NAME is "Provider-unspecified
     # Progress note"; SHORTNAME "Progress note" is not registered in the
     # `ja` translation table and strict FHIR validators reject it there.
     # `text` field (JP UI label) carries "経過記録"; `coding.display` carries
     # the LOINC canonical EN.
-    en: "Progress Note"
-  18842-5:
-    en: "Discharge Summary"
+  18842-5: {}
   # Issue #360 G5 (2026-07-22): "Summary of episode note" — emitted by
   # clinosim as a DocumentReference.type for the ClinicalDocument
   # summary-of-episode role. Previously missing from loinc.yaml, which
@@ -88,26 +79,18 @@ codes:
   # confirmed the need. Authoritative English: LOINC 34133-9 short name;
   # Japanese: MEDIS LOINC-JP マッピング(サマリー文書 pattern
   # aligned with the 退院時サマリー / 経過記録 sibling entries above).
-  34133-9:
-    en: "Summary of Episode Note"
-  18776-5:
-    en: "Plan of Care Note"
-  72514-3:
-    en: Pain severity - 0-10 verbal numeric rating [Score] - Reported
-  80791-7:
-    en: "Nutrition and Dietetics Plan of Care Note"
-  34823-5:
-    en: "Physical Medicine and Rehab Note"
+  34133-9: {}
+  18776-5: {}
+  72514-3: {}
+  80791-7: {}
+  34823-5: {}
   # P2-13 PR2b JP-CLINS 診療情報提供書 (Referral note)
-  57133-1:
-    en: "Referral Note"
+  57133-1: {}
   # P2-13 PR3 JP-eCheckup General 健診結果報告書
-  53576-5:
-    en: Personal Health Monitoring Report
+  53576-5: {}
   # Issue #2807: death summary (template-only task). Was 69730-0, which is
   # "Instructions" (tx.fhir.org $lookup, 2026-11-06).
-  47046-8:
-    en: Summary of Death Note
+  47046-8: {}
   # Issue #961: Death certificate (死亡診断書).
   # 医師法第 20 条 requires the attending physician to issue a 死亡診断書
   # whenever certifying a patient's death. Emitted as a distinct
@@ -119,202 +102,128 @@ codes:
   # Issue #1105 (C10 P2): specific Plan-of-care LOINCs for JP Composition
   # slug routing. Both verified via clinicaltables.nlm.nih.gov/api/loinc_items
   # (2026-09-09). Reduces the 92.6% concentration on the generic 18776-5.
-  64295-9:
-    en: Nurse Plan of Care Note
-  34895-3:
-    en: "Education Note"
-  64297-5:
-    en: "Death Certificate"
+  64295-9: {}
+  34895-3: {}
+  64297-5: {}
   # LOINC 79378-6 "Cause of death" — used as Composition.section.code for
   # the immediate cause section on the death certificate (LOINC canonical
   # LONG_COMMON_NAME verified 2026-08-30).
-  79378-6:
-    en: Cause of death
-  11504-8:
-    en: "Surgical Operation Note"
-  28570-0:
-    en: "Procedure Note"
+  79378-6: {}
+  11504-8: {}
+  28570-0: {}
   # === α-min-2 document types (Tier 1 #3, 2026-07) ===
   # All 6 codes verified 2026-07-01 via NLM Clinical Table Search Service
   # https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=<code>&df=code,LONG_COMMON_NAME
-  78390-2:
+  78390-2: {}
     # Verified: LONG_COMMON_NAME = "Nurse Admission history and physical note"
     # NOTE: DocumentType enum initially commented 34820-1 ("Pharmacology Consult note" — wrong)
     # and 34119-8 ("Nursing facility Initial evaluation note" — SNF, not hospital).
     # 78390-2 is the authoritative code for hospital nursing admission assessment.
-    en: "Nurse Admission History and Physical Note"
-  34746-8:
+  34746-8: {}
     # Verified: LONG_COMMON_NAME = "Nurse Note"
     # Used for both NURSING_SHIFT_NOTE (shift-level free text) and as
     # the base note type for nursing documentation.
-    en: Nurse Note
-  34745-0:
+  34745-0: {}
     # Verified: LONG_COMMON_NAME = "Nurse Discharge summary"
-    en: "Nurse Discharge Summary"
-  34131-3:
+  34131-3: {}
     # Verified 2026-07-01: LONG_COMMON_NAME = "Outpatient Progress note"
     # Chosen over 11488-4 ("Consult note") and 34120-6 ("Outpatient Initial evaluation note")
     # because OUTPATIENT_SOAP is a SOAP-structured outpatient progress note, not a consult.
-    en: "Outpatient Progress Note"
-  34878-9:
+  34878-9: {}
     # Verified: LONG_COMMON_NAME = "Emergency medicine Note"
     # NOTE: 51841-6 was the initial candidate but returned no result from NLM API.
     # 34878-9 is the authoritative ED physician note code.
-    en: "Emergency Medicine Note"
-  54094-8:
+  54094-8: {}
     # Verified: LONG_COMMON_NAME = "Emergency department Triage note"
-    en: "Emergency Department Triage Note"
   # ===  Composition.section[].code narrative LOINCs ===
   # HL7 CCDA v2.1 canonical section codes, cited in HL7 US-CCDA IG Vol 2.
   # `_SECTION_LOINC` maps document section titles (subjective / objective /
   # assessment / plan / etc.) to these codes so Composition.section[].code
   # carries a real display, not a code fallback. Registered here so
   # `code_lookup("loinc", <code>, lang)` resolves an authoritative display.
-  10154-3:
-    en: Chief complaint Narrative - Reported
-  10157-6:
-    en: "History of family member diseases note"
-  10160-0:
-    en: "History of Medication use Narrative"
-  10164-2:
-    en: History of Present illness Narrative
-  10183-2:
-    en: Hospital discharge medications Narrative
-  10184-0:
-    en: Hospital discharge physical findings Narrative
-  10187-3:
-    en: Review of systems Narrative - Reported
-  11348-0:
-    en: "History of Past illness note"
-  11535-2:
-    en: "Hospital discharge diagnosis note"
-  29308-4:
-    en: Diagnosis
-  29545-1:
-    en: "Physical findings note"
-  29762-2:
-    en: "Social history note"
-  42349-1:
-    en: Reason for referral (narrative)
-  48765-2:
-    en: Allergies and adverse reactions Document
-  51847-2:
-    en: "Evaluation + Plan Note"
-  51848-0:
-    en: "Evaluation Note"
-  51852-2:
-    en: Letter
-  51897-7:
-    en: Healthcare Associated Infection report Document
-  61144-2:
-    en: Diet and nutrition Narrative
-  68609-7:
-    en: Hospital Letter
-  75326-9:
-    en: "Problem"
-  8648-8:
-    en: "Hospital course note"
-  8650-4:
-    en: Hospital discharge disposition note
-  8653-8:
-    en: "Hospital Discharge Instructions"
+  10154-3: {}
+  10157-6: {}
+  10160-0: {}
+  10164-2: {}
+  10183-2: {}
+  10184-0: {}
+  10187-3: {}
+  11348-0: {}
+  11535-2: {}
+  29308-4: {}
+  29545-1: {}
+  29762-2: {}
+  42349-1: {}
+  48765-2: {}
+  51847-2: {}
+  51848-0: {}
+  51852-2: {}
+  51897-7: {}
+  61144-2: {}
+  68609-7: {}
+  75326-9: {}
+  8648-8: {}
+  8650-4: {}
+  8653-8: {}
   # Issue #1766: LOINC 8716-3 canonical SHORT_NAME is "Vital signs note"
   # (verified 2026-10-22 via tx.fhir.org $lookup against LOINC). The
   # short form "Vital signs" was rejected by the validator on 14/20
   # Composition samples as a Wrong Display Name against the loinc
   # binding; adding "note" matches the canonical term.
-  8716-3:
-    en: Vital signs note
+  8716-3: {}
 
   # === Lab codes ===
-  11580-8:
-    en: "Thyrotropin [Units/volume] in Serum or Plasma by Detection limit <= 0.005 mIU/L"
+  11580-8: {}
   # C5 / #1091 correction: 13457-7 IS the calculation code (Friedewald);
   # 18262-6 is the direct-assay code. Pre-C5 the display here was
   # mislabeled as "by Direct assay" but the LOINC identity 13457-7
   # unambiguously names the calculation method — corrected verbatim from
   # the LOINC master. The direct-assay code 18262-6 is added below for
   # completeness / future TG-≥-400 direct-measure emit.
-  13457-7:
-    en: Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation
-  18262-6:
-    en: Cholesterol in LDL [Mass/volume] in Serum or Plasma by Direct assay
-  14804-9:
-    en: Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma by Lactate to pyruvate reaction
+  13457-7: {}
+  18262-6: {}
+  14804-9: {}
   # Issue #380: 14-code LOINC canonical alignment
   # (SHORTNAME → LONG_COMMON_NAME) for v25 Pattern A #1-3. Under strict
   # HAPI validation the SHORTNAME is rejected as "Wrong Display Name";
-  # snapshot LONG_COMMON_NAME (then loinc_2_82_tx.json, now loinc_2_83_tx.json,
-  # sourced tx.fhir.org $lookup) is the canonical ja display.
+  # the LONG_COMMON_NAME of the LOINC release (now read from the bundled
+  # LoincTableCore.csv) is the canonical display.
   # override_allowlist "clinical shorthand" entries for 11331-6 and 80288-4
   # removed accordingly. Prior sibling: PR #371 (LOINC 11506-3).
-  1742-6:
-    en: Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma
-  1751-7:
-    en: Albumin [Mass/volume] in Serum or Plasma
-  17861-6:
-    en: Calcium [Mass/volume] in Serum or Plasma
-  1798-8:
-    en: Amylase [Enzymatic activity/volume] in Serum or Plasma
-  1920-8:
-    en: Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma
-  1959-6:
-    en: "Bicarbonate [Moles/volume] in Blood"
-  1963-8:
-    en: Bicarbonate [Moles/volume] in Serum or Plasma
+  1742-6: {}
+  1751-7: {}
+  17861-6: {}
+  1798-8: {}
+  1920-8: {}
+  1959-6: {}
+  1963-8: {}
   # Issue #2603: the blood-gas bicarbonate (tx.fhir.org $lookup 2026-11-05).
-  1960-4:
-    en: Bicarbonate [Moles/volume] in Arterial blood
-  1975-2:
-    en: "Bilirubin.total [Mass/volume] in Serum or Plasma"
-  1988-5:
-    en: C reactive protein [Mass/volume] in Serum or Plasma
-  2019-8:
-    en: Carbon dioxide [Partial pressure] in Arterial blood
-  2075-0:
-    en: "Chloride [Moles/volume] in Serum or Plasma"
-  2085-9:
-    en: Cholesterol in HDL [Mass/volume] in Serum or Plasma
-  2093-3:
-    en: "Cholesterol [Mass/volume] in Serum or Plasma"
-  2157-6:
-    en: "Creatine kinase [Enzymatic activity/volume] in Serum or Plasma"
-  2160-0:
-    en: Creatinine [Mass/volume] in Serum or Plasma
-  2324-2:
-    en: "Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma"
-  2345-7:
-    en: Glucose [Mass/volume] in Serum or Plasma
-  2518-9:
-    en: Lactate [Moles/volume] in Arterial blood
-  2524-7:
-    en: Lactate [Moles/volume] in Serum or Plasma
-  2532-0:
-    en: "Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma"
-  2571-8:
-    en: Triglyceride [Mass/volume] in Serum or Plasma
-  2703-7:
-    en: Oxygen [Partial pressure] in Arterial blood
-  2708-6:
-    en: Oxygen saturation in Arterial blood
-  2744-1:
-    en: pH of Arterial blood
-  2823-3:
-    en: Potassium [Moles/volume] in Serum or Plasma
-  2885-2:
-    en: "Protein [Mass/volume] in Serum or Plasma"
-  2951-2:
-    en: Sodium [Moles/volume] in Serum or Plasma
-  30341-2:
-    en: "Erythrocyte [Sedimentation Rate] in Blood"
-  3040-3:
-    en: Lipase [Enzymatic activity/volume] in Serum or Plasma
-  30934-4:  # Issue #2603: LOINC display (tx.fhir.org $lookup 2026-11-05)
-    en: Natriuretic peptide B [Mass/volume] in Serum or Plasma
-  3094-0:
-    en: Urea nitrogen [Mass/volume] in Serum or Plasma
-  3151-8:
-    en: Inhaled oxygen flow rate
+  1960-4: {}
+  1975-2: {}
+  1988-5: {}
+  2019-8: {}
+  2075-0: {}
+  2085-9: {}
+  2093-3: {}
+  2157-6: {}
+  2160-0: {}
+  2324-2: {}
+  2345-7: {}
+  2518-9: {}
+  2524-7: {}
+  2532-0: {}
+  2571-8: {}
+  2703-7: {}
+  2708-6: {}
+  2744-1: {}
+  2823-3: {}
+  2885-2: {}
+  2951-2: {}
+  30341-2: {}
+  3040-3: {}
+  30934-4: {}  # Issue #2603: LOINC display (tx.fhir.org $lookup 2026-11-05)
+  3094-0: {}
+  3151-8: {}
   # Issue #376 (2026-07-23): LOINC 107117-4 "Method of oxygen delivery" —
   # emitted as the code for Observation.component when an oxygen delivery
   # device (e.g., "Nasal cannula") is present on the O2 flow-rate
@@ -322,250 +231,144 @@ codes:
   # "Mean blood pressure" — a semantic mismatch caught by the v24 obs
   # tx=8181 sanity check. Authoritative: NLM Clinical Table Search
   # (loinc_items API) + tx.fhir.org/r4/CodeSystem/$lookup — verified 2026-07-23.
-  107117-4:
-    en: Method of oxygen delivery
-  3255-7:
+  107117-4: {}
+  3255-7: {}
     # NLM COMPONENT="Fibrinogen"; clinosim convention uses clean short names
     # (TestLoincDisplay guards against [Mass/volume] etc. in `display`).
-    en: "Fibrinogen [Mass/volume] in Platelet poor plasma by Coagulation assay"
-  32693-4:
-    en: Lactate [Moles/volume] in Blood
-  33762-6:
-    en: Natriuretic peptide.B prohormone N-Terminal [Mass/volume] in Serum or Plasma
-  33914-3:
-    en: "Glomerular filtration rate [Volume Rate/Area] in Serum or Plasma by Creatinine-based formula (MDRD)/1.73 sq M"
-  4544-3:
-    en: "Hematocrit [Volume Fraction] of Blood by Automated count"
-  4548-4:
-    en: Hemoglobin A1c/Hemoglobin.total in Blood
-  48066-5:
-    en: "Fibrin D-dimer DDU [Mass/volume] in Platelet poor plasma"
-  48642-3:
-    en: "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (MDRD)/1.73 sq M among non black population"
-  5902-2:
-    en: Prothrombin time (PT)
-  6301-6:
-    en: INR in Platelet poor plasma by Coagulation assay
-  6598-7:
-    en: "Troponin T.cardiac [Mass/volume] in Serum or Plasma"
-  751-8:
-    en: Neutrophils [#/volume] in Blood by Automated count
-  6690-2:
-    en: Leukocytes [#/volume] in Blood by Automated count
-  6768-6:
-    en: "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma"
-  718-7:
-    en: Hemoglobin [Mass/volume] in Blood
-  75241-0:
-    en: Procalcitonin [Mass/volume] in Serum or Plasma by Immunoassay
-  777-3:
-    en: Platelets [#/volume] in Blood by Automated count
-  789-8:
-    en: "Erythrocytes [#/volume] in Blood by Automated count"
-  80288-4:
+  32693-4: {}
+  33762-6: {}
+  33914-3: {}
+  4544-3: {}
+  4548-4: {}
+  48066-5: {}
+  48642-3: {}
+  5902-2: {}
+  6301-6: {}
+  6598-7: {}
+  751-8: {}
+  6690-2: {}
+  6768-6: {}
+  718-7: {}
+  75241-0: {}
+  777-3: {}
+  789-8: {}
+  80288-4: {}
     # Issue #384 wave 4: the actual fhirserver LOINC 2.82
     # canonical for 80288-4 is "Level of consciousness" (simple, no AVPU,
     # no score) — verified via direct SQLite Codes.Description query +
     # curl against fhirserver. Snapshot (tx.fhir.org $lookup) agrees.
     # PR #385's speculative "Level of consciousness AVPU score" was
     # wrong; reverted here to snapshot canonical.
-    en: Level of consciousness
-  8310-5:
-    en: Body temperature
-  8462-4:
-    en: Diastolic blood pressure
-  8480-6:
-    en: Systolic blood pressure
-  8867-4:
-    en: Heart rate
-  9279-1:
-    en: Respiratory rate
+  8310-5: {}
+  8462-4: {}
+  8480-6: {}
+  8867-4: {}
+  9279-1: {}
 
   # === Anthropometric measurements (Issue #946) ===
   # LOINC LONG_COMMON_NAME per Regenstrief 2.76; JP displays per JAMI /
   # jpfhir.jp Observation_Common terminology guidance.
-  8302-2:
-    en: Body height
-  29463-7:
-    en: Body weight
+  8302-2: {}
+  29463-7: {}
   # Issue #4825: 9843-4 is the head circumference of the FHIR vital-signs
   # profile (headcircum) and US Core head-circumference; it replaces 8287-5.
-  9843-4:
-    en: "Head Occipital-frontal circumference"
-  39156-5:
-    en: Body mass index (BMI) [Ratio]
+  9843-4: {}
+  39156-5: {}
 
   # === Nursing assessment scores (NLM LOINC API verified 2026-06) ===
-  9269-2:
-    en: Glasgow coma score total
+  9269-2: {}
   # Issue #2646: GCS components (tx.fhir.org $lookup 2026-11-05).
-  9267-6:
-    en: Glasgow coma score eye opening
-  9270-0:
-    en: Glasgow coma score verbal
-  9268-4:
-    en: Glasgow coma score motor
-  38227-5:
-    en: Braden scale total score
+  9267-6: {}
+  9270-0: {}
+  9268-4: {}
+  38227-5: {}
   # Issue #2647: Braden subscales (tx.fhir.org $lookup 2026-11-05).
-  38222-6:
-    en: Sensory perception Braden scale
-  38229-1:
-    en: Moisture exposure Braden scale
-  38223-4:
-    en: Physical activity Braden scale
-  38224-2:
-    en: Physical mobility Braden scale
-  38225-9:
-    en: Nutrition intake pattern Braden scale
-  38226-7:
-    en: Friction and shear Braden scale
+  38222-6: {}
+  38229-1: {}
+  38223-4: {}
+  38224-2: {}
+  38225-9: {}
+  38226-7: {}
   # Issue #2692: Morse Fall Scale items (tx.fhir.org $lookup 2026-11-06).
-  59454-9:
-    en: History of falling; immediate or within 3 months [Morse Fall Scale]
-  59455-6:
-    en: Secondary diagnosis is present
-  59456-4:
-    en: Ambulatory aid [Morse Fall Scale]
-  59457-2:
-    en: Intravenous apparatus [Morse Fall Scale]
-  59458-0:
-    en: Gait [Morse Fall Scale]
-  59459-8:
-    en: Mental status [Morse Fall Scale]
-  59460-6:
-    en: Fall risk total [Morse Fall Scale]
+  59454-9: {}
+  59455-6: {}
+  59456-4: {}
+  59457-2: {}
+  59458-0: {}
+  59459-8: {}
+  59460-6: {}
   # Issue #2693: Barthel Index items and answers (tx.fhir.org $lookup 2026-11-06).
-  83184-2:
-    en: Feeding or eating - functional ability
-  83181-8:
-    en: Bathing - functional ability
-  96767-9:
-    en: Grooming - functional ability
-  83182-6:
-    en: Dressing - functional ability
-  96759-6:
-    en: Bowel control - functional ability
-  96760-4:
-    en: Bladder control - functional ability
-  83183-4:
-    en: Toileting - functional ability
-  83185-9:
-    en: Transferring - functional ability
-  83186-7:
-    en: Ambulation - functional ability
-  96758-8:
-    en: Stairs - functional ability
-  LA24937-7:
-    en: "Unable"
-  LA31630-9:
-    en: "Needs help cutting, spreading butter, etc., or requires modified diet"
-  LA12302-8:
-    en: "Independent"
-  LA12304-4:
-    en: "Dependent"
-  LA31636-6:
-    en: "Independent (or in shower)"
-  LA31643-2:
-    en: "Needs help with personal care"
-  LA31644-0:
-    en: "Independent face/hair/teeth/shaving (implements provided)"
-  LA31637-4:
-    en: "Needs help but can do about half unaided"
-  LA31638-2:
-    en: "Independent (including buttons, zips, laces, etc.)"
-  LA31627-5:
-    en: "Incontinent (or needs to be given enemas)"
-  LA31626-7:
-    en: "Occasional accident"
-  LA31625-9:
-    en: "Continent"
-  LA31628-3:
-    en: "Incontinent, or catheterized and unable to manage alone"
-  LA31631-7:
-    en: "Needs some help, but can do something alone"
-  LA31632-5:
-    en: "Independent (on and off, dressing, wiping)"
-  LA31633-3:
-    en: "Unable, no sitting balance"
-  LA31634-1:
-    en: "Major help (one or two people, physical), can sit"
-  LA31635-8:
-    en: "Minor help (verbal or physical)"
-  LA31639-0:
-    en: "Immobile or <50 yards"
-  LA31640-8:
-    en: "Wheelchair independent, including corners, >50 yards"
-  LA31641-6:
-    en: "Walks with help of one person (verbal or physical) >50 yards"
-  LA31642-4:
-    en: "Independent (but may use any aid; for example, stick) >50 yards"
-  LA31629-1:
-    en: "Needs help (verbal, physical, carrying aid)"
-  96761-2:
-    en: Total score Barthel Index
+  83184-2: {}
+  83181-8: {}
+  96767-9: {}
+  83182-6: {}
+  96759-6: {}
+  96760-4: {}
+  83183-4: {}
+  83185-9: {}
+  83186-7: {}
+  96758-8: {}
+  LA24937-7: {}
+  LA31630-9: {}
+  LA12302-8: {}
+  LA12304-4: {}
+  LA31636-6: {}
+  LA31643-2: {}
+  LA31644-0: {}
+  LA31637-4: {}
+  LA31638-2: {}
+  LA31627-5: {}
+  LA31626-7: {}
+  LA31625-9: {}
+  LA31628-3: {}
+  LA31631-7: {}
+  LA31632-5: {}
+  LA31633-3: {}
+  LA31634-1: {}
+  LA31635-8: {}
+  LA31639-0: {}
+  LA31640-8: {}
+  LA31641-6: {}
+  LA31642-4: {}
+  LA31629-1: {}
+  96761-2: {}
 
   # === Fluid balance (NLM LOINC API verified 2026-06) ===
-  9108-2:
-    en: Fluid intake total 24 hour
-  9192-6:
-    en: Urine output 24 hour
-  9262-7:
-    en: Fluid output total 24 hour
+  9108-2: {}
+  9192-6: {}
+  9262-7: {}
 
   # === Lipids / endocrine / inflammation (AD-57; codes verified vs NLM LOINC) ===
   # (2085-9 HDL, 2093-3 TC, 2571-8 TG, 2703-7 pO2 are defined once above — no duplicates.)
-  2089-1:
-    en: "Cholesterol in LDL [Mass/volume] in Serum or Plasma"
-  3016-3:
-    en: "Thyrotropin [Units/volume] in Serum or Plasma"
-  4537-7:
-    en: "Erythrocyte [Sedimentation Rate] in Blood by Westergren method"
+  2089-1: {}
+  3016-3: {}
+  4537-7: {}
   # === Cardiac injury markers (AD-55) ===
-  10839-9:
-    en: Troponin I.cardiac [Mass/volume] in Serum or Plasma
-  13969-1:
-    en: Creatine kinase.MB [Mass/volume] in Serum or Plasma
+  10839-9: {}
+  13969-1: {}
   # === Microbiology: culture tests (AD-55) ===  # TODO: verify LOINC codes
-  600-7:
-    en: Bacteria identified in Blood by Culture
-  630-4:
-    en: Bacteria identified in Urine by Culture
-  619-7:
-    en: Bacteria identified in Peritoneal fluid by Culture
-  624-7:
-    en: Bacteria identified in Sputum by Respiratory culture
-  634-6:
-    en: Bacteria identified in Specimen by Aerobe culture
+  600-7: {}
+  630-4: {}
+  619-7: {}
+  624-7: {}
+  634-6: {}
   # === Microbiology: antibiotic susceptibility tests ===
   # Issue #2658: tx.fhir.org $lookup 2026-11-05 (the former 18862-3 / 18866-4
   # / 18908-4 are Amoxicillin+Clavulanate / Azithromycin / Clindamycin).
-  18864-9:
-    en: Ampicillin [Susceptibility]
-  18878-9:
-    en: ceFAZolin [Susceptibility]
-  18895-3:
-    en: "cefTRIAXone [Susceptibility]"
-  18879-7:
-    en: Cefepime [Susceptibility]
-  18906-8:
-    en: Ciprofloxacin [Susceptibility]
-  18928-2:
-    en: Gentamicin [Susceptibility]
+  18864-9: {}
+  18878-9: {}
+  18895-3: {}
+  18879-7: {}
+  18906-8: {}
+  18928-2: {}
   # Issue #264: 18991-2 / 18949-0 / 18943-3 / 18996-1 were retired
   # from LOINC. Replaced with the corresponding LOINC 2.82 ACTIVE codes.
-  19000-9:
-    en: Vancomycin [Susceptibility]
-  18970-4:
-    en: Piperacillin+Tazobactam [Susceptibility]
-  18943-1:
-    en: Meropenem [Susceptibility]
-  18998-5:
-    en: Trimethoprim+Sulfamethoxazole [Susceptibility]
-  72166-2:
-    en: Tobacco smoking status
-  11331-6:
-    en: History of Alcohol use
+  19000-9: {}
+  18970-4: {}
+  18943-1: {}
+  18998-5: {}
+  72166-2: {}
+  11331-6: {}
   # Issue #733: LOINC observation-identifier for JP 要介護度 (long-term care
   # need level) social-history Observation. LOINC 80391-6 STATUS=TRIAL; the
   # German LOINC LONG_COMMON_NAME is "Pflegegrad [Typ]" — Germany's national
@@ -575,40 +378,30 @@ codes:
   # `ja` intentionally omitted — LOINC does not publish an authoritative
   # Japanese translation for this code, and populating a locally-invented
   # display can trip strict validators (mirrors the 11506-3 comment above).
-  80391-6:
-    en: Level of care [Type]
+  80391-6: {}
   # ---------------------------------------------------------------------------
   # DiagnosticReport panel grouping codes (2026-06-22)
   # Verified vs Regenstrief LOINC via NLM Clinical Tables API.
   # ---------------------------------------------------------------------------
   # fix: 労安衛法定健診 panel の canonical LOINC。
   # NLM Clinical Tables API 検証済(2026-07-13)。
-  55418-8:
-    en: "Weight and Height tracking panel"
-  58410-2:
-    en: "CBC panel - Blood by Automated count"
-  24321-2:
-    en: Basic metabolic 2000 panel - Serum or Plasma
-  24325-3:
-    en: Hepatic function 2000 panel - Serum or Plasma
-  57698-3:
-    en: Lipid panel with direct LDL - Serum or Plasma
-  24356-8:
-    en: Urinalysis complete panel - Urine
-  24336-0:
-    en: Gas panel - Arterial blood
+  55418-8: {}
+  58410-2: {}
+  24321-2: {}
+  24325-3: {}
+  57698-3: {}
+  24356-8: {}
+  24336-0: {}
   # NLM Clinical Tables verified (clinicaltables.nlm.nih.gov/api/loinc_items).
   # PT 5902-2 already present above; Fibrinogen 3255-7 also already present.
-  14979-9:
-    en: "aPTT in Platelet poor plasma by Coagulation assay"
-  48065-7:
+  14979-9: {}
+  48065-7: {}
     # NLM Clinical Tables LONG_COMMON_NAME = "Fibrin D-dimer FEU [Mass/volume]
     # in Platelet poor plasma"; COMPONENT="Fibrin D-dimer FEU".
     # clinosim convention uses clean short names (TestLoincDisplay guards
     # against [Mass/volume] etc.). FEU is the canonical unit for clinosim's
     # locale reference range (US 0.5 ug/mL / JP 1.0 ug/mL — both FEU,
     # JCCLS 2022).
-    en: "Fibrin D-dimer FEU [Mass/volume] in Platelet poor plasma"
   # === HAI culture LOINCs (PR-B) ===
   # 600-7 (Blood), 630-4 (Urine), 624-7 (Sputum) are already registered
   # above in the existing microbiology block; PR-B reuses those rather
@@ -616,66 +409,44 @@ codes:
   # tx.fhir.org LOINC 2.83 $lookup verified 2026-10-27 (COMPONENT
   # "Early warning score", METHOD_TYP "EWS", STATUS ACTIVE). Generic EWS
   # total, emitted alongside the clinosim NEWS2 code on US output.
-  115635-5:
-    en: Early warning score EWS
+  115635-5: {}
   # Issue #269: 90557-9 removed — NEWS2 does not have a
   # canonical LOINC 2.82 code (the earlier verification comment
   # was mistaken). Now emitted under the clinosim-owned `nursing-scores`
   # CodeSystem — see `clinosim/codes/data/clinosim-nursing-scores.yaml`.
   #  analyte LOINCs verified via NLM
   # Clinical Table Search Service (clinicaltables.nlm.nih.gov/api/loinc_items/v3/search).
-  2777-1:
-    en: "Phosphate [Mass/volume] in Serum or Plasma"
+  2777-1: {}
   # Issue #264: 32340-6 was retired from LOINC. Real active
   # replacement for Beta hydroxybutyrate in Blood is 104816-4 (verified
   # against LOINC 2.82 master table).
-  104816-4:
-    en: "Beta hydroxybutyrate [Moles/volume] in Blood"
+  104816-4: {}
   # Issue #264: 30794-3 was retired from LOINC. Real active
   # replacements for Chest CT (verified against LOINC 2.82) are 29252-4 for
   # WO contrast and 24628-0 for W contrast IV.
-  29252-4:
-    en: CT Chest WO contrast
-  24628-0:
-    en: CT Chest W contrast IV
-  1863-0:
-    en: "Anion gap in Serum or Plasma by Calculated.4Ions"
-  33452-4:
-    en: "Maximum expiratory gas flow Respiratory system airway"
-  20565-8:
-    en: "Carbon dioxide, total [Moles/volume] in Blood"
-  2028-9:
-    en: "Carbon dioxide, total [Moles/volume] in Serum or Plasma"
-  6295-0:
-    en: Complement C3d [Presence] in Red Blood Cells
-  19123-9:
-    en: "Magnesium [Mass/volume] in Serum or Plasma"
-  24357-6:
-    en: "Urinalysis macro (dipstick) panel - Urine"
+  29252-4: {}
+  24628-0: {}
+  1863-0: {}
+  33452-4: {}
+  20565-8: {}
+  2028-9: {}
+  6295-0: {}
+  19123-9: {}
+  24357-6: {}
   # Tumor markers (Issue #957 slice 1). Codes verified against
   # NLM Clinical Table Search Service LOINC API (2026-08).
-  2039-6:
-    en: "Carcinoembryonic Ag [Mass/volume] in Serum or Plasma"
-  24108-3:
-    en: "Cancer Ag 19-9 [Units/volume] in Serum or Plasma"
-  1834-1:
-    en: "Alpha-1-Fetoprotein [Mass/volume] in Serum or Plasma"
-  93768-0:
-    en: "Acarboxyprothrombin [Units/volume] in Serum or Plasma"
-  6875-9:
-    en: "Cancer Ag 15-3 [Units/volume] in Serum or Plasma"
-  2857-1:
-    en: "Prostate specific Ag [Mass/volume] in Serum or Plasma"
+  2039-6: {}
+  24108-3: {}
+  1834-1: {}
+  93768-0: {}
+  6875-9: {}
+  2857-1: {}
   # Therapeutic drug monitoring (Issue #757 remaining). Codes verified
   # against NLM Clinical Table Search Service LOINC API (2026-08).
-  10535-3:
-    en: "Digoxin [Mass/volume] in Serum or Plasma"
-  14334-7:
-    en: "Lithium [Moles/volume] in Serum or Plasma"
-  77348-1:
-    en: "Tacrolimus [Mass/volume] in Blood --trough"
-  3521-2:
-    en: "cycloSPORINE [Mass/volume] in Serum"
+  10535-3: {}
+  14334-7: {}
+  77348-1: {}
+  3521-2: {}
 
   # Mental-health assessment scores — Issue #1281 / META #1137
   # mental-health cluster. All codes verified via tx.fhir.org $lookup
@@ -685,45 +456,33 @@ codes:
   # The axes landed as additions to the existing observation emit
   # path rather than a dedicated ``modules/mental_health/`` package.
   # NLM Clinical Tables LOINC API verified 2026-10-27.
-  57130-7:
-    en: Newborn screening report - overall interpretation
-  44249-1:
-    en: "PHQ-9 quick depression assessment panel [Reported.PHQ]"
-  70274-6:
-    en: "Generalized anxiety disorder 7 item (GAD-7) total score [Reported.PHQ]"
+  57130-7: {}
+  44249-1: {}
+  70274-6: {}
   # Issue #3157: C-SSRS ideation severity (tx.fhir.org $lookup, LOINC 2.83).
-  93293-9:
-    en: "Most severe suicidal ideation 1 month"
-  89204-2:
-    en: "Patient Health Questionnaire-9: Modified for Teens total score [Reported.PHQ.Teen]"
+  93293-9: {}
+  89204-2: {}
   # Issue #3751: EPDS total score (tx.fhir.org $lookup 2026-11-25, ACTIVE).
-  99046-5:
-    en: "Total score [EPDS]"
+  99046-5: {}
   # Issue #3837: apnea-hypopnea index and the polysomnography report
   # (tx.fhir.org $lookup 2026-11-26, ACTIVE).
-  69990-0:
-    en: "Apnea hypopnea index 24 hour"
-  28633-6:
-    en: "Polysomnography (sleep) study"
-  55757-9:
-    en: "Patient Health Questionnaire 2 item (PHQ-2) [Reported]"
+  69990-0: {}
+  28633-6: {}
+  55757-9: {}
   # Phase 3.α (#1807-follow-up) — blood-type LOINC codes previously
   # mirrored in a fallback dict inside fhir_r4/labs/blood_type.py.
   # Moved to the authority yaml so `code_lookup("loinc", ...)` resolves
   # them without the module-local fallback.
-  883-9:
-    en: ABO group [Type] in Blood
-  10331-7:
-    en: Rh [Type] in Blood
+  883-9: {}
+  10331-7: {}
 
   # === Imaging procedure codes (META #1805 Phase B.2) ===
   # Pre-#1805 Phase B.2 the EN+JA imaging-procedure displays lived
   # inline on body_sites.yaml::procedure_codes[*].display_en/ja. These
   # 19 LOINC codes are the authority counterparts.
   #
-  # EN values are the LOINC Long Common Name (LCN) from the
-  # authoritative snapshot ``clinosim/codes/authoritative/
-  # loinc_2_83_tx.json`` (LOINC 2.83 via tx.fhir.org). JA values are the
+  # EN values are the LOINC Long Common Name (LCN), read from the bundled
+  # LoincTableCore.csv (LOINC 2.83). JA values are the
   # clinosim-curated translations currently emitted by the simulator
   # (body_sites.yaml composite labels), kept here as the single source
   # of truth and byte-preserving current FHIR output.
@@ -737,417 +496,237 @@ codes:
   # with 36484-4 (`CT Hip WO contrast`, Multisection^WO contrast) verified
   # via NLM Clinical Table Search Service
   # (clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=CT+Hip+WO+contrast).
-  36484-4:
-    en: CT Hip WO contrast
+  36484-4: {}
   # Issue #2657 (tx.fhir.org $expand 2026-11-06).
-  36669-0:
-    en: XR Cervical spine 2 Views
-  36670-8:
-    en: XR Lumbar spine 2 Views
+  36669-0: {}
+  36670-8: {}
   # Issue #2699 (tx.fhir.org $lookup 2026-11-06).
-  36554-4:
-    en: XR Chest Single view
-  37498-3:
-    en: CTA Head vessels and Neck vessels W contrast IV
-  36881-1:
-    en: MRA Head vessels WO contrast
-  36572-6:
+  36554-4: {}
+  37498-3: {}
+  36881-1: {}
+  36572-6: {}
     # LOINC 36572-6 is `XR Chest AP` — a single AP (anteroposterior)
     # projection, typically portable/supine. The JA was authored as
     # "正面・側面" (AP+Lateral) in Phase B.2 Part 1 at a time when
     # body_sites.yaml used this LOINC for the 2-view standing variant;
     # #1851 split the 2-view variant to 42272-5, and 36572-6's JA now
     # correctly reads as 1-view AP.
-    en: XR Chest AP
   # 29252-4 (CT Chest WO contrast) and 24628-0 (CT Chest W contrast IV)
   # are already registered above (Issue #264 — Chest CT
   # replacement for retired 30794-3). Not duplicated here.
-  30799-1:
-    en: CT Head WO contrast
-  24725-4:
-    en: CT Head
-  30657-1:
-    en: MR Brain WO contrast
-  24799-9:
-    en: XR Abdomen AP
-  37636-8:
-    en: XR Abdomen Views
-  41806-1:
-    en: CT Abdomen
+  30799-1: {}
+  24725-4: {}
+  30657-1: {}
+  24799-9: {}
+  37636-8: {}
+  41806-1: {}
   # #1851 abdomen CT contrast-state split (follow-up of Phase B.2 Part 2).
   # body_sites.yaml used 41806-1 (CT Abdomen, no contrast qualifier) for
   # both the CT_non_contrast and CT_contrast variants, so the LOINC
   # canonical display converged on "CT Abdomen" for both and the
   # contrast-state semantic was lost. Mirrors the chest split (29252-4
   # WO + 24628-0 W). Verified via NLM Clinical Table Search Service.
-  36424-0:
-    en: CT Abdomen WO contrast
+  36424-0: {}
   # Issue #2654: CT abdomen and pelvis (tx.fhir.org $lookup 2026-11-05).
-  36952-0:
-    en: CT Abdomen and Pelvis WO contrast
-  36813-4:
-    en: CT Abdomen and Pelvis W contrast IV
-  79103-8:
-    en: CT Abdomen W contrast IV
+  36952-0: {}
+  36813-4: {}
+  79103-8: {}
   # #1851 chest 2-view-vs-1-view split. body_sites.yaml used 36572-6
   # (XR Chest AP — AP projection, portable supine) for both the
   # CR_PA_Lateral (standing 2-view) and CR_PA (portable 1-view) variants.
   # 42272-5 is the LOINC for the 2-view standing exam.
-  42272-5:
-    en: XR Chest PA and Lateral
+  42272-5: {}
   # Issue #3113: the studies disease protocols order (tx.fhir.org $lookup
   # 2026-11-10, all ACTIVE).
-  79077-4:
-    en: CTA Pulmonary arteries for pulmonary embolus W contrast IV
-  69908-2:
-    en: CTA Abdominal vessels and Pelvis vessels W contrast IV
-  39142-5:
-    en: CT perfusion Head W contrast IV
-  30592-0:
-    en: CT Cervical spine WO contrast
-  37459-5:
-    en: CT Wrist WO contrast
-  36477-8:
-    en: CT Hand WO contrast
-  30624-1:
-    en: CT Lower extremity W contrast IV
-  46306-7:
-    en: CT Whole body W contrast IV
-  37622-8:
-    en: XR Pelvis AP
-  30704-1:
-    en: US Abdomen limited
-  85475-2:
-    en: US Heart Transesophageal
-  24682-7:
-    en: RF videography Hypopharynx and Esophagus Views W liquid and paste contrast PO during swallowing
-  72254-6:
-    en: CT Chest and Abdomen and Pelvis W contrast IV
-  72253-8:
-    en: CT Chest and Abdomen and Pelvis WO contrast
+  79077-4: {}
+  69908-2: {}
+  39142-5: {}
+  30592-0: {}
+  37459-5: {}
+  36477-8: {}
+  30624-1: {}
+  46306-7: {}
+  37622-8: {}
+  30704-1: {}
+  85475-2: {}
+  24682-7: {}
+  72254-6: {}
+  72253-8: {}
   # Issue #2870: screening mammography (tx.fhir.org $lookup 2026-11-08).
-  24606-6:
-    en: MG Breast Screening
+  24606-6: {}
   # #1851 wrist view-count split. body_sites.yaml used 24619-9 (XR Wrist
   # Views, no view-count qualifier) for both 2-view and 3-view variants.
   # Distinct LOINCs now carry the view-count semantic.
-  37925-5:
-    en: XR Wrist 2 Views
-  37926-3:
-    en: XR Wrist 3 Views
-  24558-9:
-    en: US Abdomen
-  38036-0:
-    en: US Kidney
-  99607-4:
-    en: US.doppler Lower extremity vein - bilateral for venous mapping
-  80861-8:
-    en: US Lower extremity soft tissue
-  24722-1:
-    en: XR Hand 3 Views
-  36663-3:
-    en: XR Hip 2 Views
-  44198-0:
-    en: XR Knee 1 or 2 Views
+  37925-5: {}
+  37926-3: {}
+  24558-9: {}
+  38036-0: {}
+  99607-4: {}
+  80861-8: {}
+  24722-1: {}
+  36663-3: {}
+  44198-0: {}
   # Issue #2621: electrocardiogram (tx.fhir.org $lookup 2026-11-06).
-  11524-6:
-    en: EKG study
+  11524-6: {}
   # Issue #2655: imaging procedure codes (tx.fhir.org $expand 2026-11-06).
-  36294-7:
-    en: XR Ankle 3 Views
-  36305-1:
-    en: XR Foot 3 Views
-  37840-6:
-    en: XR Shoulder 2 Views
-  59281-6:
-    en: US Heart Transthoracic
-  37174-0:
-    en: RFA Coronary arteries Views W contrast IA
-  24616-5:
-    en: US Carotid arteries
-  58740-2:
-    en: MRCP Abdomen WO contrast
-  25019-1:
-    en: US Urinary bladder
-  44203-8:
-    en: Portable XR Cervical and thoracic and lumbar spine Views
-  24932-6:
-    en: CT Cervical spine
-  24968-0:
-    en: MR Lumbar spine
-  24619-9:
-    en: XR Wrist Views
+  36294-7: {}
+  36305-1: {}
+  37840-6: {}
+  59281-6: {}
+  37174-0: {}
+  24616-5: {}
+  58740-2: {}
+  25019-1: {}
+  44203-8: {}
+  24932-6: {}
+  24968-0: {}
+  24619-9: {}
   # Issue #2138: toxicology screen (NLM Clinical Tables, LOINC 2.82).
-  5643-2:
-    en: Ethanol [Mass/volume] in Serum or Plasma
-  3298-7:
-    en: Acetaminophen [Mass/volume] in Serum or Plasma
-  4024-6:
-    en: Salicylates [Mass/volume] in Serum or Plasma
-  69739-1:
-    en: Drugs of abuse panel - Urine by Screen method
+  5643-2: {}
+  3298-7: {}
+  4024-6: {}
+  69739-1: {}
 
   # === Issue #2260: emitted codes registered with their tx.fhir.org LOINC display ===
-  76690-7:
-    en: "Sexual orientation"
-  11341-5:
-    en: "History of Occupation"
-  85354-9:
-    en: "Blood pressure panel with all children optional"
-  9271-8:
-    en: "10 minute Apgar Score"
-  9274-2:
-    en: "5 minute Apgar Score"
-  58941-6:
-    en: "Bilirubin [Mass/volume] in Skin"
-  59408-5:
-    en: "Oxygen saturation in Arterial blood by Pulse oximetry"
-  54089-8:
-    en: "Newborn screening panel American Health Information Community (AHIC)"
-  18748-4:
-    en: "Diagnostic imaging study"
-  18782-3:
-    en: "Radiology Study observation (narrative)"
-  19005-8:
-    en: "Radiology Imaging study [Impression] (narrative)"
-  18725-2:
-    en: "Microbiology studies (set)"
-  LP29693-6:
-    en: "Lab"
-  LP7819-8:
-    en: "MICRO"
-  24373-3:
-    en: "Ferritin [Mass/volume] in Blood"
-  34119-8:
-    en: "Nursing Facility Initial Evaluation Note"
-  75859-9:
-    en: "Modified rankin scale"
-  72088-8:
-    en: "Clinical Dementia Rating scale [CDR]"
+  76690-7: {}
+  11341-5: {}
+  85354-9: {}
+  9271-8: {}
+  9274-2: {}
+  58941-6: {}
+  59408-5: {}
+  54089-8: {}
+  18748-4: {}
+  18782-3: {}
+  19005-8: {}
+  18725-2: {}
+  LP29693-6: {}
+  LP7819-8: {}
+  24373-3: {}
+  34119-8: {}
+  75859-9: {}
+  72088-8: {}
   # === Issue #2391: Composition section codes, with their tx.fhir.org LOINC display ===
-  61150-9:
-    en: "Subjective Narrative"
-  61149-1:
-    en: "Objective Narrative"
-  29299-5:
-    en: "Reason for visit Narrative"
-  62387-6:
-    en: "Interventions Narrative"
-  47420-5:
-    en: "Functional Status Assessment Note"
-  61146-7:
-    en: "Goals Narrative"
-  30954-2:
-    en: "Relevant diagnostic tests/laboratory data note"
-  69440-6:
-    en: "Disease onset to death interval"
-  59776-5:
-    en: "Procedure findings Narrative"
-  59773-2:
-    en: "Procedure specimens taken Narrative"
-  59770-8:
-    en: "Procedure estimated blood loss Narrative"
-  59774-0:
-    en: "Procedure anesthesia Narrative"
-  55109-3:
-    en: "Complications Document"
-  85847-2:
-    en: "Patient Care team information"
+  61150-9: {}
+  61149-1: {}
+  29299-5: {}
+  62387-6: {}
+  47420-5: {}
+  61146-7: {}
+  30954-2: {}
+  69440-6: {}
+  59776-5: {}
+  59773-2: {}
+  59770-8: {}
+  59774-0: {}
+  55109-3: {}
+  85847-2: {}
   # === Issue #2392: 1-minute Apgar (tx.fhir.org $lookup) ===
-  9272-6:
-    en: "1 minute Apgar Score"
+  9272-6: {}
   # Issue #2583: lab orders the protocols place by name (verified via tx.fhir.org $lookup, LOINC 2.83, ACTIVE).
-  17351-8:
-    en: "Neutrophil cytoplasmic Ab [Presence] in Serum"
-  3274-8:
-    en: "Heparin unfractionated [Units/volume] in Platelet poor plasma by Chromogenic method"
-  42176-8:
-    en: "1,3 beta glucan [Mass/volume] in Serum"
-  2143-6:
-    en: "Cortisol [Mass/volume] in Serum or Plasma"
-  1968-7:
-    en: "Bilirubin.direct [Mass/volume] in Serum or Plasma"
-  711-2:
-    en: "Eosinophils [#/volume] in Blood by Automated count"
-  49135-7:
-    en: "Fractional excretion of sodium [Ratio] in Urine and Serum or Plasma"
-  3024-7:
-    en: "Thyroxine (T4) free [Mass/volume] in Serum or Plasma"
-  2276-4:
-    en: "Ferritin [Mass/volume] in Serum or Plasma"
-  601-5:
-    en: Fungus identified in Blood by Culture
-  44357-2:
-    en: "Galactomannan Ag [Units/volume] in Serum or Plasma by Immunoassay"
-  57761-9:
-    en: "Heparin induced platelet Ab [Presence] in Serum or Plasma by Immunoassay"
-  32637-1:
-    en: "Urease [Presence] in Tissue"
-  4542-7:
-    en: "Haptoglobin [Mass/volume] in Serum or Plasma"
-  2692-2:
-    en: Osmolality of Serum or Plasma
-  47255-5:
-    en: "Procollagen type I.N-terminal propeptide [Mass/volume] in Serum or Plasma"
-  2731-8:
-    en: "Parathyrin.intact [Mass/volume] in Serum or Plasma"
-  14338-8:
-    en: "Prealbumin [Mass/volume] in Serum or Plasma"
-  2106-3:
-    en: "Choriogonadotropin [Presence] in Urine"
-  80381-7:
-    en: Influenza virus A and B Ag panel - Upper respiratory specimen by Rapid immunoassay
-  78012-2:
-    en: "Streptococcus pyogenes Ag [Presence] in Throat by Rapid immunoassay"
-  17849-1:
-    en: Reticulocytes/Erythrocytes in Blood by Automated count
-  6460-0:
-    en: Bacteria identified in Sputum by Culture
-  17837-6:
-    en: "Acid phosphatase tartrate resistant [Enzymatic activity/volume] in Serum"
-  4049-3:
-    en: "Theophylline [Mass/volume] in Serum or Plasma"
-  2161-8:
-    en: "Creatinine [Mass/volume] in Urine"
-  2955-3:
-    en: "Sodium [Moles/volume] in Urine"
-  62292-8:
-    en: "25-Hydroxyvitamin D3+25-Hydroxyvitamin D2 [Mass/volume] in Serum or Plasma"
-  49774-3:
-    en: "Glomerular basement membrane Ab [Units/volume] in Serum"
-  24351-9:
-    en: Protein electrophoresis panel - Serum or Plasma
-  34544-7:
-    en: "Complement C3 and C4 panel [Mass/volume] - Serum or Plasma"
-  50190-8:
-    en: Iron and Iron binding capacity panel - Serum or Plasma
-  34532-2:
-    en: Blood type and Indirect antibody screen panel - Blood
+  17351-8: {}
+  3274-8: {}
+  42176-8: {}
+  2143-6: {}
+  1968-7: {}
+  711-2: {}
+  49135-7: {}
+  3024-7: {}
+  2276-4: {}
+  601-5: {}
+  44357-2: {}
+  57761-9: {}
+  32637-1: {}
+  4542-7: {}
+  2692-2: {}
+  47255-5: {}
+  2731-8: {}
+  14338-8: {}
+  2106-3: {}
+  80381-7: {}
+  78012-2: {}
+  17849-1: {}
+  6460-0: {}
+  17837-6: {}
+  4049-3: {}
+  2161-8: {}
+  2955-3: {}
+  62292-8: {}
+  49774-3: {}
+  24351-9: {}
+  34544-7: {}
+  50190-8: {}
+  34532-2: {}
   # Issue #2587 (tx.fhir.org $lookup 2026-11-06).
-  890-4:
-    en: Blood group antibody screen [Presence] in Serum or Plasma
-  1250-0:
-    en: "Major crossmatch [Interpretation]"
-  34558-7:
-    en: Cell count panel - Peritoneal fluid
-  1749-1:
-    en: Albumin [Mass/volume] in Peritoneal fluid
-  2883-7:
-    en: Protein [Mass/volume] in Peritoneal fluid
-  8061-4:
-    en: Nuclear Ab [Presence] in Serum
-  11572-5:
-    en: Rheumatoid factor [Units/volume] in Serum or Plasma
+  890-4: {}
+  1250-0: {}
+  34558-7: {}
+  1749-1: {}
+  2883-7: {}
+  8061-4: {}
+  11572-5: {}
 
   # === Issue #4831: US Core screening assessments (SDOH, depression, exercise, disability) and pregnancy ===
   # Every code and answer code read on tx.fhir.org ($lookup, LOINC 2.83) 2026-12-12.
-  71802-3:
-    en: "Housing status"
-  88122-7:
-    en: "Within the past 12 months we worried whether our food would run out before we got money to buy more"
-  88123-5:
-    en: "Within the past 12 months the food we bought just didn't last and we didn't have money to get more"
-  93030-5:
-    en: "Has lack of transportation kept you from medical appointments, meetings, work, or from getting things needed for daily living"
-  96779-4:
-    en: "Has the electric, gas, oil, or water company threatened to shut off services in your home in past 12 months"
-  44261-6:
-    en: "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]"
-  44250-9:
-    en: "Little interest or pleasure in doing things in last 2 weeks"
-  44255-8:
-    en: "Feeling down, depressed, or hopeless in last 2 weeks"
-  44259-0:
-    en: "Trouble falling or staying asleep, or sleeping too much in last 2 weeks [Reported.PHQ]"
-  44254-1:
-    en: "Feeling tired or having little energy in last 2 weeks [Reported.PHQ]"
-  44251-7:
-    en: "Poor appetite or overeating in last 2 weeks [Reported.PHQ]"
-  44258-2:
-    en: "Feeling bad about yourself - or that you are a failure or have let yourself or your family down in last 2 weeks [Reported.PHQ]"
-  44252-5:
-    en: "Trouble concentrating on things, such as reading the newspaper or watching television in last 2 weeks [Reported.PHQ]"
-  44253-3:
-    en: "Moving or speaking so slowly that other people could have noticed. Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual in last 2 weeks [Reported.PHQ]"
-  44260-8:
-    en: "Thoughts that you would be better off dead, or of hurting yourself in some way in last 2 weeks [Reported.PHQ]"
-  89555-7:
-    en: "How many days per week did you engage in moderate to strenuous physical activity in the last 30 days"
-  68516-4:
-    en: "On those days that you engage in moderate to strenuous exercise, how many minutes, on average, do you exercise"
-  89574-8:
-    en: "Exercise Vital Sign (EVS)"
-  69856-3:
-    en: "Are you deaf, or do you have serious difficulty hearing"
-  69857-1:
-    en: "Are you blind, or do you have serious difficulty seeing, even when wearing glasses"
-  69858-9:
-    en: "Because of a physical, mental, or emotional condition, do you have serious difficulty concentrating, remembering, or making decisions"
-  69859-7:
-    en: "Do you have serious difficulty walking or climbing stairs"
-  69860-5:
-    en: "Do you have difficulty dressing or bathing"
-  69861-3:
-    en: "Because of a physical, mental, or emotional condition, do you have difficulty doing errands alone such as visiting a physician's office or shopping"
-  82810-3:
-    en: "Pregnancy status"
-  86645-9:
-    en: "Pregnancy intention in the next year - Reported"
-  LA31993-1:
-    en: "I have a steady place to live"
-  LA31994-9:
-    en: "I have a place to live today, but I am worried about losing it in the future"
-  LA31995-6:
-    en: "I do not have a steady place to live (I am temporarily staying with others, in a hotel, in a shelter, living outside on the street, on a beach, in a car, abandoned building, bus or train station, or in a park)"
-  LA28397-0:
-    en: "Often true"
-  LA6729-3:
-    en: "Sometimes true"
-  LA28398-8:
-    en: "Never true"
-  LA33-6:
-    en: "Yes"
-  LA32-8:
-    en: "No"
-  LA30133-5:
-    en: "Yes, it has kept me from medical appointments or from getting my medications"
-  LA30134-3:
-    en: "Yes, it has kept me from non-medical meetings, appointments, work, or from getting things that I need"
-  LA6568-5:
-    en: "Not at all"
-  LA6569-3:
-    en: "Several days"
-  LA6570-1:
-    en: "More than half the days"
-  LA6571-9:
-    en: "Nearly every day"
+  71802-3: {}
+  88122-7: {}
+  88123-5: {}
+  93030-5: {}
+  96779-4: {}
+  44261-6: {}
+  44250-9: {}
+  44255-8: {}
+  44259-0: {}
+  44254-1: {}
+  44251-7: {}
+  44258-2: {}
+  44252-5: {}
+  44253-3: {}
+  44260-8: {}
+  89555-7: {}
+  68516-4: {}
+  89574-8: {}
+  69856-3: {}
+  69857-1: {}
+  69858-9: {}
+  69859-7: {}
+  69860-5: {}
+  69861-3: {}
+  82810-3: {}
+  86645-9: {}
+  LA31993-1: {}
+  LA31994-9: {}
+  LA31995-6: {}
+  LA28397-0: {}
+  LA6729-3: {}
+  LA28398-8: {}
+  LA33-6: {}
+  LA32-8: {}
+  LA30133-5: {}
+  LA30134-3: {}
+  LA6568-5: {}
+  LA6569-3: {}
+  LA6570-1: {}
+  LA6571-9: {}
   # === US Core 9.0.0 advance directives and care preferences ===
   # Displays are the LOINC 2.83 designations returned by tx.fhir.org $lookup on 2026-12-12.
   # The first six are members of the ADI DocumentReference type value set
   # (VSAC 2.16.840.1.113762.1.4.1115.41); 42348-3 and 93037-0 are also members of the
   # ADI category value set (2.16.840.1.113883.11.20.9.69.4).
-  42348-3:
-    en: Advance Healthcare Directives
-  86533-7:
-    en: Patient Living Will
-  64298-3:
-    en: Power of Attorney
-  92664-2:
-    en: Power of Attorney and Living Will
-  84095-9:
-    en: Do Not Resuscitate
-  93037-0:
-    en: Portable Medical Order Form
-  45473-6:
-    en: Advance healthcare directive completed
-  75773-2:
-    en: Goals, preferences, and priorities for medical treatment Narrative - Reported
-  95541-9:
-    en: Care experience preference
+  42348-3: {}
+  86533-7: {}
+  64298-3: {}
+  92664-2: {}
+  84095-9: {}
+  93037-0: {}
+  45473-6: {}
+  75773-2: {}
+  95541-9: {}
   # Portable medical order ServiceRequest: the category and the CPR order answers.
-  100822-6:
-    en: Cardiopulmonary resuscitation orders
-  LA33470-8:
-    en: Yes CPR
-  LA33471-6:
-    en: "No CPR: Do Not Attempt Resuscitation."
+  100822-6: {}
+  LA33470-8: {}
+  LA33471-6: {}
+# Part codes (LP...) show the PartName column of Part.csv. The code listed here shows its PartDisplayName column
+# instead (the name every release of clinosim has emitted for it: "Radiology", where PartName is the abbreviation RAD).
+part_display_name_codes:
+  - LP29684-5

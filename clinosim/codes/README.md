@@ -154,7 +154,7 @@ clinosim/codes/
   icd10.py                        ICD-10 displays, condition short names,
                                   MEDIS crosswalk
   jlac10.py                       JLAC10 / JP-CLINS lab accessor
-  loinc.py                        LOINC display and coding
+  loinc.py                        LOINC display and coding; English names and third-party notices read from the bundled LOINC release files
   medis.py                        MEDIS disease-name key numbers
   prefectures.py                  JIS X 0401 prefecture codes
   route.py                        medication-route vocabulary and YAML route validator
@@ -166,7 +166,7 @@ clinosim/codes/
   icd10cm.py                      ICD-10-CM English names: the long description in the bundled CDC release file
   us_core_package.py              US Core profile addresses and category displays, read from the bundled package
   upstream.py                     shared cached loader of upstream files as published (docs/design-guides/upstream-files-spec.md)
-  upstream/                       upstream files bundled unmodified (the SNOMED CT Global Patient Set zip, the CDC CVX file, the CDC ICD-10-CM release zip, the US Core package)
+  upstream/                       upstream files bundled unmodified (the SNOMED CT Global Patient Set zip, the CDC CVX file, the CDC ICD-10-CM release zip, the US Core package, three LOINC release files and the LOINC licence)
   ucum.py                         UCUM units for FHIR Quantities
   yj.py                           YJ / HOT JP drug code formats and the
                                   YJ codes verified against the MEDIS

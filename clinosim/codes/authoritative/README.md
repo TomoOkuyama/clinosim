@@ -17,7 +17,6 @@ Which display texts equal which snapshot (and which are clinosim's own wording o
 
 | File | Source | Fetched | Notes |
 |---|---|---|---|
-| `loinc_2_83_tx.json` | LOINC 2.83 as served by tx.fhir.org (`$lookup`: display + designations) | 2026-11-10 | The codes of `loinc.yaml` with `display` (LONG_COMMON_NAME), `short_display` (SHORTNAME), the other English designations and `status`. Each `en` display must be one of them: the FHIR validator rejects clinical shorthand (Issue #3127, replacing the 2.82 extract). |
 | `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` / `CodeSystem-icd-10.json` (`http://hl7.org/fhir/sid/icd-10`, content `complete`) | 2026-07-19 | The WHO ICD-10 codes clinosim emits (`metadata.clinosim_codes_missing_from_source` counts the referenced codes absent upstream). |
 | `icd10_mhlw_2013_ja.json` | MHLW 基本分類表 (ICD-10 2013年版準拠), `https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx` (sheet 基本分類表データ) | 2026-11-01 | Official Japanese names of the ICD-10 codes in `icd-10.yaml`; the `ja` field must equal them verbatim (Issue #2360). |
 | `shinryo_koui_ssk_20261013_ja.json` | 社会保険診療報酬支払基金 基本マスター 医科診療行為マスター (`s_ALL20261013.csv`), `https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html` | 2026-11-01 | Master names of the codes registered in `k-codes.yaml` (keyed by 点数表区分番号 or 区分番号-枝番); each `ja` display must be one of them, or the 区分 name they start with (Issue #2340). |
@@ -84,9 +83,8 @@ This is the 5th layer of the silent-no-op defense.
 ## Refresh workflow
 
 1. Change the edition of the source in `../sources.yaml`.
-2. Run `clinosim terminology refresh <source id>` (`--dry-run` first). LOINC is
-   rebuilt from tx.fhir.org by `scripts/refresh_authoritative_tx.py`, RxNorm by
-   `scripts/refresh_rxnorm_scd.py`, the MEDIS YJ subset by
+2. Run `clinosim terminology refresh <source id>` (`--dry-run` first). RxNorm is
+   rebuilt by `scripts/refresh_rxnorm_scd.py`, the MEDIS YJ subset by
    `scripts/refresh_authoritative_yj_used.py` (see "Verifying a new YJ code"); a source
    without a script prints its manual procedure (`refresh_procedure` in the manifest).
 3. Inspect the diff in the snapshot files.

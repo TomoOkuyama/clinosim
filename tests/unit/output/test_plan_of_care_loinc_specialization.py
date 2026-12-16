@@ -63,9 +63,11 @@ def test_new_loincs_are_registered_in_loinc_yaml() -> None:
     codes = loinc.get("codes", {})
     assert "64295-9" in codes
     assert "34895-3" in codes
-    # tx.fhir.org LOINC $lookup displays (Issue #2391, 2026-11-01).
-    assert codes["64295-9"]["en"] == "Nurse Plan of Care Note"
-    assert codes["34895-3"]["en"] == "Education Note"
+    # The LONG_COMMON_NAMEs of the LOINC release files bundled under codes/upstream/ (Issue #2391).
+    from clinosim.codes import display
+
+    assert display("loinc", "64295-9", "en") == "Nurse Plan of Care Note"
+    assert display("loinc", "34895-3", "en") == "Education Note"
 
 
 def test_generic_plan_slug_still_uses_18776_5() -> None:
