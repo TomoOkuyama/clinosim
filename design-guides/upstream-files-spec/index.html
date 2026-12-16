@@ -2975,6 +2975,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#12-loinc-regenstrief-institute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. LOINC (Regenstrief Institute)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3041,7 +3052,7 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>tsv</code>, <code>csv</code> or <code>psv</code> (a plain table, tab-, comma- or <code>\|</code>-separated), <code>json</code> (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; <code>members</code> stays empty), <code>zip-member</code> (an archive) or <code>fhir-package</code> (a <code>.tgz</code> FHIR package); a <code>fixed-width</code> text is read as a member only</td>
+<td><code>tsv</code>, <code>csv</code> or <code>psv</code> (a plain table, tab-, comma- or <code>\|</code>-separated), <code>json</code> (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; <code>members</code> stays empty), <code>document</code> (a text that ships beside the data, such as the owner's licence: the hash is pinned and it is never parsed), <code>zip-member</code> (an archive) or <code>fhir-package</code> (a <code>.tgz</code> FHIR package); a <code>fixed-width</code> text is read as a member only</td>
 </tr>
 <tr>
 <td><code>key</code></td>
@@ -3118,7 +3129,7 @@
 <li>Run the guard tests (section 6).</li>
 </ol>
 <h2 id="5-updating-a-source-a-new-release">5. Updating a source (a new release)<a class="headerlink" href="#5-updating-a-source-a-new-release" title="Permanent link">&para;</a></h2>
-<p>How a maintainer learns of a new release: the weekly workflow <code>.github/workflows/terminology-update-watch.yml</code> runs <code>clinosim terminology update --check --json</code> and opens one issue per source and newer edition (label <code>terminology-update</code>, title <code>chore(terminology): &lt;source id&gt; &lt;edition&gt; is available</code>). A source whose owner publishes no machine-readable listing (<code>update_check.kind: none</code>) declares <code>update_check.expected_months</code> in the manifest, and the workflow opens one "check by hand" reminder per source in each of those months (SNOMED CT GPS: January and July; Cabinet Office holidays: February; CDC CVX: quarterly, because CDC documents no schedule). A failed check (<code>unknown</code>) is only written to the job summary. The workflow never closes or edits an issue it did not create; the maintainer closes the issue with the decision (move or stay). The decisions of the workflow are in <code>clinosim/codes/update_watch.py</code> (<code>tests/unit/codes/test_update_watch_4961.py</code>).</p>
+<p>How a maintainer learns of a new release: the weekly workflow <code>.github/workflows/terminology-update-watch.yml</code> runs <code>clinosim terminology update --check --json</code> and opens one issue per source and newer edition (label <code>terminology-update</code>, title <code>chore(terminology): &lt;source id&gt; &lt;edition&gt; is available</code>). A source whose owner publishes no machine-readable listing (<code>update_check.kind: none</code>) declares <code>update_check.expected_months</code> in the manifest, and the workflow opens one "check by hand" reminder per source in each of those months (SNOMED CT GPS: January and July; Cabinet Office holidays: February; CDC CVX: quarterly, because CDC documents no schedule; LOINC: June and December, because the download needs a LOINC account). A failed check (<code>unknown</code>) is only written to the job summary. The workflow never closes or edits an issue it did not create; the maintainer closes the issue with the decision (move or stay). The decisions of the workflow are in <code>clinosim/codes/update_watch.py</code> (<code>tests/unit/codes/test_update_watch_4961.py</code>).</p>
 <ol>
 <li>Replace the file in <code>clinosim/codes/upstream/</code> with the new release, byte for byte (the file name changes when the owner's does; remove the old file).</li>
 <li>In the manifest: the new <code>file</code>, <code>sha256</code>, <code>retrieved</code> and the source's <code>edition</code>. Update the release in the notices and in <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code>.</li>
@@ -3142,6 +3153,7 @@
 <li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> keeps the CDC CVX text and the US Core text out of clinosim's own files (section 8).</li>
 <li><code>tests/unit/codes/test_hl7_terminology_unmodified_4951.py</code> keeps HL7's display text out of clinosim's own files and allows only HL7-owned CodeSystems among the bundled files (section 9).</li>
 <li><code>tests/unit/codes/test_icd10cm_unmodified_4951.py</code> keeps the CDC ICD-10-CM text out of clinosim's own files and checks every registered code against the bundled file (section 10).</li>
+<li><code>tests/unit/codes/test_loinc_unmodified_4951.py</code> pins the SHA-256 of the three LOINC release files and the licence text, checks every registered LOINC code against the files, keeps LOINC names out of clinosim's own registries and allows only those files from LOINC under <code>clinosim/codes/upstream/</code> (section 12).</li>
 <li><code>tests/unit/codes/test_cao_holidays_unmodified_4951.py</code> checks that the Cabinet Office holiday file is read as published (Shift-JIS), that the Japanese clinic calendar holds no holiday date and follows the file, and that the file is parsed once (section 11).</li>
 </ul>
 <h2 id="7-snomed-ct-global-patient-set-first-consumer">7. SNOMED CT Global Patient Set (first consumer)<a class="headerlink" href="#7-snomed-ct-global-patient-set-first-consumer" title="Permanent link">&para;</a></h2>
@@ -3166,6 +3178,11 @@
 <li>The ICD-10 Japanese names of the MHLW (derived from WHO ICD-10) stay fetch-required in the sense of the maintainer's decision and are not bundled as files.</li>
 <li>A file whose page applies PDL1.0 but that holds manufacturers' names, or whose list page was not read, is not bundled until the page is read (the drug-price list <code>tp20260612-01_05.xlsx</code>: the list page of that edition was not located, and reading an XLSX needs a reader that is not a dependency of clinosim).</li>
 </ol>
+<h2 id="12-loinc-regenstrief-institute">12. LOINC (Regenstrief Institute)<a class="headerlink" href="#12-loinc-regenstrief-institute" title="Permanent link">&para;</a></h2>
+<p>Source <code>loinc</code>. Three files of the LOINC 2.83 release are bundled exactly as Regenstrief publishes them, with the licence text of the release beside them: <code>LoincTableCore.csv</code> (member <code>LoincTableCore/LoincTableCore.csv</code> of <code>Loinc_2.83.zip</code>; the "LOINC Table Core", a Group 1 Artifact of the licence), <code>AnswerList.csv</code> (member <code>AccessoryFiles/AnswerFile/AnswerList.csv</code>; the "LOINC Answer File", a Group 3 Artifact), <code>Part.csv</code> (member <code>AccessoryFiles/PartFile/Part.csv</code>; the "LOINC Part File", a Group 3 Artifact) and <code>LoincLicense_5.8.txt</code> (a member of the zip root; format <code>document</code>, hash pinned, never parsed). The three tables are <code>csv</code> files with a header row and every field quoted (RFC 4180, so the <code>csv</code> format reads quoted fields; a <code>tsv</code> or <code>psv</code> file is still read as is).</p>
+<p>Only these files are shipped, not the whole release zip. The zip is 92.8 MB, which would take the wheel past the 100 MB file limit of PyPI and add that size to the repository history of every release. The licence defines the Table Core, the Answer File and the Part File as separate artifacts, says that the contents of their fields shall not be changed (section 2) and that every copy includes the licence and the version number (section 9); so each file is a byte-identical member of the release and none is edited, extracted into another file or re-encoded. The manifest records for each file the release zip name and its SHA-256, the member path, the file's own SHA-256 and the date. The release is downloaded from https://loinc.org/downloads/ after a free sign-in to a LOINC account, so the update check cannot read a listing: <code>update_check.kind: none</code> with <code>expected_months</code> (June and December, the months of LOINC's two releases a year) makes the update watch open a "check by hand" reminder.</p>
+<p>What is read: the English name of a code is the <code>LONG_COMMON_NAME</code> of the Table Core for a test or observation code, the <code>DisplayText</code> of the Answer File for an answer code (<code>LA...</code>) and the <code>PartName</code> of the Part File for a part code (<code>LP...</code>); <code>loinc_external_copyright()</code> is the <code>EXTERNAL_COPYRIGHT_NOTICE</code> column of the Table Core for the registered codes (the notices go in <code>NOTICE</code>). One <code>AnswerStringId</code> appears on a row for every answer list it belongs to; all its rows carry the same <code>DisplayText</code>, which the guard test checks. The one part code whose emitted name has always been the <code>PartDisplayName</code> ("Radiology", where <code>PartName</code> is <code>RAD</code>) is listed under <code>part_display_name_codes</code> in <code>loinc.yaml</code>. <code>clinosim/codes/data/loinc.yaml</code> lists the codes clinosim uses and holds no LOINC text, English or other; <code>clinosim/codes/loinc.py</code> (<code>english_names</code>) gives the loader the names of the registered codes, and only their rows are kept in memory (the Table Core has 112,405 rows). Updating follows section 5: copy the three files and the licence text out of the new release zip unchanged, remove the old ones, set the manifest and run <code>tests/unit/codes/test_loinc_unmodified_4951.py</code>; a code that the new release no longer lists, or whose name changed, is a decision recorded in the pull request.</p>
+<p>Licence: the "LOINC Copyright Notice and License" (the file <code>LoincLicense_5.8.txt</code>) grants use, copy and distribution for any purpose without fees, subject to its terms; the notice of its section 10 and the third-party notices of the codes that carry one are in <code>NOTICE</code>. The Answer File and the Part File contain content of third parties that the licence lists under "Required Attributions for Third-Party Content" (SNOMED CT, the US Edition of SNOMED CT, RadLex and others); clinosim reads only the display names of the registered codes from them and writes no copy.</p>
 
 
 

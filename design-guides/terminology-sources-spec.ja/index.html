@@ -3228,7 +3228,7 @@
 <li><code>refresh_script</code> を持つ同梱ソース (<code>bundled-registry</code>、<code>bundled-snapshot</code>) は、そのスクリプトを <code>refresh_args</code> 付きで実行する。<code>--dry-run</code> はそのまま渡され (読み取りと報告だけで書き込まない)、<code>--</code> 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。</li>
 <li>スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、<code>refresh_procedure</code> を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。</li>
 <li><code>fetched-package</code>、<code>user-imported</code>、<code>reference-only</code> のソースは拒否する。リポジトリには作り直さない (取得パッケージは <code>fetch</code> で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。</li>
-<li>現在のスクリプト: SNOMED CT と LOINC は <code>scripts/refresh_authoritative_tx.py</code> (マニフェストの版で tx.fhir.org の <code>CodeSystem/$lookup</code> を引き、レジストリのコードを一覧として SNOMED と LOINC のスナップショットを書き換える)、RxNorm は <code>scripts/refresh_rxnorm_scd.py</code> (RxNav)、MEDIS の医薬品マスターは <code>scripts/refresh_authoritative_yj_used.py</code> (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。</li>
+<li>現在のスクリプト: RxNorm は <code>scripts/refresh_rxnorm_scd.py</code> (RxNav)、MEDIS の医薬品マスターは <code>scripts/refresh_authoritative_yj_used.py</code> (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。</li>
 <li>版が混在するスナップショットは <code>edition</code> (基準) と <code>later_editions</code> で記録する。SNOMED CT のスナップショットは 20250201 で作り、あとから追加した分は 20260701 で読んでいる。1 つの版で更新すると混在は解消する。</li>
 </ul>
 <p>同梱ソースを新しい版に移す手順: マニフェストの <code>edition</code> (と、版を含むスナップショットのファイル名) を変え、<code>clinosim terminology refresh SOURCE_ID</code> を実行し、差分を確認し、レジストリファイルの <code>metadata.version</code>、<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> を更新して、§8 のテストを実行する。</p>

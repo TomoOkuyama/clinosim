@@ -2952,14 +2952,8 @@
 <tr>
 <td>1</td>
 <td><code>clinosim/codes/data/loinc.yaml</code></td>
-<td><code>5763-8</code>: <code>en</code> (one of the snapshot's designations, normally the LONG_COMMON_NAME) and <code>ja</code></td>
-<td>without row 2: <code>tests/unit/codes/test_replaced_codes_3157.py::test_every_registered_code_is_in_the_authoritative_snapshot</code> (<code>['5763-8'] == []</code>); an <code>en</code> that is not a designation (<code>Zinc level</code>): <code>tests/unit/codes/test_display_matches_authoritative.py::test_curated_displays_match_authoritative</code></td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>clinosim/codes/authoritative/loinc_2_83_tx.json</code></td>
-<td>A <code>concept</code> row (<code>display</code>, <code>short_display</code>, <code>designation</code>, <code>status</code>) as <code>$lookup</code> returns it, and <code>metadata.clinosim_codes_total</code> increased by one</td>
-<td>the same <code>test_replaced_codes_3157.py</code> test (<code>assert 373 == 374</code> until the total was raised)</td>
+<td><code>5763-8: {}</code> (the code only: the English name is the LONG_COMMON_NAME of <code>LoincTableCore.csv</code>, bundled unmodified, and the registry holds no LOINC text)</td>
+<td>a code that the bundled LOINC release does not list: <code>tests/unit/codes/test_loinc_unmodified_4951.py</code> (every registered code is in the files); an <code>en</code> written in the registry: the same file and <code>tests/unit/codes/test_loinc_licence_4932.py</code></td>
 </tr>
 <tr>
 <td>3</td>

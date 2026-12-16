@@ -2952,14 +2952,8 @@
 <tr>
 <td>1</td>
 <td><code>clinosim/codes/data/loinc.yaml</code></td>
-<td><code>5763-8</code>: <code>en</code> (snapshot の designation の 1 つ、通常は LONG_COMMON_NAME) と <code>ja</code></td>
-<td>手順 2 が無い: <code>tests/unit/codes/test_replaced_codes_3157.py::test_every_registered_code_is_in_the_authoritative_snapshot</code> (<code>['5763-8'] == []</code>)。designation でない <code>en</code> (<code>Zinc level</code>): <code>tests/unit/codes/test_display_matches_authoritative.py::test_curated_displays_match_authoritative</code></td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>clinosim/codes/authoritative/loinc_2_83_tx.json</code></td>
-<td><code>$lookup</code> が返す形の <code>concept</code> 行 (<code>display</code>、<code>short_display</code>、<code>designation</code>、<code>status</code>) と、1 増やした <code>metadata.clinosim_codes_total</code></td>
-<td>同じ <code>test_replaced_codes_3157.py</code> のテスト (総数を上げるまで <code>assert 373 == 374</code>)</td>
+<td><code>5763-8: {}</code> (コードだけ。英語名は無改変で同梱した <code>LoincTableCore.csv</code> の LONG_COMMON_NAME で、レジストリは LOINC の文言を持たない)</td>
+<td>同梱の LOINC リリースにないコード: <code>tests/unit/codes/test_loinc_unmodified_4951.py</code> (登録した全コードがファイルにある)。レジストリに書いた <code>en</code>: 同じファイルと <code>tests/unit/codes/test_loinc_licence_4932.py</code></td>
 </tr>
 <tr>
 <td>3</td>

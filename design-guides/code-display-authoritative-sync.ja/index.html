@@ -3016,18 +3016,16 @@ display 関連エラーを表面化し、体系的検証フレームワークの
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    README.md                           # index + fetch provenance
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    icd10_who_tx.json                   # ICD-10 WHO、英語 display
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    icd10_mhlw_2013_ja.json             # ICD-10 MHLW、日本語 display
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    loinc_2_83_tx.json                  # LOINC
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  loader.py                             # lookup() は不変
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>tests/unit/codes/
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  test_display_matches_authoritative.py # silent-no-op 防御の 5 層目
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  authoritative_override_allowlist.yaml # 臨床略記 override
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>scripts/
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  refresh_authoritative_yj.py           # 抽出スクリプト (system ごと)
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  refresh_authoritative_yj_used.py
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  refresh_authoritative_tx.py           # SNOMED CT + LOINC from tx.fhir.org
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  loader.py                             # lookup() は不変
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>tests/unit/codes/
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # silent-no-op 防御の 5 層目
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # 臨床略記 override
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>scripts/
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj.py           # 抽出スクリプト (system ごと)
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  refresh_authoritative_yj_used.py
 </span></code></pre></div>
 <h2 id="snapshot-形式">Snapshot 形式<a class="headerlink" href="#snapshot-形式" title="Permanent link">&para;</a></h2>
 <p>各 snapshot は <code>metadata</code> ブロックと <code>concept</code> リストを持つ JSON
@@ -3053,8 +3051,7 @@ tx-server の loaded fragment 外にあった clinosim コードを記録 —
 検証不能 (テストは SKIP) だが、この記録により将来の refresh で
 fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
 fragment (<code>yj_tx_fragment.json</code>) で、<code>_fragment</code> のキーを使う snapshot はこれだけである。
-ほかの cross-check 対象の snapshot (<code>icd10_who_tx</code>、
-<code>loinc_2_83_tx</code>) は同じ配列を <code>clinosim_codes_missing_from_source</code> と呼ぶ
+ほかの cross-check 対象の snapshot (<code>icd10_who_tx</code>) は同じ配列を <code>clinosim_codes_missing_from_source</code> と呼ぶ
 (<code>icd10_who_tx</code> は <code>clinosim_codes_in_source</code> も持つ)。自身の code-system テストだけが読む
 snapshot (例: <code>yj_mhlw_snapshot.json</code>、<code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを
 持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
@@ -3138,9 +3135,9 @@ common name の代わりに臨床略記を保つ LOINC display (と追跡中の�
 </tr>
 <tr>
 <td>LOINC</td>
-<td>LOINC 2.83 via tx.fhir.org (<code>loinc_2_83_tx.json</code>)</td>
+<td>LOINC 2.83 のリリースファイル (無改変で同梱、<code>clinosim/codes/upstream/</code>。スナップショットなし)</td>
 <td>Phase 3</td>
-<td>cross-check 済</td>
+<td>提供元のファイルから読む</td>
 </tr>
 <tr>
 <td>BCP-47</td>
