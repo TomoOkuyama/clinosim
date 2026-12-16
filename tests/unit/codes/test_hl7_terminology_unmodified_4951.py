@@ -146,3 +146,47 @@ def test_no_registry_or_script_keeps_an_en_text_for_a_bundled_hl7_codesystem() -
         if uri.startswith("http://terminology.hl7.org/CodeSystem/") and tho.has(uri.rsplit("/", 1)[1]):
             found.append(path.name)
     assert not found, f"a registry of a THO CodeSystem outside the hl7-*.yaml files: {found}"
+
+
+def test_every_code_clinosim_writes_under_a_bundled_hl7_system_is_in_hl7s_file() -> None:
+    """Issue #4957: the codes the emitters hold in Python (ward Location.type under v3-RoleCode, Practitioner
+    qualification under v2-0360) and the codes of every ``hl7-*.yaml`` registry are concepts of the bundled file."""
+    from clinosim.modules.output.fhir_r4.demographics.practitioner import _V2_0360_QUALIFICATION_CODES
+    from clinosim.modules.output.fhir_r4.encounters.facility import _LOCATION_TYPE_CODES
+
+    assert set(_LOCATION_TYPE_CODES) <= set(tho.displays("v3-RoleCode"))
+    assert set(_V2_0360_QUALIFICATION_CODES) <= set(tho.displays("v2-0360"))
+    for path in _REGISTRIES:
+        ident = data_metadata(path)["uri"].rsplit("/", 1)[1]
+        assert set(map(str, load_data_yaml(path)["codes"])) <= set(tho.displays(ident)), path.name
+
+
+def test_no_absent_hl7_code_is_named_in_the_emitters() -> None:
+    """HUACC (v3-RoleCode) and LPN (v2-0360) are not concepts of HL7's files and are not written anywhere."""
+    assert "HUACC" not in tho.displays("v3-RoleCode") and "LPN" not in tho.displays("v2-0360")
+    for path in _tracked((".py", ".yaml")):
+        if path.name == Path(__file__).name:
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert '"HUACC"' not in text and '"LPN"' not in text, path.name
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_a_rehabilitation_ward_is_typed_rhu_with_hl7s_display(country: str) -> None:
+    """Issue #4957: a rehabilitation ward's Location.type is RHU as HL7 publishes it (it was a code HL7 lacks)."""
+    from clinosim.modules.output.fhir_r4.encounters.facility import _build_facility_bundle
+
+    config = {
+        "available_departments": ["rehabilitation"],
+        "wards": {"rehabilitation": ["REHAB-1"]},
+        "ward_capacity": {"REHAB-1": 1},
+        "resource_capacity": {"inpatient_beds": 5, "operating_rooms": 1},
+    }
+    ward = next(
+        e["resource"]
+        for e in _build_facility_bundle(config, country)["entry"]
+        if e["resource"]["id"] == "loc-ward-REHAB-1"
+    )
+    coding = ward["type"][0]["coding"][0]
+    assert coding["system"] == "http://terminology.hl7.org/CodeSystem/v3-RoleCode"
+    assert (coding["code"], coding["display"]) == ("RHU", tho.display("v3-RoleCode", "RHU"))

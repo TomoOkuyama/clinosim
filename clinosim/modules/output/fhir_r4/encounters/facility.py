@@ -41,6 +41,8 @@ def _operating_room_type(country: str) -> dict[str, Any]:
 
 
 _ROLE_CODE_DISPLAYS = tho.displays("v3-RoleCode")
+# every v3-RoleCode code the ward Locations carry as Location.type (a guard test requires each in HL7's file)
+_LOCATION_TYPE_CODES = ("ER", "OF", "ICU", "RHU", "HU")
 
 
 def _physical_type(code: str, phrase: str, country: str) -> dict[str, Any]:
@@ -325,13 +327,12 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
             elif ward.startswith("ICU") or ward == "ICU":
                 _type_code = "ICU"
             elif "REHAB" in ward.upper() or "回復期" in ward:
-                _type_code = "HUACC"  # not a code of v3-RoleCode: a follow-up (no HL7 display exists)
+                # RHU "Rehabilitation hospital unit": HL7's own code for this ward (v3-RoleCode, a sibling of ICU/ER
+                # under HU), in the US Core location-type value set through v3-ServiceDeliveryLocationRoleType
+                _type_code = "RHU"
             else:
                 _type_code = "HU"
-            # HUACC is not a code of v3-RoleCode, so HL7 has no display for it: clinosim's own label stays
-            _type_display = (
-                _ROLE_CODE_DISPLAYS[_type_code]["en"] if _type_code in _ROLE_CODE_DISPLAYS else "Acute care unit"
-            )
+            _type_display = _ROLE_CODE_DISPLAYS[_type_code]["en"]
             ward_loc = {
                 "resourceType": "Location",
                 "id": f"loc-ward-{ward}",
