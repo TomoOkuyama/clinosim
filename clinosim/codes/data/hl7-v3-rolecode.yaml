@@ -22,6 +22,11 @@
 # 7.2.0 package, 2026-11-22 (BRO / SIS / SON / DAU / HUSB / WIFE; SON and DAU
 # display "natural son" / "natural daughter"). The code system publishes English
 # only; `ja` is the clinosim label carried in `text`.
+# Issue #4957: the ward Locations also carry Location.type codes of this system (ER, OF, ICU, HU, RHU; displays read
+# from HL7's file, none registered here). A rehabilitation ward is RHU, "Rehabilitation hospital unit" (concept RHU of
+# clinosim/codes/upstream/CodeSystem-v3-RoleCode.json, subsumedBy HU like ER and ICU). The earlier code HUACC was not a
+# concept of that file. RHU is in the US Core location-type value set (extensible binding) through
+# v3-ServiceDeliveryLocationRoleType; the JP Core Location profile binds no type.
 
 metadata:
   kind: code-system

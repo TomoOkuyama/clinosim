@@ -30,6 +30,11 @@
 #   * `qualification` — FHIR Practitioner.qualification.coding.code +
 #     display pair used when materialising a practitioner Resource
 #     from the roster.
+#     A qualification code is written as a coding only when it is a concept of HL7's v2-0360 CodeSystem (THO 7.5.0,
+#     clinosim/codes/upstream/CodeSystem-v2-0360.json); the list is _V2_0360_QUALIFICATION_CODES in
+#     fhir_r4/demographics/practitioner.py. That file has no licensed practical / vocational nurse code (it lists
+#     RN, BN, BSN, MSN and nurse practitioner / midwife codes, no LPN or LVN), so such a credential is written as
+#     text only and never under v2-0360 (Issue #4957).
 #
 #   * `rehab_discipline` / `rehab_session_snomed` — set on the therapist roles:
 #     the RehabSession.therapy_type the role delivers and the SNOMED CT

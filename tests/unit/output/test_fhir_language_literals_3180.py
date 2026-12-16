@@ -51,7 +51,6 @@ PINNED: dict[tuple[str, str, str], tuple[int, str]] = {
     ("fhir_r4/demographics/patient.py", "loinc_coding", "en"): (1, ENGLISH_ONLY),
     # hl7-coverage-class coding.display; the label is text_if_localized(...).
     # hl7-v2-0360 coding.display; the label is text.
-    ("fhir_r4/demographics/practitioner.py", "localized", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/demographics/practitioner.py", "registry_display", "en"): (1, ENGLISH_ONLY),
     ("fhir_r4/demographics/smoking_alcohol.py", "code_lookup", "en"): (1, ENGLISH_ONLY),
     # JP-CLINS eDS category / type (jpfhir doc codes), the JP section-title

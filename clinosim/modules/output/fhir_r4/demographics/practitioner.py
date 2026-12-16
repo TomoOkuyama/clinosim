@@ -38,6 +38,10 @@ from clinosim.modules.output.fhir_r4.lib.us_core_terminology import us_core_codi
 # NPI OID alias; see http://hl7.org/fhir/sid/us-npi.
 _US_NPI_SYSTEM = get_system_uri("us-npi")
 _US_NPI_SALT = "practitioner-npi"
+# The qualification codes written under HL7 v2-0360 (the others are text only). Each is a concept of HL7's file
+# (THO 7.5.0 CodeSystem v2-0360); a guard test requires that. HL7 lists no licensed practical / vocational nurse
+# code, so that credential has no coding. PT/OT/ST/MSW/RD are not in the file either.
+_V2_0360_QUALIFICATION_CODES = frozenset({"MD", "DO", "RN", "PA", "NP", "CNM", "BA", "BS", "MBA", "MS", "MA", "PHD"})
 # NPPES-canonical NPI prefix (ISO Issuer Identifier for US healthcare
 # providers) — used as the Luhn checksum anchor; the published NPI
 # is the trailing 10 digits only.
@@ -323,26 +327,7 @@ def _build_practitioner(staff_id: str, roster_map: dict[str, dict] | None, count
         # feedback FB-F7: HL7 v2-0360 CodeSystem に含まれない code(RD 等)は
         # validator に "code 未定義" と reject される。v2-0360 に含まれる code
         # (MD/DO/RN/PA 等)は system 付き coding、それ以外は text-only fallback。
-        # v2-0360 定義済 code(HL7 official table 0360)
-        # #299:PT/OT/MSW/ST は v2-0360 に存在しない code(HAPI
-        # は tx-server-build/CodeSystem-v2-0360.json 権威 61 concepts のみ受理)。
-        # 従来 fabricated として登録していたため v5 で 10 件 unknown-code error。
-        # v2-0360 未定義 code(PT/OT/ST/MSW/RD 等)は text-only fallback へ。
-        _V2_0360_VALID_CODES = {
-            "MD",
-            "DO",
-            "RN",
-            "LPN",
-            "PA",
-            "NP",
-            "CNM",  # 医師系 + 看護系
-            "BA",
-            "BS",
-            "MBA",
-            "MS",
-            "MA",
-            "PHD",  # 学位系
-        }
+        # (the set of codes is the module-level _V2_0360_QUALIFICATION_CODES; every one is a concept of HL7's file)
         # Issue #962: JP-CLINS MHLW-coded qualification (with physician
         # specialty board as qualification[1]). When the JP yaml is
         # available AND covers this role, the coded emit replaces the
@@ -360,13 +345,11 @@ def _build_practitioner(staff_id: str, roster_map: dict[str, dict] | None, count
         if qual:
             _qual_code, _qual_label_map = qual
             _qual_label = localized(_qual_label_map, lang_for(country))
-            if _qual_code in _V2_0360_VALID_CODES:
+            if _qual_code in _V2_0360_QUALIFICATION_CODES:
                 # Issue #3180: HL7 v2-0360 is English-only (code-mapping spec
                 # §5.3): the coding keeps the English display, the label in
                 # the output language goes in text.
-                # HL7's display; a code its file does not list (LPN) keeps clinosim's own English label (a follow-up)
-                _published = tho.displays("v2-0360").get(_qual_code)
-                _qual_display_en = _published["en"] if _published else localized(_qual_label_map, "en")
+                _qual_display_en = tho.display("v2-0360", _qual_code)
                 qualification: dict[str, Any] = {
                     "code": {
                         "coding": [
