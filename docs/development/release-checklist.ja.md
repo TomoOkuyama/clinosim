@@ -61,8 +61,8 @@
 - [ ] 検証範囲と既知の限界の記述が、現在の既知の問題にリンクしている。較正についての主張は出典を示し、このリリースでも正しい。
 - [ ] リリースノートに、データ利用者向けに、データの何が変わったか (CIF の変化) と、前のリリースのデータと比較できるかを書く。
 - [ ] `THIRD_PARTY_TERMINOLOGIES.md` と `NOTICE` に、このリリースで追加・更新した用語体系 (所有者、版、件数) がすべて載っている。
-- [ ] `clinosim terminology update --check` を実行し、`newer available` と報告された出典ごとに、新しい版へ移すか据え置くかをメンテナが決め (用語体系仕様 §5)、その決定をリリースノートまたは Issue に残した。
-- [ ] `update --check` が `newer available` と報告した同梱ソースごとに、メンテナが `clinosim terminology refresh SOURCE_ID --dry-run` を実行し、更新する (用語体系仕様 §4d: マニフェストの版を変え、`--dry-run` なしで実行し、スナップショットの差分を確認し、`NOTICE` と `THIRD_PARTY_TERMINOLOGIES.md` を更新する) か据え置くかを決めた。手作業の手順を持つソースは提供元のページと手で照合し、版の整合テスト (`tests/unit/codes/test_terminology_refresh_4817.py`、`test_terminology_sources_4813.py`) が通る。
+- [ ] `clinosim terminology update --check` を実行する (または週次の監視ワークフローが立てた `terminology-update` ラベルの未解決 Issue を読む。手作業確認のリマインダーを含む)。新しい版が出ているソースごとに、メンテナが移行するか据え置くかを決める。移行する場合は [上流ファイル仕様](../design-guides/upstream-files-spec.ja.md) §5 に従う: 同梱ファイルをバイト単位で置き換え、マニフェストの `sha256`・`edition`・`retrieved` を更新し、表示文の比較とガードテストを実行し、`NOTICE` と `THIRD_PARTY_TERMINOLOGIES.md` を更新する。監視 Issue は判断 (移行か据え置き) を書いて閉じる。
+- [ ] 更新したソースごとにリリースでの区分を確認する: 表示文や通知だけなら PATCH、CIF の値が変わるなら MINOR とし、リリースノートに版が変わったソース (旧版と新版) を列挙する。未変更のまま同梱しているファイルではないソース (たとえば取得必須のもの) は提供元のページと手で照合し、版の整合テスト (`tests/unit/codes/test_terminology_refresh_4817.py`、`test_terminology_sources_4813.py`) が通る。
 - [ ] 臨床の貢献者向けに書いたコマンド (`docs/clinical/`) が書かれたとおりに動く: 固定 seed での変更前後の比較手順と `clinosim regenerate-goldens`。
 - [ ] 内部の作業資料がツリーにない: `tests/unit/docs/` の個人パスとセッションラベルのガードが通り、アーカイブ用フォルダ以外に AI のセッションメモや実行済みの計画が追加されていない。
 - [ ] 外部の利用者がたどるリンクが生きている: Discussions、ロードマップのラベル、ドキュメントサイト、リポジトリのホームページ。

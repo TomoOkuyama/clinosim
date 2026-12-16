@@ -49,7 +49,7 @@ A **source**:
 | `refresh_script` | the repository script that rebuilds the bundled extract from the owner's public service or download (§4d); `refresh_args` are its fixed arguments |
 | `refresh_procedure` | the manual procedure for a bundled source without a script, or for the extracts bundled from a fetched package (§4d) |
 | `later_editions` | editions other than `edition` that some bundled concepts were read from (a mixed snapshot); empty when the snapshot has one edition |
-| `update_check` | how to find the newest published edition (§4c): `kind` (`fhir-package-registry`, `url-regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `note`; omitted = the source was not examined |
+| `update_check` | how to find the newest published edition (§4c): `kind` (`fhir-package-registry`, `url-regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `expected_months` (for `none`: the calendar months of the owner's releases, for which the update watch opens a check-by-hand reminder), `note`; omitted = the source was not examined |
 | `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_on`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
 | `attribution` | the attribution text the owner asks for, where known; NOTICE carries it |
 | `notes` | anything a maintainer needs (a deviation, a decision) |

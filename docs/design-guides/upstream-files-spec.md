@@ -63,10 +63,14 @@ An archive is read in place with `zipfile` / `tarfile`; nothing is written to di
 
 ## 5. Updating a source (a new release)
 
+How a maintainer learns of a new release: the weekly workflow `.github/workflows/terminology-update-watch.yml` runs `clinosim terminology update --check --json` and opens one issue per source and newer edition (label `terminology-update`, title `chore(terminology): <source id> <edition> is available`). A source whose owner publishes no machine-readable listing (`update_check.kind: none`) declares `update_check.expected_months` in the manifest, and the workflow opens one "check by hand" reminder per source in each of those months (SNOMED CT GPS: January and July; Cabinet Office holidays: February; CDC CVX: quarterly, because CDC documents no schedule). A failed check (`unknown`) is only written to the job summary. The workflow never closes or edits an issue it did not create; the maintainer closes the issue with the decision (move or stay). The decisions of the workflow are in `clinosim/codes/update_watch.py` (`tests/unit/codes/test_update_watch_4961.py`).
+
 1. Replace the file in `clinosim/codes/upstream/` with the new release, byte for byte (the file name changes when the owner's does; remove the old file).
 2. In the manifest: the new `file`, `sha256`, `retrieved` and the source's `edition`. Update the release in the notices and in `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md`.
 3. Re-run the display comparison: list the codes clinosim uses whose text changed against the previous release, and decide each (a changed display is output change, so regenerate the goldens that show it and say so in the PR).
 4. Run the guard tests. A file whose hash differs from the manifest, or an upstream file the manifest does not list, fails them.
+
+Release versioning of an update (the policy is [Versioning & releases](../getting-started/versioning.md)): an update that changes only displays or notices (FHIR output only) is a PATCH; an update that changes CIF values (for example a code the owner retired that clinosim must remap, so generated records differ) is a MINOR. The pull request's Changelog states the old and new edition, and the release notes list the editions that changed.
 
 For the SNOMED CT Global Patient Set the comparison is: for each concept in `clinosim/codes/data/snomed-ct.yaml`, the US preferred term and the active flag in the new release against the old one; a concept that became inactive or absent is replaced in the mapping tables first.
 

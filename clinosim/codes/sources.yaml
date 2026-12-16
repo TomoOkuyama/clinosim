@@ -201,6 +201,7 @@ sources:
             note: "Columns ConceptID, Active, FSN, USPreferredTerm; the US preferred term is the display."
     update_check:
       kind: none
+      expected_months: [1, 7]  # January and July International Edition releases
       note: >-
         SNOMED International publishes a new GPS package with each International Edition release (January and July);
         the GPS page https://www.snomed.org/gps links the current package, and no stable machine-readable listing was
@@ -337,7 +338,8 @@ sources:
           is padded with blanks to ten characters. The display is the Short Description.
     update_check:
       kind: none
-      note: The CDC CVX page carries no edition or release date in its text (read 2026-12-12); no stable machine-readable listing was found.
+      expected_months: [1, 4, 7, 10]  # no schedule is documented by CDC: a quarterly reminder
+      note: The CDC CVX page carries no edition or release date in its text (read 2026-12-12); no stable machine-readable listing was found and CDC documents no release schedule, so the watch reminds quarterly.
     refresh_procedure: >-
       Download cvx.txt from https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt without opening or editing it,
       replace clinosim/codes/upstream/cvx.txt with it, set the sha256, retrieved date and edition (the newest "Last Updated"
@@ -980,6 +982,7 @@ sources:
           (CP932), CRLF line ends; the rows run from 1955/1/1 to 2027/11/23.
     update_check:
       kind: none
+      expected_months: [2]  # the Cabinet Office adds the next year's holidays each February
       note: The Cabinet Office page gives no release date in a machine-readable form; it adds the next year's holidays each February.
     refresh_procedure: >-
       Download syukujitsu.csv from https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv without opening or editing it,
