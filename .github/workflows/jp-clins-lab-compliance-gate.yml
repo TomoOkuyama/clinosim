@@ -39,7 +39,7 @@ on:
     # so a new PR can rely on the last-known-green baseline.
   pull_request:
     branches: [master]
-    # Paths filter (session 82 CI review): the gate is only meaningful when
+    # Paths filter (CI review): the gate is only meaningful when
     # code, YAML, or tests that shape JP FHIR output change. Docs-only /
     # workflow / infra PRs (e.g. this file, .gitignore-only) don't affect
     # the emitted lab data and don't need a full JP cohort run. This cuts

@@ -1,0 +1,43 @@
+# Terminology update watch: once a week, report the bundled upstream files whose owner has published a newer
+# edition, and remind the maintainer to check by hand the sources that publish no machine-readable listing.
+#
+# It runs `clinosim terminology update --check --json`, then scripts/terminology_update_watch.py opens ONE issue
+# per source and newer edition (label `terminology-update`, a stable title, so a second run finds the first) and
+# one "check by hand" reminder per source per month listed in `update_check.expected_months` of the manifest.
+# A result of `unknown` (network failure, changed page) goes to the job summary only. The job never closes or
+# edits an issue it did not create. No secrets: the repository's own GITHUB_TOKEN with the two permissions below.
+# Procedure and versioning rule: docs/design-guides/upstream-files-spec.md section 5.
+name: Terminology update watch
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: terminology-update-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check upstream editions and open issues
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install clinosim
+        run: pip install -e .
+      - name: Check every source with an automatic listing
+        run: clinosim terminology update --check --json > "$RUNNER_TEMP/update-check.json"
+      - name: Open or update the watch issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: python scripts/terminology_update_watch.py --results "$RUNNER_TEMP/update-check.json"

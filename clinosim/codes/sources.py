@@ -273,6 +273,10 @@ class UpdateCheck(_Model):
     * ``url-regex``: fetch ``url`` and read every match of ``pattern`` (one capture group) as an edition.
     * ``none``: the owner publishes no stable machine-readable listing; ``note`` says what was tried.
 
+    ``expected_months`` (for ``kind: none``): the calendar months (1 to 12) in which the owner is expected to
+    publish; the scheduled update watch opens one "check by hand" reminder issue for the source in each of them
+    (``clinosim/codes/update_watch.py``).
+
     ``scheme`` says how editions are compared: ``semver`` (``9.0.0``, a ``-suffix`` is a pre-release),
     ``date`` (ISO ``2026-10-28``, or ``date_format`` when the listing writes dates another way, e.g.
     ``%d-%b-%Y``) or ``year`` (the first four digits, e.g. ``FY2027`` or ``2027``).
@@ -285,10 +289,13 @@ class UpdateCheck(_Model):
     url: str | None = None
     pattern: str | None = None
     date_format: str | None = None
+    expected_months: list[int] = Field(default_factory=list)
     note: str | None = None
 
     @model_validator(mode="after")
     def _check_kind(self) -> UpdateCheck:
+        if any(not 1 <= m <= 12 for m in self.expected_months):
+            raise ValueError("update_check expected_months are calendar months, 1 to 12")
         if self.kind == "fhir-package-registry" and not self.package_id:
             raise ValueError("update_check kind fhir-package-registry needs package_id")
         if self.kind == "url-regex":

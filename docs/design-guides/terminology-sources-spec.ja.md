@@ -49,7 +49,7 @@
 | `refresh_script` | 提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。`refresh_args` はその固定引数 |
 | `refresh_procedure` | スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d) |
 | `later_editions` | `edition` 以外の版から読んだ同梱コンセプトがある場合のその版 (版が混在するスナップショット)。版が 1 つなら空 |
-| `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir-package-registry` / `url-regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`note`。省略 = その出典は未調査 |
+| `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir-package-registry` / `url-regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`expected_months` (`none` の場合: 提供元がリリースする暦月。更新監視がその月に手作業確認のリマインダー Issue を立てる)、`note`。省略 = その出典は未調査 |
 | `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_on`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
 | `notes` | メンテナーが知るべきこと (逸脱、判断) |

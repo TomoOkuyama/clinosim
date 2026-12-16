@@ -63,10 +63,14 @@
 
 ## 5. ソースの更新 (新しいリリース)
 
+メンテナが新しいリリースを知る方法: 週次のワークフロー `.github/workflows/terminology-update-watch.yml` が `clinosim terminology update --check --json` を実行し、ソースと新しい版ごとに Issue を 1 件立てる (ラベル `terminology-update`、タイトル `chore(terminology): <source id> <edition> is available`)。提供元が機械可読の一覧を出していないソース (`update_check.kind: none`) はマニフェストに `update_check.expected_months` を書き、ワークフローはその月ごとにソース 1 件につき「手作業で確認」のリマインダーを 1 件立てる (SNOMED CT GPS は 1 月と 7 月、内閣府の祝日は 2 月、CDC CVX は公開スケジュールが無いため四半期ごと)。確認に失敗した結果 (`unknown`) はジョブサマリーに書くだけである。ワークフローは自分が作っていない Issue を閉じも編集もしない。メンテナが判断 (移行するか据え置くか) を書いて Issue を閉じる。ワークフローの判断は `clinosim/codes/update_watch.py` にある (`tests/unit/codes/test_update_watch_4961.py`)。
+
 1. `clinosim/codes/upstream/` のファイルを新しいリリースにバイト単位で置き換える (提供元がファイル名を変えたら名前も変え、古いファイルは削除する)。
 2. マニフェストの `file`・`sha256`・`retrieved` とソースの `edition` を更新する。通知と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` のリリースも更新する。
 3. 表示文の比較をやり直す。clinosim が使うコードのうち前のリリースから文言が変わったものを一覧にし、1 件ずつ判断する (表示の変化は出力の変化なので、それが現れるゴールデンを再生成し、PR に書く)。
 4. ガードテストを実行する。ハッシュがマニフェストと違うファイルや、マニフェストに無い上流ファイルは失敗する。
+
+更新のリリースバージョン上の扱い (方針は [バージョニングとリリース](../getting-started/versioning.ja.md)): 表示文や通知だけが変わる更新 (FHIR 出力のみ) は PATCH、CIF の値が変わる更新 (たとえば提供元が廃止したコードを clinosim が付け替える必要があり、生成されるレコードが変わる場合) は MINOR である。PR の Changelog に旧版と新版を書き、リリースノートに版が変わったソースを列挙する。
 
 SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml` の各概念について、新旧リリースの米国優先語と有効フラグを比べる。無効になった概念や消えた概念は、先にマッピング表で置き換える。
 
