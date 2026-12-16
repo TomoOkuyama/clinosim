@@ -324,8 +324,11 @@ class ClinicCalendar(BaseModel):
 
     closed_weekdays: list[int] = Field(default_factory=list)
     closed_periods: list[_ClosedPeriod] = Field(default_factory=list)
-    # Year -> closed public holidays as "MM-DD" (JP: the Cabinet Office list).
+    # Year -> closed public holidays as "MM-DD" (a calendar that lists its own dates).
     holidays: dict[int, list[str]] = Field(default_factory=dict)
+    # Id of an upstream source (clinosim/codes/sources.yaml) whose file lists the public holidays as published by its
+    # owner (JP: the Cabinet Office list); the calendar then holds no holiday dates of its own.
+    holidays_source: str | None = None
     # Rule-based federal holidays (US).
     federal_holidays: _FederalHolidays | None = None
 

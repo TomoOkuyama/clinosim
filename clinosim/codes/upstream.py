@@ -207,7 +207,7 @@ def _parse(path: Path, entry: UpstreamFile, member: str | None, keys: frozenset[
         with path.open("rb") as stream:
             return json.load(stream)
     if entry.format in _DELIMITERS:
-        with path.open(encoding="utf-8-sig", newline="") as text:
+        with path.open(encoding=entry.encoding, newline="") as text:
             return _read_rows(text, _DELIMITERS[entry.format], str(entry.key), keys, label, entry.columns)
     wanted = [m for m in entry.members if member in (None, m.name)]
     if member is None and len(entry.members) > 1:

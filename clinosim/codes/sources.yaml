@@ -955,6 +955,62 @@ sources:
       read_on: 2026-11-28
       note: Whether the Excel file carries its own rights notice was not checked.
 
+  - id: cao-national-holidays
+    name: 国民の祝日 (Japanese national holidays, 1955-2027)
+    owner: 内閣府 (Cabinet Office of Japan)
+    countries: [jp]
+    handling: bundled-upstream
+    distribution: bundled
+    edition: 2027
+    notes: >-
+      The Cabinet Office list of national holidays and substitute holidays as the Office published it (syukujitsu.csv,
+      Shift-JIS, same bytes), bundled under clinosim/codes/upstream/ and read at run time. The days on which a Japanese
+      clinic is closed for a national holiday are the dates of this file; clinosim/locale/jp/clinic_calendar.yaml holds
+      only clinosim's own rules (Sunday, the year-end break) and names this source, with no holiday dates.
+    upstream_files:
+      - file: syukujitsu.csv
+        sha256: cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a
+        url: https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv
+        retrieved: 2026-12-16
+        format: csv
+        key: 国民の祝日・休日月日
+        encoding: cp932
+        note: >-
+          Two columns with a header row (date as year/month/day without leading zeros, then the holiday name), Shift-JIS
+          (CP932), CRLF line ends; the rows run from 1955/1/1 to 2027/11/23.
+    update_check:
+      kind: none
+      note: The Cabinet Office page gives no release date in a machine-readable form; it adds the next year's holidays each February.
+    refresh_procedure: >-
+      Download syukujitsu.csv from https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv without opening or editing it,
+      replace clinosim/codes/upstream/syukujitsu.csv with it, set the sha256, retrieved date and edition (the newest
+      year in the file) here, and re-run the clinic-calendar tests; a date that changed for a year already generated is
+      output change, recorded in the pull request.
+    license:
+      name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
+      url: https://www.cao.go.jp/notice/rule.html
+      read_on: 2026-12-16
+      statements:
+        - where: https://www.cao.go.jp/notice/rule.html (内閣府ホームページ利用規約, 令和7年3月25日現在)
+          text: >-
+            当ウェブサイトで公開している情報（以下「コンテンツ」という。）の著作権は、特記されていない限り内閣府に帰属し、権利表記の記載がない限り公共データ利用規約（第1.0版）（デジタル庁）が適用されます。
+          url: https://www.cao.go.jp/notice/rule.html
+        - where: https://www.cao.go.jp/notice/rule.html (the contents to which the rule does not apply)
+          text: >-
+            Excluded: symbol marks, logos and character designs; contents that state another rule with a reason. The list of
+            contents with another rule (政府広報オンライン, 世論調査, 地方創生ウェブサイト, RESAS Portal and others) does not
+            name the holiday page.
+          url: https://www.cao.go.jp/notice/rule.html
+        - where: https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html (「国民の祝日」について)
+          text: The page carries no rights notice of its own and no third-party notice; it links the file as 昭和30年（1955年）から令和9年（2027年）国民の祝日（csv形式：22KB）.
+          url: https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
+      note: >-
+        The file needs no login, registration or licence acceptance to download. It is bundled unmodified, so no
+        statement that it was edited is needed.
+    attribution: >-
+      出典：内閣府「国民の祝日について」(https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)、公共データ利用規約（第1.0版）(PDL1.0)
+      (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)。syukujitsu.csv は加工せずそのまま同梱しています。
+
   - id: yj-mhlw-price-list
     name: 薬価基準収載品目リスト及び後発医薬品に関する情報 (YJ codes, product names)
     owner: 厚生労働省 (MHLW)
@@ -969,7 +1025,7 @@ sources:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
       read_on: 2026-11-28
-      note: Whether the Excel file carries its own rights notice was not checked.
+      note: The document properties of the Excel file (tp20260612-01_05.xlsx) carry no rights notice (read 2026-12-16); the list page of this edition was not located, and the product names include manufacturers' brand names.
 
   - id: medis-hot
     name: 医薬品HOTコードマスター (YJ codes and product names)

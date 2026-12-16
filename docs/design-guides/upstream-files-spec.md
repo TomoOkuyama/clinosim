@@ -28,6 +28,7 @@ A source lists its upstream files under `upstream_files` in `clinosim/codes/sour
 | `format` | `tsv`, `csv` or `psv` (a plain table, tab-, comma- or `\|`-separated), `json` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; `members` stays empty), `zip-member` (an archive) or `fhir-package` (a `.tgz` FHIR package); a `fixed-width` text is read as a member only |
 | `key` | for `tsv` / `csv` / `psv`: the header of the column that identifies a row (blanks around a value are not part of the key) |
 | `columns` | for `tsv` / `csv` / `psv` (file or member) the owner published without a header row: the names of the columns, in order |
+| `encoding` | for `tsv` / `csv` / `psv` (file): how the owner encoded the text: `utf-8-sig` (the default) or `cp932` (Shift-JIS, as Japanese publishers often use). The bytes on disk are never re-encoded; the loader decodes them |
 | `members` | for `zip-member` / `fhir-package`: the members that are read, each with `name`, `format` (`tsv`, `csv`, `psv`, `fixed-width`, `json`) and, for a table, `key` (and `columns`, or `fields` for `fixed-width`) |
 | `fields` | for a `fixed-width` member (no header row, no separator): one entry per column with `name`, `start` and `end`, the character positions on each line counted from 1, both ends inclusive, as the owner's layout document gives them; an `end` left out runs to the end of the line. Blanks the owner adds to align a column are not part of a value or of the key |
 
@@ -85,6 +86,7 @@ For the SNOMED CT Global Patient Set the comparison is: for each concept in `cli
 - `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` keeps the CDC CVX text and the US Core text out of clinosim's own files (section 8).
 - `tests/unit/codes/test_hl7_terminology_unmodified_4951.py` keeps HL7's display text out of clinosim's own files and allows only HL7-owned CodeSystems among the bundled files (section 9).
 - `tests/unit/codes/test_icd10cm_unmodified_4951.py` keeps the CDC ICD-10-CM text out of clinosim's own files and checks every registered code against the bundled file (section 10).
+- `tests/unit/codes/test_cao_holidays_unmodified_4951.py` checks that the Cabinet Office holiday file is read as published (Shift-JIS), that the Japanese clinic calendar holds no holiday date and follows the file, and that the file is parsed once (section 11).
 
 ## 7. SNOMED CT Global Patient Set (first consumer)
 
@@ -112,3 +114,13 @@ Source `icd10cm` (CDC / NCHS, a US Government publication; bundled under the con
 
 Rights: the zip is bundled as a US Government publication under CDC's conditions. ICD-10-CM is the US clinical modification of WHO's ICD-10, and no official statement on WHO rights in ICD-10-CM text was found (checked 2026-12-16: the CDC page, the ICD-10-CM Preface, the CMS page and the CDC FTP directory; the NCHS pages answered "Access Denied"). This is an open item recorded in `NOTICE`, `THIRD_PARTY_TERMINOLOGIES.md` and the manifest. Updating follows section 5; the comparison lists the registered codes whose long description changed or that the new file no longer lists. The update check reads the year folders of the CDC FTP directory.
 
+## 11. Cabinet Office national holidays and the unmodified-bundling rule for Japanese government files
+
+Source `cao-national-holidays` (内閣府, Cabinet Office). The file is `syukujitsu.csv` exactly as the Office publishes it at `https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv` (a header row, then date and holiday name; Shift-JIS, so the manifest says `encoding: cp932`; CRLF line ends; 1955 to 2027). The Office's site rule (`https://www.cao.go.jp/notice/rule.html`) puts its contents under the Public Data License 1.0 (PDL1.0) unless a rights notice says otherwise; the holiday page has none and is not in the rule's list of contents with another rule. PDL1.0 asks for a source line (出典), and for a statement that the content was edited, and by whom, when it is; the file is bundled unmodified, so `NOTICE` carries the source line only. `clinosim/locale/clinic_calendar.py` reads the file through `clinosim/codes/upstream.py` (one parse per process, `_published_holidays`); `clinosim/locale/jp/clinic_calendar.yaml` names the source with `holidays_source` and holds clinosim's own rules only (closed weekday, the year-end break). A year the file does not list closes on Sundays and the year-end break only. Updating follows section 5; the comparison lists the dates that changed for a year already used.
+
+How Japanese government material is handled (Public Data License 1.0, and the government standard terms 2.0 that it is compatible with):
+
+1. A published machine-readable file (CSV, TXT, XLSX) whose rows clinosim would copy is bundled unmodified and read, when the page that publishes it applies PDL1.0 and names no third party for that content. The bundled file needs the source line only.
+2. A value clinosim transcribed or computed from a report or a PDF (a rate, a share, a table of qx values, a dose) stays clinosim data. PDL1.0 then needs the source line, and, because clinosim edited it, a statement that clinosim processed it: the statement is in `NOTICE` (the entry headed 厚生労働省・e-Stat の統計) and `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md`; the file header names the survey.
+3. The ICD-10 Japanese names of the MHLW (derived from WHO ICD-10) stay fetch-required in the sense of the maintainer's decision and are not bundled as files.
+4. A file whose page applies PDL1.0 but that holds manufacturers' names, or whose list page was not read, is not bundled until the page is read (the drug-price list `tp20260612-01_05.xlsx`: the list page of that edition was not located, and reading an XLSX needs a reader that is not a dependency of clinosim).

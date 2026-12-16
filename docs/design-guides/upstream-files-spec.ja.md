@@ -28,6 +28,7 @@
 | `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)。`fixed-width` のテキストはメンバーとしてのみ読む |
 | `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
 | `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
+| `encoding` | `tsv` / `csv` / `psv` (ファイル): 提供元が文字をどう符号化したか。`utf-8-sig` (既定) または `cp932` (Shift-JIS。日本の提供元がよく使う)。ディスク上のバイトは変換せず、読み込み時に復号する |
 | `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`fixed-width`・`json`)、表なら `key` (と `columns`。`fixed-width` は `fields`) |
 | `fields` | `fixed-width` のメンバー (見出し行も区切りもない) のとき、列ごとに `name`・`start`・`end`。各行の文字位置で、1 から数え、両端を含み、提供元のレイアウト文書の書き方に合わせる。`end` を省くと行末まで。提供元が列をそろえるために足した空白は、値にもキーにも含めない |
 
@@ -85,6 +86,7 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 - `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。
 - `tests/unit/codes/test_hl7_terminology_unmodified_4951.py` は、HL7 の display の文章を clinosim 自身のファイルに入れさせず、同梱するファイルを HL7 が所有する CodeSystem に限る (第 9 節)。
 - `tests/unit/codes/test_icd10cm_unmodified_4951.py` は、CDC の ICD-10-CM の文章を clinosim 自身のファイルに入れさせず、登録した全コードを同梱ファイルと照合する (第 10 節)。
+- `tests/unit/codes/test_cao_holidays_unmodified_4951.py` は、内閣府の祝日ファイルが公開されたまま (Shift-JIS) 読まれること、日本のクリニックカレンダーが祝日の日付を持たずファイルに従うこと、ファイルの解析が 1 回であることを確認する (第 11 節)。
 
 ## 7. SNOMED CT Global Patient Set (最初の利用者)
 
@@ -112,3 +114,13 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 
 権利: zip は米国政府の刊行物として CDC の条件の下で同梱する。ICD-10-CM は WHO の ICD-10 の米国の臨床修正であり、ICD-10-CM の本文に対する WHO の権利について公式の記述は見つからなかった (2026-12-16 に確認: CDC のページ、ICD-10-CM の序文、CMS のページ、CDC の FTP ディレクトリ。NCHS のページは "Access Denied" を返した)。これは未解決事項で、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、マニフェストに記録する。更新は第 5 節に従い、比較では、登録したコードのうち長い名称が変わったもの、新しいファイルが載せなくなったものを挙げる。更新確認は CDC の FTP ディレクトリの年フォルダを読む。
 
+## 11. 内閣府の国民の祝日と、日本の政府ファイルの無変更同梱ルール
+
+ソース `cao-national-holidays` (内閣府)。ファイルは、内閣府が `https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv` で公開する `syukujitsu.csv` そのまま (見出し行、続けて日付と祝日名。Shift-JIS のためマニフェストは `encoding: cp932` と書く。行末は CRLF。1955 年から 2027 年)。内閣府のサイトの規約 (`https://www.cao.go.jp/notice/rule.html`) は、権利表記がない限りコンテンツに公共データ利用規約（第1.0版）(PDL1.0) を適用するとしており、祝日のページには権利表記がなく、別の利用ルールを適用するコンテンツの一覧にも載っていない。PDL1.0 は出典の記載を求め、編集・加工した場合はその旨と主体の記載を求める。ファイルは無変更で同梱するため、`NOTICE` には出典の行だけを書く。`clinosim/locale/clinic_calendar.py` はファイルを `clinosim/codes/upstream.py` 経由で読む (プロセスごとに 1 回の解析、`_published_holidays`)。`clinosim/locale/jp/clinic_calendar.yaml` は `holidays_source` でソースを名指しし、clinosim 自身の規則 (休診の曜日、年末年始) だけを持つ。ファイルに載っていない年は、日曜と年末年始だけが休診になる。更新は第 5 節に従い、比較では、すでに使った年で日付が変わったものを挙げる。
+
+日本の政府資料の扱い (公共データ利用規約 1.0 と、それと互換の政府標準利用規約 2.0):
+
+1. 機械可読のファイル (CSV、TXT、XLSX) として公開され、clinosim がその行を写すことになるものは、公開するページが PDL1.0 を適用し、その内容について第三者を挙げていない場合に、無変更で同梱して読む。同梱したファイルには出典の行だけが要る。
+2. 報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は `NOTICE` (「厚生労働省・e-Stat の統計」で始まる項) と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` にあり、ファイルの冒頭は調査名を挙げる。
+3. 厚生労働省の ICD-10 日本語名称 (WHO の ICD-10 に由来) は、メンテナの決定どおり fetch-required のままとし、ファイルとして同梱しない。
+4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで同梱しない (薬価基準収載品目リスト `tp20260612-01_05.xlsx`: この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る)。

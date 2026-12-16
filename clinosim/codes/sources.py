@@ -201,6 +201,8 @@ class UpstreamFile(_Model):
     ``file`` is the file name (kept as published). ``sha256`` is the digest of the published bytes and is checked on
     the first read in every process. ``format`` is ``tsv``, ``csv`` or ``psv`` (a plain table; ``key`` names the key
     column; ``columns`` names the columns of a file the owner published without a header row),
+    ``encoding`` is how the text of a plain table is encoded as published (``utf-8-sig``, the default, or ``cp932``,
+    the Shift-JIS variant Japanese publishers use); the bytes are never re-encoded on disk.
     ``json`` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; no ``members``),
     ``zip-member`` (an archive; ``members`` lists what is read) or ``fhir-package`` (a ``.tgz`` FHIR package;
     ``members`` lists the JSON files read).
@@ -214,6 +216,7 @@ class UpstreamFile(_Model):
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
     members: list[UpstreamMember] = Field(default_factory=list)
+    encoding: Literal["utf-8-sig", "cp932"] = "utf-8-sig"
     note: str | None = None
 
     @field_validator("sha256")
