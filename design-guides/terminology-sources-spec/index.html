@@ -3162,7 +3162,7 @@
 </tr>
 <tr>
 <td><code>update_check</code></td>
-<td>how to find the newest published edition (§4c): <code>kind</code> (<code>fhir-package-registry</code>, <code>url-regex</code>, <code>none</code>), <code>scheme</code> (<code>semver</code>, <code>date</code>, <code>year</code>), <code>package_id</code> / <code>registry_url</code>, <code>url</code> / <code>pattern</code>, <code>date_format</code>, <code>note</code>; omitted = the source was not examined</td>
+<td>how to find the newest published edition (§4c): <code>kind</code> (<code>fhir-package-registry</code>, <code>url-regex</code>, <code>none</code>), <code>scheme</code> (<code>semver</code>, <code>date</code>, <code>year</code>), <code>package_id</code> / <code>registry_url</code>, <code>url</code> / <code>pattern</code>, <code>date_format</code>, <code>expected_months</code> (for <code>none</code>: the calendar months of the owner's releases, for which the update watch opens a check-by-hand reminder), <code>note</code>; omitted = the source was not examined</td>
 </tr>
 <tr>
 <td><code>license</code></td>
