@@ -25,13 +25,13 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["K25.4"]
   variants:
-    - {code: "K92.0", name: "Hematemesis", probability: 0.25}
-    - {code: "K92.1", name: "Melena", probability: 0.20}
-    - {code: "K25.4", name: "Acute gastric ulcer with hemorrhage", probability: 0.20}
-    - {code: "K26.4", name: "Acute duodenal ulcer with hemorrhage", probability: 0.15}
-    - {code: "K22.6", name: "Gastro-esophageal laceration-hemorrhage syndrome (Mallory-Weiss)", probability: 0.08}
-    - {code: "I85.01", name: "Esophageal varices with bleeding", probability: 0.07}
-    - {code: "K57.31", name: "Diverticulosis of large intestine with bleeding", probability: 0.05}
+    - {code: "K92.0", probability: 0.25}
+    - {code: "K92.1", probability: 0.20}
+    - {code: "K25.4", probability: 0.20}
+    - {code: "K26.4", probability: 0.15}
+    - {code: "K22.6", probability: 0.08}
+    - {code: "I85.01", probability: 0.07}
+    - {code: "K57.31", probability: 0.05}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

@@ -26,11 +26,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["J10.0"]
   variants:
-    - {code: "J10.1", name: "Influenza with other respiratory manifestations, identified virus", probability: 0.40}
-    - {code: "J11.1", name: "Influenza with other respiratory manifestations, unidentified virus", probability: 0.30}
-    - {code: "J10.0", name: "Influenza with pneumonia, identified virus", probability: 0.15}
-    - {code: "J11.0", name: "Influenza with pneumonia, unidentified virus", probability: 0.10}
-    - {code: "J10.8", name: "Influenza with other manifestations, identified virus", probability: 0.05}
+    - {code: "J10.1", probability: 0.40}
+    - {code: "J11.1", probability: 0.30}
+    - {code: "J10.0", probability: 0.15}
+    - {code: "J11.0", probability: 0.10}
+    - {code: "J10.8", probability: 0.05}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

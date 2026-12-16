@@ -35,11 +35,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["K85.1"]
   variants:
-    - {code: "K85.1", name: "Biliary acute pancreatitis", probability: 0.40}
-    - {code: "K85.2", name: "Alcohol-induced acute pancreatitis", probability: 0.25}
-    - {code: "K85.3", name: "Drug-induced acute pancreatitis", probability: 0.03}
-    - {code: "K85.8", name: "Other acute pancreatitis", probability: 0.07}
-    - {code: "K85.9", name: "Acute pancreatitis, unspecified", probability: 0.25}
+    - {code: "K85.1", probability: 0.40}
+    - {code: "K85.2", probability: 0.25}
+    - {code: "K85.3", probability: 0.03}
+    - {code: "K85.8", probability: 0.07}
+    - {code: "K85.9", probability: 0.25}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

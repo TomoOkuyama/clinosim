@@ -31,7 +31,7 @@ admission_route: elective
 icd_codes:
   primary: "M17.9"
   variants:
-    - {code: "M17.9", name: "Osteoarthritis of knee, unspecified", probability: 1.0}
+    - {code: "M17.9", probability: 1.0}
 
 severity:
   distribution:
@@ -212,7 +212,7 @@ diagnostic:
   confirmation_threshold: 0.95
   diagnosis_progression:
     elective_knee_arthroplasty:
-      - [0.0, "M17.9", "Osteoarthritis of knee, unspecified"]
+      - [0.0, "M17.9"]
 
 outcome_benchmarks:
   japan:

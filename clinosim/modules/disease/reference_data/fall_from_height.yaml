@@ -27,11 +27,11 @@ icd_codes:
   primary: "T07"
   sample_variants: true   # Issue #3258: each stay draws one of the variants below by its probability
   variants:
-    - {code: "T07", name: "Multiple injuries, unspecified", probability: 0.40}
-    - {code: "S32.0", name: "Fracture of lumbar vertebra", probability: 0.20}
-    - {code: "S72.0", name: "Fracture of neck of femur", probability: 0.15}
-    - {code: "S22.0", name: "Fracture of thoracic vertebra", probability: 0.15}
-    - {code: "S06.9", name: "Intracranial injury, unspecified", probability: 0.10}
+    - {code: "T07", probability: 0.40}
+    - {code: "S32.0", probability: 0.20}
+    - {code: "S72.0", probability: 0.15}
+    - {code: "S22.0", probability: 0.15}
+    - {code: "S06.9", probability: 0.10}
 # Issue #3258: the secondary external-cause code of the admission (ICD-10-CM
 # V00-Y99, 7th character A = initial encounter), drawn per stay from a SHA of the
 # encounter id. US only: Japanese claims and the MHLW disease-name master do not

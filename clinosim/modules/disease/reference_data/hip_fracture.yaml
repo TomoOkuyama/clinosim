@@ -24,9 +24,9 @@ readmission_eligible: false  # Surgical — readmissions are for complications, 
 icd_codes:
   primary: "S72.0"
   variants:
-    - {code: "S72.00", name: "Fracture of neck of femur", probability: 0.50}
-    - {code: "S72.10", name: "Intertrochanteric fracture", probability: 0.45}
-    - {code: "S72.2", name: "Subtrochanteric fracture", probability: 0.05}
+    - {code: "S72.00", probability: 0.50}
+    - {code: "S72.10", probability: 0.45}
+    - {code: "S72.2", probability: 0.05}
 
 severity:
   distribution:
@@ -339,9 +339,9 @@ diagnostic:
   confirmation_threshold: 0.95
   diagnosis_progression:
     hip_fracture:
-      - [0.0, "S72.0", "Fracture of neck of femur"]
-      - [0.7, "S72.00", "Fracture of neck of femur, closed"]
-      - [0.9, "S72.00", "Fracture of neck of femur, closed"]
+      - [0.0, "S72.0"]
+      - [0.7, "S72.00"]
+      - [0.9, "S72.00"]
 
 outcome_benchmarks:
   japan:

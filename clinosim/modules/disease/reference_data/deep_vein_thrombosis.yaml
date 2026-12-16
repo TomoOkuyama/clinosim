@@ -25,11 +25,11 @@ minimum_severity: null
 icd_codes:
   primary: "I80.20"  # Phlebitis and thrombophlebitis of unspecified deep vessels of lower extremity
   variants:
-    - {code: "I82.40", name: "Acute embolism and thrombosis of unspecified deep veins of lower extremity", probability: 0.30}
-    - {code: "I82.41", name: "Acute embolism and thrombosis of femoral vein", probability: 0.25}
-    - {code: "I82.42", name: "Acute embolism and thrombosis of iliac vein", probability: 0.10}
-    - {code: "I82.43", name: "Acute embolism and thrombosis of popliteal vein", probability: 0.20}
-    - {code: "I82.49", name: "Acute embolism and thrombosis of other specified deep vein of lower extremity", probability: 0.15}
+    - {code: "I82.40", probability: 0.30}
+    - {code: "I82.41", probability: 0.25}
+    - {code: "I82.42", probability: 0.10}
+    - {code: "I82.43", probability: 0.20}
+    - {code: "I82.49", probability: 0.15}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

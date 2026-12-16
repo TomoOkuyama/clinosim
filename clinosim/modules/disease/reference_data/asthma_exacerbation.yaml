@@ -29,11 +29,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["J45.41"]
   variants:
-    - {code: "J45.21", name: "Mild intermittent asthma with acute exacerbation", probability: 0.10}
-    - {code: "J45.31", name: "Mild persistent asthma with acute exacerbation", probability: 0.15}
-    - {code: "J45.41", name: "Moderate persistent asthma with acute exacerbation", probability: 0.35}
-    - {code: "J45.51", name: "Severe persistent asthma with acute exacerbation", probability: 0.30}
-    - {code: "J46", name: "Status asthmaticus", probability: 0.10}
+    - {code: "J45.21", probability: 0.10}
+    - {code: "J45.31", probability: 0.15}
+    - {code: "J45.41", probability: 0.35}
+    - {code: "J45.51", probability: 0.30}
+    - {code: "J46", probability: 0.10}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

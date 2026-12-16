@@ -97,18 +97,18 @@ def test_a_misspelled_likelihood_ratio_key_fails_at_load(monkeypatch: pytest.Mon
 
 def test_the_protocol_keeps_the_blocks_as_written(monkeypatch: pytest.MonkeyPatch) -> None:
     protocol = load_edited(monkeypatch, "hip_fracture", lambda data: None)
-    assert protocol.diagnostic["diagnosis_progression"]["hip_fracture"][0] == [
-        0.0,
-        "S72.0",
-        "Fracture of neck of femur",
-    ]
+    assert protocol.diagnostic["diagnosis_progression"]["hip_fracture"][0] == [0.0, "S72.0"]
 
 
 @pytest.mark.parametrize(
     ("block", "value", "fragment"),
     [
-        ("diagnostic", {"diagnosis_progression": {"a": [[0.5, "I50.9"]]}}, "diagnostic.diagnosis_progression.a[0]"),
-        ("diagnostic", {"diagnosis_progression": {"a": [["0.5", "I50.9", "x"]]}}, "diagnosis_progression.a[0][0]"),
+        (
+            "diagnostic",
+            {"diagnosis_progression": {"a": [[0.5, "I50.9", "name"]]}},
+            "diagnostic.diagnosis_progression.a[0]",
+        ),
+        ("diagnostic", {"diagnosis_progression": {"a": [["0.5", "I50.9"]]}}, "diagnosis_progression.a[0][0]"),
         ("diagnostic", {"likelihood_ratios": {"crp": {"a": {"pos": 2.0}}}}, "diagnostic.likelihood_ratios.crp.a"),
         ("diagnostic", {"differential": [{"disease": "a", "icd": "pneumonia", "name": "x", "prior": 0.5}]}, "ICD-10"),
         ("likelihood_ratios", {"crp": {"a": "high"}}, "only `note` is text"),

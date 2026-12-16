@@ -73,10 +73,10 @@ medication_holds:
 icd_codes:
   primary: "S06.5"
   variants:
-    - {code: "S06.5", name: "Traumatic subdural hemorrhage", probability: 0.70}
-    - {code: "S06.50", name: "Traumatic subdural hemorrhage without LOC", probability: 0.10}
-    - {code: "S06.51", name: "Traumatic subdural hemorrhage with LOC < 30min", probability: 0.15}
-    - {code: "S06.52", name: "Traumatic subdural hemorrhage with LOC > 30min", probability: 0.05}
+    - {code: "S06.5", probability: 0.70}
+    - {code: "S06.50", probability: 0.10}
+    - {code: "S06.51", probability: 0.15}
+    - {code: "S06.52", probability: 0.05}
 
 severity:
   distribution:
@@ -315,9 +315,9 @@ diagnostic:
   confirmation_threshold: 0.95
   diagnosis_progression:
     subdural_hematoma:
-      - [0.0, "S06.5", "Traumatic subdural hemorrhage"]
-      - [0.5, "S06.5", "Acute subdural hematoma, post-craniotomy"]
-      - [0.9, "S06.5", "Acute subdural hematoma, evacuated, recovering"]
+      - [0.0, "S06.5"]
+      - [0.5, "S06.5"]
+      - [0.9, "S06.5"]
 
 outcome_benchmarks:
   japan:

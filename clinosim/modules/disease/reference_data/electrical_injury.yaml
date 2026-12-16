@@ -26,9 +26,9 @@ readmission_eligible: false
 icd_codes:
   primary: "T75.4"
   variants:
-    - {code: "T75.4", name: "Electrocution / shock from electric current", probability: 0.70}
-    - {code: "T30.0", name: "Burn, unspecified body region", probability: 0.25}
-    - {code: "I49.9", name: "Cardiac arrhythmia, unspecified", probability: 0.05}
+    - {code: "T75.4", probability: 0.70}
+    - {code: "T30.0", probability: 0.25}
+    - {code: "I49.9", probability: 0.05}
 # Issue #3258: the secondary external-cause code of the admission (ICD-10-CM
 # V00-Y99, 7th character A = initial encounter), drawn per stay from a SHA of the
 # encounter id. US only: Japanese claims and the MHLW disease-name master do not

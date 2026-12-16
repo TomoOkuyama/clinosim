@@ -19,9 +19,9 @@
 #   that is listed in the file but is not itself valid for claims. CDC / NCHS = the US government bodies that publish
 #   it. More: docs/reference/glossary.md.
 #
-# Not in FY2027: F00, J46, K35.9, S06.50, S06.51, S06.52 and S67.8 are not listed in the FY2027 file (an internal
-# base code kept for chronic-condition tracking, a WHO ICD-10 code, or a code retired since). The simulator still
-# uses them, so each keeps the `en` text clinosim wrote for it; they are the only entries with an `en`.
+# Every code here is listed in the FY2027 file and has no `en`: the English name is read from that file. The simulator's
+# internal and WHO ICD-10 codes (F00, J46, K35.9, S06.50, S06.51, S06.52, S67.8) are not in it, so they are not
+# registered; the US mapping (clinosim/locale/us/code_mapping_diagnosis.yaml) turns them into the codes below.
 #
 # History / Notes (kept from earlier maintainers):
 # ICD-10-CM — International Classification of Diseases, 10th Rev, Clinical Modification (US)
@@ -142,8 +142,6 @@ codes:
     ja: 過体重
   E66.9: {}
   E78: {}
-  F00:
-    en: Dementia in Alzheimer disease
   # Issue #3519: delirium of an inpatient stay (NLM Clinical Tables 2026-11-21).
   F05: {}
   F10: {}
@@ -290,8 +288,6 @@ codes:
   J45.9: {}
   J45.901:
     ja: 喘息急性増悪、詳細不明
-  J46:
-    en: Status asthmaticus
   J69: {}
   J69.0: {}
   J69.1: {}
@@ -308,9 +304,6 @@ codes:
     ja: 急性虫垂炎，膿瘍なし
   K35.89:
     ja: 急性虫垂炎，その他の虫垂膿瘍を伴うもの
-  K35.9:
-    en: Acute appendicitis, unspecified
-    ja: 急性虫垂炎，詳細不明
   K37: {}
   K56: {}
   K56.0: {}
@@ -468,17 +461,6 @@ codes:
   S06.0X0A:
     ja: 脳震盪（意識消失なし）、初回診療
   S06.5: {}
-  S06.50:
-    en: Traumatic subdural hemorrhage without loss of consciousness
-    ja: 外傷性硬膜下出血，意識消失なし
-  S06.51:
-    en: Traumatic subdural hemorrhage with loss of consciousness of 30 minutes or
-      less
-    ja: 外傷性硬膜下出血，意識消失30分未満
-  S06.52:
-    en: Traumatic subdural hemorrhage with loss of consciousness of 31 minutes to
-      59 minutes
-    ja: 外傷性硬膜下出血，意識消失30分以上
   S06.9: {}
   S22.0: {}
   S22.39XA:
@@ -511,8 +493,6 @@ codes:
     ja: 消化管異物、部位不明、初回診療
   S67.2:
     ja: 手部挫滅損傷
-  S67.8:
-    en: Crushing injury of other parts of wrist and hand
   S68.1: {}
   T15.0: {}
   T22.211A: {}
@@ -640,6 +620,14 @@ codes:
     ja: その他の全身症状および徴候
   S06.5X0A:
     ja: 外傷性硬膜下出血（意識消失なし）、初診
+  S06.5X1A:
+    ja: 外傷性硬膜下出血（意識消失30分以下）、初診
+  S06.5X2A:
+    ja: 外傷性硬膜下出血（意識消失31〜59分）、初診
+  S67.40XA:
+    ja: 手首および手の挫滅損傷、部位不明、初診
+  J45.902:
+    ja: 喘息重積状態、詳細不明
   S52.509A:
     ja: 橈骨下端骨折、部位不明、初診（閉鎖性）
   S72.009A:

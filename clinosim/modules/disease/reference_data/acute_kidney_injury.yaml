@@ -88,11 +88,11 @@ icd_codes:
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
   discharge_refinements: ["N17.0"]
   variants:
-    - {code: "N17.0", name: "Acute kidney failure with tubular necrosis", probability: 0.30}
-    - {code: "N17.1", name: "Acute kidney failure with acute cortical necrosis", probability: 0.03}
-    - {code: "N17.2", name: "Acute kidney failure with medullary necrosis", probability: 0.02}
-    - {code: "N17.8", name: "Other acute kidney failure", probability: 0.15}
-    - {code: "N17.9", name: "Acute kidney failure, unspecified", probability: 0.50}
+    - {code: "N17.0", probability: 0.30}
+    - {code: "N17.1", probability: 0.03}
+    - {code: "N17.2", probability: 0.02}
+    - {code: "N17.8", probability: 0.15}
+    - {code: "N17.9", probability: 0.50}
 
 # ============================================================
 # SEVERITY DISTRIBUTION (KDIGO staging)

@@ -24,11 +24,11 @@ minimum_severity: null
 icd_codes:
   primary: "M80.08"  # Age-related osteoporosis with current pathological fracture, vertebrae
   variants:
-    - {code: "M80.08", name: "Osteoporosis with pathological fracture, vertebrae", probability: 0.50}
-    - {code: "M48.50", name: "Collapsed vertebra, not elsewhere classified, site unspecified", probability: 0.20}
-    - {code: "M84.48", name: "Pathological fracture, other site (vertebra)", probability: 0.10}
-    - {code: "S22.0", name: "Fracture of thoracic vertebra (traumatic)", probability: 0.10}
-    - {code: "S32.0", name: "Fracture of lumbar vertebra (traumatic)", probability: 0.10}
+    - {code: "M80.08", probability: 0.50}
+    - {code: "M48.50", probability: 0.20}
+    - {code: "M84.48", probability: 0.10}
+    - {code: "S22.0", probability: 0.10}
+    - {code: "S32.0", probability: 0.10}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

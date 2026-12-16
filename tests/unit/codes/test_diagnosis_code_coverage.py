@@ -384,6 +384,22 @@ def test_us_emittable_codes_resolve_billable_cm() -> None:
     )
 
 
+def test_every_us_emittable_code_is_in_the_bundled_cdc_file() -> None:
+    """Issue #4959: a code written under ``http://hl7.org/fhir/sid/icd-10-cm`` exists in the CDC FY2027 order file.
+
+    The enumeration is the most complete one the repository has: every internal code of ``US_EMITTABLE`` (the
+    disease, encounter, differential, chronic, perinatal and other channels above) resolved through the US map, and
+    every target of the map, all of which must also be keys of ``icd-10-cm.yaml``. The simulator's own WHO ICD-10
+    codes (F00, J46, ...) that ICD-10-CM does not list therefore need an entry in the US map.
+    """
+    from clinosim.codes import icd10cm, upstream
+
+    rows = upstream.table("icd10cm")
+    emitted = {t for c in US_EMITTABLE for t in _resolve_targets(US_MAP, c)} | set(_all_map_targets(US_MAP)) | set(CM)
+    missing = sorted(c for c in emitted if icd10cm.published_code(c) not in rows)
+    assert not missing, f"ICD-10-CM codes the US output can emit that the bundled CDC file does not list: {missing}"
+
+
 def test_jp_emittable_codes_resolve_true_who() -> None:
     missing = sorted(c for c in JP_EMITTABLE if any(t not in WHO for t in _resolve_targets(JP_MAP, c)))
     assert not missing, (

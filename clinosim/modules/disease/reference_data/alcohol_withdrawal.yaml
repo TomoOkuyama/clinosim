@@ -27,9 +27,9 @@ minimum_severity: moderate
 icd_codes:
   primary: "F10.239"
   variants:
-    - {code: "F10.239", name: "Alcohol dependence with withdrawal, unspecified", probability: 0.55}
-    - {code: "F10.230", name: "Alcohol dependence with withdrawal, uncomplicated", probability: 0.40}
-    - {code: "F10.231", name: "Alcohol dependence with withdrawal delirium", probability: 0.05}
+    - {code: "F10.239", probability: 0.55}
+    - {code: "F10.230", probability: 0.40}
+    - {code: "F10.231", probability: 0.05}
 
 severity:
   distribution:
@@ -201,7 +201,7 @@ diagnostic:
   confirmation_threshold: 0.90
   diagnosis_progression:
     alcohol_withdrawal:
-      - [0.0, "F10.239", "Alcohol dependence with withdrawal, unspecified"]
+      - [0.0, "F10.239"]
 
 outcome_benchmarks:
   japan:

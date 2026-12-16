@@ -31,11 +31,11 @@ readmission_eligible: true
 icd_codes:
   primary: "N10"  # Acute pyelonephritis (bacterial infection form)
   variants:
-    - {code: "N39.0", name: "Urinary tract infection, site not specified", probability: 0.35}
-    - {code: "N10", name: "Acute tubulo-interstitial nephritis (pyelonephritis)", probability: 0.35}
-    - {code: "N12", name: "Tubulo-interstitial nephritis, not specified as acute or chronic", probability: 0.10}
-    - {code: "N30.0", name: "Acute cystitis", probability: 0.15}
-    - {code: "N30.9", name: "Cystitis, unspecified", probability: 0.05}
+    - {code: "N39.0", probability: 0.35}
+    - {code: "N10", probability: 0.35}
+    - {code: "N12", probability: 0.10}
+    - {code: "N30.0", probability: 0.15}
+    - {code: "N30.9", probability: 0.05}
 
 # ============================================================
 # SEVERITY DISTRIBUTION

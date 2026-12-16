@@ -125,7 +125,6 @@ class IcdVariant(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     code: IcdCode
-    name: str = Field(min_length=1)
     probability: float = Field(ge=0.0)
 
 
@@ -637,12 +636,12 @@ def _only_note_is_text(value: dict[str, Any]) -> dict[str, Any]:
 FindingRatios = Annotated[dict[str, LikelihoodRatioPair | str], AfterValidator(_only_note_is_text)]
 FindingLongRatios = Annotated[dict[str, LikelihoodRatioLongPair | str], AfterValidator(_only_note_is_text)]
 
-ProgressionStep = Annotated[
-    tuple[Annotated[Probability, Strict()], IcdCode, Annotated[str, Strict()]], Field(strict=False)
-]
-"""``[threshold, ICD code, name]``: the code the working diagnosis is coded with
-once the candidate's probability reaches the threshold (a YAML list, hence the
-non-strict tuple of strict items)."""
+ProgressionStep = Annotated[tuple[Annotated[Probability, Strict()], IcdCode], Field(strict=False)]
+"""``[threshold, ICD code]``: the code the working diagnosis is coded with once
+the candidate's probability reaches the threshold (a YAML list, hence the
+non-strict tuple of strict items). The name of the code is not written: it is
+read from the code system at use, as for ``builtin_differentials.yaml`` (Issue
+#4951 keeps text of an upstream file out of clinosim's own files)."""
 
 
 class DiagnosticBlock(BaseModel):
