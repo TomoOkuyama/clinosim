@@ -186,6 +186,12 @@ def _icd10cm_names(codes: list[str]) -> dict[str, dict[str, str]]:
     return icd10cm.english_names(codes)
 
 
+def _loinc_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    from clinosim.codes import loinc
+
+    return loinc.english_names(codes)
+
+
 def _us_core_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import us_core_package
 
@@ -204,6 +210,7 @@ def _us_core_documentreference_category_names(codes: list[str]) -> dict[str, dic
 _UPSTREAM_DISPLAYS: dict[str, Callable[[list[str]], dict[str, dict[str, str]]]] = {
     "cvx": _cvx_names,
     "icd-10-cm": _icd10cm_names,
+    "loinc": _loinc_names,
     "us-core-category": _us_core_category_names,
     "us-core-documentreference-category": _us_core_documentreference_category_names,
 }

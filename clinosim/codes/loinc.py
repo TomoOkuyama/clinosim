@@ -4,20 +4,46 @@ It affects the codes and names of Observations in the generated FHIR output.
 
 Every emitted LOINC code is registered and resolved through this one accessor (Issue #2260).
 
-Displays come from ``codes/data/loinc.yaml``; every entry's ``en`` is the LOINC
-display verified against loinc.org / tx.fhir.org (spec §7). LOINC is an
-English-only CodeSystem: on JP output the coding keeps the English display and
-the Japanese label goes in ``CodeableConcept.text`` (spec §5.3).
+The English display is Regenstrief's own, read at run time from the LOINC 2.83 release files bundled unmodified under
+``clinosim/codes/upstream/`` (source ``loinc``; rules in ``docs/design-guides/upstream-files-spec.md``): a test or
+observation code shows the LONG_COMMON_NAME of ``LoincTableCore.csv``, an answer code (``LA``) the DisplayText of
+``AnswerList.csv``, a part code (``LP``) the PartName of ``Part.csv`` (or its PartDisplayName for the codes the
+registry lists). ``codes/data/loinc.yaml`` lists the codes clinosim uses and holds no LOINC text. LOINC is an
+English-only CodeSystem: on JP output the coding keeps the English display and the Japanese label goes in
+``CodeableConcept.text`` (spec §5.3).
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
 from typing import Any
 
-from clinosim.codes.loader import display, get_system_uri
+from clinosim.codes import sources as _sources
+from clinosim.codes import upstream
+from clinosim.codes.loader import code_system, display, get_system_uri
 from clinosim.datafiles import load_data_yaml
+
+__all__ = [
+    "SOURCE",
+    "edition",
+    "english_names",
+    "loinc_coding",
+    "loinc_display",
+    "loinc_english_display",
+    "loinc_external_copyright",
+    "loinc_for",
+    "loinc_map",
+]
+
+SOURCE = "loinc"
+_TABLE_CORE = "LoincTableCore.csv"
+_ANSWER_LIST = "AnswerList.csv"
+_PART_FILE = "Part.csv"
+_PART_NAME = "PartName"
+_PART_DISPLAY_NAME = "PartDisplayName"
+_REGISTRY = Path(__file__).parent / "data" / "loinc.yaml"
 
 _MAPS = Path(__file__).parent / "data" / "loinc-maps.yaml"
 
@@ -62,11 +88,40 @@ def loinc_coding(code: str, lang: str) -> dict[str, Any]:
     return entry
 
 
-_COPYRIGHT = Path(__file__).parent / "data" / "loinc-external-copyright.yaml"
+def edition() -> str:
+    """The LOINC release of the bundled files (``2.83``)."""
+    return str(_sources.source(SOURCE).edition)
+
+
+def english_names(codes: Iterable[str]) -> dict[str, dict[str, str]]:
+    """``{code: {"en": display}}`` of those ``codes`` that the bundled LOINC files list (one parse per file per
+    process, holding only the rows of ``codes``): the LONG_COMMON_NAME of a test or observation code, the DisplayText
+    of an answer code (``LA``; every row of one answer code carries the same text), the PartName of a part code
+    (``LP``), or its PartDisplayName for a code listed in ``part_display_name_codes`` of the registry."""
+    wanted = [str(c) for c in codes]
+    display_name_codes = {str(c) for c in load_data_yaml(_REGISTRY).get("part_display_name_codes") or []}
+    core = upstream.table(SOURCE, file=_TABLE_CORE, keys=wanted)
+    answers = upstream.table(SOURCE, file=_ANSWER_LIST, keys=wanted)
+    parts = upstream.table(SOURCE, file=_PART_FILE, keys=wanted)
+    out: dict[str, dict[str, str]] = {}
+    for code in wanted:
+        if code.startswith("LA"):
+            name = (answers.get(code) or {}).get("DisplayText")
+        elif code.startswith("LP"):
+            column = _PART_DISPLAY_NAME if code in display_name_codes else _PART_NAME
+            name = (parts.get(code) or {}).get(column)
+        else:
+            name = (core.get(code) or {}).get("LONG_COMMON_NAME")
+        if name:
+            out[code] = {"en": name}
+    return out
 
 
 @cache
 def loinc_external_copyright() -> dict[str, str]:
     """``{LOINC code: third-party copyright notice}`` for the registered codes whose content belongs to a third
-    party (LOINC field EXTERNAL_COPYRIGHT_NOTICE; ``loinc-external-copyright.yaml``). The notices go in NOTICE."""
-    return {str(k): str(v) for k, v in (load_data_yaml(_COPYRIGHT).get("notices") or {}).items()}
+    party (the EXTERNAL_COPYRIGHT_NOTICE column of ``LoincTableCore.csv``). The notices go in NOTICE."""
+    system = code_system(SOURCE)
+    assert system is not None
+    core = upstream.table(SOURCE, file=_TABLE_CORE, keys=[str(c) for c in system.codes])
+    return {code: row["EXTERNAL_COPYRIGHT_NOTICE"] for code, row in core.items() if row["EXTERNAL_COPYRIGHT_NOTICE"]}

@@ -3,19 +3,15 @@ display, and the scale observations use real LOINC codes."""
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import pytest
 
+from clinosim.codes import upstream
 from clinosim.codes.loinc import loinc_coding, loinc_display
 from clinosim.modules.output.fhir_r4.labs.stage_scale_observations import _SCALE_SPECS
 
 pytestmark = pytest.mark.unit
 
-_SNAPSHOT = Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "authoritative" / "loinc_2_83_tx.json"
-
-# Verified on tx.fhir.org (LOINC 2.83) on 2026-10-31.
+# The LONG_COMMON_NAME of each code in LOINC 2.83 (LoincTableCore.csv).
 _VERIFIED = {
     "11341-5": "History of Occupation",
     "9274-2": "5 minute Apgar Score",
@@ -29,8 +25,7 @@ _VERIFIED = {
 @pytest.mark.parametrize(("code", "display"), sorted(_VERIFIED.items()))
 def test_registered_with_the_authoritative_display(code: str, display: str) -> None:
     assert loinc_display(code, "en") == display
-    snapshot = {c["code"]: c["display"] for c in json.loads(_SNAPSHOT.read_text(encoding="utf-8"))["concept"]}
-    assert snapshot[code] == display
+    assert upstream.value("loinc", code, "LONG_COMMON_NAME", file="LoincTableCore.csv", keys=[code]) == display
 
 
 def test_scales_use_real_loinc_codes() -> None:

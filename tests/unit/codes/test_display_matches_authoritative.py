@@ -81,16 +81,6 @@ _SYSTEMS_UNDER_CROSS_CHECK: tuple[dict, ...] = (
         # is the JP display, verbatim (Issue #2360).
         "compare_lang": "ja",
     },
-    {
-        "system_key": "loinc",
-        "snapshot_file": "loinc_2_83_tx.json",
-        # LOINC is English-only in the source. Issue #3127: the FHIR validator
-        # rejects clinical shorthand, so every curated display is a LOINC
-        # designation (LONG_COMMON_NAME, SHORTNAME or a display name) of the
-        # release tx.fhir.org serves (2.83). The allowlist keeps only tracked
-        # wrong codes.
-        "compare_lang": "en",
-    },
 )
 
 

@@ -34,7 +34,7 @@
 
 1. **データ。** コード体系ごとに、システムキーを名前にしたレジストリファイルを 1 つ置く (§3.3)。その体系への内部キー対応表や crosswalk は、体系名を付けた別ファイルにする (`loinc-maps.yaml`、`snomed-maps.yaml`)。
 2. **アクセサ。** すべてのコード体系は基底クラス `CodeSystem` (§2.3) のインスタンスとする。フックや独自の参照 (対応付け、階層、製品の選択、正規 URI の規則など) が要る権威は、`clinosim/codes/<authority>.py` にサブクラスを 1 つ持ち、そのモジュールは自分の権威のファイルだけを読む。基底クラスだけで足りる権威 (HL7 terminology、CVX、DICOM、OMB、clinosim 独自の体系) は、レジストリファイルから作る素のインスタンスで、モジュールを持たない。
-3. **スナップショット。** 権威から照合済みで取り出したデータは `clinosim/codes/authoritative/` に、権威とリリースごとに 1 ファイルで置き (`loinc_2_83_tx.json`、`rxnorm_rxnav_snapshot.json` など)、テストでレジストリと突き合わせる。
+3. **スナップショット。** 権威から照合済みで取り出したデータは `clinosim/codes/authoritative/` に、権威とリリースごとに 1 ファイルで置き (`rxnorm_rxnav_snapshot.json` など)、テストでレジストリと突き合わせる。
 4. **カタログは権威をつなぐだけで、権威を持たない。** カタログ (薬、処置、職種) は内部 id、名称、複数の権威のコードを持つ。各コードはその権威のアクセサで解決し、権威の参照規則を再実装しない。
 
 現在の配置:
@@ -44,7 +44,7 @@
 | ICD-10-CM (CDC / NCHS) | `icd-10-cm.yaml` | `codes/icd10.py`、`codes/icd10cm.py` | なし: 無改変で同梱した CDC のファイル (`clinosim/codes/upstream/`) が英語名を供給する |
 | ICD-10 (WHO、MHLW 日本語名) | `icd-10.yaml` (alias `icd-10-mhlw`) | `codes/icd10.py` | `icd10_who_tx.json`、`icd10_mhlw_2013_ja.json` |
 | MEDIS 病名管理番号 | `icd10-medis-disease-keyno.yaml` | `codes/medis.py` | — |
-| LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | `loinc_2_83_tx.json` |
+| LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | 無改変で同梱した LOINC 2.83 のファイル (`codes/upstream/`) |
 | SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | なし: 識別子のみ。表示文は利用者が取得した内容 (`codes/snomed_content.py`) |
 | RxNorm | `rxnorm.yaml` | `codes/drugs.py` 経由 | `rxnorm_rxnav_snapshot.json` |
 | YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json`、`yj_tx_fragment.json` |
@@ -121,12 +121,12 @@ codes:
 ```
 
 - ファイル名が**システムキー**で、すべての解決関数がこのキーを使う (`loinc`, `snomed-ct`, `icd-10-cm`, `hl7-discharge-disposition` …)。
-- `codes.<code>.en` は**必須**で、権威ソースの表示名 (LOINC の Long Common Name、SNOMED の preferred term など) と一致させる。他の言語は任意のキーとする。
+- `codes.<code>.en` は**必須**で、権威ソースの表示名 (SNOMED の preferred term など) と一致させる。他の言語は任意のキーとする。提供元のファイルを無改変で同梱している体系 (`codes/upstream/`。LOINC の Long Common Name、CDC や HL7 の表示名) は `en` を持たず、ローダーがそのファイルから読む。
 - コードデータを持たず URI だけ使う体系は、`_BUILTIN_URIS` (`codes/loader.py`) にキーで登録する。複数のキーでデータを共有する仕組みが 2 つある。
   - **データ alias** (`_SYSTEM_DATA_ALIASES`): 同じデータを別の URI で使う。例: `icd-10-mhlw` → `icd-10`。
   - **参照の兄弟体系** (`_SYSTEM_LOOKUP_SIBLINGS`): 表示名の参照を別の体系にフォールバックさせる。例: `yj` → `hot7`、ICD-10-CM のコードが同じ WHO コードの MHLW 日本語名を使う。
 - 生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに `slug_to_code` ブロックを置き、`slug_to_code` で読む。
-- `metadata.version` は、そのファイルを照合した `codes/authoritative/` のスナップショットの版を、スナップショットの記録どおりに書く (例: `loinc.yaml` は `loinc_2_83_tx.json` に対して `2.83`)。出力には出ない。`tests/unit/codes/test_code_file_versions_4027.py` が組み合わせを列挙し、版とスナップショットが食い違うと失敗する。スナップショットのないファイルは出典が示す版のままとする。
+- `metadata.version` は、そのファイルを照合した `codes/authoritative/` のスナップショット、または読み込み元の `codes/upstream/` の同梱ファイルの版を、そのファイルの記録どおりに書く (例: `icd-10-cm.yaml` は同梱の CDC ファイルに対して `FY2027`、`loinc.yaml` は同梱の LOINC ファイルに対して `2.83`)。出力には出ない。`tests/unit/codes/test_code_file_versions_4027.py` が組み合わせを列挙し、版とスナップショットが食い違うと失敗する。スナップショットのないファイルは出典が示す版のままとする。
 
 ### 3.4 国別コード対応
 
@@ -378,7 +378,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 - **作る場所**: 出力する箇所で `dual_slot_concept` を使って作る。後処理の walker で後から埋めることはしない。
 - **Coding 型の要素**: 型が `Coding` の要素 (`Encounter.class`、`classHistory.class`) には `text` がない。`system_coding` で作り、どのロケールでも英語の表示名を入れる。
 - **HL7 の語彙**: 生成器が出力する HL7 CodeSystem には、それぞれコードをキーにしたレジストリファイルがある (`hl7-v3-actcode`、`hl7-v3-actpriority`、`hl7-observation-category`、`hl7-condition-category`、`hl7-v3-participationtype`、`hl7-diagnosis-role`、`hl7-organization-type`、`hl7-observation-interpretation` …)。日本語ラベルはコードで引き、英語の表示名では引かない。
-- **LOINC**: `loinc.yaml` は英語のみを持つ。LOINC のライセンスは、LOINC の内容を翻訳する前に Regenstrief への通知を求め、翻訳を Regenstrief に帰属させるため (Issue #4932)。LOINC コードの横に出す日本語は、clinosim 自身の概念に対する clinosim 自身の表現である。`clinosim-observation-label.yaml` は clinosim の概念キーで引き、その概念に付ける LOINC コードを持つ。`codes.loader.display` は、英語以外の言語で LOINC コードを引くときにこれを読む (`clinosim.codes.concept_labels`)。使うのは `CodeableConcept.text` とナラティブの文言だけで、`coding.display` にはしない。CIF には英語の LOINC 表示名だけを保存する。第三者の `EXTERNAL_COPYRIGHT_NOTICE` を持つコード (`loinc-external-copyright.yaml`。PHQ-9 とその項目、GAD-7、Braden、Barthel など) の日本語は、clinosim が付けた尺度や合計点の短い名前か、番号つきの項目ラベル (「PHQ-9 項目1」) だけである。尺度の項目や選択肢の文言は日本語にせず、Braden の下位項目は英語の LOINC 名を表示する。質問コードと選択肢コードには、LOINC の文言の訳ではなく短い概念ラベルを付ける。実行時の引きは互換のため LOINC コードの逆引きで、保存するデータは clinosim の概念をキーにする。告知は `NOTICE` (`clinosim/codes/third_party_notices.yaml`) にある。
+- **LOINC**: `loinc.yaml` は LOINC の文言も翻訳も持たない (英語名は同梱の LOINC ファイルから読む)。LOINC のライセンスは、LOINC の内容を翻訳する前に Regenstrief への通知を求め、翻訳を Regenstrief に帰属させるため (Issue #4932)。LOINC コードの横に出す日本語は、clinosim 自身の概念に対する clinosim 自身の表現である。`clinosim-observation-label.yaml` は clinosim の概念キーで引き、その概念に付ける LOINC コードを持つ。`codes.loader.display` は、英語以外の言語で LOINC コードを引くときにこれを読む (`clinosim.codes.concept_labels`)。使うのは `CodeableConcept.text` とナラティブの文言だけで、`coding.display` にはしない。CIF には英語の LOINC 表示名だけを保存する。第三者の `EXTERNAL_COPYRIGHT_NOTICE` を持つコード (同梱した `LoincTableCore.csv` の `EXTERNAL_COPYRIGHT_NOTICE` 列。PHQ-9 とその項目、GAD-7、Braden、Barthel など) の日本語は、clinosim が付けた尺度や合計点の短い名前か、番号つきの項目ラベル (「PHQ-9 項目1」) だけである。尺度の項目や選択肢の文言は日本語にせず、Braden の下位項目は英語の LOINC 名を表示する。質問コードと選択肢コードには、LOINC の文言の訳ではなく短い概念ラベルを付ける。実行時の引きは互換のため LOINC コードの逆引きで、保存するデータは clinosim の概念をキーにする。告知は `NOTICE` (`clinosim/codes/third_party_notices.yaml`) にある。
 - **コードを持つ語彙のラベル**: コード付き概念の `text` ラベルは、その概念のコードの横にある言語マップから取る。生成器がコードに対応付けた内部の英語トークン (`PO` などのオーダ経路、`BID` などの頻度) を持つ場合は、そのトークンの翻訳表 (`locale/shared/fhir_text_translations.yaml`) から取り、英語ではトークンをそのまま使う。同様に、臨床での書き方がコード体系の表示と異なる内部トークンの語彙は、トークンをキーとし言語マップを持つラベル表を 1 つ持つ。酸素投与デバイスは `llm_prompt_labels.yaml` の `oxygen_device` (`oxygen_device_label`。SNOMED CT 336623009 "Oxygen nasal cannula" に "nasal cannula" / 鼻カニューラ)。このラベルを `text` と narrative の文言に使い、`coding.display` はコード体系の表示のまま。言語ごとの別表は使わない。
 
 ### 5.4 表示名を付けない体系 (CPT)

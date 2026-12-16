@@ -154,23 +154,121 @@ sources:
     name: LOINC
     owner: Regenstrief Institute
     countries: ["*"]
-    handling: bundled-snapshot
+    handling: bundled-upstream
+    distribution: bundled
     edition: "2.83"
     registry:
       - {file: loinc.yaml}
-    snapshots:
-      - {file: loinc_2_83_tx.json, edition_text: LOINC 2.83}
-    refresh_script: scripts/refresh_authoritative_tx.py
-    refresh_args: [--source-id, loinc]
+    notes: >-
+      Three files of the LOINC 2.83 release as Regenstrief published them, bundled byte for byte (same names, same bytes)
+      under clinosim/codes/upstream/ and read at run time, with the licence text of the release beside them. Only these
+      files are shipped, not the whole release zip (Loinc_2.83.zip, 92.8 MB, which would take the package past the 100 MB
+      file limit of PyPI and add that size to the repository history of every release): LoincTableCore.csv (the
+      "LOINC Table Core", a Group 1 Artifact of the licence), AnswerList.csv (the "LOINC Answer File") and Part.csv (the
+      "LOINC Part File"), both Group 3 Artifacts. The English name shown next to a LOINC code is the LONG_COMMON_NAME of the
+      Table Core for a test or observation code, the DisplayText of the Answer File for an answer code (LA...) and the
+      PartName of the Part File for a part code (LP...); the same Table Core gives the third-party copyright notice of a
+      code (EXTERNAL_COPYRIGHT_NOTICE). clinosim's own registry (loinc.yaml) lists only the codes clinosim uses and holds
+      no LOINC text. The licence says that the contents of the fields of these files shall not be changed (section 2) and
+      that every copy carries the licence and the version number (section 9); the files are therefore bundled unmodified
+      and LoincLicense_5.8.txt is shipped with them. The release zip is downloaded from https://loinc.org/downloads/ after a
+      free sign-in to a LOINC account.
+    upstream_files:
+      - file: LoincTableCore.csv
+        sha256: 7d267bad9820cf439964b1ac59ec19bb9e0e801977236d653c7799da860f5c3e
+        url: https://loinc.org/downloads/
+        retrieved: 2026-12-16
+        format: csv
+        key: LOINC_NUM
+        note: >-
+          Member LoincTableCore/LoincTableCore.csv of Loinc_2.83.zip (SHA-256
+          077a0718e87d8309ffe3a673f75b836a8e783dc36a646413ef97c71c12eab27e, 92.8 MB; download needs a free LOINC account).
+          Fifteen columns with a header row, every field in double quotes, UTF-8, CRLF line ends, 112,405 rows. The display is
+          LONG_COMMON_NAME; EXTERNAL_COPYRIGHT_NOTICE is the third-party notice the licence requires with a code.
+      - file: AnswerList.csv
+        sha256: 9ae792e331b8e45184188c82196d74643abbdef83ddbb912bae2e1e803f1f6a0
+        url: https://loinc.org/downloads/
+        retrieved: 2026-12-16
+        format: csv
+        key: AnswerStringId
+        note: >-
+          Member AccessoryFiles/AnswerFile/AnswerList.csv of Loinc_2.83.zip (SHA-256
+          077a0718e87d8309ffe3a673f75b836a8e783dc36a646413ef97c71c12eab27e). Nineteen columns, one row per answer of each answer
+          list, so an AnswerStringId (LA...) appears on one row for every list it belongs to; all rows of one id carry the
+          same DisplayText (checked by the guard test), which is the display.
+      - file: Part.csv
+        sha256: 743dff07ad47bc5eeb4854864ebb2a5ed883112df8d49e21b0fad9bf60ad6c77
+        url: https://loinc.org/downloads/
+        retrieved: 2026-12-16
+        format: csv
+        key: PartNumber
+        note: >-
+          Member AccessoryFiles/PartFile/Part.csv of Loinc_2.83.zip (SHA-256
+          077a0718e87d8309ffe3a673f75b836a8e783dc36a646413ef97c71c12eab27e). Five columns: PartNumber (LP...), PartTypeName,
+          PartName, PartDisplayName, Status. The display is PartName; the registry names PartDisplayName for the one part
+          code (LP29684-5) whose emitted display has always been that column.
+      - file: LoincLicense_5.8.txt
+        sha256: 05eb5069f8352b0513fe8c911d8a432e8ddc2d09f999b6f153617f2afd16ad85
+        url: https://loinc.org/downloads/
+        retrieved: 2026-12-16
+        format: document
+        note: >-
+          Member LoincLicense_5.8.txt of Loinc_2.83.zip (SHA-256 077a0718e87d8309ffe3a673f75b836a8e783dc36a646413ef97c71c12eab27e):
+          the Copyright Notice and License of the release, shipped beside the files it covers (section 9). It is not parsed.
     update_check:
       kind: none
+      expected_months: [6, 12]  # LOINC publishes two releases a year, around June and December
       note: >-
-        https://loinc.org/downloads/ answers with a bot-check page, not a listing (read 2026-12-12); no stable machine-readable release list was found.
+        https://loinc.org/downloads/ needs a free LOINC account and answers an automated request with a bot-check page, not a listing (read 2026-12-12), so the watch can only remind. LOINC publishes two releases a year; the reminder months follow that cadence and are a prompt to look, not a release date.
+    refresh_procedure: >-
+      Sign in at https://loinc.org/downloads/ and download the LOINC release zip without opening or editing it. Copy the three
+      files LoincTableCore/LoincTableCore.csv, AccessoryFiles/AnswerFile/AnswerList.csv and AccessoryFiles/PartFile/Part.csv
+      and the licence text (LoincLicense_<version>.txt) out of the zip as they are into clinosim/codes/upstream/ (the zip
+      itself is not bundled), remove the files of the old release, set each sha256, the retrieved date, the zip name and its
+      sha256 in the notes, the edition here and the metadata.version of loinc.yaml, and run
+      tests/unit/codes/test_loinc_unmodified_4951.py: a code of loinc.yaml that the new release no longer lists, or whose name
+      changed, is a decision recorded in the pull request.
     license:
-      name: not confirmed
+      name: LOINC Copyright Notice and License (version 5.8, shipped with the release)
       url: https://loinc.org/license/
-      read_on: 2026-11-28
-      note: https://loinc.org/license/ and https://loinc.org/kb/license/ both returned HTTP 403.
+      read_on: 2026-12-16
+      statements:
+        - where: LoincLicense_5.8.txt (permission)
+          text: >-
+            Permission is hereby granted in perpetuity, without payment of license fees or royalties, to use, copy, or
+            distribute the Licensed Materials for any commercial or non-commercial purpose, subject to the following terms and
+            conditions
+          url: https://loinc.org/license/
+        - where: LoincLicense_5.8.txt (section 2)
+          text: >-
+            The name of, or any contents of, any fields in the Group 1 Artifacts shall not be changed. The contents of any
+            fields in the Group 3 Artifacts shall not be changed.
+          url: https://loinc.org/license/
+        - where: LoincLicense_5.8.txt (section 9)
+          text: >-
+            There is no limit on the number of copies of the Licensed Materials that may be made and distributed, provided that
+            each copy must include this Copyright Notice and License, and must include the appropriate version number of the
+            Licensed Materials if the Licensed Materials have a version number, or the release date if the Licensed Materials do
+            not have a version number.
+          url: https://loinc.org/license/
+        - where: LoincLicense_5.8.txt (section 10)
+          text: >-
+            Any such product or service includes the following notice: "This material contains content from LOINC
+            (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers
+            Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC®
+            is a registered United States trademark of Regenstrief Institute, Inc."
+          url: https://loinc.org/license/
+        - where: LoincLicense_5.8.txt (section 12)
+          text: >-
+            Regenstrief Institute, Inc. shall be notified via email at loinc@loinc.org prior to translation of any of the
+            Licensed Materials into a language other than English.
+          url: https://loinc.org/license/
+      note: >-
+        The licence text is the one of the release (LoincLicense_5.8.txt, bundled unmodified). Its Group 3 Artifacts, the Answer
+        File and the Part File, contain content of third parties (SNOMED CT, the US Edition of SNOMED CT, RadLex, UCUM; the
+        licence's "Required Attributions for Third-Party Content"): clinosim reads only the display names of the registered
+        codes from them and writes no copy of that content, but the files carry it as published. https://loinc.org/license/
+        returned HTTP 403 to an automated request on 2026-11-28. clinosim translates no LOINC content (section 12).
 
   - id: snomed-gps
     name: SNOMED CT Global Patient Set (GPS)
@@ -1380,7 +1478,6 @@ internal_files:
   - drugs.yaml
   - frequency-tokens.yaml
   - icd10-condition-bodysite-crosswalk.yaml
-  - loinc-external-copyright.yaml
   - loinc-maps.yaml
   - procedure-phrase-to-snomed.yaml
   - procedure-snomed-metadata.yaml

@@ -46,9 +46,9 @@ class TestCodeSystemFiles:
         if path.name in {"cvx.yaml", "us-core-category.yaml", "us-core-documentreference-category.yaml"}:
             pytest.skip("the English text is the owner's, read from the file bundled unmodified (upstream-files spec)")
         codes = load_data_yaml(path).get("codes", {})
-        if path.name.startswith("hl7-") or path.name == "icd-10-cm.yaml":
-            # the English display is the owner's (HL7's, CDC's), read from the file bundled unmodified; the codes
-            # the FY2027 CDC file does not list keep an `en` of their own (test_icd10cm_unmodified_4951.py)
+        if path.name.startswith("hl7-") or path.name in {"icd-10-cm.yaml", "loinc.yaml"}:
+            # the English display is the owner's (HL7's, CDC's, Regenstrief's), read from the file bundled unmodified;
+            # the codes the FY2027 CDC file does not list keep an `en` of their own (test_icd10cm_unmodified_4951.py)
             system = code_system(path.stem)
             assert system is not None
             no_en = [c for c in codes if not (system.codes.get(str(c)) or {}).get("en")]

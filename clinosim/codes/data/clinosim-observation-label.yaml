@@ -7,8 +7,8 @@
 # How to edit: Text edit only. Key = clinosim's concept key (the lab key where the concept is a laboratory test,
 #   otherwise a short name of the concept). `loinc` = the LOINC code the concept is coded with (must be in
 #   loinc.yaml). `ja` = the wording clinosim writes for the concept. Never copy a LOINC name, and never write
-#   the question or answer text of an instrument. For a code that carries a third-party copyright notice (see
-#   clinosim/codes/data/loinc-external-copyright.yaml) the wording is only clinosim's short name of the scale or
+#   the question or answer text of an instrument. For a code that carries a third-party copyright notice (the
+#   EXTERNAL_COPYRIGHT_NOTICE column of the bundled LoincTableCore.csv) the wording is only clinosim's short name of the scale or
 #   of its total score, or a numbered item label such as "PHQ-9 項目1"; Braden subscales show the English LOINC name.
 # Units: n/a (no numeric values).
 # Source: clinosim's own wording, following ordinary Japanese laboratory and clinical usage. It is not a

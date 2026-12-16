@@ -41,7 +41,7 @@
 
 ## 5. パッケージがインストールでき、動く
 
-- [ ] wheel をビルド (`python -m build`、`twine check dist/*`) し、空の仮想環境にインストールして US と JP で小さな `clinosim simulate` を実行する。データファイルの欠落や import エラーがない。
+- [ ] wheel をビルド (`python -m build`、`twine check dist/*`) し、空の仮想環境にインストールして US と JP で小さな `clinosim simulate` を実行する。データファイルの欠落や import エラーがない。wheel が PyPI の 1 ファイル 100 MB 上限に十分余裕を持つことも確認する (同梱する上流ファイルが大半を占める。LOINC のリリース zip は同梱せず、3 ファイルとライセンス文だけを同梱している)。
 - [ ] 4 つのデータセットプリセット (us-100 / us-1000 / jp-100 / jp-1000) が、その国の `clinosim terminology fetch` のあとにローカルでビルドできる (JP プリセットは JP-CLINS パッケージ付き)。リリースにデータセットのファイルやコードカタログは添付しない。利用者が自分で生成するので、`release.yml` はそれらをビルドも添付もしてはならない。
 
 ## 6. Issue と PR が整理されている

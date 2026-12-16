@@ -1,15 +1,15 @@
-"""LOINC licence conditions (Issue #4932): English displays are LOINC display names of the four kinds, no
-Japanese text is stored with a LOINC code, third-party copyright notices are recorded and carried in NOTICE."""
+"""LOINC licence conditions (Issue #4932): English displays are LOINC display names (read from the release files),
+no Japanese text is stored with a LOINC code, third-party copyright notices are read from the release files and carried
+in NOTICE."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 import yaml
 
-from clinosim.codes import display
+from clinosim.codes import display, upstream
 from clinosim.codes.concept_labels import concept_label
 from clinosim.codes.loinc import loinc_external_copyright
 
@@ -29,34 +29,35 @@ def _registry() -> dict[str, dict[str, str]]:
     return yaml.safe_load((_CODES / "data" / "loinc.yaml").read_text(encoding="utf-8"))["codes"]
 
 
-def _names_by_kind() -> dict[str, dict[str, set[str]]]:
-    """``{code: {kind: names}}`` for the four LOINC display name kinds: the fully specified name or
-    LONG_COMMON_NAME (the snapshot ``display``), SHORTNAME, and DisplayName. ConsumerName and related names are not
-    display names in the sense of the licence."""
-    snapshot = json.loads((_CODES / "authoritative" / "loinc_2_83_tx.json").read_text(encoding="utf-8"))
-    out: dict[str, dict[str, set[str]]] = {}
-    for concept in snapshot["concept"]:
-        kinds: dict[str, set[str]] = {"LONG_COMMON_NAME": {concept["display"]}}
-        for des in concept.get("designation") or []:
-            if des.get("use") in ("SHORTNAME", "DisplayName"):
-                kinds.setdefault(des["use"], set()).add(des["value"])
-        out[concept["code"]] = kinds
+def _names() -> dict[str, set[str]]:
+    """``{code: the display names of the code in the release files}``: the LONG_COMMON_NAME of a test or observation
+    code, the DisplayText of an answer code, the PartName or PartDisplayName of a part code."""
+    codes = list(_registry())
+    out: dict[str, set[str]] = {}
+    for code, row in upstream.table("loinc", file="LoincTableCore.csv", keys=codes).items():
+        out.setdefault(code, set()).add(row["LONG_COMMON_NAME"])
+    for code, row in upstream.table("loinc", file="AnswerList.csv", keys=codes).items():
+        out.setdefault(code, set()).add(row["DisplayText"])
+    for code, row in upstream.table("loinc", file="Part.csv", keys=codes).items():
+        out.setdefault(code, set()).update({row["PartName"], row["PartDisplayName"]})
     return out
 
 
 def test_every_english_display_is_a_loinc_display_name() -> None:
-    names = _names_by_kind()
+    names = _names()
     bad = []
-    for code, entry in _registry().items():
-        allowed = set().union(*names.get(code, {}).values()) if code in names else set()
-        if entry["en"] not in allowed:
-            bad.append((code, entry["en"]))
-    assert not bad, f"not a LONG_COMMON_NAME, SHORTNAME or DisplayName of LOINC 2.83: {bad}"
+    for code in _registry():
+        shown = display("loinc", code, "en")
+        if shown not in names.get(code, set()):
+            bad.append((code, shown))
+    assert not bad, f"not a display name of the code in the LOINC 2.83 files: {bad}"
 
 
-def test_the_loinc_registry_holds_english_only() -> None:
-    extra = {c: sorted(set(e) - {"en"}) for c, e in _registry().items() if set(e) - {"en"}}
-    assert not extra, f"non-English text stored with a LOINC code: {extra}"
+def test_the_loinc_registry_holds_no_text() -> None:
+    """No LOINC text, English or other, is stored with a code: the English name is read from the release files and the
+    Japanese wording is clinosim's own, in clinosim-observation-label.yaml."""
+    extra = {c: sorted(e) for c, e in _registry().items() if e}
+    assert not extra, f"text stored with a LOINC code: {extra}"
 
 
 def test_japanese_is_clinosims_own_concept_wording() -> None:
@@ -65,7 +66,7 @@ def test_japanese_is_clinosims_own_concept_wording() -> None:
     for key, concept in table["concepts"].items():
         assert concept["loinc"] in codes, f"{key}: LOINC code {concept['loinc']} is not registered"
     assert display("loinc", "2345-7", "ja") == concept_label("2345-7", "ja") == "血糖"
-    assert display("loinc", "2345-7", "en") == codes["2345-7"]["en"]
+    assert display("loinc", "2345-7", "en") == "Glucose [Mass/volume] in Serum or Plasma"
 
 
 def test_instrument_wording_names_the_scale_and_never_renders_an_item() -> None:
@@ -73,13 +74,12 @@ def test_instrument_wording_names_the_scale_and_never_renders_an_item() -> None:
     scale or total score, or a numbered item label; the Braden subscales show the English LOINC name."""
     import re
 
-    codes = _registry()
     assert concept_label("44249-1", "ja") == "PHQ-9 合計点"
     items = ["44250-9", "44255-8", "44259-0", "44254-1", "44251-7", "44258-2", "44252-5", "44253-3", "44260-8"]
     assert [concept_label(c, "ja") for c in items] == [f"PHQ-9 項目{i}" for i in range(1, 10)]
     for code in ("38222-6", "38229-1", "38223-4", "38224-2", "38225-9", "38226-7"):
         assert concept_label(code, "ja") is None
-        assert display("loinc", code, "ja") == codes[code]["en"]
+        assert display("loinc", code, "ja") == display("loinc", code, "en")
     total_names = re.compile(r"(合計点|合計スコア|尺度|インデックス|指示)")
     for code in loinc_external_copyright():
         label = concept_label(code, "ja")

@@ -26,7 +26,7 @@ import zipfile
 from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, Any, Literal
 
 from clinosim.codes import fetched
 from clinosim.codes import sources as _sources
@@ -50,6 +50,8 @@ _CHUNK = 1 << 20
 
 Row = dict[str, str]
 _DELIMITERS = {"tsv": "\t", "csv": ",", "psv": "|"}
+# A csv file follows RFC 4180 (a field may be quoted, and then may hold the delimiter); a tsv or psv file is read as is.
+_QUOTING: dict[str, Literal[0, 3]] = {"tsv": csv.QUOTE_NONE, "csv": csv.QUOTE_MINIMAL, "psv": csv.QUOTE_NONE}
 _Key = tuple[str, str, frozenset[str] | None]
 
 _lock = threading.RLock()
@@ -146,7 +148,7 @@ def _verify(path: Path, entry: UpstreamFile) -> None:
 
 def _read_rows(
     lines: Iterable[str],
-    delimiter: str,
+    format_: str,
     key: str,
     keys: frozenset[str] | None,
     label: str,
@@ -155,7 +157,7 @@ def _read_rows(
     """The rows of a delimited text, by key column; only the keys in ``keys`` when it is given. ``columns`` names
     the columns of a text the owner published without a header row; the key column's padding (blanks the owner
     adds to align a column) is not part of the key."""
-    reader = csv.reader(lines, delimiter=delimiter, quoting=csv.QUOTE_NONE)
+    reader = csv.reader(lines, delimiter=_DELIMITERS[format_], quoting=_QUOTING[format_])
     header = list(columns) if columns else next(reader, None)
     if not header or key not in header:
         raise UpstreamFileError(f"{label}: the header has no column {key!r}")
@@ -198,17 +200,19 @@ def _parse_member(stream: IO[bytes], member: UpstreamMember, keys: frozenset[str
     text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
     if member.format == "fixed-width":
         return _read_fixed(text, member.fields, str(member.key), keys, label)
-    return _read_rows(text, _DELIMITERS[member.format], str(member.key), keys, label, member.columns)
+    return _read_rows(text, member.format, str(member.key), keys, label, member.columns)
 
 
 def _parse(path: Path, entry: UpstreamFile, member: str | None, keys: frozenset[str] | None) -> Any:
     label = f"{entry.file}:{member}" if member else entry.file
+    if entry.format == "document":
+        raise ValueError(f"{entry.file} is a document that ships beside the data files; it is not a table")
     if entry.format == "json":
         with path.open("rb") as stream:
             return json.load(stream)
     if entry.format in _DELIMITERS:
         with path.open(encoding=entry.encoding, newline="") as text:
-            return _read_rows(text, _DELIMITERS[entry.format], str(entry.key), keys, label, entry.columns)
+            return _read_rows(text, entry.format, str(entry.key), keys, label, entry.columns)
     wanted = [m for m in entry.members if member in (None, m.name)]
     if member is None and len(entry.members) > 1:
         raise ValueError(f"{entry.file} lists several members; name one: {[m.name for m in entry.members]}")

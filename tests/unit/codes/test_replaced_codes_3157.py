@@ -7,7 +7,6 @@ Replacement codes: tx.fhir.org ``$lookup`` (SNOMED CT International Edition
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -22,7 +21,6 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedu
 pytestmark = pytest.mark.unit
 
 _ROOT = Path(__file__).resolve().parents[3]
-_AUTH = _ROOT / "clinosim" / "codes" / "authoritative"
 
 # The wrong or non-existent codes this issue removes.
 _REMOVED_SNOMED = {
@@ -46,10 +44,6 @@ _REMOVED_LOINC = {
 }
 
 
-def _snapshot(name: str) -> dict:
-    return json.loads((_AUTH / name).read_text(encoding="utf-8"))
-
-
 def test_removed_codes_are_gone_from_the_code_tables() -> None:
     assert not _REMOVED_SNOMED & {str(c) for c in _load_system("snomed-ct").codes}
     assert not _REMOVED_LOINC & {str(c) for c in _load_system("loinc").codes}
@@ -59,24 +53,6 @@ def test_display_guard_exception_list_no_longer_names_them() -> None:
     allow = yaml.safe_load((_ROOT / "tests/unit/codes/authoritative_override_allowlist.yaml").read_text()) or {}
     assert not _REMOVED_SNOMED & set(allow.get("snomed-ct") or {})
     assert not _REMOVED_LOINC & set(allow.get("loinc") or {})
-
-
-@pytest.mark.parametrize(
-    ("snapshot", "system", "known_missing"),
-    [
-        ("loinc_2_83_tx.json", "loinc", []),
-    ],
-)
-def test_every_registered_code_is_in_the_authoritative_snapshot(
-    snapshot: str, system: str, known_missing: list[str]
-) -> None:
-    snap = _snapshot(snapshot)
-    in_snapshot = {c["code"] for c in snap["concept"]}
-    registered = {str(c) for c in _load_system(system).codes}
-    assert sorted(registered - in_snapshot) == known_missing
-    assert snap["metadata"]["clinosim_codes_missing_from_source"] == known_missing
-    assert snap["metadata"]["clinosim_codes_total"] == len(registered)
-    assert in_snapshot <= registered
 
 
 @pytest.mark.parametrize(

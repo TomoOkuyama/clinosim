@@ -41,7 +41,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 
 ## 5. The package installs and runs
 
-- [ ] Build the wheel (`python -m build`, `twine check dist/*`), install it in a clean virtual environment and run a small `clinosim simulate` for US and JP; no missing data file or import error.
+- [ ] Build the wheel (`python -m build`, `twine check dist/*`), install it in a clean virtual environment and run a small `clinosim simulate` for US and JP; no missing data file or import error. Check the wheel is well under the 100 MB file limit of PyPI (the bundled upstream files are most of its size; the LOINC release zip is deliberately not bundled, only its three files and the licence).
 - [ ] The four dataset presets (us-100 / us-1000 / jp-100 / jp-1000) build locally after `clinosim terminology fetch` for the country (the JP presets with the JP-CLINS packages). Releases attach no dataset files or code catalogs: users generate their own, so `release.yml` must not build or attach them.
 
 ## 6. Issues and pull requests are settled

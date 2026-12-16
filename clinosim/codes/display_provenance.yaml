@@ -320,19 +320,14 @@ files:
             A 区分 heading of the 点数表 that no master row starts with; the master names its items, not
             the heading.
           codes: ["E001", "E200", "K920"]
-  loinc-external-copyright.yaml:
-    other:
-      origin: clinosim
-      note: "Third-party copyright notices quoted verbatim from LOINC (EXTERNAL_COPYRIGHT_NOTICE); no display text."
   loinc-maps.yaml:
     other:
       origin: clinosim
       note: "Maps clinosim keys to LOINC codes; displays are read from loinc.yaml."
   loinc.yaml:
-    en:
-      origin: snapshot
-      source: loinc
-      snapshots: ["loinc_2_83_tx.json"]
+    other:
+      origin: clinosim
+      note: "Codes only (and which Part File column a part code shows); the English name of each code is read from the LOINC 2.83 release files bundled unmodified (clinosim/codes/upstream/)."
   mhlw-echeckup-section-codes.yaml:
     other:
       origin: clinosim

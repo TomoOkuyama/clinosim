@@ -41,7 +41,6 @@ clinosim/codes/
     README.md                           # index + fetch provenance
     icd10_who_tx.json                   # ICD-10 WHO, English displays
     icd10_mhlw_2013_ja.json             # ICD-10 MHLW, Japanese displays
-    loinc_2_83_tx.json                  # LOINC
     yj_medis_hot_20261031.json          # YJ (MEDIS HOT master extract)
     yj_medis_hot_used.json              # YJ codes clinosim uses (is_verified_yj)
     <system>_<source>.json              # further snapshots (index in README.md)
@@ -52,7 +51,6 @@ tests/unit/codes/
 scripts/
   refresh_authoritative_yj.py           # extraction scripts (per system)
   refresh_authoritative_yj_used.py
-  refresh_authoritative_tx.py           # SNOMED CT + LOINC from tx.fhir.org
 ```
 
 ## Snapshot format
@@ -84,7 +82,7 @@ time — these are unverifiable (the test SKIPs them) but the record lets a
 future refresh decide whether to widen the fetch or accept the gap. The
 example above is the YJ fragment (`yj_tx_fragment.json`), the only snapshot
 that uses the `_fragment` keys. The other cross-checked snapshots
-(`icd10_who_tx`, `loinc_2_83_tx`) name the
+(`icd10_who_tx`) names the
 same array `clinosim_codes_missing_from_source` (`icd10_who_tx` also carries
 `clinosim_codes_in_source`); a snapshot read only by its own code-system test
 (for example `yj_mhlw_snapshot.json`, `shinryo_koui_ssk_20261013_ja.json`)
@@ -151,7 +149,7 @@ Myocardial infarction (disorder)).
 | YJ            | MEDIS HOT master extract (`yj_medis_hot_20261031.json`; fragment `yj_tx_fragment.json` before Issue #3127) | Phase 1 | cross-checked |
 | ICD-10 (WHO)  | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`), `en` displays | Phase 2 | cross-checked |
 | ICD-10 (MHLW) | MHLW 基本分類表 2013 (`icd10_mhlw_2013_ja.json`), `ja` displays | — | cross-checked |
-| LOINC         | LOINC 2.83 via tx.fhir.org (`loinc_2_83_tx.json`) | Phase 3 | cross-checked |
+| LOINC         | LOINC 2.83 release files, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | Phase 3 | read from the owner's files |
 | BCP-47        | HL7 terminology `urn:ietf:bcp:47`                  | Phase 2 | planned |
 | ICD-10-CM     | CDC FY2027 code descriptions, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | Phase 3 | read from the owner's file |
 | MEDIS keyNo   | `medis-codesystem-diseasekanricodes`              | Phase 3 | planned |

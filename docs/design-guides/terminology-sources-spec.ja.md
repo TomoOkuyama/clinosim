@@ -108,7 +108,7 @@
 - `refresh_script` を持つ同梱ソース (`bundled-registry`、`bundled-snapshot`) は、そのスクリプトを `refresh_args` 付きで実行する。`--dry-run` はそのまま渡され (読み取りと報告だけで書き込まない)、`--` 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。
 - スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、`refresh_procedure` を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。
 - `fetched-package`、`user-imported`、`reference-only` のソースは拒否する。リポジトリには作り直さない (取得パッケージは `fetch` で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。
-- 現在のスクリプト: SNOMED CT と LOINC は `scripts/refresh_authoritative_tx.py` (マニフェストの版で tx.fhir.org の `CodeSystem/$lookup` を引き、レジストリのコードを一覧として SNOMED と LOINC のスナップショットを書き換える)、RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、MEDIS の医薬品マスターは `scripts/refresh_authoritative_yj_used.py` (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。
+- 現在のスクリプト: RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、MEDIS の医薬品マスターは `scripts/refresh_authoritative_yj_used.py` (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。
 - 版が混在するスナップショットは `edition` (基準) と `later_editions` で記録する。SNOMED CT のスナップショットは 20250201 で作り、あとから追加した分は 20260701 で読んでいる。1 つの版で更新すると混在は解消する。
 
 同梱ソースを新しい版に移す手順: マニフェストの `edition` (と、版を含むスナップショットのファイル名) を変え、`clinosim terminology refresh SOURCE_ID` を実行し、差分を確認し、レジストリファイルの `metadata.version`、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES(.ja).md` を更新して、§8 のテストを実行する。

@@ -42,7 +42,6 @@ clinosim/codes/
     README.md                           # index + fetch provenance
     icd10_who_tx.json                   # ICD-10 WHO、英語 display
     icd10_mhlw_2013_ja.json             # ICD-10 MHLW、日本語 display
-    loinc_2_83_tx.json                  # LOINC
     yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
     yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
     <system>_<source>.json              # その他の snapshot (一覧は README.md)
@@ -53,7 +52,6 @@ tests/unit/codes/
 scripts/
   refresh_authoritative_yj.py           # 抽出スクリプト (system ごと)
   refresh_authoritative_yj_used.py
-  refresh_authoritative_tx.py           # SNOMED CT + LOINC from tx.fhir.org
 ```
 
 ## Snapshot 形式
@@ -84,8 +82,7 @@ tx-server の loaded fragment 外にあった clinosim コードを記録 —
 検証不能 (テストは SKIP) だが、この記録により将来の refresh で
 fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
 fragment (`yj_tx_fragment.json`) で、`_fragment` のキーを使う snapshot はこれだけである。
-ほかの cross-check 対象の snapshot (`icd10_who_tx`、
-`loinc_2_83_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
+ほかの cross-check 対象の snapshot (`icd10_who_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
 (`icd10_who_tx` は `clinosim_codes_in_source` も持つ)。自身の code-system テストだけが読む
 snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを
 持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
@@ -150,7 +147,7 @@ common name の代わりに臨床略記を保つ LOINC display (と追跡中の�
 | YJ            | MEDIS HOT マスター抽出 (`yj_medis_hot_20261031.json`。Issue #3127 以前は fragment `yj_tx_fragment.json`) | Phase 1 | cross-check 済 |
 | ICD-10 (WHO)  | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`)、`en` display | Phase 2 | cross-check 済 |
 | ICD-10 (MHLW) | 厚労省 基本分類表 2013 (`icd10_mhlw_2013_ja.json`)、`ja` display | — | cross-check 済 |
-| LOINC         | LOINC 2.83 via tx.fhir.org (`loinc_2_83_tx.json`) | Phase 3 | cross-check 済 |
+| LOINC         | LOINC 2.83 のリリースファイル (無改変で同梱、`clinosim/codes/upstream/`。スナップショットなし) | Phase 3 | 提供元のファイルから読む |
 | BCP-47        | HL7 terminology `urn:ietf:bcp:47`                  | Phase 2 | 予定 |
 | ICD-10-CM     | CDC FY2027 code descriptions、無改変で同梱 (`clinosim/codes/upstream/`、snapshot なし) | Phase 3 | 所有者のファイルから読む |
 | MEDIS keyNo   | `medis-codesystem-diseasekanricodes`              | Phase 3 | 予定 |

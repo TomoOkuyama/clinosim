@@ -173,10 +173,22 @@ Source: CDC, National Center for Health Statistics, ICD-10-CM, https://ftp.cdc.g
 LOINC
 -----
 Owner: Regenstrief Institute, Inc. and the LOINC Committee
-Bundled: 427 LOINC 2.83 codes with their English display names (LONG_COMMON_NAME, SHORTNAME and DisplayName) as
-  served by tx.fhir.org (clinosim/codes/authoritative/loinc_2_83_tx.json; clinosim/codes/data/loinc.yaml).
-  No translation of a LOINC name is bundled: loinc.yaml holds English only. The Japanese wording shown next to a
-  code in Japanese output is clinosim's own wording of its own concept, keyed by clinosim's concept key
+Bundled: three files of the LOINC 2.83 release as Regenstrief published them, included unmodified in
+  clinosim/codes/upstream/ (same names, same bytes): LoincTableCore.csv (the LOINC Table Core, SHA-256
+  7d267bad9820cf439964b1ac59ec19bb9e0e801977236d653c7799da860f5c3e), AnswerList.csv (the LOINC Answer File, SHA-256
+  9ae792e331b8e45184188c82196d74643abbdef83ddbb912bae2e1e803f1f6a0) and Part.csv (the LOINC Part File, SHA-256
+  743dff07ad47bc5eeb4854864ebb2a5ed883112df8d49e21b0fad9bf60ad6c77), with the licence text of the release,
+  LoincLicense_5.8.txt, beside them. They are members of Loinc_2.83.zip (SHA-256
+  077a0718e87d8309ffe3a673f75b836a8e783dc36a646413ef97c71c12eab27e), downloaded on 2026-12-16 from
+  https://loinc.org/downloads/ after a free sign-in. Only these files are shipped, not the whole release zip, because the
+  zip (92.8 MB) is too large for the package. The English name shown next to a LOINC code is the LONG_COMMON_NAME of the
+  Table Core, the DisplayText of the Answer File for an answer code or the PartName of the Part File for a part code.
+  clinosim/codes/data/loinc.yaml lists the codes clinosim uses and holds no LOINC text. The Answer File and the Part File
+  carry content of third parties that the licence lists under "Required Attributions for Third-Party Content" (SNOMED
+  CT, the US Edition of SNOMED CT, RadLex and others); clinosim reads only the display names of the registered codes
+  from them.
+  No translation of a LOINC name is bundled. The Japanese wording shown next to a code in Japanese output is
+  clinosim's own wording of its own concept, keyed by clinosim's concept key
   (clinosim/codes/data/clinosim-observation-label.yaml); at run time the lookup is reverse-indexed by the code.
 Page read on 2026-12-15: "LOINC Copyright Notice and License" https://loinc.org/kb/license
   "Permission is hereby granted in perpetuity, without payment of license fees or royalties, to use, copy, or distribute the Licensed Materials for any commercial or non-commercial purpose"
@@ -185,7 +197,7 @@ Page read on 2026-12-15: "LOINC Copyright Notice and License" https://loinc.org/
 Notice required by the LOINC license:
   This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
 Copyright notices of third parties, which the license requires in addition for these codes (the EXTERNAL_COPYRIGHT_NOTICE
-  of each code, read from tx.fhir.org on 2026-12-15 and recorded in clinosim/codes/data/loinc-external-copyright.yaml):
+  column of LoincTableCore.csv for each code, read at run time from the bundled file; the notices are quoted here):
   Codes 38227-5, 38222-6, 38229-1, 38223-4, 38224-2, 38225-9, 38226-7:
     Copyright © 1988 Barbara Braden and Nancy Bergstrom. Used with permission. It is understood that the name of the instrument and the indication that the copyright belongs to Braden and Bergstrom remain on any copies and that you do not make any changes to the wording or scoring of this tool.
   Codes 96761-2:
