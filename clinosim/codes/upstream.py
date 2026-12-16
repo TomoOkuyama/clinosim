@@ -30,7 +30,7 @@ from typing import IO, Any
 
 from clinosim.codes import fetched
 from clinosim.codes import sources as _sources
-from clinosim.codes.sources import UpstreamFile, UpstreamMember
+from clinosim.codes.sources import FixedField, UpstreamFile, UpstreamMember
 
 __all__ = [
     "UPSTREAM_DIR",
@@ -170,10 +170,34 @@ def _read_rows(
     return out
 
 
+def _read_fixed(
+    lines: Iterable[str], fields: list[FixedField], key: str, keys: frozenset[str] | None, label: str
+) -> dict[str, Row]:
+    """The rows of a fixed-width text (no header row, no separator), by key column; only the keys in ``keys`` when it
+    is given. Each field is cut at the character positions the manifest gives (counted from 1, both ends inclusive,
+    the last field may run to the end of the line); blanks the owner adds to align a column are not part of a value.
+    The line end is not part of the last field. A line whose key is blank (a blank line) is skipped."""
+    spans = [(f.name, f.start - 1, f.end) for f in fields]
+    key_span = next(((s, e) for name, s, e in spans if name == key), None)
+    if key_span is None:
+        raise UpstreamFileError(f"{label}: the fields have no column {key!r}")
+    key_start, key_end = key_span
+    out: dict[str, Row] = {}
+    for line in lines:
+        line = line.rstrip("\r\n")
+        ident = line[key_start:key_end].strip()
+        if not ident or (keys is not None and ident not in keys):
+            continue
+        out[ident] = {name: line[start:end].strip() for name, start, end in spans}
+    return out
+
+
 def _parse_member(stream: IO[bytes], member: UpstreamMember, keys: frozenset[str] | None, label: str) -> Any:
     if member.format == "json":
         return json.load(stream)
     text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
+    if member.format == "fixed-width":
+        return _read_fixed(text, member.fields, str(member.key), keys, label)
     return _read_rows(text, _DELIMITERS[member.format], str(member.key), keys, label, member.columns)
 
 
@@ -217,7 +241,8 @@ def table(
 ) -> Any:
     """The parsed upstream file (or its ``member``) of ``source_id``, read once per process.
 
-    A ``tsv``/``csv``/``psv`` file or member gives ``{key: {column: text}}`` by the manifest's key column; a ``json``
+    A ``tsv``/``csv``/``psv`` file or member, or a ``fixed-width`` member, gives ``{key: {column: text}}`` by the
+    manifest's key column; a ``json``
     file or member gives the parsed JSON. ``keys`` keeps only the rows of those keys (a caller that needs a few
     thousand of hundreds of thousands of rows holds only those); the same ``keys`` give the same cached table, so
     every caller passes the one set it needs. The first read checks the file's SHA-256 against the manifest and raises

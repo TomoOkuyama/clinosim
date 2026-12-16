@@ -18,7 +18,6 @@ override を許容する (下の allowlist に登録)。
 | File | Source | Fetched | Notes |
 | --- | --- | --- | --- |
 | `loinc_2_83_tx.json` | tx.fhir.org が提供する LOINC 2.83 (`$lookup`: display と designation) | 2026-11-10 | `loinc.yaml` のコードと `display` (LONG_COMMON_NAME)、`short_display` (SHORTNAME)、その他の英語 designation、`status`。`en` はこのいずれかと一致しなければならない。FHIR validator は臨床略記を拒否する (Issue #3127、2.82 抽出を置換)。 |
-| `icd10cm_2027_cms.json` | CMS ICD-10-CM FY2027 code descriptions (tabular order、`https://www.cms.gov/files/zip/2027-code-descriptions-tabular-order.zip` の `icd10cm_order_2027.txt`) | 2026-11-10 | `icd-10-cm.yaml` のコードと CMS の long description。`en` はこれと一致しなければならない (Issue #3127)。 |
 | `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` / `CodeSystem-icd-10.json` (`http://hl7.org/fhir/sid/icd-10`、content `complete`) | 2026-07-19 | clinosim が emit する WHO ICD-10 コード (`metadata.clinosim_codes_missing_from_source` に upstream 不在の参照コード数を記録)。 |
 | `icd10_mhlw_2013_ja.json` | 厚労省 基本分類表 (ICD-10 2013年版準拠)、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx` (シート 基本分類表データ) | 2026-11-01 | `icd-10.yaml` の ICD-10 コードの公式日本語名。`ja` はこれと完全一致する (Issue #2360)。 |
 | `shinryo_koui_ssk_20261013_ja.json` | 社会保険診療報酬支払基金 基本マスター 医科診療行為マスター (`s_ALL20261013.csv`)、`https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html` | 2026-11-01 | `k-codes.yaml` 登録コードのマスター名称 (点数表区分番号または区分番号-枝番で引く)。`ja` はそのいずれか、または名称が始まる区分名と一致する (Issue #2340)。 |

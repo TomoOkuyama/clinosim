@@ -6,7 +6,8 @@
 # How to edit: Text edit only; this is the only place an edition, a package address or a checksum is written. Registry
 #   files, snapshots and the pin files under .github/ are checked against it by the tests. The licence fields
 #   are facts read on the stated date, not legal conclusions; keep `read_on` current.
-# Units: n/a (no numeric values).
+# Units: Character positions of a fixed-width column count from 1 (the first character of a line is position 1); no
+#   other number is a measurement.
 # Source: Each entry names its own publisher and the page its facts were read from. See docs/design-
 #   guides/terminology-sources-spec.md.
 # Terms: Manifest = the single list that describes every external source. Edition = a dated release of a terminology.
@@ -42,30 +43,112 @@ metadata:
 
 sources:
   # ------------------------------------------------------------------ US
-  - id: icd10cm-cms
+  - id: icd10cm
     name: ICD-10-CM
-    owner: CMS / NCHS
+    owner: CDC / NCHS (National Center for Health Statistics)
     countries: [us]
-    handling: bundled-snapshot
+    handling: bundled-upstream
+    distribution: bundled
     edition: FY2027
     registry:
       - {file: icd-10-cm.yaml}
-    snapshots:
-      - {file: icd10cm_2027_cms.json}
+    notes: >-
+      The ICD-10-CM FY2027 code descriptions as CDC/NCHS published them (the release zip), bundled byte for byte under
+      clinosim/codes/upstream/ and read at run time without being extracted. The English name shown next to an ICD-10-CM
+      code in US output is the long description of the file's order member (which, unlike the codes member, also lists
+      the header codes such as E11 and A41 that clinosim uses). clinosim's own registry (icd-10-cm.yaml) lists only the
+      codes clinosim uses, with clinosim's own Japanese wording of the few that exist only in ICD-10-CM; it holds no
+      CDC text. ICD-10-CM is the US clinical modification of WHO's ICD-10; whether WHO holds rights in the ICD-10-CM
+      text is an open item (see license).
+    upstream_files:
+      - file: icd10cm-code-descriptions-2027.zip
+        sha256: 93e3ad6004badf470c55bfe679b748ae88fd9b2b421851e409eec382c7713b9a
+        url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/icd10cm-code-descriptions-2027.zip
+        retrieved: 2026-12-16
+        format: zip-member
+        members:
+          - name: icd10cm-code-descriptions-2027/icd10cm-order-2027.txt
+            format: fixed-width
+            key: Code
+            fields:
+              - {name: Order, start: 1, end: 5}
+              - {name: Code, start: 7, end: 13}
+              - {name: Valid, start: 15, end: 15}
+              - {name: ShortDescription, start: 17, end: 76}
+              - {name: LongDescription, start: 78}
+            note: >-
+              Layout from icd10OrderFiles.pdf in the same zip: order number (5), blank, code without the dot (7), blank,
+              1 if the code is valid for HIPAA-covered transactions and 0 if it is a header, blank, short description
+              (60), blank, long description to the end of the line. The display is the long description; Valid is the
+              billable flag.
     update_check:
       kind: url-regex
       scheme: year
-      url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
-      pattern: '(\d{4}) ICD-10-CM files'
+      url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/
+      pattern: 'ICD10CM/(\d{4})/"'
       note: >-
-        The CMS page lists one "<year> ICD-10-CM files" entry per fiscal year (read 2026-12-12: 2021 to 2027).
+        The CDC FTP directory lists one folder per fiscal year (read 2026-12-16: 2007 to 2027, plus "-Update" folders that
+        the pattern leaves out). The CMS page https://www.cms.gov/medicare/coding-billing/icd-10-codes lists the same
+        years as "<year> ICD-10-CM files".
     refresh_procedure: >-
-      Manual (no script: the file is a fixed-width text inside a zip whose URL changes every fiscal year). Download the CMS code descriptions in tabular order for the new fiscal year from the page in update_check, read icd10cm_order_<year>.txt, and rewrite the snapshot of the codes in icd-10-cm.yaml (code, long description, billable flag; the file name carries the year, so rename it in this manifest). Then set the edition and every metadata.version and run tests/unit/codes/test_display_matches_authoritative.py.
+      Download icd10cm-code-descriptions-<year>.zip from https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/<year>/
+      without opening or editing it, replace clinosim/codes/upstream/icd10cm-code-descriptions-<year>.zip with it (the
+      file name carries the year, so change it in this manifest), set the sha256, retrieved date, edition and the member name
+      here, check the field positions against icd10OrderFiles.pdf in the zip, set the edition and the metadata.version of
+      icd-10-cm.yaml, and run tests/unit/codes/test_icd10cm_unmodified_4951.py: a code of icd-10-cm.yaml that the new file no
+      longer lists is a decision, recorded in the pull request.
     license:
-      name: not confirmed
-      url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
-      read_on: 2026-11-28
-      note: The page has no copyright or license statement for the files.
+      name: CDC public domain with conditions (Use of Agency Materials)
+      url: https://www.cdc.gov/other/agencymaterials.html
+      read_on: 2026-12-16
+      statements:
+        - where: https://www.cdc.gov/other/agencymaterials.html (Use of Agency Materials)
+          text: >-
+            Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain, and
+            may be freely used or reproduced without obtaining copyright permission.
+          url: https://www.cdc.gov/other/agencymaterials.html
+        - where: https://www.cdc.gov/other/agencymaterials.html (the four requirements)
+          text: >-
+            1) Attribution to the agency that developed the material must be provided in your use of the materials. Such
+            attribution should clearly state the materials were developed by CDC ATSDR and/or HHS (e.g., "Source: CDC";
+            "Materials developed by CDC"); 2) You must utilize a disclaimer which clearly indicates that your use of the
+            material, including any links to the materials on the CDC, ATSDR or HHS websites, does not imply endorsement by
+            CDC, ATSDR, HHS or the United States Government of you, your company, product, facility, service or enterprise.
+            All such disclaimers must be prominently and unambiguously displayed; 3) You may not change the substantive
+            content of the materials; and 4) You must state that the material is otherwise available on the agency website
+            for no charge.
+          url: https://www.cdc.gov/other/agencymaterials.html
+        - where: https://www.cdc.gov/other/agencymaterials.html (exceptions)
+          text: >-
+            First, some resources, as well as images, on the CDC and ATSDR websites are restricted in their use because they
+            were developed by government contractors or grantees, or have been licensed by a third party. [...] Third,
+            copyright laws also differ internationally. While U.S. federal copyright laws may not protect U.S. government
+            works outside the United States, the work may still be protected under the copyright laws of other countries
+            when used in these jurisdictions.
+          url: https://www.cdc.gov/other/agencymaterials.html
+        - where: ICD-10-CM Preface (https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2023/Preface.pdf)
+          text: >-
+            Update of the International Statistical Classification of Diseases and Related Health Problems, 10th revision,
+            Clinical Modification (ICD-10-CM) is being published by the United States Government in recognition of its
+            responsibility to promulgate this classification throughout the United States for morbidity coding. [...]
+            ICD-10-CM is the United States' clinical modification of the World Health Organization's ICD-10. [...]
+            ICD-10-CM extensions, interpretations, modifications, addenda, or errata other than those approved by the
+            Centers for Disease Control and Prevention are not to be considered official and should not be utilized.
+          url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2023/Preface.pdf
+      note: >-
+        Bundled as a US Government publication under CDC's agency-materials conditions. ICD-10-CM is the US clinical
+        modification of WHO's ICD-10; no official statement on WHO rights in ICD-10-CM text was found (checked
+        2026-12-16, pages listed: the CDC page above, the ICD-10-CM Preface, the CMS page
+        https://www.cms.gov/medicare/coding-billing/icd-10-codes, the CDC FTP directory). The CDC NCHS pages
+        https://www.cdc.gov/nchs/icd/icd-10-cm/index.html and .../files.html answered "Access Denied" to automated
+        requests and were not read. The file is bundled unmodified, so the substantive content is unchanged. The WHO
+        question is an open item for the maintainer.
+    attribution: >-
+      Source: CDC, National Center for Health Statistics, ICD-10-CM (FY2027 code descriptions),
+      https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/. The file is included unmodified. This
+      material is otherwise available on the agency website for no charge. Its use here does not imply endorsement by
+      CDC, ATSDR, HHS or the United States Government of clinosim or of any company, product, facility, service or
+      enterprise. ICD-10-CM is the US clinical modification of the WHO ICD-10.
 
   - id: loinc
     name: LOINC

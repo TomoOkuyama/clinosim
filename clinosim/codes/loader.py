@@ -180,6 +180,12 @@ def _cvx_names(codes: list[str]) -> dict[str, dict[str, str]]:
     return cvx.english_names(codes)
 
 
+def _icd10cm_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    from clinosim.codes import icd10cm
+
+    return icd10cm.english_names(codes)
+
+
 def _us_core_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import us_core_package
 
@@ -197,6 +203,7 @@ def _us_core_documentreference_category_names(codes: list[str]) -> dict[str, dic
 # (and clinosim's own wording in other languages); each reader returns ``{code: {"en": display}}``.
 _UPSTREAM_DISPLAYS: dict[str, Callable[[list[str]], dict[str, dict[str, str]]]] = {
     "cvx": _cvx_names,
+    "icd-10-cm": _icd10cm_names,
     "us-core-category": _us_core_category_names,
     "us-core-documentreference-category": _us_core_documentreference_category_names,
 }

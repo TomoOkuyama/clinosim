@@ -41,7 +41,7 @@ Current layout:
 
 | Authority | Registry files | Accessor | Snapshot |
 |---|---|---|---|
-| ICD-10-CM (NLM / CMS) | `icd-10-cm.yaml` | `codes/icd10.py` | `icd10cm_2027_cms.json` |
+| ICD-10-CM (CDC / NCHS) | `icd-10-cm.yaml` | `codes/icd10.py`, `codes/icd10cm.py` | none: the CDC file bundled unmodified (`clinosim/codes/upstream/`) supplies the English names |
 | ICD-10 (WHO; MHLW Japanese names) | `icd-10.yaml` (alias `icd-10-mhlw`) | `codes/icd10.py` | `icd10_who_tx.json`, `icd10_mhlw_2013_ja.json` |
 | MEDIS 病名管理番号 | `icd10-medis-disease-keyno.yaml` | `codes/medis.py` | — |
 | LOINC | `loinc.yaml`, `loinc-maps.yaml` | `codes/loinc.py` | `loinc_2_83_tx.json` |

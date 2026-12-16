@@ -43,7 +43,6 @@ clinosim/codes/
     icd10_who_tx.json                   # ICD-10 WHO、英語 display
     icd10_mhlw_2013_ja.json             # ICD-10 MHLW、日本語 display
     loinc_2_83_tx.json                  # LOINC
-    icd10cm_2027_cms.json               # ICD-10-CM (CMS)
     yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
     yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
     <system>_<source>.json              # その他の snapshot (一覧は README.md)
@@ -85,7 +84,7 @@ tx-server の loaded fragment 外にあった clinosim コードを記録 —
 検証不能 (テストは SKIP) だが、この記録により将来の refresh で
 fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
 fragment (`yj_tx_fragment.json`) で、`_fragment` のキーを使う snapshot はこれだけである。
-ほかの cross-check 対象の snapshot (`icd10_who_tx`、`icd10cm_2027_cms`、
+ほかの cross-check 対象の snapshot (`icd10_who_tx`、
 `loinc_2_83_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
 (`icd10_who_tx` は `clinosim_codes_in_source` も持つ)。自身の code-system テストだけが読む
 snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを
@@ -153,7 +152,7 @@ common name の代わりに臨床略記を保つ LOINC display (と追跡中の�
 | ICD-10 (MHLW) | 厚労省 基本分類表 2013 (`icd10_mhlw_2013_ja.json`)、`ja` display | — | cross-check 済 |
 | LOINC         | LOINC 2.83 via tx.fhir.org (`loinc_2_83_tx.json`) | Phase 3 | cross-check 済 |
 | BCP-47        | HL7 terminology `urn:ietf:bcp:47`                  | Phase 2 | 予定 |
-| ICD-10-CM     | CMS FY2027 code descriptions (`icd10cm_2027_cms.json`) | Phase 3 | cross-check 済 (Issue #3127) |
+| ICD-10-CM     | CDC FY2027 code descriptions、無改変で同梱 (`clinosim/codes/upstream/`、snapshot なし) | Phase 3 | 所有者のファイルから読む |
 | MEDIS keyNo   | `medis-codesystem-diseasekanricodes`              | Phase 3 | 予定 |
 | RxNorm        | NLM RxNorm                                        | Phase 4 | 予定 |
 | MHLW / JLAC10 | JCCLS + MHLW masters                              | Phase 4 | 予定 |

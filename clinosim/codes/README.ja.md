@@ -156,9 +156,10 @@ clinosim/codes/
   snomed_concepts.py              名前付き SNOMED CT 概念定数
   snomed_gps.py                   SNOMED CT の米国向け表示文: 同梱の Global Patient Set、利用者の内容を優先
   cvx.py                          CVX の英語名: 同梱した CDC ファイルの Short Description
+  icd10cm.py                      ICD-10-CM の英語名: 同梱した CDC リリース zip の long description
   us_core_package.py              US Core のプロファイルのアドレスとカテゴリの表示: 同梱パッケージから読む
   upstream.py                     上流ファイルを公開されたまま読む共有のキャッシュ付きローダー (docs/design-guides/upstream-files-spec.ja.md)
-  upstream/                       無変更で同梱する上流ファイル (SNOMED CT Global Patient Set の zip、CDC の CVX ファイル、US Core パッケージ)
+  upstream/                       無変更で同梱する上流ファイル (SNOMED CT Global Patient Set の zip、CDC の CVX ファイル、CDC の ICD-10-CM リリース zip、US Core パッケージ)
   ucum.py                         FHIR Quantity 用 UCUM 単位
   yj.py                           YJ / HOT の JP 薬剤コード形式と
                                   MEDIS マスターで照合済みの YJ コード
@@ -397,8 +398,8 @@ Condition display が近似 prefix マッチにフォールバック。
 
 ## 更新ポリシー
 
-- **ICD-10-CM**: CMS が毎年 10 月 1 日に新版リリース → clinosim
-  追従。
+- **ICD-10-CM**: CDC / NCHS が毎年 10 月 1 日に新版リリース → clinosim
+  追従 (同梱のリリース zip を置き換える。`upstream-files-spec.ja.md` 第 5 節)。
 - **LOINC**: 半年ごと (6 月 / 12 月) → 大幅変更を取り込み。
 - **SNOMED CT**: 国際リリース月次 → 年 1 回安定版を追従。
 - **RxNorm**: 週次更新 (毎週月曜) → 年 1 回安定版を追従。

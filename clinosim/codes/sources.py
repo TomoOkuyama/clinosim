@@ -33,6 +33,7 @@ from clinosim.datafiles import data_metadata, load_data_yaml
 
 __all__ = [
     "Feed",
+    "FixedField",
     "License",
     "Mirror",
     "Package",
@@ -145,24 +146,52 @@ class Package(_Model):
         return self
 
 
+class FixedField(_Model):
+    """One column of a fixed-width text: ``name`` and the character positions it occupies on each line.
+
+    ``start`` and ``end`` count characters from 1 and are both inclusive, the way the owner's layout document gives
+    them ("columns 7-13"); an ``end`` that is omitted runs to the end of the line. Blanks the owner adds to align a
+    column are not part of its value.
+    """
+
+    name: str
+    start: int = Field(ge=1)
+    end: int | None = None
+
+    @model_validator(mode="after")
+    def _order(self) -> FixedField:
+        if self.end is not None and self.end < self.start:
+            raise ValueError(f"field {self.name}: end {self.end} is before start {self.start}")
+        return self
+
+
 class UpstreamMember(_Model):
     """One file inside an archive that clinosim reads (``zip-member``, ``fhir-package``).
 
     ``format`` is how the member is parsed: ``tsv``, ``csv`` or ``psv`` (tab-, comma- or ``|``-separated; a header row,
-    then one row per line, or no header row when ``columns`` names the columns) or ``json``.
-    ``key`` is the header of the column that identifies a row (tabular members).
+    then one row per line, or no header row when ``columns`` names the columns), ``fixed-width`` (no header row, no
+    separator: ``fields`` gives the character positions of each column) or ``json``.
+    ``key`` is the name of the column that identifies a row (tabular members).
     """
 
     name: str
-    format: Literal["tsv", "csv", "psv", "json"]
+    format: Literal["tsv", "csv", "psv", "fixed-width", "json"]
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
+    fields: list[FixedField] = Field(default_factory=list)
     note: str | None = None
 
     @model_validator(mode="after")
     def _key_for_tables(self) -> UpstreamMember:
-        if self.format in ("tsv", "csv", "psv") and not self.key:
-            raise ValueError(f"member {self.name}: a tsv or csv member names its key column")
+        if self.format in ("tsv", "csv", "psv", "fixed-width") and not self.key:
+            raise ValueError(f"member {self.name}: a table member names its key column")
+        if self.format == "fixed-width":
+            if not self.fields or self.columns:
+                raise ValueError(f"member {self.name}: a fixed-width member lists its fields and no columns")
+            if self.key not in {f.name for f in self.fields}:
+                raise ValueError(f"member {self.name}: the key column {self.key!r} is not among its fields")
+        elif self.fields:
+            raise ValueError(f"member {self.name}: only a fixed-width member lists fields")
         return self
 
 

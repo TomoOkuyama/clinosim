@@ -102,15 +102,13 @@ def test_us_discharge_code_is_billable(code: str, expected: str) -> None:
 
 def test_every_disease_discharge_code_is_billable_in_the_us() -> None:
     """The discharge codes a disease can reach (its primary code and its diagnosis
-    progression) map to a code the CMS FY2027 order file flags billable."""
+    progression) map to a code the CDC FY2027 order file flags valid for claims."""
     import glob
-    import json
     import os
 
+    from clinosim.codes import icd10cm
     from clinosim.modules.diagnosis.engine import DIAGNOSIS_PROGRESSION
 
-    snapshot = json.load(open("clinosim/codes/authoritative/icd10cm_2027_cms.json"))
-    billable = {c["code"] for c in snapshot["concept"] if c["billable"]}
     bad: dict[str, str] = {}
     for path in glob.glob("clinosim/modules/disease/reference_data/*.yaml"):
         disease_id = os.path.basename(path)[:-5]
@@ -119,7 +117,7 @@ def test_every_disease_discharge_code_is_billable_in_the_us() -> None:
         codes = {protocol.icd_codes["primary"], *(row[1] for row in progression.get(disease_id, []))}
         for code in codes:
             target = map_diagnosis_code(code, "US")
-            if target not in billable:
+            if not icd10cm.is_valid_code(target):
                 bad[f"{disease_id}:{code}"] = target
     assert not bad
 

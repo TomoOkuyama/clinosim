@@ -261,15 +261,11 @@ files:
       note: "The file registers only the system URI of the MEDIS HOT7 code and holds no code or display."
   icd-10-cm.yaml:
     en:
-      origin: snapshot
-      source: icd10cm-cms
-      snapshots: ["icd10cm_2027_cms.json"]
-      exceptions:
-        - origin: clinosim
-          why: >-
-            The code is not in ICD-10-CM FY2027 (an internal base code kept for chronic-condition
-            tracking, or a WHO ICD-10 code); the text is not a CMS description.
-          codes: ["F00", "J46", "K35.9", "S06.50", "S06.51", "S06.52", "S67.8"]
+      origin: clinosim
+      note: >-
+        Only the codes that the FY2027 CDC file no longer lists carry an `en` (F00, J46, K35.9, S06.50, S06.51,
+        S06.52, S67.8; the file header says why); the English name of every other code is read from the CDC file
+        bundled unmodified (clinosim/codes/upstream/), so the registry holds none.
     ja:
       origin: clinosim
       note: >-

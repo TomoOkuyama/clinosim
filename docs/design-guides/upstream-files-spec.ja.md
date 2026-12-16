@@ -25,10 +25,11 @@
 | `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
 | `url` | 提供元が公開している場所 |
 | `retrieved` | そこから取得した日 |
-| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ) |
+| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)。`fixed-width` のテキストはメンバーとしてのみ読む |
 | `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
 | `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
-| `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`json`)、表なら `key` (と `columns`) |
+| `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`fixed-width`・`json`)、表なら `key` (と `columns`。`fixed-width` は `fields`) |
+| `fields` | `fixed-width` のメンバー (見出し行も区切りもない) のとき、列ごとに `name`・`start`・`end`。各行の文字位置で、1 から数え、両端を含み、提供元のレイアウト文書の書き方に合わせる。`end` を省くと行末まで。提供元が列をそろえるために足した空白は、値にもキーにも含めない |
 
 ファイルを同梱するソースは `handling: bundled-upstream`・`distribution: bundled` で、ファイルは `clinosim/codes/upstream/` に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (`us-core`) は `handling: fetched-package` と `packages` の固定を保ち、同じバイト列を `upstream_files` にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは `<用語キャッシュ>/<ソース ID>#<版>/` から読む。ソースの `license`・`attribution`・`edition` は [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) の置き場所のままで、通知 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、`clinosim/codes/third_party_notices.yaml`) に提供元の著作権表示とライセンスを載せる。
 
@@ -83,6 +84,7 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 
 - `tests/unit/codes/test_cvx_us_core_unmodified_4951.py` は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。
 - `tests/unit/codes/test_hl7_terminology_unmodified_4951.py` は、HL7 の display の文章を clinosim 自身のファイルに入れさせず、同梱するファイルを HL7 が所有する CodeSystem に限る (第 9 節)。
+- `tests/unit/codes/test_icd10cm_unmodified_4951.py` は、CDC の ICD-10-CM の文章を clinosim 自身のファイルに入れさせず、登録した全コードを同梱ファイルと照合する (第 10 節)。
 
 ## 7. SNOMED CT Global Patient Set (最初の利用者)
 
@@ -103,3 +105,10 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と THO を CC0 で示していると確かめてからに限る (同梱する全ファイルをテストが調べる)。`clinosim/codes/tho.py` がファイルを読む。`tho.display(codesystem_id, code)` はコードの英語 display を返し (HL7 が載せないコードは `KeyError`。綴り違いのコードに作り物の display が付かない)、`tho.displays(codesystem_id)` は全コードを返す。レジストリ `clinosim/codes/data/hl7-*.yaml` は clinosim が使うコードと clinosim 独自の日本語表記だけを持ち、`en` の文章は持たない。ローダーがコードシステムを組み立てるときに HL7 の display を加えるので、呼び出し側は変わらない。HL7 のシステムの Coding を書く builder は `tho.display` で display を読み、自分では書かない。HL7 の文章が以前の clinosim の写しと異なる場合 (たとえば `v3-ActReason` の `PATOBJ` は小文字の "patient objection")、HL7 の文章を使う。clinosim 独自の日本語表記と、clinosim 独自のキーからコードへの対応表は、clinosim のデータのままである。
 
 対象外: FHIR 本体の仕様だけが定義する CodeSystem (`http://hl7.org/fhir/...`、および `medication-admin-category` のように `terminology.hl7.org` 配下でも THO パッケージに含まれないもの) は読まない。更新は第 5 節に従い、各ファイルに上記の copyright の確認を行う。
+
+## 10. CDC ICD-10-CM
+
+ソース `icd10cm` (CDC / NCHS、米国政府の刊行物。CDC のページ "Use of Agency Materials" の条件の下で同梱する。条件は、機関の表示、推奨を意味しないという免責、実質的内容を変更しないこと、その資料が CDC から無料で入手できるという明記の 4 つで、すべて `NOTICE` にある)。ファイルは、CDC が FTP サイトで公開するリリース zip `icd10cm-code-descriptions-2027.zip` そのままで、展開せずに読む。読むメンバーは `icd10cm-code-descriptions-2027/icd10cm-order-2027.txt` で、`fixed-width` のテキストである (順序番号 1-5、コード 7-13、請求に有効かのフラグ 15、短い名称 17-76、長い名称 78 から行末まで。zip 内のレイアウト文書 `icd10OrderFiles.pdf` による)。codes メンバーでなく order メンバーを読むのは、clinosim が登録して出力するヘッダーコード (`E11`、`A41`。請求に有効でない分類) を載せているのが order メンバーだけだからである。CDC はコードをドットなし (`E119`) で書く。`clinosim/codes/icd10cm.py` が clinosim の書く形 (`E11.9`) を変換し、長い名称を英語名として返す。`icd10cm.is_valid_code` はフラグを返す。`clinosim/codes/data/icd-10-cm.yaml` は clinosim が使うコードと、ICD-10-CM にしかないコードの clinosim 自身の日本語表記を持ち、CDC の文章は持たない。ローダーがコード体系を組み立てるときに英語名を足し、メモリに持つのは登録したコードの行だけである。登録したコードがファイルに載っていなければテストが落ちる。ただしテストの例外リストにある 7 コード (`F00`、`J46`、`K35.9`、`S06.50`、`S06.51`、`S06.52`、`S67.8`。シミュレーターが使うが FY2027 にはない) は clinosim が書いた `en` を持ち、`en` を持つのはこの 7 コードだけであることをテストが要求する。
+
+権利: zip は米国政府の刊行物として CDC の条件の下で同梱する。ICD-10-CM は WHO の ICD-10 の米国の臨床修正であり、ICD-10-CM の本文に対する WHO の権利について公式の記述は見つからなかった (2026-12-16 に確認: CDC のページ、ICD-10-CM の序文、CMS のページ、CDC の FTP ディレクトリ。NCHS のページは "Access Denied" を返した)。これは未解決事項で、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、マニフェストに記録する。更新は第 5 節に従い、比較では、登録したコードのうち長い名称が変わったもの、新しいファイルが載せなくなったものを挙げる。更新確認は CDC の FTP ディレクトリの年フォルダを読む。
+

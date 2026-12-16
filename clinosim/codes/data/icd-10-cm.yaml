@@ -1,24 +1,33 @@
-# What it is: ICD-10-CM, the US clinical modification of the WHO disease classification: the diagnosis codes and names the
-#   simulator uses for US output.
-# Affects: The code and name of every diagnosis in US output, and the billable code a general condition is translated
-#   to.
-# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
-#   clinosim/codes/icd10.py
-# How to edit: Text edit only. Never invent a code: check it on the CMS list or the NLM Clinical Table Search. A code is
-#   never renamed in place (that would change what is shown). The `ja` on a code that exists only in ICD-10-CM
-#   is a clinosim translation; codes shared with WHO ICD-10 carry no `ja` here because Japanese output uses the
-#   WHO list.
+# What it is: The ICD-10-CM codes clinosim uses (ICD-10-CM = the US clinical modification of the WHO disease
+#   classification), with clinosim's own Japanese wording of the few that exist only in ICD-10-CM. It holds no CDC text:
+#   the English name of a code is CDC's own long description, read at run time from the FY2027 release file bundled
+#   unmodified (the zip under the upstream folder of the codes package).
+# Affects: The code of every diagnosis in US output, the English name next to it (through the CDC file), the billable
+#   code a general condition is translated to, and the Japanese name written in Japanese notes.
+# Read by: clinosim/codes/loader.py (the code-registry loader, which adds the English names through
+#   clinosim/codes/icd10cm.py) and clinosim/codes/icd10.py
+# How to edit: Text edit only. Add a code only after checking it in the CDC file (a header such as E11 counts); never
+#   invent a code. Never add an `en` text for a code the file lists: a test requires it to come from the CDC file. The
+#   only `en` texts left are for the codes the FY2027 file no longer lists (see "Not in FY2027" below). A code is never
+#   renamed in place (that would change what is shown). The `ja` on a code that exists only in ICD-10-CM is a clinosim
+#   translation; codes shared with WHO ICD-10 carry no `ja` here because Japanese output uses the WHO list.
 # Units: n/a (no numeric values).
-# Source: CMS / NCHS ICD-10-CM (cms.gov/medicare/coding-billing/icd-10-codes); codes verifiable through the NLM
-#   Clinical Table Search Service. The provenance of each display is recorded in
-#   clinosim/codes/display_provenance.yaml.
-# Terms: ICD-10-CM = US diagnosis codes. Billable code = a code specific enough to be claimed. CMS / NCHS = US
-#   government bodies that publish it. More: docs/reference/glossary.md.
+# Source: Codes and English names: CDC / NCHS, ICD-10-CM FY2027 code descriptions
+#   (https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/). Japanese wording: written by clinosim.
+#   The provenance of each display is recorded in clinosim/codes/display_provenance.yaml.
+# Terms: ICD-10-CM = US diagnosis codes. Billable code = a code specific enough to be claimed. Header = a category code
+#   that is listed in the file but is not itself valid for claims. CDC / NCHS = the US government bodies that publish
+#   it. More: docs/reference/glossary.md.
+#
+# Not in FY2027: F00, J46, K35.9, S06.50, S06.51, S06.52 and S67.8 are not listed in the FY2027 file (an internal
+# base code kept for chronic-condition tracking, a WHO ICD-10 code, or a code retired since). The simulator still
+# uses them, so each keeps the `en` text clinosim wrote for it; they are the only entries with an `en`.
 #
 # History / Notes (kept from earlier maintainers):
 # ICD-10-CM — International Classification of Diseases, 10th Rev, Clinical Modification (US)
 #
-# AUTHORITATIVE SOURCE: CMS / NCHS (cms.gov/medicare/coding-billing/icd-10-codes).
+# AUTHORITATIVE SOURCE: CDC / NCHS.
+#   The FY2027 code descriptions file is bundled unmodified.
 # Codes verifiable via the NLM Clinical Table Search Service ICD-10-CM API
 # (https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search). Do not fabricate a code (AD-57).
 #
@@ -39,595 +48,349 @@ metadata:
   kind: code-system
   name: ICD-10-CM
   uri: http://hl7.org/fhir/sid/icd-10-cm
-  version: FY2027  # edition of codes/authoritative/icd10cm_2027_cms.json (Issue #4027)
-  source: "CMS/NCHS ICD-10-CM; verifiable via NLM Clinical Tables ICD-10-CM API"
-  description: International Classification of Diseases, 10th Revision, Clinical Modification
-    (US)
+  version: FY2027  # edition of the CDC file clinosim/codes/upstream/icd10cm-code-descriptions-2027.zip
+  source: "CDC / NCHS ICD-10-CM FY2027 code descriptions (clinosim/codes/upstream/), as published"
+  description: The ICD-10-CM codes clinosim uses, with clinosim's Japanese wording; the English name of each is read
+    from the CDC file.
 codes:
-  A05.9:
-    en: Bacterial foodborne intoxication, unspecified
-  A08.4:
-    en: Viral intestinal infection, unspecified
-  A41:
-    en: Other sepsis
-  A41.9:
-    en: Sepsis, unspecified organism
-  B18.2:
-    en: Chronic viral hepatitis C
-  E03:
-    en: Other hypothyroidism
+  A05.9: {}
+  A08.4: {}
+  A41: {}
+  A41.9: {}
+  B18.2: {}
+  E03: {}
   E10.10:
-    en: Type 1 diabetes mellitus with ketoacidosis without coma
     ja: 1型糖尿病性ケトアシドーシス，昏睡なし
   E11.10:
-    en: Type 2 diabetes mellitus with ketoacidosis without coma
     ja: 2型糖尿病性ケトアシドーシス，昏睡なし
   E11.65:
-    en: Type 2 diabetes mellitus with hyperglycemia
     ja: 2型糖尿病，高血糖を伴うもの
   # Issue #2454: ICD-10-CM categories the generator looks up as such, which
   # used to take the display of their first registered subcode. Displays
   # verified with tx.fhir.org CodeSystem/$lookup (http://hl7.org/fhir/sid/icd-10-cm);
   # Japanese comes from the same WHO category (lookup sibling icd-10).
-  C16:
-    en: Malignant neoplasm of stomach
-  C25:
-    en: Malignant neoplasm of pancreas
-  C67:
-    en: Malignant neoplasm of bladder
-  C71:
-    en: Malignant neoplasm of brain
-  E11:
-    en: Type 2 diabetes mellitus
-  K74:
-    en: Fibrosis and cirrhosis of liver
-  M54:
-    en: Dorsalgia
-  Z00:
-    en: Encounter for general examination without complaint, suspected or reported diagnosis
+  C16: {}
+  C25: {}
+  C67: {}
+  C71: {}
+  E11: {}
+  K74: {}
+  M54: {}
+  Z00: {}
   # Issue #2454: categories the WHO registry has; without them a US lookup
   # took the WHO display ("oesophagus"). Same verification as above.
-  C15:
-    en: "Malignant neoplasm of esophagus"
-  E10:
-    en: "Type 1 diabetes mellitus"
-  E79:
-    en: "Disorders of purine and pyrimidine metabolism"
-  G43:
-    en: "Migraine"
-  H26:
-    en: "Other cataract"
-  J15:
-    en: "Bacterial pneumonia, not elsewhere classified"
-  J18:
-    en: "Pneumonia, unspecified organism"
-  K59:
-    en: "Other functional intestinal disorders"
-  R07:
-    en: "Pain in throat and chest"
-  R10:
-    en: "Abdominal and pelvic pain"
-  R33:
-    en: "Retention of urine"
-  R53:
-    en: "Malaise and fatigue"
-  R57:
-    en: "Shock, not elsewhere classified"
-  R57.0:
-    en: Cardiogenic shock
-  S06:
-    en: "Intracranial injury"
-  S22:
-    en: "Fracture of rib(s), sternum and thoracic spine"
-  S42:
-    en: "Fracture of shoulder and upper arm"
+  C15: {}
+  E10: {}
+  E79: {}
+  G43: {}
+  H26: {}
+  J15: {}
+  J18: {}
+  K59: {}
+  R07: {}
+  R10: {}
+  R33: {}
+  R53: {}
+  R57: {}
+  R57.0: {}
+  S06: {}
+  S22: {}
+  S42: {}
   # Issue #3680: laceration without foreign body of the site of a minor
   # laceration (initial encounter); titles from NLM Clinical Tables, each code
   # checked individually.
-  S01:
-    en: "Open wound of head"
-  S01.01XA:
-    en: "Laceration without foreign body of scalp, initial encounter"
-  S01.411A:
-    en: "Laceration without foreign body of right cheek and temporomandibular area, initial encounter"
-  S01.511A:
-    en: "Laceration without foreign body of lip, initial encounter"
-  S01.81XA:
-    en: "Laceration without foreign body of other part of head, initial encounter"
-  S51:
-    en: "Open wound of elbow and forearm"
-  S51.811A:
-    en: "Laceration without foreign body of right forearm, initial encounter"
-  S61:
-    en: "Open wound of wrist, hand and fingers"
-  S61.210A:
-    en: "Laceration without foreign body of right index finger without damage to nail, initial encounter"
-  S61.411A:
-    en: "Laceration without foreign body of right hand, initial encounter"
-  S81:
-    en: "Open wound of knee and lower leg"
-  S81.811A:
-    en: "Laceration without foreign body, right lower leg, initial encounter"
-  S52:
-    en: "Fracture of forearm"
-  S62:
-    en: "Fracture at wrist and hand level"
-  S72:
-    en: "Fracture of femur"
-  S93:
-    en: "Dislocation and sprain of joints and ligaments at ankle, foot and toe level"
-  T14:
-    en: "Injury of unspecified body region"
-  T30:
-    en: "Burn and corrosion, body region unspecified"
-  T78:
-    en: "Adverse effects, not elsewhere classified"
-  W19:
-    en: "Unspecified fall"
-  W54:
-    en: "Contact with dog"
-  Z01:
-    en: "Encounter for other special examination without complaint, suspected or reported diagnosis"
-  Z12:
-    en: "Encounter for screening for malignant neoplasms"
-  Z13:
-    en: "Encounter for screening for other diseases and disorders"
-  Z48:
-    en: "Encounter for other postprocedural aftercare"
-  Z51:
-    en: "Encounter for other aftercare and medical care"
-  Z71:
-    en: "Persons encountering health services for other counseling and medical advice, not elsewhere classified"
-  Z76:
-    en: "Persons encountering health services in other circumstances"
-  E11.9:
-    en: Type 2 diabetes mellitus without complications
+  S01: {}
+  S01.01XA: {}
+  S01.411A: {}
+  S01.511A: {}
+  S01.81XA: {}
+  S51: {}
+  S51.811A: {}
+  S61: {}
+  S61.210A: {}
+  S61.411A: {}
+  S81: {}
+  S81.811A: {}
+  S52: {}
+  S62: {}
+  S72: {}
+  S93: {}
+  T14: {}
+  T30: {}
+  T78: {}
+  W19: {}
+  W54: {}
+  Z01: {}
+  Z12: {}
+  Z13: {}
+  Z48: {}
+  Z51: {}
+  Z71: {}
+  Z76: {}
+  E11.9: {}
   # Issue #3327: the diabetic-complication onset events (longitudinal
   # dm_nephropathy / dm_retinopathy / dm_neuropathy) emit these codes; CMS
   # FY2027 long descriptions (icd10cm_order_2027.txt), all billable.
-  E11.21:
-    en: Type 2 diabetes mellitus with diabetic nephropathy
-  E11.311:
-    en: Type 2 diabetes mellitus with unspecified diabetic retinopathy with macular edema
-  E11.42:
-    en: Type 2 diabetes mellitus with diabetic polyneuropathy
+  E11.21: {}
+  E11.311: {}
+  E11.42: {}
   E66:
-    en: Overweight and obesity
     ja: 過体重及び肥満
   E66.01:
-    en: Morbid (severe) obesity due to excess calories
     ja: 高度肥満（過剰摂取による）
   E66.3:
-    en: Overweight
     ja: 過体重
-  E66.9:
-    en: Obesity, unspecified
-  E78:
-    en: Disorders of lipoprotein metabolism and other lipidemias
+  E66.9: {}
+  E78: {}
   F00:
     en: Dementia in Alzheimer disease
   # Issue #3519: delirium of an inpatient stay (NLM Clinical Tables 2026-11-21).
-  F05:
-    en: Delirium due to known physiological condition
-  F10:
-    en: Alcohol related disorders
+  F05: {}
+  F10: {}
   F10.20:
-    en: Alcohol dependence, uncomplicated
     ja: アルコール依存症（合併症なし）
   # Issue #2049 alcohol withdrawal; verified via NLM Clinical Tables 2026-10-27.
   F10.230:
-    en: Alcohol dependence with withdrawal, uncomplicated
     ja: アルコール依存症（離脱、合併症なし）
   F10.231:
-    en: Alcohol dependence with withdrawal delirium
     ja: アルコール依存症（離脱せん妄）
   F10.239:
-    en: Alcohol dependence with withdrawal, unspecified
     ja: アルコール依存症（離脱、詳細不明）
   # Issue #2146: opioid use disorder (verified on tx.fhir.org).
   F11:
-    en: Opioid related disorders
     ja: オピオイド関連障害
   F11.20:
-    en: Opioid dependence, uncomplicated
     ja: オピオイド依存症（合併症なし）
   # Issue #2154: opioid withdrawal ED visit (tx.fhir.org $lookup).
   F11.23:
-    en: Opioid dependence with withdrawal
     ja: オピオイド依存症（離脱症状を伴う）
   F17.210:
-    en: Nicotine dependence, cigarettes, uncomplicated
     ja: ニコチン依存症（紙巻きたばこ、合併症なし）
   # Issue #2140: schizophrenia (verified on tx.fhir.org).
-  F20:
-    en: Schizophrenia
-  F20.9:
-    en: Schizophrenia, unspecified
+  F20: {}
+  F20.9: {}
   # Issue #2142: bipolar disorder (verified on tx.fhir.org).
-  F31:
-    en: Bipolar disorder
-  F31.9:
-    en: Bipolar disorder, unspecified
-  F32:
-    en: Depressive episode
-  F32.9:
-    en: Major depressive disorder, single episode, unspecified
+  F31: {}
+  F31.9: {}
+  F32: {}
+  F32.9: {}
   # Issue #2124: ED psychiatric crisis (suicidal ideation in a severe episode).
-  F32.2:
-    en: Major depressive disorder, single episode, severe without psychotic features
-  F33:
-    en: "Major depressive disorder, recurrent"
-  F33.9:
-    en: Major depressive disorder, recurrent, unspecified
-  F33.2:
-    en: Major depressive disorder, recurrent severe without psychotic features
-  F41.0:
-    en: "Panic disorder [episodic paroxysmal anxiety]"
-  F41.1:
-    en: Generalized anxiety disorder
-  G20:
-    en: "Parkinson's disease"
+  F32.2: {}
+  F33: {}
+  F33.9: {}
+  F33.2: {}
+  F41.0: {}
+  F41.1: {}
+  G20: {}
   G43.909:
-    en: Migraine, unspecified, not intractable, without status migrainosus
     ja: 片頭痛、詳細不明
-  G45.9:
-    en: Transient cerebral ischemic attack, unspecified
+  G45.9: {}
   # Issue #1777: narrative emit leaked raw ICD codes (G35, G47.30, G47.33,
   # I69.1, I69.3, K76.0) in free text because display lookup missed —
   # none of these were registered in this yaml. en displays verified
   # 2026-10-22 via tx.fhir.org $lookup against icd-10-cm.
-  G35:
-    en: Multiple sclerosis
+  G35: {}
   G47.30:
-    en: Sleep apnea, unspecified
     ja: 睡眠時無呼吸，詳細不明
   G47.33:
-    en: Obstructive sleep apnea (adult) (pediatric)
     ja: 閉塞性睡眠時無呼吸症候群
-  G93.5:
-    en: Compression of brain
-  G93.6:
-    en: Cerebral edema
-  I10:
-    en: Essential (primary) hypertension
-  I20.0:
-    en: Unstable angina
-  I21:
-    en: Acute myocardial infarction
-  I21.0:
-    en: "ST elevation (STEMI) myocardial infarction of anterior wall"
-  I21.1:
-    en: "ST elevation (STEMI) myocardial infarction of inferior wall"
-  I21.4:
-    en: "Non-ST elevation (NSTEMI) myocardial infarction"
-  I21.9:
-    en: Acute myocardial infarction, unspecified
-  I25:
-    en: Chronic ischemic heart disease
-  I26:
-    en: Pulmonary embolism
-  I26.0:
-    en: Pulmonary embolism with acute cor pulmonale
+  G93.5: {}
+  G93.6: {}
+  I10: {}
+  I20.0: {}
+  I21: {}
+  I21.0: {}
+  I21.1: {}
+  I21.4: {}
+  I21.9: {}
+  I25: {}
+  I26: {}
+  I26.0: {}
   I26.02:
-    en: Saddle embolus of pulmonary artery with acute cor pulmonale
     ja: 鞍状肺塞栓，急性肺性心を伴うもの
-  I26.9:
-    en: Pulmonary embolism without acute cor pulmonale
+  I26.9: {}
   I26.92:
-    en: Saddle embolus of pulmonary artery without acute cor pulmonale
     ja: 鞍状肺塞栓，急性肺性心を伴わないもの
   I26.99:
-    en: Other pulmonary embolism without acute cor pulmonale
     ja: その他の肺塞栓症，急性肺性心を伴わないもの
-  I48:
-    en: Atrial fibrillation and flutter
-  I48.0:
-    en: Paroxysmal atrial fibrillation
-  I48.1:
-    en: Persistent atrial fibrillation
-  I48.2:
-    en: Chronic atrial fibrillation
+  I48: {}
+  I48.0: {}
+  I48.1: {}
+  I48.2: {}
   I48.91:
-    en: Unspecified atrial fibrillation
     ja: 心房細動，詳細不明
-  I50:
-    en: Heart failure
-  I50.1:
-    en: Left ventricular failure, unspecified
-  I50.9:
-    en: Heart failure, unspecified
-  I61:
-    en: Nontraumatic intracerebral hemorrhage
-  I61.0:
-    en: Nontraumatic intracerebral hemorrhage in hemisphere, subcortical
-  I61.1:
-    en: Nontraumatic intracerebral hemorrhage in hemisphere, cortical
-  I61.3:
-    en: Nontraumatic intracerebral hemorrhage in brain stem
-  I61.4:
-    en: Nontraumatic intracerebral hemorrhage in cerebellum
-  I61.5:
-    en: "Nontraumatic intracerebral hemorrhage, intraventricular"
-  I61.9:
-    en: Nontraumatic intracerebral hemorrhage, unspecified
-  I63:
-    en: Cerebral infarction
-  I63.3:
-    en: Cerebral infarction due to thrombosis of cerebral arteries
-  I63.4:
-    en: Cerebral infarction due to embolism of cerebral arteries
-  I63.5:
-    en: "Cerebral infarction due to unspecified occlusion or stenosis of cerebral arteries"
-  I63.9:
-    en: Cerebral infarction, unspecified
+  I50: {}
+  I50.1: {}
+  I50.9: {}
+  I61: {}
+  I61.0: {}
+  I61.1: {}
+  I61.3: {}
+  I61.4: {}
+  I61.5: {}
+  I61.9: {}
+  I63: {}
+  I63.3: {}
+  I63.4: {}
+  I63.5: {}
+  I63.9: {}
   # Issue #1777: I69.* sequelae codes drive the stroke-followup narrative.
-  I69.1:
-    en: Sequelae of nontraumatic intracerebral hemorrhage
-  I69.3:
-    en: Sequelae of cerebral infarction
-  I66.0:
-    en: Occlusion and stenosis of middle cerebral artery
-  I80:
-    en: Phlebitis and thrombophlebitis
+  I69.1: {}
+  I69.3: {}
+  I66.0: {}
+  I80: {}
   I80.20:
-    en: Phlebitis and thrombophlebitis of unspecified deep vessels of lower extremities
     ja: 下肢深部静脈の血栓性静脈炎，詳細不明
-  I82:
-    en: Other venous embolism and thrombosis
+  I82: {}
   I82.40:
-    en: Acute embolism and thrombosis of unspecified deep veins of lower extremity
     ja: 下肢深部静脈の急性塞栓症および血栓症，詳細不明
   I82.41:
-    en: Acute embolism and thrombosis of femoral vein
     ja: 大腿静脈の急性塞栓症および血栓症
   I82.42:
-    en: Acute embolism and thrombosis of iliac vein
     ja: 腸骨静脈の急性塞栓症および血栓症
   I82.43:
-    en: Acute embolism and thrombosis of popliteal vein
     ja: 膝窩静脈の急性塞栓症および血栓症
   I82.49:
-    en: Acute embolism and thrombosis of other specified deep vein of lower extremity
     ja: 下肢のその他の深部静脈の急性塞栓症および血栓症
-  J06.9:
-    en: Acute upper respiratory infection, unspecified
+  J06.9: {}
   # Issue #2873: pediatric acute clinic visits. Verified on the NLM
   # ICD-10-CM API (clinicaltables.nlm.nih.gov/api/icd10cm), 2026-11-08.
-  J21.9:
-    en: Acute bronchiolitis, unspecified
+  J21.9: {}
   H66.90:
-    en: Otitis media, unspecified, unspecified ear
     ja: 中耳炎、詳細不明、患側不明
-  J10:
-    en: Influenza due to other identified influenza virus
-  J10.0:
-    en: Influenza due to other identified influenza virus with pneumonia
-  J10.1:
-    en: Influenza due to other identified influenza virus with other respiratory manifestations
-  J10.8:
-    en: Influenza due to other identified influenza virus with other manifestations
-  J11:
-    en: Influenza due to unidentified influenza virus
-  J11.0:
-    en: Influenza due to unidentified influenza virus with pneumonia
-  J11.1:
-    en: Influenza due to unidentified influenza virus with other respiratory manifestations
-  J12.9:
-    en: Viral pneumonia, unspecified
-  J13:
-    en: Pneumonia due to Streptococcus pneumoniae
-  J14:
-    en: Pneumonia due to Hemophilus influenzae
-  J15.0:
-    en: Pneumonia due to Klebsiella pneumoniae
-  J15.1:
-    en: Pneumonia due to Pseudomonas
-  J15.5:
-    en: Pneumonia due to Escherichia coli
-  J15.9:
-    en: "Unspecified bacterial pneumonia"
-  J18.0:
-    en: Bronchopneumonia, unspecified organism
-  J18.1:
-    en: Lobar pneumonia, unspecified organism
-  J18.9:
-    en: "Pneumonia, unspecified organism"
-  J44:
-    en: Other chronic obstructive pulmonary disease
-  J44.0:
-    en: "Chronic obstructive pulmonary disease with (acute) lower respiratory infection"
-  J44.1:
-    en: "Chronic obstructive pulmonary disease with (acute) exacerbation"
-  J45:
-    en: Asthma
+  J10: {}
+  J10.0: {}
+  J10.1: {}
+  J10.8: {}
+  J11: {}
+  J11.0: {}
+  J11.1: {}
+  J12.9: {}
+  J13: {}
+  J14: {}
+  J15.0: {}
+  J15.1: {}
+  J15.5: {}
+  J15.9: {}
+  J18.0: {}
+  J18.1: {}
+  J18.9: {}
+  J44: {}
+  J44.0: {}
+  J44.1: {}
+  J45: {}
   J45.21:
-    en: Mild intermittent asthma with (acute) exacerbation
     ja: 軽症間欠型喘息の急性増悪
   J45.31:
-    en: Mild persistent asthma with (acute) exacerbation
     ja: 軽症持続型喘息の急性増悪
   J45.41:
-    en: Moderate persistent asthma with (acute) exacerbation
     ja: 中等症持続型喘息の急性増悪
   J45.51:
-    en: Severe persistent asthma with (acute) exacerbation
     ja: 重症持続型喘息の急性増悪
-  J45.9:
-    en: "Other and unspecified asthma"
+  J45.9: {}
   J45.901:
-    en: Unspecified asthma with (acute) exacerbation
     ja: 喘息急性増悪、詳細不明
   J46:
     en: Status asthmaticus
-  J69:
-    en: Pneumonitis due to solids and liquids
-  J69.0:
-    en: Pneumonitis due to inhalation of food and vomit
-  J69.1:
-    en: Pneumonitis due to inhalation of oils and essences
-  J80:
-    en: Acute respiratory distress syndrome
-  K21:
-    en: Gastro-esophageal reflux disease
-  K25:
-    en: Gastric ulcer
-  K25.4:
-    en: "Chronic or unspecified gastric ulcer with hemorrhage"
-  K26:
-    en: Duodenal ulcer
-  K26.4:
-    en: "Chronic or unspecified duodenal ulcer with hemorrhage"
-  K35:
-    en: Acute appendicitis
-  K35.2:
-    en: Acute appendicitis with generalized peritonitis
-  K35.3:
-    en: Acute appendicitis with localized peritonitis
+  J69: {}
+  J69.0: {}
+  J69.1: {}
+  J80: {}
+  K21: {}
+  K25: {}
+  K25.4: {}
+  K26: {}
+  K26.4: {}
+  K35: {}
+  K35.2: {}
+  K35.3: {}
   K35.80:
     ja: 急性虫垂炎，膿瘍なし
-    en: Unspecified acute appendicitis
   K35.89:
-    en: Other acute appendicitis
     ja: 急性虫垂炎，その他の虫垂膿瘍を伴うもの
   K35.9:
     en: Acute appendicitis, unspecified
     ja: 急性虫垂炎，詳細不明
-  K37:
-    en: Unspecified appendicitis
-  K56:
-    en: Paralytic ileus and intestinal obstruction without hernia
-  K56.0:
-    en: Paralytic ileus
-  K56.1:
-    en: Intussusception
-  K56.2:
-    en: Volvulus
-  K56.4:
-    en: Other impaction of intestine
-  K56.5:
-    en: "Intestinal adhesions [bands] with obstruction (postinfection)"
-  K56.6:
-    en: Other and unspecified intestinal obstruction
+  K37: {}
+  K56: {}
+  K56.0: {}
+  K56.1: {}
+  K56.2: {}
+  K56.4: {}
+  K56.5: {}
+  K56.6: {}
   K56.69:
-    en: Other intestinal obstruction
     ja: その他の腸閉塞
   K70.31:
-    en: Alcoholic cirrhosis of liver with ascites
     ja: アルコール性肝硬変，腹水を伴うもの
   K70.41:
-    en: "Alcoholic hepatic failure with coma"
     ja: アルコール性肝不全，腹水を伴うもの
   K74.60:
     ja: 肝硬変，詳細不明
-    en: Unspecified cirrhosis of liver
   K74.69:
-    en: Other cirrhosis of liver
     ja: その他の肝硬変
   # Issue #1777: K76.0 drives the fatty-liver narrative (metabolic chronic).
-  K76.0:
-    en: Fatty (change of) liver, not elsewhere classified
-  K76.6:
-    en: Portal hypertension
-  K76.7:
-    en: Hepatorenal syndrome
-  K80:
-    en: Cholelithiasis
+  K76.0: {}
+  K76.6: {}
+  K76.7: {}
+  K80: {}
   K80.00:
-    en: Calculus of gallbladder with acute cholecystitis without obstruction
     ja: 胆嚢結石症を伴う急性胆嚢炎，閉塞なし
   K80.01:
-    en: Calculus of gallbladder with acute cholecystitis with obstruction
     ja: 胆嚢結石症を伴う急性胆嚢炎，閉塞あり
   K80.42:
-    en: Calculus of bile duct with acute cholecystitis without obstruction
     ja: 総胆管結石症を伴う急性胆嚢炎，閉塞なし
   K80.62:
-    en: Calculus of gallbladder and bile duct with acute cholecystitis without obstruction
     ja: 胆嚢および胆管結石症を伴う急性胆嚢炎
-  K81:
-    en: Cholecystitis
-  K81.0:
-    en: Acute cholecystitis
-  K81.9:
-    en: Cholecystitis, unspecified
-  K85:
-    en: Acute pancreatitis
-  K85.1:
-    en: Biliary acute pancreatitis
-  K85.2:
-    en: Alcohol induced acute pancreatitis
-  K85.3:
-    en: Drug induced acute pancreatitis
-  K85.8:
-    en: Other acute pancreatitis
-  K85.9:
-    en: Acute pancreatitis, unspecified
-  K92:
-    en: Other diseases of digestive system
-  K92.0:
-    en: Hematemesis
-  K92.1:
-    en: Melena
-  K92.2:
-    en: Gastrointestinal hemorrhage, unspecified
-  L03:
-    en: Cellulitis and acute lymphangitis
+  K81: {}
+  K81.0: {}
+  K81.9: {}
+  K85: {}
+  K85.1: {}
+  K85.2: {}
+  K85.3: {}
+  K85.8: {}
+  K85.9: {}
+  K92: {}
+  K92.0: {}
+  K92.1: {}
+  K92.2: {}
+  L03: {}
   L03.01:
-    en: Cellulitis of finger
     ja: 蜂窩織炎，手指
   L03.11:
-    en: Cellulitis of other parts of limb
     ja: 蜂窩織炎，右下肢
   L03.12:
-    en: Acute lymphangitis of other parts of limb
     ja: 蜂窩織炎，左下肢
   L03.21:
-    en: "Cellulitis and acute lymphangitis of face"
     ja: 蜂窩織炎，顔面
   L03.31:
-    en: Cellulitis of trunk
     ja: 蜂窩織炎，体幹
   L03.90:
     ja: 蜂窩織炎，詳細不明
-    en: Cellulitis, unspecified
-  L20:
-    en: Atopic dermatitis
+  L20: {}
   L20.9:
-    en: Atopic dermatitis, unspecified
     ja: アトピー性皮膚炎、詳細不明
-  L22:
-    en: Diaper dermatitis
+  L22: {}
   # ── Perinatal conditions (Issue #957 Tier-3-B slice 3) — sampled on the
   # newborn's birth encounter via ``perinatal.yaml::newborn_conditions``.
-  P07:
-    en: "Disorders of newborn related to short gestation and low birth weight, not elsewhere classified"
+  P07: {}
   P07.3:
-    en: "Preterm [premature] newborn [other]"
     ja: "在胎 28-37 週の早産児"
-  P22:
-    en: Respiratory distress of newborn
+  P22: {}
   P22.0:
-    en: "Respiratory distress syndrome of newborn"
     ja: "新生児呼吸窮迫症候群"
-  P59:
-    en: Neonatal jaundice from other and unspecified causes
+  P59: {}
   P59.9:
-    en: "Neonatal jaundice, unspecified"
     ja: "新生児黄疸、詳細不明"
   # Issue #3063: ED visit of a febrile neonate (ICD-10-CM index: Fever, newborn).
-  P81:
-    en: Other disturbances of temperature regulation of newborn
-  P81.9:
-    en: "Disturbance of temperature regulation of newborn, unspecified"
+  P81: {}
+  P81.9: {}
   # ── Abortion codes (Issue #957 Tier-3-B slice 3, young-age gate).
-  O03:
-    en: Spontaneous abortion
-  O03.9:
-    en: "Complete or unspecified spontaneous abortion without complication"
-  O04:
-    en: Complications following (induced) termination of pregnancy
+  O03: {}
+  O03.9: {}
+  O04: {}
   O04.5:
-    en: "Genital tract and pelvic infection following (induced) termination of pregnancy"
     ja: "人工妊娠中絶後の性器・骨盤感染"
   # ── Delivery admission diagnosis (Issue #1035).
   # ICD-10-CM O80 is billable ("Encounter for full-term uncomplicated
@@ -641,118 +404,70 @@ codes:
   # WHO-level codes in locale/shared/perinatal.yaml map to via
   # locale/us/code_mapping_diagnosis.yaml. Displays verified against the NLM
   # Clinical Tables ICD-10-CM API.
-  O14.90:
-    en: "Unspecified pre-eclampsia, unspecified trimester"
-  O24.919:
-    en: "Unspecified diabetes mellitus in pregnancy, unspecified trimester"
-  O42.90:
-    en: "Premature rupture of membranes, unspecified as to length of time between rupture and onset of labor, unspecified weeks of gestation"
-  O60.10X0:
-    en: "Preterm labor with preterm delivery, unspecified trimester, not applicable or unspecified"
-  O64.9XX0:
-    en: "Obstructed labor due to malposition and malpresentation, unspecified, not applicable or unspecified"
-  O80:
-    en: "Encounter for full-term uncomplicated delivery"
+  O14.90: {}
+  O24.919: {}
+  O42.90: {}
+  O60.10X0: {}
+  O64.9XX0: {}
+  O80: {}
   # Cesarean-section admission diagnosis.
   # US ICD-10-CM keeps a bare O82 category for coded cesarean deliveries;
   # sub-codes (O82.0 planned CS in labor / O82.1 emergency CS in labor)
   # exist but the category code itself is emittable per CDC coding
   # guidelines when the CIF does not differentiate planning stage.
-  O82:
-    en: "Encounter for cesarean delivery without indication"
-  M17:
-    en: Osteoarthritis of knee
-  M48:
-    en: Other spondylopathies
+  O82: {}
+  M17: {}
+  M48: {}
   M48.50:
     ja: 椎体圧潰，部位不明
-    en: "Collapsed vertebra, not elsewhere classified, site unspecified"
   M48.50XA:
-    en: Collapsed vertebra, not elsewhere classified, site unspecified, initial encounter
-      for fracture
     ja: 椎体圧迫骨折、部位不明、初回診療
   M54.50:
-    en: Low back pain, unspecified
     ja: 腰痛、詳細不明
-  M80:
-    en: Osteoporosis with current pathological fracture
+  M80: {}
   M80.08:
-    en: Age-related osteoporosis with current pathological fracture, vertebra(e)
     ja: 骨粗鬆症に伴う病的骨折，椎体
-  M81:
-    en: Osteoporosis without current pathological fracture
+  M81: {}
   M84.48:
-    en: Pathological fracture, other site
     ja: 病的骨折，その他の部位（椎体）
-  N10:
-    en: "Acute pyelonephritis"
-  N12:
-    en: Tubulo-interstitial nephritis, not specified as acute or chronic
-  N17:
-    en: Acute kidney failure
-  N17.0:
-    en: Acute kidney failure with tubular necrosis
-  N17.1:
-    en: Acute kidney failure with acute cortical necrosis
-  N17.2:
-    en: Acute kidney failure with medullary necrosis
-  N17.8:
-    en: Other acute kidney failure
-  N17.9:
-    en: Acute kidney failure, unspecified
-  N18:
-    en: "Chronic kidney disease (CKD)"
-  N18.3:
-    en: Chronic kidney disease, stage 3 (moderate)
-  N20.0:
-    en: Calculus of kidney
-  N23:
-    en: Unspecified renal colic
-  N30.0:
-    en: Acute cystitis
-  N39.0:
-    en: Urinary tract infection, site not specified
-  N40:
-    en: Benign prostatic hyperplasia
-  N41.0:
-    en: Acute prostatitis
-  R04.0:
-    en: Epistaxis
-  R05:
-    en: Cough
+  N10: {}
+  N12: {}
+  N17: {}
+  N17.0: {}
+  N17.1: {}
+  N17.2: {}
+  N17.8: {}
+  N17.9: {}
+  N18: {}
+  N18.3: {}
+  N20.0: {}
+  N23: {}
+  N30.0: {}
+  N39.0: {}
+  N40: {}
+  N41.0: {}
+  R04.0: {}
+  R05: {}
   R07.89:
-    en: Other chest pain
     ja: その他の胸痛
   R10.9:
-    en: Unspecified abdominal pain
     ja: 腹痛、詳細不明
   R33.9:
-    en: Retention of urine, unspecified
     ja: 尿閉、詳細不明
-  R42:
-    en: Dizziness and giddiness
-  R50.9:
-    en: Fever, unspecified
+  R42: {}
+  R50.9: {}
   R53.1:
-    en: Weakness
     ja: 脱力感
-  R55:
-    en: Syncope and collapse
+  R55: {}
   R65.20:
-    en: Severe sepsis without septic shock
     ja: 重症敗血症，敗血症性ショックなし
   R65.21:
-    en: Severe sepsis with septic shock
     ja: 敗血症性ショック
-  R68.8:
-    en: Other general symptoms and signs
-  R69:
-    en: Illness, unspecified
+  R68.8: {}
+  R69: {}
   S06.0X0A:
-    en: Concussion without loss of consciousness, initial encounter
     ja: 脳震盪（意識消失なし）、初回診療
-  S06.5:
-    en: Traumatic subdural hemorrhage
+  S06.5: {}
   S06.50:
     en: Traumatic subdural hemorrhage without loss of consciousness
     ja: 外傷性硬膜下出血，意識消失なし
@@ -764,826 +479,490 @@ codes:
     en: Traumatic subdural hemorrhage with loss of consciousness of 31 minutes to
       59 minutes
     ja: 外傷性硬膜下出血，意識消失30分以上
-  S06.9:
-    en: Unspecified intracranial injury
-  S22.0:
-    en: Fracture of thoracic vertebra
+  S06.9: {}
+  S22.0: {}
   S22.39XA:
-    en: Fracture of one rib, unspecified side, initial encounter for closed fracture
     ja: 単一肋骨骨折（部位不明）、閉鎖性、初回診療
-  S27.0:
-    en: Traumatic pneumothorax
-  S32.0:
-    en: Fracture of lumbar vertebra
-  S36.1:
-    en: "Injury of liver and gallbladder and bile duct"
+  S27.0: {}
+  S32.0: {}
+  S36.1: {}
   S43.006A:
-    en: Unspecified dislocation of unspecified shoulder joint, initial encounter
     ja: 肩関節脱臼（部位不明）、初回診療
   S52.50:
     ja: 橈骨遠位端骨折，詳細不明
-    en: "Unspecified fracture of the lower end of radius"
   S52.51:
-    en: "Fracture of radial styloid process"
     ja: コレス骨折（転位あり）
   S52.52:
-    en: "Torus fracture of lower end of radius"
     ja: スミス骨折
   S52.59:
-    en: Other fractures of lower end of radius
     ja: その他の橈骨遠位端骨折
   S62.90XA:
-    en: "Unspecified fracture of unspecified hand, initial encounter for closed fracture"
     ja: 手関節骨折（詳細不明）、閉鎖性、初回診療
-  S72.0:
-    en: "Fracture of head and neck of femur"
+  S72.0: {}
   S72.00:
-    en: "Fracture of unspecified part of neck of femur"
     ja: 大腿骨頸部骨折、部位不明
-  S72.1:
-    en: Pertrochanteric fracture
+  S72.1: {}
   S93.40:
-    en: "Sprain of unspecified ligament of ankle"
     ja: 足関節捻挫、靭帯部位不明
-  T07:
-    en: Unspecified multiple injuries
+  T07: {}
   T14.90:
-    en: Injury, unspecified
     ja: 損傷、詳細不明
   T18.9XXA:
-    en: "Foreign body of alimentary tract, part unspecified, initial encounter"
     ja: 消化管異物、部位不明、初回診療
   S67.2:
-    en: Crushing injury of hand
     ja: 手部挫滅損傷
   S67.8:
     en: Crushing injury of other parts of wrist and hand
-  S68.1:
-    en: "Traumatic metacarpophalangeal amputation of other and unspecified finger"
-  T15.0:
-    en: Foreign body in cornea
-  T22.211A:
-    en: Burn of second degree of right forearm, initial encounter
-  T22.212A:
-    en: Burn of second degree of left forearm, initial encounter
-  T23.201A:
-    en: Burn of second degree of right hand, unspecified site, initial encounter
-  T23.202A:
-    en: Burn of second degree of left hand, unspecified site, initial encounter
-  T30.0:
-    en: Burn of unspecified body region, unspecified degree
-  T31.2:
-    en: Burns involving 20-29% of body surface
-  T31.3:
-    en: Burns involving 30-39% of body surface
+  S68.1: {}
+  T15.0: {}
+  T22.211A: {}
+  T22.212A: {}
+  T23.201A: {}
+  T23.202A: {}
+  T30.0: {}
+  T31.2: {}
+  T31.3: {}
   # Issue #2154: opioid overdose ED visit (tx.fhir.org $lookup).
   T40.411A:
-    en: Poisoning by fentanyl or fentanyl analogs, accidental (unintentional), initial encounter
     ja: フェンタニル又はフェンタニル類似体による中毒（不慮）、初回診療
-  T54.3:
-    en: "Toxic effects of corrosive alkalis and alkali-like substances"
-  T54.9:
-    en: "Toxic effects of unspecified corrosive substance"
-  T75.4:
-    en: "Electrocution"
-  I49.9:
-    en: Cardiac arrhythmia, unspecified
+  T54.3: {}
+  T54.9: {}
+  T75.4: {}
+  I49.9: {}
   T78.40:
-    en: Allergy, unspecified
     ja: アレルギー、詳細不明
   V89.2XXA:
-    en: Person injured in unspecified motor-vehicle accident, traffic, initial encounter
     ja: 交通事故（自動車、詳細不明）、初回診療
   W19.XXXA:
-    en: Unspecified fall, initial encounter
     ja: 転倒（詳細不明）、初回診療
   W54.0XXA:
-    en: Bitten by dog, initial encounter
     ja: 犬咬傷、初回診療
   Z00.00:
-    en: Encounter for general adult medical examination without abnormal findings
     ja: 一般成人健康診断（異常所見なし）
   Z01.818:
-    en: Encounter for other preprocedural examination
     ja: その他の術前検査
-  Z09:
-    en: Encounter for follow-up examination after completed treatment for conditions
-      other than malignant neoplasm
+  Z09: {}
   Z12.11:
-    en: Encounter for screening for malignant neoplasm of colon
     ja: 大腸悪性腫瘍スクリーニング
   Z12.31:
-    en: Encounter for screening mammogram for malignant neoplasm of breast
     ja: 乳腺悪性腫瘍マンモグラフィ検診
   Z13.39:
-    en: Encounter for screening examination for other mental health and behavioral
-      disorders
     ja: その他精神・行動障害スクリーニング
-  Z13.5:
-    en: Encounter for screening for eye and ear disorders
+  Z13.5: {}
   Z13.818:
-    en: Encounter for screening for other digestive system disorders
     ja: その他消化器疾患スクリーニング
-  Z23:
-    en: Encounter for immunization
-  Z34:
-    en: "Encounter for supervision of normal pregnancy"
+  Z23: {}
+  Z34: {}
   Z34.90:
-    en: "Encounter for supervision of normal pregnancy, unspecified, unspecified trimester"
     ja: "正常妊娠の管理、種別・妊娠期詳細不明"
-  Z37:
-    en: "Outcome of delivery"
+  Z37: {}
   # Issue #3327: the delivery discharge code (perinatal.yaml /
   # simulator/perinatal.py) for a single live birth; CMS FY2027, billable.
-  Z37.0:
-    en: Single live birth
+  Z37.0: {}
   Z37.9:
-    en: "Outcome of delivery, unspecified"
     ja: "分娩の転帰、詳細不明"
-  Z38:
-    en: "Liveborn infants according to place of birth and type of delivery"
+  Z38: {}
   Z38.00:
-    en: "Single liveborn infant, delivered vaginally"
     ja: "単胎生児、経腟分娩、院内出生"
   Z38.01:
-    en: "Single liveborn infant, delivered by cesarean"
     ja: "単胎生児、帝王切開分娩、院内出生"
-  Z39:
-    en: "Encounter for maternal postpartum care and examination"
+  Z39: {}
   Z39.2:
-    en: "Encounter for routine postpartum follow-up"
     ja: "産後定期フォローアップ"
   Z48.01:
-    en: Encounter for change or removal of surgical wound dressing
     ja: 手術創ドレッシング交換・抜去
   Z48.02:
-    en: Encounter for removal of sutures
     ja: 抜糸のための受診
   Z51.89:
-    en: Encounter for other specified aftercare
     ja: その他のアフターケア
-  Z71.6:
-    en: Tobacco abuse counseling
+  Z71.6: {}
   Z71.89:
-    en: Other specified counseling
     ja: その他のカウンセリング
-  Z76.0:
-    en: Encounter for issue of repeat prescription
+  Z76.0: {}
   Z76.89:
-    en: Persons encountering health services in other specified circumstances
     ja: その他の医療サービス利用
-  Z99.2:
-    en: Dependence on renal dialysis
+  Z99.2: {}
   # --- Billable targets for internal→CM diagnosis mapping (locale/us/code_mapping_diagnosis).
   #     Internal chronic/history base codes are translated to these billable ICD-10-CM leaves
   #     at FHIR output time. All verified vs NLM Clinical Tables ICD-10-CM API (2024). ---
-  E78.5:
-    en: Hyperlipidemia, unspecified
-  J44.9:
-    en: Chronic obstructive pulmonary disease, unspecified
-  N18.9:
-    en: Chronic kidney disease, unspecified
-  N18.6:
-    en: End stage renal disease
+  E78.5: {}
+  J44.9: {}
+  N18.9: {}
+  N18.6: {}
   I25.10:
-    en: Atherosclerotic heart disease of native coronary artery without angina pectoris
     ja: 冠状動脈硬化症（自己冠動脈、狭心症を伴わない）
   M81.0:
-    en: Age-related osteoporosis without current pathological fracture
     ja: 加齢性骨粗鬆症（現在の病的骨折なし）
   F03.90:
-    en: Unspecified dementia, unspecified severity, without behavioral disturbance, psychotic
-      disturbance, mood disturbance, and anxiety
     ja: 認知症、詳細不明（行動障害を伴わない）
   G20.C:
-    en: Parkinsonism, unspecified
     ja: パーキンソニズム、詳細不明
-  E03.9:
-    en: Hypothyroidism, unspecified
-  K21.9:
-    en: Gastro-esophageal reflux disease without esophagitis
+  E03.9: {}
+  K21.9: {}
   J45.909:
-    en: Unspecified asthma, uncomplicated
     ja: 喘息、詳細不明（合併症なし）
   N40.0:
-    en: Benign prostatic hyperplasia without lower urinary tract symptoms
     ja: 前立腺肥大症（下部尿路症状を伴わない）
-  M17.9:
-    en: Osteoarthritis of knee, unspecified
+  M17.9: {}
   E10.9:
-    en: Type 1 diabetes mellitus without complications
     ja: 1型糖尿病（合併症を伴わない）
   I25.2:
-    en: Old myocardial infarction
     ja: 陳旧性心筋梗塞
   Z86.711:
-    en: Personal history of pulmonary embolism
     ja: 肺塞栓症の既往
   Z86.73:
-    en: Personal history of transient ischemic attack (TIA), and cerebral infarction without
-      residual deficits
     ja: 一過性脳虚血発作および脳梗塞（後遺症なし）の既往
   Z86.718:
-    en: Personal history of other venous thrombosis and embolism
     ja: その他の静脈血栓塞栓症の既往
   Z87.311:
-    en: Personal history of (healed) other pathological fracture
     ja: その他の病的骨折（治癒）の既往
   Z87.310:
-    en: Personal history of (healed) osteoporosis fracture
     ja: 骨粗鬆症性骨折（治癒）の既往
   # #1092 (C6): past-pregnancy problem-list marker. Z37.x is for the
   # delivery-encounter outcome only — the historical marker on the mother's
   # chart uses Z87.5x.
   Z87.51:
-    en: Personal history of pre-term labor
     ja: 早産の既往
   Z87.59:
-    en: Personal history of other complications of pregnancy, childbirth and
-      the puerperium
     ja: その他の妊娠・分娩・産褥合併症の既往
   # --- Billable targets for non-billable PRIMARY dx codes (specificity / 7th char).
   #     locale/us/code_mapping_diagnosis translates the internal disease/encounter code
   #     to these CM leaves for US output. Verified vs NLM ICD-10-CM API (2024). ---
   J10.00:
-    en: Influenza due to other identified influenza virus with unspecified type of pneumonia
     ja: インフルエンザ（その他のインフルエンザウイルス、肺炎・型不明）
   K56.609:
-    en: Unspecified intestinal obstruction, unspecified as to partial versus complete obstruction
     ja: 腸閉塞、詳細不明（部分・完全の別不明）
   K85.90:
-    en: Acute pancreatitis without necrosis or infection, unspecified
     ja: 急性膵炎（壊死・感染なし、詳細不明）
   R05.9:
-    en: Cough, unspecified
     ja: 咳嗽、詳細不明
   R68.89:
-    en: Other general symptoms and signs
     ja: その他の全身症状および徴候
   S06.5X0A:
-    en: Traumatic subdural hemorrhage without loss of consciousness, initial encounter
     ja: 外傷性硬膜下出血（意識消失なし）、初診
   S52.509A:
-    en: Unspecified fracture of the lower end of unspecified radius, initial encounter for
-      closed fracture
     ja: 橈骨下端骨折、部位不明、初診（閉鎖性）
   S72.009A:
-    en: Fracture of unspecified part of neck of unspecified femur, initial encounter for closed
-      fracture
     ja: 大腿骨頸部骨折、部位不明、初診（閉鎖性）
   S93.409A:
-    en: Sprain of unspecified ligament of unspecified ankle, initial encounter
     ja: 足関節靱帯捻挫、部位不明、初診
   T07.XXXA:
-    en: Unspecified multiple injuries, initial encounter
     ja: 多発外傷、詳細不明、初診
   T14.90XA:
-    en: Injury, unspecified, initial encounter
     ja: 損傷、詳細不明、初診
   T15.00XA:
-    en: Foreign body in cornea, unspecified eye, initial encounter
     ja: 角膜異物、眼不明、初診
   T54.91XA:
-    en: Toxic effect of unspecified corrosive substance, accidental (unintentional), initial
-      encounter
     ja: 腐食性物質の毒性作用、不慮、初診
   T78.40XA:
-    en: Allergy, unspecified, initial encounter
     ja: アレルギー、詳細不明、初診
 
   # --- Codes referenced by disease/encounter scenarios, verified vs NLM ICD-10-CM
   #     (clinicaltables.nlm.nih.gov/api/icd10cm). Added to close used-but-missing gaps. ---
   # Sepsis organism-specific (sepsis.yaml variants)
-  A40.0:
-    en: Sepsis due to streptococcus, group A
+  A40.0: {}
   A41.01:
-    en: Sepsis due to Methicillin susceptible Staphylococcus aureus
     ja: メチシリン感性黄色ブドウ球菌（MSSA）による敗血症
   A41.02:
-    en: Sepsis due to Methicillin resistant Staphylococcus aureus
     ja: メチシリン耐性黄色ブドウ球菌（MRSA）による敗血症
   A41.51:
-    en: Sepsis due to Escherichia coli [E. coli]
     ja: 大腸菌による敗血症
   A41.52:
-    en: Sepsis due to Pseudomonas
     ja: 緑膿菌による敗血症
   # Sepsis organism codes (Issue #3833)
-  A40.3:
-    en: Sepsis due to Streptococcus pneumoniae
-  A41.3:
-    en: Sepsis due to Hemophilus influenzae
-  A41.59:
-    en: Other Gram-negative sepsis
-  A41.81:
-    en: Sepsis due to Enterococcus
+  A40.3: {}
+  A41.3: {}
+  A41.59: {}
+  A41.81: {}
   # Diabetes acute complications (diabetic_ketoacidosis.yaml variants)
   E10.11:
-    en: Type 1 diabetes mellitus with ketoacidosis with coma
     ja: 1型糖尿病、ケトアシドーシス性昏睡を伴うもの
   E10.65:
-    en: Type 1 diabetes mellitus with hyperglycemia
     ja: 1型糖尿病、高血糖を伴うもの
   E11.11:
-    en: Type 2 diabetes mellitus with ketoacidosis with coma
     ja: 2型糖尿病、ケトアシドーシス性昏睡を伴うもの
   # GI / hepatobiliary (gi_bleeding.yaml)
   I85.01:
-    en: Esophageal varices with bleeding
     ja: 食道静脈瘤、出血を伴うもの
-  K22.6:
-    en: Gastro-esophageal laceration-hemorrhage syndrome
+  K22.6: {}
   K57.31:
-    en: Diverticulosis of large intestine without perforation or abscess with bleeding
     ja: 大腸憩室症、穿孔・膿瘍を伴わず出血を伴うもの
   # Respiratory (bacterial_pneumonia.yaml, copd_exacerbation.yaml)
-  J15.7:
-    en: Pneumonia due to Mycoplasma pneumoniae
+  J15.7: {}
   J96.00:
-    en: Acute respiratory failure, unspecified whether with hypoxia or hypercapnia
     ja: 急性呼吸不全、低酸素血症・高炭酸ガス血症の別不明
   # Cardiac billable target for STEMI-other-site (mapped from internal I21.2)
   I21.29:
-    en: ST elevation (STEMI) myocardial infarction involving other sites
     ja: その他の部位のST上昇型心筋梗塞（STEMI）
   # UTI billable target (mapped from internal N30.9)
   N30.90:
-    en: Cystitis, unspecified without hematuria
     ja: 膀胱炎、詳細不明、血尿を伴わないもの
   # Hip fracture subcategory headers + billable targets (hip_fracture.yaml; cf. S72.00/S72.009A)
   S72.10:
-    en: Unspecified trochanteric fracture of femur
     ja: 大腿骨転子部骨折、詳細不明
   S72.143A:
-    en: Displaced intertrochanteric fracture of unspecified femur, initial encounter for closed
-      fracture
     ja: 大腿骨転子間骨折（転位性）、側不明、初診・閉鎖骨折
-  S72.2:
-    en: Subtrochanteric fracture of femur
+  S72.2: {}
   S72.23XA:
-    en: Displaced subtrochanteric fracture of unspecified femur, initial encounter for closed
-      fracture
     ja: 大腿骨転子下骨折（転位性）、側不明、初診・閉鎖骨折
 
   # Differential/working-diagnosis codes from diagnosis/engine.py + ED scenarios (US billable)
   E11.00:
-    en: Type 2 diabetes mellitus with hyperosmolarity without nonketotic hyperglycemic-hyperosmolar
-      coma (NKHHC)
     ja: 2型糖尿病、高浸透圧、非ケトン性高血糖高浸透圧昏睡（NKHHC）を伴わないもの
   I48.92:
-    en: Unspecified atrial flutter
     ja: 心房粗動、詳細不明
   I82.90:
-    en: Acute embolism and thrombosis of unspecified vein
     ja: 急性塞栓症及び詳細不明の静脈の血栓症
   M71.20:
-    en: Synovial cyst of popliteal space [Baker], unspecified knee
     ja: 膝窩部滑液嚢腫［ベーカー嚢腫］、膝不明
   R65.10:
-    en: Systemic inflammatory response syndrome (SIRS) of non-infectious origin without acute
-      organ dysfunction
     ja: 非感染性の全身性炎症反応症候群（SIRS）、急性臓器機能障害を伴わないもの
 
   # diagnosis/engine.py differential codes (US billable, NLM-verified)
-  A15.0:
-    en: "Tuberculosis of lung"
-  C15.9:
-    en: "Malignant neoplasm of esophagus, unspecified"
-  C16.9:
-    en: "Malignant neoplasm of stomach, unspecified"
-  C25.9:
-    en: "Malignant neoplasm of pancreas, unspecified"
-  C67.9:
-    en: "Malignant neoplasm of bladder, unspecified"
+  A15.0: {}
+  C15.9: {}
+  C16.9: {}
+  C25.9: {}
+  C67.9: {}
   # Cancer category codes for family history display (FamilyMemberHistory.condition,
   # not emitted as billable patient Conditions). Names per NLM ICD-10-CM / WHO ICD-10.
-  C18:
-    en: "Malignant neoplasm of colon"
-  C18.9:
-    en: "Malignant neoplasm of colon, unspecified"
-  C22:
-    en: "Malignant neoplasm of liver and intrahepatic bile ducts"
-  C22.9:
-    en: "Malignant neoplasm of liver, not specified as primary or secondary"
-  C34:
-    en: "Malignant neoplasm of bronchus and lung"
+  C18: {}
+  C18.9: {}
+  C22: {}
+  C22.9: {}
+  C34: {}
   C34.90:
-    en: "Malignant neoplasm of unspecified part of unspecified bronchus or lung"
     ja: "気管支・肺の悪性新生物、部位詳細不明"
-  C50:
-    en: "Malignant neoplasm of breast"
+  C50: {}
   C50.919:
-    en: "Malignant neoplasm of unspecified site of unspecified female breast"
     ja: "女性乳房の悪性新生物、部位詳細不明"
   C50.929:  # Issue #957: male-side unspecified-site leaf; billing target
             # emitted for male breast-cancer patients by map_diagnosis_code
             # when the ICD-10-CM sex-conditional block resolves sex="M".
-    en: "Malignant neoplasm of unspecified site of unspecified male breast"
     ja: "男性乳房の悪性新生物、部位詳細不明"
-  C61:
-    en: "Malignant neoplasm of prostate"
-  C71.9:
-    en: "Malignant neoplasm of brain, unspecified"
+  C61: {}
+  C71.9: {}
   C79.51:
-    en: "Secondary malignant neoplasm of bone"
     ja: "続発性骨悪性新生物"
   E05.90:
-    en: "Thyrotoxicosis, unspecified without thyrotoxic crisis or storm"
     ja: "甲状腺中毒症、詳細不明、甲状腺クリーゼを伴わないもの"
   E87.20:
-    en: "Acidosis, unspecified"
     ja: "アシドーシス、詳細不明"
   G43.109:
-    en: "Migraine with aura, not intractable, without status migrainosus"
     ja: "前兆を伴う片頭痛、難治性でない、片頭痛重積を伴わない"
-  I30.9:
-    en: "Acute pericarditis, unspecified"
-  I33.0:
-    en: "Acute and subacute infective endocarditis"
+  I30.9: {}
+  I33.0: {}
   I47.10:
-    en: "Supraventricular tachycardia, unspecified"
     ja: "上室頻拍、詳細不明"
-  I60.9:
-    en: "Nontraumatic subarachnoid hemorrhage, unspecified"
+  I60.9: {}
   I71.00:
-    en: "Dissection of unspecified site of aorta"
     ja: "大動脈解離、部位詳細不明"
   I80.209:
-    en: "Phlebitis and thrombophlebitis of unspecified deep vessels of unspecified lower extremity"
     ja: "下肢の深部血管の静脈炎および血栓性静脈炎、部位詳細不明"
   I85.00:
-    en: "Esophageal varices without bleeding"
     ja: "食道静脈瘤、出血を伴わないもの"
-  I88.0:
-    en: "Nonspecific mesenteric lymphadenitis"
-  J68.0:
-    en: "Bronchitis and pneumonitis due to chemicals, gases, fumes and vapors"
-  J85.1:
-    en: "Abscess of lung with pneumonia"
-  J93.9:
-    en: "Pneumothorax, unspecified"
-  J98.8:
-    en: "Other specified respiratory disorders"
+  I88.0: {}
+  J68.0: {}
+  J85.1: {}
+  J93.9: {}
+  J98.8: {}
   K21.00:
-    en: "Gastro-esophageal reflux disease with esophagitis, without bleeding"
     ja: "胃食道逆流症、食道炎を伴い、出血を伴わないもの"
-  K25.9:
-    en: "Gastric ulcer, unspecified as acute or chronic, without hemorrhage or perforation"
-  K46.0:
-    en: "Unspecified abdominal hernia with obstruction, without gangrene"
+  K25.9: {}
+  K46.0: {}
   K50.90:
-    en: "Crohn's disease, unspecified, without complications"
     ja: "クローン病、詳細不明、合併症を伴わないもの"
   K57.32:
-    en: "Diverticulitis of large intestine without perforation or abscess without bleeding"
     ja: "大腸憩室炎、穿孔・膿瘍なし、出血を伴わないもの"
-  K65.0:
-    en: "Generalized (acute) peritonitis"
-  K65.9:
-    en: "Peritonitis, unspecified"
+  K65.0: {}
+  K65.9: {}
   K70.10:
-    en: "Alcoholic hepatitis without ascites"
     ja: "アルコール性肝炎、腹水を伴わないもの"
   K72.90:
-    en: "Hepatic failure, unspecified without coma"
     ja: "肝不全、詳細不明、昏睡を伴わないもの"
-  K76.9:
-    en: "Liver disease, unspecified"
+  K76.9: {}
   K80.20:
-    en: "Calculus of gallbladder without cholecystitis without obstruction"
     ja: "胆嚢結石、胆嚢炎を伴わず、閉塞を伴わないもの"
   K83.09:
-    en: "Other cholangitis"
     ja: "その他の胆管炎"
-  K92.9:
-    en: "Disease of digestive system, unspecified"
+  K92.9: {}
   L02.91:
-    en: "Cutaneous abscess, unspecified"
     ja: "皮膚膿瘍、詳細不明"
-  L08.9:
-    en: "Local infection of the skin and subcutaneous tissue, unspecified"
+  L08.9: {}
   M51.16:
-    en: "Intervertebral disc disorders with radiculopathy, lumbar region"
     ja: "椎間板障害、神経根症を伴う、腰部"
-  M72.6:
-    en: "Necrotizing fasciitis"
+  M72.6: {}
   M79.609:
-    en: "Pain in unspecified limb"
     ja: "四肢痛、詳細不明"
   M84.40XA:
-    en: "Pathological fracture, unspecified site, initial encounter for fracture"
     ja: "病的骨折、部位詳細不明、骨折に対する初診"
-  N13.9:
-    en: "Obstructive and reflux uropathy, unspecified"
+  N13.9: {}
   N83.209:
-    en: "Unspecified ovarian cyst, unspecified side"
     ja: "卵巣嚢胞、詳細不明、側性不明"
-  R00.0:
-    en: "Tachycardia, unspecified"
+  R00.0: {}
   R06.00:
-    en: "Dyspnea, unspecified"
     ja: "呼吸困難、詳細不明"
-  R06.2:
-    en: "Wheezing"
+  R06.2: {}
   R07.9:
-    en: "Chest pain, unspecified"
     ja: "胸痛、詳細不明"
   R10.10:
-    en: "Upper abdominal pain, unspecified"
     ja: "上腹部痛、詳細不明"
   R10.30:
-    en: "Lower abdominal pain, unspecified"
     ja: "下腹部痛、詳細不明"
   R29.818:
-    en: "Other symptoms and signs involving the nervous system"
     ja: "神経系に関するその他の症状および徴候"
-  R30.0:
-    en: "Dysuria"
-  R73.9:
-    en: "Hyperglycemia, unspecified"
+  R30.0: {}
+  R73.9: {}
   S06.300A:
-    en: "Unspecified focal traumatic brain injury without loss of consciousness, initial encounter"
     ja: "詳細不明の限局性外傷性脳損傷、意識消失を伴わない、初診"
   S06.4X0A:
-    en: "Epidural hemorrhage without loss of consciousness, initial encounter"
     ja: "硬膜外出血、意識消失を伴わない、初診"
   S22.41XA:
-    en: "Multiple fractures of ribs, right side, initial encounter for closed fracture"
     ja: "多発肋骨骨折、右側、閉鎖骨折に対する初診"
   S32.10XA:
-    en: "Unspecified fracture of sacrum, initial encounter for closed fracture"
     ja: "仙骨骨折、詳細不明、閉鎖骨折に対する初診"
   S36.00XA:
-    en: "Unspecified injury of spleen, initial encounter"
     ja: "脾臓損傷、詳細不明、初診"
   S52.90XA:
-    en: "Unspecified fracture of unspecified forearm, initial encounter for closed fracture"
     ja: "前腕骨折、部位詳細不明、閉鎖骨折に対する初診"
   S62.009A:
-    en: "Unspecified fracture of navicular [scaphoid] bone of unspecified wrist, initial encounter for closed fracture"
     ja: "手の舟状骨骨折、詳細不明、手関節側性不明、閉鎖骨折に対する初診"
   S86.909A:
-    en: "Unspecified injury of unspecified muscle(s) and tendon(s) at lower leg level, unspecified leg, initial encounter"
     ja: "下腿レベルの筋および腱の損傷、詳細不明、側性不明、初診"
-  N19:
-    en: "Unspecified kidney failure"
-  U07.1:
-    en: "COVID-19"
+  N19: {}
+  U07.1: {}
   # === HAI conditions (AD-55 Module: hai, PR-B) ===
   # All verified via NLM ICD-10-CM API. PR #80 fab prevention applied.
   T80.211A:
-    en: "Bloodstream infection due to central venous catheter, initial encounter"
     ja: "中心静脈カテーテル関連血流感染症、初診"
   T83.511A:
-    en: "Infection and inflammatory reaction due to indwelling urethral catheter, initial encounter"
     ja: "膀胱留置カテーテルに伴う感染および炎症反応、初診"
   J95.851:
-    en: "Ventilator associated pneumonia"
     ja: "人工呼吸器関連肺炎"
-  D55.0:
-    en: "Anemia due to glucose-6-phosphate dehydrogenase [G6PD] deficiency"
+  D55.0: {}
   # E88.81 is a category since ICD-10-CM FY2025 (internal metabolic-syndrome
   # code of modules/metabolic); US output maps it to the billable E88.810.
   E88.81:
-    en: "Metabolic syndrome and other insulin resistance"
     ja: "メタボリックシンドローム及びその他のインスリン抵抗性"
   E88.810:
-    en: "Metabolic syndrome"
     ja: "メタボリックシンドローム"
   # Single-gene disease catalog (locale/shared/single_gene_diseases.yaml, Issue #2429).
   # E84 and Q87.4 are categories; US output maps them to E84.9 / Q87.40.
-  E84:
-    en: "Cystic fibrosis"
-  E84.9:
-    en: "Cystic fibrosis, unspecified"
-  D57.1:
-    en: "Sickle-cell disease without crisis"
-  D65:
-    en: Disseminated intravascular coagulation [defibrination syndrome]
-  D66:
-    en: "Hereditary factor VIII deficiency"
-  D67:
-    en: "Hereditary factor IX deficiency"
-  D68.1:
-    en: "Hereditary factor XI deficiency"
-  D56.0:
-    en: "Alpha thalassemia"
-  D56.1:
-    en: "Beta thalassemia"
-  G10:
-    en: "Huntington's disease"
-  Q87.4:
-    en: "Marfan syndrome"
+  E84: {}
+  E84.9: {}
+  D57.1: {}
+  D65: {}
+  D66: {}
+  D67: {}
+  D68.1: {}
+  D56.0: {}
+  D56.1: {}
+  G10: {}
+  Q87.4: {}
   Q87.40:
-    en: "Marfan syndrome, unspecified"
     ja: "マルファン症候群、詳細不明"
-  K35.209:
-    en: Acute appendicitis with generalized peritonitis, without abscess, unspecified as to perforation
-  I21.09:
-    en: ST elevation (STEMI) myocardial infarction involving other coronary artery of anterior wall
-  K85.10:
-    en: Biliary acute pancreatitis without necrosis or infection
-  I48.19:
-    en: Other persistent atrial fibrillation
-  L03.119:
-    en: Cellulitis of unspecified part of limb
-  I63.30:
-    en: Cerebral infarction due to thrombosis of unspecified cerebral artery
-  I82.409:
-    en: Acute embolism and thrombosis of unspecified deep veins of unspecified lower extremity
-  M80.08XA:
-    en: Age-related osteoporosis with current pathological fracture, vertebra(e), initial encounter for fracture
-  S67.20XA:
-    en: Crushing injury of unspecified hand, initial encounter
-  T75.4XXA:
-    en: Electrocution, initial encounter
-  T31.20:
-    en: Burns involving 20-29% of body surface with 0% to 9% third degree burns
-  I26.09:
-    en: Other pulmonary embolism with acute cor pulmonale
-  W11.XXXA:
-    en: Fall on and from ladder, initial encounter
-  W12.XXXA:
-    en: Fall on and from scaffolding, initial encounter
-  W13.2XXA:
-    en: Fall from, out of or through roof, initial encounter
-  W13.8XXA:
-    en: Fall from, out of or through other building or structure, initial encounter
-  W23.0XXA:
-    en: Caught, crushed, jammed, or pinched between moving objects, initial encounter
-  W23.1XXA:
-    en: Caught, crushed, jammed, or pinched between stationary objects, initial encounter
-  W23.2XXA:
-    en: Caught, crushed, jammed or pinched between a moving and stationary object, initial encounter
-  X04.XXXA:
-    en: Exposure to ignition of highly flammable material, initial encounter
-  X17.XXXA:
-    en: Contact with hot engines, machinery and tools, initial encounter
-  X12.XXXA:
-    en: Contact with other hot fluids, initial encounter
-  X19.XXXA:
-    en: Contact with other heat and hot substances, initial encounter
-  X00.0XXA:
-    en: Exposure to flames in uncontrolled fire in building or structure, initial encounter
-  W86.1XXA:
-    en: Exposure to industrial wiring, appliances and electrical machinery, initial encounter
-  W85.XXXA:
-    en: Exposure to electric transmission lines, initial encounter
-  S32.009A:
-    en: Unspecified fracture of unspecified lumbar vertebra, initial encounter for closed fracture
-  S22.009A:
-    en: Unspecified fracture of unspecified thoracic vertebra, initial encounter for closed fracture
-  S06.9X0A:
-    en: Unspecified intracranial injury without loss of consciousness, initial encounter
-  T20.0:
-    en: Burn of unspecified degree of head, face, and neck
-  T20.00XA:
-    en: Burn of unspecified degree of head, face, and neck, unspecified site, initial encounter
-  T20.07:
-    en: Burn of unspecified degree of neck
-  T20.07XA:
-    en: Burn of unspecified degree of neck, initial encounter
-  T21.0:
-    en: Burn of unspecified degree of trunk
-  T21.00XA:
-    en: Burn of unspecified degree of trunk, unspecified site, initial encounter
-  T21.05:
-    en: Burn of unspecified degree of buttock
-  T21.05XA:
-    en: Burn of unspecified degree of buttock, initial encounter
-  T22.0:
-    en: Burn of unspecified degree of shoulder and upper limb, except wrist and hand
-  T22.00XA:
-    en: Burn of unspecified degree of shoulder and upper limb, except wrist and hand, unspecified site, initial encounter
-  T23.0:
-    en: Burn of unspecified degree of wrist and hand
-  T23.009A:
-    en: Burn of unspecified degree of unspecified hand, unspecified site, initial encounter
-  T24.0:
-    en: Burn of unspecified degree of lower limb, except ankle and foot
-  T24.009A:
-    en: Burn of unspecified degree of unspecified site of unspecified lower limb, except ankle and foot, initial encounter
-  T25.0:
-    en: Burn of unspecified degree of ankle and foot
-  T25.029A:
-    en: Burn of unspecified degree of unspecified foot, initial encounter
-  T31.30:
-    en: Burns involving 30-39% of body surface with 0% to 9% third degree burns
-  K59.00:
-    en: Constipation, unspecified
-  E16.2:
-    en: Hypoglycemia, unspecified
-  A04.72:
-    en: Enterocolitis due to Clostridium difficile, not specified as recurrent
-  E87.6:
-    en: Hypokalemia
-  E87.5:
-    en: Hyperkalemia
-  N15.1:
-    en: Renal and perinephric abscess
-  R56.9:
-    en: Unspecified convulsions
-  R78.81:
-    en: Bacteremia
-  L89.90:
-    en: Pressure ulcer of unspecified site, unspecified stage
-  J98.11:
-    en: Atelectasis
-  D68.4:
-    en: Acquired coagulation factor deficiency
-  D69.19:
-    en: Other qualitative platelet defects
-  D75.822:
-    en: Immune-mediated heparin-induced thrombocytopenia
-  E46:
-    en: Unspecified protein-calorie malnutrition
-  E87.21:
-    en: Acute metabolic acidosis
-  E87.8:
-    en: Other disorders of electrolyte and fluid balance, not elsewhere classified
-  F06.31:
-    en: Mood disorder due to known physiological condition with depressive features
-  G56.10:
-    en: Other lesions of median nerve, unspecified upper limb
-  G62.81:
-    en: Critical illness polyneuropathy
-  G91.1:
-    en: Obstructive hydrocephalus
-  G93.41:
-    en: Metabolic encephalopathy
-  I24.1:
-    en: Dressler's syndrome
-  I27.24:
-    en: Chronic thromboembolic pulmonary hypertension
-  I47.20:
-    en: Ventricular tachycardia, unspecified
-  I50.811:
-    en: Acute right heart failure
-  I51.81:
-    en: Takotsubo syndrome
-  I63.40:
-    en: Cerebral infarction due to embolism of unspecified cerebral artery
-  I82.890:
-    en: Acute embolism and thrombosis of other specified veins
-  I85.11:
-    en: Secondary esophageal varices with bleeding
-  I87.009:
-    en: Postthrombotic syndrome without complications of unspecified extremity
-  I89.0:
-    en: Lymphedema, not elsewhere classified
-  J11.82:
-    en: Influenza due to unidentified influenza virus with myocarditis
-  J70.5:
-    en: Respiratory conditions due to smoke inhalation
-  J81.0:
-    en: Acute pulmonary edema
-  J86.9:
-    en: Pyothorax without fistula
-  J91.8:
-    en: Pleural effusion in other conditions classified elsewhere
-  K56.50:
-    en: Intestinal adhesions [bands], unspecified as to partial versus complete obstruction
-  K63.1:
-    en: Perforation of intestine (nontraumatic)
-  K65.1:
-    en: Peritoneal abscess
-  K65.2:
-    en: Spontaneous bacterial peritonitis
-  K76.82:
-    en: Hepatic encephalopathy
-  K76.89:
-    en: Other specified diseases of liver
-  K80.51:
-    en: Calculus of bile duct without cholangitis or cholecystitis with obstruction
-  K85.92:
-    en: Acute pancreatitis with infected necrosis, unspecified
-  K86.3:
-    en: Pseudocyst of pancreas
-  K86.89:
-    en: Other specified diseases of pancreas
-  K91.71:
-    en: Accidental puncture and laceration of a digestive system organ or structure during a digestive system procedure
-  K91.89:
-    en: Other postprocedural complications and disorders of digestive system
-  M62.82:
-    en: Rhabdomyolysis
-  R57.8:
-    en: Other shock
-  S06.5XAA:
-    en: Traumatic subdural hemorrhage with loss of consciousness status unknown, initial encounter
-  T79.A0XA:
-    en: Compartment syndrome, unspecified, initial encounter
-  T81.31XA:
-    en: Disruption of external operation (surgical) wound, not elsewhere classified, initial encounter
-  T81.40XA:
-    en: Infection following a procedure, unspecified, initial encounter
-  T81.49XA:
-    en: Infection following a procedure, other surgical site, initial encounter
-  E10.649:
-    en: Type 1 diabetes mellitus with hypoglycemia without coma
-  E11.649:
-    en: Type 2 diabetes mellitus with hypoglycemia without coma
-  I42.89:
-    en: Other cardiomyopathies not elsewhere classified
-  T79.6XXA:
-    en: Traumatic ischemia of muscle, initial encounter
+  K35.209: {}
+  I21.09: {}
+  K85.10: {}
+  I48.19: {}
+  L03.119: {}
+  I63.30: {}
+  I82.409: {}
+  M80.08XA: {}
+  S67.20XA: {}
+  T75.4XXA: {}
+  T31.20: {}
+  I26.09: {}
+  W11.XXXA: {}
+  W12.XXXA: {}
+  W13.2XXA: {}
+  W13.8XXA: {}
+  W23.0XXA: {}
+  W23.1XXA: {}
+  W23.2XXA: {}
+  X04.XXXA: {}
+  X17.XXXA: {}
+  X12.XXXA: {}
+  X19.XXXA: {}
+  X00.0XXA: {}
+  W86.1XXA: {}
+  W85.XXXA: {}
+  S32.009A: {}
+  S22.009A: {}
+  S06.9X0A: {}
+  T20.0: {}
+  T20.00XA: {}
+  T20.07: {}
+  T20.07XA: {}
+  T21.0: {}
+  T21.00XA: {}
+  T21.05: {}
+  T21.05XA: {}
+  T22.0: {}
+  T22.00XA: {}
+  T23.0: {}
+  T23.009A: {}
+  T24.0: {}
+  T24.009A: {}
+  T25.0: {}
+  T25.029A: {}
+  T31.30: {}
+  K59.00: {}
+  E16.2: {}
+  A04.72: {}
+  E87.6: {}
+  E87.5: {}
+  N15.1: {}
+  R56.9: {}
+  R78.81: {}
+  L89.90: {}
+  J98.11: {}
+  D68.4: {}
+  D69.19: {}
+  D75.822: {}
+  E46: {}
+  E87.21: {}
+  E87.8: {}
+  F06.31: {}
+  G56.10: {}
+  G62.81: {}
+  G91.1: {}
+  G93.41: {}
+  I24.1: {}
+  I27.24: {}
+  I47.20: {}
+  I50.811: {}
+  I51.81: {}
+  I63.40: {}
+  I82.890: {}
+  I85.11: {}
+  I87.009: {}
+  I89.0: {}
+  J11.82: {}
+  J70.5: {}
+  J81.0: {}
+  J86.9: {}
+  J91.8: {}
+  K56.50: {}
+  K63.1: {}
+  K65.1: {}
+  K65.2: {}
+  K76.82: {}
+  K76.89: {}
+  K80.51: {}
+  K85.92: {}
+  K86.3: {}
+  K86.89: {}
+  K91.71: {}
+  K91.89: {}
+  M62.82: {}
+  R57.8: {}
+  S06.5XAA: {}
+  T79.A0XA: {}
+  T81.31XA: {}
+  T81.40XA: {}
+  T81.49XA: {}
+  E10.649: {}
+  E11.649: {}
+  I42.89: {}
+  T79.6XXA: {}
