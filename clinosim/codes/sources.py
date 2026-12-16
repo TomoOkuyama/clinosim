@@ -263,6 +263,9 @@ class License(_Model):
     note: str | None = None
 
 
+_CALENDAR_MONTHS = frozenset(range(datetime.date.min.month, datetime.date.max.month + 1))
+
+
 class UpdateCheck(_Model):
     """How ``clinosim terminology update --check`` finds the newest published edition of a source.
 
@@ -294,7 +297,7 @@ class UpdateCheck(_Model):
 
     @model_validator(mode="after")
     def _check_kind(self) -> UpdateCheck:
-        if any(not 1 <= m <= 12 for m in self.expected_months):
+        if any(m not in _CALENDAR_MONTHS for m in self.expected_months):
             raise ValueError("update_check expected_months are calendar months, 1 to 12")
         if self.kind == "fhir-package-registry" and not self.package_id:
             raise ValueError("update_check kind fhir-package-registry needs package_id")
