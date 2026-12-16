@@ -2964,6 +2964,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#11-内閣府の国民の祝日と日本の政府ファイルの無変更同梱ルール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. 内閣府の国民の祝日と、日本の政府ファイルの無変更同梱ルール
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3039,6 +3050,10 @@
 <tr>
 <td><code>columns</code></td>
 <td>提供元が見出し行なしで公開した <code>tsv</code> / <code>csv</code> / <code>psv</code> (ファイルまたはメンバー) の列名を順に並べたもの</td>
+</tr>
+<tr>
+<td><code>encoding</code></td>
+<td><code>tsv</code> / <code>csv</code> / <code>psv</code> (ファイル): 提供元が文字をどう符号化したか。<code>utf-8-sig</code> (既定) または <code>cp932</code> (Shift-JIS。日本の提供元がよく使う)。ディスク上のバイトは変換せず、読み込み時に復号する</td>
 </tr>
 <tr>
 <td><code>members</code></td>
@@ -3125,6 +3140,7 @@
 <li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。</li>
 <li><code>tests/unit/codes/test_hl7_terminology_unmodified_4951.py</code> は、HL7 の display の文章を clinosim 自身のファイルに入れさせず、同梱するファイルを HL7 が所有する CodeSystem に限る (第 9 節)。</li>
 <li><code>tests/unit/codes/test_icd10cm_unmodified_4951.py</code> は、CDC の ICD-10-CM の文章を clinosim 自身のファイルに入れさせず、登録した全コードを同梱ファイルと照合する (第 10 節)。</li>
+<li><code>tests/unit/codes/test_cao_holidays_unmodified_4951.py</code> は、内閣府の祝日ファイルが公開されたまま (Shift-JIS) 読まれること、日本のクリニックカレンダーが祝日の日付を持たずファイルに従うこと、ファイルの解析が 1 回であることを確認する (第 11 節)。</li>
 </ul>
 <h2 id="7-snomed-ct-global-patient-set-最初の利用者">7. SNOMED CT Global Patient Set (最初の利用者)<a class="headerlink" href="#7-snomed-ct-global-patient-set-最初の利用者" title="Permanent link">&para;</a></h2>
 <p>ソース <code>snomed-gps</code>: <code>SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip</code> (CC BY-ND 4.0)。<code>clinosim/codes/snomed_gps.py</code> が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が <code>clinosim terminology fetch snomed-ct</code> で導入した自分の内容 (ソース <code>snomed-ct</code>、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは <code>clinosim/codes/data/snomed-ct.yaml</code> にある概念だけである。</p>
@@ -3139,6 +3155,15 @@
 <h2 id="10-cdc-icd-10-cm">10. CDC ICD-10-CM<a class="headerlink" href="#10-cdc-icd-10-cm" title="Permanent link">&para;</a></h2>
 <p>ソース <code>icd10cm</code> (CDC / NCHS、米国政府の刊行物。CDC のページ "Use of Agency Materials" の条件の下で同梱する。条件は、機関の表示、推奨を意味しないという免責、実質的内容を変更しないこと、その資料が CDC から無料で入手できるという明記の 4 つで、すべて <code>NOTICE</code> にある)。ファイルは、CDC が FTP サイトで公開するリリース zip <code>icd10cm-code-descriptions-2027.zip</code> そのままで、展開せずに読む。読むメンバーは <code>icd10cm-code-descriptions-2027/icd10cm-order-2027.txt</code> で、<code>fixed-width</code> のテキストである (順序番号 1-5、コード 7-13、請求に有効かのフラグ 15、短い名称 17-76、長い名称 78 から行末まで。zip 内のレイアウト文書 <code>icd10OrderFiles.pdf</code> による)。codes メンバーでなく order メンバーを読むのは、clinosim が登録して出力するヘッダーコード (<code>E11</code>、<code>A41</code>。請求に有効でない分類) を載せているのが order メンバーだけだからである。CDC はコードをドットなし (<code>E119</code>) で書く。<code>clinosim/codes/icd10cm.py</code> が clinosim の書く形 (<code>E11.9</code>) を変換し、長い名称を英語名として返す。<code>icd10cm.is_valid_code</code> はフラグを返す。<code>clinosim/codes/data/icd-10-cm.yaml</code> は clinosim が使うコードと、ICD-10-CM にしかないコードの clinosim 自身の日本語表記を持ち、CDC の文章は持たない。ローダーがコード体系を組み立てるときに英語名を足し、メモリに持つのは登録したコードの行だけである。登録したコードがファイルに載っていなければテストが落ちる。ただしテストの例外リストにある 7 コード (<code>F00</code>、<code>J46</code>、<code>K35.9</code>、<code>S06.50</code>、<code>S06.51</code>、<code>S06.52</code>、<code>S67.8</code>。シミュレーターが使うが FY2027 にはない) は clinosim が書いた <code>en</code> を持ち、<code>en</code> を持つのはこの 7 コードだけであることをテストが要求する。</p>
 <p>権利: zip は米国政府の刊行物として CDC の条件の下で同梱する。ICD-10-CM は WHO の ICD-10 の米国の臨床修正であり、ICD-10-CM の本文に対する WHO の権利について公式の記述は見つからなかった (2026-12-16 に確認: CDC のページ、ICD-10-CM の序文、CMS のページ、CDC の FTP ディレクトリ。NCHS のページは "Access Denied" を返した)。これは未解決事項で、<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>、マニフェストに記録する。更新は第 5 節に従い、比較では、登録したコードのうち長い名称が変わったもの、新しいファイルが載せなくなったものを挙げる。更新確認は CDC の FTP ディレクトリの年フォルダを読む。</p>
+<h2 id="11-内閣府の国民の祝日と日本の政府ファイルの無変更同梱ルール">11. 内閣府の国民の祝日と、日本の政府ファイルの無変更同梱ルール<a class="headerlink" href="#11-内閣府の国民の祝日と日本の政府ファイルの無変更同梱ルール" title="Permanent link">&para;</a></h2>
+<p>ソース <code>cao-national-holidays</code> (内閣府)。ファイルは、内閣府が <code>https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv</code> で公開する <code>syukujitsu.csv</code> そのまま (見出し行、続けて日付と祝日名。Shift-JIS のためマニフェストは <code>encoding: cp932</code> と書く。行末は CRLF。1955 年から 2027 年)。内閣府のサイトの規約 (<code>https://www.cao.go.jp/notice/rule.html</code>) は、権利表記がない限りコンテンツに公共データ利用規約（第1.0版）(PDL1.0) を適用するとしており、祝日のページには権利表記がなく、別の利用ルールを適用するコンテンツの一覧にも載っていない。PDL1.0 は出典の記載を求め、編集・加工した場合はその旨と主体の記載を求める。ファイルは無変更で同梱するため、<code>NOTICE</code> には出典の行だけを書く。<code>clinosim/locale/clinic_calendar.py</code> はファイルを <code>clinosim/codes/upstream.py</code> 経由で読む (プロセスごとに 1 回の解析、<code>_published_holidays</code>)。<code>clinosim/locale/jp/clinic_calendar.yaml</code> は <code>holidays_source</code> でソースを名指しし、clinosim 自身の規則 (休診の曜日、年末年始) だけを持つ。ファイルに載っていない年は、日曜と年末年始だけが休診になる。更新は第 5 節に従い、比較では、すでに使った年で日付が変わったものを挙げる。</p>
+<p>日本の政府資料の扱い (公共データ利用規約 1.0 と、それと互換の政府標準利用規約 2.0):</p>
+<ol>
+<li>機械可読のファイル (CSV、TXT、XLSX) として公開され、clinosim がその行を写すことになるものは、公開するページが PDL1.0 を適用し、その内容について第三者を挙げていない場合に、無変更で同梱して読む。同梱したファイルには出典の行だけが要る。</li>
+<li>報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は <code>NOTICE</code> (「厚生労働省・e-Stat の統計」で始まる項) と <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code> にあり、ファイルの冒頭は調査名を挙げる。</li>
+<li>厚生労働省の ICD-10 日本語名称 (WHO の ICD-10 に由来) は、メンテナの決定どおり fetch-required のままとし、ファイルとして同梱しない。</li>
+<li>ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで同梱しない (薬価基準収載品目リスト <code>tp20260612-01_05.xlsx</code>: この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る)。</li>
+</ol>
 
 
 

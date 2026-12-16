@@ -2964,6 +2964,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#11-cabinet-office-national-holidays-and-the-unmodified-bundling-rule-for-japanese-government-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Cabinet Office national holidays and the unmodified-bundling rule for Japanese government files
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3039,6 +3050,10 @@
 <tr>
 <td><code>columns</code></td>
 <td>for <code>tsv</code> / <code>csv</code> / <code>psv</code> (file or member) the owner published without a header row: the names of the columns, in order</td>
+</tr>
+<tr>
+<td><code>encoding</code></td>
+<td>for <code>tsv</code> / <code>csv</code> / <code>psv</code> (file): how the owner encoded the text: <code>utf-8-sig</code> (the default) or <code>cp932</code> (Shift-JIS, as Japanese publishers often use). The bytes on disk are never re-encoded; the loader decodes them</td>
 </tr>
 <tr>
 <td><code>members</code></td>
@@ -3125,6 +3140,7 @@
 <li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> keeps the CDC CVX text and the US Core text out of clinosim's own files (section 8).</li>
 <li><code>tests/unit/codes/test_hl7_terminology_unmodified_4951.py</code> keeps HL7's display text out of clinosim's own files and allows only HL7-owned CodeSystems among the bundled files (section 9).</li>
 <li><code>tests/unit/codes/test_icd10cm_unmodified_4951.py</code> keeps the CDC ICD-10-CM text out of clinosim's own files and checks every registered code against the bundled file (section 10).</li>
+<li><code>tests/unit/codes/test_cao_holidays_unmodified_4951.py</code> checks that the Cabinet Office holiday file is read as published (Shift-JIS), that the Japanese clinic calendar holds no holiday date and follows the file, and that the file is parsed once (section 11).</li>
 </ul>
 <h2 id="7-snomed-ct-global-patient-set-first-consumer">7. SNOMED CT Global Patient Set (first consumer)<a class="headerlink" href="#7-snomed-ct-global-patient-set-first-consumer" title="Permanent link">&para;</a></h2>
 <p>Source <code>snomed-gps</code>: <code>SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip</code> (CC BY-ND 4.0), read by <code>clinosim/codes/snomed_gps.py</code>. The US display of a SNOMED CT code is, in order: the user's own content installed with <code>clinosim terminology fetch snomed-ct</code> (source <code>snomed-ct</code>, optional), then the GPS US preferred term of an active concept, then none (the coding carries its code only). A concept the GPS does not list (the US Edition extension concepts) or lists as inactive gets no display from the GPS, so a retired concept's term is never shown as current. Only the concepts in <code>clinosim/codes/data/snomed-ct.yaml</code> are kept in memory.</p>
@@ -3139,6 +3155,15 @@
 <h2 id="10-cdc-icd-10-cm">10. CDC ICD-10-CM<a class="headerlink" href="#10-cdc-icd-10-cm" title="Permanent link">&para;</a></h2>
 <p>Source <code>icd10cm</code> (CDC / NCHS, a US Government publication; bundled under the conditions of the CDC page "Use of Agency Materials": attribution, a non-endorsement disclaimer, no change of the substantive content, a statement that the material is available free from CDC; all four are in <code>NOTICE</code>). The file is the release zip <code>icd10cm-code-descriptions-2027.zip</code> exactly as CDC publishes it on its FTP site; it is read, not extracted. The member read is <code>icd10cm-code-descriptions-2027/icd10cm-order-2027.txt</code>, a <code>fixed-width</code> text (order number 1-5, code 7-13, valid-for-claims flag 15, short description 17-76, long description 78 to the end of the line, as the layout document <code>icd10OrderFiles.pdf</code> in the zip says). The order member is read, not the codes member, because only the order member also lists the header codes (<code>E11</code>, <code>A41</code>: categories that are not valid for claims) that clinosim registers and outputs. CDC writes a code without its dot (<code>E119</code>); <code>clinosim/codes/icd10cm.py</code> converts the code clinosim writes (<code>E11.9</code>) and returns the long description as the English name; <code>icd10cm.is_valid_code</code> gives the flag. <code>clinosim/codes/data/icd-10-cm.yaml</code> lists the codes clinosim uses with clinosim's own Japanese wording of the codes that exist only in ICD-10-CM and holds no CDC text; the loader adds the English name when it builds the code system, and only the rows of the registered codes are held in memory. A registered code that the file does not list fails the test, unless it is one of the seven codes of the exception list in the test (<code>F00</code>, <code>J46</code>, <code>K35.9</code>, <code>S06.50</code>, <code>S06.51</code>, <code>S06.52</code>, <code>S67.8</code>: used by the simulator, not in FY2027), which keep a clinosim-written <code>en</code>; the test requires that exactly those codes carry an <code>en</code>.</p>
 <p>Rights: the zip is bundled as a US Government publication under CDC's conditions. ICD-10-CM is the US clinical modification of WHO's ICD-10, and no official statement on WHO rights in ICD-10-CM text was found (checked 2026-12-16: the CDC page, the ICD-10-CM Preface, the CMS page and the CDC FTP directory; the NCHS pages answered "Access Denied"). This is an open item recorded in <code>NOTICE</code>, <code>THIRD_PARTY_TERMINOLOGIES.md</code> and the manifest. Updating follows section 5; the comparison lists the registered codes whose long description changed or that the new file no longer lists. The update check reads the year folders of the CDC FTP directory.</p>
+<h2 id="11-cabinet-office-national-holidays-and-the-unmodified-bundling-rule-for-japanese-government-files">11. Cabinet Office national holidays and the unmodified-bundling rule for Japanese government files<a class="headerlink" href="#11-cabinet-office-national-holidays-and-the-unmodified-bundling-rule-for-japanese-government-files" title="Permanent link">&para;</a></h2>
+<p>Source <code>cao-national-holidays</code> (内閣府, Cabinet Office). The file is <code>syukujitsu.csv</code> exactly as the Office publishes it at <code>https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv</code> (a header row, then date and holiday name; Shift-JIS, so the manifest says <code>encoding: cp932</code>; CRLF line ends; 1955 to 2027). The Office's site rule (<code>https://www.cao.go.jp/notice/rule.html</code>) puts its contents under the Public Data License 1.0 (PDL1.0) unless a rights notice says otherwise; the holiday page has none and is not in the rule's list of contents with another rule. PDL1.0 asks for a source line (出典), and for a statement that the content was edited, and by whom, when it is; the file is bundled unmodified, so <code>NOTICE</code> carries the source line only. <code>clinosim/locale/clinic_calendar.py</code> reads the file through <code>clinosim/codes/upstream.py</code> (one parse per process, <code>_published_holidays</code>); <code>clinosim/locale/jp/clinic_calendar.yaml</code> names the source with <code>holidays_source</code> and holds clinosim's own rules only (closed weekday, the year-end break). A year the file does not list closes on Sundays and the year-end break only. Updating follows section 5; the comparison lists the dates that changed for a year already used.</p>
+<p>How Japanese government material is handled (Public Data License 1.0, and the government standard terms 2.0 that it is compatible with):</p>
+<ol>
+<li>A published machine-readable file (CSV, TXT, XLSX) whose rows clinosim would copy is bundled unmodified and read, when the page that publishes it applies PDL1.0 and names no third party for that content. The bundled file needs the source line only.</li>
+<li>A value clinosim transcribed or computed from a report or a PDF (a rate, a share, a table of qx values, a dose) stays clinosim data. PDL1.0 then needs the source line, and, because clinosim edited it, a statement that clinosim processed it: the statement is in <code>NOTICE</code> (the entry headed 厚生労働省・e-Stat の統計) and <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code>; the file header names the survey.</li>
+<li>The ICD-10 Japanese names of the MHLW (derived from WHO ICD-10) stay fetch-required in the sense of the maintainer's decision and are not bundled as files.</li>
+<li>A file whose page applies PDL1.0 but that holds manufacturers' names, or whose list page was not read, is not bundled until the page is read (the drug-price list <code>tp20260612-01_05.xlsx</code>: the list page of that edition was not located, and reading an XLSX needs a reader that is not a dependency of clinosim).</li>
+</ol>
 
 
 
