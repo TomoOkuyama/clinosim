@@ -2953,6 +2953,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#10-cdc-icd-10-cm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. CDC ICD-10-CM
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3019,7 +3030,7 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>tsv</code>, <code>csv</code> or <code>psv</code> (a plain table, tab-, comma- or <code>\|</code>-separated), <code>json</code> (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; <code>members</code> stays empty), <code>zip-member</code> (an archive) or <code>fhir-package</code> (a <code>.tgz</code> FHIR package)</td>
+<td><code>tsv</code>, <code>csv</code> or <code>psv</code> (a plain table, tab-, comma- or <code>\|</code>-separated), <code>json</code> (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; <code>members</code> stays empty), <code>zip-member</code> (an archive) or <code>fhir-package</code> (a <code>.tgz</code> FHIR package); a <code>fixed-width</code> text is read as a member only</td>
 </tr>
 <tr>
 <td><code>key</code></td>
@@ -3031,7 +3042,11 @@
 </tr>
 <tr>
 <td><code>members</code></td>
-<td>for <code>zip-member</code> / <code>fhir-package</code>: the members that are read, each with <code>name</code>, <code>format</code> (<code>tsv</code>, <code>csv</code>, <code>psv</code>, <code>json</code>) and, for a table, <code>key</code> (and <code>columns</code>)</td>
+<td>for <code>zip-member</code> / <code>fhir-package</code>: the members that are read, each with <code>name</code>, <code>format</code> (<code>tsv</code>, <code>csv</code>, <code>psv</code>, <code>fixed-width</code>, <code>json</code>) and, for a table, <code>key</code> (and <code>columns</code>, or <code>fields</code> for <code>fixed-width</code>)</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td>for a <code>fixed-width</code> member (no header row, no separator): one entry per column with <code>name</code>, <code>start</code> and <code>end</code>, the character positions on each line counted from 1, both ends inclusive, as the owner's layout document gives them; an <code>end</code> left out runs to the end of the line. Blanks the owner adds to align a column are not part of a value or of the key</td>
 </tr>
 </tbody>
 </table>
@@ -3109,6 +3124,7 @@
 <ul>
 <li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> keeps the CDC CVX text and the US Core text out of clinosim's own files (section 8).</li>
 <li><code>tests/unit/codes/test_hl7_terminology_unmodified_4951.py</code> keeps HL7's display text out of clinosim's own files and allows only HL7-owned CodeSystems among the bundled files (section 9).</li>
+<li><code>tests/unit/codes/test_icd10cm_unmodified_4951.py</code> keeps the CDC ICD-10-CM text out of clinosim's own files and checks every registered code against the bundled file (section 10).</li>
 </ul>
 <h2 id="7-snomed-ct-global-patient-set-first-consumer">7. SNOMED CT Global Patient Set (first consumer)<a class="headerlink" href="#7-snomed-ct-global-patient-set-first-consumer" title="Permanent link">&para;</a></h2>
 <p>Source <code>snomed-gps</code>: <code>SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip</code> (CC BY-ND 4.0), read by <code>clinosim/codes/snomed_gps.py</code>. The US display of a SNOMED CT code is, in order: the user's own content installed with <code>clinosim terminology fetch snomed-ct</code> (source <code>snomed-ct</code>, optional), then the GPS US preferred term of an active concept, then none (the coding carries its code only). A concept the GPS does not list (the US Edition extension concepts) or lists as inactive gets no display from the GPS, so a retired concept's term is never shown as current. Only the concepts in <code>clinosim/codes/data/snomed-ct.yaml</code> are kept in memory.</p>
@@ -3120,6 +3136,9 @@
 <p>Source <code>hl7-terminology</code> (HL7 International, CC0 for the content HL7 developed: the THO licence page excludes third-party intellectual property). The package <code>hl7.terminology.r4</code> is <strong>not</strong> bundled, because it also holds resources of other owners (for example the NUCC provider taxonomy, ADA codes, and DICOM and ISO excerpts) that the licence does not cover. Instead, each CodeSystem clinosim uses is bundled as its own file, exactly as the THO website serves it (<code>https://terminology.hl7.org/&lt;version&gt;/CodeSystem-&lt;id&gt;.json</code>, <code>format: json</code>). These are the website's files, not members of the package: the two differ in formatting. The manifest says so, and gives each file's address and SHA-256.</p>
 <p>A CodeSystem is added only after its own <code>copyright</code> element is read: it must name HL7 and THO under CC0 (a test checks every bundled file). <code>clinosim/codes/tho.py</code> reads the files: <code>tho.display(codesystem_id, code)</code> is the English display of a code (<code>KeyError</code> when HL7 does not list it, so a misspelt code never gets a made-up display) and <code>tho.displays(codesystem_id)</code> gives every code. The registries <code>clinosim/codes/data/hl7-*.yaml</code> list the codes clinosim uses and clinosim's own Japanese wording and hold no <code>en</code> text; the loader adds HL7's display when it builds the code system, so callers are unchanged. A code that a registry lists and HL7 does not fails a test. A builder that writes a Coding of an HL7 system reads the display with <code>tho.display</code>; it never writes the text itself. Where HL7's text differs from an earlier clinosim copy (for example <code>v3-ActReason</code> <code>PATOBJ</code> is "patient objection" in lower case), HL7's text is used. clinosim's own Japanese wording and its mapping from its own keys to codes stay clinosim data.</p>
 <p>Out of scope: CodeSystems that only the FHIR core specification defines (<code>http://hl7.org/fhir/...</code>, and a few under <code>terminology.hl7.org</code> such as <code>medication-admin-category</code>) are not part of the THO package and are not read here. Updating follows section 5, with the copyright check above for every file.</p>
+<h2 id="10-cdc-icd-10-cm">10. CDC ICD-10-CM<a class="headerlink" href="#10-cdc-icd-10-cm" title="Permanent link">&para;</a></h2>
+<p>Source <code>icd10cm</code> (CDC / NCHS, a US Government publication; bundled under the conditions of the CDC page "Use of Agency Materials": attribution, a non-endorsement disclaimer, no change of the substantive content, a statement that the material is available free from CDC; all four are in <code>NOTICE</code>). The file is the release zip <code>icd10cm-code-descriptions-2027.zip</code> exactly as CDC publishes it on its FTP site; it is read, not extracted. The member read is <code>icd10cm-code-descriptions-2027/icd10cm-order-2027.txt</code>, a <code>fixed-width</code> text (order number 1-5, code 7-13, valid-for-claims flag 15, short description 17-76, long description 78 to the end of the line, as the layout document <code>icd10OrderFiles.pdf</code> in the zip says). The order member is read, not the codes member, because only the order member also lists the header codes (<code>E11</code>, <code>A41</code>: categories that are not valid for claims) that clinosim registers and outputs. CDC writes a code without its dot (<code>E119</code>); <code>clinosim/codes/icd10cm.py</code> converts the code clinosim writes (<code>E11.9</code>) and returns the long description as the English name; <code>icd10cm.is_valid_code</code> gives the flag. <code>clinosim/codes/data/icd-10-cm.yaml</code> lists the codes clinosim uses with clinosim's own Japanese wording of the codes that exist only in ICD-10-CM and holds no CDC text; the loader adds the English name when it builds the code system, and only the rows of the registered codes are held in memory. A registered code that the file does not list fails the test, unless it is one of the seven codes of the exception list in the test (<code>F00</code>, <code>J46</code>, <code>K35.9</code>, <code>S06.50</code>, <code>S06.51</code>, <code>S06.52</code>, <code>S67.8</code>: used by the simulator, not in FY2027), which keep a clinosim-written <code>en</code>; the test requires that exactly those codes carry an <code>en</code>.</p>
+<p>Rights: the zip is bundled as a US Government publication under CDC's conditions. ICD-10-CM is the US clinical modification of WHO's ICD-10, and no official statement on WHO rights in ICD-10-CM text was found (checked 2026-12-16: the CDC page, the ICD-10-CM Preface, the CMS page and the CDC FTP directory; the NCHS pages answered "Access Denied"). This is an open item recorded in <code>NOTICE</code>, <code>THIRD_PARTY_TERMINOLOGIES.md</code> and the manifest. Updating follows section 5; the comparison lists the registered codes whose long description changed or that the new file no longer lists. The update check reads the year folders of the CDC FTP directory.</p>
 
 
 

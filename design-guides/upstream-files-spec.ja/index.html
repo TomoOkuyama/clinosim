@@ -2953,6 +2953,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#10-cdc-icd-10-cm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. CDC ICD-10-CM
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3019,7 +3030,7 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>tsv</code>・<code>csv</code>・<code>psv</code> (単純な表。タブ・カンマ・<code>\|</code> 区切り)、<code>json</code> (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。<code>members</code> は空)、<code>zip-member</code> (アーカイブ)、<code>fhir-package</code> (<code>.tgz</code> の FHIR パッケージ)</td>
+<td><code>tsv</code>・<code>csv</code>・<code>psv</code> (単純な表。タブ・カンマ・<code>\|</code> 区切り)、<code>json</code> (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。<code>members</code> は空)、<code>zip-member</code> (アーカイブ)、<code>fhir-package</code> (<code>.tgz</code> の FHIR パッケージ)。<code>fixed-width</code> のテキストはメンバーとしてのみ読む</td>
 </tr>
 <tr>
 <td><code>key</code></td>
@@ -3031,7 +3042,11 @@
 </tr>
 <tr>
 <td><code>members</code></td>
-<td><code>zip-member</code> / <code>fhir-package</code> のとき、読むメンバー。各 <code>name</code>、<code>format</code> (<code>tsv</code>・<code>csv</code>・<code>psv</code>・<code>json</code>)、表なら <code>key</code> (と <code>columns</code>)</td>
+<td><code>zip-member</code> / <code>fhir-package</code> のとき、読むメンバー。各 <code>name</code>、<code>format</code> (<code>tsv</code>・<code>csv</code>・<code>psv</code>・<code>fixed-width</code>・<code>json</code>)、表なら <code>key</code> (と <code>columns</code>。<code>fixed-width</code> は <code>fields</code>)</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td><code>fixed-width</code> のメンバー (見出し行も区切りもない) のとき、列ごとに <code>name</code>・<code>start</code>・<code>end</code>。各行の文字位置で、1 から数え、両端を含み、提供元のレイアウト文書の書き方に合わせる。<code>end</code> を省くと行末まで。提供元が列をそろえるために足した空白は、値にもキーにも含めない</td>
 </tr>
 </tbody>
 </table>
@@ -3109,6 +3124,7 @@
 <ul>
 <li><code>tests/unit/codes/test_cvx_us_core_unmodified_4951.py</code> は、CDC の CVX の文章と US Core の文章を clinosim 自身のファイルに入れさせない (第 8 節)。</li>
 <li><code>tests/unit/codes/test_hl7_terminology_unmodified_4951.py</code> は、HL7 の display の文章を clinosim 自身のファイルに入れさせず、同梱するファイルを HL7 が所有する CodeSystem に限る (第 9 節)。</li>
+<li><code>tests/unit/codes/test_icd10cm_unmodified_4951.py</code> は、CDC の ICD-10-CM の文章を clinosim 自身のファイルに入れさせず、登録した全コードを同梱ファイルと照合する (第 10 節)。</li>
 </ul>
 <h2 id="7-snomed-ct-global-patient-set-最初の利用者">7. SNOMED CT Global Patient Set (最初の利用者)<a class="headerlink" href="#7-snomed-ct-global-patient-set-最初の利用者" title="Permanent link">&para;</a></h2>
 <p>ソース <code>snomed-gps</code>: <code>SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip</code> (CC BY-ND 4.0)。<code>clinosim/codes/snomed_gps.py</code> が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が <code>clinosim terminology fetch snomed-ct</code> で導入した自分の内容 (ソース <code>snomed-ct</code>、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは <code>clinosim/codes/data/snomed-ct.yaml</code> にある概念だけである。</p>
@@ -3120,6 +3136,9 @@
 <p>ソース <code>hl7-terminology</code> (HL7 International。HL7 が作成した内容は CC0。THO のライセンスページは第三者の知的財産を対象外としている)。パッケージ <code>hl7.terminology.r4</code> は同梱<strong>しない</strong>。NUCC の医療提供者分類、ADA のコード、DICOM や ISO の抜粋など、ライセンスの及ばない他の所有者のリソースも含むためである。代わりに、clinosim が使う CodeSystem を 1 つずつ、THO の Web サイトが配布するとおりのファイル (<code>https://terminology.hl7.org/&lt;version&gt;/CodeSystem-&lt;id&gt;.json</code>、<code>format: json</code>) として同梱する。これらは Web サイトのファイルであり、パッケージのメンバーではない (両者は書式が異なる)。マニフェストにその旨と、各ファイルのアドレスと SHA-256 を記す。</p>
 <p>CodeSystem を追加するのは、その <code>copyright</code> 要素を読み、HL7 と THO を CC0 で示していると確かめてからに限る (同梱する全ファイルをテストが調べる)。<code>clinosim/codes/tho.py</code> がファイルを読む。<code>tho.display(codesystem_id, code)</code> はコードの英語 display を返し (HL7 が載せないコードは <code>KeyError</code>。綴り違いのコードに作り物の display が付かない)、<code>tho.displays(codesystem_id)</code> は全コードを返す。レジストリ <code>clinosim/codes/data/hl7-*.yaml</code> は clinosim が使うコードと clinosim 独自の日本語表記だけを持ち、<code>en</code> の文章は持たない。ローダーがコードシステムを組み立てるときに HL7 の display を加えるので、呼び出し側は変わらない。HL7 のシステムの Coding を書く builder は <code>tho.display</code> で display を読み、自分では書かない。HL7 の文章が以前の clinosim の写しと異なる場合 (たとえば <code>v3-ActReason</code> の <code>PATOBJ</code> は小文字の "patient objection")、HL7 の文章を使う。clinosim 独自の日本語表記と、clinosim 独自のキーからコードへの対応表は、clinosim のデータのままである。</p>
 <p>対象外: FHIR 本体の仕様だけが定義する CodeSystem (<code>http://hl7.org/fhir/...</code>、および <code>medication-admin-category</code> のように <code>terminology.hl7.org</code> 配下でも THO パッケージに含まれないもの) は読まない。更新は第 5 節に従い、各ファイルに上記の copyright の確認を行う。</p>
+<h2 id="10-cdc-icd-10-cm">10. CDC ICD-10-CM<a class="headerlink" href="#10-cdc-icd-10-cm" title="Permanent link">&para;</a></h2>
+<p>ソース <code>icd10cm</code> (CDC / NCHS、米国政府の刊行物。CDC のページ "Use of Agency Materials" の条件の下で同梱する。条件は、機関の表示、推奨を意味しないという免責、実質的内容を変更しないこと、その資料が CDC から無料で入手できるという明記の 4 つで、すべて <code>NOTICE</code> にある)。ファイルは、CDC が FTP サイトで公開するリリース zip <code>icd10cm-code-descriptions-2027.zip</code> そのままで、展開せずに読む。読むメンバーは <code>icd10cm-code-descriptions-2027/icd10cm-order-2027.txt</code> で、<code>fixed-width</code> のテキストである (順序番号 1-5、コード 7-13、請求に有効かのフラグ 15、短い名称 17-76、長い名称 78 から行末まで。zip 内のレイアウト文書 <code>icd10OrderFiles.pdf</code> による)。codes メンバーでなく order メンバーを読むのは、clinosim が登録して出力するヘッダーコード (<code>E11</code>、<code>A41</code>。請求に有効でない分類) を載せているのが order メンバーだけだからである。CDC はコードをドットなし (<code>E119</code>) で書く。<code>clinosim/codes/icd10cm.py</code> が clinosim の書く形 (<code>E11.9</code>) を変換し、長い名称を英語名として返す。<code>icd10cm.is_valid_code</code> はフラグを返す。<code>clinosim/codes/data/icd-10-cm.yaml</code> は clinosim が使うコードと、ICD-10-CM にしかないコードの clinosim 自身の日本語表記を持ち、CDC の文章は持たない。ローダーがコード体系を組み立てるときに英語名を足し、メモリに持つのは登録したコードの行だけである。登録したコードがファイルに載っていなければテストが落ちる。ただしテストの例外リストにある 7 コード (<code>F00</code>、<code>J46</code>、<code>K35.9</code>、<code>S06.50</code>、<code>S06.51</code>、<code>S06.52</code>、<code>S67.8</code>。シミュレーターが使うが FY2027 にはない) は clinosim が書いた <code>en</code> を持ち、<code>en</code> を持つのはこの 7 コードだけであることをテストが要求する。</p>
+<p>権利: zip は米国政府の刊行物として CDC の条件の下で同梱する。ICD-10-CM は WHO の ICD-10 の米国の臨床修正であり、ICD-10-CM の本文に対する WHO の権利について公式の記述は見つからなかった (2026-12-16 に確認: CDC のページ、ICD-10-CM の序文、CMS のページ、CDC の FTP ディレクトリ。NCHS のページは "Access Denied" を返した)。これは未解決事項で、<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>、マニフェストに記録する。更新は第 5 節に従い、比較では、登録したコードのうち長い名称が変わったもの、新しいファイルが載せなくなったものを挙げる。更新確認は CDC の FTP ディレクトリの年フォルダを読む。</p>
 
 
 
