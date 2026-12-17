@@ -10,7 +10,10 @@
 #   authority; write the name in your own words (see Notes).
 # Units: n/a (no numeric value).
 # Source: American Medical Association (AMA), https://www.ama-assn.org/go/cpt. The
-#   codes follow the AMA code set; the names are clinosim's own wording.
+#   codes follow the AMA code set; the names are clinosim's own wording. On 2026-12-18 every
+#   code here was found in the CMS 2027 Physician Fee Schedule Relative Value File (RVU27A,
+#   PPRRVU2027_Jan.csv), which is also the easiest public place to check a new code.
+#   "CPT codes and descriptions only are copyright American Medical Association."
 # Terms: CPT = Current Procedural Terminology; CT = computed tomography; MRI =
 #   magnetic resonance imaging; PCI = percutaneous coronary intervention; see
 #   docs/reference/glossary.md for the rest.
