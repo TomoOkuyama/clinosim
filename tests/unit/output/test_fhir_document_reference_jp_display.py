@@ -188,3 +188,13 @@ def test_description_attachment_data_independence() -> None:
     # attachment.data still carries the full body
     decoded = base64.b64decode(res["content"][0]["attachment"]["data"]).decode("utf-8")
     assert decoded == body
+
+
+def test_category_us_core_only_for_us_4979() -> None:
+    """Issue #4979: JP DocumentReference omits the US Core clinical-note category; US keeps it."""
+    doc = _doc_stub("11506-3")
+    jp = _build_dref_from_clinical_doc(doc, _narr(), "p-1", "jp")
+    us = _build_dref_from_clinical_doc(doc, _narr(), "p-1", "us")
+    assert "category" not in jp
+    assert "us-core-documentreference-category" not in str(jp)
+    assert us["category"][0]["coding"][0]["code"] == "clinical-note"

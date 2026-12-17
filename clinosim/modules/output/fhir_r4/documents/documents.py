@@ -45,6 +45,7 @@ from clinosim.codes import (
     tho,
 )
 from clinosim.countries import lang_for
+from clinosim.country_profile import country_profile
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document import DOC_REFERENCE_ID_PREFIX
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
@@ -298,17 +299,29 @@ def _build_dref_from_clinical_doc(
             ],
             "text": text_display,
         },
-        "category": [
+        # Issue #4979: the clinical-note category is a US Core code. The JP Core
+        # JP_DocumentReference profile does not constrain
+        # DocumentReference.category (its differential only touches
+        # meta.lastUpdated), so JP output omits the element.
+        **(
             {
-                "coding": [
+                "category": [
                     {
-                        "system": get_system_uri("us-core-documentreference-category"),
-                        "code": "clinical-note",
-                        **display_entry(registry_display("us-core-documentreference-category", "clinical-note") or ""),
+                        "coding": [
+                            {
+                                "system": get_system_uri("us-core-documentreference-category"),
+                                "code": "clinical-note",
+                                **display_entry(
+                                    registry_display("us-core-documentreference-category", "clinical-note") or ""
+                                ),
+                            }
+                        ]
                     }
                 ]
             }
-        ],
+            if country_profile(country).uses("us_core")
+            else {}
+        ),
         # C5-28: DocumentReference.securityLabel
         # (0..* CodeableConcept). Mirrors Composition.confidentiality "N".
         # Uses HL7 v3-Confidentiality valueset (system + code).
