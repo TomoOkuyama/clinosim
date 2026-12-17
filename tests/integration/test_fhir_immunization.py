@@ -297,3 +297,31 @@ def test_us_immunization_site_display_is_snomed_canonical():
         assert coding["display"] == "Left upper arm structure", (
             f"US Immunization.site.display must be SNOMED canonical for 368208006; got {coding['display']!r}"
         )
+
+
+def test_jp_vaccine_with_a_yj_code_has_only_the_yj_coding():
+    """Issue #4978: a JP vaccine with a YJ code has the YJ coding (the Japanese product name as display), no CVX
+    coding, and the Japanese vaccine name in text; the US dose keeps CVX."""
+    from clinosim.codes import get_system_uri
+    from clinosim.modules.output.fhir_r4.procedures.immunization import _bb_immunizations
+
+    jp = _bb_immunizations(_make_ctx(_record(vaccine_cvx="35"), country="JP"))[0]["vaccineCode"]
+    assert jp["coding"] == [
+        {
+            "system": get_system_uri("yj"),
+            "code": "6322400X2072",
+            "display": "沈降破傷風トキソイド「ビケン」",
+        }
+    ]
+    assert _JAPANESE_RE.search(jp["text"])
+    us = _bb_immunizations(_make_ctx(_record(vaccine_cvx="35"), country="US"))[0]["vaccineCode"]
+    assert [c["system"] for c in us["coding"]] == [get_system_uri("cvx")]
+
+
+def test_jp_vaccine_without_a_yj_code_is_text_only():
+    """Issue #4978: a JP vaccine with no YJ code carries its Japanese name in text and no coding (no CVX)."""
+    from clinosim.modules.output.fhir_r4.procedures.immunization import _bb_immunizations
+
+    jp = _bb_immunizations(_make_ctx(_record(vaccine_cvx="150"), country="JP"))[0]["vaccineCode"]
+    assert "coding" not in jp
+    assert _JAPANESE_RE.search(jp["text"])

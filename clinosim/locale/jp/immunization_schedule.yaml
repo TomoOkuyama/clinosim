@@ -13,7 +13,7 @@
 # Source: Ministry of Health, Labour and Welfare routine vaccination schedule and vaccination
 #   coverage statistics (approximate), package inserts and Japan Pediatric Society guidance as named
 #   in the notes; verified 2026-06.
-# Terms: CVX = US vaccine code list. Routine (定期接種) = publicly funded; voluntary (任意接種) = optional.
+# Terms: YJ = the Japanese drug product code. CVX = US vaccine code list. Routine (定期接種) = publicly funded; voluntary (任意接種) = optional.
 #   IM = into muscle; SC = under the skin; PO = by mouth. BCG = tuberculosis vaccine. PPSV23 =
 #   pneumococcal polysaccharide vaccine. See docs/reference/glossary.md.
 
@@ -56,6 +56,17 @@
 # BCG は経皮・管針法、ロタリックスは経口 1.5 mL)、日本小児科学会
 # 「小児に対するワクチンの筋肉内接種法について」(乳幼児は大腿前外側部、
 # 年長児・成人は三角筋)。
+# JP ワクチンの YJ コード (Issue #4978): 日本の EHR はワクチンを YJ (個別医薬品) コードで記録する。
+# JP 出力の Immunization.vaccineCode はここに載る CVX だけ YJ coding を出し (CVX coding は出さない)、
+# 載らないワクチンは text のみ。YJ コードは codes/data/yj.yaml に実在し、薬剤カタログ (drugs.yaml)
+# で同じワクチン製品に付いているものだけを載せる (推測で足さない)。
+# 載せていないもの (clinosim 同梱データに該当する YJ コードが無い):
+#   インフルエンザ (150/140)、COVID-19 (208/300/309)、肺炎球菌 (33/133/215/216)、Tdap/Td (115/113)、
+#   BCG (19)、四種混合 (106)、五種混合 (120)、MR (04)、水痘 (21)、おたふくかぜ (07)、日本脳炎 (129)、
+#   B型肝炎 (08)、ロタウイルス (119)、Hib (17)。
+vaccine_yj:
+  "35": "6322400X2072"   # 沈降破傷風トキソイド「ビケン」 (drugs.yaml tetanus_toxoid)
+
 administration_sites:
   SC:
     - {site: "368208006"}                      # 左上腕 (上腕伸側)

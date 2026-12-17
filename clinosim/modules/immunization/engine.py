@@ -218,6 +218,19 @@ def vaccine_program(country: str, cvx: str, age_years: int | None) -> str:
     return "routine"
 
 
+def records_vaccines_with_yj(country: str) -> bool:
+    """Whether ``country`` records its vaccines with YJ drug codes instead of CVX
+    (Issue #4978): its schedule has a ``vaccine_yj`` table (JP; the US has none)."""
+    return "vaccine_yj" in optional_country_yaml(country, "immunization_schedule.yaml")
+
+
+def vaccine_yj(country: str, cvx: str) -> str:
+    """The YJ drug code ``country`` records ``cvx`` with (Issue #4978), from the
+    ``vaccine_yj`` table of its schedule; ``""`` for a vaccine without one."""
+    table = optional_country_yaml(country, "immunization_schedule.yaml").get("vaccine_yj") or {}
+    return str(table.get(str(cvx), "") or "")
+
+
 @lru_cache(maxsize=2)
 def _administration_sites(country: str) -> dict[str, list[dict]]:
     """Route key -> age-banded SNOMED sites of ``country``'s schedule (Issue #3005)."""
