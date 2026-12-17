@@ -53,7 +53,7 @@ The table lists the files of `clinosim/codes/data/` whose entries carry codes of
 | `bcp-47-language.yaml` | IETF BCP 47 | not recorded | language tags with an English display |
 | `cdc-hsloc.yaml` | CDC NHSN Healthcare Service Location (HSLOC) code system | not recorded | one code with its display (read with `$lookup` on tx.fhir.org, 2026-12-12) |
 | `ihe-formatcode.yaml` | IHE format code CodeSystem | not recorded | one code with its display (read with `$lookup` on tx.fhir.org, 2026-12-12) |
-| `jis-x-0401-prefectures.yaml` | JIS X 0401:2010 都道府県コード | `2010` | prefecture name to 2-digit code |
+| `jis-x-0401-prefectures.yaml` | prefecture numbers of the 全国地方公共団体コード (総務省), as JIS X 0401 numbers them | `2010` | prefecture name to 2-digit code |
 | `ucum-aliases.yaml` | UCUM | `2.1` | clinosim unit token to UCUM code |
 | `hot7.yaml` | MEDIS HOT7 | `2024` | system URI only, no codes (Issue #2347) |
 
@@ -111,7 +111,7 @@ Each row gives the page that was opened on 2026-11-28 and what it shows. Quotes 
 | HL7 Terminology (THO) 7.5.0 | HL7 International | https://terminology.hl7.org/7.5.0/en/license.html ; https://hl7.org/fhir/R4/license.html (read 2026-12-16); the `package.json` of `hl7.terminology.r4` ("license" : "CC0-1.0") | "Copyright © 1989+ HL7. This content is made widely and freely available for unrestricted use, and at no cost, in accordance with the Creative Commons Zero ( CC0 ) designation." "You can redistribute the HL7 Terminology." The page covers only what HL7 developed: "Acceptance of these License Terms does not grant any rights with respect to Third Party IP". The package also holds resources of other owners (NUCC, ADA, DICOM and ISO excerpts), so it is not bundled; 42 CodeSystems whose own copyright element names HL7 and THO are bundled unmodified, each as its own file from the THO website (SHA-256 in `clinosim/codes/sources.yaml`, retrieved 2026-12-16). [`NOTICE`](NOTICE) carries the notice. |
 | UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license (read 2026-12-15) | "UCUM Copyright Notice and License" "Version 1.2, December 2026"; copies of the Work in its entirety carry the notice and the text of or the URL to the licence. [`NOTICE`](NOTICE) carries the notice and the URL. |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | The page says the standard's "copyright owned by the National Electrical Manufacturers Association"; no license is named. **License not confirmed.** |
-| JIS X 0401 | JISC | not read (the JISC pages returned 404 and 502) | **Licence not confirmed.** |
+| Prefecture codes (全国地方公共団体コード) | 総務省 | https://www.soumu.go.jp/denshijiti/code.html and https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html, read 2026-12-16 | The site's content is under 公共データ利用規約（第1.0版）; the code page itself states no terms. **Licence of the code file not confirmed.** [`NOTICE`](NOTICE) carries the 出典 and 加工 statement. |
 
 tx.fhir.org, RxNav and the `fhir.tx.support.r4` package were used as distribution channels; their own terms were not read.
 

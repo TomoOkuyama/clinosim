@@ -267,8 +267,8 @@ drugs:
       - {drug_id: cefazolin, dose: "2g IV q8h"}
       # US label (silver sulfadiazine cream 1%, DailyMed set id
       # 067895f9-a797-4cbd-a3d2-d611d512fe5b, effective 2025-06-17), Dosage
-      # and Administration: "The cream should be applied once to twice daily
-      # to a thickness of approximately one sixteenth of an inch." (Issue #4335)
+      # and Administration: apply once or twice daily, about one sixteenth of an inch
+      # thick. (Issue #4335)
       - drug_id: silver_sulfadiazine
         dose: "topical BID"
         route: "topical"

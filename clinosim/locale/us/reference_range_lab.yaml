@@ -215,10 +215,8 @@ ranges:
 # DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95, openFDA effective
 # 2025-06-17), 2.2 Recommended Target INR Ranges and Durations for Individual
 # Indications, gives the same range for both indications the protocols treat:
-# "Venous Thromboembolism (including deep venous thrombosis [DVT] and PE) Adjust
-# the warfarin dose to maintain a target INR of 2.5 (INR range, 2 to 3) for all
-# treatment durations." and "In patients with non-valvular AF, anticoagulate
-# with warfarin to target INR of 2.5 (range, 2 to 3)."
+# Both rows: target INR 2.5 (range 2 to 3), for venous thromboembolism (all treatment
+# durations) and for non-valvular atrial fibrillation.
 therapeutic_ranges:
   PT_INR:
     - {drugs: [warfarin], low: 2.0, high: 3.0, unit: "{INR}", text: "Therapeutic range (warfarin)"}

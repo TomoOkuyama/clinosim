@@ -47,10 +47,10 @@ metadata:
 # The antidote class that reverses each held home anticoagulant, and the
 # countries whose label indicates it.
 #   - warfarin: KCENTRA (openFDA set id eee1afb8-324c-42e4-8bf0-f0c9da5e6d42,
-#     effective 2023-05-16), 1: "indicated for the urgent reversal of acquired
-#     coagulation factor deficiency induced by Vitamin K antagonist (VKA,
-#     e.g., warfarin) therapy in adult patients with: acute major bleeding";
-#     2.1: "Administer Vitamin K concurrently to patients receiving KCENTRA".
+#     effective 2023-05-16), 1: indicated for the urgent reversal of acquired
+#     coagulation factor deficiency from vitamin K antagonist (e.g., warfarin)
+#     therapy in adults with acute major bleeding; 2.1: give vitamin K at the same
+#     time.
 #     ケイセントラ静注用 (PMDA 100806_6343449D1024_1_06, 2025年5月改訂 第3版)
 #     4: "ビタミンK拮抗薬投与中の患者における、急性重篤出血時 ... の出血傾向の抑制";
 #     7: "本剤の投与を受ける患者には、ビタミンK製剤の併用を考慮すること".
@@ -101,10 +101,9 @@ inr_weight_dosing:
     - {inr_above: 4.0, inclusive: true, units_per_kg: 35}
     - {inr_above: 6.0, inclusive: false, units_per_kg: 50}
 
-# Andexanet alfa: a bolus, then a two-hour infusion. ANDEXXA Table 1: "Low
-# Dose 400 mg at a target rate of 30 mg/min / 4 mg/min for 120 minutes (480
-# mg)"; "High Dose 800 mg at a target rate of 30 mg/min / 8 mg/min for 120
-# minutes (960 mg)". オンデキサ 6: "A法：400mgを30mg/分の速度で静脈内投与し、続いて
+# Andexanet alfa: a bolus, then a two-hour infusion. ANDEXXA Table 1: low dose 400 mg
+# at 30 mg/min then 4 mg/min for 120 minutes (480 mg); high dose 800 mg at 30 mg/min
+# then 8 mg/min for 120 minutes (960 mg). オンデキサ 6: "A法：400mgを30mg/分の速度で静脈内投与し、続いて
 # 480mgを4mg/分の速度で2時間静脈内投与する。B法：800mgを30mg/分の速度で静脈内投与し、
 # 続いて960mgを8mg/分の速度で2時間静脈内投与する。"
 #

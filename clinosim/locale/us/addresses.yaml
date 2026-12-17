@@ -6,13 +6,14 @@
 #   people live in that city. ZIP codes are written as text with the leading zero.
 # Units: weight: relative share (only the ratios matter). apartment_probability: probability per
 #   address (0.0 to 1.0).
-# Source: US Census Bureau and USPS ZIP code database (as stated in the first line below); the
-#   weights are modelling choices of this simulator.
+# Source: the ZIP codes are a hand-picked list of ZIP codes of these Massachusetts cities. No Census Bureau or
+#   USPS file is named for them and they have not been checked against one (earlier text named "US Census
+#   Bureau, USPS ZIP code database" without a file). The weights are modelling choices of this simulator.
 # Terms: ZIP = US postal code. MA = Massachusetts. See docs/reference/glossary.md.
 #
 # Notes:
 #   US address data — Massachusetts area (northeastern US)
-#   Source: US Census Bureau, USPS ZIP code database
+#   Source: ZIP codes hand-picked per city, not checked against a named Census Bureau or USPS file (see Source above)
 
 state: "MA"
 country: "US"

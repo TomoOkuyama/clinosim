@@ -37,11 +37,10 @@ metadata:
 washout_days:
   # Warfarin: FDA label (warfarin sodium tablets, Teva; DailyMed
   # https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cbce382-9c88-4f58-ae0f-532a841e8f95,
-  # label version 2025-06-17), section 17 Patient Counseling Information: "Be
-  # aware that if therapy with warfarin sodium is discontinued, the
-  # anticoagulant effects of warfarin sodium may persist for about 2 to 5 days";
-  # section 12.2 Pharmacodynamics: "The duration of action of a single dose of
-  # racemic warfarin is 2 to 5 days." The upper bound is taken: no effect is
+  # label version 2025-06-17), section 17 Patient Counseling Information: the
+  # anticoagulant effect may persist for about 2 to 5 days after warfarin is stopped;
+  # section 12.2 Pharmacodynamics: the duration of action of a single dose of racemic
+  # warfarin is 2 to 5 days. The upper bound is taken: no effect is
   # left 5 days after the stop. The JP package insert (ワーファリン, PMDA
   # 300119_3332001D1023_2_01, 2026-04 revision 4) states no duration of effect
   # after discontinuation; its section 16.1 gives a plasma half-life of 55-133

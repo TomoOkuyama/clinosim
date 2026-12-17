@@ -84,24 +84,19 @@ regimens:
     cycle_orders:
       # The regimen of the US oxaliplatin label, Day 1 (Issue #4439; sequencing
       # Issue #4397). US label (Meitheal, openFDA set id
-      # 11377169-7986-45b1-8298-6f0533efa3c3, effective 2024-10-03), 2.1: "Day 1
-      # Administer oxaliplatin injection 85 mg/m 2 as an intravenous infusion over
-      # 120 minutes and leucovorin 200 mg/m 2 as an intravenous infusion over 120
-      # minutes at the same time in separate bags, followed by fluorouracil 400
-      # mg/m 2 as intravenous bolus over 2-4 minutes, followed by fluorouracil 600
-      # mg/m 2 as a 22-hour continuous infusion." Japan: the ELPLAT insert (PMDA
-      # 4291410A1029_2_02, revised 2025-09, 7.4) quotes the same schedule (the
-      # "FOLFOX4" of the US label) with ホリナート200mg/m2 and the 22-hour
-      # fluorouracil 600mg/m2, so both countries give it. Day 2 (Issue #4620), US
-      # label 2.1: "Day 2 Administer leucovorin 200 mg/m 2 as an intravenous
-      # infusion over 120 minutes, followed by fluorouracil 400 mg/m 2 as
-      # intravenous bolus over 2-4 minutes, followed by fluorouracil 600 mg/m 2 as
-      # a 22-hour continuous infusion." Japan: the ELPLAT insert (PMDA
-      # 400186_4291410A1029_2_03, 2026-12 revision, the 第1日目 / 第2日目 table of the
-      # FOLFOX4 dosage): 「第2日目 ホリナート200mg/m2を120分かけて点滴静注し、その後
-      # フルオロウラシル400mg/m2を2～4分間で急速静脈内投与、引き続き...フルオロウラシル
-      # 600mg/m2を22時間かけて持続静注する」. The entries with ``day: 2`` are the
-      # Day-2 visit's, the day after Day 1. The leucovorin 400 mg/m2 and 46-hour fluorouracil of the "mFOLFOX6" regimen
+      # 11377169-7986-45b1-8298-6f0533efa3c3, effective 2024-10-03), 2.1: Day 1 gives
+      # oxaliplatin 85 mg/m2 and leucovorin 200 mg/m2 over 120 minutes in separate bags
+      # at the same time, then fluorouracil 400 mg/m2 as a 2-4 minute bolus, then
+      # fluorouracil 600 mg/m2 as a 22-hour infusion. Japan: the ELPLAT insert (PMDA
+      # 4291410A1029_2_02, revised 2025-09, 7.4) gives the same schedule (the "FOLFOX4"
+      # of the US label) with ホリナート200mg/m2 and the 22-hour fluorouracil 600mg/m2,
+      # so both countries give it. Day 2 (Issue #4620), US label 2.1: leucovorin
+      # 200 mg/m2 over 120 minutes, then the same fluorouracil bolus and 22-hour
+      # infusion. Japan: the ELPLAT insert (PMDA 400186_4291410A1029_2_03, 2026-12
+      # revision, the 第1日目 / 第2日目 table of the FOLFOX4 dosage) gives the same
+      # Day 2 (leucovorin 200mg/m2 over 120 minutes, fluorouracil 400mg/m2 bolus and
+      # 600mg/m2 over 22 hours). The entries with ``day: 2`` are the Day-2 visit's, the
+      # day after Day 1. The leucovorin 400 mg/m2 and 46-hour fluorouracil of the "mFOLFOX6" regimen
       # are in no label read here and are not used.
       - {drug_id: oxaliplatin,  dose: "85mg/m2",                        route: "IV"}
       - {drug_id: leucovorin,   dose: "200mg/m2",                       route: "IV", starts: with_previous}
@@ -126,9 +121,8 @@ regimens:
     contains_drug_classes: [chemo.platinum, chemo.antifolate]
     cycle_orders:
       # Pemetrexed first, carboplatin after it (Issue #4437). ALIMTA label (openFDA
-      # set id f5a860f3-37ec-429c-ae04-9c88d7c55c08, effective 2023-05-19), 2.1:
-      # "500 mg/m 2 as an intravenous infusion over 10 minutes, administered after
-      # pembrolizumab and prior to platinum chemotherapy". Japan: ALIMTA insert
+      # set id f5a860f3-37ec-429c-ae04-9c88d7c55c08, effective 2023-05-19), 2.1: 500 mg/m2
+      # over 10 minutes, given before the platinum drug. Japan: ALIMTA insert
       # (PMDA 530471_4229401D1020_1_17) 6: 「ペメトレキセドとして、1日1回500mg/m2
       # （体表面積）を10分間かけて点滴静注し」.
       - {drug_id: pemetrexed,  dose: "500mg/m2", route: "IV"}
@@ -142,8 +136,8 @@ regimens:
     cycle_orders:
       # The 6 mg/kg every three weeks is the maintenance dose, 30 minutes. Herceptin
       # label (openFDA set id 492dbdb2-077e-4064-bff3-372d6af0a7a2, effective
-      # 2026-05-29), 2: "Initial dose of 8 mg/kg over 90 minutes IV infusion, then
-      # 6 mg/kg over 30-90 minutes IV infusion every three weeks". Japan: ハーセプチン
+      # 2026-05-29), 2: 8 mg/kg first dose over 90 minutes, then 6 mg/kg over 30-90
+      # minutes every three weeks. Japan: ハーセプチン
       # insert (PMDA 450045_4291406D5024_1_14, revised 2026-11) 6 B法: 「初回投与時には
       # 8mg/kg（体重）を、2回目以降は6mg/kgを90分以上かけて3週間間隔で点滴静注する。
       # なお、初回投与の忍容性が良好であれば、2回目以降の投与時間は30分間まで短縮できる」.
@@ -168,12 +162,10 @@ regimens:
     # ``day: 8`` and ``day: 15`` are those visits' (7 and 14 days after Day 1).
     # ``pretreatment_labs_days`` lists the cycle days that start with the
     # pre-treatment blood count (default: Day 1 only). ABRAXANE label 5.1:
-    # "Monitor for severe neutropenia and thrombocytopenia by performing
-    # complete blood cell counts frequently, including prior to dosing on ...
-    # Days 1, 8, and 15 (for NSCLC and for pancreatic cancer)"; gemcitabine label
-    # (Sagent, openFDA set id 44bcc16c-341d-49e8-a1c6-95d084667aca, effective
-    # 2026-08-20), 5.2: "Prior to each dose of Gemcitabine for Injection, obtain a
-    # complete blood count (CBC) with a differential and a platelet count".
+    # complete blood counts before dosing on Days 1, 8 and 15 (NSCLC
+    # and pancreatic cancer); gemcitabine label (Sagent, openFDA set id
+    # 44bcc16c-341d-49e8-a1c6-95d084667aca, effective 2026-08-20), 5.2: a complete
+    # blood count with a differential and a platelet count before each dose.
     # Japan: the アブラキサン insert 6 C法 gives the 第8及び15日目 doses by the
     # 「投与前血液検査」 of those days.
     administration: iv
@@ -197,23 +189,21 @@ regimens:
       # pointer which the drug catalogue does not model yet. The
       # dual-path resolver carries this entry transparently.
       # Gemcitabine follows nab-paclitaxel (Issue #4437). ABRAXANE label (openFDA set
-      # id 24d10449-2936-4cd3-b7db-a7683db721e4, effective 2022-10-31), 2.4:
-      # "125 mg/m 2 administered as an intravenous infusion over 30-40 minutes on
-      # Days 1, 8, and 15 of each 28-day cycle. Administer gemcitabine immediately
-      # after ABRAXANE". Japan: アブラキサン insert (PMDA 400107_4240409D1023_1_17) 6
+      # id 24d10449-2936-4cd3-b7db-a7683db721e4, effective 2022-10-31), 2.4: 125 mg/m2
+      # over 30-40 minutes on Days 1, 8 and 15 of each 28-day cycle, gemcitabine
+      # immediately after. Japan: アブラキサン insert (PMDA 400107_4240409D1023_1_17) 6
       # C法: 「ゲムシタビンとの併用において、...パクリタキセルとして、1日1回125mg/m2
       # （体表面積）を30分かけて点滴静注し」.
       #
-      # Days 1, 8 and 15 (Issue #4640). ABRAXANE label 2.4: "The recommended dose
-      # of ABRAXANE is 125 mg/m 2 administered as an intravenous infusion over 30-40
-      # minutes on Days 1, 8, and 15 of each 28-day cycle. Administer gemcitabine
-      # immediately after ABRAXANE on Days 1, 8, and 15 of each 28-day cycle".
+      # Days 1, 8 and 15 (Issue #4640). ABRAXANE label 2.4: 125 mg/m2 over 30-40
+      # minutes on Days 1, 8 and 15 of each 28-day cycle, with gemcitabine
+      # immediately after on each of those days.
       # Japan: the same insert, 6 C法: 「...1日1回125mg/m2（体表面積）を30分かけて
       # 点滴静注し、少なくとも6日間休薬する。週1回投与を3週間連続し、4週目は休薬する。
       # これを1コースとして、投与を繰り返す」 (weekly for three weeks, the fourth
       # week off: Days 1, 8 and 15 of 28). Gemcitabine label (Sagent, openFDA set
-      # id 44bcc16c-341d-49e8-a1c6-95d084667aca), 2.4 pancreatic cancer: "1000 mg/m 2
-      # ... After week 8: weekly dosing on Days 1, 8, and 15 of each 28-day cycle".
+      # id 44bcc16c-341d-49e8-a1c6-95d084667aca), 2.4 pancreatic cancer: 1000 mg/m2
+      # weekly on Days 1, 8 and 15 of each 28-day cycle after week 8.
       # The Japanese gemcitabine insert was not read here, so its dose is not changed.
       - {drug: "Nab-paclitaxel",  dose: "125mg/m2",   route: "IV"}
       - {drug_id: gemcitabine,    dose: "1000mg/m2",  route: "IV", starts: after_previous}
@@ -252,16 +242,14 @@ regimens:
         Plt: {lab: Plt, factor: 1000}
         WBC: {lab: WBC, factor: 1}
       # ABRAXANE label (openFDA set id 24d10449-2936-4cd3-b7db-a7683db721e4, effective
-      # 2022-10-31), 2.6, Table 3: "Full dose 125 1000; 1st dose reduction 100 800;
-      # 2nd dose reduction 75 600" (ABRAXANE mg/m2, gemcitabine mg/m2), and Table 4,
-      # which applies to both drugs: "Day 1 < 1500 OR < 100,000 Delay doses until
-      # recovery; Day 8 500 to < 1000 OR 50,000 to < 75,000 Reduce 1 dose level;
-      # < 500 OR < 50,000 Withhold doses; Day 15: If Day 8 doses were reduced or given
-      # without modification: 500 to < 1000 OR 50,000 to < 75,000 Reduce 1 dose level
-      # from Day 8; < 500 OR < 50,000 Withhold doses; Day 15: If Day 8 doses were
-      # withheld: >= 1000 OR >= 75,000 Reduce 1 dose level from Day 1; 500 to < 1000 OR
-      # 50,000 to < 75,000 Reduce 2 dose levels from Day 1; < 500 OR < 50,000 Withhold
-      # doses". The label is silent on a Day-15 count in the best band after a reduced
+      # 2022-10-31), 2.6, Table 3: full dose 125 mg/m2 ABRAXANE with 1000 mg/m2 gemcitabine;
+      # first reduction 100 and 800; second reduction 75 and 600. Table 4 applies to
+      # both drugs: Day 1 delays the doses below ANC 1500 or platelets 100,000 until
+      # recovery; Day 8 reduces one level at ANC 500 to <1000 or platelets 50,000 to
+      # <75,000 and withholds below ANC 500 or platelets 50,000; Day 15 follows the
+      # same bands, reduced from Day 8 when the Day-8 doses were reduced or given in
+      # full, and from Day 1 (one or two levels by the band) when the Day-8 doses were
+      # withheld. The label is silent on a Day-15 count in the best band after a reduced
       # Day 8: the Day-8 dose continues. The ">= 1000 OR >= 75,000" row is read as both
       # counts at or above those values, the best band.
       US:
@@ -340,12 +328,9 @@ regimens:
       # The dose is one vial of the product the country codes (Issue #4348);
       # ``locale_dose`` is the dose of a country whose product states it in mg.
       #   US: TICE BCG (RxNorm 221050). US label (DailyMed set id
-      #     c9b74876-e665-442b-87ad-b7333bc9a67a), Dosage and Administration: "The
-      #     dose for the intravesical treatment of carcinoma in situ and for the
-      #     prophylaxis of recurrent papillary tumors consists of 1 vial of TICE
-      #     BCG suspended in 50 mL preservative-free saline"; How Supplied: "Each
-      #     vial contains 1 to 8 x 10^8 CFU, which is equivalent to approximately
-      #     50 mg (wet weight)".
+      #     c9b74876-e665-442b-87ad-b7333bc9a67a), Dosage and Administration: the
+      #     dose is 1 vial of TICE BCG suspended in 50 mL preservative-free saline;
+      #     How Supplied: each vial is 1 to 8 x 10^8 CFU, about 50 mg (wet weight).
       #   JP: イムノブラダー膀注用80mg (YJ 6391700X4026). PMDA 添付文書 (2026年8月改訂
       #     第4版) 6. 用法及び用量: 「通常、本品1本（80mg）に添付の溶剤（日本薬局方生理
       #     食塩液）2mLを加え40mg/mLの懸濁液とする」「通常80mgのBCGを含有している希釈液を
