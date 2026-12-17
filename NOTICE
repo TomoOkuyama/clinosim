@@ -666,6 +666,8 @@ Acknowledgements:
   C-SSRS: Columbia-Suicide Severity Rating Scale, Columbia Lighthouse Project.
   Braden Scale: Copyright (c) 1988 Barbara Braden and Nancy Bergstrom (the notice that the LOINC entry above carries for these codes).
 Barthel Index: see the LOINC entry above (the copyright notice there is the owner's text). The output carries the total (LOINC 96761-2) and the ten item scores as LOINC item and answer codes; it does not reproduce the assessment form. MedChi's Barthel Index page (https://www.medchi.org/Resources/Barthel-Index, read 2026-12-18) directs inquiries to Mapi Research Trust; the owner has not yet been asked about this use.
+EPDS (Edinburgh Postnatal Depression Scale): the output uses the LOINC code 99046-5 with its LOINC name and a total score (0 to 30); no question text. The scale is described as copyright of the Royal College of Psychiatrists (https://camcops.readthedocs.io/en/latest/tasks/epds.html, a secondary source, read 2026-12-18); the owner's own terms were not found and the owner has not been asked.
+Morse Fall Scale: the output uses the name and risk-band labels and thresholds; no item wording. A Fall TIPS FAQ (https://falltips.org/faqs/, read 2026-12-18) says use is free of charge but needs the author's permission (Dr. Janice M. Morse, University of Utah); no page of the author or a publisher was read and the author has not been asked.
 
 
 United States Renal Data System (USRDS), NIDDK
