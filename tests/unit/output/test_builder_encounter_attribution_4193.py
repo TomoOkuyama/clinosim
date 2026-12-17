@@ -25,6 +25,7 @@ from typing import Any
 import pytest
 
 from clinosim import fired_counters
+from clinosim.locale.loinc_policy import load_loinc_policy
 from clinosim.modules.output.fhir_r4 import builder
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
@@ -101,9 +102,14 @@ def _codes(resource: dict) -> set[str]:
 
 
 def _doc_type(resource: dict) -> str | None:
+    """The LOINC document type of a Composition or DocumentReference. A Japanese record carries the Japanese
+    document code of the same kind of document instead (``code_mapping_loinc.yaml``, Issue #4981)."""
     codes = _codes(resource)
+    policy = load_loinc_policy("JP")
+    assert policy is not None
     for code in (*ED_DOC_TYPE_LOINC, _IMAGING_REPORT_LOINC):
-        if code in codes:
+        japanese = policy.document_codes.get(code)
+        if code in codes or (japanese is not None and japanese.code in codes):
             return code
     return None
 
