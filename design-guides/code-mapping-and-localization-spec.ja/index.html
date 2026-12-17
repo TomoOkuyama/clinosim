@@ -2983,6 +2983,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#日本向け出力の-loinc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        日本向け出力の LOINC
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3647,6 +3658,14 @@
 <li>本文 (叙述、文書、CSV) は同じ語を <code>clinosim.locale.snomed_policy.snomed_text(code, lang)</code> で読む。語が無い言語は英語の SNOMED 表示名を読む。</li>
 <li>要素ごとの binding 強度は JP Core・JP-CLINS・eCheckupReport のパッケージで確認した。SNOMED 系 value set への required binding を持つ要素は無い。日本のコード体系がある所は SNOMED を置き換える (経路: JP 投与経路、診療科・職種、処置の区分と転帰、血液型: JP-CLINS の結果区分、検体: JLAC10 材料、検査の判定: v3 ObservationInterpretation)。パスと判断の全体は YAML の <code>jp</code> / <code>jp_at</code> / <code>elements</code> と、導入した pull request の表 (Issue #4946) にある。</li>
 <li>ガード: <code>tests/unit/locale/test_snomed_policy_4946.py</code> (規則ファイルの読込、日本のコードの実在、生成が出す SNOMED 識別子すべてに概念があること、US が不変であること、小規模な日本向けコホートに SNOMED coding が無いこと)。</li>
+</ul>
+<h4 id="日本向け出力の-loinc">日本向け出力の LOINC<a class="headerlink" href="#日本向け出力の-loinc" title="Permanent link">&para;</a></h4>
+<p>日本の診療では検査を JLAC10 で、文書を JP Core の文書コードセットで表す。そのため FHIR 出力は、日本のプロファイルが求めない箇所の LOINC を外す。<code>locale/&lt;country&gt;/code_mapping_loinc.yaml</code> (kind <code>country-mapping</code>、モデルは <code>locale/loinc_policy.py</code>) を持つ国は、仕上がったリソースを <code>post_process/loinc_policy.py</code> (<code>_finalize_resource</code> から呼ぶ) が書き換える。このファイルを持たない国 (US) は LOINC coding をすべて保つ。builder は国際的な coding を出し続け、国で分岐しない。</p>
+<ul>
+<li><code>rules</code>: リソース種別、リソースの category コード (任意)、ドット区切りの要素パス、動作。<code>drop_if_coded</code> は他の coding が残るときだけ LOINC を外す (他に coding が無い結果は LOINC を保つ)。<code>drop</code> は外す。<code>replace</code> は外して <code>to</code> のコード (<code>JP_DiagnosticReport_LabResult</code> の検体検査報告書スライス 11502-2) を足す。<code>map</code> は同種の文書の <code>JP_DocumentCodes_CS</code> のコードを <code>document_codes</code> 表から引いて置き換え、表に無ければ外す。最初に合う規則を使う。panel・検査・文書の名前は <code>CodeableConcept.text</code> (または section の title) に残る。</li>
+<li>日本のプロファイルが固定または必須とする LOINC はどの規則にも名前が出ないので残る。報告書の category LP29693-6 と LP29684-5 (<code>JP_DiagnosticReportCategory_VS</code>)、質問票スコアの instrument コード、日本のコードセットをまだ使っていない要素 (導入した pull request に一覧、Issue #4981)。</li>
+<li>単独の検査は、5 桁の分析物部分でなく、結果の coding (JP-CLINS スライスの 17 桁 JLAC10、ローカルコード) でオーダし報告する。</li>
+<li>ガード: <code>tests/unit/locale/test_loinc_policy_4981.py</code>。</li>
 </ul>
 <h3 id="35-カタログ">3.5 カタログ<a class="headerlink" href="#35-カタログ" title="Permanent link">&para;</a></h3>
 <table>

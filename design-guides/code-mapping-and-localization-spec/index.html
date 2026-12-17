@@ -2983,6 +2983,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#loinc-in-japanese-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LOINC in Japanese output
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3648,6 +3659,14 @@
 <li>Running text (narrative, documents, CSV) reads the same wording through <code>clinosim.locale.snomed_policy.snomed_text(code, lang)</code>; a language with no wording reads the English SNOMED display.</li>
 <li>Binding strength per element was read in the JP Core, JP-CLINS and eCheckupReport packages; no element has a required binding to a SNOMED-based value set. Where a Japanese code system is defined, it replaces SNOMED (route: JP medication route; department and practitioner role; procedure category and outcome; blood group: JP-CLINS result classes; specimen: JLAC10 material; diagnostic interpretation: v3 ObservationInterpretation). The full list of paths and decisions is the <code>jp</code> / <code>jp_at</code> / <code>elements</code> content of the YAML and the table of the pull request that introduced it (Issue #4946).</li>
 <li>Guard: <code>tests/unit/locale/test_snomed_policy_4946.py</code> (the rule file loads, every Japanese code exists, every SNOMED id the generator emits has a concept, US is untouched, and a small Japanese cohort has no SNOMED coding).</li>
+</ul>
+<h4 id="loinc-in-japanese-output">LOINC in Japanese output<a class="headerlink" href="#loinc-in-japanese-output" title="Permanent link">&para;</a></h4>
+<p>Japanese practice codes laboratory tests with JLAC10 and names documents with the JP Core document code set, so the FHIR export drops LOINC where no Japanese profile asks for it. A country that has <code>locale/&lt;country&gt;/code_mapping_loinc.yaml</code> (kind <code>country-mapping</code>, model <code>locale/loinc_policy.py</code>) has its finished resources rewritten by <code>post_process/loinc_policy.py</code> (called from <code>_finalize_resource</code>); a country with no such file keeps every LOINC coding (US). Builders keep emitting the international coding and never branch on the country.</p>
+<ul>
+<li><code>rules</code>: resource type, optional category code of the resource, dotted element path and an action. <code>drop_if_coded</code> removes LOINC when another coding stays (a result with no other coding keeps it); <code>drop</code> removes it; <code>replace</code> removes it and adds the code <code>to</code> (the laboratory report slice code 11502-2 of <code>JP_DiagnosticReport_LabResult</code>); <code>map</code> replaces it by the <code>document_codes</code> entry of the same kind of document in <code>JP_DocumentCodes_CS</code>, and drops it when the table has none. The first rule that fits wins. The name of the panel, test or document stays in <code>CodeableConcept.text</code> (or the section title).</li>
+<li>LOINC that a Japanese profile fixes or requires is not named by any rule and stays: the report categories LP29693-6 and LP29684-5 (<code>JP_DiagnosticReportCategory_VS</code>), the instrument codes of questionnaire scores, and the elements whose Japanese code set is not yet used (listed in the pull request that introduced it, Issue #4981).</li>
+<li>A single laboratory test is ordered and reported by the codings of its result (17-digit JLAC10 of the JP-CLINS slice, local code), not by the 5-digit analyte part.</li>
+<li>Guard: <code>tests/unit/locale/test_loinc_policy_4981.py</code>.</li>
 </ul>
 <h3 id="35-catalogs">3.5 Catalogs<a class="headerlink" href="#35-catalogs" title="Permanent link">&para;</a></h3>
 <table>
