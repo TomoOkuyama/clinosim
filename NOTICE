@@ -384,10 +384,15 @@ clinosim writes UCUM unit codes as codes in Quantity.code; it does not reproduce
 DICOM
 -----
 Owner: National Electrical Manufacturers Association (NEMA)
-Bundled: modality codes with English names (clinosim/codes/data/dicom-modality.yaml).
-Page read: "Current Edition" https://www.dicomstandard.org/current
+Bundled: eight modality codes with their English names (clinosim/codes/data/dicom-modality.yaml): CR, CT, MR, US, XA, RF
+  and MG are in DICOM PS3.16 CID 29 (Acquisition Modality), the value set that FHIR R4 binds to ImagingStudy.modality;
+  ECG is a DICOM modality value outside CID 29. The Japanese names are clinosim's own.
+DICOM® is the registered trademark of the National Electrical Manufacturers Association.
+Pages read: "Current Edition" https://www.dicomstandard.org/current
   "Publications and DICOMWeb™ Publications are published by and copyright owned by the National Electrical Manufacturers Association."
-  No licence is named. Not confirmed.
+  https://www.dicomstandard.org/dicom-terms-conditions (read 2026-12-18): copying is allowed for informational or personal
+  use with attribution; other republication needs NEMA's permission. The page does not address code values used in
+  software. Not confirmed for this use.
 
 
 CDC race and ethnicity codes, CDC NHSN HSLOC
@@ -660,7 +665,7 @@ Acknowledgements:
   PHQ-9 and GAD-7: developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc.
   C-SSRS: Columbia-Suicide Severity Rating Scale, Columbia Lighthouse Project.
   Braden Scale: Copyright (c) 1988 Barbara Braden and Nancy Bergstrom (the notice that the LOINC entry above carries for these codes).
-Barthel Index: see the LOINC entry above (the copyright notice there is the owner's text; the owner has not been asked about this use).
+Barthel Index: see the LOINC entry above (the copyright notice there is the owner's text). The output carries the total (LOINC 96761-2) and the ten item scores as LOINC item and answer codes; it does not reproduce the assessment form. MedChi's Barthel Index page (https://www.medchi.org/Resources/Barthel-Index, read 2026-12-18) directs inquiries to Mapi Research Trust; the owner has not yet been asked about this use.
 
 
 United States Renal Data System (USRDS), NIDDK

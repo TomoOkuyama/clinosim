@@ -627,7 +627,7 @@ entries:
         PHQ-9 and GAD-7: developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc.
         C-SSRS: Columbia-Suicide Severity Rating Scale, Columbia Lighthouse Project.
         Braden Scale: Copyright (c) 1988 Barbara Braden and Nancy Bergstrom (the notice that the LOINC entry above carries for these codes).
-      Barthel Index: see the LOINC entry above (the copyright notice there is the owner's text; the owner has not been asked about this use).
+      Barthel Index: see the LOINC entry above (the copyright notice there is the owner's text). The output carries the total (LOINC 96761-2) and the ten item scores as LOINC item and answer codes; it does not reproduce the assessment form. MedChi's Barthel Index page (https://www.medchi.org/Resources/Barthel-Index, read 2026-12-18) directs inquiries to Mapi Research Trust; the owner has not yet been asked about this use.
 
   - id: usrds-niddk
     heading: United States Renal Data System (USRDS), NIDDK
