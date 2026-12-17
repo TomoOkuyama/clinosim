@@ -79,6 +79,9 @@ systems:
   jp-medication-category-merit9:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationcategorymerit9-cs.json}
+  jp-procedure-medical:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedurecodesmedical-cs.json}
   jp-specimen-material-jlac10:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationsamplematerialcodejlac10-cs.json}

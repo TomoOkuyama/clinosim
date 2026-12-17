@@ -21,6 +21,7 @@ from clinosim.countries import lang_for
 from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_diagnosis_code, narrative_label
+from clinosim.locale.procedure_receipt import jp_receipt_code
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
@@ -261,9 +262,23 @@ def _build_procedure(
     # the text and the SNOMED coding still describe it.
     # Issue #4835: a system whose display text is licensed (CPT) carries the
     # code alone; the name is ``code.text``.
-    _primary_coding: dict[str, Any] = {"system": _primary_system, "code": primary_code}
+    # Issue #4982: a JP procedure recorded with its fee-schedule section number carries the 9-digit receipt code of
+    # the medical practice master (JP Core slice JP_ProcedureCodesMedical_CS) where the country's table has one; the
+    # coding's display is the master's own Japanese name, ``code.text`` keeps the name of the recorded procedure.
+    _primary_code = primary_code
+    _coding_display = primary_display
+    _receipt = (
+        jp_receipt_code(country, primary_code, proc_type, proc.get("duration_minutes"))
+        if primary_code and not own_is_cpt and not _primary_system_key_override
+        else ""
+    )
+    if _receipt:
+        _primary_code = _receipt
+        _primary_system = get_system_uri("jp-procedure-medical")
+        _coding_display = registry_display("jp-procedure-medical", _receipt, primary_lang) or primary_display
+    _primary_coding: dict[str, Any] = {"system": _primary_system, "code": _primary_code}
     if not withholds_coding_display(_primary_system):
-        _primary_coding["display"] = primary_display
+        _primary_coding["display"] = _coding_display
     coding_entries: list[dict[str, Any]] = [_primary_coding] if primary_code and not _drop_primary else []
     if coding_entries and _primary_system_key_override:
         # Issue #3081: a code pinned to its own system (the SNOMED CT newborn

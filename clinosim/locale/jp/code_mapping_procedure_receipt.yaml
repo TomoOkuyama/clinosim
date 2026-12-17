@@ -1,0 +1,66 @@
+# What it is: A table that gives, for a Japanese procedure recorded with its fee-schedule section number (区分番号, for
+#   example J038), the 9-digit receipt code (レセプト電算処理システム用コード, 診療行為コード) of the medical practice master
+#   (医科診療行為マスター) that a Japanese claim and the JP Core Procedure profile carry.
+# Affects: The code of generated Japanese Procedure resources: where the table has a row, Procedure.code carries the
+#   9-digit code under the JP Core code system JP_ProcedureCodesMedical_CS, with the master's Japanese name as its display;
+#   a section with no row keeps the section number, as before. US output is not changed.
+# Read by: clinosim/locale/procedure_receipt.py (jp_receipt_code), called by
+#   clinosim/modules/output/fhir_r4/procedures/procedures.py.
+# How to edit: Text edit only; keep the quoting of the codes. Each key is a section number as recorded in
+#   clinosim/codes/data/k-codes.yaml; its value is a list of rows, tried in order, the first that fits wins. A row has
+#   `code` (the 9-digit code, in quotes) and optionally `type` (the procedure type as recorded, compared without regard
+#   to case), `min_minutes` and `max_minutes` (the recorded length of the procedure, both ends included). Every code must
+#   be a code of the master as listed in the jpfhir-terminology package (fetch it with `clinosim terminology fetch
+#   --country jp`; the name shown in the output is read from that package, never written here). A section whose recorded
+#   procedure matches several master rows that differ in something clinosim does not record (the size of a wound, the
+#   class of the hospital) gets no row unless one row is the plain reading; the choice is then explained next to it.
+#   A section the package does not list has no row: take the code from the master itself, never invent one.
+# Units: minutes for min_minutes and max_minutes; the codes have no unit.
+# Source: 社会保険診療報酬支払基金 診療行為マスター (レセプト電算処理システム用), as listed in the JP_ProcedureCodesMedical_CS
+#   CodeSystem of jpfhir-terminology 2.2606.0 (a fragment of the master that carries the first 2000 rows); the section
+#   numbers are those of the fee schedule (診療報酬点数表) in clinosim/codes/data/k-codes.yaml.
+# Terms: Receipt code = the 9-digit code of one billing line of the master (診療行為コード); the first digit of the
+#   section it belongs to is 1 and the next digit gives the part of the fee schedule (13 injection, 14 procedure, 15
+#   surgery). Section number = the fee schedule's number for a group of billing lines (J038 = artificial kidney). More:
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: country-mapping
+  name: code_mapping_procedure_receipt
+  source: "社会保険診療報酬支払基金 医科診療行為マスター; jpfhir-terminology 2.2606.0 JP_ProcedureCodesMedical_CS"
+
+sections:
+  # --- 注射 (injection) ---
+  G000: [{code: "130000510"}]   # 皮内、皮下及び筋肉内注射（１回につき）
+  G005-2: [{code: "130004670"}]   # 中心静脈注射用カテーテル挿入
+
+  # --- 処置 (procedure) ---
+  J008: [{code: "140003210"}]   # 胸腔穿刺（洗浄、注入及び排液を含む）
+  J010: [{code: "140003610"}]   # 腹腔穿刺（人工気腹、洗浄、注入及び排液を含む）
+  J019: [{code: "140004110"}]   # 持続的胸腔ドレナージ（開始日）: the insertion of a chest tube starts the drainage
+  J024: [{code: "140005610"}]   # 酸素吸入（１日につき）
+  J034: [{code: "140007010"}]   # イレウス用ロングチューブ挿入法
+  J034-2: [{code: "140054710"}]   # 経鼻栄養・薬剤投与用チューブ挿入術
+  J038:
+    # An intermittent session of an acute kidney injury stay is not maintenance dialysis: the master's "その他の場合".
+    - {type: dialysis_acute, code: "140007710"}
+    # Maintenance hemodialysis, by the length of the session. The master also splits maintenance dialysis by the class of
+    # the facility (場合１, ２, ３, set by the number of dialysis monitors of the facility); clinosim records no such
+    # class, so 場合１ is used for all three lengths.
+    - {type: Hemodialysis, max_minutes: 239, code: "140057810"}   # 場合１ ４時間未満
+    - {type: Hemodialysis, min_minutes: 240, max_minutes: 299, code: "140057910"}   # 場合１ ４時間以上５時間未満
+    - {type: Hemodialysis, min_minutes: 300, code: "140058010"}   # 場合１ ５時間以上
+  J044: [{code: "140009010"}]   # 救命のための気管内挿管
+  J046: [{code: "140010210"}]   # 非開胸的心マッサージ
+  # Cardioversion and defibrillation by clinicians: the master's "その他の場合", not the automated external defibrillator
+  # line for non-medical staff.
+  J047: [{code: "140010310"}]   # カウンターショック（１日につき）（その他の場合）
+  J063: [{code: "140013810"}]   # 留置カテーテル設置
+  # J122 is a family of casts (包帯), plaster shells (シャーレ) and splints (シーネ) by limb part; only a splint of the
+  # forearm and hand is recorded, as 半肢.
+  J122:
+    - {type: short_arm_splint, code: "140041850"}   # 四肢ギプスシーネ（半肢）（片側）
+
+  # --- 手術 (surgery) ---
+  K0004: [{code: "150001010"}]   # 創傷処理（筋肉、臓器に達しないもの（長径５センチメートル未満））
+  K0444: [{code: "150016810"}]   # 骨折非観血的整復術（前腕）

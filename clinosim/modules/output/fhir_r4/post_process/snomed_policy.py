@@ -78,8 +78,11 @@ def _rewrite_concept(node: dict[str, Any], element: str, policy: SnomedPolicy, l
         if jp:
             added.append(_replacement(jp, lang))
     present = {(c.get("system"), c.get("code")) for c in kept if isinstance(c, dict)}
+    # A coding of a system the builder already wrote wins over the replacement (a profile slice holds one coding of
+    # its system, e.g. the one receipt code of Procedure.code; Issue #4982).
+    systems = {c.get("system") for c in kept if isinstance(c, dict)}
     for new in added:
-        if (new.get("system"), new.get("code")) not in present:
+        if (new.get("system"), new.get("code")) not in present and new.get("system") not in systems:
             kept.append(new)
             present.add((new.get("system"), new.get("code")))
     if kept:
