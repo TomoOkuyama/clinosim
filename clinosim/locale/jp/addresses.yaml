@@ -8,15 +8,17 @@
 #   NNN-NNNN form.
 # Units: weight: relative share (only the ratios matter). apartment_probability: probability per
 #   address (0.0 to 1.0). ZIP codes are text, not numbers.
-# Source: Japan Ministry of Internal Affairs and Communications address master and Japan Post postal
-#   code data (as stated in the first line below); the weights are modelling choices of this
-#   simulator.
+# Source: Japan Post postal code data (郵便番号データ). Each postal code was checked on 2026-12-17 against
+#   KEN_ALL.CSV (ken_all.zip from https://www.post.japanpost.jp/service/search/zipcode/download/, file dated
+#   2026-11-25, zip SHA-256 01246a6c5f76dbb8b259f5df4c32c5f9392b6bf1257b8b3e68cc2be60b2fdc61): all 200 codes are
+#   area codes of the listed prefecture and city or ward. (An earlier header also named the 総務省 address
+#   master; it was not used for this check.) The weights are modelling choices of this simulator.
 # Terms: ZIP = postal code. Prefecture (都道府県) = the first-level region of Japan. Ward (区) = a
 #   district of a large city. See docs/reference/glossary.md.
 #
 # Notes:
 #   Japan address data — Tokyo metropolitan area (bedroom communities)
-#   Source: 総務省住所マスター、日本郵便郵便番号データ
+#   Source: 日本郵便 郵便番号データ (KEN_ALL.CSV と照合済み、上の Source を参照)
 
 state: "東京都"  # default prefecture
 country: "JP"

@@ -533,12 +533,11 @@ entries:
     countries: [jp]
     text: |
       Owner: 日本郵便株式会社
-      Bundled: city and ward names with their 郵便番号 (clinosim/locale/jp/addresses.yaml, header: 「総務省住所マスター、日本郵便郵便番号データ」).
+      Bundled: city and ward names with their 郵便番号 (clinosim/locale/jp/addresses.yaml); all 200 codes were checked on 2026-12-17 against KEN_ALL.CSV and are area codes of the listed city or ward.
       Page read on 2026-12-15: https://www.post.japanpost.jp/service/search/zipcode/download/readme.html
         「郵便番号データに限っては日本郵便株式会社は著作権を主張しません。自由に配布していただいて結構です。」
         The download index page has no terms; its footer reads "Copyright (c) JAPAN POST Co.,Ltd. All rights reserved."
-      The terms of the 総務省 住所マスター were not read.
-
+      
   - id: jlac10
     heading: JLAC10
     source_ids: [jlac10]
