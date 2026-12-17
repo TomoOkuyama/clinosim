@@ -219,11 +219,22 @@ Copyright notices of third parties, which the license requires in addition for t
 CPT
 ---
 Owner: American Medical Association
-Bundled: CPT codes with English and Japanese labels (clinosim/codes/data/cpt.yaml;
-  no edition verified, the file says 2024; whether the labels are AMA descriptor
-  text is not recorded).
+Bundled: 95 CPT code numbers (clinosim/codes/data/cpt.yaml). No AMA descriptor
+  text: the English and Japanese labels are clinosim's own plain-language names,
+  and a FHIR Coding of CPT carries the code with no display.
+CPT codes and descriptions only are copyright American Medical Association.
+  All rights reserved. Applicable FARS/DFARS apply.
+Edition check: on 2026-12-18 all 95 code numbers were found in the CMS 2027
+  National Physician Fee Schedule Relative Value File, January release (RVU27A,
+  https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files/rvu27a;
+  zip SHA-256 7e6f24001f3c96e71db07073796121f74be303a4b8abad227313d7f8a70c87bb),
+  which CMS publishes without a licence step and which carries the copyright
+  statement above. That file does not state terms for redistributing CPT codes.
 Page: https://www.ama-assn.org/practice-management/cpt/cpt-licensing returned
-  HTTP 403. Not confirmed.
+  HTTP 403. Whether CPT code numbers alone may be redistributed under the MIT
+  licence is not confirmed; the question has been prepared for the AMA.
+Users who store or redistribute generated data are responsible for any licence
+  they need for CPT content.
 
 
 CVX
