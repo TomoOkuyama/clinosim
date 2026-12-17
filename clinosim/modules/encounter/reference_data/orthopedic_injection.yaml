@@ -52,9 +52,8 @@ workup:
 
 # The drugs are ordered and given at the visit (``drug_id``, Issue #4679).
 # Dose: Kenalog-40 label (openFDA, read 2026-12-08), Intra-articular
-# administration: "Initial dose: 2.5 mg to 5 mg for smaller joints and from 5 mg
-# to 15 mg for larger joints"; "prior use of a local anesthetic may often be
-# desirable".
+# administration: an initial dose of 2.5 to 5 mg for smaller joints and 5 to 15 mg
+# for larger joints; a local anesthetic beforehand is often desirable.
 treatment:
   - name: "local anesthesia (lidocaine 1%)"
     drug_id: lidocaine

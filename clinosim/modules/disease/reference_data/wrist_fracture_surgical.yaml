@@ -169,10 +169,9 @@ order_protocols:
       # Issue #4621: the rescue opioid is its own line (one drug per line, Issue #4425),
       # a different drug per country, each with the dose of the label read. US:
       # oxycodone hydrochloride tablets (Camber, openFDA set id
-      # 01db4606-d49c-4b10-a78a-1cf41880a9fb, effective 2026-01-14), "Initiate treatment
-      # with oxycodone hydrochloride tablets in a dosing range of 5 to 15 mg every 4 to 6
-      # hours as needed for pain" (indication: "pain severe enough to require an opioid
-      # analgesic and for which alternative treatments are inadequate"); the lowest dose,
+      # 01db4606-d49c-4b10-a78a-1cf41880a9fb, effective 2026-01-14): 5 to 15 mg every 4 to 6
+      # hours as needed for pain severe enough to require an opioid analgesic when
+      # alternatives are inadequate; the lowest dose,
       # 5 mg, at the longest interval, 6 h. JP: morphine hydrochloride injection (第一三共
       # 添付文書 8114401A1120_2_01, PMDA, revised 2025-04), 効能又は効果 "激しい疼痛時における
       # 鎮痛・鎮静", 用法及び用量 "通常、成人には、モルヒネ塩酸塩水和物として、1回5～10mgを皮下に

@@ -555,16 +555,12 @@ oral_bands:
     # US: openFDA drug label SAVAYSA (set id
     #   e77d3400-56ad-11e3-949a-0800200c9a66, effective 2025-07-10,
     #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66),
-    #   2.1 (NVAF): "Reduce SAVAYSA dose to 30 mg once daily in patients with
-    #   CrCL 15 to 50 mL/min"; 2.2 (DVT / PE): "Reduce SAVAYSA dose to 30 mg once
-    #   daily in patients with CrCL 15 to 50 mL/min, patients who weigh less than
-    #   or equal to 60 kg, or patients who are taking certain concomitant P-gp
-    #   inhibitor medications"; 8.6: "There are limited clinical data with
-    #   SAVAYSA in patients with CrCL < 15 mL/min; SAVAYSA is therefore not
-    #   recommended in these patients" (withheld). Not applied: the NVAF limit
-    #   "Do not use SAVAYSA in patients with CrCL > 95 mL/min" (2.1, boxed
-    #   warning) is for one indication, and the rule does not read the item's
-    #   indication (no US protocol prescribes edoxaban).
+    #   2.1 (NVAF): reduce to 30 mg once daily at CrCL 15 to 50 mL/min; 2.2 (DVT / PE):
+    #   reduce to 30 mg once daily at CrCL 15 to 50 mL/min, weight 60 kg or less, or with
+    #   certain P-gp inhibitors; 8.6: limited clinical data below CrCL 15 mL/min, so it is
+    #   not recommended there (withheld). Not applied: the NVAF limit for CrCL above
+    #   95 mL/min (2.1, boxed warning) is for one indication, and the rule does not read
+    #   the item's indication (no US protocol prescribes edoxaban).
     US:
       withhold_max_crcl: 14
       bands:
@@ -588,13 +584,11 @@ oral_bands:
     #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06b63fc8-572e-4b3d-8150-73b7854a9238;
     #   the same text in Zydus 0c729939-d2d2-4e61-acbc-4f1646dc38c1, Glenmark
     #   43e9ef60-2d85-4394-906b-93042fea099a), 2.1 Dosage in Renal Impairment:
-    #   "For patients with moderate renal impairment (creatinine clearance of 30
-    #   mL/min to 50 mL/min), a starting dose of one 333 mg tablet taken three
-    #   times daily is recommended. Acamprosate calcium delayed-release tablets
-    #   are contraindicated in patients with severe renal impairment (creatinine
-    #   clearance of ≤ 30 mL/min)" (4.2 the same; withheld at 30 or below, the
-    #   contraindication taking the shared edge). The usual dose is "two 333 mg
-    #   tablets ... three times daily" (666 mg, chronic_medications.yaml F10).
+    #   2.1: for moderate renal impairment (creatinine clearance 30 to 50 mL/min) a
+    #   starting dose of one 333 mg tablet three times daily; contraindicated in severe
+    #   impairment (clearance 30 mL/min or less) (4.2 the same; withheld at 30 or below,
+    #   the contraindication taking the shared edge). The usual dose is two 333 mg
+    #   tablets three times daily (666 mg, chronic_medications.yaml F10).
     # Not listed: JP acamprosate (レグテクト錠333mg, 530263_1190022H1020_1_04,
     #   2020年8月改訂 第1版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/530263_1190022H1020_1_04):
     #   2.2 禁忌 "重度の腎機能障害のある患者" and 9.2.2 "中等度の腎機能障害のある患者
@@ -663,20 +657,14 @@ oral_bands:
     # US: openFDA drug label Lovenox (Cardinal Health 107, LLC, set id
     #   3d263380-4f44-4fd8-aa2a-e69702ab258f, effective 2026-04-27, read on
     #   2026-12-07, https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d263380-4f44-4fd8-aa2a-e69702ab258f),
-    #   2.3 "Dose Reduction for Patients with Severe Renal Impairment": "The
-    #   recommended prophylaxis and treatment dosage regimens for patients with
-    #   severe renal impairment (creatinine clearance <30 mL/min) are described
-    #   in Table 1". Table 1 (creatinine clearance <30 mL/minute): "Prophylaxis
-    #   in abdominal surgery 30 mg administered subcutaneously once daily",
-    #   "Prophylaxis in hip or knee replacement surgery 30 mg administered
-    #   subcutaneously once daily", "Prophylaxis in medical patients during
-    #   acute illness 30 mg administered subcutaneously once daily" (the dose
-    #   of 2.2 is 40 mg once a day for abdominal surgery and medical patients,
-    #   and 40 mg once a day "may be considered for hip replacement surgery for
-    #   up to 3 weeks"); 8.7: "a dosage adjustment is recommended for
-    #   therapeutic and prophylactic dosage ranges. No dosage adjustment is
-    #   recommended in patients with creatinine clearance 30 to <50 mL/min and
-    #   creatinine clearance 50 to 80 mL/min". So a prophylaxis item of 40 mg
+    #   2.3 (Dose Reduction for Patients with Severe Renal Impairment), Table 1
+    #   (creatinine clearance <30 mL/minute): 30 mg subcutaneously once daily for
+    #   prophylaxis in abdominal surgery, in hip or knee replacement surgery and in
+    #   medical patients during acute illness (the dose of 2.2 is 40 mg once a day for
+    #   abdominal surgery and medical patients, and 40 mg once a day may be considered
+    #   for hip replacement surgery for up to 3 weeks); 8.7: a dosage adjustment is
+    #   recommended below clearance 30 and none at 30 to <50 or 50 to 80 mL/min.
+    #   So a prophylaxis item of 40 mg
     #   once daily is given as 30 mg once daily below a clearance of 30
     #   (max_crcl 29, the rounded-clearance convention above), the dose of the
     #   in-stay prophylaxis (prophylaxis/reference_data/prophylaxis_rules.yaml);

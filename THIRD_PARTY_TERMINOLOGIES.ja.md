@@ -53,7 +53,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `bcp-47-language.yaml` | IETF BCP 47 | 記録なし | 言語タグと英語の display |
 | `cdc-hsloc.yaml` | CDC NHSN Healthcare Service Location (HSLOC) code system | 記録なし | 1 コードとその display (2026-12-12 に tx.fhir.org の `$lookup` で読んだ) |
 | `ihe-formatcode.yaml` | IHE format code CodeSystem | 記録なし | 1 コードとその display (2026-12-12 に tx.fhir.org の `$lookup` で読んだ) |
-| `jis-x-0401-prefectures.yaml` | JIS X 0401:2010 都道府県コード | `2010` | 都道府県名から 2 桁コード |
+| `jis-x-0401-prefectures.yaml` | 全国地方公共団体コード (総務省) の都道府県番号 (JIS X 0401 の番号付け) | `2010` | 都道府県名から 2 桁コード |
 | `ucum-aliases.yaml` | UCUM | `2.1` | clinosim の単位表記から UCUM コード |
 | `hot7.yaml` | MEDIS HOT7 | `2024` | システム URI のみ、コードなし (Issue #2347) |
 
@@ -111,7 +111,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | HL7 Terminology (THO) 7.5.0 | HL7 International | https://terminology.hl7.org/7.5.0/en/license.html 、https://hl7.org/fhir/R4/license.html (2026-12-16 に確認)、`hl7.terminology.r4` の `package.json` ("license" : "CC0-1.0") | "Copyright © 1989+ HL7. This content is made widely and freely available for unrestricted use, and at no cost, in accordance with the Creative Commons Zero ( CC0 ) designation." "You can redistribute the HL7 Terminology." このページが対象とするのは HL7 が作成した部分のみで、"Acceptance of these License Terms does not grant any rights with respect to Third Party IP" とある。パッケージには他の所有者のリソース (NUCC、ADA、DICOM、ISO の抜粋) も含まれるため同梱しない。自身の copyright 要素が HL7 と THO を示す 42 の CodeSystem を、THO の Web サイトの個別ファイルとして無改変で同梱する (SHA-256 は `clinosim/codes/sources.yaml`、2026-12-16 取得)。[`NOTICE`](NOTICE) に表示を載せている。 |
 | UCUM | Regenstrief Institute (UCUM Organization) | "UCUM / License" — https://ucum.org/license (2026-12-15 に確認) | "UCUM Copyright Notice and License" "Version 1.2, December 2026"。成果物の全体を複製・配布する場合は、通知とライセンス本文または URL を付ける。通知と URL は [`NOTICE`](NOTICE) にある。 |
 | DICOM | NEMA | "Current Edition" — https://www.dicomstandard.org/current | 規格は "copyright owned by the National Electrical Manufacturers Association" と記載。ライセンス名の記載はない。**ライセンス未確認。** |
-| JIS X 0401 | JISC | 読んでいない (JISC のページは 404 と 502) | **ライセンス未確認。** |
+| 都道府県コード (全国地方公共団体コード) | 総務省 | https://www.soumu.go.jp/denshijiti/code.html 、https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html (2026-12-16 に確認) | サイトの内容は公共データ利用規約（第1.0版）に基づく。コード一覧のページ自体には条件の記載がない。**コードファイルのライセンスは未確認。** 出典と加工の表示は [`NOTICE`](NOTICE) にある。 |
 
 tx.fhir.org、RxNav、`fhir.tx.support.r4` パッケージは入手経路として使ったが、それ自体の条件は読んでいない。
 

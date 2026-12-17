@@ -57,11 +57,10 @@ workup:
 # patient's weight where the label says so).
 # Heparin (circuit anticoagulation). US: the Pfizer Heparin Sodium Injection
 # label (DailyMed set id 56dc3074-f1c5-45a3-b923-f1d14858e06d, openFDA
-# effective 2025-10-03), section 2 "Extracorporeal dialysis": "25 units/kg to
-# 30 units/kg followed by infusion rate of 1,500 units/hour to 2,000
-# units/hour if manufacturers' recommendations are not available" (other
-# labels of the drug say only "Follow equipment manufacturer's operating
-# directions carefully"); the lower bound, the bolus, is given. JP: PMDA
+# effective 2025-10-03), section 2 (Extracorporeal dialysis): a bolus of 25 to 30
+# units/kg, then 1,500 to 2,000 units/hour when the equipment maker gives no
+# recommendation (other labels of the drug refer to the equipment maker's
+# directions); the lower bound, the bolus, is given. JP: PMDA
 # package insert of ヘパリンナトリウム注1万単位/10mL「ニプロ」(2024年7月改訂),
 # 用法及び用量 〈体外循環時（血液透析・人工心肺）における使用法〉: "全身ヘパリン化法の
 # 場合、通常、透析開始に先だって、1,000～3,000単位を投与し、透析開始後は、1時間当たり、
@@ -74,12 +73,11 @@ workup:
 # hemoglobin is below the label's limit (``given_when``: the state of the
 # visit carries hemoglobin, so the drug is not drawn by a probability). US:
 # the Epogen label (openFDA set id 1f2d0b28-9cc5-4523-80b8-637fdaf3f7a5,
-# effective 2026-06-23), 2.2 "For adult patients with CKD on dialysis: Initiate
-# Epogen treatment when the hemoglobin level is less than 10 g/dL. If the
-# hemoglobin level approaches or exceeds 11 g/dL, reduce or interrupt the dose
-# of Epogen. The recommended starting dose for adult patients is 50 to 100
-# Units/kg 3 times weekly intravenously or subcutaneously. The intravenous
-# route is recommended for patients on hemodialysis." (given below 11 g/dL, 50
+# effective 2026-06-23), 2.2 (adults with CKD on dialysis): start when the
+# hemoglobin is below 10 g/dL and reduce or interrupt the dose when it approaches or
+# exceeds 11 g/dL; the starting dose is 50 to 100 Units/kg three times weekly,
+# intravenously or subcutaneously, the intravenous route being recommended on
+# hemodialysis (given below 11 g/dL, 50
 # Units/kg). JP: PMDA package insert of エスポー注射液750 (epoetin alfa),
 # 用法及び用量 〈透析施行中の腎性貧血〉: "投与初期は、…通常、成人、1回3,000国際単位を週3回、
 # できるだけ緩徐に静脈内投与する。…貧血改善効果の目標値はヘモグロビン濃度で10g/dL

@@ -94,12 +94,12 @@ sampling:
         other_public:          0.05   # VA / TRICARE
 
 # Representative payor rosters per insurance category.
-# `number` is a synthetic identifier used as the coverage class group ID and
+# The names are generic (no insurer brand). `number` is a synthetic identifier used as the coverage class group ID and
 # as the payor Organization.identifier — NOT a real CMS or commercial ID.
 payers:
   private:
     - number: "US-BCBS"
-      name: "Blue Cross Blue Shield (individual market)"
+      name: "Private health plan (individual market)"
   private_employer:
     - number: "US-EMPLGRP"
       name: "Employer-Sponsored Group Health Plan"

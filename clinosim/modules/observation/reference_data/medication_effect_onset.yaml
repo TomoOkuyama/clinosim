@@ -42,12 +42,10 @@ metadata:
 onset_days:
   # Warfarin: FDA label (warfarin sodium tablets, Teva; DailyMed
   # https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cbce382-9c88-4f58-ae0f-532a841e8f95,
-  # openFDA effective 2025-06-17), section 12.2 Pharmacodynamics: "An
-  # anticoagulation effect generally occurs within 24 hours after warfarin
-  # administration. However, peak anticoagulant effect may be delayed 72 to 96
-  # hours." Section 2.8: "Since the full anticoagulant effect of warfarin sodium
-  # tablets is not achieved for several days, heparin is preferred for initial
-  # rapid anticoagulation." The upper bound, 96 hours, is taken (as the washout
+  # openFDA effective 2025-06-17), section 12.2 Pharmacodynamics: an anticoagulation
+  # effect generally occurs within 24 hours, and the peak effect may be delayed 72 to
+  # 96 hours. Section 2.8: the full effect takes several days, so heparin is preferred
+  # for initial rapid anticoagulation. The upper bound, 96 hours, is taken (as the washout
   # takes the upper bound of its 2 to 5 days): full effect 4 days after the
   # order day, a quarter of it on the next day (an effect within 24 hours). The
   # JP package insert (ワーファリン, PMDA 300119_3332001D1023_2_01, 2026-04

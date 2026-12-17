@@ -1244,16 +1244,21 @@ sources:
     attribution: JLAC10, 日本臨床検査医学会 (JSLM); read from the jpfhir-terminology package of （一社）日本医療情報学会
 
   - id: jis-x-0401
-    name: JIS X 0401 prefecture codes
-    owner: JISC
+    name: Prefecture codes (the two-digit prefecture number of the 全国地方公共団体コード, as JIS X 0401 numbers them)
+    owner: 総務省 (Ministry of Internal Affairs and Communications)
     countries: [jp]
     handling: bundled-registry
     edition: "2010"
     registry:
       - {file: jis-x-0401-prefectures.yaml}
     refresh_procedure: >-
-      Manual (no script): the 47 prefecture codes are fixed by the standard; edit jis-x-0401-prefectures.yaml only if JISC revises it.
-    license: {name: not confirmed, note: The owner's page was not read.}
+      Manual (no script): the 47 prefecture numbers are fixed; edit jis-x-0401-prefectures.yaml only if the 全国地方公共団体コード
+      of https://www.soumu.go.jp/denshijiti/code.html changes a prefecture.
+    license:
+      name: 公共データ利用規約（第1.0版）(PDL1.0), stated on the 総務省 website's copyright page; the code page itself carries only an all-rights-reserved footer
+      url: https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html
+      read_on: 2026-12-16
+      note: Whether the code list file is under PDL1.0 is not stated on the code page; not confirmed. 出典 and a 加工 statement are given in NOTICE.
 
   - id: mhlw-care-level
     name: 介護保険 要支援/要介護 区分

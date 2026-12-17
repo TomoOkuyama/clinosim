@@ -320,12 +320,9 @@ treatment_actions:
 #                              an antiplatelet, is spared): the `anticoagulant-plus-nsaid`
 #                              rule (drug_safety) names the NSAID as the drug that leaves.
 #                              Sources read 2026-11-28. US enoxaparin label (openFDA,
-#                              section 7): "Whenever possible, agents which may enhance
-#                              the risk of hemorrhage should be discontinued prior to
-#                              initiation of enoxaparin sodium therapy. These agents
-#                              include medications such as: anticoagulants, platelet
-#                              inhibitors including acetylsalicylic acid, salicylates,
-#                              NSAIDs (including ketorolac tromethamine), ...". US
+#                              section 7): when possible, drugs that raise bleeding risk
+#                              (other anticoagulants, platelet inhibitors, salicylates,
+#                              NSAIDs including ketorolac) are stopped before enoxaparin starts. US
 #                              heparin label (openFDA, 7.2): NSAIDs (including
 #                              ibuprofen and celecoxib) "may induce bleeding and
 #                              should be used with caution". JP edoxaban insert (the
@@ -527,15 +524,12 @@ dose_reductions:
   # e9481622-7cc6-418a-acb6-c5450daae9b0, version 39, effective 2026-08-17,
   # read through openFDA;
   # https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0),
-  # 2.1 "Reduction of Risk of Stroke and Systemic Embolism in Patients with
-  # Nonvalvular Atrial Fibrillation": "The recommended dose of ELIQUIS for most
-  # patients is 5 mg taken orally twice daily. The recommended dose of ELIQUIS
-  # is 2.5 mg twice daily in patients with at least two of the following
-  # characteristics: age greater than or equal to 80 years, body weight less
-  # than or equal to 60 kg, serum creatinine greater than or equal to 1.5
-  # mg/dL". The same section has no such reduction for the treatment of DVT and
-  # PE ("10 mg taken orally twice daily for the first 7 days of therapy. After
-  # 7 days, the recommended dose is 5 mg taken orally twice daily"), so the
+  # 2.1 (Reduction of Risk of Stroke and Systemic Embolism in Patients with
+  # Nonvalvular Atrial Fibrillation): 5 mg twice daily for most patients, 2.5 mg
+  # twice daily with at least two of age 80 years or more, body weight 60 kg or
+  # less, serum creatinine 1.5 mg/dL or more. The same section has no such
+  # reduction for the treatment of DVT and PE (10 mg twice daily for 7 days, then
+  # 5 mg twice daily), so the
   # rule is limited to the protocols that give apixaban for atrial
   # fibrillation (`protocols`): the atrial fibrillation protocol and the stroke
   # protocol's anticoagulant for an atrial fibrillation source. The criteria:

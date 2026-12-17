@@ -329,12 +329,11 @@ drugs:
         probability: 0.2
         # Issue #4269: the starting dose of the US label (warfarin sodium
         # tablets, Teva, DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95,
-        # openFDA effective 2025-06-17), 2.3 Initial and Maintenance Dosing:
-        # "If the patient's CYP2C9 and VKORC1 genotypes are not known, the
-        # initial dose of warfarin sodium tablets is usually 2 to 5 mg once
-        # daily." Resolved to its starting (lower) end, 2 mg, by the dose-range
-        # rule (Issue #3265). 2.2 (Atrial Fibrillation): "anticoagulate with
-        # warfarin to target INR of 2.5 (range, 2 to 3)" -> the instruction.
+        # openFDA effective 2025-06-17), 2.3 Initial and Maintenance Dosing: without
+        # known CYP2C9 and VKORC1 genotypes the initial dose is usually 2 to 5 mg once
+        # daily. Resolved to its starting (lower) end, 2 mg, by the dose-range
+        # rule (Issue #3265). 2.2 (Atrial Fibrillation): target INR 2.5 (range
+        # 2 to 3) -> the instruction.
         dose: "2-5mg PO daily"
         instruction:
           en: "Titrate to INR 2.0-3.0"

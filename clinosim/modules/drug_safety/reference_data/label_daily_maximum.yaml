@@ -14,8 +14,8 @@
 # Units: `max_mg_per_window`: milligrams; `window_hours`: hours; `max_delay_minutes`: minutes.
 # Source: acetaminophen: openFDA drug label for acetaminophen injection (set id
 #   0f67c1bd-915b-4681-88dd-22f5154a80b3, effective 2024-05-06, read 2026-12-13): adults and adolescents of
-#   50 kg and over, "1000 mg every 6 hours or 650 mg every 4 hours to a maximum of 4000 mg per day", the
-#   maximum counting "all routes of administration and all acetaminophen-containing products including
+#   50 kg and over, 1000 mg every 6 hours or 650 mg every 4 hours, to a maximum of 4000 mg per day,
+#   counted over all routes and all acetaminophen-containing products
 #   combination products". Japan: アセリオ静注液1000mg 添付文書 (text read on medley.life, 2026-12-13): 成人の疼痛
 #   「1日総量として4000mgを限度とする」. The same 4000 mg is used for both countries and for every age (a child's
 #   weight-based limit is lower, so it is never above it).

@@ -38,8 +38,6 @@ covered_elsewhere:
     source_ids: [medis-hot, medis-disease]
   - heading: 医科診療行為マスター
     source_ids: [ssk-medical-procedures]
-  - heading: JIS X 0401
-    source_ids: [jis-x-0401]
 
 entries:
   - id: snomed-ct
@@ -243,6 +241,10 @@ entries:
         "This product uses publicly available data from the U.S. National Library of Medicine (NLM),"
         (the attribution line of that page, which continues that NLM does not endorse the product)
         "With one exception, no license is needed to use these APIs." (the page does not name the exception)
+      Statement RxNav asks for (page read on 2026-12-15): "This product uses publicly available data from the U.S. National Library of
+        Medicine (NLM)" and that "NLM is not responsible for the product and does not endorse" it.
+      Source: National Library of Medicine (the acknowledgement that the NLM web policies, https://www.nlm.nih.gov/web_policies.html, read on
+        2026-12-17, ask for U.S. government works). The NLM name and logo are not used for clinosim.
       Currency statement: the RxNorm codes and names bundled with clinosim were checked against RxNav on
         the dates above (RxNav data of 2026-12-07); they do not necessarily reflect the most current data
         available from NLM.
@@ -452,7 +454,12 @@ entries:
           The DUA asks that publications acknowledge the "SEER Databases and specific version of the dataset(s)". Whether the
           values came from the research database (covered by the DUA) or from public SEER*Explorer or Cancer Stat Facts
           pages is not recorded.
+      Page read on 2026-12-16: https://seer.cancer.gov/statfacts/html/colorect.html
+        "All material in this report is in the public domain and may be reproduced or copied" (it asks for a citation).
       Credit: Source: National Cancer Institute (NCI), Surveillance, Epidemiology, and End Results (SEER) Program.
+      Citation form of the Cancer Stat Facts pages (that page's suggested form, "SEER Cancer Stat Facts: Colorectal Cancer. National
+        Cancer Institute"): SEER Cancer Stat Facts: <cancer site>. National Cancer Institute, Bethesda, MD, https://seer.cancer.gov/statfacts/.
+        The YAML files that name SEER keep their own citation of the table or report they took the number from.
 
   - id: openfda-dailymed
     heading: openFDA and DailyMed
@@ -498,7 +505,7 @@ entries:
       Owner: U.S. Census Bureau
       Bundled: 1,083 surnames with weights from the 2010 surnames file (clinosim/locale/us/names.yaml); demographic
         values (clinosim/locale/us/demographics.yaml, marital_status.yaml). The ZIP codes of clinosim/locale/us/addresses.yaml
-        name "US Census Bureau, USPS ZIP code database" without a file; USPS terms were not read.
+        are a hand-picked list per city and are not taken from a named Census Bureau or USPS file.
       Pages read on 2026-12-15:
         https://www.census.gov/about/policies/open-gov/open-data.html: no licence, copyright or redistribution statement; it asks for citation:
           "Proper citation ensures that Census Bureau statistical products ... can be discovered, reused"
@@ -595,3 +602,74 @@ entries:
         "All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero."
         Creative Commons Zero (CC0 1.0) requires no attribution; the source is stated here as a fact.
       Source: Wikidata, https://www.wikidata.org/ (CC0 1.0).
+
+  - id: clinical-instruments
+    heading: Clinical instruments (NEWS2, Glasgow Coma Scale, PHQ-9 and GAD-7, C-SSRS, Braden)
+    source_ids: []
+    countries: [us, jp]
+    text: |
+      Owners: Royal College of Physicians (NEWS2); Glasgow University and Sir Graham Teasdale (Glasgow Coma Scale); Pfizer Inc. and the developers (PHQ-9, GAD-7); Columbia Lighthouse Project (C-SSRS); Barbara Braden and Nancy Bergstrom (Braden Scale)
+      Bundled: the names of these instruments and the code of each score or item as LOINC lists it (clinosim/codes/data/loinc.yaml holds codes only), and
+        scoring bands that clinosim applies to synthetic values (NEWS2 total, Braden risk bands). No chart, questionnaire form or instrument wording is reproduced.
+      Pages read:
+        NEWS2, https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/ (read on 2026-12-16): it asks that NEWS2 not be
+          modified or amended and gives the acknowledgement
+          "Reproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2 ... London: RCP, 2017."
+        Glasgow Coma Scale, https://www.glasgowcomascale.org/permissions (read on 2026-12-16): "No license is required"; the copyright of Glasgow
+          University and Sir Graham Teasdale "should be acknowledged".
+        PHQ-9 and GAD-7, https://www.phqscreeners.com/select-screener (read on 2026-12-17): "no permission is required to reproduce, translate, display or distribute them".
+        C-SSRS, https://cssrs.columbia.edu/the-columbia-scale-c-ssrs/cssrs-for-communities-and-healthcare/ (read on 2026-12-16): "You do not need special
+          permission from us to take the Columbia Protocol tools and use them". No translation terms are stated there.
+      Acknowledgements:
+        NEWS2: Royal College of Physicians. National Early Warning Score (NEWS) 2. London: RCP, 2017. clinosim computes a total from the published
+          bands to label synthetic records; it does not reproduce or modify the chart.
+        Glasgow Coma Scale: copyright Glasgow University and Sir Graham Teasdale.
+        PHQ-9 and GAD-7: developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc.
+        C-SSRS: Columbia-Suicide Severity Rating Scale, Columbia Lighthouse Project.
+        Braden Scale: Copyright (c) 1988 Barbara Braden and Nancy Bergstrom (the notice that the LOINC entry above carries for these codes).
+      Barthel Index: see the LOINC entry above (the copyright notice there is the owner's text; the owner has not been asked about this use).
+
+  - id: usrds-niddk
+    heading: United States Renal Data System (USRDS), NIDDK
+    source_ids: []
+    countries: [us]
+    text: |
+      Owner: National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK), National Institutes of Health; the USRDS Coordinating Center
+      Bundled: numbers only, from the USRDS Annual Data Report, used as model parameters and cited in the header of each file
+        (clinosim/locale/us/maintenance_dialysis_share.yaml, ckd_under60_prevalence.yaml, clinosim/locale/shared/longitudinal/stage/ckd_n18.yaml,
+        clinosim/locale/shared/longitudinal/event/n18_onset.yaml, clinosim/modules/physiology/reference_data/ckd_anemia.yaml).
+      Page read on 2026-12-17: https://www.niddk.nih.gov/copyright (the "Copyright" link of the USRDS Annual Data Report site)
+        "The majority of information on this site is copyright free and can be freely downloaded and reproduced"; it asks that unchanged
+        reproduction acknowledge NIDDK as the source and that edited content not imply endorsement.
+      Acknowledgement: The data are reported by the United States Renal Data System (USRDS), National Institute of Diabetes and Digestive and
+        Kidney Diseases (NIDDK). The values were taken over as parameters and may be edited; clinosim is not endorsed by NIDDK, the National
+        Institutes of Health or the USRDS.
+
+  - id: insurer-names
+    heading: Names of insurers
+    source_ids: []
+    countries: [jp]
+    text: |
+      Owners: the insurers named; no page of theirs was read (written 2026-12-17)
+      Bundled: the names 全国健康保険協会 (協会けんぽ) and 国家公務員共済組合 in clinosim/locale/jp/identity.yaml, which label synthetic insurance records.
+      Statement: The insurer names are used only to say which kind of insurer a synthetic record belongs to. clinosim is not affiliated with and is
+        not endorsed by these insurers. The insurer numbers and member numbers are synthetic, except the 保険者番号 01130012 of 全国健康保険協会 東京支部,
+        which the file documents as the number of that real insurer (a public number).
+
+  - id: mic-local-government-codes
+    heading: 全国地方公共団体コード (総務省) - 都道府県コード
+    source_ids: [jis-x-0401]
+    countries: [jp]
+    text: |
+      Owner: 総務省 (Ministry of Internal Affairs and Communications)
+      Bundled: 47 prefecture names with their two-digit numbers (clinosim/codes/data/jis-x-0401-prefectures.yaml). The two-digit number is the
+        first two digits of the 全国地方公共団体コード of each prefecture, the numbering that JIS X 0401 fixes. No text of the standard is bundled.
+      Pages read on 2026-12-16:
+        https://www.soumu.go.jp/denshijiti/code.html lists the 全国地方公共団体コード as downloadable files; the page states no terms of its own
+          and shows the footer "© 2009 Ministry of Internal Affairs and Communications All Rights Reserved."
+        https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html says its content is under 「公共データ利用規約（第1.0版）」 and asks for a 出典 and a mark that
+          the content was edited. Whether the code list file itself is under that規約 is not stated on the code page: not confirmed.
+        「公共データ利用規約（第1.0版）」 https://www.digital.go.jp/resources/open_data/public_data_license_v1.0:
+          「本利用ルールは、CC BY 4.0と互換性があります」 (出典 and 加工の表示 are required).
+      出典と加工の表示: 出典：総務省ホームページ (https://www.soumu.go.jp/denshijiti/code.html)。都道府県名と先頭2桁の番号を clinosim contributors が抜き出して
+        YAML に整理した (clinosim が加工して作成)。加工後の内容は総務省が作成・保証したものではありません。

@@ -96,16 +96,13 @@ rules:
     # own decision for the other stays is unchanged.
     # Sources read 2026-11-30 (openFDA drug label API). Lovenox US label (set id
     # 3d263380-4f44-4fd8-aa2a-e69702ab258f, effective 2026-04-27), 7 DRUG
-    # INTERACTIONS: "Whenever possible, agents which may enhance the risk of
-    # hemorrhage should be discontinued prior to initiation of Lovenox therapy.
-    # These agents include medications such as: anticoagulants, platelet
-    # inhibitors including acetylsalicylic acid, salicylates, NSAIDs (including
-    # ketorolac tromethamine), dipyridamole, or sulfinpyrazone." Heparin sodium
+    # INTERACTIONS: when possible, drugs that raise bleeding risk (anticoagulants,
+    # platelet inhibitors, salicylates, NSAIDs including ketorolac, dipyridamole,
+    # sulfinpyrazone) are stopped before Lovenox starts. Heparin sodium
     # injection US label (Fresenius Kabi, set id
     # 07438e10-1589-4683-9f26-e5494d076cf0, effective 2025-08-15), 7.2 Platelet
-    # Inhibitors: "Drugs such as NSAIDS (including salicylic acid, ibuprofen,
-    # indomethacin, and celecoxib) ... may induce bleeding and should be used
-    # with caution in patients receiving heparin sodium." Neither label skips
+    # Inhibitors: NSAIDs (including ibuprofen, indomethacin, celecoxib) may induce
+    # bleeding and should be used with caution with heparin. Neither label skips
     # the anticoagulant; the NSAID is the agent to stop.
     keeps: anticoagulant
     yield_stop:
@@ -231,10 +228,9 @@ rules:
 
   # Issue #4284: a patient on one DOAC left hospital with a second one (the
   # protocol's). Two DOACs are one anticoagulant given twice: the EHRA guide
-  # ("co-administration of NOACs with other anticoagulants ... increases the
-  # risk of bleeding") and the apixaban label 2.4 ("Discontinue ELIQUIS and
-  # begin taking the new anticoagulant other than warfarin at the usual time of
-  # the next dose") give a switch, never the two together.
+  # (co-administration of NOACs with other anticoagulants increases bleeding
+  # risk) and the apixaban label 2.4 (stop ELIQUIS and start the new
+  # non-warfarin anticoagulant at the next dose) give a switch, never the two together.
   - id: doac-plus-doac
     lhs: anticoagulant.doac
     rhs: anticoagulant.doac
