@@ -9,7 +9,10 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import datetime, timedelta
+from functools import lru_cache
 from typing import Any
+
+from pydantic import BaseModel, ConfigDict
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import (
@@ -106,6 +109,30 @@ def _build_category_block(code: str, display: str, country: str) -> list[dict]:
     ]
 
 
+# The country mapping file read by ``_medication_category_map`` (``locale/<cc>/``).
+_MEDICATION_CATEGORY_FILE = "code_mapping_medication_category.yaml"
+
+
+class _MedicationCategoryMap(BaseModel):
+    """Shape of ``locale/<cc>/code_mapping_medication_category.yaml``: the code system and, per category the
+    simulator derives, the code of that system."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    system_key: str
+    codes: dict[str, str]
+
+
+@lru_cache(maxsize=4)
+def _medication_category_map(country: str) -> _MedicationCategoryMap:
+    """The country's medication-category mapping, shape-checked once (a missing category is a data error)."""
+    table = _MedicationCategoryMap.model_validate(load_code_mapping("medication_category", country))
+    missing = {"inpatient", "outpatient", "community", "discharge"} - set(table.codes)
+    if missing:
+        raise ValueError(f"{_MEDICATION_CATEGORY_FILE} ({country}): no code for {sorted(missing)}")
+    return table
+
+
 def _jp_core_category_block(hl7_code: str, country: str) -> list[dict]:
     """``MedicationRequest.category`` for JP Core: the JAHIS MERIT-9 prescription category
     (入院処方 / 外来処方 / 退院処方) in ``JP_MedicationCategoryMERIT9_CS``, a code system of the
@@ -115,9 +142,9 @@ def _jp_core_category_block(hl7_code: str, country: str) -> list[dict]:
     ``locale/jp/code_mapping_medication_category.yaml``; the Japanese name comes from the
     fetched jpfhir-terminology package.
     """
-    table: dict[str, Any] = dict(load_code_mapping("medication_category", country))
-    system_key = str(table["system_key"])
-    code = str(table["codes"][hl7_code])
+    table = _medication_category_map(country)
+    system_key = table.system_key
+    code = table.codes[hl7_code]
     return [
         {
             "coding": [
