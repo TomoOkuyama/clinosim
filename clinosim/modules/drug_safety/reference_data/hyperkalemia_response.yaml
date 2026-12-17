@@ -102,24 +102,21 @@
 #     insulin administration and every 4 h thereafter", so a replacement dose
 #     waits for a measured potassium (`awaiting_result_reason`).
 #   - Potassium Chloride for Injection Concentrate label (US, DailyMed set id
-#     559a0a8c-a8fe-40a5-b196-21f9308780ab): "CONTRAINDICATIONS: Potassium
-#     Chloride for Injection Concentrate, USP is contraindicated in diseases
-#     where high potassium levels may be encountered, and in patients with
-#     hyperkalemia, renal failure and in conditions in which potassium
-#     retention is present." The JP KCL注 10mEq / 20mEq kit insert (Terumo,
+#     559a0a8c-a8fe-40a5-b196-21f9308780ab): the Contraindications section
+#     excludes hyperkalemia, renal failure and other conditions with potassium
+#     retention. The JP KCL注 10mEq / 20mEq kit insert (Terumo,
 #     2023-04, PMDA) states no contraindication section; it lists 11.2 "急速投与:
 #     高カリウム血症" as an adverse reaction and limits the rate (7.2) and the
 #     daily dose (7.3), so the JP hold rests on the consensus level above.
 #   - ALDACTONE (spironolactone) US label (DailyMed set id
-#     0fed2822-3a03-4b64-9857-c682fcd462bc): "ALDACTONE is contraindicated in
-#     the patients with: Hyperkalemia"; 5.1 "If hyperkalemia occurs, decrease
-#     the dose or discontinue ALDACTONE and treat hyperkalemia." JP
+#     0fed2822-3a03-4b64-9857-c682fcd462bc): contraindicated in hyperkalemia;
+#     5.1 says to lower the dose or stop the drug and treat the hyperkalemia. JP
 #     アルダクトンA package insert (PMDA, 2025-03 revision) 2.2: 「高カリウム血症の
 #     患者［高カリウム血症を増悪させるおそれがある。］」 (contraindicated).
 #     Candesartan cilexetil US label (DailyMed set id
-#     9da86c48-5911-4512-8c71-eca4a6418cf6) 5.5: "Drugs that inhibit the
-#     renin-angiotensin system can cause hyperkalemia" and "Monitor serum
-#     potassium periodically". The labels name no potassium value, so the
+#     9da86c48-5911-4512-8c71-eca4a6418cf6) 5.5: renin-angiotensin
+#     system inhibitors can cause hyperkalemia, so serum potassium is
+#     monitored periodically. The labels name no potassium value, so the
 #     outpatient hold uses the treatment threshold above.
 #   - JP: 日本腎臓学会「エビデンスに基づく CKD 診療ガイドライン 2023」;
 #     グルコン酸カルシウム静注・GI 療法・陽イオン交換樹脂 (ケイキサレート) を使用。

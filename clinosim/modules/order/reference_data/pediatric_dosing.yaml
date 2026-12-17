@@ -124,8 +124,8 @@ drugs:
   # --- Drugs the ED and discharge prescriptions wrote at an adult dose (Issue #3829) ---
   # Labels read on DailyMed (2026-11):
   #   methylprednisolone: Solu-Medrol label, Dosage and Administration:
-  #     "In pediatric patients, the initial dose ... 0.11 to 1.6 mg/kg/day in
-  #     three or four divided doses"; the NHLBI asthma dose it quotes is
+  #     the pediatric initial dose is 0.11 to 1.6 mg/kg/day
+  #     in three or four divided doses; the NHLBI asthma dose it quotes is
   #     1-2 mg/kg/day in single or divided doses. 0.5 mg/kg per dose keeps an
   #     every-6-to-8-hour inpatient course (1.5-2 mg/kg/day) inside that range;
   #     the label sets no per-dose maximum, the 125 mg cap is the largest adult
@@ -149,8 +149,8 @@ drugs:
   loperamide: {mg_per_kg: 0.1, max_mg: 2, min_age_months: 24}
 
 # Drugs given with no pediatric dose: not given below the age in months.
-#   cyclobenzaprine: label, Pediatric Use: "Safety and effectiveness ... in
-#     pediatric patients below 15 years of age have not been established".
+#   cyclobenzaprine: label, Pediatric Use: safety and effectiveness in
+#     patients below 15 years of age have not been established.
 #   butylscopolamine (Buscopan): no pediatric dose or age limit was read, so it
 #     is kept to adults until one is.
 #   acetaminophen_codeine: label (acetaminophen and codeine phosphate tablets,

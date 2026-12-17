@@ -290,14 +290,14 @@ treatment_actions:
 #                              hold_all_antithrombotics` (cerebral_infarction.yaml
 #                              `trigger_orders`). Sources read 2026-12-01: US heparin
 #                              label (openFDA, set id
-#                              02fb700d-a28c-4d45-b78d-382dc0d5986c, 5.6): "If the
-#                              coagulation test is unduly prolonged or if hemorrhage
-#                              occurs, discontinue heparin promptly"; US clopidogrel
+#                              02fb700d-a28c-4d45-b78d-382dc0d5986c, 5.6): heparin
+#                              is stopped promptly when the clotting test is
+#                              over-prolonged or bleeding occurs; US clopidogrel
 #                              label (openFDA, set id
-#                              0078fb3d-3595-4ae1-a059-1d5e81c879cf, 4.1):
-#                              "contraindicated in patients with active pathological
-#                              bleeding such as peptic ulcer or intracranial
-#                              hemorrhage". Issue #4384: the planned VTE
+#                              0078fb3d-3595-4ae1-a059-1d5e81c879cf, 4.1): it is
+#                              contraindicated in active pathological bleeding
+#                              (peptic ulcer and intracranial hemorrhage are the
+#                              examples named). Issue #4384: the planned VTE
 #                              prophylaxis is held too (`planned_prophylaxis`), for
 #                              the rest of the stay: no prophylactic dose is given
 #                              from the onset on and none is ordered again. A

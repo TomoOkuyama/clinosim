@@ -30,10 +30,9 @@
 # Sources (read on 2026-12-01):
 #   - Formula: carboplatin injection US label (Apotex Corp., DailyMed set id
 #     1c275825-0275-4c73-b650-e4c1519f13b8, openFDA effective 2024-01-07),
-#     Dosage and Administration: "CALVERT FORMULA FOR CARBOPLATIN DOSING Total
-#     Dose (mg) = (target AUC) × (GFR + 25) Note: With the Calvert formula, the
-#     total dose of carboplatin is calculated in mg, not mg/m2". The label
-#     states no cap on the GFR.
+#     Dosage and Administration: the Calvert formula,
+#     total dose (mg) = target AUC × (GFR + 25), gives the dose in mg, not
+#     mg/m2. The label states no cap on the GFR.
 #   - Cap: FDA CDER "Carboplatin dosing" communication
 #     (http://www.fda.gov/AboutFDA/CentersOffices/OfficeofMedicalProductsandTobacco/CDER/ucm228974.htm,
 #     read from the Internet Archive copy of 2013-12-09): "If a patient's GFR
