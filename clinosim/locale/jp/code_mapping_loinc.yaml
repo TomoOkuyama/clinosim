@@ -1,19 +1,22 @@
 # What it is: The rule that keeps LOINC out of the Japanese records where no Japanese profile asks for it. LOINC is the
 #   international laboratory and document vocabulary; Japanese hospitals record laboratory tests with JLAC10 and name
-#   their documents with the Japanese document code set (JP Core JP_DocumentCodes_CS). For each element listed here the
-#   rule says whether the LOINC coding is dropped, replaced by one fixed Japanese code, or replaced by the Japanese code
-#   of the same kind of document (the `document_codes` table).
-# Affects: Every Japanese FHIR record with a laboratory result (Observation.code), a laboratory or imaging report
-#   (DiagnosticReport.code), a laboratory or imaging order (ServiceRequest.code) or a clinical document
-#   (Composition.type and Composition.section.code). LOINC codes that a Japanese profile fixes or requires stay
-#   untouched (for example the DiagnosticReport category LP29693-6 and LP29684-5, the instrument codes of questionnaire
-#   scores); US output is not changed.
+#   their documents with the Japanese document code set (JP Core JP_DocumentCodes_CS), vital signs with the MEDIS nursing
+#   observation codes and the social history with the JP Core social-history codes. For each element listed here the rule
+#   says whether the LOINC coding is dropped, replaced by one fixed Japanese code, or replaced by the Japanese code that
+#   a table gives for the same concept.
+# Affects: Every Japanese FHIR record with a laboratory result (Observation.code), a vital sign or social-history
+#   observation (Observation.code and component.code), a laboratory or imaging report (DiagnosticReport.code), a
+#   laboratory or imaging order (ServiceRequest.code) or a clinical document (Composition.type and
+#   Composition.section.code). LOINC codes that a Japanese profile fixes or requires stay untouched (for example the
+#   DiagnosticReport category LP29693-6 and LP29684-5, the instrument codes of questionnaire scores); a vital sign or
+#   social-history item that has no Japanese code in the tables keeps its LOINC code; US output is not changed.
 # Read by: clinosim/locale/loinc_policy.py (load_loinc_policy), applied to each FHIR resource of a country that has this
 #   file (clinosim/modules/output/fhir_r4/post_process/loinc_policy.py).
 # How to edit: Text edit only. A rule names the resource type, an optional category code of the resource, the element
 #   path (dotted, no list positions) and an action: `drop_if_coded` removes the LOINC coding when another coding stays,
-#   `drop` removes it always, `replace` removes it and adds the code `to`, `map` replaces it by the `document_codes`
-#   entry of its code (no entry: it is dropped). The first rule that fits a resource and element wins. A target code must
+#   `drop` removes it always, `replace` removes it and adds the code `to`, `map` replaces it by the entry of its code in
+#   the table named by `table` (no entry: it is dropped), `map_or_keep` does the same but keeps the LOINC coding when
+#   the table has no entry. The first rule that fits a resource and element wins. A target code must
 #   exist in the code system named by its `system` (a clinosim code-system key); a unit test checks it against the
 #   fetched JP Core package.
 # Units: n/a (no numeric values).
@@ -36,35 +39,64 @@ rules:
   # by code.text (and, for a single test, by its JLAC10 coding added by the builder).
   - {resource: DiagnosticReport, category: [LP29693-6], element: code, action: replace, to: {system: jp-document-codes, code: "11502-2"}}
   # An imaging or procedure report keeps the Japanese report code its builder wrote and the report name in text.
-  - {resource: DiagnosticReport, element: code, action: map}
+  - {resource: DiagnosticReport, element: code, action: map, table: document_codes}
   # An order has no LOINC in Japanese practice; the order is named in code.text (a single laboratory test carries its
   # JLAC10 coding from the builder).
   - {resource: ServiceRequest, element: code, action: drop}
-  - {resource: Composition, element: type, action: map}
-  - {resource: Composition, element: section.code, action: map}
+  - {resource: Composition, element: type, action: map, table: document_codes}
+  - {resource: Composition, element: section.code, action: map, table: document_codes}
+  # JP_Observation_VitalSigns binds the code (and the component code) to JP_ObservationVitalSignsCode_VS, the MEDIS
+  # nursing observation key codes, with preferred strength; clinosim declares JP_Observation_Common only, and no JP
+  # profile asks for LOINC. A vital sign with a nursing observation code takes it; one with none keeps LOINC.
+  - {resource: Observation, category: [vital-signs], element: code, action: map_or_keep, table: vital_signs}
+  - {resource: Observation, category: [vital-signs], element: component.code, action: map_or_keep, table: vital_signs}
+  # JP_Observation_SocialHistory binds the code to JP_ObservationSocialHistoryCode_VS (preferred).
+  - {resource: Observation, category: [social-history], element: code, action: map_or_keep, table: social_history}
 
-# LOINC code of a document or section -> the code of the same kind of document in JP_DocumentCodes_CS. A LOINC code that
-# is not listed has no Japanese counterpart and is dropped (the title and text name it).
-document_codes:
-  "34131-3": {system: jp-document-codes, code: "34108-1"}   # outpatient progress note -> 外来診療録
-  "34878-9": {system: jp-document-codes, code: "34108-1"}   # emergency medicine note -> 外来診療録
-  "34745-0": {system: jp-document-codes, code: "34746-8"}   # nurse discharge summary -> 看護サマリ
-  "18748-4": {system: jp-document-codes, code: "18748-4"}   # imaging study report -> 画像検査報告書
-  "80791-7": {system: jp-document-codes, code: "75282-4"}   # nutrition plan of care note -> 栄養評価記録
-  "18776-5": {system: jp-document-codes, code: "56447-6"}   # plan of care note -> 計画書
-  "78390-2": {system: jp-document-codes, code: "28623-7"}   # nurse admission history and physical -> 看護記録
-  "34117-2": {system: jp-document-codes, code: "11492-6"}   # history and physical note -> 既往症・理学的所見
-  "34133-9": {system: jp-document-codes, code: "34133-9"}   # summary of episode note -> 現病歴
-  "28570-0": {system: jp-document-codes, code: "28570-0"}   # procedure note -> 処置記録
-  "11504-8": {system: jp-document-codes, code: "34874-8"}   # surgical operation note -> 手術記録
-  "34895-3": {system: jp-document-codes, code: "34895-3"}   # education note -> 指導書
-  "54094-8": {system: jp-document-codes, code: "75500-9"}   # emergency department triage note -> トリアージ記録
-  "34823-5": {system: jp-document-codes, code: "28579-1"}   # physical medicine clinical note -> 理学療法記録
-  "11506-3": {system: jp-document-codes, code: "11506-3"}   # progress note -> 経過記録
-  "34746-8": {system: jp-document-codes, code: "34746-8"}   # nurse transfer note -> 看護サマリ
-  "57133-1": {system: jp-document-codes, code: "57133-1"}   # referral note -> 診療情報提供書
-  "64297-5": {system: jp-document-codes, code: "64297-5"}   # death certificate -> 死亡診断書
-  "53576-5": {system: jp-document-codes, code: "53576-5"}   # health checkup report -> 検診・健診報告書
-  "18842-5": {system: jp-document-codes, code: "18842-5"}   # discharge summary -> 退院時サマリ
-  "28010-7": {system: jp-document-codes, code: "28010-7"}   # electrocardiogram report -> 心電図報告書
-  "11526-1": {system: jp-document-codes, code: "11526-1"}   # pathology report -> 病理検査報告書
+tables:
+  # LOINC code of a document or section -> the code of the same kind of document in JP_DocumentCodes_CS. A LOINC code that
+  # is not listed has no Japanese counterpart and is dropped (the title and text name it).
+  document_codes:
+    "34131-3": {system: jp-document-codes, code: "34108-1"}   # outpatient progress note -> 外来診療録
+    "34878-9": {system: jp-document-codes, code: "34108-1"}   # emergency medicine note -> 外来診療録
+    "34745-0": {system: jp-document-codes, code: "34746-8"}   # nurse discharge summary -> 看護サマリ
+    "18748-4": {system: jp-document-codes, code: "18748-4"}   # imaging study report -> 画像検査報告書
+    "80791-7": {system: jp-document-codes, code: "75282-4"}   # nutrition plan of care note -> 栄養評価記録
+    "18776-5": {system: jp-document-codes, code: "56447-6"}   # plan of care note -> 計画書
+    "78390-2": {system: jp-document-codes, code: "28623-7"}   # nurse admission history and physical -> 看護記録
+    "34117-2": {system: jp-document-codes, code: "11492-6"}   # history and physical note -> 既往症・理学的所見
+    "34133-9": {system: jp-document-codes, code: "34133-9"}   # summary of episode note -> 現病歴
+    "28570-0": {system: jp-document-codes, code: "28570-0"}   # procedure note -> 処置記録
+    "11504-8": {system: jp-document-codes, code: "34874-8"}   # surgical operation note -> 手術記録
+    "34895-3": {system: jp-document-codes, code: "34895-3"}   # education note -> 指導書
+    "54094-8": {system: jp-document-codes, code: "75500-9"}   # emergency department triage note -> トリアージ記録
+    "34823-5": {system: jp-document-codes, code: "28579-1"}   # physical medicine clinical note -> 理学療法記録
+    "11506-3": {system: jp-document-codes, code: "11506-3"}   # progress note -> 経過記録
+    "34746-8": {system: jp-document-codes, code: "34746-8"}   # nurse transfer note -> 看護サマリ
+    "57133-1": {system: jp-document-codes, code: "57133-1"}   # referral note -> 診療情報提供書
+    "64297-5": {system: jp-document-codes, code: "64297-5"}   # death certificate -> 死亡診断書
+    "53576-5": {system: jp-document-codes, code: "53576-5"}   # health checkup report -> 検診・健診報告書
+    "18842-5": {system: jp-document-codes, code: "18842-5"}   # discharge summary -> 退院時サマリ
+    "28010-7": {system: jp-document-codes, code: "28010-7"}   # electrocardiogram report -> 心電図報告書
+    "11526-1": {system: jp-document-codes, code: "11526-1"}   # pathology report -> 病理検査報告書
+
+  # LOINC code of a vital sign -> the MEDIS nursing observation key code of JP_ObservationVitalSignsCode_VS. Items that
+  # are not listed (body height, weight, BMI, head circumference, pain score, level of consciousness, oxygen flow and
+  # delivery method) have no code in that value set and keep LOINC.
+  vital_signs:
+    "8867-4": {system: jp-vital-signs-code, code: "31001390"}    # heart rate -> 脈拍数
+    "9279-1": {system: jp-vital-signs-code, code: "31001369"}    # respiratory rate -> 呼吸数
+    "8310-5": {system: jp-vital-signs-code, code: "31001368"}    # body temperature -> 体温
+    "2708-6": {system: jp-vital-signs-code, code: "31000001"}    # oxygen saturation -> 経皮的動脈血酸素飽和度(SpO2)
+    "59408-5": {system: jp-vital-signs-code, code: "31000001"}   # oxygen saturation by pulse oximetry -> same
+    "85354-9": {system: jp-vital-signs-code, code: "31002365"}   # blood pressure panel -> 血圧
+    "8480-6": {system: jp-vital-signs-code, code: "31001848"}    # systolic blood pressure -> 収縮期血圧
+    "8462-4": {system: jp-vital-signs-code, code: "31001849"}    # diastolic blood pressure -> 拡張期血圧
+
+  # LOINC code of a social-history item -> the code of JP_ObservationSocialHistoryCode_CS. Level of care (80391-6) has
+  # no code there and keeps LOINC.
+  social_history:
+    "11331-6": {system: jp-social-history-code, code: "MD0012930"}   # history of alcohol use -> 飲酒歴.有無
+    "72166-2": {system: jp-social-history-code, code: "MD0012880"}   # tobacco smoking status -> 現在の喫煙.有無
+    "11341-5": {system: jp-social-history-code, code: "MD0012810"}   # history of occupation -> 職業歴
+

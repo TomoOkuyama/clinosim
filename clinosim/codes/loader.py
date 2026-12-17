@@ -703,6 +703,9 @@ _BUILTIN_URIS: dict[str, str] = {
     "jpfhir-doc-subtypecodes": "http://jpfhir.jp/fhir/Common/CodeSystem/doc-subtypecodes",
     "jpfhir-echeckup-doc-typecodes": "http://jpfhir.jp/fhir/eCheckup/CodeSystem/doc-typecodes",
     "jp-document-codes": "http://jpfhir.jp/fhir/core/CodeSystem/JP_DocumentCodes_CS",
+    # Issue #4980: the JP Core vital-sign code set (MEDIS nursing observation key codes) and the social-history codes.
+    "jp-vital-signs-code": "http://medis.or.jp/CodeSystem/master-nursingObservationKeyCode",
+    "jp-social-history-code": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ObservationSocialHistoryCode_CS",
     "jp-jfagy-food-allergen": "http://jpfhir.jp/fhir/core/CodeSystem/JP_JfagyFoodAllergen_CS",
     "jp-jfagy-medication-allergen": "http://jpfhir.jp/fhir/core/CodeSystem/YCM/JP_JfagyMedicationAllergen_CS",
     "jp-jfagy-medication-allergen-gcm": "http://jpfhir.jp/fhir/core/CodeSystem/GCM/JP_JfagyMedicationAllergen_CS",

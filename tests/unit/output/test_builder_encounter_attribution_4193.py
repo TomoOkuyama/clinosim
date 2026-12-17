@@ -108,7 +108,7 @@ def _doc_type(resource: dict) -> str | None:
     policy = load_loinc_policy("JP")
     assert policy is not None
     for code in (*ED_DOC_TYPE_LOINC, _IMAGING_REPORT_LOINC):
-        japanese = policy.document_codes.get(code)
+        japanese = policy.tables["document_codes"].get(code)
         if code in codes or (japanese is not None and japanese.code in codes):
             return code
     return None
