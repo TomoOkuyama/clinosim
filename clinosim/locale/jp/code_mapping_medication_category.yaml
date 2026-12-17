@@ -1,0 +1,32 @@
+# What it is: Which Japanese prescription category (処方区分) each kind of medication order is given in Japan.
+# Affects: The category of every generated Japanese MedicationRequest (MedicationRequest.category): 入院処方 (inpatient
+#   prescription), 外来処方 (outpatient prescription) or 退院処方 (discharge prescription).
+# Read by: clinosim/modules/output/fhir_r4/medications/medications.py
+# How to edit: Text edit only. The key is the internal setting of the order (the HL7 category the simulator derives:
+#   inpatient, outpatient, community or discharge); the value is a code of the JP Core prescription category code system
+#   (JP_MedicationCategoryMERIT9_CS). A code must exist in that code system; its Japanese name is read from the
+#   fetched jpfhir-terminology package, never written here.
+# Units: n/a (no numeric values).
+# Source: JP Core 1.2.0 JP_MedicationRequest, element MedicationRequest.category (preferred binding to
+#   JP_MedicationCategory_VS = JP_MedicationCategoryMERIT9_CS + JHSP0007 + JHSI0001); code system file
+#   CodeSystem-jp-medicationcategorymerit9-cs.json of jpfhir-terminology 2.2606.0. The set follows JAHIS 処方データ交換規約
+#   (MERIT-9 prescription order table 7).
+# Terms: MERIT-9 = the prescription-data exchange standard of JAHIS (Japan Association of Healthcare Information Systems
+#   Industry). 院外処方 / 院内処方 = a prescription filled at an outside pharmacy / the hospital pharmacy; the simulator does
+#   not model where a prescription is filled, so a home or clinic prescription is the plain 外来処方. More:
+#   docs/reference/glossary.md.
+#
+# `community` (a chronic home medicine or an outpatient renewal) and `outpatient` (given in a clinic or the ED) are both an
+# outpatient prescription in Japan, so both map to OHP.
+
+metadata:
+  kind: country-mapping
+  name: code_mapping_medication_category
+  source: "JP Core 1.2.0 JP_MedicationRequest.category; JP_MedicationCategoryMERIT9_CS (jpfhir-terminology 2.2606.0)"
+
+system_key: jp-medication-category-merit9
+codes:
+  inpatient: IHP
+  outpatient: OHP
+  community: OHP
+  discharge: DCG

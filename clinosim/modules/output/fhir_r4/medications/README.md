@@ -206,6 +206,7 @@ The builders are pure over CIF orders + MAR records. The US dispense pass (`disp
 - **Terminology systems** (HL7 CodeSystem for `MedicationRequest`
   metadata):
   - `_MR_CATEGORY_SYSTEM = "http://terminology.hl7.org/CodeSystem/medicationrequest-category"`.
+    Japanese output (JP Core) instead carries the JP Core prescription category (`JP_MedicationCategoryMERIT9_CS`: IHP / OHP / DCG), mapped in `locale/jp/code_mapping_medication_category.yaml` (`_jp_core_category_block`).
   - `_MR_COURSE_OF_THERAPY_SYSTEM = "http://terminology.hl7.org/CodeSystem/medicationrequest-course-of-therapy"`.
   - Two courses used: `_COURSE_CONTINUOUS =
     ("continuous", "Continuous long term therapy")` and

@@ -10,6 +10,9 @@
 # Terms: Long-term care = the Japanese public insurance for nursing care of older people. Care level = how much care
 #   a person needs. More: docs/reference/glossary.md.
 #
+# Checked 2026-12-18 against JP Core 1.2.0, JP-CLINS 1.13.0 and jpfhir-terminology 2.2606.0: none of them defines a code
+# system or value set for the care level, so this clinosim-owned system stays.
+#
 # History / Notes (kept from earlier maintainers):
 # JP long-term-care need level (要介護度). Authoritative classification: MHLW
 # 介護保険 区分 (厚生労働省). Local code system (no clean international code).

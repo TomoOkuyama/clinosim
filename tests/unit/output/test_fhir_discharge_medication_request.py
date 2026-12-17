@@ -113,8 +113,9 @@ def test_category_follows_encounter_type_and_is_not_hardcoded() -> None:
     """96% of prescriptions are outpatient renewals; a hardcoded `discharge` mislabels them."""
     inp = _build(_DISCHARGE_ITEM, encounter_type="inpatient")
     out = _build(_DISCHARGE_ITEM, encounter_type="outpatient")
-    assert inp["category"][0]["coding"][0]["code"] == "discharge"
-    assert out["category"][0]["coding"][0]["code"] == "community"
+    # Japanese output carries the JP Core prescription category (Issue #4983): 退院処方 / 外来処方.
+    assert inp["category"][0]["coding"][0]["code"] == "DCG"
+    assert out["category"][0]["coding"][0]["code"] == "OHP"
 
 
 # --------------------------------------------------------------------------- identifiers

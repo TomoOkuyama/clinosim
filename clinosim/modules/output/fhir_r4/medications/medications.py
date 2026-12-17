@@ -80,14 +80,19 @@ _MR_COURSE_OF_THERAPY_SYSTEM = get_system_uri("hl7-medicationrequest-course-of-t
 _TRADE_NAME_SUFFIX_RE = re.compile(r"\s*\([^)]+\)\s*$")
 
 
-def _build_category_block(code: str, display: str) -> list[dict]:
+def _build_category_block(code: str, display: str, country: str) -> list[dict]:
     """Return the standard ``MedicationRequest.category`` block for a
     ``medicationrequest-category`` code (Issue #548 partial extraction).
 
     Both public builders emit this exact shape; the code + display pair is the
     only per-caller variance. Kept in ``_fhir_medications`` to avoid a
     cross-module dependency for such a leaf helper.
+
+    A country whose profile applies JP Core (Issue #4983) gets the prescription category of
+    ``JP_MedicationCategory_VS`` instead (see ``_jp_core_category_block``).
     """
+    if country_profile(_country_code(country)).uses("jp_core"):
+        return _jp_core_category_block(code, country)
     return [
         {
             "coding": [
@@ -95,6 +100,31 @@ def _build_category_block(code: str, display: str) -> list[dict]:
                     "system": _MR_CATEGORY_SYSTEM,
                     "code": code,
                     "display": display,
+                }
+            ],
+        }
+    ]
+
+
+def _jp_core_category_block(hl7_code: str, country: str) -> list[dict]:
+    """``MedicationRequest.category`` for JP Core: the JAHIS MERIT-9 prescription category
+    (入院処方 / 外来処方 / 退院処方) in ``JP_MedicationCategoryMERIT9_CS``, a code system of the
+    ``JP_MedicationCategory_VS`` that JP_MedicationRequest binds (preferred) the element to.
+
+    The simulator's own HL7 category is mapped through
+    ``locale/jp/code_mapping_medication_category.yaml``; the Japanese name comes from the
+    fetched jpfhir-terminology package.
+    """
+    table: dict[str, Any] = dict(load_code_mapping("medication_category", country))
+    system_key = str(table["system_key"])
+    code = str(table["codes"][hl7_code])
+    return [
+        {
+            "coding": [
+                {
+                    "system": get_system_uri(system_key),
+                    "code": code,
+                    "display": registry_display(system_key, code, lang_for(country)) or code,
                 }
             ],
         }
@@ -1241,7 +1271,7 @@ def _build_medication_request(
         is_discharge_intent=_is_discharge_intent,
         administered_in_facility=bool(earliest_admin_dt),
     )
-    resource["category"] = _build_category_block(_cat_code, _cat_display)
+    resource["category"] = _build_category_block(_cat_code, _cat_display, country)
 
     # Encounter reference and requester (ordering physician), Issue #4234.
     enc_ref = order.get("encounter_id", "") or encounter_id
@@ -1592,7 +1622,7 @@ def _build_discharge_medication_request(
         is_episodic=False,
         is_discharge_intent=True,
     )
-    resource["category"] = _build_category_block(cat_code, cat_display)
+    resource["category"] = _build_category_block(cat_code, cat_display, country)
 
     # Rule = `_course_for_discharge` (Issue #548 partial extraction).
     # Non-discharge (outpatient renewal) is continuous by definition;

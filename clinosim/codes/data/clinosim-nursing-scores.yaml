@@ -11,6 +11,9 @@
 # Terms: NEWS2 = National Early Warning Score 2. LOINC = an international code list for tests and measurements. More:
 #   docs/reference/glossary.md.
 #
+# Checked 2026-12-18 against JP Core 1.2.0, JP-CLINS 1.13.0 and jpfhir-terminology 2.2606.0: none of them defines a code
+# for a NEWS2 total (the packages hold no nursing-score code system), so this clinosim-owned system stays.
+#
 # History / Notes (kept from earlier maintainers):
 # clinosim custom CodeSystem for nursing / early-warning scores that have
 # no canonical LOINC 2.82 code (Issue #269 fix).
