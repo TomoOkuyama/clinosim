@@ -209,6 +209,7 @@ def _observations(emit: Emit, country: str, lang: str) -> None:
     from clinosim.codes import code_system
     from clinosim.codes.loinc import loinc_map
     from clinosim.codes.snomed_concepts import NEWS2_SCALE
+    from clinosim.locale.loinc_policy import load_loinc_policy
     from clinosim.modules.document.narrative.registry import load_document_type_specs, load_section_catalog
     from clinosim.modules.imaging.engine import load_body_sites
     from clinosim.modules.output.fhir_r4.labs import _reference_ranges as rr
@@ -219,6 +220,14 @@ def _observations(emit: Emit, country: str, lang: str) -> None:
     vital_cat = [_concept("hl7-observation-category", "vital-signs", lang)]
     for code in dict.fromkeys(vitals):
         emit({"resourceType": "Observation", "category": vital_cat, "code": _concept("loinc", code, lang)})
+    # Issue #4980: a country that codes social history in its own code set (locale/<cc>/code_mapping_loinc.yaml) lists
+    # the Observations of that category apart from the generic LOINC loop below.
+    social_policy = load_loinc_policy(country)
+    social = list((social_policy.tables.get("social_history") or {}) if social_policy else [])
+    if social:
+        social_cat = [_concept("hl7-observation-category", "social-history", lang)]
+        for code in dict.fromkeys([*social, *loinc_map("care_level").values()]):
+            emit({"resourceType": "Observation", "category": social_cat, "code": _concept("loinc", code, lang)})
     survey_cat = [_concept("hl7-observation-category", "survey", lang)]
     emit(
         {
