@@ -198,6 +198,7 @@ builder は CIF order + MAR record に対する pure な処理。US の調剤 pa
   CodeSystem):
   - `_MR_CATEGORY_SYSTEM =
     "http://terminology.hl7.org/CodeSystem/medicationrequest-category"`。
+    日本向け出力 (JP Core) では代わりに JP Core の処方区分 (`JP_MedicationCategoryMERIT9_CS`: IHP / OHP / DCG) を出力する。対応表は `locale/jp/code_mapping_medication_category.yaml` (`_jp_core_category_block`)。
   - `_MR_COURSE_OF_THERAPY_SYSTEM =
     "http://terminology.hl7.org/CodeSystem/medicationrequest-course-of-therapy"`。
   - 使用する 2 course: `_COURSE_CONTINUOUS =

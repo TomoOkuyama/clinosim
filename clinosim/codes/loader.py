@@ -750,6 +750,7 @@ _BUILTIN_URIS: dict[str, str] = {
     "jp-practitioner-role": "http://jpfhir.jp/fhir/core/CodeSystem/JP_PractitionerRole_CS",
     "jp-procedure-outcome": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureOutcome_CS",
     "jp-procedure-category": "http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureCategory_CS",
+    "jp-medication-category-merit9": "http://jpfhir.jp/fhir/core/CodeSystem/JP_MedicationCategoryMERIT9_CS",
     "jp-clins-blood-abo": "http://jpfhir.jp/fhir/LaboResult/CodeSystem/JP_BldABO_CS",
     "jp-clins-blood-rh": "http://jpfhir.jp/fhir/LaboResult/CodeSystem/JP_BldRh_CS",
     "jp-microbiology-infectious-agent": "urn:oid:1.2.392.100495.10.3.100.5.27.6.1",
