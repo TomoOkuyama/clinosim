@@ -25,7 +25,7 @@ this file carries them word for word.
 
 
 MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター
--------------------------------------------------------
+-----------------------------------
 Owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
 Bundled: YJ codes and product names (販売名) of the 医薬品HOTコードマスター,
   edition 2026-10-31 (clinosim/codes/authoritative/yj_medis_hot_used.json and
@@ -40,14 +40,14 @@ standard masters be stated, see the sentence quoted below):
   (MEDIS-DC); the codes and names this file lists are extracts of them.
   clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、
   ICD10対応標準病名マスター）を利用しています。
-Page read: 「MEDIS 標準マスター総合サイト」
+Page read on 2026-12-18: 「MEDIS 標準マスター総合サイト」
   https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
   「どなたでも自由にダウンロードして使用できます。」
   「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」
   「使用許諾を必要とするマスター種は次の通りです。」 「医薬品HOTコードマスター、病名マスター、歯科病名マスター、手術・処置マスター、看護実践用語標準マスター、症状所見マスター」
   「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」
   「なお、改変したものについての責任はMEDIS-DCでは一切負いませんので、ご注意ください。」
-Also read: 「医薬品HOTコードマスター」 https://www2.medis.or.jp/hcode/ (no terms
+Also read when this file was first written (2026-11-28) and not re-read since: 「医薬品HOTコードマスター」 https://www2.medis.or.jp/hcode/ (no terms
   of use on the page); 「ICD10対応標準病名マスター トップページ」
   https://www2.medis.or.jp/stdcd/byomei/ (repeats the 使用許諾申請書 and 明記
   sentences above).
@@ -124,24 +124,27 @@ Owner: World Health Organization
 Bundled: codes, displays, definitions and inclusion terms of the codes clinosim emits, from
   fhir.tx.support.r4 0.37.0 and tx.fhir.org (ICD-10-EN 2019-covid-expanded)
   (clinosim/codes/authoritative/icd10_who_tx.json; clinosim/codes/data/icd-10.yaml).
-Pages read: https://www.who.int/standards/classifications/classification-of-diseases
+Pages read: https://www.who.int/standards/classifications/classification-of-diseases (when this file was first written, 2026-11-28)
   "ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license."
-  https://www.who.int/about/policies/publishing/copyright , section "Licensing of WHO Classifications":
-  "the International Statistical Classification of Diseases and Related Health Problems (ICD), the International Classification of Functioning, Disability and Health (ICF), and the International Classification of Health Interventions (ICHI). These Classifications are now available on the ICD-11 platform https://icd.who.int . They are licensed under the Creative Commons Attribution-NoDerivs 3.0 IGO (CC BY-ND 3.0 IGO) license and may be used for commercial and non-commercial purposes, provided there is no adaptation of the codes and the work is appropriately cited."
+  https://www.who.int/about/policies/publishing/copyright (read on 2026-12-18), section "Licensing of WHO Classifications": it lists the ICD,
+  the ICF and the ICHI, says they are available on the ICD-11 platform, and says: "They are licensed under the Creative Commons
+  Attribution-NoDerivs 3.0 IGO (CC BY-ND 3.0 IGO) license and may be used for commercial and non-commercial purposes, provided
+  there is no adaptation of the codes and the work is appropriately cited." The page does not mention ICD-10.
   Whether these statements apply to ICD-10 is not stated on the pages read.
   Terms for ICD-10: not confirmed.
 
 
 ICD-10 Japanese names, drug-price list (厚生労働省)
---------------------------------------------------
+----------------------------------------------
 Owner: 厚生労働省 (MHLW)
 Bundled: official Japanese names of the ICD-10 codes clinosim emits, from 基本分類表 (ICD-10
   2013年版準拠), kihon2013.xlsx (clinosim/codes/authoritative/
   icd10_mhlw_2013_ja.json; clinosim/codes/data/icd-10.yaml); ingredient and
   product names from 薬価基準収載品目リスト (令和8年6月12日適用)
   (clinosim/codes/authoritative/yj_mhlw_snapshot.json).
-Page read: 「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
+Page read on 2026-12-18: 「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
   「当ホームページで公開している情報（以下「コンテンツ」といいます。）は、特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます。」
+  The further terms of the page are quoted in the entry for 厚生労働省・e-Stat below.
   Whether the two Excel files carry their own rights notice was not checked.
 
 
@@ -258,14 +261,14 @@ Source: CDC, CVX (Vaccines Administered), https://www2.cdc.gov/vaccines/iis/iiss
 
 
 医科診療行為マスター
---------------------
+----------
 Owner: 医療情報基盤・診療報酬審査支払機構 (formerly 社会保険診療報酬支払基金)
 Bundled: master names of the codes clinosim emits, from s_ALL20261013.csv and s_ALL20261102.csv
   (clinosim/codes/authoritative/shinryo_koui_ssk_20261013_ja.json;
   clinosim/codes/data/k-codes.yaml).
-Page read: https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
+Page read on 2026-12-18: https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
   redirects to 「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」
-  https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
+  https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html (page updated 2026年12月1日)
   No terms for the master files on the page; the site-wide terms page was not
   read. Not confirmed.
 

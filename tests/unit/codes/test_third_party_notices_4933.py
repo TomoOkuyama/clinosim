@@ -120,3 +120,14 @@ def test_run_exports_writes_the_notice_even_for_cif_only(tmp_path: Path) -> None
     cif.mkdir()
     _run_exports(["cif"], str(cif), str(tmp_path), "JP")
     assert (tmp_path / NOTICE_FILENAME).read_text(encoding="utf-8") == render_output_notice("JP")
+
+
+def test_output_notice_names_the_sources_once_written_only_in_notice() -> None:
+    """CPT, DICOM, the WHO and MHLW ICD-10 text, MEDIS-DC and the 医科診療行為マスター travel with the output of the
+    countries whose data carries them, not only in the repository NOTICE."""
+    us = {e["id"] for e in entries_for_country("US")}
+    jp = {e["id"] for e in entries_for_country("JP")}
+    assert {"cpt", "dicom"} <= us
+    assert {"dicom", "icd10-who", "icd10-mhlw-ja", "medis", "ssk-medical-procedures"} <= jp
+    assert "cpt" not in jp
+    assert not {"medis", "ssk-medical-procedures", "icd10-mhlw-ja"} & us

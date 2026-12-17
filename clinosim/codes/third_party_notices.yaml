@@ -25,19 +25,7 @@ metadata:
 
 # Headings in NOTICE of sources that other entries of NOTICE own; the coverage test needs one place that says which
 # NOTICE heading covers each id of sources.yaml. A change that renames one of these headings updates it here.
-covered_elsewhere:
-  - heading: CPT
-    source_ids: [cpt]
-  - heading: DICOM
-    source_ids: [dicom]
-  - heading: ICD-10 (WHO)
-    source_ids: [icd10-who]
-  - heading: ICD-10 Japanese names, drug-price list (厚生労働省)
-    source_ids: [icd10-mhlw-ja]
-  - heading: MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター
-    source_ids: [medis-hot, medis-disease]
-  - heading: 医科診療行為マスター
-    source_ids: [ssk-medical-procedures]
+covered_elsewhere: []
 
 entries:
   - id: snomed-ct
@@ -675,3 +663,123 @@ entries:
           「本利用ルールは、CC BY 4.0と互換性があります」 (出典 and 加工の表示 are required).
       出典と加工の表示: 出典：総務省ホームページ (https://www.soumu.go.jp/denshijiti/code.html)。都道府県名と先頭2桁の番号を clinosim contributors が抜き出して
         YAML に整理した (clinosim が加工して作成)。加工後の内容は総務省が作成・保証したものではありません。
+
+  - id: medis
+    heading: 'MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター'
+    source_ids: [medis-hot, medis-disease]
+    countries: [jp]
+    text: |
+      Owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
+      Bundled: YJ codes and product names (販売名) of the 医薬品HOTコードマスター,
+        edition 2026-10-31 (clinosim/codes/authoritative/yj_medis_hot_used.json and
+        yj_medis_hot_20261031.json; clinosim/codes/data/yj.yaml);
+        two disease numbers (病名管理番号) of the 標準病名マスター 5.18 paired with ICD-10 codes
+        (clinosim/codes/data/icd10-medis-disease-keyno.yaml); the disease names are read from
+        the jpfhir-terminology 2.2606.0 package that the user fetches.
+      Statement of use (written for clinosim; MEDIS-DC asks that use of its
+      standard masters be stated, see the sentence quoted below):
+        clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and
+        ICD10対応標準病名マスター of 一般財団法人医療情報システム開発センター
+        (MEDIS-DC); the codes and names this file lists are extracts of them.
+        clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、
+        ICD10対応標準病名マスター）を利用しています。
+      Page read on 2026-12-18: 「MEDIS 標準マスター総合サイト」
+        https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
+        「どなたでも自由にダウンロードして使用できます。」
+        「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」
+        「使用許諾を必要とするマスター種は次の通りです。」 「医薬品HOTコードマスター、病名マスター、歯科病名マスター、手術・処置マスター、看護実践用語標準マスター、症状所見マスター」
+        「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」
+        「なお、改変したものについての責任はMEDIS-DCでは一切負いませんので、ご注意ください。」
+      Also read when this file was first written (2026-11-28) and not re-read since: 「医薬品HOTコードマスター」 https://www2.medis.or.jp/hcode/ (no terms
+        of use on the page); 「ICD10対応標準病名マスター トップページ」
+        https://www2.medis.or.jp/stdcd/byomei/ (repeats the 使用許諾申請書 and 明記
+        sentences above).
+      The repository records no 使用許諾申請書 or permission.
+
+  - id: icd10-who
+    heading: 'ICD-10 (WHO)'
+    source_ids: [icd10-who]
+    countries: [jp]
+    text: |
+      Owner: World Health Organization
+      Bundled: codes, displays, definitions and inclusion terms of the codes clinosim emits, from
+        fhir.tx.support.r4 0.37.0 and tx.fhir.org (ICD-10-EN 2019-covid-expanded)
+        (clinosim/codes/authoritative/icd10_who_tx.json; clinosim/codes/data/icd-10.yaml).
+      Pages read: https://www.who.int/standards/classifications/classification-of-diseases (when this file was first written, 2026-11-28)
+        "ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license."
+        https://www.who.int/about/policies/publishing/copyright (read on 2026-12-18), section "Licensing of WHO Classifications": it lists the ICD,
+        the ICF and the ICHI, says they are available on the ICD-11 platform, and says: "They are licensed under the Creative Commons
+        Attribution-NoDerivs 3.0 IGO (CC BY-ND 3.0 IGO) license and may be used for commercial and non-commercial purposes, provided
+        there is no adaptation of the codes and the work is appropriately cited." The page does not mention ICD-10.
+        Whether these statements apply to ICD-10 is not stated on the pages read.
+        Terms for ICD-10: not confirmed.
+
+  - id: icd10-mhlw-ja
+    heading: 'ICD-10 Japanese names, drug-price list (厚生労働省)'
+    source_ids: [icd10-mhlw-ja]
+    countries: [jp]
+    text: |
+      Owner: 厚生労働省 (MHLW)
+      Bundled: official Japanese names of the ICD-10 codes clinosim emits, from 基本分類表 (ICD-10
+        2013年版準拠), kihon2013.xlsx (clinosim/codes/authoritative/
+        icd10_mhlw_2013_ja.json; clinosim/codes/data/icd-10.yaml); ingredient and
+        product names from 薬価基準収載品目リスト (令和8年6月12日適用)
+        (clinosim/codes/authoritative/yj_mhlw_snapshot.json).
+      Page read on 2026-12-18: 「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
+        「当ホームページで公開している情報（以下「コンテンツ」といいます。）は、特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます。」
+        The further terms of the page are quoted in the entry for 厚生労働省・e-Stat below.
+        Whether the two Excel files carry their own rights notice was not checked.
+
+  - id: cpt
+    heading: 'CPT'
+    source_ids: [cpt]
+    countries: [us]
+    text: |
+      Owner: American Medical Association
+      Bundled: 95 CPT code numbers (clinosim/codes/data/cpt.yaml). No AMA descriptor
+        text: the English and Japanese labels are clinosim's own plain-language names,
+        and a FHIR Coding of CPT carries the code with no display.
+      CPT codes and descriptions only are copyright American Medical Association.
+        All rights reserved. Applicable FARS/DFARS apply.
+      Edition check: on 2026-12-18 all 95 code numbers were found in the CMS 2027
+        National Physician Fee Schedule Relative Value File, January release (RVU27A,
+        https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files/rvu27a;
+        zip SHA-256 7e6f24001f3c96e71db07073796121f74be303a4b8abad227313d7f8a70c87bb),
+        which CMS publishes without a licence step and which carries the copyright
+        statement above. That file does not state terms for redistributing CPT codes.
+      Page: https://www.ama-assn.org/practice-management/cpt/cpt-licensing returned
+        HTTP 403. Whether CPT code numbers alone may be redistributed under the MIT
+        licence is not confirmed; the question has been prepared for the AMA.
+      Users who store or redistribute generated data are responsible for any licence
+        they need for CPT content.
+
+  - id: ssk-medical-procedures
+    heading: '医科診療行為マスター'
+    source_ids: [ssk-medical-procedures]
+    countries: [jp]
+    text: |
+      Owner: 医療情報基盤・診療報酬審査支払機構 (formerly 社会保険診療報酬支払基金)
+      Bundled: master names of the codes clinosim emits, from s_ALL20261013.csv and s_ALL20261102.csv
+        (clinosim/codes/authoritative/shinryo_koui_ssk_20261013_ja.json;
+        clinosim/codes/data/k-codes.yaml).
+      Page read on 2026-12-18: https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
+        redirects to 「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」
+        https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html (page updated 2026年12月1日)
+        No terms for the master files on the page; the site-wide terms page was not
+        read. Not confirmed.
+
+  - id: dicom
+    heading: 'DICOM'
+    source_ids: [dicom]
+    countries: [us, jp]
+    text: |
+      Owner: National Electrical Manufacturers Association (NEMA)
+      Bundled: eight modality codes with their English names (clinosim/codes/data/dicom-modality.yaml): CR, CT, MR, US, XA, RF
+        and MG are in DICOM PS3.16 CID 29 (Acquisition Modality), the value set that FHIR R4 binds to ImagingStudy.modality;
+        ECG is a DICOM modality value outside CID 29. The Japanese names are clinosim's own.
+      DICOM® is the registered trademark of the National Electrical Manufacturers Association.
+      Pages read: "Current Edition" https://www.dicomstandard.org/current
+        "Publications and DICOMWeb™ Publications are published by and copyright owned by the National Electrical Manufacturers Association."
+        https://www.dicomstandard.org/dicom-terms-conditions (read 2026-12-18): copying is allowed for informational or personal
+        use with attribution; other republication needs NEMA's permission. The page does not address code values used in
+        software. Not confirmed for this use.
