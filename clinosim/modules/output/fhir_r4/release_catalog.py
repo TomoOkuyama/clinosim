@@ -91,6 +91,12 @@ def _procedures(emit: Emit, country: str, lang: str) -> None:
     assert system is not None
     for code in system.codes:
         emit({"resourceType": "Procedure", "code": _concept(key, code, lang)})
+    # The receipt codes a country's section table can emit in place of a section number (Issue #4982).
+    from clinosim.locale.procedure_receipt import receipt_code_rows
+
+    for rows in receipt_code_rows(country).values():
+        for row in rows:
+            emit({"resourceType": "Procedure", "code": _concept("jp-procedure-medical", row.code, lang)})
     from clinosim.codes.snomed import snomed_map
     from clinosim.locale.loader import load_clinician_roles
 
