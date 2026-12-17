@@ -6,6 +6,9 @@
 # Source: 総務省 全国地方公共団体コード (https://www.soumu.go.jp/denshijiti/code.html): the first two digits of each
 #   prefecture's code are its prefecture number, the numbering of JIS X 0401. 出典：総務省ホームページ。The 47 names
 #   and numbers were extracted and arranged by clinosim contributors (加工).
+#   Checked on 2026-12-17 against the 総務省 file 「都道府県コード及び市区町村コード」 (令和6年1月1日更新,
+#   https://www.soumu.go.jp/main_content/000925835.xlsx, SHA-256
+#   7d04c8a7f6a6e76a7823a0414a8422bf2b26bb6070766971df76eab58ea6ff78): all 47 names and numbers match.
 # Terms: JIS = Japanese Industrial Standards. Prefecture = one of Japan's 47 regional governments. More:
 #   docs/reference/glossary.md.
 #

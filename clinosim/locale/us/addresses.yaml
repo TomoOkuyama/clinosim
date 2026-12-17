@@ -6,32 +6,35 @@
 #   people live in that city. ZIP codes are written as text with the leading zero.
 # Units: weight: relative share (only the ratios matter). apartment_probability: probability per
 #   address (0.0 to 1.0).
-# Source: the ZIP codes are a hand-picked list of ZIP codes of these Massachusetts cities. No Census Bureau or
-#   USPS file is named for them and they have not been checked against one (earlier text named "US Census
-#   Bureau, USPS ZIP code database" without a file). The weights are modelling choices of this simulator.
+# Source: each ZIP code was checked against the US Census Bureau 2020 ZCTA to county subdivision relationship
+#   file (tab20_zcta520_cousub20_natl.txt, www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/, read
+#   2026-12-17, SHA-256 406d2f1b11692a185e930e53f63a68951e5b64dbb7b0cf201a934a8e54aee27b): every ZIP listed
+#   for a city is a 2020 ZCTA that overlaps that Massachusetts city or town. ZIP codes with no ZCTA (post office
+#   box or single-organization ZIPs where nobody lives) were removed. Census Bureau data are public. The weights
+#   are modelling choices of this simulator.
 # Terms: ZIP = US postal code. MA = Massachusetts. See docs/reference/glossary.md.
 #
 # Notes:
 #   US address data — Massachusetts area (northeastern US)
-#   Source: ZIP codes hand-picked per city, not checked against a named Census Bureau or USPS file (see Source above)
+#   Source: residential ZIP codes checked against the Census 2020 ZCTA file (see Source above)
 
 state: "MA"
 country: "US"
 
 # Cities/towns with ZIP codes (weighted by population)
 cities:
-  - {city: "Boston", zips: ["02101", "02108", "02109", "02110", "02111", "02113", "02114", "02115", "02116", "02118", "02119", "02120", "02121", "02122", "02124", "02125", "02126", "02127", "02128", "02129", "02130", "02131", "02132", "02134", "02135", "02136"], weight: 30}
-  - {city: "Worcester", zips: ["01601", "01602", "01603", "01604", "01605", "01606", "01607", "01608", "01609", "01610"], weight: 10}
-  - {city: "Springfield", zips: ["01101", "01103", "01104", "01105", "01107", "01108", "01109"], weight: 8}
+  - {city: "Boston", zips: ["02108", "02109", "02110", "02111", "02113", "02114", "02115", "02116", "02118", "02119", "02120", "02121", "02122", "02124", "02125", "02126", "02127", "02128", "02129", "02130", "02131", "02132", "02134", "02135", "02136"], weight: 30}
+  - {city: "Worcester", zips: ["01602", "01603", "01604", "01605", "01606", "01607", "01608", "01609", "01610"], weight: 10}
+  - {city: "Springfield", zips: ["01103", "01104", "01105", "01107", "01108", "01109"], weight: 8}
   - {city: "Cambridge", zips: ["02138", "02139", "02140", "02141", "02142"], weight: 7}
-  - {city: "Lowell", zips: ["01850", "01851", "01852", "01853", "01854"], weight: 6}
-  - {city: "Brockton", zips: ["02301", "02302", "02303"], weight: 5}
+  - {city: "Lowell", zips: ["01850", "01851", "01852", "01854"], weight: 6}
+  - {city: "Brockton", zips: ["02301", "02302"], weight: 5}
   - {city: "Quincy", zips: ["02169", "02170", "02171"], weight: 5}
-  - {city: "Lynn", zips: ["01901", "01902", "01903", "01904", "01905"], weight: 5}
+  - {city: "Lynn", zips: ["01901", "01902", "01904", "01905"], weight: 5}
   - {city: "Newton", zips: ["02458", "02459", "02460", "02461", "02462", "02464", "02465", "02466", "02467", "02468"], weight: 5}
   - {city: "Somerville", zips: ["02143", "02144", "02145"], weight: 4}
   - {city: "Framingham", zips: ["01701", "01702"], weight: 4}
-  - {city: "Brookline", zips: ["02445", "02446", "02447"], weight: 3}
+  - {city: "Brookline", zips: ["02445", "02446"], weight: 3}
   - {city: "Medford", zips: ["02155"], weight: 3}
   - {city: "Waltham", zips: ["02451", "02452", "02453"], weight: 3}
   - {city: "Arlington", zips: ["02474", "02476"], weight: 2}

@@ -587,7 +587,8 @@ U.S. Census Bureau
 Owner: U.S. Census Bureau
 Bundled: 1,083 surnames with weights from the 2010 surnames file (clinosim/locale/us/names.yaml); demographic
   values (clinosim/locale/us/demographics.yaml, marital_status.yaml). The ZIP codes of clinosim/locale/us/addresses.yaml
-  are a hand-picked list per city and are not taken from a named Census Bureau or USPS file.
+  were checked on 2026-12-17 against the 2020 ZCTA to county subdivision relationship file
+  (tab20_zcta520_cousub20_natl.txt); ZIP codes with no 2020 ZCTA were removed.
 Pages read on 2026-12-15:
   https://www.census.gov/about/policies/open-gov/open-data.html: no licence, copyright or redistribution statement; it asks for citation:
     "Proper citation ensures that Census Bureau statistical products ... can be discovered, reused"
