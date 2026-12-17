@@ -1,4 +1,4 @@
-"""FHIR R4 Immunization builder (CVX-coded adult vaccine history).
+"""FHIR R4 Immunization builder (CVX-coded vaccine history (YJ-coded in JP)).
 
 Builds FHIR Immunization resources (not Observation; resource type
 distinct) from CIF ImmunizationRecord entries. Extracted from
@@ -19,7 +19,12 @@ from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key
-from clinosim.modules.immunization.engine import vaccine_administration, vaccine_program
+from clinosim.modules.immunization.engine import (
+    records_vaccines_with_yj,
+    vaccine_administration,
+    vaccine_program,
+    vaccine_yj,
+)
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
@@ -154,16 +159,25 @@ def _bb_immunizations(ctx: BundleContext) -> list[dict]:
             continue
 
         display = code_lookup("cvx", cvx, lang)
-        coding: dict[str, Any] = {"system": get_system_uri("cvx"), "code": cvx}
-        # Issue #3026: CVX is English-only; the coding keeps the English
-        # display and the localized name goes in ``text``.
-        display_en = code_lookup("cvx", cvx, "en")
-        if display_en and display_en != cvx:
-            coding["display"] = display_en
-
-        vaccine_code: dict[str, Any] = {"coding": [coding]}
-        if display and display != cvx:
-            vaccine_code["text"] = display
+        # Issue #4978: a country that records its vaccines with YJ drug codes (JP) emits only the YJ coding
+        # (display = the official Japanese name) with the vaccine's Japanese name in ``text``; a vaccine
+        # without a YJ code there is text only. Every other country keeps the CVX coding.
+        yj = vaccine_yj(ctx.country, cvx)
+        vaccine_code: dict[str, Any]
+        if yj:
+            vaccine_code = dual_slot_concept("yj", yj, lang, text=display if display and display != cvx else None)
+        elif records_vaccines_with_yj(ctx.country):
+            vaccine_code = {"text": display} if display and display != cvx else {}
+        else:
+            coding: dict[str, Any] = {"system": get_system_uri("cvx"), "code": cvx}
+            # Issue #3026: CVX is English-only; the coding keeps the English
+            # display and the localized name goes in ``text``.
+            display_en = code_lookup("cvx", cvx, "en")
+            if display_en and display_en != cvx:
+                coding["display"] = display_en
+            vaccine_code = {"coding": [coding]}
+            if display and display != cvx:
+                vaccine_code["text"] = display
 
         # occurrence_date may be a date object or ISO string; normalize via FP-UNIFY-2 helper
         occ_str = to_fhir_datetime(occurrence)

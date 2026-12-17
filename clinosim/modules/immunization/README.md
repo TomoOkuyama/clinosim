@@ -58,6 +58,7 @@ from clinosim.modules.immunization.engine import (
     generate_pregnancy_tdap,         # (patient, as_of, rng, country, default_nurse="")
                                      #   -> list[ImmunizationRecord] (US only)
     load_schedule,                   # (country) -> {vaccine_name: {cvx, min_age, frequency, ...}}
+    vaccine_yj,                      # (country, cvx) -> YJ drug code JP records the vaccine with, "" if none (Issue #4978)
     IMMUNIZATION_NOT_DONE_RECORDING_RATE,  # 0.02
 )
 from clinosim.modules.immunization.enricher import enrich_immunizations

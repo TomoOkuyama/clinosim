@@ -120,7 +120,7 @@ def _documents(emit: Emit, country: str, lang: str) -> None:
 
 
 def _vaccines(emit: Emit, country: str, lang: str) -> None:
-    from clinosim.modules.immunization.engine import load_schedule
+    from clinosim.modules.immunization.engine import load_schedule, records_vaccines_with_yj, vaccine_yj
     from clinosim.modules.immunization.enricher import ed_vaccine_cvx
 
     cvx: dict[str, None] = dict.fromkeys(ed_vaccine_cvx())
@@ -129,7 +129,11 @@ def _vaccines(emit: Emit, country: str, lang: str) -> None:
         for product in vaccine.get("products") or []:
             cvx[str(product["cvx"])] = None
     for code in cvx:
-        emit({"resourceType": "Immunization", "vaccineCode": _concept("cvx", code, lang)})
+        # Issue #4978: a country that records vaccines with YJ codes (JP) emits the YJ coding, or text only.
+        if vaccine_yj(country, code):
+            emit({"resourceType": "Immunization", "vaccineCode": _concept("yj", vaccine_yj(country, code), lang)})
+        elif not records_vaccines_with_yj(country):
+            emit({"resourceType": "Immunization", "vaccineCode": _concept("cvx", code, lang)})
 
 
 def _allergens(emit: Emit, country: str, lang: str) -> None:
