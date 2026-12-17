@@ -182,11 +182,17 @@ def _lab_panels(idx: _Index) -> dict[str, str]:
     panels: dict[str, str] = {}
     for dr in idx.by_type.get("DiagnosticReport", []):
         observations = [o for o in (idx.get("Observation", r) for r in dr.get("result") or []) if o is not None]
-        if len({_code(o.get("code")) for o in observations}) < 2:
+        if len({_analyte(o.get("code")) for o in observations}) < 2:
             continue
         for obs in observations:
             for based_on in obs.get("basedOn") or []:
-                panels.setdefault(ref_id(based_on), _code(dr.get("code")))
+                # A Japanese laboratory report carries one code whatever its panel (JP_DocumentCodes_CS 11502-2), and
+                # one report can hold the results of two panel orders; the panel is told by the order's own text
+                # (Issue #4981).
+                order = idx.get("ServiceRequest", based_on) or {}
+                panels.setdefault(
+                    ref_id(based_on), f"{_code(dr.get('code'))}|{(order.get('code') or {}).get('text') or ''}"
+                )
     return panels
 
 
