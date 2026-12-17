@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![FHIR](https://img.shields.io/badge/output-HL7%20FHIR%20R4%20Bulk-orange)](https://hl7.org/fhir/uv/bulkdata/)
 
-**Developed at [InterSystems](https://www.intersystems.com/) · Not an official InterSystems product ([details](#affiliation))**
+**Developed by an [InterSystems](https://www.intersystems.com/) employee · Not an official InterSystems product ([details](#affiliation))**
 
 🩺 **[For clinicians: correct or add medical content (no programming needed)](docs/clinical/README.md)**  |  📚 **[Documentation site](https://tomookuyama.github.io/clinosim/)**  |  🇯🇵 **[README.ja.md](README.ja.md)**
 
@@ -101,7 +101,7 @@ If you train, evaluate or test on clinosim output (the presets `us-100`, `us-100
 
 ## Affiliation
 
-clinosim is developed by an engineer at **InterSystems** and released
+clinosim is developed by an **InterSystems** employee and released
 under the MIT License as an open-source contribution to the healthcare
 AI developer community.
 

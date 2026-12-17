@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![FHIR](https://img.shields.io/badge/output-HL7%20FHIR%20R4%20Bulk-orange)](https://hl7.org/fhir/uv/bulkdata/)
 
-**[InterSystems](https://www.intersystems.com/) のエンジニアが開発 · InterSystems の公式製品ではありません ([詳細](#所属について))**
+**[InterSystems](https://www.intersystems.com/) の社員が開発 · InterSystems の公式製品ではありません ([詳細](#所属について))**
 
 🩺 **[臨床の方へ: 医療内容の訂正・追加 (プログラミング不要)](docs/clinical/README.ja.md)**  |  📚 **[ドキュメントサイト (英語)](https://tomookuyama.github.io/clinosim/)**  |  🇺🇸 **[README.md](README.md)**
 
@@ -101,7 +101,7 @@ clinosim の出力 (プリセット `us-100`、`us-1000`、`jp-100`、`jp-1000`�
 
 ## 所属について
 
-clinosim は **InterSystems** のエンジニアが開発し、医療 AI 開発者
+clinosim は **InterSystems** の社員が開発し、医療 AI 開発者
 コミュニティへのオープンソースでの貢献として MIT ライセンスで
 公開しているものです。
 
