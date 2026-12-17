@@ -71,11 +71,13 @@ def _apply(concept: dict[str, Any], rule: LoincRule, policy: LoincPolicy, lang: 
             return
     elif rule.action == "replace" and rule.to:
         added.append(_target_coding(rule.to, lang))
-    elif rule.action == "map":
-        for coding in loinc:
-            target = policy.document_codes.get(str(coding.get("code")))
-            if target:
-                added.append(_target_coding(target, lang))
+    elif rule.action in ("map", "map_or_keep"):
+        table = policy.tables[rule.table or ""]
+        mapped = [(c, table.get(str(c.get("code")))) for c in loinc]
+        if rule.action == "map_or_keep":
+            # A LOINC coding without an entry stays; one with an entry is replaced.
+            kept += [c for c, target in mapped if target is None]
+        added = [_target_coding(target, lang) for _, target in mapped if target is not None]
     present = {(c.get("system"), c.get("code")) for c in kept}
     for new in added:
         if (new["system"], new["code"]) not in present:

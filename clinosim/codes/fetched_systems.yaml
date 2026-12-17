@@ -2,7 +2,7 @@
 #   (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) instead of from a file shipped with clinosim. For each code
 #   system it names the package and the CodeSystem file inside it.
 # Affects: Every Japanese code and display text in the generated FHIR output, CSV and narratives that comes from one of
-#   these packages: document type and section codes, discharge disposition, health-checkup codes, allergen codes,
+#   these packages: document type and section codes, vital-sign and social-history codes, discharge disposition, health-checkup codes, allergen codes,
 #   JLAC10 laboratory names, disease and medication-usage codes.
 # Read by: clinosim/codes/loader.py (the code lookup), which asks clinosim/codes/fetched.py for the concepts. The
 #   Japanese-generation preflight (clinosim/codes/fetched.py, enforce_fetched_content) stops a command when a package
@@ -61,6 +61,12 @@ systems:
 
   # ---- jpfhir-terminology 2.2606.0 (source jpfhir-terminology)
   # Japanese code systems that stand in for SNOMED CT in Japanese output (Issue #4946).
+  jp-vital-signs-code:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationvitalsignscode-cs.json}
+  jp-social-history-code:
+    resources:
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationsocialhistorycode-cs.json}
   jp-route-codes:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationroutehl70162-cs.json}

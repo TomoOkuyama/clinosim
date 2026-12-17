@@ -19,7 +19,7 @@ from clinosim.locale._io import _country_dir
 
 __all__ = ["ACTIONS", "LoincPolicy", "LoincRule", "TargetCode", "load_loinc_policy"]
 
-ACTIONS = ("drop_if_coded", "drop", "replace", "map")
+ACTIONS = ("drop_if_coded", "drop", "replace", "map", "map_or_keep")
 
 
 class _TargetModel(BaseModel):
@@ -41,6 +41,7 @@ class _RuleModel(BaseModel):
     action: str
     category: list[str] = Field(default_factory=list)
     to: _TargetModel | None = None
+    table: str | None = None
 
     @field_validator("action")
     @classmethod
@@ -53,6 +54,8 @@ class _RuleModel(BaseModel):
     def _replace_has_target(self) -> _RuleModel:
         if (self.action == "replace") != (self.to is not None):
             raise ValueError("`to` is given when, and only when, the action is `replace`")
+        if (self.action in ("map", "map_or_keep")) != (self.table is not None):
+            raise ValueError("`table` is given when, and only when, the action is `map` or `map_or_keep`")
         return self
 
 
@@ -62,7 +65,14 @@ class _PolicyFile(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     rules: list[_RuleModel]
-    document_codes: dict[str, _TargetModel] = Field(default_factory=dict)
+    tables: dict[str, dict[str, _TargetModel]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _tables_exist(self) -> _PolicyFile:
+        missing = sorted({r.table for r in self.rules if r.table and r.table not in self.tables})
+        if missing:
+            raise ValueError(f"rules name tables that the file does not define: {missing}")
+        return self
 
 
 @dataclass(frozen=True)
@@ -83,6 +93,7 @@ class LoincRule:
     action: str
     category: tuple[str, ...] = ()
     to: TargetCode | None = None
+    table: str | None = None
 
 
 @dataclass(frozen=True)
@@ -90,7 +101,7 @@ class LoincPolicy:
     """The loaded rule of one country."""
 
     rules: tuple[LoincRule, ...]
-    document_codes: dict[str, TargetCode]
+    tables: dict[str, dict[str, TargetCode]]
 
     def rules_for(self, resource_type: str) -> tuple[LoincRule, ...]:
         """The rules of a resource type, in file order (the first that fits an element wins)."""
@@ -112,7 +123,9 @@ def load_loinc_policy(country: str) -> LoincPolicy | None:
             r.action,
             tuple(r.category),
             TargetCode(r.to.system, r.to.code) if r.to else None,
+            r.table,
         )
         for r in data.rules
     )
-    return LoincPolicy(rules, {k: TargetCode(v.system, v.code) for k, v in data.document_codes.items()})
+    tables = {name: {k: TargetCode(v.system, v.code) for k, v in table.items()} for name, table in data.tables.items()}
+    return LoincPolicy(rules, tables)
