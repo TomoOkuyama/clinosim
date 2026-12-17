@@ -77,7 +77,8 @@ def test_a_checkup_body_measurement_is_a_vital_sign_echeckup_observation(lab_nam
 @pytest.mark.parametrize(("lab_name", "unit"), [("HbA1c", "%"), ("LDL", "mg/dL")])
 def test_a_checkup_specimen_test_stays_a_laboratory_result(lab_name: str, unit: str) -> None:
     obs, specimen = _finished(_obs(lab_name, 6.0, unit))
-    assert any(c["system"] == _LOINC for c in obs["code"]["coding"])
+    # Issue #4981: Japanese laboratory practice codes the test by its checkup item (JLAC10), no LOINC beside it.
+    assert not any(c["system"] == _LOINC for c in obs["code"]["coding"])
     assert any(c["system"] == _ITEM_SYSTEM for c in obs["code"]["coding"])
     assert [c["coding"][0]["code"] for c in obs["category"]] == ["laboratory"]
     assert _PROFILE in obs["meta"]["profile"]

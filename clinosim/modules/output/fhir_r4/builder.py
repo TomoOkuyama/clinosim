@@ -124,6 +124,7 @@ from clinosim.modules.output.fhir_r4.post_process import (
     _strip_forbidden_observation_reference_range_extensions,
     _strip_japanese_display_on_english_only_systems,
 )
+from clinosim.modules.output.fhir_r4.post_process.loinc_policy import apply_country_loinc_policy
 from clinosim.modules.output.fhir_r4.post_process.narrative import add_generated_narrative, narrative_countries
 
 # Post-emit helpers (fhir_r4/post_process/).
@@ -823,6 +824,9 @@ def _finalize_resource(resource: dict, country: str, roster_map: dict[str, dict]
     apply_country_snomed_policy(resource, country)
     if specimen is not None:
         apply_country_snomed_policy(specimen, country)
+    # Issue #4981: LOINC stays out of the elements a country codes with its own system
+    # (locale/<cc>/code_mapping_loinc.yaml).
+    apply_country_loinc_policy(resource, country)
     return specimen
 
 

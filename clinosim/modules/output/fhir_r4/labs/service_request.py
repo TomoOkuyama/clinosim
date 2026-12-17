@@ -52,6 +52,8 @@ from clinosim.modules.order.panel_grouping import load_panel_definitions
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import (
     display_entry,
+    is_instrument_result,
+    is_procedure_result,
     is_questionnaire_score,
     system_coding,
     text_if_localized,
@@ -436,6 +438,7 @@ def _build_sr_code_field(
     code: str,
     display: str,
     text: str,
+    codings: tuple[dict[str, Any], ...] = (),
 ) -> dict[str, Any]:
     """Build `ServiceRequest.code` while skipping the coding[] entry on empty code.
 
@@ -449,6 +452,12 @@ def _build_sr_code_field(
     the 2026-07-16 fhir-jp-validator feedback.
     """
     code_field: dict[str, Any] = {}
+    if codings:
+        # Issue #4981: the laboratory Observation's own codings (JLAC10 and the JP-CLINS slices).
+        code_field["coding"] = [dict(c) for c in codings]
+        if text:
+            code_field["text"] = text
+        return code_field
     if code and system == get_system_uri("loinc"):
         # Issue #3026: LOINC is English-only; the coding keeps the English
         # display and the localized name stays in ``text``.
@@ -1042,6 +1051,9 @@ class LabOrderCode(NamedTuple):
     text: str
     system_key: str  # code-system key the coding is emitted under
     loinc_fallback: bool  # True when a JP order fell back to LOINC
+    # The laboratory Observation's own codings (JLAC10 and the JP-CLINS slices) of a stand-alone test in a country
+    # whose lab code system is not LOINC; empty for a panel and for a LOINC country (Issue #4981).
+    codings: tuple[dict[str, Any], ...] = ()
 
 
 def standalone_lab_order_code(o: Any, lang: str, country: str) -> LabOrderCode:
@@ -1123,6 +1135,7 @@ def standalone_lab_order_code(o: Any, lang: str, country: str) -> LabOrderCode:
 
     order = o if isinstance(o, dict) else dataclasses.asdict(o)
     result = order.get("result") or {}
+    own_codings: tuple[dict[str, Any], ...] = ()
     if panel_def is not None:
         # A panel ordered by an alias is titled like the panel (Issue #2632).
         text = localized_field(panel_def, "display", lang)
@@ -1130,12 +1143,24 @@ def standalone_lab_order_code(o: Any, lang: str, country: str) -> LabOrderCode:
         _codings, text = lab_observation_coding(
             result.get("lab_name") or canonical_lab_name(display_name), order, result, country_code
         )
+        # Issue #4981: a test is ordered by the code its result carries (the 17-digit JLAC10 code of JP-CLINS), not by
+        # the 5-digit analyte part.
+        # A procedure or an instrument result (a spirometry, a questionnaire score) is no laboratory analyte.
+        _analyte = result.get("lab_name") or canonical_lab_name(display_name)
+        if (
+            resolved_code
+            and country_profile(country_code).code_system("lab") != "loinc"
+            and not is_procedure_result(_analyte)
+            and not is_instrument_result(_analyte)
+        ):
+            own_codings = tuple(_codings)
     return LabOrderCode(
         code=resolved_code,
         display=loinc_display,
         text=text,
         system_key=code_system_key,
         loinc_fallback=used_loinc_fallback,
+        codings=own_codings,
     )
 
 
@@ -1167,6 +1192,7 @@ def _build_standalone_sr(
         lang=lang,
         country=country,
         code_system_override_key=code.system_key if code.loinc_fallback else None,
+        codings=code.codings,
         earliest_dr_issued=earliest_dr_issued,
         attribution=attribution,
     )
@@ -1185,6 +1211,7 @@ def _build_sr_skeleton(
     lang: str,
     country: str,
     code_system_override_key: str | None = None,
+    codings: tuple[dict[str, Any], ...] = (),
     earliest_dr_issued: str = "",
     attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
@@ -1299,6 +1326,7 @@ def _build_sr_skeleton(
             code=loinc_code,
             display=loinc_display,
             text=loinc_text,
+            codings=codings,
         ),
         "subject": patient_ref(patient_id),
         "encounter": encounter_ref(routed_encounter_id),

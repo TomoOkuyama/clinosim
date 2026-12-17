@@ -454,7 +454,8 @@ def test_bb_service_requests_standalone_resolves_internal_name_via_code_map_jp()
     assert coding["code"] != "WBC", (
         f"Stand-alone SR.code.coding[].code must be a JLAC10 code, not the internal test name. Got {coding['code']!r}"
     )
-    assert coding["code"] == "2A010", f"WBC must resolve to JLAC10 2A010 via JP code_map. Got {coding['code']!r}"
+    # Issue #4981: the test is ordered by the code its result carries (the 17-digit JLAC10 code of JP-CLINS).
+    assert coding["code"] == _jp_result_code("WBC"), f"WBC must carry its result's JLAC10 code. Got {coding['code']!r}"
     # FHIR rule: display must not equal code
     assert coding["code"] != coding["display"], (
         f"SR.code.coding display must not equal code. Got display={coding['display']!r}"
@@ -497,7 +498,16 @@ def test_bb_service_requests_jp_falls_back_to_loinc_when_jlac10_missing():
     sr = resources[0]
     coding = sr["code"]["coding"][0]
     # Should resolve to JLAC10 (primary JP map), not fall back to LOINC
-    assert coding["code"] == "2A010", f"JP path should use JLAC10 2A010, not LOINC 6690-2. Got {coding['code']!r}"
+    assert coding["code"] == _jp_result_code("WBC"), (
+        f"JP path should use JLAC10, not LOINC 6690-2. Got {coding['code']!r}"
+    )
+
+
+def _jp_result_code(lab_name: str) -> str:
+    """The first (JLAC10) code of the laboratory Observation of ``lab_name`` in a Japanese record."""
+    from clinosim.modules.output.fhir_r4.labs.observations import lab_observation_coding
+
+    return str(lab_observation_coding(lab_name, {}, {}, "JP")[0][0]["code"])
 
 
 # ---------------------------------------------------------------------------

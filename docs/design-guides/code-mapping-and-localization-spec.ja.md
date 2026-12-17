@@ -151,6 +151,15 @@ CRP: "5C070"
 - 要素ごとの binding 強度は JP Core・JP-CLINS・eCheckupReport のパッケージで確認した。SNOMED 系 value set への required binding を持つ要素は無い。日本のコード体系がある所は SNOMED を置き換える (経路: JP 投与経路、診療科・職種、処置の区分と転帰、血液型: JP-CLINS の結果区分、検体: JLAC10 材料、検査の判定: v3 ObservationInterpretation)。パスと判断の全体は YAML の `jp` / `jp_at` / `elements` と、導入した pull request の表 (Issue #4946) にある。
 - ガード: `tests/unit/locale/test_snomed_policy_4946.py` (規則ファイルの読込、日本のコードの実在、生成が出す SNOMED 識別子すべてに概念があること、US が不変であること、小規模な日本向けコホートに SNOMED coding が無いこと)。
 
+#### 日本向け出力の LOINC
+
+日本の診療では検査を JLAC10 で、文書を JP Core の文書コードセットで表す。そのため FHIR 出力は、日本のプロファイルが求めない箇所の LOINC を外す。`locale/<country>/code_mapping_loinc.yaml` (kind `country-mapping`、モデルは `locale/loinc_policy.py`) を持つ国は、仕上がったリソースを `post_process/loinc_policy.py` (`_finalize_resource` から呼ぶ) が書き換える。このファイルを持たない国 (US) は LOINC coding をすべて保つ。builder は国際的な coding を出し続け、国で分岐しない。
+
+- `rules`: リソース種別、リソースの category コード (任意)、ドット区切りの要素パス、動作。`drop_if_coded` は他の coding が残るときだけ LOINC を外す (他に coding が無い結果は LOINC を保つ)。`drop` は外す。`replace` は外して `to` のコード (`JP_DiagnosticReport_LabResult` の検体検査報告書スライス 11502-2) を足す。`map` は同種の文書の `JP_DocumentCodes_CS` のコードを `document_codes` 表から引いて置き換え、表に無ければ外す。最初に合う規則を使う。panel・検査・文書の名前は `CodeableConcept.text` (または section の title) に残る。
+- 日本のプロファイルが固定または必須とする LOINC はどの規則にも名前が出ないので残る。報告書の category LP29693-6 と LP29684-5 (`JP_DiagnosticReportCategory_VS`)、質問票スコアの instrument コード、日本のコードセットをまだ使っていない要素 (導入した pull request に一覧、Issue #4981)。
+- 単独の検査は、5 桁の分析物部分でなく、結果の coding (JP-CLINS スライスの 17 桁 JLAC10、ローカルコード) でオーダし報告する。
+- ガード: `tests/unit/locale/test_loinc_policy_4981.py`。
+
 ### 3.5 カタログ
 
 | カタログ | ファイル | エントリの形 |

@@ -878,6 +878,7 @@ def _single_test_report_code(anchor: Any, country: str) -> tuple[dict, str]:
         code=resolved.code,
         display=resolved.display,
         text=resolved.text,
+        codings=resolved.codings,
     )
     return (code, resolved.text)
 
