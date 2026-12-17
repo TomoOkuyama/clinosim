@@ -52,9 +52,9 @@ dvt_prophylaxis:
   default_country: US
   regimens:
     # US: Lovenox (enoxaparin) US prescribing information (openFDA / DailyMed
-    # label, effective 2026-04-27): 1.1 prophylaxis of DVT in "medical
-    # patients who are at risk for thromboembolic complications due to
-    # severely restricted mobility during acute illness"; 2.2 "40 mg once a
+    # label, effective 2026-04-27): 1.1 prophylaxis of DVT in medical
+    # patients at risk of thromboembolism from severely restricted mobility
+    # during acute illness; 2.2 "40 mg once a
     # day administered by subcutaneous injection" for them; 2.3 / Table 1 and
     # 8.7: in severe renal impairment (creatinine clearance < 30 mL/min)
     # prophylaxis in medical patients is "30 mg administered subcutaneously

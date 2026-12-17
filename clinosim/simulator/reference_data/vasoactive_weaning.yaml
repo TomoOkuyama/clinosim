@@ -33,13 +33,12 @@
 #   Sources read: Surviving Sepsis Campaign 2021, Recommendation 9: 'For adults with septic shock on
 #     vasopressors, we recommend an initial target mean arterial pressure (MAP) of 65 mm Hg over higher
 #     MAP targets' (-> map_target_mmhg). Norepinephrine bitartrate injection, US FDA prescribing
-#     information (openFDA set id 0ea48ab6-e166-df31-b132-70ef982a2d02), 2.1 Discontinuation: 'When
-#     discontinuing the infusion, reduce the flow rate gradually. Avoid abrupt withdrawal.'; 5.2
-#     Hypotension after Abrupt Discontinuation: 'Sudden cessation of the infusion rate may result in
-#     marked hypotension.' (-> the infusion is stopped only after a stable period, and the patient is
+#     information (openFDA set id 0ea48ab6-e166-df31-b132-70ef982a2d02), 2.1 Discontinuation: the flow
+#     rate is reduced gradually, not withdrawn abruptly; 5.2 Hypotension after Abrupt Discontinuation:
+#     sudden cessation can cause marked hypotension (-> the infusion is stopped only after a stable period, and the patient is
 #     observed off support before discharge). Dobutamine in 5% dextrose injection, US FDA prescribing
-#     information (openFDA set id 3418aa46-2d9a-39f3-e063-6294a90a2961), Precautions: 'ECG and blood
-#     pressure should be continuously monitored' (an inotrope infusion is monitored care, not care at
+#     information (openFDA set id 3418aa46-2d9a-39f3-e063-6294a90a2961), Precautions: ECG and blood
+#     pressure are monitored continuously (an inotrope infusion is monitored care, not care at
 #     home).
 #   The lengths of the stable window (one day of recorded pressures), of the observation off support (one
 #     hospital day) and the extension cap are modelling choices of this simulator: the sources require a

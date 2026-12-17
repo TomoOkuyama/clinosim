@@ -36,20 +36,19 @@
 # while it runs. Sources (US FDA prescribing information, read on DailyMed /
 # openFDA):
 #   - Norepinephrine bitartrate injection: the infusion is titrated to
-#     maintain "a low to normal blood pressure (usually 80 mm Hg to 100 mm Hg
-#     systolic)" (Dosage and Administration 2.2) — a supported pressure is
+#     maintain a low-to-normal pressure of about 80 to 100 mm Hg systolic
+#     (Dosage and Administration 2.2) — a supported pressure is
 #     not evidence that the patient tolerates antihypertensives.
-#   - Carvedilol tablets: contraindicated in "cardiogenic shock or
-#     decompensated heart failure requiring the use of IV inotropic therapy";
-#     such patients "should first be weaned from intravenous therapy"
+#   - Carvedilol tablets: contraindicated in cardiogenic shock and in
+#     decompensated heart failure that needs intravenous inotropes; such
+#     patients are first weaned from intravenous therapy (Contraindications 4).
+#   - Metoprolol tartrate injection: contraindicated with a systolic pressure
+#     below 100 mmHg and in cardiogenic shock or decompensated heart failure
 #     (Contraindications 4).
-#   - Metoprolol tartrate injection: contraindicated with "systolic blood
-#     pressure <100 mmHg" and in "cardiogenic shock or decompensated heart
-#     failure" (Contraindications 4).
-#   - Nitroglycerin in 5% dextrose injection: "Severe hypotension and shock
-#     may occur with even small doses of nitroglycerin" (Precautions).
-#   - Furosemide tablets: "Excessive diuresis may cause dehydration and blood
-#     volume reduction with circulatory collapse" (Precautions).
+#   - Nitroglycerin in 5% dextrose injection: severe hypotension and shock can
+#     occur even at small doses (Precautions).
+#   - Furosemide tablets: excessive diuresis can cause dehydration, lower the
+#     blood volume and lead to circulatory collapse (Precautions).
 
 metadata:
   kind: reference

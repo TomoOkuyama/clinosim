@@ -88,11 +88,9 @@
 #   - US famotidine injection (Issue #3917): openFDA drug label "Famotidine"
 #     (api.fda.gov /drug/label.json, generic_name famotidine, route
 #     intravenous), "Dosage Adjustments for Patients with Moderate or Severe
-#     Renal Insufficiency": "In adult patients with moderate (creatinine
-#     clearance < 50 mL/min) or severe (creatinine clearance < 10 mL/min) renal
-#     insufficiency ... the dose of Famotidine Injection may be reduced to half
-#     the dose, or the dosing interval may be prolonged to 36 to 48 hours".
-#     The half dose below 50 mL/min is the rule kept (interval unchanged).
+#     Renal Insufficiency": in adults with moderate (creatinine clearance < 50
+#     mL/min) or severe (< 10 mL/min) insufficiency the dose may be halved, or
+#     the interval prolonged to 36 to 48 hours. The half dose below 50 mL/min is the rule kept (interval unchanged).
 #   - JP famotidine injection (Issue #3917): ガスター注射液20mg 用法・用量に関連する
 #     注意 (read as reproduced at medley.life/medicines/prescription/2325401A2027/doc/,
 #     the package insert text): "1回20mg1日2回投与を基準とする場合" Ccr 60以上
@@ -103,12 +101,11 @@
 #     (api.fda.gov /drug/label.json, generic_name vancomycin hydrochloride,
 #     route intravenous; e.g. Gland Pharma, effective 2026-01-30), Dosage and
 #     Administration, "Patients with Impaired Renal Function and Elderly
-#     Patients": "The dosage of vancomycin hydrochloride for injection per day
-#     in mg is about 15 times the glomerular filtration rate in mL/min (see
-#     following table)", table of creatinine clearance (mL/min) -> vancomycin
+#     Patients": the daily dose in mg is about 15 times the glomerular
+#     filtration rate in mL/min, with a table of creatinine clearance (mL/min) -> vancomycin
 #     dose (mg/24 h): 100 1,545; 90 1,390; 80 1,235; 70 1,080; 60 925; 50 770;
-#     40 620; 30 465; 20 310; 10 155. "The initial dose should be no less than
-#     15 mg/kg, even in patients with mild to moderate renal insufficiency."
+#     40 620; 30 465; 20 310; 10 155. The label sets the initial dose at no less
+#     than 15 mg/kg even in mild to moderate insufficiency.
 #     A clearance between two rows takes the row at or above it (the bands are
 #     "up to" the row's clearance), and a clearance below 10 takes the 10 row;
 #     the label's table "is not valid for functionally anephric patients" and
@@ -128,11 +125,10 @@
 #     00dd6da7-50a8-44c9-b2dc-7948973df392, effective 2026-01-07; the same text
 #     in Hikma 1dc9de56-e259-4546-a1db-23119a8a088e, 2026-05-14), "Dosage
 #     Adjustment for Patients With Reduced Renal Function": 55 or greater full
-#     doses; 35 to 54 "full doses but dosage should be restricted to at least 8
-#     hour intervals" (the q8h order stands, no band); 11 to 34 "1/2 the usual
+#     doses; 35 to 54 full doses at intervals of at least 8
+#     hours (the q8h order stands, no band); 11 to 34 "1/2 the usual
 #     dose every 12 hours"; 10 or less "1/2 the usual dose every 18 to 24
-#     hours" (24 h kept); "All reduced dosage recommendations apply after an
-#     initial loading dose appropriate to the severity of the infection"
+#     hours" (24 h kept); the reduced doses apply after a normal loading dose
 #     (first_dose_unchanged).
 #   - US ampicillin / sulbactam: "Ampicillin and Sulbactam for Injection"
 #     (Hikma, a65a70bf-4283-4bc0-b576-00c9ab29bd64, 2026-03-25), Impaired Renal
@@ -156,20 +152,19 @@
 #     "Ccr<30 1回200mgを24時間ごとに投与".
 #   - US cefotaxime: "Cefotaxime for Injection" (Hikma, ed23b6bc-32c7-4c50-
 #     a53d-313ae78e5623, 2024-04-11; the same text in CLAFORAN, SteriMax,
-#     434fb630-c8d6-4583-b3ee-8e4ba6552c3d, 2026-08-14), Precautions: "the dose
-#     of cefotaxime sodium be halved in patients with estimated creatinine
-#     clearances of less than 20 mL/min/1.73 m 2" (interval unchanged).
+#     434fb630-c8d6-4583-b3ee-8e4ba6552c3d, 2026-08-14), Precautions: the
+#     dose is halved at an estimated creatinine clearance below 20
+#     mL/min/1.73 m2 (interval unchanged).
 #   - US aztreonam: AZACTAM (E.R. Squibb, 9a105eaf-ee77-4016-beeb-d425a5565db2,
-#     2025-12-15), Renal Impairment in Adult Patients: "halved in patients with
-#     estimated creatinine clearances between 10 and 30 mL/min/1.73 m 2 after an
-#     initial loading dose of 1g or 2 g"; below 10 "The maintenance dose should
-#     be one-fourth of the usual initial dose given at the usual fixed interval
-#     of 6, 8, or 12 hours" (first_dose_unchanged).
+#     2025-12-15), Renal Impairment in Adult Patients: the dose is halved
+#     at 10 to 30 mL/min/1.73 m2 after an initial loading dose of 1 g or 2 g;
+#     below 10 the maintenance dose is one-fourth of the usual initial dose at
+#     the usual fixed interval of 6, 8, or 12 hours (first_dose_unchanged).
 #   - US imipenem / cilastatin: PRIMAXIN IV (Merck, f41d8abd-7792-4918-1b93-
 #     bd83ea01955e, 2024-07-05), 2.3, Table 3, the 500 mg every 6 hours row:
 #     < 90 to >= 60 400 mg every 6 hours; < 60 to >= 30 300 mg every 6 hours;
 #     < 30 to >= 15 200 mg every 6 hours. Below 15 the label says not to give it
-#     "unless hemodialysis is instituted within 48 hours" and doses a dialysis
+#     unless hemodialysis starts within 48 hours, and doses a dialysis
 #     patient by the 15-29 row; the 15-29 row is kept (no "avoid" rule), and is
 #     the hemodialysis row of Issue #4646 below.
 #   Not listed: JP vancomycin (the PMDA package insert of vancomycin
@@ -208,14 +203,14 @@
 #     table in Baxter be5f8ca6-7232-423a-a2d5-cccb7abe7921, 2026-06-25, and
 #     Hospira e80c27e2-164d-4836-ba24-c160d75dc5d3, 2024-11-06), read on
 #     2026-11-29, 2.3 "Dosage Adjustments in Patients with Renal Impairment",
-#     Table 2 "Recommended Maintenance Schedule": greater than 60 "500 mg every
-#     12 hours | 1 g every 12 hours | 2 g every 12 hours | 2 g every 8 hours";
-#     30 to 60 "500 mg every 24 hours | 1 g every 24 hours | 2 g every 24
-#     hours | 2 g every 12 hours"; 11 to 29 "500 mg every 24 hours | 500 mg
-#     every 24 hours | 1 g every 24 hours | 2 g every 24 hours"; less than 11
-#     "250 mg every 24 hours | 250 mg every 24 hours | 500 mg every 24 hours |
-#     1 g every 24 hours"; "the recommended initial dose ... should be the same
-#     as in patients with CrCL greater than 60 mL/min" (first_dose_unchanged).
+#     Table 2 "Recommended Maintenance Schedule", four usual-regimen columns:
+#     greater than 60 mL/min 500 mg every 12 hours | 1 g every 12 hours | 2 g
+#     every 12 hours | 2 g every 8 hours; 30 to 60 500 mg every 24 hours | 1 g
+#     every 24 hours | 2 g every 24 hours | 2 g every 12 hours; 11 to 29 500 mg
+#     every 24 hours | 500 mg every 24 hours | 1 g every 24 hours | 2 g every 24
+#     hours; less than 11 250 mg every 24 hours | 250 mg every 24 hours | 500 mg
+#     every 24 hours | 1 g every 24 hours; the initial dose is the same as at a
+#     clearance above 60 (first_dose_unchanged).
 #     The table's columns are the usual regimens of Table 1, which gives
 #     pneumonia "1 to 2 g IV Every 8 to 12 hours": by the range rule above the
 #     written 1 g lies in the dose range and the longest interval, 12 hours, is
@@ -236,10 +231,9 @@
 #     "Piperacillin and Tazobactam" (WG Critical Care, set id
 #     17a400ae-cbaa-4d07-95f4-c6917dfc0585, effective 2026-09-22; the same
 #     table in Sandoz 9b682c66-61c6-4ade-baf4-9d68911a16b8, effective
-#     2026-11-20), read on 2026-11-29. 2.1 "The usual total daily dosage ... for
-#     adult patients with indications other than nosocomial pneumonia is 3.375
-#     g every six hours"; 2.2 nosocomial pneumonia "should start with ... 4.5 g
-#     every six hours plus an aminoglycoside"; 2.3, Table 1 (as total grams
+#     2026-11-20), read on 2026-11-29. 2.1 the usual adult dose outside nosocomial
+#     pneumonia is 3.375 g every six hours; 2.2 nosocomial pneumonia starts at
+#     4.5 g every six hours plus an aminoglycoside; 2.3, Table 1 (as total grams
 #     piperacillin and tazobactam), columns "All Indications (except
 #     nosocomial pneumonia)" | "Nosocomial Pneumonia": greater than 40 mL/min
 #     "3.375 every 6 hours" | "4.5 every 6 hours"; 20 to 40 mL/min "2.25 every 6
@@ -274,58 +268,48 @@
 #     api.fda.gov /drug/label.json by set id; PMDA package inserts at pmda.go.jp
 #     PmdaSearch iyakuDetail):
 #   - US piperacillin / tazobactam (WG Critical Care, set id
-#     17a400ae-cbaa-4d07-95f4-c6917dfc0585): 2.3 "In adult patients with renal
-#     impairment (creatinine clearance <= 40 mL/min) and dialysis patients
-#     (hemodialysis and CAPD), the intravenous dose ... should be reduced", Table
-#     1 "Hemodialysis** 2.25 every 12 hours | 2.25 every 8 hours" (all indications
-#     except nosocomial pneumonia | nosocomial pneumonia) and "**0.75 g (0.67 g
-#     piperacillin and 0.08 g tazobactam) should be administered following each
-#     hemodialysis session on hemodialysis days"; "For patients on hemodialysis,
-#     the maximum dose is 2.25 g every twelve hours for all indications other than
-#     nosocomial pneumonia and 2.25 g every eight hours for nosocomial pneumonia".
+#     17a400ae-cbaa-4d07-95f4-c6917dfc0585): 2.3 the intravenous dose is reduced at a
+#     clearance of 40 mL/min or less and in dialysis patients (hemodialysis and
+#     CAPD), Table 1 hemodialysis row 2.25 g every 12 hours | 2.25 g every 8
+#     hours (all indications except nosocomial pneumonia | nosocomial
+#     pneumonia), plus 0.75 g (0.67 g piperacillin and 0.08 g tazobactam) after
+#     each hemodialysis session on hemodialysis days; the maximum on hemodialysis
+#     is 2.25 g every twelve hours (every eight hours for nosocomial pneumonia).
 #     The 3.375 g order takes the first column, the 4.5 g order the second.
 #     Issue #4657, label re-read on 2026-12-08 (openFDA, set id above, effective
-#     2026-09-22), 2.3: "Since hemodialysis removes 30% to 40% of the administered
-#     dose, an additional dose of 0.75 g Piperacillin and Tazobactam for Injection
-#     (0.67 g piperacillin and 0.08 g tazobactam) should be administered following
-#     each dialysis period on hemodialysis days." The day loop charts it at the end
+#     2026-09-22), 2.3: because hemodialysis removes 30% to 40% of the dose,
+#     an additional 0.75 g (0.67 g piperacillin and 0.08 g tazobactam) follows
+#     each dialysis period on hemodialysis days. The day loop charts it at the end
 #     of each hemodialysis session of the stay (`supplemental_dose_mg` 750).
 #   - US levofloxacin (Hospira, 5a1534af-aa1c-4f1d-ba9f-9415b14e1af2), 2.3, Table
 #     3, "Hemodialysis or Chronic Ambulatory Peritoneal Dialysis (CAPD)", 750 mg
-#     row: "750 mg initial dose, then 500 mg every 48 hours" (the rule is for the
+#     row: a 750 mg initial dose, then 500 mg every 48 hours (the rule is for the
 #     750 mg regimen; the first dose is kept, `first_dose_unchanged`).
-#   - US aztreonam (AZACTAM, 9a105eaf-ee77-4016-beeb-d425a5565db2): "In patients
-#     with severe renal failure (creatinine clearance less than 10 mL/min/1.73 m
-#     2 ), such as those supported by hemodialysis, the usual dose of 500 mg, 1 g,
-#     or 2 g should be given initially. The maintenance dose should be one-fourth
-#     of the usual initial dose given at the usual fixed interval of 6, 8, or 12
-#     hours. For serious or life-threatening infections, in addition to the
-#     maintenance doses, one-eighth of the initial dose should be given after each
-#     hemodialysis session": the row is the below-10 band with the supplemental
+#   - US aztreonam (AZACTAM, 9a105eaf-ee77-4016-beeb-d425a5565db2): in severe renal
+#     failure (clearance below 10 mL/min/1.73 m2), such as on hemodialysis, the
+#     usual 500 mg, 1 g or 2 g is given first, then a maintenance dose of
+#     one-fourth of it at the usual interval of 6, 8, or 12 hours, and for
+#     serious or life-threatening infections one-eighth of the initial dose
+#     after each hemodialysis session: the row is the below-10 band with the supplemental
 #     dose of one-eighth of the 2 g reference dose (250 mg).
 #     Issue #4657, label re-read on 2026-12-08 (openFDA, AZACTAM, set id above,
-#     effective 2025-12-15): "For serious or life-threatening infections, in
-#     addition to the maintenance doses, one-eighth of the initial dose should be
-#     given after each hemodialysis session." The label limits it to serious or
+#     effective 2025-12-15): the one-eighth supplement follows each
+#     hemodialysis session. The label limits it to serious or
 #     life-threatening infections; the model gives it to every aztreonam order of
 #     a dialysed patient (a modelling choice: the antibiotic is ordered for
 #     serious infections), charted after each session of the stay.
 #   - US imipenem / cilastatin (PRIMAXIN IV, f41d8abd-7792-4918-1b93-bd83ea01955e),
-#     2.4 Dosage in Hemodialysis Patients: "When treating patients with creatinine
-#     clearances of less than 15 mL/min who are undergoing hemodialysis, use the
-#     dosage recommendations for patients with creatinine clearances of less than
-#     30 to greater than or equal to 15 mL/min in Table 3" (200 mg every 6 hours
-#     for the 500 mg regimen) and "The patient should receive PRIMAXIN after
-#     hemodialysis and at intervals timed from the end of that hemodialysis
-#     session".
+#     2.4 Dosage in Hemodialysis Patients: below 15 mL/min on hemodialysis
+#     the doses are those of the 15 to 29 mL/min row of Table 3 (200 mg every 6
+#     hours for the 500 mg regimen), given after hemodialysis and timed from the
+#     end of the session.
 #   - US cefepime (WG Critical Care, 5fd857e5-591f-44ca-80cf-fd903660b03c), 2.3,
 #     Table 2 "Hemodialysis* 1 g on day 1, then 500 mg every 24 hours thereafter
-#     | 1 g every 24 hours" and "The dosage of cefepime for injection for
-#     hemodialysis patients is 1 g on Day 1 followed by 500 mg every 24 hours for
-#     the treatment of all infections except febrile neutropenia, which is 1 g
-#     every 24 hours" (the 1 g order is the general regimen; the first dose
-#     unchanged is the "1 g on day 1"); "On hemodialysis days, cefepime should be
-#     administered following hemodialysis".
+#     | 1 g every 24 hours" and the text gives
+#     hemodialysis patients 1 g on Day 1 then 500 mg every 24 hours, except for
+#     febrile neutropenia (1 g every 24 hours) (the 1 g order is the general regimen; the first dose
+#     unchanged is the "1 g on day 1"); on hemodialysis days cefepime
+#     is given after the session.
 #   - JP cefepime (セフェピム塩酸塩静注用「サンド」, 270428_6132425D1032_1_07), 7.1
 #     table, 一般感染症 column: "血液透析 0.5g 24時間毎" and "注 2) 血液透析により本剤の
 #     血中濃度が低下するので、本剤の投与は透析後に行うことが望ましい".
@@ -338,9 +322,8 @@
 #     基準とする場合、透析患者：1回10mg透析後1回又は1回5mg1日1回"; the 5 mg once daily
 #     is kept, as for the clearance below 30.
 #   Labels read that state no hemodialysis dose row (the lowest band applies):
-#   US meropenem (Xellia, 06d84c55-94ff-46e5-8477-b8881c12eb0a, 2.2 "There is
-#   inadequate information regarding the use of Meropenem for Injection, USP in
-#   patients on hemodialysis or peritoneal dialysis"); JP meropenem (7.2 "血液透析日
+#   US meropenem (Xellia, 06d84c55-94ff-46e5-8477-b8881c12eb0a, 2.2 says there is
+#   inadequate information on use in hemodialysis or peritoneal dialysis); JP meropenem (7.2 "血液透析日
 #   には、透析終了後に投与すること" states the timing only); US cefazolin (00dd6da7-
 #   50a8-44c9-b2dc-7948973df392: "Patients undergoing peritoneal dialysis: See
 #   CLINICAL PHARMACOLOGY", no hemodialysis row); US ampicillin / sulbactam
@@ -348,9 +331,9 @@
 #   a53d-313ae78e5623): dialysis only in overdosage; US ciprofloxacin IV
 #   (cbbbf939-3219-4515-a48e-ca264daa4d07: "Only a small amount ... is removed
 #   from the body after hemodialysis"); US vancomycin (Gland Pharma, 00946db3-d6c5-
-#   4534-a870-1ec6e63eda43: the table "is not valid for functionally anephric
-#   patients ... The dose required to maintain stable concentrations is 1.9
-#   mg/kg/24 hr" names no dialysis, and its lowest row, 155 mg every 24 hours,
+#   4534-a870-1ec6e63eda43: the table is not valid for functionally anephric
+#   patients (1.9 mg/kg/24 hr maintains stable concentrations) and names no
+#   dialysis, and its lowest row, 155 mg every 24 hours,
 #   is close to it); US famotidine injection (Hikma, 1fdf16e5-145d-4c19-a318-
 #   fc6c10794b50: no dialysis row); JP levofloxacin (クラビット点滴静注バッグ, 9.2
 #   "透析後の追加投与は不要と考えられる", no dose row). The oral bands below: no label
@@ -616,9 +599,8 @@ oral_bands:
     #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0)
     #   4 contraindicates "Active pathological bleeding" and hypersensitivity
     #   only; 8.6 doses by age, weight and serum creatinine and, for ESRD on
-    #   hemodialysis, "administration of ELIQUIS at the usually recommended
-    #   dose ... will result in concentrations of apixaban and pharmacodynamic
-    #   activity similar to those observed in the ARISTOTLE study". The 2023
+    #   hemodialysis, the usual dose gives concentrations and pharmacodynamic
+    #   activity similar to those in the ARISTOTLE study. The 2023
     #   ACC/AHA/ACCP/HRS atrial fibrillation guideline (Circulation
     #   2024;149(1):e1-e156, PMID 38033089, doi:10.1161/CIR.0000000000001193,
     #   https://pmc.ncbi.nlm.nih.gov/articles/PMC11095842/), 6.8.4
@@ -695,9 +677,8 @@ oral_bands:
     #   narrowest reading. No clearance band: the dose is titrated to the INR.
     # Not listed: US warfarin. Warfarin sodium tablets (Teva, set id
     #   0cbce382-9c88-4f58-ae0f-532a841e8f95, openFDA effective 2025-06-17), 8.6:
-    #   "No dosage adjustment is necessary for patients with renal impairment.
-    #   Instruct patients with renal impairment taking warfarin to monitor
-    #   their INR more frequently"; the guideline recommendation quoted under
+    #   no dose adjustment is needed in renal impairment, but the INR is
+    #   monitored more often; the guideline recommendation quoted under
     #   apixaban keeps warfarin below 15 mL/min.
     JP:
       withhold_max_crcl: 14

@@ -42,11 +42,11 @@
 # 8 and 15 of a 28-day cycle). Sources read (openFDA):
 #   ABRAXANE label (set id 24d10449-2936-4cd3-b7db-a7683db721e4, effective
 #   2022-10-31), 6.1, Table 9, patients on ABRAXANE plus gemcitabine for
-#   pancreatic adenocarcinoma, laboratory-detected: "Neutropenia 73 (Grades 1-4,
-#   %) 38 (Grade 3-4, %); Thrombocytopenia 74 13", with "median treatment
-#   duration of 3.9 months in the ABRAXANE/gemcitabine group" (about four 28-day
-#   cycles); 5.1: "Grade 3-4 neutropenia occurred in ... 38% of patients with
-#   pancreatic cancer"; the Table 4 bands (below 1000 / 500 neutrophils, below
+#   pancreatic adenocarcinoma, laboratory-detected: neutropenia 73% (grades 1-4)
+#   and 38% (grade 3-4), thrombocytopenia 74% and 13%, with a median treatment
+#   duration of 3.9 months in the combination group (about four 28-day
+#   cycles); 5.1 gives the same 38% grade 3-4 neutropenia rate for pancreatic
+#   cancer; the Table 4 bands (below 1000 / 500 neutrophils, below
 #   75,000 / 50,000 platelets) are the Grade 3 / 4 and the dose-modification
 #   bands.
 #   The アブラキサン insert (PMDA 400107_4240409D1023_1_17), 17.1.8, the same

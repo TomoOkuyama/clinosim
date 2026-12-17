@@ -96,9 +96,8 @@ renal_drugs:
 #     改訂 第5版), 2.1 禁忌 "重度の腎機能障害（eGFR 30mL/min/1.73m2未満）のある患者
 #     又は透析患者", 9.2.1 "投与しないこと".
 #   naproxen US: Naproxen Tablets (set id 000155a8-709c-44e5-a75f-cd890f3a7caf,
-#     effective 2026-01-29), 8.7: "Naproxen-containing products are not
-#     recommended for use in patients with moderate to severe and severe renal
-#     impairment (creatinine clearance <30 mL/min)".
+#     effective 2026-01-29), 8.7: not recommended in moderate-to-severe and
+#     severe renal impairment (creatinine clearance <30 mL/min).
 #   alendronate US: FOSAMAX PLUS D (set id 10307e7e-9a84-4aa1-8c5c-4b209cffe4d1,
 #     effective 2026-02-03), 5.6 / 8.6: "not recommended for patients with
 #     creatinine clearance less than 35 mL/min".
@@ -167,9 +166,9 @@ withhold_max_crcl:
 #     impairment"; ibuprofen (00872852-680a-41b3-901b-b991b12a176d) "not
 #     recommended in these patients with advanced renal disease"; diclofenac
 #     sodium delayed-release (03c4f06f-6a49-4404-bf3b-0aafa33c81ef) and
-#     indomethacin (009097a5-2c1e-4f5d-8054-896cf896cb3d) "Avoid the use ... in
-#     patients with advanced renal disease unless the benefits are expected to
-#     outweigh the risk of worsening renal function".
+#     indomethacin (009097a5-2c1e-4f5d-8054-896cf896cb3d) say to avoid use in
+#     advanced renal disease unless the benefit outweighs the risk of worsening
+#     renal function.
 #   JP (PMDA, read on 2026-12-02), 2. 禁忌 and 9.2.1 "投与しないこと" for "重篤な
 #     腎障害" / "重篤な腎機能障害" without a clearance: セレコックス錠
 #     (671450_1149037F1020_2_05), ブルフェン錠 (200022_1149001D1160_1_12), ナイキ
@@ -183,9 +182,8 @@ withhold_max_crcl:
 #     for a reduced dose, a new rule with its own source. The US labels adjust the initial dose
 #     only (Zestril 2.4, enalapril, Lotensin 2.2: "the recommended initial dose
 #     is 5 mg") or name none (candesartan, Cozaar, Diovan, Avapro, Benicar,
-#     Micardis HCT), and say "Consider withholding or discontinuing therapy in
-#     patients who develop a clinically significant decrease in renal
-#     function" (an acute decline: the AKI hold of aki_response.yaml); the JP
+#     Micardis HCT), and advise considering withholding or stopping the drug when
+#     renal function falls clinically significantly (an acute decline: the AKI hold of aki_response.yaml); the JP
 #     inserts of enalapril (レニベース錠, 181615_2144002F1024_3_04) and lisinopril
 #     (ロンゲス錠, 672173_2144006F1030_3_07) 9.2.1 reduce the dose or extend the
 #     interval at a clearance of 30 mL/min or less, candesartan (ブロプレス錠,

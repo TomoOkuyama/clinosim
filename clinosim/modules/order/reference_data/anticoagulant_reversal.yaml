@@ -59,11 +59,10 @@ metadata:
 #     uncontrolled bleeding"; プリズバインド静注液 (PMDA
 #     650168_3399412A1027_1_08, 2025年12月改訂 第6版) 6: "1回5g".
 #   - apixaban, rivaroxaban: ANDEXXA (set id 2d9d90a6-63e6-46ef-96ff-dd6519ae7b6c,
-#     effective 2025-05-23), 1: "indicated for patients treated with
-#     rivaroxaban or apixaban, when reversal of anticoagulation is needed due
-#     to life-threatening or uncontrolled bleeding"; "not indicated for, the
-#     treatment of bleeding related to any FXa inhibitors other than apixaban
-#     or rivaroxaban" (so edoxaban is JP only). オンデキサ静注用200mg (PMDA
+#     effective 2025-05-23), 1: indicated for patients on
+#     rivaroxaban or apixaban who need reversal for life-threatening or
+#     uncontrolled bleeding, and not for bleeding on any other FXa inhibitor
+#     (so edoxaban is JP only). オンデキサ静注用200mg (PMDA
 #     670227_3399414D1022_2_05, 2025年11月改訂 第6版) 4: "直接作用型第Xa因子
 #     阻害剤（アピキサバン、リバーロキサバン又はエドキサバントシル酸塩水和物）
 #     投与中の患者における、生命を脅かす出血又は止血困難な出血の発現時の抗凝固
@@ -110,9 +109,9 @@ inr_weight_dosing:
 # `low_dose_max_mg`: the largest last single dose of the inhibitor given the
 # low dose; a larger dose, or an inhibitor not listed, takes the high dose. The
 # time since the last dose is not modelled, so the labels' "< 8 Hours or
-# Unknown" column applies. ANDEXXA Table 2: "Rivaroxaban ≤ 10 mg Low Dose, >
-# 10 mg or Unknown High Dose; Apixaban ≤ 5 mg Low Dose, > 5 mg or Unknown High
-# Dose". オンデキサ 7.1 ("8時間未満又は不明"): アピキサバン "2.5mg、5mg A法 / 10mg、
+# Unknown" column applies. ANDEXXA Table 2: rivaroxaban up to 10 mg takes the low
+# dose, above 10 mg or unknown the high dose; apixaban up to 5 mg the low dose,
+# above 5 mg or unknown the high dose. オンデキサ 7.1 ("8時間未満又は不明"): アピキサバン "2.5mg、5mg A法 / 10mg、
 # 不明 B法"; リバーロキサバン "2.5mg A法 / 10mg、15mg、不明 B法"; エドキサバン
 # "15mg、30mg、60mg、不明 B法".
 factor_xa_regimens:
