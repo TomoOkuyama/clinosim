@@ -4,34 +4,32 @@
 Determine the trajectory of a patient's clinical course by selecting a course archetype and driving physiological state variable changes over time (via the physiology module). Handles both the primary disease trajectory and complication cascades.
 
 ## Inputs
-- `PatientProfile`: Individual-difference parameters (treatment sensitivity, reserves)
-- `DiseaseEvent`: Disease type, severity
-- `DiseaseProtocol`: Expected course patterns and trigger conditions
-- `DiagnosticDecision`: Current working diagnosis (may change over time)
-- `TreatmentPlan`: Active treatments and their expected effects
-- `HealthcareSystemConfig`: Discharge criteria, LOS targets
+- `PatientPhysiologicalProfile` (`clinosim/types/patient.py`): the individual-difference parameters (`treatment_sensitivity`, `immune_reactivity`, reserves) that modulate speed and amplitude
+- the disease protocol's `course_archetypes`, `archetype_modifiers` and `complications` (loaded and validated by `disease`)
+- the working diagnosis and its confidence (from `diagnosis`) for the diagnosis-effectiveness correction
+- the current physiological state, as plain values (`current_volume`, `current_ph`, `current_glucose`) or a `PhysiologicalState`, for the complication risk factors and the toward-zero axes
 
 ## Outputs
-- `StateChangeDirective`: Instructions to the physiology module for state variable updates at each time step
-- `ClinicalEvent`: Discrete events (fever resolution, complication onset, ICU transfer, discharge)
-- `CourseArchetype`: Selected archetype for the patient's trajectory
+- `StateChangeDirective` (`clinosim/types/clinical.py`): the state-variable changes of one hospital day, applied by the physiology module
+- the name of the selected course archetype (`select_archetype` returns a string)
+- complication events (`evaluate_complications` returns a list of dicts in the schema of `complications.py`)
 
 ## Dependencies
 - `patient` (individual-difference parameters)
-- `disease` (course pattern definitions)
+- `disease` (course archetypes, modifiers and complications of the protocol)
 - `diagnosis` (current working diagnosis)
-- `treatment` (active treatment effects)
-- `physiology` (reads current state, writes state changes)
-- `healthcare_system` (discharge criteria)
-- `order` (stop markers and the continuous-infusion test read by the complication action decisions, Issue #4145)
+- `physiology` (the state-variable names and `apply_state_delta`)
+- `order` (stop markers and the continuous-infusion test read by the complication action decisions)
+
+The discharge criteria also read the discharge rules of `critical_care`, `observation` and `renal`, and the care practice of `locale/<cc>/care_practice.yaml` (see below).
 
 ## Complication vocabulary (Issue #3991)
 
-`complications.py` (the event schema: `build_complication`, `normalize_complication`, `complication_names`), `complication_dx.py` (the coded diagnosis of a complication, table `reference_data/complication_diagnosis_codes.yaml`) and `delirium.py` (delirium derived from the recorded AVPU course, rule `reference_data/delirium_derivation.yaml`) live here because document, output, observation and the validator read them and a domain module must not import `clinosim.simulator`. None draws from an RNG. The sustained holds (Issue #4188) and the action handlers (Issue #4183) of complications followed in their own moves.
+`complications.py` (the event schema: `build_complication`, `normalize_complication`, `complication_names`), `complication_dx.py` (the coded diagnosis of a complication, table `reference_data/complication_diagnosis_codes.yaml`) and `delirium.py` (delirium derived from the recorded AVPU course, rule `reference_data/delirium_derivation.yaml`) live here because document, output, observation and the validator read them and a domain module must not import `clinosim.simulator`. None draws from an RNG. The sustained holds (`sustained_complication.py`) and the action handlers (`complication_handlers/`) are described below.
 
 ## Complication action decisions (Issue #4145)
 
-`complication_actions.py` holds the pure decisions of the `actions` a complication declares (the canonical spelling of an action, the regimen of an antibiotic, airway, treatment or stop action, the renal and label dose rules, the discharge continuation of a started drug, the withhold note entry) and the models of their table `reference_data/complication_actions.yaml`. It was moved from `clinosim/simulator/` unchanged; it draws from no RNG and imports no simulator code. The handlers that act on these decisions (order placement through the drug-safety gate, MAR charting, ICU transfer, airway and oxygen support) stay in `clinosim/simulator/daily_loop.py` until the handler registry moves them here.
+`complication_actions.py` holds the pure decisions of the `actions` a complication declares (the canonical spelling of an action, the regimen of an antibiotic, airway, treatment or stop action, the renal and label dose rules, the discharge continuation of a started drug, the withhold note entry) and the models of their table `reference_data/complication_actions.yaml`. It draws from no RNG and imports no simulator code. The handlers that act on these decisions are in `complication_handlers/` (below); the day loop in `clinosim/simulator/daily_loop.py` implements the context they act through.
 
 The label dose rule (`dose_reductions`, Issue #3896) is one rule for every path of a patient (Issue #4252): the complication treatment and its discharge continuation apply `reduced_dose`, and the in-stay agent of a stroke's antithrombotic plan (the simulator's `_apply_antithrombotic_plan`) is built with `with_reduced_dose`, which returns the entry with the reduced dose and without its authored `dose_text` (the text of the base dose). A reduced dose carries no authored text of its own; it is rendered from the dose string like any other dose.
 
@@ -43,31 +41,20 @@ A rule's indication may also be a chronic diagnosis (Issue #4303): `chronic_cond
 
 ### Clinical course archetypes
 
+The table is the built-in fallback (`reference_data/fallback_archetypes.yaml`, `FALLBACK_PROBABILITIES`), used for a disease whose YAML has no `course_archetypes`. A disease YAML that has them authors its own probabilities and trajectories; `select_archetype` then scales them by severity (`severe`: `gradual_deterioration` x2.0, `sudden_deterioration` x2.0, `smooth_recovery` x0.6; `mild`: `smooth_recovery` x1.3, `gradual_deterioration` x0.3, `sudden_deterioration` x0.3; the constants are in `_archetype_modifiers.py`), applies the disease's `archetype_modifiers`, normalises and draws. The archetype is chosen once at admission and does not change during the stay.
+
 | Archetype | Probability | Description |
 |---|---|---|
 | `smooth_recovery` | 55% | Steady improvement |
-| `dip_then_recovery` | 20% | Temporary worsening then improvement (nadir around Day 2) |
+| `dip_then_recovery` | 20% | Temporary worsening in the first days (the fallback trajectory turns around Day 2-3) then improvement |
 | `plateau_then_recovery` | 10% | Plateau phase then improvement |
 | `treatment_resistant` | 8% | No response to initial treatment; change required |
 | `gradual_deterioration` | 5% | Slow worsening → ICU transfer |
 | `sudden_deterioration` | 2% | Sudden critical worsening |
 
-### Unknown-change generation strategy (priority order)
+### Not implemented
 
-```
-Priority 1: Can it be explained by known pathophysiology?
-  → YES: Generate via Layer 1–2 rules
-
-Priority 2: Can it be explained by individual-difference parameters?
-  → YES: Adjust via PatientPhysiologicalProfile
-
-Priority 3: Does it match a known clinical pattern (archetype)?
-  → YES: Select from archetypes
-
-Priority 4: Purely "unknown" change
-  → Constrained stochastic generation (rate limits, mutual exclusion)
-    + assign an "explainable anomaly" pattern
-```
+A generator of "unknown" state changes (a prioritised explanation by pathophysiology, individual-difference parameters and archetypes, with a constrained stochastic fallback and mutual-exclusion rules) was designed but does not exist; state changes come only from the archetype trajectory, the natural recovery, the diagnosis correction and the complications described here.
 
 ## Design Notes
 
@@ -82,7 +69,7 @@ Priority 4: Purely "unknown" change
 
 ### Call timing (from encounter module)
 - The daily loop calls `get_daily_directive` during morning rounds. It takes the current `PhysiologicalState` and the archetype and produces the `StateChangeDirective` for the next 24 hours.
-- The archetype determines the trajectory shape; the individual-difference parameters (from patient module) modulate the amplitude and timing.
+- The archetype determines the trajectory shape; the individual-difference parameters (from patient module) modulate the amplitude and timing: the effective day is `day x speed factor` (age bands below 50 / 70 / 80 / 90 years give 1.2 / 1.0 / 0.85 / 0.7 and 0.55 above, `_archetype_modifiers.py`), inflammation deltas are scaled by `immune_reactivity`, positive renal and perfusion deltas by the speed factor times `treatment_sensitivity`, negative ones are amplified in the elderly, and a small daily noise with an occasional larger "bump day" is added when an RNG is passed.
 - The encounter module checks the resulting state against discharge criteria and deterioration thresholds to decide the next encounter state (continue treatment / discharge planning / ICU transfer).
 
 ### Input from disease module
@@ -90,7 +77,7 @@ Priority 4: Purely "unknown" change
 - `archetype_modifiers` adjust selection probabilities based on patient profile (immune_reactivity, age, treatment_sensitivity)
 - The clinical_course module interpolates the state deltas between key days in `get_daily_directive` (private `_interpolate`)
 - No code evaluates the disease protocol's trigger orders or the `triggers` of a course archetype (e.g., "Day 3, inflammation still high"); they are kept under `planned:` of the disease YAML (Issue #4484)
-- Treatment change events (from treatment module) can alter the trajectory: if antibiotic is escalated, the archetype may shift from "treatment_resistant" path to a "recovery" path from that point forward
+- An archetype's `treatment_modifications.day_N` (drugs to stop or start, with ±1 day jitter) and `order_modifications.day_N` (extra labs and imaging) are applied by the daily loop (`_apply_archetype_modifications`); they change the orders, not the archetype, which stays fixed for the stay. The day of the last `treatment_modifications` entry does set when the deteriorating courses turn (next section)
 
 ### Treatment effect model
 - Treatment effect is **continuous**, not binary. The disease protocol's `trajectory` defines continuous daily deltas, modulated by `treatment_sensitivity`.
@@ -117,7 +104,7 @@ Each block of a disease YAML's `complications:` list is checked at protocol load
 ## Discharge criteria (Issue #4142)
 `discharge_criteria.py` lists, in `DISCHARGE_CRITERIA`, the named reasons that block an inpatient's early release or keep the patient at the stay ceiling (ADR AD-72): ventilation or NIV and vasoactive support (`critical_care/discharge_holds.py`), an uncontrolled ventricular rate (`observation/ventricular_rate.py`) and unresolved AKI, fever, metabolic findings or recent dialysis (`renal/aki_response.py`). Each `DischargeCriterion(name, blocks_release, keeps_at_ceiling)` reads only the `DischargeInputs` the day loop builds once per hospital day. The loop releases a patient early only when no criterion blocks release and the state-based gate (`simulator/discharge_gate.py::_check_discharge_ready`) is met, and keeps a patient one more day at the ceiling when the gate's own state check (`extend_stay_for_symptoms`) or any criterion keeps them; the criteria are evaluated in list order and the first that keeps ends the evaluation, so the findings criterion, whose cap counts an `aki.discharge_extension.*` fired counter, is last. The criteria change no state and draw nothing. The unknown-condition admission (`simulator/unknown_condition.py`) has its own discharge logic and does not read the list.
 ## Complication action handlers (Issue #4183)
-`complication_handlers/` is the registry of the actions a triggered complication runs on an inpatient day (ADR AD-72). The day loop (`simulator/daily_loop.py::_apply_complications`) applies, per triggered complication, the state impact, the sustained holds, the complication record and the lowered consciousness, and then calls `run_complication_handlers(event, ctx)` (the antibiotic, kind 10, and the treatment or stop, kind 20, are handlers since Issues #4182 and #4185, see below), which runs every `ComplicationActionHandler(kind, order, applies, run)` of `COMPLICATION_ACTION_HANDLERS` whose `applies(entry)` is true, in `order`: non-invasive ventilation 30 (the NIV start action of `critical_care/reference_data/oxygen_course.yaml`; `ctx.start_oxygen_support("niv", onset)`), airway 40 (an executed airway action of `complication_actions.yaml`; secures the airway at the onset when the patient is not intubated and has not declined intubation, `complication.airway.secured`), ICU transfer 50 (the `icu_transfer` action, or an airway action of a patient who is intubated, also by the airway handler of the same complication; `ctx.trigger_icu(day)`, the first trigger day is the transfer day, `complication.icu_transfer`) and AKI drug cancellation 60 (`acute_kidney_injury`: every placed metformin medication order becomes `CANCELLED`, `complication.aki.metformin_cancelled`; literal until a behavior-changing issue declares it in YAML). `event` is a `ComplicationActionEvent(entry, onset, day)`, where `entry` is the protocol's plain dict. Handlers act on the stay only through `ComplicationActionContext` (a `Protocol`: the live `orders`, `intubated`, `airway_escalation_allowed()`, `start_oxygen_support(kind, at)`, `secure_airway(at)`, `trigger_icu(day)`), which the simulator implements over the stay (`daily_loop.py::_StayComplicationActions`); no handler imports the simulator. Only `chart` draws (the staff draw of the doses of an order it places), on the stay's RNG; a kind that needs a draw makes it through a method of the context.
+`complication_handlers/` is the registry of the actions a triggered complication runs on an inpatient day (ADR AD-72). The day loop (`simulator/daily_loop.py::_apply_complications`) applies, per triggered complication, the state impact, the sustained holds, the complication record and the lowered consciousness, and then calls `run_complication_handlers(event, ctx)` (the antibiotic, kind 10, and the treatment or stop, kind 20, are handlers since Issues #4182 and #4185, see below), which runs every `ComplicationActionHandler(kind, order, applies, run)` of `COMPLICATION_ACTION_HANDLERS` whose `applies(entry)` is true, in `order`: non-invasive ventilation 30 (the NIV start action of `critical_care/reference_data/oxygen_course.yaml`; `ctx.start_oxygen_support("niv", onset)`), airway 40 (an executed airway action of `complication_actions.yaml`; secures the airway at the onset when the patient is not intubated and has not declined intubation, `complication.airway.secured`), ICU transfer 50 (the `icu_transfer` action, or an airway action of a patient who is intubated, also by the airway handler of the same complication; `ctx.trigger_icu(day)`, the first trigger day is the transfer day, `complication.icu_transfer`) and AKI drug cancellation 60 (`acute_kidney_injury`: every placed metformin medication order becomes `CANCELLED`, `complication.aki.metformin_cancelled`; literal until a behavior-changing issue declares it in YAML). `event` is a `ComplicationActionEvent(entry, onset, day)`, where `entry` is the protocol's plain dict. Handlers act on the stay only through `ComplicationActionContext` (a `Protocol` in `complication_handlers/context.py`: the live `orders`, `intubated`, `airway_escalation_allowed()`, `start_oxygen_support(kind, at)`, `secure_airway(at)`, `trigger_icu(day)`, the order helpers `running`, `gate_medication_orders`, `decide_doses_at_placement`, `chart`, `still_running`, and read-only views of the stay such as `patient`, `lab_results`, `active_complications` and `creatinine_clearance`), which the simulator implements over the stay (`daily_loop.py::_StayComplicationActions`); no handler imports the simulator. Only `chart` draws (the staff draw of the doses of an order it places), on the stay's RNG; a kind that needs a draw makes it through a method of the context.
 ## Complication antibiotic handler (Issue #4182)
 The empirical antibiotic of an infectious complication (Issue #3543) is handler 10 of `complication_handlers/` (`antibiotic.py`, `ANTIBIOTIC`), applying to a complication that declares an executed antibiotic action (`complication_actions.yaml` `antibiotic_actions`). For each such action, in declared order without repeats, it resolves the regimen protocol (`regimen_protocol_id`) and does nothing when none is named; it counts `stop_marker.complication_antibiotic.accepted_filter`, takes the running medication names once (`ctx.running_medication_names()`), and for the blocks `first_line` then `alternative_penicillin_allergy` takes the block's one empirical antibiotic for `ctx.country` (`first_line_antibiotics`), returns when that drug already runs (`ctx.running(drug)`), builds its orders with `order.engine.protocol_medication_orders` (order id `ORD-{encounter}-COMPABX-D{day}-{complication token}-{index}`, written at `order_hour` of the onset day, `complication.label.treatment_order` per order) and passes them through the stay's drug-safety gate (`ctx.gate_medication_orders(orders, at, accepted)`: the home medications, then the running ones); the first block whose gate accepts an order wins. The accepted orders get their renal dose decided as they are placed (`ctx.decide_doses_at_placement(orders)`, Issue #4179: from the creatinine resulted by the first dose, else the home creatinine), are appended to `ctx.orders` (`complication.antibiotic.ordered`) and charted for the rest of the day by `ctx.chart(orders)`, as placed. The antibiotic (10) precedes the treatment step (20, `TREATMENT_ORDER`) in the registry's order.
 ## Complication stop markers and withholds (Issue #4184)
@@ -148,7 +135,7 @@ Issue #4457: the stay's intracranial-bleed hold. `record_stay_bleed_hold(current
 
 ## Complication risk-factor predicates (Issue #4488)
 
-The names a disease YAML writes under `complications[].risk_factors[].condition` are entries of one named-predicate registry (`predicates.py`, `PredicateRegistry`), built by `complication_risk_conditions.build_risk_factor_registry` and held by the engine as `RISK_FACTOR_PREDICATES`. A registry is an ordered list of steps, each a table of exact names of one kind or a family that recognizes a form of names; a name resolves to the predicate of the first step that knows it. The steps, in order: `age_over_<N>`, `age_under_<N>`, `severity_severe` and `SEVERITY_ALIASES`, `female`, `immobility`, `immobility_days > <n>`, `<variable> <op> <number>` for the two profile susceptibilities and then for the canonical physiology state variables (one parser, `parse_comparison`, with lower-case `_` names and `<=`, `>=`, `<`, `>`), `STATE_ALIASES`, `CONTEXT_RESOLVED`, `PATIENT_CONDITIONS`, `malnutrition` / `baseline_malnutrition`, the patient-level severity vocabulary, and `CONTEXT_CONDITIONS` as kind `planned`. `_evaluate_risk_condition` is a lookup in it: a `planned` or unknown name, and a predicate that cannot read what it needs (`ValueError`, `AttributeError`), evaluates False. `validate_complication_risk_factors` (called by `load_disease_protocol`) rejects a name the registry does not know, naming the file and `complications[i].risk_factors[j].condition`; `planned_risk_factor_report` lists the `planned` names the shipped YAMLs use and their entry counts (126 names, 160 entries when the registry was introduced). Each evaluation counts the fired counter `complication.risk_factor.<kind>`, and `complication.risk_factor.<kind>.holds` when it is True. A characterization test pins what every shipped name, every vocabulary name and a set of malformed strings evaluate to on a fixed grid of states, patients, days, severities and contexts.
+The names a disease YAML writes under `complications[].risk_factors[].condition` are entries of one named-predicate registry (`predicates.py`, `PredicateRegistry`), built by `complication_risk_conditions.build_risk_factor_registry` and held by the engine as `RISK_FACTOR_PREDICATES`. A registry is an ordered list of steps, each a table of exact names of one kind or a family that recognizes a form of names; a name resolves to the predicate of the first step that knows it. The steps, in order: `age_over_<N>`, `age_under_<N>`, `severity_severe` and `SEVERITY_ALIASES`, `female`, `immobility`, `immobility_days > <n>`, `<variable> <op> <number>` for the two profile susceptibilities and then for the canonical physiology state variables (one parser, `parse_comparison`, with lower-case `_` names and `<=`, `>=`, `<`, `>`), `STATE_ALIASES`, `CONTEXT_RESOLVED`, `PATIENT_CONDITIONS`, `malnutrition` / `baseline_malnutrition`, the patient-level severity vocabulary, and `CONTEXT_CONDITIONS` as kind `planned`. `_evaluate_risk_condition` is a lookup in it: a `planned` or unknown name, and a predicate that cannot read what it needs (`ValueError`, `AttributeError`), evaluates False. `validate_complication_risk_factors` (called by `load_disease_protocol`) rejects a name the registry does not know, naming the file and `complications[i].risk_factors[j].condition`; `planned_risk_factor_report` lists the `planned` names the shipped YAMLs use and their entry counts (the current counts are the report's result). Each evaluation counts the fired counter `complication.risk_factor.<kind>`, and `complication.risk_factor.<kind>.holds` when it is True. A characterization test pins what every shipped name, every vocabulary name and a set of malformed strings evaluate to on a fixed grid of states, patients, days, severities and contexts.
 
 ## Severity- and archetype-modifier predicates (Issue #4489)
 
