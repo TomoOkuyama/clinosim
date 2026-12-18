@@ -493,7 +493,7 @@ def _bb_service_requests(ctx: BundleContext) -> list[dict]:
 - panel のグルーピングは `clinosim/modules/order/panel_grouping.py` (`load_panel_definitions` / `classify_lab_specs`) に置く。panel 判定の if/elif を builder 内に inline で書かない。[AD-61]
 - dict 経路と dataclass 経路の両方をテストで覆うこと。subprocess の統合スモークテストが本番の dict 経路を通す (`tests/integration/test_servicerequest_chain.py` を参照)。
 
-See [`clinosim/modules/output/fhir_r4/labs/service_request.py`](../clinosim/modules/output/fhir_r4/labs/service_request.py) for the full implementation.
+完全な実装は [`clinosim/modules/output/fhir_r4/labs/service_request.py`](../clinosim/modules/output/fhir_r4/labs/service_request.py) を参照。
 
 ### B. 出力フォーマットを追加する (`register_output_adapter`, AD-58)
 
