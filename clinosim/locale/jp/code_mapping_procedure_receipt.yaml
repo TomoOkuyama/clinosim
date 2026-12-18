@@ -20,7 +20,7 @@
 #   the master itself (the 医科診療行為マスター file of the 支払基金), never invent one.
 # Units: minutes for min_minutes and max_minutes; the codes have no unit.
 # Source: 社会保険診療報酬支払基金 診療行為マスター (レセプト電算処理システム用), as listed in the JP_ProcedureCodesMedical_CS
-#   CodeSystem of jpfhir-terminology 2.2611.0 (all 9,569 rows of the master), checked against the master file
+#   CodeSystem of jpfhir-terminology 2.2608.0 (all 9,569 rows of the master), checked against the master file
 #   s_ALL20261201 (the 基本名称 and the 点数表区分番号 of each line); the section numbers are those of the fee schedule
 #   (診療報酬点数表) in clinosim/codes/data/k-codes.yaml.
 # Terms: Receipt code = the 9-digit code of one billing line of the master (診療行為コード); the first digit of the
@@ -31,7 +31,7 @@
 metadata:
   kind: country-mapping
   name: code_mapping_procedure_receipt
-  source: "社会保険診療報酬支払基金 医科診療行為マスター; jpfhir-terminology 2.2611.0 JP_ProcedureCodesMedical_CS"
+  source: "社会保険診療報酬支払基金 医科診療行為マスター; jpfhir-terminology 2.2608.0 JP_ProcedureCodesMedical_CS"
 
 sections:
   # --- 注射 (injection) ---
@@ -119,7 +119,7 @@ types:
 #     machine); D313 大腸内視鏡検査 (how far the colon was examined); D237 終夜睡眠ポリグラフィー (the facility class);
 #     G004 点滴注射 (age, volume, inpatient or outpatient); J122 casts other than the short-arm splint (limb part).
 #   Not in the JP Core code system: G003-2 薬液膀胱内注入 (the master has the line 130902310, but the 9,569 rows of
-#     JP_ProcedureCodesMedical_CS in jpfhir-terminology 2.2611.0 do not list it, so a validator reports it as an unknown
+#     JP_ProcedureCodesMedical_CS in jpfhir-terminology 2.2608.0 do not list it, so a validator reports it as an unknown
 #     code; it is mapped when the code system lists it).
 #   No billable line of the master:
 #     peripheral intravenous access, ice pack, warm compress, dressing, triangular bandage, elastic bandage, cervical

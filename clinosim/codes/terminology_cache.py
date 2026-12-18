@@ -271,31 +271,39 @@ def validator_package_name(pkg: Package) -> str:
 
 
 def _drop_loinc_fragment(package_dir: Path) -> list[str]:
-    """Remove a LOINC CodeSystem *fragment* from a package copied for the validator (Issue #4735).
+    """Remove a LOINC CodeSystem from a package copied for the validator (Issues #4735, #4920).
 
     The validator sends a loaded code system to the terminology server as a tx-resource; from
     2026-12-07 tx.fhir.org refuses LOINC sent that way, failing every LOINC-coded element.
-    tx.fhir.org holds the full LOINC, so the fragment (file, ``.index.json`` entry and the
+    tx.fhir.org holds the full LOINC, so the package's copy (file, ``.index.json`` entry and the
     ``.index.db`` the validator rebuilds) is dropped and the server checks LOINC codes itself.
-    The Japanese display supplement of LOINC is a different CodeSystem and stays.
+    This holds whether the package marks it a fragment (jpfhir-terminology 2.2606.0) or complete
+    (2.2608.0 and later), and whether or not the package carries an ``.index.json``. The Japanese
+    display supplement of LOINC is a different CodeSystem and stays.
     """
     index_path = package_dir / ".index.json"
-    if not index_path.is_file():
-        return []
-    index = json.loads(index_path.read_text(encoding="utf-8"))
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.is_file() else None
     dropped = [
         e["filename"]
-        for e in index.get("files", [])
-        if e.get("resourceType") == "CodeSystem"
-        and e.get("url") == "http://loinc.org"
-        and e.get("content") == "fragment"
+        for e in (index or {}).get("files", [])
+        if e.get("resourceType") == "CodeSystem" and e.get("url") == "http://loinc.org"
     ]
+    if index is None:
+        # A package without an index (jpfhir-terminology 2.2608.0): read the CodeSystem files themselves.
+        for path in sorted(package_dir.glob("CodeSystem-*.json")):
+            try:
+                resource = json.loads(path.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            if isinstance(resource, dict) and resource.get("url") == "http://loinc.org":
+                dropped.append(path.name)
     if not dropped:
         return []
     for name in dropped:
         (package_dir / name).unlink(missing_ok=True)
-    index["files"] = [e for e in index["files"] if e["filename"] not in dropped]
-    index_path.write_text(json.dumps(index), encoding="utf-8")
+    if index is not None:
+        index["files"] = [e for e in index["files"] if e["filename"] not in dropped]
+        index_path.write_text(json.dumps(index), encoding="utf-8")
     (package_dir / ".index.db").unlink(missing_ok=True)
     return dropped
 

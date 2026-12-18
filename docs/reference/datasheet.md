@@ -140,7 +140,7 @@ The presets are built with the editions that `clinosim/codes/sources.yaml` (the 
 | JP | 医科診療行為マスター (SSK) | 2026-10-13 |
 | JP | JLAC10 snapshot | 137 |
 | JP | JP-CLINS (fetched) | 1.13.0 |
-| JP | jpfhir-terminology (fetched; the 17-digit JLAC10 CodeSystems) | 2.2611.0 |
+| JP | jpfhir-terminology (fetched; the 17-digit JLAC10 CodeSystems) | 2.2608.0 |
 | JP | JIS X 0401 prefecture codes | 2010 |
 | US and JP | LOINC | 2.83 |
 | US and JP | SNOMED CT | 2025-02-01 |
