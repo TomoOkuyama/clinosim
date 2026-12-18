@@ -369,7 +369,7 @@ clinosim/modules/population/
   reference_data/
     anthropometric_reference.yaml      小児成長曲線中央値 (_AnthropometricReference で検証)
     condition_mutex.yaml               相互排他な慢性 code ルール (_ConditionMutexTable で検証)
-  SPEC.md                              拡張設計参考 (runtime data ではない)
+  SPEC.md                              モジュールの動作 (生成、年ごとの処理)。SPEC.ja.md は日本語版
 ```
 
 **`enricher.py` / `audit.py` は存在しない** —
