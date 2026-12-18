@@ -3764,7 +3764,7 @@ uniquely determines the output at a fixed clinosim version.</p>
 <th style="text-align: right;">Population</th>
 <th style="text-align: right;">Period</th>
 <th>Narrative</th>
-<th style="text-align: right;">FHIR files, unpacked (v0.7.5 build)</th>
+<th style="text-align: right;">FHIR files, unpacked (commit <code>e4815954c</code>)</th>
 </tr>
 </thead>
 <tbody>
@@ -3774,7 +3774,7 @@ uniquely determines the output at a fixed clinosim version.</p>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">3 months</td>
 <td>template, English</td>
-<td style="text-align: right;">12.6 MB</td>
+<td style="text-align: right;">12.8 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/us-1000"><code>us-1000</code></a></td>
@@ -3782,7 +3782,7 @@ uniquely determines the output at a fixed clinosim version.</p>
 <td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 months</td>
 <td>template, English</td>
-<td style="text-align: right;">163 MB</td>
+<td style="text-align: right;">256 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-100"><code>jp-100</code></a></td>
@@ -3790,7 +3790,7 @@ uniquely determines the output at a fixed clinosim version.</p>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">3 months</td>
 <td>template, Japanese</td>
-<td style="text-align: right;">4.8 MB</td>
+<td style="text-align: right;">10.6 MB</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/tree/master/datasets/jp-1000"><code>jp-1000</code></a></td>
@@ -3798,7 +3798,7 @@ uniquely determines the output at a fixed clinosim version.</p>
 <td style="text-align: right;">1000</td>
 <td style="text-align: right;">6 months</td>
 <td>template, Japanese</td>
-<td style="text-align: right;">254 MB</td>
+<td style="text-align: right;">248 MB</td>
 </tr>
 </tbody>
 </table>
@@ -3806,8 +3806,8 @@ uniquely determines the output at a fixed clinosim version.</p>
 Data Access NDJSON, one file per ResourceType). "Population" is the size
 of the sampled catchment; the output holds only the persons with at least
 one record in the window, so it has fewer patients (for example 58 of 100
-for <code>us-100</code> in a build of the development tree after v0.7.5). The sizes are
-those of a v0.7.5 build and change with the version; the patient
+for <code>us-100</code>). The sizes are
+those of a build at commit <code>e4815954c</code> and change with the version; the patient
 and resource counts per preset are in the <a href="../datasheet/#composition">datasheet</a>.
 All four carry template narratives only (no LLM-written text).</p>
 <h2 id="building-a-dataset-locally">Building a dataset locally<a class="headerlink" href="#building-a-dataset-locally" title="Permanent link">&para;</a></h2>

@@ -3839,7 +3839,7 @@
 
 <h1 id="clinosim-データセットプリセットのデータシート">clinosim データセットプリセットのデータシート<a class="headerlink" href="#clinosim-データセットプリセットのデータシート" title="Permanent link">&para;</a></h1>
 <p><code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、<code>jp-1000</code> の 4 つの名前付きプリセットのデータシートです。データシートの流れに沿って、動機、構成、収集過程、前処理、用途、既知の限界、配布、保守の順に書いています。4 つの<a href="../datasets.ja/">データセットカード</a>が共有し、各カードはそのプリセット固有の事柄を足します。安全な使い方は<a href="../using-the-data.ja/">データを使うときの手引き</a>、何に対して確認されているかは<a href="../validation-and-limitations.ja/">検証と限界</a>を読んでください。</p>
-<p>以下の数字は、リリース v0.7.5 より後の開発ツリー (コミット <code>4a60d6da2</code> で、<code>scripts/dataset_figures.py</code> を使って数えました。このスクリプトは <code>clinosim dataset build</code> で各プリセットをビルドし、このページの数字をすべて出力します) で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドから取っています。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための <code>summary/cohort-summary.json</code> が書き出されます。</p>
+<p>以下の数字はすべて、コミット <code>e4815954c</code> (開発中の clinosim 0.7.5) で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドから、<code>scripts/dataset_figures.py</code> で数えました。このスクリプトは各プリセットをビルドして、このページの数字をすべて出力します。数字はリリースのたびにリリースのコミットで数え直して確かめるので、これより後のバージョンで得られる値と違うことがあります。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための <code>summary/cohort-summary.json</code> が書き出されます。</p>
 <h2 id="動機">動機<a class="headerlink" href="#動機" title="Permanent link">&para;</a></h2>
 <p><strong>なぜ作られたか。</strong> 実患者データを使わずに、ソフトウェアやモデルを現実的なデータで動かせるようにするためです。clinosim は仮想の人口を前進シミュレーションして合成の病院記録を生成します。各患者は隠れた生理状態を持ち、検査・バイタル・投薬・診断はその状態から導かれます。プロジェクトが挙げる主な用途は、医療 AI・ML の学習・テストデータ、EHR システムのテストと QA、臨床研究の手法開発、教育用の症例データです (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md">README</a>)。プリセットは、その出力から切り出した小さく、名前が付いた、再現可能な断片です。</p>
 <p><strong>誰が作ったか。</strong> clinosim は独立した個人プロジェクトで、MIT ライセンスで公開されており、特定の企業・組織の公式製品ではありません (<a href="../../index.ja/">ホーム</a>の免責を参照)。メンテナとコントリビュータはリポジトリに記載されています。</p>
@@ -3858,10 +3858,11 @@
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│                             RelatedPerson, ServiceRequest, Specimen
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>├── summary/cohort-summary.json
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>├── catalog/codes-used.ndjson
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>├── _cache_manifest.json
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>└── simulator.log
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>├── THIRD_PARTY_NOTICES.txt   出力が使う用語体系の帰属表示
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>├── _cache_manifest.json
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>└── simulator.log
 </span></code></pre></div>
-<p><code>jp-100</code>、<code>jp-1000</code>、<code>us-1000</code> も同じ構成です。ただし JP のプリセットには <code>CarePlan</code>、<code>Goal</code>、<code>MedicationDispense</code>、<code>Provenance</code> のファイルがありません (US のビルドは書き出します。<code>jp-100</code> の確認では JP のビルドは書き出しませんでした)。<code>MedicationStatement.ndjson</code> は、コホートにそのリソースがあるときだけ現れます (2 つの 1000 人ビルドにはあります)。<code>QuestionnaireResponse.ndjson</code> は <code>us-1000</code> のビルドに現れます (NDJSON は全部で 33 個)。NDJSON の組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。</p>
+<p><code>jp-100</code>、<code>jp-1000</code>、<code>us-1000</code> も同じ構成です。ただし JP のプリセットには <code>CarePlan</code>、<code>Goal</code>、<code>MedicationDispense</code>、<code>Provenance</code> のファイルがありません (US のビルドは書き出します)。<code>MedicationStatement.ndjson</code> は、コホートにそのリソースがあるときだけ現れます (2 つの 1000 人ビルドにはあります)。<code>QuestionnaireResponse.ndjson</code> は <code>us-1000</code> のビルドに現れます。ビルドが持つ NDJSON は <code>us-100</code> が 31 個、<code>us-1000</code> が 33 個、<code>jp-100</code> が 27 個、<code>jp-1000</code> が 28 個です。NDJSON の組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。</p>
 <p><strong>インスタンスはいくつか。</strong> プリセット名は人口 (サンプルされる診療圏の大きさ) を表します。出力に入るのは期間内に 1 件でもレコードがある人だけなので、患者数はそれより少なくなります。</p>
 <table>
 <thead>
@@ -3966,27 +3967,27 @@
 <td style="text-align: right;">5,008 (日本語)</td>
 </tr>
 <tr>
-<td>v0.7.5 の FHIR ファイル (展開後)</td>
-<td style="text-align: right;">12.6 MB</td>
-<td style="text-align: right;">4.8 MB</td>
-<td style="text-align: right;">163 MB</td>
-<td style="text-align: right;">254 MB</td>
+<td>FHIR ファイル (展開後)</td>
+<td style="text-align: right;">12.8 MB</td>
+<td style="text-align: right;">10.6 MB</td>
+<td style="text-align: right;">256 MB</td>
+<td style="text-align: right;">248 MB</td>
 </tr>
 </tbody>
 </table>
-<p>同じプリセットの件数もバージョンで動きます。v0.7.5 の <code>jp-100</code> は患者 43、受診 63、入院なし、<code>us-100</code> は患者 62、入院 5 件でした。100 人のプリセットはスモークテスト用の素材であり、率を推定する標本ではありません。FHIR の <code>Encounter</code> 数は CIF のレコード数を上回ることがあります (例: 救急外来経由の入院では、救急の部分が独立した <code>Encounter</code> になります)。</p>
+<p>同じプリセットの件数もバージョンで動きます。修正や新しいモデルによって、同じシードでも生まれる人や出来事が変わるためです。100 人のプリセットはスモークテスト用の素材であり、率を推定する標本ではありません。FHIR の <code>Encounter</code> 数は CIF のレコード数を上回ることがあります (例: 救急外来経由の入院では、救急の部分が独立した <code>Encounter</code> になります。<code>us-100</code> は救急の CIF レコードが 9 件で、<code>EMER</code> の受診が 11 件です)。</p>
 <p><strong>インスタンスは何を含むか。</strong> 人口統計、受診 (外来・救急・入院)、診断、検査結果とバイタル、投薬オーダーと投与、処置、画像検査、予防接種、アレルギー、家族歴、保険、病院のスタッフと場所、臨床文書 (入院時記録、経過記録、退院サマリ、外来記録、看護記録) です。生成器には入院用の疾患プロトコルが 36、救急・外来の病態が 47 あります (<code>clinosim list-diseases</code>)。慢性疾患とがんは患者の状態としてモデル化されます。<code>us-1000</code> のビルドの入院 (28 件) は 36 の入院プロトコルのうち 16 を、<code>jp-1000</code> のビルドの入院 (38 件) は 16 をカバーします。プリセットは疾患一覧の希少な側までは届きません。</p>
 <p><strong>ラベルや目的変数はあるか。</strong> ラベルは付いていません。CIF には生成器の隠れた真値 (<code>condition_event.ground_truth_diseases</code> と生理状態) があり、ラベルに使えますが、FHIR エクスポートにはありません。<a href="../using-the-data.ja/#正解データ-ground-truth-と観測データ">正解データと観測データ</a>を参照してください。</p>
 <p><strong>欠けている情報はあるか。</strong> あります。設計上のものです。終了日に退院していない入院には退院がなく、終了日より後になる結果は出力されず、期間内にレコードが無い人は含まれません。<a href="../using-the-data.ja/#時刻の扱い">時刻の扱い</a>を参照してください。</p>
 <p><strong>実在の人物を含むか。</strong> 含みません。すべてのレコードは生成されたものです。clinosim は実患者データ、PHI、PII を取り込まず、参照も再現もしません。識別子の形をした値 (診療録番号、US の地域番号 900〜999 の SSN 形式の番号、氏名、住所、電話番号) も生成されたものです。<a href="../using-the-data.ja/#識別子-id">識別子 (ID)</a>を参照してください。</p>
-<p><strong>narrative の種類と言語。</strong> 4 つのプリセットはすべて<strong>テンプレート</strong> narrative (Python のテンプレートが作る決定的な文章。<code>llm_mode</code> は <code>none</code>) です。<code>us-100</code> と <code>us-1000</code> は英語、<code>jp-100</code> と <code>jp-1000</code> は日本語です。LLM が書いた文章を含むプリセットはありません。<a href="../using-the-data.ja/#narrative-の出どころ">narrative の出どころ</a>を参照してください。</p>
+<p><strong>narrative の種類と言語。</strong> 4 つのプリセットはすべて<strong>テンプレート</strong> narrative (Python のテンプレートが作る決定的な文章。narrative の <code>manifest.json</code> は <code>"generator": "template"</code>) です。<code>us-100</code> と <code>us-1000</code> は英語、<code>jp-100</code> と <code>jp-1000</code> は日本語です。LLM が書いた文章を含むプリセットはありません。<a href="../using-the-data.ja/#narrative-の出どころ">narrative の出どころ</a>を参照してください。</p>
 <h2 id="収集過程">収集過程<a class="headerlink" href="#収集過程" title="Permanent link">&para;</a></h2>
 <p><strong>どう生成したか。</strong> <code>clinosim dataset build &lt;name&gt;</code> で、これは <code>clinosim simulate --country &lt;US|JP&gt; --population &lt;N&gt; --seed 42 --start &lt;日付&gt; --end &lt;日付&gt; --format fhir</code> を <code>datasets/&lt;name&gt;/spec.yaml</code> のオプションで呼ぶ薄いラッパーです。パイプラインは、国の人口統計ファイルから人口をサンプルし、慢性疾患と急性イベントのモデルで各人の年月をシミュレートし、受診 (救急・外来、または日次ループを持つ入院) があればその受診を実行し、隠れた状態からオーダー・結果・文書を導き、CIF を FHIR に出力します。解説は<a href="../../design-guides/data-generation-walkthrough.ja/">データ生成のウォークスルー</a>にあります。パラメータ (有病率、罹患率、基準範囲、レジメン、コード表) は出典付きの YAML です。<a href="../validation-and-limitations.ja/#パラメータの出どころ">検証と限界</a>を参照してください。</p>
 <p><strong>ビルドは決定的か。</strong> 同じバージョンと同じオプション (seed 42 と spec の日付) なら同じデータです。<a href="../using-the-data.ja/#決定性-同じデータとは何か">決定性</a>を参照してください。</p>
 <p><strong>対象期間は。</strong> シミュレートされる期間は、<code>-100</code> プリセットが 3 か月、<code>-1000</code> プリセットが 6 か月で、2026-01-01 に始まります。日付はシミュレート上の日付であり、収集日ではありません。生成器は実在のどの期間も観測していません。</p>
 <p><strong>倫理審査や同意は。</strong> 該当しません。人を対象とする情報も実記録も使っていません。</p>
 <h2 id="前処理クリーニングラベル付け">前処理、クリーニング、ラベル付け<a class="headerlink" href="#前処理クリーニングラベル付け" title="Permanent link">&para;</a></h2>
-<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは <strong>JP-CLINS パッケージを使って</strong>ビルドされます (<code>clinosim terminology fetch --country jp</code> で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 425 件で通ります (<code>jp-1000</code> のビルドは 11,642 件中 11,642 件。コミット <code>4a60d6da2</code> で確認)。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
+<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは <strong>JP-CLINS パッケージを使って</strong>ビルドされます (<code>clinosim terminology fetch --country jp</code> で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 425 件中 425 件で通ります (<code>jp-1000</code> のビルドは 11,642 件中 11,642 件。コミット <code>e4815954c</code> で確認)。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
 <h2 id="用途">用途<a class="headerlink" href="#用途" title="Permanent link">&para;</a></h2>
 <p><strong>想定する用途。</strong></p>
 <ul>
@@ -4008,7 +4009,7 @@
 <ul>
 <li><strong>受診による偏り。</strong> サンプルされる人口は国勢調査に従いますが、出力される患者は受診した人です。そのためコホートは設計上、国勢調査より高齢で病気がちです (ロケールファイルは、目標を病院の診療圏としています)。</li>
 <li><strong>1 プリセットにつきシミュレートされた病院は 1 つ</strong> (病院規模 <code>medium</code>)。固有のスタッフ名簿と場所を持ちます。</li>
-<li><strong>件数が少ない。</strong> 1000 人プリセットでも入院は 28〜38 件、死亡は 4〜5 件です。現行ツリーの 100 人プリセットは入院 2 件です。</li>
+<li><strong>件数が少ない。</strong> 1000 人プリセットでも入院は 28〜38 件、死亡は 4〜5 件です。100 人プリセットはどちらも入院 2 件です (コミット <code>e4815954c</code> の件数)。</li>
 <li><strong>診断の誤りがほぼ無い。</strong> 2 つの 1000 人ビルドの 4,787 レコードのうち、記録された診断が生成器の真値と異なるのは 1 件だけです。</li>
 <li><strong>テンプレート文。</strong> narrative はテンプレートで生成され、構造化データと構造上一致するため、テキストモデルの学習で実際の臨床文章の代わりにはなりません。</li>
 <li><strong>未解決の既知の問題。</strong> データ品質の既知のギャップは GitHub の Issue で管理しています。リンクは<a href="../validation-and-limitations.ja/#既知の限界">検証と限界</a>にあります。</li>
@@ -4018,13 +4019,13 @@
 <p><strong>ライセンス。</strong> MIT ライセンスが覆うのは clinosim 自身のコードとデータです (<code>LICENSE</code> を参照)。</p>
 <p><strong>第三者の用語体系。</strong> 出力には、所有者に帰属する第三者の用語体系のコードと表示名が含まれます。MIT ライセンスはそれらには及びません。出力に現れる用語体系は次のとおりです。</p>
 <ul>
-<li>US プリセット: ICD-10-CM (CMS / NCHS)、LOINC (Regenstrief Institute)、SNOMED CT (SNOMED International)、RxNorm (米国国立医学図書館)、CPT (米国医師会)、CVX (CDC)、HL7 の用語コードシステム、DICOM (NEMA)、CDC の人種・民族コード (OMB 区分)。</li>
+<li>US プリセット: ICD-10-CM (CDC / NCHS)、LOINC (Regenstrief Institute)、SNOMED CT (SNOMED International。表示名は Global Patient Set から)、RxNorm (米国国立医学図書館)、CPT (米国医師会)、CVX (CDC)、HL7 の用語コードシステム、DICOM (NEMA)、CDC の人種・民族コード (OMB 区分)。</li>
 <li>JP プリセット: 厚生労働省の日本語名を持つ ICD-10 (WHO ICD-10)、JLAC10 (日本臨床検査医学会)、YJ 薬価基準コードと販売名 (MEDIS-DC 医薬品HOTコードマスター、厚生労働省の薬価基準収載品目リスト)、MEDIS-DC 標準病名マスターの病名管理番号、医科診療行為マスターの診療行為コード (社会保険診療報酬支払基金)、JP Core・JP-CLINS・jpfhir-terminology のコードシステム、LOINC、SNOMED CT、CVX、HL7 の用語コードシステム、DICOM、JIS X 0401 都道府県コード。</li>
 </ul>
 <p>各用語体系の所有者、版、clinosim でそれを収めているファイルは <a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> と <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.ja.md"><code>THIRD_PARTY_TERMINOLOGIES.ja.md</code></a> にあります。各所有者のページが、その内容の利用条件を示します。データセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。</p>
 <p><strong>引用。</strong> 作成した clinosim のリリースを引用してください。引用文はリポジトリ直下の <code>CITATION.cff</code> にあります。</p>
 <h2 id="用語体系の版">用語体系の版<a class="headerlink" href="#用語体系の版" title="Permanent link">&para;</a></h2>
-<p>プリセットは、<code>clinosim/codes/sources.yaml</code> (manifest) が名指しする版でビルドされます。インストールしたバージョンについて同じ一覧を <code>clinosim terminology status</code> が表示します。執筆時点では次のとおりです。</p>
+<p>プリセットは、<code>clinosim/codes/sources.yaml</code> (manifest) が名指しする版でビルドされます。インストールしたバージョンについて同じ一覧を <code>clinosim terminology status</code> が表示します。この表とインストールした版が食い違うときは、そちらが基準です。この表はコミット <code>e4815954c</code> の manifest から読みました。</p>
 <table>
 <thead>
 <tr>
@@ -4036,13 +4037,13 @@
 <tbody>
 <tr>
 <td>US</td>
-<td>ICD-10-CM (CMS)</td>
+<td>ICD-10-CM (CDC / NCHS)</td>
 <td>FY2027</td>
 </tr>
 <tr>
 <td>US</td>
 <td>RxNorm</td>
-<td>2026-10-28</td>
+<td>2026-12-07</td>
 </tr>
 <tr>
 <td>US</td>
@@ -4052,12 +4053,17 @@
 <tr>
 <td>US</td>
 <td>CVX</td>
-<td>2026-06</td>
+<td>2026-09-10</td>
 </tr>
 <tr>
 <td>US</td>
 <td>OMB 人種・民族区分</td>
 <td>2024</td>
+</tr>
+<tr>
+<td>US</td>
+<td>SNOMED CT Global Patient Set</td>
+<td>20260101</td>
 </tr>
 <tr>
 <td>JP</td>
@@ -4086,18 +4092,23 @@
 </tr>
 <tr>
 <td>JP</td>
-<td>JLAC10 スナップショット</td>
-<td>137</td>
-</tr>
-<tr>
-<td>JP</td>
 <td>JP-CLINS (取得して使用)</td>
 <td>1.13.0</td>
 </tr>
 <tr>
 <td>JP</td>
-<td>jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系)</td>
+<td>jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系を含む)</td>
 <td>2.2608.0</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JP Core (取得して使用)</td>
+<td>1.2.0</td>
+</tr>
+<tr>
+<td>JP</td>
+<td>JP-eCheckup (取得して使用)</td>
+<td>1.7.0</td>
 </tr>
 <tr>
 <td>JP</td>
@@ -4111,8 +4122,8 @@
 </tr>
 <tr>
 <td>US と JP</td>
-<td>SNOMED CT</td>
-<td>2025-02-01</td>
+<td>HL7 Terminology (THO)</td>
+<td>7.5.0</td>
 </tr>
 <tr>
 <td>US と JP</td>
@@ -4126,11 +4137,12 @@
 </tr>
 </tbody>
 </table>
-<p>取得して使うパッケージの入手方法と新しい版への移り方は<a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a>にあります。JP-CLINS と jpfhir-terminology のパッケージは、clinosim にもデータセットにも再配布していません。</p>
+<p>US の SNOMED CT の表示名は Global Patient Set から取ります。SNOMED CT のライセンスを持つ利用者は自分のリリースを導入でき、ビルドは使った版を <code>THIRD_PARTY_NOTICES.txt</code> に記録します。</p>
+<p>取得して使うパッケージの入手方法と新しい版への移り方は<a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a>にあります。JP の 4 つのパッケージ (JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup) は、clinosim にもデータセットにも再配布していません。</p>
 <h2 id="保守">保守<a class="headerlink" href="#保守" title="Permanent link">&para;</a></h2>
 <p><strong>誰が保守するか。</strong> GitHub リポジトリを通じて clinosim のメンテナです。問題は Issue で報告してください。重大度の尺度は <a href="../../development/issue-severity.ja/">Issue の重大度</a>にあります。</p>
 <p><strong>更新されるか。</strong> プリセットはファイルとして配布しません。リリース間で上のオプションが作るデータが変わることがあるため (<a href="../../getting-started/versioning.ja/#リリース番号がデータに意味すること">リリース番号がデータに意味すること</a>参照)、タグを固定してください。</p>
-<p><strong>どのバージョンか確かめるには。</strong> <code>cif/metadata.json</code> (<code>clinosim_version</code>、あれば <code>cif_schema_version</code>) と <code>fhir_r4/_generator_metadata.json</code> (バージョン、git コミット) を見ます。v0.7.5 のビルドの <code>_generator_metadata.json</code> は、そのコミットについて <code>"dirty": true</code> と記録しています。ビルド時の作業ツリーにコミットされていない変更があったことを意味します。</p>
+<p><strong>どのバージョンか確かめるには。</strong> <code>cif/metadata.json</code> (<code>clinosim_version</code>、あれば <code>cif_schema_version</code>) と <code>fhir_r4/_generator_metadata.json</code> (バージョン、git コミット) を見ます。<code>_generator_metadata.json</code> はコミットを <code>git.commit</code> と <code>git.dirty</code> に記録します。<code>"dirty": true</code> は、ビルド時の作業ツリーにコミットされていない変更があったことを意味するので、バージョンだけではコードを特定できません。</p>
 
 
 

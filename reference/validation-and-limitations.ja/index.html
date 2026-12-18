@@ -3856,14 +3856,14 @@
 <td>疾患ごと。例: AHA Heart Disease and Stroke Statistics、CDC FluView、NHTSA (US)、厚生労働省 患者調査 (JP)</td>
 </tr>
 <tr>
-<td>施設への退院</td>
+<td>施設への退院の割合</td>
 <td><code>clinosim/locale/&lt;cc&gt;/care_practice.yaml</code></td>
-<td>HCUP Statistical Brief #205 (US、退院の 9.0 %)、厚生労働省 患者調査 2020 (JP、4.9 %)</td>
+<td>HCUP Statistical Brief #205 (US、退院の 9.0 % が skilled nursing facility へ)、厚生労働省 患者調査 2020 年 9 月 (JP、4.9 % が医療・社会福祉施設へ)</td>
 </tr>
 <tr>
 <td>年齢別の妊娠率、帝王切開の割合</td>
 <td><code>clinosim/locale/shared/perinatal.yaml</code></td>
-<td>CDC NVSR 出生率 2022 (US)、厚生労働省 人口動態統計 2022 (JP)。帝王切開は US 32.1 % (CDC 2022)、JP 約 20 % (厚生労働省 2020)</td>
+<td>CDC NVSR 出生率 2022 (US)、厚生労働省 人口動態統計 2022 (JP)。帝王切開は US 32.1 % (CDC NVSS 2022)、JP 20.4 % (厚生労働省 医療施設調査 2020)</td>
 </tr>
 <tr>
 <td>検査の基準範囲、レジメン、薬剤の用量、閾値</td>
@@ -3886,27 +3886,33 @@
 <li>病態と検査値の組: 例えば、敗血症で乳酸 2.0 mmol/L 以上 (Surviving Sepsis 2021)、慢性腎臓病 G3a〜G5 でクレアチニン 1.3 mg/dL 超 (KDIGO 2012)、ほかに規則のページにある 6 組。</li>
 <li>ワルファリン投与中の患者の INR が、その適応の治療域にあること。</li>
 </ul>
-<p>良いスコアの意味は限られます。スコアは合格したチェックの重み付き割合です。対象外 (N/A) のチェックは 0 点で、重みは残ります (<code>us-100</code> の structural 軸が 81.8 なのは、JP のみのチェック <code>meta_profile_declared</code> が N/A だからです)。国をまたいでスコアを比べる前に、チェック一覧を読んでください。チェックは、生成器が満たすように作られている不変条件を試すので、合格は、生成器が自分の規則を守り FHIR が整っていることを示すだけで、データが実データに似ていることは示しません。現行ツリーのプリセットでの結果例: <code>us-100</code> は 91.6 (PASS)、<code>us-1000</code> は 93.5 (WARN)、<code>jp-100</code> は 76.9 (FAIL)、<code>jp-1000</code> は 78.5 (FAIL)。<code>us-1000</code> の WARN は、対象となった <code>chf_bnp</code> の 1 組のうちその 1 組が基準を外れたものです。病態と検査値の 8 つの組のうち、このビルドで対象となる組が無いものが 4 つ、残りは 7、2、1、1 組なので、1 件のレコードで全体の率が約 9 ポイント動きます。JP プリセットは JP-CLINS パッケージを使ってビルドされ、JP-CLINS 検査の軸はすべての検査 Observation で通ります (<code>jp-100</code> は 425 件中 425 件、<code>jp-1000</code> は 11,642 件中 11,642 件)。JP プリセットがこの軸を通らなければリリースは失敗します (<a href="../datasheet.ja/#前処理クリーニングラベル付け">データシート</a>を参照)。</p>
+<p>良いスコアの意味は限られます。スコアは合格したチェックの重み付き割合です。チェックの重みは critical が 3、major が 2、minor が 1 です。軸のスコアは、そのチェックの重み付き合格割合です (PASS は 1、WARN は 0.5、FAIL と N/A は 0)。全体のスコアは、該当する軸の平均です。試す対象が無いチェックは N/A で、0 点のまま重みが残ります。<code>us-1000</code> のビルドの structural 軸が 81.8 なのは、JP のみのチェック <code>meta_profile_declared</code> が N/A だからです。JP の 2 つのビルドの clinical 軸が 69.2 なのは、対象となる病態と検査値の組もワルファリン投与中の患者も無かったからです。国やプリセットをまたいでスコアを比べる前に、チェック一覧を読んでください。チェックは、生成器が満たすように作られている不変条件を試すので、合格は、生成器が自分の規則を守り FHIR が整っていることを示すだけで、データが実データに似ていることは示しません。4 つのプリセットの全体スコアの例 (コミット <code>e4815954c</code>): <code>us-100</code> は 91.6 (PASS)、<code>us-1000</code> は 93.5 (WARN)、<code>jp-100</code> は 93.8 (PASS)、<code>jp-1000</code> は 93.8 (PASS)。<code>us-1000</code> の WARN は、対象となった <code>chf_bnp</code> の 1 組のうちその 1 組が基準を外れたものです。病態と検査値の 8 つの組のうち、このビルドで対象となる組が無いものが 4 つ、残りは 7、2、1、1 組なので、1 件のレコードで全体の率が約 9 ポイント動きます。JP プリセットは JP-CLINS パッケージを使ってビルドされ、JP-CLINS 検査の軸はすべての検査 Observation で通ります (<code>jp-100</code> は 425 件中 425 件、<code>jp-1000</code> は 11,642 件中 11,642 件)。この関門 (<code>clinosim eval --strict --only-axes jp_clins_lab_compliance</code>) は、CI で 300 人の JP コホートに対して走り (<code>.github/workflows/jp-clins-lab-compliance-gate.yml</code>)、<code>scripts/dataset_figures.py</code> が各 JP プリセットに対して走らせます (この集計では終了ステータス 0)。<a href="../datasheet.ja/#前処理クリーニングラベル付け">データシート</a>を参照してください。数字はリリースのコミットで数え直します。</p>
 <h3 id="疫学スクリプト">疫学スクリプト<a class="headerlink" href="#疫学スクリプト" title="Permanent link">&para;</a></h3>
-<p><code>scripts/verify_medical_stats.py</code> は、ビルド済みのコホートを実世界の範囲と比べます。慢性疾患の有病率 (高血圧、糖尿病、COPD、喘息、CKD、冠動脈疾患、心不全、脂質異常症、肥満、喫煙、飲酒、うつ、不安、がん)、罹患率 (心筋梗塞、脳卒中、肺炎、敗血症、外傷)、死亡率、受診の内訳、年齢の中央値です。範囲は出典付きでスクリプトに書かれています。例: US は NHANES、NHIS 2022、NSDUH、JP は厚生労働省 国民健康・栄養調査 (2019) と Osaki ら (2016)。これは開発者用ツールで、<code>clinosim eval</code> の一部ではありません。2 年間の期間を前提とし、外傷の罹患率のように、ゼロや桁違いの値を検出するための健全性チェックとして書かれた範囲もあります (基準値ではありません)。100 人・1000 人のプリセットは、これらの率の多くを読み取るには小さすぎ、期間も短すぎます。</p>
+<p><code>scripts/verify_medical_stats.py</code> は、ビルド済みのコホートを実世界の範囲と比べます。慢性疾患の有病率 (高血圧、糖尿病、COPD、喘息、CKD、冠動脈疾患、心不全、脂質異常症、肥満、喫煙、飲酒、うつ、不安、がん)、罹患率 (心筋梗塞、脳卒中、肺炎、敗血症、外傷)、死亡率、受診の内訳、年齢の中央値です。範囲は出典付きでスクリプトに書かれています。例: US は NHANES、NHIS 2022、NSDUH、JP は厚生労働省 国民健康・栄養調査 (BMI は 2019 年、喫煙は 2024 年) と Osaki ら (Alcohol Alcohol 2016;51:465-73)。これは開発者用ツールで、<code>clinosim eval</code> の一部ではありません。年あたりの率を固定の 2 年間で割るので、期間の長さが違うコホートでは、表示される年あたりの率すべてが長さの比だけずれます (<a href="https://github.com/TomoOkuyama/clinosim/issues/4767">#4767</a>)。禁忌の組み合わせの数は、患者のすべての処方を時間に関係なく組み合わせます (<a href="https://github.com/TomoOkuyama/clinosim/issues/4709">#4709</a>)。外傷の罹患率のように、ゼロや桁違いの値を検出するための健全性チェックとして書かれた範囲もあります (基準値ではありません)。100 人・1000 人のプリセットは、これらの率の多くを読み取るには小さすぎ、期間も短すぎます。</p>
 <p>データ品質に関わるほかのチェックは、プロジェクトのテストで走ります。レコードの不変条件 (<code>tests/invariants</code>: 時間順序、参照)、決定性の確認 (<code>scripts/reproduce.sh</code>)、コード表のガードテストです。<a href="../../development/testing.ja/">テスト</a>を参照してください。</p>
 <h2 id="確認されていないこと">確認されていないこと<a class="headerlink" href="#確認されていないこと" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>疫学データではありません。</strong> コホートは、シミュレートされた 1 つの病院の、受診する人の診療圏のコホートです。どのプリセットも実在の病院の記録と比較されておらず、上の公表統計を超える実データで生成器を学習・調整してもいません。</li>
-<li><strong>小さなプリセットは揺れが大きい。</strong> 100 人プリセットは現行ツリーで患者 47〜58 人、入院 2 件です。1000 人プリセットは患者 593〜680 人、入院 28〜38 件、死亡 4〜5 件です。同じプリセットでもリリースが違えば件数が違います (v0.7.5 の <code>jp-100</code> には入院がありません)。ここから率を推定しないでください。<code>us-1000</code> のビルドの sepsis ベンチマークは陽性が 5 件です。</li>
-<li><strong>疾患の範囲は「プロトコルの一覧」であって、裾野まで網羅していません。</strong> 生成器には入院の疾患プロトコルが 36、救急・外来の病態が 47 あります。1000 人プリセットが届く入院プロトコルは 16 と 18 です。</li>
+<li><strong>小さなプリセットは揺れが大きい。</strong> 100 人プリセットは患者 47〜58 人、入院はどちらも 2 件です。1000 人プリセットは患者 593〜680 人、入院 28〜38 件、死亡 4〜5 件です (コミット <code>e4815954c</code>)。同じプリセットでもバージョンが違えば件数が違います。ここから率を推定しないでください。sepsis ベンチマークの陽性は、<code>us-1000</code> のビルドで 5 件、<code>jp-1000</code> のビルドで 2 件です。</li>
+<li><strong>疾患の範囲は「プロトコルの一覧」であって、裾野まで網羅していません。</strong> 生成器には入院の疾患プロトコルが 36、救急・外来の病態が 47 あります。1000 人プリセットが届く入院プロトコルは、どちらも 16 です。</li>
 <li><strong>臨床的な現実性は、不変条件と出典を示したパラメータで確認しているのであって、全出力の臨床レビューではありません。</strong> <a href="../../clinical/README.ja/">臨床の方へ</a>は、臨床家が臨床内容をレビュー・修正する方法を説明しています。臨床家がレコードを読めば、不自然な点を見つけることがあります。そうした指摘は Issue として管理されています (下記)。</li>
 <li><strong>診断の誤りがほぼありません。</strong> そのため、誤診への対処をモデルに学習させることはできません (2 つの 1000 人ビルドの 4,787 レコード中 1 件)。</li>
 <li><strong>自由記述はすべてのプリセットでテンプレート文です。</strong> 文法的に正しく構造化データと整合しますが、実際のノートより幅が狭く規則的です。</li>
-<li><strong>用語体系は部分集合です。</strong> コード表が持つのは生成器が使うコードだけで、コードシステム全体ではありません (例: コード表の ICD-10-CM は 621 件)。</li>
+<li><strong>用語体系は部分集合です。</strong> ビルドが出力するのは、生成器の疾患・オーダー・受診の定義が使うコードだけで、各コードシステムのごく一部です。ビルドの <code>catalog/codes-used.ndjson</code> に、そのビルドが使ったコードが並びます。</li>
 <li><strong>識別子と氏名は生成値です。</strong> もっともらしい形をしていますが、現実世界の意味はありません。</li>
 </ul>
 <h2 id="既知の限界">既知の限界<a class="headerlink" href="#既知の限界" title="Permanent link">&para;</a></h2>
 <p>既知のギャップは GitHub の Issue として、重大度 (<a href="../../development/issue-severity.ja/">Issue の重大度</a>に尺度) と領域のラベル付きで管理されています。すぐ古くなる一覧のコピーではなく、次のフィルタをたどってください。</p>
 <ul>
-<li><a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow">重大度 <code>low</code> の未解決 Issue</a> (2026-12-13 時点で 22 件)</li>
-<li><a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Amedium">重大度 <code>medium</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Ahigh"><code>high</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Acritical"><code>critical</code></a> の未解決 Issue (2026-12-12 時点でなし)</li>
-<li><a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Adata-quality"><code>data-quality</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aclinical-coherence"><code>clinical-coherence</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Astatistical-coherence"><code>statistical-coherence</code></a> の未解決 Issue</li>
+<li><a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Adata-quality">未解決の <code>data-quality</code> Issue</a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Abug">未解決の <code>bug</code> Issue</a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aclinical-coherence"><code>clinical-coherence</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Astatistical-coherence"><code>statistical-coherence</code></a></li>
+<li>重大度別の未解決 Issue: <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow"><code>low</code></a> (2026-12-18 時点で 24 件)、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Amedium"><code>medium</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Ahigh"><code>high</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Acritical"><code>critical</code></a> (2026-12-18 時点でいずれも 0 件)</li>
+</ul>
+<p>2026-12-18 時点の未解決の <code>data-quality</code> と <code>bug</code> の Issue です (重大度はすべて <code>low</code>。重大度を持たない META の #4977 を除く)。データ利用者が気づく内容ごとに分けました。</p>
+<ul>
+<li>出力の内容: <a href="https://github.com/TomoOkuyama/clinosim/issues/4764">#4764</a> と <a href="https://github.com/TomoOkuyama/clinosim/issues/4765">#4765</a> は、US と JP の出力にある網羅性・表示上のギャップをまとめたものです。<a href="https://github.com/TomoOkuyama/clinosim/issues/4977">#4977</a> は、日本の電子カルテが記録しないコードシステムを持つ JP 出力の要素を扱います。<a href="https://github.com/TomoOkuyama/clinosim/issues/4693">#4693</a> は、膝の注射の受診を <code>M17</code> ではなく <code>Z51.89</code> でコード化します。<a href="https://github.com/TomoOkuyama/clinosim/issues/4701">#4701</a> は、予定入院で術前外来の検査を繰り返します。</li>
+<li>抗菌薬のコース: <a href="https://github.com/TomoOkuyama/clinosim/issues/4716">#4716</a> (COPD 増悪の静注セフトリアキソンが経口薬に切り替わらない)、<a href="https://github.com/TomoOkuyama/clinosim/issues/4717">#4717</a> (経口への切り替えの数時間後に置かれたコースの増強が、切り替えと矛盾する)、<a href="https://github.com/TomoOkuyama/clinosim/issues/4721">#4721</a> (悪化アーキタイプで始まった抗菌薬が退院まで続く)。</li>
+<li>化学療法: <a href="https://github.com/TomoOkuyama/clinosim/issues/4704">#4704</a> (サイクル数がサイクルだけをキーにしていて、疾患や年で分かれない)。</li>
+<li>コマンドラインとツール: <a href="https://github.com/TomoOkuyama/clinosim/issues/4726">#4726</a> (<code>--seed</code> の範囲を検証しないので、派生する乱数列が重なりうる)、<a href="https://github.com/TomoOkuyama/clinosim/issues/4767">#4767</a> と <a href="https://github.com/TomoOkuyama/clinosim/issues/4709">#4709</a> (上の疫学スクリプトを参照)。</li>
 </ul>
 <p>各リリースが何を直したかは<a href="../../development/changelog.ja/">変更履歴</a>にあります。</p>
 <h2 id="関連ページ">関連ページ<a class="headerlink" href="#関連ページ" title="Permanent link">&para;</a></h2>

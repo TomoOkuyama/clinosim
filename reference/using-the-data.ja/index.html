@@ -3850,7 +3850,7 @@
 
 <h1 id="データを使うときの手引き-mlデータサイエンス向け">データを使うときの手引き (ML・データサイエンス向け)<a class="headerlink" href="#データを使うときの手引き-mlデータサイエンス向け" title="Permanent link">&para;</a></h1>
 <p>このページは、clinosim の出力で学習・評価・テストをする方向けです。どのフィールドが生成器の「隠れた真値」で、どれが病院に記録される「観測側のデータ」か、ラベルがどこで漏れるか、どう分割するか、「同じデータ」とは何か、時刻と ID の扱い、ファイルの読み込み方を説明します。データセット全体の説明は<a href="../datasheet.ja/">データシート</a>、何に較正され何が検証されていないかは<a href="../validation-and-limitations.ja/">検証と限界</a>にあります。</p>
-<p>このページの数字はすべて、リリース v0.7.5 より後の開発ツリー (コミット <code>4a60d6da2</code>) で作った <code>us-100</code>、<code>jp-100</code>、<code>us-1000</code>、<code>jp-1000</code> のビルド、または文中でリンクしているコードとドキュメントから取っています。小さなプリセットは揺れが大きいので、数字に頼る前に、自分の環境のビルドで同じコマンドを実行して確かめてください。</p>
+<p>このページの数字はすべて、コミット <code>e4815954c</code> (開発中の clinosim 0.7.5) で作った <code>us-100</code>、<code>jp-100</code>、<code>us-1000</code>、<code>jp-1000</code> のビルドで数えたもの、または文中でリンクしているコードとドキュメントから取ったものです。数字はリリースのたびにリリースのコミットで数え直して確かめるので、別のバージョンでは違うことがあります。小さなプリセットは揺れが大きいので、数字に頼る前に、自分の環境のビルドで同じコマンドを実行して確かめてください。</p>
 <h2 id="正解データ-ground-truth-と観測データ">正解データ (ground truth) と観測データ<a class="headerlink" href="#正解データ-ground-truth-と観測データ" title="Permanent link">&para;</a></h2>
 <p>clinosim のレコードは 2 つの層でできています。<strong>隠れた真値</strong>は生成器がサンプリング・シミュレートしたもの、<strong>観測側のレコード</strong>は、シミュレートされた医療者がその真値に対して動いた結果として病院情報システムに残るものです。</p>
 <table>
@@ -3878,15 +3878,15 @@
 <p>真値をラベルに使う前に、次の 3 点を知っておいてください。</p>
 <ul>
 <li><code>ground_truth_diseases</code> は <code>us-1000</code> のビルドの全レコードで空ではなく、中身は受診の種類で異なります。入院と救急では疾患プロトコル名 (<code>sepsis</code>、<code>urinary_tract_infection</code>、<code>viral_gastroenteritis</code>)、外来では ICD コード (経過観察している慢性疾患。例: <code>I10</code>、健診なら <code>Z00.00</code>) です。1 回の入院で複数入ることがあります (<code>condition_type</code> が <code>mixed</code>)。使う前に自分のラベル体系に対応づけ、<code>condition_type</code> も確認してください (<code>us-1000</code> のビルドでは <code>known_disease</code>、<code>mixed</code>、<code>ed_visit</code>、<code>chronic_followup</code>、<code>post_discharge_followup</code>、<code>pregnancy_termination</code>)。</li>
-<li>病院が記録する診断は真値と食い違いうるものの、まれです。<code>clinical_diagnosis.diagnosis_correct</code> は、<code>us-1000</code> のビルドでは 2,519 件すべて、<code>jp-1000</code> のビルドでは 2,268 件中 2,267 件で <code>true</code> です。残る 1 件の <code>jp-1000</code> のレコードには <code>missed_diagnoses</code> があります。これらのプリセットでは、誤診から学ぶことはできません。</li>
-<li><code>physiological_states</code> は入院レコードにだけあります (<code>us-1000</code> の入院 28 件すべてにあり、外来 2,302 件と救急 189 件にはありません)。</li>
+<li>病院が記録する診断は真値と食い違いうるものの、まれです。<code>clinical_diagnosis.diagnosis_correct</code> は、<code>us-1000</code> のビルドでは 2,519 件すべて、<code>jp-1000</code> のビルドでは 2,268 件中 2,267 件で <code>true</code> です。これらのプリセットでは、誤診から学ぶことはできません。</li>
+<li><code>physiological_states</code> は入院のシミュレーションだけが書きます (外来・救急・周産期のレコードを作る処理は空のままにします)。<code>us-1000</code> の入院 28 件すべてにあります。</li>
 </ul>
 <h2 id="ラベル漏れと循環">ラベル漏れと循環<a class="headerlink" href="#ラベル漏れと循環" title="Permanent link">&para;</a></h2>
 <p>観測側のレコードは診断を複数の場所に書いており、観測される検査値は診断と同じ隠れた状態から作られます。どちらもシミュレータの性質であり、どちらもデータ上で計算したスコアを押し上げます。</p>
 <ul>
 <li><strong>診断コードがデータの中にある。</strong> <code>Condition.code</code> と <code>Encounter.reasonCode</code> はその受診の ICD コードを持ち、<code>Encounter.diagnosis</code> は <code>Condition</code> を指します。テンプレート生成の narrative も診断名を書きます。<code>us-100</code> のビルドの救急ノートの assessment は <code>ED diagnosis: Bacterial food poisoning.</code> で、入院の経過記録の assessment と退院サマリの退院時診断にも診断名が入ります。ラベルが診断なら、これらのフィールド (とノート) を特徴量から外すか、診断が記録される前の時点で特徴量を打ち切ってください。</li>
 <li><strong>検査値は構造上ラベルに従う。</strong> 検査値は隠れた生理状態から導かれ、その状態は疾患が決めます。検査値から疾患を当てる分類器は、生成器の「状態から検査値への規則」を復元しているだけです。高いスコアは規則が学習可能であることを示すだけで、実際の病院のデータで動くことは意味しません。</li>
-<li><strong>同梱のベンチマークは循環している。</strong> <a href="../../benchmarks.ja/">予測ベンチマーク</a> の <code>sepsis</code> と <code>aki</code> のラベルは診断から定義され (文書上の規則は <code>condition_event.disease_id</code>、またはその疾患の ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。<code>us-1000</code> のビルドで <code>clinosim benchmark sepsis</code> を実行すると <code>n=2519</code>、<code>prevalence=0.0020</code> (陽性 5 件)、<code>lactate &gt; 2</code> ルールの AUROC は 0.9989 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。現行バージョンが書く CIF の <code>condition_event</code> に <code>disease_id</code> キーはなく (キーは <code>ground_truth_diseases</code>。2,519 件すべてで確認)、実際のラベルはコード化された入院時診断から決まります。</li>
+<li><strong>同梱のベンチマークは循環している。</strong> <a href="../../benchmarks.ja/">予測ベンチマーク</a> の <code>sepsis</code> と <code>aki</code> のラベルは診断から定義され (規則は、<code>condition_event.ground_truth_diseases</code> に <code>"sepsis"</code> があること、またはその疾患のプロトコルの ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。<code>us-1000</code> のビルドで <code>clinosim benchmark sepsis</code> を実行すると <code>n=2519</code>、<code>prevalence=0.0020</code> (陽性 5 件)、<code>lactate &gt; 2</code> ルールの AUROC は 0.9989 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。つまりラベルは生成器自身の真値で、診断コードやノートを特徴量に含めると、ラベルの出どころを見ることになります (ベンチマークのラベルが読む <code>condition_event.ground_truth_diseases</code> は、FHIR エクスポートにはありません)。</li>
 <li><strong>同じ情報が複数のファイルにある。</strong> <code>Composition</code>、<code>DocumentReference</code>、CIF の narrative は、構造化リソースと同じ事実を持ちます。テキストとコードの両方を見るマルチモーダルモデルは、ラベルを 2 回見ることになります。</li>
 </ul>
 <h2 id="データの分割">データの分割<a class="headerlink" href="#データの分割" title="Permanent link">&para;</a></h2>
@@ -3938,7 +3938,7 @@
 </tr>
 <tr>
 <td>Observation</td>
-<td><code>lab-&lt;12hex&gt;</code> (検査)、<code>vs-&lt;12hex&gt;</code> (バイタル)、<code>anthro-&lt;12hex&gt;</code> (身長・体重・BMI)、社会歴などは種類ごとの接頭辞 (例: <code>alcohol-&lt;12hex&gt;</code>)</td>
+<td><code>lab-&lt;12hex&gt;</code> (検査)、<code>vs-&lt;12hex&gt;</code> (バイタル)、<code>anthro-&lt;12hex&gt;</code> (身長・体重・BMI)、その他の観察は種類ごとの接頭辞 (例: <code>sa-&lt;12hex&gt;</code>、<code>gcs-&lt;12hex&gt;</code>、<code>news2-&lt;12hex&gt;</code>、JP のビルドでは <code>alcohol-&lt;12hex&gt;</code>)</td>
 </tr>
 <tr>
 <td>MedicationRequest</td>
@@ -3946,7 +3946,7 @@
 </tr>
 <tr>
 <td>その他のリソース</td>
-<td><code>dr-</code>、<code>imgrpt-</code>、<code>doc-</code>、<code>comp-</code>、<code>mar-</code>、<code>proc-</code>、<code>sr-</code>、<code>spec-</code>、<code>imm-</code>、<code>fmh-</code>、<code>cov-</code>、<code>rp-</code>、<code>careteam-</code>、<code>allergy-</code>、<code>ci-</code> の後に 12 桁の 16 進</td>
+<td><code>dr-</code>、<code>imgrpt-</code>、<code>doc-</code>、<code>comp-</code>、<code>mar-</code>、<code>mdsp-</code>、<code>proc-</code>、<code>sr-</code>、<code>spec-</code>、<code>imm-</code>、<code>fmh-</code>、<code>cov-</code>、<code>rp-</code>、<code>careteam-</code>、<code>allergy-</code>、<code>ci-</code>、<code>goal-</code>、<code>imgst-</code>、<code>prov-</code> の後に 12 桁の 16 進</td>
 </tr>
 <tr>
 <td>Practitioner、PractitionerRole、Location、Organization</td>
@@ -4030,15 +4030,15 @@
 </span></code></pre></div>
 <p>隠れた真値を FHIR の行に付けるには、その受診の CIF レコード (<code>cif/structural/patients/&lt;受診キー&gt;.json</code>。受診キーは <code>Encounter</code> の <code>encounter-key</code> 識別子) を読み、<code>condition_event.ground_truth_diseases</code> を取ります。JP のビルドでは、JP の検査 Observation は JLAC10 と LOINC の両方のコーディングを持つため、<code>loinc</code> 列が埋まるのは LOINC のコーディングだけです。</p>
 <h2 id="narrative-の出どころ">narrative の出どころ<a class="headerlink" href="#narrative-の出どころ" title="Permanent link">&para;</a></h2>
-<p>データセットの narrative は、テンプレート文か LLM 文のどちらかで、FHIR ファイルだけでは見分けられません。リリースのプリセットはテンプレート文だけです。<code>cif/narratives/current_version.txt</code> は <code>template</code>、narrative マニフェスト <code>cif/narratives/template/manifest.json</code> は <code>"generator": "template"</code> で <code>languages_used</code> は <code>["en"]</code> (US) または <code>["ja"]</code> (JP)、<code>cif/metadata.json</code> は <code>"llm_mode": "none"</code> です。</p>
+<p>データセットの narrative は、テンプレート文か LLM 文のどちらかで、FHIR ファイルだけでは見分けられません。リリースのプリセットはテンプレート文だけです。<code>cif/narratives/current_version.txt</code> は <code>template</code>、narrative マニフェスト <code>cif/narratives/template/manifest.json</code> は <code>"generator": "template"</code> で <code>languages_used</code> は <code>["en"]</code> (US) または <code>["ja"]</code> (JP) です。(<code>cif/metadata.json</code> の <code>llm_mode</code> は LLM 判断機能のモードで、プリセットでは <code>none</code> です。narrative 文の出どころは表さないので、narrative マニフェストを読んでください。)</p>
 <p>LLM プロバイダが書いたバージョンの証拠は、FHIR ではなく CIF にあります。</p>
 <ul>
 <li>そのバージョンの narrative <code>manifest.json</code>: <code>generator</code> (<code>template</code>、または <code>llm-&lt;provider&gt;</code>。例: <code>llm-mock</code>)、<code>generator_config</code> (<code>provider</code>、<code>mode</code>)、<code>llm_cost_report</code> の <code>generator_llm_docs</code> と <code>generator_fallback_docs</code> (テンプレート文に戻った文書の数)。</li>
 <li>各文書ファイル: <code>narrative.generator</code> と <code>narrative.generator_metadata</code>。</li>
 </ul>
-<p>そのバージョンをエクスポートしても、FHIR の <code>_generator_metadata.json</code> は <code>"llm_mode": "none"</code> のままで、<code>DocumentReference</code> に生成器の印はありません (<code>us-100</code> のビルドに <code>mock</code> プロバイダを使って確認)。FHIR ファイルと一緒に CIF の <code>narratives/</code> ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。<a href="../llm-integration.ja/">LLM 統合</a>と<a href="../../clinical_documents.ja/#provenance">臨床文書</a>も参照してください。</p>
+<p>FHIR の <code>_generator_metadata.json</code> は <code>cif/metadata.json</code> (<code>llm_mode</code> を含む) をそのまま写すだけなので、どの narrative 生成器が書いたバージョンかは分かりません。生成器は FHIR ではなく narrative の CIF に記録されます (<a href="../../clinical_documents.ja/#provenance">臨床文書</a>を参照)。FHIR ファイルと一緒に CIF の <code>narratives/</code> ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。<a href="../llm-integration.ja/">LLM 統合</a>も参照してください。</p>
 <h2 id="cif-スキーマバージョンとリリース間の互換性">CIF スキーマバージョンとリリース間の互換性<a class="headerlink" href="#cif-スキーマバージョンとリリース間の互換性" title="Permanent link">&para;</a></h2>
-<p><code>cif/metadata.json</code> の <code>cif_schema_version</code> (整数。現行ツリーでは <code>1</code>) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。v0.7.5 のビルドにこのキーはありません。キーが無いときは「不明」として読んでください。レコードのフィールドは<a href="../output-formats.ja/#cif-レコードのフィールド">出力形式</a>に一覧があります。</p>
+<p><code>cif/metadata.json</code> の <code>cif_schema_version</code> (整数。現行ツリーでは <code>1</code>) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。このキーが導入される前に書かれたデータセットにはこのキーがありません。キーが無いときは「不明」として読んでください。レコードのフィールドは<a href="../output-formats.ja/#cif-レコードのフィールド">出力形式</a>に一覧があります。</p>
 <p>リリース番号がデータに意味することは、<a href="../../getting-started/versioning.ja/#リリース番号がデータに意味すること">バージョニングとリリース</a>にあります。</p>
 <h2 id="関連ページ">関連ページ<a class="headerlink" href="#関連ページ" title="Permanent link">&para;</a></h2>
 <ul>
