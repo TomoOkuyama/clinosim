@@ -53,7 +53,7 @@ git push origin master --tags
 #    - wheel + sdist を PyPI に公開 (Trusted Publishing / OIDC)
 ```
 
-tag が `clinosim.__version__` と一致しないとワークフローはリリースを拒否し、リリースノートは `CHANGELOG.md` から自動抽出する。tag を打つ前に行う確認は[リリースチェックリスト](../development/release-checklist.ja.md)に、PyPI の初回設定は [PyPI への公開](../development/publishing-to-pypi.ja.md) にある。
+tag が `clinosim.__version__` と一致しないとワークフローはリリースを拒否し、リリースノートは `CHANGELOG.md` から自動抽出する。tag を打つ前に行う確認は[リリースチェックリスト](../development/release-checklist.ja.md)に、PyPI の初回設定は [clinosim を PyPI に公開](../development/publishing-to-pypi.ja.md) にある。
 
 ## Changelog
 

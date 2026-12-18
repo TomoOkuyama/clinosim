@@ -143,7 +143,7 @@ clinosim の YAML データファイルとドキュメントに出てくる医�
 | KDIGO | KDIGO: CKD・AKI の病期を定める国際ガイドライン組織。 |
 | PHQ-9 / GAD-7 | PHQ-9 / GAD-7: うつ / 不安を点数化する短い質問票。 |
 | Archetype | アーキタイプ: このシミュレータで、入院中の経過の典型的な型 (順調な回復・遅い回復・悪化など)。 |
-| State variable / trajectory | 状態変数・推移: シミュレータが日ごとに追う身体の指標 (例: `inflammation_level` 炎症の強さ、`volume_status` 体液量、`renal_function` 腎機能)。おおむね -1 から 1 の目盛りの数値で、推移はその経過中の日ごとの変化。 |
+| State variable / trajectory | 状態変数・推移: シミュレータが日ごとに追う身体の指標 (例: `inflammation_level` 炎症の強さ、`volume_status` 体液量、`renal_function` 腎機能)。多くは 0 から 1 の数値 (`volume_status` は -1 から +1) で、推移はその経過中の日ごとの変化。 |
 | Delirium | せん妄: 意識がもうろうとして混乱する急性の状態。高齢者や重症の入院患者に多い。 |
 | Differential diagnosis / prior | 鑑別診断・事前確率: 所見を説明しうる疾患の一覧と、検査結果が出る前の各疾患の起こりやすさ。 |
 | Marginal-preserving | 周辺分布を保つ: 患者ごとの補正を、全患者の平均が設計した全体の率に一致するように適用する方法。 |
