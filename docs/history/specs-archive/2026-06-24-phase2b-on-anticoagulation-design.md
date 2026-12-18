@@ -384,7 +384,7 @@ Implementation: generate p=200 seeded fixed (no I26/I82/I63 chronic AC indicatio
 
 ### DQR (manual)
 
-`docs/reviews/2026-06-24-phase2b-anticoagulation-data-quality-review.md` — US p=10000 + JP p=5000 seed=42:
+`docs/reviews/2026-06-24-phase2b-anticoagulation-data-quality-review.md` (file since removed from the tree; see git history) — US p=10000 + JP p=5000 seed=42:
 - 3-axis structured/clinical/JP, evidence per Section 7.
 
 ---

@@ -455,7 +455,7 @@ Each `AuditFinding` has a severity:
 | `scratchpad/phase3a_lift_fired_proof.py` | **Move** — `_make_synthetic_cauti_proof` becomes part of `modules/hai/audit.py` |
 | `scratchpad/phase3a_byte_diff.py` | **Keep** — byte-diff is a separate refactor mechanic, not in audit scope |
 | `scratchpad/phase3a_dqr*.log`, `*_results.md` | **Keep** (PR-90 evidence, historical) |
-| `docs/reviews/2026-06-25-phase3a-hai-lab-lift-data-quality-review*.md` | **Keep** (PR-90 evidence) |
+| `docs/reviews/2026-06-25-phase3a-hai-lab-lift-data-quality-review*.md` (file since removed from the tree; see git history) | **Keep** (PR-90 evidence) |
 | `docs/CONTRIBUTING-modules.md` PR verification guide | **Refactor** — new feature row → `clinosim audit run` (was "3-axis DQR + lift-firing proof") |
 
 ---
@@ -523,7 +523,7 @@ Each `AuditFinding` has a severity:
 
 - xhigh review lesson memory: `feedback_xhigh_review_lessons`
 - Phase 3a spec: `docs/superpowers/specs/2026-06-25-phase3a-hai-lab-lift-design.md`
-- Phase 3a post-fix DQR: `docs/reviews/2026-06-25-phase3a-hai-lab-lift-data-quality-review-post-fix.md`
+- Phase 3a post-fix DQR: `docs/reviews/2026-06-25-phase3a-hai-lab-lift-data-quality-review-post-fix.md` (file since removed from the tree; see git history)
 - AD-56 enricher registry: `DESIGN.md` AD-56
 - AD-58 output adapter registry: `DESIGN.md` AD-58
 - Existing 3-axis DQR script (to be superseded): `scratchpad/phase3a_dqr.py`

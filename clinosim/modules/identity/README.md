@@ -136,8 +136,9 @@ content.
     — 8-digit 保険者番号 (employee / late-elderly) or 6-digit
     (国保); trailing mod-10 check digit via `mod10_check_digit`.
   - `mod10_check_digit(body)` — modulus-10 (weights 2, 1, 2, 1 from
-    the right; product digits summed). Marked `# TODO: verify`
-    against official spec.
+    the right; product digits summed). Matches the MHLW notice
+    「保険者番号等の設定について」(保発第0331012号, 2008-03-31) 別添 第1の5
+    ([text](https://www.mhlw.go.jp/topics/2008/03/dl/tp0305-1bg.pdf)).
   - `numeric_id(rng, width)` — zero-padded random numeric ID.
   - `branch_number(index)` — 2-digit 枝番 (individual within a
     被保険者 record).

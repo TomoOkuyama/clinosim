@@ -2559,7 +2559,7 @@
   In `MODULES.md`, find the module inventory table (`## Module inventory`) and add:
 
   ```markdown
-  | [drug_safety](clinosim/modules/drug_safety/README.md) | class-based contraindication gate + alternative substitution | foundation | — (deterministic lookup) | — (library, not an enricher) |
+  | [drug_safety](../../../clinosim/modules/drug_safety/README.md) | class-based contraindication gate + alternative substitution | foundation | — (deterministic lookup) | — (library, not an enricher) |
   ```
 
   Update the TL;DR "**33 themed modules**" → "**34 themed modules**".

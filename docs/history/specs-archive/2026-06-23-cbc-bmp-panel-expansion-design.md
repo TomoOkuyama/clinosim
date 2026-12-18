@@ -263,7 +263,7 @@ A PR1-acceptance run must pass **all three** of:
    invariants, value ranges, reproducibility) — it pins the structural
    contract that downstream consumers rely on.
 2. **byte-diff script run** with results recorded in
-   `docs/reviews/2026-06-23-cbc-bmp-byte-diff.md`. The expectation is
+   `docs/reviews/2026-06-23-cbc-bmp-byte-diff.md` (file since removed from the tree; see git history). The expectation is
    `Organization`, `Location` byte-identical (no rng influence on those);
    `Observation.ndjson`, `DiagnosticReport.ndjson`, `orders.csv`, and
    `lab_results.csv` strictly grow (additions plus the panel-children
@@ -290,7 +290,7 @@ in the current tree, hashes every file, and prints PASS/FAIL against the
 strict-grow boundary so cohort drift is visible in the log. Data-quality
 audit is performed by reading the branch-side bundle directly with the
 helpers in `scratchpad/` (per-LOINC counts, refRange coverage, sample
-distribution); results go into `docs/reviews/2026-06-23-cbc-bmp-byte-diff.md`.
+distribution); results go into `docs/reviews/2026-06-23-cbc-bmp-byte-diff.md` (file since removed from the tree; see git history).
 
 ## 5. Risks and mitigations
 
@@ -350,7 +350,7 @@ None at design time. Resolved during execution:
       seed=42). Strict-grow on `Observation.ndjson`,
       `DiagnosticReport.ndjson`, `orders.csv`, `lab_results.csv`. Results
       and interpretation recorded in
-      `docs/reviews/2026-06-23-cbc-bmp-byte-diff.md`.
+      `docs/reviews/2026-06-23-cbc-bmp-byte-diff.md` (file since removed from the tree; see git history).
 - [ ] Data-quality audit in the same review doc: lab refRange coverage,
       display ≠ code, no JP CM-granular ICD, per-disease admit-day labs
       in expected bands.

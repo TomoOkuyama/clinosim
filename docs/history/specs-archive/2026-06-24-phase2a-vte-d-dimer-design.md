@@ -354,7 +354,7 @@ US p ≥ 10000 + JP p ≥ 5000, seed=42:
 DQR script: `scratchpad/dqr_phase2a_vte_review.py` adapted from
 `scratchpad/dqr_coag_panel_review.py`.
 
-Output saved as `docs/reviews/2026-06-24-phase2a-vte-data-quality-review.md`.
+Output saved as `docs/reviews/2026-06-24-phase2a-vte-data-quality-review.md` (file since removed from the tree; see git history).
 
 ### 4.8 Docs sync (in same PR — PR #79 lesson)
 

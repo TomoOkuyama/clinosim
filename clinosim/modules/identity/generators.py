@@ -1,12 +1,10 @@
 """Generates identifiers with check digits (resident and insurance numbers) for the identity module.
 They are country-neutral pure functions and follow published Japanese number structures.
-Check-digit formulas marked "TODO: verify" still await confirmation against an authoritative
-source. The numbers appear on patient and coverage records in the generated output.
+The numbers appear on patient and coverage records in the generated output.
 
 Country-agnostic pure functions. Number structures follow published Japanese
-specifications. Algorithms are deterministic given the rng; check-digit formulas
-marked `# TODO: verify` are pending authoritative source confirmation (see TODO.md
-AD-54 verification items).
+specifications. Algorithms are deterministic given the rng. The 保険者番号 check digit
+follows the MHLW notice 保発第0331012号 (2008-03-31) 別添 第1の5, see `mod10_check_digit`.
 """
 
 from __future__ import annotations
@@ -48,7 +46,12 @@ def my_number(rng: np.random.Generator) -> str:
 def mod10_check_digit(body: str) -> int:
     """検証番号 (modulus 10, weights 2,1,2,1… from the right; product digits summed).
 
-    Used for 保険者番号. # TODO: verify exact weighting against official spec.
+    Used for 保険者番号. Source: MHLW notice 「保険者番号等の設定について」
+    (保発第0331012号, 2008-03-31, amended by 保発1031第1号, 2016-10-31), 別添 第1の5:
+    multiply each digit of 法別番号 + 都道府県番号 + 保険者別番号 by 2 and 1 alternately
+    starting from the last digit, sum the products (a two-digit product counts as the sum
+    of its digits), and take 10 minus the units digit of that sum (0 when the units digit
+    is 0). Text read at https://www.mhlw.go.jp/topics/2008/03/dl/tp0305-1bg.pdf
     """
     total = 0
     for i, ch in enumerate(reversed(body)):

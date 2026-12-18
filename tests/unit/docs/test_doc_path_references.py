@@ -33,13 +33,9 @@ _ROOT = Path(__file__).resolve().parents[3]
 
 _ARCHIVE_PREFIXES = (
     "docs/history/",
-    "docs/audit-cycles/cycle-",
-    "docs/audit-cycles/verification",
     "docs/reviews/",
     "docs/design-notes/",
     "docs/superpowers/",
-    "docs/session-resume/",
-    "docs/verify-",
 )
 _ROOT_DOCS = ("README.md", "README.ja.md", "AGENTS.md", "CONTRIBUTING.md", "MODULES.md")
 
