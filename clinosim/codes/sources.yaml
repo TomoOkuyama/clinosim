@@ -1169,7 +1169,7 @@ sources:
     edition: 5.18-fragment-seed
     notes: >-
       Two disease numbers paired with ICD-10 codes by clinosim; the disease names are read from the fetched
-      jpfhir-terminology 2.2606.0 CodeSystem medis-codesystem-diseasekanricodes (a fragment of MEDIS 5.18).
+      jpfhir-terminology 2.2611.0 CodeSystem medis-codesystem-diseasekanricodes (MEDIS 5.18).
     registry:
       - {file: icd10-medis-disease-keyno.yaml, version: "2026-12-15"}
     refresh_procedure: >-
@@ -1211,7 +1211,7 @@ sources:
     required_for: [jp]
     licence_url: https://www.jslm.org/committees/code/
     licence_acknowledgement_required: false
-    edition: 2.2606.0
+    edition: 2.2611.0
     notes: >-
       Not bundled: the JLAC10 codes and names are read from the JLAC10 CodeSystems of the jpfhir-terminology
       package (the same package as the source jpfhir-terminology, listed here because JLAC10 has its own owner and
@@ -1219,17 +1219,17 @@ sources:
       laboratory name to an analyte code is clinosim's own (clinosim/locale/jp/code_mapping_lab.yaml).
     packages:
       - id: jpfhir-terminology
-        version: 2.2606.0
-        url: https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
-        sha256: 831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff
+        version: 2.2611.0
+        url: https://jpfhir.jp/fhir/core/terminology/jpfhir-terminology.r4-2.2611.0.tgz
+        sha256: 2834698c83c9115446428a1d2592f87461ed48bf80b89f8133378e3840cc3095
         role: JLAC10 / JLAC11 lab CodeSystems for the JP lab coding; validator dependency
         validator: dependency
         alias_id: jpfhir-terminology.r4
         alias_version: 2.0.0
         env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
         required_files:
-          - CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json
-          - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
+          - CodeSystem-jp-clins-codesystem-JLAC10-corelabo-cs.json
+          - CodeSystem-jp-clins-codesystem-JLAC10-infectionlabo-cs.json
     update_check:
       kind: none
       note: >-
@@ -1341,30 +1341,30 @@ sources:
     required_for: [jp]
     licence_url: https://jpfhir.jp/fhir/core/terminology/
     licence_acknowledgement_required: false
-    edition: 2.2606.0
+    edition: 2.2611.0
     notes: >-
       Not bundled: users fetch the package. Every code and display text of its CodeSystems that clinosim uses (JFAGY
       allergens, medication usage, strength type, MEDIS disease names, JLAC10) is read from the fetched package
       (clinosim/codes/fetched_systems.yaml). The JP-CLINS 1.13.0 package declares
       its dependency as jpfhir-terminology.r4#2.0.0, which no registry serves, so
-      the validator expands 2.2606.0 under that id and version (alias_id /
+      the validator expands 2.2611.0 under that id and version (alias_id /
       alias_version). The loader reads the four JLAC10 / JLAC11 corelabo and
       infectionlabo CodeSystems from this package.
     packages:
       - id: jpfhir-terminology
-        version: 2.2606.0
-        url: https://jpfhir.jp/fhir/core/terminology/igv-2.2606.0/package.tgz
-        sha256: 831b1f6ce5c3d7712ea5d167cb371c87dbf3ea08e70f29267d80acd508becaff
+        version: 2.2611.0
+        url: https://jpfhir.jp/fhir/core/terminology/jpfhir-terminology.r4-2.2611.0.tgz
+        sha256: 2834698c83c9115446428a1d2592f87461ed48bf80b89f8133378e3840cc3095
         role: JLAC10 / JLAC11 lab CodeSystems for the JP lab coding; validator dependency
         validator: dependency
         alias_id: jpfhir-terminology.r4
         alias_version: 2.0.0
         env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
         required_files:
-          - CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json
-          - CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json
-          - CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json
-          - CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json
+          - CodeSystem-jp-clins-codesystem-JLAC10-corelabo-cs.json
+          - CodeSystem-jp-clins-codesystem-JLAC11-corelabo-cs.json
+          - CodeSystem-jp-clins-codesystem-JLAC10-infectionlabo-cs.json
+          - CodeSystem-jp-clins-codesystem-JLAC11-infectionlabo-cs.json
     update_check:
       kind: none
       note: >-
@@ -1375,7 +1375,7 @@ sources:
       url: https://jpfhir.jp/fhir/core/terminology/
       read_on: 2026-12-12
       statements:
-        - where: package.json (package.tgz 2.2606.0)
+        - where: package.json (jpfhir-terminology.r4-2.2611.0.tgz)
           text: "license: CC0-1.0"
       handled_as: CC-BY-ND-4.0
       note: >-

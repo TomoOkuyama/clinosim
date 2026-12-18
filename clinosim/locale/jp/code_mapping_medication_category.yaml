@@ -9,7 +9,7 @@
 # Units: n/a (no numeric values).
 # Source: JP Core 1.2.0 JP_MedicationRequest, element MedicationRequest.category (preferred binding to
 #   JP_MedicationCategory_VS = JP_MedicationCategoryMERIT9_CS + JHSP0007 + JHSI0001); code system file
-#   CodeSystem-jp-medicationcategorymerit9-cs.json of jpfhir-terminology 2.2606.0. The set follows JAHIS 処方データ交換規約
+#   CodeSystem-jp-medication-category-merit9-cs.json of jpfhir-terminology 2.2606.0. The set follows JAHIS 処方データ交換規約
 #   (MERIT-9 prescription order table 7).
 # Terms: MERIT-9 = the prescription-data exchange standard of JAHIS (Japan Association of Healthcare Information Systems
 #   Industry). 院外処方 / 院内処方 = a prescription filled at an outside pharmacy / the hospital pharmacy; the simulator does

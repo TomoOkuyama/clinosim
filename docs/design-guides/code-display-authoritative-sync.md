@@ -64,7 +64,7 @@ sorted order (stable diffs):
   "metadata": {
     "source_package": "jpfhir-terminology 2.2606.0",
     "source_url": "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code",
-    "source_file": "CodeSystem-jp-medicationcodeyj-cs.json",
+    "source_file": "CodeSystem-jp-medicationcode-yj-cs.json",
     "source_content_mode": "fragment",
     "fetched_from": "https://github.com/iryohjoho/fhir-jp-validator tx-server-build/",
     "extracted_at": "2026-07-19",

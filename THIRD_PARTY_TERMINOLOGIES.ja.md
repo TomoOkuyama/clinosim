@@ -121,7 +121,7 @@ JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup のパッケージは同�
 
 | 項目 | 読んだ内容 |
 |---|---|
-| JP-CLINS 1.13.0、jpfhir-terminology 2.2606.0、JP Core 1.1.2-clins、JP-eCheckup 1.7.0 の `package.json` | `license: CC0-1.0` |
+| JP-CLINS 1.13.0、jpfhir-terminology 2.2611.0、JP Core 1.1.2-clins、JP-eCheckup 1.7.0 の `package.json` | `license: CC0-1.0` |
 | JP-CLINS IG ページ <https://jpfhir.jp/fhir/clins/igv1.13.0/> とその ValueSet / StructureDefinition リソースの copyright | 「（一社）日本医療情報学会. CC BY-ND 4.0」 |
 | JP-eCheckup リソースの copyright | 「（一社）日本HL7協会、（一社）日本医療情報学会. CC(Creative Commons) BY-ND 4.0」 |
 | jpfhir-terminology リソースの copyright | 第三者の著作権が混在 (MEDIS-DC、JLAC10 / JSLM、LOINC、UCUM、JAHIS、HL7 Japan ほか) |

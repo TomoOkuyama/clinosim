@@ -514,7 +514,7 @@ def _medication_request_satisfies_ecs(resource: dict) -> bool:
     return bool(resource.get("dosageInstruction"))
 
 
-# JP_AllergyIntolerance_VS|2023.9.25 (jpfhir-terminology 2.2606.0) includes
+# JP_AllergyIntolerance_VS|2023.9.25 (jpfhir-terminology 2.2611.0) includes
 # exactly these CodeSystems (the JFAGY allergen codes).
 _JP_ALLERGY_VS_SYSTEM_KEYS: tuple[str, ...] = (
     "jp-jfagy-food-allergen",

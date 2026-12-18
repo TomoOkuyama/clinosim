@@ -5,7 +5,7 @@ JP_ConditionSeverity_CS の 4 code(MI/MO/SE/UK)のみを許容するため、
 SNOMED coding は VS 外 = ~5k info。JP output で JP CS を primary、SNOMED を
 secondary(国際互換性のため保持)として emit する挙動を pin。
 
-URI / code 出典:iris4h-ai/tx-server-build/.../CodeSystem-jp-conditionseverity-cs.json
+URI / code 出典:iris4h-ai/tx-server-build/.../CodeSystem-jp-condition-severity-cs.json
 (spec 直接引用、`中度` であり `中等度` ではない)。
 """
 

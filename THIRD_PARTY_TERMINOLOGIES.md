@@ -121,7 +121,7 @@ The JP-CLINS, jpfhir-terminology, JP Core and JP-eCheckup packages are not bundl
 
 | Item | What was read |
 |---|---|
-| `package.json` of JP-CLINS 1.13.0, jpfhir-terminology 2.2606.0, JP Core 1.1.2-clins, JP-eCheckup 1.7.0 | `license: CC0-1.0` |
+| `package.json` of JP-CLINS 1.13.0, jpfhir-terminology 2.2611.0, JP Core 1.1.2-clins, JP-eCheckup 1.7.0 | `license: CC0-1.0` |
 | JP-CLINS IG page <https://jpfhir.jp/fhir/clins/igv1.13.0/> and its ValueSet / StructureDefinition resources, copyright | 「（一社）日本医療情報学会. CC BY-ND 4.0」 |
 | JP-eCheckup resources, copyright | 「（一社）日本HL7協会、（一社）日本医療情報学会. CC(Creative Commons) BY-ND 4.0」 |
 | jpfhir-terminology resources, copyright | mixed third-party copyrights (MEDIS-DC, JLAC10 / JSLM, LOINC, UCUM, JAHIS, HL7 Japan and others) |

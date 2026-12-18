@@ -53,10 +53,10 @@ from clinosim.codes.sources import package
 from clinosim.codes.terminology_cache import locate_package
 
 _ECS_SD_FILENAME = "StructureDefinition-JP-Observation-LabResult-eCS.json"
-_CORELABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json"
-_CORELABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac11-corelabo-cs.json"
-_INFECTIONLABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json"
-_INFECTIONLABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-jlac11-infectionlabo-cs.json"
+_CORELABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-JLAC10-corelabo-cs.json"
+_CORELABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-JLAC11-corelabo-cs.json"
+_INFECTIONLABO_JLAC10_CS_FILENAME = "CodeSystem-jp-clins-codesystem-JLAC10-infectionlabo-cs.json"
+_INFECTIONLABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-JLAC11-infectionlabo-cs.json"
 
 # The package ids and editions are read from the terminology manifest
 # (``clinosim/codes/sources.yaml``, Issue #4813), the one place they are written.
@@ -185,7 +185,7 @@ def jp_clins_localcode_system_uri() -> str:
 # (verified: 129 top + 57 nested + 1 depth-2 = 187 codes, all 9 material
 # segments used by CoreLabo analytes resolve to CS displays 尿/全血/血清 etc).
 # NO translation table needed — the material segment IS the specimen CS code.
-_SPECIMEN_MATERIAL_CS_FILENAME = "CodeSystem-jp-observationsamplematerialcodejlac10-cs.json"
+_SPECIMEN_MATERIAL_CS_FILENAME = "CodeSystem-jp-observation-samplematerial-codeJLAC10-cs.json"
 _SPECIMEN_MATERIAL_CS_URI = jp_clins_lab_system("specimen_material")
 
 
