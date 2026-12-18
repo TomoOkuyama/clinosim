@@ -4,8 +4,7 @@
 
 他モジュールが国別挙動を切り替えるための設定 bundle
 (`HealthcareSystemConfig`) を単一 loader で提供する。切替対象は
-検査発注頻度、退院判断基準、目標在院日数、および 4 つのコード体系
-(診断 / 薬 / 検査 / 手技) 識別子。YAML 実体は
+現在は検査発注頻度の倍率。YAML 実体は
 [`clinosim/config/`](../../config/) 配下にあり、本モジュールは load /
 cache / country dispatch 契約のみを持つ。
 
@@ -70,10 +69,8 @@ country 文字列 (と on-disk YAML) の純粋関数で、返却される Pydant
 - 国 → ファイル: 国プロファイルの `healthcare_system` (`clinosim/config/`
   のファイル名の stem)。国追加時は YAML を追加し、その国の
   `country.yaml` で指名する。
-- 将来 field (comorbidity multiplier / 保険制度 / DPC/DRG /
-  screening) の拡張参考資料は本モジュールの [`SPEC.md`](SPEC.md)
-  に記載。現在の runtime `HealthcareSystemConfig` は意図的に v0.1
-  最小 subset に留めている。
+- コンフィグの中身、倍率の適用方法、未実装の項目は本モジュールの
+  [`SPEC.ja.md`](SPEC.ja.md) に記載。
 
 ## ディレクトリ構造
 
@@ -81,7 +78,7 @@ country 文字列 (と on-disk YAML) の純粋関数で、返却される Pydant
 clinosim/modules/healthcare_system/
   __init__.py                     空
   loader.py                       load_healthcare_config のみ
-  SPEC.md                         拡張 (v1+) 設計参考 (runtime data ではない)
+  SPEC.md                         仕様書 (コンフィグの中身と未実装の項目)
 ```
 
 **`engine.py` / `enricher.py` / `audit.py` / `reference_data/` は
