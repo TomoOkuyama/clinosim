@@ -3567,7 +3567,7 @@
 </tr>
 <tr>
 <td>Code tables (<code>clinosim/codes/data/</code>)</td>
-<td>No model. Tests compare them with the official snapshots in <code>clinosim/codes/authoritative/</code>, but a mistyped display name or a wrong mapping may pass</td>
+<td>No model. Tests compare them with the official sources (the unmodified files in <code>clinosim/codes/upstream/</code> and the snapshots in <code>clinosim/codes/authoritative/</code>), but a mistyped display name or a wrong mapping may pass</td>
 </tr>
 <tr>
 <td>Longitudinal pattern files (<code>clinosim/locale/shared/longitudinal/</code>)</td>
@@ -3702,7 +3702,7 @@
 <ol>
 <li>Fork the repository on GitHub and create a branch for your change (one clinical topic per branch).</li>
 <li>Edit the file or files, add the source, and run the checks above.</li>
-<li>Commit with a sign-off line: <code>git commit -s -m "fix(heart-failure): ..."</code>. The sign-off (Developer Certificate of Origin) states that you may contribute the change; every commit needs it. Do not use real patient data. (In the GitHub web editor, the line is typed by hand: see <a href="../#a-lighter-path-if-you-do-not-use-git">the lighter path</a>.)</li>
+<li>Commit with a sign-off line: <code>git commit -s -m "fix(heart-failure): ..."</code>. The sign-off (Developer Certificate of Origin) states that you may contribute the change; every commit needs it. Do not use real patient data. (In the GitHub web editor, GitHub adds the line for you: see <a href="../#a-lighter-path-if-you-do-not-use-git">the lighter path</a>.)</li>
 <li>Open a pull request. In its text, give the source you read, the old and new values, and what you saw in the generated record.</li>
 <li>Wait for the automatic tests. If a test fails, its message names the missing file or table; for a new item, the matching <a href="../../recipes/">recipe</a> lists everything.</li>
 </ol>

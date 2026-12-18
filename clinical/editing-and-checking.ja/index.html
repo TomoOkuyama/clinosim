@@ -3367,7 +3367,7 @@
 </tr>
 <tr>
 <td>コード表 (<code>clinosim/codes/data/</code>)</td>
-<td>モデルなし。テストが <code>clinosim/codes/authoritative/</code> の公式スナップショットと照合するが、表示名の誤記や誤った対応は通る可能性がある</td>
+<td>モデルなし。テストが公式の出典 (<code>clinosim/codes/upstream/</code> の無改変ファイルと <code>clinosim/codes/authoritative/</code> のスナップショット) と照合するが、表示名の誤記や誤った対応は通る可能性がある</td>
 </tr>
 <tr>
 <td>長期経過のパターンファイル (<code>clinosim/locale/shared/longitudinal/</code>)</td>
@@ -3502,7 +3502,7 @@
 <ol>
 <li>GitHub でリポジトリをフォークし、変更用のブランチを作ります (1 ブランチにつき 1 つの臨床テーマ)。</li>
 <li>ファイルを編集し、出典を追加し、上の確認を実行します。</li>
-<li>sign-off の行を付けてコミットします。<code>git commit -s -m "fix(heart-failure): ..."</code>。sign-off (Developer Certificate of Origin) は変更を提供する権利があることの表明で、すべてのコミットに必要です。実患者のデータは使わないでください。(GitHub の Web エディタでは、この行を手で入力します。<a href="../README.ja/#git-を使わない場合の手軽な方法">手軽な方法</a> を参照。)</li>
+<li>sign-off の行を付けてコミットします。<code>git commit -s -m "fix(heart-failure): ..."</code>。sign-off (Developer Certificate of Origin) は変更を提供する権利があることの表明で、すべてのコミットに必要です。実患者のデータは使わないでください。(GitHub の Web エディタでは、この行は GitHub が付けてくれます。<a href="../README.ja/#git-を使わない場合の手軽な方法">手軽な方法</a> を参照。)</li>
 <li>プルリクエストを開きます。本文に、読んだ出典、変更前後の値、生成された記録で確認したことを書きます。</li>
 <li>自動テストを待ちます。失敗したテストのメッセージには、不足しているファイルや表が示されます。新しい項目の場合は、該当する <a href="../../recipes/README.ja/">recipe</a> にすべてが載っています。</li>
 </ol>

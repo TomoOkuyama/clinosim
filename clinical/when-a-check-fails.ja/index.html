@@ -3048,7 +3048,7 @@
 </tr>
 </tbody>
 </table>
-<p>失敗したプロファイルごと、失敗した種別ごとに実行します (既定は <code>template</code>。失敗メッセージに種別が書かれています)。コマンドは書き出したファイル数を表示し、他の種別には触れません。その後 <code>git diff</code> を読みます。変わったファイル 1 つが文書 1 件で、差分には変えるつもりだった文言だけが含まれるはずです。golden は、データの編集と一緒にコミットします。プロファイル ID は <code>tests/fixtures/patient_profiles/</code> 下のフォルダ名です。日本のプロファイルの回帰テスト全体の実行には、<a href="https://github.com/TomoOkuyama/clinosim/blob/master/tests/regression/README.md"><code>tests/regression/README.md</code></a> にある JP-CLINS パッケージが必要です。この部分はメンテナが実行できます。golden の存在理由と比較方法は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/tests/regression/README.md"><code>tests/regression/README.md</code></a> にあります。</p>
+<p>失敗したプロファイルごと、失敗した種別ごとに実行します (既定は <code>template</code>。失敗メッセージに種別が書かれています)。コマンドは再生成した golden の数を表示し、他の種別には触れません。その後 <code>git diff</code> を読みます。変わったファイル 1 つが文書 1 件で、差分には変えるつもりだった文言だけが含まれるはずです。golden は、データの編集と一緒にコミットします。プロファイル ID は <code>tests/fixtures/patient_profiles/</code> 下のフォルダ名です。日本のプロファイルの回帰テスト全体の実行には、<a href="https://github.com/TomoOkuyama/clinosim/blob/master/tests/regression/README.md"><code>tests/regression/README.md</code></a> にある JP-CLINS パッケージが必要です。この部分はメンテナが実行できます。golden の存在理由と比較方法は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/tests/regression/README.md"><code>tests/regression/README.md</code></a> にあります。</p>
 <h2 id="提出前に編集の効果を見る">提出前に編集の効果を見る<a class="headerlink" href="#提出前に編集の効果を見る" title="Permanent link">&para;</a></h2>
 <p>シードを固定すると、2 回の実行の違いは編集だけになります。例は、重症敗血症の日本の在院日数を変えて比べるものです。</p>
 <ol>

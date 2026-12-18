@@ -2588,10 +2588,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross-platform-byte-identity-v050" class="md-nav__link">
+  <a href="#cross-platform-byte-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cross-platform byte-identity (v0.5.0+)
+        Cross-platform byte-identity
       
     </span>
   </a>
@@ -3021,10 +3021,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross-platform-byte-identity-v050" class="md-nav__link">
+  <a href="#cross-platform-byte-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cross-platform byte-identity (v0.5.0+)
+        Cross-platform byte-identity
       
     </span>
   </a>
@@ -3077,8 +3077,9 @@ release line — wall-clock / git-dependent metadata (<code>fhir_r4/manifest.jso
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bash<span class="w"> </span>scripts/reproduce.sh
 </span></code></pre></div>
 <p>The script runs <code>clinosim simulate --format fhir</code> twice per locale
-(US + JP by default; JP with <code>--allow-legacy</code>, so no JP-CLINS package is
-needed) to two isolated temp directories, sha256s every
+(US + JP by default; JP with <code>--allow-legacy</code>, so the script also runs
+without the JP-CLINS package; the nightly workflow fetches the package, so
+there JP runs on the released code path) to two isolated temp directories, sha256s every
 NDJSON + CIF JSON, and diffs the hash lists. Exit 0 = byte-identical,
 exit 1 = determinism regression with the offending file(s) listed.</p>
 <h2 id="environment-overrides">Environment overrides<a class="headerlink" href="#environment-overrides" title="Permanent link">&para;</a></h2>
@@ -3129,13 +3130,13 @@ exit 1 = determinism regression with the offending file(s) listed.</p>
   release cut).</li>
 </ul>
 <h2 id="underlying-invariants">Underlying invariants<a class="headerlink" href="#underlying-invariants" title="Permanent link">&para;</a></h2>
-<p>Per <a href="../../reference/design/">AD-16</a>:</p>
+<p>Per AD-16 (<a href="../../architecture/design-principles/">design principles</a>):</p>
 <ul>
 <li>Every module derives a sub-seed from a master seed; no
   <code>random.random()</code> or global RNG state.</li>
 <li>Determinism means the same options (seed, population, dates,
-  country, knobs) give byte-identical output on any machine (AD-74,
-  which supersedes the per-order lab RNG isolation of AD-59). A change
+  country, knobs) give byte-identical output on any machine (AD-74; the
+  per-order lab RNG isolation of AD-59 is retired). A change
   to code, YAML or options may change the data of other patients; its
   pull request states which outputs moved and why. A refactor-only
   change shows a byte-diff of 0.</li>
@@ -3144,7 +3145,7 @@ exit 1 = determinism regression with the offending file(s) listed.</p>
   options still give the same bytes; it does not require other outputs to
   stay as they were.</li>
 </ul>
-<h2 id="cross-platform-byte-identity-v050">Cross-platform byte-identity (v0.5.0+)<a class="headerlink" href="#cross-platform-byte-identity-v050" title="Permanent link">&para;</a></h2>
+<h2 id="cross-platform-byte-identity">Cross-platform byte-identity<a class="headerlink" href="#cross-platform-byte-identity" title="Permanent link">&para;</a></h2>
 <p>The above invariants get you byte-identical output <strong>within the same
 CPU architecture</strong> (two Mac ARM runs match; two x86 Linux runs match).
 Cross-architecture identity requires an extra guarantee: the
@@ -3155,7 +3156,7 @@ identically on every platform. <code>numpy.random.Generator.beta</code> /
 only for basic arithmetic + <code>sqrt</code> — not for transcendentals. Apple
 Silicon and glibc <code>libm</code> differ at the last few ULP, and any single
 drift shifts the numpy RNG cursor for every subsequent draw.</p>
-<p>Since v0.5.0, clinosim ships <code>clinosim.determinism</code> — a bit-reproducible
+<p>clinosim ships <code>clinosim.determinism</code> — a bit-reproducible
 drop-in for those three variates on top of two primitives that ARE
 bit-identical everywhere:</p>
 <ul>
@@ -3169,10 +3170,7 @@ API. <strong>No user action is required</strong> — the module is on by default
 <p>Verified against a fresh regen on Mac ARM (macOS 26, Python 3.12.7,
 numpy 2.5.1, mpmath 1.3.0) vs an H100 x86 Ubuntu host (Python 3.12.3,
 numpy 2.5.2, mpmath 1.4.1): US p=100 s=42 → 24/24 files identical, US
-p=500 s=42 → 25/25 files identical. See
-<a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/reviews/2026-08-28-cross-platform-determinism.md"><code>docs/reviews/2026-08-28-cross-platform-determinism.md</code></a>
-for the full story (problem statement, root cause, algorithm design,
-verification, lessons).</p>
+p=500 s=42 → 25/25 files identical.</p>
 <h2 id="when-determinism-breaks">When determinism breaks<a class="headerlink" href="#when-determinism-breaks" title="Permanent link">&para;</a></h2>
 <p>If <code>scripts/reproduce.sh</code> reports a regression:</p>
 <ol>
@@ -3181,11 +3179,10 @@ verification, lessons).</p>
    difference (<code>export CLINOSIM_REPRO_KEEP_OUTPUT=1</code> and re-run).</li>
 <li>The most common cause is Python's builtin <code>hash()</code> on a string
    (salted by <code>PYTHONHASHSEED</code>) — replace with
-   <code>hashlib.sha256(...).hexdigest()</code>. 2026-07-12 P1-7 uncovered exactly
-   this defect in the immunization module's synthetic lot-number
-   generator.</li>
+   <code>hashlib.sha256(...).hexdigest()</code>.</li>
 </ol>
-<p>More context: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md">feedback / determinism story</a>.</p>
+<p>The determinism rules for new code are in the
+<a href="../../design-guides/determinism-and-rng-spec/">determinism and RNG specification</a>.</p>
 
 
 

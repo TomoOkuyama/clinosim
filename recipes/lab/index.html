@@ -2936,7 +2936,7 @@
 
 <h1 id="recipe-add-a-lab">Recipe: add a lab<a class="headerlink" href="#recipe-add-a-lab" title="Permanent link">&para;</a></h1>
 <p>Japanese: <a href="../lab.ja/"><code>lab.ja.md</code></a>. Index: <a href="../"><code>README.md</code></a>.</p>
-<p><strong>What you add.</strong> One analyte: its LOINC and JLAC10 codes with their authoritative snapshots, the country code mappings, its constants (unit, variability, reference normal), its reference ranges and its display name. Ordering it is a separate step (name it in a disease protocol's <code>labs</code>, a panel, or a monitoring list). The rules a lab follows are in <a href="../../design-guides/lab-orders-and-results-spec/"><code>docs/design-guides/lab-orders-and-results-spec.md</code></a>; this page says where the files are.</p>
+<p><strong>What you add.</strong> One analyte: its LOINC and JLAC10 codes (checked against the bundled LOINC release and the JLAC10 CodeSystems of the fetched package), the country code mappings, its constants (unit, variability, reference normal), its reference ranges and its display name. Ordering it is a separate step (name it in a disease protocol's <code>labs</code>, a panel, or a monitoring list). The rules a lab follows are in <a href="../../design-guides/lab-orders-and-results-spec/"><code>docs/design-guides/lab-orders-and-results-spec.md</code></a>; this page says where the files are.</p>
 <p><strong>Worked example.</strong> <code>Zinc</code>, added on a throw-away copy of this branch that was not committed, US and JP: LOINC <code>5763-8</code> ("Zinc [Mass/volume] in Serum or Plasma", read with <code>$lookup</code> on tx.fhir.org, LOINC 2.83) and JLAC10 analyte <code>3I030</code> (亜鉛, abbreviation Zn, read in the JSLM master v137, sheet 分析物コード). The reference range (60-120 ug/dL) and the reference normal (90) of the example were placeholders and are not a source; a real entry cites one. Zinc is modelled by nothing in <code>physiology/</code>, so its value is the reference normal with the usual noise (<code>baseline_normals</code>); a lab whose value follows the patient's state (procalcitonin, <code>physiology/_lab_derivation_thresholds.py</code>) also needs the model of its curve, see the end.</p>
 <h2 id="files-you-touch">Files you touch<a class="headerlink" href="#files-you-touch" title="Permanent link">&para;</a></h2>
 <table>
@@ -2956,31 +2956,31 @@
 <td>a code that the bundled LOINC release does not list: <code>tests/unit/codes/test_loinc_unmodified_4951.py</code> (every registered code is in the files); an <code>en</code> written in the registry: the same file and <code>tests/unit/codes/test_loinc_licence_4932.py</code></td>
 </tr>
 <tr>
-<td>3</td>
+<td>2</td>
 <td>(none)</td>
 <td>The JLAC10 name is read from the JLAC10 CodeSystems of the fetched jpfhir-terminology package; add nothing. An analyte the package does not list has no name and the emitters use the lab name</td>
 <td><code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code> (add the code to <code>_NOT_IN_PACKAGE</code> when the package lacks it)</td>
 </tr>
 <tr>
-<td>5</td>
+<td>3</td>
 <td><code>clinosim/locale/us/code_mapping_lab.yaml</code>, <code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
 <td><code>Zinc: "5763-8"</code> and <code>Zinc: "3I030"</code> (the internal lab name is the key everywhere else)</td>
-<td>JP row without row 3: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_its_jlac10_display_comes_from_the_package</code> and <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>; the US row alone failed nothing</td>
+<td>JP row without row 2: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_its_jlac10_display_comes_from_the_package</code> and <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>; the US row alone failed nothing</td>
 </tr>
 <tr>
-<td>6</td>
+<td>4</td>
 <td><code>clinosim/modules/observation/reference_data/lab_constants.yaml</code></td>
 <td>The example filled <code>biological_cv</code>, <code>analytical_cv</code>, <code>precision</code>, <code>units</code> (UCUM) and <code>baseline_normals</code>; <code>physiologic_limits</code> and <code>panic_thresholds</code> only when the lab has them. Every analyte of a section needs a <code>units</code> entry (<code>LabConstants</code> checks it at load)</td>
 <td><strong>Nothing</strong>: with the lab ordered and this file untouched, a stay generated without an error and without a Zinc result (zero Zinc Observations in the FHIR output)</td>
 </tr>
 <tr>
-<td>7</td>
+<td>5</td>
 <td><code>clinosim/locale/us/reference_range_lab.yaml</code>, <code>clinosim/locale/jp/reference_range_lab.yaml</code></td>
 <td>The range(s) with unit and the source in <code>text</code>; a sex- or age-specific row where the source gives one</td>
 <td><strong>Nothing</strong>: the Observation is emitted with no <code>referenceRange</code> and with interpretation <code>N</code></td>
 </tr>
 <tr>
-<td>8</td>
+<td>6</td>
 <td><code>clinosim/locale/shared/lab_display.yaml</code></td>
 <td><code>zinc: {en: Zinc, ja: 亜鉛}</code>: the name the narrative, the LLM context and the report conclusion print</td>
 <td>Nothing in the FHIR Observation (its text comes from the code tables); the narrative falls back to the internal name</td>
@@ -2988,22 +2988,22 @@
 </tbody>
 </table>
 <p>Not needed for the example: <code>clinosim/modules/observation/reference_data/lab_aliases.yaml</code> (only for other spellings of the name), <code>lab_panels.yaml</code> (only when the lab belongs to a panel), <code>pediatric_reference_ranges.yaml</code> (only when a child has a range of their own).</p>
-<p>Rows 6 and 7 fail silently, and that is why they are listed: a lab that is ordered and never resulted, or resulted with no range, is a quality gap that no test names. Check the output (below) every time.</p>
+<p>Rows 4 and 5 fail silently, and that is why they are listed: a lab that is ordered and never resulted, or resulted with no range, is a quality gap that no test names. Check the output (below) every time.</p>
 <h2 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Read the codes from their sources: LOINC (tx.fhir.org or the LOINC browser) and the JSLM master; never write one from memory.</li>
-<li>Rows 1-5 (codes and snapshots), then 6-8.</li>
+<li>Rows 1 to 3 (codes and mappings), then 4 to 6.</li>
 <li>Order the lab in a protocol, generate a stay (<code>clinosim test-disease &lt;disease_id&gt; -n 2 --country US --format fhir-r4 --output &lt;dir&gt;</code>, and <code>--country JP</code>) and read the Observation.</li>
 <li>Run the check below.</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_codes_jlac10.py<span class="w"> </span>tests/unit/codes/test_jp_lab_codes_2261.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 </span></code></pre></div>
-<p>In the generated FHIR: the Observation has the LOINC code (US) and the JLAC10 plus LOINC codes (JP), a <code>valueQuantity</code> in UCUM, a <code>referenceRange</code> and a sensible interpretation. The full unit suite (<code>pytest tests/unit</code>) passed on the example with all eight rows in place.</p>
+<p>In the generated FHIR: the Observation has the LOINC code (US) and the JLAC10 plus LOINC codes (JP), a <code>valueQuantity</code> in UCUM, a <code>referenceRange</code> and a sensible interpretation. The full unit suite (<code>pytest tests/unit</code>) passed on the example with all six rows in place.</p>
 <h2 id="when-the-value-follows-the-patient">When the value follows the patient<a class="headerlink" href="#when-the-value-follows-the-patient" title="Permanent link">&para;</a></h2>
 <p><code>baseline_normals</code> is the value of an analyte that physiology does not model. A lab that a disease or a drug moves is derived from the patient's physiological state (<code>clinosim/modules/physiology/engine.py</code>, thresholds in <code>_lab_derivation_thresholds.py</code>; <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/physiology/SPEC.md"><code>clinosim/modules/physiology/SPEC.md</code></a> is the specification of the model); the lab-orders spec §2 gives the rule.</p>
 <h2 id="sources-the-entry-must-cite">Sources the entry must cite<a class="headerlink" href="#sources-the-entry-must-cite" title="Permanent link">&para;</a></h2>
-<p>A code cites its authoritative source (the snapshot row is the evidence); a reference range cites the society or the label it comes from, in <code>text</code>; a reference normal and a variability cite the paper or table they are taken from (a constant found without a source is listed in the pull request, not changed).</p>
+<p>A code cites its authoritative source (its presence in the bundled LOINC release or the fetched JLAC10 package is the evidence); a reference range cites the society or the label it comes from, in <code>text</code>; a reference normal and a variability cite the paper or table they are taken from (a constant found without a source is listed in the pull request, not changed).</p>
 
 
 
