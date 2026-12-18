@@ -6,8 +6,10 @@
 
 1. `clinosim/modules/disease/reference_data/<disease_id>.yaml` を
    作成 (既存疾患をテンプレートに)。
-2. `clinosim/locale/<country>/demographics.yaml` の incidence リスト
-   に追加。
+2. `clinosim/locale/<country>/demographics.yaml` の `disease_incidence` に
+   年間発生率を追加。疾患ごとの他の表 (季節変動、narrative・看護の内容、画像検査) にも
+   エントリが必要で、一覧は上記のレシピにあり、欠けている表は
+   `tests/unit/modules/disease/test_disease_entry_completeness.py` が指摘する。
 3. **`icd_codes` 全値 (primary + variants) をコードデータに登録** —
    US billable leaves は `clinosim/codes/data/icd-10-cm.yaml`、JP WHO
    コードは `clinosim/codes/data/icd-10.yaml`、CM 粒度を WHO 親コード
