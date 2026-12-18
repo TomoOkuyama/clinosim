@@ -653,7 +653,6 @@ _.load_terminology  # locale/loader.py:188 (only README mention; API-doc drift)
 _.load_formatting  # locale/loader.py:206 (only README mention; API-doc drift)
 
 _.get_default_cache  # modules/document/narrative/cache.py:133
-_.generate_encounter_timeline  # modules/encounter/engine.py:177 (58 LOC; only README mention)
 _.calculate_imaging_result_time  # modules/order/engine.py:555 (49 LOC; only README mention)
 _.format_lab_trends  # modules/output/hospital_course_extractor.py:561 (21 LOC; only README mention)
 _.run_consistency_checks  # modules/validator/consistency.py:55 (28 LOC; only README mention)
@@ -1229,3 +1228,12 @@ later_editions  # unused variable (read by tests/unit/codes/test_terminology_ref
 _.plan_medications  # _ChronicSoapTemplate field: validated at load, read from the entry dict by outpatient_soap._plan_continued_line (Issue #4875)
 _.ketoacidosis_transition_due  # bool wrapper of ketoacidosis_transition_time, read by tests (#4913)
 loinc_external_copyright  # read by tests/unit/codes/test_loinc_licence_4932.py (the notices are carried in NOTICE, Issue #4932)
+
+# EncounterType members that no code path creates but that are still keys of
+# data tables (SNOMED encounter-type codes, LLM prompt labels) and of string
+# comparisons on the encounter type; kept as part of the enum vocabulary.
+_.ICU  # types/encounter.py (EncounterType)
+_.DAY_SURGERY  # types/encounter.py (EncounterType)
+_.REHAB_INPATIENT  # types/encounter.py (EncounterType)
+_.DELIVERY  # types/encounter.py (EncounterType)
+_.NICU  # types/encounter.py (EncounterType)
