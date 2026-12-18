@@ -4867,7 +4867,7 @@
 <p>An <strong>authority</strong> is the body that defines a code system (NLM, WHO, MHLW, Regenstrief, SNOMED International, HL7, AMA, JSLM, MEDIS, ...). Each authority's material is kept apart from every other authority's:</p>
 <ol>
 <li><strong>Data.</strong> Each code system has one registry file named by its system key (§3.3). Internal-key maps and crosswalks for that system are separate files named after it (<code>loinc-maps.yaml</code>, <code>snomed-maps.yaml</code>).</li>
-<li><strong>Accessor.</strong> Every code system is an instance of the <code>CodeSystem</code> base class (§2.3). An authority that needs a hook or lookups of its own — a mapping, a hierarchy, a product choice, a canonical-URI rule — has one subclass in <code>clinosim/codes/&lt;authority&gt;.py</code>, and that module reads only its authority's files. Authorities served by the base class alone (HL7 terminology, CVX, DICOM, OMB, clinosim-owned systems) are plain instances built from their registry file and need no module.</li>
+<li><strong>Accessor.</strong> Every code system is an instance of the <code>CodeSystem</code> base class (§2.3). An authority that needs lookups of its own — a mapping, a product choice, a canonical-URI rule — has one module <code>clinosim/codes/&lt;authority&gt;.py</code> of functions over its registry, and that module reads only its authority's files. An authority that needs a hook of the base class has a <code>CodeSystem</code> subclass there; today that is <code>Icd10CodeSystem</code> in <code>codes/icd10.py</code> (the <code>parents</code> hook, shared by ICD-10 and ICD-10-CM). Authorities served by the base class alone (HL7 terminology, DICOM, OMB, clinosim-owned systems) are plain instances built from their registry file and need no module.</li>
 <li><strong>Snapshot.</strong> Verified extracts from the authority live in <code>clinosim/codes/authoritative/</code>, one file per authority and release (<code>rxnorm_rxnav_snapshot.json</code>, ...), and a test checks the registry against them.</li>
 <li><strong>Catalogs join authorities, they do not own them.</strong> A catalog (drugs, procedures, staff roles) holds internal ids, names and the codes of several authorities. It resolves each code through that authority's accessor; it never re-implements an authority's lookup rule.</li>
 </ol>
@@ -4922,7 +4922,7 @@
 <td>YJ / HOT (MHLW, MEDIS)</td>
 <td><code>yj.yaml</code>, <code>hot7.yaml</code></td>
 <td><code>codes/yj.py</code> (formats, YJ master); products per drug in the <code>codes/drugs.py</code> catalog</td>
-<td><code>yj_mhlw_snapshot.json</code>, <code>yj_medis_hot_used.json</code>, <code>yj_medis_hot_20261031.json</code>, <code>yj_tx_fragment.json</code></td>
+<td><code>yj_mhlw_snapshot.json</code>, <code>yj_medis_hot_used.json</code>, <code>yj_medis_hot_20261031.json</code></td>
 </tr>
 <tr>
 <td>JLAC10 / JP-CLINS lab</td>
@@ -4951,14 +4951,20 @@
 <tr>
 <td>HL7 terminology</td>
 <td><code>hl7-*.yaml</code></td>
-<td>generic functions; <code>codes/hl7_encounter.py</code> (typed names, checked against the registry)</td>
-<td>—</td>
+<td>generic functions; <code>codes/tho.py</code> (the English displays, read from the bundled THO files); <code>codes/hl7_encounter.py</code> (typed names, checked against the registry)</td>
+<td>the HL7-owned THO files bundled unmodified (<code>codes/upstream/</code>)</td>
 </tr>
 <tr>
-<td>JP Core / JP-CLINS / JP eCheckup / MHLW document codes</td>
-<td><code>jpfhir-*.yaml</code>, <code>jp-*.yaml</code>, <code>mhlw-*.yaml</code>, <code>fhir-profiles-*.yaml</code></td>
+<td>CVX</td>
+<td><code>cvx.yaml</code></td>
+<td>generic functions; <code>codes/cvx.py</code> (the English names, read from the bundled CDC file)</td>
+<td>the CDC CVX file bundled unmodified (<code>codes/upstream/</code>)</td>
+</tr>
+<tr>
+<td>JP Core / JP-CLINS / JP eCheckup / jpfhir-terminology code systems</td>
+<td>none in the tree: read from the packages the user fetches, listed in <code>fetched_systems.yaml</code> (<code>codes/fetched.py</code>); the files that stay are <code>jp-care-level.yaml</code>, <code>mhlw-echeckup-section-codes.yaml</code> and the profile lists <code>fhir-profiles-*.yaml</code></td>
 <td>generic functions</td>
-<td>—</td>
+<td>the fetched packages</td>
 </tr>
 <tr>
 <td>clinosim-owned systems</td>
@@ -4972,7 +4978,7 @@
 <p>The operations every source shares are implemented once, in a base class, and are not re-implemented or overridden per source.</p>
 <p><strong><code>CodeSystem</code> (codes layer).</strong> One instance per system key, built from its registry file (§3.3).</p>
 <ul>
-<li><strong>Owns, final.</strong> <code>display(code, lang)</code>, <code>code_exists(code, *, exact)</code>, <code>uri</code>, language normalization (§5.1), the resolution order (§4.4), the fallback order (§6) and miss handling (<code>None</code>, never the code). A subclass never overrides these; a test checks it.</li>
+<li><strong>Owns, final.</strong> <code>own_entry</code>, <code>entry</code>, <code>text</code>, <code>display(code, lang)</code> and <code>code_exists(code, *, exact)</code> (<code>CodeSystem.FINAL_OPERATIONS</code>), which carry language normalization (§5.1), the resolution order (§4.4), the fallback order (§6) and miss handling (<code>None</code>, never the code). The system's <code>uri</code> is a field of the instance. A subclass never overrides the final operations; a test checks it.</li>
 <li><strong>Hooks a subclass may implement.</strong> <code>parents(code)</code>: the codes a code generalizes to, most specific first (default: none; ICD-10 and ICD-10-CM: the code without its decimal part). Lookup siblings are declared data (§3.3), not code.</li>
 <li><strong>Authority lookups.</strong> A subclass adds its authority's own lookups as methods, for example the YJ product for a drug and route class, the LOINC code of an internal key, the SNOMED code of a procedure phrase.</li>
 <li><strong>Registry.</strong> Every system key resolves to exactly one instance, so tests can iterate over all systems (snapshot, URI, <code>en</code> coverage).</li>
@@ -5134,7 +5140,7 @@
 <tr>
 <td>Procedures</td>
 <td><code>codes/data/clinosim-procedure-catalog.yaml</code></td>
-<td><code>bedside: [{type, cpt, k_code, name: {en, ja}, anesthesia, aftercare, emergent, duration_minutes: {mean, sd, min, max}}]</code> (<code>emergent</code> marks an emergency-by-nature type, <code>procedure_is_emergent</code>; <code>duration_minutes</code> is the duration distribution, <code>procedure_duration</code>; both Issue #3550); <code>named: [{type, name: {en, ja}}]</code> (types recorded outside the bedside dispatch, named for <code>Procedure.code.text</code>); <code>specimens: {&lt;type&gt;: [&lt;specimen_type key&gt;]}</code> (tissue a resection sends to pathology, Issue #3284; <code>procedure_specimens</code>)</td>
+<td><code>bedside: [{type, cpt, k_code, name: {en, ja}, anesthesia, aftercare, emergent, duration_minutes: {mean, sd, min, max}}]</code> (<code>emergent</code> marks an emergency-by-nature type, <code>procedure_is_emergent</code>; <code>duration_minutes</code> is the duration distribution, <code>procedure_duration</code>; both Issue #3550); <code>named: [{type, name: {en, ja}}]</code> (types recorded outside the bedside dispatch, named for <code>Procedure.code.text</code>); <code>implants: {&lt;operation&gt;: [&lt;implant name&gt;]}</code> (devices an operation leaves in the patient); <code>specimens: {&lt;type&gt;: [&lt;specimen_type key&gt;]}</code> (tissue a resection sends to pathology, Issue #3284; <code>procedure_specimens</code>)</td>
 </tr>
 <tr>
 <td>Staff roles</td>
@@ -5245,7 +5251,7 @@
 </tr>
 </tbody>
 </table>
-<p>A visit typed 185349003 keeps the SNOMED coding and display in US output (Japanese output drops the coding, section 3.4), but <code>Encounter.type.text</code> names the visit by the simulator's visit type (<code>condition_event.visit_type</code> of the record's own encounter; Issue #3875). The <code>type_text</code> table of the same YAML holds the English and Japanese text per visit type (<code>chronic_followup</code>, <code>chemo_visit</code>, <code>post_discharge</code>, <code>health_screening</code>, <code>pediatric_visit</code>) and a neutral <code>default</code> for an unlisted type; a missing language falls back to English. 定期健診 (periodic health check) is the text of a well-child visit only; the check-up term's own Japanese display (定期健診外来受診) is not used as the text of a follow-up.</p>
+<p>A visit typed 185349003 keeps the SNOMED coding and display in US output (Japanese output drops the coding, section 3.4), but <code>Encounter.type.text</code> names the visit by the simulator's visit type (<code>condition_event.visit_type</code> of the record's own encounter; Issue #3875). The <code>type_text</code> table of the same YAML holds the English and Japanese text per visit type under <code>by_visit_type</code> (<code>chronic_followup</code>, <code>chemo_visit</code>, <code>post_discharge</code>, <code>dialysis_visit</code>, <code>rehab_visit</code>, <code>wound_care_followup</code>, <code>health_screening</code>, <code>protocol_visit</code>, <code>pediatric_visit</code>) and a neutral <code>default</code> ("Follow-up visit", 再診外来) for an unlisted type; a missing language falls back to English. 定期健診 (periodic health check) is the text of a well-child visit only; the check-up term's own Japanese display (定期健診外来受診) is not used as the text of a follow-up.</p>
 <p>Guard: <code>tests/unit/output/test_encounter_type_3657.py</code>; <code>tests/unit/modules/pediatric/test_acute_illness_single_source_3657.py</code> keeps the visit-note reason table's acute-illness conditions equal to the pediatric presentations.</p>
 <h2 id="4-resolution-functions">4. Resolution functions<a class="headerlink" href="#4-resolution-functions" title="Permanent link">&para;</a></h2>
 <p>Consumers resolve names only through these functions.</p>
@@ -5316,7 +5322,7 @@
 </tr>
 <tr>
 <td><code>codes.loinc</code>: <code>loinc_for(kind, key)</code>, <code>loinc_map(kind)</code></td>
-<td>LOINC code of an internal key (<code>codes/data/loinc-maps.yaml</code>: anthropometric, blood_group, care_level, report, section, apgar, newborn_screen)</td>
+<td>LOINC code of an internal key (<code>codes/data/loinc-maps.yaml</code>: anthropometric, vital_sign, blood_group, care_level, report, section, apgar, newborn_screen)</td>
 <td><code>KeyError</code> on an unknown kind or key</td>
 </tr>
 <tr>
@@ -5406,7 +5412,7 @@
 </tr>
 <tr>
 <td><code>codes.snomed</code>: <code>snomed_display(code, lang)</code>, <code>snomed_for(kind, key)</code>, <code>snomed_map(kind)</code>, <code>snomed_for_phrase(text)</code></td>
-<td>SNOMED display; internal key → code (<code>route</code>, <code>severity</code>, <code>abo</code>, <code>rh</code>, <code>cchd_site</code>, <code>encounter_type</code>, <code>oxygen_device</code>, <code>consciousness_level</code>, <code>stage</code>, <code>procedure_category</code>, <code>order_category</code>, <code>specimen_type</code>, <code>newborn_screen</code>; <code>codes/data/snomed-maps.yaml</code>); free-text procedure / order name → code (first matching phrase in <code>codes/data/procedure-phrase-to-snomed.yaml</code>)</td>
+<td>SNOMED display; internal key → code (<code>route</code>, <code>severity</code>, <code>abo</code>, <code>rh</code>, <code>antibody_screen</code>, <code>cchd_site</code>, <code>encounter_type</code>, <code>oxygen_device</code>, <code>consciousness_level</code>, <code>stage</code>, <code>procedure_category</code>, <code>order_category</code>, <code>specimen_type</code>, <code>newborn_screen</code>, <code>laterality</code>, <code>coronary_vessel</code>, <code>arterial_access_site</code>, <code>central_vein</code>; <code>codes/data/snomed-maps.yaml</code>); free-text procedure / order name → code (first matching phrase in <code>codes/data/procedure-phrase-to-snomed.yaml</code>)</td>
 <td><code>None</code> / <code>None</code> / <code>KeyError</code> / <code>None</code></td>
 </tr>
 </tbody>

@@ -3862,8 +3862,8 @@
 </thead>
 <tbody>
 <tr>
-<td>日次ループと入院時の薬剤オーダー候補は、置く前に薬剤安全ゲート(禁忌・相互作用・属性ゲート)を通る。</td>
-<td><code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>(入院時は <code>apply_drug_safety_gate_to_admission_orders</code>)。規則は <code>modules/drug_safety/reference_data/contraindications.yaml</code>, <code>demographic_gates.yaml</code></td>
+<td>日次ループと入院時の薬剤オーダー候補は、置く前に薬剤安全ゲート(薬剤間・疾患別の禁忌、属性ゲート)を通る。</td>
+<td><code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>(入院時は <code>apply_drug_safety_gate_to_admission_orders</code>)。規則は <code>modules/drug_safety/reference_data/contraindications.yaml</code>, <code>disease_contraindications.yaml</code>, <code>demographic_gates.yaml</code></td>
 <td><code>tests/unit/modules/drug_safety/</code>, <code>tests/integration/test_drug_safety_gate_post_admission.py</code></td>
 </tr>
 <tr>
@@ -4239,7 +4239,7 @@
 <td><code>tests/unit/modules/order/test_maintenance_iv_fluid_stop_3409.py</code></td>
 </tr>
 <tr>
-<td>AKI の晶質液は有限の輸液負荷であり、入院全期間の持続投与ではない (Issue #4876)。<code>acute_kidney_injury.yaml</code> の <code>drugs.first_line</code> の晶質液 (US は乳酸リンゲル液、JP は生理食塩液。"200-500 mL/h IV (if prerenal, fluid-responsive)") は <code>regimen: challenge</code> を持ち、そのオーダーは <code>fluid_regimen</code> として引き継ぐ。<code>end_crystalloid_courses</code> (ループの各日、その日の検査結果と透析判断の後に呼ぶ) が、次のうち最も早いものを <code>administer_until</code> とする: 開始から <code>course_hours</code> 後、尿量が <code>anuria_ml_per_day</code> 未満だった日の翌日 0 時、高カリウム血症の治療閾値 (<code>hyperkalemia_response.yaml</code>) 以上のカリウム結果、透析セッションの開始。MAR はその時刻以降の投与を記録せず、オーダーの終了は最後の投与とする。従来は 500 mL/h のまま退院まで続き、無尿・高カリウム血症で透析中の患者にも続いていた。KDIGO 2012 (2026-12-13 に閲覧): 3.1.1 血管内容量の初期補充は等張晶質液、第 3.1 章「血管内容量が増加しているのに輸液蘇生を続けると有害になりうる」、5.1.1 体液・電解質・酸塩基平衡に生命に関わる変化があれば RRT を開始する。コース時間と無尿の閾値はモデル上の選択 (ガイドラインは定めていない)。日々の I/O 記録の IV 摂取量はその日の IV 投与 (このオーダーを含む) の量である (Issue #4888、<code>observation/iv_intake.py</code>)。乱数は引かない。</td>
+<td>AKI の晶質液は有限の輸液負荷であり、入院全期間の持続投与ではない (Issue #4876)。<code>acute_kidney_injury.yaml</code> の <code>drugs.first_line</code> の晶質液 (US は乳酸リンゲル液、JP は生理食塩液。"200-500 mL/h IV (if prerenal, fluid-responsive)") は <code>regimen: challenge</code> を持ち、そのオーダーは <code>fluid_regimen</code> として引き継ぐ。<code>end_crystalloid_courses</code> (ループの各日、その日の検査結果と透析判断の後に呼ぶ) が、次のうち最も早いものを <code>administer_until</code> とする: 開始から <code>course_hours</code> 後、尿量が <code>anuria_ml_per_day</code> 未満だった日の翌日 0 時、高カリウム血症の治療閾値 (<code>hyperkalemia_response.yaml</code>) 以上のカリウム結果、透析セッションの開始。MAR はその時刻以降の投与を記録せず、オーダーの終了は最後の投与とする。KDIGO 2012 (2026-12-13 に閲覧): 3.1.1 血管内容量の初期補充は等張晶質液、第 3.1 章「血管内容量が増加しているのに輸液蘇生を続けると有害になりうる」、5.1.1 体液・電解質・酸塩基平衡に生命に関わる変化があれば RRT を開始する。コース時間と無尿の閾値はモデル上の選択 (ガイドラインは定めていない)。日々の I/O 記録の IV 摂取量はその日の IV 投与 (このオーダーを含む) の量である (Issue #4888、<code>observation/iv_intake.py</code>)。乱数は引かない。</td>
 <td><code>modules/order/crystalloid_course.py</code> (<code>end_crystalloid_courses</code>)。データ <code>modules/order/reference_data/crystalloid_course.yaml</code>、<code>modules/disease/reference_data/acute_kidney_injury.yaml</code>。<code>daily_loop.py::_end_crystalloid_challenge</code> で適用</td>
 <td><code>tests/unit/modules/order/test_aki_crystalloid_course_4876.py</code></td>
 </tr>
@@ -4274,7 +4274,7 @@
 <td><code>tests/unit/simulator/test_mixed_co_disease_3392.py</code></td>
 </tr>
 <tr>
-<td>KDIGO 2012 の AKI 定義(48 時間以内に 0.3 mg/dL 以上の上昇、または入院中のそれまでの最低値(基準値)の 1.5 倍以上)を最初に満たしたクレアチニンから、それ以降のピークから 10% 低下した結果が出るまで急性腎障害を継続とし(その後ピークの 10% 以内に戻れば再び継続)、クレアチニンの横ばいでは終了しない (Issue #3538)。継続している間は、NSAID(アスピリンを除く)・ACE 阻害薬・ARB・サイアザイド系またはカリウム保持性利尿薬・メトホルミンの予定投与をすべて<code>aki_response.yaml</code> の理由 (<code>reason</code>) をつけて保留し、継続が終われば再開する。退院処方も、最終クレアチニンの時点で継続している間は同じ薬剤を処方せず(保留として記録)、満たさなくなっていれば継続する。クレアチニンが定義を満たし、一つ前の結果および障害開始以降のすべての結果より高い (新たなピークへ上昇し続けている) 間 (Issue #4574)、または直近 24 時間に 38.0 °C 以上の体温が記録された間は退院可としない。入院はサンプルした在院日数から最長 5 日延長し、上限に達しても未解決の場合は、本来の退院先をそのまま用い、最終クレアチニンが定義を満たしているときは退院時指導に、退院後 1 週間ほどでの外来クレアチニン再検査、約 3 か月後の腎機能再評価(KDIGO 2012 推奨 2.3.4)、保留した薬剤は再検査の結果を確認してから再開する旨を加える。 メトホルミンは、乳酸値が 4 mmol/L 以上となった最初の結果から、それより後の乳酸値が下回るまで、MAR と退院処方で別の理由 (<code>lactate_hold.reason</code>) により保留する (Issue #3539。閾値はモデル化上の選択で、FDA のメトホルミン添付文書がメトホルミン関連乳酸アシドーシスの特徴とする 5 mmol/L より低い)。</td>
+<td>KDIGO 2012 の AKI 定義(48 時間以内に 0.3 mg/dL 以上の上昇、または入院中のそれまでの最低値(基準値)の 1.5 倍以上)を最初に満たしたクレアチニンから、それ以降のピークから 10% 低下した結果が出るまで急性腎障害を継続とし(その後ピークの 10% 以内に戻れば再び継続)、クレアチニンの横ばいでは終了しない (Issue #3538)。継続している間は、NSAID(アスピリンを除く)・ACE 阻害薬・ARB・サイアザイド系またはカリウム保持性利尿薬・メトホルミンの予定投与をすべて<code>aki_response.yaml</code> の理由 (<code>reason</code>) をつけて保留し、継続が終われば再開する。退院処方も、最終クレアチニンの時点で継続している間は同じ薬剤を処方せず(保留として記録)、満たさなくなっていれば継続する。クレアチニンが定義を満たし、一つ前の結果および障害開始以降のすべての結果より高い (新たなピークへ上昇し続けている) 間 (Issue #4574)、直近 24 時間に 38.0 °C 以上の体温が記録された間、直近のカリウムが高カリウム血症の治療閾値以上または直近の総 CO2 が <code>unresolved_total_co2_mmol_l</code> (10 mmol/L) 以下の間、および血液透析の実施後の数日間は退院可としない。入院はサンプルした在院日数から、発熱では最長 <code>fever_max_extension_days</code> (10) 日、その他の所見では最長 <code>max_extension_days</code> (5) 日延長し (<code>discharge_extension_days</code>)、上限に達しても未解決の場合は、本来の退院先をそのまま用い、最終クレアチニンが定義を満たしているときは退院時指導に、退院後 1 週間ほどでの外来クレアチニン再検査、約 3 か月後の腎機能再評価(KDIGO 2012 推奨 2.3.4)、保留した薬剤は再検査の結果を確認してから再開する旨を加える。 メトホルミンは、乳酸値が 4 mmol/L 以上となった最初の結果から、それより後の乳酸値が下回るまで、MAR と退院処方で別の理由 (<code>lactate_hold.reason</code>) により保留する (Issue #3539。閾値はモデル化上の選択で、FDA のメトホルミン添付文書がメトホルミン関連乳酸アシドーシスの特徴とする 5 mmol/L より低い)。</td>
 <td><code>modules/renal/aki_response.py</code>、<code>modules/order/mar.py::generate_mar</code>、<code>simulator/discharge_gate.py</code>、<code>simulator/discharge_rx.py::build_discharge_rx</code>、値は <code>modules/renal/reference_data/aki_response.yaml</code></td>
 <td><code>tests/unit/modules/renal/test_aki_response_3281.py</code></td>
 </tr>
@@ -4404,22 +4404,22 @@
 <td><code>tests/unit/modules/metabolic/test_ketoacidosis_basal_first_dose_4402.py</code>, <code>tests/integration/test_dka_basal_before_infusion_stop_4402.py</code></td>
 </tr>
 <tr>
-<td>退院日の定時の投与は退院時刻まで記録する (Issue #4430)。退院は入院日 + 在院日数の暦日 (09:00-16:00) で、この日はループのどの日も記録しないので、ループのあとにその病日を他の日と同じく始め (日の開始時点の昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを <code>generate_mar</code> で入院の保留 (高カリウム血症、AKI、乳酸、昇圧薬・強心薬の持続投与。バイタルサインによる保留基準は各投与の前の最新のバイタルサインで判断) とともに記録する。記録に残すのは退院時刻以前に投与または保留した投与 (投与時刻、なければ予定時刻) である。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与 (Issue #4402) とその日付の単回オーダーも同じく記録する。<code>missed_single_doses</code> (Issue #3043) は、それより前の病日にその日の MAR の記録のあとに出た単回オーダーのために残す。死亡で終わる入院は退院日を記録せず、スナップショット時点で入院中の入院はスナップショット以後を何も残さない。職員の抽選は入院の乱数列から引く。中等症の細菌性肺炎の強制シナリオ (順調な回復、I10 のある 70 歳女性、シード 42、各国 20 例、死亡を除く) で退院日の退院前の投与がない入院は、米国で修正前 17 例中 17 例、修正後 0 例 (投与 0 件から 68 件)、日本で修正前 18 例中 4 例、修正後 0 例 (14 件から 84 件)。</td>
+<td>退院日の定時の投与は退院時刻まで記録する (Issue #4430)。退院は入院日 + 在院日数の暦日 (09:00-16:00) で、この日はループのどの日も記録しないので、ループのあとにその病日を他の日と同じく始め (日の開始時点の昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを <code>generate_mar</code> で入院の保留 (高カリウム血症、AKI、乳酸、昇圧薬・強心薬の持続投与。バイタルサインによる保留基準は各投与の前の最新のバイタルサインで判断) とともに記録する。記録に残すのは退院時刻以前に投与または保留した投与 (投与時刻、なければ予定時刻) である。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与 (Issue #4402) とその日付の単回オーダーも同じく記録する。<code>missed_single_doses</code> (Issue #3043) は、それより前の病日にその日の MAR の記録のあとに出た単回オーダーのために残す。死亡で終わる入院は退院日を記録せず、スナップショット時点で入院中の入院はスナップショット以後を何も残さない。職員の抽選は入院の乱数列から引く。</td>
 <td><code>simulator/daily_loop.py::_discharge_day_doses</code>; <code>simulator/medication_pipeline.py::doses_before_discharge</code></td>
 <td><code>tests/unit/simulator/test_discharge_day_mar_4430.py</code>, <code>tests/integration/test_discharge_day_doses_4430.py</code></td>
 </tr>
 <tr>
-<td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>、<code>administer_from</code> に記録: 改善した糖尿病ケトアシドーシスの基礎インスリン (Issue #4402)、ヘパリンの導入期間のあとの経口薬 (Issue #4088)、静注の投与期間のあとの経口への切り替え (Issue #4104)、腎機能による用量変更の後継オーダー (Issue #4316)) のあと、以後の投与は初回投与の時刻を保ち、投与間隔ごとに行う (Issue #4440)。初回投与にオーダーの枠の間隔 (24 時間をその日の枠の数で割った時間、1 日より長い投与頻度ではその間隔) の倍数を足した時刻で、オーダーの終わりまで通常の枠の代わりに使う。これで二つの投与の間はすべて投与間隔になる。もう一つの案 (初回投与から投与間隔以上あとの最初の通常の枠、以後は通常の枠) は、1 日 1 回の枠の直後に初回投与があると 2 回目が投与間隔のほぼ 2 倍遅れる。以前の通常の枠 (投与間隔の半分の間隔) では 2 回目が遅すぎる (DKA の基礎インスリンが 00:00、次が翌日の 08:00 で 32 時間) か早すぎる (1 日 1 回の薬を 20:00 に初回投与し、次が 08:00 で 12 時間) ことがあった。中等症 DKA の強制シナリオ (34 歳女性、シード 42、各国 20 例) で基礎インスリンの 1 回目から 2 回目の間隔は修正前 32 時間、修正後 24 時間 (2 回目のある入院は米国 2 例、日本 20 例)。乱数は引かない: 時刻は算術で、記録時刻のゆらぎは投与のハッシュ。</td>
+<td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>、<code>administer_from</code> に記録: 改善した糖尿病ケトアシドーシスの基礎インスリン (Issue #4402)、ヘパリンの導入期間のあとの経口薬 (Issue #4088)、静注の投与期間のあとの経口への切り替え (Issue #4104)、腎機能による用量変更の後継オーダー (Issue #4316)) のあと、以後の投与は初回投与の時刻を保ち、投与間隔ごとに行う (Issue #4440)。初回投与にオーダーの枠の間隔 (24 時間をその日の枠の数で割った時間、1 日より長い投与頻度ではその間隔) の倍数を足した時刻で、オーダーの終わりまで通常の枠の代わりに使う。これで二つの投与の間はすべて投与間隔になる。初回投与のあとも通常の枠のままにすると、1 日 1 回の枠の直後に初回投与があれば 2 回目が投与間隔のほぼ 2 倍遅れ、直前にあれば早すぎる (1 日 1 回の薬を 20:00 に初回投与し、次が 08:00 で 12 時間) ことになる。乱数は引かない: 時刻は算術で、記録時刻のゆらぎは投与のハッシュ。</td>
 <td><code>modules/order/mar_schedule.py::anchored_dose_times</code>, <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/modules/order/test_first_dose_at_start_anchor_4440.py</code>, <code>tests/integration/test_dka_basal_second_dose_4440.py</code></td>
 </tr>
 <tr>
-<td>経口への切り替え (<code>step_down</code> の行) の経口薬を患者が服用できない間 (Issue #3552 の規則による絶飲食: 人工呼吸管理中、非侵襲的換気中、AVPU が P / U の測定のあと) は、代わりに注射薬を投与する (Issue #4466)。その日の MAR の前に、その日の開始時点でわかっていることで判断する: 切り替えがその日にあり、その時点で絶飲食であれば、注射の投与期間を続け (<code>administer_until</code>)、経口薬は翌日の同じ時刻に開始する (<code>administer_from</code>)。翌日にも同じ判断をするので、切り替えは服用できるようになった後の最初の経口の投与時刻になる。経口薬がすでに開始され、その日が投与期間内で、その投与時刻に絶飲食であれば、その投与時刻から翌日の同じ時刻まで注射薬を再び投与する (投与期間と同じ薬剤・用量・経路の新しいオーダー、ID は <code>&lt;course&gt;-RESUMED-&lt;n&gt;</code>、開始時に初回投与。絶飲食が続く間は 1 日ずつ延長する)。その間に予定された経口投与は理由付きの保留として記録に残し、ほかの経口薬は Issue #3552 の規則のままとする。これにより、人工呼吸管理を受けた喘息発作の入院で全身性ステロイドの投与間隔は 1 日を超えない (修正前は 60–108 時間)。GINA 2023 report 第 4 章: "Intravenous corticosteroids can be administered when patients are too dyspneic to swallow; if the patient is vomiting; or when patients require non-invasive ventilation or intubation." (呼吸困難で嚥下できない、嘔吐している、非侵襲的換気または挿管を要するときは静注ステロイドを投与できる)。乱数は引かない。</td>
+<td>経口への切り替え (<code>step_down</code> の行) の経口薬を患者が服用できない間 (Issue #3552 の規則による絶飲食: 人工呼吸管理中、非侵襲的換気中、AVPU が P / U の測定のあと) は、代わりに注射薬を投与する (Issue #4466)。その日の MAR の前に、その日の開始時点でわかっていることで判断する: 切り替えがその日にあり、その時点で絶飲食であれば、注射の投与期間を続け (<code>administer_until</code>)、経口薬は翌日の同じ時刻に開始する (<code>administer_from</code>)。翌日にも同じ判断をするので、切り替えは服用できるようになった後の最初の経口の投与時刻になる。経口薬がすでに開始され、その日が投与期間内で、その投与時刻に絶飲食であれば、その投与時刻から翌日の同じ時刻まで注射薬を再び投与する (投与期間と同じ薬剤・用量・経路の新しいオーダー、ID は <code>&lt;course&gt;-RESUMED-&lt;n&gt;</code>、開始時に初回投与。絶飲食が続く間は 1 日ずつ延長する)。その間に予定された経口投与は理由付きの保留として記録に残し、ほかの経口薬は Issue #3552 の規則のままとする。これにより、人工呼吸管理を受けた喘息発作の入院で全身性ステロイドの投与間隔は 1 日を超えない。GINA 2023 report 第 4 章: "Intravenous corticosteroids can be administered when patients are too dyspneic to swallow; if the patient is vomiting; or when patients require non-invasive ventilation or intubation." (呼吸困難で嚥下できない、嘔吐している、非侵襲的換気または挿管を要するときは静注ステロイドを投与できる)。乱数は引かない。</td>
 <td><code>modules/order/step_down.py::continue_parenteral_while_nil_by_mouth</code>、呼び出しは <code>simulator/daily_loop.py::_continue_parenteral_step_down</code> (絶飲食の判定: <code>simulator/oral_intake.py::npo_reason_at</code>)</td>
 <td><code>tests/unit/modules/order/test_step_down_nil_by_mouth_4466.py</code>、<code>tests/integration/test_ventilated_asthma_steroid_4466.py</code></td>
 </tr>
 <tr>
-<td>救急外来の受診で 1 回だけ投与する薬剤(頻度 <code>ONCE</code>。頻度の記載がない救急の治療の既定値、Issue #2866)は、他の単回投与と同じく <code>single_dose</code> とする(Issue #4569)。投与経過を持たないので、同じ薬剤の他のオーダーと並んで動いているオーダーにはならない(Issue #4571 より前の、日本の腰痛の救急受診で 1 回ずつ投与したアセトアミノフェン 1000mg の経口と静注。現在は 1 つの薬剤を 1 回だけ投与する)。置き換えの処理、重複の確認、叙述も 1 回の投与として扱う。1 回の投与記録と FHIR のタイミング(<code>count</code> 1)は変わらない。乱数は引かない。</td>
+<td>救急外来の受診で 1 回だけ投与する薬剤(頻度 <code>ONCE</code>。頻度の記載がない救急の治療の既定値、Issue #2866)は、他の単回投与と同じく <code>single_dose</code> とする(Issue #4569)。投与経過を持たないので、同じ薬剤の他のオーダーと並んで動いているオーダーにはならない(受診では 1 つの薬剤を 1 回だけ投与する。上の Issue #4571 の行)。置き換えの処理、重複の確認、叙述も 1 回の投与として扱う。1 回の投与記録と FHIR のタイミング(<code>count</code> 1)は変わらない。乱数は引かない。</td>
 <td><code>simulator/emergency.py::_simulate_ed_visit</code></td>
 <td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
 </tr>
@@ -4698,7 +4698,7 @@
 <td><code>tests/unit/simulator/test_protocol_discharge_hold_home_meds_4221.py</code></td>
 </tr>
 <tr>
-<td><code>dose_reductions</code> の規則を持つ薬(日本のエドキサバン)の用量は、疾患プロトコルに単一の用量(「60mg PO daily」)で書き、条件(「60mg PO daily (30mg if ...)」)や条件を述べる <code>dose_text</code> は書かない(Issue #4247)。減量は <code>dose_reductions</code>(体重・併用薬)だけから決まり、処方項目は常に 1 つの用量を持つ。添付文書の腎機能の区分(7.1: CLcr 15〜50 mL/分で 30 mg)は、退院処方が入院中のクレアチニンを受け取らないため、これらのプロトコルの退院処方項目にはまだ適用しない。それまでは、この区分に入り体重 60 kg 超で併用薬のない患者の退院処方は 60 mg のまま。</td>
+<td><code>dose_reductions</code> の規則を持つ薬(日本のエドキサバン)の用量は、疾患プロトコルに単一の用量(「60mg PO daily」)で書き、条件(「60mg PO daily (30mg if ...)」)や条件を述べる <code>dose_text</code> は書かない(Issue #4247)。減量は <code>dose_reductions</code>(体重・併用薬)だけから決まり、処方項目は常に 1 つの用量を持つ。添付文書の腎機能の区分(7.1: CLcr 15〜50 mL/分で 30 mg)は、入院中のクレアチニンを読む経口退院区分の規則(<code>renal_antibiotic_dosing.yaml</code> の <code>oral_bands.edoxaban</code>。後続の Issue #4176・#4285 の行)が退院処方項目に適用するため、この区分に入り体重 60 kg 超で併用薬のない患者には 30 mg が処方される。</td>
 <td><code>modules/clinical_course/complication_actions.py::reduced_dose</code>、データは <code>disease/reference_data/*.yaml</code>、<code>complication_actions.yaml</code>(<code>dose_reductions</code>)</td>
 <td><code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
 </tr>
@@ -4793,7 +4793,7 @@
 <td><code>tests/unit/modules/disease/test_aki_hold_restart_rule_4350.py</code>、<code>tests/unit/simulator/test_aki_held_restart_4350.py</code>、<code>tests/unit/simulator/test_aki_restart_usual_creatinine_4433.py</code></td>
 </tr>
 <tr>
-<td>腎機能の薬剤一覧 (<code>drug_safety/reference_data/renal_medication_rules.yaml</code>) の薬は、入院時・退院時・腎機能による保留を見直す外来受診で、国ごとの添付文書に従って腎機能を理由に保留する (Issue #4394、#4548)。クレアチニンは判断ごとに 1 つ: 入院時は普段のクレアチニン (その入院の結果はまだない)、退院時は退院までに結果が出た最新のもの、受診時は受診のもの。添付文書の上限は添付文書が示す指標で読む: eGFR の上限 (<code>withhold_max_egfr</code>: メトホルミンは米国と日本で 30 mL/min/1.73 m2 未満) は国の eGFR 推算式で、クリアランスの上限 (<code>withhold_max_crcl</code>: 米国のナプロキセン、ペリンドプリルは 30 未満、アレンドロン酸は 35 未満。日本のエノキサパリンは 30 未満で、米国は上限でなく帯で減量する、Issue #4432) は腎機能による用量規則の Cockcroft-Gault クリアランス (入院時の年齢と、その受診で記録した体重) で読む。値を示さずに重度または進行した腎障害で使用しないとする薬 (<code>severe_renal_impairment</code>: NSAID) は、クリアランス 30 mL/min 未満を重度とする (米国: FDA の腎機能障害ガイダンス Table 1。日本: needs-source)。四捨五入した値が上限以下なら保留し、値がないときは保留しない。添付文書に腎機能による休薬の記載がない薬 (日本のアレンドロン酸。米国のペリンドプリル以外の ACE 阻害薬と ARB はリストに載せない) は腎機能を理由に保留しない。急性腎障害と乳酸による保留はそのまま適用する。乱数は引かない。</td>
+<td>腎機能の薬剤一覧 (<code>drug_safety/reference_data/renal_medication_rules.yaml</code>) の薬は、入院時・退院時・腎機能による保留を見直す外来受診で、国ごとの添付文書に従って腎機能を理由に保留する (Issue #4394、#4548)。クレアチニンは判断ごとに 1 つ: 入院時は普段のクレアチニン (その入院の結果はまだない)、退院時は退院までに結果が出た最新のもの、受診時は受診のもの。添付文書の上限は添付文書が示す指標で読む: eGFR の上限 (<code>withhold_max_egfr</code>: メトホルミンは米国と日本で 30 mL/min/1.73 m2 未満) は国の eGFR 推算式で、クリアランスの上限 (<code>withhold_max_crcl</code>: 米国のナプロキセン、ペリンドプリルは 30 未満、アレンドロン酸は 35 未満。日本のエノキサパリンは 30 未満で、米国は上限でなく帯で減量する、Issue #4432) は腎機能による用量規則の Cockcroft-Gault クリアランス (入院時の年齢と、その受診で記録した体重) で読む。値を示さずに重度または進行した腎障害で使用しないとする薬 (<code>severe_renal_impairment</code>: NSAID) は、クリアランス 30 mL/min 未満を重度とする (米国: FDA の腎機能障害ガイダンス Table 1。日本: 添付文書は値を示さないため、日本腎臓学会ガイドラインの CKD ステージ G4 の上端)。四捨五入した値が上限以下なら保留し、値がないときは保留しない。添付文書に腎機能による休薬の記載がない薬 (日本のアレンドロン酸。米国のペリンドプリル以外の ACE 阻害薬と ARB はリストに載せない) は腎機能を理由に保留しない。急性腎障害と乳酸による保留はそのまま適用する。乱数は引かない。</td>
 <td><code>modules/drug_safety/admission_holds.py::renal_list_hold</code>、<code>simulator/discharge_rx.py::_renal_list_hold</code>、<code>simulator/outpatient.py::_renal_rule_at_visit</code>、<code>simulator/medication_pipeline.py::_generate_home_medication_orders</code>、<code>modules/renal/renal_antibiotic_dose.py</code>(<code>creatinine_clearance</code>、<code>clearance_of_creatinine</code>、<code>estimated_gfr_at</code>、<code>estimated_gfr_of_creatinine</code>)</td>
 <td><code>tests/unit/simulator/test_renal_hold_by_clearance_4394.py</code></td>
 </tr>
@@ -4856,7 +4856,7 @@
 </tr>
 <tr>
 <td>US: RxNorm の臨床薬(SCD)は、薬剤・投与経路区分・用量で選ぶ(用量 = 一つの規格の 1〜4 単位)。成分コードをその後に続ける。用量に合う製品が一つに決まらなければ SCD は付けない。</td>
-<td><code>codes/drugs.py::rxnorm_scd_code</code>、表 <code>codes/data/rxnorm_scd.yaml</code>(NLM RxNav から取得。取得元と取得日は同ファイルの <code>metadata</code> に記載。更新スクリプトはリポジトリに無い)。適用は <code>fhir_r4/medications/medications.py::_apply_rxnorm_scd</code></td>
+<td><code>codes/drugs.py::rxnorm_scd_code</code>、表 <code>codes/data/rxnorm_scd.yaml</code>(NLM RxNav から取得。取得元と取得日は同ファイルの <code>metadata</code> に記載。<code>scripts/refresh_rxnorm_scd.py</code> で再生成)。適用は <code>fhir_r4/medications/medications.py::_apply_rxnorm_scd</code></td>
 <td><code>tests/unit/codes/test_rxnorm_scd_2614.py</code></td>
 </tr>
 </tbody>

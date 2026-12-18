@@ -4029,7 +4029,7 @@
 <td>A stream-free uniform [0, 1) value from a salt — use it for a value that several layers (FHIR emit, narrative) must recompute identically from an id.</td>
 </tr>
 <tr>
-<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, p)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
+<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, probability)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
 <td>Stream-free yes/no, normal and weighted-choice draws built on <code>sha_quantile</code>.</td>
 </tr>
 <tr>
@@ -4057,8 +4057,8 @@
 <td>The stable per-stay unit used by the Morse fall-history item.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>normalize_probabilities(p, fallback="raise")</code></td>
-<td>Every YAML-sourced probability vector before <code>rng.choice(p=...)</code>.</td>
+<td><code>clinosim/modules/_shared.py</code> <code>normalize_probabilities(probs, fallback="uniform")</code></td>
+<td>Every probability vector before <code>rng.choice(p=...)</code>. A vector read from YAML passes <code>fallback="raise"</code> (a zero-sum vector fails loudly); <code>"uniform"</code> (the default) is for literal weight lists.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>random_day_of_month(rng, year, month)</code></td>
@@ -4153,11 +4153,11 @@
 <td>The band covering <code>age</code>, else the last band (tables whose last band is the catch-all).</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/valuesets.py</code> <code>has_condition(person, group)</code> / <code>concept_group(name)</code> / <code>group_names()</code> / <code>patient_condition_names()</code></td>
+<td><code>clinosim/codes/valuesets.py</code> <code>has_condition(person_or_patient, group)</code> / <code>concept_group(name)</code> / <code>group_names()</code> / <code>patient_condition_names()</code></td>
 <td>Named condition groups (value sets) instead of hand-written ICD prefix lists.</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/valuesets.py</code> <code>has_icd_prefix(items, prefixes)</code> / <code>code_by_chronic_prefix(mapping, person)</code> / <code>iter_chronic_codes(items)</code></td>
+<td><code>clinosim/codes/valuesets.py</code> <code>has_icd_prefix(chronic_items, prefixes)</code> / <code>code_by_chronic_prefix(mapping, person_or_patient)</code> / <code>iter_chronic_codes(items)</code></td>
 <td>Matching chronic-condition items of any shape by ICD prefix.</td>
 </tr>
 <tr>
@@ -4273,7 +4273,7 @@
 <td>JLAC10 display and the JP-CLINS lab code system.</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>identify_drug(text)</code> / <code>find_drug(ref)</code> / <code>get_drug(id)</code> / <code>resolve_drug(id)</code> / <code>drug_key(ref)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>identify_drug(text)</code> / <code>find_drug(ref)</code> / <code>get_drug(drug_id)</code> / <code>resolve_drug(drug_id)</code> / <code>drug_key(name_or_id)</code></td>
 <td>Identify a catalog drug from an id, name, alias or order string.</td>
 </tr>
 <tr>
@@ -4289,11 +4289,11 @@
 <td>The drug code system (RxNorm for the US, YJ for Japan) of an emitted code.</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>jp_drug_code(ref, route)</code> / <code>jp_drug_code_for_name(name, route)</code> / <code>rxnorm_scd_code(drug, route, dose, unit)</code> / <code>rxnorm_scd_codes(id)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>jp_drug_code(drug_ref, route)</code> / <code>jp_drug_code_for_name(name, route)</code> / <code>rxnorm_scd_code(drug, route, dose_quantity, dose_unit)</code> / <code>rxnorm_scd_codes(drug_id)</code></td>
 <td>Product-level codes (YJ, RxNorm SCD).</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>jp_product_for_dose(yj_code, dose, unit)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>jp_product_for_dose(yj_code, dose_quantity, dose_unit)</code></td>
 <td>The JP YJ product a dose is given as (a whole number of its tablets or capsules); None when no listed strength fits.</td>
 </tr>
 <tr>
@@ -4309,7 +4309,7 @@
 <td>HL7 encounter enumerations; use the enum members instead of string literals.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/disease/protocol.py</code> <code>working_diagnosis_code(disease_id)</code></td>
+<td><code>clinosim/modules/disease/protocol.py</code> <code>working_diagnosis_code(value)</code></td>
 <td>ICD-10 code of a <code>working_diagnoses[].disease_id</code> (an ICD code, or a disease id resolved to its protocol's primary code; <code>""</code> otherwise).</td>
 </tr>
 <tr>
@@ -4357,7 +4357,7 @@
 <td>A phrase by key in the target language, with parameters interpolated.</td>
 </tr>
 <tr>
-<td><code>clinosim/locale/text.py</code> <code>resolve_text(value, language, country)</code></td>
+<td><code>clinosim/locale/text.py</code> <code>resolve_text(value, language)</code></td>
 <td>A YAML text field (plain string or language map) in the right language.</td>
 </tr>
 <tr>
@@ -4461,11 +4461,11 @@
 <td>The flags passed as <code>**flags</code> into lab derivation.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/observation/engine.py</code> <code>canonical_lab_name(name)</code> / <code>get_lab_unit(name)</code></td>
+<td><code>clinosim/modules/observation/engine.py</code> <code>canonical_lab_name(name)</code> / <code>get_lab_unit(lab_name)</code></td>
 <td>The canonical lab name and its standard unit.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/observation/engine.py</code> <code>format_lab_value(name, value, unit)</code></td>
+<td><code>clinosim/modules/observation/engine.py</code> <code>format_lab_value(lab_name, value, unit)</code></td>
 <td>A lab value as text at the analyte's reported precision (no trailing <code>.0</code>).</td>
 </tr>
 <tr>
@@ -4693,7 +4693,7 @@
 <td>The empirical antibiotic of an infectious complication, handler 10 of the registry: the first-line antibiotic of the protocol <code>complication_actions.yaml</code> names, gated by the stay's drug-safety gate (<code>ComplicationActionContext.gate_medication_orders</code>), the protocol's <code>alternative_penicillin_allergy</code> agent when the gate rules the first line out, charted by <code>ComplicationActionContext.chart</code> (the staff draw is on the stay's RNG). The day loop runs the handlers below <code>TREATMENT_ORDER</code> (<code>run_complication_handlers(..., before=TREATMENT_ORDER)</code>), then the treatment / stop step, then the others (Issue #4182).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication, lang)</code></td>
+<td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication_name, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication_name, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication_name, lang)</code></td>
 <td>The stop markers of a complication's stop action (the running drugs of its classes and the planned VTE prophylaxis, built through <code>order.stop_marker</code>, returned to the caller) and the safety-skip record of a withheld therapeutic anticoagulant, over <code>ComplicationActionContext</code> (<code>still_running</code>, <code>dvt_prophylaxis_planned</code>, <code>protocol_drugs</code>, <code>log_safety_skip</code>); no draws (Issue #4184).</td>
 </tr>
 <tr>
@@ -4742,7 +4742,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_medication_rules()</code> / <code>renal_admission_hold_reason()</code>; <code>clinosim/modules/drug_safety/vital_holds.py</code> <code>apply_vital_holds(mars, vitals, baseline, orders=())</code> / <code>mar_vital_hold_reason(drug_name, vitals)</code> / <code>latest_vitals_at(vitals, at, baseline)</code></td>
-<td>The admission renal holds of the home medications (the drug keys of the list, the logged reason; the discharge renal hold list reads the same drug list) and the vital-sign dose holds of the MAR (SBP / HR hold parameters judged on the latest vital signs before each dose, and the permissive-hypertension hold), moved from the simulator (Issue #4207).</td>
+<td>The admission renal holds of the home medications (the drug keys of the list, the logged reason; the discharge renal hold list reads the same drug list) and the vital-sign dose holds of the MAR (SBP / HR hold parameters judged on the latest vital signs before each dose, and the permissive-hypertension hold) (Issue #4207).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
@@ -5110,11 +5110,11 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
-<td>The MAR schedule: the admin-hour slots of a prescribed frequency, the first dose given off the schedule (a hash of the order, no random draw) and the spacing that follows it, the dose an administration records, the first hospital day of a scheduled order and the PRN trigger class (Issue #4208). Moved verbatim from the medication pipeline.</td>
+<td>The MAR schedule: the admin-hour slots of a prescribed frequency, the first dose given off the schedule (a hash of the order, no random draw) and the spacing that follows it, the dose an administration records, the first hospital day of a scheduled order and the PRN trigger class (Issue #4208).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
-<td>The daily MAR of the placed medication orders: every inpatient loop and every order started during a day charts its doses through it (scheduled slots, the first dose off the schedule, the dose holds of <code>drug_safety.mar_holds</code>, the renal first-dose adjustment). Its only draw from <code>rng</code> is the staff assignment (Issue #4206). Moved verbatim from the medication pipeline.</td>
+<td>The daily MAR of the placed medication orders: every inpatient loop and every order started during a day charts its doses through it (scheduled slots, the first dose off the schedule, the dose holds of <code>drug_safety.mar_holds</code>, the renal first-dose adjustment). Its only draw from <code>rng</code> is the staff assignment (Issue #4206).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>no_amount_dose_text(order)</code></td>

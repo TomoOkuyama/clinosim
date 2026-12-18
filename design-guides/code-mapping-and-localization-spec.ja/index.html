@@ -4304,7 +4304,7 @@
 <p><strong>権威</strong>とは、コード体系を定める機関 (NLM、WHO、MHLW、Regenstrief、SNOMED International、HL7、AMA、JSLM、MEDIS など) をいう。権威ごとの資料は、他の権威の資料と混ぜない。</p>
 <ol>
 <li><strong>データ。</strong> コード体系ごとに、システムキーを名前にしたレジストリファイルを 1 つ置く (§3.3)。その体系への内部キー対応表や crosswalk は、体系名を付けた別ファイルにする (<code>loinc-maps.yaml</code>、<code>snomed-maps.yaml</code>)。</li>
-<li><strong>アクセサ。</strong> すべてのコード体系は基底クラス <code>CodeSystem</code> (§2.3) のインスタンスとする。フックや独自の参照 (対応付け、階層、製品の選択、正規 URI の規則など) が要る権威は、<code>clinosim/codes/&lt;authority&gt;.py</code> にサブクラスを 1 つ持ち、そのモジュールは自分の権威のファイルだけを読む。基底クラスだけで足りる権威 (HL7 terminology、CVX、DICOM、OMB、clinosim 独自の体系) は、レジストリファイルから作る素のインスタンスで、モジュールを持たない。</li>
+<li><strong>アクセサ。</strong> すべてのコード体系は基底クラス <code>CodeSystem</code> (§2.3) のインスタンスとする。独自の参照 (対応付け、製品の選択、正規 URI の規則など) が要る権威は、レジストリを読む関数をまとめたモジュール <code>clinosim/codes/&lt;authority&gt;.py</code> を 1 つ持ち、そのモジュールは自分の権威のファイルだけを読む。基底クラスのフックが要る権威は、そこに <code>CodeSystem</code> のサブクラスを持つ。現在は <code>codes/icd10.py</code> の <code>Icd10CodeSystem</code> (<code>parents</code> フック。ICD-10 と ICD-10-CM で共用) だけである。基底クラスだけで足りる権威 (HL7 terminology、DICOM、OMB、clinosim 独自の体系) は、レジストリファイルから作る素のインスタンスで、モジュールを持たない。</li>
 <li><strong>スナップショット。</strong> 権威から照合済みで取り出したデータは <code>clinosim/codes/authoritative/</code> に、権威とリリースごとに 1 ファイルで置き (<code>rxnorm_rxnav_snapshot.json</code> など)、テストでレジストリと突き合わせる。</li>
 <li><strong>カタログは権威をつなぐだけで、権威を持たない。</strong> カタログ (薬、処置、職種) は内部 id、名称、複数の権威のコードを持つ。各コードはその権威のアクセサで解決し、権威の参照規則を再実装しない。</li>
 </ol>
@@ -4359,7 +4359,7 @@
 <td>YJ / HOT (MHLW、MEDIS)</td>
 <td><code>yj.yaml</code>、<code>hot7.yaml</code></td>
 <td><code>codes/yj.py</code> (形式、YJ マスタ)。薬ごとの製品は <code>codes/drugs.py</code> のカタログ</td>
-<td><code>yj_mhlw_snapshot.json</code>、<code>yj_medis_hot_used.json</code>、<code>yj_medis_hot_20261031.json</code>、<code>yj_tx_fragment.json</code></td>
+<td><code>yj_mhlw_snapshot.json</code>、<code>yj_medis_hot_used.json</code>、<code>yj_medis_hot_20261031.json</code></td>
 </tr>
 <tr>
 <td>JLAC10 / JP-CLINS 検査</td>
@@ -4388,14 +4388,20 @@
 <tr>
 <td>HL7 terminology</td>
 <td><code>hl7-*.yaml</code></td>
-<td>汎用関数、<code>codes/hl7_encounter.py</code> (型付きの名前。レジストリと照合)</td>
-<td>—</td>
+<td>汎用関数、<code>codes/tho.py</code> (英語の display。同梱した THO のファイルから読む)、<code>codes/hl7_encounter.py</code> (型付きの名前。レジストリと照合)</td>
+<td>HL7 が所有する THO のファイルを無改変で同梱 (<code>codes/upstream/</code>)</td>
 </tr>
 <tr>
-<td>JP Core / JP-CLINS / JP eCheckup / MHLW 文書コード</td>
-<td><code>jpfhir-*.yaml</code>、<code>jp-*.yaml</code>、<code>mhlw-*.yaml</code>、<code>fhir-profiles-*.yaml</code></td>
+<td>CVX</td>
+<td><code>cvx.yaml</code></td>
+<td>汎用関数、<code>codes/cvx.py</code> (英語名。同梱した CDC のファイルから読む)</td>
+<td>CDC の CVX ファイルを無改変で同梱 (<code>codes/upstream/</code>)</td>
+</tr>
+<tr>
+<td>JP Core / JP-CLINS / JP eCheckup / jpfhir-terminology のコード体系</td>
+<td>ツリーには無い。利用者が取得するパッケージから読む (<code>fetched_systems.yaml</code>、<code>codes/fetched.py</code>)。ツリーに残るのは <code>jp-care-level.yaml</code>、<code>mhlw-echeckup-section-codes.yaml</code> とプロファイル一覧 <code>fhir-profiles-*.yaml</code></td>
 <td>汎用関数</td>
-<td>—</td>
+<td>取得したパッケージ</td>
 </tr>
 <tr>
 <td>clinosim 独自の体系</td>
@@ -4409,7 +4415,7 @@
 <p>すべてのソースに共通する処理は、基底クラスに 1 度だけ実装し、ソースごとに再実装も上書きもしない。</p>
 <p><strong><code>CodeSystem</code> (codes 層)。</strong> システムキーごとに 1 インスタンスで、そのレジストリファイル (§3.3) から作る。</p>
 <ul>
-<li><strong>基底クラスが持ち、上書き不可のもの。</strong> <code>display(code, lang)</code>、<code>code_exists(code, *, exact)</code>、<code>uri</code>、言語の正規化 (§5.1)、解決の順序 (§4.4)、フォールバックの順序 (§6)、見つからないときの扱い (<code>None</code> を返し、コードは返さない)。サブクラスはこれらを上書きしない。テストで確認する。</li>
+<li><strong>基底クラスが持ち、上書き不可のもの。</strong> <code>own_entry</code>、<code>entry</code>、<code>text</code>、<code>display(code, lang)</code>、<code>code_exists(code, *, exact)</code> (<code>CodeSystem.FINAL_OPERATIONS</code>)。これらが言語の正規化 (§5.1)、解決の順序 (§4.4)、フォールバックの順序 (§6)、見つからないときの扱い (<code>None</code> を返し、コードは返さない) を担う。体系の <code>uri</code> はインスタンスのフィールドである。サブクラスは上書き不可の操作を上書きしない。テストで確認する。</li>
 <li><strong>サブクラスが実装してよいフック。</strong> <code>parents(code)</code>: そのコードを一般化したコードを、詳細なものから順に返す (既定は無し。ICD-10 と ICD-10-CM は小数点以下を除いたコード)。参照の兄弟体系はデータとして宣言し (§3.3)、コードには書かない。</li>
 <li><strong>権威固有の参照。</strong> サブクラスは権威固有の参照をメソッドとして足す。例: 薬と経路区分に対応する YJ 製品、内部キーの LOINC コード、処置の語句に対応する SNOMED コード。</li>
 <li><strong>レジストリ。</strong> すべてのシステムキーはちょうど 1 つのインスタンスに対応し、テストで全体系を走査できる (スナップショット、URI、<code>en</code> の網羅)。</li>
@@ -4570,7 +4576,7 @@
 <tr>
 <td>処置</td>
 <td><code>codes/data/clinosim-procedure-catalog.yaml</code></td>
-<td><code>bedside: [{type, cpt, k_code, name: {en, ja}, anesthesia, aftercare, emergent, duration_minutes: {mean, sd, min, max}}]</code> (<code>emergent</code> は性質上救急の処置種別、<code>procedure_is_emergent</code>。<code>duration_minutes</code> は所要時間の分布、<code>procedure_duration</code>。いずれも Issue #3550)、<code>named: [{type, name: {en, ja}}]</code> (bedside 以外で記録される処置種別の名称。<code>Procedure.code.text</code> に使う)、<code>specimens: {&lt;type&gt;: [&lt;specimen_type key&gt;]}</code> (切除が病理に送る組織、Issue #3284、<code>procedure_specimens</code>)</td>
+<td><code>bedside: [{type, cpt, k_code, name: {en, ja}, anesthesia, aftercare, emergent, duration_minutes: {mean, sd, min, max}}]</code> (<code>emergent</code> は性質上救急の処置種別、<code>procedure_is_emergent</code>。<code>duration_minutes</code> は所要時間の分布、<code>procedure_duration</code>。いずれも Issue #3550)、<code>named: [{type, name: {en, ja}}]</code> (bedside 以外で記録される処置種別の名称。<code>Procedure.code.text</code> に使う)、<code>implants: {&lt;operation&gt;: [&lt;implant name&gt;]}</code> (手術が体内に残す機器)、<code>specimens: {&lt;type&gt;: [&lt;specimen_type key&gt;]}</code> (切除が病理に送る組織、Issue #3284、<code>procedure_specimens</code>)</td>
 </tr>
 <tr>
 <td>職種</td>
@@ -4681,7 +4687,7 @@
 </tr>
 </tbody>
 </table>
-<p>185349003 とした受診は、US 向けでは SNOMED の coding と display を保ったまま (日本向けは §3.4 の処理で coding を外す)、<code>Encounter.type.text</code> を simulator の visit type (レコード自身の encounter の <code>condition_event.visit_type</code>、Issue #3875) で命名する。同 YAML の <code>type_text</code> 表が visit type (<code>chronic_followup</code>・<code>chemo_visit</code>・<code>post_discharge</code>・<code>health_screening</code>・<code>pediatric_visit</code>) ごとの英語・日本語の text と、未登録 type 用の中立な <code>default</code> を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。</p>
+<p>185349003 とした受診は、US 向けでは SNOMED の coding と display を保ったまま (日本向けは §3.4 の処理で coding を外す)、<code>Encounter.type.text</code> を simulator の visit type (レコード自身の encounter の <code>condition_event.visit_type</code>、Issue #3875) で命名する。同 YAML の <code>type_text</code> 表が <code>by_visit_type</code> の下に visit type (<code>chronic_followup</code>・<code>chemo_visit</code>・<code>post_discharge</code>・<code>dialysis_visit</code>・<code>rehab_visit</code>・<code>wound_care_followup</code>・<code>health_screening</code>・<code>protocol_visit</code>・<code>pediatric_visit</code>) ごとの英語・日本語の text と、未登録 type 用の中立な <code>default</code> (「Follow-up visit」、再診外来) を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。</p>
 <p>Guard: <code>tests/unit/output/test_encounter_type_3657.py</code>。<code>tests/unit/modules/pediatric/test_acute_illness_single_source_3657.py</code> は、受診記録の理由表の急性疾患 condition を小児 presentations と一致させる。</p>
 <h2 id="4-解決関数">4. 解決関数<a class="headerlink" href="#4-解決関数" title="Permanent link">&para;</a></h2>
 <p>利用側は、名称をこれらの関数でのみ解決する。</p>
@@ -4752,7 +4758,7 @@
 </tr>
 <tr>
 <td><code>codes.loinc</code>: <code>loinc_for(kind, key)</code>, <code>loinc_map(kind)</code></td>
-<td>内部キーの LOINC コード (<code>codes/data/loinc-maps.yaml</code>: anthropometric、blood_group、care_level、report、section、apgar、newborn_screen)</td>
+<td>内部キーの LOINC コード (<code>codes/data/loinc-maps.yaml</code>: anthropometric、vital_sign、blood_group、care_level、report、section、apgar、newborn_screen)</td>
 <td>未知の kind / key は <code>KeyError</code></td>
 </tr>
 <tr>
@@ -4842,7 +4848,7 @@
 </tr>
 <tr>
 <td><code>codes.snomed</code>: <code>snomed_display(code, lang)</code>, <code>snomed_for(kind, key)</code>, <code>snomed_map(kind)</code>, <code>snomed_for_phrase(text)</code></td>
-<td>SNOMED 表示名 / 内部キー → コード (<code>route</code>、<code>severity</code>、<code>abo</code>、<code>rh</code>、<code>cchd_site</code>、<code>encounter_type</code>、<code>oxygen_device</code>、<code>consciousness_level</code>、<code>stage</code>、<code>procedure_category</code>、<code>order_category</code>、<code>specimen_type</code>、<code>newborn_screen</code>。<code>codes/data/snomed-maps.yaml</code>) / 処置・オーダの自由文字列 → コード (<code>codes/data/procedure-phrase-to-snomed.yaml</code> で最初に合う語句)</td>
+<td>SNOMED 表示名 / 内部キー → コード (<code>route</code>、<code>severity</code>、<code>abo</code>、<code>rh</code>、<code>antibody_screen</code>、<code>cchd_site</code>、<code>encounter_type</code>、<code>oxygen_device</code>、<code>consciousness_level</code>、<code>stage</code>、<code>procedure_category</code>、<code>order_category</code>、<code>specimen_type</code>、<code>newborn_screen</code>、<code>laterality</code>、<code>coronary_vessel</code>、<code>arterial_access_site</code>、<code>central_vein</code>。<code>codes/data/snomed-maps.yaml</code>) / 処置・オーダの自由文字列 → コード (<code>codes/data/procedure-phrase-to-snomed.yaml</code> で最初に合う語句)</td>
 <td><code>None</code> / <code>None</code> / <code>KeyError</code> / <code>None</code></td>
 </tr>
 </tbody>
