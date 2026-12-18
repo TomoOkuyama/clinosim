@@ -28,9 +28,9 @@ This page describes what the code does. The public API and the file list are in 
 ### Time effects in layer 2 (physiology, listed because they shape observed values)
 
 - **Lag.** A CRP result reads the physiological state `CRP_STATE_LAG_HOURS` = 24 h before the draw (`physiology.engine.lab_state_lag`); every other analyte reads the state at its draw time. No other lagged analyte exists.
-- **WBC** carries a diurnal cosine of amplitude `WBC_CIRCADIAN_AMPLITUDE` = 0.10 (nadir 04:00, peak 16:00), applied when the caller passes the draw hour.
+- **WBC** carries a diurnal cosine of amplitude `WBC_CIRCADIAN_AMPLITUDE` = 0.10 (nadir 04:00, peak 16:00) at the draw hour (`hour`, default 6 when the caller gives none).
 - **Body temperature** carries a diurnal term of `TEMPERATURE_CIRCADIAN_SCALE` = 0.3 degC plus the inflammation lift.
-- **Glucose** gets a post-meal lift in the hours 9-10 (+25 mg/dL), 13-14 (+20) and 19-20 (+20); outside these hours the value is the fasting baseline.
+- **Glucose** gets a post-meal lift in the hours 9-10 (+25 mg/dL), 13-14 (+20) and 19-20 (+20); outside these hours there is no post-meal lift.
 
 No other circadian, fasting or seasonal effect is modelled (see "Not implemented").
 
@@ -77,7 +77,7 @@ Emergency, outpatient and unknown-condition visits apply the variability and rou
 
 ### Result timing
 
-A result's timestamp comes from the hospital's laboratory capacity (`simulator/lab_pipeline.py` `calculate_result_time_from_state`, parameters in the facility and `hospital_ops` configuration). The value reflects the physiological state at the draw, not the report time.
+A result's timestamp comes from `order.engine.calculate_result_time_from_state`, which uses the hospital state and the hospital-operations configuration. The value reflects the physiological state at the draw, not the report time.
 
 ### eGFR
 
@@ -91,7 +91,7 @@ A result's timestamp comes from the hospital's laboratory capacity (`simulator/l
 
 ## Daily intake and output
 
-The daily record is coupled to the physiology (`fluid_balance_model.py`, parameters in `reference_data/fluid_balance.yaml`; the draws stay in `simulator/vitals_pipeline.py::_generate_daily_io`). The IV, oral and urine draws keep their order and count; the means follow the clinical situation. Fluid-restricted patients (the listed restricted diseases, or volume status at or above 0.15, cardiac function below 0.5 or renal function below 0.3) get carrier-volume IV (100 mL) and a capped oral intake (1000 mL); the resuscitation diseases keep the acute-phase volumes; others get a lower acute-phase IV (800 mL). Urine follows the intake not lost otherwise (insensible loss of 800 mL/day at 70 kg, charted as "other" output) up to the kidney's capacity, scaled by volume status and perfusion; a failing kidney stays below half of the KDIGO oliguria ceiling of 0.5 mL/kg/h; a loop diuretic given that day drives a responding patient towards a net balance of -1000 mL. The day's net balance shifts `volume_status` by 1 per 10 000 mL (at the reference weight).
+The daily record is coupled to the physiology (`fluid_balance_model.py`, parameters in `reference_data/fluid_balance.yaml`; the draws stay in `simulator/vitals_pipeline.py::_generate_daily_io`). The IV, oral and urine draws keep their order and count; the means follow the clinical situation. Fluid-restricted patients (the listed restricted diseases, or, unless volume-depleted, volume status at or above 0.15, cardiac function below 0.5 or renal function below 0.3) get carrier-volume IV (100 mL) and a capped oral intake (1000 mL); the resuscitation diseases keep the acute-phase volumes; others get a lower acute-phase IV (800 mL). Urine follows the intake not lost otherwise (insensible loss of 800 mL/day at 70 kg, charted as "other" output) up to the kidney's capacity, scaled by volume status and perfusion; a failing kidney stays below half of the KDIGO oliguria ceiling of 0.5 mL/kg/h; a loop diuretic given that day drives a responding patient towards a net balance of -1000 mL. The day's net balance shifts `volume_status` by 1 per 10 000 mL (at the reference weight).
 
 ## Other records of the module
 
