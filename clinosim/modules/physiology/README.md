@@ -32,9 +32,9 @@ and applies day-scale deltas requested by clinical_course.
   `medication_flags_from_context(patient, medication_orders,
   admission_date, current_day)` — the canonical single edit points
   for scenario / medication-driven lab lifts (AD-57 sibling J5
-  pattern), `derive_lab_values(**flags, …)` covering 43 analytes,
+  pattern), `derive_lab_values(**flags, …)` covering 44 analytes,
   `derive_vital_signs` (deterministic baseline + physiology delta),
-  `derive_observed_vitals` (adds circadian + measurement noise),
+  `derive_observed_vitals` (the same vitals plus measurement noise; the temperature diurnal term is in `derive_vital_signs`),
   `canonical_state_vars()` for cross-module reflection, and the
   lipid panel (`lipid_panel` / `patient_lipid_panel`) with the statin /
   ezetimibe LDL reduction from `statin_response.py`, and the eGFR
@@ -183,9 +183,8 @@ from clinosim.modules.physiology.engine import (
   (`CKD_RENAL_COUPLING`, `HF_CARDIAC_COUPLING`,
   `CIRRHOSIS_HEPATIC_COUPLING`, `IHD_CARDIAC_COUPLING`, …).
 - `clinosim.modules.physiology._lab_derivation_thresholds` — every
-  scalar constant that shapes `derive_lab_values` for the 43
-  analytes (baselines, coupling scales, physiologic min / max
-  ranges, noise SDs).
+  scalar constant that shapes `derive_lab_values` for the 44
+  analytes (baselines and coupling scales).
 - `clinosim.modules.physiology._state_coupling_thresholds` — the
   coupling-rule constants applied by `apply_coupling_rules`.
 - `clinosim.modules.physiology._vital_signs_thresholds` — vital-sign
@@ -229,13 +228,12 @@ from clinosim.modules.physiology.engine import (
   `*_SEVERE_THRESHOLD` splits that fire only when
   `severity_score` crosses the threshold).
 - **Lab-derivation formulae** ([`_lab_derivation_thresholds.py`](_lab_derivation_thresholds.py),
-  ~1085 LOC): baseline / coupling-scale / physiologic-min / physiologic-max
-  / noise-SD constants for every analyte in `derive_lab_values`
+  ~1200 LOC): baseline, coupling-scale and clamp constants for every analyte in `derive_lab_values`
   (albumin, ALT, AST, aPTT, BNP, BUN, creatinine, Hb, HbA1c, INR,
   K, lactate, LDL, Na, PT, PLT, WBC, …).
 - **State-coupling rule constants** ([`_state_coupling_thresholds.py`](_state_coupling_thresholds.py))
   — the constants `apply_coupling_rules` consumes (e.g. state-to-state
-  clamps and shifts that keep the 18-variable canonical state clinically
+  clamps and shifts that keep the 19-variable canonical state clinically
   coherent when one axis moves).
 - **Vital-signs formulae** ([`_vital_signs_thresholds.py`](_vital_signs_thresholds.py))
   — coupling + noise constants for `derive_vital_signs` /
@@ -288,7 +286,7 @@ clinosim/modules/physiology/
     ckd_anemia.yaml                  anemia lift by CKD stage and by maintenance dialysis (ckd_anemia.py)
     chemo_myelosuppression.yaml      depth of marrow suppression by cycle day and the distribution of patient sensitivity (chemo_myelosuppression.py)
     neutrophil_fraction.yaml         baseline neutrophil share of the white-cell count and its rise with inflammation (neutrophil_count.py)
-  SPEC.md                            extended design reference (not runtime)
+  SPEC.md                            what the engine does: state variables, couplings, derivations, reader tables
 ```
 
 The module has **no `enricher.py` and no `audit.py`** — physiology
@@ -306,7 +304,7 @@ offset in `ENRICHER_SEED_OFFSETS`.
 | Consumer | Where | Role |
 |---|---|---|
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `initialize_state`, `apply_disease_onset`, `apply_state_delta` at admission. |
-| Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`, flag helpers, `derive_lab_values` (+ `hba1c_latent_at`); ED / outpatient also `derive_observed_vitals`, ED also `apply_disease_onset`. |
+| Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`, flag helpers, `derive_lab_values` (+ `hba1c_latent_at`); ED / outpatient also `derive_observed_vitals` and `apply_disease_onset`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Advances state per admission day via `update` (which runs `apply_coupling_rules`) + `apply_state_delta`; derives daily labs with the flag helpers + `derive_lab_values` from the state at the draw time, and vital signs from the state at each reading's time (`state_during_stay`, `lab_state_lag`; Issue #4546). |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | Emits vitals via `derive_observed_vitals`; reads the pain constant from `_vital_signs_thresholds.py` (the AVPU constants are read by `observation/avpu.py`). |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `baseline_creatinine`: the usual creatinine of the renal holds and renal doses of the home medications at admission. No drug decision reads `renal_function` or `renal_reserve` (Issue #4548). |
@@ -333,7 +331,7 @@ Individual files:
 - [`tests/unit/modules/patient/test_i10_stage_physiology.py`](../../../tests/unit/modules/patient/test_i10_stage_physiology.py)
   — I10 (hypertension) stage → physiology coupling regression.
 
-Coverage gap: the 43 analyte derivations in `derive_lab_values` are
+Coverage gap: the 44 analyte derivations in `derive_lab_values` are
 covered end-to-end via integration tests rather than per-analyte
 unit tests today. When adding a new analyte, extend
 `test_physiology.py` with a focused check that the analyte's

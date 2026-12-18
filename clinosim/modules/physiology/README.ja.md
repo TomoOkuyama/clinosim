@@ -30,9 +30,9 @@ clinical_course が要求する day-scale delta を適用する。
   `scenario_flags_from_protocol(protocol)` /
   `medication_flags_from_context(patient, medication_orders,
   admission_date, current_day)` (AD-57 J5 sibling pattern)、
-  43 analyte をカバーする `derive_lab_values(**flags, …)`、
+  44 analyte をカバーする `derive_lab_values(**flags, …)`、
   `derive_vital_signs` (決定論 baseline + physiology delta)、
-  `derive_observed_vitals` (circadian + 測定 noise 付与)、
+  `derive_observed_vitals` (同じ vital に測定 noise を付与。体温の日内変動は `derive_vital_signs` に含まれる)、
   cross-module reflection 用 `canonical_state_vars()`、
   `statin_response.py` の statin / ezetimibe による LDL 低下を反映した
   lipid panel (`lipid_panel` / `patient_lipid_panel`)、eGFR 推算式
@@ -174,8 +174,8 @@ from clinosim.modules.physiology.engine import (
   `HF_CARDIAC_COUPLING`, `CIRRHOSIS_HEPATIC_COUPLING`,
   `IHD_CARDIAC_COUPLING` 等)。
 - `clinosim.modules.physiology._lab_derivation_thresholds` —
-  `derive_lab_values` の 43 analyte を形作る全 scalar 定数
-  (baseline / coupling scale / physiologic min-max / noise SD)。
+  `derive_lab_values` の 44 analyte を形作る全 scalar 定数
+  (baseline と coupling scale)。
 - `clinosim.modules.physiology._state_coupling_thresholds` —
   `apply_coupling_rules` が適用する coupling-rule 定数。
 - `clinosim.modules.physiology._vital_signs_thresholds` — vital
@@ -217,10 +217,10 @@ from clinosim.modules.physiology.engine import (
   `severity_score` が閾値を超えたときのみ発火する `*_SEVERE_THRESHOLD`
   split 込)。
 - **Lab 導出式** ([`_lab_derivation_thresholds.py`](_lab_derivation_thresholds.py)、
-  ~1085 LOC): `derive_lab_values` の全 analyte
+  ~1200 LOC): `derive_lab_values` の全 analyte
   (albumin, ALT, AST, aPTT, BNP, BUN, creatinine, Hb, HbA1c, INR,
   K, lactate, LDL, Na, PT, PLT, WBC …) について baseline /
-  coupling scale / physiologic min / max / noise SD 定数。
+  coupling scale / clamp 定数。
 - **State-coupling 規則定数**
   ([`_state_coupling_thresholds.py`](_state_coupling_thresholds.py))
   — `apply_coupling_rules` が消費する定数 (19 変数の canonical state を臨床的に
@@ -275,7 +275,7 @@ clinosim/modules/physiology/
     ckd_anemia.yaml                  CKD stage 別・維持透析の貧血の持ち上げ幅 (ckd_anemia.py)
     chemo_myelosuppression.yaml      サイクル日ごとの骨髄抑制の深さと患者感受性の分布 (chemo_myelosuppression.py)
     neutrophil_fraction.yaml         白血球数に占める好中球割合の基準値と炎症による上昇 (neutrophil_count.py)
-  SPEC.md                            拡張設計参考 (runtime data ではない)
+  SPEC.md                            このエンジンの動作 (state 変数、coupling、導出式、reader 表)
 ```
 
 **`enricher.py` / `audit.py` は存在しない** — physiology は
@@ -292,7 +292,7 @@ encounter simulator が直接呼び、`ModuleAuditSpec` も登録していない
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院時に `initialize_state`, `apply_disease_onset`, `apply_state_delta` を呼び出す。 |
-| Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`、flag helper、`derive_lab_values` (+ `hba1c_latent_at`)。ED / 外来は `derive_observed_vitals`、ED は `apply_disease_onset` も。 |
+| Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`、flag helper、`derive_lab_values` (+ `hba1c_latent_at`)。ED / 外来は `derive_observed_vitals` と `apply_disease_onset` も。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 入院 day ごとに `update` (内部で `apply_coupling_rules`) + `apply_state_delta` で state を進行し、flag helper + `derive_lab_values` で日次 lab を採血時刻の状態から、バイタルサインを各測定時刻の状態から導出 (`state_during_stay`、`lab_state_lag`、Issue #4546)。 |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | `derive_observed_vitals` で vitals を emit。pain 定数を `_vital_signs_thresholds.py` から読む (AVPU 定数は `observation/avpu.py` が読む)。 |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `baseline_creatinine`。入院時の在宅薬の腎機能による保留と用量に使う普段のクレアチニン。薬剤の判断は `renal_function` も `renal_reserve` も読まない (Issue #4548)。 |
@@ -319,7 +319,7 @@ pytest tests/unit -k "physiology or i10_stage_physiology" -q
 - [`tests/unit/modules/patient/test_i10_stage_physiology.py`](../../../tests/unit/modules/patient/test_i10_stage_physiology.py)
   — I10 (高血圧) stage → physiology coupling の regression。
 
-**coverage gap**: `derive_lab_values` の 43 analyte 導出は現状
+**coverage gap**: `derive_lab_values` の 44 analyte 導出は現状
 per-analyte 単体 test ではなく integration test で end-to-end に
 カバーしている。新 analyte 追加時は `test_physiology.py` を拡張し、
 その analyte の baseline / coupling / clamp 定数が想定方向に発火する
