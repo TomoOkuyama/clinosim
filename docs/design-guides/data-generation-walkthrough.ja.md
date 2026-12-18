@@ -159,9 +159,8 @@ Layer 1 → Layer 2 `PatientProfile` に厚くなる:身長/体重、**慢性疾
    が疾患 YAML の `complications`(発生率・リスク因子・state_impact・actions)を評価。
    `actions: ["icu_transfer"]` を含む合併症が発火すると ICU 転送。
    `start_antibiotic` (または `start_broad_spectrum_antibiotic`) を宣言する
-   合併症は、発症時に経験的治療プロトコルの第一選択抗菌薬を発注する
-   。`intubation` /
-   `mechanical_ventilation` を宣言する合併症は発症時に状態駆動の経路で気道を確保し
+   合併症は、発症時に経験的治療プロトコルの第一選択抗菌薬を発注する。
+   `intubation` / `mechanical_ventilation` を宣言する合併症は発症時に状態駆動の経路で気道を確保し
    (人工呼吸器・ICU・手技)、抗凝固・制酸の治療アクションと中止アクション (抗凝固薬の保留、相互作用する
    NSAID の中止) も実行される。実行されるのは
    `modules/clinical_course/reference_data/complication_actions.yaml` に載るアクションだけで、
