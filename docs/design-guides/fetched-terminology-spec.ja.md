@@ -22,14 +22,15 @@
 |---|---|
 | `distribution` | `bundled` (既定) または `fetch-required` |
 | `required_for` | そのソースを生成に必要とする国 (小文字の ISO 3166-1 alpha-2、または `"*"`)。`fetch-required` のみ |
+| `optional` | どの国も必須としない `fetch-required` ソースに `true` を付ける。利用者が出力を良くするために導入する。`required_for` と `optional` のどちらか一方だけを指定する |
 | `licence_url` | 提供元のライセンス・利用許諾のページ。案内に表示する。`fetch-required` では必須 |
 | `licence_acknowledgement_required` | `true` なら `terminology fetch` がダウンロード前に利用者の確認を記録する。`fetch-required` のみ |
 
-`fetch-required` のソースは `handling` が `fetched-package` (URL とチェックサムを固定したパッケージ) または `user-imported` (`clinosim terminology import`) で、`required_for` と `licence_url` を持ち、登録ファイルもスナップショットも供給しない。これ以外の組み合わせはローダが拒否する。したがって、ソースを取得必須にするのは、マニフェスト 1 か所の編集と、読み手をリゾルバに切り替えること (第 4 節) だけで済む。
+`fetch-required` のソースは `handling` が `fetched-package` (URL とチェックサムを固定したパッケージ) または `user-imported` (利用者が導入する内容) で、`required_for` (または `optional`) と `licence_url` を持ち、登録ファイルもスナップショットも供給しない。これ以外の組み合わせはローダが拒否する。したがって、ソースを取得必須にするのは、マニフェスト 1 か所の編集と、読み手をリゾルバに切り替えること (第 4 節) だけで済む。
 
 ## 3. 事前確認
 
-国のコードを書き出すすべてのコマンドは冒頭で `enforce_fetched_content(country)` を実行する。対象は `simulate` (別名 `generate`)、`narrate` (ナラティブはソースから読んだ display を印字する)、`validate`、`test-disease`、`test-encounter`、`export-fhir`、`catalog-codes`、`enumerate`。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (`clinosim terminology fetch --country us|jp`。確認が必要なら `--accept-license SOURCE_ID` 付き。利用者が取り込むソースは `clinosim terminology import SOURCE_ID PATH`)、提供元のライセンスのページを示す。
+国のコードを書き出すすべてのコマンドは冒頭で `enforce_fetched_content(country)` を実行する。対象は `simulate` (別名 `generate`)、`narrate` (ナラティブはソースから読んだ display を印字する)、`validate`、`test-disease`、`test-encounter`、`export-fhir`、`catalog-codes`、`enumerate`。その国の取得必須ソースのうち、入っていないもの、または必要な確認の記録が無いものをすべて列挙し、標準エラー出力に出して終了ステータス 2 で終わる。ソースごとに、どのソースか、正確なコマンド (`clinosim terminology fetch --country jp`。確認が必要なら `--accept-license SOURCE_ID` 付き。SNOMED CT 以外の利用者が取り込むソースは `clinosim terminology import SOURCE_ID PATH`、SNOMED CT は `clinosim terminology fetch snomed-ct --snomed-rf2 PATH`)、提供元のライセンスのページを示す。
 
 メッセージの言語は `$CLINOSIM_LANG`、なければ国の言語、なければ英語。ライブラリから呼ぶ場合は `check_fetched_content(country)` が同じ文面で `FetchedContentMissingError` を送出する。
 
@@ -41,6 +42,7 @@
 | `missing_sources(country)` | そのうち未取得または未確認のもの |
 | `content_dir(source_id, package_id=None)` | 取得した内容のディレクトリ。無ければ `FetchedContentMissingError` |
 | `load_table(source_id, relpath)` | 内容の JSON または YAML ファイルを解析したもの |
+| `codesystem_entries(source_id, relpath, package_id=None, kind="codesystem")` | 取得したパッケージの FHIR CodeSystem ファイルの `{code: {"ja": 文字列, "en": 文字列}}`。文言の無い言語は含めない。`analyte5` を指定すると JLAC10 を 5 桁の分析物コードとして読む。ローダーが `clinosim/codes/fetched_systems.yaml` に列挙したコードシステムに使う |
 | `display(source_id, relpath, code, lang)` | `コード -> 文字列` または `コード -> {言語: 文字列}` の表からの表示。その言語が無ければ英語、コードが無ければ `None` |
 
 内容は用語キャッシュ (`$CLINOSIM_TERMINOLOGY_DIR`、なければプラットフォームのユーザーキャッシュ) から、取得済みパッケージと同じ場所規則 (用語ソース仕様の第 4 節) で読む。無ければ例外で、既定のテキストは無い。
@@ -59,7 +61,7 @@
 
 ## 7a. SNOMED CT (米国)
 
-米国向けの表示文は、clinosim が無変更で同梱する SNOMED CT Global Patient Set (GPS。ソース `snomed-gps`、CC BY-ND 4.0。[`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) 第 7 節) から読むため、米国の生成に取得手順は要りません。GPS は有効な概念ごとに米国の優先語を持ちます。GPS に載っていない概念 (妊娠の意向を表す US Edition の拡張概念 `...1000124105` と `...1000124108`、および旧概念 303408005)、または GPS が無効とする概念は、コードだけで出力します。
+米国向けの表示文は、clinosim が無変更で同梱する SNOMED CT Global Patient Set (GPS。ソース `snomed-gps`、CC BY-ND 4.0。[`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) 第 7 節) から読むため、米国の生成に取得手順は要りません。GPS は有効な概念ごとに米国の優先語を持ちます。GPS に載っていない概念、または GPS が無効とする概念は、コードだけで出力します。固定したリリースでは、妊娠の意向を表す US Edition の拡張概念 3 件 (454381000124105、454401000124105、454411000124108) と、古い概念 4 件 (103693007、227037002、256349002、303408005) が該当します。
 
 SNOMED CT のライセンスを持つ利用者は自分の内容を導入できます。それは GPS より優先され、GPS に無い表示文を得る方法でもあります。`clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` は、利用者がダウンロードした SNOMED CT リリース (米国国立医学図書館の US Edition、または International Edition。Description スナップショットと Language refset) から、clinosim が使う概念の米国英語の優先語 (と完全特定名) を読みます。`--tx-server URL` は、利用者が利用資格を持つ用語サーバーから `CodeSystem/$lookup` で読みます。既定のサーバーはなく、推奨するサーバーもありません。どちらもキャッシュの `snomed-ct#user/displays.json` に版 (edition) とともに書きます。ソース `snomed-ct` は `handling: user-imported`・`distribution: fetch-required`・`optional: true` (どの国も必須としない) で、ライセンス確認は必須です。米国の出力の `THIRD_PARTY_NOTICES.txt` は表示文の出どころの版を明記します。導入済みなら利用者の内容、なければ GPS のリリースです。
 
@@ -78,6 +80,6 @@ clinosim は SNOMED CT のそれ以外を使いません。階層も関係も定
 
 ## 9. 既知の逸脱
 
-JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須 (Issue 4927)。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキストは、1 ソースずつこの仕組みに移す (Issue 4924 とその子 Issue)。
+JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須で、ライセンスの確認は不要。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。日本のそれ以外のソース (MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキスト) は、スナップショットまたは登録ファイルとして同梱し、規約はマニフェストに記録している。この仕組みは使わない。
 
 日本のデータを生成するテストで必要なソースが無い場合、開発機ではスキップし、`$CI` が設定されていれば失敗する (`tests/conftest.py`)。
