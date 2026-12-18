@@ -3871,7 +3871,7 @@
 <td>salt から得るストリーム非消費の一様 [0, 1) 値。複数の層 (FHIR 出力・ナラティブ) が ID から同じ値を再計算しなければならない値に使う。</td>
 </tr>
 <tr>
-<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, p)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
+<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, probability)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
 <td><code>sha_quantile</code> 上に作ったストリーム非消費の 2 値・正規・重み付き選択。</td>
 </tr>
 <tr>
@@ -3899,8 +3899,8 @@
 <td>Morse 転倒歴項目が使う、入院ごとに安定な単位値。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>normalize_probabilities(p, fallback="raise")</code></td>
-<td>YAML 由来の確率ベクトルを <code>rng.choice(p=...)</code> に渡す前に必ず通す。</td>
+<td><code>clinosim/modules/_shared.py</code> <code>normalize_probabilities(probs, fallback="uniform")</code></td>
+<td><code>rng.choice(p=...)</code> に渡す前の確率ベクトルすべて。YAML から読んだベクトルは <code>fallback="raise"</code> を渡す (合計 0 のベクトルは黙らず失敗する)。<code>"uniform"</code> (既定) は直書きの重みリスト用。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>random_day_of_month(rng, year, month)</code></td>
@@ -3995,11 +3995,11 @@
 <td><code>age</code> を含む年齢帯、無ければ最後の帯 (最後の帯が受け皿の表向け)。</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/valuesets.py</code> <code>has_condition(person, group)</code> / <code>concept_group(name)</code> / <code>group_names()</code> / <code>patient_condition_names()</code></td>
+<td><code>clinosim/codes/valuesets.py</code> <code>has_condition(person_or_patient, group)</code> / <code>concept_group(name)</code> / <code>group_names()</code> / <code>patient_condition_names()</code></td>
 <td>手書きの ICD 接頭辞リストではなく、名前付きの疾患グループ (value set) を使う。</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/valuesets.py</code> <code>has_icd_prefix(items, prefixes)</code> / <code>code_by_chronic_prefix(mapping, person)</code> / <code>iter_chronic_codes(items)</code></td>
+<td><code>clinosim/codes/valuesets.py</code> <code>has_icd_prefix(chronic_items, prefixes)</code> / <code>code_by_chronic_prefix(mapping, person_or_patient)</code> / <code>iter_chronic_codes(items)</code></td>
 <td>どの形の慢性疾患項目でも ICD 接頭辞で照合する。</td>
 </tr>
 <tr>
@@ -4115,7 +4115,7 @@
 <td>JLAC10 の表示名と JP-CLINS の検査コード体系。</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>identify_drug(text)</code> / <code>find_drug(ref)</code> / <code>get_drug(id)</code> / <code>resolve_drug(id)</code> / <code>drug_key(ref)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>identify_drug(text)</code> / <code>find_drug(ref)</code> / <code>get_drug(drug_id)</code> / <code>resolve_drug(drug_id)</code> / <code>drug_key(name_or_id)</code></td>
 <td>id・名称・別名・オーダー文字列からカタログの薬剤を特定する。</td>
 </tr>
 <tr>
@@ -4131,11 +4131,11 @@
 <td>出力する薬剤コードの体系 (米国は RxNorm、日本は YJ)。</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>jp_drug_code(ref, route)</code> / <code>jp_drug_code_for_name(name, route)</code> / <code>rxnorm_scd_code(drug, route, dose, unit)</code> / <code>rxnorm_scd_codes(id)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>jp_drug_code(drug_ref, route)</code> / <code>jp_drug_code_for_name(name, route)</code> / <code>rxnorm_scd_code(drug, route, dose_quantity, dose_unit)</code> / <code>rxnorm_scd_codes(drug_id)</code></td>
 <td>製品レベルのコード (YJ、RxNorm SCD)。</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>jp_product_for_dose(yj_code, dose, unit)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>jp_product_for_dose(yj_code, dose_quantity, dose_unit)</code></td>
 <td>用量に対応する JP の YJ 製品 (錠剤・カプセルの整数個分)。合う規格がなければ None。</td>
 </tr>
 <tr>
@@ -4151,7 +4151,7 @@
 <td>HL7 の encounter 列挙。文字列リテラルではなく列挙メンバーを使う。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/disease/protocol.py</code> <code>working_diagnosis_code(disease_id)</code></td>
+<td><code>clinosim/modules/disease/protocol.py</code> <code>working_diagnosis_code(value)</code></td>
 <td><code>working_diagnoses[].disease_id</code> の ICD-10 コード (ICD コードはそのまま、疾患 ID はプロトコルの primary コード、それ以外は <code>""</code>)。</td>
 </tr>
 <tr>
@@ -4199,7 +4199,7 @@
 <td>キーで引く対象言語のフレーズ (パラメータ埋め込み付き)。</td>
 </tr>
 <tr>
-<td><code>clinosim/locale/text.py</code> <code>resolve_text(value, language, country)</code></td>
+<td><code>clinosim/locale/text.py</code> <code>resolve_text(value, language)</code></td>
 <td>YAML のテキスト項目 (文字列または言語マップ) を適切な言語で返す。</td>
 </tr>
 <tr>
@@ -4303,11 +4303,11 @@
 <td>検査値導出に <code>**flags</code> として渡すフラグ。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/observation/engine.py</code> <code>canonical_lab_name(name)</code> / <code>get_lab_unit(name)</code></td>
+<td><code>clinosim/modules/observation/engine.py</code> <code>canonical_lab_name(name)</code> / <code>get_lab_unit(lab_name)</code></td>
 <td>検査の正準名と標準単位。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/observation/engine.py</code> <code>format_lab_value(name, value, unit)</code></td>
+<td><code>clinosim/modules/observation/engine.py</code> <code>format_lab_value(lab_name, value, unit)</code></td>
 <td>検査値を項目の報告桁数で文字列化する (末尾の <code>.0</code> を付けない)。</td>
 </tr>
 <tr>
@@ -4535,7 +4535,7 @@
 <td>感染性合併症の経験的抗菌薬で、registry の handler 10。<code>complication_actions.yaml</code> が指定する protocol の第一選択抗菌薬を入院の薬剤安全 gate (<code>ComplicationActionContext.gate_medication_orders</code>) に通し、gate が第一選択を除外したときは protocol の <code>alternative_penicillin_allergy</code> の薬を指示し、<code>ComplicationActionContext.chart</code> で投与を記録する (スタッフの抽選は入院の RNG)。日次ループは <code>TREATMENT_ORDER</code> より前の handler (<code>run_complication_handlers(..., before=TREATMENT_ORDER)</code>)、治療 / 中止の段階、残りの handler の順に実行する (Issue #4182)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication, lang)</code></td>
+<td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication_name, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication_name, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication_name, lang)</code></td>
 <td>合併症の中止 action の中止マーカー (そのクラスの投与中の薬と予定の VTE 予防薬。<code>order.stop_marker</code> で作り、呼び出し側に返す) と、見送った治療量の抗凝固薬の safety-skip の記録。<code>ComplicationActionContext</code> (<code>still_running</code>、<code>dvt_prophylaxis_planned</code>、<code>protocol_drugs</code>、<code>log_safety_skip</code>) の上で動き、乱数は引かない (Issue #4184)。</td>
 </tr>
 <tr>
@@ -4584,7 +4584,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_medication_rules()</code> / <code>renal_admission_hold_reason()</code>、<code>clinosim/modules/drug_safety/vital_holds.py</code> <code>apply_vital_holds(mars, vitals, baseline, orders=())</code> / <code>mar_vital_hold_reason(drug_name, vitals)</code> / <code>latest_vitals_at(vitals, at, baseline)</code></td>
-<td>在宅薬の入院時の腎機能による保留 (一覧の薬剤キー、記録する理由。退院時の腎機能による保留一覧も同じ薬剤一覧を読む) と、MAR のバイタルによる投与保留 (各投与の前の最新のバイタルで判定する SBP / HR の保留条件と、許容高血圧による保留)。シミュレータから移した (Issue #4207)。</td>
+<td>在宅薬の入院時の腎機能による保留 (一覧の薬剤キー、記録する理由。退院時の腎機能による保留一覧も同じ薬剤一覧を読む) と、MAR のバイタルによる投与保留 (各投与の前の最新のバイタルで判定する SBP / HR の保留条件と、許容高血圧による保留)。(Issue #4207)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
@@ -4952,11 +4952,11 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
-<td>MAR の投与時刻枠: 処方の頻度の投与時刻の枠、定時から外れた初回投与 (オーダーのハッシュで、乱数は引かない)、その後の間隔、投与記録に書く用量、定時オーダーを最初に投与する入院日、PRN の発動の区分 (Issue #4208)。投薬パイプラインからそのまま移した。</td>
+<td>MAR の投与時刻枠: 処方の頻度の投与時刻の枠、定時から外れた初回投与 (オーダーのハッシュで、乱数は引かない)、その後の間隔、投与記録に書く用量、定時オーダーを最初に投与する入院日、PRN の発動の区分 (Issue #4208)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
-<td>発注済み薬剤オーダーの日々の MAR。どちらの入院ループも、その日に開始したオーダーも、投与はこれで記録する (定時枠、定時から外れた初回投与、<code>drug_safety.mar_holds</code> の投与保留、腎機能による初回投与の調整)。<code>rng</code> から引くのは担当者の割り当てだけ (Issue #4206)。投薬パイプラインからそのまま移した。</td>
+<td>発注済み薬剤オーダーの日々の MAR。どちらの入院ループも、その日に開始したオーダーも、投与はこれで記録する (定時枠、定時から外れた初回投与、<code>drug_safety.mar_holds</code> の投与保留、腎機能による初回投与の調整)。<code>rng</code> から引くのは担当者の割り当てだけ (Issue #4206)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>no_amount_dose_text(order)</code></td>
