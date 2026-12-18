@@ -152,7 +152,7 @@ clinosim/modules/staff/
   __init__.py                     public API (StaffMember, StaffRoster, generate_roster, assign_staff)
   engine.py                       roster 生成 + assign_staff / select_surgical_team / scoped_nurses + name / phone / email helper
   _staff_thresholds.py            named threshold 定数 (Issue #562)
-  SPEC.md                         v1+ 設計参考 (役職 / lifecycle / 資格 — runtime data ではない)
+  SPEC.md / SPEC.ja.md            仕様書 (名簿の規則、割り当て、未実装の項目)
 ```
 
 **`enricher.py` / `audit.py` / `reference_data/` は存在しない**。
