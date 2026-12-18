@@ -52,10 +52,12 @@ def _facts_for_section(section_key: str, ctx: NarrativeContext) -> list[FactTag]
             {
                 "patient": {
                     "age": _o(ctx.patient, "age", None),
+                    "date_of_birth": _o(ctx.patient, "date_of_birth", None),
                     "sex": _o(ctx.patient, "sex", None),
                     "chronic_conditions": _o(ctx.patient, "chronic_conditions", []),
                 }
-            }
+            },
+            _o(ctx.encounter, "admission_datetime", None),
         )
     if section_key in ("physical_examination", "vital_signs"):
         return []  # scenario_hint carries dominant guidance

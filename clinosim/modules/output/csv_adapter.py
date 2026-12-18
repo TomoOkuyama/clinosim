@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import os
 
+from clinosim.age_bands import age_on_or_stored
 from clinosim.codes import display, get_system_uri, lookup, system_key_for
 from clinosim.countries import lang_for
 from clinosim.locale.snomed_policy import snomed_text
@@ -15,6 +16,12 @@ from clinosim.modules.output.fhir_r4.labs.microbiology import (
     resolve_culture_code,
     resolve_susceptibility_code,
 )
+
+
+def _record_start(record: dict) -> str:
+    """The earliest ``admission_datetime`` of the record's encounters, "" when it has none."""
+    starts = [str(e.get("admission_datetime") or "") for e in record.get("encounters") or []]
+    return min((s for s in starts if s), default="")
 
 
 def convert_cif_to_csv(
@@ -69,7 +76,7 @@ def convert_cif_to_csv(
                 "family_name": name_data.get("family_name", ""),
                 "given_name": name_data.get("given_name", ""),
                 "display_name": name_data.get("display_name", ""),
-                "age": patient.get("age"),
+                "age": age_on_or_stored(patient.get("date_of_birth"), _record_start(record), patient.get("age")),
                 "sex": patient.get("sex"),
                 "blood_type": patient.get("blood_type"),
                 "height_cm": patient.get("height_cm"),

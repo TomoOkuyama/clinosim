@@ -24,7 +24,7 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
 | FP-ARCH-1 | course_archetypes 高優先(HF / subdural) | C3 | 中 | なし | **DONE**(session 38、下記詳細参照)|
 | FP-DELTA-VALIDATE | `initial_state_impact` / `complications[].state_impact` / `course_archetypes[].trajectory` state-var silent-drop の author-time gate | C1 | 高 | FP-CLAMP-RANGE | **DONE**(session 40)|
 | FP-ARCH-2/3 | course_archetypes + complications 残 7 trauma 疾患 | C3 | 中〜低 | なし | **DONE**(全32疾患 course_archetypes 完備) |
-| FP-AGE | person.age as-of 化(2 フェーズ) | ~~C2~~ **非FHIR** | 低 | なし | OPEN(再分類、下記) |
+| FP-AGE | person.age as-of 化(2 フェーズ) | ~~C2~~ **非FHIR** | 低 | なし | Phase A DONE / Phase B 未実施(下記) |
 | FP-UNIFY-2 | 日付→ISO ヘルパ共通化 | — | 中 | なし | DONE |
 | FP-UNIFY-3 | FHIR 固定 ja ラベル辞書統合 + idiom 統一 | — | 低 | なし | **DONE**(session 40)|
 | FP-UNIFY-4 | case-sensitive `country == "US"` 比較の一掃(lowercase バグ class) | — | 中 | なし | **DONE**(session 39、output 7 + identity/patient 2 sibling)|
@@ -194,7 +194,21 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
   age 算出可)。固定 age が矛盾するのは **CSV `age` 列 / narrative / LLM テキスト**(= 非FHIR)で、
   かつ**複数年シミュレーション(既定の単年運用では非発生)でのみ**。したがって当初ゴール(FHIR 要素
   不完全ゼロ化)の直接対象ではなく、「CSV/narrative データ品質 + 複数年対応」の別カテゴリ。優先度低。
-- **Status:** OPEN(完成ゴール外、別カテゴリ扱い)
+- **Status:** Phase A DONE(Issue #5040、2026-12-19)/ Phase B 未実施。
+  - **実測(master、US p=200 seed 42、3 年窓 2024-01〜2026-12)**: 保存 age が birthDate + 受診日の年齢と食い違う
+    CIF 記録 1748 / 2626(191 患者)。ただし narrative 文書 3799 本の年齢表記 2605 件は 0 件の食い違い
+    (`_age_at` / `_render_patient_demographics` が既に as-of 化済み)、FHIR は birthDate のみ。食い違いは
+    **CSV `patients.csv` の `age` 列**と **narrative 事実タグ `patient.age`**(grounding 用)に残っていた。
+  - **Phase A**: 単一ヘルパ `clinosim/age_bands.py` `age_on_or_stored(dob, at, stored_age)`(`age_in_years`
+    + 保存 age fallback、`docs/design-guides/shared-helpers-catalog.md` 登録)。CSV `age` を記録の最初の
+    受診日基準、事実タグ `patient.age` を受診日基準にした。乱数は不変: US/JP 既定(p=200 seed 42、
+    2025-07-01〜2026-06-30)の CIF・FHIR・narrative 文書は byte 同一、差分は生成時刻と CSV `age` 列のみ
+    (US 711/800 行、JP 607/677 行が as-of 年齢に)。再測定で CSV・narrative とも食い違い 0。
+  - **Phase B 評価**: 保存 age(base_year 2024 固定)は生成判断(incidence・検診発火・薬剤/検査の年齢ゲート)
+    に使われ続ける(`simulator/*` 約 40 箇所、`population/engine.py`)。既定の単年運用でも保存 age は受診日の年齢と ±1 歳ずれる
+    (誕生日前後)が、年齢帯の境界を跨ぐ判断にしか効かず、既定単年実行で臨床的に誤った結果は確認していない
+    (網羅検証ではない)。
+    乱数系列が変わり golden 全再生成になるため別 Issue で AD 判断(本 PR では実装しない)。
 
 ## Condition.stage.type SNOMED 誤流用 — DONE(FP-I10 follow-up)
 
