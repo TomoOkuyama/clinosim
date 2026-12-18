@@ -79,10 +79,10 @@ def test_full_code_system_is_not_shipped() -> None:
 
 def test_subset_records_its_master_edition() -> None:
     meta = _subset()["metadata"]
-    # Refreshed with scripts/refresh_authoritative_yj_used.py (Issue #4426).
+    # Refreshed with scripts/refresh_authoritative_yj_used.py (Issue #4426; again for the vaccines, Issue #4978).
     assert meta["source_file"] == "MEDIS20261031.TXT"
     assert meta["edition"] == "2026.10.31"
-    assert meta["fetched"] == "2026-12-02"
+    assert meta["fetched"] == "2026-12-18"
     assert meta["verify_new_code"]
 
 

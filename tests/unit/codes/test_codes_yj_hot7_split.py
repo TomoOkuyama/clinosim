@@ -2,7 +2,7 @@
 
 Pins:
 
-- ``yj.yaml`` holds ONLY YJ12 codes (12-char format ``\\d{7}[A-Z]\\d{4}``);
+- ``yj.yaml`` holds ONLY YJ12 codes (12-char format ``\\d{4}[0-9A-Z]{3}[A-Z]\\d{4}``);
   ``hot7.yaml`` holds ONLY HOT7 codes (7-digit format ``\\d{7}``). Neither
   contains codes matching the other's format.
 - ``get_system_uri("yj")`` = capstandard YJ-code URI (unchanged).
@@ -35,7 +35,7 @@ _YJ_FILE = _DATA_DIR / "yj.yaml"
 _HOT7_FILE = _DATA_DIR / "hot7.yaml"
 
 _HOT7_PATTERN = re.compile(r"^\d{7}$")
-_YJ12_PATTERN = re.compile(r"^\d{7}[A-Z]\d{4}$")
+_YJ12_PATTERN = re.compile(r"^\d{4}[0-9A-Z]{3}[A-Z]\d{4}$")
 
 
 def _load(path: Path) -> dict:
@@ -121,10 +121,12 @@ class TestFileSeparation:
         - #4655: epoetin alfa injection (エスポー注射液750, hemodialysis visit) → 378.
         - #4671: heparin sodium injection (ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」, 3334401A6140) → 379.
         - #4878: dexamethasone, palonosetron, aprepitant and fosaprepitant (the antiemetic premedication) → 383.
+        - #4978: 31 vaccine products (JP Immunization.vaccineCode); the tetanus toxoid 6322400X2072, deleted from
+          the MEDIS master, replaced by its successor 6322400X2099 → 413.
         """
         yj_n = len(_load(_YJ_FILE).get("codes") or {})
         hot7_n = len(_load(_HOT7_FILE).get("codes") or {})
-        assert yj_n == 383, f"yj.yaml YJ12 count expected 383, got {yj_n}"
+        assert yj_n == 413, f"yj.yaml YJ12 count expected 413, got {yj_n}"
         assert hot7_n == 0, f"hot7.yaml HOT7 count expected 0, got {hot7_n}"
 
 

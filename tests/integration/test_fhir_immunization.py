@@ -309,8 +309,8 @@ def test_jp_vaccine_with_a_yj_code_has_only_the_yj_coding():
     assert jp["coding"] == [
         {
             "system": get_system_uri("yj"),
-            "code": "6322400X2072",
-            "display": "沈降破傷風トキソイド「ビケン」",
+            "code": "6322400X2099",
+            "display": "破トキ「ビケンＦ」",
         }
     ]
     assert _JAPANESE_RE.search(jp["text"])
@@ -319,9 +319,10 @@ def test_jp_vaccine_with_a_yj_code_has_only_the_yj_coding():
 
 
 def test_jp_vaccine_without_a_yj_code_is_text_only():
-    """Issue #4978: a JP vaccine with no YJ code carries its Japanese name in text and no coding (no CVX)."""
+    """Issue #4978: a JP vaccine with no YJ code (MMR, CVX 03: no product in Japan) carries its Japanese name in
+    text and no coding (no CVX)."""
     from clinosim.modules.output.fhir_r4.procedures.immunization import _bb_immunizations
 
-    jp = _bb_immunizations(_make_ctx(_record(vaccine_cvx="150"), country="JP"))[0]["vaccineCode"]
+    jp = _bb_immunizations(_make_ctx(_record(vaccine_cvx="03"), country="JP"))[0]["vaccineCode"]
     assert "coding" not in jp
     assert _JAPANESE_RE.search(jp["text"])
