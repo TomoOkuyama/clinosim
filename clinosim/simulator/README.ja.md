@@ -78,8 +78,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 
 ## 決定性
 
-**AD-16 不変条件 — これはプロジェクト全体の load-bearing な決定性
-保証です。** `clinosim.simulator` 内部の全乱数ドローは、master seed
+**決定性の不変条件 — これはプロジェクト全体の根幹となる保証です。** `clinosim.simulator` 内部の全乱数ドローは、master seed
 からキー付きサブ seed (`clinosim/seeding.py` の `derive_phase_rng` /
 `derive_sub_seed`) で派生するか、呼び出し側から渡された
 `numpy.random.Generator` から派生しなければなりません。forward ループ
@@ -106,7 +105,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 
 ## 依存
 
-- `numpy` — 渡された `numpy.random.Generator` 経由のみ (AD-16 参照)。
+- `numpy` — 渡された `numpy.random.Generator` 経由のみ (上の決定性の節を参照)。
 - `pyyaml` — 参照データロード用。
 - `clinosim.types` — `SimulatorConfig` / `PatientProfile` /
   `Encounter` および他の全 CIF 形状。
@@ -197,6 +196,7 @@ clinosim/simulator/
                          (プロトコルの `antithrombotic_plan`, Issue #3277)
   enrichers.py           enricher レジストリ (post-population / post-encounter / post-records)
   outpatient_dept.py     外来フォローアップ診療科リゾルバ
+  prescription_supply.py 患者が持つ自宅薬ごとの supply。処方を継続する受診が、supply がまだ続く薬を飛ばすために使う (Issue #4785)
   perinatal.py           分娩エンカウンター + 新生児 emit (母の退院処方 = 鎮痛薬 + 母の維持的な常用薬の継続。帝王切開と経腟分娩のオーダーセットは `perinatal.yaml` の `cesarean.intraoperative_orders` と `vaginal.intrapartum_orders`、Issue #4199)
   _perinatal_complications.py  分娩合併症が記録に残すもの: `perinatal.yaml complications.effects` による
                          血圧の上書き・検査結果・薬剤オーダー (Issue #3661/#3662)
@@ -213,8 +213,7 @@ clinosim/simulator/
                          (reference_data/diagnosis_rules.yaml を読む)
   chronic_reconcile.py   患者の慢性疾患の発症日を受診記録と整合させる (Issue #3263)
   implied_chronic.py     入院が含意する慢性疾患。エンカウンターのプロファイルと人物レコードで同じ規則を使う (Issue #3263;
-  reference_data/stroke_onset_to_arrival.yaml 国別の急性脳卒中の発症から来院までの時間 (stroke_onset.py)
-  reference_data/implied_chronic_prevalence.yaml)
+                         reference_data/implied_chronic_prevalence.yaml)
   injury_coding.py       疾患 YAML からの外傷入院のコーディング: 診断・手術・外因 (Issue #3258)
   sepsis_severity.py     敗血症の退院診断の重症度コード (敗血症性ショック /
                          重症敗血症 / 敗血症) を入院中のバイタル・MAR・検査
@@ -320,6 +319,7 @@ CLI サブコマンドハンドラ (13 ファイル):
   reference_data/oral_intake.yaml             AVPU が P / U の間と人工呼吸管理中の絶飲食と、その間に保留する経口投与 (oral_intake.py)
   reference_data/mixed_condition.yaml         混合入院の併存疾患の遅れた認識・回復・オーダー統合 (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
+  reference_data/stroke_onset_to_arrival.yaml 国別の急性脳卒中の発症から来院までの時間 (stroke_onset.py)
   reference_data/post_discharge_rehab.yaml   在宅退院後にリハビリテーションコースへ通う疾患と、参加確率・開始遅延・回数の帯 (rehab_courses.py)
 ```
 
@@ -356,7 +356,7 @@ CLI サブコマンドハンドラ (13 ファイル):
 入院中の合併症が退院処方について決めることは 1 つの値として届く (Issue #4201)。`_finalize_discharge` は死亡で終わらない入院について `clinical_course.complication_handlers.complication_discharge_effects` を呼び、その `ComplicationDischargeEffects` (加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬) を `build_discharge_rx(complication_effects=)` に渡す。`build_discharge_rx` はこれを `_DischargeDraft` に持ち、`_append_item` のクラスの確認と `_add_complication_continuation(state)` がそのフィールドを読む。合併症アクションの新しい退院時の帰結は `clinical_course` のその handler の `discharge_effects` であり、`inpatient.py` と `discharge_rx.py` は編集しない。
 退院処方は入院中のクレアチニンクリアランスを読む (Issue #4176)。`_record_discharge` は日次ループの結果を `_finalize_discharge(lab_results=)` に渡し、`_finalize_discharge` はそれを国とともに `build_discharge_rx(renal=RenalDoseContext(...))` に渡す。すべての追加ステップの後、`_dose_for_renal` は経口の退院時区分がある薬剤 (`renal.renal_antibiotic_dose.oral_band_decision`、区分は `renal/reference_data/renal_antibiotic_dosing.yaml` の `discharge_oral`) の各項目を、退院時刻のクリアランス (入院中の抗菌薬用量と同じ関数 `creatinine_clearance`) で調整する。クリアランスは項目に記録し (`renal_crcl_ml_min`)、下げた用量は項目の用量と記述済みの用量テキストを置き換え (`renal_dose_adjusted`)、そのクリアランスで添付文書が投与対象外とする薬剤は処方から外して退院時保留として記録する (`renal.discharge_dose.adjusted`、`renal.discharge_dose.withheld`)。
 `_dose_for_renal` がクリアランスで外した薬剤は、患者が服用していたかどうかに関わらず記録する (Issue #4266)。その保留は `taken` を渡さず、規則 ID `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`) を使い、退院時サマリーの入院経過が理由と外来で判断する内容とともに記載する。ほかの退院時保留は従来どおり患者が服用した薬だけを記録する (Issue #2992)。
-スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298、AD-32)。受診後ステージの後で `_run_post_encounter_stage` が継続中の受診に `encounter_setup.cut_open_stay_course_at_snapshot` を呼び、スナップショット日より後の合併症・作業診断・生理状態と、その日より後の合併症の軽快の記録を落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
+スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298)。受診後ステージの後で `_run_post_encounter_stage` が継続中の受診に `encounter_setup.cut_open_stay_course_at_snapshot` を呼び、スナップショット日より後の合併症・作業診断・生理状態と、その日より後の合併症の軽快の記録を落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
 `_dose_for_renal` は最終的な項目一覧を読むため、継続する持参薬もプロトコルや計画の薬剤と同じ腎機能規則を通る (Issue #4285)。日本では持参のアピキサバン・ワルファリンと脳卒中計画のワルファリンを、添付文書のクリアランス制限未満で処方から外して記録する (持参薬なら `renal.discharge_dose.withheld_home_medication`)。他の抗凝固薬では置き換えない。
 
 同じ切り取りで、継続中の滞在の ICU の経過もスナップショットで終わる (Issue #4343)。スナップショット日より後の ICU 退室日を落とし (患者はまだ ICU におり、FHIR `Encounter.classHistory` は終わりの無い ICU の期間で終わる)、その日より後の ICU 入室日は入室ごと落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
