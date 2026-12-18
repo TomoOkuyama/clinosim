@@ -34,6 +34,8 @@ clinosim のアーキテクチャリファレンス。モジュール境界や c
 - [`module-dependency-graph.md`](module-dependency-graph.ja.md) — 主要
   モジュール間の概念的なデータフロー図 (実際の import グラフではない。
   モジュール同士は `clinosim/simulator/` が結線する)。
+- [`post-c-refactor-split.md`](post-c-refactor-split.ja.md) — narrative、
+  simulator、population のコードがどこにあるか。各 façade ファイルつき。
 
 ## 関連
 

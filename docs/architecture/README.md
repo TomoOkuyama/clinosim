@@ -34,6 +34,8 @@ module's own `README.md`.
 - [`module-dependency-graph.md`](module-dependency-graph.md) — conceptual
   data-flow diagram between the main modules (not the literal import graph:
   the modules are wired together by `clinosim/simulator/`).
+- [`post-c-refactor-split.md`](post-c-refactor-split.md) — where the
+  narrative, simulator and population code lives, with the facade file of each.
 
 ## Related
 

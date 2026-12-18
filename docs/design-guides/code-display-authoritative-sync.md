@@ -1,8 +1,6 @@
 # Code display authoritative sync
 
-**Status**: Active. The display cross-check covers YJ, ICD-10 (WHO,
-English), ICD-10 (MHLW, Japanese), LOINC, ICD-10-CM and SNOMED CT (see
-"Migration plan"); the remaining code systems migrate in follow-up PRs.
+**Status**: Active. The display cross-check covers YJ, WHO ICD-10 (English) and MHLW ICD-10 (Japanese). LOINC and ICD-10-CM displays are read from the owner's files, which are bundled unmodified (see "Coverage by code system"); the other code systems are not cross-checked.
 
 ## Why
 
@@ -11,7 +9,7 @@ every code the simulator emits. Prior to this framework, drift between the
 curated `display` strings and the authoritative source (SNOMED CT
 International, WHO ICD-10, MHLW YJ / MEDIS terminology, HL7 / IETF language
 tags) was only discovered when the fhir-jp-validator flagged a specific
-resource — a reactive, whack-a-mole workflow. The v4 fullset run
+resource — a reactive, whack-a-mole workflow. A full-set validation run
 (2026-07-18) surfaced ~13,000 display-related errors across 6 code systems,
 which motivated a systematic verification framework.
 
@@ -49,8 +47,7 @@ tests/unit/codes/
   test_display_matches_authoritative.py # 5th layer of silent-no-op defense
   authoritative_override_allowlist.yaml # clinical shorthand overrides
 scripts/
-  refresh_authoritative_yj.py           # extraction scripts (per system)
-  refresh_authoritative_yj_used.py
+  refresh_authoritative_yj_used.py      # extraction script (YJ)
 ```
 
 ## Snapshot format
@@ -62,38 +59,26 @@ sorted order (stable diffs):
 ```json
 {
   "metadata": {
-    "source_package": "jpfhir-terminology 2.2606.0",
-    "source_url": "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code",
-    "source_file": "CodeSystem-jp-medicationcode-yj-cs.json",
-    "source_content_mode": "fragment",
-    "fetched_from": "https://github.com/iryohjoho/fhir-jp-validator tx-server-build/",
+    "source_package": "fhir.tx.support.r4 0.37.0",
+    "source_url": "http://hl7.org/fhir/sid/icd-10",
+    "source_file": "CodeSystem-icd-10.json",
+    "source_content_mode": "complete",
     "extracted_at": "2026-07-19",
-    "clinosim_codes_total": 165,
-    "clinosim_codes_in_fragment": 9,
-    "clinosim_codes_missing_from_fragment": ["…"]
+    "clinosim_codes_total": 492,
+    "clinosim_codes_in_source": 361,
+    "clinosim_codes_missing_from_source": ["S67.2"]
   },
-  "concept": [{"code": "1149037F1020", "display": "セレコックス錠１００ｍｇ"}]
+  "concept": [{"code": "A04.7", "display": "Enterocolitis due to Clostridium difficile"}]
 }
 ```
 
-The `metadata.clinosim_codes_missing_from_fragment` array records which
-clinosim codes fell outside the tx-server's loaded fragment at extraction
-time — these are unverifiable (the test SKIPs them) but the record lets a
-future refresh decide whether to widen the fetch or accept the gap. The
-example above is the YJ fragment (`yj_tx_fragment.json`), the only snapshot
-that uses the `_fragment` keys. The other cross-checked snapshots
-(`icd10_who_tx`) names the
-same array `clinosim_codes_missing_from_source` (`icd10_who_tx` also carries
-`clinosim_codes_in_source`); a snapshot read only by its own code-system test
-(for example `yj_mhlw_snapshot.json`, `shinryo_koui_ssk_20261013_ja.json`)
-may carry no such keys and may list its entries under `codes` instead of
-`concept`.
+The `metadata.clinosim_codes_missing_from_source` array records which clinosim codes the authoritative source does not list at extraction time. They are unverifiable (the test SKIPs them), but the record lets a future refresh decide whether to widen the fetch or accept the gap. The example above is the WHO ICD-10 snapshot (`icd10_who_tx.json`), which also carries `clinosim_codes_in_source`. A snapshot read only by its own code-system test (for example `yj_mhlw_snapshot.json`, `shinryo_koui_ssk_20261013_ja.json`) may carry no such keys and may list its entries under `codes` instead of `concept`.
 
 ## Cross-check semantics
 
 For each `(system, code)` pair in the curated YAML:
 
-1. If the code has no snapshot entry → **SKIP** (fragment-missing, not a
+1. If the code has no snapshot entry → **SKIP** (not listed by the source, not a
    verification failure).
 2. If the curated display matches the snapshot's `display` OR any of the
    `designation[].value` synonyms → **PASS**.
@@ -142,30 +127,25 @@ Myocardial infarction (disorder)).
 5. Open a single PR containing the snapshot diff + any curated-data /
    allowlist edits.
 
-## Migration plan
+## Coverage by code system
 
-| System        | Source                                          | Phase   | Status |
-|---------------|-------------------------------------------------|---------|--------|
-| YJ            | MEDIS HOT master extract (`yj_medis_hot_20261031.json`; fragment `yj_tx_fragment.json` before Issue #3127) | Phase 1 | cross-checked |
-| ICD-10 (WHO)  | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`), `en` displays | Phase 2 | cross-checked |
-| ICD-10 (MHLW) | MHLW 基本分類表 2013 (`icd10_mhlw_2013_ja.json`), `ja` displays | — | cross-checked |
-| LOINC         | LOINC 2.83 release files, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | Phase 3 | read from the owner's files |
-| BCP-47        | HL7 terminology `urn:ietf:bcp:47`                  | Phase 2 | planned |
-| ICD-10-CM     | CDC FY2027 code descriptions, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | Phase 3 | read from the owner's file |
-| MEDIS keyNo   | `medis-codesystem-diseasekanricodes`              | Phase 3 | planned |
-| RxNorm        | NLM RxNorm                                        | Phase 4 | planned |
-| MHLW / JLAC10 | JCCLS + MHLW masters                              | Phase 4 | planned |
+| System | Source | Status |
+|---|---|---|
+| YJ | MEDIS HOT master extract (`yj_medis_hot_20261031.json`) | cross-checked |
+| ICD-10 (WHO) | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`), `en` displays | cross-checked |
+| ICD-10 (MHLW) | MHLW 基本分類表 2013 (`icd10_mhlw_2013_ja.json`), `ja` displays | cross-checked |
+| LOINC | LOINC 2.83 release files, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | read from the owner's files |
+| ICD-10-CM | CDC FY2027 code descriptions, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | read from the owner's file |
+| BCP-47, MEDIS keyNo, RxNorm, JLAC10 | not cross-checked by this framework | not covered |
 
 "Cross-checked" means the system is registered in
 `_SYSTEMS_UNDER_CROSS_CHECK` (`tests/unit/codes/test_display_matches_authoritative.py`).
 Other snapshots in `clinosim/codes/authoritative/` (RxNorm, the MHLW YJ
-master, the full YJ CodeSystem, the 医科診療行為 master) are read by their
-own code-system tests, not by this cross-check.
+master, the 医科診療行為 master) are read by their own code-system tests, not by
+this cross-check.
 
-Phase ordering prioritises code systems with observed v4 drift (SNOMED,
-ICD-10, MEDIS, BCP-47). Every additional system entails: one
-`authoritative/<system>_<source>.json`, an entry in
-`_SYSTEMS_UNDER_CROSS_CHECK`, and (if the schema differs) a small extension
+Adding a system to the cross-check takes one `authoritative/<system>_<source>.json`, an
+entry in `_SYSTEMS_UNDER_CROSS_CHECK`, and (if the schema differs) a small extension
 to `_build_authoritative_display_map`.
 
 ## What this framework does NOT do

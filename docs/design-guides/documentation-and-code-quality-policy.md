@@ -12,9 +12,6 @@ referenced from [`AGENTS.md`](../../AGENTS.md) (for automated agents),
 [`CONTRIBUTING.md`](../../CONTRIBUTING.md) (for human contributors), and the
 top-level READMEs.
 
-The policy was ratified as part of the campaign designed in
-[`docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md`](../superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md).
-
 ---
 
 ## Contents
@@ -301,9 +298,7 @@ Changes to it are not routine. To propose a change:
 
 ### Change history
 
-- **2026-08-09** — Policy created. Extracted from §2 of the campaign
-  design spec at
-  [`docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md`](../superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md).
+- **2026-08-09** — Policy created.
 - **2026-11-04** — §5.1 added: which constants live in YAML and which in
   Python modules.
 - **2026-11-10** — §5.1 extended with the code and data separation rule (a
