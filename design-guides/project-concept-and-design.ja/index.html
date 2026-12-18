@@ -3935,12 +3935,17 @@
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>     └ LLMNarrativePass      … generator = LLMNarrativeGenerator
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>           └ apply_replacement_strategy(spec.stage2_strategy)
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>                ├ template_only  → template 出力そのまま
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                └ template_seed  → spec.llm_enabled_sections の section だけ
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>                                   template 文を seed に LLM が書換え(戦略 D+B)
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                     └ LLMService.complete_prompt()  ← LLM 呼出しの唯一の seam(AD-11)
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                          ├ prompt: llm_service/prompts/{en,ja}/*.yaml(AD-40)
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                          ├ retry + PromptCache(disk, prompt-hash)
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                          └ NarrativeCache(in-memory, 臨床キー+seed hash)
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                ├ template_seed  → spec.llm_enabled_sections の各 section を
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>                │                  section ごとに 1 回の LLM 呼出しで、
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                │                  template 文を seed に LLM が書換え
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                └ template_seed_bundle(同梱 YAML で LLM 対象の文書型は全てこれ)
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                                 → 同じ seed を文書ごと 1 回の呼出しにまとめる。
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                                   JSON の parse に失敗したら section ごとの
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                                   置換にフォールバック
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                     └ LLMService.complete_prompt()  ← LLM 呼出しの唯一の seam(AD-11)
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                          ├ prompt: llm_service/prompts/{en,ja}/*.yaml(AD-40)
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                          ├ retry + PromptCache(disk, prompt-hash)
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                          └ NarrativeCache(in-memory, 臨床キー+seed hash)
 </span></code></pre></div>
 <ul>
 <li><strong>入力の統一 IF</strong> = <code>NarrativeContext</code>(patient / encounter / labs / vitals / meds /
@@ -3953,14 +3958,14 @@
   栄養ケアプラン、リハビリテーション計画、紹介状、死亡診断書、死亡退院サマリー、健診結果報告、手術記録、処置記録)。</li>
 <li><strong>検証</strong>: template/mock = golden byte-diff(AD-66)。実 LLM = <code>check-narratives</code>
   (semantic check 5 軸: 構造 / facts_used / 禁止 pattern / 期待 phrase / 数値)。</li>
-<li><strong>実 LLM 生成は別サーバで実行する運用</strong>(2026-07-03 決定)。手順書 =
+<li><strong>実 LLM 生成は別サーバで実行できる</strong>。手順書 =
   <code>docs/design-notes/2026-07-03-remote-llm-narrative-workflow.md</code>。</li>
 </ul>
 <h2 id="5-多国対応の設計コンセプト-9">5. 多国対応の設計(コンセプト 9)<a class="headerlink" href="#5-多国対応の設計コンセプト-9" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>codes/</code>(国際標準、locale 非依存、EN 必須)と <code>locale/&lt;country&gt;/</code>(名前・住所・
   基準値・code_mapping)を厳密分離(AD-35)。</li>
-<li>CIF は言語中立(code のみ、AD-30)。表示は出力時に <code>display(system, code, lang)</code> + 明示的な fallback で解決(code-mapping spec §9)。</li>
+<li>CIF は言語中立(code のみ、AD-30)。表示は出力時に <code>display(system, code, lang)</code> + 明示的な fallback で解決(code-mapping spec §4)。</li>
 <li>国判定は <code>is_jp()</code> / <code>lang_for()</code>、国→コード体系は <code>system_key_for()</code>(単一 source)。</li>
 <li>JP 固有: 保険/マイナンバー(identity module、既定 on。JP は <code>--no-jp-insurance</code> で無効化可)、要介護度、JLAC10/YJ/K-code、
   JP Core 準拠 FHIR。<strong>US 出力に日本語 0 / JP 出力は全 display 日本語</strong>が監査される。</li>
@@ -3976,11 +3981,11 @@
 </thead>
 <tbody>
 <tr>
-<td><code>pytest -m unit / integration / e2e</code></td>
-<td>通常のテスト 3 層</td>
+<td><code>pytest tests/unit</code> / <code>tests/integration</code> / <code>tests/e2e</code></td>
+<td>通常のテスト 3 層(パスで選ぶ)</td>
 </tr>
 <tr>
-<td><code>pytest -m regression</code>(opt-in)</td>
+<td><code>pytest tests/regression -m regression</code></td>
 <td>6 canonical patient profile の narrative goldens byte-diff(template + llm-mock、AD-66)</td>
 </tr>
 <tr>
@@ -4002,7 +4007,7 @@
 の 3 層防御が全域に張られている。詳細 = <code>implementation-rules.md</code> §9。</p>
 <h2 id="7-現在地">7. 現在地<a class="headerlink" href="#7-現在地" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>version</strong>: リリース版は <code>clinosim.__version__</code> (履歴は <code>CHANGELOG.md</code>。直近のリリース以降の変更は同ファイルの <code>[Unreleased]</code> 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、33 種の FHIR R4 resource 型を emit する。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 <code>TemporalStatePeriod</code> 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は <code>docs/reference/oncology-obstetric-service-lines.ja.md</code> と AD-71 (<code>docs/architecture/architecture-notes.ja.md</code> §9) に記載。</li>
+<li><strong>version</strong>: リリース版は <code>clinosim.__version__</code> (履歴は <code>CHANGELOG.md</code>。直近のリリース以降の変更は同ファイルの <code>[Unreleased]</code> 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、最大 33 種の FHIR R4 resource 型を emit する (一部は US コホートのみ)。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 <code>TemporalStatePeriod</code> 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は <code>docs/reference/oncology-obstetric-service-lines.ja.md</code> と AD-71 (<code>docs/architecture/architecture-notes.ja.md</code> §9) に記載。</li>
 <li><strong>厚労省帳票</strong>: 入院診療計画書、看護必要度評価票 (A・B・C 項目。公式には「D 表」という帳票は存在しない)、栄養管理計画書、リハビリテーション実施計画書を生成する。</li>
 <li><strong>FHIR completeness</strong>: 最終 FHIR 出力の不完全状態 (C1 silent-drop / C2 degenerate / C3 missing-structure) をゼロにする。重症度 single source (疾患 YAML canonical、<code>disease/severity.py</code>)、<code>archetype_modifiers</code> の配線、<code>DiseaseProtocol</code> <code>extra="forbid"</code>、completeness 不変則 gate (AD-67/68/69)。規約: <a href="../data-model-and-completeness-conventions.ja/"><code>data-model-and-completeness-conventions.md</code></a>。</li>
 <li><strong>未実装</strong>: FHIR R4 と CSV 以外の出力形式 (SS-MIX2、HL7 v2)。deferred の項目は GitHub Issues board で追跡する (<code>docs/roadmap.ja.md</code> 参照)。</li>

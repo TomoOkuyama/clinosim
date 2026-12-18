@@ -4175,9 +4175,10 @@
 <ul>
 <li><code>random</code> と <code>numpy.random.default_rng</code> 禁止。生成器は必ず <code>clinosim.determinism.default_rng(seed)</code> で作り、
   seed は <code>clinosim/seeding.py</code> で導出する(<code>derive_sub_seed(master_seed, module_offset, key)</code> +
-  <code>ENRICHER_SEED_OFFSETS</code> (16-bit hex-ASCII) 登録)。新しい乱数はスコープにある生成器 (集団・人物・入院の
-  乱数列) から引く。機能ごとの名前付きシード関数は足さない (既存のものは削除中)。call site でシードを
-  ハッシュしない。</li>
+  <code>ENRICHER_SEED_OFFSETS</code> への登録。新しいオフセットは ASCII 2 文字の 16 ビット hex 値で、古い 10 進の 2 つは
+  そのまま残す)。新しい乱数はスコープにある生成器 (集団・人物・入院の
+  乱数列) から引く。機能ごとの名前付きシード関数は足さない (残っているものは 1 人・1 入院に 1 つの値を
+  与えるもので、決定性 spec に一覧がある)。call site でシードをハッシュしない。</li>
 <li>複数の層が ID だけから再計算する値 (FHIR 出力・ナラティブ) は <code>clinosim.determinism</code> のストリーム非消費の
   <code>sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> を使い、<code>hashlib.sha256</code> の式を
   inline で書かない。他の出力を動かさないための手段ではない。</li>
@@ -4276,12 +4277,14 @@
   他 module の dir を glob しない)。</li>
 <li><strong>YAML-loaded Pydantic model は <code>extra="forbid"</code></strong>(AD-69)。<code>DiseaseProtocol</code> /
   <code>PatientProfile</code> は導入済。新しい top-level YAML キーは <strong>model field を足してから</strong>追加
-  (足さないと load で raise = author-time silent-drop 防御)。<code>DiseaseProtocol</code> の raw-dict
-  消費経路(<code>order/engine.py</code>)は forbid の保護外なので、そちらで読むキーも model に宣言する。</li>
+  (足さないと load で raise = author-time silent-drop 防御)。<code>forbid</code> は <code>dict[str, Any]</code> field の内側の
+  キーには届かない。そこは <code>disease/protocol_blocks.py</code> のモデルと
+  <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code> のキー許可リストが守るので、新しいネスト
+  キーは先にそこへ入れる。</li>
 <li><strong>FHIR completeness 3 不変則</strong>(AD-67/68/69、<code>data-model-and-completeness-conventions.md</code>):
   ①<strong>C1</strong> 読まれない YAML キーを ship しない(forbid + 消費配線)②<strong>C2</strong> 生成した要素は必ず
   下流消費者を持つ — 特に <strong>graded-stage 疾患(<code>_generate_stage</code>)は必ず <code>STAGE_SEVERITY</code> に
-  entry を持つ</strong>(I10-class no-op の再発防止、<code>test_completeness_invariants.py</code> が強制)
+  entry を持つ</strong>(<code>test_completeness_invariants.py</code> が強制)
   ③<strong>C3</strong> 急性疾患は <code>course_archetypes</code> + <code>complications</code> を author(fallback は感染チューニング
   で外傷/循環器に不整合)。regression ガード = <code>tests/unit/output/test_completeness_invariants.py</code>。</li>
 </ul>
@@ -4317,7 +4320,7 @@
 </tr>
 <tr>
 <td><strong>データ生成</strong>(乱数・生理・重症度)</td>
-<td>乱数 = スコープにある生成器、または <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> で seed した <code>determinism.default_rng</code>(機能ごとの名前付きシード関数は削除中)、複数の層が再計算する ID 由来の値 = <code>determinism.sha_*</code>。重症度 = <code>disease.severity.sample_severity</code>。course = <code>clinical_course.select_archetype</code>。生理 = <code>physiology.engine</code>(initialize_state / derive_lab_values)</td>
+<td>乱数 = スコープにある生成器、または <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> で seed した <code>determinism.default_rng</code>(名前付きシード関数は新設しない)、複数の層が再計算する ID 由来の値 = <code>determinism.sha_*</code>。重症度 = <code>disease.severity.sample_severity</code>。course = <code>clinical_course.select_archetype</code>。生理 = <code>physiology.engine</code>(initialize_state / derive_lab_values)</td>
 <td>全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。<code>rng.choice(p=)</code> は <code>normalize_probabilities(p, fallback="raise")</code> 経由</td>
 </tr>
 <tr>

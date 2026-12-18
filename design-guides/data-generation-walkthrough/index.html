@@ -4201,7 +4201,9 @@ steps in order:</p>
    date order (admissions lead their day). Dispatch queues new
    events: an index admission or readmission queues its
    post-discharge follow-up, an index admission queues its
-   readmission when one fires, and a <strong>delivery registers a
+   readmission when one fires (and, after a qualifying home
+   discharge, outpatient rehabilitation sessions), an elective
+   admission gets a preoperative visit before it, and a <strong>delivery registers a
    newborn</strong>, who joins the population the day after the birth-stay
    discharge (<code>PersonRecord.enrolled_from</code>) and gets a rest-of-year
    calendar.</li>
@@ -4261,7 +4263,7 @@ schedule cannot cascade into unrelated patients' timelines
 <tbody>
 <tr>
 <td><code>chronic_visit</code></td>
-<td>Anyone with a chronic condition present in <code>locale/shared/chronic_followup.yaml</code> (29 chronic codes, plus the Z34 / Z39 pregnancy entries) + flu vaccination (age ≥ 65 or ≥ 2 chronic conditions, Oct-Dec, at the immunization schedule's per-season coverage for the person's age / sex, else the locale's <code>preventive_care.flu_vaccination_probability</code>) + diabetic retinopathy screening (60 %/yr)</td>
+<td>Anyone with a chronic condition present in <code>locale/shared/chronic_followup.yaml</code> (29 chronic codes, plus the Z34 / Z39 pregnancy entries) + flu vaccination (age ≥ 65 or ≥ 2 chronic conditions, Oct-Dec, at the immunization schedule's per-season coverage for the person's age / sex, else the locale's <code>preventive_care.flu_vaccination_probability</code>) + diabetic retinopathy screening (persons with <code>E11.9</code>, 60 %/yr)</td>
 <td><code>follow_up_interval_months</code> per chronic entry; capped at 6/year</td>
 <td><code>_simulate_outpatient_visit(visit_type="chronic_followup")</code></td>
 </tr>
@@ -4293,7 +4295,7 @@ schedule cannot cascade into unrelated patients' timelines
 <td><code>delivery</code></td>
 <td>Women whose active pregnancy period's <code>planned_delivery_date</code> (EDD ± 7 d jitter) falls in the sim year — opened by an annual conception Bernoulli against <code>perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}</code></td>
 <td>One event per delivered pregnancy period, drawn from the person's calendar stream</td>
-<td><code>simulator/perinatal.py::simulate_delivery_encounter</code> — emits IMP Encounter with <code>O80</code> admission dx / <code>Z37.0</code> discharge dx + delivery Procedure + newborn Patient chain</td>
+<td><code>simulator/perinatal.py::simulate_delivery_encounter</code> — emits IMP Encounter with <code>O80</code> (<code>O82</code> for a cesarean) admission dx / <code>Z37.0</code> discharge dx + delivery Procedure + newborn Patient chain</td>
 </tr>
 <tr>
 <td><code>chronic_visit</code> (<code>condition_type="postpartum"</code>, <code>disease_id="Z39"</code>)</td>
@@ -4323,11 +4325,13 @@ schedule cannot cascade into unrelated patients' timelines
 </table>
 <p><strong>Pregnancy is not a chronic condition.</strong> Z34 is not appended to <code>chronic_conditions</code> (the sampling loop consumes the Bernoulli draw as a no-op to keep the rng cursor); instead the pregnancy-lifecycle generator opens a <code>TemporalStatePeriod(state_type="pregnancy")</code> on <code>PersonRecord.state_periods</code> on conception and closes it on delivery (or abortion). Cross-year pregnancies carry via <code>state_periods</code>; year N+1's generator call short-circuits the conception Bernoulli via <code>get_active_state</code>. See <a href="../../architecture/architecture-notes/"><code>architecture-notes.md</code> §9</a> (AD-71).</p>
 <p><strong>Randomness of the calendar events.</strong> The pregnancy lifecycle draws from the person's own calendar stream (the <code>prng</code> that <code>generate_healthcare_calendar</code> spawns per person). The chemotherapy regimen and cycle offset are a per-(patient, cancer code) value (<code>chemotherapy_regimen_seed</code>), because the activator derives the same regimen again when it builds the patient.</p>
-<p>Note that in <code>generate_healthcare_calendar</code> only the pediatric and
-pregnancy-lifecycle events fire for everyone; chronic visits, flu
-vaccination, the screenings and chemo cycles are generated only for
-persons with at least one condition listed in
-<code>chronic_followup.yaml</code> (the loop skips a person without one).</p>
+<p>Each kind of event has its own criteria in <code>generate_healthcare_calendar</code>.
+Only the chronic follow-up visits need a condition listed in
+<code>chronic_followup.yaml</code>; the pediatric and pregnancy-lifecycle events,
+the annual screening, flu vaccination, colonoscopy and mammography are
+drawn for every person who meets their age / sex criteria, and the
+retinopathy screening and the chemotherapy cycles for persons with the
+matching chronic condition.</p>
 <p>Full schema + slice scope for the oncology + obstetric events:
 <a href="../../reference/oncology-obstetric-service-lines/"><code>../reference/oncology-obstetric-service-lines.md</code></a>.</p>
 <h3 id="1c-patient-hydration--modulespatient">1c. Patient hydration — <code>modules/patient</code><a class="headerlink" href="#1c-patient-hydration--modulespatient" title="Permanent link">&para;</a></h3>
@@ -4374,12 +4378,15 @@ medications, allergies, baseline vitals.</p>
    <code>["icu_transfer"]</code> fires and triggers ICU transfer, and one that
    declares <code>start_antibiotic</code> (or <code>start_broad_spectrum_antibiotic</code>)
    gets the first-line antibiotic of its empirical-regimen protocol at
-   onset (<code>modules/clinical_course/reference_data/complication_actions.yaml</code>); one that
-   declares <code>intubation</code> / <code>mechanical_ventilation</code> secures the airway at
-   onset through the state-driven path (ventilator, ICU, procedure); the
-   other action strings are not executed.</li>
+   onset; one that declares <code>intubation</code> / <code>mechanical_ventilation</code>
+   secures the airway at onset through the state-driven path
+   (ventilator, ICU, procedure); the anticoagulation / acid-suppression
+   treatment actions and the stop actions (hold an anticoagulant, stop
+   an interacting NSAID) are executed too. Only the actions named in
+   <code>modules/clinical_course/reference_data/complication_actions.yaml</code>
+   run; any other action string is a clinical note.</li>
 <li><strong>Orders / labs / vitals / meds</strong>: physiology state drives
-   <code>derive_lab_values</code> (30+ analytes) for lab values, vitals, and
+   <code>derive_lab_values</code> for lab values, vitals, and
    <code>place_admission_orders</code> / <code>place_daily_lab_orders</code>
    (panel-aware) / imaging (<code>place_imaging_orders</code>) / MAR
    generation.</li>
@@ -4460,7 +4467,7 @@ via <code>CIFReader</code>, and the per-theme builders under
   <code>manifest.json</code>. Not wrapped in a Bundle.</li>
 <li>Builders <strong>read CIF only</strong>. Display is resolved via
   <code>display(system, code, lang)</code> with an explicit fallback
-  (code-mapping spec §9); URIs via <code>get_system_uri</code>;
+  (code-mapping spec §4); URIs via <code>get_system_uri</code>;
   country → code system via <code>system_key_for</code> (hard-coding
   forbidden).</li>
 <li>Adding a FHIR resource = register a builder with
@@ -4501,7 +4508,7 @@ PractitionerRole / Endpoint / …).</p>
 </span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>     → CIFPatientRecord(orders, labs, vitals, mar, documents(stub), extensions{...})
 </span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a> └ write cif/structural/patients/ENC-....json
 </span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>--- narrate ---
-</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a> └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../hp.json (H&amp;P body)
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a> └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../&lt;document_id&gt;.json (H&amp;P body)
 </span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>--- export-fhir ---
 </span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a> └ conditions/conditions.py → Condition(acute_mi I21, stage "CKD G3a" …)
 </span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    labs/observations.py → Observation(troponin, Cr, …)
@@ -4528,7 +4535,7 @@ PractitionerRole / Endpoint / …).</p>
 </tr>
 <tr>
 <td>New lab-value analyte</td>
-<td><code>derive_lab_values</code> (observation) + code_mapping + <code>codes/data/loinc.yaml</code></td>
+<td><code>derive_lab_values</code> (<code>physiology/engine.py</code>) + code_mapping + <code>codes/data/loinc.yaml</code></td>
 </tr>
 <tr>
 <td>New FHIR resource</td>
@@ -4571,7 +4578,7 @@ tests).</p>
 <li><strong>Determinism</strong>: same seed = byte-identical output. Refactor
   byte-diff verification and regression goldens depend on it.</li>
 <li><strong>Silent-no-op defense</strong>: "it looks like it ran but actually did
-  not fire" (PR-90 / J5 / C-1) is the biggest enemy of this
+  not fire" is the biggest enemy of this
   project. Multi-layer protection through canonical constants,
   fail-loud validation, firing counters, and completeness-
   invariant tests (<code>implementation-rules.md</code> §9).</li>

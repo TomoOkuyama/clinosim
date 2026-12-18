@@ -4447,10 +4447,12 @@ the logic to the owning module, or read the data through the owner's accessor).<
   generator comes from <code>clinosim.determinism.default_rng(seed)</code> with
   a seed derived in <code>clinosim/seeding.py</code>
   (<code>derive_sub_seed(master_seed, module_offset, key)</code> + registration
-  under <code>ENRICHER_SEED_OFFSETS</code> (16-bit hex-ASCII)). New randomness
+  under <code>ENRICHER_SEED_OFFSETS</code>: a new offset is two ASCII letters as
+  a 16-bit hex value, the two older decimal ones are kept). New randomness
   draws from the generator already in scope (cohort, person or stay
-  stream); do not add a named per-feature seed function (the existing
-  ones are being removed). Never hash a seed at the call site.</li>
+  stream); do not add a named per-feature seed function (the ones that
+  remain give one value to one person or stay and are listed in the
+  determinism spec). Never hash a seed at the call site.</li>
 <li>A value that several layers must recompute from an id alone
   (FHIR emit, narrative) uses the stream-free <code>sha_quantile</code> /
   <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> from
@@ -4567,17 +4569,18 @@ do not redefine.</strong></p>
   <code>DiseaseProtocol</code> / <code>PatientProfile</code> already do. When you add a
   new top-level YAML key, <strong>add the model field first</strong> (skipping
   this causes a raise at load time = the author-time silent-drop
-  defense). <code>DiseaseProtocol</code>'s raw-dict consumption path
-  (<code>order/engine.py</code>) is outside <code>forbid</code>'s protection, so declare
-  the keys it reads on the model too.</li>
+  defense). <code>forbid</code> does not reach the keys inside a <code>dict[str, Any]</code>
+  field: those are covered by the models in
+  <code>disease/protocol_blocks.py</code> and the key allowlists of
+  <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code>, so a
+  new nested key goes there first.</li>
 <li><strong>The three FHIR completeness invariants</strong> (AD-67 / 68 / 69,
   <code>data-model-and-completeness-conventions.md</code>):
   (1) <strong>C1</strong>: do not ship YAML keys that are not read (<code>forbid</code> +
   wired consumer);
   (2) <strong>C2</strong>: an element you generate must have a downstream
   consumer — in particular, <strong>graded-stage diseases
-  (<code>_generate_stage</code>) must have an entry in <code>STAGE_SEVERITY</code></strong> (the
-  I10-class no-op prevention, enforced by
+  (<code>_generate_stage</code>) must have an entry in <code>STAGE_SEVERITY</code></strong> (enforced by
   <code>test_completeness_invariants.py</code>);
   (3) <strong>C3</strong>: acute diseases author <code>course_archetypes</code> +
   <code>complications</code> (the fallback is tuned for infection and is
@@ -4625,7 +4628,7 @@ canonical entry point</strong> and is not re-implemented at call sites
 </tr>
 <tr>
 <td><strong>Data generation</strong> (RNG / physiology / severity)</td>
-<td>RNG = <code>determinism.default_rng</code>, drawn from the generator in scope or seeded by <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> (the named per-feature seed functions are being removed); id-derived values several layers recompute = <code>determinism.sha_*</code>. Severity = <code>disease.severity.sample_severity</code>. Course = <code>clinical_course.select_archetype</code>. Physiology = <code>physiology.engine</code> (<code>initialize_state</code> / <code>derive_lab_values</code>).</td>
+<td>RNG = <code>determinism.default_rng</code>, drawn from the generator in scope or seeded by <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> (no new named seed functions); id-derived values several layers recompute = <code>determinism.sha_*</code>. Severity = <code>disease.severity.sample_severity</code>. Course = <code>clinical_course.select_archetype</code>. Physiology = <code>physiology.engine</code> (<code>initialize_state</code> / <code>derive_lab_values</code>).</td>
 <td>Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. <code>rng.choice(p=)</code> goes through <code>normalize_probabilities(p, fallback="raise")</code>.</td>
 </tr>
 <tr>

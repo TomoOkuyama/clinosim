@@ -4109,16 +4109,21 @@ design review):</p>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>     └ LLMNarrativePass      … generator = LLMNarrativeGenerator
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>           └ apply_replacement_strategy(spec.stage2_strategy)
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>                ├ template_only  → template output as-is
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                └ template_seed  → only the section listed in
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                                   spec.llm_enabled_sections; the
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                                   template text is the seed the LLM
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                                   rewrites (strategy D+B)
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                     └ LLMService.complete_prompt()  ← the sole seam
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                                                       for LLM calls
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                                                       (AD-11)
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                          ├ prompt: llm_service/prompts/{en,ja}/*.yaml (AD-40)
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                          ├ retry + PromptCache (disk, prompt-hash)
-</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>                          └ NarrativeCache (in-memory, clinical-key + seed hash)
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                ├ template_seed  → each section listed in
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>                │                  spec.llm_enabled_sections, one LLM
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                │                  call per section; the template text
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>                │                  is the seed the LLM rewrites
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                └ template_seed_bundle (what every LLM-enabled document
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>                                   type of the shipped YAML uses) → the
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                                   same seeds in ONE call per document;
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>                                   on a JSON parse failure it falls back
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                                   to per-section replacement
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>                     └ LLMService.complete_prompt()  ← the sole seam
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>                                                       for LLM calls
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>                                                       (AD-11)
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>                          ├ prompt: llm_service/prompts/{en,ja}/*.yaml (AD-40)
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>                          ├ retry + PromptCache (disk, prompt-hash)
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>                          └ NarrativeCache (in-memory, clinical-key + seed hash)
 </span></code></pre></div>
 <ul>
 <li><strong>Unified input IF</strong> = <code>NarrativeContext</code> (patient / encounter /
@@ -4138,8 +4143,7 @@ design review):</p>
 <li><strong>Verification</strong>: template / mock = golden byte-diff (AD-66).
   Real LLM = <code>check-narratives</code> (a 5-axis semantic check: structure
   / facts_used / prohibited patterns / expected phrases / numbers).</li>
-<li><strong>Real LLM generation runs on a separate server</strong> as an operational
-  decision (2026-07-03). Runbook =
+<li><strong>Real LLM generation can run on a separate server</strong>; the runbook is
   <code>docs/design-notes/2026-07-03-remote-llm-narrative-workflow.md</code>.</li>
 </ul>
 <h2 id="5-multi-country-design-requirement-9">5. Multi-country design (requirement 9)<a class="headerlink" href="#5-multi-country-design-requirement-9" title="Permanent link">&para;</a></h2>
@@ -4149,7 +4153,7 @@ design review):</p>
   addresses / reference intervals / code_mapping) — AD-35.</li>
 <li>CIF is language-neutral (codes only, AD-30). Display is resolved
   at output time via <code>display(system, code, lang)</code> with an explicit
-  fallback (code-mapping spec §9).</li>
+  fallback (code-mapping spec §4).</li>
 <li>Country dispatch goes through <code>is_jp()</code> / <code>lang_for()</code>;
   country → code-system dispatch through <code>system_key_for()</code> (single
   source).</li>
@@ -4171,11 +4175,11 @@ design review):</p>
 </thead>
 <tbody>
 <tr>
-<td><code>pytest -m unit / integration / e2e</code></td>
-<td>Three ordinary test tiers</td>
+<td><code>pytest tests/unit</code> / <code>tests/integration</code> / <code>tests/e2e</code></td>
+<td>The three ordinary test tiers (selected by path)</td>
 </tr>
 <tr>
-<td><code>pytest -m regression</code> (opt-in)</td>
+<td><code>pytest tests/regression -m regression</code></td>
 <td>Narrative goldens byte-diff for the 6 canonical patient profiles (template + llm-mock, AD-66)</td>
 </tr>
 <tr>
@@ -4198,7 +4202,7 @@ validation, canonical constants, and firing counters. Details:
 <code>implementation-rules.md</code> §9.</p>
 <h2 id="7-current-state">7. Current state<a class="headerlink" href="#7-current-state" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Version</strong>: the released version is <code>clinosim.__version__</code> (history in <code>CHANGELOG.md</code>; changes since the last release are in its <code>[Unreleased]</code> section). The generator covers 36 diseases and 47 outpatient / ED conditions, 41 modules, and emits 33 FHIR R4 resource types. Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed <code>TemporalStatePeriod</code> pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in <code>docs/reference/oncology-obstetric-service-lines.md</code> and in AD-71 (<code>docs/architecture/architecture-notes.md</code> §9).</li>
+<li><strong>Version</strong>: the released version is <code>clinosim.__version__</code> (history in <code>CHANGELOG.md</code>; changes since the last release are in its <code>[Unreleased]</code> section). The generator covers 36 diseases and 47 outpatient / ED conditions, 41 modules, and emits up to 33 FHIR R4 resource types (some only for a US cohort). Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed <code>TemporalStatePeriod</code> pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in <code>docs/reference/oncology-obstetric-service-lines.md</code> and in AD-71 (<code>docs/architecture/architecture-notes.md</code> §9).</li>
 <li><strong>MHLW forms</strong>: the inpatient care plan, the nursing-need evaluation forms (A, B and C items; there is officially no "D table" form), the nutrition-management plan and the rehabilitation-implementation plan are generated.</li>
 <li><strong>FHIR completeness</strong>: the number of incompleteness states in the final FHIR output (C1 silent-drop, C2 degenerate, C3 missing-structure) is driven to zero through the severity single source (disease YAML canonical, <code>disease/severity.py</code>), wired <code>archetype_modifiers</code>, <code>DiseaseProtocol</code> <code>extra="forbid"</code>, and a completeness-invariant gate (AD-67 / 68 / 69). Conventions: <a href="../data-model-and-completeness-conventions/"><code>data-model-and-completeness-conventions.md</code></a>.</li>
 <li><strong>Not implemented</strong>: output formats other than FHIR R4 and CSV (SS-MIX2, HL7 v2). Deferred items are tracked on the GitHub Issues board (see <code>docs/roadmap.md</code>).</li>

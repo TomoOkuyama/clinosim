@@ -1206,6 +1206,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#45-maintenance-dialysis-is-a-typed-marker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Maintenance dialysis is a typed marker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-a-record-is-coded-by-the-stage-the-patient-had-then" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 A record is coded by the stage the patient had then
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4138,6 +4160,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#45-maintenance-dialysis-is-a-typed-marker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Maintenance dialysis is a typed marker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-a-record-is-coded-by-the-stage-the-patient-had-then" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 A record is coded by the stage the patient had then
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4291,13 +4335,16 @@ new C1 / C2 / C3 (see the §6 checklist).</p>
   <code>test_configuration_spec_guards.py::test_no_extra_allow_models</code>).</li>
 </ul>
 <h3 id="23-defend-the-raw-dict-path-too">2.3 Defend the raw-dict path too<a class="headerlink" href="#23-defend-the-raw-dict-path-too" title="Permanent link">&para;</a></h3>
-<p>Disease YAML has two access routes: (A) <code>DiseaseProtocol(**data)</code>
-attribute access and (B) raw-dict <code>.get()</code> calls in
-<code>order/engine.py</code>. <strong><code>extra="forbid"</code> only defends route A.</strong> Route
-B must be funnelled through the owner module's accessor so that
-unknown keys fail loudly at load time (FP-YAML-3). "Only one route
-defended" is the J5 class regression (a single-venue wiring) all
-over again.</p>
+<p><code>extra="forbid"</code> on <code>DiseaseProtocol</code> rejects an unknown <strong>top-level</strong>
+key only. Nested containers typed <code>dict[str, Any]</code> (drug entries,
+complication entries, and the like) are read with <code>.get()</code>, so a typo
+inside them would be silently dropped. Two defences cover them: the
+nested blocks that have a model in
+<code>clinosim/modules/disease/protocol_blocks.py</code> are validated at load,
+and <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code>
+keeps a key allowlist for the complication entries and the encounter
+YAMLs. A new nested key lands in the model or the allowlist first; the
+diff on it is the review point.</p>
 <h3 id="24-record-intent-even-when-deleting-a-key">2.4 Record intent even when deleting a key<a class="headerlink" href="#24-record-intent-even-when-deleting-a-key" title="Permanent link">&para;</a></h3>
 <p>If an orphan key cites clinical literature (TIMI, ACC-AHA, Tokyo
 Guidelines, etc.), record "why we deleted rather than wired" in the
@@ -4319,8 +4366,8 @@ intent behind the data asset disappear.</p>
   in <code>SEVERITY_SCORE_RANGES</code> + <code>category_from_score</code>.</li>
 <li><strong>Forbidden</strong>: hard-coded 0.3 / 0.7 thresholds at call sites
   (<code>category_from_score</code> is the single source). Do not carry the
-  minimum in two places (unify in <code>minimum_severity</code> and clamp
-  inside <code>sample_severity</code>).</li>
+  minimum in two places (it lives in the protocol's
+  <code>minimum_severity</code> and is applied inside <code>sample_severity_category</code>).</li>
 <li>Inpatient (<code>population/engine</code> → <code>inpatient</code>) and ED
   (<code>emergency</code>) ride the same primitive.</li>
 <li>Modifier conditions split into person-derived (EVALUABLE) and
@@ -4331,9 +4378,10 @@ intent behind the data asset disappear.</p>
 <hr />
 <h2 id="4-do-not-create-generated-but-non-functional-c2-defense">4. Do not create "generated but non-functional" (C2 defense)<a class="headerlink" href="#4-do-not-create-generated-but-non-functional-c2-defense" title="Permanent link">&para;</a></h2>
 <h3 id="41-wire-stage--severity-together-with-the-physiology-consumer">4.1 Wire stage / severity together with the physiology consumer<a class="headerlink" href="#41-wire-stage--severity-together-with-the-physiology-consumer" title="Permanent link">&para;</a></h3>
-<p>Graded-stage diseases (CKD / HF / COPD / asthma / IHD / I10, see
-<code>modules/patient/reference_data/stage_severity.yaml</code>) <strong>may not</strong> add a
-<code>STAGE_SEVERITY</code> entry alone. You must land all four together:
+<p>Graded-stage diseases (the codes keyed in
+<code>modules/patient/reference_data/stage_severity.yaml</code>: <code>N18</code> CKD, <code>I50</code>
+HF, <code>J44</code> COPD, <code>J45</code> asthma, <code>I25</code> IHD, <code>I10</code>, and the other staged
+chronic codes) <strong>may not</strong> add a <code>STAGE_SEVERITY</code> entry alone. You must land all four together:
 (1) the stage → severity_score mapping,
 (2) the <code>physiology/engine.py:initialize_state</code> consumer branch,
 (3) the ripple through vitals / labs / prescriptions,
@@ -4342,9 +4390,8 @@ intent behind the data asset disappear.</p>
 <h3 id="42-the-as-of-age-pattern-fp-age-reference-implementation">4.2 The as-of-age pattern (FP-AGE reference implementation)<a class="headerlink" href="#42-the-as-of-age-pattern-fp-age-reference-implementation" title="Permanent link">&para;</a></h3>
 <p>To render or compute time-dependent attributes (like age) correctly
 across a multi-year simulation, use the <strong>as-of-date function</strong>
-<code>_age_on(dob, on, fallback)</code> (<code>immunization/engine.py</code>; the planned
-promotion into <code>_shared</code> has not happened — other sites compute the
-as-of age locally). The call site passes the event date
+<code>_age_on(dob, on, fallback)</code> (<code>immunization/engine.py</code>; other sites
+compute the as-of age locally). The call site passes the event date
 (<code>event.timestamp</code>).</p>
 <ul>
 <li><strong>Group that does not touch the seed path</strong> (output / narrative /
@@ -4367,8 +4414,9 @@ against an authoritative source (NLM / WHO) and add it
 <h3 id="44-a-code-that-the-problem-list-contradicts-is-resolved-at-emit-through-one-function">4.4 A code that the problem list contradicts is resolved at emit, through one function<a class="headerlink" href="#44-a-code-that-the-problem-list-contradicts-is-resolved-at-emit-through-one-function" title="Permanent link">&para;</a></h3>
 <p><code>E11.9</code> ("type 2 diabetes mellitus without complications") is contradicted by the patient's own <code>E11.2</code> / <code>E11.3</code> / <code>E11.4</code> ... entry (Issue #3873). The CIF keeps <code>E11.9</code> in <code>chronic_conditions</code> because it drives the diabetes follow-up spec (exact-code lookup), the base regimen and <code>has_condition(..., "diabetes")</code>; deleting it would change what the simulation does. Every <em>emit</em> site resolves through <code>clinosim/modules/population/condition_mutex.py</code> (<code>redundant_uncomplicated_diabetes_indices</code>, <code>without_redundant_uncomplicated_diabetes</code>, <code>principal_code_for_problem_list</code>): the FHIR Condition list (indices are kept, so other ids do not move), <code>Encounter.diagnosis</code>, the primary-condition match, the outpatient visit's principal diagnosis (<code>_visit_diagnosis_code</code>: the complication code) and the narrative problem lists (past medical history, the ordered problem list of the Assessment and Plan, the JP-CLINS history, the death-certificate comorbidities, the LLM chronic list). A new emit site that lists <code>chronic_conditions</code> calls the same function; no site re-implements the rule. A record written before the complication was first recorded has no complication in its own snapshot and still lists <code>E11.9</code>; the Condition builder marks that problem-list entry <code>inactive</code> with <code>abatementDateTime</code> = the first record that carries a complication code (<code>first_seen</code>), so no active <code>E11.9</code> stands beside the complication. Guard: <code>tests/unit/output/test_e119_diabetes_mutex_3873.py</code>.</p>
 <p>The mutex rules (F31 drops F32 / F33, F33 drops F32; the E11.9 emit rule) are a reference-data table, <code>clinosim/modules/population/reference_data/condition_mutex.yaml</code>, validated at import by a Pydantic model; the functions above read it and a new code pair is a table row, not a branch. Guard: <code>tests/unit/modules/population/test_condition_mutex_table_4194.py</code>.</p>
-<hr />
+<h3 id="45-maintenance-dialysis-is-a-typed-marker">4.5 Maintenance dialysis is a typed marker<a class="headerlink" href="#45-maintenance-dialysis-is-a-typed-marker" title="Permanent link">&para;</a></h3>
 <p>A CKD stage G5 person on maintenance dialysis carries a typed marker, <code>PersonRecord.maintenance_dialysis</code> / <code>PatientProfile.maintenance_dialysis</code> (Issue #4644; the CIF writes it only when true, so the record of any other patient is unchanged). <code>modules/patient/dialysis_marker.py::mark_maintenance_dialysis</code> sets it when the person has an <code>N18</code> problem at stage <code>CKD G5</code> and the person's own draw (<code>sha_bernoulli</code> of <code>patient.maintenance_dialysis.v1|&lt;person id&gt;</code>, no random stream) falls below the country's share (<code>locale/&lt;country&gt;/maintenance_dialysis_share.yaml</code>: US 0.62 from USRDS 2018 ADR dialysis prevalence over dialysis plus NHANES G5; JP 0.81 from the JSDT working-group estimate of 290,661 dialysis patients and 67,000 non-dialysis G5 in 2009); the mark is sticky. The profile then lists <code>Z99.2</code> beside the CKD problem and a record that lists it emits the <code>N18</code> problem as <code>N18.6</code> (JP folds it to <code>N18.5</code> through <code>locale/jp/code_mapping_diagnosis.yaml</code>; Issue #4648 makes it a Condition of its own from the dialysis onset). The marker is the only thing the outpatient dialysis visits (<code>dialysis_session</code> protocol) and the hemodialysis dose rows read to tell a dialysis patient: they do not re-derive it from the stage. Guard: <code>tests/unit/modules/patient/test_maintenance_dialysis_marker_4644.py</code>.</p>
+<h3 id="46-a-record-is-coded-by-the-stage-the-patient-had-then">4.6 A record is coded by the stage the patient had then<a class="headerlink" href="#46-a-record-is-coded-by-the-stage-the-patient-had-then" title="Permanent link">&para;</a></h3>
 <p>A record states what was true at that record's time, so the CKD problem is coded by the stage the patient had then (Issues #4648, #4649). The staged <code>N18</code> problem takes its stage from the longitudinal history for the record's year, and for a year before the first snapshot of the run (the snapshot is seeded at the population's base year, which can follow the first simulated year) a person who already carries the problem takes the stage of the first snapshot instead of an empty one (<code>patient/activator.py::_stage_at_year</code>; the same rule for every staged code, Issue #4668). The end-stage diagnosis is a Condition of its own, not a re-coding of the CKD Condition: a Condition has one code, and the problem keeps one id across the patient's records (read by the encounter references), so a re-coding would state end stage disease in the records before it began (FHIR R4 Condition defines <code>code</code> as the identification of the condition, problem or diagnosis and <code>onset[x]</code> / <code>abatement[x]</code> as when it began and resolved, so a diagnosis with its own code and onset is its own Condition). The dialysis dependence entry <code>Z99.2</code> is dated from when the dependence began (<code>patient/dialysis_marker.py::dialysis_onset</code>: the first day of the year of the first G5 snapshot when an earlier snapshot held a lower stage, else the CKD onset). A record that lists <code>Z99.2</code> states the <code>N18</code> problem as <code>N18.6</code> (JP <code>N18.5</code>), keyed and referenced by that code with the <code>Z99.2</code> onset as its onset (<code>output/fhir_r4/conditions/conditions.py::_end_stage_problem_list</code>, <code>conditions/primary_ref.py::end_stage_aware_codes</code>, the one place a list is turned into ids, so the Condition, the encounter diagnosis and the procedure references stay consistent); a record before it keeps the staged <code>N18</code> Condition, which is inactive with its abatement at the first record that carries the end-stage one. Guards: <code>tests/unit/modules/patient/test_end_stage_condition_history_4648.py</code>, <code>tests/unit/modules/patient/test_ckd_stage_before_first_snapshot_4649.py</code>.</p>
 <h2 id="5-clinical-authoring-rules-c3-defense">5. Clinical authoring rules (C3 defense)<a class="headerlink" href="#5-clinical-authoring-rules-c3-defense" title="Permanent link">&para;</a></h2>
 <h3 id="51-think-of-course_archetypes-and-complications-together">5.1 Think of <code>course_archetypes</code> and <code>complications</code> together<a class="headerlink" href="#51-think-of-course_archetypes-and-complications-together" title="Permanent link">&para;</a></h3>
@@ -4390,14 +4438,14 @@ alone cannot catch C3 (<code>implementation-rules.md</code> §8 "grep real
 output").</p>
 <hr />
 <h2 id="6-implementation-session-checklist-completeness-fix-specific">6. Implementation-session checklist (completeness-fix specific)<a class="headerlink" href="#6-implementation-session-checklist-completeness-fix-specific" title="Permanent link">&para;</a></h2>
-<p>In addition to the chain workflow in <code>implementation-rules.md</code> §0:</p>
+<p>In addition to the workflow in <code>implementation-rules.md</code> §0:</p>
 <ol>
 <li><strong>Before starting</strong>: confirm the FP's Status and dependencies in
    the registry. If a dependency FP is not DONE, respect the order
    (especially FP-YAML-1 → 2 → 3, and FP-SEV-MODEL →
    archetype_modifiers / I10).</li>
 <li><strong>C1 check</strong>: every key in the YAMLs you touched is consumed
-   (both routes A and B). Every existing YAML still loads under a
+   (top-level and nested keys). Every existing YAML still loads under a
    model you added or enabled <code>extra="forbid"</code> on.</li>
 <li><strong>C2 check</strong>: the FHIR element you added is non-degenerate in
    the cohort (distributed across patients, not a default fallback).</li>
@@ -4425,8 +4473,8 @@ output").</p>
 <tr>
 <td>Disease YAML → simulation</td>
 <td><code>reference_data/*.yaml</code></td>
-<td><code>DiseaseProtocol</code> (attribute) / raw dict (order)</td>
-<td><code>load_disease_protocol</code> (A) / owner accessor (B, cleaned up in FP-YAML-3)</td>
+<td><code>DiseaseProtocol</code></td>
+<td><code>load_disease_protocol</code> (top-level keys: <code>extra="forbid"</code>; nested keys: <code>protocol_blocks.py</code> models and the key-coverage test)</td>
 </tr>
 <tr>
 <td>Severity decision</td>
@@ -4444,7 +4492,7 @@ output").</p>
 <td>code → display</td>
 <td><code>(system, code, lang)</code></td>
 <td>display string</td>
-<td><code>display(system, code, lang)</code> + an explicit fallback / <code>system_key_for</code> (code-mapping spec §9)</td>
+<td><code>display(system, code, lang)</code> + an explicit fallback / <code>system_key_for</code> (code-mapping spec §4)</td>
 </tr>
 <tr>
 <td>CIF → FHIR</td>

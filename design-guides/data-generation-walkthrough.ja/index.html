@@ -3955,7 +3955,7 @@
    (JP 150、US 380)で、集団の増減に追従する。</li>
 <li><strong>Dispatch</strong>: その月の日付のキュー済みイベントを日付順に simulate する(同日は入院が先)。
    dispatch は新たなイベントを積む: index 入院と再入院は退院後フォローアップを、index 入院は
-   発火した再入院を積み、<strong>分娩は新生児を登録</strong>する。新生児は出生入院の退院翌日に集団へ加わり
+   発火した再入院 (と、条件を満たす自宅退院後の外来リハビリセッション) を、予定入院はその前の術前外来を積み、<strong>分娩は新生児を登録</strong>する。新生児は出生入院の退院翌日に集団へ加わり
    (<code>PersonRecord.enrolled_from</code>)、その年の残りのカレンダーを得る。</li>
 </ol>
 <p><strong>ライフサイクル.</strong> 死亡はすべて — 院内(入院の dispatch 時に記録)も地域も —
@@ -3999,7 +3999,7 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 <tbody>
 <tr>
 <td><code>chronic_visit</code></td>
-<td><code>locale/shared/chronic_followup.yaml</code> にある慢性疾患保有者 (29 の慢性コード、他に Z34 / Z39 の妊娠エントリ) + インフル予防接種 (65 歳以上または慢性疾患 2 つ以上、10-12 月。接種率は予防接種スケジュールの年齢・性別ごとのシーズン接種率、無ければ locale の <code>preventive_care.flu_vaccination_probability</code>) + 糖尿病網膜症スクリーニング (60 %/年)</td>
+<td><code>locale/shared/chronic_followup.yaml</code> にある慢性疾患保有者 (29 の慢性コード、他に Z34 / Z39 の妊娠エントリ) + インフル予防接種 (65 歳以上または慢性疾患 2 つ以上、10-12 月。接種率は予防接種スケジュールの年齢・性別ごとのシーズン接種率、無ければ locale の <code>preventive_care.flu_vaccination_probability</code>) + 糖尿病網膜症スクリーニング (<code>E11.9</code> を持つ人、60 %/年)</td>
 <td>慢性エントリ毎の <code>follow_up_interval_months</code>、年 6 回まで cap</td>
 <td><code>_simulate_outpatient_visit(visit_type="chronic_followup")</code></td>
 </tr>
@@ -4031,7 +4031,7 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 <td><code>delivery</code></td>
 <td>active pregnancy period の <code>planned_delivery_date</code> (EDD ± 7 d jitter) が sim 年に含まれる女性 — period は <code>perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}</code> に対する年次 conception Bernoulli で open</td>
 <td>delivered pregnancy period 毎に 1 件、人ごとのカレンダー stream から引く</td>
-<td><code>simulator/perinatal.py::simulate_delivery_encounter</code> — <code>O80</code> admission dx / <code>Z37.0</code> discharge dx + 分娩 Procedure + 新生児 Patient chain の IMP Encounter を emit</td>
+<td><code>simulator/perinatal.py::simulate_delivery_encounter</code> — <code>O80</code> (帝王切開は <code>O82</code>) admission dx / <code>Z37.0</code> discharge dx + 分娩 Procedure + 新生児 Patient chain の IMP Encounter を emit</td>
 </tr>
 <tr>
 <td><code>chronic_visit</code> (<code>condition_type="postpartum"</code>、<code>disease_id="Z39"</code>)</td>
@@ -4061,9 +4061,10 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 </table>
 <p><strong>妊娠は慢性状態ではない。</strong> Z34 は <code>chronic_conditions</code> に append されない (sampling loop は rng cursor 保全のため Bernoulli draw を no-op consume)。代わりに pregnancy-lifecycle generator が受精時に <code>TemporalStatePeriod(state_type="pregnancy")</code> を <code>PersonRecord.state_periods</code> に open し、分娩 (または中絶) で close する。cross-year 妊娠は <code>state_periods</code> 経由で carry — 年 N+1 の generator call は <code>get_active_state</code> で conception Bernoulli を short-circuit。詳細: <a href="../../architecture/architecture-notes.ja/"><code>architecture-notes.ja.md</code> §9</a> (AD-71)。</p>
 <p><strong>カレンダー event の乱数.</strong> 妊娠 lifecycle は人ごとのカレンダー stream(<code>generate_healthcare_calendar</code> が人ごとに spawn する <code>prng</code>)から引く。化学療法の regimen とサイクル offset は (患者, がん code) ごとの値(<code>chemotherapy_regimen_seed</code>)で、patient を作るときに activator が同じ regimen を再導出するためである。</p>
-<p>なお <code>generate_healthcare_calendar</code> で全員に発火するのは小児と妊娠 lifecycle のイベントだけで、
-慢性受診・インフル予防接種・各種スクリーニング・化学療法サイクルは <code>chronic_followup.yaml</code> に
-載る慢性疾患を 1 つ以上持つ人にだけ生成される(持たない人はループで skip される)。</p>
+<p><code>generate_healthcare_calendar</code> では event の種類ごとに条件が異なる。<code>chronic_followup.yaml</code> に載る
+慢性疾患が要るのは慢性疾患フォローアップ受診だけで、小児・妊娠 lifecycle の event、年次スクリーニング、
+インフル予防接種、大腸内視鏡・乳房撮影は年齢・性別の条件を満たす全員について抽選され、網膜症
+スクリーニングと化学療法サイクルは該当する慢性疾患を持つ人について生成される。</p>
 <p>腫瘍 + 産科 event の full schema + slice スコープ:
 <a href="../../reference/oncology-obstetric-service-lines.ja/"><code>../reference/oncology-obstetric-service-lines.ja.md</code></a>。</p>
 <h3 id="1c-患者の-hydrate--modulespatient">1c. 患者の hydrate — <code>modules/patient</code><a class="headerlink" href="#1c-患者の-hydrate--modulespatient" title="Permanent link">&para;</a></h3>
@@ -4093,11 +4094,13 @@ Layer 1 → Layer 2 <code>PatientProfile</code> に厚くなる:身長/体重、
    が疾患 YAML の <code>complications</code>(発生率・リスク因子・state_impact・actions)を評価。
    <code>actions: ["icu_transfer"]</code> を含む合併症が発火すると ICU 転送。
    <code>start_antibiotic</code> (または <code>start_broad_spectrum_antibiotic</code>) を宣言する
-   合併症は、発症時に経験的治療プロトコルの第一選択抗菌薬を発注する
-   (<code>modules/clinical_course/reference_data/complication_actions.yaml</code>)。<code>intubation</code> /
-   <code>mechanical_ventilation</code> を宣言する合併症は発症時に状態駆動の経路で気道を確保し
-   (人工呼吸器・ICU・手技)。その他のアクション文字列は実行されない。</li>
-<li><strong>オーダ/検査/バイタル/投薬</strong>: physiology 状態から <code>derive_lab_values</code>(30+ analyte)で検査値、
+   合併症は、発症時に経験的治療プロトコルの第一選択抗菌薬を発注する。
+   <code>intubation</code> / <code>mechanical_ventilation</code> を宣言する合併症は発症時に状態駆動の経路で気道を確保し
+   (人工呼吸器・ICU・手技)、抗凝固・制酸の治療アクションと中止アクション (抗凝固薬の保留、相互作用する
+   NSAID の中止) も実行される。実行されるのは
+   <code>modules/clinical_course/reference_data/complication_actions.yaml</code> に載るアクションだけで、
+   それ以外のアクション文字列は臨床メモである。</li>
+<li><strong>オーダ/検査/バイタル/投薬</strong>: physiology 状態から <code>derive_lab_values</code> で検査値、
    vitals、<code>place_admission_orders</code> / <code>place_daily_lab_orders</code>(panel-aware)/ 画像
    (<code>place_imaging_orders</code>)/ MAR を生成。</li>
 <li><strong>退院/死亡</strong>: サンプルした LOS(疾患 YAML <code>target_los</code>)と <code>outcome_benchmarks</code>(死亡率)が
@@ -4151,7 +4154,7 @@ encounter binding、<code>narrative=None</code>)を作る。実際の自然文�
 <code>encounters/</code>、<code>documents/</code> …)が FHIR resource を組む。</p>
 <ul>
 <li><strong>Bulk Data Access</strong>(AD-31): resource type ごとに 1 NDJSON + <code>manifest.json</code>。Bundle でラップしない。</li>
-<li>builder は <strong>CIF を読むだけ</strong>。display は <code>display(system, code, lang)</code> + 明示的な fallback(code-mapping spec §9)、URI は
+<li>builder は <strong>CIF を読むだけ</strong>。display は <code>display(system, code, lang)</code> + 明示的な fallback(code-mapping spec §4)、URI は
   <code>get_system_uri</code>、国→コード体系は <code>system_key_for</code> で解決(ハードコード禁止)。</li>
 <li>FHIR resource を足す = <code>register_bundle_builder</code> で builder を登録(AD-56、dispatch は編集しない)。</li>
 <li>出力形式を足す = <code>register_output_adapter</code>(CSV が実例)。</li>
@@ -4187,7 +4190,7 @@ Practitioner / PractitionerRole / Endpoint …)。</p>
 </span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>     → CIFPatientRecord(orders, labs, vitals, mar, documents(stub), extensions{...})
 </span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a> └ cif/structural/patients/ENC-....json 書き出し
 </span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>--- narrate ---
-</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a> └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../hp.json (H&amp;P 本文)
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a> └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../&lt;document_id&gt;.json (H&amp;P 本文)
 </span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>--- export-fhir ---
 </span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a> └ conditions/conditions.py → Condition(acute_mi I21, stage "CKD G3a" …)
 </span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    labs/observations.py → Observation(troponin, Cr, …)
@@ -4214,7 +4217,7 @@ Practitioner / PractitionerRole / Endpoint …)。</p>
 </tr>
 <tr>
 <td>新しい検査値 analyte</td>
-<td><code>derive_lab_values</code>(observation)+ code_mapping + <code>codes/data/loinc.yaml</code></td>
+<td><code>derive_lab_values</code>(<code>physiology/engine.py</code>)+ code_mapping + <code>codes/data/loinc.yaml</code></td>
 </tr>
 <tr>
 <td>新しい FHIR resource</td>
@@ -4247,7 +4250,7 @@ completeness 不変則 test)。</p>
   「モジュール/疾患を足すだけ」で新データを生成できる(コンセプト要求 4・8)。</li>
 <li><strong>CIF 2 層 + 3 段 CLI</strong>: ナラティブ品質を後から独立に上げられる(template → LLM)ため(要求 5・6)。</li>
 <li><strong>決定性</strong>: 同 seed = byte 同一。refactor の byte-diff 検証と regression golden が成立する。</li>
-<li><strong>silent-no-op 防御</strong>: 「動いているように見えて実は発火していない」バグ(PR-90/J5/C-1)が
+<li><strong>silent-no-op 防御</strong>: 「動いているように見えて実は発火していない」バグが
   このプロジェクト最大の敵。canonical constants・fail-loud validation・発火 counter・completeness
   不変則 test の多層で防ぐ(<code>implementation-rules.md</code> §9)。
 </content></li>
