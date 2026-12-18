@@ -27,33 +27,9 @@ FHIR R4 emission 本体は [`fhir_r4/`](fhir_r4/README.ja.md) subpackage に。
   ([`clinosim.types`](../../types/));narrative content 生成
   ([`document.narrative`](../document/narrative/README.ja.md))。
 
-### 縦断サービスラインの emission surface (v0.5 → v0.6.0)
+### 産科・オンコロジーの記録
 
-2 種のサービスラインが追加 resource shape を発生させるが、既存 adapter
-経由で FHIR に到達する (新規 resource-type builder は不要)。FHIR R4
-subpackage は `_BUNDLE_BUILDERS` registry 経由で CIF から拾う:
-
-- **産科 — 母親側分娩 Encounter** (admit / discharge dx `O80`、secondary dx
-  `Z37.0`、分娩 Procedure US CPT `59400`、JP は保険外のため K コードなし) と **新生児
-  Encounter** (`admit_source = "born"` —
-  `AdmitSource.BORN` enum 値、詳細
-  [`clinosim/codes/hl7_encounter.py`](../../codes/hl7_encounter.py)、
-  `admit_source_encounter_id` が母親の分娩 encounter を指し新生児側の
-  FHIR `Encounter.partOf` に emit)。新生児側 discharge dx `Z38.0`、
-  産褥 (postpartum) 外来 encounter は `chronic_followup.yaml` 経由で
-  `Z39`。新生児周産期 conditions P59.9 / P07.3 / P22.0 / L22 / L20.9
-  は通常 Condition resource として FHIR 到達。中絶 outcome (O03.9 /
-  O04.5) は外来日帰り手術 Encounter として emit。
-- **オンコロジー — 化学療法 visit Encounter** に per-cycle
-  `MedicationRequest` + `MedicationAdministration` (同一 `order_id`、
-  詳細 [`order`](../order/README.ja.md))、放射線治療 `Procedure`、
-  腫瘍マーカー `Observation` labs (CEA / CA19-9 / AFP / PIVKA-II /
-  CA15-3 / PSA)。
-
-いずれも built-in FHIR R4 adapter 経由で emit され、`country=JP`
-コホートについては
-[`fhir_r4/labs/README.ja.md`](fhir_r4/labs/README.ja.md) 記載の
-JP-CLINS eCS profile URL attachment の対象となる。
+産科 (分娩、新生児、中絶) とオンコロジー (化学療法 visit、放射線治療、腫瘍マーカー) の記録に専用の builder は不要です。FHIR R4 subpackage が同じ `_BUNDLE_BUILDERS` registry 経由で CIF から拾い、`country=JP` コホートでは他の記録と同様に JP-CLINS eCS profile URL が付きます ([`fhir_r4/labs/README.ja.md`](fhir_r4/labs/README.ja.md) 参照)。生成される内容は [`docs/reference/oncology-obstetric-service-lines.ja.md`](../../../docs/reference/oncology-obstetric-service-lines.ja.md)、resource の形は [`docs/reference/output-formats.ja.md`](../../../docs/reference/output-formats.ja.md) (「縦断サービスラインの emit」) を参照してください。新生児 Encounter は `admit_source = "born"` と `admit_source_encounter_id` (FHIR `Encounter.partOf`) で母親の分娩 Encounter に結び付きます。
 
 ## Public API
 
@@ -110,32 +86,21 @@ adapter は本 facade を編集せず新 `format_id` を import 時に登録で�
 - `clinosim.types.output` — `CIFDataset` (`write_cif` が書き出す)。
 - `clinosim.modules.population.pediatric_anthropometry` +
   `clinosim.log` — `cif_writer.py` が使用 (baby-snapshot
-  身体計測、進捗ログ)。
+  身体計測、進捗ログ)。`clinosim.modules.patient.medication_timeline`
+  (`medications_of_record`: 記録の encounter 開始時の常用薬) も
+  `cif_writer.py` が使用。
 - `clinosim.codes`、`clinosim.modules.clinical_course.complications` —
   `csv_adapter.py` と `hospital_course_extractor.py` が使用。
 - `adapter.py` / `adapters_builtin.py` / `cif_reader.py` は
   標準ライブラリのみ (`CIFReader` は生 JSON dict を扱う)。
-- `clinosim.modules.allergy` — `country_allergen_code`、`load_allergen_config`, `load_allergens`（関数内の遅延 import）。
-- `clinosim.modules.clinical_course` — 追加で `complication_names`、`normalize_complication`（関数内の遅延 import）。
-- `clinosim.modules.code_status` — `load_reference`。
-- `clinosim.modules.diagnosis` — `is_never_principal_dx`, `is_visit_reason_zcode`、`encounter_primary_dx_code`（関数内の遅延 import）。
-- `clinosim.modules.disease` — `working_diagnosis_code`。
-- `clinosim.modules.document` — `ALLERGY_ID_PREFIX`, `CLINICAL_IMPRESSION_ID_PREFIX`, `COMPOSITION_ID_PREFIX`, `DOC_REFERENCE_ID_PREFIX`, `document_loinc`, `format_referral_destination_text`, `pick_external_hospital`, `resolve_section_loinc`, `resolve_section_title`、`load_document_type_specs`, `load_section_catalog`, `specs_for_country`（関数内の遅延 import）。
-- `clinosim.modules.encounter` — `discharge_outcome`, `load_encounter_condition`, `visit_body_site`（関数内の遅延 import）。
-- `clinosim.modules.identity` — `age_gate_config`, `age_on`。
-- `clinosim.modules.imaging` — `ENDPOINT_ID_PREFIX`, `IMAGING_STUDY_ID_PREFIX`, `ImagingImpressionKeywords`, `RADIOLOGY_REPORT_ID_PREFIX`, `imaging_exam_display`, `load_body_sites`, `load_modalities`, `series_view_display`、`bedside_examination_names`, `imaging_laterality`, `imaging_procedure_loinc`, `imaging_template_read_is_abnormal`, `infer_imaging_metadata`, `resolve_imaging_procedure_code_key`（関数内の遅延 import）。
-- `clinosim.modules.immunization` — `IMMUNIZATION_VISIT_DX`, `vaccination_visit_reason_codes`, `vaccine_administration`, `vaccine_program`、`ed_vaccine_cvx`, `load_schedule`（関数内の遅延 import）。
-- `clinosim.modules.newborn` — `METABOLIC_SCREEN_OBS_ID_PREFIX`（関数内の遅延 import）。
-- `clinosim.modules.observation` — `PediatricVitalRange`, `age_in_completed_months`, `age_independent_vital_range_text`, `canonical_lab_name`, `culture_order_match_window_hours`, `culture_order_names`, `gcs_components`, `get_lab_unit`, `medications_in_effect`, `pediatric_vital_range`, `pediatric_vital_range_text`, `reported_lab_value`, `specimen_transport_minutes`、`antibiotic_loinc_lookup`, `barthel_items`, `culture_test_loincs`, `organism_snomed_codes`, `pediatric_lab_range`, `pediatric_lab_range_text`, `therapeutic_range`（関数内の遅延 import）。
-- `clinosim.modules.order` — `is_continuous_infusion`, `is_stop_marker`, `is_stop_order_id`, `load_panel_definitions`、`absolute_dose`, `is_per_body_unit`, `parse_dose_string`, `prescription_closures`（関数内の遅延 import）。
-- `clinosim.modules.pediatric` — `is_acute_illness_condition`。
-- `clinosim.modules.population` — 追加で `E11_UNCOMPLICATED_CODE`, `age_at_measurement`, `encounter_anthropometrics`, `is_complicated_diabetes_code`, `parse_encounter_datetime`, `pediatric_snapshot_profile`, `principal_code_for_problem_list`, `redundant_uncomplicated_diabetes_indices`、`DEVELOPMENTAL_STAGES`, `child_encounter_body`（関数内の遅延 import）。
-- `clinosim.modules.sdoh` — `load_social_history`。
-- `clinosim.modules.staff` — `roster_departments`。
-- `clinosim.modules.triage` — `admitted_ed_stay`。
-- `clinosim.modules.imaging` — 追加で `imaging_impression_keywords`。
-- `clinosim.modules.order.dose_text` — `parse_strength`、`parse_route`、`StrengthVariant`、`RouteVariant` (`fhir_r4/lib/dosage.py`、MAR 用量テキストの量と投与経路、Issue #4509)。
-- `clinosim.modules.patient` — `medications_of_record`(`medication_timeline`:記録の encounter 開始時の常用薬、Issue #4577)。
+- `fhir_r4/` subpackage は、シリアライズする事実を所有するドメイン module
+  から読み込みます: `allergy`、`clinical_course`、`code_status`、
+  `diagnosis`、`disease`、`document`、`encounter`、`identity`、`imaging`、
+  `immunization`、`newborn`、`observation`、`order`、`patient`、
+  `pediatric`、`population`、`sdoh`、`staff`、`triage` (import の多くは関数内の
+  遅延 import)、および `clinosim.codes` と `clinosim.locale`。
+  シンボル名の一覧は保守していません。正確なシンボルは
+  `grep -rn "clinosim.modules" clinosim/modules/output/` で確認してください。
 
 ## 定数と設定
 
@@ -174,7 +139,7 @@ clinosim/modules/output/
   csv_adapter.py                     per-domain CSV emission (`convert_cif_to_csv`)
   hospital_course_extractor.py       HospitalCourseFact + extract_hospital_course + summarize_* (narrative helper)
   fhir_r4/                           FHIR R4 emission subpackage (fhir_r4/README.md 参照)
-  SPEC.md                            拡張設計参考 (runtime data ではない)
+  SPEC.md                            3 段階出力の仕様 (実装どおり)
 ```
 
 本レベルには **`audit.py` / `enricher.py` / `reference_data/` 無し** —
