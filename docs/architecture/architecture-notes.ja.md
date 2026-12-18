@@ -60,7 +60,7 @@ codes:
 
 2. **権威ある情報源**: コード値と英語テキストは CMS (ICD-10-CM)、
    NLM (RxNorm)、Regenstrief (LOINC)、AMA (CPT)、WHO (ICD-10)、
-   JCCLS (JLAC10)、MHLW (YJ コード、K コード) の公式定義に従う。
+   JSLM (JLAC10)、MHLW (YJ コード、K コード) の公式定義に従う。
 
 3. **Locale-independent**: `codes/` は `locale/` と同レベルであり、
    その **中には** 置かない。コードシステムは国際標準。

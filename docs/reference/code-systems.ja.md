@@ -9,7 +9,7 @@
 | `icd-10` | WHO ICD-10 | JP 診断 | [WHO](https://icd.who.int/browse10/) |
 | `loinc` | LOINC | 検査、vital、臨床文書型 | [Regenstrief](https://loinc.org/) |
 | `snomed-ct` | SNOMED CT (subset) | Procedure category、performer role、body site、outcome、complication | [SNOMED International](https://www.snomed.org/) |
-| `jlac10` | JLAC10 | JP 検査コード | [JCCLS](https://www.jccls.org/) |
+| `jlac10` | JLAC10 | JP 検査コード | [JSLM (日本臨床検査医学会)](https://www.jslm.org/committees/code/) |
 | `rxnorm` | RxNorm | US 薬剤 | [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/) |
 | `yj` | YJ codes | JP 薬剤 | MHLW 薬価基準 |
 | `hot7` | MEDIS HOT7 | JP 薬剤 (HOT 形式コード。JP の薬剤 emit はコード形式ごとに HOT7 / HOT9 / HOT13 / YJ の URI を選択) | [MEDIS](https://www.medis.or.jp/) |

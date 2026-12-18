@@ -58,7 +58,7 @@ codes:
 
 2. **Authoritative sources**: Code values and English text follow official definitions
    from CMS (ICD-10-CM), NLM (RxNorm), Regenstrief (LOINC), AMA (CPT), WHO (ICD-10),
-   JCCLS (JLAC10), MHLW (YJ codes, K codes).
+   JSLM (JLAC10), MHLW (YJ codes, K codes).
 
 3. **Locale-independent**: `codes/` is at the same level as `locale/`, NOT inside it.
    Code systems are international standards.

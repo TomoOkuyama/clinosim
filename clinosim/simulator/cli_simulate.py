@@ -156,7 +156,7 @@ def register(sub: argparse._SubParsersAction) -> None:
         const="",
         default=None,
         metavar="RULE_PREFIXES",
-        help="Write the per-patient decision log (Issue #4594) to <output-dir>/decisions.log: one JSON "
+        help="Write the per-patient decision log to <output-dir>/decisions.log: one JSON "
         "object per rule decision with patient, encounter, hospital day, whether the rule fired and why. "
         "Off by default (large: about 10^6 lines at p=10000); changes no generated record. Optionally a "
         "comma-separated list of rule prefixes (for example discharge.criterion,drug_safety.gate) keeps "

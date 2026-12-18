@@ -1,4 +1,4 @@
-"""Every runtime module directory must ship a README.md (session 82 hygiene).
+"""Every runtime module directory must ship a README.md.
 
 The `clinosim/modules/` tree is the OSS-visible surface: each module is a
 self-contained unit with an owner and a documented API. A missing README

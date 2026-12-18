@@ -84,7 +84,7 @@ old name; those are being cleaned up module-by-module (see linked issues).
   to US — never to JP. Anti-pattern: `x.get(country_key) or x.get("japan", {})`
   or `x if is_us(country) else "JP"` (both invert the convention).
 - **JP is opt-in** via explicit `--country JP` (CLI) or `country="JP"` (API).
-  JP-specific modules — JP Core / JP-CLINS profile application, JCCLS
+  JP-specific modules — JP Core / JP-CLINS profile application, JP
   reference ranges, JST (`+09:00`) timestamp appenders, MHLW ICD system
   routing, MEDIS code emission, 保険者番号 (insurer number) lookup, JP-specific display strings —
   MUST be gated behind `is_jp(country)` from `clinosim.countries` and

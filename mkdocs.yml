@@ -101,7 +101,6 @@ exclude_docs: |
   design-notes/
   superpowers/
   history/
-  verify-narrate-throughput-*.md
   design-guides/pending-rows/
   /README.md
   /README.ja.md

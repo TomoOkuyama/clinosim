@@ -4,7 +4,7 @@
 > `clinosim/modules/<name>/README.md` (+ a Japanese sibling
 > `README.ja.md`), then fill in every placeholder in `<angle brackets>`
 > and drop sections that genuinely do not apply (marked "(optional)"
-> below). The canonical 11-section structure below is what
+> below). The canonical structure below (the title plus 11 sections) is what
 > `MODULES.md` promises to readers; every existing module README
 > follows it. Working reference examples:
 > - `clinosim/modules/allergy/README.md` — enricher module with
