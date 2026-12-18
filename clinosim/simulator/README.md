@@ -80,7 +80,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 
 ## Determinism
 
-**AD-16 invariant — this is the load-bearing determinism guarantee
+**Determinism invariant — this is the load-bearing guarantee
 for the entire project.** Every random draw inside `clinosim.simulator`
 must derive from the master seed through a keyed sub-seed
 (`derive_phase_rng` / `derive_sub_seed` in `clinosim/seeding.py`) or
@@ -108,7 +108,7 @@ Concrete consequences:
 
 ## Dependencies
 
-- `numpy` — only via passed-in `numpy.random.Generator` (see AD-16).
+- `numpy` — only via passed-in `numpy.random.Generator` (see the determinism section above).
 - `pyyaml` — reference-data loading.
 - `clinosim.types` — `SimulatorConfig`, `PatientProfile`, `Encounter`,
   and every other CIF shape.
@@ -204,6 +204,7 @@ clinosim/simulator/
                          stroke (protocol `antithrombotic_plan`, Issue #3277)
   enrichers.py           enricher registry (post-population / post-encounter / post-records)
   outpatient_dept.py     outpatient follow-up department resolver
+  prescription_supply.py the supply a patient holds of each home medication, so a renewing visit skips a drug whose supply still runs (Issue #4785)
   perinatal.py           delivery encounter + newborn emission (the mother's discharge Rx = analgesics + her maintenance home medications; the cesarean and vaginal delivery order sets are `perinatal.yaml` `cesarean.intraoperative_orders` / `vaginal.intrapartum_orders`, Issue #4199)
   _perinatal_complications.py  what a delivery complication leaves in the record: the
                          blood-pressure override, lab results and drug orders from
@@ -224,8 +225,7 @@ clinosim/simulator/
                          simulators (loads reference_data/diagnosis_rules.yaml)
   chronic_reconcile.py   makes a patient's chronic-condition onsets agree with their encounters (Issue #3263)
   implied_chronic.py     chronic conditions a stay implies; one rule for the encounter profile and the person record (Issue #3263;
-  reference_data/stroke_onset_to_arrival.yaml onset-to-arrival interval of an acute stroke by country (stroke_onset.py)
-  reference_data/implied_chronic_prevalence.yaml)
+                         reference_data/implied_chronic_prevalence.yaml)
   injury_coding.py       coding of an injury admission from the disease YAML: diagnosis, operation, external cause (Issue #3258)
   sepsis_severity.py     severity code of a sepsis discharge diagnosis
                          (septic shock / severe sepsis / sepsis) from the
@@ -335,6 +335,7 @@ Reference data (`reference_data/`, 12 YAMLs):
   reference_data/oral_intake.yaml             nil by mouth while the AVPU level is P / U or the patient is ventilated, and the oral doses held then (oral_intake.py)
   reference_data/mixed_condition.yaml         late recognition, recovery and order merge of a mixed admission's co-disease (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
+  reference_data/stroke_onset_to_arrival.yaml onset-to-arrival interval of an acute stroke by country (stroke_onset.py)
   reference_data/post_discharge_rehab.yaml   which diseases' home discharges attend a rehabilitation course, with participation, start delay and session bands (rehab_courses.py)
 ```
 
@@ -371,7 +372,7 @@ The outpatient renewal restarts a held home medication by rule (Issue #4288): at
 What the stay's complications decide for the discharge prescription reaches it as one value (Issue #4201): `_finalize_discharge` calls `clinical_course.complication_handlers.complication_discharge_effects` for a stay that does not end in death and passes the `ComplicationDischargeEffects` (the entries to add, the classes ruled out and spared, the home anticoagulants a bleed held) to `build_discharge_rx(complication_effects=)`, which keeps it on the `_DischargeDraft`; the class check of `_append_item` and `_add_complication_continuation(state)` read its fields. A new discharge consequence of a complication action is a `discharge_effects` of its handler in `clinical_course`, with no edit of `inpatient.py` or `discharge_rx.py`.
 The discharge prescription reads the creatinine clearance of the stay (Issue #4176): `_record_discharge` passes the daily loop's results to `_finalize_discharge(lab_results=)`, which hands them with the country to `build_discharge_rx(renal=RenalDoseContext(...))`. After every source step, `_dose_for_renal` doses each item of a drug with an oral discharge band (`renal.renal_antibiotic_dose.oral_band_decision`, bands in `renal/reference_data/renal_antibiotic_dosing.yaml` `discharge_oral`) for the clearance at the discharge time (`creatinine_clearance`, the inpatient antibiotic dose's function): the clearance is recorded on the item (`renal_crcl_ml_min`), a lowered dose replaces the item's dose and its authored dose texts (`renal_dose_adjusted`), and a drug the label rules out at that clearance is left off and logged as a discharge hold (`renal.discharge_dose.adjusted`, `renal.discharge_dose.withheld`).
 A drug `_dose_for_renal` leaves off for the clearance is logged whether or not the patient took it (Issue #4266): its hold passes no `taken` and the rule id `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`), and the discharge summary's hospital course states it with the reason and what the follow-up decides. Every other discharge hold still names only a drug the patient took (Issue #2992).
-The clinical course of a stay still open at the snapshot ends at it (Issue #4298, AD-32): after the post-encounter stage, `_run_post_encounter_stage` calls `encounter_setup.cut_open_stay_course_at_snapshot` for an encounter in progress, which drops the complications, working diagnoses and physiological states dated after the snapshot day and the recorded resolution of a complication that resolves after it (spec: `docs/design-guides/encounter-lifecycle-and-export-spec.md` section 3).
+The clinical course of a stay still open at the snapshot ends at it (Issue #4298): after the post-encounter stage, `_run_post_encounter_stage` calls `encounter_setup.cut_open_stay_course_at_snapshot` for an encounter in progress, which drops the complications, working diagnoses and physiological states dated after the snapshot day and the recorded resolution of a complication that resolves after it (spec: `docs/design-guides/encounter-lifecycle-and-export-spec.md` section 3).
 `_dose_for_renal` reads the final item list, so a continued home medication passes the same renal rule as a protocol or plan drug (Issue #4285): in Japan a home apixaban or warfarin, and the stroke plan's warfarin, below the inserts' clearance limit are withheld and logged (`renal.discharge_dose.withheld_home_medication` for a home one); no other anticoagulant is substituted.
 
 The same cut ends the ICU course of an open stay (Issue #4343): an ICU discharge day after the snapshot day is dropped (the patient is still in the ICU, and FHIR `Encounter.classHistory` ends with an open ICU period), and an ICU transfer day after it is dropped with the transfer (spec: `docs/design-guides/encounter-lifecycle-and-export-spec.md` section 3).
