@@ -218,17 +218,27 @@ def vaccine_program(country: str, cvx: str, age_years: int | None) -> str:
     return "routine"
 
 
+@lru_cache(maxsize=4)
+def _vaccine_yj_table(country: str) -> dict[str, str] | None:
+    """The ``vaccine_yj`` table of ``country``'s schedule (CVX -> YJ code), or
+    ``None`` when the schedule has none. Cached: the schedule YAML is parsed
+    once per country, not once per vaccine dose (Issue #4978)."""
+    schedule = optional_country_yaml(country, "immunization_schedule.yaml")
+    if "vaccine_yj" not in schedule:
+        return None
+    return {str(k): str(v) for k, v in (schedule["vaccine_yj"] or {}).items()}
+
+
 def records_vaccines_with_yj(country: str) -> bool:
     """Whether ``country`` records its vaccines with YJ drug codes instead of CVX
     (Issue #4978): its schedule has a ``vaccine_yj`` table (JP; the US has none)."""
-    return "vaccine_yj" in optional_country_yaml(country, "immunization_schedule.yaml")
+    return _vaccine_yj_table(country) is not None
 
 
 def vaccine_yj(country: str, cvx: str) -> str:
     """The YJ drug code ``country`` records ``cvx`` with (Issue #4978), from the
     ``vaccine_yj`` table of its schedule; ``""`` for a vaccine without one."""
-    table = optional_country_yaml(country, "immunization_schedule.yaml").get("vaccine_yj") or {}
-    return str(table.get(str(cvx), "") or "")
+    return (_vaccine_yj_table(country) or {}).get(str(cvx), "")
 
 
 @lru_cache(maxsize=2)
