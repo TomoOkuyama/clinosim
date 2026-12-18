@@ -1147,7 +1147,7 @@ sources:
     license:
       name: not confirmed
       url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
-      read_on: 2026-11-28
+      read_on: 2026-12-18
       statements:
         - where: 「MEDIS 標準マスター総合サイト」
           text: 「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」
