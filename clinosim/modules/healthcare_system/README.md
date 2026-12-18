@@ -4,9 +4,7 @@
 
 Single loader for the country-specific configuration bundle
 (`HealthcareSystemConfig`) that other modules consult to switch
-country-dependent behaviour: lab-order frequency, discharge criterion,
-target length of stay, and the four code-system identifiers
-(diagnosis / drug / lab / procedure). The YAML files live under
+country-dependent behaviour: today the lab-order frequency multiplier. The YAML files live under
 [`clinosim/config/`](../../config/), not under the module — this
 module owns the load, cache, and country-dispatch contract.
 
@@ -75,11 +73,8 @@ and the returned Pydantic model is shared read-only.
 - Country → file: the country profile's `healthcare_system` (the
   stem of the file in `clinosim/config/`). To add a country, add the
   YAML and name it in the country's `country.yaml`.
-- Extended reference material for future fields — comorbidity
-  multipliers, insurance system tables, DPC / DRG parameters,
-  screening programmes — is documented in the module's
-  [`SPEC.md`](SPEC.md). The runtime `HealthcareSystemConfig` today
-  is intentionally the minimal v0.1 subset.
+- What the bundle holds, how the multiplier is applied and what is
+  not implemented are in the module's [`SPEC.md`](SPEC.md).
 
 ## Directory contents
 
@@ -87,7 +82,7 @@ and the returned Pydantic model is shared read-only.
 clinosim/modules/healthcare_system/
   __init__.py                     empty
   loader.py                       load_healthcare_config only
-  SPEC.md                         extended v1+ design reference (not runtime data)
+  SPEC.md                         specification (what the config holds, what is not implemented)
 ```
 
 The module has **no `engine.py`, no `enricher.py`, no `audit.py`,
@@ -122,4 +117,4 @@ exercised by any test that boots the simulator (e.g.
 
 `maintainers@` — see [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
 
-Japanese counterpart: [`README.ja.md`](README.ja.md).
+Specification: [`SPEC.md`](SPEC.md) ([`SPEC.ja.md`](SPEC.ja.md)). Japanese counterpart: [`README.ja.md`](README.ja.md).
