@@ -1,32 +1,25 @@
 # disease — Disease Definitions & Event Scheduling
 
-> **Status: design document.** Parts of this file are the original design
-> and describe more than the code implements. The implemented API, files
-> and consumers are in [`README.md`](README.md). The schema of a disease
-> YAML is the `DiseaseProtocol` Pydantic model in `protocol.py`
-> (`extra="forbid"`). Symbols named only here — `DiseaseEvent`,
-> `ChronicManagementProtocol`, `SeasonalConditionProfile`,
-> `ComplicationCascade`, `get_monthly_incidence` — do not exist.
+> The schema of a disease YAML is the `DiseaseProtocol` Pydantic model in
+> `protocol.py` (`extra="forbid"`). The implemented API, files and consumers
+> are in [`README.md`](README.md). Intended behaviour that no code models yet
+> is kept under the YAML's `planned:` block and is not specified here.
 
 ## Purpose
-Manage per-disease definitions as structured YAML data: incidence model, severity distribution, clinical course archetypes, lab/treatment protocols, complication rules, and discharge criteria. Provides protocol definitions consumed by encounter, diagnosis, treatment, order, observation, and clinical_course modules.
+Manage per-disease definitions as structured YAML data: severity distribution and modifiers, clinical course archetypes, admission and monitoring orders, drug blocks, complication rules, target length of stay, outcome benchmarks and narrative text. The protocols are consumed by the simulator (encounter, daily loop, discharge), `order`, `diagnosis`, `clinical_course`, `observation` and `document`.
 
 ## Inputs
-- `PatientProfile`: Patient attributes (age, comorbidities, risk factors, physiological profile)
-- `HealthcareSystemConfig`: Country-specific parameters (lab frequency multiplier, target LOS, etc.)
-- `LifeEvent`: The triggering event from the population module
+- the disease YAML files in `reference_data/<disease_id>.yaml`, validated at load by `DiseaseProtocol` (`protocol.py`) and the nested block models of `protocol_blocks.py`
+- a person record, for the severity modifiers (`severity.py`)
 
 ## Outputs
-- `DiseaseEvent`: Onset event with disease type, severity, archetype, presenting symptoms
-- `DiseaseProtocol`: Complete protocol definition for the encounter duration
-- `ChronicManagementProtocol`: Outpatient management protocol for chronic conditions (visit interval, routine labs, medication renewal rules)
-- `SeasonalConditionProfile`: Seasonal symptom patterns for allergic/chronic conditions
-- `ComplicationCascade`: Secondary event rules applicable during hospitalization
+- `DiseaseProtocol`: the validated protocol (`load_disease_protocol`)
+- a severity category and a continuous severity score (`severity.sample_severity`)
+- `known_disease_ids()` and `disease_yaml_path()` (`__init__.py`)
 
 ## Dependencies
-- `patient` (risk factors adjust severity, archetype selection)
-- `healthcare_system` (country-specific protocol parameters)
-- `population` (incidence rates used by life event engine)
+- `clinical_course` (the course archetype, archetype-modifier and complication vocabularies the loader checks)
+- `codes` and `locale` (country keys, reference ids)
 
 ---
 
@@ -328,8 +321,8 @@ contradicts an onset.
 
 Other optional `DiseaseProtocol` fields used by some YAMLs:
 `diagnostic` (`differential`, `likelihood_ratios`,
-`diagnosis_progression`, `confirmation_threshold`, `diagnostic_difficulty`),
-`sequela_code`, `minimum_severity`,
+`diagnosis_progression`, `diagnostic_difficulty`; `confirmation_threshold` is accepted but not read),
+`sequela_code`, `minimum_severity`, `external_cause` and `secondary_diagnosis` (weighted ICD-10 codes drawn per stay),
 `state_based_discharge`, `admission_route` (`emergency` | `elective`),
 `procedure`, `medication_holds`, `causes_myocardial_injury`, `causes_vte`,
 `acid_base_type`, `chronic_glycemic_control`, `ventricular_rate` (see below), `antithrombotic_plan` (see below), `acs_antithrombotic_plan`
@@ -366,100 +359,13 @@ drug; a clinosim modelling choice, the guideline gives no restart criterion) or
 
 ---
 
-### Severity Determination Algorithm
+### Severity
 
-Design pseudocode. Implemented by `severity.py::sample_severity` /
-`sample_severity_category` (adds a `minimum_severity` clamp and the
-fail-loud modifier vocabulary `KNOWN_MODIFIER_CONDITIONS`).
+`severity.sample_severity(protocol, person, rng)` draws a category from `severity.distribution`: each modifier of `severity.modifiers` whose `condition` holds for the person multiplies the weights of the categories it names (`mild_multiplier`, `moderate_multiplier`, `severe_multiplier`); the weight of a category is then divided by the expected multiplier of the history-kind modifiers (`clinical_course/reference_data/severity_modifier_expectation.yaml`) so the disease's severity mix stays the authored one; categories below `minimum_severity` get weight 0; the weights are normalised and a category is drawn, then a uniform score inside the category's range (`SEVERITY_SCORE_RANGES`). A modifier condition must be a name of the severity-modifier registry (`KNOWN_MODIFIER_CONDITIONS`); an unknown name fails the load, a reserved name is accepted and always false (see the clinical_course SPEC).
 
-```python
-def determine_severity(patient: PatientProfile, disease_protocol: dict) -> str:
-    base_dist = disease_protocol["severity"]["distribution"]  # {mild: 0.30, moderate: 0.55, severe: 0.15}
-    
-    # Apply patient-specific modifiers
-    adjusted = base_dist.copy()
-    for modifier in disease_protocol["severity"]["modifiers"]:
-        if evaluate_condition(modifier["condition"], patient):
-            for key in ["mild_multiplier", "moderate_multiplier", "severe_multiplier"]:
-                if key in modifier:
-                    level = key.split("_")[0]
-                    adjusted[level] *= modifier[key]
-    
-    # Normalize
-    total = sum(adjusted.values())
-    adjusted = {k: v / total for k, v in adjusted.items()}
-    
-    return weighted_choice(adjusted)
-```
+### Archetype selection and the state trajectory
 
-### Archetype Selection Algorithm
-
-Design pseudocode. Implemented by
-`clinosim/modules/clinical_course/engine.py::select_archetype`, which
-also adjusts `mild` severity and reads its multipliers from named
-constants rather than the literals shown here.
-
-```python
-def select_archetype(patient: PatientProfile, severity: str, disease_protocol: dict) -> str:
-    base_probs = {a["name"]: a["probability"] for a in disease_protocol["course_archetypes"]}
-    
-    # Apply patient-specific modifiers
-    for modifier in disease_protocol["archetype_modifiers"]:
-        if evaluate_condition(modifier["condition"], patient):
-            for archetype, delta in modifier["effect"].items():
-                base_probs[archetype] = max(0, base_probs[archetype] + delta)
-    
-    # Severity adjustment: severe patients more likely to deteriorate
-    if severity == "severe":
-        base_probs["gradual_deterioration"] *= 2.0
-        base_probs["sudden_deterioration"] *= 2.0
-        base_probs["smooth_recovery"] *= 0.6
-    
-    # Normalize and select
-    total = sum(base_probs.values())
-    base_probs = {k: v / total for k, v in base_probs.items()}
-    return weighted_choice(base_probs)
-```
-
-### State Trajectory Interpolation
-
-Design pseudocode. Implemented by
-`clinosim/modules/clinical_course/engine.py::_interpolate`.
-
-The archetype defines state changes at specific day markers. Between markers, values are interpolated:
-
-```python
-def interpolate_state_trajectory(archetype_trajectory: dict, current_day: float, 
-                                  patient_profile: PatientPhysiologicalProfile) -> dict:
-    """
-    Returns state variable deltas for the current day.
-    Archetype provides daily deltas at key days; interpolate for in-between days.
-    Patient profile modulates amplitude.
-    """
-    deltas = {}
-    for variable, day_map in archetype_trajectory.items():
-        # Find surrounding key days
-        days = sorted(day_map.keys())
-        before = max(d for d in days if d <= current_day)
-        after = min((d for d in days if d > current_day), default=before)
-        
-        if before == after:
-            delta = day_map[before]
-        else:
-            # Linear interpolation
-            frac = (current_day - before) / (after - before)
-            delta = day_map[before] * (1 - frac) + day_map[after] * frac
-        
-        # Patient modulation
-        if variable == "inflammation_level":
-            delta *= patient_profile.immune_reactivity  # high reactivity → bigger swings
-        if "function" in variable:
-            delta *= (1 / patient_profile.treatment_sensitivity)  # high sensitivity → faster recovery
-        
-        deltas[variable] = delta
-    
-    return deltas
-```
+These are in `clinical_course`, not here (`select_archetype`, `_apply_archetype_modifiers`, `get_daily_directive`, `_interpolate`; see the [clinical_course SPEC](../clinical_course/SPEC.md)). The disease YAML supplies the inputs: `course_archetypes` (probability and `trajectory`: state variable -> `{day: delta}`, linearly interpolated between the key days, deltas added to the current state) and `archetype_modifiers` (an active modifier adds its `effect` delta to the probability of each archetype it names; for a condition with a known prevalence share the delta is centred, so the disease's archetype mix stays the authored one; the probabilities are then normalised).
 
 ### Incidence Rate Interface with Population Module
 
@@ -493,7 +399,7 @@ The disease protocol's `order_protocols` define what the encounter module orders
 - the `triggers` of a course archetype are not evaluated; they are under `planned.course_archetypes` (Issue #4484)
 - a course archetype's day steps are evaluated for `add_labs` / `add_imaging` and `start` / `stop` / `stop_action` / `complication_treatment` only; the other day-step keys are under `planned.course_archetypes.<name>.<section>.day_N`, and an emptied day stays as `day_N: {}` (it still sets the length-of-stay floor, the treatment-response start and the day jitter; Issue #4485)
 
-### → treatment
+### → order
 - `drugs.first_line` / `drugs.alternative_*` → first-line and alternative drugs. Every first-line entry is ordered unless the block sets `select: one_of`: the entries are then alternatives in order of preference, and the admission drug-safety gate gives the first one that passes (`order.engine.first_line_alternative_groups`; Issue #3274). A parenteral first-line entry with `duration_days` may name its oral step-down (`step_down`: the `drug_id` of an oral `drugs.discharge_oral` entry of the same country with `duration_days`, load-time validation): the oral drug is ordered with the course and given in hospital from its first scheduled dose on the day after the course's last day, and the discharge prescription continues the days left (`order.step_down`; Issue #4113, the asthma exacerbation's IV methylprednisolone)
 - `drugs.escalation` → escalation / de-escalation drugs
 - `drugs.discharge_oral` → oral switch for discharge. An entry's dose is stated, never a placeholder: `home_dose: resume` continues the patient's home regimen of the drug (dose / route / frequency), and `start_dose` (`{dose, route, frequency}` or `{rule: basal_insulin}`) is started for a patient without one; an entry with an empty `dose` must carry `start_dose` or `dose_text` (load-time validation; Issues #3461, #3462)
@@ -506,41 +412,18 @@ The disease protocol's `order_protocols` define what the encounter module orders
 
 ### → population
 - Incidence: none in the disease YAML; the population module's life event engine reads it from the locale demographics (Issue #4483)
-- `readmission` model → after discharge, readmission event may be generated
+- `readmission_eligible` and `outcome_benchmarks.<country>.thirty_day_readmission` → the discharge gate (`simulator/discharge_gate.py::_evaluate_readmission`) draws a 30-day readmission at the benchmark rate, raised by the final inflammation, age, the number of chronic conditions and a missed diagnosis and capped at a multiple of the benchmark
 
 ---
 
-### → patient (pregnancy)
-- Pregnancy physiological adjustments (increased HR, lower BP in 2nd trimester, physiological anemia) are applied by the patient module at Layer 2 activation
-- Drug contraindications in pregnancy are enforced by the treatment module using pregnancy state
+### Pregnancy and newborn conditions
 
-### Pregnancy Complication Protocols
+There are no disease YAMLs for the conditions of pregnancy or the newborn. A delivery encounter is driven by `locale/shared/perinatal.yaml`: its `complications` block draws gestational diabetes in pregnancy (O24.9, 6%), pre-eclampsia (O14.9, 5%), premature rupture of membranes (O42.9, 5%), preterm labour (O60.1, 10%, below 37 weeks) and obstructed labour (O64.9, 4%, cesarean only) and gives the first three their vitals, labs and orders; `newborn_conditions` draws neonatal jaundice (P59.9, derived from the bilirubin reading), preterm newborn (P07.3, 7%, with respiratory distress syndrome P22.0 in 35% of them) and atopic dermatitis (L20.9, 15%); `abortion` gives the share of pregnancies that end in abortion by age. For a pregnant patient the prescription renewal at outpatient visits substitutes pregnancy-safe drugs (`locale/shared/pregnancy_substitutions.yaml`, `simulator/outpatient.py`).
 
-Pregnancy complications follow the same YAML protocol schema but are **triggered by pregnancy state** rather than by population-level incidence:
-
-| Complication | Incidence | Risk factors | Gestational age | Hospital encounter |
-|---|---|---|---|---|
-| Gestational diabetes (GDM) | 5–10% of pregnancies | Obesity, age > 35, family hx DM, prior GDM | Screened at 24–28 weeks | Outpatient management; diet → metformin → insulin if needed |
-| Preeclampsia | 3–5% | Primipara, age > 35, chronic HT, obesity, multiple pregnancy | > 20 weeks | Admission if severe; delivery if > 37 weeks |
-| Preterm labor | 5–10% | Prior preterm, cervical insufficiency, infection, multiple pregnancy | 22–37 weeks | Emergency admission; tocolytics, steroids (< 34 weeks) |
-| Placenta previa | 0.3–0.5% | Prior cesarean, prior previa, multiple pregnancy | Detected at 20-week US | Admission if bleeding; planned cesarean at 36–37 weeks |
-| Ectopic pregnancy | 1–2% of pregnancies | Prior ectopic, PID, IUD, tubal surgery | 4–10 weeks | Emergency; surgical or medical (methotrexate) |
-| Postpartum hemorrhage | 3–5% of deliveries | Uterine atony, retained placenta, coagulopathy | Delivery/postpartum | Emergency; uterotonics, transfusion, surgery |
-| Hyperemesis gravidarum | 0.3–2% | First pregnancy, multiple, molar pregnancy | 6–20 weeks | Admission for dehydration if severe |
-
-Each complication is checked monthly during the population module's pregnancy event processing. If triggered, it generates the appropriate encounter type.
-
-### Neonatal Condition Protocols
-
-| Condition | Incidence | Risk factors | Timing | Encounter |
-|---|---|---|---|---|
-| Neonatal jaundice | 60% of neonates (visible), 5–10% requiring treatment | Preterm, ABO incompatibility, breastfeeding | Day 2–5 | Phototherapy; readmission if post-discharge |
-| Respiratory distress syndrome | 1% of all; 30% of < 34 weeks | Preterm, no antenatal steroids | Birth–24h | NICU; surfactant therapy |
-| Neonatal sepsis | 1–5 per 1000 live births | Preterm, maternal GBS+, prolonged rupture of membranes | Day 0–28 | NICU; IV antibiotics |
-| Neonatal abstinence syndrome | Rare in JP; 7 per 1000 US | Maternal opioid use | Day 1–5 | NICU; symptom management |
+Not implemented: protocols for placenta previa, ectopic pregnancy, postpartum hemorrhage, hyperemesis gravidarum, neonatal sepsis and neonatal abstinence syndrome, pregnancy-specific physiological adjustments (heart rate, blood pressure, physiological anemia) and a monthly pregnancy-complication check in the population module.
 
 ## Design Notes
-- Adding a new disease = creating a new YAML protocol file. No code changes required if the schema is followed.
-- The pneumonia protocol above is the reference implementation; every other disease YAML follows the same schema with disease-specific content.
+- Adding a new disease = creating a new YAML protocol file. No code changes are needed if the schema is followed.
+- `bacterial_pneumonia.yaml` is the reference example; every other disease YAML follows the same schema with disease-specific content.
 - State trajectory deltas are additive to the current state, not absolute values. This allows the patient's baseline (from chronic conditions) to be preserved.
-- The trigger system allows clinical decision points to be data-driven: "Day 3 no improvement → change antibiotic" is defined in YAML, not hardcoded.
+- Clinical decision points that are not yet modelled (for example "Day 3 no improvement -> change antibiotic") are authored under `planned:` and are not evaluated; the days of `treatment_modifications` are the only data-driven treatment changes.
