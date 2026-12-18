@@ -20,7 +20,7 @@ Lab values are not stored per patient in a file. Each patient has hidden physiol
 | Hemolysis and redraw | `clinosim/modules/observation/reference_data/hemolysis_redraw.yaml` | Pre-analytical redraw behavior |
 | Lab display names | `clinosim/locale/shared/lab_display.yaml` | English and Japanese names |
 | Qualitative result wording, abnormal flags | `clinosim/locale/shared/lab_result_terms.yaml`, `narrative_lab_flags.yaml` | Positive/negative terms and H/L flags in notes |
-| Codes | `clinosim/codes/data/loinc.yaml`, `loinc-maps.yaml`, `ucum-aliases.yaml` | LOINC (international), JLAC10 (Japan), units. Each is checked against an authoritative snapshot in `clinosim/codes/authoritative/` |
+| Codes | `clinosim/codes/data/loinc.yaml`, `loinc-maps.yaml`, `ucum-aliases.yaml` | LOINC (international), JLAC10 (Japan), units. Each is checked against its official source: the unmodified upstream files in `clinosim/codes/upstream/` (LOINC), the fetched JLAC10 package, or the snapshots in `clinosim/codes/authoritative/` |
 | Name-to-code per country | `clinosim/locale/us/code_mapping_lab.yaml`, `clinosim/locale/jp/code_mapping_lab.yaml` | Internal lab name to national code |
 | Monitoring labs for chronic drugs | `clinosim/modules/monitoring/reference_data/medication_monitoring.yaml` | Which labs are checked for which drug |
 | Medication effect on labs | `clinosim/modules/observation/reference_data/medication_effect_onset.yaml`, `medication_effect_washout.yaml`, `medication_effect_reversal.yaml` | Days for a drug to act on a lab, wash-out and reversal |

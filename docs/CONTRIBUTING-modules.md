@@ -37,7 +37,7 @@ The ADRs (AD-1 through AD-74) live under
 [`docs/architecture/`](architecture/README.md) — summary tables in
 `design-principles.md` and `architecture-notes.md`, full per-ADR
 sections in `adr-history.md` (`DESIGN.md` is a landing pointer to
-them). A new module author should grasp these 9 first:
+them). A new module author should grasp these 8 first:
 
 | ADR | One-line summary |
 |---|---|
@@ -47,7 +47,6 @@ them). A new module author should grasp these 9 first:
 | AD-30 | Code is the truth: CIF holds codes only; display text is resolved at output time via `display()`. |
 | AD-55 | The three classes of data addition: Base (always-on, extends core types) / opt-in Module / always-on Module (near-essential clinical cascade). |
 | AD-56 | Extension goes through the registries (`register_bundle_builder` / `register_output_adapter` / `register_enricher`). Never edit the core dispatch. |
-| AD-59 | Per-order lab RNG isolation (superseded by AD-74: lab results are drawn from the stay's stream). |
 | AD-60 | `clinosim audit run` = the unified verification gate for new-feature PRs (4 axes: structural / clinical / jp_language / silent_no_op). |
 | AD-65 | Two-pass CIF: structural (Stage 1, immutable) and narrative (Stage 2, versioned) are separated at file level. Canonical spec = [`clinosim/modules/output/SPEC.md`](../clinosim/modules/output/SPEC.md). |
 
@@ -58,54 +57,20 @@ them). A new module author should grasp these 9 first:
 When adding new data or a new feature, first decide between **Base
 (always-on, extends the core)**, **opt-in Module (gated by
 `SimulatorConfig.modules` + `config.module_enabled()`)**, and
-**always-on Module = near-essential clinical cascade** (added
-2026-06-25 as AD-55 PR3b-1 supplement: a module that inevitably
-emits a clinically-coherent extension on top of an upstream
+**always-on Module = near-essential clinical cascade** (a module
+that inevitably emits a clinically-coherent extension on top of an upstream
 `extensions[X]` — e.g. `device` / `hai` / `antibiotic` / `imaging`)
 (AD-55).
 
-**Always-on Module precedents (as of 2026-07-01):** (The Tier 1 #3
-roadmap = [`docs/design-notes/2026-06-30-tier1-document-and-event-density-master-plan.md`](design-notes/2026-06-30-tier1-document-and-event-density-master-plan.md).)
-- `device` (PR-A): ICU device placement (POST_ENCOUNTER order=70).
-- `hai` (PR-B): CDC NHSN HAI sampling (POST_ENCOUNTER order=80).
-  Requires `extensions["device"]`.
-- `antibiotic` (PR3b-1): empirical antibiotics for HAI
-  (POST_ENCOUNTER order=85). Requires `extensions["hai"]`.
-- `imaging` (Tier 1 #2, AD-62): imaging metadata chain
-  (POST_ENCOUNTER order=90). Generates `extensions["imaging"]`
-  only for encounters whose disease YAML declares `imaging_orders`;
-  emits ImagingStudy + Endpoint + radiology DR + imaging SR. Does
-  not depend on upstream extensions (independent from device / hai).
-- `allergy` (Tier 1 #3, AD-63): AllergyIntolerance 8-field SNOMED-
-  coded schema upgrade (POST_POPULATION order=10). Samples allergies at
-  a 15 % prevalence into `PersonRecord.allergies: list[Allergy] | None`;
-  `fhir_r4/conditions/allergy_intolerance.py` emits them. Replaces the inline
-  sampling in `activator.py`.
-- `document` (Tier 1 #3, AD-63): template-driven clinical-document
-  emission from Stage 1 (POST_ENCOUNTER order=95). Writes
-  `ClinicalDocument` stubs into `record.documents` and
-  `ClinicalImpressionRecord` into `extensions["clinical_impressions"]`;
-  three FHIR builders emit them
-  (`fhir_r4/documents/documents.py` /
-  `fhir_r4/documents/composition.py` /
-  `fhir_r4/conditions/clinical_impression.py`). `enabled=lambda c: True`; does
-  not depend on `extensions["allergy"]` (the builder reads
-  `patient.allergies` directly for allergy info).
-- `triage` (Tier 1 #3 α-min-2, AD-64): samples ED encounter's
-  triage level (JTAS / JP, ESI / US) + arrival_mode +
-  acuity_score (POST_ENCOUNTER order=93). Writes to
-  `EncounterRecord.triage_data`; `document_enricher` uses it to
-  dispatch `ED_TRIAGE_NOTE` (LOINC 54094-8). `enabled=lambda c: True`,
-  ED-only (non-ED encounters no-op early return).
-- `nursing_assignment` (Tier 1 #3 α-min-2, AD-64): assigns a primary
-  nurse to inpatient / ICU / rehab encounters (POST_ENCOUNTER
-  order=94). Writes to `EncounterRecord.primary_nurse_id`;
-  `fhir_r4/encounters/care_team.py` uses it for `CareTeam.participant[1]`.
-  `enabled=lambda c: True`. **Note**: this module lives in the
-  `modules/nursing/` directory but is the POST_ENCOUNTER `nursing_enricher`
-  function (primary-nurse assignment). The same directory also holds
-  the POST_RECORDS enricher responsible for the nursing flowsheet
-  (NEWS2 / GCS / Braden / Morse). Do not confuse them.
+**Always-on Module precedents:**
+- `device`: ICU device placement (POST_ENCOUNTER order=70).
+- `hai`: CDC NHSN healthcare-associated infection sampling (order=80). Requires `extensions["device"]`.
+- `antibiotic`: empirical antibiotics for HAI (order=85). Requires `extensions["hai"]`.
+- `imaging` (AD-62): imaging metadata chain (order=90). Generates `extensions["imaging"]` only for encounters whose disease YAML declares `imaging_orders`; emits ImagingStudy + Endpoint + radiology DiagnosticReport + imaging ServiceRequest. Does not depend on device / hai.
+- `allergy` (AD-63): the AllergyIntolerance SNOMED-coded schema (POST_POPULATION order=10). Samples allergies into `PersonRecord.allergies`; `fhir_r4/conditions/allergy_intolerance.py` emits them.
+- `document` (AD-63): template-driven clinical-document emission from Stage 1 (POST_ENCOUNTER order=95). Writes `ClinicalDocument` stubs into `record.documents` and `ClinicalImpressionRecord` into `extensions["clinical_impressions"]`; three FHIR builders emit them (`fhir_r4/documents/documents.py`, `fhir_r4/documents/composition.py`, `fhir_r4/conditions/clinical_impression.py`).
+- `triage` (AD-64): samples an ED encounter's triage level (JTAS in JP, ESI in US), arrival mode and acuity score (order=93). Writes `EncounterRecord.triage_data`; the document enricher uses it for the ED triage note. ED-only.
+- `nursing_assignment` (AD-64): assigns a primary nurse to inpatient / ICU / rehab encounters (order=94). Writes `EncounterRecord.primary_nurse_id`; `fhir_r4/encounters/care_team.py` uses it for `CareTeam.participant[1]`. **Note**: this lives in the `modules/nursing/` directory as the POST_ENCOUNTER `nursing_enricher`; the same directory also holds the POST_RECORDS enricher of the nursing flowsheet (NEWS2 / GCS / Braden / Morse). Do not confuse them.
 
 ### Decision checklist
 
@@ -144,7 +109,7 @@ register_enricher(Enricher(
 ))
 ```
 
-> **Note (EXT-5):** `SimulatorConfig.modules` is only set
+> **Note:** `SimulatorConfig.modules` is only set
 > programmatically (there is no CLI flag), and the one built-in
 > enricher that gates on `module_enabled()` today is `health_checkup`
 > (JP, default off). The other built-in enrichers use
@@ -218,9 +183,7 @@ readability. Promote a new cross-module helper into `_shared.py`
 only **at the point a second module actually needs it** (YAGNI — if
 only one module uses it, leave it local).
 
-The helpers currently in `_shared.py` (`normalize_probabilities`
-added in PR-A 2026-06-26; `is_jp` / `lang_for` added by the
-2026-07-02 shared-logic unification):
+The helpers currently in `_shared.py`:
 
 - `get_attr_or_key(obj, name, default)` — dict / dataclass dual
   attribute access.
@@ -250,7 +213,7 @@ obs.update(profile_meta("Observation", ctx.country))           # structure the J
 
 > **Anti-patterns:** a hand-rolled country decision (`country == "JP"` / `country.lower() == "jp"` / `str(country).upper() == "JP"` / `lang = "ja" if country == "JP" else "en"`) — case differences once silently disabled JP gating, and `is_jp` / `lang_for` are the single normalisation point; and a value chosen in a branch (`label = "転倒リスク高" if is_jp(country) else "High fall risk"`) — the value belongs in a localized table.
 
-### Canonical form of path constants (established in PR-A 2026-06-26)
+### Canonical form of path constants
 
 The **canonical pattern** for how a module loads reference_data or
 locale data:
@@ -275,7 +238,7 @@ Reasons:
   refactor easy.
 - Data-only module variants also adopt the same `_HERE` + `_REF_DIR`.
 
-### `@lru_cache` `maxsize` convention (established in PR-A 2026-06-26)
+### `@lru_cache` `maxsize` convention
 
 | Loader signature | `maxsize` |
 |---|---|
@@ -288,29 +251,9 @@ Reasons:
 `maxsize=4` on a country-only loader misleads reviewers into
 thinking "planning for 4 countries?".
 
-**Completed in PR-B1 (2026-06-27) + adversarial fix**: the residual
-hand-rolled cache pattern (`global X; if X is None: ... else return X`
-used in **6 loaders**) was retired, and every module's loader now
-uses `@lru_cache` as the standard. Touch targets were
-`clinosim/modules/encounter/protocol.py:load_all_encounter_conditions` /
-`clinosim/simulator/helpers.py:_load_all_disease_protocols` /
-`clinosim/modules/output/fhir_r4/labs/diagnostic_report.py:load_panel_groups` /
-`clinosim/modules/output/fhir_r4/lib/common.py` (localization helpers)'s `_load_med_terms_ja`
-+ `_load_narrative_display_dict` + `_load_department_display`. Introducing a
-global mutable `_cache` variable in a new module is forbidden (it
-conflicts with the standard test pattern that uses
-`load_X.cache_clear()` in `test_*` fixtures). The same PR also
-removed the `try/except pass` silent-skip in
-`clinosim/simulator/helpers.py:_load_all_disease_protocols`
-(strengthening silent-no-op defense in line with the PR #102 three-
-layer defense). **In the Step-1 brainstorming sweep, do not filter
-grep by meaning like `grep -i "cache\|state\|memo"` — always use the
-generic sentinel pattern `grep -E "^_[A-Za-z_]+: *.+ *= *None"`**
-(PR-B1 adversarial-review lesson: the meaning filter produced a
-false negative on caches like `_drug_names_ja`).
+Every loader uses `@lru_cache`; the hand-rolled cache pattern (`global X; if X is None: ...`) is retired. Introducing a global mutable `_cache` variable in a new module is forbidden (it conflicts with the standard test pattern that calls `load_X.cache_clear()` in `test_*` fixtures), and a loader must not swallow a read error with `try/except pass`. When you look for leftover hand-rolled caches, search with the generic sentinel pattern `grep -E "^_[A-Za-z_]+: *.+ *= *None"`, not with a meaning filter such as `cache\|state\|memo`, which misses caches with other names.
 
-**Shared-logic unification (2026-07-02) also `@lru_cache`d the
-protocol / config loaders**:
+The protocol and config loaders are `@lru_cache`d too:
 `load_disease_protocol(disease_id)` (`maxsize=64`) /
 `load_encounter_condition(condition_id)` (`maxsize=64`) /
 `load_healthcare_config(country)` (`maxsize=2`) /
@@ -321,12 +264,12 @@ protocol / config loaders**:
 > from an `@lru_cache`d loader is a single object shared across all
 > callers (Pydantic models are mutable by default; dicts are of
 > course mutable). If a caller rewrites a field, the change silently
-> propagates to every other caller in the same process — a PR-90-
-> class hidden-state bug. Treat as read-only. If mutation is needed,
+> propagates to every other caller in the same process (a
+> hidden-state bug). Treat as read-only. If mutation is needed,
 > the caller must `copy.deepcopy(data)` / `model.model_copy(deep=True)`
 > first.
 
-### Aggregate loaders live on the owner module (2026-07-02)
+### Aggregate loaders live on the owner module
 
 Do not write an aggregate loader that globs / walks another module's
 `reference_data/` from an external package such as the simulator.
@@ -346,7 +289,7 @@ things silently.
   does not read `microbiology.yaml` directly; it imports
   `clinosim.modules.observation.microbiology.antibiotic_loinc_lookup()`).
 
-### Probability-sampling convention (established in PR-A 2026-06-26)
+### Probability-sampling convention
 
 Wrap every `rng.choice(items, p=weights)` call in
 `normalize_probabilities()`:
@@ -376,161 +319,28 @@ do not need migration.
 
 ### Import-time cross-validation (canonical-constants gate)
 
-A module whose YAML data embeds external IDs (SNOMED / LOINC /
-antibiotic key, etc.) **cross-checks against the canonical set at
-load time** and loud-fails on unknown keys via `ValueError` (a
-structural defense against silent-no-op — the PR-90 lesson).
-Precedents:
+A module whose YAML data embeds external IDs (SNOMED / LOINC / antibiotic key, etc.) or probability weights **cross-checks them against the canonical set at load time** and fails loudly on an unknown key (`ValueError`), so that a mismatch can never turn into a silent no-op. Precedents:
 
-- `clinosim/modules/hai/__init__.py:load_hai_antibiogram` — 3-way
-  validation of `HAI_TYPES` × `hai_organisms.yaml` SNOMED ×
-  `ANTIBIOTIC_LOINC_LOOKUP`.
-- `clinosim/modules/observation/microbiology.py:MicrobiologyConfig`
-  — Pydantic model; its `_references_resolve` model validator
-  cross-checks organism antibiogram keys and disease-profile
-  references against the `antibiotics` / `organisms` / `specimens`
-  sections.
-- `clinosim/modules/antibiotic/audit.py:_validate_nhsn_resistance_bands`
-  — validates the cohort / antibiotic in `_NHSN_RESISTANCE_BANDS`
-  against the canonical set.
-- `clinosim/modules/hai/engine.py:HaiOrganisms` — Pydantic model
-  (loaded via `load_validated_yaml`) validating `hai_organisms.yaml`
-  on `HAI_TYPES` × SNOMED-non-empty × non-negative-weight ×
-  non-zero-sum.
-- `clinosim/locale/loaders/demographics.py:_validate_demographics` /
-  `_validate_names` / `_validate_addresses` — validate
-  `demographics.yaml`'s `lifestyle_distribution`, `names.yaml`'s
-  `surnames` / `given_names`, and `addresses.yaml`'s `cities` on
-  non-negative weight + sum > 0 (this PR 2026-06-27; the 4 main
-  loaders are now complete).
-- `clinosim/modules/antibiotic/engine.py:_validate_narrow_ladder` —
-  **4-way validation** of `narrow_ladder.yaml`: `HAI_TYPES` ×
-  `hai_antibiogram.yaml` (forward + reverse-coverage) ×
-  `ANTIBIOTIC_DRUGS` + empty-container rejection (top-level / drug
-  list) (PR3b-3 + adversarial-2 stage-3; reverse-coverage is a
-  silent-no-op defense for when a new organism is added).
-- `clinosim/modules/antibiotic/audit.py:_validate_narrow_rate_bands`
-  — cohort-string-format check on `_NARROW_RATE_BANDS`
-  (per-hai_type only, no slash) + required keys + range [0, 1] +
-  empty-list rejection (PR3b-3 adversarial-1 / 2; a cohort-string-
-  typo defense).
-- `clinosim/modules/hai/engine.py:HaiRates` — Pydantic model:
-  `per_day_risk ∈ [0, 1]` + `source_device_type ∈ load_devices_config()["devices"]`.
-- `clinosim/modules/hai/engine.py:HaiCodes` — Pydantic model:
-  `icd10_us_billable` / `icd10_jp_who` / `snomed` verified for
-  exact membership in the authoritative `codes/data/*.yaml` via
-  `_registered()`.
-- `clinosim/modules/hai/engine.py:HaiSpecimens` — Pydantic model:
-  `specimen_snomed` / `test_loinc` verified the same way.
-- `clinosim/modules/hai/lab_lift.py:load_hai_lab_lift_config` —
-  its validator checks `ramp_peak_days > 0` + lift values ∈ [0, 1]
-  + HAI_TYPES forward-coverage.
+- `clinosim/modules/hai/__init__.py:load_hai_antibiogram` validates `HAI_TYPES` against `hai_organisms.yaml` and `ANTIBIOTIC_LOINC_LOOKUP`.
+- `clinosim/modules/observation/microbiology.py:MicrobiologyConfig` is a Pydantic model whose `_references_resolve` validator cross-checks organism antibiogram keys and disease-profile references against the `antibiotics` / `organisms` / `specimens` sections.
+- `clinosim/modules/antibiotic/engine.py:_validate_narrow_ladder` checks `narrow_ladder.yaml` in both directions against `HAI_TYPES`, the antibiogram and `ANTIBIOTIC_DRUGS`, and rejects empty containers.
+- `clinosim/locale/loaders/demographics.py:_validate_demographics` / `_validate_names` / `_validate_addresses` check weights (non-negative, sum > 0).
 
-When a new module creates an external-ID-referencing YAML or a
-probability-weight YAML, adopt the same pattern (validate inside
-`load_X` — preferably with a Pydantic model passed to
-`clinosim.datafiles.load_validated_yaml`, or a `_validate_X(data)`
-function; combine with `fallback="raise"` for symmetric
-downstream defense). Do not forget **reverse-coverage** (canonical
-set ⊆ data set) either — as revealed by the adv-1 stage-2 sibling
-sweep, forward-only validation cannot prevent silent-no-op when a
-new canonical entry is added.
+For a new YAML that references external IDs or carries weights, validate inside `load_X`, preferably with a Pydantic model passed to `clinosim.datafiles.load_validated_yaml`, or a `_validate_X(data)` function. Check **both directions**: every key in the data exists in the canonical set (forward), and every member of the canonical set is covered or explicitly exempt (reverse). Forward-only validation cannot prevent a silent no-op when a new canonical entry is added; an exempt list needs a staleness check of its own (does every exempt entry still exist in the data?).
 
-### Per-dimensional cohort filter (PR3b-3 D1+D2, 2026-06-29)
+When a module registers an audit specification (`register_audit_module` in its `audit.py`), run every validator **before** the registration call, so a stale specification never enters the registry; `tests/integration/test_antibiotic_audit.py::test_validators_run_before_register_audit_module` is the pattern to copy. A band that an audit gate evaluates per cohort key (for example per HAI type and organism) must be filtered on every dimension of that key, or the threshold measures a different population than the one it was set for.
 
-When an audit clinical-axis gate is calibrated on a per-(dim1, dim2, …)
-cohort threshold but the gate filter drops a dimension, the threshold's
-meaning breaks at production scale (currently masked by the n<30
-WARN guard). Example: PR3b-3 D1 filtered the band
-`clabsi/3092008/cefazolin` (S. aureus only) by `hai_type` alone —
-i.e. mixed S. aureus + S. epidermidis + E. coli measurement. D2's
-empty-rate threshold (5 %) assumed an NHSN-panel-eligible
-denominator, but was measured on the full HAI cohort denominator —
-i.e. E. faecalis / C. albicans no-panel inflated both numerator and
-denominator.
+### Cross-module canonical URI constants
 
-**New rule**: when implementing an audit gate, verify that the gate
-filter consumes every dimension of the band cohort key. Either drop
-an unconsumed dimension from the cohort key, or build a lookup map
-for that dimension and incorporate it into the filter. **Build the
-lookup map once per (country, audit-run) and reuse it across
-multiple gates** (the D1 R-rate + D2 empty-rate sharing
-`_organism_per_encounter` is the precedent).
+Do not hard-code a canonical URI or ID prefix shared between a FHIR builder and an audit reader as a string literal in both places. Define it once as a module-level constant on the writer side (`clinosim/modules/output/fhir_r4/<domain>/*.py`) and import it on the reader side, so a rename raises `ImportError` instead of silently skipping (examples: `MB_ORG_ID_PREFIX`, `ABX_ORDER_ID_PREFIX`, `HAI_EVENT_ID_SYSTEM`).
 
-- Precedent: `clinosim/audit/axes/clinical.py:_organism_per_encounter`
-  — one-pass walk of `Observation.ndjson mb-org-*` builds
-  `{enc_id: {organism_snomed, ...}}`, reused by D1 + D2.
-- Precedent: `clinosim/audit/axes/clinical.py:_panel_eligible_organisms`
-  — derives the panel-eligible set from `load_hai_antibiogram()`
-  keys (no-panel is auto-excluded by antibiogram absence, not a
-  hard-coded list).
-
-### Validator ordering & reverse staleness (PR3b-3 chain stage-2/3, 2026-06-29)
-
-When an audit module's `audit.py` defines canonical-constants
-validators + reverse-coverage validators, obey these 3 principles:
-
-1. **All validators MUST run BEFORE `register_audit_module`**: this
-   guarantees a stale spec never enters the registry on validator
-   failure. Precedent: the module tail of
-   `clinosim/modules/antibiotic/audit.py`, where
-   `_validate_narrow_rate_bands` + `_validate_nhsn_resistance_bands`
-   + `_validate_narrow_ladder_at_import` are all invoked before the
-   `register_audit_module(...)` call.
-2. **Symmetry of forward-coverage + reverse-coverage**: when a band
-   set requires "every (dim1, dim2) in the canonical YAML is covered
-   or explicitly exempt" (reverse), require also "every canonical
-   HAI_TYPE has at least one band" (forward) on the same set.
-   Missing either → silent-no-op risk when a new dimension is
-   added. Precedent `_validate_narrow_rate_bands` (forward) +
-   `_validate_nhsn_resistance_bands` (reverse + forward via band).
-3. **Reverse-coverage staleness check**: a validator that owns an
-   exempt list should also check "does every exempt entry actually
-   exist in the current YAML data?". This prevents a silent risk
-   where dropping an organism from YAML leaves a stale exempt.
-   Precedent: the `_NHSN_REVERSE_COVERAGE_EXEMPT` staleness loop in
-   `_validate_nhsn_resistance_bands`.
-
-Regression-test pattern: assert with `inspect.getsource()` that
-each `_validate_*()` call in the source appears at a position less
-than `register_audit_module(` (precedent
-`tests/integration/test_antibiotic_audit.py:test_validators_run_before_register_audit_module`).
-
-### Cross-module canonical URI constants (PR3b-5, 2026-06-29)
-
-Do not hard-code canonical URIs (system / identifier URIs, etc.)
-shared between a FHIR builder and an audit reader as string
-literals. **Adopt the pattern: define at the writer-side module
-(`clinosim/modules/output/fhir_r4/<domain>/*.py`) as a module-level constant
-+ have the reader side import it**. On rename, the reader triggers
-`ImportError`, defending against silent-no-op skip (same pattern:
-`MB_ORG_ID_PREFIX` PR #113 / `ABX_ORDER_ID_PREFIX` PR #114 /
-`HAI_EVENT_ID_SYSTEM` PR3b-5).
-
-Constant-naming convention:
-- ID prefix: `<BUILDER_PREFIX>_<RESOURCE>_ID_PREFIX = "..."` (e.g.
-  `MB_ORG_ID_PREFIX`).
-- System URI (canonical): `<DOMAIN>_<CONCEPT>_SYSTEM = "..."` (e.g.
-  `HAI_EVENT_ID_SYSTEM`).
-- For internal URIs, use the **urn form**:
-  `urn:clinosim:identifier:<purpose>` (for `identifier.system`; e.g.
-  `HAI_EVENT_ID_SYSTEM = "urn:clinosim:identifier:hai-event-id"`) or
-  `urn:clinosim:<resource>:<concept>` (for other resources; e.g.
-  `"urn:clinosim:staff"` in `fhir_r4/demographics/practitioner.py`). In pr117-adv-1
-  the coexisting mix of http-form and urn-form was unified to the
-  urn form (the urn form is allowed only for internal concepts that
-  have no registered URI in JP Core / US Core / an HL7 IG).
-
-Contract-test pattern: `assert clinical_axis.CONSTANT is mb_builder.CONSTANT`
-(pinning identical object identity and matching import path).
-Precedent
-`tests/unit/audit/test_clinical_axis_per_organism.py:test_hai_event_id_system_canonical_constant_shared`.
+Naming: an ID prefix is `<BUILDER_PREFIX>_<RESOURCE>_ID_PREFIX`; a system URI is `<DOMAIN>_<CONCEPT>_SYSTEM`. Internal URIs use the urn form, `urn:clinosim:identifier:<purpose>` for `identifier.system` (for example `HAI_EVENT_ID_SYSTEM = "urn:clinosim:identifier:hai-event-id"`) and `urn:clinosim:<resource>:<concept>` for other resources (for example `"urn:clinosim:staff"` in `fhir_r4/demographics/practitioner.py`); use it only for internal concepts that have no registered URI in JP Core / US Core / an HL7 IG. A contract test pins the shared object (`assert clinical_axis.CONSTANT is mb_builder.CONSTANT`), as in `tests/unit/audit/test_clinical_axis_per_organism.py::test_hai_event_id_system_canonical_constant_shared`.
 
 ### Data-only modules (variant)
 
 A module variant that carries **only reference data + a loader** —
 with no generation / assignment logic — like `modules/sdoh/`, is
-also permitted (established by PR2 2026-06-24). `clinosim/codes/`
+also permitted. `clinosim/codes/`
 is the precedent for the same pattern.
 
 Criteria:
@@ -554,7 +364,7 @@ clinosim/modules/<name>/
 registration). Registration in `ENRICHER_SEED_OFFSETS` is also
 **not needed** (no RNG draw).
 
-### Canonical "pure-function engine" (MOD-13 is the reference)
+### Canonical "pure-function engine"
 
 `observation/engine.py` has **one cross-module import** (`order.stop_marker.is_stop_marker`, declared in its README) and takes
 all per-call context — physiology values, the RNG, sex / country —
@@ -635,15 +445,15 @@ README) under `## Dependencies` (English heading, matching
 - **CIF is the sole simulation output** (AD-17). A venue simulator
   only **returns** a record via `return CIFPatientRecord(...)`. It
   does not write into a shared collection directly, nor call an
-  output adapter (DET-7 reference: `inpatient.py::_simulate_patient`
-  and its ED / outpatient siblings are return-based).
-- **`random.random()` / stdlib `random` are forbidden** (AD-16,
-  DET-8). Always use the `np.random.Generator` passed as an argument.
+  output adapter (`inpatient.py::_simulate_patient` and its ED /
+  outpatient siblings are return-based).
+- **`random.random()` / stdlib `random` are forbidden** (AD-16).
+  Always use the `np.random.Generator` passed as an argument.
   Module-level mutable global state is also forbidden.
-  - **Violation example (DET-4):** storing state on a function
-    object attribute (`_generate_vitals._prev_diet`) causes multiple
-    test invocations that share a deterministic id like `FORCED-0001`
-    to read stale state. Keep state in call-scope local variables.
+  - **Violation example:** storing state on a function
+    object attribute causes multiple test invocations that share a
+    deterministic id like `FORCED-0001` to read stale state. Keep state
+    in call-scope local variables.
 
 ### PR verification guide: byte-diff vs. 3-axis DQR
 
@@ -656,7 +466,7 @@ Different PR shapes call for different verification approaches:
 | PR shape | Verification | What it guarantees |
 |---|---|---|
 | **Pure mechanical refactor** (e.g. internal restructure, helper unification, registry centralisation, file split) | **byte-diff** — every NDJSON generated at the same seed / config on master and branch is sha256 IDENTICAL | **The output has not changed at all** before / after the refactor — a no-regression gate. |
-| **New feature / realism improvement** (e.g. new analyte, new scenario flag, new medication coupling, new disease) | **`clinosim audit run`** — a 4-axis (structural / clinical / jp_language / silent_no_op) batch check. The module author registers a `ModuleAuditSpec` in `clinosim/modules/<name>/audit.py`. Save the report as `docs/reviews/<date>-<topic>-audit.md`. | **FHIR R4 / JP Core compliance + clinical coherence + JP-language quality + silent-no-op gate** (prevents recurrence of PR-90-class bugs) — a goal-achievement gate. |
+| **New feature / realism improvement** (e.g. new analyte, new scenario flag, new medication coupling, new disease) | **`clinosim audit run`** — a 4-axis (structural / clinical / jp_language / silent_no_op) batch check. The module author registers a `ModuleAuditSpec` in `clinosim/modules/<name>/audit.py`. Pass `--report <path>` to keep the report. | **FHIR R4 / JP Core compliance + clinical coherence + JP-language quality + silent-no-op gate** (prevents a feature that silently does nothing) — a goal-achievement gate. |
 | **Pure docs update** (e.g. README update, new doc) | Regression check (tests green) + manual link review. | No code has changed. |
 | **Mixed** (refactor + a small behavior change) | Confirm via byte-diff that only intended changes exist + confirm the goal is preserved via DQR. | Both. |
 
@@ -670,12 +480,7 @@ Different PR shapes call for different verification approaches:
   Core spec compliance, clinical validity (e.g. INR 2-3 in a
   warfarin patient), JP-localization quality (display strings,
   JLAC10 `ja` conforming to authoritative sources).
-- Example: Phase 2a (D-dimer / causes_vte) is a new feature, so 9
-  NDJSONs are byte-identical and the remaining 2 (Observation /
-  DR) change intentionally. The 3-axis DQR verifies whether the D-
-  dimer of PE / DVT / CI patients sits in the VTE-positive band, and
-  whether the JLAC10 2B140 `ja` matches the JCCLS official Japanese
-  name, etc.
+- Example: a new D-dimer / `causes_vte` coupling is a new feature, so most NDJSON files stay byte-identical and only the Observation and DiagnosticReport files change, on purpose. The 3-axis DQR then checks whether the D-dimer of PE / DVT patients sits in the VTE-positive band, and whether the JLAC10 `ja` name matches the official Japanese name.
 
 #### byte-diff procedure
 
@@ -714,7 +519,7 @@ The original 3-axis DQR is now built into `clinosim audit run`
 1. Generate a large cohort to catch cohort-emergent phenomena
    (US p≥10000 + JP p≥5000), e.g.
    `clinosim simulate -p 10000 -s 42 --country US --format cif fhir-r4 -o /tmp/<topic>-us`.
-2. Run `clinosim audit run -d /tmp/<topic>-us --report docs/reviews/<date>-<topic>-audit.md`
+2. Run `clinosim audit run -d /tmp/<topic>-us --report /tmp/<topic>-audit.md`
    (and the same for JP). The axes cover:
    - **Structural**: 100 % `referenceRange` + `interpretation`
      coverage for the module's `structural_obs_codes`,
@@ -726,7 +531,7 @@ The original 3-axis DQR is now built into `clinosim audit run`
      English-only text in JP output.
    - **silent_no_op**: canonical-constants cross-check +
      lift-firing proof.
-3. Confirm every axis PASSes, and commit the report with the PR.
+3. Confirm every axis PASSes, and quote the result in the PR.
    Conformance of JP display strings to authoritative sources
    (JCCLS-JSLM / MHLW etc.) is still checked by hand.
 
@@ -743,8 +548,7 @@ order → canonical_lab_name → generate_lab_result(canon, true_value, rng) →
 When a disease or a drug lifts a specific lab, use `derive_lab_values`'s
 scenario flags (`causes_X`) or medication flags (`on_warfarin`,
 etc.) — see [`SCENARIO_FLAGS.md`](../SCENARIO_FLAGS.md) for the flag
-list, addition procedure, and the design that prevents the J5
-pattern.
+list, addition procedure and design rules.
 
 > **Note:** always pass `country=` to `determine_flag()` — it loads
 > the locale reference ranges itself
@@ -783,9 +587,7 @@ rng = determinism.default_rng(
 ```
 
 `key` must always mix in a **per-entity unique key** such as
-patient_id / household_id / encounter_id (DET-3: the identity module
-has a known inconsistency where the sub-seed is integer-only and
-lacks per-patient keying).
+patient_id / household_id / encounter_id.
 
 **Registering a new module's offset**: when creating a module,
 register the sub-seed numeric offset in
@@ -839,11 +641,11 @@ Decision matrix:
 | Examples | `immunizations` / `family_history` / `code_status` / `care_level` | `nursing` extensions (always-on but specialised) |
 | Persistence | Fully serialised by `asdict` | dict, explicitly serialised |
 
-**Exception clarified (TYP-4)**: an always-on Base enricher may use
+**Exception**: an always-on Base enricher may use
 a typed field (e.g. `nursing_risk_assessments`). **A new opt-in
 module must always use `extensions[<module>]`.**
 
-> **PR2 lesson (data-only variant)**: a data-only module variant
+> **Data-only variant**: a data-only module variant
 > like `modules/sdoh/` **does not write into CIF** — the patient
 > activator updates existing fields like
 > `PatientProfile.smoking_status`, so it is essentially Base data.
@@ -854,7 +656,7 @@ module must always use `extensions[<module>]`.**
 # inside an opt-in module enricher
 rec.extensions["my_module"] = [asdict(r) for r in my_records]
 
-# inside an always-on Base enricher (exception: TYP-4)
+# inside an always-on Base enricher (the exception above)
 rec.my_typed_field = [asdict(r) for r in my_records]
 ```
 
@@ -901,16 +703,16 @@ register_bundle_builder(_bb_my_resource)
 ```
 
 - A plug-in outside this repository imports `BundleContext` and `register_bundle_builder` from `clinosim.api` and nothing else from clinosim; the built-in builders below use the in-tree paths.
-- Naming is unified with the `_bb_*` prefix (EXT-6); the prefix is
+- Naming is unified with the `_bb_*` prefix; the prefix is
   asserted at import for `_BUNDLE_BUILDERS` and checked by
   `register_bundle_builder()`.
 - `Resource.id` must be globally unique within its type. Use
-  encounter-scoped ids (`lab-{encounter_id}-...`) — FA-7.
-- **Double-wrap caveat (FA-3):** the builder returns a raw resource
+  encounter-scoped ids (`lab-{encounter_id}-...`).
+- **Double-wrap caveat:** the builder returns a raw resource
   dict. Do not build Bundle `entry` wrappers inside the builder.
 
-**Canonical example — `_bb_service_requests` (PR1, 2026-06-29,
-`fhir_r4/labs/service_request.py`):**
+**Canonical example — `_bb_service_requests`
+(`fhir_r4/labs/service_request.py`):**
 
 ```python
 # clinosim/modules/output/fhir_r4/labs/service_request.py (simplified)
@@ -1045,7 +847,7 @@ The contract an enricher is written against:
   `cvx.yaml`, etc.
 - **`clinosim/locale/`** = country / culture-dependent data only
   (names, addresses, reference ranges, `code_mapping_*`).
-  Terminology has moved into `codes/` (CODES-2). **Do not put
+  Terminology lives in `codes/`. **Do not put
   display text in locale.**
 
 ### Resolve display via `display()` (AD-30)
@@ -1076,12 +878,12 @@ from clinosim.codes import get_system_uri
 uri = get_system_uri("snomed-ct")  # do not embed FHIR system URIs as string literals
 ```
 
-> **Anti-pattern (URI-1, CODES-4, FA-2):** do not embed
+> **Anti-pattern:** do not embed
 > SNOMED / LOINC / UCUM / HL7 URIs as raw strings. Register a new key's canonical
 > HL7 URI in `_BUILTIN_URIS` in `codes/loader.py` before using
 > `get_system_uri()`.
 
-### Country → code-system selection via `system_key_for()` (2026-07-02)
+### Country → code-system selection via `system_key_for()`
 
 The "JP uses JLAC10 / ICD-10 (WHO) / YJ / K-codes, everything else
 uses LOINC / ICD-10-CM / RxNorm / CPT" mapping must always go
@@ -1105,9 +907,8 @@ system = system_key_for("procedure", country)  # JP → "k-codes", else → "cpt
 
 > **Anti-pattern:** do not write inline branching like
 > `"jlac10" if country == "JP" else "loinc"` at builder / simulator
-> call sites. Before the shared-logic unification, the same choice
-> was inlined in many places, creating a J5-pattern risk where
-> only some call sites were updated when a new code system was
+> call sites. A choice repeated inline at many call sites
+> drifts: only some of them get updated when a new code system is
 > added.
 
 ### Internal-name → standard code = `code_mapping`
@@ -1115,16 +916,15 @@ system = system_key_for("procedure", country)  # JP → "k-codes", else → "cpt
 Resolve internal test names (`"WBC"`) → standard code via
 `locale/<country>/code_mapping_*.yaml` (`load_code_mapping()`).
 Route through the canonical loader — do not `yaml.safe_load` the
-YAML directly (LOC-1).
+YAML directly.
 
-### The locale's shared data also goes through a canonical loader (expanded 2026-07-02)
+### The locale's shared data also goes through a canonical loader 
 
 `clinosim/locale/loader.py` provides cached loaders for the shared
 locale data. **When a canonical loader exists for a YAML, raw
 `yaml.safe_load` inside a module or a FHIR builder is forbidden**
-(the 2026-07-02 shared-logic unification migrated the inline reads
-in `fhir_r4/lib/common.py` (localization helpers) and `patient/activator.py` to the
-loaders):
+(for example the localization helpers of `fhir_r4/lib/common.py` and
+`patient/activator.py` read through these loaders):
 
 - `load_med_terms_ja()` — JP medical-terms table (categories +
   terms; preserves YAML order = order-sensitive substitution).
@@ -1147,10 +947,10 @@ similarly, and have consumers import it.
   ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO
   (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA
   (CPT), JCCLS / JSLM (JLAC10), MHLW (YJ, K codes). **Do not
-  fabricate codes** (CODES-7: sharing a fabricated display for
-  RxNorm CUI 18631 across 2 drugs is a real case).
+  fabricate codes** (a fabricated display shared across two drugs
+  has happened).
 - **English-first:** every entry in `codes/data/*.yaml` requires
-  `en`; other languages (`ja`, etc.) are optional (CODES-1).
+  `en`; other languages (`ja`, etc.) are optional.
 - **Every emittable diagnosis code must be registered:** disease
   `icd_codes` (primary + variants), encounter `icd10_code` or
   per-country `diagnosis_variants` codes,
@@ -1219,7 +1019,7 @@ Execute in order:
 
 ---
 
-## Regen scope matrix: Local iteration cycles (AD-65, 2026-07-02)
+## Regen scope matrix: local iteration cycles (AD-65)
 
 The two-pass CIF generation architecture (`clinosim simulate` →
 Stage 1 structural + auto Stage 2 template narratives) plus the dev
@@ -1235,115 +1035,13 @@ pass structural / narrative CIF separation is
 | Change target | Fastest regen command | Estimated time | Notes |
 |---|---|---|---|
 | **Simulator engine / enricher** (population, disease, encounter logic) | `clinosim simulate -p N -o /tmp/cX` | 5-50 min | Full cohort → CIF output. Proportional to N. |
-| **Template narrative generator** (TemplateNarrativeGenerator, bug A pattern) | `clinosim narrate --cif-dir /tmp/cX/cif --version-id template` → `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~30 sec + 5 min | Reuse existing structural CIF. Stage 2 only. |
-| **FHIR builder** (bug C pattern) | `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~5 min | Reuse existing CIF. Stage 3 only. |
+| **Template narrative generator** (TemplateNarrativeGenerator) | `clinosim narrate --cif-dir /tmp/cX/cif --version-id template` → `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~30 sec + 5 min | Reuse existing structural CIF. Stage 2 only. |
+| **FHIR builder** | `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~5 min | Reuse existing CIF. Stage 3 only. |
 | **Locale display / code resolution** | `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~5 min | No CIF change, Stage 3 only. |
-| **1 disease scenario** (bug B pattern: structural CIF bug within 1 disease) | `clinosim test-disease <disease_id> -n 5 --format all -o /tmp/verify` | ~10 seconds | Structural CIF + Stage 2 narratives + Stage 3 FHIR, 5 patients. |
-| **1 encounter condition** (bug B pattern: structural CIF bug within 1 ED/outpatient condition) | `clinosim test-encounter <condition_id> --format all -o /tmp/verify` | ~5 seconds | Same 3 stages, ~3 patients. |
+| **1 disease scenario** (a structural CIF problem within one disease) | `clinosim test-disease <disease_id> -n 5 --format all -o /tmp/verify` | ~10 seconds | Structural CIF + Stage 2 narratives + Stage 3 FHIR, 5 patients. |
+| **1 encounter condition** (a structural CIF problem within one ED or outpatient condition) | `clinosim test-encounter <condition_id> --format all -o /tmp/verify` | ~5 seconds | Same 3 stages, ~3 patients. |
 
-### Case 1: Template narrative generator bug (AD-65 Tier 1 #3)
-
-**Symptom:** H&P Progress Note HPI section contains Japanese characters in US cohort (bug A pattern).
-
-**Workflow:**
-
-1. **Diagnose** via `test-disease` (structural CIF only):
-   ```bash
-   clinosim test-disease acute_mi -n 1 --format cif -o /tmp/test
-   # Verify structural CIF has correct encounter/patient data
-   ```
-
-2. **Fix** in code: find the section's builder (a free function registered with `@section("<name>")`) under `clinosim/modules/document/narrative/renderers/section_builders/` (e.g. `hpi.py::build_hpi`, `chief_complaint.py`, `assessment_and_plan.py`). `template_generator.py` is a thin façade and has no per-section delegators; the real body lives in the per-section builder files ([`post-c-refactor-split.md`](architecture/post-c-refactor-split.md) §2).
-   - Locate the `build_<section>(generator, ctx)` free function in the appropriate `renderers/section_builders/<section>.py`
-   - Check `_pick_localized(tmpl, key, lang)` call is routing to `en` field for US language
-   - Verify the Disease YAML `narrative.physical_exam_findings` block is populated
-
-3. **Verify fix** via fast Stage 2 regen (skip expensive full cohort):
-   ```bash
-   # Reuse structural CIF from step 1
-   clinosim narrate --cif-dir /tmp/test/cif --version-id template
-   clinosim export-fhir --cif-dir /tmp/test/cif
-   # Check output Composition resource's text field has zero Japanese
-   ```
-
-4. **Full validation** (once confident):
-   ```bash
-   clinosim simulate -p 500 --country US --format cif fhir-r4 -o /tmp/us500
-   clinosim audit run -d /tmp/us500
-   # Gate: "us_admission_hp_zero_ja_chars" = 0
-   ```
-
-**Total iteration time:** ~35 seconds per fix attempt (10 sec `test-disease` + 25 sec `narrate`+`export-fhir`).
-
----
-
-### Case 2: Structural/author bug (encounter/order/enricher logic)
-
-**Symptom:** Nursing notes have physician as author instead of primary nurse (bug B pattern).
-
-**Workflow:**
-
-1. **Diagnose** via unit test:
-   ```bash
-   pytest tests/unit/modules/document/test_document_author_selection.py -xvs
-   # Verify _pick_document_author(spec, encounter) returns correct id
-   ```
-
-2. **Fix** in code: `clinosim/modules/document/engine.py`
-   - Locate the per-document stub construction in `document_enricher()`
-   - Replace hardcoded `attending_id = encounter.attending_physician_id`
-   - Call helper `_pick_document_author(spec, encounter)` instead
-
-3. **Verify fix** via `test-disease --format all` (includes structural + narrative + FHIR):
-   ```bash
-   clinosim test-disease acute_mi -n 3 --format all -o /tmp/verify
-   # Check FHIR Composition.author field
-   # Check CIF Composition.subject.type has nursing LOINC + author is nurse_id
-   ```
-
-4. **Integration test** on production cohort:
-   ```bash
-   clinosim simulate -p 500 --country US --format cif fhir-r4 -o /tmp/us500
-   clinosim audit run -d /tmp/us500
-   # Gate: "nursing_doc_author_is_nurse_ratio" = 1.0
-   ```
-
-**Total iteration time:** ~8 seconds per fix attempt (3 sec `test-disease`, 5 sec integration).
-
----
-
-### Case 3: FHIR builder bug
-
-**Symptom:** Composition resource is missing a required section, or reference integrity is broken.
-
-**Workflow:**
-
-1. **Diagnose** via unit test on builder:
-   ```bash
-   pytest tests/unit/output/test_fhir_composition.py -xvs -k "section"
-   # Unit test on builder logic
-   ```
-
-2. **Fix** in code: `clinosim/modules/output/fhir_r4/documents/composition.py`
-   - Check `_bb_compositions()` reads `doc.narrative.sections` (post-AD-65 structure)
-   - Verify reference integrity: all `reference` URIs resolve to resources in manifest
-
-3. **Quick structural check** (FHIR builder doesn't change structural CIF):
-   ```bash
-   # Reuse existing /tmp/us500 CIF from case 2
-   clinosim export-fhir --cif-dir /tmp/us500/cif
-   # Inspect Composition.ndjson for correct section[] content
-   ```
-
-4. **Validation**:
-   ```bash
-   pytest tests/unit/output/test_fhir_composition.py -xvs
-   clinosim eval -d /tmp/us500 --only-axes structural   # includes the reference-integrity check
-   ```
-
-**Total iteration time:** ~5 minutes per fix attempt (all Stage 3 only, no CIF regen).
-
----
+A typical loop for a template-narrative fix: generate the structural CIF once (`clinosim test-disease acute_mi -n 1 --format cif -o /tmp/test`), fix the section builder (a free function registered with `@section("<name>")` under `clinosim/modules/document/narrative/renderers/section_builders/`, for example `hpi.py::build_hpi`), then regenerate only Stage 2 and Stage 3 (`clinosim narrate --cif-dir /tmp/test/cif --version-id template`, then `clinosim export-fhir --cif-dir /tmp/test/cif`) and read the Composition text. Before the PR, run a cohort (`clinosim simulate -p 500 --country US --format cif fhir-r4 -o /tmp/us500`) and `clinosim audit run -d /tmp/us500`. A FHIR-builder fix needs Stage 3 only: fix the builder, run `export-fhir` on the existing CIF, and check the cohort with `clinosim eval -d /tmp/us500 --only-axes structural` (it includes the reference-integrity check).
 
 ### Determinism & reproducibility
 
@@ -1377,23 +1075,22 @@ pass structural / narrative CIF separation is
 **Don't**
 - ❌ Do not save display text into CIF (codes only — AD-30).
 - ❌ Do not hard-code FHIR system URIs / diagnosis displays as raw
-  strings (URI-1, MOD-11, DUP-1 / 2 / 3, FA-2 / 4 / 8).
+  strings.
 - ❌ Do not use `random.random()` / stdlib `random` / module-level
-  mutable globals (AD-16; DET-4's `_prev_diet` is a cautionary
-  case).
+  mutable globals (AD-16).
 - ❌ Do not edit the core dispatch (`_build_bundle`, `run_beta`,
   CLI `--format`) — extend via the registry.
 - ❌ Do not define shared types inside an engine. Do not leave a
   public name out of the README `## Public API`.
 - ❌ Do not import private functions (`_sample_occupation` etc.)
-  from another module (MOD-7 / TYP-5) — promote them to the
+  from another module — promote them to the
   locale's public utility.
 - ❌ Do not fabricate codes; do not swallow YAML errors with
-  `except Exception: pass` (CODES-7).
+  `except Exception: pass`.
 - ❌ Do not drop `ctx.country` in an output adapter, or `country=`
   when calling `determine_flag()`.
 - ❌ Do not define per-venue baseline values or lookup tables that
-  drift (DUP-1).
+  drift.
 
 ## Adding a new patient profile fixture (AD-66)
 

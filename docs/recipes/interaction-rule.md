@@ -45,7 +45,7 @@ pytest tests/unit/drug_safety tests/unit/modules/drug_safety tests/unit/modules/
 python scripts/verify_medical_stats.py <cohort_dir> US   # and JP, on a p=1000 cohort of your branch
 ```
 
-`verify_medical_stats.py` prints `contraindicated_pair_count (major + contraindicated)`: it must stay `0` (the gate skips such a pair, so a nonzero count means a prescription got past it). A decision log that answers "why did my rule not fire for this patient" is a separate change of the same series and is not available yet; until then the fired counters of the corpus are the check that a path ran.
+`verify_medical_stats.py` prints `contraindicated_pair_count (major + contraindicated)`: it must stay `0` (the gate skips such a pair, so a nonzero count means a prescription got past it). To see why a rule did not act for one patient, run the stay with `clinosim simulate --decision-log drug_safety.gate` and read `decisions.log` ([testing](../development/testing.md), "Why did my rule not fire?"); the fired counters of the corpus are the check that a path ran.
 
 ## Sources the rule must cite
 

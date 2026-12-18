@@ -146,7 +146,7 @@ metadata:
 | 救急・外来の病態ファイル (`clinosim/modules/encounter/reference_data/`) | される。`clinosim/modules/encounter/protocol.py` の `EncounterConditionProtocol` による |
 | `clinosim/modules/*/reference_data/` と `clinosim/simulator/reference_data/` のその他のファイル | される。それぞれにモデルがあり、不正なキーや型は読み込みで失敗する |
 | locale のファイル (`clinosim/locale/`) | 一部のみ。約 160 ファイルはどのモデルにも検証されず、`tests/unit/unvalidated_locale_yamls.txt` に一覧がある。基準範囲、コード対応、発生率の表、文言の表でキーを綴り間違えても気付かれずに通り、その値が使われないだけになる |
-| コード表 (`clinosim/codes/data/`) | モデルなし。テストが `clinosim/codes/authoritative/` の公式スナップショットと照合するが、表示名の誤記や誤った対応は通る可能性がある |
+| コード表 (`clinosim/codes/data/`) | モデルなし。テストが公式の出典 (`clinosim/codes/upstream/` の無改変ファイルと `clinosim/codes/authoritative/` のスナップショット) と照合するが、表示名の誤記や誤った対応は通る可能性がある |
 | 長期経過のパターンファイル (`clinosim/locale/shared/longitudinal/`) | パターンが使われるとき、専用のローダが検査する |
 | 検証されるファイルの自由形式の部分 | 任意の形を受け付けるフィールドがある (開いた対応表として型づけされたブロック。たとえば `narrative` の一部)。その中の誤記は気付かれずに通る |
 | `planned:` ブロック | 読まれず、検査されず、影響もない |
@@ -190,7 +190,7 @@ metadata:
 
 1. GitHub でリポジトリをフォークし、変更用のブランチを作ります (1 ブランチにつき 1 つの臨床テーマ)。
 2. ファイルを編集し、出典を追加し、上の確認を実行します。
-3. sign-off の行を付けてコミットします。`git commit -s -m "fix(heart-failure): ..."`。sign-off (Developer Certificate of Origin) は変更を提供する権利があることの表明で、すべてのコミットに必要です。実患者のデータは使わないでください。(GitHub の Web エディタでは、この行を手で入力します。[手軽な方法](README.ja.md#git-を使わない場合の手軽な方法) を参照。)
+3. sign-off の行を付けてコミットします。`git commit -s -m "fix(heart-failure): ..."`。sign-off (Developer Certificate of Origin) は変更を提供する権利があることの表明で、すべてのコミットに必要です。実患者のデータは使わないでください。(GitHub の Web エディタでは、この行は GitHub が付けてくれます。[手軽な方法](README.ja.md#git-を使わない場合の手軽な方法) を参照。)
 4. プルリクエストを開きます。本文に、読んだ出典、変更前後の値、生成された記録で確認したことを書きます。
 5. 自動テストを待ちます。失敗したテストのメッセージには、不足しているファイルや表が示されます。新しい項目の場合は、該当する [recipe](../recipes/README.ja.md) にすべてが載っています。
 

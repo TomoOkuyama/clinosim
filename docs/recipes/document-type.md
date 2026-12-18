@@ -42,7 +42,7 @@ pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_
 
 ## Sources the entry must cite
 
-The LOINC code cites the LOINC release it was read in (the snapshot row); a section LOINC cites its meaning in the reviewed table; the clinical content of the sections cites the standard it follows (HL7 C-CDA section, the Japanese document standard of the country).
+The LOINC code cites the LOINC release it was read in (the bundled release lists it); a section LOINC cites its meaning in the reviewed table; the clinical content of the sections cites the standard it follows (HL7 C-CDA section, the Japanese document standard of the country).
 
 ## See also
 

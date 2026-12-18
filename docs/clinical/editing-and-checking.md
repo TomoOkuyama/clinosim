@@ -146,7 +146,7 @@ Always read one generated patient after a change. The checks are good at structu
 | ED and outpatient condition files (`clinosim/modules/encounter/reference_data/`) | Yes, by `EncounterConditionProtocol` in `clinosim/modules/encounter/protocol.py` |
 | Other files under `clinosim/modules/*/reference_data/` and `clinosim/simulator/reference_data/` | Yes, each has a model; a bad key or type fails at load |
 | Locale files (`clinosim/locale/`) | Only partly. About 160 are not validated by any model, listed in `tests/unit/unvalidated_locale_yamls.txt`. A misspelled key in a reference range, a code mapping, a rate table or a wording table passes silently and the value is simply not used |
-| Code tables (`clinosim/codes/data/`) | No model. Tests compare them with the official snapshots in `clinosim/codes/authoritative/`, but a mistyped display name or a wrong mapping may pass |
+| Code tables (`clinosim/codes/data/`) | No model. Tests compare them with the official sources (the unmodified files in `clinosim/codes/upstream/` and the snapshots in `clinosim/codes/authoritative/`), but a mistyped display name or a wrong mapping may pass |
 | Longitudinal pattern files (`clinosim/locale/shared/longitudinal/`) | Checked by their own loaders when a pattern is used |
 | Free-form parts of a validated file | Some fields accept any shape (blocks typed as an open mapping, for example parts of `narrative`). A typo inside them passes silently |
 | `planned:` blocks | Never read, never checked, no effect |
@@ -190,7 +190,7 @@ These clinical rules are Python constants or logic. They are not editable as dat
 
 1. Fork the repository on GitHub and create a branch for your change (one clinical topic per branch).
 2. Edit the file or files, add the source, and run the checks above.
-3. Commit with a sign-off line: `git commit -s -m "fix(heart-failure): ..."`. The sign-off (Developer Certificate of Origin) states that you may contribute the change; every commit needs it. Do not use real patient data. (In the GitHub web editor, the line is typed by hand: see [the lighter path](README.md#a-lighter-path-if-you-do-not-use-git).)
+3. Commit with a sign-off line: `git commit -s -m "fix(heart-failure): ..."`. The sign-off (Developer Certificate of Origin) states that you may contribute the change; every commit needs it. Do not use real patient data. (In the GitHub web editor, GitHub adds the line for you: see [the lighter path](README.md#a-lighter-path-if-you-do-not-use-git).)
 4. Open a pull request. In its text, give the source you read, the old and new values, and what you saw in the generated record.
 5. Wait for the automatic tests. If a test fails, its message names the missing file or table; for a new item, the matching [recipe](../recipes/README.md) lists everything.
 

@@ -13,8 +13,9 @@ bash scripts/reproduce.sh
 ```
 
 The script runs `clinosim simulate --format fhir` twice per locale
-(US + JP by default; JP with `--allow-legacy`, so no JP-CLINS package is
-needed) to two isolated temp directories, sha256s every
+(US + JP by default; JP with `--allow-legacy`, so the script also runs
+without the JP-CLINS package; the nightly workflow fetches the package, so
+there JP runs on the released code path) to two isolated temp directories, sha256s every
 NDJSON + CIF JSON, and diffs the hash lists. Exit 0 = byte-identical,
 exit 1 = determinism regression with the offending file(s) listed.
 
@@ -43,13 +44,13 @@ exit 1 = determinism regression with the offending file(s) listed.
 
 ## Underlying invariants
 
-Per [AD-16](../reference/design.md):
+Per AD-16 ([design principles](../architecture/design-principles.md)):
 
 - Every module derives a sub-seed from a master seed; no
   `random.random()` or global RNG state.
 - Determinism means the same options (seed, population, dates,
-  country, knobs) give byte-identical output on any machine (AD-74,
-  which supersedes the per-order lab RNG isolation of AD-59). A change
+  country, knobs) give byte-identical output on any machine (AD-74; the
+  per-order lab RNG isolation of AD-59 is retired). A change
   to code, YAML or options may change the data of other patients; its
   pull request states which outputs moved and why. A refactor-only
   change shows a byte-diff of 0.
@@ -58,7 +59,7 @@ Per [AD-16](../reference/design.md):
   options still give the same bytes; it does not require other outputs to
   stay as they were.
 
-## Cross-platform byte-identity (v0.5.0+)
+## Cross-platform byte-identity
 
 The above invariants get you byte-identical output **within the same
 CPU architecture** (two Mac ARM runs match; two x86 Linux runs match).
@@ -71,7 +72,7 @@ only for basic arithmetic + `sqrt` — not for transcendentals. Apple
 Silicon and glibc `libm` differ at the last few ULP, and any single
 drift shifts the numpy RNG cursor for every subsequent draw.
 
-Since v0.5.0, clinosim ships `clinosim.determinism` — a bit-reproducible
+clinosim ships `clinosim.determinism` — a bit-reproducible
 drop-in for those three variates on top of two primitives that ARE
 bit-identical everywhere:
 
@@ -86,10 +87,7 @@ API. **No user action is required** — the module is on by default.
 Verified against a fresh regen on Mac ARM (macOS 26, Python 3.12.7,
 numpy 2.5.1, mpmath 1.3.0) vs an H100 x86 Ubuntu host (Python 3.12.3,
 numpy 2.5.2, mpmath 1.4.1): US p=100 s=42 → 24/24 files identical, US
-p=500 s=42 → 25/25 files identical. See
-[`docs/reviews/2026-08-28-cross-platform-determinism.md`](../reviews/2026-08-28-cross-platform-determinism.md)
-for the full story (problem statement, root cause, algorithm design,
-verification, lessons).
+p=500 s=42 → 25/25 files identical.
 
 ## When determinism breaks
 
@@ -100,8 +98,7 @@ If `scripts/reproduce.sh` reports a regression:
    difference (`export CLINOSIM_REPRO_KEEP_OUTPUT=1` and re-run).
 3. The most common cause is Python's builtin `hash()` on a string
    (salted by `PYTHONHASHSEED`) — replace with
-   `hashlib.sha256(...).hexdigest()`. 2026-07-12 P1-7 uncovered exactly
-   this defect in the immunization module's synthetic lot-number
-   generator.
+   `hashlib.sha256(...).hexdigest()`.
 
-More context: [feedback / determinism story](https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md).
+The determinism rules for new code are in the
+[determinism and RNG specification](../design-guides/determinism-and-rng-spec.md).

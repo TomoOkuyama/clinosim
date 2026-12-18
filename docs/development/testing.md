@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A2). Update the pointer in README when this file's heading changes. -->
-
 # Testing
 
 ```bash
@@ -7,8 +5,8 @@ source .venv/bin/activate
 
 # Select by directory, not by marker: markers are incomplete
 # (`-m unit` skips a fifth of tests/unit), the directories are what CI runs.
-pytest tests/unit -n 4                      # about 17,000 tests; about 32 min summed serial, so use xdist
-pytest tests/integration -n 4               # cross-module (includes the reproduce.sh gate); about 2.7 h summed serial
+pytest tests/unit -n 4                      # about 25,000 tests; about 38 min summed serial, so use xdist
+pytest tests/integration -n 4               # cross-module (includes the reproduce.sh gate); about 2.8 h summed serial
 pytest tests/e2e                            # E2E + golden tests (CI runs test_alpha_golden.py and test_identity_jp.py)
 pytest tests/regression -m regression       # narrative goldens (see below)
 pytest tests/invariants                     # record invariants (see below)
@@ -33,37 +31,12 @@ pytest $(python scripts/ci_split_by_file.py --splits 2 --group 1 tests/unit) -n 
 
 ### Reproducibility
 
-clinosim guarantees **byte-identical output** for a given
-`(seed, config, country, start, end, population)` tuple within a MINOR
-release line — wall-clock / git-dependent metadata (`fhir_r4/manifest.json`,
-`fhir_r4/_generator_metadata.json`, `cif/metadata.json`, narrative-pass
-`manifest.json`) is expected to differ, everything else must match.
-
-Verify at any time:
-
-```bash
-bash scripts/reproduce.sh
-```
-
-The script runs `clinosim simulate --format fhir` twice per locale
-(US + JP by default; JP is passed `--allow-legacy`, which only matters when
-no JP-CLINS package is found; the nightly workflow fetches the package
-and sets `CLINOSIM_JP_CLINS_PKG_DIR`, so JP runs on the released code path) to two isolated temp directories, sha256s every
-NDJSON + CIF JSON, and diffs the hash lists. Exit 0 = byte-identical,
-exit 1 = determinism regression with the offending file(s) listed in
-the diff. Environment variables `CLINOSIM_REPRO_COUNTRIES`,
-`CLINOSIM_REPRO_POPULATION`, `CLINOSIM_REPRO_SEED`,
-`CLINOSIM_REPRO_START`, `CLINOSIM_REPRO_END` override the defaults.
-
-CI runs it on every push and PR through
-`tests/integration/test_full_reproducibility.py` (integration job), and
-the `reproducibility` job in `nightly.yml` runs it daily, so a
-regression trips the merge gate before code lands.
+Given the same options, clinosim writes byte-identical output. Verify it at any time with `bash scripts/reproduce.sh`, which generates a US and a JP cohort twice and compares the hashes of every NDJSON and CIF JSON file. CI runs it on every push and pull request through `tests/integration/test_full_reproducibility.py`, and the `reproducibility` job of `nightly.yml` runs it daily. The guarantee, the environment variables of the script and what to do when it fails are in [Reproducibility](reproducibility.md).
 
 ### Narrative goldens (`tests/regression`)
 
 The canonical patient profiles under `tests/fixtures/patient_profiles/` have
-narrative goldens that CI compares on every pull request (AD-66, Issue #3982).
+narrative goldens that CI compares on every pull request.
 A golden is one file per document,
 `<profile>/<variant>/<document_id>.json`, where `<variant>` is `template` or
 `llm-<tag>` (today `llm-mock`).
@@ -99,7 +72,7 @@ CI runs `pytest tests/invariants` on every pull request and push in the `invaria
 
 ### Why did my rule not fire? (`clinosim simulate --decision-log`)
 
-The fired counters say how often a path ran in a whole run; the structured log says what the run is doing. Neither says why one rule did not act for one patient. The per-patient decision log does (Issue #4594): a rule that has reached its verdict records it, with the patient, the encounter, the hospital day, whether it fired and why. It is off by default and changes nothing that is generated: it draws no random number, no simulation code reads it, and the file is named `decisions.log` so that `run_corpus.py compare` and the hash of `scripts/reproduce.sh` (every `*.json` and `*.ndjson`) leave it out.
+The fired counters say how often a path ran in a whole run; the structured log says what the run is doing. Neither says why one rule did not act for one patient. The per-patient decision log does: a rule that has reached its verdict records it, with the patient, the encounter, the hospital day, whether it fired and why. It is off by default and changes nothing that is generated: it draws no random number, no simulation code reads it, and the file is named `decisions.log` so that `run_corpus.py compare` and the hash of `scripts/reproduce.sh` (every `*.json` and `*.ndjson`) leave it out.
 
 ```bash
 clinosim simulate -p 200 -s 42 --country US -o out --decision-log                       # every rule
@@ -123,7 +96,7 @@ A `fired: false` line with a `reason` is the answer to "why not": for `complicat
 A refactoring must not change any output, and it is proven only on a run in
 which the moved code executed: a cohort of a few hundred patients can be
 byte-identical without ever reaching a path that fires once per thousand
-stays. Three pieces work together (Issue #3976):
+stays. Three pieces work together:
 
 - **Forced-scenario corpus** — `tests/refactor_corpus/scenarios/`: one file per
   scenario (`<NNN>_<id>.yaml`; `NNN` orders the output, the keys every scenario
@@ -138,10 +111,10 @@ stays. Three pieces work together (Issue #3976):
   with the test-only `ForcedScenario.force_complications`, which only
   `run_forced` reads. The test-only `force_death_day` ends the stay in death on a
   stated hospital day and `force_alive_through_day` keeps the stay in hospital and
-  alive through one (Issue #4591); both are read by `run_forced` alone.
+  alive through one; both are read by `run_forced` alone.
   `tests/refactor_corpus/run_corpus.py` generates it (CIF,
   template narratives, FHIR R4, one directory per scenario).
-  A scenario of `kind: stay_followup` (Issue #4351) follows one forced stay past
+  A scenario of `kind: stay_followup` follows one forced stay past
   its discharge with the forward loop's own steps: the person's profile from the
   patient cache, the stay, the write-back to the person
   (`helpers._deactivate_to_layer1`), the post-discharge visit
@@ -161,7 +134,7 @@ stays. Three pieces work together (Issue #3976):
   country list): `check` prints it as `KNOWN DEFECT`, does not fail on it, and
   fails once it fires so the mark is removed with the fix. The check also runs
   on every pull request: `tests/invariants/test_cohort_invariants.py` checks the
-  counters of the corpus the `invariants` job already generates (Issue #4588),
+  counters of the corpus the `invariants` job already generates,
   so a behaviour change that silences an expected path fails there, not only on
   the `refactoring` label.
 - **The comparison** — `scripts/refactor-diff.sh <base> <head>` checks out
