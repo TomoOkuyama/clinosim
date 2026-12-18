@@ -104,7 +104,7 @@ from clinosim.modules.encounter.engine import (
 
 from clinosim.modules.encounter.protocol import (
     EncounterConditionProtocol,      # Pydantic BaseModel
-    EncounterNarrativeSpec,          # narrative wrapper (α-min-2 Task 6)
+    EncounterNarrativeSpec,          # narrative wrapper
     OutpatientSoapTemplate,          # SOAP note field
     EdNoteTemplate,                  # ED physician note field
     EdPhysicalExam,                  # ED physical exam sub-model
@@ -156,6 +156,7 @@ from clinosim.modules.encounter.timing import (
 
 ## 依存
 
+- `clinosim.modules._shared` — `get_attr_or_key` (`discharge_outcome.py`)。
 - `pydantic` — schema (`extra="forbid"`)。
 - `yaml` — YAML パーサ。
 - `clinosim.types.encounter` — `Encounter`, `EncounterStatus`,

@@ -5,7 +5,10 @@
 > the encounter flow itself is implemented in `clinosim/simulator/`.
 > Symbols named only here — `DiseaseEvent`, `HospitalProfile`,
 > `EncounterEvent`, `EncounterTransition`, `DocumentationRequirement`,
-> `ConsentRecord`, `LLMClinicalContext` — do not exist.
+> `ConsentRecord`, `LLMClinicalContext` — do not exist. The same holds for the
+> encounter-type names and consent types used only in the design sections below
+> (for example `CHRONIC_MANAGEMENT_VISIT`, `PRENATAL_CHECKUP`,
+> `SEASONAL_ALLERGY_FLARE`, `informed_consent_procedure`, `restraint_consent`).
 
 ## Purpose
 Define the types of clinical encounters (outpatient, ED, inpatient, ICU, day surgery, rehab) and manage their workflow as state machines. Each encounter type determines the sequence of events, documentation requirements, and transitions to other encounter types.
@@ -837,13 +840,6 @@ def evaluate_discharge_criteria(patient, state, country, disease_protocol):
 | Health checkup | nursing, order, observation | Measurements, labs, imaging |
 
 ---
-
-## Open Questions
-- [ ] Pre-hospital phase: ambulance transit time, EMS handoff documentation
-- [ ] Encounter numbering scheme: sequential per facility per year? UUID?
-- [ ] Rehabilitation encounter daily schedule detail (PT/OT/ST sessions)
-- [ ] How to model "observation" status (US: < 2 midnights, not formal admission)
-- [ ] Concurrent encounters: patient in inpatient ward visiting radiology department
 
 ### Consent and documentation model
 

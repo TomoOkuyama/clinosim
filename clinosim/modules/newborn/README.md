@@ -7,7 +7,7 @@ birth admission that no other module owns. Fills the gap between
 `simulator/perinatal.py` (owns Encounter + Patient shells) and
 `clinosim.modules.pediatric` (owns post-discharge well-child visits).
 
-Filed under Issue #1252. The module-boundary rationale + why a
+The module-boundary rationale + why a
 dedicated module beats folding into `perinatal.py` or `pediatric/` is
 in the [#1252 design comment](https://github.com/TomoOkuyama/clinosim/issues/1252).
 
@@ -15,26 +15,26 @@ in the [#1252 design comment](https://github.com/TomoOkuyama/clinosim/issues/125
 
 - **In scope**: birth-admission clinical events that fire on the
   baby-side CIF record (`condition_event.condition_type ==
-  "newborn_birth"`). All #1252 slices are implemented:
+  "newborn_birth"`). All of the following are implemented:
   - Vitamin K prophylaxis (`MedicationAdministration` — JP oral K2
-    syrup on days 0 / 7 when inside the stay, US 1 mg IM — N2).
+    syrup on days 0 / 7 when inside the stay, US 1 mg IM).
   - Shift-cadence vital signs from the newborn's `baseline_vitals`
-    (`VitalSignRecord` — N3); each measurement varies around the baseline
+    (`VitalSignRecord`); each measurement varies around the baseline
     within the newborn normal range (`shift_vitals.measurement`: HR
     110-160, RR 30-60, T 36.5-37.5, SpO2 >= 95), drawn from a per-stay
     sub-stream (Issue #2989).
   - Apgar score at 1 min / 5 min (`Observation`, LOINC 9272-6 /
-    9274-2 — N4).
-  - AABR hearing screen (`Procedure`, SNOMED 413083006 — N5).
+    9274-2).
+  - AABR hearing screen (`Procedure`, SNOMED 413083006).
   - Tandem-MS metabolic mass screen (`Procedure`, SNOMED 428447008,
     plus `ServiceRequest` + `Specimen` + `Observation` +
-    `DiagnosticReport` workflow — N6 / N6b). The report and its
+    `DiagnosticReport` workflow). The report and its
     result name the per-country screening-laboratory `Organization`
     (`metabolic_screen.performer_organization` in the YAML) as
     `performer`.
   - Transcutaneous bilirubin (one trajectory per baby: a per-baby level shared by days 1-3, `bilirubin.level_correlation`, each day's marginal the configured normal; Issue #3668; a peak at or above `bilirubin.documentation_threshold_mg_dl` adds P59.9 neonatal jaundice to the birth encounter's diagnoses, Issue #3669), CCHD pulse-ox screen (`Observation`) and
     US erythromycin ophthalmic prophylaxis (`MedicationAdministration`;
-    JP config declares no drug, so nothing is emitted) — N7.
+    JP config declares no drug, so nothing is emitted).
 - **Once-per-newborn dedup** (Issue #1736): siblings delivered by the
   same mother share `patient_id = "<mother_id>-BABY"`, so the hearing
   and metabolic screens are gated by a module-level
@@ -137,7 +137,7 @@ vitamin_k:
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `get_attr_or_key`, `set_attr_or_key`, `is_jp`.
+- `clinosim.modules._shared` — `get_attr_or_key`, `set_attr_or_key`.
 - `clinosim.codes` — `code_exists`, `display`, `loinc_for`, `snomed_for`, `procedure_anesthesia`, `ucum_quantity` and the LOINC / SNOMED maps.
 - `clinosim.locale` — `t`, `language_slot`, `localized_field`, `narrative_label` (output text per language).
 - `clinosim.countries` — `lang_for` (lazy import in `enricher.py`).
@@ -175,7 +175,7 @@ The metabolic screen is drawn once (`draw_metabolic_screen`: verdict,
 turnaround day, reporting hour) and the same `MetabolicScreenDraw` goes to
 the heel-stick Procedure and the workflow payload, which both read the
 result time. The giving nurse is a stable function of the order id
-(`stable_nurse`), so it draws no RNG either. There is no Vitamin K coverage-miss / declined path yet.
+(`stable_nurse`), so it draws no RNG either. There is no Vitamin K coverage-miss / declined path.
 
 ## Testing
 

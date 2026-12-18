@@ -17,8 +17,8 @@ architecture view lives in [`AGENTS.md`](../../AGENTS.md) and
 
 ## Design conventions shared by all modules
 
-Every module README follows the same **canonical 11-section
-structure** (established in the s88k full-revision campaign):
+Every module README follows the same **canonical
+12-section structure**:
 
 1. Title — module path + one-line description
 2. Purpose
@@ -55,8 +55,7 @@ Cross-module invariants:
 - **Data-driven**: clinical parameters live in `reference_data/*.yaml`
   next to the engine (or in
   [`clinosim/locale/<country>/`](../locale/) for locale-scoped data)
-  — never in Python literals. [Issue #637](https://github.com/TomoOkuyama/clinosim/issues/637)
-  is the sweep that removed the last inline thresholds.
+  — never in Python literals.
 - **Locale-aware output, locale-independent core**: engines produce
   neutral CIF; the [`output/`](output/README.md) adapters render it
   per country. Code systems come from
@@ -76,7 +75,7 @@ Cross-module invariants:
 | [`identity/`](identity/README.md) | Country-pluggable patient identifiers + insurance records (AD-54, `providers/*.py`). |
 | [`sdoh/`](sdoh/README.md) | Social-determinants reference data (smoking / alcohol SNOMED + LOINC — data-only variant). |
 | [`family_history/`](family_history/README.md) | First-degree relative history synthesis. |
-| [`pediatric/`](pediatric/README.md) | Pediatric encounter emission (well-child / immunization / acute / behavioural — Issue #760). |
+| [`pediatric/`](pediatric/README.md) | Pediatric encounter emission (well-child / immunization / acute / behavioural). |
 | [`metabolic/`](metabolic/README.md) | BMI-derived + metabolic-cluster chronic conditions (E66 / E88.81 / K76.0 / G47.30, POST_POPULATION order=15–18); statin monitoring and DKA resolution rules. |
 
 ### Clinical state
@@ -94,14 +93,14 @@ Cross-module invariants:
 
 | Module | Purpose |
 | --- | --- |
-| [`encounter/`](encounter/README.md) | Encounter-condition registry (52 YAMLs) + inpatient daily-cycle timeline. |
+| [`encounter/`](encounter/README.md) | Encounter-condition registry (47 YAMLs) + inpatient daily-cycle timeline. |
 | [`triage/`](triage/README.md) | ED triage sampling (JTAS / ESI, POST_ENCOUNTER order=93). |
-| [`diagnosis/`](diagnosis/README.md) | Bayesian differential-diagnosis engine + Issue #551 non-specific codes. |
+| [`diagnosis/`](diagnosis/README.md) | Bayesian differential-diagnosis engine + non-specific symptom codes. |
 | [`order/`](order/README.md) | Order placement + panel grouping + treatment classifier + AD-60 audit. |
 | [`procedure/`](procedure/README.md) | Surgical + bedside procedure + rehab session generation. |
-| [`imaging/`](imaging/README.md) | Imaging study + series + radiology report (Tier 1 #2 chain, AD-60 audit). |
+| [`imaging/`](imaging/README.md) | Imaging study + series + radiology report (AD-60 audit). |
 | [`device/`](device/README.md) | ICU device placement (CVC / catheter / ventilator, POST_ENCOUNTER order=70) and the catheter removal rule (`device_removal`). |
-| [`newborn/`](newborn/README.md) | Newborn birth-admission clinical workup (POST_ENCOUNTER order=90, Issue #1252). |
+| [`newborn/`](newborn/README.md) | Newborn birth-admission clinical workup (POST_ENCOUNTER order=90). |
 
 ### Observations & therapy
 
@@ -113,7 +112,7 @@ Cross-module invariants:
 | [`allergy/`](allergy/README.md) | Patient allergy sampling (POST_POPULATION order=10). |
 | [`immunization/`](immunization/README.md) | Adult vaccine history from CVX schedule. |
 | [`health_checkup/`](health_checkup/README.md) | JP employer-provided health checkup (opt-in, POST_RECORDS order=70). |
-| [`monitoring/`](monitoring/README.md) | Chronic-medication → monitoring-lab injection (Issue #757). |
+| [`monitoring/`](monitoring/README.md) | Chronic-medication → monitoring-lab injection. |
 | [`prophylaxis/`](prophylaxis/README.md) | VTE chemoprophylaxis for inpatient stays ≥ 48 h (POST_ENCOUNTER order=75). |
 | [`drug_safety/`](drug_safety/README.md) | Class-based contraindication gate + alternative-drug substitution at prescribing time. |
 
@@ -127,7 +126,7 @@ Cross-module invariants:
 | [`care_level/`](care_level/README.md) | JP 要介護度 assignment (POST_RECORDS order=60, JP-only). |
 | [`code_status/`](code_status/README.md) | Resuscitation-status tier assignment (POST_RECORDS order=50). |
 | [`resuscitation/`](resuscitation/README.md) | CPR procedure and epinephrine doses of a full-code in-hospital death (POST_RECORDS order=55). |
-| [`hai/`](hai/README.md) | HAI onset sampling (CLABSI / CAUTI / VAP) + Phase 3a lift + AD-60 audit. |
+| [`hai/`](hai/README.md) | HAI onset sampling (CLABSI / CAUTI / VAP) + AD-60 audit. |
 
 ### Documents
 

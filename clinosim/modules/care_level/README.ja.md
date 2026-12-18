@@ -9,10 +9,11 @@ JP コホートの全患者に対して介護保険の認定区分
 書き込む AD-55 Base モジュール。下流の FHIR + CSV adapter が同 field
 を読み、social-history の `Observation` および `care_level.csv` を出力する。
 
-本モジュールは **JP 限定**。US その他の国では enricher は登録段階で
-無効化され (`assign_care_level` 自体も非 JP では `""` を返す)、
-`care_level` は既定の `""` のままなので、`Observation` は出ず CSV の
-当該列は空になる。
+本モジュールは **JP 限定**: 国別プロファイル
+(`clinosim/locale/<country>/country.yaml` の `features:`) の `care_level` が
+JP でのみ on。US その他の国では enricher は登録段階で無効化され
+(`assign_care_level` 自体も feature が off なら `""` を返す)、`care_level` は
+既定の `""` のままなので、`Observation` は出ず `care_level.csv` の行も書かれない。
 
 ## Scope
 
@@ -69,8 +70,9 @@ tier が `independent` の場合に `""` を返す。それ以外は `jp-care-le
 
 ## 依存
 
-- `clinosim.modules._shared` — `is_jp` (国別ゲート)、
-  `normalize_probabilities` (`fallback="raise"`)、
+- `clinosim.country_profile` — `country_profile(country).feature("care_level")`
+  (国別ゲート)。
+- `clinosim.modules._shared` — `normalize_probabilities` (`fallback="raise"`)、
   `get_attr_or_key` / `set_attr_or_key`。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
 - `clinosim.codes` (間接、FHIR builder 経由) — LOINC と
@@ -119,8 +121,8 @@ clinosim/modules/care_level/
 `register_builtin_enrichers` で登録:
 
 - `name="care_level"`, `stage=POST_RECORDS`, `order=60`,
-  `enabled=lambda c: is_jp(getattr(c, "country", "US"))` — 登録段階で
-  JP gate。
+  `enabled=lambda c: country_profile(c.country).feature("care_level")` —
+  登録段階で JP gate。
 - `code_status` (order 50) の後、`medication_monitoring` (order 65)
   と JP 限定の `health_checkup` (order 70) の前に実行。
 
@@ -129,8 +131,8 @@ clinosim/modules/care_level/
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | `record["care_level"]` から `care_level.csv` を書き出し。 |
-| FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/encounters/care_level.py`](../output/fhir_r4/encounters/care_level.py) (`_bb_care_level`) | social-history `Observation`、id は patient id から導出した opaque な `carelevel-<hash>` (identifier に元 key を保持)、`code` = LOINC 80391-6 (JP では `text = "要介護度"`)、`valueCodeableConcept` = `jp-care-level` コード。`effectiveDateTime` は SDOH パターン (最初の encounter 入院時刻) を踏襲。JP encounter は `meta.profile = JP_Observation_Common` を付与。PR2 G2 (2026-06-24) で旧 `_fhir_sdoh.py` から single-responsibility 分離。 |
-| Enricher registry | [`clinosim/simulator/enrichers.py:280`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
+| FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/encounters/care_level.py`](../output/fhir_r4/encounters/care_level.py) (`_bb_care_level`) | social-history `Observation`、id は patient id から導出した opaque な `carelevel-<hash>` (identifier に元 key を保持)、`code` = LOINC 80391-6 (JP では `text = "要介護度"`)、`valueCodeableConcept` = `jp-care-level` コード。`effectiveDateTime` は SDOH パターン (最初の encounter 入院時刻) を踏襲。JP encounter は `meta.profile = JP_Observation_Common` を付与。 |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
 
 ## テスト
 

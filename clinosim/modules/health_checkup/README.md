@@ -17,7 +17,7 @@ is computed from the height and weight charted on the checkup encounter
 (`encounter_anthropometrics`, Issue #3167).
 
 Default OFF — the module only fires when
-`SimulatorConfig.modules["health_checkup"] == True` and `country == "JP"`.
+`SimulatorConfig.modules["health_checkup"] == True` and the country profile's `health_checkup` feature is on (JP only; `features:` in `clinosim/locale/<country>/country.yaml`).
 Off keeps the simulator's default acute-hospital shape unchanged.
 
 ## Scope
@@ -27,8 +27,7 @@ Off keeps the simulator's default acute-hospital shape unchanged.
   before the snapshot, falling back to 2026-12-31 when no snapshot is
   set; one checkup per patient regardless of simulation length), age-tier checkup-type dispatch
   (40-64 → 事業者健診, 65-74 → 特定健診, 75+ → 広域連合健診 —
-  MVP single-tier dispatch; insurance-based refinement deferred to a
-  future sub-PR), CHECKUP encounter build (`CHK-{patient_id}-001`,
+  single-tier dispatch by age, not by insurance type), CHECKUP encounter build (`CHK-{patient_id}-001`,
   09:00-11:00 the same day, department `health_checkup`), five LAB
   `Order`s sharing `panel_key="Checkup"` (→ 1 ServiceRequest + 1
   DiagnosticReport + 5 Observations), all appended as a new
@@ -41,7 +40,7 @@ Off keeps the simulator's default acute-hospital shape unchanged.
   [`clinosim.modules.document.narrative`](../document/narrative/README.md)
   post-simulation (AD-65 Stage 2); FHIR Composition + section text
   emission ([`clinosim.modules.output.fhir_r4.documents`](../output/fhir_r4/documents/README.md));
-  insurance-based checkup-type refinement (future sub-PR);
+  insurance-based checkup-type refinement;
   non-JP cohorts.
 
 ## Public API
@@ -54,7 +53,7 @@ from clinosim.modules.health_checkup import (
 ```
 
 Internal helpers (in `engine.py`) — not part of the public surface
-but useful for tests: `_patient_selected(patient_id)`,
+but useful for tests: `_patient_selected(rng)`,
 `_pick_checkup_type(age)`, `_pick_checkup_date(snapshot_date)`,
 `_derive_checkup_values(patient, rng, *, charted_bmi)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
 `_build_checkup_encounter`, `_build_checkup_lab_results`,
@@ -86,7 +85,7 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `is_jp`, `get_attr_or_key`.
+- `clinosim.modules._shared` — `get_attr_or_key`.
 - `clinosim.modules.health_checkup._checkup_thresholds` — every
   physiologic bound, measurement-noise SD, interpretation cutoff,
   reference range, and age tier used by the value-derivation
@@ -126,8 +125,8 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 - Module-level constants (`engine.py`):
   - `HEALTH_CHECKUP_SUBSET_RATE = 0.30` — deterministic subset
-    fraction. MVP calibration; future sub-PR may narrow to patients
-    with `employment_status` = employed.
+    fraction. It is a calibration constant; the subset is not narrowed to
+    patients with `employment_status` = employed.
   - `HEALTH_CHECKUP_MIN_AGE = 40` — minimum age for eligibility.
 - Age-tier dispatch (`_pick_checkup_type`):
   - Ages 40-64 → `"occupational"` (事業者健診, 労安衛法定).
@@ -169,11 +168,11 @@ Registered in
 under `register_builtin_enrichers`:
 
 - `name="health_checkup"`, `stage=POST_RECORDS`, `order=70`.
-- `enabled=_health_checkup_enabled` — requires
-  `is_jp(config.country)` AND `config.module_enabled("health_checkup")`.
-  `None`-safe fallback (mirrors the `care_level` pattern) so
-  registry-helper tests with `ctx.config=None` still pass.
-- Runs after every other POST_RECORDS enricher (nursing 20 /
+- `enabled=_health_checkup_enabled` — requires the country profile's
+  `health_checkup` feature (`country_profile(config.country).feature("health_checkup")`)
+  AND `config.module_enabled("health_checkup")`. `None`-safe (mirrors the `care_level`
+  pattern) so registry-helper tests with `ctx.config=None` still pass.
+- Runs after the other content-adding POST_RECORDS enrichers (nursing 20 /
   immunization 30 / family_history 40 / code_status 50 /
   care_level 60 / medication_monitoring 65), so the CHECKUP encounter cannot shift the RNG
   stream those earlier enrichers depend on.

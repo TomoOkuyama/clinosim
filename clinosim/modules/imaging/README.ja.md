@@ -2,7 +2,7 @@
 
 ## 概要
 
-always-on AD-55 module (Tier 1 #2 imaging chain, AD-62)。disease
+always-on module。disease
 YAML の `imaging_orders[]` entry を読み、
 `ImagingStudyRecord` + view 別 `ImagingSeries` + `RadiologyReport`
 を `CIFPatientRecord.extensions["imaging"]` に materialize する。
@@ -51,8 +51,8 @@ multi-series 展開ロジックは必ず `engine._expand_views_to_series` に
   該当が無ければ正常読影。`body_sites.yaml` の
   `covers_other_sites` は全身 study を示し、order module の
   `drop_legacy_duplicate_imaging` は全部位を覆うものとして扱う。
-- **In scope (audit)**: [`audit.py`](audit.py) — 4 番目の per-module
-  AD-60 plug-in (hai, antibiotic, order の次)。7 個の
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
+  AD-60 plug-in。7 個の
   `canonical_constants` (`IMAGING_STUDY_ID_PREFIX`
   / `ENDPOINT_ID_PREFIX` / `RADIOLOGY_REPORT_ID_PREFIX` /
   `IMAGING_CATEGORY_SNOMED` / `IMAGING_CATEGORY_V2_0074` /
@@ -105,7 +105,7 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
 
 ## 決定論
 
-- サブ seed オフセット `0x4947` (`"IG"`, Tier 1 #2 PR1) —
+- サブ seed オフセット `0x4947` (`"IG"`) —
   [`clinosim/seeding.py`](../../seeding.py) の
   `ENRICHER_SEED_OFFSETS["imaging"]` に登録済み。
 - Per-order サブ RNG:
@@ -211,7 +211,7 @@ clinosim/modules/imaging/
   inference.py                     infer_imaging_metadata whitelist (case-D fallback)
   display.py                       imaging_exam_display: body_sites.yaml の LOINC 英語正式名・画像検査 LOINC コード → レジストリ表示名、それ以外は locale の画像検査表 (Issue #3399, #4139)
   cardiac_report.py                ECG / 冠動脈造影 / 心不全心エコーの report 生成 (Issue #3020, #3451)、radiology template の代わりに使う
-  audit.py                         AD-60 audit plug-in #4 — 15-check lift_firing_proof + basedon_coverage
+  audit.py                         AD-60 audit plug-in — 15-check lift_firing_proof + basedon_coverage
   reference_data/
     modalities.yaml                modality + default_views_by_body_site
     body_sites.yaml                SNOMED body-site カタログ

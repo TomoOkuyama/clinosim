@@ -60,6 +60,13 @@ from clinosim.modules.diagnosis.engine import (
     update_differential,             # (diff, findings, confirmation_threshold=0.90, protocol_lr_table=None) -> DifferentialDiagnosis
     get_current_diagnosis_code,      # (diff, protocol_progression=None, patient_sex=None) -> (icd_code, display)
     discharge_diagnosis_code,        # (diff, *, disease_id, primary_code, protocol_progression=None, patient_sex=None) -> (icd_code, display)
+    discharge_code_is_admissible,    # (code, primary, declared_refinements=None) -> bool — progression の行が入院の退院診断コードとして許される
+)
+from clinosim.modules.diagnosis.organism_code import (
+    isolate_refined_code,            # (disease_id, code, microbiology) -> str — 入院の培養の分離菌に従う菌種別の肺炎・敗血症コード
+)
+from clinosim.modules.diagnosis.visit_diagnosis_refinement import (
+    visit_code_refines_problem,      # (code) -> bool — 一般的な問題リスト項目の脇に置く特定の受診コードか
 )
 from clinosim.modules.diagnosis.nonspecific_codes import (
     UNRESOLVED_DIAGNOSIS_ICD,        # "R69"

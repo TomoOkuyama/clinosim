@@ -8,36 +8,35 @@ module が担当していないものを emit する。
 `clinosim.modules.pediatric` (退院後の well-child 受診を担当) の間の
 ギャップを埋める。
 
-Issue #1252 で起票。module 境界の根拠と、`perinatal.py` や
+module 境界の根拠と、`perinatal.py` や
 `pediatric/` に組み込むより専用 module の方が優れる理由は
-[#1252 の設計コメント](https://github.com/TomoOkuyama/clinosim/issues/1252)
+[Issue #1252 の設計コメント](https://github.com/TomoOkuyama/clinosim/issues/1252)
 にある。
 
 ## Scope
 
 - **In scope**: 新生児側 CIF レコード
   (`condition_event.condition_type == "newborn_birth"`) で発火する
-  出生入院中の臨床イベント。#1252 の全 slice が実装済み:
+  出生入院中の臨床イベント。次をすべて実装済み:
   - ビタミン K 予防投与 (`MedicationAdministration` — JP は入院期間内
-    であれば day 0 / 7 に経口 K2 シロップ、US は 1 mg IM — N2)。
+    であれば day 0 / 7 に経口 K2 シロップ、US は 1 mg IM)。
   - 新生児の `baseline_vitals` からの勤務帯ごとのバイタルサイン
-    (`VitalSignRecord` — N3)。各測定値は baseline を中心に新生児の正常範囲
+    (`VitalSignRecord`)。各測定値は baseline を中心に新生児の正常範囲
     (`shift_vitals.measurement`: 心拍数 110-160、呼吸数 30-60、体温
     36.5-37.5、SpO2 95 以上) の中でばらつき、入院ごとの sub-stream から
     引く (Issue #2989)。
   - 1 分 / 5 分 Apgar スコア (`Observation`、LOINC 9272-6 /
-    9274-2 — N4)。
-  - AABR 聴覚スクリーニング (`Procedure`、SNOMED 413083006 — N5)。
+    9274-2)。
+  - AABR 聴覚スクリーニング (`Procedure`、SNOMED 413083006)。
   - タンデムマス法による先天代謝異常マススクリーニング
     (`Procedure`、SNOMED 428447008、加えて `ServiceRequest` +
-    `Specimen` + `Observation` + `DiagnosticReport` の workflow —
-    N6 / N6b)。report と result の `performer` は国別のスクリーニング
+    `Specimen` + `Observation` + `DiagnosticReport` の workflow)。report と result の `performer` は国別のスクリーニング
     検査機関 `Organization` (YAML の
     `metabolic_screen.performer_organization`)。
   - 経皮ビリルビン (新生児 1 人につき 1 本の推移: 1-3 日目に共通の個体レベル `bilirubin.level_correlation`、各日の周辺分布は設定の正規分布。Issue #3668。ピークが `bilirubin.documentation_threshold_mg_dl` 以上なら出生入院の診断に P59.9 新生児黄疸を追加。Issue #3669)、CCHD パルスオキシメトリスクリーニング
     (`Observation`)、US のエリスロマイシン眼軟膏予防投与
     (`MedicationAdministration`。JP config は薬剤を宣言しないため
-    何も emit されない) — N7。
+    何も emit されない)。
 - **新生児 1 人 1 回の重複排除** (Issue #1736): 同じ母親から生まれた
   兄弟は `patient_id = "<mother_id>-BABY"` を共有するため、聴覚
   スクリーニングと代謝スクリーニングは module レベルの
@@ -133,7 +132,7 @@ vitamin_k:
 
 ## 依存
 
-- `clinosim.modules._shared` — `get_attr_or_key`, `set_attr_or_key`, `is_jp`。
+- `clinosim.modules._shared` — `get_attr_or_key`, `set_attr_or_key`。
 - `clinosim.codes` — `code_exists`, `display`, `loinc_for`, `snomed_for`, `procedure_anesthesia`, `ucum_quantity` と LOINC / SNOMED の map。
 - `clinosim.locale` — `t`, `language_slot`, `localized_field`, `narrative_label` (言語別の出力文)。
 - `clinosim.countries` — `lang_for` (`enricher.py` の関数内の遅延 import)。
@@ -171,7 +170,7 @@ ENRICHER_SEED_OFFSETS["newborn"], <出生 encounter id>)` で作り、各 builde
 `MetabolicScreenDraw` を heel-stick の Procedure とワークフロー payload の
 両方に渡す (どちらも結果時刻を読む)。投与看護師は order id の
 安定関数 (`stable_nurse`) なので、これも RNG を引かない。ビタミン K の
-coverage-miss / 拒否の経路はまだ無い。
+coverage-miss / 拒否の経路は無い。
 
 ## テスト
 

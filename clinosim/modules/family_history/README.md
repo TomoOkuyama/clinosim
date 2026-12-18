@@ -33,7 +33,7 @@ and CSV adapters emit `FamilyMemberHistory` resources and a
   excluded), for every record of that baby; nothing is drawn for it
   (Issue #3689).
 - **Out of scope**: propagating family-history back into the patient's
-  own disease sampling (a Phase 2+ concern that would live in
+  own disease sampling (not modelled; it would live in
   [`clinosim.modules.population`](../population/README.md) risk-factor
   logic), FHIR / CSV serialisation
   ([`clinosim.modules.output`](../output/README.md)), display text
@@ -75,11 +75,11 @@ the ICD base by uppercase-splitting on `.`. Deterministic for a given
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `is_us` / `is_jp`,
-  `normalize_probabilities` (`fallback="raise"`),
+- `clinosim.modules._shared` — `normalize_probabilities` (`fallback="raise"`),
   `get_attr_or_key` / `set_attr_or_key`.
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.types.family_history` — `FamilyMemberHistoryRecord`.
+- `clinosim.countries` — `optional_country_yaml` (the per-country prevalence file); `clinosim.age_bands` — `lookup_age_band`; `clinosim.datafiles` — `load_data_yaml`.
 - `clinosim.codes` (indirect, via the FHIR builder) — ICD-10 and
   HL7 v3-RoleCode display lookup.
 - No dependency on any other `clinosim.modules.*`.
@@ -95,8 +95,7 @@ the ICD base by uppercase-splitting on `.`. Deterministic for a given
     with per-code EN + JA display. **The JA canonical display strings
     are code-by-code** (`"母"` for MTH, `"父"` for FTH, `"natural
     sibling"` / `"兄弟姉妹"` for NSIB) and MUST NOT be inferred
-    from a sibling code — see the file header comment (Issue #369
-    v23 regression) for the exact drift that broke PR #372.
+    from a sibling code — the file header comment describes the drift this rule prevents.
   - `conditions` — per-ICD `{sex, heritability}`.
   - `sibling_count_weights` — 3-element weight for
     `SIBLING_COUNT_OPTIONS = (0, 1, 2)`.
@@ -107,8 +106,7 @@ the ICD base by uppercase-splitting on `.`. Deterministic for a given
 - [`clinosim/locale/us/family_history_prevalence.yaml`](../../locale/us/family_history_prevalence.yaml)
   and [`clinosim/locale/jp/family_history_prevalence.yaml`](../../locale/jp/family_history_prevalence.yaml)
   — `{icd_code: {age_band: {female: rate, male: rate}}}`. `load_prevalence`
-  returns `{}` for unsupported countries (2026-07-02 grand-design
-  contract) — the engine treats an empty map as "everyone unaffected".
+  returns `{}` for unsupported countries — the engine treats an empty map as "everyone unaffected".
 - Module-level constants (in `engine.py`):
   - `SIBLING_COUNT_OPTIONS = (0, 1, 2)` — matches OECD 2020 average
     children-per-household for US + JP.
@@ -146,7 +144,7 @@ Registered in
 |---|---|---|
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | Writes `family_history.csv` from `record["family_history"]` (patient-unique). |
 | FHIR `FamilyMemberHistory` builder | [`clinosim/modules/output/fhir_r4/demographics/family_history.py`](../output/fhir_r4/demographics/family_history.py) | Emits one `FamilyMemberHistory` per relative; ids are opaque `fmh-<12hex>` derived from the structural key `{patient_id}-NN` (kept as an identifier) for write-time de-dup. A relative with no sampled condition gets one `condition` entry coded SNOMED CT 160266009 (the family-history situation; the display comes from the fetched SNOMED CT content, the Japanese label in `text` on JP) so a receiver can tell "history taken, nothing notable" from missing data. |
-| Enricher registry | [`clinosim/simulator/enrichers.py:254`](../../simulator/enrichers.py) | POST_RECORDS registration. |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_RECORDS registration. |
 
 ## Testing
 

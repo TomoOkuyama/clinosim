@@ -7,8 +7,8 @@ and writes it to `PersonRecord.allergies` as a list of `Allergy`
 records with a nested `AllergyReaction`. Downstream FHIR
 `AllergyIntolerance` emission reads the same field. A patient-level
 15 % overall gate decides whether the patient carries any real
-allergen (matching the ~15.3 % baseline the pre-refactor patient
-activator produced); patients who fail the gate get exactly one
+allergen (~15 %, within the 10-20 % range of real documented
+allergy lists); patients who fail the gate get exactly one
 positive NKA (SNOMED `716186003`) record, so the
 list is never empty. Allergic patients get a category-weighted
 primary allergen plus, through an age-conditional polyallergy gate,
@@ -91,9 +91,8 @@ fever is emitted as `Condition` (ICD-10 `J30`), food intolerance as
 `Condition` (`K90.4`), etc. `AllergyIntolerance` is the narrower "the
 clinician wrote this on the allergy chart with a reaction" surface.
 
-The 15% figure is a defensible middle ground within the 10-20% real
-`AllergyIntolerance` documentation band, chosen to match the pre-refactor
-patient activator baseline (~15.3%) so cohort determinism is preserved.
+The 15% figure sits in the middle of the 10-20% real `AllergyIntolerance`
+documentation band.
 
 See [`scripts/audit_realworld_stats_jp.py`](../../../scripts/audit_realworld_stats_jp.py)
 for the correct audit metric (this benchmark note is cross-referenced there).
@@ -133,7 +132,7 @@ for the correct audit metric (this benchmark note is cross-referenced there).
 - Module-level constants (all in `engine.py`):
   - `SUPPORTED_ALLERGEN_CATEGORIES` — frozenset of the three
     canonical categories; must match `allergens.yaml` keys exactly.
-  - `OVERALL_ALLERGY_PREVALENCE = 0.15` — Step-4 calibrated gate
+  - `OVERALL_ALLERGY_PREVALENCE = 0.15` — gate
     rate.
   - `CATEGORY_WEIGHTS` — medication / food / environment
     distribution once the gate fires (relative weights, normalised
@@ -155,8 +154,7 @@ for the correct audit metric (this benchmark note is cross-referenced there).
   `common_reactions[].manifestation_snomed` are validated to exist
   in [`clinosim/codes/data/snomed-ct.yaml`](../../codes/data/snomed-ct.yaml)
   at import time — an unknown code raises rather than falling
-  through to the empty-display case (AD-30 chain, sibling of the
-  `clinosim.codes.code_exists` pattern).
+  through to the empty-display case.
 - The `AllergenConfig` model rejects: (1) empty
   top-level, (2) missing / non-dict `allergens`, (3) key drift vs
   `SUPPORTED_ALLERGEN_CATEGORIES` (both directions), (4) empty
@@ -166,6 +164,10 @@ for the correct audit metric (this benchmark note is cross-referenced there).
   `clinical_status`, `verification_status`), `polyallergy`,
   `cross_reactivity`, `aging` and `minimum_age_months` (one non-negative
   whole number per category; see Scope).
+- `country_codes` (optional, per allergen): the code a country's own profile
+  requires in place of SNOMED CT, as `{system, code}` under a country code
+  (for example `JP`, the JFAGY allergen code system). `country_allergen_code(allergen_code, country)`
+  returns `(registry key, code)` or `None`; the FHIR builder uses it to emit the country code.
 
 ## Directory contents
 
@@ -185,21 +187,22 @@ in `engine.py`.
 
 Registered in
 [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py)
-(`~L119-134`) under `register_builtin_enrichers`:
+under `register_builtin_enrichers`:
 
 - `name="allergy"`, `stage=POST_POPULATION`, `order=10`,
   `enabled=lambda c: True`.
 - Runs at POST_POPULATION order 10 (same order as identity) so
   allergies are available to every downstream enricher and
-  simulation stage. Identity's gate is JP-only, so their execution
-  is disjoint in practice.
+  simulation stage. Identity runs in every country unless a JP run passes
+  `--no-jp-insurance`; the two enrichers are independent (sorted by name,
+  so `allergy` runs first).
 
 ## Output surfaces (consumers)
 
 | Consumer | Where | Role |
 |---|---|---|
 | FHIR `AllergyIntolerance` builder | [`clinosim/modules/output/fhir_r4/conditions/allergy_intolerance.py`](../output/fhir_r4/conditions/allergy_intolerance.py) | Reads `record.allergies` and emits one `AllergyIntolerance` resource per entry. IDs are opaque `allergy-<12hex>` derived from the structural key `{patient_id}-{allergy_id}`; the engine numbers real allergies `"1"`, `"2"`, … and uses `"nka"` for the NKA record. |
-| Enricher registry | [`clinosim/simulator/enrichers.py:127`](../../simulator/enrichers.py) | POST_POPULATION order=10 registration. |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_POPULATION order=10 registration. |
 
 ## Testing
 

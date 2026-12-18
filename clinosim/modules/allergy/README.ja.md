@@ -6,8 +6,8 @@ POST_POPULATION パスで患者ごとのアレルギー list をサンプリン�
 `PersonRecord.allergies` に `Allergy` レコードのリスト
 (`AllergyReaction` を nested) として書き込む。下流の FHIR
 `AllergyIntolerance` emission が同 field を読む。患者レベル 15 % 全体
-gate で実 allergen の有無を決め (pre-refactor patient activator の
-baseline ~15.3 % に一致)、gate 不成立の患者には「既知のアレルギーなし」
+gate で実 allergen の有無を決め (実 EHR のアレルギー記載率 10-20 % の
+範囲内)、gate 不成立の患者には「既知のアレルギーなし」
 (NKA, SNOMED `716186003`) の肯定記録を 1 件置くので list は空にならない。
 アレルギーありの患者は category-weighted の primary allergen に加え、
 年齢条件付き polyallergy gate で最大 3 件の追加 allergen を持つ。
@@ -86,8 +86,7 @@ from clinosim.modules.allergy.engine import (
 という狭い surface。
 
 15% は実 `AllergyIntolerance` documentation の 10-20% 帯域の中央付近の
-defensible 値で、pre-refactor patient activator baseline (~15.3%) に
-一致させて cohort determinism を保つ選択。
+defensible 値。
 
 正しい audit metric は
 [`scripts/audit_realworld_stats_jp.py`](../../../scripts/audit_realworld_stats_jp.py)
@@ -126,7 +125,7 @@ defensible 値で、pre-refactor patient activator baseline (~15.3%) に
 - module レベル定数 (`engine.py` 内すべて):
   - `SUPPORTED_ALLERGEN_CATEGORIES` — 3 canonical category の
     frozenset。`allergens.yaml` キーと完全一致必須。
-  - `OVERALL_ALLERGY_PREVALENCE = 0.15` — Step-4 calibrated gate
+  - `OVERALL_ALLERGY_PREVALENCE = 0.15` — gate
     rate。
   - `CATEGORY_WEIGHTS` — gate 成立後の medication / food /
     environment 分布 (相対 weight、sample 時に正規化)。
@@ -146,7 +145,7 @@ defensible 値で、pre-refactor patient activator baseline (~15.3%) に
   は import 時に
   [`clinosim/codes/data/snomed-ct.yaml`](../../codes/data/snomed-ct.yaml)
   に存在するか cross-check し、未知コードは空表示に fall-through させず
-  raise する (AD-30 chain、`clinosim.codes.code_exists`)。
+  raise する。
 - `AllergenConfig` model は以下を reject:
   (1) 空 top-level、(2) `allergens` 欠落 / 非 dict、
   (3) `SUPPORTED_ALLERGEN_CATEGORIES` との双方向キー drift、
@@ -155,6 +154,10 @@ defensible 値で、pre-refactor patient activator baseline (~15.3%) に
 - 同 yaml の兄弟 block: `nka` (`allergen_code`、`clinical_status`、
   `verification_status`)、`polyallergy`、`cross_reactivity`、`aging`、
   `minimum_age_months` (category ごとに 0 以上の整数、Scope 参照)。
+- `country_codes` (allergen ごとの任意項目): 国のプロファイルが SNOMED CT の代わりに
+  要求するコードを、国コード (例 `JP` = JFAGY アレルゲンコード体系) の下に
+  `{system, code}` で持つ。`country_allergen_code(allergen_code, country)` が
+  `(registry key, code)` または `None` を返し、FHIR builder が国別コードの出力に使う。
 
 ## ディレクトリ構造
 
@@ -172,20 +175,21 @@ enricher entry は `engine.py` の `allergy_enricher`。
 ## Enricher 配線
 
 [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py)
-(`L119-134` 付近) の `register_builtin_enrichers` で登録:
+の `register_builtin_enrichers` で登録:
 
 - `name="allergy"`, `stage=POST_POPULATION`, `order=10`,
   `enabled=lambda c: True`。
 - POST_POPULATION order 10 (identity と同 order)。以降の全 enricher /
   simulation stage に対して allergy が利用可能な状態を保つ。
-  identity は JP-only gate があり、両者の実行は実質 disjoint。
+  identity は JP の `--no-jp-insurance` 指定時を除き全ての国で実行され、
+  両者は独立 (name 順で `allergy` が先に実行される)。
 
 ## Output surface (consumers)
 
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | FHIR `AllergyIntolerance` builder | [`clinosim/modules/output/fhir_r4/conditions/allergy_intolerance.py`](../output/fhir_r4/conditions/allergy_intolerance.py) | `record.allergies` を読み、entry ごとに `AllergyIntolerance` 1 件を emit。id は structural key `{patient_id}-{allergy_id}` から導出した opaque な `allergy-<12hex>`。engine は実アレルギーに `"1"`, `"2"`, … を、NKA に `"nka"` を振る。 |
-| Enricher registry | [`clinosim/simulator/enrichers.py:127`](../../simulator/enrichers.py) | POST_POPULATION order=10 登録。 |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_POPULATION order=10 登録。 |
 
 ## テスト
 

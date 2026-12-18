@@ -4,11 +4,11 @@
 
 入院 / ICU / rehab-inpatient encounter に対して主担当看護師を割り当てる
 POST_ENCOUNTER enricher (登録名 **`nursing_assignment`**) と、
-将来の narrative / アセスメント作業が消費する参照 scaffolding
+どの generator もまだ読まない参照 scaffolding
 (ADL カテゴリ、リスクアセスメント種別、疾患別 nursing focus) を公開する
 モジュール。
 
-**命名の曖昧回避 (AGENTS.md, AD-64)**。シミュレータには「nursing」で
+**命名の曖昧回避**。シミュレータには「nursing」で
 始まる enricher が 2 つあり明確に区別する:
 
 - **`nursing_assignment`** — **本パッケージ**
@@ -128,10 +128,10 @@ POST_ENCOUNTER エントリ `nursing_enricher(ctx) -> None` は `engine.py`
   focus、言語ごとに list でない `interventions`、
   `SUPPORTED_ADL_CATEGORIES` / `SUPPORTED_RISK_ASSESSMENTS` と双方向に
   ずれた `adl_categories` / `risk_assessments` キーを拒否する。drift は
-  load 時に raise — 標準 PR-90 silent-no-op 防御。
+  load 時に raise (silent-no-op 防御)。
 - **scaffolding 注**: `load_nursing_assessment` には現在 live consumer
-  が無く、data は自身の unit test からのみ load される。想定 reader は
-  下流の narrative 作業 (β-JP-1)。
+  が無く、data は自身の unit test からのみ load される。後続の narrative 作業のために
+  保持している参照データ。
 
 ## ディレクトリ構造
 
@@ -167,8 +167,8 @@ clinosim/modules/nursing/
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | FHIR `CareTeam` builder | [`clinosim/modules/output/fhir_r4/encounters/care_team.py`](../output/fhir_r4/encounters/care_team.py) | `primary_nurse_id` を `CareTeam.participant[1].member` として emit — 非空のときのみ (attending physician が participant[0])。 |
-| FHIR 看護 flowsheet performer fallback | [`clinosim/modules/output/fhir_r4/procedures/nursing.py`](../output/fhir_r4/procedures/nursing.py) (`_bb_nursing_observations`) | RM-1: 看護 survey Observation に per-observation performer が無いときの default `performer` として `primary_nurse_id` を使用。 |
-| FHIR Practitioner 出力 | [`clinosim/modules/output/fhir_r4/lib/inline_bb.py`](../output/fhir_r4/lib/inline_bb.py) (`_bb_practitioners`) | RM-1: 看護 Observation の performer 参照が解決するよう、各 encounter の `primary_nurse_id` を `Practitioner` として emit。 |
+| FHIR 看護 flowsheet performer fallback | [`clinosim/modules/output/fhir_r4/procedures/nursing.py`](../output/fhir_r4/procedures/nursing.py) (`_bb_nursing_observations`) | 看護 survey Observation に per-observation performer が無いときの default `performer` として `primary_nurse_id` を使用。 |
+| FHIR Practitioner 出力 | [`clinosim/modules/output/fhir_r4/lib/inline_bb.py`](../output/fhir_r4/lib/inline_bb.py) (`_bb_practitioners`) | 看護 Observation の performer 参照が解決するよう、各 encounter の `primary_nurse_id` を `Practitioner` として emit。 |
 | Enricher registry (`nursing_assignment`) | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) (`register_builtin_enrichers`) | POST_ENCOUNTER order=94 登録。 |
 
 ## テスト
@@ -189,7 +189,7 @@ pytest tests/integration -k nursing -q  # enricher + flowsheet FHIR 出力
 - [`tests/integration/test_nursing_enricher.py`](../../../tests/integration/test_nursing_enricher.py)
   — POST_ENCOUNTER enricher end-to-end。
 - [`tests/integration/test_fhir_nursing.py`](../../../tests/integration/test_fhir_nursing.py)
-  — FHIR flowsheet Observation 出力 (RM-1 performer fallback 経由で
+  — FHIR flowsheet Observation 出力 (performer fallback 経由で
   本モジュールに触れる)。
 
 ## Ownership

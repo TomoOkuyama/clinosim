@@ -218,7 +218,10 @@ When the kind's actions carry over to the discharge prescription (a drug continu
 ## Dependencies
 
 - `clinosim.modules._shared` — `normalize_probabilities`
-  (with `fallback="raise"`).
+  (with `fallback="raise"`), `get_attr_or_key` (`terminal_course.py`).
+- `clinosim.modules.observation.hemolysis_redraw` — `is_hemolyzed` (`stay_risk_conditions.py`).
+- `clinosim.modules.order.medication_course` — `medication_courses_in_time_order` (lazy import in `complication_actions.py`).
+- `clinosim.modules.prophylaxis` — `prophylaxis_ended_by_anticoagulation` (lazy import in `complication_handlers/stop_orders.py`).
 - `clinosim.modules.clinical_course._archetype_modifiers` —
   per-archetype / per-severity multiplier constants
   (Issue #637 refactor).
@@ -454,8 +457,8 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 
 | Consumer | Where | Role |
 |---|---|---|
-| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`~L12`, `~L643`) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
-| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`~L21`) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
+| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
+| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
 | Discharge decision | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | Builds `DischargeInputs` once per hospital day and evaluates `any(blocks_release)` / `any(keeps_at_ceiling)` over `DISCHARGE_CRITERIA` (Issue #4142). |
 | Complication actions | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | Runs `run_complication_handlers` for every triggered complication over `_StayComplicationActions`, its `ComplicationActionContext` (Issue #4183). |
 | Sustained holds and terminal course | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_advance_state`, `_apply_complications`, `_record_terminal_course`, `_drop_orders_after_death`) | Starts and advances the sustained holds of a stay; at a death drawn today, applies the terminal course and drops the orders and results after the death (Issue #4188). |

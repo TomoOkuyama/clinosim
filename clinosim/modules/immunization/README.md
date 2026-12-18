@@ -64,8 +64,8 @@ from clinosim.modules.immunization.engine import (
 from clinosim.modules.immunization.enricher import enrich_immunizations
 ```
 
-`load_schedule` returns `{}` for unsupported countries (2026-07-02
-grand-design contract) — the enricher's empty-map path is a no-op.
+`load_schedule` returns `{}` for unsupported countries — the enricher's
+empty-map path is a no-op.
 
 ## Determinism
 
@@ -87,9 +87,8 @@ grand-design contract) — the enricher's empty-map path is a no-op.
 - **Lot number determinism uses SHA-256, not Python's builtin
   `hash()`**. Python's builtin string hash is salted per interpreter
   invocation (`PYTHONHASHSEED`), so lot numbers used to vary between
-  two runs at a fixed seed. P1-7 caught the drift via
-  `reproduce.sh`; `_det_hash` in `engine.py` now backs every lot-number
-  computation.
+  two runs at a fixed seed. `_det_hash` in `engine.py` backs every
+  lot-number computation.
 - **A re-dated dose gets the lot of its new date** (Issue #3282). The lot
   `L<MFR>-<YYYYMM>-<BATCH>` embeds the dose month; every path that moves
   `occurrence_date` (vaccination-visit binding, nearest-encounter
@@ -98,7 +97,7 @@ grand-design contract) — the enricher's empty-map path is a no-op.
   (`lot_cvx_by_cvx`). No lot is dated after its administration.
 - Family-nurse assignment for `administered_by`: deterministic
   `nurse_ids[sum(ord(c) for c in patient_id) % len(nurse_ids)]` — one
-  nurse per patient (RM-3, matches JP practice where nurses
+  nurse per patient (matches JP practice where nurses
   administer routine vaccines).
 
 ## Cumulative record vs per-season semantics
@@ -230,8 +229,7 @@ it; US output keeps `Z23` (Issue #3008).
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `is_us` / `is_jp`,
-  `get_attr_or_key` / `set_attr_or_key`.
+- `clinosim.modules._shared` — `get_attr_or_key` / `set_attr_or_key`.
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.types.encounter` — `ImmunizationRecord` (imported
   lazily inside the engine functions); `Encounter` /

@@ -68,7 +68,7 @@ from clinosim.modules.document.narrative import (
 from clinosim.modules.document.narrative.passes import (
     NarrativePass,                # 抽象
     TemplateNarrativePass,        # default (Stage 1)
-    LLMNarrativePass,             # narrate --provider {bedrock |ollama |mock}
+    LLMNarrativePass,             # narrate --provider {bedrock|ollama|vllm|openai_compatible|mock}
 )
 from clinosim.modules.document.narrative.registry import (
     DocumentTypeSpec,
@@ -96,8 +96,8 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   `TemplateNarrativePass` が run 跨ぎ byte-diff を保つ。
 - **`LLMNarrativeGenerator` は実 backend で非決定論的**。
   `semantic_check.check_narratives(cif_dir, version_id, …)` が
-  LLM path で byte-diff を代替する β-JP-1 検証 gate。
-- **NarrativeCache seed_hash** (N-chain adv-1 C-1) — cache key に
+  LLM path で byte-diff を代替する 検証 gate。
+- **NarrativeCache seed_hash** — cache key に
   template seed text の `sha256` を含めるため、患者跨ぎ再利用が
   構造的に健全 (誤患者 hit は seed hash が変わり cache miss になる)。
 - **Group walk 順** (AD-65) — `NarrativePass` は文書を
@@ -173,13 +173,12 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - **`DocumentTypeSpec.llm_enabled_sections`** — LLM path が置換許可
   される section key の allowlist。list 外の section は template
   出力のまま。
-- **`DocumentTypeSpec.encounter_types_supported`** — AD-64 α-min-2
-  の空 tuple gotcha: 空 tuple は「全 encounter type と一致」を意味
+- **`DocumentTypeSpec.encounter_types_supported`** — 空 tuple の gotcha: 空 tuple は「全 encounter type と一致」を意味
   するため、inpatient 限定 spec は必ず
   `[inpatient, icu, rehab_inpatient]` を明示して outpatient / ED
   leak を防ぐ。
 
-## テンプレート時の値解決 (Issue #819 chain, PR #828/#831/#832/#833)
+## テンプレート時の値解決
 
 Template 層が LLM に入力を渡す。生の enum・staff-id・未翻訳
 token が template 出力に混入すると LLM は verbatim rule に従って
@@ -187,16 +186,15 @@ token が template 出力に混入すると LLM は verbatim rule に従って
 
 - **源泉修正 (推奨、template 層)** — LLM が見る前に template 側で
   値を書き換える。
-  - `NarrativeContext.roster_map` (PR #831 追加) は `hospital.json`
+  - `NarrativeContext.roster_map` は `hospital.json`
     から `NarrativePass._load_roster()` が読み込んだ
     `{staff_id: staff_dict}` を各 ctx に伝播。
     `template_generator._resolve_staff_name(staff_id, roster_map)`
     が `DR-CA-002` → `加瀬 幸男` に解決。unknown id は生 id fallback、
     決して fabricate しない。役職 suffix は付けない — 外側 template が
     既に「担当看護師: {name}」「執刀医：{surgeon}」等の役職ラベルを
-    持っているため、suffix を足すと役職が二重になる (Phase 1d-71 以前
-    は「担当看護師: 田川 智美 看護師」等が発生していた)。
-  - Lang-aware localizer wrapper (Phase 1d-61/62 の統一 i18n API)
+    持っているため、suffix を足すと役職が二重になる (足すと「担当看護師: 田川 智美 看護師」のように役職が重なる)。
+  - Lang-aware localizer wrapper (統一 i18n API)
     により、per-locale data-pipeline lookup (drug names / lab
     names / oxygen device) の外側 `if lang == "ja":` gate を落と
     せる。lookup table を持たない locale では no-op (今日は
@@ -217,7 +215,7 @@ token が template 出力に混入すると LLM は verbatim rule に従って
     (`clinosim/locale/shared/llm_prompt_labels.yaml`) の data 追加のみ、code 変更不要。
 - **後段 backstop (post-hoc walker)** —
   `output/fhir_r4/documents/composition.py` の
-  `_localize_practitioner_ids_in_text` (PR #828)。
+  `_localize_practitioner_ids_in_text`。
   FHIR emit 時に `Composition.section[].text.div` 内の残 staff-id を
   regex 置換。template 層を bypass する経路 (LLM が verbatim
   preservation から drift 等) の defence-in-depth として維持。
@@ -247,23 +245,24 @@ clinosim/modules/document/narrative/
                                            bleed_withheld_sentence — 入院中に出血で中止し退院時処方に含めなかった抗凝固薬・抗血小板薬 (Issue #4294)
   _drug_names.py                           administered_drug_key / administered_drug_label / administered_drug_name — 投薬行から薬を読む唯一の処理。MAR・退院時・外来の記録で共有 (Issue #3560)
   _icu_stay.py                             経過記録・看護シフト記録・退院時サマリー経過の ICU 滞在の記載 (Issue #3555)
-  _localization.py                         JA/EN narrative-token localization helpers (META #1633 P6 slice 1)
-  _template_helpers.py                     Template-rendering primitives (_label / _resolve_staff_name / _render_home_med_name / _pick_localized / _fill_template_placeholders / vital-placeholder resolution / fallback constants — META #1633 P6 slice 2)
-  _narrative_utils.py                      Miscellaneous narrative helpers (nursing-content lookup / vitals-for-day / SHA-driven autopsy gate / age-at / ISO-datetime parse / chief-complaint keyword / encounter-salted pool pickers / PE clause rewrite — META #1633 P6 slice 3)
+  _delivery.py                             the delivery facts (mode, gestational age, blood loss, complications) the notes of a delivery stay state; a fact the record does not hold is left out
+  _localization.py                         JA/EN narrative-token localization helpers
+  _template_helpers.py                     Template-rendering primitives (_label / _resolve_staff_name / _render_home_med_name / _pick_localized / _fill_template_placeholders / vital-placeholder resolution / fallback constants)
+  _narrative_utils.py                      Miscellaneous narrative helpers (nursing-content lookup / vitals-for-day / SHA-driven autopsy gate / age-at / ISO-datetime parse / chief-complaint keyword / encounter-salted pool pickers / PE clause rewrite)
   llm_generator.py                         LLMNarrativeGenerator (template base + per-section LLM replacement)
   replacement_strategy.py                  apply_replacement_strategy dispatch (strategy applicators only; helpers extracted to the four files below)
-  _replacement_localization.py             Severity / oxygen-device / arrival-mode / Barthel-band token lookups + LLM-output lab-name post-processor (English prose name → document language) (lab names from `lab_display.yaml`) (META #1633 P6 replacement slice 1)
-  _replacement_renderers.py                Per-section rendering helpers (chronic list / newborn workup / vitals-for-day / supplemental-O2 / med lists / abnormal labs / lab trend / lab carry-forward / key procedures / stay-phase — META #1633 P6 replacement slice 2)
-  _patient_info_renderers.py               Patient demographics / biometrics / health-literacy renderers + _localize_token enum lookup (META #1633 P6 replacement slice 3)
-  _extra_context_builder.py                _build_extra_context + _writing_day_of — composes every renderer into the LLM-prompt context dict (META #1633 P6 replacement slice 4)
+  _replacement_localization.py             Severity / oxygen-device / arrival-mode / Barthel-band token lookups + LLM-output lab-name post-processor (English prose name → document language) (lab names from `lab_display.yaml`)
+  _replacement_renderers.py                Per-section rendering helpers (chronic list / newborn workup / vitals-for-day / supplemental-O2 / med lists / abnormal labs / lab trend / lab carry-forward / key procedures / stay-phase)
+  _patient_info_renderers.py               Patient demographics / biometrics / health-literacy renderers + _localize_token enum lookup
+  _extra_context_builder.py                _build_extra_context + _writing_day_of — composes every renderer into the LLM-prompt context dict
   _prescription_line.py                    prescription_bits — 処方行の用量・経路・頻度・日数を ED 持ち帰り処方・退院サマリ・外来 SOAP で共有 (Issue #3389)
   _safety_skips.py                         safety_skip_line — 薬剤安全 skip event の文言を template / LLM path で共通化 (Issue #2519)。progress_note_safety_skips — 日々の経過記録が書く入院中の事象 (保留は薬剤ごとに 1 回、回避は薬剤の同一性ごとに 1 回、禁忌未満の相互作用は「相互作用リスク」と表現、記録日より後に起きる薬剤切替は書かない (`known_by_hospital_day`。中止はその中止指示を期間に含む記録だけが `drug_stop_status` で書く (Issue #3963)。LLM プロンプトにも各文書の記載日で適用、全経過文書は全イベントを保持)、Issues #3411 / #3458 / #3914 / #3943)
   _vitals_line.py                          format_vitals_line — narrative 各 style のバイタル 1 行要約を 1 つの formatter に集約 (Issue #2523)
   _as_of.py                                in_force_at / recorded_by / results_known_at / results_after / procedures_started_by / procedures_after — 記録を文書作成時刻までに絞る (Issues #3236, #3241, #3396, #3468)
   cache.py                                 NarrativeCache (layer-1 in-memory, seed_hash keyed)
-  semantic_check.py                        check_narratives (β-JP-1 verification gate)
+  semantic_check.py                        check_narratives (verification gate)
   _hedging.py                              hedging phrase pool
-  _chronic_soap.py                         chronic-disease SOAP resolver (v9 density fix)
+  _chronic_soap.py                         chronic-disease SOAP resolver
   _visit_reason.py                         visit_kind / kind_lines / vital_findings / next_visit_line / join_sentences / known_conditions_tail — 受診理由別の外来 SOAP (Issue #3249、#3251、#3252)。join_sentences は文末記号を重ねずに文を連結する (Issue #3410)
   _medication_plan.py                      note_medications / drug_stop_status / ranked_medication_names / cap_names — 日々の記録の計画が挙げる薬剤を階層別に選ぶ (Issue #3247)。記録時刻における中止指示を一つの源とし、継続・中止の一覧と中止の行が共用する (Issue #3963)
                                            + renal_dose_changes_in_period — 記録の期間の腎機能による用量の変更を新しい用法とともに書く。用量の変更は中止ではない (Issue #4316)

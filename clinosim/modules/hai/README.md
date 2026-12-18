@@ -8,7 +8,7 @@ rates, writes the events into `record.extensions["hai"]`, generates
 a companion `MicrobiologyResult` so the existing FHIR builder emits
 the culture automatically, and lifts existing WBC + CRP observations
 via a closed-form forward delta so lab values reflect the newly
-introduced infection (Phase 3a).
+introduced infection.
 
 Combined with [`clinosim.modules.device`](../device/README.md)
 (POST_ENCOUNTER order=70, produces line-days),
@@ -27,7 +27,7 @@ HAI cascade.
   no removal date);
   `_sample_organism` — organism selection from
   `hai_organisms.yaml`; `_add_days` date helper;
-  `apply_hai_lab_lift` — Phase 3a closed-form WBC + CRP forward
+  `apply_hai_lab_lift` — closed-form WBC + CRP forward
   delta with `_hai_lift_delta` mirroring the `derive_lab_values`
   CRP + WBC formula (the state at the draw time between
   `state_history[day_index]` and `state_history[day_index + 1]`,
@@ -42,11 +42,10 @@ HAI cascade.
   `_validate_hai_lab_lift_config` in `lab_lift.py`); per-culture
   S/I/R susceptibility draws from `hai_antibiogram.yaml`; the
   `HAI_TYPES` canonical constant.
-- **In scope (audit)**: [`audit.py`](audit.py) — the first per-module
+- **In scope (audit)**: [`audit.py`](audit.py) — the per-module
   AD-60 audit plug-in. Registers a synthetic-CAUTI
   `lift_firing_proof` that reproduces the closed-form delta the
-  runtime would produce (load-bearing verification PR-90 was
-  missing) plus canonical-constants + structural-obs-codes checks
+  runtime would produce, plus canonical-constants + structural-obs-codes checks
   and a clinical-acceptance cohort gate (CAUTI WBC delta ≥ 1500,
   CRP delta ≥ 25; CLABSI / VAP each ≥ 3000 / ≥ 50, small cohorts
   → WARN).
@@ -62,7 +61,7 @@ HAI cascade.
 ## Public API
 
 ```python
-# Package __all__ (10 names)
+# Package __all__ (11 names)
 from clinosim.modules.hai import (
     HAI_TYPES,                                     # ("clabsi", "cauti", "vap")
     load_hai_antibiogram,                          # () -> dict (@lru_cache, validated)
@@ -86,7 +85,7 @@ from clinosim.modules.hai.lab_lift import (
 
 ## Determinism
 
-- Sub-seed offset `0x4841` (`"HA"`, PR-B) — registered in
+- Sub-seed offset `0x4841` (`"HA"`) — registered in
   [`clinosim/seeding.py`](../../seeding.py) via
   `ENRICHER_SEED_OFFSETS["hai"]`.
 - Per-patient sub-RNG via `derive_sub_seed(master_seed, offset,
@@ -97,8 +96,8 @@ from clinosim.modules.hai.lab_lift import (
   from the WBC / CRP observation values themselves.
 - **Canonical `HAI_TYPES = ("clabsi", "cauti", "vap")`** — lowercase
   strings MUST be used everywhere. The prior UPPERCASE YAML keys +
-  lowercase enricher writes silently no-op'd the entire Phase 3a
-  lift in production (PR-90 lesson); a YAML integrity test plus
+  lowercase enricher writes silently no-op'd the entire
+  lab lift in production; a YAML integrity test plus
   this single source of truth prevents that class of regression.
 
 ## Dependencies
@@ -154,10 +153,9 @@ from clinosim.modules.hai.lab_lift import (
     `HAI_TYPES` + `hai_organisms.yaml` + `ANTIBIOTIC_LOINC_LOOKUP`).
   - `hai_lab_lift.yaml` — per-HAI-type WBC + CRP delta parameters
     used by `_hai_lift_delta`.
-- **7-layer system-level silent-no-op defense** (established through
-  PR3b-3 / PR3b-5 chains): canonical URIs + ID prefixes + validator
+- **7-layer system-level silent-no-op defense**: canonical URIs + ID prefixes + validator
   ordering + reverse-coverage (forward + staleness) +
-  `HAI_EVENT_ID_SYSTEM` shared between writer + reader — see
+  `HAI_EVENT_ID_SYSTEM` shared between writer + reader; see
   [`AGENTS.md`](../../../AGENTS.md) HAI-cascade section for the
   full 7-layer + per-validator 6-layer pattern.
 
@@ -168,9 +166,9 @@ clinosim/modules/hai/
   __init__.py                    HAI_TYPES canonical constant + load_hai_antibiogram + re-exports engine loaders / enrich_hai
   engine.py                      sample_hai_onset + loaders + validators + _sample_organism
   enricher.py                    POST_ENCOUNTER enrich_hai
-  lab_lift.py                    apply_hai_lab_lift + _hai_lift_delta (Phase 3a)
+  lab_lift.py                    apply_hai_lab_lift + _hai_lift_delta
   snapshot.py                    cut_at_snapshot (AD-32 snapshot cut of HAI events, culture orders + cultures)
-  audit.py                       AD-60 audit plug-in (first per-Module) — lift_firing_proof
+  audit.py                       AD-60 audit plug-in — lift_firing_proof
   reference_data/
     hai_organisms.yaml           organism SNOMED catalog
     hai_rates.yaml               per-line-day HAI risk rates
@@ -226,7 +224,7 @@ Individual files:
 - [`tests/unit/codes/test_hai_codes_coverage.py`](../../../tests/unit/codes/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage.
 - [`tests/integration/test_hai_susceptibility_chain.py`](../../../tests/integration/test_hai_susceptibility_chain.py)
-  — PR3b-2 chain end-to-end.
+  — the susceptibility chain end-to-end.
 - [`tests/integration/test_audit_hai_module.py`](../../../tests/integration/test_audit_hai_module.py)
   — AD-60 audit run integration.
 - [`tests/integration/test_servicerequest_chain.py`](../../../tests/integration/test_servicerequest_chain.py),

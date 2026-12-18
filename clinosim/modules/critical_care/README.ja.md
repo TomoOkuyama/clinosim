@@ -6,7 +6,7 @@
 人工呼吸と非侵襲的陽圧換気)、ICU 滞在の一般病棟への退室、そして生理状態が気道確保を
 要するか・ショックか・ICU 管理を要するかを言う述語。これらは `clinosim/simulator/` の
 複数ファイルと `daily_loop.py` に散らばっていたが、このモジュールに集約した
-(Issue #3995、設計 `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` 3.2 節)。
+。
 device モジュールの抜去規則は ICU 述語と酸素経過をここから読む (Issue #4000)。
 乱数を引くのは呼び出し側が渡す generator から引く `oxygen_therapy.o2_for` だけで、
 それ以外は乱数を使わない。
@@ -27,7 +27,7 @@ device モジュールの抜去規則は ICU 述語と酸素経過をここか�
   - `oxygen_therapy.py` — 室内気 SpO2 の 1 測定に対する酸素療法: 酸素を始める
     目標値 (`o2_target`)、測定ごとの流量とデバイスの決定 (`o2_for`)、その流量での
     記録 SpO2 (`spo2_on_oxygen`)。バイタルのループと終末期経過が呼ぶ
-    (`simulator/vitals_pipeline.py` から移した。Issue #4188)。
+    (`simulator/vitals_pipeline.py` から移した)。
   - `_oxygen_therapy_thresholds.py` — 測定ごとの酸素デバイス選択の閾値
     (`_<topic>_thresholds` の定数モジュール。`oxygen_therapy.py` が読む)。
 - **Out of scope**: 昇圧薬・強心薬の離脱と昇圧薬の開始 (`clinosim/simulator/` に残す。

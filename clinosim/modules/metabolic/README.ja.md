@@ -76,11 +76,11 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 - `clinosim.types.population.PersonRecord` — `.bmi`, `.sex`, `.person_id` を読み `.chronic_conditions` を変更。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`・`derive_sub_seed`、`clinosim.determinism.default_rng` — 軸 1 coding コインと軸 3 / 4 draw 用の人物ごとの生成器。
 - `clinosim.codes.valuesets` — `has_icd_prefix` (chronic-condition リストの ICD prefix 照合)、`concept_group`、`iter_chronic_codes`。
-- `clinosim.modules.population` — WHO BMI 階層定数 (`BMI_OVERWEIGHT_THRESHOLD`, `BMI_OBESE_THRESHOLD`, `BMI_MORBID_OBESITY_THRESHOLD`、定義は `population/_population_thresholds.py`)。
+- `clinosim.modules.population` — `LEGAL_ADULT_AGE` と WHO BMI 階層定数 (`BMI_OVERWEIGHT_THRESHOLD`, `BMI_OBESE_THRESHOLD`, `BMI_MORBID_OBESITY_THRESHOLD`、定義は `population/_population_thresholds.py`)。
 - 下流で軸 5 は `clinosim.modules.patient.activator` が patient activation 時に yaml エントリを読む点に依存。
 - `statin_monitoring.py`: `clinosim.modules.longitudinal.med_lookup.resolve_med_name` (追加薬の `chronic_medications.yaml` エントリ)、`clinosim.modules.drug_safety` (`allergy_skip_verdict`)、`clinosim.codes.drugs` と `clinosim.codes.valuesets` (スタチン分類、value set)、`clinosim.types.patient.HomeMedication`、`clinosim.datafiles.load_data_yaml`、`clinosim.fired_counters`。
 - `ketoacidosis_resolution.py`: `clinosim.countries.country_slot` (プロトコルの国別ブロックのキー)、`clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`)、`clinosim.datafiles.load_data_yaml`、`clinosim.fired_counters`。
-- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`)、`protocol_medication_orders` と `resolve_entry_dose` (`ketoacidosis_transition.py`)。
+- `clinosim.modules.order` — `stop_marker.is_stop_marker`、`stop_marker.stop_order`、`STOP_REASON_KETOACIDOSIS_RESOLVED`、`STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION` (`ketoacidosis_resolution.py`)、`dose_text.StrengthVariant` と `dose_text.parse_strength` (`statin_monitoring.py`)、`protocol_medication_orders` と `resolve_entry_dose` (`ketoacidosis_transition.py`)。
 - `ketoacidosis_transition.py`: `clinosim.countries.country_code`、`clinosim.locale.i18n.t` (オーダーの意図の文)、`clinosim.types.encounter.Order`。
 
 モジュール間 import は上に挙げた `population`、`longitudinal`、`drug_safety`、`order` のみ。登録側 (`clinosim/simulator/enrichers.py`) が 4 enricher を import する。シミュレータはスタチンの規則 (`simulator/outpatient.py`、`simulator/_setup.py`) とケトアシドーシスの規則 (`simulator/daily_loop.py`) を、外来 SOAP ノートはスタチンの規則 (`document/narrative/renderers/section_builders/outpatient_soap.py`) を読む。
@@ -104,10 +104,12 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 clinosim/modules/metabolic/
 ├── __init__.py           # 公開 re-export (4 enricher)
 ├── engine.py             # 導出プリミティブ + 4 enricher wrapper
+├── e66_coding.py         # E66 診断を記録する率 (国別・BMI 区分別)
 ├── statin_monitoring.py  # 脂質モニタリング、スタチン調整、エゼチミブ追加 (Issue #2877, #2942)
 ├── ketoacidosis_resolution.py  # DKA 経静脈治療の終了 (Issue #3450)
 ├── ketoacidosis_transition.py  # 移行時の皮下基礎インスリンのオーダー (Issue #4186)
 ├── reference_data/
+│   ├── e66_coding_rates.yaml         # E66 記録率 (国別・BMI 区分別)
 │   ├── statin_monitoring.yaml        # LDL 閾値、段階表、パネル実施間隔
 │   └── ketoacidosis_resolution.yaml  # DKA の改善基準と点滴の終了
 ├── README.md             # (英語)
@@ -158,22 +160,20 @@ clinosim/modules/metabolic/
 
 合計 75 件 (collect 数)。全 1 秒未満で実行完了; local `_person` + `_Ctx` dataclass 以外の fixture なし。
 
-E2E 検証は `scripts/engine-fingerprint.sh` を US s42 + JP s17 p=500 コホートペアに実行 — 軸毎の commit 履歴にバイト同一性保持の TOTAL ハッシュ before / after を記録。
+E2E のバイト同一性確認には `scripts/engine-fingerprint.sh` を使う。
 - `test_ketoacidosis_basal_first_dose_4402.py` — 切り替えの基礎インスリンの初回投与はオーダー時刻、点滴の終了前に行い、切り替えの日に退院する入院でも記録する (Issue #4402)。
 
 ## オーナーシップ
 
-META #1137 クラスタ-2 スコープと一緒にメンテ。主監査ポイント: `engine.py` モジュール docstring 内の臨床アンカー (Younossi 2016, Peppard 2013)。モジュールが ~600 LOC を超えたら将来軸は sibling axis ファイルで ship すべき — 現 `engine.py` 単一構成は ~420 LOC でレビュー容易だが、クラスタ 2 が更に成長する場合は per-axis split (`e66.py`, `e88_81.py`, …) が必要。
+主監査ポイント: `engine.py` モジュール docstring 内の臨床アンカー (Younossi 2016, Peppard 2013)。モジュールが ~600 LOC を超えたら将来軸は sibling axis ファイルで ship すべき — 現 `engine.py` 単一構成は ~420 LOC でレビュー容易だが、軸が増える場合は per-axis split が必要 (E66 の記録率は既に `e66_coding.py` にある)。
 
-Follow-up (追跡していた META #1137 と #1633 は共に close 済み。以下は専用 META のない将来作業):
+将来作業:
 
 - **K76.0 NAFLD → ALT/AST ベースライン連動** — 下流 PR で K76.0-chronic 患者に対し liver-enzyme emission を elevated range に振るよう修正、issue スコープの "lab-conditional" 半分を満たす。
 - **肥満外科紹介 encounter + 減量カウンセリング procedure** — 軸 5 の GLP-1 薬物療法半分は本モジュールで ship、紹介 encounter + カウンセリング procedure コード emission は新 encounter yaml エントリが必要で chronic-med 追加では済まない。
-- **BMI 推移** — 現 `PersonRecord.bmi` は sim window 中 static。`bmi_trajectory` (`glycemic_trajectory` 相当) 導入で BMI 経年ドリフト + E66 階層間 mid-sim 再分類が可能に。
+- **BMI 推移** — 現 `PersonRecord.bmi` は sim window 中 static。BMI の年次推移の導入で BMI 経年ドリフト + E66 階層間 mid-sim 再分類が可能に。
 
 ## 関連
 
 - `clinosim/modules/allergy/README.md` — POST_POPULATION enricher テンプレート参照。
 - `.github/TEMPLATE_MODULE_README.md` — canonical 11 セクションスケルトン。
-- Issue #1137 (META: new modules — mental_health/ + metabolic/) — クローズ済。
-- Issue #1126 (クラスタ 2 スコープの motivating issue)。

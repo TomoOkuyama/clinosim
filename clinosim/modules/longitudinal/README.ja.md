@@ -2,14 +2,14 @@
 
 ## 目的
 
-Issue #1695 以前は、`glycemic_trajectory` / `disease_stage_history` / `_advance_glycemic_trajectory` といった属性ごと・aging pass ごとの trajectory コードが散在していた。この module はそれらを 1 本の engine に集約し、少数の数学パターン (AR(1) / Markov / event) を属性別 yaml に適用する形で記述する。alive な人物 1 人・sim 年 1 年ごとに `YearSnapshot` が 1 件 `PersonRecord.longitudinal_history` に書き込まれ、encounter emit 側は `state_at(person, when)` でその年のスナップショットを引く。
+この module は、属性ごと・aging pass ごとの trajectory コードを置き換える 1 本の engine で、少数の数学パターン (AR(1) / Markov / event) を属性別 yaml に適用する形で記述する。alive な人物 1 人・sim 年 1 年ごとに `YearSnapshot` が 1 件 `PersonRecord.longitudinal_history` に書き込まれ、encounter emit 側は `state_at(person, when)` でその年のスナップショットを引く。
 
-Phase 1 で engine 本体と最初の属性 (HbA1c AR(1)) を導入した。以降の Phase で Markov stage transition (CKD / COPD / 心不全 / IHD / 認知症 / 肝 / Parkinson / AF / MS / 脳卒中後遺症 / 癌 stage)、event firing (成人慢性疾患 onset、DM 合併症 onset、治療エスカレーション)、追加の AR(1) latent (BMI drift、LDL、SBP) を追加済みで、3 pattern すべて稼働している。
+属性は HbA1c (AR(1))、Markov stage transition (CKD / COPD / 心不全 / IHD / 認知症 / 肝 / Parkinson / AF / MS / 脳卒中後遺症 / 癌 stage)、event firing (成人慢性疾患 onset、DM 合併症 onset、治療エスカレーション)、追加の AR(1) latent (BMI drift、LDL、SBP) で、3 pattern すべて稼働している。
 
 ## スコープ
 
 - **担当**: `YearSnapshot` dataclass、trajectory の 3 pattern (AR(1) 連続・Markov stage transition・event firing)、属性別 yaml loader と依存グラフの topological sort、`advance_one_year` / `state_at` / `initial_snapshot` の 3 エントリ、Layer-1 seed + aging driver からの呼び出し。
-- **担当外**: encounter 内の sub-year 補間 (Phase 4 以降)、地域死亡 (`population.aging.advance_population` が `population.mortality` 経由で 1 人 1 年 1 回 draw)、小児 growth chart (`anthropometric_reference.yaml` + per-encounter FHIR anthropometric emit が担当)。
+- **担当外**: encounter 内の sub-year 補間 (未対応)、地域死亡 (`population.aging.advance_population` が `population.mortality` 経由で 1 人 1 年 1 回 draw)、小児 growth chart (`anthropometric_reference.yaml` + per-encounter FHIR anthropometric emit が担当)。
 
 ## 公開 API
 
@@ -101,7 +101,3 @@ clinosim/modules/longitudinal/
 ## テスト
 
 `tests/unit/modules/longitudinal/` 配下。詳細は英語 README 参照。
-
-## 設計ドキュメント
-
-[`docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md`](../../../docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md) に Phase 1-3 の全体設計。

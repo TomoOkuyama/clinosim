@@ -15,7 +15,7 @@ HbA1c、LDL コレステロール)、および `HEALTH_CHECKUP_REPORT` の
 身長・体重 (`encounter_anthropometrics`) から算出する (Issue #3167)。
 
 **default OFF** — `SimulatorConfig.modules["health_checkup"] == True`
-かつ `country == "JP"` のときのみ発火。OFF 時は simulator default の
+かつ国別プロファイルの `health_checkup` feature が on (JP のみ; `clinosim/locale/<country>/country.yaml` の `features:`) のときのみ発火。OFF 時は simulator default の
 急性期病院前提が保たれる。
 
 ## Scope
@@ -25,8 +25,8 @@ HbA1c、LDL コレステロール)、および `HEALTH_CHECKUP_REPORT` の
   snapshot 基点の健診日決定 (snapshot のちょうど 90 日前、snapshot
   未設定時は 2026-12-31 基準。simulation 期間に関わらず患者あたり
   1 回)、年齢層別 checkup type dispatch (40-64 → 事業者健診、
-  65-74 → 特定健診、75+ → 広域連合健診 — MVP 単一 tier dispatch、
-  保険種別による精緻化は将来 sub-PR)、CHECKUP encounter 構築
+  65-74 → 特定健診、75+ → 広域連合健診 — 年齢による単一 tier dispatch で、
+  保険種別は使わない)、CHECKUP encounter 構築
   (`CHK-{patient_id}-001`、同日 09:00-11:00、department
   `health_checkup`)、`panel_key="Checkup"` を共有する LAB `Order` 5 件
   (→ ServiceRequest 1 + DiagnosticReport 1 + Observation 5)、これらを
@@ -40,7 +40,7 @@ HbA1c、LDL コレステロール)、および `HEALTH_CHECKUP_REPORT` の
   が post-simulation で populate (AD-65 Stage 2)、FHIR Composition +
   section text の emit
   ([`clinosim.modules.output.fhir_r4.documents`](../output/fhir_r4/documents/README.ja.md))、
-  保険種別ベースの精緻化 (将来 sub-PR)、非 JP コホート。
+  保険種別ベースの精緻化、非 JP コホート。
 
 ## Public API
 
@@ -52,7 +52,7 @@ from clinosim.modules.health_checkup import (
 ```
 
 内部 helper (`engine.py`) — public surface ではないが test 参照に有用:
-`_patient_selected(patient_id)`, `_pick_checkup_type(age)`,
+`_patient_selected(rng)`, `_pick_checkup_type(age)`,
 `_pick_checkup_date(snapshot_date)`,
 `_derive_checkup_values(patient, rng, *, charted_bmi)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
 `_build_checkup_encounter`, `_build_checkup_lab_results`,
@@ -82,7 +82,7 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## 依存
 
-- `clinosim.modules._shared` — `is_jp`, `get_attr_or_key`。
+- `clinosim.modules._shared` — `get_attr_or_key`。
 - `clinosim.modules.health_checkup._checkup_thresholds` — value 導出
   pipeline が使う全 physiologic bound / 測定ノイズ SD / 解釈 cutoff
   / reference range / 年齢 tier (Issue #637 sweep、`engine.py` の
@@ -117,8 +117,8 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 - module レベル定数 (`engine.py`):
   - `HEALTH_CHECKUP_SUBSET_RATE = 0.30` — 決定論サブセット率。
-    MVP 校正、将来 sub-PR で `employment_status = employed` の患者
-    に絞る余地あり。
+    校正定数であり、`employment_status = employed` の患者には
+    絞っていない。
   - `HEALTH_CHECKUP_MIN_AGE = 40` — 受診資格の最低年齢。
 - 年齢 tier dispatch (`_pick_checkup_type`):
   - 40-64 歳 → `"occupational"` (事業者健診、労安衛法定)。
@@ -159,11 +159,12 @@ clinosim/modules/health_checkup/
 
 - `name="health_checkup"`, `stage=POST_RECORDS`, `order=70`。
 - `enabled=_health_checkup_enabled` —
-  `is_jp(config.country)` AND
+  国別プロファイルの `health_checkup` feature
+  (`country_profile(config.country).feature("health_checkup")`) AND
   `config.module_enabled("health_checkup")` を要求。
-  `None`-safe fallback (care_level pattern) により registry-helper
+  `None`-safe (care_level pattern) により registry-helper
   test の `ctx.config=None` にも耐える。
-- POST_RECORDS の全 enricher (nursing 20 / immunization 30 /
+- 内容を追加するほかの POST_RECORDS enricher (nursing 20 / immunization 30 /
   family_history 40 / code_status 50 / care_level 60 /
   medication_monitoring 65) の後に実行し、
   CHECKUP encounter が先行 enricher の RNG stream を乱さないようにする。

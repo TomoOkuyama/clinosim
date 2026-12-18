@@ -4,8 +4,7 @@
 
 Injects the standard-of-care monitoring labs a chronic medication
 requires (Warfarin → PT-INR is the canonical example) into a
-patient's encounters at POST_RECORDS time, closing the gap Issue #736
-opened and captured under META Issue #757. Before this module, the
+patient's encounters at POST_RECORDS time, closing a gap in the lab sources. Before this module, the
 simulator's lab sources were disease-YAML `laboratory` blocks,
 per-encounter admission / discharge protocol, and antibiotic-driven
 orders — none of them consulted `patient.current_medications`, so
@@ -111,7 +110,8 @@ the returned labs are merged into the visit's `visit_labs`.
 Callers: `clinosim/simulator/enrichers.py` (enricher registration) and
 `clinosim/simulator/phases/_healthcare_calendar.py`
 (`monitoring_labs_for_patient`).
-- `clinosim.modules.observation` — also `BASELINE_LAB_NORMALS` (lazy, in-function import).
+- `clinosim.modules.observation` — also `BASELINE_LAB_NORMALS` and `engine.record_anticoagulation_indication` (lazy, in-function import).
+- `clinosim.modules.physiology.discharge_carry` — `carry_discharge_state` (lazy, in-function import).
 - `clinosim.modules.physiology` — `initialize_state`, `medication_flags_from_context`, `scenario_flags_from_protocol` (lazy, in-function import).
 - `clinosim.modules.observation.true_labs` — `patient_true_labs`, `relate_egfr_to_creatinine` (lazy, in-function import; Issue #4143, formerly from `clinosim/simulator/lab_pipeline.py`).
 - `clinosim.modules.patient` — `medications_of_record`, `with_medications` (`medication_timeline`: the home medications a record's encounter began with, Issue #4577).
@@ -176,8 +176,8 @@ Registered in
   `enabled=lambda c: True`.
 - Runs after `care_level` (order=60) and before `health_checkup`
   (order=70) — after all other cross-record enrichers have
-  populated the record shape but before the JP-only opt-in
-  `health_checkup` encounter appends its own CHECKUP encounter.
+  populated the record shape but before the opt-in (JP-only)
+  `health_checkup` enricher appends its own CHECKUP encounter.
 
 ## Output surfaces (consumers)
 

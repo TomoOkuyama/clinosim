@@ -22,13 +22,14 @@
   - それ以外の encounter → 付与なし (`code_status = ""`)。
 - **context 決定**: 死亡 → `terminal`、ICU 転棟あり → `icu`、それ以外 →
   `routine`。年齢帯が高く重症 context ほど DNR / Comfort に偏る。
-- **気道の意思決定 (Issue #3551)**: enricher は入院経過の後に動くため、
+- **気道の意思決定**: enricher は入院経過の後に動くため、
   日次ループが先に「患者が挿管を拒否しているか」を決める。
   `airway_declined(age, country, rng)` は入院の RNG からの 1 回の抽選で、
   最初の気道処置の判断時に行い結果を run に保持する (`_Run.airway_decided`)
-  ので、再度尋ねても同じ答えになる。確率は
+  ので、再度尋ねても同じ答えになる。確率
+  (`airway_declined_probability(age, country)`) は
   `declines_intubation` が付いた tier (`dnr_dni` と `comfort`) の ICU 文脈
-  重みの合計。拒否した患者は気道閾値を越えても挿管されず
+  重みの割合。拒否した患者は気道閾値を越えても挿管されず
   (`CIFPatientRecord.airway_declined`)、enricher は拒否 tier のみから抽選する
   (`airway="declined"`)。挿管のあった入院は拒否 tier 以外のみから抽選する
   (`airway="intubated"`)。いずれも抽選は 1 回のままで、どちらでもない入院は
@@ -47,7 +48,7 @@
 from clinosim.modules.code_status.engine import (
     assign_code_status,   # (age, context, country, rng, *, airway="") -> SNOMED code str
     assign_tier,          # 同上、tier dict (key, snomed, en, ja, declines_intubation) を返す
-    airway_declined,      # (age, country, encounter_id) -> bool (Issue #3551)
+    airway_declined,      # (age, country, rng) -> bool
     load_reference,       # -> {observable_snomed, age_bands, tiers}
     load_rates,           # (country) -> {context: {age_band: [w_full, w_dnr, w_dnr_dni, w_comfort]}}
 )
@@ -67,13 +68,14 @@ from clinosim.modules.code_status.enricher import enrich_code_status
 
 ## 依存
 
-- `clinosim.modules._shared` — `is_us` / `is_jp` (国別 dispatch)、
-  `normalize_probabilities` (weight 正規化、`fallback="raise"`)、
+- `clinosim.modules._shared` — `normalize_probabilities` (weight 正規化、`fallback="raise"`)、
   `get_attr_or_key` / `set_attr_or_key` (enricher で dict / dataclass
   両対応アクセス)。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
-- `clinosim.codes` (間接、FHIR builder 経由) — 出力する `Observation.code`
-  および `valueCodeableConcept` の SNOMED 表示 lookup。
+- `clinosim.codes` — `code_exists` (load 時に全 SNOMED コードの登録を検証)。
+  出力する `Observation.code` および `valueCodeableConcept` の表示 lookup は
+  FHIR builder (間接) が行う。
+- `clinosim.countries` — `optional_country_yaml` (国別レートファイル)。
 - 他の `clinosim.modules.*` には依存しない。
 
 ## 定数と設定
@@ -92,7 +94,7 @@ from clinosim.modules.code_status.enricher import enrich_code_status
     - `dnr_dni` — **同じく 304253006**。SNOMED CT International には
       DNR + DNI 組合せに対する独立 active concept が存在しないため、
       tier ラベル側で DNI を区別しコードは共用する。
-    - `comfort` — **同じく 304253006** (Issue #2649)。緩和ケア方針は蘇生
+    - `comfort` — **同じく 304253006**。緩和ケア方針は蘇生
       しない方針であり、103735009 は処置の概念で蘇生方針の
       値ではない。
   - observable + 蘇生関連コードは 2026-06-22 に `tx.fhir.org` の $lookup
@@ -103,9 +105,8 @@ from clinosim.modules.code_status.enricher import enrich_code_status
   — 国別 `weights[context][age_band] = [full, dnr, dnr_dni, comfort]`。
   合計 1 になる確率分布。`load_rates` は unsupported country に対して
   `{}` を返すため、新規国が黙って US レートを継承することはない
-  (2026-07-02 grand-design review で確定した契約)。このとき
-  `assign_code_status` は乱数を引かずに `""` (code status なし) を返す
-  (#2197)。
+  。このとき
+  `assign_code_status` は乱数を引かずに `""` (code status なし) を返す。
 
 ## ディレクトリ構造
 
@@ -138,7 +139,7 @@ clinosim/modules/code_status/
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | `record["code_status"]` から `code_status.csv` を書き出し。 |
 | FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/conditions/code_status.py`](../output/fhir_r4/conditions/code_status.py) (`_bb_code_status`) | survey カテゴリの `Observation`、id は encounter id から導出した opaque な `codestatus-<hash>` (identifier に元 key を保持)、`code` = observable 304251008、`valueCodeableConcept` = tier SNOMED、`effectiveDateTime` = 入院日時。JP encounter は追加で `meta.profile = JP_Observation_Common` を付与。 |
 | US の事前指示 (Issue #4834) | [`clinosim/modules/output/fhir_r4/conditions/advance_directive.py`](../output/fhir_r4/conditions/advance_directive.py) | 患者の全 record の `record["code_status"]` (と `airway_declined`、`deceased`) を読み、POLST・DNR 指示・治療の意向が入院の蘇生方針と一致するようにする。詳細は conditions の README。FHIR のみで CIF は変わらない。 |
-| Enricher registry | [`clinosim/simulator/enrichers.py:267`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
 
 ## テスト
 
@@ -154,7 +155,7 @@ pytest tests/integration -k code_status -q  # enricher + FHIR 出力
 - [`tests/unit/modules/code_status/test_code_status_data.py`](../../../tests/unit/modules/code_status/test_code_status_data.py)
   — YAML shape。
 - [`tests/unit/modules/code_status/test_code_status_codes.py`](../../../tests/unit/modules/code_status/test_code_status_codes.py)
-  — SNOMED code の authoritative + active concept 検証 (PR #68)。
+  — SNOMED code の authoritative + active concept 検証。
 - [`tests/unit/output/test_code_status_csv.py`](../../../tests/unit/output/test_code_status_csv.py)
   — CSV 行出力。
 - [`tests/integration/test_code_status_enricher.py`](../../../tests/integration/test_code_status_enricher.py)

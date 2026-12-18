@@ -84,7 +84,7 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
 - MedicationRequest.note[] passthrough (moderate DDI caution)。
 - AD-60 スタイルの audit 関数 (stand-alone、audit registry には未登録)。
 
-**含まれない (post-MVP)**:
+**含まれない (未実装)**:
 - `DetectedIssue` FHIR リソースの emit (実 CPOE は skip した order の
   痕跡を残さない; DetectedIssue は薬剤師 review workflow の産物)。
 - `allow_if_indication` whitelist (post-PCI+AF、機械弁例外)。
@@ -242,6 +242,8 @@ HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
 - `clinosim.codes.drugs` — 薬剤カタログ (`drug_classes`,
   `drug_display`, `identify_drug`, `resolve_drug`。`_models.py` は
   class / drug id を `all_drug_ids` / `get_drug` でも検証)。
+- `clinosim.modules._shared` — `sanitize_id_token` (`hyperkalemia.py`)。
+- `clinosim.modules.order` — `dose_text.StrengthVariant` / `dose_text.parse_strength` (`daily_maximum.py`)、`absolute_dose.is_continuous_infusion` (`vasoactive_hold.py`、関数内遅延 import)。
 - `clinosim.datafiles` — `load_validated_yaml` (全 reference YAML を
   `_models.py` の Pydantic model 経由で load)。
 - `clinosim.locale.localized` — `language_slot`。
@@ -500,6 +502,3 @@ clinosim/modules/drug_safety/
 ## 11. Ownership
 
 - 2026-09-03 — 初期実装。
-- Spec: `docs/superpowers/specs/2026-09-03-drug-safety-module-design.md`。
-- Plan: `docs/superpowers/plans/2026-09-03-drug-safety-module.md`。
-- Issue: #1066。

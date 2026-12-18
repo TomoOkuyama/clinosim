@@ -105,7 +105,7 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
 - AD-60-style audit function (post-hoc missed-gate detector,
   stand-alone; not registered with the audit registry).
 
-**Out of scope (post-MVP)**:
+**Out of scope (not implemented)**:
 - `DetectedIssue` FHIR resource emission (real CPOE has no chart trace
   for blocked orders; DetectedIssue is a pharmacist-review artifact).
 - `allow_if_indication` whitelist (post-PCI+AF, mechanical valve
@@ -275,6 +275,8 @@ supplement the rule holds.
 - `clinosim.codes.drugs` — drug catalog (`drug_classes`,
   `drug_display`, `identify_drug`, `resolve_drug`; `_models.py` also
   checks classes / drug ids against `all_drug_ids` / `get_drug`).
+- `clinosim.modules._shared` — `sanitize_id_token` (`hyperkalemia.py`).
+- `clinosim.modules.order` — `dose_text.StrengthVariant` / `dose_text.parse_strength` (`daily_maximum.py`); `absolute_dose.is_continuous_infusion` (`vasoactive_hold.py`, lazy import).
 - `clinosim.datafiles` — `load_validated_yaml` (every reference YAML is
   loaded through a Pydantic model in `_models.py`).
 - `clinosim.locale.localized` — `language_slot`.
@@ -547,6 +549,3 @@ which reports `contraindicated_pair_count` (target: 0).
 ## 11. Ownership
 
 - 2026-09-03 — initial implementation.
-- Spec: `docs/superpowers/specs/2026-09-03-drug-safety-module-design.md`.
-- Plan: `docs/superpowers/plans/2026-09-03-drug-safety-module.md`.
-- Issue: #1066.

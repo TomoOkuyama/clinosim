@@ -15,7 +15,7 @@ module 名は "disease" だが、実際には **入院 / encounter プロトコ�
 外来 / ED の短期プロトコルは兄弟 registry
 [`clinosim.modules.encounter`](../encounter/README.ja.md) 側に分離。
 
-### 縦断がんサービスライン (v0.5 → v0.6.0)
+### 縦断がんサービスライン
 
 がん 10 部位 — **C15** (食道)、**C16** (胃)、**C18** (結腸)、
 **C22** (肝)、**C25** (膵)、**C34** (肺)、**C50** (乳)、**C61**
@@ -75,7 +75,7 @@ slice list):
   `initial_state_impact` / `complications` の未知 state-var key
   (`clinosim.modules.physiology.engine` の validator) でも fail-loud。最後に、
   入れ子になった protocol block を `protocol_blocks.py` のモデルで検証する
-  (`validate_blocks`、設計 6.5 節)。どの深さでも未知のキーや誤った型は
+  (`validate_blocks`)。どの深さでも未知のキーや誤った型は
   ファイル名とキーパスを示して失敗し、protocol は block を書かれた dict のまま保持する。
 - **Out of scope**: シミュレーション時に protocol を読む
   physiology-state 更新ロジック
@@ -201,6 +201,7 @@ schema / validation 失敗時に `ValueError` / Pydantic
 - `clinosim.modules.renal` — `aki_hold_resume_when`、`renal_recovered`(`discharge_holds.py`、関数内の遅延 import。Issue #4350)。
 - `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES`、`PERSON_CONDITIONS`、`evaluate_person_condition` と `clinosim.modules.clinical_course.predicates` (`PLANNED`) (`severity.py`、モジュールレベルの import: severity modifier の語彙は clinical_course モジュールの名前付き述語レジストリ、Issue #4489)。`clinosim.modules.disease.reference_ids` (`disease_yaml_path`、拒否した modifier のファイル名を示すため)。
 - `clinosim.modules.order.permissive_hypertension` — `PermissiveHypertension` (`protocol_blocks.py`、モジュールレベルの import: supportive 項目の `permissive_hypertension` ブロックのモデル、Issue #4494)。`clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES` (`protocol_blocks.py`、severity modifier の条件の検査、Issue #4492)。
+- `clinosim.modules.order` — ほかに `antibiotic_step_down_rules`、`step_down_entry`、`supportive_detail_raw`、`maintenance_iv_fluid_rules`、`classify_inpatient_supportive`、`volume_gate_rules` (`protocol.py`、`protocol_blocks.py`、lazy な関数内 import: 検査対象の protocol ブロックの規則ローダ)。`clinosim.modules.clinical_course.modifier_conditions` — ほかに `ARCHETYPE_HISTORY_NAMES`、`expected_severity_multiplier` (`severity.py`)。`clinosim.modules.renal.aki_response` — ほかに `lactate_hold_resume_when`。`clinosim.modules._shared` — ほかに `get_attr_or_key` (`discharge_holds.py`)。
 
 ## 定数と設定
 
@@ -263,7 +264,9 @@ schema / validation 失敗時に `ValueError` / Pydantic
 
 ```
 clinosim/modules/disease/
-  __init__.py                     空
+  __init__.py                     known_disease_ids / disease_yaml_path (ファイル名のみ)
+  reference_ids.py                known_disease_ids、disease_yaml_path: 参照ファイルのアクセサ
+  laterality.py                   stroke_weakness_side / stroke_lesion_side (encounter id のハッシュから入院ごとに 1 つの側)
   protocol.py                     DiseaseProtocol + child model + loader + 薬剤 validator
   severity.py                     重症度 category / range / sampler / modifier 評価
   protocol_blocks.py              入れ子の protocol block の型付きモデル、読み込み時に検証 (validate_blocks、Issue #4491-#4495)

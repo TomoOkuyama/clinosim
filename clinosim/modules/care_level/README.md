@@ -11,10 +11,12 @@ eligibility gate, or the patient is non-JP).
 Downstream FHIR + CSV adapters read that field and emit a
 social-history `Observation` and a `care_level.csv` row respectively.
 
-The module is **JP-only**. On US or any other country the enricher
-is disabled at registration (and `assign_care_level` itself returns
-`""` for non-JP), so `care_level` keeps its `""` default, no
-`Observation` is emitted and the CSV column is empty.
+The module is **JP-only**: the `care_level` feature of the country profile
+(`clinosim/locale/<country>/country.yaml`, `features:`) is on only for JP. On US or
+any other country the enricher is disabled at registration (and
+`assign_care_level` itself returns `""` when the feature is off), so
+`care_level` keeps its `""` default, no `Observation` is emitted and no
+`care_level.csv` row is written.
 
 ## Scope
 
@@ -76,8 +78,9 @@ as `"support1"` or `"care3"`.
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `is_jp` (country gate),
-  `normalize_probabilities` (weight normalisation with
+- `clinosim.country_profile` — `country_profile(country).feature("care_level")`
+  (the country gate).
+- `clinosim.modules._shared` — `normalize_probabilities` (weight normalisation with
   `fallback="raise"`), `get_attr_or_key` / `set_attr_or_key`.
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.codes` (indirect, via the FHIR builder) — LOINC and
@@ -130,8 +133,8 @@ Registered in
 `register_builtin_enrichers`:
 
 - `name="care_level"`, `stage=POST_RECORDS`, `order=60`,
-  `enabled=lambda c: is_jp(getattr(c, "country", "US"))` — JP-gated at
-  the registration level.
+  `enabled=lambda c: country_profile(c.country).feature("care_level")` —
+  JP-gated at the registration level.
 - Runs after `code_status` (order 50) and before
   `medication_monitoring` (order 65) and the JP-only `health_checkup`
   (order 70).
@@ -141,8 +144,8 @@ Registered in
 | Consumer | Where | Role |
 |---|---|---|
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | Writes `care_level.csv` from `record["care_level"]`. |
-| FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/encounters/care_level.py`](../output/fhir_r4/encounters/care_level.py) (`_bb_care_level`) | Social-history `Observation` with opaque id `carelevel-<hash>` derived from the patient id (kept as an identifier), `code` = LOINC 80391-6 (`text = "要介護度"` on JP), `valueCodeableConcept` = `jp-care-level` code. `effectiveDateTime` mirrors the SDOH pattern (earliest encounter admission). JP encounters carry `meta.profile = JP_Observation_Common`. Extracted from the former `_fhir_sdoh.py` by PR2 G2 (2026-06-24) for single-responsibility separation. |
-| Enricher registry | [`clinosim/simulator/enrichers.py:280`](../../simulator/enrichers.py) | POST_RECORDS registration. |
+| FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/encounters/care_level.py`](../output/fhir_r4/encounters/care_level.py) (`_bb_care_level`) | Social-history `Observation` with opaque id `carelevel-<hash>` derived from the patient id (kept as an identifier), `code` = LOINC 80391-6 (`text = "要介護度"` on JP), `valueCodeableConcept` = `jp-care-level` code. `effectiveDateTime` mirrors the SDOH pattern (earliest encounter admission). JP encounters carry `meta.profile = JP_Observation_Common`. |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_RECORDS registration. |
 
 ## Testing
 

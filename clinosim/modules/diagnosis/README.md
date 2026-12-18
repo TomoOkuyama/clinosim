@@ -66,6 +66,13 @@ from clinosim.modules.diagnosis.engine import (
     update_differential,             # (diff, findings, confirmation_threshold=0.90, protocol_lr_table=None) -> DifferentialDiagnosis
     get_current_diagnosis_code,      # (diff, protocol_progression=None, patient_sex=None) -> (icd_code, display)
     discharge_diagnosis_code,        # (diff, *, disease_id, primary_code, protocol_progression=None, patient_sex=None) -> (icd_code, display)
+    discharge_code_is_admissible,    # (code, primary, declared_refinements=None) -> bool — a progression row may be the stay's discharge code
+)
+from clinosim.modules.diagnosis.organism_code import (
+    isolate_refined_code,            # (disease_id, code, microbiology) -> str — organism-specific pneumonia / sepsis code from the stay's isolate
+)
+from clinosim.modules.diagnosis.visit_diagnosis_refinement import (
+    visit_code_refines_problem,      # (code) -> bool — a specific visit code beside a general problem-list entry
 )
 from clinosim.modules.diagnosis.nonspecific_codes import (
     UNRESOLVED_DIAGNOSIS_ICD,        # "R69"

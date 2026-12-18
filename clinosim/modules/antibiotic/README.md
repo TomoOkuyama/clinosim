@@ -7,7 +7,7 @@ Third module in the always-on HAI cascade
 module → observation microbiology emitter). Consumes
 `extensions["hai"]` and, for each HAI event whose onset is on / before
 the snapshot, materialises the IDSA 2009 / 2016 empirical regimen
-plus (PR3b-3 Pass 2) the S/I/R-driven narrow / de-escalation
+plus (in a second pass) the S/I/R-driven narrow / de-escalation
 regimen. Every regimen becomes one `Order(MEDICATION)` +
 N `MedicationAdministration` records that the existing
 `fhir_r4/medications/medications.py` builder emits without a new builder.
@@ -19,22 +19,20 @@ N `MedicationAdministration` records that the existing
   drug_key strings against it at import); `load_hai_empirical` +
   `load_narrow_ladder` (both YAML-loader with per-validator
   6-layer defense); `build_regimens` + `generate_mar_doses`;
-  `_drug_slug` + `_check_fhir_id_length` (FHIR id-length guard —
-  Issue-tracked contract that FHIR ids stay under `id` cardinality
-  limits); the POST_ENCOUNTER `enrich_antibiotic` enricher with
+  `_drug_slug` + `_check_fhir_id_length` (FHIR id-length guard so that FHIR ids stay within the 64-character `id` limit); the POST_ENCOUNTER `enrich_antibiotic` enricher with
   same-enricher Pass 2 for S/I/R-driven narrowing (`NarrowOutcome`
   enum + `select_narrow_target` + `narrow_outcome` +
   `narrow_duration_days`); AD-32 future-onset skip
   (pre-skips HAI events that would be truncated post-POST_ENCOUNTER,
   preventing orphan Order/MAR).
-- **In scope (audit)**: [`audit.py`](audit.py) — second per-module
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
   AD-60 audit plug-in. lift_firing_proof exercises
   `enrich_antibiotic` on a synthetic CAUTI HAIEvent (expects 1
   regimen with `drug_key="ceftriaxone"` + `duration_days=7`, one
-  MEDICATION Order, seven MAR entries); PR3b-2 extension adds an
-  `antibiogram_firing_proof` (synthetic CLABSI + S. aureus HAIEvent
+  MEDICATION Order, seven MAR entries); an
+  `antibiogram_firing_proof` is added (synthetic CLABSI + S. aureus HAIEvent
   → 6 susceptibility rows with vancomycin always-S sentinel and a
-  cefazolin non-degenerate probe); PR3b-3 adds a narrow proof
+  cefazolin non-degenerate probe) and a narrow proof
   (synthetic CLABSI MSSA → SWITCH to cefazolin). Import-time
   validators also check the narrow-rate and NHSN resistance bands.
 - **Out of scope**: HAI event sampling
@@ -69,13 +67,13 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 
 ## Determinism
 
-- Sub-seed offset `0x4142` (`"AB"`, PR3b-1) is reserved in
+- Sub-seed offset `0x4142` (`"AB"`) is reserved in
   [`clinosim/seeding.py`](../../seeding.py) as
   `ENRICHER_SEED_OFFSETS["antibiotic"]`, but the enricher draws no
   random numbers: regimens, MAR schedules and narrowing are all
   deterministic functions of the HAI events, `hai_empirical.yaml` and
   the microbiology results.
-- PR3b-3 narrowing has **no new RNG** — `select_narrow_target` is
+- Narrowing has **no RNG** — `select_narrow_target` is
   pure over already-determined susceptibilities from the microbiology
   layer.
 - AD-32 future-onset skip: HAI events with onset after the snapshot
@@ -137,7 +135,7 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   `meropenem`, `ciprofloxacin`, `trimethoprim_sulfamethoxazole`,
   `cefepime`, …) matching the microbiology antibiotics section +
   `ANTIBIOTIC_LOINC_LOOKUP`. The YAML loaders validate every
-  `drug_key` string against this dict at import (PR-90 lesson).
+  `drug_key` string against this dict at import.
 - **`FREQ_PER_DAY`** (`engine.py`) — dose frequency string →
   doses/day (`"q24h" → 1`, `"q12h" → 2`, `"q8h" → 3`, `"q6h" → 4`,
   `"q4h" → 6`)
@@ -157,16 +155,15 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   Issue #637) — per-drug (dose_string, frequency) pair returned by
   `_narrow_dose_frequency` in the enricher.
 - **FHIR ID prefixes** (`engine.py`) — `ABX_REGIMEN_ID_PREFIX`,
-  `ABX_ORDER_REQ_PREFIX`, `ABX_ORDER_ID_PREFIX` (the former
-  `ABX_NARROW_SUFFIX` is removed, #2208 — narrowed regimens use
+  `ABX_ORDER_REQ_PREFIX`, `ABX_ORDER_ID_PREFIX` (narrowed regimens use
   `abx-{hai_id}-{slug}` and carry their intent in
   `medication_intent="narrowed"`).
   `_check_fhir_id_length` enforces the FHIR `id` cardinality limit
-  at every emission site (Issue-tracked; `_DRUG_SLUG_OVERRIDES`
+  at every emission site (`_DRUG_SLUG_OVERRIDES`
   handles the drug names that would otherwise blow the length
   budget).
-- **`AntibioticRegimen.discontinuation_datetime`** — forward-compat
-  slot populated by PR3b-3 narrowing (`intent="narrowed"` regimens
+- **`AntibioticRegimen.discontinuation_datetime`** — set by narrowing
+  (`intent="narrowed"` regimens
   set `discontinuation_datetime = reported_datetime` on displaced
   empirical entries, truncates their later MAR doses and sets the
   matching `Order.status = OrderStatus.STOPPED`, which the medications
@@ -179,7 +176,7 @@ clinosim/modules/antibiotic/
   __init__.py                        ANTIBIOTIC_DRUGS + ANTIBIOTIC_LOINC_LOOKUP re-export
   engine.py                          build_regimens + generate_mar_doses + narrow_* helpers + loaders + validators
   enricher.py                        POST_ENCOUNTER enrich_antibiotic (Pass 1 empirical + Pass 2 narrowing)
-  audit.py                           AD-60 audit plug-in (second per-Module) — lift_firing_proof (empirical + antibiogram + narrow)
+  audit.py                           AD-60 audit plug-in — lift_firing_proof (empirical + antibiogram + narrow)
   _narrow_dose_defaults.py           narrow-target dose + frequency defaults (Issue #637)
   reference_data/
     hai_empirical.yaml               IDSA empirical regimen per HAI type

@@ -1,7 +1,7 @@
 # critical_care — 臓器サポート
 
 ## 目的
-入院中の臓器サポートの状態を決める: 患者が補助酸素・人工呼吸器・非侵襲的陽圧換気のどれに乗っているか、それぞれがいつ終わるか、ICU 滞在がいつ一般病棟へ退室するか、そして生理状態が気道確保を要するか・ショックか・ICU 管理を要するか。これらの判断と参照データを所有する (設計 `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` 3.2 節)。昇圧薬・強心薬の支持と乳酸経過はまだここにない。
+入院中の臓器サポートの状態を決める: 患者が補助酸素・人工呼吸器・非侵襲的陽圧換気のどれに乗っているか、それぞれがいつ終わるか、ICU 滞在がいつ一般病棟へ退室するか、そして生理状態が気道確保を要するか・ショックか・ICU 管理を要するか。これらの判断と参照データを所有する。昇圧薬・強心薬の支持と乳酸経過はまだここにない。
 
 ## 入力
 - `PhysiologicalState` (判定述語)。
@@ -15,7 +15,7 @@
 - 乱数は引かず、CIF へ直接は書かない。
 
 ## 依存
-- `physiology.engine` (`perfusion_relative_to_baseline`)、`datafiles`、`types.clinical`、`fired_counters`。
+- `physiology.engine` (`perfusion_relative_to_baseline`)、`observation.oxygenation` (`SPO2_HYPOXEMIA_TRIGGER`、`SPO2_SEVERE_HYPOXEMIA`)、`disease.traits` (`traits_of`)、`datafiles`、`types.clinical`、`fired_counters`。
 
 ## 確定仕様
 
@@ -35,4 +35,4 @@
 - `clinical_course.discharge_criteria` の名前付き退院基準の 2 つ (Issue #4142)。人工呼吸: 人工呼吸器または NIV を使った入院日 (入院の `OxygenCourse` に対する `on_ventilator_or_niv`) は早期退院させず、入院期間の上限では独自の上限なく引き留める。昇圧薬・強心薬: 持続投与中およびその後の観察日数のうちは早期退院させず、上限では `los_ceiling < max_los + max_extension_days` の間引き留める (`max_los` がなければ引き留めない)。投与があったかどうかは呼び出し側 (`simulator/vasoactive_support.py`) が求め、`max_extension_days` は引数で受け取る。関数は副作用がなく、乱数を引かない。
 
 ### このモジュールに含めないもの
-昇圧薬・強心薬の支持と昇圧薬の開始 (MAR の保留チェーンを要し、その移動先は `drug_safety`、設計 5.1 節)、乳酸経過 (専用の移動まで AKI 対応と同じファイルに残す)。
+昇圧薬・強心薬の支持と昇圧薬の開始 (MAR の保留チェーンを要し、その移動先は `drug_safety`)、乳酸経過 (専用の移動まで AKI 対応と同じファイルに残す)。

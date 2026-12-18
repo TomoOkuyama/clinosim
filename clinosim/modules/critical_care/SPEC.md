@@ -1,7 +1,7 @@
 # critical_care — Organ Support
 
 ## Purpose
-Decide the organ-support state of an inpatient stay: whether the patient is on supplemental oxygen, on the ventilator or on non-invasive ventilation and when each ends, when the ICU stay steps down to the ward, and whether a physiological state needs the airway secured, is in shock or needs ICU care. The module owns these decisions and their reference data (design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md`, section 3.2). Vasoactive support and the lactate course are not here yet.
+Decide the organ-support state of an inpatient stay: whether the patient is on supplemental oxygen, on the ventilator or on non-invasive ventilation and when each ends, when the ICU stay steps down to the ward, and whether a physiological state needs the airway secured, is in shock or needs ICU care. The module owns these decisions and their reference data. Vasoactive support and the lactate course are not here yet.
 
 ## Inputs
 - A `PhysiologicalState` (the escalation predicates).
@@ -15,7 +15,7 @@ Decide the organ-support state of an inpatient stay: whether the patient is on s
 - No random draw and nothing written to CIF directly.
 
 ## Dependencies
-- `physiology.engine` (`perfusion_relative_to_baseline`), `datafiles`, `types.clinical`, `fired_counters`.
+- `physiology.engine` (`perfusion_relative_to_baseline`), `observation.oxygenation` (`SPO2_HYPOXEMIA_TRIGGER`, `SPO2_SEVERE_HYPOXEMIA`), `disease.traits` (`traits_of`), `datafiles`, `types.clinical`, `fired_counters`.
 
 ## Confirmed Specifications
 
@@ -35,4 +35,4 @@ Decide the organ-support state of an inpatient stay: whether the patient is on s
 - Two named discharge criteria of `clinical_course.discharge_criteria` (Issue #4142). Ventilation: no early release on a hospital day the patient was on the ventilator or on NIV (`on_ventilator_or_niv` over the stay's `OxygenCourse`), and kept at the stay ceiling without a bound of its own. Vasoactive support: no early release on or within the observation days after an infusion, and kept at the ceiling while `los_ceiling < max_los + max_extension_days` (never without a `max_los`); whether an infusion ran is computed by the caller (`simulator/vasoactive_support.py`), and `max_extension_days` is passed in. The functions are side-effect free and draw nothing.
 
 ### Not in this module
-Vasoactive support and vasopressor initiation (they need the hold chain of the MAR, whose home is `drug_safety`, design section 5.1) and the lactate course (it stays with the AKI response until its own move).
+Vasoactive support and vasopressor initiation (they need the hold chain of the MAR, whose home is `drug_safety`) and the lactate course (it stays with the AKI response until its own move).

@@ -38,7 +38,11 @@ Manage per-disease definitions as structured YAML data: incidence model, severit
 modules/disease/
 ├── SPEC.md
 ├── README.md / README.ja.md
-├── __init__.py                          ← empty
+├── __init__.py                          ← known_disease_ids / disease_yaml_path
+├── reference_ids.py                     ← the reference-file accessors
+├── protocol_blocks.py                   ← typed models of the nested protocol blocks (validate_blocks)
+├── traits.py                            ← DiseaseTraits (the `traits:` block) + traits_of
+├── laterality.py, authored_steps.py, discharge_holds.py
 ├── protocol.py                          ← DiseaseProtocol Pydantic model (extra="forbid") + loaders + import-time validators
 ├── severity.py                          ← severity categories / score ranges / sampler / modifier vocabulary
 ├── acuity.py                            ← acuity-tier canonical disease sets
@@ -535,17 +539,8 @@ Each complication is checked monthly during the population module's pregnancy ev
 | Neonatal sepsis | 1–5 per 1000 live births | Preterm, maternal GBS+, prolonged rupture of membranes | Day 0–28 | NICU; IV antibiotics |
 | Neonatal abstinence syndrome | Rare in JP; 7 per 1000 US | Maternal opioid use | Day 1–5 | NICU; symptom management |
 
-## Open Questions
-- [ ] Phase 2 disease priority order (global open #21)
-- [ ] Epidemic/outbreak modeling (influenza year-to-year variability)
-- [ ] How to express archetype state trajectories for diseases with fundamentally different patterns (e.g., surgical: pre-op stable → surgery → acute post-op → recovery)
-- [ ] Multi-pathogen pneumonia: how to handle pathogen-specific trajectories (S. pneumoniae vs. Legionella vs. atypical)
-- [ ] Heart failure and hip fracture protocols: need same level of detail as pneumonia
-- [ ] Pregnancy complication protocols: need full YAML detail level (same as pneumonia)
-- [ ] Neonatal physiology model: separate from adult model (different vital sign ranges, different lab normals)
-
 ## Design Notes
 - Adding a new disease = creating a new YAML protocol file. No code changes required if the schema is followed.
-- The pneumonia protocol above is the reference implementation. Heart failure and hip fracture will follow the same schema with disease-specific content.
+- The pneumonia protocol above is the reference implementation; every other disease YAML follows the same schema with disease-specific content.
 - State trajectory deltas are additive to the current state, not absolute values. This allows the patient's baseline (from chronic conditions) to be preserved.
 - The trigger system allows clinical decision points to be data-driven: "Day 3 no improvement → change antibiotic" is defined in YAML, not hardcoded.

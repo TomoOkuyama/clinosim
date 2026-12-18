@@ -76,11 +76,11 @@ Internal derivation primitives (`_derive_e66_code`, `_is_e66_icd_coded`, `_deriv
 - `clinosim.types.population.PersonRecord` — reads `.bmi`, `.sex`, `.person_id`; mutates `.chronic_conditions`.
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`; `clinosim.determinism.default_rng` — the person's generator for the axis 1 coding coin and the axis 3 / 4 draws.
 - `clinosim.codes.valuesets` — `has_icd_prefix` (ICD prefix matching on the chronic-condition list), `concept_group`, `iter_chronic_codes`.
-- `clinosim.modules.population` — WHO BMI tier constants (`BMI_OVERWEIGHT_THRESHOLD`, `BMI_OBESE_THRESHOLD`, `BMI_MORBID_OBESITY_THRESHOLD`, defined in `population/_population_thresholds.py`).
+- `clinosim.modules.population` — `LEGAL_ADULT_AGE` and the WHO BMI tier constants (`BMI_OVERWEIGHT_THRESHOLD`, `BMI_OBESE_THRESHOLD`, `BMI_MORBID_OBESITY_THRESHOLD`, defined in `population/_population_thresholds.py`).
 - Downstream, axis 5 depends on `clinosim.modules.patient.activator` reading the yaml entries at patient activation.
 - `statin_monitoring.py`: `clinosim.modules.longitudinal.med_lookup.resolve_med_name` (the add-on's `chronic_medications.yaml` entry), `clinosim.modules.drug_safety` (`allergy_skip_verdict`), `clinosim.codes.drugs` and `clinosim.codes.valuesets` (statin class, value sets), `clinosim.types.patient.HomeMedication`, `clinosim.datafiles.load_data_yaml`, `clinosim.fired_counters`.
 - `ketoacidosis_resolution.py`: `clinosim.countries.country_slot` (the protocol's per-country block key), `clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`), `clinosim.datafiles.load_data_yaml`, `clinosim.fired_counters`.
-- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`); `protocol_medication_orders` and `resolve_entry_dose` (`ketoacidosis_transition.py`).
+- `clinosim.modules.order` — `stop_marker.is_stop_marker`, `stop_marker.stop_order`, `STOP_REASON_KETOACIDOSIS_RESOLVED` and `STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION` (`ketoacidosis_resolution.py`); `dose_text.StrengthVariant` and `dose_text.parse_strength` (`statin_monitoring.py`); `protocol_medication_orders` and `resolve_entry_dose` (`ketoacidosis_transition.py`).
 - `ketoacidosis_transition.py`: `clinosim.countries.country_code`, `clinosim.locale.i18n.t` (the order's intent text), `clinosim.types.encounter.Order`.
 
 Cross-module imports are those listed above: `population`, `longitudinal`, `drug_safety` and `order`. Register side (`clinosim/simulator/enrichers.py`) imports the four enrichers; the simulator reads the statin rules (`simulator/outpatient.py`, `simulator/_setup.py`) and the ketoacidosis rules (`simulator/daily_loop.py`), and the outpatient SOAP note reads the statin rules (`document/narrative/renderers/section_builders/outpatient_soap.py`).
@@ -104,10 +104,12 @@ Axis 5 constants live in `locale/shared/chronic_medications.yaml` under the `E66
 clinosim/modules/metabolic/
 ├── __init__.py           # Public re-exports (4 enrichers)
 ├── engine.py             # Derivation primitives + 4 enricher wrappers
+├── e66_coding.py         # Per-country, per-BMI-class rate at which an E66 diagnosis is recorded
 ├── statin_monitoring.py  # Lipid monitoring, statin titration, ezetimibe add-on (Issue #2877, #2942)
 ├── ketoacidosis_resolution.py  # End of the intravenous DKA treatment (Issue #3450)
 ├── ketoacidosis_transition.py  # The subcutaneous basal-insulin order of the transition (Issue #4186)
 ├── reference_data/
+│   ├── e66_coding_rates.yaml         # E66 recording rate per country and BMI class
 │   ├── statin_monitoring.yaml        # LDL thresholds, ladders, panel cadence
 │   └── ketoacidosis_resolution.yaml  # DKA resolution criteria and the infusion stop
 ├── README.md             # (this file)
@@ -158,22 +160,20 @@ Axis 5 is served by the standard medication activator reading `chronic_medicatio
 
 Total: 75 collected tests. All run in < 1 s; no fixtures beyond local `_person` + `_Ctx` dataclasses.
 
-End-to-end verification uses `scripts/engine-fingerprint.sh` on the US s42 + JP s17 p=500 cohort pair — the per-axis commit history records byte-identity-preserving TOTAL hashes before / after.
+End-to-end byte-identity checks use `scripts/engine-fingerprint.sh`.
 - `test_ketoacidosis_basal_first_dose_4402.py` — the first basal insulin dose of the transition is given at the order time, before the infusions end, and a stay discharged on the day of the switch has it charted (Issue #4402).
 
 ## Ownership
 
-Maintained alongside the META #1137 cluster-2 scope. Primary audit touchpoint: the clinical anchors (Younossi 2016, Peppard 2013) in `engine.py`'s module docstring. Future axes should land as sibling axis files once the module exceeds ~600 LOC — the current single `engine.py` is review-friendly at ~420 LOC but will need a per-axis split (`e66.py`, `e88_81.py`, …) if cluster 2 grows further.
+Primary audit touchpoint: the clinical anchors (Younossi 2016, Peppard 2013) in `engine.py`'s module docstring. Future axes should land as sibling axis files once the module exceeds ~600 LOC — the current single `engine.py` is review-friendly at ~420 LOC but will need a per-axis split if more axes are added (the E66 coding rate already lives in `e66_coding.py`).
 
-Follow-ups (both former tracking METAs — #1137 and #1633 — are now closed; these items are open future work with no dedicated META):
+Open future work:
 
 - **K76.0 NAFLD → ALT/AST baseline tie-in** — downstream PR will steer liver-enzyme emission toward elevated range for K76.0-chronic patients so the "lab-conditional" half of the issue scope is also satisfied.
 - **Bariatric surgery referral encounter + weight-loss counseling procedure** — the GLP-1 pharmacotherapy half of axis 5 ships here; the surgery referral encounter and counseling procedure code emission need new encounter yaml entries rather than a chronic-med addition.
-- **BMI trajectory** — current `PersonRecord.bmi` is static over the sim window. A `bmi_trajectory` (mirroring `glycemic_trajectory`) would let BMI drift year-over-year and reclassify a patient between E66 tiers mid-sim.
+- **BMI trajectory** — current `PersonRecord.bmi` is static over the sim window. A year-by-year BMI trajectory would let BMI drift year-over-year and reclassify a patient between E66 tiers mid-sim.
 
 ## See also
 
 - `clinosim/modules/allergy/README.md` — POST_POPULATION enricher template reference.
 - `.github/TEMPLATE_MODULE_README.md` — canonical 11-section skeleton.
-- Issue #1137 (META: new modules — mental_health/ + metabolic/) — now closed.
-- Issue #1126 (motivating issue for cluster 2 scope).

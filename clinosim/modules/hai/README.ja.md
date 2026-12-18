@@ -7,7 +7,7 @@ CDC NHSN の per-line-day risk rate に基づき、encounter ごとに医療関�
 `record.extensions["hai"]` に書き込み、既存 FHIR builder が自動 emit
 できるよう companion `MicrobiologyResult` を生成し、新 infection を
 反映すべく既存 WBC + CRP 観測値を closed-form 順方向 delta で持ち上げる
-(Phase 3a) モジュール。
+モジュール。
 
 [`clinosim.modules.device`](../device/README.ja.md) (POST_ENCOUNTER
 order=70、line-days 生成)、
@@ -24,7 +24,7 @@ HAI cascade の中核。
   VAP。累積 risk `1 - (1 - per_day_risk)^line_days`、onset 日は
   `[2, line_days)` で uniform、抜去日なしは line_days = 7);
   `_sample_organism` — `hai_organisms.yaml` からの organism 選択;
-  `_add_days` date helper; `apply_hai_lab_lift` — Phase 3a の
+  `_add_days` date helper; `apply_hai_lab_lift` —
   closed-form WBC + CRP 順方向 delta。`_hai_lift_delta` は
   `derive_lab_values` の CRP + WBC 式を鏡像化 (状態は
   `state_history[day_index]` と `state_history[day_index + 1]` の間の採血時刻の状態
@@ -37,10 +37,9 @@ HAI cascade の中核。
   内 inline check、`lab_lift.py` の `_validate_hai_lab_lift_config`);
   `hai_antibiogram.yaml` による culture ごとの S/I/R susceptibility
   draw; `HAI_TYPES` canonical 定数。
-- **In scope (audit)**: [`audit.py`](audit.py) — 最初の per-Module
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
   AD-60 audit plug-in。合成 CAUTI の `lift_firing_proof` を登録し
-  runtime が生成する closed-form delta を再現 (PR-90 が欠いていた
-  load-bearing 検証)、canonical-constants + structural-obs-codes
+  runtime が生成する closed-form delta を再現、canonical-constants + structural-obs-codes
   check + clinical-acceptance cohort gate (CAUTI WBC delta ≥ 1500、
   CRP delta ≥ 25、CLABSI / VAP 各 ≥ 3000 / ≥ 50、小 cohort → WARN)
   も含む。
@@ -56,7 +55,7 @@ HAI cascade の中核。
 ## Public API
 
 ```python
-# パッケージ __all__ (10 名)
+# パッケージ __all__ (11 名)
 from clinosim.modules.hai import (
     HAI_TYPES,                                     # ("clabsi", "cauti", "vap")
     load_hai_antibiogram,                          # () -> dict (@lru_cache, validated)
@@ -80,7 +79,7 @@ from clinosim.modules.hai.lab_lift import (
 
 ## 決定論
 
-- サブ seed オフセット `0x4841` (`"HA"`, PR-B) —
+- サブ seed オフセット `0x4841` (`"HA"`) —
   [`clinosim/seeding.py`](../../seeding.py) の
   `ENRICHER_SEED_OFFSETS["hai"]` に登録済み。
 - 患者単位サブ RNG: `derive_sub_seed(master_seed, offset, patient_id)`
@@ -90,8 +89,7 @@ from clinosim.modules.hai.lab_lift import (
   lift 適用 / 不適用は WBC / CRP 観測値そのもの以外は byte-clean。
 - **Canonical `HAI_TYPES = ("clabsi", "cauti", "vap")`** — 小文字
   文字列を常に使うこと。旧 UPPERCASE YAML キー + lowercase enricher
-  書き込みが本番で Phase 3a lift 全体を silent no-op にした
-  (PR-90 教訓)。YAML integrity test + 本 canonical 単一情報源で
+  書き込みが本番で lift 全体を silent no-op にした。YAML integrity test + 本 canonical 単一情報源で
   この種の regression を防ぐ。
 
 ## 依存
@@ -143,10 +141,9 @@ from clinosim.modules.hai.lab_lift import (
     + `ANTIBIOTIC_LOINC_LOOKUP` に対し 3-way validate)。
   - `hai_lab_lift.yaml` — `_hai_lift_delta` が使う HAI type 別
     WBC + CRP delta parameter。
-- **7-layer system-level silent-no-op 防御** (PR3b-3 / PR3b-5 chain
-  で確立): canonical URIs + ID prefix + validator ordering +
+- **7-layer system-level silent-no-op 防御** (canonical URIs + ID prefix + validator ordering +
   reverse-coverage (forward + staleness) + writer / reader 共有
-  `HAI_EVENT_ID_SYSTEM` — 7-layer + per-validator 6-layer pattern の
+  `HAI_EVENT_ID_SYSTEM`) — 7-layer + per-validator 6-layer pattern の
   詳細は [`AGENTS.md`](../../../AGENTS.md) HAI-cascade 節を参照。
 
 ## ディレクトリ構造
@@ -156,9 +153,9 @@ clinosim/modules/hai/
   __init__.py                    HAI_TYPES canonical 定数 + load_hai_antibiogram + engine loader / enrich_hai の再 export
   engine.py                      sample_hai_onset + loader + validator + _sample_organism
   enricher.py                    POST_ENCOUNTER enrich_hai
-  lab_lift.py                    apply_hai_lab_lift + _hai_lift_delta (Phase 3a)
+  lab_lift.py                    apply_hai_lab_lift + _hai_lift_delta
   snapshot.py                    cut_at_snapshot (HAI event + その culture order + culture の AD-32 snapshot 切り詰め)
-  audit.py                       AD-60 audit plug-in (最初の per-Module) — lift_firing_proof
+  audit.py                       AD-60 audit plug-in — lift_firing_proof
   reference_data/
     hai_organisms.yaml           organism SNOMED カタログ
     hai_rates.yaml               per-line-day HAI risk rate
@@ -212,7 +209,7 @@ clinosim audit run -d <cohort_dir> --module hai
 - [`tests/unit/codes/test_hai_codes_coverage.py`](../../../tests/unit/codes/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage。
 - [`tests/integration/test_hai_susceptibility_chain.py`](../../../tests/integration/test_hai_susceptibility_chain.py)
-  — PR3b-2 chain end-to-end。
+  — susceptibility chain の end-to-end。
 - [`tests/integration/test_audit_hai_module.py`](../../../tests/integration/test_audit_hai_module.py)
   — AD-60 audit run integration。
 - [`tests/integration/test_servicerequest_chain.py`](../../../tests/integration/test_servicerequest_chain.py),

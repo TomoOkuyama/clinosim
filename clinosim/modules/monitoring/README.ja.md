@@ -4,8 +4,7 @@
 
 慢性薬が要求する standard-of-care monitoring lab (代表例:
 Warfarin → PT-INR) を、POST_RECORDS 時点で患者の encounter に注入し、
-Issue #736 で顕在化し META Issue #757 で追跡されているアーキテクチャ
-ギャップを埋める。本モジュール以前、simulator の lab 発注源は
+lab 発注源の欠落を埋める。本モジュール以前、simulator の lab 発注源は
 disease YAML の `laboratory` block、per-encounter admission /
 discharge protocol、および antibiotic 起点 order の 3 系統だけで、
 `patient.current_medications` を参照するものが無かった。結果として
@@ -107,7 +106,8 @@ lab を visit の `visit_labs` に merge する。
 呼び出し側: `clinosim/simulator/enrichers.py` (enricher 登録) と
 `clinosim/simulator/phases/_healthcare_calendar.py`
 (`monitoring_labs_for_patient`)。
-- `clinosim.modules.observation` — 追加で `BASELINE_LAB_NORMALS`（関数内の遅延 import）。
+- `clinosim.modules.observation` — 追加で `BASELINE_LAB_NORMALS` と `engine.record_anticoagulation_indication`（関数内の遅延 import）。
+- `clinosim.modules.physiology.discharge_carry` — `carry_discharge_state`（関数内の遅延 import）。
 - `clinosim.modules.physiology` — `initialize_state`, `medication_flags_from_context`, `scenario_flags_from_protocol`（関数内の遅延 import）。
 - `clinosim.modules.observation.true_labs` — `patient_true_labs`, `relate_egfr_to_creatinine`（関数内の遅延 import。Issue #4143、以前は `clinosim/simulator/lab_pipeline.py` から）。
 - `clinosim.modules.patient` — `medications_of_record`, `with_medications`(`medication_timeline`:記録の encounter 開始時の常用薬、Issue #4577)。
