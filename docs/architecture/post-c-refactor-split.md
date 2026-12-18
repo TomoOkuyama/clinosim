@@ -1,41 +1,20 @@
-# Post-C refactor layout — narrative + simulator + population engine split
+# Narrative, simulator and population layout
 
-Between 2026-10-15 and 2026-10-26, three god-class files were decomposed
-into focused per-cluster modules through a 26-PR cascade (C1a-C1s +
-C2a-C2f + C3a-C3e). Each extracted module stays byte-identical to its
-pre-split origin — the engine façade files re-export every moved
-symbol, so every historical import path continues to work. This page
-is the map a contributor needs to find where a specific behavior now
-lives.
+Three large modules are split into focused files: the template narrative generator, the simulator engine and the population engine. Each keeps a thin facade file (`template_generator.py`, `engine.py`) that the rest of the code imports from. This page is the map a contributor needs to find where a specific behavior lives.
 
 Sibling Japanese doc: [`post-c-refactor-split.ja.md`](post-c-refactor-split.ja.md).
 
-## 1. Scoreboard
+## 1. Layout at a glance
 
-| God-class file | Pre-split LOC | Post-split LOC | Reduction | Series |
-|---|---:|---:|---:|---|
-| `clinosim/modules/document/narrative/template_generator.py` | 6539 | 1399 | **-78.6 %** | **C1** (`a`-`s`) |
-| `clinosim/simulator/engine.py` | 2059 | 632 | **-69.3 %** | **C2** (`a`-`f`) |
-| `clinosim/modules/population/engine.py` | 2066 | 1157 | **-44.0 %** | **C3** (`a`-`e`) |
-| **Total** | **10664** | **3188** | **-70.1 %** | |
+| Area | Facade | Where the code lives |
+|---|---|---|
+| Template narrative | `clinosim/modules/document/narrative/template_generator.py` | one function per section in `renderers/section_builders/` (section 2) |
+| Simulator | `clinosim/simulator/engine.py` | `_setup.py`, `_dispatch.py` and `phases/` (section 3) |
+| Population | `clinosim/modules/population/engine.py` | `_chronic.py`, `_demographics.py`, `person_identity.py`, `_pregnancy.py`, `_chemo.py` (section 4) |
 
-The post-split column is the size right after the cascade; later work has
-moved these files on (for example, `simulator/engine.py` is 459 LOC after
-the Issue #2169 forward-loop refactor).
+## 2. Narrative template generator (12 section builders + 4 shared helpers)
 
-Byte-identical for all 26 extraction PRs via `scripts/engine-fingerprint.sh`
-on US p=500 seed=42 + JP p=500 seed=17 (full-cohort sha256
-`0184a8b382990915e2e04ca6c94bce2d24e105b39d6be827f705c461f8f621a8`).
-
-## 2. C1 — narrative template split (12 section builders + 4 shared helpers)
-
-**Façade**: `clinosim/modules/document/narrative/template_generator.py`
-(1399 LOC post-split). At the time of the cascade every symbol below was
-re-exported from the façade. Since Issue #2531 the section builders are no
-longer re-exported or wrapped: they register themselves in a section
-registry (see *Pattern* below). The façade keeps thin `_`-prefixed
-delegator methods for several shared helpers
-(`TemplateNarrativeGenerator()._compose_<name>()`, `_resolve_*`, `_ed_*`).
+**Facade**: `clinosim/modules/document/narrative/template_generator.py`. The section builders register themselves in a section registry (see *Pattern* below). The facade keeps thin `_`-prefixed delegator methods for several shared helpers (`TemplateNarrativeGenerator()._compose_<name>()`, `_resolve_*`, `_ed_*`).
 
 ### Section builders — `renderers/section_builders/`
 
@@ -43,24 +22,24 @@ Twelve files; each defines free functions `(generator, ctx) -> (text, facts)`
 registered with the `@section("<name>")` decorator from
 `section_builders/_registry.py`.
 
-| File | Covers | Phase |
-|---|---|---|
-| `assessment_and_plan.py` | A&P sections across doc types | C1m |
-| `care_plans.py` | ACP + NCP + RP (31 methods) | C1e |
-| `chief_complaint.py` | CC resolver + emit | C1n |
-| `discharge_summary.py` | DS section cluster | C1i |
-| `ed_note.py` | ED note section cluster | C1j |
-| `hpi.py` | HPI composition + `_build_hpi_core` | C1o |
-| `jp_clins.py` | JP-CLINS 3 Composition profiles | C1g |
-| `mortality.py` | DC + DDS mortality narrative | C1f |
-| `nursing.py` | Nursing shift / assessment / discharge | C1h |
-| `op_pn_notes.py` | Operative + Procedure note cluster (17 methods) | C1d |
-| `outpatient_soap.py` | Outpatient SOAP (4 builders + 10 composers; biggest file at 1116 LOC) | C1l |
-| `patient_history.py` | PMH / medications / allergies / FH / SH | C1k |
+| File | Covers |
+|---|---|
+| `assessment_and_plan.py` | A&P sections across doc types |
+| `care_plans.py` | ACP + NCP + RP (31 methods) |
+| `chief_complaint.py` | CC resolver + emit |
+| `discharge_summary.py` | DS section cluster |
+| `ed_note.py` | ED note section cluster |
+| `hpi.py` | HPI composition + `_build_hpi_core` |
+| `jp_clins.py` | JP-CLINS 3 Composition profiles |
+| `mortality.py` | DC + DDS mortality narrative |
+| `nursing.py` | Nursing shift / assessment / discharge |
+| `op_pn_notes.py` | Operative + Procedure note cluster (17 methods) |
+| `outpatient_soap.py` | Outpatient SOAP (4 builders + 10 composers; biggest file at 1116 LOC) |
+| `patient_history.py` | PMH / medications / allergies / FH / SH |
 
 ### Shared helpers — `renderers/`
 
-Four shared-cluster modules (post C1p-s) that back the section builders.
+Four shared modules that back the section builders.
 Their module-level functions use public names (no leading `_`);
 `template_generator.py` keeps `_`-prefixed delegator methods for most of
 them.
@@ -72,8 +51,7 @@ them.
 | `_ed_helpers.py` | `get_ed_note_template`, `ed_disposition_reason`, `ed_triage_level` |
 | `_shared_helpers.py` | `pydantic_day_findings_to_dict`, `format_physical_exam`, `primary_surgical_procedure`, `resolve_procedure_display` |
 
-Earlier non-section renderers (B8 pilot + C1a-c, pre-section-builder era)
-also live under `renderers/`: `ed_triage_note.py`, `nursing_shift_note.py`,
+Renderers that are not sections also live under `renderers/`: `ed_triage_note.py`, `nursing_shift_note.py`,
 `progress_note.py`, `composition_sections.py`.
 
 ### Pattern
@@ -104,31 +82,27 @@ from clinosim.modules.document.narrative.renderers.section_builders.hpi import (
 )
 ```
 
-**When fixing a narrative bug**: find the `@section("<name>")` function for
-the section in `renderers/section_builders/<file>.py` — that is the real
-body. (Before Issue #2531 the façade carried a 2-line `_build_<section>`
-delegator per section; those were removed.)
+**When fixing a narrative bug**: find the `@section("<name>")` function for the section in `renderers/section_builders/<file>.py` — that is the real body.
 
-## 3. C2 — simulator engine split (setup + dispatch + 4 phases)
+## 3. Simulator engine (setup + dispatch + phases)
 
-**Façade**: `clinosim/simulator/engine.py` (632 LOC post-split).
-`run_beta` + `run_forced` remain the top-level entries.
+**Facade**: `clinosim/simulator/engine.py`. `run_beta` and `run_forced` are the top-level entries.
 
 ### Extracted modules
 
-| File | Content | Phase |
-|---|---|---|
-| `clinosim/simulator/_setup.py` | 11 symbols — `_load_health_screening_visit_reason`, `_HEALTH_SCREENING_VISIT_REASON`, `_HEALTH_SCREENING_VISIT_REASON_FALLBACK`, `_pediatric_visit_reason`, `_parse_time_range_bound`, `_TimeRangeBounds`, `_activate_cached_person`, `_derive_time_range_bounds`, `_load_hospital_ops`, `_resolve_pop_size`, `_load_prev_admission_cache` | C2a |
-| `clinosim/simulator/_dispatch.py` | Hospital-event dispatcher + overlap handling — `_find_active_inpatient_record`, `_find_overlapping_inpatient_record`, `_verify_no_actual_overlap`, `_handle_overlap_via_merge`, `_merge_disease_into_active_encounter`, `_replay_cached_admission_queue`, `_DispatchState`, `_dispatch_hospital_events` | C2b |
-| `clinosim/simulator/phases/_healthcare_calendar.py` | `calendar_events_for_year`, `newborn_calendar_events`, `dispatch_calendar_event` | C2c |
-| `clinosim/simulator/phases/_post_discharge.py` | `schedule_post_discharge`, `dispatch_post_discharge` | C2d |
-| `clinosim/simulator/phases/_readmission.py` | `schedule_readmission`, `dispatch_readmission` | C2e |
-| `clinosim/simulator/phases/_ed_slot.py` | `EDSlotSampler`, `dispatch_ed_slot` | C2f |
-| `clinosim/simulator/phases/_forward_loop.py` | `ForwardContext`, `EventQueue`, `run_forward_loop` | #2169 |
-| `clinosim/simulator/phases/_preoperative.py` | `preoperative_visit_day`, `elective_admission_day`, `dispatch_preoperative_visit` | #4681 |
-| `clinosim/simulator/phases/_wound_followup.py` | `WoundFollowup`, `schedule_wound_followup`, `dispatch_wound_followup` | #4682 |
+| File | Content |
+|---|---|
+| `clinosim/simulator/_setup.py` | 11 symbols — `_load_health_screening_visit_reason`, `_HEALTH_SCREENING_VISIT_REASON`, `_HEALTH_SCREENING_VISIT_REASON_FALLBACK`, `_pediatric_visit_reason`, `_parse_time_range_bound`, `_TimeRangeBounds`, `_activate_cached_person`, `_derive_time_range_bounds`, `_load_hospital_ops`, `_resolve_pop_size`, `_load_prev_admission_cache` |
+| `clinosim/simulator/_dispatch.py` | Hospital-event dispatcher + overlap handling — `_find_active_inpatient_record`, `_find_overlapping_inpatient_record`, `_verify_no_actual_overlap`, `_handle_overlap_via_merge`, `_merge_disease_into_active_encounter`, `_replay_cached_admission_queue`, `_DispatchState`, `_dispatch_hospital_events` |
+| `clinosim/simulator/phases/_healthcare_calendar.py` | `calendar_events_for_year`, `newborn_calendar_events`, `dispatch_calendar_event` |
+| `clinosim/simulator/phases/_post_discharge.py` | `schedule_post_discharge`, `dispatch_post_discharge` |
+| `clinosim/simulator/phases/_readmission.py` | `schedule_readmission`, `dispatch_readmission` |
+| `clinosim/simulator/phases/_ed_slot.py` | `EDSlotSampler`, `dispatch_ed_slot` |
+| `clinosim/simulator/phases/_forward_loop.py` | `ForwardContext`, `EventQueue`, `run_forward_loop` |
+| `clinosim/simulator/phases/_preoperative.py` | `preoperative_visit_day`, `elective_admission_day`, `dispatch_preoperative_visit` |
+| `clinosim/simulator/phases/_wound_followup.py` | `WoundFollowup`, `schedule_wound_followup`, `dispatch_wound_followup` |
 
-Since Issue #2169 the four phases are no longer post-loop runners. Each one
+The phases do not run after the main loop. Each one
 exposes a *schedule* step and a *dispatch* step, and `run_forward_loop`
 advances all of them month by month through one date-ordered event queue
 (year boundary → monthly life events → ED slots → dispatch). A delivery
@@ -136,47 +110,30 @@ therefore registers a newborn before that newborn's own calendar and life
 events are generated, and a death recorded in any phase gates every later
 event of that person.
 
-### Why these boundaries (vs the original proposal)
+## 4. Population engine (5 clusters)
 
-The pre-C2 plan at [`../history/plans-archive/p6-god-function-split-plan.md`](../history/plans-archive/p6-god-function-split-plan.md)
-proposed phase names `_run_beta_prepare` / `_run_beta_month_tick` /
-`_run_beta_dispatch_window` / `_run_beta_writeback`. The actual split
-chose `_setup` + `_dispatch` + the four per-phase runners instead, which
-map more directly to the natural data-flow boundary (setup → monthly
-dispatch loop → per-phase runners) and allow each phase runner to be
-reasoned about in isolation. (Superseded by Issue #2169: the post-loop
-phase runners were replaced by per-phase schedule/dispatch functions
-driven by `run_forward_loop`, as described above.)
-
-## 4. C3 — population engine split (5 clusters)
-
-**Façade**: `clinosim/modules/population/engine.py` (1157 LOC post-split).
+**Facade**: `clinosim/modules/population/engine.py`.
 
 ### Extracted modules
 
-| File | Content | Phase |
-|---|---|---|
-| `clinosim/modules/population/_chronic.py` | `ChronicConditionSpec`, `_bmi_category_probabilities`, `_smoking_status_probabilities`, `_expected_lifestyle_multiplier`, `_expected_comorbidity_multiplier`, `_target_prev_at_age_legacy`, `_parse_chronic_prevalence` | C3a |
-| `clinosim/modules/population/_demographics.py` | `_load_demographics`, `_parse_age_distribution`, `_disease_monthly_rate_from_locale`, `_sample_age_band`, `_sex_ratio_male_probability`, `_care_seeking_threshold_mean`, `_derive_race`, `_derive_ethnicity`, `_derive_rh_factor`, `_sample_blood_type` | C3b |
-| `clinosim/modules/population/person_identity.py` | `load_name_data`, `_sample_surname`, `sample_given_name`, `_sample_occupation`, `_generate_household_address`, `generate_phone` | C3c |
-| `clinosim/modules/population/_pregnancy.py` | `_PREGNANCY_ELIGIBLE_MIN_AGE`, `_PREGNANCY_ELIGIBLE_MAX_AGE`, `_PERINATAL_STAGE_COUNTERS`, `_annual_conception_rate`, `_perinatal_stage_incr`, `_pregnancy_lifecycle_events` | C3d |
-| `clinosim/modules/population/_chemo.py` | `pick_active_chemo_regimen` (public helper), `_chemo_cycle_events` | C3e |
+| File | Content |
+|---|---|
+| `clinosim/modules/population/_chronic.py` | `ChronicConditionSpec`, `_bmi_category_probabilities`, `_smoking_status_probabilities`, `_expected_lifestyle_multiplier`, `_expected_comorbidity_multiplier`, `_target_prev_at_age_legacy`, `_parse_chronic_prevalence` |
+| `clinosim/modules/population/_demographics.py` | `_load_demographics`, `_parse_age_distribution`, `_disease_monthly_rate_from_locale`, `_sample_age_band`, `_sex_ratio_male_probability`, `_care_seeking_threshold_mean`, `_derive_race`, `_derive_ethnicity`, `_derive_rh_factor`, `_sample_blood_type` |
+| `clinosim/modules/population/person_identity.py` | `load_name_data`, `_sample_surname`, `sample_given_name`, `_sample_occupation`, `_generate_household_address`, `generate_phone` |
+| `clinosim/modules/population/_pregnancy.py` | `_PREGNANCY_ELIGIBLE_MIN_AGE`, `_PREGNANCY_ELIGIBLE_MAX_AGE`, `_PERINATAL_STAGE_COUNTERS`, `_annual_conception_rate`, `_perinatal_stage_incr`, `_pregnancy_lifecycle_events` |
+| `clinosim/modules/population/_chemo.py` | `pick_active_chemo_regimen` (public helper), `_chemo_cycle_events` |
 
 ### Lazy local imports
 
-Several modules under `_chemo.py` / `_pregnancy.py` use lazy local
-imports for `clinosim.locale.loader` + `clinosim.seeding` + 
-`clinosim.simulator.perinatal` to decouple inter-PR dependency chains.
-This keeps `python -c "import clinosim.modules.population"` cheap and
-avoids an import cycle through the façade.
+`_chemo.py` and `_pregnancy.py` import `clinosim.locale.loader`, `clinosim.seeding` and `clinosim.simulator.perinatal` locally, inside the functions. This keeps `python -c "import clinosim.modules.population"` cheap and avoids an import cycle through the facade.
 
-## 5. Thin-delegator re-export pattern (uniform)
+## 5. Re-export pattern
 
-Every extracted module is wired back through the façade with the
-same shape:
+A facade re-exports the symbols of its extracted modules in one shape:
 
 ```python
-# engine.py (façade)
+# engine.py (facade)
 from clinosim.modules.population._chemo import (
     pick_active_chemo_regimen as pick_active_chemo_regimen,
     _chemo_cycle_events as _chemo_cycle_events,
@@ -190,36 +147,14 @@ re-export visible to type-checkers and keeps the F401 gate clean.
 External callers:
 
 ```python
-# Still works unchanged (historical import)
+# Works (import through the facade)
 from clinosim.modules.population.engine import pick_active_chemo_regimen
 
 # Also works (direct import of the authoritative source)
 from clinosim.modules.population._chemo import pick_active_chemo_regimen
 ```
 
-## 6. Verification contract
+## 6. Where to look next
 
-Every extraction PR passed:
-
-- **Full `tests/unit/` suite**: 7092 passed, 16 skipped, 1 xfailed.
-- **Byte-identical cohort fingerprint**: US p=500 seed=42 + JP p=500
-  seed=17 window `2025-01..04`, via `scripts/engine-fingerprint.sh`.
-  Branch and `origin/master` baseline both carry
-  `TOTAL sha256 0184a8b382990915e2e04ca6c94bce2d24e105b39d6be827f705c461f8f621a8`.
-- `ruff check`, `ruff format`, `ruff --select F401,F841`,
-  `mypy --strict`, `vulture --min-confidence 60` — all green.
-
-**No RNG consumption reordering**: every helper that touched a
-caller-supplied `np.random.Generator` kept its sequence intact.
-Where new sub-RNGs appeared at the time (e.g. `perinatal_delivery_seed(person_id, year)`,
-`chemotherapy_regimen_seed(person_id, cancer_code)`), they were per-
-patient / per-code deterministic sub-seeds that did not touch the
-master stream. `perinatal_delivery_seed` has since been removed (the
-pregnancy lifecycle draws from the person's calendar stream); see
-`docs/design-guides/determinism-and-rng-spec.md`.
-
-## 7. Where to look next
-
-- [`module-architecture.md`](module-architecture.md) — top-level package tree, now reflects the post-C2 simulator layout.
-- [`../history/plans-archive/p6-god-function-split-plan.md`](../history/plans-archive/p6-god-function-split-plan.md) — the original pre-execution plan with the shipped-execution callouts added inline.
-- Each extracted module's own file-level docstring — carries the "RNG-neutrality contract", "cross-year state" invariants, and other per-cluster design notes verbatim lifted from the engine original.
+- [`module-architecture.md`](module-architecture.md) — top-level package tree.
+- Each extracted module's own file-level docstring — carries its invariants (for example cross-year state) and other per-cluster design notes.

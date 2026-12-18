@@ -69,7 +69,7 @@ See `modules/validator/SPEC.md` for the full validation framework.
 
 ---
 
-## 2. LLM Integration Architecture
+## 3. LLM Integration Architecture
 
 ### Why LLM
 
@@ -326,7 +326,7 @@ When the configured budget limit is reached, llm_service automatically switches 
 | AD-20 | LLM graceful degradation: retry (3x exponential backoff) → template fallback → structured-only. Simulation never halts on LLM failure. |
 | AD-21 | Vertical slice implementation: v0.1-alpha (1 patient happy path) → v0.1-beta (population + archetypes) → v0.1 (full). |
 | AD-22 | Three-level testing: unit (per module, <30s) → integration (module chains, <5min) → e2e (golden file, <30min). |
-| AD-23 | Async LLM at patient level (Mode 1). Bounded concurrency via semaphore. Sync fallback always available. |
+| AD-23 | Async LLM at patient level (Mode 1), bounded by a semaphore, with a synchronous fallback. Not implemented: calls are synchronous and `clinosim narrate --concurrency N` runs N worker threads. |
 | AD-24 | JUDGMENT and NARRATIVE use independently configurable LLM providers/models. Can mix local + cloud, different model families, different tiers. Configuration in `llm_service.yaml` under `judgment:` and `narrative:` sections. |
 
 ### Reproducibility and seed management
@@ -337,110 +337,19 @@ Reproducibility is essential for debugging, validation, and scientific use. Same
 
 The simulation engine (population, physiology, disease, order timing, etc.) is fully deterministic given a seed. But LLM calls introduce non-determinism (even with temperature=0, outputs may vary across API calls).
 
-#### Solution: hierarchical seed + LLM cache separation
+#### Solution: derived sub-seeds + LLM cache separation
 
-> **As shipped:** there is no `SeedManager` / `LLMResponseCache` class.
-> Sub-streams come from `clinosim/seeding.py` — `derive_sub_seed(master_seed,
-> module_offset, key)` with the per-enricher offsets in
-> `ENRICHER_SEED_OFFSETS`, `derive_phase_rng(master_seed, PHASE_*, key)` for
-> the simulator phases (life events, inpatient, readmission, outpatient
-> calendar, ED), and salted per-entity seeds (e.g. `individual_lab_seed`; these per-feature seeds are being removed under AD-74) — all derived via `hashlib` (never `hash()`);
-> `derive_phase_rng` returns a `clinosim.determinism` RNG proxy. The LLM cache is `PromptCache` in
-> `clinosim/modules/llm_service/cache.py` (see architecture-notes §8). The
-> sketches below are the original design.
-
-```python
-class SeedManager:
-    """Manages reproducible random number generation across all modules."""
-    
-    def __init__(self, master_seed: int):
-        self.master_seed = master_seed
-        self.rng = numpy.random.default_rng(master_seed)
-        self._module_seeds = {}
-    
-    def get_module_seed(self, module_name: str) -> int:
-        """Each module gets a deterministic sub-seed derived from master seed."""
-        if module_name not in self._module_seeds:
-            self._module_seeds[module_name] = self.rng.integers(0, 2**32)
-        return self._module_seeds[module_name]
-    
-    def get_patient_seed(self, patient_id: str) -> int:
-        """Each patient gets a deterministic sub-seed for their simulation."""
-        return hash((self.master_seed, patient_id)) % (2**32)
-```
+Sub-streams come from `clinosim/seeding.py`: `derive_sub_seed(master_seed, module_offset, key)` with the per-enricher offsets in `ENRICHER_SEED_OFFSETS`, and `derive_phase_rng(master_seed, PHASE_*, key)` for the simulator phases (life events, inpatient, readmission, outpatient calendar, ED). All are derived with `hashlib`, never `hash()`, and `derive_phase_rng` returns a `clinosim.determinism` RNG proxy. The rules for drawing a random number are in [`../design-guides/determinism-and-rng-spec.md`](../design-guides/determinism-and-rng-spec.md). The LLM cache is `PromptCache` in `clinosim/modules/llm_service/cache.py` (see architecture-notes §8).
 
 #### Reproducibility levels
 
 | Level | Guarantee | How achieved |
 |---|---|---|
 | **Level 1: Structural** | Same patients, same diseases, same encounters, same lab values, same timestamps | Deterministic seed for all rule-based modules. No LLM dependency. |
-| **Level 2: Structural + cached LLM** | Level 1 + identical narrative text | LLM outputs cached to disk (keyed by task_type + event_data hash). On re-run, cache is loaded instead of calling LLM. |
+| **Level 2: Structural + cached LLM** | Level 1 + identical narrative text | LLM outputs cached to disk (keyed by a SHA256 of the prompt and model, AD-41). On re-run, the cache is loaded instead of calling the LLM. |
 | **Level 3: Full fresh** | Structural data identical. LLM text may vary slightly. | LLM called fresh (no cache). Structural data still deterministic. |
 
-(Superseded sketch — the shipped cache is `PromptCache`, see the note above.)
-
-```python
-class LLMResponseCache:
-    """Persistent cache for LLM responses, enabling reproducible runs."""
-    
-    def __init__(self, cache_dir: str):
-        self.cache_dir = cache_dir  # e.g., "./output/llm_cache/"
-    
-    def get(self, cache_key: str) -> LLMResponse | None:
-        path = os.path.join(self.cache_dir, f"{cache_key}.json")
-        if os.path.exists(path):
-            return LLMResponse.from_json(path)
-        return None
-    
-    def put(self, cache_key: str, response: LLMResponse):
-        path = os.path.join(self.cache_dir, f"{cache_key}.json")
-        response.to_json(path)
-    
-    def export_cache(self, archive_path: str):
-        """Export cache for sharing / version control."""
-        shutil.make_archive(archive_path, 'zip', self.cache_dir)
-```
-
-#### Seed hierarchy
-
-(Superseded sketch — the original design. The shipped sub-streams are the
-`clinosim/seeding.py` helpers listed in the note above.)
-
-```
-master_seed (user-provided, e.g., 42)
-  |
-  +-- population_seed     -> population generation, household structure
-  +-- disease_seed        -> disease onset timing, severity, archetype selection
-  +-- staff_seed          -> staff generation, shift scheduling
-  +-- encounter_seed      -> encounter timing, workflow variations
-  +-- physiology_seed     -> measurement noise, state jitter
-  +-- order_seed          -> order timing distributions
-  +-- nursing_seed        -> documentation timing jitter, MAR status
-  +-- observation_seed    -> Layer 3 noise, missingness, anomalies
-  +-- llm_cache_key       -> deterministic cache key for LLM responses
-```
-
-Each module creates its own `numpy.random.Generator` from its sub-seed at initialization and uses only that generator. No module shares random state with another. This ensures that adding a new module or changing one module's random usage does not affect other modules' outputs.
-
-#### Validation of reproducibility
-
-(Superseded sketch — there is no `Simulator` class; reproducibility is checked
-by the shipped unit / e2e suites and byte-diff of generated cohorts.)
-
-```python
-def test_reproducibility():
-    result1 = Simulator(config, seed=42).run()
-    result2 = Simulator(config, seed=42).run()
-    
-    # Structural data must be bit-identical
-    assert result1.patients == result2.patients
-    assert result1.lab_values == result2.lab_values
-    assert result1.vital_signs == result2.vital_signs
-    assert result1.timestamps == result2.timestamps
-    
-    # LLM text: identical only if cache is shared
-    # (without cache, text may differ but structure is the same)
-```
+Reproducibility is checked by the unit and end-to-end suites and by a byte-diff of generated cohorts.
 
 ### Testing strategy
 
@@ -536,27 +445,9 @@ make test-all           # Everything.
 
 ### Implementation conventions
 
-#### INTERFACES file splitting
+#### Type modules
 
-`modules/INTERFACES.md` is a single design-phase document. At implementation, split into Python modules by domain:
-
-```
-clinosim/types/
-  __init__.py              # re-exports all types for convenience
-  population.py            # PersonRecord, Household, LifeEvent, CareSeekingDecision, PregnancyState
-  patient.py               # PatientProfile, PatientPhysiologicalProfile, BaselineVitals, ADLScore, ...
-  clinical.py              # PhysiologicalState, StateChangeDirective, DifferentialDiagnosis, ...
-  encounter.py             # Encounter, Order, OrderTimeline, ClinicalEvent, ...
-  staff.py                 # StaffProfile, StaffAssignment, PersonName, StaffRole
-  device.py                # DeviceReading, POCTResult
-  output.py                # CIFPatientRecord, CIFDataset, CIFMetadata
-  llm.py                   # ClinicalEventData, PatientSummary, LLMTaskType, LLMResponse
-  config.py                # HealthcareSystemConfig, HospitalProfile, SimulatorConfig
-```
-
-All types use `@dataclass` (or Pydantic `BaseModel` — see YAML validation below). Import via `from clinosim.types import PatientProfile`.
-
-(Design-phase split. The shipped `clinosim/types/` has no `llm.py` — the LLM types `ClinicalEventData` / `PatientSummary` / `LLMTaskType` / `LLMResponse` live in `clinosim/modules/llm_service/engine.py` — and adds per-domain files such as `allergy.py`, `antibiotic.py`, `diagnosis.py`, `document.py`, `hai.py`, `identity.py`, `imaging.py`, `microbiology.py`, `procedure.py` and `triage.py`; see `clinosim/types/README.md`.)
+Shared data types are split by domain under `clinosim/types/` (for example `population.py`, `patient.py`, `clinical.py`, `encounter.py`, `staff.py`, `output.py`, `config.py`, and per-domain files such as `allergy.py`, `antibiotic.py`, `diagnosis.py`, `document.py`, `hai.py`, `identity.py`, `imaging.py`, `microbiology.py`, `procedure.py`, `triage.py`; the list is in `clinosim/types/README.md`). The LLM types `ClinicalEventData`, `PatientSummary`, `LLMTaskType` and `LLMResponse` live in `clinosim/modules/llm_service/engine.py`. All types use `@dataclass` (or Pydantic `BaseModel` — see YAML validation below). Import via `from clinosim.types import PatientProfile`.
 
 #### YAML configuration validation
 
@@ -632,51 +523,9 @@ config.override({
 sim = Simulator(config)
 ```
 
-#### Async LLM calls
+#### LLM concurrency
 
-LLM calls are the dominant bottleneck (~500ms–5s each). Since patient simulations are independent in Mode 1, LLM calls can be parallelized.
-
-**Strategy: async at the patient level, not the call level.**
-
-```python
-# In simulator main loop:
-async def run_async(self) -> SimulationResult:
-    # Population and setup are sequential
-    population = self.population_module.generate()
-    events = list(self.population_module.generate_all_events(population))
-    
-    # Patient simulations run concurrently (bounded concurrency)
-    semaphore = asyncio.Semaphore(self.config.max_concurrent_patients)  # default: 10
-    
-    async def simulate_one(event):
-        async with semaphore:
-            return await self._simulate_hospital_visit_async(event, population)
-    
-    tasks = [simulate_one(e) for e in events if e.requires_hospital_visit]
-    records = await asyncio.gather(*tasks)
-    
-    return SimulationResult(records=records, population=population)
-```
-
-At the llm_service level, the provider supports async:
-
-```python
-class LLMProvider(ABC):
-    @abstractmethod
-    def complete(self, prompt, model, max_tokens) -> ProviderResponse: ...
-    
-    @abstractmethod
-    async def complete_async(self, prompt, model, max_tokens) -> ProviderResponse: ...
-
-class BedrockGatewayProvider(LLMProvider):
-    async def complete_async(self, prompt, model, max_tokens) -> ProviderResponse:
-        async with httpx.AsyncClient() as client:
-            response = await client.post(f"{self.gateway_url}/v1/complete", json={...})
-            return ProviderResponse(**response.json())
-```
-
-**v0.1-alpha**: Synchronous only (simpler implementation).
-**v0.1**: Add async support. Synchronous remains available as fallback.
+LLM calls are the dominant bottleneck (~500ms–5s each). The shipped design is synchronous: `clinosim narrate --concurrency N` runs N worker threads, each making blocking provider calls, so a batching backend such as vLLM can serve N requests in flight. The default is 1 (sequential). There is no async provider interface; the patient-level `asyncio` design recorded as AD-23 is not implemented.
 
 ---
 
@@ -923,7 +772,7 @@ These can be adjusted to generate data at different "clinical quality" levels:
 
 ---
 
-## 3. Two Simulation Modes
+## 4. Two Simulation Modes
 
 clinosim supports two simulation modes. Mode 2 is a superset of Mode 1.
 
@@ -957,7 +806,7 @@ Each module's SPEC.md documents which behaviors are Mode 2–only.
 
 ---
 
-## 3. Population-Driven Simulation Architecture
+## 5. Population-Driven Simulation Architecture
 
 ### Core principle
 
@@ -1081,106 +930,16 @@ People outside the catchment area who need care:
 
 ---
 
-## 4. Folder Structure
+## 6. Folder Structure
 
-> **Superseded (design-phase sketch).** The shipped package is
-> `clinosim/modules/` (41 packages; there is no `treatment/` package and
-> no `modules/INTERFACES.md` — shared types live in `clinosim/types/`).
-> See [`module-architecture.md`](module-architecture.md) and
-> [`../../MODULES.md`](../../MODULES.md) for the current tree.
+Each module lives in its own package under `clinosim/modules/` (41 packages). Shared data types live in `clinosim/types/`, and the top-level orchestration in `clinosim/simulator/`. [`module-architecture.md`](module-architecture.md) shows the tree and [`../../MODULES.md`](../../MODULES.md) is the module inventory.
 
-```
-clinosim/
-├── DESIGN.md              ← This document (design guidelines)
-├── docs/roadmap.md        ← Roadmap (points at the GitHub Issues board)
-├── docs/history/spec-2026-04.md  ← Historical spec (2026-04, retained for reference)
-├── README.md              ← Project introduction
-│
-├── modules/
-│   ├── INTERFACES.md      ← Core data type definitions (inter-module contracts)
-│   ├── population/        ← Catchment area population, households, life events
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── facility/          ← Hospital facility definition (scale, departments, beds)
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── staff/             ← Healthcare staff generation, lifecycle & assignment
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── patient/           ← Layer 1 → Layer 2 activation & clinical detail
-│   │   ├── SPEC.md        ← Module specification
-│   │   └── ...            ← Implementation (future)
-│   │
-│   ├── encounter/         ← Encounter types & workflow state machines
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── order/             ← Order lifecycle (order → execute → result)
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── physiology/        ← Physiological state variables & state space
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── disease/           ← Disease definitions & event scheduling
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── diagnosis/         ← Diagnostic reasoning engine
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── clinical_course/   ← Clinical course engine (archetypes, state transitions)
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── treatment/         ← Medication & treatment model
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── observation/       ← Lab & vital signs generation (3-layer engine)
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── nursing/           ← Nursing process & care records
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── procedure/         ← Surgical & procedural workflows
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── validator/         ← Consistency validation
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── healthcare_system/ ← Healthcare system configuration (Japan / US)
-│   │   ├── SPEC.md
-│   │   └── ...
-│   │
-│   ├── llm_service/       ← LLM integration service (single point of LLM contact)
-│   │   ├── SPEC.md
-│   │   ├── prompts/       ← Prompt templates (YAML)
-│   │   └── templates/     ← Template-mode fallback (no LLM)
-│   │
-│   └── output/            ← Data export (FHIR R4, CSV)
-│       ├── SPEC.md
-│       └── ...
-│
-└── simulator/             ← Main orchestrator
-    ├── SPEC.md
-    └── ...
-```
-
-### Required files per module folder
+### Files per module folder
 
 | File | Contents |
 |---|---|
-| `SPEC.md` | Module purpose, input/output definitions, confirmed specs, open questions |
+| `README.md` | Required for every module (a test enforces it): purpose, API, data structures, dependencies, extension procedure; template in [`.github/TEMPLATE_MODULE_README.md`](../../.github/TEMPLATE_MODULE_README.md) |
+| `SPEC.md` | Where a module keeps one: purpose, input/output definitions, confirmed specs, open questions |
 
 ### SPEC.md template
 
@@ -1211,7 +970,7 @@ What this module does (1–2 sentences).
 
 ---
 
-## 5. Inter-Module Interface Conventions
+## 7. Inter-Module Interface Conventions
 
 ### Data flow — Population-driven simulation
 
@@ -1292,7 +1051,7 @@ What this module does (1–2 sentences).
 
 ---
 
-## 4. Design Workflow
+## 8. Design Workflow
 
 ### Principles
 
@@ -1309,7 +1068,7 @@ What this module does (1–2 sentences).
 
 ---
 
-## 5. Naming Conventions
+## 9. Naming Conventions
 
 | Target | Convention | Example |
 |---|---|---|
@@ -1318,16 +1077,14 @@ What this module does (1–2 sentences).
 | Class name | PascalCase | `PatientProfile` |
 | State variable | snake_case | `inflammation_level` |
 | Config file | snake_case.yaml | `pneumonia.yaml` |
-| FHIR Resource id | type-encounter-suffix | `lab-ENC-POP-000001-000123-0042` |
+| FHIR Resource id | type prefix + opaque hash of a structural key | `lab-` + hash (see [`encounter-lifecycle-and-export-spec.md`](../design-guides/encounter-lifecycle-and-export-spec.md)) |
 | Code system key | lowercase-with-hyphens | `icd-10-cm`, `loinc`, `k-codes` |
 
 ---
 
-# Part 6 — Architecture Updates (v0.1-beta, 2026-04-08)
+# Part 6 — Architecture decisions after the initial foundation
 
-This part documents major architectural decisions made after the initial v0.1-alpha
-foundation. They are integrated into the live codebase but recorded here as ADRs for
-historical reference.
+This part records the architecture decisions made after the initial foundation (AD-28 onward) as ADRs.
 
 Detailed per-topic discussion for Part 6 lives in the §6.1–§6.11 sections of
 [`architecture-notes.md`](architecture-notes.md). For the full ADR list see

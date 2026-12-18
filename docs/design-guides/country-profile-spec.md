@@ -1,6 +1,6 @@
 # Country Profile Spec — how country differences are expressed
 
-**Status:** Active (design adopted 2026-11-10; migration tracked by Issues).
+**Status:** Active (design adopted 2026-11-10).
 **Audience:** everyone adding a country, changing country-specific
 behaviour, or touching code that branches on country.
 **Governs:** the grand design in
@@ -154,8 +154,7 @@ builder code that writes the family's structure is the only new behaviour.
 - A country-only algorithm lives in a country package
   `clinosim/countries/<cc>/` (django-localflavor style). The country
   helpers (`is_jp`, `lang_for`, `country_code`, ...) are the package's
-  `clinosim/countries/__init__.py` (formerly a single module, same
-  API). `clinosim/countries/jp/` holds the JP identity provider, the
+  `clinosim/countries/__init__.py`. `clinosim/countries/jp/` holds the JP identity provider, the
   JP-CLINS lab coding, the JP drug code-format dispatch, the YJ drug order
   code, the JP copay rule and JTAS (Issue #3194).
 - Registration is explicit: every module that registers an implementation
@@ -192,26 +191,6 @@ JP-CLINS CodeSystem. Everything else asks the profile.
 - The profile model forbids unknown keys and validates every code system,
   profile, feature and implementation name it references.
 
-## 7. Migration
+## 7. Out of scope
 
-The migration runs as one PR per step, each byte-identical in output
-unless the step fixes a defect:
-
-1. Profile files, model, loader and API; the ratchet.
-2. Language, timezone, name / address / phone formats and identifiers read
-   from the profile and locale YAML.
-3. Country parameters hard-coded in Python moved to YAML.
-4. Code-system policy and the supported-country list read from the
-   profile.
-5. Country features read from `profile.feature(...)`.
-6. Country algorithms registered and selected by the profile.
-7. The remaining `is_jp` branches in FHIR output replaced by
-   `profile.uses(...)` structural gates, one resource family per PR.
-8. Profile families declared as data (§3.4), the country / language
-   comparisons outside the profile reviewed (23 at the start: 19 replaced by
-   a profile read, 4 kept with a reason, §5), and a closed list that fails on
-   a new one.
-
-Splitting FHIR builders into per-profile plugins is not part of this
-migration; it is reconsidered after step 7 for any resource family whose
-profile-specific code is still large.
+Splitting FHIR builders into per-profile plugins is not part of this design; a resource family whose profile-specific code is still large may be reconsidered.

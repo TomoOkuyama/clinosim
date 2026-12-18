@@ -74,14 +74,6 @@ _ALLOWED: dict[tuple[str, str], str] = {
         "clinosim/dataset/presets",
     ): "created by the wheel build (pyproject force-include)",
     (
-        "docs/architecture/architecture-notes.md",
-        "clinosim/simulator/seeding.py",
-    ): "dated ADR entry names the pre-#553 location next to the current one",
-    (
-        "docs/architecture/architecture-notes.ja.md",
-        "clinosim/simulator/seeding.py",
-    ): "dated ADR entry names the pre-#553 location next to the current one",
-    (
         "docs/audit-cycles/by-design-registry.md",
         "docs/patient-emit-requires-encounter",
     ): "git branch name, not a path",

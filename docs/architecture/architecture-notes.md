@@ -25,19 +25,10 @@ clinosim/codes/
 ├── __init__.py          # public API
 ├── loader.py            # display() / lookup() with language fallback
 ├── README.md            # module documentation
-└── data/
-    ├── icd-10-cm.yaml   # 224 codes, all with EN, most with JA
-    ├── icd-10.yaml      # WHO version (110 codes)
-    ├── loinc.yaml       # 59 codes
-    ├── rxnorm.yaml      # 68 codes
-    ├── yj.yaml          # 39 codes
-    ├── cpt.yaml         # 25 codes
-    └── k-codes.yaml     # 2 codes
+└── data/                # one YAML per code system (74 files)
 ```
 
-(Layout and counts as of the AD-30 decision. `codes/data/` now holds
-72 YAML files; the current per-system inventory is in
-[`../../clinosim/codes/README.md`](../../clinosim/codes/README.md).)
+The per-system inventory is in [`../../clinosim/codes/README.md`](../../clinosim/codes/README.md).
 
 ### Schema
 
@@ -142,25 +133,15 @@ Replace per-encounter Bundle output with HL7 FHIR Bulk Data Access compliant NDJ
 ```
 output/fhir_r4/
 ├── manifest.json                           # Bulk Data manifest
-├── _facility.json                          # Org + Location master Bundle
 ├── Patient.ndjson                          # 1 patient per line
 ├── Encounter.ndjson                        # 1 encounter per line
-├── Observation.ndjson                      # labs + vitals (LOINC)
-├── Condition.ndjson                        # ICD-10-CM
-├── MedicationRequest.ndjson                # RxNorm
-├── MedicationAdministration.ndjson         # MAR
-├── Procedure.ndjson                        # CPT
-├── AllergyIntolerance.ndjson               # patient-level
-├── Practitioner.ndjson                     # staff master
-├── PractitionerRole.ndjson                 # specialty + ward
-├── Organization.ndjson                     # hospital + departments
-└── Location.ndjson                         # wards + beds
+├── Observation.ndjson                      # labs + vitals
+├── Condition.ndjson
+├── ...                                     # one NDJSON file per emitted resource type
+└── Location.ndjson
 ```
 
-(Superseded detail: there is no separate `_facility.json` any more —
-the facility master resources (Organization / Location / Device) are
-written once into their resource-type NDJSON files, and the export
-holds one NDJSON file per emitted resource type.)
+The facility master resources (Organization, Location, Device) are written once into their resource-type files.
 
 ### Resource id uniqueness
 
@@ -168,18 +149,7 @@ A critical FHIR R4 invariant: `Resource.id` MUST be unique within its resource t
 The old per-encounter Bundle approach hid violations because each Bundle was
 self-contained. Once aggregated into NDJSON, collisions became visible.
 
-Fixed by including `encounter_id` in resource ids:
-
-- Lab obs: `lab-{encounter_id}-{seq}` instead of `lab-{patient_id}-{seq}`
-- Vital obs: `vs-{encounter_id}-{seq}-{field}`
-- MAR: `mar-{encounter_id}-{seq}`
-- MedRequest: `{encounter_id}-{order_id}` (prefixed)
-- Procedure: `{encounter_id}-{procedure_id}` (prefixed)
-- Condition (encounter dx): `cond-{encounter_id}-primary`
-- Condition (chronic): `cond-{encounter_id}-chronic-{idx}`
-
-Patient-level resources (Patient, Practitioner, AllergyIntolerance) are deduplicated
-in the NDJSON writer rather than re-emitted.
+Resource ids are therefore built from stable facts of the item they name, including the encounter, and are opaque hashes; the rule and its guard tests are in [`../design-guides/encounter-lifecycle-and-export-spec.md`](../design-guides/encounter-lifecycle-and-export-spec.md). Patient-level resources (Patient, Practitioner, AllergyIntolerance) are deduplicated in the NDJSON writer rather than re-emitted.
 
 ### Manifest format
 
@@ -188,7 +158,7 @@ Follows the [HL7 FHIR Bulk Data Access spec](https://hl7.org/fhir/uv/bulkdata/):
 ```json
 {
   "transactionTime": "2026-04-08T17:30:00",
-  "request": "clinosim simulate (country=US)",
+  "request": "clinosim generate (country=US)",
   "requiresAccessToken": false,
   "output": [
     {"type": "Patient", "url": "Patient.ndjson"},
@@ -201,12 +171,6 @@ Follows the [HL7 FHIR Bulk Data Access spec](https://hl7.org/fhir/uv/bulkdata/):
 
 This format is consumable by any FHIR client expecting Bulk Data export, including
 Epic and Cerner integration tools.
-
-### Size impact
-
-For US 50-bed hospital, catchment 30k, 1 year:
-- Old format: 153,530 files, 5.7 GB total
-- New format: 13 files, 1.3 GB total (-77% size reduction from JSON wrapping removal)
 
 ---
 
@@ -337,7 +301,7 @@ size labels.
 
 ## 6.5 Updated module list
 
-The v0.1-alpha module snapshot has grown into **38 top-level
+The v0.1-alpha module snapshot has grown into **41 top-level
 packages under `clinosim/modules/`** plus the `codes/` + `locale/` +
 `types/` foundation packages. Canonical inventory (with layer,
 sub-seed offset, and enricher stage/order per module) lives in
@@ -353,7 +317,7 @@ clinosim/
 ├── modules/
 │   ├── (Simulation)        physiology, observation, order,
 │   │                       clinical_course, diagnosis, procedure,
-│   │                       encounter (52 YAMLs), disease (36 YAMLs)
+│   │                       encounter (47 YAMLs), disease (36 YAMLs)
 │   ├── (Population)        population, patient, identity, pediatric,
 │   │                       staff, facility, healthcare_system,
 │   │                       family_history, sdoh
@@ -478,15 +442,15 @@ observations.
 | AD-52 | 2026-04-10 | Country-specific recommended_population in hospital config (US: 40K, JP: 10K for 50-bed) |
 | AD-53 | 2026-04-10 | Staff name resolution in narrative prompts (hospital.json roster → display names) |
 | AD-54 | 2026-06-15 | Country-pluggable resident identifier & insurance numbering module (`modules/identity/`) |
-| AD-55 | 2026-06-15 | EHR data enrichment split: near-essential data in Base (always-on, extends core), specialized/optional data in opt-in modules. **2026-06-25 PR3b-1 supplement** — third category formally added: **always-on Module = near-essential clinical cascade**. Modules where omission would produce a clinically incoherent state (e.g. `HAI present without antibiotic treatment`) violating CLAUDE.md clinical-coherence principle. Such modules register with `enabled=lambda c: True` and are no-ops only when the upstream `extensions[X]` slot they consume is empty. Examples: `device` (PR-A), `hai` (PR-B), `antibiotic` (PR3b-1). Distinguished from the **opt-in pattern** reserved for truly optional data (e.g. JP `identity` — only relevant if JP insurance numbering is desired) and from the original **Base** pattern that uses typed fields on the core record type. Selection rule when adding a new module: if its data would always be expected given upstream cascade, choose always-on; if it depends on a configuration flag at the simulator level (country, region, business arrangement), choose opt-in; if it extends a near-universally-emitted FHIR resource type, prefer Base typed-field. **2026-06-26 PR3b-2 = HAI culture S/I/R susceptibility chain**: second increment of the Phase 3b series. `modules/hai/_append_hai_culture()` extended with antibiogram-driven susceptibility sampling using `load_hai_antibiogram()` (new export in `modules/hai/__init__`). Data source: `reference_data/hai_antibiogram.yaml` (CDC NHSN AR 2018-2020), format `{hai_type: {organism_snomed: {antibiotic_key: [S, I, R]}}}`, import-time validated against `HAI_TYPES` + `hai_organisms.yaml` + `ANTIBIOTIC_LOINC_LOOKUP`. RNG uses existing HAI per-patient sub-rng (no new RNG stream; AD-16 preserved). Forward-compat: `MicrobiologyResult.hai_event_id` backref (links culture back to HAIEvent for PR3b-3 cross-reference) and `AntibioticRegimen.discontinuation_datetime` (reserve for PR3b-3 de-escalation) both added as typed fields. `ANTIBIOTIC_DRUGS` refactored tuple → `dict[str, dict[str, str]]` with `ANTIBIOTIC_LOINC_LOOKUP` as a new LOINC-lookup companion. LOINC orphan fix: `ciprofloxacin: "18879-7"` in `microbiology.yaml` was actually Cefepime → corrected to `18906-8` (NLM verified); `loinc.yaml` companion fix adds Ciprofloxacin `18879-7` with correct label + Cefepime `18906-8`. `run_forced` in `simulator/engine.py` now injects `scenario` into `config.forced_scenarios` when `force_hai_event is not None`, closing the silent-no-op gap discovered during Task 6. DQR: `docs/reviews/2026-06-26-phase-3b-2-hai-susceptibility-data-quality-review.md`. |
-| AD-56 | 2026-06-15 | Extensibility foundation (Phase 0): FHIR resource-builder registry, simulator enricher registry, CIF extensions slot for modules, config module-enablement map. **PR1 2026-06-24 foundation refactor** added `clinosim/simulator/seeding.py:ENRICHER_SEED_OFFSETS` central registry for all enricher sub-seed offsets (7 modules: identity + microbiology grandfathered as decimals; immunization / code_status / family_history / care_level / nursing use 16-bit hex ASCII convention). Module-level assert catches accidental duplicate offsets at import. New enrichers register their offset in `ENRICHER_SEED_OFFSETS` (now in `clinosim/seeding.py`, see AD-59) and import via `ENRICHER_SEED_OFFSETS["my_module"]`. See `docs/CONTRIBUTING-modules.md` for the contributor playbook. **PR2 2026-06-24 G2 SDOH integrity refactor** further established the "データ専用モジュール (variant)" pattern (`modules/sdoh/` — reference data + loader only, no enricher / no ENRICHER_SEED_OFFSETS entry — `clinosim/codes/` is the preexisting precedent); also split `_fhir_sdoh.py` into `_fhir_smoking_alcohol.py` + `_fhir_care_level.py` for single-responsibility separation, and promoted `_social_category` / `_value` helpers to `_fhir_common.py` for future SDOH builder reuse. **PR_docs 2026-06-24 comprehensive documentation update** added `MODULES.md` (top-level module map with 22-module inventory + dependency tree + typical call chains), `SCENARIO_FLAGS.md` (central reference for scenario + medication flags routed through `derive_lab_values`), `.github/TEMPLATE_MODULE_README.md` (standardized module README template), and "Consumers" sections to all 22 module READMEs for reverse-dependency visibility. Also extended `docs/CONTRIBUTING-modules.md` with PR verification guide (byte-diff vs 3-axis DQR decision matrix; the project's TRUE goal is FHIR R4 + JP Core compliance + 臨床整合性 + JP language quality, byte-diff is a refactor-PR mechanic only) and absorbed original G4 typed-field-vs-extensions decision tree. **PR3 2026-06-24 G3 Observation-family split** (final structural piece of the foundation refactor series) extracted the four unrelated builders inside `_fhir_observations.py` (727 lines / 31 KB) into three new per-theme files matching PR2's precedent: `_fhir_microbiology.py` (Specimen + Observation + DiagnosticReport), `_fhir_nursing.py` (NEWS2/GCS/Braden/Morse/Barthel/I&O survey Observations), `_fhir_immunization.py` (CVX Immunization). The residual `_fhir_observations.py` (~380 lines) is now the canonical numeric Observation builder (lab helper + vital builder). Pure mechanical refactor — all 33 NDJSON files (US 16 + JP 17) byte-identical to master for US p=2000 + JP p=2000, seed=42. Clears the runway for device + HAI feature builders to land in clean per-theme files (`_fhir_device.py` / `_fhir_hai.py`) without inheriting a multi-theme blob. **PR-A device module 2026-06-24** added Phase 1 of the device + HAI 4-PR series: `modules/device/` (AD-55 Module post_records enricher emitting CVC + indwelling catheter + mechanical ventilator on inpatient ICU encounters with state-based placement criteria), `_fhir_device.py` builder file (Device + DeviceUseStatement), `clinosim/types/device.py` (`DeviceRecord` dataclass under `extensions["device"]`), and `ENRICHER_SEED_OFFSETS["device"] = 0x4445`. SNOMED CT codes (`52124006` CVC / `23973005` Indwelling urinary catheter / `706172005` Ventilator) verified via tx.fhir.org `$expand` text-search; spec's tentative `467021000` replaced with the verified `23973005` (PR #80 LOINC `2B010` fabrication precedent applied). 3-axis DQR PASS at US p=10000 + JP p=5000: 353 + 20 devices respectively, all structural checks 100%, line-days within plausible bands. byte-diff supplement confirms zero regression on pre-existing NDJSON (AD-16 invariant). Phase 2 PR-B (`modules/hai`) will consume `extensions["device"]` for CLABSI/CAUTI/VAP onset sampling. **PR-B hai module 2026-06-24** added Phase 2 of the device + HAI 4-PR series: `modules/hai/` (AD-55 Module post_records enricher at order=80, consumes PR-A `extensions["device"]` line-days and samples CLABSI/CAUTI/VAP onsets via CDC NHSN baseline per-line-day risk rates 0.0010/0.0014/0.0015), `_fhir_hai.py` builder (HAI Condition only — cultures emit through the existing `_fhir_microbiology.py` builder via `record.microbiology.append(...)` with zero new wiring), `clinosim/types/hai.py` (`HAIEvent` dataclass under `extensions["hai"]`), and `ENRICHER_SEED_OFFSETS["hai"] = 0x4841`. Codes verified: 3 ICD-10-CM (T80.211A / T83.511A / J95.851) via NLM API; 3 WHO ICD-10 (T80.2 / T83.5 / J95.8); 3 HAI SNOMED (736442006 CLABSI / 68566005 UTI generic / 429271009 VAP — spec's tentative 433142000 + 425500004 not in SNOMED CT International, $expand verified replacements). 3-axis DQR PASS at US p=10000 + JP p=5000: US 4 HAI (3 CAUTI + 1 VAP) within Poisson 2σ of expected ~3.2; JP 0 HAI acceptable rare-event. First clean example of the cross-module enricher consumption pattern. **Phase 3a 2026-06-25 POST_ENCOUNTER stage** introduced a third enricher stage to `clinosim/simulator/enrichers.py` (alongside `POST_POPULATION` and `POST_RECORDS`): runs **per-encounter, immediately after the daily loop completes** but **inside** the encounter simulator. Migrated `device` (order=70) and `hai` (order=80) from `POST_RECORDS` to `POST_ENCOUNTER` because their sampling depends on full clinical course outcomes (`record.icu_transferred`, GCS, perfusion) that are only known after the daily loop — and their output (HAI events) needs to be visible to same-encounter post-processing. AD-55 Module classification now distinguishes **"encounter-bound Module"** (device/hai — POST_ENCOUNTER) from **"cross-record Module"** (nursing/immunization/family_history/code_status/care_level/sdoh — POST_RECORDS). Phase 3a then added `clinosim/modules/hai/lab_lift.apply_hai_lab_lift` which walks `extensions["hai"]` after the daily loop and adds a forward-delta lift to existing WBC + CRP `obs.value` using per-day state_history snapshots; this preserves the original noise + circadian while injecting the deterministic HAI inflammatory effect. byte-diff PASS: all 37 NDJSON files byte-identical at US p=2000 + JP p=2000 (HAI is Poisson rare-event at this size); the lift fires at p=10000 DQR with the expected clinical relative-delta. The forward-delta pattern is reusable for Phase 3b (antibiotic-day decay) and Phase 3c (Lactate / Plt / Temp / SBP sepsis cascade). |
-| AD-57 | 2026-06-16 | Unify lab/vital generation across venues (inpatient/ED/outpatient) into one physiology-driven service (planned); replaces hardcoded ED/outpatient baselines. **Phase 3a 2026-06-25 forward-delta extension** — `modules/hai/lab_lift.apply_hai_lab_lift` adds the 4th example of the BNP-pattern surgical formula approach (after BNP wall-stress, D-dimer Phase 2a, PT_INR Phase 2b): instead of mutating `state` or re-running `derive_lab_values` for affected days, the post-encounter step computes `delta = derive(state_snap, lift>0) - derive(state_snap, lift=0)` on the per-day state_history snapshot and adds the delta to existing `obs.value`, preserving original noise + circadian. Future-proof for Phase 3b/c sepsis cascade (Lactate / Plt / Temp / SBP) and antibiotic-day decay using the same forward-delta pattern. |
+| AD-55 | 2026-06-15 | **EHR data enrichment split.** Data that a realistic EHR essentially always carries goes into the core types (Base). Specialized data goes into a Module under `clinosim/modules/`, one module per theme, which writes to `extensions[<module>]` and never edits the core type. A Module is either always-on (omitting it would leave a clinically incoherent state, for example a hospital-acquired infection without antibiotic treatment; it registers with `enabled=lambda c: True` and does nothing when the upstream `extensions[...]` slot is empty) or opt-in (gated by a simulator-level configuration flag such as the country). Selection rule: data that is always expected given the upstream cascade is an always-on Module; data that depends on a configuration flag is an opt-in Module; data that extends a near-universally emitted FHIR resource is a Base typed field. See §6.10. |
+| AD-56 | 2026-06-15 | **Extensibility foundation.** A FHIR resource-builder registry, a simulator enricher registry with three stages (POST_POPULATION, POST_ENCOUNTER, POST_RECORDS) that runs enrichers in a fixed `(order, name)` sequence, a CIF `extensions` slot for modules, and a config module-enablement map. Every enricher registers its sub-seed offset in `ENRICHER_SEED_OFFSETS` (`clinosim/seeding.py`); a module-level assert rejects duplicate offsets. POST_ENCOUNTER enrichers (such as `device` and `hai`) run per encounter right after the daily loop, because their output depends on the full clinical course; POST_RECORDS enrichers (such as `nursing` and `immunization`) work across records. A data-only module (reference data and a loader, no enricher, for example `modules/sdoh/`) is a variant of the pattern. The contributor playbook is `docs/CONTRIBUTING-modules.md`. See §6.11. |
+| AD-57 | 2026-06-16 | Lab and vital generation is unified across venues (inpatient, ED, outpatient) in one physiology-driven path (`derive_lab_values`), replacing hardcoded ED and outpatient baselines. An effect that lifts a lab after the daily loop (for example `modules/hai/lab_lift.apply_hai_lab_lift`) adds a forward delta, `derive(state_snap, lift>0) - derive(state_snap, lift=0)`, to the existing `obs.value` on the per-day state snapshot, so the original noise and circadian pattern are kept. |
 | AD-58 | 2026-06-17 | **Output-format adapter registry.** CIF→format adapters self-register via `register_output_adapter` (`clinosim/modules/output/adapter.py`); the CLI is registry-driven (`available_formats()` / `get_adapter()`). Adding a format (SS-MIX, FHIR R3, HL7 v2) = add one `OutputAdapter` (`format_id`/`description`/`subdir`/`convert`) — no CLI or core edits. Built-in CSV/FHIR-R4 are thin wrappers (output unchanged). Adapters depend only on CIF + `clinosim.codes` + `clinosim.locale` (AD-17/AD-25). Evolution path: setuptools entry-point discovery for external plugin packages. |
-| AD-59 | 2026-06-23 | **Per-order lab RNG isolation.** Every lab order — panel children and individual scalar orders alike — draws its specimen-rejection / hemolysis / technician-assignment / observation-noise RNG from a per-order sub-stream, not from the patient-scoped master RNG. Panel children use `panel_specimen_seed(parent_order_id)` (modeling "one specimen per parent order"); individual non-panel orders use `individual_lab_seed(order_id)` (one specimen per order). Both live in `clinosim/seeding.py` (Issue #553 moved them up from `clinosim/simulator/seeding.py`; the deprecation shim at the old path was removed entirely in 2026-09-06, so always import from `clinosim.seeding`). The structural property this preserves: editing a `{test:"X"}` line in a disease/encounter YAML, or extending `derive_lab_values` to produce a new analyte, **cannot** shift unrelated patients' cohorts via the master stream — completing what AD-16 requires across all lab paths in `inpatient.py` Pass 1, `emergency.py`, and `outpatient.py`. Established progressively: PR #74 introduced `panel_specimen_seed` for panel children; PR #78 added `individual_lab_seed` for the remaining individual lab paths; the Coag panel PR (2026-06-24) is the first follow-up to add new analytes (APTT / PT / Fibrinogen) through this isolation — byte-diff vs master @ p=2000 seed=42 confirms zero shift in unrelated NDJSONs on both US and JP. Phase 2a (2026-06-24, D-dimer + `causes_vte`) is the second follow-up: byte-diff again confirms zero shift in the 9 unrelated NDJSONs, plus the same PR introduces a `scenario_flags_from_protocol(protocol)` helper that centralizes every `derive_lab_values` scenario-flag read so future flags reach all `derive_lab_values` call sites (inpatient Pass-1 + lagged + emergency + outpatient) through one helper edit. Phase 2b (2026-06-24, `on_warfarin` PT_INR therapeutic-band override) extends the flag-helper pattern with a sibling `medication_flags_from_context(patient, medication_orders, admission_date, current_day)` that detects chronic + in-hospital warfarin use without any RNG draw — preserving AD-59 isolation while adding medication → lab coupling as a reusable pattern (future: steroid → glucose, diuretic → K, antibiotic → CRP). Call sites merge both helper dicts via `{**scenario_flags, **medication_flags}` to keep flag additions one-edit-safe (J5-prevention extended). Byte-diff vs master @ p=2000 seed=42 confirms 8 of 9 NDJSONs sha256-identical; only Observation changes (same-count, PT_INR/PT value shift for warfarin-detected patients only). Integration guards: `tests/integration/test_individual_lab_isolation.py` (analyte) + `tests/integration/test_medication_flags_isolation.py` (medication flag). **Superseded by AD-74 (2026-12-08):** per-feature RNG isolation is no longer required; the text above describes the design as it was decided. |
-| AD-60 | 2026-06-25 | **clinosim audit framework.** Unified verification gate built as a `clinosim/audit/` package + CLI subcommand (`clinosim audit run/smoke/list`). Absorbs the previous 3-axis DQR scratchpad scripts and adds a fourth **silent_no_op** axis (canonical-constants cross-check + lift-firing proof) specifically designed to catch the PR-90 class of bug (case-mismatch silent no-op that left the entire Phase 3a HAI lift no-op'd in production while test green + byte-diff PASS + DQR cohort PASS still held). Architecture: `clinosim/audit/registry.py` (ModuleAuditSpec dataclass + register_audit_module + discover) + `clinosim/audit/engine.py` (AuditEngine orchestrates module × axis matrix) + `clinosim/audit/axes/` (4 axes: structural / clinical / jp_language / silent_no_op) + `clinosim/audit/reporter.py` (Markdown). Per-Module checks live in `clinosim/modules/<name>/audit.py` and side-effect-import register_audit_module(spec) at discovery; new Modules get all 4 axes for free by declaring `structural_obs_codes`, `clinical_acceptance`, `canonical_constants` + `yaml_keys_to_validate`, and `lift_firing_proof`. Phase 1 ships only `modules/hai/audit.py` (the absorption point for scratchpad/phase3a_lift_fired_proof.py). byte-diff vs master @ p=2000 seed=42 confirms 37/37 NDJSON byte-IDENTICAL — the audit framework is a pure read-only consumer of generated output, no simulation-path imports leaked, AD-16 preserved. First self-audit baseline report: `docs/reviews/2026-06-25-clinosim-audit-baseline.md`. byte-diff stays separate as a refactor-PR mechanic; the audit framework is for new-feature / realism PRs. See `docs/CONTRIBUTING-modules.md` "PR 検証ガイド" for the decision matrix. **2026-06-25 PR3b-1 = second per-Module plug-in**: `modules/antibiotic/audit.py` adds the second concrete plug-in after `hai`. Its `lift_firing_proof` drives the actual enricher path (`enrich_antibiotic`) against a synthetic CAUTI HAIEvent and asserts the closed-form Ceftriaxone q24h × 7d delta (1 regimen, 1 MedicationRequest, 7 MARs, first/last at exact expected datetimes). `clinosim audit list` now reports 2 modules with the same 4-axis matrix, confirming the framework's repeatability. **2026-06-26 PR3b-2 audit framework expansion**: `modules/antibiotic/audit.py` extended with (1) `_ABX_LOINCS` frozenset of 8 susceptibility LOINCs for structural axis Observation.code coverage; (2) `_NHSN_RESISTANCE_BANDS` metadata (CLABSI MRSA 40-55%, CAUTI ESBL 12-22%, VAP MRSA 30-45%) and `HAI_EMPTY_SUSCEPTIBILITIES_MAX_RATE = 0.05` — wired to clinical axis active enforcement in PR3b-3 (2026-06-27, per-(hai_type, antibiotic) R-rate gate + per-HAI cohort empty-rate gate + per-hai_type narrow-rate gate, each `n<30 → WARN` for rare-event safety); **PR3b-3 D1+D2 (2026-06-29, PR #112) completed the chain** by adding `_organism_per_encounter` (per-(hai_type, organism, antibiotic) R-rate filter) and `_panel_eligible_organisms` (panel-eligible empty-rate denominator via `load_hai_antibiogram()` keys — auto-excludes E.faecalis / C.albicans), removing both `# TODO(post-PR3b-3)` markers; (3) `antibiogram_firing_proof` using PR-94 `equality_checks` format — drives `_append_hai_culture()` against a synthetic CLABSI S. aureus record and asserts Vancomycin susceptibility = S via `ANTIBIOTIC_LOINC_LOOKUP["vancomycin"]` (not hardcoded LOINC), closing the same silent-no-op class of bug for the susceptibility chain. |
+| AD-59 | 2026-06-23 | **Per-order lab RNG isolation.** Every lab order, panel children and individual scalar orders alike, drew its specimen-rejection, hemolysis, technician-assignment and observation-noise RNG from a per-order sub-stream (`panel_specimen_seed(parent_order_id)`, `individual_lab_seed(order_id)` in `clinosim/seeding.py`), not from the patient-scoped master RNG, so that editing a test line in a disease YAML or adding an analyte could not shift unrelated patients. The same decision centralized the lab flag reads in two helpers, `scenario_flags_from_protocol(protocol)` and `medication_flags_from_context(...)` (`modules/physiology/engine.py`), so that a new flag reaches every `derive_lab_values` call site through one edit. **Superseded by AD-74 (2026-12-08):** per-feature RNG isolation is no longer required; the text above describes the design as it was decided. |
+| AD-60 | 2026-06-25 | **clinosim audit framework.** A unified verification gate built as the `clinosim/audit/` package and the `clinosim audit run/smoke/list` command. A module registers its checks in `clinosim/modules/<name>/audit.py`; every registered module is checked on four axes (`structural`, `clinical`, `jp_language`, `silent_no_op`; `clinosim/audit/axes/`). The `silent_no_op` axis cross-checks canonical constants and proves that an effect fires (`lift_firing_proof`), because a case mismatch can make a whole feature a silent no-op while the tests, the byte-diff and a cohort review still pass. A module gets all four axes by declaring `structural_obs_codes`, `clinical_acceptance`, `canonical_constants` with `yaml_keys_to_validate`, and `lift_firing_proof`. A byte-diff stays the check for a refactor-only change; the audit framework is for feature and realism changes. See `docs/CONTRIBUTING-modules.md` for the decision matrix. |
 | AD-61 | 2026-06-29 | Lab ServiceRequest emission, panel-aware grouping |
 | AD-62 | 2026-06-30 | **Imaging metadata-only chain with WADO-RS placeholder.** |
-| AD-63 | 2026-07-01 | **Document narrative + structured event density foundation. Two new always-on Modules (allergy = POST_POPULATION order=10 / document = POST_ENCOUNTER order=95), 3 FHIR builders (DocumentReference / Composition / ClinicalImpression), 17-check lift_firing_proof. Closes Stage 1 document-density gap (DR 0→23,760, Comp 0→9,275, CI 0→23,760 US p=10k).** |
+| AD-63 | 2026-07-01 | **Document narrative and structured event density foundation.** Two always-on Modules (allergy = POST_POPULATION order=10, document = POST_ENCOUNTER order=95) and three FHIR builders (DocumentReference, Composition, ClinicalImpression), with a `lift_firing_proof` for the document module. |
 | AD-64 | 2026-07-01 | Nursing + Outpatient + ED + CareTeam density foundation |
 | AD-65 | 2026-07-02 | Structural + Narrative CIF file separation (two-pass generation) |
 | AD-66 | 2026-07-03 | Canonical patient profile fixture library for narrative regression |
@@ -499,7 +463,7 @@ observations.
 | AD-73 | 2026-11-28 | Course clock declared per authored day-keyed item, default calendar |
 | AD-74 | 2026-12-08 | Determinism means the same options give the same data; per-feature RNG isolation is retired (supersedes AD-59) |
 
-*Numbering gaps AD-1, AD-2, AD-12, AD-14, AD-15, AD-27 are reserved/withdrawn — never assigned to a shipped decision. From AD-61 on, a row gives the date and title only; the full record is its `### AD-NN` section in [`adr-history.md`](adr-history.md) (AD-71 also has section 9 below). How a record is added: [`adr-history.md` — Recording a decision](adr-history.md#recording-a-decision). AD-67 (severity single source of truth), AD-68 (archetype_modifiers wiring), AD-69 (DiseaseProtocol extra="forbid") are the 2026-07-06 FHIR-completeness chain — see `docs/design-notes/2026-07-06-fix-point-registry.md`. AD-70 (JLAC10 primary + LOINC secondary) is the 2026-07-26 JP-CLINS lab-coding migration. AD-71 (`TemporalStatePeriod` temporal-state pattern) is the 2026-09-01 META #957 Incr 1 pregnancy-lifecycle refactor.*
+*Numbering gaps AD-1, AD-2, AD-12, AD-14, AD-15, AD-27 are reserved/withdrawn — never assigned to a shipped decision. From AD-61 on, a row gives the date and title only; the full record is its `### AD-NN` section in [`adr-history.md`](adr-history.md) (AD-71 also has section 9 below). How a record is added: [`adr-history.md` — Recording a decision](adr-history.md#recording-a-decision). AD-67 (severity single source of truth), AD-68 (archetype_modifiers wiring), AD-69 (DiseaseProtocol extra="forbid") are the 2026-07-06 FHIR-completeness chain — see `docs/design-notes/2026-07-06-fix-point-registry.md`. AD-70 (JLAC10 primary + LOINC secondary) is the 2026-07-26 JP-CLINS lab-coding migration. AD-71 (`TemporalStatePeriod` temporal-state pattern) is the 2026-09-01 pregnancy-lifecycle design.*
 
 ---
 
@@ -538,7 +502,7 @@ state. These are **country-specific**, **household-correlated**, and
     never stored in CIF). `Coverage.relationship` = `self` (subscriber) / `other`
     (被扶養者). `Coverage.type` is a text-only CodeableConcept (Japanese scheme label;
     no fabricated codes). Representative payers carry valid 検証番号 / check digits.
-    US export emits **no** `Coverage` (no JP insurance leakage).
+    The US provider samples an age-banded enrollment (Medicare from 65, Medicaid, employer-sponsored private and so on) and the same builder emits a US `Coverage` with a US payer Organization; no JP-only extension is emitted and no SSN is ever emitted.
 - 記号 sharing granularity differs by scheme: 社保 (employee) shares 記号 at the
   **employer (事業所)** level; 国保 shares at the **household** level; 後期高齢者
   (75+) is **per-individual**.
@@ -572,7 +536,7 @@ stream (and golden files) are untouched.
 default-exclude** policy — FHIR/CSV never emit `national_id` unless explicitly
 opted in.
 
-### Defaults (locale/jp/identity.yaml — researched, `# TODO: verify` where provisional)
+### Defaults (`locale/jp/identity.yaml`; the sources are in the file's notes)
 
 - My Number card holding rate (マイナンバーカード保有率, age-banded):
   0–14 ≈0.71, 15–29 ≈0.77, 30–49 ≈0.78, 50s ≈0.81, 60s ≈0.86, 70s ≈0.86, 80+ ≈0.77 (総務省, end of September 2025, read 2026-12-12)
@@ -588,94 +552,44 @@ opted in.
 - **`insurance_type` unified**: for JP, `PatientProfile.insurance_type` is set from the
   enrollment `category` (single source of truth → consistent CSV/Coverage; was empty before).
 
-### Phasing
-
-1. Module skeleton + JP numbering + snapshot single enrollment + Coverage + payor Org
-2. Period-bounded enrollment history + 75-yr transition + `Coverage.period`
-3. Employment transitions (light probabilistic) + card/保険証 dates + verification method
-4. US compat tests + docs and ADR finalize
-
 ---
 
 ## 6.10 EHR data enrichment split — Base vs Module (AD-55)
 
 ### Principle
 
-When adding EHR data classes (benchmarked against Synthea / USCDI v5 / MIMIC-IV):
+When adding an EHR data class:
 
-- **Base** — data that a realistic EHR essentially *always* carries (and that is cheaply
-  derivable from the existing physiology / clinical-course state). Generated on **every
-  run** by extending the **existing core** (`types/`, `population`, `observation`,
-  `simulator/*`, `output`). No new opt-in module, no flag.
-- **Module** — specialized or optional data. Implemented as an **opt-in, pluggable
-  module under `clinosim/modules/`** (same pattern as `identity`: own README +
-  Dependencies, types in `types/`, FHIR built in the `output` module reading CIF,
-  dedicated sub-seed, gated by a CLI flag / config). **One module per theme**
-  (e.g. billing, devices, care-coordination) — never a catch-all "extras" module,
-  consistent with the existing one-theme-per-module layout.
+- **Base** — data that a realistic EHR essentially *always* carries and that is cheaply derivable from the existing physiology and clinical-course state. It extends the **existing core** (`types/`, `population`, `observation`, `simulator/*`, `output`) and is generated on every run. Small near-universal attributes (family history, code status, extended SDOH) are Base fields on the patient or encounter, not modules of their own.
+- **Module** — specialized or optional data, implemented as a pluggable module under `clinosim/modules/`: its own README with a Dependencies section, types in `types/`, FHIR built in the `output` module from the CIF, a dedicated sub-seed, and an enricher that writes to `extensions[<module>]`. **One module per theme** (for example devices and hospital-acquired infections, antibiotics, imaging), never a catch-all "extras" module.
+  - **Always-on Module** — omitting it would leave a clinically incoherent state (a hospital-acquired infection without antibiotic treatment). It registers with `enabled=lambda c: True` and does nothing when the upstream `extensions[...]` slot is empty (`device`, `hai`, `antibiotic`, `document`).
+  - **Opt-in Module** — depends on a simulator-level configuration flag such as the country or a CLI option (for example JP `identity`, which `--no-jp-insurance` turns off).
 
-Avoid over-modularizing: small near-universal *attributes* (family history, code status,
-extended SDOH) live in Base as patient/encounter fields, not as their own modules.
+Selection rule: data that is always expected given the upstream cascade is an always-on Module; data that depends on a configuration flag is an opt-in Module; data that extends a near-universally emitted FHIR resource type is a Base typed field.
 
-### Scope guard (carried from the enrichment research)
+### Scope
 
-Imaging / modality-dependent data is **out of scope** (CT/MRI/X-ray/US, echo, ECG
-tracings, endoscopy findings, spirometry, pathology). Lab/bedside/administrative data is
-in scope (clinosim already derives labs from physiology, so the same applies to
-microbiology, blood gas, cardiac markers, nursing flowsheets).
+Lab, bedside and administrative data is derived from physiology and is in scope (microbiology, blood gas, cardiac markers, nursing flowsheets). Imaging is metadata only (study, series and a WADO-RS placeholder, AD-62); pixel data, ECG tracings, endoscopy findings, spirometry and pathology images are out of scope.
 
 ### Classification
 
 | Tier | Data | Lives in |
 |---|---|---|
-| Base | Microbiology + susceptibility; lactate / ABG / cardiac markers; `DiagnosticReport` grouping; nursing flowsheets (I/O, NEWS2, pain, GCS, Braden); immunization history; family history; code status / advance directive; extended SDOH (incl. JP 要介護度) | core: `types`, `population`, `observation`, `simulator`, `output` |
-| Module | Billing (`modules/billing/` — JP DPC / US Claim+EOB); Devices + HAI (`modules/device/` — CLABSI/CAUTI/VAP); Care coordination (`modules/care_coordination/` — CarePlan/CareTeam/Goal) | one opt-in module per theme |
-
-See [`docs/roadmap.md`](../roadmap.md) — which points at the GitHub Issues board — for the phased implementation plan.
+| Base | Microbiology and susceptibility; lactate, blood gas, cardiac markers; `DiagnosticReport` grouping; nursing flowsheets (I/O, NEWS2, pain, GCS, Braden); immunization history; family history; code status and advance directive; extended SDOH (including the JP care level) | core: `types`, `population`, `observation`, `simulator`, `output` |
+| Module | Devices and hospital-acquired infections (`modules/device/`, `modules/hai/`), antibiotics (`modules/antibiotic/`), imaging metadata (`modules/imaging/`), documents (`modules/document/`), and the other modules listed in [`MODULES.md`](../../MODULES.md) | one module per theme |
 
 ---
 
-## 6.11 Extensibility foundation — Phase 0 (AD-56)
+## 6.11 Extensibility foundation (AD-56)
 
-### Problem
+The pieces below keep a new FHIR resource type or a new module from needing an edit in a central function:
 
-Adding a new FHIR resource type or opt-in module currently requires editing several
-central hot spots, so the AD-55 roadmap (8 Base items + 3 modules) would touch the same
-monoliths repeatedly:
+1. **FHIR resource-builder registry.** A builder is a function `(BundleContext) -> list[resource]` registered with `register_bundle_builder` (`clinosim/modules/output/fhir_r4/builder.py`); the bundle loop iterates the registered builders in order. A new resource is a new registered builder, co-located with its domain; `_build_bundle` is not edited.
+2. **Simulator enricher registry.** Passes register in `clinosim/simulator/enrichers.py` with a name, a stage, an `order` and an `enabled(config)` predicate; `run_stage` runs the enabled enrichers of a stage in `(order, name)` sequence. A new module is a new registered enricher; `run_beta` is not edited. **The order is explicit and fixed so that output stays deterministic.**
+3. **CIF extensions slot.** `CIFPatientRecord.extensions: dict[str, Any]`. Base data keeps typed fields; modules write to `extensions[<module>]` and never edit the core type, which keeps module independence at the type level.
+4. **Config module-enablement map.** `SimulatorConfig.modules: dict[str, bool]` with the `module_enabled(name)` helper; `jp_insurance_numbers` remains as a field for the JP insurance switch.
 
-- `output/fhir_r4_adapter.py` `_build_bundle()` (~3,000-line file) — every new resource
-  is hand-appended into one function, plus the dedup set.
-- `simulator/engine.py` `run_beta()` — every post-population pass is inlined (e.g.
-  `if config.jp_insurance_numbers: assign_identities(...)`), order-sensitive.
-- `types/output.py` `CIFPatientRecord` — fixed dataclass; every new data class adds a field.
-- `types/config.py` `SimulatorConfig` — one boolean per opt-in module.
-
-### Decision — do these enabling refactors *before* the AD-55 enrichment work
-
-1. **FHIR resource-builder registry.** A registry of builders `(record, ctx) -> list[resource]`;
-   the core loop iterates and emits. Each builder declares its dedup behaviour
-   (patient-level vs per-encounter). New resource = register a builder (co-located with its
-   domain) — no edit to `_build_bundle`.
-2. **Simulator enricher registry.** Post-population passes register with
-   `name` / `order` / `enabled(config)` / `run(...)`; `run_beta` iterates in declared order.
-   New module = register an enricher — no edit to `run_beta`. **Order is explicit and fixed
-   to preserve determinism (AD-16).**
-3. **CIF extensions slot.** Add `CIFPatientRecord.extensions: dict[str, Any]`. **Base** data
-   keeps typed fields (Base *is* core); **Modules** write to `extensions[<module>]` and never
-   edit the core type — module independence enforced at the type level (aligns with AD-55).
-4. **Config module-enablement map.** `SimulatorConfig.modules: dict[str, bool]` +
-   `module_enabled(name)` helper; `jp_insurance_numbers` kept as a back-compat alias.
-   Per-module structured config (e.g. billing country options) lives in its own block.
-
-Secondary: externalize the `observation` lab catalog (CV / precision / units) to YAML
-(done alongside the microbiology Base item). CSV adapter registry is **deferred** (low
-leverage — a new table is ~3 lines).
-
-### Constraint
-
-These refactor working code. Regression is gated by the existing golden / e2e suites and
-determinism (AD-16): any change in resource emission order or RNG draw order must be proven
-equivalent, not a true regression.
+Any change in resource emission order or random draw order must be proven equivalent by the golden and end-to-end suites and the byte-diff.
 
 ---
 
@@ -683,14 +597,9 @@ equivalent, not a true regression.
 
 ### Problem
 
-Before Milestone 1 (early 2026-04-09), clinosim had no way to produce narrative clinical
-documents as first-class FHIR resources. The legacy `narrative_generator` wrote loose
-JSON files under `cif/narratives/<version>/patients/*.json`, but these never made it into
-the FHIR Bulk Data export. Downstream consumers had patient, encounter, observation, and
-procedure resources but no discharge summary, no operative note, no admission H&P — the
-exact documents clinicians use to read and review a patient's story.
+Narrative clinical documents had to be first-class FHIR resources. A narrative generator that writes loose JSON files under `cif/narratives/<version>/patients/*.json` never reaches the FHIR Bulk Data export, so downstream consumers would have patient, encounter, observation and procedure resources but no discharge summary, no operative note and no admission H&P — the exact documents clinicians use to read and review a patient's story.
 
-This gap was blocking:
+Without them these uses are blocked:
 - Readmission prediction and outcome research (discharge summary is the primary data source)
 - Mortality review (death note is a legal document for every inpatient death)
 - Surgical quality analysis (operative note is CMS §482.51-mandated)
@@ -699,7 +608,7 @@ This gap was blocking:
 ### Decision (AD-36, AD-37, AD-38)
 
 **AD-36 — FHIR Procedure gets structural fields via SNOMED CT.**
-Every `Procedure.ndjson` entry now includes:
+Every `Procedure.ndjson` entry includes:
 - `category` — SNOMED 387713003 (surgical) / 103693007 (diagnostic) / 277132007 (therapeutic)
 - `performer[].function` — SNOMED 304292004 (surgeon) / 88189002 (anesthesiologist)
 - `recorder` — Practitioner reference (defaults to surgeon)
@@ -750,11 +659,7 @@ procedures (urinary catheter, NG tube, echocardiography, blood transfusion, dial
 arterial line, wound debridement) are documented in nursing or ancillary records and do
 not produce a separate DocumentReference.
 
-Progress Note (LOINC 11506-3) was originally **reserved for a future Tier C scope** because
-real-world progress notes are ~80% redundant with structured vitals/labs/MAR data and
-generating them at every hospital day would inflate token cost by an order of magnitude for
-minimal incremental research value. (As shipped: progress notes are now generated by the
-template path — `progress_note` in `clinosim/modules/document/reference_data/document_type_specs.yaml`.)
+Progress Note (LOINC 11506-3) is not in the first tier because real-world progress notes are ~80% redundant with structured vitals/labs/MAR data, and generating them at every hospital day would inflate token cost by an order of magnitude for minimal incremental research value. It is generated by the template path (`progress_note` in `clinosim/modules/document/reference_data/document_type_specs.yaml`); the full list of document types is in that file.
 
 ### Storage format: narrative CIF
 
@@ -894,10 +799,6 @@ Cache location defaults to `<cif>/narratives/<version>/cache/` or an explicit
 
 ### Data model: LLMService.complete_prompt
 
-> **As shipped (Issue #2556):** the original `LLMService.generate(task_type, event,
-> variables=None)` entry point, its legacy `_build_prompt` template path and the
-> `prompt_version` / `fallback_reason` response fields were removed.
-
 `LLMService.complete_prompt(system, user, *, language, task_type, max_tokens=None,
 temperature=None)` is the single public call path. The caller (the narrative
 pipeline behind `clinosim narrate`) renders its own prompt from
@@ -920,7 +821,7 @@ manifest carries the run-level generator config.
 
 ---
 
-## 9. Temporal-state pattern — `TemporalStatePeriod` (AD-71, META #957 Incr 1)
+## 9. Temporal-state pattern — `TemporalStatePeriod` (AD-71)
 
 ### Problem
 
@@ -938,9 +839,8 @@ episodes with an outcome**, not chronic conditions:
 - **Remission** — a bounded window of "cancer-free follow-up" after
   active treatment closes.
 
-Pre-Incr-1 the code treated pregnancy as a chronic condition (Z34 sat
-on the problem list for the entire sim window), which produced three
-concrete bugs:
+Treating pregnancy as a chronic condition (Z34 on the problem list for the
+entire simulation window) produces three bugs:
 
 1. **Semantic wrong** — Z34 problem-list-item emit implied a lifelong
    chronic condition, but Z34 is an "encounter for supervision of
@@ -986,7 +886,7 @@ class TemporalStatePeriod:
 
 **Generator contract (per state_type):**
 - A single owner module writes to `state_periods` for the state.
-  Pregnancy = `_pregnancy_lifecycle_events` in `modules/population/_pregnancy.py` (re-exported from `population/engine.py` façade post-C3d).
+  Pregnancy = `_pregnancy_lifecycle_events` in `modules/population/_pregnancy.py` (re-exported from the `population/engine.py` facade).
 - Draws come from the stream in scope (pregnancy draws from the person's
   calendar stream; cancer uses `chemotherapy_regimen_seed(person_id,
   cancer_code)`, which the activator also derives).
@@ -1022,24 +922,7 @@ shift for any non-obstetric code. But the sampling loop no-op-
 consumes the draw for these codes — the `rng.random()` call happens
 so the cursor advances, but the code is not appended to
 `chronic_conditions`. Filter is `_STATE_PERIOD_CHRONIC_CODES` in
-`modules/population/engine.py`. Verified p=1000 US non-obstetric
-byte-identity vs master (596/596 persons matched).
-
-### Non-goals for the first landing (Incr 1 — pregnancy)
-
-- **Event generator registry** — Incr 1 wires the pregnancy generator
-  directly into `generate_healthcare_calendar`. A registry that lets
-  new state generators auto-register is Incr 2.
-- **StateDirective** — Incr 1 has generators mutate `state_periods`
-  directly. An explicit `StateDirective` (open / close / transition)
-  that generators return, applied by a shared reducer for
-  auditability, is Incr 2+.
-- **Generalized `state_rng` helper** — Incr 1 has each state reuse
-  the stream already in scope for that domain
-  (pregnancy = the person's calendar stream). A common
-  `state_rng(pid, state_type, period_seq)` helper is Incr 3.
-- **Cancer active-treatment migration** — the chemo cycle scheduler
-  is a natural next candidate for this pattern; Incr 1.5.
+`modules/population/engine.py`.
 
 ### Consumers today
 
@@ -1054,7 +937,7 @@ byte-identity vs master (596/596 persons matched).
 
 - Types: `clinosim/types/patient.py::TemporalStatePeriod`
 - Query API: `clinosim/types/population.py::PersonRecord.has_active_state / get_active_state / state_history`
-- Generator: `clinosim/modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (re-exported from `clinosim/modules/population/engine.py` façade post-C3d)
+- Generator: `clinosim/modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (re-exported from the `clinosim/modules/population/engine.py` facade)
 - FHIR adapter: `clinosim/modules/output/fhir_r4/conditions/conditions.py` (past-pregnancies block)
 - Config: `clinosim/locale/shared/perinatal.yaml::lifecycle`
 

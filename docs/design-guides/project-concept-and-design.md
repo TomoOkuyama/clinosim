@@ -5,7 +5,7 @@
 their first "what is this project and how is it built"
 overview. The rulebook lives in
 [`implementation-rules.md`](implementation-rules.md); the detailed
-architecture lives in `DESIGN.md` (the full ADR set).
+architecture lives in [`../architecture/`](../architecture/README.md) (design principles, architecture notes and the full ADR set).
 
 ---
 
@@ -21,7 +21,7 @@ design review):
 1. High-quality EHR / EMR dataset generation is the goal (sample
    data for research, development, product demos).
 2. Output is multi-format by design, **FHIR R4 first** (Bulk Data
-   NDJSON). Future: SS-MIX2 / CSV / HL7 v2.
+   NDJSON); CSV is also available. SS-MIX2 and HL7 v2 are not implemented.
 3. Data is born from an event-driven **forward simulation**:
    demographics → outpatient / disease scenario firing → hospital
    visit event firing → labs / interview / procedure → condition
@@ -62,7 +62,7 @@ design review):
    ↓
  format adapters (read only from CIF)
    ├ FHIR R4 NDJSON (the fhir_r4/<theme>/ builders, registry-registered) ← the current primary output
-   └ CSV / (future: SS-MIX2, HL7 v2)
+   └ CSV
 ```
 
 - **Three-stage CLI (AD-37)**: `clinosim simulate` (→ structural CIF)
@@ -70,8 +70,7 @@ design review):
   `narratives/<version>/`) → `clinosim export-fhir --narrative-version X`.
   That is the concrete embodiment of requirement 6 (swappability).
 - **Determinism (AD-16)**: every random draw comes from a hierarchical
-  sub-seed. Same seed = byte-identical output (wall-clock reads were
-  eliminated project-wide in the determinism chain).
+  sub-seed. The same options give byte-identical output (no code path reads the wall clock).
 - **★ For the detailed version of this diagram** (an end-to-end
   trace with actual file and function names), see
   [`data-generation-walkthrough.md`](data-generation-walkthrough.md).
@@ -131,8 +130,7 @@ design review):
 - **Unified input IF** = `NarrativeContext` (patient / encounter /
   labs / vitals / meds / diagnoses / disease_protocol / severity /
   archetype / day_index / narrative_spine / materialized_facts).
-  Stage 2 assembles it from structural CIF (real schema wired
-  during chain 1a).
+  Stage 2 assembles it from the structural CIF.
 - **Generator contract** = the `NarrativeGenerator` Protocol
   (`types/document.py`), injected into the Pass.
 - **Document type** is defined in `document_type_specs.yaml`
@@ -178,81 +176,26 @@ design review):
 | byte-diff | The merge gate for refactor PRs (FHIR NDJSON + narratives sha256 match) |
 | `clinosim audit run` (AD-60) | 4-axis audit: structural / clinical / jp_language / **silent_no_op** (`lift_firing_proof` = proof that the feature actually fired) |
 | `check-narratives` | The semantic gate for real LLM narratives |
-| Adversarial review | Per-PR 5-lens review (findings must be evidenced) → fix → merge chain culture |
 
 **Silent-no-op — "it looks like it ran but it did not fire" — is the
-biggest enemy of this project.** Historical incidents (PR-90 / J5 /
-C-1) drove a three-layer defense across the codebase: fail-loud
+biggest enemy of this project.** Past incidents drove a three-layer defense across the codebase: fail-loud
 validation, canonical constants, and firing counters. Details:
 `implementation-rules.md` §9.
 
-## 7. Current state and roadmap (as of 2026-12-10)
+## 7. Current state
 
-- **Version**: the released version is `clinosim.__version__` (history in
-  `CHANGELOG.md`; changes since the last release are in its `[Unreleased]`
-  section). Production cohorts of US p=10k / JP p=5k generate with all
-  audit axes PASS. 36 diseases + 47 outpatient / ED conditions, 41
-  modules, 33 FHIR R4 resource types emitted. Longitudinal service lines (oncology + obstetrics —
-  cancer chronic markers × chemo regimen cycles + per-cycle drug
-  MedicationRequest/Administration × radiation therapy Procedure ×
-  **time-boxed `TemporalStatePeriod` pregnancy lifecycle**
-  (conception → prenatal visits at gestational weeks 12/24/36 →
-  delivery encounter → postpartum) × newborn Patient chain × abortion
-  outcome × Z37 past-birth problem-list-item (state_history-derived))
-  landed with META #957 Incr 1 (PR #1051); see
-  `docs/reference/oncology-obstetric-service-lines.md` + AD-71
-  `docs/architecture/architecture-notes.md` §9.
-- **β-JP-1 chain 2 (MHLW forms) is complete**: the
-  4-of-4 documents — inpatient care plan / nursing-need A, B, C
-  evaluation forms (there is officially no "D table" form; the
-  wording was corrected) / nutrition-management plan
-  / rehabilitation-implementation plan — have all landed.
-- **Shared-logic unification, determinism chain, AD-30 chain, and
-  display-dict → codes-YAML migration are complete**: unified narrative IF (N-chain), context wiring, LLM
-  goldens + semantic check, elimination of every wall-clock read,
-  removal of display-in-CIF vestiges, 8 new codes YAMLs + dual-
-  access write-side unification (`set_attr_or_key` /
-  `get_or_create_container`).
-- **★ FHIR completeness chain complete** (AD-67 / 68 /
-  69): under the goal of "drive the number of incompleteness states
-  in the final FHIR output (C1 silent-drop / C2 degenerate / C3
-  missing-structure) to zero", 9 chains were digested — severity
-  single source (disease YAML canonical, `disease/severity.py`,
-  `severity_beta` removed) / `archetype_modifiers` wired /
-  `DiseaseProtocol` `extra="forbid"` / `diagnostic_difficulty`
-  silent-drop fix / I10 stage → BP physiology consumption / HF +
-  subdural `course_archetypes` + `complications` / a completeness-
-  invariant gate. Tracking ledger =
-  `docs/design-notes/2026-07-06-fix-point-registry.md`; conventions
-  = `docs/design-guides/data-model-and-completeness-conventions.md`.
-- **Current phase**: the main chains of β-JP-1 and the core C1 / C2
-  / C3 of FHIR completeness are done. Next candidates are β-2
-  (surgical / anaesthetic records — brainstorming required before
-  starting, large in scope) or the remaining completeness work
-  (FP-AGE `person.age` multi-year / FP-ARCH-2 / 3 with the 7
-  remaining trauma disease `course_archetypes` / cross-cutting
-  follow-up). Details live in the fix-point registry and in the
-  various deferred sections tracked on the GitHub Issues board
-  (`docs/roadmap.md`). The pre-Issues `TODO.md` ledger has been
-  retired.
-- **Subsequent chains** (in priority order per
-  `docs/design-notes/2026-07-02-grand-design-review-and-roadmap.md`
-  §4, though the completed parts above take precedence): β-2
-  (surgical / anaesthetic) → γ / δ / ε → SS-MIX2.
-- **The canonical source for deferred items**: the GitHub Issues
-  board (see `docs/roadmap.md`).
+- **Version**: the released version is `clinosim.__version__` (history in `CHANGELOG.md`; changes since the last release are in its `[Unreleased]` section). The generator covers 36 diseases and 47 outpatient / ED conditions, 41 modules, and emits 33 FHIR R4 resource types. Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed `TemporalStatePeriod` pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in `docs/reference/oncology-obstetric-service-lines.md` and in AD-71 (`docs/architecture/architecture-notes.md` §9).
+- **MHLW forms**: the inpatient care plan, the nursing-need evaluation forms (A, B and C items; there is officially no "D table" form), the nutrition-management plan and the rehabilitation-implementation plan are generated.
+- **FHIR completeness**: the number of incompleteness states in the final FHIR output (C1 silent-drop, C2 degenerate, C3 missing-structure) is driven to zero through the severity single source (disease YAML canonical, `disease/severity.py`), wired `archetype_modifiers`, `DiseaseProtocol` `extra="forbid"`, and a completeness-invariant gate (AD-67 / 68 / 69). Conventions: [`data-model-and-completeness-conventions.md`](data-model-and-completeness-conventions.md).
+- **Not implemented**: output formats other than FHIR R4 and CSV (SS-MIX2, HL7 v2). Deferred items are tracked on the GitHub Issues board (see `docs/roadmap.md`).
 
 ## 8. Glossary
 
 | Term | Meaning |
 |---|---|
 | CIF | Clinical Intermediate Format. The sole simulation output (two layers: structural + narrative). |
-| Chain | A one-theme unit of work (spec → implementation → adv review → merge, usually one PR). |
-| adv-1 / 5-lens | Pre-merge adversarial review (silent-no-op / data unification / FHIR·JP Core / determinism / spec-alignment — the 5 viewpoints). |
 | Golden | The expected-output JSON for a canonical patient profile (for byte-diff regression). |
-| DQR | Data Quality Review (a 3-axis structural / clinical-coherence / JP-language review document under `docs/reviews/`). |
 | lift_firing_proof | The mechanism in the audit's silent_no_op axis that proves "the feature actually fired" as an equality. |
-| PR-90 / J5 / C-1 | Names of historical silent-no-op incidents (see `implementation-rules.md` §9). |
 | Scenario spine / facts | The set of fact tags extracted from structural CIF for narrative generation (the basis of hallucination prevention). |
 
 Japanese counterpart: [`project-concept-and-design.ja.md`](project-concept-and-design.ja.md).

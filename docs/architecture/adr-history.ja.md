@@ -1,6 +1,6 @@
 ## 決定の記録
 
-このファイルはアーキテクチャ決定記録 (ADR) のうち AD-42〜AD-48 と AD-61 以降の本文を収める。それ以外の記録は [`design-principles.ja.md`](design-principles.ja.md) と [`architecture-notes.ja.md`](architecture-notes.ja.md) の ADR 表に要約がある。以下は記録の運用方法であり、最新の例は AD-72 と AD-73 (2026-11-28) である。
+このファイルはアーキテクチャ決定記録 (ADR) のうち AD-42〜AD-48 と AD-61 以降の本文を収める。それ以外の記録は [`design-principles.ja.md`](design-principles.ja.md) と [`architecture-notes.ja.md`](architecture-notes.ja.md) の ADR 表に要約がある。以下は記録の運用方法であり、最新の例は AD-72 と AD-73 (2026-11-28)、AD-74 (2026-12-08) である。記録のファイル名は決定当時のもので、FHIR builder (古い記録の `_fhir_*.py`) は現在 `clinosim/modules/output/fhir_r4/<domain>/` にある。
 
 **記録が必要なとき。** 次のいずれかに当たるプルリクエストは ADR を追加する。
 
@@ -279,7 +279,6 @@ placeholder URL)。ポリモーフィック `_fhir_service_request` が
 - レガシー IMAGING order (`imaging_modality` メタデータのない
   Chest_Xray / CT_abdomen_pelvis) は enricher に silent に skip
   され ImagingStudy なしの Order-only レコードとして残る
-  (TODO.md の migration 追跡対象)
 
 ### AD-63: 文書 narrative + 構造化イベント密度基盤
 
@@ -499,9 +498,6 @@ primary team allocation を要求。
   drop-in サブクラスとして実装可能、Bedrock walk-order contract を
   無変更で継承。
 - 全 39 既存 e2e goldens が完全再生成要 (後方互換性なし)。
-- CLAUDE.md に 5 つの新 AD-65 rule を追加 (next-session drift 防止:
-  two-pass 不変条件、stub-only enricher、narrative post-simulation、
-  walk order、FHIR builder wrapper)。
 
 **Alternatives considered:**
 - **Approach A** (Inline populate + writer split): silent-no-op
@@ -653,7 +649,7 @@ Negative / neutral:
   severity mix) が disease-YAML 分布に shift; golden 再生成
   (profile golden は forced-severity なので byte-unchanged;
   cohort output は shift)。
-- 疾患内在 modifier は defer (scenario-flag メカニズム) — TODO。
+- 疾患内在 modifier は defer (scenario-flag メカニズム)。
 
 **Related ADRs:** AD-16 / AD-55 / AD-57 (scenario flags sibling pattern)
 
@@ -778,7 +774,7 @@ Pydantic を bypass (forbid でカバーされていない)。
 
 ### AD-70 · JP-CLINS lab coding: JLAC10 primary + LOINC secondary (国際相互運用性)
 
-**Date:** 2026-07-26 (migration PR 4)
+**Date:** 2026-07-26
 
 **Status:** Accepted
 

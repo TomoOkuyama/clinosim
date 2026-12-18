@@ -159,16 +159,7 @@ schedule cannot cascade into unrelated patients' timelines
 | `protocol_visit` | A current smoker aged 18 or more (`smoking_cessation`) and a person with `M17` (`orthopedic_injection`), one draw per person-year; the draw is a hash of the person, the protocol and the year (no random stream moves), and two injections are never closer than the protocol's `min_interval_days` (Issue #4679) | The protocol's `condition_schedule` (`annual_probability`, `min_interval_days`, with the quoted source) in `modules/encounter/reference_data/<protocol>.yaml` | `_simulate_outpatient_visit(visit_type="protocol_visit")` with the protocol's own workup, drugs and procedures (`screening_visit_spec`); an inpatient stay replaces the visit like any clinic visit |
 | `protocol_visit` (`preoperative_assessment`) | Not drawn by the calendar: when the forward loop has dispatched an elective admission (a disease whose protocol has `admission_route: elective`), one visit is held 14 to 30 days before the admission day, on the latest clinic day not after the drawn day; not held before the window start, inside a stay, or for a person not in the population that day (Issue #4681) | `preadmission_schedule` (`min_lead_days`, `max_lead_days`, `attendance`, with the quoted source) in `modules/encounter/reference_data/preoperative_assessment.yaml` | `simulator/phases/_preoperative.py::dispatch_preoperative_visit`, then the same dispatch as any `protocol_visit` with the protocol's own workup |
 
-**META #957 Incr 1 note:** pregnancy is no longer treated as a
-chronic condition. Z34 is not appended to `chronic_conditions` (the
-sampling loop consumes the Bernoulli draw as a no-op to preserve
-rng cursor); instead the pregnancy-lifecycle generator opens a
-`TemporalStatePeriod(state_type="pregnancy")` on
-`PersonRecord.state_periods` on conception and closes it on delivery
-(or abortion). Cross-year pregnancies carry via `state_periods`;
-year N+1's generator call short-circuits the conception Bernoulli
-via `get_active_state`. See
-[`../architecture/architecture-notes.md#9-temporal-state-pattern--temporalstateperiod-ad-67-meta-957-incr-1`](../architecture/architecture-notes.md).
+**Pregnancy is not a chronic condition.** Z34 is not appended to `chronic_conditions` (the sampling loop consumes the Bernoulli draw as a no-op to keep the rng cursor); instead the pregnancy-lifecycle generator opens a `TemporalStatePeriod(state_type="pregnancy")` on `PersonRecord.state_periods` on conception and closes it on delivery (or abortion). Cross-year pregnancies carry via `state_periods`; year N+1's generator call short-circuits the conception Bernoulli via `get_active_state`. See [`architecture-notes.md` §9](../architecture/architecture-notes.md) (AD-71).
 
 **Randomness of the calendar events.** The pregnancy lifecycle draws from the person's own calendar stream (the `prng` that `generate_healthcare_calendar` spawns per person). The chemotherapy regimen and cycle offset are a per-(patient, cancer code) value (`chemotherapy_regimen_seed`), because the activator derives the same regimen again when it builds the patient.
 

@@ -116,16 +116,7 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 | `protocol_visit` | 18 歳以上の現在喫煙者 (`smoking_cessation`) と `M17` を持つ人 (`orthopedic_injection`)、人・年ごとに 1 回の抽選。抽選は人・protocol・年のハッシュで行い (乱数ストリームは動かない)、2 回の関節注射は protocol の `min_interval_days` より近づかない (Issue #4679) | `modules/encounter/reference_data/<protocol>.yaml` の protocol の `condition_schedule` (`annual_probability`、`min_interval_days`、引用した出典付き) | `_simulate_outpatient_visit(visit_type="protocol_visit")`。protocol 自身の検査・薬・処置を実行する (`screening_visit_spec`)。入院中は他の外来受診と同じく受診を行わない |
 | `protocol_visit` (`preoperative_assessment`) | カレンダーでは抽選しない。forward loop が予定入院 (protocol の `admission_route: elective` の疾患) を dispatch した時点で、入院日の 14〜30 日前、抽選日以前で直近の外来診療日に 1 回受診する。window 開始前・入院中・その日に母集団にいない人では行わない (Issue #4681) | `modules/encounter/reference_data/preoperative_assessment.yaml` の `preadmission_schedule` (`min_lead_days`、`max_lead_days`、`attendance`、引用した出典付き) | `simulator/phases/_preoperative.py::dispatch_preoperative_visit`。以降は他の `protocol_visit` と同じ dispatch で protocol 自身の検査を実施する |
 
-**META #957 Incr 1 note:** 妊娠はもはや慢性状態として扱われない。
-Z34 は `chronic_conditions` に append されない (sampling loop は
-rng cursor 保全のため Bernoulli draw を no-op consume)。代わりに
-pregnancy-lifecycle generator が受精時に
-`TemporalStatePeriod(state_type="pregnancy")` を
-`PersonRecord.state_periods` に open し、分娩 (または中絶) で close
-する。cross-year 妊娠は `state_periods` 経由で carry — 年 N+1 の
-generator call は `get_active_state` で conception Bernoulli を
-short-circuit。詳細:
-[`../architecture/architecture-notes.ja.md#9-時限-state-パターン--temporalstateperiod-ad-67meta-957-incr-1`](../architecture/architecture-notes.ja.md)。
+**妊娠は慢性状態ではない。** Z34 は `chronic_conditions` に append されない (sampling loop は rng cursor 保全のため Bernoulli draw を no-op consume)。代わりに pregnancy-lifecycle generator が受精時に `TemporalStatePeriod(state_type="pregnancy")` を `PersonRecord.state_periods` に open し、分娩 (または中絶) で close する。cross-year 妊娠は `state_periods` 経由で carry — 年 N+1 の generator call は `get_active_state` で conception Bernoulli を short-circuit。詳細: [`architecture-notes.ja.md` §9](../architecture/architecture-notes.ja.md) (AD-71)。
 
 **カレンダー event の乱数.** 妊娠 lifecycle は人ごとのカレンダー stream(`generate_healthcare_calendar` が人ごとに spawn する `prng`)から引く。化学療法の regimen とサイクル offset は (患者, がん code) ごとの値(`chemotherapy_regimen_seed`)で、patient を作るときに activator が同じ regimen を再導出するためである。
 

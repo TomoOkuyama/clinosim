@@ -6,7 +6,7 @@ module's own `README.md`.
 
 ## Contents
 
-**Split from the historical root `DESIGN.md`** (Issue #568 PR B, 2026-08-09):
+**Foundations:**
 
 - [`design-principles.md`](design-principles.md) — realism-above-all,
   modular architecture, LLM integration, simulation modes, folder
@@ -24,7 +24,7 @@ module's own `README.md`.
 
 **Architecture decision records.** A pull request adds an ADR when it adds or changes an extension point, changes the CIF schema or what CIF stores, or deviates from a binding spec or an earlier ADR. The maintainer approves every record. New records are appended to [`adr-history.md`](adr-history.md) and [`adr-history.ja.md`](adr-history.ja.md) with the next AD number and get a row in the ADR table of [`architecture-notes.md`](architecture-notes.md) (and its `.ja.md`). The template and the details are in [`adr-history.md` — Recording a decision](adr-history.md#recording-a-decision).
 
-**Extracted from the root `README.md`** (Issue #568 PR A):
+**Overview pages:**
 
 - [`module-architecture.md`](module-architecture.md) — high-level module
   layering, dependency direction, and how the simulator / output subsystems
@@ -38,6 +38,5 @@ module's own `README.md`.
 ## Related
 
 - Design guides: [`../design-guides/`](../design-guides/README.md).
-- Root pointer: [`../../DESIGN.md`](../../DESIGN.md) is now a landing
-  page pointing at the three files above.
+- Root pointer: [`../../DESIGN.md`](../../DESIGN.md) is a landing page that points at these pages.
 - Per-module architecture: `clinosim/modules/<X>/README.md`.
