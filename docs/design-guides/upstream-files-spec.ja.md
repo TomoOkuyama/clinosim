@@ -47,6 +47,7 @@
 | `value(source_id, key, column, member=None, ...)` | 1 行のうち 1 列、無ければ `None`。 |
 | `file_path(source_id, file=None, *, cache=None)` | ファイルの場所。同梱ソースはパッケージ内、取得必須ソースは用語キャッシュ (無ければ `FetchedContentMissingError`。ほかの取得ソースと同じ案内)。 |
 | `manifest_entry(source_id, file=None)` | そのファイルのマニフェスト項目。 |
+| `release(source_id, member=None, *, file=None)` | 呼び出し側が必要な分だけに絞り終えたファイルまたはメンバーの解析結果を捨てる (HL7 の CodeSystem は、コードと表示文を読んだあとで解放する)。 |
 | `clear_cache()` | 解析済みの表・検証済みのハッシュ・回数を忘れる。ファイルやマニフェストを差し替えるテストは前後で呼ぶ。pytest-xdist のワーカーごとに別のキャッシュを持つ。 |
 | `parse_count(source_id=None, member=None)` | そのプロセスがファイルを解析した回数。テストが 1 回であることを確かめる。 |
 
@@ -93,9 +94,9 @@ SNOMED CT Global Patient Set の比較は、`clinosim/codes/data/snomed-ct.yaml`
 - `tests/unit/codes/test_loinc_unmodified_4951.py` は、LOINC のリリースファイル 3 つとライセンス文の SHA-256 を固定し、登録した全 LOINC コードをファイルと照合し、LOINC の名称を clinosim 自身のレジストリに入れさせず、`clinosim/codes/upstream/` に置く LOINC のファイルをそれらだけに限る (12 章)。
 - `tests/unit/codes/test_cao_holidays_unmodified_4951.py` は、内閣府の祝日ファイルが公開されたまま (Shift-JIS) 読まれること、日本のクリニックカレンダーが祝日の日付を持たずファイルに従うこと、ファイルの解析が 1 回であることを確認する (第 11 節)。
 
-## 7. SNOMED CT Global Patient Set (最初の利用者)
+## 7. SNOMED CT Global Patient Set
 
-ソース `snomed-gps`: `SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip` (CC BY-ND 4.0)。`clinosim/codes/snomed_gps.py` が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が `clinosim terminology fetch snomed-ct` で導入した自分の内容 (ソース `snomed-ct`、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは `clinosim/codes/data/snomed-ct.yaml` にある概念だけである。
+ソース `snomed-gps`: `SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip` (CC BY-ND 4.0)。`clinosim/codes/snomed_gps.py` が読む。SNOMED CT コードの米国向け表示文は、次の順で決まる。利用者が `clinosim terminology fetch snomed-ct` で導入した自分の内容 (ソース `snomed-ct`、任意)、有効な概念の GPS 米国優先語、どちらも無ければ無し (コーディングはコードだけを持つ)。GPS に載っていない概念 (たとえば US Edition の拡張概念) や GPS が無効とする概念には GPS からの表示文を付けず、廃止された概念の語が現行のように表示されることはない。メモリに保持するのは `clinosim/codes/data/snomed-ct.yaml` にある概念だけである。
 
 ## 8. CDC CVX と US Core パッケージ
 
@@ -115,7 +116,7 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 
 ## 10. CDC ICD-10-CM
 
-ソース `icd10cm` (CDC / NCHS、米国政府の刊行物。CDC のページ "Use of Agency Materials" の条件の下で同梱する。条件は、機関の表示、推奨を意味しないという免責、実質的内容を変更しないこと、その資料が CDC から無料で入手できるという明記の 4 つで、すべて `NOTICE` にある)。ファイルは、CDC が FTP サイトで公開するリリース zip `icd10cm-code-descriptions-2027.zip` そのままで、展開せずに読む。読むメンバーは `icd10cm-code-descriptions-2027/icd10cm-order-2027.txt` で、`fixed-width` のテキストである (順序番号 1-5、コード 7-13、請求に有効かのフラグ 15、短い名称 17-76、長い名称 78 から行末まで。zip 内のレイアウト文書 `icd10OrderFiles.pdf` による)。codes メンバーでなく order メンバーを読むのは、clinosim が登録して出力するヘッダーコード (`E11`、`A41`。請求に有効でない分類) を載せているのが order メンバーだけだからである。CDC はコードをドットなし (`E119`) で書く。`clinosim/codes/icd10cm.py` が clinosim の書く形 (`E11.9`) を変換し、長い名称を英語名として返す。`icd10cm.is_valid_code` はフラグを返す。`clinosim/codes/data/icd-10-cm.yaml` は clinosim が使うコードと、ICD-10-CM にしかないコードの clinosim 自身の日本語表記を持ち、CDC の文章は持たない。ローダーがコード体系を組み立てるときに英語名を足し、メモリに持つのは登録したコードの行だけである。登録したコードがファイルに載っていなければテストが落ちる。ただしテストの例外リストにある 7 コード (`F00`、`J46`、`K35.9`、`S06.50`、`S06.51`、`S06.52`、`S67.8`。シミュレーターが使うが FY2027 にはない) は clinosim が書いた `en` を持ち、`en` を持つのはこの 7 コードだけであることをテストが要求する。
+ソース `icd10cm` (CDC / NCHS、米国政府の刊行物。CDC のページ "Use of Agency Materials" の条件の下で同梱する。条件は、機関の表示、推奨を意味しないという免責、実質的内容を変更しないこと、その資料が CDC から無料で入手できるという明記の 4 つで、すべて `NOTICE` にある)。ファイルは、CDC が FTP サイトで公開するリリース zip `icd10cm-code-descriptions-2027.zip` そのままで、展開せずに読む。読むメンバーは `icd10cm-code-descriptions-2027/icd10cm-order-2027.txt` で、`fixed-width` のテキストである (順序番号 1-5、コード 7-13、請求に有効かのフラグ 15、短い名称 17-76、長い名称 78 から行末まで。zip 内のレイアウト文書 `icd10OrderFiles.pdf` による)。codes メンバーでなく order メンバーを読むのは、clinosim が登録して出力するヘッダーコード (`E11`、`A41`。請求に有効でない分類) を載せているのが order メンバーだけだからである。CDC はコードをドットなし (`E119`) で書く。`clinosim/codes/icd10cm.py` が clinosim の書く形 (`E11.9`) を変換し、長い名称を英語名として返す。`icd10cm.is_valid_code` はフラグを返す。`clinosim/codes/data/icd-10-cm.yaml` は clinosim が使うコードと、ICD-10-CM にしかないコードの clinosim 自身の日本語表記を持ち、CDC の文章は持たない。ローダーがコード体系を組み立てるときに英語名を足し、メモリに持つのは登録したコードの行だけである。登録したコードがファイルに載っていなければテストが落ちる。レジストリは英語の文章を持たない。
 
 権利: zip は米国政府の刊行物として CDC の条件の下で同梱する。ICD-10-CM は WHO の ICD-10 の米国の臨床修正であり、ICD-10-CM の本文に対する WHO の権利について公式の記述は見つからなかった (2026-12-16 に確認: CDC のページ、ICD-10-CM の序文、CMS のページ、CDC の FTP ディレクトリ。NCHS のページは "Access Denied" を返した)。これは未解決事項で、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、マニフェストに記録する。更新は第 5 節に従い、比較では、登録したコードのうち長い名称が変わったもの、新しいファイルが載せなくなったものを挙げる。更新確認は CDC の FTP ディレクトリの年フォルダを読む。
 
@@ -127,8 +128,8 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 
 1. 機械可読のファイル (CSV、TXT、XLSX) として公開され、clinosim がその行を写すことになるものは、公開するページが PDL1.0 を適用し、その内容について第三者を挙げていない場合に、無変更で同梱して読む。同梱したファイルには出典の行だけが要る。
 2. 報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は `NOTICE` (「厚生労働省・e-Stat の統計」で始まる項) と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` にあり、ファイルの冒頭は調査名を挙げる。
-3. 厚生労働省の ICD-10 日本語名称 (WHO の ICD-10 に由来) は、メンテナの決定どおり fetch-required のままとし、ファイルとして同梱しない。
-4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで同梱しない (薬価基準収載品目リスト `tp20260612-01_05.xlsx`: この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る)。
+3. 厚生労働省の ICD-10 日本語名称 (ソース `icd10-mhlw-ja`、Excel ファイル) は、所有者のファイルとしては同梱しない。clinosim が使うコードの抜粋スナップショット (`handling: bundled-snapshot`) を持ち、これは第 1 節の無変更同梱の規則の外にある。
+4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト `tp20260612-01_05.xlsx` (ソース `yj-mhlw-price-list`) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (`bundled-snapshot`) を持つ。
 
 ## 12. LOINC (Regenstrief Institute)
 
