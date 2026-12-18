@@ -17,7 +17,7 @@ language:
 
 # clinosim US-100
 
-Synthetic US hospital EHR data: a catchment population of **100** over **3 months** (2026-01-01 to 2026-03-31), generated with [clinosim](https://github.com/TomoOkuyama/clinosim) at seed 42. Small enough to build in well under a minute on a laptop; meant for smoke tests, integration tests, teaching and demos.
+Synthetic US hospital EHR data: a catchment population of **100** over **3 months** (2026-01-01 to 2026-03-31), generated with [clinosim](https://github.com/TomoOkuyama/clinosim) at seed 42. Small enough to build in about a minute on a laptop; meant for smoke tests, integration tests, teaching and demos.
 
 Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using the data](../../docs/reference/using-the-data.md) (ground truth versus observed fields, label leakage, splits, time, identifiers, a loading recipe) and [Validation and limitations](../../docs/reference/validation-and-limitations.md).
 
@@ -38,6 +38,7 @@ us-100/
 ├── fhir_r4/                   manifest.json, _generator_metadata.json, 31 *.ndjson
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
+├── THIRD_PARTY_NOTICES.txt    attributions for the terminologies the output uses
 ├── _cache_manifest.json
 └── simulator.log
 ```
@@ -46,7 +47,7 @@ us-100/
 
 ## Composition
 
-As built by `clinosim dataset build us-100` from the development tree after release v0.7.5 (commit `4a60d6da2`); the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-100` at commit `e4815954c` (clinosim 0.7.5 in development). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -59,7 +60,7 @@ As built by `clinosim dataset build us-100` from the development tree after rele
 | FHIR `Patient` / `Encounter` / `Condition` | 58 / 121 / 191 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,946 / 323 / 234 |
 | Narrative documents | 158 |
-| Unpacked FHIR files (v0.7.5 build) | 12.6 MB |
+| Unpacked FHIR files | 12.8 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
@@ -86,7 +87,7 @@ As built by `clinosim dataset build us-100` from the development tree after rele
 
 ```bash
 pip install clinosim
-clinosim dataset build us-100 --output ./us-100      # well under a minute on a laptop; overwrites the directory if it exists
+clinosim dataset build us-100 --output ./us-100      # about a minute; overwrites the directory if it exists
 ```
 
 The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim dataset build us-100`; a US preset needs nothing downloaded first.
