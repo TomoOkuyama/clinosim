@@ -1,5 +1,3 @@
-<!-- README.md から抽出 (Issue #568 PR A2)。本ファイルの見出しが変更されたら README のポインタを更新。 -->
-
 # テスト
 
 ```bash
@@ -7,8 +5,8 @@ source .venv/bin/activate
 
 # マーカーではなくディレクトリで選ぶ: マーカーは網羅的でない
 # (`-m unit` は tests/unit の約 2 割を取りこぼす)。CI が実行するのはディレクトリ単位。
-pytest tests/unit -n 4                      # 約 17,000 テスト。直列合計で約 32 分なので xdist を使う
-pytest tests/integration -n 4               # cross-module (reproduce.sh gate 含む)。直列合計で約 2.7 時間
+pytest tests/unit -n 4                      # 約 25,000 テスト。直列合計で約 38 分なので xdist を使う
+pytest tests/integration -n 4               # cross-module (reproduce.sh gate 含む)。直列合計で約 2.8 時間
 pytest tests/e2e                            # E2E + golden テスト (CI は test_alpha_golden.py と test_identity_jp.py を実行)
 pytest tests/regression -m regression       # narrative golden (後述)
 pytest tests/invariants                     # record invariants (後述)
@@ -33,39 +31,12 @@ pytest $(python scripts/ci_split_by_file.py --splits 2 --group 1 tests/unit) -n 
 
 ### 再現性
 
-clinosim は所与の `(seed, config, country, start, end, population)`
-タプルに対して **byte-identical 出力** を MINOR release line 内で
-保証します — 壁時計 / git 依存メタデータ (`fhir_r4/manifest.json` /
-`fhir_r4/_generator_metadata.json` / `cif/metadata.json` /
-narrative-pass `manifest.json`) は差分あり想定、
-それ以外は完全一致でなければなりません。
-
-いつでも検証:
-
-```bash
-bash scripts/reproduce.sh
-```
-
-スクリプトは locale ごと (デフォルト US + JP。JP には `--allow-legacy` を渡すが、これは JP-CLINS
-パッケージが見つからない場合にだけ効く。nightly はパッケージを取得して
-`CLINOSIM_JP_CLINS_PKG_DIR` を設定するので、JP もリリースと同じコードパスで走る) に
-`clinosim simulate --format fhir` を 2 つの分離した temp ディレクト
-リへ 2 回実行、各 NDJSON + CIF JSON を sha256 化し、hash リストを
-diff します。exit 0 = byte-identical、exit 1 = 決定性回帰 (該当
-ファイル名が diff に出力)。環境変数 `CLINOSIM_REPRO_COUNTRIES` /
-`CLINOSIM_REPRO_POPULATION` / `CLINOSIM_REPRO_SEED` /
-`CLINOSIM_REPRO_START` / `CLINOSIM_REPRO_END` でデフォルトを上書き
-可能。
-
-CI は全 push + PR で `tests/integration/test_full_reproducibility.py`
-(integration ジョブ) 経由で実行し、`nightly.yml` の `reproducibility`
-job も毎日実行するので、回帰がコードのランド前に merge gate を trip
-します。
+同じオプションなら、clinosim はバイト単位で同一の出力を書きます。`bash scripts/reproduce.sh` でいつでも確認できます。US と JP のコホートを 2 回生成し、すべての NDJSON と CIF JSON のハッシュを比較します。CI は全 push と全 pull request で `tests/integration/test_full_reproducibility.py` 経由で実行し、`nightly.yml` の `reproducibility` ジョブも毎日実行します。保証の内容、スクリプトの環境変数、失敗したときの対処は [再現性](reproducibility.ja.md) にあります。
 
 ### narrative golden (`tests/regression`)
 
 `tests/fixtures/patient_profiles/` の canonical patient profile には narrative
-golden があり、CI が全 PR で比較します (AD-66、Issue #3982)。golden は 1 document
+golden があり、CI が全 PR で比較します。golden は 1 document
 1 ファイル、`<profile>/<variant>/<document_id>.json` です。`<variant>` は `template`
 または `llm-<tag>` (現状 `llm-mock`)。
 
@@ -98,7 +69,7 @@ CI は `ci.yml` の `invariants` ジョブで、全 pull request と push に対
 
 ### ルールが発火しないのはなぜか (`clinosim simulate --decision-log`)
 
-fired counter は経路が実行全体で何回動いたかを示し、構造化ログは実行が今何をしているかを示します。ある患者で 1 つのルールが働かなかった理由は、どちらにも出ません。患者単位の判断ログがそれに答えます (Issue #4594): 判断に至ったルールが、患者・受診・入院日・発火したか・その理由を記録します。既定は無効で、生成物を一切変えません。乱数を消費せず、シミュレーションのコードは読まず、ファイル名は `decisions.log` なので `run_corpus.py compare` も `scripts/reproduce.sh` のハッシュ (`*.json` と `*.ndjson` すべて) も対象にしません。
+fired counter は経路が実行全体で何回動いたかを示し、構造化ログは実行が今何をしているかを示します。ある患者で 1 つのルールが働かなかった理由は、どちらにも出ません。患者単位の判断ログがそれに答えます: 判断に至ったルールが、患者・受診・入院日・発火したか・その理由を記録します。既定は無効で、生成物を一切変えません。乱数を消費せず、シミュレーションのコードは読まず、ファイル名は `decisions.log` なので `run_corpus.py compare` も `scripts/reproduce.sh` のハッシュ (`*.json` と `*.ndjson` すべて) も対象にしません。
 
 ```bash
 clinosim simulate -p 200 -s 42 --country US -o out --decision-log                       # すべてのルール
@@ -122,7 +93,7 @@ jq -c 'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, enc
 リファクタリングは出力を一切変えてはならず、その証明は移したコードが実際に
 実行された実行結果でしか成り立ちません。数百人のコホートは、1000 入院に 1 回
 しか通らない経路に一度も到達しないまま byte-identical になり得ます。次の 3 つで
-検証します (Issue #3976)。
+検証します。
 
 - **強制シナリオのコーパス** — `tests/refactor_corpus/scenarios/`: シナリオごとに
   1 ファイル (`<NNN>_<id>.yaml`。`NNN` は出力順、全シナリオ共通のキーは
@@ -136,10 +107,10 @@ jq -c 'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, enc
   `ForcedScenario.force_complications` で指定日に発症させます (これを読むのは
   `run_forced` だけです)。テスト専用の `force_death_day` は指定した入院日に死亡で
   終わる stay にし、`force_alive_through_day` は指定日まで入院・生存させます
-  (Issue #4591。どちらも読むのは `run_forced` だけです)。
+  (どちらも読むのは `run_forced` だけです)。
   `tests/refactor_corpus/run_corpus.py` が生成します
   (CIF、テンプレート narrative、FHIR R4。シナリオごとに 1 ディレクトリ)。
-  `kind: stay_followup` のシナリオ (Issue #4351) は、強制入院を退院の後まで、
+  `kind: stay_followup` のシナリオ は、強制入院を退院の後まで、
   前進ループ自身の手順で追います。患者キャッシュからの人物のプロファイル、入院、
   人物への書き戻し (`helpers._deactivate_to_layer1`)、`post_discharge_days` 日後の
   退院後外来、その後 `until` まで `followup_every_days` 日ごとの
@@ -157,7 +128,7 @@ jq -c 'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, enc
   と表示して失敗にはせず、発火した場合は修正と一緒に印を外すよう失敗にします。
   この検査は全 pull request でも実行されます。`tests/invariants/test_cohort_invariants.py`
   が、`invariants` ジョブがすでに生成しているコーパスのカウンタを検査する
-  ため (Issue #4588)、期待経路を黙らせる挙動変更は `refactoring` ラベルの有無に
+  ため、期待経路を黙らせる挙動変更は `refactoring` ラベルの有無に
   関わらずここで失敗します。
 - **比較** — `scripts/refactor-diff.sh <base> <head>` は 2 つのコミットを
   detached worktree に展開し、それぞれでコーパスと US / JP コホート (seed 42、

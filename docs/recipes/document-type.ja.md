@@ -42,7 +42,7 @@ pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_
 
 ## 記載すべき出典
 
-LOINC コードは読んだ LOINC release (snapshot の行)、section の LOINC はレビュー表での意味、section の臨床内容は従う標準 (HL7 C-CDA の section、国の文書標準)。
+LOINC コードは読んだ LOINC release (同梱の release に載っていること)、section の LOINC はレビュー表での意味、section の臨床内容は従う標準 (HL7 C-CDA の section、国の文書標準)。
 
 ## 関連
 

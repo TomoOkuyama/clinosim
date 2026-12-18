@@ -64,7 +64,7 @@ If intentional, run `clinosim regenerate-goldens --profile us_inpatient_acute_mi
 | 全プロファイルのテンプレート記録文 | `clinosim regenerate-goldens --all` |
 | mock の言語モデルプロバイダの記録文 (`llm-mock` フォルダ) | `clinosim regenerate-goldens --profile us_inpatient_acute_mi --provider mock` |
 
-失敗したプロファイルごと、失敗した種別ごとに実行します (既定は `template`。失敗メッセージに種別が書かれています)。コマンドは書き出したファイル数を表示し、他の種別には触れません。その後 `git diff` を読みます。変わったファイル 1 つが文書 1 件で、差分には変えるつもりだった文言だけが含まれるはずです。golden は、データの編集と一緒にコミットします。プロファイル ID は `tests/fixtures/patient_profiles/` 下のフォルダ名です。日本のプロファイルの回帰テスト全体の実行には、[`tests/regression/README.md`](../../tests/regression/README.md) にある JP-CLINS パッケージが必要です。この部分はメンテナが実行できます。golden の存在理由と比較方法は [`tests/regression/README.md`](../../tests/regression/README.md) にあります。
+失敗したプロファイルごと、失敗した種別ごとに実行します (既定は `template`。失敗メッセージに種別が書かれています)。コマンドは再生成した golden の数を表示し、他の種別には触れません。その後 `git diff` を読みます。変わったファイル 1 つが文書 1 件で、差分には変えるつもりだった文言だけが含まれるはずです。golden は、データの編集と一緒にコミットします。プロファイル ID は `tests/fixtures/patient_profiles/` 下のフォルダ名です。日本のプロファイルの回帰テスト全体の実行には、[`tests/regression/README.md`](../../tests/regression/README.md) にある JP-CLINS パッケージが必要です。この部分はメンテナが実行できます。golden の存在理由と比較方法は [`tests/regression/README.md`](../../tests/regression/README.md) にあります。
 
 ## 提出前に編集の効果を見る
 

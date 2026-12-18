@@ -20,7 +20,7 @@
 | 溶血と再採血 | `clinosim/modules/observation/reference_data/hemolysis_redraw.yaml` | 分析前の再採血の挙動 |
 | 検査の表示名 | `clinosim/locale/shared/lab_display.yaml` | 英語と日本語の名称 |
 | 定性結果の文言、異常フラグ | `clinosim/locale/shared/lab_result_terms.yaml`、`narrative_lab_flags.yaml` | 記録中の陽性・陰性の表現と H/L フラグ |
-| コード | `clinosim/codes/data/loinc.yaml`、`loinc-maps.yaml`、`ucum-aliases.yaml` | LOINC (国際)、JLAC10 (日本)、単位。いずれも `clinosim/codes/authoritative/` の公式スナップショットと照合される |
+| コード | `clinosim/codes/data/loinc.yaml`、`loinc-maps.yaml`、`ucum-aliases.yaml` | LOINC (国際)、JLAC10 (日本)、単位。いずれも公式の出典と照合される: `clinosim/codes/upstream/` の無改変ファイル (LOINC)、取得した JLAC10 パッケージ、または `clinosim/codes/authoritative/` のスナップショット |
 | 国別の名称からコードへの対応 | `clinosim/locale/us/code_mapping_lab.yaml`、`clinosim/locale/jp/code_mapping_lab.yaml` | 内部の検査名から国のコードへ |
 | 慢性疾患の薬剤に対するモニタリング検査 | `clinosim/modules/monitoring/reference_data/medication_monitoring.yaml` | どの薬剤でどの検査を行うか |
 | 薬剤が検査値に与える影響 | `clinosim/modules/observation/reference_data/medication_effect_onset.yaml`、`medication_effect_washout.yaml`、`medication_effect_reversal.yaml` | 薬剤が検査値に効き始めるまでの日数、洗い出し、反転 |

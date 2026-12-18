@@ -16,7 +16,7 @@
 
 ## 最初に読む ADR(curated、全文は `docs/architecture/`)
 
-ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配下にある — 要約表は `design-principles.md` と `architecture-notes.md`、ADR ごとの本文 section は `adr-history.md` (`DESIGN.md` はそれらへの landing pointer)。新規 module 著者が最初に把握すべきは以下の 9 つ:
+ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配下にある — 要約表は `design-principles.md` と `architecture-notes.md`、ADR ごとの本文 section は `adr-history.md` (`DESIGN.md` はそれらへの landing pointer)。新規 module 著者が最初に把握すべきは以下の 8 つ:
 
 | ADR | 一言サマリ |
 | --- | --- |
@@ -26,7 +26,6 @@ ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配�
 | AD-30 | Code is the truth: CIF は code のみ保持、display text は出力時に `display()` で解決 |
 | AD-55 | データ追加の 3 分類: Base(always-on、core 型拡張)/ opt-in Module / always-on Module(near-essential clinical cascade) |
 | AD-56 | 拡張は registry 経由(`register_bundle_builder` / `register_output_adapter` / `register_enricher`)。core dispatch を編集しない |
-| AD-59 | per-order lab RNG isolation (AD-74 で置き換え: 検査結果は入院の乱数列から引く) |
 | AD-60 | `clinosim audit run` = 新機能 PR の統一 verification gate(structural / clinical / jp_language / silent_no_op の 4 軸) |
 | AD-65 | two-pass CIF: structural(Stage 1、immutable)と narrative(Stage 2、versioned)を file-level 分離。canonical spec = [`clinosim/modules/output/SPEC.md`](../clinosim/modules/output/SPEC.md) |
 
@@ -34,17 +33,17 @@ ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配�
 
 ## 判断: Base か Module か
 
-新しいデータ/機能を追加するとき、最初に **Base (always-on, core を拡張)** か **opt-in Module (`SimulatorConfig.modules` + `config.module_enabled()` でゲート)** か **always-on Module = near-essential clinical cascade**(AD-55 PR3b-1 supplement、2026-06-25 追加: 上流 `extensions[X]` の存在を前提に clinically coherent な拡張を不可避的に出すモジュール。例 `device`/`hai`/`antibiotic`/`imaging`)を決めます (AD-55)。
+新しいデータ/機能を追加するとき、最初に **Base (always-on, core を拡張)** か **opt-in Module (`SimulatorConfig.modules` + `config.module_enabled()` でゲート)** か **always-on Module = near-essential clinical cascade**(上流 `extensions[X]` の存在を前提に clinically coherent な拡張を不可避的に出すモジュール。例 `device`/`hai`/`antibiotic`/`imaging`)を決めます (AD-55)。
 
-**always-on Module 先例 (2026-07-01 時点):**(Tier 1 #3 系列の全体 roadmap = [`docs/design-notes/2026-06-30-tier1-document-and-event-density-master-plan.md`](design-notes/2026-06-30-tier1-document-and-event-density-master-plan.md))
-- `device` (PR-A): ICU デバイス配置 (POST_ENCOUNTER order=70)
-- `hai` (PR-B): CDC NHSN HAI サンプリング (POST_ENCOUNTER order=80)。`extensions["device"]` の存在を前提。
-- `antibiotic` (PR3b-1): HAI 経験的抗菌薬 (POST_ENCOUNTER order=85)。`extensions["hai"]` の存在を前提。
-- `imaging` (Tier 1 #2, AD-62): 画像診断メタデータチェーン (POST_ENCOUNTER order=90)。disease YAML の `imaging_orders` が存在する encounter でのみ `extensions["imaging"]` を生成し、ImagingStudy + Endpoint + 放射線科 DR + imaging SR を emit する。upstream extensions に依存しない (device/hai とは独立)。
-- `allergy` (Tier 1 #3, AD-63): AllergyIntolerance 8-field SNOMED-coded スキーマ upgrade (POST_POPULATION order=10)。`PersonRecord.allergies: list[Allergy] | None` に 15% prevalence で allergy サンプリングし、`fhir_r4/conditions/allergy_intolerance.py` builder が emit。activator.py inline sampling を置換。
-- `document` (Tier 1 #3, AD-63): Stage 1 テンプレート起動の臨床文書 emit (POST_ENCOUNTER order=95)。ClinicalDocument stub を `record.documents` に、ClinicalImpressionRecord を `extensions["clinical_impressions"]` に書き込み、3 FHIR builder (`fhir_r4/documents/documents.py` / `fhir_r4/documents/composition.py` / `fhir_r4/conditions/clinical_impression.py`) が emit。`enabled=lambda c: True`、upstream `extensions["allergy"]` に依存しない(患者アレルギー情報はビルダーが `patient.allergies` を直接参照)。
-- `triage` (Tier 1 #3 α-min-2, AD-64): ED encounter の triage level (JTAS/JP・ESI/US) + arrival_mode + acuity_score を sample (POST_ENCOUNTER order=93)。`EncounterRecord.triage_data` に書き込み、`document_enricher` が `ED_TRIAGE_NOTE` (LOINC 54094-8) dispatch に使用。`enabled=lambda c: True`、ED-only (非 ED encounter は no-op early return)。
-- `nursing_assignment` (Tier 1 #3 α-min-2, AD-64): 入院/ICU/rehab encounter に primary nurse を assign (POST_ENCOUNTER order=94)。`EncounterRecord.primary_nurse_id` に書き込み、`fhir_r4/encounters/care_team.py` builder が CareTeam.participant[1] に使用。`enabled=lambda c: True`。**注意**: このモジュールは `modules/nursing/` ディレクトリだが POST_ENCOUNTER 担当の nursing_enricher 関数(primary nurse 割当)。同ディレクトリには POST_RECORDS の nursing flowsheet 担当 enricher (NEWS2/GCS/Braden/Morse) も存在する。混同注意。
+**always-on Module 先例:**
+- `device`: ICU デバイス配置 (POST_ENCOUNTER order=70)
+- `hai`: CDC NHSN の医療関連感染サンプリング (order=80)。`extensions["device"]` の存在を前提。
+- `antibiotic`: HAI 経験的抗菌薬 (order=85)。`extensions["hai"]` の存在を前提。
+- `imaging` (AD-62): 画像診断メタデータチェーン (order=90)。disease YAML の `imaging_orders` が存在する encounter でのみ `extensions["imaging"]` を生成し、ImagingStudy + Endpoint + 放射線科 DiagnosticReport + imaging ServiceRequest を emit する。device/hai には依存しない。
+- `allergy` (AD-63): AllergyIntolerance の SNOMED コード付きスキーマ (POST_POPULATION order=10)。`PersonRecord.allergies` にアレルギーをサンプリングし、`fhir_r4/conditions/allergy_intolerance.py` builder が emit。
+- `document` (AD-63): Stage 1 テンプレート起動の臨床文書 emit (POST_ENCOUNTER order=95)。ClinicalDocument stub を `record.documents` に、ClinicalImpressionRecord を `extensions["clinical_impressions"]` に書き込み、3 つの FHIR builder (`fhir_r4/documents/documents.py` / `fhir_r4/documents/composition.py` / `fhir_r4/conditions/clinical_impression.py`) が emit。
+- `triage` (AD-64): ED encounter の triage level (JP は JTAS、US は ESI)・来院手段・acuity score を sample (order=93)。`EncounterRecord.triage_data` に書き込み、document enricher が ED トリアージ記録の作成に使う。ED のみ。
+- `nursing_assignment` (AD-64): 入院/ICU/rehab encounter に primary nurse を assign (order=94)。`EncounterRecord.primary_nurse_id` に書き込み、`fhir_r4/encounters/care_team.py` builder が CareTeam.participant[1] に使う。**注意**: このモジュールは `modules/nursing/` ディレクトリにあり、POST_ENCOUNTER 担当の `nursing_enricher` である。同ディレクトリには POST_RECORDS の nursing flowsheet 担当 enricher (NEWS2/GCS/Braden/Morse) もある。混同注意。
 
 ### 決定チェックリスト
 
@@ -75,7 +74,7 @@ register_enricher(Enricher(
 ))
 ```
 
-> **注意 (EXT-5):** `SimulatorConfig.modules` はプログラムからのみ設定 (CLI フラグなし) され、現在 `module_enabled()` で gate する built-in enricher は `health_checkup` (JP、既定 off) のみです。他の built-in enricher は `enabled=lambda c: True` か国判定です。新規 opt-in module は上記のように `module_enabled` 経由で gate してください。`default=True` を保てば既存 golden は不変です。
+> **注意:** `SimulatorConfig.modules` はプログラムからのみ設定 (CLI フラグなし) され、現在 `module_enabled()` で gate する built-in enricher は `health_checkup` (JP、既定 off) のみです。他の built-in enricher は `enabled=lambda c: True` か国判定です。新規 opt-in module は上記のように `module_enabled` 経由で gate してください。`default=True` を保てば既存 golden は不変です。
 
 ### locale 依存の signature 規約
 
@@ -126,7 +125,7 @@ from clinosim.modules._shared import get_attr_or_key as _get
 
 `as _get` alias で短い local 名を維持し、call site の可読性も保ちます。新しい cross-module helper を追加する場合は **2 モジュール以上で実需が生じたタイミング**で `_shared.py` に昇格させます(YAGNI — 1 モジュールしか使わないなら local 定義のまま)。
 
-現在 `_shared.py` に集約されている helper(PR-A 2026-06-26 で `normalize_probabilities` 追加、共通ロジック統一 2026-07-02 で `is_jp` / `lang_for` 追加):
+現在 `_shared.py` に集約されている helper:
 
 - `get_attr_or_key(obj, name, default)` — dict/dataclass 両対応の属性アクセス
 - `normalize_probabilities(probs, fallback="uniform") -> np.ndarray` — 確率配列を 1.0 へ正規化(下記「確率サンプリング規約」参照)
@@ -151,7 +150,7 @@ obs.update(profile_meta("Observation", ctx.country))           # JP Core プロ�
 
 > **アンチパターン:** 手書きの国判定(`country == "JP"` / `country.lower() == "jp"` / `str(country).upper() == "JP"` / `lang = "ja" if country == "JP" else "en"`)— 大文字小文字の違いで JP の判定が黙って外れたことがあり、`is_jp` / `lang_for` が唯一の正規化点です。また、分岐で値を選ぶこと(`label = "転倒リスク高" if is_jp(country) else "High fall risk"`)— 値は多言語の表に置きます。
 
-### パス定数の正規形(PR-A 2026-06-26 で確立)
+### パス定数の正規形
 
 モジュールが reference_data や locale データを読み込むときの**正規パターン**:
 
@@ -169,7 +168,7 @@ call site では `_REF_DIR / "X.yaml"` / `_LOCALE / country / "X.yaml"` で path
 - 命名統一(`_REFERENCE_DATA_DIR` / `_DATA` / `_HAI_REF_DIR` のような揺れを廃止)で grep / refactor が容易。
 - データ専用 module variant も同じ`_HERE` + `_REF_DIR` を採用。
 
-### `@lru_cache` の `maxsize` 規約(PR-A 2026-06-26 で確立)
+### `@lru_cache` の `maxsize` 規約
 
 | loader の signature | `maxsize` |
 | --- | --- |
@@ -179,20 +178,20 @@ call site では `_REF_DIR / "X.yaml"` / `_LOCALE / country / "X.yaml"` で path
 
 `maxsize` は eviction policy にしか効きませんが、**意図を読みやすくする load-bearing な signal** です。`maxsize=4` を country-only loader に付けるとレビュアーが「将来 4 国対応?」と誤解します。
 
-**PR-B1 (2026-06-27) + adversarial fix で完成**: 残存していた hand-rolled cache pattern(`global X; if X is None: ... else return X` を **6 loader**で使用)を撤廃し、全 module の loader が `@lru_cache` 標準。touch 対象は `clinosim/modules/encounter/protocol.py:load_all_encounter_conditions` / `clinosim/simulator/helpers.py:_load_all_disease_protocols` / `clinosim/modules/output/fhir_r4/labs/diagnostic_report.py:load_panel_groups` / `clinosim/modules/output/fhir_r4/lib/common.py` (localization helpers) の `_load_med_terms_ja` + `_load_narrative_display_dict` + `_load_department_display`。新規 module で global mutable `_cache` 変数を導入することは禁止(`test_*` で `load_X.cache_clear()` を使う標準テスト pattern と相反するため)。同 PR で `clinosim/simulator/helpers.py:_load_all_disease_protocols` の `try/except pass` silent skip も削除済(silent-no-op 防御強化、PR #102 silent-no-op 防御 3 層との整合)。**brainstorming Step 1 での sweep grep は `grep -i "cache\ |state\ |memo"` 等の意味フィルタを使わず、`grep -E "^_[A-Za-z_]+: *.+ *= *None"` の generic sentinel pattern を必ず使うこと**(PR-B1 adversarial review 教訓: 意味フィルタが `_drug_names_ja` 等の cache を false-negative)。
+全 loader は `@lru_cache` を使い、手作りの cache pattern (`global X; if X is None: ...`) は廃止済みです。新規 module で global mutable `_cache` 変数を導入することは禁止です (`test_*` で `load_X.cache_clear()` を使う標準テスト pattern と相反するため)。loader が `try/except pass` で読み込みエラーを握り潰すことも禁止です。手作りの cache の残りを探すときは、`cache\|state\|memo` のような意味フィルタでなく `grep -E "^_[A-Za-z_]+: *.+ *= *None"` の汎用 sentinel pattern を使ってください (意味フィルタは別名の cache を見落とします)。
 
-**共通ロジック統一 (2026-07-02) で protocol / config loader も `@lru_cache` 化済**: `load_disease_protocol(disease_id)`(maxsize=64)/ `load_encounter_condition(condition_id)`(maxsize=64)/ `load_healthcare_config(country)`(maxsize=2)/ `load_hospital_operations()`(maxsize=1)。
+protocol / config loader も `@lru_cache` 化されています: `load_disease_protocol(disease_id)`(maxsize=64)/ `load_encounter_condition(condition_id)`(maxsize=64)/ `load_healthcare_config(country)`(maxsize=2)/ `load_hospital_operations()`(maxsize=1)。
 
-> **必須ルール: cached loader の戻り値は共有 instance — 絶対に mutate しない。** `@lru_cache` 付き loader が返す dict / Pydantic model は全 caller 間で同一 object を共有する(Pydantic model は default で mutable、dict は当然 mutable)。caller が field を書き換えると同 process の他の全 caller に silent に伝播する = PR-90 class の隠れ状態バグ。read-only で扱い、変更が必要なら caller 側で `copy.deepcopy(data)` / `model.model_copy(deep=True)` してから触ること。
+> **必須ルール: cached loader の戻り値は共有 instance — 絶対に mutate しない。** `@lru_cache` 付き loader が返す dict / Pydantic model は全 caller 間で同一 object を共有する(Pydantic model は default で mutable、dict は当然 mutable)。caller が field を書き換えると同 process の他の全 caller に silent に伝播する = 隠れ状態バグ。read-only で扱い、変更が必要なら caller 側で `copy.deepcopy(data)` / `model.model_copy(deep=True)` してから触ること。
 
-### Aggregate loader は owner module に置く(2026-07-02)
+### Aggregate loader は owner module に置く
 
 他 module の `reference_data/` を glob / 走査する aggregate loader を simulator 等の外部 package に書かない。**reference_data の layout と validation は owner module の責務**(責任分解点)であり、外部 package が path 構造を知っていると layout 変更時に silent break する。
 
 - 正準例: `load_all_disease_protocols()` は `clinosim/modules/disease/protocol.py`(owner)に定義。`clinosim/simulator/helpers.py` は同 lru_cache object を同名で re-export する (旧 `_load_all_disease_protocols` alias は deprecation 期間後に削除済) ので、`.cache_clear()` テスト pattern はそのまま使える。
 - 同様に、他 module の YAML を直接 path join で読むのも禁止 — owner module の public accessor を使う(例: `modules/antibiotic` は `microbiology.yaml` を直接読まず `clinosim.modules.observation.microbiology.antibiotic_loinc_lookup()` を import する)。
 
-### 確率サンプリング規約(PR-A 2026-06-26 で確立)
+### 確率サンプリング規約
 
 `rng.choice(items, p=weights)` を呼ぶ前に **必ず `normalize_probabilities()` でラップ**します:
 
@@ -214,56 +213,26 @@ idx = int(rng.choice(len(items), p=probs))
 
 ### Import 時 cross-validation(canonical-constants gate)
 
-YAML data に外部 ID(SNOMED / LOINC / antibiotic key 等)を埋めるモジュールは、**load 時に canonical 集合へ cross-check** し、未知のキーは `ValueError` で loud-fail します(silent-no-op の構造的防御 — PR-90 教訓)。先例:
+YAML data に外部 ID(SNOMED / LOINC / antibiotic key 等)や確率重みを埋めるモジュールは、**load 時に canonical 集合へ cross-check** し、未知のキーは `ValueError` で loud-fail します(不一致が silent no-op にならないようにする)。先例:
 
-- `clinosim/modules/hai/__init__.py:load_hai_antibiogram` — `HAI_TYPES` × `hai_organisms.yaml` SNOMED × `ANTIBIOTIC_LOINC_LOOKUP` の 3-way 検証
-- `clinosim/modules/observation/microbiology.py:MicrobiologyConfig` — Pydantic model。`_references_resolve` model validator が organism antibiogram key と disease profile の参照を `antibiotics` / `organisms` / `specimens` section と照合
-- `clinosim/modules/antibiotic/audit.py:_validate_nhsn_resistance_bands` — `_NHSN_RESISTANCE_BANDS` の cohort/antibiotic を canonical に対し検証
-- `clinosim/modules/hai/engine.py:HaiOrganisms` — Pydantic model (`load_validated_yaml` 経由で load)。`hai_organisms.yaml` を `HAI_TYPES` × SNOMED non-empty × non-negative weight × non-zero-sum で検証
-- `clinosim/locale/loaders/demographics.py:_validate_demographics` / `_validate_names` / `_validate_addresses` — `demographics.yaml` の lifestyle_distribution + `names.yaml` の surnames/given_names + `addresses.yaml` の cities を、各 weight の非負 + sum > 0 で検証(本 PR 2026-06-27、4 主要 loader 完備)
-- `clinosim/modules/antibiotic/engine.py:_validate_narrow_ladder` — `narrow_ladder.yaml` を **4-way 検証**: `HAI_TYPES` × `hai_antibiogram.yaml` (forward + reverse-coverage) × `ANTIBIOTIC_DRUGS` + 空コンテナ(top-level / drug list)拒否(PR3b-3 + adversarial-2 stage-3、reverse-coverage は新組織追加時の silent-no-op 防御)
-- `clinosim/modules/antibiotic/audit.py:_validate_narrow_rate_bands` — `_NARROW_RATE_BANDS` cohort string format (per-hai_type のみ、no slash) + 必須 key + [0, 1] 範囲 + 空 list 拒否(PR3b-3 adversarial-1 / 2、cohort string typo 防御)
-- `clinosim/modules/hai/engine.py:HaiRates` — Pydantic model。`per_day_risk ∈ [0, 1]` + `source_device_type ∈ load_devices_config()["devices"]`
-- `clinosim/modules/hai/engine.py:HaiCodes` — Pydantic model。`icd10_us_billable` / `icd10_jp_who` / `snomed` を `_registered()` で権威 `codes/data/*.yaml` への exact membership 検証
-- `clinosim/modules/hai/engine.py:HaiSpecimens` — Pydantic model。`specimen_snomed` / `test_loinc` を同様に検証
-- `clinosim/modules/hai/lab_lift.py:load_hai_lab_lift_config` — 内部の validator が `ramp_peak_days > 0` + lift values ∈ [0, 1] + HAI_TYPES forward-coverage を検証
+- `clinosim/modules/hai/__init__.py:load_hai_antibiogram` — `HAI_TYPES` を `hai_organisms.yaml` と `ANTIBIOTIC_LOINC_LOOKUP` に対して検証
+- `clinosim/modules/observation/microbiology.py:MicrobiologyConfig` — Pydantic model。`_references_resolve` validator が organism antibiogram key と disease profile の参照を `antibiotics` / `organisms` / `specimens` section と照合
+- `clinosim/modules/antibiotic/engine.py:_validate_narrow_ladder` — `narrow_ladder.yaml` を `HAI_TYPES`・antibiogram・`ANTIBIOTIC_DRUGS` に対して双方向に検証し、空コンテナを拒否
+- `clinosim/locale/loaders/demographics.py:_validate_demographics` / `_validate_names` / `_validate_addresses` — weight の非負 + sum > 0 を検証
 
-新規 module で外部 ID 参照 YAML または確率重み YAML を作る場合は同パターンを必須化してください(`load_X` 内で validate — `clinosim.datafiles.load_validated_yaml` に Pydantic model を渡す形を推奨、または `_validate_X(data)` 関数、`fallback="raise"` と組み合わせて後方防御も同時に確保)。**Reverse-coverage**(canonical set ⊆ data set)も忘れずに wire — adv-1 stage-2 sibling sweep で発覚した通り、forward-only validation は新 canonical 追加時の silent-no-op を防げない。
+外部 ID 参照 YAML または重み YAML を新規に作る場合は、`load_X` 内で validate します (`clinosim.datafiles.load_validated_yaml` に Pydantic model を渡す形を推奨、または `_validate_X(data)` 関数)。検証は**双方向**で行います: data の全 key が canonical 集合に存在すること (forward)、canonical 集合の全要素が covered または明示的に exempt であること (reverse)。forward のみの検証では、新しい canonical 要素の追加時に silent no-op を防げません。exempt list を持つ場合は、その staleness (exempt の各 entry が今も data に存在するか) の検査も必要です。
 
-### Per-dimensional cohort filter(PR3b-3 D1+D2, 2026-06-29)
+module が監査仕様を登録する場合 (`audit.py` の `register_audit_module`)、全 validator を登録呼び出しの**前**に実行して、stale な仕様が registry に入らないようにします。写すべき pattern は `tests/integration/test_antibiotic_audit.py::test_validators_run_before_register_audit_module` です。cohort key (例: HAI type と organism) ごとに評価する audit gate の band は、その key の全 dimension で filter しなければなりません。さもないと threshold は想定と別の母集団を測ります。
 
-監査 clinical-axis の gate が per-(dim1, dim2, ...) cohort の threshold で calibrate されているが gate filter が dimension を捨てている場合、production scale で threshold の意味が崩壊する(現状は n<30 WARN guard でマスクされる)。例: PR3b-3 D1 は band `clabsi/3092008/cefazolin`(S.aureus only)を `hai_type` only で filter していた = S.aureus + S.epidermidis + E.coli 混在計測。D2 は empty-rate threshold(5%)が NHSN panel-eligible denominator 想定なのに全 HAI cohort denominator で計測 = E.faecalis / C.albicans no-panel が分子・分母 inflate。
+### Cross-module canonical URI constants
 
-**新ルール**: 監査 gate を実装するとき、band cohort key の各 dimension を gate filter が消費しているか確認する。消費していない dimension は cohort key から除くか、その dimension の lookup map を build して filter に組込む。**lookup map は (country, audit-run) 内で 1 回 build して複数 gate で再利用**(D1 R-rate + D2 empty-rate が `_organism_per_encounter` を共有する pattern が precedent)。
+FHIR builder と audit reader が共有する canonical URI や ID prefix を、両側で hard-coded literal として書かないこと。**writer 側 module(`clinosim/modules/output/fhir_r4/<domain>/*.py`)に module-level 定数として 1 回定義し、reader 側がそれを import** します。rename 時に reader 側で ImportError になり、silent skip を防げます(例: `MB_ORG_ID_PREFIX`, `ABX_ORDER_ID_PREFIX`, `HAI_EVENT_ID_SYSTEM`)。
 
-- 先例: `clinosim/audit/axes/clinical.py:_organism_per_encounter` — `Observation.ndjson` mb-org-* を 1 pass 走査して `{enc_id: {organism_snomed, ...}}` を build、D1 + D2 で再利用
-- 先例: `clinosim/audit/axes/clinical.py:_panel_eligible_organisms` — `load_hai_antibiogram()` keys から panel-eligible set を derive(no-panel は hard-coded list でなく antibiogram 不在で auto-exclude)
-
-### Validator ordering & reverse-staleness(PR3b-3 chain stage-2/3, 2026-06-29)
-
-監査 module の `audit.py` が canonical-constants validator + reverse-coverage validator を定義する場合、以下 3 原則を守ること:
-
-1. **All validators MUST run BEFORE `register_audit_module`**: validator が失敗したときに stale spec が registry に入らないことを保証する。先例: `clinosim/modules/antibiotic/audit.py` の module 末尾で `_validate_narrow_rate_bands` + `_validate_nhsn_resistance_bands` + `_validate_narrow_ladder_at_import` が全て `register_audit_module(...)` 呼び出しの前に invoked。
-2. **Forward-coverage + reverse-coverage の対称性**: band 集合が "every (dim1, dim2) in canonical YAML が covered or explicitly exempt" を要求する場合(reverse)、同じ集合に "every canonical HAI_TYPE has at least one band"(forward)も要求する。両方 missing → 新 dimension 追加時の silent-no-op risk。先例 `_validate_narrow_rate_bands`(forward)+ `_validate_nhsn_resistance_bands`(reverse + forward via band)。
-3. **Reverse-coverage の staleness check**: exempt list を持つ validator は「exempt 中の entry が現 YAML データに本当に存在するか」も check。dropping an organism from YAML が stale exempt を残す silent risk を防ぐ。先例 `_validate_nhsn_resistance_bands` の `_NHSN_REVERSE_COVERAGE_EXEMPT` staleness ループ。
-
-regression test pattern:`inspect.getsource()` で source 内 `_validate_*()` 呼び出し position が `register_audit_module(` よりも小さいことを assert(`tests/integration/test_antibiotic_audit.py:test_validators_run_before_register_audit_module` precedent)。
-
-### Cross-module canonical URI constants(PR3b-5, 2026-06-29)
-
-FHIR builder と audit reader が共有する canonical URI(system / identifier
-URI 等)を hard-coded literal で書かないこと。**writer 側 module(`clinosim/modules/output/fhir_r4/<domain>/*.py`)に module-level 定数として定義 + reader 側がそれを import する pattern**を踏襲。rename 時に reader 側で ImportError が triggered され、silent-no-op skip を防御する(同パターン:`MB_ORG_ID_PREFIX` PR #113 / `ABX_ORDER_ID_PREFIX` PR #114 / `HAI_EVENT_ID_SYSTEM` PR3b-5)。
-
-定数命名規約:
-- ID prefix:`<BUILDER_PREFIX>_<RESOURCE>_ID_PREFIX = "..."`(例 `MB_ORG_ID_PREFIX`)
-- system URI(canonical):`<DOMAIN>_<CONCEPT>_SYSTEM = "..."`(例 `HAI_EVENT_ID_SYSTEM`)
-- 内部 URI には **urn-form** を使用:`urn:clinosim:identifier:<purpose>`(identifier system 用、例 `HAI_EVENT_ID_SYSTEM = "urn:clinosim:identifier:hai-event-id"`)または `urn:clinosim:<resource>:<concept>`(その他 resource 用、例 `fhir_r4/demographics/practitioner.py` の `"urn:clinosim:staff"`)。pr117-adv-1 で http-form と urn-form が両方混在していた状態を urn-form に統一(JP Core / US Core / HL7 IG に登録ない内部 concept のみ urn-form を許容)
-
-contract test pattern:`assert clinical_axis.CONSTANT is mb_builder.CONSTANT`(同一 object identity 確認、import path 一致を pin)。先例 `tests/unit/audit/test_clinical_axis_per_organism.py:test_hai_event_id_system_canonical_constant_shared`。
+命名規約: ID prefix は `<BUILDER_PREFIX>_<RESOURCE>_ID_PREFIX`、system URI は `<DOMAIN>_<CONCEPT>_SYSTEM`。内部 URI には urn-form を使います: identifier system 用は `urn:clinosim:identifier:<purpose>`(例 `HAI_EVENT_ID_SYSTEM = "urn:clinosim:identifier:hai-event-id"`)、その他 resource 用は `urn:clinosim:<resource>:<concept>`(例 `fhir_r4/demographics/practitioner.py` の `"urn:clinosim:staff"`)。JP Core / US Core / HL7 IG に登録のない内部 concept にのみ使います。contract test で同一 object を pin します (`assert clinical_axis.CONSTANT is mb_builder.CONSTANT`。例 `tests/unit/audit/test_clinical_axis_per_organism.py::test_hai_event_id_system_canonical_constant_shared`)。
 
 ### データ専用モジュール (variant)
 
-`modules/sdoh/` のように、**reference データ + loader のみ** を持ち、generation / assignment logic を持たないモジュール variant も認められます (PR2 2026-06-24 で確立)。`clinosim/codes/` が同パターンの先例です。
+`modules/sdoh/` のように、**reference データ + loader のみ** を持ち、generation / assignment logic を持たないモジュール variant も認められます。`clinosim/codes/` が同パターンの先例です。
 
 判定基準:
 - データは存在するが、generation / assignment は別の場所 (patient activator / FHIR output builder / 他モジュール enricher) で行われる
@@ -282,7 +251,7 @@ clinosim/modules/<name>/
 
 enricher.py は **不要** (post_records enricher の登録なし)。`ENRICHER_SEED_OFFSETS` への登録も **不要** (RNG draw なし)。
 
-### canonical な「pure-function engine」(MOD-13 が手本)
+### canonical な「pure-function engine」
 
 `observation/engine.py` の cross-module import は **1 つだけ** (`order.stop_marker.is_stop_marker`、README に宣言済み) で、physiology 値・RNG・sex / country など呼び出しごとの文脈をすべて関数引数で受け取ります。新規 engine はこれを手本にしてください。
 
@@ -324,9 +293,9 @@ module の public API は、その module の先頭 `_` を持たない submodul
 
 ### 決定論コントラクト (AD-16 / AD-17)
 
-- **CIF が唯一の simulation 出力** (AD-17)。venue simulator は `return CIFPatientRecord(...)` で record を **返す** だけ。共有コレクションへ直接書いたり output adapter を呼んだりしない (DET-7 が手本: `inpatient.py::_simulate_patient` と ED / 外来の同等関数が return-based)。
-- **`random.random()` / stdlib `random` 禁止** (AD-16, DET-8)。必ず引数で渡された `np.random.Generator` を使う。module-level の可変 global state も禁止。
-  - **違反例 (DET-4):** `_generate_vitals._prev_diet` のように関数オブジェクト属性へ状態を溜めると、`FORCED-0001` 等の決定論 ID を共有する複数テスト呼び出しで stale 状態を読みます。状態は呼び出しスコープの local 変数に閉じること。
+- **CIF が唯一の simulation 出力** (AD-17)。venue simulator は `return CIFPatientRecord(...)` で record を **返す** だけ。共有コレクションへ直接書いたり output adapter を呼んだりしない (`inpatient.py::_simulate_patient` と ED / 外来の同等関数が return-based)。
+- **`random.random()` / stdlib `random` 禁止** (AD-16)。必ず引数で渡された `np.random.Generator` を使う。module-level の可変 global state も禁止。
+  - **違反例:** 関数オブジェクト属性へ状態を溜めると、`FORCED-0001` 等の決定論 ID を共有する複数テスト呼び出しで stale 状態を読みます。状態は呼び出しスコープの local 変数に閉じること。
 
 ### PR 検証ガイド: byte-diff vs 3-axis DQR
 
@@ -337,7 +306,7 @@ PR の性質によって適切な検証手段が異なります:
 | PR の性質 | 検証手段 | 何を保証するか |
 | --- | --- | --- |
 | **Pure mechanical refactor** (例: 内部構造整理、helper 共通化、registry 中央化、ファイル分割) | **byte-diff** — master と branch で同 seed/設定で生成した全 NDJSON が sha256 IDENTICAL | refactor 前後で **出力が一切変わっていない** = no-regression gate |
-| **新機能 / リアリティ改善** (例: 新 analyte 追加、scenario flag 追加、medication coupling 追加、新疾患追加) | **`clinosim audit run`** — 4 軸 (structural / clinical / jp_language / silent_no_op) を一括検証。Module 著者は `clinosim/modules/<name>/audit.py` に `ModuleAuditSpec` を register する。レポートは `docs/reviews/<date>-<topic>-audit.md` に保存 | **FHIR R4 / JP Core 適合性 + 臨床整合性 + JP language 品質 + silent-no-op gate** (PR-90 class of bug 再発防止) = goal achievement gate |
+| **新機能 / リアリティ改善** (例: 新 analyte 追加、scenario flag 追加、medication coupling 追加、新疾患追加) | **`clinosim audit run`** — 4 軸 (structural / clinical / jp_language / silent_no_op) を一括検証。Module 著者は `clinosim/modules/<name>/audit.py` に `ModuleAuditSpec` を register する。レポートを残すには `--report <path>` を指定する | **FHIR R4 / JP Core 適合性 + 臨床整合性 + JP language 品質 + silent-no-op gate** (何もしない機能の再発防止) = goal achievement gate |
 | **Pure docs update** (例: README 更新、新 doc 作成) | regression check (テスト緑) + manual link review | code 変更がないこと |
 | **混合** (refactor + 小さな behavior change) | byte-diff で意図的変化のみあることを確認 + DQR で goal 維持を確認 | 両方 |
 
@@ -345,7 +314,7 @@ PR の性質によって適切な検証手段が異なります:
 
 - refactor PR で byte-diff を使うのは「behavior 変えていない」を mechanical に確認する shortcut。output が変わると refactor の主張が嘘になるため。
 - 新機能 PR では byte-diff は **完全一致でなくて OK** (意図的に変わる)。3-axis DQR が真のゴール — FHIR/JP Core 規格適合性、臨床的妥当性 (warfarin patient の INR 2-3 等)、JP localization 品質 (display 文字列、JLAC10 ja の権威出典準拠) — を verify する。
-- 例: Phase 2a (D-dimer / causes_vte) は新機能なので、9 NDJSON は byte-identical で残り 2 つ (Observation / DR) が意図的に変化。3-axis DQR で PE/DVT/CI 患者の D-dimer が VTE-positive 帯にあるか + JLAC10 2B140 ja JCCLS 公式日本語名であるか等を verify。
+- 例: D-dimer / `causes_vte` coupling の追加は新機能なので、ほとんどの NDJSON は byte-identical のまま、Observation と DiagnosticReport だけが意図的に変化します。3-axis DQR で PE/DVT 患者の D-dimer が VTE-positive 帯にあるか、JLAC10 の `ja` 名が公式日本語名と一致するかを検証します。
 
 #### byte-diff の実施手順
 
@@ -376,12 +345,12 @@ diff /tmp/<topic>-master.sha256 /tmp/<topic>-branch.sha256   # 空 = byte-identi
 元の 3-axis DQR は `clinosim audit run` (AD-60) に組み込まれ、silent_no_op 軸が追加されている:
 
 1. 大規模 cohort で生成して cohort-emergent 現象を捕捉 (US p≥10000 + JP p≥5000)。例: `clinosim simulate -p 10000 -s 42 --country US --format cif fhir-r4 -o /tmp/<topic>-us`
-2. `clinosim audit run -d /tmp/<topic>-us --report docs/reviews/<date>-<topic>-audit.md` を実行 (JP も同様)。各軸の内容:
+2. `clinosim audit run -d /tmp/<topic>-us --report /tmp/<topic>-audit.md` を実行 (JP も同様)。各軸の内容:
    - **構造**: module の `structural_obs_codes` について `referenceRange` + `interpretation` 100% coverage、display≠code、id 重複 0
    - **臨床**: module の `clinical_acceptance` 帯 (例: DKA HCO3 / ACS Troponin / VTE D-dimer / AF chronic INR therapeutic)
    - **JP language**: US 出力への日本語混入 0、JP 出力に英語のみの text なし
    - **silent_no_op**: canonical-constants cross-check + lift-firing proof
-3. 全 axes PASS を確認し、レポートを PR と一緒に commit。JP display 文字列の権威出典 (JCCLS-JSLM / MHLW 等) 準拠は引き続き手動で確認する。
+3. 全 axes PASS を確認し、結果を PR に記載する。JP display 文字列の権威出典 (JCCLS-JSLM / MHLW 等) 準拠は引き続き手動で確認する。
 
 ### physiology state から導出する
 
@@ -391,7 +360,7 @@ diff /tmp/<topic>-master.sha256 /tmp/<topic>-branch.sha256   # 空 = byte-identi
 order → canonical_lab_name → generate_lab_result(canon, true_value, rng) → determine_flag(canon, observed, sex=, country=)
 ```
 
-疾患・薬剤が特定 lab を lift する場合は `derive_lab_values` の scenario flag(`causes_X`)/ medication flag(`on_warfarin` 等)を使います — flag の一覧・追加手順・J5-pattern 防止の設計は [`SCENARIO_FLAGS.md`](../SCENARIO_FLAGS.ja.md) を参照。
+疾患・薬剤が特定 lab を lift する場合は `derive_lab_values` の scenario flag(`causes_X`)/ medication flag(`on_warfarin` 等)を使います — flag の一覧・追加手順・設計ルールは [`SCENARIO_FLAGS.md`](../SCENARIO_FLAGS.ja.md) を参照。
 
 > **注意:** `determine_flag()` には必ず `country=` を渡すこと — locale の reference range (`locale/<country>/reference_range_lab.yaml`) は関数内で読み込まれ、FHIR `Observation.interpretation` と同じ出典になる。fallback baseline lab 値は `observation/engine.py` の単一定数 `BASELINE_LAB_NORMALS` から取り、venue ごとに別定義しない。
 
@@ -411,7 +380,7 @@ rng = determinism.default_rng(
 )
 ```
 
-`key` には patient_id / household_id / encounter_id など **per-entity な一意キー** を必ず混ぜます (DET-3: identity module は integer-only の sub-seed で per-patient keying を欠く既知の不整合)。
+`key` には patient_id / household_id / encounter_id など **per-entity な一意キー** を必ず混ぜます。
 
 **新モジュールのオフセット登録**: モジュール作成時、sub-seed の数値オフセットを **`clinosim/seeding.py:ENRICHER_SEED_OFFSETS`** に登録します。convention は **16-bit hex ASCII (2 文字)** — モジュール名から覚えやすい 2 文字を選ぶ:
 
@@ -457,15 +426,15 @@ ENRICHER_SEED_OFFSETS = {
 | 例 | `immunizations` / `family_history` / `code_status` / `care_level` | `nursing` extensions (always-on だが specialized) |
 | Persistence | `asdict` で完全シリアライズ | dict、explicit シリアライズ |
 
-**例外明文化 (TYP-4)**: always-on の Base enricher で typed field を使ってよい (例 `nursing_risk_assessments`)。**新規 opt-in module は必ず `extensions[<module>]` を使う**。
+**例外**: always-on の Base enricher で typed field を使ってよい (例 `nursing_risk_assessments`)。**新規 opt-in module は必ず `extensions[<module>]` を使う**。
 
-> **PR2 教訓 (data-only variant)**: `modules/sdoh/` のような data-only module variant は **データを CIF に書かない** — patient activator が `PatientProfile.smoking_status` 等の既存 field を更新するため、本質的に Base data。新モジュールで CIF 書き込みが不要なら、この判定フローはスキップ。
+> **data-only variant**: `modules/sdoh/` のような data-only module variant は **データを CIF に書かない** — patient activator が `PatientProfile.smoking_status` 等の既存 field を更新するため、本質的に Base data。新モジュールで CIF 書き込みが不要なら、この判定フローはスキップ。
 
 ```python
 # opt-in module enricher 内
 rec.extensions["my_module"] = [asdict(r) for r in my_records]
 
-# always-on Base enricher 内 (例外: TYP-4)
+# always-on Base enricher 内 (上記の例外)
 rec.my_typed_field = [asdict(r) for r in my_records]
 ```
 
@@ -494,11 +463,11 @@ register_bundle_builder(_bb_my_resource)
 ```
 
 - リポジトリ外の plug-in は `BundleContext` と `register_bundle_builder` を `clinosim.api` から import し、clinosim の他のものは import しない。以下の built-in builder は in-tree のパスを使う。
-- 命名は `_bb_*` prefix で統一 (EXT-6)。`_BUNDLE_BUILDERS` は import 時に assert、`register_bundle_builder()` も prefix を検査する。
-- `Resource.id` は型内で globally unique に。encounter-scoped id (`lab-{encounter_id}-...`) を使う (FA-7)。
-- **double-wrap 注意 (FA-3):** builder は raw resource dict を返す。builder 内で Bundle `entry` ラッパを作らない。
+- builder は `_bb_*` prefix を持つ。`_BUNDLE_BUILDERS` は import 時に assert、`register_bundle_builder()` も prefix を検査する。
+- `Resource.id` は型内で globally unique に。encounter-scoped id (`lab-{encounter_id}-...`) を使う。
+- **double-wrap 注意:** builder は raw resource dict を返す。builder 内で Bundle `entry` ラッパを作らない。
 
-**Canonical example — `_bb_service_requests` (PR1, 2026-06-29, `fhir_r4/labs/service_request.py`):**
+**Canonical example — `_bb_service_requests` (`fhir_r4/labs/service_request.py`):**
 
 ```python
 # clinosim/modules/output/fhir_r4/labs/service_request.py (簡略化)
@@ -606,7 +575,7 @@ enricher が従う契約:
 ### codes と locale の分離
 
 - **`clinosim/codes/`** = 国際標準コードシステム (locale 非依存, EN-first)。`icd-10-cm.yaml`, `icd-10.yaml`, `loinc.yaml`, `rxnorm.yaml`, `yj.yaml`, `cpt.yaml`, `k-codes.yaml`, `cvx.yaml` 等。
-- **`clinosim/locale/`** = 国/文化依存データのみ (氏名, 住所, reference range, `code_mapping_*`)。terminology は codes/ へ移行済み (CODES-2)。**locale に display text を置かない。**
+- **`clinosim/locale/`** = 国/文化依存データのみ (氏名, 住所, reference range, `code_mapping_*`)。terminology は codes/ にある。**locale に display text を置かない。**
 
 ### display は `display()` で解決する (AD-30)
 
@@ -628,9 +597,9 @@ from clinosim.codes import get_system_uri
 uri = get_system_uri("snomed-ct")  # FHIR system URI を文字列リテラルで書かない
 ```
 
-> **アンチパターン (URI-1, CODES-4, FA-2):** SNOMED/LOINC/UCUM/HL7 URI を生文字列で埋め込まない。新規キーは `codes/loader.py` の `_BUILTIN_URIS` に正準 HL7 URI を登録してから `get_system_uri()` を使う。
+> **アンチパターン:** SNOMED/LOINC/UCUM/HL7 URI を生文字列で埋め込まない。新規キーは `codes/loader.py` の `_BUILTIN_URIS` に正準 HL7 URI を登録してから `get_system_uri()` を使う。
 
-### 国→コード体系の選択は `system_key_for()`(2026-07-02)
+### 国→コード体系の選択は `system_key_for()`
 
 「JP は JLAC10 / ICD-10 (WHO) / YJ / K-codes、それ以外は LOINC / ICD-10-CM / RxNorm / CPT」という国→code system 選択は、必ず `clinosim.codes.system_key_for(kind, country)` を使います(single source of truth):
 
@@ -646,15 +615,15 @@ system = system_key_for("procedure", country)  # JP → "k-codes", 他 → "cpt"
 - `kind` は `"lab"` / `"diagnosis"` / `"drug"` / `"procedure"` の 4 種。未知の kind は `KeyError` で fail-loud(silent fallback しない)。
 - `country` は case-insensitive(内部で JP 判定を正規化)。
 
-> **アンチパターン:** `"jlac10" if country == "JP" else "loinc"` のような inline 分岐を builder / simulator の call site に書かない。共通ロジック統一前は同じ選択が複数箇所に inline され、新 code system 追加時に一部 call site だけ更新漏れする J5-pattern risk があった。
+> **アンチパターン:** `"jlac10" if country == "JP" else "loinc"` のような inline 分岐を builder / simulator の call site に書かない。同じ選択を複数箇所に inline すると、新 code system 追加時に一部 call site だけ更新漏れする。
 
 ### internal-name → 標準コードは `code_mapping`
 
-内部テスト名 (`"WBC"`) → 標準コードは `locale/<country>/code_mapping_*.yaml` で解決します (`load_code_mapping()`)。YAML を直 `yaml.safe_load` せず canonical loader を通すこと (LOC-1)。
+内部テスト名 (`"WBC"`) → 標準コードは `locale/<country>/code_mapping_*.yaml` で解決します (`load_code_mapping()`)。YAML を直 `yaml.safe_load` せず canonical loader を通すこと。
 
-### locale の shared データも canonical loader を通す(2026-07-02 拡充)
+### locale の shared データも canonical loader を通す
 
-`clinosim/locale/loader.py` には shared locale データの cached loader が揃っています。**canonical loader が存在する YAML を module 内 / FHIR builder 内で raw `yaml.safe_load` するのは禁止**(共通ロジック統一 2026-07-02 で `fhir_r4/lib/common.py` (localization helpers) と `patient/activator.py` の inline 読み込みを全て loader 経由に移行済):
+`clinosim/locale/loader.py` には shared locale データの cached loader が揃っています。**canonical loader が存在する YAML を module 内 / FHIR builder 内で raw `yaml.safe_load` するのは禁止**(例: `fhir_r4/lib/common.py` の localization helpers と `patient/activator.py` は loader 経由で読む):
 
 - `load_med_terms_ja()` — JP 薬剤用語テーブル(categories + terms、YAML 順序保持 = 置換 order-sensitive)
 - `load_narrative_display_dict()` — 英→日 薬剤名 mapping(key は lowercase 正規化済)
@@ -665,8 +634,8 @@ system = system_key_for("procedure", country)  # JP → "k-codes", 他 → "cpt"
 
 ### 権威出典 / English-first / コード coverage
 
-- **権威出典のみ:** CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA (CPT), JCCLS/JSLM (JLAC10), MHLW (YJ, K codes)。**コードを fabricate しない** (CODES-7: RxNorm CUI 18631 を 2 薬で共有した fabricated display が実例)。
-- **English-first:** `codes/data/*.yaml` の全エントリに `en` 必須、他言語 (`ja` 等) は任意 (CODES-1)。
+- **権威出典のみ:** CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA (CPT), JCCLS/JSLM (JLAC10), MHLW (YJ, K codes)。**コードを fabricate しない** (fabricated した display を 2 薬で共有した実例がある)。
+- **English-first:** `codes/data/*.yaml` の全エントリに `en` 必須、他言語 (`ja` 等) は任意。
 - **emittable な診断コードは全て登録:** disease の `icd_codes` (primary + variants)、encounter の `icd10_code`、`builtin_differentials.yaml` の `differentials[*].icd` + `diagnosis_progression`、および慢性疾患コード全般 (locale の `chronic_prevalence` / `comorbidity_correlations`、longitudinal onset event の `emits_icd`、disease の `sequela_code` / `implied_chronic_codes`、unknown condition / HAI のルール表)。US billable は `icd-10-cm.yaml`、非 billable は `locale/us/code_mapping_diagnosis.yaml` で billable leaf へ。JP は WHO 3-4 桁を `icd-10.yaml` に (CM 粒度は `locale/jp/code_mapping_diagnosis.yaml` で WHO 親へ畳む)。追加後は必ず:
 
 ```bash
@@ -695,7 +664,7 @@ pytest tests/unit/codes/test_diagnosis_code_coverage.py
 
 ---
 
-## Regen scope matrix: ローカル反復サイクル (AD-65, 2026-07-02)
+## Regen scope matrix: ローカル反復サイクル (AD-65)
 
 two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structural + 自動 Stage 2 template narrative)と dev 用機能(`test-disease --format`、`narrate` verb)により、変更の種類ごとに高速な反復ができます。この matrix で変更に応じた最速の workflow を選んでください。structural / narrative CIF の two-pass 分離の canonical spec は [`clinosim/modules/output/SPEC.md`](../clinosim/modules/output/SPEC.md) § "Stage 2: Narrative Generation" です。
 
@@ -704,115 +673,13 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 | 変更対象 | 最速の regen コマンド | 目安時間 | 備考 |
 | --- | --- | --- | --- |
 | **Simulator engine / enricher** (population, disease, encounter logic) | `clinosim simulate -p N -o /tmp/cX` | 5-50 分 | 全 cohort → CIF 出力。N に比例。 |
-| **Template narrative generator** (TemplateNarrativeGenerator, bug A パターン) | `clinosim narrate --cif-dir /tmp/cX/cif --version-id template` → `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~30 秒 + 5 分 | 既存の structural CIF を再利用。Stage 2 のみ。 |
-| **FHIR builder** (bug C パターン) | `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~5 分 | 既存 CIF を再利用。Stage 3 のみ。 |
+| **Template narrative generator** (TemplateNarrativeGenerator) | `clinosim narrate --cif-dir /tmp/cX/cif --version-id template` → `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~30 秒 + 5 分 | 既存の structural CIF を再利用。Stage 2 のみ。 |
+| **FHIR builder** | `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~5 分 | 既存 CIF を再利用。Stage 3 のみ。 |
 | **Locale display / code 解決** | `clinosim export-fhir --cif-dir /tmp/cX/cif` | ~5 分 | CIF 変更なし、Stage 3 のみ。 |
-| **1 疾患シナリオ** (bug B パターン: 1 疾患内の structural CIF バグ) | `clinosim test-disease <disease_id> -n 5 --format all -o /tmp/verify` | ~10 秒 | structural CIF + Stage 2 narrative + Stage 3 FHIR、5 患者。 |
-| **1 encounter condition** (bug B パターン: 1 つの ED/外来 condition 内の structural CIF バグ) | `clinosim test-encounter <condition_id> --format all -o /tmp/verify` | ~5 秒 | 同じ 3 stage、~3 患者。 |
+| **1 疾患シナリオ** (1 疾患内の structural CIF の問題) | `clinosim test-disease <disease_id> -n 5 --format all -o /tmp/verify` | ~10 秒 | structural CIF + Stage 2 narrative + Stage 3 FHIR、5 患者。 |
+| **1 encounter condition** (1 つの ED/外来 condition 内の structural CIF の問題) | `clinosim test-encounter <condition_id> --format all -o /tmp/verify` | ~5 秒 | 同じ 3 stage、~3 患者。 |
 
-### Case 1: Template narrative generator のバグ (AD-65 Tier 1 #3)
-
-**症状:** US cohort の H&P Progress Note の HPI section に日本語文字が含まれる (bug A パターン)。
-
-**Workflow:**
-
-1. `test-disease` で **診断** (structural CIF のみ):
-   ```bash
-   clinosim test-disease acute_mi -n 1 --format cif -o /tmp/test
-   # Verify structural CIF has correct encounter/patient data
-   ```
-
-2. コードを **修正**: `clinosim/modules/document/narrative/renderers/section_builders/` 配下から、その section の builder (`@section("<name>")` で登録された free function) を探す (例: `hpi.py::build_hpi`、`chief_complaint.py`、`assessment_and_plan.py`)。`template_generator.py` は thin façade で section ごとの delegator は持たず、本体は per-section builder ファイルにある ([`post-c-refactor-split.md`](architecture/post-c-refactor-split.ja.md) §2)。
-   - 該当 `renderers/section_builders/<section>.py` 内の `build_<section>(generator, ctx)` 自由関数を特定
-   - `_pick_localized(tmpl, key, lang)` 呼び出しが US 言語で `en` field に振り分けているか確認
-   - Disease YAML の `narrative.physical_exam_findings` ブロックが埋まっているか確認
-
-3. 高速な Stage 2 regen で **修正を検証** (高コストな全 cohort 生成は省く):
-   ```bash
-   # Reuse structural CIF from step 1
-   clinosim narrate --cif-dir /tmp/test/cif --version-id template
-   clinosim export-fhir --cif-dir /tmp/test/cif
-   # Check output Composition resource's text field has zero Japanese
-   ```
-
-4. **完全な検証** (確信が持てたら):
-   ```bash
-   clinosim simulate -p 500 --country US --format cif fhir-r4 -o /tmp/us500
-   clinosim audit run -d /tmp/us500
-   # Gate: "us_admission_hp_zero_ja_chars" = 0
-   ```
-
-**合計反復時間:** 修正 1 回あたり ~35 秒 (`test-disease` 10 秒 + `narrate`+`export-fhir` 25 秒)。
-
----
-
-### Case 2: Structural/author のバグ (encounter/order/enricher logic)
-
-**症状:** 看護記録の author が primary nurse ではなく医師になっている (bug B パターン)。
-
-**Workflow:**
-
-1. unit test で **診断**:
-   ```bash
-   pytest tests/unit/modules/document/test_document_author_selection.py -xvs
-   # Verify _pick_document_author(spec, encounter) returns correct id
-   ```
-
-2. コードを **修正**: `clinosim/modules/document/engine.py`
-   - `document_enricher()` 内の文書ごとの stub 構築箇所を特定
-   - ハードコードされた `attending_id = encounter.attending_physician_id` を置き換え
-   - 代わりに helper `_pick_document_author(spec, encounter)` を呼ぶ
-
-3. `test-disease --format all` で **修正を検証** (structural + narrative + FHIR を含む):
-   ```bash
-   clinosim test-disease acute_mi -n 3 --format all -o /tmp/verify
-   # Check FHIR Composition.author field
-   # Check CIF Composition.subject.type has nursing LOINC + author is nurse_id
-   ```
-
-4. production cohort で **統合テスト**:
-   ```bash
-   clinosim simulate -p 500 --country US --format cif fhir-r4 -o /tmp/us500
-   clinosim audit run -d /tmp/us500
-   # Gate: "nursing_doc_author_is_nurse_ratio" = 1.0
-   ```
-
-**合計反復時間:** 修正 1 回あたり ~8 秒 (`test-disease` 3 秒、統合 5 秒)。
-
----
-
-### Case 3: FHIR builder のバグ
-
-**症状:** Composition resource に必須 section が欠けている、または reference 整合性が壊れている。
-
-**Workflow:**
-
-1. builder の unit test で **診断**:
-   ```bash
-   pytest tests/unit/output/test_fhir_composition.py -xvs -k "section"
-   # Unit test on builder logic
-   ```
-
-2. コードを **修正**: `clinosim/modules/output/fhir_r4/documents/composition.py`
-   - `_bb_compositions()` が `doc.narrative.sections` (AD-65 以降の構造) を読んでいるか確認
-   - reference 整合性を検証: すべての `reference` URI が manifest 内の resource に解決されること
-
-3. **簡易 structural チェック** (FHIR builder は structural CIF を変更しない):
-   ```bash
-   # Reuse existing /tmp/us500 CIF from case 2
-   clinosim export-fhir --cif-dir /tmp/us500/cif
-   # Inspect Composition.ndjson for correct section[] content
-   ```
-
-4. **検証**:
-   ```bash
-   pytest tests/unit/output/test_fhir_composition.py -xvs
-   clinosim eval -d /tmp/us500 --only-axes structural   # includes the reference-integrity check
-   ```
-
-**合計反復時間:** 修正 1 回あたり ~5 分 (すべて Stage 3 のみ、CIF の再生成なし)。
-
----
+template narrative の修正の典型的な反復: structural CIF を 1 回生成し (`clinosim test-disease acute_mi -n 1 --format cif -o /tmp/test`)、section builder (`clinosim/modules/document/narrative/renderers/section_builders/` 配下の `@section("<name>")` 登録の free function。例 `hpi.py::build_hpi`) を直し、Stage 2 と Stage 3 だけを再生成して (`clinosim narrate --cif-dir /tmp/test/cif --version-id template`、続けて `clinosim export-fhir --cif-dir /tmp/test/cif`) Composition の text を確認します。PR の前に cohort (`clinosim simulate -p 500 --country US --format cif fhir-r4 -o /tmp/us500`) と `clinosim audit run -d /tmp/us500` を実行します。FHIR builder の修正は Stage 3 だけで足ります: builder を直し、既存 CIF に `export-fhir` を実行し、`clinosim eval -d /tmp/us500 --only-axes structural` (reference 整合性チェックを含む) で cohort を確認します。
 
 ### 決定論と再現性
 
@@ -835,14 +702,14 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 
 **Don't**
 - ❌ CIF に display text を保存しない (codes のみ。AD-30)。
-- ❌ FHIR system URI / 診断 display を生文字列でハードコードしない (URI-1, MOD-11, DUP-1/2/3, FA-2/4/8)。
-- ❌ `random.random()` / stdlib `random` / module-level 可変 global を使わない (AD-16; DET-4 の `_prev_diet` が反面教師)。
+- ❌ FHIR system URI / 診断 display を生文字列でハードコードしない。
+- ❌ `random.random()` / stdlib `random` / module-level 可変 global を使わない (AD-16)。
 - ❌ core dispatch (`_build_bundle`, `run_beta`, CLI `--format`) を編集しない — registry で拡張する。
 - ❌ 共有型を engine 内に定義しない。public な名前を README の `## Public API` から漏らさない。
-- ❌ private 関数 (`_sample_occupation` 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
-- ❌ コードを fabricate しない / `except Exception: pass` で YAML エラーを握り潰さない (CODES-7)。
+- ❌ private 関数 (`_sample_occupation` 等) を他モジュールから import しない — locale の public utility に昇格させる。
+- ❌ コードを fabricate しない / `except Exception: pass` で YAML エラーを握り潰さない。
 - ❌ output adapter で `ctx.country` を捨てない。`determine_flag()` 呼び出しで `country=` を渡し忘れない。
-- ❌ venue ごとに baseline 値や lookup table を別定義して乖離させない (DUP-1)。
+- ❌ venue ごとに baseline 値や lookup table を別定義して乖離させない。
 
 ## 新しい patient profile fixture の追加 (AD-66)
 
