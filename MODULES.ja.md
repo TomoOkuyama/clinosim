@@ -75,7 +75,7 @@ framework (現在 registry 登録済み 6 per-module plug-in: `antibiotic`,
 │  population   demographics + life event + 死亡           │
 │  patient      Layer 1 → Layer 2 activation               │
 │  identity     保険 + national ID (既定 on)               │
-│  pediatric    小児 encounter 発生 (Issue #760)           │
+│  pediatric    小児 encounter 発生                        │
 │  staff        roster + practitioner assignment           │
 │  facility     病院運用 state + queueing                  │
 │  healthcare_system  国 config loader                     │
@@ -86,13 +86,13 @@ framework (現在 registry 登録済み 6 per-module plug-in: `antibiotic`,
 ┌─ Enrichment ─────────────────────────────────────────────┐
 │  POST_POPULATION stage (患者単位、demographics 後):      │
 │  allergy(10)      15% 全体 gate + category-weighted allergen│
-│  identity(10)     JP 保険 + national ID (JP gate)        │
+│  identity(10)     保険 + national ID (JP は opt-out 可)  │
 │  metabolic(15-18) BMI 由来 E66 / E88.81 / K76.0 / G47.30 │
 │                                                          │
 │  POST_ENCOUNTER stage (encounter 単位、loop 後):         │
 │  device(70)       CVC / catheter / ventilator 配置       │
 │  prophylaxis(75)  DVT/VTE 化学的予防 (48h 以上の入院)    │
-│  hai(80)          CLABSI / CAUTI / VAP + Phase 3a WBC/CRP│
+│  hai(80)          CLABSI / CAUTI / VAP + WBC/CRP lift    │
 │  antibiotic(85)   HAI empirical + narrow de-escalation   │
 │  imaging(90)      ImagingStudy metadata chain (AD-62)    │
 │  discontinue_flip(91)  DISCONTINUE marker → STOPPED      │
@@ -112,7 +112,7 @@ framework (現在 registry 登録済み 6 per-module plug-in: `antibiotic`,
 │  code_status(50)  DNR / Full Code 蘇生方針               │
 │  resuscitation(55) 蘇生処置を行う院内死亡の CPR・投与    │
 │  care_level(60)   JP 要介護度 (JP 限定)                  │
-│  medication_monitoring(65) 慢性薬 → labs (Issue #757)    │
+│  medication_monitoring(65) 慢性薬 → labs                 │
 │  health_checkup(70) JP 事業者健診 (JP 限定、opt-in)      │
 │  stage_refresh(900) 慢性疾患 stage を最新検査値で再記述  │
 └──────────────────────────────────────────────────────────┘
@@ -137,41 +137,41 @@ canonical 11-section 構造に従う per-module README にリンクする。
 | [physiology](clinosim/modules/physiology/README.ja.md) | 多変数の physiology state + lab/vital 導出 | simulation | — (caller RNG) | — |
 | [observation](clinosim/modules/observation/README.ja.md) | lab / vital / microbiology + nursing flowsheet | simulation | nursing `0x4E55` (共有) | POST_RECORDS 20 (`nursing`) |
 | [order](clinosim/modules/order/README.ja.md) | lab / medication / imaging 発注 + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit 登録 |
-| [renal](clinosim/modules/renal/README.ja.md) | 抗菌薬の腎機能別用量区分 + AKI 対応 + 腎代替療法 (Issue #3994) | simulation | — (RNG 不使用) | — |
-| [critical_care](clinosim/modules/critical_care/README.ja.md) | 酸素経過 + ICU 退室 + 気道・ショック・ICU 判定の述語 (Issue #3995) | simulation | — (RNG 不使用) | — |
+| [renal](clinosim/modules/renal/README.ja.md) | 抗菌薬の腎機能別用量区分 + AKI 対応 + 腎代替療法 | simulation | — (RNG 不使用) | — |
+| [critical_care](clinosim/modules/critical_care/README.ja.md) | 酸素経過 + ICU 退室 + 気道・ショック・ICU 判定の述語 | simulation | — (RNG 不使用) | — |
 | [clinical_course](clinosim/modules/clinical_course/README.ja.md) | trajectory archetype + 日次 `StateChangeDirective` | simulation | — (caller RNG) | — |
-| [diagnosis](clinosim/modules/diagnosis/README.ja.md) | Bayesian 鑑別 + Issue #551 非特異コード | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`、RNG なし) |
+| [diagnosis](clinosim/modules/diagnosis/README.ja.md) | Bayesian 鑑別 + 非特異コード | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`、RNG なし) |
 | [procedure](clinosim/modules/procedure/README.ja.md) | 手術 + bedside + rehab 生成 | simulation | — (caller RNG) | — |
 | [encounter](clinosim/modules/encounter/README.ja.md) | encounter registry (47 YAML) + 入院日次 cycle timeline | simulation | — | — |
 | [disease](clinosim/modules/disease/README.ja.md) | 疾患 registry (36 YAML) + 重症度 + acuity + 薬剤 vocabulary | simulation | — | — |
-| [longitudinal](clinosim/modules/longitudinal/README.ja.md) | 年次 trajectory engine (AR(1) HbA1c / Markov stage ladder / event firing — Phase 4a-4d 慢性進展) | simulation | — (`advance_one_year` に caller RNG) | POST_RECORDS 900 (`stage_refresh`: 慢性疾患 stage を最新検査値で再記述、乱数なし) |
+| [longitudinal](clinosim/modules/longitudinal/README.ja.md) | 年次 trajectory engine (AR(1) HbA1c / Markov stage ladder / event firing による慢性疾患の進展) | simulation | — (`advance_one_year` に caller RNG) | POST_RECORDS 900 (`stage_refresh`: 慢性疾患 stage を最新検査値で再記述、乱数なし) |
 | [population](clinosim/modules/population/README.ja.md) | demographics + life event (Layer 1) + 年次 aging / 院外死亡 (`aging.advance_population` + `mortality.py`。旧 `natural_death` モジュールは #2167 でここへ統合) | population | — (pipeline 頭) | — |
 | [patient](clinosim/modules/patient/README.ja.md) | Layer 1 → Layer 2 activation + 常用薬 | population | — (caller cache) | — |
 | [identity](clinosim/modules/identity/README.ja.md) | 保険 + national ID (既定 on。JP は `--no-jp-insurance` で無効化可) | population | `540054` (decimal、grandfathered) | POST_POPULATION 10 (JP は opt-out) |
-| [pediatric](clinosim/modules/pediatric/README.ja.md) | 小児 encounter 発生 (Issue #760) | population | — (population calendar hook) | — |
+| [pediatric](clinosim/modules/pediatric/README.ja.md) | 小児 encounter 発生 | population | — (population calendar hook) | — |
 | [staff](clinosim/modules/staff/README.ja.md) | roster + per-event `assign_staff` dispatch | population | — (caller RNG) | — |
 | [facility](clinosim/modules/facility/README.ja.md) | 病院運用 state + M/M/1 風 queueing | population | — | — |
 | [healthcare_system](clinosim/modules/healthcare_system/README.ja.md) | 国 config loader (leaf) | population | — | — |
-| [metabolic](clinosim/modules/metabolic/README.ja.md) | BMI 由来慢性疾患 (E66 肥満 / E88.81 メタボリック症候群 / K76.0 NAFLD / G47.30 OSA) — Issue #1137 cluster 2 | enrichment | `0x4D45` ("ME") | POST_POPULATION 15-18 (4 axes) |
+| [metabolic](clinosim/modules/metabolic/README.ja.md) | BMI 由来慢性疾患 (E66 肥満 / E88.81 メタボリック症候群 / K76.0 NAFLD / G47.30 OSA) | enrichment | `0x4D45` ("ME") | POST_POPULATION 15-18 (4 axes) |
 | [family_history](clinosim/modules/family_history/README.ja.md) | 第 1 度近親歴 | enrichment | `0x4648` ("FH") | POST_RECORDS 40 |
 | [sdoh](clinosim/modules/sdoh/README.ja.md) | smoking + alcohol SNOMED reference (data-only) | enrichment | — | — |
 | [allergy](clinosim/modules/allergy/README.ja.md) | SNOMED-coded アレルギーサンプリング (15% gate) | enrichment | `0x414C` ("AL") | POST_POPULATION 10 |
 | [device](clinosim/modules/device/README.ja.md) | ICU デバイス配置 | enrichment | `0x4445` ("DE") | POST_ENCOUNTER 70 |
-| [hai](clinosim/modules/hai/README.ja.md) | CLABSI / CAUTI / VAP + Phase 3a WBC/CRP lift + AD-60 audit | enrichment | `0x4841` ("HA") | POST_ENCOUNTER 80 |
+| [hai](clinosim/modules/hai/README.ja.md) | CLABSI / CAUTI / VAP + WBC/CRP lift + AD-60 audit | enrichment | `0x4841` ("HA") | POST_ENCOUNTER 80 |
 | [antibiotic](clinosim/modules/antibiotic/README.ja.md) | HAI empirical + narrow ladder + AD-60 audit | enrichment | `0x4142` ("AB") | POST_ENCOUNTER 85 |
 | [imaging](clinosim/modules/imaging/README.ja.md) | ImagingStudy metadata chain + AD-60 audit (AD-62) | enrichment | `0x4947` ("IG") | POST_ENCOUNTER 90 |
 | [triage](clinosim/modules/triage/README.ja.md) | JTAS / ESI triage サンプリング + AD-60 audit (ED-only、AD-64) | enrichment | `0x5452` ("TR") | POST_ENCOUNTER 93 |
-| [newborn](clinosim/modules/newborn/README.ja.md) | 出生入院時の臨床ワークアップ (ビタミン K / 新生児スクリーニング) — Issue #1252 | enrichment | `0x4E42` ("NB") | POST_ENCOUNTER 90 |
+| [newborn](clinosim/modules/newborn/README.ja.md) | 出生入院時の臨床ワークアップ (ビタミン K / 新生児スクリーニング) | enrichment | `0x4E42` ("NB") | POST_ENCOUNTER 90 |
 | [nursing](clinosim/modules/nursing/README.ja.md) (`nursing_assignment`) | 主担当看護師割当 (inpatient/ICU/rehab、AD-64) | enrichment | `0x4E55` ("NU") | POST_ENCOUNTER 94 |
 | [document](clinosim/modules/document/README.ja.md) | stub emission + AD-60 audit + Stage 2 narrative subpackage | enrichment | `0x444F` ("DO") | POST_ENCOUNTER 95 |
 | [immunization](clinosim/modules/immunization/README.ja.md) | CVX 成人ワクチン接種歴 | enrichment | `0x494D` ("IM") | POST_RECORDS 30 |
 | [code_status](clinosim/modules/code_status/README.ja.md) | DNR / Full Code SNOMED 蘇生方針 | enrichment | `0x4353` ("CS") | POST_RECORDS 50 |
-| [resuscitation](clinosim/modules/resuscitation/README.ja.md) | 蘇生処置を行う方針の院内死亡に付く CPR 処置とエピネフリン投与 (Issue #3483) | enrichment | `0x5253` ("RS") | POST_RECORDS 55 |
+| [resuscitation](clinosim/modules/resuscitation/README.ja.md) | 蘇生処置を行う方針の院内死亡に付く CPR 処置とエピネフリン投与 | enrichment | `0x5253` ("RS") | POST_RECORDS 55 |
 | [care_level](clinosim/modules/care_level/README.ja.md) | JP 要介護度 (JP 限定) | enrichment | `0x434C` ("CL") | POST_RECORDS 60 (JP gate) |
-| [monitoring](clinosim/modules/monitoring/README.ja.md) | 慢性薬 → monitoring labs (Issue #757) | enrichment | `0x4D4D` ("MM") | POST_RECORDS 65 |
+| [monitoring](clinosim/modules/monitoring/README.ja.md) | 慢性薬 → monitoring labs | enrichment | `0x4D4D` ("MM") | POST_RECORDS 65 |
 | [health_checkup](clinosim/modules/health_checkup/README.ja.md) | JP 事業者健診 (JP 限定 opt-in) | enrichment | `0x4843` ("HC") | POST_RECORDS 70 |
-| [drug_safety](clinosim/modules/drug_safety/README.ja.md) | class ベース禁忌併用 gate + 代替薬 substitution (Issue #1066) | simulation (library) | — (deterministic lookup) | — (library, enricher ではない) |
-| [prophylaxis](clinosim/modules/prophylaxis/README.ja.md) | DVT/VTE 化学的予防 (48h 以上 IMP、Issue #1071) | enrichment | `0x5052` ("PR") | POST_ENCOUNTER 75 |
+| [drug_safety](clinosim/modules/drug_safety/README.ja.md) | class ベース禁忌併用 gate + 代替薬 substitution | simulation (library) | — (deterministic lookup) | — (library, enricher ではない) |
+| [prophylaxis](clinosim/modules/prophylaxis/README.ja.md) | DVT/VTE 化学的予防 (48h 以上 IMP) | enrichment | `0x5052` ("PR") | POST_ENCOUNTER 75 |
 | [output](clinosim/modules/output/README.ja.md) | CIF → FHIR R4 NDJSON / CSV アダプタ registry | output | — | — |
 | [llm_service](clinosim/modules/llm_service/README.ja.md) | narrative Stage 2 用の単一 LLM gateway (AD-11) | output | — | — |
 | [validator](clinosim/modules/validator/README.ja.md) | realism benchmark + consistency check | output | — | — |
@@ -297,7 +297,7 @@ simulator/  (top-level orchestration)
   ├── staff/            (assignment)
   ├── facility/         (beds / wards / queueing)
   ├── enrichers.py      (POST_POPULATION + POST_ENCOUNTER + POST_RECORDS 登録)
-  └── output/           (CIF → FHIR / CSV)
+  └── modules/output/   (CIF → FHIR / CSV)
 ```
 
 ## Typical call chain
@@ -321,12 +321,13 @@ simulator/engine.py: run_beta()
 ### Chain 2: Lab 導出 (最多 touch 経路)
 
 ```
-simulator/daily_loop.py: _run_daily_loop()
+simulator/daily_loop.py: _run_daily_loop()   (ED・外来・原因不明受診とモニタリング enricher も同じ helper を呼ぶ)
   ↓ scenario_flags_from_protocol(protocol)             ─ physiology/engine.py
   ↓ medication_flags_from_context(patient, all_orders, admission_date, day)
                                                         ─ physiology/engine.py
   ↓ flags = {**scenario_flags, **medication_flags}
-  ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
+  ↓ patient_true_labs(state, patient, at, flags)        ─ observation/true_labs.py
+      ↓ derive_lab_values(state, sex, age, **flags)     ─ physiology/engine.py
   ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
   ↓ OrderResult populated → patient_record.lab_results
 ```
@@ -353,8 +354,8 @@ builder を登録 — `_BUNDLE_BUILDERS` を直接編集しないこと。詳細
 
 | 変更 | 影響 | Notes |
 | --- | --- | --- |
-| Scenario flag 追加 (`causes_X`) | `physiology.engine` + `derive_lab_values` 呼び出し 5 site | `scenario_flags_from_protocol` helper 経由; [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.ja.md) 参照 |
-| 薬剤駆動 lab effect 追加 | `physiology.engine` + 5 site | `medication_flags_from_context` helper 経由; [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.ja.md) 参照 |
+| Scenario flag 追加 (`causes_X`) | `physiology.engine` + `patient_true_labs` の呼び出し 5 site | `scenario_flags_from_protocol` helper 経由; [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.ja.md) 参照 |
+| 薬剤駆動 lab effect 追加 | `physiology.engine` + `patient_true_labs` の呼び出し 5 site | `medication_flags_from_context` helper 経由; [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.ja.md) 参照 |
 | 新 code 追加 (LOINC/SNOMED/ICD/…) | `codes/data/<system>.yaml` (`en` + optional `ja`) | [`clinosim/codes/README.md`](clinosim/codes/README.ja.md) 参照 |
 | 新 FHIR resource 型 追加 | `output/fhir_r4/<domain>/` 配下に新 builder file + `register_bundle_builder()` | [`clinosim/modules/output/fhir_r4/README.ja.md`](clinosim/modules/output/fhir_r4/README.ja.md) |
 | 新疾患追加 | 新 disease YAML + `locale/<country>/demographics.yaml` に登録 | [`clinosim/modules/disease/README.ja.md`](clinosim/modules/disease/README.ja.md) |
@@ -376,7 +377,7 @@ builder を登録 — `_BUNDLE_BUILDERS` を直接編集しないこと。詳細
    mirror も作成。
 3. **canonical layout でファイル作成** → `__init__.py` +
    `engine.py` + `reference_data/*.yaml` + module に数値 scalar が
-   あるなら `_<name>_thresholds.py` (Issue #637 lift ルール) +
+   あるなら `_<name>_thresholds.py` (文書化ポリシーの lift ルール) +
    AD-60 audit plug-in を出すなら `audit.py`。
 4. **enricher なら**: sub-seed offset を
    [`clinosim/seeding.py`](clinosim/seeding.py)

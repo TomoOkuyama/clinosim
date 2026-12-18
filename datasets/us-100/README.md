@@ -17,7 +17,7 @@ language:
 
 # clinosim US-100
 
-Synthetic US hospital EHR data: a catchment population of **100** over **3 months** (2026-01-01 to 2026-03-31), generated with [clinosim](https://github.com/TomoOkuyama/clinosim) at seed 42. Small enough to build in about 10 seconds on a laptop; meant for smoke tests, integration tests, teaching and demos.
+Synthetic US hospital EHR data: a catchment population of **100** over **3 months** (2026-01-01 to 2026-03-31), generated with [clinosim](https://github.com/TomoOkuyama/clinosim) at seed 42. Small enough to build in well under a minute on a laptop; meant for smoke tests, integration tests, teaching and demos.
 
 Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using the data](../../docs/reference/using-the-data.md) (ground truth versus observed fields, label leakage, splits, time, identifiers, a loading recipe) and [Validation and limitations](../../docs/reference/validation-and-limitations.md).
 
@@ -86,10 +86,10 @@ As built by `clinosim dataset build us-100` from the development tree after rele
 
 ```bash
 pip install clinosim
-clinosim dataset build us-100 --output ./us-100      # about 10 s on the development machine; overwrites the directory if it exists
+clinosim dataset build us-100 --output ./us-100      # well under a minute on a laptop; overwrites the directory if it exists
 ```
 
-The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim terminology fetch --country us` and then `clinosim dataset build us-100`.
+The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim dataset build us-100`; a US preset needs nothing downloaded first.
 
 ## Terminology in the data
 

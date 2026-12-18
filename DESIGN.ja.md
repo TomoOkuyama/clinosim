@@ -1,41 +1,15 @@
-# clinosim 設計ガイドライン — Landing Pointer
+# clinosim 設計ガイドライン
 
-本ファイルは元々 2819 行 / 154 KB あり、初見の読者には documentation
-cliff だった。Issue #568 PR B で `docs/architecture/` 配下の 3 file
-にテーマ別 split 済み。
+clinosim の設計は [`docs/architecture/`](docs/architecture/README.ja.md) 配下に記載されています。このページは適切なファイルへの案内です。
 
-## 3 分割
-
-- **[Design principles](docs/architecture/design-principles.ja.md)**
-  — realism-above-all、モジュラーアーキテクチャ、LLM 統合、
-  simulation mode、フォルダ構造、inter-module インターフェイス規約、
-  命名規約。歴史的な基盤で largely stable。
-- **[Architecture notes](docs/architecture/architecture-notes.ja.md)**
-  — per-module 設計注記 (code system、FHIR bulk data、snapshot
-  semantics、hospital config layout、vital sign pattern、identifier、
-  EHR enrichment、拡張性 foundation)、臨床文書 module (FHIR
-  DocumentReference)、LLM service architecture (pluggable provider
-  + YAML prompt)。
-- **[ADR history](docs/architecture/adr-history.ja.md)** —
-  per-ADR section (`### AD-NN:`)。日本語 localisation (AD-42、
-  AD-43)、FHIR 標準準拠 + 労災 (AD-44 〜 AD-48、AD-61 〜 AD-70)。
+- **[Design principles](docs/architecture/design-principles.ja.md)** — 現実性を最優先とする方針、モジュラーアーキテクチャ、LLM 統合、simulation mode、フォルダ構造、モジュール間インターフェイス規約、命名規約。
+- **[Architecture notes](docs/architecture/architecture-notes.ja.md)** — モジュール単位の設計注記 (code system、FHIR bulk data、snapshot の意味論、hospital config の配置、バイタルサインのパターン、識別子、EHR enrichment、拡張性)、臨床文書モジュール (FHIR DocumentReference)、LLM service アーキテクチャ (差し替え可能な provider と YAML prompt)、および全アーキテクチャ決定 (AD-1 〜 AD-74) の一覧表。
+- **[ADR history](docs/architecture/adr-history.ja.md)** — 根拠を含むアーキテクチャ決定記録 (`### AD-NN` セクション) と、新しい記録の書き方。
 
 ## 関連ドキュメント
 
-- **[docs/README.md](docs/README.ja.md)** — top-level docs landing page。
-- **[docs/architecture/README.md](docs/architecture/README.ja.md)** —
-  architecture 専用ナビゲーション。
-- **[MODULES.md](MODULES.ja.md) / [MODULES.ja.md](MODULES.ja.md)** —
-  モジュール単位 API 索引。
-
-## 歴史的コンテキスト
-
-pre-split の巨大 `DESIGN.md` は git history に保存されている
-(Issue #568 PR B 前)。code と他 doc 内の個別 ADR 参照は split 後の
-新 file を直接指すよう更新済み — in-tree の references で古い
-top-level `DESIGN.md` を指すものは残っていない。
-
-55+ per-ADR file への split (元 proposal) ではなく 3 file への
-split を選んだ理由は Issue #568 PR B の description を参照。
+- **[docs/architecture/README.md](docs/architecture/README.ja.md)** — アーキテクチャの案内 (モジュール階層、データフロー、依存グラフ)。
+- **[docs/design-guides/](docs/design-guides/)** — コードとデータが従う拘束力のある仕様。
+- **[MODULES.ja.md](MODULES.ja.md)** — モジュール単位の索引。
 
 英語版: [`DESIGN.md`](DESIGN.md)。

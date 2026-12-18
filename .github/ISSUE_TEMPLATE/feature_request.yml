@@ -29,7 +29,7 @@ body:
     id: proposal
     attributes:
       label: Proposed approach
-      description: Sketch the design. Where does the code live? What CIF fields / FHIR resources are affected? Does it fit the AD-55 "Base vs opt-in Module vs always-on Module" taxonomy in DESIGN.md?
+      description: Sketch the design. Where does the code live? What CIF fields / FHIR resources are affected? Does it fit the AD-55 "Base vs opt-in Module vs always-on Module" taxonomy of docs/CONTRIBUTING-modules.md?
     validations:
       required: true
 

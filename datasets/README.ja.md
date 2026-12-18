@@ -52,11 +52,13 @@ JP プリセットは JP-CLINS パッケージを使ってビルドされます 
 
 ## 作り済みデータセットは配布しません
 
-リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持ち clinosim が同梱しないコードと表示名 (SNOMED CT の説明文、MEDIS-DC・支払基金・WHO の名称など) が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。先に用語を取得してからビルドします。
+リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持つコードと表示名が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。US プリセットは事前のダウンロードが要りません。JP プリセットは、clinosim が同梱しない JP-CLINS と jpfhir-terminology のパッケージを一度取得してからビルドします。
 
 ```bash
-clinosim terminology fetch --country us   # または --country jp
 clinosim dataset build us-100 --output ./us-100-out
+
+clinosim terminology fetch --country jp
+clinosim dataset build jp-100 --output ./jp-100-out
 ```
 
 プリセットの内容は clinosim のバージョンで変わります

@@ -67,10 +67,10 @@ clinosim --help
 pytest tests/unit -q -n 4   # the directory CI runs; must be green
 ```
 
-The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
+The unit suite is about 25,000 tests: roughly 38 minutes of summed test time
 (`.test_durations`, measured nightly on the CI runner, serial), so run it with
-`-n <workers>` (pytest-xdist, part of the `dev` extras). On CI it typically takes about
-9 minutes per shard on two shards with `-n 4` (measured on 2026-11-28). How the
+`-n <workers>` (pytest-xdist, part of the `dev` extras). On CI it takes roughly
+15 to 20 minutes per shard on two shards with `-n 4`. How the
 shards are cut, and how to run one locally, is in
 [`docs/development/testing.md`](docs/development/testing.md#ci-sharding).
 
@@ -93,8 +93,8 @@ shards are cut, and how to run one locally, is in
    pytest tests/unit -q -n 4   # required (the CI directory)
    pytest tests/integration -q -n 4           # recommended when touching
                                               # simulator / output / FHIR
-                                              # code paths (about 2.7 hours of
-                                              # summed serial test time; 9-16
+                                              # code paths (about 2.8 hours of
+                                              # summed serial test time; 10-17
                                               # min per shard on 4 shards in CI)
    pytest tests/invariants -q                 # record invariants (a CI gate)
    ```

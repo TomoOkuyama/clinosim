@@ -85,7 +85,7 @@ body:
     attributes:
       label: clinosim version
       description: "Output of: python -c 'import clinosim; print(clinosim.__version__)'"
-      placeholder: "0.7.5"
+      placeholder: "0.8.0"
     validations:
       required: true
 

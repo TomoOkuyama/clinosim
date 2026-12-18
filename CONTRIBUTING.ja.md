@@ -65,10 +65,10 @@ clinosim --help
 pytest tests/unit -q -n 4   # CI が走らせるディレクトリ。green 必須
 ```
 
-unit スイートは約 17,000 件のテストで、テスト時間の合計は約 32 分 (`.test_durations`、
+unit スイートは約 25,000 件のテストで、テスト時間の合計は約 38 分 (`.test_durations`、
 CI ランナーで毎晩計測、直列)。そのため `-n <ワーカー数>` (pytest-xdist、`dev`
 extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` で 1 shard あたり約
-9 分 (2026-11-28 計測)。shard の切り方とローカルでの再現方法は
+15〜20 分。shard の切り方とローカルでの再現方法は
 [`docs/development/testing.md`](docs/development/testing.ja.md#ci-のシャード分割) にある。
 
 ---
@@ -90,8 +90,8 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
    pytest tests/unit -q -n 4   # 必須 (CI のディレクトリ)
    pytest tests/integration -q -n 4           # simulator / output / FHIR
                                               # コード経路に触るとき推奨
-                                              # (直列のテスト時間合計は約 2.7 時間。
-                                              # CI は 4 shard で 1 shard あたり 9〜16 分)
+                                              # (直列のテスト時間合計は約 2.8 時間。
+                                              # CI は 4 shard で 1 shard あたり 10〜17 分)
    pytest tests/invariants -q                 # record invariants (CI の gate)
    ```
 

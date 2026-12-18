@@ -54,11 +54,13 @@ The JP presets are built with the JP-CLINS packages (fetched with `clinosim term
 
 ## Pre-built datasets are not distributed
 
-Releases do not attach dataset files. A preset carries codes and display texts that other organisations own and that clinosim does not bundle (for example SNOMED CT descriptions and the MEDIS-DC, SSK and WHO names), so you generate the data yourself, on your own licence where an owner requires one. Fetch the content first, then build:
+Releases do not attach dataset files. A preset carries codes and display texts that other organisations own, so you generate the data yourself, on your own licence where an owner requires one. A US preset needs nothing downloaded first. A JP preset needs the JP-CLINS and jpfhir-terminology packages, which clinosim does not bundle; fetch them once, then build:
 
 ```bash
-clinosim terminology fetch --country us   # or --country jp
 clinosim dataset build us-100 --output ./us-100-out
+
+clinosim terminology fetch --country jp
+clinosim dataset build jp-100 --output ./jp-100-out
 ```
 
 The content of a preset changes with the clinosim version (see
