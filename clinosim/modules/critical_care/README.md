@@ -7,8 +7,7 @@ course (on and off, titration, weaning, ventilation and non-invasive
 ventilation), the step-down of an ICU stay to the ward, and the predicates that
 say when a physiological state needs the airway secured, is in shock or needs
 ICU care. They were spread over `clinosim/simulator/` and `daily_loop.py`; one
-module now holds them (Issue #3995, design
-`docs/superpowers/specs/2026-11-28-modular-hooks-design.md` section 3.2). The
+module now holds them. The
 device module's removal rule reads the ICU predicate and the oxygen course from
 here (Issue #4000). Only `oxygen_therapy.o2_for` draws, from the generator its
 caller passes; everything else is RNG-free.
@@ -32,7 +31,7 @@ caller passes; everything else is RNG-free.
     target below which oxygen starts (`o2_target`), the per-reading dispatch of
     flow and device (`o2_for`) and the SpO2 recorded on a flow
     (`spo2_on_oxygen`), called by the vital-sign loop and the terminal course
-    (moved from `simulator/vitals_pipeline.py`, Issue #4188).
+    (moved from `simulator/vitals_pipeline.py`).
   - `_oxygen_therapy_thresholds.py` — the device-selection thresholds of the
     per-reading oxygen dispatcher (a `_<topic>_thresholds` constants module,
     read by `oxygen_therapy.py`).

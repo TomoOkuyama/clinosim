@@ -26,9 +26,9 @@
   除く) も加える (その児のすべての record で同じ)。乱数は引かない
   (Issue #3689)。
 - **Out of scope**: 家族歴を本人の疾患サンプリングに逆流させる処理
-  (Phase 2+ で
+  (未実装。想定する置き場は
   [`clinosim.modules.population`](../population/README.ja.md) の
-  risk-factor logic 想定)、FHIR / CSV serialization
+  risk-factor logic)、FHIR / CSV serialization
   ([`clinosim.modules.output`](../output/README.ja.md))、ICD-10 や
   HL7 v3-RoleCode の表示テキスト ([`clinosim/codes/`](../../codes/))。
 
@@ -64,10 +64,10 @@ uppercase + `.` 分割で ICD ベースを抽出する。与えられた `rng` �
 
 ## 依存
 
-- `clinosim.modules._shared` — `is_us` / `is_jp`、
-  `normalize_probabilities` (`fallback="raise"`)、
+- `clinosim.modules._shared` — `normalize_probabilities` (`fallback="raise"`)、
   `get_attr_or_key` / `set_attr_or_key`。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
+- `clinosim.countries` — `optional_country_yaml` (国別の有病率ファイル)、`clinosim.age_bands` — `lookup_age_band`、`clinosim.datafiles` — `load_data_yaml`。
 - `clinosim.types.family_history` — `FamilyMemberHistoryRecord`。
 - `clinosim.codes` (間接、FHIR builder 経由) — ICD-10 と
   HL7 v3-RoleCode の表示 lookup。
@@ -84,8 +84,7 @@ uppercase + `.` 分割で ICD ベースを抽出する。与えられた `rng` �
     per-code の EN + JA 表示。**JA 正規表示はコード個別**
     (MTH は `"母"`、FTH は `"父"`、NSIB は `"natural sibling"` /
     `"兄弟姉妹"`) であり、**兄弟コードから推測してはならない**
-    — file 冒頭コメント (Issue #369、v23 regression) が PR #372 の
-    drift を詳述している。
+    — file 冒頭コメントが、この規則で防ぐ drift を説明している。
   - `conditions` — ICD ごとの `{sex, heritability}`。
   - `sibling_count_weights` — `SIBLING_COUNT_OPTIONS = (0, 1, 2)` に
     対応する 3 要素 weight。
@@ -98,7 +97,7 @@ uppercase + `.` 分割で ICD ベースを抽出する。与えられた `rng` �
   [`clinosim/locale/jp/family_history_prevalence.yaml`](../../locale/jp/family_history_prevalence.yaml)
   — `{icd_code: {age_band: {female: rate, male: rate}}}`。
   `load_prevalence` は unsupported country に対し `{}` を返し
-  (2026-07-02 grand-design 契約)、engine は空 map を「全員 unaffected」
+  、engine は空 map を「全員 unaffected」
   として扱う。
 - module レベル定数 (`engine.py`):
   - `SIBLING_COUNT_OPTIONS = (0, 1, 2)` — OECD 2020 の平均
@@ -135,7 +134,7 @@ clinosim/modules/family_history/
 | --- | --- | --- |
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | `record["family_history"]` から `family_history.csv` を書き出し (患者単位)。 |
 | FHIR `FamilyMemberHistory` builder | [`clinosim/modules/output/fhir_r4/demographics/family_history.py`](../output/fhir_r4/demographics/family_history.py) | 近親ごとに `FamilyMemberHistory` を 1 件出力。id は structural key `{patient_id}-NN` (identifier に保持) から導出した opaque な `fmh-<12hex>` で write 時 de-dup。疾患が sampling されなかった近親には SNOMED CT 160266009 の `condition` を 1 件出力し (`coding` は英語 display、JP は `text` に日本語)、「聴取したが特記なし」と欠落を受け手が区別できる。 |
-| Enricher registry | [`clinosim/simulator/enrichers.py:254`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_RECORDS 登録。 |
 
 ## テスト
 

@@ -7,8 +7,7 @@ POST_ENCOUNTER always-on AD-55 Module that places ICU devices
 ventilator) on the inpatient encounters of patients who transferred to
 the ICU. Writes the result to `CIFPatientRecord.extensions["device"]`
 so [`clinosim.modules.hai`](../hai/README.md) can consume line-days
-downstream (Phase 2 HAI cascade — CDC NHSN baseline per-line-day
-risk).
+downstream (CDC NHSN baseline per-line-day risk).
 
 ## Scope
 
@@ -37,6 +36,7 @@ from clinosim.modules.device import (
     load_devices_config,             # () -> dict (@lru_cache, Pydantic-validated)
     place_devices_for_encounter,     # (record, encounter, devices_config) -> list[DeviceRecord]
 )
+from clinosim.modules.device.engine import place_home_devices  # (record, devices_config) -> list[DeviceRecord] — home devices (CPAP)
 from clinosim.modules.device.enricher import enrich_device
 from clinosim.modules.device.device_removal import (
     DeviceRemovalRules,              # model of reference_data/device_removal.yaml
@@ -59,9 +59,9 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
 - Placement is deterministic and draws no RNG: the device set is a
   pure function of the record. The enricher builds no RNG, so the
   main patient RNG is untouched (AD-16).
-- Sub-seed offset `0x4445` (`"DE"`, PR-A) stays reserved in
+- Sub-seed offset `0x4445` (`"DE"`) stays reserved in
   [`clinosim/seeding.py`](../../seeding.py) as
-  `ENRICHER_SEED_OFFSETS["device"]` (#2208) but is not consumed.
+  `ENRICHER_SEED_OFFSETS["device"]` but is not consumed.
 
 ## Dependencies
 
@@ -79,7 +79,7 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
 - `clinosim.types.clinical` — `PhysiologicalState` (peak state
   evaluation input).
 - `pydantic` — `devices.yaml` schema validation.
-- `clinosim.modules.clinical_course.predicates` — `DEVICE_PLACEMENT`, `named_conditions` (`engine.py`, module-level import: the placement-criterion names are entries of the condition-name registry, Issue #4490); `clinosim.fired_counters` — also `count_each`.
+- `clinosim.modules.clinical_course.predicates` — `DEVICE_PLACEMENT`, `named_conditions` (`engine.py`, module-level import: the placement-criterion names are entries of the condition-name registry); `clinosim.fired_counters` — also `count_each`.
 - `clinosim.modules.physiology` — `perfusion_acute_reading` (`engine.py`): the `hypoxia` indication reads the perfusion beyond the chronic shortfall (Issue #4539).
 
 ## Constants and configuration
@@ -156,7 +156,7 @@ Registered in
 | Consumer | Where | Role |
 |---|---|---|
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) `register_builtin_enrichers` | POST_ENCOUNTER order=70 registration. |
-| HAI enricher | [`clinosim/modules/hai/enricher.py`](../hai/enricher.py) | Reads `extensions["device"]` line-days for CDC NHSN per-line-day HAI onset sampling (Phase 2). |
+| HAI enricher | [`clinosim/modules/hai/enricher.py`](../hai/enricher.py) | Reads `extensions["device"]` line-days for CDC NHSN per-line-day HAI onset sampling . |
 | FHIR `Device` builder | [`clinosim/modules/output/fhir_r4/procedures/device.py`](../output/fhir_r4/procedures/device.py) | Emits one `Device` + one `DeviceUseStatement` per `extensions["device"]` entry (opaque ids derived from `DeviceRecord.device_id`). |
 
 ## Testing

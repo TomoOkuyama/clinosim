@@ -25,9 +25,10 @@ engine changes (AD-54).
   `NationalIdentity(country="US")` — no SSN is generated. The legacy
   `insurance_type` string is still sampled separately in
   [`clinosim.modules.patient.activator`](../patient/README.md). The
-  enricher is `enabled=lambda c: c.jp_insurance_numbers if
-  is_jp(c.country) else True`, so JP honours the `--no-jp-insurance`
-  opt-out and US always runs.
+  enricher is `enabled=identity_enabled` (`assign.py`): it runs unless the country
+  profile marks the numbering optional (`features.insurance_numbers_optional`, JP
+  only) and the run switched it off, so JP honours the `--no-jp-insurance` opt-out
+  and US always runs.
 - **Mid-sim newborns** (Issue #1581): `assign_identity_for_person`
   gives a single person the same identity timeline, reusing the
   household latent persisted on `Household.identity_latent`; called
@@ -96,8 +97,8 @@ content.
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `is_jp`, `is_us` (canonical country
-  predicates).
+- `clinosim.country_profile` — `country_profile(country).feature(...)`,
+  `implementation` / `register_implementation` (provider dispatch).
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`.
 - `clinosim.types` — `IdentityTimeline`, `NationalIdentity`,
   `InsuranceEnrollment` (imported from `clinosim.types`).
@@ -169,7 +170,7 @@ Registered in
 `register_builtin_enrichers`:
 
 - `name="identity"`, `stage=POST_POPULATION`, `order=10`,
-  `enabled=lambda c: c.jp_insurance_numbers if is_jp(c.country) else True`.
+  `enabled=identity_enabled` (always, except when the country profile makes the numbering optional — JP — and `--no-jp-insurance` is given).
 - Runs early in the population pass; it ties with `allergy` at
   order 10 (sorted by name, so `allergy` runs first) and precedes the
   later POST_POPULATION enrichers.
@@ -180,8 +181,8 @@ Registered in
 
 | Consumer | Where | Role |
 |---|---|---|
-| Enricher registry | [`clinosim/simulator/enrichers.py:144-152`](../../simulator/enrichers.py) | POST_POPULATION order=10 registration. |
-| `PersonRecord.identity` field | [`clinosim/types/population.py:98`](../../types/population.py) | Downstream code reads `person.identity.national` and `person.identity.enrollments` after the pass runs. |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_POPULATION order=10 registration. |
+| `PersonRecord.identity` field | [`clinosim/types/population.py`](../../types/population.py) | Downstream code reads `person.identity.national` and `person.identity.enrollments` after the pass runs. |
 | FHIR `Patient` / `Coverage` builders | [`clinosim/modules/output/fhir_r4/`](../output/fhir_r4/) | Emit マイナンバー-style identifiers on `Patient` and insurance-card data (JP) / payer enrollment (US) on `Coverage`. |
 | Newborn registration | [`clinosim/modules/population/person_init.py`](../population/person_init.py) | Calls `assign_identity_for_person` for mid-sim newborns (Issue #1581). |
 

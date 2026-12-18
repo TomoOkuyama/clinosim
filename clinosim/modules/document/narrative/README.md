@@ -73,7 +73,7 @@ from clinosim.modules.document.narrative import (
 from clinosim.modules.document.narrative.passes import (
     NarrativePass,                # abstract
     TemplateNarrativePass,        # default (Stage 1)
-    LLMNarrativePass,             # narrate --provider {bedrock|ollama|mock}
+    LLMNarrativePass,             # narrate --provider {bedrock|ollama|vllm|openai_compatible|mock}
 )
 from clinosim.modules.document.narrative.registry import (
     DocumentTypeSpec,
@@ -102,8 +102,8 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   byte-diff across runs.
 - **`LLMNarrativeGenerator` is non-deterministic** on real backends.
   `semantic_check.check_narratives(cif_dir, version_id, …)` is the
-  β-JP-1 verification gate that replaces byte-diff for the LLM path.
-- **NarrativeCache seed_hash** (N-chain adv-1 C-1) — the cache key
+  verification gate that replaces byte-diff for the LLM path.
+- **NarrativeCache seed_hash** — the cache key
   includes `sha256` of the template seed text so cross-patient reuse
   is structurally sound (a wrong-patient hit would change the seed
   hash and miss the cache).
@@ -185,13 +185,12 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - **`DocumentTypeSpec.llm_enabled_sections`** — allowlist of
   section keys the LLM path is permitted to replace; any section
   not in the list stays as template output.
-- **`DocumentTypeSpec.encounter_types_supported`** — AD-64 α-min-2
-  empty-tuple gotcha: an EMPTY tuple means "matches ALL encounter
+- **`DocumentTypeSpec.encounter_types_supported`** — empty-tuple gotcha: an EMPTY tuple means "matches ALL encounter
   types", so inpatient-only specs MUST declare
   `[inpatient, icu, rehab_inpatient]` explicitly to prevent
   outpatient / ED leakage.
 
-## Template-time value resolution (Issue #819 chain, PRs #828/#831/#832/#833)
+## Template-time value resolution
 
 The template layer feeds the LLM. Any raw enum, staff-id, or
 untranslated token that appears in the template output is preserved
@@ -201,18 +200,16 @@ first. Two symmetric defenses coexist:
 
 - **Source fix (preferred, template layer)** — the template rewrites
   raw values BEFORE the LLM sees them.
-  - `NarrativeContext.roster_map` (added PR #831) is `{staff_id:
+  - `NarrativeContext.roster_map` is `{staff_id:
     staff_dict}` loaded from `hospital.json` by
     `NarrativePass._load_roster()` and threaded into every ctx.
     `template_generator._resolve_staff_name(staff_id, roster_map)`
     maps `DR-CA-002` → `加瀬 幸男`. Falls back to the raw id when
     unknown — never fabricates. The role suffix is omitted because
     every outer template already carries the role indicator
-    (`Assigned nurse: {name}`, `Primary surgeon: {surgeon}`); prior
-    to Phase 1d-71 the composed line stated the role twice (e.g.
-    `Assigned nurse: George York (physician)`).
-  - Lang-aware localizer wrappers (Phase 1d-61/62 unified-i18n
-    API) let callers drop the outer `if lang == "ja":` gate around
+    (`Assigned nurse: {name}`, `Primary surgeon: {surgeon}`); a role suffix
+    would state the role twice (e.g. `Assigned nurse: George York (physician)`).
+  - Lang-aware localizer wrappers (the unified i18n API) let callers drop the outer `if lang == "ja":` gate around
     per-locale data-pipeline lookups (drug names,
     oxygen devices). Each is a no-op when the target locale has
     no lookup table (today: any `lang != "ja"`):
@@ -233,7 +230,7 @@ first. Two symmetric defenses coexist:
     underlying YAML (see `clinosim/locale/shared/llm_prompt_labels.yaml`)
     — no code change.
 - **Backstop (post-hoc walker)** — `_localize_practitioner_ids_in_text`
-  in `output/fhir_r4/documents/composition.py` (PR #828). Regex-
+  in `output/fhir_r4/documents/composition.py`. Regex-
   substitutes any surviving staff-id in `Composition.section[].text.div`
   at FHIR-emit time. Kept as defence-in-depth for pathways that
   bypass the template layer (e.g. LLM output that drifted from
@@ -264,23 +261,24 @@ clinosim/modules/document/narrative/
                                            bleed_withheld_sentence — an anticoagulant or antiplatelet a bleed held in hospital, not prescribed at discharge (Issue #4294)
   _drug_names.py                           administered_drug_key / administered_drug_label / administered_drug_name — the one reading of a drug named from a medication row, shared by MAR, discharge and outpatient notes (Issue #3560)
   _icu_stay.py                             ICU-stay statements of the progress note, nursing shift note and discharge summary course (Issue #3555)
-  _localization.py                         JA/EN narrative-token localization helpers (META #1633 P6 slice 1)
-  _template_helpers.py                     Template-rendering primitives (_label / _resolve_staff_name / _render_home_med_name / _pick_localized / _fill_template_placeholders / vital-placeholder resolution / fallback constants — META #1633 P6 slice 2)
-  _narrative_utils.py                      Miscellaneous narrative helpers (nursing-content lookup / vitals-for-day / SHA-driven autopsy gate / age-at / ISO-datetime parse / chief-complaint keyword / encounter-salted pool pickers / PE clause rewrite — META #1633 P6 slice 3)
+  _delivery.py                             the delivery facts (mode, gestational age, blood loss, complications) the notes of a delivery stay state; a fact the record does not hold is left out
+  _localization.py                         JA/EN narrative-token localization helpers
+  _template_helpers.py                     Template-rendering primitives (_label / _resolve_staff_name / _render_home_med_name / _pick_localized / _fill_template_placeholders / vital-placeholder resolution / fallback constants)
+  _narrative_utils.py                      Miscellaneous narrative helpers (nursing-content lookup / vitals-for-day / SHA-driven autopsy gate / age-at / ISO-datetime parse / chief-complaint keyword / encounter-salted pool pickers / PE clause rewrite)
   llm_generator.py                         LLMNarrativeGenerator (template base + per-section LLM replacement)
   replacement_strategy.py                  apply_replacement_strategy dispatch (strategy applicators only; helpers extracted to the four files below)
-  _replacement_localization.py             Severity / oxygen-device / arrival-mode / Barthel-band token lookups + LLM-output lab-name post-processor (English prose name → document language) (lab names from `lab_display.yaml`) (META #1633 P6 replacement slice 1)
-  _replacement_renderers.py                Per-section rendering helpers (chronic list / newborn workup / vitals-for-day / supplemental-O2 / med lists / abnormal labs / lab trend / lab carry-forward / key procedures / stay-phase — META #1633 P6 replacement slice 2)
-  _patient_info_renderers.py               Patient demographics / biometrics / health-literacy renderers + _localize_token enum lookup (META #1633 P6 replacement slice 3)
-  _extra_context_builder.py                _build_extra_context + _writing_day_of — composes every renderer into the LLM-prompt context dict (META #1633 P6 replacement slice 4)
+  _replacement_localization.py             Severity / oxygen-device / arrival-mode / Barthel-band token lookups + LLM-output lab-name post-processor (English prose name → document language) (lab names from `lab_display.yaml`)
+  _replacement_renderers.py                Per-section rendering helpers (chronic list / newborn workup / vitals-for-day / supplemental-O2 / med lists / abnormal labs / lab trend / lab carry-forward / key procedures / stay-phase)
+  _patient_info_renderers.py               Patient demographics / biometrics / health-literacy renderers + _localize_token enum lookup
+  _extra_context_builder.py                _build_extra_context + _writing_day_of — composes every renderer into the LLM-prompt context dict
   _prescription_line.py                    prescription_bits — the dose / route / frequency / days of a prescription line, shared by the ED take-home Rx, discharge summary and outpatient SOAP (Issue #3389)
   _safety_skips.py                         safety_skip_line — one phrasing of drug-safety skip events for template + LLM paths (Issue #2519); progress_note_safety_skips — the in-stay events a daily note states, one hold per drug and each avoidance once per drug identity; an interaction below contraindicated severity is worded as an interaction risk; a switch dated after the note's own hospital day is not stated yet (`known_by_hospital_day`; a stop is stated only in the note whose period holds its stop order, by `drug_stop_status`, Issue #3963; also applied to the LLM prompt of every document by its writing day, the whole-stay documents keeping every event; Issues #3411, #3458, #3914, #3943)
   _vitals_line.py                          format_vitals_line — one formatter for vital-signs one-liners across narrative styles (Issue #2523)
   _as_of.py                                in_force_at / recorded_by / results_known_at / results_after / procedures_started_by / procedures_after — filter records to a document's authored time (Issues #3236, #3241, #3396, #3468)
   cache.py                                 NarrativeCache (layer-1 in-memory, seed_hash keyed)
-  semantic_check.py                        check_narratives (β-JP-1 verification gate)
+  semantic_check.py                        check_narratives (verification gate)
   _hedging.py                              hedging phrase pool
-  _chronic_soap.py                         chronic-disease SOAP resolver (v9 density fix)
+  _chronic_soap.py                         chronic-disease SOAP resolver
   _visit_reason.py                         visit_kind / kind_lines / vital_findings / next_visit_line / join_sentences / known_conditions_tail — outpatient SOAP by visit reason (Issues #3249, #3251, #3252); join_sentences joins sentences without doubling a terminator (Issue #3410)
   _medication_plan.py                      note_medications / drug_stop_status / ranked_medication_names / cap_names — the drugs a daily note's plan names, by tier (Issue #3247); the stop orders as of the note's time, one source of the continue / stopped lists and the stop lines (Issue #3963)
                                            + renal_dose_changes_in_period — the renal dose changes of the note's period, stated with their new regimen; a dose change is not a stop (Issue #4316)

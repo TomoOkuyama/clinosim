@@ -17,7 +17,7 @@ trauma (crush injury, MVA hand fracture, …), and occupational injury
 / ED-only protocols live in a sibling registry under
 [`clinosim.modules.encounter`](../encounter/README.md).
 
-### Longitudinal cancer service line (v0.5 → v0.6.0)
+### Longitudinal cancer service line
 
 Ten cancer sites — **C15** (esophagus), **C16** (stomach), **C18**
 (colon), **C22** (liver), **C25** (pancreas), **C34** (lung),
@@ -80,7 +80,7 @@ slice list): [`docs/reference/oncology-obstetric-service-lines.md`](../../../doc
   and unknown state-var keys in `initial_state_impact` / `complications`
   (validators in `clinosim.modules.physiology.engine`). Last, it checks the
   nested protocol blocks against the models of `protocol_blocks.py`
-  (`validate_blocks`; design section 6.5): an unknown key or a wrong type at
+  (`validate_blocks`): an unknown key or a wrong type at
   any depth names the file and the key path, and the protocol keeps the
   blocks as the dicts written.
 - **Out of scope**: the physiology-state update mechanics that read
@@ -208,6 +208,7 @@ any schema or validation failure.
 - `clinosim.modules.renal` — `aki_hold_resume_when`, `renal_recovered` (`discharge_holds.py`, lazy, in-function import; Issue #4350).
 - `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES`, `PERSON_CONDITIONS`, `evaluate_person_condition` and `clinosim.modules.clinical_course.predicates` (`PLANNED`) (`severity.py`, module-level import: the severity-modifier vocabulary is a named-predicate registry of the clinical-course module, Issue #4489); `clinosim.modules.disease.reference_ids` (`disease_yaml_path`, to name the file of a rejected modifier).
 - `clinosim.modules.order.permissive_hypertension` — `PermissiveHypertension` (`protocol_blocks.py`, module-level import: the model of a supportive item's `permissive_hypertension` block, Issue #4494); `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES` (`protocol_blocks.py`, the condition check of a severity modifier, Issue #4492).
+- `clinosim.modules.order` — also `antibiotic_step_down_rules`, `step_down_entry`, `supportive_detail_raw`, `maintenance_iv_fluid_rules`, `classify_inpatient_supportive`, `volume_gate_rules` (`protocol.py`, `protocol_blocks.py`, lazy, in-function imports: the rule loaders of the protocol blocks they check). `clinosim.modules.clinical_course.modifier_conditions` — also `ARCHETYPE_HISTORY_NAMES`, `expected_severity_multiplier` (`severity.py`). `clinosim.modules.renal.aki_response` — also `lactate_hold_resume_when`. `clinosim.modules._shared` — also `get_attr_or_key` (`discharge_holds.py`).
 
 ## Constants and configuration
 
@@ -272,7 +273,9 @@ any schema or validation failure.
 
 ```
 clinosim/modules/disease/
-  __init__.py                     empty
+  __init__.py                     known_disease_ids / disease_yaml_path (file names only)
+  reference_ids.py                known_disease_ids, disease_yaml_path: the reference-file accessors
+  laterality.py                   stroke_weakness_side / stroke_lesion_side (one side per stay, from a hash of the encounter id)
   protocol.py                     DiseaseProtocol + child models + loaders + drug validators
   severity.py                     severity categories / ranges / sampler / modifier evaluator
   protocol_blocks.py              typed models of the nested protocol blocks, checked at load (validate_blocks; Issues #4491-#4495)

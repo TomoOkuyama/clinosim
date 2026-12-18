@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Always-on AD-55 module (Tier 1 #2 imaging chain, AD-62). Reads a
+Always-on module. Reads a
 disease YAML's `imaging_orders[]` entries and materialises
 `ImagingStudyRecord` + per-view `ImagingSeries` + `RadiologyReport`
 under `CIFPatientRecord.extensions["imaging"]`. The FHIR builder
@@ -54,8 +54,8 @@ multi-series expansion logic MUST live in
   `body_sites.yaml` `covers_other_sites` marks a whole-body study, which the
   order module's `drop_legacy_duplicate_imaging` treats as covering every
   region.
-- **In scope (audit)**: [`audit.py`](audit.py) — fourth per-module
-  AD-60 plug-in (after hai, antibiotic, order). Registers 7
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
+  AD-60 plug-in. Registers 7
   `canonical_constants` (`IMAGING_STUDY_ID_PREFIX`
   / `ENDPOINT_ID_PREFIX` / `RADIOLOGY_REPORT_ID_PREFIX` /
   `IMAGING_CATEGORY_SNOMED` / `IMAGING_CATEGORY_V2_0074` /
@@ -109,7 +109,7 @@ classifier in `imaging-impression-keywords.yaml`.
 
 ## Determinism
 
-- Sub-seed offset `0x4947` (`"IG"`, Tier 1 #2 PR1) — registered in
+- Sub-seed offset `0x4947` (`"IG"`) — registered in
   [`clinosim/seeding.py`](../../seeding.py) via
   `ENRICHER_SEED_OFFSETS["imaging"]`.
 - Per-order sub-RNG:
@@ -225,7 +225,7 @@ clinosim/modules/imaging/
   inference.py                     infer_imaging_metadata whitelist (case-D fallback)
   display.py                       imaging_exam_display: English LOINC long name / imaging LOINC code of body_sites.yaml -> registry display, else the locale imaging-exam table (Issue #3399, #4139)
   cardiac_report.py                ECG / coronary angiography / heart-failure echo report builders (Issue #3020, #3451), used in place of the radiology template
-  audit.py                         AD-60 audit plug-in #4 — 15-check lift_firing_proof + basedon_coverage
+  audit.py                         AD-60 audit plug-in — 15-check lift_firing_proof + basedon_coverage
   reference_data/
     modalities.yaml                modality + default_views_by_body_site
     body_sites.yaml                SNOMED body-site catalog

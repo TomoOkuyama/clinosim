@@ -2,7 +2,7 @@
 
 ## 概要
 
-Tier 1 #3 α-min-1 always-on AD-55 module。POST_ENCOUNTER enricher
+Always-on module。POST_ENCOUNTER enricher
 (`document_enricher`) が **stub の `ClinicalDocument` record**
 (admission H&P / progress note / discharge summary /
 operative note / procedure note / referral note / nurse note /
@@ -22,7 +22,7 @@ FHIR resource ID prefix も所有する。
   再 export、canonical ID prefix 定数 (`DOC_REFERENCE_ID_PREFIX =
   "doc-"`, `COMPOSITION_ID_PREFIX = "comp-"`, `ALLERGY_ID_PREFIX =
   "allergy-"`, `CLINICAL_IMPRESSION_ID_PREFIX = "ci-"`)、
-  `NURSING_LOINCS` frozenset (AD-65 Bug B — 看護師 author の文書は
+  `NURSING_LOINCS` frozenset (看護師 author の文書は
   `attending_physician_id` ではなく `encounter.primary_nurse_id` に
   dispatch)、reference data loader
   ([`reference_data_loaders.py`](reference_data_loaders.py) —
@@ -33,15 +33,14 @@ FHIR resource ID prefix も所有する。
   (`_pick_document_author`, `_plan_discharge_referral`,
   `_enc_type_value`, `_enc_status_value`, `_compute_los_days`,
   `_PLANNERS` per generation frequency + `_build_documents`)。
-- **In scope (audit)**: [`audit.py`](audit.py) — 5 番目の
-  per-module AD-60 plug-in (hai / antibiotic / order / imaging の次)。
-  49-check `lift_firing_proof` が canonical 定数
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
+  AD-60 plug-in。49-check `lift_firing_proof` が canonical 定数
   (`DOC_REFERENCE_ID_PREFIX` / `COMPOSITION_ID_PREFIX` /
   `ALLERGY_ID_PREFIX` / `CLINICAL_IMPRESSION_ID_PREFIX` /
   `CARE_TEAM_ID_PREFIX`)、emission count、ID-prefix invariant、
   CIF → FHIR no-drop matrix (Section 3.4)、LOINC 54094-8 dispatch
-  gate、AD-65 Bug A の `us_admission_hp_zero_ja_chars` invariant、
-  α-min-3 の 3-shift 拡張を guard。`clinical_acceptance` は
+  gate、`us_admission_hp_zero_ja_chars` invariant、
+  3-shift の看護記録拡張を guard。`clinical_acceptance` は
   per-encounter doc count + ClinicalImpression 日次 emission +
   AllergyIntolerance 分布 + CareTeam / triage / nursing / outpatient
   / ED の per-encounter target (計 13 key) をカバー。
@@ -83,7 +82,7 @@ from clinosim.modules.document import (
     CLINICAL_IMPRESSION_ID_PREFIX,  # "ci-"
 
     # Author dispatch
-    NURSING_LOINCS,                 # frozenset (AD-65 Bug B)
+    NURSING_LOINCS,                 # frozenset
 )
 from clinosim.modules.document.engine import document_enricher
 ```
@@ -170,7 +169,7 @@ from clinosim.modules.document.engine import document_enricher
   `_load_nursing_loincs` 経由で load) — 看護師 author 文書の LOINC
   code。`_pick_document_author` は文書 LOINC が本集合に含まれるとき
   `encounter.primary_nurse_id` に dispatch、含まれない場合は
-  `attending_physician_id` (AD-65 Bug B fix)。
+  `attending_physician_id`。
   `author_role: triage_nurse` を持つ spec (ED triage note、Issue #3703) は
   `encounter.triage_nurse_id` (トリアージのバイタルを記録した ED 看護師) に
   dispatch し、無ければ attending に fallback する。
@@ -183,12 +182,11 @@ from clinosim.modules.document.engine import document_enricher
   `DocumentTypeSpec`)。`loinc_code`、`format_type` (`"free_text"` /
   `"composition"` / `"questionnaire_response"`)、
   `countries_supported`、`generation_frequency`、composition section、
-  `stage2_strategy`、`encounter_types_supported` allowlist (AD-64
-  α-min-2 — 空 tuple は「全 encounter type と一致」を意味するため、
+  `stage2_strategy`、`encounter_types_supported` allowlist (空 tuple は「全 encounter type と一致」を意味するため、
   inpatient 限定文書の spec は必ず `[inpatient, icu, rehab_inpatient]`
   を明示して outpatient / ED へ leak しないようにする) を保持。author
   dispatch は spec field ではなく LOINC (`NURSING_LOINCS`) で決まる。
-- **Reference-data YAML model** (Task 5 pattern) —
+- **Reference-data YAML model** —
   `reference_data_loaders.py` の Pydantic model `PhysicalExamFindings`、
   `DischargeInstructions`、`ChiefComplaintVariants`、
   `BedsideProcedureCodes`、`NursingContent` が loader の返却前に
@@ -206,7 +204,7 @@ clinosim/modules/document/
   __init__.py                        公開 API + canonical ID prefix
   engine.py                          document_enricher + doc-stub helper + NURSING_LOINCS
   reference_data_loaders.py          load_physical_exam_findings + load_discharge_instructions (6-layer) + 他の cached loader
-  audit.py                           AD-60 audit plug-in #5 — 49-check lift_firing_proof
+  audit.py                           AD-60 audit plug-in — 49-check lift_firing_proof
   referral_recipient.py              pick_external_hospital — 診療情報提供書の宛先 (reference_data/referral_recipients.yaml)、narrative と FHIR で共有
   reference_data/
     document_type_specs.yaml         文書種別 registry (ed_note と outpatient_soap は authored_at: period_end で受診の終了時点に記載し、その時点で存在したもの (その受診のバイタルを含む、#3650) だけを書く。nutrition_care_plan は入院8時間後、初日の食事オーダー後に作成し、食事内容と補給方法は有効な食事オーダーに従う: narrative/_progress_course.py diet_order_at)

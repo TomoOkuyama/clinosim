@@ -6,7 +6,7 @@ always-on の HAI cascade 3 番目 ([`device`](../device/README.ja.md) →
 [`hai`](../hai/README.ja.md) → 本モジュール → observation microbiology
 emitter)。`extensions["hai"]` を消費し、snapshot 手前の onset を持つ
 HAI event 各々について IDSA 2009 / 2016 empirical regimen と
-(PR3b-3 Pass 2) S/I/R 駆動 narrow / de-escalation regimen を
+(第 2 パスで) S/I/R 駆動 narrow / de-escalation regimen を
 materialize する。生成される regimen は既存の `fhir_r4/medications/medications.py`
 builder が emit する `Order(MEDICATION)` 1 件 + `MedicationAdministration`
 N 件になるため、新 builder は不要。
@@ -17,21 +17,20 @@ N 件になるため、新 builder は不要。
   単一情報源 — YAML loader は drug_key 文字列を import 時に検証)、
   `load_hai_empirical` + `load_narrow_ladder` (共に per-validator
   6-layer 防御を持つ YAML loader)、`build_regimens` + `generate_mar_doses`、
-  `_drug_slug` + `_check_fhir_id_length` (FHIR id 長 guard —
-  `id` cardinality 制限厳守の Issue 追跡契約)、POST_ENCOUNTER
+  `_drug_slug` + `_check_fhir_id_length` (FHIR id を `id` の長さ上限 64 文字に収める guard)、POST_ENCOUNTER
   `enrich_antibiotic` enricher (S/I/R 駆動 narrowing の same-enricher
   Pass 2 — `NarrowOutcome` enum + `select_narrow_target` +
   `narrow_outcome` + `narrow_duration_days`)、AD-32 future-onset skip
   (POST_ENCOUNTER 後に truncate される HAI event を pre-skip して
   orphan Order/MAR を防止)。
-- **In scope (audit)**: [`audit.py`](audit.py) — 2 番目の per-module
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
   AD-60 audit plug-in。lift_firing_proof は合成 CAUTI HAIEvent に対して
   `enrich_antibiotic` を実行 (期待: regimen 1 件、`drug_key="ceftriaxone"`、
   `duration_days=7`、MEDICATION Order 1 件、MAR 7 件)。
-  PR3b-2 拡張で `antibiogram_firing_proof` を追加 (合成 CLABSI +
+  `antibiogram_firing_proof` を追加 (合成 CLABSI +
   S. aureus HAIEvent → 6 susceptibility 行、vancomycin always-S
-  sentinel、cefazolin non-degenerate probe)。PR3b-3 で narrow proof
-  (合成 CLABSI MSSA → cefazolin へ SWITCH) を追加。import 時 validator
+  sentinel、cefazolin non-degenerate probe)。narrow proof
+  (合成 CLABSI MSSA → cefazolin へ SWITCH) も追加。import 時 validator
   は narrow-rate band と NHSN resistance band も検証。
 - **Out of scope**: HAI event サンプリング
   ([`hai`](../hai/README.ja.md))、microbiology culture emission
@@ -65,12 +64,12 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 
 ## 決定論
 
-- サブ seed オフセット `0x4142` (`"AB"`, PR3b-1) は
+- サブ seed オフセット `0x4142` (`"AB"`) は
   [`clinosim/seeding.py`](../../seeding.py) の
   `ENRICHER_SEED_OFFSETS["antibiotic"]` として予約済みだが、enricher は
   乱数を引かない。regimen・MAR schedule・narrowing はすべて HAI event、
   `hai_empirical.yaml`、microbiology 結果の決定論的関数。
-- PR3b-3 narrowing は **新 RNG 追加なし** —
+- narrowing は **RNG を使わない** —
   `select_narrow_target` は microbiology 層で既に確定した susceptibility
   に対して pure。
 - AD-32 future-onset skip: snapshot より後の onset を持つ HAI event は
@@ -126,7 +125,7 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   `meropenem`, `ciprofloxacin`, `trimethoprim_sulfamethoxazole`,
   `cefepime` …) で microbiology antibiotics 節 +
   `ANTIBIOTIC_LOINC_LOOKUP` と一致。YAML loader は全 `drug_key`
-  文字列を import 時に本 dict と cross-validate する (PR-90 教訓)。
+  文字列を import 時に本 dict と cross-validate する。
 - **`FREQ_PER_DAY`** (`engine.py`) — dose 頻度文字列 → doses/day
   (`"q24h" → 1`, `"q12h" → 2`, `"q8h" → 3`, `"q6h" → 4`,
   `"q4h" → 6`)。
@@ -146,15 +145,14 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   Issue #637) — enricher の `_narrow_dose_frequency` が返す薬剤別
   (dose_string, frequency) pair。
 - **FHIR ID prefix** (`engine.py`) — `ABX_REGIMEN_ID_PREFIX`,
-  `ABX_ORDER_REQ_PREFIX`, `ABX_ORDER_ID_PREFIX` (以前の
-  `ABX_NARROW_SUFFIX` は削除した、#2208 — narrowed regimen は
+  `ABX_ORDER_REQ_PREFIX`, `ABX_ORDER_ID_PREFIX` (narrowed regimen は
   `abx-{hai_id}-{slug}` で、intent は `medication_intent="narrowed"`
   で表す)。
   `_check_fhir_id_length` が全 emission site で FHIR `id`
-  cardinality を強制 (Issue 追跡。`_DRUG_SLUG_OVERRIDES` は長さ
+  cardinality を強制 (`_DRUG_SLUG_OVERRIDES` は長さ
   budget 超過を引き起こす薬剤名を扱う)。
-- **`AntibioticRegimen.discontinuation_datetime`** — PR3b-3 narrowing
-  が populate する forward-compat slot (`intent="narrowed"` regimen が
+- **`AntibioticRegimen.discontinuation_datetime`** — narrowing が
+  設定する slot (`intent="narrowed"` regimen が
   置換された empirical entry の `discontinuation_datetime =
   reported_datetime` を設定し、以降の MAR を切り詰め、対応する
   `Order.status = OrderStatus.STOPPED` にする。medications builder は
@@ -167,7 +165,7 @@ clinosim/modules/antibiotic/
   __init__.py                        ANTIBIOTIC_DRUGS + ANTIBIOTIC_LOINC_LOOKUP を再 export
   engine.py                          build_regimens + generate_mar_doses + narrow_* helper + loader + validator
   enricher.py                        POST_ENCOUNTER enrich_antibiotic (Pass 1 empirical + Pass 2 narrowing)
-  audit.py                           AD-60 audit plug-in (2 番目の per-Module) — lift_firing_proof (empirical + antibiogram + narrow)
+  audit.py                           AD-60 audit plug-in — lift_firing_proof (empirical + antibiogram + narrow)
   _narrow_dose_defaults.py           narrow-target 用量 + 頻度 default (Issue #637)
   reference_data/
     hai_empirical.yaml               HAI type 別 IDSA empirical regimen

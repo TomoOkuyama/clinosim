@@ -7,7 +7,7 @@ encounter に対して ICU デバイス (中心静脈カテーテル、
 膀胱留置カテーテル、機械換気) を配置し、結果を
 `CIFPatientRecord.extensions["device"]` に書き込む。下流の
 [`clinosim.modules.hai`](../hai/README.ja.md) が line-days を消費する
-(Phase 2 HAI cascade — CDC NHSN の per-line-day risk baseline)。
+(CDC NHSN の per-line-day risk baseline)。
 
 ## Scope
 
@@ -33,6 +33,7 @@ from clinosim.modules.device import (
     load_devices_config,             # () -> dict (@lru_cache, Pydantic 検証済み)
     place_devices_for_encounter,     # (record, encounter, devices_config) -> list[DeviceRecord]
 )
+from clinosim.modules.device.engine import place_home_devices  # (record, devices_config) -> list[DeviceRecord] — 在宅デバイス (CPAP)
 from clinosim.modules.device.enricher import enrich_device
 from clinosim.modules.device.device_removal import (
     DeviceRemovalRules,              # reference_data/device_removal.yaml のモデル
@@ -55,9 +56,9 @@ from clinosim.modules.device.device_removal import (
 - 配置は決定論的で RNG を draw しない — device 集合は record の
   純関数。enricher も RNG を作らないので、患者主 RNG は乱さない
   (AD-16)。
-- サブ seed オフセット `0x4445` (`"DE"`, PR-A) は
+- サブ seed オフセット `0x4445` (`"DE"`) は
   [`clinosim/seeding.py`](../../seeding.py) の
-  `ENRICHER_SEED_OFFSETS["device"]` に予約されたまま (#2208) で、
+  `ENRICHER_SEED_OFFSETS["device"]` に予約されたままで、
   消費されない。
 
 ## 依存
@@ -148,7 +149,7 @@ clinosim/modules/device/
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) `register_builtin_enrichers` | POST_ENCOUNTER order=70 登録。 |
-| HAI enricher | [`clinosim/modules/hai/enricher.py`](../hai/enricher.py) | `extensions["device"]` の line-days を CDC NHSN per-line-day HAI onset サンプリングに使用 (Phase 2)。 |
+| HAI enricher | [`clinosim/modules/hai/enricher.py`](../hai/enricher.py) | `extensions["device"]` の line-days を CDC NHSN per-line-day HAI onset サンプリングに使用。 |
 | FHIR `Device` builder | [`clinosim/modules/output/fhir_r4/procedures/device.py`](../output/fhir_r4/procedures/device.py) | `extensions["device"]` の entry ごとに `Device` + `DeviceUseStatement` を 1 件ずつ emit (id は `DeviceRecord.device_id` から導出した opaque id)。 |
 
 ## テスト

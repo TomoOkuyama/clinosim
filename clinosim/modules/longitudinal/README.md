@@ -2,14 +2,14 @@
 
 ## Purpose
 
-The longitudinal subsystem replaces the pre-#1695 pattern of per-attribute, per-aging-pass trajectory code (`glycemic_trajectory`, `disease_stage_history`, `_advance_glycemic_trajectory`, etc.) with one engine that composes a small number of math patterns against per-attribute yaml declarations. One `YearSnapshot` is written to `PersonRecord.longitudinal_history` per sim year per alive person; per-encounter emit sites read the year-matched snapshot through `state_at` to produce lab / stage / medication values that evolve across the sim's time span.
+The longitudinal subsystem is one engine, in place of per-attribute, per-aging-pass trajectory code, that composes a small number of math patterns against per-attribute yaml declarations. One `YearSnapshot` is written to `PersonRecord.longitudinal_history` per sim year per alive person; per-encounter emit sites read the year-matched snapshot through `state_at` to produce lab / stage / medication values that evolve across the sim's time span.
 
-Phase 1 shipped the engine plus the first attribute (HbA1c, AR(1)). Later phases added Markov stage transitions (CKD / COPD / heart failure / IHD / dementia / liver / Parkinson / AF / MS / stroke sequela / cancer stage), event firing (adult chronic-condition onset, DM complication onset, treatment escalation) and further AR(1) latents (BMI drift, LDL, SBP); all three patterns are live.
+The attributes are HbA1c (AR(1)), Markov stage transitions (CKD / COPD / heart failure / IHD / dementia / liver / Parkinson / AF / MS / stroke sequela / cancer stage), event firing (adult chronic-condition onset, DM complication onset, treatment escalation) and further AR(1) latents (BMI drift, LDL, SBP); all three patterns are live.
 
 ## Scope
 
 - **In scope**: `YearSnapshot` dataclass, three trajectory patterns (AR(1) continuous, Markov stage transition, event firing), per-attribute yaml loader + DAG topological sort, `advance_one_year` / `state_at` / `initial_snapshot` entry points, Layer-1 seeding + aging-driver integration.
-- **Out of scope**: per-encounter sub-year interpolation (Phase-4 extension if ever); community mortality (drawn once per person per year in `population.aging.advance_population` via `population.mortality`); pediatric growth-chart (handled by `anthropometric_reference.yaml` + the per-encounter FHIR anthropometric emit).
+- **Out of scope**: per-encounter sub-year interpolation (not modelled); community mortality (drawn once per person per year in `population.aging.advance_population` via `population.mortality`); pediatric growth-chart (handled by `anthropometric_reference.yaml` + the per-encounter FHIR anthropometric emit).
 
 ## Public API
 
@@ -39,7 +39,8 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `clinosim.modules.longitudinal.loader` — yaml → `AttributeSpec`.
 - `clinosim.types.population.PersonRecord` — the mutation target; `clinosim.types.longitudinal` — `YearSnapshot`; `clinosim.types.patient` — `ChronicCondition`, `HomeMedication`.
 - `clinosim.seeding` — `longitudinal_stage_seed` (the first stage of a code added mid-run, `seed_missing_stages`); `clinosim.determinism` — `default_rng`.
-- `clinosim.modules.patient.activator` — `derive_home_medications` (lazy import; base home meds for a newly acquired ICD).
+- `clinosim.modules.patient.activator` — `derive_home_medications`, `draw_chronic_stage` (lazy import; base home meds for a newly acquired ICD, and the fixed-stage draw).
+- `clinosim.modules._shared` — `get_attr_or_key`.
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import; a new med that duplicates a held class is not added).
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import; F33 onset drops F32).
 - `clinosim.locale.loader` — `load_chronic_medications`; `clinosim.codes.drugs` — `drug_key`, `find_drug`.
@@ -110,8 +111,4 @@ The yearly engine (`engine.py`) is not an enricher and has no `ENRICHER_SEED_OFF
 - `tests/unit/modules/longitudinal/test_physiology_hba1c_emit.py` — physiology.engine HbA1c migration.
 - `tests/unit/modules/longitudinal/test_activator_dm_stage.py` — activator stage-string migration.
 - `tests/unit/modules/longitudinal/test_glycemic_control_retirement.py` — sweep gate.
-- Later-phase coverage (38 test files in total) includes `test_markov_step.py`, `test_event_step.py`, `test_engine_markov_dispatch.py`, `test_engine_event_dispatch.py`, `test_engine_med_dispatch.py`, `test_med_lookup.py` and the `test_*_yamls_load.py` schema gates.
-
-## Design document
-
-See [`docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md`](../../../docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md) for the full phased architecture (Phase 1 AR(1), Phase 2 Markov, Phase 3 event).
+- Further coverage includes `test_markov_step.py`, `test_event_step.py`, `test_engine_markov_dispatch.py`, `test_engine_event_dispatch.py`, `test_engine_med_dispatch.py`, `test_med_lookup.py` and the `test_*_yamls_load.py` schema gates.

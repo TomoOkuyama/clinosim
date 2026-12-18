@@ -55,8 +55,8 @@ from clinosim.modules.immunization.engine import (
 from clinosim.modules.immunization.enricher import enrich_immunizations
 ```
 
-`load_schedule` は unsupported country に対して `{}` を返す
-(2026-07-02 grand-design 契約)。enricher は空 map で no-op。
+`load_schedule` は unsupported country に対して `{}` を返す。
+enricher は空 map で no-op。
 
 ## 決定論
 
@@ -76,8 +76,7 @@ from clinosim.modules.immunization.enricher import enrich_immunizations
 - **Lot number は SHA-256 で決定論化 (Python builtin `hash()` は使わない)**。
   Python 標準の文字列ハッシュは interpreter 起動ごとに salt される
   (`PYTHONHASHSEED`) ため、同一 seed でも lot number が run 間で変わる
-  drift があった。P1-7 が `reproduce.sh` の determinism gate で検出、
-  `engine.py` の `_det_hash` が現在 lot number 生成を担当。
+  drift があった。`engine.py` の `_det_hash` が lot number 生成を担当する。
 - **接種日を動かした接種は新しい日付の lot を持つ** (Issue #3282)。lot
   `L<MFR>-<YYYYMM>-<BATCH>` は接種月を含む。`occurrence_date` を動かす経路
   (接種 visit への紐付け、近傍 encounter への寄せ、診療日への移動) はすべて
@@ -85,7 +84,7 @@ from clinosim.modules.immunization.enricher import enrich_immunizations
   (`lot_cvx_by_cvx`) で新しい日付から再生成する。接種日より後の月の lot は生じない。
 - 担当看護師 (`administered_by`) の割り当ては
   `nurse_ids[sum(ord(c) for c in patient_id) % len(nurse_ids)]` で
-  決定論的に選出 (RM-3、実 JP practice に整合)。
+  決定論的に選出 (実 JP practice に整合)。
 
 ## 累積記録レート vs シーズン単位レート
 
@@ -197,8 +196,7 @@ Z26.9)。FHIR の Encounter・Procedure の `reasonCode` がこれを使い、US
 
 ## 依存
 
-- `clinosim.modules._shared` — `is_us` / `is_jp`,
-  `get_attr_or_key` / `set_attr_or_key`。
+- `clinosim.modules._shared` — `get_attr_or_key` / `set_attr_or_key`。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
 - `clinosim.types.encounter` — `ImmunizationRecord` (engine 関数内で
   遅延 import)、付随 encounter 用の `Encounter` / `EncounterStatus` /

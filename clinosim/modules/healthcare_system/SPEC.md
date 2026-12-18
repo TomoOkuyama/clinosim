@@ -1,5 +1,12 @@
 # healthcare_system — Healthcare System Configuration
 
+> **Status: design document.** The implemented loader, its file layout and its
+> consumers are in [`README.md`](README.md). The parameter tables below are the
+> reference figures and their sources; several parameter names used here (for example
+> `abnormal_finding_referral_rate`, `pct_age_65_plus`, `population_pyramid`) are
+> design names that do not exist as keys in `clinosim/config/*.yaml` or in the
+> `HealthcareSystemConfig` model.
+
 ## Purpose
 Provide country-specific parameters that influence clinical behavior across all other modules. This module has no dependencies — it is a pure configuration provider. All parameters are backed by real-world data sources where possible.
 
@@ -353,13 +360,6 @@ care_transitions:
 ```
 
 ---
-
-## Open Questions
-- [ ] Medical cost / claims data generation (DPC/DRG code assignment) — needed? (global open #19)
-- [ ] Comorbidity co-occurrence multipliers: validate against published data (Charlson index studies)
-- [ ] Regional variation within Japan (e.g., rural vs. urban hospital access)
-- [ ] US state-level variation (Medicaid expansion, certificate of need laws)
-- [ ] How to handle parameter updates when data sources publish new editions
 
 ## Design Notes
 - All quantitative parameters must cite their source. Unsourced parameters are flagged as estimates pending validation.

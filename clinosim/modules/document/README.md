@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Tier 1 #3 α-min-1 always-on AD-55 module. POST_ENCOUNTER enricher
+Always-on module. POST_ENCOUNTER enricher
 (`document_enricher`) that emits **stub `ClinicalDocument` records**
 (admission H&P / progress notes / discharge summary /
 operative note / procedure note / referral note / nurse notes /
@@ -22,7 +22,7 @@ FHIR resource ID prefixes every consumer imports.
   ID prefix constants (`DOC_REFERENCE_ID_PREFIX = "doc-"`,
   `COMPOSITION_ID_PREFIX = "comp-"`, `ALLERGY_ID_PREFIX =
   "allergy-"`, `CLINICAL_IMPRESSION_ID_PREFIX = "ci-"`);
-  `NURSING_LOINCS` frozenset (AD-65 Bug B — nursing-authored
+  `NURSING_LOINCS` frozenset (nursing-authored
   documents dispatch author to `encounter.primary_nurse_id`
   instead of `attending_physician_id`); reference-data loaders
   ([`reference_data_loaders.py`](reference_data_loaders.py) —
@@ -33,15 +33,14 @@ FHIR resource ID prefixes every consumer imports.
   (`_pick_document_author`, `_plan_discharge_referral`,
   `_enc_type_value`, `_enc_status_value`, `_compute_los_days`,
   `_PLANNERS` per generation frequency + `_build_documents`).
-- **In scope (audit)**: [`audit.py`](audit.py) — fifth per-module
-  AD-60 plug-in (after hai / antibiotic / order / imaging).
-  49-check `lift_firing_proof` guards canonical constants
+- **In scope (audit)**: [`audit.py`](audit.py) — per-module
+  AD-60 plug-in. 49-check `lift_firing_proof` guards canonical constants
   (`DOC_REFERENCE_ID_PREFIX` / `COMPOSITION_ID_PREFIX` /
   `ALLERGY_ID_PREFIX` / `CLINICAL_IMPRESSION_ID_PREFIX` /
   `CARE_TEAM_ID_PREFIX`), emission counts, ID-prefix invariants,
   CIF → FHIR no-drop matrix (Section 3.4), the LOINC 54094-8
-  dispatch gate, the AD-65 Bug A `us_admission_hp_zero_ja_chars`
-  invariant, and the α-min-3 3-shift extensions.
+  dispatch gate, the `us_admission_hp_zero_ja_chars`
+  invariant, and the 3-shift nursing-note extensions.
   `clinical_acceptance` covers per-encounter doc count +
   ClinicalImpression daily emission + AllergyIntolerance
   distribution + CareTeam/triage/nursing/outpatient/ED
@@ -84,7 +83,7 @@ from clinosim.modules.document import (
     CLINICAL_IMPRESSION_ID_PREFIX,  # "ci-"
 
     # Author dispatch
-    NURSING_LOINCS,                 # frozenset (AD-65 Bug B)
+    NURSING_LOINCS,                 # frozenset
 )
 from clinosim.modules.document.engine import document_enricher
 ```
@@ -172,7 +171,7 @@ from clinosim.modules.document.engine import document_enricher
   from `engine.py`) — LOINC codes for nursing-authored documents.
   `_pick_document_author` dispatches to
   `encounter.primary_nurse_id` when the document's LOINC is in the
-  set, else to `attending_physician_id` (AD-65 Bug B fix).
+  set, else to `attending_physician_id`.
   A spec with `author_role: triage_nurse` (the ED triage note,
   Issue #3703) is dispatched to `encounter.triage_nurse_id` (the ED
   nurse who charted the triage vitals), falling back to the attending.
@@ -187,13 +186,13 @@ from clinosim.modules.document.engine import document_enricher
   `format_type` (`"free_text"` / `"composition"` /
   `"questionnaire_response"`), `countries_supported`,
   `generation_frequency`, composition sections, `stage2_strategy`,
-  `encounter_types_supported` allowlist (AD-64 α-min-2 — an EMPTY
+  `encounter_types_supported` allowlist (an EMPTY
   tuple means "matches ALL encounter types", so specs for
   inpatient-only documents MUST declare
   `[inpatient, icu, rehab_inpatient]` explicitly to avoid leaking
   into outpatient / ED encounters). Author dispatch is by LOINC
   (`NURSING_LOINCS`), not a spec field.
-- **Reference-data YAML models** (Task 5 pattern) — the Pydantic
+- **Reference-data YAML models** — the Pydantic
   models `PhysicalExamFindings`, `DischargeInstructions`,
   `ChiefComplaintVariants`, `BedsideProcedureCodes` and
   `NursingContent` in `reference_data_loaders.py` check empty-top /
@@ -211,7 +210,7 @@ clinosim/modules/document/
   __init__.py                        public API + canonical ID prefixes
   engine.py                          document_enricher + doc-stub helpers + NURSING_LOINCS
   reference_data_loaders.py          load_physical_exam_findings + load_discharge_instructions (6-layer) + other cached loaders
-  audit.py                           AD-60 audit plug-in #5 — 49-check lift_firing_proof
+  audit.py                           AD-60 audit plug-in — 49-check lift_firing_proof
   referral_recipient.py              pick_external_hospital — the named recipient of a referral letter (reference_data/referral_recipients.yaml), shared by narrative and FHIR
   reference_data/
     document_type_specs.yaml         per-document-type registry (the ed_note and outpatient_soap specs have authored_at: period_end, so the ED physician note and the outpatient visit note are authored at the end of the visit and quote only what existed by then, the visit's own vitals included (Issue #3650); nutrition_care_plan is authored 8 h after admission, after the day-0 diet order, so its diet and supply route follow the active diet order via narrative/_progress_course.py diet_order_at)

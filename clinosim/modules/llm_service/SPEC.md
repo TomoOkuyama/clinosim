@@ -1253,15 +1253,6 @@ class LLMHealthReport:
     llm_availability_rate: float           # successful / (successful + fallback)
 ```
 
-## Open Questions
-- [ ] ~~LLM provider abstraction~~ **Resolved**: Provider abstraction layer (`providers/`: mock / ollama / bedrock / vllm, extensible via `register_provider`).
-- [ ] Prompt versioning: how to track and A/B test prompt changes
-- [ ] Async / parallel LLM calls for batch patient generation
-- [ ] Quality scoring: how to automatically evaluate generated narrative quality
-- [ ] Language mixing: JP hospital may have some English medical terms in notes (realistic)
-- [ ] EC2 Gateway deployment: instance type, auto-scaling, authentication scheme
-- [ ] Bedrock model availability by region (Claude model access may vary)
-
 ## Design Notes
 - This module is the ONLY place where LLM API calls happen. Period.
 - Prompt templates are external YAML files, not hardcoded strings. This allows prompt engineering without code changes.

@@ -207,7 +207,10 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 ## 依存
 
 - `clinosim.modules._shared` — `normalize_probabilities`
-  (`fallback="raise"`)。
+  (`fallback="raise"`)、`get_attr_or_key` (`terminal_course.py`)。
+- `clinosim.modules.observation.hemolysis_redraw` — `is_hemolyzed` (`stay_risk_conditions.py`)。
+- `clinosim.modules.order.medication_course` — `medication_courses_in_time_order` (`complication_actions.py` の関数内遅延 import)。
+- `clinosim.modules.prophylaxis` — `prophylaxis_ended_by_anticoagulation` (`complication_handlers/stop_orders.py` の関数内遅延 import)。
 - `clinosim.modules.clinical_course._archetype_modifiers` —
   archetype / 重症度別 multiplier 定数 (Issue #637 refactor)。
 - `clinosim.modules.clinical_course._clinical_course_thresholds` —
@@ -420,8 +423,8 @@ disease YAML (`clinosim/modules/disease/reference_data/`) に在る。
 
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
-| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`L12`, `L643` 付近) | 入院時に `select_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
-| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`L21` 付近) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
+| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院時に `select_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
+| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
 | 退院判定 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | 入院日ごとに `DischargeInputs` を 1 回作り、`DISCHARGE_CRITERIA` に対して `any(blocks_release)` / `any(keeps_at_ceiling)` を評価する (Issue #4142)。 |
 | 合併症アクション | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | 発生した合併症ごとに、その `ComplicationActionContext` である `_StayComplicationActions` の上で `run_complication_handlers` を実行する (Issue #4183)。 |
 | 持続 hold と終末期経過 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_advance_state`, `_apply_complications`, `_record_terminal_course`, `_drop_orders_after_death`) | 入院の持続 hold を開始・前進させ、その日に死亡が決まったら終末期経過を適用し、死亡後のオーダーと結果を除く (Issue #4188)。 |

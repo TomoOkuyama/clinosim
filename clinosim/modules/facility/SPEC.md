@@ -1,5 +1,9 @@
 # facility — Hospital Facility Definition
 
+> **Status: design document.** The implemented modules, YAML files and consumers
+> are in [`README.md`](README.md). Symbols named only here (`HospitalProfile`,
+> `StaffRequirements`, `DeviceReading`, `DEVICE_ARTIFACT_RATES`) do not exist in the code.
+
 ## Purpose
 Define the structure of a simulated hospital: scale category, departments, bed counts, available equipment, and operating hours. This module provides the institutional context within which all clinical activity takes place.
 
@@ -346,13 +350,6 @@ Slots per clinic session per department (medium hospital):
 - Saturday AM (JP): ~25–35 (compressed demand)
 
 ---
-
-## Open Questions
-- [ ] Outpatient clinic capacity modeling (slots per day per department per time period)
-- [ ] Emergency department physical layout (triage rooms, treatment bays, resuscitation bay)
-- [ ] Ambulance receiving capability (designation levels: JP 救急告示 / US Trauma Level)
-- [ ] Hospital accreditation and certification effects on available services
-- [ ] Parking, physical plant — not clinically relevant but affects simulation realism?
 
 ## Design Notes
 - Hospital scale is the single most impactful configuration parameter after country selection

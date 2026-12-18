@@ -23,12 +23,13 @@ row respectively.
 - **Context resolution**: `terminal` if the patient died, otherwise
   `icu` if the encounter escalated to ICU, otherwise `routine`. Older
   age bands and higher-severity contexts skew toward DNR / Comfort.
-- **Airway decision (Issue #3551)**: the enricher runs after the stay, so
+- **Airway decision**: the enricher runs after the stay, so
   the daily loop decides first whether the patient has declined
   intubation: `airway_declined(age, country, rng)` is one draw from
   the stay's RNG, made at the first escalation and kept on the run
-  (`_Run.airway_decided`), so asking again gives the same answer (probability = the share of the ICU-context weights of the tiers flagged
-  `declines_intubation`, i.e. `dnr_dni` and `comfort`). A declining patient
+  (`_Run.airway_decided`), so asking again gives the same answer. The probability
+  (`airway_declined_probability(age, country)`) is the share of the ICU-context weights of the
+  tiers flagged `declines_intubation`, i.e. `dnr_dni` and `comfort`. A declining patient
   is not intubated when the airway threshold is crossed
   (`CIFPatientRecord.airway_declined`), and the enricher then samples only
   the declining tiers (`airway="declined"`); a stay with an intubation
@@ -50,7 +51,7 @@ building blocks directly:
 from clinosim.modules.code_status.engine import (
     assign_code_status,   # (age, context, country, rng, *, airway="") -> SNOMED code str
     assign_tier,          # same, returns the tier dict (key, snomed, en, ja, declines_intubation)
-    airway_declined,      # (age, country, encounter_id) -> bool (Issue #3551)
+    airway_declined,      # (age, country, rng) -> bool
     load_reference,       # -> {observable_snomed, age_bands, tiers}
     load_rates,           # (country) -> {context: {age_band: [w_full, w_dnr, w_dnr_dni, w_comfort]}}
 )
@@ -71,13 +72,14 @@ wraps it with the gate + sub-seed derivation described below.
 
 ## Dependencies
 
-- `clinosim.modules._shared` — `is_us` / `is_jp` (country dispatch),
-  `normalize_probabilities` (weight normalisation with `fallback="raise"`),
+- `clinosim.modules._shared` — `normalize_probabilities` (weight normalisation with `fallback="raise"`),
   `get_attr_or_key` / `set_attr_or_key` (dict-or-dataclass dual-access
   in the enricher).
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
-- `clinosim.codes` (indirect, via the FHIR builder) — SNOMED display
-  lookup for the emitted `Observation.code` + `valueCodeableConcept`.
+- `clinosim.codes` — `code_exists` (load-time check that every SNOMED code is
+  registered); the FHIR builder (indirect) looks up the display of the emitted
+  `Observation.code` + `valueCodeableConcept`.
+- `clinosim.countries` — `optional_country_yaml` (the per-country rate file).
 - No dependency on any other `clinosim.modules.*`.
 
 ## Constants and configuration
@@ -97,7 +99,7 @@ wraps it with the gate + sub-seed derivation described below.
     - `dnr_dni` — **also 304253006**; SNOMED CT International has no
       distinct active concept for the DNR + DNI combination, so the
       tier label carries the DNI distinction while the code is shared.
-    - `comfort` — **also 304253006** (Issue #2649): comfort care is a
+    - `comfort` — **also 304253006** comfort care is a
       not-for-resuscitation status; 103735009 is a
       procedure, not a resuscitation status value.
   - Observable + resuscitation codes were $lookup-verified active
@@ -108,9 +110,9 @@ wraps it with the gate + sub-seed derivation described below.
   — country-specific `weights[context][age_band] = [full, dnr, dnr_dni, comfort]`
   distributions summing to 1. `load_rates` returns `{}` for
   unsupported countries so a new country will not silently inherit
-  US rates (2026-07-02 grand-design review contract), and
+  US rates , and
   `assign_code_status` then returns `""` (no code status) without
-  drawing (#2197).
+  drawing.
 
 ## Directory contents
 
@@ -144,7 +146,7 @@ Registered in
 | CSV adapter | [`clinosim/modules/output/csv_adapter.py`](../output/csv_adapter.py) (`convert_cif_to_csv`) | Writes `code_status.csv` from `record["code_status"]`. |
 | FHIR `Observation` builder | [`clinosim/modules/output/fhir_r4/conditions/code_status.py`](../output/fhir_r4/conditions/code_status.py) (`_bb_code_status`) | Survey-category `Observation` with opaque id `codestatus-<hash>` derived from the encounter id (kept as an identifier), `code` = observable 304251008, `valueCodeableConcept` = tier SNOMED, `effectiveDateTime` = admission datetime. JP encounters additionally carry `meta.profile = JP_Observation_Common`. |
 | US advance directives (Issue #4834) | [`clinosim/modules/output/fhir_r4/conditions/advance_directive.py`](../output/fhir_r4/conditions/advance_directive.py) | Reads `record["code_status"]` (and `airway_declined`, `deceased`) of every record of a patient, so the patient's POLST / do-not-resuscitate order and treatment preference say what the stay's code status says; see the conditions README. FHIR-only: no CIF change. |
-| Enricher registry | [`clinosim/simulator/enrichers.py:267`](../../simulator/enrichers.py) | POST_RECORDS registration. |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_RECORDS registration. |
 
 ## Testing
 
@@ -160,7 +162,7 @@ Individual files:
 - [`tests/unit/modules/code_status/test_code_status_data.py`](../../../tests/unit/modules/code_status/test_code_status_data.py)
   — YAML shape.
 - [`tests/unit/modules/code_status/test_code_status_codes.py`](../../../tests/unit/modules/code_status/test_code_status_codes.py)
-  — SNOMED code authority + active-concept checks (PR #68).
+  — SNOMED code authority + active-concept checks.
 - [`tests/unit/output/test_code_status_csv.py`](../../../tests/unit/output/test_code_status_csv.py)
   — CSV row emission.
 - [`tests/integration/test_code_status_enricher.py`](../../../tests/integration/test_code_status_enricher.py)

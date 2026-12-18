@@ -22,9 +22,10 @@ AD-54)。
   なし)。`assign_personal` は素の `NationalIdentity(country="US")` を
   返し SSN は生成しない。従来の `insurance_type` 文字列は引き続き
   [`clinosim.modules.patient.activator`](../patient/README.ja.md) で
-  別途 sample される。enricher は `enabled=lambda c:
-  c.jp_insurance_numbers if is_jp(c.country) else True` のため、JP は
-  `--no-jp-insurance` opt-out に従い、US は常に実行。
+  別途 sample される。enricher は `enabled=identity_enabled` (`assign.py`) で、国別プロファイルが
+  付番を任意とし (`features.insurance_numbers_optional`、JP のみ) かつ run が
+  無効にした場合を除いて実行する。JP は `--no-jp-insurance` opt-out に従い、
+  US は常に実行。
 - **sim 途中の新生児** (Issue #1581): `assign_identity_for_person` が
   1 人分の identity timeline を付与し、`Household.identity_latent` に
   保存済みの世帯潜在変数を再利用する。新生児登録時に
@@ -90,7 +91,8 @@ README は重複するだけになる。
 
 ## 依存
 
-- `clinosim.modules._shared` — `is_jp`, `is_us` (canonical 国 predicate)。
+- `clinosim.country_profile` — `country_profile(country).feature(...)`、
+  `implementation` / `register_implementation` (provider dispatch)。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`。
 - `clinosim.types` — `IdentityTimeline`, `NationalIdentity`,
   `InsuranceEnrollment` (`clinosim.types` から import)。
@@ -159,7 +161,7 @@ reference data は `clinosim/locale/{jp,us}/identity.yaml`、enricher entry
 `register_builtin_enrichers` で登録:
 
 - `name="identity"`, `stage=POST_POPULATION`, `order=10`,
-  `enabled=lambda c: c.jp_insurance_numbers if is_jp(c.country) else True`。
+  `enabled=identity_enabled` (国別プロファイルが付番を任意とする国 (JP) で `--no-jp-insurance` が指定された場合を除き常に実行)。
 - POST_POPULATION パスの序盤に実行。order 10 は `allergy` と同順で
   name 順により `allergy` が先、以降の POST_POPULATION enricher より前。
 - `run` lambda は `ctx.population`, `ctx.config.country`,
@@ -169,8 +171,8 @@ reference data は `clinosim/locale/{jp,us}/identity.yaml`、enricher entry
 
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
-| Enricher registry | [`clinosim/simulator/enrichers.py:144-152`](../../simulator/enrichers.py) | POST_POPULATION order=10 登録。 |
-| `PersonRecord.identity` field | [`clinosim/types/population.py:98`](../../types/population.py) | 下流 code は本パス実行後に `person.identity.national` / `person.identity.enrollments` を読む。 |
+| Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_POPULATION order=10 登録。 |
+| `PersonRecord.identity` field | [`clinosim/types/population.py`](../../types/population.py) | 下流 code は本パス実行後に `person.identity.national` / `person.identity.enrollments` を読む。 |
 | FHIR `Patient` / `Coverage` builder | [`clinosim/modules/output/fhir_r4/`](../output/fhir_r4/) | `Patient` にマイナンバー式 identifier、`Coverage` に保険証情報 (JP) / payer enrollment (US) を emit。 |
 | 新生児登録 | [`clinosim/modules/population/person_init.py`](../population/person_init.py) | sim 途中の新生児に `assign_identity_for_person` を呼ぶ (Issue #1581)。 |
 

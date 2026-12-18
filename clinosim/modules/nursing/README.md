@@ -6,9 +6,9 @@ Assigns a primary nurse to every inpatient / ICU / rehab-inpatient
 encounter (POST_ENCOUNTER enricher, registered as
 **`nursing_assignment`**), and publishes the reference scaffolding
 (ADL categories, risk-assessment types, disease-specific nursing
-focus) that future narrative and assessment work will consume.
+focus) that no generator reads yet.
 
-**Naming disambiguation (AGENTS.md, AD-64).** The simulator has two
+**Naming disambiguation.** The simulator has two
 distinct enrichers whose names both start with "nursing":
 
 - **`nursing_assignment`** — lives in THIS package
@@ -136,11 +136,10 @@ neither is in `__init__.__all__`.
   `interventions` that does not map each language to a list, and
   `adl_categories` / `risk_assessments` keys that differ from
   `SUPPORTED_ADL_CATEGORIES` / `SUPPORTED_RISK_ASSESSMENTS` in either
-  direction. Any drift raises at load time — the standard PR-90
-  silent-no-op defense.
+  direction. Any drift raises at load time (the silent-no-op defense).
 - **Scaffolding note**: `load_nursing_assessment` currently has no
   live consumers; the data is loaded only by its own unit tests.
-  Downstream narrative work (β-JP-1) is the intended reader.
+  It is reference data kept for later narrative work.
 
 ## Directory contents
 
@@ -178,8 +177,8 @@ Registered in
 | Consumer | Where | Role |
 |---|---|---|
 | FHIR `CareTeam` builder | [`clinosim/modules/output/fhir_r4/encounters/care_team.py`](../output/fhir_r4/encounters/care_team.py) | Emits `primary_nurse_id` as `CareTeam.participant[1].member` — only when non-empty (attending physician is participant[0]). |
-| FHIR nursing flowsheet performer fallback | [`clinosim/modules/output/fhir_r4/procedures/nursing.py`](../output/fhir_r4/procedures/nursing.py) (`_bb_nursing_observations`) | RM-1: uses `primary_nurse_id` as the default `performer` on nursing survey Observations when no per-observation performer is set. |
-| FHIR Practitioner emission | [`clinosim/modules/output/fhir_r4/lib/inline_bb.py`](../output/fhir_r4/lib/inline_bb.py) (`_bb_practitioners`) | RM-1: emits each encounter's `primary_nurse_id` as a `Practitioner` so the nursing-Observation performer reference resolves. |
+| FHIR nursing flowsheet performer fallback | [`clinosim/modules/output/fhir_r4/procedures/nursing.py`](../output/fhir_r4/procedures/nursing.py) (`_bb_nursing_observations`) | Uses `primary_nurse_id` as the default `performer` on nursing survey Observations when no per-observation performer is set. |
+| FHIR Practitioner emission | [`clinosim/modules/output/fhir_r4/lib/inline_bb.py`](../output/fhir_r4/lib/inline_bb.py) (`_bb_practitioners`) | Emits each encounter's `primary_nurse_id` as a `Practitioner` so the nursing-Observation performer reference resolves. |
 | Enricher registry (`nursing_assignment`) | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) (`register_builtin_enrichers`) | POST_ENCOUNTER order=94 registration. |
 
 ## Testing
@@ -202,7 +201,7 @@ Individual files:
   — POST_ENCOUNTER enricher end-to-end.
 - [`tests/integration/test_fhir_nursing.py`](../../../tests/integration/test_fhir_nursing.py)
   — FHIR flowsheet Observation emission (touches this module through
-  the RM-1 performer fallback).
+  the performer fallback).
 
 ## Ownership
 
