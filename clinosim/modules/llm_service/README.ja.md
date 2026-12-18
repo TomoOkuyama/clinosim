@@ -165,7 +165,7 @@ clinosim/modules/llm_service/
     task_categories.yaml         LLMTaskType -> judgment / narrative (TASK_CATEGORY)
     task_loincs.yaml             LLMTaskType -> LOINC (DOCUMENT_LOINC)
   providers/                     LLMProvider Protocol + 4 concrete provider (bedrock/ollama/vllm/mock)。anthropic_direct は bundle 外 (register_provider で追加)
-  SPEC.md                        拡張設計参考 (runtime data ではない)
+  SPEC.md / SPEC.ja.md           仕様書 (呼び出しの流れ、タスク、プロンプト、キャッシュ、設定、プロバイダ)
 ```
 
 **`audit.py` / `enricher.py` は存在しない**。
