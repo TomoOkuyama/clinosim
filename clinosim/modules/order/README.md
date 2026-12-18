@@ -100,7 +100,7 @@ ServiceRequest.
   antibiotic-regimen construction
   ([`antibiotic`](../antibiotic/README.md)).
 
-### Chemotherapy cycle order emission (v0.5 → v0.6.0)
+### Chemotherapy cycle order emission
 
 For each `chemo_visit` LifeEvent (see
 [`clinosim.modules.population`](../population/README.md)), the
@@ -108,9 +108,8 @@ outpatient encounter builder consumes the regimen definition from
 [`clinosim/locale/shared/chemo_regimens.yaml`](../../locale/shared/chemo_regimens.yaml)
 and emits — for every drug in the regimen's `cycle_orders` list — one
 `MedicationRequest` **plus** one `MedicationAdministration`, both
-sharing the same `order_id`. This is the Tier-3-A slice-2 shape:
-paired Order + MAR per cycle-day-1 drug, rather than a single
-chronic daily home medication. Oral daily chemo (Capecitabine,
+sharing the same `order_id`. Each cycle drug is a paired
+Order + MAR, rather than a single chronic daily home medication. Oral daily chemo (Capecitabine,
 Tamoxifen, Anastrozole, Bicalutamide) continues to flow through the
 existing `chronic_medications.yaml` home-medication path — those
 ARE daily home meds, not cycle drugs. The MRs / MARs carry
@@ -146,7 +145,7 @@ from clinosim.modules.order import (
 
 # Order engine (imported directly by each simulator)
 from clinosim.modules.order.engine import (
-    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_time, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None) -> list[Order]
+    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_time, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None, course_time_scale=1.0) -> list[Order]
     place_daily_lab_orders,             # (protocol, patient_id, encounter_id, day_number, order_time, lab_frequency_multiplier, rng, ordered_by="") -> list[Order]
     place_imaging_orders,               # (disease_protocol, encounter_id, patient_id, admission_dt, day_index, severity, rng, sequence_counter, ed_period=None) -> list[Order]
     drop_legacy_duplicate_imaging,      # (admission_orders, structured_orders) -> list[Order]
@@ -197,7 +196,7 @@ from clinosim.modules.order.supersede import (
 
 # Weight- / BSA-based dose amounts (Issue #2750)
 from clinosim.modules.order.absolute_dose import (
-    absolute_dose,                      # (value, unit, height_cm, weight_kg, *, text="") -> (amount, unit) | None; a "max N mg" in text caps it (Issue #2991)
+    absolute_dose,                      # (value, unit, height_cm, weight_kg, *, text="", cap_quantity=None) -> (amount, unit) | None; a "max N mg" in text caps it (Issue #2991)
     is_per_body_unit,                   # (unit) -> bool ("mg/kg", "mg/m2")
     body_surface_area,                  # (height_cm, weight_kg) -> m2 (Mosteller)
     is_continuous_infusion,             # (frequency, name="") -> bool
@@ -308,8 +307,8 @@ from clinosim.modules.order.medication_course import (
 
 # The stop marker: the one writer of a DISCONTINUE: order and its typed stop event (Issues #3989, #4180)
 from clinosim.modules.order.stop_marker import (
-    stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
-    STOP_REASONS,                       # frozenset: archetype_switch, antithrombotic_plan, complication_hold, complication_stop, interaction_yield, admission_hold, and (Issue #4353) superseded, oral_intake_resumed, maintenance_fluid_day_limit, subcutaneous_insulin_transition, hemodynamics_stable, de_escalation, renal_dose_change, therapeutic_anticoagulation, and (Issue #4422) renal_withhold (Order.stop_reason)
+    stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="", stop_action="") -> Order
+    STOP_REASONS,                       # frozenset: archetype_switch, antithrombotic_plan, complication_hold, complication_stop, interaction_yield, admission_hold, and (Issue #4353) superseded, superseded_with_another, oral_intake_resumed, maintenance_fluid_day_limit, subcutaneous_insulin_transition, hemodynamics_stable, de_escalation, renal_dose_change, therapeutic_anticoagulation, and (Issue #4422) renal_withhold, ketoacidosis_resolved (Order.stop_reason)
     stop_order,                         # (order, *, stop_reason) -> None: stop an order without a marker and record why (Issue #4353)
 )
 ```
@@ -581,7 +580,7 @@ clinosim/modules/order/
     permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)
     calvert_dosing.yaml              Calvert formula constant and estimated-GFR cap read by absolute_dose.calvert_dose (Issue #4292)
     prn_bronchodilator_trigger.yaml  respiratory-distress trigger and minimum interval of an as-needed short-acting bronchodilator, read by prn_bronchodilator.py (Issue #4048)
-  SPEC.md                            extended design reference (not runtime)
+  SPEC.md                            specification of the order module (as implemented)
 ```
 
 The module has **no `enricher.py`** — order placement is called

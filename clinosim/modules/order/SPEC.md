@@ -1,448 +1,50 @@
 # order — Order Lifecycle Management
 
-> **Status: design document.** Most of this file is the original design.
-> The implemented API, files and consumers are in [`README.md`](README.md)
-> (see also the "Implementation status" note under "Internal Design").
-> Symbols named only here — `DiagnosticDecision`, `TreatmentPlan`,
-> `EncounterEvent`, `HospitalProfile`, `OrderEvent` — do not exist.
+> The implemented API, files and consumers are in [`README.md`](README.md);
+> this page specifies the behaviour. Settings that were designed and never
+> built are listed under "Not implemented" at the end.
 
 ## Purpose
-Manage the full lifecycle of clinical orders: from order entry through execution to result reporting. Provides a unified model for lab orders, imaging orders, medication orders, procedure orders, and consultation requests — each with appropriate timing, delays, and status tracking.
+Build the clinical orders of a stay (labs, imaging, medications, supportive treatments) from the disease protocol and the encounter, give each order its time stamps and result time, and own the medication-order rules that decide what is given, stopped or superseded: dose text parsing, renal and pediatric doses at placement, the MAR schedule, stop markers, supersession and the take-home prescription closures.
 
 ## Inputs
-- `DiagnosticDecision` / `TreatmentPlan`: Clinical decisions that generate orders
-- `EncounterEvent`: Current encounter context (determines ordering patterns and urgency)
-- `HealthcareSystemConfig`: Country-specific ordering patterns
-- `HospitalProfile`: Available equipment and services (Mode 2: current queue status)
-- `StaffRoster`: Ordering physician, executing staff
+- the disease protocol (`order_protocols`, `drugs`, `imaging_orders` of `DiseaseProtocol`), the country, the patient's age and weight, the admission time and, for a patient admitted through the ED, the ED period
+- the hospital operational state (`facility.HospitalState`) and the hospital operations configuration, for result times
+- the stay's `numpy` RNG, passed by the caller
 
 ## Outputs
-- `Order`: Structured order with type, urgency, status, timestamps
-- `OrderEvent`: State transitions in the order lifecycle (placed → collected → resulted)
-- `OrderResult`: Final result linked back to the order (lab value, imaging report, etc.)
+- `Order` (`clinosim/types/encounter.py`): type, urgency, status, placement time, dose, route and frequency, `prior_order_id`, `stops_order_id`, `stop_reason`, `order_set` and so on
+- result times for lab and imaging orders (`calculate_result_time_from_state`)
+- `MedicationAdministration` records (`mar.generate_mar`, `placed_order_mar`)
+- status changes after the stay (`discontinue_flip`, `supersede`)
 
 ## Dependencies
-- `encounter` (provides workflow context and urgency level)
-- `diagnosis` / `treatment` (generates order requests)
-- `staff` (ordering and executing practitioners)
-- `facility` (equipment availability)
-- `observation` (receives lab/imaging orders, returns results)
+- `facility` (hospital state and delay limits), `observation` (panel definitions, lab names, reference data), `imaging` (modalities, body sites), `drug_safety` (the verdict on a placed medication), `renal` (renal dose bands), `staff` (the nurse of an administration), `clinosim.codes` (drug identity), `disease` (the protocol and its `first_line` select values)
+- the callers are the encounter simulators and the daily loop (`clinosim/simulator/`); the module has no enricher of its own besides the two POST_ENCOUNTER enrichers `discontinue_flip` and `supersede_orders`
 
-## Confirmed Specifications
+## Specification
 
-### Order types
+### Order types and states
+`OrderType` has eight values: `lab`, `imaging`, `medication`, `procedure`, `consultation`, `diet`, `therapy` and `infection_control`. A supportive or treatment line is assigned to `medication`, `procedure` or `therapy` by `treatment_classifier.py` (the one keyword table). `OrderStatus` has seven values: `placed`, `accepted`, `in_progress`, `resulted`, `reviewed`, `cancelled` and `stopped`. There is no per-transition lifecycle of an order (collection, processing, dispensing and so on): an order carries its placement time, a result time for labs and imaging, and a final status; a medication order is given through the MAR (below).
 
-| Order type | Examples | Key lifecycle |
-|---|---|---|
-| `lab` | CBC, CRP, blood culture, urinalysis | Order → specimen collection → lab processing → result → review |
-| `imaging` | X-ray, CT, MRI, ultrasound | Order → scheduling → procedure → image acquisition → interpretation → report |
-| `medication` | IV antibiotics, oral meds, PRN | Order → pharmacy verification → dispensing → administration → monitoring |
-| `procedure` | Central line, intubation, surgery | Order → consent → scheduling → preparation → execution → documentation |
-| `consultation` | Cardiology consult, ID consult | Order → notification → specialist review → consultation note → recommendations |
-| `diet` | NPO, clear liquids, regular, diabetic, renal, low-salt, tube feeding | Order → kitchen notification → meal delivery. Diet advancement: NPO→clear→soft→regular |
-| `therapy` | PT, OT, speech therapy | Order → scheduling → session → progress note |
-| `infection_control` | Standard, contact, droplet, airborne precautions | Order → nursing notification → isolation setup → PPE compliance monitoring |
-| `nutrition_consult` | Dietitian consultation | Order → scheduling → assessment → recommendation note |
+### Order placement
+- `place_admission_orders` reads `order_protocols.admission_orders` (`labs`, `imaging`, `supportive`) and the `drugs` blocks of the protocol for the country, and returns the admission orders: a lab list is grouped into panels (`panel_grouping.classify_lab_specs`, priority `ABG, CBC, BMP, LFT, Lipid, Coag, UA, Checkup`; a stand-alone lab is its own order), a drug entry becomes one order (or a one-time loading order plus the maintenance order that replaces it, or a bolus plus an infusion), supportive lines become orders unless they only point to the drugs section, and every order carries its `order_set` (`admission_initial` or `admission_care`). Every order is written at the admission time plus a placement offset drawn from `_order_placement_timing.py` (labs 5 min, drugs 30, imaging 20, supportive lines 45; standard deviations 3, 10, 8 and 15); for a patient admitted through the ED the initial work-up is placed within the ED period.
+- `place_daily_lab_orders` reads `daily_monitoring.labs` each hospital day: an entry with `probability` below 1 is drawn, `every_3_days` applies on every third day, and a `daily` entry is skipped on a day with probability `1 - modifier x lab_frequency_multiplier` when that product is below 1 (`japan_modifier` is an optional per-entry key, default 1; `lab_frequency_multiplier` is set per country in `clinosim/config/<country>.yaml`: 1.3 for Japan, 0.8 for the US).
+- `place_imaging_orders` places the protocol's `imaging_orders` (structured entries with `day`, `only_if_severity`) and is the single entry point of the imaging order chain.
+- The drug-safety gate (`drug_safety`) is applied to the placed medication orders by the caller (`simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders`), not by this module.
 
-### Order lifecycle state machine
+### Result times
+Without a hospital state (`calculate_result_time_from_state` falls back to these):
+- Lab (`calculate_lab_result_time`): a base delay drawn from a normal distribution, 45 min (SD 15) for `stat` and 120 min (SD 30) otherwise; on a weekend multiplied by 1.5 (and by a further 1.3 when not `stat`); with probability 0.15 an exponential extra delay (mean 30 min); in the evening (17:00-22:00) multiplied by 1.2; never below 15 min. A routine order collected at night (22:00-06:00) waits for the morning run at 06:30 and is resulted 90 min (SD 30) after it; a `stat` order is not deferred, and neither is a specimen collected in the ED phase of an ED admission (`ed_collected`). The delay is held at the cap of the hospital operations configuration (`delay_limits.lab.max_delay_min`) by `lab_result_time`, the one rule of both lab models.
+- Imaging (`calculate_imaging_result_time`): a scheduling delay by urgency and modality (`stat` CT/MRI 60 min, SD 20; `stat` other 30, SD 10; routine MRI 24 h, SD 8 h; routine CT 4 h, SD 2 h; routine echo or ultrasound 3 h, SD 1 h; routine other 60 min, SD 30), on a weekend multiplied by 1.5 and a routine MRI pushed a further 24 h, a routine order at night waiting for 06:00, plus a reporting delay (`stat` 30 min, SD 10; routine 4 h, SD 2 h), at least 15 min in total.
+With a hospital state (the normal case, `HospitalState` is created per run): the delay is `facility.HospitalState.calculate_delay(resource, urgency, hospital_ops)` (the base processing time of the resource divided by one minus the queue utilisation and by the staffing, capped by the resource's `delay_limits`), multiplied by `1 + N(0, 0.2)`, at least 10 min, then held at the cap and, for a routine lab, deferred to the morning run like the stand-alone model; the resource stays busy until the result time. `order_resource_type` maps an order to `lab`, `ct`, `mri`, `xray` or `ultrasound`; a medication, diet or other order has no resource and gets a result offset of 5 min. `replay_order_to_state` repeats the queue effect of a cached admission's orders. All timing constants are in `_lab_result_timing.py`, `_imaging_result_timing.py`, `_order_placement_timing.py` and `_state_delay_thresholds.py`.
 
-```
-draft → placed → accepted
-                    ├── lab:        collecting → processing → resulted → reviewed
-                    ├── imaging:    scheduled → in_progress → interpreted → reported → reviewed
-                    ├── medication: verified → dispensed → administered → (next dose...)
-                    ├── procedure:  consented → scheduled → in_progress → completed → documented
-                    ├── consult:    notified → in_progress → completed → reviewed
-                    └── ...
-                    
-Any state → cancelled (with reason)
-Any state → modified (creates new version)
-```
-
-### Timing model
-
-Each transition has a delay drawn from a distribution that depends on:
-- Order urgency (STAT / urgent / routine)
-- Time of day (business hours vs. night/weekend)
-- Hospital scale (large hospital = faster in-house processing)
-- Country norms
-
-| Transition | STAT | Urgent | Routine |
-|---|---|---|---|
-| Lab: order → collection | 5–15 min | 15–30 min | 30–120 min |
-| Lab: collection → result | 30–60 min | 1–2 h | 2–4 h |
-| Lab: blood culture → final | — | — | 48–72 h |
-| Imaging: order → procedure (X-ray) | 15–30 min | 1–2 h | 2–8 h |
-| Imaging: order → procedure (CT) | 30–60 min | 2–4 h | 4–24 h |
-| Imaging: procedure → report | 15–30 min | 1–2 h | 2–8 h |
-| Medication: order → first dose (IV) | 10–30 min | 30–60 min | 1–2 h |
-| Consult: order → initial review | 30–60 min | 2–4 h | 4–24 h |
-
-### Night/weekend effects
-
-| Factor | Impact |
-|---|---|
-| Night (22:00–06:00) | Only STAT orders processed; routine deferred to morning |
-| Weekend | Reduced lab menu; non-urgent imaging deferred; fewer consultants |
-| Holiday | Similar to weekend but more severe; skeleton staffing |
-
-### Order sets (bundled orders)
-
-Disease protocols define order sets — groups of orders placed together:
-- Admission order set (labs + imaging + meds + diet + activity level)
-- Daily monitoring set (vitals schedule + routine labs)
-- Pre-op order set
-- Discharge order set (prescriptions + follow-up appointments)
-
-These are defined in the `disease` module's protocol YAML and executed by the `order` module.
-
-### Mode 1 vs Mode 2 differences
-
-| Aspect | Mode 1 | Mode 2 |
-|---|---|---|
-| Processing delays | Drawn from timing distributions | Adjusted by current queue length |
-| Equipment availability | Always available | CT/MRI may have wait queue |
-| Lab batching | Not modeled | Routine labs batched for morning draw |
-| Medication availability | Always in stock | Pharmacy inventory constraints possible |
-
-### Temporal effects on order processing
-
-Order turnaround times are not constant — they vary by time-of-day, day-of-week, season, and equipment load:
-
-| Factor | Effect on turnaround |
-|---|---|
-| **Night (22:00–06:00)** | Only STAT processed; routine queued for morning. Lab turnaround +30–60 min (skeleton staff) |
-| **Weekend** | Reduced lab menu (some tests batched for Monday). Non-urgent imaging deferred. No pathology processing |
-| **Monday morning** | Backlog from weekend: lab queue spike, imaging schedule packed |
-| **Health checkup season (JP, May–Oct)** | Morning lab and imaging capacity partially consumed by checkup patients; clinical orders may be delayed |
-| **Year-end/holidays** | Outsourced labs have longer turnaround (courier schedules). Minimum staffing |
-| **Equipment downtime** | Orders rerouted or deferred; STAT imaging may require ambulance transfer to nearby facility (small hospitals) |
-
-### Equipment capacity constraints
-
-Order processing time depends on equipment throughput (defined in `facility`):
-- When equipment utilization > 80%: routine orders experience increasing delays
-- When utilization > 95%: only STAT orders processed; routine deferred
-- Mode 1: delays drawn from distributions that implicitly reflect average load
-- Mode 2: actual queue-based processing with real contention
-
----
-
-## Internal Design
-
-> **Implementation status.** This section is the original design. The
-> shipped module does not implement `place_from_protocol`,
-> `calculate_order_timeline`, `TimingDistribution`,
-> `on_specimen_collected` or `expand_medication_schedule`, nor the
-> per-transition lifecycle above: `OrderStatus` is only `placed` /
-> `accepted` / `in_progress` / `resulted` / `reviewed` / `cancelled` /
-> `stopped`, and `OrderType` has no `nutrition_consult`. Orders are
-> built by `engine.place_admission_orders` / `place_daily_lab_orders` /
-> `place_imaging_orders`; result times come from
-> `calculate_result_time_from_state` (hospital-state queue delay, or
-> `calculate_lab_result_time` with night deferral of non-STAT orders
-> when no hospital state is passed). The administrations of a hospital
-> day come from `mar.generate_mar` (Issue #4206). Timing scalars live in the
-> `_*_timing.py` / `_state_delay_thresholds.py` files, not YAML. See
-> [`README.md`](README.md).
-
-### Core concept: Order as time-bound event stream
-
-The order module converts clinical decisions into a stream of time-stamped events. Each order creates multiple events (placed, collected, resulted, reviewed) with realistic time gaps. This event stream drives the observation module (when to generate lab values) and the nursing module (when to administer medications).
-
-```
-Clinical decision (encounter/diagnosis/treatment)
-  ↓
-order.place_from_protocol(protocol_orders, patient, context)
-  ↓
-For each order:
-  1. Create Order with status=PLACED, timestamp=now
-  2. Calculate transition times:
-     placed → next_state: sample from timing distribution(urgency, time_of_day, facility)
-  3. Schedule future events:
-     collection_time, result_time, review_time
-  4. At collection_time:
-     → nursing module collects specimen (or radiology performs scan)
-     → observation module generates value at this timepoint using physiology state
-  5. At result_time:
-     → Order.result populated with observation-generated value
-     → Order.status = RESULTED
-  6. At review_time:
-     → staff.assign_reviewer → physician reviews result
-     → diagnosis/treatment may react to result (feedback loop)
-```
-
-### Protocol expansion algorithm
-
-Converts disease protocol YAML into concrete orders:
-
-```python
-def place_from_protocol(protocol_section: str, patient: PatientProfile, 
-                         encounter: Encounter, disease_protocol: dict,
-                         healthcare_config: HealthcareSystemConfig) -> list[Order]:
-    """
-    Expand a protocol section (admission_orders, daily_monitoring, trigger) 
-    into concrete Order instances.
-    """
-    orders = []
-    protocol = disease_protocol["order_protocols"][protocol_section]
-    
-    # Labs
-    for lab_spec in protocol.get("labs", []):
-        # Check if this lab is available at this facility
-        if not facility_has_lab(lab_spec["test"], encounter.hospital):
-            if lab_spec.get("urgency") == "stat":
-                # STAT but not available: mark as outsourced with longer turnaround
-                lab_spec["outsourced"] = True
-            else:
-                continue  # skip unavailable routine tests at small hospitals
-        
-        # Apply country-specific frequency multiplier for daily monitoring
-        if protocol_section == "daily_monitoring":
-            freq = lab_spec.get("frequency", "daily")
-            multiplier = healthcare_config.lab_frequency_multiplier
-            if multiplier < 1.0 and freq == "daily":
-                # US: some daily labs become every-other-day
-                if random() > multiplier:
-                    continue  # skip this day
-        
-        order = Order(
-            order_id=generate_id(),
-            encounter_id=encounter.encounter_id,
-            patient_id=patient.patient_id,
-            order_type=OrderType.LAB,
-            order_code=lab_spec.get(f"code_{healthcare_config.lab_code_system.lower()}", lab_spec["test"]),
-            display_name=lab_spec["test"],
-            urgency=lab_spec.get("urgency", "routine"),
-            clinical_intent=f"{protocol_section}: {lab_spec['test']}",
-            ordered_datetime=encounter.current_time,
-            status=OrderStatus.PLACED,
-        )
-        
-        # Calculate timeline
-        timeline = calculate_order_timeline(order, encounter, patient.hospital)
-        order.scheduled_events = timeline
-        orders.append(order)
-    
-    # Imaging
-    for img_spec in protocol.get("imaging", []):
-        # Similar expansion logic...
-        order = create_imaging_order(img_spec, encounter, patient)
-        orders.append(order)
-    
-    # Medications
-    for med_spec in protocol.get("medications", {}).get(healthcare_config.country.lower(), []):
-        order = create_medication_order(med_spec, patient, encounter)
-        # Allergy check
-        if is_allergic(patient, order.medication_details.drug_code):
-            # Switch to alternative
-            alt = protocol["medications"].get("alternative_" + get_allergy_class(patient))
-            if alt:
-                order = create_medication_order(alt, patient, encounter)
-            else:
-                order.note = "ALLERGY - requires physician review"
-        orders.append(order)
-    
-    return orders
-```
-
-### Timing generation engine
-
-```python
-@dataclass
-class TimingDistribution:
-    mean_minutes: float
-    sd_minutes: float
-    min_minutes: float
-    max_minutes: float
-
-# Base timing tables (loaded from YAML config)
-LAB_TIMING = {
-    # (urgency, transition) → TimingDistribution
-    ("stat", "placed_to_collected"):     TimingDistribution(10, 5, 3, 20),
-    ("stat", "collected_to_resulted"):   TimingDistribution(45, 15, 20, 90),
-    ("urgent", "placed_to_collected"):   TimingDistribution(25, 10, 10, 60),
-    ("urgent", "collected_to_resulted"): TimingDistribution(90, 30, 40, 180),
-    ("routine", "placed_to_collected"):  TimingDistribution(60, 30, 20, 180),
-    ("routine", "collected_to_resulted"):TimingDistribution(180, 60, 60, 480),
-}
-
-IMAGING_TIMING = {
-    ("stat", "xray", "placed_to_performed"):    TimingDistribution(20, 10, 10, 45),
-    ("stat", "ct", "placed_to_performed"):      TimingDistribution(45, 20, 15, 90),
-    ("stat", "mri", "placed_to_performed"):     TimingDistribution(120, 45, 60, 240),
-    ("routine", "xray", "placed_to_performed"): TimingDistribution(180, 90, 60, 480),
-    ("routine", "ct", "placed_to_performed"):   TimingDistribution(360, 120, 120, 1440),
-    # Interpretation timing
-    ("stat", "any", "performed_to_reported"):   TimingDistribution(25, 10, 10, 60),
-    ("routine", "any", "performed_to_reported"):TimingDistribution(180, 60, 60, 480),
-}
-
-MEDICATION_TIMING = {
-    ("stat", "iv", "placed_to_administered"):    TimingDistribution(20, 10, 5, 45),
-    ("urgent", "iv", "placed_to_administered"):  TimingDistribution(45, 15, 15, 90),
-    ("routine", "iv", "placed_to_administered"): TimingDistribution(90, 30, 30, 180),
-    ("routine", "po", "placed_to_administered"): TimingDistribution(60, 20, 20, 120),
-}
-
-def calculate_order_timeline(order: Order, encounter: Encounter, 
-                              hospital: HospitalProfile) -> OrderTimeline:
-    """Generate realistic timestamps for each order state transition."""
-    
-    placed = order.ordered_datetime
-    urgency = order.urgency
-    
-    # Get base timing
-    if order.order_type == OrderType.LAB:
-        collect_dist = LAB_TIMING[(urgency, "placed_to_collected")]
-        result_dist = LAB_TIMING[(urgency, "collected_to_resulted")]
-    elif order.order_type == OrderType.IMAGING:
-        modality = get_imaging_modality(order)
-        collect_dist = IMAGING_TIMING[(urgency, modality, "placed_to_performed")]
-        result_dist = IMAGING_TIMING[(urgency, "any", "performed_to_reported")]
-    elif order.order_type == OrderType.MEDICATION:
-        route = order.medication_details.route
-        collect_dist = MEDICATION_TIMING[(urgency, route, "placed_to_administered")]
-        result_dist = None  # medications don't have "results" in the same way
-    
-    # Apply temporal modifiers
-    hour = placed.hour
-    is_night = hour < 6 or hour >= 22
-    is_weekend = placed.weekday() >= 5
-    
-    time_modifier = 1.0
-    if is_night:
-        if urgency == "routine":
-            # Routine at night: defer to morning
-            next_morning = placed.replace(hour=6, minute=30) + timedelta(days=1 if hour >= 6 else 0)
-            return OrderTimeline(
-                collection_time=next_morning,
-                result_time=next_morning + timedelta(minutes=result_dist.sample()),
-                deferred_reason="night_routine_deferred",
-            )
-        time_modifier *= 1.4  # STAT at night: slower (fewer staff)
-    
-    if is_weekend:
-        time_modifier *= 1.3
-    
-    # Apply hospital scale modifier
-    if hospital.scale == "small":
-        time_modifier *= 1.5  # smaller hospitals generally slower
-        # Check if test is outsourced
-        if order.order_type == OrderType.LAB and order.display_name not in hospital.lab_capacity.in_house_menu:
-            # Outsourced: result comes next business day
-            next_pickup = get_next_lab_pickup_time(placed, hospital)
-            return OrderTimeline(
-                collection_time=placed + timedelta(minutes=collect_dist.sample()),
-                result_time=next_pickup + timedelta(hours=hospital.lab_capacity.outsource_turnaround_days * 24),
-                outsourced=True,
-            )
-    
-    # Sample actual times
-    collect_delay = collect_dist.sample() * time_modifier
-    collected = placed + timedelta(minutes=collect_delay)
-    
-    if result_dist:
-        result_delay = result_dist.sample() * time_modifier
-        resulted = collected + timedelta(minutes=result_delay)
-    else:
-        resulted = None
-    
-    # Physician review: typically within 30 min for STAT, 2-4h for routine
-    if resulted:
-        review_delay = 30 if urgency == "stat" else Normal(120, 60).sample()
-        reviewed = resulted + timedelta(minutes=max(10, review_delay))
-    else:
-        reviewed = None
-    
-    return OrderTimeline(collected, resulted, reviewed)
-```
-
-### Integration with observation module
-
-When a lab order reaches "collecting" state, the observation module is called to generate the actual value:
-
-```python
-def on_specimen_collected(order: Order, state_history: list[PhysiologicalState],
-                           patient: PatientProfile) -> OrderResult:
-    """Called when specimen collection event occurs."""
-    
-    collection_time = order.scheduled_events.collection_time
-    
-    # Get the physiological state at collection time (with temporal lag per marker)
-    effective_state = physiology.get_effective_state_for_lab(
-        order.display_name, collection_time, state_history
-    )
-    
-    # Derive the "true" lab value from state
-    true_value = physiology.derive_lab_values(effective_state, patient, collection_time)
-    lab_name = order.display_name
-    base_value = true_value[lab_name]
-    
-    # Apply Layer 3: observation noise and artifacts
-    final_value = observation.apply_noise(lab_name, base_value, patient, collection_time)
-    
-    # Determine flags
-    ref_range = get_reference_range(lab_name, patient)
-    flag = None
-    if final_value > ref_range.high:
-        flag = "H"
-    elif final_value < ref_range.low:
-        flag = "L"
-    if is_panic_value(lab_name, final_value):
-        flag = "critical"
-    
-    return OrderResult(
-        result_datetime=order.scheduled_events.result_time,
-        performed_by=staff.get_on_duty_lab_tech(collection_time),
-        value=round(final_value, appropriate_precision(lab_name)),
-        unit=get_unit(lab_name),
-        reference_range=f"{ref_range.low}–{ref_range.high}",
-        flag=flag,
-    )
-```
-
-### Medication order recurring schedule
-
-Medication orders generate recurring administration events:
-
-```python
-def expand_medication_schedule(med_order: Order, encounter: Encounter) -> list[MedicationEvent]:
-    """Expand a medication order into individual administration events."""
-    
-    detail = med_order.medication_details
-    events = []
-    
-    # Parse frequency
-    schedule = parse_frequency(detail.frequency)
-    # "q6h" → every 6 hours
-    # "q8h" → every 8 hours
-    # "BID" → 08:00, 20:00
-    # "TID" → 08:00, 14:00, 20:00
-    # "once" → single dose
-    # "PRN" → no scheduled events (generated on demand)
-    
-    if schedule.is_prn:
-        return []  # PRN events are generated by nursing based on patient need
-    
-    # Generate events from first dose until order end
-    first_dose_time = med_order.scheduled_events.collection_time  # "collection" for meds = first administration
-    current_time = first_dose_time
-    
-    end_time = calculate_end_time(detail.duration, encounter)
-    
-    while current_time < end_time:
-        events.append(MedicationEvent(
-            scheduled_time=current_time,
-            order_id=med_order.order_id,
-            drug=detail.drug_name,
-            dose=detail.dose,
-            route=detail.route,
-        ))
-        current_time += schedule.interval
-    
-    return events
-```
+### Medication orders
+- `enrich_medication_order` / `parse_dose_string` read the dose, unit, route and frequency of a free-text dose; a phrase of cadence the engine cannot resolve raises instead of becoming daily; `protocol_medication_orders` builds the orders of a protocol drug entry. Dose ranges are resolved once at protocol load (`dose_range.py`); weight- and BSA-based amounts are computed by `absolute_dose.py`.
+- The dose is decided when an order is placed: a minor's weight-based dose (`pediatric_dose`), else the renal dose (`renal_placement`), through `dose_placement.decide_dose_at_placement`; the label dose limits of a country (`label_dose`) apply to ED and take-home prescriptions.
+- `mar.generate_mar` writes the administrations of a hospital day from the frequency of each placed order (`mar_schedule`), with the first-dose delay, PRN handling and the holds of `drug_safety`; it draws from the RNG only for the staff assignment. Orders placed outside the daily loop get RNG-free administrations from `placed_order_mar`.
+- `supersede` stops an earlier order that a later order of the same drug, or of a listed class switch (`reference_data/medication_supersede.yaml`), replaces, and drops the earlier order's doses after the switch; `prescription_supersede.prescription_closures` closes take-home prescriptions at export.
+- Not an order concern: the antibiotic regimen itself (`antibiotic`), the diagnosis behind an order (`diagnosis`) and the FHIR ServiceRequest (`output/fhir_r4/labs`).
 
 ### Medication course view (Issue #4187)
 
@@ -467,25 +69,5 @@ An order a module stops itself records why, through `stop_marker.stop_order(orde
 
 `anticoagulant_reversal.anticoagulant_reversal_orders` reads a disease protocol's per-country `drugs.anticoagulant_reversal` block (the hemorrhagic stroke protocol). The daily loop calls it on the admission day once the day's results are drawn, with the home medications whose `admission_hold` stop marker the protocol hold wrote, and places what it returns through the stay's drug-safety gate. For each held drug listed in `reference_data/anticoagulant_reversal.yaml` `reversals` for the country, every entry of the block whose catalog drug carries the drug's antidote class is ordered as one dose (`single_dose`), `order_delay_minutes` after the latest PT-INR (after the admission time without one): a prothrombin complex concentrate at the units per kg of the pre-treatment PT-INR band times the weight capped at `max_weight_kg` (no order below the first band or without an INR), andexanet alfa as the `low` or `high` regimen (a bolus, then a follow-on infusion written one first-dose delay span later so its dose is charted after the bolus; `prior_order_id` names the bolus), every other entry at the dose the protocol writes. The clinical intent names the held drug and, for the prothrombin complex, the pre-treatment PT-INR and the units per kg. The observation module ends warfarin's effect on the INR from the day after such an order (`medication_effect_reversal.yaml`). Pure function; draws nothing.
 
-## Open Questions
-- [ ] Order modification/cancellation rates (estimated 5–10% of orders are modified or cancelled)
-- [ ] Verbal orders in ED: physician gives verbal order → nurse enters → physician co-signs within 24h
-- [ ] Country-specific workflows: JP 院外処方箋 (external pharmacy prescription) vs US in-house pharmacy
-- [ ] PRN medication trigger logic: when does nursing decide to give PRN pain medication?
-- [ ] Blood product ordering workflow (type & screen → crossmatch → release → transfusion)
-
-## Design Notes
-- The order module is the **time bridge** between clinical decisions and observable data
-- The full chain is: diagnosis/treatment decides → order placed → order module calculates timing → at collection_time: physiology provides state, observation adds noise → result recorded → physician reviews → may trigger next clinical decision
-- This chain ensures every data point has a traceable origin with realistic timing
-- Order timing is one of the strongest realism signals: a CRP result at 03:00 from a routine order placed at 22:00 is unrealistic for a medium hospital
-- Outsourced labs at small hospitals create fundamentally different data patterns (results arrive next day, not same day)
-
-### Cross-module impact
-- **encounter**: Calls `place_from_protocol()` at admission, during daily rounds, and for trigger orders. Encounter drives the order module.
-- **physiology**: Provides state at collection time via `get_effective_state_for_lab()`. The order module tells physiology WHEN to generate a value.
-- **observation**: Applies Layer 3 noise to values derived by physiology. Called by order module at collection events.
-- **nursing**: Executes medication administration events generated by `expand_medication_schedule()`. Also executes specimen collection (phlebotomy) events.
-- **staff**: Assigns ordering physician, collecting nurse/technician, reporting technician, reviewing physician at each order lifecycle event.
-- **facility**: Provides equipment capacity and lab menu. Determines if a test is in-house or outsourced.
-- **disease**: Provides the protocol definitions that the order module expands into concrete orders.
+## Not implemented
+The original design also described a state machine with per-transition states (collecting, processing, dispensed, administered, consented and so on) and per-transition delay tables, `place_from_protocol`, `calculate_order_timeline`, `TimingDistribution`, `on_specimen_collected` (a lab value drawn at the collection time) and `expand_medication_schedule`; orders for nutrition consultation; outsourced laboratory tests with next-day results by hospital size; equipment utilisation thresholds (80% and 95%) and downtime; health-checkup-season and year-end effects; physician review times; order modification versions; verbal orders; the choice between an external and an in-house pharmacy; and a blood-product ordering chain. None of these exists; the timing above is what the code does.
