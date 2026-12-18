@@ -6,7 +6,7 @@ clinosim のアーキテクチャリファレンス。モジュール境界や c
 
 ## 内容
 
-**過去のルート `DESIGN.md` から分割** (Issue #568 PR B、2026-08-09):
+**基盤:**
 
 - [`design-principles.md`](design-principles.ja.md) — realism-above-all、
   モジュラアーキテクチャ、LLM integration、シミュレーションモード、
@@ -24,7 +24,7 @@ clinosim のアーキテクチャリファレンス。モジュール境界や c
 
 **アーキテクチャ決定記録 (ADR)。** 拡張ポイントを追加・変更する、CIF のスキーマや CIF が保持する内容を変える、拘束力のある仕様や過去の ADR から外れる、のいずれかに当たるプルリクエストは ADR を追加する。すべての記録はメンテナーが承認する。新しい記録は次の AD 番号で [`adr-history.ja.md`](adr-history.ja.md) と [`adr-history.md`](adr-history.md) に追記し、[`architecture-notes.ja.md`](architecture-notes.ja.md) (と英語版) の ADR 表に行を追加する。テンプレートと詳細は [`adr-history.ja.md` — 決定の記録](adr-history.ja.md#決定の記録) にある。
 
-**ルート `README.md` から抽出** (Issue #568 PR A):
+**概観ページ:**
 
 - [`module-architecture.md`](module-architecture.ja.md) — 高レベル
   モジュール階層化、依存方向、simulator / output サブシステムの
@@ -38,6 +38,5 @@ clinosim のアーキテクチャリファレンス。モジュール境界や c
 ## 関連
 
 - Design guides: [`../design-guides/`](../design-guides/README.ja.md)。
-- ルートポインタ: [`../../DESIGN.md`](../../DESIGN.ja.md) は上記 3
-  ファイルを指すランディングページに変更済。
+- ルートポインタ: [`../../DESIGN.md`](../../DESIGN.ja.md) は上記のページを指すランディングページ。
 - Per-module アーキテクチャ: `clinosim/modules/<X>/README.md`。

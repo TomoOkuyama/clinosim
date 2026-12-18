@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A2). Update the pointer in README when this file's heading changes. -->
-
 # Module Dependency Graph
 
 Conceptual data-flow view of the main modules. It is not the literal import graph: the diagram shows the order in which `clinosim/simulator/` calls the modules. The literal graph, which does have many module-to-module imports, is in [Import graph](#import-graph) below.

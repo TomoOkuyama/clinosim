@@ -102,7 +102,7 @@ clinosim は 3 層検証フレームワークを使用する:
 
 ---
 
-## 2. LLM 統合アーキテクチャ
+## 3. LLM 統合アーキテクチャ
 
 ### なぜ LLM
 
@@ -393,7 +393,7 @@ class NarrativeGenerator:
 | AD-20 | LLM graceful degradation: リトライ (3 回指数バックオフ) → テンプレート fallback → 構造のみ。シミュレーションは LLM 失敗で決して停止しない。 |
 | AD-21 | Vertical slice 実装: v0.1-alpha (1 患者 happy path) → v0.1-beta (集団 + archetype) → v0.1 (フル)。 |
 | AD-22 | 3 レベルテスト: unit (per module、<30 秒) → integration (モジュールチェーン、<5 分) → e2e (golden ファイル、<30 分)。 |
-| AD-23 | 患者レベル async LLM (Mode 1)。semaphore 経由の bounded concurrency。sync fallback は常に利用可能。 |
+| AD-23 | 患者レベル async LLM (Mode 1)。semaphore で並行数を制限し、sync fallback を持つ。未実装: 呼び出しは同期で、`clinosim narrate --concurrency N` が N 個のワーカースレッドを動かす。 |
 | AD-24 | JUDGMENT と NARRATIVE は独立に構成可能な LLM プロバイダ / モデルを使用。ローカル + クラウド、異なるモデルファミリ、異なる tier を mix 可能。`llm_service.yaml` の `judgment:` と `narrative:` セクションで構成。 |
 
 ### 再現性と seed 管理
@@ -407,79 +407,19 @@ class NarrativeGenerator:
 は seed が与えられれば完全決定的。しかし LLM 呼び出しは非決定性
 を導入 (temperature=0 でも API 呼び出し間で出力が変わりうる)。
 
-#### 解決: 階層 seed + LLM cache 分離
+#### 解決: 派生 sub-seed + LLM cache 分離
 
-> **実装:** `SeedManager` / `LLMResponseCache` クラスは存在しない。
-> sub-stream は `clinosim/seeding.py` から得る — enricher 別 offset
-> (`ENRICHER_SEED_OFFSETS`) を使う `derive_sub_seed(master_seed,
-> module_offset, key)`、simulator の phase (ライフイベント・入院・再入院・
-> 外来カレンダー・ED) 用の `derive_phase_rng(master_seed, PHASE_*, key)`、
-> salt 付きのエンティティ別 seed (例: `individual_lab_seed`。これら機能別 seed は AD-74 のもとで削除中)。いずれも `hash()` ではなく `hashlib` で導出し、
-> `derive_phase_rng` は `clinosim.determinism` の RNG proxy を返す。LLM cache は
-> `clinosim/modules/llm_service/cache.py` の `PromptCache`
-> (architecture-notes §8 参照)。以下のスケッチは当初設計。
-
-`SeedManager` は各モジュールに master seed から派生する決定的
-sub-seed を割り当てる。
-
-```python
-class SeedManager:
-    """全モジュールの再現可能な乱数生成を管理する。"""
-
-    def __init__(self, master_seed: int):
-        self.master_seed = master_seed
-        self.rng = numpy.random.default_rng(master_seed)
-        self._module_seeds = {}
-
-    def get_module_seed(self, module_name: str) -> int:
-        """各モジュールは master seed から派生する決定的 sub-seed を得る。"""
-        if module_name not in self._module_seeds:
-            self._module_seeds[module_name] = self.rng.integers(0, 2**32)
-        return self._module_seeds[module_name]
-
-    def get_patient_seed(self, patient_id: str) -> int:
-        """各患者はそのシミュレーション用の決定的 sub-seed を得る。"""
-        return hash((self.master_seed, patient_id)) % (2**32)
-```
+sub-stream は `clinosim/seeding.py` から得る。enricher 別 offset (`ENRICHER_SEED_OFFSETS`) を使う `derive_sub_seed(master_seed, module_offset, key)` と、simulator の phase (ライフイベント・入院・再入院・外来カレンダー・ED) 用の `derive_phase_rng(master_seed, PHASE_*, key)`。いずれも `hash()` ではなく `hashlib` で導出し、`derive_phase_rng` は `clinosim.determinism` の RNG proxy を返す。乱数を引くときの規則は [`../design-guides/determinism-and-rng-spec.ja.md`](../design-guides/determinism-and-rng-spec.ja.md) にある。LLM cache は `clinosim/modules/llm_service/cache.py` の `PromptCache` (architecture-notes §8 参照)。
 
 #### 再現性レベル
 
 | Level | 保証 | 達成方法 |
 | --- | --- | --- |
 | **Level 1: 構造** | 同患者、同疾患、同 encounter、同検査値、同タイムスタンプ | 全ルールベースモジュールに決定的 seed。LLM 依存なし。 |
-| **Level 2: 構造 + cached LLM** | Level 1 + 同一 narrative テキスト | LLM 出力を disk に cache (task_type + event_data hash キー)。再実行時 cache がロードされ LLM 呼び出しなし。 |
+| **Level 2: 構造 + cached LLM** | Level 1 + 同一 narrative テキスト | LLM 出力を disk に cache (prompt と model の SHA256 がキー。AD-41)。再実行時 cache がロードされ LLM 呼び出しなし。 |
 | **Level 3: フルフレッシュ** | 構造データ同一。LLM テキストは僅かに変動しうる。 | LLM は fresh 呼び出し (cache なし)。構造データは依然決定的。 |
 
-#### Seed 階層
-
-(当初設計のスケッチ。実装の sub-stream は上の注記にある
-`clinosim/seeding.py` の helper。)
-
-master_seed から派生する sub-seed (population_seed、disease_seed、
-staff_seed、encounter_seed、physiology_seed、order_seed、
-nursing_seed、observation_seed、llm_cache_key)。各モジュールは
-sub-seed から独自の `numpy.random.Generator` を初期化時に作成、
-それのみを使用。モジュール間で random state を共有しない。
-
-#### 再現性の検証
-
-(置き換え済みのスケッチ — `Simulator` クラスは存在しない。再現性は同梱の
-unit / e2e テストと、生成コホートの byte-diff で確認する。)
-
-```python
-def test_reproducibility():
-    result1 = Simulator(config, seed=42).run()
-    result2 = Simulator(config, seed=42).run()
-
-    # 構造データは bit 単位で一致しなければならない
-    assert result1.patients == result2.patients
-    assert result1.lab_values == result2.lab_values
-    assert result1.vital_signs == result2.vital_signs
-    assert result1.timestamps == result2.timestamps
-
-    # LLM テキスト: cache を共有する場合のみ一致
-    # (cache なしではテキストは異なりうるが、構造は同じ)
-```
+再現性は unit / e2e テストと、生成コホートの byte-diff で確認する。
 
 ### テスト戦略
 
@@ -527,35 +467,9 @@ make test-all           # 全て。
 
 ### 実装規約
 
-#### INTERFACES ファイル分割
+#### 型モジュール
 
-`modules/INTERFACES.md` は単一の設計フェーズ文書。実装時にドメイン
-別 Python モジュールに分割:
-
-```
-clinosim/types/
-  __init__.py              # 便利のため全型を再エクスポート
-  population.py            # PersonRecord、Household、LifeEvent、CareSeekingDecision、PregnancyState
-  patient.py               # PatientProfile、PatientPhysiologicalProfile、BaselineVitals、ADLScore …
-  clinical.py              # PhysiologicalState、StateChangeDirective、DifferentialDiagnosis …
-  encounter.py             # Encounter、Order、OrderTimeline、ClinicalEvent …
-  staff.py                 # StaffProfile、StaffAssignment、PersonName、StaffRole
-  device.py                # DeviceReading、POCTResult
-  output.py                # CIFPatientRecord、CIFDataset、CIFMetadata
-  llm.py                   # ClinicalEventData、PatientSummary、LLMTaskType、LLMResponse
-  config.py                # HealthcareSystemConfig、HospitalProfile、SimulatorConfig
-```
-
-全型は `@dataclass` を使用 (または Pydantic `BaseModel` — 下記
-YAML 検証参照)。`from clinosim.types import PatientProfile` で
-import。
-
-(設計フェーズの分割案。実際の `clinosim/types/` に `llm.py` はなく、LLM 型
-`ClinicalEventData` / `PatientSummary` / `LLMTaskType` / `LLMResponse` は
-`clinosim/modules/llm_service/engine.py` にある。代わりに `allergy.py`、
-`antibiotic.py`、`diagnosis.py`、`document.py`、`hai.py`、`identity.py`、
-`imaging.py`、`microbiology.py`、`procedure.py`、`triage.py` などドメイン別
-ファイルが加わっている。`clinosim/types/README.ja.md` を参照。)
+共有データ型は `clinosim/types/` 配下にドメイン別に分けている (例: `population.py`、`patient.py`、`clinical.py`、`encounter.py`、`staff.py`、`output.py`、`config.py`、およびドメイン別の `allergy.py`、`antibiotic.py`、`diagnosis.py`、`document.py`、`hai.py`、`identity.py`、`imaging.py`、`microbiology.py`、`procedure.py`、`triage.py`。一覧は `clinosim/types/README.ja.md`)。LLM 型 `ClinicalEventData`、`PatientSummary`、`LLMTaskType`、`LLMResponse` は `clinosim/modules/llm_service/engine.py` にある。すべての型は `@dataclass` (または Pydantic `BaseModel` — 下の YAML 検証参照) を使う。`from clinosim.types import PatientProfile` で import。
 
 #### YAML 設定検証
 
@@ -634,53 +548,9 @@ config.override({
 sim = Simulator(config)
 ```
 
-#### 非同期 LLM 呼び出し
+#### LLM の並行実行
 
-LLM 呼び出しは支配的ボトルネック (~500ms–5s 各)。Mode 1 では
-患者シミュレーションが独立なので、LLM 呼び出しは並列化可能。
-
-**戦略: 呼び出しレベルではなく患者レベルで async。**
-
-```python
-# simulator main loop 内:
-async def run_async(self) -> SimulationResult:
-    # 集団と setup は逐次
-    population = self.population_module.generate()
-    events = list(self.population_module.generate_all_events(population))
-
-    # 患者シミュレーションは並行 (bounded concurrency)
-    semaphore = asyncio.Semaphore(self.config.max_concurrent_patients)  # default: 10
-
-    async def simulate_one(event):
-        async with semaphore:
-            return await self._simulate_hospital_visit_async(event, population)
-
-    tasks = [simulate_one(e) for e in events if e.requires_hospital_visit]
-    records = await asyncio.gather(*tasks)
-
-    return SimulationResult(records=records, population=population)
-```
-
-llm_service レベルでは、プロバイダが async をサポート:
-
-```python
-class LLMProvider(ABC):
-    @abstractmethod
-    def complete(self, prompt, model, max_tokens) -> ProviderResponse: ...
-
-    @abstractmethod
-    async def complete_async(self, prompt, model, max_tokens) -> ProviderResponse: ...
-
-class BedrockGatewayProvider(LLMProvider):
-    async def complete_async(self, prompt, model, max_tokens) -> ProviderResponse:
-        async with httpx.AsyncClient() as client:
-            response = await client.post(f"{self.gateway_url}/v1/complete", json={...})
-            return ProviderResponse(**response.json())
-```
-
-**v0.1-alpha**: 同期のみ (シンプル実装)。
-**v0.1**: async サポート追加。同期は fallback として引き続き利用
-可能。
+LLM 呼び出しは支配的ボトルネック (~500ms–5s 各)。実際の設計は同期で、`clinosim narrate --concurrency N` が N 個のワーカースレッドを動かし、それぞれがブロッキングの provider 呼び出しを行う。これにより vLLM のようなバッチ処理バックエンドが N 件を同時に処理できる。既定値は 1 (逐次)。async の provider インターフェースはなく、AD-23 として記録した患者レベルの `asyncio` 設計は実装されていない。
 
 ---
 
@@ -929,7 +799,7 @@ class ClinicalDiagnosis:
 
 ---
 
-## 3. 2 つのシミュレーションモード
+## 4. 2 つのシミュレーションモード
 
 clinosim は 2 つのシミュレーションモードをサポート。Mode 2 は
 Mode 1 のスーパーセット。
@@ -979,7 +849,7 @@ Mode 1 のスーパーセット。
 
 ---
 
-## 3. Population-Driven シミュレーションアーキテクチャ
+## 5. Population-Driven シミュレーションアーキテクチャ
 
 ### コア原則
 
@@ -1110,52 +980,16 @@ catchment 地域外の care を必要とする人:
 
 ---
 
-## 4. フォルダ構造
+## 6. フォルダ構造
 
-> **置き換え済み (設計フェーズのスケッチ)。** 実際のパッケージは
-> `clinosim/modules/` (41 パッケージ。`treatment/` パッケージと
-> `modules/INTERFACES.md` はなく、共有型は `clinosim/types/` にある)。
-> 現行の構成は [`module-architecture.ja.md`](module-architecture.ja.md) と
-> [`../../MODULES.ja.md`](../../MODULES.ja.md) を参照。
+各モジュールは `clinosim/modules/` 配下に独立したパッケージとして置く (41 パッケージ)。共有データ型は `clinosim/types/`、トップレベルのオーケストレーションは `clinosim/simulator/` にある。ツリーは [`module-architecture.ja.md`](module-architecture.ja.md)、モジュール一覧は [`../../MODULES.ja.md`](../../MODULES.ja.md) を参照。
 
-```
-clinosim/
-├── DESIGN.md              ← この文書 (設計ガイドライン)
-├── docs/roadmap.md        ← ロードマップ (GitHub Issues board を指す)
-├── docs/history/spec-2026-04.md  ← 歴史的 spec (2026-04、参考として保持)
-├── README.md              ← プロジェクト紹介
-│
-├── modules/
-│   ├── INTERFACES.md      ← コアデータ型定義 (モジュール間コントラクト)
-│   ├── population/        ← catchment 集団、世帯、ライフイベント
-│   ├── facility/          ← 病院施設定義 (規模、診療科、ベッド)
-│   ├── staff/             ← 医療スタッフ生成、ライフサイクル & 割当
-│   ├── patient/           ← Layer 1 → Layer 2 アクティブ化 & 臨床詳細
-│   ├── encounter/         ← Encounter タイプ & ワークフロー state machine
-│   ├── order/             ← Order ライフサイクル (order → execute → result)
-│   ├── physiology/        ← 生理状態変数 & 状態空間
-│   ├── disease/           ← 疾患定義 & イベントスケジューリング
-│   ├── diagnosis/         ← 診断推論エンジン
-│   ├── clinical_course/   ← 臨床コースエンジン (archetype、状態遷移)
-│   ├── treatment/         ← 薬剤 & 治療モデル
-│   ├── observation/       ← 検査 & vital sign 生成 (3 層エンジン)
-│   ├── nursing/           ← 看護プロセス & ケアレコード
-│   ├── procedure/         ← 手術 & 手技ワークフロー
-│   ├── validator/         ← 整合性検証
-│   ├── healthcare_system/ ← 医療システム設定 (日本 / US)
-│   ├── llm_service/       ← LLM 統合サービス (LLM 接触の単一ポイント)
-│   │   ├── prompts/       ← プロンプトテンプレート (YAML)
-│   │   └── templates/     ← テンプレートモード fallback (LLM なし)
-│   └── output/            ← データエクスポート (FHIR R4、CSV)
-│
-└── simulator/             ← メインオーケストレータ
-```
-
-### モジュールフォルダあたり必要ファイル
+### モジュールフォルダのファイル
 
 | File | 内容 |
 | --- | --- |
-| `SPEC.md` | モジュール目的、入出力定義、確定 spec、open question |
+| `README.md` | すべてのモジュールで必須 (テストで強制): 目的、API、データ構造、依存、拡張手順。テンプレートは [`.github/TEMPLATE_MODULE_README.md`](../../.github/TEMPLATE_MODULE_README.md) |
+| `SPEC.md` | 置いているモジュールのみ: モジュール目的、入出力定義、確定 spec、open question |
 
 ### SPEC.md テンプレート
 
@@ -1186,7 +1020,7 @@ clinosim/
 
 ---
 
-## 5. モジュール間 Interface 規約
+## 7. モジュール間 Interface 規約
 
 ### データフロー — Population-driven シミュレーション
 
@@ -1294,7 +1128,7 @@ Layer 2 → Layer 1 (更新履歴付き)。NO なら人は Layer 1 に留まる
 
 ---
 
-## 4. 設計ワークフロー
+## 8. 設計ワークフロー
 
 ### 原則
 
@@ -1313,7 +1147,7 @@ Layer 2 → Layer 1 (更新履歴付き)。NO なら人は Layer 1 に留まる
 
 ---
 
-## 5. 命名規則
+## 9. 命名規則
 
 | ターゲット | 規約 | 例 |
 | --- | --- | --- |
@@ -1322,16 +1156,14 @@ Layer 2 → Layer 1 (更新履歴付き)。NO なら人は Layer 1 に留まる
 | クラス名 | PascalCase | `PatientProfile` |
 | 状態変数 | snake_case | `inflammation_level` |
 | Config ファイル | snake_case.yaml | `pneumonia.yaml` |
-| FHIR Resource id | type-encounter-suffix | `lab-ENC-POP-000001-000123-0042` |
+| FHIR Resource id | type プレフィックス + 構造キーの不透明ハッシュ | `lab-` + ハッシュ ([`encounter-lifecycle-and-export-spec.ja.md`](../design-guides/encounter-lifecycle-and-export-spec.ja.md) 参照) |
 | コードシステムキー | lowercase-with-hyphens | `icd-10-cm`、`loinc`、`k-codes` |
 
 ---
 
-# Part 6 — アーキテクチャ更新 (v0.1-beta、2026-04-08)
+# Part 6 — 初期基盤の後のアーキテクチャ判断
 
-このパートは初期 v0.1-alpha 基盤の後に下された主要なアーキテク
-チャ判断をドキュメント化する。live codebase に統合されているが、
-歴史的参照のため ADR としてここに記録される。
+このパートは、初期基盤の後に下したアーキテクチャ判断 (AD-28 以降) を ADR として記録する。
 
 Part 6 の詳細な per-topic 議論は
 [`architecture-notes.ja.md`](architecture-notes.ja.md) の

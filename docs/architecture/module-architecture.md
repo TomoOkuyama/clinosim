@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A). Update the pointer in README when this file's heading changes. -->
-
 # Module Architecture
 
 > **Note:** the folder map below sketches the conceptual layout; specific

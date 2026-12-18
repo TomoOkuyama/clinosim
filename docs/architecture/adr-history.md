@@ -1,6 +1,6 @@
 ## Recording a decision
 
-This file holds the full text of the architecture decision records (ADRs) AD-42 to AD-48 and AD-61 onward; the other records are summarized in the ADR tables of [`design-principles.md`](design-principles.md) and [`architecture-notes.md`](architecture-notes.md). The practice below describes how the records are kept; AD-72 and AD-73 (2026-11-28) and AD-74 (2026-12-08) are the latest examples of it.
+This file holds the full text of the architecture decision records (ADRs) AD-42 to AD-48 and AD-61 onward; the other records are summarized in the ADR tables of [`design-principles.md`](design-principles.md) and [`architecture-notes.md`](architecture-notes.md). The practice below describes how the records are kept; AD-72 and AD-73 (2026-11-28) and AD-74 (2026-12-08) are the latest examples of it. A record states file names as they were when it was decided; the FHIR builders (`_fhir_*.py` in the older records) now live under `clinosim/modules/output/fhir_r4/<domain>/`.
 
 **When a record is needed.** A pull request adds an ADR when it:
 
@@ -248,8 +248,7 @@ dispatches LAB + IMAGING category from one builder.
   correctness (modality display / bodySite display / DR.code / conclusion)
 - Legacy IMAGING orders (Chest_Xray / CT_abdomen_pelvis without
   `imaging_modality` metadata) are silently skipped by the enricher and
-  remain as Order-only records without ImagingStudy (tracked for migration
-  in TODO.md)
+  remain as Order-only records without ImagingStudy
 
 ### AD-63: Document narrative + structured event density foundation
 
@@ -417,8 +416,6 @@ as device/hai/antibiotic/imaging precedents):
 - β-JP-1 can implement `LLMNarrativePass` as drop-in subclass of `NarrativePass` base class,
   inheriting Bedrock walk-order contract without modification.
 - All 39 existing e2e goldens require full regeneration (no backwards compatibility).
-- Five new AD-65 rules added to `CLAUDE.md` (prevents next-session drift: two-pass invariant,
-  stub-only enricher, narrative post-simulation, walk order, FHIR builder wrapper).
 
 **Alternatives considered:**
 - **Approach A** (Inline populate + writer split): Lower silent-no-op risk; weaker Stage 2
@@ -556,7 +553,7 @@ Negative / neutral:
 - New-feature-class change: inpatient cohort composition (hospitalization rate /
   severity mix) shifts toward disease-YAML distributions; goldens regenerate
   (profile goldens are forced-severity so byte-unchanged; cohort output shifts).
-- Disease-intrinsic modifiers deferred (scenario-flag mechanism) — TODO.
+- Disease-intrinsic modifiers deferred (scenario-flag mechanism).
 
 **Related ADRs:** AD-16 / AD-55 / AD-57 (scenario flags sibling pattern)
 
@@ -664,7 +661,7 @@ consumption path in `order/engine.py` bypasses Pydantic (not covered by forbid).
 
 ### AD-70 · JP-CLINS lab coding: JLAC10 primary + LOINC secondary (international interoperability)
 
-**Date:** 2026-07-26 (migration PR 4)
+**Date:** 2026-07-26
 
 **Status:** Accepted
 

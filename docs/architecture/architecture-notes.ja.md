@@ -27,19 +27,10 @@ clinosim/codes/
 ├── __init__.py          # public API
 ├── loader.py            # display() / lookup() with language fallback
 ├── README.md            # module documentation
-└── data/
-    ├── icd-10-cm.yaml   # 224 コード、全て EN、多くは JA
-    ├── icd-10.yaml      # WHO 版 (110 コード)
-    ├── loinc.yaml       # 59 コード
-    ├── rxnorm.yaml      # 68 コード
-    ├── yj.yaml          # 39 コード
-    ├── cpt.yaml         # 25 コード
-    └── k-codes.yaml     # 2 コード
+└── data/                # コードシステムごとに 1 YAML (74 ファイル)
 ```
 
-(構成と件数は AD-30 決定時点のもの。現在の `codes/data/` は 72 YAML
-ファイルで、体系別の最新一覧は
-[`../../clinosim/codes/README.ja.md`](../../clinosim/codes/README.ja.md) を参照。)
+体系別の一覧は [`../../clinosim/codes/README.ja.md`](../../clinosim/codes/README.ja.md) を参照。
 
 ### スキーマ
 
@@ -149,25 +140,15 @@ NDJSON に置き換える:
 ```
 output/fhir_r4/
 ├── manifest.json                           # Bulk Data manifest
-├── _facility.json                          # Org + Location master Bundle
 ├── Patient.ndjson                          # 1 患者 1 行
 ├── Encounter.ndjson                        # 1 encounter 1 行
-├── Observation.ndjson                      # labs + vitals (LOINC)
-├── Condition.ndjson                        # ICD-10-CM
-├── MedicationRequest.ndjson                # RxNorm
-├── MedicationAdministration.ndjson         # MAR
-├── Procedure.ndjson                        # CPT
-├── AllergyIntolerance.ndjson               # 患者レベル
-├── Practitioner.ndjson                     # スタッフマスタ
-├── PractitionerRole.ndjson                 # 専門科 + 病棟
-├── Organization.ndjson                     # 病院 + 診療科
-└── Location.ndjson                         # 病棟 + ベッド
+├── Observation.ndjson                      # labs + vitals
+├── Condition.ndjson
+├── ...                                     # emit される resource type ごとに 1 NDJSON ファイル
+└── Location.ndjson
 ```
 
-(置き換え済みの詳細: 現在は独立した `_facility.json` はなく、facility
-master リソース (Organization / Location / Device) は各 resource type の
-NDJSON に 1 回だけ書かれ、出力は emit される resource type ごとに 1
-NDJSON ファイルとなる。)
+facility master リソース (Organization、Location、Device) は各 resource type のファイルに 1 回だけ書かれる。
 
 ### Resource id 一意性
 
@@ -176,18 +157,7 @@ critical な FHIR R4 不変条件: `Resource.id` はその resource type
 Bundle が自己完結だったため違反を隠していた。NDJSON に集約されると
 衝突が可視化された。
 
-`encounter_id` を resource id に含めることで修正:
-
-- Lab obs: `lab-{encounter_id}-{seq}` (`lab-{patient_id}-{seq}` から)
-- Vital obs: `vs-{encounter_id}-{seq}-{field}`
-- MAR: `mar-{encounter_id}-{seq}`
-- MedRequest: `{encounter_id}-{order_id}` (プレフィックス付き)
-- Procedure: `{encounter_id}-{procedure_id}` (プレフィックス付き)
-- Condition (encounter dx): `cond-{encounter_id}-primary`
-- Condition (chronic): `cond-{encounter_id}-chronic-{idx}`
-
-患者レベル resource (Patient、Practitioner、AllergyIntolerance)
-は再 emit ではなく NDJSON writer 内で重複排除される。
+そのため resource id は、encounter を含む、そのリソースが指す項目の安定した事実から作る不透明なハッシュとなっている。規則とガードテストは [`../design-guides/encounter-lifecycle-and-export-spec.ja.md`](../design-guides/encounter-lifecycle-and-export-spec.ja.md) にある。患者レベル resource (Patient、Practitioner、AllergyIntolerance) は再 emit ではなく NDJSON writer 内で重複排除される。
 
 ### Manifest 形式
 
@@ -197,7 +167,7 @@ Bundle が自己完結だったため違反を隠していた。NDJSON に集約
 ```json
 {
   "transactionTime": "2026-04-08T17:30:00",
-  "request": "clinosim simulate (country=US)",
+  "request": "clinosim generate (country=US)",
   "requiresAccessToken": false,
   "output": [
     {"type": "Patient", "url": "Patient.ndjson"},
@@ -210,13 +180,6 @@ Bundle が自己完結だったため違反を隠していた。NDJSON に集約
 
 この形式は Bulk Data export を期待する任意の FHIR クライアント
 (Epic や Cerner の統合ツール含む) が consume 可能。
-
-### サイズ影響
-
-US 50 床病院、catchment 30k、1 年:
-- 旧形式: 153,530 ファイル、合計 5.7 GB
-- 新形式: 13 ファイル、合計 1.3 GB (JSON wrapping 除去で -77%
-  サイズ削減)
 
 ---
 
@@ -353,7 +316,7 @@ ward_capacity:
 ## 6.5 モジュール一覧の更新
 
 v0.1-alpha 時点のモジュール snapshot は成長し、現在
-**`clinosim/modules/` 配下 38 top-level package** + `codes/` +
+**`clinosim/modules/` 配下 41 top-level package** + `codes/` +
 `locale/` + `types/` foundation package を持つ。canonical な
 モジュール一覧 (layer / sub-seed offset / enricher stage・order 付き)
 は [`../../MODULES.ja.md`](../../MODULES.ja.md) を参照。以下は現行
@@ -368,7 +331,7 @@ clinosim/
 ├── modules/
 │   ├── (Simulation)        physiology、observation、order、
 │   │                       clinical_course、diagnosis、procedure、
-│   │                       encounter (52 YAML)、disease (36 YAML)
+│   │                       encounter (47 YAML)、disease (36 YAML)
 │   ├── (Population)        population、patient、identity、pediatric、
 │   │                       staff、facility、healthcare_system、
 │   │                       family_history、sdoh
@@ -492,15 +455,15 @@ observation から計算可能。
 | AD-52 | 2026-04-10 | Hospital 設定の国別 recommended_population (50 床で US: 40K、JP: 10K) |
 | AD-53 | 2026-04-10 | Narrative プロンプトでのスタッフ名前解決 (hospital.json roster → display 名) |
 | AD-54 | 2026-06-15 | 国プラグイン可能な住民識別子 & 保険番号モジュール (`modules/identity/`) |
-| AD-55 | 2026-06-15 | EHR データ enrichment 分割: near-essential データは Base (always-on、core 拡張)、専門的 / optional データは opt-in モジュール。**2026-06-25 PR3b-1 補足** — 第 3 カテゴリが正式追加: **always-on Module = near-essential 臨床カスケード**。省略すると臨床的に不整合な状態 (例: `HAI 発生かつ抗生剤治療なし`) を生じ CLAUDE.md 臨床整合性原則に反するモジュール。これらは `enabled=lambda c: True` で登録され、上流の `extensions[X]` スロットが空のときのみ no-op となる。例: `device` (PR-A)、`hai` (PR-B)、`antibiotic` (PR3b-1)。真に optional なデータ (例: JP `identity` — JP 保険番号が必要な場合のみ) 向けの **opt-in パターン** および core レコード型の typed フィールドを使う元の **Base パターン** とは区別される。新モジュール追加時の選定規則: 上流カスケードから常に期待されるデータなら always-on、simulator レベルの設定フラグ (国、地域、業務取極め) に依存するなら opt-in、ほぼ普遍的に emit される FHIR resource 型を拡張するなら Base typed-field を優先。**2026-06-26 PR3b-2 = HAI 培養 S/I/R 感受性チェイン**: Phase 3b シリーズの 2 番目。`modules/hai/_append_hai_culture()` を `load_hai_antibiogram()` (`modules/hai/__init__` の新 export) を使った antibiogram 駆動感受性サンプリングに拡張。データソース: `reference_data/hai_antibiogram.yaml` (CDC NHSN AR 2018-2020)、形式 `{hai_type: {organism_snomed: {antibiotic_key: [S, I, R]}}}`、import 時に `HAI_TYPES` + `hai_organisms.yaml` + `ANTIBIOTIC_LOINC_LOOKUP` に対して検証。RNG は既存の HAI per-patient sub-rng を使用 (新 RNG stream なし; AD-16 維持)。Forward-compat: `MicrobiologyResult.hai_event_id` backref (培養を PR3b-3 クロスリファレンス用に HAIEvent へリンク) と `AntibioticRegimen.discontinuation_datetime` (PR3b-3 de-escalation 用予約) を typed フィールドとして追加。`ANTIBIOTIC_DRUGS` を tuple → `dict[str, dict[str, str]]` にリファクタし `ANTIBIOTIC_LOINC_LOOKUP` を新 LOINC-lookup 相方として追加。LOINC orphan 修正: `microbiology.yaml` の `ciprofloxacin: "18879-7"` は実際は Cefepime だった → `18906-8` に訂正 (NLM 検証済); `loinc.yaml` 相方修正で Ciprofloxacin `18879-7` を正しいラベルで追加 + Cefepime `18906-8`。`simulator/engine.py` の `run_forced` は `force_hai_event is not None` のとき `config.forced_scenarios` へ `scenario` を注入するよう変更、Task 6 で発見された silent-no-op ギャップを閉じた。DQR: `docs/reviews/2026-06-26-phase-3b-2-hai-susceptibility-data-quality-review.md`。 |
-| AD-56 | 2026-06-15 | 拡張性基盤 (Phase 0): FHIR resource-builder registry、simulator enricher registry、モジュール用 CIF extensions スロット、config モジュール有効化マップ。**PR1 2026-06-24 foundation refactor** で `clinosim/simulator/seeding.py:ENRICHER_SEED_OFFSETS` を全 enricher sub-seed オフセットの中央 registry として追加 (7 モジュール: identity + microbiology は decimals として grandfathered; immunization / code_status / family_history / care_level / nursing は 16-bit hex ASCII 慣習を使用)。モジュールレベル assert が偶発的重複オフセットを import 時に catch。新 enricher は `ENRICHER_SEED_OFFSETS` (現在は `clinosim/seeding.py`、AD-59 参照) にオフセットを登録し `ENRICHER_SEED_OFFSETS["my_module"]` 経由で import。contributor プレイブックは `docs/CONTRIBUTING-modules.md` 参照。**PR2 2026-06-24 G2 SDOH integrity refactor** で「データ専用モジュール (variant)」パターン (`modules/sdoh/` — reference データ + loader のみ、enricher なし / ENRICHER_SEED_OFFSETS エントリなし — `clinosim/codes/` が既存の先例) を確立。また `_fhir_sdoh.py` を単一責務分離のため `_fhir_smoking_alcohol.py` + `_fhir_care_level.py` に分割し、将来の SDOH builder 再利用のため `_social_category` / `_value` helper を `_fhir_common.py` に昇格。**PR_docs 2026-06-24 包括的ドキュメント更新** で `MODULES.md` (22 モジュール inventory + 依存ツリー + 典型的呼び出しチェーン付きの top-level モジュールマップ)、`SCENARIO_FLAGS.md` (`derive_lab_values` を通じてルーティングされる scenario + medication フラグの中央参照)、`.github/TEMPLATE_MODULE_README.md` (標準化モジュール README テンプレート)、および全 22 モジュール README への「Consumers」節 (逆依存可視化用) を追加。`docs/CONTRIBUTING-modules.md` に PR 検証ガイド (byte-diff vs 3-axis DQR 判定マトリクス; プロジェクトの TRUE 目標は FHIR R4 + JP Core 準拠 + 臨床整合性 + JP language 品質、byte-diff は refactor-PR 手法のみ) を拡張し、元の G4 typed-field-vs-extensions 判定ツリーを吸収。**PR3 2026-06-24 G3 Observation-family split** (foundation refactor シリーズの最終構造ピース) で `_fhir_observations.py` (727 行 / 31 KB) 内の 4 つの無関係 builder を PR2 の先例に沿った 3 つの新テーマ別ファイルに抽出: `_fhir_microbiology.py` (Specimen + Observation + DiagnosticReport)、`_fhir_nursing.py` (NEWS2/GCS/Braden/Morse/Barthel/I&O サーベイ Observation)、`_fhir_immunization.py` (CVX Immunization)。残余 `_fhir_observations.py` (~380 行) は canonical な数値 Observation builder となる (lab helper + vital builder)。純粋機械的リファクタ — US p=2000 + JP p=2000、seed=42 の全 33 NDJSON ファイル (US 16 + JP 17) が master と byte-identical。device + HAI 特徴 builder が multi-theme blob を継承せずクリーンなテーマ別ファイル (`_fhir_device.py` / `_fhir_hai.py`) に landing する道筋を開いた。**PR-A device module 2026-06-24** で device + HAI 4-PR シリーズの Phase 1 を追加: `modules/device/` (AD-55 Module post_records enricher、inpatient ICU encounter に対し state-based 配置基準で CVC + 留置カテーテル + 人工呼吸器を emit)、`_fhir_device.py` builder ファイル (Device + DeviceUseStatement)、`clinosim/types/device.py` (`extensions["device"]` 配下の `DeviceRecord` dataclass)、`ENRICHER_SEED_OFFSETS["device"] = 0x4445`。SNOMED CT コード (`52124006` CVC / `23973005` 留置尿カテーテル / `706172005` Ventilator) は tx.fhir.org `$expand` テキスト検索で検証; spec の暫定 `467021000` は検証済 `23973005` に置換 (PR #80 LOINC `2B010` 捏造前例を適用)。3-axis DQR PASS at US p=10000 + JP p=5000: それぞれ 353 + 20 device、全構造チェック 100%、line-days は妥当なバンド内。byte-diff 補足で既存 NDJSON への回帰ゼロを確認 (AD-16 invariant)。Phase 2 PR-B (`modules/hai`) は `extensions["device"]` を消費して CLABSI/CAUTI/VAP onset サンプリングを行う。**PR-B hai module 2026-06-24** で device + HAI 4-PR シリーズの Phase 2 を追加: `modules/hai/` (AD-55 Module post_records enricher order=80、PR-A `extensions["device"]` line-days を消費し CDC NHSN baseline per-line-day リスクレート 0.0010/0.0014/0.0015 で CLABSI/CAUTI/VAP onset をサンプリング)、`_fhir_hai.py` builder (HAI Condition のみ — 培養は既存 `_fhir_microbiology.py` builder 経由で `record.microbiology.append(...)` で emit、新規配線ゼロ)、`clinosim/types/hai.py` (`extensions["hai"]` 配下の `HAIEvent` dataclass)、`ENRICHER_SEED_OFFSETS["hai"] = 0x4841`。コード検証: 3 ICD-10-CM (T80.211A / T83.511A / J95.851) を NLM API で; 3 WHO ICD-10 (T80.2 / T83.5 / J95.8); 3 HAI SNOMED (736442006 CLABSI / 68566005 UTI generic / 429271009 VAP — spec の暫定 433142000 + 425500004 は SNOMED CT International に存在せず、$expand 検証済の置換)。3-axis DQR PASS at US p=10000 + JP p=5000: US 4 HAI (3 CAUTI + 1 VAP) は expected ~3.2 の Poisson 2σ 内; JP 0 HAI は許容可能な rare-event。cross-module enricher 消費パターンの最初のクリーンな例。**Phase 3a 2026-06-25 POST_ENCOUNTER stage** で `clinosim/simulator/enrichers.py` に第 3 の enricher stage (`POST_POPULATION` および `POST_RECORDS` と並ぶ) を導入: **encounter ごとに、日次ループ完了直後、ただし encounter simulator 内** で実行される。`device` (order=70) と `hai` (order=80) を `POST_RECORDS` から `POST_ENCOUNTER` に移行、これは彼らのサンプリングが日次ループ後にしか分からない完全な clinical course アウトカム (`record.icu_transferred`、GCS、perfusion) に依存し、彼らの出力 (HAI event) が同 encounter の後処理から可視である必要があるため。AD-55 Module 分類は **「encounter-bound Module」** (device/hai — POST_ENCOUNTER) と **「cross-record Module」** (nursing/immunization/family_history/code_status/care_level/sdoh — POST_RECORDS) を区別するようになった。Phase 3a はさらに `clinosim/modules/hai/lab_lift.apply_hai_lab_lift` を追加、これは日次ループ後に `extensions["hai"]` を walk し per-day state_history snapshot を使って既存の WBC + CRP `obs.value` に forward-delta lift を追加; 元の noise + circadian を保持しつつ deterministic HAI 炎症効果を注入。byte-diff PASS: US p=2000 + JP p=2000 で全 37 NDJSON ファイル byte-identical (HAI はこのサイズでは Poisson rare-event); lift は p=10000 DQR で expected 臨床相対デルタで発火。forward-delta パターンは Phase 3b (antibiotic-day decay) と Phase 3c (Lactate / Plt / Temp / SBP sepsis cascade) で再利用可能。 |
-| AD-57 | 2026-06-16 | 検査 / vital 生成を venue (inpatient/ED/outpatient) 横断で 1 つの生理駆動サービスに統一 (計画); hardcoded ED/outpatient baseline を置換。**Phase 3a 2026-06-25 forward-delta 拡張** — `modules/hai/lab_lift.apply_hai_lab_lift` が BNP パターン surgical 式アプローチの 4 例目 (BNP 壁ストレス、D-dimer Phase 2a、PT_INR Phase 2b の後): `state` を mutate したり `derive_lab_values` を影響日で再実行するのではなく、encounter 後ステップが per-day state_history snapshot に対して `delta = derive(state_snap, lift>0) - derive(state_snap, lift=0)` を計算し既存 `obs.value` に delta を追加、元の noise + circadian を保持。同 forward-delta パターンで Phase 3b/c sepsis cascade (Lactate / Plt / Temp / SBP) と antibiotic-day decay を future-proof 化。 |
+| AD-55 | 2026-06-15 | **EHR データ enrichment 分割。** 現実の EHR がほぼ常に持つデータは core 型に置く (Base)。専門的なデータは `clinosim/modules/` 配下の Module に置く。Module はテーマごとに 1 つで、`extensions[<module>]` に書き込み、core 型は編集しない。Module は always-on (省けば臨床的に矛盾した状態になる場合。例: 抗菌薬治療のない院内感染。`enabled=lambda c: True` で登録し、上流の `extensions[...]` スロットが空なら何もしない) か、opt-in (国など simulator 全体の設定フラグで切り替える) のどちらか。選択規則: 上流のカスケードから常に期待されるデータは always-on Module、設定フラグに依存するデータは opt-in Module、ほぼ全件で出力される FHIR リソースを拡張するデータは Base の型付きフィールド。§6.10 参照。 |
+| AD-56 | 2026-06-15 | **拡張性基盤。** FHIR resource-builder registry、3 つの stage (POST_POPULATION、POST_ENCOUNTER、POST_RECORDS) を持ち固定の `(order, name)` 順で enricher を実行する simulator enricher registry、モジュール用 CIF `extensions` スロット、config のモジュール有効化マップ。各 enricher は sub-seed オフセットを `ENRICHER_SEED_OFFSETS` (`clinosim/seeding.py`) に登録し、重複するオフセットはモジュール読み込み時の assert が拒否する。POST_ENCOUNTER の enricher (`device`、`hai` など) は出力が臨床経過全体に依存するため、日次ループの直後に encounter ごとに走る。POST_RECORDS の enricher (`nursing`、`immunization` など) は record 横断で動く。データ専用モジュール (参照データと loader のみで enricher を持たない。例: `modules/sdoh/`) はこのパターンの変種。コントリビュータ向け手順は `docs/CONTRIBUTING-modules.md`。§6.11 参照。 |
+| AD-57 | 2026-06-16 | 検査 / vital の生成を venue (inpatient、ED、outpatient) 横断で 1 つの生理駆動の経路 (`derive_lab_values`) に統一し、ED と外来の固定ベースラインを置き換えた。日次ループの後で検査値を持ち上げる効果 (例: `modules/hai/lab_lift.apply_hai_lab_lift`) は、日ごとの state snapshot に対する `derive(state_snap, lift>0) - derive(state_snap, lift=0)` の差分を既存の `obs.value` に加えるので、元のノイズと日内変動が保たれる。 |
 | AD-58 | 2026-06-17 | **出力形式アダプタ registry。** CIF→形式アダプタは `register_output_adapter` (`clinosim/modules/output/adapter.py`) 経由で自己登録; CLI は registry 駆動 (`available_formats()` / `get_adapter()`)。形式追加 (SS-MIX、FHIR R3、HL7 v2) = `OutputAdapter` (`format_id`/`description`/`subdir`/`convert`) を 1 つ追加 — CLI や core の編集なし。組み込み CSV/FHIR-R4 は薄いラッパー (出力不変)。アダプタは CIF + `clinosim.codes` + `clinosim.locale` (AD-17/AD-25) にのみ依存。進化パス: 外部プラグインパッケージ用の setuptools entry-point 発見。 |
-| AD-59 | 2026-06-23 | **Per-order lab RNG 分離。** すべての lab order — panel children も個別スカラ order も — specimen-rejection / hemolysis / technician-assignment / observation-noise RNG を patient-scoped master RNG からではなく per-order sub-stream から draw する。Panel children は `panel_specimen_seed(parent_order_id)` を使用 (「parent order 1 つに検体 1 つ」をモデル化); 個別 non-panel order は `individual_lab_seed(order_id)` を使用 (order 1 つに検体 1 つ)。両者とも `clinosim/seeding.py` に存在 (Issue #553 で `clinosim/simulator/seeding.py` から上位層に移動; 旧 path の deprecation shim 自体は 2026-09-06 で削除済のため、必ず `clinosim.seeding` から import すること)。維持される構造的性質: 疾患 / encounter YAML の `{test:"X"}` 行を編集、または `derive_lab_values` を新しい分析対象を produce するよう拡張しても、無関係患者の cohort を master stream 経由で **shift できない** — `inpatient.py` Pass 1、`emergency.py`、`outpatient.py` の全 lab path で AD-16 が要求するものを完遂。段階的に確立: PR #74 で panel children 用の `panel_specimen_seed` を導入; PR #78 で残りの個別 lab path 用に `individual_lab_seed` を追加; Coag panel PR (2026-06-24) がこの分離を通じて新しい分析対象 (APTT / PT / Fibrinogen) を追加する最初のフォローアップ — master @ p=2000 seed=42 vs byte-diff で US と JP 両方で無関係 NDJSON にゼロ shift を確認。Phase 2a (2026-06-24、D-dimer + `causes_vte`) は 2 番目のフォローアップ: byte-diff で 9 個の無関係 NDJSON にゼロ shift を再確認、加えて同 PR で全 `derive_lab_values` scenario-flag read を中央化する `scenario_flags_from_protocol(protocol)` helper を導入し、将来のフラグが 1 つの helper 編集で全 `derive_lab_values` call site (inpatient Pass-1 + lagged + emergency + outpatient) に到達するようにした。Phase 2b (2026-06-24、`on_warfarin` PT_INR 治療域オーバーライド) は flag-helper パターンを兄弟の `medication_flags_from_context(patient, medication_orders, admission_date, current_day)` で拡張、これは慢性 + 入院中のワルファリン使用を RNG draw なしで検出 — AD-59 分離を保持しつつ再利用可能パターンとして薬剤 → lab カップリングを追加 (将来: ステロイド → glucose、利尿薬 → K、抗生剤 → CRP)。Call site は `{**scenario_flags, **medication_flags}` で両 helper dict をマージし、フラグ追加を 1-edit-safe に保つ (J5-prevention を拡張)。master @ p=2000 seed=42 vs byte-diff で 9 個の NDJSON のうち 8 個が sha256-identical; Observation のみ変化 (同カウント、warfarin-detected 患者のみ PT_INR/PT 値 shift)。Integration guards: `tests/integration/test_individual_lab_isolation.py` (analyte) + `tests/integration/test_medication_flags_isolation.py` (medication flag)。 **AD-74 (2026-12-08) により置き換え済み:** 機能ごとの RNG 分離はもはや求めない。上の本文は決定当時の設計を述べている。 |
-| AD-60 | 2026-06-25 | **clinosim 監査フレームワーク。** `clinosim/audit/` パッケージ + CLI サブコマンド (`clinosim audit run/smoke/list`) として構築された統一検証ゲート。従来の 3-axis DQR スクラッチパッドスクリプトを吸収し、PR-90 クラスのバグ (case-mismatch silent no-op、test 緑 + byte-diff PASS + DQR cohort PASS が成立したまま production で Phase 3a HAI lift 全体が no-op となった) を catch するために設計された第 4 の **silent_no_op** axis (canonical-constants クロスチェック + lift-firing 証明) を追加。アーキテクチャ: `clinosim/audit/registry.py` (ModuleAuditSpec dataclass + register_audit_module + discover) + `clinosim/audit/engine.py` (AuditEngine が module × axis マトリクスを orchestrate) + `clinosim/audit/axes/` (4 axes: structural / clinical / jp_language / silent_no_op) + `clinosim/audit/reporter.py` (Markdown)。Per-Module チェックは `clinosim/modules/<name>/audit.py` に存在し、発見時に register_audit_module(spec) を副作用 import; 新 Module は `structural_obs_codes`、`clinical_acceptance`、`canonical_constants` + `yaml_keys_to_validate`、`lift_firing_proof` を宣言することで 4 axes 全てを無料で得る。Phase 1 は `modules/hai/audit.py` のみ ship (scratchpad/phase3a_lift_fired_proof.py の吸収点)。master @ p=2000 seed=42 vs byte-diff で 37/37 NDJSON byte-IDENTICAL を確認 — 監査フレームワークは生成出力の純粋な read-only 消費者、simulation-path import は漏れず AD-16 維持。初回セルフ監査ベースラインレポート: `docs/reviews/2026-06-25-clinosim-audit-baseline.md`。byte-diff は refactor-PR 手法として分離維持; 監査フレームワークは新機能 / リアリズム PR 用。`docs/CONTRIBUTING-modules.md` の「PR 検証ガイド」の判定マトリクス参照。**2026-06-25 PR3b-1 = 第 2 の per-Module プラグイン**: `modules/antibiotic/audit.py` が `hai` に続く 2 番目の具体プラグインを追加。その `lift_firing_proof` は合成 CAUTI HAIEvent に対し実際の enricher path (`enrich_antibiotic`) を駆動し、Ceftriaxone q24h × 7d デルタ (1 regimen、1 MedicationRequest、7 MAR、first/last が期待日時に一致) の closed-form を assert。`clinosim audit list` は 2 モジュールを同 4-axis マトリクスで報告し、フレームワークの再現性を確認。**2026-06-26 PR3b-2 監査フレームワーク拡張**: `modules/antibiotic/audit.py` を以下で拡張: (1) 構造 axis Observation.code カバレッジ用に 8 感受性 LOINC の `_ABX_LOINCS` frozenset; (2) `_NHSN_RESISTANCE_BANDS` メタデータ (CLABSI MRSA 40-55%、CAUTI ESBL 12-22%、VAP MRSA 30-45%) と `HAI_EMPTY_SUSCEPTIBILITIES_MAX_RATE = 0.05` — PR3b-3 (2026-06-27、per-(hai_type, antibiotic) R-rate ゲート + per-HAI cohort empty-rate ゲート + per-hai_type narrow-rate ゲート、rare-event 安全のため各 `n<30 → WARN`) で clinical axis の active enforcement に配線; **PR3b-3 D1+D2 (2026-06-29、PR #112) がチェーンを完了**、`_organism_per_encounter` (per-(hai_type, organism, antibiotic) R-rate フィルタ) と `_panel_eligible_organisms` (`load_hai_antibiogram()` キー経由の panel-eligible empty-rate 分母 — E.faecalis / C.albicans を自動除外) を追加し、両 `# TODO(post-PR3b-3)` マーカーを削除; (3) PR-94 `equality_checks` フォーマットを使った `antibiogram_firing_proof` — 合成 CLABSI S. aureus レコードに対し `_append_hai_culture()` を駆動し `ANTIBIOTIC_LOINC_LOOKUP["vancomycin"]` 経由 (LOINC hardcode なし) で Vancomycin 感受性 = S を assert、感受性チェーンで同じ silent-no-op クラスのバグを閉じる。 |
+| AD-59 | 2026-06-23 | **Per-order lab RNG 分離。** すべての lab order — panel の子も個別のスカラ order も — は、specimen の rejection、溶血、技師の割り当て、観測ノイズの RNG を、患者単位の master RNG ではなく order ごとの sub-stream (`clinosim/seeding.py` の `panel_specimen_seed(parent_order_id)`、`individual_lab_seed(order_id)`) から引いていた。疾患 YAML の検査行の編集や分析対象の追加が無関係な患者をずらさないためである。同じ決定で、lab のフラグ読み取りを 2 つの helper (`modules/physiology/engine.py` の `scenario_flags_from_protocol(protocol)` と `medication_flags_from_context(...)`) に集約し、新しいフラグが 1 か所の編集で全 `derive_lab_values` 呼び出し元に届くようにした。**AD-74 (2026-12-08) で置き換え:** feature ごとの RNG 分離はもう必須ではない。上記は決定当時の設計である。 |
+| AD-60 | 2026-06-25 | **clinosim 監査フレームワーク。** `clinosim/audit/` パッケージと `clinosim audit run/smoke/list` コマンドとして作られた統一検証ゲート。モジュールは `clinosim/modules/<name>/audit.py` にチェックを登録し、登録された全モジュールを 4 つの axis (`structural`、`clinical`、`jp_language`、`silent_no_op`。`clinosim/audit/axes/`) で検査する。`silent_no_op` axis は canonical 定数のクロスチェックと効果の発火証明 (`lift_firing_proof`) を行う。大文字小文字の不一致のような原因で機能全体が silent no-op になっても、test・byte-diff・cohort レビューが通ってしまうためである。モジュールは `structural_obs_codes`、`clinical_acceptance`、`canonical_constants` と `yaml_keys_to_validate`、`lift_firing_proof` を宣言すれば 4 つの axis すべてを得る。refactor のみの変更の検証は引き続き byte-diff で、監査フレームワークは機能 / リアリズムの変更用。判定マトリクスは `docs/CONTRIBUTING-modules.md` 参照。 |
 | AD-61 | 2026-06-29 | Lab ServiceRequest emission、panel-aware grouping |
 | AD-62 | 2026-06-30 | **メタデータのみの Imaging チェーンと WADO-RS プレースホルダ。** |
-| AD-63 | 2026-07-01 | **Document narrative + structured event density 基盤。2 つの新 always-on Module (allergy = POST_POPULATION order=10 / document = POST_ENCOUNTER order=95)、3 FHIR builder (DocumentReference / Composition / ClinicalImpression)、17 チェックの lift_firing_proof。Stage 1 document-density ギャップを解消 (DR 0→23,760、Comp 0→9,275、CI 0→23,760 US p=10k)。** |
+| AD-63 | 2026-07-01 | **Document narrative + structured event density 基盤。** 2 つの always-on Module (allergy = POST_POPULATION order=10、document = POST_ENCOUNTER order=95) と 3 つの FHIR builder (DocumentReference、Composition、ClinicalImpression)、document モジュールの `lift_firing_proof`。 |
 | AD-64 | 2026-07-01 | Nursing + Outpatient + ED + CareTeam 密度基盤 |
 | AD-65 | 2026-07-02 | Structural + Narrative CIF ファイル分離 (two-pass generation) |
 | AD-66 | 2026-07-03 | narrative 回帰用の canonical patient profile fixture library |
@@ -513,7 +476,7 @@ observation から計算可能。
 | AD-73 | 2026-11-28 | Course clock は作成する day-keyed 項目ごとに宣言し、既定は calendar |
 | AD-74 | 2026-12-08 | 決定性とは同じオプションなら同じデータになること。機能ごとの RNG 分離は廃止する (AD-59 を置き換える) |
 
-*番号ギャップ AD-1、AD-2、AD-12、AD-14、AD-15、AD-27 は予約 / 撤回済 — ship された決定に一切割当てられていない。AD-61 以降の行は日付と表題だけを載せ、記録の本体は [`adr-history.ja.md`](adr-history.ja.md) の `### AD-NN` セクションにある (AD-71 は下の 9 章にもある)。記録の追加手順は [`adr-history.ja.md` — 決定の記録](adr-history.ja.md#決定の記録)。AD-67 (severity single source of truth)、AD-68 (archetype_modifiers wiring)、AD-69 (DiseaseProtocol extra="forbid") は 2026-07-06 の FHIR-completeness chain — `docs/design-notes/2026-07-06-fix-point-registry.md` 参照。AD-70 (JLAC10 primary + LOINC secondary) は 2026-07-26 JP-CLINS 検体検査 coding migration。AD-71 (`TemporalStatePeriod` 時限 state パターン) は 2026-09-01 META #957 Incr 1 妊娠 lifecycle refactor。*
+*番号ギャップ AD-1、AD-2、AD-12、AD-14、AD-15、AD-27 は予約 / 撤回済 — ship された決定に一切割当てられていない。AD-61 以降の行は日付と表題だけを載せ、記録の本体は [`adr-history.ja.md`](adr-history.ja.md) の `### AD-NN` セクションにある (AD-71 は下の 9 章にもある)。記録の追加手順は [`adr-history.ja.md` — 決定の記録](adr-history.ja.md#決定の記録)。AD-67 (severity single source of truth)、AD-68 (archetype_modifiers wiring)、AD-69 (DiseaseProtocol extra="forbid") は 2026-07-06 の FHIR-completeness chain — `docs/design-notes/2026-07-06-fix-point-registry.md` 参照。AD-70 (JLAC10 primary + LOINC secondary) は 2026-07-26 JP-CLINS 検体検査 coding migration。AD-71 (`TemporalStatePeriod` 時限 state パターン) は 2026-09-01 の妊娠 lifecycle の設計。*
 
 ---
 
@@ -557,8 +520,7 @@ group symbol、枝番 / branch number) と、日本の場合はマイナンバ�
     `Coverage.relationship` = `self` (subscriber) / `other`
     (被扶養者)。`Coverage.type` はテキストのみの CodeableConcept
     (日本語 scheme ラベル; コード捏造なし)。代表的な payer は
-    有効な検証番号 / check digit を持つ。US export は
-    `Coverage` を **emit しない** (JP 保険 leak なし)。
+    有効な検証番号 / check digit を持つ。US の provider は年齢帯別の加入 (65 歳からメディケア、メディケイド、雇用主提供の民間保険など) を抽出し、同じ builder が US の payer Organization 付きの `Coverage` を出力する。JP 専用の extension は出力せず、SSN も決して出力しない。
 - 記号共有粒度は scheme により異なる: 社保 (被用者) は **雇用主
   (事業所) レベル** で記号を共有; 国保は **世帯レベル** で共有;
   後期高齢者 (75+) は **個人単位**。
@@ -617,114 +579,44 @@ emit しない。
   は加入 `category` から設定される (single source of truth →
   一貫した CSV/Coverage; 以前は空だった)。
 
-### フェーズ
-
-1. モジュールスケルトン + JP numbering + snapshot 単一加入 +
-   Coverage + payor Org
-2. Period-bounded 加入履歴 + 75 歳移行 + `Coverage.period`
-3. 雇用移行 (軽い確率的) + カード / 保険証日付 + 検証方式
-4. US 互換テスト + ドキュメント・ADR 最終化
-
 ---
 
 ## 6.10 EHR データ enrichment 分割 — Base vs Module (AD-55)
 
 ### 原則
 
-EHR データクラスを追加するとき (Synthea / USCDI v5 / MIMIC-IV に
-対してベンチマーク):
+EHR データクラスを追加するとき:
 
-- **Base** — 現実的 EHR が本質的に *常に* 保持するデータ (かつ
-  既存の physiology / clinical-course state から安価に導出可能)。
-  **毎回の実行** で **既存コア** (`types/`、`population`、
-  `observation`、`simulator/*`、`output`) を拡張することにより
-  生成。新規 opt-in モジュールなし、フラグなし。
-- **Module** — 専門化または optional データ。**`clinosim/modules/`
-  配下の opt-in プラガブルモジュール** として実装 (`identity` と
-  同じパターン: 独自 README + Dependencies、`types/` の型、CIF
-  を読む `output` モジュール内で FHIR ビルド、専用 sub-seed、CLI
-  フラグ / config でゲート)。**テーマごとに 1 モジュール** (例:
-  billing、devices、care-coordination) — 既存の one-theme-per-
-  module レイアウトと一致し、catch-all「extras」モジュールは決して
-  作らない。
+- **Base** — 現実的な EHR が本質的に *常に* 保持し、既存の physiology / clinical-course state から安価に導出できるデータ。**既存のコア** (`types/`、`population`、`observation`、`simulator/*`、`output`) を拡張し、毎回の実行で生成する。ほぼ全件に付く小さな属性 (家族歴、code status、拡張 SDOH) は独立モジュールにせず、患者または encounter の Base フィールドにする。
+- **Module** — 専門的または任意のデータ。`clinosim/modules/` 配下の差し込み式モジュールとして実装する。独自の README (Dependencies セクション付き)、`types/` の型、`output` モジュールが CIF から作る FHIR、専用 sub-seed、`extensions[<module>]` に書き込む enricher を持つ。**1 テーマ 1 モジュール** (例: 医療機器と院内感染、抗菌薬、画像)。何でも入れる「その他」モジュールは作らない。
+  - **Always-on Module** — 省くと臨床的に矛盾した状態になるもの (抗菌薬治療のない院内感染)。`enabled=lambda c: True` で登録し、上流の `extensions[...]` スロットが空なら何もしない (`device`、`hai`、`antibiotic`、`document`)。
+  - **Opt-in Module** — 国や CLI オプションなど simulator 全体の設定フラグに依存するもの (例: JP の `identity`。`--no-jp-insurance` で切る)。
 
-過度なモジュール化を避ける: 小さな near-universal *属性* (family
-history、code status、拡張 SDOH) は独自モジュールではなく Base の
-patient/encounter field に配置する。
+選択規則: 上流のカスケードから常に期待されるデータは always-on Module、設定フラグに依存するデータは opt-in Module、ほぼ全件で出力される FHIR リソースタイプを拡張するデータは Base の型付きフィールド。
 
-### スコープガード (enrichment 研究から carry)
+### スコープ
 
-画像 / モダリティ依存データは **スコープ外** (CT/MRI/X-ray/US、
-echo、ECG tracing、endoscopy 所見、spirometry、pathology)。Lab /
-ベッドサイド / 事務データはスコープ内 (clinosim は既に生理から
-lab を導出するので、同じことが microbiology、血液ガス、心臓
-マーカー、看護 flowsheet にも適用される)。
+検査・ベッドサイド・管理データは physiology から導出するので対象 (微生物、血液ガス、心筋マーカー、看護フローシート)。画像はメタデータのみ (study、series、WADO-RS のプレースホルダ。AD-62)。ピクセルデータ、心電図波形、内視鏡所見、スパイロメトリ、病理画像は対象外。
 
 ### 分類
 
-| Tier | Data | Lives in |
-| --- | --- | --- |
-| Base | Microbiology + susceptibility; lactate / ABG / cardiac markers; `DiagnosticReport` grouping; 看護 flowsheet (I/O、NEWS2、pain、GCS、Braden); immunization 履歴; family history; code status / advance directive; 拡張 SDOH (JP 要介護度含む) | core: `types`、`population`、`observation`、`simulator`、`output` |
-| Module | Billing (`modules/billing/` — JP DPC / US Claim+EOB); Devices + HAI (`modules/device/` — CLABSI/CAUTI/VAP); Care coordination (`modules/care_coordination/` — CarePlan/CareTeam/Goal) | テーマごとに 1 opt-in モジュール |
-
-段階的実装計画は [`docs/roadmap.md`](../roadmap.md) 参照 (GitHub
-Issues board を指す)。
+| 区分 | データ | 置き場所 |
+|---|---|---|
+| Base | 微生物と感受性、乳酸・血液ガス・心筋マーカー、`DiagnosticReport` のグルーピング、看護フローシート (I/O、NEWS2、疼痛、GCS、Braden)、予防接種歴、家族歴、code status と事前指示、拡張 SDOH (JP の要介護度を含む) | コア: `types`、`population`、`observation`、`simulator`、`output` |
+| Module | 医療機器と院内感染 (`modules/device/`、`modules/hai/`)、抗菌薬 (`modules/antibiotic/`)、画像メタデータ (`modules/imaging/`)、文書 (`modules/document/`)、その他 [`MODULES.md`](../../MODULES.md) に載るモジュール | 1 テーマ 1 モジュール |
 
 ---
 
-## 6.11 拡張性基盤 — Phase 0 (AD-56)
+## 6.11 拡張性基盤 (AD-56)
 
-### 問題
+次の仕組みにより、新しい FHIR リソースタイプや新しいモジュールを加えるときに中央の関数を編集する必要がない。
 
-新規 FHIR resource type または opt-in モジュール追加は現在
-いくつかの中央ホットスポットの編集を要求するため、AD-55 ロード
-マップ (8 Base item + 3 module) は同じモノリスを繰り返し触ることに
-なる:
+1. **FHIR resource-builder registry。** builder は `(BundleContext) -> list[resource]` の関数で、`register_bundle_builder` (`clinosim/modules/output/fhir_r4/builder.py`) で登録する。bundle のループは登録された builder を順に実行する。新しいリソースは、その領域のコードと同じ場所に置いた builder を登録するだけで、`_build_bundle` は編集しない。
+2. **Simulator enricher registry。** 各 pass は `clinosim/simulator/enrichers.py` に名前・stage・`order`・`enabled(config)` 述語を付けて登録する。`run_stage` は stage ごとに、有効な enricher を `(order, name)` 順に実行する。新しいモジュールは enricher を登録するだけで、`run_beta` は編集しない。**出力が決定的であるよう、順序は明示的かつ固定である。**
+3. **CIF extensions スロット。** `CIFPatientRecord.extensions: dict[str, Any]`。Base データは型付きフィールドを持ち、モジュールは `extensions[<module>]` に書き込んでコア型は編集しない。これによりモジュールの独立性が型のレベルで保たれる。
+4. **Config のモジュール有効化マップ。** `SimulatorConfig.modules: dict[str, bool]` と `module_enabled(name)` helper。JP 保険番号の切り替え用に `jp_insurance_numbers` フィールドも残している。
 
-- `output/fhir_r4_adapter.py` `_build_bundle()` (~3,000 行
-  ファイル) — 新 resource は 1 関数に手で append + dedup set
-  にも追加。
-- `simulator/engine.py` `run_beta()` — 各 post-population pass が
-  インライン化 (例: `if config.jp_insurance_numbers: assign_identities(...)`)、
-  order-sensitive。
-- `types/output.py` `CIFPatientRecord` — 固定 dataclass; 新データ
-  クラスごとに field 追加。
-- `types/config.py` `SimulatorConfig` — opt-in モジュールごとに 1
-  ブール。
-
-### 決定 — AD-55 enrichment 作業の *前* にこれらの enabler refactor を実施
-
-1. **FHIR resource-builder registry。** `(record, ctx) -> list[resource]`
-   のビルダー registry; コアループが反復して emit。各ビルダーは
-   dedup 挙動 (患者レベル vs per-encounter) を宣言。新 resource
-   = ビルダー登録 (ドメインと co-locate) — `_build_bundle` 編集
-   なし。
-2. **Simulator enricher registry。** Post-population pass は
-   `name` / `order` / `enabled(config)` / `run(...)` で登録;
-   `run_beta` は宣言順で反復。新 module = enricher 登録 —
-   `run_beta` 編集なし。**Order は明示的で固定、決定論 (AD-16)
-   を保存するため。**
-3. **CIF extensions slot。** `CIFPatientRecord.extensions: dict[str, Any]`
-   を追加。**Base** データは typed field を保持 (Base *は* core);
-   **Module** は `extensions[<module>]` に書き込み、決して core
-   type を編集しない — module 独立性が型レベルで強制 (AD-55 と
-   一致)。
-4. **Config モジュール有効化マップ。** `SimulatorConfig.modules: dict[str, bool]`
-   + `module_enabled(name)` ヘルパー; `jp_insurance_numbers` は
-   後方互換 alias として保持。Per-module 構造化 config (例:
-   billing 国別オプション) は独自ブロックに配置。
-
-Secondary: `observation` lab カタログ (CV / precision / units) を
-YAML に外部化 (microbiology Base item と並行して完了)。CSV
-アダプタ registry は **deferred** (低レバレッジ — 新テーブルは
-~3 行)。
-
-### 制約
-
-これらは動作するコードを refactor する。回帰は既存 golden / e2e
-suite と決定論 (AD-16) でゲート: resource emission 順序または
-RNG draw 順序の変更は同等であることが証明されなければならず、
-真の回帰であってはならない。
+リソースの出力順や乱数の消費順を変える変更は、golden / end-to-end テストと byte-diff で等価であることを示さなければならない。
 
 ---
 
@@ -732,16 +624,9 @@ RNG draw 順序の変更は同等であることが証明されなければな�
 
 ### 問題
 
-Milestone 1 (2026-04-09 初期) 前、clinosim は narrative 臨床文書を
-first-class FHIR リソースとして produce する方法を持たなかった。
-レガシー `narrative_generator` は `cif/narratives/<version>/patients/*.json`
-配下に緩い JSON ファイルを書いていたが、これらは FHIR Bulk Data
-export に到達しなかった。下流 consumer は patient、encounter、
-observation、procedure リソースを持つが、退院サマリなし、手術記録
-なし、admission H&P なし — 臨床医が患者の物語を read / review する
-のに実際に使う文書がなかった。
+narrative 臨床文書は first-class の FHIR リソースでなければならない。`cif/narratives/<version>/patients/*.json` 配下に緩い JSON ファイルを書くだけの narrative generator は FHIR Bulk Data export に到達しないので、下流の consumer は patient、encounter、observation、procedure リソースを持つ一方で、退院サマリ、手術記録、admission H&P — 臨床医が患者の物語を read / review するのに実際に使う文書 — を持てなくなる。
 
-このギャップは以下をブロックした:
+これらの文書がないと次の用途が成り立たない:
 - 再入院予測とアウトカム研究 (退院サマリは主要データソース)
 - 死亡レビュー (死亡記録は全入院死亡の法的文書)
 - 手術品質分析 (手術記録は CMS §482.51 で必須)
@@ -751,7 +636,7 @@ observation、procedure リソースを持つが、退院サマリなし、手�
 ### 決定 (AD-36、AD-37、AD-38)
 
 **AD-36 — FHIR Procedure が SNOMED CT 経由で構造 field を取得。**
-各 `Procedure.ndjson` エントリは以下を含むようになった:
+各 `Procedure.ndjson` エントリは以下を含む:
 - `category` — SNOMED 387713003 (surgical) / 103693007
   (diagnostic) / 277132007 (therapeutic)
 - `performer[].function` — SNOMED 304292004 (surgeon) / 88189002
@@ -809,12 +694,7 @@ Procedure Note スコープは正式なノートを要求する **8 つの侵襲
 debridement) は看護または補助レコードに文書化され、独立した
 DocumentReference を produce しない。
 
-Progress Note (LOINC 11506-3) は当初 **将来の Tier C スコープ用に予約**
-されていた。実世界の progress note は構造化 vitals/labs/MAR データと
-~80% 重複し、全入院日で生成すると最小限の追加研究価値のために
-token コストを 1 桁膨張させるため。(実装: progress note は現在テンプレート
-経路で生成される — `clinosim/modules/document/reference_data/document_type_specs.yaml`
-の `progress_note`。)
+Progress Note (LOINC 11506-3) は第 1 段階に含めない。実世界の progress note は構造化 vitals/labs/MAR データと ~80% 重複し、全入院日で生成すると最小限の追加研究価値のために token コストを 1 桁膨張させるためである。テンプレート経路で生成される (`clinosim/modules/document/reference_data/document_type_specs.yaml` の `progress_note`)。文書タイプの全一覧はそのファイルにある。
 
 ### 保存形式: narrative CIF
 
@@ -968,11 +848,6 @@ mock モードで無効化。
 
 ### データモデル: LLMService.complete_prompt
 
-> **実装:** 当初の `LLMService.generate(task_type, event, variables=None)`
-> エントリポイント、そのレガシー `_build_prompt` テンプレート経路、および
-> レスポンスの `prompt_version` / `fallback_reason` フィールドは削除済
-> (Issue #2556)。
-
 `LLMService.complete_prompt(system, user, *, language, task_type,
 max_tokens=None, temperature=None)` が唯一の公開呼び出し経路。呼び出し側
 (`clinosim narrate` の narrative パイプライン) が
@@ -996,7 +871,7 @@ narrative CIF manifest が実行単位の generator 設定を持つ。
 
 ---
 
-## 9. 時限 state パターン — `TemporalStatePeriod` (AD-71、META #957 Incr 1)
+## 9. 時限 state パターン — `TemporalStatePeriod` (AD-71)
 
 ### Problem
 
@@ -1013,9 +888,7 @@ narrative CIF manifest が実行単位の generator 設定を持つ。
 - **encounter 後モニタリング** — 期限のある INR チェック窓。
 - **寛解** — active treatment 終了後の「cancer-free follow-up」窓。
 
-Incr 1 前のコードは妊娠を慢性状態として扱っていた (Z34 が sim window
-全期間 problem list に載る)。これにより 3 つの具体的なバグを生んで
-いた:
+妊娠を慢性状態として扱う (Z34 がシミュレーション期間全体にわたり problem list に載る) と、3 つのバグが生じる:
 
 1. **意味的に誤り** — Z34 problem-list-item emit は生涯にわたる慢性
    状態を示唆するが、Z34 は「正常妊娠の管理のための encounter」 —
@@ -1057,7 +930,7 @@ class TemporalStatePeriod:
 
 **Generator contract (state_type ごと):**
 - 1 つの owner モジュールが state の `state_periods` に書く。妊娠 =
-  `modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (C3d 分割後 `population/engine.py` façade から re-export)。
+  `modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (`population/engine.py` façade から re-export)。
 - Draw はスコープにある stream から引く (妊娠は人ごとのカレンダー
   stream から引く; がんは `chemotherapy_regimen_seed(person_id,
   cancer_code)` で、activator も同じ値を導く)。
@@ -1091,25 +964,7 @@ Z37) を引き続き列挙し、Bernoulli 反復順が非産科 code で shift �
 ようにする。ただし sampling loop は当該 code の draw を no-op consume
 する — `rng.random()` call は行い cursor は進めるが、code は
 `chronic_conditions` に append しない。フィルタは
-`modules/population/engine.py::_STATE_PERIOD_CHRONIC_CODES`。p=1000
-US 非産科 byte-identity vs master を検証済み (596/596 person が
-match)。
-
-### 初回着地 (Incr 1 — 妊娠) の非目標
-
-- **Event generator registry** — Incr 1 は pregnancy generator を
-  `generate_healthcare_calendar` に直接 wire。新 state generator が
-  自動登録できる registry は Incr 2。
-- **StateDirective** — Incr 1 は generator が `state_periods` を直接
-  変更する。generator が返す明示的な `StateDirective` (open / close
-  / transition) を共有 reducer が適用して auditability を確保、は
-  Incr 2+。
-- **汎用 `state_rng` helper** — Incr 1 は各 state が既にそのドメイン
-  でスコープにある stream を使う (妊娠 = 人ごとのカレンダー
-  stream)。共通の
-  `state_rng(pid, state_type, period_seq)` helper は Incr 3。
-- **がん active-treatment 移行** — chemo cycle scheduler は本パターン
-  の自然な次候補; Incr 1.5。
+`modules/population/engine.py::_STATE_PERIOD_CHRONIC_CODES`。
 
 ### 現在の consumer
 
@@ -1124,7 +979,7 @@ match)。
 
 - Types: `clinosim/types/patient.py::TemporalStatePeriod`
 - Query API: `clinosim/types/population.py::PersonRecord.has_active_state / get_active_state / state_history`
-- Generator: `clinosim/modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (C3d 分割後 `clinosim/modules/population/engine.py` façade から re-export)
+- Generator: `clinosim/modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (`clinosim/modules/population/engine.py` façade から re-export)
 - FHIR adapter: `clinosim/modules/output/fhir_r4/conditions/conditions.py` (past-pregnancies block)
 - Config: `clinosim/locale/shared/perinatal.yaml::lifecycle`
 

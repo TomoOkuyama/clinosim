@@ -1,6 +1,6 @@
 # FHIR Data Generation — Logic Design Guide
 
-**Status:** Active (2026-06-29, established with PR1 ServiceRequest).
+**Status:** Active.
 **Audience:** any new developer adding or extending a clinosim FHIR
 resource builder. Canonical layout: builders live under
 `clinosim/modules/output/fhir_r4/` (per-domain sub-packages —
@@ -759,42 +759,11 @@ classic silent-no-op (PR-90 class): no audit gate → downstream NLP
 
 - [`docs/CONTRIBUTING-modules.md`](../CONTRIBUTING-modules.md) —
   full set of CIF-generation-side (Layers 1-3) design rules.
-- `DESIGN.md` — ADRs AD-17 / AD-25 / AD-30 / AD-31 / AD-46 /
-  AD-47 / AD-55 / AD-56 / AD-58 / AD-59 / AD-60 / AD-61.
+- [`docs/architecture/`](../architecture/README.md) — ADRs AD-17 / AD-25 /
+  AD-30 / AD-31 / AD-46 / AD-47 / AD-55 / AD-56 / AD-58 / AD-59 / AD-60 /
+  AD-61.
 - `AGENTS.md` — § "FHIR R4 output" / § "Common pitfalls".
-  (`CLAUDE.md` remains
-  as a thin pointer to `AGENTS.md` for older Claude Code sessions.)
 - `.github/TEMPLATE_MODULE_README.md` — boilerplate for a new
   module README.
-
-## Application precedents (FHIR builder layer)
-
-Historical record: file names are as of each PR. The `_fhir_*.py`
-modules have since moved to `clinosim/modules/output/fhir_r4/<domain>/`
-(e.g. `_fhir_localization.py` → `fhir_r4/lib/localization.py`), and
-the `Composition.author` TODO below has since been closed (it is now
-emitted from `author_practitioner_id`).
-
-| PR | Wins on the FHIR builder layer |
-|---|---|
-| FA-1 (PR #49–#59) | Split the monolithic FHIR adapter module into per-theme `_fhir_*` builders (3015 → 498 lines) |
-| AD-46 (Multilingual coding) | Dual coding on Condition / Procedure |
-| AD-47 (`refRange` + `interpretation`) | Observation consistency |
-| PR-A 2026-06-26 | Applied the `_HERE / "reference_data"` canonical form on the builder side too |
-| PR3b-5 (2026-06-29) | `HAI_EVENT_ID_SYSTEM` — cross-module canonical URI (writer = `_fhir_microbiology.py`, reader = `clinosim/audit/axes/clinical.py`) |
-| **PR1 ServiceRequest (2026-06-29)** | **`_fhir_service_request.py` builder + `SR_ID_PREFIX` / `PLACER_ORDER_NUMBER_SYSTEM` / `LAB_CATEGORY_*` canonical constants + `_fhir_observations.basedOn` + `_fhir_diagnostic_report.basedOn` + AD-61 ADR** |
-| **Tier 1 #3 DocumentReference (2026-07-01)** | **`_fhir_document_reference.py`**: `DOC_REFERENCE_ID_PREFIX = "doc-"`, reads `ClinicalDocument.text` (base64-encode inline), `ClinicalDocument.loinc_code` → `type.coding[0].code`, `ClinicalDocument.format_type == "free_text"` gate; `_o()` dual-access on the extensions dict; Patient + Encounter refs wired via `ctx.patient_id` / `ctx.primary_enc_id`. dict-path + dataclass-path tests required. |
-| **Tier 1 #3 Composition (2026-07-01)** | **`_fhir_composition.py`**: `COMPOSITION_ID_PREFIX = "comp-"`, dispatched on `ClinicalDocument.format_type == "composition"`, reads the `ClinicalDocument.sections` dict (does NOT re-parse `raw_text` — the `ClinicalDocument.sections` field is authoritative per the AD-63 Task 8 fix), emits `section[]` with LOINC `title` + `text.div` per section key. `Composition.author = []` TODO pending practitioner-ref wiring (α-min-2). |
-| **Tier 1 #3 ClinicalImpression (2026-07-01)** | **`_fhir_clinical_impression.py`**: `CLINICAL_IMPRESSION_ID_PREFIX = "ci-"`, reads `extensions["clinical_impressions"]` — a list of `ClinicalImpressionRecord` (dataclass); `_o()` dual-access for the dict path (production JSON-deserialized CIF), Patient + Encounter refs; `status = "completed"` for discharged encounters, `"in-progress"` for in-progress (AD-32 snapshot semantics). |
-| **Tier 1 #3 AllergyIntolerance upgrade (2026-07-01)** | **`_fhir_allergy_intolerance.py`**: `ALLERGY_ID_PREFIX = "allergy-"`, reads `PersonRecord.allergies` (`list[Allergy]`). `code.coding[0]` = allergen SNOMED via `system_coding("snomed-ct", allergen_code, lang)` (English display in every locale; the JP label goes in `code.text`). `reaction[0].manifestation[0]` = reaction SNOMED. `criticality` / `category` / `clinicalStatus` / `verificationStatus` from `Allergy` dataclass fields. `_o()` dual-access for both the Allergy-dataclass (test fixture) and the dict (production) paths, per the CLAUDE.md rule. |
-| **Tier 1 #3 `document_chain` audit (2026-07-01)** | **`clinosim/modules/document/audit.py`**: `ModuleAuditSpec` with `canonical_constants` (4 ID-prefix constants), `lift_firing_proof` callable (17 equality_checks), `clinical_acceptance` (a 5-key dict per spec §9.3). Follows `imaging/audit.py` precedent exactly. `discover()` auto-registers on import. |
-| **Tier 1 #3 α-min-2 CareTeam (2026-07-01)** | **`_fhir_care_team.py`**: `CARE_TEAM_ID_PREFIX = "ct-"`, 1:1 with encounter invariant, reads `extensions["nursing_assignment"]` (NursingAssignmentRecord dataclass), emits an attending `participant[0]` (Practitioner ref via `ctx.primary_attending_id`) + a nurse `participant[1]` (Practitioner ref from `NursingAssignmentRecord.nurse_id`). `subject = Patient/X`, `encounter = Encounter/Y`. `category[0]` = SNOMED 305048009 (Inpatient care team). `status = "active"` for in-progress / `"inactive"` for discharged encounters. AD-32: in-progress encounters emit CareTeam (no discharge gating needed). |
-| **Tier 1 #3 α-min-2 ADMISSION_NURSING_ASSESSMENT (2026-07-01)** | **LOINC 78390-2** (corrected from 47420-5 per a LOINC-DB query), DocumentReference (`doc-`) + Composition (`comp-`) format. Emitted by the `document` module enricher from the `document_type_specs.yaml` `encounter_types_supported: [inpatient, icu, rehabilitation]` allowlist gate. Sections: chief_complaint, vital_signs, pain_assessment, skin_assessment, fall_risk (Morse-scale score from the nursing flowsheet), functional_status, care_plan. |
-| **Tier 1 #3 α-min-2 NURSING_SHIFT_NOTE (2026-07-01; α-min-3 3-shift cadence 2026-07-02)** | **LOINC 34746-8**, `generation_frequency: daily_3shift` = 3 notes per LOS day (night 00:00 / day 08:00 / evening 16:00, chronological; `engine.SHIFT_SCHEDULE` canonical constant). `format_type: free_text` → emitted as DocumentReference (`doc-`) only; `document_id` carries a shift-token suffix (`...-NN-night/day/evening`). Structural CIF stub stores the **neutral shift key** (`ClinicalDocument.shift`, AD-30 spirit); localized labels are resolved at Stage-2 render time (en: night / day / evening, ja: 深夜 / 日勤 / 準夜). Same skip rules as `daily`: LOS=1 same-day skip + AD-32 in-progress `los_days` proxy. `encounter_types_supported: [inpatient, icu, rehab_inpatient]`. |
-| **Tier 1 #3 α-min-2 NURSING_DISCHARGE_SUMMARY (2026-07-01)** | **LOINC 34745-0**, emitted only for discharged encounters (AD-32 snapshot gate: skipped when `encounter.status == "in-progress"`). DocumentReference + Composition. Sections: discharge_condition, patient_education, home_care_instructions, follow_up_plan. `discharge_once = True` gate in the document enricher ensures exactly 1 per encounter. |
-| **Tier 1 #3 α-min-2 OUTPATIENT_SOAP (2026-07-01)** | **LOINC 34131-3** (corrected from 11488-4 per a LOINC-DB query). `encounter_types_supported: [outpatient]`. Production wiring: `outpatient.py` calls `run_stage(POST_ENCOUNTER)` (α-min-2 Task 14 fix; verified 2026-07-02 — 1,841 Composition at US p=500 seed=42). |
-| **Tier 1 #3 α-min-2 ED_NOTE + ED_TRIAGE_NOTE (2026-07-01)** | **ED_NOTE = LOINC 34878-9** (corrected from 51847-2), **ED_TRIAGE_NOTE = LOINC 54094-8** (checked and confirmed correct). `encounter_types_supported: [emergency]`. Production wiring: `emergency.py` calls `run_stage(POST_ENCOUNTER)` (α-min-2 Task 14 fix; verified 2026-07-02 — ED_NOTE 210 Composition + ED_TRIAGE_NOTE 210 DocumentReference at US p=500 seed=42). |
-| **Tier 1 #2 Imaging (2026-06-30)** | **New `_fhir_imaging_study.py` + `_fhir_endpoint.py` + polymorphic `_fhir_service_request.py` imaging dispatch + radiology `_fhir_diagnostic_report.py` variant + canonical constants `IMAGING_CATEGORY_SNOMED` / `DICOM_UID_SYSTEM` / `ENDPOINT_ID_PREFIX` / `DICOM_WADO_RS_CONNECTION_TYPE` / `IMAGING_SR_ID_PREFIX` + CIF→FHIR no-drop invariant (1:1 ImagingStudyRecord → ImagingStudy + Endpoint + radiology DR + imaging SR) + AD-62 ADR + `encounter_id` invariant (all orders in `CIFPatientRecord.orders` must have non-empty `encounter_id` before FHIR export — inpatient.py unknown-condition fix 2026-06-30)** |
-| **Common-logic unification (2026-07-02)** | **Established `is_jp` / `lang_for` (now in `clinosim/countries/__init__.py`) as the sole canonical idioms for JP country gating / output-language selection (replaced 5 divergent idioms — E.10) + `system_key_for(kind, country)` (`clinosim.codes`) = the single source of truth for country → code-system selection (E.11) + migrated `_fhir_localization.py`'s 3 inline YAML loaders to the canonical cached loaders in `clinosim/locale/loader.py` (`load_med_terms_ja` / `load_narrative_display_dict` / `load_department_display`; E.3 precedent) + added `hl7-endpoint-connection-type` / `hl7-endpoint-payload-type` / `hl7-subscriber-relationship` to `_BUILTIN_URIS` + moved aggregate loaders to their owner module (`load_all_disease_protocols` → `modules/disease/protocol.py`) + `@lru_cache`d the protocol / config loaders (shared instances = mutation forbidden)** |
 
 Japanese counterpart: [`fhir-data-generation-logic.ja.md`](fhir-data-generation-logic.ja.md).
