@@ -4665,7 +4665,7 @@
 <li><strong>臨床</strong>: module の <code>clinical_acceptance</code> 帯 (例: DKA HCO3 / ACS Troponin / VTE D-dimer / AF chronic INR therapeutic)</li>
 <li><strong>JP language</strong>: US 出力への日本語混入 0、JP 出力に英語のみの text なし</li>
 <li><strong>silent_no_op</strong>: canonical-constants cross-check + lift-firing proof</li>
-<li>全 axes PASS を確認し、結果を PR に記載する。JP display 文字列の権威出典 (JCCLS-JSLM / MHLW 等) 準拠は引き続き手動で確認する。</li>
+<li>全 axes PASS を確認し、結果を PR に記載する。JP display 文字列の権威出典 (JSLM / MHLW 等) 準拠は引き続き手動で確認する。</li>
 </ol>
 <h3 id="physiology-state-から導出する">physiology state から導出する<a class="headerlink" href="#physiology-state-から導出する" title="Permanent link">&para;</a></h3>
 <p>可能な限り、lab/vital は患者の physiology state (true value) から導出します。生成 chain は次に funnel させてください:</p>
@@ -4933,7 +4933,7 @@
 <p>いずれも <code>@lru_cache(maxsize=1)</code> — 戻り値は共有 instance なので mutate 禁止(上記「<code>@lru_cache</code> の <code>maxsize</code> 規約」の必須ルール参照)。新しい shared locale YAML を追加する場合も同様に <code>locale/loader.py</code> に cached loader を定義し、consumer はそれを import します。</p>
 <h3 id="権威出典--english-first--コード-coverage">権威出典 / English-first / コード coverage<a class="headerlink" href="#権威出典--english-first--コード-coverage" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>権威出典のみ:</strong> CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API <code>clinicaltables.nlm.nih.gov/api/icd10cm</code>), WHO (ICD-10, <code>icd.who.int/browse10</code>), Regenstrief (LOINC), AMA (CPT), JCCLS/JSLM (JLAC10), MHLW (YJ, K codes)。<strong>コードを fabricate しない</strong> (fabricated した display を 2 薬で共有した実例がある)。</li>
+<li><strong>権威出典のみ:</strong> CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API <code>clinicaltables.nlm.nih.gov/api/icd10cm</code>), WHO (ICD-10, <code>icd.who.int/browse10</code>), Regenstrief (LOINC), AMA (CPT), JSLM (JLAC10), MHLW (YJ, K codes)。<strong>コードを fabricate しない</strong> (fabricated した display を 2 薬で共有した実例がある)。</li>
 <li><strong>English-first:</strong> <code>codes/data/*.yaml</code> の全エントリに <code>en</code> 必須、他言語 (<code>ja</code> 等) は任意。</li>
 <li><strong>emittable な診断コードは全て登録:</strong> disease の <code>icd_codes</code> (primary + variants)、encounter の <code>icd10_code</code>、<code>builtin_differentials.yaml</code> の <code>differentials[*].icd</code> + <code>diagnosis_progression</code>、および慢性疾患コード全般 (locale の <code>chronic_prevalence</code> / <code>comorbidity_correlations</code>、longitudinal onset event の <code>emits_icd</code>、disease の <code>sequela_code</code> / <code>implied_chronic_codes</code>、unknown condition / HAI のルール表)。US billable は <code>icd-10-cm.yaml</code>、非 billable は <code>locale/us/code_mapping_diagnosis.yaml</code> で billable leaf へ。JP は WHO 3-4 桁を <code>icd-10.yaml</code> に (CM 粒度は <code>locale/jp/code_mapping_diagnosis.yaml</code> で WHO 親へ畳む)。追加後は必ず:</li>
 </ul>
