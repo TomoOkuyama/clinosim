@@ -1,452 +1,140 @@
 # patient — Layer 1→2 Activation & Clinical Detail
 
 ## Purpose
-Activate a person from the population registry (Layer 1) into a full clinical patient profile (Layer 2) when they visit the hospital. Generates hidden physiological parameters, detailed medical history, baseline vitals, and all attributes needed for clinical simulation. Also handles reactivation of returning patients (preserving prior data).
+Turn a lightweight Layer 1 person record into a full Layer 2 clinical patient profile when the person needs a clinical record. The activator draws the hidden physiological constitution (organ reserves, drug-metabolism phenotype, susceptibilities), the baseline vital signs, the expanded chronic conditions with stage and severity, the home medications, and the contact, insurance and demographic fields of the profile.
+
+This page describes what the code does. Constants live in `_patient_activator_thresholds.py`, `_severity_activation.py` and `reference_data/stage_severity.yaml`; the module [`README.md`](README.md) lists the public API and the files.
 
 ## Inputs
-- `PersonRecord`: Lightweight Layer 1 record from the population module
-- `Household`: Household context (family medical history becomes real, not generated)
-- `LifeEvent`: The event that triggered the hospital visit
-- `ReferralContext`: If referred from a clinic, prior findings and medications
-- `HealthcareSystemConfig`: Country-specific clinical norms
-- Prior `PatientProfile` (if this person has visited before — reactivation)
+- `PersonRecord`: the Layer 1 record from the population module (age, sex, BMI, chronic condition codes, longitudinal history, allergies set by the `allergy` enricher, carried medications, identity, emergency-contact and guardian fields).
+- `rng`: the caller's `np.random.Generator` (the simulator derives one per person, see "Determinism").
+- `demo`: the country's demographics dict (`clinosim/locale/<cc>/demographics.yaml`, plus `_country`).
+- `as_of_year` (optional): the encounter year, used to read the year's stage, BMI and SBP from the longitudinal history.
+- `master_seed` (keyword, default 0): the run seed for the baseline-vitals stream.
 
 ## Outputs
-- `PatientProfile`: Full clinical profile (Layer 2)
+- `PatientProfile`: the Layer 2 profile (`clinosim/types/patient.py`).
 
 ## Dependencies
-- `population` (provides Layer 1 person record and household context)
-- `healthcare_system` (country-specific clinical norms)
+- `population` (the `PersonRecord`, `pediatric_height_params`, `person_identity` for contact names and phones, `pick_active_chemo_regimen`)
+- `longitudinal` (stage, BMI and SBP latents of the year)
+- `drug_safety` (home-medication gate), `observation` (`pediatric_vital_range`), `locale` loaders
 
 ---
 
-## Internal Design
+## Implementation
 
-> **Implementation status.** The algorithms below are the original
-> design. The shipped module has one entry point,
-> `activator.activate_patient(person, rng, demo, as_of_year=None)`;
-> there is no separate reactivation path — the simulator caches one
-> profile per `(person_id, as_of_year)` in
-> `simulator/_setup.py::_activate_cached_person` and activates fresh on
-> a miss. `generate_physiological_profile`, `generate_body_metrics`,
-> `derive_baseline_vitals`, `apply_pregnancy_adjustments` and
-> `create_newborn` do not exist: reserves / vitals are computed inline
-> in `activate_patient`, allergies are copied from `person.allergies`
-> (set by the `allergy` POST_POPULATION enricher), and newborns are
-> built by `simulator/perinatal.py::_build_newborn_patient` and
-> registered via `population/newborn.py::register_newborn`. See
-> [`README.md`](README.md).
+### Entry point and activation
 
-**Prenatal supplements (Issue #3503).** The virtual Z34 medication input is added only while a pregnancy is open or within `perinatal.yaml` `lifecycle.prenatal_supplement_postpartum_days` (a modelling choice, not a guideline value) after it ended, evaluated per `as_of_year`; outside the window the supplements are removed from the carried `current_medications`. `as_of_year=None` keeps the any-pregnancy behaviour.
+There is one entry point, `activator.activate_patient(person, rng, demo, as_of_year=None, *, master_seed=0)`. The simulator calls it through `simulator/_setup.py::_activate_cached_person`, which keeps one profile per `(person_id, as_of_year)` and activates on a cache miss. There is no separate "reactivation" path: a later year is a new activation that reads what the person already holds (longitudinal stage, race, ethnicity, marital status, emergency contact) and draws nothing for those.
 
-### Activation Flow
+Steps, in order:
 
-```
-PersonRecord (Layer 1)
-  │
-  ├── First visit? ──→ Full activation (generate everything)
-  │
-  └── Returning? ──→ Reactivation (load prior profile, update age-related changes)
-```
+1. **Height and weight.** A child below `age_bands.pediatric_upper_age_years` (18) draws height from the growth-chart mean and SD for the country, sex and age (`pediatric_height_params`). An adult draws from `demographics.yaml` `physiology.height_cm.<male|female>` (`mean`, `std`); when the key is absent the code defaults are used (male 170.0, female 157.5 cm, SD 5.5), and above age 60 the height is reduced by `(age - 60) / 10 * shrinkage_per_decade_after_60` (default 0.5 cm). Both draw one `rng.normal`. The BMI is the Layer 1 BMI, or, when the person's longitudinal history carries a BMI latent (seeded from the Layer 1 BMI), the latent of `as_of_year` (`longitudinal/anthropometry/bmi_drift.yaml`). Weight = BMI x (height in m)².
+2. **Physiological profile** (table below).
+3. **Chronic conditions**, one `ChronicCondition` per code on the person (see below).
+4. **Maintenance dialysis marker** for CKD stage G5 (`dialysis_marker.py`), see below.
+5. **Allergies** are copied from `person.allergies` (set by the `allergy` POST_POPULATION enricher); without the enricher (the debug test-encounter path) the list is empty. The activator draws no allergies.
+6. **Baseline vitals** (below).
+7. **Name**, with the written order from the country profile (family name first for JP).
+8. **Home medications** (below).
+9. **Address, marital status, emergency contact / guardian, preferred language, employment, insurance, race and ethnicity, health literacy.**
 
-### Full Activation Algorithm (first hospital visit)
+### Physiological profile
 
-```
-Input: PersonRecord, Household, LifeEvent, ReferralContext?, HealthcareSystemConfig
-
-=== Step 1: Carry over Layer 1 fields ===
-Copy all demographic fields directly from PersonRecord:
-  person_id, age, sex, date_of_birth, blood_type, rh_factor,
-  employment_status, insurance_type, health_literacy,
-  care_seeking_threshold, checkup_compliance, checkup_type
-
-=== Step 2: Generate physical attributes ===
-height_cm, weight_kg, bmi = generate_body_metrics(age, sex, country)
-  # See body metrics model below
-
-=== Step 3: Expand chronic conditions to clinical detail ===
-For each ICD code in PersonRecord.chronic_conditions:
-  expand to ChronicCondition:
-    - onset_date: estimate based on age and typical onset age for disease
-    - severity: sample from distribution (mild/moderate/severe), weighted by duration
-    - controlled: probability based on health_literacy × medication_adherence
-    - current_medications: assign guideline-based medications for condition + severity
-    - latest_lab_values: generate plausible chronic-state lab values (e.g., HbA1c for DM)
-
-=== Step 4: Generate allergy profile ===
-allergy_count ~ Poisson(λ=0.3)  # most people have 0, some have 1–2
-For each allergy:
-  substance: weighted sample from common allergens (penicillin 30%, sulfa 15%, NSAIDs 10%, ...)
-  reaction_type: weighted by substance
-  severity: mild 60%, moderate 30%, severe 10%
-
-=== Step 5: Build family history from household ===
-For each household member with known chronic conditions:
-  If relationship is parent, sibling, grandparent:
-    add FamilyHistoryItem(condition, relationship, age_at_onset)
-# This is REAL family history, not randomly generated — a key realism advantage
-
-=== Step 6: Generate PatientPhysiologicalProfile ===
-See "Physiological Profile Generation" below
-
-=== Step 7: Derive baseline vitals ===
-See "Baseline Vitals Derivation" below
-
-=== Step 8: Incorporate referral data ===
-If ReferralContext provided:
-  - Import prior_findings as part of medical history
-  - Import prior_medications into current_medications
-  - Referral reason informs initial diagnostic context
-
-=== Step 9: Generate prior hospital history (if seeded) ===
-If PersonRecord.has_visited_hospital and historical records exist:
-  - Load minimal records from population's historical seeding
-  - These become the patient's "prior encounters" list
-
-Output: PatientProfile
-```
-
-### Reactivation Algorithm (returning patient)
-
-```
-Input: PersonRecord (updated), prior PatientProfile, LifeEvent
-
-1. Load prior PatientProfile
-2. Update age (may have changed since last visit)
-3. Update chronic_conditions:
-   - Check if population module added new conditions since last visit
-   - Progress existing conditions if population flagged progression
-   - Update medication list accordingly
-4. Update employment_status, insurance_type (may change with age/events)
-5. Recalculate age-dependent physiological parameters:
-   - renal_reserve, cardiac_reserve, hepatic_reserve: decay with age
-   - delirium_susceptibility: increases with age
-6. Keep physiological_profile base values stable (constitution doesn't change)
-7. Keep allergy profile (allergies are permanent)
-8. Append prior encounters to history
-
-Output: Updated PatientProfile (same person_id, accumulated history)
-```
-
----
-
-### Physiological Profile Generation
-
-The `PatientPhysiologicalProfile` represents a person's hidden constitution. Generated once at first activation, stable across visits (except age-related decay).
-
-```python
-def generate_physiological_profile(age, sex, chronic_conditions, household):
-
-    # Base distributions
-    immune_reactivity = Beta(5, 5).sample()  # centered at 0.5
-    
-    # Adjust for conditions: autoimmune → higher, immunosuppressed → lower
-    if has_condition("rheumatoid_arthritis") or has_condition("lupus"):
-        immune_reactivity = clamp(immune_reactivity + 0.15, 0, 1)
-    if has_condition("HIV") or on_immunosuppressants:
-        immune_reactivity = clamp(immune_reactivity - 0.2, 0, 1)
-
-    # Drug metabolism — discrete categories with ethnic variation
-    # JP: poor 15%, normal 65%, rapid 15%, ultra_rapid 5% (CYP2C19 different from Caucasian)
-    # US Caucasian: poor 7%, normal 70%, rapid 15%, ultra_rapid 8%
-    drug_metabolism_rate = weighted_choice(country_specific_distribution)
-
-    # Organ reserves — decline with age
-    # Base: Beta(8, 2) → mean 0.8, right-skewed (most people have good reserve)
-    # Age adjustment: -0.005 per year over 40
-    age_penalty = max(0, (age - 40) * 0.005)
-    
-    renal_reserve = clamp(Beta(8, 2).sample() - age_penalty, 0.1, 1.0)
-    cardiac_reserve = clamp(Beta(8, 2).sample() - age_penalty, 0.1, 1.0)
-    hepatic_reserve = clamp(Beta(8, 2).sample() - age_penalty * 0.7, 0.1, 1.0)  # liver more resilient
-
-    # Condition-specific adjustments
-    if has_condition("CKD"):
-        renal_reserve *= 0.6  # already impaired
-    if has_condition("heart_failure"):
-        cardiac_reserve *= 0.5
-    if has_condition("cirrhosis"):
-        hepatic_reserve *= 0.4
-
-    # Treatment sensitivity
-    treatment_sensitivity = Normal(1.0, 0.15).sample()  # most people respond normally
-
-    # Symptom reporting bias — correlates with health_literacy and sex
-    base_bias = Normal(1.0, 0.25).sample()
-    if sex == "F":
-        base_bias *= 1.05  # slight tendency to report more (literature-supported)
-    if health_literacy < 0.3:
-        base_bias *= Normal(1.0, 0.15).sample()  # more variable, not systematically higher/lower
-    symptom_reporting_bias = base_bias
-
-    # Complication susceptibilities — increase with age and specific risk factors
-    delirium_base = Beta(2, 8).sample()  # mean 0.2, most people low risk
-    if age >= 75: delirium_base = clamp(delirium_base + 0.15, 0, 1)
-    if age >= 85: delirium_base = clamp(delirium_base + 0.15, 0, 1)
-    if has_condition("dementia"): delirium_base = clamp(delirium_base + 0.3, 0, 1)
-    delirium_susceptibility = delirium_base
-
-    dvt_base = Beta(2, 8).sample()
-    if age >= 70: dvt_base = clamp(dvt_base + 0.1, 0, 1)
-    if has_condition("prior_DVT"): dvt_base = clamp(dvt_base + 0.3, 0, 1)
-    if bmi >= 30: dvt_base = clamp(dvt_base + 0.1, 0, 1)
-    dvt_susceptibility = dvt_base
-
-    return PatientPhysiologicalProfile(...)
-```
-
-### Body Metrics Model
-
-Height and weight are correlated with age, sex, and country:
-
-```python
-def generate_body_metrics(age, sex, country):
-    if country == "JP":
-        if sex == "M":
-            height = Normal(170.0, 5.5).sample()    # cm, adult mean
-            bmi = Normal(23.5, 3.5).sample()         # JP male mean BMI
-        else:
-            height = Normal(157.5, 5.0).sample()
-            bmi = Normal(22.0, 3.5).sample()
-        # Elderly height loss: -0.5cm per decade after 60
-        if age > 60:
-            height -= (age - 60) / 10 * 0.5
-    elif country == "US":
-        if sex == "M":
-            height = Normal(175.5, 7.0).sample()
-            bmi = Normal(29.0, 6.0).sample()         # US male mean BMI (higher)
-        else:
-            height = Normal(162.0, 6.5).sample()
-            bmi = Normal(29.5, 7.0).sample()
-        if age > 60:
-            height -= (age - 60) / 10 * 0.5
-
-    bmi = clamp(bmi, 15.0, 50.0)
-    weight = bmi * (height / 100) ** 2
-    return height, weight, bmi
-```
-
-*As implemented (Issue #4550):* the activation of an encounter year reads the adult's BMI from the longitudinal BMI latent of that year (`longitudinal.latent_at(person, as_of_year, "bmi")`, the yearly drift of `locale/shared/longitudinal/anthropometry/bmi_drift.yaml` seeded from the Layer-1 BMI), and the weight from it; a person whose chain was not seeded from the Layer-1 BMI (a child who comes of age during the simulation) and an activation without a year keep the Layer-1 BMI.
-
-### Baseline Vitals Derivation
-
-A person's "healthy normal" vital signs. Disease-state vitals are generated by the physiology module; these are the values this person would have when well.
-
-```python
-def derive_baseline_vitals(age, sex, bmi, chronic_conditions):
-    
-    # Temperature: remarkably stable across demographics
-    temperature = Normal(36.4, 0.2).sample()  # °C
-    if age >= 75:
-        temperature -= 0.2  # elderly run slightly cooler
-    
-    # Heart rate
-    hr_base = 72 if sex == "M" else 78  # women slightly higher
-    hr = Normal(hr_base, 8).sample()
-    if has_condition("atrial_fibrillation"):
-        hr = Normal(85, 15).sample()  # higher, more variable
-    if on_beta_blocker:
-        hr -= 10
-    
-    # Blood pressure — strongly age and condition dependent
-    sbp_base = 110 + (age - 30) * 0.5 if age > 30 else 110
-    dbp_base = 70 + (age - 30) * 0.2 if age > 30 else 70
-    sbp = Normal(sbp_base, 10).sample()
-    dbp = Normal(dbp_base, 7).sample()
-    if has_condition("hypertension"):
-        if condition_controlled("hypertension"):
-            sbp += 5   # controlled but slightly above normal
-            dbp += 3
-        else:
-            sbp += 20  # uncontrolled
-            dbp += 10
-    
-    # Respiratory rate: very stable
-    rr = Normal(16, 2).sample()
-    if has_condition("COPD"):
-        rr = Normal(20, 3).sample()
-    
-    # SpO2
-    spo2 = Normal(97.5, 1.0).sample()
-    spo2 = clamp(spo2, 93, 100)
-    if has_condition("COPD"):
-        spo2 = Normal(94, 2.0).sample()
-        spo2 = clamp(spo2, 88, 99)
-    if age >= 80:
-        spo2 -= 0.5  # slight age-related decrease
-    
-    return BaselineVitals(temperature, hr, sbp, dbp, rr, spo2)
-```
-
-*As implemented (Issue #4550):* a hypertensive adult (an `I1*` condition) with an SBP latent in the encounter year draws the baseline SBP around that latent (`locale/shared/longitudinal/vitals/sbp_trajectory.yaml`, the value the antihypertensive escalation events read) instead of the age formula, and the I10 stage lift is not added on top; the diastolic pressure keeps the formula and the lift. The draw is the same one, so the random stream does not move.
-
-### Pregnancy Physiological Adjustments
-
-When a pregnant woman is activated to Layer 2, her baseline values and physiological profile must reflect pregnancy-related changes. These are gestational-age-dependent:
-
-```python
-def apply_pregnancy_adjustments(baseline: BaselineVitals, profile: PatientPhysiologicalProfile,
-                                 pregnancy: PregnancyState):
-    ga = pregnancy.gestational_age_weeks
-    
-    # Cardiovascular: increased cardiac output, lower BP in 2nd trimester
-    if 14 <= ga <= 28:
-        baseline.systolic_bp -= 5    # nadir in 2nd trimester
-        baseline.diastolic_bp -= 10
-    elif ga > 28:
-        baseline.systolic_bp += 0    # returns toward baseline
-        baseline.diastolic_bp += 0
-    baseline.heart_rate += int(ga * 0.4)  # gradual increase, ~+15 bpm at term
-    
-    # Hematological: physiological anemia of pregnancy
-    # Hb drops from ~13 to ~11 g/dL (hemodilution)
-    profile._pregnancy_anemia_offset = min(ga / 40 * 0.15, 0.15)  # anemia_level adjustment
-    
-    # Renal: increased GFR (~50% increase), lower creatinine
-    profile._pregnancy_renal_boost = min(ga / 28 * 0.1, 0.1)  # renal_function adjustment
-    
-    # Respiratory: progesterone-driven hyperventilation, slightly lower PaCO2
-    baseline.respiratory_rate += 2  # mild tachypnea
-    
-    # Lab value implications (handled by observation module):
-    # - WBC: mildly elevated (10,000–15,000 is normal in pregnancy)
-    # - Albumin: lower (hemodilution)
-    # - Alkaline phosphatase: elevated (placental origin)
-    # - D-dimer: elevated (cannot use for PE diagnosis in pregnancy)
-    # - TSH: lower in 1st trimester (hCG effect)
-```
-
-Drug contraindications in pregnancy are handled by the treatment module:
-- Pregnancy category checks (many drugs contraindicated: ACE-I, warfarin, statins, methotrexate)
-- Dose adjustments for increased GFR
-- Anesthesia considerations for cesarean section
-
-### Pediatric patient activation
-
-When a child (age < 18) is activated to Layer 2:
-- `baseline_vitals`: Use age-appropriate ranges from `physiology.get_baseline_vitals_pediatric(age, sex)`
-- `body_metrics`: Use pediatric growth charts (JP: 乳幼児身体発育曲線; US: CDC growth charts)
-- `physiological_profile`: Organ reserves are typically 1.0 (children have high reserves)
-- `allergy_profile`: Drug allergies less common; food allergies more common (egg, milk, wheat, peanut)
-- `medications`: Weight-based dosing (mg/kg), formulation preference (liquid < 6y, tablet/capsule > 8y)
-- `guardian_required`: True — all decisions through parent/caregiver from household
-- `vaccination_history`: Critical — JP/US vaccination schedules generate many outpatient encounters in first 2 years
-
-### Newborn Profile Generation
-
-When a delivery occurs, a newborn `PersonRecord` is created and added to the household:
-
-```python
-def create_newborn(mother: PatientProfile, father_record: PersonRecord | None,
-                    household: Household, delivery_event: LifeEvent) -> PersonRecord:
-    newborn = PersonRecord()
-    newborn.person_id = generate_id()
-    newborn.household_id = household.household_id
-    newborn.age = 0
-    newborn.date_of_birth = delivery_event.timestamp.date()
-    newborn.sex = weighted_choice({"M": 0.513, "F": 0.487})  # slight male excess at birth
-    
-    # Blood type: Mendelian inheritance from parents
-    newborn.blood_type = inherit_blood_type(mother.blood_type, father_blood_type)
-    newborn.rh_factor = inherit_rh(mother.rh_factor, father_rh)
-    
-    # Birth metrics (from delivery record)
-    gestational_age = delivery_event.details["gestational_age_weeks"]
-    if gestational_age >= 37:
-        newborn.birth_weight_g = Normal(3000, 400).sample()  # JP mean; US: slightly higher
-    elif gestational_age >= 32:
-        newborn.birth_weight_g = Normal(1800, 400).sample()
-    else:
-        newborn.birth_weight_g = Normal(1200, 350).sample()
-    
-    # Apgar scores
-    if normal_delivery and no_complications:
-        apgar_1min = weighted_choice({7: 0.1, 8: 0.3, 9: 0.5, 10: 0.1})
-        apgar_5min = weighted_choice({8: 0.1, 9: 0.4, 10: 0.5})
-    # Lower scores for complicated deliveries
-    
-    # NICU determination
-    needs_nicu = (gestational_age < 37 or newborn.birth_weight_g < 2500
-                  or apgar_5min < 7 or delivery_complications)
-    
-    # Insurance: same as mother (JP: 乳幼児医療費助成 = near-zero copay for children)
-    newborn.insurance_type = mother.insurance_type
-    
-    return newborn
-```
-
-### Allergy Distribution
-
-| Substance | Prevalence (of those with allergies) | Common reaction |
+| Field | Draw | Notes |
 |---|---|---|
-| Penicillin / Amoxicillin | 30% | Rash (70%), anaphylaxis (5%) |
-| Cephalosporin | 10% | Rash; 10% cross-react with penicillin allergy |
-| Sulfonamide | 12% | Rash, GI |
-| NSAIDs | 10% | GI, rash, bronchospasm |
-| Contrast dye | 8% | Rash, anaphylactoid |
-| Latex | 5% | Contact dermatitis, anaphylaxis |
-| Opioids (codeine) | 5% | Nausea (often intolerance, not true allergy) |
-| Fluoroquinolone | 5% | Rash, tendon issues |
-| Other | 15% | Various |
+| `immune_reactivity` | `Beta(5, 5)` | centred on 0.5; no condition adjustment |
+| `drug_metabolism_rate` | categorical `poor / normal / rapid / ultra_rapid` from `locale/<cc>/population_genetics.yaml` `drug_metabolism_phenotypes` | JP 0.15 / 0.65 / 0.15 / 0.05; US 0.07 / 0.70 / 0.15 / 0.08 |
+| `renal_reserve`, `cardiac_reserve` | `max(0.1, Beta(30, 2) - age_penalty)` | `RESERVE_FLOOR` = 0.1 |
+| `hepatic_reserve` | `max(0.1, Beta(30, 2) - 0.7 * age_penalty)` | `AGE_PENALTY_HEPATIC_RATIO` = 0.7 |
+| `cardiac_reserve_expected` | `max(0.1, 30/32 - age_penalty)` | no draw; the healthy reference a chronic shortfall is measured from |
+| `treatment_sensitivity` | `Normal(1.0, 0.15)` | |
+| `symptom_reporting_bias` | `Normal(1.0, 0.25)` | not adjusted by sex or health literacy |
+| `delirium_susceptibility` | `Beta(2, 8)` + 0.15 if age >= 75 + 0.25 if dementia + 0.10 if Parkinson (G20) | not clamped |
+| `dvt_susceptibility` | `Beta(2, 8)` + 0.10 if age >= 70 | not clamped |
 
-Overall: ~15% of adults report at least 1 drug allergy. True allergy rate is lower (~5%), but EHR records what the patient reports.
+`age_penalty = max(0, (age - 40) * 0.005)`. The reserve Beta is `(30, 2)` (median about 0.92), chosen so that healthy young adults land inside the laboratory reference bands. The reserves are not reduced further by CKD, heart failure or cirrhosis here: those conditions act through the physiology engine's stage-severity branches (`physiology/engine.py`, `initialize_state` takes the reserves as initial renal, cardiac and hepatic function).
 
-### Current Medications Assignment
+### Chronic conditions
 
-When expanding chronic conditions, assign standard medications per condition:
+For each code on `person.chronic_conditions`, `_derive_chronic_conditions` consumes a fixed set of draws and builds a `ChronicCondition`:
 
-| Condition | Typical medications (JP) | Typical medications (US) |
+- **Onset date**: `years_back` uniform in 1-14 before the anchor year (the first simulated year in a simulation run; 2024 otherwise; never before 1950), month 1-12, day 1-28. A condition added during the run is dated the year before it first appears on the problem list. The onset is clamped to the birth date plus the condition's minimum onset age (`locale/shared/chronic_onset_min_age.yaml`); a person still younger than that at the anchor does not carry the condition. The onset is stored once on `person.chronic_onset` so every later profile has the same date.
+- **Severity** `mild` with probability 0.6, else `moderate`; **controlled** with probability 0.7.
+- **Stage**: for diabetes the HbA1c stage text is read from the longitudinal history of the year; for a disease whose stage the longitudinal engine owns (a Markov stage YAML) the stage is read from the history; otherwise `_generate_stage` draws it from the per-code weight tuples of `_severity_activation.py` (CKD, NYHA, GOLD, asthma, hypertension stage 1/2 at 0.6/0.4, CCS, CDR, Child-Pugh, Hoehn and Yahr, AF, EDSS, mRS, PHQ-9, GAD-7). Codes without a stage scale get an empty stage.
+- **Severity score**: `STAGE_SEVERITY[code][stage]` (from `reference_data/stage_severity.yaml`, scores in 0-1) when the stage is on the table; otherwise a uniform draw in 0.1-0.4.
+
+### Baseline vitals
+
+The vitals are drawn from the stream `seeding.baseline_vitals_seed(master_seed, person_id)`, so adding a condition between two yearly profiles does not move them (the caller's `rng` makes the same draws and discards them).
+
+| Vital | Mean | SD |
 |---|---|---|
-| Hypertension | ARB (olmesartan, telmisartan), Ca blocker (amlodipine) | ACE-I (lisinopril), ARB (losartan), thiazide |
-| Diabetes (T2) | Metformin, DPP-4i (sitagliptin), SGLT2i | Metformin, SGLT2i (empagliflozin), GLP-1 RA |
-| Dyslipidemia | Statin (rosuvastatin), ezetimibe | Statin (atorvastatin), ezetimibe |
-| Atrial fibrillation | DOAC (edoxaban, apixaban), rate control | DOAC (apixaban, rivaroxaban), rate control |
-| COPD | LAMA (tiotropium), ICS/LABA | LAMA, ICS/LABA (budesonide/formoterol) |
-| Asthma | Age-banded (Issue #3264): 2-5 y budesonide nebulized 250 mcg bid, 6-11 y fluticasone propionate pMDI 50 mcg bid (low-dose ICS, GINA 2024 Box 11-3 / Box 4-2), 12+ y fluticasone/salmeterol; salbutamol as needed | Same |
-| Heart failure | ACE-I/ARB, β-blocker, MRA, SGLT2i | Same + sacubitril/valsartan |
-| Osteoporosis | Bisphosphonate (alendronate), VitD | Bisphosphonate, denosumab |
-| CKD | ARB, SGLT2i (if eGFR allows), ESA (if advanced) | Same |
+| Temperature (C, 1 decimal) | 36.4 | 0.2 |
+| Heart rate | 72 (male) / 78 (female) | 8 |
+| SBP | `110 + 0.5 * max(0, age - 30)` | 10 |
+| DBP | `70 + 0.2 * max(0, age - 30)` | 7 |
+| Respiratory rate | 16 | 2 |
+| SpO2 (%, 1 decimal) | 97.5, capped at 99 | 1.0 |
 
-Medication assignment considers:
-- Allergy check (no penicillin if penicillin-allergic, etc.)
-- Drug interactions (no contraindicated combinations)
-- Renal function (dose adjustment or avoidance for CKD)
-- `drug_metabolism_rate` (CYP2C19 poor metabolizers need dose adjustment for some drugs)
-- Country-specific formulary preferences (JP: DPP-4i popular; US: GLP-1RA popular)
+A child's heart rate, SBP, DBP and respiratory rate are centred on the age-band median of `observation.pediatric_ranges` (age in months = `age * 12 + 6`) instead of the adult formula; the child's SpO2 mean is 99.0 with ceiling 100. `reference_age_months` records the age the child's heart and respiratory rate were set for, so later measurements follow the age at the visit.
+
+Condition adjustments (all draws are taken whether or not the condition applies elsewhere in the stream):
+
+- Hypertension (`I10`): SBP + `round(8 + 20 * severity_score)` and DBP + `round(4 + 10 * severity_score)` (severity 0.30 for stage 1, 0.60 for stage 2 when the condition record has none). When the person has an SBP latent for the year (`longitudinal/vitals/sbp_trajectory.yaml`), the baseline SBP is drawn around that latent and the SBP lift is not added.
+- Atrial fibrillation (`I48`): heart rate + uniform integer 5-19.
+- COPD (`J44`): SpO2 is the lower of the draw and `Normal(94.0, 1.5)`.
+- Asthma (`J45`): respiratory rate + uniform integer 0-2.
+- Hypothyroidism (`E03`): heart rate - uniform integer 3-7.
+
+### Home medications
+
+`derive_home_medications` builds the list from `clinosim/locale/shared/chronic_medications.yaml` (keyed by ICD code, exact code first, then base code). It uses a per-patient stream (`seeding.chronic_medication_seed(patient_id)`), so editing the YAML does not move other patients. Per condition block:
+
+- Entries listing the patient's country in `locale_exclude` are removed; entries with `age_min` / `age_max` apply only inside the age band (asthma: budesonide 2-5 y, fluticasone propionate 6-11 y, fluticasone/salmeterol from 12 y); for depression and anxiety (`F32`, `F33`, `F41`) `requires_stage_in` limits a drug to the listed severity bands.
+- Drugs of an `exclusive_classes` class are one categorical draw (at most one drug of the class); the others are independent Bernoulli draws with the entry's `probability` (default 1.0). A stage the guidelines treat with a drug (`required_coverage`) gets one without a random draw.
+- For a cancer code (`C..`) an active chemotherapy regimen from `chemo_regimens.yaml` switches off an oral drug of an overlapping drug class.
+- Each candidate is checked by `drug_safety` against the drugs already picked, the patient's chronic conditions (stage-aware) and recorded allergies; a candidate with a skip verdict is dropped and logged on `safety_skip_log`. When a pair rule has a kept side (an anticoagulant against an NSAID), the kept drug stays whichever was derived first and the other is removed.
+- The derived list is merged with the medications the person already carries (by drug name; a drug of a class the person already takes is not added back), open holds (`held_medications`) are removed, medications the patient is allergic to are removed, and a triple antithrombotic combination is reduced (`drug_safety.limit_triple_antithrombotic`).
+- Prenatal supplements (the `Z34` entry) are derived only while a pregnancy is open or within `perinatal.yaml` `lifecycle.prenatal_supplement_postpartum_days` after it ended, evaluated per `as_of_year`.
+- The activation-time list is also stored as `baseline_chronic_medications` (used by the renal-hold restart logic).
+
+### Contact, marital status and demographics
+
+- **Marital status** is drawn once per person from the census table `locale/<cc>/marital_status.yaml` (by sex and age band) with a person-scoped stream and kept on the person. A person below the table's `adult_age_min` gets the table's minor code.
+- **Emergency contact** (adults): drawn once from a person-scoped stream (`seeding.emergency_contact_seed`), conditional on marital status (no spouse for a never-married, divorced or widowed person), and kept on the person; it carries name, sex, a v3-RoleCode and family/given parts. The contact's mobile phone comes from its own stream.
+- **Guardian** (minors): a minor names a parent (`emergency_contact.minor_relationships`), drawn once from `seeding.guardian_contact_seed` and kept on the person's `guardian_contact_*` fields; a child born in the simulation keeps its mother.
+- **Employment status**: empty below 6 years, `student` from 6 to 17 (`employment_status.minor` of `demographics.yaml`), `retired` from 65, else `employed`.
+- **Insurance type**: one `rng.choice` over the weights of the `insurance_distribution` age band; for a person with an identity record, the identity's current enrollment category overrides it.
+- **Race and ethnicity**: stored on the person and read; drawn from `race_distribution` / `ethnicity_distribution` of `demographics.yaml` only for a hand-built person without them.
+- **Health literacy**: `Normal(0.6, 0.15)` rounded to 2 decimals (not clamped).
+- **Smoking, alcohol, occupation, blood type, Rh factor** are carried from the person.
+
+### Maintenance dialysis marker
+
+A person whose `N18` stage is `CKD G5` is marked as on maintenance dialysis with the country's share (`locale/<cc>/maintenance_dialysis_share.yaml`). Which person is marked is a SHA-256 value of the person id and a salt, so no random stream moves; the mark is sticky. A marked person gets a `Z99.2` status condition beside the CKD problem.
+
+### Determinism
+
+The profile is a function of the person, the caller's `rng`, `as_of_year` and `master_seed`. The simulator derives the caller's stream per person (`derive_phase_rng(master_seed, PHASE_INPATIENT_SIM, "activate|<person_id>")`). The vitals, home medications, marital status, emergency contact, guardian and dialysis mark have streams of their own, so a condition added in a later year does not change them.
 
 ---
 
-## Cross-Module Impact Notes
+## Cross-module notes
 
-### → physiology
-The `PatientPhysiologicalProfile` generated here is the INPUT to the physiology module's baseline state calculation. The physiology module uses `renal_reserve`, `cardiac_reserve`, etc. to set initial `PhysiologicalState` values:
-```
-renal_function_baseline = renal_reserve × (1 - CKD_severity_adjustment)
-cardiac_function_baseline = cardiac_reserve × (1 - HF_severity_adjustment)
-```
+- **physiology**: `initialize_state` takes `renal_reserve`, `cardiac_reserve` and `hepatic_reserve` as the initial organ function and applies the `STAGE_SEVERITY` score of each chronic condition in its per-condition branches.
+- **clinical_course**: `immune_reactivity` and `treatment_sensitivity` scale the course deltas; the delirium and DVT complication rules read `delirium_susceptibility` and `dvt_susceptibility`.
+- **order / drug_safety**: `allergies`, `current_medications` and `drug_metabolism_rate` constrain drug selection.
+- **observation**: `baseline_vitals` are the reference for the vital signs of a visit.
 
-### → encounter
-`care_seeking_threshold` and `follow_up_compliance` (already on PersonRecord, carried through) determine how the patient enters and exits the encounter system.
+## Not implemented
 
-### → treatment
-`drug_metabolism_rate`, `treatment_sensitivity`, `allergies`, and `current_medications` directly constrain the treatment module's drug selection.
+The earlier design of this page described several things that the code does not do, listed here so that nobody looks for them:
 
-### → nursing
-`delirium_susceptibility`, `dvt_susceptibility`, and `bmi` drive nursing risk assessments (Morse Fall Scale, Braden Score, delirium screening).
-
-### → observation
-`baseline_vitals` are the reference for interpreting disease-state changes. The observation module needs to know "what's normal for this patient" to generate realistic disease-state values.
-
----
-
-## Open Questions
-- [ ] CYP2C19 polymorphism distribution for other ethnicities (if US population is multi-ethnic)
-- [ ] Medication adherence over time: simple rate or more complex model (honeymoon period, fatigue)?
-- [ ] How to handle "allergy vs. intolerance" distinction in records
-- [ ] Elderly polypharmacy: average medication count by age band (for realism validation)
-
-## Design Notes
-- First activation is the expensive operation; reactivation is a cheap update
-- The physiological profile is the patient's "DNA" — it never changes (except age-related decay on reactivation)
-- Current medications must be consistent with conditions + allergies + drug interactions. This is a constraint satisfaction problem, not independent sampling.
-- Family history from household is a major realism advantage over other synthetic data generators
+- A separate reactivation algorithm (age-driven reserve decay on a returning patient). A later year is a fresh activation.
+- `generate_physiological_profile`, `generate_body_metrics`, `derive_baseline_vitals`, `apply_pregnancy_adjustments` and `create_newborn` as functions of this module. Pregnancy does not adjust the baseline vitals or the profile here; newborns are built by `simulator/perinatal.py::_build_newborn_patient` and registered with `population/newborn.py::register_newborn`.
+- Condition-specific reserve multipliers (CKD, heart failure, cirrhosis), the immune-reactivity adjustment for autoimmune or immunosuppressed patients, sex and literacy effects on symptom-reporting bias, a venous-thromboembolism or BMI increment of DVT susceptibility, and a beta-blocker or age adjustment of baseline vitals.
+- Allergy sampling and family history in the activator: allergies come from the `allergy` module and family history from the `family_history` module.
+- Referral context, prior-encounter import and the pediatric profile fields `guardian_required` and `vaccination_history`.
+- Dose adjustment by CYP2C19 phenotype and a formulary preference by country in the home-medication assignment (the YAML only excludes drugs by country and age).
