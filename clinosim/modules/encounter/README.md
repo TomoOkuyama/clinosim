@@ -108,7 +108,7 @@ from clinosim.modules.encounter import (
 from clinosim.modules.encounter.engine import (
     DailyCycleEvent,                 # dataclass (timestamp, event_type, data)
     create_inpatient_encounter,      # (patient_id, admission_datetime, chief_complaint="…", department_id="internal_medicine", visit_number=1) -> Encounter
-    generate_daily_cycle,            # (encounter, day_number) -> list[DailyCycleEvent]
+    generate_daily_cycle,            # (encounter, day_number) -> list[DailyCycleEvent]  (not called by the simulator, see SPEC.md section 3)
     generate_encounter_timeline,     # (encounter, total_days) -> list[DailyCycleEvent]
 )
 
@@ -263,7 +263,7 @@ clinosim/modules/encounter/
   reference_data/
     <condition_id>.yaml           47 files (one per outpatient / ED / screening condition)
     rules/temporal_allowances.yaml  item classes that may follow the end of their encounter
-  SPEC.md                         extended design reference (not runtime)
+  SPEC.md / SPEC.ja.md            specification (types, ids, protocols, timing, not implemented)
 ```
 
 The module has **no `enricher.py`, no `audit.py`**.
