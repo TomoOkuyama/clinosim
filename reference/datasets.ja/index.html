@@ -2950,9 +2950,11 @@ Bulk Data Access NDJSON、ResourceType ごとに 1 ファイル)。「人口」�
 確認しています (<a href="../../development/reproducibility.ja/">再現性</a>参照)。</p>
 <p>JP プリセットは JP-CLINS パッケージを使ってビルドされます (<code>clinosim terminology fetch --country jp</code> で取得します)。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に <code>clinosim terminology fetch --country jp</code> でパッケージを一度取得します (<a href="../../getting-started/terminologies.ja/">用語体系の取得と更新</a>)。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版のパッケージなら、同じバイト列になります。</p>
 <h2 id="作り済みデータセットは配布しません">作り済みデータセットは配布しません<a class="headerlink" href="#作り済みデータセットは配布しません" title="Permanent link">&para;</a></h2>
-<p>リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持ち clinosim が同梱しないコードと表示名 (SNOMED CT の説明文、MEDIS-DC・支払基金・WHO の名称など) が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。先に用語を取得してからビルドします。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>us<span class="w">   </span><span class="c1"># または --country jp</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>clinosim<span class="w"> </span>dataset<span class="w"> </span>build<span class="w"> </span>us-100<span class="w"> </span>--output<span class="w"> </span>./us-100-out
+<p>リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持つコードと表示名が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。US プリセットは事前のダウンロードが要りません。JP プリセットは、clinosim が同梱しない JP-CLINS と jpfhir-terminology のパッケージを一度取得してからビルドします。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim<span class="w"> </span>dataset<span class="w"> </span>build<span class="w"> </span>us-100<span class="w"> </span>--output<span class="w"> </span>./us-100-out
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>fetch<span class="w"> </span>--country<span class="w"> </span>jp
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>clinosim<span class="w"> </span>dataset<span class="w"> </span>build<span class="w"> </span>jp-100<span class="w"> </span>--output<span class="w"> </span>./jp-100-out
 </span></code></pre></div>
 <p>プリセットの内容は clinosim のバージョンで変わります
 (<a href="../../getting-started/versioning.ja/#リリース番号がデータに意味すること">リリース番号がデータに意味すること</a>参照)。ビルドに使ったバージョンを記録してください。</p>

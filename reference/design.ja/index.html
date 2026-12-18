@@ -2872,41 +2872,19 @@
 
 
 <h1 id="設計-adr">設計 (ADR)<a class="headerlink" href="#設計-adr" title="Permanent link">&para;</a></h1>
-<h1 id="clinosim-設計ガイドライン--landing-pointer">clinosim 設計ガイドライン — Landing Pointer<a class="headerlink" href="#clinosim-設計ガイドライン--landing-pointer" title="Permanent link">&para;</a></h1>
-<p>本ファイルは元々 2819 行 / 154 KB あり、初見の読者には documentation
-cliff だった。Issue #568 PR B で <code>docs/architecture/</code> 配下の 3 file
-にテーマ別 split 済み。</p>
-<h2 id="3-分割">3 分割<a class="headerlink" href="#3-分割" title="Permanent link">&para;</a></h2>
+<h1 id="clinosim-設計ガイドライン">clinosim 設計ガイドライン<a class="headerlink" href="#clinosim-設計ガイドライン" title="Permanent link">&para;</a></h1>
+<p>clinosim の設計は <a href="../../architecture/README.ja/"><code>docs/architecture/</code></a> 配下に記載されています。このページは適切なファイルへの案内です。</p>
 <ul>
-<li><strong><a href="../../architecture/design-principles.ja/">Design principles</a></strong>
-  — realism-above-all、モジュラーアーキテクチャ、LLM 統合、
-  simulation mode、フォルダ構造、inter-module インターフェイス規約、
-  命名規約。歴史的な基盤で largely stable。</li>
-<li><strong><a href="../../architecture/architecture-notes.ja/">Architecture notes</a></strong>
-  — per-module 設計注記 (code system、FHIR bulk data、snapshot
-  semantics、hospital config layout、vital sign pattern、identifier、
-  EHR enrichment、拡張性 foundation)、臨床文書 module (FHIR
-  DocumentReference)、LLM service architecture (pluggable provider</li>
-<li>YAML prompt)。</li>
-<li><strong><a href="../../architecture/adr-history.ja/">ADR history</a></strong> —
-  per-ADR section (<code>### AD-NN:</code>)。日本語 localisation (AD-42、
-  AD-43)、FHIR 標準準拠 + 労災 (AD-44 〜 AD-48、AD-61 〜 AD-70)。</li>
+<li><strong><a href="../../architecture/design-principles.ja/">Design principles</a></strong> — 現実性を最優先とする方針、モジュラーアーキテクチャ、LLM 統合、simulation mode、フォルダ構造、モジュール間インターフェイス規約、命名規約。</li>
+<li><strong><a href="../../architecture/architecture-notes.ja/">Architecture notes</a></strong> — モジュール単位の設計注記 (code system、FHIR bulk data、snapshot の意味論、hospital config の配置、バイタルサインのパターン、識別子、EHR enrichment、拡張性)、臨床文書モジュール (FHIR DocumentReference)、LLM service アーキテクチャ (差し替え可能な provider と YAML prompt)、および全アーキテクチャ決定 (AD-1 〜 AD-74) の一覧表。</li>
+<li><strong><a href="../../architecture/adr-history.ja/">ADR history</a></strong> — 根拠を含むアーキテクチャ決定記録 (<code>### AD-NN</code> セクション) と、新しい記録の書き方。</li>
 </ul>
 <h2 id="関連ドキュメント">関連ドキュメント<a class="headerlink" href="#関連ドキュメント" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/README.ja.md">docs/README.md</a></strong> — top-level docs landing page。</li>
-<li><strong><a href="../../architecture/README.ja/">docs/architecture/README.md</a></strong> —
-  architecture 専用ナビゲーション。</li>
-<li><strong><a href="https://github.com/TomoOkuyama/clinosim/blob/master/MODULES.ja.md">MODULES.md</a> / <a href="https://github.com/TomoOkuyama/clinosim/blob/master/MODULES.ja.md">MODULES.ja.md</a></strong> —
-  モジュール単位 API 索引。</li>
+<li><strong><a href="../../architecture/README.ja/">docs/architecture/README.md</a></strong> — アーキテクチャの案内 (モジュール階層、データフロー、依存グラフ)。</li>
+<li><strong><a href="https://github.com/TomoOkuyama/clinosim/tree/master/docs/design-guides">docs/design-guides/</a></strong> — コードとデータが従う拘束力のある仕様。</li>
+<li><strong><a href="https://github.com/TomoOkuyama/clinosim/blob/master/MODULES.ja.md">MODULES.ja.md</a></strong> — モジュール単位の索引。</li>
 </ul>
-<h2 id="歴史的コンテキスト">歴史的コンテキスト<a class="headerlink" href="#歴史的コンテキスト" title="Permanent link">&para;</a></h2>
-<p>pre-split の巨大 <code>DESIGN.md</code> は git history に保存されている
-(Issue #568 PR B 前)。code と他 doc 内の個別 ADR 参照は split 後の
-新 file を直接指すよう更新済み — in-tree の references で古い
-top-level <code>DESIGN.md</code> を指すものは残っていない。</p>
-<p>55+ per-ADR file への split (元 proposal) ではなく 3 file への
-split を選んだ理由は Issue #568 PR B の description を参照。</p>
 <p>英語版: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.md"><code>DESIGN.md</code></a>。</p>
 
 

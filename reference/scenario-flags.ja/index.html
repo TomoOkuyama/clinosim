@@ -2942,9 +2942,9 @@ spec
 <tr>
 <td><code>hai_inflammation_lift</code></td>
 <td>post-encounter (日次 loop flag ではない)</td>
-<td><code>hai</code> POST_ENCOUNTER enricher が populate する <code>extensions["hai"]</code> (Phase 3a) — <code>modules/hai/reference_data/hai_lab_lift.yaml</code> の CDC 重症度 proxy (現在 clabsi/vap 0.40、cauti 0.20) × ramp factor (<code>min(1.0, days_since_onset / ramp_peak_days)</code>、同 yaml で <code>ramp_peak_days</code> = 1)</td>
+<td><code>hai</code> POST_ENCOUNTER enricher が populate する <code>extensions["hai"]</code> — <code>modules/hai/reference_data/hai_lab_lift.yaml</code> の CDC 重症度 proxy (現在 clabsi/vap 0.40、cauti 0.20) × ramp factor (<code>min(1.0, days_since_onset / ramp_peak_days)</code>、同 yaml で <code>ramp_peak_days</code> = 1)</td>
 <td><code>derive_lab_values</code> (kwarg)</td>
-<td><code>effective_infl = min(1.0, infl + lift)</code> を CRP + WBC 公式にのみ流す。<strong>Phase 3a は日次 loop の merge 経由で本 kwarg 付きで <code>derive_lab_values</code> を呼ばない</strong>。代わりに <code>modules/hai/lab_lift.apply_hai_lab_lift</code> が日次 loop 後に closed-form 順方向 delta を直接 obs.value に適用する (noise + circadian を保存)。本 kwarg は <code>_hai_lift_delta</code> が公式を正確に mirror できるように存在する。</td>
+<td><code>effective_infl = min(1.0, infl + lift)</code> を CRP + WBC 公式にのみ流す。<strong>日次 loop は本 kwarg を渡さない</strong>。代わりに <code>modules/hai/lab_lift.apply_hai_lab_lift</code> が日次 loop 後に closed-form 順方向 delta を直接 obs.value に適用する (noise + circadian を保存)。本 kwarg は <code>_hai_lift_delta</code> が公式を正確に mirror できるように存在する。</td>
 </tr>
 </tbody>
 </table>
@@ -2969,13 +2969,7 @@ spec
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="sd">    を拡張。"""</span>
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="o">...</span>
 </span></code></pre></div>
-<p>以前存在した <code>hai_flags_from_record</code> helper は post-PR-90 xhigh
-review pass (commit <code>4dd36a55</code>) で削除された: dead code (本番 caller
-なし、自 unit test のみ) で、重複した event-walk logic + module
-境界違反は投資に見合わなかった。順方向 delta path (下記) が正規の
-Phase 3a 統合点。</p>
-<p><strong>Call site での dict merge</strong> (Phase 2b 4-site pattern、Phase 3a
-以降も不変):</p>
+<p><strong>Call site での dict merge:</strong></p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">flags</span> <span class="o">=</span> <span class="p">{</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="o">**</span><span class="n">scenario_flags_from_protocol</span><span class="p">(</span><span class="n">protocol</span><span class="p">),</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="o">**</span><span class="n">medication_flags_from_context</span><span class="p">(</span><span class="n">patient</span><span class="p">,</span> <span class="n">all_med_orders</span><span class="p">,</span> <span class="n">admission_date</span><span class="p">,</span> <span class="n">day</span><span class="p">),</span>
@@ -2984,7 +2978,7 @@ Phase 3a 統合点。</p>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">true_labs</span> <span class="o">=</span> <span class="n">patient_true_labs</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">patient</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">flags</span><span class="p">)</span>
 </span></code></pre></div>
 <p><code>patient_true_labs</code> は flag でない入力も供給する: <code>hba1c_latent</code> と <code>ldl_latent</code> (サンプリング時点の患者の潜在値、<code>physiology.engine</code> の <code>hba1c_latent_at</code> / <code>ldl_latent_at</code>)、および caller が持つ場合の <code>sao2_pct</code>。call site はこれらを渡さない。</p>
-<p><strong>Phase 3a 順方向 delta path</strong> (call-site merge とは別):</p>
+<p><strong>HAI 順方向 delta path</strong> (call-site merge とは別):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># simulator/inpatient.py の日次 loop 後:</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">record</span> <span class="o">=</span> <span class="n">CIFPatientRecord</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">run_stage</span><span class="p">(</span><span class="n">POST_ENCOUNTER</span><span class="p">,</span> <span class="n">EnricherContext</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">master_seed</span><span class="p">,</span> <span class="n">records</span><span class="o">=</span><span class="p">[</span><span class="n">record</span><span class="p">]))</span>
@@ -2994,12 +2988,8 @@ Phase 3a 統合点。</p>
 </span></code></pre></div>
 <p><code>apply_hai_lab_lift</code> は内部で closed-form <code>_hai_lift_delta</code> を呼び
 (<code>derive_lab_values</code> は呼ばない)、(HAI event × obs) ペアごとに
-30+ analyte pipeline を再実行しないようにする。Phase 3b/c は同じ
-順方向 delta pattern を再利用する — <code>antibiotic_flags_from_record</code>
-等は Phase 3b coupling が日次 loop 可視性を本当に必要とする場合のみ
-作り、先回りしない。</p>
-<p><strong>5 つの lab call site</strong> (すべて本 pattern を使用。
-Phase 2b 時点は 4 site、monitoring enricher が後に追加)。各 site は
+30+ analyte pipeline を再実行しないようにする。</p>
+<p><strong>5 つの lab call site</strong> (すべて本 pattern を使用)。各 site は
 merge した <code>flags</code> を <code>modules/observation/true_labs.py::patient_true_labs</code> に
 渡し、<code>derive_lab_values</code> の呼び出しはそこ 1 箇所のみ (Issue #2521):</p>
 <table>
@@ -3065,12 +3055,12 @@ merge した <code>flags</code> を <code>modules/observation/true_labs.py::pati
 単一 edit point であり、新 flag は <code>**flags</code> splat 経由で自動的に
 5 site すべてに届く。</p>
 <p><strong>call site の入力。</strong> 上の規則は、複数の call site が必要とする flag についてのもので、すべての site が同じ値を得るように helper から取る。1 種類の受診に属し、1 つの生成元が 1 つの call site のために計算する値は flag ではなく call site の入力である。その site で 2 つの helper のあとに flag の dict に加え、上の表に生成元と site を書いた行を置く。該当するのは <code>marrow_suppression</code> (Issue #4687) だけである: <code>simulator/outpatient.py::_visit_true_labs</code> が、外来化学療法のサイクル受診の作用を加える。値は <code>simulator/outpatient_oncology.py::visit_marrow_suppression</code> が受診の spec から計算する。ほかの 4 site には化学療法のサイクルがなく、渡さない。2 つ目の call site が必要とする値は flag であり、helper を通す。</p>
-<h2 id="doac-除外-phase-2b-臨床判断">DOAC 除外 (Phase 2b 臨床判断)<a class="headerlink" href="#doac-除外-phase-2b-臨床判断" title="Permanent link">&para;</a></h2>
+<h2 id="doac-除外-臨床判断">DOAC 除外 (臨床判断)<a class="headerlink" href="#doac-除外-臨床判断" title="Permanent link">&para;</a></h2>
 <p>PT_INR について、DOAC 薬剤 (apixaban / rivaroxaban / edoxaban /
 dabigatran) は <code>medication_flags_from_context</code> が意図的に <strong>検出しない</strong>。
 臨床実務は DOAC の INR モニタリングをせず、DOAC INR lift のモデル化
 は臨床的に誤解を招き、プロジェクトの「the true goal is FHIR / JP
-Core compliance + 臨床整合」原則に反する。詳細は PR #82 (Phase 2b)。</p>
+Core compliance + 臨床整合」原則に反する。</p>
 <h2 id="関連">関連<a class="headerlink" href="#関連" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../architecture/architecture-notes.ja/">docs/architecture/architecture-notes.md</a> (ADR 一覧) AD-57 (BNP-pattern surgical) / AD-59

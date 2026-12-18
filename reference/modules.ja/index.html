@@ -2962,7 +2962,7 @@ framework (現在 registry 登録済み 6 per-module plug-in: <code>antibiotic</
 </span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│  population   demographics + life event + 死亡           │
 </span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│  patient      Layer 1 → Layer 2 activation               │
 </span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│  identity     保険 + national ID (既定 on)               │
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│  pediatric    小児 encounter 発生 (Issue #760)           │
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│  pediatric    小児 encounter 発生                        │
 </span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  staff        roster + practitioner assignment           │
 </span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│  facility     病院運用 state + queueing                  │
 </span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│  healthcare_system  国 config loader                     │
@@ -2973,13 +2973,13 @@ framework (現在 registry 登録済み 6 per-module plug-in: <code>antibiotic</
 </span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>┌─ Enrichment ─────────────────────────────────────────────┐
 </span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│  POST_POPULATION stage (患者単位、demographics 後):      │
 </span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│  allergy(10)      15% 全体 gate + category-weighted allergen│
-</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│  identity(10)     JP 保険 + national ID (JP gate)        │
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│  identity(10)     保険 + national ID (JP は opt-out 可)  │
 </span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│  metabolic(15-18) BMI 由来 E66 / E88.81 / K76.0 / G47.30 │
 </span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│                                                          │
 </span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│  POST_ENCOUNTER stage (encounter 単位、loop 後):         │
 </span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│  device(70)       CVC / catheter / ventilator 配置       │
 </span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>│  prophylaxis(75)  DVT/VTE 化学的予防 (48h 以上の入院)    │
-</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│  hai(80)          CLABSI / CAUTI / VAP + Phase 3a WBC/CRP│
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│  hai(80)          CLABSI / CAUTI / VAP + WBC/CRP lift    │
 </span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│  antibiotic(85)   HAI empirical + narrow de-escalation   │
 </span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>│  imaging(90)      ImagingStudy metadata chain (AD-62)    │
 </span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>│  discontinue_flip(91)  DISCONTINUE marker → STOPPED      │
@@ -2999,7 +2999,7 @@ framework (現在 registry 登録済み 6 per-module plug-in: <code>antibiotic</
 </span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>│  code_status(50)  DNR / Full Code 蘇生方針               │
 </span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>│  resuscitation(55) 蘇生処置を行う院内死亡の CPR・投与    │
 </span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>│  care_level(60)   JP 要介護度 (JP 限定)                  │
-</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>│  medication_monitoring(65) 慢性薬 → labs (Issue #757)    │
+</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>│  medication_monitoring(65) 慢性薬 → labs                 │
 </span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>│  health_checkup(70) JP 事業者健診 (JP 限定、opt-in)      │
 </span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>│  stage_refresh(900) 慢性疾患 stage を最新検査値で再記述  │
 </span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>└──────────────────────────────────────────────────────────┘
@@ -3062,14 +3062,14 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/renal/README.ja.md">renal</a></td>
-<td>抗菌薬の腎機能別用量区分 + AKI 対応 + 腎代替療法 (Issue #3994)</td>
+<td>抗菌薬の腎機能別用量区分 + AKI 対応 + 腎代替療法</td>
 <td>simulation</td>
 <td>— (RNG 不使用)</td>
 <td>—</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/critical_care/README.ja.md">critical_care</a></td>
-<td>酸素経過 + ICU 退室 + 気道・ショック・ICU 判定の述語 (Issue #3995)</td>
+<td>酸素経過 + ICU 退室 + 気道・ショック・ICU 判定の述語</td>
 <td>simulation</td>
 <td>— (RNG 不使用)</td>
 <td>—</td>
@@ -3083,7 +3083,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/diagnosis/README.ja.md">diagnosis</a></td>
-<td>Bayesian 鑑別 + Issue #551 非特異コード</td>
+<td>Bayesian 鑑別 + 非特異コード</td>
 <td>simulation</td>
 <td>—</td>
 <td>POST_ENCOUNTER 94 (<code>lab_derived_dx</code>、RNG なし)</td>
@@ -3111,7 +3111,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/longitudinal/README.ja.md">longitudinal</a></td>
-<td>年次 trajectory engine (AR(1) HbA1c / Markov stage ladder / event firing — Phase 4a-4d 慢性進展)</td>
+<td>年次 trajectory engine (AR(1) HbA1c / Markov stage ladder / event firing による慢性疾患の進展)</td>
 <td>simulation</td>
 <td>— (<code>advance_one_year</code> に caller RNG)</td>
 <td>POST_RECORDS 900 (<code>stage_refresh</code>: 慢性疾患 stage を最新検査値で再記述、乱数なし)</td>
@@ -3139,7 +3139,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/pediatric/README.ja.md">pediatric</a></td>
-<td>小児 encounter 発生 (Issue #760)</td>
+<td>小児 encounter 発生</td>
 <td>population</td>
 <td>— (population calendar hook)</td>
 <td>—</td>
@@ -3167,7 +3167,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/metabolic/README.ja.md">metabolic</a></td>
-<td>BMI 由来慢性疾患 (E66 肥満 / E88.81 メタボリック症候群 / K76.0 NAFLD / G47.30 OSA) — Issue #1137 cluster 2</td>
+<td>BMI 由来慢性疾患 (E66 肥満 / E88.81 メタボリック症候群 / K76.0 NAFLD / G47.30 OSA)</td>
 <td>enrichment</td>
 <td><code>0x4D45</code> ("ME")</td>
 <td>POST_POPULATION 15-18 (4 axes)</td>
@@ -3202,7 +3202,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/hai/README.ja.md">hai</a></td>
-<td>CLABSI / CAUTI / VAP + Phase 3a WBC/CRP lift + AD-60 audit</td>
+<td>CLABSI / CAUTI / VAP + WBC/CRP lift + AD-60 audit</td>
 <td>enrichment</td>
 <td><code>0x4841</code> ("HA")</td>
 <td>POST_ENCOUNTER 80</td>
@@ -3230,7 +3230,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/newborn/README.ja.md">newborn</a></td>
-<td>出生入院時の臨床ワークアップ (ビタミン K / 新生児スクリーニング) — Issue #1252</td>
+<td>出生入院時の臨床ワークアップ (ビタミン K / 新生児スクリーニング)</td>
 <td>enrichment</td>
 <td><code>0x4E42</code> ("NB")</td>
 <td>POST_ENCOUNTER 90</td>
@@ -3265,7 +3265,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/resuscitation/README.ja.md">resuscitation</a></td>
-<td>蘇生処置を行う方針の院内死亡に付く CPR 処置とエピネフリン投与 (Issue #3483)</td>
+<td>蘇生処置を行う方針の院内死亡に付く CPR 処置とエピネフリン投与</td>
 <td>enrichment</td>
 <td><code>0x5253</code> ("RS")</td>
 <td>POST_RECORDS 55</td>
@@ -3279,7 +3279,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/monitoring/README.ja.md">monitoring</a></td>
-<td>慢性薬 → monitoring labs (Issue #757)</td>
+<td>慢性薬 → monitoring labs</td>
 <td>enrichment</td>
 <td><code>0x4D4D</code> ("MM")</td>
 <td>POST_RECORDS 65</td>
@@ -3293,14 +3293,14 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/drug_safety/README.ja.md">drug_safety</a></td>
-<td>class ベース禁忌併用 gate + 代替薬 substitution (Issue #1066)</td>
+<td>class ベース禁忌併用 gate + 代替薬 substitution</td>
 <td>simulation (library)</td>
 <td>— (deterministic lookup)</td>
 <td>— (library, enricher ではない)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/prophylaxis/README.ja.md">prophylaxis</a></td>
-<td>DVT/VTE 化学的予防 (48h 以上 IMP、Issue #1071)</td>
+<td>DVT/VTE 化学的予防 (48h 以上 IMP)</td>
 <td>enrichment</td>
 <td><code>0x5052</code> ("PR")</td>
 <td>POST_ENCOUNTER 75</td>
@@ -3444,7 +3444,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  ├── staff/            (assignment)
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  ├── facility/         (beds / wards / queueing)
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  ├── enrichers.py      (POST_POPULATION + POST_ENCOUNTER + POST_RECORDS 登録)
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  └── output/           (CIF → FHIR / CSV)
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  └── modules/output/   (CIF → FHIR / CSV)
 </span></code></pre></div>
 <h2 id="typical-call-chain">Typical call chain<a class="headerlink" href="#typical-call-chain" title="Permanent link">&para;</a></h2>
 <h3 id="chain-1-population--patient-activation">Chain 1: Population + patient activation<a class="headerlink" href="#chain-1-population--patient-activation" title="Permanent link">&para;</a></h3>
@@ -3461,14 +3461,15 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>            └── PatientProfile 完成 (chronic_conditions、smoking_status、alcohol_use 等)
 </span></code></pre></div>
 <h3 id="chain-2-lab-導出-最多-touch-経路">Chain 2: Lab 導出 (最多 touch 経路)<a class="headerlink" href="#chain-2-lab-導出-最多-touch-経路" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>simulator/daily_loop.py: _run_daily_loop()
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>simulator/daily_loop.py: _run_daily_loop()   (ED・外来・原因不明受診とモニタリング enricher も同じ helper を呼ぶ)
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  ↓ scenario_flags_from_protocol(protocol)             ─ physiology/engine.py
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  ↓ medication_flags_from_context(patient, all_orders, admission_date, day)
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>                                                        ─ physiology/engine.py
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  ↓ flags = {**scenario_flags, **medication_flags}
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  ↓ OrderResult populated → patient_record.lab_results
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  ↓ patient_true_labs(state, patient, at, flags)        ─ observation/true_labs.py
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>      ↓ derive_lab_values(state, sex, age, **flags)     ─ physiology/engine.py
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  ↓ OrderResult populated → patient_record.lab_results
 </span></code></pre></div>
 <h3 id="chain-3-fhir-export">Chain 3: FHIR export<a class="headerlink" href="#chain-3-fhir-export" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>CLI: clinosim export-fhir --cif-dir &lt;cif-dir&gt;   (または `simulate --format fhir-r4`)
@@ -3496,12 +3497,12 @@ builder を登録 — <code>_BUNDLE_BUILDERS</code> を直接編集しないこ�
 <tbody>
 <tr>
 <td>Scenario flag 追加 (<code>causes_X</code>)</td>
-<td><code>physiology.engine</code> + <code>derive_lab_values</code> 呼び出し 5 site</td>
+<td><code>physiology.engine</code> + <code>patient_true_labs</code> の呼び出し 5 site</td>
 <td><code>scenario_flags_from_protocol</code> helper 経由; <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.ja.md"><code>SCENARIO_FLAGS.md</code></a> 参照</td>
 </tr>
 <tr>
 <td>薬剤駆動 lab effect 追加</td>
-<td><code>physiology.engine</code> + 5 site</td>
+<td><code>physiology.engine</code> + <code>patient_true_labs</code> の呼び出し 5 site</td>
 <td><code>medication_flags_from_context</code> helper 経由; <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.ja.md"><code>SCENARIO_FLAGS.md</code></a> 参照</td>
 </tr>
 <tr>
@@ -3543,7 +3544,7 @@ PR 検証手段 (byte-diff vs 3-axis DQR vs <code>clinosim audit run</code>) は
    mirror も作成。</li>
 <li><strong>canonical layout でファイル作成</strong> → <code>__init__.py</code> +
    <code>engine.py</code> + <code>reference_data/*.yaml</code> + module に数値 scalar が
-   あるなら <code>_&lt;name&gt;_thresholds.py</code> (Issue #637 lift ルール) +
+   あるなら <code>_&lt;name&gt;_thresholds.py</code> (文書化ポリシーの lift ルール) +
    AD-60 audit plug-in を出すなら <code>audit.py</code>。</li>
 <li><strong>enricher なら</strong>: sub-seed offset を
    <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/seeding.py"><code>clinosim/seeding.py</code></a>

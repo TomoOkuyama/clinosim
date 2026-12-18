@@ -2929,10 +2929,10 @@
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clinosim<span class="w"> </span>--help
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pytest<span class="w"> </span>tests/unit<span class="w"> </span>-q<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">   </span><span class="c1"># CI が走らせるディレクトリ。green 必須</span>
 </span></code></pre></div>
-<p>unit スイートは約 17,000 件のテストで、テスト時間の合計は約 32 分 (<code>.test_durations</code>、
+<p>unit スイートは約 25,000 件のテストで、テスト時間の合計は約 38 分 (<code>.test_durations</code>、
 CI ランナーで毎晩計測、直列)。そのため <code>-n &lt;ワーカー数&gt;</code> (pytest-xdist、<code>dev</code>
 extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 4</code> で 1 shard あたり約
-9 分 (2026-11-28 計測)。shard の切り方とローカルでの再現方法は
+15〜20 分。shard の切り方とローカルでの再現方法は
 <a href="../../development/testing.ja/#ci-のシャード分割"><code>docs/development/testing.md</code></a> にある。</p>
 <hr />
 <h2 id="ワークフロー">ワークフロー<a class="headerlink" href="#ワークフロー" title="Permanent link">&para;</a></h2>
@@ -2951,8 +2951,8 @@ extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pytest<span class="w"> </span>tests/unit<span class="w"> </span>-q<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">   </span><span class="c1"># 必須 (CI のディレクトリ)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pytest<span class="w"> </span>tests/integration<span class="w"> </span>-q<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">           </span><span class="c1"># simulator / output / FHIR</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">                                           </span><span class="c1"># コード経路に触るとき推奨</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">                                           </span><span class="c1"># (直列のテスト時間合計は約 2.7 時間。</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">                                           </span><span class="c1"># CI は 4 shard で 1 shard あたり 9〜16 分)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">                                           </span><span class="c1"># (直列のテスト時間合計は約 2.8 時間。</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">                                           </span><span class="c1"># CI は 4 shard で 1 shard あたり 10〜17 分)</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w">                 </span><span class="c1"># record invariants (CI の gate)</span>
 </span></code></pre></div>
 <p>lint / format / 型チェック (CI と同じ command。merge をブロックする):</p>

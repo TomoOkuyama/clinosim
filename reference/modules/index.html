@@ -2983,7 +2983,7 @@ load-bearing verification gate that protects this goal.</p>
 </span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│  population   demographics + life events + mortality     │
 </span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│  patient      Layer 1 → Layer 2 activation               │
 </span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│  identity     insurance + national ID (default on)       │
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  pediatric    pediatric encounter emission (Issue #760)  │
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  pediatric    pediatric encounter emission               │
 </span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│  staff        roster + practitioner assignment           │
 </span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│  facility     hospital operational state + queueing      │
 </span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>│  healthcare_system  country-scoped operational params    │
@@ -2994,13 +2994,13 @@ load-bearing verification gate that protects this goal.</p>
 </span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>┌─ Enrichment ─────────────────────────────────────────────┐
 </span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│  POST_POPULATION stage (per-patient, post-demographics): │
 </span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│  allergy(10)      15% overall + category-weighted allergen│
-</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│  identity(10)     JP insurance + national ID (JP-gated)  │
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│  identity(10)     insurance + national ID (JP opt-out)   │
 </span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│  metabolic(15-18) E66 / E88.81 / K76.0 / G47.30 from BMI │
 </span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│                                                          │
 </span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│  POST_ENCOUNTER stage (per-encounter, post-loop):        │
 </span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>│  device(70)       CVC / catheter / ventilator placement  │
 </span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│  prophylaxis(75)  DVT/VTE chemoprophylaxis (stay ≥ 48 h) │
-</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│  hai(80)          CLABSI / CAUTI / VAP + Phase 3a WBC/CRP│
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│  hai(80)          CLABSI / CAUTI / VAP + WBC/CRP lift    │
 </span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>│  antibiotic(85)   HAI empirical + narrow de-escalation   │
 </span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>│  imaging(90)      ImagingStudy metadata chain (AD-62)    │
 </span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>│  newborn(90)      birth-admission workup (Vit K, screens)│
@@ -3020,7 +3020,7 @@ load-bearing verification gate that protects this goal.</p>
 </span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>│  code_status(50)  DNR / Full Code resuscitation status   │
 </span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>│  resuscitation(55) CPR + epinephrine of a full-code death│
 </span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>│  care_level(60)   JP 要介護度 (JP only)                  │
-</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>│  medication_monitoring(65) chronic-med → labs (Issue #757)│
+</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>│  medication_monitoring(65) chronic-med → labs            │
 </span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>│  health_checkup(70) JP 事業者健診 (JP only, opt-in)      │
 </span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>│  stage_refresh(900) chronic stages from the latest labs  │
 </span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>└──────────────────────────────────────────────────────────┘
@@ -3084,14 +3084,14 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/renal/README.md">renal</a></td>
-<td>antibiotic renal dose bands + AKI response + renal replacement (Issue #3994)</td>
+<td>antibiotic renal dose bands + AKI response + renal replacement</td>
 <td>simulation</td>
 <td>— (RNG-free)</td>
 <td>—</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/critical_care/README.md">critical_care</a></td>
-<td>oxygen course + ICU step-down + airway / shock / ICU escalation predicates (Issue #3995)</td>
+<td>oxygen course + ICU step-down + airway / shock / ICU escalation predicates</td>
 <td>simulation</td>
 <td>— (RNG-free)</td>
 <td>—</td>
@@ -3105,7 +3105,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/diagnosis/README.md">diagnosis</a></td>
-<td>Bayesian differential + Issue #551 non-specific codes</td>
+<td>Bayesian differential + non-specific codes</td>
 <td>simulation</td>
 <td>—</td>
 <td>POST_ENCOUNTER 94 (<code>lab_derived_dx</code>, RNG-free)</td>
@@ -3133,7 +3133,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/longitudinal/README.md">longitudinal</a></td>
-<td>year-indexed trajectory engine (AR(1) HbA1c / Markov stage ladders / event firing — Phase 4a-4d chronic evolution)</td>
+<td>year-indexed trajectory engine (AR(1) HbA1c / Markov stage ladders / event firing: chronic evolution)</td>
 <td>simulation</td>
 <td>— (uses caller RNG per <code>advance_one_year</code>)</td>
 <td>POST_RECORDS 900 (<code>stage_refresh</code>: chronic stages restated from the latest labs, no random draw)</td>
@@ -3161,7 +3161,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/pediatric/README.md">pediatric</a></td>
-<td>pediatric encounter emission (Issue #760)</td>
+<td>pediatric encounter emission</td>
 <td>population</td>
 <td>— (population calendar hook)</td>
 <td>—</td>
@@ -3189,7 +3189,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/metabolic/README.md">metabolic</a></td>
-<td>BMI-derived chronic conditions (E66 obesity / E88.81 syndrome / K76.0 NAFLD / G47.30 OSA) — Issue #1137 cluster 2</td>
+<td>BMI-derived chronic conditions (E66 obesity / E88.81 syndrome / K76.0 NAFLD / G47.30 OSA)</td>
 <td>enrichment</td>
 <td><code>0x4D45</code> ("ME")</td>
 <td>POST_POPULATION 15-18 (4 axes)</td>
@@ -3224,7 +3224,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/hai/README.md">hai</a></td>
-<td>CLABSI / CAUTI / VAP + Phase 3a WBC/CRP lift + AD-60 audit</td>
+<td>CLABSI / CAUTI / VAP + WBC/CRP lift + AD-60 audit</td>
 <td>enrichment</td>
 <td><code>0x4841</code> ("HA")</td>
 <td>POST_ENCOUNTER 80</td>
@@ -3252,7 +3252,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/newborn/README.md">newborn</a></td>
-<td>birth-admission clinical workup (Vitamin K, newborn screens) — Issue #1252</td>
+<td>birth-admission clinical workup (Vitamin K, newborn screens)</td>
 <td>enrichment</td>
 <td><code>0x4E42</code> ("NB")</td>
 <td>POST_ENCOUNTER 90</td>
@@ -3287,7 +3287,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/resuscitation/README.md">resuscitation</a></td>
-<td>CPR procedure + epinephrine doses ending a full-code in-hospital death (Issue #3483)</td>
+<td>CPR procedure + epinephrine doses ending a full-code in-hospital death</td>
 <td>enrichment</td>
 <td><code>0x5253</code> ("RS")</td>
 <td>POST_RECORDS 55</td>
@@ -3301,7 +3301,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/monitoring/README.md">monitoring</a></td>
-<td>chronic-med → monitoring labs (Issue #757)</td>
+<td>chronic-med → monitoring labs</td>
 <td>enrichment</td>
 <td><code>0x4D4D</code> ("MM")</td>
 <td>POST_RECORDS 65</td>
@@ -3315,14 +3315,14 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/drug_safety/README.md">drug_safety</a></td>
-<td>class-based contraindication gate + alternative substitution (Issue #1066)</td>
+<td>class-based contraindication gate + alternative substitution</td>
 <td>simulation (library)</td>
 <td>— (deterministic lookup)</td>
 <td>— (library, not an enricher)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/prophylaxis/README.md">prophylaxis</a></td>
-<td>DVT/VTE chemoprophylaxis for IMP ≥ 48 h (Issue #1071)</td>
+<td>DVT/VTE chemoprophylaxis for IMP ≥ 48 h</td>
 <td>enrichment</td>
 <td><code>0x5052</code> ("PR")</td>
 <td>POST_ENCOUNTER 75</td>
@@ -3466,7 +3466,7 @@ the canonical 11-section structure).</p>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  ├── staff/            (assignment)
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  ├── facility/         (beds / wards / queueing)
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  ├── enrichers.py      (POST_POPULATION + POST_ENCOUNTER + POST_RECORDS registrations)
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  └── output/           (CIF → FHIR / CSV)
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  └── modules/output/   (CIF → FHIR / CSV)
 </span></code></pre></div>
 <h2 id="typical-call-chains">Typical call chains<a class="headerlink" href="#typical-call-chains" title="Permanent link">&para;</a></h2>
 <h3 id="chain-1-population--patient-activation">Chain 1: Population + patient activation<a class="headerlink" href="#chain-1-population--patient-activation" title="Permanent link">&para;</a></h3>
@@ -3483,14 +3483,15 @@ the canonical 11-section structure).</p>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>            └── PatientProfile populated (chronic_conditions, smoking_status, alcohol_use, …)
 </span></code></pre></div>
 <h3 id="chain-2-lab-derivation-most-touched-code-path">Chain 2: Lab derivation (most-touched code path)<a class="headerlink" href="#chain-2-lab-derivation-most-touched-code-path" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>simulator/daily_loop.py: _run_daily_loop()
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>simulator/daily_loop.py: _run_daily_loop()   (ED, outpatient and unknown-condition visits and the monitoring enricher call the same helper)
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  ↓ scenario_flags_from_protocol(protocol)             ─ physiology/engine.py
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  ↓ medication_flags_from_context(patient, all_orders, admission_date, day)
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>                                                        ─ physiology/engine.py
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  ↓ flags = {**scenario_flags, **medication_flags}
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  ↓ OrderResult populated → patient_record.lab_results
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  ↓ patient_true_labs(state, patient, at, flags)        ─ observation/true_labs.py
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>      ↓ derive_lab_values(state, sex, age, **flags)     ─ physiology/engine.py
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  ↓ OrderResult populated → patient_record.lab_results
 </span></code></pre></div>
 <h3 id="chain-3-fhir-export">Chain 3: FHIR export<a class="headerlink" href="#chain-3-fhir-export" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>CLI: clinosim export-fhir --cif-dir &lt;cif-dir&gt;   (or `simulate --format fhir-r4`)
@@ -3519,12 +3520,12 @@ directly. See
 <tbody>
 <tr>
 <td>Add scenario flag (<code>causes_X</code>)</td>
-<td><code>physiology.engine</code> + 5 <code>derive_lab_values</code> call sites</td>
+<td><code>physiology.engine</code> + the 5 <code>patient_true_labs</code> call sites</td>
 <td>Helper-mediated via <code>scenario_flags_from_protocol</code>; see <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.md"><code>SCENARIO_FLAGS.md</code></a></td>
 </tr>
 <tr>
 <td>Add medication-driven lab effect</td>
-<td><code>physiology.engine</code> + 5 sites</td>
+<td><code>physiology.engine</code> + the 5 <code>patient_true_labs</code> call sites</td>
 <td>Helper-mediated via <code>medication_flags_from_context</code>; see <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.md"><code>SCENARIO_FLAGS.md</code></a></td>
 </tr>
 <tr>
@@ -3567,7 +3568,7 @@ language quality.</strong> PR verification (byte-diff vs 3-axis DQR vs
 <li><strong>Create files per canonical layout</strong> → <code>__init__.py</code> +
    <code>engine.py</code> + <code>reference_data/*.yaml</code> +
    <code>_&lt;name&gt;_thresholds.py</code> when the module has any numeric scalar
-   (Issue #637 lift rule) + <code>audit.py</code> when the module ships an
+   (lift rule of the documentation policy) + <code>audit.py</code> when the module ships an
    AD-60 audit plug-in.</li>
 <li><strong>If enricher</strong>: register the sub-seed offset in
    <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/seeding.py"><code>clinosim/seeding.py</code></a>
