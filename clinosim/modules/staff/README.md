@@ -161,7 +161,7 @@ clinosim/modules/staff/
   __init__.py                     public API (StaffMember, StaffRoster, generate_roster, assign_staff)
   engine.py                       roster generation + assign_staff / select_surgical_team / scoped_nurses + name / phone / email helpers
   _staff_thresholds.py            named threshold constants (Issue #562)
-  SPEC.md                         v1+ design reference (roles, lifecycle, credentials — not runtime data)
+  SPEC.md / SPEC.ja.md            specification (roster rules, assignment, what is not implemented)
 ```
 
 The module has **no `enricher.py`, no `audit.py`, no `reference_data/`**.
