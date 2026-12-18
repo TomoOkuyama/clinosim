@@ -2984,6 +2984,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#日本向けの-icd-10-コードの形" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        日本向けの ICD-10 コードの形
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#日本向け出力の-snomed-ct" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3663,6 +3674,8 @@
 </ul>
 <h4 id="日本向けの診療行為コード-レセプト電算コード">日本向けの診療行為コード (レセプト電算コード)<a class="headerlink" href="#日本向けの診療行為コード-レセプト電算コード" title="Permanent link">&para;</a></h4>
 <p>日本向けの Procedure は点数表の区分番号 (<code>J038</code>) で記録されるが、日本のレセプトと JP Core の <code>Procedure.code</code> スライス <code>medical</code> (体系 <code>http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureCodesMedical_CS</code>、レジストリキー <code>jp-procedure-medical</code>) は、医科診療行為マスターの 9 桁のレセプト電算コード (診療行為コード) を使う。<code>locale/jp/code_mapping_procedure_receipt.yaml</code> (種別 <code>country-mapping</code>、解決関数 <code>clinosim.locale.procedure_receipt.jp_receipt_code(country, section, procedure_type, minutes)</code>) が、区分番号 (記録された処置の種類と所要時間で絞れる) をそのコードに対応付ける。<code>_build_procedure</code> はそのコードを、<code>coding.display</code> にマスターの日本語名 (取得済みの jpfhir-terminology の CodeSystem から <code>fetched_systems.yaml</code> 経由で読む。対応表には書かない)、<code>code.text</code> に記録された処置の名称を入れて出力する。行のない区分は従来どおり区分番号のまま。SNOMED CT の概念しか持たない処置は、<code>code_mapping_snomed.yaml</code> の <code>jp_at: {Procedure.code: ...}</code> でレセプト電算コードを得る。ビルダーが書いたスライスの体系の coding は置き換えより優先し、スライスの coding は 1 つになる。行を置くのは、記録された処置に合うマスターの行があるときだけ。clinosim が記録しない事項 (創の面積、施設の区分) でマスターの行が分かれるときは、選択の理由を行の隣に書く (ふつうの読みが 1 行ならその行を既定にする)。既定にできない区分は、理由を付けてファイル末尾の「Left without a row」コメントに挙げ、区分番号またはテキストのままにする。区分番号を持たず CPT コードだけの検査は、表の <code>types</code> 部分で処置種別から引く。コードは完全なマスター (jpfhir-terminology 2.2611.0 の CodeSystem の全 9,569 行) の行で、行の選択は支払基金の <code>s_ALL&lt;日付&gt;.csv</code> (基本名称と点数表区分番号の列) で確かめる (Issue #4982、#4990、ガード: <code>tests/unit/output/test_fhir_procedure_jp_receipt_code_4982.py</code>、<code>tests/unit/output/test_fhir_procedure_jp_receipt_code_4990.py</code>)。</p>
+<h4 id="日本向けの-icd-10-コードの形">日本向けの ICD-10 コードの形<a class="headerlink" href="#日本向けの-icd-10-コードの形" title="Permanent link">&para;</a></h4>
+<p>clinosim は ICD-10 コードを WHO 形式 (<code>I50.9</code>) で保持し、US 出力 (ICD-10-CM) もその形で書く。jpfhir-terminology の MHLW ICD-10 (2013) CodeSystem (<code>http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full</code>、レジストリキー <code>icd-10-mhlw</code>、2.2611.0 から <code>content: complete</code>) は小数点なし (<code>I509</code>) で収録し、一部のコードは dagger / asterisk の記号をコードに含み (<code>E112†</code>、<code>F00*</code>)、一部の損傷コードは第 5 桁で閉鎖性 0 と開放性 1 に分かれる (<code>S7200</code> / <code>S7201</code>)。<code>clinosim.locale.icd10_form.icd10_emit_code(system_key, code, *, open_wound=False)</code> が、コードをその体系の収録形に変える唯一の場所 (ほかの体系はコードをそのまま返す) で、例外は <code>locale/jp/code_mapping_icd10_form.yaml</code> (種別 <code>country-mapping</code>、<code>suffixed</code> と <code>injury_fifth_character</code>、コードのみ) に置く。損傷コードは、呼び出し側が開放創を示さない限り閉鎖性とする (記録にその項目は今のところ無いため、閉鎖性が既定)。ICD-10 の coding を作る builder はすべてこの関数を通してコードを書き (<code>system_coding</code>、<code>build_diagnosis_codeable_concept</code>、予防接種と通常の <code>Procedure.reasonCode</code>、HAI の Condition)、表示名は WHO 形式で引くため、日本語の表示名は変わらない。出力済みのコードを読む側 (MEDIS 病名管理番号の検索 <code>medis_disease_keyno</code>) は両方の形を受け付ける。ガード: <code>tests/unit/output/test_jp_icd10_mhlw_form_4994.py</code> (<code>icd-10.yaml</code> の全コードが取得済み CodeSystem のコードに解決する。閉鎖性・開放性とも) (Issue #4994)。</p>
 <h4 id="日本向け出力の-snomed-ct">日本向け出力の SNOMED CT<a class="headerlink" href="#日本向け出力の-snomed-ct" title="Permanent link">&para;</a></h4>
 <p>日本向け出力には <code>http://snomed.info/sct</code> の coding を入れない。米国向けは SNOMED CT を保つ (国の機能 <code>snomed_ct</code>、<code>locale/_root/country.yaml</code>。US は <code>true</code>、JP は <code>false</code>)。生成では SNOMED の識別子を内部に保持する (CIF は変わらない)。FHIR 出力の最終段 (<code>post_process/snomed_policy.py</code>、<code>_finalize_resource</code> から呼ぶ) が、<code>snomed_ct</code> が false の国の SNOMED coding をすべて <code>locale/&lt;country&gt;/code_mapping_snomed.yaml</code> (kind <code>country-mapping</code>、モデルは <code>locale/snomed_policy.py</code>) に従って書き換える。</p>
 <ul>
