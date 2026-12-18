@@ -88,8 +88,13 @@
      └ LLMNarrativePass      … generator = LLMNarrativeGenerator
            └ apply_replacement_strategy(spec.stage2_strategy)
                 ├ template_only  → template 出力そのまま
-                └ template_seed  → spec.llm_enabled_sections の section だけ
-                                   template 文を seed に LLM が書換え(戦略 D+B)
+                ├ template_seed  → spec.llm_enabled_sections の各 section を
+                │                  section ごとに 1 回の LLM 呼出しで、
+                │                  template 文を seed に LLM が書換え
+                └ template_seed_bundle(同梱 YAML で LLM 対象の文書型は全てこれ)
+                                 → 同じ seed を文書ごと 1 回の呼出しにまとめる。
+                                   JSON の parse に失敗したら section ごとの
+                                   置換にフォールバック
                      └ LLMService.complete_prompt()  ← LLM 呼出しの唯一の seam(AD-11)
                           ├ prompt: llm_service/prompts/{en,ja}/*.yaml(AD-40)
                           ├ retry + PromptCache(disk, prompt-hash)
@@ -106,14 +111,14 @@
   栄養ケアプラン、リハビリテーション計画、紹介状、死亡診断書、死亡退院サマリー、健診結果報告、手術記録、処置記録)。
 - **検証**: template/mock = golden byte-diff(AD-66)。実 LLM = `check-narratives`
   (semantic check 5 軸: 構造 / facts_used / 禁止 pattern / 期待 phrase / 数値)。
-- **実 LLM 生成は別サーバで実行する運用**(2026-07-03 決定)。手順書 =
+- **実 LLM 生成は別サーバで実行できる**。手順書 =
   `docs/design-notes/2026-07-03-remote-llm-narrative-workflow.md`。
 
 ## 5. 多国対応の設計(コンセプト 9)
 
 - `codes/`(国際標準、locale 非依存、EN 必須)と `locale/<country>/`(名前・住所・
   基準値・code_mapping)を厳密分離(AD-35)。
-- CIF は言語中立(code のみ、AD-30)。表示は出力時に `display(system, code, lang)` + 明示的な fallback で解決(code-mapping spec §9)。
+- CIF は言語中立(code のみ、AD-30)。表示は出力時に `display(system, code, lang)` + 明示的な fallback で解決(code-mapping spec §4)。
 - 国判定は `is_jp()` / `lang_for()`、国→コード体系は `system_key_for()`(単一 source)。
 - JP 固有: 保険/マイナンバー(identity module、既定 on。JP は `--no-jp-insurance` で無効化可)、要介護度、JLAC10/YJ/K-code、
   JP Core 準拠 FHIR。**US 出力に日本語 0 / JP 出力は全 display 日本語**が監査される。
@@ -123,8 +128,8 @@
 
 | 仕組み | 役割 |
 | --- | --- |
-| `pytest -m unit / integration / e2e` | 通常のテスト 3 層 |
-| `pytest -m regression`(opt-in) | 6 canonical patient profile の narrative goldens byte-diff(template + llm-mock、AD-66) |
+| `pytest tests/unit` / `tests/integration` / `tests/e2e` | 通常のテスト 3 層(パスで選ぶ) |
+| `pytest tests/regression -m regression` | 6 canonical patient profile の narrative goldens byte-diff(template + llm-mock、AD-66) |
 | byte-diff | refactor PR の gate(FHIR NDJSON + narratives sha256 一致) |
 | `clinosim audit run`(AD-60) | 4 軸監査: structural / clinical / jp_language / **silent_no_op**(lift_firing_proof = 「機能が実際に発火した」証明) |
 | `check-narratives` | 実 LLM narrative の semantic gate |
@@ -135,7 +140,7 @@
 
 ## 7. 現在地
 
-- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、33 種の FHIR R4 resource 型を emit する。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 `TemporalStatePeriod` 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は `docs/reference/oncology-obstetric-service-lines.ja.md` と AD-71 (`docs/architecture/architecture-notes.ja.md` §9) に記載。
+- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、最大 33 種の FHIR R4 resource 型を emit する (一部は US コホートのみ)。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 `TemporalStatePeriod` 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は `docs/reference/oncology-obstetric-service-lines.ja.md` と AD-71 (`docs/architecture/architecture-notes.ja.md` §9) に記載。
 - **厚労省帳票**: 入院診療計画書、看護必要度評価票 (A・B・C 項目。公式には「D 表」という帳票は存在しない)、栄養管理計画書、リハビリテーション実施計画書を生成する。
 - **FHIR completeness**: 最終 FHIR 出力の不完全状態 (C1 silent-drop / C2 degenerate / C3 missing-structure) をゼロにする。重症度 single source (疾患 YAML canonical、`disease/severity.py`)、`archetype_modifiers` の配線、`DiseaseProtocol` `extra="forbid"`、completeness 不変則 gate (AD-67/68/69)。規約: [`data-model-and-completeness-conventions.md`](data-model-and-completeness-conventions.ja.md)。
 - **未実装**: FHIR R4 と CSV 以外の出力形式 (SS-MIX2、HL7 v2)。deferred の項目は GitHub Issues board で追跡する (`docs/roadmap.ja.md` 参照)。

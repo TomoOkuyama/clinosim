@@ -115,10 +115,15 @@ design review):
      └ LLMNarrativePass      … generator = LLMNarrativeGenerator
            └ apply_replacement_strategy(spec.stage2_strategy)
                 ├ template_only  → template output as-is
-                └ template_seed  → only the section listed in
-                                   spec.llm_enabled_sections; the
-                                   template text is the seed the LLM
-                                   rewrites (strategy D+B)
+                ├ template_seed  → each section listed in
+                │                  spec.llm_enabled_sections, one LLM
+                │                  call per section; the template text
+                │                  is the seed the LLM rewrites
+                └ template_seed_bundle (what every LLM-enabled document
+                                   type of the shipped YAML uses) → the
+                                   same seeds in ONE call per document;
+                                   on a JSON parse failure it falls back
+                                   to per-section replacement
                      └ LLMService.complete_prompt()  ← the sole seam
                                                        for LLM calls
                                                        (AD-11)
@@ -144,8 +149,7 @@ design review):
 - **Verification**: template / mock = golden byte-diff (AD-66).
   Real LLM = `check-narratives` (a 5-axis semantic check: structure
   / facts_used / prohibited patterns / expected phrases / numbers).
-- **Real LLM generation runs on a separate server** as an operational
-  decision (2026-07-03). Runbook =
+- **Real LLM generation can run on a separate server**; the runbook is
   `docs/design-notes/2026-07-03-remote-llm-narrative-workflow.md`.
 
 ## 5. Multi-country design (requirement 9)
@@ -155,7 +159,7 @@ design review):
   addresses / reference intervals / code_mapping) — AD-35.
 - CIF is language-neutral (codes only, AD-30). Display is resolved
   at output time via `display(system, code, lang)` with an explicit
-  fallback (code-mapping spec §9).
+  fallback (code-mapping spec §4).
 - Country dispatch goes through `is_jp()` / `lang_for()`;
   country → code-system dispatch through `system_key_for()` (single
   source).
@@ -171,8 +175,8 @@ design review):
 
 | Mechanism | Role |
 |---|---|
-| `pytest -m unit / integration / e2e` | Three ordinary test tiers |
-| `pytest -m regression` (opt-in) | Narrative goldens byte-diff for the 6 canonical patient profiles (template + llm-mock, AD-66) |
+| `pytest tests/unit` / `tests/integration` / `tests/e2e` | The three ordinary test tiers (selected by path) |
+| `pytest tests/regression -m regression` | Narrative goldens byte-diff for the 6 canonical patient profiles (template + llm-mock, AD-66) |
 | byte-diff | The merge gate for refactor PRs (FHIR NDJSON + narratives sha256 match) |
 | `clinosim audit run` (AD-60) | 4-axis audit: structural / clinical / jp_language / **silent_no_op** (`lift_firing_proof` = proof that the feature actually fired) |
 | `check-narratives` | The semantic gate for real LLM narratives |
@@ -184,7 +188,7 @@ validation, canonical constants, and firing counters. Details:
 
 ## 7. Current state
 
-- **Version**: the released version is `clinosim.__version__` (history in `CHANGELOG.md`; changes since the last release are in its `[Unreleased]` section). The generator covers 36 diseases and 47 outpatient / ED conditions, 41 modules, and emits 33 FHIR R4 resource types. Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed `TemporalStatePeriod` pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in `docs/reference/oncology-obstetric-service-lines.md` and in AD-71 (`docs/architecture/architecture-notes.md` §9).
+- **Version**: the released version is `clinosim.__version__` (history in `CHANGELOG.md`; changes since the last release are in its `[Unreleased]` section). The generator covers 36 diseases and 47 outpatient / ED conditions, 41 modules, and emits up to 33 FHIR R4 resource types (some only for a US cohort). Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed `TemporalStatePeriod` pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in `docs/reference/oncology-obstetric-service-lines.md` and in AD-71 (`docs/architecture/architecture-notes.md` §9).
 - **MHLW forms**: the inpatient care plan, the nursing-need evaluation forms (A, B and C items; there is officially no "D table" form), the nutrition-management plan and the rehabilitation-implementation plan are generated.
 - **FHIR completeness**: the number of incompleteness states in the final FHIR output (C1 silent-drop, C2 degenerate, C3 missing-structure) is driven to zero through the severity single source (disease YAML canonical, `disease/severity.py`), wired `archetype_modifiers`, `DiseaseProtocol` `extra="forbid"`, and a completeness-invariant gate (AD-67 / 68 / 69). Conventions: [`data-model-and-completeness-conventions.md`](data-model-and-completeness-conventions.md).
 - **Not implemented**: output formats other than FHIR R4 and CSV (SS-MIX2, HL7 v2). Deferred items are tracked on the GitHub Issues board (see `docs/roadmap.md`).
