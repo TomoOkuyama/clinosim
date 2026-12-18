@@ -3928,7 +3928,7 @@
 <td><code>tests/integration/test_inpatient_dialysis_gaps_4662.py</code></td>
 </tr>
 <tr>
-<td><code>simulator/reference_data/post_discharge_rehab.yaml</code> の疾患 (<code>acute_mi</code> は <code>cardiac_rehabilitation</code>、大腿骨近位部・椎体・橈骨遠位端の骨折、膝関節置換術、脳梗塞・脳出血は <code>rehabilitation_outpatient</code>、Issue #4680) の index 入院から生存して自宅退院した患者は、YAML の参加確率で、プロトコルの <code>recurring_schedule</code> の曜日に <code>rehab_visit</code> セッションの経過を受ける。初回は退院後 15 日以降 (退院後外来受診の後)、回数は YAML の帯から引き、国ごとの経過の日数上限 (日本の心大血管リハビリテーションは 150 日) を超えない。経過は入院の dispatch 時に計画し (<code>rehab_visit_events</code>)、乱数はすべて人と入院をキーにした外来カレンダーの副乱数から引き、スナップショット後のセッションは積まない。入院が開始時刻またはプロトコルの最長セッションの終了時刻で覆うセッションは実施せず、別の日にも移さない (<code>session_overlaps_stay</code>)。人が母集団を離れた (死亡) 後の日付のセッションは dispatcher の母集団判定で捨てる。施設への退院、死亡、再入院の入院、プロトコルの最小年齢未満の患者は経過を始めない。</td>
+<td><code>simulator/reference_data/post_discharge_rehab.yaml</code> の疾患 (<code>acute_mi</code> は <code>cardiac_rehabilitation</code>、大腿骨近位部・椎体・橈骨遠位端の骨折、膝関節置換術、脳梗塞・脳出血は <code>rehabilitation_outpatient</code>、Issue #4680) の index 入院から生存して自宅退院した患者は、YAML の参加確率で、プロトコルの <code>recurring_schedule</code> の曜日に <code>rehab_visit</code> セッションの経過を受ける。初回は退院後 15 日以降 (退院後外来受診の後)、回数は YAML の帯から引き、国ごとの経過の日数上限 (心大血管リハビリテーションのプロトコルの <code>max_course_days</code>: 米国 252 日、日本 150 日。外来リハビリテーションのプロトコルに上限はない) を超えない。経過は入院の dispatch 時に計画し (<code>rehab_visit_events</code>)、乱数はすべて人と入院をキーにした外来カレンダーの副乱数から引き、スナップショット後のセッションは積まない。入院が開始時刻またはプロトコルの最長セッションの終了時刻で覆うセッションは実施せず、別の日にも移さない (<code>session_overlaps_stay</code>)。人が母集団を離れた (死亡) 後の日付のセッションは dispatcher の母集団判定で捨てる。施設への退院、死亡、再入院の入院、プロトコルの最小年齢未満の患者は経過を始めない。</td>
 <td><code>simulator/rehab_courses.py</code> (<code>rehab_visit_events</code>, <code>course_days</code>, <code>session_overlaps_stay</code>); <code>simulator/phases/_forward_loop.py::run_forward_loop</code> で積み、<code>simulator/phases/_healthcare_calendar.py::dispatch_calendar_event</code> で dispatch</td>
 <td><code>tests/unit/simulator/test_rehab_courses_4680.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
 </tr>
@@ -4096,7 +4096,7 @@
 </tbody>
 </table>
 <h2 id="6-レコード不変条件">6. レコード不変条件<a class="headerlink" href="#6-レコード不変条件" title="Permanent link">&para;</a></h2>
-<p>生成したコホートのすべてのレコードで成り立つべき規則は、<code>tests/invariants/</code> のレコード不変条件が検査する (Issue #3983)。構造 CIF の JSON に対する純粋関数で (シミュレータのオブジェクトは使わない)、系統ごとに 1 モジュール、規則 id で <code>tests/invariants/registry.py</code> に登録する。<code>python -m tests.invariants</code> は <code>tests/refactor_corpus/</code> の強制シナリオコーパスと US・JP のコホート (seed 42、人口 200、2025-07-01〜2026-06-30) を生成し、ソースと規則ごとの違反数を縮小専用のベースライン <code>tests/invariants/baseline.json</code> と比べる (<code>tests/unit/ratchet_baseline.py</code> のラチェット形式: 増えれば失敗、減れば通過、<code>--write</code> で保存値を下げる)。夜間ジョブで実行し、手組みレコードでの検査関数の単体テストは単体テストスイートで実行する。すべての患者で成り立つべき規則を追加する領域は、<code>tests/invariants/</code> の自分のモジュールに検査を書き、<code>register_invariant</code> で登録して <code>tests/invariants/__init__.py</code> で import する。新しい規則は現在の件数でベースラインに入る。</p>
+<p>生成したコホートのすべてのレコードで成り立つべき規則は、<code>tests/invariants/</code> のレコード不変条件が検査する (Issue #3983)。構造 CIF の JSON に対する純粋関数で (シミュレータのオブジェクトは使わない)、系統ごとに 1 モジュール、規則 id で <code>tests/invariants/registry.py</code> に登録する。<code>python -m tests.invariants</code> は <code>tests/refactor_corpus/</code> の強制シナリオコーパスと US・JP のコホート (seed 42、人口 200、2025-07-01〜2026-06-30) を生成し、ソースと規則ごとの違反数を縮小専用のベースライン <code>tests/invariants/baseline.json</code> と比べる (<code>tests/unit/ratchet_baseline.py</code> のラチェット形式: 増えれば失敗、減れば通過、<code>--write</code> で保存値を下げる)。プルリクエストごとの CI (ジョブ「Record invariants」) と夜間ジョブで実行し、手組みレコードでの検査関数の単体テストは単体テストスイートで実行する。すべての患者で成り立つべき規則を追加する領域は、<code>tests/invariants/</code> の自分のモジュールに検査を書き、<code>register_invariant</code> で登録して <code>tests/invariants/__init__.py</code> で import する。新しい規則は現在の件数でベースラインに入る。</p>
 <table>
 <thead>
 <tr>
@@ -4147,7 +4147,7 @@
 <td><code>tests/unit/invariants/test_ed_lab_result_allowance_4067.py</code>、<code>tests/unit/modules/encounter/test_temporal_allowances_3983.py</code></td>
 </tr>
 <tr>
-<td>ED 経由の入院の ED 期間は 1 か所で導出する: <code>triage.engine.ed_phase_window(admission)</code> が <code>(admission - admitted_ed_stay(), admission)</code> を、<code>ed_arrival(admission)</code> がその開始を返す。ED 到着や ED 期間が要る箇所はこれを呼び、比較の向きは各箇所のまま残す (ED ブリッジ Encounter への振り分けは右端を含まない <code>[start, end)</code>、他の箇所は 2 つの時刻を期間の端として使う)。モジュラーフックの設計の受診窓の作業で 1 つの規約に決める。<code>admitted_ed_stay()</code> を呼ぶのは <code>triage/engine.py</code> と後続 Issue の対象ファイルだけ (Issue #4137)。</td>
+<td>ED 経由の入院の ED 期間は 1 か所で導出する: <code>triage.engine.ed_phase_window(admission)</code> が <code>(admission - admitted_ed_stay(), admission)</code> を、<code>ed_arrival(admission)</code> がその開始を返す。ED 到着や ED 期間が要る箇所はこれを呼び、比較の向きは各箇所のまま残す (ED ブリッジ Encounter への振り分けは右端を含まない <code>[start, end)</code>、他の箇所は 2 つの時刻を期間の端として使う)。<code>admitted_ed_stay()</code> を呼ぶのは <code>triage/engine.py</code> だけ (Issue #4137、続きは次の行の Issue #4144)。</td>
 <td><code>modules/triage/engine.py::ed_phase_window</code> / <code>ed_arrival</code></td>
 <td><code>tests/unit/modules/triage/test_ed_phase_window_4137.py</code></td>
 </tr>
@@ -4267,7 +4267,7 @@
 </tr>
 <tr>
 <td>次のリソースの id はまだリスト上の位置から作っている (4 節の規則はこれらには未適用): order id のないオーダーから作る Procedure (<code>proc-order-{patient}-{seq}</code>)。</td>
-<td><code>lib/inline_bb.py</code></td>
+<td><code>fhir_r4/lib/inline_bb.py</code></td>
 </tr>
 </tbody>
 </table>

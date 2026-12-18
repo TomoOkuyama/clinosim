@@ -5396,15 +5396,13 @@ is needed).</p>
 </span></code></pre></div>
 <p><strong>Fix</strong>: import the Layer-2 canonical loader
 (<code>from clinosim.modules.order.panel_grouping import load_panel_definitions</code>).</p>
-<p><strong>Precedent (shared-logic unification 2026-07-02)</strong>:
-<code>_fhir_localization.py</code> (now <code>fhir_r4/lib/localization.py</code>) used to load locale's shared YAML
-(<code>med_terms.yaml</code>, then named <code>med_terms_ja.yaml</code> / the retired <code>drug_names_ja.yaml</code> (deleted #1876; replaced by <code>load_narrative_display_dict</code> catalog UNION) /
-<code>department_display.yaml</code>) with inline <code>yaml.safe_load</code> from inside
-the builder — this has been moved to the canonical cached loaders in
-<code>clinosim/locale/loaders/</code> (<code>medical_display.py:load_med_terms_ja()</code> /
+<p><strong>Precedent (shared-logic unification)</strong>:
+the locale's shared YAML (<code>med_terms.yaml</code>, <code>department_display.yaml</code>) is read through the
+canonical cached loaders in <code>clinosim/locale/loaders/</code>
+(<code>medical_display.py:load_med_terms_ja()</code> /
 <code>narrative.py:load_narrative_display_dict()</code> /
 <code>medical_display.py:load_department_display()</code>), all re-exported
-from <code>clinosim/locale/loader.py</code> for backward compatibility.
+from <code>clinosim/locale/loader.py</code> for backward compatibility, not by an inline <code>yaml.safe_load</code> inside a builder.
 Builders that need locale data now import these — do not write
 new inline YAML reads in a builder. Cached loader return values
 are shared instances (mutation forbidden).</p>

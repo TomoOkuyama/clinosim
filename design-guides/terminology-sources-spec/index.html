@@ -1369,10 +1369,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-planned-phases-meta-4812" class="md-nav__link">
+  <a href="#9-not-implemented" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Planned phases (META #4812)
+        9. Not implemented
       
     </span>
   </a>
@@ -4081,10 +4081,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-planned-phases-meta-4812" class="md-nav__link">
+  <a href="#9-not-implemented" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Planned phases (META #4812)
+        9. Not implemented
       
     </span>
   </a>
@@ -4133,8 +4133,8 @@
 <h2 id="1-purpose-and-principles">1. Purpose and principles<a class="headerlink" href="#1-purpose-and-principles" title="Permanent link">&para;</a></h2>
 <p>External terminologies publish new editions. Some may be bundled; some must not be. A user must be able to obtain and update what clinosim needs as easily as possible, for every country and language clinosim supports or will support, without breaching a source's license or the bundling policy.</p>
 <ol>
-<li><strong>One manifest.</strong> <code>clinosim/codes/sources.yaml</code> lists every external source. An edition, a package URL or a checksum is written there and nowhere else. Registry files (<code>codes/data/</code>), snapshots (<code>codes/authoritative/</code>), Python, the pin files under <code>.github/</code> and the workflows are checked against it (§8); none restates a value the manifest owns.</li>
-<li><strong>Handling follows the license and the bundling policy, not convenience.</strong> A source is bundled only as the extract clinosim needs (the code and display of the codes it emits). A package that is not bundled (JP-CLINS, JP Core, jpfhir-terminology, JP-eCheckup) is fetched by the user, who then holds it under the owner's terms.</li>
+<li><strong>One manifest.</strong> <code>clinosim/codes/sources.yaml</code> lists every external source. An edition, a package URL or a checksum is written there and nowhere else. Registry files (<code>codes/data/</code>), snapshots (<code>codes/authoritative/</code>), Python and the workflows are checked against it (§8); none restates a value the manifest owns.</li>
+<li><strong>Handling follows the license and the bundling policy, not convenience.</strong> A source is bundled either as the extract clinosim needs (the code and display of the codes it emits) or, where the owner's terms allow it, as the owner's file unmodified (<code>bundled-upstream</code>, <a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a>). A package that is not bundled (JP-CLINS, JP Core, jpfhir-terminology, JP-eCheckup) is fetched by the user, who then holds it under the owner's terms.</li>
 <li><strong>License facts, not conclusions.</strong> The manifest records what the owner's page or the package says, with the page and the date it was read. It never says what a user may do.</li>
 <li><strong>Data, not code, per country.</strong> Adding a country or language adds sources and registry data; it does not add version constants to Python (§7).</li>
 </ol>
@@ -4163,6 +4163,12 @@
 <td>the source's refresh script (<code>refresh_script</code>), or a manual PR</td>
 </tr>
 <tr>
+<td><code>bundled-upstream</code></td>
+<td>The owner's file, bundled byte for byte and read at run time</td>
+<td><code>codes/upstream/</code></td>
+<td>a PR that replaces the file and the manifest pin together (<a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a>)</td>
+</tr>
+<tr>
 <td><code>fetched-package</code></td>
 <td>A package or artifact the user fetches. Never bundled in the repository or the PyPI package. Extracts clinosim needs for its registry may still be bundled</td>
 <td>the user's cache (§4)</td>
@@ -4170,9 +4176,9 @@
 </tr>
 <tr>
 <td><code>user-imported</code></td>
-<td>A master the user obtains under their own license and imports (no clinosim copy)</td>
+<td>Content the user obtains under their own license and installs (no clinosim copy). Today: SNOMED CT</td>
 <td>the user's cache (§4)</td>
-<td><code>clinosim terminology import</code> (§4a)</td>
+<td><code>clinosim terminology fetch snomed-ct --snomed-rf2 PATH</code> or <code>clinosim terminology import</code> (§4a)</td>
 </tr>
 <tr>
 <td><code>reference-only</code></td>
@@ -4182,7 +4188,8 @@
 </tr>
 </tbody>
 </table>
-<p>A source whose license is <code>not confirmed</code> is not given a handling that widens what is copied. Copying more of it needs a maintainer decision (<code>THIRD_PARTY_TERMINOLOGIES.md</code> section 5).</p>
+<p>A source whose license is <code>not confirmed</code> is not given a handling that widens what is copied. Copying more of it needs a maintainer decision (see <code>THIRD_PARTY_TERMINOLOGIES.md</code>).</p>
+<p>Independently of <code>handling</code>, a source is <code>distribution: bundled</code> (the default) or <code>distribution: fetch-required</code> (never shipped; the user fetches it before generating). The second axis is specified in <a href="../fetched-terminology-spec/"><code>fetched-terminology-spec.md</code></a>.</p>
 <h2 id="3-the-manifest">3. The manifest<a class="headerlink" href="#3-the-manifest" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/codes/sources.yaml</code>, read through <code>clinosim.codes.sources</code> (<code>load_sources()</code>, <code>source(id)</code>, <code>package(source_id, package_id)</code>), validated at load by Pydantic models with <code>extra="forbid"</code>: a misspelt or unknown key fails at the first read.</p>
 <p>Top level: <code>metadata</code> (<code>schema_version</code>), <code>sources</code> (list), <code>internal_files</code> (registry files clinosim writes itself, listed so that a new file under <code>codes/data/</code> cannot escape the check).</p>
@@ -4212,6 +4219,10 @@
 <td>a class of §2</td>
 </tr>
 <tr>
+<td><code>distribution</code>, <code>required_for</code>, <code>licence_url</code>, <code>licence_acknowledgement_required</code>, <code>optional</code></td>
+<td>whether the content ships or the user fetches it, for which countries it is required, the owner's licence page, whether <code>fetch</code> records an acknowledgement first, and whether it is an optional override that no country needs: <a href="../fetched-terminology-spec/"><code>fetched-terminology-spec.md</code></a> §2</td>
+</tr>
+<tr>
 <td><code>edition</code></td>
 <td>the edition clinosim is verified against, as a string; <code>null</code> when the source has none</td>
 </tr>
@@ -4224,8 +4235,12 @@
 <td>snapshots it feeds: <code>file</code>, optional <code>edition_text</code> (text the snapshot's <code>metadata</code> must contain; omitted = <code>edition</code>)</td>
 </tr>
 <tr>
+<td><code>upstream_files</code></td>
+<td>for a <code>bundled-upstream</code> source (or a fetched one clinosim also bundles unmodified), each file as published: <code>file</code>, <code>sha256</code>, <code>url</code>, <code>retrieved</code>, <code>format</code>, <code>key</code>, <code>columns</code>, <code>members</code>, <code>encoding</code>, <code>note</code>; the fields are specified in <a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a></td>
+</tr>
+<tr>
 <td><code>packages</code></td>
-<td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>), <code>env_dir_var</code> (the environment variable a loader reads as an explicit directory of this package's files, §4), <code>validator</code> (<code>ig</code> = passed to the FHIR validator as <code>-ig</code>; <code>dependency</code> = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b)</td>
+<td>for a fetched source, each package or artifact: <code>id</code>, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>role</code>, <code>note</code>, <code>required_files</code> (files the loader reads from it), <code>alias_id</code> / <code>alias_version</code> (the id and version the validator expands it under), <code>mirrors</code> (another URL serving the same version with different bytes: <code>url</code>, <code>sha256</code>, <code>note</code>), <code>env_dir_var</code> (the environment variable a loader reads as an explicit directory of this package's files, §4), <code>validator</code> (<code>ig</code> = passed to the FHIR validator as <code>-ig</code>; <code>dependency</code> = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b)</td>
 </tr>
 <tr>
 <td><code>validator_args</code></td>
@@ -4261,37 +4276,35 @@
 </tr>
 </tbody>
 </table>
-<p>Later phases extend this schema with new optional fields (§9). A field is never renamed in place: rename means a <code>schema_version</code> bump and a migration in the same PR.</p>
+<p>A field is never renamed in place: rename means a <code>schema_version</code> bump and a migration in the same PR.</p>
 <h2 id="4-resolution-of-a-fetched-package">4. Resolution of a fetched package<a class="headerlink" href="#4-resolution-of-a-fetched-package" title="Permanent link">&para;</a></h2>
-<p>The loader that needs a fetched package (today the JP lab coding, <code>labs/coding_package.py</code>) resolves it in this order and stops at the first hit:</p>
+<p>A loader that needs a fetched package (for example the JP lab coding, <code>clinosim/modules/output/fhir_r4/labs/coding_package.py</code>; the generic reader is <code>clinosim/codes/fetched.py</code>) resolves it with <code>locate_package</code> in <code>clinosim/codes/terminology_cache.py</code>, in this order, and stops at the first hit:</p>
 <ol>
-<li>The environment variable the loader documents (today <code>CLINOSIM_JP_CLINS_PKG_DIR</code>, a directory of the package files).</li>
+<li>The environment variable the manifest names for the package (<code>env_dir_var</code>; today <code>CLINOSIM_JP_CLINS_PKG_DIR</code> for the JP-CLINS packages, a directory of the package files).</li>
 <li>The clinosim cache: <code>$CLINOSIM_TERMINOLOGY_DIR</code>, else a <code>terminology</code> folder inside a <code>clinosim</code> folder in the platform's user cache directory (<code>~/Library/Caches</code> on macOS, <code>$XDG_CACHE_HOME</code> or <code>~/.cache</code> on Linux, <code>%LOCALAPPDATA%</code> on Windows), under <code>&lt;package id&gt;#&lt;version&gt;/package/</code>.</li>
 <li><code>~/.fhir/packages/&lt;package id&gt;#&lt;version&gt;/package/</code> (the FHIR package cache).</li>
-<li>Otherwise an error that names the package, the version and the fetch command.</li>
+<li>Otherwise the package is not installed, and the caller reports it with the fetch command.</li>
 </ol>
-<p>The package id and version come from the manifest. Each package is resolved on its own, so no merging of packages is needed (the JP-CLINS structure definition is looked up in the JP-CLINS package, the JLAC CodeSystems in the jpfhir-terminology package). A location counts when every file in the package's <code>required_files</code> is present. The environment variable is named in the manifest (<code>env_dir_var</code>), not in Python; its directory may hold several packages' files (a merged directory), and when its <code>package.json</code> names the package at another version a warning is logged and the files are used. The location used is logged at debug level and shown by <code>clinosim terminology status</code>. The development fallback to a sibling <code>../fhir-jp-validator</code> checkout is removed: a location the user cannot see or set is not a resolution step. A fetched package's bytes are verified against <code>sha256</code> when fetched; <code>package.json</code> <code>version</code> pins the release, the SHA256 pins the bytes (a URL path can be republished).</p>
+<p>The package id and version come from the manifest. Each package is resolved on its own, so no merging of packages is needed (the JP-CLINS structure definition is looked up in the JP-CLINS package, the JLAC CodeSystems in the jpfhir-terminology package). A location counts when every file in the package's <code>required_files</code> is present (a package without <code>required_files</code> counts when its directory exists). The environment variable is named in the manifest, not in Python; its directory may hold several packages' files (a merged directory), and when its <code>package.json</code> names the package at another version a warning is logged and the files are used. The location used is logged at debug level and shown by <code>clinosim terminology status</code>. There is no other lookup: a location the user cannot see or set is not a resolution step. A fetched package's bytes are verified against <code>sha256</code> when fetched; <code>package.json</code> <code>version</code> pins the release, the SHA256 pins the bytes (a URL path can be republished).</p>
 <h2 id="4a-the-clinosim-terminology-command">4a. The <code>clinosim terminology</code> command<a class="headerlink" href="#4a-the-clinosim-terminology-command" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology</code> (<code>clinosim/simulator/cli_terminology.py</code>; the cache and fetch code is <code>clinosim/codes/terminology_cache.py</code>, standard library only):</p>
 <ul>
-<li><code>status [--country XX] [--dir PATH] [--json]</code>: per source its handling, edition, license name and <code>handled_as</code>, attribution, and for each package its pinned version, where it resolves (§4) and the version found there.</li>
-<li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]</code>: downloads each package URL (then its <code>mirrors</code>), checks the SHA256 of that URL, extracts a <code>.tgz</code> safely (absolute paths, <code>..</code>, links and special files are rejected), checks that <code>package/package.json</code> carries the pinned <code>version</code> and that every <code>required_files</code> entry exists, and moves the result into <code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> atomically; a failed fetch leaves nothing in the cache. A <code>.jar</code> artifact is stored as the file. A package already present and verified (a <code>.clinosim-package.json</code> marker with a known SHA256) is skipped; <code>--force</code> downloads again. <code>--country</code> selects the <code>fetched-package</code> sources of that country and, of their packages, those that list <code>required_files</code> (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need <code>--with-validation</code>. A source of every country (<code>*</code>, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails.</li>
-<li>
-<p><code>import SOURCE_ID PATH</code>: copies a file or directory into <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/</code> for a <code>user-imported</code> source. The manifest lists no <code>user-imported</code> source yet and no run reads one, so the command refuses every other source with the list of importable ones (none); what an import verifies is defined with the first such source.</p>
-</li>
-<li>
-<p><code>update --check [--country XX] [--json] [--fail-on-newer] [--timeout SECONDS]</code>: reports newer published editions (§4c).</p>
-</li>
+<li><code>status [--country XX] [--dir PATH] [--json]</code>: per source its handling, edition, license name and <code>handled_as</code>, attribution, and for each package its pinned version, where it resolves (§4) and the version found there (and, for a fetch-required source, its distribution and acknowledgement state).</li>
+<li><code>fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force] [--accept-license SOURCE_ID]</code>: downloads each package URL (then its <code>mirrors</code>), checks the SHA256 of that URL, extracts a <code>.tgz</code> safely (absolute paths, <code>..</code>, links and special files are rejected), checks that <code>package/package.json</code> carries the pinned <code>version</code> and that every <code>required_files</code> entry exists, and moves the result into <code>&lt;cache&gt;/&lt;package id&gt;#&lt;version&gt;/</code> atomically; a failed fetch leaves nothing in the cache. A <code>.jar</code> artifact is stored as the file. A package already present and verified (a <code>.clinosim-package.json</code> marker with a known SHA256) is skipped; <code>--force</code> downloads again. <code>--country</code> selects the <code>fetched-package</code> sources of that country and, of their packages, those that list <code>required_files</code> (what generation reads); the packages without (JP Core, JP-eCheckup: validators only) need <code>--with-validation</code>. A source of every country (<code>*</code>, e.g. the validator jar) is fetched by its id. The exit status is 1 when any package fails. <code>--accept-license</code> and the acknowledgement it records are specified in <a href="../fetched-terminology-spec/"><code>fetched-terminology-spec.md</code></a> §5; <code>--snomed-rf2</code>, <code>--tx-server</code> and <code>--tx-delay</code> install the user's own SNOMED CT content (same document, §7a).</li>
+<li><code>import SOURCE_ID PATH [--dir PATH]</code>: copies a file or directory into <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition, or</code>user<code>when the source has none&gt;/</code> for a <code>user-imported</code> source and verifies nothing. The only such source is <code>snomed-ct</code>, whose displays are normally written by <code>fetch snomed-ct --snomed-rf2</code> instead. Any other source id is refused with the list of importable ones.</li>
+<li><code>validator --country CC (--jar | --args | --home DIR)</code>: see §4b.</li>
+<li><code>provenance [FILE [--code CODE]] [--json]</code>: see §8a.</li>
+<li><code>update --check [--country XX] [--json] [--fail-on-newer] [--timeout SECONDS]</code>: reports newer published editions (§4c).</li>
 <li><code>refresh SOURCE_ID [--dry-run] [-- SCRIPT_ARGS]</code>: runs the source's <code>refresh_script</code> (§4d).</li>
 </ul>
 <h2 id="4b-the-fhir-validator-and-ci">4b. The FHIR validator and CI<a class="headerlink" href="#4b-the-fhir-validator-and-ci" title="Permanent link">&para;</a></h2>
 <p>The validation workflows (<code>jp-validate.yml</code>, <code>us-validate.yml</code>) and <code>scripts/validate_jp.sh</code> / <code>scripts/validate_us.sh</code> take the validator jar and the IG packages from the cache, never from a URL of their own:</p>
 <ul>
 <li><code>clinosim terminology fetch --country CC --with-validation</code> fetches the packages of the country and the validator jar (the <code>hapi-fhir-validator</code> source, countries <code>*</code>).</li>
-<li><code>clinosim terminology validator --country CC --jar</code> prints the jar path. <code>--home DIR</code> copies every package with a <code>validator</code> role into <code>DIR/.fhir/packages/&lt;alias_id or id&gt;#&lt;alias_version or version&gt;/package</code> (where the validator looks; run it with <code>-Duser.home=DIR</code>), drops the LOINC CodeSystem (a fragment or a complete one, with or without an index) from the copy (tx.fhir.org holds the full LOINC and refuses LOINC sent as a tx-resource, Issues #4735 and #4920), and prints one line per package: <code>ig</code> or <code>dependency</code>, the source id, <code>&lt;id&gt;#&lt;version&gt;</code>. <code>--args</code> prints the extra validator flags the manifest holds for the country (<code>validator_args</code> of the <code>hapi-fhir-validator</code> source, one per line; US: <code>-locale en-US -sct us</code>, JP: <code>-locale en-US</code>, so displays are checked in English whatever the machine language and the US Core value sets that use SNOMED CT US Edition concepts resolve). The scripts pass the <code>--args</code> flags and the <code>ig</code> lines as <code>-ig &lt;id&gt;#&lt;version&gt;</code>; no online package resolution is left, so a run never validates against an unpinned IG.</li>
-<li>Every workflow that needs a package calls the composite action <code>.github/actions/fetch-terminology</code>, which runs <code>clinosim terminology fetch</code> and caches the default cache directory with <code>actions/cache</code>, keyed on the hash of <code>clinosim/codes/sources.yaml</code>. The gate and <code>nightly.yml</code> use <code>--country jp</code>; the validation workflows <code>--with-validation</code>. No workflow or script holds a package URL or SHA256 (§8). The <code>CLINOSIM_JP_CLINS_PKG_DIR</code> variable is no longer set in CI: the loader finds each package in the cache.</li>
+<li><code>clinosim terminology validator --country CC --jar</code> prints the jar path. <code>--home DIR</code> copies every package with a <code>validator</code> role into <code>DIR/.fhir/packages/&lt;alias_id or id&gt;#&lt;alias_version or version&gt;/package</code> (where the validator looks; run it with <code>-Duser.home=DIR</code>), drops the LOINC CodeSystem (a fragment or a complete one, with or without an index) from the copy (tx.fhir.org holds the full LOINC and refuses LOINC sent as a tx-resource), and prints one line per package: <code>ig</code> or <code>dependency</code>, the source id, <code>&lt;id&gt;#&lt;version&gt;</code>. <code>--args</code> prints the extra validator flags the manifest holds for the country (<code>validator_args</code> of the <code>hapi-fhir-validator</code> source, one per line; US: <code>-locale en-US -sct us</code>, JP: <code>-locale en-US</code>, so displays are checked in English whatever the machine language and the US Core value sets that use SNOMED CT US Edition concepts resolve). The scripts pass the <code>--args</code> flags and the <code>ig</code> lines as <code>-ig &lt;id&gt;#&lt;version&gt;</code>; no online package resolution is left, so a run never validates against an unpinned IG.</li>
+<li>Every workflow that needs a package calls the composite action <code>.github/actions/fetch-terminology</code>, which runs <code>clinosim terminology fetch</code> and caches the default cache directory with <code>actions/cache</code>, keyed on the hash of <code>clinosim/codes/sources.yaml</code>. The gate and <code>nightly.yml</code> use <code>--country jp</code>; the validation workflows <code>--with-validation</code>. No workflow or script holds a package URL or SHA256 (§8). CI does not set <code>CLINOSIM_JP_CLINS_PKG_DIR</code>: the loader finds each package in the cache.</li>
 <li><code>release.yml</code> does not fetch packages: releases attach only the sdist and the wheel, with no dataset presets or code catalogs. The JP laboratory axis is gated by the separate JP-CLINS gate workflow.</li>
-<li>The unit and integration test harnesses keep <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code> (<code>tests/integration/conftest.py</code>), the record-invariants job runs JP with <code>--allow-legacy</code>: they check structure, times and counts that the lab coding does not change, and a package fetch per shard would cost network time on every PR. Nothing that ships data uses the escape hatch.</li>
+<li><code>clinosim simulate --country jp</code> first runs the fetched-content preflight (<code>fetched-terminology-spec.md</code> §3), which cannot be bypassed. Only after it, when the JP-CLINS lab coding package still cannot be loaded, the command stops with status 2 unless <code>--allow-legacy</code> (or <code>CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1</code>) accepts legacy 5-digit JLAC10 output that is not JP-CLINS compliant. Nothing that ships data uses that escape hatch.</li>
 </ul>
 <h2 id="4c-checking-for-newer-editions">4c. Checking for newer editions<a class="headerlink" href="#4c-checking-for-newer-editions" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology update --check</code> (<code>clinosim/codes/update_check.py</code>, standard library only) compares each source's <code>edition</code> with the newest edition its owner publishes, using the source's <code>update_check</code> field. Nothing is downloaded into the cache and nothing is changed.</p>
@@ -4302,7 +4315,7 @@
 <li><code>scheme</code>: <code>semver</code> (numeric <code>major.minor.patch</code>; a release sorts after its pre-releases), <code>date</code> (ISO <code>2026-10-28</code>; <code>date_format</code> is the <code>strptime</code> format when the listing writes it differently, e.g. <code>%d-%b-%Y</code>), <code>year</code> (the first four digits: <code>FY2027</code> and <code>2027</code> compare equal).</li>
 <li>Output: a table <code>source / current / latest / status</code>, or <code>--json</code> (<code>{"sources": [{source_id, current, latest, status, reason}]}</code>). <code>status</code> is <code>up-to-date</code>, <code>newer available</code> or <code>unknown</code> with a <code>reason</code>. A network failure, a non-JSON answer, a listing that names no edition or an edition that does not fit the scheme makes that source <code>unknown</code>; the other sources are still checked. One request per source, no retry, a 10 s default timeout, <code>User-Agent: clinosim/&lt;version&gt;</code>.</li>
 <li>The exit status is 0 whatever the result; with <code>--fail-on-newer</code> it is 1 when any source is <code>newer available</code> (for a scheduled CI job).</li>
-<li>An <code>update_check</code> is added to a source only after its listing was fetched and found stable. Checked on 2026-12-12: <code>us-core</code> (the registry listing above), <code>rxnorm</code> (<code>https://rxnav.nlm.nih.gov/REST/version.json</code>; the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name), <code>icd10cm</code> (the year folders of the CDC FTP directory <code>https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/</code>, checked 2026-12-16; the "<code>&lt;year&gt;</code> ICD-10-CM files" entries on <code>https://www.cms.gov/medicare/coding-billing/icd-10-codes</code> list the same years). <code>snomed-ct</code> reads the edition <code>tx.fhir.org</code> serves when no version is given (a lookup of the root concept; the server's default edition, not the owner's release list, which is behind a login). <code>none</code> with a note: LOINC (bot-check page), CVX (page has no edition), and the four JAMI packages (not on packages.fhir.org, no <code>package-list.json</code> under jpfhir.jp).</li>
+<li>An <code>update_check</code> is added to a source only after its listing was fetched and found stable. Today <code>us-core</code> and <code>hl7-terminology</code> use the registry listing; <code>rxnorm</code> reads <code>https://rxnav.nlm.nih.gov/REST/version.json</code> (the date of the data RxNav serves, which is what the manifest edition records, not an RxNorm release name); <code>icd10cm</code> reads the year folders of the CDC directory <code>https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/</code>. The rest are <code>none</code>, each with a note of what was tried: LOINC (bot-check page), the SNOMED CT Global Patient Set and CVX (no stable listing), the Cabinet Office holiday file, JLAC10 and the four JAMI packages (not on a package registry, no <code>package-list.json</code> under jpfhir.jp), and <code>snomed-ct</code> (the owner's release list is behind a login and the user installs the release they hold). The scheduled update watch (<code>.github/workflows/terminology-update-watch.yml</code>, rules in <a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a> §5) turns a newer edition, or the months of <code>expected_months</code>, into issues.</li>
 <li>A <code>newer available</code> is a prompt to decide, not an instruction: moving a source follows §5 and, for a bundled source, the license and bundling rules of §2.</li>
 </ul>
 <h2 id="4d-refreshing-a-bundled-source">4d. Refreshing a bundled source<a class="headerlink" href="#4d-refreshing-a-bundled-source" title="Permanent link">&para;</a></h2>
@@ -4311,14 +4324,14 @@
 <li>A bundled source (<code>bundled-registry</code>, <code>bundled-snapshot</code>) with a <code>refresh_script</code> runs that script with its <code>refresh_args</code>; <code>--dry-run</code> is passed through (the script reads and reports and writes nothing) and everything after <code>--</code> goes to the script unchanged (a script that needs a downloaded master takes its path there).</li>
 <li>A bundled source without a script (the owner publishes no stable machine-readable service, or the file is a download whose URL changes) prints its <code>refresh_procedure</code> and exits with status 2. Every bundled source has a script or a procedure; the guard tests check this.</li>
 <li>A <code>fetched-package</code>, <code>user-imported</code> or <code>reference-only</code> source is refused: it is not rebuilt into the repository (a fetched package is obtained with <code>fetch</code>). The procedure for the extracts clinosim bundles from a fetched package is printed with the refusal.</li>
-<li>Scripts today: for RxNorm, <code>scripts/refresh_rxnorm_scd.py</code> (RxNav); for the MEDIS drug master, <code>scripts/refresh_authoritative_yj_used.py</code> (a master file the maintainer downloads under the MEDIS terms).</li>
-<li>A mixed-edition snapshot is recorded as <code>edition</code> (the base) plus <code>later_editions</code>; the SNOMED CT snapshots were built at 20250201 with later additions at 20260701, and a refresh at one edition removes the mix.</li>
+<li>Scripts today: for RxNorm, <code>scripts/refresh_rxnorm_scd.py</code> (RxNav); for the MEDIS drug master (<code>medis-hot</code>), <code>scripts/refresh_authoritative_yj_used.py</code> (a master file the maintainer downloads under the MEDIS terms).</li>
+<li>A mixed-edition snapshot is recorded as <code>edition</code> (the base) plus <code>later_editions</code>; no source needs it today.</li>
 </ul>
-<p>Moving a bundled source to a new edition is: change <code>edition</code> (and a snapshot file name that carries it) in the manifest, run <code>clinosim terminology refresh SOURCE_ID</code>, review the diff, update <code>metadata.version</code> of the registry files, <code>NOTICE</code> and <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code>, then run the tests of §8.</p>
+<p>Moving a bundled snapshot or registry source to a new edition is: change <code>edition</code> (and a snapshot file name that carries it) in the manifest, run <code>clinosim terminology refresh SOURCE_ID</code>, review the diff, update <code>metadata.version</code> of the registry files, <code>NOTICE</code> and <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code>, then run the tests of §8.</p>
 <h2 id="5-update-workflow">5. Update workflow<a class="headerlink" href="#5-update-workflow" title="Permanent link">&para;</a></h2>
 <p>To move a source to a new edition:</p>
 <ol>
-<li>Obtain the new edition from the owner (for a bundled source, <code>clinosim terminology refresh SOURCE_ID</code>, §4d, or the source's manual <code>refresh_procedure</code>).</li>
+<li>Obtain the new edition from the owner (for a bundled snapshot or registry source, <code>clinosim terminology refresh SOURCE_ID</code>, §4d, or the source's manual <code>refresh_procedure</code>).</li>
 <li>Update the registry file(s) and snapshot(s); set each file's <code>metadata.version</code>.</li>
 <li>Update the source's <code>edition</code> (and a <code>version</code> / <code>edition_text</code> override only where the file legitimately differs, with a <code>note</code>) and, for a fetched package, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>mirrors</code>.</li>
 <li>Run <code>pytest tests/unit/codes/test_terminology_sources_4813.py</code>. It fails for every file or pin that still names the old edition.</li>
@@ -4334,7 +4347,7 @@
 <li>Sources are cited only from what was read (never from memory).</li>
 </ul>
 <h2 id="7-countries-and-languages">7. Countries and languages<a class="headerlink" href="#7-countries-and-languages" title="Permanent link">&para;</a></h2>
-<p>A country or language adds sources, not code: new <code>sources</code> entries (with <code>countries</code>), new registry files and snapshots listed under them, and, for a fetched package, its <code>packages</code> pins. Python selects no edition by country; the loader of a source reads its pins from the manifest. Country-specific profile families and implementations declared as data are planned (§9).</p>
+<p>A country or language adds sources, not code: new <code>sources</code> entries (with <code>countries</code>), new registry files and snapshots listed under them, and, for a fetched package, its <code>packages</code> pins. Python selects no edition by country; the loader of a source reads its pins from the manifest. The manifest holds sources only: it does not declare country-specific profile families or implementations (§9).</p>
 <h2 id="8-guard-tests">8. Guard tests<a class="headerlink" href="#8-guard-tests" title="Permanent link">&para;</a></h2>
 <p>All in <code>tests/unit/codes/test_terminology_sources_4813.py</code> unless noted.</p>
 <table>
@@ -4417,7 +4430,7 @@
 </table>
 <h2 id="8a-display-provenance">8a. Display provenance<a class="headerlink" href="#8a-display-provenance" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/codes/display_provenance.yaml</code> records, for every file of <code>codes/data/</code> and every language it holds text in, where the display texts come from. It is read through <code>clinosim.codes.provenance</code> (<code>load_provenance()</code>, <code>origin_of(file, code, lang)</code>), validated at load (Pydantic, <code>extra="forbid"</code>), printed by <code>clinosim terminology provenance [FILE [--code CODE]]</code>, and checked by <code>tests/unit/codes/test_display_provenance_4818.py</code>.</p>
-<p><strong>Representation (decided on the five axes).</strong> A per-file, per-language default plus per-code exceptions, not an entry per code. A registry has thousands of texts and nearly all of a file follow one rule; an entry per code would be thousands of lines to keep in step with the registry and would hide the few texts that differ. The default is checked against the owner's text, so it cannot drift silently (data quality); the exceptions name the codes that need a human reason (clinical coherence: a legacy code whose text is not a SNOMED CT display is visible, not hidden); no value is added to a registry file, so generated data are untouched (module responsibility); and the check is exact, never a share or a threshold (statistical coherence). The map lives beside the manifest, not in the registries, so a registry edit and its provenance are two small diffs reviewed together by the test.</p>
+<p><strong>Representation.</strong> A per-file, per-language default plus per-code exceptions, not an entry per code. A registry has thousands of texts and nearly all of a file follow one rule; an entry per code would be thousands of lines to keep in step with the registry and would hide the few texts that differ. The default is checked against the owner's text, so it cannot drift silently; the exceptions name the codes that need a human reason, so a legacy code whose text is not the owner's display is visible, not hidden; no value is added to a registry file, so generated data are untouched; and the check is exact, never a share or a threshold. The map lives beside the manifest, not in the registries, so a registry edit and its provenance are two small diffs reviewed together by the test.</p>
 <p>An entry is keyed by the registry file name. Under it, <code>en</code> and <code>ja</code> each hold a claim, or <code>other</code> holds one claim for a file without a <code>codes</code> table of <code>{code: {lang: text}}</code> (a crosswalk, a catalog, a map). A claim has:</p>
 <table>
 <thead>
@@ -4429,7 +4442,7 @@
 <tbody>
 <tr>
 <td><code>origin</code></td>
-<td><code>snapshot</code>: equals a text of a bundled snapshot (<code>codes/authoritative/*.json</code>), checked offline. <code>package</code>: equals a text of a CodeSystem of a fetched package, checked when the package is installed (the release and nightly jobs fetch them; the unit job skips the check). <code>authority</code>: taken from a named authority of which clinosim holds no copy; the claim is the file header's own and is not machine-checked. <code>clinosim</code>: worded by clinosim; the original authors recorded no external source for it and it equals no source clinosim holds</td>
+<td><code>snapshot</code>: equals a text of a bundled snapshot (<code>codes/authoritative/*.json</code>), checked offline. <code>package</code>: equals a text of a CodeSystem of a fetched package, checked when the package is installed (CI jobs fetch the packages; where a package is absent the check is skipped). <code>authority</code>: taken from a named authority of which clinosim holds no copy; the claim is the file header's own and is not machine-checked. <code>clinosim</code>: worded by clinosim; the original authors recorded no external source for it and it equals no source clinosim holds</td>
 </tr>
 <tr>
 <td><code>source</code></td>
@@ -4456,63 +4469,17 @@
 <p>The test fails when a code of a <code>snapshot</code> or <code>package</code> claim is not an exception and does not equal the source text, when an exception equals it (a stale exception), when an exception names a code the file does not hold, when a file or language is missing from the map, or when the map names a source id the manifest does not have. Adding a code whose text equals the snapshot needs no edit of the map; a code that does not is either corrected or added to an exception with a reason.</p>
 <p><strong>Attribution checks.</strong> For every source the map names: its <code>attribution</code> text, when the manifest has one, stands in <code>NOTICE</code> word for word (white space ignored); a source whose license facts ask for attribution (<code>明記</code>, "attribution", "acknowledg", "following statement", <code>BY-ND</code>) has an <code>attribution</code> in the manifest; <code>NOTICE</code> or <code>THIRD_PARTY_TERMINOLOGIES.md</code> names its owner. The inventory counts are not written by hand: the table of <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> section 2.1 is generated from the map and the files and compared by the test, and the <code>Entries</code> column of section 1 equals the number of entries of each snapshot.</p>
 <p><strong>Verbatim JAMI displays.</strong> The <code>package</code> claims of the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) are the guard of section 6: the Japanese display of a code equals the package's display letter for letter; clinosim's own English renderings are <code>clinosim</code> claims, never a modified JAMI text.</p>
-<h2 id="9-planned-phases-meta-4812">9. Planned phases (META #4812)<a class="headerlink" href="#9-planned-phases-meta-4812" title="Permanent link">&para;</a></h2>
-<p>Each phase adds optional fields to the manifest; none changes a field's meaning.</p>
-<table>
-<thead>
-<tr>
-<th>Phase</th>
-<th>Issue</th>
-<th>Adds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CLI (done)</td>
-<td>#4814</td>
-<td><code>clinosim terminology status / fetch / import</code> (§4a), the cache directory of §4, loader resolution from the manifest (no version constants in Python)</td>
-</tr>
-<tr>
-<td>CI (done)</td>
-<td>#4815</td>
-<td>the gate, release, nightly and validation workflows fetch through the command (§4b); the pin files and the gate's inline pins are removed in favor of the manifest</td>
-</tr>
-<tr>
-<td>User docs</td>
-<td>#4816</td>
-<td>"Getting and updating terminologies" per country, dataset cards</td>
-</tr>
-<tr>
-<td>Refresh (done)</td>
-<td>#4817</td>
-<td><code>clinosim terminology refresh</code> and a script or procedure for every bundled source (§4d)</td>
-</tr>
-<tr>
-<td>Provenance (done)</td>
-<td>#4818</td>
-<td>a per-display provenance map and attribution checks (§8a)</td>
-</tr>
-<tr>
-<td>Update check (done)</td>
-<td>#4819</td>
-<td><code>clinosim terminology update --check</code> (newer published editions)</td>
-</tr>
-<tr>
-<td>Country data</td>
-<td>#4820</td>
-<td>profile families and implementations declared as data</td>
-</tr>
-</tbody>
-</table>
+<h2 id="9-not-implemented">9. Not implemented<a class="headerlink" href="#9-not-implemented" title="Permanent link">&para;</a></h2>
+<p>The manifest has no field for country-specific profile families or implementations; a country's profile is declared in the country profile (<a href="../country-profile-spec/"><code>country-profile-spec.md</code></a>), and the manifest only lists the sources a country uses (<code>countries</code>).</p>
 <h2 id="10-known-deviations">10. Known deviations<a class="headerlink" href="#10-known-deviations" title="Permanent link">&para;</a></h2>
-<p>Found while writing the manifest (2026-12-12); recorded, not changed, because the right value is a decision:</p>
+<p>Facts that look like inconsistencies but are deliberate or open decisions:</p>
 <ul>
-<li>US Core: resolved in #4815 (2026-12-12). The maintainer decided that clinosim's US target is US Core 9.0.0 (USCDI v6). The manifest pins <code>hl7.fhir.us.core#9.0.0</code> (versioned URL <code>https://hl7.org/fhir/us/core/STU9/package.tgz</code>, SHA256 <code>d7b54d2e...</code>, identical bytes to <code>packages.fhir.org/hl7.fhir.us.core/9.0.0</code>; the current-release URL <code>https://hl7.org/fhir/us/core/package.tgz</code> served other bytes) and US validation uses it. Measured with the new path (p=100, seed 42, end 2026-06-30, validator 7.0.9, 9 profile samples): US Core 9.0.0 passes 9/9; the previous pin 8.0.0 passes 8/9 (AllergyIntolerance, a SNOMED display of the no-known-allergy code). The generator is not yet conformant to 9.0.0 (separate work); the US validation workflow runs on demand, by label and nightly, is not a required check of the pull-request gate, and keeps its pass/fail semantics.</li>
-<li><code>fhir-profiles-jp-core.yaml</code> says JP Core 1.2.0; the validator pins JP Core 1.1.2-clins, the version JP-CLINS 1.13.0 depends on.</li>
+<li>US Core: clinosim's US target is US Core 9.0.0 (USCDI v6), a maintainer decision. The manifest pins <code>hl7.fhir.us.core#9.0.0</code> by its versioned URL <code>https://hl7.org/fhir/us/core/STU9/package.tgz</code> (the same bytes as <code>packages.fhir.org/hl7.fhir.us.core/9.0.0</code>; the current-release URL <code>https://hl7.org/fhir/us/core/package.tgz</code> serves other bytes, so it is not used), and US validation uses it. The generator is not yet fully conformant to 9.0.0; the US validation workflow runs on demand, by label and nightly, and is not a required check of the pull-request gate.</li>
+<li><code>fhir-profiles-jp-core.yaml</code> names JP Core 1.2.0 (the edition of the manifest source <code>jp-core</code>); the validator package is JP Core 1.1.2-clins, the version JP-CLINS 1.13.0 depends on.</li>
 <li><code>jpfhir-terminology</code> is expanded for the validator as <code>jpfhir-terminology.r4#2.0.0</code> while the URL serves 2.2608.0. This is deliberate (the JP-CLINS package declares the 2.0.0 dependency, which no registry serves): the manifest holds it as <code>alias_version</code>. The pin is 2.2608.0 and not a newer release because the JP-CLINS 1.13.0 laboratory value sets select <code>JP_CLINS_ObsLabResult_CoreLabo_CS</code> at version 2026.08, which 2.2608.0 (the edition for CLINS 1.13.0, published for the 2026-09-01 release of the electronic medical record information sharing service) carries and the later releases (2.2609.0 to 2.2611.0) replace with newer CoreLabo versions. Move the pin only with a JP-CLINS revision that names the newer version.</li>
-<li>JP-CLINS 1.13.0 is served as two different tarballs: <code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>, package.json date 20260831230235) and <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>, date 20260831023035); each SHA256 is correct for its URL. Decision (#4815): everything uses the immutable versioned URL (<code>igv1.13.0</code>); the channel URL stays as a <code>mirror</code> fallback only. Evidence: with the <code>igv1.13.0</code> package the JP gate (p=300, seed=300, end 2026-11-22) gives <code>jp_clins_lab_compliance</code> 6247/6247 on all three checks and <code>jp_core_compliance</code> 100.0, both <code>--strict</code> exit 0; a <code>jp-100</code> preset gives 425/425.</li>
-<li>JP-eCheckup registry files carry the CodeSystem version <code>1.0.0</code> or no version, not the package version 1.7.0; <code>mhlw-echeckup-section-codes.yaml</code> says <code>jpfhir-eCheckup#1.7.0</code>. The manifest records each as it is (<code>version</code> override).</li>
-<li><code>yj_strengths.yaml</code> and <code>rxnorm_scd.yaml</code> carry no <code>metadata.version</code>; the editions they were read from are in <code>metadata.source</code>.</li>
+<li>JP-CLINS 1.13.0 is served as two different tarballs: <code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>, package.json date 20260831230235) and <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>, date 20260831023035); each SHA256 is correct for its URL. Decision: everything uses the immutable versioned URL (<code>igv1.13.0</code>); the channel URL stays as a <code>mirror</code> fallback only.</li>
+<li><code>mhlw-echeckup-section-codes.yaml</code> is written by clinosim (an <code>internal_files</code> entry) and carries <code>metadata.version</code> <code>jpfhir-eCheckup#1.7.0</code>, the package it follows, not a CodeSystem version.</li>
+<li><code>yj_strengths.yaml</code> and <code>rxnorm_scd.yaml</code> carry no <code>metadata.version</code>; their <code>metadata</code> records the source instead (<code>yj_strengths.yaml</code>: the MEDIS master dates; <code>rxnorm_scd.yaml</code>: RxNav and the fetch date).</li>
 </ul>
 
 

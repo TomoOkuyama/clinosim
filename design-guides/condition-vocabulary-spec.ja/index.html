@@ -3892,7 +3892,7 @@
 </tr>
 <tr>
 <td>条件は式ではなく名前である。書かれた名前は単語としての <code>and</code>・<code>or</code>・<code>not</code> を含まず、どのレジストリもそれを解決しない。</td>
-<td>設計の反目標 (modular-hooks 設計 §1)</td>
+<td>§1 の原則 2</td>
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_no_condition_mini_language</code></td>
 </tr>
 <tr>
@@ -3916,7 +3916,7 @@
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py</code>、<code>tests/unit/modules/clinical_course/test_predicate_registry_4488.py</code>、<code>tests/unit/modules/clinical_course/test_modifier_conditions_4489.py</code></td>
 </tr>
 <tr>
-<td>一つのレポートが、出荷した参照 YAML のすべての条件名を語彙・ファイル・キーのパス・種類とともに列挙し、すべての名前が解決する (<code>PYTHONPATH=. python -m tests.unit.modules.clinical_course.test_condition_vocabulary_4490</code>)。2026-12-18 時点で 786 件 (危険因子 544 件うち planned 144、重症度の修飾因子 135 件うち planned 34、アーキタイプの修飾因子 69 件で planned なし、デバイスの条件 4、矛盾規則 34)。</td>
+<td>一つのレポートが、出荷した参照 YAML のすべての条件名を語彙・ファイル・キーのパス・種類とともに列挙し、すべての名前が解決する (<code>PYTHONPATH=. python -m tests.unit.modules.clinical_course.test_condition_vocabulary_4490</code>)。執筆時点で 786 件 (危険因子 544 件うち planned 144、重症度の修飾因子 135 件うち planned 34、アーキタイプの修飾因子 69 件で planned なし、デバイスの条件 4、矛盾規則 34)。</td>
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::authored_condition_report</code></td>
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_every_authored_name_is_registered</code></td>
 </tr>
@@ -3978,7 +3978,7 @@
 </thead>
 <tbody>
 <tr>
-<td>名前付きの状態の条件の閾値 (<code>STATE_ALIASES</code>。例: <code>renal_impairment</code> = <code>renal_function &lt; 0.6</code>) とデバイスの名前の閾値 (<code>hypoxia</code>: <code>perfusion_status &lt; 0.4</code> または <code>oxygenation_impairment &gt;= 0.6</code>、<code>high_respiratory_demand</code>: <code>respiratory_fraction &gt; 0.7</code>) は Python の定数で、一つの YAML の語彙になっていない (modular-hooks 設計 §6.3)。</td>
+<td>名前付きの状態の条件の閾値 (<code>STATE_ALIASES</code>。例: <code>renal_impairment</code> = <code>renal_function &lt; 0.6</code>) とデバイスの名前の閾値 (<code>hypoxia</code>: <code>perfusion_status &lt; 0.4</code> または <code>oxygenation_impairment &gt;= 0.6</code>、<code>high_respiratory_demand</code>: <code>respiratory_fraction &gt; 0.7</code>) は Python の定数で、一つの YAML の語彙になっていない。</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>、<code>clinosim/modules/device/engine.py</code></td>
 </tr>
 <tr>

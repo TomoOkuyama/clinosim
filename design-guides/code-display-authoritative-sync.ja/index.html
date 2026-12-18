@@ -3758,10 +3758,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross-check-セマンティクス" class="md-nav__link">
+  <a href="#cross-check-の判定" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cross-check セマンティクス
+        Cross-check の判定
       
     </span>
   </a>
@@ -3769,10 +3769,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#override-allowlist" class="md-nav__link">
+  <a href="#上書きの許可リスト" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Override allowlist
+        上書きの許可リスト
       
     </span>
   </a>
@@ -3780,10 +3780,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#refresh-workflow-maintainer" class="md-nav__link">
+  <a href="#refresh-の手順-メンテナー" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Refresh workflow (maintainer)
+        Refresh の手順 (メンテナー)
       
     </span>
   </a>
@@ -3802,10 +3802,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#このフレームワークが-しない-こと" class="md-nav__link">
+  <a href="#このしくみが-しない-こと" class="md-nav__link">
     <span class="md-ellipsis">
       
-        このフレームワークが しない こと
+        このしくみが しない こと
       
     </span>
   </a>
@@ -3840,31 +3840,25 @@
 <h1 id="コード-display-の権威ソース同期">コード display の権威ソース同期<a class="headerlink" href="#コード-display-の権威ソース同期" title="Permanent link">&para;</a></h1>
 <p><strong>Status</strong>: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、ICD-10 (MHLW、日本語) を対象とする。LOINC と ICD-10-CM の display は、無改変で同梱した提供元のファイルから読む (「Coverage by code system」参照)。ほかの code system は cross-check しない。</p>
 <h2 id="なぜ">なぜ<a class="headerlink" href="#なぜ" title="Permanent link">&para;</a></h2>
-<p><code>clinosim/codes/data/*.yaml</code> はシミュレータが emit する各コードに
-対して curated な <code>(code, en, ja, …)</code> マッピングを同梱。このフレーム
-ワーク以前は、curated <code>display</code> 文字列と権威ソース (SNOMED CT
-International、WHO ICD-10、MHLW YJ / MEDIS terminology、HL7 / IETF
-言語タグ) 間の drift は、fhir-jp-validator が特定リソースをフラグ
-したときにのみ発見される reactive な whack-a-mole workflow だった。
-フルセットの検証実行 (2026-07-18) が 6 code system にわたって ~13,000 の
-display 関連エラーを表面化し、体系的検証フレームワークの動機となった。</p>
+<p><code>clinosim/codes/data/*.yaml</code> は、シミュレータが出力するすべてのコードについて、
+<code>(code, en, ja, …)</code> を持つキュレーション済みの対応表を同梱している。このしくみを
+入れる前は、キュレーションした <code>display</code> と権威ある出典 (SNOMED CT International、
+WHO ICD-10、MHLW の YJ / MEDIS の用語集、HL7 / IETF の言語タグ) とのずれは、
+FHIR validator が特定のリソースを指摘して初めて分かり、1 件ずつ潰すしかなかった。
+全件の検証実行で 6 つのコード体系にわたり数千件の display エラーが出たため、
+いまは出典のスナップショットと display を体系的に突き合わせている。</p>
 <h2 id="原則">原則<a class="headerlink" href="#原則" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Curated データが clinosim emit の権威</strong>。<code>clinosim/codes/data/</code>
-   の YAML は同梱される正確な display 文字列の source of truth。
-   小さな臨床 override — 例: ICD-10 <code>F32</code> で WHO preferred
-   <code>Depressive episode</code> の代わりに <code>MDD</code> を emit — はドキュメント化
-   された allowlist 経由で可能。</li>
-<li><strong>権威ソースは machine-verifiable</strong>。全 ship-time display は
-   権威 preferred term / 登録 synonym と一致するか、または臨床根拠
-   付きで override allowlist に出現しなければならない。</li>
-<li><strong>Fragment ship は norm を保つ</strong>。clinosim は emit するコードのみ
-   同梱 (system あたり典型的に &lt;&lt; 200)。権威 snapshot もこの scope
-   を mirror し ship サイズを小さく保つ。</li>
-<li><strong>Silent drift は CI fail</strong>。cross-check テストが hard defense
-   layer。</li>
-<li><strong>Refresh は maintainer workflow、runtime 関心事ではない</strong>。
-   シミュレータは生成時に terminology server に到達しない。</li>
+<li><strong>出力する display の正は、キュレーション済みデータ。</strong> <code>clinosim/codes/data/</code> の
+   YAML が、同梱する display 文字列そのものの正である。出典の推奨語が長い場合などに、
+   臨床上の略記を使う小さな上書きは、文書化した許可リスト (allowlist) を通せば認める。</li>
+<li><strong>出典は機械で検証できる。</strong> 同梱するすべての display は、出典の推奨語または
+   登録された同義語と一致するか、臨床上の根拠付きで許可リストに載っていなければならない。</li>
+<li><strong>断片だけを同梱する。</strong> clinosim が出力するコードだけを同梱する。権威スナップショット
+   も同じ範囲に絞る (体系あたり数百コード) ので、同梱サイズは小さいままである。</li>
+<li><strong>黙ったずれは CI で落とす。</strong> cross-check テストが最後の防御である。</li>
+<li><strong>refresh はメンテナーの作業であり、実行時の処理ではない。</strong> シミュレータは
+   生成時に用語サーバーへ問い合わせない。</li>
 </ol>
 <h2 id="構造">構造<a class="headerlink" href="#構造" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim/codes/
@@ -3878,15 +3872,13 @@ display 関連エラーを表面化し、体系的検証フレームワークの
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  loader.py                             # lookup() は不変
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>tests/unit/codes/
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # silent-no-op 防御の 5 層目
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # 臨床略記 override
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # cross-check
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>scripts/
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj_used.py      # 抽出スクリプト (YJ)
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj_used.py      # 抽出スクリプト (clinosim が使う YJ コード)
 </span></code></pre></div>
 <h2 id="snapshot-形式">Snapshot 形式<a class="headerlink" href="#snapshot-形式" title="Permanent link">&para;</a></h2>
-<p>各 snapshot は <code>metadata</code> ブロックと <code>concept</code> リストを持つ JSON
-ドキュメント。concept リストは clinosim が現在 emit するコードのみ
-を含み、ソート順 (安定した diff のため):</p>
+<p>各スナップショットは、<code>metadata</code> ブロックと <code>concept</code> リストを持つ JSON である。<code>concept</code> リストには、clinosim が現在出力するコードだけを、差分が安定するようソート順で入れる。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"source_package"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fhir.tx.support.r4 0.37.0"</span><span class="p">,</span>
@@ -3902,54 +3894,35 @@ display 関連エラーを表面化し、体系的検証フレームワークの
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
 </span></code></pre></div>
 <p><code>metadata.clinosim_codes_missing_from_source</code> 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (<code>icd10_who_tx.json</code>) で、<code>clinosim_codes_in_source</code> も持つ。自身の code-system テストだけが読む snapshot (例: <code>yj_mhlw_snapshot.json</code>、<code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
-<h2 id="cross-check-セマンティクス">Cross-check セマンティクス<a class="headerlink" href="#cross-check-セマンティクス" title="Permanent link">&para;</a></h2>
-<p>curated YAML の各 <code>(system, code)</code> ペアについて:</p>
+<h2 id="cross-check-の判定">Cross-check の判定<a class="headerlink" href="#cross-check-の判定" title="Permanent link">&para;</a></h2>
+<p>キュレーション済み YAML の <code>(system, code)</code> の組ごとに、次の順で判定する。</p>
 <ol>
-<li>コードが snapshot エントリを持たない → <strong>SKIP</strong> (ソースに載っていない、
-   検証失敗ではない)。</li>
-<li>curated display が snapshot の <code>display</code> または <code>designation[].value</code>
-   synonym のいずれかと一致 → <strong>PASS</strong>。</li>
-<li>curated display が allowlist エントリの <code>clinosim_display</code> に一致し、
-   その allowlist エントリがドキュメント化された <code>rationale</code> +
-   <code>registered_at</code> を持つ → <strong>PASS (allowlisted)</strong>。</li>
-<li>それ以外 → <strong>FAIL</strong>、drift したコードと権威 display を列挙する
-   diagnostic 付き。</li>
+<li>スナップショットにそのコードが無い、またはキュレーション側に比較する言語の display が無い → <strong>SKIP</strong> (<code>unverifiable</code> として数える。検証失敗ではない)。</li>
+<li>キュレーション済みの display が、スナップショットの <code>display</code> または <code>designation[].value</code> の同義語のどれかと一致する → <strong>PASS</strong>。</li>
+<li><code>clinosim_display</code> がキュレーション済みの文字列と等しく、<code>lang</code> が比較する言語であり、文書化した <code>rationale</code> と <code>registered_at</code> を持つ許可リストの項目がある → <strong>PASS (allowlisted)</strong>。</li>
+<li>それ以外 → <strong>FAIL</strong>。ずれたコードと権威側の display を列挙して示す。</li>
 </ol>
-<p>テストは system ごとの count (<code>verified</code> / <code>allowlisted</code> /
-<code>unverifiable</code>) を情報出力として emit、maintainer が snapshot
-refresh を跨いでカバレッジの成長を追える。</p>
-<h2 id="override-allowlist">Override allowlist<a class="headerlink" href="#override-allowlist" title="Permanent link">&para;</a></h2>
-<p>各 allowlist エントリは以下を必須:</p>
+<p>テストは体系ごとの件数 (<code>verified</code> / <code>allowlisted</code> / <code>unverifiable</code>) を参考情報として出力する。メンテナーはスナップショットを更新するたびに、カバー範囲の広がりを確認できる。登録に <code>verify_mode: "presence"</code> を指定すると、各コードが出典に存在するかだけを検査する (キュレーションした display が意図した略記である体系向け)。現在これを使う体系は無い。</p>
+<h2 id="上書きの許可リスト">上書きの許可リスト<a class="headerlink" href="#上書きの許可リスト" title="Permanent link">&para;</a></h2>
+<p>許可リストの各項目には次を必ず書く。</p>
 <ul>
-<li><code>lang</code>: override が適用される display 言語フィールド (<code>en</code> / <code>ja</code>)。</li>
-<li><code>clinosim_display</code>: <code>clinosim/codes/data/&lt;system&gt;.yaml</code> が emit
-  する内容そのまま。</li>
-<li><code>authoritative_display</code>: snapshot にある内容 (reviewer 用 context)。</li>
-<li><code>rationale</code>: 臨床 / 学芸的理由の自由形式。ガイドライン、専門学会
-  スタイルガイド、または具体的な臨床慣習を引用。</li>
-<li><code>registered_at</code>: override がレビューされた日付 (ISO YYYY-MM-DD)。</li>
+<li><code>lang</code>: 上書きが適用される display の言語フィールド (<code>en</code> / <code>ja</code>)。</li>
+<li><code>clinosim_display</code>: <code>clinosim/codes/data/&lt;system&gt;.yaml</code> が出力する文字列そのもの。</li>
+<li><code>authoritative_display</code>: スナップショットにある文字列 (レビュー担当者向け)。</li>
+<li><code>rationale</code>: 臨床上またはキュレーション上の理由 (自由記述)。ガイドライン、学会のスタイルガイド、具体的な臨床慣行を引用する。</li>
+<li><code>registered_at</code>: 上書きをレビューした日付 (ISO YYYY-MM-DD)。</li>
 </ul>
-<p>Framework 起動時 allowlist は空だった。現在のエントリは、LOINC の long
-common name の代わりに臨床略記を保つ LOINC display (と追跡中の意味の
-不一致)。今後の充填が期待されるのは、SNOMED CT の preferred term が JP
-臨床略記と衝突する場合 (例: 心筋梗塞 vs. Myocardial infarction (disorder))。</p>
-<h2 id="refresh-workflow-maintainer">Refresh workflow (maintainer)<a class="headerlink" href="#refresh-workflow-maintainer" title="Permanent link">&para;</a></h2>
+<p>許可リストのファイルは、コード体系ごとに 1 つのキーを持つ。<code>yj</code> と <code>loinc</code> は空である (YJ の display はすべて MEDIS の販売名と一致し、LOINC の display はすべて LOINC の designation である)。<code>snomed-ct</code> には 2 項目 (<code>227037002</code>、<code>256349002</code>) があり、clinosim が意図する概念とは別の概念を指すアレルゲンのコードである。古い CIF を読み込めるように残してあり、置き換えを追跡している。許可リストは、下に示す登録済みの体系の cross-check が読む。</p>
+<h2 id="refresh-の手順-メンテナー">Refresh の手順 (メンテナー)<a class="headerlink" href="#refresh-の手順-メンテナー" title="Permanent link">&para;</a></h2>
 <ol>
-<li>最新の <code>../fhir-jp-validator/</code> を <code>git pull</code> (または抽出スクリプト
-   が指す上流 terminology パッケージを refresh)。</li>
-<li>上流が refresh された code system について
-   <code>python scripts/refresh_authoritative_&lt;system&gt;.py</code> を実行。</li>
-<li><code>git diff clinosim/codes/authoritative/</code> — 変更エントリを検査。</li>
-<li>コード単位トリアージ:</li>
-<li><strong>新権威 display が curated と一致するようになった</strong> → アクション
-     なし; display は反対方向から収束。cross-check テストが以前 drift
-     していたコードをカバーするようになる。</li>
-<li><strong>Curated を更新する必要</strong> → <code>clinosim/codes/data/&lt;system&gt;.yaml</code>
-     を編集し display を更新; テストを再実行。</li>
-<li><strong>意図的な divergence</strong> (JP 臨床略記 vs 上流 preferred term) →
-     臨床根拠付きの allowlist エントリを追加。</li>
-<li>snapshot diff + curated データ / allowlist 編集を含む 1 つの PR を
-   開く。</li>
+<li>出典の新しい版を入手する。各出典のマニフェスト項目 (<code>clinosim/codes/sources.yaml</code>) が <code>refresh_script</code> または手作業の <code>refresh_procedure</code> を示す。<code>clinosim terminology refresh SOURCE_ID</code> はスクリプトを実行し、スクリプトが無ければ手順を表示する (<a href="../terminology-sources-spec.ja/">用語ソース仕様</a> 第 4d 節)。</li>
+<li>スクリプト (現在は YJ コード用の <code>scripts/refresh_authoritative_yj_used.py</code>) を実行するか、そのコード体系のスナップショットの手作業の手順に従う。</li>
+<li><code>git diff clinosim/codes/authoritative/</code> で、変わった項目を確認する。</li>
+<li>コードごとに仕分ける。</li>
+<li><strong>権威側の新しい display が、キュレーション済みの display と一致するようになった</strong> → 対応不要。display が逆方向から収束した。以前ずれていたコードも cross-check の対象になる。</li>
+<li><strong>キュレーション側を直す必要がある</strong> → <code>clinosim/codes/data/&lt;system&gt;.yaml</code> の display を直し、テストを再実行する。</li>
+<li><strong>意図的に変えている</strong> (日本の臨床略記と出典の推奨語の差) → 臨床上の根拠を付けて許可リストに追加する。</li>
+<li>スナップショットの差分と、キュレーション済みデータ・許可リストの変更を 1 つの PR にまとめる。各レジストリファイルの display の出どころは <code>clinosim/codes/display_provenance.yaml</code> に記録している (<a href="../terminology-sources-spec.ja/">用語ソース仕様</a> 第 8a 節)。</li>
 </ol>
 <h2 id="coverage-by-code-system">Coverage by code system<a class="headerlink" href="#coverage-by-code-system" title="Permanent link">&para;</a></h2>
 <table>
@@ -4000,16 +3973,11 @@ common name の代わりに臨床略記を保つ LOINC display (と追跡中の�
 <p>cross-check に system を加えるには、1 つの <code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>、
 <code>_SYSTEMS_UNDER_CROSS_CHECK</code> へのエントリ、および (スキーマが異なる場合)
 <code>_build_authoritative_display_map</code> への小さな拡張が必要。</p>
-<h2 id="このフレームワークが-しない-こと">このフレームワークが <strong>しない</strong> こと<a class="headerlink" href="#このフレームワークが-しない-こと" title="Permanent link">&para;</a></h2>
+<h2 id="このしくみが-しない-こと">このしくみが <strong>しない</strong> こと<a class="headerlink" href="#このしくみが-しない-こと" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Runtime term resolution</strong>。clinosim は生成時に terminology
-  server にクエリしない。検証はテスト時に走る。</li>
-<li><strong>新コードの追加</strong>。必要言語で <code>display</code> を持たないコードの追加は
-  別のカバレッジ関心事 (<code>tests/unit/codes/test_diagnosis_code_coverage.py</code>
-  および兄弟)。cross-check は存在する display を検証するのみ。</li>
-<li><strong>翻訳品質保証</strong>。<code>en</code>-only 権威ソース (ICD-10 WHO は日本語を
-  ship しない) の <code>ja</code> 翻訳は clinosim curated フィールド。翻訳品質
-  は下流 reviewer が評価; cross-check は関与しない。</li>
+<li><strong>実行時の用語解決。</strong> clinosim は生成時に用語サーバーへ問い合わせない。検証はテスト時に行う。</li>
+<li><strong>新しいコードの追加。</strong> 必要な言語の <code>display</code> を持たないコードを足すことは、別のカバレッジの問題である (<code>tests/unit/codes/test_diagnosis_code_coverage.py</code> とその周辺のテスト)。cross-check は、存在する display だけを検証する。</li>
+<li><strong>翻訳の品質保証。</strong> 英語だけの出典 (WHO の ICD-10 は日本語を持たない) に対する <code>ja</code> の訳は、clinosim がキュレーションするフィールドである。訳の品質は下流のレビュー担当者が評価し、cross-check は関与しない。</li>
 </ul>
 <hr />
 <p><strong>Note</strong>: JA 版と英語版に不整合を発見した場合は、<a href="../code-display-authoritative-sync/">英語版</a> を canonical とし JA 側を修正すること。</p>
