@@ -55,7 +55,7 @@ git push origin master --tags
 #    - publishes wheel + sdist to PyPI (Trusted Publishing / OIDC)
 ```
 
-Release notes are extracted automatically from `CHANGELOG.md`.
+The workflow refuses a tag that does not match `clinosim.__version__`, and the release notes are extracted automatically from `CHANGELOG.md`. The checks to run before a tag are in the [release checklist](../development/release-checklist.md); the one-time PyPI setup is in [Publishing to PyPI](../development/publishing-to-pypi.md).
 
 ## Changelog
 

@@ -9,7 +9,7 @@ clinosim の SemVer scope は generic SemVer のモジュール境界ではな�
   scripted 利用者を壊す CLI オプション削除等)。
 - **MINOR** — CIF ↔ narrative-CIF 整合性を破壊する変更
   (CIF schema 変更、narrative-CIF drift、CIF 構造 field を伴う新規
-  resource type 等)。同 seed でも bite 単位で出力が変わり得る。
+  resource type 等)。同 seed でもバイト単位で出力が変わり得る。
 - **PATCH** — CIF ↔ narrative-CIF 整合性を保つ変更
   (FHIR-emit-only 修正、locale 表示訂正、CIF / narrative-CIF 構造
   field に触れないデータ品質訂正を含む)。
@@ -53,7 +53,7 @@ git push origin master --tags
 #    - wheel + sdist を PyPI に公開 (Trusted Publishing / OIDC)
 ```
 
-リリースノートは `CHANGELOG.md` から自動抽出。
+tag が `clinosim.__version__` と一致しないとワークフローはリリースを拒否し、リリースノートは `CHANGELOG.md` から自動抽出する。tag を打つ前に行う確認は[リリースチェックリスト](../development/release-checklist.ja.md)に、PyPI の初回設定は [PyPI への公開](../development/publishing-to-pypi.ja.md) にある。
 
 ## Changelog
 
