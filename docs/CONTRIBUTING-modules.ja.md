@@ -488,15 +488,10 @@ def _bb_service_requests(ctx: BundleContext) -> list[dict]:
 # built-in: fhir_r4/builder.py の _BUNDLE_BUILDERS に列挙
 ```
 
-Key patterns illustrated:
-- `ctx.record` is the `CIFPatientRecord` (dict in production JSON path, dataclass in tests).
-  Always access fields via `_o(order, "field_name", default)` (`get_attr_or_key` wrapper, see
-  `clinosim/modules/_shared.py`) to support both paths — unit tests may pass dataclass
-  instances while the production path deserializes to dict.
-- Panel grouping logic lives in `clinosim/modules/order/panel_grouping.py` (`load_panel_definitions` / `classify_lab_specs`).
-  Never inline a panel-detection if/elif in the builder. [AD-61]
-- Both dict-path and dataclass-path MUST be covered by tests: a subprocess integration smoke
-  test exercises the production dict path (see `tests/integration/test_servicerequest_chain.py`).
+この例のポイント:
+- `ctx.record` は `CIFPatientRecord` (本番の JSON 経路では dict、テストでは dataclass)。どちらの経路でも動くよう、フィールドは必ず `_o(order, "field_name", default)` (`get_attr_or_key` のラッパー。`clinosim/modules/_shared.py` を参照) 経由で読む。単体テストは dataclass のインスタンスを渡すことがあり、本番経路は dict に deserialize するため。
+- panel のグルーピングは `clinosim/modules/order/panel_grouping.py` (`load_panel_definitions` / `classify_lab_specs`) に置く。panel 判定の if/elif を builder 内に inline で書かない。[AD-61]
+- dict 経路と dataclass 経路の両方をテストで覆うこと。subprocess の統合スモークテストが本番の dict 経路を通す (`tests/integration/test_servicerequest_chain.py` を参照)。
 
 See [`clinosim/modules/output/fhir_r4/labs/service_request.py`](../clinosim/modules/output/fhir_r4/labs/service_request.py) for the full implementation.
 
@@ -636,7 +631,7 @@ system = system_key_for("procedure", country)  # JP → "k-codes", 他 → "cpt"
 
 - **権威出典のみ:** CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA (CPT), JSLM (JLAC10), MHLW (YJ, K codes)。**コードを fabricate しない** (fabricated した display を 2 薬で共有した実例がある)。
 - **English-first:** `codes/data/*.yaml` の全エントリに `en` 必須、他言語 (`ja` 等) は任意。
-- **emittable な診断コードは全て登録:** disease の `icd_codes` (primary + variants)、encounter の `icd10_code`、`builtin_differentials.yaml` の `differentials[*].icd` + `diagnosis_progression`、および慢性疾患コード全般 (locale の `chronic_prevalence` / `comorbidity_correlations`、longitudinal onset event の `emits_icd`、disease の `sequela_code` / `implied_chronic_codes`、unknown condition / HAI のルール表)。US billable は `icd-10-cm.yaml`、非 billable は `locale/us/code_mapping_diagnosis.yaml` で billable leaf へ。JP は WHO 3-4 桁を `icd-10.yaml` に (CM 粒度は `locale/jp/code_mapping_diagnosis.yaml` で WHO 親へ畳む)。追加後は必ず:
+- **emittable な診断コードは全て登録:** disease の `icd_codes` (primary + variants)、encounter の `icd10_code` または国別の `diagnosis_variants` のコード、`builtin_differentials.yaml` の `differentials[*].icd` + `diagnosis_progression`、および慢性疾患コード全般 (locale の `chronic_prevalence` / `comorbidity_correlations`、longitudinal onset event の `emits_icd`、disease の `sequela_code` / `implied_chronic_codes`、unknown condition / HAI のルール表)。US billable は `icd-10-cm.yaml`、非 billable は `locale/us/code_mapping_diagnosis.yaml` で billable leaf へ。JP は WHO 3-4 桁を `icd-10.yaml` に (CM 粒度は `locale/jp/code_mapping_diagnosis.yaml` で WHO 親へ畳む)。追加後は必ず:
 
 ```bash
 pytest tests/unit/codes/test_diagnosis_code_coverage.py
