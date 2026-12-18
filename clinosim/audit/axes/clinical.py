@@ -26,6 +26,7 @@ from clinosim.audit.registry import ModuleAuditSpec
 from clinosim.audit.types import AuditFinding, AxisResult, Cohort, Severity
 from clinosim.codes import get_system_uri
 from clinosim.codes.snomed_concepts import NO_GROWTH
+from clinosim.locale.icd10_form import mhlw_icd10_code
 from clinosim.locale.loader import lab_codes
 from clinosim.modules.antibiotic.engine import ABX_ORDER_ID_PREFIX
 from clinosim.modules.output.fhir_r4.labs.microbiology import (
@@ -556,7 +557,8 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
         for row in cohort.ndjson(country, "Condition"):
             codes = _condition_code_set(row)
             for icd, hai_type in icd_to_type.items():
-                if icd in codes:
+                # A Japanese export writes the code without its decimal point (Issue #4994): match both forms.
+                if icd in codes or mhlw_icd10_code(icd) in codes:
                     eid = _enc_id(row)
                     if eid:
                         cohort_enc[hai_type].add(eid)

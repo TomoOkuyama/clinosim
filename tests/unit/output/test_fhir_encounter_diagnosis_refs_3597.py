@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.codes.icd10 import icd10_system
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.inline_bb import _bb_conditions, _bb_encounters
 
@@ -71,7 +73,9 @@ def test_every_encounter_diagnosis_condition_is_referenced(country: str) -> None
     assert enc["diagnosis"][0]["use"]["coding"][0]["code"] == "DD"
     by_ref = {d["condition"]["reference"].split("/")[-1]: d for d in enc["diagnosis"]}
     secondary = [
-        c for c in conds if _code(c) in {"R65.20", "R65.1", "J18.9", "F05", "N17.9"}
+        c
+        for c in conds
+        if _code(c) in {icd10_emit_code(icd10_system(country), x) for x in ("R65.20", "R65.1", "J18.9", "F05", "N17.9")}
     ]  # R65.20 maps to R65.1 in JP
     assert len(secondary) == 4
     for c in secondary:

@@ -60,5 +60,5 @@ def test_procedure_reason_code_carries_the_jp_code() -> None:
     }
     res = _build_procedure(proc, "POP-1", 0, "JP", record=record)
     coding = res["reasonCode"][0]["coding"][0]
-    assert coding["code"] == "Z12.1"
+    assert coding["code"] == "Z121"  # the MHLW form, without the decimal point (Issue #4994)
     assert coding["display"] == registry_display("icd-10-mhlw", "Z12.1", "ja")

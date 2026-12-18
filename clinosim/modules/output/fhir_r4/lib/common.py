@@ -24,6 +24,7 @@ from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import country_code as _country_code
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import load_addresses, load_code_mapping, load_reference_ranges
 from clinosim.modules.output.fhir_r4.lib.reference_data import (
     _JP_CONDITION_SEVERITY_CS,
@@ -83,7 +84,7 @@ def system_coding(system_key: str, code: str, lang: str, *, fallback_display: st
     display = registry_display(system_key, code, "en" if english_only else lang)
     if not display and not english_only:
         display = registry_display(system_key, code, "en")
-    coding: dict[str, Any] = {"system": get_system_uri(system_key), "code": code}
+    coding: dict[str, Any] = {"system": get_system_uri(system_key), "code": icd10_emit_code(system_key, code)}
     if (display or fallback_display) and not withholds_coding_display(system_key):
         coding["display"] = display or fallback_display
     return coding
@@ -246,7 +247,7 @@ def build_diagnosis_codeable_concept(code: str, system_key: str, country: str) -
     if primary_display == code:
         primary_display = None
 
-    primary_coding: dict[str, Any] = {"system": primary_system, "code": code}
+    primary_coding: dict[str, Any] = {"system": primary_system, "code": icd10_emit_code(system_key, code)}
     if primary_display:
         primary_coding["display"] = primary_display
     # One coding (Issue #2375): the localized name goes in ``text``, not in a
