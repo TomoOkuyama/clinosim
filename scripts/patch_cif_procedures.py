@@ -14,7 +14,6 @@ Mapping sources:
 from __future__ import annotations
 
 import json
-import re
 import sys
 import tarfile
 import tempfile
@@ -165,7 +164,7 @@ if __name__ == "__main__":
         print("Usage: patch_cif_procedures.py <input.tar.gz> <output.tar.gz>")
         sys.exit(1)
     stats = patch_cif_tarball(Path(sys.argv[1]), Path(sys.argv[2]))
-    print(f"\n=== Patch stats ===")
+    print("\n=== Patch stats ===")
     print(f"  Patients scanned: {stats['patients_scanned']}")
     print(f"  Procedures total: {stats['procedures_total']}")
     print(f"  Procedures patched: {stats['procedures_patched']}")

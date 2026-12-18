@@ -196,7 +196,7 @@ Normative: [`fhir-data-generation-logic.md`](docs/design-guides/fhir-data-genera
 - `pytest tests/e2e` (or `make test-e2e`) — golden file comparison (CI runs only `tests/e2e/test_alpha_golden.py` and `tests/e2e/test_identity_jp.py`).
 - `pytest tests/regression -m regression` — narrative golden byte-diff (opt-in locally; runs in CI).
 - `pytest tests/invariants -q` — the record-invariants gate (CI job `Record invariants`, a gating job of `CI result`). It generates a small US and JP cohort and compares each invariant total with the shrink-only `tests/invariants/baseline.json`; a change that raises a total fails until the cause is fixed.
-- Before pushing: `ruff check`, `ruff format --check`, `mypy clinosim/`, `vulture clinosim/ .vulture-whitelist.py --min-confidence 60` and the unit tests.
+- Before pushing: `ruff check clinosim/ tests/ scripts/`, `ruff format --check clinosim/ tests/ scripts/`, `mypy clinosim/`, `vulture clinosim/ .vulture-whitelist.py --min-confidence 60` and the unit tests.
 
 ## Development workflow — Issue → PR → Merge
 

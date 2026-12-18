@@ -25,12 +25,12 @@ test-all:
 	pytest tests/ -v
 
 lint:
-	ruff check clinosim/ tests/
-	ruff format --check clinosim/ tests/
+	ruff check clinosim/ tests/ scripts/
+	ruff format --check clinosim/ tests/ scripts/
 
 typecheck:
 	mypy clinosim/
 
 format:
-	ruff format clinosim/ tests/
-	ruff check --fix clinosim/ tests/
+	ruff format clinosim/ tests/ scripts/
+	ruff check --fix clinosim/ tests/ scripts/

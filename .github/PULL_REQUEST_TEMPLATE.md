@@ -46,7 +46,7 @@ Golden diff, explained per profile (which profiles moved and why):
 
 - [ ] `pytest tests/unit` passes (the set CI runs)
 - [ ] Integration tests of every touched module pass
-- [ ] `ruff check clinosim tests` and `ruff format --check clinosim tests` pass
+- [ ] `ruff check clinosim tests scripts` and `ruff format --check clinosim tests scripts` pass
 - [ ] `mypy clinosim/` passes
 - [ ] `vulture clinosim .vulture-whitelist.py --min-confidence 60` prints nothing
 - [ ] `python -m tests.unit.code_data_separation` baseline did not go up

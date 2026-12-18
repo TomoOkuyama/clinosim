@@ -98,7 +98,7 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
    lint / format / 型チェック (CI と同じ command。merge をブロックする):
 
    ```bash
-   make lint                                  # ruff check + ruff format --check
+   make lint                                  # ruff check + ruff format --check on clinosim/, tests/, scripts/
    make typecheck                             # mypy clinosim/
    vulture clinosim/ .vulture-whitelist.py --min-confidence 60   # 未使用コード
    ```
