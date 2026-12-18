@@ -4,15 +4,15 @@ Opt-in pytest tier that verifies byte-level fidelity of per-profile golden snaps
 
 ## Scope — what belongs here
 
-- **Golden-file integrity**: every patient profile fixture under `tests/fixtures/patient_profiles/*.yaml` has per-document golden snapshots, `<profile_id>/<variant>/<document_id>.json` (`<variant>` is `template` or `llm-<tag>`, e.g. `llm-mock`; one file per document, Issue #3982). The tests confirm `clinosim regenerate-goldens --profile <id>` output has the same documents with the same content as the committed goldens: a missing, an extra or a changed document fails, the failure names the golden file (`<profile>/<variant>/<document_id>.json`) and prints the `regenerate-goldens` command for that profile and variant. To review a golden diff, read the changed files: each is one document.
+- **Golden-file integrity**: every patient profile fixture under `tests/fixtures/patient_profiles/*.yaml` has per-document golden snapshots, `<profile_id>/<variant>/<document_id>.json` (`<variant>` is `template` or `llm-<tag>`, e.g. `llm-mock`; one file per document). The tests confirm `clinosim regenerate-goldens --profile <id>` output has the same documents with the same content as the committed goldens: a missing, an extra or a changed document fails, the failure names the golden file (`<profile>/<variant>/<document_id>.json`) and prints the `regenerate-goldens` command for that profile and variant. To review a golden diff, read the changed files: each is one document.
 - **Comparison strictness**: `test_golden_comparison.py` pins the missing / extra / changed behaviour of the comparison itself; `test_profile_golden_integrity.py` pins the profile and golden-directory pairing.
 - **Narrative regression**: `test_narrative_profiles.py` runs the narrative generator on the fixtures and diffs against the committed narrative snapshot.
 
 ## Not in scope — belongs in `tests/e2e/`
 
-- Full-cohort simulation runs (`clinosim generate --country US --population 100 ...` style).
+- Full-cohort simulation runs (`clinosim simulate --country US --population 100 ...` style).
 - Cross-cohort invariants (R-/P-value distributions, aggregate medication-mix checks).
-- CLI contract tests (argparse behavior, exit codes).
+- Output-shape tests of a whole cohort (CIF, CSV and FHIR files).
 
 The two directories are intentionally separate because the pytest markers (`regression` vs `e2e`) correspond to different CI pipelines:
 
@@ -30,3 +30,5 @@ See `AGENTS.md` → "Testing conventions" for the full marker inventory. See [`.
 3. Make sure `pytest -m regression -k <new_test> -q` runs cleanly after `regenerate-goldens` is up to date.
 
 If the new test is cohort-wide, place it under `tests/e2e/` instead.
+
+Japanese: [`README.ja.md`](README.ja.md).
