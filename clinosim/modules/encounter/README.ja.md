@@ -1,4 +1,4 @@
-# `clinosim.modules.encounter` — encounter 条件 protocol + 日次 cycle timeline
+# `clinosim.modules.encounter` — encounter 条件 protocol + 入院 encounter id
 
 ## 概要
 
@@ -11,9 +11,7 @@
    screening、dialysis session、rehab outpatient 等) を扱う。
    [`clinosim.modules.disease`](../disease/README.ja.md) が担当する
    入院 / 外傷 protocol の兄弟 registry。
-2. **入院日次 cycle timeline** — 1 入院 encounter に対する
-   決定論的 admission → daily cycle → discharge の event 順序と、
-   cursor / snapshot 境界を跨いで encounter id を安定化する
+2. **入院 encounter の生成** — cursor / snapshot 境界を跨いで encounter id を安定化する
    決定論的 hash-based encounter-id suffix。
 
 ## Scope
@@ -25,12 +23,7 @@
   workup / treatment / prescription / scenario 節)、per-protocol loader
   + 全 registry loader (共に `@lru_cache`)、`screening_schedule` と
   `protocol_min_age` / `AGE_DISTRIBUTION_MIN_AGE`、F1 cross-cursor 安定 id
-  式付き `create_inpatient_encounter`、`generate_daily_cycle`
-  (日次 event 骨格、日本の中規模病院 cadence — morning vitals
-  06:00、morning labs 06:30、rounds 09:00、afternoon vitals
-  14:00、evening vitals 18:00、evening meds 18:30、night check
-  22:00)、`generate_encounter_timeline` (admission + daily × N +
-  discharge を時系列 sort)。
+  式付き `create_inpatient_encounter`。
 - **Out of scope**: 入院 / 外傷 / 労災 protocol
   ([`clinosim.modules.disease`](../disease/README.ja.md))、narrative
   rendering
@@ -96,10 +89,7 @@ from clinosim.modules.encounter import (
 )
 
 from clinosim.modules.encounter.engine import (
-    DailyCycleEvent,                 # dataclass (timestamp, event_type, data)
     create_inpatient_encounter,      # (patient_id, admission_datetime, chief_complaint="…", department_id="internal_medicine", visit_number=1) -> Encounter
-    generate_daily_cycle,            # (encounter, day_number) -> list[DailyCycleEvent]  (シミュレータは呼ばない。SPEC.ja.md の 3 を参照)
-    generate_encounter_timeline,     # (encounter, total_days) -> list[DailyCycleEvent]
 )
 
 from clinosim.modules.encounter.protocol import (
@@ -223,18 +213,13 @@ from clinosim.modules.encounter.timing import (
   - Encounter id: `ENC-{patient_id}-{suffix:012d}`。
   - Episode id: `EP-{patient_id}-{suffix:012d}`。
   - Disease-event id: `DE-{patient_id}-001`。
-- **日次 cycle cadence** (`generate_daily_cycle`、hard-coded):
-  06:00 morning vitals · 06:30 morning labs · 09:00 rounds ·
-  14:00 afternoon vitals · 18:00 evening vitals · 18:30 evening
-  meds · 22:00 night check。「日本の中規模病院」を前提とし、他の
-  cadence は per-country 拡張余地。
 
 ## ディレクトリ構造
 
 ```
 clinosim/modules/encounter/
   __init__.py                     時間許容表を export
-  engine.py                       入院 encounter 生成 + 日次 cycle timeline
+  engine.py                       入院 encounter 生成
   protocol.py                     EncounterConditionProtocol + child model + loader
   temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
   timing.py                       EncounterWindow + place_in_window — 時刻を持つ項目を受診の期間に置く (Issue #4202)

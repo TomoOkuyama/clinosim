@@ -85,7 +85,7 @@ Cross-module invariant:
 
 | Module | 用途 |
 | --- | --- |
-| [`encounter/`](encounter/README.ja.md) | encounter 条件 registry (47 YAML) + 入院日次 cycle timeline。 |
+| [`encounter/`](encounter/README.ja.md) | encounter 条件 registry (47 YAML) + 入院 encounter 生成。 |
 | [`triage/`](triage/README.ja.md) | ED triage サンプリング (JTAS / ESI、POST_ENCOUNTER order=93)。 |
 | [`diagnosis/`](diagnosis/README.ja.md) | Bayesian 鑑別診断 engine + 非特異症状コード。 |
 | [`order/`](order/README.ja.md) | 発注 + panel grouping + treatment classifier + AD-60 audit。 |

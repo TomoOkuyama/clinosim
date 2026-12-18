@@ -1,4 +1,4 @@
-# `clinosim.modules.encounter` — encounter condition protocols + daily-cycle timeline
+# `clinosim.modules.encounter` — encounter condition protocols + inpatient encounter id
 
 ## Purpose
 
@@ -12,10 +12,8 @@ Owns two related concerns for inpatient / ED / outpatient encounters:
    This is the sibling registry to
    [`clinosim.modules.disease`](../disease/README.md), which owns the
    heavier admission / trauma protocols.
-2. The **inpatient daily-cycle timeline** — deterministic
-   admission → daily cycle → discharge event ordering for a
-   single inpatient encounter, plus the deterministic hash-based
-   encounter-id suffix that keeps encounter ids stable across
+2. The **inpatient encounter creation** with the deterministic
+   hash-based encounter-id suffix that keeps encounter ids stable across
    cursor / snapshot boundaries.
 
 ## Scope
@@ -29,12 +27,7 @@ Owns two related concerns for inpatient / ED / outpatient encounters:
   `screening_schedule` and `protocol_min_age` /
   `AGE_DISTRIBUTION_MIN_AGE`;
   `create_inpatient_encounter` with the F1 cross-cursor stable id
-  formula; `generate_daily_cycle` (per-day event skeleton at the
-  Japan medium-hospital cadence — morning vitals 06:00, morning labs
-  06:30, rounds 09:00, afternoon vitals 14:00, evening vitals
-  18:00, evening meds 18:30, night check 22:00); and
-  `generate_encounter_timeline` (admission + daily × N + discharge,
-  chronologically sorted).
+  formula.
 - **Out of scope**: inpatient / trauma / occupational-injury
   protocols ([`clinosim.modules.disease`](../disease/README.md));
   narrative rendering
@@ -106,10 +99,7 @@ from clinosim.modules.encounter import (
 )
 
 from clinosim.modules.encounter.engine import (
-    DailyCycleEvent,                 # dataclass (timestamp, event_type, data)
     create_inpatient_encounter,      # (patient_id, admission_datetime, chief_complaint="…", department_id="internal_medicine", visit_number=1) -> Encounter
-    generate_daily_cycle,            # (encounter, day_number) -> list[DailyCycleEvent]  (not called by the simulator, see SPEC.md section 3)
-    generate_encounter_timeline,     # (encounter, total_days) -> list[DailyCycleEvent]
 )
 
 from clinosim.modules.encounter.protocol import (
@@ -242,19 +232,13 @@ from clinosim.modules.encounter.timing import (
   - Encounter id format: `ENC-{patient_id}-{suffix:012d}`.
   - Episode id format: `EP-{patient_id}-{suffix:012d}`.
   - Disease-event id format: `DE-{patient_id}-001`.
-- **Daily cycle cadence** (`generate_daily_cycle`, hard-coded):
-  06:00 morning vitals · 06:30 morning labs · 09:00 rounds ·
-  14:00 afternoon vitals · 18:00 evening vitals ·
-  18:30 evening meds · 22:00 night check. Applies to
-  "Japan, medium hospital"; other cadences would be a per-country
-  extension.
 
 ## Directory contents
 
 ```
 clinosim/modules/encounter/
   __init__.py                     exports the temporal allowance table
-  engine.py                       inpatient encounter creation + daily-cycle timeline
+  engine.py                       inpatient encounter creation
   protocol.py                     EncounterConditionProtocol + child models + loaders
   temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
   timing.py                       EncounterWindow + place_in_window — a timed item placed in its encounter window (Issue #4202)

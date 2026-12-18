@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -41,20 +41,6 @@ class EncounterStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
-# Time resolution per encounter type
-TIME_RESOLUTION: dict[EncounterType, timedelta | None] = {
-    EncounterType.OUTPATIENT: None,  # snapshot
-    EncounterType.EMERGENCY: timedelta(minutes=30),
-    EncounterType.INPATIENT: timedelta(hours=1),
-    EncounterType.ICU: timedelta(minutes=15),
-    EncounterType.DAY_SURGERY: timedelta(minutes=30),
-    EncounterType.REHAB_INPATIENT: timedelta(days=1),
-    EncounterType.PRENATAL_VISIT: None,  # snapshot
-    EncounterType.DELIVERY: timedelta(minutes=5),
-    EncounterType.NICU: timedelta(minutes=15),
-    EncounterType.CHECKUP: None,  # 健診 (health checkup) is a same-day snapshot encounter.
-}
-
 ED_DEPARTMENT_ID: str = "emergency_medicine"
 """Department of an ED visit (Issue #2623). Every hospital config has it, with
 the ED area as its one ward (``wards.emergency_medicine: ["ER"]``)."""
@@ -90,7 +76,6 @@ class Encounter:
     disease_event_id: str = ""
     ward_id: str = ""  # e.g. "4W" (4th floor west)
     bed_number: str = ""  # e.g. "401-2"
-    time_resolution: timedelta | None = None
     # FHIR-aligned hospitalization fields
     admit_source: str = ""  # "emd" | "hosp-trans" | "gp" | "mp" | "nursing" | "outp" | "born"
     # CY7-05 (Chain-6): when admit_source == "emd", store the source ED encounter
@@ -152,10 +137,6 @@ class Encounter:
     # onset-to-arrival interval (simulator/stroke_onset.py). ``None`` for every
     # encounter that is not an acute stroke admission.
     last_known_well: datetime | None = None
-
-    def __post_init__(self) -> None:
-        if self.time_resolution is None:
-            self.time_resolution = TIME_RESOLUTION.get(self.encounter_type)
 
 
 class OrderType(StrEnum):

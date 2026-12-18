@@ -93,7 +93,7 @@ Cross-module invariants:
 
 | Module | Purpose |
 | --- | --- |
-| [`encounter/`](encounter/README.md) | Encounter-condition registry (47 YAMLs) + inpatient daily-cycle timeline. |
+| [`encounter/`](encounter/README.md) | Encounter-condition registry (47 YAMLs) + inpatient encounter creation. |
 | [`triage/`](triage/README.md) | ED triage sampling (JTAS / ESI, POST_ENCOUNTER order=93). |
 | [`diagnosis/`](diagnosis/README.md) | Bayesian differential-diagnosis engine + non-specific symptom codes. |
 | [`order/`](order/README.md) | Order placement + panel grouping + treatment classifier + AD-60 audit. |
