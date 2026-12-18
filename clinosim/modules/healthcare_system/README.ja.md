@@ -4,7 +4,7 @@
 
 他モジュールが国別挙動を切り替えるための設定 bundle
 (`HealthcareSystemConfig`) を単一 loader で提供する。切替対象は
-現在は検査発注頻度の倍率。YAML 実体は
+現在、検査発注頻度の倍率のみ。YAML 実体は
 [`clinosim/config/`](../../config/) 配下にあり、本モジュールは load /
 cache / country dispatch 契約のみを持つ。
 
