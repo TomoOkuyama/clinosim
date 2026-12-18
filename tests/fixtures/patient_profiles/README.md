@@ -1,4 +1,4 @@
-# Canonical Patient Profile Fixture Library (α-min-2c, AD-66)
+# Canonical Patient Profile Fixture Library (AD-66)
 
 Deterministic patient scenario fixtures used by the narrative regression suite
 (`tests/regression/test_narrative_profiles.py`). Each profile ships as:
@@ -17,10 +17,9 @@ sort_keys=True)` plus a trailing newline. Because a document is the unit of
 change, a pull request that moves one note rewrites one file, and two pull
 requests conflict only when they move the same document.
 
-This library is the β-JP-1 blocker: it establishes a deterministic
-baseline against which future `LLMNarrativePass` output can be regression-tested.
+This library is a deterministic baseline against which the narrative output (template and LLM) is regression-tested.
 
-## Profiles (α-min-2c ships 6)
+## Profiles (6)
 
 | Profile ID | Disease | Severity | Archetype | Country |
 |---|---|---|---|---|
@@ -35,7 +34,7 @@ baseline against which future `LLMNarrativePass` output can be regression-tested
 
 `<country>_<encounter_type>_<condition_slug>.yaml`
 - `country`: `us` / `jp`
-- `encounter_type`: `inpatient` / `icu` (α-min-2c) / `ed` / `outpatient` (deferred to β-JP-1+)
+- `encounter_type`: `inpatient` / `icu` today; `ed` and `outpatient` profiles do not exist yet
 - `condition_slug`: disease_id verbatim
 
 ## Adding a new profile
@@ -77,7 +76,7 @@ take the base branch's version of the conflicting files, finish the rebase,
 and rerun `regenerate-goldens` for that profile and variant. Do not merge the
 JSON by hand.
 
-See `CLAUDE.md` AD-66 rules 1-2 for the canonical policy.
+See `AGENTS.md` ("Canonical patient profile goldens (AD-66)", rules 1-3) for the canonical policy.
 
 ## Regression suite invocation
 
@@ -97,7 +96,8 @@ execute it (LLM cost + subprocess latency budget considerations).
 
 ## Related
 
-- Spec: `docs/history/specs-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-design.md`
-- Plan: `docs/history/plans-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-plan.md`
-- ADR: `DESIGN.md` AD-66
-- CLAUDE.md AD-66 rules
+- Design record (archived): `docs/history/specs-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-design.md`
+- ADR: AD-66 in [`docs/architecture/`](../../../docs/architecture/README.md)
+- Rules: `AGENTS.md` ("Canonical patient profile goldens (AD-66)")
+
+Japanese: [`README.ja.md`](README.ja.md).
