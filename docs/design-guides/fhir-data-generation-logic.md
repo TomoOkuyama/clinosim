@@ -594,15 +594,13 @@ def _bb_foo(ctx):
 **Fix**: import the Layer-2 canonical loader
 (`from clinosim.modules.order.panel_grouping import load_panel_definitions`).
 
-**Precedent (shared-logic unification 2026-07-02)**:
-`_fhir_localization.py` (now `fhir_r4/lib/localization.py`) used to load locale's shared YAML
-(`med_terms.yaml`, then named `med_terms_ja.yaml` / the retired `drug_names_ja.yaml` (deleted #1876; replaced by `load_narrative_display_dict` catalog UNION) /
-`department_display.yaml`) with inline `yaml.safe_load` from inside
-the builder — this has been moved to the canonical cached loaders in
-`clinosim/locale/loaders/` (`medical_display.py:load_med_terms_ja()` /
+**Precedent (shared-logic unification)**:
+the locale's shared YAML (`med_terms.yaml`, `department_display.yaml`) is read through the
+canonical cached loaders in `clinosim/locale/loaders/`
+(`medical_display.py:load_med_terms_ja()` /
 `narrative.py:load_narrative_display_dict()` /
 `medical_display.py:load_department_display()`), all re-exported
-from `clinosim/locale/loader.py` for backward compatibility.
+from `clinosim/locale/loader.py` for backward compatibility, not by an inline `yaml.safe_load` inside a builder.
 Builders that need locale data now import these — do not write
 new inline YAML reads in a builder. Cached loader return values
 are shared instances (mutation forbidden).

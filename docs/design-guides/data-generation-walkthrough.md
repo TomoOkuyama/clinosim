@@ -323,7 +323,7 @@ via `CIFReader`, and the per-theme builders under
 - Adding an output format = `register_output_adapter` (CSV is the
   reference implementation).
 
-Currently 33 resource types (Patient / Encounter / Condition /
+The resource types written include (Patient / Encounter / Condition /
 Observation / MedicationRequest / MedicationAdministration /
 Procedure / DiagnosticReport / ServiceRequest / ImagingStudy /
 DocumentReference / Composition / ClinicalImpression / CareTeam /
