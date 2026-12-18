@@ -140,6 +140,22 @@ def age_in_years(dob: date | datetime | str | None, at: date | datetime | str | 
     return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
 
 
+def age_on_or_stored(
+    dob: date | datetime | str | None, at: date | datetime | str | None, stored_age: int | None
+) -> int | None:
+    """Age in completed years on ``at``, else the age stored on the patient (Issue #5040).
+
+    The one helper for an output that prints an age at an event date: the age
+    comes from the date of birth and the event date, and the stored age (fixed
+    when the population was built) is used only when either date is unknown or
+    the event precedes the birth. ``None`` when there is no stored age either.
+    """
+    years = age_in_years(dob, at)
+    if years is None or years < 0:
+        return stored_age
+    return years
+
+
 _PEDIATRIC_CUTOFF_PATH = Path(__file__).resolve().parent / "config" / "pediatric_cutoff.yaml"
 
 

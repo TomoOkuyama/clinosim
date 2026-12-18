@@ -68,6 +68,7 @@ Governing spec: [`configuration-and-reference-data-spec.ja.md`](configuration-an
 | `clinosim/modules/clinical_course/predicates.py` `NAMED_CONDITIONS` / `NamedCondition(name, owner, kind, used_in)` / `named_conditions(used_in)` / `DEVICE_PLACEMENT` / `ROS_CONTRADICTION` | 入力を持つモジュールが評価する語彙 (`devices.yaml` のデバイス留置条件、`hpi_pertinent_negatives.yaml` の `contradicted_by` 規則) の条件名を、所有者・種類・その名前を書けるファイルとキーとともに名前付き述語レジストリに載せたもの。`device` (`INDICATION_TOKENS`) と `document` の読み込み時の検査は、許可する名前をここから読む。すべての条件語彙の規則は `docs/design-guides/condition-vocabulary-spec.ja.md` (Issue #4490)。 |
 | `clinosim/modules/disease/protocol_blocks.py` `validate_blocks(disease_id, data, source=...)` / `block_problems(block, adapter, value)` | disease プロトコルの入れ子ブロックの形の検査 (どの深さでも未知のキー・型の誤りはファイルとキーのパスを示して失敗)。ブロックは読むだけなので、キーの順序と無いキーは保たれる。 |
 | `clinosim/age_bands.py` `age_in_years(dob, at)` | ある日の満年齢 (`date`、`datetime`、ISO 文字列)。どちらかの日付が不明なら `None`、誕生前は負。「ある日の年齢」の唯一の入口で、代替値と切り上げは呼び出し側が持つ (Issue #4504)。 |
+| `clinosim/age_bands.py` `age_on_or_stored(dob, at, stored_age)` | `age_in_years` に、どちらかの日付が不明、または事象が誕生前のときは患者に保存された年齢を返す代替を付けたもの。事象日の年齢を出力するもの (CSV の `age` 列、ナラティブの事実タグ) はすべてこれを使い、年をまたぐ事象に同じ年齢が付かないようにする (Issue #5040)。 |
 | `clinosim/age_bands.py` `pediatric_upper_age_years()` / `pediatric_upper_age_months()` | 小児の上限年齢の唯一の値で、`clinosim/config/pediatric_cutoff.yaml` (18 歳) から読む。小児はこの値より厳密に下。臨床上の「小児か」の判断はすべてこれを読み、法的な成人年齢や 18 前後のほかの年齢は別概念 (Issue #4505)。 |
 
 ## 3. 国と言語の判定
