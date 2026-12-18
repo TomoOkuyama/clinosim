@@ -66,7 +66,7 @@ clinosim export-fhir   →  FHIR R4 NDJSON     fhir_r4/<ResourceType>.ndjson + m
    (JP 150、US 380)で、集団の増減に追従する。
 4. **Dispatch**: その月の日付のキュー済みイベントを日付順に simulate する(同日は入院が先)。
    dispatch は新たなイベントを積む: index 入院と再入院は退院後フォローアップを、index 入院は
-   発火した再入院を積み、**分娩は新生児を登録**する。新生児は出生入院の退院翌日に集団へ加わり
+   発火した再入院 (と、条件を満たす自宅退院後の外来リハビリセッション) を、予定入院はその前の術前外来を積み、**分娩は新生児を登録**する。新生児は出生入院の退院翌日に集団へ加わり
    (`PersonRecord.enrolled_from`)、その年の残りのカレンダーを得る。
 
 **ライフサイクル.** 死亡はすべて — 院内(入院の dispatch 時に記録)も地域も —
@@ -105,12 +105,12 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 
 | `event_type` | 発火対象 | ケイデンス出所 | Dispatch 先 |
 | --- | --- | --- | --- |
-| `chronic_visit` | `locale/shared/chronic_followup.yaml` にある慢性疾患保有者 (29 の慢性コード、他に Z34 / Z39 の妊娠エントリ) + インフル予防接種 (65 歳以上または慢性疾患 2 つ以上、10-12 月。接種率は予防接種スケジュールの年齢・性別ごとのシーズン接種率、無ければ locale の `preventive_care.flu_vaccination_probability`) + 糖尿病網膜症スクリーニング (60 %/年) | 慢性エントリ毎の `follow_up_interval_months`、年 6 回まで cap | `_simulate_outpatient_visit(visit_type="chronic_followup")` |
+| `chronic_visit` | `locale/shared/chronic_followup.yaml` にある慢性疾患保有者 (29 の慢性コード、他に Z34 / Z39 の妊娠エントリ) + インフル予防接種 (65 歳以上または慢性疾患 2 つ以上、10-12 月。接種率は予防接種スケジュールの年齢・性別ごとのシーズン接種率、無ければ locale の `preventive_care.flu_vaccination_probability`) + 糖尿病網膜症スクリーニング (`E11.9` を持つ人、60 %/年) | 慢性エントリ毎の `follow_up_interval_months`、年 6 回まで cap | `_simulate_outpatient_visit(visit_type="chronic_followup")` |
 | `pediatric_visit` | active な well-child schedule item を持つ患者 (`modules/pediatric/calendar.py`) | JP MHLW / US CDC well-child schedule に沿った年齢条件付き | `_simulate_outpatient_visit(visit_type="pediatric_visit")` |
 | `health_screening` | 40-89 歳 (年 1 健診、locale の `preventive_care.annual_screening_participation` で受診判定) + 45-75 歳 colonoscopy (10 年ごと、該当年の受診率 65 %) + 女性 40-74 歳 mammography (毎年、受診率 40 %) | 年 1 健診: `_population_workflow_thresholds` の population 閾値。colonoscopy / mammography: 各 protocol の `screening_schedule`(`modules/encounter/reference_data/colonoscopy_screening.yaml`, `mammography_screening.yaml`) | `_simulate_outpatient_visit(visit_type="health_screening")` |
 | `chemo_visit` | `(patient, cancer_code)` 毎の sub-RNG が `chemo_regimens.yaml` の active regimen を割り当てた慢性がん患者 | Regimen 毎の `cycle_interval_days` (7 regimen、例: FOLFOX q14d / CarboPem q21d / Trastuzumab q3w / LHRH q28d)、`course_cycles` で cap | `_simulate_outpatient_visit(visit_type="chemo_visit")` — Encounter + `chemotherapy_administration` Procedure を emit |
 | `chronic_visit` (`condition_type="prenatal_visit"`、`disease_id="Z34"`) | 15-49 歳女性で active な `TemporalStatePeriod(state_type="pregnancy")` を持つ患者 | LMP からの妊娠週 12 / 24 / 36、出所は `perinatal.yaml::lifecycle.prenatal_visit_gestational_weeks` | `_simulate_outpatient_visit(visit_type="chronic_followup")`、`_CHRONIC_DISEASE_SPECIALTY` 経由で `obstetrics_gynecology` に routing |
-| `delivery` | active pregnancy period の `planned_delivery_date` (EDD ± 7 d jitter) が sim 年に含まれる女性 — period は `perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}` に対する年次 conception Bernoulli で open | delivered pregnancy period 毎に 1 件、人ごとのカレンダー stream から引く | `simulator/perinatal.py::simulate_delivery_encounter` — `O80` admission dx / `Z37.0` discharge dx + 分娩 Procedure + 新生児 Patient chain の IMP Encounter を emit |
+| `delivery` | active pregnancy period の `planned_delivery_date` (EDD ± 7 d jitter) が sim 年に含まれる女性 — period は `perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}` に対する年次 conception Bernoulli で open | delivered pregnancy period 毎に 1 件、人ごとのカレンダー stream から引く | `simulator/perinatal.py::simulate_delivery_encounter` — `O80` (帝王切開は `O82`) admission dx / `Z37.0` discharge dx + 分娩 Procedure + 新生児 Patient chain の IMP Encounter を emit |
 | `chronic_visit` (`condition_type="postpartum"`、`disease_id="Z39"`) | 同じ delivered pregnancy period | `delivery_date` の 7 d + 28 d 後、出所は `perinatal.yaml::lifecycle.postpartum_visit_offsets_days` | `_simulate_outpatient_visit(visit_type="chronic_followup")`、`obstetrics_gynecology` に routing |
 | `abortion` | 同 lifecycle generator、per-mother-year の abortion outcome roll が hit (年齢帯別 15-19 40 % → 35-44 7 %) した場合 | 妊娠週 ~10 (LMP + 70 ± 14 d) で発火、period を `outcome="aborted"` で close | `simulator/perinatal.py::simulate_abortion_encounter` — 外来日帰り手術、discharge dx `O03.9` / `O04.5` |
 | `protocol_visit` | 18 歳以上の現在喫煙者 (`smoking_cessation`) と `M17` を持つ人 (`orthopedic_injection`)、人・年ごとに 1 回の抽選。抽選は人・protocol・年のハッシュで行い (乱数ストリームは動かない)、2 回の関節注射は protocol の `min_interval_days` より近づかない (Issue #4679) | `modules/encounter/reference_data/<protocol>.yaml` の protocol の `condition_schedule` (`annual_probability`、`min_interval_days`、引用した出典付き) | `_simulate_outpatient_visit(visit_type="protocol_visit")`。protocol 自身の検査・薬・処置を実行する (`screening_visit_spec`)。入院中は他の外来受診と同じく受診を行わない |
@@ -120,9 +120,10 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 
 **カレンダー event の乱数.** 妊娠 lifecycle は人ごとのカレンダー stream(`generate_healthcare_calendar` が人ごとに spawn する `prng`)から引く。化学療法の regimen とサイクル offset は (患者, がん code) ごとの値(`chemotherapy_regimen_seed`)で、patient を作るときに activator が同じ regimen を再導出するためである。
 
-なお `generate_healthcare_calendar` で全員に発火するのは小児と妊娠 lifecycle のイベントだけで、
-慢性受診・インフル予防接種・各種スクリーニング・化学療法サイクルは `chronic_followup.yaml` に
-載る慢性疾患を 1 つ以上持つ人にだけ生成される(持たない人はループで skip される)。
+`generate_healthcare_calendar` では event の種類ごとに条件が異なる。`chronic_followup.yaml` に載る
+慢性疾患が要るのは慢性疾患フォローアップ受診だけで、小児・妊娠 lifecycle の event、年次スクリーニング、
+インフル予防接種、大腸内視鏡・乳房撮影は年齢・性別の条件を満たす全員について抽選され、網膜症
+スクリーニングと化学療法サイクルは該当する慢性疾患を持つ人について生成される。
 
 腫瘍 + 産科 event の full schema + slice スコープ:
 [`../reference/oncology-obstetric-service-lines.ja.md`](../reference/oncology-obstetric-service-lines.ja.md)。
@@ -159,10 +160,13 @@ Layer 1 → Layer 2 `PatientProfile` に厚くなる:身長/体重、**慢性疾
    `actions: ["icu_transfer"]` を含む合併症が発火すると ICU 転送。
    `start_antibiotic` (または `start_broad_spectrum_antibiotic`) を宣言する
    合併症は、発症時に経験的治療プロトコルの第一選択抗菌薬を発注する
-   (`modules/clinical_course/reference_data/complication_actions.yaml`)。`intubation` /
+   。`intubation` /
    `mechanical_ventilation` を宣言する合併症は発症時に状態駆動の経路で気道を確保し
-   (人工呼吸器・ICU・手技)。その他のアクション文字列は実行されない。
-5. **オーダ/検査/バイタル/投薬**: physiology 状態から `derive_lab_values`(30+ analyte)で検査値、
+   (人工呼吸器・ICU・手技)、抗凝固・制酸の治療アクションと中止アクション (抗凝固薬の保留、相互作用する
+   NSAID の中止) も実行される。実行されるのは
+   `modules/clinical_course/reference_data/complication_actions.yaml` に載るアクションだけで、
+   それ以外のアクション文字列は臨床メモである。
+5. **オーダ/検査/バイタル/投薬**: physiology 状態から `derive_lab_values` で検査値、
    vitals、`place_admission_orders` / `place_daily_lab_orders`(panel-aware)/ 画像
    (`place_imaging_orders`)/ MAR を生成。
 6. **退院/死亡**: サンプルした LOS(疾患 YAML `target_los`)と `outcome_benchmarks`(死亡率)が
@@ -225,7 +229,7 @@ encounter binding、`narrative=None`)を作る。実際の自然文は Stage 2 �
 `encounters/`、`documents/` …)が FHIR resource を組む。
 
 - **Bulk Data Access**(AD-31): resource type ごとに 1 NDJSON + `manifest.json`。Bundle でラップしない。
-- builder は **CIF を読むだけ**。display は `display(system, code, lang)` + 明示的な fallback(code-mapping spec §9)、URI は
+- builder は **CIF を読むだけ**。display は `display(system, code, lang)` + 明示的な fallback(code-mapping spec §4)、URI は
   `get_system_uri`、国→コード体系は `system_key_for` で解決(ハードコード禁止)。
 - FHIR resource を足す = `register_bundle_builder` で builder を登録(AD-56、dispatch は編集しない)。
 - 出力形式を足す = `register_output_adapter`(CSV が実例)。
@@ -265,7 +269,7 @@ run_beta(config)                                   # simulator/engine.py
      → CIFPatientRecord(orders, labs, vitals, mar, documents(stub), extensions{...})
  └ cif/structural/patients/ENC-....json 書き出し
 --- narrate ---
- └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../hp.json (H&P 本文)
+ └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../<document_id>.json (H&P 本文)
 --- export-fhir ---
  └ conditions/conditions.py → Condition(acute_mi I21, stage "CKD G3a" …)
     labs/observations.py → Observation(troponin, Cr, …)
@@ -281,7 +285,7 @@ run_beta(config)                                   # simulator/engine.py
 | --- | --- |
 | 新しい疾患 | `modules/disease/reference_data/<id>.yaml` を追加(既存疾患を雛形に)+ 発生率を locale に + 診断コードを `codes/data/` に登録。engine コード変更不要。`CONTRIBUTING-modules.md` |
 | 新しい ED/外来条件 | `modules/encounter/reference_data/<id>.yaml` |
-| 新しい検査値 analyte | `derive_lab_values`(observation)+ code_mapping + `codes/data/loinc.yaml` |
+| 新しい検査値 analyte | `derive_lab_values`(`physiology/engine.py`)+ code_mapping + `codes/data/loinc.yaml` |
 | 新しい FHIR resource | `modules/output/fhir_r4/<theme>/` に builder + `register_bundle_builder`(§3) |
 | 新しい出力形式 | `OutputAdapter` + `register_output_adapter` |
 | 新しいデータ種(モジュール) | `modules/<name>/` + enricher 登録(§1e)+ `extensions[<name>]` に書く |
@@ -302,7 +306,7 @@ completeness 不変則 test)。
   「モジュール/疾患を足すだけ」で新データを生成できる(コンセプト要求 4・8)。
 - **CIF 2 層 + 3 段 CLI**: ナラティブ品質を後から独立に上げられる(template → LLM)ため(要求 5・6)。
 - **決定性**: 同 seed = byte 同一。refactor の byte-diff 検証と regression golden が成立する。
-- **silent-no-op 防御**: 「動いているように見えて実は発火していない」バグ(PR-90/J5/C-1)が
+- **silent-no-op 防御**: 「動いているように見えて実は発火していない」バグが
   このプロジェクト最大の敵。canonical constants・fail-loud validation・発火 counter・completeness
   不変則 test の多層で防ぐ(`implementation-rules.md` §9)。
 </content>

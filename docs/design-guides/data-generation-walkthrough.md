@@ -93,7 +93,9 @@ steps in order:
    date order (admissions lead their day). Dispatch queues new
    events: an index admission or readmission queues its
    post-discharge follow-up, an index admission queues its
-   readmission when one fires, and a **delivery registers a
+   readmission when one fires (and, after a qualifying home
+   discharge, outpatient rehabilitation sessions), an elective
+   admission gets a preoperative visit before it, and a **delivery registers a
    newborn**, who joins the population the day after the birth-stay
    discharge (`PersonRecord.enrolled_from`) and gets a rest-of-year
    calendar.
@@ -148,12 +150,12 @@ schedule cannot cascade into unrelated patients' timelines
 
 | `event_type` | Fires for | Cadence source | Dispatch target |
 |---|---|---|---|
-| `chronic_visit` | Anyone with a chronic condition present in `locale/shared/chronic_followup.yaml` (29 chronic codes, plus the Z34 / Z39 pregnancy entries) + flu vaccination (age ≥ 65 or ≥ 2 chronic conditions, Oct-Dec, at the immunization schedule's per-season coverage for the person's age / sex, else the locale's `preventive_care.flu_vaccination_probability`) + diabetic retinopathy screening (60 %/yr) | `follow_up_interval_months` per chronic entry; capped at 6/year | `_simulate_outpatient_visit(visit_type="chronic_followup")` |
+| `chronic_visit` | Anyone with a chronic condition present in `locale/shared/chronic_followup.yaml` (29 chronic codes, plus the Z34 / Z39 pregnancy entries) + flu vaccination (age ≥ 65 or ≥ 2 chronic conditions, Oct-Dec, at the immunization schedule's per-season coverage for the person's age / sex, else the locale's `preventive_care.flu_vaccination_probability`) + diabetic retinopathy screening (persons with `E11.9`, 60 %/yr) | `follow_up_interval_months` per chronic entry; capped at 6/year | `_simulate_outpatient_visit(visit_type="chronic_followup")` |
 | `pediatric_visit` | Anyone with an active well-child schedule item (`modules/pediatric/calendar.py`) | Age-conditional per JP MHLW / US CDC well-child schedule | `_simulate_outpatient_visit(visit_type="pediatric_visit")` |
 | `health_screening` | Age 40-89 (annual, gated by the locale's `preventive_care.annual_screening_participation`) + colonoscopy age 45-75 (due every 10 years, 65 % uptake in a due year) + female age 40-74 mammography (yearly, 40 % uptake) | Annual exam: population thresholds in `_population_workflow_thresholds`; colonoscopy / mammography: each protocol's `screening_schedule` (`modules/encounter/reference_data/colonoscopy_screening.yaml`, `mammography_screening.yaml`) | `_simulate_outpatient_visit(visit_type="health_screening")` |
 | `chemo_visit` | Chronic-cancer carriers whose per-(patient, cancer_code) sub-RNG assigns an active regimen from `chemo_regimens.yaml` | `cycle_interval_days` per regimen (7 regimens, e.g. FOLFOX q14d / CarboPem q21d / Trastuzumab q3w / LHRH q28d), capped by `course_cycles` | `_simulate_outpatient_visit(visit_type="chemo_visit")` — emits Encounter + `chemotherapy_administration` Procedure |
 | `chronic_visit` (`condition_type="prenatal_visit"`, `disease_id="Z34"`) | Women 15-49 with an active `TemporalStatePeriod(state_type="pregnancy")` | Gestational weeks 12 / 24 / 36 from LMP, from `perinatal.yaml::lifecycle.prenatal_visit_gestational_weeks` | `_simulate_outpatient_visit(visit_type="chronic_followup")` routed to `obstetrics_gynecology` via `_CHRONIC_DISEASE_SPECIALTY` |
-| `delivery` | Women whose active pregnancy period's `planned_delivery_date` (EDD ± 7 d jitter) falls in the sim year — opened by an annual conception Bernoulli against `perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}` | One event per delivered pregnancy period, drawn from the person's calendar stream | `simulator/perinatal.py::simulate_delivery_encounter` — emits IMP Encounter with `O80` admission dx / `Z37.0` discharge dx + delivery Procedure + newborn Patient chain |
+| `delivery` | Women whose active pregnancy period's `planned_delivery_date` (EDD ± 7 d jitter) falls in the sim year — opened by an annual conception Bernoulli against `perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}` | One event per delivered pregnancy period, drawn from the person's calendar stream | `simulator/perinatal.py::simulate_delivery_encounter` — emits IMP Encounter with `O80` (`O82` for a cesarean) admission dx / `Z37.0` discharge dx + delivery Procedure + newborn Patient chain |
 | `chronic_visit` (`condition_type="postpartum"`, `disease_id="Z39"`) | Same delivered pregnancy periods | 7 d + 28 d after `delivery_date`, from `perinatal.yaml::lifecycle.postpartum_visit_offsets_days` | `_simulate_outpatient_visit(visit_type="chronic_followup")` routed to `obstetrics_gynecology` |
 | `abortion` | Same lifecycle generator, when the per-mother-year abortion outcome roll succeeds (age-banded 15-19 40 % → 35-44 7 %) | Gestational week ~10 (LMP + 70 ± 14 d), closes the period with `outcome="aborted"` | `simulator/perinatal.py::simulate_abortion_encounter` — outpatient day-surgery, discharge dx `O03.9` / `O04.5` |
 | `protocol_visit` | A current smoker aged 18 or more (`smoking_cessation`) and a person with `M17` (`orthopedic_injection`), one draw per person-year; the draw is a hash of the person, the protocol and the year (no random stream moves), and two injections are never closer than the protocol's `min_interval_days` (Issue #4679) | The protocol's `condition_schedule` (`annual_probability`, `min_interval_days`, with the quoted source) in `modules/encounter/reference_data/<protocol>.yaml` | `_simulate_outpatient_visit(visit_type="protocol_visit")` with the protocol's own workup, drugs and procedures (`screening_visit_spec`); an inpatient stay replaces the visit like any clinic visit |
@@ -163,11 +165,13 @@ schedule cannot cascade into unrelated patients' timelines
 
 **Randomness of the calendar events.** The pregnancy lifecycle draws from the person's own calendar stream (the `prng` that `generate_healthcare_calendar` spawns per person). The chemotherapy regimen and cycle offset are a per-(patient, cancer code) value (`chemotherapy_regimen_seed`), because the activator derives the same regimen again when it builds the patient.
 
-Note that in `generate_healthcare_calendar` only the pediatric and
-pregnancy-lifecycle events fire for everyone; chronic visits, flu
-vaccination, the screenings and chemo cycles are generated only for
-persons with at least one condition listed in
-`chronic_followup.yaml` (the loop skips a person without one).
+Each kind of event has its own criteria in `generate_healthcare_calendar`.
+Only the chronic follow-up visits need a condition listed in
+`chronic_followup.yaml`; the pediatric and pregnancy-lifecycle events,
+the annual screening, flu vaccination, colonoscopy and mammography are
+drawn for every person who meets their age / sex criteria, and the
+retinopathy screening and the chemotherapy cycles for persons with the
+matching chronic condition.
 
 Full schema + slice scope for the oncology + obstetric events:
 [`../reference/oncology-obstetric-service-lines.md`](../reference/oncology-obstetric-service-lines.md).
@@ -220,12 +224,15 @@ The inpatient daily loop is the heart of the data. Roughly:
    `["icu_transfer"]` fires and triggers ICU transfer, and one that
    declares `start_antibiotic` (or `start_broad_spectrum_antibiotic`)
    gets the first-line antibiotic of its empirical-regimen protocol at
-   onset (`modules/clinical_course/reference_data/complication_actions.yaml`); one that
-   declares `intubation` / `mechanical_ventilation` secures the airway at
-   onset through the state-driven path (ventilator, ICU, procedure); the
-   other action strings are not executed.
+   onset; one that declares `intubation` / `mechanical_ventilation`
+   secures the airway at onset through the state-driven path
+   (ventilator, ICU, procedure); the anticoagulation / acid-suppression
+   treatment actions and the stop actions (hold an anticoagulant, stop
+   an interacting NSAID) are executed too. Only the actions named in
+   `modules/clinical_course/reference_data/complication_actions.yaml`
+   run; any other action string is a clinical note.
 5. **Orders / labs / vitals / meds**: physiology state drives
-   `derive_lab_values` (30+ analytes) for lab values, vitals, and
+   `derive_lab_values` for lab values, vitals, and
    `place_admission_orders` / `place_daily_lab_orders`
    (panel-aware) / imaging (`place_imaging_orders`) / MAR
    generation.
@@ -315,7 +322,7 @@ via `CIFReader`, and the per-theme builders under
   `manifest.json`. Not wrapped in a Bundle.
 - Builders **read CIF only**. Display is resolved via
   `display(system, code, lang)` with an explicit fallback
-  (code-mapping spec §9); URIs via `get_system_uri`;
+  (code-mapping spec §4); URIs via `get_system_uri`;
   country → code system via `system_key_for` (hard-coding
   forbidden).
 - Adding a FHIR resource = register a builder with
@@ -360,7 +367,7 @@ run_beta(config)                                   # simulator/engine.py
      → CIFPatientRecord(orders, labs, vitals, mar, documents(stub), extensions{...})
  └ write cif/structural/patients/ENC-....json
 --- narrate ---
- └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../hp.json (H&P body)
+ └ TemplateNarrativePass  → cif/narratives/template/documents/ENC-.../<document_id>.json (H&P body)
 --- export-fhir ---
  └ conditions/conditions.py → Condition(acute_mi I21, stage "CKD G3a" …)
     labs/observations.py → Observation(troponin, Cr, …)
@@ -376,7 +383,7 @@ run_beta(config)                                   # simulator/engine.py
 |---|---|
 | New disease | Add `modules/disease/reference_data/<id>.yaml` (use an existing disease as template) + incidence entry in locale + register diagnosis codes in `codes/data/`. No engine code change. See `CONTRIBUTING-modules.md`. |
 | New ED / outpatient condition | `modules/encounter/reference_data/<id>.yaml` |
-| New lab-value analyte | `derive_lab_values` (observation) + code_mapping + `codes/data/loinc.yaml` |
+| New lab-value analyte | `derive_lab_values` (`physiology/engine.py`) + code_mapping + `codes/data/loinc.yaml` |
 | New FHIR resource | builder in `modules/output/fhir_r4/<theme>/` + `register_bundle_builder` (§3) |
 | New output format | `OutputAdapter` + `register_output_adapter` |
 | New data kind (module) | `modules/<name>/` + enricher registration (§1e) + write into `extensions[<name>]` |
@@ -407,7 +414,7 @@ tests).
 - **Determinism**: same seed = byte-identical output. Refactor
   byte-diff verification and regression goldens depend on it.
 - **Silent-no-op defense**: "it looks like it ran but actually did
-  not fire" (PR-90 / J5 / C-1) is the biggest enemy of this
+  not fire" is the biggest enemy of this
   project. Multi-layer protection through canonical constants,
   fail-loud validation, firing counters, and completeness-
   invariant tests (`implementation-rules.md` §9).
