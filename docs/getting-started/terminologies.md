@@ -22,9 +22,10 @@ The list of every terminology clinosim uses is one file, `clinosim/codes/sources
 
 | Handling | Meaning | What you do |
 |---|---|---|
+| `bundled-upstream` | the owner's published file is carried unmodified (under `clinosim/codes/upstream/`) and the names are read from it | nothing; it comes with `pip install clinosim` |
 | `bundled-registry`, `bundled-snapshot` | clinosim carries only the extract it needs: the codes and names it can emit, not the whole list | nothing; it comes with `pip install clinosim` |
 | `fetched-package` | a downloadable package that is **not** kept in the repository or the PyPI package | fetch it (below) |
-| `user-imported` | a master you hold under your own licence | import it (below). The manifest has no such source yet |
+| `user-imported` | a content set you hold under your own licence. SNOMED CT is the one such source, and it is optional: US names come from the bundled SNOMED CT Global Patient Set | only if you hold a SNOMED CT licence: `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` (a release you downloaded) or `--tx-server URL` (a terminology server you are licensed to use) |
 | `reference-only` | only an identifier or URL is used | nothing |
 
 For Japan, the packages you fetch are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):
@@ -81,7 +82,7 @@ Editions are not updated by you one file at a time. The edition clinosim is chec
 
 - **A new clinosim version names a newer edition.** After upgrading clinosim, run the same command again: `clinosim terminology fetch --country jp`. It sees that the pinned version is not in the cache and downloads it. The old copy stays in the cache (the folder name carries the version) until you delete it. Run `clinosim terminology status --country jp` first if you want to see the difference.
 - **A publisher released a newer edition than clinosim names.** clinosim keeps using the pinned edition, so your data stays reproducible. Moving the pin is a change to the manifest (a pull request to clinosim, or your own edit if you work from a clone): change `version`, `url` and `sha256` of the package, then run `fetch`. The unit tests under `tests/unit/codes/` fail for any file that still names the old edition. The maintainer procedure is in the [terminology sources specification](../design-guides/terminology-sources-spec.md#5-update-workflow).
-- **A master you obtained under your own licence** (a `user-imported` source) is brought in with `clinosim terminology import SOURCE_ID PATH`. No source of that kind exists yet, so the command currently lists none and refuses everything else.
+- **Content you obtained under your own licence** (the `user-imported` source SNOMED CT) is installed with `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`, which reads the preferred term of each concept clinosim uses from your release and writes only those to the cache, or with `--tx-server URL`. `clinosim terminology import SOURCE_ID PATH` only copies a file you hand it into the cache folder of a `user-imported` source and refuses any other source; no generation step reads a file brought in that way.
 
 The same edition and the same options give the same data. If you compare datasets, record the clinosim version and the output of `clinosim terminology status --json`.
 
@@ -105,15 +106,15 @@ In CI, `--fail-on-newer` makes the command exit non-zero when any source has a n
 
 ## Refreshing the bundled extracts (maintainers)
 
-Some sources are bundled as small verified extracts (SNOMED CT, LOINC, RxNorm, ICD-10-CM, the MEDIS and MHLW drug lists, JLAC10 and others; see `clinosim terminology status`). They are rebuilt from the owner's service with one command, from a clone of the repository:
+Some sources are bundled as small verified extracts or as the owner's file (LOINC, RxNorm, ICD-10-CM, the MEDIS and MHLW drug lists and others; see `clinosim terminology status`). They are rebuilt from the owner's service with one command, from a clone of the repository:
 
 ```bash
-clinosim terminology refresh snomed-ct --dry-run   # read tx.fhir.org and report what would change
-clinosim terminology refresh snomed-ct             # rewrite the snapshots
+clinosim terminology refresh rxnorm --dry-run      # read the owner's service and report what would change
+clinosim terminology refresh rxnorm                # rewrite the snapshots
 clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2026-12-02   # arguments after -- go to the script
 ```
 
-Change the edition in `clinosim/codes/sources.yaml` first, run the command, review the diff, then run `pytest tests/unit/codes -k terminology`. A source that has no public machine-readable service (CPT, CVX, the HL7 tables, the JP master Excel files and others) prints a manual procedure instead and exits with status 2; a fetched package (JP-CLINS, JP Core, ...) is refused because it is never bundled. Details: [terminology sources specification, section 4d](../design-guides/terminology-sources-spec.md#4d-refreshing-a-bundled-source).
+Change the edition in `clinosim/codes/sources.yaml` first, run the command, review the diff, then run `pytest tests/unit/codes -k terminology`. A source that has no public machine-readable service (CPT, the JP master Excel files and others) prints a manual procedure instead and exits with status 2; a fetched package (JP-CLINS, JP Core, ...) is refused because it is never bundled. Details: [terminology sources specification, section 4d](../design-guides/terminology-sources-spec.md#4d-refreshing-a-bundled-source).
 
 ## Offline and air-gapped machines
 

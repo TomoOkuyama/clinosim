@@ -2,8 +2,10 @@
 
 clinosim simulates **clinically structured narrative documents** as part of the
 simulation pipeline. Every document is written twice: once as a CIF intermediate
-JSON (the *narrative CIF*) and once as a FHIR R4 `DocumentReference` resource in
-the Bulk Data NDJSON export.
+JSON (the *narrative CIF*) and once as a FHIR R4 resource in the Bulk Data NDJSON
+export: a sectioned document (admission H&P, discharge summary, outpatient note
+and others) becomes a `Composition`, a free-text document (progress note, nursing
+shift note, ED triage note) becomes a `DocumentReference`.
 
 This guide covers:
 
@@ -23,12 +25,10 @@ clinosim's per-country document registry
 (`clinosim/modules/document/narrative/registry.py::specs_for_country()`)
 wires **13 document types for US** and **18 for JP** end-to-end
 through a country/encounter-type gate → per-doc builder → bundled
-`narrative_seed_bundle.yaml` LLM strategy → DocumentReference emit
-path. The 5 additional JP-only types (admission_care_plan,
-nutrition_care_plan, rehabilitation_plan, referral_note,
-health_checkup_report) reflect JP-CLINS eReferral / clinical-workflow
-requirements. Progress Note (LOINC 11506-3) — previously deferred as
-Tier C in earlier releases — is emitted end-to-end as of v0.6.x.
+`narrative_seed_bundle.yaml` LLM strategy → FHIR emit path. The 5 additional
+JP-only types (admission_care_plan, nutrition_care_plan, rehabilitation_plan,
+referral_note, health_checkup_report) reflect JP-CLINS eReferral / clinical-workflow
+requirements.
 
 ### Physician inpatient documentation (US + JP)
 
@@ -62,11 +62,11 @@ Tier C in earlier releases — is emitted end-to-end as of v0.6.x.
 
 | Document | LOINC | Generated when | Per-encounter count |
 |---|---|---|---|
-| Admission Care Plan | `18776-5` | Every JP inpatient admission | 1 |
+| Admission Care Plan | `18776-5` | Every JP inpatient / ICU admission | 1 |
 | Nutrition Care Plan | `80791-7` | JP inpatient admission with LOS > 7 days | 1 |
 | Rehabilitation Plan | `34823-5` | JP inpatient with rehab sessions ordered | 1 |
-| Referral Note | `57133-1` | Deterministic 20% subset of JP discharge encounters (JP-CLINS eReferral) | 1 |
-| Health Checkup Report | `53576-5` | Every JP `checkup` encounter | 1 |
+| Referral Note | `57133-1` | A JP stay that ends with the care moving to another provider (discharge disposition skilled-nursing / hospital / other facility / psychiatric; `transfer_dispositions` in `clinosim/modules/document/reference_data/referral_recipients.yaml`); not for a death or an open stay (JP-CLINS eReferral) | 1 |
+| Health Checkup Report | `53576-5` | Every JP `checkup` encounter; checkup encounters exist only when the opt-in `health_checkup` module is on (see [JP-CLINS](jp-clins.md)) | 1 |
 
 ### Procedure Note allowlist
 
@@ -109,35 +109,35 @@ Procedure codes in neither list get no per-procedure document.
 
 ## FHIR mapping
 
-Each `ClinicalDocument` in the narrative CIF becomes one FHIR R4
-`DocumentReference` resource:
+A document whose spec has `format_type: composition` (`document_type_specs.yaml`) becomes one FHIR R4 `Composition` with a titled `section[]` per section of the document; a `free_text` document becomes one `DocumentReference`. The profile-level shape of both is in [Output formats](reference/output-formats.md), the JP-CLINS Compositions in [JP-CLINS](jp-clins.md). A `DocumentReference` looks like this (JP output also carries the JP Core and eCS profiles in `meta.profile`):
 
 ```
-DocumentReference.id          = <document_id>
+DocumentReference.id          = doc-<hash>
+  .masterIdentifier           = { system: urn:clinosim:documentreference-master, value: <id> }
+  .identifier[]               = the same id, plus the structural key of the document
   .status                     = "current"
-  .docStatus                  = "final" | "preliminary"
+  .docStatus                  = "final"
   .type.coding[0]             = { system: http://loinc.org, code: <loinc>, display: <lookup> }
-  .category[0].coding[0]      = { system: us-core-documentreference-category, code: clinical-note }
-  .subject                    = Patient/<patient_id>
-  .date                       = <authored_datetime>
-  .author[0]                  = Practitioner/<author_practitioner_id>
+  .category[0].coding[0]      = { system: us-core-documentreference-category, code: clinical-note }   (US only)
+  .securityLabel[0]           = v3-Confidentiality N
+  .subject                    = Patient/<patient id>
+  .date                       = <authored datetime>
+  .author[0]                  = Practitioner/<author id>
+  .custodian                  = Organization/hospital-main
+  .description                = a one-line description of the note
   .content[0].attachment
-      .contentType            = "text/plain; charset=utf-8"
+      .contentType            = "text/plain"
       .language               = "en" | "ja"
       .data                   = base64(text)
-      .title                  = <loinc display>
-      .size                   = byte length of text
+      .title                  = <type display>
+      .size                   = byte length of the text
       .hash                   = base64(sha1(text))
-  .context.encounter[0]       = Encounter/<encounter_id>
-  .context.period             = { start: <period_start>, end: <period_end> }
-  .context.related[0]         = Procedure/<related_procedure_id>  (op/procedure notes only)
+  .context.encounter[0]       = Encounter/<encounter id>
+  .context.period             = { start, end }
+  .context.related[0]         = Procedure/<id>   (operative / procedure notes)
 ```
 
-**docStatus semantics:**
-- `"final"` — text came from an LLM call (`text_source = "llm" | "cache"`)
-- `"preliminary"` — text came from the deterministic fallback template
-  (`text_source = "template"`). A downstream consumer that requires finalized
-  documentation can filter these out.
+`docStatus` is `final` for every document, whichever generator wrote the text: the document is the output of the run, not a draft. The generator that wrote a document is recorded in the narrative CIF (see [Provenance](#provenance)), not in FHIR.
 
 **Empty stubs are not emitted.** If Stage 2 was never run, `narrate` was skipped,
 or a document stub has no text, no DocumentReference is produced. This matches
@@ -336,71 +336,49 @@ When you improve a prompt template:
 
 ## Provenance
 
-Every `ClinicalDocument` JSON file records full provenance:
+Every document is one JSON file under `cif/narratives/<version>/documents/<encounter id>/`:
 
 ```json
 {
-  "document_id": "doc-ENC-POP-000005-0001-discharge_summary",
-  "task_type": "discharge_summary",
-  "loinc_code": "18842-5",
-  "patient_id": "POP-000005",
-  "encounter_id": "ENC-POP-000005-0001",
-  "author_practitioner_id": "DR-IM-003",
-  "authored_datetime": "2026-03-15T14:30:00",
-  "period_start": "2026-03-01T09:00:00",
-  "period_end": "2026-03-15T14:30:00",
-  "language": "en",
-  "text": "DISCHARGE SUMMARY\n...",
-  "text_source": "llm",
-  "llm_model": "anthropic.claude-3-5-sonnet-20241022-v2:0",
-  "llm_provider": "bedrock",
-  "llm_input_tokens": 1250,
-  "llm_output_tokens": 480,
-  "prompt_version": 1,
-  "cache_hit": false,
-  "generated_at": "2026-04-09T12:34:56",
-  "fallback_reason": ""
-}
-```
-
-- **`text_source`** is the definitive statement of how the text was produced:
-  - `"llm"` — fresh LLM call
-  - `"cache"` — served from SHA256 prompt cache (same model, system, and user prompt)
-  - `"template"` — deterministic Python fallback (after LLM failure or in template mode)
-  - `"none"` — LLMService was in `none` mode; the document has empty text
-- **`cache_hit`** is redundant with `text_source = "cache"` but kept for easier
-  aggregation in cost reports.
-- **`fallback_reason`** is populated when the LLM call failed and the service
-  fell back to the template. Format: `provider_error:<ExceptionType>: <message>`
-  (truncated to 200 chars).
-
-The narrative version's `manifest.json` aggregates these into:
-
-```json
-{
-  "version_id": "bedrock_sonnet_en_v1",
-  "generated_at": "2026-04-09T13:00:00",
-  "language": "en",
-  "llm_mode": "llm",
-  "patient_count": 171,
-  "document_counts_by_type": {
-    "admission_hp": 171,
-    "discharge_summary": 171,
-    "operative_note": 11,
-    "procedure_note": 19,
-    "death_discharge_summary": 2
-  },
-  "total_documents": 374,
-  "llm_cost_report": {
-    "total_calls": 374,
-    "total_input_tokens": 412389,
-    "total_output_tokens": 58041,
-    "fallback_count": 0,
-    "cache_hit_count": 0,
-    "cache_stats": {"hits": 0, "misses": 374, "writes": 374, "enabled": 1}
+  "document_id": "doc-ENC-POP-000025-087391078665-01",
+  "encounter_id": "ENC-POP-000025-087391078665",
+  "narrative": {
+    "text": "",
+    "sections": {"subjective": "...", "objective": "...", "assessment": "...", "plan": "..."},
+    "generator": "template",
+    "generator_metadata": {"generator": "template", "lang": "en"},
+    "generated_at": "2026-01-20T10:25:00Z",
+    "facts_used": ["ctx.patient.demographics", "ctx.encounter.chief_complaint", "..."]
   }
 }
 ```
+
+- **`narrative.generator`** says how the text was produced:
+  - `"template"`: the deterministic template (template mode, or a document type whose sections the LLM does not write)
+  - `"llm"`: the sections in `llm_enabled_sections` were written by the LLM, from the template text and the facts of the record
+  - `"template_fallback"`: the LLM was asked and failed (or no LLM service was configured), so the template text was kept
+- **`facts_used`** lists the record fields the template read for the text.
+
+The narrative version's `manifest.json` aggregates the run:
+
+```json
+{
+  "version_id": "template",
+  "generator": "template",
+  "generator_config": {},
+  "generated_at": "2026-12-18T06:28:40.293826Z",
+  "encounter_count": 47,
+  "document_count": 66,
+  "document_counts_by_type": {"outpatient_soap": 45, "admission_hp": 1, "progress_note": 4},
+  "doc_types_enabled": ["admission_hp", "progress_note", "outpatient_soap"],
+  "languages_used": ["en"],
+  "llm_cost_report": {},
+  "patient_filter": "",
+  "partial": false
+}
+```
+
+For an LLM run `llm_cost_report` holds the calls and tokens of the LLM service (`total_calls`, `total_input_tokens`, `total_output_tokens`, `fallback_count`, `cache_hit_count`, `cache_stats`) and the generator counters `generator_llm_docs`, `generator_fallback_docs` and `generator_fallback_reasons` (a few sampled reasons), so a run in which the LLM never answered is visible as `generator_fallback_docs` equal to the number of eligible documents. `partial` is true for a run limited by `--patient-filter`.
 
 ---
 

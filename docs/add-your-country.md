@@ -1,9 +1,8 @@
 # Add Your Country to clinosim
 
-*P2-14 (2026-07-13); rewritten 2026-11-28 from the
-[country profile spec](design-guides/country-profile-spec.md). This guide walks
-you through adding a new country so clinosim can generate locale-appropriate
-synthetic EHR/EMR data for it.*
+This guide walks you through adding a new country so clinosim can generate
+locale-appropriate synthetic EHR/EMR data for it. It follows the
+[country profile spec](design-guides/country-profile-spec.md).
 
 ## Overview
 

@@ -56,8 +56,8 @@ clinosim eval
 
 ## 軸
 
-structural + locale は 5 check ずつ、clinical は 7 (MVP 5 + coherence
-2、P1-9 で追加)。追加 check は GitHub の `good first issue` タグ経由
+structural + locale は 5 check ずつ、clinical は 7 (妥当性 5 + coherence
+2)。追加 check は GitHub の `good first issue` タグ経由
 で入ります。国 条件軸は locale ごとに有効化 — `jp_clins_lab_compliance`
 (3 check) と `jp_core_compliance` (7 check: Patient / Encounter /
 MedicationRequest) は JP コホート、`us_core_compliance` (7 check:

@@ -3,7 +3,9 @@
 clinosim はシミュレーションパイプラインの一部として **臨床的に構造化
 された narrative 文書** をシミュレートします。各文書は 2 回書かれ
 ます: 一度は CIF 中間 JSON (*narrative CIF*)、もう一度は Bulk Data
-NDJSON エクスポート内の FHIR R4 `DocumentReference` リソースとして。
+NDJSON エクスポート内の FHIR R4 リソースとして書かれます。セクションを持つ文書
+(入院時 H&P、退院時サマリー、外来記録など) は `Composition`、自由記述の文書
+(経過記録、看護記録、ED トリアージ記録) は `DocumentReference` になります。
 
 本ガイドがカバーする範囲:
 
@@ -23,12 +25,10 @@ clinosim の国別文書レジストリ
 (`clinosim/modules/document/narrative/registry.py::specs_for_country()`)
 は **US で 13 文書種別**、**JP で 18 種別** を国 / エンカウンター種別
 ゲート → 各文書ビルダー → bundled `narrative_seed_bundle.yaml` LLM
-戦略 → DocumentReference emit path で end-to-end 配線しています。
+戦略 → FHIR emit path で end-to-end 配線しています。
 JP のみの 5 種 (admission_care_plan, nutrition_care_plan,
 rehabilitation_plan, referral_note, health_checkup_report) は JP-CLINS
-eReferral / 臨床ワークフロー要件を反映。Progress Note (LOINC 11506-3)
-は初期リリースでは Tier C 予約扱いでしたが、v0.6.x 系で end-to-end
-配線済みです。
+eReferral / 臨床ワークフロー要件を反映しています。
 
 ### 医師 (入院) 文書 (US + JP)
 
@@ -62,11 +62,11 @@ eReferral / 臨床ワークフロー要件を反映。Progress Note (LOINC 11506
 
 | 文書 | LOINC | 生成タイミング | エンカウンター別回数 |
 | --- | --- | --- | --- |
-| Admission Care Plan | `18776-5` | JP 各入院時 | 1 |
+| Admission Care Plan | `18776-5` | JP 各入院 / ICU 入院時 | 1 |
 | Nutrition Care Plan | `80791-7` | JP 入院かつ在院 > 7 日 | 1 |
-| Rehabilitation Plan | `34823-5` | JP 入院かつリハビリセッション oder あり | 1 |
-| Referral Note | `57133-1` | JP 退院エンカウンターの決定的 20% サブセット (JP-CLINS eReferral) | 1 |
-| Health Checkup Report | `53576-5` | JP の各 `checkup` エンカウンター | 1 |
+| Rehabilitation Plan | `34823-5` | JP 入院かつリハビリセッションのオーダーあり | 1 |
+| Referral Note | `57133-1` | JP の入院が他の医療機関へのケアの移行で終わる場合 (退院先が介護施設 / 病院 / その他の施設 / 精神科。`clinosim/modules/document/reference_data/referral_recipients.yaml` の `transfer_dispositions`)。死亡と入院中は対象外 (JP-CLINS eReferral) | 1 |
+| Health Checkup Report | `53576-5` | JP の各 `checkup` エンカウンター。checkup エンカウンターは opt-in の `health_checkup` モジュールを有効にしたときだけ生成される ([JP-CLINS](jp-clins.ja.md)) | 1 |
 
 ### Procedure Note allowlist
 
@@ -109,35 +109,35 @@ Procedure Note は、`procedure_code` が
 
 ## FHIR mapping
 
-narrative CIF の各 `ClinicalDocument` は 1 つの FHIR R4
-`DocumentReference` リソースになります:
+文書仕様が `format_type: composition` (`document_type_specs.yaml`) の文書は、文書のセクションごとに題名付きの `section[]` を持つ FHIR R4 `Composition` 1 件になり、`free_text` の文書は `DocumentReference` 1 件になります。どちらの profile レベルの形は [出力フォーマット](reference/output-formats.ja.md)、JP-CLINS の Composition は [JP-CLINS](jp-clins.ja.md) にあります。`DocumentReference` は次の形です (JP 出力は `meta.profile` に JP Core と eCS の profile も持ちます):
 
 ```
-DocumentReference.id          = <document_id>
+DocumentReference.id          = doc-<hash>
+  .masterIdentifier           = { system: urn:clinosim:documentreference-master, value: <id> }
+  .identifier[]               = 同じ id と、文書の構造キー
   .status                     = "current"
-  .docStatus                  = "final" | "preliminary"
+  .docStatus                  = "final"
   .type.coding[0]             = { system: http://loinc.org, code: <loinc>, display: <lookup> }
-  .category[0].coding[0]      = { system: us-core-documentreference-category, code: clinical-note }
-  .subject                    = Patient/<patient_id>
-  .date                       = <authored_datetime>
-  .author[0]                  = Practitioner/<author_practitioner_id>
+  .category[0].coding[0]      = { system: us-core-documentreference-category, code: clinical-note }   (US のみ)
+  .securityLabel[0]           = v3-Confidentiality N
+  .subject                    = Patient/<patient id>
+  .date                       = <作成日時>
+  .author[0]                  = Practitioner/<author id>
+  .custodian                  = Organization/hospital-main
+  .description                = 記録の 1 行説明
   .content[0].attachment
-      .contentType            = "text/plain; charset=utf-8"
+      .contentType            = "text/plain"
       .language               = "en" | "ja"
       .data                   = base64(text)
-      .title                  = <loinc display>
+      .title                  = <type の display>
       .size                   = テキストのバイト長
       .hash                   = base64(sha1(text))
-  .context.encounter[0]       = Encounter/<encounter_id>
-  .context.period             = { start: <period_start>, end: <period_end> }
-  .context.related[0]         = Procedure/<related_procedure_id>  (op/procedure note のみ)
+  .context.encounter[0]       = Encounter/<encounter id>
+  .context.period             = { start, end }
+  .context.related[0]         = Procedure/<id>   (手術記録 / 処置記録)
 ```
 
-**docStatus セマンティクス:**
-- `"final"` — テキストは LLM 呼び出し由来 (`text_source = "llm" | "cache"`)
-- `"preliminary"` — テキストは決定的フォールバックテンプレート由来
-  (`text_source = "template"`)。最終化文書を要求する下流 consumer
-  はこれをフィルタ可能。
+`docStatus` は、どのジェネレータがテキストを書いたかに関わらず、すべての文書で `final` です。文書は実行の出力であり、下書きではありません。文書を書いたジェネレータは FHIR ではなく narrative CIF に記録されます ([Provenance](#provenance) 参照)。
 
 **空 stub は emit されない。** Stage 2 が実行されなかった / `narrate`
 がスキップされた / 文書 stub のテキストが空の場合、DocumentReference
@@ -336,73 +336,49 @@ sections_json_block, context_json_block, output_schema_block`
 
 ## Provenance
 
-各 `ClinicalDocument` JSON ファイルは完全なプロブナンスを記録:
+各文書は `cif/narratives/<version>/documents/<encounter id>/` 配下の 1 つの JSON ファイルです:
 
 ```json
 {
-  "document_id": "doc-ENC-POP-000005-0001-discharge_summary",
-  "task_type": "discharge_summary",
-  "loinc_code": "18842-5",
-  "patient_id": "POP-000005",
-  "encounter_id": "ENC-POP-000005-0001",
-  "author_practitioner_id": "DR-IM-003",
-  "authored_datetime": "2026-03-15T14:30:00",
-  "period_start": "2026-03-01T09:00:00",
-  "period_end": "2026-03-15T14:30:00",
-  "language": "en",
-  "text": "DISCHARGE SUMMARY\n...",
-  "text_source": "llm",
-  "llm_model": "anthropic.claude-3-5-sonnet-20241022-v2:0",
-  "llm_provider": "bedrock",
-  "llm_input_tokens": 1250,
-  "llm_output_tokens": 480,
-  "prompt_version": 1,
-  "cache_hit": false,
-  "generated_at": "2026-04-09T12:34:56",
-  "fallback_reason": ""
-}
-```
-
-- **`text_source`** はテキストがどう生成されたかの決定的宣言:
-  - `"llm"` — 新規 LLM 呼び出し
-  - `"cache"` — SHA256 プロンプト cache から (同モデル / system /
-    user prompt)
-  - `"template"` — 決定的 Python フォールバック (LLM 失敗後または
-    テンプレートモード)
-  - `"none"` — LLMService が `none` モード; 文書はテキスト空
-- **`cache_hit`** は `text_source = "cache"` と冗長だがコストレポート
-  集約を容易にするため保持。
-- **`fallback_reason`** は LLM 呼び出しが失敗しテンプレートに
-  フォールバックしたときに populate。形式:
-  `provider_error:<ExceptionType>: <message>` (200 文字に truncate)。
-
-narrative version の `manifest.json` はこれらを集約:
-
-```json
-{
-  "version_id": "bedrock_sonnet_en_v1",
-  "generated_at": "2026-04-09T13:00:00",
-  "language": "en",
-  "llm_mode": "llm",
-  "patient_count": 171,
-  "document_counts_by_type": {
-    "admission_hp": 171,
-    "discharge_summary": 171,
-    "operative_note": 11,
-    "procedure_note": 19,
-    "death_discharge_summary": 2
-  },
-  "total_documents": 374,
-  "llm_cost_report": {
-    "total_calls": 374,
-    "total_input_tokens": 412389,
-    "total_output_tokens": 58041,
-    "fallback_count": 0,
-    "cache_hit_count": 0,
-    "cache_stats": {"hits": 0, "misses": 374, "writes": 374, "enabled": 1}
+  "document_id": "doc-ENC-POP-000025-087391078665-01",
+  "encounter_id": "ENC-POP-000025-087391078665",
+  "narrative": {
+    "text": "",
+    "sections": {"subjective": "...", "objective": "...", "assessment": "...", "plan": "..."},
+    "generator": "template",
+    "generator_metadata": {"generator": "template", "lang": "en"},
+    "generated_at": "2026-01-20T10:25:00Z",
+    "facts_used": ["ctx.patient.demographics", "ctx.encounter.chief_complaint", "..."]
   }
 }
 ```
+
+- **`narrative.generator`** はテキストがどう生成されたかを示します:
+  - `"template"`: 決定的テンプレート (テンプレートモード、または LLM がセクションを書かない文書種別)
+  - `"llm"`: `llm_enabled_sections` のセクションを、テンプレート文と記録の事実から LLM が書いた
+  - `"template_fallback"`: LLM に依頼したが失敗した (または LLM サービス未設定) ため、テンプレート文のまま
+- **`facts_used`** はテンプレートがテキストのために読んだ記録のフィールドの一覧です。
+
+narrative version の `manifest.json` は実行を集約します:
+
+```json
+{
+  "version_id": "template",
+  "generator": "template",
+  "generator_config": {},
+  "generated_at": "2026-12-18T06:28:40.293826Z",
+  "encounter_count": 47,
+  "document_count": 66,
+  "document_counts_by_type": {"outpatient_soap": 45, "admission_hp": 1, "progress_note": 4},
+  "doc_types_enabled": ["admission_hp", "progress_note", "outpatient_soap"],
+  "languages_used": ["en"],
+  "llm_cost_report": {},
+  "patient_filter": "",
+  "partial": false
+}
+```
+
+LLM 実行では `llm_cost_report` に LLM サービスの呼び出し数とトークン数 (`total_calls`、`total_input_tokens`、`total_output_tokens`、`fallback_count`、`cache_hit_count`、`cache_stats`) と、ジェネレータのカウンタ `generator_llm_docs`、`generator_fallback_docs`、`generator_fallback_reasons` (抽出した少数の理由) が入ります。LLM が一度も応答しなかった実行は、`generator_fallback_docs` が対象文書数と等しいことで分かります。`partial` は `--patient-filter` で絞った実行で true になります。
 
 ---
 

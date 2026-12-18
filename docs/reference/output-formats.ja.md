@@ -1,5 +1,3 @@
-<!-- README.md から抽出 (Issue #568 PR A)。本ファイルの見出しが変更されたら README のポインタを更新。 -->
-
 # 出力形式
 
 ### CIF (Clinosim Intermediate Format)
@@ -28,10 +26,12 @@ output/cif/
 - `structural/` はシミュレーションの **immutable な中間形式**。全
   structural FHIR/CSV リソースはこれから派生。
 - `narratives/<version>/documents/` は **narrative レイヤ** — 臨床
-  文書ごとに 1 JSON (文書型はファイル名ではなくファイル内に記録)、`clinosim/types/clinical.py` の
-  `ClinicalDocument` 型に準拠。各ファイルは LOINC code、プレーン
-  テキスト内容、references、provenance (LLM model、tokens、cache
-  hit、prompt version、generated_at) を含む。
+  文書ごとに 1 JSON (文書型はファイル名にもファイル内にも無く、structural レコード内の同じ
+  `document_id` の文書 stub (`clinosim/types/clinical.py` の `ClinicalDocument`) の `task_type`)。
+  各ファイルは `document_id`、`encounter_id` と `narrative` オブジェクトを持つ: セクション本文 (`sections`) または
+  プレーンテキスト (`text`)、それを書いた `generator` (`template`、`llm`、`template_fallback`)、`generator_metadata`、
+  `generated_at`、`facts_used` ([臨床文書](../clinical_documents.ja.md#provenance) 参照)。文書の LOINC code など FHIR の
+  項目は、エクスポート時にその stub から取る。
 - 複数 narrative version が共存可能: 例 `template_v1`、
   `ollama_en_v1`、`bedrock_sonnet_en_v1` — 全て同じ structural CIF
   から生成。
@@ -75,12 +75,12 @@ output/fhir_r4/
 ├── Observation.ndjson               # labs + vitals + AVPU + O2 + microbiology + nursing scores
 │                                    #   (NEWS2/GCS/Braden/Morse) + social history (occupation、
 │                                    #   smoking、alcohol、JP 要介護度) + code status (LOINC/SNOMED)
-├── ServiceRequest.ndjson            # Lab オーダー (panel-aware: CBC/BMP/LFT 等ごとに 1 SR; stand-alone オーダーは各 1 SR) [AD-61]
-│                                    # + 画像オーダー (imaging Order ごとに 1 SR、SNOMED 363679005 + v2-0074 RAD) [AD-62]
-├── ImagingStudy.ndjson              # 放射線検査 (urn:dicom:uid、DCM modality、multi-series) [AD-62]
-├── Endpoint.ndjson                  # ImagingStudy ごとに WADO-RS URL プレースホルダ (将来 PACS / 画像生成 AI 統合) [AD-62]
+├── ServiceRequest.ndjson            # Lab オーダー (panel-aware: CBC/BMP/LFT 等ごとに 1 SR; stand-alone オーダーは各 1 SR)
+│                                    # + 画像オーダー (imaging Order ごとに 1 SR、SNOMED 363679005 + v2-0074 RAD)
+├── ImagingStudy.ndjson              # 放射線検査 (urn:dicom:uid、DCM modality、multi-series)
+├── Endpoint.ndjson                  # ImagingStudy ごとに WADO-RS URL プレースホルダ (将来 PACS / 画像生成 AI 統合)
 ├── DiagnosticReport.ndjson          # Lab panel レポート (CBC/BMP/LFT/Lipid/Coag/UA/ABG、LOINC) + microbiology culture レポート (+ Specimen)
-│                                    # + 放射線レポート (findings + impression を text.div に、conclusion) [AD-62]
+│                                    # + 放射線レポート (findings + impression を text.div に、conclusion)
 ├── Specimen.ndjson                  # Culture 検体 (blood/urine/sputum/wound)
 ├── Condition.ndjson                 # Encounter dx + chronic conditions + HAI (CLABSI/CAUTI/VAP) (ICD-10-CM / ICD-10 / SNOMED dual)
 ├── FamilyMemberHistory.ndjson       # 一親等家族疾患歴 (v3-RoleCode + ICD)
@@ -176,7 +176,7 @@ output/
 
 コードは FHIR `Condition` の出力と同じ、国の診断コード体系 (US は `icd-10-cm`、JP は MHLW ICD-10)。`display` はレジストリの表示名で、コホートの言語 (JP は日本語)、次に英語の順に解決し、表示名が未登録のコードは `null`。FHIR リソース数は数えない。
 
-### 縦断サービスライン emit (v0.5 → v0.6.0)
+### 縦断サービスライン emit
 
 いずれのサービスラインも上記標準リソースファイルを通じて emit —
 新規リソース型は追加していない。サービスラインのスキーマ詳細は
@@ -246,7 +246,7 @@ output/
 | MedicationDispense (US のみ) | status (completed / 未受取は cancelled)、medicationCodeableConcept、subject、context (初回調剤)、performer (薬局 Organization)、authorizingPrescription、type (初回 / 再調剤)、quantity、daysSupply、whenPrepared、whenHandedOver、dosageInstruction |
 | MedicationAdministration | dosage (dose SimpleQuantity + route + rateQuantity for continuous)、context、performer、reasonReference |
 | Procedure | code (CPT / K-code)、category (SNOMED: surgical/diagnostic/therapeutic)、encounter、performedPeriod、performer[] with function (surgeon/anaesthetist)、recorder、reasonReference、bodySite (SNOMED)、location (手術室)、outcome (SNOMED)、complication (SNOMED) |
-| DocumentReference | type (LOINC; 文書ごとのコードは [`../clinical_documents.md`](../clinical_documents.md#document-scope) を参照)、category (clinical-note)、subject、date、author、content.attachment (base64 text/plain、size、sha1 hash)、context (encounter period、related Procedure) |
+| DocumentReference | type (LOINC; 文書ごとのコードは [`../clinical_documents.ja.md`](../clinical_documents.ja.md#document-scope) を参照)、category (clinical-note。US のみ)、subject、date、author、content.attachment (base64 text/plain、size、sha1 hash)、context (encounter period、related Procedure) |
 | Practitioner | name (with prefix)、gender、telecom、qualification |
 | PractitionerRole | practitioner、organization (dept)、location (ward)、specialty (SNOMED) |
 | Location | physicalType (wa=ward、bd=bed、area、ro=operating room)、partOf (bed→ward)、managingOrganization |

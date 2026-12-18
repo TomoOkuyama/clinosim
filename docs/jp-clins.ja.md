@@ -2,9 +2,9 @@
 
 clinosim は `country=JP` コホートに対し **JP-CLINS (電子カルテ情報
 共有サービス) プロファイル URL** 付きの FHIR R4 リソースを emit
-します。本ドキュメントは PR1 で有効化された 6 情報項目を対象とし
-ます; 3 種類の Composition (退院時サマリー / 診療情報提供書 / opt-in
-健康診断結果報告書) は PR2 と PR3 で追加されます。
+します。本ドキュメントは JP リソースに clinosim が付与するプロファイル、3 種類の
+Composition (退院時サマリー / 診療情報提供書 / opt-in 健康診断結果報告書)、
+および HL7 公式 FHIR Validator による出力の検証を対象とします。
 
 jpfhir.jp JP-CLINS **v1.13.0** (2026-08-31、現時点の CI pin —
 `clinosim/codes/sources.yaml`) に対して検証済。
@@ -33,7 +33,7 @@ clinosim terminology fetch --country jp
 `clinosim terminology status --country jp` で確認できます) に導入します。
 これだけで十分で、JP 実行はそこから見つけます。Java も `fhir` CLI も使いません。
 
-どのパッケージのどのバージョンが、どこに入っているかは `clinosim terminology status --country jp` で確認できます。各パッケージの URL・バージョン・SHA256 は `clinosim/codes/sources.yaml` にだけ書かれ、より新しい版を名指しする clinosim のリリースが出たら、取得コマンドをもう一度実行すれば取り込めます。オフラインでの使い方、キャッシュの場所、環境変数、更新は[用語体系の取得と更新](getting-started/terminologies.ja.md)にあります。
+実行がパッケージを探す順序は、`$CLINOSIM_JP_CLINS_PKG_DIR` (パッケージのファイルを置いたディレクトリ)、clinosim のキャッシュ、`~/.fhir/packages` です。`--with-validation` を付けると、検証ツールだけが使う JP Core と JP-eCheckup も取得します。どのパッケージのどのバージョンが、どこに入っているかは `clinosim terminology status --country jp` で確認できます。各パッケージの URL・バージョン・SHA256 は `clinosim/codes/sources.yaml` にだけ書かれ、より新しい版を名指しする clinosim のリリースが出たら、取得コマンドをもう一度実行すれば取り込めます。オフラインでの使い方、キャッシュの場所、環境変数、更新は[用語体系の取得と更新](getting-started/terminologies.ja.md)にあります。
 
 パッケージが無いと JP 実行は、取得コマンドを示すエラーで終了します。`--allow-legacy` / `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` はテストハーネス用の逃げ道に限られ (JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力します)、データ生成には使わないでください。
 
@@ -41,7 +41,7 @@ clinosim terminology fetch --country jp
 
 急性期病院 EHR/EMR データ生成、`country=JP`。
 
-### 6 情報項目 / 5 プロファイル (PR1)
+### 6 情報項目 / 5 プロファイル
 
 「6 情報項目」ドメイン概念は **5 つの JP-CLINS eCS
 StructureDefinition プロファイル** に対応します — 傷病名と
@@ -111,17 +111,6 @@ JP-CLINS URL 非追加):
 - Encounter / Practitioner / PractitionerRole / Coverage /
   FamilyMemberHistory / MedicationAdministration 等 (JP Core が適用基底)
 
-## JP-CLINS パッケージの入手
-
-JP-CLINS と jpfhir-terminology のパッケージは同梱しない。`clinosim simulate --country JP` はこれらを必要とする (無いと終了コード 2 で止まる)。最初に一度だけ取得する。
-
-```bash
-clinosim terminology fetch --country jp     # ダウンロード、SHA256 と版の検証、キャッシュへ配置
-clinosim terminology status --country jp    # 何がどこに入っているか
-```
-
-保存先は `$CLINOSIM_TERMINOLOGY_DIR`、なければプラットフォームのユーザーキャッシュ (macOS は `~/Library/Caches/clinosim/terminology`)。解決順は `$CLINOSIM_JP_CLINS_PKG_DIR` (パッケージのファイルを置いたディレクトリ)、clinosim のキャッシュ、`~/.fhir/packages`。版は `clinosim/codes/sources.yaml` に固定している ([仕様](design-guides/terminology-sources-spec.ja.md))。`--with-validation` を付けると validator だけが使う JP Core と JP-eCheckup も取得する。
-
 ## 例
 
 ```json
@@ -143,7 +132,7 @@ clinosim terminology status --country jp    # 何がどこに入っているか
 }
 ```
 
-## JP-CLINS 退院時サマリー Composition (PR2a)
+## JP-CLINS 退院時サマリー Composition
 
 `country=JP` の inpatient / icu / rehab_inpatient 退院エンカウンター
 全てに対し、clinosim は `JP_Composition_eDischargeSummary` (v1.13.0)
@@ -170,8 +159,8 @@ clinosim terminology status --country jp    # 何がどこに入っているか
     - **424** 退院時方針指示セクション
 - `section.code.system` =
   `http://jpfhir.jp/fhir/clins/CodeSystem/document-section`
-- `section.text.div` はテンプレート narrative パスにより日本語で
-  生成。β-JP-1 で任意に LLM 生成コンテンツに置換可能 (drop-in seam)。
+- `section.text.div` は narrative パスの日本語テキスト: テンプレート文、
+  または narrative version を LLM provider で書いた場合 (`clinosim narrate --provider ...`) は LLM の文。
 
 **US パスは不変。** 英語 6 セクション退院サマリー Composition
 (`admission_summary` / `hospital_course` / `discharge_diagnoses` /
@@ -183,20 +172,18 @@ emit。
 `http://jpfhir.jp/fhir/*` URL prefix、日本語テキストは一切含まれない。
 統合テスト
 `tests/integration/test_jp_clins_composition_ds_end_to_end.py::test_us_p50_has_no_japanese_language_leakage`
-が全 US NDJSON ファイルを byte-by-byte で JP シグナルをスキャン — この
-check が本 PR で修正された既存の `build_reference_range` JP Core
-extension leak を浮上させた。
+が全 US NDJSON ファイルを byte-by-byte で JP シグナルをスキャンする。
 
-## JP-CLINS 診療情報提供書 Composition (PR2b)
+## JP-CLINS 診療情報提供書 Composition
 
-`country=JP` の inpatient / icu / rehab_inpatient 退院エンカウンター
-の決定的 20% サブセットに対し、clinosim は
+`country=JP` の inpatient / icu / rehab_inpatient の入院が他の医療機関への
+ケアの移行で終わる場合に、clinosim は
 `JP_Composition_eReferral` (v1.13.0) 準拠の **診療情報提供書
 (referral note)** Composition を emit:
 
-- Emission 率: 20% (実務急性期病院ベンチマーク)。
-  `(encounter_id, patient_id)` の安定 hash で制御 (同 seed → 同一
-  referral-note 発行サブセット、新規 RNG allocation なし)。
+- 発行条件: 退院先が `clinosim/modules/document/reference_data/referral_recipients.yaml` の
+  `transfer_dispositions` のいずれか (介護施設・病院・その他の医療施設・精神科)。自宅退院は自院の外来で
+  フォローされるので診療情報提供書は出さない。死亡退院と入院中も出さない。
 - `Composition.meta.profile` に
   `http://jpfhir.jp/fhir/eReferral/StructureDefinition/JP_Composition_eReferral`
   を含める
@@ -233,10 +220,11 @@ extension leak を浮上させた。
 (`countries_supported: [jp]`)。US 臨床実践では通常の紹介状を使用し、
 JP-CLINS eReferral プロファイルは使わない。
 
-## JP-eCheckup 健診結果報告書 Composition (PR3、opt-in)
+## JP-eCheckup 健診結果報告書 Composition (opt-in)
 
-`country=JP` かつ `SimulatorConfig.modules["health_checkup"]=True` の
-場合、健診エンカウンターに対し **健診結果報告書 (health checkup
+`country=JP` かつ opt-in モジュール `health_checkup` を有効にした場合
+(CLI フラグは無く、`scripts/validate_jp.sh` と同じく Python から
+`SimulatorConfig` に `modules={"health_checkup": True}` を渡す)、健診エンカウンターに対し **健診結果報告書 (health checkup
 report)** Composition を `JP_Composition_eCheckupGeneral`
 (JP-eCheckup General v1.7.0) 準拠で emit。急性期病院想定を維持する
 ため **default off**。
@@ -269,18 +257,17 @@ Note: 健診 IG は JP-CLINS と別に発行 (JP-eCheckup General v1.7.0、
   Issue #3182 で扱う。
 
 **対象範囲 (scope)**:
-- 3 健診種別すべて対応 (sub-PR-D、2026-07-13):
+- 3 健診種別すべて対応:
   - **事業者健診** (occupational、40-64 歳): section 01031 + 01032
   - **特定健診** (specific、65-74 歳): section 01011 + 01012
   - **広域連合健診** (regional_union、75 歳以上): section 01021 + 01022
 
   種別選定は `_pick_checkup_type(age)` による age-based 決定的マッピ
-  ング。MVP は年齢帯単一 dispatch (実務では 40-64 歳の保険加入者は
-  特定健診対象になる場合もあるが、simulation では単純化)。将来:
-  保険種別 / 就業状態を参照した精緻化余地あり。ClinicalDocument に
-  `checkup_type: str` field を追加 (sub-PR-D)、Composition builder
-  が dispatch。
-- section content は個別化済 (sub-PR-B、2026-07-13):
+  ング。年齢帯のみで dispatch する (実務では 40-64 歳の保険加入者は
+  特定健診対象になる場合もあるが、simulation では単純化)。
+  `ClinicalDocument.checkup_type` が種別を持ち、Composition builder
+  が dispatch する。
+- section content は個別化済:
   - **01031 検査結果**: record.lab_results から 5 項目 (BMI /
     収縮期 BP / 拡張期 BP / HbA1c / LDL) の実測値を拾い、法定健診
     基準で A/B/C/D 判定を組み立てる。総合判定は各項目の最悪 grade。
@@ -289,19 +276,18 @@ Note: 健診 IG は JP-CLINS と別に発行 (JP-eCheckup General v1.7.0、
     smoking_status/alcohol_use → 生活習慣)。慢性疾患保有時は
     「継続経過観察を要す」判定。
     同 section は、記録から答えられる問診項目ごとに `JP_Observation_eCheckupGeneral` を 1 件参照する (Issue #3163、`locale/jp/checkup_questionnaire.yaml`): 服薬1-3 (血圧・血糖・脂質の薬、現在の服薬から)、既往歴1-3 (脳血管・心血管・腎疾患、健診日までに発症した慢性疾患から)、喫煙 (喫煙状況から)。健診項目コード (urn:oid:1.2.392.200119.6.1005) と付属２ XML用特定健診項目情報 Ver.4 の結果コード (はい・いいえ 1.2.392.200119.6.2003、喫煙習慣 1.2.392.200119.6.24060) で符号化し、広域連合の報告 (後期質問票) は「あなたはたばこを吸いますか(後期)」(1.2.392.200119.6.19120) を持つ。乱数は使わず、記録から答えられない項目は出力しない。
-- **健診 encounter 生成 module** (sub-PR-A、2026-07-13 で追加):
+- **健診 encounter 生成 module**:
   `clinosim/modules/health_checkup/` の POST_RECORDS enricher が
   `SimulatorConfig.modules["health_checkup"]=True` + country=JP 時に
-  発火。40 歳以上の成人患者から SHA-256 hash-based 決定的 30% サブ
-  セットを選び、各患者に 1 CHECKUP encounter (1 日完結) + 法定健診
+  発火。40 歳以上の成人患者から決定的な 30% サブセット (患者ごとの
+  `health_checkup` sub-seed からの乱数) を選び、各患者に 1 CHECKUP encounter (1 日完結) + 法定健診
   5 項目 ObservationRecord + HEALTH_CHECKUP_REPORT stub を追加する。
   narrative content は Stage 2 の TemplateNarrativePass が populate、
   FHIR emit は `_build_jp_echeckup_general_composition` が担う。
-- **法定健診 5 項目の実測値個別化 (sub-PR-B 高度化、2026-07-13)**:
-  かつては固定値 (BMI 22.5 / SBP 118 / DBP 76 / HbA1c 5.4 /
-  LDL 118) だったが、`_derive_checkup_values(patient, rng)` が
-  PatientProfile と chronic_conditions を反映するよう改修:
-  - **BMI** = `patient.bmi` + 測定日変動 (sd 0.3 kg/m²)
+- **法定健診 5 項目の実測値個別化**:
+  `_derive_checkup_values(patient, rng)` が
+  PatientProfile と chronic_conditions を反映する:
+  - **BMI** = 健診エンカウンターで記録した身長・体重から算出 (同じエンカウンターの身長・体重 Observation と一致)
   - **SBP/DBP** = `patient.baseline_vitals` を base に日間変動
     (sd 5.0/3.5 mmHg)。高血圧 (I10) は FP-I10 (2026-07-06) で
     baseline_vitals に反映済み
@@ -313,7 +299,7 @@ Note: 健診 IG は JP-CLINS と別に発行 (JP-eCheckup General v1.7.0、
     検査値と同じ脂質状態、スタチン効果込み) + 測定ノイズ
   - RNG は `ENRICHER_SEED_OFFSETS["health_checkup"] = 0x4843` から
     `derive_sub_seed(master, offset, patient_id)` で per-patient に
-    確定。同 seed + 同 patient で byte-identical (AD-16 準拠)
+    確定。同 seed + 同 patient で byte-identical
   - `OrderResult.interpretation` ("N"/"H") と `reference_range` も
     LOINC 別に `_interp_for` で付与、"H" フラグは renderer の
     A/B/C/D 判定と整合
@@ -321,7 +307,7 @@ Note: 健診 IG は JP-CLINS と別に発行 (JP-eCheckup General v1.7.0、
 **US path**: 健診 opt-in flag は US では発火しない
 (`countries_supported: [jp]` により spec 側で JP に限定)。
 
-### DocumentReference wrapper (sub-PR-E、2026-07-13)
+### DocumentReference wrapper
 
 HEALTH_CHECKUP_REPORT の Composition と併存する DocumentReference
 を追加発行:
@@ -346,11 +332,9 @@ DocumentReference = portable な wrapper。事業所 ⇄ 保険者 ⇄ 実施機
 間の交換で DocumentReference を使うことが多いため、両者併存が
 JP-eCheckup interchange の標準形。
 
-## JP FHIR Validator Bridge (PR3 sub-PR-C、2026-07-13 高度化)
+## JP FHIR Validator Bridge
 
-2026-07-13 で `scripts/validate_jp.sh` と
-`.github/workflows/jp-validate.yml` を追加、2026-07-13 で **SHA256
-pin + auto-fail gate 化** に高度化しました。**JP 出力を HL7 公式
+`scripts/validate_jp.sh` と `.github/workflows/jp-validate.yml` は、SHA256 pin と auto-fail gate 付きで、**JP 出力を HL7 公式
 FHIR Validator で JP Core / JP-CLINS / JP-eCheckup に適合検証** し、
 pin mismatch や validation failure で CI が自動 fail します。
 
@@ -401,7 +385,7 @@ CLINOSIM_JP_VAL_STRICT=1 \
 - `JP_Composition_eReferral`
 - `JP_Composition_eCheckupGeneral` (health_checkup opt-in 時)
 
-### CI 実行 (auto-fail gate、2026-07-13 高度化)
+### CI 実行 (auto-fail gate)
 
 `.github/workflows/jp-validate.yml`:
 
@@ -414,45 +398,16 @@ CLINOSIM_JP_VAL_STRICT=1 \
 CI 時間の浪費を防ぐため、通常の PR CI パイプラインには組み込まず、
 必要時のみ手動 or label で回す設計です。
 
-### 将来の高度化余地
+### 検証が扱わないもの
 
-- 全 resource 検証 (現状 profile あたり 1 サンプルのみ)
-- packages.fhir.org 登録前の JP-CLINS / JP-eCheckup の direct .tgz
-  URL 確定と `_PACKAGE_URL` フィールドへの反映
-- JP profile violation の granular reporting (現状は tail 5 行のみ)
+- 検証するのは profile あたり 1 サンプルで、全 resource ではない。
+- profile 違反は、プロファイル別の内訳ではなく validator 出力の末尾 5 行で報告される。
 
 ## 再現性
 
 本レイヤは決定的 — `scripts/reproduce.sh` は country=JP 出力が
 独立実行間でバイト同一のまま継続 pass。
 
-## PR1 対象外
+## モデル化しないもの
 
-spec §1.3 (`docs/history/specs-archive/2026-07-12-p2-13-jp-clins-design.md`)
-参照:
-
-- 3 種類の Composition (退院時サマリー / 診療情報提供書 / 健康診断
-  結果報告書) — PR2 + PR3
-- 健診 encounter 生成 — PR3 opt-in
-- 機関間連携 workflow simulation — non-goal
-
-## Deferred improvement candidates
-
-2026-07-13 preflight review で浮上した将来 PR で再訪する価値のある
-3 項目。2026-08-10 時点の状況:
-
-- ✅ CLI 動詞 `generate` → `simulate` リネーム + deprecation alias —
-  landed; `clinosim/simulator/cli.py` で `generate` は alias として
-  残存。
-- ✅ `_JP_CORE_PROFILES` shape 統一 (`dict[str, str]` →
-  `dict[str, list[str]]`) — landed。表はその後
-  `clinosim/codes/data/fhir-profiles-jp-core.yaml` に移り、
-  `clinosim/modules/output/fhir_r4/post_process/profile.py` の
-  `_apply_jp_core_profile` が付与。
-- ⏳ CIF `orders` リスト分割 `medication_orders` / `lab_orders`
-  (FHIR resource-type 分離との整合) — 格納リストは依然 `orders`。
-  `CIFPatientRecord` には読み取り専用の `medication_orders` /
-  `lab_orders` property view のみ存在。
-
-各々は小規模独立リファクタ — P2-13 に折り込むより自身の PR として
-届ける方が適切。
+機関間連携: clinosim は文書を出力するが、機関間の共有ワークフローはシミュレートしない。

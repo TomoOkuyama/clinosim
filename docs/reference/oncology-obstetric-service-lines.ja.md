@@ -6,7 +6,7 @@
 機能については各スライスのスコープと残りをカバーする follow-up
 を明記する。*
 
-**ステータス:** v0.6.5 時点の最新。英語版:
+英語版:
 [`oncology-obstetric-service-lines.md`](oncology-obstetric-service-lines.md)。
 
 ---
@@ -248,7 +248,7 @@ by_cancer:                            # per-code assignment probability
   C67: [{regimen: BCG_intravesical, probability: 0.20}]
   C71: [{regimen: Temozolomide_stupp, probability: 0.35}]
 
-administration:                       # 投与経路別 (Issue #3568)。regimen が自経路を名指す
+administration:                       # 投与経路別。regimen が自経路を名指す
   iv:           {procedure: {jp_code: "G004",   us_code: "96413"}}  # 点滴
   oral:         {procedure: null}                                     # 処方のみ、Procedure なし
   subcutaneous: {procedure: {jp_code: "G000",   us_code: "96402"}}  # 皮下注射
@@ -372,7 +372,7 @@ drop if 0 < duration_days <= ACUTE_COURSE_MAX_DAYS  (= 14)
   default とする。そうしないと acute filter が drop し、患者が入院間で
   silently に Apixaban / Warfarin / Atorvastatin を失う。
 
-これらが合わさって A' Phase 1 invariant (Issue #440) を保証する:
+これらが合わさって invariant を保証する:
 **encounter N で新規開始された薬は encounter N+1 で home medication
 order として現れる** — disease YAML が long-term として label している
 限り。
@@ -381,7 +381,7 @@ order として現れる** — disease YAML が long-term として label して
 
 ## 5. 慢性薬剤モニタリング pipeline
 
-`clinosim/modules/monitoring/` (Issue #757) が慢性薬剤を per-visit
+`clinosim/modules/monitoring/` が慢性薬剤を per-visit
 モニタリング labs に mapping する。各慢性 follow-up 外来 visit で
 `simulator/phases/_healthcare_calendar.py` のディスパッチ block (
 `event.event_type == "chronic_visit"` 分岐) が

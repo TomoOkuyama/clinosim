@@ -22,9 +22,10 @@ clinosim が使う用語体系の一覧は 1 つのファイル `clinosim/codes/
 
 | 扱い (`handling`) | 意味 | 利用者がすること |
 |---|---|---|
+| `bundled-upstream` | 提供元が公開したファイルを無改変で (`clinosim/codes/upstream/` に) 同梱し、名前はそこから読む | 不要。`pip install clinosim` に含まれる |
 | `bundled-registry`、`bundled-snapshot` | 必要な抜粋 (clinosim が出力しうるコードと名前) だけを同梱。一覧全体ではない | 不要。`pip install clinosim` に含まれる |
 | `fetched-package` | ダウンロードできるパッケージで、リポジトリにも PyPI パッケージにも**入れない** | 取得する (下記) |
-| `user-imported` | 利用者が自分のライセンスで持つマスター | 取り込む (下記)。manifest にはまだ無い |
+| `user-imported` | 利用者が自分のライセンスで持つ内容。該当するのは SNOMED CT だけで、任意。US の名前は同梱の SNOMED CT Global Patient Set から取る | SNOMED CT のライセンスを持つ場合だけ: `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` (ダウンロードしたリリース) または `--tx-server URL` (利用許諾を持つターミノロジーサーバー) |
 | `reference-only` | 識別子や URL だけを使う | 不要 |
 
 日本では、取得するパッケージは日本医療情報学会 (JAMI) が公開しています。
@@ -81,7 +82,7 @@ requires either:
 
 - **新しい clinosim が、より新しい版を名指ししている。** clinosim を更新したあと、同じコマンド `clinosim terminology fetch --country jp` をもう一度実行します。固定された版がキャッシュに無いので、ダウンロードされます。古い版はフォルダ名に版が入っているため、削除するまでキャッシュに残ります。違いを先に見るには `clinosim terminology status --country jp` を実行します。
 - **公開元が clinosim の名指しより新しい版を出した。** clinosim はデータの再現性を保つため、固定された版を使い続けます。固定を動かすのは manifest の変更です (clinosim へのプルリクエスト、またはクローンで作業する場合はご自身の編集)。パッケージの `version`、`url`、`sha256` を変えてから `fetch` を実行します。古い版を名指ししたままのファイルがあれば、`tests/unit/codes/` のユニットテストが失敗します。メンテナ向けの手順は[用語体系ソース仕様](../design-guides/terminology-sources-spec.ja.md)にあります。
-- **ご自身のライセンスで入手したマスター** (`user-imported` のソース) は `clinosim terminology import SOURCE_ID PATH` で取り込みます。この種のソースはまだ無いため、現在このコマンドは「取り込めるソースは無い」と表示し、ほかはすべて拒否します。
+- **ご自身のライセンスで入手した内容** (`user-imported` のソースである SNOMED CT) は `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` で導入します。リリースから clinosim が使う各概念の優先語を読み、それだけをキャッシュに書きます。`--tx-server URL` でも導入できます。`clinosim terminology import SOURCE_ID PATH` は、渡したファイルを `user-imported` ソースのキャッシュフォルダへコピーするだけで、ほかのソースは拒否します。この方法で入れたファイルを読む生成処理はありません。
 
 同じ版と同じオプションなら同じデータになります。データセットを比べるときは、clinosim のバージョンと `clinosim terminology status --json` の出力を記録してください。
 
@@ -105,15 +106,15 @@ CI では `--fail-on-newer` を付けると、新しい版があるソースが 
 
 ## 同梱している抜粋の更新 (メンテナ向け)
 
-一部のソースは、検証済みの小さな抜粋として同梱されています (SNOMED CT、LOINC、RxNorm、ICD-10-CM、MEDIS・厚労省の医薬品リスト、JLAC10 など。`clinosim terminology status` で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。
+一部のソースは、検証済みの小さな抜粋または提供元のファイルとして同梱されています (LOINC、RxNorm、ICD-10-CM、MEDIS・厚労省の医薬品リスト など。`clinosim terminology status` で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。
 
 ```bash
-clinosim terminology refresh snomed-ct --dry-run   # tx.fhir.org を読み、変わる内容を報告 (書き込まない)
-clinosim terminology refresh snomed-ct             # スナップショットを書き換える
+clinosim terminology refresh rxnorm --dry-run      # 提供元のサービスを読み、変わる内容を報告 (書き込まない)
+clinosim terminology refresh rxnorm                # スナップショットを書き換える
 clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2026-12-02   # -- 以降はスクリプトへ渡す引数
 ```
 
-先に `clinosim/codes/sources.yaml` の版を変え、コマンドを実行し、差分を確認してから `pytest tests/unit/codes -k terminology` を実行します。機械可読な公開サービスが無いソース (CPT、CVX、HL7 の表、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は[用語体系ソース仕様 §4d](../design-guides/terminology-sources-spec.ja.md#4d-同梱ソースの更新)にあります。
+先に `clinosim/codes/sources.yaml` の版を変え、コマンドを実行し、差分を確認してから `pytest tests/unit/codes -k terminology` を実行します。機械可読な公開サービスが無いソース (CPT、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は[用語体系ソース仕様 §4d](../design-guides/terminology-sources-spec.ja.md#4d-同梱ソースの更新)にあります。
 
 ## オフライン・エアギャップ環境
 

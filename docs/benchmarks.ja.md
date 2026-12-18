@@ -1,13 +1,10 @@
 # 予測ベンチマーク
 
-*2026-07-13 P2-15: 敗血症 + AKI 発症予測に対する再現可能なベースライン
-評価。*
-
 ## 目的
 
 clinosim 生成コホートに対する共通の早期警戒タスクの再現可能な **床値**。
 公開されたどんなモデルも臨床価値を主張する前にこれらを超える必要が
-あります。clinosim は決定的 (AD-16) なので、同一 seed + 集団は実行間で
+あります。clinosim は決定的 なので、同一 seed + 集団は実行間で
 同一のラベル分布を生成し、ベースラインそのものが再現可能。
 
 ## 対応タスク
@@ -15,7 +12,7 @@ clinosim 生成コホートに対する共通の早期警戒タスクの再現�
 | タスク | 陽性定義 | AUROC 用の連続スコア |
 | --- | --- | --- |
 | `sepsis` | `condition_event.ground_truth_diseases` に `"sepsis"` を含む、または入院時診断が `sepsis.yaml` の `icd_codes` に完全一致 (A40.0、A41.01/.02/.51/.52/.9、R65.20/.21) | encounter 記録中の Lactate 最大値 (mmol/L) |
-| `aki` | `condition_event.ground_truth_diseases` に `"acute_kidney_injury"` を含む、または入院時診断が `acute_kidney_injury.yaml` の `icd_codes` に完全一致 (N17.0/.1/.2/.8/.9) | peak SCr − baseline SCr (mg/dL) |
+| `aki` | `condition_event.ground_truth_diseases` に `"acute_kidney_injury"` を含む、または入院時診断が `acute_kidney_injury.yaml` の `icd_codes` に完全一致 (N17.0/.1/.2/.8/.9) | SCr 最大値 − 記録中の最初の SCr (mg/dL) (SCr が 2 回以上必要) |
 
 ラベルは生成器自身の正解 (その encounter に対して生成した疾患と、フォールバックとしての入院時診断コード) であり、独立した臨床判定ではない。診断コードや臨床ノートを入力として与えたモデルはラベルの出所を見ているため循環評価になる。そのようなモデルはこれらを除いた入力で評価すること。
 
@@ -76,7 +73,7 @@ clinosim benchmark: task=sepsis, n=500, prevalence=0.0620
 4. `tests/unit/benchmarks/test_benchmark_harness.py` (または新規ファイル) に
    単体テストを追加。
 
-## 対象外 (defer)
+## 対象外
 
 - 学習済 ML モデル (scikit-learn は hard dep ではない; 学習ベースライン
   追加には optional-dep gating が必要)

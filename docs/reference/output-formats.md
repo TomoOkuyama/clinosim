@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A). Update the pointer in README when this file's heading changes. -->
-
 # Output Formats
 
 ### CIF (Clinosim Intermediate Format)
@@ -26,7 +24,7 @@ output/cif/
 
 - `metadata.json` counts `total_patients` (distinct patients) and `total_records` (the files under `structural/patients/`; a patient has one file per encounter episode, so `total_patients <= total_records`). It also holds the pointers `cohort_summary` ([Cohort summary](#cohort-summary)) and, after an FHIR export, `used_codes_catalog`. The earlier `total_patients_generated` field, which counted records, is removed.
 - `structural/` is the **immutable intermediate format** of the simulation. All structural FHIR/CSV resources derive from this.
-- `narratives/<version>/documents/` is the **narrative layer** — one JSON per clinical document (the document type is recorded inside the file, not in the file name), conforming to the `ClinicalDocument` type in `clinosim/types/clinical.py`. Each file contains the LOINC code, plain-text content, references, and provenance (LLM model, tokens, cache hit, prompt version, generated_at).
+- `narratives/<version>/documents/` is the **narrative layer** — one JSON per clinical document (its type is not in the file name or in the file: it is the `task_type` of the document stub with the same `document_id` in the structural record, `ClinicalDocument` in `clinosim/types/clinical.py`). Each file holds the `document_id`, the `encounter_id` and a `narrative` object: the section texts (`sections`) or the plain text (`text`), the `generator` that wrote them (`template`, `llm` or `template_fallback`), `generator_metadata`, `generated_at` and the `facts_used` (see [Clinical documents](../clinical_documents.md#provenance)). The LOINC code and the other FHIR fields are taken from that stub at export.
 - Multiple narrative versions can coexist: e.g. `template_v1`, `ollama_en_v1`, `bedrock_sonnet_en_v1` — all generated from the same structural CIF.
 
 #### CIF metadata
@@ -68,12 +66,12 @@ output/fhir_r4/
 ├── Observation.ndjson               # labs + vitals + AVPU + O2 + microbiology + nursing scores
 │                                    #   (NEWS2/GCS/Braden/Morse) + social history (occupation,
 │                                    #   smoking, alcohol, JP 要介護度) + code status (LOINC/SNOMED)
-├── ServiceRequest.ndjson            # Lab orders (panel-aware: 1 SR per CBC/BMP/LFT/etc; stand-alone orders 1 SR each) [AD-61]
-│                                    # + Imaging orders (1 SR per imaging Order, SNOMED 363679005 + v2-0074 RAD) [AD-62]
-├── ImagingStudy.ndjson              # Radiology studies (urn:dicom:uid, DCM modality, multi-series) [AD-62]
-├── Endpoint.ndjson                  # WADO-RS URL placeholder per ImagingStudy (future PACS / image-gen AI integration) [AD-62]
+├── ServiceRequest.ndjson            # Lab orders (panel-aware: 1 SR per CBC/BMP/LFT/etc; stand-alone orders 1 SR each)
+│                                    # + Imaging orders (1 SR per imaging Order, SNOMED 363679005 + v2-0074 RAD)
+├── ImagingStudy.ndjson              # Radiology studies (urn:dicom:uid, DCM modality, multi-series)
+├── Endpoint.ndjson                  # WADO-RS URL placeholder per ImagingStudy (future PACS / image-gen AI integration)
 ├── DiagnosticReport.ndjson          # Lab panel reports (CBC/BMP/LFT/Lipid/Coag/UA/ABG, LOINC) + microbiology culture reports (+ Specimen)
-│                                    # + Radiology reports (findings + impression in text.div + conclusion) [AD-62]
+│                                    # + Radiology reports (findings + impression in text.div + conclusion)
 ├── Specimen.ndjson                  # Culture specimens (blood/urine/sputum/wound)
 ├── Condition.ndjson                 # Encounter dx + chronic conditions + HAI (CLABSI/CAUTI/VAP) (ICD-10-CM / ICD-10 / SNOMED dual)
 ├── FamilyMemberHistory.ndjson       # First-degree-relative disease history (v3-RoleCode + ICD)
@@ -195,7 +193,7 @@ An excerpt (the file writes its keys in sorted order, and the lists in full):
 }
 ```
 
-### Longitudinal service-line emit (v0.5 → v0.6.0)
+### Longitudinal service-line emit
 
 Both service lines emit through the standard resource files above —
 no new resource types were introduced; the service-line schema is
@@ -268,7 +266,7 @@ described in
 | MedicationDispense (US only) | status (completed / cancelled when not picked up), medicationCodeableConcept, subject, context (first fill), performer (pharmacy Organization), authorizingPrescription, type (first fill / refill), quantity, daysSupply, whenPrepared, whenHandedOver, dosageInstruction |
 | MedicationAdministration | dosage (dose SimpleQuantity + route + rateQuantity for continuous), context, performer, reasonReference |
 | Procedure | code (CPT / K-code), category (SNOMED: surgical/diagnostic/therapeutic), encounter, performedPeriod, performer[] with function (surgeon/anaesthetist), recorder, reasonReference, bodySite (SNOMED), location (operating room), outcome (SNOMED), complication (SNOMED) |
-| DocumentReference | type (LOINC; see [`../clinical_documents.md`](../clinical_documents.md#document-scope) for the per-document codes), category (clinical-note), subject, date, author, content.attachment (base64 text/plain, size, sha1 hash), context (encounter period, related Procedure) |
+| DocumentReference | type (LOINC; see [`../clinical_documents.md`](../clinical_documents.md#document-scope) for the per-document codes), category (clinical-note; US only), subject, date, author, content.attachment (base64 text/plain, size, sha1 hash), context (encounter period, related Procedure) |
 | Practitioner | name (with prefix), gender, telecom, qualification |
 | PractitionerRole | practitioner, organization (dept), location (ward), specialty (SNOMED) |
 | Location | physicalType (wa=ward, bd=bed, area, ro=operating room), partOf (bed→ward), managingOrganization |

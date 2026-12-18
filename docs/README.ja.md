@@ -1,6 +1,6 @@
 # docs/
 
-`clinosim` ドキュメントフォルダのランディングページ (Issue #568)。
+`clinosim` ドキュメントフォルダのランディングページ。
 
 完全なドキュメントサイトは
 <https://tomookuyama.github.io/clinosim/> で公開しています。この
@@ -26,7 +26,7 @@ clinosim の評価・利用を検討中ならここから:
 - **[jp-clins.md](jp-clins.ja.md)** — 日本 Clinical Information Sharing
   (JP-CLINS) プロファイル対応と JP コホートが US とどう異なるか。
 - **[roadmap.md](roadmap.ja.md)** — 今後の作業を追跡する GitHub Issues
-  へのポインタ (canonical ライブビュー; 本ファイルはスタブ)。
+  へのポインタ (Issue トラッカーの読み方。ライブのロードマップは Issue 一覧)。
 - **[clinical_documents.md](clinical_documents.ja.md)** — clinosim が
   生成する文書種別と CIF での位置。
 - **[fhir-server-ingestion.md](fhir-server-ingestion.ja.md)** — clinosim
@@ -46,7 +46,7 @@ clinosim の評価・利用を検討中ならここから:
 - **[../CONTRIBUTING.md](../CONTRIBUTING.ja.md)** — 人間向け PR
   ワークフロー、DCO サインオフ、CI マトリクス。
 - **[CONTRIBUTING-modules.md](CONTRIBUTING-modules.ja.md)** — 新規
-  モジュールが従うべきモジュール境界ルール (AD-55/AD-56)。
+  モジュールが従うべきモジュール境界ルール。
 - **[architecture/](architecture/)** — 設計原則、モジュール別
   アーキテクチャノート、ADR 履歴 (`DESIGN.md` から分割)。
 - **[design-guides/](design-guides/)** — 長文の設計ガイド。
@@ -67,7 +67,7 @@ clinosim の評価・利用を検討中ならここから:
 安定したリファレンスを探す読者は **ここから開始すべきではありません**。
 
 - **[audit-cycles/](audit-cycles/)** — cycle 別の監査レポート
-  (session-N アーティファクト) + by-design レジストリ。
+  + by-design レジストリ。
 - **[reviews/](reviews/)** — 特定変更に対するデータ品質レビュー
   出力; 履歴。
 - **[superpowers/](superpowers/)** — 大規模変更の進行中 + アーカイブ
@@ -87,7 +87,7 @@ clinosim の評価・利用を検討中ならここから:
 - **モジュール別ドキュメント** — `../clinosim/modules/` 配下の各
   モジュールは独自の `README.md` を持ち、入出力とモジュール固有の
   不変条件を記述。
-- **テスト規約** — `../tests/README.md` (Issue #566 で追加)。
+- **テスト規約** — `../tests/README.md`。
 
 ## このドキュメントへの貢献
 

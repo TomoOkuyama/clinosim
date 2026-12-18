@@ -120,16 +120,15 @@ sudo dnf -y install python3.11 python3.11-pip git
 sudo apt-get -y update && sudo apt-get -y install python3.11 python3.11-venv git
 ```
 
-### clinosim のクローンとインストール (Bedrock extra 付き)
+### clinosim と boto3 のインストール
 
 ```bash
-git clone https://github.com/TomoOkuyama/clinosim.git
-cd clinosim
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -e '.[dev]'
-pip install boto3   # Bedrock provider は boto3 を使用
+pip install clinosim boto3   # Bedrock provider は boto3 を使用 (clinosim の依存には含まれない)
 ```
+
+以下で使う同梱の `llm_service*.yaml` はインストールされたパッケージの一部 (`clinosim/config/`) です。リポジトリのチェックアウトから見たい場合はそこからコピーしてください。
 
 ### 認証情報の確認
 
@@ -147,7 +146,7 @@ clinosim は `clinosim/config/llm_service.bedrock.yaml` を同梱。
 コピー:
 
 ```bash
-cp clinosim/config/llm_service.bedrock.yaml ./llm_service.bedrock.yaml
+cp "$(python -c 'import clinosim, pathlib; print(pathlib.Path(clinosim.__file__).parent)')/config/llm_service.bedrock.yaml" ./llm_service.bedrock.yaml
 ```
 
 ```yaml
@@ -293,43 +292,22 @@ clinosim export-fhir \
     -o ./output/fhir_r4
 ```
 
-これで出力ディレクトリに `DocumentReference.ndjson` (生成文書ごとに
-1 行) が現れるはず。
+これで出力ディレクトリに `Composition.ndjson` (セクションを持つ文書) と
+`DocumentReference.ndjson` (自由記述の文書) が現れ、合わせて生成文書ごとに
+1 リソースが入っているはず。
 
 ---
 
 ## コスト見積り
 
-> **注:** 以下のエンカウンターあたりの数値と計算例は、医師文書 5 種のみを
-> 生成していた以前のリリース時点のもの。現行リリースは登録済の全文書種
-> (US 13 種、JP 18 種 — [clinical_documents.ja.md](clinical_documents.ja.md)
-> 参照) を生成するため、エンカウンターあたりの文書数はここより多い。
-> 予算を立てる前に小規模 run で実測すること。
+コストは、実行が送受信するトークン数にモデルの単価を掛けたものです。国に登録された全文書種を生成します (US 13 種、JP 18 種。[clinical_documents.ja.md](clinical_documents.ja.md) 参照) が、モデルが書くのは各種別の `llm_enabled_sections` のセクションだけなので、トークン数はコホートの構成で変わります。予算を立てる前に小規模 run で実測してください:
 
-以前のリリースは入院エンカウンター 1 件あたり **約 2.2 文書** を
-シミュレート (入院 H&P 1 + 退院サマリー 1 + ~0.2 その他)。文書あたり
-トークン数はエンカウンターの複雑さに依存するが、典型範囲:
+```bash
+clinosim narrate --cif-dir ./small_cif --provider bedrock --llm-config ./llm_service.bedrock.yaml --version-id cost_probe
+python -c "import json; print(json.load(open('./small_cif/narratives/cost_probe/manifest.json'))['llm_cost_report'])"
+```
 
-| 文書 | 入力 tokens | 出力 tokens |
-| --- | --- | --- |
-| Admission H&P | 800–1,200 | 400–600 |
-| Discharge Summary | 1,200–1,800 | 600–1,000 |
-| Operative Note | 700–1,000 | 300–500 |
-| Procedure Note | 500–800 | 200–400 |
-| Death Note | 900–1,300 | 400–700 |
-
-5,000 population・171 inpatient run (374 文書) に Bedrock 上の Claude
-3.5 Sonnet を使用:
-
-- ~420 K 入力 tokens × $3.00 / 1M = **~$1.26**
-- ~58 K 出力 tokens × $15.00 / 1M = **~$0.87**
-- **合計: 5,000 患者 run あたり ~$2.15** (執筆時点)
-
-Haiku は約 5x 安、Opus は約 5x 高。実際の価格は変動 — 現行
-[Bedrock 料金ページ](https://aws.amazon.com/bedrock/pricing/) 参照。
-
-Cache hit は無料。cache を有効化し実験ごとにプロンプトを再生成しな
-ければ、**月 $10–20** の予算で通常の開発反復に十分。
+`llm_cost_report` の `total_input_tokens` と `total_output_tokens` に、現行の [Bedrock 料金ページ](https://aws.amazon.com/bedrock/pricing/) の 100 万トークンあたり単価を掛けるとその run のコストになり、全コホートではエンカウンター数で比例拡大します。Cache hit は無料なので、プロンプト・モデル・CIF が同じ再実行は費用がかかりません。
 
 ---
 
@@ -349,8 +327,10 @@ Cache hit は無料。cache を有効化し実験ごとにプロンプトを再�
 - 一時的な Bedrock 側 throttle。clinosim の LLMService はデフォルト
   で 3 回リトライ + backoff (`retry_attempts: 3`,
   `retry_backoff_seconds: 2`)。リトライ失敗時はその文書について
-  テンプレートにフォールバックし narrative CIF に `fallback_reason`
-  を記録するので、失敗文書のみを識別・再実行可能。
+  テンプレートにフォールバックする。narrative CIF では当該文書の
+  `narrative.generator` が `template_fallback` になり、manifest の
+  `llm_cost_report` にも件数が入る (`generator_fallback_docs`、
+  `generator_fallback_reasons`) ので、失敗文書のみを識別・再実行可能。
 
 ### boto3 からの `NoCredentialsError`
 
@@ -361,8 +341,7 @@ Cache hit は無料。cache を有効化し実験ごとにプロンプトを再�
 
 ### `ImportError: boto3 is required for BedrockProvider`
 
-- `pip install boto3` (または `pyproject.toml` で extra が定義され
-  次第 `pip install 'clinosim[bedrock]'`) を実行。Bedrock provider
+- `pip install boto3` を実行。Bedrock provider
   は意図的に lazy import なので、Bedrock を使わないホストは boto3
   インストール不要。
 
@@ -378,11 +357,11 @@ Cache hit は無料。cache を有効化し実験ごとにプロンプトを再�
 - Cache ディレクトリは書き込み可能である必要あり。実行後
   `ls -la ./.llm_cache/bedrock/` で確認。
 
-### 文書は生成されたが `DocumentReference.ndjson` が空
+### 文書は生成されたが FHIR 出力に文書が無い
 
 - `--narrative-version` が既存の
   `cif/narratives/<version>/documents/` ディレクトリと一致するか確認。
-- narrative CIF が空でない `text` を持つ文書を含むか確認。空の
+- narrative CIF がテキスト (自由記述の種別) またはセクション (セクションを持つ種別) を持つ文書を含むか確認。空の
   stub は Stage 3 でフィルタされる (意図的 —
   [clinical_documents.md § FHIR mapping](clinical_documents.ja.md#fhir-mapping)
   参照)。
@@ -395,6 +374,6 @@ Cache hit は無料。cache を有効化し実験ごとにプロンプトを再�
   ガイド全体
 - [LLM 統合](reference/llm-integration.ja.md) —
   プロバイダ概要
-- [../DESIGN.md § 7](../DESIGN.ja.md) — アーキテクチャ判断 (AD-36〜AD-41)
+- [アーキテクチャノート](architecture/architecture-notes.ja.md) — 臨床文書のアーキテクチャ判断 (AD-36〜AD-41)
 - [AWS Bedrock ドキュメント](https://docs.aws.amazon.com/bedrock/latest/userguide/)
 - [Bedrock Converse API リファレンス](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)

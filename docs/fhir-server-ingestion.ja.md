@@ -34,10 +34,8 @@ Condition.ndjson             ImagingStudy.ndjson          PractitionerRole.ndjso
 Coverage.ndjson              Immunization.ndjson          Procedure.ndjson
 Device.ndjson                Location.ndjson              RelatedPerson.ndjson
 DeviceUseStatement.ndjson    MedicationAdministration.ndjson  ServiceRequest.ndjson
-DiagnosticReport.ndjson      MedicationDispense.ndjson    Specimen.ndjson
-                             MedicationRequest.ndjson
-                             MedicationStatement.ndjson
-manifest.json
+DiagnosticReport.ndjson      MedicationRequest.ndjson     Specimen.ndjson
+manifest.json                _generator_metadata.json
 ```
 
 実際のファイル集合はコホートで発火するモジュールに依存する —
@@ -245,8 +243,9 @@ BASE=http://localhost:8080/fhir
 # Patient カウント — プリセット population と一致するはず。
 curl -s "${BASE}/Patient?_summary=count" | jq '.total'
 
-# 生理由来の PT-INR observation を取得。
-curl -s "${BASE}/Observation?category=laboratory&code=6301-6&_count=1" \
+# 生理由来の PT-INR observation を取得 (JP コホートは JP-CLINS の JLAC10 コード、
+# US コホートは LOINC 6301-6 で符号化している)。
+curl -s "${BASE}/Observation?category=laboratory&code=http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS%7C2B030000002299857&_count=1" \
     | jq '.entry[0].resource | {id, valueQuantity, interpretation}'
 
 # JP Core プロファイル宣言が round trip を生き残ったことを確認。

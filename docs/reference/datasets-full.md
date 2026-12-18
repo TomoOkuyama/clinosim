@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A2). Update the pointer in README when this file's heading changes. -->
-
 # Datasets
 
 Four named dataset presets live under

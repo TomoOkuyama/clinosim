@@ -1,5 +1,3 @@
-<!-- README.md から抽出 (Issue #568 PR A2)。本ファイルの見出しが変更されたら README のポインタを更新。 -->
-
 # Hospital 設定
 
 `clinosim/config/hospital_*.yaml` は病院物理レイアウトと運用パラメー
@@ -26,7 +24,7 @@ available_departments:           # 利用可能な診療科 (50 床コミュニ�
   - rehabilitation              # リハビリ (PT/OT/ST、整形病棟と同室)
   - nutrition                   # 栄養管理 (RD)
   - medical_social_work         # 医療社会事業 (MSW)
-  - oncology                    # 化学療法 + 癌 follow-up のルーティング先 (Issue #1280 Sub-A)
+  - oncology                    # 化学療法 + 癌 follow-up のルーティング先
   - obstetrics_gynecology       # 妊婦健診 / 分娩 / 産褥
   - radiology
   - health_checkup              # 健診センター。専属の医師なし (内科医が担当)

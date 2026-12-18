@@ -1,13 +1,11 @@
-<!-- Extracted from `README.md` (Issue #568 PR A). Update the pointer in README when this file's heading changes. -->
-
 # LLM Integration (Optional)
 
 clinosim uses LLMs only for **clinical documents** (Stage 2). All structural data (labs, vitals, diagnoses, meds) is deterministic and does not require an LLM.
 
 ### Architecture
 
-- Single entry point: `clinosim.modules.llm_service.LLMService` (AD-11). No other module may call an LLM SDK directly.
-- Two task categories (AD-13, AD-24):
+- Single entry point: `clinosim.modules.llm_service.LLMService`. No other module may call an LLM SDK directly.
+- Two task categories:
   - **JUDGMENT** — clinical reasoning, always English, structured output (reserved for future use).
   - **NARRATIVE** — clinical documents, target language, free text.
 - Pluggable providers via `clinosim.modules.llm_service.providers`:

@@ -1,9 +1,8 @@
 # clinosim に国を追加する
 
-*P2-14 (2026-07-13)、2026-11-28 に
-[国プロファイル仕様](design-guides/country-profile-spec.ja.md) に基づき書き直し。
 本ガイドは、clinosim が新規国向けの locale 適合合成 EHR/EMR データを生成
-できるように国を追加する手順を示します。*
+できるように国を追加する手順を示します。
+[国プロファイル仕様](design-guides/country-profile-spec.ja.md) に基づきます。
 
 ## Overview
 

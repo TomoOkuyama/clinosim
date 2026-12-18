@@ -1,6 +1,6 @@
 # Longitudinal state evolution
 
-clinosim 0.6.5 ships a year-indexed trajectory engine that evolves
+clinosim ships a year-indexed trajectory engine that evolves
 each alive person's clinical state across the simulation window —
 HbA1c drifts under an AR(1) process, chronic staging ladders advance
 by Markov transition, treatment escalates when guideline-triggers
@@ -15,8 +15,7 @@ Sibling Japanese doc:
 
 ## 1. What ships today
 
-Phase 4a-4d features landed between 2026-10-20 and 2026-10-21 and
-compose from one engine against per-attribute yaml declarations under
+The patterns below compose from one engine against per-attribute yaml declarations under
 [`clinosim/locale/shared/longitudinal/`](https://github.com/TomoOkuyama/clinosim/tree/master/clinosim/locale/shared/longitudinal/).
 
 | Pattern | Driver yaml | What it does |
@@ -107,12 +106,9 @@ AR(1) latent), declare `attribute_id`, `pattern`, `depends_on`,
 and the pattern-specific block. The loader + topological sort
 pick it up at the next import.
 
-## 6. Design document
+## 6. Where the design is written
 
-Full phased architecture (Phase 1 shipping, Phase 2 Markov, Phase 3
-event, Phase 4a-4d features): [`docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md`](https://github.com/TomoOkuyama/clinosim/blob/master/docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md).
-Per-phase implementation plans sit alongside under
-[`docs/superpowers/plans/`](https://github.com/TomoOkuyama/clinosim/tree/master/docs/superpowers/plans/).
+The engine is `clinosim/modules/longitudinal/`; its module README and `SPEC.md` hold the design.
 
 ## 7. Related references
 

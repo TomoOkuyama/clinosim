@@ -36,17 +36,17 @@
 
 ## Clinical 軸 (7 checks)
 
-**MVP** (P1-8) — schema レベルの生理学的妥当性を守る 5 checks:
+**妥当性** — schema レベルの生理学的妥当性を守る 5 checks:
 
 | Name | Severity | Passes when |
 | --- | --- | --- |
 | `lab_values_physiological_range` | MAJOR | LOINC コード付き検査値が生理範囲内 (WBC 0–500、Hb 0–25、Cr 0–30 …) |
-| `age_condition_consistency` | MAJOR | 小児患者 (< 12 歳) に adult-only ICD コード (I10 / I25 / I48 / I50 / E11 / N18 / N40 / F03) なし |
+| `age_condition_consistency` | MAJOR | 小児患者 (< 12 歳) に adult-only ICD コード (I10 / I25 / I48 / I50 / E11 / N18 / N40 と認知症: US 出力は F03、JP 出力は F00。一覧は `clinosim/locale/shared/chronic_onset_min_age.yaml` の `adult_only_codes`) なし |
 | `medication_date_sanity` | MAJOR | MedicationRequest.authoredOn ≥ Patient.birthDate |
 | `encounter_temporal_ordering` | MAJOR | Encounter.period.start ≤ .end |
 | `condition_encounter_link` | MINOR | Condition.encounter が設定されている場合、emit 済 Encounter に解決 |
 
-**Coherence** (P1-9) — schema-valid だが **臨床的に非妥当** なデータを
+**Coherence** — schema-valid だが **臨床的に非妥当** なデータを
 フラグする 2 checks — 「敗血症だが lactate 上昇なし」系。
 
 ### `condition_lab_coherence` (MAJOR)
@@ -69,8 +69,8 @@
 | `acute_mi_troponin` | I21、I22 | 10839-9 (Troponin I) | **> 0.04 ng/mL** (99th %ile URL) | [Fourth Universal Definition of MI](https://www.jacc.org/doi/10.1016/j.jacc.2018.08.1038) |
 | `ckd_stage_creatinine` | N18 (`Condition.stage` が CKD G3a〜G5) | 2160-0 (Cr) | **> 1.3 mg/dL** | [KDIGO 2012](https://kdigo.org/guidelines/ckd-evaluation-and-management/) |
 | `t2dm_hba1c` | E11.9 (uncontrolled T2DM) | 4548-4 (HbA1c) | **≥ 6.5%** | [ADA 診断閾値](https://diabetesjournals.org/care/article/47/Supplement_1/S20/153954) |
-| `bacterial_pneumonia_wbc` | J13、J14、J15 | 6690-2 (WBC) | **> 11.0 × 10⁹/L** | SIRS / 感染応答 |
-| `anemia_hgb` | D50–D64 (D54–D61 除く) | 718-7 (Hb) | **< 12.0 g/dL** | [WHO 貧血 cutoff](https://www.who.int/publications/i/item/9789240088542) |
+| `bacterial_pneumonia_wbc` | J13、J14、J15 | 6690-2 (WBC) | **> 12.0 × 10⁹/L** | SIRS / 感染応答 |
+| `anemia_hgb` | D50–D53、D62–D64 | 718-7 (Hb) | **< 13.0 g/dL** (性別を見ないため高い方の男性のカットオフ) | [WHO 貧血 cutoff](https://www.who.int/publications/i/item/9789240088542) |
 | `chf_bnp` | I50.* | 30934-4 (BNP) | **> 100 pg/mL** | Framingham / [ACC-AHA HF ガイドライン](https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2022/04/06/12/57/2022-aha-acc-hfsa-guideline-for-the-management-of-hf) |
 
 ペアリングは
@@ -168,7 +168,7 @@ Check (全て MAJOR): `jp_core_patient_profile_declared`、
 US Core AllPatients / Encounter / Condition の must-support element
 への narrow-gate 準拠測定。閾値 1.0 at 100 %-at-master invariant
 のみ (race/ethnicity extension coverage のような拡張は別途管理)。
-Phase 3 の full validator 走行 (`us-validate.yml`) は on-demand の
+full validator 走行 (`us-validate.yml`) は on-demand の
 authoritative compliance surface。`clinosim/eval/axes/us_core_compliance.py` 参照。
 Check (全て MAJOR): `us_core_patient_identifier_present`、
 `us_core_patient_name_present`、`us_core_patient_birthsex_extension_valid`、

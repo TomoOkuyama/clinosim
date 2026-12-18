@@ -1,5 +1,3 @@
-<!-- README.md から抽出 (Issue #568 PR A)。本ファイルの見出しが変更されたら README のポインタを更新。 -->
-
 # CLI リファレンス
 
 `clinosim` は 3 つの独立ステージ + デバッグ / audit / dataset /
@@ -42,8 +40,8 @@ template Stage 2 narrative pass を自動実行するので
 | `-s, --seed N` | `42` | ランダム seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP のみ) | JP 保険加入 / 被保険者番号 の含有 (FHIR `Coverage` として emit)。非 JP では無視。 |
 | `--cache-dir DIR` | (未設定) | F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。 |
-| `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL simulator ログ (Issue #172)。`tail -f` で live 監視。level は `CLINOSIM_LOG_LEVEL` (default `INFO`)。 |
-| `--allow-legacy` | off | (JP のみ) JP-CLINS package 未インストール時に legacy 5-digit JLAC10 OID 出力を許可。default は fail-loud (Issue #418) — `--country JP` は eCS 準拠出力のため JP-CLINS package を要求。 |
+| `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL simulator ログ。`tail -f` で live 監視。level は `CLINOSIM_LOG_LEVEL` (default `INFO`)。 |
+| `--allow-legacy` | off | (JP のみ) JP-CLINS package 未インストール時に legacy 5-digit JLAC10 OID 出力を許可。default は fail-loud — `--country JP` は eCS 準拠出力のため JP-CLINS package を要求。 |
 | `--decision-log [RULE_PREFIXES]` | off | patient ごとの決定ログを `<output>/decisions.log` に書く。rule の判断 1 件につき JSON 1 オブジェクト (patient、encounter、入院日、rule が発火したか、その理由)。「なぜ自分の rule が発火しないのか」に答える。大きく (p=10000 で約 10^6 行)、生成レコードは変えない。rule prefix をカンマ区切りで渡す (例 `discharge.criterion,drug_safety.gate`) と、絞った実行で小さく保てる。 |
 
 ## `clinosim narrate` — Stage 2 (臨床文書)
@@ -95,7 +93,7 @@ narrative version が与える) から emit。
 | --- | --- | --- |
 | `--cif-dir DIR` | **必須** | 既存 CIF ディレクトリへのパス |
 | `-o, --output DIR` | `<cif>/../fhir_r4` | 出力ディレクトリ |
-| `--country CODE` | `US` | `US` または `JP` |
+| `--country CODE` | `US` | `US` または `JP`。**CIF からは読み取らない** (`narrate` とは異なる): JP の CIF には `--country JP` を渡さないと US ロケールで出力される |
 | `--narrative-version ID` | `current` | Narrative version id (default は `current_version.txt` を参照) |
 
 ## `clinosim catalog-codes` — リリースが出力しうる全コード
@@ -166,7 +164,7 @@ clinosim test-encounter migraine --age 35 --sex F
 + 47 ED / 外来 encounter 症状
 (`clinosim/modules/encounter/reference_data/*.yaml`) を表示。
 
-## `clinosim enumerate` — 網羅的デバッグ (Issue #345)
+## `clinosim enumerate` — 網羅的デバッグ
 
 (疾患 × severity × course_archetype) と (encounter × severity) の
 各組合わせをそれぞれ 1 患者ずつ生成。集団駆動サンプリングは大 `-p`
@@ -251,8 +249,8 @@ audit はモジュールごとのプラグインで動く。現在登録済み�
 | サブコマンド | オプション | 説明 |
 |---|---|---|
 | `clinosim terminology status` | `--country CC`, `--dir DIR`, `--json` | 用語体系ごとに、扱い方・固定した版・インストール先・ライセンスを表示 |
-| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force` | 国の生成に必要なパッケージ (`--with-validation` で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします |
-| `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | ご自身のライセンスで入手したマスタを取り込む |
+| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force`, `--accept-license SOURCE_ID`, `--snomed-rf2 PATH`, `--tx-server URL`, `--tx-delay SECONDS` | 国の生成に必要なパッケージ (`--with-validation` で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします。後ろの 4 つのオプションは、利用者がライセンスを持つ任意の SNOMED CT 用です (`fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`、またはライセンスを持つターミノロジーサーバーの `--tx-server URL`)。[用語体系](../getting-started/terminologies.ja.md)参照 |
+| `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | ご自身のライセンスで入手したファイルを、`user-imported` ソースのキャッシュフォルダへコピーする |
 | `clinosim terminology update --check` | `--country CC`, `--json`, `--fail-on-newer`, `--timeout S` (既定 10) | 用語体系ごとに、提供元がマニフェストの記録より新しい版を公開しているかを報告。ダウンロードも変更もせず、失敗した用語体系だけを「不明」にします |
 | `clinosim terminology validator --country CC` | `--jar` / `--args` / `--home HOME` のどれか、`--dir DIR` | FHIR validator の jar のパス、その国の追加フラグを表示、または検証用パッケージを `HOME/.fhir/packages` に配置 |
 | `clinosim terminology refresh SOURCE_ID` | `--dry-run` | メンテナ向け: マニフェストが指定するスクリプトで同梱スナップショットを作り直す (リポジトリのチェックアウトとネットワークが必要) |
@@ -268,6 +266,8 @@ audit はモジュールごとのプラグインで動く。現在登録済み�
 clinosim dataset list
 clinosim dataset build jp-100 --output ./jp-100
 ```
+
+`-o, --output DIR` は必須で、ディレクトリが既に存在する場合は上書きされます。
 
 ## `clinosim eval` — 公開 3 軸評価
 

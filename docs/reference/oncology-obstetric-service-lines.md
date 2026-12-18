@@ -7,7 +7,7 @@ repository state. Where the emission ships in incremental slices,
 each slice's scope is stated explicitly along with the follow-up
 that carries the rest.*
 
-**Status:** current as of v0.6.5. Sibling Japanese doc:
+Sibling Japanese doc:
 [`oncology-obstetric-service-lines.ja.md`](oncology-obstetric-service-lines.ja.md).
 
 ---
@@ -254,7 +254,7 @@ by_cancer:                            # per-code assignment probability
   C67: [{regimen: BCG_intravesical, probability: 0.20}]
   C71: [{regimen: Temozolomide_stupp, probability: 0.35}]
 
-administration:                       # per route (Issue #3568); regimens name theirs
+administration:                       # per route; regimens name theirs
   iv:           {procedure: {jp_code: "G004",   us_code: "96413"}}  # infusion
   oral:         {procedure: null}                                     # dispensed, no procedure
   subcutaneous: {procedure: {jp_code: "G000",   us_code: "96402"}}  # injection
@@ -383,7 +383,7 @@ drop if 0 < duration_days <= ACUTE_COURSE_MAX_DAYS  (= 14)
   filter would drop them and the patient would silently lose
   Apixaban / Warfarin / Atorvastatin between admissions.
 
-Together these guarantee the A' Phase 1 invariant (Issue #440):
+Together these guarantee the invariant:
 **a drug newly started on encounter N appears as a home medication
 order on encounter N+1** — as long as the disease-YAML labels it as
 long-term.
@@ -392,7 +392,7 @@ long-term.
 
 ## 5. Chronic-medication monitoring pipeline
 
-`clinosim/modules/monitoring/` (Issue #757) maps chronic
+`clinosim/modules/monitoring/` maps chronic
 medications to per-visit monitoring labs. On every chronic-followup
 outpatient visit, the dispatch block in
 `simulator/phases/_healthcare_calendar.py` (the `event.event_type ==

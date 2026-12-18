@@ -118,16 +118,15 @@ sudo dnf -y install python3.11 python3.11-pip git
 sudo apt-get -y update && sudo apt-get -y install python3.11 python3.11-venv git
 ```
 
-### Clone and install clinosim with the Bedrock extra
+### Install clinosim and boto3
 
 ```bash
-git clone https://github.com/TomoOkuyama/clinosim.git
-cd clinosim
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -e '.[dev]'
-pip install boto3   # Bedrock provider uses boto3
+pip install clinosim boto3   # the Bedrock provider uses boto3 (not a dependency of clinosim)
 ```
+
+The shipped `llm_service*.yaml` files used below are part of the installed package (`clinosim/config/`); copy one from a checkout of the repository if you prefer to see it there.
 
 ### Verify credentials
 
@@ -144,7 +143,7 @@ clinosim ships with `clinosim/config/llm_service.bedrock.yaml`. Copy it to a
 project-local override so you can commit it to your deployment repo:
 
 ```bash
-cp clinosim/config/llm_service.bedrock.yaml ./llm_service.bedrock.yaml
+cp "$(python -c 'import clinosim, pathlib; print(pathlib.Path(clinosim.__file__).parent)')/config/llm_service.bedrock.yaml" ./llm_service.bedrock.yaml
 ```
 
 ```yaml
@@ -290,45 +289,20 @@ clinosim export-fhir \
     -o ./output/fhir_r4
 ```
 
-You should now see `DocumentReference.ndjson` in the output directory with one
-line per generated document.
+You should now see `Composition.ndjson` (the sectioned documents) and `DocumentReference.ndjson` (the free-text documents) in the output directory, together holding one resource per generated document.
 
 ---
 
 ## Cost estimates
 
-> **Note:** the per-encounter figures and the worked example below date
-> from an earlier release that generated only five physician document
-> types. Current releases generate every registered document type (13
-> for US, 18 for JP — see [clinical_documents.md](clinical_documents.md)),
-> so expect more documents per encounter than shown here; measure a small
-> run before budgeting.
+Cost is the tokens the run sends and receives times the price of the model. Every document type registered for the country is generated (13 for US, 18 for JP; see [clinical_documents.md](clinical_documents.md)), but only the sections in `llm_enabled_sections` of each type are written by the model, so the token count depends on the cohort mix. Measure it on a small run before budgeting:
 
-Earlier releases simulated roughly **2.2 documents per inpatient encounter**
-(1 admission H&P + 1 discharge summary + ~0.2 other). Token counts per
-document depend on the complexity of the encounter, but typical ranges are:
+```bash
+clinosim narrate --cif-dir ./small_cif --provider bedrock --llm-config ./llm_service.bedrock.yaml --version-id cost_probe
+python -c "import json; print(json.load(open('./small_cif/narratives/cost_probe/manifest.json'))['llm_cost_report'])"
+```
 
-| Document | Input tokens | Output tokens |
-|---|---|---|
-| Admission H&P | 800–1,200 | 400–600 |
-| Discharge Summary | 1,200–1,800 | 600–1,000 |
-| Operative Note | 700–1,000 | 300–500 |
-| Procedure Note | 500–800 | 200–400 |
-| Death Note | 900–1,300 | 400–700 |
-
-For a 5,000-population, 171-inpatient run (374 documents total) using Claude
-3.5 Sonnet on Bedrock:
-
-- ~420 K input tokens × $3.00 / 1M = **~$1.26**
-- ~58 K output tokens × $15.00 / 1M = **~$0.87**
-- **Total: ~$2.15 per 5,000-patient run** (at the time of writing)
-
-Haiku would be roughly 5x cheaper, Opus roughly 5x more expensive. Actual
-prices vary — check the current [Bedrock pricing page](https://aws.amazon.com/bedrock/pricing/).
-
-Cache hits are free. A budget of **$10–20 per month** is sufficient for
-typical development iteration if you leave the cache enabled and do not
-regenerate prompts for every experiment.
+`total_input_tokens` and `total_output_tokens` in `llm_cost_report` multiplied by the per-million-token prices on the current [Bedrock pricing page](https://aws.amazon.com/bedrock/pricing/) give the cost of that run; scale it by the number of encounters for the full cohort. Cache hits are free, so a re-run with an unchanged prompt, model and CIF costs nothing.
 
 ---
 
@@ -346,8 +320,10 @@ regenerate prompts for every experiment.
 - These are transient Bedrock-side throttles. clinosim's LLMService retries 3
   times with backoff by default (`retry_attempts: 3`, `retry_backoff_seconds: 2`
   in the YAML config). If retries fail, the service falls back to the template
-  for that document and records `fallback_reason` in the narrative CIF so you
-  can identify and re-run only the failed documents.
+  for that document: its `narrative.generator` in the narrative CIF is
+  `template_fallback`, and the manifest's `llm_cost_report` counts them
+  (`generator_fallback_docs`, `generator_fallback_reasons`), so you can
+  identify and re-run only the failed documents.
 
 ### `NoCredentialsError` from boto3
 
@@ -357,8 +333,7 @@ regenerate prompts for every experiment.
 
 ### `ImportError: boto3 is required for BedrockProvider`
 
-- Run `pip install boto3` (or `pip install 'clinosim[bedrock]'` once the extra
-  is defined in `pyproject.toml`). The Bedrock provider is intentionally
+- Run `pip install boto3`. The Bedrock provider is intentionally
   lazy-imported so hosts that never use Bedrock do not need boto3 installed.
 
 ### Cache is not hitting on re-run
@@ -372,12 +347,12 @@ regenerate prompts for every experiment.
 - The cache directory must be writable. Check `ls -la ./.llm_cache/bedrock/`
   after a run.
 
-### Documents generated but `DocumentReference.ndjson` is empty
+### Documents generated but the FHIR export holds no documents
 
 - Confirm `--narrative-version` matches an existing
   `cif/narratives/<version>/documents/` directory.
-- Confirm the narrative CIF contains documents with non-empty `text`. Empty
-  stubs are filtered out by Stage 3 (this is intentional — see
+- Confirm the narrative CIF contains documents with text (free-text types) or
+  sections (sectioned types). Empty stubs are filtered out by Stage 3 (this is intentional — see
   [clinical_documents.md § FHIR mapping](clinical_documents.md#fhir-mapping)).
 
 ---
@@ -386,6 +361,6 @@ regenerate prompts for every experiment.
 
 - [clinical_documents.md](clinical_documents.md) — full clinical document guide
 - [LLM integration](reference/llm-integration.md) — provider overview
-- [../DESIGN.md § 7](../DESIGN.md) — architecture decisions (AD-36 to AD-41)
+- [Architecture notes](architecture/architecture-notes.md) — architecture decisions for clinical documents (AD-36 to AD-41)
 - [AWS Bedrock documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/)
 - [Bedrock Converse API reference](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)

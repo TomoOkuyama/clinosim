@@ -40,13 +40,13 @@ Four concrete differentiators:
 
 ---
 
-## Get started in 30 seconds
+## Get started
 
 ```bash
 pip install clinosim                                     # latest release from PyPI
 # or, for unreleased master: pip install "git+https://github.com/TomoOkuyama/clinosim.git@master"
 
-clinosim dataset build jp-100 --output ./jp-100          # ~30 s
+clinosim dataset build jp-100 --output ./jp-100          # about a minute
 clinosim eval -d ./jp-100                                # score it
 ```
 

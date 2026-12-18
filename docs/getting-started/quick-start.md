@@ -9,7 +9,7 @@ clinosim dataset list                                    # enumerate presets
 # us-100      US cohort, 100 patients, 2026-01-01 to 2026-03-31 (3 months)
 # us-1000     US cohort, 1000 patients, 2026-01-01 to 2026-06-30 (6 months)
 
-clinosim dataset build jp-100 --output ./jp-100          # ~30 s
+clinosim dataset build jp-100 --output ./jp-100          # about a minute
 ```
 
 JP presets need the JP-CLINS FHIR packages, which are not bundled. Fetch them once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](terminologies.md)).
@@ -19,15 +19,17 @@ Output layout:
 ```
 jp-100/
 ├── simulator.log                # structured JSONL run log
-├── _cache_manifest.json         # F4 memoize manifest (--cache-dir)
+├── _cache_manifest.json         # reuse manifest read by --cache-dir
+├── THIRD_PARTY_NOTICES.txt      # attributions for the terminologies the data uses
 ├── cif/                         # canonical intermediate format
-└── fhir_r4/
-    ├── Patient.ndjson
-    ├── Encounter.ndjson
-    ├── Condition.ndjson
-    ├── Observation.ndjson
-    ├── ...
-    └── manifest.json            # FHIR Bulk manifest
+├── fhir_r4/
+│   ├── Patient.ndjson
+│   ├── Encounter.ndjson
+│   ├── Condition.ndjson
+│   ├── Observation.ndjson
+│   ├── ...
+│   ├── manifest.json            # FHIR Bulk manifest
+│   └── _generator_metadata.json # version, seed and options of the run
 ├── summary/
 │   └── cohort-summary.json      # patient, condition and encounter statistics
 └── catalog/
@@ -53,7 +55,7 @@ clinosim simulate \
 ```
 
 Deterministic — same seed + same params = byte-identical output. Verify
-at any time with:
+at any time, from a clone of the repository, with:
 
 ```bash
 bash scripts/reproduce.sh

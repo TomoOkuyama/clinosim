@@ -50,5 +50,5 @@ well as from a source checkout.
 ```bash
 clinosim --help                                 # top-level CLI banner
 clinosim dataset list                           # 4 shipped presets
-clinosim dataset build jp-100 --output ./test   # ~30 s smoke build
+clinosim dataset build jp-100 --output ./test   # about a minute
 ```

@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A2). Update the pointer in README when this file's heading changes. -->
-
 # Code Systems & Authoritative Sources
 
 `clinosim/codes/` centralizes international standard code systems, all with English display (Japanese is optional).

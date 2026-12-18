@@ -1,6 +1,6 @@
 # 経年状態進展 (Longitudinal state evolution)
 
-clinosim 0.6.5 は年次 trajectory engine を搭載し、各生存患者の
+clinosim は年次 trajectory engine を搭載し、各生存患者の
 臨床状態をシミュレーション期間にわたって進展させる — HbA1c は
 AR(1) で drift し、慢性 staging ladder は Markov 遷移で進行、
 治療はガイドライン trigger で escalation、新規慢性疾患は年齢 /
@@ -13,7 +13,7 @@ AR(1) で drift し、慢性 staging ladder は Markov 遷移で進行、
 
 ## 1. 現在搭載されているもの
 
-Phase 4a-4d 機能は 2026-10-20〜2026-10-21 に landed し、
+以下のパターンは、
 [`clinosim/locale/shared/longitudinal/`](https://github.com/TomoOkuyama/clinosim/tree/master/clinosim/locale/shared/longitudinal/)
 配下の属性別 yaml 宣言に対して 1 つのエンジンで合成される。
 
@@ -102,13 +102,9 @@ cohort-generation path 上にあり、省略すると Layer-1 fingerprint が
 `attribute_id`、`pattern`、`depends_on`、pattern 固有ブロックを
 宣言。ローダ + topological sort が次回 import で拾う。
 
-## 6. 設計ドキュメント
+## 6. 設計の置き場所
 
-完全な phased architecture (Phase 1 shipping、Phase 2 Markov、Phase 3
-event、Phase 4a-4d features):
-[`docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md`](https://github.com/TomoOkuyama/clinosim/blob/master/docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md)。
-Phase 別実装計画は隣の
-[`docs/superpowers/plans/`](https://github.com/TomoOkuyama/clinosim/tree/master/docs/superpowers/plans/)。
+エンジンは `clinosim/modules/longitudinal/`。設計はそのモジュールの README と `SPEC.md` にあります。
 
 ## 7. 関連 reference
 

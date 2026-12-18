@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A). Update the pointer in README when this file's heading changes. -->
-
 # CLI Reference
 
 `clinosim` is organized as three independent stages plus a set of
@@ -43,8 +41,8 @@ FHIR bundle. `clinosim generate` accepts the same options.
 | `-s, --seed N` | `42` | Random seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP only) | Include Japanese insurance enrollment / 被保険者番号 (emitted as FHIR `Coverage`). Ignored for non-JP. |
 | `--cache-dir DIR` | (unset) | F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes). |
-| `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log (Issue #172). Use `tail -f` to watch a run live. Level via `CLINOSIM_LOG_LEVEL` (default `INFO`). |
-| `--allow-legacy` | off | (JP only) Permit legacy 5-digit JLAC10 OID output when the JP-CLINS package is not installed. Default is fail-loud (Issue #418) — `--country JP` requires the JP-CLINS package to emit eCS-compliant output. |
+| `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log. Use `tail -f` to watch a run live. Level via `CLINOSIM_LOG_LEVEL` (default `INFO`). |
+| `--allow-legacy` | off | (JP only) Permit legacy 5-digit JLAC10 OID output when the JP-CLINS package is not installed. Default is fail-loud — `--country JP` requires the JP-CLINS package to emit eCS-compliant output. |
 | `--decision-log [RULE_PREFIXES]` | off | Write the per-patient decision log to `<output>/decisions.log`: one JSON object per rule decision with the patient, encounter, hospital day, whether the rule fired and why. Answers "why did my rule not fire?". Large (about 10^6 lines at p=10000) and changes no generated record. Optionally takes a comma-separated list of rule prefixes (for example `discharge.criterion,drug_safety.gate`) to keep a targeted run small. |
 
 ## `clinosim narrate` — Stage 2 (clinical documents)
@@ -97,7 +95,7 @@ selected narrative version supplies the text).
 |---|---|---|
 | `--cif-dir DIR` | **required** | Path to an existing CIF directory |
 | `-o, --output DIR` | `<cif>/../fhir_r4` | Output directory |
-| `--country CODE` | `US` | `US` or `JP` |
+| `--country CODE` | `US` | `US` or `JP`. **Not read from the CIF** (unlike `narrate`): pass `--country JP` for a JP CIF, otherwise the export uses the US locale |
 | `--narrative-version ID` | `current` | Narrative version id (default reads the `current_version.txt` pointer) |
 
 ## `clinosim catalog-codes` — every code a release can emit
@@ -170,7 +168,7 @@ Show all 36 inpatient disease protocols
 outpatient encounter conditions
 (`clinosim/modules/encounter/reference_data/*.yaml`).
 
-## `clinosim enumerate` — exhaustive debug (Issue #345)
+## `clinosim enumerate` — exhaustive debug
 
 Generates exactly one patient per (disease × severity ×
 course_archetype) plus per (encounter × severity). Population-driven
@@ -256,8 +254,8 @@ Shows, downloads, imports and checks the external terminologies listed in `clino
 | Subcommand | Options | Description |
 |---|---|---|
 | `clinosim terminology status` | `--country CC`, `--dir DIR`, `--json` | Per source: how it is handled, the pinned edition, where it is installed and its license |
-| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force` | Download the packages generation needs for a country (`--with-validation` adds the packages only validators use) or the named sources; installed and verified packages are skipped |
-| `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | Import a master you obtained under your own license |
+| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force`, `--accept-license SOURCE_ID`, `--snomed-rf2 PATH`, `--tx-server URL`, `--tx-delay SECONDS` | Download the packages generation needs for a country (`--with-validation` adds the packages only validators use) or the named sources; installed and verified packages are skipped. The last four options are for the optional, user-licensed SNOMED CT content (`fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`, or `--tx-server URL` for a terminology server you are licensed to use); see [Terminologies](../getting-started/terminologies.md) |
+| `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | Copy a file you obtained under your own license into the cache folder of a `user-imported` source |
 | `clinosim terminology update --check` | `--country CC`, `--json`, `--fail-on-newer`, `--timeout S` (default 10) | Report, per source, whether the owner has published a newer edition than the manifest records; downloads and changes nothing, and a failure marks only that source unknown |
 | `clinosim terminology validator --country CC` | one of `--jar`, `--args`, `--home HOME`; `--dir DIR` | Print the FHIR validator jar path, the extra validator flags of the country, or install the validation packages under `HOME/.fhir/packages` |
 | `clinosim terminology refresh SOURCE_ID` | `--dry-run` | Maintainers: rebuild the bundled snapshots of one source with the script its manifest entry names (needs a checkout and network access) |
@@ -273,6 +271,8 @@ Build the four named presets (`us-100`, `us-1000`, `jp-100`,
 clinosim dataset list
 clinosim dataset build jp-100 --output ./jp-100
 ```
+
+`-o, --output DIR` is required, and the directory is overwritten if it exists.
 
 ## `clinosim eval` — public 3-axis evaluation
 

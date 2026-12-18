@@ -1,12 +1,10 @@
 # Prediction benchmarks
 
-*2026-07-13 P2-15: reproducible baseline eval for sepsis + AKI onset prediction.*
-
 ## Purpose
 
 Reproducible **floor numbers** for common early-warning tasks over
 clinosim-generated cohorts. Any published model must exceed these before it
-can claim clinical value. Because clinosim is deterministic (AD-16), the same
+can claim clinical value. Because clinosim is deterministic, the same
 seed + population produces identical label distributions across runs, making
 the baseline itself reproducible.
 
@@ -15,7 +13,7 @@ the baseline itself reproducible.
 | Task | Positive definition | Continuous score for AUROC |
 |---|---|---|
 | `sepsis` | `"sepsis"` in `condition_event.ground_truth_diseases` OR admission dx exactly in `sepsis.yaml` `icd_codes` (A40.0, A41.01/.02/.51/.52/.9, R65.20/.21) | Peak Lactate over the encounter record (mmol/L) |
-| `aki` | `"acute_kidney_injury"` in `condition_event.ground_truth_diseases` OR admission dx exactly in `acute_kidney_injury.yaml` `icd_codes` (N17.0/.1/.2/.8/.9) | Peak SCr − baseline SCr (mg/dL) |
+| `aki` | `"acute_kidney_injury"` in `condition_event.ground_truth_diseases` OR admission dx exactly in `acute_kidney_injury.yaml` `icd_codes` (N17.0/.1/.2/.8/.9) | Peak SCr − first SCr of the record (mg/dL); needs two or more SCr values |
 
 The label is the generator's own ground truth (the diseases it generated for
 the encounter, plus the admission diagnosis code as a fallback), not an
@@ -79,7 +77,7 @@ Add a new benchmark by:
 3. Update `clinosim/benchmarks/cli.py` to add the new task to `TASKS`
 4. Add unit tests under `tests/unit/benchmarks/test_benchmark_harness.py` (or a new file)
 
-## Out of scope (deferred)
+## Out of scope
 
 - Trained ML models (scikit-learn is not a hard dep; adding trainable
   baselines would require optional-dep gating)

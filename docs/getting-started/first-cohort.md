@@ -5,14 +5,14 @@ This walkthrough shows what one physiology-driven lab value looks like in clinos
 ## Generate the JP warfarin cohort
 
 ```bash
-clinosim simulate --country JP --population 100 --seed 42 \
+clinosim simulate --country JP --population 400 --seed 42 \
   --start 2026-01-01 --end 2026-03-31 \
   --output ./out-jp --format fhir-r4
 ```
 
 `--country JP` requires the JP-CLINS FHIR packages: run `clinosim terminology fetch --country jp` once ([Terminologies: obtaining and updating](terminologies.md)); without them the run exits with an error that names this command.
 
-Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation.ndjson` will contain a PT-INR entry like the one below (abridged; `identifier`, `category`, `encounter`, `performer`, `specimen` etc. omitted). The excerpt is from a JP run with the JP-CLINS packages installed (a population of 400 with seed 42 over the same window), so the lab code is the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system.
+Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation.ndjson` will contain a PT-INR entry like the one below (abridged; `identifier`, `category`, `encounter`, `performer`, `specimen` etc. omitted). A population of 400 is used because a smaller cohort may contain no patient on warfarin. The excerpt is from this command with the JP-CLINS packages installed (it takes a few minutes), so the lab code is the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system.
 
 ```json
 {
@@ -27,8 +27,6 @@ Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation
   "code": {"coding": [
     { "system": "http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS",
       "code": "2B030000002299857", "display": "PT-INR" },
-    { "system": "http://loinc.org", "code": "6301-6",
-      "display": "INR in Platelet poor plasma by Coagulation assay" },
     { "system": "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_LocalCode_CS",
       "code": "PT_INR", "display": "プロトロンビン時間(PT-INR)" }
   ], "text": "プロトロンビン時間(PT-INR)"},
@@ -49,7 +47,7 @@ Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation
 
 ## Why this matters
 
-Notice: the INR value `2.2` was not sampled from a "PT-INR normal range". The physiology engine detected warfarin from the chronic-medication list and placed this patient inside the 2.0 – 3.0 therapeutic band, and the reference range is the warfarin therapeutic range for the patient's age group, so the value is flagged `N`.
+Notice: the INR value `2.2` was not sampled from a "PT-INR normal range". The physiology engine detected warfarin from the chronic-medication list and placed this patient inside the therapeutic band (2.0 – 3.0, or 1.6 – 2.6 from age 70), and the reference range is the warfarin therapeutic range for the patient's age group, so the value is flagged `N`.
 
 - Change the seed → a different but still-therapeutic value.
 - Remove the warfarin → a normal (~1.0) INR next run.

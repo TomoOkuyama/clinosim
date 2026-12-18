@@ -56,8 +56,8 @@ clinosim eval
 
 ## Axes
 
-Structural + locale hold 5 checks each; clinical holds 7 (5 MVP +
-2 coherence, added in P1-9). More checks land through issues tagged
+Structural + locale hold 5 checks each; clinical holds 7 (5 plausibility checks +
+2 coherence checks). More checks land through issues tagged
 `good first issue` on GitHub. Country-conditional axes activate per
 cohort locale: `jp_clins_lab_compliance` and `jp_core_compliance`
 run for JP cohorts, `us_core_compliance` for US cohorts. The
