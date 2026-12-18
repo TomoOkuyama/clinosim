@@ -155,9 +155,9 @@ Not applicable — pure builders over CIF + reference-range tables.
   `lift_firing_proof`.
 - **JP-CLINS package constants** (`coding_package.py`):
   - `_JP_CLINS_PKG_ID = "clinical-information-sharing"` + `_JP_CLINS_PKG_VERSION = "1.13.0"`.
-  - `_JP_CLINS_TERMINOLOGY_PKG_ID = "jpfhir-terminology"` + `_JP_CLINS_TERMINOLOGY_PKG_VERSION = "2.2606.0"`.
+  - `_JP_CLINS_TERMINOLOGY_PKG_ID = "jpfhir-terminology"` + `_JP_CLINS_TERMINOLOGY_PKG_VERSION = "2.2611.0"`.
   - `_ECS_SD_FILENAME = "StructureDefinition-JP-Observation-LabResult-eCS.json"`.
-  - `_SPECIMEN_MATERIAL_CS_FILENAME = "CodeSystem-jp-observationsamplematerialcodejlac10-cs.json"`.
+  - `_SPECIMEN_MATERIAL_CS_FILENAME = "CodeSystem-jp-observation-samplematerial-codeJLAC10-cs.json"`.
   - `_SPECIMEN_MATERIAL_CS_URI = "http://jpfhir.jp/fhir/core/CodeSystem/JP_ObservationSampleMaterialCodeJLAC10_CS"`.
   - Environment override: `CLINOSIM_JP_CLINS_PKG_DIR` (`_ENV_PKG_DIR`)
     points the loader at a local FHIR package cache.

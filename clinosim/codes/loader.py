@@ -698,7 +698,7 @@ _BUILTIN_URIS: dict[str, str] = {
     # Issue #2265: JP document, allergen, severity and medication CodeSystems
     # and US identifier systems that emitters used to hard-code. Each URI is
     # the spec fixedUri the emitter already used (JP Core 1.2.0 / JP-CLINS
-    # 1.13.0 / jpfhir-terminology 2.2606.0 / US Core 6.1.0); no code data is
+    # 1.13.0 / jpfhir-terminology 2.2611.0 / US Core 6.1.0); no code data is
     # held for them.
     "jpfhir-doc-subtypecodes": "http://jpfhir.jp/fhir/Common/CodeSystem/doc-subtypecodes",
     "jpfhir-echeckup-doc-typecodes": "http://jpfhir.jp/fhir/eCheckup/CodeSystem/doc-typecodes",

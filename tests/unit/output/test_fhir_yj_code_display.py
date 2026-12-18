@@ -22,7 +22,7 @@ pytestmark = pytest.mark.unit
 
 
 # tx-server-registered YJ 12-digit codes → `ja` 製剤名 display. Verified against
-# `jpfhir-terminology 2.2606.0` / `CodeSystem-jp-medicationcodeyj-cs.json`
+# `jpfhir-terminology 2.2606.0` / `CodeSystem-jp-medicationcode-yj-cs.json`
 # on 2026-07-18.
 _TX_REGISTERED_YJ_JA_DISPLAY: dict[str, str] = {
     "1149037F1020": "セレコックス錠１００ｍｇ",

@@ -63,13 +63,13 @@ systems:
   # Japanese code systems that stand in for SNOMED CT in Japanese output (Issue #4946).
   jp-vital-signs-code:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationvitalsignscode-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observation-vitalsigns-code-cs.json}
   jp-social-history-code:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationsocialhistorycode-cs.json}
   jp-route-codes:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationroutehl70162-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medication-route-hl70162-cs.json}
   jp-department-ssmix:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-department-ssmix-cs.json}
@@ -78,51 +78,51 @@ systems:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-practitionerrole-cs.json}
   jp-procedure-outcome:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedureoutcome-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedure-outcome-cs.json}
   jp-procedure-category:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedurecategory-cs.json}
   jp-medication-category-merit9:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationcategorymerit9-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medication-category-merit9-cs.json}
   jp-procedure-medical:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedurecodesmedical-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-procedure-codes-medical-cs.json}
   jp-specimen-material-jlac10:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observationsamplematerialcodejlac10-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-observation-samplematerial-codeJLAC10-cs.json}
   jp-microbiology-infectious-agent:
     resources:
       - {source: jp-core, package: jpfhir.jp.core, file: CodeSystem-jp-microbiology-infectious-agent-cs.json}
   jp-condition-severity:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-conditionseverity-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-condition-severity-cs.json}
   jp-jfagy-food-allergen:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagyfoodallergen-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagy-food-allergen-cs.json}
   jp-jfagy-medication-allergen:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagymedicationallergenycm-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagy-medication-allergenYCM-cs.json}
   jp-jfagy-medication-allergen-gcm:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagymedicationallergengcm-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagy-medication-allergenGCM-cs.json}
   jp-jfagy-nonfood-nonmedication-allergen:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagynonfoodnonmedicationallergen-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-jfagy-non-food-non-medication-allergen-cs.json}
   jp-medication-ingredient-strength-type:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medicationingredientstrengthstrengthtype-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-medication-ingredientstrength-strengthtype-cs.json}
   jp-medication-usage-eprescription:
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-mhlw-medicationusagejami-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-mhlw-medication-usage-jami-cs.json}
   medis-disease-keyno:
     resources:
       - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-medis-codesystem-diseasekanricodes.json}
   jlac10:
     kind: analyte5
     resources:
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-clins-codesystem-jlac10-corelabo-cs.json}
-      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-clins-codesystem-jlac10-infectionlabo-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-clins-codesystem-JLAC10-corelabo-cs.json}
+      - {source: jpfhir-terminology, package: jpfhir-terminology, file: CodeSystem-jp-clins-codesystem-JLAC10-infectionlabo-cs.json}
 
   # ---- JP-eCheckup 1.7.0 (source jp-echeckup, package eCheckupReport)
   jpfhir-eCheckup-encounter-category:

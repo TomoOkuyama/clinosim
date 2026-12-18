@@ -547,7 +547,7 @@ entries:
     countries: [jp]
     text: |
       Owner: 日本医療情報学会 (JAMI) FHIR 日本実装検討 WG
-      Not bundled: codes and displays of JP Core 1.1.2-clins, JP-CLINS 1.13.0, JP-eCheckup 1.7.0 and jpfhir-terminology 2.2606.0
+      Not bundled: codes and displays of JP Core 1.1.2-clins, JP-CLINS 1.13.0, JP-eCheckup 1.7.0 and jpfhir-terminology 2.2611.0
         CodeSystems are read, when data is generated, from the packages that the user fetches (clinosim terminology fetch
         --country jp); clinosim ships no copy of their text. Generation for Japan stops until they are fetched.
       Page read on 2026-12-12: https://jpfhir.jp/fhir/core/
@@ -555,7 +555,7 @@ entries:
         No licence is named on that page. Not confirmed. The page could not be read on 2026-12-15 (connection refused); the
         facts below are as read on 2026-12-12 and are recorded in clinosim/codes/sources.yaml.
       Package facts as read on 2026-12-12 (URLs and checksums are in clinosim/codes/sources.yaml):
-        - package.json of JP-CLINS 1.13.0, jpfhir-terminology 2.2606.0,
+        - package.json of JP-CLINS 1.13.0, jpfhir-terminology 2.2611.0,
           JP Core 1.1.2-clins and JP-eCheckup 1.7.0: "license": "CC0-1.0".
         - JP-CLINS IG page https://jpfhir.jp/fhir/clins/igv1.13.0/ and its ValueSet and
           StructureDefinition resources, copyright: 「（一社）日本医療情報学会. CC BY-ND 4.0」
@@ -675,7 +675,7 @@ entries:
         yj_medis_hot_20261031.json; clinosim/codes/data/yj.yaml);
         two disease numbers (病名管理番号) of the 標準病名マスター 5.18 paired with ICD-10 codes
         (clinosim/codes/data/icd10-medis-disease-keyno.yaml); the disease names are read from
-        the jpfhir-terminology 2.2606.0 package that the user fetches.
+        the jpfhir-terminology 2.2611.0 package that the user fetches.
       Statement of use (written for clinosim; MEDIS-DC asks that use of its
       standard masters be stated, see the sentence quoted below):
         clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and

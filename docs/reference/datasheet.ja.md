@@ -140,7 +140,7 @@ us-100/
 | JP | 医科診療行為マスター (社会保険診療報酬支払基金) | 2026-10-13 |
 | JP | JLAC10 スナップショット | 137 |
 | JP | JP-CLINS (取得して使用) | 1.13.0 |
-| JP | jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系) | 2.2606.0 |
+| JP | jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系) | 2.2611.0 |
 | JP | JIS X 0401 都道府県コード | 2010 |
 | US と JP | LOINC | 2.83 |
 | US と JP | SNOMED CT | 2025-02-01 |
