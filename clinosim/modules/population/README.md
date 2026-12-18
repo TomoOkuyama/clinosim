@@ -401,7 +401,7 @@ clinosim/modules/population/
   reference_data/
     anthropometric_reference.yaml      pediatric growth-chart medians (validated by _AnthropometricReference)
     condition_mutex.yaml               mutually exclusive chronic-code rules (validated by _ConditionMutexTable)
-  SPEC.md                              extended design reference (not runtime)
+  SPEC.md                              what the module does (generation, yearly steps); SPEC.ja.md is the Japanese version
 ```
 
 The module has **no `enricher.py` and no `audit.py`** — locale YAML
