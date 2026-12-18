@@ -56,7 +56,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 The release is read by people who use the data to build AI systems and by clinical experts who correct it. Check what they see:
 
 - [ ] `SECURITY.md` (en / ja) lists the release line as supported; the private vulnerability reporting it points to is enabled on the repository.
-- [ ] `CITATION.cff` carries the new version and release date; the version placeholders of `.github/ISSUE_TEMPLATE/*.yml` show the new version.
+- [ ] `CITATION.cff` carries the new version and release date; the version placeholders of `.github/ISSUE_TEMPLATE/*.yml` show the new version; the description in `.zenodo.json` and the abstract in `CITATION.cff` state the current counts (diseases, conditions).
 - [ ] The dataset cards (`datasets/*/README.md`) and the data-user pages match what `clinosim dataset build` produces: file list, composition figures, narrative type and language, the JLAC10 coding of the JP presets, the terminology notice. Run `python scripts/dataset_figures.py` at the release commit (terminologies fetched) and compare its output with the cards, the datasheet, Using the data and Validation and limitations; each figure there states the commit it was counted at.
 - [ ] The validation and known-limitations text links the current known issues; a claim about calibration names its source and is still true for this release.
 - [ ] The release notes summarise, for data users, what changed in the data (CIF drift) and whether data from the previous release remains comparable.

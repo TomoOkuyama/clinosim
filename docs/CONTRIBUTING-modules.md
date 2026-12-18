@@ -533,7 +533,7 @@ The original 3-axis DQR is now built into `clinosim audit run`
      lift-firing proof.
 3. Confirm every axis PASSes, and quote the result in the PR.
    Conformance of JP display strings to authoritative sources
-   (JCCLS-JSLM / MHLW etc.) is still checked by hand.
+   (JSLM / MHLW etc.) is still checked by hand.
 
 ### Derive from physiological state
 
@@ -946,7 +946,7 @@ similarly, and have consumers import it.
 - **Authoritative sources only:** CMS (ICD-10-CM), NLM (RxNorm,
   ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO
   (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA
-  (CPT), JCCLS / JSLM (JLAC10), MHLW (YJ, K codes). **Do not
+  (CPT), JSLM (JLAC10), MHLW (YJ, K codes). **Do not
   fabricate codes** (a fabricated display shared across two drugs
   has happened).
 - **English-first:** every entry in `codes/data/*.yaml` requires

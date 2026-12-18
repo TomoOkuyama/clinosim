@@ -8,7 +8,7 @@
 | `icd-10` | WHO ICD-10 | JP diagnoses | [WHO](https://icd.who.int/browse10/) |
 | `loinc` | LOINC | Lab tests, vitals, clinical document types | [Regenstrief](https://loinc.org/) |
 | `snomed-ct` | SNOMED CT (subset) | Procedure category, performer role, body site, outcome, complication | [SNOMED International](https://www.snomed.org/) |
-| `jlac10` | JLAC10 | JP lab codes | [JCCLS](https://www.jccls.org/) |
+| `jlac10` | JLAC10 | JP lab codes | [JSLM](https://www.jslm.org/committees/code/) |
 | `rxnorm` | RxNorm | US drugs | [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/) |
 | `yj` | YJ codes | JP drugs | MHLW Drug Price Standards |
 | `hot7` | MEDIS HOT7 | JP drugs (HOT-format codes; the JP medication emitter picks the HOT7 / HOT9 / HOT13 / YJ URI per code format) | [MEDIS](https://www.medis.or.jp/) |

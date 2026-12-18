@@ -350,7 +350,7 @@ diff /tmp/<topic>-master.sha256 /tmp/<topic>-branch.sha256   # 空 = byte-identi
    - **臨床**: module の `clinical_acceptance` 帯 (例: DKA HCO3 / ACS Troponin / VTE D-dimer / AF chronic INR therapeutic)
    - **JP language**: US 出力への日本語混入 0、JP 出力に英語のみの text なし
    - **silent_no_op**: canonical-constants cross-check + lift-firing proof
-3. 全 axes PASS を確認し、結果を PR に記載する。JP display 文字列の権威出典 (JCCLS-JSLM / MHLW 等) 準拠は引き続き手動で確認する。
+3. 全 axes PASS を確認し、結果を PR に記載する。JP display 文字列の権威出典 (JSLM / MHLW 等) 準拠は引き続き手動で確認する。
 
 ### physiology state から導出する
 
@@ -634,7 +634,7 @@ system = system_key_for("procedure", country)  # JP → "k-codes", 他 → "cpt"
 
 ### 権威出典 / English-first / コード coverage
 
-- **権威出典のみ:** CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA (CPT), JCCLS/JSLM (JLAC10), MHLW (YJ, K codes)。**コードを fabricate しない** (fabricated した display を 2 薬で共有した実例がある)。
+- **権威出典のみ:** CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API `clinicaltables.nlm.nih.gov/api/icd10cm`), WHO (ICD-10, `icd.who.int/browse10`), Regenstrief (LOINC), AMA (CPT), JSLM (JLAC10), MHLW (YJ, K codes)。**コードを fabricate しない** (fabricated した display を 2 薬で共有した実例がある)。
 - **English-first:** `codes/data/*.yaml` の全エントリに `en` 必須、他言語 (`ja` 等) は任意。
 - **emittable な診断コードは全て登録:** disease の `icd_codes` (primary + variants)、encounter の `icd10_code`、`builtin_differentials.yaml` の `differentials[*].icd` + `diagnosis_progression`、および慢性疾患コード全般 (locale の `chronic_prevalence` / `comorbidity_correlations`、longitudinal onset event の `emits_icd`、disease の `sequela_code` / `implied_chronic_codes`、unknown condition / HAI のルール表)。US billable は `icd-10-cm.yaml`、非 billable は `locale/us/code_mapping_diagnosis.yaml` で billable leaf へ。JP は WHO 3-4 桁を `icd-10.yaml` に (CM 粒度は `locale/jp/code_mapping_diagnosis.yaml` で WHO 親へ畳む)。追加後は必ず:
 

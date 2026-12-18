@@ -231,7 +231,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 
 **規範仕様:** [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-localization-spec.ja.md) が YAML の書き方・解決関数・多言語対応・フォールバック規則を定める。コードに関わる変更はすべてこれに従う。以下は要約。
 
-- `codes/data/*.yaml` は **`en` 必須**、出典は authoritative(CMS/NLM/WHO/JCCLS/MHLW)。
+- `codes/data/*.yaml` は **`en` 必須**、出典は authoritative(CMS/NLM/WHO/JSLM/MHLW)。
   **コードの捏造絶対禁止** — 新 code は NLM API / WHO browser で検証してから登録。
 - 診断コード追加時は「Diagnosis code coverage」手順(AGENTS.md)に従い
   `pytest tests/unit/codes/test_diagnosis_code_coverage.py` green を確認。
