@@ -64,7 +64,7 @@ The counts of one preset move between versions, because a fix or a new model can
 
 **Does the data contain real people?** No. Every record is generated. clinosim does not ingest, reference or reproduce any real patient data, PHI or PII. Identifier-shaped values (medical record numbers, SSN-shaped numbers in the 900-999 area range for US, names, addresses, phone numbers) are generated; see [Identifiers](using-the-data.md#identifiers).
 
-**Narrative type and language.** All four presets carry **template** narratives (deterministic text produced by Python templates; `llm_mode` is `none`): English for `us-100` and `us-1000`, Japanese for `jp-100` and `jp-1000`. No preset contains LLM-written text. See [Narrative provenance](using-the-data.md#narrative-provenance).
+**Narrative type and language.** All four presets carry **template** narratives (deterministic text produced by Python templates; the narrative `manifest.json` has `"generator": "template"`): English for `us-100` and `us-1000`, Japanese for `jp-100` and `jp-1000`. No preset contains LLM-written text. See [Narrative provenance](using-the-data.md#narrative-provenance).
 
 ## Collection process
 

@@ -61,7 +61,7 @@ As built by `clinosim dataset build us-100` from the development tree after rele
 | Narrative documents | 158 |
 | Unpacked FHIR files (v0.7.5 build) | 12.6 MB |
 
-**Narrative.** Template narratives only (English, `llm_mode` is `none`); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template`.
+**Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
 ## Known limitations
 

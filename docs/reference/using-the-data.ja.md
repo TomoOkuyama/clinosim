@@ -2,7 +2,7 @@
 
 このページは、clinosim の出力で学習・評価・テストをする方向けです。どのフィールドが生成器の「隠れた真値」で、どれが病院に記録される「観測側のデータ」か、ラベルがどこで漏れるか、どう分割するか、「同じデータ」とは何か、時刻と ID の扱い、ファイルの読み込み方を説明します。データセット全体の説明は[データシート](datasheet.ja.md)、何に較正され何が検証されていないかは[検証と限界](validation-and-limitations.ja.md)にあります。
 
-このページの数字はすべて、リリース v0.7.5 より後の開発ツリー (コミット `4a60d6da2`) で作った `us-100`、`jp-100`、`us-1000`、`jp-1000` のビルド、または文中でリンクしているコードとドキュメントから取っています。小さなプリセットは揺れが大きいので、数字に頼る前に、自分の環境のビルドで同じコマンドを実行して確かめてください。
+このページの数字はすべて、コミット `e4815954c` (開発中の clinosim 0.7.5) で作った `us-100`、`jp-100`、`us-1000`、`jp-1000` のビルドで数えたもの、または文中でリンクしているコードとドキュメントから取ったものです。数字はリリースのたびにリリースのコミットで数え直して確かめるので、別のバージョンでは違うことがあります。小さなプリセットは揺れが大きいので、数字に頼る前に、自分の環境のビルドで同じコマンドを実行して確かめてください。
 
 ## 正解データ (ground truth) と観測データ
 
@@ -18,8 +18,8 @@ clinosim のレコードは 2 つの層でできています。**隠れた真値
 真値をラベルに使う前に、次の 3 点を知っておいてください。
 
 - `ground_truth_diseases` は `us-1000` のビルドの全レコードで空ではなく、中身は受診の種類で異なります。入院と救急では疾患プロトコル名 (`sepsis`、`urinary_tract_infection`、`viral_gastroenteritis`)、外来では ICD コード (経過観察している慢性疾患。例: `I10`、健診なら `Z00.00`) です。1 回の入院で複数入ることがあります (`condition_type` が `mixed`)。使う前に自分のラベル体系に対応づけ、`condition_type` も確認してください (`us-1000` のビルドでは `known_disease`、`mixed`、`ed_visit`、`chronic_followup`、`post_discharge_followup`、`pregnancy_termination`)。
-- 病院が記録する診断は真値と食い違いうるものの、まれです。`clinical_diagnosis.diagnosis_correct` は、`us-1000` のビルドでは 2,519 件すべて、`jp-1000` のビルドでは 2,268 件中 2,267 件で `true` です。残る 1 件の `jp-1000` のレコードには `missed_diagnoses` があります。これらのプリセットでは、誤診から学ぶことはできません。
-- `physiological_states` は入院レコードにだけあります (`us-1000` の入院 28 件すべてにあり、外来 2,302 件と救急 189 件にはありません)。
+- 病院が記録する診断は真値と食い違いうるものの、まれです。`clinical_diagnosis.diagnosis_correct` は、`us-1000` のビルドでは 2,519 件すべて、`jp-1000` のビルドでは 2,268 件中 2,267 件で `true` です。これらのプリセットでは、誤診から学ぶことはできません。
+- `physiological_states` は入院のシミュレーションだけが書きます (外来・救急・周産期のレコードを作る処理は空のままにします)。`us-1000` の入院 28 件すべてにあります。
 
 ## ラベル漏れと循環
 
@@ -27,7 +27,7 @@ clinosim のレコードは 2 つの層でできています。**隠れた真値
 
 - **診断コードがデータの中にある。** `Condition.code` と `Encounter.reasonCode` はその受診の ICD コードを持ち、`Encounter.diagnosis` は `Condition` を指します。テンプレート生成の narrative も診断名を書きます。`us-100` のビルドの救急ノートの assessment は `ED diagnosis: Bacterial food poisoning.` で、入院の経過記録の assessment と退院サマリの退院時診断にも診断名が入ります。ラベルが診断なら、これらのフィールド (とノート) を特徴量から外すか、診断が記録される前の時点で特徴量を打ち切ってください。
 - **検査値は構造上ラベルに従う。** 検査値は隠れた生理状態から導かれ、その状態は疾患が決めます。検査値から疾患を当てる分類器は、生成器の「状態から検査値への規則」を復元しているだけです。高いスコアは規則が学習可能であることを示すだけで、実際の病院のデータで動くことは意味しません。
-- **同梱のベンチマークは循環している。** [予測ベンチマーク](../benchmarks.ja.md) の `sepsis` と `aki` のラベルは診断から定義され (文書上の規則は `condition_event.disease_id`、またはその疾患の ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。`us-1000` のビルドで `clinosim benchmark sepsis` を実行すると `n=2519`、`prevalence=0.0020` (陽性 5 件)、`lactate > 2` ルールの AUROC は 0.9989 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。現行バージョンが書く CIF の `condition_event` に `disease_id` キーはなく (キーは `ground_truth_diseases`。2,519 件すべてで確認)、実際のラベルはコード化された入院時診断から決まります。
+- **同梱のベンチマークは循環している。** [予測ベンチマーク](../benchmarks.ja.md) の `sepsis` と `aki` のラベルは診断から定義され (規則は、`condition_event.ground_truth_diseases` に `"sepsis"` があること、またはその疾患のプロトコルの ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。`us-1000` のビルドで `clinosim benchmark sepsis` を実行すると `n=2519`、`prevalence=0.0020` (陽性 5 件)、`lactate > 2` ルールの AUROC は 0.9989 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。つまりラベルは生成器自身の真値で、診断コードやノートを特徴量に含めると、ラベルの出どころを見ることになります (ベンチマークのラベルが読む `condition_event.ground_truth_diseases` は、FHIR エクスポートにはありません)。
 - **同じ情報が複数のファイルにある。** `Composition`、`DocumentReference`、CIF の narrative は、構造化リソースと同じ事実を持ちます。テキストとコードの両方を見るマルチモーダルモデルは、ラベルを 2 回見ることになります。
 
 ## データの分割
@@ -66,9 +66,9 @@ FHIR の `Resource.id` は不透明で、決定的で、データセット内で
 | Patient | `pt-<12hex>` |
 | Encounter | `enc-<12hex>` |
 | Condition | `cond-<12hex>` |
-| Observation | `lab-<12hex>` (検査)、`vs-<12hex>` (バイタル)、`anthro-<12hex>` (身長・体重・BMI)、社会歴などは種類ごとの接頭辞 (例: `alcohol-<12hex>`) |
+| Observation | `lab-<12hex>` (検査)、`vs-<12hex>` (バイタル)、`anthro-<12hex>` (身長・体重・BMI)、その他の観察は種類ごとの接頭辞 (例: `sa-<12hex>`、`gcs-<12hex>`、`news2-<12hex>`、JP のビルドでは `alcohol-<12hex>`) |
 | MedicationRequest | `mr-<12hex>`、`rxopd-<12hex>` (外来処方)、`rxdc-<12hex>` (退院処方) |
-| その他のリソース | `dr-`、`imgrpt-`、`doc-`、`comp-`、`mar-`、`proc-`、`sr-`、`spec-`、`imm-`、`fmh-`、`cov-`、`rp-`、`careteam-`、`allergy-`、`ci-` の後に 12 桁の 16 進 |
+| その他のリソース | `dr-`、`imgrpt-`、`doc-`、`comp-`、`mar-`、`mdsp-`、`proc-`、`sr-`、`spec-`、`imm-`、`fmh-`、`cov-`、`rp-`、`careteam-`、`allergy-`、`ci-`、`goal-`、`imgst-`、`prov-` の後に 12 桁の 16 進 |
 | Practitioner、PractitionerRole、Location、Organization | `DR-IM-001`、`role-NS-IM-001`、`loc-bed-...`、`dept-cardiology` のような名簿 ID (同じ病院設定なら実行しても同じ) |
 
 ID から読み取れる意味はありません。読める形のキーは `Identifier` としてリソースに残り、CIF との結合キーになります。
@@ -137,18 +137,18 @@ print(encounters["end"].isna().sum(), "encounters without period.end")
 
 ## narrative の出どころ
 
-データセットの narrative は、テンプレート文か LLM 文のどちらかで、FHIR ファイルだけでは見分けられません。リリースのプリセットはテンプレート文だけです。`cif/narratives/current_version.txt` は `template`、narrative マニフェスト `cif/narratives/template/manifest.json` は `"generator": "template"` で `languages_used` は `["en"]` (US) または `["ja"]` (JP)、`cif/metadata.json` は `"llm_mode": "none"` です。
+データセットの narrative は、テンプレート文か LLM 文のどちらかで、FHIR ファイルだけでは見分けられません。リリースのプリセットはテンプレート文だけです。`cif/narratives/current_version.txt` は `template`、narrative マニフェスト `cif/narratives/template/manifest.json` は `"generator": "template"` で `languages_used` は `["en"]` (US) または `["ja"]` (JP) です。(`cif/metadata.json` の `llm_mode` は LLM 判断機能のモードで、プリセットでは `none` です。narrative 文の出どころは表さないので、narrative マニフェストを読んでください。)
 
 LLM プロバイダが書いたバージョンの証拠は、FHIR ではなく CIF にあります。
 
 - そのバージョンの narrative `manifest.json`: `generator` (`template`、または `llm-<provider>`。例: `llm-mock`)、`generator_config` (`provider`、`mode`)、`llm_cost_report` の `generator_llm_docs` と `generator_fallback_docs` (テンプレート文に戻った文書の数)。
 - 各文書ファイル: `narrative.generator` と `narrative.generator_metadata`。
 
-そのバージョンをエクスポートしても、FHIR の `_generator_metadata.json` は `"llm_mode": "none"` のままで、`DocumentReference` に生成器の印はありません (`us-100` のビルドに `mock` プロバイダを使って確認)。FHIR ファイルと一緒に CIF の `narratives/` ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。[LLM 統合](llm-integration.ja.md)と[臨床文書](../clinical_documents.ja.md#provenance)も参照してください。
+FHIR の `_generator_metadata.json` は `cif/metadata.json` (`llm_mode` を含む) をそのまま写すだけなので、どの narrative 生成器が書いたバージョンかは分かりません。生成器は FHIR ではなく narrative の CIF に記録されます ([臨床文書](../clinical_documents.ja.md#provenance)を参照)。FHIR ファイルと一緒に CIF の `narratives/` ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。[LLM 統合](llm-integration.ja.md)も参照してください。
 
 ## CIF スキーマバージョンとリリース間の互換性
 
-`cif/metadata.json` の `cif_schema_version` (整数。現行ツリーでは `1`) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。v0.7.5 のビルドにこのキーはありません。キーが無いときは「不明」として読んでください。レコードのフィールドは[出力形式](output-formats.ja.md#cif-レコードのフィールド)に一覧があります。
+`cif/metadata.json` の `cif_schema_version` (整数。現行ツリーでは `1`) は、前の形を想定した読み手がファイルを読み違える場合にだけ変わります。このキーが導入される前に書かれたデータセットにはこのキーがありません。キーが無いときは「不明」として読んでください。レコードのフィールドは[出力形式](output-formats.ja.md#cif-レコードのフィールド)に一覧があります。
 
 リリース番号がデータに意味することは、[バージョニングとリリース](../getting-started/versioning.ja.md#リリース番号がデータに意味すること)にあります。
 
