@@ -33,7 +33,7 @@
 **権威**とは、コード体系を定める機関 (NLM、WHO、MHLW、Regenstrief、SNOMED International、HL7、AMA、JSLM、MEDIS など) をいう。権威ごとの資料は、他の権威の資料と混ぜない。
 
 1. **データ。** コード体系ごとに、システムキーを名前にしたレジストリファイルを 1 つ置く (§3.3)。その体系への内部キー対応表や crosswalk は、体系名を付けた別ファイルにする (`loinc-maps.yaml`、`snomed-maps.yaml`)。
-2. **アクセサ。** すべてのコード体系は基底クラス `CodeSystem` (§2.3) のインスタンスとする。フックや独自の参照 (対応付け、階層、製品の選択、正規 URI の規則など) が要る権威は、`clinosim/codes/<authority>.py` にサブクラスを 1 つ持ち、そのモジュールは自分の権威のファイルだけを読む。基底クラスだけで足りる権威 (HL7 terminology、CVX、DICOM、OMB、clinosim 独自の体系) は、レジストリファイルから作る素のインスタンスで、モジュールを持たない。
+2. **アクセサ。** すべてのコード体系は基底クラス `CodeSystem` (§2.3) のインスタンスとする。独自の参照 (対応付け、製品の選択、正規 URI の規則など) が要る権威は、レジストリを読む関数をまとめたモジュール `clinosim/codes/<authority>.py` を 1 つ持ち、そのモジュールは自分の権威のファイルだけを読む。基底クラスのフックが要る権威は、そこに `CodeSystem` のサブクラスを持つ。現在は `codes/icd10.py` の `Icd10CodeSystem` (`parents` フック。ICD-10 と ICD-10-CM で共用) だけである。基底クラスだけで足りる権威 (HL7 terminology、DICOM、OMB、clinosim 独自の体系) は、レジストリファイルから作る素のインスタンスで、モジュールを持たない。
 3. **スナップショット。** 権威から照合済みで取り出したデータは `clinosim/codes/authoritative/` に、権威とリリースごとに 1 ファイルで置き (`rxnorm_rxnav_snapshot.json` など)、テストでレジストリと突き合わせる。
 4. **カタログは権威をつなぐだけで、権威を持たない。** カタログ (薬、処置、職種) は内部 id、名称、複数の権威のコードを持つ。各コードはその権威のアクセサで解決し、権威の参照規則を再実装しない。
 
@@ -47,13 +47,14 @@
 | LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | 無改変で同梱した LOINC 2.83 のファイル (`codes/upstream/`) |
 | SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | なし: 識別子のみ。表示文は利用者が取得した内容 (`codes/snomed_content.py`) |
 | RxNorm | `rxnorm.yaml` | `codes/drugs.py` 経由 | `rxnorm_rxnav_snapshot.json` |
-| YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json`、`yj_tx_fragment.json` |
+| YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json` |
 | JLAC10 / JP-CLINS 検査 | (取得パッケージ: `fetched_systems.yaml`) | `codes/jlac10.py` | JP-CLINS パッケージ |
 | CPT / K コード | `cpt.yaml`、`k-codes.yaml` | `codes/procedures.py` | `shinryo_koui_ssk_20261013_ja.json` |
 | UCUM | `ucum-aliases.yaml` | `codes/ucum.py` | — |
 | JIS X 0401 | `jis-x-0401-prefectures.yaml` | `codes/prefectures.py` | — |
-| HL7 terminology | `hl7-*.yaml` | 汎用関数、`codes/hl7_encounter.py` (型付きの名前。レジストリと照合) | — |
-| JP Core / JP-CLINS / JP eCheckup / MHLW 文書コード | `jpfhir-*.yaml`、`jp-*.yaml`、`mhlw-*.yaml`、`fhir-profiles-*.yaml` | 汎用関数 | — |
+| HL7 terminology | `hl7-*.yaml` | 汎用関数、`codes/tho.py` (英語の display。同梱した THO のファイルから読む)、`codes/hl7_encounter.py` (型付きの名前。レジストリと照合) | HL7 が所有する THO のファイルを無改変で同梱 (`codes/upstream/`) |
+| CVX | `cvx.yaml` | 汎用関数、`codes/cvx.py` (英語名。同梱した CDC のファイルから読む) | CDC の CVX ファイルを無改変で同梱 (`codes/upstream/`) |
+| JP Core / JP-CLINS / JP eCheckup / jpfhir-terminology のコード体系 | ツリーには無い。利用者が取得するパッケージから読む (`fetched_systems.yaml`、`codes/fetched.py`)。ツリーに残るのは `jp-care-level.yaml`、`mhlw-echeckup-section-codes.yaml` とプロファイル一覧 `fhir-profiles-*.yaml` | 汎用関数 | 取得したパッケージ |
 | clinosim 独自の体系 | `clinosim-*.yaml` | 汎用関数 | — |
 
 ### 2.3 基底クラス
@@ -62,7 +63,7 @@
 
 **`CodeSystem` (codes 層)。** システムキーごとに 1 インスタンスで、そのレジストリファイル (§3.3) から作る。
 
-- **基底クラスが持ち、上書き不可のもの。** `display(code, lang)`、`code_exists(code, *, exact)`、`uri`、言語の正規化 (§5.1)、解決の順序 (§4.4)、フォールバックの順序 (§6)、見つからないときの扱い (`None` を返し、コードは返さない)。サブクラスはこれらを上書きしない。テストで確認する。
+- **基底クラスが持ち、上書き不可のもの。** `own_entry`、`entry`、`text`、`display(code, lang)`、`code_exists(code, *, exact)` (`CodeSystem.FINAL_OPERATIONS`)。これらが言語の正規化 (§5.1)、解決の順序 (§4.4)、フォールバックの順序 (§6)、見つからないときの扱い (`None` を返し、コードは返さない) を担う。体系の `uri` はインスタンスのフィールドである。サブクラスは上書き不可の操作を上書きしない。テストで確認する。
 - **サブクラスが実装してよいフック。** `parents(code)`: そのコードを一般化したコードを、詳細なものから順に返す (既定は無し。ICD-10 と ICD-10-CM は小数点以下を除いたコード)。参照の兄弟体系はデータとして宣言し (§3.3)、コードには書かない。
 - **権威固有の参照。** サブクラスは権威固有の参照をメソッドとして足す。例: 薬と経路区分に対応する YJ 製品、内部キーの LOINC コード、処置の語句に対応する SNOMED コード。
 - **レジストリ。** すべてのシステムキーはちょうど 1 つのインスタンスに対応し、テストで全体系を走査できる (スナップショット、URI、`en` の網羅)。
@@ -173,7 +174,7 @@ clinosim は ICD-10 コードを WHO 形式 (`I50.9`) で保持し、US 出力 (
 | カタログ | ファイル | エントリの形 |
 |---|---|---|
 | 薬 | `codes/data/drugs.yaml` | `<drug_id>: {names: {en, ja}, codes: {rxnorm, yj: {<route_class>: <YJ12>}}, classes: [...], aliases: [...]}` |
-| 処置 | `codes/data/clinosim-procedure-catalog.yaml` | `bedside: [{type, cpt, k_code, name: {en, ja}, anesthesia, aftercare, emergent, duration_minutes: {mean, sd, min, max}}]` (`emergent` は性質上救急の処置種別、`procedure_is_emergent`。`duration_minutes` は所要時間の分布、`procedure_duration`。いずれも Issue #3550)、`named: [{type, name: {en, ja}}]` (bedside 以外で記録される処置種別の名称。`Procedure.code.text` に使う)、`specimens: {<type>: [<specimen_type key>]}` (切除が病理に送る組織、Issue #3284、`procedure_specimens`) |
+| 処置 | `codes/data/clinosim-procedure-catalog.yaml` | `bedside: [{type, cpt, k_code, name: {en, ja}, anesthesia, aftercare, emergent, duration_minutes: {mean, sd, min, max}}]` (`emergent` は性質上救急の処置種別、`procedure_is_emergent`。`duration_minutes` は所要時間の分布、`procedure_duration`。いずれも Issue #3550)、`named: [{type, name: {en, ja}}]` (bedside 以外で記録される処置種別の名称。`Procedure.code.text` に使う)、`implants: {<operation>: [<implant name>]}` (手術が体内に残す機器)、`specimens: {<type>: [<specimen_type key>]}` (切除が病理に送る組織、Issue #3284、`procedure_specimens`) |
 | 職種 | `codes/data/clinosim-clinician-role.yaml` | `<role>: {title: {en, ja}, staff_prefix, suffix: {en, ja}, practitioner_role, qualification: {code, display: {en, ja}}}` |
 | 診療科 | `locale/shared/department_display.yaml` | `<dept>: {en, ja, specialty_snomed}` |
 
@@ -255,7 +256,7 @@ Guard: `tests/unit/output/test_immunization_program_3660.py`。
 | 小児の急性疾患 (`visit_condition_id` が小児スケジュールの `presentations` の項目、`pediatric.calendar.is_acute_illness_condition`) | 11429006 Consultation |
 | 主訴が `Follow-up`・`フォローアップ`・`Post-discharge` で始まる、または診断のあるその他の受診 | 185349003 Encounter for check up |
 
-185349003 とした受診は、US 向けでは SNOMED の coding と display を保ったまま (日本向けは §3.4 の処理で coding を外す)、`Encounter.type.text` を simulator の visit type (レコード自身の encounter の `condition_event.visit_type`、Issue #3875) で命名する。同 YAML の `type_text` 表が visit type (`chronic_followup`・`chemo_visit`・`post_discharge`・`health_screening`・`pediatric_visit`) ごとの英語・日本語の text と、未登録 type 用の中立な `default` を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。
+185349003 とした受診は、US 向けでは SNOMED の coding と display を保ったまま (日本向けは §3.4 の処理で coding を外す)、`Encounter.type.text` を simulator の visit type (レコード自身の encounter の `condition_event.visit_type`、Issue #3875) で命名する。同 YAML の `type_text` 表が `by_visit_type` の下に visit type (`chronic_followup`・`chemo_visit`・`post_discharge`・`dialysis_visit`・`rehab_visit`・`wound_care_followup`・`health_screening`・`protocol_visit`・`pediatric_visit`) ごとの英語・日本語の text と、未登録 type 用の中立な `default` (「Follow-up visit」、再診外来) を持つ。言語が欠ければ英語に fallback する。定期健診は小児の健診 (well-child) の text にのみ使い、check-up 語の日本語 display (定期健診外来受診) をフォローアップの text にしない。
 
 Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/pediatric/test_acute_illness_single_source_3657.py` は、受診記録の理由表の急性疾患 condition を小児 presentations と一致させる。
 
@@ -278,7 +279,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `code_system(system)` / `system_keys()` | 体系の `CodeSystem` インスタンス (§2.3) / 全体系を走査するテスト用の全システムキー | `None` / — |
 | `jp_clins_lab_system(kind)` / `jlac10_display(code, lang)` | JP 検査 CodeSystem URI / JLAC10 表示名 | 例外 / `None` |
 | `codes.loinc`: `loinc_display`, `loinc_coding` | LOINC 表示名 / Coding | `None` / display なし coding |
-| `codes.loinc`: `loinc_for(kind, key)`, `loinc_map(kind)` | 内部キーの LOINC コード (`codes/data/loinc-maps.yaml`: anthropometric、blood_group、care_level、report、section、apgar、newborn_screen) | 未知の kind / key は `KeyError` |
+| `codes.loinc`: `loinc_for(kind, key)`, `loinc_map(kind)` | 内部キーの LOINC コード (`codes/data/loinc-maps.yaml`: anthropometric、vital_sign、blood_group、care_level、report、section、apgar、newborn_screen) | 未知の kind / key は `KeyError` |
 | `modules.document.narrative.registry.document_loinc(doc_type)` | 文書種別の LOINC コード。`document_type_specs.yaml` に 1 度だけ定義する | 未知の種別は例外 |
 | `codes.valuesets`: `concept_group`, `has_condition`, `patient_condition_names`, `code_by_chronic_prefix` | value set の該当判定 | 未知のグループは `KeyError` |
 | `codes.drugs`: `resolve_drug`, `get_drug`, `find_drug`, `drug_key(ref)`, `same_drug(a, b)` | 薬の同定。同一性キー (カタログ id、なければ正規化した名前) と、2 つの参照が同じ薬か (部分一致は使わない) | 例外 / `None` / `""` / `False` |
@@ -296,7 +297,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `modules.observation.engine.reported_lab_value(lab_name, value, unit, country)`, `reported_lab_results(lab_results, country)` | 国が報告する単位での検査値 (Issue #3011): `locale/<cc>/reference_range_lab.yaml` の `reporting_units` (`{unit, from, factor, decimals}`、例: JP の CRP mg/L → mg/dL) が内部値を換算し、その検査項目の `ranges` は報告単位で書く。CIF・フラグ・閾値は内部単位のまま、FHIR Observation・叙述の文脈・入院経過の要約は換算後の値を報告する | 値と単位はそのまま |
 | `codes.prefectures.prefecture_code(name)` | JIS X 0401 コード | `""` |
 | `codes.snomed_concepts` | ロジックで使う名前付き SNOMED 概念 | — |
-| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED 表示名 / 内部キー → コード (`route`、`severity`、`abo`、`rh`、`cchd_site`、`encounter_type`、`oxygen_device`、`consciousness_level`、`stage`、`procedure_category`、`order_category`、`specimen_type`、`newborn_screen`。`codes/data/snomed-maps.yaml`) / 処置・オーダの自由文字列 → コード (`codes/data/procedure-phrase-to-snomed.yaml` で最初に合う語句) | `None` / `None` / `KeyError` / `None` |
+| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED 表示名 / 内部キー → コード (`route`、`severity`、`abo`、`rh`、`antibody_screen`、`cchd_site`、`encounter_type`、`oxygen_device`、`consciousness_level`、`stage`、`procedure_category`、`order_category`、`specimen_type`、`newborn_screen`、`laterality`、`coronary_vessel`、`arterial_access_site`、`central_vein`。`codes/data/snomed-maps.yaml`) / 処置・オーダの自由文字列 → コード (`codes/data/procedure-phrase-to-snomed.yaml` で最初に合う語句) | `None` / `None` / `KeyError` / `None` |
 
 `lookup(system, code, lang)` は、見つからないときに `""` を返す `display(...)` で、コード自身は返さない。新しいコードでは `display(...) or <明示的な代替>` を使う。
 
