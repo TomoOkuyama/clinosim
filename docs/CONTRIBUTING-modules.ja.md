@@ -581,7 +581,7 @@ from clinosim.codes import display
 name = display("icd-10-cm", "I50.9", lang) or "<明示的な fallback>"  # 見つからなければ None
 ```
 
-`display()` は要求言語、次に英語のテキストを返し、コードが未登録なら `None` を返す。code 自身を返すことはなく、fallback は呼び出し側が選ぶ (code-mapping spec §4.1、§6.2、§9)。`lookup()` は見つからないと `""` を返し、新規コードでは使わない。
+`display()` は要求言語、次に英語のテキストを返し、コードが未登録なら `None` を返す。code 自身を返すことはなく、fallback は呼び出し側が選ぶ (code-mapping spec §4.1、§6.2、§9)。`lookup()` は同じ呼び出しで、見つからないと `None` の代わりに `""` を返す。新規コードでは使わない。
 
 > **アンチパターン:** 手書きの display dict (code → name) を新設しない。code を display としてそのまま出さない。名称は出力時に `display(system, code, lang)` と明示的な fallback で解決する ([`code-mapping-and-localization-spec.ja.md`](design-guides/code-mapping-and-localization-spec.ja.md) §4.1、§9 を参照)。
 
@@ -596,18 +596,18 @@ uri = get_system_uri("snomed-ct")  # FHIR system URI を文字列リテラルで
 
 ### 国→コード体系の選択は `system_key_for()`
 
-「JP は JLAC10 / ICD-10 (WHO) / YJ / K-codes、それ以外は LOINC / ICD-10-CM / RxNorm / CPT」という国→code system 選択は、必ず `clinosim.codes.system_key_for(kind, country)` を使います(single source of truth):
+「JP は JLAC10 / ICD-10 (MHLW 版、`icd-10-mhlw`) / YJ / K-codes、それ以外は LOINC / ICD-10-CM / RxNorm / CPT」という国→code system 選択は、必ず `clinosim.codes.system_key_for(kind, country)` を使います(single source of truth):
 
 ```python
 from clinosim.codes import system_key_for
 
 system = system_key_for("lab", country)        # JP → "jlac10", 他 → "loinc"
-system = system_key_for("diagnosis", country)  # JP → "icd-10", 他 → "icd-10-cm"
+system = system_key_for("diagnosis", country)  # JP → "icd-10-mhlw", 他 → "icd-10-cm"
 system = system_key_for("drug", country)       # JP → "yj",     他 → "rxnorm"
 system = system_key_for("procedure", country)  # JP → "k-codes", 他 → "cpt"
 ```
 
-- `kind` は `"lab"` / `"diagnosis"` / `"drug"` / `"procedure"` の 4 種。未知の kind は `KeyError` で fail-loud(silent fallback しない)。
+- `kind` は `"lab"` / `"diagnosis"` / `"drug"` / `"procedure"` / `"microbiology"` の 5 種 (最後は検査と同じ体系に対応: `jlac10` / `loinc`)。未知の kind は `KeyError` で fail-loud(silent fallback しない)。
 - `country` は case-insensitive(内部で JP 判定を正規化)。
 
 > **アンチパターン:** `"jlac10" if country == "JP" else "loinc"` のような inline 分岐を builder / simulator の call site に書かない。同じ選択を複数箇所に inline すると、新 code system 追加時に一部 call site だけ更新漏れする。
