@@ -1,14 +1,13 @@
 # コードシステムと権威ソース
 
-`clinosim/codes/` は国際標準コードシステムを集約、全て英語 display
-付き (日本語はオプション)。
+`clinosim/codes/` は clinosim が出力するコードシステムを集約します。各 registry ファイルは clinosim が使うコードの一覧を持ちます。コードの英語 display は、原典の公開ファイルを同梱している体系 (LOINC、ICD-10-CM、CVX など) ではそのファイルから、それ以外は clinosim 独自の短い名称から取ります (日本語は任意)。SNOMED CT は識別子のみで、名称は利用者自身のライセンス版から読み込みます。CPT は `Coding.display` に名称を書かず、`CodeableConcept.text` に置きます。同梱ファイルのライセンスは [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。
 
 | Key | Name | 用途 | 権威ソース |
 | --- | --- | --- | --- |
 | `icd-10-cm` | ICD-10-CM | US 診断 | [CMS](https://www.cms.gov/medicare/coding-billing/icd-10-codes) |
-| `icd-10` | WHO ICD-10 | JP 診断 | [WHO](https://icd.who.int/browse10/) |
+| `icd-10` | WHO ICD-10 (JP の診断は同じデータを共有する `icd-10-mhlw` キーを使う) | JP 診断 | [WHO](https://icd.who.int/browse10/) |
 | `loinc` | LOINC | 検査、vital、臨床文書型 | [Regenstrief](https://loinc.org/) |
-| `snomed-ct` | SNOMED CT (subset) | Procedure category、performer role、body site、outcome、complication | [SNOMED International](https://www.snomed.org/) |
+| `snomed-ct` | SNOMED CT (識別子のみ) | 手技カテゴリ、検体種別、左右、重症度、投与経路など、コード化する各項目の概念識別子 | [SNOMED International](https://www.snomed.org/) |
 | `jlac10` | JLAC10 | JP 検査コード | [JSLM (日本臨床検査医学会)](https://www.jslm.org/committees/code/) |
 | `rxnorm` | RxNorm | US 薬剤 | [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/) |
 | `yj` | YJ codes | JP 薬剤 | MHLW 薬価基準 |
@@ -34,7 +33,7 @@ ED・JP 専用文書を含む国別の全一覧は
 ### コードシステム使用 (FHIR Observation 例)
 
 ```python
-from clinosim.codes import lookup, get_system_uri
+from clinosim.codes import display, get_system_uri
 
 # CIF データはコードのみ
 crp_code = "1988-5"  # LOINC
@@ -46,7 +45,7 @@ obs = {
         "coding": [{
             "system": get_system_uri("loinc"),
             "code": crp_code,
-            "display": lookup("loinc", crp_code, "en"),
+            "display": display("loinc", crp_code, "en"),  # 未登録なら None
         }],
     },
     "valueQuantity": {"value": 38.2, "unit": "mg/L"},
