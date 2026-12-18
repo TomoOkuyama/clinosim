@@ -66,7 +66,7 @@ from clinosim.modules.validator.event_refs import (
 `event_refs` は `LifeEvent.disease_id` と `ConditionEvent.ground_truth_diseases` の値の宣言済み語彙 (Issue #2291。simulator から移動、Issue #3998)。consistency check が唯一の利用者。
 
 `BenchmarkResult.__post_init__` が各 row を自動採点 — 生成値が
-expected range 内なら `pass`、±50 % 拡大範囲内なら `warn`、それ以外は
+expected range 内なら `pass`、範囲を `[0.5 x 下限, 1.5 x 上限]` に広げた範囲内なら `warn`、それ以外は
 `fail`。
 
 ## 決定論
@@ -116,7 +116,7 @@ clinosim/modules/validator/
   event_refs.py                  EVENT_LABELS / event_ref_kind (LifeEvent.disease_id / ground_truth_diseases の名前空間)
   reference_data/
     los_benchmarks.yaml          国別の在院日数 benchmark (Issue #3184)
-  SPEC.md                        拡張設計参考 (runtime data ではない)
+  SPEC.md                        validator の仕様 (実装どおり)
 ```
 
 **`audit.py` / `enricher.py` は存在しない**。
