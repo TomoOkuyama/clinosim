@@ -9,16 +9,20 @@
 # How to edit: Text edit only; keep the quoting of the codes. Each key is a section number as recorded in
 #   clinosim/codes/data/k-codes.yaml; its value is a list of rows, tried in order, the first that fits wins. A row has
 #   `code` (the 9-digit code, in quotes) and optionally `type` (the procedure type as recorded, compared without regard
-#   to case), `min_minutes` and `max_minutes` (the recorded length of the procedure, both ends included). Every code must
-#   be a code of the master as listed in the jpfhir-terminology package (fetch it with `clinosim terminology fetch
-#   --country jp`; the name shown in the output is read from that package, never written here). A section whose recorded
-#   procedure matches several master rows that differ in something clinosim does not record (the size of a wound, the
-#   class of the hospital) gets no row unless one row is the plain reading; the choice is then explained next to it.
-#   A section the package does not list has no row: take the code from the master itself, never invent one.
+#   to case), `min_minutes` and `max_minutes` (the recorded length of the procedure, both ends included). The `types`
+#   part does the same for a procedure that is recorded without a section number (an examination that carries only its
+#   CPT code): its key is the procedure type as recorded, compared without regard to case. Every code must be a code of
+#   the master as listed in the jpfhir-terminology package (fetch it with `clinosim terminology fetch --country jp`; the
+#   name shown in the output is read from that package, never written here). A section whose recorded procedure matches
+#   several master rows that differ in something clinosim does not record (the size of a wound, the class of the
+#   hospital) gets no row unless one row is the plain reading; the choice is then explained next to it. A section or
+#   type with no row is listed, with the reason, in "Left without a row" at the end of this file. Take a code from
+#   the master itself (the 医科診療行為マスター file of the 支払基金), never invent one.
 # Units: minutes for min_minutes and max_minutes; the codes have no unit.
 # Source: 社会保険診療報酬支払基金 診療行為マスター (レセプト電算処理システム用), as listed in the JP_ProcedureCodesMedical_CS
-#   CodeSystem of jpfhir-terminology 2.2606.0 (a fragment of the master that carries the first 2000 rows); the section
-#   numbers are those of the fee schedule (診療報酬点数表) in clinosim/codes/data/k-codes.yaml.
+#   CodeSystem of jpfhir-terminology 2.2611.0 (all 9,569 rows of the master), checked against the master file
+#   s_ALL20261201 (the 基本名称 and the 点数表区分番号 of each line); the section numbers are those of the fee schedule
+#   (診療報酬点数表) in clinosim/codes/data/k-codes.yaml.
 # Terms: Receipt code = the 9-digit code of one billing line of the master (診療行為コード); the first digit of the
 #   section it belongs to is 1 and the next digit gives the part of the fee schedule (13 injection, 14 procedure, 15
 #   surgery). Section number = the fee schedule's number for a group of billing lines (J038 = artificial kidney). More:
@@ -27,7 +31,7 @@
 metadata:
   kind: country-mapping
   name: code_mapping_procedure_receipt
-  source: "社会保険診療報酬支払基金 医科診療行為マスター; jpfhir-terminology 2.2606.0 JP_ProcedureCodesMedical_CS"
+  source: "社会保険診療報酬支払基金 医科診療行為マスター; jpfhir-terminology 2.2611.0 JP_ProcedureCodesMedical_CS"
 
 sections:
   # --- 注射 (injection) ---
@@ -64,3 +68,65 @@ sections:
   # --- 手術 (surgery) ---
   K0004: [{code: "150001010"}]   # 創傷処理（筋肉、臓器に達しないもの（長径５センチメートル未満））
   K0444: [{code: "150016810"}]   # 骨折非観血的整復術（前腕）
+
+  # --- 検査 (examinations) ---
+  D208: [{code: "160068410"}]   # 心電図検査（四肢単極誘導及び胸部誘導を含む最低１２誘導）: the recorded 12-lead ECG
+  # Ultrasound is split by what is examined. The recorded transthoracic echocardiography is the heart line; the
+  # abdominal ultrasound of the type table below is the chest-and-abdomen line.
+  D215:
+    - {type: echocardiography, code: "160072510"}   # 超音波検査（心臓超音波検査）（経胸壁心エコー法）
+  # Invasive arterial pressure is billed per hour class; the recorded length of the insertion decides.
+  D225:
+    - {max_minutes: 60, code: "160074010"}   # 観血的動脈圧測定（１時間以内の場合）
+    - {min_minutes: 61, code: "160074210"}   # 観血的動脈圧測定（１時間を超えた場合）（１日につき）
+  D302: [{code: "160092810"}]   # 気管支ファイバースコピー
+  # The master lists the lumbar, thoracic and cervical puncture as three lines with the same section number; the
+  # recorded procedure is the lumbar puncture.
+  D403: [{code: "160096610"}]   # 腰椎穿刺（脳脊髄圧測定を含む）
+
+  # --- 手術 (surgery), more ---
+  K0463: [{code: "150019210"}]   # 骨折観血的手術（大腿骨骨折観血的手術）
+  K0464: [{code: "150019310"}]   # 骨折観血的手術（前腕骨骨折観血的手術）
+  K0812: [{code: "150049510"}]   # 人工骨頭挿入術（股関節人工骨頭挿入術）
+  K0823: [{code: "150050510"}]   # 人工関節置換術（人工膝関節置換術）
+  K1643: [{code: "150069710"}]   # 頭蓋内血腫除去術（開頭して行うもの）（脳内のもの）
+  # The master splits PCI by the indication (急性心筋梗塞 / 不安定狭心症 / その他). clinosim records a PCI only for an acute
+  # myocardial infarction stay (procedure_rules.yaml: acute_mi), so the acute-myocardial-infarction line is the one the
+  # record states.
+  K546: [{code: "150374910"}]   # 経皮的冠動脈形成術（急性心筋梗塞に対するもの）
+  # The master splits pacemaker implantation by the electrode (心筋電極 / 経静脈電極 / リードレス). clinosim records no
+  # electrode; the transvenous electrode is the plain reading of a modern implantation, so it is the default line.
+  K597: [{code: "150140210"}]   # ペースメーカー移植術（経静脈電極の場合）
+  K636: [{code: "150160010"}]   # 試験開腹術
+  # The master splits transfusion by the blood product (自家採血 / 保存血液 / 自己血 ...), per 200 mL, and the first and later
+  # units. clinosim records neither product nor volume; stored allogeneic blood is the plain reading of a transfusion
+  # order and one recorded transfusion is billed from its first unit, so 保存血液輸血 １回目 is the default line.
+  K920: [{code: "150224910"}]   # 保存血液輸血（２００ｍＬごとに）（１回目）
+
+# Procedures recorded without a section number: only the CPT code of the procedure is in the record, and the master
+# has one plain line for it.
+types:
+  Abdominal ultrasound: [{code: "160072210"}]   # 超音波検査（断層撮影法（心臓超音波検査を除く。））（その他の場合）（胸腹部）
+  Esophagogastroduodenoscopy: [{code: "160093810"}]   # 胃・十二指腸ファイバースコピー
+
+# Left without a row (the section number or the text stays), and why:
+#   Lines the master splits by something clinosim does not record, with no plain reading:
+#     K002 デブリードマン, K013 分層植皮術 (wound area); K142 脊椎固定術 etc. (the number of vertebral levels and the
+#     technique; the master's only K142 line is the two-level one); K719 結腸切除術 (the extent of the resection);
+#     K898 帝王切開術 (emergency or elective); K909 流産手術 (the weeks of pregnancy; an induced termination is not
+#     billed to insurance); M001 体外照射 (the kind of irradiation, the number of fields and the session); D206 心臓
+#     カテーテル法 (left or right heart); E200 CT撮影 and E202 MRI撮影 (the detector class and field strength of the
+#     machine); D313 大腸内視鏡検査 (how far the colon was examined); D237 終夜睡眠ポリグラフィー (the facility class);
+#     G004 点滴注射 (age, volume, inpatient or outpatient); J122 casts other than the short-arm splint (limb part).
+#   Not in the JP Core code system: G003-2 薬液膀胱内注入 (the master has the line 130902310, but the 9,569 rows of
+#     JP_ProcedureCodesMedical_CS in jpfhir-terminology 2.2611.0 do not list it, so a validator reports it as an unknown
+#     code; it is mapped when the code system lists it).
+#   No billable line of the master:
+#     peripheral intravenous access, ice pack, warm compress, dressing, triangular bandage, elastic bandage, cervical
+#     collar, cold-water irrigation, fasting before endoscopy, procedural sedation, tissue adhesive (nursing care or
+#     materials that the master does not list as a line; the injection and procedure fees include them);
+#     CPAP therapy (the master's CPAP lines are the in-hospital ventilatory support of J045 and the home-therapy
+#     management fees of C107-2 and C165, not a sleep-apnea therapy session); newborn hearing and metabolic screening
+#     (a public screening programme; the master's tandem-mass line D010 8 is the diagnostic test for a suspected
+#     disease); screening mammography (a health-check item; the master's E001 mammography line is the diagnosis of a
+#     patient examined for disease).

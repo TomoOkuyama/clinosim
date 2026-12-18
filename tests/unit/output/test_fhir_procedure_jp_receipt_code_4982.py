@@ -64,7 +64,7 @@ def test_every_table_code_is_a_nine_digit_master_code() -> None:
         ("J122", "short_arm_splint", 15, "140041850"),
         ("J122", "other_cast", 15, ""),
         ("J038", "unknown", 240, ""),
-        ("D208", "ecg_12lead", 10, ""),
+        ("D898", "unknown", 10, ""),
     ],
 )
 def test_resolver(section: str, proc_type: str, minutes: int, expected: str) -> None:

@@ -269,7 +269,7 @@ def _build_procedure(
     _coding_display = primary_display
     _receipt = (
         jp_receipt_code(country, primary_code, proc_type, proc.get("duration_minutes"))
-        if primary_code and not own_is_cpt and not _primary_system_key_override
+        if not own_is_cpt and not _primary_system_key_override
         else ""
     )
     if _receipt:
@@ -279,7 +279,7 @@ def _build_procedure(
     _primary_coding: dict[str, Any] = {"system": _primary_system, "code": _primary_code}
     if not withholds_coding_display(_primary_system):
         _primary_coding["display"] = _coding_display
-    coding_entries: list[dict[str, Any]] = [_primary_coding] if primary_code and not _drop_primary else []
+    coding_entries: list[dict[str, Any]] = [_primary_coding] if (primary_code or _receipt) and not _drop_primary else []
     if coding_entries and _primary_system_key_override:
         # Issue #3081: a code pinned to its own system (the SNOMED CT newborn
         # screens) carries that system's display, English for an
