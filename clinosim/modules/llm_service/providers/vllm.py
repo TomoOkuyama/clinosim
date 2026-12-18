@@ -37,8 +37,7 @@ class VLLMProvider:
         # OpenAI-compat response_format for structured output (json_object
         # / json_schema). vLLM 0.27+ forwards this to xgrammar-based
         # constrained decoding, guaranteeing the emitted tokens satisfy
-        # the schema. clinosim uses this via
-        # verify/llm_service_vllm_guided.yaml (Fix C) to drive
+        # the schema. Setting it drives the
         # `template_seed_bundle: JSON parse failed` fallback to zero.
         self.response_format = config.get("response_format", None)
 
