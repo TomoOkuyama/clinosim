@@ -2,7 +2,7 @@
 
 ## 概要
 
-Tier 1 #3 α-min-2 always-on AD-55 Module。全 ED (emergency) encounter に対し
+常時有効の module (AD-55)。全 ED (emergency) encounter に対し
 triage level (JP は JTAS / US は ESI) + arrival mode (walk-in /
 ambulance / private_vehicle / police / helicopter) をサンプリングし、
 `Encounter.triage_data` に書き込む (`acuity_score` は `None` のまま)。
@@ -98,7 +98,7 @@ from clinosim.modules.triage.arrival_vitals import (
 
 ## 決定論
 
-- サブ seed オフセット `0x5452` (`"TR"`、Tier 1 #3 α-min-2 PR1) —
+- サブ seed オフセット `0x5452` (`"TR"`) —
   [`clinosim/seeding.py`](../../seeding.py) の
   `ENRICHER_SEED_OFFSETS["triage"]` に登録済み。
 - Per-encounter RNG:

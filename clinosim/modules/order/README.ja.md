@@ -32,7 +32,7 @@ ServiceRequest への `basedOn` を持つことを要求する
 ## Scope
 
 - **In scope**: `place_admission_orders`, `place_daily_lab_orders`,
-  `place_imaging_orders` (Tier 1 #2 imaging-chain DRY entry point)、
+  `place_imaging_orders` (画像検査オーダー連鎖の単一の入口)、
   `drop_legacy_duplicate_imaging` (旧 `admission_orders.imaging` の
   表示名 order は、同 modality・同 report group の構造化 day-0 imaging
   order があるとき、または全身 study で同 modality の構造化 order が

@@ -62,7 +62,7 @@ from clinosim.locale.text import (
 ```
 
 The list above is a commonly used subset: `clinosim.locale.loader`
-re-exports 96 names in its `__all__` — 60 `load_*` functions plus
+re-exports 103 names in its `__all__` — 62 `load_*` functions plus
 display / code-lookup helpers (`drug_code`, `lab_code`,
 `map_diagnosis_code`, `department_display`, `lab_display`,
 `lab_result_display` (qualitative results from `shared/lab_result_terms.yaml`,
@@ -110,7 +110,7 @@ via `yaml.safe_load`, which is deterministic byte-in → dict-out.
 - **`_country_dir(country)`** — the locale directory is the lower-case
   country code. The supported countries are the directories that hold a
   `country.yaml` (`clinosim.country_profile.supported_countries`).
-- **P2-14 safeguard** — `_country_dir` rejects any resolved directory
+- **Safeguard** — `_country_dir` rejects any resolved directory
   name that starts with `_`. This prevents `_template/` (the
   new-locale scaffold) from ever being usable as a real country —
   attempting `country="_template"` raises `ValueError`. Adding a new
@@ -130,7 +130,7 @@ via `yaml.safe_load`, which is deterministic byte-in → dict-out.
 clinosim/locale/
   __init__.py                     (empty by design — import direct
                                    from .loader / .text)
-  loader.py                       re-export facade (96 names, 60 of
+  loader.py                       re-export facade (103 names, 62 of
                                    them public load_* functions)
   _io.py                          shared YAML primitives (_LOCALE_DIR,
                                    _country_dir,
@@ -157,7 +157,7 @@ clinosim/locale/
                                    inherits (Issue #3140; loaded and
                                    validated by clinosim.country_profile;
                                    docs/design-guides/country-profile-spec.md)
-  us/                             US-specific bundle (23 YAMLs):
+  us/                             US-specific bundle (25 YAMLs):
                                    addresses, ambulatory_visit_length,
                                    care_practice, ckd_under60_prevalence,
                                    clinic_calendar,
@@ -169,13 +169,15 @@ clinosim/locale/
                                    family_history_prevalence, formatting,
                                    identity, immunization_schedule,
                                    population_genetics,
+                                   maintenance_dialysis_share, sogi_demographics,
                                    marital_status (census marital status by
                                    sex and age band, and the emergency-contact
                                    relationship conditional on it,
                                    Issue #3189), names, reference_range_lab
-  jp/                             JP-specific bundle (31 YAMLs — the US
-                                   set minus ckd_under60_prevalence and
-                                   code_mapping_drug, plus
+  jp/                             JP-specific bundle (37 YAMLs — the US
+                                   set minus ckd_under60_prevalence,
+                                   code_mapping_drug and sogi_demographics, plus
+                                   code_mapping_{icd10_form,loinc,medication_category,procedure_receipt,snomed},
                                    care_level_rates,
                                    code_mapping_microbiology,
                                    code_mapping_microbiology_susceptibility,
@@ -191,7 +193,7 @@ clinosim/locale/
                                    practitioner_qualifications,
                                    checkup_questionnaire,
                                    encounter_type_profiles)
-  shared/                         cross-locale data (42 YAMLs), e.g.
+  shared/                         cross-locale data (43 YAMLs), e.g.
                                    actuarial_life_table, chemo_regimens
                                    (chemo regimen library), chronic_followup,
                                    chronic_medications, chronic_onset_min_age,

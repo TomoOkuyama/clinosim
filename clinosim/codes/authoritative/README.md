@@ -29,10 +29,6 @@ Snapshot sizes follow clinosim's emit surface and grow with it, so they
 are not listed above; count a snapshot's entries with
 `len(json.load(open(path))["concept"])`.
 
-Follow-on snapshots (MEDIS / BCP-47 etc.; never SNOMED CT, which clinosim does not bundle) are
-tracked in the design guide and land in subsequent PRs as each Chain migrates
-to the framework.
-
 ## Verifying a new YJ code
 
 A YJ code that clinosim emits must be listed in the MEDIS 医薬品HOTコードマスター;

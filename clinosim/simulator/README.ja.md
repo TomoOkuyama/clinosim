@@ -11,7 +11,8 @@ EHR コホートに変換するトップレベルエントリポイントです�
 enricher パス、出力シリアライズ、`clinosim` CLI サブコマンド (canonical は `simulate`。`generate` は
 deprecation alias として残存。他: `test-disease` / `test-encounter` /
 `validate` / `list-diseases` / `narrate` / `export-fhir` /
-`enumerate` / `diff` / `regenerate-goldens` / `check-narratives`。
+`enumerate` / `diff` / `regenerate-goldens` / `check-narratives` /
+`catalog-codes` / `terminology`。
 加えて、各パッケージから wire される委譲 subparser `audit` /
 `dataset` / `eval` / `benchmark`) をオーケストレートします。
 
@@ -118,9 +119,8 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - `clinosim.codes` — emit 時のコード lookup。
 - `clinosim.log` — 構造化 JSONL シミュレーションログ (`simulator.log`。Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`)。
 - `clinosim.modules.clinical_course.complication_handlers` — 合併症アクションの handler (`run_complication_handlers`、`context.ComplicationActionContext`、`ComplicationActionEvent`、`OXYGEN_SUPPORT_NIV`)。`daily_loop._apply_complications` が `_StayComplicationActions` の上で実行する (Issue #4183)。
-- `clinosim.modules.clinical_course.complication_handlers` (Issue #4182) — `context.TREATMENT_ORDER`: `daily_loop._apply_complications` はそれより前の handler (合併症の抗菌薬)、`_treat_complication`、残りの handler の順に実行する。`_StayComplicationActions` は `encounter_id`、`patient_id`、`country`、`attending_id`、`running`、`running_medication_names`、`gate_medication_orders` (`medication_pipeline.apply_drug_safety_gate_to_orders` の上)、`chart` (`chart_new_orders` の上) も実装する。
-- `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `complication_stop_orders`、`log_anticoagulation_withhold`、`localize_complication_name`。`daily_loop._treat_complication`、`_stop_complication_drugs`、`_start_complication_treatment` が入院の `_StayComplicationActions` を渡して呼ぶ。`_StayComplicationActions` は `still_running` (`_running_order` の上)、`dvt_prophylaxis_planned`、`protocol_drugs`、`log_safety_skip` も実装する。
-- `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4185) — 治療 / 中止の段階は handler 20 (`TREATMENT`) になった。`daily_loop._apply_complications` は `run_complication_handlers(event, actions)` を 1 回だけ呼ぶ (`before` / `after` の分割、`_treat_complication`、`_stop_complication_drugs`、`_start_complication_treatment` はなくなった)。`_StayComplicationActions` は `patient`、`admission_time`、`lab_results`、`active_complications`、`principal_icd_code`、`encounter_weight_kg` (`population.encounter_anthropometry.encounter_weight_kg` の上)、`creatinine_clearance` (`renal.renal_antibiotic_dose.creatinine_clearance` の上)、`gate_medication_orders_against` (`medication_pipeline.apply_drug_safety_gate_to_orders` の上。`gate_medication_orders` は在宅薬を加えてこれを呼ぶ) も実装する。
+- `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `complication_stop_orders`、`log_anticoagulation_withhold`、`localize_complication_name`。治療 handler (handler 20、`TREATMENT`、Issue #4185) が入院の `_StayComplicationActions` を渡して呼ぶ。
+- `_StayComplicationActions` (`daily_loop.py`) は handler の context を実装する: `encounter_id`、`patient_id`、`country`、`attending_id`、`patient`、`admission_time`、`lab_results`、`active_complications`、`principal_icd_code`、`running` (`has_placed_order`)、`still_running` (`running_order(...) is not None`)、`running_medication_names`、`dvt_prophylaxis_planned`、`protocol_drugs`、`log_safety_skip`、`chart` (`chart_new_orders` の上)、`encounter_weight_kg` (`population.encounter_anthropometry.encounter_weight_kg` の上)、`creatinine_clearance` (`renal.renal_antibiotic_dose.creatinine_clearance` の上)、`gate_medication_orders_against` と `gate_medication_orders` (どちらも `medication_pipeline.apply_drug_safety_gate_to_orders` の上。後者は在宅薬を加える)。`daily_loop._apply_complications` は `run_complication_handlers(event, actions)` を 1 回だけ呼ぶ。
 - `clinosim.modules.order.mar` (Issue #4206) — `generate_mar`、日々の MAR (`medication_pipeline.py` から移動)。`daily_loop._run_daily_loop`、`daily_loop.chart_new_orders`、`unknown_condition._simulate_unknown_condition` が呼ぶ。
 - `clinosim.modules.order.medication_course` (Issue #4187) — `running_order` と `has_placed_order`。`run.orders` に対する入院中の実施中オーダーの問い (削除した非公開の `_running_order` と `_running_drug` に代わる)。`_StayComplicationActions.still_running` は `running_order(...) is not None`、`_StayComplicationActions.running` は `has_placed_order` である。
 - `clinosim.modules.order.dose_placement` と `clinosim.modules.order.renal_placement` — オーダーを出す時点で決める用量: `dose_placement.decide_dose_at_placement` (`daily_loop._decide_dose_at_placement` が呼び、日次ループのオーダー発行箇所と `_StayComplicationActions.decide_doses_at_placement` がそれを通る)、`renal_placement.renal_dose_changes` (`daily_loop`)、`renal_placement.decide_renal_dose_at_placement` (`unknown_condition._simulate_unknown_condition`)、`renal_placement.decide_home_medication_renal_dose` (`medication_pipeline._generate_home_medication_orders`)。
@@ -146,7 +146,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
   ウィンドウ、日次ループタイミング、退院ゲート、ED トリアージ、
   forced-scenario ゲート、LOC 遷移、酸素療法トリガ、スケジューリング、
   LOS 形状、unknown-condition 挙動、vitals cadence) は専用の
-  `_<area>_thresholds.py` モジュール (14 ファイル、下のディレクトリ
+  `_<area>_thresholds.py` モジュール (11 ファイル、下のディレクトリ
   構成参照) に抽出。単一の定数監査 sweep でシミュレーションロジック
   を歩くことなく全運用チューナブルを発見できる。
 
@@ -289,7 +289,7 @@ forward ループとフェーズ (`phases/`、7 モジュール + `__init__.py`)
   enumerate.py           網羅列挙モード (`clinosim enumerate`)
 ```
 
-CLI サブコマンドハンドラ (12 ファイル):
+CLI サブコマンドハンドラ (13 ファイル):
 
 ```
   cli_common.py          共有 CLI ユーティリティ
@@ -304,6 +304,7 @@ CLI サブコマンドハンドラ (12 ファイル):
   cli_test_disease.py    `clinosim test-disease` サブコマンド
   cli_test_encounter.py  `clinosim test-encounter` サブコマンド
   cli_catalog_codes.py   `clinosim catalog-codes` サブコマンド (リリースが出力しうる全コードのカタログ、Issue #3763)
+  cli_terminology.py     `clinosim terminology` サブコマンド (外部の用語集と FHIR パッケージの表示・取得・取り込み)
 ```
 
 リファレンスデータ (`reference_data/`、12 YAML):
@@ -322,7 +323,7 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/post_discharge_rehab.yaml   在宅退院後にリハビリテーションコースへ通う疾患と、参加確率・開始遅延・回数の帯 (rehab_courses.py)
 ```
 
-抽出済閾値定数 (13 ファイル、`_<area>_thresholds.py`):
+抽出済閾値定数 (11 ファイル、`_<area>_thresholds.py`):
 
 ```
   _adl_thresholds.py

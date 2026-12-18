@@ -30,8 +30,7 @@ v3-RoleCode (FTH/MTH, BRO/SIS, SON/DAU, HUSB/WIFE。続柄 slug と性別から�
   年齢 + 性別スケールの baseline vitals (BP 4 種 / HR / RR / SpO₂ /
   体温)、delirium-risk beta parameter (高齢 + dementia premium 付)、
   `_generate_stage` の重み付き stage サンプリングと
-  `STAGE_SEVERITY` score lookup による慢性疾患活性化 (Issue #637
-  PR-D refactor)、disease profile 由来の常用薬導出、国 / 年齢別
+  `STAGE_SEVERITY` score lookup による慢性疾患活性化 (Issue #637 の refactor)、disease profile 由来の常用薬導出、国 / 年齢別
   保険サンプリング、表示名の並び + 緊急連絡先氏名サンプリング。加えて `test_patient.py` の
   決定論的 `create_test_patient()` fixture。
 - **Out of scope**: 患者 *生成*
@@ -208,7 +207,7 @@ from clinosim.modules.patient.activator import (
     — 慢性疾患発症日サンプリング。発症日は疾患ごとの最低発症年齢の誕生日 (`locale/shared/chronic_onset_min_age.yaml`、暦年で計算) より前にならない。基準日時点でその年齢に達していない人は当該疾患を持たない (Issue #3834)。
   - `CHRONIC_{CONTROLLED_PROBABILITY,SEVERITY_MILD_PROBABILITY}`。
 - **Stage + severity 表**: [`_severity_activation.py`](_severity_activation.py)
-  (Issue #637 PR-D) —
+  (Issue #637) —
   - per-condition stage weight tuple (CKD / NYHA / GOLD 等)、
     import 時に合計 1.0 を validate。
   - `STAGE_SEVERITY: dict[str, dict[str, float]]` — import 時に
@@ -234,7 +233,7 @@ clinosim/modules/patient/
   activator.py                         activate_patient orchestrator
   _patient_activator_thresholds.py     named threshold (478 LOC, Issue #637)
   _marital.py                          配偶関係と緊急連絡先の続柄 (locale marital_status.yaml、Issue #3189)
-  _severity_activation.py              慢性疾患 stage + severity table (Issue #637 PR-D)
+  _severity_activation.py              慢性疾患 stage + severity table (Issue #637)
   stroke_sequela_stages.py             public な I69.x mRS stage label + weight (Issue #4129)
   medication_timeline.py               ある日に服用中の常用薬 (Issue #3199)
   dialysis_marker.py                   CKD stage G5 の人の維持透析マーカー (person id と salt から導出) (Issue #4644)

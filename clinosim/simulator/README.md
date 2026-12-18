@@ -14,9 +14,9 @@ discharge-gate logic, enricher passes, output serialisation, and the
 `clinosim` CLI subcommands: `simulate` (canonical; `generate` remains
 as a deprecation alias), `test-disease`, `test-encounter`, `validate`,
 `list-diseases`, `narrate`, `export-fhir`, `enumerate`, `diff`,
-`regenerate-goldens`, `check-narratives`, plus the delegated
-subparsers `audit`, `dataset`, `eval`, and `benchmark` wired in from
-their respective packages.
+`regenerate-goldens`, `check-narratives`, `catalog-codes`,
+`terminology`, plus the delegated subparsers `audit`, `dataset`, `eval`,
+and `benchmark` wired in from their respective packages.
 
 ## Scope
 
@@ -122,9 +122,8 @@ Concrete consequences:
 - `clinosim.codes` — code lookup at emit time.
 - `clinosim.log` — the structured JSONL simulation log (`simulator.log`; Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`).
 - `clinosim.modules.clinical_course.complication_handlers` — the complication action handlers (`run_complication_handlers`; `context.ComplicationActionContext`, `ComplicationActionEvent`, `OXYGEN_SUPPORT_NIV`), run by `daily_loop._apply_complications` over `_StayComplicationActions` (Issue #4183).
-- `clinosim.modules.clinical_course.complication_handlers` (Issue #4182) — `context.TREATMENT_ORDER`: `daily_loop._apply_complications` runs the handlers below it (the complication antibiotic), then `_treat_complication`, then the handlers after it; `_StayComplicationActions` also implements `encounter_id`, `patient_id`, `country`, `attending_id`, `running`, `running_medication_names`, `gate_medication_orders` (over `medication_pipeline.apply_drug_safety_gate_to_orders`) and `chart` (over `chart_new_orders`).
-- `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `complication_stop_orders`, `log_anticoagulation_withhold`, `localize_complication_name`, called by `daily_loop._treat_complication`, `_stop_complication_drugs` and `_start_complication_treatment` with the stay's `_StayComplicationActions`, which also implements `still_running` (over `_running_order`), `dvt_prophylaxis_planned`, `protocol_drugs` and `log_safety_skip`.
-- `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4185) — the treatment / stop step is handler 20 (`TREATMENT`): `daily_loop._apply_complications` now makes one `run_complication_handlers(event, actions)` call (the `before` / `after` split, `_treat_complication`, `_stop_complication_drugs` and `_start_complication_treatment` are gone), and `_StayComplicationActions` also implements `patient`, `admission_time`, `lab_results`, `active_complications`, `principal_icd_code`, `encounter_weight_kg` (over `population.encounter_anthropometry.encounter_weight_kg`), `creatinine_clearance` (over `renal.renal_antibiotic_dose.creatinine_clearance`) and `gate_medication_orders_against` (over `medication_pipeline.apply_drug_safety_gate_to_orders`; `gate_medication_orders` adds the home medications and calls it).
+- `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `complication_stop_orders`, `log_anticoagulation_withhold`, `localize_complication_name`, called by the treatment handler (handler 20, `TREATMENT`; Issue #4185) with the stay's `_StayComplicationActions`.
+- `_StayComplicationActions` (`daily_loop.py`) implements the handler context: `encounter_id`, `patient_id`, `country`, `attending_id`, `patient`, `admission_time`, `lab_results`, `active_complications`, `principal_icd_code`, `running` (`has_placed_order`), `still_running` (`running_order(...) is not None`), `running_medication_names`, `dvt_prophylaxis_planned`, `protocol_drugs`, `log_safety_skip`, `chart` (over `chart_new_orders`), `encounter_weight_kg` (over `population.encounter_anthropometry.encounter_weight_kg`), `creatinine_clearance` (over `renal.renal_antibiotic_dose.creatinine_clearance`), `gate_medication_orders_against` and `gate_medication_orders` (both over `medication_pipeline.apply_drug_safety_gate_to_orders`; the second adds the home medications). `daily_loop._apply_complications` makes one `run_complication_handlers(event, actions)` call.
 - `clinosim.modules.order.mar` (Issue #4206) — `generate_mar`, the daily MAR (moved from `medication_pipeline.py`), called by `daily_loop._run_daily_loop`, `daily_loop.chart_new_orders` and `unknown_condition._simulate_unknown_condition`.
 - `clinosim.modules.order.medication_course` (Issue #4187) — `running_order` and `has_placed_order`, the stay's running-order questions over `run.orders` (they replace the removed private `_running_order` and `_running_drug`); `_StayComplicationActions.still_running` is `running_order(...) is not None` and `_StayComplicationActions.running` is `has_placed_order`.
 - `clinosim.modules.order.dose_placement` and `clinosim.modules.order.renal_placement` — the dose decided when an order is placed: `dose_placement.decide_dose_at_placement` (`daily_loop._decide_dose_at_placement`, called at each placement site of the day and by `_StayComplicationActions.decide_doses_at_placement`), `renal_placement.renal_dose_changes` (`daily_loop`), `renal_placement.decide_renal_dose_at_placement` (`unknown_condition._simulate_unknown_condition`) and `renal_placement.decide_home_medication_renal_dose` (`medication_pipeline._generate_home_medication_orders`).
@@ -151,7 +150,7 @@ Concrete consequences:
   gates, ED triage, forced-scenario gates, LOC transitions, oxygen
   therapy triggers, scheduling, LOS shape, unknown-condition
   behavior, vitals cadence) is extracted into a dedicated
-  `_<area>_thresholds.py` module (14 files, listed under Directory
+  `_<area>_thresholds.py` module (11 files, listed under Directory
   contents). This pattern lets a single constants-audit sweep find
   every operational tunable without walking simulation logic.
 
@@ -305,7 +304,7 @@ Helpers (2 files):
   enumerate.py           exhaustive enumeration mode (`clinosim enumerate`)
 ```
 
-CLI subcommand handlers (12 files):
+CLI subcommand handlers (13 files):
 
 ```
   cli_common.py          shared CLI utilities
@@ -320,6 +319,7 @@ CLI subcommand handlers (12 files):
   cli_test_disease.py    `clinosim test-disease` subcommand
   cli_test_encounter.py  `clinosim test-encounter` subcommand
   cli_catalog_codes.py   `clinosim catalog-codes` subcommand (catalog of every code a release can emit, Issue #3763)
+  cli_terminology.py     `clinosim terminology` subcommand (show, fetch and import the external terminologies and FHIR packages)
 ```
 
 Reference data (`reference_data/`, 12 YAMLs):
@@ -338,7 +338,7 @@ Reference data (`reference_data/`, 12 YAMLs):
   reference_data/post_discharge_rehab.yaml   which diseases' home discharges attend a rehabilitation course, with participation, start delay and session bands (rehab_courses.py)
 ```
 
-Extracted threshold constants (13 files, `_<area>_thresholds.py`):
+Extracted threshold constants (11 files, `_<area>_thresholds.py`):
 
 ```
   _adl_thresholds.py

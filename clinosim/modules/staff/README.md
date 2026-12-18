@@ -20,7 +20,7 @@ staff identities the simulator hands to encounter builders + FHIR
   [`_staff_thresholds.py`](_staff_thresholds.py) for the exact
   divisor + minimum tables), per-ward nurse count, ED / OPD nurse
   pool, lab tech / radiologist / pharmacist fixed counts, extra
-  allied-health roles (C5-25 Chain 3 for β-JP-1 CareTeam expansion),
+  allied-health roles (for the CareTeam),
   anesthesiology team (Issue #2068: added when any
   `SURGICAL_DEPARTMENTS` entry is configured, `max(MIN_ANESTHESIOLOGISTS,
   resource_capacity.operating_rooms)` physicians, generated last so
@@ -137,8 +137,8 @@ the first block; the `engine` names are imported from the submodule.
     fallback path (`Staff-{n}` id when the locale name pool is
     empty).
   - `EXTRA_STAFF_ROLES` — tuple of
-    `(role, id_prefix, dept, count, female_ratio)` for the C5-25
-    Chain 3 allied-health expansion.
+    `(role, id_prefix, dept, count, female_ratio)` for the extra
+    allied-health roles.
 - **Department → staff-ID prefix map** (`_DEPT_PREFIX` in
   `engine.py`): `internal_medicine → "IM"`, `cardiology → "CA"`,
   `pulmonology → "PU"`, `gastroenterology → "GI"`, `nephrology → "NE"`,
@@ -151,7 +151,7 @@ the first block; the `engine` names are imported from the submodule.
   departments fall back to `dept[:2].upper()`.
 - **JP name pair** (`_generate_name_pair`): returns `(kanji, kana)`
   so `StaffMember.name_phonetic` can populate the JP Core Practitioner
-  `HumanName` SYL entry (C2-19 continuation). Non-JP returns
+  `HumanName` SYL entry. Non-JP returns
   `(name, "")`.
 
 ## Directory contents

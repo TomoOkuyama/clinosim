@@ -187,7 +187,7 @@ patient survey benchmark, not the general Census.
 See [`scripts/audit_realworld_stats_jp.py`](../../../scripts/audit_realworld_stats_jp.py)
 for the correct comparison metric.
 
-## Marginal-preserving prevalence (B-3)
+## Marginal-preserving prevalence
 
 `chronic_prevalence[code][band]` in each locale's `demographics.yaml` is
 semantically the **target marginal prevalence in the sampled synthetic
@@ -247,8 +247,7 @@ derived from yaml `chronic_prevalence`, `comorbidity_correlations`,
 
 This replaces the earlier "reduce base_prev to compensate for the
 multiplicative pipeline" Issue #739 workaround. The Issue #739 downscales
-in `chronic_prevalence` are now over-compensations against the new
-engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
+in `chronic_prevalence` are removed from the locale `demographics.yaml`.
 
 ## Determinism
 

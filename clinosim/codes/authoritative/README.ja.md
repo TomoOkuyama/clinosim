@@ -29,10 +29,6 @@ snapshot の件数は clinosim の emit 範囲に合わせて増えるため上�
 記載しません。件数は `len(json.load(open(path))["concept"])` で数えて
 ください。
 
-後続 snapshot (MEDIS / BCP-47 など。SNOMED CT は同梱しない) は
-design guide で追跡され、各 Chain がフレームワークに移行するたびに
-後続 PR で landing する。
-
 ## 新しい YJ コードの照合
 
 clinosim が emit する YJ コードは MEDIS 医薬品HOTコードマスターに載っていな

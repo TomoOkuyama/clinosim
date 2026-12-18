@@ -24,8 +24,8 @@ export 時に 1 回生成)、および JP `CareLevel` (要介護度) の custom 
   `DICOM_WADO_RS_CONNECTION_TYPE = "dicom-wado-rs"` +
   `_DEFAULT_WADO_BASE_URL`;`_build_facility_bundle`
   (Location + Organization Bundle、コホート export 時に 1 度生成);
-  `_bb_care_level` + `_CARE_LEVEL_LOINC = "80391-6"`
-  (PR2 G2 で `_fhir_sdoh.py` から抽出 — JP `jp-care-level`
+  `_bb_care_level` + `_CARE_LEVEL_LOINC` (LOINC 80391-6、
+  `loinc-maps.yaml` から読む — JP `jp-care-level`
   valueCodeableConcept を持つ social-history Observation)。
 - **Out of scope**: encounter の **シミュレーション**
   ([`clinosim.simulator`](../../../../simulator/));facility 運用状態
@@ -141,7 +141,7 @@ NDJSON を id で sort する。
   placeholder);participant[1] (nurse) は `primary_nurse_id` 非空時
   のみ emit。attending 単独ケースでも FHIR R4 cardinality を満たすため
   `participant[]` は非空を保つ。
-- **`_CARE_LEVEL_LOINC = "80391-6"`** — JP 要介護度 social-history
+- **`_CARE_LEVEL_LOINC`** (LOINC `80391-6`) — JP 要介護度 social-history
   Observation の LOINC observation code (JP は `text = "要介護度"`、
   US は `"Long-term care need level"`)。
 - **`DICOM_WADO_RS_CONNECTION_TYPE = "dicom-wado-rs"`** —

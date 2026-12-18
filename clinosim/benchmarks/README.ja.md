@@ -65,9 +65,7 @@ AD-16) から継承します。
 - **敗血症検出用 lactate 閾値** — `lactate_threshold_baseline` は
   `threshold: float = 2.0` 引数 (mmol/L。初期ウィンドウ lactate が
   これを超えると敗血症と予測する Surviving Sepsis 2021 相当 rule。
-  lactate 欠測は score 0) を取る。元は抽出候補として
-  [`docs/reviews/2026-08-09-constants-audit.md`](../../docs/reviews/2026-08-09-constants-audit.md)
-  に登録。
+  lactate 欠測は score 0) を取る。
 - **AKI 検出用 creatinine delta** — `creatinine_delta_baseline` は
   `threshold: float = 0.3` 引数 (エンカウンター初日 baseline
   creatinine と期間中 peak の mg/dL 差) を取ります。これは KDIGO

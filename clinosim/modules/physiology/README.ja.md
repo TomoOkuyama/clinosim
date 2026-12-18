@@ -210,7 +210,7 @@ from clinosim.modules.physiology.engine import (
 ## 定数と設定
 
 - **Coupling 係数** ([`_coupling_coefficients.py`](_coupling_coefficients.py)、
-  Issue #637 PR-B): `initialize_state` が使う慢性疾患 → state 軸の
+  Issue #637): `initialize_state` が使う慢性疾患 → state 軸の
   全 multiplier。(condition, axis) ごとに引用付きで命名
   (`CKD_RENAL_COUPLING`, `HF_SEVERE_VOLUME_COUPLING`,
   `CIRRHOSIS_COAGULATION_COUPLING`, `AFIB_CARDIAC_COUPLING` 等、
@@ -258,7 +258,7 @@ from clinosim.modules.physiology.engine import (
 clinosim/modules/physiology/
   __init__.py                        空
   engine.py                          initialize_state / apply_* / derive_* / flag helper
-  _coupling_coefficients.py          慢性疾患ごとの coupling (Issue #637 PR-B)
+  _coupling_coefficients.py          慢性疾患ごとの coupling (Issue #637)
   _lab_derivation_thresholds.py      analyte 式定数 (Issue #637)
   _state_coupling_thresholds.py      apply_coupling_rules 定数 (Issue #637)
   _vital_signs_thresholds.py         derive_vital_signs 定数 (Issue #637)

@@ -106,7 +106,7 @@ repo root の `datasets/` に配置。
 pytest tests/unit -k dataset -q
 ```
 
-`clinosim.dataset` を参照するテストファイルは 2。カバレッジは
+`clinosim.dataset` を参照するテストファイルは数個。カバレッジは
 プリセット YAML バリデーション (`load_preset` エラーパス) と CLI
 配線 (`add_dataset_subparser` が期待するサブコマンドを期待する必須
 引数で登録すること) が中心。

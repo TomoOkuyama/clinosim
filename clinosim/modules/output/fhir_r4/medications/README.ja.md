@@ -118,8 +118,8 @@ CIF の `hold_reason` を `hold_reason_display` で出力言語にして出す
 は引き続き `MedicationRequest.status = "completed"` を固定 (概要
 参照)。MAR
 側は `effectiveDateTime` に cycle Day-1 投与 timestamp を持つ。
-FOLFOX の 46 時間 5-FU 等の複日 infusion 薬の展開は follow-up slice —
-現 MVP は Day-1 薬剤ごとに 1 MAR。
+FOLFOX の 46 時間 5-FU 等の複日 infusion 薬の展開は展開しない —
+Day-1 薬剤ごとに 1 MAR を出力する。
 
 ## Public API
 

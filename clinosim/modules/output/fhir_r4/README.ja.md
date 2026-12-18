@@ -69,7 +69,7 @@ helper module はそれぞれ自前の `__all__` を持つ
 
 全 `_bb_*` bundle-builder 関数は同 signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`。default registry
-は 55 builder: 8 domain subpackage に 36 (US 出力のみの Goal / CarePlan builder (Issue #4830) と健康状態評価 builder 2 つ (Issue #4831) を含む)、`lib/inline_bb.py` に 11
+は 59 builder: 8 domain subpackage に 40 (US 出力のみの Goal / CarePlan builder (Issue #4830) と健康状態評価 builder 2 つ (Issue #4831) を含む)、`lib/inline_bb.py` に 11
 (Patient, Coverage, Encounter, Condition, Occupation, vitals,
 MedicationRequest / 退院時 MedicationRequest, MedicationAdministration,
 Procedure, Practitioner)、
@@ -140,7 +140,7 @@ Procedure, Practitioner)、
   profile が要求する eCS (electronic Clinical Statement)
   institution / department extension。
 - **Post-processing pipeline** ([`post_process/`](post_process/README.ja.md))
-  — bundle-level pipeline (PR3、Issue #556 を fold): timestamp
+  — bundle-level pipeline (Issue #556): timestamp
   正規化、JP-CLINS profile URI、specimen 合成、strip pass。
 
 ## 生成 narrative
@@ -181,7 +181,7 @@ clinosim/modules/output/fhir_r4/
   assessments/                       US Core 健康状態評価: SDOH / PHQ-9 / 運動 / 障害のスクリーニング (QuestionnaireResponse + Observation) と妊娠状態・妊娠意図 (US のみ。README 参照)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime 正規化 / profile / specimen / strip / populate)
-  reference_data/                    FHIR 層 yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py)、evaluation-orders (labs/service_request.py)
+  reference_data/                    FHIR 層 yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py)、evaluation-orders (labs/service_request.py) + provenance-authorship (provenance/) + implant-devices (procedures/) + advance-directives and care-goals (conditions/, care-goals also encounters/) + health-assessments (assessments/) + encounter_visit_type (encounters/) + generated-narrative (生成した `text` 要約を付ける国); 各ファイルの冒頭ヘッダに内容を記載
 ```
 
 ## FHIR resource → domain mapping (canonical 表)

@@ -26,8 +26,8 @@ custom JP `CareLevel` (要介護度) social-history `Observation`.
   = "dicom-wado-rs"` + `_DEFAULT_WADO_BASE_URL`;
   `_build_facility_bundle` (Location + Organization Bundle written
   once per cohort at export time); `_bb_care_level` +
-  `_CARE_LEVEL_LOINC = "80391-6"` (extracted from `_fhir_sdoh.py` by
-  PR2 G2 — social-history Observation with JP `jp-care-level`
+  `_CARE_LEVEL_LOINC` (LOINC 80391-6, read from `loinc-maps.yaml` —
+  social-history Observation with JP `jp-care-level`
   valueCodeableConcept).
 - **Out of scope**: encounter *simulation*
   ([`clinosim.simulator`](../../../../simulator/)); the facility
@@ -151,7 +151,7 @@ NDJSON by id.
   emitted ONLY when `primary_nurse_id` is non-empty. This keeps
   `participant[]` non-empty per FHIR R4 cardinality even in the
   attending-only case.
-- **`_CARE_LEVEL_LOINC = "80391-6"`** — LOINC observation code for
+- **`_CARE_LEVEL_LOINC`** (LOINC `80391-6`) — LOINC observation code for
   the JP 要介護度 social-history Observation
   (`text = "要介護度"` on JP; `"Long-term care need level"` on US).
 - **`DICOM_WADO_RS_CONNECTION_TYPE = "dicom-wado-rs"`** —

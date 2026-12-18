@@ -88,14 +88,16 @@ identical dataclass instances.
 - **Intended to sit at the bottom of the dependency graph** — importing
   from `clinosim.simulator` or `clinosim.modules.*` here risks a cycle.
   No sub-module does so: besides sibling `clinosim.types.*`
-  modules, the only `clinosim` import is `clinosim.countries.is_jp`
-  in `document.py`.
+  modules, the only `clinosim` imports are `clinosim.country_profile`
+  (`SupportedCountry` in `config.py`; `country_profile` lazily in
+  `document.py`) and `clinosim.codes.drugs.drug_ref` (lazily, inside
+  `__post_init__` of the order and medication types).
 
 ## Constants and configuration
 
 - **`_UNSET_DATETIME = datetime(1970, 1, 1)` and
   `_UNSET_DATE = date(1970, 1, 1)`** — defined in `clinical.py`
-  (block-level comment dated 2026-07-04); `encounter.py` re-declares
+ ; `encounter.py` re-declares
   both and `procedure.py` / `diagnosis.py` re-declare
   `_UNSET_DATETIME`. These sentinels are
   private (leading underscore) and used only for optional fields where
@@ -115,15 +117,15 @@ identical dataclass instances.
 ```
 clinosim/types/
   __init__.py           re-exports the 10 curated sub-modules listed above
-  document.py           document / narrative types (476 lines — largest file)
-  encounter.py          Encounter and adjacent operational types (412 lines)
-  patient.py            PatientProfile, baseline vitals, chronic conditions (343 lines)
-  population.py         population-generation intermediates (305 lines)
-  config.py             SimulatorConfig and runtime config models (254 lines)
-  clinical.py           clinical events, documents, findings (252 lines)
-  output.py             cohort-level output metadata (149 lines)
-  procedure.py          surgical / therapeutic procedures (93 lines)
-  imaging.py            imaging study / report (86 lines)
+  document.py           document / narrative types
+  encounter.py          Encounter and adjacent operational types
+  patient.py            PatientProfile, baseline vitals, chronic conditions
+  population.py         population-generation intermediates
+  config.py             SimulatorConfig and runtime config models
+  clinical.py           clinical events, documents, findings
+  output.py             cohort-level output metadata
+  procedure.py          surgical / therapeutic procedures
+  imaging.py            imaging study / report
   identity.py, staff.py, microbiology.py, allergy.py, antibiotic.py,
   diagnosis.py, hai.py, device.py, triage.py, family_history.py,
   drug_safety.py, longitudinal.py, medication_course.py,
@@ -137,7 +139,7 @@ clinosim/types/
 pytest tests/unit -k types -q
 ```
 
-Approximately 290 test files import from `clinosim.types`. Because
+Several hundred test files import from `clinosim.types`. Because
 these are pure data types, they are mostly tested indirectly through
 consumer code; direct type tests focus on `__post_init__`
 normalisation and StrEnum wire values.
