@@ -48,7 +48,7 @@ REGISTRY = _REPO / "clinosim" / "codes" / "data" / "yj.yaml"
 
 YJ_CANONICAL_URL = "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"
 COL_YJ = 7  # 個別医薬品コード (12-char YJ), 2026-08-31 layout
-WELLFORMED_YJ_RE = re.compile(r"^\d{7}[A-Z]\d{4}$")
+WELLFORMED_YJ_RE = re.compile(r"^\d{4}[0-9A-Z]{3}[A-Z]\d{4}$")
 
 
 def _edition_from_source(source: Path) -> str:

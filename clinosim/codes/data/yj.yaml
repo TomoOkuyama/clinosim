@@ -1164,9 +1164,6 @@ codes:
   1214400A7055:
     en: Lidocaine hydrochloride injection 1%
     ja: キシロカイン注ポリアンプ１％
-  6322400X2072:
-    en: Tetanus toxoid, adsorbed
-    ja: 沈降破傷風トキソイド「ビケン」
   1242401A1315:
     en: Butylscopolamine bromide injection
     ja: ブスコパン注２０ｍｇ
@@ -1180,3 +1177,97 @@ codes:
   3999412A7028:
     en: Epoetin alfa injection 750 IU
     ja: エスポー注射液７５０
+  # Issue #4978: vaccines (JP Immunization.vaccineCode), MEDIS HOT master 2026.10.31 (販売名).
+  631340FA1101:
+    en: "Influenza HA vaccine"
+    ja: "インフルエンザＨＡワクチン「ＫＭＢ」"
+  6311400G1021:
+    en: "Pneumococcal polysaccharide vaccine, 23-valent (syringe)"
+    ja: "ニューモバックスＮＰシリンジ"
+  631140EC1022:
+    en: "Pneumococcal conjugate vaccine, 13-valent"
+    ja: "プレベナー１３水性懸濁注"
+  631140KG1020:
+    en: "Pneumococcal conjugate vaccine, 15-valent (syringe)"
+    ja: "バクニュバンス水性懸濁注シリンジ"
+  631140LC1023:
+    en: "Pneumococcal conjugate vaccine, 20-valent"
+    ja: "プレベナー２０水性懸濁注"
+  636140BA3022:
+    en: "DTaP vaccine (Tribik)"
+    ja: "沈降精製百日せきジフテリア破傷風混合ワクチン　トリビック"
+  632240AA2023:
+    en: "Diphtheria and tetanus toxoids, adsorbed"
+    ja: "ジフトキ「ビケンＦ」"
+  631341BE1028:
+    en: "Zoster vaccine recombinant, adjuvanted"
+    ja: "シングリックス筋注用"
+  631341DA1025:
+    en: "COVID-19 mRNA vaccine (Pfizer), original strain"
+    ja: "コミナティ筋注（１価：起源株）"
+  631341JA2028:
+    en: "COVID-19 mRNA vaccine (Pfizer), bivalent BA.4-5"
+    ja: "コミナティＲＴＵ筋注（２価：起源株／オミクロン株ＢＡ．４－５）"
+  631341DG1028:
+    en: "COVID-19 mRNA vaccine (Pfizer), seasonal, age 12 and over (syringe)"
+    ja: "コミナティ筋注シリンジ１２歳以上用（ＪＮ．１系統　ＬＰ．８．１株　２０２６）"
+  631341EG1030:
+    en: "COVID-19 mRNA vaccine (Moderna), seasonal, age 12 and over (syringe)"
+    ja: "スパイクバックス筋注シリンジ１２歳以上用（２０２５／２０２６シーズン用）"
+  631140BD3027:
+    en: "BCG vaccine, freeze-dried, percutaneous"
+    ja: "乾燥ＢＣＧワクチン（経皮用・１人用）"
+  636140DG2028:
+    en: "DTaP-IPV vaccine (syringe)"
+    ja: "クアトロバック皮下注シリンジ"
+  636140FG1020:
+    en: "DTaP-IPV-Hib vaccine (syringe)"
+    ja: "ゴービック水性懸濁注シリンジ"
+  636940CD1029:
+    en: "Measles and rubella vaccine, live"
+    ja: "ミールビック"
+  631340ED1022:
+    en: "Varicella vaccine, live"
+    ja: "乾燥弱毒生水痘ワクチン「ビケン」"
+  631340CA2031:
+    en: "Japanese encephalitis vaccine"
+    ja: "日本脳炎ワクチン「ビケン」"
+  631340ND1022:
+    en: "Japanese encephalitis vaccine, Vero cell"
+    ja: "ジェービックＶ"
+  6311403D1029:
+    en: "Haemophilus b conjugate vaccine"
+    ja: "アクトヒブ"
+  631340QG1022:
+    en: "HPV vaccine, bivalent"
+    ja: "サーバリックス"
+  631341CG1023:
+    en: "HPV vaccine, 9-valent (syringe)"
+    ja: "シルガード９水性懸濁筋注シリンジ"
+  6313402A1073:
+    en: "Hepatitis B vaccine, recombinant, 0.25 mL"
+    ja: "ビームゲン注０．２５ｍＬ"
+  6313402A2070:
+    en: "Hepatitis B vaccine, recombinant, 0.5 mL"
+    ja: "ビームゲン注０．５ｍＬ"
+  631301AS1024:
+    en: "Rotavirus vaccine, pentavalent, oral"
+    ja: "ロタテック内用液"
+  631300AS1020:
+    en: "Rotavirus vaccine, monovalent, oral"
+    ja: "ロタリックス内用液"
+  631340AD1075:
+    en: "Mumps vaccine, live"
+    ja: "おたふくかぜ生ワクチン「第一三共」"
+  631340UG1024:
+    en: "Poliovirus vaccine, inactivated"
+    ja: "イモバックスポリオ皮下注"
+  6311402A1028:
+    en: "Meningococcal quadrivalent conjugate vaccine (MenQuadfi)"
+    ja: "メンクアッドフィ筋注"
+  631340GD1030:
+    en: "Hepatitis A vaccine, inactivated"
+    ja: "エイムゲン"
+  6322400X2099:
+    en: "Tetanus toxoid, adsorbed"
+    ja: "破トキ「ビケンＦ」"

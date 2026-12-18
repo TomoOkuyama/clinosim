@@ -1751,9 +1751,10 @@ drugs:
     names: {en: "Tetanus toxoid", ja: "破傷風トキソイド"}
     codes:
       rxnorm: "798306"                 # NLM TTY=IN (tetanus toxoid vaccine, inactivated)
-      # Issue #3013: 沈降破傷風トキソイド「ビケン」 (MEDIS YJ; MHLW 薬価基準
-      # 統一名収載 6322400X2013 沈降破傷風トキソイド).
-      yj: {injection: "6322400X2072"}
+      # Issue #3013: 沈降破傷風トキソイド (MHLW 薬価基準 統一名収載 6322400X2013).
+      # Issue #4978: 破トキ「ビケンＦ」 (MEDIS YJ). The earlier 沈降破傷風トキソイド「ビケン」
+      # (6322400X2072) was deleted from the MEDIS master on 2025-11-30 and replaced by it.
+      yj: {injection: "6322400X2099"}
     classes: ["vaccine"]
   hepatitis_b_vaccine:
     # Issue #3688: the hepatitis B birth dose ordered in the nursery (US). NLM

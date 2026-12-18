@@ -21,15 +21,17 @@ from pathlib import Path
 
 __all__ = ["is_verified_yj", "jp_drug_system_key"]
 
-_YJ12_PATTERN = re.compile(r"^\d{7}[A-Z]\d{4}$")
+_YJ12_PATTERN = re.compile(r"^\d{4}[0-9A-Z]{3}[A-Z]\d{4}$")
 _YJ_USED_CODES = Path(__file__).parent / "authoritative" / "yj_medis_hot_used.json"
 
 
 def jp_drug_system_key(code: str) -> str:
     """Registry key of a JP drug code by its format (JP Core NamingSystem):
     7 / 9 / 13 digits → MEDIS ``hot7`` / ``hot9`` / ``hot13``; a 12-character
-    ``\\d{7}[A-Z]\\d{4}`` code → ``yj``. Other shapes fall back to ``hot9``
-    (the pre-existing emit behaviour)."""
+    ``\\d{4}[0-9A-Z]{3}[A-Z]\\d{4}`` code → ``yj`` (Issue #4978: products not on the
+    NHI price list, such as most vaccines, have letters in positions 5-7, e.g.
+    ``631340FA1101``). Other shapes fall back to ``hot9`` (the pre-existing emit
+    behaviour)."""
     if code.isdigit():
         return {7: "hot7", 9: "hot9", 13: "hot13"}.get(len(code), "hot9")
     if _YJ12_PATTERN.match(code):
