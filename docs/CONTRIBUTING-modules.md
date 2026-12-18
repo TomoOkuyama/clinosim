@@ -862,7 +862,7 @@ name = display("icd-10-cm", "I50.9", lang) or "<explicit fallback>"  # None on a
 `display()` returns the text in the requested language, then English, and
 `None` when the code is not registered. It never returns the code itself;
 the caller chooses the fallback (code-mapping spec §4.1, §6.2, §9).
-`lookup()` returns `""` on a miss and is not used in new code.
+`lookup()` is the same call with `""` instead of `None` on a miss and is not used in new code.
 
 > **Anti-pattern:** do not create a hand-maintained display dict
 > (code → name), and do not show the code as its own display. Resolve
@@ -885,7 +885,7 @@ uri = get_system_uri("snomed-ct")  # do not embed FHIR system URIs as string lit
 
 ### Country → code-system selection via `system_key_for()`
 
-The "JP uses JLAC10 / ICD-10 (WHO) / YJ / K-codes, everything else
+The "JP uses JLAC10 / ICD-10 (MHLW edition, `icd-10-mhlw`) / YJ / K-codes, everything else
 uses LOINC / ICD-10-CM / RxNorm / CPT" mapping must always go
 through `clinosim.codes.system_key_for(kind, country)` (single
 source of truth):
@@ -894,13 +894,13 @@ source of truth):
 from clinosim.codes import system_key_for
 
 system = system_key_for("lab", country)        # JP → "jlac10", else → "loinc"
-system = system_key_for("diagnosis", country)  # JP → "icd-10", else → "icd-10-cm"
+system = system_key_for("diagnosis", country)  # JP → "icd-10-mhlw", else → "icd-10-cm"
 system = system_key_for("drug", country)       # JP → "yj",     else → "rxnorm"
 system = system_key_for("procedure", country)  # JP → "k-codes", else → "cpt"
 ```
 
 - `kind` is one of `"lab"` / `"diagnosis"` / `"drug"` /
-  `"procedure"`. An unknown `kind` raises `KeyError` fail-loud (no
+  `"procedure"` / `"microbiology"` (the last maps to the lab system: `jlac10` / `loinc`). An unknown `kind` raises `KeyError` fail-loud (no
   silent fallback).
 - `country` is case-insensitive (JP decision is normalised
   internally).
