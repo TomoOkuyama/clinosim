@@ -96,23 +96,9 @@ Each cycle has its own file, `cycle-<N>.md`, with:
 - **Verification result** — appended at the next cycle's opening: which
   issues were closed, which carried over, which new issues surfaced.
 
-## Index
+## Closed cycles
 
-- [Cycle 1](cycle-1.md) — CLOSED 2026-07-07: 20 issues addressed
-  (13 resolved / 5 not-a-bug / 2 carry-over to cycle 2). US p=10000 + JP p=10000
-  audit; JP p=10000 regeneration for verification.
-- [Cycle 2](cycle-2.md) — CLOSED 2026-07-07: 20 resolved / 4 partial / 3 not-a-bug /
-  3 carry-over.
-- [Cycle 3](cycle-3.md) — CLOSED 2026-07-08: 18 resolved / 4 partial / 6 in-cycle
-  attempted / 2 reverted post-review.
-- [Cycle 4](cycle-4.md) — CLOSED 2026-07-09: 22 fully resolved / 3 partial / 5 deferred.
-- [Cycle 5](cycle-5.md) — CLOSED 2026-07-09: 8 fully resolved / 2 by-design / 20 deferred
-  to cycle 6+.
-- [Cycle 6](cycle-6.md) — CLOSED 2026-07-11: 30 fixed / 3 new by-design entries registered.
-- [Cycle 7](cycle-7.md) — CLOSED 2026-07-11: 29/30 fully resolved / 1 partial / 1 new
-  by-design entry.
-- [Cycle 8](cycle-8.md) — CLOSED 2026-07-13: 30 findings resolved (24 at 100%, 5 by-design
-  selective, 1 registered by-design).
+The per-cycle ledgers of cycles 1-8 (2026-07-07 to 2026-07-13) were removed from the tree before the first public release; they remain in the git history. Their durable outcome is the by-design registry above: every observation that was confirmed as intended behaviour is registered there with its signature and reason.
 
 ## Related documents
 

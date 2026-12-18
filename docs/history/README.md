@@ -11,13 +11,11 @@ root](../index.md) and [`docs/getting-started/`](../getting-started/).
   [`DESIGN.md`](../../DESIGN.md) (architecture + ADR table) and
   [`clinosim/modules/output/SPEC.md`](../../clinosim/modules/output/SPEC.md)
   (FHIR output spec).
-- [`des-migration-audit.md`](des-migration-audit.md) — Pre-migration cleanup
-  audit for the discrete-event engine split. The described refactor is
-  complete (`simulator.py` split into `simulator/{engine,inpatient,
-  outpatient,emergency,helpers,cli}.py`, `simulator/des_engine.py` in place).
-  Retained for design continuity.
-- [`scratchpad-archive/`](scratchpad-archive/) — Per-PR byte-diff scripts
-  and Data-Quality Review reports from past investigation chains.
+- [`specs-archive/`](specs-archive/) — design specs that code, tests or
+  public documents cite as the rationale for a behaviour.
+- [`plans-archive/`](plans-archive/) — the few executed implementation plans
+  that a public document or a code comment still cites. All other plans
+  and per-PR investigation scripts were removed (git history keeps them).
 
 These are archival maintainer notes, not user documentation. They are
 excluded from the published documentation site and may mention tooling,

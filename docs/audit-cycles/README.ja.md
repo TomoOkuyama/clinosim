@@ -95,24 +95,9 @@ resolved X / carried-over Y / newly discovered Z を表示。
 - **検証結果** — 次サイクル冒頭に append: どの issue が close された
   か、どれが carry-over したか、どの新 issue が surfacing したか。
 
-## Index
+## 完了したサイクル
 
-- [Cycle 1](cycle-1.md) — CLOSED 2026-07-07: 20 issue
-  対応 (13 resolved / 5 not-a-bug / 2 carry-over to cycle 2)。
-  US p=10000 + JP p=10000 監査; 検証用に JP p=10000 再生成。
-- [Cycle 2](cycle-2.md) — CLOSED 2026-07-07: 20 resolved / 4 partial /
-  3 not-a-bug / 3 carry-over。
-- [Cycle 3](cycle-3.md) — CLOSED 2026-07-08: 18 resolved / 4 partial /
-  6 in-cycle attempted / 2 reverted post-review。
-- [Cycle 4](cycle-4.md) — CLOSED 2026-07-09: 22 fully resolved / 3 partial /
-  5 deferred。
-- [Cycle 5](cycle-5.md) — CLOSED 2026-07-09: 8 fully resolved / 2 by-design /
-  20 件を cycle 6 以降に持ち越し。
-- [Cycle 6](cycle-6.md) — CLOSED 2026-07-11: 30 fixed / by-design 3 件を新規登録。
-- [Cycle 7](cycle-7.md) — CLOSED 2026-07-11: 29/30 fully resolved / 1 partial /
-  by-design 1 件を新規登録。
-- [Cycle 8](cycle-8.md) — CLOSED 2026-07-13: 30 件 resolved (24 件 100%、
-  by-design selective 5 件、by-design 登録 1 件)。
+サイクル 1〜8 (2026-07-07〜2026-07-13) のサイクルごとの記録は、最初の公開リリース前にツリーから削除しました (git 履歴には残っています)。恒久的な成果は上記の by-design registry です。仕様どおりの挙動と確認された観察は、すべて signature と理由とともにそこに登録されています。
 
 ## 関連文書
 

@@ -12,13 +12,11 @@
   v0.3」)。[`DESIGN.md`](../../DESIGN.ja.md) (アーキテクチャ + ADR
   表) と [`clinosim/modules/output/SPEC.md`](../../clinosim/modules/output/SPEC.md)
   (FHIR 出力仕様) に superseded された。
-- [`des-migration-audit.md`](des-migration-audit.md) — discrete-event
-  エンジン分割の pre-migration クリーンアップ監査。記述された
-  refactor は完了 (`simulator.py` は `simulator/{engine,inpatient,
-  outpatient,emergency,helpers,cli}.py` に分割済、
-  `simulator/des_engine.py` 配置済)。設計継続性のため retained。
-- [`scratchpad-archive/`](scratchpad-archive/) — 過去の調査チェーン
-  からの PR ごと byte-diff スクリプトと Data-Quality Review レポート。
+- [`specs-archive/`](specs-archive/) — コード・テスト・公開文書が挙動の
+  根拠として参照している設計 spec。
+- [`plans-archive/`](plans-archive/) — 公開文書やコードのコメントがまだ
+  参照している、実行済みの実装計画のみ。それ以外の計画と PR ごとの調査
+  スクリプトは削除しました (git 履歴に残っています)。
 
 これらはメンテナ向けのアーカイブ文書であり、利用者向けドキュメントではありません。
 公開ドキュメントサイトからは除外されており、現在は存在しないツール・ラベル・判断に

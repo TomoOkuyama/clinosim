@@ -35,7 +35,6 @@ htmlcov/
 .coverage
 
 # Working scratchpad — maintainer per-session investigation files
-# (past archives live under docs/history/scratchpad-archive/)
 /scratchpad/
 
 # Claude Code
@@ -100,23 +99,9 @@ site/
 # session can regenerate — no need to version, and dropping 500-patient
 # JP + US cohorts here would be tens of MB per commit.
 /baseline/
-verify/boot_*/case_*_scratch/
-
-# Large boot data tarballs (kept local-only, too big for git)
-verify/boot_*/*_narratives.tar.gz
-verify/boot_*/*_cohort_cif.tar.gz
-verify/boot_*/*_fhir_r4.tar.gz
-verify/boot_*/*_artifacts.tar.gz
 
 # LLM response cache written by `clinosim narrate` (config `cache.directory`).
 .llm_cache/
-# Session hand-off notes of the narrate-throughput investigation (#2211).
-# Kept locally under docs/session-resume/; never track them again.
-verify/NEXT_SESSION.md
-verify/WORK.md
-verify/BOOT_11_INFLIGHT.md
-verify/cleanup_paths.txt
-verify/sakura_ops.md
 
 # Raw Wikidata query results cached by scripts/build_jp_names_from_wikidata.py
 /.cache/
