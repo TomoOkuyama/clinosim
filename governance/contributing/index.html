@@ -3839,7 +3839,7 @@ shards are cut, and how to run one locally, is in
 </span></code></pre></div>
 <p>Lint, format and type checks (the same commands CI runs; they block
    merge):</p>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>lint<span class="w">                                  </span><span class="c1"># ruff check + ruff format --check</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>lint<span class="w">                                  </span><span class="c1"># ruff check + ruff format --check on clinosim/, tests/, scripts/</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>typecheck<span class="w">                             </span><span class="c1"># mypy clinosim/</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vulture<span class="w"> </span>clinosim/<span class="w"> </span>.vulture-whitelist.py<span class="w"> </span>--min-confidence<span class="w"> </span><span class="m">60</span><span class="w">   </span><span class="c1"># unused code</span>
 </span></code></pre></div>
