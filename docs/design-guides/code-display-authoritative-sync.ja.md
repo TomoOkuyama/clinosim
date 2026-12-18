@@ -4,32 +4,26 @@
 
 ## なぜ
 
-`clinosim/codes/data/*.yaml` はシミュレータが emit する各コードに
-対して curated な `(code, en, ja, …)` マッピングを同梱。このフレーム
-ワーク以前は、curated `display` 文字列と権威ソース (SNOMED CT
-International、WHO ICD-10、MHLW YJ / MEDIS terminology、HL7 / IETF
-言語タグ) 間の drift は、fhir-jp-validator が特定リソースをフラグ
-したときにのみ発見される reactive な whack-a-mole workflow だった。
-フルセットの検証実行 (2026-07-18) が 6 code system にわたって ~13,000 の
-display 関連エラーを表面化し、体系的検証フレームワークの動機となった。
+`clinosim/codes/data/*.yaml` は、シミュレータが出力するすべてのコードについて、
+`(code, en, ja, …)` を持つキュレーション済みの対応表を同梱している。このしくみを
+入れる前は、キュレーションした `display` と権威ある出典 (SNOMED CT International、
+WHO ICD-10、MHLW の YJ / MEDIS の用語集、HL7 / IETF の言語タグ) とのずれは、
+FHIR validator が特定のリソースを指摘して初めて分かり、1 件ずつ潰すしかなかった。
+全件の検証実行で 6 つのコード体系にわたり数千件の display エラーが出たため、
+いまは出典のスナップショットと display を体系的に突き合わせている。
 
 ## 原則
 
-1. **Curated データが clinosim emit の権威**。`clinosim/codes/data/`
-   の YAML は同梱される正確な display 文字列の source of truth。
-   小さな臨床 override — 例: ICD-10 `F32` で WHO preferred
-   `Depressive episode` の代わりに `MDD` を emit — はドキュメント化
-   された allowlist 経由で可能。
-2. **権威ソースは machine-verifiable**。全 ship-time display は
-   権威 preferred term / 登録 synonym と一致するか、または臨床根拠
-   付きで override allowlist に出現しなければならない。
-3. **Fragment ship は norm を保つ**。clinosim は emit するコードのみ
-   同梱 (system あたり典型的に << 200)。権威 snapshot もこの scope
-   を mirror し ship サイズを小さく保つ。
-4. **Silent drift は CI fail**。cross-check テストが hard defense
-   layer。
-5. **Refresh は maintainer workflow、runtime 関心事ではない**。
-   シミュレータは生成時に terminology server に到達しない。
+1. **出力する display の正は、キュレーション済みデータ。** `clinosim/codes/data/` の
+   YAML が、同梱する display 文字列そのものの正である。出典の推奨語が長い場合などに、
+   臨床上の略記を使う小さな上書きは、文書化した許可リスト (allowlist) を通せば認める。
+2. **出典は機械で検証できる。** 同梱するすべての display は、出典の推奨語または
+   登録された同義語と一致するか、臨床上の根拠付きで許可リストに載っていなければならない。
+3. **断片だけを同梱する。** clinosim が出力するコードだけを同梱する。権威スナップショット
+   も同じ範囲に絞る (体系あたり数百コード) ので、同梱サイズは小さいままである。
+4. **黙ったずれは CI で落とす。** cross-check テストが最後の防御である。
+5. **refresh はメンテナーの作業であり、実行時の処理ではない。** シミュレータは
+   生成時に用語サーバーへ問い合わせない。
 
 ## 構造
 
@@ -45,17 +39,15 @@ clinosim/codes/
     <system>_<source>.json              # その他の snapshot (一覧は README.md)
   loader.py                             # lookup() は不変
 tests/unit/codes/
-  test_display_matches_authoritative.py # silent-no-op 防御の 5 層目
-  authoritative_override_allowlist.yaml # 臨床略記 override
+  test_display_matches_authoritative.py # cross-check
+  authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
 scripts/
-  refresh_authoritative_yj_used.py      # 抽出スクリプト (YJ)
+  refresh_authoritative_yj_used.py      # 抽出スクリプト (clinosim が使う YJ コード)
 ```
 
 ## Snapshot 形式
 
-各 snapshot は `metadata` ブロックと `concept` リストを持つ JSON
-ドキュメント。concept リストは clinosim が現在 emit するコードのみ
-を含み、ソート順 (安定した diff のため):
+各スナップショットは、`metadata` ブロックと `concept` リストを持つ JSON である。`concept` リストには、clinosim が現在出力するコードだけを、差分が安定するようソート順で入れる。
 
 ```json
 {
@@ -75,58 +67,39 @@ scripts/
 
 `metadata.clinosim_codes_missing_from_source` 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (`icd10_who_tx.json`) で、`clinosim_codes_in_source` も持つ。自身の code-system テストだけが読む snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
 
-## Cross-check セマンティクス
+## Cross-check の判定
 
-curated YAML の各 `(system, code)` ペアについて:
+キュレーション済み YAML の `(system, code)` の組ごとに、次の順で判定する。
 
-1. コードが snapshot エントリを持たない → **SKIP** (ソースに載っていない、
-   検証失敗ではない)。
-2. curated display が snapshot の `display` または `designation[].value`
-   synonym のいずれかと一致 → **PASS**。
-3. curated display が allowlist エントリの `clinosim_display` に一致し、
-   その allowlist エントリがドキュメント化された `rationale` +
-   `registered_at` を持つ → **PASS (allowlisted)**。
-4. それ以外 → **FAIL**、drift したコードと権威 display を列挙する
-   diagnostic 付き。
+1. スナップショットにそのコードが無い、またはキュレーション側に比較する言語の display が無い → **SKIP** (`unverifiable` として数える。検証失敗ではない)。
+2. キュレーション済みの display が、スナップショットの `display` または `designation[].value` の同義語のどれかと一致する → **PASS**。
+3. `clinosim_display` がキュレーション済みの文字列と等しく、`lang` が比較する言語であり、文書化した `rationale` と `registered_at` を持つ許可リストの項目がある → **PASS (allowlisted)**。
+4. それ以外 → **FAIL**。ずれたコードと権威側の display を列挙して示す。
 
-テストは system ごとの count (`verified` / `allowlisted` /
-`unverifiable`) を情報出力として emit、maintainer が snapshot
-refresh を跨いでカバレッジの成長を追える。
+テストは体系ごとの件数 (`verified` / `allowlisted` / `unverifiable`) を参考情報として出力する。メンテナーはスナップショットを更新するたびに、カバー範囲の広がりを確認できる。登録に `verify_mode: "presence"` を指定すると、各コードが出典に存在するかだけを検査する (キュレーションした display が意図した略記である体系向け)。現在これを使う体系は無い。
 
-## Override allowlist
+## 上書きの許可リスト
 
-各 allowlist エントリは以下を必須:
+許可リストの各項目には次を必ず書く。
 
-- `lang`: override が適用される display 言語フィールド (`en` / `ja`)。
-- `clinosim_display`: `clinosim/codes/data/<system>.yaml` が emit
-  する内容そのまま。
-- `authoritative_display`: snapshot にある内容 (reviewer 用 context)。
-- `rationale`: 臨床 / 学芸的理由の自由形式。ガイドライン、専門学会
-  スタイルガイド、または具体的な臨床慣習を引用。
-- `registered_at`: override がレビューされた日付 (ISO YYYY-MM-DD)。
+- `lang`: 上書きが適用される display の言語フィールド (`en` / `ja`)。
+- `clinosim_display`: `clinosim/codes/data/<system>.yaml` が出力する文字列そのもの。
+- `authoritative_display`: スナップショットにある文字列 (レビュー担当者向け)。
+- `rationale`: 臨床上またはキュレーション上の理由 (自由記述)。ガイドライン、学会のスタイルガイド、具体的な臨床慣行を引用する。
+- `registered_at`: 上書きをレビューした日付 (ISO YYYY-MM-DD)。
 
-Framework 起動時 allowlist は空だった。現在のエントリは、LOINC の long
-common name の代わりに臨床略記を保つ LOINC display (と追跡中の意味の
-不一致)。今後の充填が期待されるのは、SNOMED CT の preferred term が JP
-臨床略記と衝突する場合 (例: 心筋梗塞 vs. Myocardial infarction (disorder))。
+許可リストのファイルは、コード体系ごとに 1 つのキーを持つ。`yj` と `loinc` は空である (YJ の display はすべて MEDIS の販売名と一致し、LOINC の display はすべて LOINC の designation である)。`snomed-ct` には 2 項目 (`227037002`、`256349002`) があり、clinosim が意図する概念とは別の概念を指すアレルゲンのコードである。古い CIF を読み込めるように残してあり、置き換えを追跡している。許可リストは、下に示す登録済みの体系の cross-check が読む。
 
-## Refresh workflow (maintainer)
+## Refresh の手順 (メンテナー)
 
-1. 最新の `../fhir-jp-validator/` を `git pull` (または抽出スクリプト
-   が指す上流 terminology パッケージを refresh)。
-2. 上流が refresh された code system について
-   `python scripts/refresh_authoritative_<system>.py` を実行。
-3. `git diff clinosim/codes/authoritative/` — 変更エントリを検査。
-4. コード単位トリアージ:
-   - **新権威 display が curated と一致するようになった** → アクション
-     なし; display は反対方向から収束。cross-check テストが以前 drift
-     していたコードをカバーするようになる。
-   - **Curated を更新する必要** → `clinosim/codes/data/<system>.yaml`
-     を編集し display を更新; テストを再実行。
-   - **意図的な divergence** (JP 臨床略記 vs 上流 preferred term) →
-     臨床根拠付きの allowlist エントリを追加。
-5. snapshot diff + curated データ / allowlist 編集を含む 1 つの PR を
-   開く。
+1. 出典の新しい版を入手する。各出典のマニフェスト項目 (`clinosim/codes/sources.yaml`) が `refresh_script` または手作業の `refresh_procedure` を示す。`clinosim terminology refresh SOURCE_ID` はスクリプトを実行し、スクリプトが無ければ手順を表示する ([用語ソース仕様](terminology-sources-spec.ja.md) 第 4d 節)。
+2. スクリプト (現在は YJ コード用の `scripts/refresh_authoritative_yj_used.py`) を実行するか、そのコード体系のスナップショットの手作業の手順に従う。
+3. `git diff clinosim/codes/authoritative/` で、変わった項目を確認する。
+4. コードごとに仕分ける。
+   - **権威側の新しい display が、キュレーション済みの display と一致するようになった** → 対応不要。display が逆方向から収束した。以前ずれていたコードも cross-check の対象になる。
+   - **キュレーション側を直す必要がある** → `clinosim/codes/data/<system>.yaml` の display を直し、テストを再実行する。
+   - **意図的に変えている** (日本の臨床略記と出典の推奨語の差) → 臨床上の根拠を付けて許可リストに追加する。
+5. スナップショットの差分と、キュレーション済みデータ・許可リストの変更を 1 つの PR にまとめる。各レジストリファイルの display の出どころは `clinosim/codes/display_provenance.yaml` に記録している ([用語ソース仕様](terminology-sources-spec.ja.md) 第 8a 節)。
 
 ## Coverage by code system
 
@@ -148,16 +121,11 @@ cross-check に system を加えるには、1 つの `authoritative/<system>_<so
 `_SYSTEMS_UNDER_CROSS_CHECK` へのエントリ、および (スキーマが異なる場合)
 `_build_authoritative_display_map` への小さな拡張が必要。
 
-## このフレームワークが **しない** こと
+## このしくみが **しない** こと
 
-- **Runtime term resolution**。clinosim は生成時に terminology
-  server にクエリしない。検証はテスト時に走る。
-- **新コードの追加**。必要言語で `display` を持たないコードの追加は
-  別のカバレッジ関心事 (`tests/unit/codes/test_diagnosis_code_coverage.py`
-  および兄弟)。cross-check は存在する display を検証するのみ。
-- **翻訳品質保証**。`en`-only 権威ソース (ICD-10 WHO は日本語を
-  ship しない) の `ja` 翻訳は clinosim curated フィールド。翻訳品質
-  は下流 reviewer が評価; cross-check は関与しない。
+- **実行時の用語解決。** clinosim は生成時に用語サーバーへ問い合わせない。検証はテスト時に行う。
+- **新しいコードの追加。** 必要な言語の `display` を持たないコードを足すことは、別のカバレッジの問題である (`tests/unit/codes/test_diagnosis_code_coverage.py` とその周辺のテスト)。cross-check は、存在する display だけを検証する。
+- **翻訳の品質保証。** 英語だけの出典 (WHO の ICD-10 は日本語を持たない) に対する `ja` の訳は、clinosim がキュレーションするフィールドである。訳の品質は下流のレビュー担当者が評価し、cross-check は関与しない。
 
 ---
 

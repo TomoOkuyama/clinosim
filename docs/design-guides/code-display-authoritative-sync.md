@@ -8,24 +8,24 @@
 every code the simulator emits. Prior to this framework, drift between the
 curated `display` strings and the authoritative source (SNOMED CT
 International, WHO ICD-10, MHLW YJ / MEDIS terminology, HL7 / IETF language
-tags) was only discovered when the fhir-jp-validator flagged a specific
-resource — a reactive, whack-a-mole workflow. A full-set validation run
-(2026-07-18) surfaced ~13,000 display-related errors across 6 code systems,
-which motivated a systematic verification framework.
+tags) was only discovered when the FHIR validator flagged a specific
+resource, one resource at a time. A full-set validation run reported
+thousands of display errors across six code systems, which is why the
+displays are now checked systematically against snapshots of the sources.
 
 ## Principles
 
 1. **Curated data stays authoritative for what clinosim emits.** The Yaml
    files in `clinosim/codes/data/` continue to be the source of truth for
    the exact display strings that ship. Small clinical overrides — e.g.
-   emitting `MDD` instead of the WHO preferred `Depressive episode` for
-   ICD-10 `F32` — remain possible via a documented allowlist.
+   a clinical shorthand where the source's preferred term is long — remain
+   possible via a documented allowlist.
 2. **Authoritative source is machine-verifiable.** Every ship-time display
    must either match an authoritative preferred term / registered synonym,
    or appear in the override allowlist with a clinical rationale.
 3. **Fragment ship stays the norm.** clinosim only ships the codes it
-   emits (typically << 200 per system). Authoritative snapshots mirror this
-   scope so shipped size stays small.
+   emits. Authoritative snapshots mirror this scope (a few hundred codes per
+   system) so shipped size stays small.
 4. **Silent drift fails CI.** The cross-check test is a hard defense layer.
 5. **Refresh is a maintainer workflow, not a runtime concern.** The
    simulator never reaches out to a terminology server at generation time.
@@ -44,10 +44,10 @@ clinosim/codes/
     <system>_<source>.json              # further snapshots (index in README.md)
   loader.py                             # lookup() unchanged
 tests/unit/codes/
-  test_display_matches_authoritative.py # 5th layer of silent-no-op defense
+  test_display_matches_authoritative.py # the cross-check
   authoritative_override_allowlist.yaml # clinical shorthand overrides
 scripts/
-  refresh_authoritative_yj_used.py      # extraction script (YJ)
+  refresh_authoritative_yj_used.py      # extraction script (YJ codes clinosim uses)
 ```
 
 ## Snapshot format
@@ -78,19 +78,22 @@ The `metadata.clinosim_codes_missing_from_source` array records which clinosim c
 
 For each `(system, code)` pair in the curated YAML:
 
-1. If the code has no snapshot entry → **SKIP** (not listed by the source, not a
-   verification failure).
+1. If the code has no snapshot entry, or the curated entry has no display in the
+   compared language → **SKIP** (counted as `unverifiable`; not a verification
+   failure).
 2. If the curated display matches the snapshot's `display` OR any of the
    `designation[].value` synonyms → **PASS**.
 3. If the curated display matches an allowlist entry whose `clinosim_display`
-   equals the curated string, and the allowlist entry has a documented
-   `rationale` + `registered_at` → **PASS (allowlisted)**.
+   equals the curated string, whose `lang` is the compared language, and which
+   has a documented `rationale` + `registered_at` → **PASS (allowlisted)**.
 4. Otherwise → **FAIL** with a diagnostic listing every drifted code and
    what the authoritative display was.
 
 The test emits per-system counts (`verified` / `allowlisted` /
 `unverifiable`) as informational output so maintainers can watch coverage
-grow across snapshot refreshes.
+grow across snapshot refreshes. A registration may set `verify_mode: "presence"`
+to check only that each code exists in the source (for a system whose curated
+displays are deliberate shorthand); no system uses it today.
 
 ## Override allowlist
 
@@ -103,18 +106,21 @@ Every allowlist entry MUST carry:
   a professional-society style guide, or a specific clinical convention.
 - `registered_at`: date the override was reviewed (ISO YYYY-MM-DD).
 
-The allowlist was empty at framework launch. Its entries today are LOINC
-displays that keep clinical shorthand instead of the LOINC long common name
-(plus tracked semantic mismatches). Further fills are expected when SNOMED
-CT preferred terms clash with JP clinical shorthand (e.g. 心筋梗塞 vs.
-Myocardial infarction (disorder)).
+The allowlist file has one key per code system. `yj` and `loinc` are empty
+(every YJ display equals a MEDIS product name and every LOINC display is a
+LOINC designation). `snomed-ct` has two entries, for allergen codes that denote
+another concept than the one clinosim means (`227037002`, `256349002`); they
+are kept so that old CIF files still load and are tracked for replacement. The
+allowlist is read by the cross-check of the systems registered below.
 
 ## Refresh workflow (maintainer)
 
-1. `git pull` the latest `../fhir-jp-validator/` (or refresh the upstream
-   terminology packages the extraction script points at).
-2. Run `python scripts/refresh_authoritative_<system>.py` for the code
-   systems whose upstream refreshed.
+1. Obtain the new edition of the source. The manifest entry of each source
+   (`clinosim/codes/sources.yaml`) names its `refresh_script` or its manual
+   `refresh_procedure`; `clinosim terminology refresh SOURCE_ID` runs the script
+   or prints the procedure ([terminology sources spec](terminology-sources-spec.md) §4d).
+2. Run the script (today `scripts/refresh_authoritative_yj_used.py` for the YJ
+   codes) or follow the manual procedure for the snapshot of the code system.
 3. `git diff clinosim/codes/authoritative/` — inspect each changed entry.
 4. Per-code triage:
    - **New authoritative display now matches curated** → no action; the
@@ -125,7 +131,9 @@ Myocardial infarction (disorder)).
    - **Deliberate divergence** (JP clinical shorthand vs upstream preferred
      term) → add an allowlist entry with a clinical rationale.
 5. Open a single PR containing the snapshot diff + any curated-data /
-   allowlist edits.
+   allowlist edits. Where each display text of a registry file comes from is
+   recorded in `clinosim/codes/display_provenance.yaml`
+   ([terminology sources spec](terminology-sources-spec.md) §8a).
 
 ## Coverage by code system
 
