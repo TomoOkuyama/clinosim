@@ -155,7 +155,7 @@ YAML データファイルと Python ソースに、1 つのコメント方針�
 
 **コメントはすべて自己完結させる。** YAML と Python のすべてのコメントと docstring (`History:` と `Notes:` を含む) に適用し、§3 に従う。コメントは意味を自分の言葉で述べる。そのファイルだけを持つ読み手が、Issue・pull request・他の文書・git の履歴を開かずに理解できなければならない。Issue や PR の番号、決定 ID、リンクは、詳しい情報への参照として説明の後に添えてよいが、説明の代わりにはしない (「#123 参照」ではなく「出典の表が日数で報告しているため日単位に丸める (Issue #123)」と書く)。セッションや会話のラベル、内輪の参照 (「前に話した通り」「前回の修正」)、ローカルや gitignore されたパス、日付のない相対的な時間表現はコメントに書かない。それが指していた事実に置き換える。
 
-**YAML キーコメント。** 医学・統計の用語や略語の初出、キー名から単位が自明でない数値パラメータ、列挙された文字列値 (各値の意味)、順序に意味のあるリストにコメントが必要です。繰り返し構造 (48 個の encounter ファイル、disease ファイル) は、エントリごとではなく、ヘッダの `Terms:` かディレクトリの `README.md` / `README.ja.md` の「ファイルの読み方」に 1 回だけ書きます。
+**YAML キーコメント。** 医学・統計の用語や略語の初出、キー名から単位が自明でない数値パラメータ、列挙された文字列値 (各値の意味)、順序に意味のあるリストにコメントが必要です。繰り返し構造 (encounter ファイル、disease ファイル) は、エントリごとではなく、ヘッダの `Terms:` かディレクトリの `README.md` / `README.ja.md` の「ファイルの読み方」に 1 回だけ書きます。
 
 **Python。** `clinosim/` 以下では、全モジュールに docstring を置き、第 1 段落でそのモジュールが何をし、生成物のどこに影響するかを平易に書きます。臨床・統計ロジックを持つ公開関数・クラスの docstring には、規則を平易に、引数と戻り値の単位、臨床数値の出典 (または "modelling choice") を書きます。医学用語・略語はモジュール内の初出で説明するか、[`docs/reference/glossary.ja.md`](../reference/glossary.ja.md) にリンクします。インラインコメントは what でなく why を書きます。コードに残る数値定数 (他は YAML へ、§5) には単位と出典を付けます。private ヘルパ (先頭 `_`)、property、2 文以下の関数には docstring を求めません。テストモジュールには目的を 1 行で書いた docstring を置き、臨床 docstring の規則は免除されます。
 
@@ -260,8 +260,9 @@ Python に置くと、型検査され、名前で辿れ、使う場所で文書�
   trailer 欠如の commit を merge から blocking。
 - 全 commit は `ruff format` clean かつ `ruff check` clean。
 - PR あたり 1 論理変更。無関係リファクタを bundle しない。
-- User-facing 挙動変更は CHANGELOG エントリ必須。
-- Test plan は各 PR description で必須。
+- ユーザーから見える挙動の変更は、その項目を PR 説明の `## Changelog` 節に書く。
+  `CHANGELOG.md` はリリース時にまとめるので、PR では編集しない。
+- PR 説明には実施した確認を書く (テンプレートの "Checks run" 節)。
 
 完全な contribution ワークフロー (local セットアップ、DCO signoff
 機構、CI ジョブ説明) は [`CONTRIBUTING.md`](../../CONTRIBUTING.ja.md)

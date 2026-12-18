@@ -156,7 +156,7 @@ Maintainer history (issue numbers, decision ids, source notes) is kept, below th
 
 **Every comment is self-contained.** This applies to every comment and docstring in YAML and Python, including `History:` and `Notes:`, and follows §3. A comment states its meaning in its own words: a reader who has only this file must understand it without opening an issue, a pull request, another document or the git history. An issue or PR number, a decision id or a link may follow the explanation as a pointer for more detail, never replace it (write "rounded to whole days because the source table reports days (Issue #123)", not "see #123"). Session or conversation labels, insider references ("as discussed", "the previous fix"), local or gitignored paths and time-relative words without a date are not allowed in comments; replace them with the fact they stood for.
 
-**YAML key comments.** A comment is required on the first use of a medical or statistical term or abbreviation, on a numeric parameter whose unit is not obvious from the key, on every enumerated string value (what each value means) and on every list whose order matters. A repeated structure (the 48 encounter files, the disease files) is documented once, in the header `Terms:` or the directory `README.md` / `README.ja.md` "How to read these files" section, not per entry.
+**YAML key comments.** A comment is required on the first use of a medical or statistical term or abbreviation, on a numeric parameter whose unit is not obvious from the key, on every enumerated string value (what each value means) and on every list whose order matters. A repeated structure (the encounter files, the disease files) is documented once, in the header `Terms:` or the directory `README.md` / `README.ja.md` "How to read these files" section, not per entry.
 
 **Python.** Under `clinosim/`: every module has a docstring whose first paragraph says in plain words what the module does and which generated output it affects. A public function or class that encodes clinical or statistical logic has a docstring that explains the rule in plain words, the units of its parameters and return value, and the source of any clinical number (or "modelling choice"). A medical term or abbreviation is explained at its first use in a module, or the module links to [`docs/reference/glossary.md`](../reference/glossary.md). Inline comments explain why, not what. A numeric constant that remains in code (the rest move to YAML, §5) carries its unit and source. Private helpers (a leading `_`), properties and functions of at most two statements need no docstring. Test modules keep a one-line purpose docstring; they are exempt from the clinical-docstring rule.
 
@@ -271,8 +271,11 @@ profile or spec mandates stays a code branch (the grand design in
   blocks merges when any commit is missing the trailer.
 - Every commit is `ruff format`-clean and `ruff check`-clean.
 - One logical change per PR. Do not bundle unrelated refactors.
-- CHANGELOG entry required for user-facing behaviour changes.
-- Test plan required in every PR description.
+- A user-facing behaviour change puts its entry in the `## Changelog`
+  section of the PR description; `CHANGELOG.md` itself is compiled at
+  release and is not edited in a PR.
+- The PR description lists the checks that were run (the template's
+  "Checks run" section).
 
 See [`CONTRIBUTING.md`](../../CONTRIBUTING.md) for the full contribution
 workflow, including local setup, DCO signoff mechanics, and CI job
