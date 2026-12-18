@@ -139,7 +139,7 @@ the canonical 11-section structure).
 | [locale](clinosim/locale/) | country-specific data (names / addresses / reference ranges / code_mapping) | foundation | — | — |
 | [physiology](clinosim/modules/physiology/README.md) | multi-variable physiology state + lab/vital derivation | simulation | — (uses caller RNG) | — |
 | [observation](clinosim/modules/observation/README.md) | lab / vital / microbiology + nursing flowsheet (NEWS2/GCS/Braden/Morse) | simulation | nursing `0x4E55` (shared) | POST_RECORDS 20 (`nursing`) |
-| [order](clinosim/modules/order/README.md) | lab / medication / imaging order placement + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit registered |
+| [order](clinosim/modules/order/README.md) | lab / medication / imaging order placement + AD-60 audit | simulation | — | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit registered |
 | [renal](clinosim/modules/renal/README.md) | antibiotic renal dose bands + AKI response + renal replacement | simulation | — (RNG-free) | — |
 | [critical_care](clinosim/modules/critical_care/README.md) | oxygen course + ICU step-down + airway / shock / ICU escalation predicates | simulation | — (RNG-free) | — |
 | [clinical_course](clinosim/modules/clinical_course/README.md) | trajectory archetype + daily `StateChangeDirective` | simulation | — (uses caller RNG) | — |
@@ -148,7 +148,7 @@ the canonical 11-section structure).
 | [encounter](clinosim/modules/encounter/README.md) | encounter registry (47 YAML) + inpatient daily-cycle timeline | simulation | — | — |
 | [disease](clinosim/modules/disease/README.md) | disease registry (36 YAML) + severity + acuity + drug-vocabulary | simulation | — | — |
 | [longitudinal](clinosim/modules/longitudinal/README.md) | year-indexed trajectory engine (AR(1) HbA1c / Markov stage ladders / event firing: chronic evolution) | simulation | — (uses caller RNG per `advance_one_year`) | POST_RECORDS 900 (`stage_refresh`: chronic stages restated from the latest labs, no random draw) |
-| [population](clinosim/modules/population/README.md) | demographics + life events (Layer 1) + annual aging / community mortality (`aging.advance_population` + `mortality.py`; the former `natural_death` module was folded in here by #2167) | population | — (pipeline head) | — |
+| [population](clinosim/modules/population/README.md) | demographics + life events (Layer 1) + annual aging / community mortality (`aging.advance_population` + `mortality.py`; the former `natural_death` module is part of `population`) | population | — (pipeline head) | — |
 | [patient](clinosim/modules/patient/README.md) | Layer 1 → Layer 2 activation + chronic meds | population | — (caller-owned cache) | — |
 | [identity](clinosim/modules/identity/README.md) | insurance + national ID (on by default; JP can opt out with `--no-jp-insurance`) | population | `540054` (decimal, grandfathered) | POST_POPULATION 10 (JP opt-out) |
 | [pediatric](clinosim/modules/pediatric/README.md) | pediatric encounter emission | population | — (population calendar hook) | — |
