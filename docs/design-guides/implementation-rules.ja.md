@@ -160,9 +160,10 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 
 - `random` と `numpy.random.default_rng` 禁止。生成器は必ず `clinosim.determinism.default_rng(seed)` で作り、
   seed は `clinosim/seeding.py` で導出する(`derive_sub_seed(master_seed, module_offset, key)` +
-  `ENRICHER_SEED_OFFSETS` (16-bit hex-ASCII) 登録)。新しい乱数はスコープにある生成器 (集団・人物・入院の
-  乱数列) から引く。機能ごとの名前付きシード関数は足さない (既存のものは削除中)。call site でシードを
-  ハッシュしない。
+  `ENRICHER_SEED_OFFSETS` への登録。新しいオフセットは ASCII 2 文字の 16 ビット hex 値で、古い 10 進の 2 つは
+  そのまま残す)。新しい乱数はスコープにある生成器 (集団・人物・入院の
+  乱数列) から引く。機能ごとの名前付きシード関数は足さない (残っているものは 1 人・1 入院に 1 つの値を
+  与えるもので、決定性 spec に一覧がある)。call site でシードをハッシュしない。
 - 複数の層が ID だけから再計算する値 (FHIR 出力・ナラティブ) は `clinosim.determinism` のストリーム非消費の
   `sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` を使い、`hashlib.sha256` の式を
   inline で書かない。他の出力を動かさないための手段ではない。
@@ -218,12 +219,14 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
   他 module の dir を glob しない)。
 - **YAML-loaded Pydantic model は `extra="forbid"`**(AD-69)。`DiseaseProtocol` /
   `PatientProfile` は導入済。新しい top-level YAML キーは **model field を足してから**追加
-  (足さないと load で raise = author-time silent-drop 防御)。`DiseaseProtocol` の raw-dict
-  消費経路(`order/engine.py`)は forbid の保護外なので、そちらで読むキーも model に宣言する。
+  (足さないと load で raise = author-time silent-drop 防御)。`forbid` は `dict[str, Any]` field の内側の
+  キーには届かない。そこは `disease/protocol_blocks.py` のモデルと
+  `tests/unit/modules/disease/test_disease_yaml_key_coverage.py` のキー許可リストが守るので、新しいネスト
+  キーは先にそこへ入れる。
 - **FHIR completeness 3 不変則**(AD-67/68/69、`data-model-and-completeness-conventions.md`):
   ①**C1** 読まれない YAML キーを ship しない(forbid + 消費配線)②**C2** 生成した要素は必ず
   下流消費者を持つ — 特に **graded-stage 疾患(`_generate_stage`)は必ず `STAGE_SEVERITY` に
-  entry を持つ**(I10-class no-op の再発防止、`test_completeness_invariants.py` が強制)
+  entry を持つ**(`test_completeness_invariants.py` が強制)
   ③**C3** 急性疾患は `course_archetypes` + `complications` を author(fallback は感染チューニング
   で外傷/循環器に不整合)。regression ガード = `tests/unit/output/test_completeness_invariants.py`。
 
@@ -249,7 +252,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 | 横断ロジック | canonical 入口(owner) | 規約 / データ源 |
 | --- | --- | --- |
 | **データ参照**(YAML/参照データの load) | 各 module の `load_X()`(`@lru_cache` + `_HERE/_REF_DIR/_LOCALE` path 定数 + `load_validated_yaml` による load 時の Pydantic モデル検証)。他 module の reference_data は owner の accessor 経由(§5) | Layer 1 = `modules/*/reference_data/`・`locale/`・`config/`。cached loader の戻り値は shared read-only(mutate 禁止) |
-| **データ生成**(乱数・生理・重症度) | 乱数 = スコープにある生成器、または `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` で seed した `determinism.default_rng`(機能ごとの名前付きシード関数は削除中)、複数の層が再計算する ID 由来の値 = `determinism.sha_*`。重症度 = `disease.severity.sample_severity`。course = `clinical_course.select_archetype`。生理 = `physiology.engine`(initialize_state / derive_lab_values) | 全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。`rng.choice(p=)` は `normalize_probabilities(p, fallback="raise")` 経由 |
+| **データ生成**(乱数・生理・重症度) | 乱数 = スコープにある生成器、または `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` で seed した `determinism.default_rng`(名前付きシード関数は新設しない)、複数の層が再計算する ID 由来の値 = `determinism.sha_*`。重症度 = `disease.severity.sample_severity`。course = `clinical_course.select_archetype`。生理 = `physiology.engine`(initialize_state / derive_lab_values) | 全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。`rng.choice(p=)` は `normalize_probabilities(p, fallback="raise")` 経由 |
 | **コードマッピング**(内部名→標準コード→表示) | 内部名→標準コード = `locale/<country>/code_mapping_*.yaml`。国→コード体系 = `system_key_for(kind, country)`。code→display = `display(system, code, lang) or <fallback>`。system URI = `get_system_uri(key)` | `codes/data/*.yaml`(EN 必須、国際標準、locale 非依存)。display 文字列・URI・コードの hardcode/捏造禁止。CIF は code のみ(AD-30) |
 | **多言語対応**(i18n) | 国判定 = `is_jp`/`is_us`、表示言語 = `countries.lang_for(country)`。表示解決は [コードマッピングと多言語化の仕様](code-mapping-and-localization-spec.ja.md) に従う: コードは `display(...)`、FHIR の coding は `dual_slot_concept` / `system_coding`、語彙は `vocab_display` | 変換は language-neutral(AD-44):enrichment は英語構造化データを産み、LLM が翻訳。**JP 出力は全 display 日本語 / US 出力は日本語 0**(audit の jp_language 軸が強制) |
 

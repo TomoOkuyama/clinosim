@@ -197,10 +197,12 @@ the logic to the owning module, or read the data through the owner's accessor).
   generator comes from `clinosim.determinism.default_rng(seed)` with
   a seed derived in `clinosim/seeding.py`
   (`derive_sub_seed(master_seed, module_offset, key)` + registration
-  under `ENRICHER_SEED_OFFSETS` (16-bit hex-ASCII)). New randomness
+  under `ENRICHER_SEED_OFFSETS`: a new offset is two ASCII letters as
+  a 16-bit hex value, the two older decimal ones are kept). New randomness
   draws from the generator already in scope (cohort, person or stay
-  stream); do not add a named per-feature seed function (the existing
-  ones are being removed). Never hash a seed at the call site.
+  stream); do not add a named per-feature seed function (the ones that
+  remain give one value to one person or stay and are listed in the
+  determinism spec). Never hash a seed at the call site.
 - A value that several layers must recompute from an id alone
   (FHIR emit, narrative) uses the stream-free `sha_quantile` /
   `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` from
@@ -274,17 +276,18 @@ do not redefine.**
   `DiseaseProtocol` / `PatientProfile` already do. When you add a
   new top-level YAML key, **add the model field first** (skipping
   this causes a raise at load time = the author-time silent-drop
-  defense). `DiseaseProtocol`'s raw-dict consumption path
-  (`order/engine.py`) is outside `forbid`'s protection, so declare
-  the keys it reads on the model too.
+  defense). `forbid` does not reach the keys inside a `dict[str, Any]`
+  field: those are covered by the models in
+  `disease/protocol_blocks.py` and the key allowlists of
+  `tests/unit/modules/disease/test_disease_yaml_key_coverage.py`, so a
+  new nested key goes there first.
 - **The three FHIR completeness invariants** (AD-67 / 68 / 69,
   `data-model-and-completeness-conventions.md`):
   (1) **C1**: do not ship YAML keys that are not read (`forbid` +
   wired consumer);
   (2) **C2**: an element you generate must have a downstream
   consumer — in particular, **graded-stage diseases
-  (`_generate_stage`) must have an entry in `STAGE_SEVERITY`** (the
-  I10-class no-op prevention, enforced by
+  (`_generate_stage`) must have an entry in `STAGE_SEVERITY`** (enforced by
   `test_completeness_invariants.py`);
   (3) **C3**: acute diseases author `course_archetypes` +
   `complications` (the fallback is tuned for infection and is
@@ -322,7 +325,7 @@ canonical entry point** and is not re-implemented at call sites
 | Cross-cutting axis | Canonical entry (owner) | Convention / data source |
 |---|---|---|
 | **Data reference** (YAML / reference-data load) | Each module's `load_X()` (`@lru_cache` + `_HERE / _REF_DIR / _LOCALE` path constants + a Pydantic model checked at load via `load_validated_yaml`). Reach other-module `reference_data` through the owner's accessor only (§5). | Layer 1 = `modules/*/reference_data/` / `locale/` / `config/`. A cached loader's return value is a shared read-only object (mutation forbidden). |
-| **Data generation** (RNG / physiology / severity) | RNG = `determinism.default_rng`, drawn from the generator in scope or seeded by `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` (the named per-feature seed functions are being removed); id-derived values several layers recompute = `determinism.sha_*`. Severity = `disease.severity.sample_severity`. Course = `clinical_course.select_archetype`. Physiology = `physiology.engine` (`initialize_state` / `derive_lab_values`). | Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. `rng.choice(p=)` goes through `normalize_probabilities(p, fallback="raise")`. |
+| **Data generation** (RNG / physiology / severity) | RNG = `determinism.default_rng`, drawn from the generator in scope or seeded by `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` (no new named seed functions); id-derived values several layers recompute = `determinism.sha_*`. Severity = `disease.severity.sample_severity`. Course = `clinical_course.select_archetype`. Physiology = `physiology.engine` (`initialize_state` / `derive_lab_values`). | Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. `rng.choice(p=)` goes through `normalize_probabilities(p, fallback="raise")`. |
 | **Code mapping** (internal name → standard code → display) | Internal name → standard code = `locale/<country>/code_mapping_*.yaml`. Country → code system = `system_key_for(kind, country)`. code → display = `display(system, code, lang) or <fallback>`. System URI = `get_system_uri(key)`. | `codes/data/*.yaml` (`en` required, international standards, locale-independent). Hard-coding or fabricating display strings / URIs / codes is forbidden. CIF holds codes only (AD-30). |
 | **Multilingual** (i18n) | Country decision = `is_jp` / `is_us`; display language = `countries.lang_for(country)`. Display resolution follows the [code mapping and localization spec](code-mapping-and-localization-spec.md): `display(...)` for codes, `dual_slot_concept` / `system_coding` for FHIR codings, `vocab_display` for vocabularies. | Conversion is language-neutral (AD-44): enrichment produces English structured data; the LLM handles translation. **JP output: every display Japanese; US output: zero Japanese** (enforced by the audit's jp_language axis). |
 
