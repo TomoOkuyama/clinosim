@@ -71,7 +71,7 @@ from clinosim.modules.validator.event_refs import (
 
 `BenchmarkResult.__post_init__` grades each row automatically —
 `pass` when the generated value sits inside the expected range,
-`warn` when it sits inside a ±50 % expansion, else `fail`.
+`warn` when it sits inside the range widened to `[0.5 x low, 1.5 x high]`, else `fail`.
 
 ## Determinism
 
@@ -123,7 +123,7 @@ clinosim/modules/validator/
   event_refs.py                  EVENT_LABELS / event_ref_kind (namespaces of LifeEvent.disease_id / ground_truth_diseases)
   reference_data/
     los_benchmarks.yaml          LOS benchmarks by country (Issue #3184)
-  SPEC.md                        extended design reference (not runtime)
+  SPEC.md                        specification of the validators (as implemented)
 ```
 
 The module has **no `audit.py` and no `enricher.py`**.
