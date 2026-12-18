@@ -71,13 +71,16 @@ When you add a new YAML key, either wire the consumer code in the
 
 ### 2.3 Defend the raw-dict path too
 
-Disease YAML has two access routes: (A) `DiseaseProtocol(**data)`
-attribute access and (B) raw-dict `.get()` calls in
-`order/engine.py`. **`extra="forbid"` only defends route A.** Route
-B must be funnelled through the owner module's accessor so that
-unknown keys fail loudly at load time (FP-YAML-3). "Only one route
-defended" is the J5 class regression (a single-venue wiring) all
-over again.
+`extra="forbid"` on `DiseaseProtocol` rejects an unknown **top-level**
+key only. Nested containers typed `dict[str, Any]` (drug entries,
+complication entries, and the like) are read with `.get()`, so a typo
+inside them would be silently dropped. Two defences cover them: the
+nested blocks that have a model in
+`clinosim/modules/disease/protocol_blocks.py` are validated at load,
+and `tests/unit/modules/disease/test_disease_yaml_key_coverage.py`
+keeps a key allowlist for the complication entries and the encounter
+YAMLs. A new nested key lands in the model or the allowlist first; the
+diff on it is the review point.
 
 ### 2.4 Record intent even when deleting a key
 
@@ -103,8 +106,8 @@ intent behind the data asset disappear.
   in `SEVERITY_SCORE_RANGES` + `category_from_score`.
 - **Forbidden**: hard-coded 0.3 / 0.7 thresholds at call sites
   (`category_from_score` is the single source). Do not carry the
-  minimum in two places (unify in `minimum_severity` and clamp
-  inside `sample_severity`).
+  minimum in two places (it lives in the protocol's
+  `minimum_severity` and is applied inside `sample_severity_category`).
 - Inpatient (`population/engine` → `inpatient`) and ED
   (`emergency`) ride the same primitive.
 - Modifier conditions split into person-derived (EVALUABLE) and
@@ -118,9 +121,10 @@ intent behind the data asset disappear.
 
 ### 4.1 Wire stage / severity together with the physiology consumer
 
-Graded-stage diseases (CKD / HF / COPD / asthma / IHD / I10, see
-`modules/patient/reference_data/stage_severity.yaml`) **may not** add a
-`STAGE_SEVERITY` entry alone. You must land all four together:
+Graded-stage diseases (the codes keyed in
+`modules/patient/reference_data/stage_severity.yaml`: `N18` CKD, `I50`
+HF, `J44` COPD, `J45` asthma, `I25` IHD, `I10`, and the other staged
+chronic codes) **may not** add a `STAGE_SEVERITY` entry alone. You must land all four together:
 (1) the stage → severity_score mapping,
 (2) the `physiology/engine.py:initialize_state` consumer branch,
 (3) the ripple through vitals / labs / prescriptions,
@@ -131,9 +135,8 @@ Graded-stage diseases (CKD / HF / COPD / asthma / IHD / I10, see
 
 To render or compute time-dependent attributes (like age) correctly
 across a multi-year simulation, use the **as-of-date function**
-`_age_on(dob, on, fallback)` (`immunization/engine.py`; the planned
-promotion into `_shared` has not happened — other sites compute the
-as-of age locally). The call site passes the event date
+`_age_on(dob, on, fallback)` (`immunization/engine.py`; other sites
+compute the as-of age locally). The call site passes the event date
 (`event.timestamp`).
 
 - **Group that does not touch the seed path** (output / narrative /
@@ -162,9 +165,11 @@ against an authoritative source (NLM / WHO) and add it
 
 The mutex rules (F31 drops F32 / F33, F33 drops F32; the E11.9 emit rule) are a reference-data table, `clinosim/modules/population/reference_data/condition_mutex.yaml`, validated at import by a Pydantic model; the functions above read it and a new code pair is a table row, not a branch. Guard: `tests/unit/modules/population/test_condition_mutex_table_4194.py`.
 
----
+### 4.5 Maintenance dialysis is a typed marker
 
 A CKD stage G5 person on maintenance dialysis carries a typed marker, `PersonRecord.maintenance_dialysis` / `PatientProfile.maintenance_dialysis` (Issue #4644; the CIF writes it only when true, so the record of any other patient is unchanged). `modules/patient/dialysis_marker.py::mark_maintenance_dialysis` sets it when the person has an `N18` problem at stage `CKD G5` and the person's own draw (`sha_bernoulli` of `patient.maintenance_dialysis.v1|<person id>`, no random stream) falls below the country's share (`locale/<country>/maintenance_dialysis_share.yaml`: US 0.62 from USRDS 2018 ADR dialysis prevalence over dialysis plus NHANES G5; JP 0.81 from the JSDT working-group estimate of 290,661 dialysis patients and 67,000 non-dialysis G5 in 2009); the mark is sticky. The profile then lists `Z99.2` beside the CKD problem and a record that lists it emits the `N18` problem as `N18.6` (JP folds it to `N18.5` through `locale/jp/code_mapping_diagnosis.yaml`; Issue #4648 makes it a Condition of its own from the dialysis onset). The marker is the only thing the outpatient dialysis visits (`dialysis_session` protocol) and the hemodialysis dose rows read to tell a dialysis patient: they do not re-derive it from the stage. Guard: `tests/unit/modules/patient/test_maintenance_dialysis_marker_4644.py`.
+
+### 4.6 A record is coded by the stage the patient had then
 
 A record states what was true at that record's time, so the CKD problem is coded by the stage the patient had then (Issues #4648, #4649). The staged `N18` problem takes its stage from the longitudinal history for the record's year, and for a year before the first snapshot of the run (the snapshot is seeded at the population's base year, which can follow the first simulated year) a person who already carries the problem takes the stage of the first snapshot instead of an empty one (`patient/activator.py::_stage_at_year`; the same rule for every staged code, Issue #4668). The end-stage diagnosis is a Condition of its own, not a re-coding of the CKD Condition: a Condition has one code, and the problem keeps one id across the patient's records (read by the encounter references), so a re-coding would state end stage disease in the records before it began (FHIR R4 Condition defines `code` as the identification of the condition, problem or diagnosis and `onset[x]` / `abatement[x]` as when it began and resolved, so a diagnosis with its own code and onset is its own Condition). The dialysis dependence entry `Z99.2` is dated from when the dependence began (`patient/dialysis_marker.py::dialysis_onset`: the first day of the year of the first G5 snapshot when an earlier snapshot held a lower stage, else the CKD onset). A record that lists `Z99.2` states the `N18` problem as `N18.6` (JP `N18.5`), keyed and referenced by that code with the `Z99.2` onset as its onset (`output/fhir_r4/conditions/conditions.py::_end_stage_problem_list`, `conditions/primary_ref.py::end_stage_aware_codes`, the one place a list is turned into ids, so the Condition, the encounter diagnosis and the procedure references stay consistent); a record before it keeps the staged `N18` Condition, which is inactive with its abatement at the first record that carries the end-stage one. Guards: `tests/unit/modules/patient/test_end_stage_condition_history_4648.py`, `tests/unit/modules/patient/test_ckd_stage_before_first_snapshot_4649.py`.
 
@@ -195,14 +200,14 @@ output").
 
 ## 6. Implementation-session checklist (completeness-fix specific)
 
-In addition to the chain workflow in `implementation-rules.md` §0:
+In addition to the workflow in `implementation-rules.md` §0:
 
 1. **Before starting**: confirm the FP's Status and dependencies in
    the registry. If a dependency FP is not DONE, respect the order
    (especially FP-YAML-1 → 2 → 3, and FP-SEV-MODEL →
    archetype_modifiers / I10).
 2. **C1 check**: every key in the YAMLs you touched is consumed
-   (both routes A and B). Every existing YAML still loads under a
+   (top-level and nested keys). Every existing YAML still loads under a
    model you added or enabled `extra="forbid"` on.
 3. **C2 check**: the FHIR element you added is non-degenerate in
    the cohort (distributed across patients, not a default fallback).
@@ -221,10 +226,10 @@ In addition to the chain workflow in `implementation-rules.md` §0:
 
 | Boundary | Input | Output | Canonical seam |
 |---|---|---|---|
-| Disease YAML → simulation | `reference_data/*.yaml` | `DiseaseProtocol` (attribute) / raw dict (order) | `load_disease_protocol` (A) / owner accessor (B, cleaned up in FP-YAML-3) |
+| Disease YAML → simulation | `reference_data/*.yaml` | `DiseaseProtocol` | `load_disease_protocol` (top-level keys: `extra="forbid"`; nested keys: `protocol_blocks.py` models and the key-coverage test) |
 | Severity decision | `event.severity` (float) / protocol distribution | `"mild|moderate|severe"` + score | `sample_severity` / `category_from_score` (`disease/severity.py`, FP-SEV-MODEL) |
 | Age reference | `dob` + event date | as-of age (int) | `_age_on` (`immunization/engine.py`, FP-AGE) |
-| code → display | `(system, code, lang)` | display string | `display(system, code, lang)` + an explicit fallback / `system_key_for` (code-mapping spec §9) |
+| code → display | `(system, code, lang)` | display string | `display(system, code, lang)` + an explicit fallback / `system_key_for` (code-mapping spec §4) |
 | CIF → FHIR | structural + narrative CIF | FHIR R4 NDJSON | `fhir_r4/<theme>/` builders (registry-registered, existing) |
 | Completeness verification | CIF / reference data | test result | `tests/unit/output/test_completeness_invariants.py` (FP-COMPLETENESS-GATE; the cohort-statistics audit axis is not implemented) |
 

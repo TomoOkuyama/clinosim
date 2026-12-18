@@ -50,9 +50,12 @@ completeness 修正に固有の新規約だけを書く — 既存規約は**再
 
 ### 2.3 モデルを通さない生 dict 経路にも防御を効かせる
 
-疾患 YAML には 2 経路がある:(A) `DiseaseProtocol(**data)` 属性アクセス、(B) `order/engine.py` の
-生 dict `.get()`。**`extra="forbid"` は経路 A のみ守る。**経路 B は owner module の accessor 経由に寄せ、
-未知キーを load 時に fail-loud にする(FP-YAML-3)。「片方の経路だけ守った」は J5 class(1 venue のみ配線)の再来。
+`DiseaseProtocol` の `extra="forbid"` が拒否するのは**最上位**の未知キーだけである。`dict[str, Any]` 型の
+ネストしたコンテナ(薬剤エントリ、complication エントリなど)は `.get()` で読まれるので、その中のタイプミスは
+黙って捨てられる。これには 2 つの防御がある:`clinosim/modules/disease/protocol_blocks.py` にモデルがある
+ネストブロックは load 時に検証され、`tests/unit/modules/disease/test_disease_yaml_key_coverage.py` は
+complication エントリと encounter YAML のキー許可リストを持つ。新しいネストキーは先にモデルか許可リストへ
+入れる。その差分がレビューの要点になる。
 
 ### 2.4 キーを削除するときも意図を記録
 
@@ -70,7 +73,7 @@ completeness 修正に固有の新規約だけを書く — 既存規約は**再
   / `sample_severity_category(distribution, modifiers, person, rng, minimum) -> category`(ED 共用)。
   カテゴリ↔score 境界は `SEVERITY_SCORE_RANGES` + `category_from_score` が**唯一定義**。
 - **禁止**: call-site の 0.3/0.7 ハードコード閾値(`category_from_score` を使う)。下限を 2 箇所で持つこと
-  (`minimum_severity` に一元化、`sample_severity` 内で clamp)。
+  (下限は protocol の `minimum_severity` にあり、`sample_severity_category` 内で適用する)。
 - 入院(`population/engine`→`inpatient`)と ED(`emergency`)は同じプリミティブに載せる。
 - modifier condition は person 由来(EVALUABLE)と疾患内在(RESERVED_INTRINSIC、現状 skip)に分離、
   未知 condition は load 時 `_validate_severity_block` で raise。
@@ -81,7 +84,8 @@ completeness 修正に固有の新規約だけを書く — 既存規約は**再
 
 ### 4.1 stage / severity は生理消費者とセットで配線
 
-graded-stage 疾患(CKD/HF/COPD/asthma/IHD/I10、`modules/patient/reference_data/stage_severity.yaml` 参照)は、
+graded-stage 疾患(`modules/patient/reference_data/stage_severity.yaml` にキーがある code:`N18` CKD、`I50` HF、
+`J44` COPD、`J45` 喘息、`I25` IHD、`I10`、そのほかの病期付き慢性疾患 code)は、
 `STAGE_SEVERITY` エントリ**単独追加を禁止**。必ず (1) stage → severity_score マッピング、
 (2) `physiology/engine.py:initialize_state` の消費分岐、(3) vitals/labs/処方への波及、
 (4) FHIR resource の適切な code、まで一貫させる。「誰も読まない severity_score」は C2。
@@ -89,8 +93,7 @@ graded-stage 疾患(CKD/HF/COPD/asthma/IHD/I10、`modules/patient/reference_data
 ### 4.2 as-of-age パターン(FP-AGE の参照実装)
 
 時間依存の属性(age など)を複数年シミュレーションで正しく表示・計算するには、**as-of 日付関数**
-`_age_on(dob, on, fallback)`(`immunization/engine.py`。予定していた `_shared` への昇格は未実施で、
-他の箇所は as-of age をその場で計算している)を使う。
+`_age_on(dob, on, fallback)`(`immunization/engine.py`。他の箇所は as-of age をその場で計算している)を使う。
 call-site は event 日(`event.timestamp`)を渡す。
 
 - **seed 経路を変えない群**(出力/narrative/LLM/labs)= as-of 化しても golden は表示値のみ差分 → 低リスク。
@@ -111,9 +114,11 @@ call-site は event 日(`event.timestamp`)を渡す。
 
 相互排他ルール (F31 は F32 / F33 を、F33 は F32 を除去; E11.9 の emit ルール) は reference data の表 `clinosim/modules/population/reference_data/condition_mutex.yaml` で、import 時に Pydantic model で検証する。上の関数がこれを読み、新しい code の組は分岐ではなく表の行として足す。Guard: `tests/unit/modules/population/test_condition_mutex_table_4194.py`。
 
----
+### 4.5 維持透析は型付きのマーカーで持つ
 
 CKD ステージ G5 で維持透析を受ける人は型付きのマーカー `PersonRecord.maintenance_dialysis` / `PatientProfile.maintenance_dialysis` を持つ (Issue #4644。CIF は true のときだけ書くので、他の患者のレコードは変わらない)。`modules/patient/dialysis_marker.py::mark_maintenance_dialysis` は、`N18` の問題がステージ `CKD G5` で、本人の抽選 (`patient.maintenance_dialysis.v1|<person id>` の `sha_bernoulli`、乱数ストリームは使わない) が国別の割合 (`locale/<country>/maintenance_dialysis_share.yaml`: US は USRDS 2018 ADR の透析有病数と NHANES の G5 から 0.62、JP は日本透析医学会ワーキンググループの 2009 年推計 (透析 290,661 人、非透析 G5 67,000 人) から 0.81) を下回るときに設定し、一度設定したら外さない。プロファイルは CKD の問題の隣に `Z99.2` を載せ、それを載せる記録は `N18` の問題を `N18.6` として出す (JP は `locale/jp/code_mapping_diagnosis.yaml` で `N18.5` に写す。Issue #4648 で透析開始時点から独立した Condition になる)。外来透析受診 (`dialysis_session` プロトコル) と血液透析の用量行が透析患者を判別するために読むのはこのマーカーだけで、ステージから導き直さない。Guard: `tests/unit/modules/patient/test_maintenance_dialysis_marker_4644.py`。
+
+### 4.6 記録はそのときの患者のステージで符号化する
 
 記録はその記録の時点で真だったことを述べるので、CKD の問題はそのときの患者のステージで符号化する (Issue #4648, #4649)。ステージ付きの `N18` の問題は、記録の年の longitudinal history からステージを取る。実行の最初のスナップショットより前の年 (スナップショットは母集団の基準年に置かれ、最初の模擬年より後になりうる) については、すでにその問題を持つ人は空のステージではなく最初のスナップショットのステージを取る (`patient/activator.py::_stage_at_year`。すべてのステージ付き code に同じ規則を適用する。Issue #4668)。末期腎不全の診断は CKD の Condition の付け替えではなく独立した Condition とする。Condition の code は 1 つで、問題は患者の全記録で 1 つの id を保つ (Encounter の参照が読む) ので、付け替えると末期腎不全が始まる前の記録にも末期と書くことになる (FHIR R4 Condition は `code` を状態・問題・診断の識別、`onset[x]` / `abatement[x]` をその開始と解消と定義するので、独自の code と発症日を持つ診断は独立した Condition になる)。透析依存の `Z99.2` は依存が始まった時点から記録する (`patient/dialysis_marker.py::dialysis_onset`: 先行するスナップショットの CKD ステージがより低かった場合は最初の G5 スナップショットの年の 1 月 1 日、そうでなければ CKD の発症日)。`Z99.2` を載せる記録は `N18` の問題を `N18.6` (JP は `N18.5`) として述べ、その code と `Z99.2` の発症日を発症日として id・参照を作る (`output/fhir_r4/conditions/conditions.py::_end_stage_problem_list`、`conditions/primary_ref.py::end_stage_aware_codes`。list から id を作る唯一の箇所なので Condition・Encounter の diagnosis・Procedure の参照は一貫する)。それ以前の記録はステージ付きの `N18` Condition を保ち、これは末期の Condition を持つ最初の記録の時点で inactive (abatement) になる。Guard: `tests/unit/modules/patient/test_end_stage_condition_history_4648.py`、`tests/unit/modules/patient/test_ckd_stage_before_first_snapshot_4649.py`。
 
@@ -136,11 +141,11 @@ CKD ステージ G5 で維持透析を受ける人は型付きのマーカー `P
 
 ## 6. 実装セッションのチェックリスト(completeness fix 固有)
 
-`implementation-rules.md` §0 の chain workflow に加えて:
+`implementation-rules.md` §0 の workflow に加えて:
 
 1. **着手前**: registry の該当 FP の Status/依存を確認。依存 FP が未 DONE なら順序を守る
    (特に FP-YAML-1 → 2 → 3、FP-SEV-MODEL → archetype_modifiers/I10)。
-2. **C1 チェック**: 触った YAML の全キーが消費されているか(経路 A/B 両方)。`extra="forbid"` を
+2. **C1 チェック**: 触った YAML の全キーが消費されているか(最上位キーとネストキーの両方)。`extra="forbid"` を
    入れた/入っているモデルで全既存 YAML が load 成功するか。
 3. **C2 チェック**: 追加した FHIR 要素が cohort 内で非退化(患者間で分散、default fall-back でない)か。
 4. **C3 チェック**: 疾患/encounter が期待する resource が実出力に出るか(grep)。
@@ -154,10 +159,10 @@ CKD ステージ G5 で維持透析を受ける人は型付きのマーカー `P
 
 | 境界 | 入力 | 出力 | canonical seam |
 | --- | --- | --- | --- |
-| 疾患 YAML → simulation | `reference_data/*.yaml` | `DiseaseProtocol`(属性)/ 生 dict(order) | `load_disease_protocol`(A)/ owner accessor(B、FP-YAML-3 で整備) |
+| 疾患 YAML → simulation | `reference_data/*.yaml` | `DiseaseProtocol` | `load_disease_protocol`(最上位キーは `extra="forbid"`、ネストキーは `protocol_blocks.py` のモデルとキー網羅テスト) |
 | severity 決定 | `event.severity`(float)/ protocol 分布 | `"mild |moderate |severe"` + score | `sample_severity` / `category_from_score`(`disease/severity.py`、FP-SEV-MODEL) |
 | age 参照 | `dob` + event 日 | as-of age(int) | `_age_on`(`immunization/engine.py`、FP-AGE) |
-| code → display | (system, code, lang) | display 文字列 | `display(system, code, lang)` + 明示的な fallback / `system_key_for`(code-mapping spec §9) |
+| code → display | (system, code, lang) | display 文字列 | `display(system, code, lang)` + 明示的な fallback / `system_key_for`(code-mapping spec §4) |
 | CIF → FHIR | structural + narrative CIF | FHIR R4 NDJSON | `fhir_r4/<theme>/` builders(registry 登録、既存) |
 | completeness 検証 | CIF / reference data | test 結果 | `tests/unit/output/test_completeness_invariants.py`(FP-COMPLETENESS-GATE。cohort 統計の audit 軸は未実装) |
 </content>
