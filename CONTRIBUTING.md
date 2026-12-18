@@ -103,7 +103,7 @@ shards are cut, and how to run one locally, is in
    merge):
 
    ```bash
-   make lint                                  # ruff check + ruff format --check
+   make lint                                  # ruff check + ruff format --check on clinosim/, tests/, scripts/
    make typecheck                             # mypy clinosim/
    vulture clinosim/ .vulture-whitelist.py --min-confidence 60   # unused code
    ```

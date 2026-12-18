@@ -298,10 +298,10 @@ jobs:
           uv pip install --system "ruff==0.17.6" "vulture==2.16" build twine
       - name: ruff check
         if: ${{ !cancelled() }}
-        run: ruff check clinosim/ tests/
+        run: ruff check clinosim/ tests/ scripts/
       - name: ruff format --check
         if: ${{ !cancelled() }}
-        run: ruff format --check clinosim/ tests/
+        run: ruff format --check clinosim/ tests/ scripts/
       - name: mypy
         if: ${{ !cancelled() }}
         run: mypy clinosim/

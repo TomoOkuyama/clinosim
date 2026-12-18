@@ -23,7 +23,6 @@ import re
 import sys
 from pathlib import Path
 
-
 # Big title on its own line: **XXX**  (no colon)
 _RE_BIG_TITLE = re.compile(r"^\*\*([^*\n]+?)\*\*\s*$", re.MULTILINE)
 # Section header with content: **XXX：** content  or  **XXX:** content
