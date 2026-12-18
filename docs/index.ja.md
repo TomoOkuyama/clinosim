@@ -38,13 +38,13 @@
 
 ---
 
-## 30 秒で開始
+## はじめる
 
 ```bash
 pip install clinosim                                     # PyPI の最新リリース
 # 未リリースの master を使う場合: pip install "git+https://github.com/TomoOkuyama/clinosim.git@master"
 
-clinosim dataset build jp-100 --output ./jp-100          # 約 30 秒
+clinosim dataset build jp-100 --output ./jp-100          # 約 1 分
 clinosim eval -d ./jp-100                                # 評価
 ```
 

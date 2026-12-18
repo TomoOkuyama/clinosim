@@ -38,18 +38,18 @@ quality.
 
 ## Clinical axis (7 checks)
 
-**MVP** (P1-8) — 5 checks that guard schema-level physiological
+**Plausibility** — 5 checks that guard schema-level physiological
 plausibility:
 
 | Name | Severity | Passes when |
 |---|---|---|
 | `lab_values_physiological_range` | MAJOR | LOINC-coded lab values fall inside gross physiological bounds (WBC 0–500, Hb 0–25, Cr 0–30, ...) |
-| `age_condition_consistency` | MAJOR | No adult-only ICD codes (I10, I25, I48, I50, E11, N18, N40, F03) on pediatric patients (< 12 y) |
+| `age_condition_consistency` | MAJOR | No adult-only ICD codes (I10, I25, I48, I50, E11, N18, N40 and dementia, F03 in US output and F00 in JP output; list in `adult_only_codes` of `clinosim/locale/shared/chronic_onset_min_age.yaml`) on pediatric patients (< 12 y) |
 | `medication_date_sanity` | MAJOR | MedicationRequest.authoredOn ≥ Patient.birthDate |
 | `encounter_temporal_ordering` | MAJOR | Encounter.period.start ≤ .end |
 | `condition_encounter_link` | MINOR | When Condition.encounter is set, it resolves to an emitted Encounter |
 
-**Coherence** (P1-9) — 2 checks that flag data that is
+**Coherence** — 2 checks that flag data that is
 schema-valid but **clinically implausible** — the "sepsis without
 lactate lift" family.
 
@@ -75,8 +75,8 @@ from the diagnosis label.
 | `acute_mi_troponin` | I21, I22 | 10839-9 (Troponin I) | **> 0.04 ng/mL** (99th %ile URL) | [Fourth Universal Definition of MI](https://www.jacc.org/doi/10.1016/j.jacc.2018.08.1038) |
 | `ckd_stage_creatinine` | N18 with `Condition.stage` CKD G3a–G5 | 2160-0 (Cr) | **> 1.3 mg/dL** | [KDIGO 2012](https://kdigo.org/guidelines/ckd-evaluation-and-management/) |
 | `t2dm_hba1c` | E11.9 (uncontrolled T2DM) | 4548-4 (HbA1c) | **≥ 6.5%** | [ADA diagnostic threshold](https://diabetesjournals.org/care/article/47/Supplement_1/S20/153954) |
-| `bacterial_pneumonia_wbc` | J13, J14, J15 | 6690-2 (WBC) | **> 11.0 × 10⁹/L** | SIRS / infection response |
-| `anemia_hgb` | D50–D64 (excluding D54–D61 uncommon) | 718-7 (Hb) | **< 12.0 g/dL** | [WHO anemia cutoffs](https://www.who.int/publications/i/item/9789240088542) |
+| `bacterial_pneumonia_wbc` | J13, J14, J15 | 6690-2 (WBC) | **> 12.0 × 10⁹/L** | SIRS / infection response |
+| `anemia_hgb` | D50–D53, D62–D64 | 718-7 (Hb) | **< 13.0 g/dL** (the higher, men's cutoff, because the check does not know the sex) | [WHO anemia cutoffs](https://www.who.int/publications/i/item/9789240088542) |
 | `chf_bnp` | I50.* | 30934-4 (BNP) | **> 100 pg/mL** | Framingham / [ACC-AHA HF guidelines](https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2022/04/06/12/57/2022-aha-acc-hfsa-guideline-for-the-management-of-hf) |
 
 The pairings are loaded from
@@ -179,7 +179,7 @@ on-demand compliance surface. See
 Narrow-gate must-support element compliance on US Core
 AllPatients / Encounter / Condition. Threshold 1.0 at 100 %-at-master
 invariants (not race/ethnicity extension coverage, which is tracked
-separately). Full validator run (`us-validate.yml`, Phase 3) is the
+separately). The full validator run (`us-validate.yml`) is the
 authoritative on-demand compliance surface. See
 `clinosim/eval/axes/us_core_compliance.py`. Checks (all MAJOR):
 `us_core_patient_identifier_present`, `us_core_patient_name_present`,

@@ -33,10 +33,8 @@ Condition.ndjson             ImagingStudy.ndjson          PractitionerRole.ndjso
 Coverage.ndjson              Immunization.ndjson          Procedure.ndjson
 Device.ndjson                Location.ndjson              RelatedPerson.ndjson
 DeviceUseStatement.ndjson    MedicationAdministration.ndjson  ServiceRequest.ndjson
-DiagnosticReport.ndjson      MedicationDispense.ndjson    Specimen.ndjson
-                             MedicationRequest.ndjson
-                             MedicationStatement.ndjson
-manifest.json
+DiagnosticReport.ndjson      MedicationRequest.ndjson     Specimen.ndjson
+manifest.json                _generator_metadata.json
 ```
 
 The exact file set depends on which modules fire for the cohort —
@@ -246,8 +244,9 @@ BASE=http://localhost:8080/fhir
 # Count Patients — should match your preset population.
 curl -s "${BASE}/Patient?_summary=count" | jq '.total'
 
-# Pull a physiologically-derived PT-INR observation.
-curl -s "${BASE}/Observation?category=laboratory&code=6301-6&_count=1" \
+# Pull a physiologically-derived PT-INR observation (a JP cohort codes it with the
+# JLAC10 code of JP-CLINS; a US cohort with LOINC 6301-6).
+curl -s "${BASE}/Observation?category=laboratory&code=http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS%7C2B030000002299857&_count=1" \
     | jq '.entry[0].resource | {id, valueQuantity, interpretation}'
 
 # Confirm JP Core profile declarations survived the round trip.

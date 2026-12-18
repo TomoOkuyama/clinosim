@@ -9,7 +9,7 @@ clinosim dataset list                                    # プリセット一覧
 # us-100      US コホート、100 患者、2026-01-01 〜 2026-03-31 (3 ヶ月)
 # us-1000     US コホート、1000 患者、2026-01-01 〜 2026-06-30 (6 ヶ月)
 
-clinosim dataset build jp-100 --output ./jp-100          # ~30 秒
+clinosim dataset build jp-100 --output ./jp-100          # 約 1 分
 ```
 
 JP プリセットには、同梱されていない JP-CLINS FHIR パッケージが必要です。`clinosim terminology fetch --country jp` で一度だけ取得してください ([用語体系の取得と更新](terminologies.ja.md))。
@@ -19,15 +19,17 @@ JP プリセットには、同梱されていない JP-CLINS FHIR パッケー�
 ```
 jp-100/
 ├── simulator.log                # 構造化 JSONL 実行ログ
-├── _cache_manifest.json         # F4 memoize マニフェスト (--cache-dir)
+├── _cache_manifest.json         # --cache-dir が読む再利用マニフェスト
+├── THIRD_PARTY_NOTICES.txt      # データが使う用語体系の帰属表示
 ├── cif/                         # canonical intermediate format
-└── fhir_r4/
-    ├── Patient.ndjson
-    ├── Encounter.ndjson
-    ├── Condition.ndjson
-    ├── Observation.ndjson
-    ├── ...
-    └── manifest.json            # FHIR Bulk manifest
+├── fhir_r4/
+│   ├── Patient.ndjson
+│   ├── Encounter.ndjson
+│   ├── Condition.ndjson
+│   ├── Observation.ndjson
+│   ├── ...
+│   ├── manifest.json            # FHIR Bulk manifest
+│   └── _generator_metadata.json # 実行の版・seed・オプション
 ├── summary/
 │   └── cohort-summary.json      # 患者・疾患・encounter の集計
 └── catalog/
@@ -52,7 +54,7 @@ clinosim simulate \
     --output ./my-us-cohort --format fhir
 ```
 
-決定的 — 同一 seed + 同一パラメータ = バイト同一出力。いつでも検証:
+決定的 — 同一 seed + 同一パラメータ = バイト同一出力。リポジトリのクローンからいつでも検証できます:
 
 ```bash
 bash scripts/reproduce.sh

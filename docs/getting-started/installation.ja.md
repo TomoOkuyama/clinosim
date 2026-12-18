@@ -49,5 +49,5 @@ pip install -e ".[dev]"
 ```bash
 clinosim --help                                 # トップレベル CLI バナー
 clinosim dataset list                           # 同梱プリセット 4 件
-clinosim dataset build jp-100 --output ./test   # ~30 秒の smoke ビルド
+clinosim dataset build jp-100 --output ./test   # 約 1 分の smoke ビルド
 ```

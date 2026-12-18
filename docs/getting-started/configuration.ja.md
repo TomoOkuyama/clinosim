@@ -10,7 +10,7 @@ machine-readable リストは `clinosim simulate --help` を実行。
 | --- | --- | --- |
 | `--country {US,JP}` | `US` | Locale — 氏名 / 住所 / 保険 / コードシステムを制御 |
 | `--population N` | hospital config の catchment デフォルト | 集団サイズ (人) |
-| `--seed N` | `42` | 決定的 seed (AD-16 不変条件) |
+| `--seed N` | `42` | 決定的 seed: 同じ seed と同じオプションなら同じデータ |
 | `--start YYYY-MM-DD` / `--end YYYY-MM-DD` | 前日終了の過去 1 年 | シミュレーションウィンドウ |
 | `--output PATH` | `./output` | 出力ディレクトリ |
 | `--format {cif,fhir-r4,csv}` | `cif` | 1 つ以上の出力形式 (`fhir` は `fhir-r4` の alias)。形式ごとにサブディレクトリ (`cif/` / `fhir_r4/` / `csv/`) に出力 |
@@ -19,6 +19,7 @@ machine-readable リストは `clinosim simulate --help` を実行。
 | `--allow-legacy` | off | (JP のみ、テストハーネス用の逃げ道でデータ生成には使わない) JP-CLINS パッケージ無しで続行し、JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力 (指定しないとパッケージ無しの JP 実行はエラー終了) |
 | `--cache-dir PATH` | 未設定 | F4 memoize: 以前のスナップショット出力ディレクトリをキャッシュとして再利用 |
 | `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL シミュレータログ |
+| `--decision-log [RULE_PREFIXES]` | off | 患者ごとの判断ログを `<output>/decisions.log` に書く (大きい。生成レコードは変えない)。ルール接頭辞をカンマ区切りで渡すと、対象を絞って小さくできる |
 
 ## 主要環境変数
 
@@ -27,6 +28,8 @@ machine-readable リストは `clinosim simulate --help` を実行。
 | `CLINOSIM_TERMINOLOGY_DIR` | プラットフォームのユーザーキャッシュ | `clinosim terminology fetch` がパッケージを保存し、実行が探す場所。[用語体系の取得と更新](terminologies.ja.md)参照 |
 | `CLINOSIM_JP_CLINS_PKG_DIR` | 未設定 | JP-CLINS と jpfhir-terminology のパッケージファイルを置いたフォルダ。キャッシュより先に探されます。オフラインのコピーにだけ必要で、通常は `clinosim terminology fetch --country jp` で足ります ([用語体系](terminologies.ja.md)) |
 | `CLINOSIM_LOG_LEVEL` | `INFO` | シミュレータの Python logging level (`DEBUG` / `INFO` / `WARNING` / `ERROR`) |
+| `CLINOSIM_LANG` | 国の言語 | 用語パッケージが無いときに表示するメッセージの言語 (`en` または `ja`) |
+| `CLINOSIM_ACCEPT_LICENSE` | 未設定 | ライセンスを持つソース id のカンマ区切り (スクリプトや CI 用)。`clinosim terminology fetch --accept-license` の非対話版。任意の SNOMED CT 内容にだけ必要 |
 | `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG` | 未設定 | テストハーネス用の逃げ道 (利用者向けではない): `1` を設定すると `--allow-legacy` と等価 (JP 実行が JP-CLINS パッケージ無しで続行し、旧 5 桁 JLAC10 コードを出力) |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS デフォルトチェーン | AWS Bedrock narrative provider (`--provider bedrock`) にのみ必要 |
 

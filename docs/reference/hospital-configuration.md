@@ -1,5 +1,3 @@
-<!-- Extracted from `README.md` (Issue #568 PR A2). Update the pointer in README when this file's heading changes. -->
-
 # Hospital Configuration
 
 `clinosim/config/hospital_*.yaml` defines hospital physical layout and operational parameters. Excerpt of the default `hospital_operations.yaml`:
@@ -25,7 +23,7 @@ available_departments:           # Available specialties (50-bed community hospi
   - rehabilitation              # PT/OT/ST (allied-health, co-located w/ ortho ward)
   - nutrition                   # RD (allied-health)
   - medical_social_work         # MSW (allied-health)
-  - oncology                    # Chemo + cancer follow-up routes here (Issue #1280 Sub-A)
+  - oncology                    # Chemo + cancer follow-up routes here
   - obstetrics_gynecology       # Prenatal / delivery / postpartum
   - radiology
   - health_checkup              # health-checkup unit; no physicians of its own

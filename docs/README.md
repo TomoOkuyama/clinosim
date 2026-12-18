@@ -1,6 +1,6 @@
 # docs/
 
-Landing page for the `clinosim` documentation folder (Issue #568).
+Landing page for the `clinosim` documentation folder.
 
 The full documentation site is published at
 <https://tomookuyama.github.io/clinosim/>. This README is the
@@ -26,7 +26,7 @@ Start here if you're evaluating or using clinosim:
 - **[jp-clins.md](jp-clins.md)** — Japan Clinical Information Sharing
   (JP-CLINS) profile support and how JP cohorts differ from US.
 - **[roadmap.md](roadmap.md)** — pointer to the GitHub Issues that
-  track upcoming work (canonical live view; this file is stub).
+  track upcoming work (how to read the issue tracker, which is the live roadmap).
 - **[clinical_documents.md](clinical_documents.md)** — what document
   types clinosim generates and where they live in the CIF.
 - **[fhir-server-ingestion.md](fhir-server-ingestion.md)** — importing
@@ -46,7 +46,7 @@ Start here if you're evaluating or using clinosim:
 - **[../CONTRIBUTING.md](../CONTRIBUTING.md)** — human-facing PR
   workflow, DCO sign-off, CI matrix.
 - **[CONTRIBUTING-modules.md](CONTRIBUTING-modules.md)** — the
-  module-boundary rules (AD-55/AD-56) that new modules must follow.
+  module-boundary rules that new modules must follow.
 - **[architecture/](architecture/)** — design principles, per-module
   architecture notes, and the ADR history (split out of `DESIGN.md`).
 - **[design-guides/](design-guides/)** — long-form design guides,
@@ -67,7 +67,7 @@ looking at recent work land here; readers looking for stable references
 should NOT start here.
 
 - **[audit-cycles/](audit-cycles/)** — the per-cycle audit reports
-  (session-N artefacts) plus the by-design registry.
+  plus the by-design registry.
 - **[reviews/](reviews/)** — data-quality-review outputs on specific
   changes; historical.
 - **[superpowers/](superpowers/)** — in-flight and archived plan +
@@ -87,7 +87,7 @@ should NOT start here.
 - **Per-module docs** — every module under `../clinosim/modules/`
   has its own `README.md` describing its inputs/outputs and any
   invariants specific to that module.
-- **Test conventions** — `../tests/README.md` (added by Issue #566).
+- **Test conventions** — `../tests/README.md`.
 
 ## Contributing to these docs
 

@@ -1,5 +1,3 @@
-<!-- README.md から抽出 (Issue #568 PR A)。本ファイルの見出しが変更されたら README のポインタを更新。 -->
-
 # LLM 統合 (オプション)
 
 clinosim は LLM を **臨床文書** (Stage 2) にのみ使用。全 structural
@@ -7,9 +5,8 @@ clinosim は LLM を **臨床文書** (Stage 2) にのみ使用。全 structural
 
 ### アーキテクチャ
 
-- 単一エントリポイント: `clinosim.modules.llm_service.LLMService`
-  (AD-11)。他のモジュールが直接 LLM SDK を呼んではならない。
-- 2 タスクカテゴリ (AD-13、AD-24):
+- 単一エントリポイント: `clinosim.modules.llm_service.LLMService`。他のモジュールが直接 LLM SDK を呼んではならない。
+- 2 タスクカテゴリ:
   - **JUDGMENT** — 臨床推論、常に英語、structured 出力 (将来使用
     のために予約)。
   - **NARRATIVE** — 臨床文書、対象言語、free text。

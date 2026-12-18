@@ -7,7 +7,7 @@
 ## JP warfarin コホートを生成
 
 ```bash
-clinosim simulate --country JP --population 100 --seed 42 \
+clinosim simulate --country JP --population 400 --seed 42 \
   --start 2026-01-01 --end 2026-03-31 \
   --output ./out-jp --format fhir-r4
 ```
@@ -16,7 +16,7 @@ clinosim simulate --country JP --population 100 --seed 42 \
 
 心房細動で慢性 warfarin 治療中の患者を選ぶ。`fhir_r4/Observation.ndjson`
 は以下のような PT-INR エントリを含む (抜粋。`identifier` / `category` /
-`encounter` / `performer` / `specimen` 等は省略)。この抜粋は JP-CLINS パッケージを導入した JP 実行 (同じ期間、人口 400、seed 42) のもので、検査コードは JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード:
+`encounter` / `performer` / `specimen` 等は省略)。人口 400 にするのは、小さいコホートには warfarin 服用中の患者がいないことがあるためです。この抜粋は JP-CLINS パッケージを導入してこのコマンドを実行したもの (数分かかります) で、検査コードは JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード:
 
 ```json
 {
@@ -31,8 +31,6 @@ clinosim simulate --country JP --population 100 --seed 42 \
   "code": {"coding": [
     { "system": "http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS",
       "code": "2B030000002299857", "display": "PT-INR" },
-    { "system": "http://loinc.org", "code": "6301-6",
-      "display": "INR in Platelet poor plasma by Coagulation assay" },
     { "system": "http://jpfhir.jp/fhir/clins/CodeSystem/JP_CLINS_ObsLabResult_LocalCode_CS",
       "code": "PT_INR", "display": "プロトロンビン時間(PT-INR)" }
   ], "text": "プロトロンビン時間(PT-INR)"},
@@ -53,7 +51,7 @@ clinosim simulate --country JP --population 100 --seed 42 \
 
 ## なぜ意味があるか
 
-注目: INR 値 `2.2` は「PT-INR 正常範囲」からサンプリングされたのではない。生理エンジンが慢性薬リストから warfarin を検出し、この患者を 2.0 – 3.0 治療域に置いた。reference range は年齢層に応じた warfarin の治療域なので、値は `N` と判定される。
+注目: INR 値 `2.2` は「PT-INR 正常範囲」からサンプリングされたのではない。生理エンジンが慢性薬リストから warfarin を検出し、この患者を治療域 (2.0 – 3.0。70 歳以上は 1.6 – 2.6) に置いた。reference range は年齢層に応じた warfarin の治療域なので、値は `N` と判定される。
 
 - seed を変える → 別の、依然として治療域内の値。
 - warfarin を除去 → 次回実行で正常 (~1.0) INR。

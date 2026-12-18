@@ -101,6 +101,7 @@ exclude_docs: |
   design-notes/
   superpowers/
   history/
+  verify-narrate-throughput-*.md
   design-guides/pending-rows/
   /README.md
   /README.ja.md
@@ -134,11 +135,11 @@ validation:
 
 # ---------------------------------------------------------------------------
 
-# Navigation — reorganizes the 56 md files across docs/ + selected root
-# files into a hub structure. Files not listed here are excluded from the
-# published site (audit-cycles/ + reviews/ + superpowers/ are excluded so
-# the public site stays focused on end-user content; contributors read
-# them directly on GitHub).
+# Navigation — groups the public pages of docs/ (and the selected root files)
+# into a hub structure. Every public page is listed; the *.ja.md translations
+# are reached from the English page, not from the nav. The folders in
+# exclude_docs above stay off the site so it stays focused on readers of the
+# data; contributors read those directly on GitHub.
 nav:
   - Home: index.md
   - Getting started:
@@ -157,6 +158,20 @@ nav:
       - FHIR data generation logic: design-guides/fhir-data-generation-logic.md
       - Data model conventions: design-guides/data-model-and-completeness-conventions.md
       - Condition vocabulary spec: design-guides/condition-vocabulary-spec.md
+      - Design guides index: design-guides/README.md
+      - Specifications:
+          - Code mapping and localization: design-guides/code-mapping-and-localization-spec.md
+          - Terminology sources: design-guides/terminology-sources-spec.md
+          - Fetched terminology: design-guides/fetched-terminology-spec.md
+          - Upstream files: design-guides/upstream-files-spec.md
+          - Code display authoritative sync: design-guides/code-display-authoritative-sync.md
+          - Country profile: design-guides/country-profile-spec.md
+          - Configuration and reference data: design-guides/configuration-and-reference-data-spec.md
+          - Determinism and random numbers: design-guides/determinism-and-rng-spec.md
+          - Encounter lifecycle and export: design-guides/encounter-lifecycle-and-export-spec.md
+          - Lab orders and results: design-guides/lab-orders-and-results-spec.md
+          - Medication lifecycle: design-guides/medication-lifecycle-spec.md
+          - Narrative and document generation: design-guides/narrative-and-document-generation-spec.md
   - Reference:
       - CLI: reference/cli.md
       - Output formats: reference/output-formats.md
@@ -174,16 +189,20 @@ nav:
       - Oncology + obstetric service lines: reference/oncology-obstetric-service-lines.md
       - Longitudinal state evolution: reference/longitudinal.md
       - Evaluation: eval.md
+      - Benchmarks: benchmarks.md
       - Evaluation rules: eval-rules.md
       - Modules: reference/modules.md
       - Design (ADRs): reference/design.md
       - Scenario flags: reference/scenario-flags.md
   - Architecture:
       - Overview: architecture/README.md
+      - Design principles: architecture/design-principles.md
+      - Architecture notes: architecture/architecture-notes.md
+      - Architecture decision records: architecture/adr-history.md
       - Module architecture: architecture/module-architecture.md
       - Data flow: architecture/data-flow.md
       - Module dependency graph: architecture/module-dependency-graph.md
-      - Post-C refactor layout (narrative + simulator + population engine split): architecture/post-c-refactor-split.md
+      - Where the split modules live (narrative, simulator, population): architecture/post-c-refactor-split.md
   - For clinicians:
       - Start here: clinical/README.md
       - By specialty: clinical/specialties.md
@@ -194,10 +213,20 @@ nav:
   - Guides:
       - Adding a module: CONTRIBUTING-modules.md
       - Contributor recipes: recipes/README.md
+      - Recipe - add a disease: recipes/disease.md
+      - Recipe - add a lab: recipes/lab.md
+      - Recipe - add a drug: recipes/drug.md
+      - Recipe - add a complication: recipes/complication.md
+      - Recipe - add a document type: recipes/document-type.md
+      - Recipe - add an interaction rule: recipes/interaction-rule.md
+      - Recipe - add a country: recipes/country.md
+      - Add your country (tutorial): add-your-country.md
+      - JP-CLINS output: jp-clins.md
       - Clinical documents: clinical_documents.md
       - Compare to Synthea: synthea-comparison.md
       - Load into a FHIR server: fhir-server-ingestion.md
       - Bedrock LLM setup: bedrock_setup.md
+      - Sakura Cloud GPU + Ollama setup: sakura_gpu_setup.md
   - Development:
       - Roadmap: roadmap.md
       - Testing: development/testing.md

@@ -149,9 +149,8 @@ The scoring formula is documented at
 ## What the two tools legitimately score differently
 
 - **Structural.** Both tools emit valid FHIR R4, so scores here should
-  be close. Any structural gap tends to be resource-cardinality: e.g.
-  Synthea doesn't emit `CareTeam` for every Encounter, clinosim does
-  after 2026-07-12 P0.
+  be close. Any structural gap tends to be resource coverage: which
+  resource types, and how many of them, each tool emits for an Encounter.
 - **Clinical.** clinosim's physiology model was tuned by the
   `condition_lab_coherence` pairings in [eval-rules.md](eval-rules.md),
   so a clinosim cohort should score high there almost by construction.
