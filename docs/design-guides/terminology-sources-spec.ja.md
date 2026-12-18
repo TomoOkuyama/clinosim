@@ -8,8 +8,8 @@
 
 外部の用語体系は新しい版を公開する。同梱してよいものも、してはならないものもある。利用者が、clinosim が対応する(将来対応する)すべての国・言語について、出典のライセンスや同梱方針に反することなく、必要なものをできるだけ簡単に入手し更新できなければならない。
 
-1. **マニフェストは 1 つ。** `clinosim/codes/sources.yaml` がすべての外部出典を列挙する。版・パッケージ URL・チェックサムはここにだけ書く。レジストリファイル (`codes/data/`)、スナップショット (`codes/authoritative/`)、Python、`.github/` の pin ファイル、ワークフローはこれと照合され (§8)、マニフェストが持つ値を再掲しない。
-2. **取り扱いはライセンスと同梱方針で決める。利便性では決めない。** 同梱するのは clinosim が必要とする抜粋 (出力するコードとその display) だけ。同梱しないパッケージ (JP-CLINS、JP Core、jpfhir-terminology、JP-eCheckup) は利用者が取得し、所有者の条件の下で保持する。
+1. **マニフェストは 1 つ。** `clinosim/codes/sources.yaml` がすべての外部出典を列挙する。版・パッケージ URL・チェックサムはここにだけ書く。レジストリファイル (`codes/data/`)、スナップショット (`codes/authoritative/`)、Python、ワークフローはこれと照合され (§8)、マニフェストが持つ値を再掲しない。
+2. **取り扱いはライセンスと同梱方針で決める。利便性では決めない。** 同梱するのは、clinosim が必要とする抜粋 (出力するコードとその display) か、所有者の条件が許す場合に限り所有者のファイルそのまま (`bundled-upstream`、[`upstream-files-spec.ja.md`](upstream-files-spec.ja.md)) のどちらか。同梱しないパッケージ (JP-CLINS、JP Core、jpfhir-terminology、JP-eCheckup) は利用者が取得し、所有者の条件の下で保持する。
 3. **ライセンスは事実であって結論ではない。** マニフェストは、所有者のページまたはパッケージが述べていることを、読んだページと日付とともに記録する。利用者が何をしてよいかは書かない。
 4. **国ごとの差はコードでなくデータで。** 国や言語を足すと出典とレジストリデータが増える。Python に版の定数は増えない (§7)。
 
@@ -21,11 +21,14 @@
 |---|---|---|---|
 | `bundled-registry` | コードと display をキュレーション済みのレジストリファイルとして同梱 | `codes/data/<system>.yaml` | ファイルとマニフェストの版を同時に変える PR |
 | `bundled-snapshot` | 検証済みの抜粋をスナップショットとして同梱し、レジストリはこれと突き合わせる。レジストリファイルにも反映される | `codes/authoritative/*.json` (+ `codes/data`) | 出典の refresh スクリプト (`refresh_script`)、または手作業の PR |
+| `bundled-upstream` | 所有者のファイルをバイト単位でそのまま同梱し、実行時に読む | `codes/upstream/` | ファイルとマニフェストの pin を同時に差し替える PR ([`upstream-files-spec.ja.md`](upstream-files-spec.ja.md)) |
 | `fetched-package` | 利用者が取得するパッケージ・成果物。リポジトリにも PyPI パッケージにも同梱しない。レジストリ用の抜粋は同梱することがある | 利用者のキャッシュ (§4) | `clinosim terminology fetch` (§4a) |
-| `user-imported` | 利用者が自分のライセンスで入手して取り込むマスター (clinosim の複製なし) | 利用者のキャッシュ (§4) | `clinosim terminology import` (§4a) |
+| `user-imported` | 利用者が自分のライセンスで入手して導入する内容 (clinosim の複製なし)。現在は SNOMED CT | 利用者のキャッシュ (§4) | `clinosim terminology fetch snomed-ct --snomed-rf2 PATH` または `clinosim terminology import` (§4a) |
 | `reference-only` | 識別子や URL だけを使う。複製しない | なし | — |
 
-ライセンスが `not confirmed` の出典に対し、複製範囲を広げる取り扱いは与えない。広げるにはメンテナーの判断が要る (`THIRD_PARTY_TERMINOLOGIES.ja.md` 5 章)。
+ライセンスが `not confirmed` の出典に対し、複製範囲を広げる取り扱いは与えない。広げるにはメンテナーの判断が要る (`THIRD_PARTY_TERMINOLOGIES.ja.md` を参照)。
+
+`handling` とは別に、出典は `distribution: bundled` (既定) か `distribution: fetch-required` (同梱せず、利用者が生成の前に取得する) のどちらかである。この軸は [`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) が定める。
 
 ## 3. マニフェスト
 
@@ -41,10 +44,12 @@
 | `name`、`owner` | 何か、誰が公開しているか |
 | `countries` | 小文字の ISO 3166-1 alpha-2、またはすべての国を表す `"*"` |
 | `handling` | §2 のクラス |
+| `distribution`、`required_for`、`licence_url`、`licence_acknowledgement_required`、`optional` | 内容を同梱するか利用者が取得するか、どの国が必須とするか、所有者のライセンスのページ、`fetch` が先に確認を記録するか、どの国も必須としない任意の上書きか: [`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) 第 2 節 |
 | `edition` | clinosim が照合している版 (文字列)。版を持たない出典は `null` |
 | `registry` | 反映先のレジストリファイル: `file`、任意の `version`、`note`。`version` 省略 = 出典の `edition`、値あり = そのファイルの `metadata.version`、`null` = ファイルに無い |
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
-| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
+| `upstream_files` | `bundled-upstream` の出典 (または clinosim が無変更で同梱もしている取得型の出典) の各ファイル (公開されたままの形): `file`、`sha256`、`url`、`retrieved`、`format`、`key`、`columns`、`members`、`encoding`、`note`。各項目は [`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) が定める |
+| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`note`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
 | `validator_args` | 国コードごとの FHIR validator の追加フラグ。jar の出典のみ (§4b) |
 | `refresh_script` | 提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。`refresh_args` はその固定引数 |
 | `refresh_procedure` | スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d) |
@@ -54,27 +59,28 @@
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
 | `notes` | メンテナーが知るべきこと (逸脱、判断) |
 
-後続フェーズはこのスキーマに任意フィールドを足す (§9)。フィールドを置き換えで改名しない。改名は `schema_version` を上げ、同じ PR で移行する。
+フィールドを置き換えで改名しない。改名は `schema_version` を上げ、同じ PR で移行する。
 
 ## 4. 取得パッケージの解決
 
-取得パッケージを必要とするローダー (現在は JP 検体コーディング `labs/coding_package.py`) は、次の順で解決し、最初に見つかったところで止まる。
+取得パッケージを必要とするローダー (例: JP 検体コーディング `clinosim/modules/output/fhir_r4/labs/coding_package.py`。汎用の読み手は `clinosim/codes/fetched.py`) は、`clinosim/codes/terminology_cache.py` の `locate_package` で、次の順に解決し、最初に見つかったところで止まる。
 
-1. ローダーが文書化した環境変数 (現在は `CLINOSIM_JP_CLINS_PKG_DIR`。パッケージのファイルを置いたディレクトリ)。
+1. マニフェストがそのパッケージに対して名指す環境変数 (`env_dir_var`。現在は JP-CLINS のパッケージ用の `CLINOSIM_JP_CLINS_PKG_DIR`。パッケージのファイルを置いたディレクトリ)。
 2. clinosim のキャッシュ: `$CLINOSIM_TERMINOLOGY_DIR`、なければプラットフォームのユーザーキャッシュディレクトリ (macOS `~/Library/Caches`、Linux `$XDG_CACHE_HOME` または `~/.cache`、Windows `%LOCALAPPDATA%`) 内の `clinosim` フォルダの `terminology` フォルダ。その下の `<package id>#<version>/package/`。
 3. `~/.fhir/packages/<package id>#<version>/package/` (FHIR パッケージキャッシュ)。
-4. どれも無ければ、パッケージ・版・取得コマンドを名指すエラー。
+4. どれも無ければ、そのパッケージは未導入であり、呼び出し側が取得コマンドを添えて報告する。
 
-パッケージ id と版はマニフェストから得る。各パッケージは個別に解決するので、パッケージの結合は不要である (JP-CLINS の StructureDefinition は JP-CLINS パッケージから、JLAC の CodeSystem は jpfhir-terminology パッケージから探す)。置き場所は、そのパッケージの `required_files` が全て揃っているときに有効とする。環境変数名は Python ではなくマニフェスト (`env_dir_var`) が持つ。そのディレクトリには複数パッケージのファイルを置いてよく (結合ディレクトリ)、`package.json` が同じパッケージの別の版を名乗るときは警告を出してそのファイルを使う。使った場所は debug ログに出し、`clinosim terminology status` が表示する。隣の `../fhir-jp-validator` チェックアウトへの開発用フォールバックは廃止した (利用者に見えず設定もできない場所は解決手順ではない)。取得するパッケージのバイト列は取得時に `sha256` で検証する。`package.json` の `version` がリリースを、SHA256 がバイト列を固定する (URL のパスは再公開され得る)。
+パッケージ id と版はマニフェストから得る。各パッケージは個別に解決するので、パッケージの結合は不要である (JP-CLINS の StructureDefinition は JP-CLINS パッケージから、JLAC の CodeSystem は jpfhir-terminology パッケージから探す)。置き場所は、そのパッケージの `required_files` が全て揃っているときに有効とする (`required_files` を持たないパッケージは、ディレクトリがあれば有効)。環境変数名は Python ではなくマニフェストが持つ。そのディレクトリには複数パッケージのファイルを置いてよく (結合ディレクトリ)、`package.json` が同じパッケージの別の版を名乗るときは警告を出してそのファイルを使う。使った場所は debug ログに出し、`clinosim terminology status` が表示する。これ以外の探索はしない (利用者に見えず設定もできない場所は解決手順ではない)。取得するパッケージのバイト列は取得時に `sha256` で検証する。`package.json` の `version` がリリースを、SHA256 がバイト列を固定する (URL のパスは再公開され得る)。
 
 ## 4a. `clinosim terminology` コマンド
 
 `clinosim terminology` (`clinosim/simulator/cli_terminology.py`。キャッシュと取得のコードは標準ライブラリのみの `clinosim/codes/terminology_cache.py`):
 
-- `status [--country XX] [--dir PATH] [--json]`: 出典ごとに handling、版、ライセンス名と `handled_as`、attribution、各パッケージの pin した版・解決先 (§4)・そこで見つかった版を表示する。
-- `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force]`: 各パッケージの URL (次に `mirrors`) をダウンロードし、その URL の SHA256 を検証し、`.tgz` を安全に展開する (絶対パス・`..`・リンク・特殊ファイルは拒否)。`package/package.json` が pin した `version` であることと `required_files` が全て在ることを確認し、`<cache>/<package id>#<version>/` へ原子的に移す。失敗してもキャッシュには何も残らない。`.jar` 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ `.clinosim-package.json` マーカー) のパッケージは飛ばし、`--force` で再取得する。`--country` はその国の `fetched-package` 出典のうち `required_files` を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は `--with-validation` が要る。全国共通 (`*`、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。
-- `import SOURCE_ID PATH`: `user-imported` 出典のファイルまたはディレクトリを `<cache>/<source id>#<edition>/` へコピーする。マニフェストに `user-imported` 出典はまだ無く、読む実行も無いので、それ以外の出典は取り込み可能な出典の一覧 (現在は無し) を示して拒否する。取り込み時に何を検証するかは最初の該当出典と一緒に定める。
-
+- `status [--country XX] [--dir PATH] [--json]`: 出典ごとに handling、版、ライセンス名と `handled_as`、attribution、各パッケージの pin した版・解決先 (§4)・そこで見つかった版を表示する (取得必須の出典は、配布区分と確認の状態も表示する)。
+- `fetch (--country XX [--with-validation] | SOURCE_ID ...) [--dir PATH] [--force] [--accept-license SOURCE_ID]`: 各パッケージの URL (次に `mirrors`) をダウンロードし、その URL の SHA256 を検証し、`.tgz` を安全に展開する (絶対パス・`..`・リンク・特殊ファイルは拒否)。`package/package.json` が pin した `version` であることと `required_files` が全て在ることを確認し、`<cache>/<package id>#<version>/` へ原子的に移す。失敗してもキャッシュには何も残らない。`.jar` 成果物はファイルのまま置く。取得済みで検証済み (既知の SHA256 を持つ `.clinosim-package.json` マーカー) のパッケージは飛ばし、`--force` で再取得する。`--country` はその国の `fetched-package` 出典のうち `required_files` を持つパッケージ (生成が読むもの) を選ぶ。持たないもの (JP Core、JP-eCheckup: validator 専用) は `--with-validation` が要る。全国共通 (`*`、例: validator の jar) の出典は id で取得する。失敗が 1 つでもあれば終了コード 1。`--accept-license` とそれが記録する確認は [`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) 第 5 節、`--snomed-rf2`・`--tx-server`・`--tx-delay` (利用者自身の SNOMED CT の内容を導入する) は同第 7a 節が定める。
+- `import SOURCE_ID PATH [--dir PATH]`: `user-imported` 出典のファイルまたはディレクトリを `<cache>/<source id>#<edition。無ければ `user`>/` へコピーする。何も検証しない。該当する出典は `snomed-ct` だけで、その表示文は通常 `fetch snomed-ct --snomed-rf2` が書く。それ以外の出典 id は、取り込み可能な出典の一覧を示して拒否する。
+- `validator --country CC (--jar | --args | --home DIR)`: §4b を参照。
+- `provenance [FILE [--code CODE]] [--json]`: §8a を参照。
 - `update --check [--country XX] [--json] [--fail-on-newer] [--timeout 秒]`: 公開されている新しい版を報告する (§4c)。
 - `refresh SOURCE_ID [--dry-run] [-- スクリプトの引数]`: その出典の `refresh_script` を実行する (§4d)。
 
@@ -83,10 +89,10 @@
 検証ワークフロー (`jp-validate.yml`、`us-validate.yml`) と `scripts/validate_jp.sh` / `scripts/validate_us.sh` は、validator の jar と IG パッケージを、独自の URL でなくキャッシュから得る。
 
 - `clinosim terminology fetch --country CC --with-validation` が、その国のパッケージと validator の jar (`hapi-fhir-validator` 出典、countries `*`) を取得する。
-- `clinosim terminology validator --country CC --jar` は jar のパスを表示する。`--home DIR` は `validator` の役割を持つ各パッケージを `DIR/.fhir/packages/<alias_id または id>#<alias_version または version>/package` (validator が探す場所。`-Duser.home=DIR` で実行する) にコピーし、コピーから LOINC の CodeSystem (fragment でも complete でも、index の有無を問わず) を除き (tx.fhir.org は完全な LOINC を持ち、tx-resource として送られた LOINC を拒否する。Issue #4735、#4920)、パッケージごとに 1 行 (`ig` または `dependency`、出典 id、`<id>#<version>`) を表示する。`--args` は、マニフェストが国ごとに持つ validator の追加フラグ (`hapi-fhir-validator` 出典の `validator_args`。US は `-locale en-US -sct us`、JP は `-locale en-US`。マシンの言語に依らず display を英語で検査し、SNOMED CT US Edition の概念を含む US Core の value set を解決する) を 1 行 1 個で表示する。スクリプトは `--args` のフラグと `ig` の行を `-ig <id>#<version>` として渡す。オンラインのパッケージ解決は残さないので、pin されていない IG に対して検証することはない。
-- パッケージが必要なワークフローはすべて、コンポジットアクション `.github/actions/fetch-terminology` を呼ぶ。これは `clinosim terminology fetch` を実行し、既定のキャッシュディレクトリを `clinosim/codes/sources.yaml` のハッシュをキーに `actions/cache` でキャッシュする。ゲート・`nightly.yml` は `--country jp`、検証ワークフローは `--with-validation`。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI では `CLINOSIM_JP_CLINS_PKG_DIR` を設定しない。ローダーが各パッケージをキャッシュから見つける。
+- `clinosim terminology validator --country CC --jar` は jar のパスを表示する。`--home DIR` は `validator` の役割を持つ各パッケージを `DIR/.fhir/packages/<alias_id または id>#<alias_version または version>/package` (validator が探す場所。`-Duser.home=DIR` で実行する) にコピーし、コピーから LOINC の CodeSystem (fragment でも complete でも、index の有無を問わず) を除き (tx.fhir.org は完全な LOINC を持ち、tx-resource として送られた LOINC を拒否する)、パッケージごとに 1 行 (`ig` または `dependency`、出典 id、`<id>#<version>`) を表示する。`--args` は、マニフェストが国ごとに持つ validator の追加フラグ (`hapi-fhir-validator` 出典の `validator_args`。US は `-locale en-US -sct us`、JP は `-locale en-US`。マシンの言語に依らず display を英語で検査し、SNOMED CT US Edition の概念を含む US Core の value set を解決する) を 1 行 1 個で表示する。スクリプトは `--args` のフラグと `ig` の行を `-ig <id>#<version>` として渡す。オンラインのパッケージ解決は残さないので、pin されていない IG に対して検証することはない。
+- パッケージが必要なワークフローはすべて、コンポジットアクション `.github/actions/fetch-terminology` を呼ぶ。これは `clinosim terminology fetch` を実行し、既定のキャッシュディレクトリを `clinosim/codes/sources.yaml` のハッシュをキーに `actions/cache` でキャッシュする。ゲート・`nightly.yml` は `--country jp`、検証ワークフローは `--with-validation`。ワークフローにもスクリプトにもパッケージの URL や SHA256 は無い (§8)。CI は `CLINOSIM_JP_CLINS_PKG_DIR` を設定しない。ローダーが各パッケージをキャッシュから見つける。
 - `release.yml` はパッケージを取得しない。リリースに添付するのは sdist と wheel だけで、データセットプリセットもコードカタログも付けない。JP の検査軸は別の JP-CLINS ゲートのワークフローが検査する。
-- unit / integration のテストハーネスは `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1` (`tests/integration/conftest.py`) を、record-invariants ジョブは JP を `--allow-legacy` で実行する。検査するのは構造・時刻・件数で、検体コーディングでは変わらず、シャードごとのパッケージ取得は PR ごとにネットワーク時間を要するため。データを出荷する処理は逃げ道を使わない。
+- `clinosim simulate --country jp` は、まず取得内容の事前確認 (`fetched-terminology-spec.ja.md` 第 3 節) を実行する。これは回避できない。その後で JP-CLINS の検体コーディング用パッケージがなお読み込めない場合、`--allow-legacy` (または `CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG=1`) で JP-CLINS 非準拠の旧 5 桁 JLAC10 出力を受け入れない限り、コマンドは終了コード 2 で止まる。データを出荷する処理はこの逃げ道を使わない。
 
 ## 4c. 新しい版の確認
 
@@ -98,7 +104,7 @@
 - `scheme`: `semver` (数値の `major.minor.patch`、リリースはプレリリースより新しい)、`date` (ISO の `2026-10-28`。一覧の書式が違うときは `date_format` に `strptime` 書式、例 `%d-%b-%Y`)、`year` (先頭の 4 桁: `FY2027` と `2027` は同じ)。
 - 出力: `source / current / latest / status` の表、または `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`)。`status` は `up-to-date`、`newer available`、`reason` 付きの `unknown`。通信失敗・JSON でない応答・版が書かれていない一覧・方式に合わない版は、その出典だけ `unknown` にし、他の出典は引き続き確認する。出典ごとに 1 リクエスト、再試行なし、既定タイムアウト 10 秒、`User-Agent: clinosim/<version>`。
 - 終了コードは結果によらず 0。`--fail-on-newer` を付けると、`newer available` が 1 件でもあれば 1 (定期 CI 用)。
-- `update_check` は、一覧を実際に取得して安定していると確認してから出典に加える。2026-12-12 に確認: `us-core` (上記レジストリの一覧)、`rxnorm` (`https://rxnav.nlm.nih.gov/REST/version.json`。RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない)、`icd10cm` (CDC の FTP ディレクトリ `https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/` の年フォルダ。2026-12-16 に確認。`https://www.cms.gov/medicare/coding-billing/icd-10-codes` の「`<年>` ICD-10-CM files」も同じ年を並べる)。`none` と理由: LOINC (bot 確認ページ)、SNOMED CT (ログイン)、CVX (ページに版の記載なし)、JAMI の 4 パッケージ (packages.fhir.org に無く、jpfhir.jp 配下に `package-list.json` も無い)。
+- `update_check` は、一覧を実際に取得して安定していると確認してから出典に加える。現在、`us-core` と `hl7-terminology` はレジストリの一覧を使い、`rxnorm` は `https://rxnav.nlm.nih.gov/REST/version.json` (RxNav が配信しているデータの日付で、マニフェストの edition が記録するものと同じ種類。RxNorm のリリース名ではない) を、`icd10cm` は CDC のディレクトリ `https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/` の年フォルダを読む。残りは `none` で、それぞれ試した内容を note に残す: LOINC (bot 確認ページ)、SNOMED CT Global Patient Set と CVX (安定した一覧なし)、内閣府の祝日ファイル、JLAC10 と JAMI の 4 パッケージ (パッケージレジストリに無く、jpfhir.jp 配下に `package-list.json` も無い)、`snomed-ct` (提供元のリリース一覧はログインの向こうにあり、利用者が自分の持つリリースを導入する)。定期的な更新監視 (`.github/workflows/terminology-update-watch.yml`、規則は [`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) 第 5 節) は、新しい版、または `expected_months` の月を Issue にする。
 - `newer available` は判断のきっかけであり指示ではない。出典の更新は §5 に従い、同梱する出典では §2 のライセンスと同梱の規則にも従う。
 
 ## 4d. 同梱ソースの更新
@@ -108,16 +114,16 @@
 - `refresh_script` を持つ同梱ソース (`bundled-registry`、`bundled-snapshot`) は、そのスクリプトを `refresh_args` 付きで実行する。`--dry-run` はそのまま渡され (読み取りと報告だけで書き込まない)、`--` 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。
 - スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、`refresh_procedure` を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。
 - `fetched-package`、`user-imported`、`reference-only` のソースは拒否する。リポジトリには作り直さない (取得パッケージは `fetch` で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。
-- 現在のスクリプト: RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、MEDIS の医薬品マスターは `scripts/refresh_authoritative_yj_used.py` (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。
-- 版が混在するスナップショットは `edition` (基準) と `later_editions` で記録する。SNOMED CT のスナップショットは 20250201 で作り、あとから追加した分は 20260701 で読んでいる。1 つの版で更新すると混在は解消する。
+- 現在のスクリプト: RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、MEDIS の医薬品マスター (`medis-hot`) は `scripts/refresh_authoritative_yj_used.py` (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。
+- 版が混在するスナップショットは `edition` (基準) と `later_editions` で記録する。現在これを必要とする出典は無い。
 
-同梱ソースを新しい版に移す手順: マニフェストの `edition` (と、版を含むスナップショットのファイル名) を変え、`clinosim terminology refresh SOURCE_ID` を実行し、差分を確認し、レジストリファイルの `metadata.version`、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES(.ja).md` を更新して、§8 のテストを実行する。
+同梱のスナップショット・レジストリ出典を新しい版に移す手順: マニフェストの `edition` (と、版を含むスナップショットのファイル名) を変え、`clinosim terminology refresh SOURCE_ID` を実行し、差分を確認し、レジストリファイルの `metadata.version`、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES(.ja).md` を更新して、§8 のテストを実行する。
 
 ## 5. 更新手順
 
 出典を新しい版に移すとき:
 
-1. 所有者から新しい版を入手する (同梱出典は refresh スクリプトがあればそれで)。
+1. 所有者から新しい版を入手する (同梱のスナップショット・レジストリ出典は refresh スクリプトがあればそれで)。
 2. レジストリファイルとスナップショットを更新し、各ファイルの `metadata.version` を設定する。
 3. 出典の `edition` を更新する (ファイルが正当に異なる場合のみ `version` / `edition_text` の上書きを `note` 付きで)。取得パッケージは `version`、`url`、`sha256`、`mirrors` も。
 4. `pytest tests/unit/codes/test_terminology_sources_4813.py` を実行する。旧版のままのファイルや pin はすべて失敗する。
@@ -135,7 +141,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 
 ## 7. 国と言語
 
-国や言語の追加は、コードでなく出典の追加である。`countries` を持つ新しい `sources` エントリ、その下に列挙する新しいレジストリファイルとスナップショット、取得パッケージなら `packages` の pin。Python は国で版を選ばない。出典のローダーは pin をマニフェストから読む。データとして宣言する国別プロファイルファミリーと実装は予定 (§9)。
+国や言語の追加は、コードでなく出典の追加である。`countries` を持つ新しい `sources` エントリ、その下に列挙する新しいレジストリファイルとスナップショット、取得パッケージなら `packages` の pin。Python は国で版を選ばない。出典のローダーは pin をマニフェストから読む。マニフェストは出典だけを持ち、国別のプロファイルファミリーや実装は宣言しない (§9)。
 
 ## 8. ガードテスト
 
@@ -165,13 +171,13 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 
 `clinosim/codes/display_provenance.yaml` は、`codes/data/` の各ファイルと、そのファイルが文言を持つ言語ごとに、表示文がどこから来たかを記録する。`clinosim.codes.provenance` (`load_provenance()`、`origin_of(file, code, lang)`) で読み、読み込み時に検証し (Pydantic、`extra="forbid"`)、`clinosim terminology provenance [FILE [--code CODE]]` で表示し、`tests/unit/codes/test_display_provenance_4818.py` で検査する。
 
-**表現 (5 軸で決めた)。** コード 1 件ごとのエントリではなく、ファイル × 言語ごとの既定と、コードごとの例外にする。レジストリには数千の文言があり、ファイルの大半は 1 つの規則に従う。コードごとのエントリはレジストリと足並みを揃える数千行になり、違う少数の文言を埋もれさせる。既定は所有者の文言と照合するので黙ってずれない (データ品質)。例外は人間の理由が要るコードを名指しする (臨床的整合: SNOMED CT の display ではない旧コードが隠れず見える)。レジストリファイルには何も足さないので生成データは変わらない (モジュールの責務)。検査は完全一致で、割合や閾値は使わない (統計的整合)。マップはレジストリではなくマニフェストの隣に置くので、レジストリの編集と由来の編集は 2 つの小さな差分としてテストが突き合わせる。
+**表現。** コード 1 件ごとのエントリではなく、ファイル × 言語ごとの既定と、コードごとの例外にする。レジストリには数千の文言があり、ファイルの大半は 1 つの規則に従う。コードごとのエントリはレジストリと足並みを揃える数千行になり、違う少数の文言を埋もれさせる。既定は所有者の文言と照合するので黙ってずれない。例外は人間の理由が要るコードを名指しするので、所有者の display ではない旧コードが隠れず見える。レジストリファイルには何も足さないので生成データは変わらない。検査は完全一致で、割合や閾値は使わない。マップはレジストリではなくマニフェストの隣に置くので、レジストリの編集と由来の編集は 2 つの小さな差分としてテストが突き合わせる。
 
 エントリはレジストリのファイル名をキーにする。その下の `en` と `ja` がそれぞれ主張を持つ。`{code: {lang: text}}` の `codes` テーブルを持たないファイル (対応表、カタログ、マップ) は `other` が 1 つ主張を持つ。主張のフィールド:
 
 | フィールド | 意味 |
 |---|---|
-| `origin` | `snapshot`: 同梱スナップショット (`codes/authoritative/*.json`) の文言と一致する。オフラインで検査する。`package`: 取得パッケージの CodeSystem の文言と一致する。パッケージがインストールされていれば検査する (リリースと nightly は取得する。単体テストのジョブは検査を飛ばす)。`authority`: clinosim が写しを持たない名指しの出典の文言。ファイルヘッダー自身の主張で、機械的には検査しない。`clinosim`: clinosim が書いた文言。元の作者は外部の出典を記録しておらず、clinosim が持つどの出典とも一致しない |
+| `origin` | `snapshot`: 同梱スナップショット (`codes/authoritative/*.json`) の文言と一致する。オフラインで検査する。`package`: 取得パッケージの CodeSystem の文言と一致する。パッケージがインストールされていれば検査する (CI のジョブはパッケージを取得する。パッケージが無い環境では検査を飛ばす)。`authority`: clinosim が写しを持たない名指しの出典の文言。ファイルヘッダー自身の主張で、機械的には検査しない。`clinosim`: clinosim が書いた文言。元の作者は外部の出典を記録しておらず、clinosim が持つどの出典とも一致しない |
 | `source` | マニフェストの出典 id (`clinosim` では省略)。スナップショットはこの出典のスナップショット、パッケージはこの出典のパッケージでなければならない |
 | `snapshots` / `package`、`codesystem` | 比較先のファイル、またはパッケージ id と CodeSystem の URL (コードは挙げたスナップショットのどれにあってもよい) |
 | `match` | `exact` (既定)、`casefold` (大文字小文字を無視して一致: RxNav の薬剤名は小文字)、`prefix` (表示が長い出典文言の先頭: 点数表の区分見出し) |
@@ -184,27 +190,17 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 
 **JAMI の display は原文のまま。** JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) の `package` の主張が §6 のガードである。コードの日本語 display はパッケージの display と一字一句一致する。clinosim 自身の英訳は `clinosim` の主張で、改変した JAMI の文言ではない。
 
-## 9. 予定のフェーズ (META #4812)
+## 9. 未実装
 
-各フェーズはマニフェストに任意フィールドを足す。既存フィールドの意味は変えない。
-
-| フェーズ | Issue | 追加するもの |
-|---|---|---|
-| CLI (完了) | #4814 | `clinosim terminology status / fetch / import` (§4a)、§4 のキャッシュディレクトリ、マニフェストからのローダー解決 (Python に版の定数を置かない) |
-| CI (完了) | #4815 | ゲート・リリース・nightly・検証ワークフローがコマンド経由で取得 (§4b)。pin ファイルとゲートの inline pin を廃止してマニフェストを参照 |
-| 利用者向け文書 | #4816 | 国別の「用語体系の入手と更新」、データセットカード |
-| Refresh (完了) | #4817 | `clinosim terminology refresh` と、すべての同梱出典のスクリプトまたは手順 (§4d) |
-| 由来 (完了) | #4818 | display ごとの由来マップと帰属表示の検査 (§8a) |
-| 更新確認 (完了) | #4819 | `clinosim terminology update --check` (新しい公開版の報告) |
-| 国別データ | #4820 | プロファイルファミリーと実装をデータとして宣言 |
+マニフェストには、国別のプロファイルファミリーや実装を宣言する項目は無い。国のプロファイルは国プロファイル ([`country-profile-spec.ja.md`](country-profile-spec.ja.md)) が宣言し、マニフェストは国が使う出典 (`countries`) を列挙するだけである。
 
 ## 10. 既知の不一致
 
-マニフェスト作成時 (2026-12-12) に見つけたもの。正しい値が判断事項のため、記録のみで変更していない。
+食い違いに見えるが、意図的なもの、または判断待ちのもの。
 
-- US Core: #4815 (2026-12-12) で解消。メンテナが、clinosim の US の対象は US Core 9.0.0 (USCDI v6) と決定した。マニフェストは `hl7.fhir.us.core#9.0.0` を pin し (バージョン付き URL `https://hl7.org/fhir/us/core/STU9/package.tgz`、SHA256 `d7b54d2e...`、`packages.fhir.org/hl7.fhir.us.core/9.0.0` と同一バイト。現行リリース URL `https://hl7.org/fhir/us/core/package.tgz` は別のバイトを配信した)、US の検証はこれを使う。新しい経路での実測 (p=100、seed 42、end 2026-06-30、validator 7.0.9、プロファイル 9 サンプル): US Core 9.0.0 は 9/9 通過、従来の 8.0.0 は 8/9 (AllergyIntolerance、無アレルギーコードの SNOMED 表示)。ジェネレーターは 9.0.0 にまだ準拠していない (別作業)。US 検証ワークフローは手動・ラベル・nightly で実行され、PR ゲートの必須チェックではなく、合否の意味は変えない。
-- `fhir-profiles-jp-core.yaml` は JP Core 1.2.0、validator は JP-CLINS 1.13.0 が依存する JP Core 1.1.2-clins を固定している。
+- US Core: clinosim の US の対象は US Core 9.0.0 (USCDI v6) で、メンテナーの決定である。マニフェストは `hl7.fhir.us.core#9.0.0` をバージョン付き URL `https://hl7.org/fhir/us/core/STU9/package.tgz` で pin し (`packages.fhir.org/hl7.fhir.us.core/9.0.0` と同一バイト。現行リリース URL `https://hl7.org/fhir/us/core/package.tgz` は別のバイトを配信するので使わない)、US の検証はこれを使う。ジェネレーターは 9.0.0 にまだ完全には準拠していない。US 検証ワークフローは手動・ラベル・nightly で実行され、PR ゲートの必須チェックではない。
+- `fhir-profiles-jp-core.yaml` は JP Core 1.2.0 (マニフェストの出典 `jp-core` の edition) を名指し、validator のパッケージは JP-CLINS 1.13.0 が依存する JP Core 1.1.2-clins である。
 - validator は jpfhir-terminology を `jpfhir-terminology.r4#2.0.0` として展開するが URL は 2.2608.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは `alias_version` として保持する。ピンを新しいリリースでなく 2.2608.0 にしているのは、JP-CLINS 1.13.0 の検体検査 ValueSet が `JP_CLINS_ObsLabResult_CoreLabo_CS` をバージョン 2026.08 で指定しており、2.2608.0 (電子カルテ情報共有サービス 2026-09-01 リリース対応版、CLINS 1.13.0 対応) がそれを収め、後続リリース (2.2609.0〜2.2611.0) は新しい CoreLabo バージョンに置き換えているため。ピンを動かすのは、新しいバージョンを指定する JP-CLINS 改訂が出たときだけ。
-- JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。`.../clins/igv1.13.0/package.tgz` (SHA256 `37ac6859...`、package.json の date 20260831230235) と `.../clins/igv1/package.tgz` (SHA256 `1a3a77f9...`、date 20260831023035)。各 SHA256 は各 URL に対して正しい。決定 (#4815): すべてを不変なバージョン付き URL (`igv1.13.0`) にそろえ、チャンネル URL は `mirror` のフォールバックにだけ残す。根拠: `igv1.13.0` のパッケージで JP ゲート (p=300、seed=300、end 2026-11-22) は `jp_clins_lab_compliance` の 3 チェックすべてで 6247/6247、`jp_core_compliance` 100.0 で、どちらも `--strict` の exit 0。`jp-100` プリセットは 425/425。
-- JP-eCheckup のレジストリファイルは、パッケージ版 1.7.0 でなく CodeSystem の版 `1.0.0` を持つか版を持たない。`mhlw-echeckup-section-codes.yaml` は `jpfhir-eCheckup#1.7.0`。マニフェストは各ファイルをそのまま記録する (`version` 上書き)。
-- `yj_strengths.yaml` と `rxnorm_scd.yaml` は `metadata.version` を持たない。読んだ版は `metadata.source` にある。
+- JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。`.../clins/igv1.13.0/package.tgz` (SHA256 `37ac6859...`、package.json の date 20260831230235) と `.../clins/igv1/package.tgz` (SHA256 `1a3a77f9...`、date 20260831023035)。各 SHA256 は各 URL に対して正しい。決定: すべてを不変なバージョン付き URL (`igv1.13.0`) にそろえ、チャンネル URL は `mirror` のフォールバックにだけ残す。
+- `mhlw-echeckup-section-codes.yaml` は clinosim が書いたファイル (`internal_files` の項目) で、`metadata.version` は、従うパッケージを表す `jpfhir-eCheckup#1.7.0` であり、CodeSystem の版ではない。
+- `yj_strengths.yaml` と `rxnorm_scd.yaml` は `metadata.version` を持たない。代わりに `metadata` が出典を記録する (`yj_strengths.yaml`: MEDIS マスターの日付、`rxnorm_scd.yaml`: RxNav と取得日)。
