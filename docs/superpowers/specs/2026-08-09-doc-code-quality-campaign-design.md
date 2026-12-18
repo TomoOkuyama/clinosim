@@ -102,7 +102,7 @@ its history.
 - Testing pointer (how to run the module's tests)
 - Ownership / area lead (may be `maintainers@` if no single owner)
 
-The [`.github/TEMPLATE_MODULE_README.md`](../../.github/TEMPLATE_MODULE_README.md)
+The [`.github/TEMPLATE_MODULE_README.md`](../../../.github/TEMPLATE_MODULE_README.md)
 boilerplate is the starting point for any new module README.
 
 ### 2.4 Source-code comment language

@@ -129,8 +129,9 @@ README は重複するだけになる。
     — 8 桁 保険者番号 (社保 / 後期高齢者) または 6 桁 (国保)、
     末尾 mod-10 check digit を `mod10_check_digit` で付与。
   - `mod10_check_digit(body)` — modulus-10 (右から weights
-    2, 1, 2, 1、積の桁を和加算)。公式仕様との突合は `# TODO: verify`
-    保留。
+    2, 1, 2, 1、積の桁を和加算)。厚生労働省通知「保険者番号等の設定について」
+    (保発第0331012号、平成20年3月31日) 別添 第1の5
+    ([本文](https://www.mhlw.go.jp/topics/2008/03/dl/tp0305-1bg.pdf)) の算出方法と一致。
   - `numeric_id(rng, width)` — zero-pad 済み random numeric ID。
   - `branch_number(index)` — 2 桁 枝番 (被保険者 record 内個人番号)。
 

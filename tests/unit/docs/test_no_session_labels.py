@@ -21,13 +21,9 @@ _ROOT = Path(__file__).resolve().parents[3]
 
 _ARCHIVE_PREFIXES = (
     "docs/history/",
-    "docs/audit-cycles/cycle-",
-    "docs/audit-cycles/verification",
     "docs/reviews/",
     "docs/design-notes/",
     "docs/superpowers/",
-    "docs/session-resume/",
-    "docs/verify-",
 )
 
 # "session 44", "Session-102", "sessions 97-104", and "S115" for the session

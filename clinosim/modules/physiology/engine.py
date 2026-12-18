@@ -381,7 +381,7 @@ def initialize_state(
             state.ph_status -= s * ASTHMA_PH_COUPLING  # mild respiratory effect
             state.respiratory_fraction = 1.0  # bronchospasm → respiratory axis
         elif concept_group("diabetes").contains(code):  # Diabetes — chronic glycemic control axis
-            # Phase 1 longitudinal migration (Issue #1695): HbA1c /
+            # Longitudinal subsystem: HbA1c /
             # glycemic latent moved to PersonRecord.longitudinal_history
             # and read via longitudinal.engine.state_at at per-encounter
             # emit time. ChronicCondition.glycemic_control is retired
@@ -416,7 +416,7 @@ def initialize_state(
 
 # HbA1c / glucose / acid-base thresholds — authoritative yaml at
 # `clinosim/modules/physiology/reference_data/chronic_glycemic_thresholds.yaml`
-# (hardcoded-review Phase A12). Module-level constants preserved so
+# Module-level constants preserved so
 # every call site + external importer (e.g. health_checkup/engine.py
 # imports HBA1C_NONDM_BASE) stays unchanged.
 
@@ -520,7 +520,7 @@ HBA1C_CLAMP_MAX: float = float(_HBA1C_YAML["clamp_max"])
 
 
 def hba1c_latent_at(patient: Any, when: Any) -> float | None:
-    """Phase 1 longitudinal subsystem (Issue #1695) helper.
+    """Longitudinal-subsystem helper.
 
     Resolve the year-matched HbA1c latent for ``patient`` at
     ``when`` from ``patient.longitudinal_history`` (populated by the
@@ -543,7 +543,7 @@ def hba1c_latent_at(patient: Any, when: Any) -> float | None:
 
 
 # Diabetic fasting Glucose baseline as a function of glycemic control.
-# Scalars resolved from `chronic_glycemic_thresholds.yaml` (Phase A12).
+# Scalars resolved from `chronic_glycemic_thresholds.yaml`.
 GLU_DM_BEST: float = float(_GLUCOSE_YAML["dm_best"])
 GLU_DM_SPAN: float = float(_GLUCOSE_YAML["dm_span"])
 GLYCEMIC_CONTROL_DEFAULT: float = float(_GLUCOSE_YAML["default_glycemic_control"])
@@ -921,11 +921,9 @@ def scenario_flags_from_protocol(protocol) -> dict[str, bool]:
     Dict keys match `derive_lab_values` parameter names so callers can spread
     with `**flags`.
 
-    Phase 2a (2026-06-24) introduces this helper to fix J5: pre-helper, only
-    inpatient.py:559-560 (Pass-1) read `causes_myocardial_injury`; the second
-    inpatient lab path, emergency.py, and outpatient.py passed nothing, so
-    MI patients in the ED had no troponin upshift. Same gap would have
-    occurred for any newly added scenario flag.
+    Centralising the flags here keeps every lab path (inpatient, emergency,
+    outpatient) consistent: a flag such as `causes_myocardial_injury` reaches
+    all of them, so for example MI patients in the ED get the troponin upshift.
     """
     if protocol is None:
         return {"myocardial_injury": False, "causes_vte": False}
@@ -954,7 +952,7 @@ def medication_flags_from_context(
     rationale as `scenario_flags_from_protocol`. Dict keys match
     `derive_lab_values` parameter names so callers can spread with `**flags`.
 
-    Phase 2b: returns `{"on_warfarin": bool}`. Issue #2917 adds
+    Returns `{"on_warfarin": bool}`. Issue #2917 adds
     `ldl_reduction` (float): the fraction of the untreated LDL the patient's
     statin removes at its intensity, and with Issue #2947 the further
     fraction an active ezetimibe removes (``statin_response.ldl_reduction``;
@@ -1052,10 +1050,9 @@ def _add_inflammation_labs(labs: dict[str, float], state: PhysiologicalState, ha
     """CRP, WBC, PCT and albumin."""
     infl = state.inflammation_level
     hepatic = state.hepatic_function
-    # Phase 3a: HAI WBC + CRP lift via effective_infl. Other inflammation-driven
-    # analytes (PCT, Albumin, Fibrinogen, pO2, Ca, Temp, SBP/DBP) continue to
-    # read state.inflammation_level directly; they will be revisited in Phase 3c
-    # as part of the sepsis-cascade extension.
+    # HAI WBC + CRP lift via effective_infl. Other inflammation-driven
+    # analytes (PCT, Albumin, Fibrinogen, pO2, Ca, Temp, SBP/DBP) read
+    # state.inflammation_level directly, without the HAI lift.
     effective_infl = min(1.0, infl + hai_inflammation_lift)
     # CRP: effective_infl 0→0.3, 0.4→26, 0.6→87, 0.75→169, 1.0→400 mg/L
     labs["CRP"] = CRP_BASE_MG_L + CRP_INFLAMMATION_SCALE * effective_infl**3
@@ -1311,7 +1308,7 @@ def _add_pt_inr(
     # bleeding risk in real practice, so base perturbation is added on top of
     # the therapeutic center at reduced gain (x0.5).
     # BNP-pattern surgical (AD-57): state untouched, formula-only change.
-    # Phase 2b (2026-06-24): on_warfarin sourced from
+    # on_warfarin sourced from
     # medication_flags_from_context (sibling of scenario_flags_from_protocol).
     # Issue #2227: the hepatic term counts only liver injury below
     # HEPATIC_INJURY_FLOOR, as for the other liver markers. ``hepatic`` starts
@@ -1497,7 +1494,7 @@ def _add_electrolyte_labs(labs: dict[str, float], state: PhysiologicalState) -> 
     labs["Cl"] = clamp(base_cl + hco3_deficit * non_ag_fraction, CL_CLAMP_MIN, CL_CLAMP_MAX)
     # Total Ca — the lab-standard report (JLAC10 3H030 / LOINC 17861-6).
     # Corrected Ca and ionized Ca (iCa) are physician-side computations from a
-    # second sample and out of scope here (Phase 2). Multi-axis linear coupling:
+    # second sample and not modelled here. Multi-axis linear coupling:
     # sepsis (inflammation), CKD (renal), liver failure (hepatic) drop Ca;
     # mild dehydration (high Na) lifts it slightly.
     ca = (
@@ -1575,7 +1572,7 @@ def _add_hba1c(
     is_diabetic = has_diabetes or state.glycemic_control is not None
     gc = state.glycemic_control if state.glycemic_control is not None else GLYCEMIC_CONTROL_DEFAULT
     if hba1c_latent is not None and is_diabetic:
-        # Phase 1 longitudinal: per-year AR(1) latent + per-encounter
+        # Longitudinal: per-year AR(1) latent + per-encounter
         # measurement-noise overlay (sigma 0.20 % per hba1c_trajectory.yaml).
         # Overrides any state.glycemic_control contribution.
         noise = float(rng.standard_normal()) * HBA1C_MEASUREMENT_NOISE_SD if rng is not None else 0.0
@@ -1623,7 +1620,7 @@ def derive_lab_values(
     the neutrophils, the other white cells and the platelets fall by its factors
     (:func:`_add_differential_counts`).
 
-    ``hba1c_latent`` (Phase 1 longitudinal subsystem, Issue #1695): the
+    ``hba1c_latent`` (longitudinal subsystem): the
     per-year HbA1c value read from ``person.longitudinal_history`` via
     ``clinosim.modules.longitudinal.engine.state_at``. When provided,
     this overrides the ``glycemic_control``-derived HbA1c computation
@@ -1894,7 +1891,7 @@ def derive_observed_vitals(
 # Single source of truth for canonical delta-driven state-var ranges.
 # Yaml authority at
 # `clinosim/modules/physiology/reference_data/state_variable_ranges.yaml`
-# (hardcoded-review Phase A12). Anion gap axis: negative = non-AG
+# Anion gap axis: negative = non-AG
 # (hyperchloremic, GI loss), positive = high-AG (ketone/lactate/uremia).
 # Missing here previously meant the (0.0, 1.0) default silently
 # clamped every GI condition's negative axis to 0.0 in
