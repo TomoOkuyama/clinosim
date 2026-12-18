@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-The figures below come from builds of the four presets made with `clinosim dataset build` from the development tree after release v0.7.5 (counted at commit `4a60d6da2`, with `scripts/dataset_figures.py`, which builds each preset with `clinosim dataset build` and prints every figure on this page), . A preset fixes its options, not its content: the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
+Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `e4815954c` (clinosim 0.7.5 in development), by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -28,11 +28,12 @@ us-100/
 │                             RelatedPerson, ServiceRequest, Specimen
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
+├── THIRD_PARTY_NOTICES.txt   attributions for the terminologies the output uses
 ├── _cache_manifest.json
 └── simulator.log
 ```
 
-`jp-100`, `jp-1000` and `us-1000` have the same layout, except that the JP presets have no `CarePlan`, `Goal`, `MedicationDispense` or `Provenance` file (the US build writes them; the JP build did not in the `jp-100` check). `MedicationStatement.ndjson` appears when the cohort contains such a resource (the two 1000-patient builds do), and `QuestionnaireResponse.ndjson` appears in the `us-1000` build (33 NDJSON files in all); the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.
+`jp-100`, `jp-1000` and `us-1000` have the same layout, except that the JP presets have no `CarePlan`, `Goal`, `MedicationDispense` or `Provenance` file (the US builds write them). `MedicationStatement.ndjson` appears when the cohort contains such a resource (the two 1000-patient builds do), and `QuestionnaireResponse.ndjson` appears in the `us-1000` build. The builds hold 31 (`us-100`), 33 (`us-1000`), 27 (`jp-100`) and 28 (`jp-1000`) NDJSON files; the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.
 
 **How many instances are there?** The preset names state the population (the size of the sampled catchment). The output holds the persons with at least one record in the window, so the patient counts are lower:
 
@@ -51,11 +52,11 @@ us-100/
 | FHIR `MedicationRequest` | 323 | 256 | 5,924 | 5,911 |
 | FHIR `DiagnosticReport` | 234 | 321 | 6,677 | 8,505 |
 | Narrative documents (template) | 158 (en) | 203 (ja) | 3,473 (en) | 5,008 (ja) |
-| Size of the v0.7.5 FHIR files, unpacked | 12.6 MB | 4.8 MB | 163 MB | 254 MB |
+| Size of the FHIR files, unpacked | 12.8 MB | 10.6 MB | 256 MB | 248 MB |
 
-The counts of one preset move between versions: the `jp-100` of v0.7.5 holds 43 patients, 63 encounters and no inpatient stay, and its `us-100` holds 62 patients and 5 inpatient stays. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR `Encounter` count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an `Encounter` of its own).
+The counts of one preset move between versions, because a fix or a new model can change which people and events the same seed produces. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR `Encounter` count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an `Encounter` of its own: `us-100` has 9 emergency CIF records and 11 `EMER` encounters).
 
-**What do the instances contain?** Demographics, encounters (outpatient, emergency, inpatient), diagnoses, laboratory results and vital signs, medication orders and administrations, procedures, imaging studies, immunisations, allergies, family history, coverage, hospital staff and locations, and clinical documents (admission notes, progress notes, discharge summaries, outpatient notes, nursing notes). The generator defines 36 inpatient disease protocols and 47 emergency and outpatient conditions (`clinosim list-diseases`). Chronic diseases and cancers are modelled as patient state. The inpatient stays of the `us-1000` build (28) cover 16 of the 36 inpatient protocols, and those of the `jp-1000` build (38) cover 16; the presets do not reach the rare end of the disease list.
+**What do the instances contain?** Demographics, encounters (outpatient, emergency, inpatient), diagnoses, laboratory results and vital signs, medication orders and administrations, procedures, imaging studies, immunisations, allergies, family history, coverage, hospital staff and locations, and clinical documents (admission notes, progress notes, discharge summaries, outpatient notes, nursing notes). The generator defines 36 inpatient disease protocols and 47 emergency and outpatient conditions (`clinosim list-diseases`). Chronic diseases and cancers are modelled as patient state. The inpatient stays of the `us-1000` build (28) cover 16 of the 36 inpatient protocols, and those of the `jp-1000` build (38) cover 16 (the two 100-patient builds cover 3 and 2); the presets do not reach the rare end of the disease list.
 
 **Is there a label or target?** No label is attached. The CIF holds the generator's hidden truth (`condition_event.ground_truth_diseases` and the physiological state), which can serve as a label; the FHIR export does not. See [Ground truth and observed data](using-the-data.md#ground-truth-and-observed-data).
 
@@ -77,7 +78,7 @@ The counts of one preset move between versions: the `jp-100` of v0.7.5 holds 43 
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the JP-CLINS packages** (fetched with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a `jp-1000` build for 11,642 of 11,642; counted at commit `4a60d6da2`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the JP-CLINS packages** (fetched with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a `jp-1000` build for 11,642 of 11,642; counted at commit `e4815954c`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -102,7 +103,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 - **Care-seeking skew.** The sampled population follows the national census; the emitted patients are those who seek care, so the cohort is older and sicker than the census by design (the locale files state the target as a hospital catchment).
 - **One simulated hospital** per preset (hospital scale `medium`), with its own staff roster and locations.
-- **Small numbers.** 28 to 38 inpatient stays and 4 to 5 deaths in the 1000-patient presets; 2 inpatient stays in the 100-patient presets of the current tree.
+- **Small numbers.** 28 to 38 inpatient stays and 4 to 5 deaths in the 1000-patient presets; 2 inpatient stays in each 100-patient preset (counts at commit `e4815954c`).
 - **Diagnostic error is almost absent.** The recorded diagnosis equals the generator's truth in all but 1 of the 4,787 records of the two 1000-patient builds.
 - **Template text.** Narratives are template-generated and consistent with the structured data by construction, so they are not a substitute for real clinical prose when training text models.
 - **Open known issues.** Known data-quality gaps are tracked as GitHub issues; the links are in [Validation and limitations](validation-and-limitations.md#known-limitations).
@@ -115,7 +116,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 **Third-party terminologies.** The output contains codes and display text from third-party terminologies that belong to their owners; the MIT License does not extend to them. The terminologies that appear in the output are:
 
-- US presets: ICD-10-CM (CMS / NCHS), LOINC (Regenstrief Institute), SNOMED CT (SNOMED International), RxNorm (US National Library of Medicine), CPT (American Medical Association), CVX (CDC), HL7 terminology code systems, DICOM (NEMA), CDC race and ethnicity codes (OMB categories).
+- US presets: ICD-10-CM (CDC / NCHS), LOINC (Regenstrief Institute), SNOMED CT (SNOMED International; the displays come from the Global Patient Set), RxNorm (US National Library of Medicine), CPT (American Medical Association), CVX (CDC), HL7 terminology code systems, DICOM (NEMA), CDC race and ethnicity codes (OMB categories).
 - JP presets: ICD-10 with the MHLW Japanese names (WHO ICD-10, 厚生労働省), JLAC10 (日本臨床検査医学会), YJ drug codes and product names (MEDIS-DC 医薬品HOTコードマスター, 厚生労働省 drug-price list), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes (社会保険診療報酬支払基金), the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM, JIS X 0401 prefecture codes.
 
 The owner, the edition and the files in which clinosim carries each terminology are listed in [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md); the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.
@@ -124,30 +125,32 @@ The owner, the edition and the files in which clinosim carries each terminology 
 
 ## Terminology editions
 
-The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed. At the time of writing:
+The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit `e4815954c`:
 
 | Preset | Terminology | Edition |
 |---|---|---|
-| US | ICD-10-CM (CMS) | FY2027 |
-| US | RxNorm | 2026-10-28 |
+| US | ICD-10-CM (CDC / NCHS) | FY2027 |
+| US | RxNorm | 2026-12-07 |
 | US | CPT | 2024 |
-| US | CVX | 2026-06 |
+| US | CVX | 2026-09-10 |
 | US | OMB race and ethnicity categories | 2024 |
+| US | SNOMED CT Global Patient Set | 20260101 |
 | JP | ICD-10 with the MHLW Japanese names | 2013 |
 | JP | YJ drug price list (MHLW) | 2026-06-12 |
 | JP | MEDIS-DC 医薬品HOTコードマスター | 2026-10-31 |
 | JP | MEDIS-DC 標準病名マスター | 5.18, a fragment (the diseases clinosim emits) |
 | JP | 医科診療行為マスター (SSK) | 2026-10-13 |
-| JP | JLAC10 snapshot | 137 |
 | JP | JP-CLINS (fetched) | 1.13.0 |
-| JP | jpfhir-terminology (fetched; the 17-digit JLAC10 CodeSystems) | 2.2608.0 |
+| JP | jpfhir-terminology (fetched; carries JLAC10, the 17-digit CodeSystems) | 2.2608.0 |
+| JP | JP Core (fetched) | 1.2.0 |
+| JP | JP-eCheckup (fetched) | 1.7.0 |
 | JP | JIS X 0401 prefecture codes | 2010 |
 | US and JP | LOINC | 2.83 |
-| US and JP | SNOMED CT | 2025-02-01 |
+| US and JP | HL7 Terminology (THO) | 7.5.0 |
 | US and JP | WHO ICD-10 | 2019 |
 | US and JP | UCUM | 2.1 |
 
-How to obtain the fetched packages and how to move to a newer edition: [Terminologies: obtaining and updating](../getting-started/terminologies.md). The JP-CLINS and jpfhir-terminology packages are not redistributed with clinosim or with the datasets.
+The Global Patient Set is the source of the US SNOMED CT displays; a user who holds a SNOMED CT licence can install their own release, and the build records the edition it used in `THIRD_PARTY_NOTICES.txt`. How to obtain the fetched packages and how to move to a newer edition: [Terminologies: obtaining and updating](../getting-started/terminologies.md). The four JP packages (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup) are not redistributed with clinosim or with the datasets.
 
 ## Maintenance
 
@@ -155,4 +158,4 @@ How to obtain the fetched packages and how to move to a newer edition: [Terminol
 
 **Will it be updated?** The presets are not distributed as files; each release changes what the options above produce. A release's data can differ from the previous release's (see [what a release means for your data](../getting-started/versioning.md#what-a-release-means-for-your-data)), so pin the tag.
 
-**How do I know which version I have?** `cif/metadata.json` (`clinosim_version`, `cif_schema_version` where present) and `fhir_r4/_generator_metadata.json` (version, git commit). Note that the `_generator_metadata.json` of the v0.7.5 builds records `"dirty": true` for its commit, meaning the build tree had uncommitted changes when it ran.
+**How do I know which version I have?** `cif/metadata.json` (`clinosim_version`, `cif_schema_version` where present) and `fhir_r4/_generator_metadata.json` (version, git commit). `_generator_metadata.json` records the commit under `git.commit` and `git.dirty`; `"dirty": true` means the build tree had uncommitted changes when it ran, so the version alone does not identify the code.
