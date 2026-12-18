@@ -29,7 +29,7 @@ FHIR R4 emission 本体は [`fhir_r4/`](fhir_r4/README.ja.md) subpackage に。
 
 ### 産科・オンコロジーの記録
 
-産科 (分娩、新生児、中絶) とオンコロジー (化学療法 visit、放射線治療、腫瘍マーカー) の記録に専用の builder は不要です。FHIR R4 subpackage が同じ `_BUNDLE_BUILDERS` registry 経由で CIF から拾い、`country=JP` コホートでは他の記録と同様に JP-CLINS eCS profile URL が付きます ([`fhir_r4/labs/README.ja.md`](fhir_r4/labs/README.ja.md) 参照)。生成される内容は [`docs/reference/oncology-obstetric-service-lines.ja.md`](../../../docs/reference/oncology-obstetric-service-lines.ja.md)、resource の形は [`docs/reference/output-formats.ja.md`](../../../docs/reference/output-formats.ja.md) (「縦断サービスラインの emit」) を参照してください。新生児 Encounter は `admit_source = "born"` と `admit_source_encounter_id` (FHIR `Encounter.partOf`) で母親の分娩 Encounter に結び付きます。
+産科 (分娩、新生児、中絶) とオンコロジー (化学療法 visit、放射線治療、腫瘍マーカー) の記録に専用の builder は不要です。FHIR R4 subpackage が同じ `_BUNDLE_BUILDERS` registry 経由で CIF から拾い、`country=JP` コホートでは他の記録と同様に JP-CLINS eCS profile URL が付きます ([`fhir_r4/labs/README.ja.md`](fhir_r4/labs/README.ja.md) 参照)。生成される内容は [`docs/reference/oncology-obstetric-service-lines.ja.md`](../../../docs/reference/oncology-obstetric-service-lines.ja.md)、resource の形は [`docs/reference/output-formats.ja.md`](../../../docs/reference/output-formats.ja.md) (「縦断サービスライン emit」) を参照してください。新生児 Encounter は `admit_source = "born"` と `admit_source_encounter_id` (FHIR `Encounter.partOf`) で母親の分娩 Encounter に結び付きます。
 
 ## Public API
 
