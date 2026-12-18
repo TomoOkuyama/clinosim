@@ -22,6 +22,6 @@ def test_administration_reason_j44_1_has_the_icd_display(country: str, display: 
     assert pair is not None
     [reason] = pair[1]
     [coding] = reason["coding"]
-    assert coding["code"] == "J44.1"
+    assert coding["code"] == ("J441" if country == "JP" else "J44.1")  # JP: MHLW form (Issue #4994)
     assert coding["display"] == display
     assert reason["text"] == text

@@ -13,6 +13,7 @@ from clinosim.audit.types import Cohort
 from clinosim.codes import get_system_uri
 from clinosim.codes.drugs import resolve_drug
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
+from clinosim.locale.icd10_form import mhlw_icd10_code
 from clinosim.locale.loader import load_code_mapping
 from clinosim.reference_data import load_reference_yaml
 from clinosim.timeutil import parse_iso_date
@@ -532,7 +533,9 @@ def _bounds_summary() -> dict[str, dict[str, str]]:
 def _condition_matches_pairing(cond: dict, pairing: _CondLabPairing) -> bool:
     """Condition code matches the pairing's prefixes and, when the pairing
     names stages, its ``stage[].summary.text`` is one of them (Issue #2282)."""
-    if not any(any(c.startswith(p) for p in pairing.icd_prefixes) for c in _condition_codes(cond)):
+    # A Japanese export writes the code without its decimal point (``E119``; Issue #4994): match both forms.
+    prefixes = (*pairing.icd_prefixes, *(mhlw_icd10_code(p) for p in pairing.icd_prefixes))
+    if not any(any(c.startswith(p) for p in prefixes) for c in _condition_codes(cond)):
         return False
     if not pairing.stage_in:
         return True

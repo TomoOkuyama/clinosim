@@ -22,6 +22,7 @@ from clinosim.codes import display as registry_display
 from clinosim.codes import get_system_uri, system_key_for
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import map_diagnosis_code
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
@@ -81,7 +82,7 @@ def _bb_hai_conditions(ctx: BundleContext) -> list[dict]:
         coding: list[dict[str, Any]] = [
             {
                 "system": get_system_uri(icd_sys_key),
-                "code": icd_country,
+                "code": icd10_emit_code(icd_sys_key, icd_country),
                 "display": icd_disp,
             }
         ]

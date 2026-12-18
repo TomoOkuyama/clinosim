@@ -117,7 +117,7 @@ def _by_code(conds: list[dict]) -> dict[str, dict]:
     return {c["code"]["coding"][0]["code"]: c for c in conds if c.get("code", {}).get("coding")}
 
 
-@pytest.mark.parametrize(("country", "aki", "dvt"), [("US", "N17.9", "I82.409"), ("JP", "N17.9", "I82.9")])
+@pytest.mark.parametrize(("country", "aki", "dvt"), [("US", "N17.9", "I82.409"), ("JP", "N179", "I829")])
 def test_conditions_carry_the_complication_onset(country: str, aki: str, dvt: str) -> None:
     entries = complication_diagnosis_entries([_AKI, _DVT], existing_codes=[])
     conds = _by_code(_build_conditions(_record(entries), patient_id="pt-42", country=country))

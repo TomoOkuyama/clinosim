@@ -8,6 +8,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim.codes.icd10 import icd10_system
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loaders.clinical import load_maintenance_dialysis_share
 from clinosim.modules.patient import dialysis_marker as dm
 from clinosim.modules.patient.dialysis_marker import (
@@ -81,8 +83,8 @@ def test_fhir_conditions_of_a_dialysis_patient(country: str, ckd_code: str) -> N
         "encounters": [],
     }
     codes = [c["code"]["coding"][0]["code"] for c in _build_conditions(record, "P-1", country)]
-    assert codes == [ckd_code, "Z99.2"]
+    assert codes == [icd10_emit_code(icd10_system(country), c) for c in (ckd_code, "Z99.2")]
     record["patient"]["maintenance_dialysis"] = False
     del record["patient"]["chronic_conditions"][1]
     codes = [c["code"]["coding"][0]["code"] for c in _build_conditions(record, "P-1", country)]
-    assert codes == ["N18.9"]
+    assert codes == [icd10_emit_code(icd10_system(country), "N18.9")]

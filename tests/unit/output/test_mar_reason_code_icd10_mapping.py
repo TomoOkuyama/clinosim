@@ -55,7 +55,7 @@ def test_mar_reason_code_maps_hip_fracture_cm_to_who_on_jp() -> None:
     resource = _build_mar(country="JP", primary_dx_code="S72.00")
     reason = resource["reasonCode"][0]
     assert reason["coding"][0]["system"] == get_system_uri("icd-10-mhlw")
-    assert reason["coding"][0]["code"] == "S72.0"
+    assert reason["coding"][0]["code"] == "S7200"  # MHLW form: closed fracture (Issue #4994)
 
 
 def test_mar_reason_code_maps_dka_cm_to_who_on_jp() -> None:
@@ -63,7 +63,7 @@ def test_mar_reason_code_maps_dka_cm_to_who_on_jp() -> None:
     resource = _build_mar(country="JP", primary_dx_code="E11.65")
     reason = resource["reasonCode"][0]
     assert reason["coding"][0]["system"] == get_system_uri("icd-10-mhlw")
-    assert reason["coding"][0]["code"] == "E11.6"
+    assert reason["coding"][0]["code"] == "E116"  # MHLW form (Issue #4994)
 
 
 def test_mar_reason_code_passthrough_when_already_who_on_jp() -> None:

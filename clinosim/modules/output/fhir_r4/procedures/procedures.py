@@ -20,6 +20,7 @@ from clinosim.codes.snomed import snomed_for, snomed_for_phrase
 from clinosim.countries import lang_for
 from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import map_diagnosis_code, narrative_label
 from clinosim.locale.procedure_receipt import jp_receipt_code
 from clinosim.locale.snomed_policy import snomed_text
@@ -526,7 +527,7 @@ def procedure_reason_codes(
                 "coding": [
                     {
                         "system": get_system_uri(icd_key),
-                        "code": code,
+                        "code": icd10_emit_code(icd_key, code),
                         "display": registry_display(icd_key, code, lang) or code,
                     }
                 ],
@@ -542,7 +543,9 @@ def procedure_reason_codes(
     display = dx_display or (registry_display(icd_key, dx_code, lang) or dx_code)
     return [
         {
-            "coding": [{"system": get_system_uri(icd_key), "code": dx_code, "display": display}],
+            "coding": [
+                {"system": get_system_uri(icd_key), "code": icd10_emit_code(icd_key, dx_code), "display": display}
+            ],
             "text": display or generic_text,
         }
     ]

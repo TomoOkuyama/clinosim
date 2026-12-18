@@ -14,7 +14,7 @@ from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditi
 
 pytestmark = pytest.mark.unit
 
-_ICD = re.compile(r"^[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?$")
+_ICD = re.compile(r"^[A-Z][0-9]{2}(\.?[0-9A-Z]{1,4}[†*]?)?$")
 
 
 def _record(working: list[dict]) -> dict:
@@ -29,7 +29,7 @@ def _codes(country: str, working: list[dict]) -> list[str]:
     return [c["code"]["coding"][0]["code"] for c in _build_conditions(_record(working), "P1", country)]
 
 
-@pytest.mark.parametrize(("country", "expected"), [("JP", "I50.9"), ("US", "I50.9")])
+@pytest.mark.parametrize(("country", "expected"), [("JP", "I509"), ("US", "I50.9")])
 def test_an_in_hospital_new_disease_is_coded_by_its_icd_code(country: str, expected: str) -> None:
     codes = _codes(country, [{"disease_id": "heart_failure_exacerbation", "onset_day": 2}])
     assert expected in codes

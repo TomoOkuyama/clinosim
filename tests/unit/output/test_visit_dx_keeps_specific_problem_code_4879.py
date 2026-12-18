@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.codes.icd10 import icd10_system
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
 from clinosim.modules.output.fhir_r4.encounters.encounter import _build_encounter
 
@@ -43,6 +45,7 @@ def test_dialysis_visit_carries_the_staged_code(country: str, staged: str) -> No
     conds = _build_conditions(rec, "P-1", country, {})
     enc_dx = [c for c in conds if c["category"][0]["coding"][0]["code"] == "encounter-diagnosis"]
     assert [c["code"]["coding"][0]["code"] for c in enc_dx] == []
+    staged = icd10_emit_code(icd10_system(country), staged)
     problem = next(c for c in conds if c["code"]["coding"][0]["code"] == staged)
     enc = _build_encounter(
         _ENC,

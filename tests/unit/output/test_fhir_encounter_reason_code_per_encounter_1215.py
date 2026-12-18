@@ -150,7 +150,7 @@ def test_jp_vax_encounter_z23_and_ja_chief_complaint() -> None:
     resources = _bb_encounters(ctx)
     vax_res = next(r for r in resources if _cif_id(r) == "ENC-VAX-POP-000001-deadbeef1234")
     codes = _codes_in_reason(vax_res)
-    assert codes == ["Z26.9"]
+    assert codes == ["Z269"]  # the MHLW form of Z26.9 (Issue #4994)
     # text should not be a burn-related string (T30.0 leakage guard).
     rc_text = (vax_res.get("reasonCode") or [{}])[0].get("text", "")
     assert "熱傷" not in rc_text and "Burn" not in rc_text

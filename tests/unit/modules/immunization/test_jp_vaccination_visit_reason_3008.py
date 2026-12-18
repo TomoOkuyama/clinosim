@@ -70,11 +70,11 @@ def test_the_jp_encounter_reason_carries_the_vaccine_code() -> None:
         enc, "P1", country="JP", admit_dx_code="Z23", admit_dx_system="icd-10", visit_reason_codes=["Z25.1"]
     )
     (reason,) = resource["reasonCode"]
-    assert reason["coding"][0]["code"] == "Z25.1"
+    assert reason["coding"][0]["code"] == "Z251"  # the MHLW form (Issue #4994)
     assert reason["text"] == "インフルエンザに対する予防接種の必要性"
 
 
-@pytest.mark.parametrize(("country", "codes"), [("JP", ["Z24.1"]), ("US", ["Z23"])])
+@pytest.mark.parametrize(("country", "codes"), [("JP", ["Z241"]), ("US", ["Z23"])])
 def test_a_procedure_of_a_vaccination_visit_names_the_visit_reason(country: str, codes: list[str]) -> None:
     from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
 

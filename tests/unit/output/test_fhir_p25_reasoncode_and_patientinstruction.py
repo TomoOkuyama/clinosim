@@ -160,7 +160,7 @@ def test_procedure_reasoncode_carries_real_icd10_jp():
     rc = resource.get("reasonCode")
     assert rc and len(rc) == 1
     coding = rc[0]["coding"][0]
-    assert coding["code"] == "C16.0"
+    assert coding["code"] == "C160"  # the MHLW form of C16.0 (Issue #4994)
     # MHLW system URI for JP encounter dx (system_key_for("diagnosis", "jp"))
     assert "mhlw" in coding["system"].lower() or "icd" in coding["system"].lower()
     assert coding["display"] == "胃噴門部の悪性新生物"

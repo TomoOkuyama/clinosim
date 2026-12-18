@@ -121,7 +121,7 @@ def test_chronic_primary_with_finer_encounter_code_still_merges() -> None:
     # Chronic keeps its own base code, lifted by code_mapping_diagnosis to
     # the billable leaf. Since Issue #1320 JP maps I50 → I50.9 (same target
     # as US), so both locales now converge on the billable leaf here.
-    assert chronic["code"]["coding"][0]["code"] == "I50.9"
+    assert chronic["code"]["coding"][0]["code"] == "I509"  # the MHLW form, no decimal point (Issue #4994)
 
 
 def test_admission_condition_suppressed_when_mapping_collapses_admit_and_primary_1341() -> None:
@@ -155,7 +155,7 @@ def test_admission_condition_suppressed_when_mapping_collapses_admit_and_primary
     }
     conds = _build_conditions(record, "pat-hip", "JP")
     # Collect S72.0 Conditions attached to this encounter.
-    s72_conds = [c for c in conds if any((cod.get("code") == "S72.0") for cod in c.get("code", {}).get("coding", []))]
+    s72_conds = [c for c in conds if any((cod.get("code") == "S7200") for cod in c.get("code", {}).get("coding", []))]
     assert len(s72_conds) == 1, (
         f"admission Condition must not duplicate the primary when both admit "
         f"and discharge dx collapse to the same mapped code (S72.0); got "

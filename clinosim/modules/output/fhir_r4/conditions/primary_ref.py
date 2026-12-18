@@ -32,6 +32,8 @@ the encounter-DD role purely through `Encounter.diagnosis[0].condition + use=DD`
 
 from __future__ import annotations
 
+from clinosim.codes import system_key_for
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import map_diagnosis_code
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.lib.ids import (
@@ -459,7 +461,9 @@ def carrying_condition_ids(
         code = str(entry.get("carrying_code") or "")
         if not code:
             continue
-        emitted = map_diagnosis_code(code, country, sex=patient_sex) or code
+        emitted = icd10_emit_code(
+            system_key_for("diagnosis", country), map_diagnosis_code(code, country, sex=patient_sex) or code
+        )
         for cond in conditions:
             coding = (cond.get("code") or {}).get("coding") or [{}]
             if coding[0].get("code") != emitted:

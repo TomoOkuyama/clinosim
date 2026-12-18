@@ -14,6 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.locale.i18n import t
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import map_diagnosis_code
 from clinosim.modules.clinical_course.complication_dx import complication_diagnoses
 from clinosim.modules.clinical_course.complications import build_complication
@@ -29,6 +30,9 @@ pytestmark = pytest.mark.unit
 _ILEUS = build_complication("constipation_ileus", 6, "2026-06-20T12:00:00", "daily_loop")
 _ASPIRATION = build_complication("recurrent_aspiration", 3, "2026-06-17T12:00:00", "daily_loop")
 _AKI = build_complication("acute_kidney_injury", 6, "2026-06-20T12:00:00", "daily_loop")
+
+
+_K59_JP = icd10_emit_code("icd-10-mhlw", map_diagnosis_code("K59", "JP", sex="M"))
 
 
 def test_a_chronic_condition_carries_the_complication() -> None:
@@ -146,7 +150,7 @@ def test_carrying_condition_ids_resolve_the_chronic_problem_list_condition() -> 
         [{"code": "K59"}, {"code": "I10"}],
     )
     conds = _bb_conditions(ctx)
-    chronic = [c for c in conds if c["code"]["coding"][0]["code"] == map_diagnosis_code("K59", "JP", sex="M")]
+    chronic = [c for c in conds if c["code"]["coding"][0]["code"] == _K59_JP]
     assert len(chronic) == 1
     ids = carrying_condition_ids(
         conds, ctx.record["clinical_diagnosis"]["carried_complications"], country="JP", patient_sex="M"
@@ -169,9 +173,7 @@ def test_encounter_diagnosis_references_the_carrying_condition() -> None:
         [{"code": "K59"}, {"code": "I10"}],
     )
     (enc,) = [r for r in _bb_encounters(ctx) if r["resourceType"] == "Encounter"]
-    chronic = [
-        c for c in _bb_conditions(ctx) if c["code"]["coding"][0]["code"] == map_diagnosis_code("K59", "JP", sex="M")
-    ]
+    chronic = [c for c in _bb_conditions(ctx) if c["code"]["coding"][0]["code"] == _K59_JP]
     refs = [d["condition"]["reference"].split("/")[-1] for d in enc["diagnosis"]]
     assert chronic[0]["id"] in refs
     assert len(refs) == len(set(refs))

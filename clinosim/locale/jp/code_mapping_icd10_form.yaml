@@ -1,0 +1,67 @@
+# What it is: A table of the few ICD-10 codes whose form in the Japanese MHLW ICD-10 (2013) code system differs from the
+#   WHO form that clinosim holds internally, beyond the dropped decimal point: codes that keep a dagger or asterisk mark,
+#   and injury codes that carry a fifth character for a closed or an open injury.
+# Affects: The code of every generated Japanese ICD-10 coding (Condition.code, Encounter.reasonCode, Procedure.reasonCode,
+#   MedicationAdministration.reasonCode, FamilyMemberHistory, documents). A code that is in neither part is written with the
+#   decimal point removed (I50.9 becomes I509). US output (ICD-10-CM) is not changed; the display names are looked up with
+#   the WHO form and are not changed.
+# Read by: clinosim/locale/icd10_form.py (mhlw_icd10_code), called by
+#   clinosim/modules/output/fhir_r4/lib/common.py and the diagnosis builders of clinosim/modules/output/fhir_r4/.
+# How to edit: Text edit only; keep the quoting of the codes. `suffixed` maps a code in the WHO form (with the point) to the
+#   code exactly as the MHLW code system lists it; `injury_fifth_character.codes` lists the WHO-form codes (4 characters)
+#   that the MHLW code system splits into a closed and an open code. Take the codes from the CodeSystem
+#   "mhlw-codesystem-icd10-2013-jp" of the jpfhir-terminology package (fetch it with `clinosim terminology fetch --country
+#   jp`); no name of the MHLW code system is written here, the names are read from the package. The unit test
+#   tests/unit/output/test_jp_icd10_mhlw_form_4994.py fails when a code of clinosim/codes/data/icd-10.yaml has no
+#   matching code in the fetched package.
+# Units: n/a (no numeric values).
+# Source: jpfhir-terminology 2.2611.0, CodeSystem mhlw-codesystem-icd10-2013-jp (14,877 codes; it lists codes without the
+#   decimal point, keeps the dagger or asterisk mark of the classification in 451 codes and splits the injury codes of
+#   chapter S by a fifth character, 0 closed and 1 open).
+# Terms: Dagger (†) and asterisk (*) = the marks of the ICD-10 dagger-asterisk system: the dagger code names the underlying
+#   disease and the asterisk code the manifestation (for example E11.2† diabetic kidney disease, F00* dementia in
+#   Alzheimer disease). Closed / open = the fifth character of an injury code of the MHLW classification: 0 means the
+#   injury is closed (no open wound), 1 means it is open (with an open wound). ICD-10-CM = the US clinical modification
+#   of ICD-10. See docs/reference/glossary.md.
+
+metadata:
+  kind: country-mapping
+  name: code_mapping_icd10_form
+  source: "jpfhir-terminology 2.2611.0 mhlw-codesystem-icd10-2013-jp"
+
+# Codes that keep the dagger or asterisk mark in the MHLW code system (the plain code without the mark does not exist there).
+suffixed:
+  "F00": "F00*"
+  "E11.2": "E112†"
+  "E11.3": "E113†"
+  "E11.4": "E114†"
+  "M51.1": "M511†"
+  "J91": "J91*"
+
+# Injury codes the MHLW code system splits into a closed and an open code. The record has no field that says an injury
+# is open, so the closed code is the default (a documented default line, not a guess about the patient): the open code is
+# written only when the caller states an open wound.
+injury_fifth_character:
+  closed: "0"
+  open: "1"
+  codes:
+    - "S72.0"
+    - "S72.1"
+    - "S72.2"
+    - "S06.0"
+    - "S06.3"
+    - "S06.4"
+    - "S06.5"
+    - "S06.9"
+    - "S22.0"
+    - "S22.3"
+    - "S22.4"
+    - "S27.0"
+    - "S32.0"
+    - "S32.1"
+    - "S36.0"
+    - "S36.1"
+    - "S52.5"
+    - "S52.9"
+    - "S62.0"
+    - "S62.8"

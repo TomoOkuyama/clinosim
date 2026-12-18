@@ -11,6 +11,8 @@ from datetime import date
 
 import pytest
 
+from clinosim.codes.icd10 import icd10_system
+from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import chronic_condition_ids
 from clinosim.modules.patient.dialysis_marker import dialysis_onset, dialysis_status_conditions
@@ -41,10 +43,12 @@ def _by_code(conds: list[dict]) -> dict[str, dict]:
 
 @pytest.mark.parametrize(("country", "end_stage"), [("US", "N18.6"), ("JP", "N18.5")])
 def test_record_before_dialysis_has_no_end_stage_code(country: str, end_stage: str) -> None:
+    end_stage = icd10_emit_code(icd10_system(country), end_stage)  # JP writes the MHLW form (Issue #4994)
+    z992 = icd10_emit_code(icd10_system(country), "Z99.2")
     before = _by_code(_build_conditions(_cif_record(False), "P-1", country, _FIRST_SEEN))
-    assert end_stage not in before and "Z99.2" not in before
+    assert end_stage not in before and z992 not in before
     after = _by_code(_build_conditions(_cif_record(True), "P-1", country, _FIRST_SEEN))
-    assert end_stage in after and "Z99.2" in after
+    assert end_stage in after and z992 in after
 
 
 def test_end_stage_condition_is_its_own_condition_with_its_own_onset() -> None:
