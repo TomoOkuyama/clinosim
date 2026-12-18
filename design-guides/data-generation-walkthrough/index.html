@@ -3459,16 +3459,7 @@ schedule cannot cascade into unrelated patients' timelines
 </tr>
 </tbody>
 </table>
-<p><strong>META #957 Incr 1 note:</strong> pregnancy is no longer treated as a
-chronic condition. Z34 is not appended to <code>chronic_conditions</code> (the
-sampling loop consumes the Bernoulli draw as a no-op to preserve
-rng cursor); instead the pregnancy-lifecycle generator opens a
-<code>TemporalStatePeriod(state_type="pregnancy")</code> on
-<code>PersonRecord.state_periods</code> on conception and closes it on delivery
-(or abortion). Cross-year pregnancies carry via <code>state_periods</code>;
-year N+1's generator call short-circuits the conception Bernoulli
-via <code>get_active_state</code>. See
-<a href="../../architecture/architecture-notes/"><code>../architecture/architecture-notes.md#9-temporal-state-pattern--temporalstateperiod-ad-67-meta-957-incr-1</code></a>.</p>
+<p><strong>Pregnancy is not a chronic condition.</strong> Z34 is not appended to <code>chronic_conditions</code> (the sampling loop consumes the Bernoulli draw as a no-op to keep the rng cursor); instead the pregnancy-lifecycle generator opens a <code>TemporalStatePeriod(state_type="pregnancy")</code> on <code>PersonRecord.state_periods</code> on conception and closes it on delivery (or abortion). Cross-year pregnancies carry via <code>state_periods</code>; year N+1's generator call short-circuits the conception Bernoulli via <code>get_active_state</code>. See <a href="../../architecture/architecture-notes/"><code>architecture-notes.md</code> §9</a> (AD-71).</p>
 <p><strong>Randomness of the calendar events.</strong> The pregnancy lifecycle draws from the person's own calendar stream (the <code>prng</code> that <code>generate_healthcare_calendar</code> spawns per person). The chemotherapy regimen and cycle offset are a per-(patient, cancer code) value (<code>chemotherapy_regimen_seed</code>), because the activator derives the same regimen again when it builds the patient.</p>
 <p>Note that in <code>generate_healthcare_calendar</code> only the pediatric and
 pregnancy-lifecycle events fire for everyone; chronic visits, flu

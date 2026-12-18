@@ -3346,17 +3346,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#application-precedentsfhir-builder-layer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Application precedents(FHIR builder layer)
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -3383,7 +3372,7 @@
 
 
 <h1 id="fhir-data-generation--logic-design-guide">FHIR Data Generation — Logic Design Guide<a class="headerlink" href="#fhir-data-generation--logic-design-guide" title="Permanent link">&para;</a></h1>
-<p><strong>Status:</strong> Active(2026-06-29、PR1 ServiceRequest で確立)
+<p><strong>Status:</strong> Active
 <strong>Audience:</strong> clinosim FHIR resource builder を追加・拡張する新規開発者。正規レイアウト: builder は <code>clinosim/modules/output/fhir_r4/</code> 配下 (<code>conditions/</code> / <code>labs/</code> / <code>procedures/</code> / <code>documents/</code> 等の domain sub-package) にあり、<code>_BUNDLE_BUILDERS</code> registry と <code>register_bundle_builder()</code> は <code>clinosim/modules/output/fhir_r4/builder.py</code> で定義され <code>clinosim/modules/output/fhir_r4/__init__.py</code> から re-export される。
 <strong>Scope:</strong> Layer 4 = FHIR R4 resource builder のみ。CIF 生成(Layers 1-3)は別 guide → <a href="../../CONTRIBUTING-modules.ja/"><code>docs/CONTRIBUTING-modules.md</code></a> を参照
 <strong>Binding spec:</strong> コードマッピング・display 解決・多言語化は <a href="../code-mapping-and-localization-spec/"><code>code-mapping-and-localization-spec.md</code></a> が規定する。本 guide と同 spec が食い違う場合は spec が優先する。</p>
@@ -3944,98 +3933,10 @@
 <h2 id="関連">関連<a class="headerlink" href="#関連" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../CONTRIBUTING-modules.ja/"><code>docs/CONTRIBUTING-modules.md</code></a> — CIF 生成側(Layers 1-3)の design rule 全集</li>
-<li><code>DESIGN.md</code> — ADRs AD-17 / AD-25 / AD-30 / AD-31 / AD-46 / AD-47 / AD-55 / AD-56 / AD-58 / AD-59 / AD-60 / AD-61</li>
-<li><code>AGENTS.md</code> — § "FHIR R4 output" / § "Common pitfalls" (<code>CLAUDE.md</code> は AGENTS.md への薄い pointer として残存)</li>
+<li><a href="../../architecture/README.ja/"><code>docs/architecture/</code></a> — ADRs AD-17 / AD-25 / AD-30 / AD-31 / AD-46 / AD-47 / AD-55 / AD-56 / AD-58 / AD-59 / AD-60 / AD-61</li>
+<li><code>AGENTS.md</code> — § "FHIR R4 output" / § "Common pitfalls"</li>
 <li><code>.github/TEMPLATE_MODULE_README.md</code> — 新 module README boilerplate</li>
 </ul>
-<h2 id="application-precedentsfhir-builder-layer">Application precedents(FHIR builder layer)<a class="headerlink" href="#application-precedentsfhir-builder-layer" title="Permanent link">&para;</a></h2>
-<p>履歴の記録: ファイル名は各 PR 当時のもの。<code>_fhir_*.py</code> は現在 <code>clinosim/modules/output/fhir_r4/&lt;domain&gt;/</code> に移っており(例: <code>_fhir_localization.py</code> → <code>fhir_r4/lib/localization.py</code>)、下の <code>Composition.author</code> の TODO は解消済み(現在は <code>author_practitioner_id</code> から出力する)。</p>
-<table>
-<thead>
-<tr>
-<th>PR</th>
-<th>FHIR builder layer の wins</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FA-1 (PR #49-#59)</td>
-<td>単一の FHIR adapter module を per-theme <code>_fhir_*</code> builder に分割(3015 行 → 498 行)</td>
-</tr>
-<tr>
-<td>AD-46(Multilingual coding)</td>
-<td>Condition / Procedure dual coding</td>
-</tr>
-<tr>
-<td>AD-47(refRange + interpretation)</td>
-<td>Observation 整合性</td>
-</tr>
-<tr>
-<td>PR-A 2026-06-26</td>
-<td><code>_HERE / "reference_data"</code> canonical form を builder 側にも適用</td>
-</tr>
-<tr>
-<td>PR3b-5 (2026-06-29)</td>
-<td><code>HAI_EVENT_ID_SYSTEM</code> cross-module canonical URI(writer = <code>_fhir_microbiology.py</code>, reader = <code>clinosim/audit/axes/clinical.py</code>)</td>
-</tr>
-<tr>
-<td><strong>PR1 ServiceRequest (2026-06-29)</strong></td>
-<td><strong><code>_fhir_service_request.py</code> builder + <code>SR_ID_PREFIX</code> / <code>PLACER_ORDER_NUMBER_SYSTEM</code> / <code>LAB_CATEGORY_*</code> canonical constants + <code>_fhir_observations.basedOn</code> + <code>_fhir_diagnostic_report.basedOn</code> + AD-61 ADR</strong></td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 DocumentReference (2026-07-01)</strong></td>
-<td><strong><code>_fhir_document_reference.py</code></strong>: <code>DOC_REFERENCE_ID_PREFIX = "doc-"</code>, reads <code>ClinicalDocument.text</code> (base64-encode inline), <code>ClinicalDocument.loinc_code</code> → <code>type.coding[0].code</code>, <code>ClinicalDocument.format_type == "free_text"</code> gate; <code>_o()</code> dual-access on extensions dict; Patient + Encounter refs wired via <code>ctx.patient_id</code> / <code>ctx.primary_enc_id</code>. dict-path + dataclass-path tests required.</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 Composition (2026-07-01)</strong></td>
-<td><strong><code>_fhir_composition.py</code></strong>: <code>COMPOSITION_ID_PREFIX = "comp-"</code>, dispatched on <code>ClinicalDocument.format_type == "composition"</code>, reads <code>ClinicalDocument.sections</code> dict (NOT re-parses raw_text — ClinicalDocument.sections field is authoritative per AD-63 Task 8 fix), emits <code>section[]</code> with LOINC <code>title</code> + <code>text.div</code> per section key. <code>Composition.author = []</code> TODO pending practitioner ref wiring (α-min-2).</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 ClinicalImpression (2026-07-01)</strong></td>
-<td><strong><code>_fhir_clinical_impression.py</code></strong>: <code>CLINICAL_IMPRESSION_ID_PREFIX = "ci-"</code>, reads <code>extensions["clinical_impressions"]</code> list of <code>ClinicalImpressionRecord</code> (dataclass), <code>_o()</code> dual-access for dict path (production JSON-deserialized CIF), Patient + Encounter refs; <code>status = "completed"</code> for discharged encounters, <code>"in-progress"</code> for in-progress (AD-32 snapshot semantics).</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 AllergyIntolerance upgrade (2026-07-01)</strong></td>
-<td><strong><code>_fhir_allergy_intolerance.py</code></strong>: <code>ALLERGY_ID_PREFIX = "allergy-"</code>, reads <code>PersonRecord.allergies</code> (list[Allergy]). <code>code.coding[0]</code> = allergen SNOMED via <code>system_coding("snomed-ct", allergen_code, lang)</code> (全 locale で英語 display、日本語ラベルは <code>code.text</code>). <code>reaction[0].manifestation[0]</code> = reaction SNOMED. <code>criticality</code> / <code>category</code> / <code>clinicalStatus</code> / <code>verificationStatus</code> from <code>Allergy</code> dataclass fields. <code>_o()</code> dual-access for both Allergy dataclass (test fixture) and dict (production) paths required per CLAUDE.md rule.</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 document_chain audit (2026-07-01)</strong></td>
-<td><strong><code>clinosim/modules/document/audit.py</code></strong>: <code>ModuleAuditSpec</code> with <code>canonical_constants</code> (4 ID prefix constants), <code>lift_firing_proof</code> callable (17 equality_checks), <code>clinical_acceptance</code> (5-key dict per spec §9.3). Follows <code>imaging/audit.py</code> precedent exactly. <code>discover()</code> auto-registers on import.</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 α-min-2 CareTeam (2026-07-01)</strong></td>
-<td><strong><code>_fhir_care_team.py</code></strong>: <code>CARE_TEAM_ID_PREFIX = "ct-"</code>, 1:1 with encounter invariant, reads <code>extensions["nursing_assignment"]</code> (NursingAssignmentRecord dataclass), emits attending <code>participant[0]</code> (Practitioner ref via ctx.primary_attending_id) + nurse <code>participant[1]</code> (Practitioner ref from NursingAssignmentRecord.nurse_id). <code>subject = Patient/X</code>, <code>encounter = Encounter/Y</code>. <code>category[0]</code> = SNOMED 305048009 (Inpatient care team). <code>status = "active"</code> for in-progress / <code>"inactive"</code> for discharged encounters. AD-32: in-progress encounters emit CareTeam (no discharge gating needed).</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 α-min-2 ADMISSION_NURSING_ASSESSMENT (2026-07-01)</strong></td>
-<td><strong>LOINC 78390-2</strong> (corrected from 47420-5 per LOINC DB query), DocumentReference (<code>doc-</code>) + Composition (<code>comp-</code>) format. Emitted by <code>document</code> module enricher from <code>document_type_specs.yaml</code> <code>encounter_types_supported: [inpatient, icu, rehabilitation]</code> allowlist gate. Sections: chief_complaint, vital_signs, pain_assessment, skin_assessment, fall_risk (Morse scale score from nursing flowsheet), functional_status, care_plan.</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 α-min-2 NURSING_SHIFT_NOTE (2026-07-01; α-min-3 3-shift cadence 2026-07-02)</strong></td>
-<td><strong>LOINC 34746-8</strong>, <code>generation_frequency: daily_3shift</code> = 3 notes per LOS day (night 00:00 / day 08:00 / evening 16:00, chronological; <code>engine.SHIFT_SCHEDULE</code> canonical constant). <code>format_type: free_text</code> → emitted as DocumentReference (<code>doc-</code>) only; <code>document_id</code> carries a shift token suffix (<code>...-NN-night/day/evening</code>). Structural CIF stub stores the <strong>neutral shift key</strong> (<code>ClinicalDocument.shift</code>, AD-30 spirit); localized labels resolved at Stage 2 render time (en: night/day/evening, ja: 深夜/日勤/準夜). Same skip rules as <code>daily</code>: LOS=1 same-day skip + AD-32 in-progress los_days proxy. <code>encounter_types_supported: [inpatient, icu, rehab_inpatient]</code>.</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 α-min-2 NURSING_DISCHARGE_SUMMARY (2026-07-01)</strong></td>
-<td><strong>LOINC 34745-0</strong>, emitted only for discharged encounters (AD-32 snapshot gate: skipped when <code>encounter.status == "in-progress"</code>). DocumentReference + Composition. Sections: discharge_condition, patient_education, home_care_instructions, follow_up_plan. <code>discharge_once = True</code> gate in document enricher ensures exactly 1 per encounter.</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 α-min-2 OUTPATIENT_SOAP (2026-07-01)</strong></td>
-<td><strong>LOINC 34131-3</strong> (corrected from 11488-4 per LOINC DB query). <code>encounter_types_supported: [outpatient]</code>. Production wiring: outpatient.py calls <code>run_stage(POST_ENCOUNTER)</code> (α-min-2 Task 14 fix; verified 2026-07-02 — 1,841 Composition at US p=500 seed=42).</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #3 α-min-2 ED_NOTE + ED_TRIAGE_NOTE (2026-07-01)</strong></td>
-<td><strong>ED_NOTE = LOINC 34878-9</strong> (corrected from 51847-2), <strong>ED_TRIAGE_NOTE = LOINC 54094-8</strong> (corrected from 54094-8 confirmed correct). <code>encounter_types_supported: [emergency]</code>. Production wiring: emergency.py calls <code>run_stage(POST_ENCOUNTER)</code> (α-min-2 Task 14 fix; verified 2026-07-02 — ED_NOTE 210 Composition + ED_TRIAGE_NOTE 210 DocumentReference at US p=500 seed=42).</td>
-</tr>
-<tr>
-<td><strong>Tier 1 #2 Imaging (2026-06-30)</strong></td>
-<td><strong>New <code>_fhir_imaging_study.py</code> + <code>_fhir_endpoint.py</code> + polymorphic <code>_fhir_service_request.py</code> imaging dispatch + radiology <code>_fhir_diagnostic_report.py</code> variant + canonical constants <code>IMAGING_CATEGORY_SNOMED</code> / <code>DICOM_UID_SYSTEM</code> / <code>ENDPOINT_ID_PREFIX</code> / <code>DICOM_WADO_RS_CONNECTION_TYPE</code> / <code>IMAGING_SR_ID_PREFIX</code> + CIF→FHIR no-drop invariant (1:1 ImagingStudyRecord → ImagingStudy + Endpoint + radiology DR + imaging SR) + AD-62 ADR + <code>encounter_id</code> invariant (all orders in CIFPatientRecord.orders must have non-empty encounter_id before FHIR export — inpatient.py unknown-condition fix 2026-06-30)</strong></td>
-</tr>
-<tr>
-<td><strong>Common-logic unification (2026-07-02)</strong></td>
-<td><strong><code>is_jp</code> / <code>lang_for</code>(現在は <code>clinosim/countries/__init__.py</code>)を JP 国判定 / 出力言語選択の唯一の正準 idiom として確立(5 divergent idiom を置換、E.10)+ <code>system_key_for(kind, country)</code>(<code>clinosim.codes</code>)= 国→code system 選択の single source of truth(E.11)+ <code>_fhir_localization.py</code> の 3 inline YAML loader を <code>clinosim/locale/loader.py</code> canonical cached loader へ移設(<code>load_med_terms_ja</code> / <code>load_narrative_display_dict</code> / <code>load_department_display</code>、E.3 precedent)+ <code>_BUILTIN_URIS</code> に <code>hl7-endpoint-connection-type</code> / <code>hl7-endpoint-payload-type</code> / <code>hl7-subscriber-relationship</code> 追加 + aggregate loader owner-module 移設(<code>load_all_disease_protocols</code> → <code>modules/disease/protocol.py</code>)+ protocol / config loader <code>@lru_cache</code> 化(shared instance = mutate 禁止)</strong></td>
-</tr>
-</tbody>
-</table>
 
 
 

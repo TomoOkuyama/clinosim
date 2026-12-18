@@ -24,7 +24,7 @@
     
     
       
-        <title>C refactor 後レイアウト — narrative + simulator + population engine 分割 - clinosim</title>
+        <title>narrative・simulator・population のレイアウト - clinosim</title>
       
     
     
@@ -75,7 +75,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#c-refactor-後レイアウト--narrative--simulator--population-engine-分割" class="md-skip">
+        <a href="#narrativesimulatorpopulation-のレイアウト" class="md-skip">
           Skip to content
         </a>
       
@@ -111,7 +111,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              C refactor 後レイアウト — narrative + simulator + population engine 分割
+              narrative・simulator・population のレイアウト
             
           </span>
         </div>
@@ -2855,10 +2855,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-スコアボード" class="md-nav__link">
+  <a href="#1-全体の配置" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. スコアボード
+        1. 全体の配置
       
     </span>
   </a>
@@ -2866,15 +2866,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-c1--narrative-template-分割-12-section-builder--4-共有-helper" class="md-nav__link">
+  <a href="#2-narrative-テンプレート生成器-12-section-builder--4-共有-helper" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. C1 — narrative template 分割 (12 section builder + 4 共有 helper)
+        2. narrative テンプレート生成器 (12 section builder + 4 共有 helper)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="2. C1 — narrative template 分割 (12 section builder + 4 共有 helper)">
+    <nav class="md-nav" aria-label="2. narrative テンプレート生成器 (12 section builder + 4 共有 helper)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2916,15 +2916,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-c2--simulator-engine-分割-setup--dispatch--4-phase" class="md-nav__link">
+  <a href="#3-simulator-engine-setup--dispatch--phase" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. C2 — simulator engine 分割 (setup + dispatch + 4 phase)
+        3. Simulator engine (setup + dispatch + phase)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="3. C2 — simulator engine 分割 (setup + dispatch + 4 phase)">
+    <nav class="md-nav" aria-label="3. Simulator engine (setup + dispatch + phase)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2938,32 +2938,21 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#なぜこの境界か-原案との差" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        なぜこの境界か (原案との差)
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-c3--population-engine-分割-5-クラスタ" class="md-nav__link">
+  <a href="#4-population-engine-5-クラスタ" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. C3 — population engine 分割 (5 クラスタ)
+        4. Population engine (5 クラスタ)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="4. C3 — population engine 分割 (5 クラスタ)">
+    <nav class="md-nav" aria-label="4. Population engine (5 クラスタ)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2994,10 +2983,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-薄い-delegator-re-export-パターン-全モジュール共通" class="md-nav__link">
+  <a href="#5-re-export-パターン" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. 薄い delegator re-export パターン (全モジュール共通)
+        5. Re-export パターン
       
     </span>
   </a>
@@ -3005,21 +2994,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-検証契約" class="md-nav__link">
+  <a href="#6-次に見る場所" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. 検証契約
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#7-次に見る場所" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        7. 次に見る場所
+        6. 次に見る場所
       
     </span>
   </a>
@@ -3051,71 +3029,38 @@
   
 
 
-<h1 id="c-refactor-後レイアウト--narrative--simulator--population-engine-分割">C refactor 後レイアウト — narrative + simulator + population engine 分割<a class="headerlink" href="#c-refactor-後レイアウト--narrative--simulator--population-engine-分割" title="Permanent link">&para;</a></h1>
-<p>2026-10-15 〜 2026-10-26 の間、3 本の god-class ファイルが 26 PR の
-cascade (C1a-C1s + C2a-C2f + C3a-C3e) で属性別モジュールに分解された。
-分割後も façade ファイルが全ての移動シンボルを re-export するため、
-分割前の全 import path は byte-identical で動作し続ける。本ページは
-コントリビュータが「特定の挙動が今どこにあるか」を見つけるための
-地図である。</p>
+<h1 id="narrativesimulatorpopulation-のレイアウト">narrative・simulator・population のレイアウト<a class="headerlink" href="#narrativesimulatorpopulation-のレイアウト" title="Permanent link">&para;</a></h1>
+<p>テンプレート narrative 生成器、simulator engine、population engine の 3 つの大きなモジュールは、役割ごとのファイルに分割されている。それぞれ薄い façade ファイル (<code>template_generator.py</code>、<code>engine.py</code>) を残し、他のコードはそこから import する。本ページは、コントリビュータが「特定の挙動が今どこにあるか」を見つけるための地図である。</p>
 <p>英語版: <a href="../post-c-refactor-split/"><code>post-c-refactor-split.md</code></a>。</p>
-<h2 id="1-スコアボード">1. スコアボード<a class="headerlink" href="#1-スコアボード" title="Permanent link">&para;</a></h2>
+<h2 id="1-全体の配置">1. 全体の配置<a class="headerlink" href="#1-全体の配置" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>god-class ファイル</th>
-<th style="text-align: right;">分割前 LOC</th>
-<th style="text-align: right;">分割直後 LOC</th>
-<th style="text-align: right;">削減</th>
-<th>Series</th>
+<th>領域</th>
+<th>Façade</th>
+<th>コードの置き場所</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>テンプレート narrative</td>
 <td><code>clinosim/modules/document/narrative/template_generator.py</code></td>
-<td style="text-align: right;">6539</td>
-<td style="text-align: right;">1399</td>
-<td style="text-align: right;"><strong>-78.6 %</strong></td>
-<td><strong>C1</strong> (<code>a</code>-<code>s</code>)</td>
+<td><code>renderers/section_builders/</code> の section ごとの関数 (§2)</td>
 </tr>
 <tr>
+<td>Simulator</td>
 <td><code>clinosim/simulator/engine.py</code></td>
-<td style="text-align: right;">2059</td>
-<td style="text-align: right;">632</td>
-<td style="text-align: right;"><strong>-69.3 %</strong></td>
-<td><strong>C2</strong> (<code>a</code>-<code>f</code>)</td>
+<td><code>_setup.py</code>、<code>_dispatch.py</code>、<code>phases/</code> (§3)</td>
 </tr>
 <tr>
+<td>Population</td>
 <td><code>clinosim/modules/population/engine.py</code></td>
-<td style="text-align: right;">2066</td>
-<td style="text-align: right;">1157</td>
-<td style="text-align: right;"><strong>-44.0 %</strong></td>
-<td><strong>C3</strong> (<code>a</code>-<code>e</code>)</td>
-</tr>
-<tr>
-<td><strong>合計</strong></td>
-<td style="text-align: right;"><strong>10664</strong></td>
-<td style="text-align: right;"><strong>3188</strong></td>
-<td style="text-align: right;"><strong>-70.1 %</strong></td>
-<td></td>
+<td><code>_chronic.py</code>、<code>_demographics.py</code>、<code>person_identity.py</code>、<code>_pregnancy.py</code>、<code>_chemo.py</code> (§4)</td>
 </tr>
 </tbody>
 </table>
-<p>分割直後の列は cascade 完了時点のサイズで、その後の作業で各ファイルは
-変化している (例: <code>simulator/engine.py</code> は Issue #2169 の forward loop
-refactor 後 459 LOC)。</p>
-<p>全 26 extraction PR について <code>scripts/engine-fingerprint.sh</code> の
-US p=500 seed=42 + JP p=500 seed=17 で byte-identical 検証済
-(full cohort sha256
-<code>0184a8b382990915e2e04ca6c94bce2d24e105b39d6be827f705c461f8f621a8</code>)。</p>
-<h2 id="2-c1--narrative-template-分割-12-section-builder--4-共有-helper">2. C1 — narrative template 分割 (12 section builder + 4 共有 helper)<a class="headerlink" href="#2-c1--narrative-template-分割-12-section-builder--4-共有-helper" title="Permanent link">&para;</a></h2>
-<p><strong>Façade</strong>: <code>clinosim/modules/document/narrative/template_generator.py</code>
-(分割後 1399 LOC)。cascade 時点では以下の全シンボルが façade から
-re-export されていた。Issue #2531 以降、section builder は re-export も
-ラップもされず、section registry に自己登録する (下の「パターン」参照)。
-façade は一部の共有 helper について <code>_</code> 付きの薄い delegator メソッド
-(<code>TemplateNarrativeGenerator()._compose_&lt;name&gt;()</code>、<code>_resolve_*</code>、<code>_ed_*</code>)
-を残している。</p>
+<h2 id="2-narrative-テンプレート生成器-12-section-builder--4-共有-helper">2. narrative テンプレート生成器 (12 section builder + 4 共有 helper)<a class="headerlink" href="#2-narrative-テンプレート生成器-12-section-builder--4-共有-helper" title="Permanent link">&para;</a></h2>
+<p><strong>Façade</strong>: <code>clinosim/modules/document/narrative/template_generator.py</code>。section builder は section registry に自己登録する (下の「パターン」参照)。façade は一部の共有 helper について <code>_</code> 付きの薄い delegator メソッド (<code>TemplateNarrativeGenerator()._compose_&lt;name&gt;()</code>、<code>_resolve_*</code>、<code>_ed_*</code>) を残している。</p>
 <h3 id="section-builders--rendererssection_builders">Section builders — <code>renderers/section_builders/</code><a class="headerlink" href="#section-builders--rendererssection_builders" title="Permanent link">&para;</a></h3>
 <p>12 ファイル。各ファイルは free function <code>(generator, ctx) -&gt; (text, facts)</code>
 を定義し、<code>section_builders/_registry.py</code> の <code>@section("&lt;name&gt;")</code>
@@ -3125,74 +3070,61 @@ façade は一部の共有 helper について <code>_</code> 付きの薄い de
 <tr>
 <th>ファイル</th>
 <th>内容</th>
-<th>Phase</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>assessment_and_plan.py</code></td>
 <td>ドキュメント種別横断の A&amp;P セクション</td>
-<td>C1m</td>
 </tr>
 <tr>
 <td><code>care_plans.py</code></td>
 <td>ACP + NCP + RP (31 メソッド)</td>
-<td>C1e</td>
 </tr>
 <tr>
 <td><code>chief_complaint.py</code></td>
 <td>CC resolver + emit</td>
-<td>C1n</td>
 </tr>
 <tr>
 <td><code>discharge_summary.py</code></td>
 <td>DS セクションクラスタ</td>
-<td>C1i</td>
 </tr>
 <tr>
 <td><code>ed_note.py</code></td>
 <td>ED note セクションクラスタ</td>
-<td>C1j</td>
 </tr>
 <tr>
 <td><code>hpi.py</code></td>
 <td>HPI 構成 + <code>_build_hpi_core</code></td>
-<td>C1o</td>
 </tr>
 <tr>
 <td><code>jp_clins.py</code></td>
 <td>JP-CLINS 3 Composition profiles</td>
-<td>C1g</td>
 </tr>
 <tr>
 <td><code>mortality.py</code></td>
 <td>DC + DDS 死亡 narrative</td>
-<td>C1f</td>
 </tr>
 <tr>
 <td><code>nursing.py</code></td>
 <td>看護師 shift / assessment / discharge</td>
-<td>C1h</td>
 </tr>
 <tr>
 <td><code>op_pn_notes.py</code></td>
 <td>Operative + Procedure note クラスタ (17 メソッド)</td>
-<td>C1d</td>
 </tr>
 <tr>
 <td><code>outpatient_soap.py</code></td>
 <td>外来 SOAP (4 builder + 10 composer; 1116 LOC で最大)</td>
-<td>C1l</td>
 </tr>
 <tr>
 <td><code>patient_history.py</code></td>
 <td>PMH / medications / allergies / FH / SH</td>
-<td>C1k</td>
 </tr>
 </tbody>
 </table>
 <h3 id="共有-helper--renderers">共有 helper — <code>renderers/</code><a class="headerlink" href="#共有-helper--renderers" title="Permanent link">&para;</a></h3>
-<p>C1p-s 以降の 4 本の共有クラスタモジュール。section builder の後ろ盾。
+<p>section builder を支える 4 本の共有モジュール。
 モジュールレベルの関数名は公開名 (先頭 <code>_</code> なし) で、
 <code>template_generator.py</code> は大半について <code>_</code> 付きの delegator メソッドを持つ。</p>
 <table>
@@ -3221,9 +3153,7 @@ façade は一部の共有 helper について <code>_</code> 付きの薄い de
 </tr>
 </tbody>
 </table>
-<p>B8 pilot + C1a-c の pre-section-builder 時代の renderer も
-<code>renderers/</code> 配下に居る: <code>ed_triage_note.py</code>、<code>nursing_shift_note.py</code>、
-<code>progress_note.py</code>、<code>composition_sections.py</code>。</p>
+<p>section ではない renderer も <code>renderers/</code> 配下にある: <code>ed_triage_note.py</code>、<code>nursing_shift_note.py</code>、<code>progress_note.py</code>、<code>composition_sections.py</code>。</p>
 <h3 id="パターン">パターン<a class="headerlink" href="#パターン" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># renderers/section_builders/hpi.py</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.document.narrative.renderers.section_builders._registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">section</span>
@@ -3245,135 +3175,99 @@ context を渡して builder を呼ぶ。未登録の section には汎用 fallb
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">build_hpi</span><span class="p">,</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
 </span></code></pre></div>
-<p><strong>narrative バグ修正時</strong>: 該当 section の <code>@section("&lt;name&gt;")</code> 関数を
-<code>renderers/section_builders/&lt;file&gt;.py</code> で探す — それが本体。(Issue #2531
-以前は façade に section ごとの 2 行 <code>_build_&lt;section&gt;</code> delegator があったが、
-削除済。)</p>
-<h2 id="3-c2--simulator-engine-分割-setup--dispatch--4-phase">3. C2 — simulator engine 分割 (setup + dispatch + 4 phase)<a class="headerlink" href="#3-c2--simulator-engine-分割-setup--dispatch--4-phase" title="Permanent link">&para;</a></h2>
-<p><strong>Façade</strong>: <code>clinosim/simulator/engine.py</code> (分割後 632 LOC)。
-<code>run_beta</code> + <code>run_forced</code> は top-level entry のまま。</p>
+<p><strong>narrative バグ修正時</strong>: 該当 section の <code>@section("&lt;name&gt;")</code> 関数を <code>renderers/section_builders/&lt;file&gt;.py</code> で探す — それが本体。</p>
+<h2 id="3-simulator-engine-setup--dispatch--phase">3. Simulator engine (setup + dispatch + phase)<a class="headerlink" href="#3-simulator-engine-setup--dispatch--phase" title="Permanent link">&para;</a></h2>
+<p><strong>Façade</strong>: <code>clinosim/simulator/engine.py</code>。<code>run_beta</code> と <code>run_forced</code> が top-level entry。</p>
 <h3 id="抽出モジュール">抽出モジュール<a class="headerlink" href="#抽出モジュール" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>ファイル</th>
 <th>内容</th>
-<th>Phase</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>clinosim/simulator/_setup.py</code></td>
 <td>11 シンボル — <code>_load_health_screening_visit_reason</code>、<code>_HEALTH_SCREENING_VISIT_REASON</code>、<code>_HEALTH_SCREENING_VISIT_REASON_FALLBACK</code>、<code>_pediatric_visit_reason</code>、<code>_parse_time_range_bound</code>、<code>_TimeRangeBounds</code>、<code>_activate_cached_person</code>、<code>_derive_time_range_bounds</code>、<code>_load_hospital_ops</code>、<code>_resolve_pop_size</code>、<code>_load_prev_admission_cache</code></td>
-<td>C2a</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/_dispatch.py</code></td>
 <td>病院イベント dispatcher + overlap 処理 — <code>_find_active_inpatient_record</code>、<code>_find_overlapping_inpatient_record</code>、<code>_verify_no_actual_overlap</code>、<code>_handle_overlap_via_merge</code>、<code>_merge_disease_into_active_encounter</code>、<code>_replay_cached_admission_queue</code>、<code>_DispatchState</code>、<code>_dispatch_hospital_events</code></td>
-<td>C2b</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_healthcare_calendar.py</code></td>
 <td><code>calendar_events_for_year</code>、<code>newborn_calendar_events</code>、<code>dispatch_calendar_event</code></td>
-<td>C2c</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_post_discharge.py</code></td>
 <td><code>schedule_post_discharge</code>、<code>dispatch_post_discharge</code></td>
-<td>C2d</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_readmission.py</code></td>
 <td><code>schedule_readmission</code>、<code>dispatch_readmission</code></td>
-<td>C2e</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_ed_slot.py</code></td>
 <td><code>EDSlotSampler</code>、<code>dispatch_ed_slot</code></td>
-<td>C2f</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_forward_loop.py</code></td>
 <td><code>ForwardContext</code>、<code>EventQueue</code>、<code>run_forward_loop</code></td>
-<td>#2169</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_preoperative.py</code></td>
 <td><code>preoperative_visit_day</code>、<code>elective_admission_day</code>、<code>dispatch_preoperative_visit</code></td>
-<td>#4681</td>
 </tr>
 <tr>
 <td><code>clinosim/simulator/phases/_wound_followup.py</code></td>
 <td><code>WoundFollowup</code>、<code>schedule_wound_followup</code>、<code>dispatch_wound_followup</code></td>
-<td>#4682</td>
 </tr>
 </tbody>
 </table>
-<p>Issue #2169 以降、4 つの phase はループ後の runner ではない。各 phase は
+<p>phase はメインループの後に走るものではない。各 phase は
 <em>schedule</em> と <em>dispatch</em> の 2 段を公開し、<code>run_forward_loop</code> が日付順の
 イベントキュー 1 本で全 phase を月単位に進める (年境界 → 月次ライフ
 イベント → ED 枠 → dispatch)。そのため出産で登録された新生児は、自身の
 受診予定とライフイベントが作られる前に集団へ加わり、どの phase で記録
 された死亡もその人の以後のイベントをすべて止める。</p>
-<h3 id="なぜこの境界か-原案との差">なぜこの境界か (原案との差)<a class="headerlink" href="#なぜこの境界か-原案との差" title="Permanent link">&para;</a></h3>
-<p>C2 前の計画書
-<a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/history/plans-archive/p6-god-function-split-plan.md"><code>../history/plans-archive/p6-god-function-split-plan.md</code></a>
-は phase 名を <code>_run_beta_prepare</code> / <code>_run_beta_month_tick</code> /
-<code>_run_beta_dispatch_window</code> / <code>_run_beta_writeback</code> と提案していた。
-実際の分割は代わりに <code>_setup</code> + <code>_dispatch</code> + 4 本の phase runner を
-選択した。これは自然なデータフロー境界 (setup → 月次 dispatch loop
-→ phase runner) により直接 map し、各 phase runner を独立に推論
-できる形になる。(Issue #2169 で置き換え済み: ループ後の phase runner は
-廃止され、上記のとおり <code>run_forward_loop</code> が駆動する phase 別の
-schedule/dispatch 関数になった。)</p>
-<h2 id="4-c3--population-engine-分割-5-クラスタ">4. C3 — population engine 分割 (5 クラスタ)<a class="headerlink" href="#4-c3--population-engine-分割-5-クラスタ" title="Permanent link">&para;</a></h2>
-<p><strong>Façade</strong>: <code>clinosim/modules/population/engine.py</code> (分割後 1157 LOC)。</p>
+<h2 id="4-population-engine-5-クラスタ">4. Population engine (5 クラスタ)<a class="headerlink" href="#4-population-engine-5-クラスタ" title="Permanent link">&para;</a></h2>
+<p><strong>Façade</strong>: <code>clinosim/modules/population/engine.py</code>。</p>
 <h3 id="抽出モジュール_1">抽出モジュール<a class="headerlink" href="#抽出モジュール_1" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>ファイル</th>
 <th>内容</th>
-<th>Phase</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>clinosim/modules/population/_chronic.py</code></td>
 <td><code>ChronicConditionSpec</code>、<code>_bmi_category_probabilities</code>、<code>_smoking_status_probabilities</code>、<code>_expected_lifestyle_multiplier</code>、<code>_expected_comorbidity_multiplier</code>、<code>_target_prev_at_age_legacy</code>、<code>_parse_chronic_prevalence</code></td>
-<td>C3a</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/population/_demographics.py</code></td>
 <td><code>_load_demographics</code>、<code>_parse_age_distribution</code>、<code>_disease_monthly_rate_from_locale</code>、<code>_sample_age_band</code>、<code>_sex_ratio_male_probability</code>、<code>_care_seeking_threshold_mean</code>、<code>_derive_race</code>、<code>_derive_ethnicity</code>、<code>_derive_rh_factor</code>、<code>_sample_blood_type</code></td>
-<td>C3b</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/population/person_identity.py</code></td>
 <td><code>load_name_data</code>、<code>_sample_surname</code>、<code>sample_given_name</code>、<code>_sample_occupation</code>、<code>_generate_household_address</code>、<code>generate_phone</code></td>
-<td>C3c</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/population/_pregnancy.py</code></td>
 <td><code>_PREGNANCY_ELIGIBLE_MIN_AGE</code>、<code>_PREGNANCY_ELIGIBLE_MAX_AGE</code>、<code>_PERINATAL_STAGE_COUNTERS</code>、<code>_annual_conception_rate</code>、<code>_perinatal_stage_incr</code>、<code>_pregnancy_lifecycle_events</code></td>
-<td>C3d</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/population/_chemo.py</code></td>
 <td><code>pick_active_chemo_regimen</code> (public helper)、<code>_chemo_cycle_events</code></td>
-<td>C3e</td>
 </tr>
 </tbody>
 </table>
 <h3 id="lazy-local-import">Lazy local import<a class="headerlink" href="#lazy-local-import" title="Permanent link">&para;</a></h3>
-<p><code>_chemo.py</code> / <code>_pregnancy.py</code> 下のいくつかは
-<code>clinosim.locale.loader</code> + <code>clinosim.seeding</code> +
-<code>clinosim.simulator.perinatal</code> に対し lazy local import を使い
-PR 間の依存連鎖を解く。これにより
-<code>python -c "import clinosim.modules.population"</code> が cheap に保たれ、
-façade 経由の import サイクルを回避する。</p>
-<h2 id="5-薄い-delegator-re-export-パターン-全モジュール共通">5. 薄い delegator re-export パターン (全モジュール共通)<a class="headerlink" href="#5-薄い-delegator-re-export-パターン-全モジュール共通" title="Permanent link">&para;</a></h2>
-<p>全ての抽出モジュールは façade を通して同一形状で配線される:</p>
+<p><code>_chemo.py</code> と <code>_pregnancy.py</code> は <code>clinosim.locale.loader</code>、<code>clinosim.seeding</code>、<code>clinosim.simulator.perinatal</code> を関数の内側で import する。これにより <code>python -c "import clinosim.modules.population"</code> が軽く保たれ、façade 経由の import サイクルを避けられる。</p>
+<h2 id="5-re-export-パターン">5. Re-export パターン<a class="headerlink" href="#5-re-export-パターン" title="Permanent link">&para;</a></h2>
+<p>façade は抽出モジュールのシンボルを次の形で re-export する:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># engine.py (façade)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">pick_active_chemo_regimen</span> <span class="k">as</span> <span class="n">pick_active_chemo_regimen</span><span class="p">,</span>
@@ -3384,35 +3278,16 @@ façade 経由の import サイクルを回避する。</p>
 <code>ruff --select F401</code> が unused import として検出する。<code>as</code> export は
 re-export を type-checker に可視化し、F401 gate をクリーンに保つ。</p>
 <p>外部 caller:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 変更なしで動作 (歴史的 import)</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 動作する (façade 経由の import)</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">pick_active_chemo_regimen</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 権威的 source を直接 import することもできる</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="n">pick_active_chemo_regimen</span>
 </span></code></pre></div>
-<h2 id="6-検証契約">6. 検証契約<a class="headerlink" href="#6-検証契約" title="Permanent link">&para;</a></h2>
-<p>全 extraction PR について以下を pass:</p>
+<h2 id="6-次に見る場所">6. 次に見る場所<a class="headerlink" href="#6-次に見る場所" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Full <code>tests/unit/</code> suite</strong>: 7092 passed、16 skipped、1 xfailed。</li>
-<li><strong>byte-identical cohort fingerprint</strong>: US p=500 seed=42 + JP p=500
-  seed=17 window <code>2025-01..04</code>、<code>scripts/engine-fingerprint.sh</code>
-  経由。branch + <code>origin/master</code> baseline 両方で
-  <code>TOTAL sha256 0184a8b382990915e2e04ca6c94bce2d24e105b39d6be827f705c461f8f621a8</code>。</li>
-<li><code>ruff check</code>、<code>ruff format</code>、<code>ruff --select F401,F841</code>、
-  <code>mypy --strict</code>、<code>vulture --min-confidence 60</code> — 全 green。</li>
-</ul>
-<p><strong>RNG 消費順の reorder なし</strong>: caller 提供の <code>np.random.Generator</code> を
-触る helper は sequence をそのまま維持。新サブ RNG が現れる場合
-(例: <code>perinatal_delivery_seed(person_id, year)</code>、
-<code>chemotherapy_regimen_seed(person_id, cancer_code)</code>) は当時、patient / code
-単位の決定論的サブ seed で、master stream を触らなかった。
-<code>perinatal_delivery_seed</code> はその後削除され、妊娠 lifecycle は人ごとの
-カレンダー stream から引く。<code>docs/design-guides/determinism-and-rng-spec.ja.md</code> を参照。</p>
-<h2 id="7-次に見る場所">7. 次に見る場所<a class="headerlink" href="#7-次に見る場所" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="../module-architecture/"><code>module-architecture.md</code></a> — top-level パッケージツリー。post-C2 simulator レイアウトを反映。</li>
-<li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/history/plans-archive/p6-god-function-split-plan.md"><code>../history/plans-archive/p6-god-function-split-plan.md</code></a> — 実行前の原案 + 実行結果 callout を inline で追記済。</li>
-<li>各抽出モジュールのファイル先頭 docstring — 「RNG-neutrality contract」「cross-year state」等の属性別設計ノートが元の engine から verbatim で移植されている。</li>
+<li><a href="../module-architecture/"><code>module-architecture.md</code></a> — top-level パッケージツリー。</li>
+<li>各抽出モジュールのファイル先頭 docstring — 不変条件 (例: 年をまたぐ状態) などクラスタごとの設計ノートが書かれている。</li>
 </ul>
 
 

@@ -2932,10 +2932,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#migration-plan" class="md-nav__link">
+  <a href="#coverage-by-code-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Migration plan
+        Coverage by code system
       
     </span>
   </a>
@@ -2979,9 +2979,7 @@
 
 
 <h1 id="コード-display-の権威ソース同期">コード display の権威ソース同期<a class="headerlink" href="#コード-display-の権威ソース同期" title="Permanent link">&para;</a></h1>
-<p><strong>Status</strong>: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、
-ICD-10 (MHLW、日本語)、LOINC、ICD-10-CM、SNOMED CT を対象とする
-(「Migration plan」参照)。残る code system の移行は follow-up PR で追跡。</p>
+<p><strong>Status</strong>: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、ICD-10 (MHLW、日本語) を対象とする。LOINC と ICD-10-CM の display は、無改変で同梱した提供元のファイルから読む (「Coverage by code system」参照)。ほかの code system は cross-check しない。</p>
 <h2 id="なぜ">なぜ<a class="headerlink" href="#なぜ" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/codes/data/*.yaml</code> はシミュレータが emit する各コードに
 対して curated な <code>(code, en, ja, …)</code> マッピングを同梱。このフレーム
@@ -2989,7 +2987,7 @@ ICD-10 (MHLW、日本語)、LOINC、ICD-10-CM、SNOMED CT を対象とする
 International、WHO ICD-10、MHLW YJ / MEDIS terminology、HL7 / IETF
 言語タグ) 間の drift は、fhir-jp-validator が特定リソースをフラグ
 したときにのみ発見される reactive な whack-a-mole workflow だった。
-v4 fullset run (2026-07-18) が 6 code system にわたって ~13,000 の
+フルセットの検証実行 (2026-07-18) が 6 code system にわたって ~13,000 の
 display 関連エラーを表面化し、体系的検証フレームワークの動機となった。</p>
 <h2 id="原則">原則<a class="headerlink" href="#原則" title="Permanent link">&para;</a></h2>
 <ol>
@@ -3024,8 +3022,7 @@ display 関連エラーを表面化し、体系的検証フレームワークの
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # silent-no-op 防御の 5 層目
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # 臨床略記 override
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>scripts/
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj.py           # 抽出スクリプト (system ごと)
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  refresh_authoritative_yj_used.py
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj_used.py      # 抽出スクリプト (YJ)
 </span></code></pre></div>
 <h2 id="snapshot-形式">Snapshot 形式<a class="headerlink" href="#snapshot-形式" title="Permanent link">&para;</a></h2>
 <p>各 snapshot は <code>metadata</code> ブロックと <code>concept</code> リストを持つ JSON
@@ -3033,32 +3030,23 @@ display 関連エラーを表面化し、体系的検証フレームワークの
 を含み、ソート順 (安定した diff のため):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"source_package"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jpfhir-terminology 2.2606.0"</span><span class="p">,</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"source_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"</span><span class="p">,</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"source_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CodeSystem-jp-medicationcode-yj-cs.json"</span><span class="p">,</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"source_content_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fragment"</span><span class="p">,</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"fetched_from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://github.com/iryohjoho/fhir-jp-validator tx-server-build/"</span><span class="p">,</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"extracted_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-19"</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">"clinosim_codes_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">165</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"clinosim_codes_in_fragment"</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">"clinosim_codes_missing_from_fragment"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"…"</span><span class="p">]</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="nt">"concept"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1149037F1020"</span><span class="p">,</span><span class="w"> </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"セレコックス錠１００ｍｇ"</span><span class="p">}]</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">}</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"source_package"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fhir.tx.support.r4 0.37.0"</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"source_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://hl7.org/fhir/sid/icd-10"</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"source_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CodeSystem-icd-10.json"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"source_content_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"complete"</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"extracted_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-19"</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"clinosim_codes_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">492</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">"clinosim_codes_in_source"</span><span class="p">:</span><span class="w"> </span><span class="mi">361</span><span class="p">,</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"clinosim_codes_missing_from_source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"S67.2"</span><span class="p">]</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">"concept"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A04.7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enterocolitis due to Clostridium difficile"</span><span class="p">}]</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
 </span></code></pre></div>
-<p><code>metadata.clinosim_codes_missing_from_fragment</code> 配列は抽出時に
-tx-server の loaded fragment 外にあった clinosim コードを記録 —
-検証不能 (テストは SKIP) だが、この記録により将来の refresh で
-fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
-fragment (<code>yj_tx_fragment.json</code>) で、<code>_fragment</code> のキーを使う snapshot はこれだけである。
-ほかの cross-check 対象の snapshot (<code>icd10_who_tx</code>) は同じ配列を <code>clinosim_codes_missing_from_source</code> と呼ぶ
-(<code>icd10_who_tx</code> は <code>clinosim_codes_in_source</code> も持つ)。自身の code-system テストだけが読む
-snapshot (例: <code>yj_mhlw_snapshot.json</code>、<code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを
-持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
+<p><code>metadata.clinosim_codes_missing_from_source</code> 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (<code>icd10_who_tx.json</code>) で、<code>clinosim_codes_in_source</code> も持つ。自身の code-system テストだけが読む snapshot (例: <code>yj_mhlw_snapshot.json</code>、<code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
 <h2 id="cross-check-セマンティクス">Cross-check セマンティクス<a class="headerlink" href="#cross-check-セマンティクス" title="Permanent link">&para;</a></h2>
 <p>curated YAML の各 <code>(system, code)</code> ペアについて:</p>
 <ol>
-<li>コードが snapshot エントリを持たない → <strong>SKIP</strong> (fragment 欠落、
+<li>コードが snapshot エントリを持たない → <strong>SKIP</strong> (ソースに載っていない、
    検証失敗ではない)。</li>
 <li>curated display が snapshot の <code>display</code> または <code>designation[].value</code>
    synonym のいずれかと一致 → <strong>PASS</strong>。</li>
@@ -3104,83 +3092,55 @@ common name の代わりに臨床略記を保つ LOINC display (と追跡中の�
 <li>snapshot diff + curated データ / allowlist 編集を含む 1 つの PR を
    開く。</li>
 </ol>
-<h2 id="migration-plan">Migration plan<a class="headerlink" href="#migration-plan" title="Permanent link">&para;</a></h2>
+<h2 id="coverage-by-code-system">Coverage by code system<a class="headerlink" href="#coverage-by-code-system" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>System</th>
 <th>Source</th>
-<th>Phase</th>
 <th>状態</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>YJ</td>
-<td>MEDIS HOT マスター抽出 (<code>yj_medis_hot_20261031.json</code>。Issue #3127 以前は fragment <code>yj_tx_fragment.json</code>)</td>
-<td>Phase 1</td>
+<td>MEDIS HOT マスター抽出 (<code>yj_medis_hot_20261031.json</code>)</td>
 <td>cross-check 済</td>
 </tr>
 <tr>
 <td>ICD-10 (WHO)</td>
 <td><code>fhir.tx.support.r4</code> ICD-10 CS (<code>icd10_who_tx.json</code>)、<code>en</code> display</td>
-<td>Phase 2</td>
 <td>cross-check 済</td>
 </tr>
 <tr>
 <td>ICD-10 (MHLW)</td>
 <td>厚労省 基本分類表 2013 (<code>icd10_mhlw_2013_ja.json</code>)、<code>ja</code> display</td>
-<td>—</td>
 <td>cross-check 済</td>
 </tr>
 <tr>
 <td>LOINC</td>
 <td>LOINC 2.83 のリリースファイル (無改変で同梱、<code>clinosim/codes/upstream/</code>。スナップショットなし)</td>
-<td>Phase 3</td>
 <td>提供元のファイルから読む</td>
-</tr>
-<tr>
-<td>BCP-47</td>
-<td>HL7 terminology <code>urn:ietf:bcp:47</code></td>
-<td>Phase 2</td>
-<td>予定</td>
 </tr>
 <tr>
 <td>ICD-10-CM</td>
 <td>CDC FY2027 code descriptions、無改変で同梱 (<code>clinosim/codes/upstream/</code>、snapshot なし)</td>
-<td>Phase 3</td>
 <td>所有者のファイルから読む</td>
 </tr>
 <tr>
-<td>MEDIS keyNo</td>
-<td><code>medis-codesystem-diseasekanricodes</code></td>
-<td>Phase 3</td>
-<td>予定</td>
-</tr>
-<tr>
-<td>RxNorm</td>
-<td>NLM RxNorm</td>
-<td>Phase 4</td>
-<td>予定</td>
-</tr>
-<tr>
-<td>MHLW / JLAC10</td>
-<td>JCCLS + MHLW masters</td>
-<td>Phase 4</td>
-<td>予定</td>
+<td>BCP-47、MEDIS keyNo、RxNorm、JLAC10</td>
+<td>このフレームワークでは cross-check しない</td>
+<td>対象外</td>
 </tr>
 </tbody>
 </table>
 <p>「cross-check 済」は <code>_SYSTEMS_UNDER_CROSS_CHECK</code>
 (<code>tests/unit/codes/test_display_matches_authoritative.py</code>) に登録済みという意味。
 <code>clinosim/codes/authoritative/</code> の他の snapshot (RxNorm、厚労省 YJ マスター、
-YJ CodeSystem 全体、医科診療行為マスター) は、この cross-check ではなく
-それぞれの code system のテストが読む。</p>
-<p>Phase 順は v4 で観測された drift を持つ code system を優先 (SNOMED、
-ICD-10、MEDIS、BCP-47)。system 追加ごとに必要となるもの:
-1 つの <code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>、
-<code>_SYSTEMS_UNDER_CROSS_CHECK</code> へのエントリ、および (スキーマが異なる
-場合) <code>_build_authoritative_display_map</code> への小さな拡張。</p>
+医科診療行為マスター) は、この cross-check ではなくそれぞれの code system のテストが読む。</p>
+<p>cross-check に system を加えるには、1 つの <code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>、
+<code>_SYSTEMS_UNDER_CROSS_CHECK</code> へのエントリ、および (スキーマが異なる場合)
+<code>_build_authoritative_display_map</code> への小さな拡張が必要。</p>
 <h2 id="このフレームワークが-しない-こと">このフレームワークが <strong>しない</strong> こと<a class="headerlink" href="#このフレームワークが-しない-こと" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Runtime term resolution</strong>。clinosim は生成時に terminology

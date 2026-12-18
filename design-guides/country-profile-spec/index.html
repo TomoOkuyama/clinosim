@@ -2971,10 +2971,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-migration" class="md-nav__link">
+  <a href="#7-out-of-scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Migration
+        7. Out of scope
       
     </span>
   </a>
@@ -3007,7 +3007,7 @@
 
 
 <h1 id="country-profile-spec--how-country-differences-are-expressed">Country Profile Spec — how country differences are expressed<a class="headerlink" href="#country-profile-spec--how-country-differences-are-expressed" title="Permanent link">&para;</a></h1>
-<p><strong>Status:</strong> Active (design adopted 2026-11-10; migration tracked by Issues).
+<p><strong>Status:</strong> Active (design adopted 2026-11-10).
 <strong>Audience:</strong> everyone adding a country, changing country-specific
 behaviour, or touching code that branches on country.
 <strong>Governs:</strong> the grand design in
@@ -3210,8 +3210,7 @@ builder code that writes the family's structure is the only new behaviour.</p>
 <li>A country-only algorithm lives in a country package
   <code>clinosim/countries/&lt;cc&gt;/</code> (django-localflavor style). The country
   helpers (<code>is_jp</code>, <code>lang_for</code>, <code>country_code</code>, ...) are the package's
-  <code>clinosim/countries/__init__.py</code> (formerly a single module, same
-  API). <code>clinosim/countries/jp/</code> holds the JP identity provider, the
+  <code>clinosim/countries/__init__.py</code>. <code>clinosim/countries/jp/</code> holds the JP identity provider, the
   JP-CLINS lab coding, the JP drug code-format dispatch, the YJ drug order
   code, the JP copay rule and JTAS (Issue #3194).</li>
 <li>Registration is explicit: every module that registers an implementation
@@ -3245,28 +3244,8 @@ JP-CLINS CodeSystem. Everything else asks the profile.</p>
 <li>The profile model forbids unknown keys and validates every code system,
   profile, feature and implementation name it references.</li>
 </ul>
-<h2 id="7-migration">7. Migration<a class="headerlink" href="#7-migration" title="Permanent link">&para;</a></h2>
-<p>The migration runs as one PR per step, each byte-identical in output
-unless the step fixes a defect:</p>
-<ol>
-<li>Profile files, model, loader and API; the ratchet.</li>
-<li>Language, timezone, name / address / phone formats and identifiers read
-   from the profile and locale YAML.</li>
-<li>Country parameters hard-coded in Python moved to YAML.</li>
-<li>Code-system policy and the supported-country list read from the
-   profile.</li>
-<li>Country features read from <code>profile.feature(...)</code>.</li>
-<li>Country algorithms registered and selected by the profile.</li>
-<li>The remaining <code>is_jp</code> branches in FHIR output replaced by
-   <code>profile.uses(...)</code> structural gates, one resource family per PR.</li>
-<li>Profile families declared as data (§3.4), the country / language
-   comparisons outside the profile reviewed (23 at the start: 19 replaced by
-   a profile read, 4 kept with a reason, §5), and a closed list that fails on
-   a new one.</li>
-</ol>
-<p>Splitting FHIR builders into per-profile plugins is not part of this
-migration; it is reconsidered after step 7 for any resource family whose
-profile-specific code is still large.</p>
+<h2 id="7-out-of-scope">7. Out of scope<a class="headerlink" href="#7-out-of-scope" title="Permanent link">&para;</a></h2>
+<p>Splitting FHIR builders into per-profile plugins is not part of this design; a resource family whose profile-specific code is still large may be reconsidered.</p>
 
 
 

@@ -3189,7 +3189,7 @@
   <h1>Adr history.ja</h1>
 
 <h2 id="決定の記録">決定の記録<a class="headerlink" href="#決定の記録" title="Permanent link">&para;</a></h2>
-<p>このファイルはアーキテクチャ決定記録 (ADR) のうち AD-42〜AD-48 と AD-61 以降の本文を収める。それ以外の記録は <a href="../design-principles.ja/"><code>design-principles.ja.md</code></a> と <a href="../architecture-notes.ja/"><code>architecture-notes.ja.md</code></a> の ADR 表に要約がある。以下は記録の運用方法であり、最新の例は AD-72 と AD-73 (2026-11-28) である。</p>
+<p>このファイルはアーキテクチャ決定記録 (ADR) のうち AD-42〜AD-48 と AD-61 以降の本文を収める。それ以外の記録は <a href="../design-principles.ja/"><code>design-principles.ja.md</code></a> と <a href="../architecture-notes.ja/"><code>architecture-notes.ja.md</code></a> の ADR 表に要約がある。以下は記録の運用方法であり、最新の例は AD-72 と AD-73 (2026-11-28)、AD-74 (2026-12-08) である。記録のファイル名は決定当時のもので、FHIR builder (古い記録の <code>_fhir_*.py</code>) は現在 <code>clinosim/modules/output/fhir_r4/&lt;domain&gt;/</code> にある。</p>
 <p><strong>記録が必要なとき。</strong> 次のいずれかに当たるプルリクエストは ADR を追加する。</p>
 <ul>
 <li>拡張ポイントを追加・変更する — レジストリ、フック、コントリビューターが項目を足していく一覧 (AD-56、AD-58、AD-72)。</li>
@@ -3484,8 +3484,7 @@ placeholder URL)。ポリモーフィック <code>_fhir_service_request</code> �
   conclusion) を検証
 - レガシー IMAGING order (<code>imaging_modality</code> メタデータのない
   Chest_Xray / CT_abdomen_pelvis) は enricher に silent に skip
-  され ImagingStudy なしの Order-only レコードとして残る
-  (TODO.md の migration 追跡対象)</p>
+  され ImagingStudy なしの Order-only レコードとして残る</p>
 <h3 id="ad-63-文書-narrative--構造化イベント密度基盤">AD-63: 文書 narrative + 構造化イベント密度基盤<a class="headerlink" href="#ad-63-文書-narrative--構造化イベント密度基盤" title="Permanent link">&para;</a></h3>
 <p><strong>Status:</strong> Accepted (Tier 1 #3 α-min-1, 2026-07-01)
 <strong>Context:</strong> Tier 1 #3 EHR/EMR サンプルデータセット拡張は臨床
@@ -3698,10 +3697,7 @@ primary team allocation を要求。</p>
 - β-JP-1 は <code>LLMNarrativePass</code> を <code>NarrativePass</code> base class の
   drop-in サブクラスとして実装可能、Bedrock walk-order contract を
   無変更で継承。
-- 全 39 既存 e2e goldens が完全再生成要 (後方互換性なし)。
-- CLAUDE.md に 5 つの新 AD-65 rule を追加 (next-session drift 防止:
-  two-pass 不変条件、stub-only enricher、narrative post-simulation、
-  walk order、FHIR builder wrapper)。</p>
+- 全 39 既存 e2e goldens が完全再生成要 (後方互換性なし)。</p>
 <p><strong>Alternatives considered:</strong>
 - <strong>Approach A</strong> (Inline populate + writer split): silent-no-op
   risk が低い; Stage 2 置換対称性が弱い → 却下。
@@ -3824,7 +3820,7 @@ non-positive multiplier に fail-loud (silent-no-op 防御)。</p>
   severity mix) が disease-YAML 分布に shift; golden 再生成
   (profile golden は forced-severity なので byte-unchanged;
   cohort output は shift)。
-- 疾患内在 modifier は defer (scenario-flag メカニズム) — TODO。</p>
+- 疾患内在 modifier は defer (scenario-flag メカニズム)。</p>
 <p><strong>Related ADRs:</strong> AD-16 / AD-55 / AD-57 (scenario flags sibling pattern)</p>
 <p><strong>Related documents:</strong>
 - Spec: <code>docs/history/specs-archive/2026-07-06-severity-single-source-c2-design.md</code>
@@ -3920,7 +3916,7 @@ Pydantic を bypass (forbid でカバーされていない)。</p>
 <code>docs/design-guides/data-model-and-completeness-conventions.md</code> §2</p>
 <hr />
 <h3 id="ad-70--jp-clins-lab-coding-jlac10-primary--loinc-secondary-国際相互運用性">AD-70 · JP-CLINS lab coding: JLAC10 primary + LOINC secondary (国際相互運用性)<a class="headerlink" href="#ad-70--jp-clins-lab-coding-jlac10-primary--loinc-secondary-国際相互運用性" title="Permanent link">&para;</a></h3>
-<p><strong>Date:</strong> 2026-07-26 (migration PR 4)</p>
+<p><strong>Date:</strong> 2026-07-26</p>
 <p><strong>Status:</strong> Accepted</p>
 <p><strong>Context:</strong></p>
 <p>JP-CLINS 検体検査 migration (PR #396–#404) は 1,898 CoreLabo

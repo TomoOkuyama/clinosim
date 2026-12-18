@@ -3185,11 +3185,10 @@
 <ol>
 <li><strong>Workflow</strong>: 1 GitHub Issue = 1 PR → コードと binding spec を読む → TDD 実装(test first)→
    生成コホートでの検証 → PR → レビュー(finding は実証必須)→ fix → 全 suite green → merge。
-   大きな設計は先に設計ノートを書く(<code>docs/history/specs-archive/</code>)。</li>
+   拡張ポイントを追加・変更する設計は ADR を書く(<a href="../../architecture/README.ja/"><code>docs/architecture/</code></a> 参照)。</li>
 <li><strong>Scope discipline</strong>: spec 確定後の scope 拡大禁止。scope 外の発見は
    「データ品質/臨床整合性に必須」の場合のみ対応、それ以外は
-   <strong>GitHub Issues board に formal entry 化</strong> (<code>docs/roadmap.ja.md</code> 参照;
-   旧 <code>TODO.md</code> は Issues 化に伴い廃止) — 文脈・file:line・修正案つきで。</li>
+   <strong>GitHub Issues board に formal entry 化</strong> (<code>docs/roadmap.ja.md</code> 参照) — 文脈・file:line・修正案つきで。</li>
 <li><strong>着手前 status audit</strong>: TODO/ドキュメントの記述を鵜呑みにせず、<strong>実装前に実測で検証</strong>
    (先に生成コホートで挙動を数える — 報告された gap は既に直っていることが多い)。</li>
 <li><strong>観測前に語らない</strong>: ツール結果を見る前に「成功した」と書かない。検証は実行結果

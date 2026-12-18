@@ -2971,10 +2971,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-移行" class="md-nav__link">
+  <a href="#7-対象外" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. 移行
+        7. 対象外
       
     </span>
   </a>
@@ -3007,7 +3007,7 @@
 
 
 <h1 id="国プロファイル仕様--国ごとの違いの表し方">国プロファイル仕様 — 国ごとの違いの表し方<a class="headerlink" href="#国プロファイル仕様--国ごとの違いの表し方" title="Permanent link">&para;</a></h1>
-<p><strong>Status:</strong> Active (2026-11-10 に設計を採用。移行は Issue で追跡)。
+<p><strong>Status:</strong> Active (2026-11-10 に設計を採用)。
 <strong>対象:</strong> 国を追加する人、国ごとの挙動を変える人、国で分岐するコードに触れる人。
 <strong>位置付け:</strong> <a href="../implementation-rules.ja/#グランドデザイン-コードとデータの分離"><code>implementation-rules.ja.md</code></a>
 のグランドデザインを国について具体化する仕様。コード体系・表示文言・多言語化は
@@ -3195,7 +3195,7 @@ YAML の読み込みと検証は
 <li>ある国だけのアルゴリズムは国パッケージ <code>clinosim/countries/&lt;cc&gt;/</code> に置く
   (django-localflavor と同じ形)。国の補助関数 (<code>is_jp</code>、<code>lang_for</code>、
   <code>country_code</code> など) はパッケージの <code>clinosim/countries/__init__.py</code>
-  (以前は単一モジュール、API は同じ)。<code>clinosim/countries/jp/</code> には
+  にある。<code>clinosim/countries/jp/</code> には
   JP の identity provider、JP-CLINS の検査コード化、JP の薬剤コード体系の
   判定、YJ の薬剤オーダーコード、JP の自己負担割合、JTAS を置く
   (Issue #3194)。</li>
@@ -3226,26 +3226,8 @@ JP-CLINS CodeSystem 内の designation の言語 <code>ja</code>。それ以外�
 <li>プロファイルのモデルは未知のキーを拒否し、参照するコード体系・プロファイル・
   機能・実装の名前をすべて検証する。</li>
 </ul>
-<h2 id="7-移行">7. 移行<a class="headerlink" href="#7-移行" title="Permanent link">&para;</a></h2>
-<p>移行は 1 ステップ 1 PR で行い、各 PR は不具合の修正を伴わない限り出力をバイト
-単位で変えない:</p>
-<ol>
-<li>プロファイルのファイル、モデル、ローダー、API、ラチェット。</li>
-<li>言語、タイムゾーン、氏名・住所・電話の書式、識別子をプロファイルと locale
-   YAML から読む。</li>
-<li>Python に直書きされた国別パラメータを YAML に移す。</li>
-<li>コード体系の選び方と対応国の一覧をプロファイルから読む。</li>
-<li>国の機能を <code>profile.feature(...)</code> から読む。</li>
-<li>国のアルゴリズムを登録し、プロファイルで選ぶ。</li>
-<li>FHIR 出力に残る <code>is_jp</code> の分岐を <code>profile.uses(...)</code> による構造の判定に
-   置き換える。リソースの種類ごとに 1 PR。</li>
-<li>FHIR プロファイルのファミリーをデータとして宣言する (§3.4)。プロファイル外の
-   国・言語の比較を見直す (開始時 23 件: 19 件をプロファイルの参照に置き換え、
-   4 件は理由を付けて残す、§5)。新しい比較は閉じた一覧で失敗させる。</li>
-</ol>
-<p>FHIR の組み立てをプロファイルごとのプラグインに分割することは、この移行に含めない。
-ステップ 7 の後、プロファイル固有のコードがなお大きいリソースの種類があれば、その
-時点で改めて判断する。</p>
+<h2 id="7-対象外">7. 対象外<a class="headerlink" href="#7-対象外" title="Permanent link">&para;</a></h2>
+<p>FHIR の組み立てをプロファイルごとのプラグインに分割することは、この設計に含めない。プロファイル固有のコードがなお大きいリソースの種類があれば、改めて判断する。</p>
 
 
 

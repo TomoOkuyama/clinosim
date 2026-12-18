@@ -3189,7 +3189,7 @@
   <h1>Adr history</h1>
 
 <h2 id="recording-a-decision">Recording a decision<a class="headerlink" href="#recording-a-decision" title="Permanent link">&para;</a></h2>
-<p>This file holds the full text of the architecture decision records (ADRs) AD-42 to AD-48 and AD-61 onward; the other records are summarized in the ADR tables of <a href="../design-principles/"><code>design-principles.md</code></a> and <a href="../architecture-notes/"><code>architecture-notes.md</code></a>. The practice below describes how the records are kept; AD-72 and AD-73 (2026-11-28) and AD-74 (2026-12-08) are the latest examples of it.</p>
+<p>This file holds the full text of the architecture decision records (ADRs) AD-42 to AD-48 and AD-61 onward; the other records are summarized in the ADR tables of <a href="../design-principles/"><code>design-principles.md</code></a> and <a href="../architecture-notes/"><code>architecture-notes.md</code></a>. The practice below describes how the records are kept; AD-72 and AD-73 (2026-11-28) and AD-74 (2026-12-08) are the latest examples of it. A record states file names as they were when it was decided; the FHIR builders (<code>_fhir_*.py</code> in the older records) now live under <code>clinosim/modules/output/fhir_r4/&lt;domain&gt;/</code>.</p>
 <p><strong>When a record is needed.</strong> A pull request adds an ADR when it:</p>
 <ul>
 <li>adds or changes an extension point — a registry, a hook, or a list that contributors add entries to (AD-56, AD-58, AD-72);</li>
@@ -3454,8 +3454,7 @@ dispatches LAB + IMAGING category from one builder.</p>
   correctness (modality display / bodySite display / DR.code / conclusion)
 - Legacy IMAGING orders (Chest_Xray / CT_abdomen_pelvis without
   <code>imaging_modality</code> metadata) are silently skipped by the enricher and
-  remain as Order-only records without ImagingStudy (tracked for migration
-  in TODO.md)</p>
+  remain as Order-only records without ImagingStudy</p>
 <h3 id="ad-63-document-narrative--structured-event-density-foundation">AD-63: Document narrative + structured event density foundation<a class="headerlink" href="#ad-63-document-narrative--structured-event-density-foundation" title="Permanent link">&para;</a></h3>
 <p><strong>Status:</strong> Accepted (Tier 1 #3 α-min-1, 2026-07-01)
 <strong>Context:</strong> Tier 1 #3 EHR/EMR sample dataset extension required clinical
@@ -3616,9 +3615,7 @@ as device/hai/antibiotic/imaging precedents):</p>
   of truth (prevents <code>document_enricher</code> and Stage 2 pass from conflicting).
 - β-JP-1 can implement <code>LLMNarrativePass</code> as drop-in subclass of <code>NarrativePass</code> base class,
   inheriting Bedrock walk-order contract without modification.
-- All 39 existing e2e goldens require full regeneration (no backwards compatibility).
-- Five new AD-65 rules added to <code>CLAUDE.md</code> (prevents next-session drift: two-pass invariant,
-  stub-only enricher, narrative post-simulation, walk order, FHIR builder wrapper).</p>
+- All 39 existing e2e goldens require full regeneration (no backwards compatibility).</p>
 <p><strong>Alternatives considered:</strong>
 - <strong>Approach A</strong> (Inline populate + writer split): Lower silent-no-op risk; weaker Stage 2
   replacement symmetry → rejected.
@@ -3727,7 +3724,7 @@ which are KNOWN (validation does not raise) but skipped this chain.</p>
 - New-feature-class change: inpatient cohort composition (hospitalization rate /
   severity mix) shifts toward disease-YAML distributions; goldens regenerate
   (profile goldens are forced-severity so byte-unchanged; cohort output shifts).
-- Disease-intrinsic modifiers deferred (scenario-flag mechanism) — TODO.</p>
+- Disease-intrinsic modifiers deferred (scenario-flag mechanism).</p>
 <p><strong>Related ADRs:</strong> AD-16 / AD-55 / AD-57 (scenario flags sibling pattern)</p>
 <p><strong>Related documents:</strong>
 - Spec: <code>docs/history/specs-archive/2026-07-06-severity-single-source-c2-design.md</code>
@@ -3806,7 +3803,7 @@ consumption path in <code>order/engine.py</code> bypasses Pydantic (not covered 
 <code>docs/design-guides/data-model-and-completeness-conventions.md</code> §2</p>
 <hr />
 <h3 id="ad-70--jp-clins-lab-coding-jlac10-primary--loinc-secondary-international-interoperability">AD-70 · JP-CLINS lab coding: JLAC10 primary + LOINC secondary (international interoperability)<a class="headerlink" href="#ad-70--jp-clins-lab-coding-jlac10-primary--loinc-secondary-international-interoperability" title="Permanent link">&para;</a></h3>
-<p><strong>Date:</strong> 2026-07-26 (migration PR 4)</p>
+<p><strong>Date:</strong> 2026-07-26</p>
 <p><strong>Status:</strong> Accepted</p>
 <p><strong>Context:</strong></p>
 <p>JP-CLINS 検体検査 migration (PR #396–#404) established JLAC10 as the primary coding system

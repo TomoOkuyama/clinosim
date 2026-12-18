@@ -2915,7 +2915,7 @@
 or cross-cutting invariants live here; per-module deep dives live inside each
 module's own <code>README.md</code>.</p>
 <h2 id="contents">Contents<a class="headerlink" href="#contents" title="Permanent link">&para;</a></h2>
-<p><strong>Split from the historical root <code>DESIGN.md</code></strong> (Issue #568 PR B, 2026-08-09):</p>
+<p><strong>Foundations:</strong></p>
 <ul>
 <li><a href="design-principles/"><code>design-principles.md</code></a> — realism-above-all,
   modular architecture, LLM integration, simulation modes, folder
@@ -2932,7 +2932,7 @@ module's own <code>README.md</code>.</p>
   occupational injuries (AD-44 through AD-48, AD-61 through AD-74).</li>
 </ul>
 <p><strong>Architecture decision records.</strong> A pull request adds an ADR when it adds or changes an extension point, changes the CIF schema or what CIF stores, or deviates from a binding spec or an earlier ADR. The maintainer approves every record. New records are appended to <a href="adr-history/"><code>adr-history.md</code></a> and <a href="adr-history.ja/"><code>adr-history.ja.md</code></a> with the next AD number and get a row in the ADR table of <a href="architecture-notes/"><code>architecture-notes.md</code></a> (and its <code>.ja.md</code>). The template and the details are in <a href="adr-history/#recording-a-decision"><code>adr-history.md</code> — Recording a decision</a>.</p>
-<p><strong>Extracted from the root <code>README.md</code></strong> (Issue #568 PR A):</p>
+<p><strong>Overview pages:</strong></p>
 <ul>
 <li><a href="module-architecture/"><code>module-architecture.md</code></a> — high-level module
   layering, dependency direction, and how the simulator / output subsystems
@@ -2942,12 +2942,13 @@ module's own <code>README.md</code>.</p>
 <li><a href="module-dependency-graph/"><code>module-dependency-graph.md</code></a> — conceptual
   data-flow diagram between the main modules (not the literal import graph:
   the modules are wired together by <code>clinosim/simulator/</code>).</li>
+<li><a href="post-c-refactor-split/"><code>post-c-refactor-split.md</code></a> — where the
+  narrative, simulator and population code lives, with the facade file of each.</li>
 </ul>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Design guides: <a href="../design-guides/"><code>../design-guides/</code></a>.</li>
-<li>Root pointer: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.md"><code>../../DESIGN.md</code></a> is now a landing
-  page pointing at the three files above.</li>
+<li>Root pointer: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.md"><code>../../DESIGN.md</code></a> is a landing page that points at these pages.</li>
 <li>Per-module architecture: <code>clinosim/modules/&lt;X&gt;/README.md</code>.</li>
 </ul>
 

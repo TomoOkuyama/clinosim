@@ -3200,16 +3200,7 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 </tr>
 </tbody>
 </table>
-<p><strong>META #957 Incr 1 note:</strong> 妊娠はもはや慢性状態として扱われない。
-Z34 は <code>chronic_conditions</code> に append されない (sampling loop は
-rng cursor 保全のため Bernoulli draw を no-op consume)。代わりに
-pregnancy-lifecycle generator が受精時に
-<code>TemporalStatePeriod(state_type="pregnancy")</code> を
-<code>PersonRecord.state_periods</code> に open し、分娩 (または中絶) で close
-する。cross-year 妊娠は <code>state_periods</code> 経由で carry — 年 N+1 の
-generator call は <code>get_active_state</code> で conception Bernoulli を
-short-circuit。詳細:
-<a href="../../architecture/architecture-notes.ja/"><code>../architecture/architecture-notes.ja.md#9-時限-state-パターン--temporalstateperiod-ad-67meta-957-incr-1</code></a>。</p>
+<p><strong>妊娠は慢性状態ではない。</strong> Z34 は <code>chronic_conditions</code> に append されない (sampling loop は rng cursor 保全のため Bernoulli draw を no-op consume)。代わりに pregnancy-lifecycle generator が受精時に <code>TemporalStatePeriod(state_type="pregnancy")</code> を <code>PersonRecord.state_periods</code> に open し、分娩 (または中絶) で close する。cross-year 妊娠は <code>state_periods</code> 経由で carry — 年 N+1 の generator call は <code>get_active_state</code> で conception Bernoulli を short-circuit。詳細: <a href="../../architecture/architecture-notes.ja/"><code>architecture-notes.ja.md</code> §9</a> (AD-71)。</p>
 <p><strong>カレンダー event の乱数.</strong> 妊娠 lifecycle は人ごとのカレンダー stream(<code>generate_healthcare_calendar</code> が人ごとに spawn する <code>prng</code>)から引く。化学療法の regimen とサイクル offset は (患者, がん code) ごとの値(<code>chemotherapy_regimen_seed</code>)で、patient を作るときに activator が同じ regimen を再導出するためである。</p>
 <p>なお <code>generate_healthcare_calendar</code> で全員に発火するのは小児と妊娠 lifecycle のイベントだけで、
 慢性受診・インフル予防接種・各種スクリーニング・化学療法サイクルは <code>chronic_followup.yaml</code> に

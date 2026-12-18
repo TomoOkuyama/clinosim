@@ -2921,10 +2921,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-現在地とロードマップ2026-12-10-時点" class="md-nav__link">
+  <a href="#7-現在地" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. 現在地とロードマップ(2026-12-10 時点)
+        7. 現在地
       
     </span>
   </a>
@@ -2971,7 +2971,7 @@
 <p><strong>Status:</strong> Active(2026-07-03 から)
 <strong>Audience:</strong> 新規参加の開発者/実装 AI が最初に読む「このプロジェクトは
 何で、どう作られているか」の全体像。規則集は
-<a href="../implementation-rules.ja/"><code>implementation-rules.md</code></a>、詳細アーキテクチャは <code>DESIGN.md</code>(ADR 全集)。</p>
+<a href="../implementation-rules.ja/"><code>implementation-rules.md</code></a>、詳細アーキテクチャは <a href="../../architecture/README.ja/"><code>../architecture/</code></a>(設計原則、アーキテクチャノート、ADR 全集)。</p>
 <hr />
 <h2 id="1-プロジェクトコンセプトゴール">1. プロジェクトコンセプト(ゴール)<a class="headerlink" href="#1-プロジェクトコンセプトゴール" title="Permanent link">&para;</a></h2>
 <p><strong>clinosim は高品質な EHR/EMR サンプルデータセットの生成器</strong>である。
@@ -2979,7 +2979,7 @@
 <p>ユーザー要求として確定している 9 項目(2026-07-02 グランドデザインレビューで検証済):</p>
 <ol>
 <li>高品質な EHR/EMR データセット生成がゴール(研究・開発・製品デモ用のサンプルデータ)</li>
-<li>出力は多フォーマット構想、<strong>まず FHIR R4</strong>(Bulk Data NDJSON)。将来 SS-MIX2 / CSV / HL7 v2</li>
+<li>出力は多フォーマット構想、<strong>まず FHIR R4</strong>(Bulk Data NDJSON)。CSV も出力できる。SS-MIX2 と HL7 v2 は未実装</li>
 <li><strong>人口動態 → 外来/疾患シナリオ → 病院訪問イベント発火 → 検査/問診/処置 →
    コンディション変化</strong> という event-driven の forward simulation でデータが生まれる</li>
 <li>メインパイプライン + モジュール構成。<strong>モジュール責任分解を明確に</strong>、モジュール追加
@@ -3009,14 +3009,13 @@
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>   ↓
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a> format adapters(CIF だけを読む)
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>   ├ FHIR R4 NDJSON(fhir_r4/&lt;theme&gt;/ の builder 群、registry 登録制)← 現在の主出力
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>   └ CSV / (将来: SS-MIX2, HL7 v2)
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>   └ CSV
 </span></code></pre></div>
 <ul>
 <li><strong>CLI 3-stage(AD-37)</strong>: <code>clinosim simulate</code>(→ structural CIF)→ <code>clinosim narrate
   --provider template |mock |ollama |bedrock |vllm |openai_compatible</code>(→ narratives/<version>/)→
   <code>clinosim export-fhir --narrative-version X</code>。これがコンセプト 6(差し替え)の実体。</li>
-<li><strong>決定性(AD-16)</strong>: 全乱数は階層 sub-seed。同 seed = byte 同一出力(wall-clock は
-  determinism chain で全除去済)。</li>
+<li><strong>決定性(AD-16)</strong>: 全乱数は階層 sub-seed。同じオプションなら byte 同一の出力(wall-clock を読むコードはない)。</li>
 <li><strong>★ この図の詳細版</strong>(実ファイル/関数名つきの end-to-end トレース)=
   <a href="../data-generation-walkthrough.ja/"><code>data-generation-walkthrough.md</code></a>。新規貢献者はまず本節で
   全体像を掴み、walkthrough で 1 患者の生成を具体的に追う。</li>
@@ -3087,7 +3086,7 @@
 <ul>
 <li><strong>入力の統一 IF</strong> = <code>NarrativeContext</code>(patient / encounter / labs / vitals / meds /
   diagnoses / disease_protocol / severity / archetype / day_index / narrative_spine /
-  materialized_facts)。Stage 2 が structural CIF から組み立てる(chain 1a で実 schema 配線済)。</li>
+  materialized_facts)。Stage 2 が structural CIF から組み立てる。</li>
 <li><strong>generator 契約</strong> = <code>NarrativeGenerator</code> Protocol(<code>types/document.py</code>)、Pass へ注入。</li>
 <li><strong>document type</strong> は <code>document_type_specs.yaml</code>(YAML 駆動、LOINC / sections /
   encounter_types_supported / generation_frequency / stage2_strategy)。現在 18 doc type
@@ -3137,40 +3136,17 @@
 <td><code>check-narratives</code></td>
 <td>実 LLM narrative の semantic gate</td>
 </tr>
-<tr>
-<td>adversarial review</td>
-<td>PR ごとに 5-lens レビュー(finding は実証必須)→ fix → merge の chain 文化</td>
-</tr>
 </tbody>
 </table>
 <p><strong>silent-no-op(動いているように見えて実は発火していない)がこのプロジェクト最大の敵</strong>。
-歴史的事故(PR-90 / J5 / C-1)から fail-loud validation・canonical constants・発火 counter
+過去の事故から fail-loud validation・canonical constants・発火 counter
 の 3 層防御が全域に張られている。詳細 = <code>implementation-rules.md</code> §9。</p>
-<h2 id="7-現在地とロードマップ2026-12-10-時点">7. 現在地とロードマップ(2026-12-10 時点)<a class="headerlink" href="#7-現在地とロードマップ2026-12-10-時点" title="Permanent link">&para;</a></h2>
+<h2 id="7-現在地">7. 現在地<a class="headerlink" href="#7-現在地" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>version</strong>: リリース版は <code>clinosim.__version__</code> (履歴は <code>CHANGELOG.md</code>。直近のリリース以降の変更は同ファイルの <code>[Unreleased]</code> 節)。US p=10k / JP p=5k の production cohort が audit 全 PASS で生成可能。36 疾患 + 47 外来 / ED 病態、41 モジュール、33 種の FHIR R4 resource 型 emit。縦断サービスライン (腫瘍 + 産科 — がん chronic marker × 化学療法 regimen サイクル + per-cycle drug MedicationRequest/Administration × 放射線治療 Procedure × <strong>時限 <code>TemporalStatePeriod</code> 妊娠 lifecycle</strong> (受精 → 妊婦健診 12/24/36 週 → 分娩 encounter → 産褥) × 新生児 Patient chain × 妊娠中絶 outcome × Z37 過去出産 problem-list-item (state_history 由来)) は META #957 Incr 1 (PR #1051) で完成 — 詳細は <code>docs/reference/oncology-obstetric-service-lines.ja.md</code> + AD-71 <code>docs/architecture/architecture-notes.ja.md</code> §9。</li>
-<li><strong>β-JP-1 chain 2(厚労省帳票)は完了</strong>: 入院診療計画書 / 看護必要度
-  A・B・C 項目評価票(公式には「D 表」という帳票は存在しない、名称は訂正
-  済み)/ 栄養管理計画書 / リハビリテーション実施計画書 の 4/4 文書が完了。</li>
-<li><strong>共通ロジック統一・determinism chain・AD-30 chain・display-dict → codes YAML 移行は完了</strong>:
-  narrative IF 統一(N-chain)、context 配線、LLM golden + semantic
-  check、wall-clock 全除去、display-in-CIF 残骸除去、8 codes YAML 新設 + dual-access
-  write-side 統一(<code>set_attr_or_key</code> / <code>get_or_create_container</code>)。</li>
-<li><strong>★ FHIR completeness chain 完了</strong>(AD-67/68/69): 「最終 FHIR 出力の不完全
-  状態(C1 silent-drop / C2 degenerate / C3 missing-structure)をゼロにする」ゴールの下、
-  9 チェーンを消化。重症度 single source(疾患YAML canonical、<code>disease/severity.py</code>、
-  <code>severity_beta</code> 撤廃)/ <code>archetype_modifiers</code> 配線 / <code>DiseaseProtocol</code> <code>extra="forbid"</code> /
-  <code>diagnostic_difficulty</code> silent-drop 修正 / I10 stage→BP 生理消費 / HF+subdural
-  course_archetypes+complications / completeness 不変則 gate。追跡台帳 =
-  <code>docs/design-notes/2026-07-06-fix-point-registry.md</code>、規約 =
-  <code>docs/design-guides/data-model-and-completeness-conventions.md</code>。</li>
-<li><strong>現在フェーズ</strong>: β-JP-1 の主要 chain + FHIR completeness の C1/C2/C3 主要部が完了。
-  次候補は β-2(手術/麻酔記録等、着手前 brainstorming 必須・規模大)、または completeness の
-  残(FP-AGE person.age 複数年 / FP-ARCH-&#8532; 残 7 trauma 疾患 course_archetypes / 横断
-  follow-up)。詳細は fix-point registry と GitHub Issues board (<code>docs/roadmap.ja.md</code> 参照)。旧 <code>TODO.md</code> の deferred section は Issues 化に伴い廃止。</li>
-<li><strong>その後の chain</strong>(優先順、<code>docs/design-notes/2026-07-02-grand-design-review-and-roadmap.md</code> §4
-  ただし上記完了分は本節が最新): β-2(手術/麻酔)→ γ/δ/ε → SS-MIX2。</li>
-<li><strong>deferred の正</strong>: GitHub Issues board (see <code>docs/roadmap.ja.md</code>)。旧 <code>TODO.md</code> は Issues 化に伴い廃止。</li>
+<li><strong>version</strong>: リリース版は <code>clinosim.__version__</code> (履歴は <code>CHANGELOG.md</code>。直近のリリース以降の変更は同ファイルの <code>[Unreleased]</code> 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、33 種の FHIR R4 resource 型を emit する。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 <code>TemporalStatePeriod</code> 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は <code>docs/reference/oncology-obstetric-service-lines.ja.md</code> と AD-71 (<code>docs/architecture/architecture-notes.ja.md</code> §9) に記載。</li>
+<li><strong>厚労省帳票</strong>: 入院診療計画書、看護必要度評価票 (A・B・C 項目。公式には「D 表」という帳票は存在しない)、栄養管理計画書、リハビリテーション実施計画書を生成する。</li>
+<li><strong>FHIR completeness</strong>: 最終 FHIR 出力の不完全状態 (C1 silent-drop / C2 degenerate / C3 missing-structure) をゼロにする。重症度 single source (疾患 YAML canonical、<code>disease/severity.py</code>)、<code>archetype_modifiers</code> の配線、<code>DiseaseProtocol</code> <code>extra="forbid"</code>、completeness 不変則 gate (AD-67/68/69)。規約: <a href="../data-model-and-completeness-conventions.ja/"><code>data-model-and-completeness-conventions.md</code></a>。</li>
+<li><strong>未実装</strong>: FHIR R4 と CSV 以外の出力形式 (SS-MIX2、HL7 v2)。deferred の項目は GitHub Issues board で追跡する (<code>docs/roadmap.ja.md</code> 参照)。</li>
 </ul>
 <h2 id="8-用語ミニ辞書">8. 用語ミニ辞書<a class="headerlink" href="#8-用語ミニ辞書" title="Permanent link">&para;</a></h2>
 <table>
@@ -3186,28 +3162,12 @@
 <td>Clinical Intermediate Format。シミュレーションの唯一の出力(structural + narrative 2 層)</td>
 </tr>
 <tr>
-<td>chain</td>
-<td>1 テーマの作業単位(spec → 実装 → adv review → merge、通常 1 PR)</td>
-</tr>
-<tr>
-<td>adv-1 / 5-lens</td>
-<td>merge 前の adversarial review(silent-no-op / data unification / FHIR·JP Core / determinism / spec 整合の 5 観点)</td>
-</tr>
-<tr>
 <td>golden</td>
 <td>canonical patient profile の期待出力 JSON(byte-diff regression 用)</td>
 </tr>
 <tr>
-<td>DQR</td>
-<td>Data Quality Review(構造/臨床整合/JP 言語の 3 軸レビュー文書、<code>docs/reviews/</code>)</td>
-</tr>
-<tr>
 <td>lift_firing_proof</td>
 <td>audit の silent_no_op 軸で「機能が発火した」ことを等式で証明する仕組み</td>
-</tr>
-<tr>
-<td>PR-90 / J5 / C-1</td>
-<td>歴史的 silent-no-op 事故の名前(implementation-rules.md §9 参照)</td>
 </tr>
 <tr>
 <td>scenario spine / facts</td>

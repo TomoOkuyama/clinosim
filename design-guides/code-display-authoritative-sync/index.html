@@ -2932,10 +2932,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#migration-plan" class="md-nav__link">
+  <a href="#coverage-by-code-system" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Migration plan
+        Coverage by code system
       
     </span>
   </a>
@@ -2979,16 +2979,14 @@
 
 
 <h1 id="code-display-authoritative-sync">Code display authoritative sync<a class="headerlink" href="#code-display-authoritative-sync" title="Permanent link">&para;</a></h1>
-<p><strong>Status</strong>: Active. The display cross-check covers YJ, ICD-10 (WHO,
-English), ICD-10 (MHLW, Japanese), LOINC, ICD-10-CM and SNOMED CT (see
-"Migration plan"); the remaining code systems migrate in follow-up PRs.</p>
+<p><strong>Status</strong>: Active. The display cross-check covers YJ, WHO ICD-10 (English) and MHLW ICD-10 (Japanese). LOINC and ICD-10-CM displays are read from the owner's files, which are bundled unmodified (see "Coverage by code system"); the other code systems are not cross-checked.</p>
 <h2 id="why">Why<a class="headerlink" href="#why" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/codes/data/*.yaml</code> ships curated <code>(code, en, ja, …)</code> mappings for
 every code the simulator emits. Prior to this framework, drift between the
 curated <code>display</code> strings and the authoritative source (SNOMED CT
 International, WHO ICD-10, MHLW YJ / MEDIS terminology, HL7 / IETF language
 tags) was only discovered when the fhir-jp-validator flagged a specific
-resource — a reactive, whack-a-mole workflow. The v4 fullset run
+resource — a reactive, whack-a-mole workflow. A full-set validation run
 (2026-07-18) surfaced ~13,000 display-related errors across 6 code systems,
 which motivated a systematic verification framework.</p>
 <h2 id="principles">Principles<a class="headerlink" href="#principles" title="Permanent link">&para;</a></h2>
@@ -3023,8 +3021,7 @@ which motivated a systematic verification framework.</p>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # 5th layer of silent-no-op defense
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # clinical shorthand overrides
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>scripts/
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj.py           # extraction scripts (per system)
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  refresh_authoritative_yj_used.py
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj_used.py      # extraction script (YJ)
 </span></code></pre></div>
 <h2 id="snapshot-format">Snapshot format<a class="headerlink" href="#snapshot-format" title="Permanent link">&para;</a></h2>
 <p>Every snapshot is a JSON document with a <code>metadata</code> block and a <code>concept</code>
@@ -3032,35 +3029,23 @@ list. The concept list contains only the codes clinosim currently emits, in
 sorted order (stable diffs):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"source_package"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jpfhir-terminology 2.2606.0"</span><span class="p">,</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"source_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"</span><span class="p">,</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"source_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CodeSystem-jp-medicationcode-yj-cs.json"</span><span class="p">,</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"source_content_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fragment"</span><span class="p">,</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"fetched_from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://github.com/iryohjoho/fhir-jp-validator tx-server-build/"</span><span class="p">,</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"extracted_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-19"</span><span class="p">,</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">"clinosim_codes_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">165</span><span class="p">,</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"clinosim_codes_in_fragment"</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">"clinosim_codes_missing_from_fragment"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"…"</span><span class="p">]</span>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="nt">"concept"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1149037F1020"</span><span class="p">,</span><span class="w"> </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"セレコックス錠１００ｍｇ"</span><span class="p">}]</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">}</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"source_package"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fhir.tx.support.r4 0.37.0"</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"source_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://hl7.org/fhir/sid/icd-10"</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"source_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CodeSystem-icd-10.json"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"source_content_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"complete"</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"extracted_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-19"</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"clinosim_codes_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">492</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">"clinosim_codes_in_source"</span><span class="p">:</span><span class="w"> </span><span class="mi">361</span><span class="p">,</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nt">"clinosim_codes_missing_from_source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"S67.2"</span><span class="p">]</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">"concept"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A04.7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enterocolitis due to Clostridium difficile"</span><span class="p">}]</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>The <code>metadata.clinosim_codes_missing_from_fragment</code> array records which
-clinosim codes fell outside the tx-server's loaded fragment at extraction
-time — these are unverifiable (the test SKIPs them) but the record lets a
-future refresh decide whether to widen the fetch or accept the gap. The
-example above is the YJ fragment (<code>yj_tx_fragment.json</code>), the only snapshot
-that uses the <code>_fragment</code> keys. The other cross-checked snapshots
-(<code>icd10_who_tx</code>) names the
-same array <code>clinosim_codes_missing_from_source</code> (<code>icd10_who_tx</code> also carries
-<code>clinosim_codes_in_source</code>); a snapshot read only by its own code-system test
-(for example <code>yj_mhlw_snapshot.json</code>, <code>shinryo_koui_ssk_20261013_ja.json</code>)
-may carry no such keys and may list its entries under <code>codes</code> instead of
-<code>concept</code>.</p>
+<p>The <code>metadata.clinosim_codes_missing_from_source</code> array records which clinosim codes the authoritative source does not list at extraction time. They are unverifiable (the test SKIPs them), but the record lets a future refresh decide whether to widen the fetch or accept the gap. The example above is the WHO ICD-10 snapshot (<code>icd10_who_tx.json</code>), which also carries <code>clinosim_codes_in_source</code>. A snapshot read only by its own code-system test (for example <code>yj_mhlw_snapshot.json</code>, <code>shinryo_koui_ssk_20261013_ja.json</code>) may carry no such keys and may list its entries under <code>codes</code> instead of <code>concept</code>.</p>
 <h2 id="cross-check-semantics">Cross-check semantics<a class="headerlink" href="#cross-check-semantics" title="Permanent link">&para;</a></h2>
 <p>For each <code>(system, code)</code> pair in the curated YAML:</p>
 <ol>
-<li>If the code has no snapshot entry → <strong>SKIP</strong> (fragment-missing, not a
+<li>If the code has no snapshot entry → <strong>SKIP</strong> (not listed by the source, not a
    verification failure).</li>
 <li>If the curated display matches the snapshot's <code>display</code> OR any of the
    <code>designation[].value</code> synonyms → <strong>PASS</strong>.</li>
@@ -3106,82 +3091,55 @@ Myocardial infarction (disorder)).</p>
 <li>Open a single PR containing the snapshot diff + any curated-data /
    allowlist edits.</li>
 </ol>
-<h2 id="migration-plan">Migration plan<a class="headerlink" href="#migration-plan" title="Permanent link">&para;</a></h2>
+<h2 id="coverage-by-code-system">Coverage by code system<a class="headerlink" href="#coverage-by-code-system" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>System</th>
 <th>Source</th>
-<th>Phase</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>YJ</td>
-<td>MEDIS HOT master extract (<code>yj_medis_hot_20261031.json</code>; fragment <code>yj_tx_fragment.json</code> before Issue #3127)</td>
-<td>Phase 1</td>
+<td>MEDIS HOT master extract (<code>yj_medis_hot_20261031.json</code>)</td>
 <td>cross-checked</td>
 </tr>
 <tr>
 <td>ICD-10 (WHO)</td>
 <td><code>fhir.tx.support.r4</code> ICD-10 CS (<code>icd10_who_tx.json</code>), <code>en</code> displays</td>
-<td>Phase 2</td>
 <td>cross-checked</td>
 </tr>
 <tr>
 <td>ICD-10 (MHLW)</td>
 <td>MHLW 基本分類表 2013 (<code>icd10_mhlw_2013_ja.json</code>), <code>ja</code> displays</td>
-<td>—</td>
 <td>cross-checked</td>
 </tr>
 <tr>
 <td>LOINC</td>
 <td>LOINC 2.83 release files, bundled unmodified (<code>clinosim/codes/upstream/</code>; no snapshot)</td>
-<td>Phase 3</td>
 <td>read from the owner's files</td>
-</tr>
-<tr>
-<td>BCP-47</td>
-<td>HL7 terminology <code>urn:ietf:bcp:47</code></td>
-<td>Phase 2</td>
-<td>planned</td>
 </tr>
 <tr>
 <td>ICD-10-CM</td>
 <td>CDC FY2027 code descriptions, bundled unmodified (<code>clinosim/codes/upstream/</code>; no snapshot)</td>
-<td>Phase 3</td>
 <td>read from the owner's file</td>
 </tr>
 <tr>
-<td>MEDIS keyNo</td>
-<td><code>medis-codesystem-diseasekanricodes</code></td>
-<td>Phase 3</td>
-<td>planned</td>
-</tr>
-<tr>
-<td>RxNorm</td>
-<td>NLM RxNorm</td>
-<td>Phase 4</td>
-<td>planned</td>
-</tr>
-<tr>
-<td>MHLW / JLAC10</td>
-<td>JCCLS + MHLW masters</td>
-<td>Phase 4</td>
-<td>planned</td>
+<td>BCP-47, MEDIS keyNo, RxNorm, JLAC10</td>
+<td>not cross-checked by this framework</td>
+<td>not covered</td>
 </tr>
 </tbody>
 </table>
 <p>"Cross-checked" means the system is registered in
 <code>_SYSTEMS_UNDER_CROSS_CHECK</code> (<code>tests/unit/codes/test_display_matches_authoritative.py</code>).
 Other snapshots in <code>clinosim/codes/authoritative/</code> (RxNorm, the MHLW YJ
-master, the full YJ CodeSystem, the 医科診療行為 master) are read by their
-own code-system tests, not by this cross-check.</p>
-<p>Phase ordering prioritises code systems with observed v4 drift (SNOMED,
-ICD-10, MEDIS, BCP-47). Every additional system entails: one
-<code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>, an entry in
-<code>_SYSTEMS_UNDER_CROSS_CHECK</code>, and (if the schema differs) a small extension
+master, the 医科診療行為 master) are read by their own code-system tests, not by
+this cross-check.</p>
+<p>Adding a system to the cross-check takes one <code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>, an
+entry in <code>_SYSTEMS_UNDER_CROSS_CHECK</code>, and (if the schema differs) a small extension
 to <code>_build_authoritative_display_map</code>.</p>
 <h2 id="what-this-framework-does-not-do">What this framework does NOT do<a class="headerlink" href="#what-this-framework-does-not-do" title="Permanent link">&para;</a></h2>
 <ul>
