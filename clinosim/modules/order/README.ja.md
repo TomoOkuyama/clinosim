@@ -92,7 +92,7 @@ ServiceRequest への `basedOn` を持つことを要求する
   ([`output/fhir_r4/labs/service_request.py`](../output/fhir_r4/labs/service_request.py))、
   抗菌薬 regimen 構築 ([`antibiotic`](../antibiotic/README.ja.md))。
 
-### 化学療法サイクル order emission (v0.5 → v0.6.0)
+### 化学療法サイクル order emission
 
 `chemo_visit` LifeEvent (詳細は
 [`clinosim.modules.population`](../population/README.ja.md)) ごとに、外来
@@ -100,14 +100,14 @@ encounter builder が
 [`clinosim/locale/shared/chemo_regimens.yaml`](../../locale/shared/chemo_regimens.yaml)
 の regimen 定義を消費し、regimen の `cycle_orders` list の各薬剤について
 `MedicationRequest` と `MedicationAdministration` を **同一 `order_id`
-で 1 対 emit** する。これが Tier-3-A slice-2 の shape — 単一の慢性
-常用薬ではなく、cycle-day-1 薬剤ごとに Order + MAR を対で持つ形。
+で 1 対 emit** する。cycle 薬剤ごとに Order + MAR を対で持つ形で、単一の慢性
+常用薬とは異なる。
 経口毎日 chemo (Capecitabine、Tamoxifen、Anastrozole、Bicalutamide)
 は従来通り `chronic_medications.yaml` 経由の常用薬 path を流れる —
 これらは日常常用薬であって cycle 薬ではない。MR / MAR は投与日に
 `intent="order"` / `status="completed"` を付与する。部分に分けて投与する薬は部分ごとの
-項目とし、FOLFOX のフルオロウラシルは急速静注と 46 時間持続静注 (受診中のポンプ接続から
-46 時間後までの単回オーダー、開始時刻に記録し、FHIR では 46 時間の `effectivePeriod`)、
+項目とし、FOLFOX のフルオロウラシルは急速静注と 22 時間持続静注 (受診中のポンプ接続から
+22 時間後までの単回オーダー、開始時刻に記録し、FHIR では 22 時間の `effectivePeriod`)、
 BCG は国でコードされた製品の 1 バイアル (Issue #4348)。薬はレジメンの順序と時間で投与し
 (`cycle_orders` の項目の `starts`。FOLFOX はオキサリプラチンとロイコボリンを同時に 120 分、
 続いてフルオロウラシル急速静注、その後ポンプ)、投与の Procedure は受診内で投与した最後の薬が
@@ -133,7 +133,7 @@ from clinosim.modules.order import (
 
 # Order engine (各 simulator が直接 import)
 from clinosim.modules.order.engine import (
-    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_time, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None) -> list[Order]
+    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_time, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None, course_time_scale=1.0) -> list[Order]
     place_daily_lab_orders,             # (protocol, patient_id, encounter_id, day_number, order_time, lab_frequency_multiplier, rng, ordered_by="") -> list[Order]
     place_imaging_orders,               # (disease_protocol, encounter_id, patient_id, admission_dt, day_index, severity, rng, sequence_counter, ed_period=None) -> list[Order]
     drop_legacy_duplicate_imaging,      # (admission_orders, structured_orders) -> list[Order]
@@ -184,7 +184,7 @@ from clinosim.modules.order.supersede import (
 
 # 体重 / 体表面積基準の投与量 (Issue #2750)
 from clinosim.modules.order.absolute_dose import (
-    absolute_dose,                      # (value, unit, height_cm, weight_kg, *, text="") -> (amount, unit) | None。text の "max N mg" で上限 (Issue #2991)
+    absolute_dose,                      # (value, unit, height_cm, weight_kg, *, text="", cap_quantity=None) -> (amount, unit) | None。text の "max N mg" で上限 (Issue #2991)
     is_per_body_unit,                   # (unit) -> bool ("mg/kg", "mg/m2")
     body_surface_area,                  # (height_cm, weight_kg) -> m2 (Mosteller)
     is_continuous_infusion,             # (frequency, name="") -> bool
@@ -293,8 +293,8 @@ from clinosim.modules.order.medication_course import (
 
 # 中止マーカー: DISCONTINUE: オーダーと型付きの中止イベントを書く唯一の関数 (Issue #3989、#4180)
 from clinosim.modules.order.stop_marker import (
-    stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
-    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop、interaction_yield、admission_hold、および (Issue #4353) superseded、oral_intake_resumed、maintenance_fluid_day_limit、subcutaneous_insulin_transition、hemodynamics_stable、de_escalation、renal_dose_change、therapeutic_anticoagulation、および (Issue #4422) renal_withhold (Order.stop_reason)
+    stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="", stop_action="") -> Order
+    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop、interaction_yield、admission_hold、および (Issue #4353) superseded、superseded_with_another、oral_intake_resumed、maintenance_fluid_day_limit、subcutaneous_insulin_transition、hemodynamics_stable、de_escalation、renal_dose_change、therapeutic_anticoagulation、および (Issue #4422) renal_withhold、ketoacidosis_resolved (Order.stop_reason)
     stop_order,                         # (order, *, stop_reason) -> None: マーカーなしでオーダーを中止し、その理由を記録する (Issue #4353)
 )
 ```
@@ -545,7 +545,7 @@ clinosim/modules/order/
     permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬、permissive_hypertension.py が読む (Issue #3557)
     calvert_dosing.yaml              absolute_dose.calvert_dose が読む Calvert の式の定数と推算 GFR の上限 (Issue #4292)
     prn_bronchodilator_trigger.yaml  頓用の短時間作用型気管支拡張薬の呼吸窮迫トリガと最小投与間隔 (prn_bronchodilator.py が読む) (Issue #4048)
-  SPEC.md                            拡張設計参考 (runtime data ではない)
+  SPEC.md                            order module の仕様 (実装どおり)
 ```
 
 **`enricher.py` は存在しない** — 発注配置は encounter simulator が
