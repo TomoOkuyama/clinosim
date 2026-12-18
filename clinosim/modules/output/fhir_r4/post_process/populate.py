@@ -158,7 +158,7 @@ _JP_MHLW_MEDICATION_USAGE_EPRESCRIPTION_CS = get_system_uri("jp-medication-usage
 # code mapping. Every MHLW code carries a meal-context suffix (朝食後 / 就寝前
 # / 頓用条件 / …) because a pure-cadence code (`1日1回` without meal-context)
 # does not exist in the CS (verified against
-# `jpfhir-terminology#2.2611.0/CodeSystem-mhlw-medication-usage-jami-cs.json`,
+# `jpfhir-terminology#2.2608.0/CodeSystem-mhlw-medication-usage-jami-cs.json`,
 # 2,000 codes). The clinosim CIF `Order` model has no `meal_relation` field,
 # so we infer a clinically plausible meal-context per drug class and fall
 # back to a frequency default when no drug-specific rule matches. Emits the

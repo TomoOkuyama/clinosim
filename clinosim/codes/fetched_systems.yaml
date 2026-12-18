@@ -59,7 +59,7 @@ systems:
     resources:
       - {source: jp-core, package: jpfhir.jp.core, file: CodeSystem-jp-documentcodes-cs.json}
 
-  # ---- jpfhir-terminology 2.2606.0 (source jpfhir-terminology)
+  # ---- jpfhir-terminology 2.2608.0 (source jpfhir-terminology)
   # Japanese code systems that stand in for SNOMED CT in Japanese output (Issue #4946).
   jp-vital-signs-code:
     resources:

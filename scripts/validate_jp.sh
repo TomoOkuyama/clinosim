@@ -254,7 +254,7 @@ fi
 # cache (DIR/.fhir/packages), where the validator resolves them. A dependency
 # that no package registry serves under the id#version an IG declares
 # (jpfhir-terminology.r4#2.0.0, jp-core.r4#1.1.2-clins) is installed under that
-# name (the manifest's alias_id / alias_version). A LOINC CodeSystem fragment
+# name (the manifest's alias_id / alias_version). A LOINC CodeSystem
 # is dropped from the copies (Issue #4735: tx.fhir.org refuses LOINC sent by the
 # validator as a tx-resource and holds the full LOINC itself).
 #
@@ -357,7 +357,13 @@ for sample in "$SAMPLES"/*.json; do
         fi
         SAMPLE_IG_ARGS+=("-ig" "$_name")
     done
-    if java -Duser.home="$VAL_HOME" -jar "$VALIDATOR_JAR" \
+    # The validator keeps a terminology cache in its Java temp directory
+    # (default-tx-cache) that is keyed by request, not by package version; a
+    # verdict cached from an earlier run (for example with another
+    # jpfhir-terminology) is then replayed. A temp directory of its own per run
+    # keeps every verdict fresh (Issue #4920).
+    mkdir -p "$TMP/jtmp"
+    if java -Djava.io.tmpdir="$TMP/jtmp" -Duser.home="$VAL_HOME" -jar "$VALIDATOR_JAR" \
             -version 4.0.1 \
             ${VALIDATOR_ARGS[@]+"${VALIDATOR_ARGS[@]}"} \
             ${SAMPLE_IG_ARGS[@]+"${SAMPLE_IG_ARGS[@]}"} \

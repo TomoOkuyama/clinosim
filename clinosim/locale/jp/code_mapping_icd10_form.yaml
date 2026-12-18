@@ -15,7 +15,7 @@
 #   tests/unit/output/test_jp_icd10_mhlw_form_4994.py fails when a code of clinosim/codes/data/icd-10.yaml has no
 #   matching code in the fetched package.
 # Units: n/a (no numeric values).
-# Source: jpfhir-terminology 2.2611.0, CodeSystem mhlw-codesystem-icd10-2013-jp (14,877 codes; it lists codes without the
+# Source: jpfhir-terminology 2.2608.0, CodeSystem mhlw-codesystem-icd10-2013-jp (14,877 codes; it lists codes without the
 #   decimal point, keeps the dagger or asterisk mark of the classification in 451 codes and splits the injury codes of
 #   chapter S by a fifth character, 0 closed and 1 open).
 # Terms: Dagger (†) and asterisk (*) = the marks of the ICD-10 dagger-asterisk system: the dagger code names the underlying
@@ -27,7 +27,7 @@
 metadata:
   kind: country-mapping
   name: code_mapping_icd10_form
-  source: "jpfhir-terminology 2.2611.0 mhlw-codesystem-icd10-2013-jp"
+  source: "jpfhir-terminology 2.2608.0 mhlw-codesystem-icd10-2013-jp"
 
 # Codes that keep the dagger or asterisk mark in the MHLW code system (the plain code without the mark does not exist there).
 suffixed:

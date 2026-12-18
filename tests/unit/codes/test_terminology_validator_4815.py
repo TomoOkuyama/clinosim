@@ -134,6 +134,31 @@ def test_install_for_validator_uses_the_alias_and_drops_the_loinc_fragment(world
     ]
 
 
+def test_a_complete_loinc_codesystem_is_dropped_too(tmp_path):
+    """jpfhir-terminology 2.2608.0 marks its LOINC CodeSystem complete; tx.fhir.org refuses it either way (#4920)."""
+    pkg = tmp_path / "package"
+    pkg.mkdir()
+    loinc = dict(_LOINC_FRAGMENT, content="complete")
+    (pkg / ".index.json").write_text(json.dumps({"files": [loinc, _KEEP]}))
+    (pkg / "CodeSystem-loinc.json").write_text("{}")
+    assert tc._drop_loinc_fragment(pkg) == ["CodeSystem-loinc.json"]
+    assert not (pkg / "CodeSystem-loinc.json").exists()
+    assert [e["filename"] for e in json.loads((pkg / ".index.json").read_text())["files"]] == ["CodeSystem-keep.json"]
+
+
+def test_a_loinc_codesystem_is_dropped_from_a_package_without_an_index(tmp_path):
+    """jpfhir-terminology 2.2608.0 ships no .index.json; its LOINC file is found by reading the CodeSystems (#4920)."""
+    pkg = tmp_path / "package"
+    pkg.mkdir()
+    (pkg / "CodeSystem-loinc.json").write_text(json.dumps({"resourceType": "CodeSystem", "url": "http://loinc.org"}))
+    (pkg / "CodeSystem-keep.json").write_text(
+        json.dumps({"resourceType": "CodeSystem", "url": "http://example.org/cs"})
+    )
+    assert tc._drop_loinc_fragment(pkg) == ["CodeSystem-loinc.json"]
+    assert (pkg / "CodeSystem-keep.json").is_file()
+    assert not (pkg / "CodeSystem-loinc.json").exists()
+
+
 def test_install_for_validator_needs_a_fetched_package(world, tmp_path):
     manifest, _ = world
     with pytest.raises(tc.FetchError, match="clinosim terminology fetch"):
