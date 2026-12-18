@@ -3,7 +3,7 @@
 ## 概要
 
 `_bb_*` builder が返す各 resource に適用する post-emit の
-resource 形状 pass 群 (PR3、Issue #556 fold): timezone 跨ぎ (JST vs
+resource 形状 pass 群 (Issue #556): timezone 跨ぎ (JST vs
 UTC) の datetime / instant 正規化、JP Core / JP-CLINS / US Core
 profile URI assertion + JP eCS must-support field population、lab
 Observation 用の companion Specimen 合成、2 つの strip pass (禁止
@@ -59,7 +59,7 @@ builder が resource を返した直後に resource 単位で呼ばれる —
     `"0X0XXXXXXXXX0000"`、display は profile 固定の `"ダミー用法コード"`、
     用法は `timing.code.text`、Issue #3130)は
     `_resolve_mhlw_usage_code_and_display(drug_text, freq, period, period_unit,
-    route_text)` (Issue #817 / PR #836/#837/#838/#840/#841) が
+    route_text)` (Issue #817) が
     (drug, cadence, route) tuple を実
     `MedicationUsage_ePrescription` code に mapping できない場合の
     fallback。resolver の dispatch 順序:
@@ -80,15 +80,10 @@ builder が resource を返した直後に resource 単位で呼ばれる —
     `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` と
     `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml` から
     load される yaml 由来 module 定数。
-    JP p=10000 s500 sample で実 code coverage ~85.9% (**100%
-    clinically correct** — MHLW oral code は `route.text=="経口"` の
-    record のみに emit) を達成。残 ~14.1% dummy は MHLW CS 未収載
-    route (吸入 10,175 / 静注 3,022 / 皮下注 2,675 / etc.) で spec-
-    legit。前 wave (PR #836/#837/#838 = route filter 前) は ~97.6%
-    coverage と報告したが、その内 ~13,796 records に semantic error
-    (IV/吸入 drug に oral 服用 code 付与) を含んでいた。現在の低い
-    numeric coverage は **semantic correctness win** で regression
-    ではない、period-of-use
+    実 code は意味的に正しいときだけ emit する: MHLW の oral code は
+    `route.text=="経口"` の record にのみ付き、MHLW CS に載っていない route
+    (吸入、静注、皮下注 等) は dummy code のままで、これは JP-CLINS fixture が
+    許容する。この module は period-of-use
     extension URL (`_JP_MEDICATION_DOSAGE_PERIOD_OF_USE_EXT_URL`)、
     UCUM day code (`_UCUM_DAY_CODE = "d"`,
     `_UCUM_DAY_UNIT_JA = "日"`)、JP resource-instance identifier

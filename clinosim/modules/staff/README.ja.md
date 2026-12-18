@@ -19,7 +19,7 @@ staff identity の単一情報源。
   [`_staff_thresholds.py`](_staff_thresholds.py) の divisor + min 表
   を参照)、病棟別看護師数、ED / OPD 看護師プール、検査技師 /
   放射線科医 / 薬剤師 固定数、追加 allied-health 職種
-  (β-JP-1 CareTeam 拡張の C5-25 Chain 3)、麻酔科チーム (Issue #2068:
+  (CareTeam 用)、麻酔科チーム (Issue #2068:
   `SURGICAL_DEPARTMENTS` のいずれかが設定されている場合に
   `max(MIN_ANESTHESIOLOGISTS, resource_capacity.operating_rooms)` 名を
   追加、既存 roster draw を変えないよう最後に生成)、allied-health 専用の
@@ -129,7 +129,7 @@ pool。`__all__` が再 export するのは最初の block の 4 名のみで、
   - 電話桁範囲 (`JP_PHONE_*`, `US_PHONE_*`)。
   - `STAFF_ID_FALLBACK_{MIN,MAX_EXCLUSIVE}` — locale name pool が
     空の場合の missing-name fallback (`Staff-{n}` id)。
-  - `EXTRA_STAFF_ROLES` — C5-25 Chain 3 の allied-health 拡張を
+  - `EXTRA_STAFF_ROLES` — 追加の allied-health 職種を
     表す `(role, id_prefix, dept, count, female_ratio)` の tuple。
 - **部門 → staff-ID prefix** (`engine.py` の `_DEPT_PREFIX`):
   `internal_medicine → "IM"`, `cardiology → "CA"`,
@@ -143,8 +143,7 @@ pool。`__all__` が再 export するのは最初の block の 4 名のみで、
   `dept[:2].upper()` に fallback。
 - **JP 姓名 pair** (`_generate_name_pair`): `(kanji, kana)` を返す
   ため `StaffMember.name_phonetic` に kana を populate でき、
-  JP Core Practitioner の `HumanName` SYL エントリを埋められる
-  (C2-19 継続)。非 JP は `(name, "")`。
+  JP Core Practitioner の `HumanName` SYL エントリを埋められる。非 JP は `(name, "")`。
 
 ## ディレクトリ構造
 

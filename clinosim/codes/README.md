@@ -20,7 +20,7 @@ resolved at output time through this module. That gives:
 
 - **In scope**: unified lookup for every clinical code system clinosim
   emits, multi-language display resolution, canonical FHIR system-URI
-  mapping (79 URIs registered in `_BUILTIN_URIS`), curated code data
+  mapping (110 URIs registered in `_BUILTIN_URIS`), curated code data
   YAMLs, HL7 v2/v3 vocabulary StrEnums for the Encounter resource,
   authoritative-source JSON fragments captured for reproducibility
   (see `authoritative/`).
@@ -31,7 +31,7 @@ resolved at output time through this module. That gives:
 
 ## Public API
 
-`clinosim.codes.__all__` lists 16 names:
+`clinosim.codes.__all__` lists 18 names:
 
 ```python
 from clinosim.codes import (
@@ -45,6 +45,8 @@ from clinosim.codes import (
     system_key_for_uri,            # (uri) -> str | None  (inverse of get_system_uri)
     system_key_for,                # (kind, country) -> str  (e.g. ("diagnosis","JP")→"icd-10-mhlw")
     slug_to_code,                  # (system_key) -> dict[str, str]  (yaml `slug_to_code:` block)
+    slug_sex_to_code,              # (system_key) -> dict[str, dict[str, str]]  (yaml `slug_sex_to_code:` block: slug -> sex -> code)
+    withholds_coding_display,      # (system_key_or_uri) -> bool  (True when a Coding of the system carries no `display`, e.g. CPT)
     data_table,                    # (name) -> dict  (copy of codes/data/<name>.yaml)
     is_english_only_system,        # (system_key_or_uri) -> bool
     ENGLISH_ONLY_SYSTEM_PREFIXES,  # tuple of URI prefixes of English-only CodeSystems
@@ -118,7 +120,7 @@ same `(system, code, lang)` triple always resolves to the same string.
 
 - **`_DATA_DIR`** = `Path(__file__).parent / "data"` — where the
   per-system YAML files live.
-- **`_BUILTIN_URIS`** — 79 short-key → canonical URI mappings for
+- **`_BUILTIN_URIS`** — 110 short-key → canonical URI mappings for
   every code system clinosim emits (ICD variants, LOINC, SNOMED CT,
   RxNorm, JLAC10, YJ, HOT7/9/13, K-codes, JP-Core NamingSystems, HL7
   v2/v3/FHIR terminology CodeSystems, JP-CLINS eCS Nocoded, clinosim-
@@ -137,7 +139,7 @@ same `(system, code, lang)` triple always resolves to the same string.
 
 ```
 clinosim/codes/
-  __init__.py                     public API (16 exports)
+  __init__.py                     public API (18 exports)
   loader.py                       CodeSystem dataclass, lookup / display /
                                   code_exists / code_system / system_keys /
                                   get_system_uri / system_key_for(_uri) /
@@ -167,12 +169,22 @@ clinosim/codes/
   us_core_package.py              US Core profile addresses and category displays, read from the bundled package
   upstream.py                     shared cached loader of upstream files as published (docs/design-guides/upstream-files-spec.md)
   upstream/                       upstream files bundled unmodified (the SNOMED CT Global Patient Set zip, the CDC CVX file, the CDC ICD-10-CM release zip, the US Core package, three LOINC release files and the LOINC licence)
+  tho.py                          English displays of the HL7-owned CodeSystems, read from the bundled HL7 files
+  concept_labels.py               clinosim's own Japanese wording for laboratory tests, measurements, documents and screening items
+  snomed_content.py               installs the SNOMED CT preferred terms from content the user may use (`clinosim terminology fetch snomed-ct`)
+  sources.py / sources.yaml       manifest of the external terminologies: owner, countries, edition, licence, attribution
+  fetched.py / fetched_*.yaml     fetch-required sources: installed or not, licence acknowledgement, text from the local cache
+  terminology_cache.py            finds and downloads the external terminology packages
+  refresh.py                      how a bundled source is refreshed (`clinosim terminology refresh`)
+  update_check.py / update_watch.py  whether an owner has published a newer edition, and the issues the weekly watch opens
+  notices.py / third_party_notices.yaml  third-party notices written into every output directory
+  provenance.py / display_provenance.yaml  where each registry's display texts come from, and the check of that claim
   ucum.py                         UCUM units for FHIR Quantities
   yj.py                           YJ / HOT JP drug code formats and the
                                   YJ codes verified against the MEDIS
                                   master (only the codes clinosim uses
                                   are shipped, Issue #4026)
-  data/                           85 YAMLs: code systems (see
+  data/                           74 YAMLs: code systems (see
                                   "Supported code systems" below) plus
                                   curated catalogs (drugs, frequency
                                   tokens, FHIR profile maps, value
@@ -189,7 +201,7 @@ clinosim/codes/
 pytest tests/unit -k codes -q
 ```
 
-Approximately 100 test files reference `clinosim.codes`, covering the
+More than 300 test files reference `clinosim.codes`, covering the
 fallback chain, system-URI resolution, `system_key_for` country
 dispatch, JP-only-display detection, and per-system data-shape
 invariants.
@@ -207,7 +219,7 @@ Japanese counterpart: [`README.ja.md`](README.ja.md).
 | # | Principle | Description |
 |---|---|---|
 | 1 | **English is the primary data** | Every code must carry an `en` field. Other languages are translation options. |
-| 2 | **Authoritative source alignment** | Code values and English display follow the latest release of the official body (CMS, NLM, AMA, WHO, MHLW, MEDIS, JCCLS, …). |
+| 2 | **Authoritative source alignment** | Code values and English display follow the latest release of the official body (CMS, NLM, AMA, WHO, MHLW, MEDIS, JSLM, …). |
 | 3 | **Locale-independent** | Code systems are international. `clinosim/locale/` holds only culture-dependent data (names, addresses, …). |
 | 4 | **Code is the truth** | CIF stores only `code` + `system`. Display is derived (looked up at output time). |
 | 5 | **Fallback chain** | Requested language → English → the code itself (always returns something). |
@@ -224,7 +236,7 @@ Japanese counterpart: [`README.ja.md`](README.ja.md).
 | `icd-10-mhlw` | JP MHLW ICD-10 (2013 registry) | `http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full` | MHLW / JP-Core — code data aliased to `icd-10` |
 | `loinc` | LOINC | `http://loinc.org` | Regenstrief LOINC |
 | `snomed-ct` | SNOMED CT | `http://snomed.info/sct` | IHTSDO |
-| `jlac10` | JLAC10 | `urn:oid:1.2.392.200119.4.1005` | JCCLS |
+| `jlac10` | JLAC10 | `urn:oid:1.2.392.200119.4.1005` | JSLM |
 | `rxnorm` | RxNorm | `http://www.nlm.nih.gov/research/umls/rxnorm` | NLM RxNorm |
 | `yj` | YJ code | `http://capstandard.jp/iyaku.info/CodeSystem/YJ-code` | JP Core / capstandard; MHLW YJ master |
 | `hot7` | HOT7 (JP MEDIS) | `http://medis.or.jp/CodeSystem/master-HOT7` | MEDIS — URI only, no code data (Issue #2347) |
@@ -241,42 +253,22 @@ here; count a system's entries with
 
 ### HL7 terminology CodeSystems (data-backed)
 
-| Key | Codes |
-|---|---|
-| `hl7-condition-clinical`, `hl7-condition-ver-status` | 6 + 6 |
-| `hl7-admit-source`, `hl7-discharge-disposition` | 4 + 4 |
-| `hl7-allergyintolerance-clinical`, `hl7-allergyintolerance-verification` | 3 + 5 |
-| `hl7-observation-interpretation` | 14 |
-| `hl7-practitioner-role`, `hl7-subscriber-relationship` | 6 + 7 |
-| `hl7-v3-actreason`, `hl7-v3-administrativegender`, `hl7-v3-maritalstatus` | 4 + 3 + 6 |
-| `hl7-endpoint-connection-type`, `hl7-endpoint-payload-type` | 1 + 1 |
-| `hl7-v2-0131`, `hl7-v3-rolecode` | 1 + 13 |
+`data/` holds one registry per HL7-owned CodeSystem that clinosim emits: `hl7-admit-source`, `hl7-allergyintolerance-clinical`, `hl7-allergyintolerance-verification`, `hl7-condition-category`, `hl7-condition-clinical`, `hl7-condition-ver-status`, `hl7-data-absent-reason`, `hl7-diagnosis-role`, `hl7-discharge-disposition`, `hl7-endpoint-connection-type`, `hl7-endpoint-payload-type`, `hl7-immunization-origin`, `hl7-observation-category`, `hl7-observation-interpretation`, `hl7-organization-type`, `hl7-practitioner-role`, `hl7-provenance-participant-type`, `hl7-referencerange-meaning`, `hl7-subscriber-relationship`, `hl7-v2-0131`, `hl7-v3-actcode`, `hl7-v3-actpriority`, `hl7-v3-actreason`, `hl7-v3-administrativegender`, `hl7-v3-maritalstatus`, `hl7-v3-nullflavor`, `hl7-v3-participationtype`, `hl7-v3-rolecode`, `hl7-v3-tribalentityus`. Each registry lists the codes clinosim uses; the English display is read from HL7's own file bundled unmodified under `upstream/` (`tho.py`).
 
 ### JP-specific gap-fill and structural CodeSystems
 
-| Key | Codes |
+| Key | Content |
 |---|---|
-| `jp-care-level` | 8 |
-| `jpfhir-doc-section` | 42 |
-| `jpfhir-doc-typecodes` | 6 |
-| `jpfhir-eCheckup-section` | 7 |
-| `jpfhir-eCheckup-report-category` | 9 |
-| `jpfhir-eCheckup-program-service` | 10 |
-| `jpfhir-eCheckup-observation` | 5 |
-| `condition-short-name` | 253 |
-| `clinosim-nursing-scores` | 1 |
-| `bcp-47-language` | 2 |
+| `jp-care-level` | long-term-care need levels (要介護度) |
+| `condition-short-name` | short condition names |
+| `clinosim-nursing-scores` | nursing assessment scores |
+| `bcp-47-language` | language tags |
+
+The JP-CLINS, JP-eCheckup and JP Core CodeSystems (`jpfhir-doc-section`, `jpfhir-doc-typecodes`, `jpfhir-eCheckup-*` and the like) have no registry file: their codes and displays are read from the fetched JAMI packages (`fetched_systems.yaml`; `clinosim terminology fetch --country jp`).
 
 ### URI-only registrations (no YAML data)
 
-`_BUILTIN_URIS` also registers URIs for systems that clinosim references
-but does not need to display strings from — HOT9, HOT13, medication-nocoded,
-UCUM, additional HL7 v2 / v3 / terminology systems (v2-0092,
-v2-0203, v2-0360, service-type, referencerange-meaning, organization-type,
-condition-category, location-physical-type, ParticipationType,
-ActCode, ObservationCategory, DiagnosticServiceSection), US Core
-documentreference-category. Use `get_system_uri()` to resolve; `lookup()`
-falls back to returning the code itself.
+`_BUILTIN_URIS` also registers URIs for systems that have no registry file: HOT9, HOT13, medication-nocoded, UCUM, the HL7 v2 / v3 / terminology systems clinosim only names (v2-0092, v2-0203, v2-0360, service-type, location-physical-type, coverage-class, DiagnosticServiceSection, …), `jlac10` (codes and names come from the fetched jpfhir-terminology package) and the JP systems listed in `fetched_systems.yaml`. Use `get_system_uri()` to resolve; `lookup()` falls back to returning the code itself.
 
 ## YAML schema
 
@@ -418,13 +410,6 @@ tests diff against.
 - **RxNorm**: weekly updates every Monday → we track a stable release
   once a year.
 - **WHO ICD-10**: seldom updated (current release is 2019).
-- **JP Core / JP-CLINS eCS**: track the version pinned in
-  `.github/jp-validator-pins.env` (JP Core `1.1.7`) and the
-  JP-CLINS package version asserted by
-  `.github/workflows/jp-clins-lab-compliance-gate.yml`
-  (currently `1.13.0`; the v1.12.0 → v1.13.0 delta is additive
-  terminology only — 9 new ValueSets for hepatitis serology + labo
-  split — so the StructureDefinition canonical URLs emitted by
-  clinosim are unchanged).
+- **JP Core / JP-CLINS eCS**: the editions clinosim reads are the ones named in the manifest `sources.yaml` (`jp-core` and `jp-clins`; JP-CLINS `1.13.0` and JP Core `1.2.0` as of this release); the weekly update watch (`.github/workflows/terminology-update-watch.yml`) reports a newer edition.
 - Internal short keys are stable. Any YAML structural change is a
   major version bump.

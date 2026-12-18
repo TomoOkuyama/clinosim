@@ -37,7 +37,7 @@ ServiceRequest.
 ## Scope
 
 - **In scope**: `place_admission_orders`, `place_daily_lab_orders`,
-  `place_imaging_orders` (Tier 1 #2 imaging-chain DRY entry point);
+  `place_imaging_orders` (the single entry point of the imaging order chain);
   `drop_legacy_duplicate_imaging` (a legacy `admission_orders.imaging`
   display-name order is dropped when a structured day-0 imaging order has
   the same modality and report group, or is a whole-body study and a

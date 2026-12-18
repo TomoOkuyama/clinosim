@@ -135,11 +135,10 @@ resolved at output time" shape:
    under `clinosim/modules/<theme>/` is the right home (full
    engine + enricher setup). Do NOT bolt computation into `sdoh`.
 
-The 要介護度 (care_level) FHIR emission previously lived under
-`_fhir_sdoh.py` alongside smoking/alcohol; it was split out to its
-own module in PR2 G2 (2026-06-24) for single-responsibility
-separation, so a comparable independent module is the pattern for
-non-trivial SDOH work.
+The 要介護度 (care_level) FHIR emission is a separate module
+(`output/fhir_r4/encounters/care_level.py`), not part of the
+smoking/alcohol emitter: a comparable independent module is the
+pattern for non-trivial SDOH work.
 
 ## Output surfaces (consumers)
 
@@ -162,8 +161,7 @@ Individual files:
 - [`tests/unit/modules/sdoh/test_sdoh_engine.py`](../../../tests/unit/modules/sdoh/test_sdoh_engine.py)
   — loader shape + caching.
 - [`tests/unit/modules/sdoh/test_sdoh_codes.py`](../../../tests/unit/modules/sdoh/test_sdoh_codes.py)
-  — SNOMED code authority + active-concept checks (PR #68 + PR2
-  update).
+  — SNOMED code authority + active-concept checks.
 - [`tests/unit/output/test_sdoh_csv.py`](../../../tests/unit/output/test_sdoh_csv.py)
   — smoking / alcohol columns in the patient CSV row.
 - [`tests/integration/test_fhir_sdoh.py`](../../../tests/integration/test_fhir_sdoh.py)

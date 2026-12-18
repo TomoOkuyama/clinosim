@@ -70,7 +70,7 @@ helper modules each declare their own `__all__`; see
 
 Every `_bb_*` bundle-builder function implements the same signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`. The default
-registry holds 55 builders: 36 in the eight domain subpackages (including
+registry holds 59 builders: 40 in the eight domain subpackages (including
 the Goal and CarePlan builders of Issue #4830 and the two health status
 assessment builders of Issue #4831, US output only), 11 in
 `lib/inline_bb.py` (Patient, Coverage, Encounter, Condition,
@@ -146,7 +146,7 @@ Domain-README files enumerate the per-family builders.
   Clinical Statement) institution / department extensions the
   JP-CLINS Composition profile requires.
 - **Post-processing pipeline** ([`post_process/`](post_process/README.md)) —
-  bundle-level pipeline (PR3, folds Issue #556): timestamp
+  bundle-level pipeline (Issue #556): timestamp
   normalisation, JP-CLINS profile URIs, specimen synthesis, strip
   passes.
 
@@ -194,7 +194,7 @@ clinosim/modules/output/fhir_r4/
   medications/dispense.py            US Core MedicationDispense pass (pharmacy fills of the take-home prescriptions + patient-reported adherence; US only; see medications/README)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime normalise / profile / specimen / strip / populate)
-  reference_data/                    FHIR-layer yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py), evaluation-orders (labs/service_request.py)
+  reference_data/                    FHIR-layer yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py), evaluation-orders (labs/service_request.py) + provenance-authorship (provenance/) + implant-devices (procedures/) + advance-directives and care-goals (conditions/, care-goals also encounters/) + health-assessments (assessments/) + encounter_visit_type (encounters/) + generated-narrative (the countries that get a generated `text` summary); each file's header says what it is
 ```
 
 ## FHIR resource → domain mapping (canonical table)

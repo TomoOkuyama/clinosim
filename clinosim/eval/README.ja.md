@@ -122,7 +122,7 @@ clinosim/eval/
                                   (add_eval_subparser / dispatch_eval)
   report.py                       JSON + Markdown emitter
   synthea_adapter.py              Synthea (Bundle per patient) →
-                                  clinosim NDJSON レイアウト変換 (P1-10)
+                                  clinosim NDJSON レイアウト変換
   axes/                           軸別チェック runner
     __init__.py
     structural.py                 構造整合性チェック

@@ -222,7 +222,7 @@ from clinosim.modules.physiology.engine import (
 ## Constants and configuration
 
 - **Coupling coefficients** ([`_coupling_coefficients.py`](_coupling_coefficients.py),
-  Issue #637 PR-B): every chronic-condition → state axis multiplier
+  Issue #637): every chronic-condition → state axis multiplier
   used by `initialize_state`. Named per (condition, axis) with
   citation (e.g. `CKD_RENAL_COUPLING`, `HF_SEVERE_VOLUME_COUPLING`,
   `CIRRHOSIS_COAGULATION_COUPLING`, `AFIB_CARDIAC_COUPLING`, plus
@@ -271,7 +271,7 @@ from clinosim.modules.physiology.engine import (
 clinosim/modules/physiology/
   __init__.py                        empty
   engine.py                          initialize_state / apply_* / derive_* / flag helpers
-  _coupling_coefficients.py          per-chronic-condition coupling (Issue #637 PR-B)
+  _coupling_coefficients.py          per-chronic-condition coupling (Issue #637)
   _lab_derivation_thresholds.py      analyte-formula constants (Issue #637)
   _state_coupling_thresholds.py      apply_coupling_rules constants (Issue #637)
   _vital_signs_thresholds.py         derive_vital_signs constants (Issue #637)

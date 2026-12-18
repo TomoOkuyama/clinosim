@@ -169,7 +169,7 @@ demographics 条件付き計算が Census 形状の入力を前提としてい�
 [`scripts/audit_realworld_stats_jp.py`](../../../scripts/audit_realworld_stats_jp.py)
 を参照。
 
-## Marginal-preserving prevalence (B-3)
+## Marginal-preserving prevalence
 
 各 locale の `demographics.yaml` の `chronic_prevalence[code][band]` は
 **sampled synthetic population (パイプライン入力) における target
@@ -224,8 +224,7 @@ JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は
   `Π (1 + P_prior * (m_prior→code - 1))`。
 
 これは以前の「Issue #739 で base_prev を multiplier 圧縮のために逆比例縮小
-する」対症療法 workaround を置き換える。既存の #739 downscale は新エンジン
-下では過補償になるため、follow-up 再校正 PR で revert される (B-3 phase 2)。
+する」対症療法 workaround を置き換える。#739 の downscale はロケールの `demographics.yaml` から除去済み。
 
 ## 決定論
 

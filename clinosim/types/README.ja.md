@@ -84,14 +84,16 @@ from clinosim.types import Encounter          # 便宜的な再エクスポー�
 - **依存グラフの最下層であることを意図** — ここから
   `clinosim.simulator` や `clinosim.modules.*` を import すると循環の
   恐れ。現状どのサブモジュールもこれらを import しません: 兄弟の
-  `clinosim.types.*` 以外で import する `clinosim` は `document.py` の
-  `clinosim.countries.is_jp` のみ。
+  `clinosim.types.*` 以外で import する `clinosim` は
+  `clinosim.country_profile` (`config.py` の `SupportedCountry`、
+  `document.py` では遅延 import の `country_profile`) と
+  `clinosim.codes.drugs.drug_ref` (オーダーと投薬の型の
+  `__post_init__` 内で遅延 import) のみ。
 
 ## 定数と設定
 
 - **`_UNSET_DATETIME = datetime(1970, 1, 1)` と
-  `_UNSET_DATE = date(1970, 1, 1)`** — `clinical.py` (ブロックレベル
-  コメント日付 2026-07-04) で定義し、`encounter.py` は両方を、
+  `_UNSET_DATE = date(1970, 1, 1)`** — `clinical.py` で定義し、`encounter.py` は両方を、
   `procedure.py` / `diagnosis.py` は `_UNSET_DATETIME` のみを再宣言。これらの sentinel は private (先頭アンダー
   スコア) で、`None` だと下流のシリアライズを壊す optional field の
   デフォルトにのみ使用。1970-01-01 epoch を意図的に選ぶことで下流の
@@ -108,15 +110,15 @@ from clinosim.types import Encounter          # 便宜的な再エクスポー�
 ```
 clinosim/types/
   __init__.py           上表 10 サブモジュールを再エクスポート
-  document.py           文書・ナラティブ型 (476 行 — 最大ファイル)
-  encounter.py          Encounter と隣接運用型 (412 行)
-  patient.py            PatientProfile / baseline vitals / chronic conditions (343 行)
-  population.py         集団生成中間型 (305 行)
-  config.py             SimulatorConfig と実行時設定モデル (254 行)
-  clinical.py           臨床イベント・文書・所見 (252 行)
-  output.py             コホートレベル出力メタデータ (149 行)
-  procedure.py          手術・治療手技 (93 行)
-  imaging.py            画像検査・レポート (86 行)
+  document.py           文書・ナラティブ型
+  encounter.py          Encounter と隣接運用型
+  patient.py            PatientProfile / baseline vitals / chronic conditions
+  population.py         集団生成中間型
+  config.py             SimulatorConfig と実行時設定モデル
+  clinical.py           臨床イベント・文書・所見
+  output.py             コホートレベル出力メタデータ
+  procedure.py          手術・治療手技
+  imaging.py            画像検査・レポート
   identity.py, staff.py, microbiology.py, allergy.py, antibiotic.py,
   diagnosis.py, hai.py, device.py, triage.py, family_history.py,
   drug_safety.py, longitudinal.py, enricher.py, medication_course.py,
@@ -130,7 +132,7 @@ clinosim/types/
 pytest tests/unit -k types -q
 ```
 
-`clinosim.types` を import するテストファイルは約 290。純粋なデータ型
+`clinosim.types` を import するテストファイルは数百。純粋なデータ型
 なので、消費側コードを通じて間接的にテストされます。直接的な型テスト
 は `__post_init__` 正規化と StrEnum wire 値に焦点。
 

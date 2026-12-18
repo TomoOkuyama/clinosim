@@ -69,8 +69,8 @@ module から直接 import する (Issue #545 rename)。
     に移動済み)。
   - `reference_data.py` — profile URI、canonical URL、code-system
     URL。`_JP_CONDITION_SEVERITY_CS` を含む。
-  - `inline_bb.py` — まだ 7 clinical-domain subpackage に split され
-    ていない legacy inline building-block builder。11 `_bb_*` 関数
+  - `inline_bb.py` — clinical-domain subpackage に置かず
+    ここに残る inline building-block builder。11 `_bb_*` 関数
     (`_bb_patient`, `_bb_coverage`, `_bb_encounters`,
     `_bb_conditions`, `_bb_occupation`, `_bb_vitals`,
     `_bb_medication_requests`, `_bb_discharge_medication_requests`,
@@ -88,7 +88,7 @@ module から直接 import する (Issue #545 rename)。
     コードを蓄積し、`fhir_r4/` の隣に `catalog/codes-used.ndjson` を書く
     (Issue #3762)。
   - `ed_reattribution.py` — via-ED 入院のリソースを IMP encounter から
-    合成 ED bridge encounter に振り分ける処理 (N-3 PR #810 chain。文書の
+    合成 ED bridge encounter に振り分ける処理 (文書の
     walker `reattribute_encounter_to_ed_bridge` は Issue #4193 で削除し、
     ED 記録とトリアージ記録は文書の builder が自ら振り分ける。時刻の walker `reattribute_ed_phase_by_time` は Issue #4234 で削除し、振り分け対象のリソースはすべて builder が encounter を設定する。Issue #3672: ED 窓 `[入院 - admitted_ed_stay(), 入院)` に時刻が入るオーダー・結果・投与・処置は
     bridge に載せる。Issue #3866: MedicationAdministration は `context` に持ち、ImagingStudy は `started`、画像検査報告書 Composition は記述対象 ImagingStudy の開始時刻で判定する。Issue #3888: bridge に載る MedicationRequest / ServiceRequest の requester はその入院の `ed_physician_id` とし、requester を写す recorder / performer も同じにする。ED 医師が無い入院は requester を変えない) と、
@@ -216,7 +216,7 @@ clinosim/modules/output/fhir_r4/lib/
   inline_bb.py                       11 legacy _bb_* builder (拡張しない — 新規は domain subpackage へ)
   generator_metadata.py              _generator_metadata.json sidecar emission
   used_codes.py                      使用コードカタログの蓄積器 (catalog/codes-used.ndjson)
-  ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order (N-3 PR #810)
+  ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order
   ids.py                             CLINOSIM_IDENTIFIER_SYSTEM_PREFIX + structural_key_system + derive_opaque_id + wrap_as_identifier
 ```
 

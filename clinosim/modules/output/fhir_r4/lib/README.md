@@ -74,8 +74,8 @@ rename).
     `_RATE_ADJUSTMENT_SUFFIX_RE` regex).
   - `reference_data.py` — profile URIs, canonical URLs, code-system
     URLs including `_JP_CONDITION_SEVERITY_CS`.
-  - `inline_bb.py` — legacy inline building-block builders that
-    were not yet split into the seven clinical-domain subpackages;
+  - `inline_bb.py` — inline building-block builders that
+    stay here instead of in a clinical-domain subpackage;
     exports 11 `_bb_*` functions
     (`_bb_patient`, `_bb_coverage`, `_bb_encounters`,
     `_bb_conditions`, `_bb_occupation`, `_bb_vitals`,
@@ -94,7 +94,7 @@ rename).
     `catalog/codes-used.ndjson` next to `fhir_r4/` (Issue #3762).
   - `ed_reattribution.py` — the ED routing of a via-ED admission's
     resources from the IMP encounter to its synthetic ED bridge encounter
-    (N-3 PR #810 chain; the document walker `reattribute_encounter_to_ed_bridge`
+    (the document walker `reattribute_encounter_to_ed_bridge`
     was removed by Issue #4193, the document builders route the ED note and
     ED triage note themselves; the time walker `reattribute_ed_phase_by_time` was removed by Issue #4234, every builder of a routed resource sets its encounter. Issue #3672: orders, results, doses and
     procedures dated in the ED window `[admission - admitted_ed_stay(), admission)` go to the bridge; Issue #3866: a MedicationAdministration carries it in its `context`, an ImagingStudy is dated by `started`, and the imaging-report Composition by the start of the ImagingStudy it describes; Issue #3888: a MedicationRequest or ServiceRequest on the bridge is requested by the stay's `ed_physician_id`, with the recorder / performer that repeats the requester, and keeps its requester when the stay has no ED physician),
@@ -223,7 +223,7 @@ clinosim/modules/output/fhir_r4/lib/
   inline_bb.py                       11 legacy _bb_* builders (do not extend — split to domain subpackages instead)
   generator_metadata.py              _generator_metadata.json sidecar emission
   used_codes.py                      used-codes catalog accumulator (catalog/codes-used.ndjson)
-  ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order (N-3 PR #810)
+  ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order
   ids.py                             CLINOSIM_IDENTIFIER_SYSTEM_PREFIX + structural_key_system + derive_opaque_id + wrap_as_identifier
 ```
 

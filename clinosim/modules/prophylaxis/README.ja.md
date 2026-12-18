@@ -29,7 +29,7 @@ Enoxaparin が有効な薬剤と major / 禁忌ペアを形成する
 (`drug_safety.check_candidate_against_active`、Issue #1087)。
 入院中に合併症が開始した治療量の抗凝固薬(id に `-COMPTX-`、Issue #3864)は、それ以前の予防投与を取り消さない。予防投与はその指示の時刻で終わる(それより前に始まっていた場合は投与しない)。出血性の合併症が書いた予防薬の中止マーカーは、退院後に `order.supersede.drop_doses_after_stop` がそれ以降の投与を除く。
 
-**Out of scope (post-MVP)**:
+**Out of scope**:
 - ストレス潰瘍予防 (ICU での PPI) — 別プロトコル。
 - VAP bundle (頭部挙上、クロルヘキシジン口腔ケア) — nursing
   enricher の担当。
@@ -148,7 +148,6 @@ byte-identical である。
 clinosim/modules/prophylaxis/
 ├── __init__.py            # public API re-export
 ├── engine.py              # rule loader + skip dispatch + order builder
-├── renal_dose.py          # クレアチニン系列、用量期間 (純関数)
 ├── enricher.py            # POST_ENCOUNTER order 75 entrypoint + 日次 MAR 行
 ├── reference_data/
 │   └── prophylaxis_rules.yaml

@@ -124,7 +124,7 @@ builders pair them cleanly at emit time. The JP path continues to
 pin `MedicationRequest.status = "completed"` (see Purpose); the MAR side
 carries `effectiveDateTime` = the cycle Day-1 administration
 timestamp. Multi-day infusion drug expansion (e.g. FOLFOX's 46-h
-5-FU) is a follow-up slice — the current MVP emits one MAR per
+5-FU) is not expanded — one MAR is emitted per
 Day-1 drug.
 
 ## Public API

@@ -129,10 +129,9 @@ gate) のみを提供する。
    (engine + enricher フル setup) を作る。**計算ロジックを sdoh に
    混入させない**。
 
-要介護度 (care_level) の FHIR 出力は元々 `_fhir_sdoh.py` に同居
-していたが、PR2 G2 (2026-06-24) で single-responsibility 分離のため
-独立 module 化した — 複雑度の高い SDOH は同じく独立化するのが
-定着パターン。
+要介護度 (care_level) の FHIR 出力は smoking / alcohol の出力とは別の
+module (`output/fhir_r4/encounters/care_level.py`) である — 複雑度の高い
+SDOH は同じく独立 module にするのが定着パターン。
 
 ## Output surface (consumers)
 
@@ -154,8 +153,7 @@ pytest tests/integration -k sdoh -q   # FHIR 出力
 - [`tests/unit/modules/sdoh/test_sdoh_engine.py`](../../../tests/unit/modules/sdoh/test_sdoh_engine.py)
   — loader shape + caching。
 - [`tests/unit/modules/sdoh/test_sdoh_codes.py`](../../../tests/unit/modules/sdoh/test_sdoh_codes.py)
-  — SNOMED コードの authoritative + active concept 検証
-  (PR #68 + PR2 update)。
+  — SNOMED コードの authoritative + active concept 検証。
 - [`tests/unit/output/test_sdoh_csv.py`](../../../tests/unit/output/test_sdoh_csv.py)
   — 患者 CSV 行の smoking / alcohol カラム。
 - [`tests/integration/test_fhir_sdoh.py`](../../../tests/integration/test_fhir_sdoh.py)

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Post-emit resource-shape passes (PR3, folds Issue #556) applied to
+Post-emit resource-shape passes (Issue #556) applied to
 every resource a `_bb_*` builder returns: datetime / instant
 normalisation across timezones (JST vs UTC), JP Core / JP-CLINS /
 US Core profile URI assertion + JP eCS must-support field
@@ -59,7 +59,7 @@ resource — not as a separate pass over an assembled bundle.
     code `"0X0XXXXXXXXX0000"`, display `"ダミー用法コード"` fixed by the
     profile, the usage in `timing.code.text`; Issue #3130) — used only when
     `_resolve_mhlw_usage_code_and_display(drug_text, freq, period, period_unit,
-    route_text)` (Issue #817, PRs #836/#837/#838/#840/#841) cannot
+    route_text)` (Issue #817) cannot
     map the (drug, cadence, route) tuple to a real
     `MedicationUsage_ePrescription` code. The resolver dispatch order
     is: (1) **route filter** — non-oral routes
@@ -78,16 +78,10 @@ resource — not as a separate pass over an assembled bundle.
     `_DRUG_IMPLIED_FREQ_{QD,BID,TID}` sets. These dispatch tables are
     yaml-backed module constants loaded from
     `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` and
-    `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml`. Reaches ~85.9% real-code
-    coverage (all coded records are 100% semantically correct — MHLW
-    oral code is emitted **only** on `route.text=="経口"`) on the
-    JP p=10000 s500 sample. The remaining ~14.1% dummy is
-    MHLW-CS-unmappable routes (吸入 10,175 / 静注 3,022 / 皮下注 2,675
-    / etc.) — spec-legit per JP-CLINS fixture.
-    Prior wave (PR #836/#837/#838 pre-route-filter) reported ~97.6%
-    coverage, but that included ~13,796 semantically-wrong records
-    (IV/inhaled drugs given oral 服用 codes). The current lower
-    numeric coverage is a semantic-correctness win, not a regression,
+    `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml`. A real code is emitted only when it is semantically right: the MHLW oral
+    code goes only on `route.text=="経口"`, and routes the MHLW CodeSystem
+    cannot map (inhaled, intravenous, subcutaneous, …) keep the dummy code,
+    which the JP-CLINS fixture allows. The module also holds the
     period-of-use extension URL (`_JP_MEDICATION_DOSAGE_PERIOD_OF_USE_EXT_URL`),
     UCUM day code (`_UCUM_DAY_CODE = "d"`,
     `_UCUM_DAY_UNIT_JA = "日"`), and the JP resource-instance

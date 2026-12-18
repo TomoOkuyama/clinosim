@@ -37,7 +37,7 @@ simulator consumes.
   / temperature), delirium-risk beta parameters (with elderly +
   dementia premium), chronic-condition activation with `_generate_stage`
   weighted stage sampling and `STAGE_SEVERITY` score lookup
-  (Issue #637 PR-D refactor), home-medication derivation from the
+  (Issue #637 refactor), home-medication derivation from the
   disease profile, insurance sampling per country / age, display-name
   ordering + emergency-contact name sampling. Also a deterministic
   `create_test_patient()` fixture in `test_patient.py`.
@@ -225,7 +225,7 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
     — chronic-condition onset date sampling. The onset never precedes the birthday at the condition's minimum onset age (`locale/shared/chronic_onset_min_age.yaml`, taken in calendar years); a person still below that age at the anchor does not carry the condition (Issue #3834).
   - `CHRONIC_{CONTROLLED_PROBABILITY,SEVERITY_MILD_PROBABILITY}`.
 - **Stage + severity tables**: [`_severity_activation.py`](_severity_activation.py)
-  (Issue #637 PR-D) —
+  (Issue #637) —
   - Per-condition stage weight tuples (e.g. CKD, NYHA, GOLD),
     validated at import to sum to 1.0.
   - `STAGE_SEVERITY: dict[str, dict[str, float]]` — loaded at import
@@ -252,7 +252,7 @@ clinosim/modules/patient/
   activator.py                         activate_patient orchestrator
   _patient_activator_thresholds.py     named thresholds (478 LOC, Issue #637)
   _marital.py                          marital status + contact relationship from locale marital_status.yaml (Issue #3189)
-  _severity_activation.py              chronic-condition stage + severity tables (Issue #637 PR-D)
+  _severity_activation.py              chronic-condition stage + severity tables (Issue #637)
   stroke_sequela_stages.py             public I69.x mRS stage labels + weights (Issue #4129)
   medication_timeline.py               home medications in effect on a day (Issue #3199)
   dialysis_marker.py                   maintenance-dialysis marker of a CKD stage G5 person, derived from the person id and a salt (Issue #4644)

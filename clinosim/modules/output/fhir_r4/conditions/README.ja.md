@@ -26,8 +26,7 @@ MedicationRequest の reasonReference 等が encounter primary reason
   + `primary_condition_ref_from_codes` + `is_chronic_primary` +
   `_matching_chronic_index` + `_icd_base` (canonical
   primary-Condition resolver)、`_ecs_diagnosis_type_extension`,
-  `_bodysite_for`, `_jfagy_coding_for_category` (JP 固有 fragment
-  builder)。
+  `_bodysite_for` (fragment builder)。
 - **Out of scope**: `Immunization` (これは
   [`../procedures/immunization.py`](../procedures/immunization.py)
   に住み、conditions/ ではない — immunization は臨床的には condition

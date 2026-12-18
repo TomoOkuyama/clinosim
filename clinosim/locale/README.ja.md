@@ -57,8 +57,8 @@ from clinosim.locale.text import (
 )
 ```
 
-上記はよく使う部分集合: `clinosim.locale.loader` は `__all__` に 96 名
-— `load_*` 関数 60 個と表示 / コード lookup ヘルパー (`drug_code` /
+上記はよく使う部分集合: `clinosim.locale.loader` は `__all__` に 103 名
+— `load_*` 関数 62 個と表示 / コード lookup ヘルパー (`drug_code` /
 `lab_code` / `map_diagnosis_code` / `department_display` /
 `lab_display` / `lab_result_display` (定性結果、`shared/lab_result_terms.yaml`、
 Issue #3031) / `condition_stage_display` (病期ラベル、
@@ -104,7 +104,7 @@ Issue #3031) / `condition_stage_display` (病期ラベル、
 - **`_country_dir(country)`** — locale ディレクトリは国コードの小文字。
   対応国は `country.yaml` を持つディレクトリ
   (`clinosim.country_profile.supported_countries`)。
-- **P2-14 セーフガード** — `_country_dir` は解決後のディレクトリ名
+- **セーフガード** — `_country_dir` は解決後のディレクトリ名
   が `_` で始まるものを全て拒否します。これにより `_template/`
   (新規 locale scaffold) が実 country として使用不可能になります —
   `country="_template"` は `ValueError` を投げます。新規国追加時に
@@ -122,8 +122,8 @@ Issue #3031) / `condition_stage_display` (病期ラベル、
 clinosim/locale/
   __init__.py                     (意図的に空 — .loader / .text から
                                    直接 import)
-  loader.py                       再 export facade (96 名、うち公開
-                                   load_* 関数 60)
+  loader.py                       再 export facade (103 名、うち公開
+                                   load_* 関数 62)
   _io.py                          共有 YAML プリミティブ (_LOCALE_DIR /
                                    _country_dir /
                                    _load_yaml / fallback 既定値)
@@ -148,7 +148,7 @@ clinosim/locale/
                                    (Issue #3140。clinosim.country_profile が
                                    読み込み・検証する。
                                    docs/design-guides/country-profile-spec.ja.md)
-  us/                             US 固有バンドル (23 YAML):
+  us/                             US 固有バンドル (25 YAML):
                                    addresses / ambulatory_visit_length /
                                    care_practice / ckd_under60_prevalence /
                                    clinic_calendar /
@@ -161,13 +161,15 @@ clinosim/locale/
                                    family_history_prevalence / formatting
                                    / identity / immunization_schedule /
                                    population_genetics /
+                                   maintenance_dialysis_share / sogi_demographics /
                                    marital_status (性・年齢階級別の
                                    国勢調査の配偶関係と、それに条件付けた
                                    緊急連絡先の続柄、Issue #3189) /
                                    names / reference_range_lab
-  jp/                             JP 固有バンドル (31 YAML — US 集合から
-                                   ckd_under60_prevalence と
-                                   code_mapping_drug を除き、
+  jp/                             JP 固有バンドル (37 YAML — US 集合から
+                                   ckd_under60_prevalence、
+                                   code_mapping_drug、sogi_demographics を除き、
+                                   code_mapping_{icd10_form,loinc,medication_category,procedure_receipt,snomed} /
                                    care_level_rates /
                                    code_mapping_microbiology /
                                    code_mapping_microbiology_susceptibility
@@ -182,7 +184,7 @@ clinosim/locale/
                                    practitioner_qualifications /
                                    checkup_questionnaire /
                                    encounter_type_profiles を追加)
-  shared/                         locale 間共有データ (42 YAML)。例:
+  shared/                         locale 間共有データ (43 YAML)。例:
                                    actuarial_life_table / chemo_regimens
                                    (化学療法 regimen ライブラリ) /
                                    chronic_followup / chronic_medications

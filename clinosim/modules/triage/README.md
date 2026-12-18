@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Tier 1 #3 α-min-2 always-on AD-55 Module. On every ED (emergency)
+Always-on module (AD-55). On every ED (emergency)
 encounter, samples a triage level (JTAS in JP / ESI in US) and an
 arrival mode (walk-in / ambulance / private_vehicle / police /
 helicopter), then writes the result to `Encounter.triage_data`
@@ -102,7 +102,7 @@ from clinosim.modules.triage.arrival_vitals import (
 
 ## Determinism
 
-- Sub-seed offset `0x5452` (`"TR"`, Tier 1 #3 α-min-2 PR1) —
+- Sub-seed offset `0x5452` (`"TR"`) —
   registered in [`clinosim/seeding.py`](../../seeding.py) via
   `ENRICHER_SEED_OFFSETS["triage"]`.
 - Per-encounter RNG:

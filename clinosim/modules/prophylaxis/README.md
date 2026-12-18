@@ -34,7 +34,7 @@ prophylaxis ends at that order (and is not given when it was earlier); a stop
 marker for the prophylaxis drug written by a bleeding complication cuts its
 doses after the stay (`order.supersede.drop_doses_after_stop`).
 
-**Out of scope (post-MVP)**:
+**Out of scope**:
 - Stress-ulcer prophylaxis (PPI on ICU) — separate protocol.
 - VAP bundle (head-of-bed elevation, chlorhexidine mouthcare) —
   belongs to nursing enricher.
@@ -173,7 +173,6 @@ dispatch) — the yaml alone does not activate a rule.
 clinosim/modules/prophylaxis/
 ├── __init__.py            # public API re-export
 ├── engine.py              # rule loader + skip dispatch + order builder
-├── renal_dose.py          # creatinine series, dose periods (pure)
 ├── enricher.py            # POST_ENCOUNTER order 75 entrypoint + daily MAR rows
 ├── reference_data/
 │   └── prophylaxis_rules.yaml

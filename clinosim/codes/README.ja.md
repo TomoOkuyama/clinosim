@@ -17,7 +17,7 @@ CIF (Clinosim Intermediate Format) はコードのみを保持し、表示テキ
 
 - **In scope**: clinosim が出力する全臨床コードシステムの統一 lookup、
   多言語表示解決、canonical FHIR system-URI マッピング
-  (`_BUILTIN_URIS` に 79 URI 登録)、curated コードデータ YAML、
+  (`_BUILTIN_URIS` に 110 URI 登録)、curated コードデータ YAML、
   Encounter リソース向け HL7 v2/v3 語彙 StrEnum、再現性のために
   キャプチャした authoritative-source JSON 断片 (`authoritative/`)。
 - **Out of scope**: locale-scoped データ (氏名 / 住所 / フォーマット
@@ -26,7 +26,7 @@ CIF (Clinosim Intermediate Format) はコードのみを保持し、表示テキ
 
 ## 公開 API
 
-`clinosim.codes.__all__` は 16 名:
+`clinosim.codes.__all__` は 18 名:
 
 ```python
 from clinosim.codes import (
@@ -40,6 +40,8 @@ from clinosim.codes import (
     system_key_for_uri,            # (uri) -> str | None  (get_system_uri の逆引き)
     system_key_for,                # (kind, country) -> str  (例: ("diagnosis","JP")→"icd-10-mhlw")
     slug_to_code,                  # (system_key) -> dict[str, str]  (yaml の `slug_to_code:` ブロック)
+    slug_sex_to_code,              # (system_key) -> dict[str, dict[str, str]]  (yaml の `slug_sex_to_code:` ブロック: slug -> 性別 -> コード)
+    withholds_coding_display,      # (system_key_or_uri) -> bool  (そのシステムの Coding に `display` を付けないとき True。例: CPT)
     data_table,                    # (name) -> dict  (codes/data/<name>.yaml のコピー)
     is_english_only_system,        # (system_key_or_uri) -> bool
     ENGLISH_ONLY_SYSTEM_PREFIXES,  # 英語のみの CodeSystem の URI プレフィックス tuple
@@ -111,7 +113,7 @@ Encounter が本値と `admit_source_encounter_id` (母親の分娩 Encounter �
 - **`_DATA_DIR`** = `Path(__file__).parent / "data"` — per-system
   YAML ファイル配置場所。
 - **`_BUILTIN_URIS`** — clinosim が出力する全コードシステムの
-  short-key → canonical URI マッピング (79: ICD variants / LOINC /
+  short-key → canonical URI マッピング (110: ICD variants / LOINC /
   SNOMED CT / RxNorm / JLAC10 / YJ / HOT7/9/13 / K-codes / JP-Core
   NamingSystem / HL7 v2/v3/FHIR terminology CodeSystem / JP-CLINS eCS
   Nocoded / gap-fill 用の clinosim-owned CodeSystem — URI ごとの
@@ -130,7 +132,7 @@ Encounter が本値と `admit_source_encounter_id` (母親の分娩 Encounter �
 
 ```
 clinosim/codes/
-  __init__.py                     公開 API (16 export)
+  __init__.py                     公開 API (18 export)
   loader.py                       CodeSystem dataclass、lookup / display /
                                   code_exists / code_system / system_keys /
                                   get_system_uri / system_key_for(_uri) /
@@ -160,12 +162,22 @@ clinosim/codes/
   us_core_package.py              US Core のプロファイルのアドレスとカテゴリの表示: 同梱パッケージから読む
   upstream.py                     上流ファイルを公開されたまま読む共有のキャッシュ付きローダー (docs/design-guides/upstream-files-spec.ja.md)
   upstream/                       無変更で同梱する上流ファイル (SNOMED CT Global Patient Set の zip、CDC の CVX ファイル、CDC の ICD-10-CM リリース zip、US Core パッケージ、LOINC のリリースファイル 3 つとライセンス文)
+  tho.py                          HL7 が所有する CodeSystem の英語表示。同梱した HL7 のファイルから読む
+  concept_labels.py               検査・測定・文書・スクリーニング項目に対する clinosim 独自の日本語表記
+  snomed_content.py               利用者が使ってよい内容から SNOMED CT の preferred term を取り込む (`clinosim terminology fetch snomed-ct`)
+  sources.py / sources.yaml       外部の用語集の一覧: 提供元、対象国、版、ライセンス、帰属表示
+  fetched.py / fetched_*.yaml     取得が必要なソース: 導入済みか、ライセンス承諾、ローカルキャッシュのテキスト
+  terminology_cache.py            外部の用語パッケージの検索とダウンロード
+  refresh.py                      同梱ソースの更新方法 (`clinosim terminology refresh`)
+  update_check.py / update_watch.py  提供元が新しい版を公開したかの確認と、週次の監視が起票する Issue
+  notices.py / third_party_notices.yaml  生成した各出力ディレクトリに書く第三者表示
+  provenance.py / display_provenance.yaml  各レジストリの表示文の出どころと、その主張の検査
   ucum.py                         FHIR Quantity 用 UCUM 単位
   yj.py                           YJ / HOT の JP 薬剤コード形式と
                                   MEDIS マスターで照合済みの YJ コード
                                   (clinosim が使うコードだけを同梱、
                                   Issue #4026)
-  data/                           YAML 85 件: コードシステム (下の
+  data/                           YAML 74 件: コードシステム (下の
                                   「対応コードシステム」参照) と curated
                                   カタログ (drugs / frequency tokens /
                                   FHIR profile map / value set /
@@ -182,7 +194,7 @@ clinosim/codes/
 pytest tests/unit -k codes -q
 ```
 
-`clinosim.codes` を参照するテストファイルは約 100。フォールバック
+`clinosim.codes` を参照するテストファイルは 300 超。フォールバック
 チェーン、システム URI 解決、`system_key_for` 国別 dispatch、
 JP-only-display 検出、システム別データ形状不変条件を網羅。
 
@@ -199,7 +211,7 @@ JP-only-display 検出、システム別データ形状不変条件を網羅。
 | # | 原則 | 説明 |
 | --- | --- | --- |
 | 1 | **英語がプライマリデータ** | 各コードは `en` フィールド必須。他言語は翻訳オプション。 |
-| 2 | **権威ある情報源との整合** | コード値と英語表示は公式団体 (CMS / NLM / AMA / WHO / MHLW / MEDIS / JCCLS …) の最新リリースに追従。 |
+| 2 | **権威ある情報源との整合** | コード値と英語表示は公式団体 (CMS / NLM / AMA / WHO / MHLW / MEDIS / JSLM …) の最新リリースに追従。 |
 | 3 | **locale 非依存** | コードシステムは国際標準。`clinosim/locale/` には culture 依存データのみ (氏名 / 住所 …)。 |
 | 4 | **コードが真実** | CIF は `code` + `system` のみ保持。表示は導出 (出力時に検索)。 |
 | 5 | **フォールバックチェーン** | 要求言語 → 英語 → コード自身 (必ず何かを返す)。 |
@@ -216,7 +228,7 @@ JP-only-display 検出、システム別データ形状不変条件を網羅。
 | `icd-10-mhlw` | JP MHLW ICD-10 (2013 registry) | `http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full` | MHLW / JP-Core — コードデータは `icd-10` に alias |
 | `loinc` | LOINC | `http://loinc.org` | Regenstrief LOINC |
 | `snomed-ct` | SNOMED CT | `http://snomed.info/sct` | IHTSDO |
-| `jlac10` | JLAC10 | `urn:oid:1.2.392.200119.4.1005` | JCCLS |
+| `jlac10` | JLAC10 | `urn:oid:1.2.392.200119.4.1005` | JSLM |
 | `rxnorm` | RxNorm | `http://www.nlm.nih.gov/research/umls/rxnorm` | NLM RxNorm |
 | `yj` | YJ code | `http://capstandard.jp/iyaku.info/CodeSystem/YJ-code` | JP Core / capstandard; MHLW YJ master |
 | `hot7` | HOT7 (JP MEDIS) | `http://medis.or.jp/CodeSystem/master-HOT7` | MEDIS — URI のみ、コードデータなし (Issue #2347) |
@@ -233,42 +245,22 @@ JP-only-display 検出、システム別データ形状不変条件を網羅。
 
 ### HL7 terminology CodeSystem (データ付き)
 
-| キー | コード数 |
-| --- | --- |
-| `hl7-condition-clinical` / `hl7-condition-ver-status` | 6 + 6 |
-| `hl7-admit-source` / `hl7-discharge-disposition` | 4 + 4 |
-| `hl7-allergyintolerance-clinical` / `hl7-allergyintolerance-verification` | 3 + 5 |
-| `hl7-observation-interpretation` | 14 |
-| `hl7-practitioner-role` / `hl7-subscriber-relationship` | 6 + 7 |
-| `hl7-v3-actreason` / `hl7-v3-administrativegender` / `hl7-v3-maritalstatus` | 4 + 3 + 6 |
-| `hl7-endpoint-connection-type` / `hl7-endpoint-payload-type` | 1 + 1 |
-| `hl7-v2-0131` / `hl7-v3-rolecode` | 1 + 13 |
+`data/` には、clinosim が出力する HL7 所有の CodeSystem ごとに 1 つのレジストリがあります: `hl7-admit-source`, `hl7-allergyintolerance-clinical`, `hl7-allergyintolerance-verification`, `hl7-condition-category`, `hl7-condition-clinical`, `hl7-condition-ver-status`, `hl7-data-absent-reason`, `hl7-diagnosis-role`, `hl7-discharge-disposition`, `hl7-endpoint-connection-type`, `hl7-endpoint-payload-type`, `hl7-immunization-origin`, `hl7-observation-category`, `hl7-observation-interpretation`, `hl7-organization-type`, `hl7-practitioner-role`, `hl7-provenance-participant-type`, `hl7-referencerange-meaning`, `hl7-subscriber-relationship`, `hl7-v2-0131`, `hl7-v3-actcode`, `hl7-v3-actpriority`, `hl7-v3-actreason`, `hl7-v3-administrativegender`, `hl7-v3-maritalstatus`, `hl7-v3-nullflavor`, `hl7-v3-participationtype`, `hl7-v3-rolecode`, `hl7-v3-tribalentityus`。各レジストリは clinosim が使うコードを列挙し、英語表示は `upstream/` に無変更で同梱した HL7 自身のファイルから読みます (`tho.py`)。
 
 ### JP 固有 gap-fill および構造 CodeSystem
 
-| キー | コード数 |
+| キー | 内容 |
 | --- | --- |
-| `jp-care-level` | 8 |
-| `jpfhir-doc-section` | 42 |
-| `jpfhir-doc-typecodes` | 6 |
-| `jpfhir-eCheckup-section` | 7 |
-| `jpfhir-eCheckup-report-category` | 9 |
-| `jpfhir-eCheckup-program-service` | 10 |
-| `jpfhir-eCheckup-observation` | 5 |
-| `condition-short-name` | 253 |
-| `clinosim-nursing-scores` | 1 |
-| `bcp-47-language` | 2 |
+| `jp-care-level` | 要介護度 |
+| `condition-short-name` | 病名の短縮名 |
+| `clinosim-nursing-scores` | 看護評価スコア |
+| `bcp-47-language` | 言語タグ |
+
+JP-CLINS、JP-eCheckup、JP Core の CodeSystem (`jpfhir-doc-section`、`jpfhir-doc-typecodes`、`jpfhir-eCheckup-*` など) にはレジストリファイルがありません。コードと表示は取得した JAMI のパッケージから読みます (`fetched_systems.yaml`、`clinosim terminology fetch --country jp`)。
 
 ### URI のみ登録 (YAML データなし)
 
-`_BUILTIN_URIS` には、clinosim が参照するが文字列表示は不要な
-システムの URI も登録されています — HOT9、HOT13、medication-nocoded、
-UCUM、HL7 v2 / v3 / terminology 追加系 (v2-0092、v2-0203、
-v2-0360、service-type、referencerange-meaning、organization-type、
-condition-category、location-physical-type、
-ParticipationType、ActCode、ObservationCategory、
-DiagnosticServiceSection)、US Core documentreference-category。
-解決は `get_system_uri()`、`lookup()` はコード自身にフォールバック。
+`_BUILTIN_URIS` には、レジストリファイルを持たないシステムの URI も登録されています — HOT9、HOT13、medication-nocoded、UCUM、clinosim が名前だけ参照する HL7 v2 / v3 / terminology 系 (v2-0092、v2-0203、v2-0360、service-type、location-physical-type、coverage-class、DiagnosticServiceSection など)、`jlac10` (コードと名称は取得した jpfhir-terminology パッケージから読む)、`fetched_systems.yaml` に挙げた JP のシステム。解決は `get_system_uri()`、`lookup()` はコード自身にフォールバック。
 
 ## YAML スキーマ
 
@@ -404,11 +396,5 @@ Condition display が近似 prefix マッチにフォールバック。
 - **SNOMED CT**: 国際リリース月次 → 年 1 回安定版を追従。
 - **RxNorm**: 週次更新 (毎週月曜) → 年 1 回安定版を追従。
 - **WHO ICD-10**: 更新まれ (現行 2019)。
-- **JP Core / JP-CLINS eCS**: `.github/jp-validator-pins.env` の
-  JP Core `1.1.7` と、
-  `.github/workflows/jp-clins-lab-compliance-gate.yml` が assert する
-  JP-CLINS package version (現在 `1.13.0`) に追従。v1.12.0 → v1.13.0
-  差分は additive terminology のみ (hepatitis serology + labo split の
-  9 新規 ValueSet)、clinosim が emit する StructureDefinition canonical
-  URL に変更なし。
+- **JP Core / JP-CLINS eCS**: clinosim が読む版は、マニフェスト `sources.yaml` の `jp-core` と `jp-clins` に書かれた版 (このリリースでは JP-CLINS `1.13.0`、JP Core `1.2.0`)。週次の更新監視 (`.github/workflows/terminology-update-watch.yml`) が新しい版を報告する。
 - 内部 short key は安定。YAML 構造変更は major version bump。

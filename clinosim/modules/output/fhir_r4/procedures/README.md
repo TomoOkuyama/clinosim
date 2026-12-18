@@ -163,7 +163,7 @@ Not applicable — pure builders over CIF procedures / immunizations /
 - **Immunization emit** — CVX system + lot number written from
   `ImmunizationRecord.lot_number`; SHA-256-based lot generation
   lives in [`../../../immunization/engine.py`](../../../immunization/engine.py)
-  (P1-7 fix — Python builtin `hash()` is salted per interpreter).
+  (not Python's builtin `hash()`, which is salted per interpreter).
 - **Device emit** — reads `extensions["device"]` (populated by
   [`../../../device/enricher.py`](../../../device/enricher.py) at
   POST_ENCOUNTER order=70). `DeviceUseStatement.timingPeriod` is

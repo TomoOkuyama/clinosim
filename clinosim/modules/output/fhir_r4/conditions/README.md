@@ -27,8 +27,7 @@ primary reason points at the SAME `Condition.id` everywhere.
   + `primary_condition_ref_from_codes` + `is_chronic_primary` +
   `_matching_chronic_index` + `_icd_base` (canonical
   primary-Condition resolver); `_ecs_diagnosis_type_extension`,
-  `_bodysite_for`, `_jfagy_coding_for_category` (JP-specific
-  fragment builders).
+  `_bodysite_for` (fragment builders).
 - **Out of scope**: `Immunization` (that lives in
   [`../procedures/immunization.py`](../procedures/immunization.py),
   not here — immunization is a Procedure family FHIR resource

@@ -24,9 +24,9 @@
 
 | ファイル | 軸 | チェック数 | 備考 |
 | --- | --- | :-: | --- |
-| `structural.py` | Structural | 5 (MVP) | FHIR 適合性 — id ユニーク性、参照整合性、必須フィールド、`meta.profile` 宣言、`resourceType` 一貫性。 |
-| `clinical.py` | Clinical | 7 (5 MVP + 2 P1-9) | 一貫性チェック — 生理学-lab 整合性、medication-lab コヒーレンス (warfarin)、矛盾検出。 |
-| `locale.py` | Locale | country ごとに 5 (MVP) | 言語 + code system 適合性。JP: Condition の日本語 display、lab の JLAC10 / LOINC、medication の YJ、JP Core `meta.profile`、氏名順。US: ASCII のみの display、medication の RxNorm、lab の LOINC、日本語漏出なし、practitioner 氏名順。 |
+| `structural.py` | Structural | 5 | FHIR 適合性 — id ユニーク性、参照整合性、必須フィールド、`meta.profile` 宣言、`resourceType` 一貫性。 |
+| `clinical.py` | Clinical | 7 | 一貫性チェック — 生理学-lab 整合性、medication-lab コヒーレンス (warfarin)、矛盾検出。 |
+| `locale.py` | Locale | country ごとに 5 | 言語 + code system 適合性。JP: Condition の日本語 display、lab の JLAC10 / LOINC、medication の YJ、JP Core `meta.profile`、氏名順。US: ASCII のみの display、medication の RxNorm、lab の LOINC、日本語漏出なし、practitioner 氏名順。 |
 | `jp_clins_lab_compliance.py` | JP-CLINS | 3 ratio (JP のみ) | JP-CLINS `JP_Observation_LabResult_eCS` の自己測定 — CS 使用率 / display 一致率 / dual-slot 充足率。eCS が Open slicing (未知 coding は silently 受容) を使うため、validator 非依存で意図的に自前計測している。 |
 | `jp_core_compliance.py` | JP Core | 7 (JP のみ) | JP Core must-support の narrow gate — Patient の profile / identifier / family+given 氏名 / 漢字表記、Encounter の class / period、MedicationRequest の medication coding。 |
 | `us_core_compliance.py` | US Core | 7 (US のみ) | US Core must-support の narrow gate — Patient の identifier / family+given 氏名 / birthsex、race・ethnicity extension 形状、Encounter class (v3 ActCode)、Condition category system。 |

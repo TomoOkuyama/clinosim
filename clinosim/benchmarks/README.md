@@ -69,8 +69,6 @@ from the cohort producer (`clinosim.simulator`, AD-16).
   `lactate_threshold_baseline` takes a `threshold: float = 2.0`
   argument (mmol/L; first-window lactate above it predicts sepsis,
   Surviving Sepsis 2021-style rule; a missing lactate scores 0).
-  Originally flagged for extraction in
-  [`docs/reviews/2026-08-09-constants-audit.md`](../../docs/reviews/2026-08-09-constants-audit.md).
 - **AKI-detection creatinine delta** — `creatinine_delta_baseline`
   takes a `threshold: float = 0.3` argument (mg/dL rise between the
   first-day baseline creatinine and the peak during the encounter).

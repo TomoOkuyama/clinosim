@@ -151,7 +151,7 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import (
 - **Immunization emit** — CVX system + `ImmunizationRecord.lot_number`
   由来の lot number。SHA-256 base の lot 生成は
   [`../../../immunization/engine.py`](../../../immunization/engine.py)
-  (P1-7 fix — Python builtin `hash()` は interpreter 毎に salt される)。
+  (Python 組み込みの `hash()` は interpreter 毎に salt されるため使わない)。
 - **Device emit** — `extensions["device"]` を read (POST_ENCOUNTER
   order=70 の
   [`../../../device/enricher.py`](../../../device/enricher.py) が

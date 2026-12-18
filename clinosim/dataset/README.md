@@ -105,7 +105,7 @@ repo root, not inside `clinosim/`.
 pytest tests/unit -k dataset -q
 ```
 
-Two test files reference `clinosim.dataset`. Coverage focuses on
+A few test files reference `clinosim.dataset`. Coverage focuses on
 preset YAML validation (`load_preset` error paths) and CLI wiring
 (`add_dataset_subparser` registering the expected subcommands with
 the expected required arguments).
