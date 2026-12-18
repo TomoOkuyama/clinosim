@@ -1,6 +1,6 @@
 # clinosim US-1000
 
-合成の米国病院 EHR データ: 診療圏人口 **1000** 人、**6 か月** (2026-01-01 〜 2026-06-30)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。パイプラインとモデルの開発向けの大きさ (患者数百〜千人、ビルドは約 1 分) です。希少疾患や稀なイベントを扱うには足りません。
+合成の米国病院 EHR データ: 診療圏人口 **1000** 人、**6 か月** (2026-01-01 〜 2026-06-30)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。パイプラインとモデルの開発向けの大きさ (患者数百〜千人、ビルドは約 3 分) です。希少疾患や稀なイベントを扱うには足りません。
 
 最初に読むもの: 共通の[データシート](../../docs/reference/datasheet.ja.md)、[データを使うときの手引き](../../docs/reference/using-the-data.ja.md) (正解データと観測データ、ラベル漏れ、分割、時刻、識別子、読み込みレシピ)、[検証と限界](../../docs/reference/validation-and-limitations.ja.md)。
 
@@ -21,6 +21,7 @@ us-1000/
 ├── fhir_r4/                   manifest.json, _generator_metadata.json, 33 個の *.ndjson
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
+├── THIRD_PARTY_NOTICES.txt    出力が使う用語体系の帰属表示
 ├── _cache_manifest.json
 └── simulator.log
 ```
@@ -29,7 +30,7 @@ us-1000/
 
 ## 構成
 
-リリース v0.7.5 より後の開発ツリー (コミット `4a60d6da2`) で `clinosim dataset build us-1000` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `e4815954c` (開発中の clinosim 0.7.5) で `clinosim dataset build us-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -42,7 +43,7 @@ us-1000/
 | FHIR `Patient` / `Encounter` / `Condition` | 680 / 2,580 / 2,085 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 43,505 / 5,924 / 6,677 |
 | narrative 文書 | 3,473 |
-| 展開後の FHIR ファイル (v0.7.5 のビルド) | 163 MB |
+| 展開後の FHIR ファイル | 256 MB |
 
 **narrative。** テンプレート narrative のみ (英語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
@@ -70,7 +71,7 @@ us-1000/
 
 ```bash
 pip install clinosim
-clinosim dataset build us-1000 --output ./us-1000      # 開発機で約 1 分。ディレクトリが既にあれば上書き
+clinosim dataset build us-1000 --output ./us-1000      # 開発機で約 3 分。ディレクトリが既にあれば上書き
 ```
 
 同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim dataset build us-1000` で作ってください (US プリセットは事前のダウンロードが要りません)。

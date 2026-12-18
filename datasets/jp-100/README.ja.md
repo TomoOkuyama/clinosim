@@ -1,6 +1,6 @@
 # clinosim JP-100
 
-合成の日本病院 EHR データ: 診療圏人口 **100** 人、**3 か月** (2026-01-01 〜 2026-03-31)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。ノート PC で約 10 秒で作れる大きさで、スモークテスト、結合テスト、教育、デモ向けです。
+合成の日本病院 EHR データ: 診療圏人口 **100** 人、**3 か月** (2026-01-01 〜 2026-03-31)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。ノート PC で約 20 秒で作れる大きさで、スモークテスト、結合テスト、教育、デモ向けです。
 
 最初に読むもの: 共通の[データシート](../../docs/reference/datasheet.ja.md)、[データを使うときの手引き](../../docs/reference/using-the-data.ja.md) (正解データと観測データ、ラベル漏れ、分割、時刻、識別子、読み込みレシピ)、[検証と限界](../../docs/reference/validation-and-limitations.ja.md)。
 
@@ -29,6 +29,7 @@ jp-100/
 ├── fhir_r4/                   manifest.json, _generator_metadata.json, 27 個の *.ndjson
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
+├── THIRD_PARTY_NOTICES.txt    出力が使う用語体系の帰属表示
 ├── _cache_manifest.json
 └── simulator.log
 ```
@@ -37,7 +38,7 @@ jp-100/
 
 ## 構成
 
-リリース v0.7.5 より後の開発ツリー (コミット `4a60d6da2`) で `clinosim dataset build jp-100` が作ったビルドの値です。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `e4815954c` (開発中の clinosim 0.7.5) で `clinosim dataset build jp-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -45,12 +46,12 @@ jp-100/
 | CIF レコード (受診エピソード) | 88 |
 | 受診: 外来 / 救急 / 入院 | 86 / 3 / 2 |
 | 入院 | 2 件 (退院済み 2 件、平均在院 11.81 日) |
-| `clinosim eval -d` の総合スコア | 96.9 (PASS) |
+| `clinosim eval -d` の総合スコア | 93.8 (PASS) |
 | 死亡 (全体 / 院内) | 0 / 0 |
 | FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 158 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 2,466 / 256 / 321 |
 | narrative 文書 | 203 |
-| 展開後の FHIR ファイル (v0.7.5 のビルド) | 4.8 MB |
+| 展開後の FHIR ファイル | 10.6 MB |
 
 **narrative。** テンプレート narrative のみ (日本語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
@@ -77,7 +78,7 @@ jp-100/
 
 ```bash
 pip install clinosim
-clinosim dataset build jp-100 --output ./jp-100      # 開発機で約 10 秒。ディレクトリが既にあれば上書き
+clinosim dataset build jp-100 --output ./jp-100      # 開発機で約 20 秒。ディレクトリが既にあれば上書き
 ```
 
 同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim terminology fetch --country jp` で用語を取得してから `clinosim dataset build jp-100` で作ってください。
