@@ -161,7 +161,7 @@ For each person in the population during the year, from a child generator of the
 
 - pediatric visits (`pediatric.calendar.generate_pediatric_events`);
 - the pregnancy lifecycle (below);
-- chronic follow-up visits for a person with a condition that has a `chronic_followup` schedule: the shortest interval of the person's conditions, at most 6 visits (`CHRONIC_VISITS_MAX_PER_YEAR`), the first in a random month of the first interval (capped, `CHRONIC_VISIT_INITIAL_MONTH_CAP_EXCLUSIVE`);
+- chronic follow-up visits for a person with a condition that has a `chronic_followup` schedule: the shortest interval of the person's conditions, at most 6 visits (`CHRONIC_VISITS_MAX_PER_YEAR`), the first in a random month from January up to the shorter of the interval and March;
 - an annual health screening for ages 40-89 in April-October, with the locale's `annual_screening_participation`;
 - flu vaccination in October-December for a person aged 65 or more or with 2 or more chronic conditions, at the immunization schedule's per-season coverage by age and sex (else `flu_vaccination_probability`, default 0.5), and only from the age the vaccine is licensed (6 months);
 - colonoscopy and mammography screening by their protocols' `screening_schedule` (eligible age and sex, annual uptake, interval; the cycle phase of a person is a hash so a 10-yearly screening recurs in the same slot);
