@@ -131,7 +131,7 @@ clinosim/modules/facility/
   hospital_state.py               HospitalState + load_hospital_operations
   hospital_config.py              HospitalConfig: typed, validated model of config/hospital_*.yaml
   _hospital_state_thresholds.py   named threshold constants (shift + queueing)
-  SPEC.md                         extended design reference (per-department layout — not runtime)
+  SPEC.md / SPEC.ja.md            specification (config schema, state model, delay formula)
 ```
 
 The module has **no `engine.py`, no `enricher.py`, no `audit.py`, no

@@ -124,7 +124,7 @@ clinosim/modules/facility/
   hospital_state.py               HospitalState + load_hospital_operations
   hospital_config.py              HospitalConfig: config/hospital_*.yaml の型付き検証モデル
   _hospital_state_thresholds.py   named threshold 定数 (shift + queueing)
-  SPEC.md                         拡張設計参考 (部門レイアウト — runtime data ではない)
+  SPEC.md / SPEC.ja.md            仕様書 (コンフィグのスキーマ、状態モデル、遅延の式)
 ```
 
 **`engine.py` / `enricher.py` / `audit.py` / `reference_data/` は
