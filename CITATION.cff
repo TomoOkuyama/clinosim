@@ -10,11 +10,11 @@ title: "clinosim: Clinically Realistic Hospital Data Simulator"
 abstract: >-
   clinosim is a population-driven, physiology-based synthetic
   Electronic Health Record generator. Every patient carries a
-  hidden 14-variable physiological state, and all observations
+  hidden multi-variable physiological state, and all observations
   (labs, vitals, medications, diagnoses) are derived from that
   state, producing clinically coherent synthetic EHR data with
   FHIR R4 Bulk Data Export output. Multi-country (US / JP)
-  locale packs, 32 inpatient diseases + 46 ED / outpatient
+  locale packs, 36 inpatient diseases + 47 ED / outpatient
   conditions, and deterministic seeded reproduction are supported.
 
 authors:

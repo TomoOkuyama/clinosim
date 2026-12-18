@@ -92,10 +92,9 @@ old name; those are being cleaned up module-by-module (see linked issues).
   structure is emitted; the values it carries (codes, strings, numbers,
   formats) come from `clinosim/locale/jp/` or `clinosim/codes/data/`, never
   from literals behind the gate (grand design, see Coding rules).
-- **Future US-specific profile support** (US Core / USCDI) will be gated behind
-  `is_us(country)` in the same manner. The default cohort (no `--country`)
-  emits generic FHIR R4; explicit `--country US` will additionally apply US
-  Core once implemented.
+- **US-specific profile support** (US Core) is gated behind `is_us(country)` in
+  the same manner. The default cohort (no `--country`) is the US cohort and
+  carries the US Core profiles.
 - **Fallback direction**: use `x if is_jp(country) else "us"`, not
   `x if is_us(country) else "jp"`. There is no automated pre-commit / CI
   grep for inverted `else "japan"` / `else "JP"` fallbacks — catch them in
@@ -171,7 +170,7 @@ Normative: [`narrative-and-document-generation-spec.md`](docs/design-guides/narr
 
 ### Code systems and locale data
 
-- `clinosim/codes/` holds international code systems (locale-independent): every code in `codes/data/*.yaml` has an `en` entry from an authoritative source (NLM, AMA, WHO, JCCLS, MHLW), except the systems whose owner's file is bundled unmodified under `codes/upstream/` (CDC ICD-10-CM and CVX, HL7, US Core, LOINC): their registries hold the codes and clinosim's own wording only, and the English name is read from the owner's file. Never fabricate a code.
+- `clinosim/codes/` holds international code systems (locale-independent): every code in `codes/data/*.yaml` has an `en` entry from an authoritative source (NLM, AMA, WHO, Regenstrief, CDC, JSLM, MEDIS, MHLW), except the systems whose owner's file is bundled unmodified under `codes/upstream/` (CDC ICD-10-CM and CVX, HL7, US Core, LOINC): their registries hold the codes and clinosim's own wording only, and the English name is read from the owner's file. Never fabricate a code.
 - `clinosim/locale/` holds only culture- or country-dependent data (names, addresses, demographics, formatting, reference ranges, internal-name → code mappings). Do not recreate terminology files there.
 
 ### FHIR R4 output
@@ -192,11 +191,11 @@ Normative: [`fhir-data-generation-logic.md`](docs/design-guides/fhir-data-genera
 
 ## Testing
 
-- `pytest tests/unit` (or `make test-unit`) — the unit tests, the directory CI runs. Select by path, not by marker: `-m unit` skips 3,595 of the 16,711 tests in `tests/unit` (`pytest --collect-only` at v0.7.5).
-- `pytest tests/integration` (or `make test-integration`) — module chain tests; `-m integration` would skip 44 of the 427 (same measurement).
+- `pytest tests/unit` (or `make test-unit`) — the unit tests, the directory CI runs. Select by path, not by marker: `-m unit` skips 4,544 of the 25,273 tests in `tests/unit` (`pytest --collect-only` at the v0.8.0 release candidate).
+- `pytest tests/integration` (or `make test-integration`) — module chain tests; `-m integration` would skip 52 of the 480 (same measurement).
 - `pytest tests/e2e` (or `make test-e2e`) — golden file comparison (CI runs only `tests/e2e/test_alpha_golden.py` and `tests/e2e/test_identity_jp.py`).
 - `pytest tests/regression -m regression` — narrative golden byte-diff (opt-in locally; runs in CI).
-- `pytest tests/invariants -q` — the record-invariants gate (CI job `Record invariants`, a required check). It generates a small US and JP cohort and compares each invariant total with the shrink-only `tests/invariants/baseline.json`; a change that raises a total fails until the cause is fixed.
+- `pytest tests/invariants -q` — the record-invariants gate (CI job `Record invariants`, a gating job of `CI result`). It generates a small US and JP cohort and compares each invariant total with the shrink-only `tests/invariants/baseline.json`; a change that raises a total fails until the cause is fixed.
 - Before pushing: `ruff check`, `ruff format --check`, `mypy clinosim/`, `vulture clinosim/ .vulture-whitelist.py --min-confidence 60` and the unit tests.
 
 ## Development workflow — Issue → PR → Merge
@@ -223,7 +222,7 @@ AGENTS-specific additions on top of the contributor workflow:
 
 ### ★ Don't stall waiting for CI — work on another Issue on another branch in parallel
 
-CI takes 10-15 minutes when it includes the integration shards. **Never wait idle in the meantime.**
+CI takes 15-25 minutes when it includes the unit and integration shards. **Never wait idle in the meantime.**
 After opening a PR, return to `master` and **start the next Issue on a separate branch**.
 
 ```bash
@@ -344,7 +343,7 @@ Required fields: `available_departments`, `department_rollup`, `wards`, `ward_ca
 
 The `available_departments` list determines which physicians get generated. The `department_rollup` map resolves granular specialties (e.g., pulmonology) to available departments (e.g., internal_medicine) for hospitals that don't have all sub-specialties.
 
-### Known limitation — bed capacity is advisory, not enforced (#1132)
+### Known limitation — bed capacity is advisory, not enforced
 
 `resource_capacity.inpatient_beds` is declared per hospital, but the
 simulator's inpatient dispatch does not gate admissions on the current
@@ -364,8 +363,7 @@ should treat the sim's inpatient-day counts as if the hospital had
 elastic capacity, not enforced 50 beds. Alternatively, treat concurrent
 > capacity as an ED-boarding / transfer-out proxy.
 
-Full queueing / transfer / diversion model is future work per issue
-#1132 (see the follow-up META for scoping into decomposed sub-issues).
+A queueing, transfer or diversion model for a full hospital is not implemented.
 
 ## LLM setup
 
@@ -453,7 +451,7 @@ To add a new ICD/LOINC/RxNorm/etc. code:
 1. Edit `clinosim/codes/data/<system>.yaml`
 2. Required: `en` field with the official English description (not for a system read from an owner's file under `codes/upstream/`, such as LOINC: add the code as `<code>: {}`; a test checks that the file lists it)
 3. Optional: `ja` field with translation
-4. Source must be authoritative (CMS, NLM, AMA, WHO, JCCLS, MHLW)
+4. Source must be authoritative (CMS, NLM, AMA, WHO, Regenstrief, CDC, JSLM, MEDIS, MHLW)
 
 A drug (RxNorm and YJ chain) or a lab (LOINC and JLAC10 chain) is more than its code row: the files to touch, and the test that fails when one is skipped, are in [`docs/recipes/drug.md`](docs/recipes/drug.md) and [`docs/recipes/lab.md`](docs/recipes/lab.md).
 

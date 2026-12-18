@@ -1,6 +1,6 @@
 # clinosim US-100
 
-合成の米国病院 EHR データ: 診療圏人口 **100** 人、**3 か月** (2026-01-01 〜 2026-03-31)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。ノート PC で約 10 秒で作れる大きさで、スモークテスト、結合テスト、教育、デモ向けです。
+合成の米国病院 EHR データ: 診療圏人口 **100** 人、**3 か月** (2026-01-01 〜 2026-03-31)。[clinosim](https://github.com/TomoOkuyama/clinosim) を seed 42 で実行して生成。ノート PC で 1 分足らずで作れる大きさで、スモークテスト、結合テスト、教育、デモ向けです。
 
 最初に読むもの: 共通の[データシート](../../docs/reference/datasheet.ja.md)、[データを使うときの手引き](../../docs/reference/using-the-data.ja.md) (正解データと観測データ、ラベル漏れ、分割、時刻、識別子、読み込みレシピ)、[検証と限界](../../docs/reference/validation-and-limitations.ja.md)。
 
@@ -69,10 +69,10 @@ us-100/
 
 ```bash
 pip install clinosim
-clinosim dataset build us-100 --output ./us-100      # 開発機で約 10 秒。ディレクトリが既にあれば上書き
+clinosim dataset build us-100 --output ./us-100      # ノート PC で 1 分足らず。ディレクトリが既にあれば上書き
 ```
 
-同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim terminology fetch --country us` で用語を取得してから `clinosim dataset build us-100` で作ってください。
+同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim dataset build us-100` で作ってください (US プリセットは事前のダウンロードが要りません)。
 
 ## データに含まれる用語体系
 

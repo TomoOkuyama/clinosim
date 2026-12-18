@@ -77,7 +77,7 @@ load-bearing verification gate that protects this goal.
 │  population   demographics + life events + mortality     │
 │  patient      Layer 1 → Layer 2 activation               │
 │  identity     insurance + national ID (default on)       │
-│  pediatric    pediatric encounter emission (Issue #760)  │
+│  pediatric    pediatric encounter emission               │
 │  staff        roster + practitioner assignment           │
 │  facility     hospital operational state + queueing      │
 │  healthcare_system  country-scoped operational params    │
@@ -88,13 +88,13 @@ load-bearing verification gate that protects this goal.
 ┌─ Enrichment ─────────────────────────────────────────────┐
 │  POST_POPULATION stage (per-patient, post-demographics): │
 │  allergy(10)      15% overall + category-weighted allergen│
-│  identity(10)     JP insurance + national ID (JP-gated)  │
+│  identity(10)     insurance + national ID (JP opt-out)   │
 │  metabolic(15-18) E66 / E88.81 / K76.0 / G47.30 from BMI │
 │                                                          │
 │  POST_ENCOUNTER stage (per-encounter, post-loop):        │
 │  device(70)       CVC / catheter / ventilator placement  │
 │  prophylaxis(75)  DVT/VTE chemoprophylaxis (stay ≥ 48 h) │
-│  hai(80)          CLABSI / CAUTI / VAP + Phase 3a WBC/CRP│
+│  hai(80)          CLABSI / CAUTI / VAP + WBC/CRP lift    │
 │  antibiotic(85)   HAI empirical + narrow de-escalation   │
 │  imaging(90)      ImagingStudy metadata chain (AD-62)    │
 │  newborn(90)      birth-admission workup (Vit K, screens)│
@@ -114,7 +114,7 @@ load-bearing verification gate that protects this goal.
 │  code_status(50)  DNR / Full Code resuscitation status   │
 │  resuscitation(55) CPR + epinephrine of a full-code death│
 │  care_level(60)   JP 要介護度 (JP only)                  │
-│  medication_monitoring(65) chronic-med → labs (Issue #757)│
+│  medication_monitoring(65) chronic-med → labs            │
 │  health_checkup(70) JP 事業者健診 (JP only, opt-in)      │
 │  stage_refresh(900) chronic stages from the latest labs  │
 └──────────────────────────────────────────────────────────┘
@@ -140,41 +140,41 @@ the canonical 11-section structure).
 | [physiology](clinosim/modules/physiology/README.md) | multi-variable physiology state + lab/vital derivation | simulation | — (uses caller RNG) | — |
 | [observation](clinosim/modules/observation/README.md) | lab / vital / microbiology + nursing flowsheet (NEWS2/GCS/Braden/Morse) | simulation | nursing `0x4E55` (shared) | POST_RECORDS 20 (`nursing`) |
 | [order](clinosim/modules/order/README.md) | lab / medication / imaging order placement + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit registered |
-| [renal](clinosim/modules/renal/README.md) | antibiotic renal dose bands + AKI response + renal replacement (Issue #3994) | simulation | — (RNG-free) | — |
-| [critical_care](clinosim/modules/critical_care/README.md) | oxygen course + ICU step-down + airway / shock / ICU escalation predicates (Issue #3995) | simulation | — (RNG-free) | — |
+| [renal](clinosim/modules/renal/README.md) | antibiotic renal dose bands + AKI response + renal replacement | simulation | — (RNG-free) | — |
+| [critical_care](clinosim/modules/critical_care/README.md) | oxygen course + ICU step-down + airway / shock / ICU escalation predicates | simulation | — (RNG-free) | — |
 | [clinical_course](clinosim/modules/clinical_course/README.md) | trajectory archetype + daily `StateChangeDirective` | simulation | — (uses caller RNG) | — |
-| [diagnosis](clinosim/modules/diagnosis/README.md) | Bayesian differential + Issue #551 non-specific codes | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`, RNG-free) |
+| [diagnosis](clinosim/modules/diagnosis/README.md) | Bayesian differential + non-specific codes | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`, RNG-free) |
 | [procedure](clinosim/modules/procedure/README.md) | surgery + bedside + rehab generation | simulation | — (uses caller RNG) | — |
 | [encounter](clinosim/modules/encounter/README.md) | encounter registry (47 YAML) + inpatient daily-cycle timeline | simulation | — | — |
 | [disease](clinosim/modules/disease/README.md) | disease registry (36 YAML) + severity + acuity + drug-vocabulary | simulation | — | — |
-| [longitudinal](clinosim/modules/longitudinal/README.md) | year-indexed trajectory engine (AR(1) HbA1c / Markov stage ladders / event firing — Phase 4a-4d chronic evolution) | simulation | — (uses caller RNG per `advance_one_year`) | POST_RECORDS 900 (`stage_refresh`: chronic stages restated from the latest labs, no random draw) |
+| [longitudinal](clinosim/modules/longitudinal/README.md) | year-indexed trajectory engine (AR(1) HbA1c / Markov stage ladders / event firing: chronic evolution) | simulation | — (uses caller RNG per `advance_one_year`) | POST_RECORDS 900 (`stage_refresh`: chronic stages restated from the latest labs, no random draw) |
 | [population](clinosim/modules/population/README.md) | demographics + life events (Layer 1) + annual aging / community mortality (`aging.advance_population` + `mortality.py`; the former `natural_death` module was folded in here by #2167) | population | — (pipeline head) | — |
 | [patient](clinosim/modules/patient/README.md) | Layer 1 → Layer 2 activation + chronic meds | population | — (caller-owned cache) | — |
 | [identity](clinosim/modules/identity/README.md) | insurance + national ID (on by default; JP can opt out with `--no-jp-insurance`) | population | `540054` (decimal, grandfathered) | POST_POPULATION 10 (JP opt-out) |
-| [pediatric](clinosim/modules/pediatric/README.md) | pediatric encounter emission (Issue #760) | population | — (population calendar hook) | — |
+| [pediatric](clinosim/modules/pediatric/README.md) | pediatric encounter emission | population | — (population calendar hook) | — |
 | [staff](clinosim/modules/staff/README.md) | roster + `assign_staff` per-event dispatch | population | — (uses caller RNG) | — |
 | [facility](clinosim/modules/facility/README.md) | hospital operational state + M/M/1-style queueing | population | — | — |
 | [healthcare_system](clinosim/modules/healthcare_system/README.md) | country-config loader (leaf) | population | — | — |
-| [metabolic](clinosim/modules/metabolic/README.md) | BMI-derived chronic conditions (E66 obesity / E88.81 syndrome / K76.0 NAFLD / G47.30 OSA) — Issue #1137 cluster 2 | enrichment | `0x4D45` ("ME") | POST_POPULATION 15-18 (4 axes) |
+| [metabolic](clinosim/modules/metabolic/README.md) | BMI-derived chronic conditions (E66 obesity / E88.81 syndrome / K76.0 NAFLD / G47.30 OSA) | enrichment | `0x4D45` ("ME") | POST_POPULATION 15-18 (4 axes) |
 | [family_history](clinosim/modules/family_history/README.md) | first-degree relative disease history | enrichment | `0x4648` ("FH") | POST_RECORDS 40 |
 | [sdoh](clinosim/modules/sdoh/README.md) | smoking + alcohol SNOMED reference (data-only) | enrichment | — | — |
 | [allergy](clinosim/modules/allergy/README.md) | SNOMED-coded allergy sampling (15% overall gate) | enrichment | `0x414C` ("AL") | POST_POPULATION 10 |
 | [device](clinosim/modules/device/README.md) | ICU device placement | enrichment | `0x4445` ("DE") | POST_ENCOUNTER 70 |
-| [hai](clinosim/modules/hai/README.md) | CLABSI / CAUTI / VAP + Phase 3a WBC/CRP lift + AD-60 audit | enrichment | `0x4841` ("HA") | POST_ENCOUNTER 80 |
+| [hai](clinosim/modules/hai/README.md) | CLABSI / CAUTI / VAP + WBC/CRP lift + AD-60 audit | enrichment | `0x4841` ("HA") | POST_ENCOUNTER 80 |
 | [antibiotic](clinosim/modules/antibiotic/README.md) | HAI empirical + narrow ladder + AD-60 audit | enrichment | `0x4142` ("AB") | POST_ENCOUNTER 85 |
 | [imaging](clinosim/modules/imaging/README.md) | ImagingStudy metadata chain + AD-60 audit (AD-62) | enrichment | `0x4947` ("IG") | POST_ENCOUNTER 90 |
 | [triage](clinosim/modules/triage/README.md) | JTAS / ESI triage sampling + AD-60 audit (ED-only, AD-64) | enrichment | `0x5452` ("TR") | POST_ENCOUNTER 93 |
-| [newborn](clinosim/modules/newborn/README.md) | birth-admission clinical workup (Vitamin K, newborn screens) — Issue #1252 | enrichment | `0x4E42` ("NB") | POST_ENCOUNTER 90 |
+| [newborn](clinosim/modules/newborn/README.md) | birth-admission clinical workup (Vitamin K, newborn screens) | enrichment | `0x4E42` ("NB") | POST_ENCOUNTER 90 |
 | [nursing](clinosim/modules/nursing/README.md) (`nursing_assignment`) | primary nurse assignment (inpatient/ICU/rehab; AD-64) | enrichment | `0x4E55` ("NU") | POST_ENCOUNTER 94 |
 | [document](clinosim/modules/document/README.md) | stub emission + AD-60 audit + Stage 2 narrative subpackage | enrichment | `0x444F` ("DO") | POST_ENCOUNTER 95 |
 | [immunization](clinosim/modules/immunization/README.md) | CVX adult vaccine history | enrichment | `0x494D` ("IM") | POST_RECORDS 30 |
 | [code_status](clinosim/modules/code_status/README.md) | DNR / Full Code SNOMED resuscitation status | enrichment | `0x4353` ("CS") | POST_RECORDS 50 |
-| [resuscitation](clinosim/modules/resuscitation/README.md) | CPR procedure + epinephrine doses ending a full-code in-hospital death (Issue #3483) | enrichment | `0x5253` ("RS") | POST_RECORDS 55 |
+| [resuscitation](clinosim/modules/resuscitation/README.md) | CPR procedure + epinephrine doses ending a full-code in-hospital death | enrichment | `0x5253` ("RS") | POST_RECORDS 55 |
 | [care_level](clinosim/modules/care_level/README.md) | JP 要介護度 (JP only) | enrichment | `0x434C` ("CL") | POST_RECORDS 60 (JP-gated) |
-| [monitoring](clinosim/modules/monitoring/README.md) | chronic-med → monitoring labs (Issue #757) | enrichment | `0x4D4D` ("MM") | POST_RECORDS 65 |
+| [monitoring](clinosim/modules/monitoring/README.md) | chronic-med → monitoring labs | enrichment | `0x4D4D` ("MM") | POST_RECORDS 65 |
 | [health_checkup](clinosim/modules/health_checkup/README.md) | JP 事業者健診 (JP-only opt-in) | enrichment | `0x4843` ("HC") | POST_RECORDS 70 |
-| [drug_safety](clinosim/modules/drug_safety/README.md) | class-based contraindication gate + alternative substitution (Issue #1066) | simulation (library) | — (deterministic lookup) | — (library, not an enricher) |
-| [prophylaxis](clinosim/modules/prophylaxis/README.md) | DVT/VTE chemoprophylaxis for IMP ≥ 48 h (Issue #1071) | enrichment | `0x5052` ("PR") | POST_ENCOUNTER 75 |
+| [drug_safety](clinosim/modules/drug_safety/README.md) | class-based contraindication gate + alternative substitution | simulation (library) | — (deterministic lookup) | — (library, not an enricher) |
+| [prophylaxis](clinosim/modules/prophylaxis/README.md) | DVT/VTE chemoprophylaxis for IMP ≥ 48 h | enrichment | `0x5052` ("PR") | POST_ENCOUNTER 75 |
 | [output](clinosim/modules/output/README.md) | CIF → FHIR R4 NDJSON / CSV adapter registry | output | — | — |
 | [llm_service](clinosim/modules/llm_service/README.md) | single LLM gateway (AD-11) for narrative Stage 2 | output | — | — |
 | [validator](clinosim/modules/validator/README.md) | realism benchmarks + consistency checks | output | — | — |
@@ -300,7 +300,7 @@ simulator/  (top-level orchestration)
   ├── staff/            (assignment)
   ├── facility/         (beds / wards / queueing)
   ├── enrichers.py      (POST_POPULATION + POST_ENCOUNTER + POST_RECORDS registrations)
-  └── output/           (CIF → FHIR / CSV)
+  └── modules/output/   (CIF → FHIR / CSV)
 ```
 
 ## Typical call chains
@@ -324,12 +324,13 @@ simulator/engine.py: run_beta()
 ### Chain 2: Lab derivation (most-touched code path)
 
 ```
-simulator/daily_loop.py: _run_daily_loop()
+simulator/daily_loop.py: _run_daily_loop()   (ED, outpatient and unknown-condition visits and the monitoring enricher call the same helper)
   ↓ scenario_flags_from_protocol(protocol)             ─ physiology/engine.py
   ↓ medication_flags_from_context(patient, all_orders, admission_date, day)
                                                         ─ physiology/engine.py
   ↓ flags = {**scenario_flags, **medication_flags}
-  ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
+  ↓ patient_true_labs(state, patient, at, flags)        ─ observation/true_labs.py
+      ↓ derive_lab_values(state, sex, age, **flags)     ─ physiology/engine.py
   ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
   ↓ OrderResult populated → patient_record.lab_results
 ```
@@ -357,8 +358,8 @@ directly. See
 
 | Change | Affects | Notes |
 |---|---|---|
-| Add scenario flag (`causes_X`) | `physiology.engine` + 5 `derive_lab_values` call sites | Helper-mediated via `scenario_flags_from_protocol`; see [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.md) |
-| Add medication-driven lab effect | `physiology.engine` + 5 sites | Helper-mediated via `medication_flags_from_context`; see [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.md) |
+| Add scenario flag (`causes_X`) | `physiology.engine` + the 5 `patient_true_labs` call sites | Helper-mediated via `scenario_flags_from_protocol`; see [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.md) |
+| Add medication-driven lab effect | `physiology.engine` + the 5 `patient_true_labs` call sites | Helper-mediated via `medication_flags_from_context`; see [`SCENARIO_FLAGS.md`](SCENARIO_FLAGS.md) |
 | Add new code (LOINC/SNOMED/ICD/…) | `codes/data/<system>.yaml` (`en` + optional `ja`) | See [`clinosim/codes/README.md`](clinosim/codes/README.md) |
 | Add new FHIR resource type | New builder file under `output/fhir_r4/<domain>/` + `register_bundle_builder()` | See [`clinosim/modules/output/fhir_r4/README.md`](clinosim/modules/output/fhir_r4/README.md) |
 | Add new disease | New disease YAML + register in `locale/<country>/demographics.yaml` | See [`clinosim/modules/disease/README.md`](clinosim/modules/disease/README.md) |
@@ -381,7 +382,7 @@ directly. See
 3. **Create files per canonical layout** → `__init__.py` +
    `engine.py` + `reference_data/*.yaml` +
    `_<name>_thresholds.py` when the module has any numeric scalar
-   (Issue #637 lift rule) + `audit.py` when the module ships an
+   (lift rule of the documentation policy) + `audit.py` when the module ships an
    AD-60 audit plug-in.
 4. **If enricher**: register the sub-seed offset in
    [`clinosim/seeding.py`](clinosim/seeding.py)

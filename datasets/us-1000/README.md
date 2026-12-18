@@ -90,7 +90,7 @@ pip install clinosim
 clinosim dataset build us-1000 --output ./us-1000      # about 1 min on the development machine; overwrites the directory if it exists
 ```
 
-The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim terminology fetch --country us` and then `clinosim dataset build us-1000`.
+The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim dataset build us-1000`; a US preset needs nothing downloaded first.
 
 ## Terminology in the data
 

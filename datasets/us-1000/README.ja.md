@@ -73,7 +73,7 @@ pip install clinosim
 clinosim dataset build us-1000 --output ./us-1000      # 開発機で約 1 分。ディレクトリが既にあれば上書き
 ```
 
-同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim terminology fetch --country us` で用語を取得してから `clinosim dataset build us-1000` で作ってください。
+同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim dataset build us-1000` で作ってください (US プリセットは事前のダウンロードが要りません)。
 
 ## データに含まれる用語体系
 
