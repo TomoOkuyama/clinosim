@@ -3938,7 +3938,7 @@ the canonical 11-section structure).</p>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/order/README.md">order</a></td>
 <td>lab / medication / imaging order placement + AD-60 audit</td>
 <td>simulation</td>
-<td>— (per-order via AD-59)</td>
+<td>—</td>
 <td>POST_ENCOUNTER 91 (<code>discontinue_flip</code> + <code>supersede_orders</code>) + audit registered</td>
 </tr>
 <tr>
@@ -3999,7 +3999,7 @@ the canonical 11-section structure).</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/population/README.md">population</a></td>
-<td>demographics + life events (Layer 1) + annual aging / community mortality (<code>aging.advance_population</code> + <code>mortality.py</code>; the former <code>natural_death</code> module was folded in here by #2167)</td>
+<td>demographics + life events (Layer 1) + annual aging / community mortality (<code>aging.advance_population</code> + <code>mortality.py</code>; the former <code>natural_death</code> module is part of <code>population</code>)</td>
 <td>population</td>
 <td>— (pipeline head)</td>
 <td>—</td>

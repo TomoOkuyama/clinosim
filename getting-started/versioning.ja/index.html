@@ -3781,7 +3781,7 @@
   scripted 利用者を壊す CLI オプション削除等)。</li>
 <li><strong>MINOR</strong> — CIF ↔ narrative-CIF 整合性を破壊する変更
   (CIF schema 変更、narrative-CIF drift、CIF 構造 field を伴う新規
-  resource type 等)。同 seed でも bite 単位で出力が変わり得る。</li>
+  resource type 等)。同 seed でもバイト単位で出力が変わり得る。</li>
 <li><strong>PATCH</strong> — CIF ↔ narrative-CIF 整合性を保つ変更
   (FHIR-emit-only 修正、locale 表示訂正、CIF / narrative-CIF 構造
   field に触れないデータ品質訂正を含む)。</li>
@@ -3837,7 +3837,7 @@ PyPI メタデータ / <code>pip show clinosim</code> /
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1">#    - wheel + sdist 付きの GitHub Release を作成 (データセットのファイルは付けない)</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1">#    - wheel + sdist を PyPI に公開 (Trusted Publishing / OIDC)</span>
 </span></code></pre></div>
-<p>リリースノートは <code>CHANGELOG.md</code> から自動抽出。</p>
+<p>tag が <code>clinosim.__version__</code> と一致しないとワークフローはリリースを拒否し、リリースノートは <code>CHANGELOG.md</code> から自動抽出する。tag を打つ前に行う確認は<a href="../../development/release-checklist.ja/">リリースチェックリスト</a>に、PyPI の初回設定は <a href="../../development/publishing-to-pypi.ja/">clinosim を PyPI に公開</a> にある。</p>
 <h2 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h2>
 <p>完全な履歴: <a href="../../development/changelog.ja/">Changelog</a>。</p>
 

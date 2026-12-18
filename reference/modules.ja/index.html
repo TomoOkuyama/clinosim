@@ -3916,7 +3916,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/order/README.ja.md">order</a></td>
 <td>lab / medication / imaging 発注 + AD-60 audit</td>
 <td>simulation</td>
-<td>— (per-order via AD-59)</td>
+<td>—</td>
 <td>POST_ENCOUNTER 91 (<code>discontinue_flip</code> + <code>supersede_orders</code>) + audit 登録</td>
 </tr>
 <tr>
@@ -3977,7 +3977,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 </tr>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/population/README.ja.md">population</a></td>
-<td>demographics + life event (Layer 1) + 年次 aging / 院外死亡 (<code>aging.advance_population</code> + <code>mortality.py</code>。旧 <code>natural_death</code> モジュールは #2167 でここへ統合)</td>
+<td>demographics + life event (Layer 1) + 年次 aging / 院外死亡 (<code>aging.advance_population</code> + <code>mortality.py</code>。旧 <code>natural_death</code> モジュールは <code>population</code> に含まれる)</td>
 <td>population</td>
 <td>— (pipeline 頭)</td>
 <td>—</td>

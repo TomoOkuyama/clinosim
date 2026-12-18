@@ -3750,8 +3750,7 @@
 
 
 <h1 id="コードシステムと権威ソース">コードシステムと権威ソース<a class="headerlink" href="#コードシステムと権威ソース" title="Permanent link">&para;</a></h1>
-<p><code>clinosim/codes/</code> は国際標準コードシステムを集約、全て英語 display
-付き (日本語はオプション)。</p>
+<p><code>clinosim/codes/</code> は clinosim が出力するコードシステムを集約します。各 registry ファイルは clinosim が使うコードの一覧を持ちます。コードの英語 display は、原典の公開ファイルを同梱している体系 (LOINC、ICD-10-CM、CVX など) ではそのファイルから、それ以外は clinosim 独自の短い名称から取ります (日本語は任意)。SNOMED CT は識別子のみで、名称は利用者自身のライセンス版から読み込みます。CPT は <code>Coding.display</code> に名称を書かず、<code>CodeableConcept.text</code> に置きます。同梱ファイルのライセンスは <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.ja.md"><code>THIRD_PARTY_TERMINOLOGIES.ja.md</code></a> にあります。</p>
 <table>
 <thead>
 <tr>
@@ -3770,7 +3769,7 @@
 </tr>
 <tr>
 <td><code>icd-10</code></td>
-<td>WHO ICD-10</td>
+<td>WHO ICD-10 (JP の診断は同じデータを共有する <code>icd-10-mhlw</code> キーを使う)</td>
 <td>JP 診断</td>
 <td><a href="https://icd.who.int/browse10/">WHO</a></td>
 </tr>
@@ -3782,8 +3781,8 @@
 </tr>
 <tr>
 <td><code>snomed-ct</code></td>
-<td>SNOMED CT (subset)</td>
-<td>Procedure category、performer role、body site、outcome、complication</td>
+<td>SNOMED CT (識別子のみ)</td>
+<td>手技カテゴリ、検体種別、左右、重症度、投与経路など、コード化する各項目の概念識別子</td>
 <td><a href="https://www.snomed.org/">SNOMED International</a></td>
 </tr>
 <tr>
@@ -3881,7 +3880,7 @@ ED・JP 専用文書を含む国別の全一覧は
 </tbody>
 </table>
 <h3 id="コードシステム使用-fhir-observation-例">コードシステム使用 (FHIR Observation 例)<a class="headerlink" href="#コードシステム使用-fhir-observation-例" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">lookup</span><span class="p">,</span> <span class="n">get_system_uri</span>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">get_system_uri</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># CIF データはコードのみ</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">crp_code</span> <span class="o">=</span> <span class="s2">"1988-5"</span>  <span class="c1"># LOINC</span>
@@ -3893,7 +3892,7 @@ ED・JP 専用文書を含む国別の全一覧は
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="s2">"coding"</span><span class="p">:</span> <span class="p">[{</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            <span class="s2">"system"</span><span class="p">:</span> <span class="n">get_system_uri</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">),</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            <span class="s2">"code"</span><span class="p">:</span> <span class="n">crp_code</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            <span class="s2">"display"</span><span class="p">:</span> <span class="n">lookup</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">,</span> <span class="n">crp_code</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">),</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            <span class="s2">"display"</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">,</span> <span class="n">crp_code</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">),</span>  <span class="c1"># 未登録なら None</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="p">}],</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="p">},</span>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="s2">"valueQuantity"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mf">38.2</span><span class="p">,</span> <span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"mg/L"</span><span class="p">},</span>

@@ -4808,16 +4808,11 @@
 </span><span id="__span-16-15"><a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
 </span><span id="__span-16-16"><a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="c1"># built-in: fhir_r4/builder.py の _BUNDLE_BUILDERS に列挙</span>
 </span></code></pre></div>
-<p>Key patterns illustrated:
-- <code>ctx.record</code> is the <code>CIFPatientRecord</code> (dict in production JSON path, dataclass in tests).
-  Always access fields via <code>_o(order, "field_name", default)</code> (<code>get_attr_or_key</code> wrapper, see
-  <code>clinosim/modules/_shared.py</code>) to support both paths — unit tests may pass dataclass
-  instances while the production path deserializes to dict.
-- Panel grouping logic lives in <code>clinosim/modules/order/panel_grouping.py</code> (<code>load_panel_definitions</code> / <code>classify_lab_specs</code>).
-  Never inline a panel-detection if/elif in the builder. [AD-61]
-- Both dict-path and dataclass-path MUST be covered by tests: a subprocess integration smoke
-  test exercises the production dict path (see <code>tests/integration/test_servicerequest_chain.py</code>).</p>
-<p>See <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/output/fhir_r4/labs/service_request.py"><code>clinosim/modules/output/fhir_r4/labs/service_request.py</code></a> for the full implementation.</p>
+<p>この例のポイント:
+- <code>ctx.record</code> は <code>CIFPatientRecord</code> (本番の JSON 経路では dict、テストでは dataclass)。どちらの経路でも動くよう、フィールドは必ず <code>_o(order, "field_name", default)</code> (<code>get_attr_or_key</code> のラッパー。<code>clinosim/modules/_shared.py</code> を参照) 経由で読む。単体テストは dataclass のインスタンスを渡すことがあり、本番経路は dict に deserialize するため。
+- panel のグルーピングは <code>clinosim/modules/order/panel_grouping.py</code> (<code>load_panel_definitions</code> / <code>classify_lab_specs</code>) に置く。panel 判定の if/elif を builder 内に inline で書かない。[AD-61]
+- dict 経路と dataclass 経路の両方をテストで覆うこと。subprocess の統合スモークテストが本番の dict 経路を通す (<code>tests/integration/test_servicerequest_chain.py</code> を参照)。</p>
+<p>完全な実装は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/output/fhir_r4/labs/service_request.py"><code>clinosim/modules/output/fhir_r4/labs/service_request.py</code></a> を参照。</p>
 <h3 id="b-出力フォーマットを追加する-register_output_adapter-ad-58">B. 出力フォーマットを追加する (<code>register_output_adapter</code>, AD-58)<a class="headerlink" href="#b-出力フォーマットを追加する-register_output_adapter-ad-58" title="Permanent link">&para;</a></h3>
 <p>CLI の <code>--format</code> dispatch を編集しない。<code>OutputAdapter</code> Protocol (<code>OutputContext</code>、<code>register_output_adapter</code> とともに <code>clinosim.api</code> から import できる) を満たすクラスを <code>adapters_builtin.py</code> パターンで登録します。adapter は <strong>CIF + <code>clinosim.codes</code> + <code>clinosim.locale</code> のみ</strong> に依存できます。</p>
 <!-- recipe-test: output-adapter -->
@@ -4893,7 +4888,7 @@
 <div class="highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
 </span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">name</span> <span class="o">=</span> <span class="n">display</span><span class="p">(</span><span class="s2">"icd-10-cm"</span><span class="p">,</span> <span class="s2">"I50.9"</span><span class="p">,</span> <span class="n">lang</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"&lt;明示的な fallback&gt;"</span>  <span class="c1"># 見つからなければ None</span>
 </span></code></pre></div>
-<p><code>display()</code> は要求言語、次に英語のテキストを返し、コードが未登録なら <code>None</code> を返す。code 自身を返すことはなく、fallback は呼び出し側が選ぶ (code-mapping spec §4.1、§6.2、§9)。<code>lookup()</code> は見つからないと <code>""</code> を返し、新規コードでは使わない。</p>
+<p><code>display()</code> は要求言語、次に英語のテキストを返し、コードが未登録なら <code>None</code> を返す。code 自身を返すことはなく、fallback は呼び出し側が選ぶ (code-mapping spec §4.1、§6.2、§9)。<code>lookup()</code> は同じ呼び出しで、見つからないと <code>None</code> の代わりに <code>""</code> を返す。新規コードでは使わない。</p>
 <blockquote>
 <p><strong>アンチパターン:</strong> 手書きの display dict (code → name) を新設しない。code を display としてそのまま出さない。名称は出力時に <code>display(system, code, lang)</code> と明示的な fallback で解決する (<a href="../design-guides/code-mapping-and-localization-spec.ja/"><code>code-mapping-and-localization-spec.ja.md</code></a> §4.1、§9 を参照)。</p>
 </blockquote>
@@ -4905,16 +4900,16 @@
 <p><strong>アンチパターン:</strong> SNOMED/LOINC/UCUM/HL7 URI を生文字列で埋め込まない。新規キーは <code>codes/loader.py</code> の <code>_BUILTIN_URIS</code> に正準 HL7 URI を登録してから <code>get_system_uri()</code> を使う。</p>
 </blockquote>
 <h3 id="国コード体系の選択は-system_key_for">国→コード体系の選択は <code>system_key_for()</code><a class="headerlink" href="#国コード体系の選択は-system_key_for" title="Permanent link">&para;</a></h3>
-<p>「JP は JLAC10 / ICD-10 (WHO) / YJ / K-codes、それ以外は LOINC / ICD-10-CM / RxNorm / CPT」という国→code system 選択は、必ず <code>clinosim.codes.system_key_for(kind, country)</code> を使います(single source of truth):</p>
+<p>「JP は JLAC10 / ICD-10 (MHLW 版、<code>icd-10-mhlw</code>) / YJ / K-codes、それ以外は LOINC / ICD-10-CM / RxNorm / CPT」という国→code system 選択は、必ず <code>clinosim.codes.system_key_for(kind, country)</code> を使います(single source of truth):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">system_key_for</span>
 </span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
 </span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system_key_for</span><span class="p">(</span><span class="s2">"lab"</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>        <span class="c1"># JP → "jlac10", 他 → "loinc"</span>
-</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system_key_for</span><span class="p">(</span><span class="s2">"diagnosis"</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>  <span class="c1"># JP → "icd-10", 他 → "icd-10-cm"</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system_key_for</span><span class="p">(</span><span class="s2">"diagnosis"</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>  <span class="c1"># JP → "icd-10-mhlw", 他 → "icd-10-cm"</span>
 </span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system_key_for</span><span class="p">(</span><span class="s2">"drug"</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>       <span class="c1"># JP → "yj",     他 → "rxnorm"</span>
 </span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="n">system</span> <span class="o">=</span> <span class="n">system_key_for</span><span class="p">(</span><span class="s2">"procedure"</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>  <span class="c1"># JP → "k-codes", 他 → "cpt"</span>
 </span></code></pre></div>
 <ul>
-<li><code>kind</code> は <code>"lab"</code> / <code>"diagnosis"</code> / <code>"drug"</code> / <code>"procedure"</code> の 4 種。未知の kind は <code>KeyError</code> で fail-loud(silent fallback しない)。</li>
+<li><code>kind</code> は <code>"lab"</code> / <code>"diagnosis"</code> / <code>"drug"</code> / <code>"procedure"</code> / <code>"microbiology"</code> の 5 種 (最後は検査と同じ体系に対応: <code>jlac10</code> / <code>loinc</code>)。未知の kind は <code>KeyError</code> で fail-loud(silent fallback しない)。</li>
 <li><code>country</code> は case-insensitive(内部で JP 判定を正規化)。</li>
 </ul>
 <blockquote>
@@ -4935,7 +4930,7 @@
 <ul>
 <li><strong>権威出典のみ:</strong> CMS (ICD-10-CM), NLM (RxNorm, ICD-10-CM API <code>clinicaltables.nlm.nih.gov/api/icd10cm</code>), WHO (ICD-10, <code>icd.who.int/browse10</code>), Regenstrief (LOINC), AMA (CPT), JSLM (JLAC10), MHLW (YJ, K codes)。<strong>コードを fabricate しない</strong> (fabricated した display を 2 薬で共有した実例がある)。</li>
 <li><strong>English-first:</strong> <code>codes/data/*.yaml</code> の全エントリに <code>en</code> 必須、他言語 (<code>ja</code> 等) は任意。</li>
-<li><strong>emittable な診断コードは全て登録:</strong> disease の <code>icd_codes</code> (primary + variants)、encounter の <code>icd10_code</code>、<code>builtin_differentials.yaml</code> の <code>differentials[*].icd</code> + <code>diagnosis_progression</code>、および慢性疾患コード全般 (locale の <code>chronic_prevalence</code> / <code>comorbidity_correlations</code>、longitudinal onset event の <code>emits_icd</code>、disease の <code>sequela_code</code> / <code>implied_chronic_codes</code>、unknown condition / HAI のルール表)。US billable は <code>icd-10-cm.yaml</code>、非 billable は <code>locale/us/code_mapping_diagnosis.yaml</code> で billable leaf へ。JP は WHO 3-4 桁を <code>icd-10.yaml</code> に (CM 粒度は <code>locale/jp/code_mapping_diagnosis.yaml</code> で WHO 親へ畳む)。追加後は必ず:</li>
+<li><strong>emittable な診断コードは全て登録:</strong> disease の <code>icd_codes</code> (primary + variants)、encounter の <code>icd10_code</code> または国別の <code>diagnosis_variants</code> のコード、<code>builtin_differentials.yaml</code> の <code>differentials[*].icd</code> + <code>diagnosis_progression</code>、および慢性疾患コード全般 (locale の <code>chronic_prevalence</code> / <code>comorbidity_correlations</code>、longitudinal onset event の <code>emits_icd</code>、disease の <code>sequela_code</code> / <code>implied_chronic_codes</code>、unknown condition / HAI のルール表)。US billable は <code>icd-10-cm.yaml</code>、非 billable は <code>locale/us/code_mapping_diagnosis.yaml</code> で billable leaf へ。JP は WHO 3-4 桁を <code>icd-10.yaml</code> に (CM 粒度は <code>locale/jp/code_mapping_diagnosis.yaml</code> で WHO 親へ畳む)。追加後は必ず:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>pytest<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py
 </span></code></pre></div>

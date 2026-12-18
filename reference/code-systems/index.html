@@ -3817,7 +3817,7 @@
 
 
 <h1 id="code-systems--authoritative-sources">Code Systems &amp; Authoritative Sources<a class="headerlink" href="#code-systems--authoritative-sources" title="Permanent link">&para;</a></h1>
-<p><code>clinosim/codes/</code> centralizes international standard code systems, all with English display (Japanese is optional).</p>
+<p><code>clinosim/codes/</code> centralizes the code systems clinosim emits. Each registry file lists the codes clinosim uses; the English display of a code comes from the owner's published file where one is bundled (for example LOINC, ICD-10-CM and CVX), from clinosim's own short name otherwise (Japanese is optional), and is never written for SNOMED CT (identifiers only: the names are read from the user's own licensed release) or into a CPT <code>Coding.display</code> (the name goes in <code>CodeableConcept.text</code>). Licences of the bundled files are in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a>.</p>
 <table>
 <thead>
 <tr>
@@ -3836,7 +3836,7 @@
 </tr>
 <tr>
 <td><code>icd-10</code></td>
-<td>WHO ICD-10</td>
+<td>WHO ICD-10 (JP diagnoses use the <code>icd-10-mhlw</code> key, which shares this data)</td>
 <td>JP diagnoses</td>
 <td><a href="https://icd.who.int/browse10/">WHO</a></td>
 </tr>
@@ -3848,8 +3848,8 @@
 </tr>
 <tr>
 <td><code>snomed-ct</code></td>
-<td>SNOMED CT (subset)</td>
-<td>Procedure category, performer role, body site, outcome, complication</td>
+<td>SNOMED CT (identifiers only)</td>
+<td>Concept identifiers for procedure category, specimen type, laterality, severity, route and other coded fields</td>
 <td><a href="https://www.snomed.org/">SNOMED International</a></td>
 </tr>
 <tr>
@@ -3948,7 +3948,7 @@ outpatient / ED and JP-only documents, is in
 </tbody>
 </table>
 <h3 id="using-code-systems-fhir-observation-example">Using Code Systems (FHIR Observation example)<a class="headerlink" href="#using-code-systems-fhir-observation-example" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">lookup</span><span class="p">,</span> <span class="n">get_system_uri</span>
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.codes</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">get_system_uri</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># CIF data is code-only</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">crp_code</span> <span class="o">=</span> <span class="s2">"1988-5"</span>  <span class="c1"># LOINC</span>
@@ -3960,7 +3960,7 @@ outpatient / ED and JP-only documents, is in
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="s2">"coding"</span><span class="p">:</span> <span class="p">[{</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            <span class="s2">"system"</span><span class="p">:</span> <span class="n">get_system_uri</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">),</span>
 </span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            <span class="s2">"code"</span><span class="p">:</span> <span class="n">crp_code</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            <span class="s2">"display"</span><span class="p">:</span> <span class="n">lookup</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">,</span> <span class="n">crp_code</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">),</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            <span class="s2">"display"</span><span class="p">:</span> <span class="n">display</span><span class="p">(</span><span class="s2">"loinc"</span><span class="p">,</span> <span class="n">crp_code</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">),</span>  <span class="c1"># None when unregistered</span>
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="p">}],</span>
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="p">},</span>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="s2">"valueQuantity"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mf">38.2</span><span class="p">,</span> <span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"mg/L"</span><span class="p">},</span>
