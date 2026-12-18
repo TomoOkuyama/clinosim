@@ -1,13 +1,13 @@
 # Code Systems & Authoritative Sources
 
-`clinosim/codes/` centralizes international standard code systems, all with English display (Japanese is optional).
+`clinosim/codes/` centralizes the code systems clinosim emits. Each registry file lists the codes clinosim uses; the English display of a code comes from the owner's published file where one is bundled (for example LOINC, ICD-10-CM and CVX), from clinosim's own short name otherwise (Japanese is optional), and is never written for SNOMED CT (identifiers only: the names are read from the user's own licensed release) or into a CPT `Coding.display` (the name goes in `CodeableConcept.text`). Licences of the bundled files are in [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md).
 
 | Key | Name | Use | Authoritative Source |
 |---|---|---|---|
 | `icd-10-cm` | ICD-10-CM | US diagnoses | [CMS](https://www.cms.gov/medicare/coding-billing/icd-10-codes) |
-| `icd-10` | WHO ICD-10 | JP diagnoses | [WHO](https://icd.who.int/browse10/) |
+| `icd-10` | WHO ICD-10 (JP diagnoses use the `icd-10-mhlw` key, which shares this data) | JP diagnoses | [WHO](https://icd.who.int/browse10/) |
 | `loinc` | LOINC | Lab tests, vitals, clinical document types | [Regenstrief](https://loinc.org/) |
-| `snomed-ct` | SNOMED CT (subset) | Procedure category, performer role, body site, outcome, complication | [SNOMED International](https://www.snomed.org/) |
+| `snomed-ct` | SNOMED CT (identifiers only) | Concept identifiers for procedure category, specimen type, laterality, severity, route and other coded fields | [SNOMED International](https://www.snomed.org/) |
 | `jlac10` | JLAC10 | JP lab codes | [JSLM](https://www.jslm.org/committees/code/) |
 | `rxnorm` | RxNorm | US drugs | [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/) |
 | `yj` | YJ codes | JP drugs | MHLW Drug Price Standards |
@@ -34,7 +34,7 @@ outpatient / ED and JP-only documents, is in
 ### Using Code Systems (FHIR Observation example)
 
 ```python
-from clinosim.codes import lookup, get_system_uri
+from clinosim.codes import display, get_system_uri
 
 # CIF data is code-only
 crp_code = "1988-5"  # LOINC
@@ -46,7 +46,7 @@ obs = {
         "coding": [{
             "system": get_system_uri("loinc"),
             "code": crp_code,
-            "display": lookup("loinc", crp_code, "en"),
+            "display": display("loinc", crp_code, "en"),  # None when unregistered
         }],
     },
     "valueQuantity": {"value": 38.2, "unit": "mg/L"},
