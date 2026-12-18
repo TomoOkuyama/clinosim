@@ -52,7 +52,7 @@ jp-1000/
 | narrative 文書 | 5,008 |
 | 展開後の FHIR ファイル (v0.7.5 のビルド) | 254 MB |
 
-**narrative。** テンプレート narrative のみ (日本語、`llm_mode` は `none`) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` です。
+**narrative。** テンプレート narrative のみ (日本語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
 ## 既知の限界
 

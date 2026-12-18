@@ -44,7 +44,7 @@ us-1000/
 | narrative 文書 | 3,473 |
 | 展開後の FHIR ファイル (v0.7.5 のビルド) | 163 MB |
 
-**narrative。** テンプレート narrative のみ (英語、`llm_mode` は `none`) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` です。
+**narrative。** テンプレート narrative のみ (英語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
 ## 既知の限界
 

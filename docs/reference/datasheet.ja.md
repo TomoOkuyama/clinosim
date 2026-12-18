@@ -64,7 +64,7 @@ us-100/
 
 **実在の人物を含むか。** 含みません。すべてのレコードは生成されたものです。clinosim は実患者データ、PHI、PII を取り込まず、参照も再現もしません。識別子の形をした値 (診療録番号、US の地域番号 900〜999 の SSN 形式の番号、氏名、住所、電話番号) も生成されたものです。[識別子 (ID)](using-the-data.ja.md#識別子-id)を参照してください。
 
-**narrative の種類と言語。** 4 つのプリセットはすべて**テンプレート** narrative (Python のテンプレートが作る決定的な文章。`llm_mode` は `none`) です。`us-100` と `us-1000` は英語、`jp-100` と `jp-1000` は日本語です。LLM が書いた文章を含むプリセットはありません。[narrative の出どころ](using-the-data.ja.md#narrative-の出どころ)を参照してください。
+**narrative の種類と言語。** 4 つのプリセットはすべて**テンプレート** narrative (Python のテンプレートが作る決定的な文章。narrative の `manifest.json` は `"generator": "template"`) です。`us-100` と `us-1000` は英語、`jp-100` と `jp-1000` は日本語です。LLM が書いた文章を含むプリセットはありません。[narrative の出どころ](using-the-data.ja.md#narrative-の出どころ)を参照してください。
 
 ## 収集過程
 

@@ -2,7 +2,7 @@
 
 This page is for people who train, evaluate or test software on clinosim output. It says which fields are the generator's hidden truth and which are what a hospital would record, where labels leak, how to split, what "the same data" means, how time and identifiers work, and how to load the files. The dataset-level description is in the [Datasheet](datasheet.md); what the data is and is not calibrated to is in [Validation and limitations](validation-and-limitations.md).
 
-Every number on this page comes from a build of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets made from the development tree after release v0.7.5 (commit `4a60d6da2`), or from the code and docs it links to. Small presets are noisy: re-run the commands on your own build before relying on a count.
+Every number on this page was counted on builds of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets at commit `e4815954c` (clinosim 0.7.5 in development), or comes from the code and docs it links to. The figures are re-checked at the release commit before each release, and they can differ on another version. Small presets are noisy: re-run the commands on your own build before relying on a count.
 
 ## Ground truth and observed data
 
@@ -18,8 +18,8 @@ The hidden fields are written to the CIF (`cif/structural/patients/*.json`) for 
 Three things to know before you use the truth as a label:
 
 - `ground_truth_diseases` was non-empty in every record of the `us-1000` build, and what it holds depends on the encounter: the name of the disease protocol for inpatient and emergency encounters (`sepsis`, `urinary_tract_infection`, `viral_gastroenteritis`), and an ICD code for outpatient visits (the chronic condition followed up, for example `I10`, or `Z00.00` for a health screening). A stay can have more than one entry (`condition_type` is `mixed`). Map the entries to your own label set before you use them, and check `condition_type` (`known_disease`, `mixed`, `ed_visit`, `chronic_followup`, `post_discharge_followup`, `pregnancy_termination` in the `us-1000` build).
-- The diagnosis the hospital records can differ from the truth, but rarely. `clinical_diagnosis.diagnosis_correct` is `true` in every one of the 2,519 records of the `us-1000` build and in 2,267 of the 2,268 records of the `jp-1000` build; the other `jp-1000` record lists `missed_diagnoses`. A model cannot learn from diagnostic error in these presets.
-- `physiological_states` is present for inpatient records only (28 of 28 inpatient records in `us-1000`; none for the 2,302 outpatient and 189 emergency records).
+- The diagnosis the hospital records can differ from the truth, but rarely. `clinical_diagnosis.diagnosis_correct` is `true` in every one of the 2,519 records of the `us-1000` build and in 2,267 of the 2,268 records of the `jp-1000` build. A model cannot learn from diagnostic error in these presets.
+- `physiological_states` is written by the inpatient simulation only (the outpatient, emergency and perinatal record builders leave it empty): 28 of 28 inpatient records in `us-1000` carry it.
 
 ## Label leakage and circularity
 
@@ -27,7 +27,7 @@ The observed record states the diagnosis in several places, and the observed lab
 
 - **Diagnosis codes are in the data.** `Condition.code` and `Encounter.reasonCode` carry the ICD code of the stay, and `Encounter.diagnosis` points to the `Condition`. The template narratives name the diagnosis too: an emergency-note assessment in the `us-100` build reads `ED diagnosis: Bacterial food poisoning.`, and the assessments of the progress notes and the discharge diagnoses of the discharge summary of an inpatient stay carry the diagnosis name. If your label is a diagnosis, drop these fields (and the notes) from the features, or cut the features at a time before the diagnosis is recorded.
 - **Labs follow the label by construction.** A lab value is derived from the hidden physiological state, and the disease sets that state. A classifier that predicts a disease from its labs recovers the generator's state-to-lab rules. A high score shows that the rules are learnable, not that the model would work on a real hospital's data.
-- **The shipped benchmarks are circular.** [Prediction benchmarks](../benchmarks.md) define the `sepsis` and `aki` labels from the diagnosis (the documented rule is `condition_event.disease_id` or an admission diagnosis code of the disease's ICD list) and score a rule on the lactate or creatinine the same disease produced. On the `us-1000` build `clinosim benchmark sepsis` reports `n=2519`, `prevalence=0.0020` (5 positive records) and an AUROC of 0.9989 for the `lactate > 2` rule; read these as a check that the plumbing works, not as clinical evidence. The CIF this version writes has no `disease_id` key in `condition_event` (the key is `ground_truth_diseases`; verified over all 2,519 records), so in practice the label comes from the coded admission diagnosis.
+- **The shipped benchmarks are circular.** [Prediction benchmarks](../benchmarks.md) define the `sepsis` and `aki` labels from the diagnosis (the rule is `"sepsis"` in `condition_event.ground_truth_diseases`, or an admission diagnosis code in the ICD list of the disease's protocol) and score a rule on the lactate or creatinine the same disease produced. On the `us-1000` build `clinosim benchmark sepsis` reports `n=2519`, `prevalence=0.0020` (5 positive records) and an AUROC of 0.9989 for the `lactate > 2` rule; read these as a check that the plumbing works, not as clinical evidence. The label is therefore the generator's own truth, and a feature set that holds the diagnosis codes or the notes sees the label source (the benchmark labels read `condition_event.ground_truth_diseases`, which the FHIR export does not carry).
 - **Duplicated information across files.** `Composition`, `DocumentReference` and the CIF narratives carry the same facts as the structured resources. A multimodal model that sees the text and the codes sees the label twice.
 
 ## Splitting
@@ -66,9 +66,9 @@ FHIR `Resource.id` values are opaque, deterministic and unique across the datase
 | Patient | `pt-<12hex>` |
 | Encounter | `enc-<12hex>` |
 | Condition | `cond-<12hex>` |
-| Observation | `lab-<12hex>` (laboratory), `vs-<12hex>` (vital signs), `anthro-<12hex>` (height, weight, BMI), and a prefix per kind for social history, for example `alcohol-<12hex>` |
+| Observation | `lab-<12hex>` (laboratory), `vs-<12hex>` (vital signs), `anthro-<12hex>` (height, weight, BMI), and a prefix per kind for the other observations, for example `sa-<12hex>`, `gcs-<12hex>`, `news2-<12hex>` and, in JP builds, `alcohol-<12hex>` |
 | MedicationRequest | `mr-<12hex>`, `rxopd-<12hex>` (outpatient prescription), `rxdc-<12hex>` (discharge prescription) |
-| Other resources | `dr-`, `imgrpt-`, `doc-`, `comp-`, `mar-`, `proc-`, `sr-`, `spec-`, `imm-`, `fmh-`, `cov-`, `rp-`, `careteam-`, `allergy-`, `ci-` followed by 12 hex digits |
+| Other resources | `dr-`, `imgrpt-`, `doc-`, `comp-`, `mar-`, `mdsp-`, `proc-`, `sr-`, `spec-`, `imm-`, `fmh-`, `cov-`, `rp-`, `careteam-`, `allergy-`, `ci-`, `goal-`, `imgst-`, `prov-` followed by 12 hex digits |
 | Practitioner, PractitionerRole, Location, Organization | roster ids such as `DR-IM-001`, `role-NS-IM-001`, `loc-bed-...`, `dept-cardiology` (the same in every run of the same hospital configuration) |
 
 The id says nothing you can parse. The readable key is kept on the resource as an `Identifier`, and it is the join key to the CIF:
@@ -137,18 +137,18 @@ To attach the hidden truth to FHIR rows, read the CIF record of the encounter (`
 
 ## Narrative provenance
 
-A dataset's narrative text is either template text or LLM text, and a FHIR file alone does not say which. The release presets use template text only: `cif/narratives/current_version.txt` reads `template`, the narrative manifest `cif/narratives/template/manifest.json` has `"generator": "template"` and `languages_used` of `["en"]` (US) or `["ja"]` (JP), and `cif/metadata.json` has `"llm_mode": "none"`.
+A dataset's narrative text is either template text or LLM text, and a FHIR file alone does not say which. The release presets use template text only: `cif/narratives/current_version.txt` reads `template`, the narrative manifest `cif/narratives/template/manifest.json` has `"generator": "template"` and `languages_used` of `["en"]` (US) or `["ja"]` (JP). (The `llm_mode` key of `cif/metadata.json` is the mode of the LLM judgment feature and is `none` in the presets; it does not describe the narrative text, so read the narrative manifest.)
 
 For a version written by an LLM provider, the evidence is in the CIF, not in the FHIR export:
 
 - the narrative `manifest.json` of the version: `generator` (`template`, or `llm-<provider>`, for example `llm-mock`), `generator_config` (`provider`, `mode`), and in `llm_cost_report` the counts `generator_llm_docs` and `generator_fallback_docs` (documents that fell back to template text);
 - each document file: `narrative.generator` and `narrative.generator_metadata`.
 
-In an export of such a version the FHIR `_generator_metadata.json` still reads `"llm_mode": "none"` and the `DocumentReference` resources carry no generator marker (observed with the `mock` provider on the `us-100` build). Keep the CIF `narratives/` directory with the FHIR files, and record the narrative version id in your experiment notes. See [LLM integration](llm-integration.md) and [Clinical documents](../clinical_documents.md#provenance).
+The FHIR `_generator_metadata.json` only forwards `cif/metadata.json` (including its `llm_mode`), so it does not say which narrative generator wrote a version. The generator is recorded in the narrative CIF, not in FHIR (see [Clinical documents](../clinical_documents.md#provenance)). Keep the CIF `narratives/` directory with the FHIR files, and record the narrative version id in your experiment notes. See [LLM integration](llm-integration.md).
 
 ## CIF schema version and release compatibility
 
-`cif/metadata.json` carries `cif_schema_version` (an integer, `1` in the current tree), which changes only when a reader written for the previous shape would misread a file. Builds of v0.7.5 do not carry the key; read an absent key as unknown. The record fields are listed in [Output formats](output-formats.md#cif-record-fields).
+`cif/metadata.json` carries `cif_schema_version` (an integer, `1` in the current tree), which changes only when a reader written for the previous shape would misread a file. A dataset written before the key was introduced does not carry it; read an absent key as unknown. The record fields are listed in [Output formats](output-formats.md#cif-record-fields).
 
 What a release number means for the data is set out in [Versioning and releases](../getting-started/versioning.md#what-a-release-means-for-your-data).
 
