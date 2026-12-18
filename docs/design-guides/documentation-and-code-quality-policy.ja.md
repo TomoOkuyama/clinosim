@@ -13,10 +13,6 @@
 [`CONTRIBUTING.md`](../../CONTRIBUTING.ja.md) (人間 contributor 向け)、
 トップレベル READMEs から参照される。
 
-ポリシーは
-[`docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md`](../superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md)
-で設計された campaign の一部として批准。
-
 ---
 
 ## 目次
@@ -291,8 +287,6 @@ Python に置くと、型検査され、名前で辿れ、使う場所で文書�
 ### 変更履歴
 
 - **2026-08-09** — Policy 作成。
-  [`docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md`](../superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md)
-  campaign 設計 spec の §2 から抽出。
 - **2026-11-04** — §5.1 を追加: どの定数を YAML に置き、どれを Python
   モジュールに置くか。
 - **2026-11-10** — §5.1 にコードとデータの分離規則を追加 (国・年齢・性別で

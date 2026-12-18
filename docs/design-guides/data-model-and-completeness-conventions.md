@@ -83,7 +83,7 @@ over again.
 
 If an orphan key cites clinical literature (TIMI, ACC-AHA, Tokyo
 Guidelines, etc.), record "why we deleted rather than wired" in the
-commit message or in `DESIGN.md` before removing it. Do not let the
+commit message or in an ADR before removing it. Do not let the
 intent behind the data asset disappear.
 
 ---

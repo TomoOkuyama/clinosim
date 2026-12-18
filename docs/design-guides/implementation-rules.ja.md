@@ -75,11 +75,10 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 
 1. **Workflow**: 1 GitHub Issue = 1 PR → コードと binding spec を読む → TDD 実装(test first)→
    生成コホートでの検証 → PR → レビュー(finding は実証必須)→ fix → 全 suite green → merge。
-   大きな設計は先に設計ノートを書く(`docs/history/specs-archive/`)。
+   拡張ポイントを追加・変更する設計は ADR を書く([`docs/architecture/`](../architecture/README.ja.md) 参照)。
 2. **Scope discipline**: spec 確定後の scope 拡大禁止。scope 外の発見は
    「データ品質/臨床整合性に必須」の場合のみ対応、それ以外は
-   **GitHub Issues board に formal entry 化** (`docs/roadmap.ja.md` 参照;
-   旧 `TODO.md` は Issues 化に伴い廃止) — 文脈・file:line・修正案つきで。
+   **GitHub Issues board に formal entry 化** (`docs/roadmap.ja.md` 参照) — 文脈・file:line・修正案つきで。
 3. **着手前 status audit**: TODO/ドキュメントの記述を鵜呑みにせず、**実装前に実測で検証**
    (先に生成コホートで挙動を数える — 報告された gap は既に直っていることが多い)。
 4. **観測前に語らない**: ツール結果を見る前に「成功した」と書かない。検証は実行結果

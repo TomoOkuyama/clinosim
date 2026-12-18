@@ -1,8 +1,6 @@
 # コード display の権威ソース同期
 
-**Status**: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、
-ICD-10 (MHLW、日本語)、LOINC、ICD-10-CM、SNOMED CT を対象とする
-(「Migration plan」参照)。残る code system の移行は follow-up PR で追跡。
+**Status**: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、ICD-10 (MHLW、日本語) を対象とする。LOINC と ICD-10-CM の display は、無改変で同梱した提供元のファイルから読む (「Coverage by code system」参照)。ほかの code system は cross-check しない。
 
 ## なぜ
 
@@ -12,7 +10,7 @@ ICD-10 (MHLW、日本語)、LOINC、ICD-10-CM、SNOMED CT を対象とする
 International、WHO ICD-10、MHLW YJ / MEDIS terminology、HL7 / IETF
 言語タグ) 間の drift は、fhir-jp-validator が特定リソースをフラグ
 したときにのみ発見される reactive な whack-a-mole workflow だった。
-v4 fullset run (2026-07-18) が 6 code system にわたって ~13,000 の
+フルセットの検証実行 (2026-07-18) が 6 code system にわたって ~13,000 の
 display 関連エラーを表面化し、体系的検証フレームワークの動機となった。
 
 ## 原則
@@ -50,8 +48,7 @@ tests/unit/codes/
   test_display_matches_authoritative.py # silent-no-op 防御の 5 層目
   authoritative_override_allowlist.yaml # 臨床略記 override
 scripts/
-  refresh_authoritative_yj.py           # 抽出スクリプト (system ごと)
-  refresh_authoritative_yj_used.py
+  refresh_authoritative_yj_used.py      # 抽出スクリプト (YJ)
 ```
 
 ## Snapshot 形式
@@ -63,35 +60,26 @@ scripts/
 ```json
 {
   "metadata": {
-    "source_package": "jpfhir-terminology 2.2606.0",
-    "source_url": "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code",
-    "source_file": "CodeSystem-jp-medicationcode-yj-cs.json",
-    "source_content_mode": "fragment",
-    "fetched_from": "https://github.com/iryohjoho/fhir-jp-validator tx-server-build/",
+    "source_package": "fhir.tx.support.r4 0.37.0",
+    "source_url": "http://hl7.org/fhir/sid/icd-10",
+    "source_file": "CodeSystem-icd-10.json",
+    "source_content_mode": "complete",
     "extracted_at": "2026-07-19",
-    "clinosim_codes_total": 165,
-    "clinosim_codes_in_fragment": 9,
-    "clinosim_codes_missing_from_fragment": ["…"]
+    "clinosim_codes_total": 492,
+    "clinosim_codes_in_source": 361,
+    "clinosim_codes_missing_from_source": ["S67.2"]
   },
-  "concept": [{"code": "1149037F1020", "display": "セレコックス錠１００ｍｇ"}]
+  "concept": [{"code": "A04.7", "display": "Enterocolitis due to Clostridium difficile"}]
 }
 ```
 
-`metadata.clinosim_codes_missing_from_fragment` 配列は抽出時に
-tx-server の loaded fragment 外にあった clinosim コードを記録 —
-検証不能 (テストは SKIP) だが、この記録により将来の refresh で
-fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
-fragment (`yj_tx_fragment.json`) で、`_fragment` のキーを使う snapshot はこれだけである。
-ほかの cross-check 対象の snapshot (`icd10_who_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
-(`icd10_who_tx` は `clinosim_codes_in_source` も持つ)。自身の code-system テストだけが読む
-snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを
-持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
+`metadata.clinosim_codes_missing_from_source` 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (`icd10_who_tx.json`) で、`clinosim_codes_in_source` も持つ。自身の code-system テストだけが読む snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
 
 ## Cross-check セマンティクス
 
 curated YAML の各 `(system, code)` ペアについて:
 
-1. コードが snapshot エントリを持たない → **SKIP** (fragment 欠落、
+1. コードが snapshot エントリを持たない → **SKIP** (ソースに載っていない、
    検証失敗ではない)。
 2. curated display が snapshot の `display` または `designation[].value`
    synonym のいずれかと一致 → **PASS**。
@@ -140,31 +128,25 @@ common name の代わりに臨床略記を保つ LOINC display (と追跡中の�
 5. snapshot diff + curated データ / allowlist 編集を含む 1 つの PR を
    開く。
 
-## Migration plan
+## Coverage by code system
 
-| System        | Source                                          | Phase   | 状態 |
-| --------------- | ------------------------------------------------- | --------- | ------ |
-| YJ            | MEDIS HOT マスター抽出 (`yj_medis_hot_20261031.json`。Issue #3127 以前は fragment `yj_tx_fragment.json`) | Phase 1 | cross-check 済 |
-| ICD-10 (WHO)  | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`)、`en` display | Phase 2 | cross-check 済 |
-| ICD-10 (MHLW) | 厚労省 基本分類表 2013 (`icd10_mhlw_2013_ja.json`)、`ja` display | — | cross-check 済 |
-| LOINC         | LOINC 2.83 のリリースファイル (無改変で同梱、`clinosim/codes/upstream/`。スナップショットなし) | Phase 3 | 提供元のファイルから読む |
-| BCP-47        | HL7 terminology `urn:ietf:bcp:47`                  | Phase 2 | 予定 |
-| ICD-10-CM     | CDC FY2027 code descriptions、無改変で同梱 (`clinosim/codes/upstream/`、snapshot なし) | Phase 3 | 所有者のファイルから読む |
-| MEDIS keyNo   | `medis-codesystem-diseasekanricodes`              | Phase 3 | 予定 |
-| RxNorm        | NLM RxNorm                                        | Phase 4 | 予定 |
-| MHLW / JLAC10 | JCCLS + MHLW masters                              | Phase 4 | 予定 |
+| System | Source | 状態 |
+| --- | --- | --- |
+| YJ | MEDIS HOT マスター抽出 (`yj_medis_hot_20261031.json`) | cross-check 済 |
+| ICD-10 (WHO) | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`)、`en` display | cross-check 済 |
+| ICD-10 (MHLW) | 厚労省 基本分類表 2013 (`icd10_mhlw_2013_ja.json`)、`ja` display | cross-check 済 |
+| LOINC | LOINC 2.83 のリリースファイル (無改変で同梱、`clinosim/codes/upstream/`。スナップショットなし) | 提供元のファイルから読む |
+| ICD-10-CM | CDC FY2027 code descriptions、無改変で同梱 (`clinosim/codes/upstream/`、snapshot なし) | 所有者のファイルから読む |
+| BCP-47、MEDIS keyNo、RxNorm、JLAC10 | このフレームワークでは cross-check しない | 対象外 |
 
 「cross-check 済」は `_SYSTEMS_UNDER_CROSS_CHECK`
 (`tests/unit/codes/test_display_matches_authoritative.py`) に登録済みという意味。
 `clinosim/codes/authoritative/` の他の snapshot (RxNorm、厚労省 YJ マスター、
-YJ CodeSystem 全体、医科診療行為マスター) は、この cross-check ではなく
-それぞれの code system のテストが読む。
+医科診療行為マスター) は、この cross-check ではなくそれぞれの code system のテストが読む。
 
-Phase 順は v4 で観測された drift を持つ code system を優先 (SNOMED、
-ICD-10、MEDIS、BCP-47)。system 追加ごとに必要となるもの:
-1 つの `authoritative/<system>_<source>.json`、
-`_SYSTEMS_UNDER_CROSS_CHECK` へのエントリ、および (スキーマが異なる
-場合) `_build_authoritative_display_map` への小さな拡張。
+cross-check に system を加えるには、1 つの `authoritative/<system>_<source>.json`、
+`_SYSTEMS_UNDER_CROSS_CHECK` へのエントリ、および (スキーマが異なる場合)
+`_build_authoritative_display_map` への小さな拡張が必要。
 
 ## このフレームワークが **しない** こと
 

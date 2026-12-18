@@ -90,14 +90,13 @@ and [configuration-and-reference-data-spec](configuration-and-reference-data-spe
 1. **Workflow**: one GitHub Issue per PR → read the code and the
    binding spec → TDD implementation (test first) → verification on
    a generated cohort → PR → review (findings must be evidenced) →
-   fix → whole suite green → merge. Larger designs get a design note
-   first (`docs/history/specs-archive/`).
+   fix → whole suite green → merge. A design that adds or changes an
+   extension point gets an ADR (see [`docs/architecture/`](../architecture/README.md)).
 2. **Scope discipline**: no scope expansion after the spec is
    finalised. Findings outside scope are addressed only when they
    are "essential to data quality or clinical coherence"; otherwise
    they become **formal entries on the GitHub Issues board** (see
-   `docs/roadmap.md`; the pre-Issues `TODO.md` ledger has been
-   retired) with context, file:line, and a fix proposal.
+   `docs/roadmap.md`) with context, file:line, and a fix proposal.
 3. **Pre-work status audit**: do not take TODO / doc claims at face
    value; **verify empirically before implementing** (count the
    behaviour in a generated cohort first — reported gaps are often
