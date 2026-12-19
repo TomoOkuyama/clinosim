@@ -439,6 +439,12 @@ total_enc = 0
 # benchmark without any code regression. Report both, comparing the narrow
 # rate against NAMCS.
 amb_vax_count = 0  # companion vaccination encounters (ENC-VAX-* id prefix or reasonCode Z23)
+amb_dialysis_count = (
+    0  # maintenance dialysis sessions (reasonCode Z99.2 in ICD-10-CM, Z992 without the dot in WHO ICD-10)
+)
+amb_patient_days: set[tuple[str, str]] = (
+    set()
+)  # (patient id, start date) of every AMB encounter, for the JP one-day rate
 enc_class_by_ref = {}  # "Encounter/<id>" -> class code
 for e in read_nd(FHIR / "Encounter.ndjson"):
     cls = e.get("class", {}).get("code", "")
@@ -460,6 +466,12 @@ for e in read_nd(FHIR / "Encounter.ndjson"):
                     _reason_codes.append(_c)
         if _cif_id.startswith("ENC-VAX-") or "Z23" in _reason_codes:
             amb_vax_count += 1
+        if any(_c.replace(".", "") == "Z992" for _c in _reason_codes):
+            amb_dialysis_count += 1
+        _pid = (e.get("subject", {}).get("reference", "") or "").removeprefix("Patient/")
+        _start = (e.get("period", {}) or {}).get("start", "")[:10]
+        if _pid and _start:
+            amb_patient_days.add((_pid, _start))
 
 # ED = 'EMER', inpatient = 'IMP', outpatient = 'AMB' (or others)
 ed = enc_class.get("EMER", 0)
@@ -669,15 +681,35 @@ print()
 _total_narrow = (amb / PY_ADULT) if PY_ADULT else 0
 print(f"  total_amb_per_adult_yr    = {_total_narrow:>8.2f} /yr  (all AMB: incl. VAX / chemo / post-dc)")
 _narrow = (amb_namcs / PY_ADULT) if PY_ADULT else 0
-print(
-    band(
-        "namcs_amb_per_adult_yr",
-        _narrow,
-        *_AMB_NAMCS_BAND,
-        "/yr",
+if COUNTRY == "US":
+    print(
+        band(
+            "namcs_amb_per_adult_yr",
+            _narrow,
+            *_AMB_NAMCS_BAND,
+            "/yr",
+        )
+        + f"  (excludes {amb_vax_count} companion-vax encounters)"
     )
-    + f"  (excludes {amb_vax_count} companion-vax encounters)"
-)
+    # Whether NAMCS covers maintenance dialysis sessions is not stated on the CDC pages read ("National Ambulatory
+    # Medical Care Survey", https://www.cdc.gov/nchs/ahcd/about_ahcd.htm, and "National Ambulatory Medical Care Survey
+    # | NAMCS | CDC", https://www.cdc.gov/nchs/namcs/about/index.html): they describe office-based physicians and health
+    # centers, and name only radiologists, pathologists and Indian Health Service centers as not collected. They say
+    # nothing about dialysis facilities, hospital outpatient departments or chemotherapy, so the judged count above
+    # is not narrowed further; the dialysis-excluded rate is printed for information only, with no band.
+    _no_dialysis = (max(0, amb_namcs - amb_dialysis_count) / PY_ADULT) if PY_ADULT else 0
+    print(
+        f"  [   ] {'namcs_amb_excl_dialysis_per_adult_yr':44s} = {_no_dialysis:>8.2f}/yr  "
+        f"(also excludes {amb_dialysis_count} maintenance-dialysis sessions; informational, no band: "
+        "the CDC NAMCS pages do not say whether dialysis is in scope)"
+    )
+else:
+    # The visits-per-adult band is the US NAMCS office-visit figure, which has no basis for Japan, so the JP run
+    # prints the count without a band. The MHLW Patient Survey 2023 gives a one-day rate, compared below.
+    print(
+        f"  [   ] {'amb_per_adult_yr':44s} = {_narrow:>8.2f}/yr  "
+        f"(excludes {amb_vax_count} companion-vax encounters; informational, no band: the US NAMCS band does not apply to Japan)"
+    )
 # CDC NAMCS 2019 web table 3 (office visits per 100 people per year by age): 15-24 155.5,
 # 25-44 198.9, 45-64 374.9, 65-74 661.8, 75+ 776.4. The band above is the all-adult average (3.5),
 # but the cohort is older, so the survey rate at this cohort's own ages is the like-for-like figure.
@@ -700,6 +732,51 @@ if COUNTRY == "US":
         print(
             f"  [   ] {'namcs_expected_at_cohort_ages':44s} = {_namcs_expected / PY_ADULT:>8.2f}/yr  "
             "(NAMCS 2019 office visits per person at this cohort's adult ages; informational, no band)"
+        )
+else:
+    # MHLW Patient Survey 2023 (令和5年患者調査 概況), section 2 受療率, table 4: outpatient patients receiving care on
+    # the survey day per 100,000 population, both sexes, by age (totals include dental care, which this generator
+    # does not model). It is a one-day rate; no source read here converts it to visits per year, so it is compared
+    # with the cohort's own one-day equivalent (adults with an AMB encounter on a day) and not turned into a band.
+    # The 15-19 group is applied from age 18 (the adult cut-off).
+    _MHLW_PS2023_OUTPATIENT_PER_100K = (
+        (15, 2459),
+        (20, 2367),
+        (25, 2837),
+        (30, 3201),
+        (35, 3353),
+        (40, 3501),
+        (45, 3912),
+        (50, 4395),
+        (55, 5171),
+        (60, 6320),
+        (65, 8108),
+        (70, 9395),
+        (75, 11197),
+        (80, 12010),
+        (85, 11483),
+        (90, 10021),
+    )
+
+    def _mhlw_rate(age):
+        rate = _MHLW_PS2023_OUTPATIENT_PER_100K[0][1]
+        for lower, value in _MHLW_PS2023_OUTPATIENT_PER_100K:
+            if age >= lower:
+                rate = value
+        return rate
+
+    if PY_ADULT:
+        _adult_ids = {pid for pid, x in patients.items() if x["age"] is not None and x["age"] >= ADULT_AGE}
+        _adult_days = len({(pid, day) for pid, day in amb_patient_days if pid in _adult_ids})
+        _mhlw_expected = (
+            sum(_mhlw_rate(x["age"]) * _person_years(x) for x in patients.values() if x["age"] in range(ADULT_AGE, 130))
+            / PY_ADULT
+        )
+        _cohort_one_day = _adult_days / (PY_ADULT * DAYS_PER_YEAR) * 100000
+        print(
+            f"  [   ] {'mhlw_ps2023_outpatient_one_day_rate':44s} = {_mhlw_expected:>8.0f} per 100,000 at this cohort's adult ages; "
+            f"cohort one-day equivalent = {_cohort_one_day:.0f} per 100,000 "
+            "(MHLW Patient Survey 2023 incl. dental; informational, no band)"
         )
 
 
