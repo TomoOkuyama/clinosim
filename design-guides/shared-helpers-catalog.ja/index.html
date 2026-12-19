@@ -4039,6 +4039,10 @@
 <td>ある日の満年齢 (<code>date</code>、<code>datetime</code>、ISO 文字列)。どちらかの日付が不明なら <code>None</code>、誕生前は負。「ある日の年齢」の唯一の入口で、代替値と切り上げは呼び出し側が持つ (Issue #4504)。</td>
 </tr>
 <tr>
+<td><code>clinosim/age_bands.py</code> <code>age_on_or_stored(dob, at, stored_age)</code></td>
+<td><code>age_in_years</code> に、どちらかの日付が不明、または事象が誕生前のときは患者に保存された年齢を返す代替を付けたもの。事象日の年齢を出力するもの (CSV の <code>age</code> 列、ナラティブの事実タグ) はすべてこれを使い、年をまたぐ事象に同じ年齢が付かないようにする (Issue #5040)。</td>
+</tr>
+<tr>
 <td><code>clinosim/age_bands.py</code> <code>pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code></td>
 <td>小児の上限年齢の唯一の値で、<code>clinosim/config/pediatric_cutoff.yaml</code> (18 歳) から読む。小児はこの値より厳密に下。臨床上の「小児か」の判断はすべてこれを読み、法的な成人年齢や 18 前後のほかの年齢は別概念 (Issue #4505)。</td>
 </tr>

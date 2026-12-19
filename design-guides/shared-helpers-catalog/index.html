@@ -4197,6 +4197,10 @@
 <td>Completed years of age on a date (<code>date</code>, <code>datetime</code> or ISO string); <code>None</code> when either date is unknown, negative before birth. The one entry point for "age on a date"; callers keep their own fallback and clamping (Issue #4504).</td>
 </tr>
 <tr>
+<td><code>clinosim/age_bands.py</code> <code>age_on_or_stored(dob, at, stored_age)</code></td>
+<td><code>age_in_years</code> with the patient's stored age as the fallback when either date is unknown or the event precedes the birth. Every output that prints an age at an event date (CSV <code>age</code> column, narrative fact tags) uses it, so the same patient is not given one age for events years apart (Issue #5040).</td>
+</tr>
+<tr>
 <td><code>clinosim/age_bands.py</code> <code>pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code></td>
 <td>The one pediatric cut-off, read from <code>clinosim/config/pediatric_cutoff.yaml</code> (18 years): a child is strictly below it. Every clinical "is a child" decision reads it; legal adulthood and the other ages near 18 are separate (Issue #4505).</td>
 </tr>
