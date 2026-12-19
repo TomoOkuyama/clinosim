@@ -118,7 +118,21 @@ def _find_carryforward_candidates(
             return None
 
         home_med_classes = {c for c in (_class_of(m) for m in first_home_meds) if c}
-        newly_started = [drug for drug in dc_anticoags if (_class_of(drug) not in home_med_classes)]
+        # Issue #5049: a time-limited course (``course_days``, e.g. 90 days of apixaban for a venous
+        # thromboembolism) has ended when the second admission comes later, so the drug is rightly not a
+        # home medication then; only courses still running at admission #2 belong to the invariant.
+        discharge = first.encounters[0].discharge_datetime
+        admission2 = second.encounters[0].admission_datetime
+        still_running = {
+            str(item.get("drug_name", "") or "")
+            for item in first.discharge_prescription.items
+            if not item.get("course_days")
+            or discharge is None
+            or (admission2 - discharge).days <= int(item.get("course_days") or 0)
+        }
+        newly_started = [
+            drug for drug in dc_anticoags if _class_of(drug) not in home_med_classes and drug in still_running
+        ]
         if not newly_started:
             continue
 
