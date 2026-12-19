@@ -109,6 +109,12 @@ BENCH = {
         # authoritative benchmark; it is not derived from CDC WISQARS
         # per-age-stratum tables and must not be read as such. A follow-up
         # may narrow the band once per-age-stratum tracking is added.
+        # Reading of the gap (Issue #5050): NHAMCS (CDC NCHS, Health, United States) gives
+        # 103.6 injury-related ED visits per 1000 people in 2017-2018. This cohort has 99-106
+        # ED trauma stays per 1000 residents (126 per 1000 patient-years, the denominator
+        # being the residents who had an encounter), so the emergency-department part of the
+        # generator matches the survey; the metric above also counts the ambulatory and
+        # inpatient trauma stays, which is why it sits above the sanity gate.
         "trauma_incidence_per_1000_yr": (5, 120),
         "mortality_per_1000_yr": (7, 11),  # ~8.7
         "outpatient_share_pct": (60, 90),
@@ -139,7 +145,7 @@ BENCH = {
         # sanity band, not a survey value.
         "alcohol_use_disorder_adult_prev_pct": (0.5, 3),
         "depression_adult_prev_pct": (4, 8),  # MHLW lifetime 5% / elderly 8%
-        "anxiety_adult_prev_pct": (2, 5),  # JP epi similar to US
+        "anxiety_adult_prev_pct": (1.0, 2.0),  # WMH Japan 12-month GAD 1.3% (Ishikawa 2016)
         "cancer_any_active_prev_pct": (5, 10),
         "mi_incidence_per_1000_yr": (1, 3),  # lower than US
         "stroke_incidence_per_1000_yr": (2, 6),  # higher than US
@@ -209,6 +215,12 @@ HOSPITAL_COHORT_TARGET = {
         # disease_incidence.bacterial_pneumonia) puts the central tendency
         # right at the general-population upper (12). Widen HC upper to 14
         # to accept normal seed variance without YAML retune.
+        # Issue #5050: at 1000 residents the cohort's median age is about 60 and the five-seed
+        # mean is 22 per 1000, above this band. The "pneumonia_expected_morimoto_2015" row
+        # prints the hospitalised community-onset pneumonia rate that Morimoto et al. (PLoS One
+        # 2015) report by age, applied to this cohort's own ages: about 17 per 1000, with the
+        # cohort at about 1.4 times it. The band is a rate for the general age mix, so it is
+        # left as it is and the expectation row is the comparison for this cohort.
         "pneumonia_hosp_per_1000_yr": (4, 14),
     },
 }
@@ -364,6 +376,7 @@ acute_prefixes = {
 if COUNTRY == "JP":
     acute_prefixes["sepsis"] = ("A40", "A41", "R65.1", "R57.2")
 acute_cases = {k: set() for k in acute_prefixes}  # unique (patient, year, code_prefix)
+acute_case_patient = {k: {} for k in acute_prefixes}  # stay -> patient id
 
 
 def code_starts(codes, prefixes_tuple):
@@ -394,6 +407,7 @@ for c in read_nd(FHIR / "Condition.ndjson"):
     for name, pfx in acute_prefixes.items():
         if code_starts(codes, pfx):
             acute_cases[name].add(stay)
+            acute_case_patient[name].setdefault(stay, pid)
 
 # --- Measured BMI (latest BMI Observation per adult; Issue #4776) ---
 _bmi_latest = {}
@@ -425,9 +439,11 @@ total_enc = 0
 # benchmark without any code regression. Report both, comparing the narrow
 # rate against NAMCS.
 amb_vax_count = 0  # companion vaccination encounters (ENC-VAX-* id prefix or reasonCode Z23)
+enc_class_by_ref = {}  # "Encounter/<id>" -> class code
 for e in read_nd(FHIR / "Encounter.ndjson"):
     cls = e.get("class", {}).get("code", "")
     enc_class[cls] += 1
+    enc_class_by_ref[f"Encounter/{e.get('id', '')}"] = cls
     total_enc += 1
     if cls == "AMB" or cls == "ambulatory":
         _cif_id = ""
@@ -547,6 +563,57 @@ for name in ["appendicitis", "cholecystitis"]:
     n = len(acute_cases[name])
     per_1000_yr = (n / PY_ALL * 1000) if PY_ALL else 0
     print(f"  [   ] {name + '_incidence':44s} = {per_1000_yr:>8.2f}/1000/yr  (no benchmark; n={n})")
+
+# Reference rows read from published sources (informational, no band): they put the cohort next to
+# the survey at the cohort's own ages, as the mortality row does with the life table.
+#
+# JP pneumonia: Morimoto et al., PLoS One 2015;10(3):e0122247 (Table 3), a prospective study of
+# community-onset pneumonia at four community hospitals in Japan, population incidence for 2012,
+# HOSPITALISED cases per 1000 person-years by age.
+_MORIMOTO_HOSP_PER_1000 = ((15, 3.2), (25, 1.7), (35, 1.4), (45, 2.5), (55, 6.5), (65, 16.9), (75, 43.4), (85, 75.4))
+
+
+def _morimoto_rate(age):
+    """Hospitalised community-onset pneumonia per 1000 person-years at this age (15 and older)."""
+    rate = 0.0
+    for lo, r in _MORIMOTO_HOSP_PER_1000:
+        if age >= lo:
+            rate = r
+    return rate
+
+
+if COUNTRY == "JP":
+    _exp_pn = sum(
+        _morimoto_rate(x["age"]) / 1000 * _person_years(x)
+        for x in patients.values()
+        if x["age"] is not None and x["age"] >= 15
+    )
+    _obs_pn = sum(
+        1
+        for _stay, _pid in acute_case_patient["pneumonia"].items()
+        if patients.get(_pid, {}).get("age") is not None and patients[_pid]["age"] >= 15
+    )
+    _py15 = sum(_person_years(x) for x in patients.values() if x["age"] is not None and x["age"] >= 15)
+    if _py15 and _exp_pn:
+        print(
+            f"  [   ] {'pneumonia_expected_morimoto_2015':44s} = {_exp_pn / _py15 * 1000:>8.2f}/1000/yr  "
+            f"(hospitalised community-onset pneumonia at this cohort's ages, 15+; observed 15+ = "
+            f"{_obs_pn / _py15 * 1000:.2f}, observed / expected = {_obs_pn / _exp_pn:.2f}; informational, no band)"
+        )
+
+# US trauma: CDC NCHS Health, United States, injury-related emergency department visits (NHAMCS):
+# 1,035.6 initial injury visits per 10,000 people in 2017-2018 (age adjusted). The trauma row above counts
+# stays of every class, so the emergency-department stays are printed on their own next to it. The
+# denominator here is the patients who had an encounter, so a per-resident rate is lower by the share of
+# residents without any encounter.
+if COUNTRY == "US":
+    _n_trauma_ed = sum(1 for _stay in acute_cases["trauma"] if enc_class_by_ref.get(_stay) == "EMER")
+    if PY_ALL:
+        print(
+            f"  [   ] {'trauma_ed_stays':44s} = {_n_trauma_ed / PY_ALL * 1000:>8.2f}/1000/yr  "
+            f"(emergency-department stays only, n={_n_trauma_ed}; NHAMCS injury ED visits 2017-2018 = 103.6 "
+            "per 1000 people; informational, no band)"
+        )
 
 print("\n--- Mortality (per 1000 per year) ---")
 mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
