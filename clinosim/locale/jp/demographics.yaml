@@ -133,8 +133,14 @@ chronic_prevalence:
     "40-59": 0.05
     "60-99": 0.12
   N18:      # CKD — JSN 2018 general 12%; hospital target ~15-18%
-    "60-69": 0.12
-    "70-99": 0.15
+    # Issue #5049: the Japanese Society of Nephrology CKD guideline 2018
+    # (jsn.or.jp/guideline/pdf/CKDriji.pdf, read) gives 13.3 million patients,
+    # one adult in eight (12.5 %). The 60+ values below produced 8.7 % of the
+    # cohort's adults (five seeds), under the source although the cohort is
+    # older than Japan (median age 59.6); the page gives no age breakdown, so
+    # both 60+ values are raised in proportion (x1.3).
+    "60-69": 0.16
+    "70-99": 0.20
   I50:      # Heart failure — JCS 統計 65+ 3%, 75+ 8%
     "65-74": 0.03
     "75-99": 0.08

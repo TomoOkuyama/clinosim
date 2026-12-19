@@ -69,11 +69,11 @@ def test_follow_up_line_deterministic_for_same_encounter() -> None:
 def test_scheduled_condition_states_its_follow_up_interval() -> None:
     # Issue #2287: the note states the interval the calendar schedules
     # (chronic_followup.yaml follow_up_interval_months): I10 every 4 months,
-    # E78 every 3, N18 monthly.
+    # E78 every 6, N18 every 3 (Issue #5049).
     for k in range(5):
         assert "4か月後" in _run_follow_up(_mk_ctx("I10", f"enc-htn-{k}"))
-        assert "3か月後" in _run_follow_up(_mk_ctx("E78", f"enc-lipid-{k}"))
-        assert "1か月後" in _run_follow_up(_mk_ctx("N18", f"enc-ckd-{k}"))
+        assert "6か月後" in _run_follow_up(_mk_ctx("E78", f"enc-lipid-{k}"))
+        assert "3か月後" in _run_follow_up(_mk_ctx("N18", f"enc-ckd-{k}"))
 
 
 def test_unknown_condition_states_no_invented_interval() -> None:

@@ -95,10 +95,14 @@ chronic_prevalence:
     # avoid architectural over-engineering; 18-39 value 0.05 pitched at
     # ~1/4 of NHANES 23 % because hospital-catchment care-seeker skew is
     # much larger for young adults).
-    "18-39": 0.05
-    "40-59": 0.30
-    "60-79": 0.50
-    "80-99": 0.65
+    # Issue #5049: the emitted cohort measured 14 % / 30 % / 55 % at 18-39 /
+    # 40-59 / 60+ (adult mean 34.6 %, five seeds) against NCHS Data Brief 364
+    # (NHANES 2017-18) 22.4 % / 54.5 % / 74.5 %, which is 52 % at this cohort's
+    # age mix (45.4 % age-adjusted). The bands are raised toward those figures.
+    "18-39": 0.07
+    "40-59": 0.50
+    "60-79": 0.62
+    "80-99": 0.80
   # NOTE (B-3 phase 2, Issue #919): E11.9 / E78 / J44 / N18 restored to
   # Medicare-user cohort targets under the marginal-preserving engine
   # (v0.5.0 / PR #902); the old Issue #739 ~0.5× downscale is no longer
