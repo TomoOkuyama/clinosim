@@ -89,7 +89,11 @@ BENCH = {
         "mi_incidence_per_1000_yr": (2, 5),  # ~3/1000/year adults
         "stroke_incidence_per_1000_yr": (2, 5),  # ~3/1000/year
         "pneumonia_hosp_per_1000_yr": (3, 10),  # ~5/1000/year
-        "sepsis_incidence_per_1000_yr": (1, 5),
+        # HCUP Statistical Brief #277 (2018 National Inpatient Sample): 2,218,800 septicemia stays,
+        # 646-698 per 100,000 population by region, i.e. 6.5-7.0 per 1000 per year in the general
+        # population. The earlier band 1-5 sat below that published rate; the upper edge allows the
+        # older age mix of the patients (sepsis rises steeply with age).
+        "sepsis_incidence_per_1000_yr": (4, 12),
         # Trauma / injury incidence (Issue #1564 Phase 3, 2026-10-13).
         # Counts unique Conditions whose ICD code is in the trauma-slice
         # prefix list in `acute_prefixes["trauma"]` (S* plus the trauma-
@@ -363,7 +367,11 @@ acute_cases = {k: set() for k in acute_prefixes}  # unique (patient, year, code_
 
 
 def code_starts(codes, prefixes_tuple):
-    return any(cc.startswith(prefixes_tuple) for cc in codes)
+    """True when a code starts with one of the prefixes, ignoring the dot: a JP cohort writes
+    WHO ICD-10 codes without the dot (``F172``, ``F411``, ``R651``) where the ICD-10-CM prefixes
+    below carry it (``F17.2``)."""
+    undotted = tuple(p.replace(".", "") for p in prefixes_tuple)
+    return any(cc.replace(".", "").startswith(undotted) for cc in codes)
 
 
 for c in read_nd(FHIR / "Condition.ndjson"):
@@ -544,6 +552,27 @@ print("\n--- Mortality (per 1000 per year) ---")
 mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
 lo, hi = b["mortality_per_1000_yr"]
 print(band("mortality_all_cause", mort, lo, hi, "/1000/yr") + f"  (deceased n={n_deceased})")
+# The band above is a general-population crude rate, but the patients are the residents who had an
+# encounter, an older group (median age above the Census), so the crude rate of this cohort is higher
+# by design. The comparison that isolates the generator is the project's own life table applied to
+# this cohort's ages and sexes.
+try:
+    from clinosim.modules.population.mortality import qx_for as _qx_for
+
+    _expected = sum(
+        _qx_for(COUNTRY, "M" if x["sex"] == "male" else "F" if x["sex"] == "female" else "", x["age"])
+        * _person_years(x)
+        for x in patients.values()
+        if x["age"] is not None
+    )
+    if PY_ALL and _expected:
+        print(
+            f"  [   ] {'mortality_life_table_expected':44s} = {_expected / PY_ALL * 1000:>8.2f}/1000/yr  "
+            f"(life table at this cohort's ages and sexes; observed / expected = {n_deceased / _expected:.2f}; "
+            "informational, no band)"
+        )
+except ImportError:
+    print("  [SKIP] clinosim not importable: no life-table expectation")
 
 print("\n--- Encounter mix ---")
 
@@ -582,6 +611,29 @@ print(
     )
     + f"  (excludes {amb_vax_count} companion-vax encounters)"
 )
+# CDC NAMCS 2019 web table 3 (office visits per 100 people per year by age): 15-24 155.5,
+# 25-44 198.9, 45-64 374.9, 65-74 661.8, 75+ 776.4. The band above is the all-adult average (3.5),
+# but the cohort is older, so the survey rate at this cohort's own ages is the like-for-like figure.
+_NAMCS_2019_PER_PERSON = ((25, 1.989), (45, 3.749), (65, 6.618), (75, 7.764))
+if COUNTRY == "US":
+
+    def _namcs_rate(age):
+        rate = 1.555
+        for lower, value in _NAMCS_2019_PER_PERSON:
+            if age >= lower:
+                rate = value
+        return rate
+
+    _namcs_expected = sum(
+        _namcs_rate(x["age"]) * _person_years(x)
+        for x in patients.values()
+        if x["age"] is not None and x["age"] >= ADULT_AGE
+    )
+    if PY_ADULT:
+        print(
+            f"  [   ] {'namcs_expected_at_cohort_ages':44s} = {_namcs_expected / PY_ADULT:>8.2f}/yr  "
+            "(NAMCS 2019 office visits per person at this cohort's adult ages; informational, no band)"
+        )
 
 
 # ---------------------------------------------------------------------------
