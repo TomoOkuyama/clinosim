@@ -123,15 +123,18 @@ BENCH = {
         "median_age": (35, 45),  # 38.9
     },
     "JP": {
-        "hypertension_adult_prev_pct": (35, 50),
-        "diabetes_adult_prev_pct": (10, 15),
-        # Issue #5062: COPD and dyslipidemia in the record are DIAGNOSED (treated) prevalence, not the
-        # screening prevalence (spirometry 8-9 %, laboratory thresholds 30-50 %) the bands used to follow.
-        # MHLW Patient Survey 2023 total patients under continuing care: dyslipidemia 4,587 thousand, COPD
-        # 382 thousand (the COPD total was read on a secondary page citing the survey), spread over age
-        # with the survey's one-day outpatient counts by age; averaged over adults of the cohort's ages
-        # (seed 42) that is about 5.3 % for dyslipidemia and 0.4 % for COPD. The bands allow for the
-        # care-seeking skew of a patient cohort (measured 6.7 % and 1.1 %, five-seed means).
+        # Issue #5062: hypertension, diabetes, dyslipidemia, COPD and depression in the record are
+        # DIAGNOSED (treated) prevalence, not the screening prevalence the bands used to follow
+        # (hypertension 35-50 %, diabetes 10-15 %, dyslipidemia 30-50 %, COPD 3-8 %, depression 4-8 %).
+        # MHLW Patient Survey 2023 national table 159 (e-Stat Z159), total patients under continuing care
+        # by 5-year age: essential hypertension 16,092 thousand, diabetes (type 2 and other) 5,400 thousand,
+        # dyslipidemia 4,587, mood disorders 1,593, COPD 382; population by age from the same survey
+        # (table 1-1 patients over table 4 rate). Averaged over adults of the cohort's ages (the generator
+        # carries these conditions from age 40) that is about 19.5 % for hypertension, 6.4 % diabetes,
+        # 5.5 % dyslipidemia, 1.4 % depression and 0.4 % COPD. The bands run from about 0.7 to 1.6 times
+        # that, wider for the rare conditions, for the care-seeking skew of a patient cohort.
+        "hypertension_adult_prev_pct": (14, 30),
+        "diabetes_adult_prev_pct": (4.5, 11),
         "copd_adult_prev_pct": (0.2, 2),
         "asthma_adult_prev_pct": (6, 12),
         "ckd_adult_prev_pct": (10, 18),
@@ -151,7 +154,7 @@ BENCH = {
         # survey (a hospital cohort carries more diagnosed disorders) and is a
         # sanity band, not a survey value.
         "alcohol_use_disorder_adult_prev_pct": (0.5, 3),
-        "depression_adult_prev_pct": (4, 8),  # MHLW lifetime 5% / elderly 8%
+        "depression_adult_prev_pct": (0.8, 3.5),  # Z159 mood disorders, see the note above
         "anxiety_adult_prev_pct": (1.0, 2.0),  # WMH Japan 12-month GAD 1.3% (Ishikawa 2016)
         "cancer_any_active_prev_pct": (5, 10),
         "mi_incidence_per_1000_yr": (1, 3),  # lower than US
@@ -207,9 +210,8 @@ HOSPITAL_COHORT_TARGET = {
     "JP": {
         # Values reflect hospital-cohort skew per YAML comments in
         # clinosim/locale/jp/demographics.yaml chronic_prevalence.
-        # COPD and dyslipidemia have no hospital-cohort band for Japan since Issue #5062: the record
-        # carries their diagnosed prevalence, judged on the general band above.
-        "diabetes_adult_prev_pct": (15, 22),  # YAML target ~15-20% (hospital-catchment)
+        # COPD, dyslipidemia and diabetes have no hospital-cohort band for Japan since Issue #5062: the
+        # record carries their diagnosed prevalence, judged on the general band above.
         # Issue #1117 (C11j, 2026-09-05): JP hospital 65+ ≈ 56 % of total per
         # MHLW 患者調査 2020 (referenced in demographics.yaml header),
         # yielding cohort median age ~60-68 vs general population ~48.

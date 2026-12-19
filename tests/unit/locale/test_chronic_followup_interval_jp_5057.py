@@ -15,6 +15,7 @@ import pytest
 
 from clinosim.locale.loader import (
     chronic_followup_interval_months,
+    chronic_visits_max_per_year,
     load_chronic_followup,
     load_chronic_followup_interval_overrides,
 )
@@ -26,8 +27,9 @@ pytestmark = pytest.mark.unit
 
 def test_japan_sets_its_own_intervals_and_the_us_does_not() -> None:
     jp = load_chronic_followup_interval_overrides("JP")
-    assert jp["I10"] == 2
-    assert jp["E11.9"] == 2
+    assert jp["I10"] == 1  # Issue #5062: diagnosed patients are seen about monthly
+    assert jp["E11.9"] == 1
+    assert jp["E78"] == 1 and jp["J44"] == 1
     assert load_chronic_followup_interval_overrides("US") == {}
 
 
@@ -39,10 +41,10 @@ def test_every_japanese_code_has_a_shared_schedule() -> None:
 def test_interval_reads_the_country_value_and_otherwise_the_shared_one() -> None:
     shared = load_chronic_followup()
     assert chronic_followup_interval_months(["I10"], "US") == shared["I10"]["follow_up_interval_months"]
-    assert chronic_followup_interval_months(["I10"], "JP") == 2
+    assert chronic_followup_interval_months(["I10"], "JP") == 1
     # a code the country does not list keeps the shared value; the shortest of the patient's codes wins
     assert chronic_followup_interval_months(["M81"], "JP") == shared["M81"]["follow_up_interval_months"]
-    assert chronic_followup_interval_months(["M81", "I10"], "JP") == 2
+    assert chronic_followup_interval_months(["M81", "I10"], "JP") == 1
 
 
 def _chronic_visits(country: str, conditions: list[str], n: int = 60) -> Counter:
@@ -61,8 +63,13 @@ def _chronic_visits(country: str, conditions: list[str], n: int = 60) -> Counter
     return Counter(e.person_id for e in events if e.event_type == "chronic_visit")
 
 
+def test_the_yearly_visit_cap_is_japan_only() -> None:
+    assert chronic_visits_max_per_year("JP", 6) == 12
+    assert chronic_visits_max_per_year("US", 6) == 6
+
+
 def test_japanese_hypertension_patients_are_seen_more_often_than_us_ones() -> None:
     jp = _chronic_visits("JP", ["I10"])
     us = _chronic_visits("US", ["I10"])
-    assert set(jp.values()) == {6}  # 2-month interval: 6 visits a year, the yearly cap
+    assert set(jp.values()) == {12}  # 1-month interval: 12 visits a year, the Japanese yearly cap
     assert set(us.values()) == {3}  # shared 4-month interval

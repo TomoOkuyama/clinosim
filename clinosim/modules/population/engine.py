@@ -989,7 +989,11 @@ def generate_healthcare_calendar(
     events: list[LifeEvent] = []
 
     # Load follow-up schedules
-    from clinosim.locale.loader import chronic_followup_interval_months, load_chronic_followup
+    from clinosim.locale.loader import (
+        chronic_followup_interval_months,
+        chronic_visits_max_per_year,
+        load_chronic_followup,
+    )
 
     followup_data = load_chronic_followup()
 
@@ -1066,8 +1070,8 @@ def generate_healthcare_calendar(
         if conditions_with_spec:
             # Use shortest interval as visit frequency (covers all conditions)
             shortest_interval = chronic_followup_interval_months(person.chronic_conditions, country) or 3
-            # Cap: max 6 visits/year for chronic management
-            max_visits = min(12 // shortest_interval, CHRONIC_VISITS_MAX_PER_YEAR)
+            # Cap: max 6 visits/year for chronic management (a country may set its own, Japan 12)
+            max_visits = min(12 // shortest_interval, chronic_visits_max_per_year(country, CHRONIC_VISITS_MAX_PER_YEAR))
             primary_code = conditions_with_spec[0][0]  # main condition for the visit
 
             month = int(prng.integers(1, min(shortest_interval + 1, CHRONIC_VISIT_INITIAL_MONTH_CAP_EXCLUSIVE)))
