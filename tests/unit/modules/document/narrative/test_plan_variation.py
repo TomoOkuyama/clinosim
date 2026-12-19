@@ -69,11 +69,11 @@ def test_follow_up_line_deterministic_for_same_encounter() -> None:
 def test_scheduled_condition_states_its_follow_up_interval() -> None:
     # Issue #2287: the note states the interval the calendar schedules
     # (chronic_followup.yaml follow_up_interval_months, or the country's own
-    # chronic_followup_interval.yaml): in this Japanese context I10 every 2 months,
-    # E78 every 2, N18 every 3 (Issues #5049, #5057, #5062).
+    # chronic_followup_interval.yaml): in this Japanese context I10 every month,
+    # E78 every month, N18 every 3 (Issues #5049, #5057, #5062).
     for k in range(5):
-        assert "2か月後" in _run_follow_up(_mk_ctx("I10", f"enc-htn-{k}"))
-        assert "2か月後" in _run_follow_up(_mk_ctx("E78", f"enc-lipid-{k}"))
+        assert "1か月後" in _run_follow_up(_mk_ctx("I10", f"enc-htn-{k}"))
+        assert "1か月後" in _run_follow_up(_mk_ctx("E78", f"enc-lipid-{k}"))
         assert "3か月後" in _run_follow_up(_mk_ctx("N18", f"enc-ckd-{k}"))
 
 

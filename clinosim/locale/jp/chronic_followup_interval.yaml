@@ -7,20 +7,20 @@
 #   the prescription note and care plan. US output does not read this file.
 # Read by: clinosim/locale/loaders/clinical.py (load_chronic_followup_interval_overrides and
 #   chronic_followup_interval_months); used by the population calendar, the care plan and the outpatient note.
-# How to edit: Text edit only; keep the YAML structure. Each key is an ICD-10 code that also has a block in
-#   locale/shared/chronic_followup.yaml; the value is whole months (1 or more). A code not listed here keeps its
-#   shared interval. A patient with several conditions is seen at the shortest interval of their conditions,
-#   at most 6 visits a year (CHRONIC_VISITS_MAX_PER_YEAR), so an interval below 2 months needs that cap raised.
-# Units: months between visits.
-# Source: Fitted by this simulator, not read from a guideline. The target is the Ministry of Health, Labour
-#   and Welfare Patient Survey 2023 (令和5年患者調査), table 5 (outpatients on the survey day per 100,000
-#   population by disease: hypertensive diseases 488, diabetes 165, dyslipidemia 130, heart disease other than
-#   hypertensive 112, chronic kidney disease 104, COPD 13) and table 3 (estimated outpatients by age and disease),
-#   which gives the same rates at the ages of the generated cohort. The intervals below are the whole-month
-#   values for which the generated cohort's one-day outpatient rate per condition comes nearest to those rates;
-#   the measured rates are in the pull request that introduced this file. Issue #5062: dyslipidemia and COPD
-#   (2 months, the shortest the yearly cap of 6 visits allows) were refitted after their prevalence was lowered
-#   to the diagnosed prevalence of the same survey; the one-day rates stay below the survey for them.
+# How to edit: Text edit only; keep the YAML structure. Each key under follow_up_interval_months is an ICD-10
+#   code that also has a block in locale/shared/chronic_followup.yaml; the value is whole months (1 or more). A code
+#   not listed here keeps its shared interval. A patient with several conditions is seen at the shortest interval
+#   of their conditions, at most max_visits_per_year visits a year (Japan 12; every other country keeps the
+#   shared cap of 6, CHRONIC_VISITS_MAX_PER_YEAR).
+# Units: months between visits; visits per year for max_visits_per_year.
+# Source: Ministry of Health, Labour and Welfare Patient Survey 2023 (令和5年患者調査). Table 5 gives the
+#   outpatients on the survey day per 100,000 population (hypertensive diseases 488, diabetes 165,
+#   dyslipidemia 130, heart disease other than hypertensive 112, chronic kidney disease 104, COPD 13), and
+#   national table 159 (e-Stat Z159) gives the total number of patients under continuing care. Their ratio
+#   is the mean time between visits: 488 per 100,000 against 12,977 per 100,000 hypertension patients and
+#   130 against 3,699 dyslipidemia patients is 27-28 days, so diagnosed Japanese patients are seen about
+#   monthly. The earlier values (2 to 3 months, a cap of
+#   6 visits) had been fitted to a generated prevalence far above the diagnosed one.
 # Terms: One-day outpatient rate = patients with a visit on one day per 100,000 people. Follow-up interval =
 #   time between routine visits. ICD-10: See docs/reference/glossary.md.
 
@@ -29,12 +29,14 @@ metadata:
   name: chronic_followup_interval
   source: clinosim
 
+max_visits_per_year: 12
+
 follow_up_interval_months:
-  I10: 2    # hypertension; shared value 4
-  E11.9: 2  # type 2 diabetes; shared value 3
-  E78: 2    # dyslipidemia; shared value 6
-  J44: 2    # COPD; shared value 3
-  N18: 3    # chronic kidney disease; same as the shared value
+  I10: 1    # hypertension; shared value 4
+  E11.9: 1  # type 2 diabetes; shared value 3
+  E78: 1    # dyslipidemia; shared value 6
+  J44: 1    # COPD; shared value 3
+  N18: 3    # chronic kidney disease; same as the shared value (its generated prevalence is still screening prevalence)
   I50: 2    # heart failure; shared value 3
   I48: 2    # atrial fibrillation; shared value 3
   I25: 2    # ischemic heart disease; shared value 3

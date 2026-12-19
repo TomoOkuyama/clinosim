@@ -352,6 +352,7 @@ class _ChronicFollowupIntervals(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     follow_up_interval_months: dict[str, int]
+    max_visits_per_year: int | None = None
 
 
 @lru_cache(maxsize=4)
@@ -372,6 +373,21 @@ def load_chronic_followup_interval_overrides(country: str) -> dict[str, int]:
         if months < 1:
             raise ValueError(f"chronic_followup_interval.yaml ({country}): {code} needs a positive interval")
     return dict(intervals)
+
+
+def chronic_visits_max_per_year(country: str, default: int) -> int:
+    """Most chronic-management visits a patient has in a year: the country's own
+    ``max_visits_per_year`` in ``chronic_followup_interval.yaml`` (Japan, Issue #5062,
+    where diagnosed patients are seen about monthly), else ``default``."""
+    data = _load_yaml(_country_dir(country) / "chronic_followup_interval.yaml", fallback={})
+    if not data:
+        return default
+    value = _ChronicFollowupIntervals.model_validate(data).max_visits_per_year
+    if value is None:
+        return default
+    if value < 1:
+        raise ValueError(f"chronic_followup_interval.yaml ({country}): max_visits_per_year must be positive")
+    return int(value)
 
 
 def chronic_followup_interval_months(codes: Iterable[str], country: str) -> int | None:

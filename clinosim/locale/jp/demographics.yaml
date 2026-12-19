@@ -108,49 +108,60 @@ chronic_prevalence:
   # Age-stratified finer bands where JP epi data shows
   # steep elderly increase — MHLW 国民健康・栄養調査 (令和2年) + JCS/JSH
   # guideline reviews.
-  I10:      # Hypertension — MHLW 令和2 統計 JP adults 60+ ≈ 60%, 70+ ≈ 68%
-    # Issue #943 (2026-08-30): rebalanced down (0.20/0.50/0.65 → 0.11/0.30/0.40)
-    # so the sampled cohort matches MHLW patient survey "hypertension as
-    # visit reason" 10-15% band instead of the pre-fix 41% dominance.
-    # (Together with the chronic_followup interval 1→4 change, previous
-    # cohort-target 65% for 70+ hospital-user was over-attributing I10 as
-    # PRIMARY visit reason. New target still hospital-realistic.)
-    "40-59": 0.11
-    "60-69": 0.30
-    "70-99": 0.40
+  I10:      # Hypertension — DIAGNOSED (treated) prevalence drives the record
+    # Issue #5062: the values were 0.11 / 0.30 / 0.40 (rebalanced in Issue #943 against the
+    # Patient Survey "hypertension as visit reason" share; the screening figure is MHLW 令和2
+    # 国民健康・栄養調査: JP adults 60+ about 60%, 70+ about 68%, measured or treated, which
+    # counts people never diagnosed). Now the Z159 essential hypertension patients
+    # (16,092 thousand): ages 40-59 7.1%, 60-69 22.7%, 70+ 35.1% of the population.
+    # Z159 = MHLW Patient Survey 2023 national table 159, total number of patients under continuing care
+    # (総患者数) by 5-year age and disease, October 2023 (e-Stat, read in full); population by age from the
+    # same survey (table 1-1 patients / table 4 rate).
+    "40-59": 0.071
+    "60-69": 0.227
+    "70-99": 0.351
   # NOTE (B-3 phase 2, Issue #919): E11.9 / J44 / N18 restored to hospital-user
   # targets under the marginal-preserving engine (v0.5.0 / PR #902); the old
   # Issue #739 ~0.5× downscale is no longer needed and was double-compensating.
-  E11.9:    # Type 2 DM — MHLW 2019 general 11%; hospital target ~15-20%
-    "40-59": 0.12
-    "60-69": 0.14
-    "70-99": 0.17
-  E78:      # Dyslipidemia — DIAGNOSED (treated) prevalence drives the record
-    # Issue #5062: the values used to be screening prevalence (MHLW/JAS: 60+ 40%,
-    # 70+ 45%, defined by laboratory thresholds, which counts people who were never
-    # diagnosed). A record carries only a diagnosis the patient was given, so the
-    # values now follow the MHLW Patient Survey 2023 total number of patients under
-    # continuing care (総患者数): 4,587 thousand dyslipidemia patients
-    # (mhlw.go.jp/toukei/saikin/hw/kanja/10syoubyo/dl/r05syobyo.pdf, read), spread
-    # over age with the age pattern of the one-day outpatient counts in the 2023
-    # summary (mhlw.go.jp/toukei/saikin/hw/kanja/23/dl/kanjya.pdf, read): ages 35-64
-    # 3.1%, 65-69 8.2%, 70+ 8.4% of the population. 60-69 is the mean of the 35-64
-    # and 65-69 figures (the survey has no 60-64 band).
+  E11.9:    # Type 2 DM — DIAGNOSED (treated) prevalence drives the record
+    # Issue #5062: the values were 0.12 / 0.14 / 0.17 (MHLW 2019 general 11%, which is "diabetes
+    # strongly suspected" by HbA1c or history, so screening prevalence; hospital target ~15-20%).
+    # Now the Z159 type 2 plus other diabetes patients (3,639 + 1,761 thousand; type 1 is a
+    # separate code): ages 40-59 3.1%, 60-69 8.0%, 70+ 10.5% of the population.
+    # Z159 = MHLW Patient Survey 2023 national table 159, total number of patients under continuing care
+    # (総患者数) by 5-year age and disease, October 2023 (e-Stat, read in full); population by age from the
+    # same survey (table 1-1 patients / table 4 rate).
     "40-59": 0.031
-    "60-69": 0.057
-    "70-99": 0.084
+    "60-69": 0.080
+    "70-99": 0.105
+  E78:      # Dyslipidemia — DIAGNOSED (treated) prevalence drives the record
+    # Issue #5062: the values were 0.15 / 0.40 / 0.45 (screening prevalence: MHLW/JAS 60+ 40%,
+    # 70+ 45%, defined by laboratory thresholds, which counts people never diagnosed). Now the
+    # Z159 dyslipidemia patients (4,587 thousand): ages 40-59 3.0%, 60-69 7.8%, 70+ 7.9% of the
+    # population.
+    # Z159 = MHLW Patient Survey 2023 national table 159, total number of patients under continuing care
+    # (総患者数) by 5-year age and disease, October 2023 (e-Stat, read in full); population by age from the
+    # same survey (table 1-1 patients / table 4 rate).
+    "40-59": 0.030
+    "60-69": 0.078
+    "70-99": 0.079
   J44:      # COPD — DIAGNOSED (treated) prevalence drives the record
-    # Issue #5062: the values used to be screening prevalence (MHLW: 40+ 5%,
-    # 60+ 10-12%, the size spirometry studies find). Now the Patient Survey 2023
-    # total number of patients under continuing care, 382 thousand COPD patients
-    # (read on seikatsusyukanbyo.com/statistics/2025/010839.php, which cites the
-    # survey summary; the age-specific table Z159 on e-Stat has not been
-    # downloaded), spread over age with the one-day outpatient counts by age of the
-    # 2023 summary (kanjya.pdf): ages 35-64 0.1%, 65-69 0.3%, 70+ 0.8%.
-    "40-59": 0.001
-    "60-69": 0.002
-    "70-99": 0.008
+    # Issue #5062: the values were 0.05 / 0.12 (screening prevalence: MHLW 40+ 5%, 60+ 10%, the
+    # size spirometry studies find). Now the Z159 COPD patients (382 thousand): ages 40-59 0.08%,
+    # 60-69 0.38%, 70+ 0.95% of the population.
+    # Z159 = MHLW Patient Survey 2023 national table 159, total number of patients under continuing care
+    # (総患者数) by 5-year age and disease, October 2023 (e-Stat, read in full); population by age from the
+    # same survey (table 1-1 patients / table 4 rate).
+    "40-59": 0.0008
+    "60-69": 0.0038
+    "70-99": 0.0095
   N18:      # CKD — JSN 2018 general 12%; hospital target ~15-18%
+    # Issue #5062: this is SCREENING prevalence (eGFR / proteinuria) and is kept on purpose. The
+    # Z159 diagnosed chronic kidney disease patients (666 thousand) are 0.3% (40-59), 1.0%
+    # (60-69) and 1.4% (70+) of the population, but the number of maintenance dialysis patients
+    # is a share of this value's stage-G5 patients (maintenance_dialysis_share.yaml), so lowering
+    # it to the diagnosed figure removes the dialysis population (the survey's CKD total also
+    # holds the dialysis patients, which here are stage-G5 patients) until the stage mix is refitted.
     # Issue #5049: the Japanese Society of Nephrology CKD guideline 2018
     # (jsn.or.jp/guideline/pdf/CKDriji.pdf, read) gives 13.3 million patients,
     # one adult in eight (12.5 %). The 60+ values below produced 8.7 % of the
@@ -226,15 +237,26 @@ chronic_prevalence:
   M54:      # Chronic back pain — MHLW 国民生活基礎: 60+ 30%, 70+ 40%
     "60-69": 0.30
     "70-99": 0.40
-  F32:      # Depression — MHLW: adults 5% lifetime, elderly 8%
-    "40-64": 0.05
-    "65-99": 0.08
+  F32:      # Depression — DIAGNOSED (treated) prevalence drives the record
+    # Issue #5062: the values were 0.05 / 0.08 (MHLW: adults 5% lifetime, elderly 8%, a lifetime
+    # survey figure that counts people never treated). Z159 mood [affective] disorders including
+    # bipolar disorder (1,593 thousand): ages 40-59 2.0%, 60-69 1.6%, 70+ 1.2% of the
+    # population. F32, F33 and F31 split that total; F31 keeps its own 0.3 / 0.3 / 0.2%, and the
+    # rest is shared between F32 and F33 in the old ratio (F33 about a fifth).
+    # Z159 = MHLW Patient Survey 2023 national table 159, total number of patients under continuing care
+    # (総患者数) by 5-year age and disease, October 2023 (e-Stat, read in full); population by age from the
+    # same survey (table 1-1 patients / table 4 rate).
+    "40-59": 0.0128
+    "60-69": 0.0104
+    "70-99": 0.0078
   # Issue #1239 (2026-09-10): JP F33 / F41.1 prevalence 定義追加
   # (S105 final v3 audit で JP p=10k 実測 F33=0/F41=0 発覚、US では
   # 定義済だが JP demographics.yaml では欠落していた)。
-  F33:      # 反復性うつ病 — MHLW 患者調査系、~1-2%圏、加齢とともに増加
-    "40-59": 0.015
-    "60-99": 0.02
+  F33:      # 反復性うつ病 — DIAGNOSED (treated) prevalence; see F32 for the Z159 source and the split
+    # Issue #5062: the values were 0.015 / 0.02 (MHLW 患者調査系の ~1-2%).
+    "40-59": 0.0038
+    "60-69": 0.0026
+    "70-99": 0.0019
   F20:      # 統合失調症 — 患者調査 2020 総患者数 ~88 万人 (~0.7%)、長期入院を含み高年齢層に多い (Issue #2140)
     "18-39": 0.005
     "40-59": 0.009
@@ -534,11 +556,14 @@ disease_incidence:
     always_hospitalize: true
   depression_inpatient:
     # Issue #2132: severe depressive episode admitted to a psychiatric unit,
-    # among patients with depression (F32 / F33, ~10% of the cohort). Only
+    # among patients with depression (F32 / F33, about 1.5% of the cohort since Issue #5062). Only
     # hospitals with an inpatient psychiatry ward (requires_inpatient_ward)
     # admit; elsewhere the crisis is an ED visit with transfer.
     # MHLW Patient Survey 2023: 26.6k mood-disorder inpatients, mean stay 118.2 days = ~82k admissions / yr = ~0.66 per 1,000 person-years; per 100k F32 / F33 patients / yr, declining with age.
-    age_rates: {18: 2400, 30: 2150, 45: 1700, 65: 1100, 80: 850}
+    # Issue #5062: the rates were 2400 / 2150 / 1700 / 1100 / 850 for a cohort with ~10% depression;
+    # the survey figure above over the Z159 mood-disorder patients (1,593 thousand) is 5.1% a year,
+    # so they are multiplied by 3.4 to keep about 0.66 admissions per 1,000 person-years.
+    age_rates: {18: 8200, 30: 7300, 45: 5800, 65: 3700, 80: 2900}
     sex_ratio_female: 1.0
     event_type: acute_disease_onset
     prerequisite_condition: [F32, F33]
