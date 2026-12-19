@@ -13,8 +13,12 @@ Usage:
     python scripts/verify_medical_stats.py <out_dir> {US|JP}
 
 Requires the same bundle layout as `verify_bundle.py` (fhir_r4/*.ndjson).
-Assumes a 2-year simulation window (2023-01-01 → 2025-01-01); adjust
-`SIM_YEARS` below for other windows.
+The simulation window is read from the cohort (``fhir_r4/_generator_metadata.json``,
+else ``cif/metadata.json``): ages are the ages on the window start date
+computed from ``birthDate``, and every per-year rate uses the observed
+person-years of the cohort (each patient from the later of the window start and
+the birth to the earlier of the window end and the death), not a head count
+times a fixed number of years.
 """
 
 from __future__ import annotations
@@ -22,12 +26,36 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter
+from datetime import date, timedelta
 from pathlib import Path
 
 OUT = Path(sys.argv[1])
 COUNTRY = sys.argv[2].upper()
 FHIR = OUT / "fhir_r4"
-SIM_YEARS = 2  # 2023-01-01 → 2025-01-01
+DAYS_PER_YEAR = 365.25
+ADULT_AGE = 18
+
+
+def _load_window() -> tuple[date, date]:
+    """First and last day of the cohort's simulation window, from its metadata."""
+    for path, keys in (
+        (FHIR / "_generator_metadata.json", ("cif_metadata",)),
+        (OUT / "cif" / "metadata.json", ()),
+    ):
+        if not path.exists():
+            continue
+        meta = json.loads(path.read_text())
+        for k in keys:
+            meta = meta.get(k, {})
+        if meta.get("simulation_period_start") and meta.get("simulation_period_end"):
+            return (
+                date.fromisoformat(meta["simulation_period_start"][:10]),
+                date.fromisoformat(meta["simulation_period_end"][:10]),
+            )
+    sys.exit(f"no simulation_period_start/end found in the metadata of {OUT}")
+
+
+WINDOW_START, WINDOW_END = _load_window()
 
 
 def read_nd(p):
@@ -187,23 +215,44 @@ b_hc = HOSPITAL_COHORT_TARGET.get(COUNTRY, {})
 # --- Patient roll: sex, age, deceased ---
 patients = {}
 for p in read_nd(FHIR / "Patient.ndjson"):
-    bd = p.get("birthDate", "")[:4]
     try:
-        birth_y = int(bd)
-    except (TypeError, ValueError):
-        birth_y = None
+        birth = date.fromisoformat(p.get("birthDate", "")[:10])
+    except ValueError:
+        birth = None
     patients[p["id"]] = {
         "sex": p.get("gender", ""),
-        "birth_year": birth_y,
+        "birth": birth,
+        "age": (
+            WINDOW_START.year - birth.year - ((WINDOW_START.month, WINDOW_START.day) < (birth.month, birth.day))
+            if birth
+            else None
+        ),
         "deceased": bool(p.get("deceasedDateTime") or p.get("deceasedBoolean")),
         "death_date": p.get("deceasedDateTime", "")[:10],
     }
 n_pat = len(patients)
-n_adult = sum(1 for x in patients.values() if x["birth_year"] and (2024 - x["birth_year"]) >= 18)
+n_adult = sum(1 for x in patients.values() if x["age"] is not None and x["age"] >= ADULT_AGE)
 n_deceased = sum(1 for x in patients.values() if x["deceased"])
 
-# Median age at 2024
-ages = sorted(2024 - x["birth_year"] for x in patients.values() if x["birth_year"])
+
+def _person_years(x):
+    """Years the patient is observed in the window: from the later of the window
+    start and the birth to the earlier of the day after the window end and the death."""
+    lo = max(WINDOW_START, x["birth"]) if x["birth"] else WINDOW_START
+    hi = WINDOW_END + timedelta(days=1)
+    if x["death_date"]:
+        try:
+            hi = min(hi, date.fromisoformat(x["death_date"]))
+        except ValueError:
+            pass
+    return max((hi - lo).days, 0) / DAYS_PER_YEAR
+
+
+PY_ALL = sum(_person_years(x) for x in patients.values())
+PY_ADULT = sum(_person_years(x) for x in patients.values() if x["age"] is not None and x["age"] >= ADULT_AGE)
+
+# Median age on the window start date
+ages = sorted(x["age"] for x in patients.values() if x["age"] is not None)
 median_age = ages[len(ages) // 2] if ages else None
 mean_age = sum(ages) / len(ages) if ages else None
 
@@ -321,9 +370,7 @@ for c in read_nd(FHIR / "Condition.ndjson"):
     pid = (c.get("subject", {}).get("reference", "") or "").replace("Patient/", "")
     if pid not in patients:
         continue
-    age = None
-    if patients[pid]["birth_year"]:
-        age = 2024 - patients[pid]["birth_year"]
+    age = patients[pid]["age"]
     codes = [cd.get("code", "") for cd in c.get("code", {}).get("coding", [])]
     for name, pfx in prefixes.items():
         kept = [cc for cc in codes if not cc.startswith(EXCLUDED_CODES.get(name, ()))]
@@ -351,9 +398,7 @@ for o in read_nd(FHIR / "Observation.ndjson"):
     if pid in patients and val is not None and (pid not in _bmi_latest or when >= _bmi_latest[pid][0]):
         _bmi_latest[pid] = (when, float(val))
 _adult_bmi = [
-    v
-    for pid, (_, v) in _bmi_latest.items()
-    if patients[pid]["birth_year"] and (2024 - patients[pid]["birth_year"]) >= 18
+    v for pid, (_, v) in _bmi_latest.items() if patients[pid]["age"] is not None and patients[pid]["age"] >= ADULT_AGE
 ]
 obesity_measured_pct = (
     (sum(1 for v in _adult_bmi if v >= OBESITY_BMI_CUTOFF) / len(_adult_bmi) * 100) if _adult_bmi else 0
@@ -421,12 +466,14 @@ def band(name, val, low, high, unit="", hc_key=""):
     return f"  [{marker}] {name:44s} = {val:>8.2f}{unit}  benchmark {low}-{high}{unit}{tail}"
 
 
-print(f"===== {COUNTRY}  p={n_pat} adults={n_adult}  ({SIM_YEARS} yr sim) =====\n")
+print(
+    f"===== {COUNTRY}  p={n_pat} adults={n_adult}  ({WINDOW_START} to {WINDOW_END}, {PY_ALL:.0f} person-years) =====\n"
+)
 
 print("--- Demographics ---")
-print(f"  patients: {n_pat}, adults(≥18@2024): {n_adult}, deceased: {n_deceased}")
+print(f"  patients: {n_pat}, adults(≥18 on window start): {n_adult}, deceased: {n_deceased}")
 print(f"  sex distribution: {dict(sex_dist)}")
-print(f"  median age (2024): {median_age}, mean age: {mean_age:.1f}")
+print(f"  median age (window start): {median_age}, mean age: {mean_age:.1f}")
 print(band("median_age", median_age, *b["median_age"], hc_key="median_age"))
 print(f"  age pyramid: {dict(sorted(buckets.items()))}")
 
@@ -481,7 +528,7 @@ print(
 print("\n--- Acute / incidence (per 1000 population per year) ---")
 for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:
     n = len(acute_cases[name])
-    per_1000_yr = n / n_pat * 1000 / SIM_YEARS
+    per_1000_yr = (n / PY_ALL * 1000) if PY_ALL else 0
     if name == "pneumonia":
         key = "pneumonia_hosp_per_1000_yr"
     else:
@@ -490,11 +537,11 @@ for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:
     print(band(f"{name}_incidence", per_1000_yr, lo, hi, "/1000/yr", hc_key=key) + f"  (cases n={n})")
 for name in ["appendicitis", "cholecystitis"]:
     n = len(acute_cases[name])
-    per_1000_yr = n / n_pat * 1000 / SIM_YEARS
+    per_1000_yr = (n / PY_ALL * 1000) if PY_ALL else 0
     print(f"  [   ] {name + '_incidence':44s} = {per_1000_yr:>8.2f}/1000/yr  (no benchmark; n={n})")
 
 print("\n--- Mortality (per 1000 per year) ---")
-mort = n_deceased / n_pat * 1000 / SIM_YEARS
+mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
 lo, hi = b["mortality_per_1000_yr"]
 print(band("mortality_all_cause", mort, lo, hi, "/1000/yr") + f"  (deceased n={n_deceased})")
 
@@ -523,9 +570,9 @@ if other:
 # directly.
 _AMB_NAMCS_BAND = (3.0, 4.5)  # target NAMCS 3.5-3.8, ±10 % tolerance for hospital-cohort skew
 print()
-_total_narrow = (amb / n_adult / SIM_YEARS) if n_adult else 0
+_total_narrow = (amb / PY_ADULT) if PY_ADULT else 0
 print(f"  total_amb_per_adult_yr    = {_total_narrow:>8.2f} /yr  (all AMB: incl. VAX / chemo / post-dc)")
-_narrow = (amb_namcs / n_adult / SIM_YEARS) if n_adult else 0
+_narrow = (amb_namcs / PY_ADULT) if PY_ADULT else 0
 print(
     band(
         "namcs_amb_per_adult_yr",
