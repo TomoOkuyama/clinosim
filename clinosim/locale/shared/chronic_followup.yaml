@@ -40,6 +40,21 @@
 #     visit reason is `visit_reason_without_medication` instead of
 #     `visit_reason`, and the outpatient assessment states that no
 #     pharmacotherapy is given.
+#   Issue #5049: the shortest interval of a patient's conditions sets how many
+#     visits the patient has a year, so a monthly or two-monthly condition made
+#     every patient who had it come 6 times a year (the yearly cap). Against
+#     the US National Ambulatory Medical Care Survey 2019 (NCHS, web tables 14
+#     and 16) that was far too many: office visits per adult-year at the
+#     cohort's ages are 3.9, and the survey lists essential hypertension as the
+#     main diagnosis of 5.5% of visits. KDIGO 2012 (Figure 4, "Guide to
+#     frequency of monitoring") puts CKD at 1 to 4 checks a year (3 or more
+#     only from G3b/A2 or G4), not 12. Diabetes, COPD, atrial fibrillation,
+#     ischemic heart disease, heart failure and CKD now use 3 months: stable
+#     patients are seen 4 times a year. Dyslipidemia and hypothyroidism, whose
+#     stable control is a drug renewal with a periodic blood test, use 6
+#     months. The 3 and 6 month values are modelling choices fitted to the
+#     survey visit rate; no guideline interval for diabetes, COPD, heart
+#     failure, coronary disease, dyslipidemia or hypothyroidism was opened.
 
 metadata:
   kind: reference
@@ -69,7 +84,7 @@ E11.9:  # Type 2 Diabetes
   visit_reason:
     en: "Diabetes management, glycemic control review"
     ja: "糖尿病管理・血糖コントロールの確認"
-  follow_up_interval_months: 2
+  follow_up_interval_months: 3  # was 2 (Issue #5049, see header)
   labs: [Glucose]
   labs_quarterly: [HbA1c, Creatinine]
   vitals: [systolic_bp, diastolic_bp, heart_rate, weight]
@@ -80,7 +95,7 @@ E78:  # Dyslipidemia
   visit_reason:
     en: "Lipid management, statin therapy monitoring"
     ja: "脂質管理・スタチン療法のモニタリング"
-  follow_up_interval_months: 3
+  follow_up_interval_months: 6  # was 3 (Issue #5049, see header)
   labs: []
   labs_quarterly: [AST, ALT]
   # Issue #2877: the lipid panel (TC, LDL, HDL, TG) is ordered whole by the
@@ -95,7 +110,7 @@ J44:  # COPD
   visit_reason:
     en: "COPD management, pulmonary function review"
     ja: "COPD管理・呼吸機能の評価"
-  follow_up_interval_months: 2
+  follow_up_interval_months: 3  # was 2 (Issue #5049, see header)
   labs: []
   labs_annual: [CRP, Hb]
   vitals: [systolic_bp, diastolic_bp, heart_rate, spo2, respiratory_rate]
@@ -106,7 +121,7 @@ N18:  # CKD
   visit_reason:
     en: "Renal function monitoring, electrolyte check"
     ja: "腎機能モニタリング・電解質チェック"
-  follow_up_interval_months: 1
+  follow_up_interval_months: 3  # was 1 (Issue #5049, see header)
   labs: [Creatinine, K, Na, BUN]
   labs_quarterly: [Hb, Ca, eGFR]
   vitals: [systolic_bp, diastolic_bp, heart_rate, weight]
@@ -117,7 +132,7 @@ I50:  # Heart failure
   visit_reason:
     en: "Heart failure management, volume status assessment"
     ja: "心不全管理・体液量の評価"
-  follow_up_interval_months: 1
+  follow_up_interval_months: 3  # was 1 (Issue #5049, see header)
   labs: [BNP]
   labs_quarterly: [Creatinine, K, Na]
   vitals: [systolic_bp, diastolic_bp, heart_rate, weight, spo2]
@@ -133,7 +148,7 @@ I48:  # Atrial fibrillation
   visit_reason:
     en: "Anticoagulation management"
     ja: "抗凝固療法管理"
-  follow_up_interval_months: 2
+  follow_up_interval_months: 3  # was 2 (Issue #5049, see header)
   labs: []
   vitals: [systolic_bp, diastolic_bp, heart_rate]
   prescriptions_renewed: true
@@ -143,7 +158,7 @@ I25:  # Ischemic heart disease
   visit_reason:
     en: "Coronary artery disease follow-up, cardiac risk management"
     ja: "冠動脈疾患フォローアップ・心血管リスク管理"
-  follow_up_interval_months: 2
+  follow_up_interval_months: 3  # was 2 (Issue #5049, see header)
   labs: []
   labs_annual: [Creatinine, Glucose, LDL]
   vitals: [systolic_bp, diastolic_bp, heart_rate]
@@ -154,7 +169,7 @@ E03:  # Hypothyroidism
   visit_reason:
     en: "Thyroid function monitoring, levothyroxine dose adjustment"
     ja: "甲状腺機能モニタリング・レボチロキシン用量調整"
-  follow_up_interval_months: 3
+  follow_up_interval_months: 6  # was 3 (Issue #5049, see header)
   labs: []
   labs_quarterly: [TSH]
   vitals: [systolic_bp, diastolic_bp, heart_rate]

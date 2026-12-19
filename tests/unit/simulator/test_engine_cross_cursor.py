@@ -161,8 +161,16 @@ def test_cross_cursor_shared_window_byte_identical():
             starts = {e.admission_datetime for e in rec.encounters if e.encounter_id.startswith("ENC-VAX-")}
             return [v for v in rec.vital_signs if v.timestamp not in starts]
 
+        # Issue #5049: the immunization enricher also files the vaccine's order
+        # (``ORD-<encounter>-IMM-<n>``) on the visit's record, so those orders
+        # depend on the cursor's as-of date exactly as the immunization list
+        # does (a record of the cohort changed with the follow-up schedule and
+        # exposed it); strip them for the same reason.
+        _strip_imm_orders = lambda orders: [o for o in orders if "-IMM-" not in o.order_id]  # noqa: E731
+
         a_cmp = replace(
             a_rec,
+            orders=_strip_imm_orders(a_rec.orders),
             immunizations=[],
             encounters=_strip_vax(a_rec.encounters),
             documents=_strip_vax_docs(a_rec.documents),
@@ -170,6 +178,7 @@ def test_cross_cursor_shared_window_byte_identical():
         )
         b_cmp = replace(
             b_rec,
+            orders=_strip_imm_orders(b_rec.orders),
             immunizations=[],
             encounters=_strip_vax(b_rec.encounters),
             documents=_strip_vax_docs(b_rec.documents),
