@@ -24,7 +24,7 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
 | FP-ARCH-1 | course_archetypes 高優先(HF / subdural) | C3 | 中 | なし | **DONE**(session 38、下記詳細参照)|
 | FP-DELTA-VALIDATE | `initial_state_impact` / `complications[].state_impact` / `course_archetypes[].trajectory` state-var silent-drop の author-time gate | C1 | 高 | FP-CLAMP-RANGE | **DONE**(session 40)|
 | FP-ARCH-2/3 | course_archetypes + complications 残 7 trauma 疾患 | C3 | 中〜低 | なし | **DONE**(全32疾患 course_archetypes 完備) |
-| FP-AGE | person.age as-of 化(2 フェーズ) | ~~C2~~ **非FHIR** | 低 | なし | Phase A DONE / Phase B 未実施(下記) |
+| FP-AGE | person.age as-of 化(2 フェーズ) | ~~C2~~ **非FHIR** | 低 | なし | Phase A DONE / Phase B DONE(下記) |
 | FP-UNIFY-2 | 日付→ISO ヘルパ共通化 | — | 中 | なし | DONE |
 | FP-UNIFY-3 | FHIR 固定 ja ラベル辞書統合 + idiom 統一 | — | 低 | なし | **DONE**(session 40)|
 | FP-UNIFY-4 | case-sensitive `country == "US"` 比較の一掃(lowercase バグ class) | — | 中 | なし | **DONE**(session 39、output 7 + identity/patient 2 sibling)|
@@ -194,7 +194,7 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
   age 算出可)。固定 age が矛盾するのは **CSV `age` 列 / narrative / LLM テキスト**(= 非FHIR)で、
   かつ**複数年シミュレーション(既定の単年運用では非発生)でのみ**。したがって当初ゴール(FHIR 要素
   不完全ゼロ化)の直接対象ではなく、「CSV/narrative データ品質 + 複数年対応」の別カテゴリ。優先度低。
-- **Status:** Phase A DONE(Issue #5040、2026-12-19)/ Phase B 未実施。
+- **Status:** Phase A DONE(Issue #5040、2026-12-19)/ Phase B DONE(Issue #5044、2026-12-19、下記「Phase B 実施」)。
   - **実測(master、US p=200 seed 42、3 年窓 2024-01〜2026-12)**: 保存 age が birthDate + 受診日の年齢と食い違う
     CIF 記録 1748 / 2626(191 患者)。ただし narrative 文書 3799 本の年齢表記 2605 件は 0 件の食い違い
     (`_age_at` / `_render_patient_demographics` が既に as-of 化済み)、FHIR は birthDate のみ。食い違いは
@@ -208,7 +208,17 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
     に使われ続ける(`simulator/*` 約 40 箇所、`population/engine.py`)。既定の単年運用でも保存 age は受診日の年齢と ±1 歳ずれる
     (誕生日前後)が、年齢帯の境界を跨ぐ判断にしか効かず、既定単年実行で臨床的に誤った結果は確認していない
     (網羅検証ではない)。
-    乱数系列が変わり golden 全再生成になるため別 Issue で AD 判断(本 PR では実装しない)。
+    乱数系列が変わり golden 全再生成になるため別 Issue で AD 判断(Issue #5044 で実施、下記)。
+  - **Phase B 実施(Issue #5044)**: 発生判断を as-of 化する代わりに、人口の基準を窓の開始日に合わせた(根本原因は
+    `generate_population` の `base_year=2024` 固定で、窓は利用者が選ぶため既定窓では保存 age が 1〜2 歳若かった)。
+    `generate_population(..., start_date)` は simulator の `time_range` 開始日を受け取り、保存 age を開始日時点の年齢に
+    し、生年月日は開始日時点の年齢がちょうどその値になる月日に置く(誕生日の年は、月日が開始日以前なら
+    `start.year - age`、そうでなければ 1 年前。閏日なしの年の 2/29 は 2/28)。longitudinal の初期スナップショットも開始日の年。
+    乱数の引数順は変えない(月→日)。以後、既定窓では保存 age と受診日の年齢の差は 0〜1 歳(誕生日が窓内)で、
+    1 歳超の食い違いは 0。実行中は保存 age を進めない(複数年窓では差が広がるが、年齢ゲート判断は開始日の年齢で行われる)。
+    窓に依存しない固定年は残してよい: `run_forced` / `test-encounter` / `enumerate` は自前の固定日付と生年月日を一組で作る
+    (`FORCED_SCENARIO_*`、`TEST_ENCOUNTER_REFERENCE_YEAR`、`_ENUMERATION_BASE_DATE`)ので矛盾しない。
+    `CHRONIC_ONSET_YEAR_REFERENCE` は simulator 実行外(窓が無い)のフォールバック専用。
 
 ## Condition.stage.type SNOMED 誤流用 — DONE(FP-I10 follow-up)
 

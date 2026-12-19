@@ -9,6 +9,8 @@ p=200 US seed=42 5y cohort end-to-end:
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -34,7 +36,7 @@ def test_cancer_patients_gain_stage_history_across_5y():
     mid-sim via the Phase 4b.2.β onset-event dispatch (Phase 4b.2.γ
     makes same-year Markov initial draw guaranteed via scope
     re-evaluation after event fire)."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     found_counts = {b: 0 for b in CANCER_ICD_BASES}
@@ -53,7 +55,7 @@ def test_cancer_patients_gain_stage_history_across_5y():
 def test_non_cancer_patients_never_gain_cancer_stage_keys():
     """Review Focus #3: patient with no C-code never has any of the six
     icd_base keys in chronic_stages (clinical_scope gate)."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     for person in registry.persons.values():
@@ -68,7 +70,7 @@ def test_non_cancer_patients_never_gain_cancer_stage_keys():
 def test_cancer_stage_icd_base_isolation():
     """Review Focus #4: single-cancer patient carries ONLY that icd_base
     in chronic_stages, not any other cancer's icd_base."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     checked = 0
@@ -88,7 +90,7 @@ def test_cancer_stage_icd_base_isolation():
 def test_cancer_stage_terminal_is_absorbing_across_years():
     """Review Focus #5: once at AJCC IV (or BCLC D for C22), stage stays
     there for every subsequent snapshot."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     for person in registry.persons.values():

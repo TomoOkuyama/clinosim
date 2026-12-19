@@ -6,6 +6,7 @@ and produces care-seeking decisions that trigger hospital encounters.
 
 from __future__ import annotations
 
+import calendar
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -242,7 +243,7 @@ class _PopulationSources:
     """The locale reference data a population is generated from."""
 
     country: str
-    base_year: int
+    start_date: date
     demo: dict
     chronic_data: dict[str, ChronicConditionSpec]
     name_data: dict
@@ -283,8 +284,13 @@ def _open_household(h_idx: int, src: _PopulationSources, rng: np.random.Generato
     return _HouseholdDraw(hh, hh_addr, hh_phone_home, has_landline, household_surname, hh_size)
 
 
+def _birthday_year(start: date, age: int, month: int, day: int) -> int:
+    """Year of the birthday that makes a person ``age`` years old on ``start``."""
+    return start.year - age if (month, day) <= (start.month, start.day) else start.year - age - 1
+
+
 def _sample_age_sex_dob(src: _PopulationSources, rng: np.random.Generator) -> tuple[int, str, date]:
-    demo, base_year = src.demo, src.base_year
+    demo, start = src.demo, src.start_date
     # Age from distribution
     age_band = _sample_age_band(demo, rng)
     age = int(rng.integers(age_band[0], age_band[1] + 1))
@@ -296,20 +302,21 @@ def _sample_age_sex_dob(src: _PopulationSources, rng: np.random.Generator) -> tu
     # existing single-probability behaviour (RNG-shape neutral).
     male_prob = _sex_ratio_male_probability(demo, age)
     sex = "M" if rng.random() < male_prob else "F"
-    # Issue #1774: age-0 initial-cohort patients had DOB sampled in
-    # ``base_year`` with random month/day, so ~50 % landed with DOB
-    # after sim-start (Jan 1 of base_year) — semantically wrong
-    # (they are "cohort members at sim-start", not future
-    # perinatal-event newborns), and the downstream filter
-    # ``pid.endswith("-BABY")`` systematically missed these 120 /
-    # p=10k patients because their id was ``POP-NNNNNN`` (initial-
-    # cohort pattern) not ``POP-NNNNNN-BABY`` (perinatal pattern).
-    # Fix: for age==0, shift DOB year back one so DOB is always in
-    # ``base_year - 1`` — the baby is unambiguously already born at
-    # sim-start, which matches real-cohort snapshot semantics.
-    dob_year = base_year - age - 1 if age == 0 else base_year - age
+    # The date of birth is placed so the person's age on the simulation start
+    # date (``start``) is exactly the age drawn above: the birthday falls in
+    # the year ``start.year - age`` when it has already passed on the start
+    # month and day, otherwise one year earlier. The draws are unchanged (a
+    # month, then a day of that month). An age-0 person is born in the twelve
+    # months before the start, so is already born when the simulation begins
+    # (Issue #1774), and a 29 February birthday in a year without one is
+    # 28 February.
     dob_month = int(rng.integers(RANDOM_MONTH_MIN, RANDOM_MONTH_MAX_EXCLUSIVE))
-    dob = date(dob_year, dob_month, random_day_of_month(rng, dob_year, dob_month))
+    dob_day = random_day_of_month(rng, start.year - age, dob_month)
+    dob_year = _birthday_year(start, age, dob_month, dob_day)
+    if dob_day > calendar.monthrange(dob_year, dob_month)[1]:
+        dob_day = calendar.monthrange(dob_year, dob_month)[1]
+        dob_year = _birthday_year(start, age, dob_month, dob_day)
+    dob = date(dob_year, dob_month, dob_day)
     return age, sex, dob
 
 
@@ -544,7 +551,7 @@ def _sample_care_seeking_threshold(src: _PopulationSources, age: int, rng: np.ra
     return max(CARE_SEEKING_CLAMP_MIN, min(CARE_SEEKING_CLAMP_MAX, threshold))
 
 
-def _seed_person_extras(person: PersonRecord, country: str, base_year: int, rng: np.random.Generator) -> None:
+def _seed_person_extras(person: PersonRecord, country: str, start_year: int, rng: np.random.Generator) -> None:
     """Additions after the person is built: single-gene
     carriers, CKD below 60 and the sim-start longitudinal snapshot."""
     # Issue #1581: sample single-gene carrier status for every
@@ -575,7 +582,7 @@ def _seed_person_extras(person: PersonRecord, country: str, base_year: int, rng:
     # latents / stages / events here when they are added.
     from clinosim.modules.longitudinal.engine import initial_snapshot
 
-    initial_snapshot(person, year=base_year, init_rng=rng, country=country)
+    initial_snapshot(person, year=start_year, init_rng=rng, country=country)
     # Longitudinal (Issue #1705): seed the per-person
     # BMI drift chain from the just-generated Layer-1 bmi value
     # so the sim-start snapshot's continuous["bmi"] matches
@@ -641,7 +648,7 @@ def _generate_person(
         race=_sample_race(demo, rng),
         ethnicity=_sample_ethnicity(demo, rng),
     )
-    _seed_person_extras(person, country, src.base_year, rng)
+    _seed_person_extras(person, country, src.start_date.year, rng)
     return person
 
 
@@ -649,10 +656,20 @@ def generate_population(
     size: int,
     country: str,
     rng: np.random.Generator,
-    base_year: int = 2024,
+    start_date: date | None = None,
     demo: dict | None = None,
 ) -> PopulationRegistry:
-    """Generate a catchment area population with households."""
+    """Generate a catchment area population with households.
+
+    ``start_date`` is the first day of the simulation window (Issue #5044):
+    every person's stored age is their age on that day, their date of birth
+    is placed to match, and the longitudinal history starts in its year.
+    ``None`` takes the start of the default window of ``SimulatorConfig``.
+    """
+    if start_date is None:
+        from clinosim.types.config import SimulatorConfig
+
+        start_date = date.fromisoformat(SimulatorConfig.model_fields["time_range"].default[0])
     registry = PopulationRegistry()
     if demo is None:
         demo = _load_demographics(country)
@@ -664,7 +681,7 @@ def generate_population(
 
     src = _PopulationSources(
         country=country,
-        base_year=base_year,
+        start_date=start_date,
         demo=demo,
         chronic_data=_parse_chronic_prevalence(demo),
         name_data=load_name_data(country),

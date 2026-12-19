@@ -188,7 +188,10 @@ def run_beta(
     print(f"  Hospital: {beds} beds", flush=True)
     sim_log.info("engine", "hospital_loaded", beds=beds, country=config.country)
 
-    population = generate_population(pop_size, config.country, rng)
+    # Issue #5044: the population is built for the first day of the window.
+    population = generate_population(
+        pop_size, config.country, rng, start_date=_parse_time_range_bound(config.time_range[0]).date()
+    )
     print(f"  Population: {population.total_persons} persons")
     sim_log.info(
         "engine",

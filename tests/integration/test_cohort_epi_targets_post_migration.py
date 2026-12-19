@@ -17,6 +17,8 @@ Two assertion shapes:
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -53,7 +55,7 @@ def test_adult_cohort_prevalence_in_target_bands_post_migration():
     """Loose epi-band regression: every ICD's end-of-sim adult prevalence
     stays inside its [lo, hi] bracket."""
     rng = np.random.default_rng(42)
-    population = generate_population(size=4000, country="US", rng=rng, base_year=2024)
+    population = generate_population(size=4000, country="US", rng=rng, start_date=date(2024, 1, 1))
     for year in range(2024, 2029):
         advance_population(population, year=year, locale="us", rng=np.random.default_rng(year))
 
@@ -79,7 +81,7 @@ def test_longitudinal_engine_actually_increments_cohort_mid_sim():
     # 5,000 residents: at 500 the expected 5-year net F32 / I25 onset is only
     # 1-2 cases, so delta=0 happens by chance (also on master for some seeds)
     # and the dormancy check cannot tell chance from a loader regression.
-    population = generate_population(size=5000, country="US", rng=rng, base_year=2024)
+    population = generate_population(size=5000, country="US", rng=rng, start_date=date(2024, 1, 1))
 
     # Snapshot the Layer-1 initial chronic_conditions BEFORE advancing.
     baseline = {p.person_id: list(p.chronic_conditions) for p in population.persons.values()}

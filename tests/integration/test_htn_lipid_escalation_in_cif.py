@@ -14,6 +14,8 @@ Mirrors tests/integration/test_dm_escalation_in_cif.py. p=200 US 5y:
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -31,7 +33,7 @@ def _clear_loader() -> None:
 
 @pytest.mark.integration
 def test_htn_patients_may_escalate_to_third_agent_across_5y() -> None:
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     htn_adults = 0
@@ -56,7 +58,7 @@ def test_lipid_patients_are_not_escalated_on_the_latent_ldl() -> None:
     """Issues #2927 / #2942: the untreated LDL latent no longer switches
     anyone to Rosuvastatin nor adds Ezetimibe; both follow the measured LDL
     at the visit."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     lipid_adults = 0
@@ -74,7 +76,7 @@ def test_lipid_patients_are_not_escalated_on_the_latent_ldl() -> None:
 def test_non_htn_non_lipid_patients_never_gain_escalation_drugs() -> None:
     """Review Focus #5: clinical_scope invariance — a patient without I1x
     and without E78 never picks up any of the three new escalation drugs."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     forbidden = {"Hydrochlorothiazide", "Rosuvastatin", "Ezetimibe"}
@@ -95,7 +97,7 @@ def test_non_htn_non_lipid_patients_never_gain_escalation_drugs() -> None:
 def test_htn_and_lipid_escalation_fire_markers_dedup_across_years() -> None:
     """Fire_marker dedup end-to-end for all three new yamls — each marker
     appears at most once in a person's longitudinal_history."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     for person in registry.persons.values():

@@ -8,6 +8,8 @@ path to confirm continuity.
 
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 
@@ -25,7 +27,7 @@ def test_layer1_bmi_matches_sim_start_snapshot() -> None:
         size=20,
         country="US",
         rng=np.random.default_rng(42),
-        base_year=2024,
+        start_date=date(2024, 1, 1),
     )
     adults = [p for p in registry.persons.values() if p.age >= 18]
     assert len(adults) >= 5, f"too few adults ({len(adults)}) to assert continuity"

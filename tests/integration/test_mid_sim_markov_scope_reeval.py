@@ -21,6 +21,8 @@ unchanged.
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -53,7 +55,7 @@ def test_mid_sim_acquired_cancer_populates_stage_same_year(monkeypatch: pytest.M
         return real_rate(spec, context)
 
     monkeypatch.setattr(event_pattern, "_resolve_base_rate", _forced_cancer_rate)
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     initial_c = {
         pid: {b for b in CANCER_ICD_BASES if any(c.startswith(b) for c in p.chronic_conditions)}
         for pid, p in registry.persons.items()

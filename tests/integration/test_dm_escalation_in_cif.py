@@ -10,6 +10,8 @@ Confirms that:
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -36,7 +38,7 @@ def test_dm_patients_may_escalate_to_sglt2i_across_5y() -> None:
     sampler switch — same distribution, different draws), so the cohort is
     sized to expect a few escalations (p=600 seed 1: 59 DM adults, 2
     escalated) rather than sitting at one."""
-    registry = generate_population(size=600, country="US", rng=np.random.default_rng(1), base_year=2024)
+    registry = generate_population(size=600, country="US", rng=np.random.default_rng(1), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
@@ -63,7 +65,7 @@ def test_non_dm_patients_never_gain_dm_escalation_drugs() -> None:
     Insulin glargine — the clinical_scope ``requires_chronic_codes: [E11]``
     gate drops both yamls out of scope so the engine never dispatches
     them for non-DM persons."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
@@ -84,7 +86,7 @@ def test_dm_escalation_fires_at_most_once_per_person() -> None:
     """Fire_marker dedup end-to-end: an escalated patient's
     longitudinal_history contains the fire_marker in at most one
     snapshot's med_additions."""
-    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
