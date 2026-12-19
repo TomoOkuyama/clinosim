@@ -20,6 +20,9 @@ SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "verify_medical_stats
 def _bundle(tmp_path: Path, codes: list[str]) -> Path:
     fhir = tmp_path / "fhir_r4"
     fhir.mkdir()
+    (fhir / "_generator_metadata.json").write_text(
+        json.dumps({"cif_metadata": {"simulation_period_start": "2025-07-01", "simulation_period_end": "2026-06-30"}})
+    )
     rows = []
     conds = []
     for i, code in enumerate(codes):

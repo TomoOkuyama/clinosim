@@ -21,6 +21,9 @@ SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "verify_medical_stats
 def _cases(tmp_path: Path, conditions: list[tuple[str, str, str | None]]) -> int:
     fhir = tmp_path / "fhir_r4"
     fhir.mkdir()
+    (fhir / "_generator_metadata.json").write_text(
+        json.dumps({"cif_metadata": {"simulation_period_start": "2025-07-01", "simulation_period_end": "2026-06-30"}})
+    )
     pids = sorted({p for p, _, _ in conditions})
     (fhir / "Patient.ndjson").write_text(
         "\n".join(
