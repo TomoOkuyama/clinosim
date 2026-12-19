@@ -21,7 +21,7 @@ import pytest
 
 @pytest.fixture(scope="module")
 def cif_dir() -> Path:
-    """Generate one tiny p=100 US seed=42 2-year cohort and share across
+    """Generate one tiny p=100 US seed=43 2-year (seed 42 gives too few DM patients after the Issue #5049 follow-up change) cohort and share across
     tests. 2-year span ensures DM patients have 2 YearSnapshots so
     between-year HbA1c variance is measurable."""
     import subprocess
@@ -42,7 +42,7 @@ def cif_dir() -> Path:
             "-p",
             "100",
             "-s",
-            "42",
+            "43",
             "--start",
             "2024-01-01",
             "--end",
