@@ -1065,7 +1065,7 @@ def generate_healthcare_calendar(
         # so people with a followed-up condition keep their calendar.
         if conditions_with_spec:
             # Use shortest interval as visit frequency (covers all conditions)
-            shortest_interval = chronic_followup_interval_months(person.chronic_conditions) or 3
+            shortest_interval = chronic_followup_interval_months(person.chronic_conditions, country) or 3
             # Cap: max 6 visits/year for chronic management
             max_visits = min(12 // shortest_interval, CHRONIC_VISITS_MAX_PER_YEAR)
             primary_code = conditions_with_spec[0][0]  # main condition for the visit

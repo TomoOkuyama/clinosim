@@ -344,13 +344,50 @@ def well_child_vitals(disease_id: str, age_years: int | None) -> frozenset[str] 
     return frozenset(_FOLLOWUP_VITAL_FIELDS[v] for v in spec["vitals"])
 
 
-def chronic_followup_interval_months(codes: Iterable[str]) -> int | None:
+class _ChronicFollowupIntervals(BaseModel):
+    """``chronic_followup_interval.yaml`` of a country: the months between a
+    chronic condition's follow-up visits where the country's practice differs
+    from the shared ``chronic_followup.yaml`` (Issue #5057)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    follow_up_interval_months: dict[str, int]
+
+
+@lru_cache(maxsize=4)
+def load_chronic_followup_interval_overrides(country: str) -> dict[str, int]:
+    """Months between follow-up visits per chronic condition code that
+    ``country`` sets itself (``locale/<cc>/chronic_followup_interval.yaml``);
+    empty for a country without the file, which keeps the shared intervals."""
+    data = _load_yaml(_country_dir(country) / "chronic_followup_interval.yaml", fallback={})
+    if not data:
+        return {}
+    intervals = _ChronicFollowupIntervals.model_validate(data).follow_up_interval_months
+    shared = load_chronic_followup()
+    for code, months in intervals.items():
+        if not isinstance(shared.get(code), dict):
+            raise ValueError(
+                f"chronic_followup_interval.yaml ({country}): {code} has no schedule in chronic_followup.yaml"
+            )
+        if months < 1:
+            raise ValueError(f"chronic_followup_interval.yaml ({country}): {code} needs a positive interval")
+    return dict(intervals)
+
+
+def chronic_followup_interval_months(codes: Iterable[str], country: str) -> int | None:
     """Months between a patient's chronic follow-up visits: the shortest
     ``follow_up_interval_months`` (default 3) among their followed-up codes, as
     the population calendar schedules them; ``None`` when no code is followed
-    up (Issue #2287)."""
+    up (Issue #2287). A ``country`` that sets its own interval for a code
+    (``chronic_followup_interval.yaml``, Issue #5057) uses it in place of the
+    shared one; any other country reads the shared value."""
     data = load_chronic_followup()
-    months = [int(spec.get("follow_up_interval_months", 3)) for c in codes if isinstance(spec := data.get(c), dict)]
+    own = load_chronic_followup_interval_overrides(country)
+    months = [
+        int(own[c]) if c in own else int(spec.get("follow_up_interval_months", 3))
+        for c in codes
+        if isinstance(spec := data.get(c), dict)
+    ]
     return min(months) if months else None
 
 

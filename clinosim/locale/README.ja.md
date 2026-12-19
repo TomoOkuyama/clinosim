@@ -166,11 +166,12 @@ clinosim/locale/
                                    国勢調査の配偶関係と、それに条件付けた
                                    緊急連絡先の続柄、Issue #3189) /
                                    names / reference_range_lab
-  jp/                             JP 固有バンドル (37 YAML — US 集合から
+  jp/                             JP 固有バンドル (38 YAML — US 集合から
                                    ckd_under60_prevalence、
                                    code_mapping_drug、sogi_demographics を除き、
                                    code_mapping_{icd10_form,loinc,medication_category,procedure_receipt,snomed} /
                                    care_level_rates /
+                                   chronic_followup_interval (日本の慢性疾患フォローアップ間隔、Issue #5057) /
                                    code_mapping_microbiology /
                                    code_mapping_microbiology_susceptibility
                                    / code_mapping_vaccination_reason /

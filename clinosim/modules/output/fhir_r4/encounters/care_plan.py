@@ -126,6 +126,7 @@ def _activities(
     kind: str,
     patient_id: str,
     lang: str,
+    country: str,
 ) -> list[dict[str, Any]]:
     activities: list[dict[str, Any]] = []
     for rule in rules:
@@ -147,7 +148,7 @@ def _activities(
         if text:
             activities.append({"detail": {"kind": "MedicationRequest", "status": "in-progress", "description": text}})
     if kind == "outpatient":
-        months = chronic_followup_interval_months([p.code for p in problems])
+        months = chronic_followup_interval_months([p.code for p in problems], country)
         if months is not None:
             activities.append(
                 {
@@ -206,7 +207,7 @@ def _build_care_plan(
     end = _o(enc, "discharge_datetime", None)
     if not encounter_id or not start:
         return None
-    activities = _activities(rules, record, problems, kind, patient_id, lang)
+    activities = _activities(rules, record, problems, kind, patient_id, lang, ctx.country)
     if not (problems or rules or activities):
         return None
 

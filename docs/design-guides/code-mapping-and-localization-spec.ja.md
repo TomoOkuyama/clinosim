@@ -318,7 +318,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `order_test_display(test, lang)` | オーダー理由 (`clinical_intent_ja`、`ServiceRequest.reasonCode.text`) に書く検査名 (検体検査・パネル・画像検査): `lab_display`、なければ `imaging_exam_table_display` (Issue #3024)。オーダーが名指す検査名に画像検査の LOINC 英語正式名・コードは無いので、結果は `imaging_exam_display` と同じ (Issue #4139、ガード `tests/unit/modules/imaging/test_imaging_display_4139.py`) |
 | `department_display(dept, lang)` / `department_specialty_snomed(dept)` | 診療科名 / 専門科コード |
 | `role_display(role, lang, *, facet)` | 職種の名称・接尾辞・資格 |
-| `chronic_followup_vitals(code)` / `visit_vitals(key)` / `chronic_followup_interval_months(codes)` | フォローアップ予定のデータ、予防接種受診で測るバイタル |
+| `chronic_followup_vitals(code)` / `visit_vitals(key)` / `chronic_followup_interval_months(codes, country)` / `load_chronic_followup_interval_overrides(country)` | フォローアップ予定のデータ (国ごとの間隔 `locale/<cc>/chronic_followup_interval.yaml` が共有の間隔に代わる、Issue #5057)、予防接種受診で測るバイタル |
 | `t(key, lang, **kwargs)` (`clinosim.locale.i18n`) | フレーズ。未知のキーは `""` (キーそのものは返さない) |
 | `locale.localized`: `localized(entry, lang, *, fallback)`, `localized_field(record, base, lang, *, fallback)`, `label(catalog, section, key, lang, *, fallback)` | 言語マップ、`<base>_<lang>` フィールド、語彙カタログから値を選ぶ唯一の処理 (§6)。`t`、`resolve_localized_display`、`resolve_text` はこれに委譲する |
 | `locale.table`: `LocalizedTable.get(key, lang, *, fallback)`, `localized_tables()` | すべての表示表・翻訳表を読む基底クラス (§2.3)。`vocab_display`、`imaging_exam_table_display`、`prompt_label`、`narrative_label` はこれに委譲する。`localized_tables()` はテスト用に全表を列挙する |

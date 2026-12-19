@@ -162,7 +162,7 @@ forward loop (`clinosim/simulator/phases/_forward_loop.py`) が以下の関数�
 
 - 小児の受診 (`pediatric.calendar.generate_pediatric_events`)。
 - 妊娠のライフサイクル (下記)。
-- `chronic_followup` のスケジュールを持つ疾患がある人の慢性疾患フォローアップ受診: その人の疾患の最短の間隔、年に最大 6 回 (`CHRONIC_VISITS_MAX_PER_YEAR`)、最初は 1 月から間隔と 3 月のうち短い方までのランダムな月。
+- `chronic_followup` のスケジュールを持つ疾患がある人の慢性疾患フォローアップ受診: その人の疾患の最短の間隔 (国ごとの間隔 `locale/<cc>/chronic_followup_interval.yaml` が共有の間隔に代わる。日本は高血圧・糖尿病・心不全・心房細動・冠動脈疾患を 2 か月とする、Issue #5057)、年に最大 6 回 (`CHRONIC_VISITS_MAX_PER_YEAR`)、最初は 1 月から間隔と 3 月のうち短い方までのランダムな月。
 - 40〜89 歳の年 1 回の健康診断 (4〜10 月)。locale の `annual_screening_participation` による参加率。
 - 65 歳以上、または慢性疾患が 2 つ以上の人の 10〜12 月のインフルエンザ予防接種。接種率は免疫スケジュールの年齢・性別別のシーズン接種率 (なければ `flu_vaccination_probability`、既定 0.5)。ワクチンが使える年齢 (6 か月) からのみ。
 - 大腸内視鏡とマンモグラフィの検診は、プロトコルの `screening_schedule` (対象年齢と性別、年間受診率、間隔) による。人ごとの周期の位相はハッシュで決まるので、10 年ごとの検診は毎周期同じ枠に入る。

@@ -1,0 +1,38 @@
+# What it is: For Japan, the number of months between routine clinic visits of patients with a long-term
+#   condition, where Japanese practice is more frequent than the shared schedule (the shared schedule in
+#   locale/shared/chronic_followup.yaml was fitted to US office-visit counts).
+# Affects: How often a Japanese patient with hypertension, diabetes, dyslipidemia, COPD, kidney disease,
+#   heart failure, atrial fibrillation or coronary disease has an outpatient follow-up visit in the
+#   generated record, and so the number of outpatient encounters, and the "next visit in N months" line of
+#   the prescription note and care plan. US output does not read this file.
+# Read by: clinosim/locale/loaders/clinical.py (load_chronic_followup_interval_overrides and
+#   chronic_followup_interval_months); used by the population calendar, the care plan and the outpatient note.
+# How to edit: Text edit only; keep the YAML structure. Each key is an ICD-10 code that also has a block in
+#   locale/shared/chronic_followup.yaml; the value is whole months (1 or more). A code not listed here keeps its
+#   shared interval. A patient with several conditions is seen at the shortest interval of their conditions,
+#   at most 6 visits a year (CHRONIC_VISITS_MAX_PER_YEAR), so an interval below 2 months needs that cap raised.
+# Units: months between visits.
+# Source: Fitted by this simulator, not read from a guideline. The target is the Ministry of Health, Labour
+#   and Welfare Patient Survey 2023 (令和5年患者調査), table 5 (outpatients on the survey day per 100,000
+#   population by disease: hypertensive diseases 488, diabetes 165, dyslipidemia 130, heart disease other than
+#   hypertensive 112, chronic kidney disease 104, COPD 13) and table 3 (estimated outpatients by age and disease),
+#   which gives the same rates at the ages of the generated cohort. The intervals below are the whole-month
+#   values for which the generated cohort's one-day outpatient rate per condition comes nearest to those rates;
+#   the measured rates are in the pull request that introduced this file.
+# Terms: One-day outpatient rate = patients with a visit on one day per 100,000 people. Follow-up interval =
+#   time between routine visits. ICD-10: See docs/reference/glossary.md.
+
+metadata:
+  kind: country-mapping
+  name: chronic_followup_interval
+  source: clinosim
+
+follow_up_interval_months:
+  I10: 2    # hypertension; shared value 4
+  E11.9: 2  # type 2 diabetes; shared value 3
+  E78: 3    # dyslipidemia; shared value 6
+  J44: 3    # COPD; same as the shared value, listed so the Japanese set is complete
+  N18: 3    # chronic kidney disease; same as the shared value
+  I50: 2    # heart failure; shared value 3
+  I48: 2    # atrial fibrillation; shared value 3
+  I25: 2    # ischemic heart disease; shared value 3

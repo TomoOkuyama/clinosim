@@ -1671,7 +1671,7 @@ def _compose_follow_up_line(ctx: NarrativeContext) -> str:
             pass
     patient = getattr(ctx, "patient", None)
     conditions = _o(patient, "chronic_conditions", []) if patient else []
-    months = chronic_followup_interval_months(iter_chronic_codes(conditions))
+    months = chronic_followup_interval_months(iter_chronic_codes(conditions), country_code(ctx.locale))
     if months:
         phrase = "prescription.next_visit_month" if months == 1 else "prescription.next_visit_months"
         return t(phrase, lang, months=months)
