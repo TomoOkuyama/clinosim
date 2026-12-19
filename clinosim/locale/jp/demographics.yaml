@@ -125,13 +125,31 @@ chronic_prevalence:
     "40-59": 0.12
     "60-69": 0.14
     "70-99": 0.17
-  E78:      # Dyslipidemia — MHLW/JAS: 60+ 40%, 70+ 45%
-    "40-59": 0.15
-    "60-69": 0.40
-    "70-99": 0.45
-  J44:      # COPD — MHLW: 40+ 5%, 60+ 10%
-    "40-59": 0.05
-    "60-99": 0.12
+  E78:      # Dyslipidemia — DIAGNOSED (treated) prevalence drives the record
+    # Issue #5062: the values used to be screening prevalence (MHLW/JAS: 60+ 40%,
+    # 70+ 45%, defined by laboratory thresholds, which counts people who were never
+    # diagnosed). A record carries only a diagnosis the patient was given, so the
+    # values now follow the MHLW Patient Survey 2023 total number of patients under
+    # continuing care (総患者数): 4,587 thousand dyslipidemia patients
+    # (mhlw.go.jp/toukei/saikin/hw/kanja/10syoubyo/dl/r05syobyo.pdf, read), spread
+    # over age with the age pattern of the one-day outpatient counts in the 2023
+    # summary (mhlw.go.jp/toukei/saikin/hw/kanja/23/dl/kanjya.pdf, read): ages 35-64
+    # 3.1%, 65-69 8.2%, 70+ 8.4% of the population. 60-69 is the mean of the 35-64
+    # and 65-69 figures (the survey has no 60-64 band).
+    "40-59": 0.031
+    "60-69": 0.057
+    "70-99": 0.084
+  J44:      # COPD — DIAGNOSED (treated) prevalence drives the record
+    # Issue #5062: the values used to be screening prevalence (MHLW: 40+ 5%,
+    # 60+ 10-12%, the size spirometry studies find). Now the Patient Survey 2023
+    # total number of patients under continuing care, 382 thousand COPD patients
+    # (read on seikatsusyukanbyo.com/statistics/2025/010839.php, which cites the
+    # survey summary; the age-specific table Z159 on e-Stat has not been
+    # downloaded), spread over age with the one-day outpatient counts by age of the
+    # 2023 summary (kanjya.pdf): ages 35-64 0.1%, 65-69 0.3%, 70+ 0.8%.
+    "40-59": 0.001
+    "60-69": 0.002
+    "70-99": 0.008
   N18:      # CKD — JSN 2018 general 12%; hospital target ~15-18%
     # Issue #5049: the Japanese Society of Nephrology CKD guideline 2018
     # (jsn.or.jp/guideline/pdf/CKDriji.pdf, read) gives 13.3 million patients,

@@ -125,12 +125,19 @@ BENCH = {
     "JP": {
         "hypertension_adult_prev_pct": (35, 50),
         "diabetes_adult_prev_pct": (10, 15),
-        "copd_adult_prev_pct": (3, 8),  # underdiagnosed
+        # Issue #5062: COPD and dyslipidemia in the record are DIAGNOSED (treated) prevalence, not the
+        # screening prevalence (spirometry 8-9 %, laboratory thresholds 30-50 %) the bands used to follow.
+        # MHLW Patient Survey 2023 total patients under continuing care: dyslipidemia 4,587 thousand, COPD
+        # 382 thousand (the COPD total was read on a secondary page citing the survey), spread over age
+        # with the survey's one-day outpatient counts by age; averaged over adults of the cohort's ages
+        # (seed 42) that is about 5.3 % for dyslipidemia and 0.4 % for COPD. The bands allow for the
+        # care-seeking skew of a patient cohort (measured 6.7 % and 1.1 %, five-seed means).
+        "copd_adult_prev_pct": (0.2, 2),
         "asthma_adult_prev_pct": (6, 12),
         "ckd_adult_prev_pct": (10, 18),
         "cad_adult_prev_pct": (3, 7),
         "chf_adult_prev_pct": (1.5, 4),
-        "dyslipidemia_adult_prev_pct": (30, 50),
+        "dyslipidemia_adult_prev_pct": (3, 9),
         # MHLW 2019 JP adult ~25 % have a measured BMI >= 25 (JASSO obesity criterion),
         # not 30 as in the US (Issue #4776).
         "obesity_adult_prev_pct": (20, 30),
@@ -200,9 +207,9 @@ HOSPITAL_COHORT_TARGET = {
     "JP": {
         # Values reflect hospital-cohort skew per YAML comments in
         # clinosim/locale/jp/demographics.yaml chronic_prevalence.
-        "copd_adult_prev_pct": (8, 14),  # YAML target ~12% (elderly hospital-catchment)
+        # COPD and dyslipidemia have no hospital-cohort band for Japan since Issue #5062: the record
+        # carries their diagnosed prevalence, judged on the general band above.
         "diabetes_adult_prev_pct": (15, 22),  # YAML target ~15-20% (hospital-catchment)
-        "dyslipidemia_adult_prev_pct": (40, 60),  # YAML target ~50-55% (hospital-catchment)
         # Issue #1117 (C11j, 2026-09-05): JP hospital 65+ ≈ 56 % of total per
         # MHLW 患者調査 2020 (referenced in demographics.yaml header),
         # yielding cohort median age ~60-68 vs general population ~48.
