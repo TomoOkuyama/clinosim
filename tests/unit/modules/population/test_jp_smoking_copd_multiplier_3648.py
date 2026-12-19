@@ -35,7 +35,7 @@ def test_expected_multiplier_is_the_probability_weighted_mean() -> None:
 
 def test_copd_patients_are_less_often_never_smokers_than_adults() -> None:
     demo = load_demographics("JP")
-    registry = generate_population(size=6000, country="JP", rng=np.random.default_rng(3648), demo=demo)
+    registry = generate_population(size=24000, country="JP", rng=np.random.default_rng(3648), demo=demo)
     adults = [p for p in registry.persons.values() if p.age >= 40]
     copd = [p for p in adults if "J44" in p.chronic_conditions]
     assert len(copd) >= 40

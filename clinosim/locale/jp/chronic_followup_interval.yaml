@@ -18,7 +18,9 @@
 #   hypertensive 112, chronic kidney disease 104, COPD 13) and table 3 (estimated outpatients by age and disease),
 #   which gives the same rates at the ages of the generated cohort. The intervals below are the whole-month
 #   values for which the generated cohort's one-day outpatient rate per condition comes nearest to those rates;
-#   the measured rates are in the pull request that introduced this file.
+#   the measured rates are in the pull request that introduced this file. Issue #5062: dyslipidemia and COPD
+#   (2 months, the shortest the yearly cap of 6 visits allows) were refitted after their prevalence was lowered
+#   to the diagnosed prevalence of the same survey; the one-day rates stay below the survey for them.
 # Terms: One-day outpatient rate = patients with a visit on one day per 100,000 people. Follow-up interval =
 #   time between routine visits. ICD-10: See docs/reference/glossary.md.
 
@@ -30,8 +32,8 @@ metadata:
 follow_up_interval_months:
   I10: 2    # hypertension; shared value 4
   E11.9: 2  # type 2 diabetes; shared value 3
-  E78: 3    # dyslipidemia; shared value 6
-  J44: 3    # COPD; same as the shared value, listed so the Japanese set is complete
+  E78: 2    # dyslipidemia; shared value 6
+  J44: 2    # COPD; shared value 3
   N18: 3    # chronic kidney disease; same as the shared value
   I50: 2    # heart failure; shared value 3
   I48: 2    # atrial fibrillation; shared value 3
