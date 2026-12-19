@@ -56,9 +56,9 @@ def test_dc_rows_chronic_transcribed_non_oral_drugs_have_no_po_route(tmp_path: P
     have route="" (not "PO") after this PR.
     """
     # The sample of inhaled/insulin discharge rows is small at p=300 and
-    # moves with any change to the population draw; seed 101 yields several.
+    # moves with any change to the population draw; seed 102 yields several (seed 101 did before Issue #5049).
     cfg = SimulatorConfig(
-        random_seed=101,
+        random_seed=102,
         catchment_population=300,
         country="JP",
         time_range=("2025-01", "2026-01"),
