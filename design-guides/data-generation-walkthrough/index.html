@@ -4166,8 +4166,11 @@ Each stage reads only the previous stage's artefact.</p>
 <p>Entry point: <code>clinosim/simulator/engine.py:run_beta()</code>. It advances
 through the following steps.</p>
 <h3 id="1a-population-generation-layer-1--modulespopulation">1a. Population generation (Layer 1) — <code>modules/population</code><a class="headerlink" href="#1a-population-generation-layer-1--modulespopulation" title="Permanent link">&para;</a></h3>
-<p><code>generate_population(size, country, rng)</code> (<code>population/engine.py</code>)
-builds the <strong>catchment area's residents</strong> in household units. Each
+<p><code>generate_population(size, country, rng, start_date)</code> (<code>population/engine.py</code>)
+builds the <strong>catchment area's residents</strong> in household units. The population is
+built for the first day of the window (the start of <code>time_range</code>): the stored
+age is the age on that day and the date of birth (<code>birthDate</code>) is placed to
+match (Issue #5044). Each
 <code>PersonRecord</code> (<code>types/population.py</code>) is lightweight: age, sex,
 address, <strong>chronic conditions (a list of ICD codes)</strong>, BMI,
 smoking / alcohol, care-seeking thresholds. The epidemiological data

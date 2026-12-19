@@ -3933,8 +3933,9 @@
 <h2 id="1-stage-1--simulate人口--イベント--受診シミュレーション--cif">1. Stage 1 = <code>simulate</code>:人口 → イベント → 受診シミュレーション → CIF<a class="headerlink" href="#1-stage-1--simulate人口--イベント--受診シミュレーション--cif" title="Permanent link">&para;</a></h2>
 <p>エントリは <code>clinosim/simulator/engine.py:run_beta()</code>。以下の順に進む。</p>
 <h3 id="1a-人口生成layer-1-modulespopulation">1a. 人口生成(Layer 1)— <code>modules/population</code><a class="headerlink" href="#1a-人口生成layer-1-modulespopulation" title="Permanent link">&para;</a></h3>
-<p><code>generate_population(size, country, rng)</code>(<code>population/engine.py</code>)が <strong>医療圏の住民集団</strong>を
-世帯単位で作る。各 <code>PersonRecord</code>(<code>types/population.py</code>)は軽量:年齢・性別・住所・
+<p><code>generate_population(size, country, rng, start_date)</code>(<code>population/engine.py</code>)が <strong>医療圏の住民集団</strong>を
+世帯単位で作る。人口は期間の初日 (<code>time_range</code> の開始日) に合わせて作り、保存される年齢はその日の年齢で、
+生年月日 (<code>birthDate</code>) もそれに合わせて置く (Issue #5044)。各 <code>PersonRecord</code>(<code>types/population.py</code>)は軽量:年齢・性別・住所・
 <strong>慢性疾患(ICD コードのリスト)</strong>・BMI・喫煙/飲酒・受診閾値など。疫学データ(年齢分布・
 慢性疾患有病率・疾患発生率)は全て <code>locale/&lt;country&gt;/demographics.yaml</code> から読む(コードに疫学値を
 ハードコードしない)。</p>
