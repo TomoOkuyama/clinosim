@@ -11,6 +11,8 @@ G47.30 patients at p=500 (verified empirically).
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 import pytest
 
@@ -36,7 +38,7 @@ def test_non_osa_adults_never_emit_cpap_or_polysomnography():
     A non-G47.30 adult must never see CPAP or polysomnography ProcedureRecord
     emitted via the Phase 4d path (chronic_followup block is exact-key, no
     sub-code bleed, and only G47.30 declares these procedures)."""
-    registry = generate_population(size=500, country="US", rng=np.random.default_rng(42), base_year=2024)
+    registry = generate_population(size=500, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
         advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 

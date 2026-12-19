@@ -56,8 +56,11 @@ through the following steps.
 
 ### 1a. Population generation (Layer 1) — `modules/population`
 
-`generate_population(size, country, rng)` (`population/engine.py`)
-builds the **catchment area's residents** in household units. Each
+`generate_population(size, country, rng, start_date)` (`population/engine.py`)
+builds the **catchment area's residents** in household units. The population is
+built for the first day of the window (the start of `time_range`): the stored
+age is the age on that day and the date of birth (`birthDate`) is placed to
+match (Issue #5044). Each
 `PersonRecord` (`types/population.py`) is lightweight: age, sex,
 address, **chronic conditions (a list of ICD codes)**, BMI,
 smoking / alcohol, care-seeking thresholds. The epidemiological data

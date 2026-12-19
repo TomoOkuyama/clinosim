@@ -11,6 +11,8 @@ drift (Review Focus #3 trimmed from "continuity to Layer-1" down to
 
 from __future__ import annotations
 
+from datetime import date
+
 import numpy as np
 
 from clinosim.modules.longitudinal.loader import load_attribute_specs
@@ -23,7 +25,7 @@ def test_sbp_populated_at_base_year_for_htn_adults():
         size=100,
         country="US",
         rng=np.random.default_rng(42),
-        base_year=2024,
+        start_date=date(2024, 1, 1),
     )
     found_htn = False
     for person in registry.persons.values():

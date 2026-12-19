@@ -28,66 +28,36 @@ from clinosim.modules.population.engine import generate_population
 pytestmark = pytest.mark.unit
 
 
-def _generate(size: int = 500, seed: int = 42, country: str = "US", base_year: int = 2024):
+def _generate(size: int = 500, seed: int = 42, country: str = "US", start_date: date = date(2024, 1, 1)):
     rng = np.random.default_rng(seed)
-    reg = generate_population(size=size, country=country, rng=rng, base_year=base_year)
+    reg = generate_population(size=size, country=country, rng=rng, start_date=start_date)
     return reg
 
 
 def test_no_age_zero_dob_after_sim_start() -> None:
-    """Every age-0 initial-cohort patient has DOB strictly before
-    sim-start (Jan 1 of base_year). Pre-fix 120 / 10000 landed with
+    """Every age-0 initial-cohort patient is born on or before the start date
+    and within the twelve months before it. Pre-fix 120 / 10000 landed with
     DOB in base_year after sim-start — now 0."""
-    reg = _generate(size=1000, seed=42, base_year=2024)
+    reg = _generate(size=1000, seed=42, start_date=date(2024, 1, 1))
     sim_start = date(2024, 1, 1)
     offenders = []
     for pid, person in reg.persons.items():
         if pid.endswith("-BABY"):
             continue  # perinatal path, out of scope
-        if int(getattr(person, "age", -1)) == 0 and person.date_of_birth >= sim_start:
+        if int(getattr(person, "age", -1)) == 0 and not (date(2023, 1, 2) <= person.date_of_birth <= sim_start):
             offenders.append((pid, person.date_of_birth))
-    assert not offenders, f"age-0 patients with DOB >= sim-start: {offenders[:5]}... (total {len(offenders)})"
+    assert not offenders, f"age-0 patients with DOB outside the year before start: {offenders[:5]} ({len(offenders)})"
 
 
-def test_age_zero_dob_lands_in_base_year_minus_one() -> None:
-    """Age-0 initial-cohort patients get DOB in base_year - 1 so
-    they're definitively born before sim-start (regardless of
-    random month/day)."""
-    reg = _generate(size=500, seed=100, base_year=2024)
+def test_dob_year_is_start_year_minus_age_or_one_earlier() -> None:
+    """The birthday year is ``start.year - age`` when the birthday has passed
+    on the start month and day, one year earlier otherwise (Issue #5044):
+    the age on the start date is exactly the stored age."""
+    start = date(2024, 7, 1)
+    reg = generate_population(size=800, country="US", rng=np.random.default_rng(7), start_date=start)
     for pid, person in reg.persons.items():
-        if pid.endswith("-BABY"):
-            continue
-        if int(getattr(person, "age", -1)) == 0:
-            assert person.date_of_birth.year == 2023, (
-                f"{pid} age=0 DOB year {person.date_of_birth.year} (expected 2023)"
-            )
-
-
-def test_age_one_dob_year_unchanged() -> None:
-    """Age-1 patients still get DOB in base_year - 1 (unchanged
-    semantics). The fix only touches age == 0."""
-    reg = _generate(size=1000, seed=42, base_year=2024)
-    for pid, person in reg.persons.items():
-        if pid.endswith("-BABY"):
-            continue
-        if int(getattr(person, "age", -1)) == 1:
-            assert person.date_of_birth.year == 2023, (
-                f"{pid} age=1 DOB year {person.date_of_birth.year} (expected 2023)"
-            )
-
-
-def test_adult_dob_sampling_unchanged() -> None:
-    """Age-X (adult) patients still get DOB in base_year - X. Fix is
-    strictly scoped to age==0 — adults' temporal distribution unchanged."""
-    reg = _generate(size=500, seed=7, base_year=2024)
-    sampled_adult_years = {
-        person.date_of_birth.year
-        for pid, person in reg.persons.items()
-        if not pid.endswith("-BABY") and int(getattr(person, "age", -1)) >= 20
-    }
-    assert sampled_adult_years, "no adult patients generated — fixture busted"
-    # Any adult DOB year must be <= 2004 (base_year - 20).
-    assert max(sampled_adult_years) <= 2004
+        passed = (person.date_of_birth.month, person.date_of_birth.day) <= (start.month, start.day)
+        assert person.date_of_birth.year == start.year - person.age - (0 if passed else 1), pid
 
 
 def test_rng_neutrality_age_zero_shift_preserves_shape() -> None:
@@ -95,8 +65,8 @@ def test_rng_neutrality_age_zero_shift_preserves_shape() -> None:
     additional RNG draws. Two seeded runs produce the same number of
     age-0 patients (RNG draws unchanged, outcomes identical for
     non-DOB fields)."""
-    reg1 = _generate(size=800, seed=12345, base_year=2024)
-    reg2 = _generate(size=800, seed=12345, base_year=2024)
+    reg1 = _generate(size=800, seed=12345, start_date=date(2024, 1, 1))
+    reg2 = _generate(size=800, seed=12345, start_date=date(2024, 1, 1))
     age0_count_1 = sum(
         1 for pid, p in reg1.persons.items() if not pid.endswith("-BABY") and int(getattr(p, "age", -1)) == 0
     )

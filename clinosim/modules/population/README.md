@@ -107,7 +107,7 @@ from clinosim.modules.population import (
     PersonRecord,                       # dataclass (types.population)
     HospitalizationSummary,             # dataclass (types.population)
     LifeEvent,                          # dataclass (types.population)
-    generate_population,                # (size, country, rng, base_year=2024, demo=None) -> PopulationRegistry
+    generate_population,                # (size, country, rng, start_date=None, demo=None) -> PopulationRegistry
     generate_monthly_events,            # (registry, year, month, rng, country, demo=None,
                                         #  inpatient_departments=None) -> list[LifeEvent]
     generate_healthcare_calendar,       # (registry, year, country, rng) -> list[LifeEvent]

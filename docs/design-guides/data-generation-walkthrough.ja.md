@@ -42,8 +42,9 @@ clinosim export-fhir   →  FHIR R4 NDJSON     fhir_r4/<ResourceType>.ndjson + m
 
 ### 1a. 人口生成(Layer 1)— `modules/population`
 
-`generate_population(size, country, rng)`(`population/engine.py`)が **医療圏の住民集団**を
-世帯単位で作る。各 `PersonRecord`(`types/population.py`)は軽量:年齢・性別・住所・
+`generate_population(size, country, rng, start_date)`(`population/engine.py`)が **医療圏の住民集団**を
+世帯単位で作る。人口は期間の初日 (`time_range` の開始日) に合わせて作り、保存される年齢はその日の年齢で、
+生年月日 (`birthDate`) もそれに合わせて置く (Issue #5044)。各 `PersonRecord`(`types/population.py`)は軽量:年齢・性別・住所・
 **慢性疾患(ICD コードのリスト)**・BMI・喫煙/飲酒・受診閾値など。疫学データ(年齢分布・
 慢性疾患有病率・疾患発生率)は全て `locale/<country>/demographics.yaml` から読む(コードに疫学値を
 ハードコードしない)。

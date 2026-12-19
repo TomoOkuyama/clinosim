@@ -8,7 +8,7 @@
 このページはコードが実際に行うことを記述する。公開 API、ファイル一覧、ライフサイクルの要約は [`README.ja.md`](README.ja.md) にあり、定数はすべて `_household_thresholds.py`、`_population_thresholds.py`、`_population_workflow_thresholds.py`、`clinosim/locale/` 以下の locale ファイル、`reference_data/` にある。
 
 ## 入力
-`generate_population(size, country, rng, base_year=2024, demo=None)` は人数、国、乱数生成器、基準年を受け取る。人口統計は `clinosim/locale/<country>/demographics.yaml` (年齢分布、性比、慢性疾患の有病率、生活習慣、疾患の発生率、以下に挙げるその他の表)、氏名と住所は locale の氏名・住所ファイルから読む。以降の関数は、registry、年 (と月)、導出した乱数生成器を受け取る。
+`generate_population(size, country, rng, start_date=None, demo=None)` は人数、国、乱数生成器、シミュレーション期間の初日を受け取る (simulator は `time_range` の開始日を渡す。`None` なら `SimulatorConfig` の既定期間の開始日)。人口統計は `clinosim/locale/<country>/demographics.yaml` (年齢分布、性比、慢性疾患の有病率、生活習慣、疾患の発生率、以下に挙げるその他の表)、氏名と住所は locale の氏名・住所ファイルから読む。以降の関数は、registry、年 (と月)、導出した乱数生成器を受け取る。
 
 ## 出力
 - `PopulationRegistry` (`engine.py`): `households` (`Household` のリスト)、`persons` (id をキーとする `PersonRecord` の dict)、`initial_person_ids` (初期生成の終了時点に存在した id の集合。後から加わった人、たとえば新生児は含まれない)。
@@ -32,7 +32,7 @@
 
 `_generate_person` は、1 つの master 乱数生成器から次の固定の順で抽選する。年齢、性別、生年月日、血液型、BMI、生活習慣 (喫煙・飲酒)、名、姓、慢性疾患、受診閾値、携帯電話、職業、人種、民族。そのあとで単一遺伝子の状態、60 歳未満の CKD、longitudinal の初期化を行う。順序や抽選回数を変えると、以降のすべての人が変わる。
 
-- **年齢と性別**: `age_distribution` から年齢帯 (入力の目標は、診療を受けた患者集団ではなく一般の国勢調査人口。README 参照)、帯の中の一様な整数年齢、`sex_ratio` (年齢別の表があればそれ、なければ単一の値) による男性確率。生年月日は `base_year - age` 年の一様な月日。0 歳の人は、初期コホートの全員が開始時点で既に生まれているよう、`base_year - 1` 年の日付にする。
+- **年齢と性別**: `age_distribution` から年齢帯 (入力の目標は、診療を受けた患者集団ではなく一般の国勢調査人口。README 参照)、帯の中の一様な整数年齢、`sex_ratio` (年齢別の表があればそれ、なければ単一の値) による男性確率。生年月日は、開始日時点の年齢が抽選した年齢にちょうど一致するよう置いた一様な月日 (誕生日の年は、その月日が開始日の月日以前なら `start.year - age`、そうでなければその 1 年前。閏日のない年の 2 月 29 日は 2 月 28 日にする)。そのため 0 歳の人は開始日までの 12 か月に生まれており、初期コホートの全員が開始時点で既に生まれている。保存される年齢は開始日時点の年齢で、実行中は進めないため、後の受診日では `birthDate` から求めた年齢より 1 歳遅れることがある。
 - **血液型** は locale の分布から。**Rh 因子** は抽選ではなく `sha256(person_id + 国の salt)` から導出する。
 - **BMI**: `demographics.yaml` の `physiology.bmi.<male|female>` の `Normal(mean, std)` を `physiology.bmi.clamp` に clamp する。小児 (18 歳未満) は国・性別・年齢の成長曲線の平均と SD (`pediatric_anthropometry`) を使う。身長は人物には保存しない (patient activator が抽選する)。
 - **生活習慣**: 20 歳以上 (`LEGAL_ADULT_AGE`) の人は、性別ごとの `lifestyle_distribution` から喫煙と飲酒を抽選する。それより若い人は抽選なしで `never` / `none`。
@@ -42,7 +42,7 @@
 
 ### 慢性疾患
 
-`chronic_prevalence` の各コードは、周辺分布を保つ確率でのベルヌーイ試行で決まる (README の「Marginal-preserving prevalence」参照)。確率は `min(1, base_prevalence / E[複合乗数] * 併存症乗数 * 生活習慣乗数)` で、乗数は `comorbidity_correlations` (先に抽選されたコードが後のコードを押し上げる) と `lifestyle_risk_multipliers` (BMI の区分、喫煙) による。コードは一方の性に限定することも、反対の性を加える `by_sex` 形式にすることもできる。抽選の後に、うつ病の排他規則 (`condition_mutex.yaml`: F31 は F32 と F33 を、F33 は F32 を落とす) を適用し、現在喫煙者に `F17.210`、多量飲酒者に `F10.20` を付ける (抽選なし)。E66 の問題はここでは付けない (`e66_bmi` enricher が文書化した割合で肥満を付ける)。単一遺伝子疾患は保因者状態を持ち (`single_gene_inheritance`、発症者には疾患コードを付ける)、60 歳未満の CKD は `ckd_under60_prevalence.yaml` から割り当てる。longitudinal の履歴は `base_year` で初期化する (成人の BMI の潜在値はその人の BMI から始める)。
+`chronic_prevalence` の各コードは、周辺分布を保つ確率でのベルヌーイ試行で決まる (README の「Marginal-preserving prevalence」参照)。確率は `min(1, base_prevalence / E[複合乗数] * 併存症乗数 * 生活習慣乗数)` で、乗数は `comorbidity_correlations` (先に抽選されたコードが後のコードを押し上げる) と `lifestyle_risk_multipliers` (BMI の区分、喫煙) による。コードは一方の性に限定することも、反対の性を加える `by_sex` 形式にすることもできる。抽選の後に、うつ病の排他規則 (`condition_mutex.yaml`: F31 は F32 と F33 を、F33 は F32 を落とす) を適用し、現在喫煙者に `F17.210`、多量飲酒者に `F10.20` を付ける (抽選なし)。E66 の問題はここでは付けない (`e66_bmi` enricher が文書化した割合で肥満を付ける)。単一遺伝子疾患は保因者状態を持ち (`single_gene_inheritance`、発症者には疾患コードを付ける)、60 歳未満の CKD は `ckd_under60_prevalence.yaml` から割り当てる。longitudinal の履歴は `start_date` の年で初期化する (成人の BMI の潜在値はその人の BMI から始める)。
 
 ### 個人レコード
 

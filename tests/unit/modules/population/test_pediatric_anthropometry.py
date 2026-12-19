@@ -130,8 +130,8 @@ def test_population_rng_shape_preserved_vs_adult_only_path():
     the downstream threshold / conditions would diverge."""
     rng_a = np.random.default_rng(1234)
     rng_b = np.random.default_rng(1234)
-    pop_a = generate_population(size=120, country="US", rng=rng_a, base_year=2024)
-    pop_b = generate_population(size=120, country="US", rng=rng_b, base_year=2024)
+    pop_a = generate_population(size=120, country="US", rng=rng_a, start_date=date(2024, 1, 1))
+    pop_b = generate_population(size=120, country="US", rng=rng_b, start_date=date(2024, 1, 1))
     assert list(pop_a.persons.keys()) == list(pop_b.persons.keys())
     for pid in pop_a.persons:
         a, b = pop_a.persons[pid], pop_b.persons[pid]
@@ -145,7 +145,7 @@ def test_population_pediatric_bmi_below_adult_mean():
     in the cohort should NOT sample adult-mean BMI (~26). Pre-fix the
     distribution of child BMI was centered on the adult mean."""
     rng = np.random.default_rng(42)
-    pop = generate_population(size=400, country="US", rng=rng, base_year=2024)
+    pop = generate_population(size=400, country="US", rng=rng, start_date=date(2024, 1, 1))
     peds_bmis = [p.bmi for p in pop.persons.values() if 2 <= p.age < 18]
     assert peds_bmis, "no pediatric samples in cohort"
     mean_peds = sum(peds_bmis) / len(peds_bmis)
