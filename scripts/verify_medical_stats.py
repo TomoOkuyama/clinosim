@@ -708,7 +708,8 @@ else:
     # prints the count without a band. The MHLW Patient Survey 2023 gives a one-day rate, compared below.
     print(
         f"  [   ] {'amb_per_adult_yr':44s} = {_narrow:>8.2f}/yr  "
-        f"(excludes {amb_vax_count} companion-vax encounters; informational, no band: the US NAMCS band does not apply to Japan)"
+        f"(excludes {amb_vax_count} companion-vax encounters; informational, no band: "
+        "the US NAMCS band does not apply to Japan)"
     )
 # CDC NAMCS 2019 web table 3 (office visits per 100 people per year by age): 15-24 155.5,
 # 25-44 198.9, 45-64 374.9, 65-74 661.8, 75+ 776.4. The band above is the all-adult average (3.5),
@@ -774,7 +775,8 @@ else:
         )
         _cohort_one_day = _adult_days / (PY_ADULT * DAYS_PER_YEAR) * 100000
         print(
-            f"  [   ] {'mhlw_ps2023_outpatient_one_day_rate':44s} = {_mhlw_expected:>8.0f} per 100,000 at this cohort's adult ages; "
+            f"  [   ] {'mhlw_ps2023_outpatient_one_day_rate':44s} = {_mhlw_expected:>8.0f} per 100,000 "
+            "at this cohort's adult ages; "
             f"cohort one-day equivalent = {_cohort_one_day:.0f} per 100,000 "
             "(MHLW Patient Survey 2023 incl. dental; informational, no band)"
         )
