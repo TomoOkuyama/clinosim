@@ -55,6 +55,10 @@
 #     months. The 3 and 6 month values are modelling choices fitted to the
 #     survey visit rate; no guideline interval for diabetes, COPD, heart
 #     failure, coronary disease, dyslipidemia or hypothyroidism was opened.
+#   Issue #5057: the intervals above are the shared (US-fitted) values. Japan
+#     has its own, fitted to the MHLW Patient Survey 2023 one-day outpatient
+#     rates per disease, in locale/jp/chronic_followup_interval.yaml; a code
+#     listed there uses that interval for a Japanese cohort.
 
 metadata:
   kind: reference

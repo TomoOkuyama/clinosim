@@ -94,7 +94,7 @@ def test_actual_next_visit_wins_over_the_chronic_schedule() -> None:
 
 def test_emergency_or_other_series_visit_is_not_the_next_visit() -> None:
     ctx = _ctx([_other("E", "2026-03-04T10:00:00", kind="emergency", visit_type="")], code="I10")
-    assert "4か月後" in _line(ctx)
+    assert "2か月後" in _line(ctx)  # the Japanese hypertension interval (locale/jp/chronic_followup_interval.yaml)
 
 
 def test_no_next_visit_and_no_schedule_states_none() -> None:

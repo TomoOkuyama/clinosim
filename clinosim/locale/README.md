@@ -174,11 +174,13 @@ clinosim/locale/
                                    sex and age band, and the emergency-contact
                                    relationship conditional on it,
                                    Issue #3189), names, reference_range_lab
-  jp/                             JP-specific bundle (37 YAMLs — the US
+  jp/                             JP-specific bundle (38 YAMLs — the US
                                    set minus ckd_under60_prevalence,
                                    code_mapping_drug and sogi_demographics, plus
                                    code_mapping_{icd10_form,loinc,medication_category,procedure_receipt,snomed},
                                    care_level_rates,
+                                   chronic_followup_interval (Japan's own
+                                   chronic follow-up intervals, Issue #5057),
                                    code_mapping_microbiology,
                                    code_mapping_microbiology_susceptibility,
                                    code_mapping_vaccination_reason,

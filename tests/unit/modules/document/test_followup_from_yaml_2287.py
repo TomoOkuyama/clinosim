@@ -70,9 +70,9 @@ def test_every_vitals_token_is_known() -> None:
 
 def test_interval_is_the_shortest_scheduled_one() -> None:
     data = load_chronic_followup()
-    assert chronic_followup_interval_months(["I10"]) == data["I10"]["follow_up_interval_months"]
-    assert chronic_followup_interval_months(["I10", "N18"]) == 3  # N18 3 months, I10 4: the shorter
-    assert chronic_followup_interval_months(["not-followed"]) is None
+    assert chronic_followup_interval_months(["I10"], "US") == data["I10"]["follow_up_interval_months"]
+    assert chronic_followup_interval_months(["I10", "N18"], "US") == 3  # N18 3 months, I10 4: the shorter
+    assert chronic_followup_interval_months(["not-followed"], "US") is None
 
 
 @pytest.mark.parametrize("code", ["I10", "N18", "E11.9", "M81"])
