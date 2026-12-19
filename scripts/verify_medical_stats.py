@@ -215,12 +215,16 @@ HOSPITAL_COHORT_TARGET = {
         # disease_incidence.bacterial_pneumonia) puts the central tendency
         # right at the general-population upper (12). Widen HC upper to 14
         # to accept normal seed variance without YAML retune.
-        # Issue #5050: at 1000 residents the cohort's median age is about 60 and the five-seed
-        # mean is 22 per 1000, above this band. The "pneumonia_expected_morimoto_2015" row
-        # prints the hospitalised community-onset pneumonia rate that Morimoto et al. (PLoS One
-        # 2015) report by age, applied to this cohort's own ages: about 17 per 1000, with the
-        # cohort at about 1.4 times it. The band is a rate for the general age mix, so it is
-        # left as it is and the expectation row is the comparison for this cohort.
+        # Issue #5059: the JP row counts inpatient stays whose principal diagnosis is pneumonia
+        # (J12-J18). Before, it counted every stay with a pneumonia or influenza code (22.8 per
+        # 1000 in five seeds at 1000 residents, outside this band), which also holds influenza
+        # and a pneumonia that complicates a stay admitted for another disease; that count is
+        # printed as "pneumonia_any_condition_stays". Matched, the five-seed mean is 7.4, inside
+        # the band. Two references at the cohort's own ages are printed next to it: Morimoto
+        # et al. (PLoS One 2015), 17.4 per 1000 (generator 0.4 times it), and the MHLW Patient
+        # Survey 2023 (21 inpatients per 100,000 on the survey day, mean stay 26.0 days),
+        # 3.7 per 1000 (generator 2.0 times it). The generator lies between the two, which are
+        # 5 times apart, so its rate is not changed.
         "pneumonia_hosp_per_1000_yr": (4, 14),
     },
 }
@@ -387,12 +391,14 @@ def code_starts(codes, prefixes_tuple):
     return any(cc.replace(".", "").startswith(undotted) for cc in codes)
 
 
+cond_codes_by_ref: dict[str, list[str]] = {}  # "Condition/<id>" -> its codes, for the principal diagnosis of a stay
 for c in read_nd(FHIR / "Condition.ndjson"):
     pid = (c.get("subject", {}).get("reference", "") or "").replace("Patient/", "")
     if pid not in patients:
         continue
     age = patients[pid]["age"]
     codes = [cd.get("code", "") for cd in c.get("code", {}).get("coding", [])]
+    cond_codes_by_ref[f"Condition/{c.get('id', '')}"] = codes
     for name, pfx in prefixes.items():
         kept = [cc for cc in codes if not cc.startswith(EXCLUDED_CODES.get(name, ()))]
         if code_starts(kept, pfx):
@@ -446,11 +452,18 @@ amb_patient_days: set[tuple[str, str]] = (
     set()
 )  # (patient id, start date) of every AMB encounter, for the JP one-day rate
 enc_class_by_ref = {}  # "Encounter/<id>" -> class code
+principal_codes_by_stay: dict[str, list[str]] = {}  # "Encounter/<id>" -> codes of its discharge (principal) diagnosis
 for e in read_nd(FHIR / "Encounter.ndjson"):
     cls = e.get("class", {}).get("code", "")
     enc_class[cls] += 1
     enc_class_by_ref[f"Encounter/{e.get('id', '')}"] = cls
     total_enc += 1
+    for _dx in e.get("diagnosis", []) or []:
+        if "DD" in [_cd.get("code") for _cd in (_dx.get("use") or {}).get("coding", [])]:
+            principal_codes_by_stay[f"Encounter/{e.get('id', '')}"] = cond_codes_by_ref.get(
+                (_dx.get("condition") or {}).get("reference", ""), []
+            )
+            break
     if cls == "AMB" or cls == "ambulatory":
         _cif_id = ""
         for _ident in e.get("identifier", []) or []:
@@ -561,6 +574,25 @@ print(
     + f"  (adults with a BMI n={len(_adult_bmi)})"
 )
 
+# JP pneumonia: a stay counts as a pneumonia admission when it is an inpatient stay whose principal (discharge)
+# diagnosis is pneumonia (ICD-10 J12-J18, the survey's "pneumonia"). The stay-level count above also holds
+# influenza codes (J09-J11) and a pneumonia that complicates a stay admitted for another disease (a fracture, heart
+# failure, COPD), which neither the Patient Survey (main disease of the inpatient) nor Morimoto et al.
+# (community-onset pneumonia) count. The unmatched count is printed as its own row.
+PNEUMONIA_PRINCIPAL_PREFIXES = ("J12", "J13", "J14", "J15", "J16", "J17", "J18")
+pneumonia_any_stays = len(acute_cases["pneumonia"])
+if COUNTRY == "JP":
+    _pn_principal = {
+        _stay
+        for _stay in acute_cases["pneumonia"]
+        if enc_class_by_ref.get(_stay) == "IMP"
+        and code_starts(principal_codes_by_stay.get(_stay, []), PNEUMONIA_PRINCIPAL_PREFIXES)
+    }
+    acute_cases["pneumonia"] = _pn_principal
+    acute_case_patient["pneumonia"] = {
+        _stay: _pid for _stay, _pid in acute_case_patient["pneumonia"].items() if _stay in _pn_principal
+    }
+
 print("\n--- Acute / incidence (per 1000 population per year) ---")
 for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:
     n = len(acute_cases[name])
@@ -612,6 +644,60 @@ if COUNTRY == "JP":
             f"(hospitalised community-onset pneumonia at this cohort's ages, 15+; observed 15+ = "
             f"{_obs_pn / _py15 * 1000:.2f}, observed / expected = {_obs_pn / _exp_pn:.2f}; informational, no band)"
         )
+
+# JP pneumonia: MHLW Patient Survey 2023 (令和5年患者調査), statistical tables 3 and 4 (one-day census of
+# inpatients, October 2023) and table 7 (mean length of stay of the patients discharged in September 2023).
+# The survey gives inpatients with pneumonia on the survey day by age group (thousands, table 3), the inpatients
+# of all diseases by age group (table 3) and the inpatient rate per 100,000 by age group (table 4), so the
+# population of a group is inpatients / rate; the pneumonia inpatient rate of the group is pneumonia inpatients /
+# population. A one-day census becomes admissions per year by x 365.25 / mean length of stay (26.0 days for
+# pneumonia, table 7), an approximation (all diseases: it gives 121 per 1000 residents against 134 from the
+# discharges of table 8). Age groups: table 3 lists 0-14, 15-34, 35-64, 65 and over, 70 and over, 75 and over;
+# 65-69 and 70-74 are the differences.
+_PS2023_PNEUMONIA_INPATIENTS_K = {"0-14": 0.6, "15-34": 0.2, "35-64": 1.2, "65+": 24.2, "70+": 23.4, "75+": 21.5}
+_PS2023_ALL_INPATIENTS_K = {"0-14": 23.2, "15-34": 42.0, "35-64": 222.2, "65+": 887.2, "70+": 805.3, "75+": 672.9}
+_PS2023_INPATIENT_RATE_PER_100K = {"0-14": 164, "15-34": 171, "35-64": 450, "65+": 2449, "70+": 2787, "75+": 3351}
+_PS2023_PNEUMONIA_STAY_DAYS = 26.0
+
+
+def _ps2023_pneumonia_admissions_per_1000_yr(age):
+    """Pneumonia admissions per 1000 residents per year at this age, from the survey's one-day inpatient census."""
+    pop = {g: _PS2023_ALL_INPATIENTS_K[g] * 1e5 / _PS2023_INPATIENT_RATE_PER_100K[g] for g in _PS2023_ALL_INPATIENTS_K}
+    pn = _PS2023_PNEUMONIA_INPATIENTS_K
+    if age < 15:
+        census = pn["0-14"] / pop["0-14"]
+    elif age < 35:
+        census = pn["15-34"] / pop["15-34"]
+    elif age < 65:
+        census = pn["35-64"] / pop["35-64"]
+    elif age < 70:
+        census = (pn["65+"] - pn["70+"]) / (pop["65+"] - pop["70+"])
+    elif age < 75:
+        census = (pn["70+"] - pn["75+"]) / (pop["70+"] - pop["75+"])
+    else:
+        census = pn["75+"] / pop["75+"]
+    return census * 1000 * DAYS_PER_YEAR / _PS2023_PNEUMONIA_STAY_DAYS
+
+
+if COUNTRY == "JP" and PY_ALL:
+    _exp_ps = sum(
+        _ps2023_pneumonia_admissions_per_1000_yr(x["age"]) / 1000 * _person_years(x)
+        for x in patients.values()
+        if x["age"] is not None
+    )
+    _obs_ps = len(acute_cases["pneumonia"])
+    print(
+        f"  [   ] {'pneumonia_expected_mhlw_ps2023':44s} = {_exp_ps / PY_ALL * 1000:>8.2f}/1000/yr  "
+        f"(admissions with pneumonia as the principal diagnosis at this cohort's ages, all ages; observed = "
+        f"{_obs_ps / PY_ALL * 1000:.2f}, observed / expected = {_obs_ps / _exp_ps if _exp_ps else 0:.2f}; "
+        "informational, no band)"
+    )
+    print(
+        f"  [   ] {'pneumonia_any_condition_stays':44s} = {pneumonia_any_stays / PY_ALL * 1000:>8.2f}/1000/yr  "
+        "(every stay with a pneumonia or influenza code, also a complication of a stay admitted for another "
+        f"disease, n={pneumonia_any_stays}; the rows above count principal-diagnosis inpatient stays only; "
+        "informational, no band)"
+    )
 
 # US trauma: CDC NCHS Health, United States, injury-related emergency department visits (NHAMCS):
 # 1,035.6 initial injury visits per 10,000 people in 2017-2018 (age adjusted). The trauma row above counts
