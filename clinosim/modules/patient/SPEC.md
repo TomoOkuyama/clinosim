@@ -113,7 +113,7 @@ Condition adjustments (all draws are taken whether or not the condition applies 
 
 ### Maintenance dialysis marker
 
-A person whose `N18` stage is `CKD G5` is marked as on maintenance dialysis with the country's share (`locale/<cc>/maintenance_dialysis_share.yaml`). Which person is marked is a SHA-256 value of the person id and a salt, so no random stream moves; the mark is sticky. A marked person gets a `Z99.2` status condition beside the CKD problem.
+A person whose `N18` stage is `CKD G5` is marked as on maintenance dialysis with the country's share (`locale/<cc>/maintenance_dialysis_share.yaml`). Which person is marked is a SHA-256 value of the person id and a salt, so no random stream moves; the mark is sticky. A marked person gets a `Z99.2` status condition beside the CKD problem. The number of marked people follows from the `N18` prevalence and the starting stage mix; Japan has its own starting mix (`locale/jp/stage_initial_distribution.yaml`, about 60 % `CKD G5`) because its diagnosed CKD prevalence is low and about half of those patients are on dialysis (Issue #5065).
 
 ### Determinism
 

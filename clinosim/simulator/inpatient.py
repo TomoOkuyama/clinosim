@@ -390,6 +390,7 @@ def _state_implied_chronic_stages(patient: PatientProfile, added: list[Any], yea
         age=int(getattr(patient, "age", 0) or 0),
         codes=[c.code for c in patient.chronic_conditions],
         year=year,
+        country=patient.address.country,
     )
     for condition in added:
         if not condition.stage:

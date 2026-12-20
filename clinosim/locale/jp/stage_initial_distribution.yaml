@@ -1,0 +1,38 @@
+# What it is: The mix of kidney-disease stages (KDIGO G1 to G5) that Japanese people with chronic
+#   kidney disease (CKD) start with in a generated cohort.
+# Affects: How many generated Japanese CKD patients are at stage G5 (kidney failure) and so how many
+#   are on maintenance dialysis (maintenance_dialysis_share.yaml), and the kidney stage, eGFR,
+#   medications and visits of every Japanese CKD patient. The US keeps the shared mix of the CKD
+#   stage file.
+# Read by: clinosim/locale/loaders/clinical.py (load_stage_initial_mix), used by
+#   clinosim/modules/longitudinal/engine.py when a person's first stage is drawn.
+# How to edit: Text edit only; keep the YAML structure. The numbers of initial_distribution must add
+#   up to 1.0 and use the stage names of the shared stage file. initial_distribution_by_age is
+#   optional (age_lo, age_hi in years, same stage names).
+# Units: Shares of people with the condition (0.0 to 1.0).
+# Source: Japanese diagnosed CKD is 666 thousand patients (MHLW Patient Survey 2023, national table
+#   159, total patients by disease, October 2023) while 343,508 people were on chronic dialysis at
+#   the end of 2023 (2023 Annual Dialysis Data Report, JSDT Renal Data Registry, J-STAGE; 2,762.4 per
+#   million population). Dialysis patients are stage G5, so about half of the diagnosed CKD patients
+#   are at G5.
+# Terms: CKD = chronic kidney disease. KDIGO = the international guideline body that defines the G
+#   stages by eGFR. eGFR = estimated kidney filtration. G5 = kidney failure (filtration under 15).
+#   JSDT = Japanese Society for Dialysis Therapy. See docs/reference/glossary.md.
+
+# Starting stage mix of Japanese CKD (N18) patients.
+#
+# Why it differs from the shared mix (G5 5 %): the Japanese CKD prevalence is the diagnosed
+# prevalence of table 159 (demographics.yaml, chronic_prevalence.N18), which counts people under
+# care and holds the dialysis patients, who are about half of those 666 thousand. The shared mix was
+# written for screening prevalence, where most people have early stages. With the diagnosed
+# prevalence the number of maintenance dialysis patients (a share of the G5 patients) would fall to a
+# fifth of the dialysis population of the source; the larger G5 share keeps it. Diagnosed CKD that is
+# not on dialysis is spread over the earlier stages as in the shared mix, scaled to the remainder.
+N18:
+  initial_distribution:
+    "CKD G1": 0.02
+    "CKD G2": 0.08
+    "CKD G3a": 0.10
+    "CKD G3b": 0.12
+    "CKD G4": 0.08
+    "CKD G5": 0.60

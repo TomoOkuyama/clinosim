@@ -1,0 +1,26 @@
+# What it is: The yearly chance that a Japanese adult without chronic kidney disease (CKD) is newly
+#   diagnosed with it during the simulation, by age band.
+# Affects: How many generated Japanese adults gain a CKD diagnosis during a simulated year, on top of
+#   the CKD that people start with (demographics.yaml, chronic_prevalence.N18). The US keeps the
+#   shared onset rate of the CKD onset event file.
+# Read by: clinosim/locale/loaders/clinical.py (load_onset_rate_bands), used by
+#   clinosim/modules/longitudinal/engine.py when the yearly onset event of a person is drawn.
+# How to edit: Text edit only; keep the YAML structure. Each band needs age_lo and age_hi (years,
+#   both ends included) and a rate between 0 and 1; an age outside every band has rate 0.
+# Units: Chance per person per year (0.0 to 1.0).
+# Source: MHLW Patient Survey 2023, national table 159 (e-Stat Z159, total patients under continuing
+#   care by 5-year age and disease, October 2023): diagnosed CKD is 0.05 % of the population at ages
+#   20-39 and 0.34 % at 40-59, a rise of about 0.015 % a year of age.
+# Terms: CKD = chronic kidney disease. See docs/reference/glossary.md.
+
+# Onset of CKD (N18) in Japan.
+#
+# Why it differs from the shared rate (0.2 % a year at ages 18-59, derived from US screening
+# prevalence): applied to Japan it would add in one year more than half of the diagnosed prevalence
+# of ages 40-59 (0.34 %), and each new case is drawn from the starting stage mix, which is mostly
+# stage G5 here. The rate below is the rise of the diagnosed prevalence from ages 20-39 to 40-59
+# spread over the years of age between them. From age 60 the shared rate is 0 as well.
+n18_onset:
+  base_rate_by_age_band:
+    - {age_lo: 18, age_hi: 59, rate: 0.00015}
+    - {age_lo: 60, age_hi: 99, rate: 0.0}

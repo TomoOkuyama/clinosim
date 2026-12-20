@@ -58,7 +58,7 @@ Per-attribute yaml under `clinosim/locale/shared/longitudinal/` (the loader glob
 
 - `hba1c_trajectory.yaml` — AR(1) HbA1c latent for E11 / E10 adults; literature-calibrated against DCCT/EDIC, ADVANCE, Wu 2023 meta-analysis. See the yaml's `source:` block.
 - `anthropometry/bmi_drift.yaml`, `labs/ldl_trajectory.yaml`, `vitals/sbp_trajectory.yaml` — further AR(1) latents.
-- `stage/*.yaml` — 19 Markov stage attributes.
+- `stage/*.yaml` — 19 Markov stage attributes. A country may replace the starting stage mix (not the yearly transitions) of a staged condition in `locale/<cc>/stage_initial_distribution.yaml` (Japan does for CKD, Issue #5065), and the yearly onset rates by age of an onset event in `locale/<cc>/chronic_onset_rates.yaml` (Japan: CKD); a country without the file keeps the shared values.
 - `event/*.yaml` — 35 event attributes (32 `*_onset.yaml` chronic-onset events + 3 DM complication events).
 - `med/*.yaml` — 6 treatment-escalation events (DM / HTN / lipid).
 

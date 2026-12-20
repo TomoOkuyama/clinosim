@@ -25,6 +25,7 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.codes.drugs import drug_key
+from clinosim.locale.loaders.clinical import load_onset_rate_bands, load_stage_initial_mix
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.longitudinal.loader import (
     AttributeSpec,
@@ -33,8 +34,8 @@ from clinosim.modules.longitudinal.loader import (
 )
 from clinosim.modules.longitudinal.patterns import PATTERN_REGISTRY
 from clinosim.modules.longitudinal.patterns.ar1 import AR1Spec
-from clinosim.modules.longitudinal.patterns.event import EventSpec
-from clinosim.modules.longitudinal.patterns.markov import MarkovSpec
+from clinosim.modules.longitudinal.patterns.event import AgeBandRate, EventSpec
+from clinosim.modules.longitudinal.patterns.markov import AgeBandDistribution, MarkovSpec
 from clinosim.modules.longitudinal.snapshot import YearSnapshot
 
 if TYPE_CHECKING:
@@ -202,6 +203,35 @@ def _treatment_effects(person: PersonRecord | None, prev_snapshot: YearSnapshot,
     return new, total
 
 
+def _country_stage_body(body: MarkovSpec, country: str) -> MarkovSpec:
+    """``body`` with the country's own starting stage mix when the country has one
+    (``locale/<country>/stage_initial_distribution.yaml``, Issue #5065); the shared
+    spec unchanged otherwise. The yearly transitions stay shared."""
+    mix = load_stage_initial_mix(country, body.icd_base)
+    if mix is None:
+        return body
+    return body.model_copy(
+        update={
+            "initial_distribution": dict(mix.initial_distribution),
+            "initial_distribution_by_age": [
+                AgeBandDistribution(age_lo=b.age_lo, age_hi=b.age_hi, distribution=dict(b.distribution))
+                for b in mix.initial_distribution_by_age
+            ],
+        }
+    )
+
+
+def _country_event_body(body: EventSpec, country: str) -> EventSpec:
+    """``body`` with the country's own yearly onset rates by age when the country has them
+    (``locale/<country>/chronic_onset_rates.yaml``, Issue #5065); the shared spec unchanged otherwise."""
+    bands = load_onset_rate_bands(country, body.event_name)
+    if bands is None:
+        return body
+    return body.model_copy(
+        update={"base_rate_by_age_band": [AgeBandRate(age_lo=b.age_lo, age_hi=b.age_hi, rate=b.rate) for b in bands]}
+    )
+
+
 def _apply_pattern(
     spec: AttributeSpec,
     snapshot: YearSnapshot,
@@ -241,13 +271,14 @@ def _apply_pattern(
         icd = spec.body.icd_base
         stage_value: str
         age = _age_at_year(person, snapshot.year) if person is not None else None
+        body = _country_stage_body(spec.body, country)
         if prev_snapshot is None:
-            stage_value = handler["initial"](rng, spec.body, age=age)
+            stage_value = handler["initial"](rng, body, age=age)
         else:
             prev_stage = prev_snapshot.chronic_stages.get(icd)
             if prev_stage is None:
                 # mid-sim scope entry: fall through to initial draw
-                stage_value = handler["initial"](rng, spec.body, age=age)
+                stage_value = handler["initial"](rng, body, age=age)
             else:
                 stage_value = handler["step"](prev_stage, rng, spec.body, multiplier=multiplier)
         snapshot.chronic_stages[icd] = stage_value
@@ -275,7 +306,7 @@ def _apply_pattern(
             person.chronic_conditions,
             prior,
             rng,
-            spec.body,
+            _country_event_body(event_body, country),
             context=context,
         )
         if result.fired:
@@ -507,6 +538,7 @@ def seed_missing_stages(
     age: int,
     codes: list[str],
     year: int,
+    country: str,
 ) -> dict[str, str]:
     """Seed the stage of every staged chronic code in ``codes`` that no snapshot
     of ``history`` holds yet (Issue #4669); return the stages written.
@@ -531,7 +563,8 @@ def seed_missing_stages(
     ``initial`` distribution into the snapshot of ``year``, returned under the
     latent name) and the stage of an implied essential hypertension (``I10``,
     drawn by the activation's own ``_generate_stage`` so both read one
-    distribution, written like a ladder stage)."""
+    distribution, written like a ladder stage). ``country`` selects the country's own
+    starting stage mix where the locale has one (Issue #5065)."""
     if not history:
         return {}
     from types import SimpleNamespace
@@ -556,7 +589,9 @@ def seed_missing_stages(
         if any(icd in s.chronic_stages for s in history):
             continue
         rng = determinism.default_rng(longitudinal_stage_seed(person_id, icd))
-        stage = PATTERN_REGISTRY["markov"]["initial"](rng, spec.body, age=_age_at_year(view, snap.year))
+        stage = PATTERN_REGISTRY["markov"]["initial"](
+            rng, _country_stage_body(spec.body, country), age=_age_at_year(view, snap.year)
+        )
         snap.chronic_stages[icd] = stage
         written[icd] = stage
     for aid in order:
