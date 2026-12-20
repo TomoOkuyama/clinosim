@@ -150,19 +150,30 @@ chronic_prevalence:
     "40-49": 0.045
     "50-59": 0.08
     "60-99": 0.12
-  N18:      # CKD — CDC ~14% of adults; cohort target ~17% (Medicare-user).
-    # Issue #5048 (US), type of the value: TOTAL prevalence including unaware people. CDC "Chronic
-    # Kidney Disease in the United States" (NHANES August 2021-August 2023): 14 % of adults 18+, 34 %
-    # at 65+, 13 % at 45-64, 6 % at 18-44, and about 87 % of adults 20+ with CKD do not know they have
-    # it. The diagnosed figure is therefore far lower, but the maintenance-dialysis population is a
-    # share of the stage-G5 patients of this prevalence, so the value is NOT changed here; it needs a
-    # US starting stage mix first (left open).
-    # Issue #1113 (C11f, 2026-09-05): band raised 0.14 → 0.28 to land the
-    # emitted cohort in the (10, 20) benchmark band in verify_medical_stats.py
-    # (pre-fix observed 7.19 % on US p=10k s=321). Same age band structure so
-    # ``rng.random()`` call count per patient is byte-identical to the
-    # pre-fix shape — 60+ patients still hit exactly one draw for N18.
-    "60-99": 0.28
+  N18:      # CKD — DIAGNOSED prevalence drives the record (Issue #5069, US)
+    # Issue #5069 (US): the value was 0.28 at ages 60+, the TOTAL prevalence of NHANES including
+    # people who do not know they have CKD. A record carries only a diagnosis the patient was given.
+    # Sources read: CDC "Chronic Kidney Disease in the United States"
+    # (https://www.cdc.gov/kidney-disease/php/data-research/index.html, NHANES August 2021-August
+    # 2023): 14 % of adults 18+ have CKD stages 1-4 (34 % at 65+, 13 % at 45-64, 6 % at 18-44) and
+    # 87 % of adults 20+ with CKD did not know they have it; stage 5 is not in those figures. NCHS
+    # FastStats "Kidney Disease" (https://www.cdc.gov/nchs/fastats/kidney-disease.htm, National
+    # Health Interview Survey 2018): 2.4 % of adults 18+ have DIAGNOSED kidney disease (self-reported,
+    # a person on dialysis included). The age shape is that of the CDC total prevalence (6 / 13 / 34 %)
+    # scaled by 2.4 / 14 = 0.17, which is 1.0 / 2.2 / 5.8 % at 18-44 / 45-64 / 65+; the bands used are
+    # 1.0 % at 18-39 (ckd_under60_prevalence.yaml), 2.0 % at 40-59 and 5.0 % at 60+ (ages 60-64 are
+    # at the lower 45-64 level). The age shape of the unaware share is not given on the pages read, so
+    # it is taken as constant. Choice of source: a self-reported "diagnosed kidney disease" figure
+    # such as the NHIS one may undercount CKD that a chart codes, but no EHR-coded prevalence was
+    # read; the 13 % aware of the CDC page gives a similar 14 % x 13 % = 1.8 % of adults for stages
+    # 1-4 before the dialysis patients are added (about 0.2 %). The cohort is older than
+    # the US, so it runs above 2.4 % (see verify_medical_stats.py).
+    # Maintenance dialysis (0.21 % of adults) stays consistent through the starting stage mix of
+    # stage_initial_distribution.yaml, which has a larger stage G5 share; the dialysis share is
+    # maintenance_dialysis_share.yaml.
+    # History: Issue #1113 (C11f) had raised 0.14 -> 0.28 to land the emitted cohort in a screening
+    # band. Same age band structure, so ``rng.random()`` call count per patient is unchanged.
+    "60-99": 0.05
   I50:      # Heart failure — cohort target ~2.4 % (US CHF prev).
     # Issue #1113 (C11f, 2026-09-05): band raised 0.04 → 0.08 to land the
     # emitted cohort in the (1.5, 3.5) benchmark band in

@@ -1,0 +1,27 @@
+# What it is: The yearly chance that a US adult without chronic kidney disease (CKD) is newly
+#   diagnosed with it during the simulation, by age band.
+# Affects: How many generated US adults gain a CKD diagnosis during a simulated year, on top of the
+#   CKD that people start with (demographics.yaml, chronic_prevalence.N18, and
+#   ckd_under60_prevalence.yaml). Japan has its own rate; any other country keeps the shared onset
+#   rate of the CKD onset event file.
+# Read by: clinosim/locale/loaders/clinical.py (load_onset_rate_bands), used by
+#   clinosim/modules/longitudinal/engine.py when the yearly onset event of a person is drawn.
+# How to edit: Text edit only; keep the YAML structure. Each band needs age_lo and age_hi (years,
+#   both ends included) and a rate between 0 and 1; an age outside every band has rate 0.
+# Units: Chance per person per year (0.0 to 1.0).
+# Source: Derived from the diagnosed prevalence of ckd_under60_prevalence.yaml (1.0 % at ages 18-39,
+#   2.0 % at 40-59; see that file for the CDC and NHIS pages read), a rise of 1.0 point over about 20
+#   years of age.
+# Terms: CKD = chronic kidney disease. See docs/reference/glossary.md.
+
+# Onset of CKD (N18) in the US.
+#
+# Why it differs from the shared rate (0.2 % a year at ages 18-59, derived from the rise of the
+# NHANES screening prevalence from 6.3 % to 10.4 %): applied to the diagnosed prevalence it would add
+# in one year about a tenth of all diagnosed CKD of ages 18-59 (2 % at most), and each new case is
+# drawn from the starting stage mix. The rate below is the rise of the diagnosed prevalence from ages
+# 18-39 to 40-59 spread over the years of age between them. From age 60 the shared rate is 0 as well.
+n18_onset:
+  base_rate_by_age_band:
+    - {age_lo: 18, age_hi: 59, rate: 0.0005}
+    - {age_lo: 60, age_hi: 99, rate: 0.0}

@@ -148,7 +148,7 @@ clinosim/locale/
                                    (Issue #3140。clinosim.country_profile が
                                    読み込み・検証する。
                                    docs/design-guides/country-profile-spec.ja.md)
-  us/                             US 固有バンドル (25 YAML):
+  us/                             US 固有バンドル (27 YAML):
                                    addresses / ambulatory_visit_length /
                                    care_practice / ckd_under60_prevalence /
                                    clinic_calendar /
@@ -162,6 +162,8 @@ clinosim/locale/
                                    / identity / immunization_schedule /
                                    population_genetics /
                                    maintenance_dialysis_share / sogi_demographics /
+                                   stage_initial_distribution (米国の CKD 開始ステージ構成) /
+                                   chronic_onset_rates (米国の CKD 年間発症率、Issue #5069) /
                                    marital_status (性・年齢階級別の
                                    国勢調査の配偶関係と、それに条件付けた
                                    緊急連絡先の続柄、Issue #3189) /

@@ -2,7 +2,7 @@
 
 The MHLW Patient Survey 2023 (table 159) counts 666 thousand CKD patients under continuing care, which also
 holds the 343,508 dialysis patients of the JSDT annual report, so the Japanese starting stage mix has a large
-stage G5 share; the US keeps the shared stage mix.
+stage G5 share; a country without its own file keeps the shared stage mix.
 """
 
 from __future__ import annotations
@@ -32,11 +32,6 @@ def test_japanese_ckd_prevalence_is_the_table_159_figure_by_age() -> None:
     assert bands["70-99"] == pytest.approx(0.0135)
 
 
-def test_the_us_ckd_prevalence_is_not_touched() -> None:
-    us = load_demographics("US")["chronic_prevalence"]["N18"]
-    assert max(v for k, v in us.items() if k != "sex") >= 0.10
-
-
 def test_japanese_stage_mix_sums_to_one_and_names_known_stages() -> None:
     mix = load_stage_initial_mix("JP", "N18")
     assert mix is not None
@@ -51,10 +46,10 @@ def test_japanese_dialysis_population_is_about_half_of_diagnosed_ckd() -> None:
     assert 0.4 <= on_dialysis <= 0.6
 
 
-def test_the_us_has_no_own_stage_mix_and_keeps_the_shared_one() -> None:
-    assert load_stage_initial_mix("US", "N18") is None
+def test_a_country_without_its_own_stage_mix_keeps_the_shared_one() -> None:
+    assert load_stage_initial_mix("XX", "N18") is None
     body = _ckd_body()
-    assert _country_stage_body(body, "US") is body
+    assert _country_stage_body(body, "XX") is body
 
 
 def test_japan_draws_stage_g5_far_more_often_than_the_shared_mix() -> None:
@@ -64,8 +59,8 @@ def test_japan_draws_stage_g5_far_more_often_than_the_shared_mix() -> None:
     assert jp.transitions == body.transitions
     rng = np.random.default_rng(1)
     jp_share = np.mean([initial(rng, jp, age=70) == "CKD G5" for _ in range(2000)])
-    us_share = np.mean([initial(rng, _country_stage_body(body, "US"), age=70) == "CKD G5" for _ in range(2000)])
-    assert jp_share > 0.5 > 0.1 > us_share
+    shared_share = np.mean([initial(rng, _country_stage_body(body, "XX"), age=70) == "CKD G5" for _ in range(2000)])
+    assert jp_share > 0.5 > 0.1 > shared_share
 
 
 def test_japan_has_its_own_ckd_onset_rate_and_the_us_keeps_the_shared_one() -> None:
@@ -76,5 +71,5 @@ def test_japan_has_its_own_ckd_onset_rate_and_the_us_keeps_the_shared_one() -> N
     jp = _country_event_body(body, "JP")  # type: ignore[arg-type]
     assert jp is not body
     assert max(b.rate for b in jp.base_rate_by_age_band) < 0.0005 < 0.002
-    assert load_onset_rate_bands("US", "n18_onset") is None
-    assert _country_event_body(body, "US") is body  # type: ignore[arg-type]
+    assert load_onset_rate_bands("XX", "n18_onset") is None
+    assert _country_event_body(body, "XX") is body  # type: ignore[arg-type]

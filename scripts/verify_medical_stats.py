@@ -81,7 +81,16 @@ BENCH = {
         "diabetes_adult_prev_pct": (8.5, 17),
         "copd_adult_prev_pct": (4, 8),  # ~6%
         "asthma_adult_prev_pct": (6, 10),  # ~8%
-        "ckd_adult_prev_pct": (10, 20),  # ~15%
+        # Issue #5069 (US): chronic kidney disease in the record is DIAGNOSED prevalence too (it was the
+        # total prevalence of NHANES including people who do not know they have it, band 10-20 %). CDC
+        # "Chronic Kidney Disease in the United States" (NHANES August 2021-August 2023): 14 % of adults
+        # have CKD stages 1-4 and 87 % of them did not know; NCHS FastStats (NHIS 2018): 2.4 % of adults
+        # have diagnosed kidney disease. At the CDC age shape that is 1.0 / 2.0 / 5.0 % at ages 18-39 /
+        # 40-59 / 60+, 2.7 % at the ages of the five-seed cohorts (seed 42: 30 / 38 / 32 % of adults).
+        # The cohort reads about 1.5 times that (4.0 % on seeds 42-46: CKD is drawn more often with
+        # diabetes and hypertension, and arises with other conditions), so the band runs from about 0.7
+        # to 2.2 times the age-weighted value.
+        "ckd_adult_prev_pct": (2, 6),
         "cad_adult_prev_pct": (4, 8),  # ~6%
         "chf_adult_prev_pct": (1.5, 3.5),  # ~2.4%
         "dyslipidemia_adult_prev_pct": (25, 40),  # ~30-35%
