@@ -30,7 +30,9 @@ def test_japan_sets_its_own_intervals_and_the_us_does_not() -> None:
     assert jp["I10"] == 1  # Issue #5062: diagnosed patients are seen about monthly
     assert jp["E11.9"] == 1
     assert jp["E78"] == 1 and jp["J44"] == 1
-    assert load_chronic_followup_interval_overrides("US") == {}
+    assert set(load_chronic_followup_interval_overrides("US")) == {"E11.9"}  # Issue #5074: only the sourced code
+    assert load_chronic_followup_interval_overrides("US")["E11.9"] == 6
+    assert load_chronic_followup_interval_overrides("DE") == {}
 
 
 def test_every_japanese_code_has_a_shared_schedule() -> None:
@@ -41,6 +43,8 @@ def test_every_japanese_code_has_a_shared_schedule() -> None:
 def test_interval_reads_the_country_value_and_otherwise_the_shared_one() -> None:
     shared = load_chronic_followup()
     assert chronic_followup_interval_months(["I10"], "US") == shared["I10"]["follow_up_interval_months"]
+    assert chronic_followup_interval_months(["E11.9"], "US") == 6  # the US guideline value, shared is 3
+    assert chronic_followup_interval_months(["E11.9"], "DE") == shared["E11.9"]["follow_up_interval_months"]
     assert chronic_followup_interval_months(["I10"], "JP") == 1
     # a code the country does not list keeps the shared value; the shortest of the patient's codes wins
     assert chronic_followup_interval_months(["M81"], "JP") == shared["M81"]["follow_up_interval_months"]

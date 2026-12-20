@@ -1,0 +1,44 @@
+# What it is: For the United States, the number of months between routine clinic visits of patients with a
+#   long-term condition, where a US clinical guideline states a follow-up cadence for stable patients that is
+#   longer than the shared schedule (locale/shared/chronic_followup.yaml).
+# Affects: How often a US patient with type 2 diabetes has an outpatient follow-up visit in the generated record
+#   (when diabetes is the patient's most frequently followed condition), and so the number of outpatient
+#   encounters, and the "next visit in N months" line of the prescription note and care plan. Japan does not
+#   read this file; it has its own (locale/jp/chronic_followup_interval.yaml).
+# Read by: clinosim/locale/loaders/clinical.py (load_chronic_followup_interval_overrides and
+#   chronic_followup_interval_months); used by the population calendar, the care plan and the outpatient note.
+# How to edit: Text edit only; keep the YAML structure. Each key under follow_up_interval_months is an ICD-10
+#   code that also has a block in locale/shared/chronic_followup.yaml; the value is whole months (1 or more).
+#   Add a code only when a guideline or authoritative clinical page that you have read states a cadence for
+#   stable patients, and quote its URL and wording in a comment. A code not listed here keeps its shared
+#   interval. A patient with several conditions is seen at the shortest interval of their conditions, at most
+#   6 visits a year (the shared cap).
+# Units: months between visits.
+# Source: see the comment on each code.
+# Terms: Follow-up interval = time between routine visits. A1C (HbA1c) = blood test of average glucose over about
+#   3 months. ICD-10: See docs/reference/glossary.md.
+#
+# Conditions with no entry because no US guideline page giving a stable-patient visit interval was read (they keep
+# the shared interval): hypertension (the 2017 and 2025 ACC/AHA guideline pages only state "monthly intervals until
+# control is achieved"; the 3 to 6 month interval after control was found only on secondary summaries, not read in
+# the guideline itself), dyslipidemia, COPD, chronic kidney disease, heart failure, atrial fibrillation,
+# ischemic heart disease and the others.
+
+metadata:
+  kind: country-mapping
+  name: chronic_followup_interval
+  source: clinosim
+
+follow_up_interval_months:
+  # Type 2 diabetes, shared value 3 -> 6.
+  # Source: American Diabetes Association, "6. Glycemic Goals and Hypoglycemia: Standards of Care in Diabetes-2025",
+  #   Diabetes Care 2025;48(Suppl 1), https://pmc.ncbi.nlm.nih.gov/articles/11635034 (read 2026-12-21). Wording:
+  #   Recommendation 6.2, "Assess glycemic status at least two times a year, and more frequently (e.g., every
+  #   3 months)" for people not meeting goals or with other specified conditions; A1C section, "Measurement
+  #   approximately every 3 months determines whether glycemic goals have been reached and maintained", and adults
+  #   meeting their targets "may only need A1C testing or other glucose assessments twice a year".
+  # Why 6: a stable patient at goal needs the assessment twice a year, so 6 months is the guideline's own interval
+  #   for the stable case (inside "at least two times a year", at its lower bound; the 3-month value is for patients
+  #   not at goal and stays in the shared file). The guideline gives an A1C testing frequency, not a visit
+  #   frequency, so this takes the assessment as the reason for a visit.
+  E11.9: 6

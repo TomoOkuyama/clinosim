@@ -159,7 +159,9 @@ clinosim/locale/
                                    docs/design-guides/country-profile-spec.md)
   us/                             US-specific bundle (27 YAMLs):
                                    addresses, ambulatory_visit_length,
-                                   care_practice, ckd_under60_prevalence,
+                                   care_practice, chronic_followup_interval
+                                   (the US diabetes follow-up interval,
+                                   Issue #5074), ckd_under60_prevalence,
                                    clinic_calendar,
                                    country (profile overrides),
                                    code_mapping_{diagnosis,discharge_disposition,drug,lab,procedure},

@@ -100,6 +100,6 @@ def test_note_interval_matches_the_schedule(code: str) -> None:
         target_lang="en",
         locale="us",
     )
-    months = load_chronic_followup()[code]["follow_up_interval_months"]
+    months = chronic_followup_interval_months([code], "US")  # the US interval (Issue #5074: diabetes 6)
     line = TemplateNarrativeGenerator()._compose_follow_up_line(ctx)
     assert f"in {months} month" in line
