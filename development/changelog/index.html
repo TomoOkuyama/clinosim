@@ -5479,7 +5479,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   matches a rule AND the patient's active chronic-condition codes match
   the rule's <code>disease_predicate</code> (prefix match on ICD-10). First three
   rules land the NSAID vs (a) heart failure (I50, major), (b) cirrhosis
-  (K74 / K70.3, contraindicated), and &copy; CKD stage 4-5 (N18.&#8536;/6,
+  (K74 / K70.3, contraindicated), and &copy; CKD stage 4-5 (N18.4/5/6,
   contraindicated) gates identified in Issue #1350 by random-sample
   review. Wired into <code>patient/activator._derive_home_medications</code> as
   a peer of the existing <code>check_candidate_against_active</code> drug-vs-drug
