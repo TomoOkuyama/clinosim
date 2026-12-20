@@ -15,7 +15,7 @@ site keeps working unchanged.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from functools import lru_cache
+from functools import cache, lru_cache
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
@@ -493,7 +493,10 @@ class _StageInitialMix(BaseModel):
     initial_distribution_by_age: list[_StageBand] = []
 
 
-@lru_cache(maxsize=8)
+# Unbounded on purpose: the key is (country, name) and the longitudinal engine asks for every
+# onset event and staged condition of every person-year; a bound of 8 below the 35 event names
+# evicted every entry and re-read the YAML on each call (Issue #5071).
+@cache
 def load_stage_initial_mix(country: str, icd_base: str) -> _StageInitialMix | None:
     """The country's own starting stage mix of the staged condition ``icd_base``
     (``locale/<country>/stage_initial_distribution.yaml``), or ``None`` when the
@@ -521,7 +524,10 @@ class _OnsetRates(BaseModel):
     base_rate_by_age_band: list[_OnsetRateBand]
 
 
-@lru_cache(maxsize=8)
+# Unbounded on purpose: the key is (country, name) and the longitudinal engine asks for every
+# onset event and staged condition of every person-year; a bound of 8 below the 35 event names
+# evicted every entry and re-read the YAML on each call (Issue #5071).
+@cache
 def load_onset_rate_bands(country: str, event_name: str) -> list[_OnsetRateBand] | None:
     """The country's own yearly onset rates by age band of the onset event ``event_name``
     (``locale/<country>/chronic_onset_rates.yaml``), or ``None`` when the country keeps the shared
