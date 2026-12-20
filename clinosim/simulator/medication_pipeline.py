@@ -644,6 +644,25 @@ def reconcile_home_and_admission_orders(
                 dropped.add(home.order_id)
             continue
         kept = _runs_instead(home, match)
+        if kept is home:
+            # A home order that stays beside an admission order of the same route class must not also run
+            # beside an admission order of the same drug in another route class (the home acetaminophen PO
+            # that covers the protocol's as-needed PO order, and the protocol's IV order): that admission
+            # order replaces it, as above.
+            other_route = next(
+                (
+                    a
+                    for a in admission
+                    if a.order_id not in dropped
+                    and a is not match
+                    and same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
+                ),
+                None,
+            )
+            if other_route is not None:
+                _hold_home_for_admission_order(home, other_route, lang, patient=patient, admission_time=admission_time)
+                dropped.update({home.order_id, match.order_id})
+                continue
         dose = f" {home.dose_quantity:g}{home.dose_unit}" if home.dose_quantity is not None else ""
         drug_text = localize_drug_name(f"{home.display_name}{dose}", lang)
         key = "home_medication_covers_as_needed" if kept is home else "replaces_home_medication"
