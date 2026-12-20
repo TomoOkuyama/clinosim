@@ -99,17 +99,33 @@ chronic_prevalence:
     # 40-59 / 60+ (adult mean 34.6 %, five seeds) against NCHS Data Brief 364
     # (NHANES 2017-18) 22.4 % / 54.5 % / 74.5 %, which is 52 % at this cohort's
     # age mix (45.4 % age-adjusted). The bands are raised toward those figures.
-    "18-39": 0.07
-    "40-59": 0.50
-    "60-79": 0.62
-    "80-99": 0.80
+    # Issue #5048 (US): the record carries only a diagnosis the patient was given, so the
+    # values follow DIAGNOSED (aware) hypertension, not measured-or-medicated prevalence that
+    # includes people who do not know they have it. NCHS Data Brief 511 (NHANES August
+    # 2021-August 2023, 130/80 mmHg or taking medication): prevalence 23.4 / 52.5 / 71.6 % and
+    # awareness 27.2 / 56.7 / 73.7 % at 18-39 / 40-59 / 60+, so diagnosed hypertension is about
+    # 6.4 / 29.8 / 52.8 % of adults (59.2 % aware overall, 47.7 % total). The earlier values
+    # (0.07 / 0.50 / 0.62 / 0.80) followed the total prevalence.
+    "18-39": 0.02
+    "40-59": 0.30
+    "60-79": 0.50
+    "80-99": 0.62
   # NOTE (B-3 phase 2, Issue #919): E11.9 / E78 / J44 / N18 restored to
   # Medicare-user cohort targets under the marginal-preserving engine
   # (v0.5.0 / PR #902); the old Issue #739 ~0.5× downscale is no longer
   # needed and was double-compensating. I10 kept at 0.33 (already on target).
-  E11.9:    # Type 2 DM — CDC general 14%; cohort target ~20% (Medicare-user)
-    "40-99": 0.16
+  E11.9:    # Type 2 DM — DIAGNOSED diabetes (Issue #5048, US). NCHS Data Brief 516 (NHANES
+    # August 2021-August 2023, adults 20+): total 15.8 % = diagnosed 11.3 % + undiagnosed 4.5 %;
+    # by age 20-39 3.6 / 2.2 / 1.3 %, 40-59 17.7 / 12.1 / 5.6 %, 60+ 27.3 / 20.5 / 6.8 %
+    # (total / diagnosed / undiagnosed). The earlier single value 0.16 followed the total
+    # prevalence (CDC general 14 %).
+    "40-59": 0.12
+    "60-99": 0.205
   E78:      # Dyslipidemia — CDC high cholesterol ~40%; cohort target ~55% (Medicare)
+    # Issue #5048 (US), type of the value: diagnosed (told by a provider). CDC Preventing Chronic
+    # Disease 2026 (BRFSS 2023, adults ever screened told their cholesterol is high): 20.5 % at
+    # 18-44, 43.2 % at 45-64, 55.1 % at 65+, so 0.44 from age 40 is already at the diagnosed level
+    # and is not changed.
     "40-99": 0.44
   # Issue #1778: J44 onset was shifted to young adulthood (46% of
   # patients < age 50 vs US reference < 5%) because the single
@@ -124,6 +140,10 @@ chronic_prevalence:
   # band-specific probability differs — because the three bands are
   # disjoint and cover the same union [40, 99].
   J44:      # COPD — CDC BRFSS national tables: 35-44 3.6 %, 45-54 6.7 %,
+    # Issue #5048 (US), type of the value: ever told by a doctor (BRFSS), i.e. diagnosed. NCHS Data
+    # Brief 529 (NHIS 2023, ever told COPD, emphysema or chronic bronchitis) reads lower, 1.4 % at
+    # 25-44, 2.9 % at 45-54, 7.4 % at 55-64, 8.9 % at 65-74, 10.5 % at 75+ (3.8 % age-adjusted); the
+    # two surveys differ and the values are not changed here.
     # 55-64 ~8.6-9 %, 65+ 11.6-12.3 %; adults ~6.0-6.5 % (2011-2021 stable).
     # Issue #1996: 60-99 was 0.20 (65+ landed at ~20 %, ~1.7x BRFSS);
     # values lowered, band structure unchanged (same rng draws).
@@ -131,6 +151,12 @@ chronic_prevalence:
     "50-59": 0.08
     "60-99": 0.12
   N18:      # CKD — CDC ~14% of adults; cohort target ~17% (Medicare-user).
+    # Issue #5048 (US), type of the value: TOTAL prevalence including unaware people. CDC "Chronic
+    # Kidney Disease in the United States" (NHANES August 2021-August 2023): 14 % of adults 18+, 34 %
+    # at 65+, 13 % at 45-64, 6 % at 18-44, and about 87 % of adults 20+ with CKD do not know they have
+    # it. The diagnosed figure is therefore far lower, but the maintenance-dialysis population is a
+    # share of the stage-G5 patients of this prevalence, so the value is NOT changed here; it needs a
+    # US starting stage mix first (left open).
     # Issue #1113 (C11f, 2026-09-05): band raised 0.14 → 0.28 to land the
     # emitted cohort in the (10, 20) benchmark band in verify_medical_stats.py
     # (pre-fix observed 7.19 % on US p=10k s=321). Same age band structure so
@@ -209,6 +235,10 @@ chronic_prevalence:
   # RNG cascade: new codes add rng.random() draws for age-eligible
   # patients. a MINOR version bump is required under the versioning policy.
   F32:      # Depression (single episode) — NHANES 2021-23 US adult PHQ-9 ≥ 10 = 13.1%
+    # Issue #5048 (US), type of the value: symptom screening (PHQ-9 >= 10 in the past 2 weeks), not a
+    # diagnosis. NCHS Data Brief 527: 16.6 % at 20-39, 10.8 % at 40-59, 8.7 % at 60+. No ever-told
+    # figure was read (NCHS Data Brief 528, NHIS 2023, gives 11.4 % of adults taking prescription
+    # medication for depression); the value is not changed here.
     "18-39": 0.10
     "40-59": 0.13
     "60-99": 0.09
