@@ -55,11 +55,13 @@ def test_dc_rows_chronic_transcribed_non_oral_drugs_have_no_po_route(tmp_path: P
     """The 21 inhaled/insulin rows measured by session 73 supervisor MUST
     have route="" (not "PO") after this PR.
     """
-    # The sample of inhaled/insulin discharge rows is small at p=300 and
-    # moves with any change to the population draw; seed 102 yields several (seed 101 did before Issue #5049).
+    # Inhaled/insulin discharge rows come from diabetes and COPD patients who are admitted, and the Japanese
+    # prevalence of both is the diagnosed one (Issue #5062: about 5 and 0.4 % of adults), so a small cohort
+    # holds few or none whatever its seed. The sample is made large instead of searching for a seed: at 2000
+    # residents the cohort holds about 9 such rows (3 at 1000, 0 at 300), in about 75 seconds.
     cfg = SimulatorConfig(
         random_seed=102,
-        catchment_population=300,
+        catchment_population=2000,
         country="JP",
         time_range=("2025-01", "2026-01"),
     )

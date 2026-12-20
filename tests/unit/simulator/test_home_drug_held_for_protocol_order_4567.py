@@ -127,3 +127,30 @@ def test_the_hold_reason_reads_as_a_replacement_in_both_languages(lang: str) -> 
     assert hold_reason_change(HOME_DUPLICATE_HOLD_REASON, lang, reason_text=True)
     display = hold_reason_display(HOME_DUPLICATE_HOLD_REASON, lang)
     assert display and display != HOME_DUPLICATE_HOLD_REASON
+
+
+def test_home_order_kept_beside_a_same_route_order_is_still_held_for_an_other_route_order() -> None:
+    """The home PO drug covers the protocol's as-needed PO order, yet the protocol also gives it IV: one
+    order of the drug runs, the IV one (Issue #5062: a cohort record had both running)."""
+
+    def order(oid: str, route: str, frequency: str, minutes: int = 0) -> Order:
+        return Order(
+            order_id=oid,
+            encounter_id="E1",
+            order_type=OrderType.MEDICATION,
+            display_name="Acetaminophen",
+            drug_id="acetaminophen",
+            ordered_datetime=ADMIT + timedelta(minutes=minutes),
+            status=OrderStatus.PLACED,
+            route=route,
+            frequency=frequency,
+            dose_quantity=500.0,
+            dose_unit="mg",
+        )
+
+    iv, po_prn, home = order("ADM-1", "IV", "Q6H PRN"), order("ADM-2", "PO", "Q6H PRN"), order("HM-1", "PO", "TID", 60)
+    patient = SimpleNamespace(patient_id="P1", safety_skip_log=[])
+    kept = reconcile_home_and_admission_orders(
+        [iv, po_prn, home], {home.order_id}, "JP", patient=patient, admission_time=ADMIT
+    )
+    assert kept == [iv]
