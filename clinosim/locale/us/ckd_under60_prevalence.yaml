@@ -7,8 +7,11 @@
 #   (years) and a prevalence between 0 and 1. Older ages are in demographics.yaml
 #   (chronic_prevalence N18).
 # Units: age_lo and age_hi in years; prevalence is a fraction of people (0.0 to 1.0).
-# Source: USRDS 2018 Annual Data Report Vol 1, Table 1.2 (NHANES 2013-2016), all CKD: 20-39 years
-#   6.3 %, 40-59 years 10.4 %.
+# Source: DIAGNOSED prevalence, Issue #5069: CDC "Chronic Kidney Disease in the United States"
+#   (https://www.cdc.gov/kidney-disease/php/data-research/index.html, NHANES August 2021-August 2023)
+#   total CKD 6 % at 18-44 and 13 % at 45-64 with 87 % of adults 20+ with CKD unaware; NCHS FastStats
+#   "Kidney Disease" (https://www.cdc.gov/nchs/fastats/kidney-disease.htm, NHIS 2018) 2.4 % of adults
+#   diagnosed. See demographics.yaml (chronic_prevalence.N18) for how the two are combined.
 # Terms: CKD = chronic kidney disease. USRDS = US Renal Data System. NHANES = US National Health and
 #   Nutrition Examination Survey. eGFR = estimated kidney filtration; ACR = albumin-to-creatinine
 #   ratio in urine. See docs/reference/glossary.md.
@@ -21,8 +24,10 @@
 # generation (a hash, no random stream), before the longitudinal snapshot so the CKD stage
 # ladder initialises with the age-dependent stage distribution.
 #
-# Source: USRDS 2018 Annual Data Report Vol 1, Table 1.2 (NHANES 2013-2016),
-# all CKD (eGFR < 60 or ACR >= 30): 20-39 6.3%, 40-59 10.4%.
+# Source: see the header. Until Issue #5069 these were the total prevalence of USRDS 2018 Annual
+# Data Report Vol 1, Table 1.2 (NHANES 2013-2016, eGFR < 60 or ACR >= 30): 20-39 6.3%, 40-59 10.4%,
+# which includes people who do not know they have CKD. Now the diagnosed prevalence, at the CDC
+# age shape (6 / 13 %) scaled by 2.4 / 14: 1.0 % at 18-39 and 2.0 % at 40-59.
 bands:
-  - {age_lo: 18, age_hi: 39, prevalence: 0.063}
-  - {age_lo: 40, age_hi: 59, prevalence: 0.104}
+  - {age_lo: 18, age_hi: 39, prevalence: 0.010}
+  - {age_lo: 40, age_hi: 59, prevalence: 0.020}

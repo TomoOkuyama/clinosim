@@ -157,7 +157,7 @@ clinosim/locale/
                                    inherits (Issue #3140; loaded and
                                    validated by clinosim.country_profile;
                                    docs/design-guides/country-profile-spec.md)
-  us/                             US-specific bundle (25 YAMLs):
+  us/                             US-specific bundle (27 YAMLs):
                                    addresses, ambulatory_visit_length,
                                    care_practice, ckd_under60_prevalence,
                                    clinic_calendar,
@@ -170,6 +170,10 @@ clinosim/locale/
                                    identity, immunization_schedule,
                                    population_genetics,
                                    maintenance_dialysis_share, sogi_demographics,
+                                   stage_initial_distribution (the US
+                                   starting CKD stage mix) and
+                                   chronic_onset_rates (the US yearly CKD
+                                   onset rate), Issue #5069,
                                    marital_status (census marital status by
                                    sex and age band, and the emergency-contact
                                    relationship conditional on it,

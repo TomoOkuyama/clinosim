@@ -55,6 +55,8 @@ transitions:
 @pytest.fixture
 def ckd_only_loader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(loader_mod, "_LONGITUDINAL_DIR", tmp_path)
+    # The US has its own starting CKD stage mix (Issue #5069); these tests use their own stub stage file.
+    monkeypatch.setattr("clinosim.modules.longitudinal.engine.load_stage_initial_mix", lambda country, icd_base: None)
     load_attribute_specs.cache_clear()
     (tmp_path / "ckd_only.yaml").write_text(_CKD_YAML_G3A_ONLY, encoding="utf-8")
     yield tmp_path
