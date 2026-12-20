@@ -33,8 +33,12 @@ def test_sbp_populated_at_base_year_for_htn_adults():
             continue
         if person.age < 18:
             continue
-        found_htn = True
         snap = person.longitudinal_history[0]
+        # Hypertension that begins during the base year (an onset event, not the starting prevalence)
+        # has no base-year blood pressure yet; this test pins the starting-prevalence cases.
+        if "I10" in snap.new_complications:
+            continue
+        found_htn = True
         assert "sbp" in snap.continuous
         # yaml initial: mu=4.976 sigma=0.08 → clamped to [90, 220], expected
         # population range ~130-165 under the lognormal.

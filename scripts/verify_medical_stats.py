@@ -70,8 +70,15 @@ def read_nd(p):
 # --- benchmark table (rough real-world values) ---
 BENCH = {
     "US": {
-        "hypertension_adult_prev_pct": (40, 50),  # NHANES ~45%
-        "diabetes_adult_prev_pct": (9, 14),  # ~11.6%
+        # Issue #5048 (US): hypertension and diabetes in the record are DIAGNOSED prevalence, not the
+        # total (measured-or-medicated, or including undiagnosed) prevalence the bands followed (hypertension
+        # 40-50 %, diabetes 9-14 %). NCHS Data Brief 511 (NHANES August 2021-August 2023): hypertension
+        # 23.4 / 52.5 / 71.6 % with 27.2 / 56.7 / 73.7 % aware at ages 18-39 / 40-59 / 60+, so 6.4 / 29.8 /
+        # 52.8 % diagnosed. NCHS Data Brief 516 (same survey): diagnosed diabetes 2.2 / 12.1 / 20.5 %. At the
+        # ages of the five-seed cohorts (seed 42: 168 / 242 / 215 adults) that is 31 % hypertension and
+        # 12.3 % diabetes; the bands run from 0.7 to 1.4 times that for the care-seeking skew.
+        "hypertension_adult_prev_pct": (22, 44),
+        "diabetes_adult_prev_pct": (8.5, 17),
         "copd_adult_prev_pct": (4, 8),  # ~6%
         "asthma_adult_prev_pct": (6, 10),  # ~8%
         "ckd_adult_prev_pct": (10, 20),  # ~15%
@@ -202,7 +209,8 @@ HOSPITAL_COHORT_TARGET = {
         # Values reflect Medicare-user cohort per the YAML comments in
         # clinosim/locale/us/demographics.yaml chronic_prevalence.
         "copd_adult_prev_pct": (8, 14),  # YAML target ~12% (Medicare-user)
-        "diabetes_adult_prev_pct": (14, 22),  # YAML target ~18-20% (Medicare-user)
+        # Diabetes has no hospital-cohort band for the US since Issue #5048: the record carries its
+        # diagnosed prevalence, judged on the general band above.
         "dyslipidemia_adult_prev_pct": (40, 60),  # YAML target ~55% (Medicare-user)
         # Issue #1117 (C11j, 2026-09-05): US hospital-catchment median age
         # sits +5-15 yr above general Census — care-seeking filter drops
