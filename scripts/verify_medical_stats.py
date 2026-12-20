@@ -814,6 +814,12 @@ if COUNTRY == "US":
     # centers, and name only radiologists, pathologists and Indian Health Service centers as not collected. They say
     # nothing about dialysis facilities, hospital outpatient departments or chemotherapy, so the judged count above
     # is not narrowed further; the dialysis-excluded rate is printed for information only, with no band.
+    # Issue #5074: the same two pages were read for outpatient rehabilitation (physical or occupational therapy)
+    # visits, chemotherapy visits and vaccination-only visits. They state "NAMCS collects data about medical services
+    # provided to patients in office-based health care settings" and exclude only "radiologists or pathologists" and
+    # "Indian Health Service Centers"; none of the three kinds is named as in or out of scope, so no further kind is
+    # removed from the judged count (the companion-vaccination removal above predates this reading and is kept
+    # unchanged). The unscoped total is the total_amb_per_adult_yr row.
     _no_dialysis = (max(0, amb_namcs - amb_dialysis_count) / PY_ADULT) if PY_ADULT else 0
     print(
         f"  [   ] {'namcs_amb_excl_dialysis_per_adult_yr':44s} = {_no_dialysis:>8.2f}/yr  "

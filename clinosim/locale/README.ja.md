@@ -150,7 +150,8 @@ clinosim/locale/
                                    docs/design-guides/country-profile-spec.ja.md)
   us/                             US 固有バンドル (27 YAML):
                                    addresses / ambulatory_visit_length /
-                                   care_practice / ckd_under60_prevalence /
+                                   care_practice / chronic_followup_interval (US の糖尿病フォローアップ間隔、Issue #5074) /
+                                   ckd_under60_prevalence /
                                    clinic_calendar /
                                    country (プロファイルの上書き) /
                                    code_mapping_{diagnosis,discharge_disposition,drug,lab,procedure}
