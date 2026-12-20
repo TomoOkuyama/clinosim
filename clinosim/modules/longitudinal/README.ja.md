@@ -57,7 +57,7 @@ from clinosim.modules.longitudinal import (
 
 - `hba1c_trajectory.yaml` — E11 / E10 成人向け HbA1c AR(1) latent。DCCT/EDIC、ADVANCE、Wu 2023 meta-analysis で calibrate。詳細は yaml 内の `source:` ブロック。
 - `anthropometry/bmi_drift.yaml`、`labs/ldl_trajectory.yaml`、`vitals/sbp_trajectory.yaml` — 追加の AR(1) latent。
-- `stage/*.yaml` — Markov stage 属性 19 件。
+- `stage/*.yaml` — Markov stage 属性 19 件。国は `locale/<cc>/stage_initial_distribution.yaml` で、stage 付き疾患の開始ステージ構成 (年ごとの遷移は対象外) を置き換えられる (日本は CKD で使用、Issue #5065)。発症イベントの年齢別の年間発症率も `locale/<cc>/chronic_onset_rates.yaml` で置き換えられる (日本は CKD)。ファイルの無い国は共通の値のまま。
 - `event/*.yaml` — event 属性 35 件 (慢性疾患 onset `*_onset.yaml` 32 件 + DM 合併症 3 件)。
 - `med/*.yaml` — 治療エスカレーション event 6 件 (DM / HTN / 脂質)。
 

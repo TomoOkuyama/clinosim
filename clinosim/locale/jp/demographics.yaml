@@ -155,21 +155,21 @@ chronic_prevalence:
     "40-59": 0.0008
     "60-69": 0.0038
     "70-99": 0.0095
-  N18:      # CKD — JSN 2018 general 12%; hospital target ~15-18%
-    # Issue #5062: this is SCREENING prevalence (eGFR / proteinuria) and is kept on purpose. The
-    # Z159 diagnosed chronic kidney disease patients (666 thousand) are 0.3% (40-59), 1.0%
-    # (60-69) and 1.4% (70+) of the population, but the number of maintenance dialysis patients
-    # is a share of this value's stage-G5 patients (maintenance_dialysis_share.yaml), so lowering
-    # it to the diagnosed figure removes the dialysis population (the survey's CKD total also
-    # holds the dialysis patients, which here are stage-G5 patients) until the stage mix is refitted.
-    # Issue #5049: the Japanese Society of Nephrology CKD guideline 2018
-    # (jsn.or.jp/guideline/pdf/CKDriji.pdf, read) gives 13.3 million patients,
-    # one adult in eight (12.5 %). The 60+ values below produced 8.7 % of the
-    # cohort's adults (five seeds), under the source although the cohort is
-    # older than Japan (median age 59.6); the page gives no age breakdown, so
-    # both 60+ values are raised in proportion (x1.3).
-    "60-69": 0.16
-    "70-99": 0.20
+  N18:      # CKD — DIAGNOSED (under care) prevalence drives the record
+    # Issue #5065: the values were 0.16 (60-69) and 0.20 (70+), the screening prevalence (eGFR /
+    # proteinuria; Japanese Society of Nephrology CKD guideline 2018, 13.3 million patients,
+    # one adult in eight), with no value below 60. A record carries only a diagnosis the patient
+    # was given. Now the Z159 chronic kidney disease patients (666 thousand): ages 40-59 0.34%,
+    # 60-69 0.97%, 70+ 1.35% of the population.
+    # Z159 = MHLW Patient Survey 2023 national table 159, total number of patients under continuing care
+    # (総患者数) by 5-year age and disease, October 2023 (e-Stat, read in full); population by age from the
+    # same survey (table 1-1 patients / table 4 rate). The survey CKD total is taken to hold the dialysis
+    # patients (343,508 at the end of 2023 in the JSDT annual report), so about half of these people
+    # are at stage G5 on dialysis: the stage mix is stage_initial_distribution.yaml, the dialysis
+    # share is maintenance_dialysis_share.yaml.
+    "40-59": 0.0034
+    "60-69": 0.0097
+    "70-99": 0.0135
   I50:      # Heart failure — JCS 統計 65+ 3%, 75+ 8%
     "65-74": 0.03
     "75-99": 0.08

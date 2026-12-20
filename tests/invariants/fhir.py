@@ -271,6 +271,9 @@ def medication_request_status(mr: Mapping[str, Any]) -> str:
     return "cancelled" if stated in CANCELLED_STATUSES else stated
 
 
+_DISCHARGE_CATEGORY_CODES = frozenset({"discharge", "DCG"})
+
+
 def _repeat(mr: Mapping[str, Any]) -> dict[str, Any]:
     dosages = mr.get("dosageInstruction") or [{}]
     return dict(((dosages[0] or {}).get("timing") or {}).get("repeat") or {})
@@ -279,8 +282,11 @@ def _repeat(mr: Mapping[str, Any]) -> dict[str, Any]:
 def _regimen(mr: Mapping[str, Any]) -> list[Any] | None:
     """The regimen the first dosage states (dose or rate, route, timing), compared
     between requests of one export only (Issue #4339); None without a stated dose
-    and for a discharge prescription (the CIF keeps it apart from the stay's orders)."""
-    if "discharge" in {_code(c) for c in mr.get("category") or [] if isinstance(c, Mapping)}:
+    and for a discharge prescription (the CIF keeps it apart from the stay's orders): category
+    ``discharge`` in the US export, ``DCG`` (退院処方) of the JP medication category code system
+    in the Japanese one (Issue #5065: a home medication never given ends at the discharge, where
+    the discharge prescription that continues it starts)."""
+    if _DISCHARGE_CATEGORY_CODES & {_code(c) for c in mr.get("category") or [] if isinstance(c, Mapping)}:
         return None
     dosage = (mr.get("dosageInstruction") or [{}])[0] or {}
     rate = (dosage.get("doseAndRate") or [{}])[0] or {}

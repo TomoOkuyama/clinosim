@@ -137,7 +137,12 @@ BENCH = {
         "diabetes_adult_prev_pct": (4.5, 11),
         "copd_adult_prev_pct": (0.2, 2),
         "asthma_adult_prev_pct": (6, 12),
-        "ckd_adult_prev_pct": (10, 18),
+        # Issue #5065: chronic kidney disease in the record is DIAGNOSED prevalence too (it was the
+        # screening prevalence of the Japanese Society of Nephrology 2018 estimate, band 10-18 %).
+        # Table 159: 666 thousand patients, 0.34 / 0.97 / 1.35 % of the population at ages 40-59 /
+        # 60-69 / 70 and over, 0.79 % averaged over adults of the cohort's ages. The band runs from
+        # about 0.7 to 1.6 times that.
+        "ckd_adult_prev_pct": (0.5, 1.3),
         "cad_adult_prev_pct": (3, 7),
         "chf_adult_prev_pct": (1.5, 4),
         "dyslipidemia_adult_prev_pct": (3, 9),

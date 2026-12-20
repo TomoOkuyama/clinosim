@@ -115,7 +115,7 @@
 
 ### 維持透析マーカー
 
-`N18` の stage が `CKD G5` の人物は、国別の割合 (`locale/<cc>/maintenance_dialysis_share.yaml`) で維持透析中として印を付ける。どの人物に付くかは人物 ID と salt の SHA-256 値で決まるので、乱数 stream は動かない。印は一度付くと外れない。印の付いた人物には、CKD の問題に並べて `Z99.2` の状態 Condition が付く。
+`N18` の stage が `CKD G5` の人物は、国別の割合 (`locale/<cc>/maintenance_dialysis_share.yaml`) で維持透析中として印を付ける。どの人物に付くかは人物 ID と salt の SHA-256 値で決まるので、乱数 stream は動かない。印は一度付くと外れない。印の付いた人物には、CKD の問題に並べて `Z99.2` の状態 Condition が付く。印の付く人数は `N18` の有病率と開始ステージ構成で決まる。日本は診断済み CKD の有病率が低く、その約半数が透析中であるため、独自の開始構成 (`locale/jp/stage_initial_distribution.yaml`、`CKD G5` 約 60 %) を持つ (Issue #5065)。
 
 ### 決定性
 

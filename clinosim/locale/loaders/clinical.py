@@ -472,3 +472,60 @@ def load_maintenance_dialysis_share(country: str) -> float:
     if not data:
         return 0.0
     return _MaintenanceDialysisShare.model_validate(data).share
+
+
+class _StageBand(BaseModel):
+    """One age band of a country's starting stage mix."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    age_lo: int
+    age_hi: int
+    distribution: dict[str, float]
+
+
+class _StageInitialMix(BaseModel):
+    """A country's starting stage mix of one staged condition."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    initial_distribution: dict[str, float]
+    initial_distribution_by_age: list[_StageBand] = []
+
+
+@lru_cache(maxsize=8)
+def load_stage_initial_mix(country: str, icd_base: str) -> _StageInitialMix | None:
+    """The country's own starting stage mix of the staged condition ``icd_base``
+    (``locale/<country>/stage_initial_distribution.yaml``), or ``None`` when the
+    country keeps the shared mix of the longitudinal stage model (Issue #5065)."""
+    data = _load_yaml(_country_dir(country) / "stage_initial_distribution.yaml", fallback={})
+    body = (data or {}).get(icd_base)
+    return _StageInitialMix.model_validate(body) if body else None
+
+
+class _OnsetRateBand(BaseModel):
+    """One age band of a country's yearly onset rate."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    age_lo: int
+    age_hi: int
+    rate: float
+
+
+class _OnsetRates(BaseModel):
+    """A country's own yearly onset rates of one onset event."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    base_rate_by_age_band: list[_OnsetRateBand]
+
+
+@lru_cache(maxsize=8)
+def load_onset_rate_bands(country: str, event_name: str) -> list[_OnsetRateBand] | None:
+    """The country's own yearly onset rates by age band of the onset event ``event_name``
+    (``locale/<country>/chronic_onset_rates.yaml``), or ``None`` when the country keeps the shared
+    rate of the longitudinal event file (Issue #5065)."""
+    data = _load_yaml(_country_dir(country) / "chronic_onset_rates.yaml", fallback={})
+    body = (data or {}).get(event_name)
+    return _OnsetRates.model_validate(body).base_rate_by_age_band if body else None

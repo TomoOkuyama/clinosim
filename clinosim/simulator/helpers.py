@@ -263,6 +263,7 @@ def _seed_person_stages(person: Any, record: CIFPatientRecord) -> None:
         age=int(getattr(person, "age", 0) or 0),
         codes=list(person.chronic_conditions),
         year=record.encounters[0].admission_datetime.year,
+        country=record.patient.address.country,
     )
 
 

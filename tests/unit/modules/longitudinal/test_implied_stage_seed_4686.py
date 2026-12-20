@@ -43,6 +43,7 @@ def _seed(person: PersonRecord, year: int) -> dict[str, str]:
         age=person.age,
         codes=list(person.chronic_conditions),
         year=year,
+        country="US",
     )
 
 
