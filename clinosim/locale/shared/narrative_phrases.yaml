@@ -3816,6 +3816,7 @@ care_plan_fhir:
   assess_not_measured: {ja: "{label}: 今回は測定なし", en: "{label}: not measured at this visit"}
   followup_visit: {ja: "{months}か月後に再診する", en: "Follow-up visit in {months} months"}
   discharged_to: {ja: "退院先: {disposition}", en: "Discharged to: {disposition}"}
+  goal_status_reason_died: {ja: "患者が死亡したため目標を終了", en: "Patient died"}
 medication_administration_fhir:
   # MedicationAdministration.statusReason of a refused dose when the CIF records
   # no refusal reason (Issue #4761): the status itself says the patient refused.
