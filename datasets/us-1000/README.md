@@ -43,24 +43,24 @@ us-1000/
 └── simulator.log
 ```
 
-`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, QuestionnaireResponse, RelatedPerson, ServiceRequest, Specimen, MedicationStatement. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
+`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, MedicationStatement, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, QuestionnaireResponse, RelatedPerson, ServiceRequest, Specimen. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
 
 ## Composition
 
-As built by `clinosim dataset build us-1000` at commit `e4815954c` (clinosim 0.7.5 in development). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-1000` at commit `0aa360e2e` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
-| Patients in the output (catchment population 1000) | 680 (F 351, M 329) |
-| CIF records (encounter episodes) | 2,519 |
-| Encounters: outpatient / emergency / inpatient | 2,336 / 189 / 28 |
-| Inpatient stays | 28 of 28 finished, mean 5.66 days |
+| Patients in the output (catchment population 1000) | 671 (F 345, M 326) |
+| CIF records (encounter episodes) | 1,697 |
+| Encounters: outpatient / emergency / inpatient | 1,523 / 189 / 23 |
+| Inpatient stays | 22 of 23 finished, mean 6.80 days |
 | `clinosim eval -d` overall score | 93.5 (WARN) |
-| Deaths (all / in hospital) | 4 / 3 |
-| FHIR `Patient` / `Encounter` / `Condition` | 680 / 2,580 / 2,085 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 43,505 / 5,924 / 6,677 |
-| Narrative documents | 3,473 |
-| Unpacked FHIR files | 256 MB |
+| Deaths (all / in hospital) | 5 / 1 |
+| FHIR `Patient` / `Encounter` / `Condition` | 671 / 1,757 / 1,870 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 36,687 / 3,394 / 4,676 |
+| Narrative documents | 2,615 |
+| Unpacked FHIR files | 201 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
@@ -68,7 +68,7 @@ As built by `clinosim dataset build us-1000` at commit `e4815954c` (clinosim 0.7
 
 - Only persons with at least one record in the window are written, so there are fewer patients than the population, and the cohort skews towards people who seek care.
 - The preset holds few inpatient stays and deaths (see the table), so rare outcomes cannot be studied.
-- **Disease coverage.** The 28 inpatient stays of this build cover 16 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
+- **Disease coverage.** The 23 inpatient stays of this build cover 12 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
 - The recorded diagnosis equals the generator's truth in nearly every record, so the data does not model diagnostic error.
 - A stay still open on 2026-06-30 has no discharge (`period.end` is absent in FHIR).
 - The dataset is not an epidemiological dataset; see [Validation and limitations](../../docs/reference/validation-and-limitations.md).

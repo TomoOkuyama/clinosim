@@ -2,7 +2,7 @@
 
 This page is for people who train, evaluate or test software on clinosim output. It says which fields are the generator's hidden truth and which are what a hospital would record, where labels leak, how to split, what "the same data" means, how time and identifiers work, and how to load the files. The dataset-level description is in the [Datasheet](datasheet.md); what the data is and is not calibrated to is in [Validation and limitations](validation-and-limitations.md).
 
-Every number on this page was counted on builds of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets at commit `e4815954c` (clinosim 0.7.5 in development), or comes from the code and docs it links to. The figures are re-checked at the release commit before each release, and they can differ on another version. Small presets are noisy: re-run the commands on your own build before relying on a count.
+Every number on this page was counted on builds of the `us-100`, `jp-100`, `us-1000` and `jp-1000` presets at commit `0aa360e2e` (the v0.8.0 release candidate), or comes from the code and docs it links to. The figures are re-checked at the release commit before each release, and they can differ on another version. Small presets are noisy: re-run the commands on your own build before relying on a count.
 
 ## Ground truth and observed data
 
@@ -18,23 +18,23 @@ The hidden fields are written to the CIF (`cif/structural/patients/*.json`) for 
 Three things to know before you use the truth as a label:
 
 - `ground_truth_diseases` was non-empty in every record of the `us-1000` build, and what it holds depends on the encounter: the name of the disease protocol for inpatient and emergency encounters (`sepsis`, `urinary_tract_infection`, `viral_gastroenteritis`), and an ICD code for outpatient visits (the chronic condition followed up, for example `I10`, or `Z00.00` for a health screening). A stay can have more than one entry (`condition_type` is `mixed`). Map the entries to your own label set before you use them, and check `condition_type` (`known_disease`, `mixed`, `ed_visit`, `chronic_followup`, `post_discharge_followup`, `pregnancy_termination` in the `us-1000` build).
-- The diagnosis the hospital records can differ from the truth, but rarely. `clinical_diagnosis.diagnosis_correct` is `true` in every one of the 2,519 records of the `us-1000` build and in 2,267 of the 2,268 records of the `jp-1000` build. A model cannot learn from diagnostic error in these presets.
-- `physiological_states` is written by the inpatient simulation only (the outpatient, emergency and perinatal record builders leave it empty): 28 of 28 inpatient records in `us-1000` carry it.
+- The diagnosis the hospital records can differ from the truth, but rarely. `clinical_diagnosis.diagnosis_correct` is `true` in every one of the 1,697 records of the `us-1000` build and of the 2,050 records of the `jp-1000` build. A model cannot learn from diagnostic error in these presets.
+- `physiological_states` is written by the inpatient simulation only (the outpatient, emergency and perinatal record builders leave it empty): 23 of 23 inpatient records in `us-1000` carry it.
 
 ## Label leakage and circularity
 
 The observed record states the diagnosis in several places, and the observed labs are produced from the same hidden state as the diagnosis. Both are properties of a simulator, and both inflate any score computed on the data.
 
-- **Diagnosis codes are in the data.** `Condition.code` and `Encounter.reasonCode` carry the ICD code of the stay, and `Encounter.diagnosis` points to the `Condition`. The template narratives name the diagnosis too: an emergency-note assessment in the `us-100` build reads `ED diagnosis: Bacterial food poisoning.`, and the assessments of the progress notes and the discharge diagnoses of the discharge summary of an inpatient stay carry the diagnosis name. If your label is a diagnosis, drop these fields (and the notes) from the features, or cut the features at a time before the diagnosis is recorded.
+- **Diagnosis codes are in the data.** `Condition.code` and `Encounter.reasonCode` carry the ICD code of the stay, and `Encounter.diagnosis` points to the `Condition`. The template narratives name the diagnosis too: an emergency-note assessment in the `us-100` build reads `ED diagnosis: Acute upper respiratory infection.`, and the assessments of the progress notes and the discharge diagnoses of the discharge summary of an inpatient stay carry the diagnosis name. If your label is a diagnosis, drop these fields (and the notes) from the features, or cut the features at a time before the diagnosis is recorded.
 - **Labs follow the label by construction.** A lab value is derived from the hidden physiological state, and the disease sets that state. A classifier that predicts a disease from its labs recovers the generator's state-to-lab rules. A high score shows that the rules are learnable, not that the model would work on a real hospital's data.
-- **The shipped benchmarks are circular.** [Prediction benchmarks](../benchmarks.md) define the `sepsis` and `aki` labels from the diagnosis (the rule is `"sepsis"` in `condition_event.ground_truth_diseases`, or an admission diagnosis code in the ICD list of the disease's protocol) and score a rule on the lactate or creatinine the same disease produced. On the `us-1000` build `clinosim benchmark sepsis` reports `n=2519`, `prevalence=0.0020` (5 positive records) and an AUROC of 0.9989 for the `lactate > 2` rule; read these as a check that the plumbing works, not as clinical evidence. The label is therefore the generator's own truth, and a feature set that holds the diagnosis codes or the notes sees the label source (the benchmark labels read `condition_event.ground_truth_diseases`, which the FHIR export does not carry).
+- **The shipped benchmarks are circular.** [Prediction benchmarks](../benchmarks.md) define the `sepsis` and `aki` labels from the diagnosis (the rule is `"sepsis"` in `condition_event.ground_truth_diseases`, or an admission diagnosis code in the ICD list of the disease's protocol) and score a rule on the lactate or creatinine the same disease produced. On the `us-1000` build `clinosim benchmark sepsis` reports `n=1697`, `prevalence=0.0029` (5 positive records) and an AUROC of 0.9982 for the `lactate > 2` rule; read these as a check that the plumbing works, not as clinical evidence. The label is therefore the generator's own truth, and a feature set that holds the diagnosis codes or the notes sees the label source (the benchmark labels read `condition_event.ground_truth_diseases`, which the FHIR export does not carry).
 - **Duplicated information across files.** `Composition`, `DocumentReference` and the CIF narratives carry the same facts as the structured resources. A multimodal model that sees the text and the codes sees the label twice.
 
 ## Splitting
 
-Split by **patient**, never by row, resource or encounter. One patient has one CIF record per encounter episode: the `us-100` build holds 58 patients in 119 records. The chronic-condition list, the family history, the immunisations and the demographics repeat or carry over between a patient's records, so a row-level split leaks the patient.
+Split by **patient**, never by row, resource or encounter. One patient has one CIF record per encounter episode: the `us-100` build holds 50 patients in 82 records. The chronic-condition list, the family history, the immunisations and the demographics repeat or carry over between a patient's records, so a row-level split leaks the patient.
 
-- `Patient.id` (FHIR) and `patient.patient_id` (CIF) are the keys. Patients of one household share `patient.household_id` in the CIF (227 of 358 households in the `us-1000` build hold more than one patient); use it as the group when you want to keep relatives on one side of the split.
+- `Patient.id` (FHIR) and `patient.patient_id` (CIF) are the keys. Patients of one household share `patient.household_id` in the CIF (214 of 360 households in the `us-1000` build hold more than one patient); use it as the group when you want to keep relatives on one side of the split.
 - For a temporal split, cut on an encounter's start time inside the generation window and keep every record of a patient on one side. Remember that the window is truncated at the snapshot (see [Time](#time)), so the most recent period holds fewer completed stays.
 - A readmission record has `is_readmission: true` and the encounter key of the earlier stay in `prior_encounter_id`; keep both stays of such a pair together.
 
@@ -52,10 +52,10 @@ clinosim guarantees that the **same clinosim version with the same options gives
 ## Time
 
 - **The snapshot.** `--end` is the snapshot date, recorded as `snapshot_date` in `cif/metadata.json`. Nothing after it is generated. A result that would be reported after the snapshot is pending, not emitted (see the [encounter lifecycle specification](../design-guides/encounter-lifecycle-and-export-spec.md)).
-- **Open stays.** An inpatient still in hospital on the snapshot date has no discharge: the FHIR `Encounter` has `status: in-progress` and no `period.end`. In the `us-100` build 1 of 2 inpatient stays is open (`cohort-summary.json`: `stays: 2`, `finished_stays: 1`); the `length_of_stay_days` summary counts finished stays only. Handle a missing `period.end` explicitly; do not drop it silently or fill it with the snapshot date without saying so.
-- **History before the window.** Patients are simulated as people with a past. Chronic conditions carry onset dates before the window (the `us-100` `Condition` onsets run from 2012-02-25), and `Immunization` and `FamilyMemberHistory` reach back further (earliest immunisation in the `us-100` build: 1972-01-18). A feature that counts events "in the record" therefore mixes the window with the simulated past; compute features from dates.
-- **Time zones.** JP FHIR timestamps carry `+09:00`. US FHIR timestamps end in `Z` and have the same clock digits as the CIF, which has no zone (`2026-01-11T18:57:00` in the CIF, `2026-01-11T18:57:00Z` in the FHIR for one `us-100` stay). The US locale defines no time zone, so read US times as the simulated hospital's local clock, not as UTC instants.
-- **Who is in the output.** `--population N` is the size of the sampled catchment population. Only persons with at least one record in the window are written, so the output has fewer patients than `N` (58 of 100 for `us-100`, 47 of 100 for `jp-100`) and skews towards people who seek care. Counts are in `summary/cohort-summary.json`.
+- **Open stays.** An inpatient still in hospital on the snapshot date has no discharge: the FHIR `Encounter` has `status: in-progress` and no `period.end`. In the `us-1000` build 1 of 23 inpatient stays is open (`cohort-summary.json`: `stays: 23`, `finished_stays: 22`); the `length_of_stay_days` summary counts finished stays only. Handle a missing `period.end` explicitly; do not drop it silently or fill it with the snapshot date without saying so.
+- **History before the window.** Patients are simulated as people with a past. Chronic conditions carry onset dates before the window (the `us-100` `Condition` onsets run from 2012-01-08), and `Immunization` and `FamilyMemberHistory` reach back further (earliest immunisation in the `us-100` build: 1971-01-01). A feature that counts events "in the record" therefore mixes the window with the simulated past; compute features from dates.
+- **Time zones.** JP FHIR timestamps carry `+09:00`. US FHIR timestamps end in `Z` and have the same clock digits as the CIF, which has no zone (`2026-03-04T10:12:00` in the CIF, `2026-03-04T10:12:00Z` in the FHIR for one `us-100` encounter). The US locale defines no time zone, so read US times as the simulated hospital's local clock, not as UTC instants.
+- **Who is in the output.** `--population N` is the size of the sampled catchment population. Only persons with at least one record in the window are written, so the output has fewer patients than `N` (50 of 100 for `us-100`, 38 of 100 for `jp-100`) and skews towards people who seek care. Counts are in `summary/cohort-summary.json`.
 
 ## Identifiers
 
@@ -75,8 +75,8 @@ The id says nothing you can parse. The readable key is kept on the resource as a
 
 | FHIR | `Identifier.system` | Value | CIF counterpart |
 |---|---|---|---|
-| Patient | `urn:clinosim:identifier:population-slug` | `POP-000072` | `patient.patient_id` |
-| Encounter | `urn:clinosim:identifier:encounter-key` | `ENC-POP-000047-564904903012` | `encounters[0].encounter_id`, and the file name `cif/structural/patients/<key>.json` |
+| Patient | `urn:clinosim:identifier:population-slug` | `POP-000013` | `patient.patient_id` |
+| Encounter | `urn:clinosim:identifier:encounter-key` | `ENC-POP-000013-024018205846` | `encounters[0].encounter_id`, and the file name `cif/structural/patients/<key>.json` |
 
 Other resources carry a `urn:clinosim:identifier:<kind>-key` identifier with their structural key. The identifier values (`POP-...`, `ENC-...`) restart from the same numbering in every run, so they are unique inside one dataset only: never use them as a key across datasets or seeds.
 
@@ -84,7 +84,7 @@ The Patient resource also carries identifiers that look like real ones: a medica
 
 ## Load the data
 
-The recipe below reads a built preset with pandas, joins `Observation` to `Encounter` and `Patient`, and keeps numeric LOINC-coded values. It was run on the `us-100` build (output: 58 patients, 121 encounters, 1,946 observations, 1,195 joined rows; one encounter without `period.end`).
+The recipe below reads a built preset with pandas, joins `Observation` to `Encounter` and `Patient`, and keeps numeric LOINC-coded values. It was run on the `us-100` build (output: 50 patients, 82 encounters, 1,044 observations, 592 joined rows; no encounter without `period.end`).
 
 ```python
 from pathlib import Path

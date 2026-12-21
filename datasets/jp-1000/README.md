@@ -53,24 +53,24 @@ jp-1000/
 └── simulator.log
 ```
 
-`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen, MedicationStatement. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
+`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, MedicationStatement, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
 
 ## Composition
 
-As built by `clinosim dataset build jp-1000` at commit `e4815954c` (clinosim 0.7.5 in development). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build jp-1000` at commit `0aa360e2e` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
-| Patients in the output (catchment population 1000) | 593 (F 331, M 262) |
-| CIF records (encounter episodes) | 2,268 |
-| Encounters: outpatient / emergency / inpatient | 2,173 / 74 / 38 |
-| Inpatient stays | 36 of 38 finished, mean 16.43 days |
+| Patients in the output (catchment population 1000) | 521 (F 276, M 245) |
+| CIF records (encounter episodes) | 2,050 |
+| Encounters: outpatient / emergency / inpatient | 1,967 / 74 / 26 |
+| Inpatient stays | 24 of 26 finished, mean 14.80 days |
 | `clinosim eval -d` overall score | 93.8 (PASS) |
-| Deaths (all / in hospital) | 5 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 593 / 2,323 / 2,098 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 62,018 / 5,911 / 8,505 |
-| Narrative documents | 5,008 |
-| Unpacked FHIR files | 248 MB |
+| Deaths (all / in hospital) | 3 / 1 |
+| FHIR `Patient` / `Encounter` / `Condition` | 521 / 2,093 / 1,561 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 42,645 / 4,402 / 5,642 |
+| Narrative documents | 3,788 |
+| Unpacked FHIR files | 171 MB |
 
 **Narrative.** Template narratives only (Japanese); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
@@ -78,7 +78,7 @@ As built by `clinosim dataset build jp-1000` at commit `e4815954c` (clinosim 0.7
 
 - Only persons with at least one record in the window are written, so there are fewer patients than the population, and the cohort skews towards people who seek care.
 - The preset holds few inpatient stays and deaths (see the table), so rare outcomes cannot be studied.
-- **Disease coverage.** The 38 inpatient stays of this build cover 16 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
+- **Disease coverage.** The 26 inpatient stays of this build cover 12 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
 - The recorded diagnosis equals the generator's truth in nearly every record, so the data does not model diagnostic error.
 - A stay still open on 2026-06-30 has no discharge (`period.end` is absent in FHIR).
 - The dataset is not an epidemiological dataset; see [Validation and limitations](../../docs/reference/validation-and-limitations.md).

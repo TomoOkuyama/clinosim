@@ -38,20 +38,20 @@ jp-100/
 
 ## 構成
 
-コミット `e4815954c` (開発中の clinosim 0.7.5) で `clinosim dataset build jp-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `0aa360e2e` (v0.8.0 のリリース候補) で `clinosim dataset build jp-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
-| 出力の患者数 (診療圏人口 100) | 47 (女 24, 男 23) |
-| CIF レコード (受診エピソード) | 88 |
-| 受診: 外来 / 救急 / 入院 | 86 / 3 / 2 |
-| 入院 | 2 件 (退院済み 2 件、平均在院 11.81 日) |
+| 出力の患者数 (診療圏人口 100) | 38 (女 21, 男 17) |
+| CIF レコード (受診エピソード) | 124 |
+| 受診: 外来 / 救急 / 入院 | 120 / 3 / 2 |
+| 入院 | 2 件 (退院済み 2 件、平均在院 7.77 日) |
 | `clinosim eval -d` の総合スコア | 93.8 (PASS) |
 | 死亡 (全体 / 院内) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 47 / 93 / 158 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 2,466 / 256 / 321 |
-| narrative 文書 | 203 |
-| 展開後の FHIR ファイル | 10.6 MB |
+| FHIR `Patient` / `Encounter` / `Condition` | 38 / 127 / 131 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,857 / 269 / 336 |
+| narrative 文書 | 198 |
+| 展開後の FHIR ファイル | 9.1 MB |
 
 **narrative。** テンプレート narrative のみ (日本語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 

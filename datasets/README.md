@@ -8,19 +8,19 @@ Before you use a preset, read the shared [datasheet](../docs/reference/datasheet
 
 ## Available presets
 
-| Preset | Country | Population | Period | Narrative | FHIR files, unpacked (commit `e4815954c`) |
+| Preset | Country | Population | Period | Narrative | FHIR files, unpacked (commit `0aa360e2e`) |
 |---|---|---:|---:|---|---:|
-| [`us-100`](us-100/)   | US | 100  | 3 months | template, English  | 12.8 MB |
-| [`us-1000`](us-1000/) | US | 1000 | 6 months | template, English  | 256 MB  |
-| [`jp-100`](jp-100/)   | JP | 100  | 3 months | template, Japanese | 10.6 MB |
-| [`jp-1000`](jp-1000/) | JP | 1000 | 6 months | template, Japanese | 248 MB  |
+| [`us-100`](us-100/)   | US | 100  | 3 months | template, English  | 7.7 MB |
+| [`us-1000`](us-1000/) | US | 1000 | 6 months | template, English  | 201 MB  |
+| [`jp-100`](jp-100/)   | JP | 100  | 3 months | template, Japanese | 9.1 MB |
+| [`jp-1000`](jp-1000/) | JP | 1000 | 6 months | template, Japanese | 171 MB  |
 
 All four are seeded at 42 and use `--format fhir` (HL7 FHIR R4 Bulk
 Data Access NDJSON, one file per ResourceType). "Population" is the size
 of the sampled catchment; the output holds only the persons with at least
-one record in the window, so it has fewer patients (for example 58 of 100
+one record in the window, so it has fewer patients (for example 50 of 100
 for `us-100`). The sizes are
-those of a build at commit `e4815954c` and change with the version; the patient
+those of a build at commit `0aa360e2e` and change with the version; the patient
 and resource counts per preset are in the [datasheet](../docs/reference/datasheet.md#composition).
 All four carry template narratives only (no LLM-written text).
 

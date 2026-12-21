@@ -35,7 +35,7 @@ The directory a build writes (the folder `us-100/`):
 us-100/
 ├── cif/                       hospital.json, metadata.json, structural/patients/*.json,
 │                              narratives/{current_version.txt, template/}
-├── fhir_r4/                   manifest.json, _generator_metadata.json, 31 *.ndjson
+├── fhir_r4/                   manifest.json, _generator_metadata.json, 30 *.ndjson
 ├── summary/cohort-summary.json
 ├── catalog/codes-used.ndjson
 ├── THIRD_PARTY_NOTICES.txt    attributions for the terminologies the output uses
@@ -43,24 +43,24 @@ us-100/
 └── simulator.log
 ```
 
-`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, RelatedPerson, ServiceRequest, Specimen. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
+`fhir_r4/` follows FHIR R4 Bulk Data Access (one NDJSON file per resource type): AllergyIntolerance, CarePlan, CareTeam, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationDispense, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, Provenance, RelatedPerson, ServiceRequest, Specimen. The set of files is whatever the cohort produced: list the directory rather than assume it. `summary/cohort-summary.json` holds the patient, condition and encounter counts of the build.
 
 ## Composition
 
-As built by `clinosim dataset build us-100` at commit `e4815954c` (clinosim 0.7.5 in development). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-100` at commit `0aa360e2e` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
-| Patients in the output (catchment population 100) | 58 (F 32, M 26) |
-| CIF records (encounter episodes) | 119 |
-| Encounters: outpatient / emergency / inpatient | 108 / 9 / 2 |
-| Inpatient stays | 1 of 2 finished, mean 3.71 days |
-| `clinosim eval -d` overall score | 91.6 (PASS) |
+| Patients in the output (catchment population 100) | 50 (F 27, M 23) |
+| CIF records (encounter episodes) | 82 |
+| Encounters: outpatient / emergency / inpatient | 74 / 8 / 0 |
+| Inpatient stays | No inpatient stay in this build |
+| `clinosim eval -d` overall score | 87.8 (PASS) |
 | Deaths (all / in hospital) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 58 / 121 / 191 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,946 / 323 / 234 |
-| Narrative documents | 158 |
-| Unpacked FHIR files | 12.8 MB |
+| FHIR `Patient` / `Encounter` / `Condition` | 50 / 82 / 138 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,044 / 165 / 114 |
+| Narrative documents | 90 |
+| Unpacked FHIR files | 7.7 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
