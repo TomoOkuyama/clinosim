@@ -1140,6 +1140,8 @@ def apply_drug_safety_gate_to_orders(
     rejected_ids: set[str] = set()
     # Issue #2924: the patient's active allergies rule out drugs too.
     allergen_codes = drug_safety.allergy_entries(getattr(patient, "allergies", None) or [])
+    # Issue #5083: a patient pregnant at the order time is gated by the pregnancy rules too.
+    pregnancy_weeks = drug_safety.gestational_weeks(getattr(patient, "state_periods", None) or (), ordered_datetime)
     condition_codes = drug_safety.condition_entries(patient.chronic_conditions or [])
 
     # Issue #3274: alternative groups, by the members present in this pass.
@@ -1229,7 +1231,9 @@ def apply_drug_safety_gate_to_orders(
         # integration test). Only gate NEW additions on top of the chronic
         # baseline.
         _canonical_candidate = drug_safety.canonical_name(candidate) or candidate.strip().lower()
-        if _canonical_candidate in _canonical_home:
+        if _canonical_candidate in _canonical_home and not drug_safety.check_candidate_against_pregnancy(
+            candidate, pregnancy_weeks
+        ):
             # Issue #4258: the continuation of a home drug that left is not placed
             # (its hold is logged after the pass).
             continuation_orders.append(order)
@@ -1257,6 +1261,7 @@ def apply_drug_safety_gate_to_orders(
         verdicts = (
             list(verdicts)
             + drug_safety.check_candidate_against_disease_state(candidate, condition_codes)
+            + drug_safety.check_candidate_against_pregnancy(candidate, pregnancy_weeks)
             + (
                 []
                 if is_stop_marker(candidate)

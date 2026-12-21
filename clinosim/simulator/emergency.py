@@ -381,6 +381,10 @@ def _ed_medication_skipped(
     _ddi_verdicts += drug_safety.check_candidate_against_allergies(
         drug_name, drug_safety.allergy_entries(getattr(patient, "allergies", None) or [])
     )
+    # Issue #5083: a drug the patient's pregnancy rules out at the visit time.
+    _ddi_verdicts += drug_safety.check_candidate_against_pregnancy(
+        drug_name, drug_safety.gestational_weeks(getattr(patient, "state_periods", None) or (), visit_time)
+    )
     _ddi_worst = max(
         (v for v in _ddi_verdicts if not v.is_allowed),
         key=lambda v: SEVERITY_RANK[v.severity],
@@ -426,6 +430,7 @@ def _ed_discharge_prescription(
     after ketorolac) and the drugs already prescribed. Visits that do not end at home carry no prescription.
     """
     from clinosim.modules import drug_safety
+    from clinosim.modules.drug_safety.verdict import SafetySkipEntry
 
     specs = (protocol or {}).get("discharge_prescriptions") or []
     if not specs or encounter.discharge_disposition != DischargeDisposition.HOME:
@@ -439,6 +444,7 @@ def _ed_discharge_prescription(
     )
     country_key = country_slot(country)
     active = drug_safety.active_medications(patient)
+    allergen_codes = drug_safety.allergy_entries(getattr(patient, "allergies", None) or [])
     items: list[dict] = []
 
     def _marketed(spec: dict) -> bool:
@@ -475,6 +481,47 @@ def _ed_discharge_prescription(
             "ed_discharge_rx",
         )
 
+    def _pregnancy_substituted(name: str, spec: dict) -> bool:
+        """Issue #5083: a drug the patient's pregnancy rules out is not
+        prescribed; the rule's substitute (acetaminophen for an NSAID) is
+        written in its place unless the patient already has it. The skip is
+        logged. True when ``name`` was handled here."""
+        verdict = drug_safety.pregnancy_skip_verdict(name, patient, issued) if name else None
+        if verdict is None:
+            return False
+        count("ed.discharge_rx.pregnancy_hold")
+        alt = drug_safety.suggest_alternative(
+            name, verdict.substitution_hint, active_meds=active, country=country_key, allergen_codes=allergen_codes
+        )
+        conflict_en, conflict_ja = drug_safety.conflict_display(verdict)
+        patient.safety_skip_log.append(
+            SafetySkipEntry(
+                encounter_id=encounter.encounter_id,
+                candidate_drug=name,
+                candidate_drug_ja=localize_drug_name(name, "ja"),
+                active_conflict=conflict_en,
+                active_conflict_ja=conflict_ja,
+                verdict=verdict,
+                substituted_with=alt.drug if alt else None,
+                substituted_with_ja=alt.drug_ja if alt else None,
+                context_hint=f"ed_discharge_rx_pregnancy:{cond_name}",
+                timestamp=issued.isoformat(),
+            )
+        )
+        if alt is not None:
+            active.append(alt.drug)
+            items.append(
+                {
+                    "drug_name": alt.drug,
+                    "drug_name_ja": alt.drug_ja,
+                    "dose": alt.default_dose,
+                    "route": alt.default_route,
+                    "frequency": alt.default_frequency,
+                    "duration_days": spec.get("duration_days"),
+                }
+            )
+        return True
+
     done_groups: set[str] = set()
     for spec in specs:
         group = str(spec.get("choose_one") or "")
@@ -502,6 +549,8 @@ def _ed_discharge_prescription(
             if rng.random() > spec.get("probability", 1.0):
                 continue
             name = _name(spec)
+            if _pregnancy_substituted(name, spec):
+                continue
             if _skipped(name):
                 continue
         active.append(name)

@@ -280,6 +280,33 @@ class AllergyContraindicationsFile(BaseModel):
     _ids = field_validator("rules")(classmethod(lambda cls, v: _unique_ids(v)))
 
 
+class _PregnancyRule(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(min_length=1)
+    drug_classes: list[str] = Field(min_length=1)
+    exclude_classes: list[str] = []
+    from_gestational_week: int = Field(ge=0, le=42)
+    severity: _RuleSeverity
+    rationale: _Rationale
+    source: str = Field(min_length=1)
+    substitution_hint: str | None = None
+
+    @field_validator("drug_classes", "exclude_classes")
+    @classmethod
+    def _classes(cls, v: list[str]) -> list[str]:
+        return [_check_class(c) for c in v]
+
+
+class PregnancyContraindicationsFile(BaseModel):
+    """Shape of ``pregnancy_contraindications.yaml``: drug classes not ordered
+    from a gestational week of pregnancy onward."""
+
+    model_config = ConfigDict(extra="forbid")
+    rules: list[_PregnancyRule] = Field(min_length=1)
+
+    _ids = field_validator("rules")(classmethod(lambda cls, v: _unique_ids(v)))
+
+
 class _HyperkalemiaTreatment(BaseModel):
     model_config = ConfigDict(extra="forbid")
     drug_id: str

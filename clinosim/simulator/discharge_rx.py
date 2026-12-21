@@ -450,16 +450,25 @@ def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: st
 
 
 def _allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_continuation: bool) -> bool:
-    """Issue #2924: True when the patient's active allergies rule out
-    ``drug_name``; the skip is logged and the alternative
+    """Issue #2924: True when the patient's active allergies (Issue #5083: or
+    pregnancy at discharge) rule out ``drug_name``; the skip is logged and the alternative
     ``suggest_alternative`` finds for the rule's indication, if any, is
     prescribed in its place."""
     from clinosim.modules import drug_safety
 
     verdict = drug_safety.allergy_skip_verdict(drug_name, getattr(state.patient, "allergies", None) or [])
     if verdict is None:
+        # Issue #5083: and the patient's pregnancy at discharge.
+        verdict = drug_safety.pregnancy_skip_verdict(
+            drug_name, state.patient, state.discharge_time or state.admission_time
+        )
+    if verdict is None:
         return False
-    count("discharge.hold.allergy")
+    count(
+        "discharge.hold.pregnancy"
+        if drug_safety.rule_kind(verdict.rule_id) == "pregnancy"
+        else "discharge.hold.allergy"
+    )
     alt = drug_safety.suggest_alternative(
         drug_name,
         verdict.substitution_hint,

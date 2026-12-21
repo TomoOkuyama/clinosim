@@ -1,0 +1,62 @@
+# What it is: Rules that stop a medicine while the patient is pregnant: which drug classes are not
+#   ordered, from which week of pregnancy, and why. Today it covers NSAIDs (from week 20),
+#   ACE inhibitors and angiotensin receptor blockers (every week) and warfarin (every week).
+# Affects: Every medication a pregnant patient could be given: emergency, outpatient, inpatient and
+#   discharge orders, prescription renewals, restarts of held drugs and drugs added during follow-up.
+#   A blocked drug is not ordered; the skip is logged, and when the rule names a substitute purpose
+#   (substitution_hint) the first safe replacement of drug_substitution.yaml is ordered instead (a
+#   pain-relief NSAID becomes acetaminophen). The same drug is given as usual to a patient who is not
+#   pregnant, who is not yet at the rule's week, or after delivery.
+# Read by: clinosim/modules/drug_safety/engine.py (check_candidate_against_pregnancy,
+#   pregnancy_skip_verdict), checked at load by the PregnancyContraindicationsFile model in
+#   clinosim/modules/drug_safety/_models.py. The pregnancy and its start (last menstrual period) are
+#   those of the patient's pregnancy record.
+# How to edit: Text edit only. Copy a block to add a rule: the id must be unique; every class in
+#   drug_classes / exclude_classes must exist in the drug catalog; a misspelt key stops loading.
+#   from_gestational_week 0 means every week of pregnancy. Severity: contraindicated and major = the
+#   drug is not ordered; moderate and minor = ordered with a caution note.
+# Units: from_gestational_week is completed weeks since the first day of the last menstrual period.
+# Source: Each rule names its source in its own source line: the US FDA drug safety communication of
+#   15 October 2020 on NSAIDs at 20 weeks of pregnancy or later, and the US FDA prescribing
+#   information (boxed warning "fetal toxicity" of ACE inhibitor and ARB labels, contraindication
+#   section of the warfarin label).
+# Terms: NSAID = non-steroidal anti-inflammatory drug (ibuprofen, naproxen). ACE inhibitor / ARB =
+#   blood-pressure drugs acting on the renin-angiotensin system (lisinopril, losartan). Gestational
+#   week = weeks of pregnancy counted from the last menstrual period. Low-dose aspirin = the 81 mg
+#   antiplatelet dose, which the FDA communication excepts. General medical words are in
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: pregnancy_contraindications
+  source: clinosim
+
+rules:
+  - id: pregnancy-nsaid-20-weeks
+    drug_classes: [nsaid]  # the candidate belongs to one of these catalog classes (dotted tags: nsaid.non_selective is a kind of nsaid)
+    exclude_classes: [antiplatelet]  # aspirin is also an antiplatelet; the FDA excepts the low 81 mg dose, so antiplatelet aspirin is not blocked here
+    from_gestational_week: 20  # the rule applies from this completed week of pregnancy onward
+    severity: contraindicated  # contraindicated = never ordered (a substitute is looked for); major = same; moderate / minor = ordered with a caution note
+    substitution_hint: pain_management
+    rationale:
+      en: "NSAIDs are avoided from 20 weeks of pregnancy: they can cause fetal kidney problems and low amniotic fluid. Acetaminophen is the usual alternative for pain and fever."
+      ja: "妊娠 20 週以降は NSAIDs を避ける。胎児の腎障害と羊水過少を起こしうる。痛みや発熱にはアセトアミノフェンが代替になる。"
+    source: "US FDA Drug Safety Communication, 15 Oct 2020: FDA recommends avoiding use of NSAIDs in pregnancy at 20 weeks or later because they can result in low amniotic fluid"
+
+  - id: pregnancy-acei-arb
+    drug_classes: [acei_arb]
+    from_gestational_week: 0
+    severity: contraindicated
+    rationale:
+      en: "ACE inhibitors and angiotensin receptor blockers carry a boxed warning for fetal toxicity: when pregnancy is detected they are stopped."
+      ja: "ACE 阻害薬・ARB は胎児毒性の警告 (ボックス警告) があり、妊娠が分かれば中止する。"
+    source: "US FDA prescribing information of lisinopril and losartan, boxed warning: fetal toxicity (openFDA drug label API)"
+
+  - id: pregnancy-warfarin
+    drug_classes: [anticoagulant.vka]
+    from_gestational_week: 0
+    severity: contraindicated
+    rationale:
+      en: "Warfarin is contraindicated in pregnancy (fetal harm) except in women with mechanical heart valves."
+      ja: "ワルファリンは妊娠中禁忌 (胎児への害)。機械弁のある女性のみ例外。"
+    source: "US FDA prescribing information of warfarin sodium, section 4 Contraindications: pregnancy (openFDA drug label API)"

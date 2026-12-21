@@ -811,9 +811,12 @@ class DrugEntry(BaseModel):
     # (``order.volume_gated_orders``): not at admission but on the first day the record shows it.
     only_if: str | None = None
     # Not read (reported for a follow-up): free-text conditions and thresholds,
-    # the pregnancy flag, the reperfusion eligibility.
+    # the reperfusion eligibility.
     condition: str | None = None
     threshold: str | None = None
+    # Documentation of the entry only. What keeps a drug from a pregnant patient is the class rules of
+    # ``drug_safety/reference_data/pregnancy_contraindications.yaml`` (Issue #5083), which every order and
+    # prescription path applies; a test checks that no entry of a ruled-out class is marked safe.
     pregnancy_safe: bool | None = None
     eligibility: ReperfusionEligibility | None = None
     # Not read: an RxNorm code comes from the drug catalog. The legacy markers

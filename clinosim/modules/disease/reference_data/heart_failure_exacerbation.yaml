@@ -272,11 +272,11 @@ drugs:
     # inhibitor replaced would be derived again at the next visit).
     japan:
       - {drug_id: furosemide, dose: "20mg", route: "PO", frequency: "daily", duration_days: 28}
-      - {drug_id: enalapril, dose: "5mg PO daily", duration_days: 28}
+      - {drug_id: enalapril, dose: "5mg PO daily", duration_days: 28, pregnancy_safe: false}
       - {drug_id: carvedilol, dose: "2.5mg PO BID", duration_days: 28}
     us:
       - {drug_id: furosemide, dose: "40mg", route: "PO", frequency: "daily", duration_days: 28}
-      - {drug_id: lisinopril, dose: "10mg PO daily", duration_days: 28}
+      - {drug_id: lisinopril, dose: "10mg PO daily", duration_days: 28, pregnancy_safe: false}
       - {drug_id: carvedilol, dose: "6.25mg PO BID", duration_days: 28}
 
 target_los:

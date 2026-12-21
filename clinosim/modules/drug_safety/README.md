@@ -31,6 +31,17 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   `modules/allergy/reference_data/allergens.yaml` maps to the classes it
   rules out (block) or flags (caution), with cross-reactivity per current
   evidence.
+- Drug-class × pregnancy rules (`pregnancy_contraindications.yaml`,
+  Issue #5083; `check_candidate_against_pregnancy`, `pregnancy_skip_verdict`):
+  NSAIDs from 20 completed weeks of pregnancy (US FDA drug safety
+  communication, 15 October 2020; antiplatelet aspirin is excepted), ACE
+  inhibitors / ARBs and warfarin at every week. The weeks come from the
+  patient's pregnancy period (`gestational_weeks`, counted from its last
+  menstrual period at the order time). Applied at the ED order and take-home
+  gate, the inpatient / discharge order gate, the discharge prescription, the
+  outpatient renewal and the restart of a held drug; an NSAID is replaced by
+  acetaminophen (`pain_management` pool) on the take-home script, in
+  hospital orders and at discharge.
 - Inpatient hyperkalemia response (`hyperkalemia.py`,
   `hyperkalemia_response.yaml`, Issue #2981): a resulted, non-hemolyzed
   potassium (a hemolyzed `H*` / `L*` specimen is repeated instead and never

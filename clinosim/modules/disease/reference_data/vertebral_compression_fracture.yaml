@@ -153,6 +153,7 @@ drugs:
         note: "Add if acetaminophen insufficient; limit duration for elderly"
         renal_adjustment:
           eGFR_below_30: "avoid"
+        pregnancy_safe: false
       - drug_id: elcatonin
         dose: "20 units IM weekly"
         route: IM
