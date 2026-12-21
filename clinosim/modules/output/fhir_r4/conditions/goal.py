@@ -27,6 +27,7 @@ from clinosim.codes import get_system_uri
 from clinosim.codes.valuesets import concept_group
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
+from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.conditions.care_goals import (
@@ -164,7 +165,13 @@ def _narrative(description: str) -> dict[str, str]:
 
 
 def _build_goal(
-    rule: GoalRule, patient_id: str, lang: str, start: str, expressed_by: str, addresses: list[str]
+    rule: GoalRule,
+    patient_id: str,
+    lang: str,
+    start: str,
+    expressed_by: str,
+    addresses: list[str],
+    death_date: str = "",
 ) -> dict[str, Any]:
     description = localized(rule.description, lang)
     goal: dict[str, Any] = {
@@ -178,6 +185,13 @@ def _build_goal(
         "startDate": to_fhir_date(start),
         "target": [_target(t, lang) for t in rule.targets],
     }
+    if death_date:
+        # A goal is no longer pursued once the patient has died: FHIR R4 `cancelled` is "The goal has
+        # been abandoned" (`completed` would say the goal was achieved or ended by outcome). The
+        # date is the death date, like the CarePlans of the patient end.
+        goal["lifecycleStatus"] = "cancelled"
+        goal["statusDate"] = to_fhir_date(death_date)
+        goal["statusReason"] = t("care_plan_fhir.goal_status_reason_died", lang)
     if expressed_by:
         goal["expressedBy"] = {"reference": f"Practitioner/{expressed_by}"}
     if addresses:
@@ -198,13 +212,25 @@ def _bb_goals(ctx: BundleContext) -> list[dict[str, Any]]:
     problems = chronic_problems(ctx)
     lang = lang_for(ctx.country)
     attending = str(_o(encounters[0], "attending_physician_id", "") or "")
+    death_date = _death_date(ctx)
     goals: list[dict[str, Any]] = []
     for rule in goal_rules_of(ctx):
         if not _established_here(rule, ctx, record_start):
             continue
         addressed = [p.condition["id"] for p in problems if goal_addresses(rule, p.code)]
-        goals.append(_build_goal(rule, patient_id, lang, record_start, attending, addressed))
+        goals.append(_build_goal(rule, patient_id, lang, record_start, attending, addressed, death_date))
     return goals
+
+
+def _death_date(ctx: BundleContext) -> str:
+    """The patient's date of death (YYYY-MM-DD) as the export knows it, or ``""`` when alive.
+    The export copies a death into ``patient_data`` when only the record flag carries it."""
+    for source in (getattr(ctx, "patient_data", None), _o(ctx.record, "patient", None)):
+        for key in ("date_of_death", "dod"):
+            value = _o(source, key, "") if source else ""
+            if value:
+                return str(value)[:10]
+    return ""
 
 
 def goal_addresses(rule: GoalRule, code: str) -> bool:

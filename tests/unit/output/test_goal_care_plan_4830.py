@@ -283,3 +283,17 @@ def test_builders_are_registered_and_profiles_declared() -> None:
         resource: dict[str, Any] = {"resourceType": rt}
         _apply_us_core_profile(resource)
         assert resource["meta"]["profile"] == [f"http://hl7.org/fhir/us/core/StructureDefinition/{tail}"]
+
+
+def test_goal_of_a_deceased_patient_is_cancelled_at_the_date_of_death() -> None:
+    """A goal is no longer pursued after the patient dies (R4 ``cancelled``: the goal has been abandoned)."""
+    rec = _visit_record(["E11.9"])
+    rec["patient"]["date_of_death"] = "2026-05-01"
+    [dead] = _bb_goals(_ctx(rec))
+    assert dead["lifecycleStatus"] == "cancelled"
+    assert dead["statusDate"] == "2026-05-01"
+    assert dead["statusReason"] == "Patient died"
+    [alive] = _bb_goals(_ctx(_visit_record(["E11.9"])))
+    assert alive["lifecycleStatus"] == "active"
+    assert "statusDate" not in alive
+    assert "statusReason" not in alive
