@@ -146,7 +146,7 @@ entries:
       Bundled: the CDC CVX file as CDC published it, included unmodified (cvx.txt, SHA-256
         efd2a6770f0f648ce76e10ac2889602b2ea8fa8ca4b63deb33ca883e7d0d7413, retrieved on 2026-12-16 from
         https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt; clinosim/codes/upstream/). The English name shown next to
-        a CVX code in US output is the file's Short Description. clinosim/codes/data/cvx.yaml lists the codes clinosim uses with
+        a CVX code in US output is the file's Short Description. Edition: the newest "Last Updated" value of the file, 2026-09-10. clinosim/codes/data/cvx.yaml lists the codes clinosim uses with
         clinosim's own Japanese wording and holds no CDC text.
       Pages read on 2026-12-16:
         https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx

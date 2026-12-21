@@ -34,24 +34,24 @@ jp-1000/
 └── simulator.log
 ```
 
-`fhir_r4/` は FHIR R4 Bulk Data Access に沿います (リソース種別ごとに 1 つの NDJSON): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen, MedicationStatement。ファイルの組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。`summary/cohort-summary.json` に、このビルドの患者数・病態・受診の集計があります。
+`fhir_r4/` は FHIR R4 Bulk Data Access に沿います (リソース種別ごとに 1 つの NDJSON): AllergyIntolerance, CareTeam, ClinicalImpression, Composition, Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport, DocumentReference, Encounter, Endpoint, FamilyMemberHistory, ImagingStudy, Immunization, Location, MedicationAdministration, MedicationRequest, MedicationStatement, Observation, Organization, Patient, Practitioner, PractitionerRole, Procedure, RelatedPerson, ServiceRequest, Specimen。ファイルの組はコホートが生んだものなので、決め打ちせずディレクトリを一覧してください。`summary/cohort-summary.json` に、このビルドの患者数・病態・受診の集計があります。
 
 ## 構成
 
-コミット `e4815954c` (開発中の clinosim 0.7.5) で `clinosim dataset build jp-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `0aa360e2e` (v0.8.0 のリリース候補) で `clinosim dataset build jp-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
-| 出力の患者数 (診療圏人口 1000) | 593 (女 331, 男 262) |
-| CIF レコード (受診エピソード) | 2,268 |
-| 受診: 外来 / 救急 / 入院 | 2,173 / 74 / 38 |
-| 入院 | 38 件 (退院済み 36 件、平均在院 16.43 日) |
+| 出力の患者数 (診療圏人口 1000) | 521 (女 276, 男 245) |
+| CIF レコード (受診エピソード) | 2,050 |
+| 受診: 外来 / 救急 / 入院 | 1,967 / 74 / 26 |
+| 入院 | 26 件 (退院済み 24 件、平均在院 14.80 日) |
 | `clinosim eval -d` の総合スコア | 93.8 (PASS) |
-| 死亡 (全体 / 院内) | 5 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 593 / 2,323 / 2,098 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 62,018 / 5,911 / 8,505 |
-| narrative 文書 | 5,008 |
-| 展開後の FHIR ファイル | 248 MB |
+| 死亡 (全体 / 院内) | 3 / 1 |
+| FHIR `Patient` / `Encounter` / `Condition` | 521 / 2,093 / 1,561 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 42,645 / 4,402 / 5,642 |
+| narrative 文書 | 3,788 |
+| 展開後の FHIR ファイル | 171 MB |
 
 **narrative。** テンプレート narrative のみ (日本語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
@@ -59,7 +59,7 @@ jp-1000/
 
 - 期間内に 1 件でもレコードがある人だけが書き出されるため、患者数は人口より少なく、受診する人に偏ります。
 - 入院と死亡が少ない (上の表) ため、稀な転帰は調べられません。
-- **疾患の範囲。** このビルドの入院 38 件がカバーするのは、36 の入院疾患プロトコルのうち 16 です。疾患一覧の希少な側までは届きません。
+- **疾患の範囲。** このビルドの入院 26 件がカバーするのは、36 の入院疾患プロトコルのうち 12 です。疾患一覧の希少な側までは届きません。
 - 記録された診断はほぼすべてのレコードで生成器の真値と一致し、診断の誤りはモデル化されていません。
 - 2026-06-30 時点でまだ入院中の患者に退院はありません (FHIR では `period.end` がありません)。
 - 疫学データではありません。[検証と限界](../../docs/reference/validation-and-limitations.ja.md)を参照してください。
