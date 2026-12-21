@@ -124,6 +124,7 @@ def _surgery(code: str = "K1643", ptype: str = "craniotomy") -> dict:
     return {
         "procedure_code": code,
         "procedure_type": ptype,
+        "category_code": "387713003" if code == "K1643" else "277132007",
         "start_datetime": datetime(2026, 2, 26, 9, 0).isoformat(),
     }
 
@@ -139,6 +140,17 @@ def test_operated_death_states_the_surgery_en() -> None:
     ctx = _with(_ctx("en", adm="I61.9", dis="I61.9"), procedures=[_surgery()])
     text, _ = build_dc_surgery_performed(None, ctx)
     assert text.startswith("Surgery:") and "2026-02-26" in text and "手術" not in text
+
+
+def test_pci_is_listed_with_its_date_en_and_ja() -> None:
+    """Issue #5088: an interventional procedure of the surgical category (it
+    gets an operative note) is listed although its code is not in the
+    operative-code set."""
+    pci = {**_surgery("92920", "coronary_pci"), "category_code": "387713003"}
+    en, _ = build_dc_surgery_performed(None, _with(_ctx("en", adm="I21.9", dis="I21.9"), procedures=[pci]))
+    ja, _ = build_dc_surgery_performed(None, _with(_ctx("ja", adm="I21.9", dis="I21.9"), procedures=[pci]))
+    assert en.startswith("Surgery:") and "2026-02-26" in en and "none" not in en
+    assert ja.startswith("手術: 有") and "2026年2月26日" in ja
 
 
 def test_a_bedside_procedure_is_not_a_surgery() -> None:

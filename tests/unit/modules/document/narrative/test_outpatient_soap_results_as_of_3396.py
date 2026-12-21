@@ -64,12 +64,33 @@ def test_flagged_result_at_or_before_the_note_is_quoted(country):
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_screening_score_after_the_note_is_not_quoted(country):
+def test_screening_score_issued_after_the_note_is_still_quoted(country):
+    """Issue #5087: a questionnaire is scored at the point of care, so its
+    score is the visit's whenever the Observation is issued; it is never
+    pending."""
     labs = [_lab("PHQ-9", 9, "{score}", at=_AFTER), _lab("C-SSRS", 1, "{score}", at=_AFTER)]
     s = _soap(_authored(country, [{"code": "F32.9"}], labs))
-    for part in ("A", "O", "P"):
-        assert "PHQ-9 9" not in s[part] and "C-SSRS 1" not in s[part], s[part]
-    assert "safety plan" not in s["P"] and "安全計画" not in s["P"]
+    assert "PHQ-9 9" in s["O"] and "C-SSRS 1" in s["O"], s["O"]
+    assert "results pending" not in s["O"] and "結果待ち" not in s["O"]
+    assert "safety plan" in s["P"] or "安全計画" in s["P"]
+
+
+@pytest.mark.parametrize(("lang", "country"), [("en", "US"), ("ja", "JP")])
+def test_positive_epds_issued_after_the_note_has_score_and_follow_up(lang, country):
+    labs = [_lab("EPDS", 18, "{score}", "H", at=_AFTER)]
+    ctx = _authored(country, [], labs)
+    s = _soap(ctx)
+    assert "EPDS 18" in s["O"] and "EPDS 18" in s["A"], s
+    assert "pending" not in s["O"] and "結果待ち" not in s["O"]
+    assert ("Positive EPDS screen" in s["P"]) or ("EPDS 陽性" in s["P"]), s["P"]
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_negative_epds_has_score_without_follow_up(country):
+    labs = [_lab("EPDS", 4, "{score}", None, at=_AFTER)]
+    s = _soap(_authored(country, [], labs))
+    assert "EPDS 4" in s["O"] and "pending" not in s["O"] and "結果待ち" not in s["O"]
+    assert "EPDS screen" not in s["P"] and "EPDS 陽性" not in s["P"]
 
 
 def test_chronic_hba1c_falls_back_to_the_prior_result_with_its_date():

@@ -79,10 +79,26 @@ def _authored(ctx: Any) -> datetime | None:
 
 def known_labs(ctx: Any) -> list[Any]:
     """The visit's lab results reported at or before the note's authored time
-    (Issue #3396); every result when the note has no authored time."""
-    from clinosim.modules.document.narrative._as_of import results_known_at
+    (Issue #3396); every result when the note has no authored time. A screening
+    score (EPDS, PHQ-9, ...) is a questionnaire scored at the point of care, so
+    it is known to the note of its visit whenever its Observation is issued
+    (Issue #5087)."""
+    from clinosim.modules.document.narrative._as_of import results_after, results_known_at
 
-    return results_known_at(list(getattr(ctx, "lab_results", None) or []), _authored(ctx))
+    labs = list(getattr(ctx, "lab_results", None) or [])
+    known = results_known_at(labs, _authored(ctx))
+    late = [r for r in results_after(labs, _authored(ctx)) if _is_screening_score(ctx, r)]
+    return [*known, *late] if late else known
+
+
+def _is_screening_score(ctx: Any, lab: Any) -> bool:
+    """Whether ``lab`` is a screening-score result of the note's own encounter."""
+    if str(_o(lab, "lab_name", "") or "") not in outpatient_results().screening_scores:
+        return False
+    enc = getattr(ctx, "encounter", None)
+    enc_id = str(_o(enc, "encounter_id", "") or "") if enc is not None else ""
+    lab_enc = str(_o(lab, "encounter_id", "") or "")
+    return not (lab_enc and enc_id and lab_enc != enc_id)
 
 
 def pending_lab_names(ctx: Any) -> list[str]:
