@@ -3994,7 +3994,7 @@
 
 <h1 id="datasheet-for-the-clinosim-dataset-presets">Datasheet for the clinosim dataset presets<a class="headerlink" href="#datasheet-for-the-clinosim-dataset-presets" title="Permanent link">&para;</a></h1>
 <p>This is the datasheet of the four named presets <code>us-100</code>, <code>us-1000</code>, <code>jp-100</code> and <code>jp-1000</code>. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four <a href="../datasets/">dataset cards</a>; a card adds what is specific to its preset. For how to use the data safely, read <a href="../using-the-data/">Using the data</a>; for what it is checked against, read <a href="../validation-and-limitations/">Validation and limitations</a>.</p>
-<p>Every figure below was counted on builds of the four presets made with <code>clinosim dataset build</code> at commit <code>e4815954c</code> (clinosim 0.7.5 in development), by <code>scripts/dataset_figures.py</code>, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes <code>summary/cohort-summary.json</code> for that purpose.</p>
+<p>Every figure below was counted on builds of the four presets made with <code>clinosim dataset build</code> at commit <code>0aa360e2e</code> (the v0.8.0 release candidate), by <code>scripts/dataset_figures.py</code>, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes <code>summary/cohort-summary.json</code> for that purpose.</p>
 <h2 id="motivation">Motivation<a class="headerlink" href="#motivation" title="Permanent link">&para;</a></h2>
 <p><strong>Why was the dataset created?</strong> To give software and models something realistic to run on without real patient data. clinosim generates synthetic hospital records by forward simulation of a virtual population: each patient carries a hidden physiological state, and labs, vitals, medications and diagnoses are derived from it. The primary uses named by the project are training and testing data for medical AI and ML, EHR system testing and QA, clinical-research method development and educational case data (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md">README</a>). The presets are the small, named, reproducible slices of the generator's output.</p>
 <p><strong>Who created it?</strong> clinosim is an independent personal project, released under the MIT License, and is not an official product of any company or organisation (see the disclaimer on the <a href="../../">home page</a>). The maintainer and contributors are listed in the repository.</p>
@@ -4003,8 +4003,8 @@
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>us-100/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── cif/                      hospital.json, metadata.json, structural/patients/*.json,
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│                             narratives/{current_version.txt, template/}
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── fhir_r4/                  manifest.json, _generator_metadata.json and 31 NDJSON files:
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│                             AllergyIntolerance, CarePlan, CareTeam, ClinicalImpression, Composition,
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── fhir_r4/                  manifest.json, _generator_metadata.json and 30 NDJSON files:
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│                             AllergyIntolerance, CarePlan, CareTeam, Composition,
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│                             Condition, Coverage, Device, DeviceUseStatement, DiagnosticReport,
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│                             DocumentReference, Encounter, Endpoint, FamilyMemberHistory, Goal,
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│                             ImagingStudy, Immunization, Location, MedicationAdministration,
@@ -4017,7 +4017,7 @@
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>├── _cache_manifest.json
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>└── simulator.log
 </span></code></pre></div>
-<p><code>jp-100</code>, <code>jp-1000</code> and <code>us-1000</code> have the same layout, except that the JP presets have no <code>CarePlan</code>, <code>Goal</code>, <code>MedicationDispense</code> or <code>Provenance</code> file (the US builds write them). <code>MedicationStatement.ndjson</code> appears when the cohort contains such a resource (the two 1000-patient builds do), and <code>QuestionnaireResponse.ndjson</code> appears in the <code>us-1000</code> build. The builds hold 31 (<code>us-100</code>), 33 (<code>us-1000</code>), 27 (<code>jp-100</code>) and 28 (<code>jp-1000</code>) NDJSON files; the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.</p>
+<p><code>jp-100</code>, <code>jp-1000</code> and <code>us-1000</code> have the same layout, except that the JP presets have no <code>CarePlan</code>, <code>Goal</code>, <code>MedicationDispense</code> or <code>Provenance</code> file (the US builds write them). <code>MedicationStatement.ndjson</code> appears when the cohort contains such a resource (the two 1000-patient builds do), and <code>QuestionnaireResponse.ndjson</code> appears in the <code>us-1000</code> build. The builds hold 30 (<code>us-100</code>), 33 (<code>us-1000</code>), 27 (<code>jp-100</code>) and 28 (<code>jp-1000</code>) NDJSON files; the set of NDJSON files is whatever the cohort produced, so list the directory rather than assume it.</p>
 <p><strong>How many instances are there?</strong> The preset names state the population (the size of the sampled catchment). The output holds the persons with at least one record in the window, so the patient counts are lower:</p>
 <table>
 <thead>
@@ -4039,99 +4039,99 @@
 </tr>
 <tr>
 <td>Patients in the output</td>
-<td style="text-align: right;">58 (F 32, M 26)</td>
-<td style="text-align: right;">47 (F 24, M 23)</td>
-<td style="text-align: right;">680 (F 351, M 329)</td>
-<td style="text-align: right;">593 (F 331, M 262)</td>
+<td style="text-align: right;">50 (F 27, M 23)</td>
+<td style="text-align: right;">38 (F 21, M 17)</td>
+<td style="text-align: right;">671 (F 345, M 326)</td>
+<td style="text-align: right;">521 (F 276, M 245)</td>
 </tr>
 <tr>
 <td>CIF records (encounter episodes)</td>
-<td style="text-align: right;">119</td>
-<td style="text-align: right;">88</td>
-<td style="text-align: right;">2,519</td>
-<td style="text-align: right;">2,268</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">124</td>
+<td style="text-align: right;">1,697</td>
+<td style="text-align: right;">2,050</td>
 </tr>
 <tr>
 <td>Encounters: outpatient / emergency / inpatient</td>
-<td style="text-align: right;">108 / 9 / 2</td>
-<td style="text-align: right;">86 / 3 / 2</td>
-<td style="text-align: right;">2,336 / 189 / 28</td>
-<td style="text-align: right;">2,173 / 74 / 38</td>
+<td style="text-align: right;">74 / 8 / 0</td>
+<td style="text-align: right;">120 / 3 / 2</td>
+<td style="text-align: right;">1,523 / 189 / 23</td>
+<td style="text-align: right;">1,967 / 74 / 26</td>
 </tr>
 <tr>
 <td>Finished inpatient stays; mean length of stay</td>
-<td style="text-align: right;">1 of 2; 3.71 days</td>
-<td style="text-align: right;">2 of 2; 11.81 days</td>
-<td style="text-align: right;">28 of 28; 5.66 days</td>
-<td style="text-align: right;">36 of 38; 16.43 days</td>
+<td style="text-align: right;">none (no stay)</td>
+<td style="text-align: right;">2 of 2; 7.77 days</td>
+<td style="text-align: right;">22 of 23; 6.80 days</td>
+<td style="text-align: right;">24 of 26; 14.80 days</td>
 </tr>
 <tr>
 <td>Deaths (all; in hospital)</td>
 <td style="text-align: right;">0; 0</td>
 <td style="text-align: right;">0; 0</td>
-<td style="text-align: right;">4; 3</td>
-<td style="text-align: right;">5; 0</td>
+<td style="text-align: right;">5; 1</td>
+<td style="text-align: right;">3; 1</td>
 </tr>
 <tr>
 <td>FHIR <code>Patient</code></td>
-<td style="text-align: right;">58</td>
-<td style="text-align: right;">47</td>
-<td style="text-align: right;">680</td>
-<td style="text-align: right;">593</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">671</td>
+<td style="text-align: right;">521</td>
 </tr>
 <tr>
 <td>FHIR <code>Encounter</code></td>
-<td style="text-align: right;">121</td>
-<td style="text-align: right;">93</td>
-<td style="text-align: right;">2,580</td>
-<td style="text-align: right;">2,323</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">1,757</td>
+<td style="text-align: right;">2,093</td>
 </tr>
 <tr>
 <td>FHIR <code>Condition</code></td>
-<td style="text-align: right;">191</td>
-<td style="text-align: right;">158</td>
-<td style="text-align: right;">2,085</td>
-<td style="text-align: right;">2,098</td>
+<td style="text-align: right;">138</td>
+<td style="text-align: right;">131</td>
+<td style="text-align: right;">1,870</td>
+<td style="text-align: right;">1,561</td>
 </tr>
 <tr>
 <td>FHIR <code>Observation</code></td>
-<td style="text-align: right;">1,946</td>
-<td style="text-align: right;">2,466</td>
-<td style="text-align: right;">43,505</td>
-<td style="text-align: right;">62,018</td>
+<td style="text-align: right;">1,044</td>
+<td style="text-align: right;">1,857</td>
+<td style="text-align: right;">36,687</td>
+<td style="text-align: right;">42,645</td>
 </tr>
 <tr>
 <td>FHIR <code>MedicationRequest</code></td>
-<td style="text-align: right;">323</td>
-<td style="text-align: right;">256</td>
-<td style="text-align: right;">5,924</td>
-<td style="text-align: right;">5,911</td>
+<td style="text-align: right;">165</td>
+<td style="text-align: right;">269</td>
+<td style="text-align: right;">3,394</td>
+<td style="text-align: right;">4,402</td>
 </tr>
 <tr>
 <td>FHIR <code>DiagnosticReport</code></td>
-<td style="text-align: right;">234</td>
-<td style="text-align: right;">321</td>
-<td style="text-align: right;">6,677</td>
-<td style="text-align: right;">8,505</td>
+<td style="text-align: right;">114</td>
+<td style="text-align: right;">336</td>
+<td style="text-align: right;">4,676</td>
+<td style="text-align: right;">5,642</td>
 </tr>
 <tr>
 <td>Narrative documents (template)</td>
-<td style="text-align: right;">158 (en)</td>
-<td style="text-align: right;">203 (ja)</td>
-<td style="text-align: right;">3,473 (en)</td>
-<td style="text-align: right;">5,008 (ja)</td>
+<td style="text-align: right;">90 (en)</td>
+<td style="text-align: right;">198 (ja)</td>
+<td style="text-align: right;">2,615 (en)</td>
+<td style="text-align: right;">3,788 (ja)</td>
 </tr>
 <tr>
 <td>Size of the FHIR files, unpacked</td>
-<td style="text-align: right;">12.8 MB</td>
-<td style="text-align: right;">10.6 MB</td>
-<td style="text-align: right;">256 MB</td>
-<td style="text-align: right;">248 MB</td>
+<td style="text-align: right;">7.7 MB</td>
+<td style="text-align: right;">9.1 MB</td>
+<td style="text-align: right;">201 MB</td>
+<td style="text-align: right;">171 MB</td>
 </tr>
 </tbody>
 </table>
 <p>The counts of one preset move between versions, because a fix or a new model can change which people and events the same seed produces. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR <code>Encounter</code> count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an <code>Encounter</code> of its own: <code>us-100</code> has 9 emergency CIF records and 11 <code>EMER</code> encounters).</p>
-<p><strong>What do the instances contain?</strong> Demographics, encounters (outpatient, emergency, inpatient), diagnoses, laboratory results and vital signs, medication orders and administrations, procedures, imaging studies, immunisations, allergies, family history, coverage, hospital staff and locations, and clinical documents (admission notes, progress notes, discharge summaries, outpatient notes, nursing notes). The generator defines 36 inpatient disease protocols and 47 emergency and outpatient conditions (<code>clinosim list-diseases</code>). Chronic diseases and cancers are modelled as patient state. The inpatient stays of the <code>us-1000</code> build (28) cover 16 of the 36 inpatient protocols, and those of the <code>jp-1000</code> build (38) cover 16 (the two 100-patient builds cover 3 and 2); the presets do not reach the rare end of the disease list.</p>
+<p><strong>What do the instances contain?</strong> Demographics, encounters (outpatient, emergency, inpatient), diagnoses, laboratory results and vital signs, medication orders and administrations, procedures, imaging studies, immunisations, allergies, family history, coverage, hospital staff and locations, and clinical documents (admission notes, progress notes, discharge summaries, outpatient notes, nursing notes). The generator defines 36 inpatient disease protocols and 47 emergency and outpatient conditions (<code>clinosim list-diseases</code>). Chronic diseases and cancers are modelled as patient state. The inpatient stays of the <code>us-1000</code> build (23) cover 12 of the 36 inpatient protocols, and those of the <code>jp-1000</code> build (26) cover 12 (the two 100-patient builds cover 0 and 3); the presets do not reach the rare end of the disease list.</p>
 <p><strong>Is there a label or target?</strong> No label is attached. The CIF holds the generator's hidden truth (<code>condition_event.ground_truth_diseases</code> and the physiological state), which can serve as a label; the FHIR export does not. See <a href="../using-the-data/#ground-truth-and-observed-data">Ground truth and observed data</a>.</p>
 <p><strong>Is any information missing?</strong> Yes, by design: a stay still open on the end date has no discharge; results that would fall after the end date are not emitted; persons with no record in the window are absent. See <a href="../using-the-data/#time">Time</a>.</p>
 <p><strong>Does the data contain real people?</strong> No. Every record is generated. clinosim does not ingest, reference or reproduce any real patient data, PHI or PII. Identifier-shaped values (medical record numbers, SSN-shaped numbers in the 900-999 area range for US, names, addresses, phone numbers) are generated; see <a href="../using-the-data/#identifiers">Identifiers</a>.</p>
@@ -4142,7 +4142,7 @@
 <p><strong>Over what time frame?</strong> The simulated window is 3 months (<code>-100</code> presets) or 6 months (<code>-1000</code> presets) starting 2026-01-01. The dates are simulated dates, not collection dates; the generator has not observed any real period.</p>
 <p><strong>Were there ethical reviews or consent processes?</strong> Not applicable: no human subjects or real records are involved.</p>
 <h2 id="preprocessing-cleaning-and-labelling">Preprocessing, cleaning and labelling<a class="headerlink" href="#preprocessing-cleaning-and-labelling" title="Permanent link">&para;</a></h2>
-<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built <strong>with the JP-CLINS packages</strong> (fetched with <code>clinosim terminology fetch --country jp</code>), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 425 of 425 laboratory Observations (and a <code>jp-1000</code> build for 11,642 of 11,642; counted at commit <code>e4815954c</code>). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
+<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built <strong>with the JP-CLINS packages</strong> (fetched with <code>clinosim terminology fetch --country jp</code>), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a <code>jp-1000</code> build for 6,983 of 6,983; counted at commit <code>0aa360e2e</code>). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
 <h2 id="uses">Uses<a class="headerlink" href="#uses" title="Permanent link">&para;</a></h2>
 <p><strong>Intended uses.</strong></p>
 <ul>
@@ -4164,8 +4164,8 @@
 <ul>
 <li><strong>Care-seeking skew.</strong> The sampled population follows the national census; the emitted patients are those who seek care, so the cohort is older and sicker than the census by design (the locale files state the target as a hospital catchment).</li>
 <li><strong>One simulated hospital</strong> per preset (hospital scale <code>medium</code>), with its own staff roster and locations.</li>
-<li><strong>Small numbers.</strong> 28 to 38 inpatient stays and 4 to 5 deaths in the 1000-patient presets; 2 inpatient stays in each 100-patient preset (counts at commit <code>e4815954c</code>).</li>
-<li><strong>Diagnostic error is almost absent.</strong> The recorded diagnosis equals the generator's truth in all but 1 of the 4,787 records of the two 1000-patient builds.</li>
+<li><strong>Small numbers.</strong> 23 to 26 inpatient stays and 3 to 5 deaths in the 1000-patient presets; no inpatient stay in <code>us-100</code> and 2 in <code>jp-100</code> (counts at commit <code>0aa360e2e</code>).</li>
+<li><strong>Diagnostic error is almost absent.</strong> The recorded diagnosis equals the generator's truth in every one of the 3,747 records of the two 1000-patient builds.</li>
 <li><strong>Template text.</strong> Narratives are template-generated and consistent with the structured data by construction, so they are not a substitute for real clinical prose when training text models.</li>
 <li><strong>Open known issues.</strong> Known data-quality gaps are tracked as GitHub issues; the links are in <a href="../validation-and-limitations/#known-limitations">Validation and limitations</a>.</li>
 </ul>
@@ -4180,7 +4180,7 @@
 <p>The owner, the edition and the files in which clinosim carries each terminology are listed in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> and <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a>; the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.</p>
 <p><strong>Citation.</strong> Cite the clinosim release you built; <code>CITATION.cff</code> at the repository root gives the reference text.</p>
 <h2 id="terminology-editions">Terminology editions<a class="headerlink" href="#terminology-editions" title="Permanent link">&para;</a></h2>
-<p>The presets are built with the editions that <code>clinosim/codes/sources.yaml</code> (the manifest) names; <code>clinosim terminology status</code> prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit <code>e4815954c</code>:</p>
+<p>The presets are built with the editions that <code>clinosim/codes/sources.yaml</code> (the manifest) names; <code>clinosim terminology status</code> prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit <code>0aa360e2e</code>:</p>
 <table>
 <thead>
 <tr>

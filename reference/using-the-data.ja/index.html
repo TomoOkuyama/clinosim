@@ -3850,7 +3850,7 @@
 
 <h1 id="データを使うときの手引き-mlデータサイエンス向け">データを使うときの手引き (ML・データサイエンス向け)<a class="headerlink" href="#データを使うときの手引き-mlデータサイエンス向け" title="Permanent link">&para;</a></h1>
 <p>このページは、clinosim の出力で学習・評価・テストをする方向けです。どのフィールドが生成器の「隠れた真値」で、どれが病院に記録される「観測側のデータ」か、ラベルがどこで漏れるか、どう分割するか、「同じデータ」とは何か、時刻と ID の扱い、ファイルの読み込み方を説明します。データセット全体の説明は<a href="../datasheet.ja/">データシート</a>、何に較正され何が検証されていないかは<a href="../validation-and-limitations.ja/">検証と限界</a>にあります。</p>
-<p>このページの数字はすべて、コミット <code>e4815954c</code> (開発中の clinosim 0.7.5) で作った <code>us-100</code>、<code>jp-100</code>、<code>us-1000</code>、<code>jp-1000</code> のビルドで数えたもの、または文中でリンクしているコードとドキュメントから取ったものです。数字はリリースのたびにリリースのコミットで数え直して確かめるので、別のバージョンでは違うことがあります。小さなプリセットは揺れが大きいので、数字に頼る前に、自分の環境のビルドで同じコマンドを実行して確かめてください。</p>
+<p>このページの数字はすべて、コミット <code>0aa360e2e</code> (v0.8.0 のリリース候補) で作った <code>us-100</code>、<code>jp-100</code>、<code>us-1000</code>、<code>jp-1000</code> のビルドで数えたもの、または文中でリンクしているコードとドキュメントから取ったものです。数字はリリースのたびにリリースのコミットで数え直して確かめるので、別のバージョンでは違うことがあります。小さなプリセットは揺れが大きいので、数字に頼る前に、自分の環境のビルドで同じコマンドを実行して確かめてください。</p>
 <h2 id="正解データ-ground-truth-と観測データ">正解データ (ground truth) と観測データ<a class="headerlink" href="#正解データ-ground-truth-と観測データ" title="Permanent link">&para;</a></h2>
 <p>clinosim のレコードは 2 つの層でできています。<strong>隠れた真値</strong>は生成器がサンプリング・シミュレートしたもの、<strong>観測側のレコード</strong>は、シミュレートされた医療者がその真値に対して動いた結果として病院情報システムに残るものです。</p>
 <table>
@@ -3878,21 +3878,21 @@
 <p>真値をラベルに使う前に、次の 3 点を知っておいてください。</p>
 <ul>
 <li><code>ground_truth_diseases</code> は <code>us-1000</code> のビルドの全レコードで空ではなく、中身は受診の種類で異なります。入院と救急では疾患プロトコル名 (<code>sepsis</code>、<code>urinary_tract_infection</code>、<code>viral_gastroenteritis</code>)、外来では ICD コード (経過観察している慢性疾患。例: <code>I10</code>、健診なら <code>Z00.00</code>) です。1 回の入院で複数入ることがあります (<code>condition_type</code> が <code>mixed</code>)。使う前に自分のラベル体系に対応づけ、<code>condition_type</code> も確認してください (<code>us-1000</code> のビルドでは <code>known_disease</code>、<code>mixed</code>、<code>ed_visit</code>、<code>chronic_followup</code>、<code>post_discharge_followup</code>、<code>pregnancy_termination</code>)。</li>
-<li>病院が記録する診断は真値と食い違いうるものの、まれです。<code>clinical_diagnosis.diagnosis_correct</code> は、<code>us-1000</code> のビルドでは 2,519 件すべて、<code>jp-1000</code> のビルドでは 2,268 件中 2,267 件で <code>true</code> です。これらのプリセットでは、誤診から学ぶことはできません。</li>
-<li><code>physiological_states</code> は入院のシミュレーションだけが書きます (外来・救急・周産期のレコードを作る処理は空のままにします)。<code>us-1000</code> の入院 28 件すべてにあります。</li>
+<li>病院が記録する診断は真値と食い違いうるものの、まれです。<code>clinical_diagnosis.diagnosis_correct</code> は、<code>us-1000</code> のビルドでは 1,697 件すべて、<code>jp-1000</code> のビルドでは 2,050 件すべてで <code>true</code> です。これらのプリセットでは、誤診から学ぶことはできません。</li>
+<li><code>physiological_states</code> は入院のシミュレーションだけが書きます (外来・救急・周産期のレコードを作る処理は空のままにします)。<code>us-1000</code> の入院 23 件すべてにあります。</li>
 </ul>
 <h2 id="ラベル漏れと循環">ラベル漏れと循環<a class="headerlink" href="#ラベル漏れと循環" title="Permanent link">&para;</a></h2>
 <p>観測側のレコードは診断を複数の場所に書いており、観測される検査値は診断と同じ隠れた状態から作られます。どちらもシミュレータの性質であり、どちらもデータ上で計算したスコアを押し上げます。</p>
 <ul>
-<li><strong>診断コードがデータの中にある。</strong> <code>Condition.code</code> と <code>Encounter.reasonCode</code> はその受診の ICD コードを持ち、<code>Encounter.diagnosis</code> は <code>Condition</code> を指します。テンプレート生成の narrative も診断名を書きます。<code>us-100</code> のビルドの救急ノートの assessment は <code>ED diagnosis: Bacterial food poisoning.</code> で、入院の経過記録の assessment と退院サマリの退院時診断にも診断名が入ります。ラベルが診断なら、これらのフィールド (とノート) を特徴量から外すか、診断が記録される前の時点で特徴量を打ち切ってください。</li>
+<li><strong>診断コードがデータの中にある。</strong> <code>Condition.code</code> と <code>Encounter.reasonCode</code> はその受診の ICD コードを持ち、<code>Encounter.diagnosis</code> は <code>Condition</code> を指します。テンプレート生成の narrative も診断名を書きます。<code>us-100</code> のビルドの救急ノートの assessment は <code>ED diagnosis: Acute upper respiratory infection.</code> で、入院の経過記録の assessment と退院サマリの退院時診断にも診断名が入ります。ラベルが診断なら、これらのフィールド (とノート) を特徴量から外すか、診断が記録される前の時点で特徴量を打ち切ってください。</li>
 <li><strong>検査値は構造上ラベルに従う。</strong> 検査値は隠れた生理状態から導かれ、その状態は疾患が決めます。検査値から疾患を当てる分類器は、生成器の「状態から検査値への規則」を復元しているだけです。高いスコアは規則が学習可能であることを示すだけで、実際の病院のデータで動くことは意味しません。</li>
-<li><strong>同梱のベンチマークは循環している。</strong> <a href="../../benchmarks.ja/">予測ベンチマーク</a> の <code>sepsis</code> と <code>aki</code> のラベルは診断から定義され (規則は、<code>condition_event.ground_truth_diseases</code> に <code>"sepsis"</code> があること、またはその疾患のプロトコルの ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。<code>us-1000</code> のビルドで <code>clinosim benchmark sepsis</code> を実行すると <code>n=2519</code>、<code>prevalence=0.0020</code> (陽性 5 件)、<code>lactate &gt; 2</code> ルールの AUROC は 0.9989 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。つまりラベルは生成器自身の真値で、診断コードやノートを特徴量に含めると、ラベルの出どころを見ることになります (ベンチマークのラベルが読む <code>condition_event.ground_truth_diseases</code> は、FHIR エクスポートにはありません)。</li>
+<li><strong>同梱のベンチマークは循環している。</strong> <a href="../../benchmarks.ja/">予測ベンチマーク</a> の <code>sepsis</code> と <code>aki</code> のラベルは診断から定義され (規則は、<code>condition_event.ground_truth_diseases</code> に <code>"sepsis"</code> があること、またはその疾患のプロトコルの ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。<code>us-1000</code> のビルドで <code>clinosim benchmark sepsis</code> を実行すると <code>n=1697</code>、<code>prevalence=0.0029</code> (陽性 5 件)、<code>lactate &gt; 2</code> ルールの AUROC は 0.9982 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。つまりラベルは生成器自身の真値で、診断コードやノートを特徴量に含めると、ラベルの出どころを見ることになります (ベンチマークのラベルが読む <code>condition_event.ground_truth_diseases</code> は、FHIR エクスポートにはありません)。</li>
 <li><strong>同じ情報が複数のファイルにある。</strong> <code>Composition</code>、<code>DocumentReference</code>、CIF の narrative は、構造化リソースと同じ事実を持ちます。テキストとコードの両方を見るマルチモーダルモデルは、ラベルを 2 回見ることになります。</li>
 </ul>
 <h2 id="データの分割">データの分割<a class="headerlink" href="#データの分割" title="Permanent link">&para;</a></h2>
-<p>行・リソース・受診ではなく、<strong>患者</strong>で分割してください。1 人の患者には受診エピソードごとに 1 つの CIF レコードがあります (<code>us-100</code> のビルドは 58 人で 119 レコード)。慢性疾患リスト、家族歴、予防接種、人口統計はレコード間で繰り返される、または引き継がれるため、行単位で分割すると患者が漏れます。</p>
+<p>行・リソース・受診ではなく、<strong>患者</strong>で分割してください。1 人の患者には受診エピソードごとに 1 つの CIF レコードがあります (<code>us-100</code> のビルドは 50 人で 82 レコード)。慢性疾患リスト、家族歴、予防接種、人口統計はレコード間で繰り返される、または引き継がれるため、行単位で分割すると患者が漏れます。</p>
 <ul>
-<li>キーは <code>Patient.id</code> (FHIR) と <code>patient.patient_id</code> (CIF) です。同じ世帯の患者は CIF で <code>patient.household_id</code> を共有します (<code>us-1000</code> のビルドでは 358 世帯のうち 227 世帯に複数の患者がいます)。親族を分割の片側にまとめたいときは、これをグループに使います。</li>
+<li>キーは <code>Patient.id</code> (FHIR) と <code>patient.patient_id</code> (CIF) です。同じ世帯の患者は CIF で <code>patient.household_id</code> を共有します (<code>us-1000</code> のビルドでは 360 世帯のうち 214 世帯に複数の患者がいます)。親族を分割の片側にまとめたいときは、これをグループに使います。</li>
 <li>時間で分割するなら、生成期間内の受診開始時刻で区切り、1 人の患者のレコードはすべて片側に置いてください。期間はスナップショットで打ち切られるため (<a href="#時刻の扱い">時刻の扱い</a>参照)、最も新しい区間では完了した入院が少なくなります。</li>
 <li>再入院のレコードは <code>is_readmission: true</code> で、前回入院の受診キーが <code>prior_encounter_id</code> に入ります。このペアは一緒に置いてください。</li>
 </ul>
@@ -3909,10 +3909,10 @@
 <h2 id="時刻の扱い">時刻の扱い<a class="headerlink" href="#時刻の扱い" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>スナップショット。</strong> <code>--end</code> がスナップショット日で、<code>cif/metadata.json</code> の <code>snapshot_date</code> に記録されます。それより後は生成されません。スナップショットより後に報告される結果は、出力されず保留になります (<a href="../../design-guides/encounter-lifecycle-and-export-spec.ja/">受診ライフサイクル仕様</a>参照)。</li>
-<li><strong>未退院の入院。</strong> スナップショット日にまだ入院中の患者に退院はありません。FHIR の <code>Encounter</code> は <code>status: in-progress</code> で <code>period.end</code> がありません。<code>us-100</code> のビルドでは入院 2 件のうち 1 件が未退院です (<code>cohort-summary.json</code>: <code>stays: 2</code>、<code>finished_stays: 1</code>)。<code>length_of_stay_days</code> の集計は退院済みの入院だけを数えます。<code>period.end</code> の欠損は明示的に扱ってください。黙って捨てたり、断りなくスナップショット日で埋めたりしないでください。</li>
-<li><strong>期間より前の履歴。</strong> 患者は「過去を持つ人」としてシミュレートされます。慢性疾患の発症日は期間より前にあり (<code>us-100</code> の <code>Condition</code> の発症日は 2012-02-25 から)、<code>Immunization</code> と <code>FamilyMemberHistory</code> はさらに遡ります (<code>us-100</code> のビルドで最も古い接種は 1972-01-18)。「記録の中のイベント数」を数える特徴量は、期間とシミュレートされた過去を混ぜてしまうので、日付から計算してください。</li>
-<li><strong>タイムゾーン。</strong> JP の FHIR の時刻は <code>+09:00</code> です。US の FHIR の時刻は <code>Z</code> で終わり、時計の数字は CIF と同じです (CIF にはゾーンがありません。<code>us-100</code> の入院 1 件で、CIF は <code>2026-01-11T18:57:00</code>、FHIR は <code>2026-01-11T18:57:00Z</code>)。US ロケールにはタイムゾーンの定義がないため、US の時刻は UTC の瞬間ではなく、シミュレートされた病院の現地時計として読んでください。</li>
-<li><strong>出力に入る人。</strong> <code>--population N</code> は、サンプルされる診療圏人口の大きさです。期間内に 1 件でもレコードがある人だけが書き出されるため、出力の患者数は <code>N</code> より少なくなり (<code>us-100</code> は 100 人中 58 人、<code>jp-100</code> は 47 人)、受診する人に偏ります。人数は <code>summary/cohort-summary.json</code> にあります。</li>
+<li><strong>未退院の入院。</strong> スナップショット日にまだ入院中の患者に退院はありません。FHIR の <code>Encounter</code> は <code>status: in-progress</code> で <code>period.end</code> がありません。<code>us-1000</code> のビルドでは入院 23 件のうち 1 件が未退院です (<code>cohort-summary.json</code>: <code>stays: 23</code>、<code>finished_stays: 22</code>)。<code>length_of_stay_days</code> の集計は退院済みの入院だけを数えます。<code>period.end</code> の欠損は明示的に扱ってください。黙って捨てたり、断りなくスナップショット日で埋めたりしないでください。</li>
+<li><strong>期間より前の履歴。</strong> 患者は「過去を持つ人」としてシミュレートされます。慢性疾患の発症日は期間より前にあり (<code>us-100</code> の <code>Condition</code> の発症日は 2012-01-08 から)、<code>Immunization</code> と <code>FamilyMemberHistory</code> はさらに遡ります (<code>us-100</code> のビルドで最も古い接種は 1971-01-01)。「記録の中のイベント数」を数える特徴量は、期間とシミュレートされた過去を混ぜてしまうので、日付から計算してください。</li>
+<li><strong>タイムゾーン。</strong> JP の FHIR の時刻は <code>+09:00</code> です。US の FHIR の時刻は <code>Z</code> で終わり、時計の数字は CIF と同じです (CIF にはゾーンがありません。<code>us-100</code> の受診 1 件で、CIF は <code>2026-03-04T10:12:00</code>、FHIR は <code>2026-03-04T10:12:00Z</code>)。US ロケールにはタイムゾーンの定義がないため、US の時刻は UTC の瞬間ではなく、シミュレートされた病院の現地時計として読んでください。</li>
+<li><strong>出力に入る人。</strong> <code>--population N</code> は、サンプルされる診療圏人口の大きさです。期間内に 1 件でもレコードがある人だけが書き出されるため、出力の患者数は <code>N</code> より少なくなり (<code>us-100</code> は 100 人中 50 人、<code>jp-100</code> は 38 人)、受診する人に偏ります。人数は <code>summary/cohort-summary.json</code> にあります。</li>
 </ul>
 <h2 id="識別子-id">識別子 (ID)<a class="headerlink" href="#識別子-id" title="Permanent link">&para;</a></h2>
 <p>FHIR の <code>Resource.id</code> は不透明で、決定的で、データセット内で一意です (4 つのビルドのどれにも重複はありません)。多くは <code>&lt;prefix&gt;-&lt;12 桁の 16 進&gt;</code> で、構造キーの SHA-256 の先頭 12 桁です (<code>clinosim/modules/output/fhir_r4/lib/ids.py::derive_opaque_id</code>)。接頭辞がリソースの種類を表します。例:</p>
@@ -3968,13 +3968,13 @@
 <tr>
 <td>Patient</td>
 <td><code>urn:clinosim:identifier:population-slug</code></td>
-<td><code>POP-000072</code></td>
+<td><code>POP-000013</code></td>
 <td><code>patient.patient_id</code></td>
 </tr>
 <tr>
 <td>Encounter</td>
 <td><code>urn:clinosim:identifier:encounter-key</code></td>
-<td><code>ENC-POP-000047-564904903012</code></td>
+<td><code>ENC-POP-000013-024018205846</code></td>
 <td><code>encounters[0].encounter_id</code>、およびファイル名 <code>cif/structural/patients/&lt;key&gt;.json</code></td>
 </tr>
 </tbody>
@@ -3982,7 +3982,7 @@
 <p>そのほかのリソースにも、構造キーを持つ <code>urn:clinosim:identifier:&lt;kind&gt;-key</code> の識別子があります。識別子の値 (<code>POP-...</code>、<code>ENC-...</code>) は実行ごとに同じ番号から振り直されるため、一意なのは 1 つのデータセットの中だけです。データセットや seed をまたぐキーには使わないでください。</p>
 <p>Patient には本物らしい形の識別子もあります。診療録番号と、US では患者キーから生成した SSN 形式の値 (地域番号 900〜999。<code>clinosim/modules/output/fhir_r4/demographics/patient.py</code> が「発行されることのない地域番号」と記載) です。氏名・住所・電話番号はロケールのデータファイルから引いています。すべて合成値として扱い、特徴量には使わないでください。</p>
 <h2 id="データを読み込む">データを読み込む<a class="headerlink" href="#データを読み込む" title="Permanent link">&para;</a></h2>
-<p>次のレシピは、ビルド済みのプリセットを pandas で読み、<code>Observation</code> を <code>Encounter</code> と <code>Patient</code> に結合して、LOINC コードを持つ数値を残します。<code>us-100</code> のビルドで実行しました (結果: 患者 58、受診 121、観測 1,946、結合後 1,195 行。<code>period.end</code> の無い受診が 1 件)。</p>
+<p>次のレシピは、ビルド済みのプリセットを pandas で読み、<code>Observation</code> を <code>Encounter</code> と <code>Patient</code> に結合して、LOINC コードを持つ数値を残します。<code>us-100</code> のビルドで実行しました (結果: 患者 50、受診 82、観測 1,044、結合後 592 行。<code>period.end</code> の無い受診は 0 件)。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
