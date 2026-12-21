@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -22,6 +22,7 @@ from clinosim.modules.drug_safety._models import (
     ContraindicationsFile,
     DiseaseContraindicationsFile,
     DrugSubstitutionFile,
+    PregnancyContraindicationsFile,
 )
 from clinosim.modules.drug_safety.classifier import (
     canonical_name,
@@ -41,6 +42,7 @@ _CONTRAINDICATIONS_YAML = _HERE / "reference_data" / "contraindications.yaml"
 _DISEASE_CONTRAINDICATIONS_YAML = _HERE / "reference_data" / "disease_contraindications.yaml"
 _SHARED_SUBSTITUTION_YAML = _HERE / "reference_data" / "drug_substitution.yaml"
 _ALLERGY_CONTRAINDICATIONS_YAML = _HERE / "reference_data" / "allergy_contraindications.yaml"
+_PREGNANCY_CONTRAINDICATIONS_YAML = _HERE / "reference_data" / "pregnancy_contraindications.yaml"
 
 
 @dataclass(frozen=True)
@@ -544,7 +546,8 @@ def _allergy_rule_ids() -> frozenset[str]:
 
 def rule_kind(rule_id: str | None) -> str | None:
     """What kind of rule ``rule_id`` (a ``SafetyVerdict.rule_id``) is:
-    ``"allergy"`` (drug x recorded allergy), ``"disease"`` (drug x disease
+    ``"allergy"`` (drug x recorded allergy), ``"pregnancy"`` (drug x pregnancy),
+    ``"disease"`` (drug x disease
     state), ``"interaction"`` (drug x drug), or None for any other id (a
     protocol hold, a demographic gate, ...). Issue #2930: the narrative words
     an allergy skip as an allergy, not as a co-administration conflict."""
@@ -556,6 +559,8 @@ def rule_kind(rule_id: str | None) -> str | None:
         return "disease"
     if rule_id in _pair_rule_ids():
         return "interaction"
+    if rule_id in _pregnancy_rule_ids():
+        return "pregnancy"
     return None
 
 
@@ -638,6 +643,10 @@ def conflict_display(verdict: SafetyVerdict) -> tuple[str, str]:
     condition = _disease_rule_conditions().get(verdict.rule_id or "")
     if condition is not None:
         return condition
+    if verdict.rule_id in _pregnancy_rule_ids():
+        from clinosim.locale.i18n import t
+
+        return t("safety_text.active_pregnancy", "en"), t("safety_text.active_pregnancy", "ja")
     if verdict.rule_id in _allergy_rule_ids() and verdict.matched_classes:
         from clinosim.locale.i18n import t
 
@@ -654,6 +663,75 @@ def allergy_skip_verdict(candidate: str, allergies: Sequence[Any]) -> SafetyVerd
     patient with ``allergies`` (allergy records), or None when it may be
     given (a caution-level verdict does not drop it)."""
     verdicts = check_candidate_against_allergies(candidate, allergy_entries(allergies))
+    worst = max(verdicts, key=lambda v: SEVERITY_RANK[v.severity], default=None)
+    return worst if worst is not None and worst.default_action == "skip" else None
+
+
+@lru_cache(maxsize=1)
+def _load_pregnancy_rules() -> list[dict[str, Any]]:
+    """Drug-class rules of ``pregnancy_contraindications.yaml``."""
+    data = load_validated_yaml(_PREGNANCY_CONTRAINDICATIONS_YAML, PregnancyContraindicationsFile)
+    return list(data.get("rules", []))
+
+
+@lru_cache(maxsize=1)
+def _pregnancy_rule_ids() -> frozenset[str]:
+    return frozenset(str(r["id"]) for r in _load_pregnancy_rules())
+
+
+def gestational_weeks(state_periods: Sequence[Any], when: date | datetime) -> int | None:
+    """Completed weeks of pregnancy on ``when`` (counted from the last menstrual
+    period of the pregnancy period open on that day), or None when the patient
+    is not pregnant then. ``state_periods`` are the patient's
+    ``TemporalStatePeriod`` records."""
+    day = when.date() if isinstance(when, datetime) else when
+    for period in state_periods or ():
+        if getattr(period, "state_type", "") != "pregnancy" or not period.is_active_at(day):
+            continue
+        lmp = (getattr(period, "metadata", None) or {}).get("lmp") or period.start_date
+        return max(0, (day - lmp).days // 7)
+    return None
+
+
+def check_candidate_against_pregnancy(candidate: str, weeks: int | None) -> list[SafetyVerdict]:
+    """Non-allowed verdicts of ``candidate`` for a patient ``weeks`` completed
+    weeks pregnant (None = not pregnant: no verdict). A rule fires when the
+    candidate belongs to one of its ``drug_classes`` and to none of its
+    ``exclude_classes`` and ``weeks`` has reached ``from_gestational_week``.
+    ``matched_classes`` is ``(drug class, "pregnancy")``."""
+    if weeks is None or is_stop_marker(candidate):
+        return []
+    classes = set(resolve_classes(candidate))
+    if not classes:
+        return []
+    out: list[SafetyVerdict] = []
+    for rule in _load_pregnancy_rules():
+        if weeks < int(rule["from_gestational_week"]) or classes & set(rule.get("exclude_classes") or ()):
+            continue
+        matched = next((c for c in rule["drug_classes"] if c in classes), None)
+        if matched is None:
+            continue
+        severity: Severity = rule["severity"]
+        out.append(
+            SafetyVerdict(
+                severity=severity,
+                rule_id=rule["id"],
+                matched_classes=(str(matched), "pregnancy"),
+                matched_active_drug=None,
+                rationale_en=language_slot(rule.get("rationale"), "en") or None,
+                rationale_ja=language_slot(rule.get("rationale"), "ja") or None,
+                substitution_hint=rule.get("substitution_hint"),
+            )
+        )
+    return out
+
+
+def pregnancy_skip_verdict(candidate: str, patient: Any, when: date | datetime) -> SafetyVerdict | None:
+    """The highest-severity pregnancy verdict that drops ``candidate`` for
+    ``patient`` on ``when`` (from the patient's ``state_periods``), or None
+    when it may be given."""
+    weeks = gestational_weeks(getattr(patient, "state_periods", None) or (), when)
+    verdicts = check_candidate_against_pregnancy(candidate, weeks)
     worst = max(verdicts, key=lambda v: SEVERITY_RANK[v.severity], default=None)
     return worst if worst is not None and worst.default_action == "skip" else None
 

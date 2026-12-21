@@ -28,6 +28,14 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   Issue #2924): `modules/allergy/reference_data/allergens.yaml` の各医薬品
   アレルゲンを、回避 (block) または注意 (caution) とする class に対応付け、
   交差反応は現行エビデンスに従う。
+- 薬剤 class × 妊娠 rule (`pregnancy_contraindications.yaml`、Issue #5083、
+  `check_candidate_against_pregnancy`・`pregnancy_skip_verdict`): NSAIDs は
+  妊娠 20 週 (満週数) 以降 (米国 FDA 医薬品安全性情報、2020 年 10 月 15 日。
+  抗血小板薬としてのアスピリンは例外)、ACE 阻害薬・ARB・ワルファリンは全期間。
+  週数は患者の妊娠期間の最終月経日から発注時点まで数える
+  (`gestational_weeks`)。ED の発注・持ち帰り処方の gate、入院・退院の発注 gate、
+  退院処方、外来の処方更新、休薬した薬の再開に適用する。NSAID は持ち帰り処方・
+  院内オーダー・退院処方でアセトアミノフェン (`pain_management`) に置き換える。
 - 入院中の高カリウム血症対応 (`hyperkalemia.py`、
   `hyperkalemia_response.yaml`、Issue #2981): 血清 K >= 6.0 mmol/L の
   結果 (溶血 `H*` / `L*` の検体は根拠にせず再採血する、Issue #3452) が出たら、その時刻以降退院までの ACE 阻害薬・ARB・K 保持性利尿薬の

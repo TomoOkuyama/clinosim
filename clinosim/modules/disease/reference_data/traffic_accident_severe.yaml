@@ -289,7 +289,7 @@ drugs:
     japan:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h"}
       - {drug_id: enoxaparin, dose: "2000IU SC daily"}
-      - {drug_id: celecoxib, dose: "200mg PO daily"}
+      - {drug_id: celecoxib, dose: "200mg PO daily", pregnancy_safe: false}
     us:
       - {drug_id: oxycodone, dose: "5-10mg PO q4-6h PRN"}
       - {drug_id: acetaminophen, dose: "1000mg PO q6h"}

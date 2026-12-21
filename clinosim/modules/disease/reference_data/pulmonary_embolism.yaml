@@ -308,6 +308,7 @@ drugs:
         duration_days: 90
         course: acute
         note: "Used if mechanical valve or DOAC contraindicated (JCS 2017)"
+        pregnancy_safe: false
     us:
       # US: both Rivaroxaban (EINSTEIN-PE) and Apixaban (AMPLIFY) are
       # first-line DOACs per CHEST 2021 Antithrombotic Therapy Guideline;

@@ -313,6 +313,7 @@ drugs:
         route: PO
         frequency: "daily"                 # Issue #2613: once daily, dose titrated to INR
         note: "Used if mechanical valve or DOAC contraindicated (JCS 2019)"
+        pregnancy_safe: false
     us:
       - drug_id: apixaban
         drug_class: "anticoagulant"
@@ -341,6 +342,7 @@ drugs:
         route: PO
         frequency: "daily"                 # Issue #2613: once daily, dose titrated to INR
         note: "Used if mechanical valve or DOAC contraindicated (AHA/ASA 2021)"
+        pregnancy_safe: false
 
   # High-intensity statin therapy is a Class I recommendation for all
   # ischemic stroke patients regardless of baseline LDL — AHA/ASA 2021
@@ -376,6 +378,7 @@ drugs:
         dose: "8mg PO daily"
         route: PO
         note: "ARB post-stroke (PROGRESS trial)"
+        pregnancy_safe: false
     us:
       - drug_id: amlodipine
         dose: "5-10mg PO daily"
@@ -385,6 +388,7 @@ drugs:
         dose: "10-20mg PO daily"
         route: PO
         note: "ACE-I post-stroke (PROGRESS trial)"
+        pregnancy_safe: false
 
   bp_lowering_acute:
     indication: "SBP > 185 or DBP > 110 (pre-tPA) or SBP > 220 (no tPA)"

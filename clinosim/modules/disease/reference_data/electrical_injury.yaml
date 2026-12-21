@@ -221,10 +221,10 @@ drugs:
   post_op:
     japan:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h"}
-      - {drug_id: loxoprofen, dose: "60mg PO tid"}
+      - {drug_id: loxoprofen, dose: "60mg PO tid", pregnancy_safe: false}
     us:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h"}
-      - {drug_id: ibuprofen, dose: "400mg PO tid"}
+      - {drug_id: ibuprofen, dose: "400mg PO tid", pregnancy_safe: false}
 
 target_los:
   japan:

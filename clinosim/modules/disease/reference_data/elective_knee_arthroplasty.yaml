@@ -169,14 +169,14 @@ drugs:
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
   post_op:
     japan:
-      - {drug_id: celecoxib, dose: "200mg PO daily"}
+      - {drug_id: celecoxib, dose: "200mg PO daily", pregnancy_safe: false}
       - {drug_id: enoxaparin, dose: "2000IU SC daily", route: "SC"}
     us:
       - {drug_id: oxycodone, dose: "5mg PO q4-6h PRN"}
       - {drug_id: enoxaparin, dose: "40mg SC daily", route: "SC"}
   discharge_oral:
     japan:
-      - {drug_id: celecoxib, dose: "200mg PO daily", duration_days: 14}
+      - {drug_id: celecoxib, dose: "200mg PO daily", duration_days: 14, pregnancy_safe: false}
       - {drug_id: acetaminophen, dose: "500mg PO q6h PRN", duration_days: 28, course: acute}
     us:
       - {drug_id: acetaminophen, dose: "1000mg PO q8h", duration_days: 28, course: acute}

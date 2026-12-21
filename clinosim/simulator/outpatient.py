@@ -704,6 +704,9 @@ def _resume_held_medications(
         if drug_safety.allergy_skip_verdict(med.drug_name, list(patient.allergies or [])) is not None:
             count("held_medication.resume.allergy_blocked")
             continue
+        if drug_safety.pregnancy_skip_verdict(med.drug_name, patient, visit_date) is not None:
+            count("held_medication.resume.pregnancy_blocked")  # Issue #5083
+            continue
         taking = {drug_key(m.drug_name) for m in patient.current_medications if m.drug_name}
         if held_drug_keys(hold) & taking:
             # Another drug of the held class is taken already: no second one.
@@ -876,6 +879,9 @@ def _restart_renal_holds(
         if drug_safety.allergy_skip_verdict(med.drug_name, list(patient.allergies or [])) is not None:
             count("held_medication.resume.allergy_blocked")
             continue
+        if drug_safety.pregnancy_skip_verdict(med.drug_name, patient, visit_date) is not None:
+            count("held_medication.resume.pregnancy_blocked")  # Issue #5083
+            continue
         restarted.append(dataclasses.replace(med, dose=dose))
         patient.current_medications = [*patient.current_medications, restarted[-1]]
         hold.ended_on = day
@@ -929,6 +935,8 @@ def _renewal_prescription(
     a restarted drug is issued then, not at ``visit_date``: it never reads a
     result that does not yet exist. A renewal that restarts nothing keeps
     ``visit_date``."""
+    from clinosim.modules import drug_safety
+
     # Prescription renewal.
     # Issue #452 PR 2: `patient.current_medications` is `list[HomeMedication]`
     # (introduced in PR #498). Thread `route` / `dose` / `frequency` through
@@ -984,6 +992,9 @@ def _renewal_prescription(
             getattr(p, "state_type", "") == "pregnancy" and p.is_active_at(_visit_day)
             for p in getattr(patient, "state_periods", []) or []
         )
+
+        def _pregnancy_blocks(drug_name: str) -> bool:
+            return drug_safety.pregnancy_skip_verdict(drug_name, patient, visit_date) is not None
 
         def _apply_pregnancy_substitution(med: Any) -> dict:
             entry = _preg_subs.get(med.drug_name) if _in_pregnancy else None
@@ -1067,6 +1078,9 @@ def _renewal_prescription(
                     # Issue #4785: a drug whose supply runs past the refill margin is reviewed, not renewed.
                     and not supply_covers(patient.visit_ledger, med.drug_name, med.dose, visit_date.date())
                     and not _held_for_potassium(med.drug_name, potassium)
+                    # Issue #5083: a drug the pregnancy rules out is not renewed, unless the substitution table
+                    # above swaps it for a pregnancy-safe one.
+                    and (med.drug_name in _preg_subs or not _pregnancy_blocks(med.drug_name))
                     and not allergy_blocked(
                         patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=visit_date
                     )

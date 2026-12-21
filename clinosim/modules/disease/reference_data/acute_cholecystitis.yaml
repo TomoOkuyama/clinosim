@@ -307,6 +307,7 @@ drugs:
       - drug_id: loxoprofen
         dose: "60mg PO TID PRN"
         duration_days: 5
+        pregnancy_safe: false
     us:
       - drug_id: amoxicillin_clavulanate
         dose: "875/125mg PO BID"
@@ -317,6 +318,7 @@ drugs:
       - drug_id: ibuprofen
         dose: "400mg PO q6h PRN"
         duration_days: 5
+        pregnancy_safe: false
 
 # ============================================================
 # TARGET LENGTH OF STAY
