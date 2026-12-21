@@ -108,7 +108,7 @@
 
 ## 持続する影響と終末期の経過 (Issue #4188)
 
-`sustained_complication.py` は、合併症の `sustained_state` の影響 (Issue #3827) と、合併症が加える炎症 (Issue #3838) を、原因が続く間保持する。発症時に `start_holds`、入院日ごとに一度 `advance_holds` で、乱数は使わない。fired counter の `clinical_course.sustained.started` (開始した保留ごと) と `clinical_course.sustained.advanced` (進めた保留ごと) が経路を示す。`terminal_course.py` は院内死亡の直前の数時間にその経過を与え (Issue #2985)、死亡の後の日付のオーダーと検査結果を取り除く (Issue #3280、#4039)。その測定ノイズは入院の乱数から抽出し (`apply_terminal_course(..., rng=)`)、酸素は `critical_care.oxygen_therapy` (`o2_for`・`o2_target`・`spo2_on_oxygen`) と `critical_care.oxygen_course` から、7 つの `TERMINAL_*` 定数は `_clinical_course_thresholds.py` から取る。daily loop が両方を呼ぶ。
+`sustained_complication.py` は、合併症の `sustained_state` の影響 (Issue #3827) と、合併症が加える炎症 (Issue #3838) を、原因が続く間保持する。発症時に `start_holds`、入院日ごとに一度 `advance_holds` で、乱数は使わない。`sustained_state` の項目に `direction: lower` があると、保持量を変数から差し引く (ショックの合併症は `perfusion_status` の低下を保持する。`physiology/_vital_signs_thresholds.py` のショック閾値を下回ると、バイタルサイン導出が収縮期・拡張期血圧をさらに下げるため、入院は低血圧を示し、昇圧薬開始規則が働く。Issue #5085)。fired counter の `clinical_course.sustained.started` (開始した保留ごと) と `clinical_course.sustained.advanced` (進めた保留ごと) が経路を示す。`terminal_course.py` は院内死亡の直前の数時間にその経過を与え (Issue #2985)、死亡の後の日付のオーダーと検査結果を取り除く (Issue #3280、#4039)。その測定ノイズは入院の乱数から抽出し (`apply_terminal_course(..., rng=)`)、酸素は `critical_care.oxygen_therapy` (`o2_for`・`o2_target`・`spo2_on_oxygen`) と `critical_care.oxygen_course` から、7 つの `TERMINAL_*` 定数は `_clinical_course_thresholds.py` から取る。daily loop が両方を呼ぶ。
 
 ## 有効な間の合併症のモニタリング (Issue #4175)
 

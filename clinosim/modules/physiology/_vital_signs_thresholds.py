@@ -46,6 +46,9 @@ __all__ = [
     "BP_SBP_CLAMP_MAX",
     "BP_SBP_CLAMP_MIN",
     "BP_SBP_PERFUSION_SCALE",
+    "BP_DBP_SHOCK_PERFUSION_SCALE",
+    "BP_SBP_SHOCK_PERFUSION_KNEE",
+    "BP_SBP_SHOCK_PERFUSION_SCALE",
     "BP_SBP_VOLUME_SCALE",
     "DISTRIBUTIVE_SBP_COEFF",
     "DISTRIBUTIVE_THRESHOLD",
@@ -177,6 +180,25 @@ BP, hypovolemia lowers it."""
 BP_SBP_PERFUSION_SCALE: int = 40
 """SBP drop (mmHg per unit ``(1 - perfusion_status)``) — matches
 cardiogenic-shock BP collapse."""
+
+BP_SBP_SHOCK_PERFUSION_KNEE: float = 0.35
+"""Perfusion level (``perfusion_status`` as the acute readers read it) below
+which the pressure falls faster than the linear perfusion term: cardiac output
+is too low to hold the pressure. It is the level of the ``cardiogenic_shock``
+alias of the complication risk conditions (below 0.3), plus a margin."""
+
+BP_SBP_SHOCK_PERFUSION_SCALE: int = 200
+"""Extra SBP drop (mmHg per unit of perfusion below
+:data:`BP_SBP_SHOCK_PERFUSION_KNEE`). At a perfusion of 0.1 the drop is 50 mmHg
+on top of the linear term, so a normotensive or hypertensive patient in
+cardiogenic shock falls below 90 mmHg (SBP under 90 for 30 minutes is the
+criterion of the shock definitions)."""
+
+BP_DBP_SHOCK_PERFUSION_SCALE: int = 120
+"""Extra DBP drop (mmHg per unit of perfusion below
+:data:`BP_SBP_SHOCK_PERFUSION_KNEE`). In low-output shock the diastolic
+pressure falls with the systolic one, so the mean arterial pressure drops
+below 65 mmHg (the second criterion of the shock definitions)."""
 
 BP_SBP_CLAMP_MIN: int = 60
 """Physiologic minimum SBP (mmHg) — matches severe hypotension floor

@@ -156,6 +156,10 @@ complications:
       volume_status: -0.15
       perfusion_status: -0.15
       anemia_level: 0.10
+    # Haemorrhagic shock keeps the pressure low until the bleeding is controlled: the loss of perfusion is held
+    # for 2 days, then eases by 0.2 a day. Blood is the treatment; no vasopressor is ordered (see the issue notes).
+    sustained_state:
+      perfusion_status: {level: 0.6, direction: lower, full_days: 2, fade_per_day: 0.2}
     actions: ["icu_transfer", "activate_massive_transfusion"]
 
   - name: "acute_respiratory_distress"

@@ -195,6 +195,10 @@ complications:
     state_impact:
       perfusion_status: -0.15
       cardiac_function: -0.10
+    # Cardiogenic shock is sustained hypoperfusion with hypotension (SBP below 90 mmHg or MAP below 65 mmHg for
+    # 30 minutes, Levy et al. 2015): the loss of perfusion is held for 3 days, then eases by 0.15 a day.
+    sustained_state:
+      perfusion_status: {level: 0.85, direction: lower, full_days: 3, fade_per_day: 0.15}
     actions: ["icu_transfer", "inotrope_support"]
 
   - name: "respiratory_failure"
@@ -249,6 +253,13 @@ drugs:
       - {drug_id: carperitide, dose: "0.1ug/kg/min IV", note: "JP-specific: hANP"}
     us:
       - {drug_id: nitroglycerin, dose: "5-200ug/min IV drip"}
+  escalation:  # cardiogenic shock: norepinephrine to restore perfusion pressure, dobutamine for low output (Levy et al. 2015)
+    japan:
+      - {drug_id: dobutamine, dose: "2-20ug/kg/min IV drip", indication: "cardiogenic_shock_with_low_CO"}
+      - {drug_id: norepinephrine, dose: "0.05-0.3ug/kg/min IV drip", indication: "cardiogenic_shock_with_hypotension"}
+    us:
+      - {drug_id: dobutamine, dose: "2-20ug/kg/min IV drip", indication: "cardiogenic_shock_with_low_CO"}
+      - {drug_id: norepinephrine, dose: "0.05-0.3ug/kg/min IV drip", indication: "cardiogenic_shock_with_hypotension"}
   discharge_oral:
     # Drug-catalog migration (cardiac group, META #1804): discharge_oral entries carry
     # drug_id into clinosim/codes/data/drugs.yaml. Display resolved via
