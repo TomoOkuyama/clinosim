@@ -12,7 +12,8 @@ resolves. A complication entry may therefore declare ``sustained_state``::
     sustained_state:
       coagulation_status: {level: 0.85, driver: inflammation_level, release_below: 0.3, full_days: 3}
 
-The held amount of each variable is ``level`` for ``full_days`` days from the
+``direction: lower`` takes the held amount away from the variable instead of adding it (cardiogenic
+shock holds a loss of perfusion). The held amount of each variable is ``level`` for ``full_days`` days from the
 onset, then follows the driver: ``level`` while the driver is at its onset
 value, falling linearly to zero as the driver falls to
 ``release_below``. The held amount is added to the state variable on top of
@@ -104,9 +105,10 @@ def advance_holds(state: PhysiologicalState, holds: dict[tuple[str, str], Sustai
         count("clinical_course.sustained.advanced")
         hold.days += 1
         wanted = _target(hold, state) - hold.held
+        sign = -1.0 if hold.spec.direction == "lower" else 1.0
         before = float(getattr(state, key[1]))
-        apply_state_delta(state, key[1], wanted)
+        apply_state_delta(state, key[1], sign * wanted)
         # Only what the state variable actually took (the range may cap it) can be taken back.
-        hold.held += float(getattr(state, key[1])) - before
+        hold.held += sign * (float(getattr(state, key[1])) - before)
         if hold.held <= 0.0 and _target(hold, state) <= 0.0:
             del holds[key]

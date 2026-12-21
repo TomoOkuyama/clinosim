@@ -248,10 +248,13 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     BP_DBP_CLAMP_MIN,
     BP_DBP_DISTRIBUTIVE_RATIO,
     BP_DBP_PERFUSION_SCALE,
+    BP_DBP_SHOCK_PERFUSION_SCALE,
     BP_DBP_VOLUME_SCALE,
     BP_SBP_CLAMP_MAX,
     BP_SBP_CLAMP_MIN,
     BP_SBP_PERFUSION_SCALE,
+    BP_SBP_SHOCK_PERFUSION_KNEE,
+    BP_SBP_SHOCK_PERFUSION_SCALE,
     BP_SBP_VOLUME_SCALE,
     DISTRIBUTIVE_SBP_COEFF,
     DISTRIBUTIVE_THRESHOLD,
@@ -1790,8 +1793,14 @@ def derive_vital_signs(
     # complication / LOS / mortality draws); that keeps the course unchanged while
     # still producing hypotension coherent with the already-elevated sepsis labs.
     distributive_drop = max(0.0, infl - DISTRIBUTIVE_THRESHOLD) * DISTRIBUTIVE_SBP_COEFF
+    # Low-output hypotension: below the shock knee the pressure falls faster than the linear term.
+    low_output_drop = max(0.0, BP_SBP_SHOCK_PERFUSION_KNEE - perf) * BP_SBP_SHOCK_PERFUSION_SCALE
     sbp: float = (
-        baseline.systolic_bp + vol * BP_SBP_VOLUME_SCALE - (1 - perf) * BP_SBP_PERFUSION_SCALE - distributive_drop
+        baseline.systolic_bp
+        + vol * BP_SBP_VOLUME_SCALE
+        - (1 - perf) * BP_SBP_PERFUSION_SCALE
+        - distributive_drop
+        - low_output_drop
     )
     if symp:
         sbp += symp * SYMPATHETIC_SBP_SCALE
@@ -1800,6 +1809,7 @@ def derive_vital_signs(
         baseline.diastolic_bp
         + vol * BP_DBP_VOLUME_SCALE
         - (1 - perf) * BP_DBP_PERFUSION_SCALE
+        - max(0.0, BP_SBP_SHOCK_PERFUSION_KNEE - perf) * BP_DBP_SHOCK_PERFUSION_SCALE
         - distributive_drop * BP_DBP_DISTRIBUTIVE_RATIO
     )
     if symp:

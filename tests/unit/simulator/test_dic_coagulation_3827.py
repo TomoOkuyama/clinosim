@@ -93,7 +93,7 @@ def test_every_sustained_state_and_monitoring_lab_in_the_disease_yaml_is_valid()
         for comp in protocol.complications or []:
             for var, spec in sustained_specs(comp).items():
                 assert var in canonical_state_vars()
-                assert spec.driver in canonical_state_vars()
+                assert spec.driver is None or spec.driver in canonical_state_vars()
                 checked += 1
             for lab in comp.get("monitoring_labs", []) or []:
                 assert lab_order_targets(lab), f"{disease_id}: {lab}"

@@ -22,7 +22,7 @@ See Issue #4138.
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
@@ -47,6 +47,8 @@ class SustainedEffectSpec(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     level: float = Field(gt=0.0, le=1.0)
+    # ``raise`` adds the held amount to the state variable, ``lower`` takes it away (a loss of perfusion).
+    direction: Literal["raise", "lower"] = "raise"
     # The held amount follows a driver state variable ...
     driver: str | None = None
     release_below: float = Field(default=0.0, ge=0.0, lt=1.0)

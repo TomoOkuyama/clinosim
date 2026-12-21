@@ -459,6 +459,10 @@ complications:
       perfusion_status: -0.30
       renal_function: -0.15
       ph_status: -0.10
+    # Haemorrhagic shock keeps the pressure low until the bleeding is controlled: the loss of perfusion is held
+    # for 2 days, then eases by 0.2 a day.
+    sustained_state:
+      perfusion_status: {level: 0.6, direction: lower, full_days: 2, fade_per_day: 0.2}
     actions: ["massive_transfusion_protocol", "icu_transfer", "vasopressors", "emergency_surgery_or_IR"]
 
   - name: "aspiration_pneumonia"

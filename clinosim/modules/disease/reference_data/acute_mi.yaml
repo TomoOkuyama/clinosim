@@ -517,6 +517,11 @@ complications:
       cardiac_function: -0.25
       perfusion_status: -0.30
       renal_function: -0.15
+    # Cardiogenic shock is sustained hypoperfusion with hypotension (SBP below 90 mmHg or MAP below 65 mmHg for
+    # 30 minutes, Levy et al. 2015): the loss of perfusion is held for 3 days, then eases by 0.15 a day, so the
+    # readings, the lactate and the vasopressor start of the stay follow from it.
+    sustained_state:
+      perfusion_status: {level: 0.85, direction: lower, full_days: 3, fade_per_day: 0.15}
     actions: ["vasopressor_start", "inotrope_start", "consider_IABP_Impella", "icu_transfer", "emergent_cath"]
 
   - name: "ventricular_arrhythmia"
