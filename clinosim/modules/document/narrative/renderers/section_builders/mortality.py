@@ -25,6 +25,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from clinosim.codes.drugs import drug_classes, drug_display
+from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.countries import country_code
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
@@ -42,7 +43,6 @@ from clinosim.modules.document.narrative.renderers._shared_helpers import (
 )
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section
 from clinosim.modules.document.reference_data_loaders import (
-    load_bedside_procedure_codes,
     load_death_cause_chain,
     load_death_course,
 )
@@ -718,16 +718,15 @@ def build_dc_contributing_conditions(
 
 @section("surgery_performed")
 def build_dc_surgery_performed(generator: TemplateNarrativeGenerator, ctx: NarrativeContext) -> tuple[str, list[str]]:
-    """手術 / Surgery (Issue #3537): the operative procedures of the stay
-    (the codes of ``operative_note_codes``, bedside_procedure_codes.yaml,
-    the set that gets an operative note) with their names and dates, in
-    start order; none performed reads as no surgery. Template-only, a
-    structured field of the legal form."""
+    """手術 / Surgery (Issue #3537): the surgical procedures of the stay (the
+    category the operative note is planned from, ``engine._plan_per_surgical_encounter``,
+    which includes an interventional procedure such as PCI) with their names
+    and dates, in start order; none performed reads as no surgery
+    (Issue #5088). Template-only, a structured field of the legal form."""
     lang = ctx.target_lang
-    operative = load_bedside_procedure_codes()["operative_note"]
     rows: list[tuple[datetime, str]] = []
     for proc in ctx.procedures or []:
-        if str(_o(proc, "procedure_code", "") or "").strip() not in operative:
+        if str(_o(proc, "category_code", "") or "") != SURGICAL_PROCEDURE:
             continue
         start = parse_iso_datetime(_o(proc, "start_datetime", None))
         name = procedure_prose_name(proc, lang)
