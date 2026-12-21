@@ -294,8 +294,8 @@ def convert_cif_to_fhir(
         # raw HL7 URIs leak into the facility subset; iris4h-ai feedback
         # V4/V5 P2 A).
         facility_bundle = _build_facility_bundle(hospital_config, country)
-        for entry in facility_bundle.get("entry", []):
-            resource = entry["resource"]
+        for facility_entry in facility_bundle.get("entry", []):
+            resource = facility_entry["resource"]
             specimen = _finalize_resource(resource, country, roster_map)
             if specimen is not None:
                 write(specimen)
@@ -347,8 +347,8 @@ def convert_cif_to_fhir(
                 first_seen=first_seen_by_patient.get(str((record.get("patient") or {}).get("patient_id", "")), {}),
                 directive_facts=directive_facts.get(str((record.get("patient") or {}).get("patient_id", ""))),
             )
-            for entry in bundle.get("entry", []):
-                write(entry["resource"])
+            for bundle_entry in bundle.get("entry", []):
+                write(bundle_entry["resource"])
                 n_resources += 1
             used_codes.end_bundle()
             if n_patients % 1000 == 0:
@@ -1141,18 +1141,18 @@ def _reconcile_encounters_at_snapshot(entries: list[dict], snapshot_iso: str) ->
         sh = res.get("statusHistory")
         if isinstance(sh, list):
             kept: list[dict] = []
-            for entry in sh:
-                if not isinstance(entry, dict):
-                    kept.append(entry)
+            for sh_entry in sh:
+                if not isinstance(sh_entry, dict):
+                    kept.append(sh_entry)
                     continue
-                sh_per = entry.get("period") or {}
+                sh_per = sh_entry.get("period") or {}
                 sh_start = sh_per.get("start", "")
                 if isinstance(sh_start, str) and sh_start[:10] > snapshot_iso:
                     continue  # future status transition not observed yet
                 sh_end = sh_per.get("end")
                 if isinstance(sh_end, str) and sh_end[:10] > snapshot_iso:
                     sh_per.pop("end", None)
-                kept.append(entry)
+                kept.append(sh_entry)
             if len(kept) != len(sh):
                 res["statusHistory"] = kept
     return entries
