@@ -49,6 +49,10 @@ codes:
   I25: {en: "Chronic ischemic heart disease (IHD)", ja: "慢性虚血性心疾患"}
   I48: {en: "Atrial fibrillation (AF)", ja: "心房細動"}
   I10: {en: "Hypertension (HTN)", ja: "高血圧"}
+  I12.9: {en: "Hypertensive CKD", ja: "高血圧性慢性腎臓病"}
+  I12.0: {en: "Hypertensive CKD, stage 5 / ESRD", ja: "高血圧性慢性腎臓病（ステージ5・末期腎不全）"}
+  I13.0: {en: "Hypertensive heart and CKD with heart failure", ja: "高血圧性心臓・慢性腎臓病（心不全あり）"}
+  I13.2: {en: "Hypertensive heart and CKD with heart failure, stage 5 / ESRD", ja: "高血圧性心臓・慢性腎臓病（心不全あり、ステージ5・末期腎不全）"}
   I63: {en: "Cerebral infarction (stroke)", ja: "脳梗塞"}
   I61: {en: "Hemorrhagic stroke (ICH)", ja: "脳出血"}
   I26: {en: "Pulmonary embolism (PE)", ja: "肺塞栓"}

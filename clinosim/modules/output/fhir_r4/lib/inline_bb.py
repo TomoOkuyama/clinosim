@@ -36,6 +36,7 @@ from clinosim.modules.output.fhir_r4.conditions.hai import hai_condition_ids_by_
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     carrying_condition_ids,
     encounter_diagnosis_condition_ids,
+    problem_codes_for_coding,
 )
 from clinosim.modules.output.fhir_r4.demographics.patient import (
     _build_coverage_resources,
@@ -246,6 +247,7 @@ def _bb_encounters(ctx: BundleContext) -> list[dict]:
             icu_discharge_day=_icu_out,
             deceased=_deceased,
             chronic_condition_codes=_chronic_codes,
+            problem_codes=problem_codes_for_coding(_chronic_codes, ctx.first_seen),
             record_orders=ctx.record.get("orders", []),
             patient_sex=str((ctx.patient_data or {}).get("sex", "") or ""),
             diagnosis_condition_ids=[
@@ -702,6 +704,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
             rp_number="1",
             order_in_rp=str(_order_in_rp_by_oid.get(_oid, 1)),
             chronic_condition_codes=_chronic_codes,
+            problem_codes=problem_codes_for_coding(_chronic_codes, ctx.first_seen),
             parent_order=_order_by_oid.get(_oid),
             patient_sex=str((ctx.patient_data or {}).get("sex", "") or ""),
             encounter_type=_ma_encounter_type,

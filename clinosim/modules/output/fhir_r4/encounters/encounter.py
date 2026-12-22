@@ -420,6 +420,7 @@ def _set_reason(
     patient_id: str,
     encounter_id: str,
     visit_reason_codes: list[str] | None = None,
+    problem_codes: list[str] | None = None,
 ) -> None:
     """Encounter.reasonCode (admission dx, else the chief complaint) and reasonReference.
 
@@ -441,7 +442,13 @@ def _set_reason(
     # Issue #4879: a generic visit code stands for the specific problem of its family (N18.6 on the
     # problem list of a dialysis patient), so ``reasonCode`` names the problem the visit's Condition has.
     _reason_raw = specific_problem_code(admit_dx_code, end_stage_aware_codes(list(chronic_condition_codes or [])))
-    _reason_code = map_diagnosis_code(_reason_raw, country, sex=patient_sex) if _reason_raw else ""
+    _reason_code = (
+        map_diagnosis_code(
+            _reason_raw, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes
+        )
+        if _reason_raw
+        else ""
+    )
     # Issue #360 G1 (iris4h-ai 2026-07-22): the fallback path (used when
     # admit_dx_code is empty or code_lookup returns the raw code) must
     # prefer the JP chief_complaint stashed by the simulator on JP
@@ -526,6 +533,7 @@ def _set_diagnoses(
     country: str,
     patient_sex: str,
     diagnosis_condition_ids: list[str] | None = None,
+    problem_codes: list[str] | None = None,
 ) -> None:
     """Encounter.diagnosis: the primary dx, comorbidities, the admission dx and
     every other encounter-diagnosis Condition of the encounter."""
@@ -559,10 +567,18 @@ def _set_diagnoses(
             # Issue #4911: one entry per code and role. The discharge diagnosis's own code is
             # listed once, and a generic comorbidity (F32.9, J44.9, J45.909) is not listed beside
             # the more specific code of its family that the stay carries (F32.2, J44.1, J45.901).
-            _mapped_dd = map_diagnosis_code(primary_dx_code, country, sex=patient_sex) or primary_dx_code
+            _mapped_dd = (
+                map_diagnosis_code(
+                    primary_dx_code, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes
+                )
+                or primary_dx_code
+            )
             _emitted_codes: set[str] = {_mapped_dd}
             _stating_codes = [
-                map_diagnosis_code(_c, country, sex=patient_sex) or _c for _c in chronic_condition_codes if _c
+                map_diagnosis_code(_c, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes)
+                or _c
+                for _c in chronic_condition_codes
+                if _c
             ] + [_mapped_dd]
             _rank = 2
             # Issue #3873: a redundant E11.9 is not an emitted Condition.
@@ -571,7 +587,12 @@ def _set_diagnoses(
             for _i, _ccode in enumerate(chronic_condition_codes):
                 if not _ccode or _i in _redundant_e119:
                     continue
-                _emitted_code = map_diagnosis_code(_ccode, country, sex=patient_sex) or _ccode
+                _emitted_code = (
+                    map_diagnosis_code(
+                        _ccode, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes
+                    )
+                    or _ccode
+                )
                 if _chronic_ids[_i] == _dd_ref:
                     _emitted_codes.add(_emitted_code)
                     continue  # already emitted as primary rank=1
@@ -607,10 +628,24 @@ def _set_diagnoses(
         # gates both sides so ids stay consistent). Pre-fix 45.4% of IMP
         # encounters at seed=500 p=1000 had reasonCode text with no matching
         # Condition in the patient record.
-        _mapped_admit = map_diagnosis_code(admit_dx_code, country, sex=patient_sex) if admit_dx_code else ""
-        _mapped_primary = map_diagnosis_code(primary_dx_code, country, sex=patient_sex) if primary_dx_code else ""
+        _mapped_admit = (
+            map_diagnosis_code(
+                admit_dx_code, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes
+            )
+            if admit_dx_code
+            else ""
+        )
+        _mapped_primary = (
+            map_diagnosis_code(
+                primary_dx_code, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes
+            )
+            if primary_dx_code
+            else ""
+        )
         _mapped_chronics = [
-            map_diagnosis_code(_c, country, sex=patient_sex) for _c in (chronic_condition_codes or []) if _c
+            map_diagnosis_code(_c, country, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes)
+            for _c in (chronic_condition_codes or [])
+            if _c
         ]
         # Issue #916: skip the AD entry when the admission dx is a Z-chapter
         # visit-reason code (no matching admission Condition emitted).
@@ -856,6 +891,7 @@ def _build_encounter(
     patient_sex: str = "",  # Issue #957: threads sex to sex-conditional ICD-10-CM mapping (C50)
     visit_reason_codes: list[str] | None = None,  # Issue #3008: vaccination-visit reason codes
     diagnosis_condition_ids: list[str] | None = None,  # Issue #3597: emitted encounter-diagnosis Condition ids
+    problem_codes: list[str] | None = None,  # Issue #5089: the patient's problem list over all records
     visit_condition_id: str = "",  # Issue #3657: the outpatient visit's condition (types an acute-illness visit)
     visit_type: str = "",  # Issue #3875: the outpatient visit's kind (names a check-up typed visit)
 ) -> dict:
@@ -912,6 +948,7 @@ def _build_encounter(
             patient_id,
             encounter_id,
             visit_reason_codes,
+            problem_codes,
         )
     _set_participants(resource, enc, class_code, country)
     _set_diagnoses(
@@ -924,6 +961,7 @@ def _build_encounter(
         country,
         patient_sex,
         diagnosis_condition_ids,
+        problem_codes,
     )
     # Issue #3150: the discharge outcome reads the stay's admission diagnosis,
     # which the CIF records on the clinical diagnosis rather than the encounter.

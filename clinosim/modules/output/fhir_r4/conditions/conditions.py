@@ -41,6 +41,7 @@ from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     encounter_secondary_condition_key,
     needs_admission_diagnosis_condition,
     primary_merges_into_chronic,
+    problem_codes_for_coding,
 )
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     is_chronic_primary as _encounter_primary_is_chronic,
@@ -203,6 +204,9 @@ class _ConditionContext:
     # "" (Issue #3694) and per chronic condition code (Issue #3826); empty when
     # the caller did not compute it (single-record callers).
     first_seen: Mapping[str, str] = field(default_factory=dict)
+    # The patient's problem-list codes, so a code ICD-10-CM combines with another of them is emitted as the
+    # combination code (US hypertension with CKD, Issue #5089).
+    chronic_codes: tuple[str, ...] = ()
 
     @property
     def country_code(self) -> str:
@@ -266,7 +270,7 @@ class _ConditionContext:
         return bool(self.is_inpatient and self.discharge_dt and not self.deceased)
 
     def mapped(self, code: str) -> str:
-        return map_diagnosis_code(code, self.country, sex=self.patient_sex)
+        return map_diagnosis_code(code, self.country, sex=self.patient_sex, chronic_codes=self.chronic_codes)
 
 
 def _condition_skeleton(
@@ -430,6 +434,7 @@ def _build_conditions(
     emitted beside a complication code (Issue #3873); two source codes that map to the same emitted code (JP maps
     several ICD-10-CM codes onto one MHLW code) are the same diagnosis.
     """
+    chronic_list = _end_stage_problem_list(record.get("patient", {}).get("chronic_conditions", []))
     ctx = _ConditionContext(
         patient_id=patient_id,
         country=country,
@@ -441,9 +446,11 @@ def _build_conditions(
         patient_sex=str(record.get("patient", {}).get("sex", "") or ""),
         has_labs=_record_has_lab_results(record),
         first_seen=first_seen or {},
+        chronic_codes=tuple(
+            problem_codes_for_coding([c for c in (_chronic_fields(x)[0] for x in chronic_list) if c], first_seen or {})
+        ),
     )
     dx = record.get("clinical_diagnosis", {})
-    chronic_list = _end_stage_problem_list(record.get("patient", {}).get("chronic_conditions", []))
     seen_codes: set[str] = set()
 
     conditions: list[dict] = []

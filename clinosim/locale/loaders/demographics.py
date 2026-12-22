@@ -12,6 +12,7 @@ The three ``_validate_*`` helpers are kept with the loaders they guard
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import lru_cache
 from typing import Any
 
@@ -228,7 +229,82 @@ def drug_code(drug_ref: str, country: str) -> tuple[str, str] | None:
     return (drug_system_key(code, country), code) if code else None
 
 
-def map_diagnosis_code(code: str, country: str, sex: str = "") -> str:
+class _CkdMarkers(BaseModel):
+    """How the kidney disease is recognised in a problem list."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    prefix: str
+    end_stage_markers: list[str]
+
+
+class _PrefixRule(BaseModel):
+    """A problem-list entry recognised by the start of its code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    prefix: str
+
+
+class _CombinationTargets(BaseModel):
+    """The emitted code by stage group."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    stage_1_to_4: str
+    end_stage: str
+
+
+class _HypertensiveCkdRule(BaseModel):
+    """``hypertensive_ckd`` of ``diagnosis_combinations.yaml``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    hypertension_code: str
+    ckd: _CkdMarkers
+    heart_failure: _PrefixRule
+    targets: dict[str, _CombinationTargets]
+
+
+class _DiagnosisCombinations(BaseModel):
+    """``locale/<cc>/diagnosis_combinations.yaml``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    hypertensive_ckd: _HypertensiveCkdRule | None = None
+
+
+@lru_cache(maxsize=8)
+def load_diagnosis_combinations(country: str) -> _DiagnosisCombinations:
+    """``locale/<cc>/diagnosis_combinations.yaml``: the combination-coding rules of a
+    country (no rule for a country without the file, e.g. JP; Issue #5089)."""
+    data = _load_yaml(_country_dir(country) / "diagnosis_combinations.yaml", fallback={}) or {}
+    return _DiagnosisCombinations.model_validate(data)
+
+
+def combined_diagnosis_code(code: str, country: str, chronic_codes: Sequence[str]) -> str:
+    """The combination code that replaces ``code`` for a patient whose list is ``chronic_codes``, else ``""``.
+
+    US ICD-10-CM presumes hypertension with chronic kidney disease to be hypertensive kidney disease
+    (I12.-, with heart failure I13.-; Guidelines I.C.9.a.2), so the simulator's ``I10`` is emitted as
+    that code beside the ``N18.-`` stage code. Only the emitted code changes: the record keeps ``I10``.
+    The rule is ``diagnosis_combinations.yaml`` (``hypertensive_ckd``); a country without the file, or a
+    list without the kidney disease, gets ``""``.
+    """
+    rule = load_diagnosis_combinations(country_code(country)).hypertensive_ckd
+    if rule is None or code != rule.hypertension_code:
+        return ""
+    codes = [c for c in chronic_codes if c]
+    if not any(c.startswith(rule.ckd.prefix) for c in codes):
+        return ""
+    heart_failure = any(c.startswith(rule.heart_failure.prefix) for c in codes)
+    end_stage = any(c in rule.ckd.end_stage_markers for c in codes)
+    targets = rule.targets["with_heart_failure" if heart_failure else "without_heart_failure"]
+    return targets.end_stage if end_stage else targets.stage_1_to_4
+
+
+def map_diagnosis_code(code: str, country: str, sex: str = "", chronic_codes: Sequence[str] | None = None) -> str:
     """Translate an internal chronic/history diagnosis base code to its locale code.
 
     US maps internal category/WHO codes (I50, E78, I21, ...) to billable ICD-10-CM
@@ -247,9 +323,17 @@ def map_diagnosis_code(code: str, country: str, sex: str = "") -> str:
     Dedup is intentionally done on the *internal* base code by the caller, not on the
     mapped code, so a current acute MI (primary I21.9) still suppresses a duplicate
     "old MI" chronic entry rather than emitting both.
+
+    Combination coding (Issue #5089): pass the patient's chronic codes as ``chronic_codes`` and a code that
+    ICD-10-CM combines with another of them is returned as the combination code (US ``I10`` with CKD is
+    ``I12.9`` / ``I12.0``, see :func:`combined_diagnosis_code`). Without ``chronic_codes`` the code maps alone.
     """
     if not code:
         return code
+    if chronic_codes:
+        combined = combined_diagnosis_code(code, country, chronic_codes)
+        if combined:
+            return combined
     target = load_code_mapping("diagnosis", country_code(country)).get(code, code)
     if isinstance(target, dict):
         by_sex = target.get("by_sex") or {}

@@ -8,6 +8,7 @@ byte-identical — the four class methods are now thin delegators.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -228,24 +229,29 @@ def secondary_diagnosis_codes(diagnoses: Any) -> list[str]:
     return codes
 
 
-def chronic_condition_code(code: str, country: str, sex: str = "") -> str:
+def chronic_condition_code(code: str, country: str, sex: str = "", chronic_codes: Sequence[str] | None = None) -> str:
     """The code the output emits for a patient's chronic condition stored
     under the internal key ``code`` (``map_diagnosis_code``: US ``F00`` →
-    ``F03.90``, JP identity)."""
-    return map_diagnosis_code(code, country, sex=sex) or code
+    ``F03.90``, JP identity). ``chronic_codes`` is the patient's problem list, so a
+    combination code (US ``I10`` with CKD is ``I12.9``) matches the FHIR Condition (Issue #5089)."""
+    return map_diagnosis_code(code, country, sex=sex, chronic_codes=chronic_codes) or code
 
 
-def chronic_condition_label(code: str, country: str, lang: str, sex: str = "") -> str | None:
+def chronic_condition_label(
+    code: str, country: str, lang: str, sex: str = "", chronic_codes: Sequence[str] | None = None
+) -> str | None:
     """Name of a chronic problem in prose (Issue #2994): the condition label
     (``codes.icd10.condition_label``: short name, else official display) of
     the code the output emits for it, so the narrative names the condition
     the FHIR ``Condition`` codes (US dementia ``F03.90`` "Dementia", not the
     ``F00`` category title "Dementia in Alzheimer disease"). ``None`` when
     the code has no label."""
-    return condition_label(chronic_condition_code(code, country, sex), country, lang) if code else None
+    return condition_label(chronic_condition_code(code, country, sex, chronic_codes), country, lang) if code else None
 
 
-def diagnosis_coded(code: str, country: str, lang: str, sex: str = "") -> tuple[str, str]:
+def diagnosis_coded(
+    code: str, country: str, lang: str, sex: str = "", chronic_codes: Sequence[str] | None = None
+) -> tuple[str, str]:
     """``(emitted code, name)`` of a CIF diagnosis code — a chronic condition
     or an encounter diagnosis, both stored as internal codes — for a coded
     list ("name [code]", "name（code）"; Issue #3259). The code is the one
@@ -254,7 +260,7 @@ def diagnosis_coded(code: str, country: str, lang: str, sex: str = "") -> tuple[
     for the language: the official display (English) or the clinical name
     of ``condition_label`` (Japanese: the MHLW title carries classification
     notation); either falls back to the other, then to the code."""
-    emit = chronic_condition_code(code, country, sex)
+    emit = chronic_condition_code(code, country, sex, chronic_codes)
     official = icd10_display(emit, country, lang)
     clinical = condition_label(emit, country, lang)
     if _label("coded_diagnosis_name", "source", lang, fallback="display") == "label":

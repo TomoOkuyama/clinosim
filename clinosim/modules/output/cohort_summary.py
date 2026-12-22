@@ -139,7 +139,14 @@ def build_cohort_summary(
                 los_days.append((dis - adm).total_seconds() / 86400.0)
             raw = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code") or ""
             if raw:
-                code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""))
+                code = map_diagnosis_code(
+                    raw,
+                    country,
+                    sex=str(patient.get("sex") or ""),
+                    chronic_codes=[
+                        str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)
+                    ],
+                )
                 principal.setdefault(code, set()).add(pid)
 
     by_sex: Counter[str] = Counter()
@@ -151,10 +158,10 @@ def build_cohort_summary(
         age = _age_on(patient, snapshot)
         if age is not None and bands:
             by_band[find_age_band_or_last(bands, max(age, 0))] += 1
-        for cond in patient.get("chronic_conditions") or []:
-            raw = cond.get("code") if isinstance(cond, dict) else None
+        raw_codes = [str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)]
+        for raw in raw_codes:
             if raw:
-                code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""))
+                code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""), chronic_codes=raw_codes)
                 chronic.setdefault(code, set()).add(pid)
         died_on = _date_part(patient.get("date_of_death"))
         if died_on and (not start or died_on >= start) and (not end or died_on <= end):
