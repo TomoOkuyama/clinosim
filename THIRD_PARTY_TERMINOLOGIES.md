@@ -68,7 +68,7 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 |---|---|---:|---:|
 | `bcp47` | named authority, no copy held | 11 | 0 |
 | `cdc-hsloc` | named authority, no copy held | 1 | 0 |
-| `clinosim` | written by clinosim | 940 | 1,064 |
+| `clinosim` | written by clinosim | 944 | 1,072 |
 | `dicom` | named authority, no copy held | 8 | 0 |
 | `icd10-mhlw-ja` | equals a bundled snapshot | 0 | 492 |
 | `icd10-who` | equals a bundled snapshot | 492 | 0 |
