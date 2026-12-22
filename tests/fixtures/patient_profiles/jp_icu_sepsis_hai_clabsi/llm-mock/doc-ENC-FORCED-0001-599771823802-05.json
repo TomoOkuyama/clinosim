@@ -40,10 +40,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #5 — assessment]",
-      "objective": "BP 72/58 mmHg, HR 162 回/分, RR 30 回/分, SpO2 86% (人工呼吸器管理下), T 39.0°C (直近24時間: 最高体温 40.1°C、HR 最大 168 回/分、RR 最大 32 回/分、SpO2 最低 81%)。一般状態: JCS III-300、痛み刺激に反応なし。呼吸器: 呼吸音清明、頻呼吸、SpO2 低下、酸素投与下。神経: 麻痺なし、刺激に覚醒せず、従命不可。循環器、腹部: 前日と著変なし",
+      "objective": "BP 60/35 mmHg, HR 162 回/分, RR 30 回/分, SpO2 86% (人工呼吸器管理下), T 39.0°C (直近24時間: 最高体温 40.1°C、HR 最大 168 回/分、RR 最大 32 回/分、SpO2 最低 81%)。一般状態: JCS III-300、痛み刺激に反応なし。呼吸器: 呼吸音清明、頻呼吸、SpO2 低下、酸素投与下。神経: 麻痺なし、刺激に覚醒せず、従命不可。循環器、腹部: 前日と著変なし",
       "plan": "[Mock LLM response #5 — plan]",
       "subjective": "[Mock LLM response #5 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #5 — subjective]\nO（客観） BP 72/58 mmHg, HR 162 回/分, RR 30 回/分, SpO2 86% (人工呼吸器管理下), T 39.0°C (直近24時間: 最高体温 40.1°C、HR 最大 168 回/分、RR 最大 32 回/分、SpO2 最低 81%)。一般状態: JCS III-300、痛み刺激に反応なし。呼吸器: 呼吸音清明、頻呼吸、SpO2 低下、酸素投与下。神経: 麻痺なし、刺激に覚醒せず、従命不可。循環器、腹部: 前日と著変なし\nA（評価） [Mock LLM response #5 — assessment]\nP（計画） [Mock LLM response #5 — plan]"
+    "text": "S（主観） [Mock LLM response #5 — subjective]\nO（客観） BP 60/35 mmHg, HR 162 回/分, RR 30 回/分, SpO2 86% (人工呼吸器管理下), T 39.0°C (直近24時間: 最高体温 40.1°C、HR 最大 168 回/分、RR 最大 32 回/分、SpO2 最低 81%)。一般状態: JCS III-300、痛み刺激に反応なし。呼吸器: 呼吸音清明、頻呼吸、SpO2 低下、酸素投与下。神経: 麻痺なし、刺激に覚醒せず、従命不可。循環器、腹部: 前日と著変なし\nA（評価） [Mock LLM response #5 — assessment]\nP（計画） [Mock LLM response #5 — plan]"
   }
 }

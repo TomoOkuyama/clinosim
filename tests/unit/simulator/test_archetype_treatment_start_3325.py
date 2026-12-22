@@ -6,6 +6,7 @@ nothing."""
 from __future__ import annotations
 
 import copy
+from datetime import timedelta
 
 import pytest
 
@@ -58,7 +59,6 @@ def test_septic_shock_archetype_gives_norepinephrine_from_the_shock_day(country:
     )
     shock_day = 0
     for record in records:
-        admission = record.encounters[0].admission_datetime
         # Issue #3332: the vasopressor starts from the recorded hypotension of the
         # shock day (``-VASO-D0-``), not from the archetype's fixed day.
         starts = [o for o in record.orders if o.drug_id == "norepinephrine" and "-VASO-D0-" in o.order_id]
@@ -70,5 +70,9 @@ def test_septic_shock_archetype_gives_norepinephrine_from_the_shock_day(country:
             for m in record.medication_administrations
             if m.status == "given" and "vasopressor" in drug_classes(m.drug_id or m.drug_name)
         ]
-        assert given and min((m.actual_datetime or m.scheduled_datetime) for m in given).date() == admission.date()
+        # The order of the shock day may be written late in the evening, so the first dose is checked against
+        # the order time (within 8 hours), not against the admission date.
+        assert given
+        first_dose = min((m.actual_datetime or m.scheduled_datetime) for m in given)
+        assert timedelta(0) <= first_dose - min(o.ordered_datetime for o in starts) <= timedelta(hours=8)
     assert shock_day, "no stay of six ordered norepinephrine on the shock day"
