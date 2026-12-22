@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -26,17 +25,16 @@ _CHAPTER_XX = ("V", "W", "X", "Y")
 _REFERENCE = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "encounter" / "reference_data"
 
 
-def _patient() -> SimpleNamespace:
-    return SimpleNamespace(chronic_conditions=[])
-
-
 @pytest.mark.parametrize("name", _PROTOCOLS)
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_the_visit_diagnosis_is_an_injury_and_the_external_cause_is_secondary(name: str, country: str) -> None:
+def test_the_visit_diagnosis_is_an_injury_and_the_external_cause_is_secondary(
+    name: str, country: str, patient_factory
+) -> None:
     spec = load_encounter_condition(name)
+    patient = patient_factory()
     for i in range(200):
         eid = f"ENC-{name}-{i}"
-        principal = ed_diagnosis_code(spec, _patient(), country=country, encounter_id=eid)
+        principal = ed_diagnosis_code(spec, patient, country=country, encounter_id=eid)
         assert principal[0] == "S", principal
         cause = external_cause_code(spec, eid, country)
         assert cause and cause[0] in _CHAPTER_XX, cause
