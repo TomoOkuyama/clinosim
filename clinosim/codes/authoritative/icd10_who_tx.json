@@ -7,13 +7,13 @@
     "source_content_note": "The source CodeSystem is marked content=complete (all 13,831 WHO ICD-10 concepts). The snapshot filters to codes clinosim emits (320) so shipped size stays small; unlike the fragment-content YJ snapshot, missing codes here mean clinosim references a WHO code that does not exist upstream (typically ICD-10-CM-only sub-granularity or legacy codes), not an incomplete fragment. Session 59 #284: I84 → K64.9, R33.9 → R33, S62.9 → S62.8 to align with HAPI ICD-10 2019-covid-expanded (86 v5 errors closed).",
     "fetched_from": "https://github.com/iryohjoho/fhir-jp-validator tx-server-build/",
     "extracted_at": "2026-07-19",
-    "clinosim_codes_total": 492,
-    "clinosim_codes_in_source": 361,
+    "clinosim_codes_total": 497,
+    "clinosim_codes_in_source": 366,
     "clinosim_codes_missing_from_source": [
       "S67.2"
     ],
     "note": "WHO ICD-10 authoritative displays for the codes clinosim emits.",
-    "later_additions": "T22.2 and T23.2 (Issue #3279), E11.2, E11.3 and E11.4 (Issue #3259), G35, I69.1 and I69.3 (Issue #3327), R57.2 (Issue #3269) were added on 2026-11-16 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). T20.0, T21.0, T22.0, T23.0, T24.0, T25.0 (Issue #3258, tx.fhir.org $lookup 2026-11-18). J14 and J15.5 (Issue #3645) were added on 2026-11-24 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A40.3, A41.3 and A41.8 (Issue #3833) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A04.7, A49.9, E16.2, E87.5, E87.6, J98.1, L89.9, N15.1 and R56.8 (Issue #3872) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). D68.4, D69.1, D75.8, E46, E87.8, F06.3, G56.1, G62.8, G91.1, G93.4, I24.1, I27.2, I47.2, I51.8, I82.8, I87.0, I89.0, J11.8, J70.8, J81, J86.9, J91, K63.1, K76.8, K86.3, K86.8, K91.8, M62.8, R57.8, T79.6, T81.3 and T81.4 (Issue #3872, the remaining in-hospital complication diagnosis codes) were added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). I42.8 (Issue #3907) was added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). N18.5 (Issue #4644, the JP code for end stage renal disease on dialysis) was added on 2026-12-07 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). E03.9, E78.5, E79.0, F10.3, F11.3, F10.4, F20, F20.9, F31, F31.9, F32.9, F32.2, F33, F33.9, F33.2, F41.1, H26.9, I25.9, J21.9, H66.9, K21.9, K59.0, L20, L22, P07, P22, P59, O03, O04, O80, O82, M17.9, M54.9, M81.9, S01, S01.0, S01.4, S01.5, S01.8, S51, S51.8, S61, S61.0, S61.8, S81, S81.8, T40.4, Z34, Z37, Z38, Z39, C16, C15, C15.9, C18.9, C22, C22.9, C25, C25.9, C34.9, C50.9, C67, C67.9 and C71 (the codes of icd-10.yaml that the snapshot did not yet hold, found by the display provenance check, Issue #4818) were added on 2026-12-12 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded)."
+    "later_additions": "T22.2 and T23.2 (Issue #3279), E11.2, E11.3 and E11.4 (Issue #3259), G35, I69.1 and I69.3 (Issue #3327), R57.2 (Issue #3269) were added on 2026-11-16 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). T20.0, T21.0, T22.0, T23.0, T24.0, T25.0 (Issue #3258, tx.fhir.org $lookup 2026-11-18). J14 and J15.5 (Issue #3645) were added on 2026-11-24 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A40.3, A41.3 and A41.8 (Issue #3833) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). A04.7, A49.9, E16.2, E87.5, E87.6, J98.1, L89.9, N15.1 and R56.8 (Issue #3872) were added on 2026-11-26 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). D68.4, D69.1, D75.8, E46, E87.8, F06.3, G56.1, G62.8, G91.1, G93.4, I24.1, I27.2, I47.2, I51.8, I82.8, I87.0, I89.0, J11.8, J70.8, J81, J86.9, J91, K63.1, K76.8, K86.3, K86.8, K91.8, M62.8, R57.8, T79.6, T81.3 and T81.4 (Issue #3872, the remaining in-hospital complication diagnosis codes) were added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). I42.8 (Issue #3907) was added on 2026-11-27 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). N18.5 (Issue #4644, the JP code for end stage renal disease on dialysis) was added on 2026-12-07 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). E03.9, E78.5, E79.0, F10.3, F11.3, F10.4, F20, F20.9, F31, F31.9, F32.9, F32.2, F33, F33.9, F33.2, F41.1, H26.9, I25.9, J21.9, H66.9, K21.9, K59.0, L20, L22, P07, P22, P59, O03, O04, O80, O82, M17.9, M54.9, M81.9, S01, S01.0, S01.4, S01.5, S01.8, S51, S51.8, S61, S61.0, S61.8, S81, S81.8, T40.4, Z34, Z37, Z38, Z39, C16, C15, C15.9, C18.9, C22, C22.9, C25, C25.9, C34.9, C50.9, C67, C67.9 and C71 (the codes of icd-10.yaml that the snapshot did not yet hold, found by the display provenance check, Issue #4818) were added on 2026-12-12 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded). S13.4, S30.0, S39.0, S40.0 and S80.0 (Issue #5086) were added on 2026-12-21 from tx.fhir.org CodeSystem/$lookup on http://hl7.org/fhir/sid/icd-10 (ICD-10-EN 2019-covid-expanded)."
   },
   "concept": [
     {
@@ -11806,6 +11806,31 @@
           "valueString": "dialysis preparation, treatment or session[Z49.-]"
         }
       ]
+    },
+    {
+      "code": "S13.4",
+      "display": "Sprain and strain of cervical spine",
+      "definition": "Sprain and strain of cervical spine"
+    },
+    {
+      "code": "S30.0",
+      "display": "Contusion of lower back and pelvis",
+      "definition": "Contusion of lower back and pelvis"
+    },
+    {
+      "code": "S39.0",
+      "display": "Injury of muscle and tendon of abdomen, lower back and pelvis",
+      "definition": "Injury of muscle and tendon of abdomen, lower back and pelvis"
+    },
+    {
+      "code": "S40.0",
+      "display": "Contusion of shoulder and upper arm",
+      "definition": "Contusion of shoulder and upper arm"
+    },
+    {
+      "code": "S80.0",
+      "display": "Contusion of knee",
+      "definition": "Contusion of knee"
     }
   ]
 }

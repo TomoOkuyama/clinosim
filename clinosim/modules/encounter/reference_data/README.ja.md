@@ -39,6 +39,7 @@
 | `at_least_one` | 治療項目で使う。同じグループ名の項目 (痛みを伴う受診の鎮痛薬) はこれまでどおり `probability` で 1 つずつ抽選し、どれも処方されなかったときは `probability` を相対的な重みとして 1 つを追加する (安全ゲートで除外された薬は次の薬に譲る)。この選択は受診 ID を種とする専用の乱数列を使うので、他の抽選はずれない。 | グループ名 |
 | `drug_id`, `given_as`, `given_when`, `purpose` | 予定受診の薬で使う。`drug_id` は受診が薬を指示・投与することを表す。`given_as` は `sedation` (鎮静) か `treatment` (治療)。`purpose` は理由を各言語で述べる。`given_when` は、確率ではなく検査値 (`lab`) が限界値 (`below`) を下回る間だけ投与する。 | 文字列 |
 | `diagnosis_variants` の各項目 (`weight`, `codes`, `site`, `body_site_snomed`) | 受診の診断候補 1 つ。相対的な重み、国ごとのコード (`us`, `jp`)、創傷では検査の条件となる部位グループと身体部位の SNOMED CT コード。記録文テンプレートの `group__name` 形式のリスト (例 `wound__site`) は、候補と同じ順序で対応する。 | 重み; コード |
+| `external_cause` | 外傷の受診で、国ごと (`us`, `jp`) に、傷病コードの横に副診断として記録する外因コード (`code`) と重み (`weight`) の一覧。外因コード (第 XX 章: V, W, X, Y) は主診断にならないため、`icd10_code` や `diagnosis_variants` には置けない (置くと読み込みに失敗する)。 | コード; 重み |
 | `follow_up_by_closure` | 創の閉鎖方法 (縫合・ステープラー・接着剤) ごとの退院時の指示。`return_days` は再診の目安を `[最初, 最後]` の日数で表す。 | 日 |
 | `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。 | 年あたりの割合; 日; 割合 |
 | `planned` | 書き留めたがまだモデル化していない案。どのコードも読まない。 | 任意 |

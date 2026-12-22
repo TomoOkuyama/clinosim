@@ -58,8 +58,10 @@ def surgery_for_diagnosis(protocol: Any, code: str, severity: str) -> tuple[bool
 
 def external_cause_code(protocol: Any, encounter_id: str, country: str) -> str:
     """The external-cause code recorded for the stay in ``country`` ("" when the
-    protocol lists none for it)."""
-    entries = ((getattr(protocol, "external_cause", None) or {}).get(country_slot(country))) or []
+    protocol lists none for it). ``protocol`` is a disease protocol or, for an
+    ED injury visit (Issue #5086), the encounter protocol's raw dict."""
+    block = protocol.get("external_cause") if isinstance(protocol, dict) else getattr(protocol, "external_cause", None)
+    entries = (block or {}).get(country_slot(country)) or []
     if not entries:
         return ""
     return determinism.sha_weighted_choice(

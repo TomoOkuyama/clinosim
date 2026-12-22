@@ -15,8 +15,15 @@
 #   weight among visits, not a percentage.
 # Source: modelling choice of this simulator (metadata.source: clinosim); the head-CT rules cite NICE
 #   NG232 (2023) and Dubucs et al., PLOS Med 2026, as named at the comments.
-# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: W19.XXXA =
-#   ICD-10-CM unspecified fall, initial encounter. Anticoagulant = blood thinner. Intracranial
+#   The coding rule (external cause never principal) is ICD-10-CM Official Guidelines I.C.20, read at findicd10.com/icd10-guidelines/chapter-20-external-causes, and the WHO ICD-10 chapter XX note, read at icd.who.int/browse10/2019/en.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: S30.0XXA /
+#   S80.01XA / S40.011A = ICD-10-CM bruise of the lower back and pelvis / right knee / right shoulder, initial
+#   encounter (WHO ICD-10: S30.0 / S80.0 / S40.0). W19.XXXA = ICD-10-CM unspecified fall, initial encounter
+#   (WHO: W19).
+#   External cause = the ICD-10 chapter XX code that says how the injury happened; it is never the principal
+#   diagnosis (ICD-10-CM Official Guidelines I.C.20; WHO ICD-10 chapter XX note), so the visit is coded with the
+#   injury and the cause is a secondary diagnosis.
+#   Anticoagulant = blood thinner. Intracranial
 #   haemorrhage = bleeding inside the skull. VKA / DOAC = warfarin-type / newer oral blood thinners. CT
 #   = computed tomography scan. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by
 #   mouth / into a vein / into a muscle.
@@ -27,7 +34,19 @@ metadata:
   source: clinosim
 
 condition_id: elderly_fall
-icd10_code: "W19.XXXA"
+# Issue #5086: the visit is coded with the bruise the fall caused (the protocol's discharge advice reads "no
+# fracture; soft tissue injury") and the fall is the secondary external-cause code. The sites and shares are
+# clinosim estimates. Codes: checked in the NLM Clinical Tables (ICD-10-CM) and on tx.fhir.org (WHO ICD-10).
+# Index i of the fall__site lists in the ED note template is diagnosis_variants[i].
+diagnosis_variants:
+  - {weight: 0.40, codes: {us: "S30.0XXA", jp: "S30.0"}}    # contusion of lower back and pelvis
+  - {weight: 0.30, codes: {us: "S80.01XA", jp: "S80.0"}}    # contusion of right knee
+  - {weight: 0.30, codes: {us: "S40.011A", jp: "S40.0"}}    # contusion of right shoulder
+external_cause:
+  us:
+    - {code: "W19.XXXA", weight: 1.0}
+  jp:
+    - {code: "W19", weight: 1.0}
 chief_complaint:
   en: "Fall at home, no loss of consciousness"
   ja: "自宅での転倒（意識消失なし）"
@@ -97,8 +116,8 @@ narrative:
       en: '{chief_complaint_en} complaint'
       ja: '{chief_complaint_ja}の訴え'
     hpi:
-      en: "Fell at home {onset_en} without loss of consciousness."
-      ja: "{onset_ja}に自宅で転倒、意識消失なし。"
+      en: "Fell at home {onset_en} without loss of consciousness, with pain and bruising of the {fall__site_en}."
+      ja: "{onset_ja}に自宅で転倒、意識消失なし。{fall__site_ja}の疼痛と皮下出血あり。"
     physical_exam:
       en:
         general: 'Alert and oriented, {appearance_en}'
@@ -110,6 +129,11 @@ narrative:
         heent: "頭皮に血腫・裂創なし"
         musculoskeletal: "下肢の短縮・外旋なし、股関節の運動痛なし、脊柱の骨性圧痛なし"
         neurological: "局所神経脱落所見なし"
+    variants_by_diagnosis: [fall]
+    variants:
+      fall__site:
+        en: ["lower back and pelvis", "right knee", "right shoulder"]
+        ja: ["下背部・骨盤部", "右膝", "右肩"]
     ed_workup_summary:
       en: '{lab_summary_en}, {imaging_summary_en}'
       ja: '{lab_summary_ja}、{imaging_summary_ja}'

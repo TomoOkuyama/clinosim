@@ -287,6 +287,11 @@ codes:
   S36.1: {en: "Liver or gallbladder injury", ja: "肝・胆嚢損傷"}
   S52.9: {en: "Forearm fracture", ja: "前腕骨折"}
   S62.8: {en: "Hand fracture", ja: "手の骨折"}
+  S13.4: {en: "Neck sprain", ja: "頚椎捻挫"}
+  S30.0: {en: "Bruise of the lower back and pelvis", ja: "下背部・骨盤部の打撲"}
+  S39.0: {en: "Lower-back muscle strain", ja: "腰部の筋損傷"}
+  S40.0: {en: "Bruise of the shoulder", ja: "肩の打撲"}
+  S80.0: {en: "Bruise of the knee", ja: "膝の打撲"}
   S67.8: {en: "Crush injury of the hand", ja: "手の挫滅損傷"}
   S68.1: {en: "Traumatic finger amputation", ja: "外傷性手指切断"}
   S72.0: {en: "Femoral neck fracture", ja: "大腿骨頚部骨折"}

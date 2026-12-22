@@ -480,6 +480,16 @@ class _DiagnosisVariant(BaseModel):
         return value
 
 
+class _ExternalCause(BaseModel):
+    """One weighted external-cause code of an ED injury visit (Issue #5086),
+    drawn per visit by ``simulator.injury_coding.external_cause_code``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    weight: float = Field(gt=0.0)
+
+
 # A strength written in a drug name ("Ibuprofen 400mg", "Amoxicillin/clavulanate
 # 875/125mg"); a discharge prescription item carries it as its dose unless the
 # entry declares one.
@@ -790,6 +800,11 @@ class EncounterConditionProtocol(BaseModel):
     # varies per visit (Issue #3279); a protocol has exactly one of them.
     icd10_code: str | None = None
     diagnosis_variants: list[_DiagnosisVariant] = []
+    # Issue #5086: the secondary external-cause code of an injury visit, per
+    # country slot (``us`` / ``jp``). The visit's principal diagnosis is the
+    # injury (``icd10_code`` / ``diagnosis_variants``); a chapter XX code is
+    # never the first-listed diagnosis.
+    external_cause: dict[str, list[_ExternalCause]] = {}
     chief_complaint: str | dict[str, str]  # str or {en: "...", ja: "..."}
     encounter_type: str
     department: str
@@ -908,6 +923,26 @@ class EncounterConditionProtocol(BaseModel):
                 raise ValueError(
                     f"{self.condition_id}: discharge_instructions when_ordered names treatments {unknown} not ordered"
                 )
+        return self
+
+    @field_validator("external_cause")
+    @classmethod
+    def _external_cause_country_slots(cls, value: dict[str, list[_ExternalCause]]) -> dict[str, list[_ExternalCause]]:
+        known = {c.lower() for c in supported_countries()}
+        unknown = sorted(set(value) - known)
+        if unknown:
+            raise ValueError(f"external_cause: unknown country slot(s) {unknown}; expected {sorted(known)}")
+        return value
+
+    @model_validator(mode="after")
+    def _principal_is_not_external_cause(self) -> EncounterConditionProtocol:
+        """A chapter XX (V, W, X, Y) code is never the visit's principal
+        diagnosis (ICD-10-CM Official Guidelines I.C.20; WHO ICD-10 chapter XX
+        note): it is listed under ``external_cause`` beside an injury code."""
+        principal = [self.icd10_code or ""] + [c for v in self.diagnosis_variants for c in v.codes.values()]
+        bad = sorted({c for c in principal if c[:1].upper() in {"V", "W", "X", "Y"}})
+        if bad:
+            raise ValueError(f"{self.condition_id}: external-cause code(s) {bad} cannot be the principal diagnosis")
         return self
 
     @model_validator(mode="after")
