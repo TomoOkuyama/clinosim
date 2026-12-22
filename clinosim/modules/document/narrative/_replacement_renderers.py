@@ -56,6 +56,7 @@ def _render_chronic_list(chronic: list, lang: str = "en", *, country: str) -> st
     """
 
     parts = []
+    problem_codes = [str(c if isinstance(c, str) else _get(c, "code", "") or "") for c in (chronic or [])]
     for c in (chronic or [])[:15]:
         if isinstance(c, str):
             parts.append(c)
@@ -85,8 +86,8 @@ def _render_chronic_list(chronic: list, lang: str = "en", *, country: str) -> st
                 chronic_condition_label,
             )
 
-            resolved = chronic_condition_label(code, country, lang) or ""
-            code = chronic_condition_code(code, country)
+            resolved = chronic_condition_label(code, country, lang, chronic_codes=problem_codes) or ""
+            code = chronic_condition_code(code, country, chronic_codes=problem_codes)
             if resolved and resolved != code:
                 display = resolved
         if display and code:

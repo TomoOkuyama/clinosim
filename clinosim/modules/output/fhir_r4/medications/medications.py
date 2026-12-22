@@ -1880,6 +1880,7 @@ def _build_ma_reason_block(
     encounter_id: str,
     country_code: str,
     patient_sex: str,
+    problem_codes: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]] | None:
     """Compose (reasonReference, reasonCode) MA fragments from the
     primary diagnosis code. Returns ``None`` when ``primary_dx_code``
@@ -1894,7 +1895,9 @@ def _build_ma_reason_block(
     cond_ref = primary_condition_ref_from_codes(primary_dx_code, chronic_condition_codes, patient_id, encounter_id)
     reason_reference = [{"reference": f"Condition/{cond_ref}"}]
     # Issue #350: route through system_key_for("diagnosis", country).
-    _mapped_dx_code = map_diagnosis_code(primary_dx_code, country_code, sex=patient_sex)
+    _mapped_dx_code = map_diagnosis_code(
+        primary_dx_code, country_code, sex=patient_sex, chronic_codes=problem_codes or chronic_condition_codes
+    )
     # Issue #3027: the ICD display and the localized diagnosis label (the
     # referenced Condition's ``code.text``), like every other coded reason.
     reason_code = [
@@ -1980,6 +1983,7 @@ def _build_medication_admin(
     chronic_condition_codes: list[str] | None = None,
     parent_order: dict | None = None,
     patient_sex: str = "",  # Issue #957: threads sex to sex-conditional ICD-10-CM mapping (C50)
+    problem_codes: list[str] | None = None,  # Issue #5089: the patient's problem list over all records
     encounter_type: str = "inpatient",
     attribution: EncounterAttribution | None = None,
     occurrence: int = 0,
@@ -2118,6 +2122,7 @@ def _build_medication_admin(
         encounter_id,
         country_code,
         patient_sex,
+        problem_codes,
     )
     if reason_pair is not None:
         # Issue #916 / #3597: a visit-reason Z-code (screening, follow-up) has

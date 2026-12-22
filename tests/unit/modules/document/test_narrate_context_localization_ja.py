@@ -259,9 +259,9 @@ def test_render_chronic_list_multiple_icd_codes_all_resolved():
         {"code": "C34", "system": "icd-10-cm"},
     ]
     en = _render_chronic_list(chronic, lang="en", country="US")
-    # I10 → hypertension family, N18 → chronic kidney, C34 → lung.
+    # I10 with N18 → hypertensive CKD (Issue #5089), N18 → chronic kidney, C34 → lung.
     # Issue #2994: the codes are the ones the US output emits.
-    for token in ("hypertension", "(I10)", "(N18.9)", "CKD G4", "(C34.90)"):
+    for token in ("hypertensive ckd", "(I12.9)", "(N18.9)", "CKD G4", "(C34.90)"):
         assert token.lower() in en.lower(), f"missing {token!r} in {en!r}"
 
 

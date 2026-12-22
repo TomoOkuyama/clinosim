@@ -32,6 +32,8 @@ the encounter-DD role purely through `Encounter.diagnosis[0].condition + use=DD`
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+
 from clinosim.codes import system_key_for
 from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import map_diagnosis_code
@@ -123,6 +125,16 @@ def end_stage_aware_codes(codes: list[str]) -> list[str]:
     if DIALYSIS_STATUS_CODE not in codes:
         return list(codes)
     return [DIALYSIS_CKD_CODE if c == DIALYSIS_CKD_SOURCE_CODE else c for c in codes]
+
+
+def problem_codes_for_coding(record_codes: Sequence[str], first_seen: Mapping[str, str]) -> list[str]:
+    """The patient's problem-list codes across all records: this record's codes, then the codes
+    any record of the patient carries (the keys of ``first_seen``, Issue #3826). A Condition of the
+    problem list is one resource per patient (the first record's copy is the one kept), so a code
+    ICD-10-CM combines with a later-recorded one (US hypertension with kidney disease first
+    recorded in a later record, Issue #5089) is chosen from the whole list, in every record."""
+    extra = [c for c in first_seen if c and not c.startswith("birth:") and c not in record_codes]
+    return [*record_codes, *extra]
 
 
 def chronic_condition_ranks(codes: list[str]) -> list[int]:

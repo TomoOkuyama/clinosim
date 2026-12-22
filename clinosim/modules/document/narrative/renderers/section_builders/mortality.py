@@ -649,13 +649,14 @@ def build_dc_contributing_conditions(
     if parts:
         facts.append("ctx.diagnoses[0].secondary_diagnosis_codes")
     chronic_start = len(parts)
+    problem_codes = [str(_o(c, "code", "") or (c if isinstance(c, str) else "")) for c in conds]
     for c in list(conds):
         code_val = _o(c, "code", "") or (c if isinstance(c, str) else "")
         if not code_val or not relevance.is_contributing(code_val):
             continue
         # Issue #2994: the code the output emits and its display (US
         # dementia F03.90, not the internal F00 category).
-        emit, display = diagnosis_coded(code_val, country_code(ctx.locale), lang, _sex(ctx))
+        emit, display = diagnosis_coded(code_val, country_code(ctx.locale), lang, _sex(ctx), problem_codes)
         if emit[:3] in cause_categories:
             continue
         parts.append(t("list_item.inline_dx_with_code", lang, display=display, code=emit))
@@ -1228,11 +1229,12 @@ def build_dds_complications_and_comorbidities(
         without_redundant_uncomplicated_diabetes(_o(ctx.patient, "chronic_conditions", []) or []) if ctx.patient else []
     )
     cond_labels: list[str] = []
+    problem_codes = [str(_o(c, "code", "") or (c if isinstance(c, str) else "")) for c in conds]
     for c in conds:
         code_val = _o(c, "code", "") or (c if isinstance(c, str) else "")
         if not code_val:
             continue
-        emit, disp = diagnosis_coded(code_val, country, lang, _sex(ctx))
+        emit, disp = diagnosis_coded(code_val, country, lang, _sex(ctx), problem_codes)
         cond_labels.append(t("list_item.inline_dx_with_code", lang, display=disp, code=emit))
     if cond_labels:
         facts.append("ctx.patient.chronic_conditions")

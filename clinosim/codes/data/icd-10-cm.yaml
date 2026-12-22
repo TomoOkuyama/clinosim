@@ -569,6 +569,16 @@ codes:
   J44.9: {}
   N18.9: {}
   N18.6: {}
+  # Hypertension with chronic kidney disease (Issue #5089): the combination codes the US diagnosis
+  # combination table (locale/us/diagnosis_combinations.yaml) emits in place of I10.
+  I12.0:
+    ja: 高血圧性慢性腎臓病（ステージ5または末期腎疾患）
+  I12.9:
+    ja: 高血圧性慢性腎臓病（ステージ1～4または詳細不明の慢性腎臓病）
+  I13.0:
+    ja: 高血圧性心臓・慢性腎臓病（心不全を伴い、ステージ1～4または詳細不明の慢性腎臓病）
+  I13.2:
+    ja: 高血圧性心臓・慢性腎臓病（心不全を伴い、ステージ5または末期腎疾患）
   I25.10:
     ja: 冠状動脈硬化症（自己冠動脈、狭心症を伴わない）
   M81.0:

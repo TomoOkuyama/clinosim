@@ -537,7 +537,11 @@ def procedure_reason_codes(
         ]
     patient = (record or {}).get("patient") or {}
     sex = str(patient.get("sex", "") or "") if isinstance(patient, dict) else ""
-    emit_code = map_diagnosis_code(dx_code, country, sex=sex)
+    chronic_codes = [
+        str(c if isinstance(c, str) else get_attr_or_key(c, "code", ""))
+        for c in (patient.get("chronic_conditions", []) if isinstance(patient, dict) else []) or []
+    ]
+    emit_code = map_diagnosis_code(dx_code, country, sex=sex, chronic_codes=chronic_codes)
     if emit_code != dx_code:
         dx_code, dx_display = emit_code, ""
     display = dx_display or (registry_display(icd_key, dx_code, lang) or dx_code)

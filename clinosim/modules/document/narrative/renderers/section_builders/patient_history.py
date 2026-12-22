@@ -88,6 +88,7 @@ def build_past_medical_history(generator: TemplateNarrativeGenerator, ctx: Narra
     country = country_code(ctx.locale)
     sex = str(_o(patient, "sex", "") or "")
     lines = []
+    problem_codes = [str(_o(c, "code", "") or "") for c in conditions]
     known_labs = prior_lab_values(ctx, include_own=True)
     for cond in conditions:
         code = _o(cond, "code", "")
@@ -104,7 +105,7 @@ def build_past_medical_history(generator: TemplateNarrativeGenerator, ctx: Narra
             stage = known_stage
         elif stage and stage_from_pending_lab(ctx, str(code), str(stage)):
             stage = ""
-        emit_code, display = diagnosis_coded(code, country, lang, sex)
+        emit_code, display = diagnosis_coded(code, country, lang, sex, problem_codes)
         # Phase 1c-6 (2026-09-23): localize the severity /
         # persistence descriptor via ``_localize_stage`` so JA
         # emits 「気管支喘息 (軽度持続) [J45]」 rather than
