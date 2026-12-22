@@ -28,7 +28,11 @@ from clinosim.modules.clinical_course.complication_dx import complication_diagno
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._drug_names import administered_drug_label, order_drug_text
 from clinosim.modules.document.narrative._prescription_line import prescription_bits
-from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, secondary_diagnosis_codes
+from clinosim.modules.document.narrative.renderers._shared_helpers import (
+    diagnosis_coded,
+    patient_problem_codes,
+    secondary_diagnosis_codes,
+)
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section, section_builder
 from clinosim.types.document import NarrativeContext
 
@@ -171,7 +175,9 @@ def build_discharge_diagnoses(generator: TemplateNarrativeGenerator, ctx: Narrat
         if not code:
             continue
         # Issue #3259: the emitted code and its prose name.
-        code, display = diagnosis_coded(code, country_code(ctx.locale), ctx.target_lang)
+        code, display = diagnosis_coded(
+            code, country_code(ctx.locale), ctx.target_lang, chronic_codes=patient_problem_codes(ctx)
+        )
         if display and display != code:
             parts.append(t("list_item.inline_dx_with_code", lang, display=display, code=code))
         else:
@@ -223,7 +229,7 @@ def _secondary_diagnoses(ctx: NarrativeContext, diagnoses: list) -> list[str]:
     # a mixed admission), which the FHIR output codes as secondary Conditions.
     for code in secondary_diagnosis_codes(diagnoses):
         seen.add(diagnosis_category(code))
-        emitted, display = diagnosis_coded(code, country, lang, sex)
+        emitted, display = diagnosis_coded(code, country, lang, sex, patient_problem_codes(ctx))
         items.append(
             t("list_item.inline_dx_with_code", lang, display=display, code=emitted) if display != emitted else emitted
         )
@@ -232,7 +238,7 @@ def _secondary_diagnoses(ctx: NarrativeContext, diagnoses: list) -> list[str]:
         if not code or diagnosis_category(code) in seen:
             continue
         seen.add(diagnosis_category(code))
-        emitted, display = diagnosis_coded(code, country, lang, sex)
+        emitted, display = diagnosis_coded(code, country, lang, sex, patient_problem_codes(ctx))
         items.append(
             t("list_item.inline_dx_with_code", lang, display=display, code=emitted) if display != emitted else emitted
         )
@@ -255,7 +261,9 @@ def _secondary_diagnoses(ctx: NarrativeContext, diagnoses: list) -> list[str]:
         carried = carried_by_name.get(key)
         if carried and carried.get("carrier") in ("chronic", "complication") and carried.get("carrying_code"):
             label = complication_label(token, lang)
-            emitted, _display = diagnosis_coded(str(carried["carrying_code"]), country, lang, sex)
+            emitted, _display = diagnosis_coded(
+                str(carried["carrying_code"]), country, lang, sex, patient_problem_codes(ctx)
+            )
             if label and label not in names:
                 names.add(label)
                 items.append(t("list_item.inline_dx_with_code", lang, display=label, code=emitted))

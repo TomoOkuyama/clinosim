@@ -6,6 +6,7 @@ leaf data, shared helpers, and stdlib/first-party deps — never the adapter.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
@@ -158,6 +159,7 @@ def _build_procedure(
     record: dict | None = None,
     attribution: EncounterAttribution | None = None,
     occurrence: int = 0,
+    problem_codes: Sequence[str] | None = None,
 ) -> dict:
     """Build FHIR Procedure resource; its encounter is the one ``attribution``
     gives for the procedure's start (Issue #4193). ``occurrence`` is the rank
@@ -431,7 +433,7 @@ def _build_procedure(
     # backwards compatibility of CY7-17 assertions.
     if not resource.get("reasonCode"):
         resource["reasonCode"] = procedure_reason_codes(
-            record, country, encounter_id=enc_id, indication_code=_indication
+            record, country, encounter_id=enc_id, indication_code=_indication, problem_codes=problem_codes
         )
 
     # bodySite (SNOMED)
@@ -486,7 +488,11 @@ def _build_procedure(
 
 
 def procedure_reason_codes(
-    record: dict | None, country: str, encounter_id: str | None = None, indication_code: str = ""
+    record: dict | None,
+    country: str,
+    encounter_id: str | None = None,
+    indication_code: str = "",
+    problem_codes: Sequence[str] | None = None,
 ) -> list[dict]:
     """``Procedure.reasonCode`` from the encounter's clinical diagnosis
     (session-88j P2-5a / Issue #816), shared by the CIF-procedure and the
@@ -541,7 +547,7 @@ def procedure_reason_codes(
         str(c if isinstance(c, str) else get_attr_or_key(c, "code", ""))
         for c in (patient.get("chronic_conditions", []) if isinstance(patient, dict) else []) or []
     ]
-    emit_code = map_diagnosis_code(dx_code, country, sex=sex, chronic_codes=chronic_codes)
+    emit_code = map_diagnosis_code(dx_code, country, sex=sex, chronic_codes=problem_codes or chronic_codes)
     if emit_code != dx_code:
         dx_code, dx_display = emit_code, ""
     display = dx_display or (registry_display(icd_key, dx_code, lang) or dx_code)

@@ -37,6 +37,7 @@ from clinosim.modules.disease.protocol import working_diagnosis_code
 from clinosim.modules.document.narrative._narrative_utils import _autopsy_performed_sha256
 from clinosim.modules.document.narrative.renderers._shared_helpers import (
     diagnosis_coded,
+    patient_problem_codes,
     procedure_names,
     procedure_prose_name,
     secondary_diagnosis_codes,
@@ -172,7 +173,9 @@ def _complication_key(name: object) -> str:
 
 
 def _coded_cause(code: str, ctx: NarrativeContext, fact: str, onset: datetime | None = None) -> _Cause:
-    emit, display = diagnosis_coded(code, country_code(ctx.locale), ctx.target_lang, _sex(ctx))
+    emit, display = diagnosis_coded(
+        code, country_code(ctx.locale), ctx.target_lang, _sex(ctx), patient_problem_codes(ctx)
+    )
     return _Cause(emit, display, code, onset, fact)
 
 
@@ -874,7 +877,7 @@ def _new_diagnoses(ctx: NarrativeContext, lang: str) -> list[str]:
         code = working_diagnosis_code(str(_o(wd, "disease_id", "") or ""))
         if not code:
             continue
-        _, display = diagnosis_coded(code, country, lang, _sex(ctx))
+        _, display = diagnosis_coded(code, country, lang, _sex(ctx), patient_problem_codes(ctx))
         onset_day = _o(wd, "onset_day", None)
         item = (
             t("dds_treatment_course.wk_item", lang, display=display, day=int(onset_day) + 1)
@@ -1001,7 +1004,9 @@ def build_dds_admission_state(generator: TemplateNarrativeGenerator, ctx: Narrat
     adm_disp = ""
     if adm_code:
         # Issue #3259: the emitted code and its prose name.
-        adm_code, adm_disp = diagnosis_coded(adm_code, country_code(ctx.locale), lang, _sex(ctx))
+        adm_code, adm_disp = diagnosis_coded(
+            adm_code, country_code(ctx.locale), lang, _sex(ctx), patient_problem_codes(ctx)
+        )
         facts.append("ctx.diagnoses[0].admission_diagnosis_code")
     if adm_dt:
         facts.append("ctx.encounter.admission_datetime")
@@ -1242,7 +1247,7 @@ def build_dds_complications_and_comorbidities(
     # Issue #3537: the secondary diagnoses recorded for the stay.
     secondary_labels: list[str] = []
     for code in secondary_diagnosis_codes(ctx.diagnoses):
-        emit, disp = diagnosis_coded(code, country, lang, _sex(ctx))
+        emit, disp = diagnosis_coded(code, country, lang, _sex(ctx), patient_problem_codes(ctx))
         secondary_labels.append(t("list_item.inline_dx_with_code", lang, display=disp, code=emit))
     if secondary_labels:
         facts.append("ctx.diagnoses[0].secondary_diagnosis_codes")

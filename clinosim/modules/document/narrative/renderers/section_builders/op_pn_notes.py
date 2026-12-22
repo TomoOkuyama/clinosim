@@ -129,14 +129,14 @@ def _encounter_operative_diagnoses(ctx: NarrativeContext) -> tuple[str, str]:
     encounter's diagnosis record: the admission diagnosis before the operation,
     the discharge diagnosis after it, each as "name (code)". ``("", "")`` when
     the stay records no diagnosis."""
-    from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded
+    from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, patient_problem_codes
 
     lang = ctx.target_lang
     country = country_code(ctx.locale)
     sex = str(_o(ctx.patient, "sex", "") or "") if ctx.patient is not None else ""
 
     def render(code: str) -> str:
-        emitted, display = diagnosis_coded(code, country, lang, sex)
+        emitted, display = diagnosis_coded(code, country, lang, sex, patient_problem_codes(ctx))
         return (
             t("list_item.inline_dx_with_code", lang, display=display, code=emitted) if display != emitted else emitted
         )

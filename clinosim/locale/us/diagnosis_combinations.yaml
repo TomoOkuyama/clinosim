@@ -1,9 +1,10 @@
-# What it is: The US coding rule that records high blood pressure together with chronic kidney disease (and
-#   heart failure) as one "hypertensive" disease code instead of plain essential hypertension.
+# What it is: The US coding rule that records high blood pressure together with chronic kidney disease and/or
+#   heart failure as one "hypertensive" disease code instead of plain essential hypertension.
 # Affects: The diagnosis code written for a US patient who has both hypertension and chronic kidney disease:
 #   the Condition on the problem list, the diagnosis and reason of every encounter and medication request. Such a
 #   patient carries I12.9 (or I12.0 when the kidney disease is end stage) in place of I10, next to the kidney code
-#   N18.x; with heart failure as well, I13.0 (or I13.2). The simulator's own record still holds I10, so follow-up
+#   N18.x; with heart failure as well, I13.0 (or I13.2). A patient with hypertension and heart failure but no
+#   kidney disease carries I11.0 beside the heart failure code I50.x. The simulator's own record still holds I10, so follow-up
 #   schedules, medicines and notes are unchanged; only the emitted code changes. Japan has no such file, so
 #   Japanese output is unchanged.
 # Read by: clinosim/locale/loaders/demographics.py (combined_diagnosis_code), used by map_diagnosis_code and so by
@@ -19,7 +20,9 @@
 #   notes of I12.- and I13.- ("Use additional code to identify the stage of chronic kidney disease",
 #   "I12 Includes: any condition in N18 and N26 due to hypertension", "I13 Includes: any condition in I11 with any
 #   condition in I12") at https://www.aapc.com/codes/icd-10-codes/I12.9 and
-#   https://www.aapc.com/codes/icd-10-codes/I13.0 . The simulator records no other cause of kidney disease, so the
+#   https://www.aapc.com/codes/icd-10-codes/I13.0 ; the I11.0 note ("Use additional code to identify type of heart
+#   failure (I50.-)", "I11 Includes: any condition in I50.- or I51.4-I51.7, I51.89, I51.9 due to hypertension") at
+#   https://www.aapc.com/codes/icd-10-codes/I11.0 (the presumption is Guidelines I.C.9.a.1). The simulator records no other cause of kidney disease, so the
 #   presumption always applies.
 # Terms: ICD-10-CM = US diagnosis codes. CKD = chronic kidney disease. ESRD = end-stage renal disease. I10 =
 #   essential hypertension. I12 = hypertensive chronic kidney disease. I13 = hypertensive heart and chronic kidney
@@ -30,7 +33,7 @@ metadata:
   name: diagnosis_combinations
   source: clinosim
 
-# Hypertension plus chronic kidney disease (Issue #5089).
+# Hypertension plus chronic kidney disease (Issue #5089) or heart failure (Issue #5104).
 hypertensive_ckd:
   # The simulator's code of hypertension, which the combination code replaces on output.
   hypertension_code: "I10"
@@ -50,3 +53,6 @@ hypertensive_ckd:
     with_heart_failure:
       stage_1_to_4: "I13.0"
       end_stage: "I13.2"
+  # Hypertension with heart failure and no kidney disease (Issue #5104): hypertensive heart disease with heart
+  # failure. The heart failure code (I50.-) stays beside it.
+  heart_failure_without_ckd: "I11.0"

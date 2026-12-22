@@ -455,7 +455,13 @@ def encounter_diagnosis_condition_ids(conditions: list[dict], encounter_referenc
 
 
 def carrying_condition_ids(
-    conditions: list[dict], carried: list[dict], *, country: str, patient_sex: str = "", encounter_reference: str = ""
+    conditions: list[dict],
+    carried: list[dict],
+    *,
+    country: str,
+    patient_sex: str = "",
+    encounter_reference: str = "",
+    problem_codes: Sequence[str] | None = None,
 ) -> list[str]:
     """Ids of the emitted Conditions that carry a complication the stay does
     not give a Condition of its own (Issue #3905), in the order of
@@ -474,7 +480,8 @@ def carrying_condition_ids(
         if not code:
             continue
         emitted = icd10_emit_code(
-            system_key_for("diagnosis", country), map_diagnosis_code(code, country, sex=patient_sex) or code
+            system_key_for("diagnosis", country),
+            map_diagnosis_code(code, country, sex=patient_sex, chronic_codes=problem_codes) or code,
         )
         for cond in conditions:
             coding = (cond.get("code") or {}).get("coding") or [{}]
