@@ -4016,7 +4016,7 @@
 </tr>
 <tr>
 <td><code>packages</code></td>
-<td>取得する出典の各パッケージ・成果物: <code>id</code>、<code>version</code>、<code>url</code>、<code>sha256</code>、<code>role</code>、<code>note</code>、<code>required_files</code> (ローダーが読むファイル)、<code>alias_id</code> / <code>alias_version</code> (validator が展開する際の id と version)、<code>mirrors</code> (同じ版で内容が異なる別 URL: <code>url</code>、<code>sha256</code>、<code>note</code>)、<code>env_dir_var</code> (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、<code>validator</code> (<code>ig</code> = FHIR validator に <code>-ig</code> で渡す、<code>dependency</code> = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b)</td>
+<td>取得する出典の各パッケージ・成果物: <code>id</code>、<code>version</code>、<code>url</code>、<code>sha256</code>、<code>role</code>、<code>note</code>、<code>required_files</code> (ローダーが読むファイル)、<code>alias_id</code> / <code>alias_version</code> (validator が展開する際の id と version)、<code>mirrors</code> (同じ版で内容が異なる別 URL: <code>url</code>、<code>sha256</code>、<code>note</code>)、<code>accepted_sha256</code> (所有者が <code>url</code> を再公開する前に配信していた旧ビルドの SHA256。ダウンロードはしないが、マーカーがそれを持つキャッシュは導入済みとして扱い続ける)、<code>env_dir_var</code> (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、<code>validator</code> (<code>ig</code> = FHIR validator に <code>-ig</code> で渡す、<code>dependency</code> = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b)</td>
 </tr>
 <tr>
 <td><code>validator_args</code></td>
