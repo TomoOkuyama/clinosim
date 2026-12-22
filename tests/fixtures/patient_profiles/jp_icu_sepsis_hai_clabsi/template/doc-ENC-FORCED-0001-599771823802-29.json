@@ -1,0 +1,49 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-29",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_27",
+      "ctx.complications_events:pe_consciousness_delirium",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-12T15:27:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 27,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院28日目）。合併症 急性腎障害 (入院4日目発症)、ICU せん妄 (入院10日目発症)、クロストリジウム・ディフィシル腸炎 (入院23日目発症) を認識、対応継続中。バイタルサインは頻脈、頻呼吸が持続、改善に乏しい。主要検査は改善傾向 (CRP 40.27 → 30.59 mg/dL)。主要検査は増悪 (WBC 10598 → 14565 /uL)。直近24時間の検査所見: CRP 30.59 mg/dL [H] (前値 40.27)、pH 7.28 [L] (前値 7.28)、WBC 14565 /uL [H] (前値 10598)、乳酸 2.9 mmol/L [H] (前値 3.5)、クレアチニン 1.72 mg/dL [H] (前値 1.97)、PaCO2 33.2 mmHg [L] (前値 35.7)、ほか異常値 2 項目。",
+      "objective": "BP 115/77 mmHg, HR 117 回/分, RR 22 回/分, SpO2 95% (RA), T 37.8°C (直近24時間: 最高体温 38.1°C)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 軟菜食。",
+      "subjective": "入院28日目。直近24時間に最高 38.1°C の発熱、現在 37.8°C と発熱基準未満。"
+    },
+    "text": "S（主観） 入院28日目。直近24時間に最高 38.1°C の発熱、現在 37.8°C と発熱基準未満。\nO（客観） BP 115/77 mmHg, HR 117 回/分, RR 22 回/分, SpO2 95% (RA), T 37.8°C (直近24時間: 最高体温 38.1°C)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院28日目）。合併症 急性腎障害 (入院4日目発症)、ICU せん妄 (入院10日目発症)、クロストリジウム・ディフィシル腸炎 (入院23日目発症) を認識、対応継続中。バイタルサインは頻脈、頻呼吸が持続、改善に乏しい。主要検査は改善傾向 (CRP 40.27 → 30.59 mg/dL)。主要検査は増悪 (WBC 10598 → 14565 /uL)。直近24時間の検査所見: CRP 30.59 mg/dL [H] (前値 40.27)、pH 7.28 [L] (前値 7.28)、WBC 14565 /uL [H] (前値 10598)、乳酸 2.9 mmol/L [H] (前値 3.5)、クレアチニン 1.72 mg/dL [H] (前値 1.97)、PaCO2 33.2 mmHg [L] (前値 35.7)、ほか異常値 2 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 軟菜食。"
+  }
+}
