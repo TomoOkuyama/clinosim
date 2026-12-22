@@ -19,7 +19,7 @@ from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import display_entry
-from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.context import BundleContext, patient_death_date
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
@@ -74,6 +74,7 @@ def _bb_device(ctx: BundleContext) -> list[dict]:
     if not devices:
         return []
     lang = lang_for(ctx.country)
+    death_date = patient_death_date(ctx)
     out: list[dict] = []
     for d in devices:
         snomed = get_attr_or_key(d, "snomed_code", "")
@@ -86,7 +87,8 @@ def _bb_device(ctx: BundleContext) -> list[dict]:
             "resourceType": "Device",
             "id": _resolve_device_id(device_id),
             "identifier": [wrap_as_identifier(device_id, DEVICE_KEY_SYSTEM)],
-            "status": "inactive" if removal_date else "active",
+            # A device still in use when the patient dies is no longer in use from then on.
+            "status": "inactive" if removal_date or death_date else "active",
             "type": {
                 "coding": [
                     {
@@ -109,6 +111,7 @@ def _bb_device_use(ctx: BundleContext) -> list[dict]:
     devices = _extensions_device_list(ctx)
     if not devices:
         return []
+    death_date = patient_death_date(ctx)
     out: list[dict] = []
     for d in devices:
         device_id = get_attr_or_key(d, "device_id", "")
@@ -117,14 +120,16 @@ def _bb_device_use(ctx: BundleContext) -> list[dict]:
         removal_date = get_attr_or_key(d, "removal_date", None)
         if not device_id or not placement_date:
             continue
+        # A use with no removal ends at the patient's death (the device is not used after it).
+        end_date = removal_date or (death_date if death_date >= str(placement_date)[:10] else "")
         period: dict[str, Any] = {"start": placement_date}
-        if removal_date:
-            period["end"] = removal_date
+        if end_date:
+            period["end"] = end_date
         resource: dict[str, Any] = {
             "resourceType": "DeviceUseStatement",
             "id": _resolve_device_use_statement_id(device_id),
             "identifier": [wrap_as_identifier(device_id, DEVICE_USE_STATEMENT_KEY_SYSTEM)],
-            "status": "completed" if removal_date else "active",
+            "status": "completed" if end_date else "active",
             "subject": patient_ref(ctx.patient_id),
             # Issue #854 Bucket A: device.reference goes through the SAME
             # _resolve_device_id derivation as Device.id so DUS→Device

@@ -46,7 +46,7 @@ from clinosim.modules.output.fhir_r4.conditions.conditions import (
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import chronic_condition_key, chronic_condition_ranks
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
-from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.context import BundleContext, patient_death_date
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_date
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
 
@@ -212,7 +212,7 @@ def _bb_goals(ctx: BundleContext) -> list[dict[str, Any]]:
     problems = chronic_problems(ctx)
     lang = lang_for(ctx.country)
     attending = str(_o(encounters[0], "attending_physician_id", "") or "")
-    death_date = _death_date(ctx)
+    death_date = patient_death_date(ctx)
     goals: list[dict[str, Any]] = []
     for rule in goal_rules_of(ctx):
         if not _established_here(rule, ctx, record_start):
@@ -220,17 +220,6 @@ def _bb_goals(ctx: BundleContext) -> list[dict[str, Any]]:
         addressed = [p.condition["id"] for p in problems if goal_addresses(rule, p.code)]
         goals.append(_build_goal(rule, patient_id, lang, record_start, attending, addressed, death_date))
     return goals
-
-
-def _death_date(ctx: BundleContext) -> str:
-    """The patient's date of death (YYYY-MM-DD) as the export knows it, or ``""`` when alive.
-    The export copies a death into ``patient_data`` when only the record flag carries it."""
-    for source in (getattr(ctx, "patient_data", None), _o(ctx.record, "patient", None)):
-        for key in ("date_of_death", "dod"):
-            value = _o(source, key, "") if source else ""
-            if value:
-                return str(value)[:10]
-    return ""
 
 
 def goal_addresses(rule: GoalRule, code: str) -> bool:
