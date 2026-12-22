@@ -49,7 +49,7 @@
 | `registry` | 反映先のレジストリファイル: `file`、任意の `version`、`note`。`version` 省略 = 出典の `edition`、値あり = そのファイルの `metadata.version`、`null` = ファイルに無い |
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
 | `upstream_files` | `bundled-upstream` の出典 (または clinosim が無変更で同梱もしている取得型の出典) の各ファイル (公開されたままの形): `file`、`sha256`、`url`、`retrieved`、`format`、`key`、`columns`、`members`、`encoding`、`note`。各項目は [`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) が定める |
-| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`note`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
+| `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`note`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`accepted_sha256` (所有者が `url` を再公開する前に配信していた旧ビルドの SHA256。ダウンロードはしないが、マーカーがそれを持つキャッシュは導入済みとして扱い続ける)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b) |
 | `validator_args` | 国コードごとの FHIR validator の追加フラグ。jar の出典のみ (§4b) |
 | `refresh_script` | 提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。`refresh_args` はその固定引数 |
 | `refresh_procedure` | スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d) |

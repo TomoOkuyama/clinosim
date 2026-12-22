@@ -206,3 +206,63 @@ def test_validator_args_are_empty_for_a_country_without_flags(monkeypatch, capsy
     monkeypatch.setattr(sys, "argv", ["clinosim", "terminology", "validator", "--country", "zz", "--args"])
     main()
     assert capsys.readouterr().out == ""
+
+
+def _rebuild_package(tmp_path, accepted_old: bool):
+    """A package republished at the same URL: the pin is the rebuild, the earlier build stays accepted."""
+    old_archive = tmp_path / "old.tgz"
+    old_sha = _tgz(old_archive, "re.pkg", "1.0.0")
+    new_archive = tmp_path / "new.tgz"
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        data = json.dumps({"name": "re.pkg", "version": "1.0.0", "date": "rebuilt"}).encode()
+        info = tarfile.TarInfo("package/package.json")
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+    new_archive.write_bytes(buf.getvalue())
+    new_sha = hashlib.sha256(buf.getvalue()).hexdigest()
+    pkg = Package(
+        id="re.pkg",
+        version="1.0.0",
+        url=new_archive.as_uri(),
+        sha256=new_sha,
+        accepted_sha256=[old_sha] if accepted_old else [],
+        role="test",
+    )
+    return pkg, old_sha, new_sha
+
+
+def test_a_marker_with_the_new_or_the_accepted_earlier_checksum_counts_as_installed(tmp_path, monkeypatch):
+    monkeypatch.setenv(tc.CACHE_ENV, str(tmp_path / "cache"))
+    pkg, old_sha, new_sha = _rebuild_package(tmp_path, accepted_old=True)
+    target, downloaded = tc.fetch_package(pkg)
+    assert downloaded
+    marker = json.loads((target / ".clinosim-package.json").read_text())
+    assert marker["sha256"] == new_sha  # a fetch verified the pinned (new) checksum
+    assert tc._installed(target, pkg)
+    marker["sha256"] = old_sha
+    (target / ".clinosim-package.json").write_text(json.dumps(marker))
+    assert tc._installed(target, pkg)
+    assert tc.fetch_package(pkg) == (target, False)  # not downloaded again
+    marker["sha256"] = "0" * 64
+    (target / ".clinosim-package.json").write_text(json.dumps(marker))
+    assert not tc._installed(target, pkg)
+
+
+def test_an_earlier_checksum_that_is_not_accepted_does_not_count_and_is_never_fetched(tmp_path, monkeypatch):
+    monkeypatch.setenv(tc.CACHE_ENV, str(tmp_path / "cache"))
+    pkg, old_sha, _ = _rebuild_package(tmp_path, accepted_old=False)
+    target, _ = tc.fetch_package(pkg)
+    marker = json.loads((target / ".clinosim-package.json").read_text())
+    marker["sha256"] = old_sha
+    (target / ".clinosim-package.json").write_text(json.dumps(marker))
+    assert not tc._installed(target, pkg)
+    # The earlier build served at the URL is refused: only the pinned checksum is verified on download.
+    old_pkg = pkg.model_copy(update={"sha256": "1" * 64, "accepted_sha256": [old_sha]})
+    with pytest.raises(tc.FetchError, match="SHA256 mismatch"):
+        tc.fetch_package(old_pkg, force=True)
+
+
+def test_accepted_sha256_must_be_a_checksum():
+    with pytest.raises(ValueError, match="accepted_sha256"):
+        Package(id="x", version="1", role="t", accepted_sha256=["nope"])

@@ -1408,11 +1408,22 @@ sources:
       - id: jpfhir.jp.core
         version: 1.1.2-clins
         url: https://jpfhir.jp/fhir/core/1.1.2-clins/package.tgz
-        sha256: 4f3600b2d99c65547e7e60396b919d9a36762bcc6400f49c7a90e1999b6c45fe
+        sha256: 8ad59597052ed5f9a45e0451cf2e51dfb0fbeb5971f5fbd7cce0643daf2d3eeb
+        accepted_sha256:
+          - 4f3600b2d99c65547e7e60396b919d9a36762bcc6400f49c7a90e1999b6c45fe
         role: JP-CLINS 1.13.0 dependency; validator
         validator: dependency
         alias_id: jp-core.r4
         alias_version: 1.1.2-clins
+        note: >-
+          jpfhir.jp rebuilt this version at the same URL on 2026-12-20 (server last-modified 2026-12-20 23:39 GMT;
+          package.json date 20261220233722, "built Sun, Dec 20, 2026"); sha256 is the rebuild and accepted_sha256 the
+          build of 2026-02-15 (package.json date 20260215221909) that earlier caches were verified against. Compared
+          file by file (185 files each): no CodeSystem differs, the 4 ValueSets that differ differ only in their
+          generated text (compose identical), and 35 StructureDefinitions, the ImplementationGuide, 11 examples and
+          3 other/ files differ in regenerated narrative and snapshot. package.json dependencies moved from
+          hl7.terminology.r4 7.0.1 and hl7.fhir.uv.extensions.r4 5.2.0 to 7.5.0 and 5.4.1; clinosim does not pin
+          or fetch those two packages (the FHIR validator resolves a dependency itself).
     update_check:
       kind: none
       note: >-
