@@ -177,3 +177,19 @@ def test_bb_device_use_empty_when_no_placement_date() -> None:
     """placement_date is required — a record without it produces no DUS."""
     ctx = _ctx_with_device(placement_date="")
     assert _bb_device_use(ctx) == []
+
+
+def test_device_still_in_use_at_death_ends_at_the_date_of_death() -> None:
+    """A device with no removal stays active for a living patient and ends at death for a deceased one."""
+    alive = _ctx_with_device()
+    assert _bb_device(alive)[0]["status"] == "active"
+    use = _bb_device_use(alive)[0]
+    assert use["status"] == "active"
+    assert "end" not in use["timingPeriod"]
+
+    dead = _ctx_with_device()
+    dead.patient_data = {"date_of_death": "2026-06-01"}
+    assert _bb_device(dead)[0]["status"] == "inactive"
+    use = _bb_device_use(dead)[0]
+    assert use["status"] == "completed"
+    assert use["timingPeriod"] == {"start": "2026-05-06T08:00:00", "end": "2026-06-01"}

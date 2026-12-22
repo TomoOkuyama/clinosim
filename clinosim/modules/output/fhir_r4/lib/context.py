@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "BundleContext",
+    "patient_death_date",
 ]
 
 
@@ -94,3 +95,17 @@ class BundleContext:
     # for a US cohort. ``None`` when the caller did not fill it (unit tests,
     # audit plug-ins): the builders then read this record alone.
     directive_facts: DirectiveFacts | None = None
+
+
+def patient_death_date(ctx: Any) -> str:
+    """The patient's date of death (YYYY-MM-DD) as the export knows it, or ``""`` when alive.
+    The export copies a death into ``patient_data`` when only the record flag carries it; a
+    record built without that copy (a single-record caller) is read from its own patient."""
+    from clinosim.modules._shared import get_attr_or_key
+
+    for source in (getattr(ctx, "patient_data", None), get_attr_or_key(ctx.record, "patient", None)):
+        for key in ("date_of_death", "dod"):
+            value = get_attr_or_key(source, key, "") if source else ""
+            if value:
+                return str(value)[:10]
+    return ""
