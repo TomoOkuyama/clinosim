@@ -219,7 +219,7 @@ def test_contributing_conditions_leave_out_the_cause_lines() -> None:
     )
     text, _ = build_dc_contributing_conditions(None, ctx)
     assert "I50" not in text and "acute heart failure" not in text
-    assert "(I10)" in text
+    assert "(I11.0)" in text  # I10 with heart failure is coded I11.0 (Issue #5104)
 
 
 def test_only_unrelated_chronic_conditions_read_as_none() -> None:
