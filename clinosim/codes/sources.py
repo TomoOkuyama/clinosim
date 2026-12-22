@@ -118,6 +118,10 @@ class Package(_Model):
     alias_id: str | None = None
     alias_version: str | None = None
     mirrors: list[Mirror] = Field(default_factory=list)
+    # SHA256 of earlier builds the owner served at ``url`` before republishing it. Never downloaded
+    # (a fetch verifies ``sha256`` only); a cache already verified against one of them keeps counting
+    # as installed (spec section 4).
+    accepted_sha256: list[str] = Field(default_factory=list)
     # Environment variable naming a directory that holds this package's files (a loader's
     # explicit override, spec section 4); omitted when the package has none.
     env_dir_var: str | None = None
@@ -137,6 +141,13 @@ class Package(_Model):
     def _check_sha(cls, v: str | None) -> str | None:
         if v is not None and not _SHA256.match(v):
             raise ValueError("sha256 must be 64 lowercase hex digits")
+        return v
+
+    @field_validator("accepted_sha256")
+    @classmethod
+    def _check_accepted(cls, v: list[str]) -> list[str]:
+        if any(not _SHA256.match(x) for x in v):
+            raise ValueError("accepted_sha256 entries must be 64 lowercase hex digits")
         return v
 
     @model_validator(mode="after")

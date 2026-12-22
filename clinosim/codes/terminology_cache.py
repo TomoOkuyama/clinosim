@@ -183,7 +183,7 @@ def _installed(target: Path, pkg: Package) -> bool:
         marker = json.loads((target / _MARKER).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    known = {pkg.sha256, *(m.sha256 for m in pkg.mirrors)}
+    known = {pkg.sha256, *pkg.accepted_sha256, *(m.sha256 for m in pkg.mirrors)}
     if marker.get("sha256") not in known:
         return False
     if pkg.url and pkg.url.endswith(".jar"):
