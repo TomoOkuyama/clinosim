@@ -22,6 +22,7 @@ from typing import Any
 
 from clinosim import determinism
 from clinosim.countries import country_slot
+from clinosim.modules._shared import get_attr_or_key
 
 NO_SURGERY = "none"
 
@@ -60,7 +61,7 @@ def external_cause_code(protocol: Any, encounter_id: str, country: str) -> str:
     """The external-cause code recorded for the stay in ``country`` ("" when the
     protocol lists none for it). ``protocol`` is a disease protocol or, for an
     ED injury visit (Issue #5086), the encounter protocol's raw dict."""
-    block = protocol.get("external_cause") if isinstance(protocol, dict) else getattr(protocol, "external_cause", None)
+    block = get_attr_or_key(protocol, "external_cause")
     entries = (block or {}).get(country_slot(country)) or []
     if not entries:
         return ""
