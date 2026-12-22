@@ -33,7 +33,7 @@
       "hpi": "[Mock LLM response #1 — hpi]",
       "medications_at_home": "No home medications",
       "past_medical_history": "Atherosclerotic heart disease of native coronary artery without angina pectoris [I25.10]; Essential (primary) hypertension [I10]; Hyperlipidemia, unspecified [E78.5]",
-      "physical_examination": "Vital signs: BP 93/67 mmHg, HR 129/min, T 36.4°C, SpO2 99% (RA), RR 16/min. General: responds only to painful stimulus, pale, diaphoretic, in distress from chest discomfort. Cardiovascular: regular rhythm, no new murmur or rub, jugular venous pressure not elevated. Respiratory: bibasilar crackles",
+      "physical_examination": "Vital signs: BP 60/44 mmHg, HR 129/min, T 36.4°C, SpO2 99% (RA), RR 16/min. General: responds only to painful stimulus, pale, diaphoretic, in distress from chest discomfort. Cardiovascular: regular rhythm, no new murmur or rub, jugular venous pressure not elevated. Respiratory: bibasilar crackles",
       "social_history": "Smoking: Non-smoker; Alcohol: Non-drinker; Occupation: Other"
     },
     "text": ""
