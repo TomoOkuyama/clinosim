@@ -57,19 +57,19 @@ jp-1000/
 
 ## Composition
 
-As built by `clinosim dataset build jp-1000` at commit `0aa360e2e` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build jp-1000` at commit `8bd762ed9` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
 | Patients in the output (catchment population 1000) | 521 (F 276, M 245) |
 | CIF records (encounter episodes) | 2,050 |
 | Encounters: outpatient / emergency / inpatient | 1,967 / 74 / 26 |
-| Inpatient stays | 24 of 26 finished, mean 14.80 days |
+| Inpatient stays | 24 of 26 finished, mean 14.89 days |
 | `clinosim eval -d` overall score | 93.8 (PASS) |
 | Deaths (all / in hospital) | 3 / 1 |
-| FHIR `Patient` / `Encounter` / `Condition` | 521 / 2,093 / 1,561 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 42,645 / 4,402 / 5,642 |
-| Narrative documents | 3,788 |
+| FHIR `Patient` / `Encounter` / `Condition` | 521 / 2,093 / 1,566 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 42,564 / 4,404 / 5,658 |
+| Narrative documents | 3,801 |
 | Unpacked FHIR files | 171 MB |
 
 **Narrative.** Template narratives only (Japanese); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.

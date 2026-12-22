@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `0aa360e2e` (the v0.8.0 release candidate), by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
+Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `8bd762ed9` (the v0.8.0 release candidate), by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -41,20 +41,20 @@ us-100/
 |---|---:|---:|---:|---:|
 | Window | 2026-01-01 to 2026-03-31 | 2026-01-01 to 2026-03-31 | 2026-01-01 to 2026-06-30 | 2026-01-01 to 2026-06-30 |
 | Patients in the output | 50 (F 27, M 23) | 38 (F 21, M 17) | 671 (F 345, M 326) | 521 (F 276, M 245) |
-| CIF records (encounter episodes) | 82 | 124 | 1,697 | 2,050 |
-| Encounters: outpatient / emergency / inpatient | 74 / 8 / 0 | 120 / 3 / 2 | 1,523 / 189 / 23 | 1,967 / 74 / 26 |
-| Finished inpatient stays; mean length of stay | none (no stay) | 2 of 2; 7.77 days | 22 of 23; 6.80 days | 24 of 26; 14.80 days |
+| CIF records (encounter episodes) | 82 | 124 | 1,698 | 2,050 |
+| Encounters: outpatient / emergency / inpatient | 74 / 8 / 0 | 120 / 3 / 2 | 1,524 / 189 / 23 | 1,967 / 74 / 26 |
+| Finished inpatient stays; mean length of stay | none (no stay) | 2 of 2; 7.77 days | 22 of 23; 6.57 days | 24 of 26; 14.89 days |
 | Deaths (all; in hospital) | 0; 0 | 0; 0 | 5; 1 | 3; 1 |
 | FHIR `Patient` | 50 | 38 | 671 | 521 |
-| FHIR `Encounter` | 82 | 127 | 1,757 | 2,093 |
-| FHIR `Condition` | 138 | 131 | 1,870 | 1,561 |
-| FHIR `Observation` | 1,044 | 1,857 | 36,687 | 42,645 |
-| FHIR `MedicationRequest` | 165 | 269 | 3,394 | 4,402 |
-| FHIR `DiagnosticReport` | 114 | 336 | 4,676 | 5,642 |
-| Narrative documents (template) | 90 (en) | 198 (ja) | 2,615 (en) | 3,788 (ja) |
+| FHIR `Encounter` | 82 | 127 | 1,758 | 2,093 |
+| FHIR `Condition` | 138 | 131 | 1,884 | 1,566 |
+| FHIR `Observation` | 1,044 | 1,857 | 36,704 | 42,564 |
+| FHIR `MedicationRequest` | 165 | 269 | 3,379 | 4,404 |
+| FHIR `DiagnosticReport` | 114 | 336 | 4,642 | 5,658 |
+| Narrative documents (template) | 90 (en) | 198 (ja) | 2,596 (en) | 3,801 (ja) |
 | Size of the FHIR files, unpacked | 7.7 MB | 9.1 MB | 201 MB | 171 MB |
 
-The counts of one preset move between versions, because a fix or a new model can change which people and events the same seed produces. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR `Encounter` count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an `Encounter` of its own: `us-100` has 9 emergency CIF records and 11 `EMER` encounters).
+The counts of one preset move between versions, because a fix or a new model can change which people and events the same seed produces. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR `Encounter` count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an `Encounter` of its own: `jp-100` has 3 emergency CIF records and 5 `EMER` encounters).
 
 **What do the instances contain?** Demographics, encounters (outpatient, emergency, inpatient), diagnoses, laboratory results and vital signs, medication orders and administrations, procedures, imaging studies, immunisations, allergies, family history, coverage, hospital staff and locations, and clinical documents (admission notes, progress notes, discharge summaries, outpatient notes, nursing notes). The generator defines 36 inpatient disease protocols and 47 emergency and outpatient conditions (`clinosim list-diseases`). Chronic diseases and cancers are modelled as patient state. The inpatient stays of the `us-1000` build (23) cover 12 of the 36 inpatient protocols, and those of the `jp-1000` build (26) cover 12 (the two 100-patient builds cover 0 and 3); the presets do not reach the rare end of the disease list.
 
@@ -78,7 +78,7 @@ The counts of one preset move between versions, because a fix or a new model can
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the JP-CLINS packages** (fetched with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a `jp-1000` build for 6,983 of 6,983; counted at commit `0aa360e2e`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the JP-CLINS packages** (fetched with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a `jp-1000` build for 6,999 of 6,999; counted at commit `8bd762ed9`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -103,7 +103,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 - **Care-seeking skew.** The sampled population follows the national census; the emitted patients are those who seek care, so the cohort is older and sicker than the census by design (the locale files state the target as a hospital catchment).
 - **One simulated hospital** per preset (hospital scale `medium`), with its own staff roster and locations.
-- **Small numbers.** 23 to 26 inpatient stays and 3 to 5 deaths in the 1000-patient presets; no inpatient stay in `us-100` and 2 in `jp-100` (counts at commit `0aa360e2e`).
+- **Small numbers.** 23 to 26 inpatient stays and 3 to 5 deaths in the 1000-patient presets; no inpatient stay in `us-100` and 2 in `jp-100` (counts at commit `8bd762ed9`).
 - **Diagnostic error is almost absent.** The recorded diagnosis equals the generator's truth in every one of the 3,747 records of the two 1000-patient builds.
 - **Template text.** Narratives are template-generated and consistent with the structured data by construction, so they are not a substitute for real clinical prose when training text models.
 - **Open known issues.** Known data-quality gaps are tracked as GitHub issues; the links are in [Validation and limitations](validation-and-limitations.md#known-limitations).
@@ -125,7 +125,7 @@ The owner, the edition and the files in which clinosim carries each terminology 
 
 ## Terminology editions
 
-The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit `0aa360e2e`:
+The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit `8bd762ed9`:
 
 | Preset | Terminology | Edition |
 |---|---|---|
