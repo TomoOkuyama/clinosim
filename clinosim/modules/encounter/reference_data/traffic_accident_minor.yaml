@@ -15,8 +15,15 @@
 #   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
 #   percentage.
 # Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
-# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: V89.2XXA =
-#   ICD-10-CM person injured in a traffic accident, initial encounter. MVC = motor-vehicle collision.
+#   The coding rule (external cause never principal) is ICD-10-CM Official Guidelines I.C.20, read at findicd10.com/icd10-guidelines/chapter-20-external-causes, and the WHO ICD-10 chapter XX note, read at icd.who.int/browse10/2019/en.
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: S13.4XXA /
+#   S39.012A = ICD-10-CM sprain of the neck ligaments / strain of the lower-back muscle, initial encounter
+#   (WHO ICD-10, used in Japan: S13.4 / S39.0). V89.2XXA = ICD-10-CM person injured in a traffic accident,
+#   initial encounter (WHO: V89.2).
+#   External cause = the ICD-10 chapter XX code that says how the injury happened; it is never the principal
+#   diagnosis (ICD-10-CM Official Guidelines I.C.20; WHO ICD-10 chapter XX note), so the visit is coded with the
+#   injury and the cause is a secondary diagnosis.
+#   MVC = motor-vehicle collision.
 #   LOC = loss of consciousness. Soft-tissue injury = bruise, strain or sprain. Cervical collar = a neck
 #   brace. Triage level = urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein /
 #   into a muscle.
@@ -27,7 +34,19 @@ metadata:
   source: clinosim
 
 condition_id: traffic_accident_minor
-icd10_code: "V89.2XXA"
+# Issue #5086: the visit is coded with the injury (the neck, or the lower back, that the note describes) and
+# the traffic accident is the secondary external-cause code. The shares are clinosim estimates (no published
+# split of minor-collision ED injuries was used): neck pain is the leading complaint of the protocol.
+# Codes: ICD-10-CM S13.4XXA, S39.012A and V89.2XXA checked in the NLM Clinical Tables; WHO ICD-10 S13.4, S39.0
+# and V89.2 on tx.fhir.org.
+diagnosis_variants:
+  - {weight: 0.60, codes: {us: "S13.4XXA", jp: "S13.4"}}     # sprain of ligaments of cervical spine
+  - {weight: 0.40, codes: {us: "S39.012A", jp: "S39.0"}}     # strain of muscle of lower back
+external_cause:
+  us:
+    - {code: "V89.2XXA", weight: 1.0}
+  jp:
+    - {code: "V89.2", weight: 1.0}
 chief_complaint:
   en: "Motor vehicle accident, no loss of consciousness, neck/back pain"
   ja: "交通事故（軽症・意識消失なし・頸部/背部痛）"

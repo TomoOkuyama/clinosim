@@ -111,6 +111,22 @@ codes:
   S61.411A: {}
   S81: {}
   S81.811A: {}
+  # Issue #5086: the injury a minor-collision, dog-bite or older-adult-fall ED visit is coded with
+  # (initial encounter); each code checked individually in the NLM Clinical Tables.
+  S13: {}
+  S13.4XXA: {}
+  S30: {}
+  S30.0XXA: {}
+  S39: {}
+  S39.012A: {}
+  S40: {}
+  S40.011A: {}
+  S61.451A: {}
+  S61.452A: {}
+  S80: {}
+  S80.01XA: {}
+  S81.851A: {}
+  S81.852A: {}
   S52: {}
   S62: {}
   S72: {}

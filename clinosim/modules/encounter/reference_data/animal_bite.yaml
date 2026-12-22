@@ -14,8 +14,15 @@
 #   a fraction between 0 and 1; the top-level probability is a relative weight among visits, not a
 #   percentage.
 # Source: modelling choice of this simulator (metadata.source: clinosim); no clinical source is cited.
+#   The coding rule (external cause never principal) is ICD-10-CM Official Guidelines I.C.20, read at findicd10.com/icd10-guidelines/chapter-20-external-causes, and the WHO ICD-10 chapter XX note, read at icd.who.int/browse10/2019/en.
 # Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Animal bite =
-#   ICD-10 W54.0XXA (bitten by a dog, initial encounter). Tetanus = a serious bacterial illness entered
+#   a dog bite coded as an open wound (ICD-10-CM S61.451A / S61.452A / S81.851A / S81.852A, open bite of the
+#   right / left hand and right / left lower leg, initial encounter; WHO ICD-10 S61.8 / S81.8) with the
+#   external cause W54.0XXA (bitten by a dog, initial encounter; WHO: W54).
+#   External cause = the ICD-10 chapter XX code that says how the injury happened; it is never the principal
+#   diagnosis (ICD-10-CM Official Guidelines I.C.20; WHO ICD-10 chapter XX note), so the visit is coded with the
+#   injury and the cause is a secondary diagnosis.
+#   Tetanus = a serious bacterial illness entered
 #   through wounds; a booster vaccine prevents it. Puncture wound = a deep narrow wound. Triage level =
 #   urgency class 1 (most urgent) to 5. PO / IV / IM = by mouth / into a vein / into a muscle.
 
@@ -25,7 +32,20 @@ metadata:
   source: clinosim
 
 condition_id: animal_bite
-icd10_code: "W54.0XXA"
+# Issue #5086: the visit is coded with the open bite of the site the note names, and the dog is the secondary
+# external-cause code. The four sites are equally likely (the note's two sites, each side; clinosim estimate).
+# Codes: checked in the NLM Clinical Tables (ICD-10-CM) and on tx.fhir.org (WHO ICD-10). Index i of the
+# bite__site lists in the ED note template is diagnosis_variants[i].
+diagnosis_variants:
+  - {weight: 0.25, codes: {us: "S61.451A", jp: "S61.8"}}    # open bite of right hand
+  - {weight: 0.25, codes: {us: "S61.452A", jp: "S61.8"}}    # open bite of left hand
+  - {weight: 0.25, codes: {us: "S81.851A", jp: "S81.8"}}    # open bite of right lower leg
+  - {weight: 0.25, codes: {us: "S81.852A", jp: "S81.8"}}    # open bite of left lower leg
+external_cause:
+  us:
+    - {code: "W54.0XXA", weight: 1.0}
+  jp:
+    - {code: "W54", weight: 1.0}
 chief_complaint:
   en: "Dog bite to hand/leg, wound requiring treatment"
   ja: "犬咬傷（手/下肢）"
@@ -85,21 +105,22 @@ narrative:
       en: '{chief_complaint_en} complaint'
       ja: '{chief_complaint_ja}の訴え'
     hpi:
-      en: "Bitten by a dog {onset_en}, with a wound to the {bite_site_en}."
-      ja: "{onset_ja}に犬に咬まれ、{bite_site_ja}に創を受傷。"
+      en: "Bitten by a dog {onset_en}, with a wound to the {bite__site_en}."
+      ja: "{onset_ja}に犬に咬まれ、{bite__site_ja}に創を受傷。"
     physical_exam:
       en:
         general: 'Alert and oriented, {appearance_en}'
-        skin: "Puncture and tear wounds with surrounding erythema over the {bite_site_en}; no active bleeding"
+        skin: "Puncture and tear wounds with surrounding erythema over the {bite__site_en}; no active bleeding"
         musculoskeletal: "Range of motion preserved; distal sensation and capillary refill intact"
       ja:
         general: '意識清明、{appearance_ja}'
-        skin: "{bite_site_ja}に刺創・裂創と周囲の発赤あり、活動性出血なし"
+        skin: "{bite__site_ja}に刺創・裂創と周囲の発赤あり、活動性出血なし"
         musculoskeletal: "可動域は保たれ、末梢の感覚・毛細血管再充満は正常"
+    variants_by_diagnosis: [bite]
     variants:
-      bite_site:
-        en: ["hand", "leg"]
-        ja: ["手", "下肢"]
+      bite__site:
+        en: ["right hand", "left hand", "right lower leg", "left lower leg"]
+        ja: ["右手", "左手", "右下腿", "左下腿"]
     ed_workup_summary:
       en: '{lab_summary_en}, {imaging_summary_en}'
       ja: '{lab_summary_ja}、{imaging_summary_ja}'

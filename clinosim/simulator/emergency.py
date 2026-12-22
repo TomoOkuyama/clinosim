@@ -70,6 +70,7 @@ from clinosim.simulator._ed_thresholds import (
     ED_TREATMENT_RESPONSE_FACTOR,
 )
 from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis, finalize_encounter
+from clinosim.simulator.injury_coding import external_cause_code
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import (
@@ -902,7 +903,11 @@ def _simulate_ed_visit(
             condition_type="ed_visit",
             ground_truth_diseases=[cond_name],
         ),
-        clinical_diagnosis=encounter_diagnosis(icd_code, country),
+        clinical_diagnosis=encounter_diagnosis(
+            icd_code,
+            country,
+            external_cause_code=external_cause_code(protocol or condition, encounter.encounter_id, country),
+        ),
     )
 
     # POST_ENCOUNTER stage for ED encounters (α-min-2 Task 14 fix)

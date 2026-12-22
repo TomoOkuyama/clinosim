@@ -19,8 +19,8 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | ファイルに記録された出典 | 記録された版・バージョン | 取得 (日付、取得元) | 複製している内容 | 件数 |
 |---|---|---|---|---|---|
-| `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (471)、kind / parent / inclusion などの property (422)、designation (4) | 492 |
-| `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-12-12 まで同じファイルから追加 | コード、日本語の正式名称 | 492 (metadata によれば元の表は 15,296 コード) |
+| `icd10_who_tx.json` | `fhir.tx.support.r4 0.37.0` に収録の WHO ICD-10 (`CodeSystem-icd-10.json`、content `complete`) | パッケージ 0.37.0。後の追加は tx.fhir.org の "ICD-10-EN 2019-covid-expanded" | 2026-07-19、`https://github.com/iryohjoho/fhir-jp-validator` の `tx-server-build/`。2026-11-16 以降の追加は tx.fhir.org `$lookup` | コード、display、definition (476)、kind / parent / inclusion などの property (422)、designation (4) | 497 |
+| `icd10_mhlw_2013_ja.json` | 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠) | 2013 | 2026-11-01、`https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx`。2026-12-12 まで同じファイルから追加。S13.4、S30.0、S39.0、S40.0、S80.0 の 5 コードは 2026-12-21 に追加し、名称は同ファイルでなく、基本分類表の名称を転記した日本語版 Wikipedia の第 19 章の頁 (二次資料) から取った (表のファイルは取得していない。要照合) | コード、日本語の正式名称 | 497 (metadata によれば元の表は 15,296 コード) |
 | `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 記録なし | 2026-12-12 (RxNav データ 2026-12-07 に対して)、RxNav REST API | RxCUI、status、name、term type | 1,507 |
 | `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター (`MEDIS20261031.TXT`)。`scripts/refresh_authoritative_yj_used.py` が `yj.yaml` のコードをこれと照合する (以前の版のこのサブセットは、リポジトリがもう同梱していない完全版 YJ CodeSystem から抽出した。5 章参照) | 2026.10.31 | 2026-12-18 (初回 2026-12-02)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | コードと、`yj.yaml` にあるそのコードの `ja` 名 (マスターの他の文字列は含まない) | 413 |
 | `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31) と jpfhir-terminology 2.2606.0 の YJ CodeSystem (fragment) (ファイルの記録のとおり) | マスター 2026-10-31、パッケージ 2.2606.0 | 2026-11-10 (2026-12-02 に 1 コード、2026-12-18 にワクチンの 31 コードを追加。いずれも同じアーカイブを再取得したもの)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` | コード、販売名、その他の販売名 (4) | 410 |
@@ -70,8 +70,8 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `clinosim` | clinosim が作成 | 945 | 1,074 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
-| `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 492 |
-| `icd10-who` | 同梱スナップショットと一致 | 492 | 0 |
+| `icd10-mhlw-ja` | 同梱スナップショットと一致 | 0 | 497 |
+| `icd10-who` | 同梱スナップショットと一致 | 497 | 0 |
 | `ihe-formatcode` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `medis-hot` | 同梱スナップショットと一致 | 0 | 413 |
 | `mhlw-care-level` | 名指しの出典 (写しは持たない) | 0 | 8 |
@@ -162,7 +162,7 @@ JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup のパッケージは同�
 
 1. **MEDIS-DC のマスター (YJ コードと名称)。** `yj_medis_hot_used.json` は 413 コード、`yj_medis_hot_20261031.json` は販売名つきの 410 コードを持ち、`yj.yaml` の `ja` は販売名 413 件を持つ。いずれも医薬品HOTコードマスターの複製である。`yj_strengths.yaml` は同じマスターから 218 製品の YJ コードと錠剤・カプセル 1 個あたりの規格を複製しており、そのうち 102 製品の販売名はこのファイルと一緒に `yj.yaml` に加えた (出典と版は 2 章)。MEDIS の標準マスターのページ (4 章) は、医療機関以外での使用または配布を目的とする利用には「使用許諾申請書」の提出と許可が必要とし、許諾が必要なマスターに医薬品HOTコードマスターを挙げ、マスターを改変して配布するときは標準マスターを利用したことの明記を求めている。ライセンス名の記載はない。リポジトリには申請や許諾の記録がない。[`NOTICE`](NOTICE) には clinosim のために書いた MEDIS-DC 標準マスターの利用の明記を載せている。開発の途中までは、同じマスターから作った完全な YJ CodeSystem `JP_MedicationCodeYJ_CS_full.json` (23,923 概念、`content` `complete`) も同梱していた。その `copyright` フィールドは "MEDIS-DC retains ownership; clinosim redistributes for FHIR terminology resolution alongside the upstream tx-server fragment. Contact hot@medis.or.jp for licensing questions." と書いていた。このファイルは現在、ソースツリーにも、そこから作るパッケージにもないが、git の履歴と、以前に作ったパッケージには残っている。
 2. **CPT。** `cpt.yaml` は CPT コード番号 95 件を持つ。英語と日本語のラベルは clinosim 独自の言葉で、AMA の記述文ではなく、FHIR の CPT の Coding は `display` を持たない (名称は `CodeableConcept.text` にある)。コードそのものは AMA のものである。AMA のライセンスページは HTTP 403 で読めておらず、95 件すべてを含む CMS のファイル (RVU27A) にも再配布の条件は書かれていない。
-3. **WHO ICD-10 と ICD-10-CM。** `icd10_who_tx.json` は、出典が `complete` とされたパッケージから、492 コードの display、471 コードの definition、422 コードの property (kind、parent、inclusion の語) を複製している。読んだ WHO のページがライセンスを示すのは ICD-11 のみである。CDC の ICD-10-CM の記述文については CDC が機関資料の条件を示しているが、ICD-10-CM の本文に WHO が権利を持つかどうかについて公式の記述は見つからなかった (4 章)。
+3. **WHO ICD-10 と ICD-10-CM。** `icd10_who_tx.json` は、出典が `complete` とされたパッケージから、497 コードの display、476 コードの definition、422 コードの property (kind、parent、inclusion の語) を複製している。読んだ WHO のページがライセンスを示すのは ICD-11 のみである。CDC の ICD-10-CM の記述文については CDC が機関資料の条件を示しているが、ICD-10-CM の本文に WHO が権利を持つかどうかについて公式の記述は見つからなかった (4 章)。
 4. **ライセンス名が示されていない日本のマスター。** 医科診療行為マスターの名称 (49 コードの 149 名称、`shinryo_koui_ssk_20261013_ja.json`) を同梱している。読んだページにライセンス名はない。都道府県コードのファイル `jis-x-0401-prefectures.yaml` も同梱している。サイトの内容は公共データ利用規約（第1.0版）に基づくが、コード一覧のページ自体には条件の記載がない。JLAC10 の名称と JAMI の CodeSystem の display は同梱しない。これらのページにもライセンス名はない (JLAC10: 日本臨床検査医学会。JAMI のパッケージ: `package.json` は CC0-1.0、リソースは CC BY-ND 4.0、JP Core 1.2.0 は記載なし。4.1 節)。
 5. **読んだページにライセンス名のないその他のコードセット。** DICOM のモダリティ名 (8 コード)、CDC の人種・民族コードと HSLOC、OMB の区分、IHE format code は、マニフェストで「not confirmed」とされている。所有者の記載は 4.2 節と [`NOTICE`](NOTICE) にある。HL7 FHIR バリデーター `validator_cli.jar` は取得して使うだけで同梱しないが、これも「not confirmed」である (ライセンスを読んでいない)。
 6. **帰属表示の文言。** [`NOTICE`](NOTICE) は、用語体系ごとに所有者、同梱している版、所有者のページを挙げ、そのページで読んだ記述を引用し、読めなかったページは未確認と示す。MEDIS-DC 標準マスターの利用の明記と、RxNorm Terms of Service のページが求める文も載せている。この文言が各所有者にとって十分かどうかは、所有者には確認していない。

@@ -537,6 +537,22 @@ codes:
   S61.8:
     en: Open wound of other parts of wrist and hand
     ja: "手首及び手のその他の部位の開放創"
+  # Issue #5086: injury codes of the minor-collision and fall ED visits.
+  S13.4:
+    en: Sprain and strain of cervical spine
+    ja: "頚椎の捻挫及びストレイン"
+  S30.0:
+    en: Contusion of lower back and pelvis
+    ja: "下背部及び骨盤部の挫傷"
+  S39.0:
+    en: Injury of muscle and tendon of abdomen, lower back and pelvis
+    ja: "腹部，下背部及び骨盤部の筋及び腱の損傷"
+  S40.0:
+    en: Contusion of shoulder and upper arm
+    ja: "肩及び上腕の挫傷"
+  S80.0:
+    en: Contusion of knee
+    ja: "膝の挫傷"
   S81:
     en: Open wound of lower leg
     ja: "下腿の開放創"
