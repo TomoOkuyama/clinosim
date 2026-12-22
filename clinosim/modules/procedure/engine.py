@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from clinosim.codes import data_table
 from clinosim.codes.procedures import (
@@ -443,6 +443,41 @@ class _Rule(BaseModel):
         return procedures
 
 
+class _TransfusionRule(BaseModel):
+    """Diseases whose stay transfuses red cells when a hemoglobin result falls below the trigger."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    diseases: list[str] = Field(min_length=1)
+    hemoglobin_below_g_dl: float = Field(gt=0.0)
+    shock_index_at_or_above: float | None = Field(default=None, gt=0.0)
+    shock_window_hours: float | None = Field(default=None, gt=0.0)
+
+    @model_validator(mode="after")
+    def _window_needs_shock_index(self) -> _TransfusionRule:
+        if (self.shock_window_hours is None) != (self.shock_index_at_or_above is None):
+            raise ValueError("procedure_rules.yaml: shock_index_at_or_above and shock_window_hours go together")
+        return self
+
+    @field_validator("diseases")
+    @classmethod
+    def _known_diseases(cls, diseases: list[str]) -> list[str]:
+        known = {*known_disease_ids(), *known_condition_ids()}
+        unknown = sorted(set(diseases) - known)
+        if unknown:
+            raise ValueError(f"procedure_rules.yaml: unknown disease ids in transfusion_rules {unknown}")
+        return diseases
+
+
+class _TransfusionRules(BaseModel):
+    """The ``transfusion_rules`` block of procedure_rules.yaml."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    delay_minutes: int = Field(ge=0)
+    rules: list[_TransfusionRule]
+
+
 class _ProcedureRulesConfig(BaseModel):
     """Shape of procedure_rules.yaml (validated at load)."""
 
@@ -450,7 +485,39 @@ class _ProcedureRulesConfig(BaseModel):
 
     metadata: dict[str, Any] = Field(default_factory=dict)
     bedside_rules: list[_Rule]
+    transfusion_rules: _TransfusionRules
     isolated_rules: list[_Rule]
+
+    @model_validator(mode="after")
+    def _transfusion_only_by_hemoglobin(self) -> _ProcedureRulesConfig:
+        # A probability-drawn transfusion would bypass the hemoglobin trigger (Issue #5084).
+        for rule in (*self.bedside_rules, *self.isolated_rules):
+            if "blood_transfusion" in rule.procedures:
+                raise ValueError("procedure_rules.yaml: blood_transfusion is dispatched by transfusion_rules only")
+        return self
+
+
+_TRANSFUSION_TRIGGERS: dict[str, float] = {}
+_TRANSFUSION_SHOCK_INDEX: dict[str, tuple[float, float]] = {}
+_TRANSFUSION_DELAY_MIN: int = 0
+
+
+def transfusion_shock_index_trigger(disease_id: str) -> tuple[float, float] | None:
+    """``(shock index, window hours)`` for a stay of ``disease_id``: a vital-sign set within the window from
+    admission whose shock index (heart rate / systolic pressure) is at or above the first value transfuses red
+    cells whatever the hemoglobin. None when the disease has no such rule (an acute-hemorrhage indication)."""
+    return _TRANSFUSION_SHOCK_INDEX.get(disease_id)
+
+
+def transfusion_hemoglobin_trigger(disease_id: str) -> float | None:
+    """The hemoglobin (g/dL) below which a stay of ``disease_id`` transfuses red cells, or None when the
+    disease has no transfusion rule (reference_data/procedure_rules.yaml ``transfusion_rules``)."""
+    return _TRANSFUSION_TRIGGERS.get(disease_id)
+
+
+def transfusion_delay_minutes() -> int:
+    """Minutes from the low hemoglobin result to the start of the transfusion (``transfusion_rules``)."""
+    return _TRANSFUSION_DELAY_MIN
 
 
 def _load_procedure_rules() -> tuple[_ProcedureRules, _ProcedureRules]:
@@ -459,6 +526,13 @@ def _load_procedure_rules() -> tuple[_ProcedureRules, _ProcedureRules]:
     catalog, and every probability lies in [0, 1]."""
     data = load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "procedure_rules.yaml")
     config = _ProcedureRulesConfig.model_validate(data)
+    for t_rule in config.transfusion_rules.rules:
+        for disease in t_rule.diseases:
+            _TRANSFUSION_TRIGGERS[disease] = t_rule.hemoglobin_below_g_dl
+            if t_rule.shock_index_at_or_above is not None:
+                _TRANSFUSION_SHOCK_INDEX[disease] = (t_rule.shock_index_at_or_above, t_rule.shock_window_hours or 0.0)
+    global _TRANSFUSION_DELAY_MIN
+    _TRANSFUSION_DELAY_MIN = config.transfusion_rules.delay_minutes
     return (
         [(list(r.diseases), list(r.procedures.items())) for r in config.bedside_rules],
         [(list(r.diseases), list(r.procedures.items())) for r in config.isolated_rules],
@@ -472,6 +546,22 @@ _PROCEDURE_RULES, _ISSUE939_PROCEDURE_RULES = _load_procedure_rules()
 _ISSUE939_PROCEDURE_TYPES: frozenset[str] = frozenset(
     proc_type for _match, rules in _ISSUE939_PROCEDURE_RULES for proc_type, _prob in rules
 )
+
+
+def build_transfusion_procedure(
+    patient_id: str,
+    encounter_id: str,
+    start: datetime,
+    country: str,
+    procedure_id: str,
+    *,
+    performer_id: str,
+) -> ProcedureRecord:
+    """One red-cell transfusion given for a hemoglobin below the disease's trigger (Issue #5084): the
+    catalogue's ``blood_transfusion`` (CPT 36430 / K-code K920) for its mean duration, no RNG draw."""
+    return build_dialysis_session_procedure(
+        patient_id, encounter_id, start, country, procedure_id, "blood_transfusion", performer_id=performer_id
+    )
 
 
 def _bedside_mean_duration(proc_type: str) -> int:

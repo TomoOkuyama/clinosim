@@ -173,7 +173,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | anemia_level | level | coupling | 貧血による心拍数の上昇 (`HR_ANEMIA_SCALE`)。慢性の貧血は `BaselineVitals` に入っていないので、level は二重に数えられない。needs source |
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | anemia_level | level | chronic | 退院には、輸血の閾値を超える Hb (`DISCHARGE_ANEMIA_MAX`) が必要。これを下回る慢性の貧血も満たさない絶対的な安全の限度 |
 | `clinosim/modules/validator/consistency.py::_check_discharge_hgb` | anemia_level | level | chronic | validator: Hb 7.0 g/dL 未満での生存退院はない |
-| `clinosim/simulator/inpatient.py::_admission_procedures` | anemia_level | level | state | 輸血による上昇 |
+| `clinosim/simulator/daily_loop.py::_give_transfusion` | anemia_level | level | state | 輸血による上昇 |
 | `clinosim/modules/physiology/engine.py::initialize_state` | anemia_level | level | state | 慢性の値と `anemia_baseline` を設定する |
 | `clinosim/modules/physiology/engine.py::_add_renal_labs` | sodium_status | level | chronic | Na はナトリウム (慢性の低ナトリウム血症を含む) を測る |
 | `clinosim/modules/physiology/engine.py::_add_electrolyte_labs` | sodium_status | level | chronic | クロールとカルシウムはナトリウムに従う |
