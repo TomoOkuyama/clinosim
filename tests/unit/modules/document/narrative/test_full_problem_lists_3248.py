@@ -81,9 +81,11 @@ def _conds(codes: list[str]) -> list:
     return [SimpleNamespace(code=c, stage="") for c in codes]
 
 
-def _labels(lang: str) -> list[str]:
+def _labels(lang: str, *, combined: bool = False) -> list[str]:
+    """Labels of ``_CODES``; ``combined`` names I10 with I50 as the US output does, hypertensive heart disease
+    (Issue #5104: the nursing history lists the combination, the other prose lists name the problems)."""
     country = "JP" if lang == "ja" else "US"
-    return [chronic_condition_label(c, country, lang, "M") or c for c in _CODES]
+    return [chronic_condition_label(c, country, lang, "M", _CODES if combined else None) or c for c in _CODES]
 
 
 def test_encounter_problem_is_ordered_first_and_nothing_dropped() -> None:
@@ -118,7 +120,7 @@ def test_admission_hp_comorbidities_list_every_condition(lang: str) -> None:
 def test_nursing_pmh_lists_every_condition(lang: str) -> None:
     ctx = _ctx(lang, _conds(_CODES), visit_dx="I48.91")
     text, _ = build_nursing_history(TemplateNarrativeGenerator(), ctx)
-    for lbl in _labels(lang):
+    for lbl in _labels(lang, combined=True):
         assert lbl in text, (lbl, text)
 
 
