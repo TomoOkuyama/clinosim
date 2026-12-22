@@ -262,6 +262,7 @@ def _bb_encounters(ctx: BundleContext) -> list[dict]:
                         country=ctx.country,
                         patient_sex=str((ctx.patient_data or {}).get("sex", "") or ""),
                         encounter_reference=encounter_ref(_enc_key)["reference"],
+                        problem_codes=problem_codes_for_coding(_chronic_codes, ctx.first_seen),
                     )
                     if _enc_key == ctx.primary_enc_id
                     else []
@@ -764,6 +765,7 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
             record=ctx.record,
             attribution=encounter_attribution(ctx),
             occurrence=_proc_ranks[i],
+            problem_codes=problem_codes_for_coding(_extract_chronic_codes(ctx.patient_data or {}), ctx.first_seen),
         )
         for i, proc in enumerate(_enriched)
     ]
@@ -868,7 +870,11 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
         # Procedures (splint/bandage/wound-care/O2/etc.) previously
         # emitted a hardcoded generic text — 48% of all Procedures fell
         # here and consumer views could not distinguish the indication.
-        procedure_res["reasonCode"] = procedure_reason_codes(ctx.record, ctx.country)
+        procedure_res["reasonCode"] = procedure_reason_codes(
+            ctx.record,
+            ctx.country,
+            problem_codes=problem_codes_for_coding(_extract_chronic_codes(ctx.patient_data or {}), ctx.first_seen),
+        )
         # CY7-18 (Chain-7): text-only bodySite fallback for order-derived
         # Procedures — the Order carries display_name but not a SNOMED site
         # code, so text is defensible.

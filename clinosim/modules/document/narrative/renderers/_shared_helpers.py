@@ -272,6 +272,18 @@ def _code_category(code: str) -> str:
     return str(code).split(".")[0].strip().upper()
 
 
+def patient_problem_codes(ctx: NarrativeContext) -> list[str]:
+    """The codes of the patient's problem list at this note, so a coded diagnosis that ICD-10-CM
+    combines with another problem (US hypertension with heart failure or kidney disease) is the
+    combination code the FHIR output emits (Issues #5089, #5104). Empty without a patient."""
+    patient = ctx.patient
+    if patient is None:
+        return []
+    return [
+        str(c if isinstance(c, str) else _o(c, "code", "") or "") for c in (_o(patient, "chronic_conditions", []) or [])
+    ]
+
+
 def ordered_chronic_conditions(ctx: NarrativeContext) -> list[Any]:
     """The patient's chronic conditions, every one of them, the encounter's own
     problem first (Issue #3248): a condition whose ICD category is that of the

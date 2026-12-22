@@ -264,6 +264,7 @@ class _HypertensiveCkdRule(BaseModel):
     ckd: _CkdMarkers
     heart_failure: _PrefixRule
     targets: dict[str, _CombinationTargets]
+    heart_failure_without_ckd: str
 
 
 class _DiagnosisCombinations(BaseModel):
@@ -287,18 +288,19 @@ def combined_diagnosis_code(code: str, country: str, chronic_codes: Sequence[str
     """The combination code that replaces ``code`` for a patient whose list is ``chronic_codes``, else ``""``.
 
     US ICD-10-CM presumes hypertension with chronic kidney disease to be hypertensive kidney disease
-    (I12.-, with heart failure I13.-; Guidelines I.C.9.a.2), so the simulator's ``I10`` is emitted as
+    (I12.-, with heart failure I13.-; Guidelines I.C.9.a.2) and hypertension with heart failure to be
+    hypertensive heart disease (I11.0; Guidelines I.C.9.a.1), so the simulator's ``I10`` is emitted as
     that code beside the ``N18.-`` stage code. Only the emitted code changes: the record keeps ``I10``.
     The rule is ``diagnosis_combinations.yaml`` (``hypertensive_ckd``); a country without the file, or a
-    list without the kidney disease, gets ``""``.
+    list with neither the kidney disease nor heart failure, gets ``""``.
     """
     rule = load_diagnosis_combinations(country_code(country)).hypertensive_ckd
     if rule is None or code != rule.hypertension_code:
         return ""
     codes = [c for c in chronic_codes if c]
-    if not any(c.startswith(rule.ckd.prefix) for c in codes):
-        return ""
     heart_failure = any(c.startswith(rule.heart_failure.prefix) for c in codes)
+    if not any(c.startswith(rule.ckd.prefix) for c in codes):
+        return rule.heart_failure_without_ckd if heart_failure else ""
     end_stage = any(c in rule.ckd.end_stage_markers for c in codes)
     targets = rule.targets["with_heart_failure" if heart_failure else "without_heart_failure"]
     return targets.end_stage if end_stage else targets.stage_1_to_4

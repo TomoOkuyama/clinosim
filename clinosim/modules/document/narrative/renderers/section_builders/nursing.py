@@ -91,15 +91,18 @@ def build_nursing_history(generator: TemplateNarrativeGenerator, ctx: NarrativeC
         chronic_condition_code,
         chronic_condition_label,
         ordered_chronic_conditions,
+        patient_problem_codes,
     )
 
     country = country_code(ctx.locale)
     labels: list[str] = []
+    problem_codes = patient_problem_codes(ctx)
     for c in ordered_chronic_conditions(ctx):
         code = _o(c, "code", "") or (c if isinstance(c, str) else "")
         sex = str(_o(ctx.patient, "sex", "") or "")
         labels.append(
-            chronic_condition_label(code, country, ctx.target_lang, sex) or chronic_condition_code(code, country)
+            chronic_condition_label(code, country, ctx.target_lang, sex, problem_codes)
+            or chronic_condition_code(code, country, sex, problem_codes)
         )
     if labels:
         parts.append(

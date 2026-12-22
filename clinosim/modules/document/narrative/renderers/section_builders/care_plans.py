@@ -40,7 +40,7 @@ from clinosim.modules.document.narrative._narrative_interpretation_thresholds im
 from clinosim.modules.document.narrative._narrative_utils import encounter_died
 from clinosim.modules.document.narrative._progress_course import diet_display, diet_order_at
 from clinosim.modules.document.narrative._template_helpers import _resolve_staff_name, allergen_display
-from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded
+from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, patient_problem_codes
 from clinosim.modules.document.narrative.renderers.section_builders._registry import (
     SectionBuilder,
     section,
@@ -196,7 +196,9 @@ def build_acp_diagnosis(generator: TemplateNarrativeGenerator, ctx: NarrativeCon
         if not code:
             continue
         # Issue #3259: the emitted code and its prose name.
-        code, display = diagnosis_coded(code, country_code(ctx.locale), ctx.target_lang)
+        code, display = diagnosis_coded(
+            code, country_code(ctx.locale), ctx.target_lang, chronic_codes=patient_problem_codes(ctx)
+        )
         if display and display != code:
             parts.append(t("list_item.inline_dx_with_code", lang, display=display, code=code))
         else:

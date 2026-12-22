@@ -509,7 +509,7 @@ def _working_diagnosis_line(ctx: NarrativeContext) -> str:
     Diagnoses of a later onset are named as complications, and the discharge
     diagnosis is never used (a note cannot know it). ``""`` without any."""
     from clinosim.modules.disease.protocol import working_diagnosis_code
-    from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded
+    from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, patient_problem_codes
 
     lang = ctx.target_lang
     codes: list[str] = []
@@ -530,7 +530,7 @@ def _working_diagnosis_line(ctx: NarrativeContext) -> str:
         if code.split(".")[0] in seen:
             continue
         seen.add(code.split(".")[0])
-        emitted, display = diagnosis_coded(code, country, lang, sex)
+        emitted, display = diagnosis_coded(code, country, lang, sex, patient_problem_codes(ctx))
         items.append(
             t("list_item.inline_dx_with_code", lang, display=display, code=emitted) if display != emitted else emitted
         )

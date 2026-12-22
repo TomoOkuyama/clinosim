@@ -571,6 +571,8 @@ codes:
   N18.6: {}
   # Hypertension with chronic kidney disease (Issue #5089): the combination codes the US diagnosis
   # combination table (locale/us/diagnosis_combinations.yaml) emits in place of I10.
+  I11.0:
+    ja: 高血圧性心疾患（心不全を伴う）
   I12.0:
     ja: 高血圧性慢性腎臓病（ステージ5または末期腎疾患）
   I12.9:
