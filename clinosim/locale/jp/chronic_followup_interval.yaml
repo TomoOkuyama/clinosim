@@ -36,7 +36,7 @@ follow_up_interval_months:
   E11.9: 1  # type 2 diabetes; shared value 3
   E78: 1    # dyslipidemia; shared value 6
   J44: 1    # COPD; shared value 3
-  N18: 3    # chronic kidney disease; same as the shared value (its generated prevalence is still screening prevalence)
+  N18: 3    # chronic kidney disease; same as the shared value, kept at 3 months (Japan's CKD is now carried at the diagnosed prevalence of Patient Survey 2023 table 159, with a starting stage mix of 60 % at G5, and this interval was not refitted to it)
   I50: 2    # heart failure; shared value 3
   I48: 2    # atrial fibrillation; shared value 3
   I25: 2    # ischemic heart disease; shared value 3
