@@ -157,7 +157,13 @@ from clinosim.modules.physiology.engine import (
     state_during_stay,
     update,
 )
-from clinosim.modules.procedure.engine import build_intubation_procedure
+from clinosim.modules.procedure.engine import (
+    build_intubation_procedure,
+    build_transfusion_procedure,
+    transfusion_delay_minutes,
+    transfusion_hemoglobin_trigger,
+    transfusion_shock_index_trigger,
+)
 from clinosim.modules.renal.aki_response import (
     AkiCourse,
     LactateCourse,
@@ -204,6 +210,7 @@ from clinosim.simulator._daily_loop_thresholds import (
     TREATMENT_ESCALATION_DAY,
     TREATMENT_ESCALATION_INFLAMMATION_MIN,
 )
+from clinosim.simulator._stay_thresholds import TRANSFUSION_ANEMIA_LIFT, TRANSFUSION_VOLUME_LIFT
 from clinosim.simulator.diagnosis_rules import day1_imaging_findings, lab_finding_rules
 from clinosim.simulator.discharge_gate import (
     _check_discharge_ready,
@@ -774,6 +781,71 @@ def _expand_panel_orders(orders: list[Order]) -> dict[str, list[Order]]:
             children_by_parent[order.order_id] = children
             order.status = OrderStatus.RESULTED
     return children_by_parent
+
+
+def _transfuse_on_low_hemoglobin(stay: _Stay, run: _Run, day: int, day_results_start: int) -> None:
+    """Issue #5084: red cells are given when the latest hemoglobin of today's results is below the disease's
+    trigger (``transfusion_rules`` of procedure_rules.yaml), a set delay after that result, so the hemoglobin
+    that indicates the transfusion is on the record before it. The transfusion lifts the state's anemia and
+    volume axes; the next hemoglobin shows it. No draw."""
+    trigger = transfusion_hemoglobin_trigger(stay.disease_id)
+    if trigger is None:
+        return
+    hb = [
+        r
+        for r in run.lab_results[day_results_start:]
+        if r.lab_name == "Hb" and isinstance(r.value, (int, float)) and r.result_datetime is not None
+    ]
+    if not hb:
+        return
+    latest = max(hb, key=lambda r: r.result_datetime)
+    if float(latest.value) >= trigger:  # type: ignore[arg-type]
+        return
+    start = latest.result_datetime + timedelta(minutes=transfusion_delay_minutes())
+    done = sum(1 for p in run.escalation_procedures if p.procedure_type == "blood_transfusion")
+    _give_transfusion(stay, run, start, done)
+
+
+def _transfuse_on_shock(stay: _Stay, run: _Run, vitals_today: list[VitalSignRecord]) -> None:
+    """Issue #5084: a stay of acute hemorrhage (``transfusion_rules`` with a shock index) is transfused after the
+    first vital-sign set of today whose shock index (heart rate / systolic pressure) reaches the trigger, a set
+    delay after it, whatever the hemoglobin (it lags in acute blood loss). Only vital signs in the acute window
+    from admission count; one transfusion a day, and a day that already has one (from a low hemoglobin) gets no
+    second."""
+    rule = transfusion_shock_index_trigger(stay.disease_id)
+    if rule is None:
+        return
+    trigger, window_hours = rule
+    window_end = stay.admission_time + timedelta(hours=window_hours)
+    shocked = sorted(
+        v.timestamp
+        for v in vitals_today
+        if v.heart_rate and v.systolic_bp and v.heart_rate / v.systolic_bp >= trigger and v.timestamp <= window_end
+    )
+    if not shocked:
+        return
+    start = shocked[0] + timedelta(minutes=transfusion_delay_minutes())
+    given = [p for p in run.escalation_procedures if p.procedure_type == "blood_transfusion"]
+    if any(p.start_datetime.date() == start.date() for p in given):
+        return
+    _give_transfusion(stay, run, start, len(given))
+
+
+def _give_transfusion(stay: _Stay, run: _Run, start: datetime, done: int) -> None:
+    """Record one transfusion starting at ``start`` (``done`` earlier ones in the stay) and lift the state's
+    anemia and volume axes."""
+    run.escalation_procedures.append(
+        build_transfusion_procedure(
+            stay.patient.patient_id,
+            stay.encounter_id,
+            start,
+            stay.country,
+            f"PROC-{stay.patient.patient_id}-TRF{done:02d}",
+            performer_id=stay.attending_id,
+        )
+    )
+    run.state.anemia_level = max(0.0, run.state.anemia_level - TRANSFUSION_ANEMIA_LIFT)
+    run.state.volume_status = min(1.0, run.state.volume_status + TRANSFUSION_VOLUME_LIFT)
 
 
 def _result_labs(stay: _Stay, run: _Run, day: int) -> int:
@@ -2175,6 +2247,7 @@ def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
     )  # noqa: E501
     run.vitals.extend(vitals_today)
     _start_vasopressor_for_hypotension(stay, run, day, vitals_today)
+    _transfuse_on_shock(stay, run, vitals_today)
     _give_prn_doses(run, vitals_today)
 
     # Daily I/O record
@@ -3012,6 +3085,7 @@ def _run_daily_loop(
             day_start=hospital_day_start(stay.admission_time, day),
             performer_id=stay.attending_id,
         )
+        _transfuse_on_low_hemoglobin(stay, run, day, day_results_start)
         run.rrt_first_indication_day, run.rrt_last_session_day = (
             dialysis.first_indication_day,
             dialysis.last_session_day,

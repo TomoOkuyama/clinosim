@@ -85,8 +85,6 @@ from clinosim.simulator._stay_thresholds import (
     PLANNED_DISCHARGE_HOUR_MEAN,
     PLANNED_DISCHARGE_HOUR_MIN,
     PLANNED_DISCHARGE_HOUR_STD,
-    TRANSFUSION_ANEMIA_LIFT,
-    TRANSFUSION_VOLUME_LIFT,
     URGENT_ADMISSION_HOUR_MAX,
     URGENT_ADMISSION_HOUR_MEAN,
     URGENT_ADMISSION_HOUR_MIN,
@@ -1179,12 +1177,6 @@ def _admission_procedures(
         performer_id=encounter.attending_physician_id,
     )
     procedures.extend(bedside)
-
-    # Apply state impacts from bedside procedures (e.g., blood transfusion)
-    for proc in bedside:
-        if proc.procedure_type == "blood_transfusion":
-            state.anemia_level = max(0.0, state.anemia_level - TRANSFUSION_ANEMIA_LIFT)
-            state.volume_status = min(1.0, state.volume_status + TRANSFUSION_VOLUME_LIFT)
 
     # Differential diagnosis
     protocol_diagnostic = protocol.diagnostic if hasattr(protocol, "diagnostic") else {}
