@@ -4877,7 +4877,7 @@
 </tr>
 <tr>
 <td><code>map_diagnosis_code(code, country, sex, chronic_codes)</code></td>
-<td>内部の診断基本コード → その国の ICD コード (<code>code_mapping_diagnosis.yaml</code>、性別で分かれる leaf を含む)。対応が無ければコード自身。患者の問題リストのコードを <code>chronic_codes</code> に渡すと、その国の分類が他のコードと組み合わせるコードは組み合わせコードで返る (<code>combined_diagnosis_code</code>、規則ファイル <code>locale/&lt;cc&gt;/diagnosis_combinations.yaml</code>、kind <code>reference</code>。US のみ: <code>I10</code> と <code>N18</code> は <code>I12.9</code>、透析または末期の項目があれば <code>I12.0</code>、心不全も伴えば <code>I13.0</code> / <code>I13.2</code>。ICD-10-CM ガイドライン I.C.9.a.2。記録は <code>I10</code> のままで出力コードだけが変わる。JP はファイルが無く変わらない)。問題リストまたは受診の診断を変換する箇所はすべてリストを渡す (Issue #5089、ガード: <code>tests/unit/locale/test_hypertensive_ckd_combination_5089.py</code>)</td>
+<td>内部の診断基本コード → その国の ICD コード (<code>code_mapping_diagnosis.yaml</code>、性別で分かれる leaf を含む)。対応が無ければコード自身。患者の問題リストのコードを <code>chronic_codes</code> に渡すと、その国の分類が他のコードと組み合わせるコードは組み合わせコードで返る (<code>combined_diagnosis_code</code>、規則ファイル <code>locale/&lt;cc&gt;/diagnosis_combinations.yaml</code>、kind <code>reference</code>。US のみ: <code>I10</code> と <code>N18</code> は <code>I12.9</code>、透析または末期の項目があれば <code>I12.0</code>、心不全も伴えば <code>I13.0</code> / <code>I13.2</code> (ICD-10-CM ガイドライン I.C.9.a.2)。腎疾患なしで心不全を伴う <code>I10</code> は <code>I11.0</code> (ガイドライン I.C.9.a.1)。記録は <code>I10</code> のままで出力コードだけが変わる。JP はファイルが無く変わらない)。問題リストまたは受診の診断を変換する箇所はすべてリストを渡す (FHIR は全記録にわたる患者のリスト <code>problem_codes_for_coding</code>、ナラティブはその時点のリスト <code>patient_problem_codes</code>) (Issue #5089、#5104、ガード: <code>tests/unit/locale/test_hypertensive_ckd_combination_5089.py</code>)</td>
 </tr>
 <tr>
 <td><code>vocab_display(vocab, slug, lang, *, fallback)</code></td>
