@@ -8,6 +8,7 @@ import os
 from clinosim.age_bands import age_on_or_stored
 from clinosim.codes import display, get_system_uri, lookup, system_key_for
 from clinosim.countries import lang_for
+from clinosim.locale.loaders.demographics import map_diagnosis_code
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
@@ -119,9 +120,13 @@ def convert_cif_to_csv(
         enc_id = record.get("encounters", [{}])[0].get("encounter_id", "")
         # CIF stores diagnosis codes only (AD-30); resolve display names here via the
         # stored code + system in the target language. (CIF has no *_diagnosis_name field.)
+        # the country's code mapping applies here as it does in the FHIR output: a code the country's system does not
+        # list (a WHO-only code in a US record) is written as the code the country uses, and its name is that code's
         adm_code = clinical_dx.get("admission_diagnosis_code", "")
+        adm_code = map_diagnosis_code(adm_code, country) if adm_code else ""
         adm_sys = clinical_dx.get("admission_diagnosis_system", "icd-10-cm")
         dis_code = clinical_dx.get("discharge_diagnosis_code", "")
+        dis_code = map_diagnosis_code(dis_code, country) if dis_code else ""
         dis_sys = clinical_dx.get("discharge_diagnosis_system", "icd-10-cm")
         adm_name = lookup(adm_sys, adm_code, lang_for(country)) if adm_code else ""
         dis_name = lookup(dis_sys, dis_code, lang_for(country)) if dis_code else ""
