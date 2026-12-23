@@ -116,17 +116,21 @@ class TestFileSeparation:
         - #4297: +100 other strengths of the catalog drugs' tablets and capsules
           (yj_strengths.yaml, selected by the dose) → 372.
         - #4297 (adult lamotrigine strengths): +2 → 374.
-        - #4426: thiamine injection (Metabolin injection 50 mg, 3121400A4070) → 375.
-        - #4306: andexanet alfa (オンデキサ) and IV vitamin K (ケイツーN) injections → 377.
-        - #4655: epoetin alfa injection (エスポー注射液750, hemodialysis visit) → 378.
-        - #4671: heparin sodium injection (ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」, 3334401A6140) → 379.
+        - #4426: thiamine injection (50 mg ampoule) → 375.
+        - #4306: andexanet alfa and IV vitamin K injections → 377.
+        - #4655: epoetin alfa injection (hemodialysis visit) → 378.
+        - #4671: heparin sodium injection → 379.
         - #4878: dexamethasone, palonosetron, aprepitant and fosaprepitant (the antiemetic premedication) → 383.
         - #4978: 31 vaccine products (JP Immunization.vaccineCode); the tetanus toxoid 6322400X2072, deleted from
-          the MEDIS master, replaced by its successor 6322400X2099 → 413.
+          the MEDIS master, replaced by its successor → 413.
+        - #4928: only codes the bundled 薬価基準収載品目リスト holds are kept: 55 codes the list does not hold are
+          replaced by listed products of the same ingredient, dosage form and strength (9 of them were already
+          registered, 25 vaccines without a price and one strength without a listed product are dropped), and 5
+          products keyed by the old master's code take the list's own code → 378.
         """
         yj_n = len(_load(_YJ_FILE).get("codes") or {})
         hot7_n = len(_load(_HOT7_FILE).get("codes") or {})
-        assert yj_n == 413, f"yj.yaml YJ12 count expected 413, got {yj_n}"
+        assert yj_n == 378, f"yj.yaml YJ12 count expected 378, got {yj_n}"
         assert hot7_n == 0, f"hot7.yaml HOT7 count expected 0, got {hot7_n}"
 
 

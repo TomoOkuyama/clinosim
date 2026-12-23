@@ -114,7 +114,7 @@
 - `refresh_script` を持つ同梱ソース (`bundled-registry`、`bundled-snapshot`) は、そのスクリプトを `refresh_args` 付きで実行する。`--dry-run` はそのまま渡され (読み取りと報告だけで書き込まない)、`--` 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。
 - スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、`refresh_procedure` を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。
 - `fetched-package`、`user-imported`、`reference-only` のソースは拒否する。リポジトリには作り直さない (取得パッケージは `fetch` で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。
-- 現在のスクリプト: RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、MEDIS の医薬品マスター (`medis-hot`) は `scripts/refresh_authoritative_yj_used.py` (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。
+- 現在のスクリプト: RxNorm は `scripts/refresh_rxnorm_scd.py` (RxNav)、YJ の規格表は `scripts/refresh_yj_strengths.py` (同梱の薬価基準収載品目リストのワークブックから `yj_strengths.yaml` を書き直し、`--check` で検証する)。リスト自体 (`yj-mhlw-price-list`) にスクリプトはなく、メンテナが 4 つのワークブックを省が公開したまま差し替える。
 - 版が混在するスナップショットは `edition` (基準) と `later_editions` で記録する。現在これを必要とする出典は無い。
 
 同梱のスナップショット・レジストリ出典を新しい版に移す手順: マニフェストの `edition` (と、版を含むスナップショットのファイル名) を変え、`clinosim terminology refresh SOURCE_ID` を実行し、差分を確認し、レジストリファイルの `metadata.version`、`NOTICE`、`THIRD_PARTY_TERMINOLOGIES(.ja).md` を更新して、§8 のテストを実行する。
@@ -203,4 +203,4 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 - validator は jpfhir-terminology を `jpfhir-terminology.r4#2.0.0` として展開するが URL は 2.2608.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは `alias_version` として保持する。ピンを新しいリリースでなく 2.2608.0 にしているのは、JP-CLINS 1.13.0 の検体検査 ValueSet が `JP_CLINS_ObsLabResult_CoreLabo_CS` をバージョン 2026.08 で指定しており、2.2608.0 (電子カルテ情報共有サービス 2026-09-01 リリース対応版、CLINS 1.13.0 対応) がそれを収め、後続リリース (2.2609.0〜2.2611.0) は新しい CoreLabo バージョンに置き換えているため。ピンを動かすのは、新しいバージョンを指定する JP-CLINS 改訂が出たときだけ。
 - JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。`.../clins/igv1.13.0/package.tgz` (SHA256 `37ac6859...`、package.json の date 20260831230235) と `.../clins/igv1/package.tgz` (SHA256 `1a3a77f9...`、date 20260831023035)。各 SHA256 は各 URL に対して正しい。決定: すべてを不変なバージョン付き URL (`igv1.13.0`) にそろえ、チャンネル URL は `mirror` のフォールバックにだけ残す。
 - `mhlw-echeckup-section-codes.yaml` は clinosim が書いたファイル (`internal_files` の項目) で、`metadata.version` は、従うパッケージを表す `jpfhir-eCheckup#1.7.0` であり、CodeSystem の版ではない。
-- `yj_strengths.yaml` と `rxnorm_scd.yaml` は `metadata.version` を持たない。代わりに `metadata` が出典を記録する (`yj_strengths.yaml`: MEDIS マスターの日付、`rxnorm_scd.yaml`: RxNav と取得日)。
+- `yj_strengths.yaml` と `rxnorm_scd.yaml` は `metadata.version` を持たない。代わりに `metadata` が出典を記録する (`yj_strengths.yaml`: 薬価基準収載品目リスト、`rxnorm_scd.yaml`: RxNav と取得日)。

@@ -102,6 +102,6 @@ clinosim は SNOMED CT のそれ以外を使いません。階層も関係も定
 
 ## 9. 既知の逸脱
 
-JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須で、ライセンスの確認は不要。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。WHO の ICD-10 title と厚生労働省の ICD-10 日本語名称もこの仕組みを使う (第 4a 節)。医科診療行為マスターの名称もローリングファイルとしてこの仕組みを使う (第 4a 節)。日本のそれ以外のソース (MEDIS のマスター) は、スナップショットまたは登録ファイルとして同梱し、規約はマニフェストに記録している。まだこの仕組みは使わない。
+JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須で、ライセンスの確認は不要。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。WHO の ICD-10 title と厚生労働省の ICD-10 日本語名称もこの仕組みを使う (第 4a 節)。医科診療行為マスターの名称もローリングファイルとしてこの仕組みを使う (第 4a 節)。YJ の製品名は厚生労働省の薬価基準収載品目リストの品名で、無改変で同梱している ([upstream files 仕様](upstream-files-spec.ja.md))。MEDIS のマスターの文言は同梱も使用もしない (Issue #4928)。
 
 日本のデータを生成するテストで必要なソースが無い場合、開発機ではスキップし、`$CI` が設定されていれば失敗する (`tests/conftest.py`)。

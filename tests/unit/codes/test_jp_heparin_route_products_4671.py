@@ -1,26 +1,21 @@
 """Issue #4671: JP heparin is coded by route.
 
-The catalog coded every route of ``heparin`` as ヘパリンＣａ皮下注２万単位／０．８ｍＬ「サワイ」
-(a subcutaneous calcium product). An intravenous administration (acute coronary
-syndrome, pulmonary embolism, the dialysis circuit bolus) is a heparin sodium
+The catalog coded every route of ``heparin`` as a subcutaneous heparin calcium product. An intravenous
+administration (acute coronary syndrome, pulmonary embolism, the dialysis circuit bolus) is a heparin sodium
 injection; the calcium product is kept for the subcutaneous route.
 """
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import pytest
-import yaml
 
+from clinosim.codes import mhlw_price_list
 from clinosim.codes.drugs import jp_drug_code, jp_drug_code_for_name, resolve_drug
 
 pytestmark = pytest.mark.unit
 
-_CODES = Path(__file__).resolve().parents[3] / "clinosim" / "codes"
-_IV = "3334401A6140"  # ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」
-_SC = "3334400A3049"  # ヘパリンＣａ皮下注２万単位／０．８ｍＬ「サワイ」
+_IV = "3334401A6018"  # the price list's 統一名収載 heparin sodium injection, 10,000 units in 10 mL
+_SC = "3334400A3049"  # a heparin calcium subcutaneous injection, 20,000 units in 0.8 mL
 
 
 @pytest.mark.parametrize("route", ["IV", "IV push", "IV infusion", "IVPB", "静注", "点滴静注"])
@@ -50,11 +45,8 @@ def test_other_subcutaneous_drug_keeps_its_injection_product() -> None:
     assert jp_drug_code("enoxaparin", "SC") == jp_drug_code("enoxaparin", "IV") == rec.yj_by_route["injection"]
 
 
-def test_both_heparin_products_are_registered_and_named() -> None:
-    yj = yaml.safe_load((_CODES / "data" / "yj.yaml").read_text(encoding="utf-8"))["codes"]
-    assert yj[_IV]["ja"] == "ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」"
-    used = {
-        c["code"]: c["name"]
-        for c in json.loads((_CODES / "authoritative" / "yj_medis_hot_used.json").read_text())["concept"]
-    }
-    assert used[_IV] == yj[_IV]["ja"] and _SC in used
+def test_both_heparin_products_are_listed_and_named() -> None:
+    listed = mhlw_price_list.listed()
+    assert listed[_IV]["成分名"] == "ヘパリンナトリウム" and listed[_IV]["メーカー名"] == ""
+    assert listed[_SC]["成分名"] == "ヘパリンカルシウム"
+    assert "皮下注" in listed[_SC]["品名"]

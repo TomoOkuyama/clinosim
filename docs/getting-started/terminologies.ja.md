@@ -120,12 +120,12 @@ CI では `--fail-on-newer` を付けると、新しい版があるソースが 
 
 ## 同梱している抜粋の更新 (メンテナ向け)
 
-一部のソースは、検証済みの小さな抜粋または提供元のファイルとして同梱されています (LOINC、RxNorm、ICD-10-CM、MEDIS・厚労省の医薬品リスト など。`clinosim terminology status` で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。
+一部のソースは、検証済みの小さな抜粋または提供元のファイルとして同梱されています (LOINC、RxNorm、ICD-10-CM、厚労省の薬価基準収載品目リスト など。`clinosim terminology status` で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。
 
 ```bash
 clinosim terminology refresh rxnorm --dry-run      # 提供元のサービスを読み、変わる内容を報告 (書き込まない)
 clinosim terminology refresh rxnorm                # スナップショットを書き換える
-clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2026-12-02   # -- 以降はスクリプトへ渡す引数
+clinosim terminology refresh yj-mhlw-price-list   # スクリプトの無いソースは手作業の手順を表示する
 ```
 
 先に `clinosim/codes/sources.yaml` の版を変え、コマンドを実行し、差分を確認してから `pytest tests/unit/codes -k terminology` を実行します。機械可読な公開サービスが無いソース (CPT、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は[用語体系ソース仕様 §4d](../design-guides/terminology-sources-spec.ja.md#4d-同梱ソースの更新)にあります。

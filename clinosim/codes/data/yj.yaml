@@ -1,1273 +1,793 @@
-# What it is: Japanese YJ drug codes (12-character product codes of the MHLW price list) with names.
-# Affects: The Japanese product code and name on prescriptions.
-# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders and
-#   clinosim/codes/yj.py; HOT7 codes are looked up as a fallback
-# How to edit: Text edit only. Add a code only after finding it in the MHLW YJ master; no invented codes. A YJ code names
-#   one product (form and strength).
+# What it is: The Japanese YJ drug codes (12-character product codes of the health-insurance price list) that
+#   clinosim uses, each with clinosim's own English ingredient wording.
+# Affects: The Japanese product code on prescriptions; whether a YJ code is verified (a code that the price list does not
+#   hold is written without its code); and, through the price list, the Japanese product name shown with a code.
+# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders;
+#   clinosim/codes/yj.py and clinosim/codes/mhlw_price_list.py (the names and the verification). HOT7 codes are looked
+#   up as a fallback.
+# How to edit: Text edit only. Add a code only after finding it in the ministry's price list bundled under
+#   clinosim/codes/upstream/ (薬価基準収載医薬品コード column); no invented codes. A YJ code names one product (form and
+#   strength). Write no Japanese name here: the name of each code is the 品名 of its row of the list, read at run time,
+#   and a test fails when a code is not in the list.
 # Units: n/a (no numeric values).
-# Source: MHLW drug price list (YJ codes), kept as the snapshot clinosim/codes/authoritative/yj_mhlw_snapshot.json.
+# Source: The ministry's 薬価基準収載品目リスト (source yj-mhlw-price-list in clinosim/codes/sources.yaml); the English
+#   wording is written by clinosim.
 # Terms: YJ code = the 12-character Japanese drug product code. MHLW = the Japanese Ministry of Health, Labour and
-#   Welfare. More: docs/reference/glossary.md.
+#   Welfare. 統一名収載 = a product the list names by its ingredient, with no maker. More: docs/reference/glossary.md.
 
 metadata:
   kind: code-system
   name: YJ Code
   uri: http://capstandard.jp/iyaku.info/CodeSystem/YJ-code
-  version: '2026-10-31'  # edition of codes/authoritative/yj_medis_hot_20261031.json (MEDIS HOT master) (Issue #4027)
-  source: JP Core NamingSystem preferred fixedUri / MHLW 薬価基準 YJ / MEDIS HOT-YJ master
-  description: 'Japanese YJ12 medication codes (7-digit + 1 alpha + 4-digit). MHLW 薬価基準 YJ / MEDIS HOT-YJ master. Session 81 split from combined HOT7+YJ12 registry (Issue #415); HOT7 7-digit codes now live in hot7.yaml. JP Core NamingSystem JP_MedicationCodeYJ_NamingSystem preferred=True fixedUri = http://capstandard.jp/iyaku.info/CodeSystem/YJ-code.'
+  version: '2026-12-15'  # the application date of the bundled price list (source yj-mhlw-price-list)
+  source: JP Core NamingSystem preferred fixedUri / MHLW 薬価基準収載品目リスト (YJ code = 薬価基準収載医薬品コード)
+  description: 'Japanese YJ12 medication codes (7-digit + 1 alpha + 4-digit) of the products in the MHLW 薬価基準収載品目リスト. Only the codes clinosim uses are registered, with clinosim''s English wording; the Japanese product name is read from the bundled list at run time. HOT7 7-digit codes: see hot7.yaml (no codes). JP Core NamingSystem JP_MedicationCodeYJ_NamingSystem preferred=True fixedUri = http://capstandard.jp/iyaku.info/CodeSystem/YJ-code.'
 codes:
   1119400A1031:
     en: Ketamine hydrochloride
-    ja: ケタラール静注用２００ｍｇ
   1119402A1022:
     en: Propofol
-    ja: １％ディプリバン注
   1124022F2071:
     en: "Lorazepam 1 mg tablet"
-    ja: "ワイパックス錠１．０"
   1124031Q1024:
     en: Midazolam
-    ja: ドルミカムシロップ２ｍｇ／ｍＬ
   1139004F1096:
     en: "Valproic acid 100 mg tablet"
-    ja: "デパケン錠１００ｍｇ"
   1139009F2028:
     en: "Lamotrigine 5 mg tablet"
-    ja: "ラミクタール錠小児用５ｍｇ"
   1139009F3024:
     en: "Lamotrigine 25 mg tablet"
-    ja: "ラミクタール錠２５ｍｇ"
   1139009F4020:
     en: "Lamotrigine 100 mg tablet"
-    ja: "ラミクタール錠１００ｍｇ"
   1139010F1024:
     en: Levetiracetam
-    ja: イーケプラ錠２５０ｍｇ
   1139403A1020:
     en: Lorazepam injection (Lorapita)
-    ja: ロラピタ静注２ｍｇ
   1141007F1063:
     en: "Acetaminophen 200 mg tablet"
-    ja: "カロナール錠２００"
   1141007F2027:
     en: "Acetaminophen 300 mg tablet"
-    ja: "カロナール錠３００"
-  1147002F1650:
-    en: Diclofenac sodium
-    ja: "ジクロフェナクＮａ錠２５ｍｇ「サワイ」"
   1149001F1455:
     en: "Ibuprofen 100 mg tablet"
-    ja: "ブルフェン錠１００"
   1149019C1149:
     en: Loxoprofen sodium hydrate
-    ja: ロキソニン細粒１０％
   1149037F1020:
     en: Celecoxib (Celebrex)
-    ja: セレコックス錠１００ｍｇ
   1149038F2020:
     en: "Tramadol 50 mg tablet"
-    ja: "トラマールＯＤ錠５０ｍｇ"
   1169101F1120:
     en: Levodopa/Carbidopa (Sinemet)
-    ja: ネオドパストン配合錠Ｌ１００
   1179005F1053:
     en: "Hydroxyzine 10 mg tablet"
-    ja: "アタラックス錠１０ｍｇ"
   1179017F2052:
     en: "Lithium carbonate 200 mg tablet"
-    ja: "リーマス錠２００"
   1179038F1023:
     en: "Risperidone 1 mg tablet"
-    ja: "リスパダール錠１ｍｇ"
   1179038F3026:
     en: "Risperidone 3 mg tablet"
-    ja: "リスパダール錠３ｍｇ"
   1179039F2024:
     en: "Fluvoxamine 50 mg tablet"
-    ja: "デプロメール錠５０"
   1179039F3020:
     en: "Fluvoxamine 75 mg tablet"
-    ja: "デプロメール錠７５"
-  1179040F2108:
-    en: Milnacipran hydrochloride
-    ja: "ミルナシプラン塩酸塩錠２５ｍｇ「タイヨー」"
   1179040F2132:
     en: "Milnacipran 25 mg tablet"
-    ja: "トレドミン錠２５ｍｇ"
   1179040F3023:
     en: "Milnacipran 12.5 mg tablet"
-    ja: "トレドミン錠１２．５ｍｇ"
   1179040F4020:
     en: "Milnacipran 50 mg tablet"
-    ja: "トレドミン錠５０ｍｇ"
   1179041F1033:
     en: "Paroxetine 10 mg tablet"
-    ja: "パロキセチン錠１０ｍｇ「ＡＡ」"
-  1179041F3036:
+  1179041F3010:
     en: "Paroxetine 5 mg tablet"
-    ja: "パロキセチン錠５ｍｇ「ＡＡ」"
   1179042F2026:
     en: "Quetiapine 100 mg tablet"
-    ja: "セロクエル１００ｍｇ錠"
   1179042F3022:
     en: "Quetiapine 200 mg tablet"
-    ja: "セロクエル２００ｍｇ錠"
   1179044F1029:
     en: "Olanzapine 2.5 mg tablet"
-    ja: "ジプレキサ錠２．５ｍｇ"
   1179044F2025:
     en: "Olanzapine 5 mg tablet"
-    ja: "ジプレキサ錠５ｍｇ"
   1179045F1023:
     en: "Aripiprazole 3 mg tablet"
-    ja: "エビリファイ錠３ｍｇ"
   1179045F2020:
     en: "Aripiprazole 6 mg tablet"
-    ja: "エビリファイ錠６ｍｇ"
   1179045F8028:
     en: "Aripiprazole 1 mg tablet"
-    ja: "エビリファイ錠１ｍｇ"
   1179046F1028:
     en: "Sertraline 25 mg tablet"
-    ja: "ジェイゾロフト錠２５ｍｇ"
   1179046F3020:
     en: "Sertraline 100 mg tablet"
-    ja: "ジェイゾロフト錠１００ｍｇ"
   1179051F2025:
     en: "Mirtazapine 30 mg tablet"
-    ja: "リフレックス錠３０ｍｇ"
   1179052M1022:
     en: "Duloxetine 20 mg capsule"
-    ja: "サインバルタカプセル２０ｍｇ"
   1179054F2029:
     en: "Escitalopram 20 mg tablet"
-    ja: "レクサプロ錠２０ｍｇ"
   1179055N2028:
     en: "Venlafaxine 75 mg capsule"
-    ja: "イフェクサーＳＲカプセル７５ｍｇ"
   1190012F1026:
     en: "Donepezil 3 mg tablet"
-    ja: "アリセプト錠３ｍｇ"
   1190012F5021:
     en: "Donepezil 10 mg tablet"
-    ja: "アリセプト錠１０ｍｇ"
   1190017F2025:
     en: "Pregabalin 75 mg tablet"
-    ja: "リリカＯＤ錠７５ｍｇ"
   1190017F3021:
     en: "Pregabalin 150 mg tablet"
-    ja: "リリカＯＤ錠１５０ｍｇ"
   1242002F1330:
     en: Butylscopolamine bromide (Buscopan)
-    ja: "ブスコパン錠１０ｍｇ"
   1242008X1066:
     en: Atropine sulfate hydrate
-    ja: "アトロピン硫酸塩水和物「ホエイ」原末"
   1339005F1296:
     en: "Betahistine 6 mg tablet"
-    ja: "メリスロン錠６ｍｇ"
-  2115001X1104:
+  2115001X1015:
     en: Aminophylline hydrate
-    ja: "ネオフィリン原末"
   2123016F2189:
     en: "Bisoprolol 5 mg tablet"
-    ja: "メインテート錠５ｍｇ"
   2123016F3037:
     en: "Bisoprolol 625 μg tablet"
-    ja: "メインテート錠０．６２５ｍｇ"
   2123404D1033:
     en: Landiolol hydrochloride injection (Onoact)
-    ja: "オノアクト点滴静注用５０ｍｇ"
-  2129005F1145:
-    en: Disopyramide phosphate
-    ja: "リスラミドＲ錠１５０ｍｇ"
   2129410A1028:
     en: Amiodarone
-    ja: "アンカロン注１５０"
   2132004F2037:
     en: "Hydrochlorothiazide 12.5 mg tablet"
-    ja: "ヒドロクロロチアジド錠１２．５ｍｇ「トーワ」"
   2133001F2057:
     en: "Spironolactone 50 mg tablet"
-    ja: "アルダクトンＡ錠５０ｍｇ"
   2139005F2342:
     en: "Furosemide 40 mg tablet"
-    ja: "ラシックス錠４０ｍｇ"
   2139005F3039:
     en: "Furosemide 10 mg tablet"
-    ja: "ラシックス錠１０ｍｇ"
   2144002F1024:
     en: "Enalapril 2.5 mg tablet"
-    ja: "レニベース錠２．５"
   2144002F3027:
     en: "Enalapril 10 mg tablet"
-    ja: "レニベース錠１０"
   2144006F2037:
     en: "Lisinopril 10 mg tablet"
-    ja: "ロンゲス錠１０ｍｇ"
   2144006F3033:
     en: "Lisinopril 20 mg tablet"
-    ja: "ロンゲス錠２０ｍｇ"
-  2145001F2210:
+  2145001F2015:
     en: "Methyldopa 250 mg tablet"
-    ja: "メチルドパ錠（ツルハラ）２５０"
   2149009F2037:
     en: "Labetalol 100 mg tablet"
-    ja: "トランデート錠１００ｍｇ"
   2149019F2170:
     en: "Nicardipine 20 mg tablet"
-    ja: "ペルジピン錠２０ｍｇ"
   2149032F1021:
     en: "Carvedilol 10 mg tablet"
-    ja: "アーチスト錠１０ｍｇ"
-  2149032F1099:
-    en: Carvedilol (Coreg)
-    ja: "カルベジロール錠１０ｍｇ「サワイ」"
   2149032F2028:
     en: "Carvedilol 20 mg tablet"
-    ja: "アーチスト錠２０ｍｇ"
   2149032F3024:
     en: "Carvedilol 1.25 mg tablet"
-    ja: "アーチスト錠１．２５ｍｇ"
   2149040F1026:
     en: "Candesartan 2 mg tablet"
-    ja: "ブロプレス錠２"
   2149040F2022:
     en: "Candesartan 4 mg tablet"
-    ja: "ブロプレス錠４"
   2149040F4025:
     en: "Candesartan 12 mg tablet"
-    ja: "ブロプレス錠１２"
   2149400A1132:
     en: Nicardipine hydrochloride injection
-    ja: "ニカルジピン塩酸塩注射液２ｍｇ「サワイ」"
   2171006F2026:
     en: "Diltiazem 60 mg tablet"
-    ja: "ヘルベッサー錠６０"
   2171022F1029:
     en: "Amlodipine 2.5 mg tablet"
-    ja: "ノルバスク錠２．５ｍｇ"
   2171022F5032:
     en: "Amlodipine 10 mg tablet"
-    ja: "ノルバスク錠１０ｍｇ"
   2171405D3020:
     en: Diltiazem hydrochloride injection (Herbesser)
-    ja: "ヘルベッサー注射用２５０"
   2179400D1022:
     en: Carperitide
-    ja: "ハンプ注射用１０００"
   2189015F1023:
     en: "Atorvastatin 5 mg tablet"
-    ja: "リピトール錠５ｍｇ"
   2189017F1022:
     en: "Rosuvastatin 2.5 mg tablet"
-    ja: "クレストール錠２．５ｍｇ"
-  2190400A7030:
+  2190400A7013:
     en: D-Mannitol
-    ja: "マンニットＴ注１５％"
-  2242001B2122:
+  2242001B2017:
     en: Codeine phosphate hydrate 1%
-    ja: "リン酸コデイン散１％"
   2254001F1102:
     en: Salbutamol sulfate
-    ja: "サルブタモール錠２ｍｇ「日医工」"
   2259709G1027:
     en: Tiotropium (Spiriva)
-    ja: "スピリーバ吸入用カプセル１８μｇ"
   2325003F1024:
     en: "Famotidine 10 mg tablet"
-    ja: "ガスター錠１０ｍｇ"
   2329022H2023:
     en: "Omeprazole 10 mg tablet"
-    ja: "オメプラール錠１０"
   2329023F1020:
     en: Lansoprazole (Prevacid)
-    ja: "タケプロンＯＤ錠１５"
   2329023F2027:
     en: "Lansoprazole 30 mg tablet"
-    ja: "タケプロンＯＤ錠３０"
-  2355002X1075:
+  2355002X1016:
     en: Magnesium sulfate hydrate
-    ja: "硫酸マグネシウム"
   2391001F3023:
     en: "Ondansetron 2 mg tablet"
-    ja: "オンダンセトロンＯＤフィルム２ｍｇ「ＧＦＰ」"
   2391008M2036:
     en: "Aprepitant"
-    ja: "アプレピタントカプセル１２５ｍｇ「ＮＫ」"
   2391404A1020:
     en: "Palonosetron"
-    ja: "アロキシ静注０．７５ｍｇ"
   2391405D1039:
     en: "Fosaprepitant"
-    ja: "ホスアプレピタント点滴静注用１５０ｍｇ「ＮＫ」"
   2399010F1028:
     en: "Mosapride 2.5 mg tablet"
-    ja: "ガスモチン錠２．５ｍｇ"
-  2414402A1035:
+  2414402A1019:
     en: Vasopressin
-    ja: "ピトレシン注射液２０"
-  2431004F1021:
-    en: Levothyroxine (Synthroid)
-    ja: "チラーヂンＳ錠５０"
-  2431004F2028:
+  2431004F2052:
     en: "Levothyroxine 25 μg tablet"
-    ja: "チラーヂンＳ錠２５"
-  2431004F3024:
+  2431004F3016:
     en: "Levothyroxine 100 μg tablet"
-    ja: "チラーヂンＳ錠１００"
-  2431004F4020:
+  2431004F4012:
     en: "Levothyroxine 12.5 μg tablet"
-    ja: "チラーヂンＳ錠１２．５μｇ"
-  2431004F5027:
+  2431004F5019:
     en: "Levothyroxine 75 μg tablet"
-    ja: "チラーヂンＳ錠７５μｇ"
-  2451400A1030:
+  2451400A1013:
     en: Adrenaline (Epinephrine)
-    ja: "ボスミン注１ｍｇ"
-  2451401A1034:
+  2451401A1018:
     en: Norepinephrine (Levophed)
-    ja: "ノルアドリナリン注１ｍｇ"
   2454405H3035:
     en: "Dexamethasone"
-    ja: "デキサート注射液３．３ｍｇ"
-  2456001F2023:
+  2456001F2015:
     en: "Prednisolone 1 mg tablet"
-    ja: "プレドニゾロン錠１ｍｇ（旭化成）"
   2456003F2030:
     en: "Methylprednisolone 4 mg tablet"
-    ja: "メドロール錠４ｍｇ"
   2492403A4051:
     en: Regular human insulin (Humulin R)
-    ja: "ヒューマリンＲ注１００単位／ｍＬ"
   2499403A1037:
     en: Octreotide acetate
-    ja: "サンドスタチン皮下注用５０μｇ"
   2590008F1026:
     en: "Tamsulosin 100 μg tablet"
-    ja: "ハルナールＤ錠０．１ｍｇ"
   2633705N1031:
     en: Silver sulfadiazine cream (Geben)
-    ja: "ゲーベンクリーム１％"
   3112001F1055:
     en: Vitamin D (Cholecalciferol)
-    ja: "ワンアルファ錠０．２５μｇ"
   3112001M1046:
     en: "Alfacalcidol 0.25 μg capsule"
-    ja: "アルファロールカプセル０．２５μｇ"
   3112001M2069:
     en: "Alfacalcidol 0.5 μg capsule"
-    ja: "アルファロールカプセル０．５μｇ"
   3112001M4037:
     en: "Alfacalcidol 3 μg capsule"
-    ja: "アルファロールカプセル３μｇ"
-  3160001F2083:
-    en: "Vitamin K 10 mg tablet"
-    ja: "カチーフＮ錠１０ｍｇ"
   3213400A2047:
     en: Calcium gluconate hydrate injection (Calcicol)
-    ja: "カルチコール注射液８．５％５ｍＬ"
   3222013F1025:
     en: Ferrous fumarate (representative iron supplement)
-    ja: "フェロミア錠５０ｍｇ"
   3231401H7023:
     en: Dextrose 50% injection (Otsuka)
-    ja: "（局）大塚糖液５０％"
-  3319539A1082:
+  3319539A2011:
     en: Ringer's solution
-    ja: "リンゲル液「フソー」"
-  3332001F2020:
+  3332001F2012:
     en: "Warfarin 5 mg tablet"
-    ja: "ワーファリン錠５ｍｇ"
   3332001F3035:
     en: "Warfarin 500 μg tablet"
-    ja: "ワーファリン錠０．５ｍｇ"
   3339002F1020:
     en: Edoxaban tosilate hydrate (Lixiana)
-    ja: "リクシアナ錠１５ｍｇ"
   3339002F2026:
     en: "Edoxaban 30 mg tablet"
-    ja: "リクシアナ錠３０ｍｇ"
   3339003F2020:
     en: "Rivaroxaban 15 mg tablet"
-    ja: "イグザレルト錠１５ｍｇ"
   3339003F5020:
     en: "Rivaroxaban 2.5 mg tablet"
-    ja: "イグザレルト錠２．５ｍｇ"
   3339004F1029:
     en: "Apixaban 2.5 mg tablet"
-    ja: "エリキュース錠２．５ｍｇ"
   3399008F1025:
     en: "Clopidogrel 25 mg tablet"
-    ja: "プラビックス錠２５ｍｇ"
   3399011F2023:
     en: "Ticagrelor 90 mg tablet"
-    ja: "ブリリンタ錠９０ｍｇ"
   3959402D1027:
     en: Alteplase (recombinant)
-    ja: "アクチバシン注６００万"
   3962002F2027:
     en: Metformin (Glucophage)
-    ja: "メトグルコ錠２５０ｍｇ"
   3969023F2020:
     en: "Empagliflozin 25 mg tablet"
-    ja: "ジャディアンス錠２５ｍｇ"
   3999001Q2058:
     en: Lactulose syrup 65% (Monilac)
-    ja: "モニラック・シロップ６５％"
-  3999018F1021:
+  3999018F1013:
     en: "Alendronate 5 mg tablet"
-    ja: "フォサマック錠５"
   3999018F1196:
     en: Alendronate (Fosamax)
-    ja: "アレンドロン酸錠５ｍｇ「ＮＩＧ」"
   3999033F1026:
     en: Levocarnitine (Elcarnitine)
-    ja: "エルカルチンＦＦ錠１００ｍｇ"
   3999033F2022:
     en: "Levocarnitine 250 mg tablet"
-    ja: "エルカルチンＦＦ錠２５０ｍｇ"
   3999401A1200:
     en: Elcatonin injection (Elcitonin)
-    ja: "エルシトニン注４０単位"
   3999407D1181:
     en: Nafamostat mesylate injection (Fusan)
-    ja: "注射用フサン１０"
   4219004M2020:
     en: "Temozolomide 100 mg capsule"
-    ja: "テモダールカプセル１００ｍｇ"
   4229101F2022:
     en: "Tegafur-Gimeracil-Oteracil 25 mg tablet"
-    ja: "ティーエスワン配合ＯＤ錠Ｔ２５"
   4291003F1163:
     en: "Tamoxifen 10 mg tablet"
-    ja: "ノルバデックス錠１０ｍｇ"
   4291045F1027:
     en: "Osimertinib 40 mg tablet"
-    ja: "タグリッソ錠４０ｍｇ"
   4490020F1020:
     en: "Cetirizine 5 mg tablet"
-    ja: "ジルテック錠５"
   5200092C1025:
     en: Dai-kenchu-to extract
-    ja: "コタロー大建中湯エキス細粒"
   6112001M2038:
     en: "Clindamycin 150 mg capsule"
-    ja: "ダラシンカプセル１５０ｍｇ"
   6132016F1023:
     en: "Cefcapene pivoxil 75 mg tablet"
-    ja: "フロモックス錠７５ｍｇ"
   6132401D1061:
     en: Cefazolin sodium
-    ja: "セファゾリンナトリウム注射用０．２５ｇ「日医工」"
   6132408E1034:
     en: Cefmetazole sodium
-    ja: "セフメタゾン筋注用０．５ｇ"
   6139100F1048:
     en: Amoxicillin/Clavulanate 125mg (Augmentin SS)
-    ja: "オーグメンチン配合錠１２５ＳＳ"
   6139100F2044:
     en: Amoxicillin/Clavulanate 250mg (Augmentin RS)
-    ja: "オーグメンチン配合錠２５０ＲＳ"
   6139504G1028:
     en: Ampicillin/Sulbactam (Unasyn)
-    ja: "ユナシン－Ｓキット静注用１．５ｇ"
   6149004F2024:
     en: "Azithromycin 600 mg tablet"
-    ja: "ジスロマック錠６００ｍｇ"
   6241008F1023:
     en: "Ciprofloxacin 100 mg tablet"
-    ja: "シプロキサン錠１００ｍｇ"
   6241013F2020:
     en: "Levofloxacin 250 mg tablet"
-    ja: "クラビット錠２５０ｍｇ"
   6241400A4021:
     en: Ciprofloxacin
-    ja: "シプロキサン注２００ｍｇ"
   6250021F1028:
     en: Oseltamivir phosphate (Tamiflu)
-    ja: "オセルタミビル錠７５ｍｇ「トーワ」"
   6290002M2026:
     en: "Fluconazole 100 mg capsule"
-    ja: "ジフルカンカプセル１００ｍｇ"
   6290100F2115:
     en: Sulfamethoxazole-Trimethoprim (Bactrim/Baktar)
-    ja: "バクタ配合錠"
   6343410X1088:
     en: Human serum albumin
-    ja: "献血アルブミン５％静注５ｇ／１００ｍＬ「ＪＢ」"
   6419401A1027:
     en: Metronidazole IV drip (Anemetro)
-    ja: "アネメトロ点滴静注液５００ｍｇ"
   8119002B2023:
     en: Oxycodone (OxyContin)
-    ja: "オキノーム散２．５ｍｇ"
   8119003F1023:
     en: Hydromorphone hydrochloride 1mg (Narurapid)
-    ja: "ナルラピド錠１ｍｇ"
   8119003F2020:
     en: "Hydromorphone 2 mg tablet"
-    ja: "ナルラピド錠２ｍｇ"
   8119003F3026:
     en: "Hydromorphone 4 mg tablet"
-    ja: "ナルラピド錠４ｍｇ"
   8219700S5026:
     en: Fentanyl (Durotep MT patch)
-    ja: "デュロテップＭＴパッチ２．１ｍｇ"
-  # Issue #1233: oncology + endocrine + supplement drugs sourced from
-  # MEDIS 医薬品HOTコードマスター (2026-08-31 版) — replaces the previously
-  # fictitious YJ codes recorded in the now-retired drug_names_ja.yaml
-  # (deleted in META #1849 Phase 5 Step 4, #1876) and cures 3.36% MR
-  # NOCODED / 0.97% MA NOCODED at JP p=10k.
+  # Issue #1233: oncology + endocrine + supplement drugs, with codes that the price list holds
+  # (replaced the previously fictitious YJ codes and cured 3.36% MR NOCODED / 0.97% MA NOCODED at JP p=10k).
   # Oncology
-  4291410A2084:
+  4291410A2025:
     en: Oxaliplatin injection 100mg
-    ja: "オキサリプラチン点滴静注液１００ｍｇ「ＦＦＰ」"
   4223401A4037:
     en: Fluorouracil (5-FU) 250mg injection
-    ja: "フルオロウラシル注２５０ｍｇ「トーワ」"
   3929004F2030:
     en: Leucovorin (folinate) 25mg tablet
-    ja: "ロイコボリン錠２５ｍｇ"
   4223005F1030:
     en: Capecitabine 300mg tablet
-    ja: "カペシタビン錠３００ｍｇ「サワイ」"
   4291442D2030:
     en: Trastuzumab 150mg IV infusion
-    ja: "トラスツズマブＢＳ点滴静注用１５０ｍｇ「ＮＫ」"
   4291045F2023:
     en: Osimertinib 80mg (Tagrisso)
-    ja: "タグリッソ錠８０ｍｇ"
   4229401A2020:
     en: Pemetrexed 500mg IV
-    ja: "ペメトレキセド点滴静注液５００ｍｇ「ＮＫ」"
   4291403A2149:
     en: Carboplatin 150mg injection
-    ja: "カルボプラチン注射液１５０ｍｇ「ＮＫ」"
   4291017F1025:
     en: Sorafenib 200mg (Nexavar)
-    ja: "ネクサバール錠２００ｍｇ"
-  4291009F1101:
-    en: Bicalutamide 80mg tablet
-    ja: "ビカルタミド錠８０ｍｇ「ＴＣＫ」"
   4291039M2027:
     en: Lenvatinib 10mg (Lenvima)
-    ja: "レンビマカプセル１０ｍｇ"
   # Endocrine / hormonal
   2499407G2034:
     en: Leuprorelin acetate 3.75mg injection kit
-    ja: "リュープロレリン酢酸塩注射用キット３．７５ｍｇ「ＮＰ」"
-  4291003F1210:
-    en: Tamoxifen citrate 10mg tablet
-    ja: "タモキシフェン錠１０ｍｇ「日医工」"
-  4291010F1201:
-    en: Anastrozole 1mg tablet
-    ja: "アナストロゾール錠１ｍｇ「明治」"
   # Supplements & other
-  3135001F1025:
+  3135001F1017:
     en: Folic acid tablet
-    ja: "フォリアミン錠"
-  6132016F2038:
-    en: Cefcapene pivoxil 100mg tablet
-    ja: "セフカペンピボキシル塩酸塩錠１００ｍｇ「サワイ」"
   2290800G2039:
     en: Fluticasone/Salmeterol inhaler (Advair Diskus 250)
-    ja: "アドエア２５０ディスカス２８吸入用"
-  # Issue #2347: catalog YJ products (names from the MHLW YJ master, codes/authoritative/yj_mhlw_snapshot.json).
+  # Issue #2347: catalog YJ products.
   1124022F1067:
     en: "Lorazepam"
-    ja: "ワイパックス錠０．５"
   1139004F2173:
     en: "Valproic acid"
-    ja: "デパケン錠２００ｍｇ"
   1139009F1021:
     en: "Lamotrigine"
-    ja: "ラミクタール錠小児用２ｍｇ"
   1139010F2020:
     en: "Levetiracetam"
-    ja: "イーケプラ錠５００ｍｇ"
   1141007F3023:
     en: "Acetaminophen"
-    ja: "カロナール錠５００"
   1141400A2020:
     en: "Acetaminophen"
-    ja: "アセリオ静注液１０００ｍｇバッグ"
   1143001X1040:
     en: "Aspirin"
-    ja: "アスピリン「ケンエー」"
   1147002F1560:
     en: "Diclofenac"
-    ja: "ボルタレン錠２５ｍｇ"
   1147700J3084:
     en: "Diclofenac"
-    ja: "ボルタレンサポ５０ｍｇ"
   1149001F2168:
     en: "Ibuprofen"
-    ja: "ブルフェン錠２００"
   1149007F1142:
     en: "Naproxen"
-    ja: "ナイキサン錠１００ｍｇ"
   1149019F1560:
     en: "Loxoprofen"
-    ja: "ロキソニン錠６０ｍｇ"
   1149037F2026:
     en: "Celecoxib"
-    ja: "セレコックス錠２００ｍｇ"
   1149038F1024:
     en: "Tramadol"
-    ja: "トラマールＯＤ錠２５ｍｇ"
   1179005F2025:
     en: "Hydroxyzine"
-    ja: "アタラックス錠２５ｍｇ"
   1179017F1056:
     en: "Lithium carbonate"
-    ja: "リーマス錠１００"
   1179038F2020:
     en: "Risperidone"
-    ja: "リスパダール錠２ｍｇ"
   1179039F1028:
     en: "fluvoxamine"
-    ja: "デプロメール錠２５"
   1179040F1136:
     en: "Milnacipran"
-    ja: "トレドミン錠１５ｍｇ"
   1179041F2030:
     en: "paroxetine"
-    ja: "パロキセチン錠２０ｍｇ「ＡＡ」"
   1179042F1020:
     en: "Quetiapine"
-    ja: "セロクエル２５ｍｇ錠"
   1179044F3021:
     en: "Olanzapine"
-    ja: "ジプレキサ錠１０ｍｇ"
   1179045F3026:
     en: "Aripiprazole"
-    ja: "エビリファイ錠１２ｍｇ"
   1179046F2024:
     en: "sertraline"
-    ja: "ジェイゾロフト錠５０ｍｇ"
   1179051F1029:
     en: "mirtazapine"
-    ja: "リフレックス錠１５ｍｇ"
   1179052M2029:
     en: "duloxetine"
-    ja: "サインバルタカプセル３０ｍｇ"
   1179054F1022:
     en: "escitalopram"
-    ja: "レクサプロ錠１０ｍｇ"
   1179055N1021:
     en: "venlafaxine"
-    ja: "イフェクサーＳＲカプセル３７．５ｍｇ"
   1179404A1070:
     en: "Haloperidol"
-    ja: "セレネース注５ｍｇ"
   1190012F2022:
     en: "Donepezil"
-    ja: "アリセプト錠５ｍｇ"
   1190017F1029:
     en: "Pregabalin"
-    ja: "リリカＯＤ錠２５ｍｇ"
   1190022H1020:
     en: "Acamprosate"
-    ja: "レグテクト錠３３３ｍｇ"
   1190025F1023:
     en: "Nalmefene"
-    ja: "セリンクロ錠１０ｍｇ"
   1214001S1054:
     en: "Lidocaine"
-    ja: "キシロカインビスカス２％"
   1214403A1026:
     en: "bupivacaine"
-    ja: "マーカイン注０．１２５％"
   1244400A1030:
     en: "Magnesium Sulfate"
-    ja: "静注用マグネゾール２０ｍＬ"
   1249009F1090:
     en: "Eperisone"
-    ja: "ミオナール錠５０ｍｇ"
   1311701Q1031:
     en: "Cyclopentolate"
-    ja: "サイプレジン１％点眼液"
   1313700Q3034:
     en: "Oxybuprocaine"
-    ja: "ラクリミン点眼液０．０５％"
   1324704Q1033:
     en: "Naphazoline"
-    ja: "プリビナ液０．０５％"
   1339005F2128:
     en: "Betahistine"
-    ja: "メリスロン錠１２ｍｇ"
   2113003F3025:
     en: "Digoxin"
-    ja: "ジゴキシン錠０．０６２５「ＫＹＯ」"
   2115404A1043:
     en: "Aminophylline"
-    ja: "ネオフィリン注ＰＬ２５０ｍｇ"
   2119404A1026:
     en: "Dobutamine"
-    ja: "ドブトレックス注射液１００ｍｇ"
   2123016F1107:
     en: "Bisoprolol"
-    ja: "メインテート錠２．５ｍｇ"
   2129005F1129:
     en: "Disopyramide"
-    ja: "リスモダンＲ錠１５０ｍｇ"
   2132004F1103:
     en: "Hydrochlorothiazide"
-    ja: "ヒドロクロロチアジド錠２５ｍｇ「トーワ」"
   2133001F1522:
     en: "Spironolactone"
-    ja: "アルダクトンＡ錠２５ｍｇ"
   2139005F1052:
     en: "Furosemide"
-    ja: "ラシックス錠２０ｍｇ"
   2139401A2137:
     en: "Furosemide"
-    ja: "ラシックス注２０ｍｇ"
   2144002F2020:
     en: "Enalapril"
-    ja: "レニベース錠５"
   2144006F1030:
     en: "Lisinopril"
-    ja: "ロンゲス錠５ｍｇ"
   2145001F1043:
     en: "Methyldopa"
-    ja: "メチルドパ錠（ツルハラ）１２５"
   2149009F1030:
     en: "Labetalol"
-    ja: "トランデート錠５０ｍｇ"
   2149010F1025:
     en: "Metoprolol"
-    ja: "セロケン錠２０ｍｇ"
   2149019F1069:
     en: "Nicardipine"
-    ja: "ペルジピン錠１０ｍｇ"
   2149032F4020:
     en: "Carvedilol"
-    ja: "アーチスト錠２．５ｍｇ"
   2149040F3029:
     en: "Candesartan"
-    ja: "ブロプレス錠８"
   2149400A1027:
     en: "Nicardipine"
-    ja: "ペルジピン注射液２ｍｇ"
   2160002F1028:
     en: "Midodrine"
-    ja: "メトリジン錠２ｍｇ"
   2160003F1022:
     en: "Sumatriptan"
-    ja: "イミグラン錠５０"
   2171006F1224:
     en: "Diltiazem"
-    ja: "ヘルベッサー錠３０"
   2171018K1039:
     en: "Nitroglycerin"
-    ja: "ニトロペン舌下錠０．３ｍｇ"
   2171022F2025:
     en: "Amlodipine"
-    ja: "ノルバスク錠５ｍｇ"
   2189015F2020:
     en: "Atorvastatin"
-    ja: "リピトール錠１０ｍｇ"
   2189017F2029:
     en: "Rosuvastatin"
-    ja: "クレストール錠５ｍｇ"
   2189018F1027:
     en: "Ezetimibe"
-    ja: "ゼチーア錠１０ｍｇ"
   2190046B1028:
     en: "Patiromer"
-    ja: "ビルタサ懸濁用散分包８．４ｇ"
   2223001F2099:
     en: "Dextromethorphan"
-    ja: "メジコン錠１５ｍｇ"
   2242001F1071:
     en: "Codeine"
-    ja: "コデインリン酸塩錠５ｍｇ「ＶＴＲＳ」"
   2254700G4037:
     en: "Albuterol"
-    ja: "サルタノールインヘラー１００μｇ"
   2290701G4020:
     en: "Budesonide"
-    ja: "パルミコート吸入液０．２５ｍｇ"
   2290700G7032:
     en: "Fluticasone propionate"
-    ja: "フルタイド５０μｇエアゾール１２０吸入用"
   2259702G2021:
     en: "Ipratropium"
-    ja: "アトロベントエロゾル２０μｇ"
   2319001M1213:
     en: "Loperamide"
-    ja: "ロペミンカプセル１ｍｇ"
   2325003F2020:
     en: "Famotidine"
-    ja: "ガスター錠２０ｍｇ"
   2329022H1043:
     en: "Omeprazole"
-    ja: "オメプラール錠２０"
   2329403D1041:
     en: "Omeprazole"
-    ja: "オメプラゾール注用２０ｍｇ「ＮＰ」"
   2344005F1061:
     en: "Sodium bicarbonate"
-    ja: "炭酸水素ナトリウム錠５００ｍｇ「ＶＴＲＳ」"
   2391001F4020:
     en: "Ondansetron"
-    ja: "オンダンセトロンＯＤフィルム４ｍｇ「ＧＦＰ」"
   2391401A1050:
     en: "Ondansetron"
-    ja: "オンダンセトロン注射液４ｍｇ「サンド」"
   2399004F1200:
     en: "Metoclopramide"
-    ja: "プリンペラン錠５"
   2399010F2024:
     en: "Mosapride"
-    ja: "ガスモチン錠５ｍｇ"
   2399401A1083:
     en: "Metoclopramide"
-    ja: "プリンペラン注射液１０ｍｇ"
   2414400A2075:
     en: "oxytocin"
-    ja: "アトニン－Ｏ注５単位"
   2431004F1056:
     en: "Levothyroxine"
-    ja: "チラーヂンＳ錠５０μｇ"
   2451402G1040:
     en: "Epinephrine"
-    ja: "アドレナリン注０．１％シリンジ「テルモ」"
   2456001F1345:
     en: "Prednisolone"
-    ja: "プレドニゾロン錠５ｍｇ（旭化成）"
   2456003F1034:
     en: "Methylprednisolone"
-    ja: "メドロール錠２ｍｇ"
   2456400D1067:
     en: "Methylprednisolone"
-    ja: "ソル・メドロール静注用４０ｍｇ"
   2492414G5024:
     en: "Insulin lispro"
-    ja: "ヒューマログ注ミリオペン"
   2492415G6025:
     en: "Insulin aspart"
-    ja: "ノボラピッド注　フレックスタッチ"
   2492416G2024:
     en: "Insulin Glargine"
-    ja: "ランタス注ソロスター"
   2499407D1031:
     en: "Leuprolide"
-    ja: "リュープリン注射用３．７５ｍｇ"
   2499410G1021:
     en: "Liraglutide"
-    ja: "ビクトーザ皮下注１８ｍｇ"
   2499418G4027:
     en: "Semaglutide"
-    ja: "オゼンピック皮下注２ｍｇ"
   2590008F2022:
     en: "Tamsulosin"
-    ja: "ハルナールＤ錠０．２ｍｇ"
   3112001B4036:
     en: "Alfacalcidol"
-    ja: "アルファロール散１μｇ／ｇ"
-  # Issue #4426: MEDIS HOT master 2026-10-31 (告示名称 （局）チアミン塩化物塩酸塩注射液).
-  3121400A4070:
+  # Issue #4426: thiamine injection (the price list's 統一名収載 row).
+  3121400A4011:
     en: "Thiamine chloride hydrochloride injection"
-    ja: "メタボリン注射液５０ｍｇ"
   3135002B1036:
     en: "Folic acid"
-    ja: "フォリアミン散１００ｍｇ／ｇ"
   3160001F1311:
     en: "Vitamin K"
-    ja: "カチーフＮ錠５ｍｇ"
   3222007G1033:
     en: "Ferrous sulfate"
-    ja: "フェロ・グラデュメット錠１０５ｍｇ"
   3229001X1053:
     en: "Potassium Chloride"
-    ja: "塩化カリウム「フソー」"
   3229400A1032:
     en: "Potassium Chloride"
-    ja: "Ｋ．Ｃ．Ｌ．点滴液１５％"
   3311401A2026:
     en: "Normal Saline"
-    ja: "大塚生食注"
   3319534A4046:
     en: "Lactated Ringer solution"
-    ja: "ラクテック注"
   3332001F1024:
     en: "Warfarin"
-    ja: "ワーファリン錠１ｍｇ"
   3334400A3049:
     en: "Heparin"
-    ja: "ヘパリンＣａ皮下注２万単位／０．８ｍＬ「サワイ」"
-  3334401A6140:
+  3334401A6018:
     en: "Heparin sodium"
-    ja: "ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」"
   3334406G1020:
     en: "Enoxaparin"
-    ja: "クレキサン皮下注キット２０００ＩＵ"
   3339002F3022:
     en: "Edoxaban"
-    ja: "リクシアナ錠６０ｍｇ"
   3339003F1024:
     en: "Rivaroxaban"
-    ja: "イグザレルト錠１０ｍｇ"
   3339004F2025:
     en: "Apixaban"
-    ja: "エリキュース錠５ｍｇ"
   3399008F2021:
     en: "Clopidogrel"
-    ja: "プラビックス錠７５ｍｇ"
   3399011F1027:
     en: "Ticagrelor"
-    ja: "ブリリンタ錠６０ｍｇ"
   3399412A1027:
     en: "Idarucizumab"
-    ja: "プリズバインド静注液２．５ｇ"
-  # Issue #4306: the Japanese reversal products (MEDIS 医薬品HOTコードマスター 2026.10.31).
+  # Issue #4306: the Japanese reversal products.
   3399414D1022:
     en: "Andexanet alfa"
-    ja: "オンデキサ静注用２００ｍｇ"
   3160401A6041:
     en: "Menatetrenone injection"
-    ja: "ケイツーＮ静注１０ｍｇ"
   3929004F1025:
     en: "Leucovorin"
-    ja: "ロイコボリン錠５ｍｇ"
   3929403A1034:
     en: "Leucovorin"
-    ja: "ロイコボリン注３ｍｇ"
   3939001B1034:
     en: "Disulfiram"
-    ja: "ノックビン原末"
   3962002F3023:
     en: "Metformin"
-    ja: "メトグルコ錠５００ｍｇ"
   3969023F1023:
     en: "Empagliflozin"
-    ja: "ジャディアンス錠１０ｍｇ"
   3999001Q1051:
     en: "Lactulose"
-    ja: "ラクツロース・シロップ６０％「コーワ」"
   3999003F1297:
     en: "Camostat mesilate"
-    ja: "フオイパン錠１００ｍｇ"
   3999018F2028:
     en: "Alendronate"
-    ja: "フォサマック錠３５ｍｇ"
   3999401A3024:
     en: "Elcatonin"
-    ja: "エルシトニン注２０Ｓ"
   3999435G1023:
     en: "Denosumab"
-    ja: "プラリア皮下注６０ｍｇシリンジ"
   4219004M1024:
     en: "temozolomide"
-    ja: "テモダールカプセル２０ｍｇ"
   4223005F1022:
     en: "Capecitabine"
-    ja: "ゼローダ錠３００"
   4223401A3022:
     en: "Fluorouracil"
-    ja: "５－ＦＵ注１０００ｍｇ"
   4224403A2022:
     en: "gemcitabine"
-    ja: "ゲムシタビン点滴静注液１ｇ／２５ｍＬ「サンド」"
   4229101F1026:
     en: "Tegafur-Gimeracil-Oteracil"
-    ja: "ティーエスワン配合ＯＤ錠Ｔ２０"
   4229401D1020:
     en: "Pemetrexed"
-    ja: "アリムタ注射用５００ｍｇ"
   4240404A1091:
     en: "irinotecan"
-    ja: "トポテシン点滴静注４０ｍｇ"
   4240409D1023:
     en: "Nab-paclitaxel"
-    ja: "アブラキサン点滴静注用１００ｍｇ"
   4291003F2054:
     en: "Tamoxifen"
-    ja: "ノルバデックス錠２０ｍｇ"
   4291009F1039:
     en: "Bicalutamide"
-    ja: "カソデックス錠８０ｍｇ"
   4291010F1031:
     en: "Anastrozole"
-    ja: "アリミデックス錠１ｍｇ"
   4291039M1020:
     en: "Lenvatinib"
-    ja: "レンビマカプセル４ｍｇ"
   4291403A1088:
     en: "Carboplatin"
-    ja: "パラプラチン注射液５０ｍｇ"
   4291406D6020:
     en: "Trastuzumab"
-    ja: "ハーセプチン注射用１５０"
   4291410A1029:
     en: "Oxaliplatin"
-    ja: "エルプラット点滴静注液５０ｍｇ"
   4411001F1040:
     en: "Diphenhydramine"
-    ja: "レスタミンコーワ錠１０ｍｇ"
   4490020F2027:
     en: "Cetirizine"
-    ja: "ジルテック錠１０"
   5200092D1020:
     en: "Dai-kenchu-to"
-    ja: "ツムラ大建中湯エキス顆粒（医療用）"
   6112001M1031:
     en: "Clindamycin"
-    ja: "ダラシンカプセル７５ｍｇ"
   6112401A2123:
     en: "Clindamycin"
-    ja: "ダラシンＳ注射液６００ｍｇ"
   6113001B1097:
     en: "Vancomycin"
-    ja: "バンコマイシン塩酸塩散０．５ｇ「サワイ」"
   6113400A2061:
     en: "Vancomycin"
-    ja: "バンコマイシン塩酸塩点滴静注用１ｇ「明治」"
   6122400D1028:
     en: "Aztreonam"
-    ja: "アザクタム注射用０．５ｇ"
   6131001F2026:
     en: "Amoxicillin"
-    ja: "サワシリン錠２５０"
   6131400D1078:
     en: "Ampicillin"
-    ja: "ビクシリン注射用０．２５ｇ"
   6132002M2183:
     en: "Cephalexin"
-    ja: "ケフレックスカプセル２５０ｍｇ"
   6132016F2020:
     en: "Cefcapene pivoxil"
-    ja: "フロモックス錠１００ｍｇ"
   6132401D3145:
     en: "Cefazolin"
-    ja: "セファメジンα注射用１ｇ"
   6132408F3059:
     en: "Cefmetazole"
-    ja: "セフメタゾン静注用１ｇ"
   6132409D1041:
     en: "Cefotaxime"
-    ja: "セフォタックス注射用０．５ｇ"
   6132419F2026:
     en: "Ceftriaxone"
-    ja: "ロセフィン静注用１ｇ"
   6132425D1032:
     en: "Cefepime"
-    ja: "セフェピム塩酸塩静注用０．５ｇ「サンド」"
   6134407A1024:
     en: "Gentamicin"
-    ja: "ゲンタシン注１０"
   6139400D3028:
     en: "Meropenem"
-    ja: "メロペネム点滴静注用１ｇ「ＮＰ」"
   6139504F3033:
     en: "Ampicillin/Sulbactam"
-    ja: "スルバシリン静注用３ｇ"
   6139505G1022:
     en: "Piperacillin/Tazobactam"
-    ja: "ゾシン配合点滴静注用バッグ４．５"
   6149004F1028:
     en: "Azithromycin"
-    ja: "ジスロマック錠２５０ｍｇ"
   6179400D1020:
     en: "Micafungin"
-    ja: "ファンガード点滴用５０ｍｇ"
   6199001F1026:
     en: "Rifaximin"
-    ja: "リフキシマ錠２００ｍｇ"
   6241008F2020:
     en: "Ciprofloxacin"
-    ja: "シプロキサン錠２００ｍｇ"
   6241013F3027:
     en: "Levofloxacin"
-    ja: "クラビット錠５００ｍｇ"
   6241016F1028:
     en: "Moxifloxacin"
-    ja: "アベロックス錠４００ｍｇ"
   6250021M1027:
     en: "Oseltamivir"
-    ja: "タミフルカプセル７５"
   6250405A1032:
     en: "Peramivir"
-    ja: "ラピアクタ点滴静注液バイアル１５０ｍｇ"
   6119001F1025:
     en: "Fidaxomicin"
-    ja: "ダフクリア錠２００ｍｇ"
   6290002M1020:
     en: "Fluconazole"
-    ja: "ジフルカンカプセル５０ｍｇ"
   6343449D1024:
     en: "Factor IX complex"
-    ja: "ケイセントラ静注用５００"
   6419002F1131:
     en: "Metronidazole"
-    ja: "フラジール内服錠２５０ｍｇ"
   8114401A2119:
     en: "Morphine"
-    ja: "モルヒネ塩酸塩注射液５０ｍｇ「シオノギ」"
   8119002B3020:
     en: "Oxycodone"
-    ja: "オキノーム散５ｍｇ"
   8119401A1020:
     en: "Hydromorphone"
-    ja: "ナルベイン注２ｍｇ"
   8219400A1063:
     en: "Fentanyl"
-    ja: "フェンタニル注射液０．１ｍｇ「第一三共」"
   8219700T1026:
     en: "Fentanyl"
-    ja: "ワンデュロパッチ０．８４ｍｇ"
   1319722Q1163:
     en: "Ofloxacin"
-    ja: "タリビッド点眼液０．３％"
   3160002Q1040:
     en: "Menatetrenone"
-    ja: "ケイツーシロップ０．２％"
   6132015F1037:
     en: "Cefditoren pivoxil"
-    ja: "メイアクトＭＳ錠１００ｍｇ"
   6391700X4026:
     en: "BCG (intravesical)"
-    ja: "イムノブラダー膀注用８０ｍｇ"
   3112001M3065:
     en: "Alfacalcidol"
-    ja: "アルファロールカプセル１μｇ"
   1139402A1025:
     en: "Levetiracetam"
-    ja: "イーケプラ点滴静注５００ｍｇ"
   2171403A2052:
     en: "Nitroglycerin"
-    ja: "ミリスロール注５ｍｇ／１０ｍＬ"
   2171405D4050:
     en: "Diltiazem"
-    ja: "ヘルベッサー注射用１０"
   2325401A2027:
     en: "Famotidine"
-    ja: "ガスター注射液２０ｍｇ"
-  # Issue #2423 (MHLW 薬価基準収載品目リスト, 令和8年6月12日適用).
+  # Issue #2423.
   6139501D2105:
     en: "Imipenem/Cilastatin"
-    ja: "チエナム点滴静注用０．５ｇ"
   2329021F1102:
     en: "Rebamipide"
-    ja: "ムコスタ錠１００ｍｇ"
-  # Issue #3013: displays from the MEDIS YJ CodeSystem (codes/authoritative).
+  # Issue #3013.
   1124401A1052:
     en: Midazolam injection
-    ja: ドルミカム注射液１０ｍｇ
   2190009A1048:
     en: Sodium polystyrene sulfonate
-    ja: "ケイキサレート散"
   1214400A7055:
     en: Lidocaine hydrochloride injection 1%
-    ja: キシロカイン注ポリアンプ１％
   1242401A1315:
     en: Butylscopolamine bromide injection
-    ja: ブスコパン注２０ｍｇ
   4411400A1033:
     en: Diphenhydramine hydrochloride injection
-    ja: ジフェンヒドラミン塩酸塩注１０ｍｇ「日新」
-  2190400A5037:
+  2190400A5010:
     en: D-Mannitol injection
-    ja: "２０％マンニットール注射液「ＹＤ」"
-  # Issue #4655: エスポー注射液750 (epoetin alfa 750 IU), MHLW price list and MEDIS master 2026.10.31.
+  # Issue #4655: epoetin alfa 750 IU injection.
   3999412A7028:
     en: Epoetin alfa injection 750 IU
-    ja: エスポー注射液７５０
-  # Issue #4978: vaccines (JP Immunization.vaccineCode), MEDIS HOT master 2026.10.31 (販売名).
-  631340FA1101:
-    en: "Influenza HA vaccine"
-    ja: "インフルエンザＨＡワクチン「ＫＭＢ」"
+  # Issue #4978: the vaccines of the price list (JP Immunization.vaccineCode); vaccines the list does not carry have no code.
   6311400G1021:
     en: "Pneumococcal polysaccharide vaccine, 23-valent (syringe)"
-    ja: "ニューモバックスＮＰシリンジ"
-  631140EC1022:
-    en: "Pneumococcal conjugate vaccine, 13-valent"
-    ja: "プレベナー１３水性懸濁注"
-  631140KG1020:
-    en: "Pneumococcal conjugate vaccine, 15-valent (syringe)"
-    ja: "バクニュバンス水性懸濁注シリンジ"
-  631140LC1023:
-    en: "Pneumococcal conjugate vaccine, 20-valent"
-    ja: "プレベナー２０水性懸濁注"
-  636140BA3022:
-    en: "DTaP vaccine (Tribik)"
-    ja: "沈降精製百日せきジフテリア破傷風混合ワクチン　トリビック"
-  632240AA2023:
-    en: "Diphtheria and tetanus toxoids, adsorbed"
-    ja: "ジフトキ「ビケンＦ」"
-  631341BE1028:
-    en: "Zoster vaccine recombinant, adjuvanted"
-    ja: "シングリックス筋注用"
-  631341DA1025:
-    en: "COVID-19 mRNA vaccine (Pfizer), original strain"
-    ja: "コミナティ筋注（１価：起源株）"
-  631341JA2028:
-    en: "COVID-19 mRNA vaccine (Pfizer), bivalent BA.4-5"
-    ja: "コミナティＲＴＵ筋注（２価：起源株／オミクロン株ＢＡ．４－５）"
-  631341DG1028:
-    en: "COVID-19 mRNA vaccine (Pfizer), seasonal, age 12 and over (syringe)"
-    ja: "コミナティ筋注シリンジ１２歳以上用（ＪＮ．１系統　ＬＰ．８．１株　２０２６）"
-  631341EG1030:
-    en: "COVID-19 mRNA vaccine (Moderna), seasonal, age 12 and over (syringe)"
-    ja: "スパイクバックス筋注シリンジ１２歳以上用（２０２５／２０２６シーズン用）"
-  631140BD3027:
-    en: "BCG vaccine, freeze-dried, percutaneous"
-    ja: "乾燥ＢＣＧワクチン（経皮用・１人用）"
-  636140DG2028:
-    en: "DTaP-IPV vaccine (syringe)"
-    ja: "クアトロバック皮下注シリンジ"
-  636140FG1020:
-    en: "DTaP-IPV-Hib vaccine (syringe)"
-    ja: "ゴービック水性懸濁注シリンジ"
-  636940CD1029:
-    en: "Measles and rubella vaccine, live"
-    ja: "ミールビック"
-  631340ED1022:
-    en: "Varicella vaccine, live"
-    ja: "乾燥弱毒生水痘ワクチン「ビケン」"
-  631340CA2031:
-    en: "Japanese encephalitis vaccine"
-    ja: "日本脳炎ワクチン「ビケン」"
-  631340ND1022:
-    en: "Japanese encephalitis vaccine, Vero cell"
-    ja: "ジェービックＶ"
   6311403D1029:
     en: "Haemophilus b conjugate vaccine"
-    ja: "アクトヒブ"
-  631340QG1022:
-    en: "HPV vaccine, bivalent"
-    ja: "サーバリックス"
-  631341CG1023:
-    en: "HPV vaccine, 9-valent (syringe)"
-    ja: "シルガード９水性懸濁筋注シリンジ"
-  6313402A1073:
+  6313402A1014:
     en: "Hepatitis B vaccine, recombinant, 0.25 mL"
-    ja: "ビームゲン注０．２５ｍＬ"
-  6313402A2070:
+  6313402A2010:
     en: "Hepatitis B vaccine, recombinant, 0.5 mL"
-    ja: "ビームゲン注０．５ｍＬ"
-  631301AS1024:
-    en: "Rotavirus vaccine, pentavalent, oral"
-    ja: "ロタテック内用液"
-  631300AS1020:
-    en: "Rotavirus vaccine, monovalent, oral"
-    ja: "ロタリックス内用液"
-  631340AD1075:
-    en: "Mumps vaccine, live"
-    ja: "おたふくかぜ生ワクチン「第一三共」"
-  631340UG1024:
-    en: "Poliovirus vaccine, inactivated"
-    ja: "イモバックスポリオ皮下注"
   6311402A1028:
     en: "Meningococcal quadrivalent conjugate vaccine (MenQuadfi)"
-    ja: "メンクアッドフィ筋注"
-  631340GD1030:
-    en: "Hepatitis A vaccine, inactivated"
-    ja: "エイムゲン"
-  6322400X2099:
+  6322400X2013:
     en: "Tetanus toxoid, adsorbed"
-    ja: "破トキ「ビケンＦ」"

@@ -1,68 +1,41 @@
-"""Issue #4026: clinosim ships only the YJ codes it uses.
+"""Issues #4026, #4928: a YJ code is verified when the ministry's price list, bundled unmodified, holds it.
 
-``clinosim.codes.yj.is_verified_yj`` used to read the complete YJ CodeSystem
-(``JP_MedicationCodeYJ_CS_full.json``, 23,923 concepts built from the MEDIS
-医薬品HOTコードマスター) only to build a set of code strings. It now reads
-``codes/authoritative/yj_medis_hot_used.json``: the codes of that
-master which the YJ registry (``codes/data/yj.yaml``) holds, with the names
-``yj.yaml`` already curates.
-
-The guard: every YJ code the drug catalog or the registry can emit is in the
-subset, the subset holds nothing else and copies no text beyond ``yj.yaml``,
-and the codes the full file did not list are still unverified. How to verify
-a new code against the MEDIS master is documented in
-``clinosim/codes/authoritative/README.md`` ("Verifying a new YJ code").
+``clinosim.codes.yj.is_verified_yj`` used to read the codes of the MEDIS 医薬品HOTコードマスター that clinosim
+used. It now reads the 薬価基準収載品目リスト (source ``yj-mhlw-price-list``, the workbooks under
+``clinosim/codes/upstream/``) through ``clinosim.codes.mhlw_price_list``: every YJ code the drug catalog or the
+registry (``codes/data/yj.yaml``) can emit is a row of the list, and a code the list does not hold stays unverified.
+To use a new code, find it in the list (薬価基準収載医薬品コード) and add it to ``yj.yaml``.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 import yaml
 
+from clinosim.codes import mhlw_price_list
 from clinosim.codes.drugs import all_drug_ids, resolve_drug
 from clinosim.codes.yj import _verified_yj_codes, is_verified_yj
 
 pytestmark = pytest.mark.unit
 
 _CODES_DIR = Path(__file__).resolve().parents[3] / "clinosim" / "codes"
-_SUBSET = _CODES_DIR / "authoritative" / "yj_medis_hot_used.json"
 
-# Every 12-character YJ-shaped string in the repository that the removed full
-# file did NOT list, recorded before it was removed (Issue #4026). Comments of
-# drugs.yaml quote four MHLW drug-price-list codes (統一名収載); tests and
-# docs quote the others as examples of codes outside the master.
-_NOT_IN_MASTER = (
-    "1147002F1013",
-    "1179040F1012",
-    "2115001X1015",
-    "2129005F1013",
-    "2149032F1013",
-    "2149039F1022",
-    "2149400A1019",
-    "2190400A2011",
-    "2190400A5010",
-    "2242001B2017",
-    "2355002X1016",
-    "2414402A1019",
-    "2431004F1013",
-    "2451400A1013",
-    "2451401A1018",
-    "3213001X1010",
-    "3221001F1032",
-    "3319400A2039",
-    "3319539A1015",
-    "3999018F1013",
-    "4291013F1029",
-    "6113005F1023",
-    "6322400X2013",
+# YJ codes that clinosim used before Issue #4928 and the list does not hold (the product is no longer listed, or it has
+# no price under the insurance, as a vaccine has none): none is verified, none is in the registry.
+_NOT_IN_THE_LIST = (
+    "1147002F1650",
+    "2115001X1104",
+    "2431004F1021",
+    "2451400A1030",
+    "3160001F2083",
+    "3332001F2020",
+    "6313402A1073",
+    "631340FA1101",
+    "631341DA1025",
+    "6322400X2099",
 )
-
-
-def _subset() -> dict:
-    return json.loads(_SUBSET.read_text(encoding="utf-8"))
 
 
 def _registry() -> dict[str, dict[str, str]]:
@@ -77,39 +50,22 @@ def test_full_code_system_is_not_shipped() -> None:
     assert not (_CODES_DIR / "authoritative" / "JP_MedicationCodeYJ_CS_full.json").exists()
 
 
-def test_subset_records_its_master_edition() -> None:
-    meta = _subset()["metadata"]
-    # Refreshed with scripts/refresh_authoritative_yj_used.py (Issue #4426; again for the vaccines, Issue #4978).
-    assert meta["source_file"] == "MEDIS20261031.TXT"
-    assert meta["edition"] == "2026.10.31"
-    assert meta["fetched"] == "2026-12-18"
-    assert meta["verify_new_code"]
-
-
-def test_every_catalog_and_registry_code_is_in_the_subset() -> None:
-    subset = {c["code"] for c in _subset()["concept"]}
-    missing = sorted((_catalog_yj_codes() | set(_registry())) - subset)
+def test_every_catalog_and_registry_code_is_a_row_of_the_list() -> None:
+    missing = sorted((_catalog_yj_codes() | set(_registry())) - set(mhlw_price_list.listed()))
     assert not missing, (
-        f"YJ codes not in {_SUBSET.name}: {missing}. Verify each against the MEDIS master "
-        "(clinosim/codes/authoritative/README.md, 'Verifying a new YJ code') before adding it."
+        f"YJ codes the bundled price list does not hold: {missing}. Find the product in the list "
+        "(薬価基準収載医薬品コード) and use its code (code-mapping-and-localization-spec.md, JP drug codes)."
     )
 
 
-def test_subset_holds_only_registry_codes_and_their_curated_names() -> None:
-    registry = _registry()
-    concepts = _subset()["concept"]
-    codes = [c["code"] for c in concepts]
-    assert codes == sorted(set(codes)), "concepts must be unique and sorted by code"
-    for c in concepts:
-        assert set(c) == {"code", "name"}, c
-        assert c["code"] in registry, f"{c['code']} is not a yj.yaml code"
-        assert c["name"] == registry[c["code"]]["ja"], c["code"]
-
-
-def test_gate_answers_match_the_full_file() -> None:
-    """The answers recorded from the full file before it was removed: every
-    registry code is verified, every code the full file did not list is not."""
+def test_gate_answers_follow_the_list() -> None:
+    """Every registry code is verified; a code the list does not hold, or a malformed one, is not."""
     assert _verified_yj_codes() == frozenset(_registry())
     assert all(is_verified_yj(c) for c in _registry())
-    assert not any(is_verified_yj(c) for c in _NOT_IN_MASTER)
+    assert not any(is_verified_yj(c) for c in _NOT_IN_THE_LIST)
     assert not is_verified_yj("")
+
+
+def test_the_codes_that_left_the_registry_are_not_in_it() -> None:
+    assert not set(_NOT_IN_THE_LIST) & set(_registry())
+    assert not set(_NOT_IN_THE_LIST) & _catalog_yj_codes()

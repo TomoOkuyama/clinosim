@@ -494,7 +494,6 @@ def test_the_edition_read_is_recorded_in_a_japanese_output_notice_only(
 # test, an ingredient, a short procedure name). A copy of the master would hold the names of the codes by the hundred.
 _AUTHORED = frozenset(
     {
-        "codes/authoritative/yj_mhlw_snapshot.json",  # MHLW ingredient names, a different owner
         "codes/data/clinosim-observation-label.yaml",
         "codes/data/clinosim-procedure-catalog.yaml",
         "codes/data/cpt.yaml",

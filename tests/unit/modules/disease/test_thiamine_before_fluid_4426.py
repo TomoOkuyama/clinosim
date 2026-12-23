@@ -90,10 +90,10 @@ def test_alcohol_withdrawal_orders_iv_thiamine_ahead_of_the_saline(country: str)
 def test_jp_thiamine_is_the_insert_dose_of_a_thiamine_injection() -> None:
     protocol = yaml.safe_load((_DISEASES / "alcohol_withdrawal.yaml").read_text(encoding="utf-8"))
     (spec,) = [m for m in _first_line(protocol, "JP") if m.get("drug_id") == "thiamine"]
-    # PMDA insert, メタボリン注射液50mg, 6. 用法及び用量: 成人1日1～50mg (IV).
+    # PMDA insert of a thiamine injection 50 mg, 6. 用法及び用量: 成人1日1～50mg (IV).
     assert spec["dose"].startswith("50mg IV daily")
     assert spec["route"] == "IV"
     code = jp_drug_code("thiamine", "IV")
-    # MEDIS HOT master 2026-10-31: 3121400A4070 メタボリン注射液５０ｍｇ (チアミン塩化物塩酸塩注射液).
-    assert code == "3121400A4070"
+    # The price list's 統一名収載 row: thiamine chloride hydrochloride injection 50 mg per ampoule.
+    assert code == "3121400A4011"
     assert is_verified_yj(code)

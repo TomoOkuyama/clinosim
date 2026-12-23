@@ -18,9 +18,6 @@ Which display texts equal which snapshot (and which are clinosim's own wording o
 | File | Source | Fetched | Notes |
 |---|---|---|---|
 | `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 2026-12-12 (RxNav data 2026-12-07) | Status / name / term type for every RxCUI clinosim ships (`rxnorm.yaml`, `drugs.yaml`, US drug mapping); read offline by `tests/unit/codes/test_rxnorm_codes_name_their_drug.py`. |
-| `yj_mhlw_snapshot.json` | MHLW drug-price list (薬価基準収載品目リスト, applied 2026-06-12), `https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | 2026-10-31 (one code added 2026-12-02 from a new download of the same list, Issue #4426) | MHLW ingredient and product names for the YJ codes of the drug catalog (`drugs.yaml` `codes.yj`); read offline by the JP drug-code tests (e.g. `tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py`) (Issue #2347). A product the list carries under a generic-name (統一名収載) code is keyed by its MEDIS product code with the list's code in `mhlw_code` (Issue #3013). |
-| `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター `MEDIS20261031.TXT` (edition `2026.10.31`), `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip`; written by `scripts/refresh_authoritative_yj_used.py` (Issue #4426; it recorded edition 2026.8.31 before, first filtered from the complete YJ CodeSystem formerly shipped as `JP_MedicationCodeYJ_CS_full.json`, removed in Issue #4026) | 2026-12-18 (first 2026-12-02) | The YJ codes clinosim uses: the 413 codes of `yj.yaml`, each with the `ja` name `yj.yaml` curates (no other master text). Read at run time by `clinosim.codes.yj.is_verified_yj` (YJ slice or eCS `nocoded`); `tests/unit/codes/test_yj_used_subset_4026.py` fails when a catalog or registry code is missing. See "Verifying a new YJ code" below. |
-| `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31), `https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` (`MEDIS20261031.TXT`), and the jpfhir-terminology 2.2606.0 YJ CodeSystem fragments | 2026-11-10 (one code added 2026-12-02 from a new download of the same archive, Issue #4426; 31 vaccine codes added 2026-12-18 the same way, Issue #4978) | The YJ codes of `yj.yaml` with their product name (販売名); the `ja` display of every `yj.yaml` code must be one of them (`tests/unit/codes/test_display_matches_authoritative.py`, Issue #3127). |
 
 Snapshot sizes follow clinosim's emit surface and grow with it, so they
 are not listed above; count a snapshot's entries with
@@ -28,27 +25,21 @@ are not listed above; count a snapshot's entries with
 
 ## Verifying a new YJ code
 
-A YJ code that clinosim emits must be listed in the MEDIS 医薬品HOTコードマスター;
-an unlisted code is emitted in the JP-CLINS eCS `nocoded` slice. The master is
-not bundled; to add a code:
+A YJ code that clinosim emits must be a row of the MHLW 薬価基準収載品目リスト that clinosim bundles unmodified
+(`clinosim/codes/upstream/tp*.xlsx`, source `yj-mhlw-price-list`); a code the list does not hold is not used (a drug
+with no listed product is emitted in the JP-CLINS eCS `nocoded` slice or as text only, never with an invented code).
+To add a code:
 
-1. Download the current master from the MEDIS download page
-   (`https://www2.medis.or.jp/hcode/`, archive `h<YYYYMMDD>.zip`) and extract
-   `MEDIS<YYYYMMDD>.TXT`.
-2. Find the code in the `個別医薬品コード` column, and the product the drug
-   catalog means (form and strength) in the same row.
-3. Add the code to `clinosim/codes/data/yj.yaml` (and to `drugs.yaml`
-   `codes.yj` when a drug uses it), then run
-   `python scripts/refresh_authoritative_yj_used.py --source h<YYYYMMDD>/MEDIS<YYYYMMDD>.TXT --fetched <YYYY-MM-DD>`.
-   It writes `yj_medis_hot_used.json` with the master edition and fetch date,
-   and stops without writing when any `yj.yaml` code is not in the master.
-4. Record the edition and fetch date in the table above and in
-   [`THIRD_PARTY_TERMINOLOGIES.md`](../../../THIRD_PARTY_TERMINOLOGIES.md).
+1. Find the product the drug catalog means (ingredient, dosage form and strength) in the list: the 薬価基準収載医薬品コード
+   column is the YJ code, 規格 the strength, 品名 the product name. Prefer the original (先発) product, else the
+   brand-neutral 統一名収載 row.
+2. Add the code to `clinosim/codes/data/yj.yaml` (with clinosim's own `en`; the Japanese name is read from the list, and
+   `yj.yaml` carries no `ja`) and to `drugs.yaml` `codes.yj` when a drug uses it.
+3. `tests/unit/codes/test_yj_used_subset_4026.py` fails when a registry or catalog code is not in the list.
 
-The other strengths of a catalog drug's tablet or capsule (`codes/data/yj_strengths.yaml`,
-Issue #4297) are not added by hand: `scripts/refresh_yj_strengths.py` reads the 2026.8.31
-and 2026.10.31 masters, keeps the products listed in both with the same name, and adds
-their codes to `yj.yaml`, `yj_medis_hot_used.json` and `yj_medis_hot_20261031.json`.
+The other strengths of a catalog drug's tablet or capsule (`codes/data/yj_strengths.yaml`) are read from the 規格 column
+of the same list: `python scripts/refresh_yj_strengths.py` rewrites the table, `--check` verifies it, and `--discover`
+prints same-family products the table lacks.
 
 ## Content mode: `fragment`
 
@@ -77,8 +68,8 @@ This is the 5th layer of the silent-no-op defense.
 
 1. Change the edition of the source in `../sources.yaml`.
 2. Run `clinosim terminology refresh <source id>` (`--dry-run` first). RxNorm is
-   rebuilt by `scripts/refresh_rxnorm_scd.py`, the MEDIS YJ subset by
-   `scripts/refresh_authoritative_yj_used.py` (see "Verifying a new YJ code"); a source
+   rebuilt by `scripts/refresh_rxnorm_scd.py`, the YJ strengths by
+   `scripts/refresh_yj_strengths.py` (see "Verifying a new YJ code"); a source
    without a script prints its manual procedure (`refresh_procedure` in the manifest).
 3. Inspect the diff in the snapshot files.
 4. For every changed entry:

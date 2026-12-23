@@ -546,28 +546,22 @@ def _jp_medication_code_nocoded_display() -> str:
     return registry_display("medication-nocoded", _JP_MEDICATION_CODE_NOCODED_CODE, "ja") or ""
 
 
-# Issue #1220 (2026-09-10): YJ codes are checked against the MEDIS
-# 医薬品HOTコードマスター (since Issue #4026 only the codes clinosim uses are
-# shipped: ``codes/authoritative/yj_medis_hot_used.json``; the complete
-# CodeSystem is not). Replaces the tx-server-fragment-based gate (Issue #283) which
+# Issue #1220 (2026-09-10): YJ codes are checked against the ministry's 薬価基準収載品目リスト
+# (since Issue #4928 the list bundled unmodified under ``codes/upstream/``; the complete
+# CodeSystem is not shipped). Replaces the tx-server-fragment-based gate (Issue #283) which
 # downgraded 41.8 % of MedicationRequest / 25.1 % of MedicationAdministration
 # to the JP-CLINS eCS ``nocoded`` slice because the tx-server-shipped
 # ``jpfhir-terminology 2.2606.0`` CodeSystem is content=fragment (2000/25542,
 # psychiatric/neurological only) and cannot verify cardiovascular /
 # respiratory / oncology YJ codes clinosim emits.
 #
-# A validator that resolves the ``required`` binding on
-# ``codingYJ.code -> JP_MedicationCodeYJ_VS|1.1.0a`` needs the complete YJ
-# CodeSystem from the MEDIS master, loaded ahead of the tx-server fragment.
-#
-# Check the registry against the MEDIS master and refresh the shipped codes:
-#     python scripts/refresh_authoritative_yj_used.py \\
-#         --source h<YYYYMMDD>/MEDIS<YYYYMMDD>.TXT --fetched <YYYY-MM-DD>
+# A code that the list does not hold is emitted in the ``nocoded`` slice. To use a new code, find
+# it in the list (薬価基準収載医薬品コード column) and add it to ``codes/data/yj.yaml``.
 
 
 def _is_yj_code_valid(code: str) -> bool:
-    """Return True when ``code`` is a YJ code verified against the MEDIS
-    master (``clinosim.codes.drugs.is_verified_yj``, Issues #1220 / #2262 / #4026)."""
+    """Return True when ``code`` is a YJ code verified against the ministry's price list
+    (``clinosim.codes.drugs.is_verified_yj``, Issues #1220 / #2262 / #4026 / #4928)."""
     return is_verified_yj(code)
 
 

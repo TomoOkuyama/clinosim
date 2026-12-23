@@ -23,6 +23,8 @@ _ROOT = Path(clinosim.__file__).parent
 _JP = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 
 _ALLOWED: dict[str, set[str]] = {
+    # header names of the columns of the ministry's price-list workbooks (keys to read the owner's file)
+    "codes/mhlw_price_list.py": {"品名", "規格"},
     # the Japanese-character regex
     "audit/axes/jp_language.py": {"[぀-ゟ゠-ヿ㐀-䶿一-鿿ｦ-ﾟ]"},
     # the Japanese-character regex and the audit self-test fixtures

@@ -16,7 +16,7 @@ Fragment-content semantics: snapshots inherit their source CodeSystem's
 valid on the tx-server; the test SKIPs them (unable to verify) rather than
 FAILing (invalid). See `clinosim/codes/authoritative/README.md`.
 
-Framework template PR ships YJ only; SNOMED / MEDIS / BCP-47 land
+The framework template PR shipped YJ only (since Issue #4928 no system is registered); SNOMED / MEDIS / BCP-47 land
 in follow-up PRs by registering their (`data_yaml_name`, `snapshot_file`,
 `allowlist_key`) tuples in `_SYSTEMS_UNDER_CROSS_CHECK`. ICD-10 left it in Issue
 #4930: its WHO titles and MHLW names are the owners' files the user fetches, and
@@ -57,18 +57,11 @@ _ALLOWLIST_PATH = Path(__file__).parent / "authoritative_override_allowlist.yaml
 #   shorthand that diverges from the source's canonical LONG_COMMON_NAME
 #   (LOINC style). Presence-mode still catches retired / renamed / fabricated
 #   codes at CI time — the immediate goal of Issue #264.
-_SYSTEMS_UNDER_CROSS_CHECK: tuple[dict, ...] = (
-    {
-        "system_key": "yj",
-        # Issue #3127: the published product name (MEDIS 販売名, which the JP
-        # YJ-code CodeSystem displays) of every YJ code — not only the codes
-        # in the earlier tx-server fragment.
-        "snapshot_file": "yj_medis_hot_20261031.json",
-        # Which language field in the clinosim YAML is expected to match the
-        # snapshot's `display`. YJ 製剤名 is Japanese only on the tx-server.
-        "compare_lang": "ja",
-    },
-)
+#
+# No system is registered now. YJ left it in Issue #4928: its Japanese product names are no longer a registry text to
+# compare with a snapshot, they are read at run time from the 薬価基準収載品目リスト bundled unmodified, and
+# `tests/unit/codes/test_mhlw_price_list_4928.py` checks every YJ display against that list.
+_SYSTEMS_UNDER_CROSS_CHECK: tuple[dict, ...] = ()
 
 
 def _load_snapshot(filename: str) -> dict[str, Any]:

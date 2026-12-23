@@ -18,9 +18,6 @@ override を許容する (下の allowlist に登録)。
 | File | Source | Fetched | Notes |
 | --- | --- | --- | --- |
 | `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 2026-12-12 (RxNav データ 2026-12-07) | clinosim 同梱の全 RxCUI (`rxnorm.yaml` / `drugs.yaml` / US 薬剤マッピング) の status / name / term type。`tests/unit/codes/test_rxnorm_codes_name_their_drug.py` がオフラインで読む。 |
-| `yj_mhlw_snapshot.json` | 厚労省 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用)、`https://www.mhlw.go.jp/topics/2026/04/xls/tp20260612-01_05.xlsx` | 2026-10-31 (2026-12-02 に同じリストを再取得して 1 コード追加、Issue #4426) | 薬剤カタログ (`drugs.yaml` の `codes.yj`) の YJ コードに対する厚労省の成分名・品名。JP 薬剤コードテスト (例: `tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py`) がオフラインで読む (Issue #2347)。統一名収載の品目は MEDIS の製品コードをキーにし、リスト上のコードを `mhlw_code` に記録 (Issue #3013)。 |
-| `yj_medis_hot_used.json` | MEDIS-DC 医薬品HOTコードマスター `MEDIS20261031.TXT` (版 `2026.10.31`)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip`。`scripts/refresh_authoritative_yj_used.py` が書き出す (Issue #4426。以前は版 2026.8.31 を記録し、当初は同梱していた YJ CodeSystem 全体 `JP_MedicationCodeYJ_CS_full.json` (Issue #4026 で削除) から抽出) | 2026-12-18 (初回 2026-12-02) | clinosim が使う YJ コード: `yj.yaml` の 413 コードと、`yj.yaml` が収める `ja` 名 (マスターの他の文字列は含まない)。実行時に `clinosim.codes.yj.is_verified_yj` が読む (YJ スライスか eCS `nocoded` か)。カタログまたはレジストリのコードが欠けると `tests/unit/codes/test_yj_used_subset_4026.py` が失敗する。下の「新しい YJ コードの照合」を参照。 |
-| `yj_medis_hot_20261031.json` | MEDIS-DC 医薬品HOTコードマスター (2026-10-31)、`https://www2.medis.or.jp/hcode/moto_data/h20261031.zip` (`MEDIS20261031.TXT`)、および jpfhir-terminology 2.2606.0 の YJ CodeSystem fragment | 2026-11-10 (2026-12-02 に同じアーカイブを再取得して 1 コード追加、Issue #4426。2026-12-18 に同様にワクチンの 31 コード追加、Issue #4978) | `yj.yaml` の YJ コードと販売名。`yj.yaml` の各コードの `ja` はこのいずれかと一致しなければならない (`tests/unit/codes/test_display_matches_authoritative.py`、Issue #3127)。 |
 
 snapshot の件数は clinosim の emit 範囲に合わせて増えるため上表には
 記載しません。件数は `len(json.load(open(path))["concept"])` で数えて
@@ -28,27 +25,18 @@ snapshot の件数は clinosim の emit 範囲に合わせて増えるため上�
 
 ## 新しい YJ コードの照合
 
-clinosim が emit する YJ コードは MEDIS 医薬品HOTコードマスターに載っていな
-ければならない。載っていないコードは JP-CLINS eCS の `nocoded` スライスで
-出力される。マスターは同梱しない。コードを追加する手順:
+clinosim が emit する YJ コードは、clinosim が無改変で同梱している厚労省の薬価基準収載品目リスト
+(`clinosim/codes/upstream/tp*.xlsx`、source `yj-mhlw-price-list`) の行でなければならない。リストにないコードは使わない
+(収載品のない薬は JP-CLINS eCS の `nocoded` スライスか文字のみで出力し、コードを作らない)。コードを追加する手順:
 
-1. MEDIS のダウンロードページ (`https://www2.medis.or.jp/hcode/`、アーカイブ
-   `h<YYYYMMDD>.zip`) から最新のマスターを取得し、`MEDIS<YYYYMMDD>.TXT` を
-   取り出す。
-2. `個別医薬品コード` 列でコードを探し、同じ行で薬剤カタログが意図する製品
-   (剤形と規格) であることを確かめる。
-3. コードを `clinosim/codes/data/yj.yaml` に (薬が使う場合は `drugs.yaml` の
-   `codes.yj` にも) 追加し、
-   `python scripts/refresh_authoritative_yj_used.py --source h<YYYYMMDD>/MEDIS<YYYYMMDD>.TXT --fetched <YYYY-MM-DD>`
-   を実行する。マスターの版と取得日を記録した `yj_medis_hot_used.json` を書き
-   出し、`yj.yaml` のコードが 1 つでもマスターになければ書き出さずに止まる。
-4. 版と取得日を上の表と
-   [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../../THIRD_PARTY_TERMINOLOGIES.ja.md)
-   に記録する。
+1. 薬剤カタログが意図する製品 (成分、剤形、規格) をリストで探す。薬価基準収載医薬品コードの列が YJ コード、規格が規格、
+   品名が製品名である。先発品を優先し、なければ銘柄を持たない統一名収載の行を採る。
+2. コードを `clinosim/codes/data/yj.yaml` に (clinosim 自身の `en` とともに。日本語名はリストから読むので `yj.yaml` に
+   `ja` は置かない)、薬が使う場合は `drugs.yaml` の `codes.yj` にも追加する。
+3. レジストリかカタログのコードがリストにないと `tests/unit/codes/test_yj_used_subset_4026.py` が失敗する。
 
-カタログの薬の錠剤・カプセルの他の規格 (`codes/data/yj_strengths.yaml`、Issue #4297) は手で足さない。
-`scripts/refresh_yj_strengths.py` が 2026.8.31 と 2026.10.31 のマスターを読み、両方に同じ名前で載っている製品を採り、
-そのコードを `yj.yaml`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json` に追加する。
+カタログの薬の錠剤・カプセルの他の規格 (`codes/data/yj_strengths.yaml`) は同じリストの規格の列から読む。
+`python scripts/refresh_yj_strengths.py` が表を書き直し、`--check` が検証し、`--discover` が表にない同系統の製品を表示する。
 
 ## Content mode: `fragment`
 
@@ -78,8 +66,8 @@ Drift (curated display ≠ 権威 かつ allowlist に無し) は CI fail。
 
 1. `../sources.yaml` の該当ソースの版 (edition) を変更。
 2. `clinosim terminology refresh <source id>` を実行 (先に `--dry-run`)。RxNorm は
-   `scripts/refresh_rxnorm_scd.py` が、MEDIS の YJ サブセットは
-   `scripts/refresh_authoritative_yj_used.py` が作り直す (「新しい YJ コードの照合」を参照)。
+   `scripts/refresh_rxnorm_scd.py` が、YJ の規格表は
+   `scripts/refresh_yj_strengths.py` が作り直す (「新しい YJ コードの照合」を参照)。
    スクリプトの無いソースは手作業の手順 (マニフェストの `refresh_procedure`) を表示する。
 3. snapshot ファイルの diff を検査。
 4. 変更エントリごと:

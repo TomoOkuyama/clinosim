@@ -388,11 +388,7 @@ files:
   yj.yaml:
     en:
       origin: clinosim
-      note: "English ingredient name written by clinosim; the MEDIS master carries Japanese names only."
-    ja:
-      origin: snapshot
-      source: medis-hot
-      snapshots: ["yj_medis_hot_20261031.json", "yj_medis_hot_used.json"]
+      note: "English ingredient name written by clinosim; the registry holds no Japanese name: it is read from the 薬価基準収載品目リスト bundled unmodified (clinosim/codes/upstream/)."
   yj_strengths.yaml:
     other:
       origin: clinosim

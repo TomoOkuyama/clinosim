@@ -4,22 +4,21 @@ The legacy ``locale/jp/code_mapping_drug.yaml`` held 7-digit values that were
 the first seven characters of YJ codes (MHLW ingredient prefixes) and were
 emitted under the MEDIS HOT7 URI. Every JP drug code now comes from
 ``codes/data/drugs.yaml`` ``codes.yj`` — one YJ product per route class,
-listed in the MHLW YJ master and the clinosim-shipped JP YJ CodeSystem.
+listed in the MHLW 薬価基準収載品目リスト that clinosim bundles unmodified.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
+from clinosim.codes import mhlw_price_list
 from clinosim.codes.drugs import all_drug_ids, jp_drug_code, resolve_drug, route_class
 
 pytestmark = pytest.mark.unit
 
 _ROOT = Path(__file__).resolve().parents[3]
-_SNAPSHOT = json.loads((_ROOT / "clinosim/codes/authoritative/yj_mhlw_snapshot.json").read_text(encoding="utf-8"))
 
 
 def _catalog_codes() -> set[str]:
@@ -30,8 +29,8 @@ def test_legacy_jp_drug_code_file_is_retired() -> None:
     assert not (_ROOT / "clinosim/locale/jp/code_mapping_drug.yaml").exists()
 
 
-def test_every_catalog_yj_code_is_in_the_mhlw_master_snapshot() -> None:
-    assert _catalog_codes() == set(_SNAPSHOT["codes"])
+def test_every_catalog_yj_code_is_in_the_mhlw_price_list() -> None:
+    assert _catalog_codes() <= set(mhlw_price_list.listed())
 
 
 @pytest.mark.parametrize(
@@ -71,10 +70,10 @@ def test_the_route_picks_the_product_form() -> None:
 def test_single_ingredient_drugs_are_not_coded_as_combinations() -> None:
     # Amlodipine was coded 2149114, the valsartan/amlodipine combination.
     code = jp_drug_code("Amlodipine", "PO")
-    assert code and "・" not in _SNAPSHOT["codes"][code]["ingredient"]
+    assert code and "・" not in mhlw_price_list.listed()[code]["成分名"]
     for drug_id in all_drug_ids():
         rec = resolve_drug(drug_id)
         if "/" in rec.names["en"] or "-" in rec.names["en"]:
             continue  # combination products by name
         for c in rec.yj_by_route.values():
-            assert "配合" not in _SNAPSHOT["codes"][c]["product"], (drug_id, c)
+            assert "配合" not in mhlw_price_list.listed()[c]["品名"], (drug_id, c)

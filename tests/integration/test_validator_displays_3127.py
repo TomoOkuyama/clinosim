@@ -18,19 +18,17 @@ import pytest
 import yaml
 
 _ROOT = Path(__file__).resolve().parents[2]
-_AUTH = _ROOT / "clinosim" / "codes" / "authoritative"
 _EXTRACTS = {
     "http://loinc.org": ("loinc", None),  # the LOINC 2.83 files bundled unmodified
     "http://hl7.org/fhir/sid/icd-10-cm": ("icd-10-cm", None),  # the CDC FY2027 file bundled unmodified
     "http://snomed.info/sct": ("snomed-ct", None),  # the bundled Global Patient Set, or the user's installed content
-    "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code": ("yj", "yj_medis_hot_20261031.json"),
+    "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code": ("yj", None),  # the bundled 薬価基準収載品目リスト
 }
 
 
 def _allowed() -> dict[str, dict[str, set[str]]]:
     out: dict[str, dict[str, set[str]]] = {}
     for system, (_key, name) in _EXTRACTS.items():
-        names: dict[str, set[str]] = {}
         if name is None and system == "http://hl7.org/fhir/sid/icd-10-cm":
             from clinosim.codes import upstream
 
@@ -58,16 +56,16 @@ def _allowed() -> dict[str, dict[str, set[str]]]:
                 loinc.setdefault(code, set()).update({row["PartName"], row["PartDisplayName"]})
             out[system] = loinc
             continue
+        if name is None and system == "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code":
+            from clinosim.codes import mhlw_price_list
+
+            out[system] = {code: {row["品名"]} for code, row in mhlw_price_list.listed().items()}
+            continue
         if name is None:  # SNOMED CT: the Global Patient Set's US preferred terms, or what the user installed
             from clinosim.codes import snomed_gps
 
             out[system] = {code: {text["en"]} for code, text in snomed_gps.displays().items()}
             continue
-        for concept in json.loads((_AUTH / name).read_text(encoding="utf-8"))["concept"]:
-            names[concept["code"]] = {concept["display"], concept.get("short_display") or ""} | {
-                d["value"] for d in concept.get("designation") or []
-            }
-        out[system] = names
     return out
 
 

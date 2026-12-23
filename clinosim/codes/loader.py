@@ -224,6 +224,14 @@ def _k_codes_names(codes: list[str]) -> dict[str, dict[str, str]]:
     return ssk.japanese_names(codes) if ssk.installed() else {}
 
 
+def _yj_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    """The Japanese product names of the YJ codes: the 品名 of the row of each code in the ministry's price list,
+    which is bundled as published; the registry (``yj.yaml``) keeps the codes and clinosim's English wording only."""
+    from clinosim.codes import mhlw_price_list
+
+    return mhlw_price_list.japanese_names(codes)
+
+
 def _us_core_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import us_core_package
 
@@ -250,6 +258,7 @@ _UPSTREAM_DISPLAYS: dict[str, Callable[[list[str]], dict[str, dict[str, str]]]] 
     "loinc": _loinc_names,
     "us-core-category": _us_core_category_names,
     "us-core-documentreference-category": _us_core_documentreference_category_names,
+    "yj": _yj_names,
 }
 
 

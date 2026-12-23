@@ -20,6 +20,7 @@ _JP = re.compile(r"[぀-ヿ一-鿿]")
 
 # Text matchers that parse disease-YAML or order text; they are not output.
 _MATCHERS = {
+    "codes/mhlw_price_list.py",  # header names of the columns of the ministry's price-list workbooks
     "modules/order/treatment_classifier.py",
     "modules/order/engine.py",  # " または " splits "A or B" drug alternatives
     "modules/imaging/inference.py",

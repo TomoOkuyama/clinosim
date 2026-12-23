@@ -4,7 +4,7 @@
 
 **追加するもの。** 薬剤カタログの 1 項目 (内部 `drug_id`、英語名と日本語名、RxNorm と YJ の code table への pointer、薬剤 class) と、その項目が指す code table の行と権威 snapshot の行。カタログにある薬剤はまだ誰にも投与されません。疾患 protocol、予防投与 rule、rule ファイルで `drug_id` を名指しして使います (下記「使う」)。これは別の変更です。
 
-**実例。** `fondaparinux`。コミットしない使い捨てコピーに追加しました。RxCUI `321208` (RxNav `/REST/rxcui/<name>` と `/historystatus`、status Active、term type IN、2026-12-06 に読了)。YJ `3339400G2025` (アリクストラ皮下注２．５ｍｇ)。MHLW 薬価基準収載品目リスト `tp20260612-01_05.xlsx` と MEDIS HOT master `MEDIS20261031.TXT` で読了。下の表は、この例が必要とした内容を、最初に落ちたテストの順に並べたものです。
+**実例。** `fondaparinux`。コミットしない使い捨てコピーに追加しました。RxCUI `321208` (RxNav `/REST/rxcui/<name>` と `/historystatus`、status Active、term type IN、2026-12-06 に読了)。YJ `3339400G2025`。同梱の MHLW 薬価基準収載品目リスト (`tp20261215-01_01.xlsx`、`tp20261215-01_02.xlsx` のワークブック) で読了。下の表は、この例が必要とした内容を、最初に落ちたテストの順に並べたものです。
 
 ## 触るファイル
 
@@ -13,11 +13,9 @@
 | 1 | `clinosim/codes/data/drugs.yaml` | 項目: `names.en` と `names.ja`、`codes.rxnorm`、経路 class (`oral`、`injection` など) ごとの `codes.yj`、`classes` (薬剤が属する全 class。rule は class で照合する)、`aliases`、`default_interval_hours`、`default_route`。スキーマはファイル冒頭 | RxCUI だけの項目: `tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug` ("missing from the RxNav snapshot") と `tests/unit/codes/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml` |
 | 2 | `clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json` | RxNav の `historystatus` が返す形の `concept` 行 `{code, status, name, tty}` を 1 行 | `test_every_rxcui_is_current_and_names_its_drug` (失効した RxCUI や薬剤名と語を共有しない名前もここで落ちる) |
 | 3 | `clinosim/codes/data/rxnorm.yaml` | RxCUI の表示名 `en` と `ja` (表示名の商品名装飾は FHIR 出力時に除かれる) | `test_every_rxnorm_pointer_resolves_against_rxnorm_yaml` |
-| 4 | `clinosim/codes/data/yj.yaml` (JP のみ) | YJ コードと `en` (一般名)、`ja` (MHLW リストの製品名をそのまま) | `tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py::test_catalog_yj_codes_name_their_drug` と `tests/unit/codes/test_yj_used_subset_4026.py` |
-| 5 | `clinosim/codes/authoritative/yj_mhlw_snapshot.json` (JP のみ) | MHLW 薬価基準収載品目リストの `codes.<YJ>` = `{ingredient, product}` | `test_catalog_yj_codes_name_their_drug` (そのコードで `KeyError`) |
-| 6 | `clinosim/codes/authoritative/yj_medis_hot_used.json` (JP のみ) | 手で編集しない。手順 4 の後に `python scripts/refresh_authoritative_yj_used.py --source h<YYYYMMDD>/MEDIS<YYYYMMDD>.TXT --fetched <date>` を実行する。MEDIS master は [`clinosim/codes/authoritative/README.md`](../../clinosim/codes/authoritative/README.md) の「Verifying a new YJ code」のとおりに取得する。コードが master に無ければ書き込まずに止まる | `tests/unit/codes/test_yj_used_subset_4026.py::test_every_catalog_and_registry_code_is_in_the_subset` と `::test_gate_answers_match_the_full_file`。`::test_subset_records_its_master_edition` は版と取得日を固定しているので、別の日に更新するとその固定値を編集することになる |
-| 7 | `tests/unit/codes/test_codes_yj_hot7_split.py` (JP のみ) | 固定された YJ コード総数 (docstring に過去の変更が列挙されている) | `TestFileSeparation::test_split_preserves_total_count` |
-| 8 | [`clinosim/codes/authoritative/README.md`](../../clinosim/codes/authoritative/README.md) の表と [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md) | 更新が記録した master の版と取得日 (「Verifying a new YJ code」の手順 4) | テストでは検査されない |
+| 4 | `clinosim/codes/data/yj.yaml` (JP のみ) | YJ コードと `en` (一般名)。`ja` は置かない (製品名は同梱の MHLW リストのそのコードの行の品名) | `tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py::test_catalog_yj_codes_name_their_drug` と `tests/unit/codes/test_yj_used_subset_4026.py` |
+| 5 | `clinosim/codes/upstream/tp*.xlsx` (JP のみ) | 編集しない。MHLW 薬価基準収載品目リストは省が公開したまま同梱しており、YJ コードはその行でなければならない (`clinosim/codes/authoritative/README.md` の「新しい YJ コードの照合」)。収載品のない薬には YJ コードを付けない | `tests/unit/codes/test_yj_used_subset_4026.py::test_every_catalog_and_registry_code_is_a_row_of_the_list` と `::test_gate_answers_follow_the_list` |
+| 6 | `tests/unit/codes/test_codes_yj_hot7_split.py` (JP のみ) | 固定された YJ コード総数 (docstring に過去の変更が列挙されている) | `TestFileSeparation::test_split_preserves_total_count` |
 
 この例で必要なかったもの (実測):
 
@@ -33,8 +31,8 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 
 ## 手順
 
-1. コードは権威出典 (RxNav、MHLW リスト、MEDIS master) から読む。記憶からコードを書かない。
-2. 手順 2、3、5、次に 1 と 4、次に 6 と 7。
+1. コードは権威出典 (RxNav、同梱の MHLW リスト) から読む。記憶からコードを書かない。
+2. 手順 2 と 3、次に 1 と 4、次に 6。
 3. 下の確認を実行する。
 
 ## 確認
@@ -43,11 +41,11 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py tests/unit/codes/test_codes_yj_hot7_split.py
 ```
 
-全 unit suite (`pytest tests/unit`) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 7 の固定値だけで、これを更新して上の対象テストで確認しました。
+全 unit suite (`pytest tests/unit`) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 6 の固定値だけで、これを更新して上の対象テストで確認しました。
 
 ## 記載すべき出典
 
-RxCUI は RxNav (snapshot の行が根拠)、YJ コードは MHLW 薬価基準収載品目リストと MEDIS master の版、rule が依拠する class の付与は rule が引く添付文書またはガイドライン。
+RxCUI は RxNav (snapshot の行が根拠)、YJ コードは MHLW 薬価基準収載品目リストの版、rule が依拠する class の付与は rule が引く添付文書またはガイドライン。
 
 ## 関連
 

@@ -7,7 +7,7 @@
 `clinosim/codes/data/*.yaml` ships curated `(code, en, ja, …)` mappings for
 every code the simulator emits. Prior to this framework, drift between the
 curated `display` strings and the authoritative source (SNOMED CT
-International, WHO ICD-10, MHLW YJ / MEDIS terminology, HL7 / IETF language
+International, WHO ICD-10, MHLW YJ terminology, HL7 / IETF language
 tags) was only discovered when the FHIR validator flagged a specific
 resource, one resource at a time. A full-set validation run reported
 thousands of display errors across six code systems, which is why the
@@ -37,15 +37,13 @@ clinosim/codes/
   data/*.yaml                           # curated source of truth
   authoritative/
     README.md                           # index + fetch provenance
-    yj_medis_hot_20261031.json          # YJ (MEDIS HOT master extract)
-    yj_medis_hot_used.json              # YJ codes clinosim uses (is_verified_yj)
     <system>_<source>.json              # further snapshots (index in README.md)
   loader.py                             # lookup() unchanged
 tests/unit/codes/
   test_display_matches_authoritative.py # the cross-check
   authoritative_override_allowlist.yaml # clinical shorthand overrides
 scripts/
-  refresh_authoritative_yj_used.py      # extraction script (YJ codes clinosim uses)
+  refresh_yj_strengths.py               # YJ strengths from the bundled price list
 ```
 
 ## Snapshot format
@@ -70,7 +68,7 @@ sorted order (stable diffs):
 }
 ```
 
-The `metadata.clinosim_codes_missing_from_source` array records which clinosim codes the authoritative source does not list at extraction time. They are unverifiable (the test SKIPs them), but the record lets a future refresh decide whether to widen the fetch or accept the gap. The example above is the WHO ICD-10 snapshot (`icd10_who_tx.json`), which also carries `clinosim_codes_in_source`. A snapshot read only by its own code-system test (for example `yj_mhlw_snapshot.json`, `shinryo_koui_ssk_20261013_ja.json`) may carry no such keys and may list its entries under `codes` instead of `concept`.
+The `metadata.clinosim_codes_missing_from_source` array records which clinosim codes the authoritative source does not list at extraction time. They are unverifiable (the test SKIPs them), but the record lets a future refresh decide whether to widen the fetch or accept the gap. The example above is the WHO ICD-10 snapshot (`icd10_who_tx.json`), which also carries `clinosim_codes_in_source`. A snapshot read only by its own code-system test (for example `shinryo_koui_ssk_20261013_ja.json`) may carry no such keys and may list its entries under `codes` instead of `concept`.
 
 ## Cross-check semantics
 
@@ -105,7 +103,7 @@ Every allowlist entry MUST carry:
 - `registered_at`: date the override was reviewed (ISO YYYY-MM-DD).
 
 The allowlist file has one key per code system. `yj` and `loinc` are empty
-(every YJ display equals a MEDIS product name and every LOINC display is a
+(no YJ display is a registry text: the product names are read from the bundled price list; every LOINC display is a
 LOINC designation). `snomed-ct` has two entries, for allergen codes that denote
 another concept than the one clinosim means (`227037002`, `256349002`); they
 are kept so that old CIF files still load and are tracked for replacement. The
@@ -117,8 +115,7 @@ allowlist is read by the cross-check of the systems registered below.
    (`clinosim/codes/sources.yaml`) names its `refresh_script` or its manual
    `refresh_procedure`; `clinosim terminology refresh SOURCE_ID` runs the script
    or prints the procedure ([terminology sources spec](terminology-sources-spec.md) §4d).
-2. Run the script (today `scripts/refresh_authoritative_yj_used.py` for the YJ
-   codes) or follow the manual procedure for the snapshot of the code system.
+2. Run the script (today `scripts/refresh_rxnorm_scd.py` for RxNorm) or follow the manual procedure for the snapshot of the code system.
 3. `git diff clinosim/codes/authoritative/` — inspect each changed entry.
 4. Per-code triage:
    - **New authoritative display now matches curated** → no action; the
@@ -137,7 +134,7 @@ allowlist is read by the cross-check of the systems registered below.
 
 | System | Source | Status |
 |---|---|---|
-| YJ | MEDIS HOT master extract (`yj_medis_hot_20261031.json`) | cross-checked |
+| YJ | the MHLW 薬価基準収載品目リスト, bundled unmodified (`clinosim/codes/upstream/`; no snapshot, no registry text) | read from the owner's files |
 | ICD-10 (WHO, MHLW) | the WHO package `fhir.tx.support.r4` and the MHLW 基本分類表 `kihon2013.xlsx`, fetched by the user; `icd-10.yaml` holds codes only (Issue #4930) | read from the owners' files |
 | LOINC | LOINC 2.83 release files, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | read from the owner's files |
 | ICD-10-CM | CDC FY2027 code descriptions, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | read from the owner's file |

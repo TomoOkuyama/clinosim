@@ -10,8 +10,8 @@
 #   check this.
 # Units: scheduled_interval_hours and default_interval_hours are hours; names and codes have no unit.
 # Source: clinosim's own catalog that points into the authoritative code tables kept in the neighbouring files
-#   (RxNorm: US National Library of Medicine; YJ: MHLW; HOT: MEDIS). Every YJ code is listed in the MHLW YJ
-#   master and the MEDIS HOT master.
+#   (RxNorm: US National Library of Medicine; YJ: MHLW). Every YJ code is listed in the MHLW 薬価基準収載品目リスト
+#   that clinosim bundles unmodified (source yj-mhlw-price-list).
 # Terms: RxNorm / YJ / HOT = US and Japanese drug code lists. Route class = how a drug is given (oral, injection,
 #   inhaled). Drug class = a group such as statin or beta blocker. More: docs/reference/glossary.md.
 #
@@ -44,10 +44,9 @@
 #       yj: {<route_class>: "<YJ12>"}  # optional — JP product code per route
 #                                       # class (route_classes below), most-used
 #                                       # route first. Every code is listed in the
-#                                       # MHLW YJ master (snapshot:
-#                                       # codes/authoritative/yj_mhlw_snapshot.json)
-#                                       # and in the MEDIS HOT master
-#                                       # (codes/authoritative/yj_medis_hot_used.json).
+#                                       # MHLW 薬価基準収載品目リスト bundled
+#                                       # unmodified (source yj-mhlw-price-list,
+#                                       # clinosim/codes/upstream/tp*.xlsx).
 #                                       # A YJ code names one product (form and
 #                                       # strength): the product matching the
 #                                       # simulator's usual dose, original brand
@@ -524,7 +523,7 @@ drugs:
     aliases: ["Lactated Ringer", "Lactated Ringers", "Lactated Ringer's",
               "Lactated Ringer's solution", "LR"]
             # Plural / apostrophe / abbreviation variants used in disease YAMLs
-            # (MHLW YJ 3319534A4046 = ラクテック注). META #1849 Phase 5 Step 2.
+            # (MHLW YJ 3319534A4046, lactated Ringer injection). META #1849 Phase 5 Step 2.
   normal_saline:
     # 0.9% sodium chloride (physiologic saline). RxCUI 9863 is the NLM
     # TTY=IN ingredient; specific concentration-based SCDC CUIs
@@ -614,12 +613,11 @@ drugs:
     classes: ["antibiotic.penicillin"]
   norepinephrine:
     # Issue #3013: the Japanese generic name is ノルアドレナリン (JP 局方);
-    # YJ 2451401A1034 (局)ノルアドレナリン注射液 (MEDIS YJ; MHLW 薬価基準
-    # 統一名収載 2451401A1018 ノルアドレナリン注射液).
+    # YJ 2451401A1018: the MHLW 薬価基準 統一名収載 ノルアドレナリン注射液 (0.1 % 1 mL ampoule).
     names: {en: "Norepinephrine", ja: "ノルアドレナリン"}
     codes:
       rxnorm: "7512"
-      yj: {injection: "2451401A1034"}
+      yj: {injection: "2451401A1018"}
     classes: ["catecholamine", "vasopressor"]  # Issue #3233
     aliases: ["Noradrenaline"]
   omeprazole:
@@ -816,7 +814,7 @@ drugs:
     classes: ["catecholamine", "vasopressor"]
     aliases: ["Adrenaline"]            # INN form; "Epinephrine" is USAN. JP PMDA
                                        # 現在推奨は "エピネフリン" (旧呼称 "アドレナリン"
-                                       # は 2006 年公定書改訂で統一)。MHLW YJ 2451400A1030.
+                                       # は 2006 年公定書改訂で統一)。MHLW YJ 2451400A1013.
                                        # META #1849 Phase 5 Step 2.
   amiodarone:
     names: {en: "Amiodarone", ja: "アミオダロン"}
@@ -1020,9 +1018,8 @@ drugs:
     classes: ["monoclonal_antibody", "antidote.dabigatran_reversal"]
   vitamin_k:
     names: {en: "Vitamin K", ja: "ビタミンK"}
-    # Issue #4306: the injection is ケイツーN静注10mg (menatetrenone, YJ
-    # 3160401A6041; MEDIS 医薬品HOTコードマスター 2026.10.31 and the MHLW
-    # 薬価基準収載品目リスト of 2026-06-12), the IV vitamin K of the Japanese
+    # Issue #4306: the injection is menatetrenone (YJ 3160401A6041, a product of the MHLW
+    # 薬価基準収載品目リスト), the IV vitamin K of the Japanese
     # warfarin reversal (insert 6: "1日1回メナテトレノンとして10～20mgを静注").
     codes:
       rxnorm: "11258"
@@ -1169,12 +1166,10 @@ drugs:
     names: {en: "Heparin", ja: "ヘパリン"}
     codes:
       rxnorm: "5224"
-      # Issue #4671: the intravenous product is the heparin sodium injection
-      # ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」 (MEDIS 個別医薬品コード
-      # 3334401A6140; the MHLW price list carries ヘパリンナトリウム under the
-      # generic-name code 3334401A6018); the subcutaneous route keeps the
-      # calcium product ヘパリンＣａ皮下注２万単位／０．８ｍＬ「サワイ」.
-      yj: {subcutaneous: "3334400A3049", injection: "3334401A6140"}   # most used first: the no-route code stays the one it was
+      # Issue #4671: the intravenous product is the heparin sodium injection (the MHLW price
+      # list carries it under the generic-name code 3334401A6018, 10,000 units in 10 mL); the
+      # subcutaneous route keeps the heparin calcium subcutaneous injection (3334400A3049).
+      yj: {subcutaneous: "3334400A3049", injection: "3334401A6018"}   # most used first: the no-route code stays the one it was
     classes: ["anticoagulant.heparin", "anticoagulant"]
     aliases: ["Unfractionated Heparin"]   # Issue #2271: one Japanese name (ヘパリン) everywhere
   phytonadione:
@@ -1328,9 +1323,8 @@ drugs:
     names: {en: "Mannitol", ja: "マンニトール"}
     codes:
       rxnorm: "6628"
-      # Issue #3013: (局)D-マンニトール注射液 (MEDIS YJ; MHLW 薬価基準
-      # 統一名収載 2190400A5010 D-マンニトール注射液).
-      yj: {injection: "2190400A5037"}
+      # Issue #3013: 統一名収載 2190400A5010 D-マンニトール注射液 (MHLW 薬価基準, 20 % 300 mL bag).
+      yj: {injection: "2190400A5010"}
     classes: []
   lactated_ringers_injectable_solution:
     names: {en: "Lactated Ringers Injectable Solution", ja: "乳酸リンゲル液"}
@@ -1578,7 +1572,7 @@ drugs:
     names: {en: "Thiamine", ja: "チアミン"}
     codes:
       rxnorm: "10454"
-      yj: {injection: "3121400A4070"}
+      yj: {injection: "3121400A4011"}
     classes: ["vitamin"]
   lenvatinib:
     names: {en: "Lenvatinib", ja: "レンバチニブ"}
@@ -1725,7 +1719,7 @@ drugs:
   magnesium_sulfate:
     # "Magnesium sulfate" (lowercase) and "Magnesium Sulfate" collapse to
     # the same lowercase key in `_build_narrative_display_dict`; no explicit
-    # alias row needed. MHLW YJ 2355002X1075.
+    # alias row needed. MHLW YJ 2355002X1016.
     names: {en: "Magnesium Sulfate", ja: "硫酸マグネシウム"}
     codes:
       rxnorm: "6585"                   # NLM TTY=IN
@@ -1751,10 +1745,8 @@ drugs:
     names: {en: "Tetanus toxoid", ja: "破傷風トキソイド"}
     codes:
       rxnorm: "798306"                 # NLM TTY=IN (tetanus toxoid vaccine, inactivated)
-      # Issue #3013: 沈降破傷風トキソイド (MHLW 薬価基準 統一名収載 6322400X2013).
-      # Issue #4978: 破トキ「ビケンＦ」 (MEDIS YJ). The earlier 沈降破傷風トキソイド「ビケン」
-      # (6322400X2072) was deleted from the MEDIS master on 2025-11-30 and replaced by it.
-      yj: {injection: "6322400X2099"}
+      # Issue #3013: 沈降破傷風トキソイド (MHLW 薬価基準 統一名収載 6322400X2013, 0.5 mL vial).
+      yj: {injection: "6322400X2013"}
     classes: ["vaccine"]
   hepatitis_b_vaccine:
     # Issue #3688: the hepatitis B birth dose ordered in the nursery (US). NLM
@@ -1871,7 +1863,7 @@ drugs:
     classes: ["immunotherapy", "oncology.bladder"]
     aliases: ["BCG", "BCG intravesical"]
   # Issue #2136: JP alternatives for drugs not marketed in Japan. HOT7
-  # 7-digit class codes verified against the MEDIS HOT master.
+  # 7-digit class codes.
   betahistine:
     # Vertigo (メリスロン) — replaces meclizine on JP.
     names: {en: "Betahistine", ja: "ベタヒスチンメシル酸塩"}
@@ -2074,9 +2066,7 @@ drugs:
   # is a US product (Japanese maintenance fluids differ in composition).
   andexanet_alfa:
     names: {en: "Andexanet alfa", ja: "アンデキサネット アルファ"}
-    # Issue #4306: marketed in Japan as オンデキサ静注用200mg (YJ 3399414D1022;
-    # MEDIS 医薬品HOTコードマスター 2026.10.31 and the MHLW 薬価基準収載品目リスト of
-    # 2026-06-12).
+    # Issue #4306: marketed in Japan (YJ 3399414D1022, a product of the MHLW 薬価基準収載品目リスト).
     codes:
       rxnorm: "2045114"
       yj: {injection: "3399414D1022"}
@@ -2118,8 +2108,8 @@ drugs:
     aliases: ["D50W", "50% dextrose", "50% glucose"]
 
   # Issue #4655: the erythropoiesis-stimulating agent of a hemodialysis session.
-  # RxNorm IN epoetin alfa (NLM RxNav 2026-12-08); YJ エスポー注射液750 (an
-  # injection listed on the MHLW price list and the MEDIS master 2026.10.31;
+  # RxNorm IN epoetin alfa (NLM RxNav 2026-12-08); YJ 3999412A7028 (an
+  # epoetin alfa 750 IU injection listed on the MHLW price list;
   # the label's JP initial dose, 3,000 IU, is four 750 IU vials).
   epoetin_alfa:
     names: {en: "Epoetin alfa", ja: "エポエチン アルファ"}
