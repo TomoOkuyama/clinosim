@@ -4154,8 +4154,9 @@ allowlist is read by the cross-check of the systems registered below.</p>
 <p>"Cross-checked" means the system is registered in
 <code>_SYSTEMS_UNDER_CROSS_CHECK</code> (<code>tests/unit/codes/test_display_matches_authoritative.py</code>).
 Other snapshots in <code>clinosim/codes/authoritative/</code> (RxNorm, the MHLW YJ
-master, the 医科診療行為 master) are read by their own code-system tests, not by
-this cross-check.</p>
+master) are read by their own code-system tests, not by this cross-check. The
+医科診療行為 master is no snapshot: the user fetches it (Issue #4929) and
+<code>tests/unit/codes/test_procedure_codes_registered_2340.py</code> reads it.</p>
 <p>Adding a system to the cross-check takes one <code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>, an
 entry in <code>_SYSTEMS_UNDER_CROSS_CHECK</code>, and (if the schema differs) a small extension
 to <code>_build_authoritative_display_map</code>.</p>

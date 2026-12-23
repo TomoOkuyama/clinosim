@@ -3943,7 +3943,7 @@
 </tr>
 </tbody>
 </table>
-<p>日本では、<code>clinosim terminology fetch --country jp</code> が下のパッケージと 2 つの ICD-10 名称リストを取得します。パッケージは日本医療情報学会 (JAMI) が公開しています。</p>
+<p>日本では、<code>clinosim terminology fetch --country jp</code> が下のパッケージ、2 つの ICD-10 名称リスト、医科診療行為マスターを取得します。パッケージは日本医療情報学会 (JAMI) が公開しています。</p>
 <table>
 <thead>
 <tr>
@@ -3993,6 +3993,7 @@
 </tbody>
 </table>
 <p>厚生労働省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記しています。ファイルは同じ場所に残り、clinosim は後の版を選ぶまでこれに従います。US のデータは ICD-10-CM を使い、その英語名は clinosim に同梱されているので、どちらのリストも要りません。</p>
+<p>診療報酬のコード (K・D・G・J コード) の日本語名称は、医療情報基盤・診療報酬審査支払機構の医科診療行為マスターで、これも clinosim は同梱しません。<code>clinosim terminology fetch --country jp</code> は、提供元の<a href="https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html">基本マスターのページ</a>のリンクから現在の全件ファイル (<code>s_ALL&lt;YYYYMMDD&gt;.zip</code>、約 0.6 MB) をダウンロードし、そのまま保存します。提供元はそのページに最新のファイルだけを置いて毎月差し替えるので、clinosim はハッシュで固定せず、ファイルが期待する構造であること、clinosim が使う診療報酬コードすべてに行があることを確認し、お手元にある最新の版を使います。版を導入済みの間、<code>fetch</code> は提供元のページを読みません。新しい版は <code>clinosim terminology fetch --country jp --update</code> でダウンロードします。日本向け出力の <code>THIRD_PARTY_NOTICES.txt</code> に、名称を読んだ版 (日付と SHA-256) を書きます。ページを読めないときは、<code>fetch</code> がそう伝え、手動の方法を示します。そのページからファイルをご自身でダウンロードし、<code>clinosim terminology import ssk-medical-procedures PATH</code> を実行してください。ファイルが無いまま日本向けに実行すると、同じ案内を出して何も生成せずに止まります。US の実行には要りません。</p>
 <p>US では、US Core 実装ガイドと FHIR validator プログラム (Java のファイル) を <code>--country us --with-validation</code> で取得します。US の生成そのものにはどちらも要りません。</p>
 <h3 id="jp-のパッケージを同梱せず取得する理由">JP のパッケージを同梱せず取得する理由<a class="headerlink" href="#jp-のパッケージを同梱せず取得する理由" title="Permanent link">&para;</a></h3>
 <p>manifest は、これらのパッケージについて 2 つの記述を、2026-12-12 に読んだとおりに記録しています。パッケージのファイルには <code>license: CC0-1.0</code> とあり、ガイドのページとリソースの著作権表示は「（一社）日本医療情報学会. CC BY-ND 4.0」です。両者が異なるため、clinosim は厳しい方の読み方を適用します (manifest の <code>handled_as</code> は <code>CC-BY-ND-4.0</code>)。パッケージを再配布せず、そこから写した名前は一字一句そのまま保ち、<code>NOTICE</code> で公開元を明記します。これは clinosim の振る舞いについてのメンテナの判断で、法的助言でも、利用者に何が許されるかの説明でもありません。ご自身の利用については公開元の条件を確認してください。文言、ページ、日付は manifest と <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.ja.md"><code>THIRD_PARTY_TERMINOLOGIES.ja.md</code></a> にあります。</p>

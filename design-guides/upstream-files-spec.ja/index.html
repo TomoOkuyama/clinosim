@@ -3845,6 +3845,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#13-ローリングする提供元ファイル-issue-4929" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. ローリングする提供元ファイル (Issue #4929)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3934,6 +3945,14 @@
 <td><code>tsv</code> / <code>csv</code> / <code>psv</code> (ファイル): 提供元が文字をどう符号化したか。<code>utf-8-sig</code> (既定) または <code>cp932</code> (Shift-JIS。日本の提供元がよく使う)。ディスク上のバイトは変換せず、読み込み時に復号する</td>
 </tr>
 <tr>
+<td><code>positions</code>、<code>width</code></td>
+<td>提供元がヘッダー行なしで多数の列を持つ形で公開した <code>csv</code> / <code>tsv</code> / <code>psv</code> のメンバー用。<code>positions</code> は、読む列の名前を 0 始まりの位置に対応づけ (<code>key</code> はそのうちの 1 つ)、<code>width</code> はどの行も持つべきフィールド数。ほかの幅の行はエラー (レイアウトが変わったことに気づける)。空行は読み飛ばす。ほかの列は読まない</td>
+</tr>
+<tr>
+<td><code>encoding</code> (メンバー)</td>
+<td>ファイルと同じ。Shift-JIS のアーカイブのメンバーは <code>cp932</code> と書く</td>
+</tr>
+<tr>
 <td><code>members</code></td>
 <td><code>zip-member</code> / <code>fhir-package</code> のとき、読むメンバー。各 <code>name</code>、<code>format</code> (<code>tsv</code>・<code>csv</code>・<code>psv</code>・<code>fixed-width</code>・<code>json</code>)、表なら <code>key</code> (と <code>columns</code>。<code>fixed-width</code> は <code>fields</code>)</td>
 </tr>
@@ -3974,6 +3993,10 @@
 <tr>
 <td><code>manifest_entry(source_id, file=None)</code></td>
 <td>そのファイルのマニフェスト項目。</td>
+</tr>
+<tr>
+<td><code>read_file(source_id, path, edition=None, *, member=None)</code></td>
+<td><code>path</code> のファイルを、キャッシュもハッシュ確認も通さずに、マニフェストの記述どおりに解析する。<code>fetch</code> と <code>import</code> がローリングファイル (第 13 節) を保存する前に検査するための関数。</td>
 </tr>
 <tr>
 <td><code>release(source_id, member=None, *, file=None)</code></td>
@@ -4048,12 +4071,23 @@
 <li>報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は <code>NOTICE</code> (「厚生労働省・e-Stat の統計」で始まる項) と <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code> にあり、ファイルの冒頭は調査名を挙げる。</li>
 <li>厚生労働省の ICD-10 日本語名称 (ソース <code>icd10-mhlw-ja</code>、Excel ファイル <code>kihon2013.xlsx</code>) は同梱せず、clinosim は抜粋も持たない (Issue #4930)。この表は WHO の分類の日本語版で、読んだページは、省の利用規約が WHO の権利に及ぶかどうかを述べていない。ソースは <code>fetched-file</code> で、<code>jp</code> で取得必須である。<code>clinosim terminology fetch --country jp</code> が省のサイトからファイルをダウンロードし (提供元はダウンロードに許可を求めていないので、確認は要らない)、<code>clinosim/codes/upstream.py</code> が用語キャッシュからシート <code>基本分類表データ</code> (見出し行 1、キー列 <code>コード</code>、名称列 <code>コード名</code>) を読み、<code>clinosim/codes/data/icd-10.yaml</code> はコードのみを持つ。省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記す。後の版を選ぶまでファイルは同じ場所に残る。</li>
 <li>ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト <code>tp20260612-01_05.xlsx</code> (ソース <code>yj-mhlw-price-list</code>) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (<code>bundled-snapshot</code>) を持つ。XLSX を読む手段は <code>upstream.py</code> の <code>format: xlsx</code> として用意できたので、残る理由は一覧ページである。</li>
+<li>医科診療行為マスター (ソース <code>ssk-medical-procedures</code>、医療情報基盤・診療報酬審査支払機構の <code>s_ALL&lt;YYYYMMDD&gt;.zip</code>) は同梱せず、clinosim はその抜粋も持たない (Issue #4929)。提供元のサイトは「本ホームページ上の文書・画像等の無断使用・転載を禁止します。」と述べ、再配布を許すライセンスは見つからなかった。<code>fetched-file</code> で <code>jp</code> に必須であり、提供元が最新の版しか置かないのでローリングファイル (第 13 節) である。<code>clinosim/codes/data/k-codes.yaml</code> は診療報酬のコード、clinosim の英訳、<code>master_names</code> に各コードの名称を与えるマスターの行 (その診療行為コード) を持ち、名称は <code>clinosim/codes/ssk.py</code> がその行から読む。</li>
 </ol>
 <h2 id="12-loinc-regenstrief-institute">12. LOINC (Regenstrief Institute)<a class="headerlink" href="#12-loinc-regenstrief-institute" title="Permanent link">&para;</a></h2>
 <p>ソース <code>loinc</code>。LOINC 2.83 リリースのうち 3 ファイルを、Regenstrief が公開したまま同梱し、リリースのライセンス文を並べて置く。<code>LoincTableCore.csv</code> (<code>Loinc_2.83.zip</code> のメンバー <code>LoincTableCore/LoincTableCore.csv</code>。ライセンスの Group 1 Artifact である「LOINC Table Core」)、<code>AnswerList.csv</code> (メンバー <code>AccessoryFiles/AnswerFile/AnswerList.csv</code>。Group 3 Artifact の「LOINC Answer File」)、<code>Part.csv</code> (メンバー <code>AccessoryFiles/PartFile/Part.csv</code>。Group 3 Artifact の「LOINC Part File」)、<code>LoincLicense_5.8.txt</code> (zip のルートのメンバー。形式は <code>document</code>、ハッシュを固定し、解析しない)。3 つの表はヘッダー行つきで全フィールドを引用符で囲んだ <code>csv</code> である (RFC 4180。<code>csv</code> 形式は引用符つきのフィールドを読む。<code>tsv</code> と <code>psv</code> は従来どおりそのまま読む)。</p>
 <p>同梱するのはこれらのファイルだけで、リリース全体の zip は同梱しない。zip は 92.8 MB あり、wheel が PyPI の 1 ファイル 100 MB 上限を超え、リリースごとにリポジトリの履歴がその分増えるためである。ライセンスは Table Core、Answer File、Part File を別々の成果物と定義し、各フィールドの内容を変更してはならないこと (第 2 節)、各コピーにライセンスと版番号を含めること (第 9 節) を定めている。そのため各ファイルはリリースのメンバーとバイト単位で同一で、編集も、別ファイルへの展開も、文字コード変換もしない。マニフェストは各ファイルについて、リリース zip の名前とその SHA-256、メンバーのパス、ファイル自身の SHA-256、取得日を記録する。リリースは無料の LOINC アカウントでサインインしてから https://loinc.org/downloads/ でダウンロードするので、更新チェックは一覧を読めない。<code>update_check.kind: none</code> と <code>expected_months</code> (LOINC が年 2 回リリースする 6 月と 12 月) により、更新監視が「手作業で確認」のリマインダーを立てる。</p>
 <p>読むもの: コードの英語名は、検査・観察コードでは Table Core の <code>LONG_COMMON_NAME</code>、回答コード (<code>LA...</code>) では Answer File の <code>DisplayText</code>、部品コード (<code>LP...</code>) では Part File の <code>PartName</code> である。<code>loinc_external_copyright()</code> は、登録コードについての Table Core の <code>EXTERNAL_COPYRIGHT_NOTICE</code> 列である (告知は <code>NOTICE</code> に載せる)。1 つの <code>AnswerStringId</code> は所属する回答リストごとに 1 行ずつ現れるが、どの行も同じ <code>DisplayText</code> を持つ。これはガードテストが確認する。出力する名称が昔から <code>PartDisplayName</code> である部品コード 1 件 (<code>PartName</code> が <code>RAD</code> のところを「Radiology」とする) は、<code>loinc.yaml</code> の <code>part_display_name_codes</code> に挙げる。<code>clinosim/codes/data/loinc.yaml</code> は clinosim が使うコードを持ち、LOINC の文言は英語も他の言語も持たない。<code>clinosim/codes/loinc.py</code> (<code>english_names</code>) がローダーに登録コードの名称を渡し、メモリに持つのはその行だけである (Table Core は 112,405 行)。更新は 5 章に従う: 新しいリリース zip から 3 ファイルとライセンス文をそのまま取り出し、古いものを削除し、マニフェストを更新して <code>tests/unit/codes/test_loinc_unmodified_4951.py</code> を実行する。新リリースにないコードや名称が変わったコードは判断事項で、PR に記録する。</p>
 <p>ライセンス: 「LOINC Copyright Notice and License」(ファイル <code>LoincLicense_5.8.txt</code>) は、条件の下で、無償であらゆる目的の利用・複製・配布を認める。第 10 節の告知と、第三者の告知を持つコードの告知は <code>NOTICE</code> にある。Answer File と Part File には、ライセンスが「Required Attributions for Third-Party Content」に挙げる第三者の内容 (SNOMED CT、SNOMED CT 米国版、RadLex ほか) が含まれる。clinosim はそこから登録コードの表示名だけを読み、写しを作らない。</p>
+<h2 id="13-ローリングする提供元ファイル-issue-4929">13. ローリングする提供元ファイル (Issue #4929)<a class="headerlink" href="#13-ローリングする提供元ファイル-issue-4929" title="Permanent link">&para;</a></h2>
+<p>提供元によっては、最新の版だけを固定のページに置き、更新のたびにファイルを新しい名前・新しいバイト列に差し替える (医科診療行為マスター <code>s_ALL&lt;YYYYMMDD&gt;.zip</code> は毎月差し替えられ、その前の全件ファイルは 404 になる)。マニフェストに固定した SHA-256 は 1 か月で壊れるので、そのようなソースには <code>rolling</code> を付け、信頼の根拠をハッシュには置かない。</p>
+<ul>
+<li><strong>適用する場合。</strong> 提供元が古い版を取り下げ、かつ規約上 clinosim が固定用の写しを持てない場合に限る (取得必須のソースで <code>handling: fetched-file</code>)。アドレスが変わらないファイルや古い版が残るファイルは、従来どおりハッシュで固定する。</li>
+<li><strong>マニフェスト。</strong> <code>rolling</code> は <code>page_url</code> (提供元のページ)、<code>link_pattern</code> (グループを 1 つ持つ正規表現。版 <code>YYYYMMDD</code>)、<code>known_edition</code>、<code>verifier</code> (<code>module:function</code>) を持つ。ソースの 1 つの <code>upstream_files</code> は <code>known_edition</code> を記述する。ファイル名とメンバー名にその日付が入り、他の版はその日付を置き換えた名前になる。<code>sha256</code> は参考情報 (clinosim が最後に確認した版) で、要件ではない。</li>
+<li><strong>ハッシュの代わりに検証すること。</strong> <code>fetch</code> はページを読み、<code>link_pattern</code> に合うリンクを 1 つだけ取り (無い、またはアドレスの異なるリンクが複数あればエラー)、ダウンロードして検証関数 (医科診療行為マスターでは <code>clinosim.codes.ssk.check_master</code>) を実行する。検証内容は、zip アーカイブであること、メンバーがちょうど 1 つの <code>s_ALL&lt;版&gt;.csv</code> で日付がファイル名と一致すること、Shift-JIS として読めること、どの行もマニフェストのレイアウトの 150 フィールドを持つこと、clinosim が使う全コード (<code>k-codes.yaml</code> の <code>master_names</code>) が、そのコードの行と名称に解決できること。通らないファイルは保存しない。</li>
+<li><strong>保存場所と読む版。</strong> <code>&lt;キャッシュ&gt;/&lt;ソース id&gt;#&lt;YYYYMMDD&gt;/&lt;ファイル&gt;</code> に無改変で置き、マーカー <code>.clinosim-file.json</code> (ページ・アドレス・SHA-256・日付) を添える。複数の版を置いてよく、読むのは最新の版。キャッシュに版があればページを読まずにそれを使うので、実行や CI は提供元のサイトに依存しない。<code>fetch --update</code> はページを読み、キャッシュに無い版をダウンロードする。ページを読めない、または条件に合うリンクが 1 つでないときは、ページと、手動の方法 <code>clinosim terminology import &lt;ソース id&gt; PATH</code> (利用者がダウンロードしたファイルを、同じ検査のあとで取り込む。ファイル名に版が入っている) を示す案内 (英語と日本語) を出して <code>fetch</code> が失敗する。</li>
+<li><strong>版の記録。</strong> 出力の <code>THIRD_PARTY_NOTICES.txt</code> に、読んだ版 (日付・SHA-256・入手先) を書く。実行がどのマスターの名称を使ったかが分かる。</li>
+<li><strong>読み方。</strong> <code>upstream.table</code> はキャッシュの最新の版を見つけ、固定したハッシュは確認しない (確認は取得または取り込みのときに済んでいる)。<code>upstream.read_file</code> は、その検査のために、マニフェストの記述どおりにファイルを解析する。</li>
+</ul>
 
 
 

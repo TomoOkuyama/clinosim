@@ -1413,6 +1413,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#13-a-rolling-owner-file-issue-4929" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. A rolling owner file (Issue #4929)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4036,6 +4047,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#13-a-rolling-owner-file-issue-4929" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. A rolling owner file (Issue #4929)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4125,6 +4147,14 @@
 <td>for <code>tsv</code> / <code>csv</code> / <code>psv</code> (file): how the owner encoded the text: <code>utf-8-sig</code> (the default) or <code>cp932</code> (Shift-JIS, as Japanese publishers often use). The bytes on disk are never re-encoded; the loader decodes them</td>
 </tr>
 <tr>
+<td><code>positions</code>, <code>width</code></td>
+<td>for a <code>csv</code> / <code>tsv</code> / <code>psv</code> member the owner published without a header row and with many columns: <code>positions</code> maps the name of each column that is kept to its 0-based place, <code>key</code> is one of them, and <code>width</code> is the number of fields every row must have (a row of another width is an error, so a layout that changed is noticed; a blank line is skipped). The other columns are not read</td>
+</tr>
+<tr>
+<td><code>encoding</code> (member)</td>
+<td>the same as for a file: a member of a Shift-JIS archive says <code>cp932</code></td>
+</tr>
+<tr>
 <td><code>members</code></td>
 <td>for <code>zip-member</code> / <code>fhir-package</code>: the members that are read, each with <code>name</code>, <code>format</code> (<code>tsv</code>, <code>csv</code>, <code>psv</code>, <code>fixed-width</code>, <code>json</code>) and, for a table, <code>key</code> (and <code>columns</code>, or <code>fields</code> for <code>fixed-width</code>)</td>
 </tr>
@@ -4165,6 +4195,10 @@
 <tr>
 <td><code>manifest_entry(source_id, file=None)</code></td>
 <td>The manifest entry of the file.</td>
+</tr>
+<tr>
+<td><code>read_file(source_id, path, edition=None, *, member=None)</code></td>
+<td>Parse the file at <code>path</code> as the manifest describes the source, without the cache or the hash check: how <code>fetch</code> and <code>import</code> check a rolling file before keeping it (section 13).</td>
 </tr>
 <tr>
 <td><code>release(source_id, member=None, *, file=None)</code></td>
@@ -4239,12 +4273,23 @@
 <li>A value clinosim transcribed or computed from a report or a PDF (a rate, a share, a table of qx values, a dose) stays clinosim data. PDL1.0 then needs the source line, and, because clinosim edited it, a statement that clinosim processed it: the statement is in <code>NOTICE</code> (the entry headed 厚生労働省・e-Stat の統計) and <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code>; the file header names the survey.</li>
 <li>The MHLW's Japanese ICD-10 names (source <code>icd10-mhlw-ja</code>, the Excel file <code>kihon2013.xlsx</code>) are not bundled, and clinosim keeps no extract of them (Issue #4930): the table is the Japanese version of the WHO classification, and the pages read do not say whether WHO's rights are covered by the ministry's terms of use. The source is <code>fetched-file</code> and fetch-required for <code>jp</code>: <code>clinosim terminology fetch --country jp</code> downloads the file from the ministry's site (no permission is asked: the owner requires none to download), <code>clinosim/codes/upstream.py</code> reads sheet <code>基本分類表データ</code> (header row 1, key column <code>コード</code>, name column <code>コード名</code>) from the terminology cache, and <code>clinosim/codes/data/icd-10.yaml</code> holds the codes only. The ministry's page states that this ICD-10 based table is scheduled to be abolished on 令和8年12月31日 and that the ICD-11 based classification takes effect on 令和9年1月1日; the file stays at its address until a later edition is chosen.</li>
 <li>A file whose page applies PDL1.0 but that holds manufacturers' names, or whose list page was not read, is not bundled as the owner's file until the page is read. The drug-price list <code>tp20260612-01_05.xlsx</code> (source <code>yj-mhlw-price-list</code>) is such a file: the list page of that edition was not located, and reading an XLSX needs a reader that is not a dependency of clinosim. clinosim keeps a snapshot extract (<code>bundled-snapshot</code>); reading an XLSX now has a reader (<code>upstream.py</code>, <code>format: xlsx</code>), so the remaining reason is the list page.</li>
+<li>The 医科診療行為マスター (source <code>ssk-medical-procedures</code>, <code>s_ALL&lt;YYYYMMDD&gt;.zip</code> of the 医療情報基盤・診療報酬審査支払機構) is not bundled and clinosim keeps no extract of it (Issue #4929): the owner's site says 「本ホームページ上の文書・画像等の無断使用・転載を禁止します。」 and no licence that allows redistribution was found. It is <code>fetched-file</code>, fetch-required for <code>jp</code>, and a rolling file (section 13) because the owner keeps only its newest edition. <code>clinosim/codes/data/k-codes.yaml</code> holds the fee codes, clinosim's English wording and, in <code>master_names</code>, the master row (its 診療行為コード) that names each code; <code>clinosim/codes/ssk.py</code> reads the name from that row.</li>
 </ol>
 <h2 id="12-loinc-regenstrief-institute">12. LOINC (Regenstrief Institute)<a class="headerlink" href="#12-loinc-regenstrief-institute" title="Permanent link">&para;</a></h2>
 <p>Source <code>loinc</code>. Three files of the LOINC 2.83 release are bundled exactly as Regenstrief publishes them, with the licence text of the release beside them: <code>LoincTableCore.csv</code> (member <code>LoincTableCore/LoincTableCore.csv</code> of <code>Loinc_2.83.zip</code>; the "LOINC Table Core", a Group 1 Artifact of the licence), <code>AnswerList.csv</code> (member <code>AccessoryFiles/AnswerFile/AnswerList.csv</code>; the "LOINC Answer File", a Group 3 Artifact), <code>Part.csv</code> (member <code>AccessoryFiles/PartFile/Part.csv</code>; the "LOINC Part File", a Group 3 Artifact) and <code>LoincLicense_5.8.txt</code> (a member of the zip root; format <code>document</code>, hash pinned, never parsed). The three tables are <code>csv</code> files with a header row and every field quoted (RFC 4180, so the <code>csv</code> format reads quoted fields; a <code>tsv</code> or <code>psv</code> file is still read as is).</p>
 <p>Only these files are shipped, not the whole release zip. The zip is 92.8 MB, which would take the wheel past the 100 MB file limit of PyPI and add that size to the repository history of every release. The licence defines the Table Core, the Answer File and the Part File as separate artifacts, says that the contents of their fields shall not be changed (section 2) and that every copy includes the licence and the version number (section 9); so each file is a byte-identical member of the release and none is edited, extracted into another file or re-encoded. The manifest records for each file the release zip name and its SHA-256, the member path, the file's own SHA-256 and the date. The release is downloaded from https://loinc.org/downloads/ after a free sign-in to a LOINC account, so the update check cannot read a listing: <code>update_check.kind: none</code> with <code>expected_months</code> (June and December, the months of LOINC's two releases a year) makes the update watch open a "check by hand" reminder.</p>
 <p>What is read: the English name of a code is the <code>LONG_COMMON_NAME</code> of the Table Core for a test or observation code, the <code>DisplayText</code> of the Answer File for an answer code (<code>LA...</code>) and the <code>PartName</code> of the Part File for a part code (<code>LP...</code>); <code>loinc_external_copyright()</code> is the <code>EXTERNAL_COPYRIGHT_NOTICE</code> column of the Table Core for the registered codes (the notices go in <code>NOTICE</code>). One <code>AnswerStringId</code> appears on a row for every answer list it belongs to; all its rows carry the same <code>DisplayText</code>, which the guard test checks. The one part code whose emitted name has always been the <code>PartDisplayName</code> ("Radiology", where <code>PartName</code> is <code>RAD</code>) is listed under <code>part_display_name_codes</code> in <code>loinc.yaml</code>. <code>clinosim/codes/data/loinc.yaml</code> lists the codes clinosim uses and holds no LOINC text, English or other; <code>clinosim/codes/loinc.py</code> (<code>english_names</code>) gives the loader the names of the registered codes, and only their rows are kept in memory (the Table Core has 112,405 rows). Updating follows section 5: copy the three files and the licence text out of the new release zip unchanged, remove the old ones, set the manifest and run <code>tests/unit/codes/test_loinc_unmodified_4951.py</code>; a code that the new release no longer lists, or whose name changed, is a decision recorded in the pull request.</p>
 <p>Licence: the "LOINC Copyright Notice and License" (the file <code>LoincLicense_5.8.txt</code>) grants use, copy and distribution for any purpose without fees, subject to its terms; the notice of its section 10 and the third-party notices of the codes that carry one are in <code>NOTICE</code>. The Answer File and the Part File contain content of third parties that the licence lists under "Required Attributions for Third-Party Content" (SNOMED CT, the US Edition of SNOMED CT, RadLex and others); clinosim reads only the display names of the registered codes from them and writes no copy.</p>
+<h2 id="13-a-rolling-owner-file-issue-4929">13. A rolling owner file (Issue #4929)<a class="headerlink" href="#13-a-rolling-owner-file-issue-4929" title="Permanent link">&para;</a></h2>
+<p>Some owners keep only their newest edition at a stable page and replace the file, with a new name and new bytes, at every update (the 医科診療行為マスター, <code>s_ALL&lt;YYYYMMDD&gt;.zip</code>, is replaced monthly and the previous full file then answers 404). A SHA-256 pinned in the manifest would break within a month, so such a source is marked <code>rolling</code> and the hash is not what makes it trustworthy.</p>
+<ul>
+<li><strong>When it applies.</strong> Only when the owner removes old editions and its terms do not let clinosim keep a copy to pin (a fetch-required source, <code>handling: fetched-file</code>). A file that stays at its address, or whose old editions stay, is pinned by hash as before.</li>
+<li><strong>Manifest.</strong> <code>rolling</code> gives <code>page_url</code> (the owner's page), <code>link_pattern</code> (a regular expression with one group: the edition, <code>YYYYMMDD</code>), <code>known_edition</code> and <code>verifier</code> (<code>module:function</code>). The source's one <code>upstream_files</code> entry describes <code>known_edition</code>: its file and member names carry that date, other editions are those names with the date replaced, and its <code>sha256</code> is information (the edition clinosim was last checked with), never a requirement.</li>
+<li><strong>What is verified instead of the hash.</strong> <code>fetch</code> reads the page, takes the single link that matches <code>link_pattern</code> (none, or links of more than one address, is an error), downloads it and runs the verifier (<code>clinosim.codes.ssk.check_master</code> for the procedure master): the file is a zip archive with exactly one <code>s_ALL&lt;edition&gt;.csv</code> whose date is the one in the file name, the text decodes as Shift-JIS, every row has the 150 fields of the layout in the manifest, and every code clinosim uses (<code>master_names</code> in <code>k-codes.yaml</code>) resolves to a row of that code with a name. A file that fails is not stored.</li>
+<li><strong>Where it is kept and which edition is read.</strong> Unmodified in <code>&lt;cache&gt;/&lt;source id&gt;#&lt;YYYYMMDD&gt;/&lt;file&gt;</code>, with a marker <code>.clinosim-file.json</code> (page, address, SHA-256, date). Several editions can be cached; the newest is the one read. An edition already in the cache is used without reading the page, so a run, or CI, does not depend on the owner's site; <code>fetch --update</code> reads the page and downloads its edition when the cache lacks it. If the page cannot be read or has no single matching link, <code>fetch</code> fails with guidance (English and Japanese) naming the page and the manual route <code>clinosim terminology import &lt;source id&gt; PATH</code>, which installs a file the user downloaded (its name carries the edition) after the same check.</li>
+<li><strong>How the edition is recorded.</strong> The <code>THIRD_PARTY_NOTICES.txt</code> of an output states the edition read (its date and SHA-256 and where the file came from), so a run shows which master its names came from.</li>
+<li><strong>Reading.</strong> <code>upstream.table</code> finds the newest edition in the cache and does not check a pinned hash (the check ran when the file was fetched or imported); <code>upstream.read_file</code> parses a file as the manifest describes it for that check.</li>
+</ul>
 
 
 

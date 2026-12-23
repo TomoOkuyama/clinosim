@@ -3961,8 +3961,10 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 </table>
 <p>「cross-check 済」は <code>_SYSTEMS_UNDER_CROSS_CHECK</code>
 (<code>tests/unit/codes/test_display_matches_authoritative.py</code>) に登録済みという意味。
-<code>clinosim/codes/authoritative/</code> の他の snapshot (RxNorm、厚労省 YJ マスター、
-医科診療行為マスター) は、この cross-check ではなくそれぞれの code system のテストが読む。</p>
+<code>clinosim/codes/authoritative/</code> の他の snapshot (RxNorm、厚労省 YJ マスター) は、
+この cross-check ではなくそれぞれの code system のテストが読む。医科診療行為マスターは
+snapshot ではなく、利用者が取得する (Issue #4929)。読むのは
+<code>tests/unit/codes/test_procedure_codes_registered_2340.py</code> である。</p>
 <p>cross-check に system を加えるには、1 つの <code>authoritative/&lt;system&gt;_&lt;source&gt;.json</code>、
 <code>_SYSTEMS_UNDER_CROSS_CHECK</code> へのエントリ、および (スキーマが異なる場合)
 <code>_build_authoritative_display_map</code> への小さな拡張が必要。</p>
