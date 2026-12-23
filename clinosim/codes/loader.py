@@ -203,12 +203,14 @@ def _icd10_who_names(codes: list[str]) -> dict[str, dict[str, str]]:
 
 
 def _icd10_mhlw_names(codes: list[str]) -> dict[str, dict[str, str]]:
-    """The Japanese names (the fetched ministry table, required) and, when the user fetched WHO's package, the
-    English titles."""
+    """The Japanese names (the ministry's table, when installed) and, when the user fetched WHO's package, the English
+    titles. A file that is not installed adds nothing: whether a code exists never needs text, and a US run checks
+    codes of this system without needing the Japanese file; a Japanese generation is stopped earlier by the preflight
+    when the table is missing."""
     from clinosim.codes import icd10_text
 
     english = icd10_text.english_titles(codes)
-    japanese = icd10_text.japanese_names(codes)
+    japanese = icd10_text.japanese_names(codes) if icd10_text.mhlw_installed() else {}
     return {code: {**english.get(code, {}), **japanese.get(code, {})} for code in {*english, *japanese}}
 
 
