@@ -65,7 +65,7 @@ rules:
     exception_indications:
       # Kawasaki disease is the classic pediatric aspirin indication.
       - "M30.3"
-      # Acute rheumatic fever — anti-inflammatory dose is standard.
+      # rheumatic fever — anti-inflammatory dose is standard.
       - "I00"
       - "I01"
       - "I02"

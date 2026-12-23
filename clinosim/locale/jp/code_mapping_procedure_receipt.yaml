@@ -35,16 +35,16 @@ metadata:
 
 sections:
   # --- 注射 (injection) ---
-  G000: [{code: "130000510"}]   # 皮内、皮下及び筋肉内注射（１回につき）
-  G005-2: [{code: "130004670"}]   # 中心静脈注射用カテーテル挿入
+  G000: [{code: "130000510"}]
+  G005-2: [{code: "130004670"}]
 
   # --- 処置 (procedure) ---
-  J008: [{code: "140003210"}]   # 胸腔穿刺（洗浄、注入及び排液を含む）
-  J010: [{code: "140003610"}]   # 腹腔穿刺（人工気腹、洗浄、注入及び排液を含む）
-  J019: [{code: "140004110"}]   # 持続的胸腔ドレナージ（開始日）: the insertion of a chest tube starts the drainage
-  J024: [{code: "140005610"}]   # 酸素吸入（１日につき）
-  J034: [{code: "140007010"}]   # イレウス用ロングチューブ挿入法
-  J034-2: [{code: "140054710"}]   # 経鼻栄養・薬剤投与用チューブ挿入術
+  J008: [{code: "140003210"}]
+  J010: [{code: "140003610"}]
+  J019: [{code: "140004110"}]   # The insertion of a chest tube starts the drainage
+  J024: [{code: "140005610"}]
+  J034: [{code: "140007010"}]
+  J034-2: [{code: "140054710"}]
   J038:
     # An intermittent session of an acute kidney injury stay is not maintenance dialysis: the master's "その他の場合".
     - {type: dialysis_acute, code: "140007710"}
@@ -55,59 +55,59 @@ sections:
     - {type: Hemodialysis, min_minutes: 240, max_minutes: 299, code: "140057910"}   # 場合１ ４時間以上５時間未満
     - {type: Hemodialysis, min_minutes: 300, code: "140058010"}   # 場合１ ５時間以上
   J044: [{code: "140009010"}]   # 救命のための気管内挿管
-  J046: [{code: "140010210"}]   # 非開胸的心マッサージ
+  J046: [{code: "140010210"}]
   # Cardioversion and defibrillation by clinicians: the master's "その他の場合", not the automated external defibrillator
   # line for non-medical staff.
-  J047: [{code: "140010310"}]   # カウンターショック（１日につき）（その他の場合）
-  J063: [{code: "140013810"}]   # 留置カテーテル設置
+  J047: [{code: "140010310"}]
+  J063: [{code: "140013810"}]
   # J122 is a family of casts (包帯), plaster shells (シャーレ) and splints (シーネ) by limb part; only a splint of the
   # forearm and hand is recorded, as 半肢.
   J122:
-    - {type: short_arm_splint, code: "140041850"}   # 四肢ギプスシーネ（半肢）（片側）
+    - {type: short_arm_splint, code: "140041850"}
 
   # --- 手術 (surgery) ---
-  K0004: [{code: "150001010"}]   # 創傷処理（筋肉、臓器に達しないもの（長径５センチメートル未満））
+  K0004: [{code: "150001010"}]
   K0444: [{code: "150016810"}]   # 骨折非観血的整復術（前腕）
 
   # --- 検査 (examinations) ---
-  D208: [{code: "160068410"}]   # 心電図検査（四肢単極誘導及び胸部誘導を含む最低１２誘導）: the recorded 12-lead ECG
+  D208: [{code: "160068410"}]   # The recorded 12-lead ECG
   # Ultrasound is split by what is examined. The recorded transthoracic echocardiography is the heart line; the
   # abdominal ultrasound of the type table below is the chest-and-abdomen line.
   D215:
-    - {type: echocardiography, code: "160072510"}   # 超音波検査（心臓超音波検査）（経胸壁心エコー法）
+    - {type: echocardiography, code: "160072510"}
   # Invasive arterial pressure is billed per hour class; the recorded length of the insertion decides.
   D225:
-    - {max_minutes: 60, code: "160074010"}   # 観血的動脈圧測定（１時間以内の場合）
-    - {min_minutes: 61, code: "160074210"}   # 観血的動脈圧測定（１時間を超えた場合）（１日につき）
-  D302: [{code: "160092810"}]   # 気管支ファイバースコピー
+    - {max_minutes: 60, code: "160074010"}
+    - {min_minutes: 61, code: "160074210"}
+  D302: [{code: "160092810"}]
   # The master lists the lumbar, thoracic and cervical puncture as three lines with the same section number; the
   # recorded procedure is the lumbar puncture.
-  D403: [{code: "160096610"}]   # 腰椎穿刺（脳脊髄圧測定を含む）
+  D403: [{code: "160096610"}]
 
   # --- 手術 (surgery), more ---
-  K0463: [{code: "150019210"}]   # 骨折観血的手術（大腿骨骨折観血的手術）
-  K0464: [{code: "150019310"}]   # 骨折観血的手術（前腕骨骨折観血的手術）
-  K0812: [{code: "150049510"}]   # 人工骨頭挿入術（股関節人工骨頭挿入術）
-  K0823: [{code: "150050510"}]   # 人工関節置換術（人工膝関節置換術）
-  K1643: [{code: "150069710"}]   # 頭蓋内血腫除去術（開頭して行うもの）（脳内のもの）
+  K0463: [{code: "150019210"}]
+  K0464: [{code: "150019310"}]
+  K0812: [{code: "150049510"}]
+  K0823: [{code: "150050510"}]
+  K1643: [{code: "150069710"}]
   # The master splits PCI by the indication (急性心筋梗塞 / 不安定狭心症 / その他). clinosim records a PCI only for an acute
   # myocardial infarction stay (procedure_rules.yaml: acute_mi), so the acute-myocardial-infarction line is the one the
   # record states.
-  K546: [{code: "150374910"}]   # 経皮的冠動脈形成術（急性心筋梗塞に対するもの）
+  K546: [{code: "150374910"}]
   # The master splits pacemaker implantation by the electrode (心筋電極 / 経静脈電極 / リードレス). clinosim records no
   # electrode; the transvenous electrode is the plain reading of a modern implantation, so it is the default line.
-  K597: [{code: "150140210"}]   # ペースメーカー移植術（経静脈電極の場合）
+  K597: [{code: "150140210"}]
   K636: [{code: "150160010"}]   # 試験開腹術
   # The master splits transfusion by the blood product (自家採血 / 保存血液 / 自己血 ...), per 200 mL, and the first and later
   # units. clinosim records neither product nor volume; stored allogeneic blood is the plain reading of a transfusion
   # order and one recorded transfusion is billed from its first unit, so 保存血液輸血 １回目 is the default line.
-  K920: [{code: "150224910"}]   # 保存血液輸血（２００ｍＬごとに）（１回目）
+  K920: [{code: "150224910"}]
 
 # Procedures recorded without a section number: only the CPT code of the procedure is in the record, and the master
 # has one plain line for it.
 types:
-  Abdominal ultrasound: [{code: "160072210"}]   # 超音波検査（断層撮影法（心臓超音波検査を除く。））（その他の場合）（胸腹部）
-  Esophagogastroduodenoscopy: [{code: "160093810"}]   # 胃・十二指腸ファイバースコピー
+  Abdominal ultrasound: [{code: "160072210"}]
+  Esophagogastroduodenoscopy: [{code: "160093810"}]
 
 # Left without a row (the section number or the text stays), and why:
 #   Lines the master splits by something clinosim does not record, with no plain reading:

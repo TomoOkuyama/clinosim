@@ -88,7 +88,7 @@ _CHRONIC_DISEASE_SPECIALTY: dict[str, str] = {
     "F20": "psychiatry",  # Schizophrenia (Issue #2140)
     "F31": "psychiatry",  # Bipolar disorder (Issue #2142)
     "F32": "psychiatry",  # Depressive episode
-    "F33": "psychiatry",  # Recurrent depressive disorder
+    "F33": "psychiatry",  # recurrent depression
     "F41.1": "psychiatry",  # Generalized anxiety disorder
     "F41.9": "psychiatry",  # Anxiety disorder, unspecified
 }

@@ -5,7 +5,7 @@ Usage:
 
     # Get display text in English
     display = lookup("icd-10-cm", "N10", lang="en")
-    # → "Acute tubulo-interstitial nephritis"
+    # → the English display of N10
 
     # Get display text in Japanese
     display = lookup("icd-10-cm", "N10", lang="ja")

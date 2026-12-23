@@ -58,10 +58,98 @@ _SKIPPED_DIRS = {".git", "__pycache__", ".venv", "venv", "site", "node_modules",
 _TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".json", ".txt", ".toml", ".cfg", ".csv", ".html"}
 _ZERO_ROOTS = ("tests", "docs")
 
-# Package files other than Markdown carry clinosim's own labels, which coincide with an owner's name for an ordinary
-# condition or procedure; a copy of an owner's table would hold hundreds. The per-source tests of the removal issues
-# (test_fetched_content_49xx.py) check the code-keyed copies; this bounds the rest.
-_PACKAGE_LIMIT = 40
+# Where an owner name is allowed because clinosim's own wording coincides with it. Every other file of the repository,
+# the wheel and the source archive holds none. An entry is ``{file: [(anchor, reason)]}``: a line of the file that holds
+# the anchor (a code, a key or a fragment of the line, never the name itself, so that this list holds no owner text)
+# is not scanned. An entry whose anchor matches no line that holds an owner name fails the guard, so the list cannot go
+# stale. No entry covers a long composed master name (one with fullwidth brackets such as the per-day or per-case
+# qualifiers); the names below are the ordinary names of a condition, a drug class or a procedure that clinosim's output
+# already carries, and changing the value would change the generated record.
+_COINCIDENCES: dict[str, list[tuple[str, str]]] = {
+    "clinosim/codes/data/condition-short-name.yaml": [
+        (
+            f"  {code}: {{",
+            "clinosim's short chart label of the condition; the everyday name of the condition",
+        )
+        for code in (
+            "K65.0",
+            "I50.0",
+            "I24.1",
+            "G10",
+            "I50.1",
+            "M80",
+            "Z38.0",
+            "J15.7",
+            "S06.5XAA",
+            "R57.1",
+            "I21.4",
+            "K35.2",
+            "K35.3",
+            "D69.1",
+        )
+    ],
+    "clinosim/codes/data/icd-10-cm.yaml": [
+        (
+            "\u809d\u786c\u5909\uff0c\u8179\u6c34",
+            "clinosim's Japanese rendering of the CDC description; the plain disease name is a part of it",
+        ),
+        (
+            "\u809d\u4e0d\u5168\uff0c\u8179\u6c34",
+            "clinosim's Japanese rendering of the CDC description; the plain disease name is a part of it",
+        ),
+        (
+            "\u809d\u708e\u3001\u8179\u6c34\u3092\u4f34\u308f\u306a\u3044",
+            "clinosim's Japanese rendering of the CDC description; the plain disease name is a part of it",
+        ),
+        (
+            "\u786c\u819c\u4e0b\u51fa\u8840\uff08\u610f\u8b58\u6d88\u5931",
+            "clinosim's Japanese rendering of the CDC description; the plain disease name is a part of it",
+        ),
+    ],
+    "clinosim/codes/data/clinosim-procedure-catalog.yaml": [
+        (
+            "type: ileus_tube_placement,",
+            "clinosim's Japanese label of its own bedside procedure; it is the procedure's everyday name",
+        ),
+    ],
+    "clinosim/codes/data/k-codes.yaml": [
+        ("(left heart)", "clinosim's English label of its own procedure; the plain procedure name"),
+    ],
+    "clinosim/locale/shared/clinosim-procedure-phrase.yaml": [
+        (
+            "hold_nephrotoxins: Hold NSAIDs",
+            "clinosim's Japanese sentence; the drug class is named as a clinician writes it",
+        ),
+    ],
+    "clinosim/locale/shared/narrative_complications.yaml": [
+        (
+            "dressler_syndrome:",
+            "clinosim's label of a complication; the eponym and its Japanese form are the clinical name",
+        ),
+        ("hypovolemic_shock:", "clinosim's label of a complication; the plain clinical name"),
+    ],
+    "clinosim/locale/shared/narrative_op_approach.yaml": [
+        (
+            "abdominal exploration and damage control:",
+            "clinosim's Japanese sentence of the operation note; the surgical term is the everyday one",
+        ),
+    ],
+    "clinosim/modules/document/reference_data/visit_reason_soap.yaml": [
+        ("pregnancy at {ga}", "clinosim's visit-reason sentence; the plain phrase of an antenatal visit"),
+    ],
+    "clinosim/modules/drug_safety/reference_data/disease_contraindications.yaml": [
+        (
+            "\u975e\u30b8\u30d2\u30c9\u30ed\u30d4\u30ea\u30b8\u30f3\u7cfb",
+            "clinosim's Japanese warning sentence; the drug class is named as a clinician writes it",
+        ),
+    ],
+    "clinosim/modules/imaging/reference_data/impression_templates.yaml": [
+        (
+            "of the {side} femur with fragment displacement",
+            "clinosim's radiology impression sentence; the fracture type is the plain clinical term",
+        ),
+    ],
+}
 
 # Where a name can start: any non-ASCII character (Japanese), or an ASCII letter or digit that begins a word (English).
 _CANDIDATE = re.compile(r"[^\x00-\x7f]|(?<![A-Za-z0-9])[A-Za-z0-9]")
@@ -131,24 +219,35 @@ def _tree_files() -> Iterator[tuple[str, str, str]]:
                 continue
 
 
-def _is_zero_tolerance(relative: str) -> bool:
-    """tests/, docs/ and every Markdown file may hold no owner text; other package files are bounded by a count."""
-    return relative.startswith(_ZERO_ROOTS) or relative.endswith(".md")
+def _without_coincidences(relative: str, text: str) -> str:
+    """``text`` without the lines that a coincidence entry of the file covers; an entry that covers no line holding an
+    owner name is a stale entry and fails."""
+    entries = _COINCIDENCES.get(relative, [])
+    if not entries:
+        return text
+    lines = text.split("\n")
+    drop: set[int] = set()
+    for anchor, reason in entries:
+        assert reason
+        hit = {i for i, line in enumerate(lines) if anchor in line and owner_text_in(line)}
+        assert hit, f"{relative}: the coincidence entry {anchor!r} covers no line that holds an owner name"
+        drop |= hit
+    return "\n".join("" if i in drop else line for i, line in enumerate(lines))
 
 
 def _violations(files: Iterator[tuple[str, str, str]]) -> dict[str, list[str]]:
-    """``{label: [first names]}`` of the files (label, repository-relative path, text) that break the rule."""
+    """``{label: [first names]}`` of the files (label, repository-relative path, text) that hold an owner name."""
     bad: dict[str, list[str]] = {}
     for label, relative, text in files:
-        found = owner_text_in(text)
-        if found and (_is_zero_tolerance(relative) or len(found) >= _PACKAGE_LIMIT):
+        found = owner_text_in(_without_coincidences(relative, text))
+        if found:
             bad[label] = sorted(found)[:5]
     return bad
 
 
 @pytest.mark.needs_fetched(MHLW, WHO, SSK)
 def test_the_tree_holds_no_owner_text() -> None:
-    """tests/, docs/ and every Markdown file hold no owner text; a package file holds fewer than a table's worth."""
+    """No text file of the package, tests/, docs/ or Markdown holds an owner text, bar the coincidences."""
     assert len(_sets()["icd-10-mhlw"]) > 5000 and len(_sets()["icd-10"]) > 3000 and len(_sets()["ssk"]) > 3000
     assert _violations(_tree_files()) == {}
 
@@ -210,8 +309,8 @@ def _scannable(relative: str) -> bool:
 
 @pytest.mark.needs_fetched(MHLW, WHO, SSK)
 def test_the_wheel_and_the_source_archive_hold_no_owner_text() -> None:
-    """Every text member of the built wheel and source archive: a test, a document or a Markdown file holds no owner
-    text; a package file holds fewer than a table's worth. Runs where ``CLINOSIM_DIST_DIR`` names the build output."""
+    """Every text member of the built wheel and source archive holds no owner
+    text, apart from the listed coincidences. Runs where ``CLINOSIM_DIST_DIR`` names the build output."""
     where = os.environ.get("CLINOSIM_DIST_DIR")
     if not where:
         pytest.skip("set CLINOSIM_DIST_DIR to the directory of the built wheel and source archive (CI: static checks)")

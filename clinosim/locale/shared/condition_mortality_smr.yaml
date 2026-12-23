@@ -51,7 +51,7 @@ smr_table:
   # Hypertensive disease
   "I10": 1.3     # Essential hypertension
   "I11": 1.5     # Hypertensive heart disease
-  "I12": 1.5     # Hypertensive renal disease
+  "I12": 1.5     # hypertensive kidney disease
   # Ischaemic heart disease / arrhythmia
   "I21": 2.5     # Acute MI history
   "I25": 2.0     # Chronic IHD
@@ -74,7 +74,7 @@ smr_table:
   "F20": 2.5     # Schizophrenia — all-cause SMR ~2-3 (Saha 2007 Arch Gen Psychiatry; Issue #2140)
   "F31": 2.0     # Bipolar disorder — all-cause SMR ~2 (Hayes 2015 World Psychiatry; Issue #2142)
   "F32": 1.3     # Depressive episode
-  "F33": 1.3     # Recurrent depressive disorder
+  "F33": 1.3     # recurrent depression
   "F41.1": 1.1   # Generalised anxiety
 
 # Combine method for a person with multiple ICDs in `smr_table`.

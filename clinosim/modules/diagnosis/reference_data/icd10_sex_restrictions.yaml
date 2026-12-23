@@ -53,7 +53,7 @@ metadata:
 
 male_only:
   # N40–N51 male-genital-organ diseases (ICD-10 chapter XIV block N40–N51)
-  - "N40"    # Hyperplasia of prostate (BPH)
+  - "N40"    # prostate enlargement (BPH)
   - "N41"    # Inflammatory diseases of prostate (includes N41.0 急性前立腺炎)
   - "N41.0"  # Acute prostatitis — the specific record cited in Issue #947
   - "N41.1"  # Chronic prostatitis
@@ -61,21 +61,21 @@ male_only:
   - "N41.3"  # Prostatocystitis
   - "N41.8"  # Other inflammatory diseases of prostate
   - "N41.9"  # Inflammatory disease of prostate, unspecified
-  - "N42"    # Other disorders of prostate
+  - "N42"    # prostate disorders, other
   - "N43"    # Hydrocele and spermatocele
   - "N44"    # Torsion of testis (ICD-10 2016+; noninflammatory disorders of testis)
   - "N45"    # Orchitis and epididymitis
   - "N46"    # Male infertility
-  - "N47"    # Redundant prepuce, phimosis and paraphimosis
+  - "N47"    # foreskin disorders (phimosis)
   - "N48"    # Other disorders of penis
   - "N49"    # Inflammatory disorders of male genital organs, NEC
-  - "N50"    # Other disorders of male genital organs
+  - "N50"    # male genital organ disorders, other
   - "N51"    # Disorders of male genital organs in diseases classified elsewhere
   # C60–C63 malignant neoplasms of male genital organs
   - "C60"    # Penis
   - "C61"    # Prostate
   - "C62"    # Testis
-  - "C63"    # Other and unspecified male genital organs
+  - "C63"    # male genital organs, other
 
 female_only:
   # N70–N77 inflammatory diseases of female pelvic organs

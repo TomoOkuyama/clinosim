@@ -18,7 +18,7 @@
 # Notes:
 #   F33 adult-chronic onset — event pattern.
 #
-#   Recurrent depressive disorder — ~30 % of F32 cohort per DSM registry.
+#   Recurrent depression — ~30 % of F32 cohort per DSM registry.
 #
 #   Migrated from `clinosim/modules/population/aging.py::_annual_chronic_onset`
 #   (that function has since been removed). Age-band rates derived via the

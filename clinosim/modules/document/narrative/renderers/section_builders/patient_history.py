@@ -82,8 +82,7 @@ def build_past_medical_history(generator: TemplateNarrativeGenerator, ctx: Narra
     # The PMH line names each condition by the prose name of the code the
     # output emits and prints that code ("2型糖尿病 (HbA1c 7.9%) [E11.9]";
     # Issue #1333 / #2994: US F00 → F03.90; Issue #3259: the clinical name,
-    # not the classification title — 「本態性（原発性＜一次性＞）高血圧（症）」 —
-    # which only the FHIR coding.display carries). A code with no name
+    # not the classification title, which only the FHIR coding.display carries). A code with no name
     # prints alone so the field is never empty.
     country = country_code(ctx.locale)
     sex = str(_o(patient, "sex", "") or "")
