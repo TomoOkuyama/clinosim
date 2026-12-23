@@ -84,13 +84,17 @@ def test_the_icd10_code_check_needs_no_fetched_file(monkeypatch: pytest.MonkeyPa
     assert display("icd-10-cm", "I50.9", "ja") == display("icd-10-cm", "I50.9", "en")  # never an MHLW name
 
 
-def test_without_the_ministry_table_the_japanese_system_raises_the_guidance(
+def test_without_the_ministry_table_no_country_needs_it_to_check_a_code(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A lookup in the Japanese ICD-10 system with the table missing raises, with no stand-in text."""
+    """With no ministry table and no WHO package in the cache the Japanese and WHO systems still answer whether a code
+    exists (a US run does this when it checks the rules), and give no text: nothing stands in for the missing file."""
     monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(tmp_path / "empty"))
-    with pytest.raises(fetched.FetchedContentMissingError):
-        display("icd-10-mhlw", "I50.9", "ja")
+    for key in ("icd-10-mhlw", "icd-10"):
+        system = code_system(key)
+        assert system is not None and system.code_exists("I50.9", exact=True)
+        assert system.display("I50.9", "ja") in (None, display("icd-10-cm", "I50.9", "en"))
+    assert display("icd-10-mhlw", "F00", "ja") is None and display("icd-10", "F00", "en") is None
 
 
 def test_the_preflight_lists_the_table_for_japan_in_both_languages(
@@ -430,3 +434,19 @@ def test_the_icd10_text_module_reads_titles_through_the_package_only(
     )
     assert icd10_text.who_installed()
     assert icd10_text.english_titles(["X00", "X01", "X02"]) == {"X00": {"en": "Stub title"}}
+
+
+def test_a_us_run_needs_neither_icd10_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The diagnosis rules check their codes in both countries' systems when a US run starts; with an empty
+    terminology cache that check passes (the Japanese file is for Japan, the WHO package is optional), and the
+    preflight for ``us`` lists neither source."""
+    from clinosim.simulator import diagnosis_rules
+
+    monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(tmp_path / "empty"))
+    diagnosis_rules._rules.cache_clear()
+    try:
+        assert diagnosis_rules._rules() is not None
+    finally:
+        diagnosis_rules._rules.cache_clear()
+    assert not {_MHLW, _WHO} & {m.source.id for m in fetched.missing_sources("us", cache=tmp_path / "empty")}
+    assert _WHO not in {m.source.id for m in fetched.missing_sources("jp", cache=tmp_path / "empty")}
