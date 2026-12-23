@@ -114,7 +114,7 @@ Plain-language meanings of the medical, coding and data-format terms and abbrevi
 | Oliguria | Very low urine output. |
 | PE / DVT / VTE | Pulmonary embolism (a clot in the lung), deep vein thrombosis (a clot in a leg vein), venous thromboembolism (both together). |
 | GI | Gastrointestinal: the stomach and bowels. |
-| GERD | Gastro-oesophageal reflux disease: stomach acid rising into the gullet. |
+| GERD | Gastroesophageal reflux disease: stomach acid rising into the gullet. |
 | Septic shock | Sepsis with dangerously low blood pressure despite fluids. |
 | Postpartum / puerperium | The weeks after childbirth. |
 | Prevalence / incidence | Prevalence is the share of people who have a condition at a point in time; incidence is the number of new cases in a period (usually a year). |

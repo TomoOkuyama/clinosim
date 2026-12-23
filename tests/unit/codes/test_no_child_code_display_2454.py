@@ -29,9 +29,12 @@ def test_categories_have_their_own_display(code: str, expected: str) -> None:
     assert display("icd-10-cm", code, "en") == expected
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_categories_take_the_mhlw_name() -> None:
-    assert display("icd-10-mhlw", "C16", "ja") == "胃の悪性新生物＜腫瘍＞"
-    assert display("icd-10-mhlw", "C71", "ja") == "脳の悪性新生物＜腫瘍＞"
+    from tests.owner_names import mhlw_name
+
+    assert display("icd-10-mhlw", "C16", "ja") == mhlw_name("C16")
+    assert display("icd-10-mhlw", "C71", "ja") == mhlw_name("C71")
 
 
 def test_a_subcode_still_takes_its_category() -> None:

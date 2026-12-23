@@ -29,6 +29,7 @@ import pytest
 import yaml
 
 from clinosim.simulator.cli_regenerate import TEMPLATE_VARIANT, collect_narrative_documents
+from clinosim.simulator.golden_tokens import normalize
 from tests.regression.conftest import FIXTURE_DIR, golden_document_files, llm_mock_profile_ids, profile_ids
 
 #: Documents whose full diff is printed in a failure; the rest are only named.
@@ -130,7 +131,7 @@ def test_profile_narrative_byte_diff(profile_id: str, tmp_path: Path) -> None:
     _assert_matches_golden(
         profile_id,
         TEMPLATE_VARIANT,
-        collect_narrative_documents(narr_dir),
+        normalize(collect_narrative_documents(narr_dir)),
         regen_hint=f"clinosim regenerate-goldens --profile {profile_id}",
     )
 
@@ -180,6 +181,6 @@ def test_profile_narrative_llm_mock_byte_diff(profile_id: str, tmp_path: Path) -
     _assert_matches_golden(
         profile_id,
         LLM_MOCK_VERSION_ID,
-        collect_narrative_documents(narr_dir),
+        normalize(collect_narrative_documents(narr_dir)),
         regen_hint=f"clinosim regenerate-goldens --profile {profile_id} --provider mock",
     )

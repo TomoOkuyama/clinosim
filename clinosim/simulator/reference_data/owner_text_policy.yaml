@@ -1,0 +1,49 @@
+# What it is: The rule that decides which names count as "an owner's text" when clinosim keeps test reference files
+#   free of names that belong to other organisations (the Japanese ICD-10 names of the Ministry of Health, Labour and
+#   Welfare, the WHO ICD-10 titles, and the names of the Japanese procedure master).
+# Affects: Only the reference narrative files kept for tests (tests/fixtures/patient_profiles): a name that matches
+#   is stored there as a token such as {icd-10-mhlw:J18.9}, and the same step is applied to freshly generated output
+#   before the two are compared. It does not change any generated record.
+# Read by: clinosim/simulator/golden_tokens.py (the token step), and tests/unit/codes/test_owner_text_4935.py (the
+#   guard that scans the repository, the wheel and the source archive with the same rule).
+# How to edit: Text edit only. A bigger number lets more short, ordinary words stay as plain text; a smaller number
+#   tokenises more of them. Change it together with the guard test and regenerate the reference files
+#   (`clinosim regenerate-goldens --all`, and again with `--provider mock`).
+# Units: Number of characters of the name. A name with any non-ASCII character is counted as Japanese.
+# Source: A choice of this project. A short name such as 肺炎 or "Heart" is an ordinary word and is never treated as
+#   an owner's text; so is any text that also appears in a file clinosim bundles with its owner's permission to
+#   redistribute (the CDC ICD-10-CM descriptions and the price list of the Ministry of Health, Labour and Welfare).
+# Terms: Token = a short marker in place of a name, written {system:code}. Owner = the organisation that publishes a
+#   terminology and sets the terms of its text. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: owner_text_policy
+  source: clinosim
+
+min_length_japanese: 8
+min_length_english: 16
+
+# Names that are long enough to be counted but are plain textbook terms of medicine. They are what a clinician
+# calls the disease, substance or procedure whatever classification is used, and clinosim's own wording uses them
+# (prose, glossary, drug and procedure dictionaries). They are not treated as an owner's text.
+ordinary_terms:
+  # diseases and conditions (English)
+  - Chronic kidney disease
+  - Diabetes mellitus
+  - Alzheimer disease
+  - Parkinson disease
+  - Cardiac rehabilitation
+  # diseases and conditions (Japanese)
+  - 敗血症性ショック
+  - 心臓リハビリテーション
+  - アルコール性肝疾患
+  - うつ病エピソード
+  - 慢性虚血性心疾患
+  - アトピー性皮膚炎
+  - 反復性うつ病性障害
+  # laboratory tests, substances and procedures (Japanese)
+  - 総コレステロール
+  - 硫酸マグネシウム
+  - 腹腔鏡下胆嚢摘出術
+  - 経皮的椎体形成術

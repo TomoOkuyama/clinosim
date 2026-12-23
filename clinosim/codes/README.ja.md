@@ -273,11 +273,11 @@ metadata:
 
 codes:
   N10:                                            # コード値 (文字列キー)
-    en: "Acute tubulo-interstitial nephritis"   # 英語表示 (必須)
+    en: "Acute pyelonephritis"                  # 英語表示 (必須)
     ja: "急性腎盂腎炎"                          # 日本語表示 (オプション)
   J18.9:
     en: "Pneumonia, unspecified organism"
-    ja: "肺炎，詳細不明"
+    ja: "肺炎"
 ```
 
 ### スキーマ規則
@@ -344,9 +344,9 @@ code の行は連鎖の最後の一歩です。権威 snapshot、それを指す
 ```yaml
 codes:
   N10:
-    en: "Acute tubulo-interstitial nephritis"
+    en: "Acute pyelonephritis"
     ja: "急性腎盂腎炎"
-    de: "Akute tubulointerstitielle Nephritis"
+    de: "Akute Pyelonephritis"
 ```
 
 要求言語を持たないコードは「定数と設定」記載の lookup フォール

@@ -63,13 +63,14 @@ class TestFamilyHistoryCodeResolutionUS:
 
 
 class TestFamilyHistoryCodeResolutionJP:
+    @pytest.mark.needs_fetched("icd10-mhlw-ja", "icd10-who")
     def test_i64_resolves_via_who(self) -> None:
+        from tests.owner_names import mhlw_name, who_title
+
         assert _resolve_family_history_code("I64", "JP") == "I64"
-        # WHO ICD-10 has the authoritative name
-        assert (
-            lookup("icd-10", "I64", "ja") == "脳卒中，脳出血又は脳梗塞と明示されないもの"
-        )  # MHLW 2013 name (Issue #2360)
-        assert lookup("icd-10", "I64", "en") == "Stroke, not specified as haemorrhage or infarction"
+        # the owners' names (the ministry's Japanese name, WHO's title), read from their installed files (Issue #2360)
+        assert lookup("icd-10", "I64", "ja") == mhlw_name("I64")
+        assert lookup("icd-10", "I64", "en") == who_title("I64")
 
     def test_all_family_history_codes_have_authoritative_display_jp(self) -> None:
         for c in FAMILY_HISTORY_CODES:

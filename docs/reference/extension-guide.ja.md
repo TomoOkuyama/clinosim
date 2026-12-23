@@ -73,9 +73,9 @@ scaffold を実測した手順: [`docs/recipes/country.ja.md`](../recipes/countr
 
 ```yaml
 N10:
-  en: "Acute tubulo-interstitial nephritis"
+  en: "Acute pyelonephritis"
   ja: "急性腎盂腎炎"
-  de: "Akute tubulointerstitielle Nephritis"   # 新言語
+  de: "Akute Pyelonephritis"   # 新言語
 ```
 
 詳細: `clinosim/codes/README.ja.md`

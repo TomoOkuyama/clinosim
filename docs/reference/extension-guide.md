@@ -39,9 +39,9 @@ Add a new language key to each entry in `clinosim/codes/data/*.yaml`:
 
 ```yaml
 N10:
-  en: "Acute tubulo-interstitial nephritis"
+  en: "Acute pyelonephritis"
   ja: "急性腎盂腎炎"
-  de: "Akute tubulointerstitielle Nephritis"   # New language
+  de: "Akute Pyelonephritis"   # New language
 ```
 
 Details: `clinosim/codes/README.md`

@@ -14,6 +14,7 @@ from pydantic import BaseModel, ValidationError
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
 from clinosim.simulator.adl_ceiling import AdlCeilingRules
 from clinosim.simulator.diagnosis_rules import DiagnosisRulesFile
+from clinosim.simulator.golden_tokens import OwnerTextPolicy
 from clinosim.simulator.helpers import ChronicPropagationRules
 from clinosim.simulator.implied_chronic import ImpliedChronicPrevalence
 from clinosim.simulator.mixed_condition import MixedConditionRules
@@ -35,6 +36,7 @@ _MODELS: dict[str, type[BaseModel]] = {
     "diagnosis_rules.yaml": DiagnosisRulesFile,
     "implied_chronic_prevalence.yaml": ImpliedChronicPrevalence,
     "mixed_condition.yaml": MixedConditionRules,
+    "owner_text_policy.yaml": OwnerTextPolicy,
     "oral_intake.yaml": OralIntakeRules,
     "outpatient_order_timing.yaml": OutpatientOrderTiming,
     "post_discharge_rehab.yaml": RehabCoursesFile,
@@ -80,6 +82,7 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "implied_chronic_prevalence.yaml": lambda d: d["prevalence"]["cerebral_infarction"].update(I48=1.5),
     "mixed_condition.yaml": lambda d: d.update(recovery_days={"days": 1}),
     "oral_intake.yaml": lambda d: d.update(npo_consciousness_levels=["X"]),
+    "owner_text_policy.yaml": lambda d: d.update(min_length_japanese=0),
     "outpatient_order_timing.yaml": lambda d: d.update(max_fraction_of_visit=1.5),
     "post_discharge_rehab.yaml": lambda d: d["courses"]["acute_mi"].update(participaton=0.2),
     "sleep_study.yaml": lambda d: d.update(abnormal_from="high"),

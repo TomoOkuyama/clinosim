@@ -446,7 +446,7 @@ def test_hapi_absent_who_codes_are_remapped() -> None:
     assert "I84" not in WHO, "I84 was retired from WHO ICD-10 2013+; use K64.9 (#284)"
     assert "R33.9" not in WHO, "HAPI ICD-10 CS has no R33 subcodes; use R33 (#284)"
     assert "S62.9" not in WHO, "HAPI ICD-10 CS attaches the display to S62.8 (#284)"
-    assert "K64.9" in WHO, "K64.9 (Haemorrhoids, unspecified) required (#284)"
+    assert "K64.9" in WHO, "K64.9 (unspecified haemorrhoids) required (#284)"
     assert "R33" in WHO, "R33 (Retention of urine) required (#284)"
     assert "S62.8" in WHO, "S62.8 (Fracture of other/unspecified wrist/hand) required (#284)"
     # JP code_mapping must fold CM/legacy codes to the HAPI-present WHO code.
@@ -471,19 +471,21 @@ def test_chronic_channels_see_the_codes_added_after_population_generation() -> N
     assert {"R53.1", "R50.9", "R68.8", "T80.211A", "J95.851"} <= RULE_TABLES
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja", "icd10-who")
 @pytest.mark.parametrize(
-    ("code", "en", "ja", "short_ja"),
+    ("code", "short_ja"),
     [
-        ("G35", "Multiple sclerosis", "多発性硬化症", "多発性硬化症"),
-        ("I69.1", "Sequelae of intracerebral haemorrhage", "脳内出血の続発・後遺症", "脳出血後遺症"),
-        ("I69.3", "Sequelae of cerebral infarction", "脳梗塞の続発・後遺症", "脳梗塞後遺症"),
+        ("G35", "多発性硬化症"),
+        ("I69.1", "脳出血後遺症"),
+        ("I69.3", "脳梗塞後遺症"),
     ],
 )
-def test_jp_chronic_codes_have_official_and_clinical_names(code: str, en: str, ja: str, short_ja: str) -> None:
-    """Issue #3327: WHO English (tx.fhir.org), MHLW Japanese (基本分類表) and
-    a clinical short name for prose."""
+def test_jp_chronic_codes_have_official_and_clinical_names(code: str, short_ja: str) -> None:
+    """Issue #3327: WHO English title, MHLW Japanese name (基本分類表), both read from the owners' installed files,
+    and a clinical short name for prose."""
     from clinosim.codes.icd10 import condition_label, icd10_display
+    from tests.owner_names import mhlw_name, who_title
 
-    assert icd10_display(code, "JP", "en") == en
-    assert icd10_display(code, "JP", "ja") == ja
+    assert icd10_display(code, "JP", "en") == who_title(code)
+    assert icd10_display(code, "JP", "ja") == mhlw_name(code)
     assert condition_label(code, "JP", "ja") == short_ja

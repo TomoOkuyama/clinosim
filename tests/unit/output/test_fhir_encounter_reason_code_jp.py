@@ -115,15 +115,18 @@ def test_us_encounter_ignores_chief_complaint_ja() -> None:
 # === JP path with resolvable ICD-10 code (should NOT fall back) ===
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_encounter_uses_icd10_display_when_code_resolvable() -> None:
-    """When ICD-10 code_lookup resolves a Japanese display (e.g. I50.9 →
-    "心不全，詳細不明"), that display wins over ``chief_complaint_ja`` —
+    """When ICD-10 code_lookup resolves a Japanese display (e.g. I50.9, the
+    ministry's name), that display wins over ``chief_complaint_ja`` —
     the coded display is authoritative and matches JP Core / MHLW's
     canonical."""
+    from tests.owner_names import mhlw_name
+
     enc = _enc(chief_ja="労作時呼吸困難", admit_dx_code="I50.9")
     reason_text = _build_and_reason_text(enc, "JP")
-    # code_lookup("icd-10-mhlw", "I50.9", "ja") = "心不全，詳細不明" (MHLW 2013)
-    assert reason_text == "心不全，詳細不明"
+    # code_lookup("icd-10-mhlw", "I50.9", "ja") is the name in the ministry's 2013 table
+    assert reason_text == mhlw_name("I50.9")
 
 
 # === disease_chief_complaint_ja helper ===

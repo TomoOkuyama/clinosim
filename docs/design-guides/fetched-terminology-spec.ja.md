@@ -100,6 +100,13 @@ clinosim は SNOMED CT のそれ以外を使いません。階層も関係も定
 - ローリングファイルの規則: マニフェスト、保存したページでのリンクの検出、構造の検証 (誤った形ごとの合成アーカイブ)、fetch、`--update`、import、最新の版を読むこと、版が無いときの案内 (両言語);
 - 米国の実行と米国の登録簿がマスターを要らないこと。
 
+`tests/unit/codes/test_owner_text_4935.py` (Issue #4935) は、公開されるそれ以外のものから提供元の名称を出さないことを保つ:
+
+- 何を提供元の名称とみなすか: 厚生労働省の ICD-10 表、WHO の ICD-10 パッケージ、診療行為マスターの名称のうち、十分に長いもの (`clinosim/simulator/reference_data/owner_text_policy.yaml`。日本語 8 文字、英語 16 文字。これより短い名称は普通の語とする)。ただし、一般用語として列挙したものと、再配布を認められた同梱ファイル (CDC の ICD-10-CM 説明、clinosim の概念についての SNOMED CT Global Patient Set の優先語、厚生労働省の薬価基準リスト) にも現れる文言は除く。同梱の長い文言の内側での一致は、その文言とみなす。集合は実行時に取得したファイルから作るので、リポジトリには置かない。導入済みのファイルがもう持たない MEDIS の製品名は、SHA-256 のダイジェスト (`medis_removed_hashes.txt`) で確認する;
+- 走査: `tests/`、`docs/`、すべての Markdown ファイルは 1 件も含まない。パッケージのデータとコードのファイルは 40 件未満 (clinosim 自身のラベルが一般的な病名・処置名で提供元の名称と重なる。表の複製なら数百件になる)。`CLINOSIM_DIST_DIR` が指す、ビルドした wheel とソースアーカイブも同じ規則で走査する (CI の static-checks ジョブ)。`CHANGELOG.md` はリリース時に編集するので除く;
+- 名称を確かめるテストは、提供元の導入済みファイルから読み (`tests/owner_names.py`、`needs_fetched` を付ける)、名称を書かない;
+- 参照ナラティブ (`tests/fixtures/patient_profiles`) は提供元の名称の代わりに `{system:code}` を保存する (`clinosim/simulator/golden_tokens.py`)。`clinosim regenerate-goldens` がトークンを書き、`tests/regression` は生成結果に同じ処理をしてから比較するので、コードの変化や名称の位置の変化は検出される。この処理には 3 つの提供元のファイルが要る。
+
 ## 9. 既知の逸脱
 
 JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須で、ライセンスの確認は不要。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。WHO の ICD-10 title と厚生労働省の ICD-10 日本語名称もこの仕組みを使う (第 4a 節)。医科診療行為マスターの名称もローリングファイルとしてこの仕組みを使う (第 4a 節)。YJ の製品名は厚生労働省の薬価基準収載品目リストの品名で、無改変で同梱している ([upstream files 仕様](upstream-files-spec.ja.md))。MEDIS のマスターの文言は同梱も使用もしない (Issue #4928)。

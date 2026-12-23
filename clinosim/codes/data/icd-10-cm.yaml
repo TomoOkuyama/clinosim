@@ -67,8 +67,9 @@ codes:
     ja: 2型糖尿病，高血糖を伴うもの
   # Issue #2454: ICD-10-CM categories the generator looks up as such, which
   # used to take the display of their first registered subcode. Displays
-  # verified with tx.fhir.org CodeSystem/$lookup (http://hl7.org/fhir/sid/icd-10-cm);
-  # Japanese comes from the same WHO category (lookup sibling icd-10).
+  # verified with tx.fhir.org CodeSystem/$lookup (http://hl7.org/fhir/sid/icd-10-cm).
+  # The English text is the CDC description (bundled); clinosim's own Japanese wording is given only for the
+  # codes that exist in ICD-10-CM alone, and any other Japanese request falls back to English.
   C16: {}
   C25: {}
   C67: {}

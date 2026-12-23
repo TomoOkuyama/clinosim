@@ -11,6 +11,7 @@ import pytest
 from clinosim.codes import lookup
 from clinosim.modules.immunization.visits import vaccination_visit_reason_codes
 from clinosim.modules.output.fhir_r4.encounters.encounter import _build_encounter
+from tests.owner_names import mhlw_name
 
 pytestmark = pytest.mark.unit
 
@@ -56,6 +57,7 @@ def test_every_jp_schedule_vaccine_has_a_who_reason_code_with_a_japanese_title()
             assert title and "予防接種" in title and title.endswith("の必要性"), (name, cvx, code, title)
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_the_jp_encounter_reason_carries_the_vaccine_code() -> None:
     enc = {
         "encounter_id": "ENC-1",
@@ -71,7 +73,7 @@ def test_the_jp_encounter_reason_carries_the_vaccine_code() -> None:
     )
     (reason,) = resource["reasonCode"]
     assert reason["coding"][0]["code"] == "Z251"  # the MHLW form (Issue #4994)
-    assert reason["text"] == "インフルエンザに対する予防接種の必要性"
+    assert reason["text"] == mhlw_name("Z25.1")  # the ministry's name, read from its installed table
 
 
 @pytest.mark.parametrize(("country", "codes"), [("JP", ["Z241"]), ("US", ["Z23"])])

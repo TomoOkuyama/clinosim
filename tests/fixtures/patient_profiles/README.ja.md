@@ -9,6 +9,8 @@ narrative 回帰テスト (`tests/regression/test_narrative_profiles.py`) が使
 
 文書 id (`doc-<encounter>-<hash>-NN[-shift]`) がファイル名で、各ファイルは `json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True)` に末尾の改行を足したものです。変更の単位が文書なので、1 つの記録を動かす pull request が書き換えるのは 1 ファイルで、2 つの pull request が衝突するのは同じ文書を動かしたときだけです。
 
+golden には、用語体系の提供元が権利を持つ名称 (厚生労働省の ICD-10 日本語名称、WHO の ICD-10 title、診療行為マスターの名称) を置きません。そうした名称は `{system:code}` (例: `{icd-10-mhlw:A04.7}`) として保存します。`clinosim regenerate-goldens` がトークンを書き、回帰テストは生成結果に同じ処理をしてから比較します (`clinosim/simulator/golden_tokens.py`)。どちらも `clinosim terminology fetch --country jp` が導入する提供元のファイルを必要とします。
+
 このライブラリは、narrative の出力 (template と LLM) を回帰テストするための決定論的な基準です。
 
 ## Profile (6 件)

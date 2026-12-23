@@ -26,9 +26,12 @@ _FOLDS = {
 }
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_nicotine_dependence_is_f17_2() -> None:
+    from tests.owner_names import mhlw_name
+
     assert map_diagnosis_code("F17.210", "JP") == "F17.2"
-    assert registry_display("icd-10-mhlw", "F17.2", "ja") == "タバコ使用＜喫煙＞による精神及び行動の障害，依存症候群"
+    assert registry_display("icd-10-mhlw", "F17.2", "ja") == mhlw_name("F17.2")
 
 
 @pytest.mark.parametrize(("cm", "who"), sorted(_FOLDS.items()))

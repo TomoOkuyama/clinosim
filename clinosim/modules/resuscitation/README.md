@@ -8,7 +8,7 @@ An in-hospital death of a patient whose code status is "For resuscitation" used 
 
 ## Scope
 
-**In scope**: for a deceased inpatient or emergency record whose `code_status` is the full-code tier (`resuscitation_rules.yaml` `attempt_tier`), one CPR `ProcedureRecord` (`procedure_type: cpr`; CPT 92950 for US, K-code J046 非開胸的心マッサージ for JP) that ends at the death time (the encounter's discharge time), and the epinephrine `Order` and `MedicationAdministration` rows given during it. The record is complete in the CIF, so the FHIR Procedure / MedicationRequest / MedicationAdministration and the death summary read it through the existing paths.
+**In scope**: for a deceased inpatient or emergency record whose `code_status` is the full-code tier (`resuscitation_rules.yaml` `attempt_tier`), one CPR `ProcedureRecord` (`procedure_type: cpr`; CPT 92950 for US, K-code J046 (closed-chest cardiac massage) for JP) that ends at the death time (the encounter's discharge time), and the epinephrine `Order` and `MedicationAdministration` rows given during it. The record is complete in the CIF, so the FHIR Procedure / MedicationRequest / MedicationAdministration and the death summary read it through the existing paths.
 
 **Not done**: a not-for-resuscitation (DNAR, DNAR + DNI, comfort care) or unknown code status gets no attempt; a patient who survives gets none. No intubation is added (the record has no advanced-airway or rhythm data to base one on; an airway the record already holds stays as recorded). A patient under `epinephrine.min_age` (18) gets the CPR record but no epinephrine, because the 1 mg dose is the adult dose and the paediatric weight-based dose was not read for this change.
 

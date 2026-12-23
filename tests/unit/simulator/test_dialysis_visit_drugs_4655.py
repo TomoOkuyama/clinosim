@@ -53,7 +53,7 @@ def test_the_catalog_knows_both_drugs_for_both_countries() -> None:
 
 def test_us_doses_are_the_label_dose_per_kg_of_the_weight(patient) -> None:
     drugs = _by_drug(_spec_with_heparin("US", patient, weight=80.0))
-    # heparin 25 units/kg (Extracorporeal dialysis, lower bound), epoetin 50 Units/kg (CKD on dialysis start)
+    # heparin 25 units/kg (dialysis, lower bound), epoetin 50 Units/kg (CKD on dialysis start)
     assert drugs["heparin"]["dose"] == "2000 units"
     assert drugs["epoetin_alfa"]["dose"] == "4000 units"
     assert drugs["heparin"]["dose"] != _by_drug(_spec_with_heparin("US", patient, weight=60.0))["heparin"]["dose"]

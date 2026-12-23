@@ -3,7 +3,7 @@ coded in the output, not by the title of the internal disease-key category.
 
 The internal dementia key is ICD-10 ``F00``; US output codes it as ICD-10-CM
 ``F03.90`` (unspecified dementia), so a US note must not call it
-"Dementia in Alzheimer disease" (the ``F00`` category title).
+the Alzheimer dementia title of the ``F00`` category.
 """
 
 from __future__ import annotations

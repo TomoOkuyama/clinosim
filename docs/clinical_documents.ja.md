@@ -79,18 +79,18 @@ Procedure Note は、`procedure_code` が
 | `procedure_code` | 処置 |
 | --- | --- |
 | `D225` | 観血的動脈圧測定 (Arterial line) |
-| `D302` | 気管支ファイバースコピー (Bronchoscopy) |
+| `D302` | 気管支鏡検査 (Bronchoscopy) |
 | `D403` | 腰椎穿刺 (Lumbar puncture) |
 | `G005-2` | 中心静脈カテーテル挿入 (Central venous catheter insertion) |
 | `J008` | 胸腔穿刺 (Thoracentesis) |
 | `J010` | 腹腔穿刺 (Paracentesis) |
 | `J019` | 持続的胸腔ドレナージ (Chest tube insertion) |
-| `J034` | イレウス用ロングチューブ挿入法 (Long tube for bowel obstruction) |
-| `J034-2` | 経鼻栄養・薬剤投与用チューブ挿入術 (Nasogastric tube insertion) |
+| `J034` | ロングチューブ挿入 (Long tube for bowel obstruction) |
+| `J034-2` | 経鼻チューブ挿入 (Nasogastric tube insertion) |
 | `J038` | 人工腎臓 (Acute hemodialysis) |
-| `J044` | 救命のための気管挿管 (Endotracheal intubation) |
+| `J044` | 気管挿管 (Endotracheal intubation) |
 | `J047` | カウンターショック (Electrical cardioversion) |
-| `J063` | 留置カテーテル設置 (Urinary catheter insertion) |
+| `J063` | 尿道カテーテル留置 (Urinary catheter insertion) |
 | `K546` | 経皮的冠動脈形成術 (PCI) |
 | `K597` | ペースメーカー移植術 (Pacemaker implantation) |
 | `K920` | 輸血 (Blood transfusion) |

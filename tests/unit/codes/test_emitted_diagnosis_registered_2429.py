@@ -39,7 +39,10 @@ def test_single_gene_disease_codes_are_registered() -> None:
         assert not [c for c in codes if not icd10_display(c, country, "en")], country
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_g6pd_and_metabolic_syndrome_displays() -> None:
-    assert icd10_display("D55.0", "JP", "ja") == "グルコース-６-リン＜燐＞酸脱水素酵素［G6PD］欠損による貧血"
+    from tests.owner_names import mhlw_name
+
+    assert icd10_display("D55.0", "JP", "ja") == mhlw_name("D55.0")
     assert icd10_display("E88.810", "US", "en") == "Metabolic syndrome"
-    assert icd10_display("E88.8", "JP", "ja") == "その他の明示された代謝障害"
+    assert icd10_display("E88.8", "JP", "ja") == mhlw_name("E88.8")

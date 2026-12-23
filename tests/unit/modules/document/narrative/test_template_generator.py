@@ -839,8 +839,8 @@ def test_pmh_us_f00_maps_to_unspecified_dementia_not_alzheimer_1333() -> None:
     """Issue #1333: US CIF chronic base code ``F00`` is mapped by
     ``code_mapping_diagnosis/us.yaml`` to ``F03.90`` (Unspecified
     dementia) at FHIR emit. The narrative PMH must show the SAME
-    disease as the FHIR Condition, not the WHO F00 parent label
-    ("Dementia in Alzheimer disease") that ``icd-10-cm.yaml`` carries
+    disease as the FHIR Condition, not the WHO F00 parent label (the
+    Alzheimer dementia title) that ``icd-10-cm.yaml`` carries
     for family-history / cross-reference use only."""
     from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 
@@ -852,7 +852,7 @@ def test_pmh_us_f00_maps_to_unspecified_dementia_not_alzheimer_1333() -> None:
     pmh, _facts = build_past_medical_history(gen, ctx)
 
     # Must reference the emit-target billable dementia label, NOT the
-    # WHO F00 parent-label ("Dementia in Alzheimer disease").
+    # WHO F00 parent-label (the Alzheimer dementia title).
     assert "Alzheimer" not in pmh, f"US F00 → F03.90 must not surface 'Alzheimer' in the narrative PMH; got: {pmh!r}"
     assert "dementia" in pmh.lower(), f"US F00 → F03.90 must still surface some 'dementia' wording; got: {pmh!r}"
     # Traceability bracket must carry the FHIR emit code, not the CIF base.

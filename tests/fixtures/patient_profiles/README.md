@@ -17,6 +17,13 @@ sort_keys=True)` plus a trailing newline. Because a document is the unit of
 change, a pull request that moves one note rewrites one file, and two pull
 requests conflict only when they move the same document.
 
+A golden holds no name that belongs to a terminology owner (the Ministry's Japanese
+ICD-10 names, the WHO ICD-10 titles, the procedure master names): such a name is
+stored as `{system:code}` (for example `{icd-10-mhlw:A04.7}`). `clinosim regenerate-goldens`
+writes the tokens and the regression suite applies the same step to the generated
+output before comparing (`clinosim/simulator/golden_tokens.py`), so both need the
+owners' files that `clinosim terminology fetch --country jp` installs.
+
 This library is a deterministic baseline against which the narrative output (template and LLM) is regression-tested.
 
 ## Profiles (6)

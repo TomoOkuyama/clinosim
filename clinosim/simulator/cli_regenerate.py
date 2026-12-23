@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from clinosim.simulator.golden_tokens import normalize
+
 #: Variant directory of the template narrative goldens; LLM variants are ``llm-<tag>``.
 TEMPLATE_VARIANT = "template"
 
@@ -83,8 +85,9 @@ def _run_regenerate_goldens(args: Any) -> None:
     cif/narratives/<version>/documents/**/*.json, write the merged dict to
     ``<fixture dir>/<profile>/<variant>/<document id>.json`` (one file per
     document, Issue #3982; documents the run no longer produces lose their
-    file). Emits stderr note prompting user to `git diff + commit if
-    intentional`.
+    file). Names that belong to the terminology owners are stored as ``{system:code}`` tokens, not as text
+    (:mod:`clinosim.simulator.golden_tokens`; needs the fetched files). Emits stderr note prompting user to
+    `git diff + commit if intentional`.
 
     ``--provider mock|bedrock|ollama`` inserts a
     ``narrate --provider`` subprocess step on top of the structural CIF and
@@ -192,7 +195,8 @@ def _run_regenerate_goldens(args: Any) -> None:
                 _run_step(narrate_cmd, label=f"narrate --provider {provider} ({profile_id})")
 
             narr_dir = cif_dir / "narratives" / narr_version / "documents"
-            actual = collect_narrative_documents(narr_dir) if narr_dir.is_dir() else {}
+            # A golden keeps the system and code of an owner's name, never the name itself (golden_tokens.py).
+            actual = normalize(collect_narrative_documents(narr_dir)) if narr_dir.is_dir() else {}
             variant_dir = golden_variant_dir(fixture_dir, profile_id, narr_version)
             try:
                 written, removed = write_variant_goldens(variant_dir, actual)

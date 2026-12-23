@@ -76,6 +76,14 @@ JP のワーファリン服用患者では、clinosim の生理学エンジン�
 
 clinosim の出力 (プリセット `us-100`、`us-1000`、`jp-100`、`jp-1000`、または自分で作ったコホート) で学習・評価・テストをする方は、まず[データを使うときの手引き](docs/reference/using-the-data.ja.md)を読んでください。どのフィールドが生成器の隠れた真値でどれが観測側か、ラベルがどこで漏れるか、患者単位でどう分割するか、「同じデータ」とは何か、時刻と識別子の扱い、を説明しています。[データシート](docs/reference/datasheet.ja.md)はプリセットを、[検証と限界](docs/reference/validation-and-limitations.ja.md)はデータが何に較正され何が確認されていないかを説明します。出力には第三者の用語体系のコードと文言が含まれます。[`NOTICE`](NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](THIRD_PARTY_TERMINOLOGIES.ja.md) を参照してください。
 
+## 想定用途と生成データ
+
+clinosim は、医療ソフトウェアの評価・テスト、教育、研究のための合成患者記録を生成します。製品への組み込みを想定した設計ではありません。clinosim は MIT ライセンスで、生成したデータに clinosim 独自の条件は付けません。
+
+生成データには、ほかの組織が権利を持つコードと名称が含まれます。各出力ディレクトリの `THIRD_PARTY_NOTICES.txt` に、それらと、提供元が求める表示を一覧しています。データを利用または再配布する方が、それらの条件に責任を負います。生成したデータセットの再配布には、自組織内での利用より多くの条件が付くことがあります。
+
+一部の名称は clinosim に同梱されず、`clinosim terminology fetch` でお手元に導入します。日本向けでは ICD-10 の名称と医科診療行為マスターの名称がこれにあたり、`clinosim terminology fetch --country jp` を一度実行してください。[用語体系の取得と更新](docs/getting-started/terminologies.ja.md)を参照してください。
+
 ## 詳しくは
 
 | トピック | 場所 |

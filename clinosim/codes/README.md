@@ -281,11 +281,11 @@ metadata:
 
 codes:
   N10:                                            # code value (string key)
-    en: "Acute tubulo-interstitial nephritis"   # English display (required)
+    en: "Acute pyelonephritis"                  # English display (required)
     ja: "急性腎盂腎炎"                          # Japanese display (optional)
   J18.9:
     en: "Pneumonia, unspecified organism"
-    ja: "肺炎，詳細不明"
+    ja: "肺炎"
 ```
 
 ### Schema rules
@@ -353,9 +353,9 @@ Add a new language key to each entry:
 ```yaml
 codes:
   N10:
-    en: "Acute tubulo-interstitial nephritis"
+    en: "Acute pyelonephritis"
     ja: "急性腎盂腎炎"
-    de: "Akute tubulointerstitielle Nephritis"
+    de: "Akute Pyelonephritis"
 ```
 
 Codes that lack the requested language fall back to English via the

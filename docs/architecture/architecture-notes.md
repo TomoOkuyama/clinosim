@@ -41,11 +41,11 @@ metadata:
 
 codes:
   N10:
-    en: "Acute tubulo-interstitial nephritis"   # REQUIRED
+    en: "Acute pyelonephritis"                  # REQUIRED
     ja: "急性腎盂腎炎"                          # optional
   J18.9:
     en: "Pneumonia, unspecified organism"
-    ja: "肺炎，詳細不明"
+    ja: "肺炎"
 ```
 
 ### Principles
@@ -66,7 +66,7 @@ codes:
 4. **Single lookup API**:
    ```python
    from clinosim.codes import display, get_system_uri
-   display("icd-10-cm", "N10", "en")  # → "Acute tubulo-interstitial nephritis"
+   display("icd-10-cm", "N10", "en")  # → "Acute pyelonephritis"
    display("icd-10-cm", "N10", "ja")  # → "急性腎盂腎炎"
    get_system_uri("loinc")            # → "http://loinc.org"
    ```

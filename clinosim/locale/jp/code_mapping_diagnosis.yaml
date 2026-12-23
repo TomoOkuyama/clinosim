@@ -40,26 +40,26 @@ F00: "F00"        # Alzheimer type dementia; F00.-* subdivisions covered by #133
 G20: "G20"        # Parkinson disease — WHO 2013 has no 4-char subdivision.
 N40: "N40"        # Prostatic hyperplasia — WHO 2013 has no 4-char subdivision.
 # Identity → billable 4-char (Issue #1320).
-E78: "E78.5"      # Hyperlipidaemia, unspecified.
+E78: "E78.5"      # unspecified leaf.
 J44: "J44.9"      # COPD, unspecified.
 N18: "N18.9"      # Chronic kidney disease, unspecified (fallback; stage-specific
                   # subtypes N18.1-N18.5 remain preferred where staging is known).
 N18.6: "N18.5"    # End stage renal disease (ICD-10-CM) → CKD stage 5 (WHO 2019 / MHLW 2013 have no N18.6; Issue #4644).
 I50: "I50.9"      # Heart failure, unspecified.
 I48: "I48.9"      # Atrial fibrillation/flutter, unspecified.
-I25: "I25.9"      # Chronic ischaemic heart disease, unspecified.
-M81: "M81.9"      # Osteoporosis without pathological fracture, unspecified.
+I25: "I25.9"      # unspecified leaf.
+M81: "M81.9"      # unspecified leaf.
 E03: "E03.9"      # Hypothyroidism, unspecified.
 K21: "K21.9"      # GERD without oesophagitis.
-J45: "J45.9"      # Asthma, unspecified.
-M17: "M17.9"      # Gonarthrosis, unspecified.
+J45: "J45.9"      # unspecified leaf.
+M17: "M17.9"      # unspecified leaf.
 E79: "E79.0"      # Hyperuricaemia (dominant chronic use of E79 in MHLW cohort).
 K59: "K59.0"      # Constipation (dominant chronic use of K59).
-H26: "H26.9"      # Cataract, unspecified.
+H26: "H26.9"      # unspecified leaf.
 M54: "M54.5"      # Low back pain (dominant chronic use of M54 per MHLW 患者調査).
 F20: "F20.9"      # Schizophrenia, unspecified (Issue #2140).
-F31: "F31.9"      # Bipolar affective disorder, unspecified (Issue #2142).
-F32: "F32.9"      # Depressive episode, unspecified (mirrors US-side #1356).
+F31: "F31.9"      # unspecified leaf (Issue #2142).
+F32: "F32.9"      # unspecified leaf (mirrors US-side #1356).
 # Issue #2049: ICD-10-CM alcohol-withdrawal leaves fold to WHO F10.3
 # (withdrawal state) / F10.4 (withdrawal state with delirium).
 F10.230: "F10.3"
@@ -70,7 +70,7 @@ F10.231: "F10.4"
 # T40.4 other synthetic narcotics.
 F11.23: "F11.3"
 T40.411A: "T40.4"
-F33: "F33.9"      # Recurrent depressive disorder, unspecified (mirrors #1356).
+F33: "F33.9"      # unspecified leaf (mirrors #1356).
 
 # --- Oncology / obstetric chronic conditions (Issue #943 + #1320 + #1358) ---
 # 3-char roots that have WHO 4-char subdivisions → ".9 unspecified" billable leaf.
@@ -97,7 +97,7 @@ P22.0: "P22"      # Neonatal RDS → WHO parent
 L20.9: "L20"      # Atopic dermatitis → WHO parent
 L22:   "L22"      # Diaper dermatitis
 O03:   "O03"      # Spontaneous abortion
-O04:   "O04"      # Medical abortion
+O04:   "O04"      # induced abortion
 
 # --- Past acute events carried as chronic background (identity) ---
 I21: "I21"
@@ -127,9 +127,9 @@ E11.65: "E11.6"
 # Issue #3259: the diabetic complication events (locale/shared/longitudinal/
 # event/dm_*.yaml) emit ICD-10-CM codes; WHO / MHLW codes the complication
 # by organ at four characters (dagger codes in the 基本分類表).
-E11.21: "E11.2"   # diabetic nephropathy → 腎合併症を伴うもの
-E11.311: "E11.3"  # diabetic retinopathy → 眼合併症を伴うもの
-E11.42: "E11.4"   # diabetic neuropathy → 神経（学的）合併症を伴うもの
+E11.21: "E11.2"   # diabetic nephropathy → E11.2.
+E11.311: "E11.3"  # diabetic retinopathy → E11.3.
+E11.42: "E11.4"   # diabetic neuropathy → E11.4.
 G43.909: "G43.9"
 H66.90: "H66.9"  # #2873: pediatric acute otitis media visit
 I26.02: "I26.0"
@@ -232,77 +232,76 @@ T80.211A: "T80.2"
 T83.511A: "T83.5"
 J95.851: "J95.8"
 # === Metabolic syndrome (modules/metabolic): ICD-10-CM E88.81 has no WHO code ===
-E88.81: "E88.8"   # その他の明示された代謝障害
+E88.81: "E88.8"   # the "other specified" leaf of E88
 # === Single-gene disease categories (locale/shared/single_gene_diseases.yaml) ===
-E84: "E84.9"      # のう＜嚢＞胞線維症，詳細不明 (4-char leaf, Issue #1320 convention)
+E84: "E84.9"      # 4-char leaf (Issue #1320 convention)
 
 # --- Lifestyle / SDOH conditions and obstetric history (Issue #3010) ---
 # Generated in ICD-10-CM (population SDOH conditions, metabolic enrichers,
 # the obstetric-history Condition); each folded to its WHO ICD-10 code,
 # checked against the MHLW 基本分類表 (ICD-10 2013年版準拠) code by code.
-F17.210: "F17.2"  # Nicotine dependence, cigarettes → タバコ使用による…依存症候群.
-F10.20: "F10.2"   # Alcohol dependence, uncomplicated → アルコール使用による…依存症候群.
-E66.3: "E66.9"    # Overweight (BMI 25-29.9, 肥満 by the JASSO BMI ≥ 25 criterion) → 肥満（症），詳細不明.
-E66.01: "E66.0"   # Morbid obesity due to excess calories → 過剰カロリーによる肥満（症）.
-G47.30: "G47.3"   # Sleep apnea, unspecified → 睡眠時無呼吸.
-Z87.59: "Z87.5"   # History of other complications of pregnancy → 妊娠，分娩及び産じょくの合併症の既往歴.
+F17.210: "F17.2"  # Nicotine dependence, cigarettes → F17.2.
+F10.20: "F10.2"   # Alcohol dependence, uncomplicated → F10.2.
+E66.3: "E66.9"    # Overweight (BMI 25-29.9, 肥満 by the JASSO BMI ≥ 25 criterion) → E66.9.
+E66.01: "E66.0"   # Morbid obesity due to excess calories → E66.0.
+G47.30: "G47.3"   # Sleep apnea, unspecified → G47.3.
+Z87.59: "Z87.5"   # History of other complications of pregnancy → Z87.5.
 # The perinatal simulator codes an uncomplicated induced abortion O04.5 (the US
 # ICD-10-CM stand-in, see us/code_mapping_diagnosis.yaml); WHO / MHLW O04.5 is
 # "complicated by genital tract and pelvic infection", so JP takes O04.9
-# (医学的人工流産，完全流産又は詳細不明の流産，合併症を伴わないもの).
 O04.5: "O04.9"
 # === In-hospital complication diagnoses (modules/clinical_course/reference_data/complication_diagnosis_codes.yaml, Issue #3872) ===
 # The ICD-10-CM leaf the simulator codes the complication with → the WHO ICD-10 (2013) code of the MHLW table.
-K59.00: "K59.0"     # Constipation, unspecified → 便秘.
-A04.72: "A04.7"     # Enterocolitis due to Clostridium difficile, not specified as recurrent → クロストリジウム・ディフィシルによる腸炎.
-R56.9: "R56.8"      # Unspecified convulsions → その他及び詳細不明のけいれん＜痙攣＞.
-R78.81: "A49.9"     # Bacteremia → 細菌感染症，詳細不明 (WHO A49.9 includes "Bacteraemia NOS").
-L89.90: "L89.9"     # Pressure ulcer of unspecified site, unspecified stage → じょく＜褥＞瘡性潰瘍及び圧迫領域，詳細不明.
-J98.11: "J98.1"     # Atelectasis → 肺虚脱.
+K59.00: "K59.0"     # Constipation, unspecified → K59.0.
+A04.72: "A04.7"     # Enterocolitis due to Clostridium difficile, not specified as recurrent → A04.7.
+R56.9: "R56.8"      # Unspecified convulsions → R56.8.
+R78.81: "A49.9"     # Bacteremia → A49.9 (WHO A49.9 includes "Bacteraemia NOS").
+L89.90: "L89.9"     # Pressure ulcer of unspecified site, unspecified stage → L89.9.
+J98.11: "J98.1"     # Atelectasis → J98.1.
 # === Remaining in-hospital complication diagnoses (Issue #3872) ===
 # The ICD-10-CM leaf the simulator codes the complication with → the WHO ICD-10 (2013) code of the MHLW table (the parent category where ICD-10-CM subdivides it; the WHO sibling where WHO 2013 has no such code: K91.71 → K91.8, K65.1 and K65.2 → K65.0, J70.5 → J70.8).
-D69.19: "D69.1"         # Other qualitative platelet defects → 血小板機能異常症.
-D75.822: "D75.8"        # Immune-mediated heparin-induced thrombocytopenia → 血液及び造血器のその他の明示された疾患.
-E87.21: "E87.2"         # Acute metabolic acidosis → アシドーシス.
-F06.31: "F06.3"         # Mood disorder due to known physiological condition with depressive features → 器質性気分［感情］障害.
-G56.10: "G56.1"         # Other lesions of median nerve, unspecified upper limb → 正中神経のその他の病変.
-G62.81: "G62.8"         # Critical illness polyneuropathy → その他の明示された多発（性）ニューロパチ＜シ＞ー.
-G93.41: "G93.4"         # Metabolic encephalopathy → 脳症＜エンセファロパチ＜シ＞ー＞，詳細不明.
-I27.24: "I27.2"         # Chronic thromboembolic pulmonary hypertension → その他の二次性＜続発性＞肺高血圧（症）.
-I47.20: "I47.2"         # Ventricular tachycardia, unspecified → 心室（性）頻拍（症）.
-I50.811: "I50.0"        # Acute right heart failure → うっ血性心不全.
-I51.81: "I51.8"         # Takotsubo syndrome → その他の診断名不明確な心疾患.
-I63.40: "I63.4"         # Cerebral infarction due to embolism of unspecified cerebral artery → 脳動脈の塞栓症による脳梗塞.
-I80.209: "I80.2"        # Phlebitis and thrombophlebitis of unspecified deep vessels of unspecified lower extremity → 下肢のその他の深在血管の静脈炎及び血栓（性）静脈炎.
-I82.890: "I82.8"        # Acute embolism and thrombosis of other specified veins → その他の明示された静脈の塞栓症及び血栓症.
-I85.11: "I85.0"         # Secondary esophageal varices with bleeding → 出血を伴う食道静脈瘤.
-I87.009: "I87.0"        # Postthrombotic syndrome without complications of unspecified extremity → 血栓後症候群.
-J11.82: "J11.8"         # Influenza due to unidentified influenza virus with myocarditis → その他の症状を伴うインフルエンザ，インフルエンザウイルスが分離されないもの.
-J70.5: "J70.8"          # Respiratory conditions due to smoke inhalation → その他の明示された外的因子による呼吸器病態.
-J81.0: "J81"            # Acute pulmonary edema → 肺水腫.
-J91.8: "J91"            # Pleural effusion in other conditions classified elsewhere → 他に分類される病態における胸水.
-K56.50: "K56.5"         # Intestinal adhesions [bands], unspecified as to partial versus complete obstruction → 閉塞を伴う腸癒着［索条物］.
-K65.1: "K65.0"          # Peritoneal abscess → 急性腹膜炎.
-K65.2: "K65.0"          # Spontaneous bacterial peritonitis → 急性腹膜炎.
-K76.82: "K72.9"         # Hepatic encephalopathy → 肝不全，詳細不明.
-K76.89: "K76.8"         # Other specified diseases of liver → その他の明示された肝疾患.
-K80.51: "K80.5"         # Calculus of bile duct without cholangitis or cholecystitis with obstruction → 胆管炎及び胆のう＜嚢＞炎を伴わない胆管結石.
-K83.09: "K83.0"         # Other cholangitis → 胆管炎.
-K85.90: "K85.9"         # Acute pancreatitis without necrosis or infection, unspecified → 急性膵炎，詳細不明.
-K85.92: "K85.9"         # Acute pancreatitis with infected necrosis, unspecified → 急性膵炎，詳細不明.
-K86.89: "K86.8"         # Other specified diseases of pancreas → その他の明示された膵疾患.
-K91.71: "K91.8"         # Accidental puncture and laceration of a digestive system organ or structure during a digestive system procedure → 消化器系のその他の処置後障害，他に分類されないもの.
-K91.89: "K91.8"         # Other postprocedural complications and disorders of digestive system → 消化器系のその他の処置後障害，他に分類されないもの.
-L02.91: "L02.9"         # Cutaneous abscess, unspecified → 皮膚膿瘍，せつ＜フルンケル＞及びよう＜カルブンケル＞，部位不明.
-M48.50XA: "M48.5"       # Collapsed vertebra, not elsewhere classified, site unspecified, initial encounter for fracture → 圧潰脊椎，他に分類されないもの.
-M62.82: "M62.8"         # Rhabdomyolysis → その他の明示された筋障害.
-S06.5XAA: "S06.5"       # Traumatic subdural hemorrhage with loss of consciousness status unknown, initial encounter → 外傷性硬膜下出血.
-T79.A0XA: "T79.6"       # Compartment syndrome, unspecified, initial encounter → 筋の外傷性阻血.
-T81.31XA: "T81.3"       # Disruption of external operation (surgical) wound, not elsewhere classified, initial encounter → 手術創の離開，他に分類されないもの.
-T81.40XA: "T81.4"       # Infection following a procedure, unspecified, initial encounter → 処置に続発する感染症，他に分類されないもの.
-T81.49XA: "T81.4"       # Infection following a procedure, other surgical site, initial encounter → 処置に続発する感染症，他に分類されないもの.
+D69.19: "D69.1"         # Other qualitative platelet defects → D69.1.
+D75.822: "D75.8"        # Immune-mediated heparin-induced thrombocytopenia → D75.8.
+E87.21: "E87.2"         # Acute metabolic acidosis → E87.2.
+F06.31: "F06.3"         # Mood disorder due to known physiological condition with depressive features → F06.3.
+G56.10: "G56.1"         # Other lesions of median nerve, unspecified upper limb → G56.1.
+G62.81: "G62.8"         # Critical illness polyneuropathy → G62.8.
+G93.41: "G93.4"         # Metabolic encephalopathy → G93.4.
+I27.24: "I27.2"         # Chronic thromboembolic pulmonary hypertension → I27.2.
+I47.20: "I47.2"         # Ventricular tachycardia, unspecified → I47.2.
+I50.811: "I50.0"        # Acute right heart failure → I50.0.
+I51.81: "I51.8"         # Takotsubo syndrome → I51.8.
+I63.40: "I63.4"         # Cerebral infarction due to embolism of unspecified cerebral artery → I63.4.
+I80.209: "I80.2"        # Phlebitis and thrombophlebitis of unspecified deep vessels of unspecified lower extremity → I80.2.
+I82.890: "I82.8"        # Acute embolism and thrombosis of other specified veins → I82.8.
+I85.11: "I85.0"         # Secondary esophageal varices with bleeding → I85.0.
+I87.009: "I87.0"        # Postthrombotic syndrome without complications of unspecified extremity → I87.0.
+J11.82: "J11.8"         # Influenza due to unidentified influenza virus with myocarditis → J11.8.
+J70.5: "J70.8"          # Respiratory conditions due to smoke inhalation → J70.8.
+J81.0: "J81"            # Acute pulmonary edema → J81.
+J91.8: "J91"            # Pleural effusion in other conditions classified elsewhere → J91.
+K56.50: "K56.5"         # Intestinal adhesions [bands], unspecified as to partial versus complete obstruction → K56.5.
+K65.1: "K65.0"          # Peritoneal abscess → K65.0.
+K65.2: "K65.0"          # Spontaneous bacterial peritonitis → K65.0.
+K76.82: "K72.9"         # Hepatic encephalopathy → K72.9.
+K76.89: "K76.8"         # Other specified diseases of liver → K76.8.
+K80.51: "K80.5"         # Calculus of bile duct without cholangitis or cholecystitis with obstruction → K80.5.
+K83.09: "K83.0"         # Other cholangitis → K83.0.
+K85.90: "K85.9"         # Acute pancreatitis without necrosis or infection, unspecified → K85.9.
+K85.92: "K85.9"         # Acute pancreatitis with infected necrosis, unspecified → K85.9.
+K86.89: "K86.8"         # Other specified diseases of pancreas → K86.8.
+K91.71: "K91.8"         # Accidental puncture and laceration of a digestive system organ or structure during a digestive system procedure → K91.8.
+K91.89: "K91.8"         # Other postprocedural complications and disorders of digestive system → K91.8.
+L02.91: "L02.9"         # Cutaneous abscess, unspecified → L02.9.
+M48.50XA: "M48.5"       # Collapsed vertebra, not elsewhere classified, site unspecified, initial encounter for fracture → M48.5.
+M62.82: "M62.8"         # Rhabdomyolysis → M62.8.
+S06.5XAA: "S06.5"       # Traumatic subdural hemorrhage with loss of consciousness status unknown, initial encounter → S06.5.
+T79.A0XA: "T79.6"       # Compartment syndrome, unspecified, initial encounter → T79.6.
+T81.31XA: "T81.3"       # Disruption of external operation (surgical) wound, not elsewhere classified, initial encounter → T81.3.
+T81.40XA: "T81.4"       # Infection following a procedure, unspecified, initial encounter → T81.4.
+T81.49XA: "T81.4"       # Infection following a procedure, other surgical site, initial encounter → T81.4.
 # === Protocol-specific complication codes (Issue #3907) ===
-E10.649: "E10.6"       # Type 1 diabetes mellitus with hypoglycemia without coma → １型糖尿病，その他の明示された合併症を伴うもの (WHO E10.0 holds only hypoglycaemic coma; .6 is the specified complication).
-E11.649: "E11.6"       # Type 2 diabetes mellitus with hypoglycemia without coma → ２型糖尿病，その他の明示された合併症を伴うもの.
-I42.89: "I42.8"        # Other cardiomyopathies not elsewhere classified → その他の心筋症.
-T79.6XXA: "T79.6"      # Traumatic ischemia of muscle (traumatic rhabdomyolysis), initial encounter → 筋の外傷性阻血.
+E10.649: "E10.6"       # Type 1 diabetes mellitus with hypoglycemia without coma → E10.6 (WHO E10.0 holds only hypoglycaemic coma; .6 is the specified complication).
+E11.649: "E11.6"       # Type 2 diabetes mellitus with hypoglycemia without coma → E11.6.
+I42.89: "I42.8"        # Other cardiomyopathies not elsewhere classified → I42.8.
+T79.6XXA: "T79.6"      # Traumatic ischemia of muscle (traumatic rhabdomyolysis), initial encounter → T79.6.
