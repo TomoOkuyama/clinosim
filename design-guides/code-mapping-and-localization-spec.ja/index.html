@@ -4327,9 +4327,9 @@
 </tr>
 <tr>
 <td>ICD-10 (WHO、MHLW 日本語名)</td>
-<td><code>icd-10.yaml</code> (alias <code>icd-10-mhlw</code>)</td>
-<td><code>codes/icd10.py</code></td>
-<td><code>icd10_who_tx.json</code>、<code>icd10_mhlw_2013_ja.json</code></td>
+<td><code>icd-10.yaml</code> (コードのみ。alias <code>icd-10-mhlw</code>)</td>
+<td><code>codes/icd10.py</code>、<code>codes/icd10_text.py</code></td>
+<td>なし: 日本語名称は厚労省の表 <code>kihon2013.xlsx</code>、英語 title は WHO のパッケージ <code>fhir.tx.support.r4</code> で、どちらも利用者が取得する (取得型用語仕様 §4a)</td>
 </tr>
 <tr>
 <td>MEDIS 病名管理番号</td>
@@ -4522,7 +4522,7 @@
 <li><code>codes.&lt;code&gt;.en</code> は<strong>必須</strong>で、権威ソースの表示名 (SNOMED の preferred term など) と一致させる。他の言語は任意のキーとする。提供元のファイルを無改変で同梱している体系 (<code>codes/upstream/</code>。LOINC の Long Common Name、CDC や HL7 の表示名) は <code>en</code> を持たず、ローダーがそのファイルから読む。</li>
 <li>コードデータを持たず URI だけ使う体系は、<code>_BUILTIN_URIS</code> (<code>codes/loader.py</code>) にキーで登録する。複数のキーでデータを共有する仕組みが 2 つある。</li>
 <li><strong>データ alias</strong> (<code>_SYSTEM_DATA_ALIASES</code>): 同じデータを別の URI で使う。例: <code>icd-10-mhlw</code> → <code>icd-10</code>。</li>
-<li><strong>参照の兄弟体系</strong> (<code>_SYSTEM_LOOKUP_SIBLINGS</code>): 表示名の参照を別の体系にフォールバックさせる。例: <code>yj</code> → <code>hot7</code>、ICD-10-CM のコードが同じ WHO コードの MHLW 日本語名を使う。</li>
+<li><strong>参照の兄弟体系</strong> (<code>_SYSTEM_LOOKUP_SIBLINGS</code>): 表示名の参照を別の体系にフォールバックさせる。例: <code>yj</code> → <code>hot7</code>、<code>icd-10</code> / <code>icd-10-mhlw</code> → <code>icd-10-cm</code> (ICD-10-CM と共有する WHO のコードは CDC の英語名を使う)。<code>icd-10-cm</code> から <code>icd-10</code> への兄弟は無く、WHO と MHLW の文言は米国の出力に届かない (Issue #4930)。</li>
 <li>生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに <code>slug_to_code</code> ブロックを置き、<code>slug_to_code</code> で読む。</li>
 <li><code>metadata.version</code> は、そのファイルを照合した <code>codes/authoritative/</code> のスナップショット、または読み込み元の <code>codes/upstream/</code> の同梱ファイルの版を、そのファイルの記録どおりに書く (例: <code>icd-10-cm.yaml</code> は同梱の CDC ファイルに対して <code>FY2027</code>、<code>loinc.yaml</code> は同梱の LOINC ファイルに対して <code>2.83</code>)。出力には出ない。<code>tests/unit/codes/test_code_file_versions_4027.py</code> が組み合わせを列挙し、版とスナップショットが食い違うと失敗する。スナップショットのないファイルは出典が示す版のままとする。</li>
 </ul>

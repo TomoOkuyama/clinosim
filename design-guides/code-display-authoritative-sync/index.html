@@ -4028,17 +4028,15 @@ displays are now checked systematically against snapshots of the sources.</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  data/*.yaml                           # curated source of truth
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  authoritative/
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    README.md                           # index + fetch provenance
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    icd10_who_tx.json                   # ICD-10 WHO, English displays
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    icd10_mhlw_2013_ja.json             # ICD-10 MHLW, Japanese displays
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT master extract)
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    yj_medis_hot_used.json              # YJ codes clinosim uses (is_verified_yj)
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    &lt;system&gt;_&lt;source&gt;.json              # further snapshots (index in README.md)
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  loader.py                             # lookup() unchanged
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>tests/unit/codes/
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # the cross-check
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # clinical shorthand overrides
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>scripts/
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj_used.py      # extraction script (YJ codes clinosim uses)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT master extract)
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    yj_medis_hot_used.json              # YJ codes clinosim uses (is_verified_yj)
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    &lt;system&gt;_&lt;source&gt;.json              # further snapshots (index in README.md)
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  loader.py                             # lookup() unchanged
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>tests/unit/codes/
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  test_display_matches_authoritative.py # the cross-check
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  authoritative_override_allowlist.yaml # clinical shorthand overrides
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>scripts/
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  refresh_authoritative_yj_used.py      # extraction script (YJ codes clinosim uses)
 </span></code></pre></div>
 <h2 id="snapshot-format">Snapshot format<a class="headerlink" href="#snapshot-format" title="Permanent link">&para;</a></h2>
 <p>Every snapshot is a JSON document with a <code>metadata</code> block and a <code>concept</code>
@@ -4132,14 +4130,9 @@ allowlist is read by the cross-check of the systems registered below.</p>
 <td>cross-checked</td>
 </tr>
 <tr>
-<td>ICD-10 (WHO)</td>
-<td><code>fhir.tx.support.r4</code> ICD-10 CS (<code>icd10_who_tx.json</code>), <code>en</code> displays</td>
-<td>cross-checked</td>
-</tr>
-<tr>
-<td>ICD-10 (MHLW)</td>
-<td>MHLW 基本分類表 2013 (<code>icd10_mhlw_2013_ja.json</code>), <code>ja</code> displays</td>
-<td>cross-checked</td>
+<td>ICD-10 (WHO, MHLW)</td>
+<td>the WHO package <code>fhir.tx.support.r4</code> and the MHLW 基本分類表 <code>kihon2013.xlsx</code>, fetched by the user; <code>icd-10.yaml</code> holds codes only (Issue #4930)</td>
+<td>read from the owners' files</td>
 </tr>
 <tr>
 <td>LOINC</td>

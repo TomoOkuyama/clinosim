@@ -4890,9 +4890,9 @@
 </tr>
 <tr>
 <td>ICD-10 (WHO; MHLW Japanese names)</td>
-<td><code>icd-10.yaml</code> (alias <code>icd-10-mhlw</code>)</td>
-<td><code>codes/icd10.py</code></td>
-<td><code>icd10_who_tx.json</code>, <code>icd10_mhlw_2013_ja.json</code></td>
+<td><code>icd-10.yaml</code> (codes only; alias <code>icd-10-mhlw</code>)</td>
+<td><code>codes/icd10.py</code>, <code>codes/icd10_text.py</code></td>
+<td>none: the Japanese names are the MHLW table <code>kihon2013.xlsx</code> and the English titles the WHO package <code>fhir.tx.support.r4</code>, both fetched by the user (fetched-terminology spec §4a)</td>
 </tr>
 <tr>
 <td>MEDIS 病名管理番号</td>
@@ -5085,7 +5085,7 @@
 <li><code>codes.&lt;code&gt;.en</code> is <strong>required</strong> and equals the authority's display, for example the SNOMED preferred term. Other languages are optional keys. A code system whose owner's file is bundled unmodified (<code>codes/upstream/</code>; the LOINC long common name, the CDC and HL7 displays) holds no <code>en</code>: the loader reads it from that file.</li>
 <li>Systems without code data, used only for their URI, are registered in <code>_BUILTIN_URIS</code> (<code>codes/loader.py</code>) under a key. Two mechanisms let several keys share data:</li>
 <li><strong>Data aliases.</strong> <code>_SYSTEM_DATA_ALIASES</code>: the same data under another URI, for example <code>icd-10-mhlw</code> → <code>icd-10</code>.</li>
-<li><strong>Lookup siblings.</strong> <code>_SYSTEM_LOOKUP_SIBLINGS</code>: display lookups that fall back to another system, for example <code>yj</code> → <code>hot7</code>, and an ICD-10-CM code taking the MHLW Japanese name of the same WHO code.</li>
+<li><strong>Lookup siblings.</strong> <code>_SYSTEM_LOOKUP_SIBLINGS</code>: display lookups that fall back to another system, for example <code>yj</code> → <code>hot7</code>, and <code>icd-10</code> / <code>icd-10-mhlw</code> falling back to <code>icd-10-cm</code> (a WHO code that ICD-10-CM shares takes its CDC English text). There is no sibling from <code>icd-10-cm</code> to <code>icd-10</code>: WHO and MHLW text never reach US output (Issue #4930).</li>
 <li>A system the generator addresses by slug rather than by code (OMB race and ethnicity) keeps a <code>slug_to_code</code> block in the same file, read through <code>slug_to_code</code>.</li>
 <li><code>metadata.version</code> names the edition of the snapshot in <code>codes/authoritative/</code>, or of the file bundled under <code>codes/upstream/</code>, that the file is verified against or reads, as that file records it (for example <code>FY2027</code> for <code>icd-10-cm.yaml</code> against the bundled CDC file, or <code>2.83</code> for <code>loinc.yaml</code> against the bundled LOINC files). It is not emitted. <code>tests/unit/codes/test_code_file_versions_4027.py</code> lists the pairs and fails when a version and its snapshot disagree; a file without a snapshot keeps the version its source states.</li>
 </ul>

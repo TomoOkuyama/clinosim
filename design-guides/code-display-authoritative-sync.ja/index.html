@@ -3865,17 +3865,15 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  data/*.yaml                           # curated source of truth
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  authoritative/
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    README.md                           # index + fetch provenance
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    icd10_who_tx.json                   # ICD-10 WHO、英語 display
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    icd10_mhlw_2013_ja.json             # ICD-10 MHLW、日本語 display
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  loader.py                             # lookup() は不変
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>tests/unit/codes/
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  test_display_matches_authoritative.py # cross-check
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>scripts/
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  refresh_authoritative_yj_used.py      # 抽出スクリプト (clinosim が使う YJ コード)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  loader.py                             # lookup() は不変
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>tests/unit/codes/
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  test_display_matches_authoritative.py # cross-check
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>scripts/
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  refresh_authoritative_yj_used.py      # 抽出スクリプト (clinosim が使う YJ コード)
 </span></code></pre></div>
 <h2 id="snapshot-形式">Snapshot 形式<a class="headerlink" href="#snapshot-形式" title="Permanent link">&para;</a></h2>
 <p>各スナップショットは、<code>metadata</code> ブロックと <code>concept</code> リストを持つ JSON である。<code>concept</code> リストには、clinosim が現在出力するコードだけを、差分が安定するようソート順で入れる。</p>
@@ -3940,14 +3938,9 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 <td>cross-check 済</td>
 </tr>
 <tr>
-<td>ICD-10 (WHO)</td>
-<td><code>fhir.tx.support.r4</code> ICD-10 CS (<code>icd10_who_tx.json</code>)、<code>en</code> display</td>
-<td>cross-check 済</td>
-</tr>
-<tr>
-<td>ICD-10 (MHLW)</td>
-<td>厚労省 基本分類表 2013 (<code>icd10_mhlw_2013_ja.json</code>)、<code>ja</code> display</td>
-<td>cross-check 済</td>
+<td>ICD-10 (WHO、MHLW)</td>
+<td>WHO のパッケージ <code>fhir.tx.support.r4</code> と厚労省 基本分類表 <code>kihon2013.xlsx</code> (利用者が取得)。<code>icd-10.yaml</code> はコードのみ (Issue #4930)</td>
+<td>提供元のファイルから読む</td>
 </tr>
 <tr>
 <td>LOINC</td>

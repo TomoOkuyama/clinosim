@@ -3927,6 +3927,11 @@
 <td>取得する (下記)</td>
 </tr>
 <tr>
+<td><code>fetched-file</code></td>
+<td>提供元が公開する単独のファイル (たとえば Excel ブック) で、リポジトリにも PyPI パッケージにも<strong>入れない</strong>。fetch が提供元のサイトからダウンロードし、SHA256 を確認する</td>
+<td>取得する (下記)</td>
+</tr>
+<tr>
 <td><code>user-imported</code></td>
 <td>利用者が自分のライセンスで持つ内容。該当するのは SNOMED CT だけで、任意。US の名前は同梱の SNOMED CT Global Patient Set から取る</td>
 <td>SNOMED CT のライセンスを持つ場合だけ: <code>clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct</code> (ダウンロードしたリリース) または <code>--tx-server URL</code> (利用許諾を持つターミノロジーサーバー)</td>
@@ -3938,7 +3943,7 @@
 </tr>
 </tbody>
 </table>
-<p>日本では、取得するパッケージは日本医療情報学会 (JAMI) が公開しています。</p>
+<p>日本では、<code>clinosim terminology fetch --country jp</code> が下のパッケージと 2 つの ICD-10 名称リストを取得します。パッケージは日本医療情報学会 (JAMI) が公開しています。</p>
 <table>
 <thead>
 <tr>
@@ -3965,6 +3970,29 @@
 </tr>
 </tbody>
 </table>
+<p>2 つの ICD-10 名称リストも同梱しません。世界保健機関の分類 (日本語のものは厚生労働省による日本語版) だからです。</p>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>clinosim が読むもの</th>
+<th>取得するオプション</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>厚生労働省の ICD-10 基本分類表 (<code>kihon2013.xlsx</code>、mhlw.go.jp からダウンロード)</td>
+<td>日本語出力での ICD-10 診断コードの日本語名称。JP では必須</td>
+<td><code>--country jp</code></td>
+</tr>
+<tr>
+<td>WHO ICD-10 の英語 title (パッケージ <code>fhir.tx.support.r4</code>、約 6 MB)</td>
+<td>日本語出力での ICD-10 コードの英語 title。任意で、無いと、そのコードの英語を求めてもコードだけが返り、WHO の文言は出ない</td>
+<td><code>--country jp</code> (または <code>clinosim terminology fetch icd10-who</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>厚生労働省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記しています。ファイルは同じ場所に残り、clinosim は後の版を選ぶまでこれに従います。US のデータは ICD-10-CM を使い、その英語名は clinosim に同梱されているので、どちらのリストも要りません。</p>
 <p>US では、US Core 実装ガイドと FHIR validator プログラム (Java のファイル) を <code>--country us --with-validation</code> で取得します。US の生成そのものにはどちらも要りません。</p>
 <h3 id="jp-のパッケージを同梱せず取得する理由">JP のパッケージを同梱せず取得する理由<a class="headerlink" href="#jp-のパッケージを同梱せず取得する理由" title="Permanent link">&para;</a></h3>
 <p>manifest は、これらのパッケージについて 2 つの記述を、2026-12-12 に読んだとおりに記録しています。パッケージのファイルには <code>license: CC0-1.0</code> とあり、ガイドのページとリソースの著作権表示は「（一社）日本医療情報学会. CC BY-ND 4.0」です。両者が異なるため、clinosim は厳しい方の読み方を適用します (manifest の <code>handled_as</code> は <code>CC-BY-ND-4.0</code>)。パッケージを再配布せず、そこから写した名前は一字一句そのまま保ち、<code>NOTICE</code> で公開元を明記します。これは clinosim の振る舞いについてのメンテナの判断で、法的助言でも、利用者に何が許されるかの説明でもありません。ご自身の利用については公開元の条件を確認してください。文言、ページ、日付は manifest と <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.ja.md"><code>THIRD_PARTY_TERMINOLOGIES.ja.md</code></a> にあります。</p>
@@ -3993,6 +4021,7 @@
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  - set $CLINOSIM_JP_CLINS_PKG_DIR to a directory holding the package files.
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>`clinosim terminology status --country jp` shows what is installed.
 </span></code></pre></div>
+<p>厚生労働省の表が無い JP の実行も同じように止まります。ソース <code>icd10-mhlw-ja</code>、コマンド <code>clinosim terminology fetch --country jp</code>、ファイルのダウンロード元のアドレス、提供元のライセンスのページを示し、何も生成せず、ほかの文言で代用もしません。コマンドを実行してから、もう一度始めてください。</p>
 <p>1 つ目のコマンドを実行してから、もう一度始めてください。<code>--allow-legacy</code> は自動テストをパッケージ無しで走らせるためだけにあります。JP の検査コードが JP-CLINS の受け付けない旧 5 桁の形になるので、データ生成には使わないでください。</p>
 <h2 id="更新">更新<a class="headerlink" href="#更新" title="Permanent link">&para;</a></h2>
 <p>版の更新を、利用者が 1 ファイルずつ行うことはありません。clinosim が照合する版は manifest に書かれ、manifest は clinosim のリリースに付いてきます。</p>

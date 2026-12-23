@@ -3911,7 +3911,7 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td><code>tsv</code>・<code>csv</code>・<code>psv</code> (単純な表。タブ・カンマ・<code>\|</code> 区切り)、<code>json</code> (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。<code>members</code> は空)、<code>document</code> (データと並べて置く文書。たとえば提供元のライセンス文。ハッシュを固定し、解析しない)、<code>zip-member</code> (アーカイブ)、<code>fhir-package</code> (<code>.tgz</code> の FHIR パッケージ)。<code>fixed-width</code> のテキストはメンバーとしてのみ読む</td>
+<td><code>tsv</code>・<code>csv</code>・<code>psv</code> (単純な表。タブ・カンマ・<code>\|</code> 区切り)、<code>json</code> (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。<code>members</code> は空)、<code>document</code> (データと並べて置く文書。たとえば提供元のライセンス文。ハッシュを固定し、解析しない)、<code>zip-member</code> (アーカイブ)、<code>fhir-package</code> (<code>.tgz</code> の FHIR パッケージ)、<code>xlsx</code> (Excel ブック。標準ライブラリのみで読む)。<code>fixed-width</code> のテキストはメンバーとしてのみ読む</td>
 </tr>
 <tr>
 <td><code>key</code></td>
@@ -3920,6 +3920,14 @@
 <tr>
 <td><code>columns</code></td>
 <td>提供元が見出し行なしで公開した <code>tsv</code> / <code>csv</code> / <code>psv</code> (ファイルまたはメンバー) の列名を順に並べたもの</td>
+</tr>
+<tr>
+<td><code>text_column</code></td>
+<td>呼び出し側がキーごとに 1 つの名称を読むとき、その名称が入っている列 (<code>icd10-mhlw-ja</code> の <code>xlsx</code>: 日本語名)。省略可</td>
+</tr>
+<tr>
+<td><code>sheet</code>、<code>header_row</code></td>
+<td><code>xlsx</code> のとき、読むワークシートの名前と、列名の行 (1 から数える。既定 1)。<code>key</code> はキー列の名前で、1 行は <code>{列名: セルの文字列}</code>。セルはブックが保存している文字列 (数値は保存されている文字列)。日本語のブックがセルに付けるふりがなは文字列に含めない。同じキーがもう一度現れたら、区切り文字ファイルと同じく先の行を置き換える</td>
 </tr>
 <tr>
 <td><code>encoding</code></td>
@@ -3935,7 +3943,7 @@
 </tr>
 </tbody>
 </table>
-<p>ファイルを同梱するソースは <code>handling: bundled-upstream</code>・<code>distribution: bundled</code> で、ファイルは <code>clinosim/codes/upstream/</code> に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (<code>us-core</code>) は <code>handling: fetched-package</code> と <code>packages</code> の固定を保ち、同じバイト列を <code>upstream_files</code> にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは <code>&lt;用語キャッシュ&gt;/&lt;ソース ID&gt;#&lt;版&gt;/</code> から読む。ソースの <code>license</code>・<code>attribution</code>・<code>edition</code> は <a href="../terminology-sources-spec.ja/"><code>terminology-sources-spec.ja.md</code></a> の置き場所のままで、通知 (<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>、<code>clinosim/codes/third_party_notices.yaml</code>) に提供元の著作権表示とライセンスを載せる。</p>
+<p>ファイルを同梱するソースは <code>handling: bundled-upstream</code>・<code>distribution: bundled</code> で、ファイルは <code>clinosim/codes/upstream/</code> に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (<code>us-core</code>) は <code>handling: fetched-package</code> と <code>packages</code> の固定を保ち、同じバイト列を <code>upstream_files</code> にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは <code>&lt;用語キャッシュ&gt;/&lt;ソース ID&gt;#&lt;版&gt;/</code> から読む。<code>handling: fetched-file</code> の取得必須ソース (第 11 節の厚生労働省の表) では、これが <code>clinosim terminology fetch</code> のダウンロード対象の一覧でもある。各ファイルを <code>url</code> から取得し、固定した SHA-256 と一致したときだけ残す (<a href="../fetched-terminology-spec.ja/"><code>fetched-terminology-spec.ja.md</code></a> 第 4a 節)。ソースの <code>license</code>・<code>attribution</code>・<code>edition</code> は <a href="../terminology-sources-spec.ja/"><code>terminology-sources-spec.ja.md</code></a> の置き場所のままで、通知 (<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES.md</code>、<code>clinosim/codes/third_party_notices.yaml</code>) に提供元の著作権表示とライセンスを載せる。</p>
 <p><code>clinosim/codes/upstream/</code> は <code>.gitattributes</code> で <code>-text -diff</code> とし、git がバイト列を書き換えないようにする。sdist と wheel にもそのまま含まれる。</p>
 <h2 id="3-正準関数">3. 正準関数<a class="headerlink" href="#3-正準関数" title="Permanent link">&para;</a></h2>
 <p>すべて <code>clinosim/codes/upstream.py</code> にある。</p>
@@ -4038,8 +4046,8 @@
 <ol>
 <li>機械可読のファイル (CSV、TXT、XLSX) として公開され、clinosim がその行を写すことになるものは、公開するページが PDL1.0 を適用し、その内容について第三者を挙げていない場合に、無変更で同梱して読む。同梱したファイルには出典の行だけが要る。</li>
 <li>報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は <code>NOTICE</code> (「厚生労働省・e-Stat の統計」で始まる項) と <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code> にあり、ファイルの冒頭は調査名を挙げる。</li>
-<li>厚生労働省の ICD-10 日本語名称 (ソース <code>icd10-mhlw-ja</code>、Excel ファイル) は、所有者のファイルとしては同梱しない。clinosim が使うコードの抜粋スナップショット (<code>handling: bundled-snapshot</code>) を持ち、これは第 1 節の無変更同梱の規則の外にある。</li>
-<li>ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト <code>tp20260612-01_05.xlsx</code> (ソース <code>yj-mhlw-price-list</code>) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (<code>bundled-snapshot</code>) を持つ。</li>
+<li>厚生労働省の ICD-10 日本語名称 (ソース <code>icd10-mhlw-ja</code>、Excel ファイル <code>kihon2013.xlsx</code>) は同梱せず、clinosim は抜粋も持たない (Issue #4930)。この表は WHO の分類の日本語版で、読んだページは、省の利用規約が WHO の権利に及ぶかどうかを述べていない。ソースは <code>fetched-file</code> で、<code>jp</code> で取得必須である。<code>clinosim terminology fetch --country jp</code> が省のサイトからファイルをダウンロードし (提供元はダウンロードに許可を求めていないので、確認は要らない)、<code>clinosim/codes/upstream.py</code> が用語キャッシュからシート <code>基本分類表データ</code> (見出し行 1、キー列 <code>コード</code>、名称列 <code>コード名</code>) を読み、<code>clinosim/codes/data/icd-10.yaml</code> はコードのみを持つ。省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記す。後の版を選ぶまでファイルは同じ場所に残る。</li>
+<li>ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト <code>tp20260612-01_05.xlsx</code> (ソース <code>yj-mhlw-price-list</code>) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (<code>bundled-snapshot</code>) を持つ。XLSX を読む手段は <code>upstream.py</code> の <code>format: xlsx</code> として用意できたので、残る理由は一覧ページである。</li>
 </ol>
 <h2 id="12-loinc-regenstrief-institute">12. LOINC (Regenstrief Institute)<a class="headerlink" href="#12-loinc-regenstrief-institute" title="Permanent link">&para;</a></h2>
 <p>ソース <code>loinc</code>。LOINC 2.83 リリースのうち 3 ファイルを、Regenstrief が公開したまま同梱し、リリースのライセンス文を並べて置く。<code>LoincTableCore.csv</code> (<code>Loinc_2.83.zip</code> のメンバー <code>LoincTableCore/LoincTableCore.csv</code>。ライセンスの Group 1 Artifact である「LOINC Table Core」)、<code>AnswerList.csv</code> (メンバー <code>AccessoryFiles/AnswerFile/AnswerList.csv</code>。Group 3 Artifact の「LOINC Answer File」)、<code>Part.csv</code> (メンバー <code>AccessoryFiles/PartFile/Part.csv</code>。Group 3 Artifact の「LOINC Part File」)、<code>LoincLicense_5.8.txt</code> (zip のルートのメンバー。形式は <code>document</code>、ハッシュを固定し、解析しない)。3 つの表はヘッダー行つきで全フィールドを引用符で囲んだ <code>csv</code> である (RFC 4180。<code>csv</code> 形式は引用符つきのフィールドを読む。<code>tsv</code> と <code>psv</code> は従来どおりそのまま読む)。</p>

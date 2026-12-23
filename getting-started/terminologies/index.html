@@ -4110,6 +4110,11 @@
 <td>fetch it (below)</td>
 </tr>
 <tr>
+<td><code>fetched-file</code></td>
+<td>a single file the owner publishes (an Excel workbook, for example) that is <strong>not</strong> kept in the repository or the PyPI package; fetch downloads it from the owner's site and checks its SHA256</td>
+<td>fetch it (below)</td>
+</tr>
+<tr>
 <td><code>user-imported</code></td>
 <td>a content set you hold under your own licence. SNOMED CT is the one such source, and it is optional: US names come from the bundled SNOMED CT Global Patient Set</td>
 <td>only if you hold a SNOMED CT licence: <code>clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct</code> (a release you downloaded) or <code>--tx-server URL</code> (a terminology server you are licensed to use)</td>
@@ -4121,7 +4126,7 @@
 </tr>
 </tbody>
 </table>
-<p>For Japan, the packages you fetch are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):</p>
+<p>For Japan, <code>clinosim terminology fetch --country jp</code> fetches the packages below and two ICD-10 name lists. The packages are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):</p>
 <table>
 <thead>
 <tr>
@@ -4148,6 +4153,29 @@
 </tr>
 </tbody>
 </table>
+<p>The two ICD-10 name lists are not shipped either, because they are the World Health Organization's classification (the Japanese one is its translation by the Ministry of Health, Labour and Welfare):</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What clinosim reads from it</th>
+<th>Fetched by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the Ministry's ICD-10 basic classification table (<code>kihon2013.xlsx</code>, downloaded from mhlw.go.jp)</td>
+<td>the Japanese name of every ICD-10 diagnosis code in Japanese output; required for JP</td>
+<td><code>--country jp</code></td>
+</tr>
+<tr>
+<td>WHO ICD-10 English titles (package <code>fhir.tx.support.r4</code>, about 6 MB)</td>
+<td>the English title of an ICD-10 code in Japanese output; optional: without it an English request for such a code gets the code and no WHO text</td>
+<td><code>--country jp</code> (or <code>clinosim terminology fetch icd10-who</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The Ministry's page states that this ICD-10 based table is scheduled to be abolished on 2026-12-31 and that the ICD-11 based classification takes effect on 2027-01-01; the file stays at its address, and clinosim keeps following it until a later edition is chosen. US data uses ICD-10-CM, whose English names ship inside clinosim, and needs neither list.</p>
 <p>For the US, the US Core implementation guide and the FHIR validator program (a Java file) are fetched with <code>--country us --with-validation</code>; US generation itself needs neither.</p>
 <h3 id="why-jp-packages-are-fetched-not-shipped">Why JP packages are fetched, not shipped<a class="headerlink" href="#why-jp-packages-are-fetched-not-shipped" title="Permanent link">&para;</a></h3>
 <p>The manifest records two statements about these packages, as read on 2026-12-12: the package file says <code>license: CC0-1.0</code>, while the copyright on the guide page and its resources reads "（一社）日本医療情報学会. CC BY-ND 4.0". Because the two differ, clinosim applies the stricter reading (the manifest field <code>handled_as</code> is <code>CC-BY-ND-4.0</code>): it does not redistribute the packages, it keeps the names it copies from them word for word, and it credits the publisher in <code>NOTICE</code>. This is a maintainer decision about how clinosim behaves, not legal advice and not a statement of what you may do; check the publisher's terms for your own use. The exact wording, the pages and the dates are in the manifest and in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a>.</p>
@@ -4176,6 +4204,7 @@
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  - set $CLINOSIM_JP_CLINS_PKG_DIR to a directory holding the package files.
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>`clinosim terminology status --country jp` shows what is installed.
 </span></code></pre></div>
+<p>A JP run that finds the ministry's table missing stops the same way, naming the source <code>icd10-mhlw-ja</code>, the command <code>clinosim terminology fetch --country jp</code>, the address the file is downloaded from and the owner's licence page; nothing is generated and no other text is used instead. Run the command and start again.</p>
 <p>Run the first command and start again. <code>--allow-legacy</code> exists only so that automated tests can run without the packages; it makes the JP laboratory codes the old 5-digit form that JP-CLINS does not accept, so do not use it to produce data.</p>
 <h2 id="updating">Updating<a class="headerlink" href="#updating" title="Permanent link">&para;</a></h2>
 <p>Editions are not updated by you one file at a time. The edition clinosim is checked against is written in the manifest, and the manifest ships with each clinosim release.</p>

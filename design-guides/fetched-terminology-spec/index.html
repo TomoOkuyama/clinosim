@@ -1298,6 +1298,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4a-fetched-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4a. Fetched files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-acknowledgement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3927,6 +3938,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4a-fetched-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4a. Fetched files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#5-acknowledgement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4061,7 +4083,7 @@
 </tr>
 </tbody>
 </table>
-<p>A <code>fetch-required</code> source has <code>handling</code> <code>fetched-package</code> (packages pinned with a URL and a checksum) or <code>user-imported</code> (content the user installs), lists <code>required_for</code> (or is <code>optional</code>) and <code>licence_url</code>, and feeds no registry file or snapshot. The loader rejects any other combination. Marking a source fetch-required is therefore one edit in the manifest plus switching its readers to the resolver (section 4).</p>
+<p>A <code>fetch-required</code> source has <code>handling</code> <code>fetched-package</code> (packages pinned with a URL and a checksum), <code>fetched-file</code> (plain files, such as an Excel workbook, pinned with a URL and a checksum: section 4a) or <code>user-imported</code> (content the user installs), lists <code>required_for</code> (or is <code>optional</code>) and <code>licence_url</code>, and feeds no registry file or snapshot. The loader rejects any other combination. Marking a source fetch-required is therefore one edit in the manifest plus switching its readers to the resolver (section 4).</p>
 <h2 id="3-preflight">3. Preflight<a class="headerlink" href="#3-preflight" title="Permanent link">&para;</a></h2>
 <p><code>enforce_fetched_content(country)</code> runs at the start of every command that writes codes for a country: <code>simulate</code> (and its alias <code>generate</code>), <code>narrate</code> (narratives print displays read from the sources), <code>validate</code>, <code>test-disease</code>, <code>test-encounter</code>, <code>export-fhir</code>, <code>catalog-codes</code> and <code>enumerate</code>. It lists every fetch-required source of the country that is not installed, or is installed without the acknowledgement it needs, prints to standard error and exits with status 2. For each source the message gives: which source, the exact command (<code>clinosim terminology fetch --country jp</code>, with <code>--accept-license SOURCE_ID</code> where an acknowledgement is required; <code>clinosim terminology import SOURCE_ID PATH</code> for a user-imported source other than SNOMED CT, <code>clinosim terminology fetch snomed-ct --snomed-rf2 PATH</code> for SNOMED CT) and the owner's licence page.</p>
 <p>The message language is <code>$CLINOSIM_LANG</code>, else the country's language, else English. Library callers use <code>check_fetched_content(country)</code>, which raises <code>FetchedContentMissingError</code> with the same text.</p>
@@ -4101,10 +4123,14 @@
 </tbody>
 </table>
 <p>Content is read from the terminology cache (<code>$CLINOSIM_TERMINOLOGY_DIR</code>, else the platform user cache), by the same location rules as every fetched package (terminology-sources spec section 4). An absent source raises; there is no default text.</p>
+<h2 id="4a-fetched-files">4a. Fetched files<a class="headerlink" href="#4a-fetched-files" title="Permanent link">&para;</a></h2>
+<p>A source with <code>handling: fetched-file</code> lists its files as <code>upstream_files</code> (<a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a> section 2: file name, SHA-256, owner URL, retrieval date, format). <code>clinosim terminology fetch</code> (by <code>--country</code>, or by source id) downloads each file from its <code>url</code>, refuses it unless its SHA-256 is the pinned one, and writes it unmodified to <code>&lt;cache&gt;/&lt;source id&gt;#&lt;edition&gt;/&lt;file name&gt;</code> (<code>terminology_cache.fetch_file</code>; a file already there with the pinned SHA-256 is left alone, so the command is idempotent). The source counts as installed when every listed file is in that directory. A reader gets the parsed table through <code>clinosim/codes/upstream.py</code> (<code>table</code>, <code>row</code>, <code>value</code>), which finds the file in the cache, checks its SHA-256 on the first read in the process and raises <code>FetchedContentMissingError</code> when it is absent; it never opens another copy. The same fields describe a plain CSV or an archive with a Shift-JIS member (<code>format: zip-member</code>), so a later source needs no new manifest shape. An <code>xlsx</code> file names the worksheet (<code>sheet</code>), the row of column names (<code>header_row</code>, default 1) and the key column (<code>key</code>); <code>upstream.py</code> reads it with the standard library only.</p>
+<p>The English or Japanese text of a code system whose codes clinosim bundles but whose names are an owner's file is added by the loader (<code>_UPSTREAM_DISPLAYS</code> in <code>clinosim/codes/loader.py</code>), so a lookup of a code that needs no name (does the code exist?) works without the fetched files.</p>
+<p>ICD-10 (Issue #4930): <code>codes/data/icd-10.yaml</code> holds the 497 codes only. The Japanese name of a code in Japanese output is the <code>コード名</code> of the ministry's basic classification table, <code>kihon2013.xlsx</code> (source <code>icd10-mhlw-ja</code>, <code>fetched-file</code>, required for <code>jp</code>, no acknowledgement). The English title of a WHO ICD-10 code is read from the package <code>fhir.tx.support.r4</code> 0.37.0 (source <code>icd10-who</code>, <code>fetched-package</code>, optional; <code>clinosim terminology fetch --country jp</code> also installs it) when it is installed, and is absent when it is not: an English request for a Japanese-output ICD-10 code then gets the code with no WHO text (the ICD-10-CM text of a code the two classifications share, which clinosim bundles from CDC, may stand in), never Japanese text and never the code as the display. WHO's text never reaches US output: <code>icd-10-cm</code> has no lookup sibling. The WHO definitions and inclusion terms that the package holds are not read by any feature. <code>clinosim/codes/icd10_text.py</code> is the one reader.</p>
 <h2 id="5-acknowledgement">5. Acknowledgement<a class="headerlink" href="#5-acknowledgement" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology fetch</code> refuses, before downloading anything, a selected source with <code>licence_acknowledgement_required</code> that has no recorded acknowledgement, unless one of these is given: <code>--accept-license SOURCE_ID</code> (repeatable), <code>$CLINOSIM_ACCEPT_LICENSE</code> (comma-separated ids, for scripts), or a yes at the prompt when standard input is a terminal. The record is written to <code>acknowledgements.json</code> in the terminology cache: per source the time, how (<code>flag</code>, <code>env</code>, <code>interactive</code>), the edition and the licence page. A source that is downloaded but has no record is reported missing by the preflight. <code>clinosim terminology status</code> shows the state.</p>
 <h2 id="6-ci">6. CI<a class="headerlink" href="#6-ci" title="Permanent link">&para;</a></h2>
-<p>Jobs fetch through <code>.github/actions/fetch-terminology</code>, which caches the terminology directory (the acknowledgement file included) keyed on the manifest hash. A fetch-required source that needs an acknowledgement is passed to the action as <code>accept-license</code>. A job that generates for a country fetches that country's required sources first. When the cache does not hold every package, the action first copies the missing packages from the maintainer's private CI mirror (a private repository read with a read-only deploy key from the <code>CI_TERMINOLOGY_DEPLOY_KEY</code> secret, exposed to the action as <code>CLINOSIM_CI_MIRROR_KEY</code>). The mirror holds unmodified fetch-cache copies; fetch verifies them against the pinned SHA256 like any cached copy. It is not a distribution channel: a source is added to it only after its terms are checked to allow the maintainer to keep a copy for this internal use. Without the key (forks), the step is skipped and fetch downloads from upstream.</p>
+<p>Jobs fetch through <code>.github/actions/fetch-terminology</code>, which caches the terminology directory (the acknowledgement file included) keyed on the manifest hash. A fetch-required source that needs an acknowledgement is passed to the action as <code>accept-license</code>. A job that generates for a country fetches that country's required sources first. When the cache does not hold every package, the action first copies the missing packages from the maintainer's private CI mirror (a private repository read with a read-only deploy key from the <code>CI_TERMINOLOGY_DEPLOY_KEY</code> secret, exposed to the action as <code>CLINOSIM_CI_MIRROR_KEY</code>). The mirror holds unmodified fetch-cache copies (a package directory, or for a <code>fetched-file</code> source the directory <code>&lt;source id&gt;#&lt;edition&gt;/</code> with the file in it); fetch verifies them against the pinned SHA256 like any cached copy. It is not a distribution channel: a source is added to it only after its terms are checked to allow the maintainer to keep a copy for this internal use. Without the key (forks), the step is skipped and fetch downloads from upstream.</p>
 <h2 id="7-tests-that-need-fetched-content">7. Tests that need fetched content<a class="headerlink" href="#7-tests-that-need-fetched-content" title="Permanent link">&para;</a></h2>
 <p>A test marked <code>@pytest.mark.needs_fetched("&lt;source id&gt;")</code> is skipped, with the reason and the fetch command, when that source is not installed (<code>tests/conftest.py</code>).</p>
 <h2 id="7a-snomed-ct-us">7a. SNOMED CT (US)<a class="headerlink" href="#7a-snomed-ct-us" title="Permanent link">&para;</a></h2>
@@ -4121,8 +4147,14 @@
 <li>the acknowledgement is refused, recorded (flag, environment variable, terminal) and required again when the record is missing;</li>
 <li>the resolver reads the cache and raises when absent.</li>
 </ul>
+<p><code>tests/unit/codes/test_fetched_content_4930.py</code>:</p>
+<ul>
+<li>the MHLW table and the WHO package are never in the tree or the package (the removed files are absent; a name from either owner's file in the package data fails the test, the names being read from the fetched files; skipped with the reason when they are not installed);</li>
+<li><code>fetched-file</code> manifest rules, the fetch of a file (checksum, idempotence, atomic write), the <code>xlsx</code> reader (a synthetic workbook), the preflight message for <code>jp</code> and no preflight for <code>us</code>;</li>
+<li>every code of <code>icd-10.yaml</code> has a Japanese name in the table and an English title in the package, and <code>icd-10-cm</code> never reads WHO text.</li>
+</ul>
 <h2 id="9-known-deviations">9. Known deviations<a class="headerlink" href="#9-known-deviations" title="Permanent link">&para;</a></h2>
-<p>The JAMI packages (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) and JLAC10 are fetch-required for Japan and need no licence acknowledgement: <code>clinosim/codes/fetched_systems.yaml</code> lists the code systems read from them, the loader builds those systems from the fetched CodeSystem files, and <code>tests/unit/codes/test_fetched_content_4927.py</code> keeps every removed file and extract out of the tree and the package. clinosim holds no English translation of their displays: an English request for a code of these systems gives no text and the emitter chooses its own fallback; JLAC10 names exist only for the analytes the package lists. The other Japanese sources (the MEDIS masters, the SSK 医科診療行為マスター names, the WHO and MHLW ICD-10 text) are bundled as snapshots or registry files, with their terms recorded in the manifest; they do not use this mechanism.</p>
+<p>The JAMI packages (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) and JLAC10 are fetch-required for Japan and need no licence acknowledgement: <code>clinosim/codes/fetched_systems.yaml</code> lists the code systems read from them, the loader builds those systems from the fetched CodeSystem files, and <code>tests/unit/codes/test_fetched_content_4927.py</code> keeps every removed file and extract out of the tree and the package. clinosim holds no English translation of their displays: an English request for a code of these systems gives no text and the emitter chooses its own fallback; JLAC10 names exist only for the analytes the package lists. The WHO ICD-10 titles and the MHLW Japanese ICD-10 names use it too (section 4a). The other Japanese sources (the MEDIS masters and the SSK 医科診療行為マスター names) are bundled as snapshots or registry files, with their terms recorded in the manifest; they do not use this mechanism yet.</p>
 <p>A test that generates Japanese data and meets a missing source is skipped on a developer machine and fails when <code>$CI</code> is set (<code>tests/conftest.py</code>).</p>
 
 
