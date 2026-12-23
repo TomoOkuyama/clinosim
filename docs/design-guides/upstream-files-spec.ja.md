@@ -31,6 +31,8 @@
 | `text_column` | 呼び出し側がキーごとに 1 つの名称を読むとき、その名称が入っている列 (`icd10-mhlw-ja` の `xlsx`: 日本語名)。省略可 |
 | `sheet`、`header_row` | `xlsx` のとき、読むワークシートの名前と、列名の行 (1 から数える。既定 1)。`key` はキー列の名前で、1 行は `{列名: セルの文字列}`。セルはブックが保存している文字列 (数値は保存されている文字列)。日本語のブックがセルに付けるふりがなは文字列に含めない。同じキーがもう一度現れたら、区切り文字ファイルと同じく先の行を置き換える |
 | `encoding` | `tsv` / `csv` / `psv` (ファイル): 提供元が文字をどう符号化したか。`utf-8-sig` (既定) または `cp932` (Shift-JIS。日本の提供元がよく使う)。ディスク上のバイトは変換せず、読み込み時に復号する |
+| `positions`、`width` | 提供元がヘッダー行なしで多数の列を持つ形で公開した `csv` / `tsv` / `psv` のメンバー用。`positions` は、読む列の名前を 0 始まりの位置に対応づけ (`key` はそのうちの 1 つ)、`width` はどの行も持つべきフィールド数。ほかの幅の行はエラー (レイアウトが変わったことに気づける)。空行は読み飛ばす。ほかの列は読まない |
+| `encoding` (メンバー) | ファイルと同じ。Shift-JIS のアーカイブのメンバーは `cp932` と書く |
 | `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`fixed-width`・`json`)、表なら `key` (と `columns`。`fixed-width` は `fields`) |
 | `fields` | `fixed-width` のメンバー (見出し行も区切りもない) のとき、列ごとに `name`・`start`・`end`。各行の文字位置で、1 から数え、両端を含み、提供元のレイアウト文書の書き方に合わせる。`end` を省くと行末まで。提供元が列をそろえるために足した空白は、値にもキーにも含めない |
 
@@ -49,6 +51,7 @@
 | `value(source_id, key, column, member=None, ...)` | 1 行のうち 1 列、無ければ `None`。 |
 | `file_path(source_id, file=None, *, cache=None)` | ファイルの場所。同梱ソースはパッケージ内、取得必須ソースは用語キャッシュ (無ければ `FetchedContentMissingError`。ほかの取得ソースと同じ案内)。 |
 | `manifest_entry(source_id, file=None)` | そのファイルのマニフェスト項目。 |
+| `read_file(source_id, path, edition=None, *, member=None)` | `path` のファイルを、キャッシュもハッシュ確認も通さずに、マニフェストの記述どおりに解析する。`fetch` と `import` がローリングファイル (第 13 節) を保存する前に検査するための関数。 |
 | `release(source_id, member=None, *, file=None)` | 呼び出し側が必要な分だけに絞り終えたファイルまたはメンバーの解析結果を捨てる (HL7 の CodeSystem は、コードと表示文を読んだあとで解放する)。 |
 | `clear_cache()` | 解析済みの表・検証済みのハッシュ・回数を忘れる。ファイルやマニフェストを差し替えるテストは前後で呼ぶ。pytest-xdist のワーカーごとに別のキャッシュを持つ。 |
 | `parse_count(source_id=None, member=None)` | そのプロセスがファイルを解析した回数。テストが 1 回であることを確かめる。 |
@@ -132,6 +135,7 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 2. 報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は `NOTICE` (「厚生労働省・e-Stat の統計」で始まる項) と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` にあり、ファイルの冒頭は調査名を挙げる。
 3. 厚生労働省の ICD-10 日本語名称 (ソース `icd10-mhlw-ja`、Excel ファイル `kihon2013.xlsx`) は同梱せず、clinosim は抜粋も持たない (Issue #4930)。この表は WHO の分類の日本語版で、読んだページは、省の利用規約が WHO の権利に及ぶかどうかを述べていない。ソースは `fetched-file` で、`jp` で取得必須である。`clinosim terminology fetch --country jp` が省のサイトからファイルをダウンロードし (提供元はダウンロードに許可を求めていないので、確認は要らない)、`clinosim/codes/upstream.py` が用語キャッシュからシート `基本分類表データ` (見出し行 1、キー列 `コード`、名称列 `コード名`) を読み、`clinosim/codes/data/icd-10.yaml` はコードのみを持つ。省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記す。後の版を選ぶまでファイルは同じ場所に残る。
 4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト `tp20260612-01_05.xlsx` (ソース `yj-mhlw-price-list`) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (`bundled-snapshot`) を持つ。XLSX を読む手段は `upstream.py` の `format: xlsx` として用意できたので、残る理由は一覧ページである。
+5. 医科診療行為マスター (ソース `ssk-medical-procedures`、医療情報基盤・診療報酬審査支払機構の `s_ALL<YYYYMMDD>.zip`) は同梱せず、clinosim はその抜粋も持たない (Issue #4929)。提供元のサイトは「本ホームページ上の文書・画像等の無断使用・転載を禁止します。」と述べ、再配布を許すライセンスは見つからなかった。`fetched-file` で `jp` に必須であり、提供元が最新の版しか置かないのでローリングファイル (第 13 節) である。`clinosim/codes/data/k-codes.yaml` は診療報酬のコード、clinosim の英訳、`master_names` に各コードの名称を与えるマスターの行 (その診療行為コード) を持ち、名称は `clinosim/codes/ssk.py` がその行から読む。
 
 ## 12. LOINC (Regenstrief Institute)
 
@@ -142,3 +146,14 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 読むもの: コードの英語名は、検査・観察コードでは Table Core の `LONG_COMMON_NAME`、回答コード (`LA...`) では Answer File の `DisplayText`、部品コード (`LP...`) では Part File の `PartName` である。`loinc_external_copyright()` は、登録コードについての Table Core の `EXTERNAL_COPYRIGHT_NOTICE` 列である (告知は `NOTICE` に載せる)。1 つの `AnswerStringId` は所属する回答リストごとに 1 行ずつ現れるが、どの行も同じ `DisplayText` を持つ。これはガードテストが確認する。出力する名称が昔から `PartDisplayName` である部品コード 1 件 (`PartName` が `RAD` のところを「Radiology」とする) は、`loinc.yaml` の `part_display_name_codes` に挙げる。`clinosim/codes/data/loinc.yaml` は clinosim が使うコードを持ち、LOINC の文言は英語も他の言語も持たない。`clinosim/codes/loinc.py` (`english_names`) がローダーに登録コードの名称を渡し、メモリに持つのはその行だけである (Table Core は 112,405 行)。更新は 5 章に従う: 新しいリリース zip から 3 ファイルとライセンス文をそのまま取り出し、古いものを削除し、マニフェストを更新して `tests/unit/codes/test_loinc_unmodified_4951.py` を実行する。新リリースにないコードや名称が変わったコードは判断事項で、PR に記録する。
 
 ライセンス: 「LOINC Copyright Notice and License」(ファイル `LoincLicense_5.8.txt`) は、条件の下で、無償であらゆる目的の利用・複製・配布を認める。第 10 節の告知と、第三者の告知を持つコードの告知は `NOTICE` にある。Answer File と Part File には、ライセンスが「Required Attributions for Third-Party Content」に挙げる第三者の内容 (SNOMED CT、SNOMED CT 米国版、RadLex ほか) が含まれる。clinosim はそこから登録コードの表示名だけを読み、写しを作らない。
+
+## 13. ローリングする提供元ファイル (Issue #4929)
+
+提供元によっては、最新の版だけを固定のページに置き、更新のたびにファイルを新しい名前・新しいバイト列に差し替える (医科診療行為マスター `s_ALL<YYYYMMDD>.zip` は毎月差し替えられ、その前の全件ファイルは 404 になる)。マニフェストに固定した SHA-256 は 1 か月で壊れるので、そのようなソースには `rolling` を付け、信頼の根拠をハッシュには置かない。
+
+- **適用する場合。** 提供元が古い版を取り下げ、かつ規約上 clinosim が固定用の写しを持てない場合に限る (取得必須のソースで `handling: fetched-file`)。アドレスが変わらないファイルや古い版が残るファイルは、従来どおりハッシュで固定する。
+- **マニフェスト。** `rolling` は `page_url` (提供元のページ)、`link_pattern` (グループを 1 つ持つ正規表現。版 `YYYYMMDD`)、`known_edition`、`verifier` (`module:function`) を持つ。ソースの 1 つの `upstream_files` は `known_edition` を記述する。ファイル名とメンバー名にその日付が入り、他の版はその日付を置き換えた名前になる。`sha256` は参考情報 (clinosim が最後に確認した版) で、要件ではない。
+- **ハッシュの代わりに検証すること。** `fetch` はページを読み、`link_pattern` に合うリンクを 1 つだけ取り (無い、またはアドレスの異なるリンクが複数あればエラー)、ダウンロードして検証関数 (医科診療行為マスターでは `clinosim.codes.ssk.check_master`) を実行する。検証内容は、zip アーカイブであること、メンバーがちょうど 1 つの `s_ALL<版>.csv` で日付がファイル名と一致すること、Shift-JIS として読めること、どの行もマニフェストのレイアウトの 150 フィールドを持つこと、clinosim が使う全コード (`k-codes.yaml` の `master_names`) が、そのコードの行と名称に解決できること。通らないファイルは保存しない。
+- **保存場所と読む版。** `<キャッシュ>/<ソース id>#<YYYYMMDD>/<ファイル>` に無改変で置き、マーカー `.clinosim-file.json` (ページ・アドレス・SHA-256・日付) を添える。複数の版を置いてよく、読むのは最新の版。キャッシュに版があればページを読まずにそれを使うので、実行や CI は提供元のサイトに依存しない。`fetch --update` はページを読み、キャッシュに無い版をダウンロードする。ページを読めない、または条件に合うリンクが 1 つでないときは、ページと、手動の方法 `clinosim terminology import <ソース id> PATH` (利用者がダウンロードしたファイルを、同じ検査のあとで取り込む。ファイル名に版が入っている) を示す案内 (英語と日本語) を出して `fetch` が失敗する。
+- **版の記録。** 出力の `THIRD_PARTY_NOTICES.txt` に、読んだ版 (日付・SHA-256・入手先) を書く。実行がどのマスターの名称を使ったかが分かる。
+- **読み方。** `upstream.table` はキャッシュの最新の版を見つけ、固定したハッシュは確認しない (確認は取得または取り込みのときに済んでいる)。`upstream.read_file` は、その検査のために、マニフェストの記述どおりにファイルを解析する。

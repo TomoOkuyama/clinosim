@@ -49,7 +49,7 @@ Current layout:
 | RxNorm | `rxnorm.yaml` | through `codes/drugs.py` | `rxnorm_rxnav_snapshot.json` |
 | YJ / HOT (MHLW, MEDIS) | `yj.yaml`, `hot7.yaml` | `codes/yj.py` (formats, YJ master); products per drug in the `codes/drugs.py` catalog | `yj_mhlw_snapshot.json`, `yj_medis_hot_used.json`, `yj_medis_hot_20261031.json` |
 | JLAC10 / JP-CLINS lab | (fetched package: `fetched_systems.yaml`) | `codes/jlac10.py` | the JP-CLINS package |
-| CPT / K-codes | `cpt.yaml`, `k-codes.yaml` | `codes/procedures.py` | `shinryo_koui_ssk_20261013_ja.json` |
+| CPT / K-codes | `cpt.yaml`, `k-codes.yaml` | `codes/procedures.py`; the Japanese names of the K-codes: `codes/ssk.py` | the 医科診療行為マスター the user fetches (`ssk-medical-procedures`); no bundled snapshot |
 | UCUM | `ucum-aliases.yaml` | `codes/ucum.py` | — |
 | JIS X 0401 | `jis-x-0401-prefectures.yaml` | `codes/prefectures.py` | — |
 | HL7 terminology | `hl7-*.yaml` | generic functions; `codes/tho.py` (the English displays, read from the bundled THO files); `codes/hl7_encounter.py` (typed names, checked against the registry) | the HL7-owned THO files bundled unmodified (`codes/upstream/`) |

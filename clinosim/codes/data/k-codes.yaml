@@ -1,184 +1,143 @@
-# What it is: Japanese procedure fee codes (K surgery, D tests, G and J treatments) with Japanese names and English
-#   renderings.
-# Affects: The code and name of Japanese procedures.
-# Read by: clinosim/codes/loader.py (the code-registry loader), through the code lookup used by the FHIR builders
+# What it is: Japanese procedure fee codes (K surgery, D tests, G and J treatments): the codes, clinosim's English
+#   renderings, and for each code which row of the official procedure master gives its Japanese name.
+# Affects: The code of Japanese procedures, and (together with the master the user fetches) their Japanese name.
+# Read by: clinosim/codes/loader.py (the code-registry loader) for `codes`, and clinosim/codes/ssk.py for `master_names`.
 # How to edit: Text edit only. Each code is the master's category number (for example J063, G005-2) or, for one item of a
-#   category, its fee-table number (K0463 = K046 item 3). `ja` is the master's name; `en` is an English
-#   rendering. Never invent a code; update on each fee revision (every two years).
-# Units: n/a (no numeric values).
-# Source: MHLW medical fee schedule (shinryo hoshu tensuhyo), checked on 2026-11-01 against the Social Insurance
-#   Medical Fee Payment Fund procedure master (s_ALL20261013).
-# Terms: K-code = a Japanese procedure fee code. Fee schedule = the national price list of medical services. More:
-#   docs/reference/glossary.md.
+#   category, its fee-table number (K0463 = K046 item 3). `en` is an English rendering written by clinosim. A code's
+#   Japanese name is NOT in this file: it is read at run time from the 医科診療行為マスター file the user fetches
+#   (`clinosim terminology fetch --country jp`). `master_names` says which master row names each code (`row` = the
+#   row's 診療行為コード, an identifier; `strip` = how many trailing （…） groups of the row's name are dropped, for a code
+#   that stands for the whole section, not one item). Four codes keep a `ja` of clinosim's own wording because no
+#   master row is named like them. Never invent a code; update on each fee revision (every two years).
+# Units: `strip` counts the （…） groups dropped from the end of a master name; no other number is a measurement.
+# Source: codes and section structure: MHLW medical fee schedule (shinryo hoshu tensuhyo). The Japanese names are the
+#   official procedure master's (社会保険診療報酬支払基金 / 医療情報基盤・診療報酬審査支払機構), which is never bundled.
+# Terms: K-code = a Japanese procedure fee code. Fee schedule = the national price list of medical services. Master row
+#   = one line of the procedure master. More: docs/reference/glossary.md.
 #
 # History / Notes (kept from earlier maintainers):
 # K-codes — Japanese procedure codes (診療報酬点数表)
 #
-# AUTHORITATIVE SOURCE: MHLW 診療報酬点数表 (厚生労働省告示; K手術・D検査・G処置・J処置).
 # Updated each fee revision (隔年). Do not fabricate a code (AD-57).
-# Verified 2026-11-01 against the 社会保険診療報酬支払基金 診療行為マスター
-# (s_ALL20261013): every code is the master's 区分番号 (``J063``, ``G005-2``)
-# or, for one item of a 区分, its 点数表区分番号 (``K0463`` = K046 item 3).
-# ``ja`` is the master's name (the 区分 name for a 区分-level code); ``en`` is
-# an English rendering (Issue #2340).
+# Verified 2026-12-23 against the procedure master edition s_ALL20261201: every code is the master's 区分番号
+# (``J063``, ``G005-2``) or, for one item of a 区分, its 点数表区分番号 (``K0463`` = K046 item 3), and every code
+# in `master_names` has its row there (the fetch checks this for the edition it downloads).
 
 metadata:
   kind: code-system
   name: K-codes
   uri: urn:oid:1.2.392.200119.4.401
-  version: '2026-10-13'  # edition of codes/authoritative/shinryo_koui_ssk_20261013_ja.json (s_ALL20261013.csv) (Issue #4027)
+  version: '2026-10-13'  # the fee-table edition the codes were last checked against (Issue #4027)
   source: "MHLW 診療報酬点数表 (K/D/G/J codes)"
   description: |
     Japanese procedure codes (診療報酬点数表: K手術, D検査, G処置, J処置).
     Includes surgical procedures (K-codes), diagnostic/bedside procedures
-    (D/G/J codes). Each entry has both en (international) and ja (official
-    Japanese) displays.
+    (D/G/J codes). Each entry has an en (international) display; the ja (official
+    Japanese) display is read from the fetched procedure master.
 codes:
   # --- K: Surgery (手術) ---
   K0004:
     en: Wound repair, not reaching muscle or organ, under 5 cm
-    ja: 創傷処理（筋肉、臓器に達しないもの（長径５センチメートル未満））
   K002:
     en: Debridement
-    ja: デブリードマン
   K013:
     en: Split-thickness skin graft
-    ja: 分層植皮術
   K0444:
     en: Closed reduction of forearm fracture
-    ja: 骨折非観血的整復術（前腕骨骨折非観血的整復術）
   K0463:
     en: Open reduction and internal fixation of femoral fracture
-    ja: 骨折観血的手術（大腿骨骨折観血的手術）
   K0464:
     en: Open reduction and internal fixation of forearm fracture
-    ja: 骨折観血的手術（前腕骨骨折観血的手術）
   K0812:
     en: Hip hemiarthroplasty
-    ja: 人工骨頭挿入術（股関節人工骨頭挿入術）
   K0823:
     en: Total knee arthroplasty
-    ja: 人工関節置換術（人工膝関節置換術）
   K0882:
     en: Replantation of an amputated finger
-    ja: 四肢切断再接合術（手指切断再接合術）
   K142:
     en: Spinal fusion, laminectomy or laminoplasty
-    ja: 脊椎固定術、椎弓切除術、椎弓形成術
   K1643:
     en: Craniotomy for evacuation of intracerebral hematoma
-    ja: 頭蓋内血腫除去術（開頭して行うもの）（脳内のもの）
   "K164-2":
     en: Burr-hole evacuation of chronic subdural hematoma
-    ja: 慢性硬膜下血腫洗浄・除去術（穿頭による）
   K546:
     en: Percutaneous coronary intervention (PCI)
-    ja: 経皮的冠動脈形成術
   K597:
     en: Permanent pacemaker implantation
-    ja: ペースメーカー移植術
   K636:
     en: Exploratory laparotomy
-    ja: 試験開腹術
   "K672-2":
     en: Laparoscopic cholecystectomy
-    ja: 腹腔鏡下胆嚢摘出術
   "K718-2":
     en: Laparoscopic appendectomy
-    ja: 腹腔鏡下虫垂切除術
   K719:
     en: Colectomy
-    ja: 結腸切除術
   K898:
     en: Cesarean delivery
-    ja: 帝王切開術
   K909:
     en: Surgical termination of pregnancy
-    ja: 流産手術
   K920:
     en: Blood transfusion
-    ja: 輸血
+    ja: 輸血  # clinosim wording: no master row is named like this
   # --- D: Examinations (検査) ---
   # Issue #2655: coronary angiography is billed as left-heart catheterization
   # (診療報酬点数表 D206; master row name).
   D206:
     en: Cardiac catheterization (left heart)
-    ja: 心カテ（左心）
+    ja: 心カテ（左心）  # clinosim wording: no master row is named like this
   D208:
     en: Electrocardiogram
-    ja: 心電図検査
   D215:
     en: Ultrasonography
-    ja: 超音波検査
   D225:
     en: Invasive arterial pressure monitoring (arterial line)
-    ja: 観血的動脈圧測定
   D302:
     en: Bronchoscopy (flexible)
-    ja: 気管支ファイバースコピー
   D403:
     en: Lumbar puncture
-    ja: 腰椎穿刺（脳脊髄圧測定を含む）
   # --- E: Imaging (画像診断) ---
   E001:
     en: Radiograph interpretation
-    ja: 写真診断
+    ja: 写真診断  # clinosim wording: no master row is named like this
   E200:
     en: Computed tomography (CT)
-    ja: コンピューター断層撮影（ＣＴ撮影）
+    ja: コンピューター断層撮影（ＣＴ撮影）  # clinosim wording: no master row is named like this
   E202:
     en: Magnetic resonance imaging (MRI)
-    ja: 磁気共鳴コンピューター断層撮影（ＭＲＩ撮影）
   # --- G: Injections (注射) ---
   G000:
     en: Intradermal, subcutaneous and intramuscular injection
-    ja: 皮内、皮下及び筋肉内注射
   "G003-2":
     en: Intravesical instillation of a drug solution
-    ja: 薬液膀胱内注入
   G004:
     en: Intravenous drip infusion
-    ja: 点滴注射
   "G005-2":
     en: Central venous catheter insertion
-    ja: 中心静脈注射用カテーテル挿入
   # --- J: Procedures (処置) ---
   J008:
     en: Thoracentesis
-    ja: 胸腔穿刺（洗浄、注入及び排液を含む）
   J010:
     en: Paracentesis
-    ja: 腹腔穿刺（人工気腹、洗浄、注入及び排液を含む）
   J019:
     en: Continuous chest tube drainage
-    ja: 持続的胸腔ドレナージ
   J024:
     en: Oxygen inhalation
-    ja: 酸素吸入
   J034:
     en: Long intestinal (ileus) tube insertion
-    ja: イレウス用ロングチューブ挿入法
   "J034-2":
     en: Nasal feeding or drug-administration tube insertion
-    ja: 経鼻栄養・薬剤投与用チューブ挿入術
   J038:
     en: Hemodialysis
-    ja: 人工腎臓
   J044:
     en: Endotracheal intubation for resuscitation
-    ja: 救命のための気管挿管
   J046:
     en: Closed-chest cardiac massage
-    ja: 非開胸的心マッサージ
   J047:
     en: Countershock (electrical cardioversion or defibrillation)
-    ja: カウンターショック
   J063:
     en: Indwelling urinary catheter placement
-    ja: 留置カテーテル設置
   J122:
     en: Limb plaster cast or splint
-    ja: 四肢ギプス包帯
   # --- M: Radiation therapy (Issue #957 slice 3 — cancer treatment) ---
   # Source: MHLW 診療報酬点数表 (令和6年度) 第7部 放射線治療.
   # Cancer-follow-up patients on active radiation therapy emit these
@@ -188,10 +147,55 @@ codes:
   # sub-items; M001-2 and M001-3 are the stereotactic techniques (#2200).
   M001:
     en: External beam radiation therapy
-    ja: 体外照射
   M001-2:
     en: Gamma Knife stereotactic radiotherapy
-    ja: ガンマナイフによる定位放射線治療
   M001-3:
     en: Linear accelerator stereotactic radiotherapy
-    ja: 直線加速器による放射線治療
+
+# Which master row names each code (see the header). Codes absent here keep their own `ja` above.
+master_names:
+  K0004: {row: "150001010"}
+  K002: {row: "150002210", strip: 1}
+  K013: {row: "150006410", strip: 1}
+  K0444: {row: "150016810"}
+  K0463: {row: "150019210"}
+  K0464: {row: "150019310"}
+  K0812: {row: "150049510"}
+  K0823: {row: "150050510"}
+  K0882: {row: "150471110"}
+  K142: {row: "150072950", strip: 2}
+  K1643: {row: "150069710"}
+  K164-2: {row: "150248250"}
+  K546: {row: "150374910", strip: 1}
+  K597: {row: "150140110", strip: 1}
+  K636: {row: "150160010"}
+  K672-2: {row: "150254110"}
+  K718-2: {row: "150272050", strip: 1}
+  K719: {row: "150181710", strip: 1}
+  K898: {row: "150222110", strip: 1}
+  K909: {row: "150224210", strip: 1}
+  D208: {row: "160068410", strip: 1}
+  D215: {row: "160072110", strip: 1}
+  D225: {row: "160074010", strip: 1}
+  D302: {row: "160092810"}
+  D403: {row: "160096610"}
+  E202: {row: "170015210", strip: 2}
+  G000: {row: "130000510", strip: 1}
+  G003-2: {row: "130902310", strip: 1}
+  G004: {row: "130003710", strip: 3}
+  G005-2: {row: "130004670"}
+  J008: {row: "140003210"}
+  J010: {row: "140003610"}
+  J019: {row: "140004110", strip: 1}
+  J024: {row: "140005610", strip: 1}
+  J034: {row: "140007010"}
+  J034-2: {row: "140054710"}
+  J038: {row: "140007710", strip: 2}
+  J044: {row: "140009010"}
+  J046: {row: "140010210"}
+  J047: {row: "140010310", strip: 2}
+  J063: {row: "140013810"}
+  J122: {row: "140040410", strip: 1}
+  M001: {row: "180008810", strip: 2}
+  M001-2: {row: "180018910"}
+  M001-3: {row: "180019710", strip: 2}

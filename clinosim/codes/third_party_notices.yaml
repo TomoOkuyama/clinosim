@@ -766,14 +766,20 @@ entries:
     countries: [jp]
     text: |
       Owner: 医療情報基盤・診療報酬審査支払機構 (formerly 社会保険診療報酬支払基金)
-      Bundled: master names of the codes clinosim emits, from s_ALL20261013.csv and s_ALL20261102.csv
-        (clinosim/codes/authoritative/shinryo_koui_ssk_20261013_ja.json;
-        clinosim/codes/data/k-codes.yaml).
-      Page read on 2026-12-18: https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
+      Not bundled: the Japanese names of the procedure fee codes. `clinosim terminology fetch --country jp` downloads the owner's
+        full file s_ALL<YYYYMMDD>.zip from the link on
+        https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html into the user's cache, and clinosim reads each
+        name from it as the file was published. The owner keeps only the newest edition at that page, so clinosim checks the
+        file by its structure (one member s_ALL<date>.csv, Shift-JIS, 150 fields in every row, a row for every code clinosim
+        uses) and not by a fixed hash; the edition read (its date and SHA-256) is written into the THIRD_PARTY_NOTICES.txt of each
+        Japanese output. The code list clinosim/codes/data/k-codes.yaml holds the fee codes, clinosim's English wording and
+        the choice of master row for each code, and no text of the master.
+      Page read on 2026-12-23: https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
         redirects to 「医科診療行為マスター｜医療情報基盤・診療報酬審査支払機構」
-        https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html (page updated 2026年12月1日)
-        No terms for the master files on the page; the site-wide terms page was not
-        read. Not confirmed.
+        https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html (full file s_ALL20261201.zip, last modified 2026-12-01)
+        No terms for the master files on the page. https://www.hpdx.or.jp/riyo.html: 「本ホームページ上の文書・画像等の無断使用・転載を禁止します。」
+        The 診療報酬情報提供サービス https://shinryohoshu.mhlw.go.jp/shinryohoshu/faq: 「当ホームページの内容の全部、又は一部について無断で改変を行う事は出来ません。」
+        No licence that allows redistribution was found. Not confirmed.
 
   - id: dicom
     heading: 'DICOM'

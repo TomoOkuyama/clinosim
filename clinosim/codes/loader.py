@@ -214,6 +214,16 @@ def _icd10_mhlw_names(codes: list[str]) -> dict[str, dict[str, str]]:
     return {code: {**english.get(code, {}), **japanese.get(code, {})} for code in {*english, *japanese}}
 
 
+def _k_codes_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    """The Japanese names of the fee codes the registry reads from the procedure master (``master_names``): those of
+    the master the user fetched, none when it is not installed (whether a code exists never needs text, and a US run
+    checks codes of this system without the master; a Japanese generation is stopped earlier by the preflight). A
+    master that is installed but no longer holds a row clinosim reads raises."""
+    from clinosim.codes import ssk
+
+    return ssk.japanese_names(codes) if ssk.installed() else {}
+
+
 def _us_core_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import us_core_package
 
@@ -229,12 +239,14 @@ def _us_core_documentreference_category_names(codes: list[str]) -> dict[str, dic
 # Code systems whose text is read from the owner's file. Most are bundled as published (``upstream_files`` in
 # ``sources.yaml``; docs/design-guides/upstream-files-spec.md). The registry file lists the codes clinosim uses
 # (and clinosim's own wording in other languages); each reader returns ``{code: {language: display}}``. The two ICD-10
-# systems are the exception: their files are the owners' and the user fetches them (``clinosim.codes.icd10_text``).
+# systems and the K-codes are the exception: their files are the owners' and the user fetches them
+# (``clinosim.codes.icd10_text``, ``clinosim.codes.ssk``).
 _UPSTREAM_DISPLAYS: dict[str, Callable[[list[str]], dict[str, dict[str, str]]]] = {
     "cvx": _cvx_names,
     "icd-10-cm": _icd10cm_names,
     "icd-10": _icd10_who_names,
     "icd-10-mhlw": _icd10_mhlw_names,
+    "k-codes": _k_codes_names,
     "loinc": _loinc_names,
     "us-core-category": _us_core_category_names,
     "us-core-documentreference-category": _us_core_documentreference_category_names,

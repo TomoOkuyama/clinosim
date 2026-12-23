@@ -114,6 +114,7 @@ def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
         "jp-echeckup",
         "jpfhir-terminology",
         "snomed-ct",
+        "ssk-medical-procedures",
     ]
     jp = [s for s in required if s.id not in {"snomed-ct", "icd10-who"}]
     assert all(s.required_for == ["jp"] and not s.licence_acknowledgement_required for s in jp)

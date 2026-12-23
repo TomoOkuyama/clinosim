@@ -37,6 +37,7 @@ __all__ = [
     "License",
     "Mirror",
     "Package",
+    "RollingFile",
     "Source",
     "SourceManifest",
     "Statement",
@@ -184,19 +185,37 @@ class UpstreamMember(_Model):
     then one row per line, or no header row when ``columns`` names the columns), ``fixed-width`` (no header row, no
     separator: ``fields`` gives the character positions of each column) or ``json``.
     ``key`` is the name of the column that identifies a row (tabular members).
+    ``encoding`` is how the text of a delimited or fixed-width member is encoded as published (``utf-8-sig``, the
+    default, or ``cp932``). ``positions`` reads a delimited member that has no header row and many columns by place:
+    it maps the name of each column that is kept to its 0-based position, and ``width`` is the number of fields every
+    row has (a row of another width is an error, so a shifted file is noticed); the other columns are dropped.
     """
 
     name: str
     format: Literal["tsv", "csv", "psv", "fixed-width", "json"]
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
+    positions: dict[str, int] = Field(default_factory=dict)
+    width: int | None = Field(default=None, ge=1)
     fields: list[FixedField] = Field(default_factory=list)
+    encoding: Literal["utf-8-sig", "cp932"] = "utf-8-sig"
     note: str | None = None
 
     @model_validator(mode="after")
     def _key_for_tables(self) -> UpstreamMember:
         if self.format in ("tsv", "csv", "psv", "fixed-width") and not self.key:
             raise ValueError(f"member {self.name}: a table member names its key column")
+        if self.positions:
+            if self.format not in ("tsv", "csv", "psv") or self.columns or not self.width:
+                raise ValueError(
+                    f"member {self.name}: positions belong to a delimited member with a width and no columns"
+                )
+            if self.key not in self.positions or any(at >= self.width for at in self.positions.values()):
+                raise ValueError(
+                    f"member {self.name}: the key must be a position, and every position is below the width"
+                )
+        elif self.width is not None:
+            raise ValueError(f"member {self.name}: a width goes with positions")
         if self.format == "fixed-width":
             if not self.fields or self.columns:
                 raise ValueError(f"member {self.name}: a fixed-width member lists its fields and no columns")
@@ -267,6 +286,46 @@ class UpstreamFile(_Model):
         elif not self.members:
             raise ValueError(f"{self.file}: a {self.format} file lists the members that are read")
         return self
+
+
+class RollingFile(_Model):
+    """A fetch-required file whose owner keeps only the newest edition at a stable page but changes the file's name
+    (and so its address and bytes) at each update (docs/design-guides/upstream-files-spec.md, "A rolling owner file").
+
+    A hash pinned in the manifest would break at the owner's next update, so ``fetch`` reads ``page_url``, takes the
+    one link whose address matches ``link_pattern`` (one capture group: the edition, written ``YYYYMMDD``), downloads
+    it, and checks it with ``verifier`` (``module:function``, called as ``function(path, edition)``; it raises
+    ``ValueError`` saying what is wrong) instead of a hash. The file is stored unmodified in
+    ``<source id>#<edition>/``. The one ``upstream_files`` entry of the source describes the edition clinosim was last
+    checked with, ``known_edition``; its file and member names carry that edition, and another edition's are those
+    names with the edition replaced. Its ``sha256`` is information, not a requirement.
+    """
+
+    page_url: str
+    link_pattern: str
+    known_edition: str
+    verifier: str
+
+    @field_validator("link_pattern")
+    @classmethod
+    def _one_group(cls, v: str) -> str:
+        if re.compile(v).groups != 1:
+            raise ValueError("link_pattern needs exactly one capture group (the edition)")
+        return v
+
+    @field_validator("known_edition")
+    @classmethod
+    def _date_edition(cls, v: str) -> str:
+        if not re.fullmatch(r"\d{8}", v):
+            raise ValueError("known_edition is a date written YYYYMMDD")
+        return v
+
+    @field_validator("verifier")
+    @classmethod
+    def _dotted(cls, v: str) -> str:
+        if not re.fullmatch(r"[a-z_][a-z0-9_.]*:[a-z_][a-z0-9_]*", v):
+            raise ValueError("verifier is written module:function")
+        return v
 
 
 class Statement(_Model):
@@ -380,6 +439,9 @@ class Source(_Model):
     # Upstream files used as published (bundled under clinosim/codes/upstream/, or, for a fetch-required source, read
     # from the terminology cache). See docs/design-guides/upstream-files-spec.md.
     upstream_files: list[UpstreamFile] = Field(default_factory=list)
+    # A fetched-file source whose owner replaces the file at every update (see RollingFile); omitted = the file is
+    # pinned by the SHA-256 of its ``upstream_files`` entry.
+    rolling: RollingFile | None = None
     # True for a source no country needs: generation never asks for it, and the user may install it to override
     # a bundled source (for example their own SNOMED CT release over the bundled Global Patient Set).
     optional: bool = False
@@ -401,6 +463,13 @@ class Source(_Model):
             raise ValueError(f"{self.id}: a fetched-package source lists its packages")
         if self.handling == "fetched-file" and (self.distribution != "fetch-required" or not self.upstream_files):
             raise ValueError(f"{self.id}: a fetched-file source is fetch-required and lists upstream_files")
+        if self.rolling is not None:
+            if self.handling != "fetched-file" or len(self.upstream_files) != 1:
+                raise ValueError(f"{self.id}: a rolling source is a fetched-file source with one upstream file")
+            known = self.rolling.known_edition
+            link = re.fullmatch(self.rolling.link_pattern, self.upstream_files[0].url.rsplit("/", 1)[-1])
+            if link is None or link.group(1) != known or known not in self.upstream_files[0].file:
+                raise ValueError(f"{self.id}: the upstream file is the known edition {known} named as the link is")
         self.required_for = [c.lower() for c in self.required_for]
         if self.distribution == "fetch-required":
             if self.handling not in ("fetched-package", "fetched-file", "user-imported"):

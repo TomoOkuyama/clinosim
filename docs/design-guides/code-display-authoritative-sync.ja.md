@@ -111,8 +111,10 @@ scripts/
 
 「cross-check 済」は `_SYSTEMS_UNDER_CROSS_CHECK`
 (`tests/unit/codes/test_display_matches_authoritative.py`) に登録済みという意味。
-`clinosim/codes/authoritative/` の他の snapshot (RxNorm、厚労省 YJ マスター、
-医科診療行為マスター) は、この cross-check ではなくそれぞれの code system のテストが読む。
+`clinosim/codes/authoritative/` の他の snapshot (RxNorm、厚労省 YJ マスター) は、
+この cross-check ではなくそれぞれの code system のテストが読む。医科診療行為マスターは
+snapshot ではなく、利用者が取得する (Issue #4929)。読むのは
+`tests/unit/codes/test_procedure_codes_registered_2340.py` である。
 
 cross-check に system を加えるには、1 つの `authoritative/<system>_<source>.json`、
 `_SYSTEMS_UNDER_CROSS_CHECK` へのエントリ、および (スキーマが異なる場合)

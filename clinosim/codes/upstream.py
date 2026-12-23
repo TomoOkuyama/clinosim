@@ -32,7 +32,8 @@ from typing import IO, Any, Literal
 
 from clinosim.codes import fetched
 from clinosim.codes import sources as _sources
-from clinosim.codes.sources import FixedField, UpstreamFile, UpstreamMember
+from clinosim.codes.sources import FixedField, Source, UpstreamFile, UpstreamMember
+from clinosim.codes.terminology_cache import rolling_editions
 
 __all__ = [
     "UPSTREAM_DIR",
@@ -41,6 +42,7 @@ __all__ = [
     "file_path",
     "manifest_entry",
     "parse_count",
+    "read_file",
     "release",
     "row",
     "table",
@@ -112,6 +114,11 @@ def file_path(source_id: str, file: str | None = None, *, cache: str | Path | No
     entry = manifest_entry(source_id, file)
     if source.distribution == "bundled":
         return UPSTREAM_DIR / entry.file
+    if source.rolling is not None:  # the newest edition in the cache (spec upstream-files section 12)
+        editions = rolling_editions(source, cache=cache)
+        if editions:
+            return editions[0][1]
+        fetched.content_dir(source_id, cache=cache)  # raises FetchedContentMissingError with the guidance
     path = fetched.content_dir(source_id, cache=cache) / entry.file
     if not path.is_file():
         raise fetched.FetchedContentMissingError(
@@ -125,6 +132,19 @@ def file_path(source_id: str, file: str | None = None, *, cache: str | Path | No
             [fetched.Missing(source, "not-installed")],
         )
     return path
+
+
+def _rolling_entry(source: Source, entry: UpstreamFile, edition: str) -> UpstreamFile:
+    """The manifest entry of a rolling source as it reads for ``edition``: the file and member names the manifest gives
+    for its known edition carry the edition of the file at hand instead."""
+    assert source.rolling is not None
+    known = source.rolling.known_edition
+    return entry.model_copy(
+        update={
+            "file": entry.file.replace(known, edition),
+            "members": [m.model_copy(update={"name": m.name.replace(known, edition)}) for m in entry.members],
+        }
+    )
 
 
 def _verify(path: Path, entry: UpstreamFile) -> None:
@@ -171,6 +191,28 @@ def _read_rows(
         ident = fields[at].strip()
         if keys is None or ident in keys:
             out[ident] = dict(zip(header, fields, strict=True))
+    return out
+
+
+def _read_positioned(
+    lines: Iterable[str], member: UpstreamMember, keys: frozenset[str] | None, label: str
+) -> dict[str, Row]:
+    """The rows of a delimited text that has no header row, by key column; only the keys in ``keys`` when it is given.
+    The manifest names the columns that are kept by their 0-based position (``member.positions``) and the number of
+    fields every row has (``member.width``); a row of another width raises, so a file whose layout changed is noticed,
+    and a blank line is skipped."""
+    reader = csv.reader(lines, delimiter=_DELIMITERS[member.format], quoting=_QUOTING[member.format])
+    at = member.positions
+    key_at = at[str(member.key)]
+    out: dict[str, Row] = {}
+    for number, fields in enumerate(reader, 1):
+        if not fields:
+            continue
+        if len(fields) != member.width:
+            raise UpstreamFileError(f"{label}: row {number} has {len(fields)} fields, the layout has {member.width}")
+        ident = fields[key_at].strip()
+        if ident and (keys is None or ident in keys):
+            out[ident] = {name: fields[index] for name, index in at.items()}
     return out
 
 
@@ -296,10 +338,15 @@ def _read_xlsx(path: Path, entry: UpstreamFile, keys: frozenset[str] | None, lab
 def _parse_member(stream: IO[bytes], member: UpstreamMember, keys: frozenset[str] | None, label: str) -> Any:
     if member.format == "json":
         return json.load(stream)
-    text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
-    if member.format == "fixed-width":
-        return _read_fixed(text, member.fields, str(member.key), keys, label)
-    return _read_rows(text, member.format, str(member.key), keys, label, member.columns)
+    text = io.TextIOWrapper(stream, encoding=member.encoding, newline="")
+    try:
+        if member.format == "fixed-width":
+            return _read_fixed(text, member.fields, str(member.key), keys, label)
+        if member.positions:
+            return _read_positioned(text, member, keys, label)
+        return _read_rows(text, member.format, str(member.key), keys, label, member.columns)
+    except UnicodeDecodeError as exc:
+        raise UpstreamFileError(f"{label}: the text is not valid {member.encoding} ({exc})") from exc
 
 
 def _parse(path: Path, entry: UpstreamFile, member: str | None, keys: frozenset[str] | None) -> Any:
@@ -362,11 +409,29 @@ def table(
         if cache_key in _tables:
             return _tables[cache_key]
         path = file_path(source_id, entry.file, cache=cache)
-        _verify(path, entry)
+        source = _sources.source(source_id)
+        if source.rolling is not None:  # no pinned hash: the edition's checks ran when it was fetched or imported
+            entry = _rolling_entry(source, entry, path.parent.name.split("#", 1)[1])
+        else:
+            _verify(path, entry)
         parsed = _parse(path, entry, member, wanted)
         _tables[cache_key] = parsed
         _parses[(source_id, name or entry.file)] += 1
         return parsed
+
+
+def read_file(source_id: str, path: str | Path, edition: str | None = None, *, member: str | None = None) -> Any:
+    """Parse the file at ``path`` as the manifest describes ``source_id``, without the cache, the hash check or the
+    terminology cache's layout: how ``fetch`` and ``import`` check a file before they keep it. ``edition`` (a rolling
+    source) names the edition the file is, so its member name is found. Errors are :class:`UpstreamFileError`."""
+    source = _sources.source(source_id)
+    entry = manifest_entry(source_id)
+    if source.rolling is not None:
+        entry = _rolling_entry(source, entry, edition or source.rolling.known_edition)
+    try:
+        return _parse(Path(path), entry, member, None)
+    except zipfile.BadZipFile as exc:
+        raise UpstreamFileError(f"{Path(path).name} is not a zip archive ({exc})") from exc
 
 
 def release(source_id: str, member: str | None = None, *, file: str | None = None) -> None:

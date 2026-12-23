@@ -22,6 +22,7 @@ _STDLIB_RANDOM_ALLOWED: set[str] = set()
 
 # Spec §5: run metadata, CLI defaults and reports — not generation.
 _CLOCK_ALLOWED = {
+    "codes/terminology_cache.py",  # the date a fetched file was stored, written to its marker (not generation)
     "eval/engine.py",
     "modules/document/audit.py",
     "modules/document/narrative/passes.py",
