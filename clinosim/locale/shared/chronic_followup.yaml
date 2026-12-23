@@ -247,7 +247,7 @@ F32:  # Depression — single episode (Issue #1137 cluster axis 2)
   prescriptions_renewed: true
   visit_duration_minutes: 15
 
-F33:  # Recurrent depressive disorder (Issue #1137 cluster axis 2)
+F33:  # recurrent depression (Issue #1137 cluster axis 2)
   visit_reason:
     en: "Recurrent depression monitoring, PHQ-9 scoring, long-term antidepressant management"
     ja: "反復性うつ病性障害フォローアップ・PHQ-9 評価・長期抗うつ薬管理"

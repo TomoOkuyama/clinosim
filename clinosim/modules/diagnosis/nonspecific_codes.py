@@ -73,7 +73,7 @@ _VISIT_REASON_ZCODE_BASES: frozenset[str] = frozenset(
         "Z25",  # Immunization (viral, single)
         "Z26",  # Immunization (other infectious)
         "Z27",  # Immunization (combinations)
-        "Z28",  # Immunization not carried out
+        "Z28",  # vaccination not done
         "Z29",  # Prophylactic measures
         "Z71",  # Counseling
         "Z76",  # Other reason for encounter

@@ -45,7 +45,7 @@ metadata:
 procedure_note_codes:
   # === D: Diagnostic bedside procedures (検査) ===
   - D225    # 観血的動脈圧測定 / Arterial line
-  - D302    # 気管支ファイバースコピー / Bronchoscopy
+  - D302    # Bronchoscopy
   - D403    # 腰椎穿刺 / Lumbar puncture
   # === G: General bedside procedures (処置) ===
   - "G005-2"  # 中心静脈カテーテル挿入 / Central venous catheter insertion
@@ -53,12 +53,12 @@ procedure_note_codes:
   - J008      # 胸腔穿刺 / Thoracentesis
   - J010      # 腹腔穿刺 / Paracentesis
   - J019      # 持続的胸腔ドレナージ / Chest tube insertion
-  - J034      # イレウス用ロングチューブ挿入法 / Long tube for bowel obstruction
-  - "J034-2"  # 経鼻栄養・薬剤投与用チューブ挿入術 / Nasogastric tube insertion
+  - J034      # Long tube for bowel obstruction
+  - "J034-2"  # Nasogastric tube insertion
   - J038      # 人工腎臓 / Acute hemodialysis
-  - J044      # 救命のための気管挿管 / Endotracheal intubation
+  - J044      # Endotracheal intubation
   - J047      # カウンターショック / Electrical cardioversion
-  - J063      # 留置カテーテル設置 / Urinary catheter insertion
+  - J063      # Urinary catheter insertion
   # === K: Codes that are technically K-series but clinically bedside
   #        interventional procedures rather than OR surgeries. These
   #        emit a procedure_note (not operative_note) because they

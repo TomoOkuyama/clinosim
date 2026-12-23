@@ -20,7 +20,7 @@ encounter_type: medical
 requires_surgery: false
 readmission_eligible: true
 # Issue #1353: ``N10`` in this YAML represents the bacterial-infection form
-# of "Acute tubulo-interstitial nephritis" — i.e. acute pyelonephritis —
+# of the acute tubulo-interstitial forms — i.e. acute pyelonephritis —
 # for which empiric-antibiotic escalation is the guideline-directed
 # treatment (IDSA / JAID-JSC 2019 UTI guidelines). The drug-induced /
 # immune-mediated AIN form of the same WHO ICD-10 chapter (steroid +

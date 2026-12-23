@@ -57,7 +57,7 @@ workup:
 # patient's weight where the label says so).
 # Heparin (circuit anticoagulation). US: the Pfizer Heparin Sodium Injection
 # label (DailyMed set id 56dc3074-f1c5-45a3-b923-f1d14858e06d, openFDA
-# effective 2025-10-03), section 2 (Extracorporeal dialysis): a bolus of 25 to 30
+# effective 2025-10-03), section 2 (the dialysis dosing): a bolus of 25 to 30
 # units/kg, then 1,500 to 2,000 units/hour when the equipment maker gives no
 # recommendation (other labels of the drug refer to the equipment maker's
 # directions); the lower bound, the bolus, is given. JP: PMDA

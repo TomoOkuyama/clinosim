@@ -45,7 +45,7 @@ encounter:
   visit_reason:
     en: "Delivery (spontaneous vaginal delivery)"
     ja: "分娩 (自然分娩)"
-  admission_diagnosis_code: "O80"       # WHO ICD-10: Single spontaneous delivery
+  admission_diagnosis_code: "O80"       # WHO ICD-10: spontaneous single delivery
   # Z37.0 single live birth: the mother-side outcome of delivery. A secondary
   # diagnosis, never the principal or the sole one (ICD-10-CM Official
   # Guidelines I.C.15.b.5); the discharge diagnosis is the obstetric code above
@@ -256,11 +256,11 @@ complications:
   #     a cesarean; it is incoherent with a spontaneous vaginal delivery).
   # A row with neither key applies to every delivery.
   bernoulli_draws:
-    - code: "O24.9"     # Diabetes mellitus in pregnancy, unspecified
+    - code: "O24.9"     # diabetes in pregnancy, unspecified
       probability: 0.06
-    - code: "O14.9"     # Pre-eclampsia, unspecified
+    - code: "O14.9"     # pre-eclampsia, unspecified
       probability: 0.05
-    - code: "O42.9"     # Premature rupture of membranes, unspecified
+    - code: "O42.9"     # premature membrane rupture, unspecified
       probability: 0.05
     - code: "O60.1"     # Preterm labor with preterm delivery
       probability: 0.10

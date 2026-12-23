@@ -192,7 +192,7 @@ diagnostic:
   # Issue #1353: the ``interstitial_nephritis`` differential now emits the
   # ICD-10-CM code ``N14.1`` (Nephropathy induced by other drugs, medicaments
   # and biological substances) rather than ``N10``. ICD-10 ``N10`` in the
-  # WHO ICD-10 dictionary spans "Acute tubulo-interstitial nephritis"
+  # WHO ICD-10 dictionary spans the acute tubulo-interstitial forms
   # (both the bacterial pyelonephritis form and the drug/immune AIN form),
   # and clinical convention outside Japan reserves ``N10`` for acute
   # pyelonephritis specifically (see the primary code in

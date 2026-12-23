@@ -589,7 +589,7 @@ F32:  # Depressive episode (single)
     # Atypical augmentation — moderately severe / severe only.
     - {drug_id: mirtazapine, dose: "15mg", drug_class: "atypical_antidepressant", route: "PO", frequency: "nightly", probability: 0.06, requires_stage_in: ["PHQ-9 moderately severe", "PHQ-9 severe"]}
 
-F33:  # Recurrent depressive disorder — same three-class shape + severity gates as F32
+F33:  # recurrent depression — same three-class shape + severity gates as F32
   # Recurrent-episode cohort has slightly elevated augmentation
   # probability vs single-episode (treatment-resistance signal),
   # so the Mirtazapine + SNRI probabilities are higher here. The

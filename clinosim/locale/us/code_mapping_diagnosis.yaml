@@ -62,14 +62,14 @@ M17: "M17.9"        # Osteoarthritis of knee, unspecified
 # current clinical modeling depth (mood cohort without severity subtyping).
 F20: "F20.9"        # Schizophrenia, unspecified (Issue #2140)
 F31: "F31.9"        # Bipolar disorder, unspecified (Issue #2142)
-F32: "F32.9"        # Depressive episode, unspecified
+F32: "F32.9"        # depressive episode
 F33: "F33.9"        # Major depressive disorder, recurrent, unspecified
 
 # --- Oncology / obstetric chronic conditions (Issue #943) ---
 #     Category codes emitted as billable ICD-10-CM base (category is billable when
 #     the site is unspecified; NLM Clinical Tables verified). Site-specific leaves
 #     (e.g. C18.9) are unnecessary until the generator models subsite anatomy.
-C15: "C15.9"        # Malignant neoplasm of oesophagus, part unspecified (Issue #1311)
+C15: "C15.9"        # oesophagus cancer, part unspecified (Issue #1311)
 C16: "C16.9"        # Malignant neoplasm of stomach, unspecified (Issue #1311)
 C18: "C18.9"        # Malignant neoplasm of colon, unspecified
 C22: "C22.9"        # Malignant neoplasm of liver, not specified as primary or secondary
@@ -101,7 +101,7 @@ P22.0: "P22.0"       # Respiratory distress syndrome of newborn
 L20.9: "L20.9"       # Atopic dermatitis, unspecified
 L22:   "L22"         # Diaper dermatitis
 O03:   "O03.9"       # Spontaneous abortion → CM unspecified-outcome billable leaf
-O04:   "O04.5"       # Medical abortion → CM "with genital tract/pelvic infection" billable leaf
+O04:   "O04.5"       # medical abortion → CM "with genital tract/pelvic infection" billable leaf
                      # (US ICD-10-CM structures O04 into complication categories;
                      # O04.5 is the closest billable stand-in for uncomplicated
                      # induced termination when a specific complication is not
@@ -121,7 +121,7 @@ I21: "I25.2"        # Old myocardial infarction
 I26: "Z86.711"      # Personal history of pulmonary embolism
 I61: "Z86.73"       # Personal history of cerebral infarction without residual deficits
 I63: "Z86.73"       # Personal history of cerebral infarction without residual deficits
-I64: "I63.9"        # WHO-only "Stroke, not specified as haemorrhage or infarction" → CM Cerebral infarction, unspecified (I64 removed from CM; CMS folds unspecified stroke to I63.9)
+I64: "I63.9"        # WHO-only unspecified stroke → CM Cerebral infarction, unspecified (I64 removed from CM; CMS folds unspecified stroke to I63.9)
 I80: "Z86.718"      # Personal history of other venous thrombosis and embolism
 I82: "Z86.718"      # Personal history of other venous thrombosis and embolism
 M48: "Z87.311"      # Personal history of (healed) other pathological fracture (vertebral)

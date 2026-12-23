@@ -29,7 +29,7 @@ requires_surgery: false
 readmission_eligible: true
 
 icd_codes:
-  primary: "J69.0"  # Pneumonitis due to food and vomit
+  primary: "J69.0"  # aspiration pneumonitis
   variants:
     - {code: "J69.0", probability: 0.75}
     - {code: "J69.1", probability: 0.05}

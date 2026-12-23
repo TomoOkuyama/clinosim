@@ -125,7 +125,7 @@ bedside:
 # metabolic screen is a heel-prick blood spot (`anesthesia: none`, Issue #3257).
 #
 # `cpr` (Issue #3483) is recorded by the resuscitation enricher, not the
-# bedside dispatch: CPT 92950 (AMA CPT), K-code J046 非開胸的心マッサージ (the
+# bedside dispatch: CPT 92950 (AMA CPT), K-code J046 (the
 # 点数表 item billed for a closed-chest resuscitation; checked against the
 # 支払基金 診療行為マスター s_ALL20261102, 2026-11-21).
 #
