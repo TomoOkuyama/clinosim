@@ -4919,10 +4919,10 @@
 <td><code>rxnorm_rxnav_snapshot.json</code></td>
 </tr>
 <tr>
-<td>YJ / HOT (MHLW, MEDIS)</td>
+<td>YJ / HOT (MHLW; HOT7 is a system URI only)</td>
 <td><code>yj.yaml</code>, <code>hot7.yaml</code></td>
-<td><code>codes/yj.py</code> (formats, YJ master); products per drug in the <code>codes/drugs.py</code> catalog</td>
-<td><code>yj_mhlw_snapshot.json</code>, <code>yj_medis_hot_used.json</code>, <code>yj_medis_hot_20261031.json</code></td>
+<td><code>codes/yj.py</code> (formats, <code>is_verified_yj</code>); <code>codes/mhlw_price_list.py</code> (the bundled list); products per drug in the <code>codes/drugs.py</code> catalog</td>
+<td>the 薬価基準収載品目リスト workbooks under <code>codes/upstream/</code></td>
 </tr>
 <tr>
 <td>JLAC10 / JP-CLINS lab</td>
@@ -5160,10 +5160,10 @@
 <li><strong>Order.</strong> The most-used route comes first. <code>codes["yj"]</code> is that first code, for lookups that have no route.</li>
 <li><strong>Subcutaneous.</strong> <code>drugs.yaml</code> <code>refined_route_classes</code> names routes that a drug may code more finely than their class (<code>subcutaneous</code>: SC, SQ, subcutaneous, 皮下注; all of class <code>injection</code>). A drug whose <code>codes.yj</code> has a <code>subcutaneous</code> key is coded with that product for those routes and with its <code>injection</code> product for the others (<code>jp_drug_code</code>); a drug without the key is coded the same for every injection route. The refinement only narrows: an empty or unknown route (no route class) of a drug whose products are all injections gets its first, most used, product, so such a drug is never left uncoded by it. <code>heparin</code> is the case: its <code>injection</code> product is a heparin sodium injection (intravenous) and its <code>subcutaneous</code> product a heparin calcium injection (Issue #4671).</li>
 <li><strong>Choice.</strong> The product is the one that matches the simulator's usual dose. The original brand is preferred.</li>
-<li><strong>Verification.</strong> Every code is listed in the MHLW YJ master (snapshot: <code>codes/authoritative/yj_mhlw_snapshot.json</code>) and in the MEDIS 医薬品HOTコードマスター. Only the codes clinosim uses are shipped (<code>codes/authoritative/yj_medis_hot_used.json</code>, read by <code>is_verified_yj</code>; Issue #4026), not the complete code system; <code>tests/unit/codes/test_yj_used_subset_4026.py</code> fails when a catalog code is missing from it, and <code>codes/authoritative/README.md</code> ("Verifying a new YJ code") gives the procedure for a new code.</li>
+<li><strong>Verification.</strong> Every code is a row of the MHLW 薬価基準収載品目リスト, which clinosim bundles unmodified as the ministry published it (<code>codes/upstream/tp*.xlsx</code>; source <code>yj-mhlw-price-list</code>; read by <code>codes/mhlw_price_list.py</code>, and <code>is_verified_yj</code> is membership in it). <code>tests/unit/codes/test_yj_used_subset_4026.py</code> fails when a catalog or registry code is not a row of the list, and <code>codes/authoritative/README.md</code> ("Verifying a new YJ code") gives the procedure for a new code. No product name is a registry text: <code>yj.yaml</code> holds the codes and clinosim's own <code>en</code>, and the Japanese display of a code is the 品名 of its row, read at run time (the loader hook <code>_UPSTREAM_DISPLAYS</code>). A product the list does not hold is not used: when a code leaves the list (the ministry deletes a product), it is replaced by a listed product of the same ingredient, dosage form and strength, preferring the original (先発) product, then the brand-neutral 統一名収載 row; a drug with no such product (a vaccine, which has no price, is the usual case) gets no code and is emitted without a YJ coding (<code>vaccineCode.text</code> only for an immunization, the eCS <code>nocoded</code> slice for a medication), never with an invented code. MEDIS 医薬品HOTコードマスター names are not used (Issue #4928).</li>
 <li><strong>No product.</strong> A drug with no listed product for a route has no code there. It is emitted in the eCS <code>nocoded</code> slice.</li>
 <li><strong>Not used.</strong> A 7-digit YJ prefix is never a code, and <code>hot7.yaml</code> registers no codes.</li>
-<li><strong>Strength by dose.</strong> The catalog code is the product of the usual dose. A FHIR medication whose stated dose is an amount of mass is coded as the product that dose is a whole number of (the fit rule of <code>rxnorm_scd_selection</code> with its own <code>yj_strength_selection.tolerance</code>, a rounding allowance of 0.05 % of the count, and at most <code>yj_strength_selection.max_units</code> (10) units, a modelling choice that keeps a dose of dozens of tablets from being coded as a product: the fewest units win, so the largest listed strength that divides the dose is chosen): <code>jp_product_for_dose</code> selects it from <code>codes/data/yj_strengths.yaml</code> (per drug and route class: product code and strength per tablet or capsule, generated by <code>scripts/refresh_yj_strengths.py</code> from the MEDIS master, the original brand's products only). When no listed product fits the dose, the request is emitted without a product code (the eCS <code>nocoded</code> slice), never with a product of another strength. A code outside the table and a dose that is not an amount of mass (volume, rate, weight-based) keep the catalog code. Every code of the table is in <code>yj.yaml</code> and in the verified subset (Issue #4297).</li>
+<li><strong>Strength by dose.</strong> The catalog code is the product of the usual dose. A FHIR medication whose stated dose is an amount of mass is coded as the product that dose is a whole number of (the fit rule of <code>rxnorm_scd_selection</code> with its own <code>yj_strength_selection.tolerance</code>, a rounding allowance of 0.05 % of the count, and at most <code>yj_strength_selection.max_units</code> (10) units, a modelling choice that keeps a dose of dozens of tablets from being coded as a product: the fewest units win, so the largest listed strength that divides the dose is chosen): <code>jp_product_for_dose</code> selects it from <code>codes/data/yj_strengths.yaml</code> (per drug and route class: product code and strength per tablet or capsule, generated by <code>scripts/refresh_yj_strengths.py</code> from the 規格 column of the bundled list, the original brand's products only; a test checks every strength against the list). When no listed product fits the dose, the request is emitted without a product code (the eCS <code>nocoded</code> slice), never with a product of another strength. A code outside the table and a dose that is not an amount of mass (volume, rate, weight-based) keep the catalog code. Every code of the table is in <code>yj.yaml</code> and is a row of the list (Issue #4297).</li>
 </ul>
 <h3 id="36-value-sets">3.6 Value sets<a class="headerlink" href="#36-value-sets" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">groups</span><span class="p">:</span>
@@ -5342,7 +5342,7 @@
 </tr>
 <tr>
 <td><code>codes.yj</code>: <code>jp_drug_system_key(code)</code>, <code>is_verified_yj(code)</code></td>
-<td>registry key of a JP drug code by its format (YJ, HOT7 / HOT9 / HOT13); whether a YJ code is in the national YJ master</td>
+<td>registry key of a JP drug code by its format (YJ, HOT7 / HOT9 / HOT13); whether a YJ code is a row of the bundled 薬価基準収載品目リスト</td>
 <td><code>hot9</code> / <code>False</code></td>
 </tr>
 <tr>
@@ -5707,7 +5707,7 @@
 </tr>
 <tr>
 <td>YJ / HOT</td>
-<td>MHLW / MEDIS masters</td>
+<td>MHLW 薬価基準収載品目リスト</td>
 </tr>
 <tr>
 <td>JLAC10</td>

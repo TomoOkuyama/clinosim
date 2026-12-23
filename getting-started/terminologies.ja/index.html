@@ -4046,10 +4046,10 @@
 </ul>
 <p>CI では <code>--fail-on-newer</code> を付けると、新しい版があるソースが 1 つでもあれば終了コードが 0 以外になります。</p>
 <h2 id="同梱している抜粋の更新-メンテナ向け">同梱している抜粋の更新 (メンテナ向け)<a class="headerlink" href="#同梱している抜粋の更新-メンテナ向け" title="Permanent link">&para;</a></h2>
-<p>一部のソースは、検証済みの小さな抜粋または提供元のファイルとして同梱されています (LOINC、RxNorm、ICD-10-CM、MEDIS・厚労省の医薬品リスト など。<code>clinosim terminology status</code> で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。</p>
+<p>一部のソースは、検証済みの小さな抜粋または提供元のファイルとして同梱されています (LOINC、RxNorm、ICD-10-CM、厚労省の薬価基準収載品目リスト など。<code>clinosim terminology status</code> で確認できます)。リポジトリのクローンから、1 つのコマンドで提供元のサービスから作り直せます。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>rxnorm<span class="w"> </span>--dry-run<span class="w">      </span><span class="c1"># 提供元のサービスを読み、変わる内容を報告 (書き込まない)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>rxnorm<span class="w">                </span><span class="c1"># スナップショットを書き換える</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>medis-hot<span class="w"> </span>--<span class="w"> </span>--source<span class="w"> </span>MEDIS20261031.TXT<span class="w"> </span>--fetched<span class="w"> </span><span class="m">2026</span>-12-02<span class="w">   </span><span class="c1"># -- 以降はスクリプトへ渡す引数</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>terminology<span class="w"> </span>refresh<span class="w"> </span>yj-mhlw-price-list<span class="w">   </span><span class="c1"># スクリプトの無いソースは手作業の手順を表示する</span>
 </span></code></pre></div>
 <p>先に <code>clinosim/codes/sources.yaml</code> の版を変え、コマンドを実行し、差分を確認してから <code>pytest tests/unit/codes -k terminology</code> を実行します。機械可読な公開サービスが無いソース (CPT、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は<a href="../../design-guides/terminology-sources-spec.ja/#4d-同梱ソースの更新">用語体系ソース仕様 §4d</a>にあります。</p>
 <h2 id="オフラインエアギャップ環境">オフライン・エアギャップ環境<a class="headerlink" href="#オフラインエアギャップ環境" title="Permanent link">&para;</a></h2>

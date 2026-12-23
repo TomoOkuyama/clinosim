@@ -3929,7 +3929,7 @@
 <h1 id="recipe-add-a-drug">Recipe: add a drug<a class="headerlink" href="#recipe-add-a-drug" title="Permanent link">&para;</a></h1>
 <p>Japanese: <a href="../drug.ja/"><code>drug.ja.md</code></a>. Index: <a href="../"><code>README.md</code></a>.</p>
 <p><strong>What you add.</strong> One entry of the drug catalog (the internal <code>drug_id</code>, its English and Japanese names, the pointers to the RxNorm and YJ code tables, its drug classes) and the rows of the code tables and their authoritative snapshots that the entry points to. A drug in the catalog is not yet given to anyone: it is used by naming its <code>drug_id</code> in a disease protocol, a prophylaxis rule or a rule file (see "Use it" below), which is a separate change.</p>
-<p><strong>Worked example.</strong> <code>fondaparinux</code>, added on a throw-away copy of this branch that was not committed. RxCUI <code>321208</code> (RxNav <code>/REST/rxcui/&lt;name&gt;</code> and <code>/historystatus</code>, status Active, term type IN, read 2026-12-06); YJ <code>3339400G2025</code> (アリクストラ皮下注２．５ｍｇ), read in the MHLW drug-price list <code>tp20260612-01_05.xlsx</code> and in the MEDIS HOT master <code>MEDIS20261031.TXT</code>. The table below is what that example needed, in the order the first failing test appeared.</p>
+<p><strong>Worked example.</strong> <code>fondaparinux</code>, added on a throw-away copy of this branch that was not committed. RxCUI <code>321208</code> (RxNav <code>/REST/rxcui/&lt;name&gt;</code> and <code>/historystatus</code>, status Active, term type IN, read 2026-12-06); YJ <code>3339400G2025</code>, read in the MHLW drug-price list (the bundled <code>tp20261215-01_01.xlsx</code>..<code>tp20261215-01_02.xlsx</code> workbooks). The table below is what that example needed, in the order the first failing test appeared.</p>
 <h2 id="files-you-touch">Files you touch<a class="headerlink" href="#files-you-touch" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3962,32 +3962,20 @@
 <tr>
 <td>4</td>
 <td><code>clinosim/codes/data/yj.yaml</code> (JP only)</td>
-<td>The YJ code with <code>en</code> (the generic name) and <code>ja</code> (the product name of the MHLW list, verbatim)</td>
+<td>The YJ code with <code>en</code> (the generic name); no <code>ja</code>: the product name is the 品名 of the code's row of the bundled MHLW list</td>
 <td><code>tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py::test_catalog_yj_codes_name_their_drug</code> and <code>tests/unit/codes/test_yj_used_subset_4026.py</code></td>
 </tr>
 <tr>
 <td>5</td>
-<td><code>clinosim/codes/authoritative/yj_mhlw_snapshot.json</code> (JP only)</td>
-<td><code>codes.&lt;YJ&gt;</code> = <code>{ingredient, product}</code> from the MHLW drug-price list</td>
-<td><code>test_catalog_yj_codes_name_their_drug</code> (<code>KeyError</code> on the code)</td>
+<td><code>clinosim/codes/upstream/tp*.xlsx</code> (JP only)</td>
+<td>Not edited: the MHLW 薬価基準収載品目リスト is bundled as the ministry published it, and a YJ code must be a row of it (<code>clinosim/codes/authoritative/README.md</code>, "Verifying a new YJ code"). A drug with no listed product gets no YJ code</td>
+<td><code>tests/unit/codes/test_yj_used_subset_4026.py::test_every_catalog_and_registry_code_is_a_row_of_the_list</code> and <code>::test_gate_answers_follow_the_list</code></td>
 </tr>
 <tr>
 <td>6</td>
-<td><code>clinosim/codes/authoritative/yj_medis_hot_used.json</code> (JP only)</td>
-<td>Not edited by hand: <code>python scripts/refresh_authoritative_yj_used.py --source h&lt;YYYYMMDD&gt;/MEDIS&lt;YYYYMMDD&gt;.TXT --fetched &lt;date&gt;</code> after step 4, with the MEDIS master downloaded as <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/authoritative/README.md"><code>clinosim/codes/authoritative/README.md</code></a> ("Verifying a new YJ code") describes. It stops without writing when a code is not in the master</td>
-<td><code>tests/unit/codes/test_yj_used_subset_4026.py::test_every_catalog_and_registry_code_is_in_the_subset</code> and <code>::test_gate_answers_match_the_full_file</code>; <code>::test_subset_records_its_master_edition</code> pins the edition and the fetch date, so a refresh on another date edits that pin</td>
-</tr>
-<tr>
-<td>7</td>
 <td><code>tests/unit/codes/test_codes_yj_hot7_split.py</code> (JP only)</td>
 <td>The pinned total of YJ codes (its docstring lists each earlier change)</td>
 <td><code>TestFileSeparation::test_split_preserves_total_count</code></td>
-</tr>
-<tr>
-<td>8</td>
-<td>The table of <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/authoritative/README.md"><code>clinosim/codes/authoritative/README.md</code></a> and <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a></td>
-<td>The master edition and fetch date a refresh recorded (step 4 of "Verifying a new YJ code")</td>
-<td>Not gated by a test</td>
 </tr>
 </tbody>
 </table>
@@ -4002,16 +3990,16 @@
 <p>Name the drug through <code>drug_id</code>: in a disease protocol (<code>drugs.first_line</code>, <code>post_op</code>, <code>discharge_oral</code>, ...), in <code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code>, or in a rule file of <code>clinosim/modules/drug_safety/reference_data/</code>. A misspelt id (<code>fondaparinx</code> in the <code>hip_fracture</code> protocol of the example) loads without an error and is caught by <code>tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog</code>, which names the file and line. Using a drug in a protocol changes what is generated: that is a behavior change with its own evidence (cohort comparison, regression goldens).</p>
 <h2 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Read the codes from the authoritative source (RxNav, the MHLW list and the MEDIS master); never write a code from memory.</li>
-<li>Steps 2, 3 and 5, then 1 and 4, then 6 and 7.</li>
+<li>Read the codes from the authoritative source (RxNav and the bundled MHLW list); never write a code from memory.</li>
+<li>Steps 2 and 3, then 1 and 4, then 6.</li>
 <li>Run the check below.</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_drugs_catalog_1792.py<span class="w"> </span>tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py<span class="w"> </span>tests/unit/codes/test_codes_yj_hot7_split.py
 </span></code></pre></div>
-<p>The full unit suite (<code>pytest tests/unit</code>) passed on the example with rows 1 to 3 (US only: 23500 tests). With the JP rows added, the only failure was the pin of row 7, which was then changed and checked with the targeted tests above.</p>
+<p>The full unit suite (<code>pytest tests/unit</code>) passed on the example with rows 1 to 3 (US only: 23500 tests). With the JP rows added, the only failure was the pin of row 6, which was then changed and checked with the targeted tests above.</p>
 <h2 id="sources-the-entry-must-cite">Sources the entry must cite<a class="headerlink" href="#sources-the-entry-must-cite" title="Permanent link">&para;</a></h2>
-<p>An RxCUI cites RxNav (the snapshot row is the evidence); a YJ code cites the MHLW drug-price list and the MEDIS master edition; a class assignment that a rule depends on cites the label or guideline the rule cites.</p>
+<p>An RxCUI cites RxNav (the snapshot row is the evidence); a YJ code cites the MHLW drug-price list edition; a class assignment that a rule depends on cites the label or guideline the rule cites.</p>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/README.md"><code>clinosim/codes/README.md</code></a> (code tables), the header of <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/data/drugs.yaml"><code>clinosim/codes/data/drugs.yaml</code></a> (the schema), <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/codes/authoritative/README.md"><code>clinosim/codes/authoritative/README.md</code></a> (snapshots), and the recipe <a href="../interaction-rule/">add an interaction rule</a> for a drug that needs a new class.</p>
 

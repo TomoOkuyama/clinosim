@@ -4052,7 +4052,7 @@
 <td><code>tests/unit/simulator/test_home_drug_renal_review_4422.py</code></td>
 </tr>
 <tr>
-<td>支持療法の行がチアミンの後に投与するというプロトコルの指示は、チアミンがその前にオーダーされる場合にだけ置く (Issue #4426)。詳細または <code>dose_text</code> がチアミンを挙げる <code>order_protocols.admission_orders.supportive</code> の行には、同じ国の <code>drugs.first_line</code> にチアミンの項目があり、<code>place_admission_orders</code> はそれを支持療法の前に出す。アルコール離脱の生理食塩液 (「NS」、指示「チアミン投与後に投与」) は、US ではチアミン 100 mg 1 日 1 回 3 日間静注 (ASAM 2020 勧告 V.7「Typical dosing is 100 mg IV/IM per day for 3–5 days」)、JP ではチアミン塩化物塩酸塩 50 mg 1 日 1 回 3 日間静注 (メタボリン注射液50mg、YJ 3121400A4070。PMDA 添付文書 6. 用法及び用量「通常、成人1日1～50mgを皮下、筋肉内又は静脈内注射する。」。3 日間はモデルの選択) の後に投与する。</td>
+<td>支持療法の行がチアミンの後に投与するというプロトコルの指示は、チアミンがその前にオーダーされる場合にだけ置く (Issue #4426)。詳細または <code>dose_text</code> がチアミンを挙げる <code>order_protocols.admission_orders.supportive</code> の行には、同じ国の <code>drugs.first_line</code> にチアミンの項目があり、<code>place_admission_orders</code> はそれを支持療法の前に出す。アルコール離脱の生理食塩液 (「NS」、指示「チアミン投与後に投与」) は、US ではチアミン 100 mg 1 日 1 回 3 日間静注 (ASAM 2020 勧告 V.7「Typical dosing is 100 mg IV/IM per day for 3–5 days」)、JP ではチアミン塩化物塩酸塩 50 mg 1 日 1 回 3 日間静注 (チアミン塩化物塩酸塩注射液 50 mg、YJ 3121400A4011。PMDA 添付文書 6. 用法及び用量「通常、成人1日1～50mgを皮下、筋肉内又は静脈内注射する。」。3 日間はモデルの選択) の後に投与する。</td>
 <td>データ <code>modules/disease/reference_data/alcohol_withdrawal.yaml</code>、<code>codes/data/drugs.yaml</code>。<code>modules/order/engine.py::place_admission_orders</code></td>
 <td><code>tests/unit/modules/disease/test_thiamine_before_fluid_4426.py</code></td>
 </tr>

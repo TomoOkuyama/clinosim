@@ -3843,7 +3843,7 @@
 <p><code>clinosim/codes/data/*.yaml</code> は、シミュレータが出力するすべてのコードについて、
 <code>(code, en, ja, …)</code> を持つキュレーション済みの対応表を同梱している。このしくみを
 入れる前は、キュレーションした <code>display</code> と権威ある出典 (SNOMED CT International、
-WHO ICD-10、MHLW の YJ / MEDIS の用語集、HL7 / IETF の言語タグ) とのずれは、
+WHO ICD-10、MHLW の YJ の用語集、HL7 / IETF の言語タグ) とのずれは、
 FHIR validator が特定のリソースを指摘して初めて分かり、1 件ずつ潰すしかなかった。
 全件の検証実行で 6 つのコード体系にわたり数千件の display エラーが出たため、
 いまは出典のスナップショットと display を体系的に突き合わせている。</p>
@@ -3865,15 +3865,13 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  data/*.yaml                           # curated source of truth
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  authoritative/
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    README.md                           # index + fetch provenance
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  loader.py                             # lookup() は不変
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>tests/unit/codes/
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  test_display_matches_authoritative.py # cross-check
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>scripts/
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  refresh_authoritative_yj_used.py      # 抽出スクリプト (clinosim が使う YJ コード)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    &lt;system&gt;_&lt;source&gt;.json              # その他の snapshot (一覧は README.md)
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  loader.py                             # lookup() は不変
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>tests/unit/codes/
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  test_display_matches_authoritative.py # cross-check
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>scripts/
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  refresh_yj_strengths.py               # 同梱の薬価基準収載品目リストから YJ の規格を作る
 </span></code></pre></div>
 <h2 id="snapshot-形式">Snapshot 形式<a class="headerlink" href="#snapshot-形式" title="Permanent link">&para;</a></h2>
 <p>各スナップショットは、<code>metadata</code> ブロックと <code>concept</code> リストを持つ JSON である。<code>concept</code> リストには、clinosim が現在出力するコードだけを、差分が安定するようソート順で入れる。</p>
@@ -3891,7 +3889,7 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">"concept"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A04.7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enterocolitis due to Clostridium difficile"</span><span class="p">}]</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
 </span></code></pre></div>
-<p><code>metadata.clinosim_codes_missing_from_source</code> 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (<code>icd10_who_tx.json</code>) で、<code>clinosim_codes_in_source</code> も持つ。自身の code-system テストだけが読む snapshot (例: <code>yj_mhlw_snapshot.json</code>、<code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
+<p><code>metadata.clinosim_codes_missing_from_source</code> 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (<code>icd10_who_tx.json</code>) で、<code>clinosim_codes_in_source</code> も持つ。自身の code-system テストだけが読む snapshot (例: <code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
 <h2 id="cross-check-の判定">Cross-check の判定<a class="headerlink" href="#cross-check-の判定" title="Permanent link">&para;</a></h2>
 <p>キュレーション済み YAML の <code>(system, code)</code> の組ごとに、次の順で判定する。</p>
 <ol>
@@ -3910,11 +3908,11 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 <li><code>rationale</code>: 臨床上またはキュレーション上の理由 (自由記述)。ガイドライン、学会のスタイルガイド、具体的な臨床慣行を引用する。</li>
 <li><code>registered_at</code>: 上書きをレビューした日付 (ISO YYYY-MM-DD)。</li>
 </ul>
-<p>許可リストのファイルは、コード体系ごとに 1 つのキーを持つ。<code>yj</code> と <code>loinc</code> は空である (YJ の display はすべて MEDIS の販売名と一致し、LOINC の display はすべて LOINC の designation である)。<code>snomed-ct</code> には 2 項目 (<code>227037002</code>、<code>256349002</code>) があり、clinosim が意図する概念とは別の概念を指すアレルゲンのコードである。古い CIF を読み込めるように残してあり、置き換えを追跡している。許可リストは、下に示す登録済みの体系の cross-check が読む。</p>
+<p>許可リストのファイルは、コード体系ごとに 1 つのキーを持つ。<code>yj</code> と <code>loinc</code> は空である (YJ の display はレジストリの文言ではなく、同梱の薬価基準収載品目リストから読む。LOINC の display はすべて LOINC の designation である)。<code>snomed-ct</code> には 2 項目 (<code>227037002</code>、<code>256349002</code>) があり、clinosim が意図する概念とは別の概念を指すアレルゲンのコードである。古い CIF を読み込めるように残してあり、置き換えを追跡している。許可リストは、下に示す登録済みの体系の cross-check が読む。</p>
 <h2 id="refresh-の手順-メンテナー">Refresh の手順 (メンテナー)<a class="headerlink" href="#refresh-の手順-メンテナー" title="Permanent link">&para;</a></h2>
 <ol>
 <li>出典の新しい版を入手する。各出典のマニフェスト項目 (<code>clinosim/codes/sources.yaml</code>) が <code>refresh_script</code> または手作業の <code>refresh_procedure</code> を示す。<code>clinosim terminology refresh SOURCE_ID</code> はスクリプトを実行し、スクリプトが無ければ手順を表示する (<a href="../terminology-sources-spec.ja/">用語ソース仕様</a> 第 4d 節)。</li>
-<li>スクリプト (現在は YJ コード用の <code>scripts/refresh_authoritative_yj_used.py</code>) を実行するか、そのコード体系のスナップショットの手作業の手順に従う。</li>
+<li>スクリプト (現在は RxNorm 用の <code>scripts/refresh_rxnorm_scd.py</code>) を実行するか、そのコード体系のスナップショットの手作業の手順に従う。</li>
 <li><code>git diff clinosim/codes/authoritative/</code> で、変わった項目を確認する。</li>
 <li>コードごとに仕分ける。</li>
 <li><strong>権威側の新しい display が、キュレーション済みの display と一致するようになった</strong> → 対応不要。display が逆方向から収束した。以前ずれていたコードも cross-check の対象になる。</li>
@@ -3934,8 +3932,8 @@ FHIR validator が特定のリソースを指摘して初めて分かり、1 件
 <tbody>
 <tr>
 <td>YJ</td>
-<td>MEDIS HOT マスター抽出 (<code>yj_medis_hot_20261031.json</code>)</td>
-<td>cross-check 済</td>
+<td>無改変で同梱した厚労省の薬価基準収載品目リスト (<code>clinosim/codes/upstream/</code>。スナップショットもレジストリの文言もない)</td>
+<td>所有者のファイルから読む</td>
 </tr>
 <tr>
 <td>ICD-10 (WHO、MHLW)</td>

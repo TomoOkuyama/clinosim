@@ -4001,7 +4001,7 @@
 <p><code>clinosim/codes/data/*.yaml</code> ships curated <code>(code, en, ja, …)</code> mappings for
 every code the simulator emits. Prior to this framework, drift between the
 curated <code>display</code> strings and the authoritative source (SNOMED CT
-International, WHO ICD-10, MHLW YJ / MEDIS terminology, HL7 / IETF language
+International, WHO ICD-10, MHLW YJ terminology, HL7 / IETF language
 tags) was only discovered when the FHIR validator flagged a specific
 resource, one resource at a time. A full-set validation run reported
 thousands of display errors across six code systems, which is why the
@@ -4028,15 +4028,13 @@ displays are now checked systematically against snapshots of the sources.</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  data/*.yaml                           # curated source of truth
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  authoritative/
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    README.md                           # index + fetch provenance
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    yj_medis_hot_20261031.json          # YJ (MEDIS HOT master extract)
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    yj_medis_hot_used.json              # YJ codes clinosim uses (is_verified_yj)
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    &lt;system&gt;_&lt;source&gt;.json              # further snapshots (index in README.md)
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  loader.py                             # lookup() unchanged
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>tests/unit/codes/
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  test_display_matches_authoritative.py # the cross-check
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  authoritative_override_allowlist.yaml # clinical shorthand overrides
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>scripts/
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  refresh_authoritative_yj_used.py      # extraction script (YJ codes clinosim uses)
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    &lt;system&gt;_&lt;source&gt;.json              # further snapshots (index in README.md)
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  loader.py                             # lookup() unchanged
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>tests/unit/codes/
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>  test_display_matches_authoritative.py # the cross-check
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  authoritative_override_allowlist.yaml # clinical shorthand overrides
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>scripts/
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  refresh_yj_strengths.py               # YJ strengths from the bundled price list
 </span></code></pre></div>
 <h2 id="snapshot-format">Snapshot format<a class="headerlink" href="#snapshot-format" title="Permanent link">&para;</a></h2>
 <p>Every snapshot is a JSON document with a <code>metadata</code> block and a <code>concept</code>
@@ -4056,7 +4054,7 @@ sorted order (stable diffs):</p>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">"concept"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A04.7"</span><span class="p">,</span><span class="w"> </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enterocolitis due to Clostridium difficile"</span><span class="p">}]</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
 </span></code></pre></div>
-<p>The <code>metadata.clinosim_codes_missing_from_source</code> array records which clinosim codes the authoritative source does not list at extraction time. They are unverifiable (the test SKIPs them), but the record lets a future refresh decide whether to widen the fetch or accept the gap. The example above is the WHO ICD-10 snapshot (<code>icd10_who_tx.json</code>), which also carries <code>clinosim_codes_in_source</code>. A snapshot read only by its own code-system test (for example <code>yj_mhlw_snapshot.json</code>, <code>shinryo_koui_ssk_20261013_ja.json</code>) may carry no such keys and may list its entries under <code>codes</code> instead of <code>concept</code>.</p>
+<p>The <code>metadata.clinosim_codes_missing_from_source</code> array records which clinosim codes the authoritative source does not list at extraction time. They are unverifiable (the test SKIPs them), but the record lets a future refresh decide whether to widen the fetch or accept the gap. The example above is the WHO ICD-10 snapshot (<code>icd10_who_tx.json</code>), which also carries <code>clinosim_codes_in_source</code>. A snapshot read only by its own code-system test (for example <code>shinryo_koui_ssk_20261013_ja.json</code>) may carry no such keys and may list its entries under <code>codes</code> instead of <code>concept</code>.</p>
 <h2 id="cross-check-semantics">Cross-check semantics<a class="headerlink" href="#cross-check-semantics" title="Permanent link">&para;</a></h2>
 <p>For each <code>(system, code)</code> pair in the curated YAML:</p>
 <ol>
@@ -4087,7 +4085,7 @@ displays are deliberate shorthand); no system uses it today.</p>
 <li><code>registered_at</code>: date the override was reviewed (ISO YYYY-MM-DD).</li>
 </ul>
 <p>The allowlist file has one key per code system. <code>yj</code> and <code>loinc</code> are empty
-(every YJ display equals a MEDIS product name and every LOINC display is a
+(no YJ display is a registry text: the product names are read from the bundled price list; every LOINC display is a
 LOINC designation). <code>snomed-ct</code> has two entries, for allergen codes that denote
 another concept than the one clinosim means (<code>227037002</code>, <code>256349002</code>); they
 are kept so that old CIF files still load and are tracked for replacement. The
@@ -4098,8 +4096,7 @@ allowlist is read by the cross-check of the systems registered below.</p>
    (<code>clinosim/codes/sources.yaml</code>) names its <code>refresh_script</code> or its manual
    <code>refresh_procedure</code>; <code>clinosim terminology refresh SOURCE_ID</code> runs the script
    or prints the procedure (<a href="../terminology-sources-spec/">terminology sources spec</a> §4d).</li>
-<li>Run the script (today <code>scripts/refresh_authoritative_yj_used.py</code> for the YJ
-   codes) or follow the manual procedure for the snapshot of the code system.</li>
+<li>Run the script (today <code>scripts/refresh_rxnorm_scd.py</code> for RxNorm) or follow the manual procedure for the snapshot of the code system.</li>
 <li><code>git diff clinosim/codes/authoritative/</code> — inspect each changed entry.</li>
 <li>Per-code triage:</li>
 <li><strong>New authoritative display now matches curated</strong> → no action; the
@@ -4126,8 +4123,8 @@ allowlist is read by the cross-check of the systems registered below.</p>
 <tbody>
 <tr>
 <td>YJ</td>
-<td>MEDIS HOT master extract (<code>yj_medis_hot_20261031.json</code>)</td>
-<td>cross-checked</td>
+<td>the MHLW 薬価基準収載品目リスト, bundled unmodified (<code>clinosim/codes/upstream/</code>; no snapshot, no registry text)</td>
+<td>read from the owner's files</td>
 </tr>
 <tr>
 <td>ICD-10 (WHO, MHLW)</td>

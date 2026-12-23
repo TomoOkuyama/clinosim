@@ -4100,7 +4100,7 @@
 <li><code>refresh_script</code> を持つ同梱ソース (<code>bundled-registry</code>、<code>bundled-snapshot</code>) は、そのスクリプトを <code>refresh_args</code> 付きで実行する。<code>--dry-run</code> はそのまま渡され (読み取りと報告だけで書き込まない)、<code>--</code> 以降はスクリプトに変更なく渡される (ダウンロード済みのマスターが必要なスクリプトは、そのパスをここで受け取る)。</li>
 <li>スクリプトの無い同梱ソース (提供元に安定した機械可読のサービスが無い、または URL が変わるダウンロードファイルである) は、<code>refresh_procedure</code> を表示して終了コード 2 で終わる。同梱ソースはすべてスクリプトか手順のどちらかを持ち、ガードテストが確認する。</li>
 <li><code>fetched-package</code>、<code>user-imported</code>、<code>reference-only</code> のソースは拒否する。リポジトリには作り直さない (取得パッケージは <code>fetch</code> で入手する)。取得パッケージから同梱する抜粋の手順は、拒否のメッセージに添えて表示する。</li>
-<li>現在のスクリプト: RxNorm は <code>scripts/refresh_rxnorm_scd.py</code> (RxNav)、MEDIS の医薬品マスター (<code>medis-hot</code>) は <code>scripts/refresh_authoritative_yj_used.py</code> (MEDIS の規約のもとでメンテナがダウンロードするマスターファイル)。</li>
+<li>現在のスクリプト: RxNorm は <code>scripts/refresh_rxnorm_scd.py</code> (RxNav)、YJ の規格表は <code>scripts/refresh_yj_strengths.py</code> (同梱の薬価基準収載品目リストのワークブックから <code>yj_strengths.yaml</code> を書き直し、<code>--check</code> で検証する)。リスト自体 (<code>yj-mhlw-price-list</code>) にスクリプトはなく、メンテナが 4 つのワークブックを省が公開したまま差し替える。</li>
 <li>版が混在するスナップショットは <code>edition</code> (基準) と <code>later_editions</code> で記録する。現在これを必要とする出典は無い。</li>
 </ul>
 <p>同梱のスナップショット・レジストリ出典を新しい版に移す手順: マニフェストの <code>edition</code> (と、版を含むスナップショットのファイル名) を変え、<code>clinosim terminology refresh SOURCE_ID</code> を実行し、差分を確認し、レジストリファイルの <code>metadata.version</code>、<code>NOTICE</code>、<code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> を更新して、§8 のテストを実行する。</p>
@@ -4255,7 +4255,7 @@
 <li>validator は jpfhir-terminology を <code>jpfhir-terminology.r4#2.0.0</code> として展開するが URL は 2.2608.0 を配信する。意図的 (JP-CLINS パッケージが宣言する 2.0.0 依存はどのレジストリにもない)。マニフェストでは <code>alias_version</code> として保持する。ピンを新しいリリースでなく 2.2608.0 にしているのは、JP-CLINS 1.13.0 の検体検査 ValueSet が <code>JP_CLINS_ObsLabResult_CoreLabo_CS</code> をバージョン 2026.08 で指定しており、2.2608.0 (電子カルテ情報共有サービス 2026-09-01 リリース対応版、CLINS 1.13.0 対応) がそれを収め、後続リリース (2.2609.0〜2.2611.0) は新しい CoreLabo バージョンに置き換えているため。ピンを動かすのは、新しいバージョンを指定する JP-CLINS 改訂が出たときだけ。</li>
 <li>JP-CLINS 1.13.0 は 2 つの異なる tarball として配信されている。<code>.../clins/igv1.13.0/package.tgz</code> (SHA256 <code>37ac6859...</code>、package.json の date 20260831230235) と <code>.../clins/igv1/package.tgz</code> (SHA256 <code>1a3a77f9...</code>、date 20260831023035)。各 SHA256 は各 URL に対して正しい。決定: すべてを不変なバージョン付き URL (<code>igv1.13.0</code>) にそろえ、チャンネル URL は <code>mirror</code> のフォールバックにだけ残す。</li>
 <li><code>mhlw-echeckup-section-codes.yaml</code> は clinosim が書いたファイル (<code>internal_files</code> の項目) で、<code>metadata.version</code> は、従うパッケージを表す <code>jpfhir-eCheckup#1.7.0</code> であり、CodeSystem の版ではない。</li>
-<li><code>yj_strengths.yaml</code> と <code>rxnorm_scd.yaml</code> は <code>metadata.version</code> を持たない。代わりに <code>metadata</code> が出典を記録する (<code>yj_strengths.yaml</code>: MEDIS マスターの日付、<code>rxnorm_scd.yaml</code>: RxNav と取得日)。</li>
+<li><code>yj_strengths.yaml</code> と <code>rxnorm_scd.yaml</code> は <code>metadata.version</code> を持たない。代わりに <code>metadata</code> が出典を記録する (<code>yj_strengths.yaml</code>: 薬価基準収載品目リスト、<code>rxnorm_scd.yaml</code>: RxNav と取得日)。</li>
 </ul>
 
 
