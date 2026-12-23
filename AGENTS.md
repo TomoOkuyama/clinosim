@@ -458,7 +458,7 @@ A drug (RxNorm and YJ chain) or a lab (LOINC and JLAC10 chain) is more than its 
 ```yaml
 codes:
   N10:
-    en: "Acute tubulo-interstitial nephritis"   # ← required
+    en: "Acute pyelonephritis"                  # ← required
     ja: "急性腎盂腎炎"                         # ← optional
 ```
 
@@ -468,9 +468,9 @@ Add the new language key to entries in `clinosim/codes/data/*.yaml`:
 
 ```yaml
 N10:
-  en: "Acute tubulo-interstitial nephritis"
+  en: "Acute pyelonephritis"
   ja: "急性腎盂腎炎"
-  de: "Akute tubulointerstitielle Nephritis"   # ← new language
+  de: "Akute Pyelonephritis"   # ← new language
 ```
 
 The loader falls back to English if a requested language is missing.

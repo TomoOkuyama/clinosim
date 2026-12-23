@@ -20,9 +20,12 @@ def test_icd10_system_per_country() -> None:
     assert icd10_system("jp") == "icd-10-mhlw"
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_icd10_display_per_country_and_language() -> None:
+    from tests.owner_names import mhlw_name
+
     assert icd10_display("I10", "US", "en") == "Essential (primary) hypertension"
-    assert icd10_display("I10", "JP", "ja") == "本態性（原発性＜一次性＞）高血圧（症）"  # MHLW 2013 name
+    assert icd10_display("I10", "JP", "ja") == mhlw_name("I10")  # the ministry's name, read from its installed file
     assert icd10_display("Z99.99X", "US", "en") is None
     assert icd10_display("", "US", "en") is None
 

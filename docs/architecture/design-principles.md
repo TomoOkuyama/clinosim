@@ -663,7 +663,7 @@ Ground truth          Clinical process         EHR record
 (hidden, in CIF)      (simulated)              (output)
                                                
 Cause:                Presentation:            Admission Dx:
-  known disease   -->   symptoms/signs    -->    "Pneumonia, unspecified"
+  known disease   -->   symptoms/signs    -->    "Pneumonia" (J18.9)
   mixed causes    -->   overlapping Sx    -->    "Pneumonia" (may be wrong)
   unknown cause   -->   nonspecific Sx    -->    "Fever, unspecified"
                             |

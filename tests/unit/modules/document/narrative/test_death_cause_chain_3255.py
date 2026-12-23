@@ -119,7 +119,7 @@ def test_septic_shock_points_to_the_infection_as_underlying_cause() -> None:
     immediate, _ = build_dc_immediate_cause(None, ctx)
     underlying, _ = build_dc_underlying_cause(None, ctx)
     assert immediate == "Immediate cause of death: Severe sepsis with septic shock (R65.21)."
-    assert underlying == "Underlying cause of death: Sepsis, unspecified organism (A41.9)."
+    assert underlying == f"Underlying cause of death: {icd10_display('A41.9', 'US', 'en')} (A41.9)."
 
 
 def test_organ_failure_on_septic_shock_states_the_shock_between_them() -> None:
@@ -143,8 +143,8 @@ def test_japanese_certificate_uses_the_jp_codes() -> None:
     immediate, _ = build_dc_immediate_cause(None, ctx)
     underlying, _ = build_dc_underlying_cause(None, ctx)
     assert immediate.startswith("直接死因: 播種性血管内凝固症候群")
-    # Septic shock is MHLW R57.2 敗血症性ショック (Issue #3269).
-    assert "（D65）" in immediate and "（ア）の原因: 敗血症性ショック（R57.2）" in immediate
+    # Septic shock is MHLW R57.2, shown with the ministry's name (Issue #3269).
+    assert "（D65）" in immediate and f"（ア）の原因: {icd10_display('R57.2', 'JP', 'ja')}（R57.2）" in immediate
     assert underlying == "原死因: 敗血症（A41.9）。"
 
 

@@ -684,7 +684,7 @@ Ground truth          臨床プロセス          EHR レコード
 (hidden、CIF 内)      (シミュレート)         (出力)
 
 原因:                 呈示:                 入院 Dx:
-  既知疾患       -->    症状 / 徴候      -->    "Pneumonia, unspecified"
+  既知疾患       -->    症状 / 徴候      -->    "Pneumonia" (J18.9)
   混合原因       -->    重複症状          -->    "Pneumonia" (誤りかも)
   未知原因       -->    非特異的症状       -->    "Fever, unspecified"
                             |

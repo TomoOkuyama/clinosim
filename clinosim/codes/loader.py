@@ -97,8 +97,8 @@ class CodeSystem:
     @final
     def text(self, code: str, entry: dict[str, str], lang: str) -> str | None:
         """``entry`` in ``lang``; else the same code's ``lang`` text in a
-        sibling system (an ICD-10-CM code shared with WHO takes the MHLW
-        Japanese name, Issue #2360); else English; else ``None`` — never
+        sibling system (a system that shares codes with this one and holds its own
+        text for them, Issue #2360); else English; else ``None`` — never
         another language (spec §6, Issue #2395). ``lang`` is normalized the
         same way as every localized value (``countries.normalize_lang``)."""
         lang = normalize_lang(lang)

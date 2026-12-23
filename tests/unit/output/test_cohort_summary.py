@@ -146,10 +146,13 @@ def test_chronic_conditions_come_from_the_latest_record() -> None:
         assert [c["code"] for c in _build(order)["conditions"]["chronic"]] == ["I10"]
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_display_is_japanese_and_unknown_code_has_null_display() -> None:
+    from tests.owner_names import mhlw_name
+
     s = _build([_rec("P1", chronic=("I50", "Z99X"))], country="JP")
     by_code = {c["code"]: c for c in s["conditions"]["chronic"]}
-    assert by_code["I50.9"]["display"] == "心不全，詳細不明"
+    assert by_code["I50.9"]["display"] == mhlw_name("I50.9")
     assert by_code["Z99X"]["display"] is None
     assert s["language"] == "ja"
     us = _build([_rec("P1", chronic=("I50",))], country="US")

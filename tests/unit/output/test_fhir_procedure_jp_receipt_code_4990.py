@@ -9,6 +9,7 @@ from clinosim.codes.fetched import FetchedContentMissingError
 from clinosim.locale.procedure_receipt import jp_receipt_code, receipt_code_rows
 from clinosim.modules.output.fhir_r4.post_process.snomed_policy import apply_country_snomed_policy
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
+from tests.owner_names import ssk_name
 
 pytestmark = pytest.mark.unit
 
@@ -84,7 +85,7 @@ def test_an_examination_with_only_a_cpt_code_carries_the_receipt_code() -> None:
         pytest.skip("the JP packages are not fetched")
     coding = res["code"]["coding"]
     assert [(c["system"], c["code"]) for c in coding] == [(_MEDICAL, "160072210")]
-    assert coding[0]["display"] == "超音波検査（断層撮影法（心臓超音波検査を除く。））（その他の場合）（胸腹部）"
+    assert coding[0]["display"] == ssk_name("160072210")  # the master's name, read from the installed file
     assert res["code"]["text"]
 
 
@@ -102,7 +103,7 @@ def test_a_section_procedure_carries_the_master_name() -> None:
         pytest.skip("the JP packages are not fetched")
     coding = res["code"]["coding"]
     assert [(c["system"], c["code"]) for c in coding] == [(_MEDICAL, "160068410")]
-    assert coding[0]["display"] == "心電図検査（四肢単極誘導及び胸部誘導を含む最低１２誘導）"
+    assert coding[0]["display"] == ssk_name("160068410")
 
 
 def test_us_is_unchanged() -> None:

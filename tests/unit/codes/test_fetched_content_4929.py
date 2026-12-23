@@ -502,6 +502,9 @@ _AUTHORED = frozenset(
         "locale/shared/lab_display.yaml",
         "locale/shared/clinosim-procedure-phrase.yaml",
         "modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml",
+        # the plain textbook terms (a laboratory test, a drug substance, a short procedure name) that the owner-text
+        # policy of Issue #4935 lists so that they are not treated as an owner's text
+        "simulator/reference_data/owner_text_policy.yaml",
     }
 )
 _AUTHORED_LIMIT = 30
@@ -567,4 +570,4 @@ def test_every_code_resolves_in_the_installed_master_and_gives_the_names_the_reg
     names = japanese_names(list(chosen))
     assert set(names) == set(chosen) and all(v["ja"] for v in names.values())
     assert display("k-codes", "K0463", "ja") == names["K0463"]["ja"]
-    assert display("k-codes", "J063", "ja") == "留置カテーテル設置"
+    assert display("k-codes", "J063", "ja") == names["J063"]["ja"]

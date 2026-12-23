@@ -2,11 +2,10 @@
 
 The MHLW ICD-10 title is the coding display (``coding.display``); prose uses
 the clinical name of ``condition_label``. Before the fix Japanese narrative
-printed classification titles with their index notation
-(「本態性（原発性＜一次性＞）高血圧（症）」, 「アルツハイマー＜Alzheimer＞病の認知症
-（G30.-†）」, 「胃，部位不明」 for gastric cancer, 「急性腎不全，詳細不明」 on the
-death certificate), and the diabetic-retinopathy code E11.311 (ICD-10-CM) was
-printed on JP records as a second plain 「2型糖尿病」.
+printed classification titles with their index notation (the titles of I10 and
+of the Alzheimer dementia code, the gastric-cancer title with its site suffix,
+and the title of N19 on the death certificate), and the diabetic-retinopathy
+code E11.311 (ICD-10-CM) was printed on JP records as a second plain 「2型糖尿病」.
 """
 
 from __future__ import annotations
@@ -78,11 +77,14 @@ def test_short_name_resolves_the_most_specific_key_first() -> None:
 
 
 @pytest.mark.parametrize(("cm", "who"), [("E11.21", "E11.2"), ("E11.311", "E11.3"), ("E11.42", "E11.4")])
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_diabetes_complication_codes_are_mhlw_icd10(cm: str, who: str) -> None:
+    from tests.owner_names import mhlw_name
+
     assert map_diagnosis_code(cm, "JP") == who
     assert code_exists("icd-10-mhlw", who, exact=True)
-    # The coding display stays the official MHLW title.
-    assert icd10_display(who, "JP", "ja").startswith("２型＜インスリン非依存性＞糖尿病＜NIDDM＞，")
+    # The coding display stays the official MHLW title (the name in the ministry's installed table).
+    assert icd10_display(who, "JP", "ja") == mhlw_name(who)
 
 
 def test_diagnosis_coded_maps_the_internal_code_and_names_it() -> None:

@@ -148,7 +148,7 @@ Condition and Procedure resources emit dual `coding[]` entries:
 ```json
 {
   "coding": [
-    {"system": "icd-10", "code": "J44.1", "display": "その他の慢性閉塞性肺疾患"},
+    {"system": "icd-10", "code": "J44.1", "display": "<the ministry's Japanese name>"},
     {"system": "icd-10", "code": "J44.1", "display": "Other chronic obstructive pulmonary disease"}
   ],
   "text": "COPD（慢性閉塞性肺疾患）"

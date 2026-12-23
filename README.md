@@ -76,6 +76,14 @@ Prior-art comparison (Synthea): [docs/synthea-comparison.md](docs/synthea-compar
 
 If you train, evaluate or test on clinosim output (the presets `us-100`, `us-1000`, `jp-100`, `jp-1000` or your own cohort), read [Using the data](docs/reference/using-the-data.md) first: which fields are the generator's hidden truth and which are observed, where labels leak, how to split by patient, what "the same data" means, and how time and identifiers work. The [datasheet](docs/reference/datasheet.md) describes the presets and [Validation and limitations](docs/reference/validation-and-limitations.md) says what the data is calibrated to and what is not validated. The output contains codes and text from third-party terminologies; see [`NOTICE`](NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](THIRD_PARTY_TERMINOLOGIES.md).
 
+## Intended use and generated data
+
+clinosim generates synthetic patient records for evaluating and testing health software, for education and for research. It is not designed to be built into products. clinosim is MIT licensed and puts no conditions of its own on the data it generates.
+
+The generated data contains codes and names that belong to other organisations. Each output directory has a `THIRD_PARTY_NOTICES.txt` that lists them and the notices their owners ask for. Whoever uses or redistributes the data is responsible for those terms, and redistributing a generated dataset can carry more conditions than using it inside your own organisation.
+
+Some names are not shipped with clinosim and are installed on your machine with `clinosim terminology fetch`. For Japan these are the ICD-10 names and the names of the 医科診療行為マスター (medical procedure master); run `clinosim terminology fetch --country jp` once. See [Terminologies: obtaining and updating](docs/getting-started/terminologies.md).
+
 ## Learn more
 
 | Topic | Where |

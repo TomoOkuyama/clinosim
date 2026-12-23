@@ -16,6 +16,7 @@ from clinosim.modules.diagnosis.engine import get_current_diagnosis_code
 from clinosim.simulator.sepsis_severity import sepsis_severity_code
 from clinosim.types.diagnosis import DiagnosisCandidate, DifferentialDiagnosis
 from clinosim.types.encounter import MedicationAdministration, OrderResult, VitalSignRecord
+from tests.owner_names import mhlw_name
 
 pytestmark = pytest.mark.unit
 
@@ -103,9 +104,10 @@ def test_other_codes_pass_through() -> None:
     assert sepsis_severity_code("J18.9", vitals=_HYPOTENSIVE, mars=_NE, lab_results=[_lab("Lactate", 5.0)]) == "J18.9"
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_septic_shock_is_mhlw_r57_2() -> None:
     assert map_diagnosis_code("R65.21", "JP") == "R57.2"
-    assert display("icd-10", "R57.2", "ja") == "敗血症性ショック"
+    assert display("icd-10", "R57.2", "ja") == mhlw_name("R57.2")
     assert display("icd-10", "R57.2", "en") == "Septic shock"
     # Severe sepsis without shock stays SIRS of infectious origin with organ failure.
     assert map_diagnosis_code("R65.20", "JP") == "R65.1"

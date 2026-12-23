@@ -314,6 +314,19 @@ jobs:
       - name: Verify PyPI-compatible metadata
         if: ${{ !cancelled() }}
         run: twine check dist/*
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        # The next step builds the owners' name sets from the fetched files (Ministry ICD-10 table, WHO ICD-10
+        # package, procedure master); cached, keyed on the manifest.
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
+      - name: No owner text in the wheel and the source archive
+        # Issue #4935: the built wheel and sdist hold no name that belongs to a terminology owner whose file the user
+        # fetches (tests/unit/codes/test_owner_text_4935.py; the tree itself is scanned by the unit tests).
+        if: ${{ !cancelled() }}
+        run: CLINOSIM_DIST_DIR=dist pytest tests/unit/codes/test_owner_text_4935.py -q -k wheel_and_the_source_archive
       - name: Upload build artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

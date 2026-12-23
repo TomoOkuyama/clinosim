@@ -11,6 +11,7 @@ from clinosim.codes.icd10 import icd10_display, icd10_system
 from clinosim.locale.loader import map_diagnosis_code
 from clinosim.modules.disease.protocol import load_all_disease_protocols
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
+from tests.owner_names import mhlw_name
 
 pytestmark = pytest.mark.unit
 
@@ -47,14 +48,15 @@ def test_an_in_hospital_new_disease_is_coded_by_its_icd_code(country: str, expec
         ),
         ("US", "O24.9", "O24.919", "Unspecified diabetes mellitus in pregnancy, unspecified trimester"),
         ("JP", "O60.1", "O60.1", "早産"),
-        ("JP", "O42.9", "O42.9", "前期破水，詳細不明"),
+        ("JP", "O42.9", "O42.9", None),  # the ministry's name, read from its installed table
     ],
 )
 def test_pregnancy_complications_have_a_valid_coded_display(
-    country: str, code: str, emitted: str, display: str
+    country: str, code: str, emitted: str, display: str | None
 ) -> None:
     mapped = map_diagnosis_code(code, country)
     assert mapped == emitted
+    display = display or mhlw_name(emitted)
     assert icd10_display(mapped, country, "ja" if country == "JP" else "en") == display
 
 

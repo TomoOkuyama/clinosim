@@ -28,6 +28,7 @@ import pytest
 
 from clinosim.codes import lookup as code_lookup
 from clinosim.modules.output.fhir_r4.lib.common import build_diagnosis_codeable_concept
+from tests.owner_names import mhlw_name
 
 pytestmark = pytest.mark.unit
 
@@ -83,20 +84,15 @@ def test_jp_diagnosis_non_mhlw_system_emits_one_coding() -> None:
 # === MHLW-canonical Japanese displays for the four C-series cancer codes ===
 
 
-@pytest.mark.parametrize(
-    "code,expected_ja",
-    [
-        ("C18", "結腸の悪性新生物＜腫瘍＞"),
-        ("C34", "気管支及び肺の悪性新生物＜腫瘍＞"),
-        ("C50", "乳房の悪性新生物＜腫瘍＞"),
-        ("C61", "前立腺の悪性新生物＜腫瘍＞"),
-    ],
-)
-def test_cancer_c_series_ja_display_matches_mhlw_canonical(code: str, expected_ja: str) -> None:
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
+@pytest.mark.parametrize("code", ["C18", "C34", "C50", "C61"])
+def test_cancer_c_series_ja_display_matches_mhlw_canonical(code: str) -> None:
     """Pin the exact MHLW canonical Japanese display for each of the four
     C-series cancer codes emitted by FamilyMemberHistory. Any drift
     (「および」→「及び」regression, missing ``＜腫瘍＞`` suffix) re-introduces
-    the v19 189 Japanese-display validator errors."""
+    the v19 189 Japanese-display validator errors. The expected name is read
+    from the ministry's installed table."""
+    expected_ja = mhlw_name(code)
     assert code_lookup("icd-10", code, "ja") == expected_ja
     # Same via the MHLW alias (shares data via _SYSTEM_DATA_ALIASES).
     assert code_lookup("icd-10-mhlw", code, "ja") == expected_ja
@@ -120,22 +116,15 @@ def test_cancer_c_series_uses_kyuji_kanji_and_tumor_suffix() -> None:
 # === Round-trip through build_diagnosis_codeable_concept ===
 
 
-@pytest.mark.parametrize(
-    "code,expected_ja",
-    [
-        ("C18", "結腸の悪性新生物＜腫瘍＞"),
-        ("C34", "気管支及び肺の悪性新生物＜腫瘍＞"),
-        ("C50", "乳房の悪性新生物＜腫瘍＞"),
-        ("C61", "前立腺の悪性新生物＜腫瘍＞"),
-    ],
-)
-def test_mhlw_codeable_concept_carries_canonical_display(code: str, expected_ja: str) -> None:
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
+@pytest.mark.parametrize("code", ["C18", "C34", "C50", "C61"])
+def test_mhlw_codeable_concept_carries_canonical_display(code: str) -> None:
     """End-to-end: the same MHLW canonical display reaches ``coding[0].display``
     when a JP FamilyMemberHistory FHIR builder calls
     ``build_diagnosis_codeable_concept``. This is the surface the v19
     validator inspects."""
     cc = build_diagnosis_codeable_concept(code, "icd-10-mhlw", "JP")
-    assert cc["coding"][0]["display"] == expected_ja
+    assert cc["coding"][0]["display"] == mhlw_name(code)
 
 
 # === Issue #1766: unknown code → display is OMITTED, not literal placeholder ===

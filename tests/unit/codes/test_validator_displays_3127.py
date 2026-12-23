@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from clinosim.codes import display
+from clinosim.codes import display, icd10cm
 
 pytestmark = pytest.mark.unit
 
@@ -18,7 +18,7 @@ _ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 @pytest.mark.parametrize(
     ("system", "code", "lang", "expected"),
     [
-        ("icd-10-cm", "J18.9", "en", "Pneumonia, unspecified organism"),
+        ("icd-10-cm", "J18.9", "en", icd10cm.english_names(["J18.9"])["J18.9"]["en"]),  # the bundled CDC file
         ("icd-10-cm", "N10", "en", "Acute pyelonephritis"),
         ("loinc", "2324-2", "en", "Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma"),
         ("loinc", "3016-3", "en", "Thyrotropin [Units/volume] in Serum or Plasma"),

@@ -11,6 +11,7 @@ from clinosim.codes.fetched import FetchedContentMissingError
 from clinosim.locale.procedure_receipt import jp_receipt_code, receipt_code_rows
 from clinosim.modules.output.fhir_r4.post_process.snomed_policy import apply_country_snomed_policy
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
+from tests.owner_names import ssk_name
 
 pytestmark = pytest.mark.unit
 
@@ -78,8 +79,8 @@ def test_a_jp_procedure_carries_the_receipt_code_and_the_master_name() -> None:
         pytest.skip("the JP packages are not fetched")
     coding = res["code"]["coding"]
     assert [(c["system"], c["code"]) for c in coding] == [(_MEDICAL, "140013810")]
-    assert coding[0]["display"] == "留置カテーテル設置"
-    assert res["code"]["text"] == "留置カテーテル設置"
+    assert coding[0]["display"] == ssk_name("140013810")  # the master's name, read from the installed file
+    assert res["code"]["text"] == coding[0]["display"]
 
 
 def test_a_section_without_a_row_keeps_the_section_number() -> None:
@@ -106,7 +107,7 @@ def test_a_snomed_only_jp_procedure_gets_the_receipt_code_and_us_keeps_snomed() 
     except FetchedContentMissingError:
         pytest.skip("the JP packages are not fetched")
     assert [(c["system"], c["code"]) for c in resource["code"]["coding"]] == [(_MEDICAL, "140005610")]
-    assert resource["code"]["coding"][0]["display"] == "酸素吸入（１日につき）"
+    assert resource["code"]["coding"][0]["display"] == ssk_name("140005610")
     assert resource["code"]["text"] == "酸素投与"
     apply_country_snomed_policy(us, "US")
     assert us["code"]["coding"][0]["system"] == sct

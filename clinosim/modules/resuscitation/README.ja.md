@@ -8,7 +8,7 @@
 
 ## 範囲
 
-**対象**: `code_status` が蘇生処置を行う区分 (`resuscitation_rules.yaml` の `attempt_tier`) である入院または救急の死亡レコードに、死亡時刻 (入院エンカウンターの退院時刻) で終わる CPR の `ProcedureRecord` を 1 件 (`procedure_type: cpr`、US は CPT 92950、JP は K コード J046 非開胸的心マッサージ)、その間に投与したエピネフリンの `Order` と `MedicationAdministration` を記録する。CIF に完結して入るので、FHIR の Procedure / MedicationRequest / MedicationAdministration と死亡退院サマリーは既存の経路で読む。
+**対象**: `code_status` が蘇生処置を行う区分 (`resuscitation_rules.yaml` の `attempt_tier`) である入院または救急の死亡レコードに、死亡時刻 (入院エンカウンターの退院時刻) で終わる CPR の `ProcedureRecord` を 1 件 (`procedure_type: cpr`、US は CPT 92950、JP は K コード J046 (胸骨圧迫))、その間に投与したエピネフリンの `Order` と `MedicationAdministration` を記録する。CIF に完結して入るので、FHIR の Procedure / MedicationRequest / MedicationAdministration と死亡退院サマリーは既存の経路で読む。
 
 **行わないこと**: 蘇生処置を行わない方針 (DNAR、DNAR + DNI、緩和ケア) とコードステータスが不明な場合は蘇生を記録しない。生存した患者にも記録しない。気管挿管は追加しない (根拠にできる気道確保・リズムの記録がなく、すでに記録された気道はそのまま残す)。`epinephrine.min_age` (18) 未満の患者には CPR だけを記録し、エピネフリンは記録しない (1 mg は成人量で、小児の体重換算量はこの変更で確認していない)。
 

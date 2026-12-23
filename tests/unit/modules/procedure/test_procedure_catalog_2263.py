@@ -30,7 +30,7 @@ def test_engine_table_is_built_from_the_catalog() -> None:
     assert _BEDSIDE_PROCEDURES[0] == (
         "urinary_catheter",
         "51702",
-        "J063",  # 留置カテーテル設置 (Issue #2340; D002 is urine sediment)
+        "J063",  # indwelling urinary catheter placement (Issue #2340; D002 is urine sediment)
         "Urinary catheter insertion",
         "尿道カテーテル挿入",
         "none",
