@@ -657,6 +657,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#intended-use-and-generated-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intended use and generated data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-short-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3897,6 +3908,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#intended-use-and-generated-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intended use and generated data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-short-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4051,6 +4073,10 @@
 <h1 id="terminologies-obtaining-and-updating">Terminologies: obtaining and updating<a class="headerlink" href="#terminologies-obtaining-and-updating" title="Permanent link">&para;</a></h1>
 <p>clinosim writes codes (a lab test, a diagnosis, a drug) and the names that go with them from published code lists, called <strong>terminologies</strong> here (the <a href="../../reference/glossary/#codes-standards-and-data-formats">glossary</a> explains LOINC, JLAC10, ICD-10, FHIR, JP-CLINS and the other names on this page). Most of them ship inside clinosim. A few are published under terms that do not allow clinosim to hand them out, so you download them once with one command. This page says which is which, what to run for your country, and how to update.</p>
 <p>You do not need to know the code lists to follow it. If you only want to generate US data, you can skip everything below: nothing has to be downloaded.</p>
+<h2 id="intended-use-and-generated-data">Intended use and generated data<a class="headerlink" href="#intended-use-and-generated-data" title="Permanent link">&para;</a></h2>
+<p>clinosim generates synthetic patient records for evaluating and testing health software, for education and for research. It is not designed to be built into products. clinosim is MIT licensed and puts no conditions of its own on the data it generates.</p>
+<p>The generated data contains codes and names that belong to other organisations. Each output directory has a <code>THIRD_PARTY_NOTICES.txt</code> that lists them and the notices their owners ask for. Whoever uses or redistributes the data is responsible for those terms, and redistributing a generated dataset can carry more conditions than using it inside your own organisation.</p>
+<p>Some names are not shipped with clinosim and are installed on your machine with <code>clinosim terminology fetch</code>. For Japan these are the ICD-10 names and the names of the 医科診療行為マスター (medical procedure master); run <code>clinosim terminology fetch --country jp</code> once. The rest of this page says which terminology is which.</p>
 <h2 id="the-short-version">The short version<a class="headerlink" href="#the-short-version" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

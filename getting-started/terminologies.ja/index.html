@@ -3714,6 +3714,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#想定用途と生成データ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        想定用途と生成データ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#要点" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3868,6 +3879,10 @@
 <h1 id="用語体系の取得と更新">用語体系の取得と更新<a class="headerlink" href="#用語体系の取得と更新" title="Permanent link">&para;</a></h1>
 <p>clinosim は、公開されているコード表 (ここでは<strong>用語体系</strong>と呼びます) から、コード (検査、診断、薬) とその名前を出力します (<a href="../../reference/glossary.ja/">用語集</a>に LOINC、JLAC10、ICD-10、FHIR、JP-CLINS など、このページに出てくる名前の説明があります)。ほとんどは clinosim に同梱されています。いくつかは、公開元の条件のために clinosim が配布できないため、コマンド 1 つで一度だけダウンロードします。このページは、どれがどちらか、国ごとに何を実行するか、どう更新するかを説明します。</p>
 <p>コード表の知識は要りません。US データだけ生成するなら、以下はすべて読み飛ばせます。ダウンロードは不要です。</p>
+<h2 id="想定用途と生成データ">想定用途と生成データ<a class="headerlink" href="#想定用途と生成データ" title="Permanent link">&para;</a></h2>
+<p>clinosim は、医療ソフトウェアの評価・テスト、教育、研究のための合成患者記録を生成します。製品への組み込みを想定した設計ではありません。clinosim は MIT ライセンスで、生成したデータに clinosim 独自の条件は付けません。</p>
+<p>生成データには、ほかの組織が権利を持つコードと名称が含まれます。各出力ディレクトリの <code>THIRD_PARTY_NOTICES.txt</code> に、それらと、提供元が求める表示を一覧しています。データを利用または再配布する方が、それらの条件に責任を負います。生成したデータセットの再配布には、自組織内での利用より多くの条件が付くことがあります。</p>
+<p>一部の名称は clinosim に同梱されず、<code>clinosim terminology fetch</code> でお手元に導入します。日本向けでは ICD-10 の名称と医科診療行為マスターの名称がこれにあたり、<code>clinosim terminology fetch --country jp</code> を一度実行してください。このページの以降は、どの用語体系がどれにあたるかを説明します。</p>
 <h2 id="要点">要点<a class="headerlink" href="#要点" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
