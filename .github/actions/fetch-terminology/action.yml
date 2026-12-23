@@ -17,7 +17,8 @@
 # If the cache does not hold every package, the packages are first copied from the
 # maintainer's private CI mirror (a private repository read through a read-only deploy key
 # in $CLINOSIM_CI_MIRROR_KEY, set from the CI_TERMINOLOGY_DEPLOY_KEY secret at workflow
-# level). The mirror holds unmodified fetch-cache copies, and fetch verifies them against the
+# level). The mirror holds unmodified fetch-cache copies (a package directory, or for a fetched-file source such as
+# icd10-mhlw-ja the directory `<source id>#<edition>/` with the file in it), and fetch verifies them against the
 # pinned SHA256 like any other cached copy, so an upstream outage (jpfhir.jp) does not fail
 # CI. Without the key (forks), this step is skipped and fetch downloads from upstream.
 #

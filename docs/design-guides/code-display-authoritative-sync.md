@@ -37,8 +37,6 @@ clinosim/codes/
   data/*.yaml                           # curated source of truth
   authoritative/
     README.md                           # index + fetch provenance
-    icd10_who_tx.json                   # ICD-10 WHO, English displays
-    icd10_mhlw_2013_ja.json             # ICD-10 MHLW, Japanese displays
     yj_medis_hot_20261031.json          # YJ (MEDIS HOT master extract)
     yj_medis_hot_used.json              # YJ codes clinosim uses (is_verified_yj)
     <system>_<source>.json              # further snapshots (index in README.md)
@@ -140,8 +138,7 @@ allowlist is read by the cross-check of the systems registered below.
 | System | Source | Status |
 |---|---|---|
 | YJ | MEDIS HOT master extract (`yj_medis_hot_20261031.json`) | cross-checked |
-| ICD-10 (WHO) | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`), `en` displays | cross-checked |
-| ICD-10 (MHLW) | MHLW 基本分類表 2013 (`icd10_mhlw_2013_ja.json`), `ja` displays | cross-checked |
+| ICD-10 (WHO, MHLW) | the WHO package `fhir.tx.support.r4` and the MHLW 基本分類表 `kihon2013.xlsx`, fetched by the user; `icd-10.yaml` holds codes only (Issue #4930) | read from the owners' files |
 | LOINC | LOINC 2.83 release files, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | read from the owner's files |
 | ICD-10-CM | CDC FY2027 code descriptions, bundled unmodified (`clinosim/codes/upstream/`; no snapshot) | read from the owner's file |
 | BCP-47, MEDIS keyNo, RxNorm, JLAC10 | not cross-checked by this framework | not covered |

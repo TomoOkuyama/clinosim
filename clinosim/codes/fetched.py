@@ -27,7 +27,7 @@ from typing import Any, Literal, NoReturn
 
 from clinosim.codes import sources as _sources
 from clinosim.codes.sources import Source
-from clinosim.codes.terminology_cache import cache_dir, locate_package
+from clinosim.codes.terminology_cache import cache_dir, content_dir_name, locate_package
 from clinosim.countries import lang_for, normalize_lang
 from clinosim.datafiles import load_data_yaml
 
@@ -120,10 +120,6 @@ def required_sources(country: str) -> list[Source]:
     ]
 
 
-def _content_dir_name(source: Source) -> str:
-    return f"{source.id}#{source.edition or 'user'}"
-
-
 def _locate(source: Source, package_id: str | None, cache: str | os.PathLike[str] | None) -> Path | None:
     if source.packages:
         if package_id is None and len(source.packages) > 1:
@@ -133,7 +129,9 @@ def _locate(source: Source, package_id: str | None, cache: str | os.PathLike[str
             raise KeyError(f"source {source.id!r} has no package {package_id!r}")
         loc = locate_package(chosen[0], cache=cache)
         return loc.path if loc else None
-    target = cache_dir(cache) / _content_dir_name(source)
+    target = cache_dir(cache) / content_dir_name(source)
+    if source.handling == "fetched-file":  # every file the manifest lists must be there
+        return target if all((target / f.file).is_file() for f in source.upstream_files) else None
     return target if target.is_dir() and any(target.iterdir()) else None
 
 
@@ -244,6 +242,8 @@ def render_missing(missing: list[Missing], country: str, *, cache: str | os.Path
         key = "missing_not_acknowledged" if m.reason == "not-acknowledged" else "missing_not_installed"
         lines.append(message(key, lang, source=m.source.id, name=m.source.name, cache=cache_dir(cache)))
         lines.append(message("missing_fetch_command", lang, command=fetch_command(m.source, country.lower())))
+        if m.source.handling == "fetched-file":
+            lines += [message("missing_download", lang, url=f.url) for f in m.source.upstream_files]
         if m.source.id == SNOMED_SOURCE:
             lines.append(message("missing_snomed_input", lang))
         lines.append(message("missing_licence", lang, url=m.source.licence_url))

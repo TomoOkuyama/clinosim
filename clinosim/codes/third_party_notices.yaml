@@ -702,16 +702,19 @@ entries:
     countries: [jp]
     text: |
       Owner: World Health Organization
-      Bundled: codes, displays, definitions and inclusion terms of the codes clinosim emits, from
-        fhir.tx.support.r4 0.37.0 and tx.fhir.org (ICD-10-EN 2019-covid-expanded)
-        (clinosim/codes/authoritative/icd10_who_tx.json; clinosim/codes/data/icd-10.yaml).
+      Not bundled: the English titles of the ICD-10 codes clinosim emits. The user may fetch them (`clinosim terminology fetch
+        icd10-who`, also part of `clinosim terminology fetch --country jp`) from the package fhir.tx.support.r4 0.37.0
+        (package.json: license CC0-1.0, author FHIR Project; the ICD-10 content of the package is WHO's), and clinosim then
+        reads the title of each code from its CodeSystem-icd-10.json; without the package there is no WHO text. The code list
+        clinosim/codes/data/icd-10.yaml holds codes only.
       Pages read: https://www.who.int/standards/classifications/classification-of-diseases (when this file was first written, 2026-11-28)
         "ICD-11 is distributed under Creative Commons Attribution-NoDerivs 3.0 IGO license."
-        https://www.who.int/about/policies/publishing/copyright (read on 2026-12-18), section "Licensing of WHO Classifications": it lists the ICD,
+        https://www.who.int/about/policies/publishing/copyright (read on 2026-12-23), section "Licensing of WHO Classifications": it lists the ICD,
         the ICF and the ICHI, says they are available on the ICD-11 platform, and says: "They are licensed under the Creative Commons
         Attribution-NoDerivs 3.0 IGO (CC BY-ND 3.0 IGO) license and may be used for commercial and non-commercial purposes, provided
-        there is no adaptation of the codes and the work is appropriately cited." The page does not mention ICD-10.
-        Whether these statements apply to ICD-10 is not stated on the pages read.
+        there is no adaptation of the codes and the work is appropriately cited." The page also says: "Permission is required for commercial uses and licensing of WHO materials". It does not mention ICD-10.
+        https://terminology.hl7.org/6.4.0/ICD.html (read on 2026-12-23): "ICD-10 is (c)Copyright World Health Organization (WHO). WHO licenses its published material widely, in order to encourage maximum use and dissemination."
+        Whether the statements of the WHO page apply to ICD-10 is not stated on the pages read.
         Terms for ICD-10: not confirmed.
 
   - id: icd10-mhlw-ja
@@ -720,15 +723,19 @@ entries:
     countries: [jp]
     text: |
       Owner: 厚生労働省 (MHLW)
-      Bundled: official Japanese names of the ICD-10 codes clinosim emits, from 基本分類表 (ICD-10
-        2013年版準拠), kihon2013.xlsx (clinosim/codes/authoritative/
-        icd10_mhlw_2013_ja.json; clinosim/codes/data/icd-10.yaml); ingredient and
-        product names from 薬価基準収載品目リスト (令和8年6月12日適用)
+      Not bundled: the official Japanese names of the ICD-10 codes, from 基本分類表 (ICD-10 2013年版準拠), kihon2013.xlsx.
+        `clinosim terminology fetch --country jp` downloads the file from https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx
+        (SHA-256 b12a7a4c1560b1f6804d4c0d818d7b9c07a54c91352bb61f489c416912e9087f, retrieved on 2026-12-23) into the user's cache, and clinosim
+        reads each name from it as the file was published. The table is the Japanese version of the WHO classification (see the entry
+        ICD-10 (WHO)); the pages read do not say whether WHO's rights are covered by the ministry's terms of use, so the file is not shipped.
+      Bundled: ingredient and product names from 薬価基準収載品目リスト (令和8年6月12日適用)
         (clinosim/codes/authoritative/yj_mhlw_snapshot.json).
-      Page read on 2026-12-18: 「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
+      Page read on 2026-12-23: 「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
         「当ホームページで公開している情報（以下「コンテンツ」といいます。）は、特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます。」
         The further terms of the page are quoted in the entry for 厚生労働省・e-Stat below.
-        Whether the two Excel files carry their own rights notice was not checked.
+        https://www.mhlw.go.jp/toukei/sippei/ (read on 2026-12-23): 「世界保健機関（WHO）が作成した分類である」; the page carries no rights notice for the Excel file and no WHO notice.
+        The page states that the ICD-10 based table (平成27年総務省告示第35号) is 令和8年12月31日廃止予定 and that the ICD-11 based classification takes effect on 令和9年1月1日.
+        Whether the price-list Excel file carries its own rights notice was not checked.
 
   - id: cpt
     heading: 'CPT'

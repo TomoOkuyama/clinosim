@@ -106,6 +106,8 @@ def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
     and needs a licence acknowledgement."""
     required = [s for s in load_sources().sources if s.distribution == "fetch-required"]
     assert sorted(s.id for s in required) == [
+        "icd10-mhlw-ja",
+        "icd10-who",
         "jlac10",
         "jp-clins",
         "jp-core",
@@ -113,7 +115,7 @@ def test_the_fetch_required_sources_are_the_jamis_and_jlac10() -> None:
         "jpfhir-terminology",
         "snomed-ct",
     ]
-    jp = [s for s in required if s.id != "snomed-ct"]
+    jp = [s for s in required if s.id not in {"snomed-ct", "icd10-who"}]
     assert all(s.required_for == ["jp"] and not s.licence_acknowledgement_required for s in jp)
     snomed = next(s for s in required if s.id == "snomed-ct")
     assert snomed.optional and snomed.required_for == [] and snomed.licence_acknowledgement_required

@@ -266,14 +266,9 @@ files:
         ICD-10-CM is published in English only; the Japanese text of the codes that exist only in
         ICD-10-CM is clinosim translation (file header).
   icd-10.yaml:
-    en:
-      origin: snapshot
-      source: icd10-who
-      snapshots: ["icd10_who_tx.json"]
-    ja:
-      origin: snapshot
-      source: icd10-mhlw-ja
-      snapshots: ["icd10_mhlw_2013_ja.json"]
+    other:
+      origin: clinosim
+      note: "Codes only. The Japanese names are read from the ministry's table the user fetches (source icd10-mhlw-ja) and the English titles from the WHO package the user may fetch (source icd10-who); neither is shipped."
   icd10-condition-bodysite-crosswalk.yaml:
     other:
       origin: clinosim

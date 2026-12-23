@@ -42,7 +42,7 @@
 | 権威 | レジストリファイル | アクセサ | スナップショット |
 |---|---|---|---|
 | ICD-10-CM (CDC / NCHS) | `icd-10-cm.yaml` | `codes/icd10.py`、`codes/icd10cm.py` | なし: 無改変で同梱した CDC のファイル (`clinosim/codes/upstream/`) が英語名を供給する |
-| ICD-10 (WHO、MHLW 日本語名) | `icd-10.yaml` (alias `icd-10-mhlw`) | `codes/icd10.py` | `icd10_who_tx.json`、`icd10_mhlw_2013_ja.json` |
+| ICD-10 (WHO、MHLW 日本語名) | `icd-10.yaml` (コードのみ。alias `icd-10-mhlw`) | `codes/icd10.py`、`codes/icd10_text.py` | なし: 日本語名称は厚労省の表 `kihon2013.xlsx`、英語 title は WHO のパッケージ `fhir.tx.support.r4` で、どちらも利用者が取得する (取得型用語仕様 §4a) |
 | MEDIS 病名管理番号 | `icd10-medis-disease-keyno.yaml` | `codes/medis.py` | — |
 | LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | 無改変で同梱した LOINC 2.83 のファイル (`codes/upstream/`) |
 | SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | なし: 識別子のみ。表示文は利用者が取得した内容 (`codes/snomed_content.py`) |
@@ -125,7 +125,7 @@ codes:
 - `codes.<code>.en` は**必須**で、権威ソースの表示名 (SNOMED の preferred term など) と一致させる。他の言語は任意のキーとする。提供元のファイルを無改変で同梱している体系 (`codes/upstream/`。LOINC の Long Common Name、CDC や HL7 の表示名) は `en` を持たず、ローダーがそのファイルから読む。
 - コードデータを持たず URI だけ使う体系は、`_BUILTIN_URIS` (`codes/loader.py`) にキーで登録する。複数のキーでデータを共有する仕組みが 2 つある。
   - **データ alias** (`_SYSTEM_DATA_ALIASES`): 同じデータを別の URI で使う。例: `icd-10-mhlw` → `icd-10`。
-  - **参照の兄弟体系** (`_SYSTEM_LOOKUP_SIBLINGS`): 表示名の参照を別の体系にフォールバックさせる。例: `yj` → `hot7`、ICD-10-CM のコードが同じ WHO コードの MHLW 日本語名を使う。
+  - **参照の兄弟体系** (`_SYSTEM_LOOKUP_SIBLINGS`): 表示名の参照を別の体系にフォールバックさせる。例: `yj` → `hot7`、`icd-10` / `icd-10-mhlw` → `icd-10-cm` (ICD-10-CM と共有する WHO のコードは CDC の英語名を使う)。`icd-10-cm` から `icd-10` への兄弟は無く、WHO と MHLW の文言は米国の出力に届かない (Issue #4930)。
 - 生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに `slug_to_code` ブロックを置き、`slug_to_code` で読む。
 - `metadata.version` は、そのファイルを照合した `codes/authoritative/` のスナップショット、または読み込み元の `codes/upstream/` の同梱ファイルの版を、そのファイルの記録どおりに書く (例: `icd-10-cm.yaml` は同梱の CDC ファイルに対して `FY2027`、`loinc.yaml` は同梱の LOINC ファイルに対して `2.83`)。出力には出ない。`tests/unit/codes/test_code_file_versions_4027.py` が組み合わせを列挙し、版とスナップショットが食い違うと失敗する。スナップショットのないファイルは出典が示す版のままとする。
 

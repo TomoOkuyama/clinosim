@@ -22,10 +22,12 @@ from typing import Any
 from clinosim.codes import fetched
 from clinosim.codes.provenance import load_provenance, origin_of, provenance_table, registry_displays
 from clinosim.codes.refresh import RefreshRefusedError, plan_refresh
-from clinosim.codes.sources import Package, Source, load_sources
+from clinosim.codes.sources import Package, Source, UpstreamFile, load_sources
 from clinosim.codes.terminology_cache import (
     FetchError,
     cache_dir,
+    content_dir_name,
+    fetch_file,
     fetch_package,
     install_for_validator,
     locate_artifact,
@@ -63,11 +65,11 @@ def register(sub: argparse._SubParsersAction) -> None:
 
     fe = tsub.add_parser(
         "fetch",
-        help="Download fetched-package sources into the cache (SHA256 and version verified)",
+        help="Download fetched-package and fetched-file sources into the cache (SHA256 verified)",
         description=(
-            "Select by --country (the packages generation needs; add --with-validation for the packages "
-            "only the validators use) or by SOURCE_ID (every package of the source). Already installed "
-            "and verified packages are skipped."
+            "Select by --country (the packages and files generation needs; add --with-validation for the "
+            "packages only the validators use) or by SOURCE_ID (every package and file of the source). "
+            "Already installed and verified packages and files are skipped."
         ),
     )
     fe.add_argument("sources", nargs="*", metavar="SOURCE_ID", help="Source ids (see `clinosim terminology status`)")
@@ -234,6 +236,11 @@ def _source_report(source: Source, cache: str | None) -> dict[str, Any]:
                 "installed_version": loc.version if loc else None,
             }
         )
+    files = []
+    if source.handling == "fetched-file":
+        for entry in source.upstream_files:
+            path = cache_dir(cache) / content_dir_name(source) / entry.file
+            files.append({"file": entry.file, "url": entry.url, "installed": path.is_file(), "location": str(path)})
     ack = fetched.acknowledgement(source.id, cache=cache) if source.licence_acknowledgement_required else None
     return {
         "id": source.id,
@@ -250,6 +257,7 @@ def _source_report(source: Source, cache: str | None) -> dict[str, Any]:
         "license_handled_as": source.license.handled_as,
         "attribution": source.attribution,
         "packages": packages,
+        "files": files,
     }
 
 
@@ -272,7 +280,8 @@ def run_status(args: Any, parser: argparse.ArgumentParser) -> None:
                     if r["acknowledged_at"]
                     else "; licence NOT acknowledged"
                 )
-            print(f"  fetch-required for: {','.join(r['required_for'])}{ack_note}; owner's licence: {r['licence_url']}")
+            needed = ",".join(r["required_for"]) or "no country (optional)"
+            print(f"  fetch-required for: {needed}{ack_note}; owner's licence: {r['licence_url']}")
         if r["attribution"]:
             print(f"  attribution: {r['attribution']}")
         for p in r["packages"]:
@@ -283,28 +292,37 @@ def run_status(args: Any, parser: argparse.ArgumentParser) -> None:
             else:
                 state = "no URL pinned (not fetchable)"
             print(f"  package {p['id']}#{p['pinned_version']}: {state}")
+        for f in r["files"]:
+            print(f"  file {f['file']}: {'installed ' + f['location'] if f['installed'] else 'not installed'}")
 
 
-def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple[Source, Package]]:
+def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple[Source, Package | UpstreamFile]]:
+    """What ``fetch`` downloads: ``(source, package)`` for a fetched-package source and ``(source, file)`` for each file
+    of a fetched-file source."""
     manifest = load_sources()
     if args.sources and args.country:
         parser.error("give SOURCE_ID or --country, not both")
     if not args.sources and not args.country:
         parser.error("give --country XX or one or more SOURCE_ID (see `clinosim terminology status`)")
-    chosen: list[tuple[Source, Package]] = []
+    chosen: list[tuple[Source, Package | UpstreamFile]] = []
     if args.sources:
         known = {s.id: s for s in manifest.sources}
         for sid in args.sources:
             if sid not in known:
                 parser.error(f"unknown source {sid!r}; known: {sorted(known)}")
-            if known[sid].handling != "fetched-package":
-                parser.error(f"source {sid!r} is {known[sid].handling}; only fetched-package sources are fetched")
-            chosen += [(known[sid], p) for p in known[sid].packages]
+            if known[sid].handling not in ("fetched-package", "fetched-file"):
+                parser.error(
+                    f"source {sid!r} is {known[sid].handling}; only fetched-package and fetched-file sources "
+                    "are fetched"
+                )
+            chosen += _parts(known[sid])
         return chosen
     country = args.country.lower()
     for s in manifest.sources:
-        if s.handling == "fetched-package" and s.distribution == "fetch-required" and country in s.required_for:
-            chosen += [(s, p) for p in s.packages]  # everything a fetch-required source lists is required
+        if s.handling == "fetched-file" and country in s.required_for:
+            chosen += _parts(s)
+        elif s.handling == "fetched-package" and s.distribution == "fetch-required" and country in s.required_for:
+            chosen += _parts(s)  # everything a fetch-required source lists is required
         elif s.handling == "fetched-package" and country in s.countries:
             chosen += [(s, p) for p in s.packages if p.required_files or args.with_validation]
     if args.with_validation:
@@ -315,8 +333,15 @@ def _selected_packages(args: Any, parser: argparse.ArgumentParser) -> list[tuple
     if not chosen:
         optional = sorted(s.id for s in manifest.sources if s.optional and country in s.countries)
         hint = f"; optional sources you may fetch yourself: {', '.join(optional)}" if optional else ""
-        parser.error(f"no fetched-package source for country {args.country!r}{hint}")
+        parser.error(f"no fetched-package or fetched-file source for country {args.country!r}{hint}")
     return chosen
+
+
+def _parts(source: Source) -> list[tuple[Source, Package | UpstreamFile]]:
+    """Every package, or every file, a source lists."""
+    if source.handling == "fetched-file":
+        return [(source, f) for f in source.upstream_files]
+    return [(source, p) for p in source.packages]
 
 
 def _acknowledge_licences(args: Any, chosen: list[Source]) -> None:
@@ -397,10 +422,13 @@ def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
             return
     selected = _selected_packages(args, parser)
     _acknowledge_licences(args, [s for s, _ in selected])
-    for source, pkg in selected:
-        label = f"{source.id}: {package_dir_name(pkg)}"
+    for source, item in selected:
+        label = f"{source.id}: {item.file if isinstance(item, UpstreamFile) else package_dir_name(item)}"
         try:
-            path, downloaded = fetch_package(pkg, cache=args.dir, force=args.force)
+            if isinstance(item, UpstreamFile):
+                path, downloaded = fetch_file(source, item, cache=args.dir, force=args.force)
+            else:
+                path, downloaded = fetch_package(item, cache=args.dir, force=args.force)
         except FetchError as exc:
             failures += 1
             print(f"FAILED  {label}\n  {exc}", file=sys.stderr)

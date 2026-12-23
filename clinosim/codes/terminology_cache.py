@@ -29,13 +29,15 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from clinosim.codes.sources import Package
+from clinosim.codes.sources import Package, Source, UpstreamFile
 
 __all__ = [
     "CACHE_ENV",
     "FetchError",
     "Location",
     "cache_dir",
+    "content_dir_name",
+    "fetch_file",
     "fetch_package",
     "install_for_validator",
     "locate_artifact",
@@ -66,6 +68,11 @@ class Location:
 
 def package_dir_name(pkg: Package) -> str:
     return f"{pkg.id}#{pkg.version}"
+
+
+def content_dir_name(source: Source) -> str:
+    """A source's own directory in the cache: ``<source id>#<edition>`` (``user`` when it has no edition)."""
+    return f"{source.id}#{source.edition or 'user'}"
 
 
 def cache_dir(override: str | os.PathLike[str] | None = None) -> Path:
@@ -250,6 +257,47 @@ def fetch_package(
             staged.rename(target)
             return target, True
     raise FetchError(f"could not fetch {pkg.id}#{pkg.version}:\n  " + "\n  ".join(problems))
+
+
+def fetch_file(
+    source: Source,
+    entry: UpstreamFile,
+    *,
+    cache: str | os.PathLike[str] | None = None,
+    force: bool = False,
+) -> tuple[Path, bool]:
+    """Fetch one plain file of a ``fetched-file`` source into the cache; return ``(path, downloaded)``.
+
+    The file is the one ``entry`` (an ``upstream_files`` item of the manifest) names: it is downloaded from
+    ``entry.url`` and its bytes must match ``entry.sha256``. It lands, unmodified and under the file name the manifest
+    gives, in ``<cache>/<source id>#<edition>/`` atomically; a failed fetch leaves nothing behind. ``downloaded`` is
+    False when the file was already there and matched (idempotent).
+    """
+    target_dir = cache_dir(cache) / content_dir_name(source)
+    target = target_dir / entry.file
+    if not force and target.is_file() and _sha256(target) == entry.sha256:
+        return target, False
+    cache_dir(cache).mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache_dir(cache), prefix=".fetch-") as tmp_name:
+        download = Path(tmp_name) / "download"
+        actual = _download(entry.url, download)
+        if actual != entry.sha256:
+            raise FetchError(
+                f"SHA256 mismatch for {entry.url}: expected {entry.sha256}, got {actual}. The owner may have "
+                "published a new file; clinosim is verified against the pinned one only"
+            )
+        target_dir.mkdir(parents=True, exist_ok=True)
+        download.replace(target)
+    return target, True
+
+
+def _sha256(path: Path) -> str:
+    """The SHA-256 of a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(_CHUNK):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 # --------------------------------------------------------------------------- #

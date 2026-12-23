@@ -192,6 +192,26 @@ def _loinc_names(codes: list[str]) -> dict[str, dict[str, str]]:
     return loinc.english_names(codes)
 
 
+def _icd10_who_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    """The WHO key carries the same names as the Japanese key: English titles when the user fetched WHO's package,
+    Japanese names when the ministry's table is installed; a file that is not installed adds nothing."""
+    from clinosim.codes import icd10_text
+
+    english = icd10_text.english_titles(codes)
+    japanese = icd10_text.japanese_names(codes) if icd10_text.mhlw_installed() else {}
+    return {code: {**english.get(code, {}), **japanese.get(code, {})} for code in {*english, *japanese}}
+
+
+def _icd10_mhlw_names(codes: list[str]) -> dict[str, dict[str, str]]:
+    """The Japanese names (the fetched ministry table, required) and, when the user fetched WHO's package, the
+    English titles."""
+    from clinosim.codes import icd10_text
+
+    english = icd10_text.english_titles(codes)
+    japanese = icd10_text.japanese_names(codes)
+    return {code: {**english.get(code, {}), **japanese.get(code, {})} for code in {*english, *japanese}}
+
+
 def _us_core_category_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import us_core_package
 
@@ -204,12 +224,15 @@ def _us_core_documentreference_category_names(codes: list[str]) -> dict[str, dic
     return us_core_package.codesystem_displays("us-core-documentreference-category")
 
 
-# Code systems whose English display is read from the owner's file, bundled as published (``upstream_files`` in
+# Code systems whose text is read from the owner's file. Most are bundled as published (``upstream_files`` in
 # ``sources.yaml``; docs/design-guides/upstream-files-spec.md). The registry file lists the codes clinosim uses
-# (and clinosim's own wording in other languages); each reader returns ``{code: {"en": display}}``.
+# (and clinosim's own wording in other languages); each reader returns ``{code: {language: display}}``. The two ICD-10
+# systems are the exception: their files are the owners' and the user fetches them (``clinosim.codes.icd10_text``).
 _UPSTREAM_DISPLAYS: dict[str, Callable[[list[str]], dict[str, dict[str, str]]]] = {
     "cvx": _cvx_names,
     "icd-10-cm": _icd10cm_names,
+    "icd-10": _icd10_who_names,
+    "icd-10-mhlw": _icd10_mhlw_names,
     "loinc": _loinc_names,
     "us-core-category": _us_core_category_names,
     "us-core-documentreference-category": _us_core_documentreference_category_names,
@@ -248,12 +271,11 @@ _SYSTEM_LOOKUP_SIBLINGS: dict[str, tuple[str, ...]] = {
     # JP-specific detailed display already authored in the ICD-10-CM
     # yaml (「ニコチン依存症（紙巻きたばこ、合併症なし）」,「過体重」)
     # without fabricating WHO ICD-10 entries for codes that don't
-    # exist in WHO. The reverse fallback (``icd-10-cm`` → ``icd-10``)
-    # covers the opposite gap: WHO-only codes that a US narrative
-    # might encounter.
+    # exist in WHO. There is no reverse fallback (``icd-10-cm`` →
+    # ``icd-10``): WHO's text, and the MHLW Japanese names that ride on
+    # that registry, never reach US output (Issue #4930).
     "icd-10": ("icd-10-cm",),
     "icd-10-mhlw": ("icd-10-cm",),
-    "icd-10-cm": ("icd-10",),
 }
 
 
