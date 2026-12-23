@@ -54,6 +54,7 @@ Handling = Literal[
     "bundled-registry",  # codes and displays copied into codes/data/*.yaml
     "bundled-snapshot",  # verified extract kept in codes/authoritative/*.json (also feeds a registry)
     "fetched-package",  # a package the user fetches; never bundled
+    "fetched-file",  # a plain file (xlsx, zip, csv) the user fetches from the owner's site; never bundled
     "user-imported",  # a master the user obtains under their own license and imports
     "reference-only",  # only a URL / identifier is used; nothing is copied
     "bundled-upstream",  # the owner's file ships unmodified and is read at run time (spec upstream-files-spec)
@@ -220,17 +221,23 @@ class UpstreamFile(_Model):
     ``json`` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; no ``members``),
     ``zip-member`` (an archive; ``members`` lists what is read) or ``fhir-package`` (a ``.tgz`` FHIR package;
     ``members`` lists the JSON files read).
+    ``xlsx`` is an Excel workbook: ``sheet`` names the worksheet that is read, ``header_row`` (counted from 1,
+    default 1) is the row of column names, ``key`` names the key column and a row is read as
+    ``{column name: cell text}``.
     """
 
     file: str
     sha256: str
     url: str
     retrieved: datetime.date
-    format: Literal["tsv", "csv", "psv", "json", "zip-member", "fhir-package", "document"]
+    format: Literal["tsv", "csv", "psv", "json", "zip-member", "fhir-package", "document", "xlsx"]
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
     members: list[UpstreamMember] = Field(default_factory=list)
     encoding: Literal["utf-8-sig", "cp932"] = "utf-8-sig"
+    sheet: str | None = None
+    header_row: int = Field(default=1, ge=1)
+    text_column: str | None = None
     note: str | None = None
 
     @field_validator("sha256")
@@ -242,11 +249,18 @@ class UpstreamFile(_Model):
 
     @model_validator(mode="after")
     def _shape(self) -> UpstreamFile:
+        if self.format == "xlsx":
+            if not self.key or not self.sheet or self.members or self.columns:
+                raise ValueError(f"{self.file}: an xlsx file names its sheet and key column and lists no members")
+        elif self.sheet or self.header_row != 1:
+            raise ValueError(f"{self.file}: only an xlsx file names a sheet or a header row")
         if self.format in ("tsv", "csv", "psv"):
             if not self.key or self.members:
                 raise ValueError(f"{self.file}: a {self.format} file names its key column and lists no members")
             if self.columns and self.key not in self.columns:
                 raise ValueError(f"{self.file}: the key column {self.key!r} is not among its columns")
+        elif self.format == "xlsx":
+            pass  # checked above
         elif self.format in ("json", "document"):
             if self.members or self.key or self.columns:
                 raise ValueError(f"{self.file}: a {self.format} file lists no members, key or columns")
@@ -385,10 +399,14 @@ class Source(_Model):
                 feed.version = self.edition
         if self.handling == "fetched-package" and not self.packages:
             raise ValueError(f"{self.id}: a fetched-package source lists its packages")
+        if self.handling == "fetched-file" and (self.distribution != "fetch-required" or not self.upstream_files):
+            raise ValueError(f"{self.id}: a fetched-file source is fetch-required and lists upstream_files")
         self.required_for = [c.lower() for c in self.required_for]
         if self.distribution == "fetch-required":
-            if self.handling not in ("fetched-package", "user-imported"):
-                raise ValueError(f"{self.id}: a fetch-required source is fetched-package or user-imported")
+            if self.handling not in ("fetched-package", "fetched-file", "user-imported"):
+                raise ValueError(
+                    f"{self.id}: a fetch-required source is fetched-package, fetched-file or user-imported"
+                )
             if self.optional == bool(self.required_for):
                 raise ValueError(f"{self.id}: a fetch-required source lists required_for, or is optional (not both)")
             if not self.licence_url:

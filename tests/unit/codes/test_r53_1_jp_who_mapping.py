@@ -48,6 +48,5 @@ def test_who_icd10_yaml_has_r53_parent() -> None:
     codes = icd10.get("codes", {})
     assert "R53" in codes, (
         "Issue #332: R53.1 → R53 mapping target R53 must exist in "
-        "codes/data/icd-10.yaml with authoritative WHO display."
+        "codes/data/icd-10.yaml (codes only; the WHO title is the user's fetched package)."
     )
-    assert codes["R53"].get("en"), "R53 must carry en display"

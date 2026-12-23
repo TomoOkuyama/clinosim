@@ -43,6 +43,8 @@ class TestCodeSystemFiles:
             pytest.skip(
                 "identifiers only: SNOMED CT text is the user's fetched content, never a file of the repository"
             )
+        if path.name == "icd-10.yaml":
+            pytest.skip("codes only: the names are the owners' files the user fetches (test_fetched_content_4930.py)")
         if path.name in {"cvx.yaml", "us-core-category.yaml", "us-core-documentreference-category.yaml"}:
             pytest.skip("the English text is the owner's, read from the file bundled unmodified (upstream-files spec)")
         codes = load_data_yaml(path).get("codes", {})

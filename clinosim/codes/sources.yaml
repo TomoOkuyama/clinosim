@@ -592,27 +592,58 @@ sources:
 
   # ------------------------------------------------------------------ international
   - id: icd10-who
-    name: ICD-10 (WHO)
+    name: ICD-10 (WHO), English titles
     owner: World Health Organization
-    countries: ["*"]
-    handling: bundled-snapshot
+    countries: [jp]
+    handling: fetched-package
+    distribution: fetch-required
+    optional: true
+    licence_url: https://www.who.int/about/policies/publishing/copyright
+    licence_acknowledgement_required: false
     edition: "2019"
     notes: >-
-      The snapshot is the package fhir.tx.support.r4 0.37.0 filtered to the codes
-      clinosim emits; it states "ICD-10-EN 2019-covid-expanded" for later
-      additions and no edition for the package itself. icd-10.yaml also carries
-      the MHLW Japanese names (source icd10-mhlw-ja).
-    registry:
-      - {file: icd-10.yaml, version: WHO 2019}
-    snapshots:
-      - {file: icd10_who_tx.json, edition_text: fhir.tx.support.r4 0.37.0}
-    refresh_procedure: >-
-      Manual (no script yet). The snapshot is the package fhir.tx.support.r4 (packages.fhir.org) filtered to the codes of icd-10.yaml: fetch the package, read CodeSystem-icd-10.json, filter, and record the package version in the snapshot metadata and the edition_text here.
+      Not bundled and not needed to generate: the English title of an ICD-10 code (WHO ICD-10, the 2019 edition with the
+      later COVID-19 additions) is read from the package fhir.tx.support.r4 0.37.0, member package/CodeSystem-icd-10.json,
+      when the user has fetched it (`clinosim terminology fetch icd10-who`, also part of `clinosim terminology fetch
+      --country jp`). Japanese output takes its names from the MHLW table (source icd10-mhlw-ja). Without this package an
+      English request for a WHO ICD-10 code in Japanese output gets the code and no WHO text. clinosim's own list of the
+      ICD-10 codes it uses (clinosim/codes/data/icd-10.yaml) holds codes only: no title, definition, inclusion term or
+      property of the owner. The package is a collection of code systems for tx.fhir.org; ICD-10 is only one of its files.
+    packages:
+      - id: fhir.tx.support.r4
+        version: 0.37.0
+        url: https://packages2.fhir.org/packages/fhir.tx.support.r4/0.37.0
+        sha256: 4747a183f6bffafbbfe59d072b554a60c351687c4beec7b326f34e3bf830569e
+        role: the WHO ICD-10 English titles (CodeSystem-icd-10.json)
+        required_files:
+          - CodeSystem-icd-10.json
+        note: >-
+          The address redirects to the file (6,451,016 bytes, retrieved 2026-12-23). package.json: name fhir.tx.support.r4,
+          version 0.37.0, license CC0-1.0, author FHIR Project.
+    update_check:
+      kind: fhir-package-registry
+      scheme: semver
+      package_id: fhir.tx.support.r4
+      note: >-
+        https://packages.fhir.org/fhir.tx.support.r4 lists the published versions as JSON. A newer package is a decision:
+        the ICD-10 titles it carries must be compared with the pinned ones before the pin moves.
     license:
       name: not confirmed
       url: https://www.who.int/about/policies/publishing/copyright
-      read_on: 2026-11-28
-      note: The WHO pages read name a license for ICD-11 only; no license statement for ICD-10 was found.
+      read_on: 2026-12-23
+      statements:
+        - where: package.json of fhir.tx.support.r4 0.37.0 (the package that carries the ICD-10 file)
+          text: '"license" : "CC0-1.0", "author" : "FHIR Project"'
+        - where: https://terminology.hl7.org/6.4.0/ICD.html (HL7 Terminology, ICD page, read 2026-12-23)
+          text: 'ICD-10 is (c)Copyright World Health Organization (WHO). WHO licenses its published material widely, in order to encourage maximum use and dissemination.'
+          url: https://terminology.hl7.org/6.4.0/ICD.html
+      handled_as: not bundled
+      note: >-
+        The ICD-10 content of the package is WHO's, whatever licence the package itself names. The WHO copyright page
+        (read 2026-12-23) names the Creative Commons Attribution-NoDerivs 3.0 IGO licence for the classifications as
+        published on the ICD-11 platform and says permission is required for commercial uses of WHO materials; it does not
+        say which terms cover the ICD-10 titles. For that reason the titles are not bundled.
+    attribution: ICD-10, World Health Organization; read from the package fhir.tx.support.r4 (FHIR Project)
 
   - id: hl7-terminology
     name: HL7 Terminology (THO)
@@ -1042,18 +1073,59 @@ sources:
     name: ICD-10 basic classification table (Japanese names, ICD-10 2013 edition)
     owner: 厚生労働省 (MHLW)
     countries: [jp]
-    handling: bundled-snapshot
+    handling: fetched-file
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://www.mhlw.go.jp/chosakuken/index.html
+    licence_acknowledgement_required: false
     edition: "2013"
-    notes: The Japanese names are carried by icd-10.yaml (fed by icd10-who).
-    snapshots:
-      - {file: icd10_mhlw_2013_ja.json}
-    refresh_procedure: >-
-      Manual (no script: the owner publishes an Excel file at a fixed URL, kihon2013.xlsx, without a listing). Download it, read the sheet named in the snapshot metadata (columns code and name) for the codes of icd-10.yaml, rewrite icd10_mhlw_2013_ja.json, then run the display cross-check test.
+    notes: >-
+      Not bundled: `clinosim terminology fetch --country jp` downloads the owner's Excel file (kihon2013.xlsx, the
+      疾病、傷害及び死因の統計分類 basic classification table, ICD-10 2013 edition) from the owner's site and checks its
+      SHA-256. The Japanese name of each ICD-10 code in Japanese output is the コード名 cell of the row whose コード cell is
+      that code (sheet 基本分類表データ). The table is the Japanese version of the WHO classification, and the pages read
+      do not say whether WHO's rights are covered by the ministry's terms of use; for that reason it is not bundled. No
+      acknowledgement is asked: the owner requires no permission to download.
+      The ministry's page (https://www.mhlw.go.jp/toukei/sippei/) states that this ICD-10 based table (総務省告示 平成27年第35号)
+      is scheduled to be abolished on 令和8年12月31日 and that the ICD-11 based classification takes effect on 令和9年1月1日;
+      the file stays at its address and is the table clinosim's Japanese output follows until a later edition is chosen.
+    upstream_files:
+      - file: kihon2013.xlsx
+        sha256: b12a7a4c1560b1f6804d4c0d818d7b9c07a54c91352bb61f489c416912e9087f
+        url: https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx
+        retrieved: 2026-12-23
+        format: xlsx
+        sheet: 基本分類表データ
+        header_row: 1
+        key: コード
+        text_column: コード名
+        note: >-
+          The workbook as the ministry serves it (1,323,004 bytes, Last-Modified 2024-05-16). The first row names the
+          columns; コード is the ICD-10 code with its decimal point and コード名 is the Japanese name. The address under
+          /dl/ is 404; the file lives under /xls/.
+    update_check:
+      kind: none
+      expected_months: [1]
+      note: >-
+        The owner publishes the file at a fixed address with no listing; its page carries the planned change to the ICD-11
+        based classification on 令和9年1月1日 (read 2026-12-23), so the watch reminds in January to look.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
-      read_on: 2026-11-28
-      note: Whether the Excel file carries its own rights notice was not checked.
+      read_on: 2026-12-23
+      statements:
+        - where: https://www.mhlw.go.jp/chosakuken/index.html (read 2026-12-23)
+          text: '特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます'
+          url: https://www.mhlw.go.jp/chosakuken/index.html
+        - where: https://www.mhlw.go.jp/toukei/sippei/ (read 2026-12-23)
+          text: '世界保健機関（WHO）が作成した分類である'
+          url: https://www.mhlw.go.jp/toukei/sippei/
+      handled_as: not bundled
+      note: >-
+        The ministry's terms of use do not mention WHO or other third-party rights, and the pages read carry no rights notice
+        for the Excel file. The table is the Japanese version of the WHO classification, so it is fetched from the owner's
+        site and never shipped.
+    attribution: 厚生労働省 疾病、傷害及び死因の統計分類 基本分類表 (ICD-10 2013年版準拠)
 
   - id: cao-national-holidays
     name: 国民の祝日 (Japanese national holidays, 1955-2027)
@@ -1486,6 +1558,7 @@ sources:
 # a new file under codes/data cannot escape the consistency test.
 internal_files:
   - snomed-ct.yaml
+  - icd-10.yaml
   - clinosim-jp-eds-sections.yaml
   - clinosim-jp-medication-usage-codes.yaml
   - fhir-profiles-jp-clins.yaml

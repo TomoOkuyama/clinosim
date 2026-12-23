@@ -25,14 +25,16 @@
 | `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
 | `url` | 提供元が公開している場所 |
 | `retrieved` | そこから取得した日 |
-| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`document` (データと並べて置く文書。たとえば提供元のライセンス文。ハッシュを固定し、解析しない)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)。`fixed-width` のテキストはメンバーとしてのみ読む |
+| `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`document` (データと並べて置く文書。たとえば提供元のライセンス文。ハッシュを固定し、解析しない)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)、`xlsx` (Excel ブック。標準ライブラリのみで読む)。`fixed-width` のテキストはメンバーとしてのみ読む |
 | `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
 | `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
+| `text_column` | 呼び出し側がキーごとに 1 つの名称を読むとき、その名称が入っている列 (`icd10-mhlw-ja` の `xlsx`: 日本語名)。省略可 |
+| `sheet`、`header_row` | `xlsx` のとき、読むワークシートの名前と、列名の行 (1 から数える。既定 1)。`key` はキー列の名前で、1 行は `{列名: セルの文字列}`。セルはブックが保存している文字列 (数値は保存されている文字列)。日本語のブックがセルに付けるふりがなは文字列に含めない。同じキーがもう一度現れたら、区切り文字ファイルと同じく先の行を置き換える |
 | `encoding` | `tsv` / `csv` / `psv` (ファイル): 提供元が文字をどう符号化したか。`utf-8-sig` (既定) または `cp932` (Shift-JIS。日本の提供元がよく使う)。ディスク上のバイトは変換せず、読み込み時に復号する |
 | `members` | `zip-member` / `fhir-package` のとき、読むメンバー。各 `name`、`format` (`tsv`・`csv`・`psv`・`fixed-width`・`json`)、表なら `key` (と `columns`。`fixed-width` は `fields`) |
 | `fields` | `fixed-width` のメンバー (見出し行も区切りもない) のとき、列ごとに `name`・`start`・`end`。各行の文字位置で、1 から数え、両端を含み、提供元のレイアウト文書の書き方に合わせる。`end` を省くと行末まで。提供元が列をそろえるために足した空白は、値にもキーにも含めない |
 
-ファイルを同梱するソースは `handling: bundled-upstream`・`distribution: bundled` で、ファイルは `clinosim/codes/upstream/` に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (`us-core`) は `handling: fetched-package` と `packages` の固定を保ち、同じバイト列を `upstream_files` にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは `<用語キャッシュ>/<ソース ID>#<版>/` から読む。ソースの `license`・`attribution`・`edition` は [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) の置き場所のままで、通知 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、`clinosim/codes/third_party_notices.yaml`) に提供元の著作権表示とライセンスを載せる。
+ファイルを同梱するソースは `handling: bundled-upstream`・`distribution: bundled` で、ファイルは `clinosim/codes/upstream/` に置く。FHIR 検証器が用語キャッシュにパッケージを必要とするソース (`us-core`) は `handling: fetched-package` と `packages` の固定を保ち、同じバイト列を `upstream_files` にも載せる。両者の SHA-256 は同じで、テストが確かめる。取得必須ソースも同じ項目を持ち、ファイルは `<用語キャッシュ>/<ソース ID>#<版>/` から読む。`handling: fetched-file` の取得必須ソース (第 11 節の厚生労働省の表) では、これが `clinosim terminology fetch` のダウンロード対象の一覧でもある。各ファイルを `url` から取得し、固定した SHA-256 と一致したときだけ残す ([`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) 第 4a 節)。ソースの `license`・`attribution`・`edition` は [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) の置き場所のままで、通知 (`NOTICE`、`THIRD_PARTY_TERMINOLOGIES.md`、`clinosim/codes/third_party_notices.yaml`) に提供元の著作権表示とライセンスを載せる。
 
 `clinosim/codes/upstream/` は `.gitattributes` で `-text -diff` とし、git がバイト列を書き換えないようにする。sdist と wheel にもそのまま含まれる。
 
@@ -128,8 +130,8 @@ CodeSystem を追加するのは、その `copyright` 要素を読み、HL7 と 
 
 1. 機械可読のファイル (CSV、TXT、XLSX) として公開され、clinosim がその行を写すことになるものは、公開するページが PDL1.0 を適用し、その内容について第三者を挙げていない場合に、無変更で同梱して読む。同梱したファイルには出典の行だけが要る。
 2. 報告書や PDF から clinosim が転記または計算した値 (率、割合、qx の表、用量) は clinosim のデータのままにする。PDL1.0 では出典の行と、clinosim が編集したことの記載が要る。その記載は `NOTICE` (「厚生労働省・e-Stat の統計」で始まる項) と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` にあり、ファイルの冒頭は調査名を挙げる。
-3. 厚生労働省の ICD-10 日本語名称 (ソース `icd10-mhlw-ja`、Excel ファイル) は、所有者のファイルとしては同梱しない。clinosim が使うコードの抜粋スナップショット (`handling: bundled-snapshot`) を持ち、これは第 1 節の無変更同梱の規則の外にある。
-4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト `tp20260612-01_05.xlsx` (ソース `yj-mhlw-price-list`) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (`bundled-snapshot`) を持つ。
+3. 厚生労働省の ICD-10 日本語名称 (ソース `icd10-mhlw-ja`、Excel ファイル `kihon2013.xlsx`) は同梱せず、clinosim は抜粋も持たない (Issue #4930)。この表は WHO の分類の日本語版で、読んだページは、省の利用規約が WHO の権利に及ぶかどうかを述べていない。ソースは `fetched-file` で、`jp` で取得必須である。`clinosim terminology fetch --country jp` が省のサイトからファイルをダウンロードし (提供元はダウンロードに許可を求めていないので、確認は要らない)、`clinosim/codes/upstream.py` が用語キャッシュからシート `基本分類表データ` (見出し行 1、キー列 `コード`、名称列 `コード名`) を読み、`clinosim/codes/data/icd-10.yaml` はコードのみを持つ。省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記す。後の版を選ぶまでファイルは同じ場所に残る。
+4. ページは PDL1.0 を適用するが製造販売業者名を含むファイル、またはその一覧ページを読んでいないファイルは、ページを読むまで所有者のファイルとしては同梱しない。薬価基準収載品目リスト `tp20260612-01_05.xlsx` (ソース `yj-mhlw-price-list`) がこれに当たる。この版の一覧ページは見つからず、XLSX を読むには clinosim の依存に含まれない読み取り手段が要る。clinosim は抜粋スナップショット (`bundled-snapshot`) を持つ。XLSX を読む手段は `upstream.py` の `format: xlsx` として用意できたので、残る理由は一覧ページである。
 
 ## 12. LOINC (Regenstrief Institute)
 

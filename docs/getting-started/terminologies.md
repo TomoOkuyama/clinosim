@@ -25,16 +25,26 @@ The list of every terminology clinosim uses is one file, `clinosim/codes/sources
 | `bundled-upstream` | the owner's published file is carried unmodified (under `clinosim/codes/upstream/`) and the names are read from it | nothing; it comes with `pip install clinosim` |
 | `bundled-registry`, `bundled-snapshot` | clinosim carries only the extract it needs: the codes and names it can emit, not the whole list | nothing; it comes with `pip install clinosim` |
 | `fetched-package` | a downloadable package that is **not** kept in the repository or the PyPI package | fetch it (below) |
+| `fetched-file` | a single file the owner publishes (an Excel workbook, for example) that is **not** kept in the repository or the PyPI package; fetch downloads it from the owner's site and checks its SHA256 | fetch it (below) |
 | `user-imported` | a content set you hold under your own licence. SNOMED CT is the one such source, and it is optional: US names come from the bundled SNOMED CT Global Patient Set | only if you hold a SNOMED CT licence: `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` (a release you downloaded) or `--tx-server URL` (a terminology server you are licensed to use) |
 | `reference-only` | only an identifier or URL is used | nothing |
 
-For Japan, the packages you fetch are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):
+For Japan, `clinosim terminology fetch --country jp` fetches the packages below and two ICD-10 name lists. The packages are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):
 
 | Package | What clinosim reads from it | Fetched by |
 |---|---|---|
 | JP-CLINS (`clinical-information-sharing`) | the structure of the Japanese laboratory result record | `--country jp` |
 | jpfhir-terminology | the 17-digit JLAC10 laboratory code lists | `--country jp` |
 | JP Core, JP-eCheckup | only the FHIR validator uses them | `--country jp --with-validation` |
+
+The two ICD-10 name lists are not shipped either, because they are the World Health Organization's classification (the Japanese one is its translation by the Ministry of Health, Labour and Welfare):
+
+| File | What clinosim reads from it | Fetched by |
+|---|---|---|
+| the Ministry's ICD-10 basic classification table (`kihon2013.xlsx`, downloaded from mhlw.go.jp) | the Japanese name of every ICD-10 diagnosis code in Japanese output; required for JP | `--country jp` |
+| WHO ICD-10 English titles (package `fhir.tx.support.r4`, about 6 MB) | the English title of an ICD-10 code in Japanese output; optional: without it an English request for such a code gets the code and no WHO text | `--country jp` (or `clinosim terminology fetch icd10-who`) |
+
+The Ministry's page states that this ICD-10 based table is scheduled to be abolished on 2026-12-31 and that the ICD-11 based classification takes effect on 2027-01-01; the file stays at its address, and clinosim keeps following it until a later edition is chosen. US data uses ICD-10-CM, whose English names ship inside clinosim, and needs neither list.
 
 For the US, the US Core implementation guide and the FHIR validator program (a Java file) are fetched with `--country us --with-validation`; US generation itself needs neither.
 
@@ -73,6 +83,8 @@ requires either:
   - set $CLINOSIM_JP_CLINS_PKG_DIR to a directory holding the package files.
 `clinosim terminology status --country jp` shows what is installed.
 ```
+
+A JP run that finds the ministry's table missing stops the same way, naming the source `icd10-mhlw-ja`, the command `clinosim terminology fetch --country jp`, the address the file is downloaded from and the owner's licence page; nothing is generated and no other text is used instead. Run the command and start again.
 
 Run the first command and start again. `--allow-legacy` exists only so that automated tests can run without the packages; it makes the JP laboratory codes the old 5-digit form that JP-CLINS does not accept, so do not use it to produce data.
 

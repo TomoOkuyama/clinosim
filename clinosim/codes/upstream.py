@@ -20,8 +20,10 @@ import csv
 import hashlib
 import io
 import json
+import re
 import tarfile
 import threading
+import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 from collections.abc import Iterable
@@ -194,6 +196,103 @@ def _read_fixed(
     return out
 
 
+_XLSX_MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+_XLSX_REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+_XLSX_PKG_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+_CELL_REF = re.compile(r"^([A-Z]+)")
+
+
+def _xlsx_column(ref: str) -> int:
+    """The 0-based column number of a cell reference (``A1`` -> 0, ``AB7`` -> 27)."""
+    letters = _CELL_REF.match(ref)
+    if letters is None:
+        raise UpstreamFileError(f"unreadable cell reference {ref!r}")
+    number = 0
+    for char in letters.group(1):
+        number = number * 26 + ord(char) - 64
+    return number - 1
+
+
+def _xlsx_text(node: ET.Element) -> str:
+    """The text of a shared string or inline string: its plain and rich-text runs, not the phonetic guide (``rPh``) a
+    Japanese workbook adds beside the text."""
+    return "".join(t.text or "" for t in node.findall(f"{_XLSX_MAIN}t")) + "".join(
+        t.text or "" for run in node.findall(f"{_XLSX_MAIN}r") for t in run.findall(f"{_XLSX_MAIN}t")
+    )
+
+
+def _xlsx_sheet_path(archive: zipfile.ZipFile, sheet: str, label: str) -> str:
+    """The archive path of the worksheet named ``sheet`` (workbook.xml names it, its relationship file locates it)."""
+    workbook = ET.fromstring(archive.read("xl/workbook.xml"))
+    rel_id = next(
+        (s.get(f"{_XLSX_REL}id") for s in workbook.iter(f"{_XLSX_MAIN}sheet") if s.get("name") == sheet), None
+    )
+    if rel_id is None:
+        names = [s.get("name") for s in workbook.iter(f"{_XLSX_MAIN}sheet")]
+        raise UpstreamFileError(f"{label}: the workbook has no sheet {sheet!r}; it has {names}")
+    rels = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+    target = next((r.get("Target") for r in rels.iter(f"{_XLSX_PKG_REL}Relationship") if r.get("Id") == rel_id), None)
+    if not target:
+        raise UpstreamFileError(f"{label}: the workbook does not locate sheet {sheet!r}")
+    return target.lstrip("/") if target.startswith("/") else f"xl/{target}"
+
+
+def _read_xlsx(path: Path, entry: UpstreamFile, keys: frozenset[str] | None, label: str) -> dict[str, Row]:
+    """The rows of one worksheet of an Excel workbook, by key column, using only the standard library.
+
+    The row ``entry.header_row`` names the columns; each later row is ``{column name: cell text}`` (a cell with no
+    value is ``""``; numbers are the text the workbook stores). The key is the key column's text, stripped; a row with
+    a blank key is skipped, and a key that occurs again replaces the earlier row, as in a delimited file. Only the
+    rows of ``keys`` are held when it is given. The sheet is streamed, so a large workbook is not held in memory.
+    """
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as exc:
+        raise UpstreamFileError(f"{label}: not an Excel workbook (a zip archive) ({exc})") from exc
+    with archive:
+        sheet_path = _xlsx_sheet_path(archive, str(entry.sheet), label)
+        shared: list[str] = []
+        if "xl/sharedStrings.xml" in archive.namelist():
+            with archive.open("xl/sharedStrings.xml") as stream:
+                shared = [_xlsx_text(si) for _, si in ET.iterparse(stream) if si.tag == f"{_XLSX_MAIN}si"]
+        header: dict[int, str] = {}
+        out: dict[str, Row] = {}
+        with archive.open(sheet_path) as stream:
+            for _, row_node in ET.iterparse(stream):
+                if row_node.tag != f"{_XLSX_MAIN}row":
+                    continue
+                number = int(row_node.get("r") or 0)
+                if number < entry.header_row:
+                    row_node.clear()
+                    continue
+                cells: dict[int, str] = {}
+                for cell in row_node.findall(f"{_XLSX_MAIN}c"):
+                    kind = cell.get("t")
+                    if kind == "inlineStr":
+                        inline = cell.find(f"{_XLSX_MAIN}is")
+                        text = _xlsx_text(inline) if inline is not None else ""
+                    else:
+                        raw = cell.find(f"{_XLSX_MAIN}v")
+                        text = "" if raw is None or raw.text is None else raw.text
+                        if kind == "s" and text:
+                            text = shared[int(text)]
+                    cells[_xlsx_column(cell.get("r") or "")] = text
+                row_node.clear()
+                if number == entry.header_row:
+                    header = {at: name.strip() for at, name in cells.items() if name.strip()}
+                    if str(entry.key) not in header.values():
+                        raise UpstreamFileError(f"{label}: the header row has no column {entry.key!r}")
+                    continue
+                key_at = next(at for at, name in header.items() if name == entry.key)
+                ident = cells.get(key_at, "").strip()
+                if not ident or (keys is not None and ident not in keys):
+                    continue
+                out[ident] = {name: cells.get(at, "") for at, name in header.items()}
+    if not header:
+        raise UpstreamFileError(f"{label}: sheet {entry.sheet!r} has no header row {entry.header_row}")
+    return out
+
+
 def _parse_member(stream: IO[bytes], member: UpstreamMember, keys: frozenset[str] | None, label: str) -> Any:
     if member.format == "json":
         return json.load(stream)
@@ -210,6 +309,8 @@ def _parse(path: Path, entry: UpstreamFile, member: str | None, keys: frozenset[
     if entry.format == "json":
         with path.open("rb") as stream:
             return json.load(stream)
+    if entry.format == "xlsx":
+        return _read_xlsx(path, entry, keys, label)
     if entry.format in _DELIMITERS:
         with path.open(encoding=entry.encoding, newline="") as text:
             return _read_rows(text, entry.format, str(entry.key), keys, label, entry.columns)
@@ -245,9 +346,9 @@ def table(
 ) -> Any:
     """The parsed upstream file (or its ``member``) of ``source_id``, read once per process.
 
-    A ``tsv``/``csv``/``psv`` file or member, or a ``fixed-width`` member, gives ``{key: {column: text}}`` by the
-    manifest's key column; a ``json``
-    file or member gives the parsed JSON. ``keys`` keeps only the rows of those keys (a caller that needs a few
+    A ``tsv``/``csv``/``psv`` file or member, an ``xlsx`` sheet, or a ``fixed-width`` member, gives
+    ``{key: {column: text}}`` by the manifest's key column; a ``json`` file or member gives the parsed JSON.
+    ``keys`` keeps only the rows of those keys (a caller that needs a few
     thousand of hundreds of thousands of rows holds only those); the same ``keys`` give the same cached table, so
     every caller passes the one set it needs. The first read checks the file's SHA-256 against the manifest and raises
     :class:`UpstreamFileError` on a mismatch. A fetch-required file that is not installed raises

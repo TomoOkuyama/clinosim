@@ -42,7 +42,7 @@ Current layout:
 | Authority | Registry files | Accessor | Snapshot |
 |---|---|---|---|
 | ICD-10-CM (CDC / NCHS) | `icd-10-cm.yaml` | `codes/icd10.py`, `codes/icd10cm.py` | none: the CDC file bundled unmodified (`clinosim/codes/upstream/`) supplies the English names |
-| ICD-10 (WHO; MHLW Japanese names) | `icd-10.yaml` (alias `icd-10-mhlw`) | `codes/icd10.py` | `icd10_who_tx.json`, `icd10_mhlw_2013_ja.json` |
+| ICD-10 (WHO; MHLW Japanese names) | `icd-10.yaml` (codes only; alias `icd-10-mhlw`) | `codes/icd10.py`, `codes/icd10_text.py` | none: the Japanese names are the MHLW table `kihon2013.xlsx` and the English titles the WHO package `fhir.tx.support.r4`, both fetched by the user (fetched-terminology spec §4a) |
 | MEDIS 病名管理番号 | `icd10-medis-disease-keyno.yaml` | `codes/medis.py` | — |
 | LOINC | `loinc.yaml`, `loinc-maps.yaml` | `codes/loinc.py` | the LOINC 2.83 files bundled unmodified (`codes/upstream/`) |
 | SNOMED CT | `snomed-ct.yaml`, `snomed-maps.yaml`, `procedure-phrase-to-snomed.yaml`, `procedure-snomed-metadata.yaml` | `codes/snomed.py`, `codes/snomed_concepts.py` | none: identifiers only; displays are the user's fetched content (`codes/snomed_content.py`) |
@@ -125,7 +125,7 @@ codes:
 - `codes.<code>.en` is **required** and equals the authority's display, for example the SNOMED preferred term. Other languages are optional keys. A code system whose owner's file is bundled unmodified (`codes/upstream/`; the LOINC long common name, the CDC and HL7 displays) holds no `en`: the loader reads it from that file.
 - Systems without code data, used only for their URI, are registered in `_BUILTIN_URIS` (`codes/loader.py`) under a key. Two mechanisms let several keys share data:
   - **Data aliases.** `_SYSTEM_DATA_ALIASES`: the same data under another URI, for example `icd-10-mhlw` → `icd-10`.
-  - **Lookup siblings.** `_SYSTEM_LOOKUP_SIBLINGS`: display lookups that fall back to another system, for example `yj` → `hot7`, and an ICD-10-CM code taking the MHLW Japanese name of the same WHO code.
+  - **Lookup siblings.** `_SYSTEM_LOOKUP_SIBLINGS`: display lookups that fall back to another system, for example `yj` → `hot7`, and `icd-10` / `icd-10-mhlw` falling back to `icd-10-cm` (a WHO code that ICD-10-CM shares takes its CDC English text). There is no sibling from `icd-10-cm` to `icd-10`: WHO and MHLW text never reach US output (Issue #4930).
 - A system the generator addresses by slug rather than by code (OMB race and ethnicity) keeps a `slug_to_code` block in the same file, read through `slug_to_code`.
 - `metadata.version` names the edition of the snapshot in `codes/authoritative/`, or of the file bundled under `codes/upstream/`, that the file is verified against or reads, as that file records it (for example `FY2027` for `icd-10-cm.yaml` against the bundled CDC file, or `2.83` for `loinc.yaml` against the bundled LOINC files). It is not emitted. `tests/unit/codes/test_code_file_versions_4027.py` lists the pairs and fails when a version and its snapshot disagree; a file without a snapshot keeps the version its source states.
 

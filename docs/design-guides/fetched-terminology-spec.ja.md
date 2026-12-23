@@ -26,7 +26,7 @@
 | `licence_url` | 提供元のライセンス・利用許諾のページ。案内に表示する。`fetch-required` では必須 |
 | `licence_acknowledgement_required` | `true` なら `terminology fetch` がダウンロード前に利用者の確認を記録する。`fetch-required` のみ |
 
-`fetch-required` のソースは `handling` が `fetched-package` (URL とチェックサムを固定したパッケージ) または `user-imported` (利用者が導入する内容) で、`required_for` (または `optional`) と `licence_url` を持ち、登録ファイルもスナップショットも供給しない。これ以外の組み合わせはローダが拒否する。したがって、ソースを取得必須にするのは、マニフェスト 1 か所の編集と、読み手をリゾルバに切り替えること (第 4 節) だけで済む。
+`fetch-required` のソースは `handling` が `fetched-package` (URL とチェックサムを固定したパッケージ)、`fetched-file` (Excel ブック等の単独ファイルを URL とチェックサムで固定したもの。第 4a 節)、または `user-imported` (利用者が導入する内容) で、`required_for` (または `optional`) と `licence_url` を持ち、登録ファイルもスナップショットも供給しない。これ以外の組み合わせはローダが拒否する。したがって、ソースを取得必須にするのは、マニフェスト 1 か所の編集と、読み手をリゾルバに切り替えること (第 4 節) だけで済む。
 
 ## 3. 事前確認
 
@@ -47,13 +47,21 @@
 
 内容は用語キャッシュ (`$CLINOSIM_TERMINOLOGY_DIR`、なければプラットフォームのユーザーキャッシュ) から、取得済みパッケージと同じ場所規則 (用語ソース仕様の第 4 節) で読む。無ければ例外で、既定のテキストは無い。
 
+## 4a. 取得するファイル
+
+`handling: fetched-file` のソースは、ファイルを `upstream_files` に列挙する ([`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) 第 2 節: ファイル名・SHA-256・提供元の URL・取得日・形式)。`clinosim terminology fetch` (`--country` またはソース id 指定) は各ファイルを `url` からダウンロードし、固定した SHA-256 と一致しなければ拒否し、無改変のまま `<キャッシュ>/<ソース id>#<版>/<ファイル名>` に書く (`terminology_cache.fetch_file`。固定した SHA-256 と一致するファイルが既にあれば何もしないので、コマンドは冪等)。列挙したファイルがすべてそのディレクトリにあれば、そのソースは導入済みとみなす。読み手は `clinosim/codes/upstream.py` (`table`、`row`、`value`) で解析済みの表を得る。これはキャッシュからファイルを探し、プロセスで最初に読むときに SHA-256 を確認し、無ければ `FetchedContentMissingError` を送出する。ほかの写しは開かない。同じ項目で、単独の CSV や Shift-JIS のメンバーを含むアーカイブ (`format: zip-member`) も記述できるので、後続のソースにマニフェストの新しい形は要らない。`xlsx` ファイルはワークシート名 (`sheet`)、列名の行 (`header_row`、既定 1)、キー列 (`key`) を指定し、`upstream.py` が標準ライブラリだけで読む。
+
+コードは同梱するが名称は提供元のファイルであるコードシステムでは、名称をローダー (`clinosim/codes/loader.py` の `_UPSTREAM_DISPLAYS`) が付け足す。したがって、名称が要らない問い (コードが存在するか) は取得ファイルなしで動く。
+
+ICD-10 (Issue #4930): `codes/data/icd-10.yaml` は 497 コードのみを持つ。日本語出力でのコードの日本語名称は、省の基本分類表 `kihon2013.xlsx` の `コード名` である (ソース `icd10-mhlw-ja`、`fetched-file`、`jp` で必須、確認は不要)。WHO ICD-10 の英語 title は、導入済みならパッケージ `fhir.tx.support.r4` 0.37.0 (ソース `icd10-who`、`fetched-package`、任意。`clinosim terminology fetch --country jp` が一緒に導入する) から読み、無ければ無い。このとき日本語出力の ICD-10 コードに英語を求めると、WHO の文言なしでコードだけが返る (clinosim が CDC から同梱する、2 つの分類が共有するコードの ICD-10-CM の文言が代わりになることはある)。日本語の文言も、コードそのものを表示として返すこともしない。WHO の文言は米国の出力には届かない。`icd-10-cm` に検索の sibling は無い。パッケージが持つ WHO の definition と inclusion term は、どの機能も読まない。読み手は `clinosim/codes/icd10_text.py` の 1 か所。
+
 ## 5. 確認 (acknowledgement)
 
 `clinosim terminology fetch` は、`licence_acknowledgement_required` のソースで確認の記録が無いものを、何かをダウンロードする前に拒否する。例外は次のいずれか: `--accept-license SOURCE_ID` (複数指定可)、`$CLINOSIM_ACCEPT_LICENSE` (カンマ区切りの id。スクリプト用)、標準入力が端末のときのプロンプトでの yes。記録は用語キャッシュの `acknowledgements.json` に、ソースごとに時刻・方法 (`flag`、`env`、`interactive`)・版・ライセンスのページとして書く。ダウンロード済みでも記録が無いソースは、事前確認が未取得と報告する。`clinosim terminology status` で状態を確認できる。
 
 ## 6. CI
 
-ジョブは `.github/actions/fetch-terminology` で取得する。このアクションは用語ディレクトリ (確認ファイルを含む) をマニフェストのハッシュをキーにキャッシュする。確認が必要な取得必須ソースは、アクションの `accept-license` に渡す。ある国で生成するジョブは、先にその国の必須ソースを取得する。キャッシュにすべてのパッケージがそろっていないときは、アクションはまずメンテナーの非公開の CI 用ミラー (`CI_TERMINOLOGY_DEPLOY_KEY` シークレットの読み取り専用デプロイキーで読む非公開リポジトリ。アクションには `CLINOSIM_CI_MIRROR_KEY` として渡す) から足りないパッケージを写す。ミラーには取得キャッシュを改変せずに写したものを置き、fetch は他のキャッシュと同じく固定した SHA256 と照合する。ミラーは配布の手段ではない。ソースを加えるのは、メンテナーがこの内部利用のために写しを持つことを規約が認めると確認した後に限る。キーがないとき (フォーク) はこの手順を飛ばし、fetch は本来の取得先から取得する。
+ジョブは `.github/actions/fetch-terminology` で取得する。このアクションは用語ディレクトリ (確認ファイルを含む) をマニフェストのハッシュをキーにキャッシュする。確認が必要な取得必須ソースは、アクションの `accept-license` に渡す。ある国で生成するジョブは、先にその国の必須ソースを取得する。キャッシュにすべてのパッケージがそろっていないときは、アクションはまずメンテナーの非公開の CI 用ミラー (`CI_TERMINOLOGY_DEPLOY_KEY` シークレットの読み取り専用デプロイキーで読む非公開リポジトリ。アクションには `CLINOSIM_CI_MIRROR_KEY` として渡す) から足りないパッケージを写す。ミラーには取得キャッシュを改変せずに写したもの (パッケージのディレクトリ、または `fetched-file` のソースでは、ファイルを入れた `<ソース id>#<版>/` ディレクトリ) を置き、fetch は他のキャッシュと同じく固定した SHA256 と照合する。ミラーは配布の手段ではない。ソースを加えるのは、メンテナーがこの内部利用のために写しを持つことを規約が認めると確認した後に限る。キーがないとき (フォーク) はこの手順を飛ばし、fetch は本来の取得先から取得する。
 
 ## 7. 取得内容を必要とするテスト
 
@@ -78,8 +86,14 @@ clinosim は SNOMED CT のそれ以外を使いません。階層も関係も定
 - 確認が拒否され、記録され (フラグ・環境変数・端末)、記録が無ければ再び要求されること;
 - リゾルバがキャッシュを読み、無ければ例外を出すこと。
 
+`tests/unit/codes/test_fetched_content_4930.py`:
+
+- 厚生労働省の表と WHO のパッケージがツリーにもパッケージにも無いこと (削除したファイルが無く、どちらの提供元のファイルにある名称もパッケージのデータに現れない。名称は取得したファイルから作り、無ければ理由を添えてスキップ);
+- `fetched-file` のマニフェスト規則、ファイルの取得 (チェックサム・冪等・原子的な書き込み)、`xlsx` リーダー (合成したブック)、`jp` での事前確認メッセージと `us` で事前確認が無いこと;
+- `icd-10.yaml` のすべてのコードに、表の日本語名称とパッケージの英語 title があり、`icd-10-cm` が WHO の文言を読まないこと。
+
 ## 9. 既知の逸脱
 
-JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須で、ライセンスの確認は不要。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。日本のそれ以外のソース (MEDIS のマスター、SSK 医科診療行為マスターの名称、WHO・厚生労働省の ICD-10 テキスト) は、スナップショットまたは登録ファイルとして同梱し、規約はマニフェストに記録している。この仕組みは使わない。
+JAMI のパッケージ (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) と JLAC10 は日本向けで取得必須で、ライセンスの確認は不要。取得したパッケージから読むコードシステムは `clinosim/codes/fetched_systems.yaml` に列挙し、ローダーが取得した CodeSystem ファイルからそれらを組み立てる。削除したファイルや抜粋がツリーとパッケージに残らないことは `tests/unit/codes/test_fetched_content_4927.py` が保つ。これらの display の英訳は clinosim は持たない。該当コードシステムで英語を求めても文言は返らず、出力側が自前の代替を選ぶ。JLAC10 の名称はパッケージが載せる分析物にしかない。WHO の ICD-10 title と厚生労働省の ICD-10 日本語名称もこの仕組みを使う (第 4a 節)。日本のそれ以外のソース (MEDIS のマスターと SSK 医科診療行為マスターの名称) は、スナップショットまたは登録ファイルとして同梱し、規約はマニフェストに記録している。まだこの仕組みは使わない。
 
 日本のデータを生成するテストで必要なソースが無い場合、開発機ではスキップし、`$CI` が設定されていれば失敗する (`tests/conftest.py`)。

@@ -25,6 +25,7 @@ _HANDLING = {
     "bundled-registry",
     "bundled-snapshot",
     "bundled-upstream",
+    "fetched-file",
     "fetched-package",
     "user-imported",
     "reference-only",

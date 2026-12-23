@@ -32,8 +32,6 @@ clinosim/codes/
   data/*.yaml                           # curated source of truth
   authoritative/
     README.md                           # index + fetch provenance
-    icd10_who_tx.json                   # ICD-10 WHO、英語 display
-    icd10_mhlw_2013_ja.json             # ICD-10 MHLW、日本語 display
     yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
     yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
     <system>_<source>.json              # その他の snapshot (一覧は README.md)
@@ -106,8 +104,7 @@ scripts/
 | System | Source | 状態 |
 | --- | --- | --- |
 | YJ | MEDIS HOT マスター抽出 (`yj_medis_hot_20261031.json`) | cross-check 済 |
-| ICD-10 (WHO) | `fhir.tx.support.r4` ICD-10 CS (`icd10_who_tx.json`)、`en` display | cross-check 済 |
-| ICD-10 (MHLW) | 厚労省 基本分類表 2013 (`icd10_mhlw_2013_ja.json`)、`ja` display | cross-check 済 |
+| ICD-10 (WHO、MHLW) | WHO のパッケージ `fhir.tx.support.r4` と厚労省 基本分類表 `kihon2013.xlsx` (利用者が取得)。`icd-10.yaml` はコードのみ (Issue #4930) | 提供元のファイルから読む |
 | LOINC | LOINC 2.83 のリリースファイル (無改変で同梱、`clinosim/codes/upstream/`。スナップショットなし) | 提供元のファイルから読む |
 | ICD-10-CM | CDC FY2027 code descriptions、無改変で同梱 (`clinosim/codes/upstream/`、snapshot なし) | 所有者のファイルから読む |
 | BCP-47、MEDIS keyNo、RxNorm、JLAC10 | このフレームワークでは cross-check しない | 対象外 |

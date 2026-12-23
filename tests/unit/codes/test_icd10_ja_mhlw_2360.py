@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 from clinosim.codes.icd10 import condition_label, condition_short_name, icd10_display
+from clinosim.codes.icd10_text import japanese_names
 from clinosim.locale.loader import load_code_mapping
 
 pytestmark = pytest.mark.unit
@@ -30,16 +31,19 @@ def _mapping_targets() -> set[str]:
     return out
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_every_jp_mapping_target_has_its_own_japanese_name() -> None:
     who = _codes("icd-10.yaml")
-    missing = sorted(t for t in _mapping_targets() if t not in who or not who[t].get("ja"))
+    names = japanese_names(_mapping_targets())
+    missing = sorted(t for t in _mapping_targets() if t not in who or t not in names)
     assert not missing
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_jp_display_is_the_mhlw_name_not_the_cm_text() -> None:
-    who = _codes("icd-10.yaml")
+    names = japanese_names(_mapping_targets())
     for code in sorted(_mapping_targets()):
-        assert icd10_display(code, "JP", "ja") == who[code]["ja"], code
+        assert icd10_display(code, "JP", "ja") == names[code]["ja"], code
 
 
 def test_cm_table_carries_no_japanese_for_a_code_shared_with_who() -> None:
@@ -52,10 +56,11 @@ def test_cm_only_crushing_injury_maps_to_a_who_code() -> None:
     assert "S67.2" not in _codes("icd-10.yaml")
 
 
+@pytest.mark.needs_fetched("icd10-mhlw-ja")
 def test_condition_label_prefers_the_short_name() -> None:
     assert condition_short_name("I10", "ja")
     assert condition_label("I10", "JP", "ja") == condition_short_name("I10", "ja")
     # No short name: the official display.
     assert condition_short_name("K59.0", "ja") is None
-    assert condition_label("K59.0", "JP", "ja") == "便秘"
+    assert condition_label("K59.0", "JP", "ja") == japanese_names(["K59.0"])["K59.0"]["ja"]
     assert condition_label("ZZZ.9", "JP", "ja") is None

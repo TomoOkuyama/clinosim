@@ -16,9 +16,11 @@ Fragment-content semantics: snapshots inherit their source CodeSystem's
 valid on the tx-server; the test SKIPs them (unable to verify) rather than
 FAILing (invalid). See `clinosim/codes/authoritative/README.md`.
 
-Framework template PR ships YJ only; SNOMED / ICD-10 / MEDIS / BCP-47 land
+Framework template PR ships YJ only; SNOMED / MEDIS / BCP-47 land
 in follow-up PRs by registering their (`data_yaml_name`, `snapshot_file`,
-`allowlist_key`) tuples in `_SYSTEMS_UNDER_CROSS_CHECK`.
+`allowlist_key`) tuples in `_SYSTEMS_UNDER_CROSS_CHECK`. ICD-10 left it in Issue
+#4930: its WHO titles and MHLW names are the owners' files the user fetches, and
+`tests/unit/codes/test_fetched_content_4930.py` checks the registry against them.
 """
 
 from __future__ import annotations
@@ -64,21 +66,6 @@ _SYSTEMS_UNDER_CROSS_CHECK: tuple[dict, ...] = (
         "snapshot_file": "yj_medis_hot_20261031.json",
         # Which language field in the clinosim YAML is expected to match the
         # snapshot's `display`. YJ 製剤名 is Japanese only on the tx-server.
-        "compare_lang": "ja",
-    },
-    {
-        "system_key": "icd-10",
-        "snapshot_file": "icd10_who_tx.json",
-        # WHO ICD-10 CodeSystem carries only English preferred terms; the
-        # tx-server has no Japanese designations, so we verify the `en`
-        # field (2026-07-19, Chain #6, Phase 2 framework citizen).
-        "compare_lang": "en",
-    },
-    {
-        "system_key": "icd-10",
-        "snapshot_file": "icd10_mhlw_2013_ja.json",
-        # MHLW 基本分類表 (ICD-10 2013年版準拠): the official Japanese name
-        # is the JP display, verbatim (Issue #2360).
         "compare_lang": "ja",
     },
 )
