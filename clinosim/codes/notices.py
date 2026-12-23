@@ -76,6 +76,8 @@ def render_output_notice(country: str | None) -> str:
     text = _PREAMBLE + "\n\n" + "\n\n".join(blocks)
     if _writes_snomed(country):
         text += "\n\n" + _snomed_edition_statement()
+    if statements := _rolling_edition_statements(country):
+        text += "\n\n" + statements
     return text
 
 
@@ -95,6 +97,23 @@ def _snomed_edition_statement() -> str:
     from clinosim.codes import snomed_gps
 
     return f"SNOMED CT edition of the display texts in this output: {snomed_gps.edition_label()}\n"
+
+
+def _rolling_edition_statements(country: str | None) -> str:
+    """The edition of each owner's rolling file (the procedure master) this country's output read its names from, with
+    the SHA-256 of the file: the owner replaces the file at every update, so the edition is part of the record of the
+    run. Empty when the country needs none or the file is not installed."""
+    from clinosim.codes import fetched
+
+    lines = []
+    for source in fetched.required_sources(country) if country else []:
+        record = fetched.rolling_record(source) if source.rolling is not None else None
+        if record is not None:
+            lines.append(
+                f"{source.name}: names in this output were read from edition {record['edition']} "
+                f"(SHA-256 {record['sha256']}; obtained from {record['origin']})"
+            )
+    return "\n".join(lines) + "\n" if lines else ""
 
 
 def write_output_notice(output_root: str | Path, country: str | None) -> Path:

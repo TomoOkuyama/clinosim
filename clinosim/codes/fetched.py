@@ -15,6 +15,7 @@ The rules are in ``docs/design-guides/fetched-terminology-spec.md``. Imports ``c
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 import sys
@@ -27,7 +28,13 @@ from typing import Any, Literal, NoReturn
 
 from clinosim.codes import sources as _sources
 from clinosim.codes.sources import Source
-from clinosim.codes.terminology_cache import cache_dir, content_dir_name, locate_package
+from clinosim.codes.terminology_cache import (
+    cache_dir,
+    content_dir_name,
+    locate_package,
+    rolling_editions,
+    rolling_marker,
+)
 from clinosim.countries import lang_for, normalize_lang
 from clinosim.datafiles import load_data_yaml
 
@@ -43,6 +50,7 @@ __all__ = [
     "display",
     "enforce_fetched_content",
     "fetch_command",
+    "import_command",
     "is_installed",
     "load_table",
     "message",
@@ -50,6 +58,7 @@ __all__ = [
     "missing_sources",
     "record_acknowledgement",
     "render_missing",
+    "rolling_record",
     "required_sources",
     "snomed_displays",
     "snomed_edition",
@@ -129,6 +138,9 @@ def _locate(source: Source, package_id: str | None, cache: str | os.PathLike[str
             raise KeyError(f"source {source.id!r} has no package {package_id!r}")
         loc = locate_package(chosen[0], cache=cache)
         return loc.path if loc else None
+    if source.rolling is not None:  # the newest edition in the cache holds the file
+        editions = rolling_editions(source, cache=cache)
+        return editions[0][1].parent if editions else None
     target = cache_dir(cache) / content_dir_name(source)
     if source.handling == "fetched-file":  # every file the manifest lists must be there
         return target if all((target / f.file).is_file() for f in source.upstream_files) else None
@@ -162,6 +174,19 @@ def is_installed(source: Source, *, cache: str | os.PathLike[str] | None = None)
     if source.packages:
         return all(locate_package(p, cache=cache) for p in source.packages)
     return _locate(source, None, cache) is not None
+
+
+def rolling_record(source: Source, *, cache: str | os.PathLike[str] | None = None) -> dict[str, str] | None:
+    """The edition of a rolling source that a run reads (the newest in the cache) as ``{edition, sha256, origin}``:
+    ``origin`` is the owner's page it was fetched from, ``imported`` for a file the user installed, or ``cache`` for a
+    bare copy (a CI mirror), whose SHA-256 is computed. ``None`` when no edition is installed. Notices record it."""
+    editions = rolling_editions(source, cache=cache)
+    if not editions:
+        return None
+    edition, path = editions[0]
+    marker = rolling_marker(source, edition, cache=cache)
+    sha = marker.get("sha256") or hashlib.sha256(path.read_bytes()).hexdigest()
+    return {"edition": edition, "sha256": sha, "origin": marker.get("page_url") or marker.get("origin") or "cache"}
 
 
 def _ack_path(cache: str | os.PathLike[str] | None) -> Path:
@@ -219,6 +244,11 @@ def missing_sources(country: str, *, cache: str | os.PathLike[str] | None = None
 # Guidance and the preflight
 
 
+def import_command(source: Source) -> str:
+    """The command that installs a file of ``source`` the user downloaded themselves."""
+    return f"clinosim terminology import {source.id} PATH"
+
+
 def fetch_command(source: Source, country: str) -> str:
     """The exact command that installs ``source`` (``country`` empty: select by source id)."""
     if source.id == SNOMED_SOURCE:
@@ -242,7 +272,10 @@ def render_missing(missing: list[Missing], country: str, *, cache: str | os.Path
         key = "missing_not_acknowledged" if m.reason == "not-acknowledged" else "missing_not_installed"
         lines.append(message(key, lang, source=m.source.id, name=m.source.name, cache=cache_dir(cache)))
         lines.append(message("missing_fetch_command", lang, command=fetch_command(m.source, country.lower())))
-        if m.source.handling == "fetched-file":
+        if m.source.rolling is not None:
+            lines.append(message("missing_rolling_page", lang, url=m.source.rolling.page_url))
+            lines.append(message("missing_rolling_import", lang, command=import_command(m.source)))
+        elif m.source.handling == "fetched-file":
             lines += [message("missing_download", lang, url=f.url) for f in m.source.upstream_files]
         if m.source.id == SNOMED_SOURCE:
             lines.append(message("missing_snomed_input", lang))

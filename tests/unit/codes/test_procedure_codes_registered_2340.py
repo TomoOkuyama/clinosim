@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -18,30 +17,35 @@ pytestmark = pytest.mark.unit
 _ROOT = Path(clinosim.__file__).parent
 _KCODES = load_data_yaml(_ROOT / "codes/data/k-codes.yaml")["codes"]
 _CPT = load_data_yaml(_ROOT / "codes/data/cpt.yaml")["codes"]
-_MASTER = json.loads((_ROOT / "codes/authoritative/shinryo_koui_ssk_20261013_ja.json").read_text(encoding="utf-8"))[
-    "codes"
-]
+_MASTER_NAMES = load_data_yaml(_ROOT / "codes/data/k-codes.yaml")["master_names"]
 
 
 def _yaml(rel: str) -> dict:
     return load_data_yaml(_ROOT / rel)
 
 
-# 区分 headings of the 点数表 that no master row starts with (the rows name
-# the individual items).
-_KUBUN_HEADINGS = {"K920": "輸血", "E001": "写真診断", "E200": "コンピューター断層撮影（ＣＴ撮影）"}
+def test_every_code_has_one_source_of_its_japanese_name() -> None:
+    """A code's Japanese name is the master row ``master_names`` selects, or a wording of clinosim's own in the
+    registry (``ja``); never both, never neither."""
+    both = sorted(set(_MASTER_NAMES) & {c for c, e in _KCODES.items() if e.get("ja")})
+    neither = sorted(c for c, e in _KCODES.items() if not e.get("ja") and c not in _MASTER_NAMES)
+    unknown = sorted(set(_MASTER_NAMES) - set(_KCODES))
+    assert not (both or neither or unknown), (both, neither, unknown)
 
 
-@pytest.mark.parametrize("code", sorted(_KCODES))
+@pytest.mark.needs_fetched("ssk-medical-procedures")
+@pytest.mark.parametrize("code", sorted(_MASTER_NAMES))
 def test_jp_display_is_the_master_name(code: str) -> None:
-    """The ``ja`` display is a master name for the code, or (a 区分-level code)
-    the name its master rows start with."""
-    ja = _KCODES[code]["ja"]
-    if _KUBUN_HEADINGS.get(code) == ja:
-        return
-    names = _MASTER.get(code)
-    assert names, f"{code} is not a code in the 支払基金 master"
-    assert any(n == ja or n.startswith(ja) for n in names), (code, ja, names)
+    """The master row selected for the code is a row of that code (its 点数表区分番号, or its section letter, number and
+    branch), and its name, less the trailing groups ``strip`` drops, is the Japanese display."""
+    from clinosim.codes import ssk, upstream
+    from clinosim.codes.loader import display
+
+    row_id = _MASTER_NAMES[code]["row"]
+    row = upstream.table("ssk-medical-procedures", keys=[row_id]).get(row_id)
+    assert row, f"{code}: the master has no row {row_id}"
+    assert code in ssk.row_codes(row), (code, row_id, ssk.row_codes(row))
+    assert display("k-codes", code, "ja") == ssk.strip_groups(row["name"], _MASTER_NAMES[code].get("strip", 0))
 
 
 def _emitted_codes() -> set[tuple[str, str]]:

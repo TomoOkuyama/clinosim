@@ -297,18 +297,8 @@ files:
       origin: clinosim
       note: "An English rendering written by clinosim (file header)."
     ja:
-      origin: snapshot
-      source: ssk-medical-procedures
-      snapshots: ["shinryo_koui_ssk_20261013_ja.json"]
-      match: prefix
-      exceptions:
-        - origin: authority
-          source: ssk-medical-procedures
-          authority: "診療報酬点数表 区分 heading (MHLW), as the file header records"
-          why: >-
-            A 区分 heading of the 点数表 that no master row starts with; the master names its items, not
-            the heading.
-          codes: ["E001", "E200", "K920"]
+      origin: clinosim
+      note: "Four codes keep wording of clinosim's own (no master row is named like them). The Japanese name of every other code is read at run time from the 医科診療行為マスター the user fetches (source ssk-medical-procedures, `master_names` in the file) and is never shipped."
   loinc-maps.yaml:
     other:
       origin: clinosim

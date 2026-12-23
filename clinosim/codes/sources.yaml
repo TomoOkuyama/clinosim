@@ -1258,21 +1258,80 @@ sources:
 
   - id: ssk-medical-procedures
     name: 医科診療行為マスター (K / D / G / J codes)
-    owner: 社会保険診療報酬支払基金 (now 医療情報基盤・診療報酬審査支払機構)
+    owner: 医療情報基盤・診療報酬審査支払機構 (formerly 社会保険診療報酬支払基金)
     countries: [jp]
-    handling: bundled-snapshot
-    edition: 2026-10-13
-    registry:
-      - {file: k-codes.yaml}
-    snapshots:
-      - {file: shinryo_koui_ssk_20261013_ja.json, edition_text: s_ALL20261013.csv}
-    refresh_procedure: >-
-      Manual (no script: the SSK master is a CSV zip whose file name carries the date). Download s_ALL<date>.csv from the SSK page, rewrite the snapshot for the codes of k-codes.yaml (keyed by the point-table section number, or section-branch), rename the file with the new date here, then run the display cross-check test.
-    license:
-      name: not confirmed
+    handling: fetched-file
+    distribution: fetch-required
+    required_for: [jp]
+    licence_url: https://www.hpdx.or.jp/riyo.html
+    licence_acknowledgement_required: false
+    edition: "20261201"
+    notes: >-
+      Not bundled: the Japanese names of the procedure fee codes are the owner's 医科診療行為マスター. `clinosim terminology
+      fetch --country jp` downloads the owner's full file (s_ALL<YYYYMMDD>.zip, one member s_ALL<YYYYMMDD>.csv, Shift-JIS, no
+      header row, 150 fields per row) from the 基本マスター page and clinosim reads each name from it as published. The
+      owner keeps only the newest full file at that page and removes the older ones at each monthly update, so the file is a
+      rolling one: it is not pinned by a hash but checked by its structure (rolling.verifier) and stored in
+      `<source id>#<edition>/`; the newest edition in the cache is the one read. `edition` here is the edition clinosim was
+      last checked with. The Ministry of Health's 診療報酬情報提供サービス serves the same master under a stable address
+      (https://shinryohoshu.mhlw.go.jp/shinryohoshu/downloadMenu/sFile), but its file was the 2026-05-01 edition on 2026-12-23
+      (before the 2026 revision; 123 of the 149 names clinosim read before were in it), so it is not used. No acknowledgement
+      is asked: the download needs no login or agreement.
+      Which master row names each fee code is clinosim's own choice, written in the registry file clinosim/codes/data/k-codes.yaml
+      (`master_names`); that file holds the codes and clinosim's English wording, never the owner's text.
+    rolling:
+      page_url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
+      link_pattern: 's_ALL(\d{8})\.zip'
+      known_edition: "20261201"
+      verifier: clinosim.codes.ssk:check_master
+    upstream_files:
+      - file: s_ALL20261201.zip
+        sha256: e08de0274e63c6b22b145bcd09219f6ed0e1924bc930ed6ac5c4edd640aad3d0
+        url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.files/s_ALL20261201.zip
+        retrieved: 2026-12-23
+        format: zip-member
+        members:
+          - name: s_ALL20261201.csv
+            format: csv
+            key: receipt_code
+            encoding: cp932
+            width: 150
+            positions:
+              receipt_code: 2
+              name: 112
+              section_letter: 84
+              section_number: 91
+              section_branch: 92
+              point_table_key: 116
+            note: >-
+              No header row; every row has 150 fields. Position 2 is the 診療行為コード (nine digits, unique), 112 the 基本漢字名称
+              (the name), 84, 91 and 92 the section letter, number and branch of the 区分番号 (``K``, ``002``, ``00``) and 116 the
+              点数表区分番号 (``K0021``, empty for most rows). The positions are the 0-based places of the owner's layout.
+        note: >-
+          The edition checked on 2026-12-23 (591,702 bytes, Last-Modified 2026-12-01, 11,841 rows). The sha256 is information:
+          a later edition has another hash and is accepted when `rolling.verifier` passes.
+    update_check:
+      kind: url-regex
+      scheme: date
+      date_format: "%Y%m%d"
       url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
-      read_on: 2026-11-28
-      note: No terms for the master files on the page; the site-wide terms page was not read.
+      pattern: 's_ALL(\d{8})\.zip'
+    license:
+      name: not confirmed (no licence for the master files on the pages read)
+      url: https://www.hpdx.or.jp/riyo.html
+      read_on: 2026-12-23
+      statements:
+        - where: https://www.hpdx.or.jp/riyo.html (read 2026-12-23)
+          text: '本ホームページ上の文書・画像等の無断使用・転載を禁止します。'
+          url: https://www.hpdx.or.jp/riyo.html
+        - where: https://shinryohoshu.mhlw.go.jp/shinryohoshu/faq (read 2026-12-23)
+          text: '当ホームページの内容の全部、又は一部について無断で改変を行う事は出来ません。'
+          url: https://shinryohoshu.mhlw.go.jp/shinryohoshu/faq
+      handled_as: not bundled
+      note: >-
+        The pages read state no licence that allows redistributing the master, so the file is fetched from the owner's site
+        by the user and never shipped. The download needs no login or agreement.
+    attribution: 医療情報基盤・診療報酬審査支払機構 医科診療行為マスター
 
   - id: jlac10
     name: JLAC10 (clinical laboratory test codes)
@@ -1559,6 +1618,7 @@ sources:
 internal_files:
   - snomed-ct.yaml
   - icd-10.yaml
+  - k-codes.yaml
   - clinosim-jp-eds-sections.yaml
   - clinosim-jp-medication-usage-codes.yaml
   - fhir-profiles-jp-clins.yaml

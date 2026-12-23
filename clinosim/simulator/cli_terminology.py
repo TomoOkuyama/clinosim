@@ -25,14 +25,18 @@ from clinosim.codes.refresh import RefreshRefusedError, plan_refresh
 from clinosim.codes.sources import Package, Source, UpstreamFile, load_sources
 from clinosim.codes.terminology_cache import (
     FetchError,
+    RollingPageError,
     cache_dir,
     content_dir_name,
     fetch_file,
     fetch_package,
+    fetch_rolling_file,
     install_for_validator,
+    install_rolling_file,
     locate_artifact,
     locate_package,
     package_dir_name,
+    rolling_editions,
 )
 from clinosim.codes.update_check import DEFAULT_TIMEOUT_SECONDS, NEWER, check_source
 
@@ -116,6 +120,15 @@ def register(sub: argparse._SubParsersAction) -> None:
         "--tx-delay", type=float, default=0.3, metavar="SECONDS", help="With --tx-server: pause between requests"
     )
     fe.add_argument("--force", action="store_true", help="Download again even when present and verified")
+    fe.add_argument(
+        "--update",
+        action="store_true",
+        help=(
+            "For a source whose owner replaces its file at every update (a rolling source, e.g. the procedure master): "
+            "read the owner's page and download the edition it offers when the cache does not hold it. Without it an "
+            "edition already in the cache is used and the page is not read"
+        ),
+    )
     fe.set_defaults(handler=run_fetch)
 
     va = tsub.add_parser(
@@ -204,7 +217,10 @@ def register(sub: argparse._SubParsersAction) -> None:
     pv.add_argument("--json", action="store_true", help="Machine-readable output")
     pv.set_defaults(handler=run_provenance)
 
-    im = tsub.add_parser("import", help="Import a master you obtained under your own license (user-imported sources)")
+    im = tsub.add_parser(
+        "import",
+        help="Import a file you downloaded yourself (user-imported sources and rolling files)",
+    )
     im.add_argument("source_id", metavar="SOURCE_ID")
     im.add_argument("path", metavar="PATH", help="File or directory you downloaded")
     im.add_argument(
@@ -237,7 +253,18 @@ def _source_report(source: Source, cache: str | None) -> dict[str, Any]:
             }
         )
     files = []
-    if source.handling == "fetched-file":
+    if source.rolling is not None:
+        editions = rolling_editions(source, cache=cache)
+        files.append(
+            {
+                "file": source.upstream_files[0].file.replace(source.rolling.known_edition, "<YYYYMMDD>"),
+                "url": source.rolling.page_url,
+                "installed": bool(editions),
+                "location": str(editions[0][1]) if editions else str(cache_dir(cache)),
+                "editions": [e for e, _ in editions],
+            }
+        )
+    elif source.handling == "fetched-file":
         for entry in source.upstream_files:
             path = cache_dir(cache) / content_dir_name(source) / entry.file
             files.append({"file": entry.file, "url": entry.url, "installed": path.is_file(), "location": str(path)})
@@ -425,10 +452,30 @@ def run_fetch(args: Any, parser: argparse.ArgumentParser) -> None:
     for source, item in selected:
         label = f"{source.id}: {item.file if isinstance(item, UpstreamFile) else package_dir_name(item)}"
         try:
-            if isinstance(item, UpstreamFile):
+            if source.rolling is not None:
+                path, downloaded, edition = fetch_rolling_file(
+                    source, cache=args.dir, force=args.force, update=args.update
+                )
+                label = f"{source.id}: {path.name} (edition {edition})"
+            elif isinstance(item, UpstreamFile):
                 path, downloaded = fetch_file(source, item, cache=args.dir, force=args.force)
             else:
                 path, downloaded = fetch_package(item, cache=args.dir, force=args.force)
+        except RollingPageError as exc:
+            failures += 1
+            lang = fetched.message_language(args.country)
+            assert source.rolling is not None
+            print(
+                fetched.message("rolling_page_failed", lang, source=source.id, page=exc.page, detail=exc.detail),
+                file=sys.stderr,
+            )
+            print(
+                fetched.message(
+                    "rolling_manual", lang, pattern=source.rolling.link_pattern, command=fetched.import_command(source)
+                ),
+                file=sys.stderr,
+            )
+            continue
         except FetchError as exc:
             failures += 1
             print(f"FAILED  {label}\n  {exc}", file=sys.stderr)
@@ -541,11 +588,25 @@ def run_provenance(args: Any, parser: argparse.ArgumentParser) -> None:
     print(json.dumps(report, ensure_ascii=False, indent=None if args.json else 2))
 
 
+def _import_rolling(source: Source, args: Any, parser: argparse.ArgumentParser) -> None:
+    """Install the owner's file of a rolling source that the user downloaded (the file name carries the edition); the
+    structural check of a fetched file applies."""
+    try:
+        path, edition = install_rolling_file(source, args.path, cache=args.dir)
+    except FetchError as exc:
+        print(f"FAILED  {source.id}\n  {exc}", file=sys.stderr)
+        sys.exit(1)
+    print(f"imported  {source.id}: {path.name} (edition {edition})  {path}")
+
+
 def run_import(args: Any, parser: argparse.ArgumentParser) -> None:
     """Copy a user-supplied terminology file into the cache for a source that cannot be downloaded."""
     manifest = load_sources()
-    importable = sorted(s.id for s in manifest.sources if s.handling == "user-imported")
+    importable = sorted(s.id for s in manifest.sources if s.handling == "user-imported" or s.rolling is not None)
     known = {s.id: s for s in manifest.sources}
+    if args.source_id in known and known[args.source_id].rolling is not None:
+        _import_rolling(known[args.source_id], args, parser)
+        return
     if args.source_id not in known or known[args.source_id].handling != "user-imported":
         listing = ", ".join(importable) if importable else "none yet"
         print(

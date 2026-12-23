@@ -115,8 +115,10 @@ def test_authority_and_clinosim_claims_carry_no_snapshot_fields() -> None:
 def test_origin_of_answers_for_a_default_and_an_exception() -> None:
     default = origin_of("loinc.yaml", "10154-3", "en")
     assert default is not None and default["origin"] == "clinosim" and "release files" in str(default["detail"])
-    exception = origin_of("k-codes.yaml", "E001", "ja")
-    assert exception is not None and exception["origin"] == "authority"
+    exception = origin_of("rxnorm.yaml", "10582", "en")
+    assert exception is not None and exception["origin"] == "clinosim" and "Curated" in str(exception["detail"])
+    own = origin_of("k-codes.yaml", "E001", "ja")
+    assert own is not None and own["origin"] == "clinosim" and "master" in str(own["detail"])
     assert origin_of("no-such-file.yaml", "x", "en") is None
 
 

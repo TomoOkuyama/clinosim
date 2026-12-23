@@ -29,7 +29,7 @@ clinosim が使う用語体系の一覧は 1 つのファイル `clinosim/codes/
 | `user-imported` | 利用者が自分のライセンスで持つ内容。該当するのは SNOMED CT だけで、任意。US の名前は同梱の SNOMED CT Global Patient Set から取る | SNOMED CT のライセンスを持つ場合だけ: `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` (ダウンロードしたリリース) または `--tx-server URL` (利用許諾を持つターミノロジーサーバー) |
 | `reference-only` | 識別子や URL だけを使う | 不要 |
 
-日本では、`clinosim terminology fetch --country jp` が下のパッケージと 2 つの ICD-10 名称リストを取得します。パッケージは日本医療情報学会 (JAMI) が公開しています。
+日本では、`clinosim terminology fetch --country jp` が下のパッケージ、2 つの ICD-10 名称リスト、医科診療行為マスターを取得します。パッケージは日本医療情報学会 (JAMI) が公開しています。
 
 | パッケージ | clinosim が読むもの | 取得するオプション |
 |---|---|---|
@@ -45,6 +45,8 @@ clinosim が使う用語体系の一覧は 1 つのファイル `clinosim/codes/
 | WHO ICD-10 の英語 title (パッケージ `fhir.tx.support.r4`、約 6 MB) | 日本語出力での ICD-10 コードの英語 title。任意で、無いと、そのコードの英語を求めてもコードだけが返り、WHO の文言は出ない | `--country jp` (または `clinosim terminology fetch icd10-who`) |
 
 厚生労働省のページは、この ICD-10 準拠の表が令和8年12月31日に廃止予定で、ICD-11 準拠の分類が令和9年1月1日に施行されると記しています。ファイルは同じ場所に残り、clinosim は後の版を選ぶまでこれに従います。US のデータは ICD-10-CM を使い、その英語名は clinosim に同梱されているので、どちらのリストも要りません。
+
+診療報酬のコード (K・D・G・J コード) の日本語名称は、医療情報基盤・診療報酬審査支払機構の医科診療行為マスターで、これも clinosim は同梱しません。`clinosim terminology fetch --country jp` は、提供元の[基本マスターのページ](https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html)のリンクから現在の全件ファイル (`s_ALL<YYYYMMDD>.zip`、約 0.6 MB) をダウンロードし、そのまま保存します。提供元はそのページに最新のファイルだけを置いて毎月差し替えるので、clinosim はハッシュで固定せず、ファイルが期待する構造であること、clinosim が使う診療報酬コードすべてに行があることを確認し、お手元にある最新の版を使います。版を導入済みの間、`fetch` は提供元のページを読みません。新しい版は `clinosim terminology fetch --country jp --update` でダウンロードします。日本向け出力の `THIRD_PARTY_NOTICES.txt` に、名称を読んだ版 (日付と SHA-256) を書きます。ページを読めないときは、`fetch` がそう伝え、手動の方法を示します。そのページからファイルをご自身でダウンロードし、`clinosim terminology import ssk-medical-procedures PATH` を実行してください。ファイルが無いまま日本向けに実行すると、同じ案内を出して何も生成せずに止まります。US の実行には要りません。
 
 US では、US Core 実装ガイドと FHIR validator プログラム (Java のファイル) を `--country us --with-validation` で取得します。US の生成そのものにはどちらも要りません。
 

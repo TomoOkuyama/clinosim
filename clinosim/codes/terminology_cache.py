@@ -16,15 +16,19 @@ any layer may call :func:`locate_package`.
 
 from __future__ import annotations
 
+import datetime
 import hashlib
+import importlib
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import tarfile
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,14 +39,21 @@ __all__ = [
     "CACHE_ENV",
     "FetchError",
     "Location",
+    "RollingPageError",
     "cache_dir",
     "content_dir_name",
     "fetch_file",
     "fetch_package",
+    "fetch_rolling_file",
+    "find_rolling_link",
     "install_for_validator",
+    "install_rolling_file",
     "locate_artifact",
     "locate_package",
     "package_dir_name",
+    "rolling_editions",
+    "rolling_file_name",
+    "rolling_marker",
 ]
 
 _log = logging.getLogger(__name__)
@@ -55,6 +66,16 @@ _CHUNK = 1 << 20
 
 class FetchError(RuntimeError):
     """A package could not be fetched, verified or extracted; the message says why."""
+
+
+class RollingPageError(FetchError):
+    """The owner's page of a rolling file could not be read, or does not offer exactly one file of the expected name.
+    ``page`` is its address and ``detail`` what went wrong; the command line turns both into guidance."""
+
+    def __init__(self, page: str, detail: str) -> None:
+        super().__init__(f"{page}: {detail}")
+        self.page = page
+        self.detail = detail
 
 
 @dataclass(frozen=True)
@@ -70,9 +91,10 @@ def package_dir_name(pkg: Package) -> str:
     return f"{pkg.id}#{pkg.version}"
 
 
-def content_dir_name(source: Source) -> str:
-    """A source's own directory in the cache: ``<source id>#<edition>`` (``user`` when it has no edition)."""
-    return f"{source.id}#{source.edition or 'user'}"
+def content_dir_name(source: Source, edition: str | None = None) -> str:
+    """A source's own directory in the cache: ``<source id>#<edition>`` (``user`` when it has no edition). A rolling
+    source has one directory per edition it holds, so its callers give the ``edition`` (``YYYYMMDD``)."""
+    return f"{source.id}#{edition or source.edition or 'user'}"
 
 
 def cache_dir(override: str | os.PathLike[str] | None = None) -> Path:
@@ -289,6 +311,178 @@ def fetch_file(
         target_dir.mkdir(parents=True, exist_ok=True)
         download.replace(target)
     return target, True
+
+
+_FILE_MARKER = ".clinosim-file.json"
+_PAGE_LIMIT = 8 << 20
+_HREF = re.compile(r"""href\s*=\s*["']([^"'#]+)""", re.IGNORECASE)
+
+
+def rolling_file_name(source: Source, edition: str) -> str:
+    """The file name of the rolling ``source``'s file in ``edition``: the name the manifest records for its known
+    edition, with the edition replaced."""
+    rolling = source.rolling
+    if rolling is None:
+        raise ValueError(f"{source.id} is not a rolling source")
+    return source.upstream_files[0].file.replace(rolling.known_edition, edition)
+
+
+def rolling_marker(source: Source, edition: str, *, cache: str | os.PathLike[str] | None = None) -> dict[str, str]:
+    """What the fetch (or the import) recorded about the file of ``edition``: ``page_url``, ``url``, ``sha256`` and
+    ``retrieved`` (or ``origin: imported``). Empty when the directory holds a bare copy (a mirror)."""
+    try:
+        data = json.loads((cache_dir(cache) / content_dir_name(source, edition) / _FILE_MARKER).read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+
+
+def rolling_editions(source: Source, *, cache: str | os.PathLike[str] | None = None) -> list[tuple[str, Path]]:
+    """Every edition of the rolling ``source`` in the cache as ``(edition, file path)``, newest first. An edition
+    counts when its directory ``<source id>#<YYYYMMDD>`` holds the file."""
+    root = cache_dir(cache)
+    found: list[tuple[str, Path]] = []
+    if root.is_dir():
+        for directory in root.glob(f"{glob_escape(source.id)}#*"):
+            edition = directory.name.split("#", 1)[1]
+            path = directory / rolling_file_name(source, edition) if re.fullmatch(r"\d{8}", edition) else None
+            if path is not None and path.is_file():
+                found.append((edition, path))
+    return sorted(found, reverse=True)
+
+
+def glob_escape(text: str) -> str:
+    """``text`` as a literal in a glob pattern."""
+    return re.sub(r"([*?\[\]])", r"[\1]", text)
+
+
+def _read_page(url: str) -> str:
+    """The text of an HTML page. Raises :class:`RollingPageError` when it cannot be read."""
+    request = urllib.request.Request(url, headers={"User-Agent": "clinosim-terminology-fetch"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+            body = response.read(_PAGE_LIMIT + 1)
+    except (urllib.error.URLError, OSError, TimeoutError) as exc:
+        raise RollingPageError(url, f"cannot read the page ({exc})") from exc
+    if len(body) > _PAGE_LIMIT:
+        raise RollingPageError(url, "the page is larger than expected")
+    return body.decode("utf-8", errors="replace")
+
+
+def find_rolling_link(source: Source, html: str) -> tuple[str, str]:
+    """``(address, edition)`` of the one file the page ``html`` links that matches the source's ``link_pattern``.
+    Raises :class:`RollingPageError` when it links none or links files of more than one address."""
+    rolling = source.rolling
+    if rolling is None:
+        raise ValueError(f"{source.id} is not a rolling source")
+    found: dict[str, str] = {}
+    for href in _HREF.findall(html):
+        parts = urllib.parse.urlsplit(urllib.parse.urljoin(rolling.page_url, href.strip()))
+        match = re.search(rolling.link_pattern + r"$", parts.path)
+        if match:  # the same file linked with another query string is the same file
+            found[urllib.parse.urlunsplit(parts._replace(query="", fragment=""))] = match.group(1)
+    if len(found) != 1:
+        what = "no link" if not found else f"{len(found)} links ({', '.join(sorted(found))})"
+        raise RollingPageError(rolling.page_url, f"expected one link matching {rolling.link_pattern}, found {what}")
+    (address, edition), *_ = found.items()
+    return address, edition
+
+
+def _verify_rolling(source: Source, path: Path, edition: str) -> None:
+    """Run the source's verifier on a downloaded or imported file; its complaint becomes a :class:`FetchError`."""
+    assert source.rolling is not None
+    module, _, name = source.rolling.verifier.partition(":")
+    try:
+        getattr(importlib.import_module(module), name)(path, edition)
+    except ValueError as exc:
+        raise FetchError(f"{path.name} is not the expected master file: {exc}") from exc
+
+
+def _store_rolling(source: Source, staged: Path, edition: str, marker: dict[str, str], cache: Path) -> Path:
+    """Move a verified file into ``<cache>/<source id>#<edition>/`` with its marker, atomically."""
+    name = rolling_file_name(source, edition)
+    target_dir = cache / content_dir_name(source, edition)
+    with tempfile.TemporaryDirectory(dir=cache, prefix=".fetch-") as tmp_name:
+        stage_dir = Path(tmp_name) / "dir"
+        stage_dir.mkdir()
+        shutil.copyfile(staged, stage_dir / name)
+        (stage_dir / _FILE_MARKER).write_text(json.dumps(marker, indent=2, sort_keys=True), encoding="utf-8")
+        if target_dir.exists():
+            shutil.rmtree(target_dir)
+        stage_dir.rename(target_dir)
+    return target_dir / name
+
+
+def fetch_rolling_file(
+    source: Source,
+    *,
+    cache: str | os.PathLike[str] | None = None,
+    force: bool = False,
+    update: bool = False,
+) -> tuple[Path, bool, str]:
+    """Fetch the current file of a rolling source; return ``(path, downloaded, edition)``.
+
+    An edition already in the cache is used as it is and the owner's page is not read, so a run (or CI) that holds an
+    edition does not depend on the owner's site; ``update`` reads the page and downloads its edition when the cache
+    does not hold it, ``force`` downloads it again. The page's one matching link is downloaded, checked by the source's
+    verifier (no pinned hash) and stored unmodified with a marker recording the page, the address, the SHA-256 and the
+    date. Raises :class:`RollingPageError` when the page cannot be read or offers no single matching link, and
+    :class:`FetchError` for a download or a verification that fails; nothing is left behind then.
+    """
+    rolling = source.rolling
+    if rolling is None:
+        raise ValueError(f"{source.id} is not a rolling source")
+    have = rolling_editions(source, cache=cache)
+    if have and not (force or update):
+        return have[0][1], False, have[0][0]
+    address, edition = find_rolling_link(source, _read_page(rolling.page_url))
+    root = cache_dir(cache)
+    target = root / content_dir_name(source, edition) / rolling_file_name(source, edition)
+    if target.is_file() and not force:
+        return target, False, edition
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root, prefix=".fetch-") as tmp_name:
+        download = Path(tmp_name) / "download"
+        digest = _download(address, download)
+        _verify_rolling(source, download, edition)
+        marker = {
+            "source": source.id,
+            "edition": edition,
+            "page_url": rolling.page_url,
+            "url": address,
+            "sha256": digest,
+            "retrieved": datetime.datetime.now(datetime.UTC).date().isoformat(),
+        }
+        return _store_rolling(source, download, edition, marker, root), True, edition
+
+
+def install_rolling_file(
+    source: Source, path: str | os.PathLike[str], *, cache: str | os.PathLike[str] | None = None
+) -> tuple[Path, str]:
+    """Install a file the user downloaded themselves (``clinosim terminology import``); return ``(path, edition)``.
+
+    The edition is read from the file name as the source's link pattern describes it, and the file is checked by the
+    source's verifier like a fetched one. Raises :class:`FetchError` when the name does not match or the check fails.
+    """
+    rolling = source.rolling
+    if rolling is None:
+        raise ValueError(f"{source.id} is not a rolling source")
+    given = Path(path).expanduser()
+    match = re.search(rolling.link_pattern + r"$", given.name)
+    if not given.is_file() or match is None:
+        raise FetchError(f"{given} is not a file named like {rolling.link_pattern} (the owner's file name)")
+    edition = match.group(1)
+    _verify_rolling(source, given, edition)
+    root = cache_dir(cache)
+    root.mkdir(parents=True, exist_ok=True)
+    marker = {
+        "source": source.id,
+        "edition": edition,
+        "origin": "imported",
+        "sha256": _sha256(given),
+        "retrieved": datetime.datetime.now(datetime.UTC).date().isoformat(),
+    }
+    return _store_rolling(source, given, edition, marker, root), edition
 
 
 def _sha256(path: Path) -> str:

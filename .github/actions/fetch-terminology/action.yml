@@ -20,7 +20,9 @@
 # level). The mirror holds unmodified fetch-cache copies (a package directory, or for a fetched-file source such as
 # icd10-mhlw-ja the directory `<source id>#<edition>/` with the file in it), and fetch verifies them against the
 # pinned SHA256 like any other cached copy, so an upstream outage (jpfhir.jp) does not fail
-# CI. Without the key (forks), this step is skipped and fetch downloads from upstream.
+# CI. A rolling file (ssk-medical-procedures: the owner replaces it every month) is mirrored as the
+# directory `ssk-medical-procedures#<YYYYMMDD>/` holding `s_ALL<YYYYMMDD>.zip`; it is checked by structure,
+# and with an edition in the cache fetch does not read the owner's page (`--update` does). Without the key (forks), this step is skipped and fetch downloads from upstream.
 #
 # Needs: the repository checked out and clinosim installed (`uv pip install -e .`).
 name: Fetch terminology packages

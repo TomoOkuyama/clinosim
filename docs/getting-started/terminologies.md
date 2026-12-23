@@ -29,7 +29,7 @@ The list of every terminology clinosim uses is one file, `clinosim/codes/sources
 | `user-imported` | a content set you hold under your own licence. SNOMED CT is the one such source, and it is optional: US names come from the bundled SNOMED CT Global Patient Set | only if you hold a SNOMED CT licence: `clinosim terminology fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct` (a release you downloaded) or `--tx-server URL` (a terminology server you are licensed to use) |
 | `reference-only` | only an identifier or URL is used | nothing |
 
-For Japan, `clinosim terminology fetch --country jp` fetches the packages below and two ICD-10 name lists. The packages are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):
+For Japan, `clinosim terminology fetch --country jp` fetches the packages below, two ICD-10 name lists and the procedure master. The packages are published by the Japan Association for Medical Informatics (日本医療情報学会, JAMI):
 
 | Package | What clinosim reads from it | Fetched by |
 |---|---|---|
@@ -45,6 +45,8 @@ The two ICD-10 name lists are not shipped either, because they are the World Hea
 | WHO ICD-10 English titles (package `fhir.tx.support.r4`, about 6 MB) | the English title of an ICD-10 code in Japanese output; optional: without it an English request for such a code gets the code and no WHO text | `--country jp` (or `clinosim terminology fetch icd10-who`) |
 
 The Ministry's page states that this ICD-10 based table is scheduled to be abolished on 2026-12-31 and that the ICD-11 based classification takes effect on 2027-01-01; the file stays at its address, and clinosim keeps following it until a later edition is chosen. US data uses ICD-10-CM, whose English names ship inside clinosim, and needs neither list.
+
+The Japanese names of the procedure fee codes (K, D, G, J codes) are the 医科診療行為マスター of the 医療情報基盤・診療報酬審査支払機構, which clinosim does not ship either: `clinosim terminology fetch --country jp` downloads the current full file (`s_ALL<YYYYMMDD>.zip`, about 0.6 MB) from the link on the owner's [基本マスター page](https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html) and stores it unchanged. The owner keeps only the newest file at that page and replaces it each month, so clinosim does not pin it by hash: it checks that the file has the expected structure and that every fee code clinosim uses has its row, and it uses the newest edition you hold. Once an edition is installed, `fetch` does not read the owner's page again; `clinosim terminology fetch --country jp --update` downloads a newer edition. Each Japanese output's `THIRD_PARTY_NOTICES.txt` states which edition (date and SHA-256) its names were read from. If the page cannot be read, `fetch` says so and names the manual route: download the file from that page yourself and run `clinosim terminology import ssk-medical-procedures PATH`. A Japanese run without the file stops with the same guidance and generates nothing; a US run needs it not.
 
 For the US, the US Core implementation guide and the FHIR validator program (a Java file) are fetched with `--country us --with-validation`; US generation itself needs neither.
 

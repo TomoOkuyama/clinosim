@@ -146,8 +146,9 @@ allowlist is read by the cross-check of the systems registered below.
 "Cross-checked" means the system is registered in
 `_SYSTEMS_UNDER_CROSS_CHECK` (`tests/unit/codes/test_display_matches_authoritative.py`).
 Other snapshots in `clinosim/codes/authoritative/` (RxNorm, the MHLW YJ
-master, the 医科診療行為 master) are read by their own code-system tests, not by
-this cross-check.
+master) are read by their own code-system tests, not by this cross-check. The
+医科診療行為 master is no snapshot: the user fetches it (Issue #4929) and
+`tests/unit/codes/test_procedure_codes_registered_2340.py` reads it.
 
 Adding a system to the cross-check takes one `authoritative/<system>_<source>.json`, an
 entry in `_SYSTEMS_UNDER_CROSS_CHECK`, and (if the schema differs) a small extension

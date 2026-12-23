@@ -49,7 +49,7 @@
 | RxNorm | `rxnorm.yaml` | `codes/drugs.py` 経由 | `rxnorm_rxnav_snapshot.json` |
 | YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json` |
 | JLAC10 / JP-CLINS 検査 | (取得パッケージ: `fetched_systems.yaml`) | `codes/jlac10.py` | JP-CLINS パッケージ |
-| CPT / K コード | `cpt.yaml`、`k-codes.yaml` | `codes/procedures.py` | `shinryo_koui_ssk_20261013_ja.json` |
+| CPT / K コード | `cpt.yaml`、`k-codes.yaml` | `codes/procedures.py`。K コードの日本語名称は `codes/ssk.py` | 利用者が取得する医科診療行為マスター (`ssk-medical-procedures`)。同梱スナップショットなし |
 | UCUM | `ucum-aliases.yaml` | `codes/ucum.py` | — |
 | JIS X 0401 | `jis-x-0401-prefectures.yaml` | `codes/prefectures.py` | — |
 | HL7 terminology | `hl7-*.yaml` | 汎用関数、`codes/tho.py` (英語の display。同梱した THO のファイルから読む)、`codes/hl7_encounter.py` (型付きの名前。レジストリと照合) | HL7 が所有する THO のファイルを無改変で同梱 (`codes/upstream/`) |
