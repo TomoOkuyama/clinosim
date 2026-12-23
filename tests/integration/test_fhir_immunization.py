@@ -309,8 +309,8 @@ def test_jp_vaccine_with_a_yj_code_has_only_the_yj_coding():
     assert jp["coding"] == [
         {
             "system": get_system_uri("yj"),
-            "code": "6322400X2099",
-            "display": "破トキ「ビケンＦ」",
+            "code": "6322400X2013",
+            "display": "沈降破傷風トキソイド",
         }
     ]
     assert _JAPANESE_RE.search(jp["text"])
