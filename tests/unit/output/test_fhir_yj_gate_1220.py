@@ -7,12 +7,12 @@ the jpfhir-terminology 2.2606.0 CodeSystem ships as ``content=fragment``
 cardiovascular / respiratory / oncology drugs — real MHLW YJ codes —
 were consequently emitted without their code semantic.
 
-The fix checks clinosim's YJ codes against the MEDIS 医薬品HOTコードマスター
+The fix checks clinosim's YJ codes against a complete list of real YJ codes
 instead. Every clinosim yj.yaml code was curated to a real MHLW YJ code
 (16 previously fictitious codes were replaced) so the gate passes for every
-clinosim-emitted code. Since Issue #4026 the gate reads only the codes of
-that master which clinosim uses (``codes/authoritative/
-yj_medis_hot_used.json``), not the complete code system.
+clinosim-emitted code. Since Issue #4928 that list is the ministry's
+薬価基準収載品目リスト, which clinosim bundles unmodified
+(``clinosim/codes/upstream/``; source ``yj-mhlw-price-list``).
 """
 
 from __future__ import annotations
@@ -22,12 +22,11 @@ from pathlib import Path
 import pytest
 import yaml
 
+from clinosim.codes import mhlw_price_list
 from clinosim.codes.drugs import _verified_yj_codes
 from clinosim.modules.output.fhir_r4.medications.medications import _is_yj_code_valid
 
 pytestmark = pytest.mark.unit
-
-_SUBSET = Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "authoritative" / "yj_medis_hot_used.json"
 
 
 def _clinosim_yj_yaml_codes() -> set[str]:
@@ -36,13 +35,10 @@ def _clinosim_yj_yaml_codes() -> set[str]:
     return set(data.get("codes", {}).keys())
 
 
-def test_gate_loads_the_shipped_subset() -> None:
-    """The gate is loaded from the shipped MEDIS-master subset, not empty
+def test_gate_loads_the_bundled_price_list() -> None:
+    """The gate is loaded from the bundled price list, not empty
     (an empty set would downgrade every JP YJ coding to ``nocoded``)."""
-    import json
-
-    subset = json.loads(_SUBSET.read_text(encoding="utf-8"))
-    codes = frozenset(c["code"] for c in subset["concept"])
+    codes = frozenset(mhlw_price_list.listed())
     assert codes and _verified_yj_codes() == codes
 
 
@@ -52,7 +48,7 @@ def test_every_clinosim_yj_yaml_code_passes_gate() -> None:
     assert yaml_codes, "clinosim yj.yaml is unexpectedly empty"
     unverified = [c for c in yaml_codes if not _is_yj_code_valid(c)]
     assert not unverified, (
-        f"clinosim yj.yaml contains {len(unverified)} codes not in the MEDIS master: {sorted(unverified)[:10]}"
+        f"clinosim yj.yaml contains {len(unverified)} codes not in the price list: {sorted(unverified)[:10]}"
     )
 
 
@@ -64,14 +60,14 @@ def test_gate_accepts_top_frequency_p10k_drugs() -> None:
     accounted for 14,605 (78%) of the 18,674 NOCODED occurrences.
     """
     top_codes = [
-        "2149032F1099",  # Carvedilol 10mg
-        "2431004F1021",  # Levothyroxine 50μg
-        "2451400A1030",  # Adrenaline injection
+        "2149032F1021",  # Carvedilol 10mg
+        "2431004F1056",  # Levothyroxine 50μg
+        "2451400A1013",  # Adrenaline injection
         "2149400A1132",  # Nicardipine injection
-        "2115001X1104",  # Aminophylline hydrate
+        "2115001X1015",  # Aminophylline hydrate
     ]
     for code in top_codes:
-        assert _is_yj_code_valid(code), f"{code} should be in the MEDIS master but is not"
+        assert _is_yj_code_valid(code), f"{code} should be in the price list but is not"
 
 
 def test_gate_rejects_bogus_codes() -> None:
@@ -81,13 +77,10 @@ def test_gate_rejects_bogus_codes() -> None:
     assert not _is_yj_code_valid("1234")
 
 
-def test_shipped_subset_metadata_is_semantic_honest() -> None:
-    """The shipped file names the JP national registry and the MEDIS master
-    edition it was checked against, and says it is a subset (no claim of a
-    complete code system)."""
-    import json
+def test_the_price_list_is_the_source_the_manifest_names() -> None:
+    """The verified codes come from the source the manifest names, bundled as the owner published it."""
+    from clinosim.codes.sources import source
 
-    meta = json.loads(_SUBSET.read_text(encoding="utf-8"))["metadata"]
-    assert meta["system"] == "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code"
-    assert "MEDIS" in meta["source_package"], "metadata must attribute MEDIS as source"
-    assert meta["scope"].startswith("subset")
+    entry = source(mhlw_price_list.SOURCE)
+    assert entry.handling == "bundled-upstream" and entry.distribution == "bundled"
+    assert entry.owner.startswith("厚生労働省")

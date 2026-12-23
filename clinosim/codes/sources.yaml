@@ -1185,53 +1185,106 @@ sources:
       (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)。syukujitsu.csv は加工せずそのまま同梱しています。
 
   - id: yj-mhlw-price-list
-    name: 薬価基準収載品目リスト及び後発医薬品に関する情報 (YJ codes, product names)
+    name: 薬価基準収載品目リスト及び後発医薬品に関する情報 (YJ codes, product names, strengths)
     owner: 厚生労働省 (MHLW)
     countries: [jp]
-    handling: bundled-snapshot
-    edition: 2026-06-12
-    snapshots:
-      - {file: yj_mhlw_snapshot.json, edition_text: 令和8年6月12日適用}
+    handling: bundled-upstream
+    distribution: bundled
+    edition: 2026-12-15
+    notes: >-
+      The ministry's price list of the drugs covered by health insurance (薬価基準収載品目リスト, applied 令和8年12月15日),
+      its four Excel workbooks bundled as the ministry published them under clinosim/codes/upstream/ and read at run time:
+      内用薬, 注射薬, 外用薬 and 歯科用薬剤 (the sheet ＨＰ用, first row = column names). The 薬価基準収載医薬品コード column is
+      the 12-character YJ code. In Japanese output the name of a YJ product is the 品名 cell of the row of its code, and a YJ
+      code is verified when the list holds it. clinosim/codes/data/yj.yaml keeps the codes clinosim uses and its own English
+      wording and no Japanese name; clinosim/codes/data/yj_strengths.yaml keeps the strength of each product, which equals the
+      number in the 規格 cell of the same row (a test checks every one against the bundled list, converting the unit).
+      The list is the source of YJ codes and names for clinosim. It does not carry vaccines or other products that have no
+      price under the insurance (such products have no code here and are written as text only), and it carries a
+      product that is sold under several names under one generic-name code (統一名収載). The product names are the names
+      the manufacturers market the products under, which are their trademarks; a trademark does not prevent printing the
+      name of the product, and the names appear only as the list gives them.
+    registry:
+      - {file: yj_strengths.yaml, version: null, note: "strengths of the products of the list; each equals the number of the 規格 cell of the row of its code"}
+    upstream_files:
+      - file: tp20261215-01_01.xlsx
+        sha256: 848694b2ece5ab8a5b8466b16a6eddfef3bdb6e3056dd52e45d05cdd03cb1598
+        url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20261215-01_01.xlsx
+        retrieved: 2026-12-23
+        format: xlsx
+        sheet: ＨＰ用
+        header_row: 1
+        key: 薬価基準収載医薬品コード
+        text_column: 品名
+        note: >-
+          内用薬 (oral drugs), 738,027 bytes, as the ministry serves it. The first row names the columns: 区分, 薬価基準収載医薬品コード,
+          成分名, 規格, 品名, メーカー名 and others (some columns between them carry a mark only, such as 局). The sheet name is the
+          full-width ＨＰ用.
+      - file: tp20261215-01_02.xlsx
+        sha256: bac0ec7834df975e5e92487eb7c32d9d2e0092296672f9666a1c39eff2e2e1cd
+        url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20261215-01_02.xlsx
+        retrieved: 2026-12-23
+        format: xlsx
+        sheet: ＨＰ用
+        header_row: 1
+        key: 薬価基準収載医薬品コード
+        text_column: 品名
+        note: 注射薬 (injections), 392,053 bytes, same layout.
+      - file: tp20261204-01_03.xlsx
+        sha256: 2358ca62a82cf53a23708a5c0909d92b2d4d03baa055c8cb9c9fc2be92ba8a7f
+        url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20261204-01_03.xlsx
+        retrieved: 2026-12-23
+        format: xlsx
+        sheet: ＨＰ用
+        header_row: 1
+        key: 薬価基準収載医薬品コード
+        text_column: 品名
+        note: 外用薬 (external and other drugs), 216,743 bytes, same layout; the ministry last changed this file on 2026-12-04, before the 12-15 edition of the other two.
+      - file: tp20260401-01_04.xlsx
+        sha256: 1f523b83fd121cec341caba4efdf8acd9d001b547a6a94c03c8c21068e126f66
+        url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20260401-01_04.xlsx
+        retrieved: 2026-12-23
+        format: xlsx
+        sheet: ＨＰ用
+        header_row: 1
+        key: 薬価基準収載医薬品コード
+        text_column: 品名
+        note: 歯科用薬剤 (dental drugs), 24,492 bytes, same layout; the ministry last changed this file on 2026-04-01.
+    update_check:
+      kind: none
+      expected_months: [4]
+      note: >-
+        The ministry's page https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html lists the files by the date they were last changed (monthly
+        in 2026); the file names carry that date and change with each update, and the page has no machine-readable listing,
+        so the watch reminds in April, the month of the price revision, to look.
     refresh_procedure: >-
-      Manual (no script: the MHLW price list is an Excel file whose URL changes with each application date). Download the new list from the MHLW page named in the snapshot metadata, rewrite yj_mhlw_snapshot.json for the YJ codes of drugs.yaml, set the edition to the application date, then run the JP drug-code tests.
+      Open the ministry's page named in the notes, download the four workbooks (内用薬, 注射薬, 外用薬, 歯科用薬剤) without opening or
+      editing them, replace the files under clinosim/codes/upstream/ (the names carry the date the ministry last changed each
+      file), and set each file's name, url, sha256 and retrieved date here and the edition (the date of the application, 令和…年…月…日適用). Then
+      run the tests: a YJ code of clinosim/codes/data/yj.yaml that the new list no longer holds, or a strength that no longer equals the 規格
+      cell, fails them, and the product that replaces it is chosen as the code-mapping spec says (same ingredient, dosage form and
+      strength). A code or a name that changed for a drug already generated is output change, recorded in the pull request.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
-      read_on: 2026-11-28
-      note: The document properties of the Excel file (tp20260612-01_05.xlsx) carry no rights notice (read 2026-12-16); the list page of this edition was not located, and the product names include manufacturers' brand names.
-
-  - id: medis-hot
-    name: 医薬品HOTコードマスター (YJ codes and product names)
-    owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
-    countries: [jp]
-    handling: bundled-snapshot
-    edition: 2026-10-31
-    registry:
-      - {file: yj.yaml}
-      - {file: hot7.yaml, version: "2024", note: "system URI only; no codes"}
-      - {file: yj_strengths.yaml, version: null, note: "strengths read from MEDIS20260831.TXT, each product confirmed in MEDIS20261031.TXT; the file records its editions in metadata.source"}
-    snapshots:
-      - {file: yj_medis_hot_20261031.json}
-      - {file: yj_medis_hot_used.json, edition_text: "2026.10.31"}
-    refresh_script: scripts/refresh_authoritative_yj_used.py
-    refresh_procedure: >-
-      Download h<YYYYMMDD>.zip from the MEDIS HOT page and extract MEDIS<YYYYMMDD>.TXT, then run the script with --source MEDIS<YYYYMMDD>.TXT --fetched <date> (arguments follow the source id: `clinosim terminology refresh medis-hot -- --source ... --fetched ...`). The strengths table and the product-name snapshot are rebuilt with scripts/refresh_yj_strengths.py (see clinosim/codes/authoritative/README.md, Verifying a new YJ code). Set the edition to the master date.
-    license:
-      name: not confirmed
-      url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
-      read_on: 2026-12-18
+      read_on: 2026-12-23
       statements:
-        - where: 「MEDIS 標準マスター総合サイト」
-          text: 「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」
-          url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
-        - where: 「MEDIS 標準マスター総合サイト」
-          text: 「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」
-          url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
-      note: No license name is given; the repository records no 使用許諾申請書 or permission.
+        - where: https://www.mhlw.go.jp/chosakuken/index.html (read 2026-12-23)
+          text: '特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます'
+          url: https://www.mhlw.go.jp/chosakuken/index.html
+        - where: https://www.mhlw.go.jp/chosakuken/index.html (read 2026-12-23)
+          text: 'コンテンツを利用する際は出典を記載してください'
+          url: https://www.mhlw.go.jp/chosakuken/index.html
+        - where: https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html (read 2026-12-23)
+          text: The page lists the four workbooks (and others) for download with no login or acceptance and carries no rights notice of its own; it carries the ministry's site footer (Copyright Ministry of Health, Labour and Welfare).
+          url: https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html
+      handled_as: bundled unmodified
+      note: >-
+        The files are bundled byte for byte as the ministry published them, so no statement that they were edited is needed.
+        The product names are manufacturers' trademarks; the names are printed as the list gives them.
     attribution: >-
-      clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and ICD10対応標準病名マスター of
-      一般財団法人医療情報システム開発センター (MEDIS-DC); the codes and names this file lists are extracts of them.
-      clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、ICD10対応標準病名マスター）を利用しています。
+      出典：厚生労働省「薬価基準収載品目リスト及び後発医薬品に関する情報について」(https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html)、公共データ利用規約（第1.0版）(PDL1.0)
+      (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)。四つの Excel ファイルは加工せずそのまま同梱しています。
 
   - id: medis-disease
     name: ICD10対応標準病名マスター (disease management number)
@@ -1240,8 +1293,11 @@ sources:
     handling: bundled-registry
     edition: 5.18-fragment-seed
     notes: >-
-      Two disease numbers paired with ICD-10 codes by clinosim; the disease names are read from the fetched
-      jpfhir-terminology 2.2608.0 CodeSystem medis-codesystem-diseasekanricodes (MEDIS 5.18).
+      Facts only: two disease management numbers (病名管理番号) that clinosim pairs with ICD-10 codes of its own choice. No MEDIS
+      name, no MEDIS master row and no part of the MEDIS master is bundled; the disease names in Japanese output are read from the
+      fetched jpfhir-terminology 2.2608.0 CodeSystem medis-codesystem-diseasekanricodes (MEDIS 5.18), which the user fetches.
+      clinosim does not depend on any other MEDIS master: the 医薬品HOTコードマスター is not used (the product names and strengths of
+      YJ codes come from the ministry's price list, source yj-mhlw-price-list).
     registry:
       - {file: icd10-medis-disease-keyno.yaml, version: "2026-12-15"}
     refresh_procedure: >-
@@ -1249,12 +1305,20 @@ sources:
     license:
       name: not confirmed
       url: https://www2.medis.or.jp/stdcd/byomei/
-      read_on: 2026-11-28
-      note: Same statements as medis-hot (the 使用許諾申請書 and 明記 sentences).
+      read_on: 2026-12-23
+      statements:
+        - where: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html (read 2026-12-23)
+          text: 「医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書」を提出し、許可を得る必要があります。」
+          url: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
+      handled_as: facts only (two numbers); no MEDIS text bundled
+      note: >-
+        MEDIS-DC states that use outside medical institutions or for distribution needs a 使用許諾申請書 and permission. The
+        repository holds no such permission, so no MEDIS name, row or file is bundled; the two numbers are facts that identify a
+        disease in the master.
     attribution: >-
-      clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and ICD10対応標準病名マスター of
-      一般財団法人医療情報システム開発センター (MEDIS-DC); the codes and names this file lists are extracts of them.
-      clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、ICD10対応標準病名マスター）を利用しています。
+      clinosim pairs two ICD10対応標準病名マスター disease management numbers (一般財団法人医療情報システム開発センター, MEDIS-DC)
+      with ICD-10 codes; the disease names are read from the jpfhir-terminology package the user fetches.
+      clinosim は ICD10対応標準病名マスター (MEDIS-DC) の病名管理番号 2 件を ICD-10 コードに対応づけています。病名はユーザーが取得する jpfhir-terminology パッケージから読みます。
 
   - id: ssk-medical-procedures
     name: 医科診療行為マスター (K / D / G / J codes)
@@ -1619,6 +1683,8 @@ internal_files:
   - snomed-ct.yaml
   - icd-10.yaml
   - k-codes.yaml
+  - yj.yaml
+  - hot7.yaml
   - clinosim-jp-eds-sections.yaml
   - clinosim-jp-medication-usage-codes.yaml
   - fhir-profiles-jp-clins.yaml

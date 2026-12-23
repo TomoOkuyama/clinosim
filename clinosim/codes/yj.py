@@ -3,9 +3,9 @@ and tells which code system a drug code belongs to. It affects the medication co
 FHIR output.
 
 A JP drug code's system follows its format (JP Core NamingSystem), and a YJ
-code is checked against the codes of the MEDIS 医薬品HOTコードマスター that
-clinosim uses (``codes/authoritative/yj_medis_hot_used.json``,
-Issue #4026; the complete code system is not shipped). The drug catalog
+code is verified when the ministry's 薬価基準収載品目リスト, which clinosim bundles
+unmodified, holds it (``clinosim.codes.mhlw_price_list``, Issue #4928); the
+complete code system is not shipped. The drug catalog
 (``clinosim.codes.drugs``) holds which product a drug has per route class and
 calls this module for these authority rules.
 
@@ -14,15 +14,14 @@ See Issue #2463.
 
 from __future__ import annotations
 
-import json
 import re
 from functools import cache
-from pathlib import Path
+
+from clinosim.codes import mhlw_price_list
 
 __all__ = ["is_verified_yj", "jp_drug_system_key"]
 
 _YJ12_PATTERN = re.compile(r"^\d{4}[0-9A-Z]{3}[A-Z]\d{4}$")
-_YJ_USED_CODES = Path(__file__).parent / "authoritative" / "yj_medis_hot_used.json"
 
 
 def jp_drug_system_key(code: str) -> str:
@@ -41,16 +40,13 @@ def jp_drug_system_key(code: str) -> str:
 
 @cache
 def _verified_yj_codes() -> frozenset[str]:
-    """The YJ codes verified against the MEDIS master. Fails loud when the
-    file is missing: an empty set would silently downgrade every JP YJ
-    coding to the eCS ``nocoded`` slice."""
-    data = json.loads(_YJ_USED_CODES.read_text(encoding="utf-8"))
-    return frozenset(c["code"] for c in data["concept"])
+    """The YJ codes clinosim uses that the bundled price list holds. The list is a bundled file, so it is always
+    there: an empty set would silently downgrade every JP YJ coding to the eCS ``nocoded`` slice, and a file that does
+    not match the manifest raises when it is read."""
+    return frozenset(mhlw_price_list.listed())
 
 
 def is_verified_yj(code: str) -> bool:
-    """True when ``code`` is a YJ code verified against the MEDIS
-    医薬品HOTコードマスター: one of the codes clinosim uses, listed in
-    ``codes/authoritative/yj_medis_hot_used.json`` (Issues #1220,
-    #4026)."""
+    """True when ``code`` is a YJ code of the ministry's 薬価基準収載品目リスト (the bundled price list) that clinosim
+    uses (Issues #1220, #4026, #4928)."""
     return code in _verified_yj_codes()

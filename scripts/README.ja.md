@@ -62,8 +62,7 @@ GitHub Actions のワークフロー (または docs のビルド) から呼ば�
 | --- | --- |
 | [`build_jp_names_from_wikidata.py`](build_jp_names_from_wikidata.py) | Wikidata (CC0 1.0) から `clinosim/locale/jp/names.yaml` (姓、名、読み、重み) を作る |
 | [`refresh_rxnorm_scd.py`](refresh_rxnorm_scd.py) | RxNav から RxNorm SCD の表 (`clinosim/codes/data/rxnorm_scd.yaml`) を作る (`--dry-run` あり) |
-| [`refresh_yj_strengths.py`](refresh_yj_strengths.py) | MEDIS HOT マスターから JP の YJ 規格の表 (`clinosim/codes/data/yj_strengths.yaml`) を作る |
-| [`refresh_authoritative_yj_used.py`](refresh_authoritative_yj_used.py) | `yj.yaml` の全コードを、ダウンロードした MEDIS 医薬品HOTコードマスターと照合し、`clinosim/codes/authoritative/yj_medis_hot_used.json` (clinosim が使うコードと、マスターの版・取得日) を書く。マスターから取るのはコードだけで、コード体系の全体は同梱しない |
+| [`refresh_yj_strengths.py`](refresh_yj_strengths.py) | JP の YJ 規格表 (`clinosim/codes/data/yj_strengths.yaml`) を、同梱の厚労省 薬価基準収載品目リストの規格の列から書き直す。`--check` は検証だけで書かず、`--discover` は表にない同系統の製品を表示する |
 | [`measure_risk_factor_expectation.py`](measure_risk_factor_expectation.py) | `clinosim/modules/clinical_course/reference_data/` にある、滞在中のリスクに関する 3 つの参照表を、人口を走らせて測る (`run` のあと `merge ... --write`) |
 | [`dataset_figures.py`](dataset_figures.py) | 各データセットのプリセットをビルドし、データセットカードとデータシートが引用する数値をすべて表示する。リリースの tag で貼り付けるために使う |
 | [`convert_ja_narrative_style.py`](convert_ja_narrative_style.py) | 1 回限りの文体変換 (JP narrative コーパス) |

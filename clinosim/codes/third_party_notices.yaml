@@ -374,9 +374,35 @@ entries:
         The file needs no login, registration or licence acceptance to download. It is included unmodified, so no statement of editing applies to it.
       出典：内閣府「国民の祝日について」(https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html)、公共データ利用規約（第1.0版）(PDL1.0) (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)。syukujitsu.csv は加工せずそのまま同梱しています。
 
+  - id: mhlw-price-list
+    heading: 薬価基準収載品目リスト (厚生労働省)
+    source_ids: [yj-mhlw-price-list]
+    countries: [jp]
+    text: |
+      Owner: 厚生労働省 (MHLW)
+      Bundled: the ministry's 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年12月15日適用), its four Excel workbooks as the
+        ministry published them, included unmodified: tp20261215-01_01.xlsx (内用薬, SHA-256 848694b2ece5ab8a5b8466b16a6eddfef3bdb6e3056dd52e45d05cdd03cb1598),
+        tp20261215-01_02.xlsx (注射薬, SHA-256 bac0ec7834df975e5e92487eb7c32d9d2e0092296672f9666a1c39eff2e2e1cd),
+        tp20261204-01_03.xlsx (外用薬, SHA-256 2358ca62a82cf53a23708a5c0909d92b2d4d03baa055c8cb9c9fc2be92ba8a7f) and
+        tp20260401-01_04.xlsx (歯科用薬剤, SHA-256 1f523b83fd121cec341caba4efdf8acd9d001b547a6a94c03c8c21068e126f66), retrieved on
+        2026-12-23 from https://www.mhlw.go.jp/topics/2026/04/xls/ (clinosim/codes/upstream/). The name (品名) of a YJ drug code in Japanese
+        output is read from the row of the code (薬価基準収載医薬品コード); the strengths of clinosim/codes/data/yj_strengths.yaml are the
+        numbers of the 規格 cells of those rows. The product names are the names the manufacturers market the products under
+        (their trademarks); they appear only as the list gives them.
+      Pages read on 2026-12-23:
+        「薬価基準収載品目リスト及び後発医薬品に関する情報について」 https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html
+          lists the files for download with no login or acceptance and carries no rights notice of its own, only the site footer
+          "Copyright © Ministry of Health, Labour and Welfare, All Right reserved."
+        「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
+          「当ホームページで公開している情報（以下「コンテンツ」といいます。）は、特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます。」
+          「コンテンツを利用する際は出典を記載してください。」
+          「コンテンツを編集・加工等して利用する場合は、上記出典とは別に、編集・加工等を行ったことを記載してください。」
+        The files are included unmodified, so no statement of editing applies to them.
+      出典：厚生労働省「薬価基準収載品目リスト及び後発医薬品に関する情報について」(https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html)、公共データ利用規約（第1.0版）(PDL1.0) (https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)。四つの Excel ファイルは加工せずそのまま同梱しています。
+
   - id: gov-standard-terms
-    heading: 厚生労働省・e-Stat の統計、薬価基準収載品目リスト、標準的な質問票、介護保険の区分、PMDA 添付文書 (政府標準利用規約)
-    source_ids: [yj-mhlw-price-list, mhlw-care-level]
+    heading: 厚生労働省・e-Stat の統計、標準的な質問票、介護保険の区分、PMDA 添付文書 (政府標準利用規約)
+    source_ids: [mhlw-care-level]
     countries: [jp]
     text: |
       Owners: 厚生労働省 (MHLW); 総務省統計局 (via e-Stat); 総務省 (マイナンバーカードの保有状況); 独立行政法人医薬品医療機器総合機構 (PMDA)
@@ -388,8 +414,6 @@ entries:
         - 国勢調査 (総務省統計局, via e-Stat): population shares
         - マイナンバーカードの保有状況 (総務省) and 社会保障審議会医療保険部会 資料 (MHLW): card holding rates and
           the share of card holders using the card as a health-insurance card (clinosim/locale/jp/identity.yaml)
-        - 薬価基準収載品目リスト及び後発医薬品に関する情報 (令和8年6月12日適用): ingredient and product names for the
-          YJ codes (clinosim/codes/authoritative/yj_mhlw_snapshot.json)
         - 標準的な質問票: question wording quoted in comments of clinosim/locale/jp/checkup_questionnaire.yaml
         - 介護保険の要支援・要介護区分: 8 labels (clinosim/codes/data/jp-care-level.yaml)
         - PMDA 添付文書: doses and short passages quoted in comments of the drug YAML files
@@ -412,11 +436,7 @@ entries:
           「出典として...PMDAのウェブサイトのコンテンツである旨を明記してください」
           「自動的に巡回ダウンロードする類のアプリケーションについても一切認めておりません。」
           The page sets no separate terms for 添付文書; each insert is the manufacturer's document, whose rights notice was not read.
-      Pages not read or not matching: the 完全生命表 page of MHLW (the page reached was the 令和2年簡易生命表); the page of
-        the 令和8年6月12日 薬価基準 list (the page read, https://www.mhlw.go.jp/topics/2024/04/tp20240401-01.html,
-        is an older edition and carries only "Copyright © Ministry of Health, Labour and Welfare, All Right reserved.");
-        the PDF file for a rights notice of its own. The document properties of the 薬価基準 Excel file (tp20260612-01_05.xlsx, read
-        2026-12-16) carry no rights notice. The PDF of the 標準的な質問票
+      Pages not read or not matching: the 完全生命表 page of MHLW (the page reached was the 令和2年簡易生命表). The PDF of the 標準的な質問票
         (https://www.mhlw.go.jp/content/10900000/001153030.pdf) carries no rights notice in its text. The page for the
         care-level labels was not read.
       出典と加工の表示 (clinosim が上記の規約に従って記載するもの):
@@ -665,36 +685,25 @@ entries:
         YAML に整理した (clinosim が加工して作成)。加工後の内容は総務省が作成・保証したものではありません。
 
   - id: medis
-    heading: 'MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター'
-    source_ids: [medis-hot, medis-disease]
+    heading: 'MEDIS-DC 標準病名マスター'
+    source_ids: [medis-disease]
     countries: [jp]
     text: |
       Owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
-      Bundled: YJ codes and product names (販売名) of the 医薬品HOTコードマスター,
-        edition 2026-10-31 (clinosim/codes/authoritative/yj_medis_hot_used.json and
-        yj_medis_hot_20261031.json; clinosim/codes/data/yj.yaml);
-        two disease numbers (病名管理番号) of the 標準病名マスター 5.18 paired with ICD-10 codes
-        (clinosim/codes/data/icd10-medis-disease-keyno.yaml); the disease names are read from
-        the jpfhir-terminology 2.2608.0 package that the user fetches.
-      Statement of use (written for clinosim; MEDIS-DC asks that use of its
-      standard masters be stated, see the sentence quoted below):
-        clinosim uses the MEDIS-DC standard masters 医薬品HOTコードマスター and
-        ICD10対応標準病名マスター of 一般財団法人医療情報システム開発センター
-        (MEDIS-DC); the codes and names this file lists are extracts of them.
-        clinosim は MEDIS-DC の標準マスター（医薬品HOTコードマスター、
-        ICD10対応標準病名マスター）を利用しています。
-      Page read on 2026-12-18: 「MEDIS 標準マスター総合サイト」
+      Bundled: two disease numbers (病名管理番号) of the ICD10対応標準病名マスター 5.18 paired with ICD-10 codes by clinosim
+        (clinosim/codes/data/icd10-medis-disease-keyno.yaml): numbers only, no MEDIS name and no part of a MEDIS master.
+        The disease names in Japanese output are read from the jpfhir-terminology 2.2608.0 package that the user fetches.
+        clinosim does not use the 医薬品HOTコードマスター: the Japanese names and strengths of YJ drug codes come from the
+        ministry's 薬価基準収載品目リスト (see the entry 薬価基準収載品目リスト (厚生労働省)).
+      Statement of use (written for clinosim): clinosim pairs two disease management numbers of the ICD10対応標準病名マスター of
+        一般財団法人医療情報システム開発センター (MEDIS-DC) with ICD-10 codes.
+        clinosim は ICD10対応標準病名マスター (MEDIS-DC) の病名管理番号 2 件を ICD-10 コードに対応づけています。
+      Page read on 2026-12-23: 「MEDIS 標準マスター総合サイト」
         https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html
         「どなたでも自由にダウンロードして使用できます。」
         「ただし、医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書（pdf; 97KB）」を提出し、許可を得る必要があります。」
         「使用許諾を必要とするマスター種は次の通りです。」 「医薬品HOTコードマスター、病名マスター、歯科病名マスター、手術・処置マスター、看護実践用語標準マスター、症状所見マスター」
-        「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」
-        「なお、改変したものについての責任はMEDIS-DCでは一切負いませんので、ご注意ください。」
-      Also read when this file was first written (2026-11-28) and not re-read since: 「医薬品HOTコードマスター」 https://www2.medis.or.jp/hcode/ (no terms
-        of use on the page); 「ICD10対応標準病名マスター トップページ」
-        https://www2.medis.or.jp/stdcd/byomei/ (repeats the 使用許諾申請書 and 明記
-        sentences above).
-      The repository records no 使用許諾申請書 or permission.
+      The repository records no 使用許諾申請書 or permission. For that reason no MEDIS name, row or file is bundled.
 
   - id: icd10-who
     heading: 'ICD-10 (WHO)'
@@ -718,7 +727,7 @@ entries:
         Terms for ICD-10: not confirmed.
 
   - id: icd10-mhlw-ja
-    heading: 'ICD-10 Japanese names, drug-price list (厚生労働省)'
+    heading: 'ICD-10 Japanese names (厚生労働省)'
     source_ids: [icd10-mhlw-ja]
     countries: [jp]
     text: |
@@ -728,14 +737,11 @@ entries:
         (SHA-256 b12a7a4c1560b1f6804d4c0d818d7b9c07a54c91352bb61f489c416912e9087f, retrieved on 2026-12-23) into the user's cache, and clinosim
         reads each name from it as the file was published. The table is the Japanese version of the WHO classification (see the entry
         ICD-10 (WHO)); the pages read do not say whether WHO's rights are covered by the ministry's terms of use, so the file is not shipped.
-      Bundled: ingredient and product names from 薬価基準収載品目リスト (令和8年6月12日適用)
-        (clinosim/codes/authoritative/yj_mhlw_snapshot.json).
       Page read on 2026-12-23: 「利用規約・リンク・著作権等｜厚生労働省」 https://www.mhlw.go.jp/chosakuken/index.html
         「当ホームページで公開している情報（以下「コンテンツ」といいます。）は、特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます。」
         The further terms of the page are quoted in the entry for 厚生労働省・e-Stat below.
         https://www.mhlw.go.jp/toukei/sippei/ (read on 2026-12-23): 「世界保健機関（WHO）が作成した分類である」; the page carries no rights notice for the Excel file and no WHO notice.
         The page states that the ICD-10 based table (平成27年総務省告示第35号) is 令和8年12月31日廃止予定 and that the ICD-11 based classification takes effect on 令和9年1月1日.
-        Whether the price-list Excel file carries its own rights notice was not checked.
 
   - id: cpt
     heading: 'CPT'

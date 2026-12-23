@@ -44,26 +44,18 @@ def test_jp_yj_not_registered_for_fluoxetine():
     assert "Fluoxetine" not in m
 
 
-def test_all_registered_yj_codes_exist_in_the_medis_master():
+def test_all_registered_yj_codes_exist_in_the_price_list():
     # Guard against future edits that might fabricate a YJ code: every
-    # registered code MUST be a product-level entry of the MEDIS
-    # 医薬品HOTコードマスター. Checked against the retained extract of the
-    # 2026-10-31 master (``yj_medis_hot_20261031.json``), which was read from
-    # the master itself. The shipped gate subset (Issue #4026) lists only
-    # codes the registry already holds, so it cannot catch a fabricated one.
-    import json
-    from pathlib import Path
+    # registered code MUST be a product-level row (薬価基準収載医薬品コード) of the
+    # 薬価基準収載品目リスト that clinosim bundles unmodified (Issue #4928).
+    from clinosim.codes import mhlw_price_list
 
-    master_path = (
-        Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "authoritative" / "yj_medis_hot_20261031.json"
-    )
-    master = json.load(master_path.open(encoding="utf-8"))
-    all_master_codes: set[str] = {c.get("code", "") for c in (master.get("concept") or [])}
+    listed = mhlw_price_list.listed()
 
     # Only check the 5 antidepressants this PR touched to keep the
-    # test tightly-scoped; a broader master-consistency sweep is a
-    # separate follow-up.
+    # test tightly-scoped; a broader consistency sweep is
+    # tests/unit/codes/test_yj_used_subset_4026.py.
     for drug in ("Duloxetine", "Mirtazapine", "Venlafaxine", "Fluvoxamine"):
         yj_class = jp_drug_code(drug, "PO")
         assert yj_class, f"{drug} has no JP code in the drug catalog"
-        assert yj_class in all_master_codes, f"{drug} code {yj_class} is not in the master"
+        assert yj_class in listed, f"{drug} code {yj_class} is not in the price list"

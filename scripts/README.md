@@ -64,8 +64,7 @@ Called manually when the upstream authoritative source changes, or when a table 
 | --- | --- |
 | [`build_jp_names_from_wikidata.py`](build_jp_names_from_wikidata.py) | Build `clinosim/locale/jp/names.yaml` (surnames, given names, readings, weights) from Wikidata (CC0 1.0) |
 | [`refresh_rxnorm_scd.py`](refresh_rxnorm_scd.py) | Build the RxNorm SCD table (`clinosim/codes/data/rxnorm_scd.yaml`) from RxNav (`--dry-run` available) |
-| [`refresh_yj_strengths.py`](refresh_yj_strengths.py) | Build the JP YJ strength table (`clinosim/codes/data/yj_strengths.yaml`) from the MEDIS HOT master |
-| [`refresh_authoritative_yj_used.py`](refresh_authoritative_yj_used.py) | Check every `yj.yaml` code against a downloaded MEDIS 医薬品HOTコードマスター and write `clinosim/codes/authoritative/yj_medis_hot_used.json` (the codes clinosim uses, with the master edition and fetch date). Only the codes are taken from the master; the complete code system is not shipped |
+| [`refresh_yj_strengths.py`](refresh_yj_strengths.py) | Rewrite the JP YJ strength table (`clinosim/codes/data/yj_strengths.yaml`) from the 規格 column of the bundled MHLW 薬価基準収載品目リスト; `--check` verifies it and writes nothing, `--discover` prints same-family products the table lacks |
 | [`measure_risk_factor_expectation.py`](measure_risk_factor_expectation.py) | Measure the three stay-risk reference tables of `clinosim/modules/clinical_course/reference_data/` on a population run (`run`, then `merge ... --write`) |
 | [`dataset_figures.py`](dataset_figures.py) | Build each dataset preset and print every figure quoted by the dataset cards and the datasheet, to be pasted at the release tag |
 | [`convert_ja_narrative_style.py`](convert_ja_narrative_style.py) | One-off stylistic conversion pass (JP narrative corpus) |

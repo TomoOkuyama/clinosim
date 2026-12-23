@@ -15,20 +15,11 @@ master (Issue #2347).
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import pytest
 
-from clinosim.codes import lookup
+from clinosim.codes import lookup, mhlw_price_list
 from clinosim.codes.drugs import jp_drug_code
 from clinosim.locale.loader import load_code_mapping
-
-_MHLW = json.loads(
-    (Path(__file__).resolve().parents[3] / "clinosim/codes/authoritative/yj_mhlw_snapshot.json").read_text(
-        encoding="utf-8"
-    )
-)
 
 pytestmark = pytest.mark.unit
 
@@ -68,7 +59,7 @@ def test_jp_chemo_yj_registration_1280(drug, route, yj_code, ingredient):
     # Issue #2347: a full YJ product code per route, whose MHLW ingredient is
     # the drug (the former 7-digit values were not listed codes).
     assert jp_drug_code(drug, route) == yj_code
-    assert ingredient in _MHLW["codes"][yj_code]["ingredient"]
+    assert ingredient in mhlw_price_list.listed()[yj_code]["成分名"]
 
 
 def test_bcg_is_registered_as_immunotherapy_shape():

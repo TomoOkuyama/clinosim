@@ -47,7 +47,7 @@
 | LOINC | `loinc.yaml`、`loinc-maps.yaml` | `codes/loinc.py` | 無改変で同梱した LOINC 2.83 のファイル (`codes/upstream/`) |
 | SNOMED CT | `snomed-ct.yaml`、`snomed-maps.yaml`、`procedure-phrase-to-snomed.yaml`、`procedure-snomed-metadata.yaml` | `codes/snomed.py`、`codes/snomed_concepts.py` | なし: 識別子のみ。表示文は利用者が取得した内容 (`codes/snomed_content.py`) |
 | RxNorm | `rxnorm.yaml` | `codes/drugs.py` 経由 | `rxnorm_rxnav_snapshot.json` |
-| YJ / HOT (MHLW、MEDIS) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、YJ マスタ)。薬ごとの製品は `codes/drugs.py` のカタログ | `yj_mhlw_snapshot.json`、`yj_medis_hot_used.json`、`yj_medis_hot_20261031.json` |
+| YJ / HOT (MHLW。HOT7 はシステム URI のみ) | `yj.yaml`、`hot7.yaml` | `codes/yj.py` (形式、`is_verified_yj`)、`codes/mhlw_price_list.py` (同梱のリスト)。薬ごとの製品は `codes/drugs.py` のカタログ | `codes/upstream/` の薬価基準収載品目リストのワークブック |
 | JLAC10 / JP-CLINS 検査 | (取得パッケージ: `fetched_systems.yaml`) | `codes/jlac10.py` | JP-CLINS パッケージ |
 | CPT / K コード | `cpt.yaml`、`k-codes.yaml` | `codes/procedures.py`。K コードの日本語名称は `codes/ssk.py` | 利用者が取得する医科診療行為マスター (`ssk-medical-procedures`)。同梱スナップショットなし |
 | UCUM | `ucum-aliases.yaml` | `codes/ucum.py` | — |
@@ -185,10 +185,10 @@ clinosim は ICD-10 コードを WHO 形式 (`I50.9`) で保持し、US 出力 (
 - **順序**: よく使う経路を先に書く。経路のない参照では、先頭の `codes["yj"]` を使う。
 - **皮下注**: `drugs.yaml` の `refined_route_classes` は、薬が経路区分よりも細かくコード化してよい経路を定める (`subcutaneous`: SC / SQ / subcutaneous / 皮下注。いずれも区分は `injection`)。`codes.yj` に `subcutaneous` キーを持つ薬は、これらの経路ではその製品、他の経路では `injection` の製品でコード化する (`jp_drug_code`)。キーのない薬はどの注射経路でも同じコードになる。細分は絞り込みだけを行う: 経路が空または未知 (経路区分なし) のとき、製品がすべて注射である薬は先頭 (最もよく使う) の製品でコード化し、細分によって nocoded になることはない。`heparin` が該当し、`injection` の製品はヘパリンナトリウム注 (静脈内)、`subcutaneous` の製品はヘパリンカルシウム注である (Issue #4671)。
 - **選び方**: シミュレータの標準用量に合う製品を選び、先発品を優先する。
-- **照合**: すべて MHLW YJ マスタ (スナップショット `codes/authoritative/yj_mhlw_snapshot.json`) と MEDIS 医薬品HOTコードマスターに載っている。同梱するのは clinosim が使うコードだけで (`codes/authoritative/yj_medis_hot_used.json`。`is_verified_yj` が読む。Issue #4026)、コード体系全体は同梱しない。カタログのコードがそこに欠けると `tests/unit/codes/test_yj_used_subset_4026.py` が失敗し、新しいコードの手順は `codes/authoritative/README.ja.md` の「新しい YJ コードの照合」にある。
+- **照合**: すべて、省が公開したまま clinosim が無改変で同梱する厚労省の薬価基準収載品目リスト (`codes/upstream/tp*.xlsx`。source `yj-mhlw-price-list`。`codes/mhlw_price_list.py` が読み、`is_verified_yj` はそこに載っているかどうか) の行である。カタログかレジストリのコードがリストの行でないと `tests/unit/codes/test_yj_used_subset_4026.py` が失敗し、新しいコードの手順は `codes/authoritative/README.ja.md` の「新しい YJ コードの照合」にある。製品名はレジストリの文言ではない: `yj.yaml` はコードと clinosim 自身の `en` を持ち、コードの日本語の表示はその行の品名を実行時に読む (ローダーのフック `_UPSTREAM_DISPLAYS`)。リストにない製品は使わない。コードがリストから外れた (省が製品を削除した) ときは、同じ成分・剤形・規格の収載品に置き換える。先発品を優先し、次に銘柄を持たない統一名収載の行を採る。該当する製品がない薬 (価格のないワクチンが典型) はコードを持たず、YJ のコーディングなしで出力する (予防接種は `vaccineCode.text` のみ、投薬は eCS の `nocoded` slice)。コードは作らない。MEDIS 医薬品HOTコードマスターの名称は使わない (Issue #4928)。
 - **製品がない場合**: その経路に収載製品のない薬はコードを持たず、eCS の `nocoded` slice で出力する。
 - **使わないもの**: YJ の 7 桁接頭辞はコードとして使わない。`hot7.yaml` にはコードを登録しない。
-- **用量による規格**: カタログのコードは標準用量の製品である。FHIR の医薬品は、記載された用量が質量のとき、その用量が整数個分になる製品でコード化する (`rxnorm_scd_selection` の適合規則に固有の `yj_strength_selection.tolerance` (個数の 0.05 %、丸めの許容) を用い、個数は最大 `yj_strength_selection.max_units` (10) 個まで (出典のないモデル上の選択で、何十錠もの 1 回量を製品としてコード化しないためのもの)、個数が最少のもの、つまり用量を割り切れる最大の規格を採る)。`jp_product_for_dose` が `codes/data/yj_strengths.yaml` (薬と経路区分ごとの製品コードと錠剤・カプセル 1 個あたりの規格。MEDIS マスタから `scripts/refresh_yj_strengths.py` で生成し、先発品の製品だけを載せる) から選ぶ。用量に合う収載製品がないときは製品コードを付けず (eCS の `nocoded` slice)、別の規格の製品は付けない。表にないコードと、質量でない用量 (容量・速度・体重あたり) はカタログのコードのままにする。表のコードはすべて `yj.yaml` と照合済みの部分集合にある (Issue #4297)。
+- **用量による規格**: カタログのコードは標準用量の製品である。FHIR の医薬品は、記載された用量が質量のとき、その用量が整数個分になる製品でコード化する (`rxnorm_scd_selection` の適合規則に固有の `yj_strength_selection.tolerance` (個数の 0.05 %、丸めの許容) を用い、個数は最大 `yj_strength_selection.max_units` (10) 個まで (出典のないモデル上の選択で、何十錠もの 1 回量を製品としてコード化しないためのもの)、個数が最少のもの、つまり用量を割り切れる最大の規格を採る)。`jp_product_for_dose` が `codes/data/yj_strengths.yaml` (薬と経路区分ごとの製品コードと錠剤・カプセル 1 個あたりの規格。同梱リストの規格の列から `scripts/refresh_yj_strengths.py` で生成し、先発品の製品だけを載せる。全規格をテストがリストと照合する) から選ぶ。用量に合う収載製品がないときは製品コードを付けず (eCS の `nocoded` slice)、別の規格の製品は付けない。表にないコードと、質量でない用量 (容量・速度・体重あたり) はカタログのコードのままにする。表のコードはすべて `yj.yaml` にあり、リストの行である (Issue #4297)。
 
 ### 3.6 Value set
 
@@ -457,7 +457,7 @@ clinosim が全国共通で出すコードが US Core の value set に無い場
    | LOINC | loinc.org または tx.fhir.org `$lookup` |
    | SNOMED CT | tx.fhir.org `$lookup` / SNOMED browser |
    | RxNorm | RxNav |
-   | YJ / HOT | MHLW / MEDIS マスタ |
+   | YJ / HOT | MHLW 薬価基準収載品目リスト |
    | JLAC10 | JSLM マスタ |
    | CPT | AMA CPT |
    | K コード | MHLW 診療報酬点数表 |

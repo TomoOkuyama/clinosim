@@ -7,7 +7,7 @@
 `clinosim/codes/data/*.yaml` は、シミュレータが出力するすべてのコードについて、
 `(code, en, ja, …)` を持つキュレーション済みの対応表を同梱している。このしくみを
 入れる前は、キュレーションした `display` と権威ある出典 (SNOMED CT International、
-WHO ICD-10、MHLW の YJ / MEDIS の用語集、HL7 / IETF の言語タグ) とのずれは、
+WHO ICD-10、MHLW の YJ の用語集、HL7 / IETF の言語タグ) とのずれは、
 FHIR validator が特定のリソースを指摘して初めて分かり、1 件ずつ潰すしかなかった。
 全件の検証実行で 6 つのコード体系にわたり数千件の display エラーが出たため、
 いまは出典のスナップショットと display を体系的に突き合わせている。
@@ -32,15 +32,13 @@ clinosim/codes/
   data/*.yaml                           # curated source of truth
   authoritative/
     README.md                           # index + fetch provenance
-    yj_medis_hot_20261031.json          # YJ (MEDIS HOT マスター抽出)
-    yj_medis_hot_used.json              # clinosim が使う YJ コード (is_verified_yj)
     <system>_<source>.json              # その他の snapshot (一覧は README.md)
   loader.py                             # lookup() は不変
 tests/unit/codes/
   test_display_matches_authoritative.py # cross-check
   authoritative_override_allowlist.yaml # 臨床略記の上書き (許可リスト)
 scripts/
-  refresh_authoritative_yj_used.py      # 抽出スクリプト (clinosim が使う YJ コード)
+  refresh_yj_strengths.py               # 同梱の薬価基準収載品目リストから YJ の規格を作る
 ```
 
 ## Snapshot 形式
@@ -63,7 +61,7 @@ scripts/
 }
 ```
 
-`metadata.clinosim_codes_missing_from_source` 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (`icd10_who_tx.json`) で、`clinosim_codes_in_source` も持つ。自身の code-system テストだけが読む snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
+`metadata.clinosim_codes_missing_from_source` 配列は抽出時に権威ソースが載せていなかった clinosim コードを記録する。検証不能 (テストは SKIP) だが、この記録により将来の refresh で fetch を広げるかギャップを許容するかを判断できる。上の例は WHO ICD-10 の snapshot (`icd10_who_tx.json`) で、`clinosim_codes_in_source` も持つ。自身の code-system テストだけが読む snapshot (例: `shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
 
 ## Cross-check の判定
 
@@ -86,12 +84,12 @@ scripts/
 - `rationale`: 臨床上またはキュレーション上の理由 (自由記述)。ガイドライン、学会のスタイルガイド、具体的な臨床慣行を引用する。
 - `registered_at`: 上書きをレビューした日付 (ISO YYYY-MM-DD)。
 
-許可リストのファイルは、コード体系ごとに 1 つのキーを持つ。`yj` と `loinc` は空である (YJ の display はすべて MEDIS の販売名と一致し、LOINC の display はすべて LOINC の designation である)。`snomed-ct` には 2 項目 (`227037002`、`256349002`) があり、clinosim が意図する概念とは別の概念を指すアレルゲンのコードである。古い CIF を読み込めるように残してあり、置き換えを追跡している。許可リストは、下に示す登録済みの体系の cross-check が読む。
+許可リストのファイルは、コード体系ごとに 1 つのキーを持つ。`yj` と `loinc` は空である (YJ の display はレジストリの文言ではなく、同梱の薬価基準収載品目リストから読む。LOINC の display はすべて LOINC の designation である)。`snomed-ct` には 2 項目 (`227037002`、`256349002`) があり、clinosim が意図する概念とは別の概念を指すアレルゲンのコードである。古い CIF を読み込めるように残してあり、置き換えを追跡している。許可リストは、下に示す登録済みの体系の cross-check が読む。
 
 ## Refresh の手順 (メンテナー)
 
 1. 出典の新しい版を入手する。各出典のマニフェスト項目 (`clinosim/codes/sources.yaml`) が `refresh_script` または手作業の `refresh_procedure` を示す。`clinosim terminology refresh SOURCE_ID` はスクリプトを実行し、スクリプトが無ければ手順を表示する ([用語ソース仕様](terminology-sources-spec.ja.md) 第 4d 節)。
-2. スクリプト (現在は YJ コード用の `scripts/refresh_authoritative_yj_used.py`) を実行するか、そのコード体系のスナップショットの手作業の手順に従う。
+2. スクリプト (現在は RxNorm 用の `scripts/refresh_rxnorm_scd.py`) を実行するか、そのコード体系のスナップショットの手作業の手順に従う。
 3. `git diff clinosim/codes/authoritative/` で、変わった項目を確認する。
 4. コードごとに仕分ける。
    - **権威側の新しい display が、キュレーション済みの display と一致するようになった** → 対応不要。display が逆方向から収束した。以前ずれていたコードも cross-check の対象になる。
@@ -103,7 +101,7 @@ scripts/
 
 | System | Source | 状態 |
 | --- | --- | --- |
-| YJ | MEDIS HOT マスター抽出 (`yj_medis_hot_20261031.json`) | cross-check 済 |
+| YJ | 無改変で同梱した厚労省の薬価基準収載品目リスト (`clinosim/codes/upstream/`。スナップショットもレジストリの文言もない) | 所有者のファイルから読む |
 | ICD-10 (WHO、MHLW) | WHO のパッケージ `fhir.tx.support.r4` と厚労省 基本分類表 `kihon2013.xlsx` (利用者が取得)。`icd-10.yaml` はコードのみ (Issue #4930) | 提供元のファイルから読む |
 | LOINC | LOINC 2.83 のリリースファイル (無改変で同梱、`clinosim/codes/upstream/`。スナップショットなし) | 提供元のファイルから読む |
 | ICD-10-CM | CDC FY2027 code descriptions、無改変で同梱 (`clinosim/codes/upstream/`、snapshot なし) | 所有者のファイルから読む |

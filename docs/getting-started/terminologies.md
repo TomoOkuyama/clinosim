@@ -120,12 +120,12 @@ In CI, `--fail-on-newer` makes the command exit non-zero when any source has a n
 
 ## Refreshing the bundled extracts (maintainers)
 
-Some sources are bundled as small verified extracts or as the owner's file (LOINC, RxNorm, ICD-10-CM, the MEDIS and MHLW drug lists and others; see `clinosim terminology status`). They are rebuilt from the owner's service with one command, from a clone of the repository:
+Some sources are bundled as small verified extracts or as the owner's file (LOINC, RxNorm, ICD-10-CM, the MHLW drug-price list and others; see `clinosim terminology status`). They are rebuilt from the owner's service with one command, from a clone of the repository:
 
 ```bash
 clinosim terminology refresh rxnorm --dry-run      # read the owner's service and report what would change
 clinosim terminology refresh rxnorm                # rewrite the snapshots
-clinosim terminology refresh medis-hot -- --source MEDIS20261031.TXT --fetched 2026-12-02   # arguments after -- go to the script
+clinosim terminology refresh yj-mhlw-price-list   # a source with no script prints its manual procedure
 ```
 
 Change the edition in `clinosim/codes/sources.yaml` first, run the command, review the diff, then run `pytest tests/unit/codes -k terminology`. A source that has no public machine-readable service (CPT, the JP master Excel files and others) prints a manual procedure instead and exits with status 2; a fetched package (JP-CLINS, JP Core, ...) is refused because it is never bundled. Details: [terminology sources specification, section 4d](../design-guides/terminology-sources-spec.md#4d-refreshing-a-bundled-source).

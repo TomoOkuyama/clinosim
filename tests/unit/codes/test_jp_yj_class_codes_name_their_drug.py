@@ -3,26 +3,22 @@
 
 Wrong codes slipped through before (e.g. Sertraline → 1179044, an olanzapine
 class; Amlodipine → a valsartan/amlodipine combination product). This checks
-each catalog YJ code against the MHLW YJ master snapshot
-(``codes/authoritative/yj_mhlw_snapshot.json``): its ingredient or product name
+each catalog YJ code against the bundled MHLW 薬価基準収載品目リスト
+(``clinosim.codes.mhlw_price_list``): its ingredient or product name
 must carry the drug's Japanese generic name or one of its brand names.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import unicodedata
-from pathlib import Path
 
 import pytest
 
+from clinosim.codes import mhlw_price_list
 from clinosim.codes.drugs import all_drug_ids, jp_drug_code, resolve_drug
 
 pytestmark = pytest.mark.unit
-
-_ROOT = Path(__file__).resolve().parents[3]
-_SNAPSHOT = _ROOT / "clinosim/codes/authoritative/yj_mhlw_snapshot.json"
 
 # Products listed in the master only under a brand name.
 _BRANDS: dict[str, tuple[str, ...]] = {
@@ -96,15 +92,15 @@ def _catalog_codes() -> list[tuple[str, str, str]]:
 
 
 def test_catalog_yj_codes_name_their_drug() -> None:
-    master = json.loads(_SNAPSHOT.read_text(encoding="utf-8"))["codes"]
+    master = mhlw_price_list.listed()
     brands = {k.lower().replace("_", " "): v for k, v in _BRANDS.items()}
     wrong = []
     for en, ja, code in _catalog_codes():
         entry = master[code]
-        text = _norm(entry["ingredient"]) + _norm(entry["product"])
+        text = _norm(entry["成分名"]) + _norm(entry["品名"])
         keys = [k for k in (_norm(ja)[:4], *(_norm(b) for b in brands.get(en.lower(), ()))) if k]
         if not any(k in text for k in keys):
-            wrong.append((en, code, ja, entry["product"]))
+            wrong.append((en, code, ja, entry["品名"]))
     assert not wrong, "YJ codes naming another drug: " + "; ".join(f"{e} {c} ({j}) → {p}" for e, c, j, p in wrong)
 
 
