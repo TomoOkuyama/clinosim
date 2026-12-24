@@ -80,7 +80,7 @@ def _encounter_los_days(record: CIFPatientRecord) -> int | None:
     """Length of stay in whole days for the record's primary encounter (#3225).
 
     Same rule as ``HospitalizationSummary.los_days`` and the document engine's
-    ``_compute_los_days`` (the LOS printed in the notes): the calendar-date
+    ``compute_los_days`` (the LOS printed in the notes): the calendar-date
     difference between admission and discharge, at least 1. Only an encounter
     still in progress at the snapshot (no discharge datetime) falls back to the
     physiological-state count (one state per simulated day plus the admission

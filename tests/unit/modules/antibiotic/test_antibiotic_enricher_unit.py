@@ -108,51 +108,9 @@ def test_enrich_antibiotic_missing_extensions_no_crash():
 
 
 @pytest.mark.unit
-def test_enrich_antibiotic_skips_future_onset_hai_ad32():
-    """AD-32: HAI events with onset > snapshot must NOT produce orphan Order/MAR.
-
-    inpatient.py:464-490 AD-32 truncation runs AFTER POST_ENCOUNTER stage;
-    if antibiotic enricher emits Order+MAR for a HAI event that gets
-    truncated, those become orphans. Defensive skip in this enricher
-    prevents that.
-    """
-    # Snapshot defaults to time_range end = 2026-12-31. onset 2027-06-01 is post-snapshot.
-    future_ev = HAIEvent(
-        hai_id="future-h1",
-        encounter_id="enc-1",
-        hai_type="cauti",
-        source_device_id="d1",
-        icd10_code="",
-        snomed_code="",
-        onset_date="2027-06-01",
-        organism_snomed="",
-        culture_specimen_id="",
-    )
-    ctx, rec = _make_ctx([future_ev])
-    enrich_antibiotic(ctx)
-    assert rec.orders == [], "future-onset HAI must not produce Order"
-    assert rec.medication_administrations == [], "future-onset HAI must not produce MAR"
-    assert rec.extensions.get("antibiotic", []) == []
-
-
-@pytest.mark.unit
-def test_resolve_snapshot_handles_empty_time_range():
-    """PR-93 adversarial review fix: empty time_range tuple must NOT raise."""
-    from clinosim.modules.antibiotic.enricher import _resolve_snapshot
-
-    cfg_empty_tuple = SimpleNamespace(snapshot_date=None, time_range=())
-    cfg_none = SimpleNamespace(snapshot_date=None, time_range=None)
-    cfg_missing = SimpleNamespace(snapshot_date=None)
-    cfg_garbage = SimpleNamespace(snapshot_date=None, time_range=("garbage",))
-    # All four must return a valid datetime, no IndexError / TypeError
-    for cfg in (cfg_empty_tuple, cfg_none, cfg_missing, cfg_garbage):
-        out = _resolve_snapshot(cfg)
-        assert out == datetime(2099, 12, 31)
-
-
-@pytest.mark.unit
-def test_enrich_antibiotic_present_and_future_hai_mixed():
-    """Present-onset HAI emits orders; future-onset HAI in same record is skipped."""
+def test_enrich_antibiotic_does_not_read_the_end_date():
+    """An infection that begins after the config's end date still gets its regimen: the stay is simulated whole
+    and the output view (``snapshot_view``) cuts what is after the end date."""
     present_ev = HAIEvent(
         hai_id="present",
         encounter_id="enc-1",
@@ -177,6 +135,5 @@ def test_enrich_antibiotic_present_and_future_hai_mixed():
     )
     ctx, rec = _make_ctx([present_ev, future_ev])
     enrich_antibiotic(ctx)
-    assert len(rec.extensions["antibiotic"]) == 1
-    assert rec.extensions["antibiotic"][0].hai_event_id == "present"
-    assert len([o for o in rec.orders if o.order_type == OrderType.MEDICATION]) == 1
+    assert {r.hai_event_id for r in rec.extensions["antibiotic"]} == {"present", "future"}
+    assert len([o for o in rec.orders if o.order_type == OrderType.MEDICATION]) >= 2

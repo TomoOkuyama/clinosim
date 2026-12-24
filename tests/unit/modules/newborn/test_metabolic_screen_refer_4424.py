@@ -26,6 +26,8 @@ from clinosim.modules.newborn.fhir_emit import (
 )
 from clinosim.modules.output.cif_writer import cif_record_dict
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -71,6 +73,9 @@ def _run(pid: str, snapshot: str | None, country: str = "JP"):
     rec = _birth_record(pid)
     cfg = SimpleNamespace(country=country, snapshot_date=snapshot)
     enrich_newborn(SimpleNamespace(records=[rec], config=cfg))
+    cutoff = snapshot_end_of_day(snapshot)
+    if cutoff is not None:
+        view_records_at([rec], cutoff)  # the enricher always produces the result; the view withholds it
     ctx = SimpleNamespace(
         record=rec,
         patient_id=pid,

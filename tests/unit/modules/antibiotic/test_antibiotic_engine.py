@@ -124,8 +124,7 @@ def test_freq_per_day_table_is_canonical():
 @pytest.mark.unit
 def test_generate_mar_doses_ceftriaxone_q24h_7days_no_truncation():
     r = _ceftriaxone_regimen()
-    snapshot = datetime(2026, 12, 31)
-    mars = generate_mar_doses(r, snapshot_datetime=snapshot, order_id="o-1")
+    mars = generate_mar_doses(r, order_id="o-1")
     assert len(mars) == 7
     assert mars[0].scheduled_datetime == datetime(2026, 1, 10, 8)
     assert mars[-1].scheduled_datetime == datetime(2026, 1, 16, 8)
@@ -151,8 +150,7 @@ def test_generate_mar_doses_vancomycin_q12h_14days():
         duration_days=14,
         intent="empirical",
     )
-    snapshot = datetime(2026, 12, 31)
-    mars = generate_mar_doses(r, snapshot_datetime=snapshot, order_id="o-2")
+    mars = generate_mar_doses(r, order_id="o-2")
     assert len(mars) == 14 * 2
     assert mars[0].scheduled_datetime == datetime(2026, 1, 10, 8)
     assert mars[1].scheduled_datetime == datetime(2026, 1, 10, 20)
@@ -173,7 +171,7 @@ def test_generate_mar_doses_pip_tazo_q6h_14days():
         duration_days=14,
         intent="empirical",
     )
-    mars = generate_mar_doses(r, snapshot_datetime=datetime(2026, 12, 31), order_id="o-3")
+    mars = generate_mar_doses(r, order_id="o-3")
     assert len(mars) == 14 * 4
     assert mars[0].scheduled_datetime == datetime(2026, 1, 10, 8)
     assert mars[1].scheduled_datetime == datetime(2026, 1, 10, 14)
@@ -182,76 +180,33 @@ def test_generate_mar_doses_pip_tazo_q6h_14days():
 
 
 @pytest.mark.unit
-def test_generate_mar_doses_snapshot_truncates():
-    r = _ceftriaxone_regimen()  # 7 days starting 2026-01-10 08:00
-    snapshot = datetime(2026, 1, 13, 0)  # mid-day 3 → only 3 doses fit (10/11/12 at 08:00)
-    mars = generate_mar_doses(r, snapshot_datetime=snapshot, order_id="o-1")
-    assert len(mars) == 3
-    assert mars[-1].scheduled_datetime == datetime(2026, 1, 12, 8)
-
-
-@pytest.mark.unit
 def test_generate_mar_doses_unknown_frequency_raises():
     r = _ceftriaxone_regimen()
     r.frequency = "q99h"
     with pytest.raises(KeyError):
-        generate_mar_doses(r, snapshot_datetime=datetime(2026, 12, 31), order_id="o-1")
+        generate_mar_doses(r, order_id="o-1")
 
 
 @pytest.mark.unit
-def test_generate_mar_doses_encounter_end_caps_before_snapshot_1312():
-    """Issue #1312: when the encounter's discharge_datetime is earlier
-    than the snapshot, doses must be truncated at discharge — otherwise
-    a 14-day Vancomycin regimen started 3 days pre-discharge emits 11
-    doses past ``Encounter.period.end``.
+def test_generate_mar_doses_encounter_end_caps_the_schedule_1312():
+    """Issue #1312: doses are truncated at the encounter's discharge — otherwise a 14-day Vancomycin regimen
+    started 3 days pre-discharge emits 11 doses past ``Encounter.period.end``.
 
-    Vancomycin q12h × 14 days = 28 total doses. If admission → discharge
-    spans only 4 days from regimen start, only 8 doses should emit.
+    Vancomycin q12h x 14 days = 28 total doses. If admission to discharge spans only 4 days from regimen
+    start, only 9 doses are given (the discharge-hour dose is kept; only doses strictly after discharge go).
     """
-    r = _vancomycin_regimen()  # q12h × 14 days from 2026-01-10 08:00
-    snapshot = datetime(2026, 12, 31)  # far future — snapshot doesn't clamp
-    # Discharge at 2026-01-14 08:00 → doses at 10/08, 10/20, 11/08, 11/20,
-    # 12/08, 12/20, 13/08, 13/20, 14/08 = 9 doses fit within the window
-    # (the discharge-hour dose is retained; only doses strictly after
-    # discharge are dropped). Would be 28 without the cap.
+    r = _vancomycin_regimen()  # q12h x 14 days from 2026-01-10 08:00
     discharge = datetime(2026, 1, 14, 8)
-    mars = generate_mar_doses(
-        r,
-        snapshot_datetime=snapshot,
-        order_id="o-vanc",
-        encounter_end_datetime=discharge,
-    )
+    mars = generate_mar_doses(r, order_id="o-vanc", encounter_end_datetime=discharge)
     assert len(mars) == 9, f"expected 9 doses within the 4-day encounter, got {len(mars)} (was 28 before fix)"
-    # No dose scheduled after the discharge datetime.
     assert all(m.scheduled_datetime <= discharge for m in mars), (
         f"MAR emitted past discharge: {[m.scheduled_datetime for m in mars if m.scheduled_datetime > discharge]!r}"
     )
 
 
 @pytest.mark.unit
-def test_generate_mar_doses_snapshot_still_caps_when_earlier_than_discharge_1312():
-    """Issue #1312 companion: snapshot remains the effective ceiling when
-    it's earlier than the encounter discharge (AD-32 semantics preserved)."""
+def test_generate_mar_doses_without_encounter_end_gives_the_whole_course_1312():
+    """Without ``encounter_end_datetime`` the schedule is the whole course (the end date is the output view's)."""
     r = _ceftriaxone_regimen()
-    snapshot = datetime(2026, 1, 12, 0)  # only 2 doses fit before snapshot
-    discharge = datetime(2026, 1, 20, 0)  # long after snapshot
-    mars = generate_mar_doses(
-        r,
-        snapshot_datetime=snapshot,
-        order_id="o-1",
-        encounter_end_datetime=discharge,
-    )
-    # 10 08:00 and 11 08:00 fit; 12 08:00 > snapshot 00:00 → 2 doses.
-    assert len(mars) == 2, f"expected 2 doses within snapshot, got {len(mars)}"
-
-
-@pytest.mark.unit
-def test_generate_mar_doses_no_encounter_end_preserves_snapshot_only_behaviour_1312():
-    """Issue #1312 backwards-compat: omitting ``encounter_end_datetime``
-    (default None) keeps the pre-fix snapshot-only cap so older callers
-    and tests are unaffected."""
-    r = _ceftriaxone_regimen()
-    snapshot = datetime(2026, 12, 31)  # far future
-    mars = generate_mar_doses(r, snapshot_datetime=snapshot, order_id="o-1")
-    # 7 days × q24h = 7 doses; snapshot doesn't clamp; no encounter cap.
+    mars = generate_mar_doses(r, order_id="o-1")
     assert len(mars) == 7

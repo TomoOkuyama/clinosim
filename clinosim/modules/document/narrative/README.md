@@ -125,7 +125,7 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - `clinosim.modules.document` — `specs_for_country`,
   `DocumentType` re-export, `reference_data_loaders`, a few
   `engine` helpers (`SHIFT_HOURS` / `SHIFT_SCHEDULE`,
-  `_compute_los_days`; not `document_enricher` itself) and the
+  `compute_los_days`; not `document_enricher` itself) and the
   `audit` JA-char constants (`semantic_check.py`).
 - `clinosim.modules._shared` — `get_attr_or_key`, `is_jp`,
   `practitioner_name`.

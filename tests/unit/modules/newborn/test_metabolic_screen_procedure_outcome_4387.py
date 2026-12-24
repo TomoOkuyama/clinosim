@@ -21,6 +21,8 @@ from clinosim.modules.newborn.engine import (
 )
 from clinosim.modules.output.cif_writer import cif_record_dict
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -54,6 +56,9 @@ def _screen_procedure(snapshot: str | None) -> tuple[dict, dict]:
     reset_perinatal_baseline_tracker()
     rec = _birth_record()
     enrich_newborn(SimpleNamespace(records=[rec], config=SimpleNamespace(country="JP", snapshot_date=snapshot)))
+    cutoff = snapshot_end_of_day(snapshot)
+    if cutoff is not None:
+        view_records_at([rec], cutoff)  # the enricher always states the outcome; the view leaves it out while pending
     cif = [p for p in cif_record_dict(rec)["procedures"] if p["procedure_type"] == "metabolic_screen_tandem_ms"][0]
     return cif, _build_procedure(cif, PID, 0, "JP")
 
@@ -79,12 +84,8 @@ def test_no_snapshot_keeps_the_outcome() -> None:
     assert cif["outcome_code"] and "outcome" in fhir
 
 
-def test_engine_takes_the_snapshot_directly() -> None:
+def test_engine_always_states_the_outcome() -> None:
     draw = draw_metabolic_screen(determinism.default_rng(0))
-    pending = build_metabolic_screen_procedure(
-        _birth_record(), "JP", snapshot_dt=datetime(2026, 6, 30, 23, 59, 59), draw=draw
-    )
     resulted = build_metabolic_screen_procedure(_birth_record(), "JP", draw=draw)
-    assert pending is not None and resulted is not None
-    assert pending.outcome_pending and not pending.outcome_code
+    assert resulted is not None
     assert not resulted.outcome_pending and resulted.outcome_code

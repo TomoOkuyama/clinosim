@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from clinosim.simulator.encounter_setup import withhold_results_after_snapshot
+from clinosim.simulator.snapshot_view import withhold_results_after_snapshot
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit

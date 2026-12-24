@@ -31,7 +31,7 @@ FHIR resource ID prefix も所有する。
   `load_chief_complaint_variant_rules`, `load_bedside_procedure_codes`,
   `load_nursing_content`)、per-encounter document-type dispatch
   (`_pick_document_author`, `_plan_discharge_referral`,
-  `_enc_type_value`, `_enc_status_value`, `_compute_los_days`,
+  `_enc_type_value`, `_enc_status_value`, `compute_los_days`,
   `_PLANNERS` per generation frequency + `_build_documents`)。
 - **In scope (audit)**: [`audit.py`](audit.py) — per-module
   AD-60 plug-in。49-check `lift_firing_proof` が canonical 定数

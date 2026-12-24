@@ -16,6 +16,8 @@ import pytest
 
 from clinosim.modules.healthcare_system.loader import load_healthcare_config
 from clinosim.modules.staff.engine import StaffRoster
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.simulator.unknown_condition import _simulate_unknown_condition
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFPatientRecord
@@ -47,6 +49,9 @@ def stay(snapshot_date: str | None) -> CIFPatientRecord:
         config=SimulatorConfig(random_seed=0, catchment_population=10, country="US", snapshot_date=snapshot_date),
     )
     assert record is not None
+    cutoff = snapshot_end_of_day(snapshot_date)
+    if cutoff is not None:
+        view_records_at([record], cutoff)  # the stay is simulated whole; the view cuts it at the end date
     return record
 
 

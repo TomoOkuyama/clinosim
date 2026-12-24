@@ -234,7 +234,7 @@ metabolic/         └── modules: longitudinal, order, population; lazy: dru
 monitoring/        └── modules: observation, patient; lazy: physiology
                        L0: codes, datafiles, determinism, locale, seeding, types
 newborn/           └── lazy: order, output
-                       L0: codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
+                       L0: codes, countries, datafiles, determinism, locale, seeding, timeutil, types
 nursing/           └── lazy: staff
                        L0: datafiles, determinism, seeding, types
 observation/       └── modules: disease, order, physiology; lazy: clinical_course

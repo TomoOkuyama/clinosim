@@ -8,14 +8,16 @@ newborn.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
 
 from clinosim import determinism
 from clinosim.modules.population.person_identity import load_name_data
 from clinosim.simulator.perinatal import _build_newborn_patient
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.patient import PatientProfile, PersonName
+from tests.factories.records import build_record
 
 pytestmark = pytest.mark.unit
 
@@ -49,7 +51,6 @@ def test_a_newborns_kana_given_name_matches_its_kanji_given_name(sex: str) -> No
             _mother(n),
             _BORN,
             sex,
-            snapshot_date=_BORN + timedelta(days=60),
             country="JP",
             rng=determinism.default_rng(0),
         )
@@ -60,11 +61,13 @@ def test_a_newborns_kana_given_name_matches_its_kanji_given_name(sex: str) -> No
 
 
 def test_an_unnamed_newborn_carries_only_the_family_reading() -> None:
-    baby = _build_newborn_patient(
-        _mother(1), _BORN, "F", snapshot_date=_BORN + timedelta(days=3), country="JP", rng=determinism.default_rng(0)
+    """The newborn is built named; the output view at an end date within the naming window shows it unnamed."""
+    rec = build_record(
+        patient=_build_newborn_patient(_mother(1), _BORN, "F", country="JP", rng=determinism.default_rng(0))
     )
-    assert baby.name is not None and baby.name.given_name == ""
-    assert baby.name.phonetic == "サトウ"
+    view_records_at([rec], datetime.combine(_BORN + timedelta(days=3), time(23, 59, 59)))
+    assert rec.patient.name is not None and rec.patient.name.given_name == ""
+    assert rec.patient.name.phonetic == "サトウ"
 
 
 def test_the_kanji_given_name_is_unchanged_by_the_reading(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -80,9 +83,7 @@ def test_the_kanji_given_name_is_unchanged_by_the_reading(monkeypatch: pytest.Mo
         return sampled[-1]
 
     monkeypatch.setattr(perinatal, "_sample_newborn_given", _record)
-    baby = _build_newborn_patient(
-        _mother(7), _BORN, "M", snapshot_date=_BORN + timedelta(days=60), country="JP", rng=determinism.default_rng(0)
-    )
+    baby = _build_newborn_patient(_mother(7), _BORN, "M", country="JP", rng=determinism.default_rng(0))
     assert baby.name is not None
     (entry,) = sampled
     assert baby.name.given_name == entry["kanji"]

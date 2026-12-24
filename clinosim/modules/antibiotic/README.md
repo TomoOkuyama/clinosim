@@ -5,8 +5,7 @@
 Third module in the always-on HAI cascade
 ([`device`](../device/README.md) → [`hai`](../hai/README.md) → this
 module → observation microbiology emitter). Consumes
-`extensions["hai"]` and, for each HAI event whose onset is on / before
-the snapshot, materialises the IDSA 2009 / 2016 empirical regimen
+`extensions["hai"]` and, for each HAI event, materialises the IDSA 2009 / 2016 empirical regimen
 plus (in a second pass) the S/I/R-driven narrow / de-escalation
 regimen. Every regimen becomes one `Order(MEDICATION)` +
 N `MedicationAdministration` records that the existing
@@ -55,7 +54,7 @@ from clinosim.modules.antibiotic.engine import (
     load_hai_empirical,                  # () -> dict[hai_type, regimen] (@lru_cache)
     load_narrow_ladder,                  # () -> dict[hai_type, {organism_snomed: [drug_key, ...]}] (@lru_cache)
     build_regimens,                      # (hai_event, start_datetime) -> list[AntibioticRegimen]
-    generate_mar_doses,                  # (regimen, snapshot_datetime, order_id, encounter_end_datetime=None, first_dose=None)
+    generate_mar_doses,                  # (regimen, order_id, encounter_end_datetime=None, first_dose=None)
                                          #   -> list[MedicationAdministration]
     NarrowOutcome,                       # Enum {SWITCH, ELIMINATION, NO_CHANGE}
     select_narrow_target,                # (susceptibilities, ladder_for_organism) -> drug_key | None
@@ -76,14 +75,13 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - Narrowing has **no RNG** — `select_narrow_target` is
   pure over already-determined susceptibilities from the microbiology
   layer.
-- AD-32 future-onset skip: HAI events with onset after the snapshot
-  are pre-skipped so the antibiotic emit does not create orphan
-  orders when the HAI truncation runs post-POST_ENCOUNTER.
-- MAR doses are capped at the earlier of the snapshot and the
-  encounter's `discharge_datetime` (Issue #1312). Empirical orders are
-  timed at 08:00 on the onset date; narrowed regimens start at the
-  culture's `reported_datetime` (skipped when that is after the
-  snapshot).
+- The enricher reads no end date (AD-32): the stay is simulated whole
+  and the output view (`simulator/snapshot_view.py`) cuts the orders,
+  doses and regimens after the end date together with the HAI they
+  treat.
+- MAR doses are capped at the encounter's `discharge_datetime`
+  (Issue #1312). Empirical orders are timed at 08:00 on the onset
+  date; narrowed regimens start at the culture's `reported_datetime`.
 - A minor's empirical and narrowed regimens are dosed by the weight
   charted at admission with the inpatient pediatric dosing table
   (`clinosim.modules.order.pediatric_dose.pediatric_dose_text`,

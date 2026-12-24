@@ -21,6 +21,8 @@ from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_metabolic_screen_service_request,
     _bb_newborn_metabolic_screen_specimen,
 )
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -54,6 +56,9 @@ def _screen(snapshot: str | None) -> dict:
     rec = _birth_record()
     config = SimpleNamespace(country="JP", snapshot_date=snapshot)
     enrich_newborn(SimpleNamespace(records=[rec], config=config))
+    cutoff = snapshot_end_of_day(snapshot)
+    if cutoff is not None:
+        view_records_at([rec], cutoff)  # the enricher always produces the result; the view withholds it
     return rec.extensions["newborn"]["metabolic_screen"]
 
 
@@ -90,14 +95,11 @@ def test_result_on_the_snapshot_day_end_is_kept() -> None:
     assert "result_datetime" in _screen(day)
 
 
-def test_engine_takes_the_snapshot_directly() -> None:
+def test_engine_always_produces_the_result() -> None:
     out = build_metabolic_screen_workflow_data(
-        _birth_record(),
-        "JP",
-        snapshot_dt=datetime(2026, 6, 30, 23, 59, 59),
-        draw=draw_metabolic_screen(determinism.default_rng(0)),
+        _birth_record(), "JP", draw=draw_metabolic_screen(determinism.default_rng(0))
     )
-    assert out is not None and out["result_pending"] is True
+    assert out is not None and "result_pending" not in out and out["result_datetime"] > out["collected_datetime"]
 
 
 def test_pending_screen_in_fhir() -> None:

@@ -4,7 +4,7 @@
 
 always-on の HAI cascade 3 番目 ([`device`](../device/README.ja.md) →
 [`hai`](../hai/README.ja.md) → 本モジュール → observation microbiology
-emitter)。`extensions["hai"]` を消費し、snapshot 手前の onset を持つ
+emitter)。`extensions["hai"]` を消費し、
 HAI event 各々について IDSA 2009 / 2016 empirical regimen と
 (第 2 パスで) S/I/R 駆動 narrow / de-escalation regimen を
 materialize する。生成される regimen は既存の `fhir_r4/medications/medications.py`
@@ -52,7 +52,7 @@ from clinosim.modules.antibiotic.engine import (
     load_hai_empirical,                  # () -> dict[hai_type, regimen] (@lru_cache)
     load_narrow_ladder,                  # () -> dict[hai_type, {organism_snomed: [drug_key, ...]}] (@lru_cache)
     build_regimens,                      # (hai_event, start_datetime) -> list[AntibioticRegimen]
-    generate_mar_doses,                  # (regimen, snapshot_datetime, order_id, encounter_end_datetime=None, first_dose=None)
+    generate_mar_doses,                  # (regimen, order_id, encounter_end_datetime=None, first_dose=None)
                                          #   -> list[MedicationAdministration]
     NarrowOutcome,                       # Enum {SWITCH, ELIMINATION, NO_CHANGE}
     select_narrow_target,                # (susceptibilities, ladder_for_organism) -> drug_key | None
@@ -72,13 +72,12 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - narrowing は **RNG を使わない** —
   `select_narrow_target` は microbiology 層で既に確定した susceptibility
   に対して pure。
-- AD-32 future-onset skip: snapshot より後の onset を持つ HAI event は
-  pre-skip され、POST_ENCOUNTER 後の HAI 切り詰めで orphan order を
-  生成しない。
-- MAR は snapshot と encounter の `discharge_datetime` の早い方で打ち
-  切る (Issue #1312)。empirical order は onset 日 08:00、narrowed
-  regimen は culture の `reported_datetime` 開始 (snapshot より後なら
-  skip)。
+- エンリッチャーは終了日を読まない (AD-32): 滞在は最後まで生成し、
+  終了日より後の order・投与・regimen は、対応する HAI とともに出力
+  ビュー (`simulator/snapshot_view.py`) が切る。
+- MAR は encounter の `discharge_datetime` で打ち切る (Issue #1312)。
+  empirical order は onset 日 08:00、narrowed regimen は culture の
+  `reported_datetime` 開始。
 - 成人の empirical / narrowed order は、プロトコルの抗菌薬と同じ腎機能の
   用量規則 (`clinosim.modules.renal.renal_antibiotic_dose.apply_renal_dose`、
   order 時刻までに結果が出た直近のクレアチニンから) でクレアチニン

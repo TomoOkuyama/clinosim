@@ -96,12 +96,9 @@ from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
     attach_orders,
-    cut_open_stay_at_snapshot,
-    cut_open_stay_course_at_snapshot,
     encounter_diagnosis,
     fit_procedures_in_stay,
     fit_rehab_sessions_in_stay,
-    withhold_results_after_snapshot,
 )
 from clinosim.simulator.implied_chronic import implied_chronic_codes_to_add
 from clinosim.simulator.injury_coding import (
@@ -401,7 +398,6 @@ def _derive_microbiology(
     admission_time: datetime,
     encounter: Any,
     config: SimulatorConfig,
-    snapshot_dt: datetime | None,
     orders: list[Order],
     death_time: datetime | None,
 ) -> list:
@@ -452,9 +448,6 @@ def _derive_microbiology(
         draws.append((spec, admission_time))
     draws.sort(key=lambda d: (d[1], d[0]))
     microbiology = culture_results(disease_id, list(draws), enc_id, config.random_seed)
-    if snapshot_dt:
-        # drop cultures not yet resulted as of snapshot
-        microbiology = [m for m in microbiology if m.reported_datetime is None or m.reported_datetime <= snapshot_dt]
     if death_time is not None:
         from clinosim.modules.clinical_course.terminal_course import drop_cultures_after_death
 
@@ -632,7 +625,6 @@ def _run_post_encounter_stage(
     config: SimulatorConfig,
     roster: StaffRoster,
     disease_id: str,
-    snapshot_dt: Any,
     encounter: Any,
     state_history: list,
     admission_time: datetime,
@@ -659,7 +651,6 @@ def _run_post_encounter_stage(
     ``docs/history/plans-archive/p6-god-function-split-plan.md`` remain as
     follow-up work).
     """
-    from clinosim.modules.hai import cut_at_snapshot
     from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
     from clinosim.types.enricher import EnricherContext
 
@@ -690,21 +681,6 @@ def _run_post_encounter_stage(
     # IPC key; must NOT leak into FHIR output (AD-30).
     if record.extensions:
         record.extensions.pop("_disease_id", None)
-
-    # AD-32 snapshot truncation for encounter-bound Modules. The earlier
-    # filter ran BEFORE POST_ENCOUNTER, so device + HAI outputs need their
-    # own snapshot pass: drop HAI events whose onset_date is past the
-    # snapshot (the patient hasn't acquired it yet as of the snapshot date),
-    # drop HAI cultures whose reported_datetime is past the snapshot, and
-    # re-run the microbiology truncation to catch HAI-appended cultures the
-    # pre-POST_ENCOUNTER filter missed.
-    if snapshot_dt is not None:
-        cut_at_snapshot(record, snapshot_dt)
-        # Issue #4298: the complications, working diagnoses and physiological
-        # states of a stay still open at the snapshot end at it too. After the
-        # stage, so the device and HAI passes see the same course as before.
-        if encounter.status == EncounterStatus.IN_PROGRESS:
-            cut_open_stay_course_at_snapshot(record, snapshot_dt)
 
     # Phase 3a (2026-06-25): apply HAI WBC + CRP forward-delta lift to
     # existing lab_results for any encounter day on/after each HAI
@@ -1395,14 +1371,13 @@ def _record_discharge(
 ) -> tuple[
     Any,
     bool,
-    datetime | None,
     list[Order],
     list[OrderResult],
     list[VitalSignRecord],
     list[MedicationAdministration],
     list,
 ]:
-    """Record assembly step 2 (Issue #4205): the discharge time and prescription, and the snapshot cut.
+    """Record assembly step 2 (Issue #4205): the discharge time and prescription.
 
     The discharge hour is drawn before ``_finalize_discharge`` (Issue #3441), which
     draws the discharge prescription and the facility decision.
@@ -1481,47 +1456,19 @@ def _record_discharge(
         department=department,
     )
 
-    # Snapshot truncation: if planned discharge is after snapshot date,
-    # patient is still admitted as of snapshot → no discharge_datetime
-    snapshot_dt = None
-    if config.snapshot_date:
-        snapshot_dt = datetime.strptime(config.snapshot_date, "%Y-%m-%d").replace(
-            hour=23,
-            minute=59,
-            second=59,
-        )
+    # The stay is simulated whole whatever the end date is: its cut at the end date is the output view's
+    # (``snapshot_view``).
+    encounter.status = EncounterStatus.COMPLETED
+    encounter.discharge_datetime = planned_discharge
+    # Issue #466: `build_discharge_rx` runs before planned_discharge is
+    # known (it consumes rng; moving it later would shift the cohort per
+    # AD-16). Backfill the correct issue_date here — pure assignment, no
+    # rng consumption. Also lets the FHIR adapter drop its inpatient
+    # workaround (fhir_r4_adapter.py `_bb_discharge_medication_requests`).
+    if discharge_rx is not None:
+        discharge_rx.issue_date = planned_discharge
 
-    if snapshot_dt and planned_discharge > snapshot_dt:
-        # Truncate: patient is currently admitted. Issue #3759: a death after
-        # the snapshot is not known to the record either, so the patient is
-        # alive in it (no death flag, date or documents).
-        death_occurred = False
-        encounter.status = EncounterStatus.IN_PROGRESS
-        encounter.discharge_datetime = None
-        encounter.discharge_disposition = ""  # not yet discharged
-        encounter.discharging_physician_id = ""
-        # Drop data generated after the snapshot date
-        all_orders = [o for o in all_orders if o.ordered_datetime <= snapshot_dt]
-        withhold_results_after_snapshot(all_orders, snapshot_dt)
-        all_vitals = [v for v in all_vitals if v.timestamp <= snapshot_dt]
-        all_lab_results = [r for r in all_lab_results if r.result_datetime <= snapshot_dt]
-        all_mars = [m for m in all_mars if (m.actual_datetime or m.scheduled_datetime) <= snapshot_dt]
-        # An assessment dated after the snapshot (the discharge-day Barthel, Issue #3647) is not yet made.
-        all_adl = [a for a in all_adl if a.date <= snapshot_dt.date()]
-        # Discharge prescription not yet issued
-        discharge_rx = None
-    else:
-        encounter.status = EncounterStatus.COMPLETED
-        encounter.discharge_datetime = planned_discharge
-        # Issue #466: `build_discharge_rx` runs before planned_discharge is
-        # known (it consumes rng; moving it later would shift the cohort per
-        # AD-16). Backfill the correct issue_date here — pure assignment, no
-        # rng consumption. Also lets the FHIR adapter drop its inpatient
-        # workaround (fhir_r4_adapter.py `_bb_discharge_medication_requests`).
-        if discharge_rx is not None:
-            discharge_rx.issue_date = planned_discharge
-
-    return discharge_rx, death_occurred, snapshot_dt, all_orders, all_lab_results, all_vitals, all_mars, all_adl
+    return discharge_rx, death_occurred, all_orders, all_lab_results, all_vitals, all_mars, all_adl
 
 
 def _record_procedures(
@@ -1530,7 +1477,6 @@ def _record_procedures(
     *,
     admission_time: datetime,
     encounter: Encounter,
-    snapshot_dt: datetime | None,
     clinical_diagnosis: ClinicalDiagnosis,
     procedures: list[ProcedureRecord],
     rehab_sessions: list[RehabSession],
@@ -1549,16 +1495,11 @@ def _record_procedures(
     # Issue #3451: an echo is one study — its procedure takes the imaging study's
     # time, which for a via-ED admission is the ED work-up time (Issue #3434).
     align_echo_procedures_to_imaging(procedures, all_orders)
-    # Issue #4038 (AD-32): what the stay generates per day after the snapshot is not generated.
-    if snapshot_dt and encounter.status == EncounterStatus.IN_PROGRESS:
-        procedures, rehab_sessions, all_io = cut_open_stay_at_snapshot(snapshot_dt, procedures, rehab_sessions, all_io)
-
     microbiology = _derive_microbiology(
         disease_id=disease_id,
         admission_time=admission_time,
         encounter=encounter,
         config=config,
-        snapshot_dt=snapshot_dt,
         orders=all_orders,
         death_time=death_time,
     )
@@ -1669,10 +1610,8 @@ def _assemble_record(
         secondary_protocol=secondary_protocol,
     )
 
-    discharge_rx, death_occurred, snapshot_dt, all_orders, all_lab_results, all_vitals, all_mars, all_adl = (
-        _record_discharge(
-            patient, disease_id, protocol, roster, config, rng, admission=admission, loop_result=loop_result
-        )
+    discharge_rx, death_occurred, all_orders, all_lab_results, all_vitals, all_mars, all_adl = _record_discharge(
+        patient, disease_id, protocol, roster, config, rng, admission=admission, loop_result=loop_result
     )
 
     # Issue #4662: the hemodialysis session of the discharge day, known once the discharge time is.
@@ -1701,7 +1640,6 @@ def _assemble_record(
         config,
         admission_time=admission_time,
         encounter=encounter,
-        snapshot_dt=snapshot_dt,
         clinical_diagnosis=clinical_diagnosis,
         procedures=procedures,
         rehab_sessions=rehab_sessions,
@@ -1746,7 +1684,6 @@ def _assemble_record(
         config=config,
         roster=roster,
         disease_id=disease_id,
-        snapshot_dt=snapshot_dt,
         encounter=encounter,
         state_history=state_history,
         admission_time=admission_time,

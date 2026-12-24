@@ -58,13 +58,13 @@ def test_progress_and_shift_note_per_encounter_los_invariant() -> None:
     """Per-encounter PROGRESS_NOTE / NURSING_SHIFT_NOTE counts must match the
     LOS-conditional formula documented in ``document/engine.py`` (Issue #337).
 
-    Uses ``_compute_los_days`` from the implementation so the test's LOS
+    Uses ``compute_los_days`` from the implementation so the test's LOS
     definition can never drift from the emit-side logic.
     """
     # Import the implementation's LOS calculator — never re-implement it
     # test-side. This keeps the assertion tied to whatever definition the
     # emit path actually uses.
-    from clinosim.modules.document.engine import _compute_los_days
+    from clinosim.modules.document.engine import compute_los_days
 
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "out"
@@ -124,7 +124,7 @@ def test_progress_and_shift_note_per_encounter_los_invariant() -> None:
             # `max(1, (disch.date - admit.date).days)` without touching the
             # empty list. Feeding [] on the in-progress branch would silently
             # return 1, which is why we filter in-progress out above.
-            los = _compute_los_days(admit_dt, disch_dt, [])
+            los = compute_los_days(admit_dt, disch_dt, [])
 
             if los == 1:
                 # Issue #337 asymmetry: daily emits at LOS=1, daily_3shift skips.
@@ -161,11 +161,11 @@ def test_progress_and_shift_note_per_encounter_los_invariant() -> None:
                 )
                 checked_los_ge_2 += 1
             else:
-                # `_compute_los_days` floors at 1 for both discharged and
+                # `compute_los_days` floors at 1 for both discharged and
                 # in-progress encounters, so los in {0} should not appear.
                 pytest.fail(
                     f"{eid}: unexpected LOS={los} "
-                    f"(_compute_los_days floors at 1; check whether the implementation changed)"
+                    f"(compute_los_days floors at 1; check whether the implementation changed)"
                 )
 
         # At least one LOS>=2 encounter must be present or the invariant
