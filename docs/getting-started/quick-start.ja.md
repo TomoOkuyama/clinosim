@@ -1,5 +1,20 @@
 # Quick start
 
+## はじめての実行: 3 つのコマンド
+
+```bash
+pip install clinosim                       # Python 3.11 以上
+
+# 米国: 追加のインストールは不要
+clinosim simulate --country US --population 100 --seed 42 --output ./out-us --format fhir-r4
+
+# 日本: 日本の用語体系を一度だけ取得してから生成
+clinosim terminology fetch --country jp
+clinosim simulate --country JP --population 100 --seed 42 --output ./out-jp --format fhir-r4
+```
+
+100 人の生成は 1 回 1 分もかかりません。日本向けの取得は、ICD-10 の名称、医科診療行為マスター、JP Core / JP-CLINS のパッケージを提供元のサイトからお手元のキャッシュフォルダに一度だけダウンロードします ([用語体系の取得と更新](terminologies.ja.md))。取得せずに日本向けを実行すると、このコマンドを表示して止まります。FHIR ファイルは `out-us/fhir_r4/` と `out-jp/fhir_r4/` に出力されます。構成は下のとおりです。
+
 ## 同梱データセットプリセットをビルド
 
 ```bash
@@ -12,7 +27,7 @@ clinosim dataset list                                    # プリセット一覧
 clinosim dataset build jp-100 --output ./jp-100          # 約 1 分
 ```
 
-JP プリセットには、同梱されていない JP-CLINS FHIR パッケージが必要です。`clinosim terminology fetch --country jp` で一度だけ取得してください ([用語体系の取得と更新](terminologies.ja.md))。
+JP プリセットには、同梱されていない日本の用語体系が必要です。先に `clinosim terminology fetch --country jp` を一度実行してください ([用語体系の取得と更新](terminologies.ja.md))。
 
 出力レイアウト:
 

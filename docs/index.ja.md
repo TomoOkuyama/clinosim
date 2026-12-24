@@ -44,12 +44,12 @@
 pip install clinosim                                     # PyPI の最新リリース
 # 未リリースの master を使う場合: pip install "git+https://github.com/TomoOkuyama/clinosim.git@master"
 
+clinosim terminology fetch --country jp                  # 日本向けのみ、一度だけ: 日本の用語体系を取得
 clinosim dataset build jp-100 --output ./jp-100          # 約 1 分
 clinosim eval -d ./jp-100                                # 評価
 ```
 
-詳細ウォークスルー: [Installation](getting-started/installation.ja.md) →
-[Quick start](getting-started/quick-start.ja.md)。
+米国向けは取得不要: `clinosim dataset build us-100 --output ./us-100`。詳しい手順: [Quick start](getting-started/quick-start.ja.md)。
 
 ---
 

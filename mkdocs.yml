@@ -142,9 +142,9 @@ validation:
 nav:
   - Home: index.md
   - Getting started:
+      - Quick start: getting-started/quick-start.md
       - Installation: getting-started/installation.md
       - "Terminologies: obtaining and updating": getting-started/terminologies.md
-      - Quick start: getting-started/quick-start.md
       - Your first cohort: getting-started/first-cohort.md
       - Configuration: getting-started/configuration.md
       - Versioning & releases: getting-started/versioning.md
