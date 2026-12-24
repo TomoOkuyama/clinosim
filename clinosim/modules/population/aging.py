@@ -429,8 +429,8 @@ def advance_population(
     year's monthly events are generated. For every person alive on
     1 January it runs, in order: one community-mortality draw
     (:func:`draw_community_death`) over the part of the year from the
-    window start to 31 December; the two aging passes (:func:`_stroke_sequela_promotion`,
-    :func:`_allergy_drift`); and the longitudinal engine's
+    window start to 31 December; the two aging passes
+    (:func:`_stroke_sequela_promotion`, :func:`_allergy_drift`); and the longitudinal engine's
     ``advance_one_year`` step (chronic onset and stage progression).
     Every step draws from the person's own child of ``rng`` (see the module
     docstring), so the persons are independent of one another.
