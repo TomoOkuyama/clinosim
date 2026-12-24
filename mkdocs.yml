@@ -173,6 +173,7 @@ nav:
           - Narrative and document generation: design-guides/narrative-and-document-generation-spec.md
   - Reference:
       - CLI: reference/cli.md
+      - Incremental generation: reference/incremental-generation.md
       - Output formats: reference/output-formats.md
       - LLM integration: reference/llm-integration.md
       - Datasets: reference/datasets.md

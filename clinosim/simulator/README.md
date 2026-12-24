@@ -400,6 +400,10 @@ The discharge day is charted up to the discharge (Issue #4430): the loop charts 
 
 The stay's intracranial-bleed hold is recorded once in the daily loop (Issue #4457): `daily_loop._stop_archetype_medications` records it for a course archetype's stop that names an action keeping its hold at discharge, `_StayComplicationActions.record_bleed_hold` for a complication's, whether or not an order was there to hold (`complication_actions.record_stay_bleed_hold`). `_apply_antithrombotic_plan` starts nothing from its time on, `_place_medication_orders` places no medication of a class it holds (`complication_hold_on(..., run.bleed_hold)`, Issue #4385), the complication handlers read it through the context (`bleed_hold`), and `inpatient._finalize_discharge` passes `DailyLoopResult.bleed_hold` to the complication discharge effects, which `discharge_rx._hold_bleed_antithrombotics` and the stroke plan's discharge step read (`classes_held_for_stay`).
 
+## Saved state (`state/`)
+
+`clinosim/simulator/state/` saves and restores the engine state between the forward loop and the finishing steps: `checkpoint.py` (the checkpoint file that names the clinosim version and commit, the configuration and the end date), `store.py` (the state as a core, a queue and one stored unit per patient), `engine_state.py` (`save_engine_state` for the state a forward loop left) and `home.py` (the dataset home `HOME/state`, `HOME/state.new`, `HOME/state.prev` and `HOME/deltas/<end>`, and the replacement of the state). `clinosim simulate --save-state HOME` uses them; see [Incremental generation](../../docs/reference/incremental-generation.md).
+
 ## Testing
 
 ```bash
