@@ -116,7 +116,7 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   `LLMTaskType` / `LLMResponse` (LLM path のみ)。
 - `clinosim.modules.document` — `specs_for_country`、`DocumentType`
   再 export、`reference_data_loaders`、`engine` の一部 helper
-  (`SHIFT_HOURS` / `SHIFT_SCHEDULE`、`_compute_los_days`。
+  (`SHIFT_HOURS` / `SHIFT_SCHEDULE`、`compute_los_days`。
   `document_enricher` 本体は import しない)、`audit` の JA 文字定数
   (`semantic_check.py`)。
 - `clinosim.modules._shared` — `get_attr_or_key`, `is_jp`,

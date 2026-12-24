@@ -21,9 +21,10 @@ from clinosim.modules.healthcare_system.loader import load_healthcare_config
 from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.staff.engine import generate_roster
-from clinosim.simulator.encounter_setup import cut_open_stay_at_snapshot
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
 from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.inpatient import _simulate_patient
+from clinosim.simulator.snapshot_view import cut_open_stay_at_snapshot, view_records_at
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterStatus, IntakeOutputRecord
 from clinosim.types.output import CIFPatientRecord
@@ -105,7 +106,7 @@ def simulate_stay(snapshot: date | None) -> CIFPatientRecord:
         requires_hospital=True,
         condition_type="known_disease",
     )
-    return _simulate_patient(
+    record = _simulate_patient(
         patient,
         event,
         DISEASE,
@@ -115,6 +116,9 @@ def simulate_stay(snapshot: date | None) -> CIFPatientRecord:
         config,
         determinism.default_rng(11),
     )
+    if snapshot is not None:
+        view_records_at([record], snapshot_end_of_day(snapshot.isoformat()))  # the stay is whole; the view cuts it
+    return record
 
 
 def dated_items(record: CIFPatientRecord) -> list[tuple[str, date]]:

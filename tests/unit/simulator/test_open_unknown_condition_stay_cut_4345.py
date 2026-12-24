@@ -1,8 +1,7 @@
-"""A stay of an unknown condition still open at the snapshot ends at it (Issue #4345, AD-32).
+"""A stay of an unknown condition still open at the end date is shown cut at it (Issue #4345, AD-32).
 
-The unknown-condition simulator ran every day of its target length, marked the
-stay completed and discharged it after the snapshot, so the record held the
-whole course past the window. It now cuts the stay as a known disease's is cut.
+The unknown-condition simulator runs every day of its target length and completes the stay, whatever the end
+date is. The output view (``snapshot_view``) shows the stay as a known disease's is shown.
 """
 
 from __future__ import annotations
@@ -15,6 +14,8 @@ import pytest
 from clinosim import fired_counters
 from clinosim.modules.healthcare_system.loader import load_healthcare_config
 from clinosim.modules.staff.engine import StaffRoster
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.simulator.unknown_condition import _simulate_unknown_condition
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterStatus
@@ -29,7 +30,7 @@ SNAPSHOT_DAY = "2026-05-04"
 SNAPSHOT_END = datetime(2026, 5, 4, 23, 59, 59)
 
 
-def stay(snapshot_date: str | None) -> CIFPatientRecord:
+def stay(snapshot_date: str | None, *, view: bool = True) -> CIFPatientRecord:
     patient = PatientProfile(patient_id="pt-unk")
     patient.age, patient.sex, patient.chronic_conditions, patient.current_medications = 70, "F", [], []
     event = LifeEvent(
@@ -48,6 +49,9 @@ def stay(snapshot_date: str | None) -> CIFPatientRecord:
         config=SimulatorConfig(random_seed=0, catchment_population=10, country="US", snapshot_date=snapshot_date),
     )
     assert record is not None
+    cutoff = snapshot_end_of_day(snapshot_date)
+    if view and cutoff is not None:
+        view_records_at([record], cutoff)
     return record
 
 
@@ -68,13 +72,13 @@ def test_nothing_of_an_open_stay_is_dated_after_the_snapshot_day() -> None:
 
 
 def test_the_open_stay_is_the_stay_cut_of_the_same_course() -> None:
-    open_rec, full = stay(SNAPSHOT_DAY), stay(None)
+    open_rec, full = stay(SNAPSHOT_DAY), stay(SNAPSHOT_DAY, view=False)
     kept = [o.order_id for o in full.orders if o.ordered_datetime <= SNAPSHOT_END]
     assert [o.order_id for o in open_rec.orders] == kept
 
 
 def test_a_stay_that_ends_before_the_snapshot_is_completed_as_before() -> None:
-    full = stay(None)
+    full = stay(SNAPSHOT_DAY, view=False)
     done = stay("2026-06-30")
     assert done.encounters[0].status == EncounterStatus.COMPLETED
     assert done.encounters[0].discharge_datetime == full.encounters[0].discharge_datetime
@@ -84,7 +88,7 @@ def test_a_stay_that_ends_before_the_snapshot_is_completed_as_before() -> None:
 def test_the_open_stay_is_counted() -> None:
     fired_counters.reset()
     stay(SNAPSHOT_DAY)
-    assert fired_counters.snapshot().get("simulator.snapshot.unknown_condition_open_stay") == 1
+    assert fired_counters.snapshot().get("simulator.snapshot.open_stay") == 1
     fired_counters.reset()
     stay("2026-06-30")
-    assert "simulator.snapshot.unknown_condition_open_stay" not in fired_counters.snapshot()
+    assert "simulator.snapshot.open_stay" not in fired_counters.snapshot()

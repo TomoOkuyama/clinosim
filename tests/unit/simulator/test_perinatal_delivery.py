@@ -28,6 +28,7 @@ from clinosim.modules.population.engine import (
 )
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.perinatal import simulate_delivery_encounter
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.patient import PatientProfile
 from clinosim.types.population import PersonRecord
 from tests.factories.delivery import force_delivery_mode
@@ -774,9 +775,10 @@ def test_delivery_encounter_shape_us() -> None:
 
 
 def test_newborn_given_name_empty_within_naming_window() -> None:
-    """Issue #1247: a newborn less than 14 days old at snapshot has no
-    registered given name yet (JP 戸籍法 §49). Family name is inherited
-    from the mother (unchanged behaviour).
+    """Issue #1247: a newborn less than 14 days old at the end date has no
+    registered given name yet (JP 戸籍法 §49). The simulation always samples the name (so its
+    stream does not depend on the end date); the output view shows it empty. Family name is
+    inherited from the mother.
     """
 
     class _Cfg:
@@ -796,9 +798,11 @@ def test_newborn_given_name_empty_within_naming_window() -> None:
         hospital_ops={},
     )
     _, newborn = records
+    assert newborn.patient.name.given_name, "the simulation always samples the given name"
+    view_records_at(records, datetime(2026, 9, 10, 23, 59, 59))
     assert newborn.patient.name.family_name == patient.name.family_name
     assert newborn.patient.name.given_name == "", (
-        "given name must remain empty within the 14-day birth-registration window"
+        "given name must be shown empty within the 14-day birth-registration window"
     )
 
 
@@ -1076,14 +1080,3 @@ def test_delivery_runs_the_registered_enrichers_with_a_production_config() -> No
         hospital_ops={},
     )
     assert records[1].patient.name.given_name
-
-
-@pytest.mark.parametrize("snap", ["2026-09-10", date(2026, 9, 10), datetime(2026, 9, 10)])
-def test_antibiotic_snapshot_accepts_the_config_types(snap) -> None:
-    """Issue #3045: the antibiotic enricher reads a ``date`` snapshot too
-    (it raised ``TypeError`` from ``fromisoformat``)."""
-    from types import SimpleNamespace
-
-    from clinosim.modules.antibiotic.enricher import _resolve_snapshot
-
-    assert _resolve_snapshot(SimpleNamespace(snapshot_date=snap)) == datetime(2026, 9, 10)

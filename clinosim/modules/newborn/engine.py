@@ -37,7 +37,6 @@ from clinosim.codes.procedures import procedure_anesthesia
 from clinosim.codes.snomed import snomed_for, snomed_map
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
-from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key as _get
@@ -614,9 +613,7 @@ def _pick_weighted(keys: list[Any], weights: list[float], u: float) -> Any:
     return keys[-1]
 
 
-def build_metabolic_screen_procedure(
-    record: Any, country: str, snapshot_dt: datetime | None = None, *, draw: MetabolicScreenDraw
-) -> ProcedureRecord | None:
+def build_metabolic_screen_procedure(record: Any, country: str, *, draw: MetabolicScreenDraw) -> ProcedureRecord | None:
     """Tandem-MS newborn metabolic screening `ProcedureRecord` (#1252 N6).
 
     Universal newborn metabolic mass-screening — heel-stick capillary
@@ -640,11 +637,10 @@ def build_metabolic_screen_procedure(
 
     ``Procedure.outcome`` of the heel-stick is the completed collection
     (Successful) for both verdicts; the pass / refer verdict is stated on the
-    result Observation and the DiagnosticReport (Issue #4424). The outcome is
-    not known until the result is: when the result is reported after
-    ``snapshot_dt`` (``_metabolic_screen_result_pending``, the same decision as
-    the workflow payload's ``result_pending``, Issue #4387) ``outcome_code`` is
-    left empty and ``outcome_pending`` is set; the draw is kept.
+    result Observation and the DiagnosticReport (Issue #4424). The result is
+    always produced; the output view (``snapshot_view``) leaves ``outcome_code``
+    empty and sets ``outcome_pending`` when the result is reported after the end
+    date (Issue #4387).
     """
     if not is_newborn_birth_record(record):
         return None
@@ -681,11 +677,6 @@ def build_metabolic_screen_procedure(
     # The verdict is read in ``build_metabolic_screen_workflow_data`` from the same ``draw``.
     # The collection succeeded whatever the screen finds; the verdict is the result's (Issue #4424).
     outcome_code = str(cfg.get("procedure_outcome") or "")
-    pending = _metabolic_screen_result_pending(
-        _metabolic_screen_result_datetime(cfg, draw, sched, locale_key), snapshot_dt
-    )
-    if pending:
-        outcome_code = ""
     proc_code = str(cfg.get("procedure_code") or snomed_for("newborn_screen", "metabolic"))
     category_code = str(cfg.get("category_code") or snomed_for("procedure_category", "evaluation"))
 
@@ -705,12 +696,11 @@ def build_metabolic_screen_procedure(
         anesthesia_type=procedure_anesthesia("metabolic_screen_tandem_ms"),
         category_code=category_code,
         outcome_code=outcome_code,
-        outcome_pending=pending,
     )
 
 
 def build_metabolic_screen_workflow_data(
-    record: Any, country: str, snapshot_dt: datetime | None = None, *, draw: MetabolicScreenDraw
+    record: Any, country: str, *, draw: MetabolicScreenDraw
 ) -> dict[str, Any] | None:
     """Companion `ServiceRequest` + `Specimen` + `DiagnosticReport` payload
     for the tandem-MS newborn metabolic screen (#1252 N6b).
@@ -737,11 +727,10 @@ def build_metabolic_screen_workflow_data(
     gate on ``build_metabolic_screen_procedure`` so the two either both
     emit or both skip).
 
-    ``snapshot_dt`` (the end of the snapshot day, AD-32, Issue #4344): a result
-    reported after it is not known at the snapshot, so the payload keeps the
-    order and the collection and carries ``result_pending`` instead of
-    ``result_datetime`` / ``outcome_key`` / ``outcome_code``. None keeps every
-    result.
+    The result is always produced (Issue #4344): a result reported after the end
+    date is withheld by the output view (``snapshot_view``), which leaves the
+    order and the collection and sets ``result_pending`` instead of
+    ``result_datetime`` / ``outcome_key`` / ``outcome_code``.
     """
     if not is_newborn_birth_record(record):
         return None
@@ -794,15 +783,10 @@ def build_metabolic_screen_workflow_data(
         "ordered_datetime": admit_dt,
         "collected_datetime": sched,
     }
-    if _metabolic_screen_result_pending(result_dt, snapshot_dt):
-        # Reported after the snapshot (Issue #4344): pending at it, no result is known.
-        payload["result_pending"] = True
-        count("newborn.metabolic_screen.result_pending")
-    else:
-        # Reported days after the draw (Issue #3358); the FHIR ``issued`` reads this.
-        payload["result_datetime"] = result_dt
-        payload["outcome_key"] = outcome_key
-        payload["outcome_code"] = outcome_code
+    # Reported days after the draw (Issue #3358); the FHIR ``issued`` reads this.
+    payload["result_datetime"] = result_dt
+    payload["outcome_key"] = outcome_key
+    payload["outcome_code"] = outcome_code
     return {
         **payload,
         # Copy through the yaml codes so the FHIR emit does not need
@@ -836,14 +820,6 @@ def build_metabolic_screen_workflow_data(
         "dr_category_code": str(dr_cfg.get("category_code") or "LAB"),
         "dr_category_display": tho.display("v2-0074", str(dr_cfg.get("category_code") or "LAB")),
     }
-
-
-def _metabolic_screen_result_pending(result_dt: datetime, snapshot_dt: datetime | None) -> bool:
-    """Whether a screen reported at ``result_dt`` is still pending at the snapshot (AD-32).
-
-    The one decision behind both the workflow payload's ``result_pending`` (Issue #4344) and
-    the heel-stick Procedure's withheld outcome (Issue #4387). No snapshot: nothing is pending."""
-    return snapshot_dt is not None and result_dt > snapshot_dt
 
 
 def _metabolic_screen_result_datetime(

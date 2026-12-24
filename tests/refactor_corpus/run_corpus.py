@@ -226,6 +226,16 @@ def _forced_dataset(scenario: dict[str, Any], country: str) -> Any:
     )
 
 
+def _view_at_snapshot(records: list[Any], snapshot_date: str | None) -> None:
+    """Show the simulated stays as at ``snapshot_date`` (the output view of ``finish_run``); no snapshot: whole."""
+    from clinosim.simulator.encounter_setup import snapshot_end_of_day
+    from clinosim.simulator.snapshot_view import view_records_at
+
+    cutoff = snapshot_end_of_day(snapshot_date)
+    if cutoff is not None:
+        view_records_at(records, cutoff)
+
+
 def _unknown_condition_dataset(scenario: dict[str, Any], country: str) -> Any:
     """Admissions of an unknown condition (``condition_type: unknown``, symptom pattern ``pattern``) of ``count``
     patients on the day ``admitted``, simulated by the unknown-condition simulator with the post-encounter
@@ -275,6 +285,7 @@ def _unknown_condition_dataset(scenario: dict[str, Any], country: str) -> Any:
         record = _simulate_unknown_condition(patient, event, rng, healthcare, roster, config=config)
         assert record is not None
         records.append(record)
+    _view_at_snapshot(records, config.snapshot_date)
     metadata = CIFMetadata(
         clinosim_version=__version__,
         random_seed=SEED,
@@ -325,6 +336,7 @@ def _delivery_dataset(scenario: dict[str, Any], country: str) -> Any:
         )
         mother = activate_patient(person, rng, demo, master_seed=SEED)
         records.extend(simulate_delivery_encounter(mother, delivered_at, roster, rng, country, config=config))
+    _view_at_snapshot(records, config.snapshot_date)
     metadata = CIFMetadata(
         clinosim_version=__version__,
         random_seed=SEED,

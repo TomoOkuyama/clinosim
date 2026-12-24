@@ -234,7 +234,7 @@ def test_in_progress_encounter_uses_los_proxy() -> None:
     """AD-32: in-progress encounter (discharge=None) emits 3 notes per elapsed day.
 
     physiological_states has one entry per day + admission state; len=4 → 3 days,
-    same proxy the `daily` branch uses via _compute_los_days.
+    same proxy the `daily` branch uses via compute_los_days.
 
     Issue #820 (N-6): Day 0 shifts before admission_dt (10:00) are skipped
     (00:00 + 08:00), so total is 1 (Day 0 evening) + 3 + 3 = 7 (was 9).

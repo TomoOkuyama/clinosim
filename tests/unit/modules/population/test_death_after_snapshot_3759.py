@@ -22,8 +22,10 @@ from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.population.engine import LifeEvent, PopulationRegistry
 from clinosim.modules.population.vital_status import known_death_date, sync_profile_death_dates
 from clinosim.modules.staff.engine import generate_roster
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
 from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.inpatient import _simulate_patient
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterStatus
 from clinosim.types.output import CIFPatientRecord
@@ -63,7 +65,7 @@ def _stay(snapshot: date) -> CIFPatientRecord:
         requires_hospital=True,
         condition_type="known_disease",
     )
-    return _simulate_patient(
+    record = _simulate_patient(
         patient,
         event,
         _DISEASE,
@@ -74,6 +76,11 @@ def _stay(snapshot: date) -> CIFPatientRecord:
         determinism.default_rng(11),
         population_death_date=_DEATH_DATE,
     )
+    # The stay is simulated whole; the output view cuts it at the end date.
+    cutoff = snapshot_end_of_day(snapshot.isoformat())
+    assert cutoff is not None
+    view_records_at([record], cutoff)
+    return record
 
 
 def test_a_death_after_the_snapshot_leaves_the_patient_alive_and_the_stay_in_progress() -> None:

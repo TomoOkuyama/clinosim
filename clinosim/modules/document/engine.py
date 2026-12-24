@@ -47,8 +47,9 @@ AD-32 snapshot compliance:
   encounter.discharge_datetime is None (in-progress / snapshot truncation).
   For encounter_once specs (outpatient/ED) with discharge_datetime=None, the
   document is emitted anyway (single-visit context; AD-32 in-progress is rare).
-  A stay still open at the snapshot gets no document or clinical impression
-  authored after the snapshot day (``config.snapshot_date``; Issue #4038).
+  The stay is planned whole; a stay still open at the end date gets no document or
+  clinical impression authored after the end day from the output view
+  (``clinosim.simulator.snapshot_view``; Issue #4038).
 
 Two-pass lifecycle (AD-65):
   Pass 1 (this module): emits STRUCTURAL STUBS ONLY — ClinicalDocument with
@@ -65,14 +66,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 from functools import lru_cache
 from typing import Any
 
 from clinosim.codes.loinc import loinc_english_display
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.countries import lang_for
-from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import admitted_via_ed
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -257,7 +257,7 @@ def _enc_status_value(status: Any) -> str:
     return str(status).lower()
 
 
-def _compute_los_days(
+def compute_los_days(
     admission_dt: datetime,
     discharge_dt: datetime | None,
     physiological_states: list[Any],
@@ -274,25 +274,6 @@ def _compute_los_days(
     # In-progress: physiological_states has one entry per day + admission state
     n = len(physiological_states)
     return max(1, n - 1) if n > 1 else 1
-
-
-def _open_stay_snapshot_day(config: Any, discharge_dt: datetime | None) -> date | None:
-    """The snapshot day (``--end``) that cuts the stubs of a stay still open at
-    it (AD-32, Issue #4038); ``None`` for a stay with a discharge or when no
-    snapshot is set."""
-    raw = _o(config, "snapshot_date", None)
-    if discharge_dt is not None or not raw:
-        return None
-    return date.fromisoformat(str(raw)[:10])
-
-
-def _through_snapshot(items: list[Any], snapshot: date | None, day_of: Callable[[Any], date]) -> list[Any]:
-    """The items dated on or before the snapshot day: AD-32 says nothing is
-    generated after the snapshot, and the planners size an open stay from
-    its states, which span the whole planned stay (Issue #4038)."""
-    if snapshot is None:
-        return items
-    return [item for item in items if day_of(item) <= snapshot]
 
 
 # ---------------------------------------------------------------------------
@@ -666,6 +647,44 @@ def _ed_companion_documents(
     return docs, doc_seq
 
 
+def impression_phase(day: int, los_days: int) -> tuple[str, str]:
+    """The phase key and the document type of the clinical impression of hospital ``day`` in a stay of ``los_days``
+    (deterministic by the day's index against the length of stay)."""
+    if los_days <= 2:
+        return "brief_admission", "admission_hp"
+    if day == 0:
+        return "admission_workup", "admission_hp"
+    if day == los_days - 1:
+        return "pre_discharge_review", "discharge_summary"
+    if day < los_days / 3:
+        return "acute_phase", "progress_note"
+    if day < 2 * los_days / 3:
+        return "stabilisation", "progress_note"
+    return "recovery", "progress_note"
+
+
+def impression_description(
+    *, encounter: Any, enc_type_val: str, day: int, los_days: int, lang: str, in_progress: bool
+) -> str:
+    """The description of the clinical impression of hospital ``day`` (labels, phases and wording from the phrase
+    catalog ``narrative_phrases.yaml`` ``clinical_impression``, Issue #2401). A stay still open states no planned
+    length (Issue #4343, AD-32): ``in_progress`` selects that wording."""
+    disease_id = _o(encounter, "disease_id", "") or ""
+    severity = _o(encounter, "severity", "") or ""
+    enc_key = "inpatient" if enc_type_val == "inpatient" else ("icu" if "icu" in enc_type_val.lower() else "rehab")
+    phase_key, _ = impression_phase(day, los_days)
+    return t(
+        "clinical_impression.description_open" if in_progress else "clinical_impression.description",
+        lang,
+        enc=t(f"clinical_impression.enc_label.{enc_key}", lang),
+        day=day + 1,
+        los=los_days,
+        dx_part=t("clinical_impression.dx_part", lang, dx=disease_id) if disease_id else "",
+        sev_part=t("clinical_impression.sev_part", lang, severity=_severity_label(severity, lang)) if severity else "",
+        phase=t(f"clinical_impression.phase.{phase_key}", lang),
+    )
+
+
 def _clinical_impression_records(
     encounter: Any,
     enc_type_val: str,
@@ -675,70 +694,33 @@ def _clinical_impression_records(
     is_in_progress: bool,
     attending_id: str,
     country: str,
-    snapshot_day: date | None = None,
 ) -> list[ClinicalImpressionRecord]:
     """One ClinicalImpressionRecord per LOS day for an inpatient / ICU /
     rehab stay (spec §3.3).
 
-    The "in-progress" flag of a stay still open (AD-32, Issue #4388) belongs on
-    the last impression that exists: the snapshot day's when a snapshot cuts
-    the stay (the planned last day is cut with the days after it), else the
-    planned last day."""
+    The stay is simulated whole: the "in-progress" flag and the open-stay wording of a stay still open at the end
+    date are applied by the output view (``snapshot_view``), which cuts the impressions after it.
+    """
     records: list[ClinicalImpressionRecord] = []
-    last_day = los_days - 1
-    if snapshot_day is not None:
-        last_day = max(0, min(last_day, (snapshot_day - admission_dt.date()).days))
-    count(
-        "document.clinical_impression.in_progress_moved_to_snapshot_day",
-        when=is_in_progress and last_day < los_days - 1,
-    )
-    # C4-11: richer template description.
-    # Pre-fix was a 25-char stub ("Day N clinical assessment").
-    # Now includes disease id + severity + phase hint. Purely
-    # template-driven (deterministic, no LLM) — the LLM pass is a
-    # DocumentReference/Composition narrative pass and does not
-    # touch ClinicalImpression.description.
-    _disease_id = _o(encounter, "disease_id", "") or ""
-    _severity = _o(encounter, "severity", "") or ""
-    # Labels, phases and descriptions come from the phrase catalog
-    # (``narrative_phrases.yaml`` ``clinical_impression``, Issue #2401).
-    _enc_key = "inpatient" if enc_type_val == "inpatient" else ("icu" if "icu" in enc_type_val.lower() else "rehab")
     for day in range(los_days):
         day_dt = admission_dt + timedelta(days=day)
         # AD-32: the last day of an in-progress encounter is "in-progress"
         # (encounter still open; prior days remain "completed").
-        last_day_of_in_progress = is_in_progress and (day == last_day)
-        # Phase hint (deterministic by day-index vs LOS) and the LOINC
-        # visit-type code per phase.
-        if los_days <= 2:
-            _phase_key, _doc_type = "brief_admission", "admission_hp"
-        elif day == 0:
-            _phase_key, _doc_type = "admission_workup", "admission_hp"
-        elif day == los_days - 1:
-            _phase_key, _doc_type = "pre_discharge_review", "discharge_summary"
-        elif day < los_days / 3:
-            _phase_key, _doc_type = "acute_phase", "progress_note"
-        elif day < 2 * los_days / 3:
-            _phase_key, _doc_type = "stabilisation", "progress_note"
-        else:
-            _phase_key, _doc_type = "recovery", "progress_note"
+        last_day_of_in_progress = is_in_progress and (day == los_days - 1)
+        # The LOINC visit-type code per phase.
+        _, _doc_type = impression_phase(day, los_days)
         _code_loinc = document_loinc(_doc_type)
         # The CIF carries the English LOINC display only; the Japanese label is applied at output time.
         _code_loinc_display = loinc_english_display(_code_loinc) or ""
 
         def _describe(lang: str) -> str:
-            # Issue #4343 (AD-32): an open stay states no planned length.
-            return t(
-                "clinical_impression.description_open" if is_in_progress else "clinical_impression.description",
-                lang,
-                enc=t(f"clinical_impression.enc_label.{_enc_key}", lang),
-                day=day + 1,
-                los=los_days,
-                dx_part=t("clinical_impression.dx_part", lang, dx=_disease_id) if _disease_id else "",
-                sev_part=t("clinical_impression.sev_part", lang, severity=_severity_label(_severity, lang))
-                if _severity
-                else "",
-                phase=t(f"clinical_impression.phase.{_phase_key}", lang),
+            return impression_description(
+                encounter=encounter,
+                enc_type_val=enc_type_val,
+                day=day,
+                los_days=los_days,
+                lang=lang,
+                in_progress=is_in_progress,
             )
 
         # CIF keeps both languages (AD-30: the JP description cannot
@@ -852,8 +834,7 @@ def document_enricher(ctx: Any) -> None:
             is_in_progress = discharge_dt is None
 
             physiological_states = list(_o(record, "physiological_states", []) or [])
-            los_days = _compute_los_days(admission_dt, discharge_dt, physiological_states)
-            snapshot_day = _open_stay_snapshot_day(ctx.config, discharge_dt)
+            los_days = compute_los_days(admission_dt, discharge_dt, physiological_states)
 
             # ── Document generation (per applicable spec) ────────────────────
             # AD-65 two-pass architecture: this enricher creates STRUCTURAL STUBS
@@ -878,9 +859,7 @@ def document_enricher(ctx: Any) -> None:
                 built, doc_seq = _build_documents(
                     spec, planner(spec, facts), encounter, encounter_id, pid, lang, doc_seq
                 )
-                documents += _through_snapshot(
-                    built, snapshot_day, lambda d: datetime.fromisoformat(d.authored_datetime).date()
-                )
+                documents += built
 
             if enc_type_val == "inpatient":
                 built, doc_seq = _ed_companion_documents(
@@ -890,20 +869,15 @@ def document_enricher(ctx: Any) -> None:
 
             # ── ClinicalImpression generation (inpatient types only; spec §3.3) ─
             if emit_ci:
-                clinical_impressions += _through_snapshot(
-                    _clinical_impression_records(
-                        encounter,
-                        enc_type_val,
-                        encounter_id,
-                        admission_dt,
-                        los_days,
-                        is_in_progress,
-                        attending_id,
-                        country,
-                        snapshot_day,
-                    ),
-                    snapshot_day,
-                    lambda c: c.date.date(),
+                clinical_impressions += _clinical_impression_records(
+                    encounter,
+                    enc_type_val,
+                    encounter_id,
+                    admission_dt,
+                    los_days,
+                    is_in_progress,
+                    attending_id,
+                    country,
                 )
 
         # ── Write back to record ─────────────────────────────────────────────

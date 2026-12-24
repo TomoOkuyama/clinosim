@@ -93,6 +93,7 @@ from clinosim.simulator._setup import (
 )
 from clinosim.simulator.antithrombotic_plan import without_home_anticoagulants
 from clinosim.simulator.chronic_reconcile import reconcile_chronic_onsets
+from clinosim.simulator.encounter_setup import snapshot_end_of_day
 from clinosim.simulator.enrichers import (
     POST_POPULATION,
     POST_RECORDS,
@@ -103,6 +104,7 @@ from clinosim.simulator.forced_complications import forced_complication_protocol
 from clinosim.simulator.helpers import load_all_disease_protocols
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.simulator.phases._forward_loop import ForwardContext, run_forward_loop
+from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.enricher import EnricherContext
 from clinosim.types.output import CIFDataset, CIFMetadata, CIFPatientRecord, distinct_patient_count
@@ -333,6 +335,11 @@ def finish_run(forward: ForwardResult) -> CIFDataset:
     _window = forward.window
     _vital_as_of = forward.vital_as_of
 
+    # AD-32: the records are the whole simulated stays; the output is their view at the end date, cut here once.
+    snapshot_cutoff = snapshot_end_of_day(config.snapshot_date)
+    if snapshot_cutoff is not None:
+        view_records_at(patient_records, snapshot_cutoff)
+
     # Issue #2166: every profile of a person carries the person's one death
     # date (as known at the snapshot or window end), including profiles that
     # were activated for visits before the death.
@@ -539,6 +546,11 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
                 )
 
         patient_records.append(record)
+
+    # The stays are simulated whole; a forced run that names an end date shows them as at it.
+    forced_cutoff = snapshot_end_of_day(config.snapshot_date)
+    if forced_cutoff is not None:
+        view_records_at(patient_records, forced_cutoff)
 
     metadata = CIFMetadata(
         clinosim_version=_clinosim_version,

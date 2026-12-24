@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from clinosim.simulator.encounter_setup import cut_open_stay_course_at_snapshot
+from clinosim.simulator.snapshot_view import cut_open_stay_course_at_snapshot
 from clinosim.types.clinical import ClinicalDiagnosis, PhysiologicalState
 from clinosim.types.encounter import Encounter
 from clinosim.types.output import CIFPatientRecord

@@ -193,7 +193,7 @@ Governing specs: [`medication-lifecycle-spec.md`](medication-lifecycle-spec.md),
 | `clinosim/modules/population/person_identity.py` `load_name_data(country)` / `sample_given_name(name_data, sex, rng)` / `generate_phone(addr_data, phone_type, rng)` | The locale name pool, one given-name draw and one phone number of the country's pattern: the one sampler behind the population generator, the newborn's given name and the emergency contact (Issue #4005). |
 | `clinosim/modules/staff/engine.py` `assign_ed_physician(roster, stay_id)` | The emergency physician of the ED phase of a stay admitted through the ED (stable, RNG-free); never copy the stay's attending onto the ED phase. |
 | `clinosim/modules/diagnosis/nonspecific_codes.py` `is_visit_reason_zcode(code)` | Whether a Z code is a visit reason rather than a diagnosis. |
-| `clinosim/modules/document/engine.py` `_compute_los_days` *(module-internal, also used by the narrative pass)* | Length of stay, including the in-progress proxy. |
+| `clinosim/modules/document/engine.py` `compute_los_days` | Length of stay, including the in-progress proxy. |
 | `clinosim/modules/observation/hemolysis_redraw.py` `is_hemolyzed(flag)` / `HEMOLYZED_FLAGS` | The one definition of a hemolysed specimen flag; never compare `H*` / `L*` inline. |
 | `clinosim/modules/longitudinal/stage_refresh.py` `creatinine_egfr(patient, creatinine, at, unit=None)` | The eGFR of a creatinine result by the country's equation; shared by the stage refresh enricher and the H&P past history. |
 | `clinosim/modules/order/dose_range.py` `resolve_dose_ranges(text)` | A protocol dose range as one dose. |

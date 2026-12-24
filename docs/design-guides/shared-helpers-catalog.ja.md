@@ -193,7 +193,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/population/person_identity.py` `load_name_data(country)` / `sample_given_name(name_data, sex, rng)` / `generate_phone(addr_data, phone_type, rng)` | locale の氏名プール、名 (given name) の 1 回の抽選、その国の形式の電話番号 1 件。集団生成・新生児の名・緊急連絡先が共有する唯一のサンプラ (Issue #4005)。 |
 | `clinosim/modules/staff/engine.py` `assign_ed_physician(roster, stay_id)` | ED 経由入院の ED 相を担当する救急医 (安定・乱数を引かない)。入院の attending を ED 相へ写さない。 |
 | `clinosim/modules/diagnosis/nonspecific_codes.py` `is_visit_reason_zcode(code)` | Z コードが診断ではなく受診理由か。 |
-| `clinosim/modules/document/engine.py` `_compute_los_days` *(モジュール内部、narrative pass も使用)* | 在院日数 (入院中の代替値を含む)。 |
+| `clinosim/modules/document/engine.py` `compute_los_days` | 在院日数 (入院中の代替値を含む)。 |
 | `clinosim/modules/observation/hemolysis_redraw.py` `is_hemolyzed(flag)` / `HEMOLYZED_FLAGS` | 溶血した検体の flag の唯一の定義。`H*` / `L*` をその場で比較しない。 |
 | `clinosim/modules/longitudinal/stage_refresh.py` `creatinine_egfr(patient, creatinine, at, unit=None)` | クレアチニン結果の eGFR を国ごとの式で求める。病期更新 enricher と H&P の既往歴で共有する。 |
 | `clinosim/modules/order/dose_range.py` `resolve_dose_ranges(text)` | プロトコルの用量の範囲を一つの用量にする。 |

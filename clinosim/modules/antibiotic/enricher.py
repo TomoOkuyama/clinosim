@@ -1,13 +1,11 @@
-"""Antibiotic enricher: after the encounter is simulated, gives each hospital-acquired infection that
-has begun by the snapshot date its empirical antibiotic regimen, as one order per drug plus the
-daily administration records. It adds antibiotic MedicationRequests and administrations to the
-generated output.
+"""Antibiotic enricher: after the encounter is simulated, gives each hospital-acquired infection its empirical
+antibiotic regimen, as one order per drug plus the daily administration records. It adds antibiotic
+MedicationRequests and administrations to the generated output.
 
 Antibiotic enricher.
 
 Always-on (AD-55 near-essential clinical cascade Module). Consumes
-extensions["hai"] written by the hai enricher. For each HAIEvent whose onset is on/before
-the snapshot date (AD-32 future-onset skip), materializes the IDSA
+extensions["hai"] written by the hai enricher. For each HAIEvent, materializes the IDSA
 empirical regimen as:
   - 1 Order(MEDICATION) per drug, appended to record.orders, so the
     existing fhir_r4/medications/medications.py builder emits MedicationRequest.
@@ -16,16 +14,14 @@ empirical regimen as:
   - 1 AntibioticRegimen per drug, appended to
     record.extensions["antibiotic"], for consumption.
 
-AD-32 future-onset skip rationale: inpatient.py:464-490 runs AD-32
-HAI/microbiology truncation AFTER POST_ENCOUNTER stage completes. If
-this enricher emits Order+MAR for a future-onset HAI event, the
-truncation drops the HAI event but leaves the orphan Order — a CIF
-data quality defect. The enricher pre-skips future-onset events.
+The stay is simulated whole (AD-32): nothing here reads the end date. Doses are capped at the encounter's end,
+and the output view (``clinosim.simulator.snapshot_view``) cuts the orders, doses and regimens after the end date
+together with the infection they treat.
 """
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 
 from clinosim.fired_counters import count
@@ -60,40 +56,8 @@ from clinosim.types.hai import HAIEvent
 _ORDER_HOUR = 8  # empirical = "AM round" same day as onset
 
 
-_DEFAULT_SNAPSHOT_FALLBACK = "2099-12-31"
-
-
-def _resolve_snapshot(cfg) -> datetime:
-    """Return the simulation snapshot datetime (AD-32).
-
-    guard against empty / malformed
-    ``time_range``. Previously ``time_range=()`` would raise IndexError
-    on ``[-1]``; now falls back to the hardcoded 2099-12-31 sentinel
-    (matching the no-time_range default behaviour).
-    """
-    snap = _get(cfg, "snapshot_date", None)
-    if isinstance(snap, datetime):
-        return snap
-    if isinstance(snap, date):
-        # Issue #3045: a ``date`` snapshot (the perinatal path accepts both).
-        return datetime.combine(snap, datetime.min.time())
-    if snap:
-        return datetime.fromisoformat(snap)
-    time_range = _get(cfg, "time_range", None) or ()
-    if isinstance(time_range, (list, tuple)) and time_range:
-        end = time_range[-1]
-    else:
-        end = _DEFAULT_SNAPSHOT_FALLBACK
-    try:
-        return datetime.fromisoformat(end)
-    except (TypeError, ValueError):
-        return datetime.fromisoformat(_DEFAULT_SNAPSHOT_FALLBACK)
-
-
 def enrich_antibiotic(ctx) -> None:
     """POST_ENCOUNTER stage entry point — see module docstring."""
-    snapshot = _resolve_snapshot(ctx.config)
-    snapshot_date = snapshot.date()
     roster = getattr(ctx, "roster", None)
     country = str(getattr(ctx.config, "country", "") or "US")
     for rec in ctx.records:
@@ -104,13 +68,8 @@ def enrich_antibiotic(ctx) -> None:
         regimens_out = []
         for ev in hai_events:
             try:
-                onset_date = datetime.fromisoformat(ev.onset_date).date()
+                datetime.fromisoformat(ev.onset_date)
             except (TypeError, ValueError):
-                continue
-            if onset_date > snapshot_date:
-                # AD-32 defensive skip: future-onset HAI gets truncated
-                # by inpatient.py:464-490 AFTER POST_ENCOUNTER. Pre-skip
-                # here to prevent orphan Order/MAR.
                 continue
             start_dt = datetime.fromisoformat(ev.onset_date).replace(hour=_ORDER_HOUR)
             for regimen in build_regimens(ev, start_datetime=start_dt):
@@ -143,7 +102,6 @@ def enrich_antibiotic(ctx) -> None:
                 _enc_end = _lookup_encounter_end(rec, regimen.encounter_id)
                 mars = generate_mar_doses(
                     regimen,
-                    snapshot_datetime=snapshot,
                     order_id=order_id,
                     encounter_end_datetime=_enc_end,
                     first_dose=first_dose,
@@ -155,7 +113,7 @@ def enrich_antibiotic(ctx) -> None:
             ext = get_or_create_container(rec, "extensions", dict)
             get_or_create_container(ext, "antibiotic", list).extend(regimens_out)
         # narrow / de-escalation
-        _apply_pass2(rec, snapshot, roster, country)
+        _apply_pass2(rec, roster, country)
 
 
 def _child_dose(record: Any, encounter_id: str, drug_key: str, dose: str, country: str) -> str:
@@ -310,7 +268,7 @@ def _narrow_dose_frequency(drug_key: str) -> tuple[str, str]:
     return NARROW_DOSE_DEFAULTS.get(drug_key, DEFAULT_NARROW_REGIMEN)
 
 
-def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
+def _apply_pass2(rec, roster: Any, country: str) -> None:
     """walk extensions['antibiotic'] empirical regimens, look
     up the HAI culture via MicrobiologyResult.hai_event_id, pick narrow target
     via ladder, dispatch one of the three outcomes (spec §2.4)."""
@@ -342,8 +300,6 @@ def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
         )
         if micro is None or micro.reported_datetime is None:
             continue
-        if micro.reported_datetime > snapshot:
-            continue  # AD-32: report not available by snapshot
 
         target = select_narrow_target(
             micro.susceptibilities,
@@ -427,7 +383,6 @@ def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
             _enc_end = _lookup_encounter_end(rec, new_regimen.encounter_id)
             mars = generate_mar_doses(
                 new_regimen,
-                snapshot_datetime=snapshot,
                 order_id=order_id,
                 encounter_end_datetime=_enc_end,
                 first_dose=first_dose,

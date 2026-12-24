@@ -1031,10 +1031,10 @@ class NarrativePass(ABC):
 
         In-progress encounters (AD-32 snapshot truncation) reuse the document
         engine's physiological_states proxy — single edit point, no duplicated
-        proxy rule (``clinosim.modules.document.engine._compute_los_days``).
+        proxy rule (``clinosim.modules.document.engine.compute_los_days``).
         """
         from clinosim.modules.document.engine import (
-            _compute_los_days as _engine_los,
+            compute_los_days as _engine_los,
         )
 
         admission_dt = parse_iso_datetime(encounter_dict.get("admission_datetime"))

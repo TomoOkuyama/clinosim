@@ -46,11 +46,8 @@ from clinosim.modules.population.encounter_anthropometry import age_at_measureme
 from clinosim.modules.staff.engine import FALLBACK_PHYSICIAN_ID, StaffRoster, assign_staff
 from clinosim.simulator.encounter_setup import (
     attach_orders,
-    cut_open_stay_at_snapshot,
-    cut_open_stay_course_at_snapshot,
     encounter_diagnosis,
     finalize_encounter,
-    snapshot_end_of_day,
 )
 from clinosim.simulator.hospital_ops import perinatal_ward, resolve_department
 from clinosim.simulator.medication_pipeline import allergy_blocked
@@ -339,7 +336,6 @@ def _build_newborn_patient(
     mother: PatientProfile,
     delivery_date: date,
     sex: str,
-    snapshot_date: date | None = None,
     *,
     country: str,
     rng: np.random.Generator,
@@ -354,12 +350,10 @@ def _build_newborn_patient(
 
     Household inheritance: babies live with the mother, so
     ``household_id`` mirrors the mother's. Family name is inherited.
-    Given name (Issue #1247): empty within
-    :data:`_NEWBORN_NAMING_WINDOW_DAYS` of birth (Japanese 戸籍法 window
-    / US "Baby <family>" convention); sampled from the locale name pool
-    afterwards. Requires ``snapshot_date`` — without it (test fixtures
-    that predate this signature) the name stays empty, matching the
-    pre-#1247 behaviour.
+    Given name (Issue #1247): always sampled from the locale name pool. It is
+    shown empty within :data:`_NEWBORN_NAMING_WINDOW_DAYS` of birth (Japanese
+    戸籍法 window / US "Baby <family>" convention) by the output view at the
+    end date (``snapshot_view``), so the stream never depends on the end date.
 
     Blood type inheritance (Issue #1581 Phase C.1): ABO phenotype is
     sampled from mother's phenotype crossed with the locale ABO
@@ -388,9 +382,9 @@ def _build_newborn_patient(
         country=country,
         father_rh_factor=(getattr(father, "rh_factor", "+") or "+") if father is not None else None,
     )
-    given_entry: dict = {}
-    if snapshot_date is not None and (snapshot_date - delivery_date).days > _NEWBORN_NAMING_WINDOW_DAYS:
-        given_entry = _sample_newborn_given(sex, country, rng)
+    # The given name is always drawn, so the stream does not depend on the end date; the output view
+    # (``snapshot_view``) shows it empty inside the naming window of the end day.
+    given_entry = _sample_newborn_given(sex, country, rng)
     given = str(given_entry.get("kanji") or given_entry.get("name") or "")
     # Issue #1252 (N1): seed neonatal-specific `baseline_vitals` from
     # `perinatal.yaml::newborn.baseline_vitals` — term-newborn medians
@@ -661,62 +655,6 @@ def _birth_data(mother: PatientProfile, delivered_at: datetime, cesarean: bool) 
         "maternal_age": age_at_measurement(mother, delivered_at)[0],
         "maternal_condition_codes": [c.code for c in getattr(mother, "chronic_conditions", None) or [] if c.code],
     }
-
-
-def _delivery_stay_cut_at(config: object | None, planned_discharge: datetime) -> datetime | None:
-    """The end of the snapshot day when the delivery stay is still open at it, else None (Issue #4631, AD-32).
-
-    The stay is open when its planned discharge is after the snapshot day, the
-    test the stay of a known disease (``inpatient._record_discharge``) and of an
-    unknown condition use. Without a configured snapshot day no stay is cut.
-    """
-    snapshot_date = getattr(config, "snapshot_date", None) if config is not None else None
-    if isinstance(snapshot_date, date):
-        snapshot_date = snapshot_date.isoformat()
-    snapshot_dt = snapshot_end_of_day(snapshot_date if isinstance(snapshot_date, str) else None)
-    if snapshot_dt is not None and planned_discharge > snapshot_dt:
-        return snapshot_dt
-    return None
-
-
-def _drop_after_snapshot(rec: CIFPatientRecord, snapshot_dt: datetime) -> None:
-    """Keep of a delivery record only what is dated by the end of the snapshot day (Issue #4631).
-
-    The orders, vital signs, laboratory results, administrations, assessments and
-    procedures of a stay still open at the snapshot, the same cut of a known
-    disease's stay in ``inpatient._record_discharge``. It runs before and after the
-    post-encounter stage, whose newborn enrichers date their own items.
-    """
-    rec.orders = [o for o in rec.orders if o.ordered_datetime <= snapshot_dt]
-    rec.vital_signs = [v for v in rec.vital_signs if v.timestamp <= snapshot_dt]
-    rec.lab_results = [r for r in rec.lab_results if r.result_datetime <= snapshot_dt]
-    rec.medication_administrations = [
-        m for m in rec.medication_administrations if (m.actual_datetime or m.scheduled_datetime) <= snapshot_dt
-    ]
-    rec.adl_assessments = [a for a in rec.adl_assessments if a.date <= snapshot_dt.date()]
-    rec.procedures, rec.rehab_sessions, rec.intake_output_records = cut_open_stay_at_snapshot(
-        snapshot_dt, rec.procedures, rec.rehab_sessions, rec.intake_output_records
-    )
-
-
-def _open_delivery_stay(records: list[CIFPatientRecord], snapshot_dt: datetime) -> None:
-    """Leave the mother's and the newborn's encounters in progress, with no discharge or later item.
-
-    The delivery stay is built to its planned end; this is the cut the stay of a
-    known disease gets in ``inpatient._record_discharge`` and the stay of an
-    unknown condition in ``unknown_condition._simulate_unknown_condition``: the
-    encounter is in progress without a discharge, the discharge prescription is
-    not yet issued, and nothing after the snapshot day is kept. Draws nothing.
-    """
-    for rec in records:
-        for enc in rec.encounters:
-            enc.status = EncounterStatus.IN_PROGRESS
-            enc.discharge_datetime = None
-            enc.discharge_disposition = ""  # not yet discharged
-            enc.discharging_physician_id = ""
-        rec.discharge_prescription = None
-        _drop_after_snapshot(rec, snapshot_dt)
-    count("simulator.snapshot.delivery_open_stay")
 
 
 def simulate_delivery_encounter(
@@ -1223,16 +1161,6 @@ def simulate_delivery_encounter(
             country_slot(country)
         ]
     )
-    # Issue #1247: pass snapshot_date so `_build_newborn_patient` decides
-    # given-name assignment (empty within 14 days of birth per JP 戸籍法,
-    # sampled from the locale name pool afterwards). `config.snapshot_date`
-    # is a `date` (or None on test paths without a config).
-    _snap = getattr(config, "snapshot_date", None) if config is not None else None
-    if isinstance(_snap, str):
-        try:
-            _snap = date.fromisoformat(_snap[:10])
-        except ValueError:
-            _snap = None
     # Issue #1758: disambiguate ``POP-NNN-BABY`` for multi-parity mothers.
     # Count existing registered newborns on the shared registry whose id
     # already matches the mother's -BABY pattern; the next delivery is
@@ -1266,7 +1194,6 @@ def simulate_delivery_encounter(
         patient,
         delivery_date,
         baby_sex,
-        snapshot_date=_snap,
         country=country,
         rng=rng,
         birth_order=_birth_order,
@@ -1357,19 +1284,13 @@ def simulate_delivery_encounter(
         if _nb_person is not None:
             _admission_date = visit_date.date()
             _planned_discharge = (visit_date + timedelta(days=los_days)).date()
-            # Issue #4636: a stay still open at the snapshot has no discharge to record. As for a
-            # known disease (``helpers._deactivate_to_layer1``) ``last_discharge_date`` is not set and the
-            # summary carries the admission date where the discharge date would be.
-            _stay_open_at = _delivery_stay_cut_at(config, visit_date + timedelta(days=los_days))
-            _discharge_date = _admission_date if _stay_open_at is not None else _planned_discharge
-            _recorded_los = (_stay_open_at.date() - _admission_date).days if _stay_open_at is not None else los_days
             _nb_person.hospitalization_history.append(
                 _HospitalizationSummary(
                     encounter_id=newborn_encounter.encounter_id,
                     disease_id="newborn_birth",
                     admission_date=_admission_date,
-                    discharge_date=_discharge_date,
-                    los_days=max(1, _recorded_los),
+                    discharge_date=_planned_discharge,
+                    los_days=max(1, los_days),
                     outcome="discharged",
                     discharge_diagnoses=[_birth_dx],
                     discharge_medications=[],
@@ -1379,13 +1300,9 @@ def simulate_delivery_encounter(
             _nb_person.last_encounter_id = newborn_encounter.encounter_id
             # Issue #2168: the newborn joins the simulated population the
             # day after the birth stay ends; the stay itself (including
-            # birth-dose vaccines) belongs to this birth encounter. A stay still open
-            # at the snapshot has not ended by it: the day after the snapshot day.
-            if _stay_open_at is None:
-                _nb_person.last_discharge_date = _discharge_date
-                _nb_person.enrolled_from = _discharge_date + timedelta(days=1)
-            else:
-                _nb_person.enrolled_from = _stay_open_at.date() + timedelta(days=1)
+            # birth-dose vaccines) belongs to this birth encounter.
+            _nb_person.last_discharge_date = _planned_discharge
+            _nb_person.enrolled_from = _planned_discharge + timedelta(days=1)
             _nb_person.has_visited_hospital = True
             _nb_person.visit_count = max(1, _nb_person.visit_count + 1)
 
@@ -1428,12 +1345,6 @@ def simulate_delivery_encounter(
 
     records = [mother_record, newborn_record]
 
-    # Issue #4631 (AD-32): a stay whose planned discharge is after the snapshot day
-    # is still open at it, as for a known disease and an unknown condition.
-    _open_at = _delivery_stay_cut_at(config, visit_date + timedelta(days=los_days))
-    if _open_at is not None:
-        _open_delivery_stay(records, _open_at)
-
     # POST_ENCOUNTER stage — follow-up. Delivery + newborn
     # inpatient encounters previously skipped the enricher stage,
     # producing 4 IMP encounters / p=1000 (2 Z37.0 mothers + 2 Z38.0
@@ -1461,14 +1372,6 @@ def simulate_delivery_encounter(
                     roster=roster,
                 ),
             )
-            # Issue #4631: the stage's own outputs (a document, a culture, a state)
-            # end at the snapshot too, as after the post-encounter stage of a known disease.
-            if _open_at is not None:
-                from clinosim.modules.hai import cut_at_snapshot
-
-                cut_at_snapshot(_rec, _open_at)
-                cut_open_stay_course_at_snapshot(_rec, _open_at)
-                _drop_after_snapshot(_rec, _open_at)
 
     return records
 

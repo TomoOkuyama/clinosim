@@ -326,7 +326,6 @@ def build_regimens(
 
 def generate_mar_doses(
     regimen: AntibioticRegimen,
-    snapshot_datetime: datetime,
     order_id: str,
     encounter_end_datetime: datetime | None = None,
     first_dose: str | None = None,
@@ -334,8 +333,7 @@ def generate_mar_doses(
     """Materialize per-dose MAR records spanning [start_dt, start_dt + duration_days).
 
     Doses are evenly spaced (24h / freq_per_day) starting at
-    ``regimen.start_datetime``. Doses after ``snapshot_datetime`` are
-    truncated (AD-32). Raises ``KeyError`` if ``regimen.frequency``
+    ``regimen.start_datetime``. Raises ``KeyError`` if ``regimen.frequency``
     is not in ``FREQ_PER_DAY``.
 
     ``encounter_end_datetime`` (Issue #1312) caps the schedule at the
@@ -343,9 +341,8 @@ def generate_mar_doses(
     regimen started 3 days before discharge previously emitted 11 doses
     with ``effectiveDateTime`` past ``Encounter.period.end`` (violates
     the FHIR-spec expectation that an inpatient MAR falls inside the
-    encounter period). When both bounds are given the earlier of the
-    two applies. Optional so callers that don't yet plumb the encounter
-    (older tests, cross-encounter regimens) keep working unchanged.
+    encounter period). Without it the schedule is not capped (older tests,
+    cross-encounter regimens).
 
     ``first_dose`` (Issue #4019): the dose text of the first administration
     when the label fixes the initial dose apart from a renally adjusted
@@ -354,15 +351,12 @@ def generate_mar_doses(
     freq = FREQ_PER_DAY[regimen.frequency]
     spacing = timedelta(hours=24 // freq)
     total_doses = regimen.duration_days * freq
-    # Effective ceiling — earlier of the snapshot and (optional) discharge.
-    if encounter_end_datetime is not None:
-        cap = min(snapshot_datetime, encounter_end_datetime)
-    else:
-        cap = snapshot_datetime
+    # The ceiling is the encounter's end; the output view (``snapshot_view``) cuts the doses after the end date.
+    cap = encounter_end_datetime
     out: list[MedicationAdministration] = []
     for i in range(total_doses):
         sched = regimen.start_datetime + spacing * i
-        if sched > cap:
+        if cap is not None and sched > cap:
             break
         out.append(
             MedicationAdministration(

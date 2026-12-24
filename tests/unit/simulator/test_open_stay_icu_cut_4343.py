@@ -13,7 +13,7 @@ from datetime import datetime
 import pytest
 
 from clinosim.modules.output.fhir_r4.encounters.encounter import _set_inpatient_histories
-from clinosim.simulator.encounter_setup import cut_open_stay_course_at_snapshot
+from clinosim.simulator.snapshot_view import cut_open_stay_course_at_snapshot
 from clinosim.types.clinical import ClinicalDiagnosis
 from clinosim.types.encounter import Encounter
 from clinosim.types.output import CIFPatientRecord
