@@ -144,7 +144,7 @@ and [configuration-and-reference-data-spec](configuration-and-reference-data-spe
 | AD-30 | **CIF holds codes only; no display text.** Display is resolved at output time via `clinosim.codes.display(...)` with an explicit fallback. |
 | AD-65 | **Two-file separation: structural / narrative.** Stage 1 emits only the `ClinicalDocument` stub (`narrative=None`); the post-simulation `NarrativePass` writes into `narratives/<version>/`. Mixing narrative inline is forbidden. |
 | AD-31 | FHIR is Bulk Data NDJSON (resource id is globally unique within its type; references resolve within one export). |
-| AD-32 | `--end` = snapshot date. No event generation past that date; honour the in-progress-encounter semantics. |
+| AD-32 | `--end` = snapshot date. The simulation never reads it: stays are simulated whole and `simulator/snapshot_view.py::view_records_at` cuts the records at the end date; honour the in-progress-encounter semantics (determinism spec §1.7). |
 | AD-55 / AD-56 | Modules write into `CIFPatientRecord.extensions[<module>]` (new typed fields on core types are Base-only). Extension goes through three registries (`register_bundle_builder` / `register_output_adapter` / `register_enricher`); the dispatch body itself is never edited. |
 | AD-11 | **LLM calls go through `llm_service` only.** From the narrative layer, `LLMService.complete_prompt()` is the sole seam. Directly importing a provider SDK is forbidden. |
 

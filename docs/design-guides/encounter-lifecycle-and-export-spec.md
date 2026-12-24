@@ -10,7 +10,7 @@ Related specs: medication and lab state at export ([`medication-lifecycle-spec.m
 
 1. **One way to open and close an encounter.** Every encounter kind links its orders, sets its route fields and builds its diagnosis through the same helpers, so an ED visit, a clinic visit, an admission and a delivery have the same shape.
 2. **One timeline.** The simulation runs one forward month loop; each person has at most one death, the earliest.
-3. **The snapshot is applied at export.** CIF stores what happened. What a snapshot date shows — an admission still in progress, entries after the date dropped, coverage and prescriptions still active — is computed when FHIR is written, so one CIF can be exported at any snapshot.
+3. **The snapshot is applied in one output view.** The simulation never reads the end date; `view_records_at` (`simulator/snapshot_view.py`) cuts the finished records at it, once (AD-32): an admission still in progress, entries after the date dropped, results reported after it withheld. The FHIR writer then applies what remains of the snapshot (coverage and prescriptions still active, the bundle-finalize filter).
 4. **One finishing pass per resource.** Every FHIR resource, in the facility bundle and in every patient bundle, is finished by the same ordered passes (profiles, display stripping, identifiers, companion specimens), and every Condition starts from one skeleton.
 5. **Every rule has a guard.** Each rule names the test that enforces it; a rule without one is listed in §7.
 

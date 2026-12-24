@@ -62,8 +62,9 @@ calendar (月次 acute-disease event、慢性フォロー visit、screening、
    population エンジンは BMI を全員に測定するが E66 Condition は付けない:
    metabolic の `e66_bmi` enricher が BMI 区分ごとの文書化されたコーディング率で
    記録する (Issue #4776)。
-2. **年境界** — `aging.advance_population`: その年のうち模擬対象かつ
-   生存している期間について 1 人 1 回の前進型**院外死亡**判定
+2. **年境界** — `aging.advance_population`: 窓の開始日 (`window_start`)
+   から 12 月 31 日までの期間 (実行の終了日に関わらず暦年の最後まで) の
+   うち生存している期間について 1 人 1 回の前進型**院外死亡**判定
    (`mortality.py`: 生命表 qx × 併存疾患 SMR (肥満は E66 Condition ではなく測定 BMI から読む、Issue #4776) / 同じ年齢帯・性別の平均 SMR
    × ロケールの `community_death_share`)、加齢パス (脳卒中後遺症、
    アレルギー変化)、経年 stage / 発症ステップ。続いて前進ループがその年の
@@ -109,7 +110,8 @@ from clinosim.modules.population import (
 ```
 
 simulator が使う submodule の入口 (再 export なし、path で import):
-`aging.advance_population(registry, year, locale, window=None)`、
+`aging.advance_population(registry, year, locale, *, window_start,
+rng)`、
 `mortality.draw_community_death` / `annual_death_probability`、
 `vital_status.record_hospital_death` / `sync_profile_death_dates` /
 `death_counts_by_place`、`newborn.register_newborn`、
@@ -235,8 +237,9 @@ JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は
   `generate_monthly_events` に月ごと、`generate_healthcare_calendar`
   に年ごと (新生児の残り期間 calendar は人ごと) の RNG を
   `clinosim.seeding.derive_phase_rng` から渡す。
-- **年次の加齢**: `aging.advance_population(registry, year, locale,
-  window=None, *, rng)` はその年の life-event stream から人ごとに子の
+- **年次の加齢**: `aging.advance_population(registry, year, locale, *,
+  window_start, rng)` (`window_start` は実行の初日で、読む日付はこれだけ。
+  終了日は引数にない) はその年の life-event stream から人ごとに子の
   generator を spawn し (registry 内の位置で決まるので、末尾に新生児が
   加わっても先の人の子は動かない)、院外死亡判定・加齢パス・経年
   ステップをこの順にその generator から引く。実行中に登録される新生児の

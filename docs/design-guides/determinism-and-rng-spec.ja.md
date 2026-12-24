@@ -12,6 +12,7 @@
 4. **その場にある乱数列から引く。** 新しい乱数は、すでにスコープにある生成器から引く。人口の処理なら集団の乱数列、一人の値ならその人の乱数列、入院の中なら入院のフェーズ乱数列である。専用の乱数列を作るのは §3.1 に挙げた理由がある場合だけで、他の出力を動かさないためには作らない。以前の本書は機能ごとに隔離した乱数列を求めていた(AD-59)が、AD-74 がその要求を廃止する。
 5. **生成経路で時計を読まない。** シミュレーション上の時刻は設定と生成済みの事象から決まる。実時間は実行メタデータにだけ使う(§5)。
 6. **規則には必ずガードがある。** 以下の各規則は、それを強制するテストを示す。テストのない規則は §8 に挙げる。
+7. **終了日は時計を止めるだけ。** 前進シミュレーションのどこも終了日(`--end`、スナップショット日)を読まない。終了日は日次ループを止め、出力ビュー(`clinosim/simulator/snapshot_view.py` の `view_records_at`)を選ぶ。ビューは、できあがった記録を後処理の前に 1 回だけ切る。入院は予定の最後まで生成し、院外死亡は暦年まるごとで引くので、終了日が早い実行の記録は、終了日が遅い実行の記録の前半に一致する。ガード `tests/unit/simulator/test_end_date_guard.py` は終了日を読んでよいモジュール(出力・ビュー・ループ境界・コマンドライン・記録後の enricher)だけを列挙し、`tests/integration/simulator/test_end_date_independence.py` は 2 つの終了日で実行して早い方までの記録を比べる。
 
 ## 2. 乱数を引く
 
@@ -64,7 +65,7 @@
 
 | 規則 | 正準コード | ガード |
 |---|---|---|
-| 生成は実時間を読まない。シミュレーション時刻は `--start` / `--end` と事象から決まる。必須時刻のデータクラス既定値は番兵 `_UNSET_DATETIME`(1970-01-01)で、`datetime.now()` ではない。 | `clinosim/types/clinical.py`, `clinosim/types/encounter.py`(`_UNSET_DATETIME`) | `tests/unit/types/test_wallclock_sentinel_defaults.py`, `tests/unit/output/test_fhir_bundle_no_wallclock.py` |
+| 生成は実時間を読まない。シミュレーション時刻は `--start` と事象から決まる。`--end` は日次ループを止めて出力ビューを選ぶだけである(§1.7)。必須時刻のデータクラス既定値は番兵 `_UNSET_DATETIME`(1970-01-01)で、`datetime.now()` ではない。 | `clinosim/types/clinical.py`, `clinosim/types/encounter.py`(`_UNSET_DATETIME`) | `tests/unit/types/test_wallclock_sentinel_defaults.py`, `tests/unit/output/test_fhir_bundle_no_wallclock.py` |
 | 実時間は実行メタデータにだけ使う: Bulk Data マニフェストの `transactionTime`、`_generator_metadata.json`、CIF メタデータの `generation_timestamp`、ナラティブ版の `generated_at`、CLI の既定値(`--end` の既定は前日)、レポート。これらはバイト差分の対象外。 | ガードで許可したファイル | `tests/unit/docs/test_determinism_spec_guards.py::test_wall_clock_only_in_run_metadata` |
 
 ## 6. 検証
