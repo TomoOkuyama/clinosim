@@ -24,7 +24,7 @@ The maintainer chose, among two approaches (section 4), to **save the complete e
 Goals
 - G1. `simulate --resume <previous output>` continues the simulation from the saved state to `--end` (default: yesterday), without re-simulating the earlier period.
 - G2. **Equivalence** (the maintainer's requirement). Example: data generated for 2024-01-01 to 2024-12-31 and then incrementally generated to 2025-12-31 is the same as data generated for 2024-01-01 to 2025-12-31 in one run. In general: for the same options, generating `[S, E1]` and then resuming to `E2` gives the same data as generating `[S, E2]` in one run. Concretely: the FHIR output of the long run equals the FHIR output of the first run with the resume delta applied (new and changed resources upserted, removed resources deleted), resource by resource, byte for byte, apart from run metadata (Bundle ids, `transactionTime`, manifests). A test enforces this (section 8).
-- G3. The resume run writes a **delta**: the FHIR resources that are new or whose content changed since the previous run, and the ids of resources that no longer exist. The used-codes catalog of the resume run describes the delta.
+- G3. The resume run writes a **delta** in every format: for FHIR the resources that are new or whose content changed since the previous run and the ids of resources that no longer exist; for CIF and CSV the new and changed records and the keys of records to replace or delete (5.5). The used-codes catalog of the resume run describes the delta.
 - G4. `clinosim load --delete-after-load` deletes the loaded output once every resource loaded without error, and keeps the saved state.
 - G5. A resume can itself be resumed (a chain of any length).
 
@@ -171,9 +171,11 @@ Builder's call: apply the view in the CIF writer or just before it. Either way, 
 - The first run (with `--save-state`) writes the full output and creates the ledger.
 - `manifest.json` gains `"incremental": {"base_end": ..., "end": ..., "new": n, "changed": n, "deleted": n}`.
 - The used-codes catalog is computed from the delta resources.
-- CIF and CSV outputs of a resume run are full (all records, viewed at the new end), because they are not loaded incrementally.
-
-  Builder's call: write CIF only into `state/` and not into the output on resume, if the full CIF is too large. Say so in the docs.
+- **CIF and CSV are incremental too** (maintainer's direction, 2026-12-24), at the granularity of a CIF record (one `structural/patients/<record key>.json` file, one care episode). A record can change after it was first written (a stay that was open at the previous end, a death, a status), so pure appending would leave stale rows; the delta therefore replaces whole records:
+  - CIF: the resume output holds the record files that are new or whose content changed, the narrative documents of those records, `metadata.json` and `hospital.json`, and `structural/_deleted_records.txt` listing record keys that no longer exist. A consumer that keeps a CIF directory applies it by copying the files over and deleting the listed ones.
+  - CSV: every CSV row gains a `record_id` column (the CIF record key; an added column, part of the MINOR change of PR 1 or PR 4). The resume output holds, per table, the rows of the new and changed records, plus `_replaced_records.csv` listing every record key whose earlier rows must be removed before the new rows are appended (changed and deleted records). `patients.csv` is keyed by `patient_id` and written for every patient with a new or changed record.
+  - The ledger (above) also holds a hash per CIF record, so "changed" is decided the same way for CIF, CSV and FHIR.
+  - The full, current CIF is always in `state/` (it is part of the saved records), so nothing is lost when the output is deleted after loading.
 
 ### 5.6 Narrative
 
@@ -195,7 +197,7 @@ The LLM narrative mode reuses its existing prompt cache. Unchanged prompts are n
 - **Boundary convention.** The end date is inclusive and the cutoff is the last second of the end day, as today (`snapshot_end_of_day`, `clinosim/simulator/encounter_setup.py:113` **(verified)**). A resume continues from 00:00:00 of the next day. The loop dispatches every event dated on or before the end day; the view keeps what happened at or before 23:59:59 of it. Nothing is lost or doubled at the boundary because the queue, not the dates, carries the remaining events.
 - **What counts as changed.** Every resource whose content differs from the previous run is in the delta, including earlier resources whose status or text changes because time moved on. Examples: an Encounter open at the previous end that has finished, a Coverage that ended, a Goal or MedicationRequest whose status changed, the problem-list Condition, the "next visit" sentence of the last visit, a death that is now past. Leaving any of these out would leave the server different from a long run (G2). The delta is therefore new records plus a band of earlier resources. PR 4 measures its size for one month and one year of resume at p=1000 and reports it.
 - **Narrative modes.** The equivalence gate runs in template narrative mode. In LLM narrative mode, structural resources follow the gate. Narrative text follows the existing rule for LLM output: unchanged documents are taken from the narrative ledger, and new documents are generated as in any run.
-- **Formats.** Only `fhir_r4/` is incremental (one directory for US and JP alike, with its own ledger). The used-codes catalog describes the delta. CIF and CSV are written in full, as 5.5 says.
+- **Formats.** `fhir_r4/`, CIF and CSV are all incremental (5.5). FHIR is one directory for US and JP alike. The used-codes catalog describes the FHIR delta.
 - **Deletes.** `_deleted.ndjson` is sent after all upserts, in reverse of the load order the loader already uses, so a referencing resource is deleted before the resource it references. A failed DELETE counts as a load failure, so `--delete-after-load` deletes nothing. Deletions are expected to be rare. PR 4 counts them in the equivalence runs.
 - **State compatibility inside one version.** `checkpoint.json` also stores a fingerprint of the saved classes: the qualified name and the field names and types of every dataclass and pydantic model reachable from the state. A resume refuses when the version, the commit (when known) or the fingerprint differs. `--save-state` is off by default, and CI turns it on only in the tests that need it.
 
