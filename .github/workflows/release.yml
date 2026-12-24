@@ -106,6 +106,26 @@ jobs:
             echo "::warning::No CHANGELOG entry found for version ${VERSION}; using tag message as fallback."
             git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" > release_notes.md
           fi
+          # A GitHub Release body is limited to 125,000 characters, and a large
+          # release's CHANGELOG block exceeds it (0.8.0: about 210,000), which
+          # makes `gh release create` fail before the PyPI upload. Keep the
+          # first sections (Highlights, notes for data users) up to a line
+          # boundary under the limit and link the full entry.
+          python3 - "${GITHUB_REF_NAME}" <<'PY'
+          import sys
+          tag = sys.argv[1]
+          limit = 120_000
+          text = open("release_notes.md", encoding="utf-8").read()
+          if len(text) > limit:
+              note = (
+                  "\n\n---\n\nThese notes are cut to fit the GitHub Release size limit. "
+                  f"The full entry is in [CHANGELOG.md](https://github.com/TomoOkuyama/clinosim/blob/{tag}/CHANGELOG.md).\n"
+              )
+              cut = text[: limit - len(note)]
+              cut = cut[: cut.rfind("\n")]
+              open("release_notes.md", "w", encoding="utf-8").write(cut + note)
+              print(f"release notes cut from {len(text)} to {len(cut + note)} characters")
+          PY
           echo "--- release_notes.md preview ---"
           head -30 release_notes.md
 

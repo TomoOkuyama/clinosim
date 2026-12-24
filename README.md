@@ -47,6 +47,8 @@ Each run of 100 patients takes well under a minute. The Japanese fetch downloads
 
 Next: ready-made presets (`clinosim dataset build us-100`), longer periods and other options in the **[Quick start guide](docs/getting-started/quick-start.md)**; the full option reference is in [Configuration](docs/getting-started/configuration.md).
 
+> **Versions 0.6.4 to 0.7.5 are withdrawn.** They bundled text from third-party code lists whose owners do not allow redistribution without permission. 0.8.0 no longer ships it: Japanese names are installed with `clinosim terminology fetch --country jp`. Use 0.8.0 or later; the git tags of the earlier versions remain.
+
 Development install from a clone:
 
 ```bash
