@@ -38,7 +38,7 @@ import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from clinosim import log as sim_log
 from clinosim.modules.patient.medication_timeline import note_encounter_medications
@@ -48,6 +48,9 @@ from clinosim.seeding import PHASE_LIFE_EVENT, derive_phase_rng
 from clinosim.simulator._dispatch import InpatientStayIndex, _dispatch_hospital_events, _DispatchState
 from clinosim.types.encounter import EncounterType
 from clinosim.types.output import CIFPatientRecord
+
+if TYPE_CHECKING:
+    from clinosim.simulator.phases._ed_slot import EDSlotSampler
 
 # Dispatch order of event kinds that share a timestamp: admissions lead,
 # so a death in hospital that day gates the rest.
@@ -125,6 +128,10 @@ class ForwardContext:
     inpatient_stays: InpatientStayIndex = field(default_factory=InpatientStayIndex)
     n_life_events: int = 0
     n_hospital_events: int = 0
+    # The forward loop's event queue and ED slot sampler, kept so a later
+    # pass can continue from them.
+    queue: EventQueue | None = None
+    ed_sampler: EDSlotSampler | None = None
 
 
 def _month_last_day(year: int, month: int) -> date:
@@ -149,8 +156,8 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     from clinosim.simulator.rehab_courses import rehab_visit_events
 
     t0 = time.perf_counter()
-    queue = EventQueue()
-    ed_sampler = EDSlotSampler(ctx)
+    queue = ctx.queue = EventQueue()
+    ed_sampler = ctx.ed_sampler = EDSlotSampler(ctx)
     known_persons = set(ctx.population.persons)
 
     def in_window(when: date) -> bool:
