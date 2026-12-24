@@ -4142,7 +4142,7 @@
 <p><strong>Over what time frame?</strong> The simulated window is 3 months (<code>-100</code> presets) or 6 months (<code>-1000</code> presets) starting 2026-01-01. The dates are simulated dates, not collection dates; the generator has not observed any real period.</p>
 <p><strong>Were there ethical reviews or consent processes?</strong> Not applicable: no human subjects or real records are involved.</p>
 <h2 id="preprocessing-cleaning-and-labelling">Preprocessing, cleaning and labelling<a class="headerlink" href="#preprocessing-cleaning-and-labelling" title="Permanent link">&para;</a></h2>
-<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built <strong>with the JP-CLINS packages</strong> (fetched with <code>clinosim terminology fetch --country jp</code>), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a <code>jp-1000</code> build for 6,999 of 6,999; counted at commit <code>8bd762ed9</code>). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
+<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built <strong>with the Japanese terminologies that <code>clinosim terminology fetch --country jp</code> installs</strong> (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a <code>jp-1000</code> build for 6,999 of 6,999; counted at commit <code>8bd762ed9</code>). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
 <h2 id="uses">Uses<a class="headerlink" href="#uses" title="Permanent link">&para;</a></h2>
 <p><strong>Intended uses.</strong></p>
 <ul>
@@ -4175,12 +4175,12 @@
 <p><strong>Third-party terminologies.</strong> The output contains codes and display text from third-party terminologies that belong to their owners; the MIT License does not extend to them. The terminologies that appear in the output are:</p>
 <ul>
 <li>US presets: ICD-10-CM (CDC / NCHS), LOINC (Regenstrief Institute), SNOMED CT (SNOMED International; the displays come from the Global Patient Set), RxNorm (US National Library of Medicine), CPT (American Medical Association), CVX (CDC), HL7 terminology code systems, DICOM (NEMA), CDC race and ethnicity codes (OMB categories).</li>
-<li>JP presets: ICD-10 with the MHLW Japanese names (WHO ICD-10, 厚生労働省), JLAC10 (日本臨床検査医学会), YJ drug codes and product names (MEDIS-DC 医薬品HOTコードマスター, 厚生労働省 drug-price list), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes (社会保険診療報酬支払基金), the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM, JIS X 0401 prefecture codes.</li>
+<li>JP presets: ICD-10 with the MHLW Japanese names (WHO ICD-10, 厚生労働省), JLAC10 (日本臨床検査医学会), YJ drug codes and product names (厚生労働省 drug-price list; most vaccines carry their name as text only), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes (社会保険診療報酬支払基金), the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM, JIS X 0401 prefecture codes.</li>
 </ul>
 <p>The owner, the edition and the files in which clinosim carries each terminology are listed in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/NOTICE"><code>NOTICE</code></a> and <a href="https://github.com/TomoOkuyama/clinosim/blob/master/THIRD_PARTY_TERMINOLOGIES.md"><code>THIRD_PARTY_TERMINOLOGIES.md</code></a>; the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.</p>
 <p><strong>Citation.</strong> Cite the clinosim release you built; <code>CITATION.cff</code> at the repository root gives the reference text.</p>
 <h2 id="terminology-editions">Terminology editions<a class="headerlink" href="#terminology-editions" title="Permanent link">&para;</a></h2>
-<p>The presets are built with the editions that <code>clinosim/codes/sources.yaml</code> (the manifest) names; <code>clinosim terminology status</code> prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit <code>8bd762ed9</code>:</p>
+<p>The presets are built with the editions that <code>clinosim/codes/sources.yaml</code> (the manifest) names; <code>clinosim terminology status</code> prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit <code>88324541b</code>:</p>
 <table>
 <thead>
 <tr>
@@ -4222,28 +4222,23 @@
 </tr>
 <tr>
 <td>JP</td>
-<td>ICD-10 with the MHLW Japanese names</td>
+<td>ICD-10 with the MHLW Japanese names (fetched)</td>
 <td>2013</td>
 </tr>
 <tr>
 <td>JP</td>
-<td>YJ drug price list (MHLW)</td>
-<td>2026-06-12</td>
-</tr>
-<tr>
-<td>JP</td>
-<td>MEDIS-DC 医薬品HOTコードマスター</td>
-<td>2026-10-31</td>
+<td>YJ drug price list (MHLW; the owner's files, bundled unmodified)</td>
+<td>2026-12-15</td>
 </tr>
 <tr>
 <td>JP</td>
 <td>MEDIS-DC 標準病名マスター</td>
-<td>5.18, a fragment (the diseases clinosim emits)</td>
+<td>disease management numbers only (two codes, no names)</td>
 </tr>
 <tr>
 <td>JP</td>
-<td>医科診療行為マスター (SSK)</td>
-<td>2026-10-13</td>
+<td>医科診療行為マスター (fetched; the latest file the owner publishes)</td>
+<td>20261201 at this release</td>
 </tr>
 <tr>
 <td>JP</td>
@@ -4281,8 +4276,8 @@
 <td>7.5.0</td>
 </tr>
 <tr>
-<td>US and JP</td>
-<td>WHO ICD-10</td>
+<td>JP</td>
+<td>WHO ICD-10 English titles (fetched)</td>
 <td>2019</td>
 </tr>
 <tr>
@@ -4292,7 +4287,7 @@
 </tr>
 </tbody>
 </table>
-<p>The Global Patient Set is the source of the US SNOMED CT displays; a user who holds a SNOMED CT licence can install their own release, and the build records the edition it used in <code>THIRD_PARTY_NOTICES.txt</code>. How to obtain the fetched packages and how to move to a newer edition: <a href="../../getting-started/terminologies/">Terminologies: obtaining and updating</a>. The four JP packages (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup) are not redistributed with clinosim or with the datasets.</p>
+<p>The Global Patient Set is the source of the US SNOMED CT displays; a user who holds a SNOMED CT licence can install their own release, and the build records the edition it used in <code>THIRD_PARTY_NOTICES.txt</code>. How to obtain the fetched packages and how to move to a newer edition: <a href="../../getting-started/terminologies/">Terminologies: obtaining and updating</a>. The four JP packages (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup), the Japanese ICD-10 names, the WHO ICD-10 titles and the medical procedure master are not redistributed with clinosim or with the datasets; the same fetch installs them.</p>
 <h2 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h2>
 <p><strong>Who maintains it?</strong> The clinosim maintainers, through the GitHub repository. Report a problem as an issue; the severity scale is in <a href="../../development/issue-severity/">Issue severity</a>.</p>
 <p><strong>Will it be updated?</strong> The presets are not distributed as files; each release changes what the options above produce. A release's data can differ from the previous release's (see <a href="../../getting-started/versioning/#what-a-release-means-for-your-data">what a release means for your data</a>), so pin the tag.</p>
