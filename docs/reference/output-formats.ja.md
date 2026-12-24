@@ -164,7 +164,7 @@ concept のコードを持つ coding はそれぞれ 1 行になる。kind 固�
 
 包括 kind により、リリースが新しいコード付き element を加えても、カタログを変更せずにそのコードが載る。固定の FHIR 値セットに束縛された状態系の element は載せない。そのコードは FHIR 仕様が定め、データでは変わらないためで、対象はパスの最後の区切りが `status`、`clinicalStatus`、`verificationStatus`、`intent`、`priority`、`use`、`gender` の element (一覧は `lib/used_codes.py` の `FIXED_VALUE_SET_ELEMENTS`)。`code` を持つがコード体系を持たないノード (`DocumentReference.relatesTo.code` など) は Coding ではなく単なるコードなので載せない。`coded-element` の行には kind 固有の属性は付かない。
 
-同じ形式 (`count` と `patients` なし) を [`clinosim catalog-codes`](cli.ja.md#clinosim-catalog-codes--リリースが出力しうる全コード) がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(`clinosim terminology fetch` のあとで) 自分でコマンドを実行する。データセットのコードは、`coded-element` と `unit` を除く全ての kind でその部分集合になる。リリースは、Coding や Quantity が現れうる全ての element (extension、用量、期間、基準範囲) を列挙できないため、この 2 つの kind ではリリースのリソースが持つ分だけを載せ、データセットにはリリース側に無い行が含まれうる。
+同じ形式 (`count` と `patients` なし) を [`clinosim catalog-codes`](cli.ja.md#clinosim-catalog-codes--リリースが出力しうる全コード) がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(`clinosim terminology fetch` のあとで) 自分でコマンドを実行する。データセットのコードは、`coded-element` を除く全ての kind でその部分集合になる。リリースは、Coding が現れうる全ての element (extension、単独の coding) を列挙できないため、この kind ではリリースのリソースが持つ分だけを載せ、データセットにはリリース側に無い行が含まれうる。リリースの `unit` の行は固定の参照データ (検査項目の単位、バイタルサインの定義、用量テキスト、点滴速度、処方日数、診療目標) から作られるので、ローダはそこから単位マスタを準備できる。
 
 ### コホートサマリー
 

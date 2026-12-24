@@ -7,10 +7,10 @@ and must not meet a code in the data that is not in it. The two are compared on
 (lab, vital sign, nursing score, other) is a finer label than the release
 reference data attributes everywhere, the element is not.
 
-The catch-all ``coded-element`` kind and the ``unit`` kind are left out: the release
-catalog cannot enumerate every element a coding or a Quantity appears at (extensions,
-dose and duration quantities, reference ranges), so it lists only the ones its
-resources carry. Every other kind keeps the subset invariant.
+The catch-all ``coded-element`` kind is left out: the release catalog cannot enumerate
+every element a coding appears at (extensions, free-standing codings), so it lists only
+the ones its resources carry. Every other kind, ``unit`` included, keeps the subset
+invariant.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ pytestmark = pytest.mark.integration
 
 
 # Kinds the release catalog does not enumerate completely (see the module docstring).
-NOT_ENUMERATED_KINDS = {"coded-element", "unit"}
+NOT_ENUMERATED_KINDS = {"coded-element"}
 
 
 def _keys(lines) -> set[tuple]:
@@ -52,5 +52,5 @@ def test_used_codes_are_a_subset_of_the_release_catalog(tmp_path, country: str) 
     assert used
     missing = _keys(used) - _keys(build_release_catalog(country).lines())
     assert not missing, (
-        f"codes in the dataset but not in the {country} release catalog: {sorted(map(str, missing))[:20]}"
+        f"codes in the dataset but not in the {country} release catalog: {sorted(map(str, missing))[:40]}"
     )
