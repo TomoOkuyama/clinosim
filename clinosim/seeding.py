@@ -45,6 +45,18 @@ if TYPE_CHECKING:
 
 from clinosim import determinism
 
+#: Smallest and largest accepted ``--seed``. The derived sub-seeds below fold a seed into
+#: ``[0, 2**32)``, so two seeds that differ by a multiple of ``2**32`` would share their derived streams.
+SEED_MIN = 0
+SEED_MAX = 2**32 - 1
+
+
+def validate_seed(value: int) -> int:
+    """Return ``value`` if it lies in ``[SEED_MIN, SEED_MAX]``, else raise ``ValueError`` naming the range."""
+    if not SEED_MIN <= value <= SEED_MAX:
+        raise ValueError(f"seed must be an integer in [{SEED_MIN}, {SEED_MAX}], got {value}")
+    return value
+
 
 def derive_sub_seed(master_seed: int, module_offset: int, key: str) -> int:
     """Stable per-(module, key) sub-seed in ``[0, 2**32)``.

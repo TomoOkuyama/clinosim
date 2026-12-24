@@ -11,7 +11,7 @@ from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import country_profile
-from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats
+from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats, seed_arg
 from clinosim.simulator.engine import run_beta
 from clinosim.types.config import SimulatorConfig
 
@@ -101,7 +101,7 @@ def register(sub: argparse._SubParsersAction) -> None:
         default=argparse.SUPPRESS,
         help="Catchment population (default: hospital recommended)",
     )
-    gen.add_argument("-s", "--seed", type=int, default=42, help="Random seed")
+    gen.add_argument("-s", "--seed", type=seed_arg, default=42, help="Random seed, an integer in [0, 4294967295]")
     gen.add_argument("--country", default="US", help="Country code (US or JP)")
     gen.add_argument(
         "--start",

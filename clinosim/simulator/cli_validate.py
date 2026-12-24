@@ -6,7 +6,7 @@ import argparse
 from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
-from clinosim.simulator.cli_common import _run_quality_checks
+from clinosim.simulator.cli_common import _run_quality_checks, seed_arg
 from clinosim.simulator.engine import run_beta
 from clinosim.types.config import SimulatorConfig
 
@@ -17,7 +17,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     # === validate: run quality checks on generated data ===
     val = sub.add_parser("validate", help="Run data quality checks on generated data")
     val.add_argument("-p", "--population", type=int, default=5_000, help="Population size")
-    val.add_argument("-s", "--seed", type=int, default=42, help="Random seed")
+    val.add_argument("-s", "--seed", type=seed_arg, default=42, help="Random seed, an integer in [0, 4294967295]")
     val.add_argument("--country", default="US", help="Country code")
     val.set_defaults(handler=run)
 

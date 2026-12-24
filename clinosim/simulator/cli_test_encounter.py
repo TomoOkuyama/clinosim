@@ -15,7 +15,7 @@ from clinosim import determinism
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.staff.engine import generate_roster
-from clinosim.simulator.cli_common import _print_debug_record, _print_summary, _run_exports
+from clinosim.simulator.cli_common import _print_debug_record, _print_summary, _run_exports, seed_arg
 from clinosim.simulator.emergency import _simulate_ed_visit
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFDataset, CIFMetadata, CIFPatientRecord, distinct_patient_count
@@ -262,7 +262,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     te = sub.add_parser("test-encounter", help="Simulate one patient for an encounter condition (debug)")
     te.add_argument("condition_id", help="Condition ID (e.g., chest_pain_noncardiac, flu_vaccination)")
     te.add_argument("-n", "--count", type=int, default=1, help="Number of patients")
-    te.add_argument("-s", "--seed", type=int, default=42, help="Random seed")
+    te.add_argument("-s", "--seed", type=seed_arg, default=42, help="Random seed, an integer in [0, 4294967295]")
     te.add_argument("--country", default="US", help="Country code")
     te.add_argument("--age", type=int, default=None, help="Force patient age")
     te.add_argument("--sex", default=None, help="Force patient sex (M/F)")

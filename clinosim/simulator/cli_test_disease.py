@@ -11,7 +11,7 @@ import sys
 from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
-from clinosim.simulator.cli_common import _print_debug_record, _print_summary, _run_exports
+from clinosim.simulator.cli_common import _print_debug_record, _print_summary, _run_exports, seed_arg
 from clinosim.simulator.engine import run_forced
 from clinosim.types.config import ForcedScenario, PatientProfile, SimulatorConfig
 
@@ -234,9 +234,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     td.add_argument(
         "-s",
         "--seed",
-        type=int,
+        type=seed_arg,
         default=None,
-        help="Random seed (default: 42, or profile random_seed)",
+        help="Random seed, an integer in [0, 4294967295] (default: 42, or profile random_seed)",
     )
     td.add_argument(
         "--country",
