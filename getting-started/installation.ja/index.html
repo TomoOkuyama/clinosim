@@ -239,7 +239,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../installation/" class="md-tabs__link">
+        <a href="../quick-start/" class="md-tabs__link">
           
   
   
@@ -560,6 +560,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../installation/" class="md-nav__link">
         
   
@@ -596,34 +624,6 @@
     
   
     Terminologies: obtaining and updating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../quick-start/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick start
   
 
     
@@ -3805,7 +3805,7 @@
 <ul>
 <li>Python 3.11+</li>
 <li>主要依存: numpy / scipy / pydantic / pyyaml / httpx / mpmath</li>
-<li><strong>JP 生成 (<code>--country JP</code>)</strong> には JP-CLINS FHIR パッケージが必要。clinosim にも PyPI パッケージにも同梱されていないため、<code>clinosim terminology fetch --country jp</code> で一度だけ取得する。無い場合、JP 実行 (<code>dataset build jp-100</code> / <code>jp-1000</code> を含む) は、このコマンドを示すエラーで終了する。US 生成に取得は不要。保存先、オフラインでの使い方、更新は<a href="../terminologies.ja/">用語体系の取得と更新</a>を参照。</li>
+<li><strong>JP 生成 (<code>--country JP</code>)</strong> には日本の用語体系 (ICD-10 の名称、医科診療行為マスター、JP Core / JP-CLINS の FHIR パッケージ) が必要。clinosim にも PyPI パッケージにも同梱されていないため、<code>clinosim terminology fetch --country jp</code> で一度だけ取得する。無い場合、JP 実行 (<code>dataset build jp-100</code> / <code>jp-1000</code> を含む) は、このコマンドを示すエラーで終了する。US 生成に取得は不要。保存先、オフラインでの使い方、更新は<a href="../terminologies.ja/">用語体系の取得と更新</a>を参照。</li>
 <li><strong>オプション:</strong><ul>
 <li>ローカル LLM narrative 生成用 Ollama</li>
 <li><code>clinosim[parquet]</code> extra (pyarrow + pandas) は予約のみ: CIF の

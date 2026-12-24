@@ -239,7 +239,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../installation/" class="md-tabs__link">
+        <a href="../quick-start/" class="md-tabs__link">
           
   
   
@@ -560,6 +560,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../installation/" class="md-nav__link">
         
   
@@ -596,34 +624,6 @@
     
   
     Terminologies: obtaining and updating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../quick-start/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick start
   
 
     
@@ -3791,7 +3791,7 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--start<span class="w"> </span><span class="m">2026</span>-01-01<span class="w"> </span>--end<span class="w"> </span><span class="m">2026</span>-03-31<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--output<span class="w"> </span>./out-jp<span class="w"> </span>--format<span class="w"> </span>fhir-r4
 </span></code></pre></div>
-<p><code>--country JP</code> には JP-CLINS FHIR パッケージが必要です。<code>clinosim terminology fetch --country jp</code> を一度実行してください (<a href="../terminologies.ja/">用語体系の取得と更新</a>)。無い場合は、このコマンドを示すエラーで終了します。</p>
+<p><code>--country JP</code> には日本の用語体系 (ICD-10 の名称、医科診療行為マスター、JP Core / JP-CLINS のパッケージ) が必要です。<code>clinosim terminology fetch --country jp</code> を一度実行してください (<a href="../terminologies.ja/">用語体系の取得と更新</a>)。無い場合は、このコマンドを示すエラーで終了します。</p>
 <p>心房細動で慢性 warfarin 治療中の患者を選ぶ。<code>fhir_r4/Observation.ndjson</code>
 は以下のような PT-INR エントリを含む (抜粋。<code>identifier</code> / <code>category</code> /
 <code>encounter</code> / <code>performer</code> / <code>specimen</code> 等は省略)。人口 400 にするのは、小さいコホートには warfarin 服用中の患者がいないことがあるためです。この抜粋は JP-CLINS パッケージを導入してこのコマンドを実行したもの (数分かかります) で、検査コードは JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード:</p>

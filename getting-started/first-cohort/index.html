@@ -14,7 +14,7 @@
         <link rel="canonical" href="https://tomookuyama.github.io/clinosim/getting-started/first-cohort/">
       
       
-        <link rel="prev" href="../quick-start/">
+        <link rel="prev" href="../terminologies/">
       
       
         <link rel="next" href="../configuration/">
@@ -245,7 +245,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../installation/" class="md-tabs__link">
+        <a href="../quick-start/" class="md-tabs__link">
           
   
   
@@ -569,6 +569,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../installation/" class="md-nav__link">
         
   
@@ -605,34 +633,6 @@
     
   
     Terminologies: obtaining and updating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../quick-start/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick start
   
 
     
@@ -3889,7 +3889,7 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--start<span class="w"> </span><span class="m">2026</span>-01-01<span class="w"> </span>--end<span class="w"> </span><span class="m">2026</span>-03-31<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>--output<span class="w"> </span>./out-jp<span class="w"> </span>--format<span class="w"> </span>fhir-r4
 </span></code></pre></div>
-<p><code>--country JP</code> requires the JP-CLINS FHIR packages: run <code>clinosim terminology fetch --country jp</code> once (<a href="../terminologies/">Terminologies: obtaining and updating</a>); without them the run exits with an error that names this command.</p>
+<p><code>--country JP</code> requires the Japanese terminologies (the ICD-10 names, the medical procedure master and the JP Core / JP-CLINS packages): run <code>clinosim terminology fetch --country jp</code> once (<a href="../terminologies/">Terminologies: obtaining and updating</a>); without them the run exits with an error that names this command.</p>
 <p>Pick a patient on chronic warfarin for atrial fibrillation. <code>fhir_r4/Observation.ndjson</code> will contain a PT-INR entry like the one below (abridged; <code>identifier</code>, <code>category</code>, <code>encounter</code>, <code>performer</code>, <code>specimen</code> etc. omitted). A population of 400 is used because a smaller cohort may contain no patient on warfarin. The excerpt is from this command with the JP-CLINS packages installed (it takes a few minutes), so the lab code is the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system.</p>
 <div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"resourceType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Observation"</span><span class="p">,</span>
@@ -4003,7 +4003,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../quick-start/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Quick start">
+          <a href="../terminologies/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Terminologies: obtaining and updating">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -4013,7 +4013,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Quick start
+                Terminologies: obtaining and updating
               </div>
             </div>
           </a>

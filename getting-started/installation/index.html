@@ -14,7 +14,7 @@
         <link rel="canonical" href="https://tomookuyama.github.io/clinosim/getting-started/installation/">
       
       
-        <link rel="prev" href="../..">
+        <link rel="prev" href="../quick-start/">
       
       
         <link rel="next" href="../terminologies/">
@@ -245,7 +245,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="./" class="md-tabs__link">
+        <a href="../quick-start/" class="md-tabs__link">
           
   
   
@@ -566,6 +566,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -696,34 +724,6 @@
     
   
     Terminologies: obtaining and updating
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../quick-start/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick start
   
 
     
@@ -3905,7 +3905,7 @@
 <ul>
 <li>Python 3.11+</li>
 <li>Main dependencies: numpy, scipy, pydantic, pyyaml, httpx, mpmath</li>
-<li><strong>JP generation (<code>--country JP</code>)</strong> needs the JP-CLINS FHIR packages. They are not bundled with clinosim or the PyPI package; fetch them once with <code>clinosim terminology fetch --country jp</code>. Without them a JP run (and <code>dataset build jp-100</code> / <code>jp-1000</code>) exits with an error that names this command. US generation needs nothing to be fetched. Where the files go, offline use and updating: <a href="../terminologies/">Terminologies: obtaining and updating</a>.</li>
+<li><strong>JP generation (<code>--country JP</code>)</strong> needs the Japanese terminologies: the ICD-10 names, the medical procedure master and the JP Core / JP-CLINS FHIR packages. They are not bundled with clinosim or the PyPI package; fetch them once with <code>clinosim terminology fetch --country jp</code>. Without them a JP run (and <code>dataset build jp-100</code> / <code>jp-1000</code>) exits with an error that names this command. US generation needs nothing to be fetched. Where the files go, offline use and updating: <a href="../terminologies/">Terminologies: obtaining and updating</a>.</li>
 <li><strong>Optional:</strong><ul>
 <li>Ollama for local LLM narrative generation</li>
 <li>The <code>clinosim[parquet]</code> extra (pyarrow + pandas) is a placeholder:
@@ -3959,7 +3959,7 @@ well as from a source checkout.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../.." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+          <a href="../quick-start/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Quick start">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3969,7 +3969,7 @@ well as from a source checkout.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Home
+                Quick start
               </div>
             </div>
           </a>
