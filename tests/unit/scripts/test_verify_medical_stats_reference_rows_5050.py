@@ -124,7 +124,7 @@ def test_jp_pneumonia_counts_only_inpatient_stays_with_pneumonia_as_the_principa
     assert "n=4" in rows["pneumonia_any_condition_stays"]
 
 
-def test_us_trauma_ed_stays_counts_only_emergency_encounters(tmp_path: Path) -> None:
+def test_us_trauma_band_counts_only_emergency_encounters_and_any_class_row_counts_all(tmp_path: Path) -> None:
     out = _run(
         tmp_path,
         "US",
@@ -132,5 +132,7 @@ def test_us_trauma_ed_stays_counts_only_emergency_encounters(tmp_path: Path) -> 
         [("p1", "S93.401A", "e1"), ("p1", "S61.001A", "e2")],
         [("e1", "EMER"), ("e2", "AMB")],
     )
-    line = next(ln for ln in out.splitlines() if "trauma_ed_stays" in ln)
-    assert "n=1" in line
+    banded = next(ln for ln in out.splitlines() if "trauma_incidence" in ln)
+    assert "cases n=1" in banded
+    line = next(ln for ln in out.splitlines() if "trauma_any_class_stays" in ln)
+    assert "n=2" in line

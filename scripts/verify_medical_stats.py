@@ -142,13 +142,18 @@ BENCH = {
         # authoritative benchmark; it is not derived from CDC WISQARS
         # per-age-stratum tables and must not be read as such. A follow-up
         # may narrow the band once per-age-stratum tracking is added.
-        # Reading of the gap (Issue #5050): NHAMCS (CDC NCHS, Health, United States) gives
-        # 103.6 injury-related ED visits per 1000 people in 2017-2018. This cohort has 99-106
-        # ED trauma stays per 1000 residents (126 per 1000 patient-years, the denominator
-        # being the residents who had an encounter), so the emergency-department part of the
-        # generator matches the survey; the metric above also counts the ambulatory and
-        # inpatient trauma stays, which is why it sits above the sanity gate.
-        "trauma_incidence_per_1000_yr": (5, 120),
+        # Issue #5147: the row counts the trauma stays that are emergency-department encounters, as the
+        # survey does, and the band follows the survey instead of the sanity gate described above (the
+        # row used to count the stays of every class, 169 per 1000 on three seeds; that count is
+        # printed as "trauma_any_class_stays"). Two readings of CDC NCHS: Health, United States gives
+        # 103.6 injury-related ED visits per 1000 people in 2017-2018 (NHAMCS, age adjusted), and
+        # the FastStats page on emergency department visits (NHAMCS 2022 National Summary Tables)
+        # gives 43.5 million injury-related visits (injury, poisoning and adverse effects) out of
+        # 155.4 million visits at 47.3 per 100 persons, which is 132 per 1000 people (the row leaves
+        # out poisoning and adverse effects, so this is an upper reading). The denominator here is
+        # the patients who had an encounter, so the cohort rate runs above the per-resident one.
+        # The band is 0.6 times the 2017-2018 rate to 1.15 times the 2022 rate.
+        "trauma_incidence_per_1000_yr": (60, 150),
         "mortality_per_1000_yr": (7, 11),  # ~8.7
         "outpatient_share_pct": (60, 90),
         "ed_share_pct": (5, 20),
@@ -641,6 +646,18 @@ if COUNTRY == "JP":
         _stay: _pid for _stay, _pid in acute_case_patient["pneumonia"].items() if _stay in _pn_principal
     }
 
+# US trauma (Issue #5147): the survey behind the band (NHAMCS injury-related emergency department visits) counts
+# emergency-department visits, so the banded row counts the trauma stays that are emergency-department encounters.
+# Every trauma stay of any class (also the ambulatory and inpatient ones, which the survey does not count as
+# visits) is printed as its own informational row below.
+trauma_any_class_stays = len(acute_cases["trauma"])
+if COUNTRY == "US":
+    _tr_ed = {_stay for _stay in acute_cases["trauma"] if enc_class_by_ref.get(_stay) == "EMER"}
+    acute_cases["trauma"] = _tr_ed
+    acute_case_patient["trauma"] = {
+        _stay: _pid for _stay, _pid in acute_case_patient["trauma"].items() if _stay in _tr_ed
+    }
+
 print("\n--- Acute / incidence (per 1000 population per year) ---")
 for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:
     n = len(acute_cases[name])
@@ -747,19 +764,15 @@ if COUNTRY == "JP" and PY_ALL:
         "informational, no band)"
     )
 
-# US trauma: CDC NCHS Health, United States, injury-related emergency department visits (NHAMCS):
-# 1,035.6 initial injury visits per 10,000 people in 2017-2018 (age adjusted). The trauma row above counts
-# stays of every class, so the emergency-department stays are printed on their own next to it. The
-# denominator here is the patients who had an encounter, so a per-resident rate is lower by the share of
-# residents without any encounter.
-if COUNTRY == "US":
-    _n_trauma_ed = sum(1 for _stay in acute_cases["trauma"] if enc_class_by_ref.get(_stay) == "EMER")
-    if PY_ALL:
-        print(
-            f"  [   ] {'trauma_ed_stays':44s} = {_n_trauma_ed / PY_ALL * 1000:>8.2f}/1000/yr  "
-            f"(emergency-department stays only, n={_n_trauma_ed}; NHAMCS injury ED visits 2017-2018 = 103.6 "
-            "per 1000 people; informational, no band)"
-        )
+# US trauma: the row above counts emergency-department stays only (NHAMCS counts visits); the stays of every
+# class are printed next to it. The denominator here is the patients who had an encounter, so a per-resident
+# rate is lower by the share of residents without any encounter.
+if COUNTRY == "US" and PY_ALL:
+    print(
+        f"  [   ] {'trauma_any_class_stays':44s} = {trauma_any_class_stays / PY_ALL * 1000:>8.2f}/1000/yr  "
+        f"(trauma stays of every class, n={trauma_any_class_stays}, ambulatory and inpatient stays included; "
+        "informational, no band)"
+    )
 
 print("\n--- Mortality (per 1000 per year) ---")
 mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
