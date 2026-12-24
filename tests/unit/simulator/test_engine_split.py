@@ -7,18 +7,7 @@ from dataclasses import asdict
 import pytest
 
 from clinosim.simulator.engine import finish_run, run_beta, simulate_forward
-from clinosim.types.config import SimulatorConfig
-
-
-def small_config(*, country: str, population: int, seed: int, start: str, end: str) -> SimulatorConfig:
-    """A small cohort config over ``start``..``end`` with the snapshot at the end."""
-    return SimulatorConfig(
-        catchment_population=population,
-        time_range=(start, end),
-        random_seed=seed,
-        country=country,
-        snapshot_date=end,
-    )
+from tests.unit.simulator.conftest import small_config
 
 
 @pytest.mark.unit

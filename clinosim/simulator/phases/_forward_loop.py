@@ -117,6 +117,8 @@ class ForwardContext:
     country_key: str
     window: tuple[date, date]
     cutoff: date
+    # The end day: the loop stops here, but events after it stay queued.
+    stop_day: date
     dispatch_state: _DispatchState = field(default_factory=_DispatchState)
     # Issues #2690, #4763: the periods of each patient's outpatient and ED
     # visits per day, so a later same-day visit (another calendar event, a
@@ -160,23 +162,23 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     ed_sampler = ctx.ed_sampler = EDSlotSampler(ctx)
     known_persons = set(ctx.population.persons)
 
-    def in_window(when: date) -> bool:
-        return ctx.window[0] <= when <= ctx.cutoff
+    def after_start(when: date) -> bool:
+        return ctx.window[0] <= when
 
     def queue_inpatient_followups(record: CIFPatientRecord, *, index_stay: bool) -> None:
         if not record.encounters or record.encounters[0].encounter_type != EncounterType.INPATIENT:
             return
         followup = schedule_post_discharge(record, ctx)
-        if followup is not None and in_window(followup.date()):
+        if followup is not None and after_start(followup.date()):
             queue.push(followup, "post_discharge", (record, followup))
         if index_stay:
             # Issue #4680: a home discharge after a qualifying stay may start a
             # course of outpatient rehabilitation sessions.
             for session in rehab_visit_events(record, ctx.config.country, ctx.master_seed):
-                if in_window(session.timestamp):
+                if after_start(session.timestamp):
                     queue.push(session.timestamp, "calendar", session)
             re_event = schedule_readmission(record, ctx)
-            if re_event is not None and in_window(re_event.timestamp):
+            if re_event is not None and after_start(re_event.timestamp):
                 queue.push(re_event.timestamp, "readmission", re_event)
 
     def enroll_new_persons(year: int) -> None:
@@ -185,7 +187,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
             known_persons.add(pid)
             newborn_events = newborn_calendar_events(ctx.population.persons[pid], year, ctx)
             for day, ev, visit_day in clinic_visit_events(newborn_events, ctx.config.country):
-                if in_window(day):
+                if after_start(day):
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
 
     for i, (year, month) in enumerate(months):
@@ -194,7 +196,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
             advance_population(ctx.population, year, ctx.config.country, window=ctx.window, rng=month_rng)
             year_events = calendar_events_for_year(ctx.population, year, ctx)
             for day, ev, visit_day in clinic_visit_events(year_events, ctx.config.country):
-                if day and in_window(day):
+                if day and after_start(day):
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
             ed_sampler.refresh_population_shares()
 
@@ -206,17 +208,17 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
             country=ctx.config.country,
             inpatient_departments=ctx.inpatient_departments,
         )
-        monthly = [e for e in monthly if not e.timestamp or in_window(e.timestamp)]
+        monthly = [e for e in monthly if not e.timestamp or after_start(e.timestamp)]
         ctx.n_life_events += len(monthly)
         for ev in monthly:
             if ev.requires_hospital:
                 queue.push(ev.timestamp, "life", ev)
 
         for slot in ed_sampler.slots_for_month(year, month):
-            if in_window(slot.when.date()):
+            if after_start(slot.when.date()):
                 queue.push(slot.when, "ed", slot)
 
-        for item in queue.pop_through(_month_last_day(year, month)):
+        for item in queue.pop_through(min(_month_last_day(year, month), ctx.stop_day)):
             n_before = len(ctx.patient_records)
             if item.kind == "life":
                 ctx.n_hospital_events += 1
@@ -238,13 +240,13 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                 outcome = dispatch_calendar_event(event, ctx, visit_day=visit_day)
                 if isinstance(outcome, LifeEvent):
                     # Issue #4689: the re-check of a delayed chemotherapy dose.
-                    if in_window(outcome.timestamp):
+                    if after_start(outcome.timestamp):
                         queue.push(outcome.timestamp, "calendar", outcome)
-                elif outcome is not None and in_window(outcome.date()):
+                elif outcome is not None and after_start(outcome.date()):
                     queue.push(outcome, "calendar", (event, outcome.date()))
             elif item.kind == "ed":
                 wound_visit = dispatch_ed_slot(item.payload, ed_sampler)
-                if wound_visit is not None and in_window(wound_visit.when.date()):
+                if wound_visit is not None and after_start(wound_visit.when.date()):
                     queue.push(wound_visit.when, "wound_care", wound_visit)
             elif item.kind == "wound_care":
                 dispatch_wound_followup(item.payload, ctx)
