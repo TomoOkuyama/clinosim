@@ -41,6 +41,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog
 from clinosim.modules.output.fhir_r4.release_catalog_coded import providers as coded_providers
+from clinosim.modules.output.fhir_r4.release_catalog_units import providers as unit_providers
 
 Emit = Callable[[dict[str, Any]], None]
 
@@ -177,15 +178,27 @@ def _lab_names() -> list[str]:
 
 
 def _labs(emit: Emit, country: str, lang: str) -> None:
+    from clinosim.modules.observation.engine import get_lab_unit
     from clinosim.modules.output.fhir_r4.labs.observations import _build_lab_observation
 
     for name in _lab_names():
-        result = {"lab_name": name, "value": 1.0, "unit": "", "result_datetime": "2026-01-01T00:00:00"}
-        obs = _build_lab_observation(
-            {"display_name": name}, result, "pt-release", 0, country, encounter_id="enc-release"
-        )
-        if obs is not None:
-            emit(obs)
+        # The analyte's own unit, as the simulator holds it: the builder states the result and the reference range
+        # in the country's reporting unit (Issue #5136). A child's range can be stated in another unit than the
+        # adult one, so each sex is built at an adult and at a child's age.
+        result = {"lab_name": name, "value": 1.0, "unit": get_lab_unit(name), "result_datetime": "2026-01-01T00:00:00"}
+        for sex, age in (("", None), ("male", 40), ("female", 40), ("male", 5), ("female", 5)):
+            obs = _build_lab_observation(
+                {"display_name": name},
+                result,
+                "pt-release",
+                0,
+                country,
+                patient_sex=sex,
+                encounter_id="enc-release",
+                patient_age=age,
+            )
+            if obs is not None:
+                emit(obs)
 
 
 def _microbiology(emit: Emit, country: str, lang: str) -> None:
@@ -410,6 +423,8 @@ def build_release_catalog(country: str) -> UsedCodesCatalog:
     for provider in providers:
         provider(emit, country, lang)
     for provider in coded_providers():
+        provider(emit, country, lang)
+    for provider in unit_providers():
         provider(emit, country, lang)
     return catalog
 
