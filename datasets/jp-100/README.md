@@ -27,7 +27,7 @@ Japan-specific features:
 
 - **JP Core FHIR profiles** declared on the resource types that have a JP Core profile (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner / ...).
 - **JLAC10** laboratory codes with **LOINC** dual coding. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies), the JP-CLINS local code and LOINC. `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (425 of 425 in `jp-100` at the time of writing). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
-- **YJ** drug codes (MEDIS-DC 医薬品HOTコードマスター extract).
+- **YJ** drug codes with the product names of the MHLW drug price list (bundled unmodified). Most vaccines are not on the list and carry their name as text only.
 - Japanese names and addresses, with kanji (IDE) and kana (SYL) name variants in `family + given` order.
 - 保険者番号 / 被保険者番号 in FHIR `Coverage` (`--jp-insurance`, on by default for JP).
 
@@ -102,7 +102,7 @@ clinosim dataset build jp-100 --output ./jp-100      # about 20 s on the develop
 
 The same version and options give the same data, except the wall-clock metadata files (`fhir_r4/manifest.json`, `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, the narrative `manifest.json`). See [Reproducibility](../../docs/development/reproducibility.md). Releases do not attach dataset files: run `clinosim terminology fetch --country jp` and then `clinosim dataset build jp-100`.
 
-The JP presets need the JP-CLINS packages, which are not bundled. Fetch them once ([Terminologies: obtaining and updating](../../docs/getting-started/terminologies.md)):
+The JP presets need the Japanese terminologies (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), which are not bundled. Fetch them once ([Terminologies: obtaining and updating](../../docs/getting-started/terminologies.md)):
 
 ```bash
 clinosim terminology fetch --country jp
@@ -112,7 +112,7 @@ Without them the build stops with an error that names this command.
 
 ## Terminology in the data
 
-The output contains codes and display text from third-party terminologies: ICD-10 with the MHLW Japanese names, JLAC10 (日本臨床検査医学会), YJ drug codes and product names (MEDIS-DC 医薬品HOTコードマスター, 厚生労働省 drug-price list), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes, the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM and JIS X 0401 prefecture codes. The MIT License covers clinosim's own code and data; the terminology content belongs to its owners. See [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md) for the owner, the edition and the page of each owner that states the terms of use. Anyone who uses, stores or redistributes this dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data and is not legal advice.
+The output contains codes and display text from third-party terminologies: ICD-10 with the MHLW Japanese names, JLAC10 (日本臨床検査医学会), YJ drug codes and product names (厚生労働省 drug-price list), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes, the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM and JIS X 0401 prefecture codes. The MIT License covers clinosim's own code and data; the terminology content belongs to its owners. See [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md) for the owner, the edition and the page of each owner that states the terms of use. Anyone who uses, stores or redistributes this dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data and is not legal advice.
 
 ## License
 

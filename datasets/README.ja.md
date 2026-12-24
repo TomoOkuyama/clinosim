@@ -48,11 +48,11 @@ clinosim simulate \
 一致します。これが決定性の契約で、`reproducibility` CI ジョブが全 push で
 確認しています ([再現性](../docs/development/reproducibility.ja.md)参照)。
 
-JP プリセットは JP-CLINS パッケージを使ってビルドされます (`clinosim terminology fetch --country jp` で取得します)。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に `clinosim terminology fetch --country jp` でパッケージを一度取得します ([用語体系の取得と更新](../docs/getting-started/terminologies.ja.md))。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版のパッケージなら、同じバイト列になります。
+JP プリセットは、`clinosim terminology fetch --country jp` で取得した日本の用語体系 (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) を使ってビルドされます。そのため検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コードを持ちます。JP プリセットを再ビルドするには、先に `clinosim terminology fetch --country jp` でこれらを一度取得します ([用語体系の取得と更新](../docs/getting-started/terminologies.ja.md))。無い場合、ビルドはこのコマンドを示すエラーで止まります。同じ clinosim バージョンで同じ版なら、同じバイト列になります。
 
 ## 作り済みデータセットは配布しません
 
-リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持つコードと表示名が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。US プリセットは事前のダウンロードが要りません。JP プリセットは、clinosim が同梱しない JP-CLINS と jpfhir-terminology のパッケージを一度取得してからビルドします。
+リリースにデータセットのファイルは添付されません。プリセットには、他の組織が権利を持つコードと表示名が入るため、データは利用者が自分で生成します。所有者がライセンスを求める内容は、利用者自身のライセンスの下で使ってください。US プリセットは事前のダウンロードが要りません。JP プリセットは、clinosim が同梱しない日本の用語体系 (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) を一度取得してからビルドします。
 
 ```bash
 clinosim dataset build us-100 --output ./us-100-out

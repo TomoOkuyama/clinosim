@@ -50,11 +50,11 @@ and the same options, except the wall-clock metadata files
 determinism contract, which the `reproducibility` CI job checks on every
 push (see [Reproducibility](../docs/development/reproducibility.md)).
 
-The JP presets are built with the JP-CLINS packages (fetched with `clinosim terminology fetch --country jp`), so their laboratory Observations carry the 17-digit JLAC10 codes of the JP-CLINS CoreLabo code system. To rebuild a JP preset, fetch the packages once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](../docs/getting-started/terminologies.md)); without them the build stops with an error that names this command. The same clinosim version with the same package editions gives the same bytes.
+The JP presets are built with the Japanese terminologies that `clinosim terminology fetch --country jp` installs (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so their laboratory Observations carry the 17-digit JLAC10 codes of the JP-CLINS CoreLabo code system. To rebuild a JP preset, fetch them once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](../docs/getting-started/terminologies.md)); without them the build stops with an error that names this command. The same clinosim version with the same editions gives the same bytes.
 
 ## Pre-built datasets are not distributed
 
-Releases do not attach dataset files. A preset carries codes and display texts that other organisations own, so you generate the data yourself, on your own licence where an owner requires one. A US preset needs nothing downloaded first. A JP preset needs the JP-CLINS and jpfhir-terminology packages, which clinosim does not bundle; fetch them once, then build:
+Releases do not attach dataset files. A preset carries codes and display texts that other organisations own, so you generate the data yourself, on your own licence where an owner requires one. A US preset needs nothing downloaded first. A JP preset needs the Japanese terminologies (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), which clinosim does not bundle; fetch them once, then build:
 
 ```bash
 clinosim dataset build us-100 --output ./us-100-out

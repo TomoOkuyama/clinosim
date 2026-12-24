@@ -78,7 +78,7 @@ The counts of one preset move between versions, because a fix or a new model can
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the JP-CLINS packages** (fetched with `clinosim terminology fetch --country jp`), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a `jp-1000` build for 6,999 of 6,999; counted at commit `8bd762ed9`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the Japanese terminologies that `clinosim terminology fetch --country jp` installs** (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code and LOINC. `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 356 of 356 laboratory Observations (and a `jp-1000` build for 6,999 of 6,999; counted at commit `8bd762ed9`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -117,7 +117,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 **Third-party terminologies.** The output contains codes and display text from third-party terminologies that belong to their owners; the MIT License does not extend to them. The terminologies that appear in the output are:
 
 - US presets: ICD-10-CM (CDC / NCHS), LOINC (Regenstrief Institute), SNOMED CT (SNOMED International; the displays come from the Global Patient Set), RxNorm (US National Library of Medicine), CPT (American Medical Association), CVX (CDC), HL7 terminology code systems, DICOM (NEMA), CDC race and ethnicity codes (OMB categories).
-- JP presets: ICD-10 with the MHLW Japanese names (WHO ICD-10, 厚生労働省), JLAC10 (日本臨床検査医学会), YJ drug codes and product names (MEDIS-DC 医薬品HOTコードマスター, 厚生労働省 drug-price list), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes (社会保険診療報酬支払基金), the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM, JIS X 0401 prefecture codes.
+- JP presets: ICD-10 with the MHLW Japanese names (WHO ICD-10, 厚生労働省), JLAC10 (日本臨床検査医学会), YJ drug codes and product names (厚生労働省 drug-price list; most vaccines carry their name as text only), MEDIS-DC 標準病名マスター disease management numbers, 医科診療行為マスター procedure codes (社会保険診療報酬支払基金), the JP Core, JP-CLINS and jpfhir-terminology code systems, LOINC, SNOMED CT, CVX, HL7 terminology code systems, DICOM, JIS X 0401 prefecture codes.
 
 The owner, the edition and the files in which clinosim carries each terminology are listed in [`NOTICE`](../../NOTICE) and [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md); the page of each owner states the terms of its content. Anyone who uses, stores or redistributes a dataset is responsible for any licence they need for those codes and texts. This notice states facts about the data; it is not legal advice.
 
@@ -125,7 +125,7 @@ The owner, the edition and the files in which clinosim carries each terminology 
 
 ## Terminology editions
 
-The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit `8bd762ed9`:
+The presets are built with the editions that `clinosim/codes/sources.yaml` (the manifest) names; `clinosim terminology status` prints the same list for the version you installed, and it is the reference when this table and your installation differ. The table was read from the manifest at commit `88324541b`:
 
 | Preset | Terminology | Edition |
 |---|---|---|
@@ -135,11 +135,10 @@ The presets are built with the editions that `clinosim/codes/sources.yaml` (the 
 | US | CVX | 2026-09-10 |
 | US | OMB race and ethnicity categories | 2024 |
 | US | SNOMED CT Global Patient Set | 20260101 |
-| JP | ICD-10 with the MHLW Japanese names | 2013 |
-| JP | YJ drug price list (MHLW) | 2026-06-12 |
-| JP | MEDIS-DC 医薬品HOTコードマスター | 2026-10-31 |
-| JP | MEDIS-DC 標準病名マスター | 5.18, a fragment (the diseases clinosim emits) |
-| JP | 医科診療行為マスター (SSK) | 2026-10-13 |
+| JP | ICD-10 with the MHLW Japanese names (fetched) | 2013 |
+| JP | YJ drug price list (MHLW; the owner's files, bundled unmodified) | 2026-12-15 |
+| JP | MEDIS-DC 標準病名マスター | disease management numbers only (two codes, no names) |
+| JP | 医科診療行為マスター (fetched; the latest file the owner publishes) | 20261201 at this release |
 | JP | JP-CLINS (fetched) | 1.13.0 |
 | JP | jpfhir-terminology (fetched; carries JLAC10, the 17-digit CodeSystems) | 2.2608.0 |
 | JP | JP Core (fetched) | 1.2.0 |
@@ -147,10 +146,10 @@ The presets are built with the editions that `clinosim/codes/sources.yaml` (the 
 | JP | JIS X 0401 prefecture codes | 2010 |
 | US and JP | LOINC | 2.83 |
 | US and JP | HL7 Terminology (THO) | 7.5.0 |
-| US and JP | WHO ICD-10 | 2019 |
+| JP | WHO ICD-10 English titles (fetched) | 2019 |
 | US and JP | UCUM | 2.1 |
 
-The Global Patient Set is the source of the US SNOMED CT displays; a user who holds a SNOMED CT licence can install their own release, and the build records the edition it used in `THIRD_PARTY_NOTICES.txt`. How to obtain the fetched packages and how to move to a newer edition: [Terminologies: obtaining and updating](../getting-started/terminologies.md). The four JP packages (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup) are not redistributed with clinosim or with the datasets.
+The Global Patient Set is the source of the US SNOMED CT displays; a user who holds a SNOMED CT licence can install their own release, and the build records the edition it used in `THIRD_PARTY_NOTICES.txt`. How to obtain the fetched packages and how to move to a newer edition: [Terminologies: obtaining and updating](../getting-started/terminologies.md). The four JP packages (JP-CLINS, jpfhir-terminology, JP Core, JP-eCheckup), the Japanese ICD-10 names, the WHO ICD-10 titles and the medical procedure master are not redistributed with clinosim or with the datasets; the same fetch installs them.
 
 ## Maintenance
 
