@@ -181,3 +181,38 @@ def test_queued_person_inner_object_is_the_loaded_one(tmp_path: Path) -> None:
     assert payload["onset"] is new.chronic_onset
     assert payload["period"] is new.state_periods[0]  # type: ignore[attr-defined]
     assert_same_graph(vars(state), vars(loaded))
+
+
+def test_unit_reaching_another_persons_inner_object_loads_as_that_object(tmp_path: Path) -> None:
+    """A profile of B holding an object inside person A loads as A's own object (a newborn sharing the mother's)."""
+    state = _state()
+    mother = state.population.persons["P1"]
+    mother.chronic_onset = {"I10": date(2020, 1, 1)}
+    state.patient_cache[("P2", 2025)].chronic_onset = mother.chronic_onset
+    save_state(state, tmp_path / "s")
+    loaded = load_state(tmp_path / "s")
+    assert loaded.patient_cache[("P2", 2025)].chronic_onset is loaded.population.persons["P1"].chronic_onset
+    assert_same_graph(vars(state), vars(loaded))
+
+
+def test_profile_sharing_an_object_with_its_own_person(tmp_path: Path) -> None:
+    """A profile holding an object of its own person loads as that person's object."""
+    state = _state()
+    person = state.population.persons["P2"]
+    person.chronic_onset = {"E11": date(2019, 5, 5)}
+    state.patient_cache[("P2", 2025)].chronic_onset = person.chronic_onset
+    save_state(state, tmp_path / "s")
+    loaded = load_state(tmp_path / "s")
+    assert loaded.patient_cache[("P2", 2025)].chronic_onset is loaded.population.persons["P2"].chronic_onset
+
+
+def test_queue_refuses_a_record_not_in_the_state(tmp_path: Path) -> None:
+    """A queued record that is not in patient_records would be copied, so it is refused."""
+    state = _state()
+    stray = build_record("P7")
+    queue = EventQueue()
+    when = datetime(2026, 1, 5, 9)
+    queue.push(when, "post_discharge", (stray, when))
+    state.queue_heap, state.queue_next_seq = queue.snapshot()
+    with pytest.raises(StateError, match="P7"):
+        save_state(state, tmp_path / "s")
