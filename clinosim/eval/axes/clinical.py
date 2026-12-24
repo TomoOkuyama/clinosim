@@ -12,6 +12,7 @@ from clinosim.age_bands import age_in_years
 from clinosim.audit.types import Cohort
 from clinosim.codes import get_system_uri
 from clinosim.codes.drugs import resolve_drug
+from clinosim.eval.axes.locale import _detect_country_from_cohort
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 from clinosim.locale.icd10_form import mhlw_icd10_code
 from clinosim.locale.loader import load_code_mapping
@@ -547,11 +548,14 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
     # Pre-index Observations by (patient_id, loinc_code) for the LOINCs
     # any pairing cares about — one pass, then O(1) lookups downstream.
     interesting_loincs = {p.loinc for p in _CONDITION_LAB_PAIRINGS}
+    analyte_index = _analyte_index(_detect_country_from_cohort(cohort, country), frozenset(interesting_loincs))
     obs_by_patient_loinc: dict[tuple[str, str], list[tuple[date | None, float]]] = {}
+    recognized_labs = 0
     for row in cohort.ndjson(country, "Observation", skip_malformed=True):
-        loinc = _first_loinc(row)
-        if loinc not in interesting_loincs:
+        loinc = _analyte_loinc(row, analyte_index)
+        if loinc is None:
             continue
+        recognized_labs += 1
         pid = (row.get("subject") or {}).get("reference", "").split("/", 1)[-1]
         if not pid:
             continue
@@ -596,8 +600,11 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
             name="condition_lab_coherence",
             outcome=Outcome.NA,
             severity=Severity.MAJOR,
-            message="No eligible Condition + lab pairs found (small cohort or no matching diagnoses).",
-            detail={"per_pairing": per_pairing},
+            message=(
+                "No eligible Condition + lab pairs found (small cohort or no matching diagnoses; "
+                f"{recognized_labs} paired-analyte lab Observation(s) recognized)."
+            ),
+            detail={"per_pairing": per_pairing, "recognized_lab_observations": recognized_labs},
         )
     overall_rate = total_violations / total_eligible
     outcome = _outcome_from_rate(overall_rate)
@@ -706,6 +713,7 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
     codes_by_patient = _patient_condition_codes(cohort, country)
     births = _patient_birth_dates(cohort, country)
     range_country = country or "US"
+    analyte_index = _analyte_index(_detect_country_from_cohort(cohort, country), frozenset({_PT_INR_LOINC}))
 
     if not courses_by_patient:
         return EvalCheck(
@@ -719,7 +727,7 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
     violations = 0
     judged_ranges: set[tuple[float, float]] = set()
     for row in cohort.ndjson(country, "Observation", skip_malformed=True):
-        if _first_loinc(row) != _PT_INR_LOINC:
+        if _analyte_loinc(row, analyte_index) != _PT_INR_LOINC:
             continue
         pid = (row.get("subject") or {}).get("reference", "").split("/", 1)[-1]
         if pid not in courses_by_patient:
@@ -778,10 +786,46 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
 # helpers used by the P1-9 checks
 
 
-def _first_loinc(row: dict) -> str | None:
+@cache
+def _analyte_index(country: str, loincs: frozenset[str]) -> dict[tuple[str, str], str]:
+    """(code system, code) -> LOINC of the analyte, for the analytes named by ``loincs``.
+
+    A country codes its laboratory results in its own system (a Japanese
+    cohort in JLAC10, with no LOINC beside it; Issue #5080). The lab is
+    identified by the coding the generator writes for it in the cohort's
+    country: each analyte of the lab code mapping is run through the
+    country's lab coding strategy (the one that writes the JLAC10 code), and
+    the codings it returns (and its local code) are indexed to the analyte's US LOINC. A coding
+    shared by analytes of different LOINCs (the Uncoded slice) names no
+    analyte and is left out. The LOINC itself is always indexed, so a cohort
+    that keeps LOINC beside its own code is read as before.
+    """
+    from clinosim.modules.output.fhir_r4.labs.coding_strategy import loinc_lab_code_mapping, select_lab_coding_strategy
+
+    effective_country = country or "US"  # ``country`` is the cohort's country, found by the caller
+    owner: dict[tuple[str, str], str | None] = {}
+    for lab_name, loinc in loinc_lab_code_mapping().items():
+        strategy = select_lab_coding_strategy(lab_name, effective_country)
+        kwargs: dict[str, Any] = {"lab_name": lab_name, "order": {}, "result": {}, "country": effective_country}
+        codings = strategy.emit_codings(**kwargs)
+        local = strategy.emit_localcode_coding(**kwargs)
+        for coding in [*codings, *([local] if local else [])]:
+            system, code = coding.get("system"), coding.get("code")
+            if not (system and code):
+                continue
+            key = (str(system), str(code))
+            owner[key] = loinc if owner.get(key, loinc) == loinc else None
+    index = {key: loinc for key, loinc in owner.items() if loinc in loincs}
+    index.update({(_LOINC_URI, loinc): loinc for loinc in loincs})
+    return index
+
+
+def _analyte_loinc(row: dict, index: dict[tuple[str, str], str]) -> str | None:
+    """The LOINC of the analyte an Observation reports, by any of its codings in ``index``."""
     for c in (row.get("code") or {}).get("coding") or []:
-        if c.get("system") == _LOINC_URI:
-            return c.get("code")
+        hit = index.get((c.get("system") or "", c.get("code") or ""))
+        if hit is not None:
+            return hit
     return None
 
 

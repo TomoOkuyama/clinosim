@@ -62,6 +62,8 @@
 5% 未満は自然な生物学的ばらつきと小さいウィンドウのミスマッチを
 反映。25% 超は生理学モデルが診断ラベルから乖離していることを示唆。
 
+ペアリングは検査を LOINC で指定し、チェックはコホートの国でジェネレータが書くコーディングによって検査を見つける (Issue #5080)。国の検査コーディング戦略が各項目の JLAC10 コード (JLAC10 を持たない項目は JP-CLINS ローカルコード) を与えるため、LOINC を持たない日本のコホートも従来どおり判定される。`medication_lab_coherence_warfarin` の PT-INR も同じ方法で見つける。対象ペアが無い場合、メッセージに認識したペア対象検査 Observation の件数を示す。
+
 | ペアリング名 | ICD プレフィックス | Lab (LOINC) | 期待帯 | ソース |
 | --- | --- | --- | --- | --- |
 | `sepsis_lactate` | A41.* | 2524-7 (静脈 lactate) | **≥ 2.0 mmol/L** | [Surviving Sepsis 2021](https://www.sccm.org/SurvivingSepsisCampaign/Guidelines/Adult-Patients) |

@@ -68,6 +68,8 @@ Rates below 5% reflect natural biological variability and small window
 mismatches. Rates above 25% indicate the physiology model has decoupled
 from the diagnosis label.
 
+The pairing names its lab by LOINC, and the check finds that lab in a cohort by the coding the generator writes for it in the cohort's country (Issue #5080): the country's lab coding strategy gives the JLAC10 code (or the JP-CLINS local code of an analyte with no JLAC10 code) of each analyte, so a Japanese cohort, whose laboratory records carry no LOINC, is checked as before. The PT-INR of `medication_lab_coherence_warfarin` is found the same way. When no pair is eligible, the message states how many paired-analyte lab Observations were recognized.
+
 | Pairing name | ICD prefix(es) | Lab (LOINC) | Expected band | Source |
 |---|---|---|---|---|
 | `sepsis_lactate` | A41.* | 2524-7 (venous lactate) | **≥ 2.0 mmol/L** | [Surviving Sepsis 2021](https://www.sccm.org/SurvivingSepsisCampaign/Guidelines/Adult-Patients) |
