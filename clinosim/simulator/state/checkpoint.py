@@ -1,0 +1,174 @@
+"""The checkpoint of a saved engine state: what the state is, and the checks that refuse one from another build.
+
+``checkpoint.json`` sits beside the state files. It records the clinosim version and commit, the configuration, the
+end date, a SHA-256 per state file and a fingerprint of the classes the state holds, so a later load can refuse a
+state written by a different version, commit or class layout instead of misreading it.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import importlib
+import json
+import subprocess
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import clinosim
+
+CHECKPOINT_FILE = "checkpoint.json"
+CHECKPOINT_SCHEMA = 1
+
+
+class StateError(Exception):
+    """A saved state is refused; the message names the field, the saved value and the current value."""
+
+
+@dataclass
+class Checkpoint:
+    """What a saved state is: its build, configuration, end date, files and class layout."""
+
+    schema: int
+    clinosim_version: str
+    commit: str | None
+    config: dict[str, Any]
+    catchment_population: int
+    first_start: str
+    end: str
+    end_chain: list[str]
+    hospital_config_hash: str
+    formats: list[str]
+    terminology: dict[str, str]
+    files: dict[str, str]
+    classes: list[str]
+    class_fingerprint: str
+
+
+def write_checkpoint(checkpoint: Checkpoint, directory: Path) -> None:
+    """Write ``checkpoint`` as ``checkpoint.json`` in ``directory`` (UTF-8, sorted keys, indented)."""
+    text = json.dumps(dataclasses.asdict(checkpoint), sort_keys=True, indent=2, ensure_ascii=False)
+    (directory / CHECKPOINT_FILE).write_text(text + "\n", encoding="utf-8")
+
+
+def read_checkpoint(directory: Path) -> Checkpoint:
+    """Read ``checkpoint.json`` from ``directory``; :class:`StateError` if missing, unparsable or other schema"""
+    path = directory / CHECKPOINT_FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise StateError(f"{path}: cannot read the checkpoint ({exc})") from exc
+    except ValueError as exc:
+        raise StateError(f"{path}: the checkpoint is not valid JSON ({exc})") from exc
+    if not isinstance(data, dict):
+        raise StateError(f"{path}: the checkpoint is not a JSON object")
+    if data.get("schema") != CHECKPOINT_SCHEMA:
+        raise StateError(f"checkpoint schema: saved {data.get('schema')!r}, current {CHECKPOINT_SCHEMA}")
+    try:
+        return Checkpoint(**data)
+    except TypeError as exc:
+        raise StateError(f"{path}: the checkpoint fields do not match ({exc})") from exc
+
+
+def _resolve_class(qualname: str) -> type:
+    """Import ``module.QualName`` and return the class; raises :class:`StateError` when it no longer imports."""
+    module_name, _, name = qualname.rpartition(".")
+    try:
+        found = getattr(importlib.import_module(module_name), name)
+    except (ImportError, AttributeError, ValueError) as exc:
+        raise StateError(f"class {qualname}: saved in the state, no longer importable ({exc})") from exc
+    if not isinstance(found, type):
+        raise StateError(f"class {qualname}: saved in the state, now not a class")
+    return found
+
+
+def _layout(cls: type) -> Any:
+    """The part of ``cls`` that its fingerprint covers: field names and declared types, or the name alone."""
+    if dataclasses.is_dataclass(cls):
+        return [[f.name, str(f.type)] for f in dataclasses.fields(cls)]
+    model_fields = getattr(cls, "model_fields", None)
+    if isinstance(model_fields, dict):
+        return [[name, str(info.annotation)] for name, info in model_fields.items()]
+    return cls.__name__
+
+
+def class_fingerprint(qualnames: Iterable[str]) -> str:
+    """SHA-256 of the field layout of the named classes (sorted by name), so a changed class changes the value."""
+    layout = [[q, _layout(_resolve_class(q))] for q in sorted(qualnames)]
+    return hashlib.sha256(json.dumps(layout, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def hospital_config_hash(hospital_ops: dict[str, Any]) -> str:
+    """SHA-256 of the hospital operations configuration, independent of key order."""
+    return hashlib.sha256(
+        json.dumps(hospital_ops, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
+    ).hexdigest()
+
+
+def terminology_identity(country: str) -> dict[str, str]:
+    """The installed terminology a run for ``country`` reads, per source (local files only, no network).
+
+    A rolling source gives ``<edition>:<sha256>``; any other gives the name of its installed content directory;
+    a source that is not installed gives ``missing``.
+    """
+    from clinosim.codes import fetched
+
+    identity: dict[str, str] = {}
+    for source in fetched.required_sources(country):
+        record = fetched.rolling_record(source) if getattr(source, "rolling", None) is not None else None
+        if record is not None:
+            identity[source.id] = f"{record['edition']}:{record['sha256']}"
+            continue
+        try:
+            identity[source.id] = fetched.content_dir(source.id).name
+        except Exception:  # absent, or a source with several packages: the state cannot name one directory
+            identity[source.id] = "missing"
+    return identity
+
+
+def source_commit() -> str | None:
+    """``git rev-parse HEAD`` of the checkout the package runs from; ``None`` when it is not a checkout or git fails."""
+    root = Path(clinosim.__file__).resolve().parent.parent
+    if not (root / ".git").exists():
+        return None
+    try:
+        done = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10, check=True
+        )
+    except Exception:
+        return None
+    return done.stdout.strip() or None
+
+
+def check_compatible(checkpoint: Checkpoint) -> None:
+    """Refuse a checkpoint written by another version, another commit (when both are known) or another class layout."""
+    if checkpoint.clinosim_version != clinosim.__version__:
+        raise StateError(f"clinosim_version: saved {checkpoint.clinosim_version!r}, current {clinosim.__version__!r}")
+    current = source_commit()
+    if checkpoint.commit is not None and current is not None and checkpoint.commit != current:
+        raise StateError(f"commit: saved {checkpoint.commit}, current {current}")
+    now = class_fingerprint(checkpoint.classes)
+    if now != checkpoint.class_fingerprint:
+        raise StateError(f"class_fingerprint: saved {checkpoint.class_fingerprint}, current {now}")
+
+
+def file_sha256(path: Path) -> str:
+    """SHA-256 hex of a file, read in 1 MiB blocks."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while block := handle.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def verify_files(checkpoint: Checkpoint, directory: Path) -> None:
+    """Check every file the checkpoint lists is in ``directory`` with the recorded hash; raises :class:`StateError`."""
+    for name, saved in sorted(checkpoint.files.items()):
+        path = directory / name
+        if not path.is_file():
+            raise StateError(f"file {name}: saved with hash {saved}, now missing")
+        current = file_sha256(path)
+        if current != saved:
+            raise StateError(f"file {name}: saved hash {saved}, current {current}")
