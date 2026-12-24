@@ -282,6 +282,17 @@ def reset_perinatal_baseline_tracker() -> None:
     _PERINATAL_BASELINE_EMITTED.clear()
 
 
+def perinatal_baseline_snapshot() -> dict[str, set[str]]:
+    """A deep copy of the once-per-newborn dedup tracker, for saving."""
+    return {pid: set(codes) for pid, codes in _PERINATAL_BASELINE_EMITTED.items()}
+
+
+def restore_perinatal_baseline(state: dict[str, set[str]]) -> None:
+    """Replace the tracker contents with a copy of ``state``."""
+    _PERINATAL_BASELINE_EMITTED.clear()
+    _PERINATAL_BASELINE_EMITTED.update({pid: set(codes) for pid, codes in state.items()})
+
+
 def is_newborn_birth_record(record: Any) -> bool:
     """True iff this record represents a newborn's own birth admission
     (perinatal.py sets ``condition_event.condition_type = "newborn_birth"``
