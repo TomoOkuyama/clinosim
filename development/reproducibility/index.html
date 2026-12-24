@@ -3993,6 +3993,7 @@ exit 1 = determinism regression with the offending file(s) listed.</p>
 <ul>
 <li>Every module derives a sub-seed from a master seed; no
   <code>random.random()</code> or global RNG state.</li>
+<li><code>--seed</code> is an integer in <code>[0, 4294967295]</code> (<code>0</code> to <code>2**32 - 1</code>) in every command, and the <code>seed</code> of a dataset manifest follows the same range. Derived sub-seeds fold the seed into <code>[0, 2**32)</code>, so two seeds that differ by a multiple of <code>2**32</code> would share their derived streams; an out-of-range value is a usage error.</li>
 <li>Determinism means the same options (seed, population, dates,
   country, knobs) give byte-identical output on any machine (AD-74; the
   per-order lab RNG isolation of AD-59 is retired). A change

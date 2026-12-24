@@ -3873,6 +3873,7 @@ diff します。exit 0 = byte-identical、exit 1 = 決定性回帰 (該当
 <ul>
 <li>各モジュールは master seed から sub-seed を派生; <code>random.random()</code>
   やグローバル RNG state 禁止。</li>
+<li><code>--seed</code> は全コマンドで <code>[0, 4294967295]</code> (<code>0</code> から <code>2**32 - 1</code>) の整数、dataset manifest の <code>seed</code> も同じ範囲。派生 sub-seed は seed を <code>[0, 2**32)</code> に畳み込むため、<code>2**32</code> の倍数だけ異なる 2 つの seed は派生ストリームを共有してしまう。範囲外の値は usage error。</li>
 <li>決定性とは、同じオプション (シード・人口・日付・国・各種ノブ) なら
   どのマシンでも出力がバイト一致することである (AD-74。AD-59 の
   per-order lab RNG 分離は廃止)。コード・YAML・オプションの
