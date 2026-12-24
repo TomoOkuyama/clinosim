@@ -12,6 +12,10 @@ patient population ≠ general population, so some prevalences
 Usage:
     python scripts/verify_medical_stats.py <out_dir> {US|JP}
 
+The drug-safety section counts a major or contraindicated pair only between
+MedicationRequests whose periods overlap (``authoredOn`` to the dispense
+validity end, else the dosage bounds end, else the expected supply duration).
+
 Requires the same bundle layout as `verify_bundle.py` (fhir_r4/*.ndjson).
 The simulation window is read from the cohort (``fhir_r4/_generator_metadata.json``,
 else ``cif/metadata.json``): ages are the ages on the window start date
@@ -26,7 +30,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 OUT = Path(sys.argv[1])
@@ -919,7 +923,44 @@ try:
     if not mr_file.exists():
         print(f"  [WARN] MedicationRequest.ndjson not found under {fhir_dir}")
     else:
-        per_patient: dict[str, list[str]] = {}
+
+        def _when(value):
+            """Naive datetime of a FHIR dateTime string, or None."""
+            try:
+                return datetime.fromisoformat(str(value).replace("Z", "+00:00")).replace(tzinfo=None)
+            except ValueError:
+                return None
+
+        def _request_period(mr):
+            """Start and end of the time a MedicationRequest is in force.
+
+            It starts at ``authoredOn`` and ends at the dispense validity end, else at the
+            dosage ``boundsPeriod`` end, else after the expected supply duration; a single
+            dose lasts its administration time (a point in time when none is given).
+            """
+            start = _when(mr.get("authoredOn"))
+            if start is None:
+                return None
+            disp = mr.get("dispenseRequest") or {}
+            end = _when((disp.get("validityPeriod") or {}).get("end"))
+            if end is None:
+                for dosage in mr.get("dosageInstruction") or []:
+                    bounds = ((dosage.get("timing") or {}).get("repeat") or {}).get("boundsPeriod") or {}
+                    end = _when(bounds.get("end"))
+                    if end is not None:
+                        break
+            if end is None:
+                repeats = [((d.get("timing") or {}).get("repeat") or {}) for d in mr.get("dosageInstruction") or []]
+                if repeats and all(r.get("count") == 1 for r in repeats):
+                    # A single dose: the supply duration is a dispensing window, not a course.
+                    minutes = max((r.get("duration", 0) for r in repeats if r.get("durationUnit") == "min"), default=0)
+                    end = start + timedelta(minutes=minutes)
+                else:
+                    days = (disp.get("expectedSupplyDuration") or {}).get("value")
+                    end = start + timedelta(days=days) if isinstance(days, (int, float)) and days > 0 else start
+            return start, max(start, end)
+
+        per_patient: dict[str, list[tuple[str, datetime, datetime]]] = {}
         for line in mr_file.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
@@ -933,12 +974,19 @@ try:
                     break
             if not display:
                 display = med.get("text", "")
-            if display and subject:
-                per_patient.setdefault(subject, []).append(display)
+            period = _request_period(mr)
+            if display and subject and period:
+                per_patient.setdefault(subject, []).append((display, period[0], period[1]))
+        # Two requests are a pair only while both are in force (their periods overlap): a
+        # recurring order of one drug (dialysis heparin, one request per visit) is not a
+        # concurrent order of that drug with itself.
         pair_counts: Counter = Counter()
         for drugs in per_patient.values():
-            for i, a in enumerate(drugs):
-                for b_ in drugs[i + 1 :]:
+            drugs.sort(key=lambda d: d[1])
+            for i, (a, a_start, a_end) in enumerate(drugs):
+                for b_, b_start, _b_end in drugs[i + 1 :]:
+                    if b_start > a_end:
+                        break  # sorted by start: no later request overlaps either
                     v = _check_pair(a, b_)
                     if v.severity in {"major", "contraindicated"}:
                         pair_counts[v.rule_id or "unknown"] += 1
