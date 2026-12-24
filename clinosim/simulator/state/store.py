@@ -172,6 +172,25 @@ class _Unpickler(pickle.Unpickler):
         return self._resolve(pid)
 
 
+def _gzip_writer(target: Any) -> gzip.GzipFile:
+    """A gzip stream onto ``target`` (deterministic: fixed level, mtime 0, no file name in the header)."""
+    return gzip.GzipFile(filename="", mode="wb", compresslevel=_GZIP_LEVEL, fileobj=target, mtime=0)
+
+
+def _dump_file(
+    obj: Any,
+    path: Path,
+    refs: dict[int, tuple],
+    classes: set[str],
+    *,
+    owner: str | None,
+    forbid: bool,
+) -> None:
+    """Pickle ``obj`` with the persistent-id hook straight into the gzip file ``path`` (streamed)."""
+    with path.open("wb") as raw, _gzip_writer(raw) as stream:
+        _Pickler(stream, refs, classes, owner=owner, forbid_patients=forbid).dump(obj)
+
+
 def _dumps(
     obj: Any,
     refs: dict[int, tuple],
@@ -180,15 +199,26 @@ def _dumps(
     owner: str | None,
     forbid: bool,
 ) -> bytes:
-    """Pickle ``obj`` with the persistent-id hook and return the gzip bytes (deterministic: mtime 0)."""
+    """Pickle one small ``obj`` (a patient unit) and return the gzip bytes (deterministic: mtime 0)."""
     buf = io.BytesIO()
-    _Pickler(buf, refs, classes, owner=owner, forbid_patients=forbid).dump(obj)
-    return gzip.compress(buf.getvalue(), _GZIP_LEVEL, mtime=0)
+    with _gzip_writer(buf) as stream:
+        _Pickler(stream, refs, classes, owner=owner, forbid_patients=forbid).dump(obj)
+    return buf.getvalue()
 
 
 def _loads(data: bytes, resolve: Any) -> Any:
-    """Unpickle gzip bytes, resolving persistent ids with ``resolve``."""
-    return _Unpickler(io.BytesIO(gzip.decompress(data)), resolve).load()
+    """Unpickle the gzip bytes of one patient unit, resolving persistent ids with ``resolve``."""
+    with gzip.GzipFile(fileobj=io.BytesIO(data), mode="rb") as stream:
+        return _Unpickler(stream, resolve).load()
+
+
+def _load_file(path: Path, resolve: Any) -> Any:
+    """Unpickle the gzip file ``path`` as a stream, resolving persistent ids with ``resolve``."""
+    try:
+        with gzip.open(path, "rb") as stream:
+            return _Unpickler(stream, resolve).load()
+    except (OSError, EOFError) as exc:
+        raise StateError(f"{path}: cannot read ({exc})") from exc
 
 
 _VALUE_TYPES = (str, int, float, bool, bytes, date, datetime, Enum, type(None))
@@ -303,7 +333,7 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
         raise StateError(f"{directory}: the state directory must not exist or be empty")
     directory.mkdir(parents=True, exist_ok=True)
     classes: set[str] = set()
-    person_refs = _core_refs(state.population)
+    refs = _core_refs(state.population)
 
     core = {
         "population": state.population,
@@ -314,30 +344,34 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
         "n_life_events": state.n_life_events,
         "n_hospital_events": state.n_hospital_events,
     }
-    (directory / CORE_FILE).write_bytes(_dumps(core, {}, classes, owner=None, forbid=True))
+    _dump_file(core, directory / CORE_FILE, {}, classes, owner=None, forbid=True)
+    del core
 
     db = sqlite3.connect(directory / PATIENT_STORE)
     try:
         db.execute("PRAGMA journal_mode=OFF")
         db.execute("CREATE TABLE units (patient_id TEXT PRIMARY KEY, data BLOB NOT NULL)")
-        for pid, unit in _units(state).items():
-            data = _dumps(unit, person_refs, classes, owner=pid, forbid=False)
+        units = _units(state)
+        for pid in list(units):
+            data = _dumps(units.pop(pid), refs, classes, owner=pid, forbid=False)
             db.execute("INSERT INTO units (patient_id, data) VALUES (?, ?)", (pid, data))
         db.commit()
     finally:
         db.close()
+    del units
 
-    queue_refs = dict(person_refs)
+    # The units are written: the same map takes the record and profile entries for the queue (no copy of the map).
     for i, record in enumerate(state.patient_records):
-        queue_refs[id(record)] = ("record", i)
+        refs[id(record)] = ("record", i)
     for i, profile in enumerate(state.patient_cache.values()):
-        queue_refs.setdefault(id(profile), ("profile", i))
+        refs.setdefault(id(profile), ("profile", i))
     # A newborn's profile exists only as its record's patient: point to it through the record.
     for i, record in enumerate(state.patient_records):
-        queue_refs.setdefault(id(record.patient), ("record_patient", i))
+        refs.setdefault(id(record.patient), ("record_patient", i))
     queue = {"heap": state.queue_heap, "next_seq": state.queue_next_seq}
     # A record or profile the queue holds that is not in the lists would be copied: refuse it (forbid=True).
-    (directory / QUEUE_FILE).write_bytes(_dumps(queue, queue_refs, classes, owner=None, forbid=True))
+    _dump_file(queue, directory / QUEUE_FILE, refs, classes, owner=None, forbid=True)
+    del refs, queue
 
     files = {name: file_sha256(directory / name) for name in (CORE_FILE, PATIENT_STORE, QUEUE_FILE)}
     return SaveResult(files=files, classes=sorted(classes))
@@ -354,10 +388,7 @@ def _by_position(items: list[tuple], what: str) -> list[tuple]:
 
 def load_state(directory: Path) -> EngineState:
     """Read the state back, rebuilding every list and dict in its saved order (the caller verified the files)."""
-    try:
-        core = _loads((directory / CORE_FILE).read_bytes(), _resolver_none)
-    except OSError as exc:
-        raise StateError(f"{directory / CORE_FILE}: cannot read ({exc})") from exc
+    core = _load_file(directory / CORE_FILE, _resolver_none)
     population = core["population"]
     resolve = _resolver(population)
 
@@ -382,8 +413,8 @@ def load_state(directory: Path) -> EngineState:
     span_rows = _by_position(spans, "visit day span")
     perinatal_rows = _by_position(perinatal, "newborn tracker")
 
-    queue = _loads(
-        (directory / QUEUE_FILE).read_bytes(),
+    queue = _load_file(
+        directory / QUEUE_FILE,
         _resolver(population, records=record_list, profiles=[p for _, _, p in profile_rows]),
     )
     heap = queue["heap"]
