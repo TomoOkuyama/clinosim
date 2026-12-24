@@ -73,6 +73,16 @@ class EDSlotSampler:
         # Issue #3063: conditions drawn per birth (febrile neonate), not from the visit mix.
         self.per_birth = [i for i, (_n, spec) in enumerate(self.conditions) if spec.get("incidence_per_1000_births")]
 
+    def state(self) -> dict[str, Any]:
+        """The fields that carry across months, for saving."""
+        return {"carry": self.carry, "n_slots": self.n_slots, "prefix_share": dict(self.prefix_share)}
+
+    def restore_state(self, state: dict[str, Any]) -> None:
+        """Set the carried fields from a ``state()`` dict."""
+        self.carry = float(state["carry"])
+        self.n_slots = int(state["n_slots"])
+        self.prefix_share = dict(state["prefix_share"])
+
     def refresh_population_shares(self) -> None:
         """Recompute the chronic-prefix shares (once per year)."""
         self.prefix_share = _chronic_prefix_share(self.ctx.population, self.prefixes)

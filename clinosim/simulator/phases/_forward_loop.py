@@ -32,7 +32,6 @@ Background: see Issue #2169 for the discussion behind this module.
 from __future__ import annotations
 
 import heapq
-import itertools
 import math
 import time
 from collections.abc import Iterator
@@ -73,14 +72,28 @@ class EventQueue:
         # Entries are ordered by day, then kind (admissions lead their day),
         # then time, then insertion.
         self._heap: list[tuple[date, int, datetime, int, QueuedEvent]] = []
-        self._seq = itertools.count()
+        self._next_seq = 0
 
     def push(self, when: datetime | date, kind: str, payload: Any) -> None:
+        """Queue an event; ties on day, kind and time keep insertion order."""
         if not isinstance(when, datetime):
             when = datetime(when.year, when.month, when.day)
-        heapq.heappush(
-            self._heap, (when.date(), _KIND_ORDER[kind], when, next(self._seq), QueuedEvent(when, kind, payload))
-        )
+        seq = self._next_seq
+        self._next_seq += 1
+        heapq.heappush(self._heap, (when.date(), _KIND_ORDER[kind], when, seq, QueuedEvent(when, kind, payload)))
+
+    def snapshot(self) -> tuple[list[tuple[date, int, datetime, int, QueuedEvent]], int]:
+        """A copy of the pending heap and the next sequence number, for saving."""
+        return list(self._heap), self._next_seq
+
+    @classmethod
+    def restore(cls, heap: list[tuple[date, int, datetime, int, QueuedEvent]], next_seq: int) -> EventQueue:
+        """Rebuild a queue from a ``snapshot()``; pops and pushes continue its order."""
+        queue = cls()
+        queue._heap = list(heap)
+        heapq.heapify(queue._heap)
+        queue._next_seq = next_seq
+        return queue
 
     def pop_through(self, last_day: date) -> Iterator[QueuedEvent]:
         """Yield events dated on or before ``last_day``, including ones pushed meanwhile."""
@@ -127,6 +140,8 @@ class ForwardContext:
     # Issue #2996: inpatient stays by patient, so a calendar clinic visit
     # dated inside a stay is postponed until after discharge.
     inpatient_stays: InpatientStayIndex = field(default_factory=InpatientStayIndex)
+    # Persons already enrolled in the calendar; filled by run_forward_loop.
+    known_persons: set[str] = field(default_factory=set)
     n_life_events: int = 0
     n_hospital_events: int = 0
     # The forward loop's event queue and ED slot sampler, kept so a later
@@ -159,7 +174,8 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     t0 = time.perf_counter()
     queue = ctx.queue = EventQueue()
     ed_sampler = ctx.ed_sampler = EDSlotSampler(ctx)
-    known_persons = set(ctx.population.persons)
+    known_persons = ctx.known_persons
+    known_persons.update(ctx.population.persons)
 
     def after_start(when: date) -> bool:
         return ctx.window[0] <= when

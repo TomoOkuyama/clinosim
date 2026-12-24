@@ -46,7 +46,9 @@ from clinosim.modules.newborn.engine import (
     is_newborn_birth_record,
     load_newborn_config,
     mark_perinatal_baseline_emitted,
+    perinatal_baseline_snapshot,
     reset_perinatal_baseline_tracker,
+    restore_perinatal_baseline,
 )
 from clinosim.modules.newborn.enricher import enrich_newborn
 
@@ -65,5 +67,7 @@ __all__ = [
     "is_newborn_birth_record",
     "load_newborn_config",
     "mark_perinatal_baseline_emitted",
+    "perinatal_baseline_snapshot",
     "reset_perinatal_baseline_tracker",
+    "restore_perinatal_baseline",
 ]
