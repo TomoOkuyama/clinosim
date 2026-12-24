@@ -40,18 +40,18 @@ def _observation_units() -> list[tuple[str, str | None]]:
     from clinosim.modules.output.fhir_r4.labs import _reference_ranges as rr
     from clinosim.modules.output.fhir_r4.labs.anthropometrics import _UNIT_UCUM
     from clinosim.modules.output.fhir_r4.procedures.nursing import _VOLUME_PER_DAY_UCUM, _VOLUME_PER_DAY_UNIT
-    from clinosim.simulator.sleep_study import _UNIT as SLEEP_STUDY_UNIT
 
     units: list[tuple[str, str | None]] = [(u, None) for u in LAB_UNITS.values()]
     units += [(v.unit, None) for v in vars(rr).values() if isinstance(v, rr.VitalSignReferenceRange)]
     units += [(u, None) for u in _UNIT_UCUM.values()]
     units += [
         (_VOLUME_PER_DAY_UNIT, _VOLUME_PER_DAY_UCUM),
-        (SLEEP_STUDY_UNIT, None),
-        # Literals of the builders: the scored scales (labs/stage_scale_observations.py, newborn/fhir_emit.py),
+        # Literals of the builders: the sleep-study apnea-hypopnea index (simulator/sleep_study.py, which the output
+        # package does not import), the scored scales (labs/stage_scale_observations.py, newborn/fhir_emit.py),
         # the screening answers of exercise (assessments/screening.py) and the neonatal bilirubin (mg/dL) and
         # transcutaneous percent readings (newborn/fhir_emit.py).
         ("L/min", None),  # the inhaled oxygen flow Observation (labs/observations.py)
+        ("{events}/h", None),
         ("{score}", None),
         ("days per week", "d/wk"),
         ("minutes per day", "min/d"),
