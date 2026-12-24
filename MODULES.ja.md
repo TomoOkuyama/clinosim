@@ -241,7 +241,7 @@ observation/       └── modules: disease, order, physiology; lazy: clinical
                        L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 order/             └── modules: drug_safety, facility, imaging, observation, output, renal, staff; lazy: disease, population
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, timeutil, types; also: audit, fired_counters
-output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, patient, pediatric, population, sdoh, staff, triage; lazy: encounter
+output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, patient, pediatric, population, sdoh, staff, triage; lazy: encounter, family_history
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, reference_data, timeutil, types; also: fired_counters
 patient/           └── modules: population; lazy: disease, drug_safety, longitudinal, observation
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters

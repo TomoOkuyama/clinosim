@@ -107,6 +107,15 @@ class UsedCodesCatalog:
             "Immunization": self._immunization,
             "AllergyIntolerance": self._allergy_intolerance,
             "Specimen": self._specimen,
+            "ServiceRequest": self._service_request,
+            "DiagnosticReport": self._diagnostic_report,
+            "Encounter": self._encounter,
+            "RelatedPerson": self._related_person,
+            "FamilyMemberHistory": self._family_member_history,
+            "Flag": self._flag,
+            "Coverage": self._coverage,
+            "Composition": self._composition,
+            "MedicationAdministration": self._medication_administration,
         }
 
     # ---- feeding -------------------------------------------------------
@@ -130,7 +139,9 @@ class UsedCodesCatalog:
     # ---- accumulation --------------------------------------------------
 
     def _patient(self, resource: dict) -> int | None:
-        ref = _ref_id(resource.get("subject")) or _ref_id(resource.get("patient"))
+        ref = (
+            _ref_id(resource.get("subject")) or _ref_id(resource.get("patient")) or _ref_id(resource.get("beneficiary"))
+        )
         if not ref:
             return None
         return self._patient_ids.setdefault(ref, len(self._patient_ids))
@@ -225,6 +236,13 @@ class UsedCodesCatalog:
                 entry.add("components", comp)
         if spec_id and entries:
             self._pending.append((entries, spec_id))
+        # The coded value of any Observation, with the Observation code it answers.
+        value = res.get("valueCodeableConcept")
+        if value is not None and entries:
+            answers = [(e.key[3], e.key[4], e.display) for e in entries]
+            for answer in self._count("observation-value", res, "valueCodeableConcept", value):
+                for a in answers:
+                    answer.add("answers", a)
         # The isolate of a culture: the coded value of the organism Observation.
         if any(
             str(i.get("system", "")).endswith(_ORGANISM_KEY_SUFFIX)
@@ -282,15 +300,77 @@ class UsedCodesCatalog:
 
     def _procedure(self, res: dict) -> None:
         self._count("procedure", res, "code", res.get("code"))
+        self._count_each("body-site", res, "bodySite", res.get("bodySite"))
 
     def _document_reference(self, res: dict) -> None:
         self._count("document-type", res, "type", res.get("type"))
 
     def _immunization(self, res: dict) -> None:
         self._count("vaccine", res, "vaccineCode", res.get("vaccineCode"))
+        self._count("body-site", res, "site", res.get("site"))
+        self._count("route", res, "route", res.get("route"))
 
     def _allergy_intolerance(self, res: dict) -> None:
         self._count("allergen", res, "code", res.get("code"))
+        for reaction in res.get("reaction") or []:
+            if isinstance(reaction, dict):
+                self._count_each("reaction", res, "reaction.manifestation", reaction.get("manifestation"))
+
+    def _count_each(self, kind: str, resource: dict, element: str, concepts: Any) -> list[_Entry]:
+        """:meth:`_count` for an element that is a list of CodeableConcepts."""
+        entries: list[_Entry] = []
+        for concept in concepts if isinstance(concepts, list) else []:
+            entries += self._count(kind, resource, element, concept)
+        return entries
+
+    def _service_request(self, res: dict) -> None:
+        """An order: its code, with the order's category codes as an attribute."""
+        categories = [
+            (c.get("system"), c["code"], c.get("display")) for cat in res.get("category") or [] for c in _codings(cat)
+        ]
+        for entry in self._count("order", res, "code", res.get("code")):
+            for cat in categories:
+                entry.add("categories", cat)
+
+    def _diagnostic_report(self, res: dict) -> None:
+        self._count("report", res, "code", res.get("code"))
+
+    def _encounter(self, res: dict) -> None:
+        """Class (a Coding), type and the two hospitalization codes of an encounter."""
+        cls = res.get("class")
+        if isinstance(cls, dict):
+            self._count("encounter-class", res, "class", {"coding": [cls]})
+        self._count_each("encounter-type", res, "type", res.get("type"))
+        hosp = res.get("hospitalization")
+        if isinstance(hosp, dict):
+            self._count("admit-source", res, "hospitalization.admitSource", hosp.get("admitSource"))
+            self._count(
+                "discharge-disposition", res, "hospitalization.dischargeDisposition", hosp.get("dischargeDisposition")
+            )
+
+    def _related_person(self, res: dict) -> None:
+        self._count_each("relationship", res, "relationship", res.get("relationship"))
+
+    def _family_member_history(self, res: dict) -> None:
+        self._count("relationship", res, "relationship", res.get("relationship"))
+        for condition in res.get("condition") or []:
+            if isinstance(condition, dict):
+                self._count("family-history-condition", res, "condition.code", condition.get("code"))
+
+    def _flag(self, res: dict) -> None:
+        self._count("flag", res, "code", res.get("code"))
+
+    def _coverage(self, res: dict) -> None:
+        self._count("coverage-type", res, "type", res.get("type"))
+
+    def _composition(self, res: dict) -> None:
+        self._count("composition-type", res, "type", res.get("type"))
+
+    def _medication_administration(self, res: dict) -> None:
+        dosage = res.get("dosage")
+        if isinstance(dosage, dict):
+            self._count("route", res, "dosage.route", dosage.get("route"))
+            self._count("body-site", res, "dosage.site", dosage.get("site"))
 
     # ---- output --------------------------------------------------------
 
@@ -310,7 +390,7 @@ class UsedCodesCatalog:
             return _tidy({"system": value[0], "code": value[1], "display": value[2], "unit": value[3]})
         if name == "route_coding":
             return _tidy({"system": value[0], "code": value[1], "display": value[2]})
-        # specimens, co_coded, modalities, body_sites: (system, code, display)
+        # specimens, co_coded, modalities, body_sites, categories, answers: (system, code, display)
         return _tidy({"system": value[0], "code": value[1], "display": value[2]})
 
     def lines(self) -> Iterator[dict[str, Any]]:

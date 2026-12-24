@@ -208,8 +208,255 @@ def test_imaging_diagnosis_procedure_document_vaccine_allergen_and_organism() ->
         ("organism", SNOMED, "3092008", None),
     ]:
         assert key in got, key
-    assert not any(k[2] == "264868006" for k in got)
+    # "No growth" is no organism; it is still the coded value of its Observation.
+    assert not any(k[0] == "organism" and k[2] == "264868006" for k in got)
+    assert ("observation-value", SNOMED, "264868006", None) in got
     assert len([k for k in got if k[0] == "procedure"]) == 1
+
+
+HL7 = "http://terminology.hl7.org/CodeSystem"
+
+
+def _coding(system: str, code: str, display: str | None = None) -> dict:
+    return {"system": system, "code": code, **({"display": display} if display else {})}
+
+
+def _concept(system: str, code: str, display: str | None = None) -> dict:
+    return {"coding": [_coding(system, code, display)]}
+
+
+def _lines_of(kind: str, cat: UsedCodesCatalog) -> list[dict]:
+    return [x for x in cat.lines() if x["kind"] == kind]
+
+
+def test_order_and_report_codes_with_order_categories() -> None:
+    cat = UsedCodesCatalog()
+    subj = {"reference": "Patient/p1"}
+    sr = {
+        "resourceType": "ServiceRequest",
+        "id": "sr1",
+        "subject": subj,
+        "category": [_concept(SNOMED, "108252007"), _concept(f"{HL7}/v2-0074", "LAB")],
+        "code": _concept(LOINC, "2160-0", "Creatinine"),
+    }
+    cat.observe(sr)
+    cat.observe({**sr, "id": "sr2", "subject": {"reference": "Patient/p2"}})
+    cat.observe({"resourceType": "ServiceRequest", "id": "sr3", "subject": subj, "code": {"text": "uncoded order"}})
+    cat.observe({"resourceType": "DiagnosticReport", "id": "dr1", "subject": subj, "code": _concept(LOINC, "58410-2")})
+    (order,) = _lines_of("order", cat)
+    assert (order["resource"], order["element"], order["code"]) == ("ServiceRequest", "code", "2160-0")
+    assert order["count"] == 2 and order["patients"] == 2
+    assert order["categories"] == [
+        {"system": SNOMED, "code": "108252007"},
+        {"system": f"{HL7}/v2-0074", "code": "LAB"},
+    ]
+    (report,) = _lines_of("report", cat)
+    assert (report["resource"], report["element"], report["code"]) == ("DiagnosticReport", "code", "58410-2")
+    assert "categories" not in report
+
+
+def test_encounter_attributes() -> None:
+    cat = UsedCodesCatalog()
+    cat.observe(
+        {
+            "resourceType": "Encounter",
+            "id": "e1",
+            "subject": {"reference": "Patient/p1"},
+            "class": _coding(f"{HL7}/v3-ActCode", "IMP", "inpatient encounter"),
+            "type": [_concept(SNOMED, "32485007"), {"text": "text only"}],
+            "hospitalization": {
+                "admitSource": _concept(f"{HL7}/admit-source", "emd"),
+                "dischargeDisposition": _concept(f"{HL7}/discharge-disposition", "home"),
+            },
+        }
+    )
+    cat.observe({"resourceType": "Encounter", "id": "e2", "subject": {"reference": "Patient/p1"}, "class": {}})
+    got = {(x["kind"], x["element"], x["code"]) for x in cat.lines()}
+    assert got == {
+        ("encounter-class", "class", "IMP"),
+        ("encounter-type", "type", "32485007"),
+        ("admit-source", "hospitalization.admitSource", "emd"),
+        ("discharge-disposition", "hospitalization.dischargeDisposition", "home"),
+    }
+
+
+def test_relationships_and_family_history_conditions() -> None:
+    cat = UsedCodesCatalog()
+    role = f"{HL7}/v3-RoleCode"
+    cat.observe(
+        {
+            "resourceType": "RelatedPerson",
+            "id": "rp1",
+            "patient": {"reference": "Patient/p1"},
+            "relationship": [_concept(f"{HL7}/v2-0131", "C"), _concept(role, "WIFE")],
+        }
+    )
+    cat.observe(
+        {
+            "resourceType": "FamilyMemberHistory",
+            "id": "f1",
+            "patient": {"reference": "Patient/p1"},
+            "relationship": _concept(role, "MTH"),
+            "condition": [{"code": _concept("icd", "I10")}, {"code": {"text": "none"}}],
+        }
+    )
+    rel = {(x["resource"], x["code"]) for x in _lines_of("relationship", cat)}
+    assert rel == {("RelatedPerson", "C"), ("RelatedPerson", "WIFE"), ("FamilyMemberHistory", "MTH")}
+    (cond,) = _lines_of("family-history-condition", cat)
+    assert (cond["element"], cond["code"]) == ("condition.code", "I10")
+
+
+def test_observation_value_names_the_observation_it_answers() -> None:
+    cat = UsedCodesCatalog()
+    subj = {"reference": "Patient/p1"}
+    abo = {
+        "resourceType": "Observation",
+        "id": "o1",
+        "subject": subj,
+        "category": [{"coding": [{"code": "laboratory"}]}],
+        "code": _concept(LOINC, "883-9", "ABO group"),
+        "valueCodeableConcept": _concept(SNOMED, "112144000", "Blood group A"),
+    }
+    yes = {"LA33-6": "Yes"}
+    for i, question in enumerate(("69856-3", "69857-1")):
+        cat.observe(
+            {
+                "resourceType": "Observation",
+                "id": f"q{i}",
+                "subject": subj,
+                "category": [{"coding": [{"code": "survey"}]}],
+                "code": _concept(LOINC, question),
+                "valueCodeableConcept": _concept(LOINC, "LA33-6", yes["LA33-6"]),
+            }
+        )
+    cat.observe(abo)
+    cat.observe({**abo, "id": "o2", "valueCodeableConcept": {"text": "no code"}})
+    cat.observe({**abo, "id": "o3", "valueQuantity": {"value": 1}, "valueCodeableConcept": None})
+    values = {x["code"]: x for x in _lines_of("observation-value", cat)}
+    assert set(values) == {"112144000", "LA33-6"}
+    assert values["112144000"]["answers"] == [{"system": LOINC, "code": "883-9", "display": "ABO group"}]
+    assert [a["code"] for a in values["LA33-6"]["answers"]] == ["69856-3", "69857-1"]
+    assert values["LA33-6"]["count"] == 2
+    # The observation's own code is still listed under its own kind.
+    assert ("lab", LOINC, "883-9", None) in _by_key(cat)
+
+
+def test_organism_value_is_also_an_observation_value() -> None:
+    cat = UsedCodesCatalog()
+    cat.observe(
+        {
+            "resourceType": "Observation",
+            "id": "org",
+            "subject": {"reference": "Patient/p1"},
+            "identifier": [{"system": "urn:clinosim:identifier:mb-organism-observation-key", "value": "k"}],
+            "category": [{"coding": [{"code": "laboratory"}]}],
+            "code": _concept(LOINC, "600-7"),
+            "valueCodeableConcept": _concept(SNOMED, "3092008"),
+        }
+    )
+    assert [x["code"] for x in _lines_of("organism", cat)] == ["3092008"]
+    assert [x["code"] for x in _lines_of("observation-value", cat)] == ["3092008"]
+
+
+def test_flag_coverage_and_composition_types() -> None:
+    cat = UsedCodesCatalog()
+    cat.observe(
+        {"resourceType": "Flag", "id": "fl", "subject": {"reference": "Patient/p1"}, "code": _concept(SNOMED, "1234")}
+    )
+    cat.observe(
+        {
+            "resourceType": "Coverage",
+            "id": "cv",
+            "beneficiary": {"reference": "Patient/p1"},
+            "type": _concept(f"{HL7}/v3-ActCode", "PUBLICPOL"),
+        }
+    )
+    cat.observe(
+        {"resourceType": "Coverage", "id": "cv2", "beneficiary": {"reference": "Patient/p1"}, "type": {"text": "x"}}
+    )
+    cat.observe(
+        {
+            "resourceType": "Composition",
+            "id": "cp",
+            "subject": {"reference": "Patient/p1"},
+            "type": _concept(LOINC, "34117-2"),
+        }
+    )
+    assert [(x["resource"], x["code"], x["patients"]) for x in _lines_of("flag", cat)] == [("Flag", "1234", 1)]
+    assert [(x["resource"], x["code"], x["patients"]) for x in _lines_of("coverage-type", cat)] == [
+        ("Coverage", "PUBLICPOL", 1)
+    ]
+    assert [(x["resource"], x["code"]) for x in _lines_of("composition-type", cat)] == [("Composition", "34117-2")]
+
+
+def test_body_sites_routes_and_reactions() -> None:
+    cat = UsedCodesCatalog()
+    subj = {"reference": "Patient/p1"}
+    cat.observe(
+        {
+            "resourceType": "Procedure",
+            "id": "pr",
+            "subject": subj,
+            "code": _concept("cpt", "1"),
+            "bodySite": [_concept(SNOMED, "48477009"), {"text": "Body site not specified"}],
+        }
+    )
+    cat.observe(
+        {
+            "resourceType": "Immunization",
+            "id": "im",
+            "patient": subj,
+            "vaccineCode": _concept("cvx", "20"),
+            "site": _concept(SNOMED, "368208006"),
+            "route": _concept(SNOMED, "78421000"),
+        }
+    )
+    cat.observe(
+        {
+            "resourceType": "MedicationAdministration",
+            "id": "ma",
+            "subject": subj,
+            "dosage": {"route": _concept(SNOMED, "47625008"), "site": _concept(SNOMED, "368208006")},
+        }
+    )
+    cat.observe(
+        {
+            "resourceType": "AllergyIntolerance",
+            "id": "al",
+            "patient": subj,
+            "code": _concept(SNOMED, "764146007"),
+            "reaction": [{"manifestation": [_concept(SNOMED, "271807003"), {"text": "Adverse reaction"}]}],
+        }
+    )
+    sites = {(x["resource"], x["element"], x["code"]) for x in _lines_of("body-site", cat)}
+    assert sites == {
+        ("Procedure", "bodySite", "48477009"),
+        ("Immunization", "site", "368208006"),
+        ("MedicationAdministration", "dosage.site", "368208006"),
+    }
+    routes = {(x["resource"], x["element"], x["code"]) for x in _lines_of("route", cat)}
+    assert routes == {
+        ("Immunization", "route", "78421000"),
+        ("MedicationAdministration", "dosage.route", "47625008"),
+    }
+    (reaction,) = _lines_of("reaction", cat)
+    assert (reaction["element"], reaction["code"]) == ("reaction.manifestation", "271807003")
+
+
+def test_new_kinds_keep_memory_bounded_by_distinct_codes() -> None:
+    cat = UsedCodesCatalog()
+    for i in range(500):
+        cat.observe(
+            {
+                "resourceType": "Encounter",
+                "id": f"e{i}",
+                "subject": {"reference": f"Patient/p{i % 7}"},
+                "class": _coding(f"{HL7}/v3-ActCode", "AMB"),
+            }
+        )
+    assert len(cat) == 1
+    (line,) = cat.lines()
+    assert (line["count"], line["patients"]) == (500, 7)
 
 
 def test_writer_and_metadata_registration(tmp_path) -> None:

@@ -39,6 +39,7 @@ from typing import Any
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog
+from clinosim.modules.output.fhir_r4.release_catalog_coded import providers as coded_providers
 
 Emit = Callable[[dict[str, Any]], None]
 
@@ -374,6 +375,8 @@ def build_release_catalog(country: str) -> UsedCodesCatalog:
         _medications,
     )
     for provider in providers:
+        provider(emit, country, lang)
+    for provider in coded_providers():
         provider(emit, country, lang)
     return catalog
 
