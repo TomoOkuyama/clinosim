@@ -124,6 +124,23 @@ def test_hospital_config_hash_stable_under_key_order() -> None:
     )
 
 
+def _patch_manifest(monkeypatch: pytest.MonkeyPatch, sources: list[object]) -> None:
+    """Make the source manifest list ``sources``; fake sources get the fields the identity reads."""
+    from types import SimpleNamespace
+
+    from clinosim.codes import sources as source_manifest
+
+    def load() -> object:
+        """The fake manifest, with defaults filled in for fake sources."""
+        for s in sources:
+            for name, default in (("distribution", "fetch-required"), ("required_for", ["*"])):
+                if not hasattr(s, name):
+                    setattr(s, name, default)
+        return SimpleNamespace(sources=sources)
+
+    monkeypatch.setattr(source_manifest, "load_sources", load)
+
+
 def _install_package(base: Path, package: object, version: str) -> None:
     """Lay a fake installed package out as the real code expects it, declaring ``version``."""
     directory = base / f"{package.id}#{package.version}" / "package"  # type: ignore[attr-defined]
@@ -143,12 +160,13 @@ def test_terminology_identity_follows_installed_package_version(
     from clinosim.codes import fetched, terminology_cache
 
     source = next(s for s in fetched.required_sources("JP") if s.packages)
+    assert source.required_for
     for package in source.packages:
         if package.env_dir_var:
             monkeypatch.delenv(package.env_dir_var, raising=False)
     monkeypatch.setattr(terminology_cache, "_FHIR_CACHE", tmp_path / "no-fhir-cache")
     monkeypatch.setenv(terminology_cache.CACHE_ENV, str(tmp_path / "cache"))
-    monkeypatch.setattr(fetched, "required_sources", lambda country: [source])
+    _patch_manifest(monkeypatch, [source])
     monkeypatch.setattr(fetched, "rolling_record", lambda s: None)
 
     assert set(cp.terminology_identity("JP").values()) == {"missing"}
@@ -173,7 +191,7 @@ def test_terminology_identity_rolling_and_plain_sources(monkeypatch: pytest.Monk
         SimpleNamespace(id="plain", rolling=None, packages=[]),
         SimpleNamespace(id="gone", rolling=None, packages=[]),
     ]
-    monkeypatch.setattr(fetched, "required_sources", lambda country: sources)
+    _patch_manifest(monkeypatch, sources)
     monkeypatch.setattr(
         fetched,
         "rolling_record",
@@ -204,3 +222,21 @@ def test_source_commit_never_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(cp.subprocess, "run", boom)
     assert cp.source_commit() is None
+
+
+def test_terminology_identity_includes_optional_and_excludes_other_countries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An optional source (empty required_for) is in every country's identity; another country's is not."""
+    from types import SimpleNamespace
+
+    from clinosim.codes import fetched
+
+    sources = [
+        SimpleNamespace(id="opt", rolling=None, packages=[], required_for=[]),
+        SimpleNamespace(id="jp-only", rolling=None, packages=[], required_for=["jp"]),
+        SimpleNamespace(id="bundled", rolling=None, packages=[], required_for=[], distribution="bundled"),
+    ]
+    _patch_manifest(monkeypatch, sources)
+    monkeypatch.setattr(fetched, "rolling_record", lambda s: None)
+    monkeypatch.setattr(fetched, "content_dir", lambda source_id, *a, **k: Path(f"{source_id}#2024"))
+    assert cp.terminology_identity("US") == {"opt": "opt#2024"}
+    assert set(cp.terminology_identity("JP")) == {"opt", "jp-only"}
