@@ -4024,7 +4024,7 @@ Reference integrity を維持。</p>
 <tbody>
 <tr>
 <td><code>medication</code></td>
-<td><code>MedicationRequest.medicationCodeableConcept</code>。投与経路 text (<code>dosageInstruction[0].route.text</code>、無ければ <code>null</code>) ごとに 1 行</td>
+<td><code>MedicationRequest.medicationCodeableConcept</code>、<code>MedicationDispense.medicationCodeableConcept</code>、<code>MedicationAdministration.medicationCodeableConcept</code>。投与経路 text (依頼・払出は <code>dosageInstruction[0].route.text</code>、投与は <code>dosage.route.text</code>、無ければ <code>null</code>) ごとに 1 行</td>
 </tr>
 <tr>
 <td><code>lab</code> / <code>vital-sign</code> / <code>nursing-score</code> / <code>observation</code></td>
@@ -4036,7 +4036,7 @@ Reference integrity を維持。</p>
 </tr>
 <tr>
 <td><code>diagnosis</code></td>
-<td><code>Condition.code</code></td>
+<td><code>Condition.code</code>、および理由として書かれる診断コード: <code>Encounter.reasonCode</code>、<code>Procedure.reasonCode</code>、<code>MedicationAdministration.reasonCode</code> (他の kind と同じくコードと element ごとに 1 行。他の <code>reasonCode</code> は <code>coded-element</code> の行になる)</td>
 </tr>
 <tr>
 <td><code>procedure</code></td>
@@ -4106,10 +4106,19 @@ Reference integrity を維持。</p>
 <td><code>reaction</code></td>
 <td><code>AllergyIntolerance.reaction.manifestation</code></td>
 </tr>
+<tr>
+<td><code>unit</code></td>
+<td>UCUM の <code>code</code> を持つ全ての Quantity。現れる element ごとに 1 行 (<code>Observation.valueQuantity</code>、<code>Observation.referenceRange.low</code>、<code>MedicationRequest.dosageInstruction.doseAndRate.doseQuantity</code>、<code>MedicationDispense.daysSupply</code>、<code>Encounter.length</code> など)。<code>display</code> は出力された <code>unit</code> の文字列</td>
+</tr>
+<tr>
+<td><code>coded-element</code></td>
+<td>包括 kind。上のどの kind にも属さない element に writer が出力した全ての Coding (リソースを問わず、extension の中の coding を含む)。<code>element</code> はリストの添字を除いた FHIR パスで、extension は <code>extension[&lt;url の最後の区切り&gt;]</code> と書く。例: <code>Condition.stage.summary</code>、<code>Observation.component.code</code>、<code>Patient.extension[us-core-race].extension[ombCategory].valueCoding</code></td>
+</tr>
 </tbody>
 </table>
-<p>concept のコードを持つ coding はそれぞれ 1 行になる。kind 固有の属性は出力リソースが述べている場合のみ付く: 医薬品は <code>route_coding</code> (SNOMED 経路)、<code>dose_units</code> (UCUM)、<code>co_coded</code> (同じ concept の他の coding。例: RxNorm の製品と成分)、検査系 Observation は <code>value_types</code>、<code>units</code> (UCUM)、<code>reference_ranges</code>、<code>specimens</code> (紐づく Specimen の種別)、<code>components</code>、画像は <code>modalities</code> (DICOM) と <code>body_sites</code>、依頼は <code>categories</code>、観察値は <code>answers</code> (いずれも <code>system</code>・<code>code</code>・<code>display</code> のリスト)。text のみでコードの無い concept は載せないため、国が text のみで書く element の行は無い。ディレクトリ系リソース (<code>Organization</code>・<code>Practitioner</code>・<code>Location</code>) と <code>Specimen</code> のコードはカタログ対象外。</p>
-<p>同じ形式 (<code>count</code> と <code>patients</code> なし) を <a href="../cli.ja/#clinosim-catalog-codes--リリースが出力しうる全コード"><code>clinosim catalog-codes</code></a> がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(<code>clinosim terminology fetch</code> のあとで) 自分でコマンドを実行する。データセットのコードはその部分集合になる。</p>
+<p>concept のコードを持つ coding はそれぞれ 1 行になる。kind 固有の属性は出力リソースが述べている場合のみ付く: 医薬品は <code>route_coding</code> (SNOMED 経路)、<code>dose_units</code> (UCUM)、<code>co_coded</code> (同じ concept の他の coding。例: RxNorm の製品と成分)、検査系 Observation は <code>value_types</code>、<code>units</code> (UCUM)、<code>reference_ranges</code>、<code>specimens</code> (紐づく Specimen の種別)、<code>components</code>、画像は <code>modalities</code> (DICOM) と <code>body_sites</code>、依頼は <code>categories</code>、観察値は <code>answers</code> (いずれも <code>system</code>・<code>code</code>・<code>display</code> のリスト)。text のみでコードの無い concept は載せないため、国が text のみで書く element の行は無い。ディレクトリ系リソース (<code>Organization</code>・<code>Practitioner</code>・<code>PractitionerRole</code>・<code>Location</code>) と <code>Specimen</code> には専用の kind が無く、そのコードは <code>coded-element</code> の行になる。</p>
+<p>包括 kind により、リリースが新しいコード付き element を加えても、カタログを変更せずにそのコードが載る。固定の FHIR 値セットに束縛された状態系の element は載せない。そのコードは FHIR 仕様が定め、データでは変わらないためで、対象はパスの最後の区切りが <code>status</code>、<code>clinicalStatus</code>、<code>verificationStatus</code>、<code>intent</code>、<code>priority</code>、<code>use</code>、<code>gender</code> の element (一覧は <code>lib/used_codes.py</code> の <code>FIXED_VALUE_SET_ELEMENTS</code>)。<code>code</code> を持つがコード体系を持たないノード (<code>DocumentReference.relatesTo.code</code> など) は Coding ではなく単なるコードなので載せない。<code>coded-element</code> の行には kind 固有の属性は付かない。</p>
+<p>同じ形式 (<code>count</code> と <code>patients</code> なし) を <a href="../cli.ja/#clinosim-catalog-codes--リリースが出力しうる全コード"><code>clinosim catalog-codes</code></a> がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(<code>clinosim terminology fetch</code> のあとで) 自分でコマンドを実行する。データセットのコードは、<code>coded-element</code> と <code>unit</code> を除く全ての kind でその部分集合になる。リリースは、Coding や Quantity が現れうる全ての element (extension、用量、期間、基準範囲) を列挙できないため、この 2 つの kind ではリリースのリソースが持つ分だけを載せ、データセットにはリリース側に無い行が含まれうる。</p>
 <h3 id="コホートサマリー">コホートサマリー<a class="headerlink" href="#コホートサマリー" title="Permanent link">&para;</a></h3>
 <p>全てのシミュレーションは <code>cif/</code> の隣 (<code>fhir_r4/</code>、<code>catalog/</code> と同じ階層) に <code>summary/cohort-summary.json</code> も書き、そのパスを <code>cif/metadata.json</code> の <code>cohort_summary</code> に記録する。CIF レコードだけから計算するため、CIF のみの出力にも FHIR 出力にも存在し、CIF の一部ではない。決定的で、タイムスタンプは無く、キーはソート済み、リストの順序は明示されているため、同じ CIF からは同一バイトのファイルができる。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>output/

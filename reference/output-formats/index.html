@@ -4175,7 +4175,7 @@ is enabled (<code>--jp-insurance</code>, default on).</p>
 <tbody>
 <tr>
 <td><code>medication</code></td>
-<td><code>MedicationRequest.medicationCodeableConcept</code>; one line per route text (<code>dosageInstruction[0].route.text</code>, <code>null</code> when absent)</td>
+<td><code>MedicationRequest.medicationCodeableConcept</code>, <code>MedicationDispense.medicationCodeableConcept</code>, <code>MedicationAdministration.medicationCodeableConcept</code>; one line per route text (<code>dosageInstruction[0].route.text</code> of a request or dispense, <code>dosage.route.text</code> of an administration, <code>null</code> when absent)</td>
 </tr>
 <tr>
 <td><code>lab</code> / <code>vital-sign</code> / <code>nursing-score</code> / <code>observation</code></td>
@@ -4187,7 +4187,7 @@ is enabled (<code>--jp-insurance</code>, default on).</p>
 </tr>
 <tr>
 <td><code>diagnosis</code></td>
-<td><code>Condition.code</code></td>
+<td><code>Condition.code</code>, and the diagnosis codes stated as a reason: <code>Encounter.reasonCode</code>, <code>Procedure.reasonCode</code>, <code>MedicationAdministration.reasonCode</code> (one line per code and element, as for every kind; the other <code>reasonCode</code> elements are <code>coded-element</code> lines)</td>
 </tr>
 <tr>
 <td><code>procedure</code></td>
@@ -4257,10 +4257,19 @@ is enabled (<code>--jp-insurance</code>, default on).</p>
 <td><code>reaction</code></td>
 <td><code>AllergyIntolerance.reaction.manifestation</code></td>
 </tr>
+<tr>
+<td><code>unit</code></td>
+<td>every Quantity that carries a UCUM <code>code</code>, one line per element it appears at (<code>Observation.valueQuantity</code>, <code>Observation.referenceRange.low</code>, <code>MedicationRequest.dosageInstruction.doseAndRate.doseQuantity</code>, <code>MedicationDispense.daysSupply</code>, <code>Encounter.length</code>, ...); <code>display</code> is the emitted <code>unit</code> text</td>
+</tr>
+<tr>
+<td><code>coded-element</code></td>
+<td>the catch-all: every Coding the writer emits at an element no kind above covers, whatever the resource, including codings inside extensions. <code>element</code> is the FHIR path with list indexes dropped; an extension is written <code>extension[&lt;last segment of its url&gt;]</code>, e.g. <code>Condition.stage.summary</code>, <code>Observation.component.code</code>, <code>Patient.extension[us-core-race].extension[ombCategory].valueCoding</code></td>
+</tr>
 </tbody>
 </table>
-<p>Every coding of a concept that carries a code gets its own line. Kind-specific attributes are present only when the emitted resource states them: medications carry <code>route_coding</code> (SNOMED route), <code>dose_units</code> (UCUM) and <code>co_coded</code> (the other codings of the same concept, e.g. the RxNorm product and its ingredient); observations carry <code>value_types</code>, <code>units</code> (UCUM), <code>reference_ranges</code>, <code>specimens</code> (type of the linked Specimen) and <code>components</code>; imaging carries <code>modalities</code> (DICOM) and <code>body_sites</code>; orders carry <code>categories</code> and observation values carry <code>answers</code> (each a list of <code>system</code>, <code>code</code>, <code>display</code>). Concepts with text only (no code) are not listed, so an element a country states as text only has no lines. Directory resources (<code>Organization</code>, <code>Practitioner</code>, <code>Location</code>) and <code>Specimen</code> codes are not catalogued.</p>
-<p>The same format, without <code>count</code> and <code>patients</code>, is what <a href="../cli/#clinosim-catalog-codes--every-code-a-release-can-emit"><code>clinosim catalog-codes</code></a> writes for every code a release can emit; releases do not attach the files, so run the command yourself (after <code>clinosim terminology fetch</code>), and a dataset's codes are a subset of its output.</p>
+<p>Every coding of a concept that carries a code gets its own line. Kind-specific attributes are present only when the emitted resource states them: medications carry <code>route_coding</code> (SNOMED route), <code>dose_units</code> (UCUM) and <code>co_coded</code> (the other codings of the same concept, e.g. the RxNorm product and its ingredient); observations carry <code>value_types</code>, <code>units</code> (UCUM), <code>reference_ranges</code>, <code>specimens</code> (type of the linked Specimen) and <code>components</code>; imaging carries <code>modalities</code> (DICOM) and <code>body_sites</code>; orders carry <code>categories</code> and observation values carry <code>answers</code> (each a list of <code>system</code>, <code>code</code>, <code>display</code>). Concepts with text only (no code) are not listed, so an element a country states as text only has no lines. Directory resources (<code>Organization</code>, <code>Practitioner</code>, <code>PractitionerRole</code>, <code>Location</code>) and <code>Specimen</code> have no specific kind; their codes are <code>coded-element</code> lines.</p>
+<p>The catch-all makes a coded element that a release adds appear in the catalog without a change to it. It leaves out the status-like elements bound to a fixed FHIR value set, whose codes the FHIR specification defines and the data cannot vary: an element whose last path segment is <code>status</code>, <code>clinicalStatus</code>, <code>verificationStatus</code>, <code>intent</code>, <code>priority</code>, <code>use</code> or <code>gender</code> (the list is <code>FIXED_VALUE_SET_ELEMENTS</code> in <code>lib/used_codes.py</code>). A node that has a <code>code</code> but no code system (such as <code>DocumentReference.relatesTo.code</code>) is a plain code, not a Coding, and is not listed. <code>coded-element</code> lines have no kind-specific attributes.</p>
+<p>The same format, without <code>count</code> and <code>patients</code>, is what <a href="../cli/#clinosim-catalog-codes--every-code-a-release-can-emit"><code>clinosim catalog-codes</code></a> writes for every code a release can emit; releases do not attach the files, so run the command yourself (after <code>clinosim terminology fetch</code>). A dataset's codes are a subset of it for every kind except <code>coded-element</code> and <code>unit</code>: a release cannot enumerate every element a coding or a Quantity may appear at (extensions, doses, durations, reference ranges), so it lists only the ones its resources carry for those two kinds, and a dataset may contain lines for them that it does not.</p>
 <h3 id="cohort-summary">Cohort summary<a class="headerlink" href="#cohort-summary" title="Permanent link">&para;</a></h3>
 <p>Every simulation also writes <code>summary/cohort-summary.json</code> next to <code>cif/</code> (and <code>fhir_r4/</code>, <code>catalog/</code>), and records its path in <code>cif/metadata.json</code> as <code>cohort_summary</code>. It is computed from the CIF records only, so CIF-only and FHIR outputs both have it, and it is not part of CIF. It is deterministic: no timestamp, sorted keys, explicit list order, so two runs on the same CIF give identical bytes.</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>output/
