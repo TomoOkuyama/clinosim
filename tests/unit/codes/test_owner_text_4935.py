@@ -46,13 +46,8 @@ pytestmark = pytest.mark.unit
 _ROOT = Path(__file__).resolve().parents[3]
 _HASHES = Path(__file__).with_name("medis_removed_hashes.txt")
 
-# Files that are not scanned, each with its reason.
-_EXCLUDED_NAMES = {
-    # compiled from the pull-request texts at release time; pull requests do not edit it (the release compile removes
-    # owner text still quoted there)
-    "CHANGELOG.md",
-    "CHANGELOG.ja.md",
-}
+# Files that are not scanned, each with its reason (none: the changelog is scanned like every other page).
+_EXCLUDED_NAMES: set[str] = set()
 # directories that are not scanned ("upstream" holds the owners' files, bundled as published)
 _SKIPPED_DIRS = {".git", "__pycache__", ".venv", "venv", "site", "node_modules", "upstream"}
 _TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".json", ".txt", ".toml", ".cfg", ".csv", ".html"}
