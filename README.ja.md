@@ -47,6 +47,8 @@ ls ./out-jp/fhir_r4/     # Patient.ndjson, Encounter.ndjson, Observation.ndjson,
 
 次に: 用意済みのプリセット (`clinosim dataset build jp-100`)、期間の指定などは **[クイックスタートガイド](docs/getting-started/quick-start.ja.md)**、全オプションは[設定](docs/getting-started/configuration.ja.md)を参照。
 
+> **0.6.4〜0.7.5 は取り下げました。** 提供元が許可なく再配布することを認めていない第三者のコード表の文言を同梱していたためです。0.8.0 はこれを同梱せず、日本向けの名称は `clinosim terminology fetch --country jp` で導入します。0.8.0 以降をお使いください。それより前の版の git タグは残しています。
+
 clone からの開発用インストール:
 
 ```bash

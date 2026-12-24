@@ -39,6 +39,8 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-24
+
 ### Highlights
 
 - **Determinism means "same options, same data" (META #4724).** Per-feature RNG isolation is no longer a requirement and the per-feature seeds of the population, stay, perinatal and roster code are replaced by the cohort, stay and phase generators, so the structured CIF of every cohort differs from 0.7.x for the same seed; narrative CIF generated with 0.7.x must be regenerated with `narrate`.
@@ -55,6 +57,118 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.
 - **Plain-language comments everywhere.** Every YAML data file carries a seven-label plain-language header and every Python module and public function a docstring, checked by `scripts/check_comments.py` with empty allow-lists (#4838, #4844, #4845, #4846, #4847, #4850, #4852).
 - **Third-party content, notices and Japanese code sets.** Upstream files (SNOMED CT Global Patient Set, CDC CVX and ICD-10-CM, HL7 Terminology, LOINC, the national-holiday file) are bundled unmodified and read from, content that cannot ship is fetched, every output carries `THIRD_PARTY_NOTICES.txt`, and Japanese FHIR output uses Japanese code sets only (#4938, #4949, #4953, #4989, #4993).
 - **Calibration to diagnosed prevalence and visit rates.** US and Japanese chronic conditions follow diagnosed prevalence (NCHS Data Briefs, MHLW Patient Survey 2023), follow-up intervals follow the surveys, and the population is built for the simulation start date (#5045, #5054, #5063, #5066, #5068, #5070).
+
+### For data users
+
+This section is written for people who use the generated data. The entries further down list every change by pull request.
+
+#### What changed in the data (CIF drift)
+
+- Same options no longer give the v0.7.x data. The determinism rule is now "same options, same data": the per-feature random streams of the population, stay, perinatal and roster code are replaced by cohort, stay and phase generators. Every cohort's structured CIF differs from 0.7.x for the same seed, so a cohort is not reproducible across the two lines.
+- Calibration to diagnosed prevalence. US and JP chronic conditions now follow the prevalence of diagnosed disease (a record only carries a diagnosis the patient was given). US: NCHS Data Briefs 511 (hypertension) and 516 (diabetes), the CDC and NCHS FastStats kidney disease pages (CKD), BRFSS (dyslipidaemia, COPD). JP: MHLW Patient Survey 2023, table 159 (hypertension, diabetes, dyslipidaemia, COPD, CKD, depression). Expect lower chronic-condition counts per patient than in 0.7.5, and a CKD starting stage mix specific to each country.
+- Visit cadence. JP stable chronic patients are seen about monthly (up to 12 visits a year); US type 2 diabetes is followed every 6 months (ADA Standards of Care 2025). The number of outpatient encounters per patient changes accordingly.
+- Population and cohort. The population is built for the simulation start date; the US alcohol use disorder, obesity and tobacco shares follow NSDUH 2024, NHANES 2021-2023 and NHIS 2022; the E66 Condition is recorded at a sourced coding rate; JP smoking and alcohol rates are the country's own.
+- Records cut and timed consistently. An open stay is cut at the snapshot, no order is dated after death or before its encounter, an analyte is ordered once per draw, a result reported after the snapshot is held back, visits no longer overlap an ED visit.
+- Clinical rules. Renal dosing and holds for intravenous antibiotics, edoxaban, acamprosate and continued home drugs; potassium handling in treated ketoacidosis and outpatient renewals; bounded discharge courses and refills with reasons on held doses; maintenance dialysis for a sourced share of CKD G5 patients; chemotherapy cycles that follow the blood count; archetype-modifier history read from the record.
+- Fixes found by the release-candidate review (CIF drift unless stated): a red-cell transfusion follows a hemoglobin below 7 g/dL or, in gastrointestinal bleeding and severe trauma, a shock index of 1.0 or more, instead of a flat probability at admission; cardiogenic and hemorrhagic shock show sustained hypotension and cardiogenic shock is treated with norepinephrine; NSAIDs from 20 weeks of pregnancy and ACE inhibitors, ARBs and warfarin during pregnancy are no longer ordered; emergency visits for a minor traffic accident, a dog bite and a fall in an older adult carry the injury as the diagnosis and the external cause as a secondary diagnosis (US and JP). Narrative-only: the visit note shows a screening questionnaire score and the positive postpartum-depression follow-up line, and the US death certificate lists the stay's procedures. FHIR-only: the Goals and the home device use of a patient who has died end at the date of death; US output codes hypertension with chronic kidney disease as I12.- / I13.- and hypertension with heart failure as I11.0, in every coded list.
+- FHIR-only additions (CIF unchanged): US Core 9.0.0 resources and profile declarations for US output (Provenance, Goal, CarePlan, MedicationDispense, QuestionnaireResponse, advance directives, USCDI v6 elements); Japanese FHIR output uses Japanese code sets only.
+- Japanese drug codes (CIF drift): YJ names and strengths now come from the MHLW drug price list bundled unmodified. 60 YJ codes that the list does not hold were replaced by listed products of the same ingredient, dosage form and strength. Most vaccines are not on the price list, so most Japanese Immunization resources now carry the vaccine name as text without a YJ coding (JP Core binds this element with strength preferred). Vitamin K 10 mg lost its code for the same reason.
+- The CSV output applies the country's diagnosis-code mapping (US: F00 is written F03.90).
+- New files in every build: `THIRD_PARTY_NOTICES.txt`; `cif/metadata.json` carries `cif_schema_version` (1).
+
+#### Is v0.7.5 data comparable?
+
+- Not record by record. The same seed gives different patients, so a patient or encounter of a v0.7.5 build has no counterpart in a 0.8.0 build.
+- Not for chronic-condition prevalence or outpatient visit counts: the calibration above moved them on purpose. Do not pool the two releases or compare rates across them without saying so.
+- Narrative CIF generated with 0.7.x must be regenerated with `clinosim narrate` against 0.8.0 structured CIF; the narrative and structured CIF of different releases are not consistent.
+- Within the 0.8 line the same options give the same data (byte-identical except the wall-clock metadata files).
+- Re-count any figure you quote on the version you use; the dataset cards and the datasheet state the commit each figure was counted at.
+
+#### Terminology editions (added or updated since v0.7.5)
+
+Bundled unmodified from the owner (the file is read at run time):
+- ICD-10-CM: FY2027 (CDC / NCHS code descriptions file)
+- LOINC: 2.83 (was 2.76); the release files LoincTableCore.csv, Part.csv, AnswerList.csv and the licence text
+- SNOMED CT Global Patient Set: release 20260101 (new; CC BY-ND 4.0; US SNOMED CT displays out of the box)
+- CVX: file dated 2026-09-10 (was 2026-06)
+- HL7 Terminology (THO): 7.5.0 (new bundled CodeSystem files)
+- US Core Implementation Guide: 9.0.0
+- Cabinet Office national holidays file: through 2027 (new)
+
+- MHLW drug price list (薬価基準収載品目リスト): edition of 2026-12-15, four files, under the Public Data License 1.0 (new; replaces the MEDIS-DC HOT master, which is no longer used)
+
+Bundled snapshots and registries:
+- RxNorm via RxNav: data of 2026-12-07
+- CPT: 2024 (clinosim's own plain-language labels; no AMA descriptors; license status not confirmed)
+
+Fetched by the user (not shipped):
+- MHLW ICD-10 basic classification table, 2013 edition (kihon2013.xlsx): the Japanese ICD-10 names
+- Medical procedure master (医科診療行為マスター) of the Health Insurance Claims Review and Reimbursement Services: the latest file the owner publishes (20261201 at release); `clinosim terminology fetch --country jp --update` moves to a newer one
+- WHO ICD-10 2019 English titles, from the FHIR package fhir.tx.support.r4 0.37.0 (fetched with the Japanese terminologies)
+- JP-CLINS 1.13.0, jpfhir-terminology 2.2608.0, JP Core 1.2.0 (JP-CLINS build 1.1.2-clins of JP Core for the validator), JP-eCheckup 1.7.0 (JAMI), JLAC10 (JSLM) from the jpfhir-terminology package
+- SNOMED CT full release: user-imported, optional (licence is the user's)
+
+Watch result on 2026-12-21 (`clinosim terminology update --check`): ICD-10-CM, RxNorm, US Core and HL7 Terminology are up to date; the others have no machine-readable listing and are checked by hand. No `terminology-update` issue is open.
+
+#### What the presets depend on
+
+- US presets (`us-100`, `us-1000`) need nothing downloaded first.
+- JP presets (`jp-100`, `jp-1000`) need `clinosim terminology fetch --country jp` first (the Japanese ICD-10 names, the medical procedure master and the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, editions above). It runs once and takes about 10 seconds. Without them generation stops with the source, the fetch command and the owner's licence page.
+- Releases attach no dataset files or code catalogs: build your own with `clinosim dataset build <preset>`.
+- The terminology content in the output belongs to its owners; see `NOTICE`, `THIRD_PARTY_TERMINOLOGIES.md` and the `THIRD_PARTY_NOTICES.txt` of each build.
+
+#### Known issues (open, all severity Low; none open at Medium, High or Critical)
+
+Calibration and tools
+- #5076 calibration residuals after the diagnosed-prevalence pass (US outpatient visit rate above the NAMCS-based expectation; JP stroke incidence and all-cause mortality against their bands)
+- #4767 verify_medical_stats assumes a two-year window
+- #4710 judge the medical-statistics bands over several seeds
+- #4709 the contraindicated-pair count of verify_medical_stats ignores time
+- #4726 the `--seed` range is not validated
+
+Output content
+- #4764 US output completeness and presentation gaps (round-up)
+- #4765 JP output completeness and presentation gaps (round-up)
+- #4977 JP output carries code systems that Japanese EHRs do not record (META)
+- #4954 readable clinosim wording where the SNOMED GPS term reads awkwardly
+- #4693 knee injection visit coded Z51.89 instead of M17
+- #4701 elective admission repeats the pre-operative visit's tests
+
+Clinical content
+- #4716, #4717, #4721 antibiotic step-down and escalation gaps
+- #4704 chemotherapy cycle ledgers keyed by cycle only
+- #4699 acute_mi stays record no PCI or CABG although 70-75 % are benchmarked as PCI
+- #4697, #4698 a minor-burn return advice and wound-care treatment entries that no visit reads
+- #4694, #4692, #4700, #4712, #4714, #4715 feature gaps (JP rates for two visits, nicotine replacement at cessation visits, JP elective admissions, myelosuppression profiles, published shares for history names, history before the window)
+
+Maintenance
+- #4753 tier-2 clinical values still in Python (META)
+- #4807 tooling and documentation findings of the open-source readiness review
+- Licensing: #4936 (sources whose terms are still being confirmed with their owners: Morse Fall Scale, Barthel Index, CPT labels, DICOM) under META #4924; every other licensing issue is closed
+
+#### Preset figures at the second release-candidate code (commit 8bd762ed9, counted by `scripts/dataset_figures.py`; first candidate 0aa360e2e and 0.7.5 figures in brackets)
+
+- us-100: 50 patients, 82 CIF records, no inpatient stay, eval 87.8 PASS [first candidate identical; 0.7.5: 58 patients, 119 records, 2 stays, 91.6]
+- us-1000: 671 patients, 1,698 records, 23 inpatient stays (22 finished, mean 6.57 days), 5 deaths, eval 95.5 PASS [first candidate 1,697 records, mean 6.80 days, 93.5 WARN; 0.7.5: 680, 2,519, 28, 4, 93.5]
+- jp-100: 38 patients, 124 records, 2 inpatient stays, eval 93.8 PASS [first candidate identical; 0.7.5: 47, 88, 2, 93.8]
+- jp-1000: 521 patients, 2,050 records, 26 inpatient stays (24 finished, mean 14.89 days), 3 deaths, eval 93.8 PASS [first candidate mean 14.80 days; 0.7.5: 593, 2,268, 38, 5, 93.8]
+- JP-CLINS laboratory axis: 356 of 356 (jp-100) and 6,999 of 6,999 (jp-1000) laboratory Observations compliant, strict gate exit 0
+- Patient and record counts differ from 0.7.5 for the reasons in the CIF drift section (a new random-stream layout, diagnosed-prevalence calibration and new visit cadences); the JP presets hold more outpatient records per patient. The 1000-patient presets reach 12 of the 36 inpatient disease protocols each (16 in 0.7.5), so rare protocols are not exercised by the presets.
+- A 100-patient preset is a smoke-test fixture; do not estimate a rate from it.
+
+#### Cohort checks at the release candidate (US and JP, p=1000, seed 42; re-run on the third candidate 41e918cc7 after the licensing changes, with identical results except the JP vaccine codings)
+
+- `clinosim eval`: US 95.5 and JP 93.8, no axis lower than at the first candidate; JP clinical axis 69.2 because the condition-lab and warfarin checks find no LOINC laboratory in a JP cohort (known issue #5080).
+- Determinism: a second generation with the same options differs only in the five generation-time files (US and JP).
+- Medical statistics, five-seed means outside their band: US depression 16.1 (band 10-15), mi 7.2 (2-5), pneumonia 11.5 (3-10), trauma 189 (5-120, sanity band), visits per adult-year 4.87 (3.0-4.5), median age 45.2 (35-45); JP stroke 7.0 (2-6) and mortality 14.8 (9-13). US all-cause mortality (10.7), chronic heart failure (2.5) and JP CKD (1.0), anxiety, mi and sepsis are inside their bands.
+- Violation counts of the fixes above on the seed-42 cohorts: all 0.
+- HL7 FHIR Validator 7.0.9: JP (JP Core, JP-CLINS, JP-eCheckup) 6 of 6 profile checks passed; US (US Core 9.0.0) 9 of 9 passed.
+- Generation speed against the second candidate (p=1000, seed 42, one year, simulate with CIF and FHIR, two alternating runs each): US 84.8 s to 81.5 s, peak memory 575 MB to 595 MB; JP 104.2 s to 107.8 s, peak memory 1,035 MB to 1,021 MB. Both are within 4 %.
+- Clean install: the wheel installed in a new environment with an empty terminology cache generates US data at once and Japanese data after the one fetch command.
+
+#### Earlier versions withdrawn
+
+Versions 0.6.4 to 0.7.5 bundled text from third-party code lists whose owners do not allow redistribution without permission (MEDIS drug product names, the 医科診療行為マスター names, WHO ICD-10 titles and the MHLW Japanese ICD-10 names). 0.8.0 no longer ships them: the user installs them with `clinosim terminology fetch --country jp`. After 0.8.0 is published, the earlier versions are removed from PyPI; their git tags stay. Upgrade to 0.8.0 and run the fetch command once before generating Japanese data.
 
 ### CIF drift (why this release is numbered as a MINOR)
 
@@ -409,6 +523,7 @@ Most entries below change structured CIF for the same `(seed, hospital_config, c
 - Japanese procedure names are no longer bundled; they are read from the owner's procedure master, which `clinosim terminology fetch --country jp` now downloads; Japanese generation requires the file; FHIR-only, output is unchanged when the file is installed (#5111).
 - Tests, reference narratives and documentation no longer contain names owned by the terminology owners (Japanese ICD-10 names, procedure master names, ICD-10 titles, product names); narrative reference files store `{system:code}` instead, and a guard test checks the tree, the wheel and the source archive; a new "Intended use and generated data" section is added to the README and the Terminologies page; no change to generated data (#5113).
 - Documentation: the README, the documentation home page and the Quick start page open with the same first-run commands for the US and Japan, including the one-time `clinosim terminology fetch --country jp`; the home page's Japanese example no longer fails on a fresh install (#5119).
+- Documentation: the datasheet, the JP dataset cards and Using the data describe the current Japanese terminology sources and editions, and list everything `clinosim terminology fetch --country jp` installs (#5121).
 - Package files no longer carry names that belong to the terminology owners (comments next to receipt codes and ICD-10 titles); generated output is unchanged; the guard allows no owner name anywhere except an explicit, reasoned list of coincidences with clinosim's own wording (#5115).
 - The approved design for the modular structure, in-stay extension points and shared structures is added as `docs/superpowers/specs/2026-11-28-modular-hooks-design.md`, with ADRs AD-72 (stay extension points) and AD-73 (course clock declared per item) (#3975)
 - Refactoring pull requests can now be proven on the code they move: `scripts/refactor-diff.sh <base> <head>` generates a forced-scenario corpus (`tests/refactor_corpus/`, one forced stay per complication action, response, discharge criterion, hospital-acquired infection, delivery mode and ED admission, US and JP) and US and JP cohorts on both commits, compares every CIF, narrative and FHIR file, and prints RNG-neutral fired counters (`clinosim/fired_counters.py`) for each path; a CI job runs it for pull requests labelled `refactoring` (#3976)
