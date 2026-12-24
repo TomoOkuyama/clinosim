@@ -110,20 +110,27 @@ def hospital_config_hash(hospital_ops: dict[str, Any]) -> str:
 def terminology_identity(country: str) -> dict[str, str]:
     """The installed terminology a run for ``country`` reads, per source (local files only, no network).
 
-    A rolling source gives ``<edition>:<sha256>``; any other gives the name of its installed content directory;
-    a source that is not installed gives ``missing``.
+    A package gives ``<package>#<installed version>`` (``missing`` when absent); a rolling source gives
+    ``<edition>:<sha256>``; any other gives its installed content directory name, or ``missing``.
     """
-    from clinosim.codes import fetched
+    from clinosim.codes import fetched, terminology_cache
 
     identity: dict[str, str] = {}
     for source in fetched.required_sources(country):
-        record = fetched.rolling_record(source) if getattr(source, "rolling", None) is not None else None
+        if source.packages:
+            for package in source.packages:
+                where = terminology_cache.locate_package(package)
+                identity[f"{source.id}/{package.id}"] = (
+                    "missing" if where is None else f"{package.id}#{where.version or 'unversioned'}"
+                )
+            continue
+        record = fetched.rolling_record(source) if source.rolling is not None else None
         if record is not None:
             identity[source.id] = f"{record['edition']}:{record['sha256']}"
             continue
         try:
             identity[source.id] = fetched.content_dir(source.id).name
-        except Exception:  # absent, or a source with several packages: the state cannot name one directory
+        except fetched.FetchedContentMissingError:
             identity[source.id] = "missing"
     return identity
 
