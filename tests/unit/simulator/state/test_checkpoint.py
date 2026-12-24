@@ -124,28 +124,75 @@ def test_hospital_config_hash_stable_under_key_order() -> None:
     )
 
 
-def test_terminology_identity_uses_local_records(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """A rolling source gives edition:sha, another its content directory name, an absent one missing."""
+def _install_package(base: Path, package: object, version: str) -> None:
+    """Lay a fake installed package out as the real code expects it, declaring ``version``."""
+    directory = base / f"{package.id}#{package.version}" / "package"  # type: ignore[attr-defined]
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in package.required_files:  # type: ignore[attr-defined]
+        (directory / name).write_text("{}", encoding="utf-8")
+    (directory / "package.json").write_text(
+        json.dumps({"name": package.id, "version": version}),  # type: ignore[attr-defined]
+        encoding="utf-8",
+    )
+
+
+def test_terminology_identity_follows_installed_package_version(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Two installed versions of a package give different identities; an absent package is missing."""
+    from clinosim.codes import fetched, terminology_cache
+
+    source = next(s for s in fetched.required_sources("JP") if s.packages)
+    for package in source.packages:
+        if package.env_dir_var:
+            monkeypatch.delenv(package.env_dir_var, raising=False)
+    monkeypatch.setattr(terminology_cache, "_FHIR_CACHE", tmp_path / "no-fhir-cache")
+    monkeypatch.setenv(terminology_cache.CACHE_ENV, str(tmp_path / "cache"))
+    monkeypatch.setattr(fetched, "required_sources", lambda country: [source])
+    monkeypatch.setattr(fetched, "rolling_record", lambda s: None)
+
+    assert set(cp.terminology_identity("JP").values()) == {"missing"}
+    for package in source.packages:
+        _install_package(tmp_path / "cache", package, "1.0.0")
+    first = cp.terminology_identity("JP")
+    for package in source.packages:
+        _install_package(tmp_path / "cache", package, "2.0.0")
+    second = cp.terminology_identity("JP")
+    assert first != second
+    assert all("1.0.0" in v for v in first.values()) and all("2.0.0" in v for v in second.values())
+
+
+def test_terminology_identity_rolling_and_plain_sources(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A rolling source gives edition:sha, another its directory, an absent one missing; other errors propagate."""
     from types import SimpleNamespace
 
     from clinosim.codes import fetched
 
     sources = [
-        SimpleNamespace(id="roll", rolling=object()),
-        SimpleNamespace(id="pkg", rolling=None),
-        SimpleNamespace(id="gone", rolling=None),
+        SimpleNamespace(id="roll", rolling=object(), packages=[]),
+        SimpleNamespace(id="plain", rolling=None, packages=[]),
+        SimpleNamespace(id="gone", rolling=None, packages=[]),
     ]
     monkeypatch.setattr(fetched, "required_sources", lambda country: sources)
-    monkeypatch.setattr(fetched, "rolling_record", lambda s: {"edition": "20240101", "sha256": "ab", "origin": "cache"})
+    monkeypatch.setattr(
+        fetched,
+        "rolling_record",
+        lambda s: {"edition": "20240101", "sha256": "ab", "origin": "cache"} if s.id == "roll" else None,
+    )
 
     def _dir(source_id: str, *a: object, **k: object) -> Path:
         """Fake content directory lookup."""
         if source_id == "gone":
-            raise FileNotFoundError(source_id)
-        return tmp_path / "pkg#1"
+            raise fetched.FetchedContentMissingError("absent", [])
+        if source_id == "bad":
+            raise PermissionError(source_id)
+        return tmp_path / "plain#user"
 
     monkeypatch.setattr(fetched, "content_dir", _dir)
-    assert cp.terminology_identity("JP") == {"roll": "20240101:ab", "pkg": "pkg#1", "gone": "missing"}
+    assert cp.terminology_identity("JP") == {"roll": "20240101:ab", "plain": "plain#user", "gone": "missing"}
+    sources.append(SimpleNamespace(id="bad", rolling=None, packages=[]))
+    with pytest.raises(PermissionError):
+        cp.terminology_identity("JP")
 
 
 def test_source_commit_never_raises(monkeypatch: pytest.MonkeyPatch) -> None:
