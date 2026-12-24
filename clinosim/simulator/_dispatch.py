@@ -15,7 +15,7 @@ helper here.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.codes.hl7_encounter import AdmitSource
@@ -424,7 +424,6 @@ def _dispatch_hospital_events(
     config: SimulatorConfig,
     master_seed: int,
     demo: dict[str, Any],
-    cutoff: date | None = None,
 ) -> None:
     """Dispatch a chunk of hospital-admit life events through the
     full inpatient / unknown-condition pipeline.
@@ -538,7 +537,7 @@ def _dispatch_hospital_events(
                 readmission_number=event.readmission_number,
                 hospital_state=hospital_state,
                 hospital_ops=hospital_ops,
-                population_death_date=known_death_date(person, cutoff),
+                population_death_date=known_death_date(person),
             )
         _post_hoc_overlap = _verify_no_actual_overlap(patient_records, record)
         if _post_hoc_overlap is not None:

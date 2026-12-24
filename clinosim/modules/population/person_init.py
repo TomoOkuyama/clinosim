@@ -64,18 +64,18 @@ def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.rando
     person.care_seeking_threshold = threshold
 
 
-def _draw_birth_year_death(person: Any, country: str, window: Any, rng: np.random.Generator) -> None:
+def _draw_birth_year_death(person: Any, country: str, window_start: date | None, rng: np.random.Generator) -> None:
     """Issue #2167: community-death draw for the rest of the birth year.
 
     ``advance_population`` draws each later year at its 1 January; a newborn
     registered mid-year missed that call, so the birth year is drawn here
-    over [birth, min(31 December, window end)], from ``rng``; the relative SMR
+    over [birth, 31 December], from ``rng``; the relative SMR
     is 1.0 (no cohort normalizer for a single newborn).
     """
-    if window is None:
+    if window_start is None:
         return
     year = person.date_of_birth.year
-    hi = min(date(year, 12, 31), window[1])
+    hi = date(year, 12, 31)
     draw_community_death(
         person,
         year,
@@ -136,7 +136,8 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None, *
         person.allergies = [make_no_known_allergy(nka_cfg)]
 
     country = getattr(config, "country", "US") or "US"
-    _draw_birth_year_death(person, country, sim_window(config), rng)
+    window = sim_window(config)
+    _draw_birth_year_death(person, country, window[0] if window else None, rng)
 
     _init_newborn_care_seeking_threshold(person, config, rng)
     _init_newborn_identity(person, config, registry)

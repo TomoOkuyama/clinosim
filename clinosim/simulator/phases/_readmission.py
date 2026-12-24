@@ -102,7 +102,7 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
         readmission_number=re_event.readmission_number,
         hospital_state=ctx.hospital_state,
         hospital_ops=ctx.hospital_ops,
-        population_death_date=known_death_date(person, ctx.cutoff),
+        population_death_date=known_death_date(person),
     )
     post_hoc = _verify_no_actual_overlap(ctx.patient_records, record)
     if post_hoc is not None:

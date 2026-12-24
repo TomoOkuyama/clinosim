@@ -276,6 +276,7 @@ def simulate_forward(
     # admissions, readmissions, post-discharge follow-up, the healthcare
     # calendar (deliveries included) and ED visits — advances in one
     # month-by-month forward loop. See ``phases/_forward_loop.py``.
+    _end_day = snapshot_dt.date() if snapshot_dt else _raw_end
     ctx = ForwardContext(
         config=config,
         master_seed=master_seed,
@@ -294,8 +295,7 @@ def simulate_forward(
         followup_data=load_chronic_followup(),
         country_key=country_slot(config.country, scheme="legacy_japan"),
         window=_window,
-        cutoff=snapshot_dt.date() if snapshot_dt else _raw_end,
-        stop_day=snapshot_dt.date() if snapshot_dt else _raw_end,
+        stop_day=_end_day,
     )
     months: list[tuple[int, int]] = []
     _dy, _dm = start_y, start_m
@@ -311,7 +311,7 @@ def simulate_forward(
         flush=True,
     )
 
-    _vital_as_of = snapshot_dt.date() if snapshot_dt else _raw_end
+    _vital_as_of = _end_day
     return ForwardResult(
         config=config,
         ctx=ctx,

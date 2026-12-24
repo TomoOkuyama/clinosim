@@ -76,17 +76,14 @@ def record_hospital_death(person: PersonRecord, record: CIFPatientRecord) -> dat
     return when
 
 
-def known_death_date(person: PersonRecord, cutoff: date | None) -> date | None:
-    """The person's death date as far as the run knows it (Issue #3633).
+def known_death_date(person: PersonRecord) -> date | None:
+    """The person's drawn death date (Issue #3633).
 
-    A death after ``cutoff`` (the snapshot or window end) is not known to the
-    record yet, in hospital or not (Issue #3759), so a stay must not end in it
-    (the same rule as :func:`sync_profile_death_dates`).
+    A stay sees every drawn death, whatever the end date: the simulation does
+    not depend on it. The output view hides a death after the end day
+    (:func:`sync_profile_death_dates` and the snapshot view).
     """
-    dod = person.date_of_death
-    if dod is None or (cutoff is not None and dod > cutoff):
-        return None
-    return dod
+    return person.date_of_death
 
 
 def defer_death_past_stay(person: PersonRecord, record: CIFPatientRecord, master_seed: int) -> bool:

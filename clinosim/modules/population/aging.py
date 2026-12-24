@@ -419,8 +419,8 @@ def advance_population(
     registry: object,
     year: int,
     locale: str,
-    window: tuple[date, date] | None = None,
     *,
+    window_start: date | None,
     rng: np.random.Generator,
 ) -> None:
     """Advance the population by one simulated year.
@@ -428,8 +428,8 @@ def advance_population(
     Called by the forward loop at each year boundary, before that
     year's monthly events are generated. For every person alive on
     1 January it runs, in order: one community-mortality draw
-    (:func:`draw_community_death`) over the part of the year inside the
-    simulation window; the two aging passes (:func:`_stroke_sequela_promotion`,
+    (:func:`draw_community_death`) over the part of the year from the
+    window start to 31 December; the two aging passes (:func:`_stroke_sequela_promotion`,
     :func:`_allergy_drift`); and the longitudinal engine's
     ``advance_one_year`` step (chronic onset and stage progression).
     Every step draws from the person's own child of ``rng`` (see the module
@@ -455,9 +455,11 @@ def advance_population(
 
     year_start = _date(year, 1, 1)
     year_end = _date(year, 12, 31)
-    # Issue #2167: the part of the year inside the simulation window.
-    exposure_lo = max(year_start, window[0]) if window else year_start
-    exposure_hi = min(year_end, window[1]) if window else year_end
+    # Issue #2167: the part of the year from the window start (a person is not
+    # simulated before it) to 31 December; the end date never shortens it, so
+    # the draw does not depend on where the run stops.
+    exposure_lo = max(year_start, window_start) if window_start else year_start
+    exposure_hi = year_end
     # Relative comorbidity SMR is measured against the persons alive on
     # 1 January, before this year's passes change anyone's conditions.
     normalizers = smr_normalizers(registry.persons.values(), year)
