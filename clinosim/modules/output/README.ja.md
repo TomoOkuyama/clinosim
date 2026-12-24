@@ -97,7 +97,7 @@ adapter は本 facade を編集せず新 `format_id` を import 時に登録で�
   から読み込みます: `allergy`、`clinical_course`、`code_status`、
   `diagnosis`、`disease`、`document`、`encounter`、`family_history`、`identity`、
   `imaging`、`immunization`、`newborn`、`observation`、`order`、`patient`、
-  `pediatric`、`population`、`procedure`、`sdoh`、`staff`、`triage` (import の多くは関数内の
+  `pediatric`、`population`、`sdoh`、`staff`、`triage` (import の多くは関数内の
   遅延 import)、および `clinosim.codes` と `clinosim.locale`。
   シンボル名の一覧は保守していません。正確なシンボルは
   `grep -rn "clinosim.modules" clinosim/modules/output/` で確認してください。
