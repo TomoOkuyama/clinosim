@@ -13,6 +13,7 @@ import pytest
 
 from clinosim.modules.document.engine import document_enricher
 from clinosim.simulator.snapshot_view import view_records_at
+from clinosim.types.clinical import ClinicalDocument
 from clinosim.types.encounter import Encounter, EncounterStatus, EncounterType
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import PatientProfile
@@ -55,6 +56,24 @@ def test_no_document_is_authored_after_the_snapshot_day() -> None:
     assert record.documents
     assert all(datetime.fromisoformat(d.authored_datetime).date() <= SNAPSHOT for d in record.documents)
     assert all(datetime.fromisoformat(d.period_end).date() <= SNAPSHOT for d in record.documents if d.period_end)
+
+
+def test_a_document_covering_the_open_day_has_no_period_end_yet() -> None:
+    """A document authored by the end day whose period runs past it shows the period as not ended."""
+    record = stay_record()
+    record.documents.append(
+        ClinicalDocument(
+            document_id="covering",
+            authored_datetime="2026-07-03T09:00:00",
+            period_start="2026-07-03T00:00:00",
+            period_end="2026-07-05T00:00:00",
+        )
+    )
+    run(record, SNAPSHOT.isoformat())
+    covering = next(d for d in record.documents if d.document_id == "covering")
+    assert covering.period_end == ""
+    done = [d for d in record.documents if d.period_end]
+    assert all(datetime.fromisoformat(d.period_end).date() <= SNAPSHOT for d in done)
 
 
 def test_a_daily_note_is_written_for_every_day_up_to_and_including_the_snapshot_day() -> None:

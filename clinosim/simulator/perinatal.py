@@ -256,7 +256,7 @@ def _newborn_patient_id(mother_id: str, birth_order: int = 1) -> str:
     return f"{mother_id}-{birth_order}-BABY"
 
 
-_NEWBORN_NAMING_WINDOW_DAYS: int = 14
+NEWBORN_NAMING_WINDOW_DAYS: int = 14
 """Days after birth within which a Japanese newborn's given name is
 typically not yet registered. 戸籍法第 49 条 mandates birth registration
 within 14 days, and it is standard EHR practice for the given-name field
@@ -351,7 +351,7 @@ def _build_newborn_patient(
     Household inheritance: babies live with the mother, so
     ``household_id`` mirrors the mother's. Family name is inherited.
     Given name (Issue #1247): always sampled from the locale name pool. It is
-    shown empty within :data:`_NEWBORN_NAMING_WINDOW_DAYS` of birth (Japanese
+    shown empty within :data:`NEWBORN_NAMING_WINDOW_DAYS` of birth (Japanese
     戸籍法 window / US "Baby <family>" convention) by the output view at the
     end date (``snapshot_view``), so the stream never depends on the end date.
 
