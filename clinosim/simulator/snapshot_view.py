@@ -15,7 +15,8 @@ first part of the records of a run to ``E2`` (``E1 < E2``), seen at ``E1``.
    (``cut_open_stay_course_at_snapshot``), its running procedure ended, its later rehabilitation and intake / output
    dropped (``cut_open_stay_at_snapshot``) and its hospital-acquired infections cut (``hai.cut_at_snapshot``);
 4. a patient born within ``NEWBORN_NAMING_WINDOW_DAYS`` of the end day is shown without a given name;
-5. a death after ``cutoff`` is not known to the patient profile.
+5. a death after ``cutoff`` is not known to the patient profile, nor an allergy with an onset after it, nor a state
+   period (pregnancy) that starts after it; a period running at ``cutoff`` keeps its planned dates.
 
 ``cutoff`` is the last second of the end day (``snapshot_end_of_day``).
 """
@@ -307,13 +308,21 @@ def _document_day(doc: Any) -> date:
 
 
 def _view_newborn_screen(rec: CIFPatientRecord, cutoff: datetime) -> None:
-    """The newborn metabolic screen reported after ``cutoff`` is pending at it (AD-32, Issues #4344, #4387).
+    """The newborn screens by ``cutoff`` (AD-32, Issues #4344, #4387): a bilirubin or CCHD pulse-oximetry reading
+    taken after it is dropped, and the metabolic screen reported after it is pending at it.
 
     The payload keeps the order and the collection and carries ``result_pending`` instead of ``result_datetime`` /
     ``outcome_key`` / ``outcome_code``; the heel-stick procedure states no outcome until the result is known
     (``outcome_code`` empty, ``outcome_pending`` set).
     """
-    payload = ((rec.extensions or {}).get("newborn") or {}).get("metabolic_screen")
+    newborn = (rec.extensions or {}).get("newborn") or {}
+    for key in ("bilirubin", "cchd_pulse_ox"):
+        # Timed readings of the birth stay; the Apgar scores are at birth and stay.
+        if newborn.get(key):
+            newborn[key] = [
+                e for e in newborn[key] if not isinstance(e.get("timestamp"), datetime) or e["timestamp"] <= cutoff
+            ]
+    payload = newborn.get("metabolic_screen")
     if not isinstance(payload, dict):
         return
     collected = payload.get("collected_datetime")
@@ -361,6 +370,7 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
         for d in kept:
             if d.removal_date and d.removal_date[:10] > day:
                 d.removal_date = None
+                d.removal_indication = ""  # the removal has not happened, so it has no reason yet
         ext["device"] = kept
     if ext.get("imaging"):
         studies = [st for st in ext["imaging"] if st.started_datetime is None or st.started_datetime <= cutoff]
@@ -372,11 +382,12 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
     for order in rec.orders:
         if order.end_datetime is not None and order.end_datetime > cutoff:
             order.end_datetime = None
-            if order.status == OrderStatus.STOPPED:
-                # The stop is after the end day: the order still runs, as placed, with no stop reason yet.
+            if order.status in (OrderStatus.STOPPED, OrderStatus.CANCELLED):
+                # The stop or cancellation is after the end day: the order still runs, as placed, with no stop reason.
                 order.status = OrderStatus.PLACED
                 order.stop_reason = ""
     patient = rec.patient
+    _view_profile_dates(patient, cutoff.date())
     held = [h for h in patient.held_medications if h.held_on is None or h.held_on <= cutoff.date()]
     for hold in held:
         if hold.ended_on is not None and hold.ended_on > cutoff.date():
@@ -387,6 +398,14 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
         for e in patient.safety_skip_log
         if (stamp := parse_iso_datetime(e.timestamp, lenient=True)) is None or stamp <= cutoff
     ]
+
+
+def _view_profile_dates(patient: Any, day: date) -> None:
+    """The profile's dated entries by ``day``: an allergy whose onset is after it is not yet known, and a state
+    period that starts after it has not begun. A period running at ``day`` keeps its planned end and dates (the due
+    date of a pregnancy is a plan)."""
+    patient.allergies = [a for a in patient.allergies if a.onset_date is None or a.onset_date <= day]
+    patient.state_periods = [p for p in patient.state_periods if p.start_date <= day]
 
 
 def _hide_future_death(rec: CIFPatientRecord, cutoff: datetime) -> None:

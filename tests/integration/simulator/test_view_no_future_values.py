@@ -31,11 +31,12 @@ PLANNED_DATE_KEYS: dict[str, str] = {
     ),
     "administer_from": "the planned start of a medication order that was placed before the end date",
     "administer_until": "the planned stop of a medication order that was placed before the end date",
-    "state_periods": (
-        "the pregnancy periods of the patient profile are drawn for the year when it starts and hold the plan "
-        "of the calendar (last menstrual period, due date, planned and drawn delivery date), a plan and not a fact"
-    ),
 }
+
+# Keys of a profile state period (pregnancy) that name a planned date. The view drops a period that starts after the
+# end day, so the exemption holds only for a period that started by then: its due date and planned delivery date are
+# a plan of the calendar (last menstrual period, due date, planned and drawn delivery date), not a fact.
+PLANNED_STATE_PERIOD_KEYS = ("end_date", "metadata")
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}")
 
@@ -54,25 +55,35 @@ def _day_of(value: Any) -> date | None:
     return None
 
 
-def _walk(node: Any, path: str, found: list[str]) -> None:
-    """Collect the ``path = value`` of every date after the end day under ``node`` whose key is not planned."""
+def _walk(node: Any, path: str, found: list[str], end_day: date = END_DAY) -> None:
+    """Collect the ``path = value`` of every date after ``end_day`` under ``node`` whose key is not planned."""
     if isinstance(node, dict):
         for key, value in node.items():
             if key in PLANNED_DATE_KEYS:
                 continue
-            _walk(value, f"{path}.{key}", found)
+            if key == "state_periods":
+                for i, period in enumerate(value or []):
+                    # A period must have started by the end day; only its planned end and metadata may be later.
+                    rest = {k: v for k, v in period.items() if k not in PLANNED_STATE_PERIOD_KEYS}
+                    _walk(rest, f"{path}.{key}[{i}]", found, end_day)
+                continue
+            _walk(value, f"{path}.{key}", found, end_day)
     elif isinstance(node, (list, tuple)):
         for i, value in enumerate(node):
-            _walk(value, f"{path}[{i}]", found)
+            _walk(value, f"{path}[{i}]", found, end_day)
     else:
         day = _day_of(node)
-        if day is not None and day > END_DAY:
+        if day is not None and day > end_day:
             found.append(f"{path} = {node}")
 
 
-def _viewed(country: str) -> list:
+def _viewed(country: str, end: str = END, population: int = 300) -> list:
     cfg = SimulatorConfig(
-        catchment_population=300, time_range=("2025-01-01", END), random_seed=42, country=country, snapshot_date=END
+        catchment_population=population,
+        time_range=("2025-01-01", end),
+        random_seed=42,
+        country=country,
+        snapshot_date=end,
     )
     return finish_run(simulate_forward(cfg)).patients
 
@@ -85,6 +96,16 @@ def test_viewed_records_hold_no_date_after_the_end_day(country: str) -> None:
     for rec in records:
         _walk(cif_record_dict(rec), rec.patient.patient_id, found)
     assert not found, f"{len(found)} date(s) after {END}; first: {found[:15]}"
+
+
+@pytest.mark.integration
+def test_an_early_end_date_holds_no_allergy_or_state_period_from_after_it() -> None:
+    """An end date early in the year: the allergy onsets (drawn for 15 June) and later pregnancies are cut."""
+    early = "2025-02-20"
+    found: list[str] = []
+    for rec in _viewed("US", early, population=120):
+        _walk(cif_record_dict(rec), rec.patient.patient_id, found, date.fromisoformat(early))
+    assert not found, f"{len(found)} date(s) after {early}; first: {found[:15]}"
 
 
 @pytest.mark.integration
@@ -117,4 +138,6 @@ def test_no_stopped_order_lacks_an_end_or_ends_after_the_end_day(country: str) -
         for o in rec.orders:
             if o.status == OrderStatus.STOPPED:
                 assert o.end_datetime is not None, (rec.patient.patient_id, o.order_id)
+            if o.status in (OrderStatus.STOPPED, OrderStatus.CANCELLED) and o.end_datetime is not None:
+                # A cancelled order may never have started, so it may have no end; one that has an end has it by then.
                 assert o.end_datetime.date() <= END_DAY, (rec.patient.patient_id, o.order_id)
