@@ -66,7 +66,7 @@ class EngineState:
 
 @dataclass
 class SaveResult:
-    """What ``save_state`` wrote: the SHA-256 of each file and the sorted names of the classes pickled."""
+    """What ``save_state`` wrote: the SHA-256 of each file and the sorted ``module:qualname`` of the classes pickled."""
 
     files: dict[str, str]
     classes: list[str]
@@ -143,7 +143,7 @@ class _Pickler(pickle.Pickler):
             kind = _kind_of(t)
             self._types[t] = kind
             if _is_model(t):
-                self._classes.add(f"{t.__module__}.{t.__qualname__}")
+                self._classes.add(f"{t.__module__}:{t.__qualname__}")
         ref = self._refs.get(id(obj))
         if ref is not None:
             return ref
