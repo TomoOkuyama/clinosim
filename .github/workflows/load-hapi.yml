@@ -1,0 +1,102 @@
+# Load a generated cohort into a real FHIR server with `clinosim load` (Issue #5124).
+#
+# Starts a pinned HAPI FHIR image as a service, generates a small US and a small JP cohort, loads each with
+# `clinosim load`, and checks that `<type>?_summary=count` on the server equals the line count of every NDJSON file.
+# It catches a change that breaks loading (a reference the server cannot take, a Bundle shape the server rejects)
+# and keeps the server settings in docs/fhir-server-ingestion.md ("Server configuration notes") verified.
+#
+# Not a required check: it is not in ci.yml's `ci-result.needs`. It runs nightly and by hand (`workflow_dispatch`).
+name: Load into HAPI FHIR
+
+on:
+  schedule:
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: load-hapi-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only key of the private CI terminology mirror (see .github/actions/fetch-terminology).
+env:
+  CLINOSIM_CI_MIRROR_KEY: ${{ secrets.CI_TERMINOLOGY_DEPLOY_KEY }}
+
+jobs:
+  load-hapi:
+    name: Load US and JP cohorts into HAPI FHIR
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # One server per cohort: a US and a JP cohort may use the same ids, so they must not share a server.
+    services:
+      hapi-us:
+        # Pinned tag; bump on purpose.
+        image: hapiproject/hapi:v8.12.0-2
+        ports:
+          - 8080:8080
+        env:
+          hapi.fhir.default_encoding: json
+          hapi.fhir.fhir_version: R4
+          # Some references point forward whatever the load order (docs/fhir-server-ingestion.md).
+          hapi.fhir.enforce_referential_integrity_on_write: "false"
+      hapi-jp:
+        image: hapiproject/hapi:v8.12.0-2
+        ports:
+          - 8081:8080
+        env:
+          hapi.fhir.default_encoding: json
+          hapi.fhir.fhir_version: R4
+          hapi.fhir.enforce_referential_integrity_on_write: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.7"  # pinned: an unpinned "latest" lookup can fail the job; bump on purpose
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install
+        run: uv pip install --system -e "."
+      - name: Wait for HAPI FHIR
+        run: |
+          for port in 8080 8081; do
+            up=no
+            for _ in $(seq 1 90); do
+              if curl -sf "http://localhost:${port}/fhir/metadata" > /dev/null; then up=yes; break; fi
+              sleep 5
+            done
+            [ "$up" = yes ] || { echo "HAPI FHIR on port ${port} did not start" >&2; exit 1; }
+            echo "HAPI FHIR is up on port ${port}"
+          done
+      - name: Fetch the JP packages (clinosim terminology fetch)
+        uses: ./.github/actions/fetch-terminology
+        with:
+          args: --country jp
+          cache-name: jp
+      - name: Generate the cohorts (p=50 seed=42)
+        run: |
+          clinosim simulate --country US -p 50 -s 42 --format fhir-r4 -o cohort/us
+          clinosim simulate --country JP -p 50 -s 42 --format fhir-r4 -o cohort/jp
+      - name: Dry run (Bundles written, nothing sent)
+        run: |
+          clinosim load cohort/us --dry-run bundles/us
+          test -n "$(ls bundles/us)"
+      - name: Load and compare counts
+        run: |
+          set -euo pipefail
+          status=0
+          for pair in us:8080 jp:8081; do
+            loc=${pair%%:*}
+            BASE="http://localhost:${pair##*:}/fhir"
+            clinosim load "cohort/${loc}" --server "$BASE"
+            for f in "cohort/${loc}"/fhir_r4/*.ndjson; do
+              rt=$(basename "$f" .ndjson)
+              expected=$(grep -c . "$f")
+              actual=$(curl -sf "${BASE}/${rt}?_summary=count" | python3 -c 'import json,sys; print(json.load(sys.stdin)["total"])')
+              echo "${loc} ${rt}: ndjson=${expected} server=${actual}"
+              if [ "$expected" != "$actual" ]; then echo "::error::${loc} ${rt}: expected ${expected}, server has ${actual}"; status=1; fi
+            done
+          done
+          exit $status

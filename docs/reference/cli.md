@@ -200,6 +200,25 @@ day-N vs day-M append). Runs on already-exported FHIR directories.
 | `--old-cursor DATE` | old dir name | Previous cursor date (for the summary) |
 | `--new-cursor DATE` | new dir name | Current cursor date (for the summary) |
 
+## `clinosim load` — send FHIR NDJSON to a FHIR server
+
+Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles of `PUT <type>/<id>` entries, in a load order where most references point at resources already loaded. Uses only the standard FHIR REST interface; see [Loading into a FHIR server](../fhir-server-ingestion.md).
+
+| Option | Default | Description |
+|---|---|---|
+| `OUTPUT_DIR` | **required** | Output directory of a run |
+| `--server URL` | required unless `--dry-run` | FHIR base URL |
+| `--batch-size N` | 200 | Resources per Bundle |
+| `--method transaction\|batch` | `transaction` | Bundle type |
+| `--header "Name: value"` | none | Extra HTTP header; repeatable; values are never printed |
+| `--bearer-token-env VAR` | none | Environment variable that holds a bearer token |
+| `--types A,B` | all present | Resource types to load |
+| `--dry-run DIR` | off | Write the Bundles to `DIR` as numbered JSON files; send nothing |
+| `--timeout SEC`, `--max-retries N` | 120, 5 | Request timeout; retries per Bundle on 429/502/503/504 or a dropped connection |
+| `--continue-on-error` | off | Keep going after a failed Bundle |
+
+Exit code 0 only when every entry was accepted. Defaults live in `clinosim/config/fhir_load.yaml`.
+
 ## `clinosim regenerate-goldens`
 
 Regenerates the reference narrative documents (goldens) that the regression tests compare

@@ -42,6 +42,7 @@ _LOCALE_KINDS = {"display-table", "translation-table", "phrase-catalog", "refere
 _DIRECT_PARSES = {
     "dataset/__init__.py": 1,  # dataset preset spec
     "determinism.py": 1,  # determinism configuration
+    "simulator/fhir_load.py": 1,  # `clinosim load` configuration
     "modules/document/narrative/semantic_check.py": 1,  # a narrative file passed in by the caller
     "modules/healthcare_system/loader.py": 1,  # healthcare-system configuration
     "modules/llm_service/factory.py": 1,  # LLM service configuration

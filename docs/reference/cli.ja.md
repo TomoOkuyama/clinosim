@@ -196,6 +196,25 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。
 | `--old-cursor DATE` | old ディレクトリ名 | 前 cursor 日付 (サマリ用) |
 | `--new-cursor DATE` | new ディレクトリ名 | 現 cursor 日付 (サマリ用) |
 
+## `clinosim load` — FHIR NDJSON を FHIR サーバに送る
+
+`<output dir>/fhir_r4/*.ndjson` を、`PUT <type>/<id>` エントリの transaction Bundle として FHIR R4 サーバに送ります。reference の多くがロード済みのリソースを指すロード順で送ります。標準の FHIR REST インターフェースだけを使います。詳細は [FHIR サーバへの読み込み](../fhir-server-ingestion.ja.md) を参照。
+
+| Option | Default | 説明 |
+| --- | --- | --- |
+| `OUTPUT_DIR` | **必須** | 実行の出力ディレクトリ |
+| `--server URL` | `--dry-run` 以外で必須 | FHIR ベース URL |
+| `--batch-size N` | 200 | Bundle あたりのリソース数 |
+| `--method transaction\|batch` | `transaction` | Bundle の種類 |
+| `--header "Name: value"` | なし | 追加の HTTP ヘッダ。繰り返し指定可。値は表示しない |
+| `--bearer-token-env VAR` | なし | bearer トークンを保持する環境変数 |
+| `--types A,B` | 存在する全型 | ロードするリソース型 |
+| `--dry-run DIR` | off | Bundle を番号付き JSON として `DIR` に書き出し、何も送信しない |
+| `--timeout SEC`, `--max-retries N` | 120, 5 | リクエストのタイムアウト。429/502/503/504 や接続断での Bundle ごとの再試行回数 |
+| `--continue-on-error` | off | Bundle が失敗しても続行 |
+
+終了コード 0 は全エントリが受理されたときだけです。既定値は `clinosim/config/fhir_load.yaml` にあります。
+
 ## `clinosim regenerate-goldens`
 
 回帰テストが比較の基準とする叙述文書 (golden) を、

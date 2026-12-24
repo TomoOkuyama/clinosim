@@ -51,7 +51,48 @@ PHQ-9 depression, exercise); JP output has none of them.
 Each `.ndjson` is one FHIR resource per line. `manifest.json` is the
 Bulk Data descriptor pointing at those files.
 
+## Recommended: `clinosim load`
+
+`clinosim load` sends the cohort to any FHIR R4 server through the standard REST interface, with no server-specific code. It reads `fhir_r4/*.ndjson` line by line (a large cohort is never held in memory), builds transaction Bundles of `PUT [type]/[id]` entries (ids and references stay exactly as generated), and POSTs them to the server base in the load order of `clinosim/config/fhir_load.yaml` (the order of the curl loops below). Types that the cohort does not contain are skipped.
+
+Look at what would be sent first. A dry run writes the Bundles as numbered JSON files and sends nothing:
+
+```bash
+clinosim load jp-100 --dry-run /tmp/jp-100-bundles
+```
+
+Then load:
+
+```bash
+clinosim load jp-100 --server http://localhost:8080/fhir
+```
+
+The command prints one line per resource type (sent, succeeded, failed, with the first error messages) and exits with 0 only when every entry was accepted.
+
+| Option | Default | Description |
+|---|---|---|
+| `--server URL` | required unless `--dry-run` | FHIR base URL |
+| `--batch-size N` | 200 | Resources per Bundle |
+| `--method transaction\|batch` | `transaction` | `transaction` is accepted or rejected as a whole; `batch` lets each entry succeed or fail on its own |
+| `--header "Name: value"` | none | Extra HTTP header; repeatable |
+| `--bearer-token-env VAR` | none | Read a bearer token from the environment variable `VAR` (keeps it out of shell history) |
+| `--types A,B` | all present | Load only these resource types |
+| `--dry-run DIR` | off | Write the Bundles to `DIR` and send nothing |
+| `--timeout`, `--max-retries` | 120 s, 5 | Request timeout and retries per Bundle |
+| `--continue-on-error` | off | Keep going after a failed Bundle (the exit code is still non-zero) |
+
+Requests that fail with 429, 502, 503 or 504, or with a dropped connection, are retried with exponential backoff; a `Retry-After` header from the server is honoured. Header values and tokens are never printed, not even in error messages.
+
+```bash
+export FHIR_TOKEN=...   # the token itself never appears on the command line
+clinosim load jp-100 --server https://fhir.example.org/fhir --bearer-token-env FHIR_TOKEN
+```
+
+If the server rejects a reference to a resource that has not been loaded yet, the command says so and names the setting to change (see [Server configuration notes](#server-configuration-notes)); it does not rewrite references.
+
 ## Option A — Local HAPI FHIR (Docker)
+
+The curl loops in step 2 below do by hand what `clinosim load` does; they remain as a fallback when you cannot run clinosim next to the server.
 
 ### 1. Start the server
 
@@ -271,6 +312,14 @@ If your server does not implement `$import`, the `PUT` approaches from
 Option A (one request per resource, or transaction Bundles of `PUT`
 entries) work on any server that supports update-as-create, at the cost
 of higher wire overhead.
+
+## Server configuration notes
+
+`clinosim load` uses only the standard FHIR REST interface, so the server decides a few things. Check these before a large load.
+
+- **References to resources not loaded yet.** Some clinosim references point forward whatever the order (see [Why load order alone is not enough](#why-load-order-alone-is-not-enough)). A server that checks references on write rejects them. On **HAPI FHIR** set `hapi.fhir.enforce_referential_integrity_on_write=false` (an environment variable of the Docker image, as in Option A). A nightly CI job loads a small US and a small JP cohort with `clinosim load` into a pinned HAPI FHIR image started with this setting and checks that the resource counts equal the NDJSON line counts.
+- **Client-assigned ids.** The loader sends `PUT [type]/[id]`, so the server must accept update-as-create. HAPI FHIR does for ids that are not purely numeric, which covers every clinosim id.
+- **Other products** (for example InterSystems IRIS for Health). The id policy, the reference check on write, profile validation and the maximum Bundle size are product settings. See the vendor documentation; this guide states no behaviour of such products that it has not verified. If a server limits the Bundle size, lower `--batch-size`.
 
 ## Troubleshooting
 
