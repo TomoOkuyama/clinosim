@@ -1,0 +1,81 @@
+# What it is: The settings of `clinosim load`, the command that sends a generated FHIR cohort (the NDJSON files in
+#   <output dir>/fhir_r4) to a FHIR server through the standard FHIR REST interface.
+# Affects: Only how the cohort is sent to a server: which resource types go first, how many resources travel in one
+#   request, and how failed requests are retried. It never changes a generated record.
+# Read by: clinosim/simulator/fhir_load.py (the command-line options of `clinosim load` override the defaults here).
+# How to edit: Text edit only. Keep every resource type clinosim can write in load_order; a type that is missing there
+#   is still sent, but after all the listed ones. Do not rename a type.
+# Units: Counts are numbers of resources or attempts; times are seconds.
+# Source: Modelling choice of this tool. The order follows docs/fhir-server-ingestion.md.
+# Terms: Transaction Bundle = one FHIR request that carries many resources and is accepted or rejected as a whole.
+#   Batch Bundle = the same, but every entry succeeds or fails on its own. Retry-After = an HTTP header in which a
+#   busy server says how many seconds to wait. More: docs/reference/glossary.md.
+#
+# Notes:
+#   The order puts the resources that others point at first (organisations, practitioners, patients) and the
+#   resources that point at many others (documents, compositions) last. Some references still point forward
+#   (an Encounter lists its Conditions, a Condition points back at its Encounter), so the server must accept a
+#   reference to a resource not loaded yet; see "Server configuration notes" in docs/fhir-server-ingestion.md.
+
+# The order in which resource types are sent. A type with no file in the output is skipped.
+load_order:
+  - Organization
+  - Endpoint
+  - Practitioner
+  - Location
+  - PractitionerRole
+  - Patient
+  - RelatedPerson
+  - Coverage
+  - Device
+  - Encounter
+  - Condition
+  - AllergyIntolerance
+  - FamilyMemberHistory
+  - Immunization
+  - ServiceRequest
+  - Specimen
+  - QuestionnaireResponse
+  - Observation
+  - ImagingStudy
+  - DiagnosticReport
+  - MedicationRequest
+  - MedicationAdministration
+  - MedicationDispense
+  - MedicationStatement
+  - Procedure
+  - DeviceUseStatement
+  - ClinicalImpression
+  - CareTeam
+  - Goal
+  - CarePlan
+  - DocumentReference
+  - Composition
+  - Provenance
+
+# How many resources one Bundle carries when --batch-size is not given.
+default_batch_size: 200
+
+# Bundle type when --method is not given: "transaction" (all or nothing per Bundle) or "batch" (each entry on its own).
+default_method: transaction
+
+# Seconds to wait for the server to answer one request before the attempt counts as failed.
+request_timeout_seconds: 120
+
+# How many times one Bundle is sent again after a retryable failure (so up to this many plus one attempts).
+max_retries: 5
+
+# Wait before the first retry, in seconds; each further retry doubles it.
+backoff_initial_seconds: 1.0
+
+# The longest wait between two attempts, in seconds. A Retry-After from the server is also capped at this.
+backoff_max_seconds: 60.0
+
+# HTTP status codes that mean "try again later". A dropped connection or a timeout is always retried as well.
+retry_status_codes: [429, 502, 503, 504]
+
+# How many error messages are kept and shown for each resource type in the summary.
+error_messages_per_type: 3
+
+# Longest error message kept, in characters.
+error_message_max_chars: 400

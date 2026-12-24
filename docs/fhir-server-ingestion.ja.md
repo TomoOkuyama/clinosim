@@ -50,7 +50,48 @@ US コホートには `Goal.ndjson` と `CarePlan.ndjson` (治療目標と、慢
 各 `.ndjson` は 1 行 1 FHIR リソース。`manifest.json` はそれら
 ファイルを指す Bulk Data descriptor。
 
+## 推奨: `clinosim load`
+
+`clinosim load` は、標準の FHIR REST インターフェースだけを使って、任意の FHIR R4 サーバにコホートを送ります (サーバ固有のコードはありません)。`fhir_r4/*.ndjson` を 1 行ずつ読み (大きなコホートでもメモリに全体を載せません)、`PUT [type]/[id]` エントリの transaction Bundle を作り (id と reference は生成されたまま)、`clinosim/config/fhir_load.yaml` のロード順 (下の curl ループ と同じ順) でサーバのベース URL に POST します。コホートに含まれない型は飛ばします。
+
+まず、何が送られるかを確認します。dry run は Bundle を番号付き JSON ファイルとして書き出し、何も送信しません。
+
+```bash
+clinosim load jp-100 --dry-run /tmp/jp-100-bundles
+```
+
+次に、ロードします。
+
+```bash
+clinosim load jp-100 --server http://localhost:8080/fhir
+```
+
+コマンドはリソース型ごとに 1 行 (送信数・成功数・失敗数と、先頭のエラーメッセージ) を表示し、全エントリが受理されたときだけ終了コード 0 で終わります。
+
+| オプション | 既定値 | 説明 |
+|---|---|---|
+| `--server URL` | `--dry-run` 以外で必須 | FHIR ベース URL |
+| `--batch-size N` | 200 | Bundle あたりのリソース数 |
+| `--method transaction\|batch` | `transaction` | `transaction` は Bundle 全体で受理・拒否され、`batch` は各エントリが個別に成否を持つ |
+| `--header "Name: value"` | なし | 追加の HTTP ヘッダ。繰り返し指定可 |
+| `--bearer-token-env VAR` | なし | 環境変数 `VAR` から bearer トークンを読む (シェル履歴に残さないため) |
+| `--types A,B` | 存在する全型 | 指定したリソース型だけをロード |
+| `--dry-run DIR` | off | Bundle を `DIR` に書き出し、何も送信しない |
+| `--timeout`, `--max-retries` | 120 秒, 5 | リクエストのタイムアウトと、Bundle ごとの再試行回数 |
+| `--continue-on-error` | off | Bundle が失敗しても続行 (終了コードは非ゼロのまま) |
+
+429・502・503・504 または接続断で失敗したリクエストは、指数バックオフで再試行します。サーバが `Retry-After` を返したときはそれに従います。ヘッダの値とトークンは、エラーメッセージの中も含めて一切表示しません。
+
+```bash
+export FHIR_TOKEN=...   # トークン自体はコマンドラインに現れない
+clinosim load jp-100 --server https://fhir.example.org/fhir --bearer-token-env FHIR_TOKEN
+```
+
+サーバが、まだロードされていないリソースへの reference を拒否した場合は、そのことと変更すべき設定名を表示します ([サーバ設定のメモ](#サーバ設定のメモ) 参照)。reference を書き換えることはしません。
+
 ## Option A — Local HAPI FHIR (Docker)
+
+以下の手順 2 の curl ループは、`clinosim load` が行うことを手作業で行うものです。サーバの隣で clinosim を実行できない場合のフォールバックとして残してあります。
 
 ### 1. サーバ起動
 
@@ -271,6 +312,14 @@ FHIR R4 Bulk Data Access
 手法 (リソースごとの 1 リクエスト、または `PUT` エントリの
 transaction Bundle) は update-as-create をサポートする任意のサーバ
 で動作しますが、wire オーバーヘッドが高くなります。
+
+## サーバ設定のメモ
+
+`clinosim load` は標準の FHIR REST インターフェースだけを使うため、いくつかの点はサーバ側の設定で決まります。大きなロードの前に確認してください。
+
+- **まだロードされていないリソースへの reference。** clinosim の reference には、ロード順に関わらず前方を指すものがあります ([ロード順だけでは足りない理由](#ロード順だけでは足りない理由) 参照)。書き込み時に reference を検査するサーバは、これを拒否します。**HAPI FHIR** では `hapi.fhir.enforce_referential_integrity_on_write=false` を設定します (Option A のとおり、Docker イメージの環境変数)。ナイトリーの CI ジョブが、この設定で起動した固定バージョンの HAPI FHIR イメージに、小さな US と JP のコホートを `clinosim load` でロードし、リソース数が NDJSON の行数と一致することを確認します。
+- **クライアントが付ける id。** ローダは `PUT [type]/[id]` を送るため、サーバは update-as-create を受け付ける必要があります。HAPI FHIR は、数字だけではない id なら受け付け、clinosim の id はすべてこれに当たります。
+- **その他の製品** (例: InterSystems IRIS for Health)。id の方針、書き込み時の reference 検査、プロファイル検証、Bundle の最大サイズは製品の設定です。ベンダーの文書を参照してください。本ガイドは、確認していない製品の挙動を記述しません。サーバが Bundle のサイズを制限している場合は `--batch-size` を小さくします。
 
 ## トラブルシューティング
 
