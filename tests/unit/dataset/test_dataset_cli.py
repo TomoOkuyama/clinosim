@@ -168,3 +168,49 @@ def test_wheel_config_ships_the_presets() -> None:
     cfg = tomllib.loads((_REPO_ROOT / "pyproject.toml").read_text())
     force = cfg["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
     assert force.get("datasets") == "clinosim/dataset/presets"
+
+
+def _write_preset(root, seed):
+    """Write a minimal one-preset manifest tree with the given seed under ``root``."""
+    d = root / "p"
+    d.mkdir()
+    (d / "spec.yaml").write_text(
+        f"name: p\ndescription: d\ncountry: US\npopulation: 1\nseed: {seed}\n"
+        "start: 2024-01-01\nend: 2024-12-31\nformat: fhir-r4\n",
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.parametrize("seed", [0, 4294967295])
+def test_manifest_seed_bounds_accepted(tmp_path, seed):
+    """The ends of the seed range load."""
+    _write_preset(tmp_path, seed)
+    assert load_preset("p", presets_dir=tmp_path).seed == seed
+
+
+@pytest.mark.parametrize("seed", [-1, 4294967296])
+def test_manifest_seed_out_of_range_rejected(tmp_path, seed):
+    """A seed outside [0, 2**32 - 1] is rejected naming the range."""
+    _write_preset(tmp_path, seed)
+    with pytest.raises(ValueError, match=r"\[0, 4294967295\]"):
+        load_preset("p", presets_dir=tmp_path)
+
+
+@pytest.mark.parametrize("seed", ["-1", "4294967296", "abc"])
+def test_simulate_seed_out_of_range_is_usage_error(seed, capsys, monkeypatch):
+    """`simulate --seed` outside the range exits with a usage error naming the range."""
+    from clinosim.simulator.cli import main
+
+    monkeypatch.setattr("sys.argv", ["clinosim", "simulate", "--seed", seed])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 2
+    assert "[0, 4294967295]" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("seed", ["0", "4294967295"])
+def test_simulate_seed_bounds_parse(seed):
+    """The ends of the range parse as seeds."""
+    from clinosim.simulator.cli_common import seed_arg
+
+    assert seed_arg(seed) == int(seed)

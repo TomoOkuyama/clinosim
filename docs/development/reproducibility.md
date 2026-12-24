@@ -48,6 +48,7 @@ Per AD-16 ([design principles](../architecture/design-principles.md)):
 
 - Every module derives a sub-seed from a master seed; no
   `random.random()` or global RNG state.
+- `--seed` is an integer in `[0, 4294967295]` (`0` to `2**32 - 1`) in every command, and the `seed` of a dataset manifest follows the same range. Derived sub-seeds fold the seed into `[0, 2**32)`, so two seeds that differ by a multiple of `2**32` would share their derived streams; an out-of-range value is a usage error.
 - Determinism means the same options (seed, population, dates,
   country, knobs) give byte-identical output on any machine (AD-74; the
   per-order lab RNG isolation of AD-59 is retired). A change

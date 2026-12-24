@@ -12,6 +12,7 @@ import sys
 from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
+from clinosim.simulator.cli_common import seed_arg
 
 
 def _country_from_cif_metadata(cif_dir: str) -> str | None:
@@ -353,7 +354,7 @@ def register_narrate(sub: argparse._SubParsersAction) -> None:
             "Explicit --set-current / --no-set-current always wins"
         ),
     )
-    nr.add_argument("--seed", type=int, default=42, help="RNG seed for determinism")
+    nr.add_argument("--seed", type=seed_arg, default=42, help="RNG seed for determinism, an integer in [0, 4294967295]")
     nr.add_argument(
         "--patient-filter",
         default=None,

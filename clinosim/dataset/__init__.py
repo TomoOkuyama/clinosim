@@ -31,6 +31,8 @@ from pathlib import Path
 
 import yaml
 
+from clinosim.seeding import validate_seed
+
 __all__ = [
     "DatasetPreset",
     "add_dataset_subparser",
@@ -120,7 +122,7 @@ def load_preset(name: str, presets_dir: Path | None = None) -> DatasetPreset:
         description=str(raw["description"]),
         country=str(raw["country"]),
         population=int(raw["population"]),
-        seed=int(raw["seed"]),
+        seed=validate_seed(int(raw["seed"])),
         start=str(raw["start"]),
         end=str(raw["end"]),
         format=str(raw["format"]),

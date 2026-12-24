@@ -50,6 +50,7 @@ AD-16 ([設計原則](../architecture/design-principles.ja.md)) より:
 
 - 各モジュールは master seed から sub-seed を派生; `random.random()`
   やグローバル RNG state 禁止。
+- `--seed` は全コマンドで `[0, 4294967295]` (`0` から `2**32 - 1`) の整数、dataset manifest の `seed` も同じ範囲。派生 sub-seed は seed を `[0, 2**32)` に畳み込むため、`2**32` の倍数だけ異なる 2 つの seed は派生ストリームを共有してしまう。範囲外の値は usage error。
 - 決定性とは、同じオプション (シード・人口・日付・国・各種ノブ) なら
   どのマシンでも出力がバイト一致することである (AD-74。AD-59 の
   per-order lab RNG 分離は廃止)。コード・YAML・オプションの

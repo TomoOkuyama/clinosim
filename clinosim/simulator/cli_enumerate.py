@@ -10,7 +10,7 @@ from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import supported_countries
-from clinosim.simulator.cli_common import _print_summary, _run_exports
+from clinosim.simulator.cli_common import _print_summary, _run_exports, seed_arg
 
 
 def _run_enumerate(args: Any) -> None:
@@ -149,7 +149,12 @@ def register(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Emit both JP and US patients in one run (approximately doubles the case count).",
     )
-    en.add_argument("--seed", type=int, default=42, help="Base seed for deterministic sub-seed derivation.")
+    en.add_argument(
+        "--seed",
+        type=seed_arg,
+        default=42,
+        help="Base seed for deterministic sub-seed derivation, an integer in [0, 4294967295].",
+    )
     en.add_argument(
         "--yes-large",
         action="store_true",

@@ -9,14 +9,26 @@ imported by `cli.py::main()` without creating a cycle.
 
 from __future__ import annotations
 
+import argparse
 import os
 from typing import Any
 
+from clinosim.seeding import SEED_MAX, SEED_MIN, validate_seed
 from clinosim.types.encounter import EncounterType
 from clinosim.types.output import CIFDataset, CIFPatientRecord
 
 # Back-compat alias: legacy "--format fhir" means FHIR R4.
 _FORMAT_ALIASES = {"fhir": "fhir-r4"}
+
+
+def seed_arg(text: str) -> int:
+    """argparse ``type=`` for ``--seed``: an integer in ``[0, 2**32 - 1]``, otherwise a usage error naming the range."""
+    try:
+        return validate_seed(int(text))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"invalid seed {text!r}: must be an integer in [{SEED_MIN}, {SEED_MAX}]"
+        ) from exc
 
 
 # ---- _validate_formats (moved from cli.py) ----
