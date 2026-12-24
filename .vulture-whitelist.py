@@ -1241,3 +1241,4 @@ _.from_gestational_week  # pregnancy rule field, read through the validated dict
 _.external_cause  # EncounterConditionProtocol field: validated at load, read by key by simulator.injury_coding.external_cause_code (Issue #5086)
 _.persistent_id  # pickle.Pickler hook, called by pickle (simulator/state/store.py)
 _.persistent_load  # pickle.Unpickler hook, called by pickle (simulator/state/store.py)
+_.schema  # Checkpoint field: written to checkpoint.json by dataclasses.asdict, checked by key in read_checkpoint (simulator/state/checkpoint.py)
