@@ -11,6 +11,13 @@ patient population ≠ general population, so some prevalences
 
 Usage:
     python scripts/verify_medical_stats.py <out_dir> {US|JP}
+    python scripts/verify_medical_stats.py --multi {US|JP} <dir_seed_a> <dir_seed_b> ...
+
+``--multi`` judges every band over several cohorts of one country (one per
+seed, for example 42, 7 and 123): it runs the single-cohort report on each and
+prints, per band, the minimum, median and maximum and the OK / OK-HC / OUT
+verdict of the median (see ``medical_stats_multiseed.py``). A band with few
+cases moves between seeds, so a checkpoint is judged on the median and the range.
 
 The drug-safety section counts a major or contraindicated pair only between
 MedicationRequests whose periods overlap (``authoredOn`` to the dispense
@@ -32,6 +39,12 @@ import sys
 from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
+
+if len(sys.argv) > 1 and sys.argv[1] == "--multi":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from medical_stats_multiseed import run_multi
+
+    sys.exit(run_multi(sys.argv[2], sys.argv[3:]) if len(sys.argv) > 2 else "usage: --multi {US|JP} <dir> ...")
 
 OUT = Path(sys.argv[1])
 COUNTRY = sys.argv[2].upper()

@@ -32,7 +32,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 - [ ] Whole-cohort data-quality review of the fresh cohorts (structural, temporal, causal, longitudinal, locale, terminology, narrative, document density) and a per-patient review of a stratified sample; every confirmed problem is filed as an issue and triaged as release blocker or not.
 - [ ] Determinism: generate the same cohort twice from the release commit with the same options; the outputs are byte-identical except the files that record the generation time (`cif/metadata.json`, the narrative manifest, `fhir_r4/_generator_metadata.json`, `fhir_r4/manifest.json`).
 - [ ] Every issue fixed since the previous tag is re-checked on the fresh cohorts (the violation count it reported is now zero or explained).
-- [ ] `python scripts/verify_medical_stats.py <cohort_dir> <US|JP>` on both cohorts; prevalence, LOS, mortality and event rates stay within their target bands, and every metric that moved is explained by a CHANGELOG entry.
+- [ ] `python scripts/verify_medical_stats.py <cohort_dir> <US|JP>` on both cohorts; prevalence, LOS, mortality and event rates stay within their target bands, and every metric that moved is explained by a CHANGELOG entry. A band with few cases (sepsis, pneumonia) moves between seeds, so judge it over several seeds: `python scripts/verify_medical_stats.py --multi <US|JP> <dir_seed_42> <dir_seed_7> <dir_seed_123>` prints the minimum, median and maximum of every band and the OK / OK-HC / OUT verdict of the median.
 
 ## 4. Changes against the previous release are explained
 
