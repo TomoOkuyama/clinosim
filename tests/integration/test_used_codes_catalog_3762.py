@@ -5,7 +5,9 @@ the same sets independently, by scanning the NDJSON written by the same export,
 at the six locations a downstream loader checks:
 ``MedicationRequest.medicationCodeableConcept`` (with the route text of
 ``dosageInstruction[0]``), ``Observation.code``, ``ImagingStudy.procedureCode``,
-``Condition.code``, ``Procedure.code`` and ``DocumentReference.type``. Every
+``Condition.code``, ``Procedure.code`` and ``DocumentReference.type``, and (Issue #5128)
+the medication of ``MedicationAdministration`` and ``MedicationDispense`` and the
+``reasonCode`` of ``Encounter``, ``Procedure`` and ``MedicationAdministration``. Every
 code found must be in the catalog and every catalog entry of those kinds must
 be found in the data. It also checks that ``fhir_r4/`` holds only what it held
 before (files and per-resource key sets), and that ``cif/metadata.json`` points
@@ -67,6 +69,29 @@ def _scan_six_locations(fhir_dir: str) -> set[tuple]:
             for coding in (res.get(element) or {}).get("coding") or []:
                 if coding.get("code"):
                     found.add((coding.get("system") or "", coding["code"], route))
+    # Issue #5128: the medication of an administration and a dispense (route from
+    # dosage.route / dosageInstruction[0].route) and the reason codes that are diagnoses.
+    for rtype in ("MedicationAdministration", "MedicationDispense"):
+        path = os.path.join(fhir_dir, f"{rtype}.ndjson")
+        if not os.path.exists(path):
+            continue
+        for res in _ndjson(path):
+            dosage = (
+                res.get("dosage") if rtype == "MedicationAdministration" else (res.get("dosageInstruction") or [{}])[0]
+            )
+            route = ((dosage or {}).get("route") or {}).get("text")
+            for coding in (res.get("medicationCodeableConcept") or {}).get("coding") or []:
+                if coding.get("code"):
+                    found.add((coding.get("system") or "", coding["code"], route))
+    for rtype in ("Encounter", "Procedure", "MedicationAdministration"):
+        path = os.path.join(fhir_dir, f"{rtype}.ndjson")
+        if not os.path.exists(path):
+            continue
+        for res in _ndjson(path):
+            for concept in res.get("reasonCode") or []:
+                for coding in concept.get("coding") or []:
+                    if coding.get("code"):
+                        found.add((coding.get("system") or "", coding["code"], None))
     path = os.path.join(fhir_dir, "ImagingStudy.ndjson")
     if os.path.exists(path):
         for res in _ndjson(path):

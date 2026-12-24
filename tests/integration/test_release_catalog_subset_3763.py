@@ -6,6 +6,11 @@ and must not meet a code in the data that is not in it. The two are compared on
 ``(resource, element, system, code, route)``: the kind of an Observation code
 (lab, vital sign, nursing score, other) is a finer label than the release
 reference data attributes everywhere, the element is not.
+
+The catch-all ``coded-element`` kind and the ``unit`` kind are left out: the release
+catalog cannot enumerate every element a coding or a Quantity appears at (extensions,
+dose and duration quantities, reference ranges), so it lists only the ones its
+resources carry. Every other kind keeps the subset invariant.
 """
 
 from __future__ import annotations
@@ -23,8 +28,16 @@ from clinosim.types.config import SimulatorConfig
 pytestmark = pytest.mark.integration
 
 
+# Kinds the release catalog does not enumerate completely (see the module docstring).
+NOT_ENUMERATED_KINDS = {"coded-element", "unit"}
+
+
 def _keys(lines) -> set[tuple]:
-    return {(x["resource"], x["element"], x["system"], x["code"], x.get("route")) for x in lines}
+    return {
+        (x["resource"], x["element"], x["system"], x["code"], x.get("route"))
+        for x in lines
+        if x["kind"] not in NOT_ENUMERATED_KINDS
+    }
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
