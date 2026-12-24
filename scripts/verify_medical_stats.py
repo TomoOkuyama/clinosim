@@ -174,7 +174,10 @@ BENCH = {
         # screening prevalence of the Japanese Society of Nephrology 2018 estimate, band 10-18 %).
         # Table 159: 666 thousand patients, 0.34 / 0.97 / 1.35 % of the population at ages 40-59 /
         # 60-69 / 70 and over, 0.79 % averaged over adults of the cohort's ages. The band runs from
-        # about 0.7 to 1.6 times that.
+        # about 0.7 to 1.6 times that. The count behind the figure is small: a 1,000-person cohort has
+        # 3 to 15 adults with CKD (0.4 to 2.0 %, seeds 42 / 7 / 123 of 2023-2025), so the median of
+        # three seeds is noisy; a 4,000-person cohort (seed 42) read 1.02 % (29 of 2,845 adults),
+        # inside the band (Issue #5149).
         "ckd_adult_prev_pct": (0.5, 1.3),
         "cad_adult_prev_pct": (3, 7),
         "chf_adult_prev_pct": (1.5, 4),
