@@ -6,15 +6,19 @@ Reads ``cif/structural/patients`` of both cohort directories, pairs the records 
 encounter) and counts the records that differ by class. A record that differs in several classes counts once, under
 the first class of this list that matches; ``also`` counts every record that shows the class at all:
 
-1. open-at-end stay changed: an encounter's status, discharge, disposition, discharging physician or discharge
-   prescription differs, or a stay open at the end date (either side) differs in its hospital course;
-2. item after the end day removed: a dated list (orders, vital signs, administrations, procedures, ...) differs in
-   length;
-3. result withheld: an order's result or status differs (a result reported after the end day);
+1. open-at-end stay changed: on a stay open at the end date (either side), an encounter's status, discharge,
+   disposition or discharging physician, the discharge prescription or the hospital course differs;
+2. item after the end day removed: a dated list (orders, vital signs, administrations, procedures, ...) lost items,
+   every one dated after the end day, and gained none;
+3. result withheld: an order differs only in its result and status, and the new order holds no result where the old
+   one held one;
 4. death date changed: the death fields of the patient or the record differ;
 5. newborn name: the patient's name differs;
 6. record only in old; 7. record only in new;
-8. other: any other difference; every example prints the fields that differ.
+8. other: any difference no class above explains, including a stay-level change on a closed stay, an order field
+   other than result and status, and items removed that are dated by the end day or added. It is also counted
+   independently of the first-match order ("records with any unexplained field"), split into the open stay itself,
+   another record of a patient with an open stay, and neither.
 
 The script prints three example encounter ids per class, so a class can be inspected by hand.
 """
@@ -96,19 +100,23 @@ def _first_date(item: Any) -> str:
     return min(dates) if dates else ""
 
 
-def _only_in_one(old: list[Any], new: list[Any]) -> list[Any]:
-    """The items present on one side only (compared as sorted JSON)."""
+def _only_in_one(old: list[Any], new: list[Any]) -> tuple[list[Any], list[Any]]:
+    """The items present only in ``old`` and only in ``new`` (compared as sorted JSON)."""
     ko = Counter(json.dumps(x, sort_keys=True) for x in old)
     kn = Counter(json.dumps(x, sort_keys=True) for x in new)
-    return [json.loads(k) for k in list((ko - kn).elements()) + list((kn - ko).elements())]
+    return [json.loads(k) for k in (ko - kn).elements()], [json.loads(k) for k in (kn - ko).elements()]
 
 
 def classify(old: dict[str, Any], new: dict[str, Any], end: str) -> tuple[set[str], list[str], list[str]]:
     """The classes in which two records differ, the paths no class explains, and removed items dated by the end day.
 
-    Every top-level field and every encounter field is taken into account by one class; what no class takes is
-    listed in the second element. The third lists the items that exist on one side only and carry a date by the
-    end day (a removal would then not be a cut at the end day).
+    Every top-level field and every encounter field is taken into account by one class, and only when the
+    class's own condition holds: a stay-level change counts as "open-at-end" only for a stay open at the end date
+    (either side), an order change as "result withheld" only when every changed order field is ``result`` or
+    ``status``, a length difference of a dated list as "item removed" only when the items exist only in the old
+    record and every one is dated after the end day. What no class takes is listed in the second element (an
+    unexplained path, which makes the record "other"). The third lists the one-sided items dated by the end day
+    (``list:date``), which are never a cut at the end day.
     """
     found: set[str] = set()
     unexplained: list[str] = []
@@ -116,60 +124,65 @@ def classify(old: dict[str, Any], new: dict[str, Any], end: str) -> tuple[set[st
     seen = set(old) | set(new)
     open_stay = _is_open(old, end) or _is_open(new, end)
 
+    def stay_level(path: str) -> None:
+        """A stay-level difference: the open-stay class on an open stay, else unexplained."""
+        if open_stay:
+            found.add(CLASSES[0])
+        else:
+            unexplained.append(path)
+
     old_enc, new_enc = old.get("encounters", []), new.get("encounters", [])
     if len(old_enc) != len(new_enc):
-        found.add(CLASSES[0])
+        unexplained.append("encounters (count)")
     for eo, en in zip(old_enc, new_enc):
         for key in set(eo) | set(en):
             if _differs(eo.get(key), en.get(key)):
                 if key in ENCOUNTER_FIELDS:
-                    found.add(CLASSES[0])
+                    stay_level(f"encounters[].{key}")
                 else:
                     unexplained.append(f"encounters[].{key}")
     seen.discard("encounters")
 
-    if _differs(old.get("discharge_prescription"), new.get("discharge_prescription")):
-        found.add(CLASSES[0])
     seen.discard("discharge_prescription")
+    if _differs(old.get("discharge_prescription"), new.get("discharge_prescription")):
+        stay_level("discharge_prescription")
     for key in COURSE_FIELDS:
         seen.discard(key)
         if _differs(old.get(key), new.get(key)):
-            if open_stay:
-                found.add(CLASSES[0])
-            else:
-                unexplained.append(key)
+            stay_level(key)
 
-    withheld = _differs(old.get("orders"), new.get("orders")) and len(old.get("orders", [])) == len(
-        new.get("orders", [])
-    )
-    if withheld:
-        found.add(CLASSES[2])
-        for oo, no in zip(old["orders"], new["orders"]):
+    old_orders, new_orders = old.get("orders", []), new.get("orders", [])
+    withheld = False
+    if len(old_orders) == len(new_orders):
+        for oo, no in zip(old_orders, new_orders):
             changed = {k for k in set(oo) | set(no) if _differs(oo.get(k), no.get(k))}
-            if not changed <= {"result", "status"}:
-                unexplained.append("orders[]." + ",".join(sorted(changed - {"result", "status"})))
+            if (
+                changed
+                and changed <= {"result", "status"}
+                and oo.get("result") is not None
+                and no.get("result") is None
+            ):
+                withheld = True
+            elif changed:
+                unexplained.append("orders[]." + ",".join(sorted(changed - {"status"}) or ["status"]))
+        if withheld:
+            found.add(CLASSES[2])
     seen.discard("orders")
     for key in DATED_LISTS:
-        if key == "orders":
-            continue
         seen.discard(key)
-        lo, ln = old.get(key, []), new.get(key, [])
-        if key == "lab_results" and withheld and _differs(lo, ln):
+        lo, ln = (old_orders, new_orders) if key == "orders" else (old.get(key, []), new.get(key, []))
+        if not _differs(lo, ln) or (key == "orders" and len(lo) == len(ln)):
+            continue
+        only_old, only_new = _only_in_one(lo, ln)
+        if key == "lab_results" and withheld and only_old and not only_new:
             found.add(CLASSES[2])  # a lab result is the result of an order: withheld together
-        elif len(lo) != len(ln):
+            continue
+        early += [f"{key}:{d}" for i in only_old + only_new if (d := _first_date(i)) and d <= end]
+        after = all(_first_date(i) > end for i in only_old)
+        if only_old and not only_new and after:
             found.add(CLASSES[1])
-            early += [
-                f"{key}:{_first_date(i)}" for i in _only_in_one(lo, ln) if _first_date(i) and _first_date(i) <= end
-            ]
-        elif _differs(lo, ln):
-            unexplained.append(key)
-    if len(old.get("orders", [])) != len(new.get("orders", [])):
-        found.add(CLASSES[1])
-        early += [
-            f"orders:{_first_date(i)}"
-            for i in _only_in_one(old.get("orders", []), new.get("orders", []))
-            if _first_date(i) and _first_date(i) <= end
-        ]
+        else:
+            unexplained.append(f"{key} (items by the end day or added)" if (only_new or not after) else key)
 
     po, pn = old.get("patient", {}), new.get("patient", {})
     for key in set(po) | set(pn):
@@ -193,33 +206,71 @@ def classify(old: dict[str, Any], new: dict[str, Any], end: str) -> tuple[set[st
     return found, sorted(set(unexplained)), early
 
 
+def _person_of(file_name: str) -> str:
+    """The person id (``POP-000123``) a record file name starts with after ``ENC-``."""
+    match = re.match(r"ENC-(POP-\d+)", file_name)
+    return match.group(1) if match else file_name
+
+
 def _patients(cohort: Path) -> dict[str, Path]:
     """The record files of a cohort by file name."""
     folder = cohort / "cif" / "structural" / "patients"
     return {p.name: p for p in sorted(folder.glob("*.json"))}
 
 
+def _open_stays(files: dict[str, Path], end: str) -> tuple[set[str], set[str]]:
+    """The file names of the records that are a stay open at the end date, and the patient ids that have one."""
+    stays: set[str] = set()
+    patients: set[str] = set()
+    for name, path in files.items():
+        rec = _load(path)
+        if _is_open(rec, end):
+            stays.add(name)
+            patients.add(str(rec.get("patient", {}).get("patient_id", "")))
+    return stays, patients
+
+
 def compare(old_cohort: Path, new_cohort: Path, end: str) -> int:
     """Print the counts per class and the examples; return the number of differing records."""
     old, new = _patients(old_cohort), _patients(new_cohort)
+    open_old, pats_old = _open_stays(old, end)
+    open_new, pats_new = _open_stays(new, end)
+    open_names, open_patients = open_old | open_new, pats_old | pats_new
     first: Counter[str] = Counter()
     also: Counter[str] = Counter()
     examples: dict[str, list[str]] = {c: [] for c in CLASSES}
     other_fields: Counter[str] = Counter()
     other_examples: list[tuple[str, list[str]]] = []
     early_removed: list[str] = []
+    early_by_where: Counter[str] = Counter()
+    unexplained_where: Counter[str] = Counter()
+    unexplained_total = 0
     same = 0
+    moved_patients: set[str] = set()
+    unexplained_patients: dict[str, str] = {}
     for name in sorted(set(old) | set(new)):
+        unexplained: list[str] = []
         if name not in new:
-            classes, unexplained = {CLASSES[5]}, []
+            classes = {CLASSES[5]}
         elif name not in old:
-            classes, unexplained = {CLASSES[6]}, []
+            classes = {CLASSES[6]}
         else:
-            classes, unexplained, early = classify(_load(old[name]), _load(new[name]), end)
+            rec_old, rec_new = _load(old[name]), _load(new[name])
+            classes, unexplained, early = classify(rec_old, rec_new, end)
             early_removed += [f"{name}: {e}" for e in early]
+            where = "open stay" if name in open_names else "patient with an open stay"
+            if name not in open_names and str(rec_new.get("patient", {}).get("patient_id", "")) not in open_patients:
+                where = "neither"
+            early_by_where.update(f"{where}: {e.split(':')[0]}" for e in early)
+            if unexplained:
+                unexplained_total += 1
+                unexplained_where[where] += 1
+                unexplained_patients[name] = _person_of(name)
         if not classes:
             same += 1
             continue
+        if classes & {CLASSES[3], CLASSES[5], CLASSES[6]}:
+            moved_patients.add(_person_of(name))
         for c in classes:
             also[c] += 1
         top = next(c for c in CLASSES if c in classes)
@@ -227,20 +278,34 @@ def compare(old_cohort: Path, new_cohort: Path, end: str) -> int:
         stem = name.removesuffix(".json")
         if len(examples[top]) < 3:
             examples[top].append(stem)
-        if CLASSES[7] in classes:
+        if unexplained:
             other_fields.update(unexplained)
             if len(other_examples) < 30:
                 other_examples.append((stem, unexplained))
     total = len(set(old) | set(new))
+    print(f"end date {end}")
     print(f"records: {total} (old {len(old)}, new {len(new)}), identical {same}, differing {total - same}")
     print("class: counted once under the first matching class (also = records showing the class at all)")
     for c in CLASSES:
         print(f"{c}: {first[c]} (also {also[c]}) examples: {', '.join(examples[c]) or '-'}")
+    print(
+        f"records with any unexplained field (independent of the first-match count): {unexplained_total} "
+        + "("
+        + ", ".join(f"{k} {v}" for k, v in sorted(unexplained_where.items()))
+        + ")"
+    )
+    linked = sum(1 for person in unexplained_patients.values() if person in moved_patients)
+    print(
+        f"of those, records of a patient who also has a death date change or a record only on one side: {linked} "
+        f"(not linked: {unexplained_total - linked})"
+    )
     if other_fields:
-        print("other: fields that differ (records): " + ", ".join(f"{k}={v}" for k, v in other_fields.most_common()))
+        print("unexplained fields (records): " + ", ".join(f"{k}={v}" for k, v in other_fields.most_common()))
         for stem, fields in other_examples:
-            print(f"other example {stem}: {', '.join(fields)}")
-    print(f"removed items dated by the end day: {len(early_removed)}")
+            print(f"unexplained example {stem}: {', '.join(fields)}")
+    print(f"one-sided items dated by the end day: {len(early_removed)}")
+    for k, v in sorted(early_by_where.items()):
+        print(f"  {k} = {v}")
     for e in early_removed[:10]:
         print(f"  {e}")
     return total - same

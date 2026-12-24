@@ -214,6 +214,32 @@ def test_order_ending_after_the_cutoff_is_still_running() -> None:
     assert ends_later.end_datetime is None and ended.end_datetime == datetime(2025, 6, 14)
 
 
+def test_order_stopped_after_the_cutoff_is_running_with_no_stop_reason() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    later = Order(
+        order_id="M1",
+        ordered_datetime=datetime(2025, 6, 12),
+        end_datetime=datetime(2025, 6, 25),
+        status=OrderStatus.STOPPED,
+        stop_reason="superseded",
+    )
+    earlier = Order(
+        order_id="M2",
+        ordered_datetime=datetime(2025, 6, 12),
+        end_datetime=datetime(2025, 6, 14),
+        status=OrderStatus.STOPPED,
+        stop_reason="superseded",
+    )
+    rec.orders += [later, earlier]
+    view_records_at([rec], CUTOFF)
+    assert (later.status, later.end_datetime, later.stop_reason) == (OrderStatus.PLACED, None, "")
+    assert (earlier.status, earlier.end_datetime, earlier.stop_reason) == (
+        OrderStatus.STOPPED,
+        datetime(2025, 6, 14),
+        "superseded",
+    )
+
+
 def test_ed_visit_crossing_midnight_of_the_end_day_is_shown_open() -> None:
     rec = inpatient_record(admit="2025-06-17T23:10", discharge="2025-06-18T00:30")
     rec.encounters[0].encounter_type = EncounterType.EMERGENCY

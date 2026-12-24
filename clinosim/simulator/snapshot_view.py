@@ -351,7 +351,8 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
 
     A device placed after it is dropped and one removed after it is still in place; an imaging study started after it
     is dropped and a report issued after it is not yet written (the study is mid-study). An order that ends after it
-    is still running, and a drug-safety skip or a medication held at a discharge after it has not happened.
+    is still running (placed again, with no stop reason), and a drug-safety skip or a medication held at a
+    discharge after it has not happened.
     """
     day = cutoff.date().isoformat()
     ext = rec.extensions or {}
@@ -371,6 +372,10 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
     for order in rec.orders:
         if order.end_datetime is not None and order.end_datetime > cutoff:
             order.end_datetime = None
+            if order.status == OrderStatus.STOPPED:
+                # The stop is after the end day: the order still runs, as placed, with no stop reason yet.
+                order.status = OrderStatus.PLACED
+                order.stop_reason = ""
     patient = rec.patient
     held = [h for h in patient.held_medications if h.held_on is None or h.held_on <= cutoff.date()]
     for hold in held:
