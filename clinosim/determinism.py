@@ -237,6 +237,10 @@ class _DeterministicRngProxy:
         return normal(self._rng, 0.0, 1.0)
 
     def __getattr__(self, name: str):
+        # Called only for names not found normally. Unpickling builds the object without ``_rng`` and looks up
+        # ``__setstate__`` first; delegating then would recurse forever (Issue #5145).
+        if name == "_rng":
+            raise AttributeError(name)
         return getattr(self._rng, name)
 
     def __repr__(self) -> str:
