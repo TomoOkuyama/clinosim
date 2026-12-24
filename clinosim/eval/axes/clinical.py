@@ -712,8 +712,10 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
     onset = timedelta(days=medication_effect_onset_days().get(_WARFARIN_ID, 0))
     codes_by_patient = _patient_condition_codes(cohort, country)
     births = _patient_birth_dates(cohort, country)
-    range_country = country or "US"
-    analyte_index = _analyte_index(_detect_country_from_cohort(cohort, country), frozenset({_PT_INR_LOINC}))
+    # The range is the table of the country the cohort was generated for (read from its Patients
+    # when it is exported without a country directory), the one the PT-INR Observations are found by.
+    range_country = _detect_country_from_cohort(cohort, country)
+    analyte_index = _analyte_index(range_country, frozenset({_PT_INR_LOINC}))
 
     if not courses_by_patient:
         return EvalCheck(
