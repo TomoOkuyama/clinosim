@@ -90,8 +90,11 @@ def test_save_state_home_layout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     assert not (home / "state.new").exists()
 
 
-def test_failed_run_keeps_previous_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A run whose export fails leaves state.new and no state; the next run into the same HOME succeeds."""
+def test_failed_first_run_leaves_no_state_and_a_retry_succeeds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A first run whose export fails leaves no state (only the unreplaced state.new); a retry into the same HOME works.
+
+    There is no earlier state in this test, so it does not cover a failed run keeping a previous state.
+    """
     home = tmp_path / "H"
     with monkeypatch.context() as m:
 
@@ -118,3 +121,15 @@ def test_save_state_with_cache_dir_refused(
     assert exc.value.code == 2
     err = capsys.readouterr().err
     assert "--save-state" in err and "--cache-dir" in err
+
+
+def test_empty_save_state_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """--save-state "" exits with code 2 instead of being treated as not given, and nothing is written."""
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit) as exc:
+        _simulate(monkeypatch, "--save-state", "", "-o", str(out))
+    assert exc.value.code == 2
+    assert "--save-state" in capsys.readouterr().err
+    assert not out.exists()

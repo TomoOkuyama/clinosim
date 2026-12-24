@@ -213,11 +213,13 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         )
     _validate_formats(args.format, parser)  # fail fast on bad --format (AD-58)
     save_state_arg = getattr(args, "save_state", None)
-    if save_state_arg and getattr(args, "cache_dir", None):
+    if save_state_arg is not None and not save_state_arg.strip():
+        parser.error("--save-state needs a directory (an empty value is not accepted)")
+    if save_state_arg is not None and getattr(args, "cache_dir", None):
         parser.error("--save-state cannot be combined with --cache-dir")
     enforce_fetched_content(args.country)  # stop with guidance when a fetch-required source is missing
     start_date, end_date = simulation_window(args.start, args.end, today=date.today())
-    home = DatasetHome(Path(save_state_arg)) if save_state_arg else None
+    home = DatasetHome(Path(save_state_arg)) if save_state_arg is not None else None
     if args.output is None:  # resolved before anything (the log, the exports) uses it
         args.output = str(home.delta_dir(end_date)) if home else "./output"
     end = end_date.strftime("%Y-%m-%d")
