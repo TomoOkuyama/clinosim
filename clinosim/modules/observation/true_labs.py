@@ -51,6 +51,8 @@ def patient_true_labs(
     kwargs: dict[str, Any] = {"hour": hour} if hour is not None else {}
     if sao2_pct is not None:
         kwargs["sao2_pct"] = sao2_pct
+    if flags.get("on_warfarin"):
+        kwargs["warfarin_target"] = _warfarin_target(patient)
     labs = derive_lab_values(
         state,
         sex=patient.sex,
@@ -70,6 +72,23 @@ def patient_true_labs(
     else:
         labs["eGFR"] = egfr
     return labs
+
+
+def _warfarin_target(patient: Any) -> float | None:
+    """The INR a patient on warfarin is managed to (Issue #5141): the middle of the therapeutic
+    range of the patient's country, age and anticoagulation indication (the same row the reading's
+    reference range and the evaluation read), or ``None`` when the country lists no range."""
+    from clinosim.modules.observation.engine import anticoagulation_indication, therapeutic_range
+
+    indication = anticoagulation_indication([], getattr(patient, "chronic_conditions", None) or [])
+    found = therapeutic_range(
+        "PT_INR",
+        country_code(_patient_country(patient)),
+        medications=["warfarin"],
+        age=getattr(patient, "age", None),
+        indication=indication,
+    )
+    return None if found is None else (found[0] + found[1]) / 2
 
 
 def _patient_country(patient: Any) -> str:

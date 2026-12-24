@@ -1297,13 +1297,18 @@ def ldl_latent_at(patient: Any, when: Any) -> float | None:
 
 
 def _add_pt_inr(
-    labs: dict[str, float], state: PhysiologicalState, on_warfarin: bool, warfarin_effect: float = 1.0
+    labs: dict[str, float],
+    state: PhysiologicalState,
+    on_warfarin: bool,
+    warfarin_effect: float = 1.0,
+    warfarin_target: float | None = None,
 ) -> None:
     """PT-INR. ``warfarin_effect`` (Issues #4178, #4274) is the share of
     warfarin's effect on the day (rising over the onset after a start, 1.0 at
     steady state, falling over the washout after a stop): the INR lies that
     share of the way from the patient's off-warfarin value to the on-warfarin
-    value."""
+    value. ``warfarin_target`` (Issue #5141) is the INR the patient is managed to, the middle of
+    their therapeutic range; ``None`` keeps the default ``PT_INR_WARFARIN_TARGET_CENTER``."""
     hepatic = state.hepatic_function
     # PT_INR: hepatic (cirrhosis factor depletion) + coagulation_status (DIC
     # consumption) drive baseline; therapeutic warfarin overrides to target
@@ -1324,7 +1329,8 @@ def _add_pt_inr(
         + state.coagulation_status * PT_INR_COAGULATION_SCALE
     )
     if on_warfarin:
-        on_inr = PT_INR_WARFARIN_TARGET_CENTER + (base_inr - PT_INR_BASELINE) * PT_INR_WARFARIN_BASE_GAIN
+        center = PT_INR_WARFARIN_TARGET_CENTER if warfarin_target is None else warfarin_target
+        on_inr = center + (base_inr - PT_INR_BASELINE) * PT_INR_WARFARIN_BASE_GAIN
         # A full effect keeps the on-warfarin value bit for bit.
         labs["PT_INR"] = on_inr if warfarin_effect >= 1.0 else base_inr + warfarin_effect * (on_inr - base_inr)
     else:
@@ -1609,6 +1615,7 @@ def derive_lab_values(
     causes_vte: bool = False,
     on_warfarin: bool = False,
     warfarin_effect: float = 1.0,
+    warfarin_target: float | None = None,
     hai_inflammation_lift: float = 0.0,
     has_dyslipidemia: bool = False,
     hba1c_latent: float | None = None,
@@ -1640,7 +1647,7 @@ def derive_lab_values(
     _add_cardiac_labs(labs, state, myocardial_injury)
     _add_hepatic_labs(labs, state, sex)
     labs.update(lipid_panel(sex, has_diabetes, has_dyslipidemia, ldl_reduction, ldl_latent))
-    _add_pt_inr(labs, state, on_warfarin, warfarin_effect)
+    _add_pt_inr(labs, state, on_warfarin, warfarin_effect, warfarin_target)
     _add_blood_count_labs(labs, state, sex)
     _add_coagulation_labs(labs, state, age, causes_vte)
     _add_perfusion_labs(labs, state)

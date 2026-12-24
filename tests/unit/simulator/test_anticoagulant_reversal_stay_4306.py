@@ -30,7 +30,7 @@ def test_a_held_home_anticoagulant_is_reversed_on_the_admission_day(country: str
             disease_id="hemorrhagic_stroke",
             count=2,
             severity="moderate",
-            patient_overrides={"age": 72, "sex": "M", "chronic_conditions": ["I48.91", "I25.10"]},
+            patient_overrides={"age": 65, "sex": "M", "chronic_conditions": ["I48.91", "I25.10"]},
         ),
         SimulatorConfig(random_seed=42, country=country),
     )
