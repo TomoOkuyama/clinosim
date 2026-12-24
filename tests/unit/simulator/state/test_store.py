@@ -162,3 +162,22 @@ def test_rng_proxy_survives_pickling() -> None:
     rng = default_rng(7)
     copy = pickle.loads(pickle.dumps(rng))
     assert copy.random() == rng.random()
+
+
+def test_queued_person_inner_object_is_the_loaded_one(tmp_path: Path) -> None:
+    """A queued payload holding an object inside a person loads as that person's own object, not a copy."""
+    state = _state()
+    person = state.population.persons["P2"]
+    person.chronic_onset = {"I10": date(2020, 1, 1)}
+    person.state_periods = [{"kind": "x"}]  # type: ignore[attr-defined]
+    when = datetime(2026, 2, 1, 9)
+    queue = EventQueue()
+    queue.push(when, "life", {"onset": person.chronic_onset, "period": person.state_periods[0]})  # type: ignore[attr-defined]
+    state.queue_heap, state.queue_next_seq = queue.snapshot()
+    save_state(state, tmp_path / "s")
+    loaded = load_state(tmp_path / "s")
+    new = loaded.population.persons["P2"]
+    payload = loaded.queue_heap[0][-1].payload
+    assert payload["onset"] is new.chronic_onset
+    assert payload["period"] is new.state_periods[0]  # type: ignore[attr-defined]
+    assert_same_graph(vars(state), vars(loaded))
