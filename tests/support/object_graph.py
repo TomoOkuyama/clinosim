@@ -131,12 +131,12 @@ def assert_same_graph(original: Mapping[str, Any], loaded: Mapping[str, Any]) ->
         if ida in forward:
             if forward[ida][0] != idb:
                 raise AssertionError(
-                    f"{path}: original node already seen at {forward[ida][1]} maps to a different loaded node (sharing lost)"
+                    f"{path}: original node already seen at {forward[ida][1]} maps to another loaded node (lost)"
                 )
             continue
         if idb in backward:
             raise AssertionError(
-                f"{path}: loaded node is the same object as at {backward[idb][1]} but the originals differ (sharing added)"
+                f"{path}: loaded node is the same object as at {backward[idb][1]} but originals differ (added)"
             )
         forward[ida] = (idb, path)
         backward[idb] = (ida, path)
