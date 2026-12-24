@@ -1,6 +1,6 @@
 # Incremental generation — design
 
-Status: draft for maintainer review, 2026-12-24. Baseline: `origin/master` at `dd4ccd38f`. Every `path:line` refers to that commit. **(verified)** = re-read in the code for this design. **(reported)** = from a read-only survey of the engine, not re-read. No cohort and no test was run for this design.
+Status: approved by the maintainer on 2026-12-24. Baseline: `origin/master` at `dd4ccd38f`. Every `path:line` refers to that commit. **(verified)** = re-read in the code for this design. **(reported)** = from a read-only survey of the engine, not re-read. No cohort and no test was run for this design.
 
 ---
 
