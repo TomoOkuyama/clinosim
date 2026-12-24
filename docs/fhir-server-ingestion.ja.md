@@ -319,6 +319,7 @@ transaction Bundle) は update-as-create をサポートする任意のサーバ
 
 - **まだロードされていないリソースへの reference。** clinosim の reference には、ロード順に関わらず前方を指すものがあります ([ロード順だけでは足りない理由](#ロード順だけでは足りない理由) 参照)。書き込み時に reference を検査するサーバは、これを拒否します。**HAPI FHIR** では `hapi.fhir.enforce_referential_integrity_on_write=false` を設定します (Option A のとおり、Docker イメージの環境変数)。ナイトリーの CI ジョブが、この設定で起動した固定バージョンの HAPI FHIR イメージに、小さな US と JP のコホートを `clinosim load` でロードし、リソース数が NDJSON の行数と一致することを確認します。
 - **クライアントが付ける id。** ローダは `PUT [type]/[id]` を送るため、サーバは update-as-create を受け付ける必要があります。HAPI FHIR は、数字だけではない id なら受け付け、clinosim の id はすべてこれに当たります。
+- **1 つのデータセットに 1 つのサーバ・データベース・パーティション。** id はデータセットの中では一意ですが、データセットの間では一意ではありません。ローダの `PUT [type]/[id]` は、同じ id のリソースがあれば上書きします。施設のリソース (Practitioner、PractitionerRole、Location、Organization) はどのデータセットでも同じ架空の病院を表すので、設計上 id が同じです。患者のリソースも id が重なることがあります。40 人の US のデータセットを seed 42 と 43 で作ると 840 件 (Provenance、Observation、FamilyMemberHistory、RelatedPerson など)、seed 42 の US と JP では Patient を含む 585 件の id が重なりました。そのため、2 つ目のデータセットを同じ場所に入れると、1 つ目の記録がエラーなしに置き換わり、混ざります。データセットごとに別のサーバ・データベース・パーティションを使ってください。
 - **その他の製品** (例: InterSystems IRIS for Health)。id の方針、書き込み時の reference 検査、プロファイル検証、Bundle の最大サイズは製品の設定です。ベンダーの文書を参照してください。本ガイドは、確認していない製品の挙動を記述しません。サーバが Bundle のサイズを制限している場合は `--batch-size` を小さくします。
 
 ## トラブルシューティング
