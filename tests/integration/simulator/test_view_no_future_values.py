@@ -105,3 +105,16 @@ def test_no_person_shown_alive_at_the_end_day_has_a_death(country: str) -> None:
         if rec.deceased:
             assert rec.encounters[0].discharge_datetime is not None
             assert rec.encounters[0].discharge_datetime.date() <= END_DAY
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_no_stopped_order_lacks_an_end_or_ends_after_the_end_day(country: str) -> None:
+    """A stop after the end day has not happened: the order still runs (not stopped, with no end)."""
+    from clinosim.types.encounter import OrderStatus
+
+    for rec in _viewed(country):
+        for o in rec.orders:
+            if o.status == OrderStatus.STOPPED:
+                assert o.end_datetime is not None, (rec.patient.patient_id, o.order_id)
+                assert o.end_datetime.date() <= END_DAY, (rec.patient.patient_id, o.order_id)
