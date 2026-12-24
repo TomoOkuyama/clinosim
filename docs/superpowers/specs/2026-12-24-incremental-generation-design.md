@@ -1,0 +1,249 @@
+# Incremental generation — design
+
+Status: draft for maintainer review, 2026-12-24. Baseline: `origin/master` at `dd4ccd38f`. Every `path:line` refers to that commit. **(verified)** = re-read in the code for this design. **(reported)** = from a read-only survey of the engine, not re-read. No cohort and no test was run for this design.
+
+---
+
+## 1. Intent
+
+A user generates a dataset for a period, loads it into a FHIR server and deletes the files. Later they generate the next period for **the same patients**: from the day after the previous end date to a given date, or by default to yesterday. They load only what is new or changed. They repeat this, for example once a year or once a month.
+
+Example:
+
+```
+clinosim simulate --country US --seed 42 --start 2025-01-01 --end 2025-12-31 --save-state -o out/2025
+clinosim load out/2025/fhir_r4 --server ... --delete-after-load
+clinosim simulate --resume out/2025 -o out/2026-06          # to yesterday
+clinosim load out/2026-06/fhir_r4 --server ... --delete-after-load
+```
+
+The maintainer chose, among two approaches (section 4), to **save the complete engine state** at the end date and continue the computation from it.
+
+## 2. Goals, non-goals, anti-goals
+
+Goals
+- G1. `simulate --resume <previous output>` continues the simulation from the saved state to `--end` (default: yesterday), without re-simulating the earlier period.
+- G2. **Equivalence** (the maintainer's requirement). Example: data generated for 2024-01-01 to 2024-12-31 and then incrementally generated to 2025-12-31 is the same as data generated for 2024-01-01 to 2025-12-31 in one run. In general: for the same options, generating `[S, E1]` and then resuming to `E2` gives the same data as generating `[S, E2]` in one run. Concretely: the FHIR output of the long run equals the FHIR output of the first run with the resume delta applied (new and changed resources upserted, removed resources deleted), resource by resource, byte for byte, apart from run metadata (Bundle ids, `transactionTime`, manifests). A test enforces this (section 8).
+- G3. The resume run writes a **delta**: the FHIR resources that are new or whose content changed since the previous run, and the ids of resources that no longer exist. The used-codes catalog of the resume run describes the delta.
+- G4. `clinosim load --delete-after-load` deletes the loaded output once every resource loaded without error, and keeps the saved state.
+- G5. A resume can itself be resumed (a chain of any length).
+
+Non-goals
+- Resuming with a different clinosim version, seed, country, population, start date, hospital configuration or set of formats. The resume refuses with a clear message; the user regenerates from the start.
+- A portable or documented state format. The state is an internal file of one clinosim version.
+- Changing the period of a past run (back-filling).
+- Replacing the existing `--cache-dir` (F4 memoize). It stays as it is. Section 10 notes the overlap.
+
+Anti-goals (a failure even if it "works")
+- A resume that silently differs from the long run. Any difference the equivalence test finds is a bug, not an accepted drift. There is no exclusion list like the one in `tests/unit/simulator/test_engine_cross_cursor.py`.
+- A resume that loses or duplicates clinical facts at the boundary: a stay open at `E1` that never gets a discharge, a follow-up visit or readmission that disappears, a pregnancy that restarts, a person aged twice in one year.
+- Lowering the quality of ordinary (non-incremental) runs to make resume possible.
+
+## 3. Constraints found in the code
+
+C1. **The simulation reads the end date today, so its course depends on it.** A run ending `E1` and a run ending `E2` already differ before `E1`:
+- Events after the cutoff are dropped from the queue, not kept: monthly life events, ED slots, each year's healthcare calendar (generated in January), post-discharge follow-ups, rehabilitation sessions, readmissions, newborn calendars, delayed-chemotherapy rechecks and wound-care visits. See `in_window` and its callers at `clinosim/simulator/phases/_forward_loop.py:155-212` **(verified)**.
+- A stay whose planned discharge is after the snapshot is cut while it is simulated: status `IN_PROGRESS`, no discharge, no death, no discharge prescription (`clinosim/simulator/inpatient.py:1494-1554` **(verified)**, similarly in `unknown_condition.py` and `perinatal.py` **(reported)**). The consequences are then never applied to the person: discharge medications, `last_discharge_date`, the in-hospital death, the bed release in `_DispatchState.active_discharges` and the follow-ups (`_dispatch.py:342-354`, `_post_discharge.py:33-35` **(reported)**).
+- `known_death_date(person, cutoff)` hides from a stay a death drawn for after the cutoff (`clinosim/modules/population/vital_status.py:79-89` **(reported)**).
+- The community-death draw of the last year uses the exposure up to the window end: `p = 1-(1-q)^(span/year_days)` (`clinosim/modules/population/aging.py:~447-486`, `mortality.py:180-206` **(reported)**). A newborn's birth-year death reads the window too (`person_init.py:~139` **(reported)**).
+- A preoperative visit dated before the window start is skipped (`phases/_preoperative.py:~79-95` **(reported)**). After a resume, the visit for an admission just after `E1` would be lost.
+
+C2. **No random stream needs saving.** Every draw comes from a sub-generator derived from the seed and an event key (`clinosim/seeding.py:49, 200-231` **(reported)**). Streams that advance are scoped to one month, one year or one event (`month_rng`, `rng.spawn(len(persons))` in the aging pass and the healthcare calendar, `EDSlot.rng`, the stay RNG). What must be saved is the mutable world those streams read.
+
+C3. **The world state is large and shared by reference.** It has to be saved with object identity intact:
+- `PopulationRegistry`: households share `PersonRecord` objects with `persons`. **(reported)**
+- `patient_cache` profiles: every `CIFPatientRecord.patient` is the cached profile object. Profiles share `visit_ledger` with their person. **(reported)**
+- `patient_records`, `HospitalState` (including its `_pending` heap), `_DispatchState`, `visit_day_spans`. **(reported)**
+- The loop-local `EventQueue` (whose `post_discharge` payloads reference records), the `EDSlotSampler` (`carry`, `prefix_share`) and `known_persons` (`_forward_loop.py:151-153` **(verified)**).
+- The module-level `newborn.engine._PERINATAL_BASELINE_EMITTED`. **(reported)**
+
+C4. **Work that runs only at the start of a run** must not run again on resume:
+- `generate_population` for the first day of the window (Issue #5044).
+- `initial_snapshot` of the longitudinal history (it raises if a history exists).
+- The POST_POPULATION enrichers (allergy, identity, the BMI and the three condition enrichers).
+- The `i == 0` clause of the loop, which ages a window that starts mid-year (`_forward_loop.py:186` **(verified)**). This clause also generates the year's calendar, which opens pregnancy periods and is not idempotent.
+**(reported, except the loop clause)**
+
+C5. **Passes after the loop read and rewrite the whole record set**, so earlier records change when later data arrives. These are:
+- `sync_profile_death_dates`
+- `reconcile_chronic_onsets`
+- the POST_RECORDS enrichers: immunization (as-of the snapshot), medication monitoring, health checkup, stage refresh and others
+- the narrative pass (for example the "next visit" sentence)
+- the FHIR conversion, through whole-cohort tables such as `prescription_closures`, `first_seen_by_patient`, the problem-list Conditions, the Coverage status against the snapshot, Goal status, and the drops after death and after the snapshot
+
+These passes must run over **all** records on resume, not only the new ones. **(reported)** These passes also mutate the shared objects, so the state must be saved **before** they run.
+
+C6. The FHIR conversion reads the CIF files from disk and keeps the first written `(type, id)` (`builder.py:234-262` **(reported)**). Resource ids are stable hashes of structural keys (`fhir_r4/lib/ids.py:82-118` **(reported)**). A resource's id therefore stays the same across runs, and only its content can change. This makes a delta by `(type, id)` possible.
+
+## 4. Approaches
+
+Two approaches were put to the maintainer:
+
+1. **Save the complete engine state** at the end date, and resume the same computation from it. Equivalence with a long run is testable byte for byte. The state is valid for one clinosim version only and grows with the population and the history. **Chosen.**
+2. **Carry over only the clinical state** (living persons, chronic conditions and stages, ongoing medications, scheduled visits, open stays, id mapping) in a defined format, and rebuild the population from it. This might survive version upgrades and is smaller. But it can never equal a long run, and every boundary artefact would need its own check. Not chosen.
+
+Within approach 1, there are two ways to deal with C1:
+
+- 1a. **Make the simulation independent of the end date** (chosen, section 5.1). The engine always simulates as if the run went on. The end date decides only where the loop stops dispatching and what the output shows. A run to `E1` is then exactly the first part of a run to `E2`, so equivalence follows by construction.
+- 1b. Keep the end-dependent simulation and "repair" the boundary on resume: re-simulate the open stays, re-draw the last year's deaths, re-queue the dropped events. Every repair is a place where resume and the long run can differ, and C1 lists at least six. Rejected.
+
+## 5. Design
+
+### 5.1 The end date stops the clock; it does not change the course
+
+Rule: **nothing in the forward simulation reads the end date or the snapshot.** The end date has exactly two effects:
+- (a) the loop dispatches events dated up to and including the end day, and then stops;
+- (b) the output is a view of the records at the end date.
+
+The `ctx.cutoff` value, `snapshot_dt` and `config.snapshot_date` are then read only by the loop's stop condition and by output-view code. A guard test (section 8) enforces this. It checks the signatures, or a grep of the simulation modules, for reads of the snapshot.
+
+Changes:
+1. **Queue, do not drop.** Every event the loop would have dropped as "after the cutoff" is pushed to the queue. These include monthly life events, ED slots, the calendar, follow-ups, rehabilitation sessions, readmissions, newborn calendars, rechecks and wound care. `pop_through` stops at `min(month end, end day)`. What remains in the queue is the future. `in_window` keeps only its lower bound (the window start).
+2. **Mid-month end.** The month's life events and ED slots are drawn for the whole month, as today. The ones after the end day stay in the queue. On resume, the loop continues inside that month without drawing the month again. Year-start work (aging, calendar) runs only at January. On resume it never runs for a year already started (the C4 `i == 0` case applies only to a fresh run).
+3. **Stays are simulated whole.** The `planned_discharge > snapshot_dt` branch and the cut helpers (`cut_open_stay_at_snapshot`, `cut_open_stay_course_at_snapshot`, `withhold_results_after_snapshot`, `hai.snapshot.cut_at_snapshot`) move from the simulation into the output view (5.4). The dispatch applies a stay's consequences from the whole stay, whatever the end date. These consequences are discharge medications, the death, the bed release and the follow-ups, and every one is dated, so date-gated logic (`in_population_at`) still sees them only from their own date.
+4. **Deaths are drawn for the whole year.** The community-death exposure covers the calendar year from `max(Jan 1, window start, birth)`. It is not cut at the window end. The newborn birth-year death is the same. `known_death_date` no longer takes a cutoff: a stay sees the person's drawn death, as it would in a long run. The output view hides a death after the end date, as `sync_profile_death_dates(as_of=...)` does today.
+5. **Look-back visits after a resume.** The preoperative visit (and the ED phase of an admission through the ED) is created with its admission. It is kept if it falls on or after the window start of the **first** run. It is not tested against the current run's start.
+
+Effect on ordinary runs: records near the end date change. Examples are a stay open at the end date whose course before the end date differed because the death or discharge was hidden, and last-year death dates. The first PR of section 9 measures how many records change, and why, on US and JP p=1000. It is a MINOR version change (CIF changes). The maintainer approved this change to ordinary runs on 2026-12-24. The quality argument is that the data before the end date no longer depends on when the run happens to stop.
+
+### 5.2 The saved state
+
+- **Where.** `<output>/state/` with `checkpoint.pkl.gz` and `checkpoint.json`. The JSON holds: clinosim version, seed, country, catchment population, first start date, end date, hospital configuration hash, format list, terminology identity, a content hash of the pickle, and the chain of previous end dates.
+- **When.** Only with `--save-state`, and always on a resume run (so the chain continues).
+- **Taken** at the end of the forward loop, before `sync_profile_death_dates`, `reconcile_chronic_onsets`, POST_RECORDS and any output (C5). The engine keeps that raw state and runs the post-loop passes on a deep copy for output.
+
+  Builder's call: copy the records instead if profiling shows the deep copy is the cost. A cheaper alternative is pickling the state to disk first and running the passes on the live objects.
+- **Contents.** One pickled object graph, so shared references survive (C3):
+  - `population`
+  - `patient_cache`
+  - `patient_records`
+  - `hospital_state`
+  - `dispatch_state`
+  - `visit_day_spans`
+  - `inpatient_stays`, or rebuilt from the records
+  - the event queue, as `(date, kind_order, datetime, seq, event)` tuples plus the next sequence number, not the `itertools.count`
+  - the ED sampler's `carry`, `n_slots` and `prefix_share`
+  - `known_persons`
+  - the counters `n_life_events` and `n_hospital_events`
+  - `_PERINATAL_BASELINE_EMITTED`
+  - the FHIR ledger (5.5)
+  - the narrative ledger (5.6)
+
+  Objects that are regenerated from configuration are not saved. These are the roster (from `PHASE_ROSTER`), `hospital_ops`, protocols and loaded YAML.
+- **Format.** `pickle` with gzip. It is the only format that keeps object identity without writing a serializer for every dataclass. Loading a pickle runs code, so the docs state that a user should resume only from a state they produced themselves, and the loader checks the content hash in `checkpoint.json` first. Builder's call: a faster compressor if gzip dominates.
+- **Size.** Unknown. It grows with the population and the length of history, because all records are kept (C5 needs them). The first state PR measures it at p=1000, 10000 and 100000 for one year and reports it in the docs.
+
+### 5.3 Resume
+
+`clinosim simulate --resume <previous output dir> [-o DIR] [--end DATE]`
+1. Read `checkpoint.json`. Refuse with a clear message if the clinosim version or the terminology identity differs, or if the user passes an option that conflicts with the saved ones (seed, country, population, start, hospital config, formats). Options not given are taken from the state. `--end` must be after the saved end date. Its default is yesterday, as for a fresh run.
+2. Load the pickle, rebuild the regenerated objects (roster, protocols, configuration), restore the module-level state, and rebuild `ForwardContext` with the saved run state.
+3. Skip population generation and POST_POPULATION.
+4. Continue `run_forward_loop` from the day after the saved end date, with the saved queue and sampler. The loop gets a "resume" entry that starts inside the saved month and does no year-start work unless it reaches a new January.
+5. Save the new state (5.2).
+6. Run the post-loop passes over all records (on a copy), write CIF, run the narrative pass and the format exports as today. Then write the delta (5.5).
+
+The window start stays the first run's start for everything that reads it (immunization `_sim_window_start`, the preoperative rule, the config hash). `config.time_range` becomes `(first start, new end)`.
+
+### 5.4 Output view at the end date
+
+All snapshot cuts live in one place. A pure function maps a whole record and the end date to the record as known at the end date. Today these cuts are spread over the simulation and the FHIR builder. Moving them makes the output of a run to `E` equal to the long run's records viewed at `E`.
+
+The function covers:
+- the open-stay status;
+- dropping orders, results, administrations, vitals and notes after the end date;
+- hiding results after the end date;
+- cutting the hospital course, complications and HAI after the end date;
+- hiding a death after the end date.
+
+The FHIR snapshot reconcilers (`_reconcile_encounters_at_snapshot`, `_reconcile_conditions_at_snapshot`, `_drop_entries_after_snapshot`) stay where they are. The view feeds them.
+
+Builder's call: apply the view in the CIF writer or just before it. Either way, the CIF that is written must be the view, so CIF and FHIR agree with each other.
+
+### 5.5 Delta output
+
+- The FHIR export runs over all records, as today, into a working directory.
+- A **ledger** in the state maps each `(resourceType, id)` written so far to a hash of the canonical JSON of the resource, excluding `meta.lastUpdated` and any field the builder fills from the wall clock.
+- On resume, the exported resources are compared with the ledger:
+  - Resources that are new or whose hash changed go to `fhir_r4/<Type>.ndjson`.
+  - Ids in the ledger that the new export no longer contains go to `fhir_r4/_deleted.ndjson`, one `{"resourceType": ..., "id": ...}` per line.
+  - The ledger is then replaced.
+- The first run (with `--save-state`) writes the full output and creates the ledger.
+- `manifest.json` gains `"incremental": {"base_end": ..., "end": ..., "new": n, "changed": n, "deleted": n}`.
+- The used-codes catalog is computed from the delta resources.
+- CIF and CSV outputs of a resume run are full (all records, viewed at the new end), because they are not loaded incrementally.
+
+  Builder's call: write CIF only into `state/` and not into the output on resume, if the full CIF is too large. Say so in the docs.
+
+### 5.6 Narrative
+
+The template narrative is deterministic, but earlier notes change when later visits arrive (the "next visit" sentence). On resume, the narrative pass renders only the patients that have a new or changed record. The other patients' rendered documents are taken from the narrative ledger in the state. A rendered document that changes makes its FHIR resource change, and 5.5 picks that up.
+
+The LLM narrative mode reuses its existing prompt cache. Unchanged prompts are not sent again.
+
+### 5.7 Loader
+
+`clinosim load ... --delete-after-load`
+- After a load in which every Bundle succeeded, delete the loaded `fhir_r4/` files and the sibling `cif/` and `csv/` directories of the same output. Delete `state/` never.
+- A load with any failure deletes nothing and says so.
+- The deletion uses exact paths from the manifest (no recursive wildcard).
+
+`_deleted.ndjson` is sent as `DELETE [type]/[id]` entries in transaction Bundles, after all upserts. Servers that refuse a delete are reported per resource like any other failure.
+
+### 5.8 Settled details
+
+- **Boundary convention.** The end date is inclusive and the cutoff is the last second of the end day, as today (`snapshot_end_of_day`, `clinosim/simulator/encounter_setup.py:113` **(verified)**). A resume continues from 00:00:00 of the next day. The loop dispatches every event dated on or before the end day; the view keeps what happened at or before 23:59:59 of it. Nothing is lost or doubled at the boundary because the queue, not the dates, carries the remaining events.
+- **What counts as changed.** Every resource whose content differs from the previous run is in the delta, including earlier resources whose status or text changes because time moved on. Examples: an Encounter open at the previous end that has finished, a Coverage that ended, a Goal or MedicationRequest whose status changed, the problem-list Condition, the "next visit" sentence of the last visit, a death that is now past. Leaving any of these out would leave the server different from a long run (G2). The delta is therefore new records plus a band of earlier resources. PR 4 measures its size for one month and one year of resume at p=1000 and reports it.
+- **Narrative modes.** The equivalence gate runs in template narrative mode. In LLM narrative mode, structural resources follow the gate. Narrative text follows the existing rule for LLM output: unchanged documents are taken from the narrative ledger, and new documents are generated as in any run.
+- **Formats.** Only `fhir_r4/` is incremental (one directory for US and JP alike, with its own ledger). The used-codes catalog describes the delta. CIF and CSV are written in full, as 5.5 says.
+- **Deletes.** `_deleted.ndjson` is sent after all upserts, in reverse of the load order the loader already uses, so a referencing resource is deleted before the resource it references. A failed DELETE counts as a load failure, so `--delete-after-load` deletes nothing. Deletions are expected to be rare. PR 4 counts them in the equivalence runs.
+- **State compatibility inside one version.** `checkpoint.json` also stores a fingerprint of the saved classes: the qualified name and the field names and types of every dataclass and pydantic model reachable from the state. A resume refuses when the version, the commit (when known) or the fingerprint differs. `--save-state` is off by default, and CI turns it on only in the tests that need it.
+
+## 6. CLI and docs surface
+
+- `simulate`: add `--save-state` and `--resume DIR`. `--resume` conflicts with `--population`, `--seed`, `--country`, `--start` and `--hospital-config` unless they equal the saved values.
+- `load`: add `--delete-after-load`, and handle `_deleted.ndjson`.
+- Docs (en/ja):
+  - a new "Incremental generation" page: the workflow, the same-version rule, the pickle trust rule, state size, and the delta files;
+  - the CLI reference;
+  - `docs/fhir-server-ingestion.md` (delete handling, `--delete-after-load`);
+  - `docs/design-guides/determinism-and-rng-spec.md`: add the rule of 5.1 as a binding rule, "the end date stops the clock".
+
+## 7. Risks
+
+- R1. Section 5.1 touches the inpatient simulation, the dispatch, the aging pass and the forward loop. Hidden reads of the snapshot may remain. The guard test and the equivalence test catch them. The equivalence test must cover end dates that fall inside an open stay, inside a pregnancy, on a month end, mid-month, and on December 31.
+- R2. Post-loop passes may not be idempotent on records they already rewrote. An example is `reconcile_chronic_onsets` moving onsets. Saving the state before the passes (5.2) avoids running them twice on the same objects.
+- R3. Memory: a resume holds the whole history in memory, like the long run would. It is no worse than a long run, but a resume chain over many years at p=100000 may not fit.
+- R4. The existing cross-cursor and memoize tests encode today's end-dependent behaviour. They will change in the 5.1 PR. Their exclusion lists should shrink, and any that remain become bugs.
+
+## 8. Tests
+
+- **Equivalence (the acceptance gate).** For US and JP, small p, seed 42, for each pair `(E1, E2)` in a list chosen to hit R1:
+  1. run `[S, E2]`;
+  2. run `[S, E1]` with `--save-state`, then `--resume` to `E2`;
+  3. apply the delta to the first output (upsert by `(type, id)`, delete `_deleted`);
+  4. compare with the long run, file by file and line by line after sorting by id.
+  
+  The list always includes the maintainer's reference case: `[2024-01-01, 2024-12-31]` resumed to `2025-12-31` must equal `[2024-01-01, 2025-12-31]`. Also a chain of three (`E1 < E2 < E3`).
+- **End-date independence.** Runs to `E1` and `E2` give identical raw (pre-view) records for every event before `E1`. This is a stricter form of today's cross-cursor test with no exclusions.
+- **Guard.** No simulation module reads `snapshot_date`, `snapshot_dt` or `ctx.cutoff` outside the loop stop condition and the output view.
+- **State.** Round-trip of the saved state, identity sharing preserved. A refusal test for each conflicting option and for a version mismatch.
+- **Loader.** `--delete-after-load` deletes only after full success and never touches `state/`. `_deleted.ndjson` becomes DELETE entries.
+- Integration time: the equivalence test runs in the integration tier. Builder's call: the exact pairs, sized to keep the tier's run time reasonable.
+
+## 9. Delivery (one PR each, in order)
+
+1. **End date independence (5.1, 5.4).** Queue-don't-drop, whole stays with the view, whole-year deaths, the look-back rule, the guard test, and the end-date independence test. It measures and reports how many records change on US and JP p=1000. MINOR.
+2. **State save and load (5.2)** with `--save-state`, the round-trip test and the size measurement. No resume yet.
+3. **Resume (5.3)**: the loop's resume entry, skipping start-only work, and the post-loop passes on all records. Output is full. Equivalence test on full outputs.
+4. **Delta output (5.5, 5.6)**: the ledger, the delta files, `_deleted.ndjson`, the narrative ledger, and the catalog from the delta. Equivalence test as in section 8.
+5. **Loader (5.7)**: `--delete-after-load` and DELETE handling.
+6. **Docs (section 6)**, if not already in each PR.
+
+Each PR is gated by the equivalence and guard tests from the point where they exist. Each PR also runs the usual byte-identical checks where the PR claims no output change (PRs 2, 5 and 6).
+
+## 10. Left to the builder, and notes
+
+- The exact placement of the output view (5.4), the copy strategy before the post-loop passes (5.2), the compressor, and the pairs of the equivalence test.
+- The relation to `--cache-dir` (F4 memoize). After PR 3 a resume makes the daily-append use case of `--cache-dir` redundant. Whether to deprecate it is a later decision, not part of this design.
+- Whether the health-checkup and immunization enrichers need changes beyond running over all records with the new as-of date is to be found by the equivalence test.
