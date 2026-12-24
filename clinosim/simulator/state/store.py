@@ -209,8 +209,9 @@ def _owned_objects(person: Any) -> list[Any]:
 
     A profile is built from its person and keeps some of the person's own objects (the identity timeline, the
     allergies, the home medications of the ledger, ...). Saving and loading walk the same person in the same
-    order, so an object's index names it. Sets are not entered (their order is not stable); immutable values
-    and empty tuples are not listed.
+    order, so an object's index names it: the order must be identical at save and at load (the loader walks the
+    person it loaded from the same core, and ``n`` is the position in this list). Sets are not entered (their
+    order is not stable); immutable values and empty tuples are not listed.
     """
     found: list[Any] = []
     seen = {id(person)}
@@ -324,7 +325,15 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
     for i, profile in enumerate(state.patient_cache.values()):
         queue_refs.setdefault(id(profile), ("profile", i))
     queue = {"heap": state.queue_heap, "next_seq": state.queue_next_seq}
-    (directory / QUEUE_FILE).write_bytes(_dumps(queue, queue_refs, classes, owner=None, forbid=False))
+    # A queued payload may hold an object inside any person, so the queue needs the map of every person
+    # (built once, dropped after the dump); skipped for an empty queue.
+    queue_local: dict[int, tuple] = {}
+    if state.queue_heap:
+        for pid in state.population.persons:
+            queue_local.update(_local_refs(state.population, pid))
+    (directory / QUEUE_FILE).write_bytes(
+        _dumps(queue, queue_refs, classes, owner=None, forbid=False, local=queue_local)
+    )
 
     files = {name: file_sha256(directory / name) for name in (CORE_FILE, PATIENT_STORE, QUEUE_FILE)}
     return SaveResult(files=files, classes=sorted(classes))
