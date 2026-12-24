@@ -40,7 +40,7 @@ def test_non_osa_adults_never_emit_cpap_or_polysomnography():
     sub-code bleed, and only G47.30 declares these procedures)."""
     registry = generate_population(size=500, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
+        advance_population(registry, year=year, locale="US", window_start=None, rng=np.random.default_rng(year))
 
     forbidden = {CPAP_CODE, POLYSOMNOGRAPHY_CODE}
     for person in registry.persons.values():
