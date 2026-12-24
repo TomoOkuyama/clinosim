@@ -123,12 +123,37 @@ from clinosim.types.patient import PatientProfile
 # ============================================================
 
 
+@dataclasses.dataclass
+class ForwardResult:
+    """What the forward loop leaves behind for :func:`finish_run`."""
+
+    config: SimulatorConfig
+    ctx: ForwardContext
+    window: tuple[date, date]
+    vital_as_of: date
+    hospital_scale: str
+    hospital_ops: dict[str, Any]
+    roster: Any
+
+
 def run_beta(
     config: SimulatorConfig | None = None,
     hospital_config_path: str | None = None,
     cache_dir: Path | str | None = None,
 ) -> CIFDataset:
-    """Run population-driven simulation.
+    """Run population-driven simulation (forward loop, then the finishing steps).
+
+    See :func:`simulate_forward` for the arguments.
+    """
+    return finish_run(simulate_forward(config, hospital_config_path, cache_dir))
+
+
+def simulate_forward(
+    config: SimulatorConfig | None = None,
+    hospital_config_path: str | None = None,
+    cache_dir: Path | str | None = None,
+) -> ForwardResult:
+    """Run everything up to and including the forward loop.
 
     Args:
         hospital_config_path: Path to hospital operations YAML.
@@ -282,10 +307,33 @@ def run_beta(
         flush=True,
     )
 
+    _vital_as_of = snapshot_dt.date() if snapshot_dt else _raw_end
+    return ForwardResult(
+        config=config,
+        ctx=ctx,
+        window=_window,
+        vital_as_of=_vital_as_of,
+        hospital_scale=hospital_scale,
+        hospital_ops=hospital_ops,
+        roster=roster,
+    )
+
+
+def finish_run(forward: ForwardResult) -> CIFDataset:
+    """Finish a forward run: death-date sync, onset reconciliation, post-records enrichers, metadata."""
+    config = forward.config
+    ctx = forward.ctx
+    population = ctx.population
+    patient_records = ctx.patient_records
+    roster = forward.roster
+    hospital_ops = forward.hospital_ops
+    hospital_scale = forward.hospital_scale
+    _window = forward.window
+    _vital_as_of = forward.vital_as_of
+
     # Issue #2166: every profile of a person carries the person's one death
     # date (as known at the snapshot or window end), including profiles that
     # were activated for visits before the death.
-    _vital_as_of = snapshot_dt.date() if snapshot_dt else _raw_end
     sync_profile_death_dates(patient_records, population, as_of=_vital_as_of)
     # Issue #3263: a chronic condition's onset never precedes an earlier
     # encounter of the same patient that did not list it.
@@ -293,7 +341,7 @@ def run_beta(
     sim_log.info(
         "engine",
         "deaths_by_place",
-        **death_counts_by_place(population, _start_dt_lb.date(), _vital_as_of),
+        **death_counts_by_place(population, _window[0], _vital_as_of),
     )
 
     # Post-records enrichers (AD-56) — opt-in modules that read/extend finished records
