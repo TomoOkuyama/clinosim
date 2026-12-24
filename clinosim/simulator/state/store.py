@@ -21,6 +21,7 @@ import gzip
 import io
 import pickle
 import sqlite3
+import types
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import Enum
@@ -121,7 +122,6 @@ class _Pickler(pickle.Pickler):
         file: io.BufferedIOBase,
         refs: dict[int, tuple],
         classes: set[str],
-        local: dict[int, tuple] | None = None,
         *,
         owner: str | None,
         forbid_patients: bool,
@@ -129,7 +129,6 @@ class _Pickler(pickle.Pickler):
         """``refs`` maps ``id(obj)`` to its persistent id; ``owner`` is the unit's patient id, if a unit."""
         super().__init__(file, protocol=_PROTOCOL)
         self._refs = refs
-        self._local = local if local is not None else {}
         self._classes = classes
         self._owner = owner
         self._forbid = forbid_patients
@@ -144,13 +143,13 @@ class _Pickler(pickle.Pickler):
             self._types[t] = kind
             if _is_model(t):
                 self._classes.add(f"{t.__module__}.{t.__qualname__}")
-        ref = self._refs.get(id(obj)) or self._local.get(id(obj))
+        ref = self._refs.get(id(obj))
         if ref is not None:
             return ref
         if kind:
             who = _owner(obj, kind)
             if self._forbid:
-                raise StateError(f"the core reaches a {t.__name__} of patient {who}; it must hold none")
+                raise StateError(f"the core or the queue reaches a {t.__name__} of patient {who} that is not saved")
             if self._owner is not None and who != self._owner:
                 raise StateError(
                     f"the unit of patient {self._owner} reaches a {t.__name__} of patient {who}; "
@@ -179,11 +178,10 @@ def _dumps(
     *,
     owner: str | None,
     forbid: bool,
-    local: dict[int, tuple] | None = None,
 ) -> bytes:
     """Pickle ``obj`` with the persistent-id hook and return the gzip bytes (deterministic: mtime 0)."""
     buf = io.BytesIO()
-    _Pickler(buf, refs, classes, local, owner=owner, forbid_patients=forbid).dump(obj)
+    _Pickler(buf, refs, classes, owner=owner, forbid_patients=forbid).dump(obj)
     return gzip.compress(buf.getvalue(), _GZIP_LEVEL, mtime=0)
 
 
@@ -218,7 +216,9 @@ def _owned_objects(person: Any) -> list[Any]:
     stack: list[Any] = list(reversed(list(vars(person).values())))
     while stack:
         obj = stack.pop()
-        if isinstance(obj, _VALUE_TYPES) or id(obj) in seen:
+        if isinstance(obj, _VALUE_TYPES) or isinstance(obj, (type, types.FunctionType, types.ModuleType)):
+            continue
+        if id(obj) in seen:
             continue
         if isinstance(obj, (tuple, frozenset)) and not obj:
             continue
@@ -228,7 +228,7 @@ def _owned_objects(person: Any) -> list[Any]:
             children = list(obj.values())
         elif isinstance(obj, (list, tuple)):
             children = list(obj)
-        elif hasattr(obj, "__dict__"):
+        elif _is_model(type(obj)) and hasattr(obj, "__dict__"):
             children = list(vars(obj).values())
         else:
             continue
@@ -236,12 +236,18 @@ def _owned_objects(person: Any) -> list[Any]:
     return found
 
 
-def _local_refs(population: Any, pid: str) -> dict[int, tuple]:
-    """Persistent ids of the objects inside person ``pid`` (empty when ``pid`` is not a population person)."""
-    person = population.persons.get(pid)
-    if person is None:
-        return {}
-    return {id(obj): ("obj", pid, i) for i, obj in enumerate(_owned_objects(person))}
+def _core_refs(population: Any) -> dict[int, tuple]:
+    """Persistent ids of everything in the core a unit or the queue may reference: persons, ledgers, inner objects.
+
+    The core is always loaded first, so any patient's unit may point into any person (a newborn's profile can
+    share the mother's allergies). Built once per save over every person and dropped after the dumps.
+    """
+    refs: dict[int, tuple] = {}
+    for pid, person in population.persons.items():
+        for i, obj in enumerate(_owned_objects(person)):
+            refs[id(obj)] = ("obj", pid, i)
+    refs.update(_person_refs(population))
+    return refs
 
 
 def _resolver(population: Any, *, records: list | None = None, profiles: list | None = None) -> Any:
@@ -294,7 +300,7 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
         raise StateError(f"{directory}: the state directory must not exist or be empty")
     directory.mkdir(parents=True, exist_ok=True)
     classes: set[str] = set()
-    person_refs = _person_refs(state.population)
+    person_refs = _core_refs(state.population)
 
     core = {
         "population": state.population,
@@ -312,8 +318,7 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
         db.execute("PRAGMA journal_mode=OFF")
         db.execute("CREATE TABLE units (patient_id TEXT PRIMARY KEY, data BLOB NOT NULL)")
         for pid, unit in _units(state).items():
-            local = _local_refs(state.population, pid)
-            data = _dumps(unit, person_refs, classes, owner=pid, forbid=False, local=local)
+            data = _dumps(unit, person_refs, classes, owner=pid, forbid=False)
             db.execute("INSERT INTO units (patient_id, data) VALUES (?, ?)", (pid, data))
         db.commit()
     finally:
@@ -325,15 +330,8 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
     for i, profile in enumerate(state.patient_cache.values()):
         queue_refs.setdefault(id(profile), ("profile", i))
     queue = {"heap": state.queue_heap, "next_seq": state.queue_next_seq}
-    # A queued payload may hold an object inside any person, so the queue needs the map of every person
-    # (built once, dropped after the dump); skipped for an empty queue.
-    queue_local: dict[int, tuple] = {}
-    if state.queue_heap:
-        for pid in state.population.persons:
-            queue_local.update(_local_refs(state.population, pid))
-    (directory / QUEUE_FILE).write_bytes(
-        _dumps(queue, queue_refs, classes, owner=None, forbid=False, local=queue_local)
-    )
+    # A record or profile the queue holds that is not in the lists would be copied: refuse it (forbid=True).
+    (directory / QUEUE_FILE).write_bytes(_dumps(queue, queue_refs, classes, owner=None, forbid=True))
 
     files = {name: file_sha256(directory / name) for name in (CORE_FILE, PATIENT_STORE, QUEUE_FILE)}
     return SaveResult(files=files, classes=sorted(classes))
