@@ -60,7 +60,6 @@ def _spans(record_dict: dict, last: datetime) -> bool:
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(strict=False, raises=AssertionError, reason="made to pass by Tasks 3-6 of the end-date plan")
 @pytest.mark.parametrize("country,e1,population", CASES)
 def test_records_up_to_e1_do_not_depend_on_the_end_date(country, e1, population):
     cfg1 = config(country=country, population=population, seed=42, start="2025-01-01", end=e1)
