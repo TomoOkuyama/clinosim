@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from clinosim.modules.allergy.engine import load_allergen_config, make_no_known_allergy
-from clinosim.modules.population.mortality import draw_community_death, sim_window
+from clinosim.modules.population.mortality import draw_community_death, sim_start
 
 
 def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.random.Generator) -> None:
@@ -118,7 +118,7 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None, *
 
     * ``config is None`` → return without any writes.
     * ``allergen_config`` yaml missing / empty → skip the allergy write.
-    * ``sim_window`` unresolvable → skip the death draw.
+    * ``sim_start`` unresolvable → skip the death draw.
     * ``demographics.yaml`` yaml missing → skip the care-seeking
       sample (``PersonRecord`` dataclass default retained).
 
@@ -136,8 +136,8 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None, *
         person.allergies = [make_no_known_allergy(nka_cfg)]
 
     country = getattr(config, "country", "US") or "US"
-    window = sim_window(config)
-    _draw_birth_year_death(person, country, window[0] if window else None, rng)
+    start = sim_start(config)
+    _draw_birth_year_death(person, country, start, rng)
 
     _init_newborn_care_seeking_threshold(person, config, rng)
     _init_newborn_identity(person, config, registry)

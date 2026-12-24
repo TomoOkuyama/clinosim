@@ -54,7 +54,7 @@ __all__ = [
     "community_death_share",
     "draw_community_death",
     "qx_for",
-    "sim_window",
+    "sim_start",
     "smr_normalizers",
 ]
 
@@ -206,13 +206,14 @@ def draw_community_death(
     return when
 
 
-def sim_window(config: Any) -> tuple[date, date] | None:
-    """Return the (start, end) sim window from config, or None if unresolved.
+def sim_start(config: Any) -> date | None:
+    """Return the first day of the sim window from config, or None if unresolved.
 
-    Public helper so other callers (newborn biology init) can derive the
-    sim-window bounds without duplicating the time_range parsing. Returns
-    None instead of raising so test paths that omit ``config.time_range``
-    stay on a no-op branch.
+    Public helper so other callers (newborn biology init) can read the start
+    without duplicating the time_range parsing. Reads only the start: the
+    simulation must not depend on the end date. Returns None instead of
+    raising so test paths that omit ``config.time_range`` stay on a no-op
+    branch.
     """
     raw = getattr(config, "time_range", None)
     if raw is None:
@@ -223,13 +224,7 @@ def sim_window(config: Any) -> tuple[date, date] | None:
         return None
     if len(time_range) < 2:
         return None
-    # Unpack so mypy narrows to concrete elements (indexing `time_range[0]`
-    # on a heterogeneous tuple[Any, ...] read from getattr triggers
-    # `Tuple index out of range` under the shipped mypy config).
-    raw_start, raw_end = time_range[0], time_range[1]
     try:
-        start = date.fromisoformat(str(raw_start)[:10])
-        end = date.fromisoformat(str(raw_end)[:10])
+        return date.fromisoformat(str(time_range[0])[:10])
     except ValueError:
         return None
-    return (start, end)

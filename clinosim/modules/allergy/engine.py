@@ -332,13 +332,12 @@ def age_months_at_start(person: Any, config: Any) -> int:
     """Completed months of age at the start of the simulation (Issue #3108):
     from the date of birth when the window is known (0 for a person born
     later), else the whole years of ``age``."""
-    from clinosim.modules.population.mortality import sim_window
+    from clinosim.modules.population.mortality import sim_start
 
-    window = sim_window(config)
+    start = sim_start(config)
     dob = getattr(person, "date_of_birth", None)
-    if window is None or dob is None:
+    if start is None or dob is None:
         return int(getattr(person, "age", 0) or 0) * 12
-    start = window[0]
     months = (start.year - dob.year) * 12 + (start.month - dob.month) - (1 if start.day < dob.day else 0)
     return max(0, months)
 
