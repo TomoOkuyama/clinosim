@@ -262,10 +262,23 @@ HOSPITAL_COHORT_TARGET = {
         # clinosim/locale/jp/demographics.yaml chronic_prevalence.
         # COPD, dyslipidemia and diabetes have no hospital-cohort band for Japan since Issue #5062: the
         # record carries their diagnosed prevalence, judged on the general band above.
-        # Issue #1117 (C11j, 2026-09-05): JP hospital 65+ ≈ 56 % of total per
-        # MHLW 患者調査 2020 (referenced in demographics.yaml header),
-        # yielding cohort median age ~60-68 vs general population ~48.
-        "median_age": (58, 68),  # MHLW hospital-catchment median
+        # Issue #5150: the cohort is every resident with at least one encounter in the two-year
+        # window plus the newborns, so its median age lies between two references, both weighted by
+        # the age mix of ``age_distribution`` in clinosim/locale/jp/demographics.yaml (each band spread
+        # evenly over its ages, 85-99 as 85 to 99):
+        #   - lower, 49: the median age of the whole population (the cohort if everybody came);
+        #   - upper, 65: the median age of the 通院者 (people attending a medical institution on the
+        #     survey day), the 通院者率 by age from 表13 of 厚生労働省「2022（令和4）年 国民生活基礎調査の
+        #     概況」: under 10 years 131.3, 10-19 138.0, 20-29 153.5, 30-39 211.3, 40-49 280.2, 50-59
+        #     418.8, 60-69 589.8, 70-79 708.1, 80 and over 727.6 per 1,000. The 通院者 are a point-in-time
+        #     subset of the people with any encounter in two years, so they are the older limit.
+        # The generator keeps 66 / 59 / 36 / 51 / 95 / 96 / 98 / 100 / 97 % of the people aged 0-9 /
+        # 10-19 / 20-29 / 30-39 / 40-49 / 50-59 / 60-69 / 70-79 / 80+ (three seeds pooled), above the
+        # 通院者率 of every group, so no group is under-represented. Observed medians are 56 / 57 / 56.
+        # Source: 出典：「2022（令和4）年 国民生活基礎調査の概況」（厚生労働省）; the two medians are
+        # derived: 「2022（令和4）年 国民生活基礎調査の概況」（厚生労働省）を加工して作成.
+        # (This replaces the earlier 58-68 band.)
+        "median_age": (49, 65),
         "outpatient_share_pct": (60, 95),  # chronic-care AMB heavy
         # Issue #1115 (C11h, 2026-09-05): 6-seed sweep {100,200,321,500,700,1000}
         # at p=10k 2yr window measured 10.50-12.14 /kyr (mean 11.20, CV 5.3 %).
