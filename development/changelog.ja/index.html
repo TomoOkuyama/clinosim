@@ -3757,14 +3757,20 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
 場合は本 file に該当 entry のみ日本語で追記する運用です。</p>
 <p>英語版: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md"><code>CHANGELOG.md (English)</code></a>。</p>
 <h2 id="unreleased-jp-load-bearing-追記">[Unreleased] (JP load-bearing 追記)<a class="headerlink" href="#unreleased-jp-load-bearing-追記" title="Permanent link">&para;</a></h2>
+<h2 id="080---2026-12-24-jp-load-bearing-追記">[0.8.0] - 2026-12-24 (JP load-bearing 追記)<a class="headerlink" href="#080---2026-12-24-jp-load-bearing-追記" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>JP の FHIR を日本のコード体系に (FHIR のみ)</strong> (#4947, #4985, #4986, #4987, #4988, #4989, #4991, #4993, #4995):
+<li>
+<p><strong>0.8.0 より前の版の取り下げ</strong>: 0.6.4〜0.7.5 は、提供元が許可なく再配布することを認めていない第三者の用語の文言 (MEDIS の医薬品名、医科診療行為マスターの名称、WHO ICD-10 の英語名、厚生労働省の ICD-10 日本語名) を同梱していました。0.8.0 はこれらを同梱せず、利用者が <code>clinosim terminology fetch --country jp</code> で取得します。0.8.0 の公開後、それより前の版は PyPI から削除します (git のタグは残します)。0.8.0 に更新し、日本向けのデータを作る前に取得コマンドを一度実行してください。</p>
+</li>
+<li>
+<p><strong>JP の FHIR を日本のコード体系に (FHIR のみ)</strong> (#4947, #4985, #4986, #4987, #4988, #4989, #4991, #4993, #4995):
   JP 出力から SNOMED CT・LOINC を外し、検体検査は JLAC10、検体検査報告書は
   JP Core の報告コード、文書は JP Core の文書コード、バイタルと社会歴は
   MEDIS 看護観察コードと JP の社会歴コード、処方カテゴリは JP Core の
   入院処方・外来処方・退院処方にしました。手技は 医科診療行為マスターの
   9 桁コード、ワクチンは厚労省薬価基準収載品目リストの YJ コード (リストにないワクチンは text のみ)、ICD-10 は厚労省
-  ICD-10 (2013) の形式 (ドットなし、†・* 付き) で出力します。</li>
+  ICD-10 (2013) の形式 (ドットなし、†・* 付き) で出力します。</p>
+</li>
 <li><strong>JAMI パッケージと JLAC10 は取得して使う</strong> (#4939, #4944):
   <code>clinosim terminology fetch --country jp</code> で取得します。未取得の
   ときは取得手順を示して停止します。JLAC10 の表示名は JAMI 表に従います。</li>
