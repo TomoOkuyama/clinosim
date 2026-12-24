@@ -8,9 +8,22 @@ import pytest
 
 from clinosim.simulator.engine import finish_run, simulate_forward
 from clinosim.simulator.snapshot_view import view_records_at
+from clinosim.types.antibiotic import AntibioticRegimen
 from clinosim.types.config import SimulatorConfig
-from clinosim.types.encounter import EncounterStatus, EncounterType, Order, OrderResult, OrderStatus, OrderType
+from clinosim.types.device import DeviceRecord
+from clinosim.types.drug_safety import SafetySkipEntry
+from clinosim.types.encounter import (
+    EncounterStatus,
+    EncounterType,
+    MedicationAdministration,
+    Order,
+    OrderResult,
+    OrderStatus,
+    OrderType,
+)
+from clinosim.types.imaging import ImagingStudyRecord, RadiologyReport
 from clinosim.types.output import CIFPatientRecord
+from clinosim.types.patient import HeldMedication
 from tests.factories.views import delivery_records, inpatient_record
 
 pytestmark = pytest.mark.unit
@@ -112,3 +125,99 @@ def test_forward_run_keeps_every_stay_whole() -> None:
     assert stays
     assert all(r.encounters[0].discharge_datetime is not None for r in stays)
     assert all(r.encounters[0].status == EncounterStatus.COMPLETED for r in stays)
+
+
+def _regimen(regimen_id: str, start: datetime, **kw: object) -> AntibioticRegimen:
+    return AntibioticRegimen(regimen_id=regimen_id, start_datetime=start, **kw)  # type: ignore[arg-type]
+
+
+def test_antibiotic_regimen_starting_after_the_cutoff_is_dropped_and_the_present_one_kept() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    rec.extensions["antibiotic"] = [
+        _regimen("present", datetime(2025, 6, 12, 8)),
+        _regimen("future", datetime(2025, 6, 20, 8)),
+    ]
+    view_records_at([rec], CUTOFF)
+    assert [r.regimen_id for r in rec.extensions["antibiotic"]] == ["present"]
+
+
+def test_antibiotic_discontinuation_after_the_cutoff_is_cleared() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    later = _regimen("later", datetime(2025, 6, 12, 8), discontinuation_datetime=datetime(2025, 6, 19, 8))
+    earlier = _regimen("earlier", datetime(2025, 6, 12, 8), discontinuation_datetime=datetime(2025, 6, 14, 8))
+    rec.extensions["antibiotic"] = [later, earlier]
+    view_records_at([rec], CUTOFF)
+    assert later.discontinuation_datetime is None
+    assert earlier.discontinuation_datetime == datetime(2025, 6, 14, 8)
+
+
+def test_antibiotic_doses_of_a_regimen_are_truncated_at_the_cutoff() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    rec.extensions["antibiotic"] = [_regimen("r", datetime(2025, 6, 15, 8))]
+    rec.medication_administrations = [
+        MedicationAdministration(order_id="ABX", scheduled_datetime=t, actual_datetime=t)
+        for t in (datetime(2025, 6, 16, 8), datetime(2025, 6, 17, 8), datetime(2025, 6, 18, 8))
+    ]
+    view_records_at([rec], CUTOFF)
+    assert [m.scheduled_datetime.day for m in rec.medication_administrations] == [16, 17]
+
+
+def test_device_placed_after_the_cutoff_is_dropped_and_a_later_removal_is_cleared() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    kept = DeviceRecord("D1", "ENC-1", "cvc", "1", "2025-06-12", "2025-06-22", "icu")
+    future = DeviceRecord("D2", "ENC-1", "foley", "2", "2025-06-20", None, "icu")
+    rec.extensions["device"] = [kept, future]
+    view_records_at([rec], CUTOFF)
+    assert rec.extensions["device"] == [kept] and kept.removal_date is None
+
+
+def test_imaging_report_issued_after_the_cutoff_is_removed_and_a_later_study_dropped() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    reported = ImagingStudyRecord(
+        study_id="S1",
+        started_datetime=datetime(2025, 6, 17, 22, 0),
+        report=RadiologyReport(issued_datetime=datetime(2025, 6, 18, 1, 0)),
+    )
+    later = ImagingStudyRecord(study_id="S2", started_datetime=datetime(2025, 6, 18, 9, 0))
+    rec.extensions["imaging"] = [reported, later]
+    view_records_at([rec], CUTOFF)
+    assert rec.extensions["imaging"] == [reported] and reported.report is None
+
+
+def test_held_medication_ended_after_the_cutoff_is_open_and_one_held_after_it_is_dropped() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    open_again = HeldMedication(held_on=date(2025, 6, 12), ended_on=date(2025, 6, 21), outcome="resumed")
+    future = HeldMedication(held_on=date(2025, 6, 25))
+    rec.patient.held_medications = [open_again, future]
+    view_records_at([rec], CUTOFF)
+    assert rec.patient.held_medications == [open_again]
+    assert open_again.ended_on is None and open_again.outcome == ""
+
+
+def _skip(stamp: str) -> SafetySkipEntry:
+    return SafetySkipEntry("ENC-1", "d", "d", "c", "c", "avoid", None, None, None, stamp)  # type: ignore[arg-type]
+
+
+def test_safety_skip_logged_after_the_cutoff_is_dropped() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    rec.patient.safety_skip_log = [_skip("2025-06-12T10:00:00"), _skip("2025-06-19T10:00:00")]
+    view_records_at([rec], CUTOFF)
+    assert [e.timestamp for e in rec.patient.safety_skip_log] == ["2025-06-12T10:00:00"]
+
+
+def test_order_ending_after_the_cutoff_is_still_running() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    ends_later = Order(order_id="M1", ordered_datetime=datetime(2025, 6, 12), end_datetime=datetime(2025, 6, 25))
+    ended = Order(order_id="M2", ordered_datetime=datetime(2025, 6, 12), end_datetime=datetime(2025, 6, 14))
+    rec.orders += [ends_later, ended]
+    view_records_at([rec], CUTOFF)
+    assert ends_later.end_datetime is None and ended.end_datetime == datetime(2025, 6, 14)
+
+
+def test_ed_visit_crossing_midnight_of_the_end_day_is_shown_open() -> None:
+    rec = inpatient_record(admit="2025-06-17T23:10", discharge="2025-06-18T00:30")
+    rec.encounters[0].encounter_type = EncounterType.EMERGENCY
+    view_records_at([rec], CUTOFF)
+    enc = rec.encounters[0]
+    assert enc.status == EncounterStatus.IN_PROGRESS and enc.discharge_datetime is None
+    assert rec.discharge_prescription is None

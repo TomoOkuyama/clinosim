@@ -89,6 +89,15 @@ def test_viewed_records_hold_no_date_after_the_end_day(country: str) -> None:
 
 @pytest.mark.integration
 @pytest.mark.parametrize("country", ["US", "JP"])
+def test_no_given_dose_is_after_the_end_day(country: str) -> None:
+    """The ``scheduled_datetime`` exemption must not hide a dose given after the end day."""
+    for rec in _viewed(country):
+        for m in rec.medication_administrations:
+            assert m.actual_datetime is None or m.actual_datetime.date() <= END_DAY, rec.patient.patient_id
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("country", ["US", "JP"])
 def test_no_person_shown_alive_at_the_end_day_has_a_death(country: str) -> None:
     for rec in _viewed(country):
         died_after = rec.patient.date_of_death is not None and rec.patient.date_of_death > END_DAY

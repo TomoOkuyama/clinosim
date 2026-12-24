@@ -32,7 +32,7 @@ from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, has_delirium
 from clinosim.modules.hai import cut_at_snapshot
 from clinosim.simulator.encounter_setup import fit_rehab_sessions_in_stay
-from clinosim.simulator.perinatal import _NEWBORN_NAMING_WINDOW_DAYS as NEWBORN_NAMING_WINDOW_DAYS
+from clinosim.simulator.perinatal import NEWBORN_NAMING_WINDOW_DAYS
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.encounter import EncounterStatus, IntakeOutputRecord, Order, OrderStatus
 from clinosim.types.output import CIFPatientRecord
