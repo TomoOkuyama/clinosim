@@ -21,11 +21,13 @@ A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds
 
 ## Which versions can use a state
 
-A saved state is valid for the clinosim version and commit that wrote it, and only for them. The checkpoint records both, and a state written by another version or commit is refused rather than read.
+A saved state is valid for the clinosim version and commit that wrote it, and only for them. The checkpoint records both, and a state written by another version or commit is refused rather than read. The commit is compared only when the source commit is known on both sides: a clinosim installed without git (for example from a wheel) records no commit, and then only the version is compared.
 
 ## Trust
 
-The state is a pickle. Load only a state you produced yourself. A pickle can run code when it is read, so never load a state from someone else. The content hash recorded in the checkpoint is checked before the pickle is read, and a state that does not match it is refused.
+The state is a pickle. Load only a state you produced yourself. A pickle can run code when it is read, so never load a state from someone else. The content hashes recorded in the checkpoint are checked before the pickle is read, and a state that does not match them is refused.
+
+These hashes are an integrity check (they catch a damaged or half-copied file), not authentication. `checkpoint.json` itself is not signed, so anyone who can write to HOME can replace the state files and the hashes together, and the replaced state passes the check. The protection is that only you can write to HOME, not the hashes.
 
 ## Combining options
 
