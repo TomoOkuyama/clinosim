@@ -47,7 +47,7 @@ clinosim が保証するのは、**同じ clinosim バージョンと同じオ�
 - 期間は明示してください。`clinosim simulate` は `--end` の既定が**昨日**、`--start` の既定がその 1 年前なので、`--start` と `--end` を省くと明日には違うデータになります。プリセットは `datasets/<name>/spec.yaml` で両方の日付を固定しています。
 - 実行ごとに変わるのは時刻まわりのメタデータです: `fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`。
 - LLM プロバイダが書いた narrative は、この契約の対象外です。契約が覆うのは構造化データとテンプレート narrative です。[テンプレート文と LLM 文の見分け方](#narrative-の出どころ)を参照してください。
-- JP プリセットは JP-CLINS パッケージを使ってビルドされ、17 桁の JLAC10 検査コードを持ちます。パッケージは `clinosim terminology fetch --country jp` で一度取得してください ([用語体系の取得と更新](../getting-started/terminologies.ja.md))。同じ clinosim バージョンで同じ版のパッケージなら同じバイト列になります。パッケージが無いと `clinosim dataset build jp-100` は、このコマンドを示すエラーで止まります。
+- JP プリセットは日本の用語体系 (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) を使ってビルドされ、17 桁の JLAC10 検査コードを持ちます。これらは `clinosim terminology fetch --country jp` で一度取得してください ([用語体系の取得と更新](../getting-started/terminologies.ja.md))。同じ clinosim バージョンで同じ版なら同じバイト列になります。取得していないと `clinosim dataset build jp-100` は、このコマンドを示すエラーで止まります。
 
 ## 時刻の扱い
 

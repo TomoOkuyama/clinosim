@@ -380,8 +380,8 @@ Every bundled terminology — the files, the edition, what is copied, the source
 
 `codes/data/` extracts only the subset needed to drive clinosim's
 synthetic-data generation. The same holds for `authoritative/`: for
-example the YJ gate ships only the YJ codes of `data/yj.yaml` that the
-MEDIS 医薬品HOTコードマスター lists, not the complete code system (Issue #4026). For commercial EHR integration, pull the
+example the YJ gate reads the MHLW drug price list (bundled unmodified, Issue #4928) and
+`data/yj.yaml` holds only the YJ codes clinosim emits, not the complete code system. For commercial EHR integration, pull the
 full current release from the upstream authority.
 
 **The subset must exhaustively cover "codes that can appear in the

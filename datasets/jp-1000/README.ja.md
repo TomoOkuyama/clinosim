@@ -8,7 +8,7 @@
 
 - JP Core プロファイルがあるリソース種別 (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner など) に **JP Core FHIR プロファイル**を宣言。
 - **JLAC10** 検査コードと **LOINC** の二重コーディング。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード)、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (執筆時点で `jp-1000` は 11,642 件中 11,642 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
-- **YJ** 薬価基準コード (MEDIS-DC 医薬品HOTコードマスターの抜粋)。
+- **YJ** 薬価基準コードと、厚生労働省の薬価基準収載品目リスト (無改変で同梱) の品名。リストに載らないワクチンの多くは、コードなしで名称のみを持ちます。
 - 日本語の氏名・住所。漢字 (IDE) とカナ (SYL) の氏名を、姓 + 名の順で持ちます。
 - FHIR `Coverage` に保険者番号 / 被保険者番号 (`--jp-insurance`。JP では既定でオン)。
 
@@ -84,7 +84,7 @@ clinosim dataset build jp-1000 --output ./jp-1000      # 開発機で約 2〜3 �
 
 同じバージョンと同じオプションなら、時刻まわりのメタデータファイル (`fhir_r4/manifest.json`、`fhir_r4/_generator_metadata.json`、`cif/metadata.json`、narrative の `manifest.json`) を除いて同じデータになります。[再現性](../../docs/development/reproducibility.ja.md)を参照してください。リリースにデータセットのファイルは添付されません。`clinosim terminology fetch --country jp` で用語を取得してから `clinosim dataset build jp-1000` で作ってください。
 
-JP プリセットには、同梱されていない JP-CLINS パッケージが必要です。一度だけ取得してください ([用語体系の取得と更新](../../docs/getting-started/terminologies.ja.md))。
+JP プリセットには、同梱されていない日本の用語体系 (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) が必要です。一度だけ取得してください ([用語体系の取得と更新](../../docs/getting-started/terminologies.ja.md))。
 
 ```bash
 clinosim terminology fetch --country jp
@@ -94,7 +94,7 @@ clinosim terminology fetch --country jp
 
 ## データに含まれる用語体系
 
-出力には、第三者の用語体系のコードと表示名が含まれます: 厚生労働省の日本語名を持つ ICD-10、JLAC10 (日本臨床検査医学会)、YJ コードと販売名 (MEDIS-DC 医薬品HOTコードマスター、厚生労働省の薬価基準収載品目リスト)、MEDIS-DC 標準病名マスターの病名管理番号、医科診療行為マスターの診療行為コード、JP Core・JP-CLINS・jpfhir-terminology のコードシステム、LOINC、SNOMED CT、CVX、HL7 の用語コードシステム、DICOM、JIS X 0401 都道府県コード。MIT ライセンスが覆うのは clinosim 自身のコードとデータで、用語体系の内容は各所有者に帰属します。所有者、版、利用条件を示す各所有者のページは [`NOTICE`](../../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。このデータセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。
+出力には、第三者の用語体系のコードと表示名が含まれます: 厚生労働省の日本語名を持つ ICD-10、JLAC10 (日本臨床検査医学会)、YJ コードと品名 (厚生労働省の薬価基準収載品目リスト)、MEDIS-DC 標準病名マスターの病名管理番号、医科診療行為マスターの診療行為コード、JP Core・JP-CLINS・jpfhir-terminology のコードシステム、LOINC、SNOMED CT、CVX、HL7 の用語コードシステム、DICOM、JIS X 0401 都道府県コード。MIT ライセンスが覆うのは clinosim 自身のコードとデータで、用語体系の内容は各所有者に帰属します。所有者、版、利用条件を示す各所有者のページは [`NOTICE`](../../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。このデータセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。
 
 ## ライセンス
 

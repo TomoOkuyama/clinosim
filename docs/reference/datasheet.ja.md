@@ -78,7 +78,7 @@ us-100/
 
 ## 前処理、クリーニング、ラベル付け
 
-整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは **JP-CLINS パッケージを使って**ビルドされます (`clinosim terminology fetch --country jp` で取得します)。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 356 件中 356 件で通ります (`jp-1000` のビルドは 6,999 件中 6,999 件。コミット `8bd762ed9` で確認)。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
+整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、`clinosim terminology fetch --country jp` で取得した**日本の用語体系** (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) **を使って**ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 356 件中 356 件で通ります (`jp-1000` のビルドは 6,999 件中 6,999 件。コミット `8bd762ed9` で確認)。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
 
 ## 用途
 
@@ -117,7 +117,7 @@ us-100/
 **第三者の用語体系。** 出力には、所有者に帰属する第三者の用語体系のコードと表示名が含まれます。MIT ライセンスはそれらには及びません。出力に現れる用語体系は次のとおりです。
 
 - US プリセット: ICD-10-CM (CDC / NCHS)、LOINC (Regenstrief Institute)、SNOMED CT (SNOMED International。表示名は Global Patient Set から)、RxNorm (米国国立医学図書館)、CPT (米国医師会)、CVX (CDC)、HL7 の用語コードシステム、DICOM (NEMA)、CDC の人種・民族コード (OMB 区分)。
-- JP プリセット: 厚生労働省の日本語名を持つ ICD-10 (WHO ICD-10)、JLAC10 (日本臨床検査医学会)、YJ 薬価基準コードと販売名 (MEDIS-DC 医薬品HOTコードマスター、厚生労働省の薬価基準収載品目リスト)、MEDIS-DC 標準病名マスターの病名管理番号、医科診療行為マスターの診療行為コード (社会保険診療報酬支払基金)、JP Core・JP-CLINS・jpfhir-terminology のコードシステム、LOINC、SNOMED CT、CVX、HL7 の用語コードシステム、DICOM、JIS X 0401 都道府県コード。
+- JP プリセット: 厚生労働省の日本語名を持つ ICD-10 (WHO ICD-10)、JLAC10 (日本臨床検査医学会)、YJ 薬価基準コードと品名 (厚生労働省の薬価基準収載品目リスト。リストに載らないワクチンの多くは名称のみ)、MEDIS-DC 標準病名マスターの病名管理番号、医科診療行為マスターの診療行為コード (社会保険診療報酬支払基金)、JP Core・JP-CLINS・jpfhir-terminology のコードシステム、LOINC、SNOMED CT、CVX、HL7 の用語コードシステム、DICOM、JIS X 0401 都道府県コード。
 
 各用語体系の所有者、版、clinosim でそれを収めているファイルは [`NOTICE`](../../NOTICE) と [`THIRD_PARTY_TERMINOLOGIES.ja.md`](../../THIRD_PARTY_TERMINOLOGIES.ja.md) にあります。各所有者のページが、その内容の利用条件を示します。データセットを利用・保存・再配布する人は、それらのコードと文言について必要なライセンスを自分で確認する責任を負います。この注記はデータについての事実を述べるもので、法的助言ではありません。
 
@@ -125,7 +125,7 @@ us-100/
 
 ## 用語体系の版
 
-プリセットは、`clinosim/codes/sources.yaml` (manifest) が名指しする版でビルドされます。インストールしたバージョンについて同じ一覧を `clinosim terminology status` が表示します。この表とインストールした版が食い違うときは、そちらが基準です。この表はコミット `8bd762ed9` の manifest から読みました。
+プリセットは、`clinosim/codes/sources.yaml` (manifest) が名指しする版でビルドされます。インストールしたバージョンについて同じ一覧を `clinosim terminology status` が表示します。この表とインストールした版が食い違うときは、そちらが基準です。この表はコミット `88324541b` の manifest から読みました。
 
 | プリセット | 用語体系 | 版 |
 |---|---|---|
@@ -135,11 +135,10 @@ us-100/
 | US | CVX | 2026-09-10 |
 | US | OMB 人種・民族区分 | 2024 |
 | US | SNOMED CT Global Patient Set | 20260101 |
-| JP | 厚生労働省の日本語名を持つ ICD-10 | 2013 |
-| JP | YJ 薬価基準収載品目リスト (厚生労働省) | 2026-06-12 |
-| JP | MEDIS-DC 医薬品HOTコードマスター | 2026-10-31 |
-| JP | MEDIS-DC 標準病名マスター | 5.18 の一部 (clinosim が出力する病名) |
-| JP | 医科診療行為マスター (社会保険診療報酬支払基金) | 2026-10-13 |
+| JP | 厚生労働省の日本語名を持つ ICD-10 (取得して使用) | 2013 |
+| JP | YJ 薬価基準収載品目リスト (厚生労働省。提供元のファイルを無改変で同梱) | 2026-12-15 |
+| JP | MEDIS-DC 標準病名マスター | 病名管理番号のみ (2 件。名称は含まない) |
+| JP | 医科診療行為マスター (取得して使用。提供元が公開する最新のファイル) | このリリースの時点で 20261201 |
 | JP | JP-CLINS (取得して使用) | 1.13.0 |
 | JP | jpfhir-terminology (取得して使用。17 桁 JLAC10 のコード体系を含む) | 2.2608.0 |
 | JP | JP Core (取得して使用) | 1.2.0 |
@@ -147,12 +146,12 @@ us-100/
 | JP | JIS X 0401 都道府県コード | 2010 |
 | US と JP | LOINC | 2.83 |
 | US と JP | HL7 Terminology (THO) | 7.5.0 |
-| US と JP | WHO ICD-10 | 2019 |
+| JP | WHO ICD-10 の英語名 (取得して使用) | 2019 |
 | US と JP | UCUM | 2.1 |
 
 US の SNOMED CT の表示名は Global Patient Set から取ります。SNOMED CT のライセンスを持つ利用者は自分のリリースを導入でき、ビルドは使った版を `THIRD_PARTY_NOTICES.txt` に記録します。
 
-取得して使うパッケージの入手方法と新しい版への移り方は[用語体系の取得と更新](../getting-started/terminologies.ja.md)にあります。JP の 4 つのパッケージ (JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup) は、clinosim にもデータセットにも再配布していません。
+取得して使うパッケージの入手方法と新しい版への移り方は[用語体系の取得と更新](../getting-started/terminologies.ja.md)にあります。JP の 4 つのパッケージ (JP-CLINS、jpfhir-terminology、JP Core、JP-eCheckup)、ICD-10 の日本語名、WHO ICD-10 の英語名、医科診療行為マスターは、clinosim にもデータセットにも再配布していません。同じ取得コマンドで導入されます。
 
 ## 保守
 
