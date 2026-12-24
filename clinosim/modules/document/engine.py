@@ -152,7 +152,7 @@ _CANCELLED_STATUSES: frozenset[str] = frozenset({"cancelled"})
 # for a chemo cycle visit than the routine outpatient SOAP note code
 # 34131-3. The spec.loinc_code remains 34131-3 as the default; this
 # override only fires when `encounter.service_line == "oncology"`.
-_ONCOLOGY_OUTPATIENT_SOAP_LOINC: str = "34133-9"
+ONCOLOGY_OUTPATIENT_SOAP_LOINC: str = "34133-9"
 
 
 def _effective_outpatient_loinc(spec_loinc: str, encounter: Any) -> str:
@@ -167,7 +167,7 @@ def _effective_outpatient_loinc(spec_loinc: str, encounter: Any) -> str:
     if spec_loinc != document_loinc("outpatient_soap"):
         return spec_loinc
     if _o(encounter, "service_line", "") == "oncology":
-        return _ONCOLOGY_OUTPATIENT_SOAP_LOINC
+        return ONCOLOGY_OUTPATIENT_SOAP_LOINC
     return spec_loinc
 
 
@@ -555,7 +555,7 @@ def _plan_encounter_once(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     loinc = _effective_outpatient_loinc(spec.loinc_code, f.encounter)
     # Issue #3568: an oncology visit's note records the therapy given and the
     # pre-treatment results, so it is authored at the end of the visit.
-    at_end = getattr(spec, "authored_at", "admission") == "period_end" or loinc == _ONCOLOGY_OUTPATIENT_SOAP_LOINC
+    at_end = getattr(spec, "authored_at", "admission") == "period_end" or loinc == ONCOLOGY_OUTPATIENT_SOAP_LOINC
     authored = f.end_dt if at_end else f.admission_dt
     return [
         _DocPlan(

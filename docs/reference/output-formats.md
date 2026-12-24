@@ -135,8 +135,20 @@ Each line has `kind`, `resource`, `element`, `system`, `code`, `display` (the em
 | `organism` | `valueCodeableConcept` of the culture-isolate `Observation` (a "no growth" result is not an organism) |
 | `vaccine` | `Immunization.vaccineCode` |
 | `allergen` | `AllergyIntolerance.code` |
+| `order` | `ServiceRequest.code`; the request's `category` codes are the `categories` attribute, so lab, imaging and other orders can be told apart |
+| `report` | `DiagnosticReport.code` |
+| `encounter-class` / `encounter-type` / `admit-source` / `discharge-disposition` | `Encounter.class`, `Encounter.type`, `Encounter.hospitalization.admitSource`, `Encounter.hospitalization.dischargeDisposition` |
+| `relationship` | `RelatedPerson.relationship` and `FamilyMemberHistory.relationship` (told apart by `resource`) |
+| `family-history-condition` | `FamilyMemberHistory.condition.code` |
+| `observation-value` | `Observation.valueCodeableConcept` of every Observation (blood group, social history, screening answers, susceptibility interpretation, isolates ...); the `answers` attribute lists the Observation codes the value answers |
+| `flag` | `Flag.code` (the generator writes no Flag resource yet, so the kind is empty today) |
+| `coverage-type` | `Coverage.type` (the generator writes the insurance category as text only, so the kind is empty today) |
+| `composition-type` | `Composition.type` |
+| `body-site` | `Procedure.bodySite`, `Immunization.site`, `MedicationAdministration.dosage.site` |
+| `route` | `Immunization.route`, `MedicationAdministration.dosage.route` (the route of a `MedicationRequest` stays on the `medication` line) |
+| `reaction` | `AllergyIntolerance.reaction.manifestation` |
 
-Every coding of a concept that carries a code gets its own line. Kind-specific attributes are present only when the emitted resource states them: medications carry `route_coding` (SNOMED route), `dose_units` (UCUM) and `co_coded` (the other codings of the same concept, e.g. the RxNorm product and its ingredient); observations carry `value_types`, `units` (UCUM), `reference_ranges`, `specimens` (type of the linked Specimen) and `components`; imaging carries `modalities` (DICOM) and `body_sites`. Concepts with text only (no code) are not listed. `MedicationAdministration`, `ServiceRequest`, `DiagnosticReport`, `Composition` and `Specimen` codes are not catalogued.
+Every coding of a concept that carries a code gets its own line. Kind-specific attributes are present only when the emitted resource states them: medications carry `route_coding` (SNOMED route), `dose_units` (UCUM) and `co_coded` (the other codings of the same concept, e.g. the RxNorm product and its ingredient); observations carry `value_types`, `units` (UCUM), `reference_ranges`, `specimens` (type of the linked Specimen) and `components`; imaging carries `modalities` (DICOM) and `body_sites`; orders carry `categories` and observation values carry `answers` (each a list of `system`, `code`, `display`). Concepts with text only (no code) are not listed, so an element a country states as text only has no lines. Directory resources (`Organization`, `Practitioner`, `Location`) and `Specimen` codes are not catalogued.
 
 The same format, without `count` and `patients`, is what [`clinosim catalog-codes`](cli.md#clinosim-catalog-codes--every-code-a-release-can-emit) writes for every code a release can emit; releases do not attach the files, so run the command yourself (after `clinosim terminology fetch`), and a dataset's codes are a subset of its output.
 

@@ -98,9 +98,9 @@ forward-compatible for format-specific settings but currently unused.
   `cif_reader.py` (`CIFReader` works on raw JSON dicts).
 - The `fhir_r4/` subpackage reads from the domain modules that own
   the facts it serialises: `allergy`, `clinical_course`, `code_status`,
-  `diagnosis`, `disease`, `document`, `encounter`, `identity`, `imaging`,
-  `immunization`, `newborn`, `observation`, `order`, `patient`,
-  `pediatric`, `population`, `sdoh`, `staff` and `triage` (many imports
+  `diagnosis`, `disease`, `document`, `encounter`, `family_history`, `identity`,
+  `imaging`, `immunization`, `newborn`, `observation`, `order`, `patient`,
+  `pediatric`, `population`, `procedure`, `sdoh`, `staff` and `triage` (many imports
   are lazy, inside functions), and from `clinosim.codes` and
   `clinosim.locale`. The list is not maintained name by name: run
   `grep -rn "clinosim.modules" clinosim/modules/output/` for the exact

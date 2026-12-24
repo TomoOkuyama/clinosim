@@ -145,8 +145,20 @@ output/
 | `organism` | 培養分離菌 `Observation` の `valueCodeableConcept` (「発育なし」は organism ではない) |
 | `vaccine` | `Immunization.vaccineCode` |
 | `allergen` | `AllergyIntolerance.code` |
+| `order` | `ServiceRequest.code`。依頼の `category` コードは属性 `categories` に入り、検体検査・画像・その他の依頼を区別できる |
+| `report` | `DiagnosticReport.code` |
+| `encounter-class` / `encounter-type` / `admit-source` / `discharge-disposition` | `Encounter.class`、`Encounter.type`、`Encounter.hospitalization.admitSource`、`Encounter.hospitalization.dischargeDisposition` |
+| `relationship` | `RelatedPerson.relationship` と `FamilyMemberHistory.relationship` (`resource` で区別) |
+| `family-history-condition` | `FamilyMemberHistory.condition.code` |
+| `observation-value` | 全 Observation の `valueCodeableConcept` (血液型・社会歴・スクリーニングの回答・感受性の判定・分離菌など)。属性 `answers` はその値が答えている Observation のコード |
+| `flag` | `Flag.code` (生成器はまだ Flag リソースを書かないため、現時点ではこの kind は空) |
+| `coverage-type` | `Coverage.type` (生成器は保険の区分を text のみで書くため、現時点ではこの kind は空) |
+| `composition-type` | `Composition.type` |
+| `body-site` | `Procedure.bodySite`、`Immunization.site`、`MedicationAdministration.dosage.site` |
+| `route` | `Immunization.route`、`MedicationAdministration.dosage.route` (`MedicationRequest` の経路は従来どおり `medication` の行に残る) |
+| `reaction` | `AllergyIntolerance.reaction.manifestation` |
 
-concept のコードを持つ coding はそれぞれ 1 行になる。kind 固有の属性は出力リソースが述べている場合のみ付く: 医薬品は `route_coding` (SNOMED 経路)、`dose_units` (UCUM)、`co_coded` (同じ concept の他の coding。例: RxNorm の製品と成分)、検査系 Observation は `value_types`、`units` (UCUM)、`reference_ranges`、`specimens` (紐づく Specimen の種別)、`components`、画像は `modalities` (DICOM) と `body_sites`。text のみでコードの無い concept は載せない。`MedicationAdministration`・`ServiceRequest`・`DiagnosticReport`・`Composition`・`Specimen` のコードはカタログ対象外。
+concept のコードを持つ coding はそれぞれ 1 行になる。kind 固有の属性は出力リソースが述べている場合のみ付く: 医薬品は `route_coding` (SNOMED 経路)、`dose_units` (UCUM)、`co_coded` (同じ concept の他の coding。例: RxNorm の製品と成分)、検査系 Observation は `value_types`、`units` (UCUM)、`reference_ranges`、`specimens` (紐づく Specimen の種別)、`components`、画像は `modalities` (DICOM) と `body_sites`、依頼は `categories`、観察値は `answers` (いずれも `system`・`code`・`display` のリスト)。text のみでコードの無い concept は載せないため、国が text のみで書く element の行は無い。ディレクトリ系リソース (`Organization`・`Practitioner`・`Location`) と `Specimen` のコードはカタログ対象外。
 
 同じ形式 (`count` と `patients` なし) を [`clinosim catalog-codes`](cli.ja.md#clinosim-catalog-codes--リリースが出力しうる全コード) がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(`clinosim terminology fetch` のあとで) 自分でコマンドを実行する。データセットのコードはその部分集合になる。
 

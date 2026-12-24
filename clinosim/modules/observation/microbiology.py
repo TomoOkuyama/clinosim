@@ -30,7 +30,8 @@ from clinosim.types import MicrobiologyResult, SusceptibilityResult
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
-_SIR = ("S", "I", "R")
+SIR_INTERPRETATIONS = ("S", "I", "R")
+_SIR = SIR_INTERPRETATIONS
 
 
 def _non_empty_code(code: str, owner: str, what: str) -> str:

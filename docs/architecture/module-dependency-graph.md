@@ -84,7 +84,7 @@ A module may import the foundation packages and the public names of the modules 
 | `nursing` | — | `staff` |
 | `observation` | `disease`, `order`, `physiology` | `clinical_course` |
 | `order` | `drug_safety`, `facility`, `imaging`, `observation`, `output`, `renal`, `staff` | `disease`, `population` |
-| `output` | `allergy`, `clinical_course`, `code_status`, `diagnosis`, `disease`, `document`, `identity`, `imaging`, `immunization`, `newborn`, `observation`, `order`, `patient`, `pediatric`, `population`, `sdoh`, `staff`, `triage` | `encounter` |
+| `output` | `allergy`, `clinical_course`, `code_status`, `diagnosis`, `disease`, `document`, `identity`, `imaging`, `immunization`, `newborn`, `observation`, `order`, `patient`, `pediatric`, `population`, `sdoh`, `staff`, `triage` | `encounter`, `family_history` |
 | `patient` | `population` | `disease`, `drug_safety`, `longitudinal`, `observation` |
 | `pediatric` | — | `immunization`, `physiology`, `population` |
 | `physiology` | `observation`, `order` | `longitudinal` |
