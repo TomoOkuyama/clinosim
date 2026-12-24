@@ -117,7 +117,7 @@ defensible 値。
   import 時 SNOMED 直接 membership check。
 - `numpy` — `np.random.Generator`。
 - `yaml` — YAML パーサ。
-- `clinosim.modules.population` — `sim_window`（関数内の遅延 import）。
+- `clinosim.modules.population` — `sim_start`（関数内の遅延 import）。
 - 他の `clinosim.modules.*` は import しない。
 
 ## 定数と設定

@@ -734,7 +734,7 @@ def _sim_window_start(ctx) -> date | None:
     """Return the sim window's start date (inclusive) or None if unresolvable.
 
     Reads ``ctx.config.time_range`` (the same bound
-    ``population.mortality.sim_window`` parses). Falls back to
+    ``population.mortality.sim_start`` parses). Falls back to
     None on any parse failure so callers can decide policy (pre-sim
     historical doses stay unlinked when the window is unknown).
     """
