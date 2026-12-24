@@ -320,3 +320,11 @@ Each PR is gated by the equivalence and guard tests from the point where they ex
 - The exact placement of the output view (5.4), the copy strategy before the post-loop passes (5.2), the compressor, and the pairs of the equivalence test.
 - The relation to `--cache-dir` (F4 memoize). After PR 3 a resume makes the daily-append use case of `--cache-dir` redundant. Whether to deprecate it is a later decision, not part of this design.
 - Whether the health-checkup and immunization enrichers need changes beyond running over all records with the new as-of date is to be found by the equivalence test.
+
+## Notes from step 1
+
+The health_checkup enricher dates the checkup from the end date (snapshot minus 90 days), so the equivalence test of the later PRs must treat it as an end-date-dependent output pass.
+
+The memoize cache of the F4 stage reuses the viewed output of completed stays, so a result withheld at one end date may persist into the next cursor; the resume PRs must check this.
+
+finish_run mutates the shared profiles in place (the view), so a resume must deep-copy the records before viewing them.

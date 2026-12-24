@@ -325,7 +325,11 @@ def simulate_forward(
 
 
 def finish_run(forward: ForwardResult) -> CIFDataset:
-    """Finish a forward run: death-date sync, onset reconciliation, post-records enrichers, metadata."""
+    """Finish a forward run: death-date sync, onset reconciliation, post-records enrichers, metadata.
+
+    It mutates the records and their shared profiles in place (the view at the end date), so calling it twice on the
+    same ``ForwardResult`` is not supported; a resume step must deep-copy first.
+    """
     config = forward.config
     ctx = forward.ctx
     population = ctx.population

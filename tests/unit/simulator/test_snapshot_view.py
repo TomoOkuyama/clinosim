@@ -8,6 +8,7 @@ import pytest
 
 from clinosim.simulator.engine import finish_run, simulate_forward
 from clinosim.simulator.snapshot_view import view_records_at
+from clinosim.types.allergy import Allergy
 from clinosim.types.antibiotic import AntibioticRegimen
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.device import DeviceRecord
@@ -23,7 +24,7 @@ from clinosim.types.encounter import (
 )
 from clinosim.types.imaging import ImagingStudyRecord, RadiologyReport
 from clinosim.types.output import CIFPatientRecord
-from clinosim.types.patient import HeldMedication
+from clinosim.types.patient import HeldMedication, TemporalStatePeriod
 from tests.factories.views import delivery_records, inpatient_record
 
 pytestmark = pytest.mark.unit
@@ -164,11 +165,12 @@ def test_antibiotic_doses_of_a_regimen_are_truncated_at_the_cutoff() -> None:
 
 def test_device_placed_after_the_cutoff_is_dropped_and_a_later_removal_is_cleared() -> None:
     rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
-    kept = DeviceRecord("D1", "ENC-1", "cvc", "1", "2025-06-12", "2025-06-22", "icu")
+    kept = DeviceRecord("D1", "ENC-1", "cvc", "1", "2025-06-12", "2025-06-22", "icu", removal_indication="dwell")
     future = DeviceRecord("D2", "ENC-1", "foley", "2", "2025-06-20", None, "icu")
     rec.extensions["device"] = [kept, future]
     view_records_at([rec], CUTOFF)
     assert rec.extensions["device"] == [kept] and kept.removal_date is None
+    assert kept.removal_indication == ""
 
 
 def test_imaging_report_issued_after_the_cutoff_is_removed_and_a_later_study_dropped() -> None:
@@ -230,8 +232,16 @@ def test_order_stopped_after_the_cutoff_is_running_with_no_stop_reason() -> None
         status=OrderStatus.STOPPED,
         stop_reason="superseded",
     )
-    rec.orders += [later, earlier]
+    cancelled = Order(
+        order_id="M3",
+        ordered_datetime=datetime(2025, 6, 12),
+        end_datetime=datetime(2025, 6, 25),
+        status=OrderStatus.CANCELLED,
+        stop_reason="no longer needed",
+    )
+    rec.orders += [later, earlier, cancelled]
     view_records_at([rec], CUTOFF)
+    assert (cancelled.status, cancelled.end_datetime, cancelled.stop_reason) == (OrderStatus.PLACED, None, "")
     assert (later.status, later.end_datetime, later.stop_reason) == (OrderStatus.PLACED, None, "")
     assert (earlier.status, earlier.end_datetime, earlier.stop_reason) == (
         OrderStatus.STOPPED,
@@ -247,3 +257,73 @@ def test_ed_visit_crossing_midnight_of_the_end_day_is_shown_open() -> None:
     enc = rec.encounters[0]
     assert enc.status == EncounterStatus.IN_PROGRESS and enc.discharge_datetime is None
     assert rec.discharge_prescription is None
+
+
+def _newborn_ext(birth: datetime) -> dict:
+    return {
+        "apgar": [{"minute": 1, "timestamp": birth}],
+        "bilirubin": [
+            {"day": 1, "timestamp": birth + timedelta(hours=24), "value_mg_dl": 5.0},
+            {"day": 2, "timestamp": birth + timedelta(hours=48), "value_mg_dl": 7.0},
+        ],
+        "cchd_pulse_ox": [{"site": "foot", "timestamp": birth + timedelta(hours=24), "value_pct": 98}],
+    }
+
+
+def test_newborn_born_on_the_end_day_loses_the_later_bilirubin_and_cchd_readings() -> None:
+    _, baby = delivery_records(delivered="2025-06-17T03:00", discharge="2025-06-21T10:00")
+    baby.extensions["newborn"] = _newborn_ext(datetime(2025, 6, 17, 3, 0))
+    view_records_at([baby], CUTOFF)
+    nb = baby.extensions["newborn"]
+    assert len(nb["apgar"]) == 1 and nb["bilirubin"] == [] and nb["cchd_pulse_ox"] == []
+
+
+def test_newborn_born_earlier_keeps_the_readings_up_to_the_end_day() -> None:
+    _, baby = delivery_records(delivered="2025-06-15T03:00", discharge="2025-06-21T10:00")
+    baby.extensions["newborn"] = _newborn_ext(datetime(2025, 6, 15, 3, 0))
+    view_records_at([baby], CUTOFF)
+    nb = baby.extensions["newborn"]
+    assert [e["day"] for e in nb["bilirubin"]] == [1, 2] and len(nb["cchd_pulse_ox"]) == 1
+
+
+def test_an_allergy_with_an_onset_after_the_end_day_is_dropped() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    known = Allergy(allergy_id="A1", onset_date=date(2025, 3, 1))
+    undated = Allergy(allergy_id="A2")
+    future = Allergy(allergy_id="A3", onset_date=date(2025, 6, 18))
+    rec.patient.allergies = [known, undated, future]
+    view_records_at([rec], CUTOFF)
+    assert rec.patient.allergies == [known, undated]
+
+
+def test_a_state_period_starting_after_the_end_day_is_dropped_and_a_running_one_keeps_its_plan() -> None:
+    rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
+    running = TemporalStatePeriod(
+        "pregnancy", date(2025, 2, 1), date(2025, 10, 20), metadata={"edd": "2025-10-20", "delivery_date": "2025-10-20"}
+    )
+    future = TemporalStatePeriod("pregnancy", date(2025, 6, 20), None, period_seq=1)
+    rec.patient.state_periods = [running, future]
+    view_records_at([rec], CUTOFF)
+    assert rec.patient.state_periods == [running]
+    assert running.end_date == date(2025, 10, 20) and running.metadata["edd"] == "2025-10-20"
+
+
+def test_a_run_without_snapshot_date_hides_no_death() -> None:
+    cfg = SimulatorConfig(
+        catchment_population=120,
+        time_range=("2025-01-01", "2025-06-30"),
+        random_seed=11,
+        country="US",
+        snapshot_date=None,
+    )
+    forward = simulate_forward(cfg)
+    persons = forward.ctx.population.persons
+    deaths = {pid: p.date_of_death for pid, p in persons.items() if p.date_of_death is not None}
+    ds = finish_run(forward)
+    seen = 0
+    for rec in ds.patients:
+        died = deaths.get(rec.patient.patient_id)
+        if died is not None:
+            seen += 1
+            assert rec.patient.date_of_death == died
+    assert seen, "no record of a person who died; widen the run"

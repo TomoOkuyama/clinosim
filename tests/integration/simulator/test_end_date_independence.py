@@ -2,6 +2,9 @@
 
 Two runs with the same seed and start but different end dates must give the
 same record for every encounter admitted on or before the earlier end date.
+
+The comparison excludes the shared patient profile (``_raw`` drops it), so profile-level end-date dependence is not
+detected here; the guard test of the source reads covers that.
 """
 
 from datetime import datetime
