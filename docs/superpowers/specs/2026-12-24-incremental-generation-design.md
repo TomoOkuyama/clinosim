@@ -201,6 +201,34 @@ The LLM narrative mode reuses its existing prompt cache. Unchanged prompts are n
 - **Deletes.** `_deleted.ndjson` is sent after all upserts, in reverse of the load order the loader already uses, so a referencing resource is deleted before the resource it references. A failed DELETE counts as a load failure, so `--delete-after-load` deletes nothing. Deletions are expected to be rare. PR 4 counts them in the equivalence runs.
 - **State compatibility inside one version.** `checkpoint.json` also stores a fingerprint of the saved classes: the qualified name and the field names and types of every dataclass and pydantic model reachable from the state. A resume refuses when the version, the commit (when known) or the fingerprint differs. `--save-state` is off by default, and CI turns it on only in the tests that need it.
 
+### 5.9 Daily operation from cron
+
+The main use is a daily cron job that generates the next day and loads it, every day, with no inconsistency on the server (maintainer, 2026-12-24). This adds requirements that a one-off resume does not have.
+
+- **One dataset home.** The chain lives in one directory, `HOME`, instead of a new output directory per run that the next run must find:
+  - `HOME/state/` holds the current state and ledgers;
+  - `HOME/deltas/<end date>/` holds each run's output (`fhir_r4/`, `cif/`, `csv/`, catalog).
+  
+  The first run is `simulate ... --save-state HOME`, and each later run is `simulate --resume HOME`. `-o` overrides the delta directory.
+- **Atomic state.** A run writes the new state to `HOME/state.new/` and renames it over `HOME/state/` only after every output is written. The previous state is kept as `HOME/state.prev/`. A run that fails or is killed leaves the last good state untouched, and the next cron run simply starts again from it.
+- **Missed days catch up.** `--end` defaults to yesterday, so a run after a missed day covers every day since the saved end.
+- **Re-runs are harmless.** If the saved end is already yesterday (or the given `--end`), the run does nothing, says so and exits 0.
+- **A failed load is caught up, not lost.** The state keeps two ledgers:
+  - the *generated* ledger: what the last generation produced;
+  - the *loaded* ledger: what the server has acknowledged.
+  
+  `clinosim load` updates the loaded ledger when every resource of a delta has loaded without error. It updates it only then, and only when the delta came from a `HOME`; it locates the ledger through the delta's manifest. Each delta is computed against the **loaded** ledger. So after a failed load, the next day's delta contains everything the server has not yet received, and the server converges to the long-run data. The same holds for the CIF and CSV deltas.
+  
+  The loader also refuses to load a delta older than one already loaded. Loading deltas out of order would move the server back in time.
+- **No overlap.** A lock file in `HOME` stops a second run (or a load) while one is running. The second run exits with a clear message and a non-zero code.
+- **Exit codes and logs** suitable for cron:
+  - 0 = done or nothing to do;
+  - non-zero = failed, with the last good state kept.
+  
+  One summary line per run gives the dates, the counts of new, changed and deleted items, and the elapsed time.
+- **Docs** give a cron example: `simulate --resume HOME && load HOME/deltas/latest/fhir_r4 --server ... --delete-after-load`, with `HOME/deltas/latest` a symlink to the newest delta.
+- **Daily cost.** A daily run still loads the whole state, runs the post-loop passes and the export over all records, and compares hashes. Its time therefore grows with the size of the history, not with one day. PR 3 and PR 4 measure the daily run time at the population sizes the maintainer runs. If it is too slow, a later PR restricts the passes and the export to the patients whose output can change. The equivalence test guards that optimisation; it is not part of this design.
+
 ## 6. CLI and docs surface
 
 - `simulate`: add `--save-state` and `--resume DIR`. `--resume` conflicts with `--population`, `--seed`, `--country`, `--start` and `--hospital-config` unless they equal the saved values.
@@ -239,7 +267,7 @@ The LLM narrative mode reuses its existing prompt cache. Unchanged prompts are n
 2. **State save and load (5.2)** with `--save-state`, the round-trip test and the size measurement. No resume yet.
 3. **Resume (5.3)**: the loop's resume entry, skipping start-only work, and the post-loop passes on all records. Output is full. Equivalence test on full outputs.
 4. **Delta output (5.5, 5.6)**: the ledger, the delta files, `_deleted.ndjson`, the narrative ledger, and the catalog from the delta. Equivalence test as in section 8.
-5. **Loader (5.7)**: `--delete-after-load` and DELETE handling.
+5. **Loader and daily operation (5.7, 5.9)**: `--delete-after-load`, DELETE handling, the loaded ledger, the lock, the atomic state and the cron docs. Of these, the dataset home and the atomic state belong in PR 2 and PR 3.
 6. **Docs (section 6)**, if not already in each PR.
 
 Each PR is gated by the equivalence and guard tests from the point where they exist. Each PR also runs the usual byte-identical checks where the PR claims no output change (PRs 2, 5 and 6).
