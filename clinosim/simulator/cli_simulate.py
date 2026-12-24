@@ -7,12 +7,16 @@ import argparse
 import os
 import sys
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import country_profile
 from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats, seed_arg
 from clinosim.simulator.engine import run_beta
+from clinosim.simulator.state.checkpoint import StateError
+from clinosim.simulator.state.engine_state import save_engine_state
+from clinosim.simulator.state.home import DatasetHome, commit_state, prepare_fresh
 from clinosim.types.config import SimulatorConfig
 
 
@@ -93,7 +97,12 @@ def register(sub: argparse._SubParsersAction) -> None:
         aliases=["generate"],
         help="Simulate patient data from population + physiology (alias: generate — deprecated)",
     )
-    gen.add_argument("-o", "--output", default="./output", help="Output directory")
+    gen.add_argument(
+        "-o",
+        "--output",
+        default=None,
+        help="Output directory (default: ./output; with --save-state: HOME/deltas/<end date>)",
+    )
     gen.add_argument(
         "-p",
         "--population",
@@ -140,6 +149,15 @@ def register(sub: argparse._SubParsersAction) -> None:
         "patients whose encounters completed before the previous cursor are "
         "loaded from cache instead of re-simulated. Enables daily-cron append for "
         "large populations (p=500k advance drops from ~13h to ~minutes).",
+    )
+    gen.add_argument(
+        "--save-state",
+        default=None,
+        metavar="HOME",
+        help="Save the engine state of this run into the dataset home HOME: HOME/state/ (the saved state, replaced "
+        "only after every output is written; the previous one is kept in HOME/state.prev/) and, without -o, the "
+        "outputs in HOME/deltas/<end date>/. HOME must not hold a saved state yet. "
+        "Cannot be combined with --cache-dir.",
     )
     gen.add_argument(
         "--log-file",
@@ -194,8 +212,14 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
             file=_sys.stderr,
         )
     _validate_formats(args.format, parser)  # fail fast on bad --format (AD-58)
+    save_state_arg = getattr(args, "save_state", None)
+    if save_state_arg and getattr(args, "cache_dir", None):
+        parser.error("--save-state cannot be combined with --cache-dir")
     enforce_fetched_content(args.country)  # stop with guidance when a fetch-required source is missing
     start_date, end_date = simulation_window(args.start, args.end, today=date.today())
+    home = DatasetHome(Path(save_state_arg)) if save_state_arg else None
+    if args.output is None:  # resolved before anything (the log, the exports) uses it
+        args.output = str(home.delta_dir(end_date)) if home else "./output"
     end = end_date.strftime("%Y-%m-%d")
     start = start_date.strftime("%Y-%m-%d")
     # Bug D fix: -p uses argparse.SUPPRESS as default, so args.population is only
@@ -244,7 +268,21 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         prefixes = [p for p in decision_arg.split(",") if p]
         decision_log.configure(decision_path, rules=prefixes or None)
         print(f"  Decision log: {decision_path}")
-    dataset = run_beta(config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg)
+    on_forward_done = None
+    if home is not None:
+        try:
+            prepare_fresh(home)
+        except StateError as e:
+            parser.error(str(e))
+        new_state_dir = home.new_state_dir
+
+        def on_forward_done(forward: Any) -> None:
+            """Save the state the forward loop left into ``HOME/state.new``."""
+            save_engine_state(forward, new_state_dir, formats=list(args.format))
+
+    dataset = run_beta(
+        config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg, on_forward_done=on_forward_done
+    )
     if decision_arg is not None:
         decision_log.configure(None)  # close and flush the decision log
 
@@ -259,11 +297,9 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     # F4: write _cache_manifest.json alongside the output so a
     # future `run_beta(..., cache_dir=args.output)` call (later cursor / cron
     # advance) can validate + reuse already-discharged patients from this run.
-    from pathlib import Path as _Path
-
     from clinosim.simulator.memoize import write_cache_manifest
 
-    write_cache_manifest(_Path(args.output), config)
+    write_cache_manifest(Path(args.output), config)
 
     # Stage 2 (AD-65): auto-invoke the template narrative pass so cohorts are
     # always emit-ready. `clinosim narrate` remains available to regenerate
@@ -289,6 +325,10 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         args.output,
         getattr(args, "country", "US"),
     )
+
+    if home is not None:
+        commit_state(home)  # only now, with every output written, does the new state replace the old
+        print(f"  State saved: {home.state_dir}")
 
     # Summary
     _print_summary(dataset, args.output)

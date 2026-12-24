@@ -31,7 +31,7 @@ FHIR bundle. `clinosim generate` accepts the same options.
 
 | Option | Default | Description |
 |---|---|---|
-| `-o, --output DIR` | `./output` | Output directory |
+| `-o, --output DIR` | `./output` (with `--save-state`: `HOME/deltas/<end date>`) | Output directory |
 | `-p, --population N` | hospital config's `recommended_population` | Catchment population |
 | `--country CODE` | `US` | `US` or `JP` |
 | `--start YYYY-MM-DD` | `--end` minus 1 year | Simulation start date |
@@ -41,6 +41,7 @@ FHIR bundle. `clinosim generate` accepts the same options.
 | `-s, --seed N` | `42` | Random seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP only) | Include Japanese insurance enrollment / 被保険者番号 (emitted as FHIR `Coverage`). Ignored for non-JP. |
 | `--cache-dir DIR` | (unset) | F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes). |
+| `--save-state HOME` | (unset) | Save the engine state of the run into the dataset home `HOME` (`HOME/state/`, replaced only after every output is written; without `-o`, the outputs go to `HOME/deltas/<end date>/`). Cannot be combined with `--cache-dir`. See [Incremental generation](incremental-generation.md). |
 | `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log. Use `tail -f` to watch a run live. Level via `CLINOSIM_LOG_LEVEL` (default `INFO`). |
 | `--allow-legacy` | off | (JP only) Permit legacy 5-digit JLAC10 OID output when the JP-CLINS package is not installed. Default is fail-loud — `--country JP` requires the JP-CLINS package to emit eCS-compliant output. |
 | `--decision-log [RULE_PREFIXES]` | off | Write the per-patient decision log to `<output>/decisions.log`: one JSON object per rule decision with the patient, encounter, hospital day, whether the rule fired and why. Answers "why did my rule not fire?". Large (about 10^6 lines at p=10000) and changes no generated record. Optionally takes a comma-separated list of rule prefixes (for example `discharge.criterion,drug_safety.gate`) to keep a targeted run small. |

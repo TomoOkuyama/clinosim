@@ -384,6 +384,10 @@ archetype の日の `complication_treatment` が治療する合併症を記録�
 
 入院の頭蓋内出血による保留は日次ループで一度だけ記録する (Issue #4457)。退院時にも保留を続けるアクションを名指す病態経過の中止では `daily_loop._stop_archetype_medications` が、合併症の中止では `_StayComplicationActions.record_bleed_hold` が、保留するオーダーの有無にかかわらず記録する (`complication_actions.record_stay_bleed_hold`)。`_apply_antithrombotic_plan` はその時刻以降何も開始せず、`_place_medication_orders` は保留する分類の薬剤を置かず (`complication_hold_on(..., run.bleed_hold)`、Issue #4385)、合併症のハンドラーはコンテキスト (`bleed_hold`) から読み、`inpatient._finalize_discharge` は `DailyLoopResult.bleed_hold` を合併症の退院時の影響に渡し、`discharge_rx._hold_bleed_antithrombotics` と脳卒中の計画の退院時のステップが読む (`classes_held_for_stay`)。
 
+## 保存状態 (`state/`)
+
+`clinosim/simulator/state/` は forward ループと仕上げの手順の間のエンジン状態を保存・復元します。`checkpoint.py` (clinosim のバージョンとコミット、設定、終了日を記すチェックポイントファイル)、`store.py` (状態を core、キュー、患者ごとの保存単位に分けて保存)、`engine_state.py` (forward ループが残した状態を保存する `save_engine_state`)、`home.py` (データセットホーム `HOME/state`、`HOME/state.new`、`HOME/state.prev`、`HOME/deltas/<end>` と状態の置き換え) から成ります。`clinosim simulate --save-state HOME` がこれらを使います。詳細は [増分生成](../../docs/reference/incremental-generation.ja.md) を参照してください。
+
 ## テスト
 
 ```bash
