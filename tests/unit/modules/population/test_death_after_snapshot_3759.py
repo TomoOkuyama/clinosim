@@ -118,8 +118,7 @@ def test_the_snapshot_day_itself_is_inside_the_window() -> None:
 def test_the_death_cutoff_applies_to_every_place() -> None:
     person = PersonRecord(person_id="P1", household_id="H1", age=70, sex="F", date_of_birth=date(1954, 3, 1))
     person.record_death(date(2026, 12, 1), "hospital")
-    assert known_death_date(person, date(2026, 11, 22)) is None
-    assert known_death_date(person, date(2026, 12, 1)) == date(2026, 12, 1)
+    assert known_death_date(person) == date(2026, 12, 1)
     reg = PopulationRegistry()
     reg.persons["P1"] = person
     rec = CIFPatientRecord(patient=PatientProfile(patient_id="P1"))

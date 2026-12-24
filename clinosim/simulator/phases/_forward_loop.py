@@ -116,7 +116,6 @@ class ForwardContext:
     followup_data: dict[str, Any]
     country_key: str
     window: tuple[date, date]
-    cutoff: date
     # The end day: the loop stops here, but events after it stay queued.
     stop_day: date
     dispatch_state: _DispatchState = field(default_factory=_DispatchState)
@@ -193,7 +192,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     for i, (year, month) in enumerate(months):
         month_rng = derive_phase_rng(ctx.master_seed, PHASE_LIFE_EVENT, f"{year:04d}-{month:02d}")
         if month == 1 or i == 0:
-            advance_population(ctx.population, year, ctx.config.country, window=ctx.window, rng=month_rng)
+            advance_population(ctx.population, year, ctx.config.country, window_start=ctx.window[0], rng=month_rng)
             year_events = calendar_events_for_year(ctx.population, year, ctx)
             for day, ev, visit_day in clinic_visit_events(year_events, ctx.config.country):
                 if day and after_start(day):
@@ -301,5 +300,4 @@ def _dispatch_one_life_event(event: LifeEvent, ctx: ForwardContext) -> None:
         config=ctx.config,
         master_seed=ctx.master_seed,
         demo=ctx.demo,
-        cutoff=ctx.cutoff,
     )
