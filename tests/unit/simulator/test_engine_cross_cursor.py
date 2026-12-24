@@ -71,6 +71,11 @@ population / cursor 差分だと再現する。20+ seed × 3 population regime(U
    になっていた(hash 空間の確率的衝突ではなく、5 つの hash 入力全てが
    本当に同一値になるケース)。ev_key に disease_id を追加 + screening
    種別ごとの visit_reason に修正。
+
+更新(end-date independence): note 3 の「patient snapshot が異なる患者を丸ごと除外」は
+廃止した。record の中身は終了日に依存しなくなったため、患者を除外せず全 record を比較する。
+共有 profile(``patient``)は終了時点の state を持つ設計なので比較時に外す。残る除外は
+immunization 系(POST_RECORDS、終了日基準で生成する設計)のみ。
 """
 
 from __future__ import annotations
@@ -106,12 +111,6 @@ def test_cross_cursor_shared_window_byte_identical():
     b_by_pid = {r.patient.patient_id: r for r in ds_b.patients}
     assert set(a_by_pid.keys()) <= set(b_by_pid.keys()), "cursor B is missing patients present in cursor A"
 
-    # 「patient snapshot が A/B で異なる患者」を丸ごと除外(note 3 参照)。
-    # `_activate_cached` は patient ごとに 1 回だけ snapshot するので、同一
-    # cursor 内であればどの record の `.patient` を見ても同じ値になる —
-    # よって各患者の最初の record だけを比較すれば十分。
-    accretion_affected_pids = {pid for pid, a_rec in a_by_pid.items() if a_rec.patient != b_by_pid[pid].patient}
-
     # cursor A の各 encounter(record)を encounter_id で cursor B と対応付けて比較
     # (patient_id だけで対応付けると複数 record を持つ患者で誤対応する — note 1 参照)
     b_by_enc = {r.encounters[0].encounter_id: r for r in ds_b.patients if r.encounters}
@@ -119,8 +118,6 @@ def test_cross_cursor_shared_window_byte_identical():
     checked = 0
     for a_rec in ds_a.patients:
         if not a_rec.encounters:
-            continue
-        if a_rec.patient.patient_id in accretion_affected_pids:
             continue
         enc = a_rec.encounters[0]
         # A の encounter が discharge_datetime <= 2025-06-30 で完了している場合だけ
@@ -132,6 +129,8 @@ def test_cross_cursor_shared_window_byte_identical():
             f"encounter {enc_id} (patient {a_rec.patient.patient_id}) present in cursor A but missing in cursor B"
         )
         b_rec = b_by_enc[enc_id]
+        # patient (共有 profile) は終了時点の state を持つため比較しない(独立性は
+        # tests/integration/simulator/test_end_date_independence.py が record 側で検証する)。
         # immunizations は POST_RECORDS enricher が snapshot_date を as-of 参照日と
         # して直接使うため意図的に cursor 依存(note 2 参照)— 比較から除外
         # Issue #1197 verify Pass 5 companion-encounter synthesis
@@ -170,6 +169,7 @@ def test_cross_cursor_shared_window_byte_identical():
 
         a_cmp = replace(
             a_rec,
+            patient=None,
             orders=_strip_imm_orders(a_rec.orders),
             immunizations=[],
             encounters=_strip_vax(a_rec.encounters),
@@ -178,6 +178,7 @@ def test_cross_cursor_shared_window_byte_identical():
         )
         b_cmp = replace(
             b_rec,
+            patient=None,
             orders=_strip_imm_orders(b_rec.orders),
             immunizations=[],
             encounters=_strip_vax(b_rec.encounters),
