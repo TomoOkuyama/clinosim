@@ -67,7 +67,7 @@ def test_missing_checkpoint_refused(tmp_path: Path) -> None:
 def test_version_mismatch_refused() -> None:
     """Another clinosim version is refused with both versions in the message."""
     with pytest.raises(StateError) as err:
-        cp.check_compatible(_make(clinosim_version="0.0.0"))
+        cp.check_build(_make(clinosim_version="0.0.0"))
     assert "0.0.0" in str(err.value) and clinosim.__version__ in str(err.value)
 
 
@@ -75,8 +75,8 @@ def test_commit_mismatch_refused_only_when_both_known(monkeypatch: pytest.Monkey
     """A commit differs only matters when the saved and the current commit are both known."""
     monkeypatch.setattr(cp, "source_commit", lambda: "a" * 40)
     with pytest.raises(StateError, match="commit"):
-        cp.check_compatible(_make(commit="b" * 40))
-    cp.check_compatible(_make(commit=None))
+        cp.check_build(_make(commit="b" * 40))
+    cp.check_build(_make(commit=None))
 
 
 def test_fingerprint_changes_with_fields(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -92,15 +92,48 @@ def test_fingerprint_changes_with_fields(monkeypatch: pytest.MonkeyPatch) -> Non
         y: str
 
     monkeypatch.setattr(cp, "_resolve_class", lambda qualname: A)
-    first = cp.class_fingerprint(["m.A"])
+    first = cp.class_fingerprint(["clinosim.m:A"])
     monkeypatch.setattr(cp, "_resolve_class", lambda qualname: B)
-    assert cp.class_fingerprint(["m.A"]) != first
+    assert cp.class_fingerprint(["clinosim.m:A"]) != first
 
 
 def test_unknown_class_refused() -> None:
     """A class name that no longer imports is refused."""
     with pytest.raises(StateError):
-        cp.class_fingerprint(["clinosim.nope.Missing"])
+        cp.class_fingerprint(["clinosim.nope:Missing"])
+
+
+@pytest.mark.parametrize(
+    "spec", ["os:PathLike", "os.path:sep", "clinosimx.a:B", "clinosim.types.patient.PatientProfile"]
+)
+def test_class_outside_clinosim_refused_without_import(spec: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A name outside the clinosim package, or not written module:qualname, is refused before any import."""
+
+    def no_import(name: str) -> None:
+        raise AssertionError(f"imported {name}")
+
+    monkeypatch.setattr(cp.importlib, "import_module", no_import)
+    with pytest.raises(StateError):
+        cp.class_fingerprint([spec])
+
+
+def test_nested_class_resolved(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A class nested in another is found by walking its qualified name, and a wrong name is refused."""
+
+    @dataclasses.dataclass
+    class Inner:
+        x: int
+
+    class Outer:
+        pass
+
+    Outer.Inner = Inner  # type: ignore[attr-defined]
+    monkeypatch.setattr(cp, "_NestedProbe", Outer, raising=False)
+    spec = f"{cp.__name__}:_NestedProbe.Inner"
+    assert cp._resolve_class(spec) is Inner
+    assert cp.class_fingerprint([spec])
+    with pytest.raises(StateError):
+        cp._resolve_class(f"{cp.__name__}:_NestedProbe.Missing")
 
 
 def test_verify_files_detects_change(tmp_path: Path) -> None:

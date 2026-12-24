@@ -23,7 +23,8 @@ from clinosim.simulator.state.checkpoint import (
     CHECKPOINT_SCHEMA,
     Checkpoint,
     StateError,
-    check_compatible,
+    check_build,
+    check_classes,
     class_fingerprint,
     hospital_config_hash,
     read_checkpoint,
@@ -72,12 +73,14 @@ def restore_forward_result(directory: Path, *, hospital_config_path: str | None 
     """Load a saved state as a ``ForwardResult`` that :func:`finish_run` can finish.
 
     Refuses (:class:`StateError`) before reading any state file as objects when the checkpoint is from another
-    version, commit or class layout, a file does not match its recorded hash, or the hospital configuration differs
-    from the one saved.
+    version or commit, a file does not match its recorded hash, the class layout differs, or the hospital
+    configuration differs from the one saved. The hashes are checked before any class named in the checkpoint is
+    imported.
     """
     checkpoint = read_checkpoint(directory)
-    check_compatible(checkpoint)
+    check_build(checkpoint)
     verify_files(checkpoint, directory)
+    check_classes(checkpoint)
     config = SimulatorConfig.model_validate(checkpoint.config)
     setup = _setup_from_config(config, hospital_config_path)
     current = hospital_config_hash(setup.hospital_ops)

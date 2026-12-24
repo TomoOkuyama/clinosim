@@ -43,7 +43,7 @@ class Checkpoint:
     formats: list[str]
     terminology: dict[str, str]
     files: dict[str, str]
-    classes: list[str]
+    classes: list[str]  # "module:qualname" of each pickled model class
     class_fingerprint: str
 
 
@@ -72,15 +72,25 @@ def read_checkpoint(directory: Path) -> Checkpoint:
         raise StateError(f"{path}: the checkpoint fields do not match ({exc})") from exc
 
 
-def _resolve_class(qualname: str) -> type:
-    """Import ``module.QualName`` and return the class; raises :class:`StateError` when it no longer imports."""
-    module_name, _, name = qualname.rpartition(".")
+def _resolve_class(spec: str) -> type:
+    """Import the class named ``module:qualname`` (walking nested names) and return it.
+
+    Only modules inside ``clinosim`` are imported: the names come from ``checkpoint.json``, which is not
+    authenticated, so a name outside the package raises :class:`StateError` without importing anything.
+    """
+    module_name, sep, qualname = spec.partition(":")
+    if not sep or not module_name or not qualname:
+        raise StateError(f"class {spec}: not written as module:qualname")
+    if module_name != "clinosim" and not module_name.startswith("clinosim."):
+        raise StateError(f"class {spec}: the module is outside clinosim and is not imported")
     try:
-        found = getattr(importlib.import_module(module_name), name)
+        found: Any = importlib.import_module(module_name)
+        for part in qualname.split("."):
+            found = getattr(found, part)
     except (ImportError, AttributeError, ValueError) as exc:
-        raise StateError(f"class {qualname}: saved in the state, no longer importable ({exc})") from exc
+        raise StateError(f"class {spec}: saved in the state, no longer importable ({exc})") from exc
     if not isinstance(found, type):
-        raise StateError(f"class {qualname}: saved in the state, now not a class")
+        raise StateError(f"class {spec}: saved in the state, now not a class")
     return found
 
 
@@ -94,9 +104,9 @@ def _layout(cls: type) -> Any:
     return cls.__name__
 
 
-def class_fingerprint(qualnames: Iterable[str]) -> str:
-    """SHA-256 of the field layout of the named classes (sorted by name), so a changed class changes the value."""
-    layout = [[q, _layout(_resolve_class(q))] for q in sorted(qualnames)]
+def class_fingerprint(specs: Iterable[str]) -> str:
+    """SHA-256 of the field layout of the classes named ``module:qualname`` (sorted), so a changed class changes it."""
+    layout = [[q, _layout(_resolve_class(q))] for q in sorted(specs)]
     return hashlib.sha256(json.dumps(layout, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
@@ -159,13 +169,20 @@ def source_commit() -> str | None:
     return done.stdout.strip() or None
 
 
-def check_compatible(checkpoint: Checkpoint) -> None:
-    """Refuse a checkpoint written by another version, another commit (when both are known) or another class layout."""
+def check_build(checkpoint: Checkpoint) -> None:
+    """Refuse a checkpoint written by another version, or another commit when both are known (imports nothing)."""
     if checkpoint.clinosim_version != clinosim.__version__:
         raise StateError(f"clinosim_version: saved {checkpoint.clinosim_version!r}, current {clinosim.__version__!r}")
     current = source_commit()
     if checkpoint.commit is not None and current is not None and checkpoint.commit != current:
         raise StateError(f"commit: saved {checkpoint.commit}, current {current}")
+
+
+def check_classes(checkpoint: Checkpoint) -> None:
+    """Refuse a checkpoint whose saved class layout differs from the current one.
+
+    This imports the classes the checkpoint names, so call it only after :func:`verify_files` has passed.
+    """
     now = class_fingerprint(checkpoint.classes)
     if now != checkpoint.class_fingerprint:
         raise StateError(f"class_fingerprint: saved {checkpoint.class_fingerprint}, current {now}")

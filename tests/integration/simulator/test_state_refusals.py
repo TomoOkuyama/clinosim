@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator.engine import simulate_forward
+from clinosim.simulator.state import checkpoint as checkpoint_module
 from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, StateError
 from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
 from clinosim.simulator.state.store import CORE_FILE, PATIENT_STORE, QUEUE_FILE
@@ -76,6 +77,26 @@ def test_fingerprint_mismatch_refused(copy: Path) -> None:
     """A state whose class layout differs from the current one is refused."""
     _edit_checkpoint(copy, class_fingerprint="0" * 64)
     with pytest.raises(StateError, match="class_fingerprint"):
+        restore_forward_result(copy)
+
+
+def test_tampered_file_refused_before_any_class_is_imported(copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A damaged state file is refused on its hash before the checkpoint's class names are resolved."""
+    path = copy / QUEUE_FILE
+    path.write_bytes(path.read_bytes() + b"x")
+
+    def fail(*args: object, **kwargs: object) -> None:
+        pytest.fail("a class named in the checkpoint was resolved before the file hashes were checked")
+
+    monkeypatch.setattr(checkpoint_module, "_resolve_class", fail)
+    with pytest.raises(StateError, match=QUEUE_FILE.replace(".", r"\.")):
+        restore_forward_result(copy)
+
+
+def test_class_outside_clinosim_in_checkpoint_refused(copy: Path) -> None:
+    """A checkpoint that names a class outside clinosim is refused (hashes are fine, so the class check runs)."""
+    _edit_checkpoint(copy, classes=["os:PathLike"])
+    with pytest.raises(StateError, match="outside clinosim"):
         restore_forward_result(copy)
 
 

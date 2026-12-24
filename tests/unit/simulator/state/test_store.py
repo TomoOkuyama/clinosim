@@ -115,8 +115,8 @@ def test_unit_without_records_round_trips(tmp_path: Path) -> None:
 def test_classes_collected(tmp_path: Path) -> None:
     """The result lists the record and profile classes."""
     result = save_state(_state(), tmp_path / "s")
-    assert "clinosim.types.output.CIFPatientRecord" in result.classes
-    assert "clinosim.types.patient.PatientProfile" in result.classes
+    assert "clinosim.types.output:CIFPatientRecord" in result.classes
+    assert "clinosim.types.patient:PatientProfile" in result.classes
     assert result.classes == sorted(result.classes)
     assert set(result.files) == {CORE_FILE, PATIENT_STORE, QUEUE_FILE}
 
