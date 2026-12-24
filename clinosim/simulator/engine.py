@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import calendar
 import dataclasses
+from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -140,16 +141,94 @@ class ForwardResult:
     roster: StaffRoster
 
 
+@dataclasses.dataclass
+class _ConfigSetup:
+    """The objects a run derives from its configuration alone (no random draw from the master stream)."""
+
+    healthcare: Any
+    protocols: dict[str, Any]
+    demo: dict[str, Any]
+    hospital_ops: dict[str, Any]
+    hospital_scale: str
+    inpatient_departments: Any
+    roster: StaffRoster
+    pop_size: int
+    beds: int
+    bounds: _TimeRangeBounds
+    window: tuple[date, date]
+    stop_day: date
+    # None when the run names no snapshot date: it has no end-date view, so no death is hidden.
+    vital_as_of: date | None
+
+
+def _setup_from_config(config: SimulatorConfig, hospital_config_path: str | None) -> _ConfigSetup:
+    """Build everything that follows from ``config`` and the hospital configuration file.
+
+    Used by :func:`simulate_forward` and by the restore of a saved state, so both start from the same objects. The
+    roster comes from its own phase stream, so building it consumes nothing from the run's master stream.
+    """
+    healthcare = load_healthcare_config(config.country)
+    protocols = load_all_disease_protocols()
+    demo = load_demographics(config.country)
+    hospital_ops = _load_hospital_ops(hospital_config_path)
+
+    # Staff roster scaled to hospital config (ward-aware, dept-aware).
+    # The roster is generated from its own stream (a phase RNG keyed "roster").
+    roster_rng = derive_phase_rng(config.random_seed, PHASE_ROSTER, "roster")
+    # Issue #2128: the hospital config names its own scale.
+    hospital_scale = str(hospital_ops.get("hospital_scale") or config.hospital_scale)
+    from clinosim.simulator.hospital_ops import inpatient_departments
+
+    departments = inpatient_departments(hospital_ops)
+    roster = generate_roster(hospital_scale, config.country, roster_rng, hospital_config=hospital_ops)
+    pop_size = _resolve_pop_size(hospital_ops, config)
+    beds = hospital_ops.get("resource_capacity", {}).get("inpatient_beds", 50)
+
+    # Resolve month-loop bounds + snapshot cap.
+    # See _derive_time_range_bounds / _TimeRangeBounds for the F1 raw-vs-
+    # capped end rationale and the Issue #1039 start_dt_lb filter.
+    bounds = _derive_time_range_bounds(config)
+    # Simulation window as dates (Issue #2167: the annual mortality draw
+    # covers only the part of each year inside it). A month-precision end
+    # bound ("YYYY-MM") covers the whole month.
+    raw_end = _parse_time_range_bound(config.time_range[1]).date()
+    if len(str(config.time_range[1])) == 7:
+        raw_end = date(raw_end.year, raw_end.month, calendar.monthrange(raw_end.year, raw_end.month)[1])
+    stop_day = bounds.snapshot_dt.date() if bounds.snapshot_dt else raw_end
+    return _ConfigSetup(
+        healthcare=healthcare,
+        protocols=protocols,
+        demo=demo,
+        hospital_ops=hospital_ops,
+        hospital_scale=hospital_scale,
+        inpatient_departments=departments,
+        roster=roster,
+        pop_size=pop_size,
+        beds=beds,
+        bounds=bounds,
+        window=(bounds.start_dt_lb.date(), raw_end),
+        stop_day=stop_day,
+        vital_as_of=stop_day if bounds.snapshot_dt else None,
+    )
+
+
 def run_beta(
     config: SimulatorConfig | None = None,
     hospital_config_path: str | None = None,
     cache_dir: Path | str | None = None,
+    *,
+    on_forward_done: Callable[[ForwardResult], None] | None = None,
 ) -> CIFDataset:
     """Run population-driven simulation (forward loop, then the finishing steps).
 
-    See :func:`simulate_forward` for the arguments.
+    See :func:`simulate_forward` for the arguments. ``on_forward_done`` is called with the forward result after the
+    forward loop and before the finishing steps, so it sees the state the loop left at the end date (the finishing
+    steps rewrite the records in place).
     """
-    return finish_run(simulate_forward(config, hospital_config_path, cache_dir))
+    forward = simulate_forward(config, hospital_config_path, cache_dir)
+    if on_forward_done is not None:
+        on_forward_done(forward)
+    return finish_run(forward)
 
 
 def simulate_forward(
@@ -191,29 +270,17 @@ def simulate_forward(
     # one start from the same state (cross-cursor reproduction).
     master_seed = config.random_seed
 
-    # Load modules
-    healthcare = load_healthcare_config(config.country)
-    protocols = load_all_disease_protocols()
-    demo = load_demographics(config.country)
-
+    setup = _setup_from_config(config, hospital_config_path)
+    healthcare, protocols, demo = setup.healthcare, setup.protocols, setup.demo
+    hospital_ops, hospital_scale, roster = setup.hospital_ops, setup.hospital_scale, setup.roster
+    _inpatient_depts = setup.inpatient_departments
     # Hospital operational state (YAML-configurable per hospital)
     from clinosim.modules.facility.hospital_state import HospitalState
 
-    hospital_ops = _load_hospital_ops(hospital_config_path)
-
-    # Staff roster scaled to hospital config (ward-aware, dept-aware).
-    # The roster is generated from its own stream (a phase RNG keyed "roster").
-    _roster_rng = derive_phase_rng(master_seed, PHASE_ROSTER, "roster")
-    # Issue #2128: the hospital config names its own scale.
-    hospital_scale = str(hospital_ops.get("hospital_scale") or config.hospital_scale)
-    from clinosim.simulator.hospital_ops import inpatient_departments
-
-    _inpatient_depts = inpatient_departments(hospital_ops)
-    roster = generate_roster(hospital_scale, config.country, _roster_rng, hospital_config=hospital_ops)
     hospital_state = HospitalState()
 
-    pop_size = _resolve_pop_size(hospital_ops, config)
-    beds = hospital_ops.get("resource_capacity", {}).get("inpatient_beds", 50)
+    pop_size = setup.pop_size
+    beds = setup.beds
     print(f"  Hospital: {beds} beds", flush=True)
     sim_log.info("engine", "hospital_loaded", beds=beds, country=config.country)
 
@@ -243,21 +310,10 @@ def simulate_forward(
         ),
     )
 
-    # Resolve month-loop bounds + snapshot cap.
-    # See _derive_time_range_bounds / _TimeRangeBounds for the F1 raw-vs-
-    # capped end rationale and the Issue #1039 start_dt_lb filter.
-    bounds = _derive_time_range_bounds(config)
+    bounds = setup.bounds
     start_y, start_m = bounds.start_y, bounds.start_m
     end_y, end_m = bounds.end_y, bounds.end_m
-    snapshot_dt = bounds.snapshot_dt
-    _start_dt_lb = bounds.start_dt_lb
-    # Simulation window as dates (Issue #2167: the annual mortality draw
-    # covers only the part of each year inside it). A month-precision end
-    # bound ("YYYY-MM") covers the whole month.
-    _raw_end = _parse_time_range_bound(config.time_range[1]).date()
-    if len(str(config.time_range[1])) == 7:
-        _raw_end = date(_raw_end.year, _raw_end.month, calendar.monthrange(_raw_end.year, _raw_end.month)[1])
-    _window = (_start_dt_lb.date(), _raw_end)
+    _window = setup.window
 
     # F4: previous-snapshot admission-loop cache. Only the inpatient
     # dispatch consults this cache — it is the single most expensive
@@ -277,7 +333,7 @@ def simulate_forward(
     # admissions, readmissions, post-discharge follow-up, the healthcare
     # calendar (deliveries included) and ED visits — advances in one
     # month-by-month forward loop. See ``phases/_forward_loop.py``.
-    _end_day = snapshot_dt.date() if snapshot_dt else _raw_end
+    _end_day = setup.stop_day
     ctx = ForwardContext(
         config=config,
         master_seed=master_seed,
@@ -312,7 +368,7 @@ def simulate_forward(
         flush=True,
     )
 
-    _vital_as_of = _end_day if snapshot_dt else None
+    _vital_as_of = setup.vital_as_of
     return ForwardResult(
         config=config,
         ctx=ctx,

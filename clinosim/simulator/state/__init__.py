@@ -15,6 +15,7 @@ from clinosim.simulator.state.checkpoint import (
     verify_files,
     write_checkpoint,
 )
+from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
 
 __all__ = [
     "CHECKPOINT_FILE",
@@ -26,6 +27,8 @@ __all__ = [
     "file_sha256",
     "hospital_config_hash",
     "read_checkpoint",
+    "restore_forward_result",
+    "save_engine_state",
     "source_commit",
     "terminology_identity",
     "verify_files",
