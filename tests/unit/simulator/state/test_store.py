@@ -216,3 +216,19 @@ def test_queue_refuses_a_record_not_in_the_state(tmp_path: Path) -> None:
     state.queue_heap, state.queue_next_seq = queue.snapshot()
     with pytest.raises(StateError, match="P7"):
         save_state(state, tmp_path / "s")
+
+
+def test_queued_newborn_style_profile_is_the_loaded_record_patient(tmp_path: Path) -> None:
+    """A queued profile that exists only as a record's patient loads as that loaded record's patient."""
+    state = _state()
+    newborn = PatientProfile(patient_id="P5", age=0, sex="M")
+    record = build_record(patient=newborn)
+    state.patient_records.append(record)
+    when = datetime(2026, 2, 1, 9)
+    queue = EventQueue()
+    queue.push(when, "life", {"profile": newborn})
+    state.queue_heap, state.queue_next_seq = queue.snapshot()
+    save_state(state, tmp_path / "s")
+    loaded = load_state(tmp_path / "s")
+    assert loaded.queue_heap[0][-1].payload["profile"] is loaded.patient_records[3].patient
+    assert_same_graph(vars(state), vars(loaded))

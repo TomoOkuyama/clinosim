@@ -10,7 +10,8 @@ only what it needs and so that no single pickle holds the whole run:
 
 References that cross a file are written as persistent ids. ``("person", id)``, ``("ledger", id)`` and, in units
 only, ``("obj", id, n)`` (the n-th mutable object inside that person) point into the population held by the core.
-``("record", n)`` and ``("profile", n)`` point to the n-th record or profile and appear only in the queue.
+``("record", n)``, ``("profile", n)`` and ``("record_patient", n)`` (the patient of the n-th record) appear only
+in the queue.
 A unit that reaches a record or profile of another patient, or the core reaching any record or profile, is refused.
 """
 
@@ -268,6 +269,8 @@ def _resolver(population: Any, *, records: list | None = None, profiles: list | 
             return owned[key][rest[0]]
         if kind == "record" and records is not None:
             return records[key]
+        if kind == "record_patient" and records is not None:
+            return records[key].patient
         if kind == "profile" and profiles is not None:
             return profiles[key]
         raise StateError(f"unknown persistent reference {pid!r}")
@@ -329,6 +332,9 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
         queue_refs[id(record)] = ("record", i)
     for i, profile in enumerate(state.patient_cache.values()):
         queue_refs.setdefault(id(profile), ("profile", i))
+    # A newborn's profile exists only as its record's patient: point to it through the record.
+    for i, record in enumerate(state.patient_records):
+        queue_refs.setdefault(id(record.patient), ("record_patient", i))
     queue = {"heap": state.queue_heap, "next_seq": state.queue_next_seq}
     # A record or profile the queue holds that is not in the lists would be copied: refuse it (forbid=True).
     (directory / QUEUE_FILE).write_bytes(_dumps(queue, queue_refs, classes, owner=None, forbid=True))
