@@ -12,7 +12,7 @@ clinosim simulate --country JP --population 400 --seed 42 \
   --output ./out-jp --format fhir-r4
 ```
 
-`--country JP` には JP-CLINS FHIR パッケージが必要です。`clinosim terminology fetch --country jp` を一度実行してください ([用語体系の取得と更新](terminologies.ja.md))。無い場合は、このコマンドを示すエラーで終了します。
+`--country JP` には日本の用語体系 (ICD-10 の名称、医科診療行為マスター、JP Core / JP-CLINS のパッケージ) が必要です。`clinosim terminology fetch --country jp` を一度実行してください ([用語体系の取得と更新](terminologies.ja.md))。無い場合は、このコマンドを示すエラーで終了します。
 
 心房細動で慢性 warfarin 治療中の患者を選ぶ。`fhir_r4/Observation.ndjson`
 は以下のような PT-INR エントリを含む (抜粋。`identifier` / `category` /

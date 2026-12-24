@@ -46,12 +46,12 @@ Four concrete differentiators:
 pip install clinosim                                     # latest release from PyPI
 # or, for unreleased master: pip install "git+https://github.com/TomoOkuyama/clinosim.git@master"
 
+clinosim terminology fetch --country jp                  # Japan only, once: fetches the Japanese terminologies
 clinosim dataset build jp-100 --output ./jp-100          # about a minute
 clinosim eval -d ./jp-100                                # score it
 ```
 
-Full walk-through: [Installation](getting-started/installation.md) →
-[Quick start](getting-started/quick-start.md).
+US needs no fetch: `clinosim dataset build us-100 --output ./us-100`. Full walk-through: [Quick start](getting-started/quick-start.md).
 
 ---
 

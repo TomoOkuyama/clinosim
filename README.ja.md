@@ -11,7 +11,7 @@
 
 **[InterSystems](https://www.intersystems.com/) の社員が開発 · InterSystems の公式製品ではありません ([詳細](#所属について))**
 
-🩺 **[臨床の方へ: 医療内容の訂正・追加 (プログラミング不要)](docs/clinical/README.ja.md)**  |  📚 **[ドキュメントサイト (英語)](https://tomookuyama.github.io/clinosim/)**  |  🇺🇸 **[README.md](README.md)**
+🚀 **[クイックスタート: 3 つのコマンドでデータ生成](#クイックスタート)**  |  🩺 **[臨床の方へ: 医療内容の訂正・追加 (プログラミング不要)](docs/clinical/README.ja.md)**  |  📚 **[ドキュメントサイト (英語)](https://tomookuyama.github.io/clinosim/)**  |  🇺🇸 **[README.md](README.md)**
 
 > ⚠️ **合成データのみ** — 出力はすべて完全合成。臨床用途不可。clinosim は実患者データ / PHI / PII を取り込み・参照・再現しません。
 
@@ -26,15 +26,28 @@ clinosim は **集団からの forward シミュレーション** により合�
 - 臨床研究の手法開発
 - 教育用症例データセット
 
-## インストール
+## クイックスタート
 
-**Python 3.11 以降が必要です。**
+インストールから FHIR ファイルの生成まで。**Python 3.11 以上が必要です。**
 
 ```bash
 pip install clinosim
+
+# 米国: 追加のインストールは不要
+clinosim simulate --country US --population 100 --seed 42 --output ./out-us --format fhir-r4
+
+# 日本: 日本の用語体系を一度だけ取得してから生成
+clinosim terminology fetch --country jp
+clinosim simulate --country JP --population 100 --seed 42 --output ./out-jp --format fhir-r4
+
+ls ./out-jp/fhir_r4/     # Patient.ndjson, Encounter.ndjson, Observation.ndjson, ...
 ```
 
-clone からの開発インストール:
+100 人の生成は 1 回 1 分もかかりません。日本向けの取得は、ICD-10 の名称、医科診療行為マスター、JP Core / JP-CLINS のパッケージを提供元のサイトからお手元のキャッシュフォルダにダウンロードします ([用語体系の取得と更新](docs/getting-started/terminologies.ja.md))。必要なのは最初の一度だけで、毎回の実行前には要りません。取得せずに日本向けを実行すると、何も生成せずにこのコマンドを表示して止まります。出力フォルダには、データが使う用語体系を一覧にした `THIRD_PARTY_NOTICES.txt` が入ります。
+
+次に: 用意済みのプリセット (`clinosim dataset build jp-100`)、期間の指定などは **[クイックスタートガイド](docs/getting-started/quick-start.ja.md)**、全オプションは[設定](docs/getting-started/configuration.ja.md)を参照。
+
+clone からの開発用インストール:
 
 ```bash
 git clone https://github.com/TomoOkuyama/clinosim.git
@@ -42,18 +55,6 @@ cd clinosim
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
-
-## クイックスタート
-
-小規模な US コホートを生成し FHIR 出力を確認:
-
-```bash
-clinosim simulate --country US --population 100 --seed 42 \
-  --output ./out --format fhir-r4
-ls ./out/fhir_r4/          # Patient.ndjson, Encounter.ndjson, ...
-```
-
-JP コホート、named-preset データセット、hospital-config override、CLI 全リファレンスは **[docs/getting-started/configuration.md](docs/getting-started/configuration.ja.md)**参照。
 
 ## 実際の動き
 

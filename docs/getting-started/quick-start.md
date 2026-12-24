@@ -1,5 +1,20 @@
 # Quick start
 
+## First run: three commands
+
+```bash
+pip install clinosim                       # Python 3.11 or newer
+
+# United States: nothing else to install
+clinosim simulate --country US --population 100 --seed 42 --output ./out-us --format fhir-r4
+
+# Japan: fetch the Japanese terminologies once, then generate
+clinosim terminology fetch --country jp
+clinosim simulate --country JP --population 100 --seed 42 --output ./out-jp --format fhir-r4
+```
+
+Each run of 100 patients takes well under a minute. The Japanese fetch downloads the ICD-10 names, the medical procedure master and the JP Core / JP-CLINS packages from their owners' sites into a cache folder on your machine, once ([Terminologies: obtaining and updating](terminologies.md)). A Japanese run without it stops and prints the command. The FHIR files are in `out-us/fhir_r4/` and `out-jp/fhir_r4/`; the layout is shown below.
+
 ## Build a shipped dataset preset
 
 ```bash
@@ -12,7 +27,7 @@ clinosim dataset list                                    # enumerate presets
 clinosim dataset build jp-100 --output ./jp-100          # about a minute
 ```
 
-JP presets need the JP-CLINS FHIR packages, which are not bundled. Fetch them once with `clinosim terminology fetch --country jp` ([Terminologies: obtaining and updating](terminologies.md)).
+JP presets need the Japanese terminologies, which are not bundled: run `clinosim terminology fetch --country jp` once first ([Terminologies: obtaining and updating](terminologies.md)).
 
 Output layout:
 

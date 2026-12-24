@@ -11,7 +11,7 @@
 
 **Developed by an [InterSystems](https://www.intersystems.com/) employee · Not an official InterSystems product ([details](#affiliation))**
 
-🩺 **[For clinicians: correct or add medical content (no programming needed)](docs/clinical/README.md)**  |  📚 **[Documentation site](https://tomookuyama.github.io/clinosim/)**  |  🇯🇵 **[README.ja.md](README.ja.md)**
+🚀 **[Quick start: generate data in three commands](#quick-start)**  |  🩺 **[For clinicians: correct or add medical content (no programming needed)](docs/clinical/README.md)**  |  📚 **[Documentation site](https://tomookuyama.github.io/clinosim/)**  |  🇯🇵 **[README.ja.md](README.ja.md)**
 
 > ⚠️ **Synthetic data only** — fully synthetic output. Not for clinical use. clinosim does not ingest, reference, or reproduce any real patient data / PHI / PII.
 
@@ -26,13 +26,26 @@ Primary use cases:
 - Clinical-research method development
 - Educational case datasets
 
-## Install
+## Quick start
 
-**Requires Python 3.11 or newer.**
+From a fresh install to FHIR files. **Requires Python 3.11 or newer.**
 
 ```bash
 pip install clinosim
+
+# United States: nothing else to install
+clinosim simulate --country US --population 100 --seed 42 --output ./out-us --format fhir-r4
+
+# Japan: fetch the Japanese terminologies once, then generate
+clinosim terminology fetch --country jp
+clinosim simulate --country JP --population 100 --seed 42 --output ./out-jp --format fhir-r4
+
+ls ./out-jp/fhir_r4/     # Patient.ndjson, Encounter.ndjson, Observation.ndjson, ...
 ```
+
+Each run of 100 patients takes well under a minute. The Japanese fetch downloads the ICD-10 names, the medical procedure master and the JP Core / JP-CLINS packages from their owners' sites into a cache folder on your machine ([Terminologies](docs/getting-started/terminologies.md)); it is needed once, not before every run. A Japanese run without it stops and prints the command. Every output folder has a `THIRD_PARTY_NOTICES.txt` listing the terminologies the data uses.
+
+Next: ready-made presets (`clinosim dataset build us-100`), longer periods and other options in the **[Quick start guide](docs/getting-started/quick-start.md)**; the full option reference is in [Configuration](docs/getting-started/configuration.md).
 
 Development install from a clone:
 
@@ -42,18 +55,6 @@ cd clinosim
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
-
-## Quick start
-
-Generate a small US cohort and inspect its FHIR output:
-
-```bash
-clinosim simulate --country US --population 100 --seed 42 \
-  --output ./out --format fhir-r4
-ls ./out/fhir_r4/          # Patient.ndjson, Encounter.ndjson, ...
-```
-
-For the JP cohort, named-preset datasets, hospital-config override, and the full CLI reference, see **[docs/getting-started/configuration.md](docs/getting-started/configuration.md)**.
 
 ## See it in action
 

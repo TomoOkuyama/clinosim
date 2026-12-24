@@ -10,7 +10,7 @@ clinosim simulate --country JP --population 400 --seed 42 \
   --output ./out-jp --format fhir-r4
 ```
 
-`--country JP` requires the JP-CLINS FHIR packages: run `clinosim terminology fetch --country jp` once ([Terminologies: obtaining and updating](terminologies.md)); without them the run exits with an error that names this command.
+`--country JP` requires the Japanese terminologies (the ICD-10 names, the medical procedure master and the JP Core / JP-CLINS packages): run `clinosim terminology fetch --country jp` once ([Terminologies: obtaining and updating](terminologies.md)); without them the run exits with an error that names this command.
 
 Pick a patient on chronic warfarin for atrial fibrillation. `fhir_r4/Observation.ndjson` will contain a PT-INR entry like the one below (abridged; `identifier`, `category`, `encounter`, `performer`, `specimen` etc. omitted). A population of 400 is used because a smaller cohort may contain no patient on warfarin. The excerpt is from this command with the JP-CLINS packages installed (it takes a few minutes), so the lab code is the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system.
 
