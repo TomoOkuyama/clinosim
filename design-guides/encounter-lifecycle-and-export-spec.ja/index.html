@@ -3823,7 +3823,7 @@
 <ol>
 <li><strong>受診の開き方・閉じ方は一つ。</strong> どの受診種別も同じ補助関数でオーダーを結び付け、経路の項目を設定し、診断を作る。救急・外来・入院・分娩が同じ形になる。</li>
 <li><strong>時間の流れは一つ。</strong> シミュレーションは一つの月次前進ループで進み、各人の死亡は高々一つ(最も早いもの)。</li>
-<li><strong>スナップショットは出力時に当てる。</strong> CIF は起きたことを格納する。スナップショット日に何が見えるか(入院継続中、日付より後の記録の除外、まだ有効な保険・処方)は FHIR を書く時に計算するので、一つの CIF をどのスナップショットでも出力できる。</li>
+<li><strong>スナップショットは一つの出力ビューで当てる。</strong> シミュレーションは終了日を読まない。できあがった記録を <code>view_records_at</code>(<code>simulator/snapshot_view.py</code>)が終了日で 1 回だけ切る(AD-32): 入院継続中、日付より後の記録の除外、日付より後に報告される結果の保留。残りのスナップショット処理(まだ有効な保険・処方、バンドル確定時のフィルタ)は FHIR を書く時に当てる。</li>
 <li><strong>リソースの仕上げは一つの経路。</strong> 施設バンドルと各患者バンドルのあらゆる FHIR リソースは、同じ順序の仕上げ処理(プロファイル、表示の除去、識別子、付随する検体)を通る。あらゆる Condition は一つの骨組みから始まる。</li>
 <li><strong>規則には必ずガードがある。</strong> 各規則はそれを強制するテストを示す。テストの無い規則は §7 に挙げる。</li>
 </ol>
@@ -3960,8 +3960,8 @@
 <td><code>tests/unit/output/test_fhir_after_snapshot_filter.py</code>, <code>tests/unit/output/test_fhir_encounter_hospitalization_941.py</code></td>
 </tr>
 <tr>
-<td>スナップショット時点で入院継続中の滞在は、CIF にスナップショット日より後の日付の記録を持たない。滞在は予定された終わりまで生成し、スナップショットの区間で検査・バイタル・オーダー・投与・評価を切り、<code>cut_open_stay_at_snapshot</code> が処置(スナップショット時点で実施中のものはそこで終える)・リハビリセッション・水分出納記録を切り、文書エンリッチャーはスナップショット日より後に作成される文書・臨床印象を書かない(その日より後に終わる勤務帯の記録はまだ書かれていない)。臨床経過 (合併症・作業診断・生理状態) はこの表の最後の行のとおり切る (Issue #4298)。</td>
-<td><code>simulator/encounter_setup.py::cut_open_stay_at_snapshot</code>, <code>modules/document/engine.py::_through_snapshot</code></td>
+<td>スナップショット時点で入院継続中の滞在は、CIF にスナップショット日より後の日付の記録を持たない。滞在は終了日に関わらず最後まで生成し (シミュレーションは終了日を読まない)、出力ビュー <code>view_records_at</code> (<code>simulator/snapshot_view.py</code>、<code>finish_run</code> の冒頭で適用) が検査・バイタル・オーダー・投与・評価を切り、<code>cut_open_stay_at_snapshot</code> が処置(スナップショット時点で実施中のものはそこで終える)・リハビリセッション・水分出納記録を切り、スナップショット日より後に作成される文書・臨床印象は落とす(その日より後に終わる勤務帯の記録はまだ書かれていない)。ビューはまた、スナップショットより後に報告される結果をすべての記録で伏せ、退院または死亡がそれより後の滞在を、退院・退院処方・死亡なしの入院中として示し、終了日が命名期間内の新生児の名を空にする。臨床経過 (合併症・作業診断・生理状態) はこの表の最後の行のとおり切る (Issue #4298)。</td>
+<td><code>simulator/snapshot_view.py::cut_open_stay_at_snapshot</code>, <code>simulator/snapshot_view.py::view_records_at</code></td>
 <td><code>tests/unit/simulator/test_open_stay_nothing_after_snapshot_4038.py</code>, <code>tests/unit/modules/document/test_engine_open_stay_snapshot_4038.py</code></td>
 </tr>
 <tr>
@@ -3976,27 +3976,27 @@
 </tr>
 <tr>
 <td>スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298)。受診後ステージの後で (デバイスと HAI の処理は従来と同じ経過を見る)、発症 (<code>onset_datetime</code>、無ければ入院日に <code>onset_day</code> を足した日) がスナップショット日より後の合併症と作業診断を落とし、スナップショット日より後に治まる合併症は <code>resolution_day</code> / <code>duration_days</code> を持たない。落とした合併症の carried complication と、落とした合併症だけが付けたせん妄の副診断コードも落とし、スナップショットより後の時刻の生理状態を落とす。発症の無い項目は残す。発火カウンタ <code>simulator.snapshot.course_cut</code>。</td>
-<td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>simulator/inpatient.py::_run_post_encounter_stage</code> が呼ぶ)</td>
+<td><code>simulator/snapshot_view.py::cut_open_stay_course_at_snapshot</code> (<code>simulator/inpatient.py::_run_post_encounter_stage</code> が呼ぶ)</td>
 <td><code>tests/unit/simulator/test_open_stay_course_cut_4298.py</code>、コーパスシナリオ <code>790_open_stay_course_cut</code></td>
 </tr>
 <tr>
 <td>スナップショット時点で入院継続中の滞在は、ICU の経過もそこで終わる (Issue #4343): 同じ切り取りで、日 (入院日に病日を足した日) がスナップショット日より後の ICU 退室日 (<code>icu_discharge_day</code>、一般病棟への転棟) を落とす。患者はスナップショット時点でまだ ICU におり、FHIR <code>Encounter.classHistory</code> は終わりの無い ICU (<code>ACUTE</code>) の期間で終わる。スナップショット日より後の ICU 入室日は入室ごと落とす (<code>icu_transferred</code> は false、<code>icu_transferred_day</code> は -1、ICU 退室日なし)。発火カウンタ <code>simulator.snapshot.icu_course_cut</code> (<code>simulator.snapshot.course_cut</code> にも数える)。このような滞在の文書も予定の入院期間を書かない (文書仕様の 3 節)。</td>
-<td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>_cut_icu_course</code>)</td>
+<td><code>simulator/snapshot_view.py::cut_open_stay_course_at_snapshot</code> (<code>_cut_icu_course</code>)</td>
 <td><code>tests/unit/simulator/test_open_stay_icu_cut_4343.py</code>、コーパスシナリオ <code>880_open_stay_icu_cut</code></td>
 </tr>
 <tr>
-<td>原因不明の状態の滞在も、既知疾患の滞在と同じくスナップショットで切る (Issue #4345): 退院予定 (入院日に目標在院日数を足した日) がスナップショット日より後なら、入院は継続中で退院なしとし、スナップショット日より後のオーダー・バイタルサイン・検査結果・投与は残さない。受診後ステージの後で <code>hai.cut_at_snapshot</code> と <code>cut_open_stay_course_at_snapshot</code> をレコードに適用する (既知疾患と同じ関数を同じ位置で呼ぶ)。発火カウンタ <code>simulator.snapshot.unknown_condition_open_stay</code>。</td>
-<td><code>simulator/unknown_condition.py::_simulate_unknown_condition</code>, <code>simulator/encounter_setup.py::snapshot_end_of_day</code></td>
+<td>原因不明の状態の滞在も、既知疾患の滞在と同じくスナップショットで切る (Issue #4345): 退院予定 (入院日に目標在院日数を足した日) がスナップショット日より後なら、入院は継続中で退院なしとし、スナップショット日より後のオーダー・バイタルサイン・検査結果・投与は残さない。受診後ステージの後で <code>hai.cut_at_snapshot</code> と <code>cut_open_stay_course_at_snapshot</code> をレコードに適用する (既知疾患と同じ関数を同じ位置で呼ぶ)。発火カウンタ <code>simulator.snapshot.open_stay</code>。</td>
+<td><code>simulator/snapshot_view.py::view_records_at</code>, <code>simulator/encounter_setup.py::snapshot_end_of_day</code></td>
 <td><code>tests/unit/simulator/test_open_unknown_condition_stay_cut_4345.py</code>、コーパスのシナリオ <code>1000_open_unknown_condition_stay_cut</code></td>
 </tr>
 <tr>
-<td>新生児代謝スクリーニングの足底採血 <code>Procedure</code> は、結果が分かっているときだけ outcome を述べる(Issue #4387、AD-32)。結果が分かった後のスクリーニングの <code>Procedure.outcome</code> は採血の完了(pass も refer も SNOMED 385669000 Successful)。判定は結果 Observation と報告の conclusion に SNOMED の結果概念 Negative / Positive で述べる (Issue #4424)。スナップショット時点で結果が未報告の間(結果ペイロードの <code>result_pending</code> と共有する唯一の判定 <code>modules/newborn/engine.py::_metabolic_screen_result_pending</code>)、CIF の procedure は <code>outcome_code</code> が空で <code>outcome_pending: true</code>(設定時のみ書く)、FHIR の Procedure は <code>completed</code> のまま <code>outcome</code> を持たない。outcome コードのない completed の Procedure に FHIR ビルダーが付ける既定の "Successful" は、<code>outcome_pending</code> の procedure には適用しない。引きは保つので乱数列は動かない。</td>
-<td><code>modules/newborn/engine.py::build_metabolic_screen_procedure</code>、<code>modules/newborn/engine.py::_metabolic_screen_result_pending</code>、<code>modules/newborn/enricher.py::enrich_newborn</code>、<code>types/procedure.py::ProcedureRecord</code>、<code>modules/output/cif_writer.py::cif_record_dict</code>、<code>modules/output/fhir_r4/procedures/procedures.py::_build_procedure</code></td>
+<td>新生児代謝スクリーニングの足底採血 <code>Procedure</code> は、結果が分かっているときだけ outcome を述べる(Issue #4387、AD-32)。結果が分かった後のスクリーニングの <code>Procedure.outcome</code> は採血の完了(pass も refer も SNOMED 385669000 Successful)。判定は結果 Observation と報告の conclusion に SNOMED の結果概念 Negative / Positive で述べる (Issue #4424)。スナップショット時点で結果が未報告の間(結果ペイロードの <code>result_pending</code> と共有する唯一の判定 <code>simulator/snapshot_view.py::_view_newborn_screen</code>)、CIF の procedure は <code>outcome_code</code> が空で <code>outcome_pending: true</code>(設定時のみ書く)、FHIR の Procedure は <code>completed</code> のまま <code>outcome</code> を持たない。outcome コードのない completed の Procedure に FHIR ビルダーが付ける既定の "Successful" は、<code>outcome_pending</code> の procedure には適用しない。引きは保つので乱数列は動かない。</td>
+<td><code>modules/newborn/engine.py::build_metabolic_screen_procedure</code>、<code>simulator/snapshot_view.py::_view_newborn_screen</code>、<code>modules/newborn/enricher.py::enrich_newborn</code>、<code>types/procedure.py::ProcedureRecord</code>、<code>modules/output/cif_writer.py::cif_record_dict</code>、<code>modules/output/fhir_r4/procedures/procedures.py::_build_procedure</code></td>
 <td><code>tests/unit/modules/newborn/test_metabolic_screen_procedure_outcome_4387.py</code></td>
 </tr>
 <tr>
 <td>スナップショット時点で入院継続中の滞在の「in-progress」の ClinicalImpression は、存在する最後の評価である (Issue #4388、AD-32)。予定の最終日ではなく、スナップショット日の評価で、予定の最終日はスナップショットの切り取りで落ちる。スナップショットが無ければ予定の最終日が印を持つ。それ以前の日と、退院済みの滞在のすべての評価は <code>completed</code>。FHIR <code>ClinicalImpression.status</code> は記録の印に従う。発火カウンタ <code>document.clinical_impression.in_progress_moved_to_snapshot_day</code> (予定の最終日がスナップショットより後の継続中の滞在)。</td>
-<td><code>modules/document/engine.py::_clinical_impression_records</code></td>
+<td><code>simulator/snapshot_view.py::_reword_open_impressions</code></td>
 <td><code>tests/unit/modules/document/test_open_stay_impression_in_progress_4388.py</code>、コーパスシナリオ <code>790_open_stay_course_cut</code> と <code>880_open_stay_icu_cut</code></td>
 </tr>
 <tr>
@@ -4015,8 +4015,8 @@
 <td><code>tests/unit/simulator/test_unknown_condition_state_clock_4419.py</code>、corpus シナリオ <code>1000_open_unknown_condition_stay_cut</code></td>
 </tr>
 <tr>
-<td>分娩の滞在も、既知疾患・原因不明の状態の滞在と同じくスナップショットで切る (Issue #4631): 退院予定 (分娩に在院日数を足した日) がスナップショット日より後なら、母と新生児の受診は継続中で退院も退院先も持たず、母の退院処方は発行せず、スナップショット日より後のオーダー・バイタルサイン・検査結果・投与・評価・処置は残さない。受診後ステージの後で、各レコードに <code>hai.cut_at_snapshot</code> と <code>cut_open_stay_course_at_snapshot</code> を適用する。発火カウンタ <code>simulator.snapshot.delivery_open_stay</code>。</td>
-<td><code>simulator/perinatal.py::_delivery_stay_cut_at</code>, <code>simulator/perinatal.py::_open_delivery_stay</code></td>
+<td>分娩の滞在も、既知疾患・原因不明の状態の滞在と同じくスナップショットで切る (Issue #4631): 退院予定 (分娩に在院日数を足した日) がスナップショット日より後なら、母と新生児の受診は継続中で退院も退院先も持たず、母の退院処方は発行せず、スナップショット日より後のオーダー・バイタルサイン・検査結果・投与・評価・処置は残さない。受診後ステージの後で、各レコードに <code>hai.cut_at_snapshot</code> と <code>cut_open_stay_course_at_snapshot</code> を適用する。発火カウンタ <code>simulator.snapshot.open_stay</code>。</td>
+<td><code>simulator/snapshot_view.py::view_records_at</code></td>
 <td><code>tests/unit/simulator/test_open_delivery_stay_cut_4631.py</code></td>
 </tr>
 </tbody>
@@ -4188,7 +4188,7 @@
 </tr>
 <tr>
 <td>結果の報告がスナップショットより後になる新生児マススクリーニングは、スナップショット時点では結果待ちとする (Issue #4344, AD-32)。CIF はオーダーと採取を残し、結果 (<code>result_datetime</code>・<code>outcome_key</code>・<code>outcome_code</code>) は書かず <code>result_pending</code> だけを持つ (<code>newborn.metabolic_screen.result_pending</code> として数える)。FHIR は DiagnosticReport を <code>registered</code> (conclusion・result・<code>issued</code> なし)、ServiceRequest を <code>active</code> とし、結果の Observation は出さない。不変条件 <code>result.after_snapshot</code> は、受診の窓によらず、スナップショット日より後の結果時刻を持つ CIF レコードを検出する。</td>
-<td><code>modules/newborn/engine.py::build_metabolic_screen_workflow_data</code>, <code>modules/newborn/enricher.py::_snapshot_end</code>, <code>modules/newborn/fhir_emit.py</code>, <code>tests/invariants/temporal.py::snapshot_result_violations</code></td>
+<td><code>modules/newborn/engine.py::build_metabolic_screen_workflow_data</code>, <code>simulator/snapshot_view.py::_view_newborn_screen</code>, <code>modules/newborn/fhir_emit.py</code>, <code>tests/invariants/temporal.py::snapshot_result_violations</code></td>
 <td><code>tests/unit/modules/newborn/test_metabolic_screen_snapshot_4344.py</code>, <code>tests/unit/invariants/test_newborn_screen_after_snapshot_4344.py</code></td>
 </tr>
 <tr>

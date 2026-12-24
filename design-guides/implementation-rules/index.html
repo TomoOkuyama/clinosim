@@ -4367,7 +4367,7 @@ and <a href="../configuration-and-reference-data-spec/">configuration-and-refere
 </tr>
 <tr>
 <td>AD-32</td>
-<td><code>--end</code> = snapshot date. No event generation past that date; honour the in-progress-encounter semantics.</td>
+<td><code>--end</code> = snapshot date. The simulation never reads it: stays are simulated whole and <code>simulator/snapshot_view.py::view_records_at</code> cuts the records at the end date; honour the in-progress-encounter semantics (determinism spec §1.7).</td>
 </tr>
 <tr>
 <td>AD-55 / AD-56</td>

@@ -4018,6 +4018,7 @@
 <li><strong>Draw from the stream in scope.</strong> New randomness draws from the generator already in scope: the cohort stream for population work, the person's stream for one person's values, the stay's phase stream inside a stay. A stream of its own is created only for a reason listed in §3.1, not to keep other outputs from moving. Earlier versions of this document required per-feature isolated streams (AD-59); AD-74 retires that requirement.</li>
 <li><strong>No clock on the generation path.</strong> Simulated time comes from the configuration and the simulated events. The wall clock is read only for run metadata (§5).</li>
 <li><strong>Every rule has a guard.</strong> Each rule below names the test that enforces it; a rule without one is listed in §8.</li>
+<li><strong>The end date stops the clock.</strong> Nothing in the forward simulation reads the end date (<code>--end</code>, the snapshot date). The end date ends the day loop and selects the output view (<code>clinosim/simulator/snapshot_view.py</code>, <code>view_records_at</code>), which cuts the finished records once, before the post-record passes. A stay is simulated to its planned end, community deaths are drawn for whole calendar years, and a run to an earlier end date holds the first part of the records of a run to a later one. The guard <code>tests/unit/simulator/test_end_date_guard.py</code> lists, in its <code>ALLOWED</code> set with a reason each, the only modules that may read the end date: the output writers and summaries, the view and the <code>encounter_setup</code> helper it calls, the loop bounds (<code>engine</code>, <code>_setup</code>), the command line, the cache manifest (<code>memoize</code>, the snapshot a cached run was taken at), the enumeration helper, the config and metadata types, the hospital-infection cut the view calls (<code>hai/snapshot.py</code>), the antibiotic audit (its own fixed configs) and the post-record enrichers (immunization, health checkup); <code>tests/integration/simulator/test_end_date_independence.py</code> runs two end dates and compares the records up to the earlier one.</li>
 </ol>
 <h2 id="2-drawing-random-numbers">2. Drawing random numbers<a class="headerlink" href="#2-drawing-random-numbers" title="Permanent link">&para;</a></h2>
 <table>
@@ -4169,7 +4170,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Generation reads no wall clock. Simulated times come from <code>--start</code> / <code>--end</code> and the events. A dataclass default for a required time is the sentinel <code>_UNSET_DATETIME</code> (1970-01-01), never <code>datetime.now()</code>.</td>
+<td>Generation reads no wall clock. Simulated times come from <code>--start</code> and the events; <code>--end</code> only stops the loop and selects the output view (§1.7). A dataclass default for a required time is the sentinel <code>_UNSET_DATETIME</code> (1970-01-01), never <code>datetime.now()</code>.</td>
 <td><code>clinosim/types/clinical.py</code>, <code>clinosim/types/encounter.py</code> (<code>_UNSET_DATETIME</code>)</td>
 <td><code>tests/unit/types/test_wallclock_sentinel_defaults.py</code>, <code>tests/unit/output/test_fhir_bundle_no_wallclock.py</code></td>
 </tr>

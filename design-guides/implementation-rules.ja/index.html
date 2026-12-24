@@ -4100,7 +4100,7 @@
 </tr>
 <tr>
 <td>AD-32</td>
-<td><code>--end</code> = snapshot date。それ以降の event 生成禁止、in-progress encounter semantics 遵守</td>
+<td><code>--end</code> = snapshot date。シミュレーションは終了日を読まない: 入院は最後まで生成し、<code>simulator/snapshot_view.py::view_records_at</code> が終了日で記録を切る。in-progress encounter semantics 遵守(determinism 仕様 §1.7)</td>
 </tr>
 <tr>
 <td>AD-55/56</td>
