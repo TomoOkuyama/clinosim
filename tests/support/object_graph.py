@@ -13,6 +13,7 @@ import datetime
 import decimal
 import enum
 import math
+import random
 from collections.abc import Mapping
 from typing import Any
 
@@ -69,6 +70,13 @@ def _object_fields(obj: Any) -> dict[str, Any] | None:
     return fields if found else None
 
 
+def _typed(x: Any) -> Any:
+    """Return a key or set element paired with its type, so 1 and True differ."""
+    if isinstance(x, tuple):
+        return (type(x), tuple(_typed(i) for i in x))
+    return (type(x), x)
+
+
 def _children(path: str, a: Any, b: Any) -> list[tuple[str, Any, Any]]:
     """Compare the shape of two same-typed containers; return paired children."""
     pairs: list[tuple[str, Any, Any]] = []
@@ -77,17 +85,21 @@ def _children(path: str, a: Any, b: Any) -> list[tuple[str, Any, Any]]:
             raise AssertionError(f"{path}: length {len(a)} != {len(b)}")
         pairs = [(f"{path}[{i}]", x, y) for i, (x, y) in enumerate(zip(a, b, strict=True))]
     elif isinstance(a, dict):
-        if list(a) != list(b):
+        if [_typed(k) for k in a] != [_typed(k) for k in b]:
             raise AssertionError(f"{path}: dict keys or key order differ: {list(a)!r} != {list(b)!r}")
         pairs = [(f"{path}[{k!r}]" if not isinstance(k, str) else f"{path}.{k}", a[k], b[k]) for k in a]
     elif isinstance(a, (set, frozenset)):
-        if a != b:
+        if {_typed(x) for x in a} != {_typed(x) for x in b}:
             raise AssertionError(f"{path}: sets differ: {a!r} != {b!r}")
     elif isinstance(a, np.random.Generator):
         if a.bit_generator.state != b.bit_generator.state:
             raise AssertionError(f"{path}: generator state differs")
+    elif isinstance(a, random.Random):
+        if a.getstate() != b.getstate():
+            raise AssertionError(f"{path}: random.Random state differs")
     elif isinstance(a, np.ndarray):
-        if not np.array_equal(a, b):
+        equal_nan = a.dtype.kind in "fc"
+        if a.dtype != b.dtype or not np.array_equal(a, b, equal_nan=equal_nan):
             raise AssertionError(f"{path}: arrays differ")
     else:
         fa, fb = _object_fields(a), _object_fields(b)
@@ -119,12 +131,12 @@ def assert_same_graph(original: Mapping[str, Any], loaded: Mapping[str, Any]) ->
         path, a, b = stack.pop()
         if type(a) is not type(b):
             raise AssertionError(f"{path}: type {type(a).__name__} != {type(b).__name__}")
-        if isinstance(a, _LEAF_TYPES):
-            if a != b:
+        if isinstance(a, (float, np.floating)):
+            if not (a == b or (math.isnan(a) and math.isnan(b))):
                 raise AssertionError(f"{path}: {a!r} != {b!r}")
             continue
-        if isinstance(a, float):
-            if not (a == b or (math.isnan(a) and math.isnan(b))):
+        if isinstance(a, _LEAF_TYPES):
+            if a != b:
                 raise AssertionError(f"{path}: {a!r} != {b!r}")
             continue
         ida, idb = id(a), id(b)
