@@ -27,6 +27,7 @@ def unit_lines() -> set[tuple[str, str, str]]:
     [
         ("Observation", "Observation.valueQuantity", "Cel"),
         ("Observation", "Observation.valueQuantity", "mg/dL"),
+        ("Observation", "Observation.valueQuantity", "{events}/h"),
         ("Observation", "Observation.referenceRange.high", "/min"),
         ("Observation", "Observation.component.valueQuantity", "mm[Hg]"),
         ("Observation", "Observation.valueRange.low", "{score}"),
