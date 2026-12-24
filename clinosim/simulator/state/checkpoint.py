@@ -110,13 +110,23 @@ def hospital_config_hash(hospital_ops: dict[str, Any]) -> str:
 def terminology_identity(country: str) -> dict[str, str]:
     """The installed terminology a run for ``country`` reads, per source (local files only, no network).
 
+    Covers every fetch-required source that is required for the country or optional for all (an empty
+    ``required_for``, such as SNOMED CT, which a run reads when installed).
+
     A package gives ``<package>#<installed version>`` (``missing`` when absent); a rolling source gives
     ``<edition>:<sha256>``; any other gives its installed content directory name, or ``missing``.
     """
     from clinosim.codes import fetched, terminology_cache
+    from clinosim.codes import sources as source_manifest
+
+    cc = country.strip().lower()
 
     identity: dict[str, str] = {}
-    for source in fetched.required_sources(country):
+    for source in source_manifest.load_sources().sources:
+        if source.distribution != "fetch-required" or not (
+            cc in source.required_for or "*" in source.required_for or not source.required_for
+        ):
+            continue
         if source.packages:
             for package in source.packages:
                 where = terminology_cache.locate_package(package)
