@@ -57,3 +57,23 @@ def test_mortality_uses_person_years(tmp_path: Path) -> None:
     value = float(re.search(r"=\s+([\d.]+)/1000/yr", line).group(1))
     # 184 days of the first patient plus 365 days of the second.
     assert value == pytest.approx(1000 / ((184 + 365) / 365.25), rel=0.01)
+
+
+def test_us_mortality_band_follows_the_life_table_at_the_cohort_ages(tmp_path: Path) -> None:
+    """Issue #5148: the US band is 0.7 to 1.3 times the life-table rate at the cohort's own ages."""
+    out = _run(
+        tmp_path,
+        [
+            {"id": "a", "gender": "male", "birthDate": "1930-01-01"},
+            {"id": "b", "gender": "male", "birthDate": "1931-01-01"},
+        ],
+        "2025-07-01",
+        "2026-06-30",
+    )
+    expected = float(re.search(r"mortality_life_table_expected\s+=\s+([\d.]+)/1000/yr", out).group(1))
+    line = next(ln for ln in out.splitlines() if "mortality_all_cause" in ln)
+    lo, hi = (float(x) for x in re.search(r"benchmark ([\d.]+)-([\d.]+)/1000/yr", line).groups())
+    assert expected > 50  # very old men: far above the general-population 7-11
+    assert lo == pytest.approx(0.7 * expected, abs=0.02)
+    assert hi == pytest.approx(1.3 * expected, abs=0.02)
+    assert "[OUT]" in line  # nobody died: 0 per 1000, below the band
