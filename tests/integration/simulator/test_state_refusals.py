@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import pickle
 import shutil
 from pathlib import Path
 
@@ -11,6 +10,8 @@ import pytest
 
 from clinosim.simulator.engine import simulate_forward
 from clinosim.simulator.state import checkpoint as checkpoint_module
+from clinosim.simulator.state import engine_state as engine_state_module
+from clinosim.simulator.state import store as store_module
 from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, StateError
 from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
 from clinosim.simulator.state.store import CORE_FILE, PATIENT_STORE, QUEUE_FILE
@@ -50,19 +51,27 @@ def _edit_checkpoint(directory: Path, **fields: object) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-def test_tampered_core_is_refused_before_unpickling(copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """One flipped byte of the core file is refused, naming the file, without any unpickling."""
-    path = copy / CORE_FILE
+@pytest.mark.parametrize("name", [CORE_FILE, QUEUE_FILE, PATIENT_STORE])
+def test_damaged_state_file_is_refused_before_loading(name: str, copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """One flipped byte of any state file is refused, naming the file, before the store starts loading.
+
+    The store unpickles through its own ``_Unpickler``, so the loader entry points of the store (and the engine
+    state module that imported ``load_state``) are patched to fail, as is ``_Unpickler.load`` itself.
+    """
+    path = copy / name
     raw = bytearray(path.read_bytes())
     raw[len(raw) // 2] ^= 0xFF
     path.write_bytes(bytes(raw))
 
     def fail(*args: object, **kwargs: object) -> None:
-        pytest.fail("a state file was unpickled before the checks passed")
+        pytest.fail("a state file was loaded before the checks passed")
 
-    monkeypatch.setattr(pickle, "Unpickler", fail)
-    monkeypatch.setattr(pickle, "loads", fail)
-    with pytest.raises(StateError, match=CORE_FILE.replace(".", r"\.")):
+    monkeypatch.setattr(store_module, "load_state", fail)
+    monkeypatch.setattr(engine_state_module, "load_state", fail)
+    monkeypatch.setattr(store_module, "_load_file", fail)
+    monkeypatch.setattr(store_module, "_loads", fail)
+    monkeypatch.setattr(store_module._Unpickler, "load", fail)
+    with pytest.raises(StateError, match=name.replace(".", r"\.")):
         restore_forward_result(copy)
 
 
