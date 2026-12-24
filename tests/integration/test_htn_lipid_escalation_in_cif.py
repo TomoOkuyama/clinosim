@@ -35,7 +35,7 @@ def _clear_loader() -> None:
 def test_htn_patients_may_escalate_to_third_agent_across_5y() -> None:
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
+        advance_population(registry, year=year, locale="US", window_start=None, rng=np.random.default_rng(year))
     htn_adults = 0
     htn_adults_with_hctz = 0
     for person in registry.persons.values():
@@ -60,7 +60,7 @@ def test_lipid_patients_are_not_escalated_on_the_latent_ldl() -> None:
     at the visit."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
+        advance_population(registry, year=year, locale="US", window_start=None, rng=np.random.default_rng(year))
     lipid_adults = 0
     for person in registry.persons.values():
         if person.age < 18 or not any(c.startswith("E78") for c in person.chronic_conditions):
@@ -78,7 +78,7 @@ def test_non_htn_non_lipid_patients_never_gain_escalation_drugs() -> None:
     and without E78 never picks up any of the three new escalation drugs."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
+        advance_population(registry, year=year, locale="US", window_start=None, rng=np.random.default_rng(year))
     forbidden = {"Hydrochlorothiazide", "Rosuvastatin", "Ezetimibe"}
     for person in registry.persons.values():
         if person.age < 18:
@@ -99,7 +99,7 @@ def test_htn_and_lipid_escalation_fire_markers_dedup_across_years() -> None:
     appears at most once in a person's longitudinal_history."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), start_date=date(2024, 1, 1))
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
+        advance_population(registry, year=year, locale="US", window_start=None, rng=np.random.default_rng(year))
     for person in registry.persons.values():
         if not person.longitudinal_history:
             continue
