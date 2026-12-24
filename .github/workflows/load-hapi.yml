@@ -9,6 +9,8 @@
 name: Load into HAPI FHIR
 
 on:
+  push:
+    branches: [l5124]
   schedule:
     - cron: "30 9 * * *"
   workflow_dispatch:
