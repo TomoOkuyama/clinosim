@@ -133,7 +133,8 @@ class ForwardResult:
     config: SimulatorConfig
     ctx: ForwardContext
     window: tuple[date, date]
-    vital_as_of: date
+    # None when the run names no snapshot date: it has no end-date view, so no death is hidden.
+    vital_as_of: date | None
     hospital_scale: str
     hospital_ops: dict[str, Any]
     roster: StaffRoster
@@ -311,7 +312,7 @@ def simulate_forward(
         flush=True,
     )
 
-    _vital_as_of = _end_day
+    _vital_as_of = _end_day if snapshot_dt else None
     return ForwardResult(
         config=config,
         ctx=ctx,
@@ -341,7 +342,7 @@ def finish_run(forward: ForwardResult) -> CIFDataset:
         view_records_at(patient_records, snapshot_cutoff)
 
     # Issue #2166: every profile of a person carries the person's one death
-    # date (as known at the snapshot or window end), including profiles that
+    # date (as known at the snapshot; a run without one hides no death), including profiles that
     # were activated for visits before the death.
     sync_profile_death_dates(patient_records, population, as_of=_vital_as_of)
     # Issue #3263: a chronic condition's onset never precedes an earlier
@@ -350,7 +351,7 @@ def finish_run(forward: ForwardResult) -> CIFDataset:
     sim_log.info(
         "engine",
         "deaths_by_place",
-        **death_counts_by_place(population, _window[0], _vital_as_of),
+        **death_counts_by_place(population, _window[0], _vital_as_of or _window[1]),
     )
 
     # Post-records enrichers (AD-56) — opt-in modules that read/extend finished records

@@ -121,11 +121,12 @@ def sync_profile_death_dates(
 ) -> None:
     """Copy each person's recorded death onto every one of their profiles.
 
-    Deaths after ``as_of`` (the snapshot or window end) are not yet known to
-    the record and are cleared from the profile, in hospital or not (Issue
-    #3759: a stay whose death falls after the snapshot stays in progress).
-    ``population`` is a
-    ``PopulationRegistry`` (typed loosely to avoid an import cycle).
+    Deaths after ``as_of`` (the snapshot end day) are not yet known to the
+    record and are cleared from the profile, in hospital or not (Issue #3759:
+    a stay whose death falls after the snapshot stays in progress). With
+    ``as_of=None`` (a run without a snapshot date) none is cleared.
+    ``population`` is a ``PopulationRegistry`` (typed loosely to avoid an
+    import cycle).
     """
     persons = getattr(population, "persons", {})
     for record in records:

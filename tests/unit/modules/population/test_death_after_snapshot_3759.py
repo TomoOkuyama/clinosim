@@ -39,7 +39,7 @@ _EVENT_DATE = datetime(2026, 5, 24)
 _DEATH_DATE = _EVENT_DATE.date() + timedelta(days=3)
 
 
-def _stay(snapshot: date) -> CIFPatientRecord:
+def _stay(snapshot: date, *, view: bool = True) -> CIFPatientRecord:
     config = SimulatorConfig(random_seed=7, country="US", snapshot_date=snapshot.isoformat())
     rng = determinism.default_rng(7)
     healthcare = load_healthcare_config("US")
@@ -79,7 +79,8 @@ def _stay(snapshot: date) -> CIFPatientRecord:
     # The stay is simulated whole; the output view cuts it at the end date.
     cutoff = snapshot_end_of_day(snapshot.isoformat())
     assert cutoff is not None
-    view_records_at([record], cutoff)
+    if view:
+        view_records_at([record], cutoff)
     return record
 
 
@@ -125,3 +126,18 @@ def test_the_death_cutoff_applies_to_every_place() -> None:
     sync_profile_death_dates([rec], reg, as_of=date(2026, 11, 22))
     assert rec.patient.date_of_death is None
     assert rec.patient.death_datetime is None
+
+
+def test_a_run_without_a_snapshot_hides_no_death_from_the_profile() -> None:
+    """No end-date view: a stay that ends in a death after the window end keeps that death on the profile too."""
+    record = _stay(_DEATH_DATE - timedelta(days=1), view=False)
+    enc = record.encounters[0]
+    assert record.deceased
+    assert enc.discharge_disposition == DischargeDisposition.EXP
+    person = PersonRecord(person_id="P1", household_id="H1", age=78, sex="M", date_of_birth=date(1948, 1, 1))
+    person.record_death(_DEATH_DATE, "hospital")
+    reg = PopulationRegistry()
+    reg.persons[record.patient.patient_id] = person
+    sync_profile_death_dates([record], reg, as_of=None)
+    assert record.patient.date_of_death == _DEATH_DATE
+    assert enc.discharge_datetime.date() == record.patient.date_of_death
