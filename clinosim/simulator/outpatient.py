@@ -1231,7 +1231,11 @@ def _visit_diagnosis_code(
             from clinosim.modules.encounter.protocol import load_encounter_condition
 
             enc_proto = load_encounter_condition(chronic_code)
-            dx_code = enc_proto.get("icd10_code", "")
+            # Issue #4693: a visit scheduled by a chronic condition (knee
+            # injection for M17) is coded by that condition, like a chronic
+            # follow-up; a protocol with no such trigger keeps its icd10_code.
+            schedule = enc_proto.get("condition_schedule") or {}
+            dx_code = schedule.get("chronic_condition") or enc_proto.get("icd10_code", "")
         except FileNotFoundError:
             pass
 
