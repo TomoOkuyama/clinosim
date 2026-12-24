@@ -107,6 +107,7 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.enricher import EnricherContext
 from clinosim.types.output import CIFDataset, CIFMetadata, CIFPatientRecord, distinct_patient_count
 from clinosim.types.patient import PatientProfile
+from clinosim.types.staff import StaffRoster
 
 # F1: `generate_healthcare_calendar` emits several distinct
 # screening kinds under the same `event_type == "health_screening"` (see the
@@ -133,7 +134,7 @@ class ForwardResult:
     vital_as_of: date
     hospital_scale: str
     hospital_ops: dict[str, Any]
-    roster: Any
+    roster: StaffRoster
 
 
 def run_beta(
@@ -292,6 +293,7 @@ def simulate_forward(
         country_key=country_slot(config.country, scheme="legacy_japan"),
         window=_window,
         cutoff=snapshot_dt.date() if snapshot_dt else _raw_end,
+        stop_day=snapshot_dt.date() if snapshot_dt else _raw_end,
     )
     months: list[tuple[int, int]] = []
     _dy, _dm = start_y, start_m
