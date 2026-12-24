@@ -32,7 +32,7 @@
 - [ ] 新しいコホートに対してコホート全体のデータ品質レビュー (構造、時系列、因果、経年、ロケール、用語、narrative、文書密度) と、層化抽出した患者単位のレビューを行う。確認された問題はすべて Issue 化し、リリースを止めるかどうかを判定する。
 - [ ] 決定性: リリースコミットで同じオプションのコホートを 2 回生成し、生成時刻を記録するファイル (`cif/metadata.json`、narrative の manifest、`fhir_r4/_generator_metadata.json`、`fhir_r4/manifest.json`) 以外がバイト単位で一致する。
 - [ ] 前回タグ以降に直した Issue を新しいコホートで再確認する (報告された違反件数が 0 になったか、理由を説明できる)。
-- [ ] 両コホートで `python scripts/verify_medical_stats.py <cohort_dir> <US|JP>` を実行し、有病率・在院日数・死亡率・イベント発生率が目標範囲内にあり、動いた指標はすべて CHANGELOG の項目で説明できる。
+- [ ] 両コホートで `python scripts/verify_medical_stats.py <cohort_dir> <US|JP>` を実行し、有病率・在院日数・死亡率・イベント発生率が目標範囲内にあり、動いた指標はすべて CHANGELOG の項目で説明できる。症例数の少ない帯 (敗血症・肺炎) はシードごとに動くため、複数シードで判定する。`python scripts/verify_medical_stats.py --multi <US|JP> <dir_seed_42> <dir_seed_7> <dir_seed_123>` は各帯の最小・中央値・最大と、中央値の OK / OK-HC / OUT を表示する。
 
 ## 4. 前回リリースからの変化を説明できる
 
