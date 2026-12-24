@@ -15,6 +15,11 @@ catalog"). The accumulator keeps one entry per distinct key and, per entry, a
 set of interned patient ids, so its size follows the number of distinct codes,
 not the number of resources.
 
+Two kinds are catch-alls, so a coded element a release adds appears without a
+change here: ``coded-element`` (every Coding at an element no specific kind
+covers, extensions included, except the status-like elements of
+:data:`FIXED_VALUE_SET_ELEMENTS`) and ``unit`` (every Quantity with a code).
+
 The accumulator reads only what the emitted resource states. A kind-specific
 attribute the resource does not carry (for example an RxNorm term type) is not
 derived from reference data and is absent.
@@ -41,6 +46,20 @@ _ORGANISM_KEY_SUFFIX = "mb-organism-observation-key"
 # Observation.category code -> catalog kind. A survey Observation with an
 # integer value is an assessment score (GCS, NEWS, Barthel, Braden, Morse).
 _CATEGORY_KIND = {"laboratory": "lab", "vital-signs": "vital-sign"}
+
+# Elements bound to a fixed FHIR value set (the status-like ones). Their codes
+# are defined by the FHIR specification, not by the data or the country, so the
+# catch-all ``coded-element`` kind leaves them out. The match is on the last
+# segment of the element path, so ``Condition.clinicalStatus`` and
+# ``Encounter.priority`` are both left out. The one list of these names.
+FIXED_VALUE_SET_ELEMENTS = frozenset(
+    {"status", "clinicalStatus", "verificationStatus", "intent", "priority", "use", "gender"}
+)
+
+# Kind of the catch-all (a Coding at an element no specific kind covers) and of
+# the Quantity unit lines (every Quantity that carries a code).
+CODED_ELEMENT_KIND = "coded-element"
+UNIT_KIND = "unit"
 
 Key = tuple[str, str, str, str, str, str | None]
 Attr = tuple[Any, ...]
@@ -97,6 +116,9 @@ class UsedCodesCatalog:
         # the bundle being written (cleared by end_bundle, so they stay small).
         self._specimens: dict[str, tuple[str, str, str | None]] = {}
         self._pending: list[tuple[list[_Entry], str]] = []
+        # Element paths the specific kinds counted for the resource being
+        # observed; the catch-all skips them.
+        self._covered: set[str] = set()
         self._handlers: dict[str, Callable[[dict], None]] = {
             "MedicationRequest": self._medication_request,
             "Observation": self._observation,
@@ -116,15 +138,18 @@ class UsedCodesCatalog:
             "Coverage": self._coverage,
             "Composition": self._composition,
             "MedicationAdministration": self._medication_administration,
+            "MedicationDispense": self._medication_dispense,
         }
 
     # ---- feeding -------------------------------------------------------
 
     def observe(self, resource: dict) -> None:
         """Account for one resource exactly as the writer emits it."""
+        self._covered = set()
         handler = self._handlers.get(resource.get("resourceType", ""))
         if handler is not None:
             handler(resource)
+        self._catch_all(resource)
 
     def end_bundle(self) -> None:
         """Resolve per-bundle references (Observation -> Specimen) and clear them."""
@@ -142,6 +167,8 @@ class UsedCodesCatalog:
         ref = (
             _ref_id(resource.get("subject")) or _ref_id(resource.get("patient")) or _ref_id(resource.get("beneficiary"))
         )
+        if not ref and resource.get("resourceType") == "Patient" and resource.get("id"):
+            ref = f"Patient/{resource['id']}"
         if not ref:
             return None
         return self._patient_ids.setdefault(ref, len(self._patient_ids))
@@ -157,6 +184,7 @@ class UsedCodesCatalog:
     ) -> list[_Entry]:
         """Count every coded coding of ``concept`` once for this resource."""
         rtype = resource["resourceType"]
+        self._covered.add(f"{rtype}.{element}")
         pid = self._patient(resource)
         text = concept.get("text") if isinstance(concept, dict) else None
         seen: dict[Key, _Entry] = {}
@@ -173,15 +201,17 @@ class UsedCodesCatalog:
             seen[key] = entry
         return list(seen.values())
 
-    def _medication_request(self, res: dict) -> None:
-        concept = res.get("medicationCodeableConcept")
-        dosage = (res.get("dosageInstruction") or [None])[0]
-        dosage = dosage if isinstance(dosage, dict) else {}
-        route: dict[str, Any] = dosage["route"] if isinstance(dosage.get("route"), dict) else {}
-        entries = self._count("medication", res, "medicationCodeableConcept", concept, route=route.get("text") or None)
+    def _medication(self, res: dict, element: str, route: dict[str, Any], dose: Any) -> list[_Entry]:
+        """A ``medication`` line per coding of ``element`` and route text.
+
+        ``route`` is the route CodeableConcept and ``dose`` the dose Quantity the
+        resource states; the route coding, the dose unit and the other codings of
+        the same concept (a product and its ingredient) become attributes.
+        """
+        concept = res.get(element)
+        entries = self._count("medication", res, element, concept, route=route.get("text") or None)
         route_coding = (_codings(route) or [{}])[0]
-        dose = (dosage.get("doseAndRate") or [{}])[0]
-        dose_unit = _quantity_unit(dose.get("doseQuantity")) if isinstance(dose, dict) else None
+        dose_unit = _quantity_unit(dose)
         codings = _codings(concept)
         for entry in entries:
             if route_coding:
@@ -196,6 +226,24 @@ class UsedCodesCatalog:
             for other in codings:
                 if (other.get("system"), other["code"]) != (entry.key[3], entry.key[4]):
                     entry.add("co_coded", (other.get("system"), other["code"], other.get("display")))
+        return entries
+
+    @staticmethod
+    def _first_dosage(res: dict) -> tuple[dict[str, Any], dict[str, Any], Any]:
+        """The route CodeableConcept and dose Quantity of ``dosageInstruction[0]``."""
+        dosage = (res.get("dosageInstruction") or [None])[0]
+        dosage = dosage if isinstance(dosage, dict) else {}
+        route: dict[str, Any] = dosage["route"] if isinstance(dosage.get("route"), dict) else {}
+        dose = (dosage.get("doseAndRate") or [{}])[0]
+        return dosage, route, dose.get("doseQuantity") if isinstance(dose, dict) else None
+
+    def _medication_request(self, res: dict) -> None:
+        _dosage, route, dose = self._first_dosage(res)
+        self._medication(res, "medicationCodeableConcept", route, dose)
+
+    def _medication_dispense(self, res: dict) -> None:
+        _dosage, route, dose = self._first_dosage(res)
+        self._medication(res, "medicationCodeableConcept", route, dose)
 
     def _observation_kind(self, res: dict) -> str:
         cats = {
@@ -301,6 +349,7 @@ class UsedCodesCatalog:
     def _procedure(self, res: dict) -> None:
         self._count("procedure", res, "code", res.get("code"))
         self._count_each("body-site", res, "bodySite", res.get("bodySite"))
+        self._count_each("diagnosis", res, "reasonCode", res.get("reasonCode"))
 
     def _document_reference(self, res: dict) -> None:
         self._count("document-type", res, "type", res.get("type"))
@@ -341,6 +390,7 @@ class UsedCodesCatalog:
         if isinstance(cls, dict):
             self._count("encounter-class", res, "class", {"coding": [cls]})
         self._count_each("encounter-type", res, "type", res.get("type"))
+        self._count_each("diagnosis", res, "reasonCode", res.get("reasonCode"))
         hosp = res.get("hospitalization")
         if isinstance(hosp, dict):
             self._count("admit-source", res, "hospitalization.admitSource", hosp.get("admitSource"))
@@ -368,9 +418,92 @@ class UsedCodesCatalog:
 
     def _medication_administration(self, res: dict) -> None:
         dosage = res.get("dosage")
-        if isinstance(dosage, dict):
-            self._count("route", res, "dosage.route", dosage.get("route"))
-            self._count("body-site", res, "dosage.site", dosage.get("site"))
+        dosage = dosage if isinstance(dosage, dict) else {}
+        route: dict[str, Any] = dosage["route"] if isinstance(dosage.get("route"), dict) else {}
+        self._medication(res, "medicationCodeableConcept", route, dosage.get("dose"))
+        self._count_each("diagnosis", res, "reasonCode", res.get("reasonCode"))
+        self._count("route", res, "dosage.route", dosage.get("route"))
+        self._count("body-site", res, "dosage.site", dosage.get("site"))
+
+    # ---- catch-all: every other coded element and every unit -------------
+
+    def _catch_all(self, res: dict) -> None:
+        """List what the specific kinds did not: the other codings and the units.
+
+        Walks the whole resource, extensions included. A CodeableConcept or a
+        Coding at an element the specific handlers counted (``self._covered``)
+        or at a fixed-value-set element (:data:`FIXED_VALUE_SET_ELEMENTS`) is
+        skipped; every other one becomes a ``coded-element`` line at its FHIR
+        path, and every Quantity with a code a ``unit`` line.
+        """
+        rtype = res.get("resourceType")
+        if not rtype:
+            return
+        pid = self._patient(res)
+        self._walk(res, rtype, rtype, pid)
+
+    def _walk(self, node: Any, path: str, rtype: str, pid: int | None) -> None:
+        """Recurse through ``node`` (a resource or a part of it) at element ``path``."""
+        if isinstance(node, list):
+            for item in node:
+                self._walk(item, path, rtype, pid)
+            return
+        if not isinstance(node, dict):
+            return
+        if isinstance(node.get("coding"), list):
+            self._catch_concept(node, path, rtype, pid)
+            return
+        if "value" in node and ("code" in node or "unit" in node):
+            self._catch_quantity(node, path, rtype, pid)
+            return
+        # A bare Coding (``Encounter.class``, ``valueCoding``): a coded node that names its
+        # code system. A ``code`` string without one is a plain code, not a Coding
+        # (``DocumentReference.relatesTo.code``).
+        if isinstance(node.get("code"), str) and ("system" in node or "display" in node) and "resourceType" not in node:
+            self._catch_concept({"coding": [node]}, path, rtype, pid)
+            return
+        for key, value in node.items():
+            if key in ("resourceType", "id", "url", "text", "contained") or not isinstance(value, dict | list):
+                continue
+            if key in ("extension", "modifierExtension"):
+                for ext in value if isinstance(value, list) else []:
+                    if isinstance(ext, dict):
+                        seg = str(ext.get("url") or "").rstrip("/").rsplit("/", 1)[-1].lstrip("#")
+                        self._walk(ext, f"{path}.{key}[{seg}]", rtype, pid)
+                continue
+            self._walk(value, f"{path}.{key.lstrip('_')}", rtype, pid)
+        for contained in node.get("contained") or []:
+            if isinstance(contained, dict) and contained.get("resourceType"):
+                self._walk(contained, contained["resourceType"], rtype, pid)
+
+    def _catch_concept(self, concept: dict, path: str, rtype: str, pid: int | None) -> None:
+        if path in self._covered or path.rsplit(".", 1)[-1] in FIXED_VALUE_SET_ELEMENTS:
+            return
+        text = concept.get("text")
+        seen: set[Key] = set()
+        for coding in _codings(concept):
+            key: Key = (CODED_ELEMENT_KIND, rtype, path, str(coding.get("system") or ""), str(coding["code"]), None)
+            if key in seen:
+                continue
+            seen.add(key)
+            entry = self._entries.get(key)
+            if entry is None:
+                entry = self._entries[key] = _Entry(key, coding.get("display") or None, text or None)
+            entry.count += 1
+            if pid is not None:
+                entry.patients.add(pid)
+
+    def _catch_quantity(self, quantity: dict, path: str, rtype: str, pid: int | None) -> None:
+        code = quantity.get("code")
+        if not code:
+            return
+        key: Key = (UNIT_KIND, rtype, path, str(quantity.get("system") or ""), str(code), None)
+        entry = self._entries.get(key)
+        if entry is None:
+            entry = self._entries[key] = _Entry(key, quantity.get("unit") or None, None)
+        entry.count += 1
+        if pid is not None:
+            entry.patients.add(pid)
 
     # ---- output --------------------------------------------------------
 

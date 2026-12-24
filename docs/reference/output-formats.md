@@ -126,10 +126,10 @@ Each line has `kind`, `resource`, `element`, `system`, `code`, `display` (the em
 
 | kind | resource.element |
 |---|---|
-| `medication` | `MedicationRequest.medicationCodeableConcept`; one line per route text (`dosageInstruction[0].route.text`, `null` when absent) |
+| `medication` | `MedicationRequest.medicationCodeableConcept`, `MedicationDispense.medicationCodeableConcept`, `MedicationAdministration.medicationCodeableConcept`; one line per route text (`dosageInstruction[0].route.text` of a request or dispense, `dosage.route.text` of an administration, `null` when absent) |
 | `lab` / `vital-sign` / `nursing-score` / `observation` | `Observation.code` by category: laboratory / vital-signs / survey with an integer value / everything else (social history, blood type, ...) |
 | `imaging` | `ImagingStudy.procedureCode` |
-| `diagnosis` | `Condition.code` |
+| `diagnosis` | `Condition.code`, and the diagnosis codes stated as a reason: `Encounter.reasonCode`, `Procedure.reasonCode`, `MedicationAdministration.reasonCode` (one line per code and element, as for every kind; the other `reasonCode` elements are `coded-element` lines) |
 | `procedure` | `Procedure.code` |
 | `document-type` | `DocumentReference.type` |
 | `organism` | `valueCodeableConcept` of the culture-isolate `Observation` (a "no growth" result is not an organism) |
@@ -147,10 +147,14 @@ Each line has `kind`, `resource`, `element`, `system`, `code`, `display` (the em
 | `body-site` | `Procedure.bodySite`, `Immunization.site`, `MedicationAdministration.dosage.site` |
 | `route` | `Immunization.route`, `MedicationAdministration.dosage.route` (the route of a `MedicationRequest` stays on the `medication` line) |
 | `reaction` | `AllergyIntolerance.reaction.manifestation` |
+| `unit` | every Quantity that carries a UCUM `code`, one line per element it appears at (`Observation.valueQuantity`, `Observation.referenceRange.low`, `MedicationRequest.dosageInstruction.doseAndRate.doseQuantity`, `MedicationDispense.daysSupply`, `Encounter.length`, ...); `display` is the emitted `unit` text |
+| `coded-element` | the catch-all: every Coding the writer emits at an element no kind above covers, whatever the resource, including codings inside extensions. `element` is the FHIR path with list indexes dropped; an extension is written `extension[<last segment of its url>]`, e.g. `Condition.stage.summary`, `Observation.component.code`, `Patient.extension[us-core-race].extension[ombCategory].valueCoding` |
 
-Every coding of a concept that carries a code gets its own line. Kind-specific attributes are present only when the emitted resource states them: medications carry `route_coding` (SNOMED route), `dose_units` (UCUM) and `co_coded` (the other codings of the same concept, e.g. the RxNorm product and its ingredient); observations carry `value_types`, `units` (UCUM), `reference_ranges`, `specimens` (type of the linked Specimen) and `components`; imaging carries `modalities` (DICOM) and `body_sites`; orders carry `categories` and observation values carry `answers` (each a list of `system`, `code`, `display`). Concepts with text only (no code) are not listed, so an element a country states as text only has no lines. Directory resources (`Organization`, `Practitioner`, `Location`) and `Specimen` codes are not catalogued.
+Every coding of a concept that carries a code gets its own line. Kind-specific attributes are present only when the emitted resource states them: medications carry `route_coding` (SNOMED route), `dose_units` (UCUM) and `co_coded` (the other codings of the same concept, e.g. the RxNorm product and its ingredient); observations carry `value_types`, `units` (UCUM), `reference_ranges`, `specimens` (type of the linked Specimen) and `components`; imaging carries `modalities` (DICOM) and `body_sites`; orders carry `categories` and observation values carry `answers` (each a list of `system`, `code`, `display`). Concepts with text only (no code) are not listed, so an element a country states as text only has no lines. Directory resources (`Organization`, `Practitioner`, `PractitionerRole`, `Location`) and `Specimen` have no specific kind; their codes are `coded-element` lines.
 
-The same format, without `count` and `patients`, is what [`clinosim catalog-codes`](cli.md#clinosim-catalog-codes--every-code-a-release-can-emit) writes for every code a release can emit; releases do not attach the files, so run the command yourself (after `clinosim terminology fetch`), and a dataset's codes are a subset of its output.
+The catch-all makes a coded element that a release adds appear in the catalog without a change to it. It leaves out the status-like elements bound to a fixed FHIR value set, whose codes the FHIR specification defines and the data cannot vary: an element whose last path segment is `status`, `clinicalStatus`, `verificationStatus`, `intent`, `priority`, `use` or `gender` (the list is `FIXED_VALUE_SET_ELEMENTS` in `lib/used_codes.py`). A node that has a `code` but no code system (such as `DocumentReference.relatesTo.code`) is a plain code, not a Coding, and is not listed. `coded-element` lines have no kind-specific attributes.
+
+The same format, without `count` and `patients`, is what [`clinosim catalog-codes`](cli.md#clinosim-catalog-codes--every-code-a-release-can-emit) writes for every code a release can emit; releases do not attach the files, so run the command yourself (after `clinosim terminology fetch`). A dataset's codes are a subset of it for every kind except `coded-element` and `unit`: a release cannot enumerate every element a coding or a Quantity may appear at (extensions, doses, durations, reference ranges), so it lists only the ones its resources carry for those two kinds, and a dataset may contain lines for them that it does not.
 
 ### Cohort summary
 

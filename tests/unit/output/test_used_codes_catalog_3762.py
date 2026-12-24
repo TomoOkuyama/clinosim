@@ -35,7 +35,12 @@ def _mr(rid: str, patient: str, codes: list[tuple[str, str]], route: str | None,
 
 
 def _by_key(cat: UsedCodesCatalog) -> dict[tuple, dict]:
-    return {(x["kind"], x["system"], x["code"], x.get("route")): x for x in cat.lines()}
+    return {
+        (x["kind"], x["system"], x["code"], x.get("route")): x
+        for x in cat.lines()
+        if x["kind"]
+        not in ("coded-element", "unit")  # the catch-all kinds are tested in test_used_codes_catch_all_5128
+    }
 
 
 def test_each_code_listed_once_with_counts_and_patients() -> None:
@@ -58,8 +63,9 @@ def test_medication_is_keyed_by_route_text_and_missing_route_is_null() -> None:
     cat.observe(_mr("a", "p1", [("10", "Ing")], "PO"))
     cat.observe(_mr("b", "p1", [("10", "Ing")], "IV"))
     cat.observe(_mr("c", "p1", [("10", "Ing")], None))
-    assert {x["route"] for x in cat.lines()} == {"PO", "IV", None}
-    assert all("route" in x for x in cat.lines())
+    meds = [x for x in cat.lines() if x["kind"] == "medication"]
+    assert {x["route"] for x in meds} == {"PO", "IV", None}
+    assert all("route" in x for x in meds)
 
 
 def test_observation_kinds_units_ranges_components_and_specimen() -> None:
@@ -464,9 +470,10 @@ def test_writer_and_metadata_registration(tmp_path) -> None:
     cat.observe(_mr("a", "p1", [("10", "Ing")], "PO"))
     out = catalog_path_for(str(tmp_path / "fhir_r4"))
     assert out == str(tmp_path / "catalog" / "codes-used.ndjson")
-    assert cat.write(out) == 1
+    # The medication line, its route coding and its dose unit.
+    assert cat.write(out) == 3
     rows = [json.loads(line) for line in open(out, encoding="utf-8")]
-    assert rows[0]["code"] == "10"
+    assert {r["code"] for r in rows if r["kind"] == "medication"} == {"10"}
     cif = tmp_path / "cif"
     cif.mkdir()
     (cif / "metadata.json").write_text(json.dumps({"country": "US"}), encoding="utf-8")

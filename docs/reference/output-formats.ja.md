@@ -136,10 +136,10 @@ output/
 
 | kind | resource.element |
 |---|---|
-| `medication` | `MedicationRequest.medicationCodeableConcept`。投与経路 text (`dosageInstruction[0].route.text`、無ければ `null`) ごとに 1 行 |
+| `medication` | `MedicationRequest.medicationCodeableConcept`、`MedicationDispense.medicationCodeableConcept`、`MedicationAdministration.medicationCodeableConcept`。投与経路 text (依頼・払出は `dosageInstruction[0].route.text`、投与は `dosage.route.text`、無ければ `null`) ごとに 1 行 |
 | `lab` / `vital-sign` / `nursing-score` / `observation` | `Observation.code`。category で区別: laboratory / vital-signs / 整数値の survey / それ以外 (社会歴・血液型など) |
 | `imaging` | `ImagingStudy.procedureCode` |
-| `diagnosis` | `Condition.code` |
+| `diagnosis` | `Condition.code`、および理由として書かれる診断コード: `Encounter.reasonCode`、`Procedure.reasonCode`、`MedicationAdministration.reasonCode` (他の kind と同じくコードと element ごとに 1 行。他の `reasonCode` は `coded-element` の行になる) |
 | `procedure` | `Procedure.code` |
 | `document-type` | `DocumentReference.type` |
 | `organism` | 培養分離菌 `Observation` の `valueCodeableConcept` (「発育なし」は organism ではない) |
@@ -157,10 +157,14 @@ output/
 | `body-site` | `Procedure.bodySite`、`Immunization.site`、`MedicationAdministration.dosage.site` |
 | `route` | `Immunization.route`、`MedicationAdministration.dosage.route` (`MedicationRequest` の経路は従来どおり `medication` の行に残る) |
 | `reaction` | `AllergyIntolerance.reaction.manifestation` |
+| `unit` | UCUM の `code` を持つ全ての Quantity。現れる element ごとに 1 行 (`Observation.valueQuantity`、`Observation.referenceRange.low`、`MedicationRequest.dosageInstruction.doseAndRate.doseQuantity`、`MedicationDispense.daysSupply`、`Encounter.length` など)。`display` は出力された `unit` の文字列 |
+| `coded-element` | 包括 kind。上のどの kind にも属さない element に writer が出力した全ての Coding (リソースを問わず、extension の中の coding を含む)。`element` はリストの添字を除いた FHIR パスで、extension は `extension[<url の最後の区切り>]` と書く。例: `Condition.stage.summary`、`Observation.component.code`、`Patient.extension[us-core-race].extension[ombCategory].valueCoding` |
 
-concept のコードを持つ coding はそれぞれ 1 行になる。kind 固有の属性は出力リソースが述べている場合のみ付く: 医薬品は `route_coding` (SNOMED 経路)、`dose_units` (UCUM)、`co_coded` (同じ concept の他の coding。例: RxNorm の製品と成分)、検査系 Observation は `value_types`、`units` (UCUM)、`reference_ranges`、`specimens` (紐づく Specimen の種別)、`components`、画像は `modalities` (DICOM) と `body_sites`、依頼は `categories`、観察値は `answers` (いずれも `system`・`code`・`display` のリスト)。text のみでコードの無い concept は載せないため、国が text のみで書く element の行は無い。ディレクトリ系リソース (`Organization`・`Practitioner`・`Location`) と `Specimen` のコードはカタログ対象外。
+concept のコードを持つ coding はそれぞれ 1 行になる。kind 固有の属性は出力リソースが述べている場合のみ付く: 医薬品は `route_coding` (SNOMED 経路)、`dose_units` (UCUM)、`co_coded` (同じ concept の他の coding。例: RxNorm の製品と成分)、検査系 Observation は `value_types`、`units` (UCUM)、`reference_ranges`、`specimens` (紐づく Specimen の種別)、`components`、画像は `modalities` (DICOM) と `body_sites`、依頼は `categories`、観察値は `answers` (いずれも `system`・`code`・`display` のリスト)。text のみでコードの無い concept は載せないため、国が text のみで書く element の行は無い。ディレクトリ系リソース (`Organization`・`Practitioner`・`PractitionerRole`・`Location`) と `Specimen` には専用の kind が無く、そのコードは `coded-element` の行になる。
 
-同じ形式 (`count` と `patients` なし) を [`clinosim catalog-codes`](cli.ja.md#clinosim-catalog-codes--リリースが出力しうる全コード) がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(`clinosim terminology fetch` のあとで) 自分でコマンドを実行する。データセットのコードはその部分集合になる。
+包括 kind により、リリースが新しいコード付き element を加えても、カタログを変更せずにそのコードが載る。固定の FHIR 値セットに束縛された状態系の element は載せない。そのコードは FHIR 仕様が定め、データでは変わらないためで、対象はパスの最後の区切りが `status`、`clinicalStatus`、`verificationStatus`、`intent`、`priority`、`use`、`gender` の element (一覧は `lib/used_codes.py` の `FIXED_VALUE_SET_ELEMENTS`)。`code` を持つがコード体系を持たないノード (`DocumentReference.relatesTo.code` など) は Coding ではなく単なるコードなので載せない。`coded-element` の行には kind 固有の属性は付かない。
+
+同じ形式 (`count` と `patients` なし) を [`clinosim catalog-codes`](cli.ja.md#clinosim-catalog-codes--リリースが出力しうる全コード) がリリースの出力しうる全コードについて書く。リリースにファイルは添付されないので、(`clinosim terminology fetch` のあとで) 自分でコマンドを実行する。データセットのコードは、`coded-element` と `unit` を除く全ての kind でその部分集合になる。リリースは、Coding や Quantity が現れうる全ての element (extension、用量、期間、基準範囲) を列挙できないため、この 2 つの kind ではリリースのリソースが持つ分だけを載せ、データセットにはリリース側に無い行が含まれうる。
 
 ### コホートサマリー
 

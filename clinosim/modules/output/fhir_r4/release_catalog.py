@@ -33,6 +33,7 @@ Background: see Issue #3763 for the discussion behind this module.
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -77,7 +78,12 @@ def _diagnoses(emit: Emit, country: str, lang: str) -> None:
         )
 
     for code in system.codes:
-        emit(condition(code))
+        cond = condition(code)
+        emit(cond)
+        # The same diagnosis codes state the reason of a visit, a procedure and a
+        # medication administration.
+        for rtype in ("Encounter", "Procedure", "MedicationAdministration"):
+            emit({"resourceType": rtype, "reasonCode": [cond["code"]]})
     past_birth = condition("")
     past_birth["code"] = _history_of_pregnancy_code(lang)
     emit(past_birth)
@@ -301,6 +307,7 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
     """Every drug name with every order route, resolved as an order is, plus
     each RxNorm product (SCD) and each JP YJ product of the drug for a dose of it."""
     from clinosim.codes.drugs import find_drug, jp_strength_products, route_class, rxnorm_scd_products
+    from clinosim.codes.ucum import ucum_quantity
     from clinosim.modules.output.fhir_r4.lib.dosage import build_route_concept
     from clinosim.modules.output.fhir_r4.medications.medications import (
         _apply_rxnorm_scd,
@@ -321,6 +328,32 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
             "dosageInstruction": [dosage],
         }
 
+    def emit_order(request: dict[str, Any]) -> None:
+        """The order, the administration of it and (US) the dispense of it: an
+        administration is coded by the resolver its order uses, with the order's
+        route (``dosage.route``), and a dispense copies the order's drug and dosage."""
+        emit(request)
+        dosage = request["dosageInstruction"][0]
+        administration: dict[str, Any] = {
+            "resourceType": "MedicationAdministration",
+            "medicationCodeableConcept": copy.deepcopy(request["medicationCodeableConcept"]),
+        }
+        administered = {k: copy.deepcopy(dosage[k]) for k in ("route",) if k in dosage}
+        dose = (dosage.get("doseAndRate") or [{}])[0].get("doseQuantity")
+        if dose:
+            administered["dose"] = copy.deepcopy(dose)
+        if administered:
+            administration["dosage"] = administered
+        emit(administration)
+        if country_profile(country).uses("us_core"):
+            emit(
+                {
+                    "resourceType": "MedicationDispense",
+                    "medicationCodeableConcept": copy.deepcopy(request["medicationCodeableConcept"]),
+                    "dosageInstruction": copy.deepcopy(request["dosageInstruction"]),
+                }
+            )
+
     tokens = _route_tokens()
     for name in _medication_names():
         record = find_drug(name)
@@ -328,20 +361,20 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
         yj_products = jp_strength_products(record.drug_id) if record else {}
         for token in tokens:
             concept, _note = _resolve_medication_concept(name, "", country, route=token)
-            emit(medication_request(concept, token))
+            emit_order(medication_request(concept, token))
             for _rxcui, strength, unit in products.get(route_class(token), ()):
-                scd_request = medication_request(concept, token, {"value": strength, "unit": unit, "code": unit})
+                scd_request = medication_request(concept, token, ucum_quantity(strength, unit))
                 scd_request["medicationCodeableConcept"] = {**concept, "coding": [dict(c) for c in concept["coding"]]}
                 _apply_rxnorm_scd(scd_request, country)
-                emit(scd_request)
+                emit_order(scd_request)
             for _yj, strength in yj_products.get(route_class(token), ()):
-                yj_request = medication_request(concept, token, {"value": strength, "unit": "mg", "code": "mg"})
+                yj_request = medication_request(concept, token, ucum_quantity(strength, "mg"))
                 yj_request["medicationCodeableConcept"] = {
                     **concept,
                     "coding": [dict(c) for c in concept.get("coding") or []],
                 }
                 _apply_yj_product_by_dose(yj_request, country)
-                emit(yj_request)
+                emit_order(yj_request)
 
 
 def build_release_catalog(country: str) -> UsedCodesCatalog:
