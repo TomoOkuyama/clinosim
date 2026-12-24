@@ -68,8 +68,9 @@ The simulation advances month by month in one forward loop
    codes no E66 Condition: the metabolic `e66_bmi` enricher records it at the
    documented coding rate of the BMI class (Issue #4776).
 2. **Year boundary** — `aging.advance_population`: one forward
-   **community-death** draw per person over the part of the year they are
-   simulated and alive (`mortality.py`: life-table qx × comorbidity SMR (obesity read from the measured BMI, not the E66 Condition, Issue #4776) /
+   **community-death** draw per person over the part of the year from the
+   window start (`window_start`) to 31 December, for the whole calendar
+   year whatever the run's end date, while they are alive (`mortality.py`: life-table qx × comorbidity SMR (obesity read from the measured BMI, not the E66 Condition, Issue #4776) /
    the mean SMR of the same age band and sex × the locale's
    `community_death_share`), the aging passes (stroke sequela, allergy
    drift) and the longitudinal stage / onset step. The forward loop then
@@ -120,8 +121,8 @@ from clinosim.modules.population import (
 ```
 
 Submodule entry points used by the simulator (imported by path, not
-re-exported): `aging.advance_population(registry, year, locale,
-window=None)`, `mortality.draw_community_death` /
+re-exported): `aging.advance_population(registry, year, locale, *,
+window_start, rng)`, `mortality.draw_community_death` /
 `annual_death_probability`, `vital_status.record_hospital_death` /
 `sync_profile_death_dates` / `death_counts_by_place`,
 `newborn.register_newborn`, and
@@ -259,8 +260,9 @@ in `chronic_prevalence` are removed from the locale `demographics.yaml`.
   per-month RNG and `generate_healthcare_calendar` a per-year RNG
   (per-person for a newborn's rest-of-year calendar), all from
   `clinosim.seeding.derive_phase_rng`.
-- **Yearly aging**: `aging.advance_population(registry, year, locale,
-  window=None, *, rng)` spawns one child generator per person from the
+- **Yearly aging**: `aging.advance_population(registry, year, locale, *,
+  window_start, rng)` (`window_start` is the first day of the run, the only
+  date it reads: the end date is not an argument) spawns one child generator per person from the
   year's life-event stream (by position in the registry, so adding a
   newborn at the end moves no earlier person's child) and runs the
   community-death draw, the aging passes and the longitudinal step from

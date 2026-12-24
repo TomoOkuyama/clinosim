@@ -12,6 +12,7 @@ Japanese counterpart: [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spe
 4. **Draw from the stream in scope.** New randomness draws from the generator already in scope: the cohort stream for population work, the person's stream for one person's values, the stay's phase stream inside a stay. A stream of its own is created only for a reason listed in §3.1, not to keep other outputs from moving. Earlier versions of this document required per-feature isolated streams (AD-59); AD-74 retires that requirement.
 5. **No clock on the generation path.** Simulated time comes from the configuration and the simulated events. The wall clock is read only for run metadata (§5).
 6. **Every rule has a guard.** Each rule below names the test that enforces it; a rule without one is listed in §8.
+7. **The end date stops the clock.** Nothing in the forward simulation reads the end date (`--end`, the snapshot date). The end date ends the day loop and selects the output view (`clinosim/simulator/snapshot_view.py`, `view_records_at`), which cuts the finished records once, before the post-record passes. A stay is simulated to its planned end, community deaths are drawn for whole calendar years, and a run to an earlier end date holds the first part of the records of a run to a later one. The guard `tests/unit/simulator/test_end_date_guard.py` lists the only modules that may read the end date (output, view, loop bounds, command line, post-record enrichers); `tests/integration/simulator/test_end_date_independence.py` runs two end dates and compares the records up to the earlier one.
 
 ## 2. Drawing random numbers
 
@@ -64,7 +65,7 @@ A change to code, YAML or options may change the output of patients, stays and o
 
 | Rule | Canonical code | Guard |
 |---|---|---|
-| Generation reads no wall clock. Simulated times come from `--start` / `--end` and the events. A dataclass default for a required time is the sentinel `_UNSET_DATETIME` (1970-01-01), never `datetime.now()`. | `clinosim/types/clinical.py`, `clinosim/types/encounter.py` (`_UNSET_DATETIME`) | `tests/unit/types/test_wallclock_sentinel_defaults.py`, `tests/unit/output/test_fhir_bundle_no_wallclock.py` |
+| Generation reads no wall clock. Simulated times come from `--start` and the events; `--end` only stops the loop and selects the output view (§1.7). A dataclass default for a required time is the sentinel `_UNSET_DATETIME` (1970-01-01), never `datetime.now()`. | `clinosim/types/clinical.py`, `clinosim/types/encounter.py` (`_UNSET_DATETIME`) | `tests/unit/types/test_wallclock_sentinel_defaults.py`, `tests/unit/output/test_fhir_bundle_no_wallclock.py` |
 | The wall clock is read only for run metadata: the Bulk Data manifest `transactionTime`, `_generator_metadata.json`, the CIF metadata `generation_timestamp`, the narrative version's `generated_at`, CLI defaults (`--end` defaults to yesterday) and reports. These values are not part of the byte-diff. | the files allowed in the guard | `tests/unit/docs/test_determinism_spec_guards.py::test_wall_clock_only_in_run_metadata` |
 
 ## 6. Verifying

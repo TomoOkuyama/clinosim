@@ -112,7 +112,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 | AD-30 | **CIF は code のみ、display text 禁止**。表示解決は出力時に `clinosim.codes.display(...)` と明示的な fallback |
 | AD-65 | **structural / narrative の 2 層 file 分離**。Stage 1 は `ClinicalDocument` stub のみ(narrative=None)、narrative は post-simulation の `NarrativePass` が `narratives/<version>/` に書く。inline 混在禁止 |
 | AD-31 | FHIR は Bulk Data NDJSON(resource id は type 内 globally unique、reference は同 export 内で解決) |
-| AD-32 | `--end` = snapshot date。それ以降の event 生成禁止、in-progress encounter semantics 遵守 |
+| AD-32 | `--end` = snapshot date。シミュレーションは終了日を読まない: 入院は最後まで生成し、`simulator/snapshot_view.py::view_records_at` が終了日で記録を切る。in-progress encounter semantics 遵守(determinism 仕様 §1.7) |
 | AD-55/56 | module は `CIFPatientRecord.extensions[<module>]` に書く(typed field 追加は Base のみ)。拡張は 3 registry(`register_bundle_builder` / `register_output_adapter` / `register_enricher`)経由 — dispatch 本体を編集しない |
 | AD-11 | **LLM 呼出しは `llm_service` 経由のみ**。narrative 層からは `LLMService.complete_prompt()` が唯一の seam。provider SDK の直接 import 禁止 |
 

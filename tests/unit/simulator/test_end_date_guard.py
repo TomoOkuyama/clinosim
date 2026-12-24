@@ -4,6 +4,10 @@ The simulation must give the same records however far the run extends, so the
 end date (the snapshot date, the second element of ``time_range``) is read only
 where it is output-side or setup: the output view, the writers, the loop
 bounds, the command line, and the enrichers that run after the view.
+
+The patterns catch the named end-date fields, ``time_range[-1]`` / ``[1]`` and a two-name tuple unpack of
+``time_range``. They do not follow an alias (``tr = tuple(config.time_range)`` then ``tr[1]``): a read through an
+alias is for review to catch.
 """
 
 from __future__ import annotations
@@ -15,7 +19,10 @@ from pathlib import Path
 
 import pytest
 
-PATTERN = re.compile(r"snapshot_date|snapshot_dt|snapshot_end_of_day|time_range\[\s*-?1\s*\]|sim_window\(|\.cutoff\b")
+PATTERN = re.compile(
+    r"snapshot_date|snapshot_dt|snapshot_end_of_day|time_range\[\s*-?1\s*\]|sim_window\(|\.cutoff\b"
+    r"|\w+\s*,\s*\w+\s*=\s*[\w.]*time_range\b"  # a tuple-unpack read: ``_, end = config.time_range``
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 
