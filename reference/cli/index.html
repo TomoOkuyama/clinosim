@@ -1754,6 +1754,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-load--send-fhir-ndjson-to-a-fhir-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim load — send FHIR NDJSON to a FHIR server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-regenerate-goldens" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4078,6 +4089,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-load--send-fhir-ndjson-to-a-fhir-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim load — send FHIR NDJSON to a FHIR server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-regenerate-goldens" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4694,6 +4716,70 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="clinosim-load--send-fhir-ndjson-to-a-fhir-server"><code>clinosim load</code> — send FHIR NDJSON to a FHIR server<a class="headerlink" href="#clinosim-load--send-fhir-ndjson-to-a-fhir-server" title="Permanent link">&para;</a></h2>
+<p>Sends <code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> to a FHIR R4 server as transaction Bundles of <code>PUT &lt;type&gt;/&lt;id&gt;</code> entries, in a load order where most references point at resources already loaded. Uses only the standard FHIR REST interface; see <a href="../../fhir-server-ingestion/">Loading into a FHIR server</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OUTPUT_DIR</code></td>
+<td><strong>required</strong></td>
+<td>Output directory of a run</td>
+</tr>
+<tr>
+<td><code>--server URL</code></td>
+<td>required unless <code>--dry-run</code></td>
+<td>FHIR base URL</td>
+</tr>
+<tr>
+<td><code>--batch-size N</code></td>
+<td>200</td>
+<td>Resources per Bundle</td>
+</tr>
+<tr>
+<td><code>--method transaction\|batch</code></td>
+<td><code>transaction</code></td>
+<td>Bundle type</td>
+</tr>
+<tr>
+<td><code>--header "Name: value"</code></td>
+<td>none</td>
+<td>Extra HTTP header; repeatable; values are never printed</td>
+</tr>
+<tr>
+<td><code>--bearer-token-env VAR</code></td>
+<td>none</td>
+<td>Environment variable that holds a bearer token</td>
+</tr>
+<tr>
+<td><code>--types A,B</code></td>
+<td>all present</td>
+<td>Resource types to load</td>
+</tr>
+<tr>
+<td><code>--dry-run DIR</code></td>
+<td>off</td>
+<td>Write the Bundles to <code>DIR</code> as numbered JSON files; send nothing</td>
+</tr>
+<tr>
+<td><code>--timeout SEC</code>, <code>--max-retries N</code></td>
+<td>120, 5</td>
+<td>Request timeout; retries per Bundle on 429/502/503/504 or a dropped connection</td>
+</tr>
+<tr>
+<td><code>--continue-on-error</code></td>
+<td>off</td>
+<td>Keep going after a failed Bundle</td>
+</tr>
+</tbody>
+</table>
+<p>Exit code 0 only when every entry was accepted. Defaults live in <code>clinosim/config/fhir_load.yaml</code>.</p>
 <h2 id="clinosim-regenerate-goldens"><code>clinosim regenerate-goldens</code><a class="headerlink" href="#clinosim-regenerate-goldens" title="Permanent link">&para;</a></h2>
 <p>Regenerates the reference narrative documents (goldens) that the regression tests compare
 against, for the canonical patient profiles under

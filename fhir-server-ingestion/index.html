@@ -3208,6 +3208,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#recommended-clinosim-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended: clinosim load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#option-a--local-hapi-fhir-docker" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3279,6 +3290,17 @@
     <span class="md-ellipsis">
       
         Option B — Other FHIR R4 servers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#server-configuration-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server configuration notes
       
     </span>
   </a>
@@ -3975,6 +3997,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#recommended-clinosim-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended: clinosim load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#option-a--local-hapi-fhir-docker" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4046,6 +4079,17 @@
     <span class="md-ellipsis">
       
         Option B — Other FHIR R4 servers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#server-configuration-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server configuration notes
       
     </span>
   </a>
@@ -4207,24 +4251,95 @@ discharges) and <code>QuestionnaireResponse.ndjson</code> (the filled-in wellnes
 PHQ-9 depression, exercise); JP output has none of them.</p>
 <p>Each <code>.ndjson</code> is one FHIR resource per line. <code>manifest.json</code> is the
 Bulk Data descriptor pointing at those files.</p>
+<h2 id="recommended-clinosim-load">Recommended: <code>clinosim load</code><a class="headerlink" href="#recommended-clinosim-load" title="Permanent link">&para;</a></h2>
+<p><code>clinosim load</code> sends the cohort to any FHIR R4 server through the standard REST interface, with no server-specific code. It reads <code>fhir_r4/*.ndjson</code> line by line (a large cohort is never held in memory), builds transaction Bundles of <code>PUT [type]/[id]</code> entries (ids and references stay exactly as generated), and POSTs them to the server base in the load order of <code>clinosim/config/fhir_load.yaml</code> (the order of the curl loops below). Types that the cohort does not contain are skipped.</p>
+<p>Look at what would be sent first. A dry run writes the Bundles as numbered JSON files and sends nothing:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>jp-100<span class="w"> </span>--dry-run<span class="w"> </span>/tmp/jp-100-bundles
+</span></code></pre></div>
+<p>Then load:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>jp-100<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir
+</span></code></pre></div>
+<p>The command prints one line per resource type (sent, succeeded, failed, with the first error messages) and exits with 0 only when every entry was accepted.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--server URL</code></td>
+<td>required unless <code>--dry-run</code></td>
+<td>FHIR base URL</td>
+</tr>
+<tr>
+<td><code>--batch-size N</code></td>
+<td>200</td>
+<td>Resources per Bundle</td>
+</tr>
+<tr>
+<td><code>--method transaction\|batch</code></td>
+<td><code>transaction</code></td>
+<td><code>transaction</code> is accepted or rejected as a whole; <code>batch</code> lets each entry succeed or fail on its own</td>
+</tr>
+<tr>
+<td><code>--header "Name: value"</code></td>
+<td>none</td>
+<td>Extra HTTP header; repeatable</td>
+</tr>
+<tr>
+<td><code>--bearer-token-env VAR</code></td>
+<td>none</td>
+<td>Read a bearer token from the environment variable <code>VAR</code> (keeps it out of shell history)</td>
+</tr>
+<tr>
+<td><code>--types A,B</code></td>
+<td>all present</td>
+<td>Load only these resource types</td>
+</tr>
+<tr>
+<td><code>--dry-run DIR</code></td>
+<td>off</td>
+<td>Write the Bundles to <code>DIR</code> and send nothing</td>
+</tr>
+<tr>
+<td><code>--timeout</code>, <code>--max-retries</code></td>
+<td>120 s, 5</td>
+<td>Request timeout and retries per Bundle</td>
+</tr>
+<tr>
+<td><code>--continue-on-error</code></td>
+<td>off</td>
+<td>Keep going after a failed Bundle (the exit code is still non-zero)</td>
+</tr>
+</tbody>
+</table>
+<p>Requests that fail with 429, 502, 503 or 504, or with a dropped connection, are retried with exponential backoff; a <code>Retry-After</code> header from the server is honoured. Header values and tokens are never printed, not even in error messages.</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">FHIR_TOKEN</span><span class="o">=</span>...<span class="w">   </span><span class="c1"># the token itself never appears on the command line</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>clinosim<span class="w"> </span>load<span class="w"> </span>jp-100<span class="w"> </span>--server<span class="w"> </span>https://fhir.example.org/fhir<span class="w"> </span>--bearer-token-env<span class="w"> </span>FHIR_TOKEN
+</span></code></pre></div>
+<p>If the server rejects a reference to a resource that has not been loaded yet, the command says so and names the setting to change (see <a href="#server-configuration-notes">Server configuration notes</a>); it does not rewrite references.</p>
 <h2 id="option-a--local-hapi-fhir-docker">Option A — Local HAPI FHIR (Docker)<a class="headerlink" href="#option-a--local-hapi-fhir-docker" title="Permanent link">&para;</a></h2>
+<p>The curl loops in step 2 below do by hand what <code>clinosim load</code> does; they remain as a fallback when you cannot run clinosim next to the server.</p>
 <h3 id="1-start-the-server">1. Start the server<a class="headerlink" href="#1-start-the-server" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>hapi-fhir<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span>-p<span class="w"> </span><span class="m">8080</span>:8080<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.default_encoding<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.bulk_export_enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.bulk_import_enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.fhir_version<span class="o">=</span>R4<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.enforce_referential_integrity_on_write<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span>hapiproject/hapi:latest
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>hapi-fhir<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>-p<span class="w"> </span><span class="m">8080</span>:8080<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.default_encoding<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.bulk_export_enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.bulk_import_enabled<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.fhir_version<span class="o">=</span>R4<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span>-e<span class="w"> </span>hapi.fhir.enforce_referential_integrity_on_write<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span>hapiproject/hapi:latest
 </span></code></pre></div>
 <p><code>enforce_referential_integrity_on_write=false</code> lets the server accept a
 reference to a resource that has not been loaded yet. clinosim output
 needs this because some references point forward no matter which order
 you load in (see <a href="#why-load-order-alone-is-not-enough">Why load order alone is not enough</a>).</p>
 <p>Wait until the health probe reports the server is up:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">until</span><span class="w"> </span>curl<span class="w"> </span>-sf<span class="w"> </span>http://localhost:8080/fhir/metadata<span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"HAPI FHIR ready at http://localhost:8080/fhir"</span>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">until</span><span class="w"> </span>curl<span class="w"> </span>-sf<span class="w"> </span>http://localhost:8080/fhir/metadata<span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">2</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"HAPI FHIR ready at http://localhost:8080/fhir"</span>
 </span></code></pre></div>
 <h3 id="2-push-the-ndjson-files">2. Push the NDJSON files<a class="headerlink" href="#2-push-the-ndjson-files" title="Permanent link">&para;</a></h3>
 <p>clinosim's resources reference each other by their own ids
@@ -4240,64 +4355,64 @@ covers all clinosim ids. The <code>id</code> inside each NDJSON line already
 matches the URL, as FHIR requires for <code>PUT</code>.</p>
 <p><strong>Small cohort — one <code>PUT</code> per resource (works on any FHIR R4 server
 that supports update-as-create):</strong></p>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">BASE</span><span class="o">=</span>http://localhost:8080/fhir
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">SRC</span><span class="o">=</span>jp-100/fhir_r4
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Every resource type clinosim can emit, in an order where most</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># references point at resources already loaded. Types that a cohort did</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># not produce are skipped.</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">for</span><span class="w"> </span>rt<span class="w"> </span><span class="k">in</span><span class="w"> </span>Organization<span class="w"> </span>Endpoint<span class="w"> </span>Practitioner<span class="w"> </span>Location<span class="w"> </span>PractitionerRole<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">          </span>Patient<span class="w"> </span>RelatedPerson<span class="w"> </span>Coverage<span class="w"> </span>Device<span class="w"> </span>Encounter<span class="w"> </span>Condition<span class="w"> </span>AllergyIntolerance<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">          </span>FamilyMemberHistory<span class="w"> </span>Immunization<span class="w"> </span>ServiceRequest<span class="w"> </span>Specimen<span class="w"> </span>QuestionnaireResponse<span class="w"> </span>Observation<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">          </span>ImagingStudy<span class="w"> </span>DiagnosticReport<span class="w"> </span>MedicationRequest<span class="w"> </span>MedicationAdministration<span class="w"> </span>MedicationDispense<span class="w"> </span>MedicationStatement<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">          </span>Procedure<span class="w"> </span>DeviceUseStatement<span class="w"> </span>ClinicalImpression<span class="w"> </span>CareTeam<span class="w"> </span>Goal<span class="w"> </span>CarePlan<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">          </span>DocumentReference<span class="w"> </span>Composition<span class="w"> </span>Provenance
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="k">do</span>
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
-</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== Loading </span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2"> =="</span>
-</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>line<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">        </span><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$line</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span>
-</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">        </span><span class="nv">id</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$line</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.id'</span><span class="k">)</span>
-</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">        </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$line</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">            </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">            </span>--data-binary<span class="w"> </span>@-<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">            </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">id</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">    </span><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span>
-</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="k">done</span>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">BASE</span><span class="o">=</span>http://localhost:8080/fhir
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">SRC</span><span class="o">=</span>jp-100/fhir_r4
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># Every resource type clinosim can emit, in an order where most</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># references point at resources already loaded. Types that a cohort did</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># not produce are skipped.</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">for</span><span class="w"> </span>rt<span class="w"> </span><span class="k">in</span><span class="w"> </span>Organization<span class="w"> </span>Endpoint<span class="w"> </span>Practitioner<span class="w"> </span>Location<span class="w"> </span>PractitionerRole<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">          </span>Patient<span class="w"> </span>RelatedPerson<span class="w"> </span>Coverage<span class="w"> </span>Device<span class="w"> </span>Encounter<span class="w"> </span>Condition<span class="w"> </span>AllergyIntolerance<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">          </span>FamilyMemberHistory<span class="w"> </span>Immunization<span class="w"> </span>ServiceRequest<span class="w"> </span>Specimen<span class="w"> </span>QuestionnaireResponse<span class="w"> </span>Observation<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">          </span>ImagingStudy<span class="w"> </span>DiagnosticReport<span class="w"> </span>MedicationRequest<span class="w"> </span>MedicationAdministration<span class="w"> </span>MedicationDispense<span class="w"> </span>MedicationStatement<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">          </span>Procedure<span class="w"> </span>DeviceUseStatement<span class="w"> </span>ClinicalImpression<span class="w"> </span>CareTeam<span class="w"> </span>Goal<span class="w"> </span>CarePlan<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">          </span>DocumentReference<span class="w"> </span>Composition<span class="w"> </span>Provenance
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="k">do</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== Loading </span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2"> =="</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>line<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">        </span><span class="o">[</span><span class="w"> </span>-z<span class="w"> </span><span class="s2">"</span><span class="nv">$line</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">        </span><span class="nv">id</span><span class="o">=</span><span class="k">$(</span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$line</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.id'</span><span class="k">)</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="w">        </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$line</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="w">            </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="w">            </span>--data-binary<span class="w"> </span>@-<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="w">            </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">id</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="w">    </span><span class="k">done</span><span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span>
+</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="k">done</span>
 </span></code></pre></div>
 <p>The list above covers all 33 resource types the FHIR writer can emit (<code>Provenance</code>, <code>Goal</code>, <code>CarePlan</code>, <code>MedicationDispense</code> and <code>QuestionnaireResponse</code> only in a US cohort).
 To check that a cohort contains nothing the loop would skip, compare it
 with <code>manifest.json</code>:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.output[].type'</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/manifest.json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.output[].type'</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/manifest.json"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
 </span></code></pre></div>
 <p><strong>Medium cohort — transaction Bundles of <code>PUT</code> entries:</strong> one HTTP
 round trip per chunk instead of per resource. Each entry carries
 <code>request.method = PUT</code> and <code>request.url = [type]/[id]</code>, so ids are kept
 exactly as with the loop above.</p>
-<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">for</span><span class="w"> </span>rt<span class="w"> </span><span class="k">in</span><span class="w"> </span>Organization<span class="w"> </span>Endpoint<span class="w"> </span>Practitioner<span class="w"> </span>Location<span class="w"> </span>PractitionerRole<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">          </span>Patient<span class="w"> </span>RelatedPerson<span class="w"> </span>Coverage<span class="w"> </span>Device<span class="w"> </span>Encounter<span class="w"> </span>Condition<span class="w"> </span>AllergyIntolerance<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">          </span>FamilyMemberHistory<span class="w"> </span>Immunization<span class="w"> </span>ServiceRequest<span class="w"> </span>Specimen<span class="w"> </span>QuestionnaireResponse<span class="w"> </span>Observation<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">          </span>ImagingStudy<span class="w"> </span>DiagnosticReport<span class="w"> </span>MedicationRequest<span class="w"> </span>MedicationAdministration<span class="w"> </span>MedicationDispense<span class="w"> </span>MedicationStatement<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">          </span>Procedure<span class="w"> </span>DeviceUseStatement<span class="w"> </span>ClinicalImpression<span class="w"> </span>CareTeam<span class="w"> </span>Goal<span class="w"> </span>CarePlan<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">          </span>DocumentReference<span class="w"> </span>Composition<span class="w"> </span>Provenance
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">do</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== Loading </span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2"> =="</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="c1"># 500 resources per transaction</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span>jq<span class="w"> </span>-c<span class="w"> </span>-n<span class="w"> </span>--arg<span class="w"> </span>rt<span class="w"> </span><span class="s2">"</span><span class="nv">$rt</span><span class="s2">"</span><span class="w"> </span><span class="s1">'</span>
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="s1">        def chunks(n): [inputs] | range(0; length; n) as $i | .[$i:$i+n];</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="s1">        chunks(500)</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="s1">        | {resourceType: "Bundle", type: "transaction",</span>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="s1">           entry: [ .[] | {resource: .,</span>
-</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="s1">                           request: {method: "PUT", url: "\($rt)/\(.id)"}} ]}</span>
-</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="s1">    '</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span><span class="w"> </span><span class="p">|</span>
-</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>bundle<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">        </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$bundle</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">            </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="w">            </span>--data-binary<span class="w"> </span>@-<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="w">            </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
-</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">    </span><span class="k">done</span>
-</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="k">done</span>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">for</span><span class="w"> </span>rt<span class="w"> </span><span class="k">in</span><span class="w"> </span>Organization<span class="w"> </span>Endpoint<span class="w"> </span>Practitioner<span class="w"> </span>Location<span class="w"> </span>PractitionerRole<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">          </span>Patient<span class="w"> </span>RelatedPerson<span class="w"> </span>Coverage<span class="w"> </span>Device<span class="w"> </span>Encounter<span class="w"> </span>Condition<span class="w"> </span>AllergyIntolerance<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">          </span>FamilyMemberHistory<span class="w"> </span>Immunization<span class="w"> </span>ServiceRequest<span class="w"> </span>Specimen<span class="w"> </span>QuestionnaireResponse<span class="w"> </span>Observation<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">          </span>ImagingStudy<span class="w"> </span>DiagnosticReport<span class="w"> </span>MedicationRequest<span class="w"> </span>MedicationAdministration<span class="w"> </span>MedicationDispense<span class="w"> </span>MedicationStatement<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">          </span>Procedure<span class="w"> </span>DeviceUseStatement<span class="w"> </span>ClinicalImpression<span class="w"> </span>CareTeam<span class="w"> </span>Goal<span class="w"> </span>CarePlan<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">          </span>DocumentReference<span class="w"> </span>Composition<span class="w"> </span>Provenance
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="k">do</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">continue</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"== Loading </span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2"> =="</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span><span class="c1"># 500 resources per transaction</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span>jq<span class="w"> </span>-c<span class="w"> </span>-n<span class="w"> </span>--arg<span class="w"> </span>rt<span class="w"> </span><span class="s2">"</span><span class="nv">$rt</span><span class="s2">"</span><span class="w"> </span><span class="s1">'</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="s1">        def chunks(n): [inputs] | range(0; length; n) as $i | .[$i:$i+n];</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="s1">        chunks(500)</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="s1">        | {resourceType: "Bundle", type: "transaction",</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="s1">           entry: [ .[] | {resource: .,</span>
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="s1">                           request: {method: "PUT", url: "\($rt)/\(.id)"}} ]}</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="s1">    '</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">SRC</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">rt</span><span class="si">}</span><span class="s2">.ndjson"</span><span class="w"> </span><span class="p">|</span>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="nv">IFS</span><span class="o">=</span><span class="w"> </span><span class="nb">read</span><span class="w"> </span>-r<span class="w"> </span>bundle<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="w">        </span><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$bundle</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="w">            </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">            </span>--data-binary<span class="w"> </span>@-<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-22"><a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">            </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null
+</span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="w">    </span><span class="k">done</span>
+</span><span id="__span-8-24"><a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="k">done</span>
 </span></code></pre></div>
 <p>A transaction is posted to the server base (<code>POST [base]</code>); that is the
 standard way to submit a Bundle and does not create new ids for the
@@ -4325,57 +4440,57 @@ in each line, so references resolve the same way as with <code>PUT</code>. List
 one <code>input</code> per file; the example below shows two of them — generate the
 full list from <code>manifest.json</code> (for example
 <code>jq '[.output[] | {name: "input", part: [{name: "type", valueCode: .type}, {name: "url", valueUri: ("http://host.docker.internal:9000/" + .url)}]}]' jp-100/fhir_r4/manifest.json</code>).</p>
-<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 1. Serve the NDJSON files over HTTP so the FHIR server can fetch them.</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1">#    (In production, use an object store like S3 with pre-signed URLs.)</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">9000</span><span class="w"> </span>--directory<span class="w"> </span>jp-100/fhir_r4<span class="w"> </span><span class="p">&amp;</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># 2. Kick off the import.</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Prefer: respond-async'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'X-Provenance: {"resourceType":"Provenance","recorded":"2026-07-12T00:00:00Z","reason":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ActReason","code":"HRESCH"}]}],"agent":[{"who":{"identifier":{"value":"clinosim-dataset-loader"}}}]}'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="s2">"http://localhost:8080/fhir/\$import"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span>--data<span class="w"> </span><span class="s1">'{</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="s1">      "resourceType": "Parameters",</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="s1">      "parameter": [</span>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="s1">        {"name": "inputFormat", "valueCode": "application/fhir+ndjson"},</span>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="s1">        {"name": "inputSource", "valueUri": "http://host.docker.internal:9000/"},</span>
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="s1">        {"name": "storageDetail", "part": [</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="s1">          {"name": "type", "valueCode": "https"}</span>
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="s1">        ]},</span>
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="s1">        {"name": "input", "part": [</span>
-</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a><span class="s1">          {"name": "type", "valueCode": "Patient"},</span>
-</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Patient.ndjson"}</span>
-</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="s1">        ]},</span>
-</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="s1">        {"name": "input", "part": [</span>
-</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="s1">          {"name": "type", "valueCode": "Encounter"},</span>
-</span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Encounter.ndjson"}</span>
-</span><span id="__span-6-26"><a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="s1">        ]}</span>
-</span><span id="__span-6-27"><a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="s1">      ]</span>
-</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="s1">    }'</span>
+<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 1. Serve the NDJSON files over HTTP so the FHIR server can fetch them.</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1">#    (In production, use an object store like S3 with pre-signed URLs.)</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">9000</span><span class="w"> </span>--directory<span class="w"> </span>jp-100/fhir_r4<span class="w"> </span><span class="p">&amp;</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 2. Kick off the import.</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Prefer: respond-async'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'X-Provenance: {"resourceType":"Provenance","recorded":"2026-07-12T00:00:00Z","reason":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ActReason","code":"HRESCH"}]}],"agent":[{"who":{"identifier":{"value":"clinosim-dataset-loader"}}}]}'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="s2">"http://localhost:8080/fhir/\$import"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span>--data<span class="w"> </span><span class="s1">'{</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="s1">      "resourceType": "Parameters",</span>
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="s1">      "parameter": [</span>
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="s1">        {"name": "inputFormat", "valueCode": "application/fhir+ndjson"},</span>
+</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="s1">        {"name": "inputSource", "valueUri": "http://host.docker.internal:9000/"},</span>
+</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="s1">        {"name": "storageDetail", "part": [</span>
+</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="s1">          {"name": "type", "valueCode": "https"}</span>
+</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="s1">        ]},</span>
+</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="s1">        {"name": "input", "part": [</span>
+</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="s1">          {"name": "type", "valueCode": "Patient"},</span>
+</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Patient.ndjson"}</span>
+</span><span id="__span-9-22"><a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="s1">        ]},</span>
+</span><span id="__span-9-23"><a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="s1">        {"name": "input", "part": [</span>
+</span><span id="__span-9-24"><a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="s1">          {"name": "type", "valueCode": "Encounter"},</span>
+</span><span id="__span-9-25"><a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Encounter.ndjson"}</span>
+</span><span id="__span-9-26"><a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="s1">        ]}</span>
+</span><span id="__span-9-27"><a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="s1">      ]</span>
+</span><span id="__span-9-28"><a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="s1">    }'</span>
 </span></code></pre></div>
 <p>The response <code>Content-Location</code> header points at a status endpoint you
 poll until the import completes:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nv">STATUS_URL</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sSD<span class="w"> </span>-<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'^content-location:'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\r'</span><span class="k">)</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">while</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span>curl<span class="w"> </span>-sSI<span class="w"> </span><span class="s2">"</span><span class="nv">$STATUS_URL</span><span class="s2">"</span><span class="w">    </span><span class="c1"># 202 = in progress, 200 = complete, 4xx/5xx = failed</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span>sleep<span class="w"> </span><span class="m">5</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">done</span>
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">STATUS_URL</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sSD<span class="w"> </span>-<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'^content-location:'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\r'</span><span class="k">)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">while</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>curl<span class="w"> </span>-sSI<span class="w"> </span><span class="s2">"</span><span class="nv">$STATUS_URL</span><span class="s2">"</span><span class="w">    </span><span class="c1"># 202 = in progress, 200 = complete, 4xx/5xx = failed</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>sleep<span class="w"> </span><span class="m">5</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">done</span>
 </span></code></pre></div>
 <h3 id="3-verify">3. Verify<a class="headerlink" href="#3-verify" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">BASE</span><span class="o">=</span>http://localhost:8080/fhir
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Count Patients — should match your preset population.</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Patient?_summary=count"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.total'</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># Pull a physiologically-derived PT-INR observation (a JP cohort codes it with the</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># JLAC10 code of JP-CLINS; a US cohort with LOINC 6301-6).</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Observation?category=laboratory&amp;code=http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS%7C2B030000002299857&amp;_count=1"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.entry[0].resource | {id, valueQuantity, interpretation}'</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1"># Confirm JP Core profile declarations survived the round trip.</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Patient?_count=1"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.entry[0].resource.meta.profile'</span>
+<div class="highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">BASE</span><span class="o">=</span>http://localhost:8080/fhir
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Count Patients — should match your preset population.</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Patient?_summary=count"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.total'</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Pull a physiologically-derived PT-INR observation (a JP cohort codes it with the</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># JLAC10 code of JP-CLINS; a US cohort with LOINC 6301-6).</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Observation?category=laboratory&amp;code=http://jpfhir.jp/fhir/clins/CodeSystem/JLAC10/JP_CLINS_ObsLabResult_CoreLabo_CS%7C2B030000002299857&amp;_count=1"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.entry[0].resource | {id, valueQuantity, interpretation}'</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># Confirm JP Core profile declarations survived the round trip.</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Patient?_count=1"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.entry[0].resource.meta.profile'</span>
 </span></code></pre></div>
 <h2 id="option-b--other-fhir-r4-servers">Option B — Other FHIR R4 servers<a class="headerlink" href="#option-b--other-fhir-r4-servers" title="Permanent link">&para;</a></h2>
 <p>Any server that supports the FHIR R4 Bulk Data Access
@@ -4393,6 +4508,13 @@ operation accepts the same NDJSON payload. Examples include:</p>
 Option A (one request per resource, or transaction Bundles of <code>PUT</code>
 entries) work on any server that supports update-as-create, at the cost
 of higher wire overhead.</p>
+<h2 id="server-configuration-notes">Server configuration notes<a class="headerlink" href="#server-configuration-notes" title="Permanent link">&para;</a></h2>
+<p><code>clinosim load</code> uses only the standard FHIR REST interface, so the server decides a few things. Check these before a large load.</p>
+<ul>
+<li><strong>References to resources not loaded yet.</strong> Some clinosim references point forward whatever the order (see <a href="#why-load-order-alone-is-not-enough">Why load order alone is not enough</a>). A server that checks references on write rejects them. On <strong>HAPI FHIR</strong> set <code>hapi.fhir.enforce_referential_integrity_on_write=false</code> (an environment variable of the Docker image, as in Option A). A nightly CI job loads a small US and a small JP cohort with <code>clinosim load</code> into a pinned HAPI FHIR image started with this setting and checks that the resource counts equal the NDJSON line counts.</li>
+<li><strong>Client-assigned ids.</strong> The loader sends <code>PUT [type]/[id]</code>, so the server must accept update-as-create. HAPI FHIR does for ids that are not purely numeric, which covers every clinosim id.</li>
+<li><strong>Other products</strong> (for example InterSystems IRIS for Health). The id policy, the reference check on write, profile validation and the maximum Bundle size are product settings. See the vendor documentation; this guide states no behaviour of such products that it has not verified. If a server limits the Bundle size, lower <code>--batch-size</code>.</li>
+</ul>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="reference-integrity-errors">Reference integrity errors<a class="headerlink" href="#reference-integrity-errors" title="Permanent link">&para;</a></h3>
 <p>Symptom: <code>Invalid reference: Patient/… — no such resource</code>, or (HAPI
@@ -4440,14 +4562,14 @@ container on Linux (works out of the box on macOS / Windows).</p>
 <h3 id="determinism-check-after-ingestion">Determinism check after ingestion<a class="headerlink" href="#determinism-check-after-ingestion" title="Permanent link">&para;</a></h3>
 <p>If you want to verify that the ingested cohort matches the source
 tarball byte-for-byte (round-trip), export it back out and diff:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>curl<span class="w"> </span>-sSf<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Patient?_count=99999&amp;_format=ndjson"</span><span class="w"> </span>&gt;<span class="w"> </span>exported/Patient.ndjson
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># (repeat per resourceType, then compare sha256sum with the original)</span>
+<div class="highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>curl<span class="w"> </span>-sSf<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">/Patient?_count=99999&amp;_format=ndjson"</span><span class="w"> </span>&gt;<span class="w"> </span>exported/Patient.ndjson
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># (repeat per resourceType, then compare sha256sum with the original)</span>
 </span></code></pre></div>
 <p>The order of rows in the exported NDJSON is server-dependent, so sort
 before diffing:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sort<span class="w"> </span>exported/Patient.ndjson<span class="w"> </span>&gt;<span class="w"> </span>exported/Patient.sorted.ndjson
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sort<span class="w"> </span>jp-100/fhir_r4/Patient.ndjson<span class="w"> </span>&gt;<span class="w"> </span>original/Patient.sorted.ndjson
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>diff<span class="w"> </span>original/Patient.sorted.ndjson<span class="w"> </span>exported/Patient.sorted.ndjson
+<div class="highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sort<span class="w"> </span>exported/Patient.ndjson<span class="w"> </span>&gt;<span class="w"> </span>exported/Patient.sorted.ndjson
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>sort<span class="w"> </span>jp-100/fhir_r4/Patient.ndjson<span class="w"> </span>&gt;<span class="w"> </span>original/Patient.sorted.ndjson
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>diff<span class="w"> </span>original/Patient.sorted.ndjson<span class="w"> </span>exported/Patient.sorted.ndjson
 </span></code></pre></div>
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>

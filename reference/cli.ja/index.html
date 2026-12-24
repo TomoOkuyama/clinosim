@@ -3824,6 +3824,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-load--fhir-ndjson-を-fhir-サーバに送る" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim load — FHIR NDJSON を FHIR サーバに送る
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-regenerate-goldens" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4436,6 +4447,70 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tr>
 </tbody>
 </table>
+<h2 id="clinosim-load--fhir-ndjson-を-fhir-サーバに送る"><code>clinosim load</code> — FHIR NDJSON を FHIR サーバに送る<a class="headerlink" href="#clinosim-load--fhir-ndjson-を-fhir-サーバに送る" title="Permanent link">&para;</a></h2>
+<p><code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> を、<code>PUT &lt;type&gt;/&lt;id&gt;</code> エントリの transaction Bundle として FHIR R4 サーバに送ります。reference の多くがロード済みのリソースを指すロード順で送ります。標準の FHIR REST インターフェースだけを使います。詳細は <a href="../../fhir-server-ingestion.ja/">FHIR サーバへの読み込み</a> を参照。</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OUTPUT_DIR</code></td>
+<td><strong>必須</strong></td>
+<td>実行の出力ディレクトリ</td>
+</tr>
+<tr>
+<td><code>--server URL</code></td>
+<td><code>--dry-run</code> 以外で必須</td>
+<td>FHIR ベース URL</td>
+</tr>
+<tr>
+<td><code>--batch-size N</code></td>
+<td>200</td>
+<td>Bundle あたりのリソース数</td>
+</tr>
+<tr>
+<td><code>--method transaction\|batch</code></td>
+<td><code>transaction</code></td>
+<td>Bundle の種類</td>
+</tr>
+<tr>
+<td><code>--header "Name: value"</code></td>
+<td>なし</td>
+<td>追加の HTTP ヘッダ。繰り返し指定可。値は表示しない</td>
+</tr>
+<tr>
+<td><code>--bearer-token-env VAR</code></td>
+<td>なし</td>
+<td>bearer トークンを保持する環境変数</td>
+</tr>
+<tr>
+<td><code>--types A,B</code></td>
+<td>存在する全型</td>
+<td>ロードするリソース型</td>
+</tr>
+<tr>
+<td><code>--dry-run DIR</code></td>
+<td>off</td>
+<td>Bundle を番号付き JSON として <code>DIR</code> に書き出し、何も送信しない</td>
+</tr>
+<tr>
+<td><code>--timeout SEC</code>, <code>--max-retries N</code></td>
+<td>120, 5</td>
+<td>リクエストのタイムアウト。429/502/503/504 や接続断での Bundle ごとの再試行回数</td>
+</tr>
+<tr>
+<td><code>--continue-on-error</code></td>
+<td>off</td>
+<td>Bundle が失敗しても続行</td>
+</tr>
+</tbody>
+</table>
+<p>終了コード 0 は全エントリが受理されたときだけです。既定値は <code>clinosim/config/fhir_load.yaml</code> にあります。</p>
 <h2 id="clinosim-regenerate-goldens"><code>clinosim regenerate-goldens</code><a class="headerlink" href="#clinosim-regenerate-goldens" title="Permanent link">&para;</a></h2>
 <p>回帰テストが比較の基準とする叙述文書 (golden) を、
 <code>tests/fixtures/patient_profiles/</code> 下の canonical 患者 profile について再生成する。1 document 1 ファイル:
