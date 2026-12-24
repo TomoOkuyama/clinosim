@@ -108,12 +108,12 @@ Effect on ordinary runs: records near the end date change. Examples are a stay o
 
 ### 5.2 The saved state
 
-- **Where.** `<output>/state/` with `checkpoint.pkl.gz` and `checkpoint.json`. The JSON holds: clinosim version, seed, country, catchment population, first start date, end date, hospital configuration hash, format list, terminology identity, a content hash of the pickle, and the chain of previous end dates.
+- **Where.** `HOME/state/` (5.9), holding the core, the patient store (5.10) and `checkpoint.json`. The JSON holds: clinosim version, seed, country, catchment population, first start date, end date, hospital configuration hash, format list, terminology identity, a content hash of the pickle, and the chain of previous end dates.
 - **When.** Only with `--save-state`, and always on a resume run (so the chain continues).
 - **Taken** at the end of the forward loop, before `sync_profile_death_dates`, `reconcile_chronic_onsets`, POST_RECORDS and any output (C5). The engine keeps that raw state and runs the post-loop passes on a deep copy for output.
 
   Builder's call: copy the records instead if profiling shows the deep copy is the cost. A cheaper alternative is pickling the state to disk first and running the passes on the live objects.
-- **Contents.** One pickled object graph, so shared references survive (C3):
+- **Contents.** Split into a core and patient partitions as described in 5.10. Together they hold the following, with shared references surviving (C3):
   - `population`
   - `patient_cache`
   - `patient_records`
@@ -227,7 +227,50 @@ The main use is a daily cron job that generates the next day and loads it, every
   
   One summary line per run gives the dates, the counts of new, changed and deleted items, and the elapsed time.
 - **Docs** give a cron example: `simulate --resume HOME && load HOME/deltas/latest/fhir_r4 --server ... --delete-after-load`, with `HOME/deltas/latest` a symlink to the newest delta.
-- **Daily cost.** A daily run still loads the whole state, runs the post-loop passes and the export over all records, and compares hashes. Its time therefore grows with the size of the history, not with one day. PR 3 and PR 4 measure the daily run time at the population sizes the maintainer runs. If it is too slow, a later PR restricts the passes and the export to the patients whose output can change. The equivalence test guards that optimisation; it is not part of this design.
+- **Daily cost** is the subject of 5.10: it must not grow with the length of the history.
+
+### 5.10 No population limit
+
+The maintainer does not want a population limit: a daily run must work at 100,000 or 1,000,000 people (2026-12-24). Two things then cannot be done the simple way of 5.2-5.5:
+- loading and re-saving one pickle of the whole history every day;
+- re-running the post-loop passes, the narrative and the export over every record every day.
+
+Both grow with population times history length, so a daily run at 1,000,000 people after a few years would take longer than a day. This section replaces those parts. A daily run must cost in proportion to the population (the daily simulation itself iterates over everyone) plus the day's activity. It must not cost in proportion to the stored history.
+
+**Partitioned state.** The state is split into:
+- a **core**, loaded in full every run. It holds:
+  - the persons (`PersonRecord`, which every month's life events and the ED sampler read);
+  - households, as lists of person ids, rebuilt into object references on load;
+  - `hospital_state`, `dispatch_state`, the event queue, the ED sampler state and the counters.
+- **patient partitions**, loaded only when needed. One unit per patient holds:
+  - the patient's profiles and records;
+  - the patient's FHIR, CIF and CSV ledger entries;
+  - the patient's rendered narrative documents.
+
+  The units are stored in a key-value store on disk; builder's call, for example SQLite with one row per patient. References from a unit to objects in the core, such as a profile's `visit_ledger` shared with its person, are written as persistent references with `pickle`'s `persistent_id` and `persistent_load`, so identity survives across the split.
+
+  A record created during the run lives in memory until the run saves it into its patient's unit. Event-queue payloads that reference records, such as `post_discharge`, store the record key and are resolved through the store.
+
+**Affected patients.** A daily run recomputes post-loop passes, narrative and export only for affected patients. A patient is affected when:
+1. the patient got a new record in the run, or
+2. the patient's output can change because time moved on. Each patient unit stores a **next change date**: the earliest date at which the patient's view would change without any new event. A min-heap index in the core lists patients by that date. The date is the minimum over:
+   - the planned discharge of an open stay;
+   - the end of a Coverage period;
+   - a prescription closure by supply;
+   - a scheduled Goal date;
+   - a hidden death date;
+   - an immunization due date;
+   - the next scheduled visit (for the "next visit" sentence);
+   - any other date the output view reads.
+   
+   A builder who finds another date-dependent view adds it here. The equivalence test finds the ones missed.
+3. a patient linked to the patient was affected, where a post-loop pass reads the other patient's records. An example is family history reading the mother's conditions for a newborn. Links are declared next to the pass that reads them.
+
+The equivalence test (section 8) is the guard that the affected set is never too small. A patient whose output changed but was not recomputed makes the resumed data differ from the long run.
+
+**Full recompute.** `simulate --resume HOME --full-recompute` recomputes every patient. It writes the delta as usual, and it reports any patient whose output changed although that patient was not in the affected set. Such a patient is a bug in the next-change dates or the links. The cron docs suggest running it periodically, for example weekly.
+
+**The first run** at large populations is limited by the existing engine, which holds all records in memory during a run. This design does not change that. PR 2 measures memory and time of the first run and of a daily run at p=100,000. A 1,000,000-person measurement needs a large machine; the maintainer decides when to run it.
 
 ## 6. CLI and docs surface
 
@@ -264,9 +307,9 @@ The main use is a daily cron job that generates the next day and loads it, every
 ## 9. Delivery (one PR each, in order)
 
 1. **End date independence (5.1, 5.4).** Queue-don't-drop, whole stays with the view, whole-year deaths, the look-back rule, the guard test, and the end-date independence test. It measures and reports how many records change on US and JP p=1000. MINOR.
-2. **State save and load (5.2)** with `--save-state`, the round-trip test and the size measurement. No resume yet.
+2. **State save and load (5.2, 5.10)**: the dataset home, the core and the patient store, `--save-state`, the round-trip test, and the size and memory measurement at p=100,000. No resume yet.
 3. **Resume (5.3)**: the loop's resume entry, skipping start-only work, and the post-loop passes on all records. Output is full. Equivalence test on full outputs.
-4. **Delta output (5.5, 5.6)**: the ledger, the delta files, `_deleted.ndjson`, the narrative ledger, and the catalog from the delta. Equivalence test as in section 8.
+4. **Delta output (5.5, 5.6, 5.10)**: the ledgers, the next-change dates and links, recompute of affected patients only, the delta files for FHIR, CIF and CSV, `_deleted.ndjson`, the narrative ledger, the catalog from the delta, and `--full-recompute`. Equivalence test as in section 8; daily run time measured at p=100,000.
 5. **Loader and daily operation (5.7, 5.9)**: `--delete-after-load`, DELETE handling, the loaded ledger, the lock, the atomic state and the cron docs. Of these, the dataset home and the atomic state belong in PR 2 and PR 3.
 6. **Docs (section 6)**, if not already in each PR.
 
