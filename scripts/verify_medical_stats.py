@@ -154,7 +154,10 @@ BENCH = {
         # the patients who had an encounter, so the cohort rate runs above the per-resident one.
         # The band is 0.6 times the 2017-2018 rate to 1.15 times the 2022 rate.
         "trauma_incidence_per_1000_yr": (60, 150),
-        "mortality_per_1000_yr": (7, 11),  # ~8.7
+        # General-population crude rate (CDC NCHS FastStats: 903.4 deaths per 100,000, 2024). Since Issue #5148
+        # the US row is judged against the life-table expectation at the cohort's own ages instead (see
+        # US_MORTALITY_BAND); this band is the fallback when no life table can be read.
+        "mortality_per_1000_yr": (7, 11),  # ~9.0
         "outpatient_share_pct": (60, 90),
         "ed_share_pct": (5, 20),
         "inpatient_share_pct": (1, 8),
@@ -284,6 +287,10 @@ HOSPITAL_COHORT_TARGET = {
         "pneumonia_hosp_per_1000_yr": (4, 14),
     },
 }
+
+# Issue #5148: US all-cause mortality is judged against the life-table expectation at the cohort's ages, between
+# these multiples of it.
+US_MORTALITY_BAND = (0.7, 1.3)
 
 b = BENCH[COUNTRY]
 b_hc = HOSPITAL_COHORT_TARGET.get(COUNTRY, {})
@@ -779,12 +786,10 @@ if COUNTRY == "US" and PY_ALL:
 
 print("\n--- Mortality (per 1000 per year) ---")
 mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
-lo, hi = b["mortality_per_1000_yr"]
-print(band("mortality_all_cause", mort, lo, hi, "/1000/yr") + f"  (deceased n={n_deceased})")
-# The band above is a general-population crude rate, but the patients are the residents who had an
-# encounter, an older group (median age above the Census), so the crude rate of this cohort is higher
-# by design. The comparison that isolates the generator is the project's own life table applied to
-# this cohort's ages and sexes.
+# The patients are the residents who had an encounter, an older group than the whole population, so the crude
+# rate of this cohort differs from the general-population rate by design. The comparison that isolates the
+# generator is the project's own life table applied to this cohort's ages and sexes.
+_expected = 0.0
 try:
     from clinosim.modules.population.mortality import qx_for as _qx_for
 
@@ -794,14 +799,24 @@ try:
         for x in patients.values()
         if x["age"] is not None
     )
-    if PY_ALL and _expected:
-        print(
-            f"  [   ] {'mortality_life_table_expected':44s} = {_expected / PY_ALL * 1000:>8.2f}/1000/yr  "
-            f"(life table at this cohort's ages and sexes; observed / expected = {n_deceased / _expected:.2f}; "
-            "informational, no band)"
-        )
 except ImportError:
     print("  [SKIP] clinosim not importable: no life-table expectation")
+lo, hi = b["mortality_per_1000_yr"]
+if COUNTRY == "US" and PY_ALL and _expected:
+    # Issue #5148: the US band is the life-table rate at the cohort's own ages and sexes, 0.7 to 1.3 times
+    # (about the spread of 20 deaths, a Poisson count, around its mean), not the general-population crude
+    # rate 7-11 (CDC NCHS FastStats, deaths: 903.4 per 100,000, 2024), which is the rate of a younger mix.
+    lo, hi = (
+        round(_expected / PY_ALL * 1000 * US_MORTALITY_BAND[0], 2),
+        round(_expected / PY_ALL * 1000 * US_MORTALITY_BAND[1], 2),
+    )
+print(band("mortality_all_cause", mort, lo, hi, "/1000/yr") + f"  (deceased n={n_deceased})")
+if PY_ALL and _expected:
+    print(
+        f"  [   ] {'mortality_life_table_expected':44s} = {_expected / PY_ALL * 1000:>8.2f}/1000/yr  "
+        f"(life table at this cohort's ages and sexes; observed / expected = {n_deceased / _expected:.2f}; "
+        "informational, no band)"
+    )
 
 print("\n--- Encounter mix ---")
 
