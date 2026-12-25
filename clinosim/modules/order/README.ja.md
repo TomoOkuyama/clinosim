@@ -510,6 +510,7 @@ clinosim/modules/order/
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
   antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — 基準による注射から経口への抗菌薬の切り替え (Issue #4112、reference_data/antibiotic_step_down.yaml)
+  archetype_antibiotic_course.py     responding_courses + end_course + archetype_changes_course — 経過の型が開始した点滴抗菌薬の、改善による終了と、型が抗菌薬を変える日に経口への切り替えを決めない判定 (Issue #4717, #4721、reference_data/archetype_antibiotic_course.yaml)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — 入院中に段階的に投与する薬 (`first_line` エントリの `schedule`、ADR AD-73 の経過クロック。COPD 増悪の気管支拡張薬の減量、Issue #4048)
   prn_bronchodilator.py              bronchodilator_due — 頓用の短時間作用性気管支拡張薬の呼吸困難トリガー (Issue #4048)

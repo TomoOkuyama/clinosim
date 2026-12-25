@@ -16,6 +16,7 @@
 | `insulin_initiation.yaml` | インスリン未使用の患者の基礎インスリン開始量。 |
 | `anticoagulant_reversal.yaml` | 抗凝固薬服用中の患者が出血で入院したときの拮抗薬の選択と用量。 |
 | `antibiotic_step_down.yaml` | 点滴抗菌薬を内服薬へ切り替える条件 (基準セット)。 |
+| `archetype_antibiotic_course.yaml` | 経過の型 (悪化など) が開始した点滴抗菌薬 (メロペネムなど) が終わる条件 (患者の改善)。 |
 | `maintenance_iv_fluid.yaml` | 維持輸液を止める条件。 |
 | `crystalloid_course.yaml` | 輸液負荷 (AKI の晶質液) の長さと早期終了の条件。 |
 | `volume_gated_orders.yaml` | 体液過剰の患者にだけ出すプロトコル薬 (AKI のフロセミド) の規則: オーダー時刻とコース終了の条件。 |

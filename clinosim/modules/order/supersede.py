@@ -119,6 +119,13 @@ def _supersedes(new_id: str, old_id: str) -> bool:
     return any(new in new_classes and old_classes & stops for new, stops in _class_switches())
 
 
+def drug_supersedes(new_id: str, old_id: str) -> bool:
+    """Whether an order of the drug ``new_id`` replaces a running order of ``old_id`` (the same drug, or
+    a class switch of ``medication_supersede.yaml``); the public form of the rule the supersede pass
+    uses, for a reader that asks it before an order is written (Issue #4717)."""
+    return _supersedes(new_id, old_id)
+
+
 def _is_prescription(order: Any) -> bool:
     if getattr(order, "order_type", None) != OrderType.MEDICATION:
         return False

@@ -110,6 +110,12 @@ from clinosim.modules.order.antibiotic_step_down import (
     step_down_courses,
     step_down_orders,
 )
+from clinosim.modules.order.archetype_antibiotic_course import (
+    archetype_changes_course,
+    end_course,
+    escalation_replaces_course,
+    responding_courses,
+)
 from clinosim.modules.order.crystalloid_course import end_crystalloid_courses
 from clinosim.modules.order.dose_steps import end_scheduled_steps
 from clinosim.modules.order.dose_text import split_phases
@@ -2120,7 +2126,21 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
         npo_reason_at(run.vitals, day_start, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at) is None
     )
     switch: datetime | None = None
+    archetype_data = (stay.protocol.course_archetypes or {}).get(stay.archetype, {})
+    treatment_mods = archetype_data.get("treatment_modifications") or {}
+    escalation = drugs.get("escalation", {}).get(stay.country_key, [])
+    escalation_due = (
+        day == TREATMENT_ESCALATION_DAY and run.state.inflammation_level > TREATMENT_ESCALATION_INFLAMMATION_MIN
+    )
     for course, entry in courses:
+        # Issue #4717: not on a day the course archetype stops this antibiotic or starts one that replaces it,
+        # nor on the day the protocol's treatment escalation is due with a drug that replaces it.
+        if archetype_changes_course(course, treatment_mods, stay.country_key, day) or (
+            escalation_due
+            and escalation_replaces_course(course, [escalation] if isinstance(escalation, dict) else escalation)
+        ):
+            count("order.antibiotic_step_down.deferred_for_archetype_change")
+            continue
         if not criteria_met(str(entry["step_down_criteria"]), run.vitals, day_start, oral_intake=oral_intake):
             continue
         oral = step_down_orders(
@@ -2144,6 +2164,15 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
     if switch is not None:
         for companion in companions:
             end_companion_course(companion, switch)
+
+
+def _end_responding_archetype_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
+    """Issue #4721: at the start of the day, an IV antibiotic that a course archetype started ends when the
+    patient has improved (``order.archetype_antibiotic_course``: the readings of the day before meet the
+    criteria set, after the minimum days of treatment). Draws nothing."""
+    day_start = hospital_day_start(stay.admission_time, day)
+    for running in responding_courses(run.orders, run.vitals, stay.encounter_id, day_start):
+        end_course(running, day_start)
 
 
 def _continue_parenteral_step_down(stay: _Stay, run: _Run, day: int) -> None:
@@ -3053,6 +3082,7 @@ def _run_daily_loop(
             _apply_source_control_courses(stay, run)  # Issue #4718, after the renal doses
         # Issue #4112: before the renal review, which then reads the oral drug as the course's last order.
         _step_down_antibiotics(stay, run, day)
+        _end_responding_archetype_antibiotics(stay, run, day)  # Issue #4721
         _review_renal_doses(stay, run, day)  # Issue #4316
         # Issue #4140: the after-results responses, in this fixed order (design section 4.4).
         hyperkalemia = respond_to_hyperkalemia(
