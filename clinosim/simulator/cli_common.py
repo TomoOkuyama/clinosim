@@ -31,13 +31,17 @@ def seed_arg(text: str) -> int:
         ) from exc
 
 
+def normalize_formats(formats: list[str]) -> list[str]:
+    """Replace each format alias by its canonical name (``fhir`` becomes ``fhir-r4``), keeping the order."""
+    return [_FORMAT_ALIASES.get(fmt, fmt) for fmt in formats]
+
+
 # ---- _validate_formats (moved from cli.py) ----
 def _validate_formats(formats: list[str], parser: Any) -> None:
     """Fail fast with a clean parser error on an unknown --format, before generation runs."""
     from clinosim.modules.output.adapter import get_adapter
 
-    for fmt in formats:
-        resolved = _FORMAT_ALIASES.get(fmt, fmt)
+    for resolved in normalize_formats(formats):
         if resolved == "cif":
             continue
         try:

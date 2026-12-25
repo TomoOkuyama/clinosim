@@ -11,6 +11,7 @@ import pytest
 from clinosim.simulator.engine import simulate_forward
 from clinosim.simulator.state import checkpoint as checkpoint_module
 from clinosim.simulator.state import engine_state as engine_state_module
+from clinosim.simulator.state import resume as resume_module
 from clinosim.simulator.state import store as store_module
 from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, StateError
 from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
@@ -72,6 +73,26 @@ def test_damaged_state_file_is_refused_before_loading(name: str, copy: Path, mon
     monkeypatch.setattr(store_module, "_loads", fail)
     monkeypatch.setattr(store_module._Unpickler, "load", fail)
     with pytest.raises(StateError, match=name.replace(".", r"\.")):
+        restore_forward_result(copy)
+
+
+def test_terminology_change_refused_before_loading(copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A changed terminology identity is refused, naming the source, before the store starts loading.
+
+    ``check_terminology`` lives in the resume module, which imports ``terminology_identity`` itself, so that name is
+    patched there.
+    """
+    saved_identity = json.loads((copy / CHECKPOINT_FILE).read_text(encoding="utf-8"))["terminology"]
+    changed = {**saved_identity, "snomed": "another-edition"}
+    monkeypatch.setattr(resume_module, "terminology_identity", lambda country: changed)
+
+    def fail(*args: object, **kwargs: object) -> None:
+        pytest.fail("a state file was loaded before the terminology check")
+
+    monkeypatch.setattr(engine_state_module, "load_state", fail)
+    monkeypatch.setattr(store_module, "load_state", fail)
+    monkeypatch.setattr(store_module._Unpickler, "load", fail)
+    with pytest.raises(StateError, match="terminology snomed"):
         restore_forward_result(copy)
 
 
