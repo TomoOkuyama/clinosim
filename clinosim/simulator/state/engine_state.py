@@ -17,7 +17,7 @@ from clinosim.countries import country_slot
 from clinosim.locale.loader import load_chronic_followup
 from clinosim.modules.newborn import restore_perinatal_baseline
 from clinosim.simulator._dispatch import InpatientStayIndex
-from clinosim.simulator.engine import ForwardResult, _setup_from_config
+from clinosim.simulator.engine import ForwardResult, _ConfigSetup, _setup_from_config
 from clinosim.simulator.phases._ed_slot import EDSlotSampler
 from clinosim.simulator.phases._forward_loop import EventQueue, ForwardContext
 from clinosim.simulator.state.checkpoint import (
@@ -71,19 +71,14 @@ def save_engine_state(
     return checkpoint
 
 
-def restore_forward_result(
-    directory: Path, *, hospital_config_path: str | None = None, end: date | None = None
-) -> ForwardResult:
-    """Load a saved state as a ``ForwardResult`` that :func:`finish_run` can finish.
+def _check_restorable(
+    directory: Path, hospital_config_path: str | None, end: date | None
+) -> tuple[Checkpoint, SimulatorConfig, _ConfigSetup]:
+    """The refusals before any state file is loaded, in their one order; returns the checkpoint, the config and setup.
 
-    With ``end`` the configuration becomes the saved one with ``time_range=(first start, end)`` and
-    ``snapshot_date=end``; the window end, stop day and vital-status date follow from it. Everything else stays as
-    saved.
-
-    Refuses (:class:`StateError`) before reading any state file as objects when the checkpoint is from another
-    version or commit, a file does not match its recorded hash, the class layout or the installed terminology differs,
-    or the hospital configuration differs from the one saved. The hashes are checked before any class named in the
-    checkpoint is imported.
+    The checkpoint must be from this version and commit, every file must match its recorded hash (checked before any
+    class named in the checkpoint is imported), the class layout and the installed terminology must be the saved
+    ones, and the hospital configuration must be the one saved. Raises :class:`StateError`.
     """
     checkpoint = read_checkpoint(directory)
     check_build(checkpoint)
@@ -103,6 +98,29 @@ def restore_forward_result(
     current = hospital_config_hash(setup.hospital_ops)
     if current != checkpoint.hospital_config_hash:
         raise StateError(f"hospital_config_hash: saved {checkpoint.hospital_config_hash}, current {current}")
+    return checkpoint, config, setup
+
+
+def check_restorable(directory: Path, *, hospital_config_path: str | None = None) -> Checkpoint:
+    """Run every refusal of :func:`restore_forward_result` without loading any state file; returns the checkpoint.
+
+    Lets a caller stop on a state it cannot restore before it writes anything.
+    """
+    return _check_restorable(directory, hospital_config_path, None)[0]
+
+
+def restore_forward_result(
+    directory: Path, *, hospital_config_path: str | None = None, end: date | None = None
+) -> ForwardResult:
+    """Load a saved state as a ``ForwardResult`` that :func:`finish_run` can finish.
+
+    With ``end`` the configuration becomes the saved one with ``time_range=(first start, end)`` and
+    ``snapshot_date=end``; the window end, stop day and vital-status date follow from it. Everything else stays as
+    saved.
+
+    Refuses (:class:`StateError`) as :func:`check_restorable` does, before reading any state file as objects.
+    """
+    _, config, setup = _check_restorable(directory, hospital_config_path, end)
 
     state = load_state(directory)
     restore_perinatal_baseline(state.perinatal_emitted)

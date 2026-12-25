@@ -16,8 +16,14 @@ from clinosim.simulator.state.checkpoint import (
     verify_files,
     write_checkpoint,
 )
-from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
-from clinosim.simulator.state.home import DatasetHome, commit_state, prepare_fresh, prepare_resume
+from clinosim.simulator.state.engine_state import check_restorable, restore_forward_result, save_engine_state
+from clinosim.simulator.state.home import (
+    DatasetHome,
+    clear_leftover_new_state,
+    commit_state,
+    prepare_fresh,
+    prepare_resume,
+)
 from clinosim.simulator.state.resume import ResumeSettings, check_terminology, resolve_resume
 
 __all__ = [
@@ -29,6 +35,8 @@ __all__ = [
     "StateError",
     "check_build",
     "check_classes",
+    "check_restorable",
+    "clear_leftover_new_state",
     "check_terminology",
     "commit_state",
     "class_fingerprint",

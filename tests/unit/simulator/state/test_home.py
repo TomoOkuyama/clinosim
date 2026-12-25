@@ -8,7 +8,14 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator.state.checkpoint import StateError
-from clinosim.simulator.state.home import STATE_FILES, DatasetHome, commit_state, prepare_fresh, prepare_resume
+from clinosim.simulator.state.home import (
+    STATE_FILES,
+    DatasetHome,
+    clear_leftover_new_state,
+    commit_state,
+    prepare_fresh,
+    prepare_resume,
+)
 
 
 def _fill(directory: Path, text: str) -> None:
@@ -78,12 +85,23 @@ def test_prepare_resume_needs_a_state(tmp_path: Path) -> None:
         prepare_resume(DatasetHome(tmp_path))
 
 
-def test_prepare_resume_clears_leftover_new_state(tmp_path: Path) -> None:
-    """A leftover ``state.new`` of a failed run is removed."""
+def test_prepare_resume_changes_nothing(tmp_path: Path) -> None:
+    """``prepare_resume`` only refuses: a leftover ``state.new`` stays."""
     home = DatasetHome(tmp_path)
     _fill(home.state_dir, "x")
     _fill(home.new_state_dir, "y")
     prepare_resume(home)
+    assert home.new_state_dir.exists()
+    assert home.state_dir.exists()
+
+
+def test_clear_leftover_new_state(tmp_path: Path) -> None:
+    """A leftover ``state.new`` of a failed run is removed; the state stays; no ``state.new`` is fine."""
+    home = DatasetHome(tmp_path)
+    _fill(home.state_dir, "x")
+    clear_leftover_new_state(home)
+    _fill(home.new_state_dir, "y")
+    clear_leftover_new_state(home)
     assert not home.new_state_dir.exists()
     assert home.state_dir.exists()
 
