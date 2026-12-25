@@ -13,11 +13,13 @@ from typing import Any
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.country_profile import country_profile
 from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats, seed_arg
-from clinosim.simulator.engine import run_beta
-from clinosim.simulator.state.checkpoint import StateError
+from clinosim.simulator.engine import run_beta, run_resume
+from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
 from clinosim.simulator.state.engine_state import save_engine_state
-from clinosim.simulator.state.home import DatasetHome, commit_state, prepare_fresh
+from clinosim.simulator.state.home import DatasetHome, commit_state, prepare_fresh, prepare_resume
+from clinosim.simulator.state.resume import resolve_resume
 from clinosim.types.config import SimulatorConfig
+from clinosim.types.output import CIFDataset
 
 
 def _enforce_jp_clins_pkg_gate(allow_legacy: bool) -> None:
@@ -101,7 +103,7 @@ def register(sub: argparse._SubParsersAction) -> None:
         "-o",
         "--output",
         default=None,
-        help="Output directory (default: ./output; with --save-state: HOME/deltas/<end date>)",
+        help="Output directory (default: ./output; with --save-state or --resume: HOME/deltas/<end date>)",
     )
     gen.add_argument(
         "-p",
@@ -110,8 +112,12 @@ def register(sub: argparse._SubParsersAction) -> None:
         default=argparse.SUPPRESS,
         help="Catchment population (default: hospital recommended)",
     )
-    gen.add_argument("-s", "--seed", type=seed_arg, default=42, help="Random seed, an integer in [0, 4294967295]")
-    gen.add_argument("--country", default="US", help="Country code (US or JP)")
+    # --seed, --country, --format and --jp-insurance default to None so that "not given" can be told apart on
+    # --resume (the saved value is used); a fresh run fills the defaults in _fresh_defaults().
+    gen.add_argument(
+        "-s", "--seed", type=seed_arg, default=None, help="Random seed, an integer in [0, 4294967295] (default: 42)"
+    )
+    gen.add_argument("--country", default=None, help="Country code (US or JP) (default: US)")
     gen.add_argument(
         "--start",
         default=None,
@@ -125,8 +131,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     gen.add_argument(
         "--format",
         nargs="+",
-        default=["cif"],
-        help="Output formats: cif, csv, fhir-r4 (alias: fhir). Add more by registering an OutputAdapter.",
+        default=None,
+        help="Output formats: cif, csv, fhir-r4 (alias: fhir) (default: cif). Add more by registering an "
+        "OutputAdapter.",
     )
     gen.add_argument(
         "--hospital-config",
@@ -136,9 +143,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     gen.add_argument(
         "--jp-insurance",
         action=argparse.BooleanOptionalAction,
-        default=True,
+        default=None,
         help="(JP only) Include Japanese insurance enrollment / insurance-card member number "
-        "(emitted as FHIR Coverage). Use --no-jp-insurance to omit. "
+        "(emitted as FHIR Coverage; default: on). Use --no-jp-insurance to omit. "
         "Ignored for non-JP countries.",
     )
     gen.add_argument(
@@ -156,8 +163,18 @@ def register(sub: argparse._SubParsersAction) -> None:
         metavar="HOME",
         help="Save the engine state of this run into the dataset home HOME: HOME/state/ (the saved state, replaced "
         "only after every output is written; the previous one is kept in HOME/state.prev/) and, without -o, the "
-        "outputs in HOME/deltas/<end date>/. HOME must not hold a saved state yet. "
-        "Cannot be combined with --cache-dir.",
+        "outputs in HOME/deltas/<end date>/. HOME must not hold a saved state yet (to continue one, use --resume). "
+        "Cannot be combined with --cache-dir or --resume.",
+    )
+    gen.add_argument(
+        "--resume",
+        default=None,
+        metavar="HOME",
+        help="Continue the run saved in the dataset home HOME (see --save-state) from the day after its saved end to "
+        "--end (default: yesterday). Options not given (--seed, --country, -p, --format, --jp-insurance) are taken "
+        "from the saved state; a given one that differs is refused. The outputs go to HOME/deltas/<end date>/ "
+        "(or -o) and the saved state is replaced after they are written. Cannot be combined with --save-state "
+        "or --cache-dir.",
     )
     gen.add_argument(
         "--log-file",
@@ -195,6 +212,103 @@ def register(sub: argparse._SubParsersAction) -> None:
     gen.set_defaults(handler=run)
 
 
+def _fresh_defaults(args: Any) -> None:
+    """Fill the options of a fresh run that the parser leaves ``None`` with their defaults."""
+    if args.seed is None:
+        args.seed = 42
+    if args.country is None:
+        args.country = "US"
+    if args.format is None:
+        args.format = ["cif"]
+    if args.jp_insurance is None:
+        args.jp_insurance = True
+
+
+def _announce_country(args: Any, country: str, jp_insurance: bool) -> None:
+    """The JP-CLINS gate and the JP insurance line for ``country``, for a fresh run and a resume alike."""
+    profile = country_profile(country)
+    if profile.uses("jp_clins"):
+        _enforce_jp_clins_pkg_gate(allow_legacy=getattr(args, "allow_legacy", False))
+    if profile.feature("insurance_numbers_optional"):
+        print(f"  JP insurance numbers (被保険者番号): {'on' if jp_insurance else 'off'}")
+
+
+def _attach_logs(args: Any) -> str | None:
+    """Attach the simulator log (and the decision log when asked) under ``args.output``; returns the decision arg."""
+    # Issue #172: attach the unified simulator JSONL log before the run so its phase-boundary events and
+    # enricher aggregates are captured. Default path is <output-dir>/simulator.log; overridable via --log-file.
+    # Level via CLINOSIM_LOG_LEVEL (default INFO).
+    from clinosim import log as sim_log
+
+    log_path = getattr(args, "log_file", None) or os.path.join(args.output, "simulator.log")
+    sim_log.configure(log_path)
+    print(f"  Log: {log_path}")
+    decision_arg = getattr(args, "decision_log", None)
+    if decision_arg is not None:
+        from clinosim import decision_log
+
+        decision_path = os.path.join(args.output, "decisions.log")
+        prefixes = [p for p in decision_arg.split(",") if p]
+        decision_log.configure(decision_path, rules=prefixes or None)
+        print(f"  Decision log: {decision_path}")
+    return decision_arg
+
+
+def _write_outputs(
+    dataset: CIFDataset,
+    *,
+    output: str,
+    formats: list[str],
+    country: str,
+    seed: int,
+    config: SimulatorConfig | None,
+    decision_arg: str | None,
+) -> None:
+    """Write the CIF, the cohort summary, the template narratives and the format exports of a finished run.
+
+    ``config`` (a fresh run's) also gets the F4 cache manifest; a resume passes ``None`` and writes none.
+    """
+    if decision_arg is not None:
+        from clinosim import decision_log
+
+        decision_log.configure(None)  # close and flush the decision log
+
+    from clinosim.modules.output.cif_writer import write_cif
+    from clinosim.modules.output.cohort_summary import write_cohort_summary
+
+    cif_dir = os.path.join(output, "cif")
+    write_cif(dataset, cif_dir)
+    write_cohort_summary(cif_dir)  # summary/cohort-summary.json, from the CIF just written
+
+    # F4: write _cache_manifest.json alongside the output so a
+    # future `run_beta(..., cache_dir=args.output)` call (later cursor / cron
+    # advance) can validate + reuse already-discharged patients from this run.
+    if config is not None:
+        from clinosim.simulator.memoize import write_cache_manifest
+
+        write_cache_manifest(Path(output), config)
+
+    # Stage 2 (AD-65): auto-invoke the template narrative pass so cohorts are
+    # always emit-ready. `clinosim narrate` remains available to regenerate
+    # (or LLM-narrate, once the LLM pass lands) on top of an existing structural CIF.
+    from clinosim.modules.document.narrative.passes import TemplateNarrativePass
+
+    _narrative_pass = TemplateNarrativePass(
+        cif_dir=cif_dir,
+        version_id="template",
+        country=country,
+        rng_seed=seed,
+    )
+    _narrative_pass.run()
+    os.makedirs(os.path.join(cif_dir, "narratives"), exist_ok=True)
+    with open(os.path.join(cif_dir, "narratives", "current_version.txt"), "w", encoding="utf-8") as f:
+        f.write("template")
+
+    # Format exports via the adapter registry (AD-58). Add a format = register an adapter.
+    # DocumentReference resources are emitted from record.documents (Stage 1 enricher).
+    _run_exports(formats, cif_dir, output, country)
+
+
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
     """Run the simulation with the options given on the command line and write the output; prints a deprecation warning
     when invoked as `generate`."""
@@ -211,15 +325,31 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
             "future release.",
             file=_sys.stderr,
         )
-    _validate_formats(args.format, parser)  # fail fast on bad --format (AD-58)
+    if args.format is not None:
+        _validate_formats(args.format, parser)  # fail fast on bad --format (AD-58)
     save_state_arg = getattr(args, "save_state", None)
+    resume_arg = getattr(args, "resume", None)
     if save_state_arg is not None and not save_state_arg.strip():
         parser.error("--save-state needs a directory (an empty value is not accepted)")
+    if resume_arg is not None and not resume_arg.strip():
+        parser.error("--resume needs a directory (an empty value is not accepted)")
     if save_state_arg is not None and getattr(args, "cache_dir", None):
         parser.error("--save-state cannot be combined with --cache-dir")
+    if resume_arg is not None and save_state_arg is not None:
+        parser.error("--resume cannot be combined with --save-state")
+    if resume_arg is not None and getattr(args, "cache_dir", None):
+        parser.error("--resume cannot be combined with --cache-dir")
+    if resume_arg is not None:
+        _run_resume(args, parser, DatasetHome(Path(resume_arg)))
+    else:
+        _run_fresh(args, parser, DatasetHome(Path(save_state_arg)) if save_state_arg is not None else None)
+
+
+def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | None) -> None:
+    """A run from scratch (optionally saving its state into ``home``)."""
+    _fresh_defaults(args)
     enforce_fetched_content(args.country)  # stop with guidance when a fetch-required source is missing
     start_date, end_date = simulation_window(args.start, args.end, today=date.today())
-    home = DatasetHome(Path(save_state_arg)) if save_state_arg is not None else None
     if args.output is None:  # resolved before anything (the log, the exports) uses it
         args.output = str(home.delta_dir(end_date)) if home else "./output"
     end = end_date.strftime("%Y-%m-%d")
@@ -239,12 +369,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     hospital_ops = getattr(args, "hospital_config", None)
     pop_label = str(population_arg) if population_arg is not None else "hospital recommended"
     print(f"clinosim simulate: population={pop_label}, seed={args.seed}, country={args.country}, period={start}~{end}")
-    profile = country_profile(args.country)
-    if profile.uses("jp_clins"):
-        _enforce_jp_clins_pkg_gate(allow_legacy=getattr(args, "allow_legacy", False))
-    if profile.feature("insurance_numbers_optional"):
-        status = "on" if args.jp_insurance else "off"
-        print(f"  JP insurance numbers (被保険者番号): {status}")
+    _announce_country(args, args.country, args.jp_insurance)
     if hospital_ops:
         print(f"  Hospital config: {hospital_ops}")
     # F4: reuse prior snapshot's discharged patients when
@@ -253,23 +378,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     cache_dir_arg = getattr(args, "cache_dir", None)
     if cache_dir_arg:
         print(f"  Cache dir (F4 memoize): {cache_dir_arg}")
-    # Issue #172: attach the unified simulator JSONL log before invoking
-    # run_beta so its phase-boundary events and enricher aggregates are
-    # captured. Default path is <output-dir>/simulator.log; overridable
-    # via --log-file. Level via CLINOSIM_LOG_LEVEL (default INFO).
-    from clinosim import log as sim_log
-
-    log_path = getattr(args, "log_file", None) or os.path.join(args.output, "simulator.log")
-    sim_log.configure(log_path)
-    print(f"  Log: {log_path}")
-    decision_arg = getattr(args, "decision_log", None)
-    if decision_arg is not None:
-        from clinosim import decision_log
-
-        decision_path = os.path.join(args.output, "decisions.log")
-        prefixes = [p for p in decision_arg.split(",") if p]
-        decision_log.configure(decision_path, rules=prefixes or None)
-        print(f"  Decision log: {decision_path}")
+    decision_arg = _attach_logs(args)
     on_forward_done = None
     if home is not None:
         try:
@@ -285,52 +394,80 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     dataset = run_beta(
         config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg, on_forward_done=on_forward_done
     )
-    if decision_arg is not None:
-        decision_log.configure(None)  # close and flush the decision log
-
-    # Output
-    from clinosim.modules.output.cif_writer import write_cif
-    from clinosim.modules.output.cohort_summary import write_cohort_summary
-
-    cif_dir = os.path.join(args.output, "cif")
-    write_cif(dataset, cif_dir)
-    write_cohort_summary(cif_dir)  # summary/cohort-summary.json, from the CIF just written
-
-    # F4: write _cache_manifest.json alongside the output so a
-    # future `run_beta(..., cache_dir=args.output)` call (later cursor / cron
-    # advance) can validate + reuse already-discharged patients from this run.
-    from clinosim.simulator.memoize import write_cache_manifest
-
-    write_cache_manifest(Path(args.output), config)
-
-    # Stage 2 (AD-65): auto-invoke the template narrative pass so cohorts are
-    # always emit-ready. `clinosim narrate` remains available to regenerate
-    # (or LLM-narrate, once the LLM pass lands) on top of an existing structural CIF.
-    from clinosim.modules.document.narrative.passes import TemplateNarrativePass
-
-    _narrative_pass = TemplateNarrativePass(
-        cif_dir=cif_dir,
-        version_id="template",
+    _write_outputs(
+        dataset,
+        output=args.output,
+        formats=args.format,
         country=args.country,
-        rng_seed=args.seed,
+        seed=args.seed,
+        config=config,
+        decision_arg=decision_arg,
     )
-    _narrative_pass.run()
-    os.makedirs(os.path.join(cif_dir, "narratives"), exist_ok=True)
-    with open(os.path.join(cif_dir, "narratives", "current_version.txt"), "w", encoding="utf-8") as f:
-        f.write("template")
-
-    # Format exports via the adapter registry (AD-58). Add a format = register an adapter.
-    # DocumentReference resources are emitted from record.documents (Stage 1 enricher).
-    _run_exports(
-        args.format,
-        cif_dir,
-        args.output,
-        getattr(args, "country", "US"),
-    )
-
     if home is not None:
         commit_state(home)  # only now, with every output written, does the new state replace the old
         print(f"  State saved: {home.state_dir}")
+    _print_summary(dataset, args.output)
 
-    # Summary
+
+def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> None:
+    """Continue the run saved in ``home`` to a later end date."""
+    try:
+        start_arg = date.fromisoformat(args.start) if args.start else None
+    except ValueError:
+        parser.error(f"--start {args.start!r} is not a date (YYYY-MM-DD)")
+    _, end_date = simulation_window(None, args.end, today=date.today())
+    try:
+        prepare_resume(home)
+        checkpoint = read_checkpoint(home.state_dir)
+        settings = resolve_resume(
+            checkpoint,
+            end=end_date,
+            seed=args.seed,
+            country=args.country,
+            population=getattr(args, "population", None),
+            start=start_arg,
+            formats=args.format,
+            jp_insurance=args.jp_insurance,
+        )
+    except StateError as e:
+        parser.error(str(e))
+    if settings.nothing_to_do:  # decided before the log is configured: nothing is written
+        print(f"Nothing to do: the saved state already ends on {settings.saved_end.isoformat()}")
+        return
+    enforce_fetched_content(settings.country)  # stop with guidance when a fetch-required source is missing
+    if args.output is None:
+        args.output = str(home.delta_dir(settings.end))
+    hospital_ops = getattr(args, "hospital_config", None)
+    print(
+        f"clinosim simulate: resume {home.root}, population={settings.catchment_population}, seed={settings.seed}, "
+        f"country={settings.country}, period={settings.first_start.isoformat()}~{settings.end.isoformat()} "
+        f"(continuing after {settings.saved_end.isoformat()})"
+    )
+    _announce_country(args, settings.country, settings.jp_insurance)
+    if hospital_ops:
+        print(f"  Hospital config: {hospital_ops}")
+    decision_arg = _attach_logs(args)
+    new_state_dir = home.new_state_dir
+
+    def on_forward_done(forward: Any) -> None:
+        """Save the state the forward loop left into ``HOME/state.new``, with the extended end chain."""
+        save_engine_state(forward, new_state_dir, formats=settings.formats, end_chain=settings.end_chain)
+
+    try:
+        dataset = run_resume(
+            home.state_dir, settings.end, hospital_config_path=hospital_ops, on_forward_done=on_forward_done
+        )
+    except StateError as e:
+        parser.error(str(e))
+    _write_outputs(
+        dataset,
+        output=args.output,
+        formats=settings.formats,
+        country=settings.country,
+        seed=settings.seed,
+        config=None,
+        decision_arg=decision_arg,
+    )
+    commit_state(home)  # only now, with every output written, does the new state replace the old
+    print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output)
