@@ -61,3 +61,11 @@ def test_resumed_run_writes_same_cif(first_end: date, tmp_path: Path) -> None:
     a, b = _files(tmp_path / "a"), _files(tmp_path / "b")
     assert len(a) > 2
     assert _first_difference(a, b) == ""
+
+
+@pytest.mark.parametrize("end", [date(2025, 1, 31), date(2025, 1, 15)], ids=["equal", "before"])
+def test_run_resume_refuses_end_not_after_saved_end(end: date, tmp_path: Path) -> None:
+    """A library caller that passes an end that is not after the saved end gets a ValueError, before any restore."""
+    save_engine_state(simulate_forward(_config(date(2025, 1, 31))), tmp_path / "state", formats=["fhir-r4"])
+    with pytest.raises(ValueError, match="not after the saved end 2025-01-31"):
+        run_resume(tmp_path / "state", end)

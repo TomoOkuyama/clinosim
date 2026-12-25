@@ -34,6 +34,7 @@ from clinosim.simulator.state.checkpoint import (
     verify_files,
     write_checkpoint,
 )
+from clinosim.simulator.state.resume import check_terminology
 from clinosim.simulator.state.store import capture_state, load_state, save_state
 from clinosim.types.config import SimulatorConfig
 
@@ -80,18 +81,23 @@ def restore_forward_result(
     saved.
 
     Refuses (:class:`StateError`) before reading any state file as objects when the checkpoint is from another
-    version or commit, a file does not match its recorded hash, the class layout differs, or the hospital
-    configuration differs from the one saved. The hashes are checked before any class named in the checkpoint is
-    imported.
+    version or commit, a file does not match its recorded hash, the class layout or the installed terminology differs,
+    or the hospital configuration differs from the one saved. The hashes are checked before any class named in the
+    checkpoint is imported.
     """
     checkpoint = read_checkpoint(directory)
     check_build(checkpoint)
     verify_files(checkpoint, directory)
     check_classes(checkpoint)
+    check_terminology(checkpoint)
     config = SimulatorConfig.model_validate(checkpoint.config)
     if end is not None:
-        config = config.model_copy(
-            update={"time_range": (checkpoint.first_start, end.isoformat()), "snapshot_date": end.isoformat()}
+        config = SimulatorConfig.model_validate(
+            {
+                **checkpoint.config,
+                "time_range": [checkpoint.first_start, end.isoformat()],
+                "snapshot_date": end.isoformat(),
+            }
         )
     setup = _setup_from_config(config, hospital_config_path)
     current = hospital_config_hash(setup.hospital_ops)
