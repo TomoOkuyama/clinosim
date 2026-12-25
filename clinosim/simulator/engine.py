@@ -270,11 +270,14 @@ def run_resume(
     """Restore a saved state, continue it from the day after its saved end to ``end``, and finish the run.
 
     ``on_forward_done`` is called after the forward loop and before the finishing steps, as in :func:`run_beta`.
+    Raises :class:`ValueError` when ``end`` is not after the saved end.
     """
     from clinosim.simulator.state.checkpoint import read_checkpoint
     from clinosim.simulator.state.engine_state import restore_forward_result
 
     saved_end = date.fromisoformat(read_checkpoint(state_dir).end)
+    if end <= saved_end:
+        raise ValueError(f"end {end} is not after the saved end {saved_end}")
     forward = restore_forward_result(state_dir, hospital_config_path=hospital_config_path, end=end)
     resume_forward(forward, saved_end + timedelta(days=1))
     if on_forward_done is not None:
