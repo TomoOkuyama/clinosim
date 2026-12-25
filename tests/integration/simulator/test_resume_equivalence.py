@@ -77,45 +77,45 @@ def _is_month_end(day: date) -> bool:
     return (day + timedelta(days=1)).month != day.month
 
 
-def _pick_open_stay_day(cif: Path) -> tuple[date, bool]:
-    """The earliest day in 2025-03-01..2025-08-31 that is not a month end and lies strictly inside an inpatient stay.
+def _pick_open_stay_day(cif: Path) -> date:
+    """The earliest day in 2025-03-01..2025-08-31 that meets all three conditions, or a test failure.
 
-    A day that also lies inside a pregnancy period is preferred when one exists. Returns the day and whether it is
-    inside a pregnancy and whether it is inside two overlapping-free stays' admission (always true for the stay).
+    The conditions: the day is not a month end, it lies strictly between the admission and discharge days of an
+    inpatient stay (only stays with a discharge datetime are counted), and it lies inside a pregnancy state period
+    of some patient (an open period counts until its end is known).
     """
     stays, pregnancies = _inpatient_stays_and_pregnancies(cif)
-    candidates: list[date] = []
-    day = date(2025, 3, 1)
-    while day <= date(2025, 8, 31):
-        if not _is_month_end(day) and any(adm < day < dis for adm, dis in stays):
-            candidates.append(day)
-        day += timedelta(days=1)
-    if not candidates:
-        pytest.fail(
-            f"no day in 2025-03-01..2025-08-31 lies strictly inside an inpatient stay ({len(stays)} stays): "
-            "raise the population of the test, not the window"
-        )
 
     def in_pregnancy(d: date) -> bool:
         return any(s <= d and (e is None or d <= e) for s, e in pregnancies)
 
-    with_pregnancy = [d for d in candidates if in_pregnancy(d)]
-    chosen = with_pregnancy[0] if with_pregnancy else candidates[0]
-    return chosen, in_pregnancy(chosen)
+    day = date(2025, 3, 1)
+    in_stay_days = 0
+    while day <= date(2025, 8, 31):
+        if not _is_month_end(day) and any(adm < day < dis for adm, dis in stays):
+            in_stay_days += 1
+            if in_pregnancy(day):
+                return day
+        day += timedelta(days=1)
+    unmet = "inside a pregnancy period" if in_stay_days else "strictly inside an inpatient stay"
+    pytest.fail(
+        f"no day in 2025-03-01..2025-08-31 is not a month end and {unmet} as well as the other conditions "
+        f"({len(stays)} inpatient stays with a discharge datetime, {len(pregnancies)} pregnancy periods): "
+        "raise the population in the test, not the window"
+    )
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_end_inside_open_stay(
     country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Saved on a day strictly inside an inpatient stay (not a month end) and resumed equals one run."""
+    """Saved on a day inside an open inpatient stay and a pregnancy (not a month end) and resumed equals one run."""
     long_dir, home = tmp_path / "long", tmp_path / "H"
     _run(monkeypatch, country, 300, "2025-01-01", "2025-09-30", long_dir)
-    day, in_pregnancy = _pick_open_stay_day(long_dir / "cif")
+    day = _pick_open_stay_day(long_dir / "cif")
     with capsys.disabled():
         print(
-            f"\n[{country}] first end {day}: inside an open inpatient stay=True, "
-            f"not a month end={not _is_month_end(day)}, inside a pregnancy period={in_pregnancy}"
+            f"\n[{country}] first end {day}: inside an open inpatient stay, not a month end, inside a pregnancy period"
         )
     _run(monkeypatch, country, 300, "2025-01-01", day.isoformat(), tmp_path / "first", "--save-state", str(home))
     resumed = _resume(monkeypatch, home, "2025-09-30")
