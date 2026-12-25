@@ -30,17 +30,18 @@ template Stage 2 narrative pass を自動実行するので
 
 | Option | Default | 説明 |
 | --- | --- | --- |
-| `-o, --output DIR` | `./output` (`--save-state` 指定時は `HOME/deltas/<終了日>`) | 出力ディレクトリ |
+| `-o, --output DIR` | `./output` (`--save-state` / `--resume` 指定時は `HOME/deltas/<終了日>`) | 出力ディレクトリ |
 | `-p, --population N` | hospital config の `recommended_population` | Catchment population |
-| `--country CODE` | `US` | `US` または `JP` |
+| `--country CODE` | `US` (`--resume` 時は保存値) | `US` または `JP` |
 | `--start YYYY-MM-DD` | `--end` の 1 年前 | シミュレーション開始日 |
 | `--end YYYY-MM-DD` | 前日 | シミュレーション終了日 = snapshot 日 |
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` (50 床) | Hospital config YAML |
-| `--format ...` | `cif` | `cif` / `csv` / `fhir-r4` (alias: `fhir`) から 1 個以上。出力アダプタのレジストリに `OutputAdapter` を登録することで追加できる。 |
-| `-s, --seed N` | `42` | ランダム seed |
+| `--format ...` | `cif` (`--resume` 時は保存値) | `cif` / `csv` / `fhir-r4` (alias: `fhir`) から 1 個以上。出力アダプタのレジストリに `OutputAdapter` を登録することで追加できる。 |
+| `-s, --seed N` | `42` (`--resume` 時は保存値) | ランダム seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP のみ) | JP 保険加入 / 被保険者番号 の含有 (FHIR `Coverage` として emit)。非 JP では無視。 |
 | `--cache-dir DIR` | (未設定) | F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。 |
-| `--save-state HOME` | (未設定) | 実行のエンジン状態をデータセットホーム `HOME` に保存 (`HOME/state/`。すべての出力を書き終えてから置き換える。`-o` なしの出力先は `HOME/deltas/<終了日>/`)。`--cache-dir` とは併用不可。[増分生成](incremental-generation.ja.md) を参照。 |
+| `--save-state HOME` | (未設定) | 実行のエンジン状態をデータセットホーム `HOME` に保存 (`HOME/state/`。すべての出力を書き終えてから置き換える。`-o` なしの出力先は `HOME/deltas/<終了日>/`)。`--cache-dir`、`--resume` とは併用不可。[増分生成](incremental-generation.ja.md) を参照。 |
+| `--resume HOME` | (未設定) | データセットホーム `HOME` に保存された実行を、保存された終了日の翌日から `--end` (既定は昨日) まで続ける。指定しなかったオプション (`--seed`、`--country`、`-p`、`--format`、`--jp-insurance`) は保存された状態から引き継ぎ、指定した値が異なれば拒否する。保存された終了日と同じ `--end` はやることがなく、終了コード 0 で終わる。出力 (現時点では全期間分) は `HOME/deltas/<終了日>/` に書かれ、状態はそれらを書き終えてから置き換わる。`--save-state`、`--cache-dir` とは併用不可。[増分生成](incremental-generation.ja.md) を参照。 |
 | `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL simulator ログ。`tail -f` で live 監視。level は `CLINOSIM_LOG_LEVEL` (default `INFO`)。 |
 | `--allow-legacy` | off | (JP のみ) JP-CLINS package 未インストール時に legacy 5-digit JLAC10 OID 出力を許可。default は fail-loud — `--country JP` は eCS 準拠出力のため JP-CLINS package を要求。 |
 | `--decision-log [RULE_PREFIXES]` | off | patient ごとの決定ログを `<output>/decisions.log` に書く。rule の判断 1 件につき JSON 1 オブジェクト (patient、encounter、入院日、rule が発火したか、その理由)。「なぜ自分の rule が発火しないのか」に答える。大きく (p=10000 で約 10^6 行)、生成レコードは変えない。rule prefix をカンマ区切りで渡す (例 `discharge.criterion,drug_safety.gate`) と、絞った実行で小さく保てる。 |

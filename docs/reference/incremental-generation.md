@@ -1,6 +1,6 @@
-# Incremental generation: `--save-state HOME`
+# Incremental generation: `--save-state HOME` and `--resume HOME`
 
-`clinosim simulate --save-state HOME` saves the engine state of a run in a dataset home, next to the outputs of that run. Resuming from a saved state is not available yet in this release step: the state is saved now, for the resume step that follows.
+`clinosim simulate --save-state HOME` saves the engine state of a run in a dataset home, next to the outputs of that run. `clinosim simulate --resume HOME` continues that run from the day after its saved end.
 
 ## What it writes
 
@@ -13,11 +13,26 @@ HOME/
 
 Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is the `--end` of the run. With `-o`, they go there and only the state goes to `HOME`. The outputs are byte-identical to those of the same run without `--save-state`, except for the fields that hold a wall-clock time.
 
+## Resuming
+
+```
+clinosim simulate --resume HOME --end 2025-12-31
+```
+
+The run continues from 00:00:00 of the day after the saved end (the first run's `--end`, or the end of the last resume) to `--end`. Patients, hospital state, queued events and the random number streams are restored from `HOME/state/`, so the result is the same as one run over the whole period: the `cif/` and `fhir_r4/` files of a first run to 2024-12-31 resumed to 2025-12-31 equal those of a single run from the first start to 2025-12-31, apart from the fields that hold a wall-clock time. This holds for a saved end that is not a month end, for one inside an open inpatient stay or a pregnancy, and for a chain of several resumes.
+
+- Options that you do not give come from the saved state: `--seed`, `--country`, `-p`, `--format` and `--jp-insurance`. An option that you give and that differs from the saved one (including `--start`, `--hospital-config`, and a `--format` list that differs) is refused with a message naming both values. `--resume` cannot be combined with `--save-state` or `--cache-dir`.
+- `--end` defaults to yesterday. An `--end` equal to the saved end has nothing to do: the command says so and exits 0, and changes nothing. An `--end` before the saved end is refused.
+- The window start stays the first run's start; only the end moves.
+- A state written by another clinosim version or commit, or with another terminology identity, is refused (see [Which versions can use a state](#which-versions-can-use-a-state)), and so is a state that cannot be restored; nothing is written in that case.
+- The outputs go to `HOME/deltas/<end>/` (or `-o`). For now they are a **full** output: the whole period from the first start to the new end, not only what is new. A delta output that holds only the new records comes in a later release.
+- The new state is written to `HOME/state.new/` and renamed over `HOME/state/` only after every output has been written, as described in [How the state is replaced](#how-the-state-is-replaced). The previous state stays in `HOME/state.prev/`, and the end dates of the earlier runs are kept in the checkpoint's `end_chain`.
+
 ## How the state is replaced
 
 The state is written to `HOME/state.new/` while the run is in progress. Only after the narrative pass and every export have finished is `HOME/state.new/` renamed to `HOME/state/`, and the state it replaces is kept as `HOME/state.prev/`. A run that fails leaves `HOME/state/` as it was; the next run with the same HOME clears the leftover `HOME/state.new/` first.
 
-A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds a saved state; choose another HOME").
+A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds a saved state; choose another HOME"); to continue it, use `--resume`.
 
 ## Which versions can use a state
 
@@ -31,7 +46,7 @@ These hashes are an integrity check (they catch a damaged or half-copied file), 
 
 ## Combining options
 
-`--save-state` cannot be combined with `--cache-dir`: the command stops with an error naming both options.
+`--save-state` cannot be combined with `--cache-dir`, and `--resume` cannot be combined with `--save-state` or `--cache-dir`: the command stops with an error naming both options.
 
 ## State size
 

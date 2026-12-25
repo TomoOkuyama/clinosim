@@ -402,7 +402,7 @@ The stay's intracranial-bleed hold is recorded once in the daily loop (Issue #44
 
 ## Saved state (`state/`)
 
-`clinosim/simulator/state/` saves and restores the engine state between the forward loop and the finishing steps: `checkpoint.py` (the checkpoint file that names the clinosim version and commit, the configuration and the end date), `store.py` (the state as a core, a queue and one stored unit per patient), `engine_state.py` (`save_engine_state` for the state a forward loop left) and `home.py` (the dataset home `HOME/state`, `HOME/state.new`, `HOME/state.prev` and `HOME/deltas/<end>`, and the replacement of the state). `clinosim simulate --save-state HOME` uses them; see [Incremental generation](../../docs/reference/incremental-generation.md).
+`clinosim/simulator/state/` saves and restores the engine state between the forward loop and the finishing steps: `checkpoint.py` (the checkpoint file that names the clinosim version and commit, the configuration and the end date), `store.py` (the state as a core, a queue and one stored unit per patient), `engine_state.py` (`save_engine_state` for the state a forward loop left) and `home.py` (the dataset home `HOME/state`, `HOME/state.new`, `HOME/state.prev` and `HOME/deltas/<end>`, and the replacement of the state). `clinosim simulate --save-state HOME` uses them; `clinosim simulate --resume HOME` restores that state and continues the run from the day after its saved end, so the result equals one run over the whole period; see [Incremental generation](../../docs/reference/incremental-generation.md).
 
 ## Testing
 
