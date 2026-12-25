@@ -80,12 +80,12 @@ def test_a_regimen_without_a_profile_is_not_suppressed() -> None:
     patient = _course_patient()
     assert (
         visit_marrow_suppression(
-            patient, chemo_visit_spec("chemo_regimens:FOLFOX", 2, 1), 2026, determinism.default_rng(1)
+            patient, chemo_visit_spec("chemo_regimens:Trastuzumab_q3w", 2, 1), 2026, determinism.default_rng(1)
         )
         is None
     )
     assert patient.visit_ledger.chemo_marrow_scores == {}
-    assert "ANC" not in _counts(_visit(patient, "FOLFOX", 2, 1))
+    assert "ANC" not in _counts(_visit(patient, "Trastuzumab_q3w", 2, 1))
 
 
 def test_a_recheck_of_a_delayed_day_1_states_the_days_waited() -> None:
