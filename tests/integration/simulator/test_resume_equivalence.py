@@ -1,0 +1,132 @@
+"""A resumed run writes the same cif/ and fhir_r4/ as one run over the whole period (Issue #5145).
+
+Each case runs the CLI in-process, once straight to the final end and once as a first run with ``--save-state``
+followed by one or more ``--resume`` runs, then compares the files of the two with the wall-clock fields masked.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from clinosim.simulator import cli
+from tests.support.outputs import assert_same_outputs
+
+SUBS = ("cif", "fhir_r4")
+
+
+def _main(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
+    """Run ``clinosim simulate`` in-process with ``args``."""
+    monkeypatch.setattr(sys, "argv", ["clinosim", "simulate", *args])
+    cli.main()
+
+
+def _run(
+    monkeypatch: pytest.MonkeyPatch, country: str, population: int, start: str, end: str, out: Path, *extra: str
+) -> None:
+    """One first-style run of ``country`` from ``start`` to ``end`` with seed 42 and FHIR R4 output into ``out``."""
+    args = ["--country", country, "-p", str(population), "-s", "42", "--start", start, "--end", end]
+    _main(monkeypatch, *args, "--format", "fhir-r4", "-o", str(out), *extra)
+
+
+def _resume(monkeypatch: pytest.MonkeyPatch, home: Path, end: str) -> Path:
+    """Resume ``home`` to ``end`` and return the output directory of that run."""
+    _main(monkeypatch, "--resume", str(home), "--end", end)
+    return home / "deltas" / end
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_reference_case(country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Saved at 2024-12-31 (a month end, then a new year on resume) and resumed to 2025-12-31 equals one run."""
+    long_dir, home = tmp_path / "long", tmp_path / "H"
+    _run(monkeypatch, country, 100, "2024-01-01", "2025-12-31", long_dir)
+    _run(monkeypatch, country, 100, "2024-01-01", "2024-12-31", tmp_path / "first", "--save-state", str(home))
+    resumed = _resume(monkeypatch, home, "2025-12-31")
+    assert_same_outputs(long_dir, resumed, SUBS)
+
+
+def _inpatient_stays_and_pregnancies(
+    cif: Path,
+) -> tuple[list[tuple[date, date]], list[tuple[date, date | None]]]:
+    """The (admission, discharge) days of every inpatient stay and the (start, end) of every pregnancy period."""
+    stays: list[tuple[date, date]] = []
+    pregnancies: list[tuple[date, date | None]] = []
+    for path in sorted((cif / "structural" / "patients").glob("*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        for enc in record["encounters"]:
+            if enc["encounter_type"] == "inpatient" and enc.get("discharge_datetime"):
+                stays.append(
+                    (
+                        datetime.fromisoformat(enc["admission_datetime"]).date(),
+                        datetime.fromisoformat(enc["discharge_datetime"]).date(),
+                    )
+                )
+        for period in record["patient"].get("state_periods") or []:
+            if period["state_type"] == "pregnancy":
+                end = period.get("end_date")
+                pregnancies.append((date.fromisoformat(period["start_date"]), date.fromisoformat(end) if end else None))
+    return stays, pregnancies
+
+
+def _is_month_end(day: date) -> bool:
+    """True when ``day`` is the last day of its month."""
+    return (day + timedelta(days=1)).month != day.month
+
+
+def _pick_open_stay_day(cif: Path) -> tuple[date, bool]:
+    """The earliest day in 2025-03-01..2025-08-31 that is not a month end and lies strictly inside an inpatient stay.
+
+    A day that also lies inside a pregnancy period is preferred when one exists. Returns the day and whether it is
+    inside a pregnancy and whether it is inside two overlapping-free stays' admission (always true for the stay).
+    """
+    stays, pregnancies = _inpatient_stays_and_pregnancies(cif)
+    candidates: list[date] = []
+    day = date(2025, 3, 1)
+    while day <= date(2025, 8, 31):
+        if not _is_month_end(day) and any(adm < day < dis for adm, dis in stays):
+            candidates.append(day)
+        day += timedelta(days=1)
+    if not candidates:
+        pytest.fail(
+            f"no day in 2025-03-01..2025-08-31 lies strictly inside an inpatient stay ({len(stays)} stays): "
+            "raise the population of the test, not the window"
+        )
+
+    def in_pregnancy(d: date) -> bool:
+        return any(s <= d and (e is None or d <= e) for s, e in pregnancies)
+
+    with_pregnancy = [d for d in candidates if in_pregnancy(d)]
+    chosen = with_pregnancy[0] if with_pregnancy else candidates[0]
+    return chosen, in_pregnancy(chosen)
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_end_inside_open_stay(
+    country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Saved on a day strictly inside an inpatient stay (not a month end) and resumed equals one run."""
+    long_dir, home = tmp_path / "long", tmp_path / "H"
+    _run(monkeypatch, country, 300, "2025-01-01", "2025-09-30", long_dir)
+    day, in_pregnancy = _pick_open_stay_day(long_dir / "cif")
+    with capsys.disabled():
+        print(
+            f"\n[{country}] first end {day}: inside an open inpatient stay=True, "
+            f"not a month end={not _is_month_end(day)}, inside a pregnancy period={in_pregnancy}"
+        )
+    _run(monkeypatch, country, 300, "2025-01-01", day.isoformat(), tmp_path / "first", "--save-state", str(home))
+    resumed = _resume(monkeypatch, home, "2025-09-30")
+    assert_same_outputs(long_dir, resumed, SUBS)
+
+
+def test_chain_of_three(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Three runs, 2025-03-31 then 2025-06-17 then 2025-08-31, equal one run to 2025-08-31."""
+    long_dir, home = tmp_path / "long", tmp_path / "H"
+    _run(monkeypatch, "US", 100, "2025-01-01", "2025-08-31", long_dir)
+    _run(monkeypatch, "US", 100, "2025-01-01", "2025-03-31", tmp_path / "first", "--save-state", str(home))
+    _resume(monkeypatch, home, "2025-06-17")
+    last = _resume(monkeypatch, home, "2025-08-31")
+    assert_same_outputs(long_dir, last, SUBS)
