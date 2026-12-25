@@ -61,14 +61,14 @@ Records are decided the same way: a CIF record counts as changed when its struct
 To bring a copy of an earlier output up to date, apply the deltas in the order of their end dates (a consumer that skips one cannot apply the later ones). For each delta:
 
 1. FHIR: for each `fhir_r4/<Type>.ndjson` of the delta, replace the resource with the same `(resourceType, id)` or add it; then remove every resource named in `fhir_r4/_deleted.ndjson`.
-2. CIF: for each file in `cif/structural/patients/`, replace or add the record of the same name. A changed record's narrative directories replace the old ones whole: delete the directory of each encounter id the old record referred to, then copy the new directories. For each key in `cif/structural/_deleted_records.txt`, delete the record file and the narrative directories it referred to, but only those that no remaining record refers to: the directories of a companion vaccination or ED-bridge encounter can be shared by two records of one patient. Take `metadata.json`, `hospital.json`, `narratives/current_version.txt` and the narrative manifest from the delta.
+2. CIF: for each file in `cif/structural/patients/`, replace or add the record of the same name. For a changed record, its new narrative directories replace the old ones whole: delete the directory of each encounter id the old record referred to, then copy the new directories; an old directory is deleted only when no remaining record that did not change refers to it. For each key in `cif/structural/_deleted_records.txt`, delete the record file and the narrative directories it referred to, but only those that no remaining record refers to: the directories of a companion vaccination or ED-bridge encounter can be shared by two records of one patient. Take `metadata.json`, `hospital.json`, `narratives/current_version.txt` and the narrative manifest from the delta.
 3. CSV: for each table, drop the rows whose `record_id` is listed in `csv/_replaced_records.csv`, then append the rows of the delta table.
 
 The narrative directories a record refers to are named by the `encounter_id` of each entry of its `documents` plus the `encounter_id` of its first encounter. The tests apply the deltas this way and compare the result with a single run (`tests/support/outputs.py`, `apply_delta`).
 
 ### What deletions are
 
-A resource is deleted when the new run no longer exports its id. Most deletions are immunizations: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.
+A resource is deleted when the new run no longer exports its id. In the one case whose deletions were broken down by type (US, 100 people, 2025-02-28 to 2025-03-31: 203 Immunization and 3 Provenance, no deleted record) all of them were immunizations or their Provenance; the type breakdown at 1,000 people was not measured, only the totals in [Delta size](#delta-size). The cause: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.
 
 ## How the state is replaced
 
@@ -112,7 +112,7 @@ The saved state is about 1 % of the run's outputs and grows in proportion to the
 
 ## Delta size
 
-Measured with `scripts/measure_delta_size.py` on a Mac (the script writes everything under a timestamped directory and deletes it at the end): `-p 1000`, seed 42, `--format fhir-r4 csv` (the `cif/` directory is always written), a first run over 2024-01-01 to 2024-12-31 (US 471.7 MB, JP 485.4 MB), then two independent resumes of a copy of that state, one to 2025-01-31 and one to 2025-12-31. "Full" is the first run's output with the delta applied.
+Measured with `scripts/measure_delta_size.py` on a Mac (Apple M3 Max, 36 GiB memory; the script writes everything under a timestamped directory and deletes it at the end): `-p 1000`, seed 42, `--format fhir-r4 csv` (the `cif/` directory is always written), a first run over 2024-01-01 to 2024-12-31 (US 471.7 MB, JP 485.4 MB), then two independent resumes of a copy of that state, one to 2025-01-31 and one to 2025-12-31. "Full" is the first run's output with the delta applied.
 
 | Country | Resume | Resources new / changed / deleted | Records new / changed / deleted | `fhir_r4/` delta of full | `cif/` delta of full | `csv/` delta of full |
 |---|---|---|---|---|---|---|

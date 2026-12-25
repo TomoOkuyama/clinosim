@@ -109,3 +109,17 @@ def test_assert_same_dataset_names_the_difference(tmp_path: Path) -> None:
     )
     with pytest.raises(AssertionError, match="p2"):
         assert_same_dataset(a, b)
+
+
+def test_changed_record_drops_a_shared_dir_that_an_unchanged_record_still_uses(tmp_path: Path) -> None:
+    base = _base(tmp_path)
+    delta = tmp_path / "delta"
+    _dataset(delta, {"A": ("E1b",)}, {"E1b": "a2"}, [])
+    (delta / "csv" / "encounters.csv").write_text("record_id,x\nA,A-new\n", encoding="utf-8")
+    (delta / "csv" / "_replaced_records.csv").write_text("record_id\nA\n", encoding="utf-8")
+    apply_delta(base, delta)
+    docs = base / "cif" / "narratives" / "template" / "documents"
+    assert not (docs / "E1").exists(), "the old directory of the changed record is replaced"
+    assert (docs / "E1b" / "note.txt").read_text(encoding="utf-8") == "a2"
+    assert (docs / "SHARED" / "note.txt").read_text(encoding="utf-8") == "s1", "record B still refers to it"
+    assert (docs / "E2").is_dir()
