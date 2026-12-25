@@ -9,6 +9,7 @@ import pytest
 
 from clinosim.simulator import cli
 from clinosim.simulator.state.home import STATE_FILES
+from clinosim.simulator.state.ledger import LEDGER_FILE
 from tests.support.outputs import assert_same_outputs
 
 BASE = [
@@ -66,7 +67,7 @@ def test_failed_first_run_leaves_no_state_and_a_retry_succeeds(tmp_path: Path, m
         with pytest.raises(RuntimeError, match="export failed"):
             _simulate(monkeypatch, "--save-state", str(home))
     assert not (home / "state").exists()
-    assert sorted(p.name for p in (home / "state.new").iterdir()) == sorted(STATE_FILES)
+    assert sorted(p.name for p in (home / "state.new").iterdir()) == sorted(f for f in STATE_FILES if f != LEDGER_FILE)
     _simulate(monkeypatch, "--save-state", str(home))
     assert sorted(p.name for p in (home / "state").iterdir()) == sorted(STATE_FILES)
     assert not (home / "state.new").exists()

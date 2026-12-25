@@ -12,7 +12,7 @@ from pathlib import Path
 
 from clinosim.modules.output.cif_reader import _DEFAULT_NARRATIVE_VERSION_FALLBACK
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
-from clinosim.simulator.state.ledger import resource_hash
+from clinosim.simulator.state.ledger import Ledger, fhir_ledger, resource_hash
 
 DELETED_FILE = "_deleted.ndjson"
 DELETED_RECORDS_FILE = "_deleted_records.txt"
@@ -160,6 +160,8 @@ def _csv_digests(full_dir: Path) -> dict[str, bytes]:
         seen: set[str] = set()
         with open(table, newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
+                if None in row:  # DictReader files the fields beyond the header under the key None
+                    raise ValueError(f"{table.name}: a row has more fields than the header")
                 key = row.get("record_id") or ""
                 if not key:
                     continue
@@ -210,7 +212,7 @@ def write_record_delta(
     with_csv = "csv" in formats
     _require_not_full(out_dir, full_dir)
     for sub in ("cif", "csv"):
-        if (out_dir / sub).is_dir() and any((out_dir / sub).iterdir()):
+        if (out_dir / sub).is_dir() and any(p.is_file() for p in (out_dir / sub).rglob("*")):
             raise ValueError(f"the delta output directory {out_dir / sub} is not empty")
     ledger = record_hashes(full_dir, formats)
     new_keys = sorted(k for k in ledger if k not in previous)
@@ -220,7 +222,7 @@ def write_record_delta(
 
     cif, out_cif = full_dir / "cif", out_dir / "cif"
     patients = out_cif / "structural" / "patients"
-    patients.mkdir(parents=True)
+    patients.mkdir(parents=True, exist_ok=True)
     docs, out_docs = _narrative_docs_dir(cif), None
     if docs.is_dir():
         out_docs = out_cif / docs.relative_to(cif)
@@ -274,3 +276,10 @@ def write_record_delta(
             for key in sorted(set(changed_keys) | set(deleted_keys)):
                 writer.writerow([key])
     return ledger, DeltaCounts(new=len(new_keys), changed=len(changed_keys), deleted=len(deleted_keys))
+
+
+def ledger_from_output(output: Path, formats: Sequence[str]) -> Ledger:
+    """The ledger of a full output directory: its FHIR resources (with ``fhir-r4``) and its CIF records."""
+    output = Path(output)
+    fhir = fhir_ledger(output / "fhir_r4") if "fhir-r4" in formats else {}
+    return Ledger(fhir=fhir, records=record_hashes(output, formats))
