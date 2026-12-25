@@ -97,7 +97,10 @@ def _check_restorable(
     setup = _setup_from_config(config, hospital_config_path)
     current = hospital_config_hash(setup.hospital_ops)
     if current != checkpoint.hospital_config_hash:
-        raise StateError(f"hospital_config_hash: saved {checkpoint.hospital_config_hash}, current {current}")
+        raise StateError(
+            f"hospital_config_hash: saved {checkpoint.hospital_config_hash}, current {current}; "
+            "pass the --hospital-config the first run used (the state records only its hash)"
+        )
     return checkpoint, config, setup
 
 
