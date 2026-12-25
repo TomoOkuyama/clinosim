@@ -200,3 +200,11 @@ def test_a_recheck_in_the_next_year_is_not_queued_and_the_cycle_does_not_move(mo
 def test_no_delay_before_a_visit_moves_nothing() -> None:
     prof = SimpleNamespace(visit_ledger=_prof("x").visit_ledger)
     assert chemo_cycle_move(prof, _event(8, 1, date(2024, 3, 11))) is None
+
+
+def test_a_day_15_visit_does_not_read_the_day_8_band_of_a_previous_years_cycle(monkeypatch) -> None:
+    """Issue #4704: cycle numbers restart each year; a Day 8 not seen this year reads as not seen."""
+    prof = _prof("POP-F-4704")
+    _visit(monkeypatch, "US", 1, 8, 62, prof, datetime(2024, 3, 11, 10))  # a reduced Day 8 of last year's cycle 1
+    d15 = _visit(monkeypatch, "US", 1, 15, 250, prof, datetime(2025, 3, 18, 10))  # this year's Day 8 was not seen
+    assert _doses(d15) == ["125mg/m2", "1000mg/m2"]

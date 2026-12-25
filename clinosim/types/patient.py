@@ -366,9 +366,10 @@ class OutpatientVisitLedger:
     # (``physiology.discharge_carry``).
     discharge_states: list[DischargeState] = field(default_factory=list)
     # Issue #4665 (modules/order/chemo_count_dose.py): the blood-count band of each chemotherapy
-    # visit whose dose follows the count, by (cycle, cycle day, ruleset name), so a later day of the
-    # cycle reads the band of Day 8.
-    chemo_count_bands: dict[tuple[int, int, str], str] = field(default_factory=dict)
+    # visit whose dose follows the count, by (regimen, year, ruleset name, cycle, cycle day), so a
+    # later day of the cycle reads the band of Day 8 of the same course (cycle numbers restart each
+    # year; Issue #4704).
+    chemo_count_bands: dict[tuple[str, int, str, int, int], str] = field(default_factory=dict)
     # Issue #4689 (modules/order/chemo_count_dose.py): the dose level of the last dose given in each
     # cycle of a course, by (regimen, year, ruleset name, cycle), so a later cycle starts from the
     # level a toxicity left (the cycle's reductions carry); a day-1 visit whose dose was delayed
