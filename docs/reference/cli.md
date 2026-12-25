@@ -31,17 +31,18 @@ FHIR bundle. `clinosim generate` accepts the same options.
 
 | Option | Default | Description |
 |---|---|---|
-| `-o, --output DIR` | `./output` (with `--save-state`: `HOME/deltas/<end date>`) | Output directory |
+| `-o, --output DIR` | `./output` (with `--save-state` or `--resume`: `HOME/deltas/<end date>`) | Output directory |
 | `-p, --population N` | hospital config's `recommended_population` | Catchment population |
-| `--country CODE` | `US` | `US` or `JP` |
+| `--country CODE` | `US` (with `--resume`: the saved one) | `US` or `JP` |
 | `--start YYYY-MM-DD` | `--end` minus 1 year | Simulation start date |
 | `--end YYYY-MM-DD` | yesterday | Simulation end date = snapshot date |
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` (50-bed) | Hospital config YAML |
-| `--format ...` | `cif` | One or more of `cif`, `csv`, `fhir-r4` (alias: `fhir`). Add more by registering an `OutputAdapter` in the output adapter registry. |
-| `-s, --seed N` | `42` | Random seed |
+| `--format ...` | `cif` (with `--resume`: the saved ones) | One or more of `cif`, `csv`, `fhir-r4` (alias: `fhir`). Add more by registering an `OutputAdapter` in the output adapter registry. |
+| `-s, --seed N` | `42` (with `--resume`: the saved one) | Random seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP only) | Include Japanese insurance enrollment / 被保険者番号 (emitted as FHIR `Coverage`). Ignored for non-JP. |
 | `--cache-dir DIR` | (unset) | F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes). |
-| `--save-state HOME` | (unset) | Save the engine state of the run into the dataset home `HOME` (`HOME/state/`, replaced only after every output is written; without `-o`, the outputs go to `HOME/deltas/<end date>/`). Cannot be combined with `--cache-dir`. See [Incremental generation](incremental-generation.md). |
+| `--save-state HOME` | (unset) | Save the engine state of the run into the dataset home `HOME` (`HOME/state/`, replaced only after every output is written; without `-o`, the outputs go to `HOME/deltas/<end date>/`). Cannot be combined with `--cache-dir` or `--resume`. See [Incremental generation](incremental-generation.md). |
+| `--resume HOME` | (unset) | Continue the run saved in the dataset home `HOME` from the day after its saved end to `--end` (default: yesterday). Options not given (`--seed`, `--country`, `-p`, `--format`, `--jp-insurance`) come from the saved state; a given one that differs is refused. An `--end` equal to the saved end has nothing to do and exits 0. The outputs, for now the full period, go to `HOME/deltas/<end date>/`, and the state is replaced after they are written. Cannot be combined with `--save-state` or `--cache-dir`. See [Incremental generation](incremental-generation.md). |
 | `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log. Use `tail -f` to watch a run live. Level via `CLINOSIM_LOG_LEVEL` (default `INFO`). |
 | `--allow-legacy` | off | (JP only) Permit legacy 5-digit JLAC10 OID output when the JP-CLINS package is not installed. Default is fail-loud — `--country JP` requires the JP-CLINS package to emit eCS-compliant output. |
 | `--decision-log [RULE_PREFIXES]` | off | Write the per-patient decision log to `<output>/decisions.log`: one JSON object per rule decision with the patient, encounter, hospital day, whether the rule fired and why. Answers "why did my rule not fire?". Large (about 10^6 lines at p=10000) and changes no generated record. Optionally takes a comma-separated list of rule prefixes (for example `discharge.criterion,drug_safety.gate`) to keep a targeted run small. |
