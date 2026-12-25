@@ -10,6 +10,7 @@ Layout of a home ``HOME``::
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -93,3 +94,13 @@ def prepare_resume(home: DatasetHome) -> None:
 def clear_leftover_new_state(home: DatasetHome) -> None:
     """Delete the ``state.new`` a failed run left; call it right before the run writes its own."""
     _clear_state_dir(home.new_state_dir)
+
+
+WORK_PREFIX = "work-"
+
+
+def clear_leftover_work(home: DatasetHome) -> None:
+    """Delete the ``work-*`` directories a killed resume left directly under HOME (directories only)."""
+    for path in sorted(home.root.iterdir()):
+        if path.name.startswith(WORK_PREFIX) and path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path, ignore_errors=True)

@@ -57,3 +57,15 @@ def test_fhir_ledger_reads_only_listed_types(tmp_path: Path):
     got = fhir_ledger(tmp_path)
     assert list(got) == [("Patient", "p1")]
     assert got[("Patient", "p1")] == resource_hash({"resourceType": "Patient", "id": "p1"})
+
+
+def test_check_ledger_readable(tmp_path: Path):
+    from clinosim.simulator.state.ledger import check_ledger_readable
+
+    with pytest.raises(StateError, match="new HOME"):
+        check_ledger_readable(tmp_path)
+    write_ledger(Ledger(fhir={("Patient", "p"): "aa"}, records={"r": "11"}), tmp_path)
+    check_ledger_readable(tmp_path)
+    (tmp_path / LEDGER_FILE).write_bytes(b"not a database" * 100)
+    with pytest.raises(StateError, match="cannot be read"):
+        check_ledger_readable(tmp_path)

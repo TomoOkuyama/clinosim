@@ -100,8 +100,12 @@ def _encounter_los_days(record: CIFPatientRecord) -> int | None:
 
 
 # ---- _print_summary (moved from cli.py) ----
-def _print_summary(dataset: CIFDataset, output_dir: str) -> None:
-    """Print a summary report of generated data."""
+def _print_summary(dataset: CIFDataset, output_dir: str, *, whole_dataset: bool = False) -> None:
+    """Print a summary report of generated data.
+
+    With ``whole_dataset`` (a resume) the counts cover the whole dataset after the run, and ``output_dir`` holds
+    only the delta.
+    """
     from collections import Counter, defaultdict
 
     all_records = dataset.patients
@@ -112,6 +116,8 @@ def _print_summary(dataset: CIFDataset, output_dir: str) -> None:
 
     print(f"\n{'=' * 50}")
     print("  clinosim generation complete")
+    if whole_dataset:
+        print("  (counts below: the whole dataset after this run, not the delta)")
     print(f"{'=' * 50}")
     print(f"  Total records:  {len(all_records)}")
     print(f"    Inpatient:    {len(inpatients)} ({len(readmits)} readmissions)")
@@ -138,7 +144,7 @@ def _print_summary(dataset: CIFDataset, output_dir: str) -> None:
             avg_los = sum(los_by_disease[d]) / len(los_by_disease[d])
             print(f"    {d:30s} {n:4d}  (LOS avg {avg_los:.1f}d)")
 
-    print(f"\n  Output: {output_dir}/")
+    print(f"\n  {'Delta' if whole_dataset else 'Output'}: {output_dir}/")
 
 
 # ---- _run_quality_checks (moved from cli.py) ----

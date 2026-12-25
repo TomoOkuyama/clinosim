@@ -139,3 +139,18 @@ def test_chain_of_three(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     _resume(monkeypatch, home, "2025-06-17", dataset)
     _resume(monkeypatch, home, "2025-08-31", dataset)
     assert_same_dataset(long_dir, dataset)
+
+
+def test_csv_only_resume_delta_equals_long_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """With --format csv the delta holds cif/ and csv/ but no fhir_r4/, and applying it equals a long csv run."""
+    long_dir, home, dataset = tmp_path / "long", tmp_path / "H", tmp_path / "dataset"
+    base = ["--country", "US", "-p", "100", "-s", "42", "--start", "2025-01-01"]
+    _main(monkeypatch, *base, "--end", "2025-03-31", "--format", "csv", "-o", str(long_dir))
+    _main(monkeypatch, *base, "--end", "2025-02-28", "--format", "csv", "--save-state", str(home))
+    shutil.copytree(home / "deltas" / "2025-02-28", dataset)
+    _main(monkeypatch, "--resume", str(home), "--end", "2025-03-31")
+    delta = home / "deltas" / "2025-03-31"
+    assert (delta / "cif").is_dir() and (delta / "csv").is_dir()
+    assert not (delta / "fhir_r4").exists()
+    apply_delta(dataset, delta)
+    assert_same_dataset(long_dir, dataset)

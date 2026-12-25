@@ -35,7 +35,13 @@ from clinosim.simulator.state.checkpoint import (
     verify_files,
     write_checkpoint,
 )
-from clinosim.simulator.state.ledger import LEDGER_FILE, Ledger, read_ledger, write_ledger
+from clinosim.simulator.state.ledger import (
+    LEDGER_FILE,
+    NO_LEDGER_MESSAGE,
+    Ledger,
+    check_ledger_readable,
+    write_ledger,
+)
 from clinosim.simulator.state.resume import check_terminology
 from clinosim.simulator.state.store import capture_state, load_state, save_state
 from clinosim.types.config import SimulatorConfig
@@ -110,12 +116,12 @@ def check_restorable(directory: Path, *, hospital_config_path: str | None = None
     """Run every refusal of :func:`restore_forward_result` without loading any state file; returns the checkpoint.
 
     Lets a caller stop on a state it cannot restore before it writes anything. A state without a ledger is refused
-    too: a resume needs it to write the delta.
+    too: a resume needs it to write the delta. The ledger is only opened to check its tables, not loaded.
     """
     checkpoint = _check_restorable(directory, hospital_config_path, None)[0]
     if LEDGER_FILE not in checkpoint.files:
-        raise StateError("the saved state has no ledger; it was saved before delta output existed")
-    read_ledger(directory)
+        raise StateError(NO_LEDGER_MESSAGE)
+    check_ledger_readable(directory)
     return checkpoint
 
 
