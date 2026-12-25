@@ -104,7 +104,8 @@ def test_fhir_states_the_infusion_period(country: str) -> None:
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_the_two_fluorouracil_orders_keep_the_medication_invariants(country: str) -> None:
-    _, rec = _visit("FOLFOX", "C18", country)
+    patient, rec = _visit("FOLFOX", "C18", country)
+    patient.visit_ledger.chemo_marrow_scores.clear()  # tuple-keyed ledger notes are not JSON (Issue #4712)
     record = json.loads(json.dumps(asdict(rec), default=_jsonable))
     view = RecordView(record=record, snapshot=None)
     assert list(administration_violations(view)) == []
