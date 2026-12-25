@@ -1,6 +1,7 @@
 # What it is: How strongly a chemotherapy course lowers the patient's blood counts (neutrophils, other
-#   white cells and platelets) on each day of the treatment cycle, for the regimen of gemcitabine with
-#   nab-paclitaxel.
+#   white cells and platelets) on each day of the treatment cycle, for the regimens of gemcitabine with
+#   nab-paclitaxel, FOLFOX (oxaliplatin, fluorouracil, leucovorin), carboplatin with pemetrexed, and
+#   temozolomide.
 # Affects: The white-cell, neutrophil and platelet values in the lab results of patients on chemotherapy
 #   (they fall during the cycle and recover), and the chemotherapy dose decisions that read those
 #   counts.
@@ -15,7 +16,9 @@
 #   platelets in thousands per microlitre.
 # Source: ABRAXANE US label (set id 24d10449-2936-4cd3-b7db-a7683db721e4, 2022-10-31) and the Japanese
 #   insert (PMDA 400107_4240409D1023_1_17), plus StatPearls Neutrophilia (PMID 34033333) for the
-#   reference range; the day-by-day depths and the exponent are modelling choices.
+#   reference range; for the other regimens the oxaliplatin, ALIMTA, carboplatin and TEMODAR US labels
+#   read through openFDA (set ids and the quoted lines are in the notes below); the day-by-day
+#   depths and the exponent are modelling choices.
 # Terms: Myelosuppression = lowering of blood-cell production in the bone marrow by a drug. Neutropenia
 #   = too few neutrophils (infection-fighting cells). ANC = absolute neutrophil count. Cycle day = day
 #   counted from the first dose of a 28-day cycle (Days 1, 8, 15 are dose days). Grade 3-4 = severe
@@ -79,6 +82,60 @@
 #   `recovery_per_week`: a delayed Day 1 (the dose waits "until recovery", Table 4)
 #   is counted again a week later; the depth halves per week waited.
 #   `non_neutrophil_exponent`: half the log-fall.
+#
+# folfox — FOLFOX (oxaliplatin 85 mg/m2 with leucovorin and fluorouracil, Days 1 and 2 of a 14-day cycle).
+#   Oxaliplatin label (Meitheal, openFDA set id 11377169-7986-45b1-8298-6f0533efa3c3, effective
+#   2024-10-03), 6.1 Table 7 (laboratory-related adverse reactions, stage II-III colon cancer adjuvant
+#   trial, oxaliplatin with FU/LV, N=1108): neutropenia 79% (all grades) and 41% (grades 3 to 4),
+#   thrombocytopenia 77% and 2%; 5.3: "Grade 3 or 4 neutropenia occurred in 41% to 44% of patients",
+#   "Grade 3 or 4 thrombocytopenia occurred in 2% to 5%", and "Delay oxaliplatin until neutrophils are
+#   greater than or equal to 1.5 x 10^9/L and platelets are greater than or equal to 75 x 10^9/L".
+#   Fit (as for GemNabP, typical patient 4550 neutrophils /uL and 250 platelets x10^3/uL, any grade =
+#   below 2500 / 150, grade 3-4 = below 1000 / 50): neutrophils mu 0.211, sigma 0.898; platelets
+#   mu -0.368, sigma 0.411. The label gives no day-by-day count and no nadir day (a Japanese insert
+#   was not read), so the depth is a convention: the clinic's blood count is the Day 1 count (a Day 1
+#   of a later cycle comes 14 days after the last one), and its depth 0.4 makes 18% of those counts
+#   fall below 1500 neutrophils /uL, close to the 17.48% of mFOLFOX6 cycles delayed for a day-before
+#   count below 1.5 x 10^9/L read in the community-hospital study "A prespecified neutrophil count
+#   with adjuvant mFOLFOX6" (Cancer Manag Res, Dove Medical Press full text, read 2026-12-26; it states
+#   the cycle is every two weeks and the count is drawn the day before). That study reports no
+#   nadir day or grade 3-4 rate.
+#
+# carboplatin_pemetrexed — CarboPem (pemetrexed 500 mg/m2 then carboplatin AUC5, 21-day cycle).
+#   ALIMTA label (openFDA set id f5a860f3-37ec-429c-ae04-9c88d7c55c08, effective 2026-12-01), 6.1
+#   Table 3 (KEYNOTE-189, laboratory abnormalities worsened from baseline; placebo plus ALIMTA plus
+#   platinum chemotherapy arm, cisplatin or carboplatin by the investigator's choice): neutropenia 41%
+#   (all grades) and 19% (grade 3-4), thrombocytopenia 29% and 8%. The ALIMTA label's cisplatin
+#   combination (Table 4) gives lower rates (neutropenia 15%, thrombocytopenia 4%, grade 3-4) and is not
+#   used because carboplatin is the more marrow-toxic platinum drug here. 12.2: "the depth of the
+#   absolute neutrophil counts (ANC) nadir correlates with the systemic exposure to pemetrexed", "no
+#   cumulative effect ... on ANC nadir over multiple treatment cycles" (so every cycle has the same
+#   depth); 5.1: "Do not administer ALIMTA when the absolute neutrophil count is less than 1500
+#   cells/mm3 and platelets are less than 100,000 cells/mm3". Carboplatin label (Hospira, openFDA set id
+#   c3ae9880-44bb-4f4e-93d8-8a5e21708a30, effective 2024-06-20), 6: "The nadir usually occurs about day
+#   21 in patients receiving single agent therapy. By day 28, 90% of patients have platelet counts above
+#   100,000/mm3; 74% have neutrophil counts above 2,000/mm3", and
+#   single-agent grade 3-4 rates for the whole treatment (platelets below 50,000 in 25%, neutrophils
+#   below 1,000 in 16%). Fit to the KEYNOTE-189 rates: neutrophils mu -0.838, sigma 1.427;
+#   platelets mu -1.417, sigma 1.347. The nadir of the combination is not stated by either label;
+#   depth_by_day gives carboplatin's day 21 as the deepest day and the Day 1 of the next cycle
+#   (day 22) a convention of 0.5, since a cycle starts only when the counts allow it.
+#
+# temozolomide — temozolomide 150 mg/m2 on Days 1 to 5 of a 28-day cycle (adjuvant glioblastoma).
+#   TEMODAR label (Merck, openFDA set id 046a9011-3911-4d3f-a15f-fbb56d5aad56, effective 2026-02-20),
+#   5.1: "The median nadirs occurred at 26 days for platelets (range: 21 to 40 days) and 28 days for
+#   neutrophils (range: 1 to 44 days)", myelosuppression "usually occurred during the first few
+#   cycles of therapy and was generally not cumulative"; 6.1 Table 5 (the 5-day, 28-day schedule,
+#   refractory anaplastic astrocytoma, grade 3 to 4 laboratory abnormalities worsened from baseline):
+#   decreased platelets 19%, decreased neutrophils 14%, decreased leukocytes 11%; 2.1: the next
+#   cycle is not started until "ANC and platelet count exceed" 1.5 x 10^9/L and 100 x 10^9/L. The label
+#   gives no any-grade rate, so only the grade 3-4 point is fitted: neutrophils mu -0.677 and platelets
+#   mu -0.093 with the sigma of the gemcitabine fit borrowed (1.011 and 0.648). The Day 1 of the next
+#   cycle (day 29) follows the median nadir by 1 to 3 days; depth 0.4 is a convention, because the
+#   next cycle starts only after recovery above the thresholds (it makes 5% of Day 1 neutrophil
+#   counts fall below 1500 and 8% of platelet counts below 100).
+#   Not modelled for any of these regimens: Japanese inserts were not read, so Japan uses the same
+#   sensitivities; the sim does not delay a cycle for a low count except where a regimen has a dose rule.
 
 metadata:
   kind: reference
@@ -92,4 +149,25 @@ profiles:
     recovery_per_week: 0.5  # depth is multiplied by this for each week a dose is delayed
     neutrophil: {mu: 0.107, sigma: 1.011}  # log-normal sensitivity of the neutrophil count (mu = centre, sigma = spread)
     platelet: {mu: -0.255, sigma: 0.648}  # the same for platelets
+    non_neutrophil_exponent: 0.5
+  folfox:
+    depth_by_day: {1: 0.4}  # the pre-treatment count of a cycle is 14 days after the last one (convention, see notes)
+    first_cycle_day1_depth: 0.0
+    recovery_per_week: 0.5
+    neutrophil: {mu: 0.211, sigma: 0.898}  # fitted to the label's 41% grade 3-4 and 79% any-grade neutropenia
+    platelet: {mu: -0.368, sigma: 0.411}  # fitted to the label's 2% and 77% thrombocytopenia
+    non_neutrophil_exponent: 0.5
+  carboplatin_pemetrexed:
+    depth_by_day: {1: 0.5, 21: 1.0}  # carboplatin's nadir is about day 21 (label); Day 1 of the next cycle is day 22
+    first_cycle_day1_depth: 0.0
+    recovery_per_week: 0.5
+    neutrophil: {mu: -0.838, sigma: 1.427}  # fitted to 19% grade 3-4 and 41% any-grade neutropenia (KEYNOTE-189)
+    platelet: {mu: -1.417, sigma: 1.347}  # fitted to 8% and 29% thrombocytopenia
+    non_neutrophil_exponent: 0.5
+  temozolomide:
+    depth_by_day: {1: 0.4, 26: 1.0}  # the median platelet nadir is day 26 (label); Day 1 of the next cycle is day 29
+    first_cycle_day1_depth: 0.0
+    recovery_per_week: 0.5
+    neutrophil: {mu: -0.677, sigma: 1.011}  # reproduces the label's 14% grade 3-4 neutropenia; sigma borrowed
+    platelet: {mu: -0.093, sigma: 0.648}  # reproduces the label's 19% grade 3-4 thrombocytopenia; sigma borrowed
     non_neutrophil_exponent: 0.5
