@@ -113,8 +113,10 @@ def _count_decisions(
     decisions: dict[str, tuple[dict, CountDose]] = {}
     for ruleset in rulesets_for(rule, country):
         name = str(ruleset["name"])
-        decision = decide_count_dose(ruleset, day, counts, ledger.chemo_count_bands.get((cycle, 8, name)))
-        ledger.chemo_count_bands[(cycle, day, name)] = decision.band
+        decision = decide_count_dose(
+            ruleset, day, counts, ledger.chemo_count_bands.get((regimen, year, name, cycle, 8))
+        )
+        ledger.chemo_count_bands[(regimen, year, name, cycle, day)] = decision.band
         decisions[name] = (ruleset, decision)
     delayed = day == 1 and any_delay({n: d for n, (_, d) in decisions.items()})
     ledger.chemo_day1_delayed = delayed
