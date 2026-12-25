@@ -449,6 +449,19 @@ def _resolve_resume_settings(args: Any, parser: argparse.ArgumentParser, home: D
         parser.error(str(e))
 
 
+DELTA_PARTS = ("cif", "csv", "fhir_r4", "catalog")
+
+
+def _require_free_output(output: Path, home: DatasetHome) -> None:
+    """Refuse an output directory that is HOME itself or already holds delta files (logs at its root are fine)."""
+    if output.resolve() == home.root.resolve():
+        raise StateError(f"{output}: the output directory is the dataset home itself")
+    for part in DELTA_PARTS:
+        folder = output / part
+        if folder.is_dir() and any(p.is_file() for p in folder.rglob("*")):
+            raise StateError(f"{folder}: the output directory already holds files; choose an empty or new one")
+
+
 def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> None:
     """Continue the run saved in ``home`` to a later end date."""
     settings = _resolve_resume_settings(args, parser, home)
@@ -460,11 +473,12 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
     try:
         # Every refusal that needs no run comes before anything is written (the log, state.new, the outputs).
         check_restorable(home.state_dir, hospital_config_path=hospital_ops)
+        if args.output is None:
+            args.output = str(home.delta_dir(settings.end))
+        _require_free_output(Path(args.output), home)
         clear_leftover_new_state(home)
     except StateError as e:
         parser.error(str(e))
-    if args.output is None:
-        args.output = str(home.delta_dir(settings.end))
     print(
         f"clinosim simulate: resume {home.root}, population={settings.catchment_population}, seed={settings.seed}, "
         f"country={settings.country}, period={settings.first_start.isoformat()}~{settings.end.isoformat()} "
@@ -497,13 +511,28 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
             config=None,
             decision_arg=decision_arg,
         )
-        ledger = _write_delta(home, work, Path(args.output), settings)
+        staging = work / "delta"
+        ledger = _write_delta(home, work, staging, settings)
         add_ledger_to_state(home.new_state_dir, ledger)
+        _move_delta(staging, Path(args.output))  # only now, with every writer done, does the delta reach the output
     finally:
         shutil.rmtree(work, ignore_errors=True)
     commit_state(home)  # only now, with every output written, does the new state replace the old
     print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output)
+
+
+def _move_delta(staging: Path, output: Path) -> None:
+    """Move the delta parts and the notice from ``staging`` into ``output`` (their targets hold no files)."""
+    output.mkdir(parents=True, exist_ok=True)
+    for name in (*DELTA_PARTS, NOTICE_FILENAME):
+        source = staging / name
+        if not source.exists():
+            continue
+        target = output / name
+        if target.is_dir():
+            shutil.rmtree(target)
+        shutil.move(str(source), str(target))
 
 
 def _write_delta(home: DatasetHome, full: Path, output: Path, settings: ResumeSettings) -> Ledger:
