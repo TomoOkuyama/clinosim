@@ -247,6 +247,9 @@ def resume_forward(forward: ForwardResult, resume_from: date) -> None:
     The restore has set the perinatal tracker, so it is not reset here; the fired counters start afresh as in
     :func:`simulate_forward`.
     """
+    # A fresh process has not registered them (the first run did that in its own process); without them the loop
+    # and the finishing steps run no device, nursing, immunization or family-history enricher.
+    register_builtin_enrichers()
     fired_counters.reset()
     bounds = _derive_time_range_bounds(forward.config)
     months = _months_between((resume_from.year, resume_from.month), (bounds.end_y, bounds.end_m))
