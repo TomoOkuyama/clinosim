@@ -77,7 +77,7 @@ def resolve_resume(
     if formats is not None and normalize_formats(formats) != saved_formats:
         raise _refuse("--format", saved_formats, normalize_formats(formats))
     if jp_insurance is not None and jp_insurance != saved_jp:
-        raise _refuse("--jp-insurance-numbers", saved_jp, jp_insurance)
+        raise _refuse("--jp-insurance/--no-jp-insurance", saved_jp, jp_insurance)
     if end < saved_end:
         raise StateError(f"--end {end} is before the saved end {saved_end}")
 

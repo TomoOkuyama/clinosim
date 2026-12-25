@@ -85,7 +85,7 @@ def test_same_value_is_not_a_conflict() -> None:
         ("population", 2000, 1000, "--population"),
         ("start", date(2024, 5, 1), date(2024, 4, 1), "--start"),
         ("formats", ["csv"], ["fhir-r4", "cif"], "--format"),
-        ("jp_insurance", False, True, "--jp-insurance-numbers"),
+        ("jp_insurance", False, True, "--jp-insurance/--no-jp-insurance"),
     ],
 )
 def test_each_conflict_is_refused(option: str, given: object, saved: object, shown: str) -> None:

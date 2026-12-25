@@ -15,9 +15,15 @@ from clinosim.country_profile import country_profile
 from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats, seed_arg
 from clinosim.simulator.engine import run_beta, run_resume
 from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
-from clinosim.simulator.state.engine_state import save_engine_state
-from clinosim.simulator.state.home import DatasetHome, commit_state, prepare_fresh, prepare_resume
-from clinosim.simulator.state.resume import resolve_resume
+from clinosim.simulator.state.engine_state import check_restorable, save_engine_state
+from clinosim.simulator.state.home import (
+    DatasetHome,
+    clear_leftover_new_state,
+    commit_state,
+    prepare_fresh,
+    prepare_resume,
+)
+from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFDataset
 
@@ -409,18 +415,14 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
     _print_summary(dataset, args.output)
 
 
-def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> None:
-    """Continue the run saved in ``home`` to a later end date."""
+def _resolve_resume_settings(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> ResumeSettings:
+    """The settings of a resume from the options and the saved checkpoint; a refusal ends the command (exit 2)."""
     try:
         start_arg = date.fromisoformat(args.start) if args.start else None
-    except ValueError:
-        parser.error(f"--start {args.start!r} is not a date (YYYY-MM-DD)")
-    _, end_date = simulation_window(None, args.end, today=date.today())
-    try:
+        _, end_date = simulation_window(None, args.end, today=date.today())
         prepare_resume(home)
-        checkpoint = read_checkpoint(home.state_dir)
-        settings = resolve_resume(
-            checkpoint,
+        return resolve_resume(
+            read_checkpoint(home.state_dir),
             end=end_date,
             seed=args.seed,
             country=args.country,
@@ -429,15 +431,28 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
             formats=args.format,
             jp_insurance=args.jp_insurance,
         )
+    except ValueError as e:  # a date that does not parse
+        parser.error(f"--start or --end is not a date (YYYY-MM-DD): {e}")
     except StateError as e:
         parser.error(str(e))
+
+
+def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> None:
+    """Continue the run saved in ``home`` to a later end date."""
+    settings = _resolve_resume_settings(args, parser, home)
     if settings.nothing_to_do:  # decided before the log is configured: nothing is written
         print(f"Nothing to do: the saved state already ends on {settings.saved_end.isoformat()}")
         return
     enforce_fetched_content(settings.country)  # stop with guidance when a fetch-required source is missing
+    hospital_ops = getattr(args, "hospital_config", None)
+    try:
+        # Every refusal that needs no run comes before anything is written (the log, state.new, the outputs).
+        check_restorable(home.state_dir, hospital_config_path=hospital_ops)
+        clear_leftover_new_state(home)
+    except StateError as e:
+        parser.error(str(e))
     if args.output is None:
         args.output = str(home.delta_dir(settings.end))
-    hospital_ops = getattr(args, "hospital_config", None)
     print(
         f"clinosim simulate: resume {home.root}, population={settings.catchment_population}, seed={settings.seed}, "
         f"country={settings.country}, period={settings.first_start.isoformat()}~{settings.end.isoformat()} "

@@ -10,7 +10,9 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator import cli
+from clinosim.simulator.state import resume as resume_module
 
+OTHER_HOSPITAL = Path(__file__).resolve().parents[3] / "clinosim" / "config" / "hospital_small.yaml"
 FIRST_END = "2025-02-28"
 FIRST = [
     "--country",
@@ -133,3 +135,61 @@ def test_fresh_run_defaults_unchanged(
     assert "seed=42, country=US" in capsys.readouterr().out
     assert (out / "cif").is_dir()
     assert not (out / "fhir_r4").exists()
+
+
+def _snapshot(home: Path) -> dict[str, int]:
+    """Every path under ``home`` with its mtime."""
+    return {p.relative_to(home).as_posix(): p.stat().st_mtime_ns for p in sorted(home.rglob("*"))}
+
+
+def test_resume_refused_terminology_change_leaves_home_unchanged(
+    home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """A terminology change is refused (exit 2) before any log, output or state.new is created."""
+    saved = _checkpoint(home)["terminology"]
+    assert isinstance(saved, dict)
+    monkeypatch.setattr(resume_module, "terminology_identity", lambda country: {**saved, "snomed": "another-edition"})
+    before = _snapshot(home)
+    with pytest.raises(SystemExit) as exc:
+        _main(monkeypatch, "--resume", str(home), "--end", "2025-03-31")
+    assert exc.value.code == 2
+    assert "terminology snomed" in capsys.readouterr().err
+    assert _snapshot(home) == before
+
+
+def test_resume_refused_hospital_config_leaves_home_unchanged(
+    home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """A different --hospital-config is refused (exit 2) before anything is written."""
+    before = _snapshot(home)
+    with pytest.raises(SystemExit) as exc:
+        _main(monkeypatch, "--resume", str(home), "--end", "2025-03-31", "--hospital-config", str(OTHER_HOSPITAL))
+    assert exc.value.code == 2
+    assert "hospital_config_hash" in capsys.readouterr().err
+    assert _snapshot(home) == before
+
+
+@pytest.mark.parametrize("args", [["--end", FIRST_END], ["--end", "2025-03-31", "-s", "7"]])
+def test_resume_that_stops_leaves_a_planted_new_state_untouched(
+    args: list[str], home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stale state.new is cleared only when the run goes ahead, not on nothing-to-do or a refused option."""
+    stale = home / "state.new"
+    stale.mkdir()
+    (stale / "checkpoint.json").write_text("{}")
+    before = _snapshot(home)
+    try:
+        _main(monkeypatch, "--resume", str(home), *args)
+    except SystemExit as exc:
+        assert exc.code == 2
+    assert _snapshot(home) == before
+
+
+def test_resume_clears_a_planted_new_state_when_it_runs(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A stale state.new does not stop a resume that goes ahead."""
+    stale = home / "state.new"
+    stale.mkdir()
+    (stale / "checkpoint.json").write_text("{}")
+    _main(monkeypatch, "--resume", str(home), "--end", "2025-03-15")
+    assert not stale.exists()
+    assert _checkpoint(home)["end"] == "2025-03-15"

@@ -76,15 +76,19 @@ def commit_state(home: DatasetHome) -> None:
 
 
 def prepare_resume(home: DatasetHome) -> None:
-    """Get ``home`` ready to resume: it must hold a state; clear a leftover ``state.new``; check ``state.prev``.
+    """Refuse a ``home`` that cannot be resumed: no state, or a ``state.prev`` with a foreign file. Changes nothing.
 
     A ``state.prev`` holding a file that is not part of a saved state is refused now, so that
     :func:`commit_state` cannot fail after the outputs are written.
     """
     if not home.state_dir.is_dir():
         raise StateError(f"{home.root}: HOME holds no saved state")
-    _clear_state_dir(home.new_state_dir)
     if home.prev_state_dir.exists():
         unknown = sorted(p.name for p in home.prev_state_dir.iterdir() if p.name not in STATE_FILES)
         if unknown:
             raise StateError(f"{home.prev_state_dir} holds a file that is not part of a saved state: {unknown[0]}")
+
+
+def clear_leftover_new_state(home: DatasetHome) -> None:
+    """Delete the ``state.new`` a failed run left; call it right before the run writes its own."""
+    _clear_state_dir(home.new_state_dir)
