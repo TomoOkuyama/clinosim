@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
-from clinosim.simulator.cli_common import _FORMAT_ALIASES
+from clinosim.simulator.cli_common import normalize_formats
 from clinosim.simulator.state.checkpoint import Checkpoint, StateError, terminology_identity
 
 
@@ -29,9 +30,12 @@ class ResumeSettings:
         return self.end == self.saved_end
 
 
-def _normalise_formats(formats: list[str]) -> list[str]:
-    """Replace each format alias by its canonical name (``fhir`` becomes ``fhir-r4``)."""
-    return [_FORMAT_ALIASES.get(fmt, fmt) for fmt in formats]
+def _config_value(checkpoint: Checkpoint, key: str) -> Any:
+    """``checkpoint.config[key]``; a checkpoint without the key is refused naming it."""
+    try:
+        return checkpoint.config[key]
+    except KeyError:
+        raise StateError(f"the checkpoint's config has no {key!r}") from None
 
 
 def _refuse(option: str, saved: object, given: object) -> StateError:
@@ -55,23 +59,23 @@ def resolve_resume(
     A given value that differs from the saved one raises :class:`StateError` naming the option, the saved value and
     the given value. An ``end`` before the saved end is refused too.
     """
-    saved_seed = int(checkpoint.config["random_seed"])
-    saved_country = str(checkpoint.config["country"])
-    saved_jp = bool(checkpoint.config["jp_insurance_numbers"])
+    saved_seed = int(_config_value(checkpoint, "random_seed"))
+    saved_country = str(_config_value(checkpoint, "country"))
+    saved_jp = bool(_config_value(checkpoint, "jp_insurance_numbers"))
     saved_start = date.fromisoformat(checkpoint.first_start)
     saved_end = date.fromisoformat(checkpoint.end)
-    saved_formats = _normalise_formats(list(checkpoint.formats))
+    saved_formats = normalize_formats(list(checkpoint.formats))
 
     if seed is not None and seed != saved_seed:
         raise _refuse("--seed", saved_seed, seed)
-    if country is not None and country != saved_country:
+    if country is not None and country.casefold() != saved_country.casefold():
         raise _refuse("--country", saved_country, country)
     if population is not None and population != checkpoint.catchment_population:
         raise _refuse("--population", checkpoint.catchment_population, population)
     if start is not None and start != saved_start:
         raise _refuse("--start", saved_start, start)
-    if formats is not None and _normalise_formats(formats) != saved_formats:
-        raise _refuse("--format", saved_formats, _normalise_formats(formats))
+    if formats is not None and normalize_formats(formats) != saved_formats:
+        raise _refuse("--format", saved_formats, normalize_formats(formats))
     if jp_insurance is not None and jp_insurance != saved_jp:
         raise _refuse("--jp-insurance-numbers", saved_jp, jp_insurance)
     if end < saved_end:
@@ -92,7 +96,7 @@ def resolve_resume(
 
 def check_terminology(checkpoint: Checkpoint) -> None:
     """Refuse when the installed terminology differs from the saved identity; names the first source that differs."""
-    country = str(checkpoint.config["country"])
+    country = str(_config_value(checkpoint, "country"))
     now = terminology_identity(country)
     saved = checkpoint.terminology
     for source in sorted(set(saved) | set(now)):

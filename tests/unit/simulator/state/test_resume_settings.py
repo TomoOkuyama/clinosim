@@ -136,3 +136,22 @@ def test_terminology_unchanged_passes(monkeypatch: pytest.MonkeyPatch) -> None:
     """The same identity passes."""
     monkeypatch.setattr(resume, "terminology_identity", lambda country: {"snomed": "a"})
     check_terminology(_checkpoint())
+
+
+def test_country_is_compared_case_insensitively() -> None:
+    """``--country us`` is accepted for a US state, as a fresh run accepts it; a different country is refused."""
+    assert _resolve(country="us").country == "US"
+    with pytest.raises(StateError, match="--country"):
+        _resolve(country="jp")
+
+
+@pytest.mark.parametrize("key", ["random_seed", "country", "jp_insurance_numbers"])
+def test_checkpoint_config_missing_key_names_the_key(key: str) -> None:
+    """A checkpoint whose config lacks a key the resume reads is refused naming the key, not a bare KeyError."""
+    config = {"random_seed": 42, "country": "US", "jp_insurance_numbers": True}
+    del config[key]
+    with pytest.raises(StateError, match=key):
+        _resolve(_checkpoint(config=config))
+    if key == "country":  # the only key the terminology check reads
+        with pytest.raises(StateError, match=key):
+            check_terminology(_checkpoint(config=config))
