@@ -214,3 +214,25 @@ def test_fhir_delta_refuses_used_or_aliased_out_dir(tmp_path: Path):
     empty = tmp_path / "empty"
     empty.mkdir()
     write_fhir_delta(full, {}, empty, base_end="a", end="b")
+
+
+def test_ragged_csv_row_is_refused_naming_the_table(tmp_path: Path):
+    """A row with more fields than the header is an error that names the table, not a silently wrong hash."""
+    full = tmp_path / "full"
+    _write_full(
+        full, {"R1": _record("R1", ["E1"])}, csv_tables={"labs": [{"record_id": "R1", "patient_id": "P", "value": "1"}]}
+    )
+    with open(full / "csv" / "labs.csv", "a", encoding="utf-8") as f:
+        f.write("R1,P,1,extra\n")
+    with pytest.raises(ValueError, match="labs"):
+        record_hashes(full, ["csv"])
+
+
+def test_record_delta_accepts_an_existing_empty_patients_dir(tmp_path: Path):
+    """An out dir that already holds an empty cif/structural/patients is still fresh."""
+    full, out = tmp_path / "full", tmp_path / "out"
+    _write_full(full, {"R1": _record("R1", ["E1"])})
+    (out / "cif" / "structural" / "patients").mkdir(parents=True)
+    _, counts = write_record_delta(full, {}, out, formats=["cif"])
+    assert counts.new == 1
+    assert (out / "cif" / "structural" / "patients" / "R1.json").is_file()

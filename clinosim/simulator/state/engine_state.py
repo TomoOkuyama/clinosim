@@ -27,6 +27,7 @@ from clinosim.simulator.state.checkpoint import (
     check_build,
     check_classes,
     class_fingerprint,
+    file_sha256,
     hospital_config_hash,
     read_checkpoint,
     source_commit,
@@ -34,6 +35,7 @@ from clinosim.simulator.state.checkpoint import (
     verify_files,
     write_checkpoint,
 )
+from clinosim.simulator.state.ledger import LEDGER_FILE, Ledger, read_ledger, write_ledger
 from clinosim.simulator.state.resume import check_terminology
 from clinosim.simulator.state.store import capture_state, load_state, save_state
 from clinosim.types.config import SimulatorConfig
@@ -107,9 +109,25 @@ def _check_restorable(
 def check_restorable(directory: Path, *, hospital_config_path: str | None = None) -> Checkpoint:
     """Run every refusal of :func:`restore_forward_result` without loading any state file; returns the checkpoint.
 
-    Lets a caller stop on a state it cannot restore before it writes anything.
+    Lets a caller stop on a state it cannot restore before it writes anything. A state without a ledger is refused
+    too: a resume needs it to write the delta.
     """
-    return _check_restorable(directory, hospital_config_path, None)[0]
+    checkpoint = _check_restorable(directory, hospital_config_path, None)[0]
+    if LEDGER_FILE not in checkpoint.files:
+        raise StateError("the saved state has no ledger; it was saved before delta output existed")
+    read_ledger(directory)
+    return checkpoint
+
+
+def add_ledger_to_state(state_dir: Path, ledger: Ledger) -> None:
+    """Write ``ledger`` into the state directory and record its hash in ``checkpoint.json``.
+
+    The checkpoint's file list then covers the ledger, so ``verify_files`` checks it like every other state file.
+    """
+    write_ledger(ledger, state_dir)
+    checkpoint = read_checkpoint(state_dir)
+    checkpoint.files[LEDGER_FILE] = file_sha256(state_dir / LEDGER_FILE)
+    write_checkpoint(checkpoint, state_dir)
 
 
 def restore_forward_result(

@@ -5,17 +5,26 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
+import tempfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from clinosim.codes.fetched import enforce_fetched_content
+from clinosim.codes.notices import NOTICE_FILENAME
 from clinosim.country_profile import country_profile
 from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats, seed_arg
 from clinosim.simulator.engine import run_beta, run_resume
 from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
-from clinosim.simulator.state.engine_state import check_restorable, save_engine_state
+from clinosim.simulator.state.delta import (
+    ledger_from_output,
+    write_catalog_from_delta,
+    write_fhir_delta,
+    write_record_delta,
+)
+from clinosim.simulator.state.engine_state import add_ledger_to_state, check_restorable, save_engine_state
 from clinosim.simulator.state.home import (
     DatasetHome,
     clear_leftover_new_state,
@@ -23,6 +32,7 @@ from clinosim.simulator.state.home import (
     prepare_fresh,
     prepare_resume,
 )
+from clinosim.simulator.state.ledger import Ledger, read_ledger
 from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFDataset
@@ -410,6 +420,7 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
         decision_arg=decision_arg,
     )
     if home is not None:
+        add_ledger_to_state(home.new_state_dir, ledger_from_output(Path(args.output), args.format))
         commit_state(home)  # only now, with every output written, does the new state replace the old
         print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output)
@@ -475,15 +486,42 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         )
     except StateError as e:
         parser.error(str(e))
-    _write_outputs(
-        dataset,
-        output=args.output,
-        formats=settings.formats,
-        country=settings.country,
-        seed=settings.seed,
-        config=None,
-        decision_arg=decision_arg,
-    )
+    work = Path(tempfile.mkdtemp(prefix="work-", dir=home.root))
+    try:
+        _write_outputs(
+            dataset,
+            output=str(work),
+            formats=settings.formats,
+            country=settings.country,
+            seed=settings.seed,
+            config=None,
+            decision_arg=decision_arg,
+        )
+        ledger = _write_delta(home, work, Path(args.output), settings)
+        add_ledger_to_state(home.new_state_dir, ledger)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     commit_state(home)  # only now, with every output written, does the new state replace the old
     print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output)
+
+
+def _write_delta(home: DatasetHome, full: Path, output: Path, settings: ResumeSettings) -> Ledger:
+    """Write what differs from the saved run into ``output``; returns the ledger of the full output in ``full``."""
+    previous = read_ledger(home.state_dir)
+    base_end, end = settings.saved_end.isoformat(), settings.end.isoformat()
+    fhir: dict[tuple[str, str], str] = {}
+    n_new = n_changed = n_deleted = 0
+    if "fhir-r4" in settings.formats:
+        fhir, counts = write_fhir_delta(full / "fhir_r4", previous.fhir, output / "fhir_r4", base_end=base_end, end=end)
+        write_catalog_from_delta(output / "fhir_r4")
+        n_new, n_changed, n_deleted = counts.new, counts.changed, counts.deleted
+    records, record_counts = write_record_delta(full, previous.records, output, formats=settings.formats)
+    notice = full / NOTICE_FILENAME
+    if notice.is_file():
+        shutil.copyfile(notice, output / NOTICE_FILENAME)
+    print(
+        f"  delta: {n_new} new, {n_changed} changed, {n_deleted} deleted resources; "
+        f"{record_counts.new} new, {record_counts.changed} changed, {record_counts.deleted} deleted records"
+    )
+    return Ledger(fhir=fhir, records=records)
