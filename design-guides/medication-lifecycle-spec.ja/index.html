@@ -4469,6 +4469,11 @@
 <td><code>tests/unit/modules/order/test_antibiotic_step_down_rest_4112.py</code></td>
 </tr>
 <tr>
+<td>経過の型 (<code>treatment_modifications.&lt;日&gt;.start</code>、注文 ID <code>ORD-&lt;受診&gt;-START-D&lt;日&gt;-...</code>、腎機能による用量変更を含む) が開始した点滴抗菌薬は、退院ではなく患者の改善で終わる (Issue #4721): 各病院日の開始時に、自身の治療が丸 4 日を超えており、直前 24 時間の測定がすべて <code>sepsis_clinical_stability</code> (<code>antibiotic_step_down.yaml</code> の基準の組) を満たすとき、その日の開始時に注文が終わる (<code>administer_until</code>)。酸素投与中・意識が清明でない患者は続ける。出典とモデルの取り決めは <code>modules/order/reference_data/archetype_antibiotic_course.yaml</code> に引用している (Surviving Sepsis Campaign 2021 推奨 29、Tokyo Guidelines 2018)。経口への切り替え (上の行) は、経過の型がその日にコースの抗菌薬を中止する、またはそれに置き換わる薬を開始する日と、その前日 (型の日は 1 日早く起こりうる) には判定しない。経口へ切り替えた数時間後に抗菌薬の強化が続くことはない (Issue #4717)。乱数は引かない。</td>
+<td><code>modules/order/archetype_antibiotic_course.py</code>、<code>simulator/daily_loop.py::_end_responding_archetype_antibiotics</code></td>
+<td><code>tests/unit/modules/order/test_archetype_antibiotic_course_4721.py</code></td>
+</tr>
+<tr>
 <td>添付文書が初回投与量を定める腎機能調整の抗菌薬 (<code>first_dose_unchanged</code>: 米国のバンコマイシン・セファゾリン・レボフロキサシン・アズトレオナム・セフェピム、日本のレボフロキサシン。Issue #3961、#3971。<code>Order.renal_first_dose</code>) の、指示どおりの初回投与のあとの投与は、初回投与から調整後の区分の投与間隔ずつ離し、初回投与と同じ時刻に、オーダーの日もそれ以後も投与する (Issue #4115): 初回投与はオーダー時刻以後の最初の枠、または他の初回投与と同じく定時から外れた時刻に投与し、その後は初回投与に区分の間隔の整数倍を加えた時刻に投与する (上の行と同じ起点 <code>anchored_dose_times</code>)。添付文書は初回投与後の間隔を述べている: アズトレオナムは「6、8 又は 12 時間の通常の固定した間隔」、セファゾリンは「初回の負荷投与」のあと「12 時間ごと」または「18〜24 時間ごと」、レボフロキサシンは「750 mg を初回、その後 500 mg を 48 時間ごと」、日本のレボフロキサシンは「初日500mgを1回、2日目以降250mgを1日に1回」。バンコマイシンの表とセフェピムの表は、初回投与のあとの 1 日量と 24 時間ごとの維持の用法を示す。米国のアズトレオナム 2 g を 16:48 に投与したあとの 1 g は、3 時間 12 分後の 20:00 の枠ではなく 00:48 に投与し、1 日 1 回以下の区分は、枠の次の定時ではなく初回投与から 1 間隔後に最初の維持投与を行う。初回投与の日は、初回投与より後の区分の投与だけを同じ日に行い、1 日 1 回以下の区分はその日には初回投与だけを行う。上の行の半間隔の間隔のあけ方は適用しない。乱数は引かない。</td>
 <td><code>modules/order/mar_schedule.py</code> (<code>anchored_dose_times</code>)、<code>modules/order/mar.py</code> (<code>generate_mar</code>)</td>
 <td><code>tests/unit/modules/renal/test_renal_first_dose_spacing_4115.py</code></td>
