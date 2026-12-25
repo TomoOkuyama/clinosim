@@ -169,13 +169,18 @@ def source_commit() -> str | None:
     return done.stdout.strip() or None
 
 
+_BUILD_HINT = "a state can be resumed only by the clinosim version and commit that saved it"
+
+
 def check_build(checkpoint: Checkpoint) -> None:
     """Refuse a checkpoint written by another version, or another commit when both are known (imports nothing)."""
     if checkpoint.clinosim_version != clinosim.__version__:
-        raise StateError(f"clinosim_version: saved {checkpoint.clinosim_version!r}, current {clinosim.__version__!r}")
+        raise StateError(
+            f"clinosim_version: saved {checkpoint.clinosim_version!r}, current {clinosim.__version__!r}; {_BUILD_HINT}"
+        )
     current = source_commit()
     if checkpoint.commit is not None and current is not None and checkpoint.commit != current:
-        raise StateError(f"commit: saved {checkpoint.commit}, current {current}")
+        raise StateError(f"commit: saved {checkpoint.commit}, current {current}; {_BUILD_HINT}")
 
 
 def check_classes(checkpoint: Checkpoint) -> None:

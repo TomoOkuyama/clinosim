@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import argparse
+import contextlib
 import dataclasses
+import io
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 import clinosim
+from clinosim.simulator import cli_simulate
 from clinosim.simulator.state import resume
 from clinosim.simulator.state.checkpoint import CHECKPOINT_SCHEMA, Checkpoint, StateError, class_fingerprint
+from clinosim.simulator.state.home import DatasetHome
 from clinosim.simulator.state.resume import ResumeSettings, check_terminology, resolve_resume
 
 _SAVED_END = date(2025, 3, 31)
@@ -155,3 +161,41 @@ def test_checkpoint_config_missing_key_names_the_key(key: str) -> None:
     if key == "country":  # the only key the terminology check reads
         with pytest.raises(StateError, match=key):
             check_terminology(_checkpoint(config=config))
+
+
+@pytest.mark.parametrize("field", ["first_start", "end"])
+def test_checkpoint_with_unparsable_date_names_the_field(field: str) -> None:
+    """A checkpoint date that does not parse is a StateError naming the field, not a bare ValueError."""
+    with pytest.raises(StateError, match=field):
+        _resolve(_checkpoint(**{field: "not-a-date"}))
+
+
+def _resume_args(**over: Any) -> argparse.Namespace:
+    """Parsed options of ``simulate --resume`` with nothing given except ``over``."""
+    base: dict[str, Any] = dict(
+        start=None, end="2025-06-30", seed=None, country=None, population=None, format=None, jp_insurance=None
+    )
+    base.update(over)
+    return argparse.Namespace(**base)
+
+
+def test_bad_option_date_is_reported_as_a_date_error(tmp_path: Path) -> None:
+    """A --end that does not parse ends the command with the date message."""
+    parser = argparse.ArgumentParser()
+    with pytest.raises(SystemExit), contextlib.redirect_stderr(io.StringIO()) as err:
+        cli_simulate._resolve_resume_settings(_resume_args(end="soon"), parser, DatasetHome(tmp_path))
+    assert "is not a date" in err.getvalue()
+
+
+def test_value_error_after_date_parsing_is_not_called_a_date_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A ValueError from the state side is not mislabelled as a bad --start/--end."""
+
+    def boom(home: object) -> None:
+        raise ValueError("internal problem")
+
+    monkeypatch.setattr(cli_simulate, "prepare_resume", boom)
+    parser = argparse.ArgumentParser()
+    with pytest.raises(ValueError, match="internal problem"):
+        cli_simulate._resolve_resume_settings(_resume_args(), parser, DatasetHome(tmp_path))

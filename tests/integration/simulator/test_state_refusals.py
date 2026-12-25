@@ -132,7 +132,9 @@ def test_class_outside_clinosim_in_checkpoint_refused(copy: Path) -> None:
 
 def test_hospital_config_mismatch_refused(saved: Path) -> None:
     """Restoring with another hospital configuration file is refused."""
-    with pytest.raises(StateError, match="hospital_config_hash"):
+    with pytest.raises(
+        StateError, match="hospital_config_hash: saved .*current .*--hospital-config the first run used"
+    ):
         restore_forward_result(saved, hospital_config_path=str(HOSPITAL_CONFIG))
 
 

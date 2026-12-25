@@ -69,13 +69,15 @@ def test_version_mismatch_refused() -> None:
     with pytest.raises(StateError) as err:
         cp.check_build(_make(clinosim_version="0.0.0"))
     assert "0.0.0" in str(err.value) and clinosim.__version__ in str(err.value)
+    assert "only by the clinosim version and commit that saved it" in str(err.value)
 
 
 def test_commit_mismatch_refused_only_when_both_known(monkeypatch: pytest.MonkeyPatch) -> None:
     """A commit differs only matters when the saved and the current commit are both known."""
     monkeypatch.setattr(cp, "source_commit", lambda: "a" * 40)
-    with pytest.raises(StateError, match="commit"):
+    with pytest.raises(StateError, match="commit") as err:
         cp.check_build(_make(commit="b" * 40))
+    assert "only by the clinosim version and commit that saved it" in str(err.value)
     cp.check_build(_make(commit=None))
 
 

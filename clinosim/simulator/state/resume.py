@@ -38,6 +38,14 @@ def _config_value(checkpoint: Checkpoint, key: str) -> Any:
         raise StateError(f"the checkpoint's config has no {key!r}") from None
 
 
+def _checkpoint_date(value: str, field: str) -> date:
+    """A date stored in the checkpoint; one that does not parse is refused naming the field."""
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise StateError(f"the checkpoint's {field} is not a date (YYYY-MM-DD): {value!r}") from None
+
+
 def _refuse(option: str, saved: object, given: object) -> StateError:
     """The refusal of an option that conflicts with the saved state."""
     return StateError(f"{option}: saved {saved}, given {given}")
@@ -62,8 +70,8 @@ def resolve_resume(
     saved_seed = int(_config_value(checkpoint, "random_seed"))
     saved_country = str(_config_value(checkpoint, "country"))
     saved_jp = bool(_config_value(checkpoint, "jp_insurance_numbers"))
-    saved_start = date.fromisoformat(checkpoint.first_start)
-    saved_end = date.fromisoformat(checkpoint.end)
+    saved_start = _checkpoint_date(checkpoint.first_start, "first_start")
+    saved_end = _checkpoint_date(checkpoint.end, "end")
     saved_formats = normalize_formats(list(checkpoint.formats))
 
     if seed is not None and seed != saved_seed:

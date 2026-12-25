@@ -420,6 +420,9 @@ def _resolve_resume_settings(args: Any, parser: argparse.ArgumentParser, home: D
     try:
         start_arg = date.fromisoformat(args.start) if args.start else None
         _, end_date = simulation_window(None, args.end, today=date.today())
+    except ValueError as e:  # a date that does not parse
+        parser.error(f"--start or --end is not a date (YYYY-MM-DD): {e}")
+    try:
         prepare_resume(home)
         return resolve_resume(
             read_checkpoint(home.state_dir),
@@ -431,8 +434,6 @@ def _resolve_resume_settings(args: Any, parser: argparse.ArgumentParser, home: D
             formats=args.format,
             jp_insurance=args.jp_insurance,
         )
-    except ValueError as e:  # a date that does not parse
-        parser.error(f"--start or --end is not a date (YYYY-MM-DD): {e}")
     except StateError as e:
         parser.error(str(e))
 
