@@ -123,8 +123,11 @@ class CIFReader:
                 cif_dir,
             )
 
-    def iter_patients(self) -> Iterator[dict[str, Any]]:
-        """Yield each patient record dict, merging narrative content in-place."""
+    def iter_records(self) -> Iterator[tuple[str, dict[str, Any]]]:
+        """Yield ``(record key, record dict)`` for each record, narrative merged in-place.
+
+        The key is the stem of the structural file (``structural/patients/<key>.json``), in sorted file order.
+        """
         if not os.path.isdir(self.structural_dir):
             raise FileNotFoundError(f"CIF structural directory not found: {self.structural_dir}")
         for filename in sorted(os.listdir(self.structural_dir)):
@@ -133,6 +136,11 @@ class CIFReader:
             with open(os.path.join(self.structural_dir, filename), encoding="utf-8") as f:
                 record = json.load(f)
             self._merge_narrative_into(record)
+            yield filename[: -len(".json")], record
+
+    def iter_patients(self) -> Iterator[dict[str, Any]]:
+        """Yield each patient record dict, merging narrative content in-place."""
+        for _key, record in self.iter_records():
             yield record
 
     def _merge_narrative_into(self, record: dict[str, Any]) -> None:

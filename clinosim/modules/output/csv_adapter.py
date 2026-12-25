@@ -65,7 +65,29 @@ def convert_cif_to_csv(
     cs_rows: list[dict] = []
     cl_rows: list[dict] = []
 
-    for record in reader.iter_patients():
+    tables = [
+        patients_rows,
+        encounters_rows,
+        diagnoses_rows,
+        labs_rows,
+        vitals_rows,
+        orders_rows,
+        mar_rows,
+        proc_rows,
+        rehab_rows,
+        io_rows,
+        adl_rows,
+        nursing_rows,
+        rx_rows,
+        microbiology_rows,
+        imm_rows,
+        fh_rows,
+        cs_rows,
+        cl_rows,
+    ]
+
+    for record_id, record in reader.iter_records():
+        starts = [len(t) for t in tables]
         patient = record.get("patient", {})
         patient_id = patient.get("patient_id", "")
 
@@ -451,6 +473,11 @@ def convert_cif_to_csv(
                     }
                 )
 
+        # Every row written for this record carries the record's key
+        for table, start in zip(tables, starts, strict=True):
+            for i in range(start, len(table)):
+                table[i] = _with_record_id(table[i], record_id)
+
     # Write CSVs
     _write_csv(os.path.join(output_dir, "patients.csv"), patients_rows)
     _write_csv(os.path.join(output_dir, "encounters.csv"), encounters_rows)
@@ -470,6 +497,16 @@ def convert_cif_to_csv(
     _write_csv(os.path.join(output_dir, "family_history.csv"), fh_rows)
     _write_csv(os.path.join(output_dir, "code_status.csv"), cs_rows)
     _write_csv(os.path.join(output_dir, "care_level.csv"), cl_rows)
+
+
+def _with_record_id(row: dict, record_id: str) -> dict:
+    """``row`` with ``record_id`` placed right after ``patient_id`` (first column when the row has none)."""
+    out: dict = {} if "patient_id" in row else {"record_id": record_id}
+    for k, v in row.items():
+        out[k] = v
+        if k == "patient_id":
+            out["record_id"] = record_id
+    return out
 
 
 def _lab_coding(lab: dict, country: str) -> tuple[str, str]:
