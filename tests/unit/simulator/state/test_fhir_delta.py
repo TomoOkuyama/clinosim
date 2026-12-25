@@ -1,0 +1,95 @@
+"""The FHIR delta: only new and changed resources, the dropped ids, the manifest and the catalog."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from clinosim.simulator.state.delta import write_catalog_from_delta, write_fhir_delta
+from clinosim.simulator.state.ledger import fhir_ledger, resource_hash
+
+
+def _write_full(directory: Path, resources: list[dict]) -> None:
+    directory.mkdir(parents=True)
+    types: list[str] = []
+    for r in resources:
+        if r["resourceType"] not in types:
+            types.append(r["resourceType"])
+    for t in types:
+        lines = [json.dumps(r, ensure_ascii=False) for r in resources if r["resourceType"] == t]
+        (directory / f"{t}.ndjson").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    manifest = {
+        "transactionTime": "2026-12-25T00:00:00Z",
+        "request": "x",
+        "output": [{"type": t, "url": f"{t}.ndjson"} for t in types],
+    }
+    (directory / "manifest.json").write_text(json.dumps(manifest))
+    (directory / "_generator_metadata.json").write_text(json.dumps({"v": 1}))
+
+
+P1 = {"resourceType": "Patient", "id": "p1", "gender": "male"}
+P2 = {"resourceType": "Patient", "id": "p2", "gender": "female"}
+P2_NEW = {"resourceType": "Patient", "id": "p2", "gender": "other"}
+P3 = {"resourceType": "Patient", "id": "p3", "gender": "male"}
+E1 = {"resourceType": "Encounter", "id": "e1", "status": "finished"}
+
+
+def test_fhir_delta_new_changed_deleted(tmp_path: Path):
+    full = tmp_path / "full"
+    _write_full(full, [P1, P2_NEW, P3, E1])
+    previous = {
+        ("Patient", "p1"): resource_hash(P1),
+        ("Patient", "p2"): resource_hash(P2),
+        ("Encounter", "e1"): resource_hash(E1),
+        ("Encounter", "e0"): "gone",
+    }
+    out = tmp_path / "out"
+    ledger, counts = write_fhir_delta(full, previous, out, base_end="2026-01-01", end="2026-02-01")
+    assert (counts.new, counts.changed, counts.deleted) == (1, 1, 1)
+    lines = [json.loads(x) for x in (out / "Patient.ndjson").read_text().splitlines()]
+    assert lines == [P2_NEW, P3]
+    assert not (out / "Encounter.ndjson").exists()
+    assert [json.loads(x) for x in (out / "_deleted.ndjson").read_text().splitlines()] == [
+        {"resourceType": "Encounter", "id": "e0"}
+    ]
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["output"] == [{"type": "Patient", "url": "Patient.ndjson"}]
+    assert manifest["transactionTime"] == "2026-12-25T00:00:00Z"
+    assert manifest["incremental"] == {
+        "base_end": "2026-01-01",
+        "end": "2026-02-01",
+        "new": 1,
+        "changed": 1,
+        "deleted": 1,
+    }
+    assert (out / "_generator_metadata.json").read_text() == '{"v": 1}'
+    assert ledger == fhir_ledger(full)
+
+
+def test_no_deletions_writes_no_deleted_file(tmp_path: Path):
+    full = tmp_path / "full"
+    _write_full(full, [P1])
+    out = tmp_path / "out"
+    _, counts = write_fhir_delta(full, {("Patient", "p1"): resource_hash(P1)}, out, base_end="a", end="b")
+    assert (counts.new, counts.changed, counts.deleted) == (0, 0, 0)
+    assert not (out / "_deleted.ndjson").exists()
+    assert json.loads((out / "manifest.json").read_text())["output"] == []
+
+
+def test_catalog_from_delta_only_counts_delta_resources(tmp_path: Path):
+    def cond(i: str, code: str) -> dict:
+        return {
+            "resourceType": "Condition",
+            "id": i,
+            "code": {"coding": [{"system": "http://snomed.info/sct", "code": code, "display": "d"}]},
+        }
+
+    full = tmp_path / "full"
+    fhir_old, fhir_new = cond("c1", "111"), cond("c2", "222")
+    _write_full(full, [fhir_old, fhir_new])
+    out = tmp_path / "run" / "fhir_r4"
+    write_fhir_delta(full, {("Condition", "c1"): resource_hash(fhir_old)}, out, base_end="a", end="b")
+    write_catalog_from_delta(out)
+    text = (tmp_path / "run" / "catalog" / "codes-used.ndjson").read_text()
+    codes = {json.loads(x)["code"] for x in text.splitlines()}
+    assert "222" in codes and "111" not in codes
