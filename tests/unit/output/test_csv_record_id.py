@@ -12,7 +12,7 @@ from clinosim.modules.output.csv_adapter import convert_cif_to_csv
 pytestmark = pytest.mark.unit
 
 
-def _record(enc_id: str, with_family: bool = False) -> dict:
+def _cif_file(enc_id: str, with_family: bool = False) -> dict:
     rec: dict = {
         "patient": {"patient_id": "P1", "name": {"family_name": "A"}},
         "encounters": [{"encounter_id": enc_id, "encounter_type": "outpatient", "admission_datetime": "2026-01-01"}],
@@ -38,7 +38,7 @@ def _make_cif(tmp_path) -> tuple[str, str]:
     os.makedirs(pdir)
     for key in ("ENC-A", "ENC-B"):
         with open(os.path.join(pdir, key + ".json"), "w") as f:
-            json.dump(_record(key, with_family=True), f)
+            json.dump(_cif_file(key, with_family=True), f)
     return cif, str(tmp_path / "out")
 
 

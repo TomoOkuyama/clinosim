@@ -19,7 +19,7 @@ from clinosim.simulator.state.delta import (
 VERSION = "template"
 
 
-def _record(key: str, enc_ids: list[str], note: str = "a") -> dict:
+def _cif_file(key: str, enc_ids: list[str], note: str = "a") -> dict:
     return {
         "patient": {"id": key, "note": note},
         "encounters": [{"encounter_id": enc_ids[0]}] if enc_ids else [],
@@ -63,7 +63,7 @@ def _rows(path: Path) -> list[dict]:
 
 
 def test_record_narrative_dirs_walk():
-    rec = _record("r", ["ENC-A", "ENC-VAX-B", "ENC-A"])
+    rec = _cif_file("r", ["ENC-A", "ENC-VAX-B", "ENC-A"])
     assert record_narrative_dirs(rec) == ["ENC-A", "ENC-VAX-B"]
     assert record_narrative_dirs({"documents": []}) == []
     # encounters[0] counts only when the record has document stubs, as in CIFReader
@@ -73,12 +73,12 @@ def test_record_narrative_dirs_walk():
 
 def test_record_delta_new_changed_deleted(tmp_path: Path):
     old = tmp_path / "old"
-    _write_full(old, {"a": _record("a", ["E1"]), "b": _record("b", ["E2"]), "c": _record("c", ["E3"])})
+    _write_full(old, {"a": _cif_file("a", ["E1"]), "b": _cif_file("b", ["E2"]), "c": _cif_file("c", ["E3"])})
     previous = record_hashes(old, ["cif"])
     new = tmp_path / "new"
     _write_full(
         new,
-        {"a": _record("a", ["E1"]), "b": _record("b", ["E2"], note="changed"), "d": _record("d", ["E4"])},
+        {"a": _cif_file("a", ["E1"]), "b": _cif_file("b", ["E2"], note="changed"), "d": _cif_file("d", ["E4"])},
         narratives={"E4/doc.json": "{}"},
     )
     out = tmp_path / "out"
@@ -103,7 +103,7 @@ def test_record_delta_new_changed_deleted(tmp_path: Path):
 
 
 def test_narrative_only_change_marks_record_changed(tmp_path: Path):
-    rec = {"a": _record("a", ["E1"])}
+    rec = {"a": _cif_file("a", ["E1"])}
     old = tmp_path / "old"
     _write_full(old, rec, narratives={"E1/d.json": "one"})
     previous = record_hashes(old, ["cif"])
@@ -118,7 +118,7 @@ def test_record_narratives_include_companion_encounters(tmp_path: Path):
     full = tmp_path / "full"
     _write_full(
         full,
-        {"a": _record("a", ["ENC-A", "ENC-VAX-B"])},
+        {"a": _cif_file("a", ["ENC-A", "ENC-VAX-B"])},
         narratives={"ENC-A/x.json": "x", "ENC-VAX-B/y.json": "y", "ENC-OTHER/z.json": "z"},
     )
     out = tmp_path / "out"
@@ -136,7 +136,7 @@ def test_family_history_rows_move_with_first_record(tmp_path: Path):
         ],
         "lab": [{"record_id": "p-r2", "patient_id": "P", "value": "l1"}],
     }
-    _write_full(old, {"p-r2": _record("p-r2", ["E2"])}, csv_tables=old_rows)
+    _write_full(old, {"p-r2": _cif_file("p-r2", ["E2"])}, csv_tables=old_rows)
     previous = record_hashes(old, ["cif", "csv"])
     new = tmp_path / "new"
     new_rows = {
@@ -146,7 +146,7 @@ def test_family_history_rows_move_with_first_record(tmp_path: Path):
         ],
         "lab": [{"record_id": "p-r2", "patient_id": "P", "value": "l1"}],
     }
-    _write_full(new, {"p-r1": _record("p-r1", ["E1"]), "p-r2": _record("p-r2", ["E2"])}, csv_tables=new_rows)
+    _write_full(new, {"p-r1": _cif_file("p-r1", ["E1"]), "p-r2": _cif_file("p-r2", ["E2"])}, csv_tables=new_rows)
     out = tmp_path / "out"
     _, counts = write_record_delta(new, previous, out, formats=["cif", "csv"])
     assert (counts.new, counts.changed, counts.deleted) == (1, 1, 0)
@@ -162,7 +162,7 @@ def test_family_history_rows_move_with_first_record(tmp_path: Path):
 def test_csv_delta_skipped_without_csv_format(tmp_path: Path):
     full = tmp_path / "full"
     _write_full(
-        full, {"a": _record("a", ["E1"])}, csv_tables={"lab": [{"record_id": "a", "patient_id": "P", "value": "1"}]}
+        full, {"a": _cif_file("a", ["E1"])}, csv_tables={"lab": [{"record_id": "a", "patient_id": "P", "value": "1"}]}
     )
     out = tmp_path / "out"
     write_record_delta(full, {}, out, formats=["cif"])
@@ -172,14 +172,14 @@ def test_csv_delta_skipped_without_csv_format(tmp_path: Path):
 def test_record_hash_includes_csv_rows_only_with_csv_format(tmp_path: Path):
     full = tmp_path / "full"
     _write_full(
-        full, {"a": _record("a", ["E1"])}, csv_tables={"lab": [{"record_id": "a", "patient_id": "P", "value": "1"}]}
+        full, {"a": _cif_file("a", ["E1"])}, csv_tables={"lab": [{"record_id": "a", "patient_id": "P", "value": "1"}]}
     )
     assert record_hashes(full, ["cif"]) != record_hashes(full, ["cif", "csv"])
 
 
 def test_record_delta_refuses_used_or_aliased_out_dir(tmp_path: Path):
     full = tmp_path / "full"
-    _write_full(full, {"a": _record("a", ["E1"])}, csv_tables={"lab": []})
+    _write_full(full, {"a": _cif_file("a", ["E1"])}, csv_tables={"lab": []})
     with pytest.raises(ValueError):
         write_record_delta(full, {}, full, formats=["cif"])
     with pytest.raises(ValueError):
@@ -220,7 +220,9 @@ def test_ragged_csv_row_is_refused_naming_the_table(tmp_path: Path):
     """A row with more fields than the header is an error that names the table, not a silently wrong hash."""
     full = tmp_path / "full"
     _write_full(
-        full, {"R1": _record("R1", ["E1"])}, csv_tables={"labs": [{"record_id": "R1", "patient_id": "P", "value": "1"}]}
+        full,
+        {"R1": _cif_file("R1", ["E1"])},
+        csv_tables={"labs": [{"record_id": "R1", "patient_id": "P", "value": "1"}]},
     )
     with open(full / "csv" / "labs.csv", "a", encoding="utf-8") as f:
         f.write("R1,P,1,extra\n")
@@ -231,7 +233,7 @@ def test_ragged_csv_row_is_refused_naming_the_table(tmp_path: Path):
 def test_record_delta_accepts_an_existing_empty_patients_dir(tmp_path: Path):
     """An out dir that already holds an empty cif/structural/patients is still fresh."""
     full, out = tmp_path / "full", tmp_path / "out"
-    _write_full(full, {"R1": _record("R1", ["E1"])})
+    _write_full(full, {"R1": _cif_file("R1", ["E1"])})
     (out / "cif" / "structural" / "patients").mkdir(parents=True)
     _, counts = write_record_delta(full, {}, out, formats=["cif"])
     assert counts.new == 1

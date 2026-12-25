@@ -10,7 +10,7 @@ import pytest
 from tests.support.outputs import apply_delta, assert_same_dataset
 
 
-def _record(*enc_ids: str) -> str:
+def _cif_file(*enc_ids: str) -> str:
     return json.dumps(
         {"encounters": [{"encounter_id": enc_ids[0]}], "documents": [{"encounter_id": e} for e in enc_ids]}
     )
@@ -20,7 +20,7 @@ def _dataset(root: Path, records: dict[str, tuple[str, ...]], docs: dict[str, st
     patients = root / "cif" / "structural" / "patients"
     patients.mkdir(parents=True)
     for key, encs in records.items():
-        (patients / f"{key}.json").write_text(_record(*encs), encoding="utf-8")
+        (patients / f"{key}.json").write_text(_cif_file(*encs), encoding="utf-8")
     (root / "cif" / "narratives").mkdir(parents=True)
     (root / "cif" / "narratives" / "current_version.txt").write_text("template", encoding="utf-8")
     for enc, text in docs.items():

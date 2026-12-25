@@ -6,12 +6,12 @@
 
 ```
 HOME/
-  state/                 the saved state (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite)
+  state/                 the saved state (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite, ledger.sqlite)
   state.prev/            the state the last replacement set aside
   deltas/<end date>/     the outputs of the run (cif/, fhir_r4/, ...), for example deltas/2025-03-31/
 ```
 
-Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is the `--end` of the run. With `-o`, they go there and only the state goes to `HOME`. The outputs are byte-identical to those of the same run without `--save-state`, except for the fields that hold a wall-clock time.
+Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is the `--end` of the run. With `-o`, they go there and only the state goes to `HOME`. The outputs of the first run (`--save-state`) are the full output and byte-identical to those of the same run without `--save-state`, except for the fields that hold a wall-clock time. The first run also writes `HOME/state/ledger.sqlite`, which records a hash of every FHIR resource and every CIF record it wrote; a resume compares its output with that ledger to decide what is new, changed or gone. A state saved without a ledger is refused by `--resume` before anything is written.
 
 ## Resuming
 
@@ -19,15 +19,56 @@ Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is
 clinosim simulate --resume HOME --end 2025-12-31
 ```
 
-The run continues from 00:00:00 of the day after the saved end (the first run's `--end`, or the end of the last resume) to `--end`. Patients, hospital state, queued events and the random number streams are restored from `HOME/state/`, so the result is the same as one run over the whole period: the `cif/` and `fhir_r4/` files of a first run to 2024-12-31 resumed to 2025-12-31 equal those of a single run from the first start to 2025-12-31, apart from the fields that hold a wall-clock time. This holds for a saved end that is not a month end, for one inside an open inpatient stay or a pregnancy, and for a chain of several resumes.
+The run continues from 00:00:00 of the day after the saved end (the first run's `--end`, or the end of the last resume) to `--end`. Patients, hospital state, queued events and the random number streams are restored from `HOME/state/`, so the result is the same as one run over the whole period: the first run's output with the deltas of its resumes applied in order (see [What a resume writes](#what-a-resume-writes)) equals the output of a single run from the first start to the last end, apart from the fields that hold a wall-clock time. This holds for a saved end that is not a month end, for one inside an open inpatient stay or a pregnancy, and for a chain of several resumes.
 
 - Options that you do not give come from the saved state: `--seed`, `--country`, `-p`, `--format` and `--jp-insurance`. An option that you give and that differs from the saved one (including `--start` and a `--format` list that differs) is refused with a message naming both values. `--resume` cannot be combined with `--save-state` or `--cache-dir`.
 - Pass the same `--hospital-config` as the first run: the state records only its hash, not its path, so a resume without it (or with another file) is refused.
 - `--end` defaults to yesterday. An `--end` equal to the saved end has nothing to do: the command says so and exits 0, and changes nothing. This is decided before the version and terminology checks, so a state from another version also answers "nothing to do" for an `--end` equal to its saved end. An `--end` before the saved end is refused.
 - The window start stays the first run's start; only the end moves.
 - A state written by another clinosim version or commit, or with another terminology identity, is refused (see [Which versions can use a state](#which-versions-can-use-a-state)), and so is a state that cannot be restored; nothing is written in that case.
-- The outputs go to `HOME/deltas/<end>/` (or `-o`). For now they are a **full** output: the whole period from the first start to the new end, not only what is new. A delta output that holds only the new records comes in a later release.
+- The output is a delta, not the whole period: it goes to `HOME/deltas/<end>/` (or `-o`, which must be an empty or new directory) and holds only what differs from the previous run.
 - The new state is written to `HOME/state.new/` and renamed over `HOME/state/` only after every output has been written, as described in [How the state is replaced](#how-the-state-is-replaced). The previous state stays in `HOME/state.prev/`, and the end dates of the earlier runs are kept in the checkpoint's `end_chain`.
+
+## What a resume writes
+
+A resume generates the full output of the whole period in a working directory inside HOME (`HOME/work-*`), compares it with the ledger of the previous run, writes only the differences into `HOME/deltas/<end>/`, replaces the ledger and removes the working directory, also when the run fails. Nothing reaches the output directory until every writer has finished.
+
+```
+HOME/deltas/<end>/
+  fhir_r4/<Type>.ndjson            the new and changed resources of that type (a type with none has no file)
+  fhir_r4/_deleted.ndjson          one {"resourceType": ..., "id": ...} per resource that is no longer exported
+  fhir_r4/manifest.json            the usual manifest, listing only the files of the delta, plus "incremental"
+  fhir_r4/_generator_metadata.json
+  catalog/codes-used.ndjson        the used-codes catalog of the resources in the delta only
+  cif/structural/patients/<record>.json     the new and changed records
+  cif/structural/_deleted_records.txt       one record key per line, for the records that are gone
+  cif/narratives/<version>/documents/<encounter>/   the narrative documents of those records
+  cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/<version>/manifest.json   as of the new end
+  csv/<table>.csv                  the rows of the new and changed records (every table, with its header)
+  csv/_replaced_records.csv        record_id column: the changed and deleted records
+```
+
+"Changed" means the content differs from the previous run, so the delta also holds earlier resources whose status or text changed because time moved on (an encounter that was open and is now finished, a plan that is now completed). The hash ignores `meta.lastUpdated` and any wall-clock field. The manifest gets the counts:
+
+```json
+"incremental": {"base_end": "2025-02-28", "end": "2025-03-31", "new": 1585, "changed": 60, "deleted": 206}
+```
+
+Records are decided the same way: a CIF record counts as changed when its structural file, its narrative documents or its CSV rows differ. The CSV tables carry a `record_id` column (the key of the CIF record, the file name of `cif/structural/patients/<record>.json`) so that rows can be matched to records.
+
+### Applying a delta
+
+To bring a copy of an earlier output up to date, apply the deltas in the order of their end dates (a consumer that skips one cannot apply the later ones). For each delta:
+
+1. FHIR: for each `fhir_r4/<Type>.ndjson` of the delta, replace the resource with the same `(resourceType, id)` or add it; then remove every resource named in `fhir_r4/_deleted.ndjson`.
+2. CIF: for each file in `cif/structural/patients/`, replace or add the record of the same name. A changed record's narrative directories replace the old ones whole: delete the directory of each encounter id the old record referred to, then copy the new directories. For each key in `cif/structural/_deleted_records.txt`, delete the record file and the narrative directories it referred to, but only those that no remaining record refers to: the directories of a companion vaccination or ED-bridge encounter can be shared by two records of one patient. Take `metadata.json`, `hospital.json`, `narratives/current_version.txt` and the narrative manifest from the delta.
+3. CSV: for each table, drop the rows whose `record_id` is listed in `csv/_replaced_records.csv`, then append the rows of the delta table.
+
+The narrative directories a record refers to are named by the `encounter_id` of each entry of its `documents` plus the `encounter_id` of its first encounter. The tests apply the deltas this way and compare the result with a single run (`tests/support/outputs.py`, `apply_delta`).
+
+### What deletions are
+
+A resource is deleted when the new run no longer exports its id. Most deletions are immunizations: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.
 
 ## How the state is replaced
 
@@ -39,7 +80,7 @@ The replacement is two renames (`HOME/state/` to `HOME/state.prev/`, then `HOME/
 
 Do not start two runs (`--save-state` or `--resume`) on one HOME at the same time. There is no lock yet: the second run deletes the first run's `HOME/state.new/`, the first run then fails when it replaces the state, and both write into the same `HOME/deltas/<end>/`. A lock comes in a later release.
 
-Each resume writes a full output of the whole period into `HOME/deltas/<end>/`, so the disk use grows with every resume. Older `HOME/deltas/<date>/` directories can be deleted safely: the state does not refer to them. `HOME/state.prev/` keeps one extra copy of the state.
+A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds one full output of the whole period, so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state.
 
 A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds a saved state; choose another HOME"); to continue it, use `--resume`.
 
@@ -68,3 +109,16 @@ Measured on one US run per population: seed 42, `--start 2025-01-01 --end 2025-1
 | 100,000 | 366,609 | 600 MiB | 154 s | not measured / 3 h 12 min | not measured / 17.3 GiB | 112 s | 9.5 GiB | 50.1 GiB |
 
 The saved state is about 1 % of the run's outputs and grows in proportion to the number of patient records. Saving it adds about 1.5 % to the run time and does not raise the peak memory measurably, because the peak comes from the output pass, not from the save. From 10,000 people up, loading takes about as long as saving (4.5 s against 1.2 s at 1,000 people, where fixed start-up dominates), and it needs about half the peak memory of the run. The 100,000-person run without `--save-state` was not measured; at 10,000 people the two runs differ by 30 seconds, 15 of them the save.
+
+## Delta size
+
+Measured with `scripts/measure_delta_size.py` on a Mac (the script writes everything under a timestamped directory and deletes it at the end): `-p 1000`, seed 42, `--format fhir-r4 csv` (the `cif/` directory is always written), a first run over 2024-01-01 to 2024-12-31 (US 471.7 MB, JP 485.4 MB), then two independent resumes of a copy of that state, one to 2025-01-31 and one to 2025-12-31. "Full" is the first run's output with the delta applied.
+
+| Country | Resume | Resources new / changed / deleted | Records new / changed / deleted | `fhir_r4/` delta of full | `cif/` delta of full | `csv/` delta of full |
+|---|---|---|---|---|---|---|
+| US | to 2025-01-31 | 12,147 / 2,475 / 1,416 | 280 / 3,323 / 0 | 25.3 of 377.0 MB (6.7 %) | 100.6 of 107.1 MB (93.9 %) | 12.3 of 13.2 MB (92.8 %) |
+| US | to 2025-12-31 | 200,603 / 9,346 / 5,596 | 3,427 / 3,325 / 0 | 355.9 of 688.0 MB (51.7 %) | 194.1 of 200.6 MB (96.8 %) | 23.6 of 24.5 MB (96.2 %) |
+| JP | to 2025-01-31 | 12,603 / 1,632 / 507 | 381 / 4,213 / 0 | 30.4 of 365.5 MB (8.3 %) | 134.8 of 138.2 MB (97.6 %) | 18.5 of 18.9 MB (97.8 %) |
+| JP | to 2025-12-31 | 172,127 / 5,159 / 3,261 | 4,443 / 4,213 / 0 | 350.2 of 673.8 MB (52.0 %) | 257.3 of 260.7 MB (98.7 %) | 34.6 of 35.0 MB (98.8 %) |
+
+The FHIR delta is small for a short resume (7 to 8 % of the full output for one month) and about half of the full output for a year, which adds a year of care. The CIF and CSV deltas are almost the whole output, because almost every existing record counts as changed: the vaccine history is generated up to the end date of the run (`snapshot_date`), so a later end date draws every patient's history again, and the history is stored in every record of the patient. In the one case that was compared record by record (US, 100 people, 2025-02-28 to 2025-03-31) 53 of the 55 existing records differed only in `immunizations`. The same redraw is why most deleted FHIR resources are immunizations (and their Provenance). Until the history no longer depends on the end date, a CIF or CSV consumer should expect to replace most records at each resume.

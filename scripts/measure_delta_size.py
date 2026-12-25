@@ -1,0 +1,96 @@
+"""Measure how large the delta of a resume is against the full output (one-off, kept for reruns).
+
+For each country: a first run over 2024 with ``--save-state``, then two independent resumes of a copy of the saved
+state, one to 2025-01-31 (a month) and one to 2025-12-31 (a year). Prints, for each resume, the resources and records
+that are new, changed and deleted, and the bytes of ``fhir_r4/``, ``cif/`` and ``csv/`` of the delta against the full
+output (the first run's output with the delta applied, which the equivalence tests show equals a run over the whole
+period). Everything is written under a timestamped directory inside ``--scratch`` and that directory is deleted at
+the end, also on failure.
+
+Usage: PYTHONPATH=. python scripts/measure_delta_size.py --scratch DIR [--countries US JP] [--population 1000]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from clinosim.simulator import cli
+from tests.support.outputs import apply_delta
+
+FIRST_START, FIRST_END = "2024-01-01", "2024-12-31"
+RESUMES = (("one month", "2025-01-31"), ("one year", "2025-12-31"))
+
+
+def _run_cli(*args: str) -> None:
+    sys.argv = ["clinosim", "simulate", *args]
+    cli.main()
+
+
+def _size(path: Path) -> int:
+    return sum(p.stat().st_size for p in path.rglob("*") if p.is_file()) if path.is_dir() else 0
+
+
+def _mb(n: int) -> str:
+    return f"{n / 1e6:.1f} MB"
+
+
+def _record_keys(root: Path) -> set[str]:
+    return {p.stem for p in (root / "cif" / "structural" / "patients").glob("*.json")}
+
+
+def measure(country: str, population: int, work: Path) -> list[str]:
+    """Run one country and return the lines to print."""
+    home = work / f"{country}-H"
+    _run_cli(
+        "--country", country, "-p", str(population), "-s", "42", "--start", FIRST_START, "--end", FIRST_END,
+        "--format", "fhir-r4", "csv", "--save-state", str(home),
+    )  # fmt: skip
+    first = home / "deltas" / FIRST_END
+    lines = [f"{country} -p {population}: first run {FIRST_START}..{FIRST_END}, output {_mb(_size(first))}"]
+    first_keys = _record_keys(first)
+    for label, end in RESUMES:
+        copy = work / f"{country}-{end}"
+        shutil.copytree(home, copy)
+        _run_cli("--resume", str(copy), "--end", end)
+        delta = copy / "deltas" / end
+        inc = json.loads((delta / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))["incremental"]
+        sent = _record_keys(delta)
+        deleted_file = delta / "cif" / "structural" / "_deleted_records.txt"
+        deleted = len(deleted_file.read_text(encoding="utf-8").split()) if deleted_file.is_file() else 0
+        full = work / f"{country}-{end}-full"
+        shutil.copytree(first, full)
+        apply_delta(full, delta)
+        lines.append(
+            f"  {label} (to {end}): resources {inc['new']} new, {inc['changed']} changed, {inc['deleted']} deleted; "
+            f"records {len(sent - first_keys)} new, {len(sent & first_keys)} changed, {deleted} deleted"
+        )
+        for sub in ("fhir_r4", "cif", "csv"):
+            d, f = _size(delta / sub), _size(full / sub)
+            lines.append(f"    {sub}: delta {_mb(d)} of full {_mb(f)} ({100 * d / f:.1f}%)" if f else f"    {sub}: -")
+    return lines
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--scratch", required=True, type=Path, help="directory to create the timestamped work dir in")
+    parser.add_argument("--countries", nargs="+", default=["US", "JP"])
+    parser.add_argument("--population", type=int, default=1000)
+    args = parser.parse_args()
+    work = args.scratch / f"measure_delta_{datetime.now():%Y%m%d_%H%M%S}"
+    work.mkdir(parents=True)
+    try:
+        for country in args.countries:
+            for line in measure(country, args.population, work):
+                print(line, flush=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        print(f"removed {work}")
+
+
+if __name__ == "__main__":
+    main()
