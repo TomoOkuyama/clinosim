@@ -24,7 +24,7 @@
     
     
       
-        <title>増分生成: --save-state HOME - clinosim</title>
+        <title>増分生成: --save-state HOME と --resume HOME - clinosim</title>
       
     
     
@@ -75,7 +75,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#増分生成---save-state-home" class="md-skip">
+        <a href="#増分生成---save-state-home-と---resume-home" class="md-skip">
           Skip to content
         </a>
       
@@ -111,7 +111,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              増分生成: --save-state HOME
+              増分生成: --save-state HOME と --resume HOME
             
           </span>
         </div>
@@ -3755,10 +3755,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#再開する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        再開する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#状態の置き換え方" class="md-nav__link">
     <span class="md-ellipsis">
       
         状態の置き換え方
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#重複実行とディスク使用量" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        重複実行とディスク使用量
       
     </span>
   </a>
@@ -3834,8 +3856,8 @@
   
 
 
-<h1 id="増分生成---save-state-home">増分生成: <code>--save-state HOME</code><a class="headerlink" href="#増分生成---save-state-home" title="Permanent link">&para;</a></h1>
-<p><code>clinosim simulate --save-state HOME</code> は、実行のエンジン状態を、その実行の出力と並べてデータセットホームに保存します。保存した状態から再開する機能は、このリリース段階ではまだ使えません。状態は、続く再開の段階のために、今から保存しておくものです。</p>
+<h1 id="増分生成---save-state-home-と---resume-home">増分生成: <code>--save-state HOME</code> と <code>--resume HOME</code><a class="headerlink" href="#増分生成---save-state-home-と---resume-home" title="Permanent link">&para;</a></h1>
+<p><code>clinosim simulate --save-state HOME</code> は、実行のエンジン状態を、その実行の出力と並べてデータセットホームに保存します。<code>clinosim simulate --resume HOME</code> は、その実行を保存した終了日の翌日から続けます。</p>
 <h2 id="書き出されるもの">書き出されるもの<a class="headerlink" href="#書き出されるもの" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>HOME/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  state/                 保存された状態 (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite)
@@ -3843,16 +3865,33 @@
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  deltas/&lt;終了日&gt;/       実行の出力 (cif/, fhir_r4/ など)。例: deltas/2025-03-31/
 </span></code></pre></div>
 <p><code>-o</code> を指定しない場合、出力は <code>HOME/deltas/&lt;終了日&gt;/</code> に書かれます。終了日はその実行の <code>--end</code> です。<code>-o</code> を指定した場合は出力がそちらに書かれ、状態だけが <code>HOME</code> に保存されます。出力は、<code>--save-state</code> なしの同じ実行と、実時間を持つ項目を除いてバイト単位で一致します。</p>
+<h2 id="再開する">再開する<a class="headerlink" href="#再開する" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clinosim simulate --resume HOME --end 2025-12-31
+</span></code></pre></div>
+<p>保存された終了日 (最初の実行の <code>--end</code>、または直近の再開の終了日) の翌日 00:00:00 から <code>--end</code> まで続けて実行します。患者、病院の状態、待機中のイベント、乱数列は <code>HOME/state/</code> から復元されるので、結果は全期間を 1 回で実行した場合と同じになります。たとえば 2024-12-31 まで実行して保存し、2025-12-31 まで再開した <code>cif/</code> と <code>fhir_r4/</code> のファイルは、最初の開始日から 2025-12-31 まで一度に実行したものと、実時間を持つ項目を除いて一致します。保存した終了日が月末でない場合、入院中や妊娠中の途中である場合、再開を何度も重ねた場合も同じです。</p>
+<ul>
+<li>指定しなかったオプションは保存された状態から引き継がれます (<code>--seed</code>、<code>--country</code>、<code>-p</code>、<code>--format</code>、<code>--jp-insurance</code>)。指定したオプションが保存値と異なる場合 (<code>--start</code>、保存と異なる <code>--format</code> の組も含む) は、両方の値を示して拒否されます。<code>--resume</code> は <code>--save-state</code>、<code>--cache-dir</code> と併用できません。</li>
+<li><code>--hospital-config</code> は最初の実行と同じものを指定してください。状態に記録されるのはそのハッシュだけでパスは記録されないため、指定しない場合や別のファイルを指定した場合は拒否されます。</li>
+<li><code>--end</code> を省略すると昨日になります。保存された終了日と同じ <code>--end</code> は、やることがないためその旨を表示して終了コード 0 で終わり、何も変更しません。この判定はバージョンと用語体系の検査より前に行われるため、別のバージョンで保存された状態でも、保存された終了日と同じ <code>--end</code> なら「やることなし」と答えます。保存された終了日より前の <code>--end</code> は拒否されます。</li>
+<li>期間の開始日は最初の実行のままで、動くのは終了日だけです。</li>
+<li>別のバージョンやコミットの clinosim が書いた状態、用語体系の識別情報が異なる状態 (<a href="#状態を使えるバージョン">状態を使えるバージョン</a> を参照)、復元できない状態は、何も書き出さずに拒否されます。</li>
+<li>出力は <code>HOME/deltas/&lt;終了日&gt;/</code> (または <code>-o</code>) に書かれます。現時点では<strong>全期間分</strong>の出力で、新しい分だけではなく、最初の開始日から新しい終了日までを含みます。新しいレコードだけを出す差分出力は、後のリリースで追加します。</li>
+<li>新しい状態は <code>HOME/state.new/</code> に書かれ、すべての出力を書き終えてから <code>HOME/state/</code> に名前変更されます (<a href="#状態の置き換え方">状態の置き換え方</a> を参照)。直前の状態は <code>HOME/state.prev/</code> に残り、これまでの実行の終了日はチェックポイントの <code>end_chain</code> に記録されます。</li>
+</ul>
 <h2 id="状態の置き換え方">状態の置き換え方<a class="headerlink" href="#状態の置き換え方" title="Permanent link">&para;</a></h2>
 <p>実行中、状態は <code>HOME/state.new/</code> に書かれます。narrative パスとすべてのエクスポートが終わってはじめて、<code>HOME/state.new/</code> が <code>HOME/state/</code> に名前変更され、置き換えられた状態は <code>HOME/state.prev/</code> として残ります。実行が失敗した場合、<code>HOME/state/</code> は元のままです。同じ HOME での次の実行は、まず残った <code>HOME/state.new/</code> を片付けます。</p>
-<p>最初の実行は、すでに <code>HOME/state/</code> がある HOME を拒否します (「HOME already holds a saved state; choose another HOME」)。</p>
+<p>置き換えは 2 回の名前変更です (<code>HOME/state/</code> を <code>HOME/state.prev/</code> へ、続いて <code>HOME/state.new/</code> を <code>HOME/state/</code> へ)。この 2 回の間でプロセスが強制終了されると、<code>HOME/state.prev/</code> はあるのに <code>HOME/state/</code> がない状態になり、次の再開は「HOME に保存された状態がない」と答えます。復旧するには、<code>HOME/state.prev/</code> を <code>HOME/state/</code> に名前変更して戻します。</p>
+<h2 id="重複実行とディスク使用量">重複実行とディスク使用量<a class="headerlink" href="#重複実行とディスク使用量" title="Permanent link">&para;</a></h2>
+<p>同じ HOME で 2 つの実行 (<code>--save-state</code> または <code>--resume</code>) を同時に始めないでください。ロックはまだありません。2 つめの実行は 1 つめの <code>HOME/state.new/</code> を削除してしまい、1 つめは状態を置き換える段階で失敗し、どちらも同じ <code>HOME/deltas/&lt;終了日&gt;/</code> に書き込みます。ロックは後のリリースで追加します。</p>
+<p>再開のたびに全期間分の出力が <code>HOME/deltas/&lt;終了日&gt;/</code> に書かれるため、ディスク使用量は再開ごとに増えます。古い <code>HOME/deltas/&lt;日付&gt;/</code> ディレクトリは、状態がそれらを参照していないので、安全に削除できます。<code>HOME/state.prev/</code> には状態のコピーがもう 1 つ残ります。</p>
+<p>最初の実行は、すでに <code>HOME/state/</code> がある HOME を拒否します (「HOME already holds a saved state; choose another HOME」)。続けるには <code>--resume</code> を使います。</p>
 <h2 id="状態を使えるバージョン">状態を使えるバージョン<a class="headerlink" href="#状態を使えるバージョン" title="Permanent link">&para;</a></h2>
 <p>保存された状態は、それを書いた clinosim のバージョンとコミットでのみ有効です。チェックポイントが両方を記録しており、別のバージョンやコミットが書いた状態は、読まずに拒否されます。コミットを比較するのは、保存時と現在の両方でソースのコミットが分かる場合だけです。git なしでインストールした clinosim (たとえば wheel) はコミットを記録しないため、その場合はバージョンだけを比較します。</p>
 <h2 id="信頼について">信頼について<a class="headerlink" href="#信頼について" title="Permanent link">&para;</a></h2>
 <p>状態は pickle です。自分で作成した状態だけを読み込んでください。pickle は読み込み時にコードを実行しうるため、他人の状態は決して読み込まないでください。チェックポイントに記録された内容ハッシュを pickle の読み込み前に検査し、一致しない状態は拒否されます。</p>
 <p>このハッシュは整合性の確認 (壊れたファイルや途中までしかコピーされていないファイルの検出) であり、認証ではありません。<code>checkpoint.json</code> 自体には署名がないため、HOME に書き込める人は、状態ファイルとハッシュをまとめて差し替えられ、差し替えた状態も検査を通ります。守りになるのはハッシュではなく、HOME に書き込めるのが自分だけであることです。</p>
 <h2 id="オプションの併用">オプションの併用<a class="headerlink" href="#オプションの併用" title="Permanent link">&para;</a></h2>
-<p><code>--save-state</code> は <code>--cache-dir</code> と併用できません。両方のオプション名を示すエラーで停止します。</p>
+<p><code>--save-state</code> は <code>--cache-dir</code> と、<code>--resume</code> は <code>--save-state</code> や <code>--cache-dir</code> と併用できません。両方のオプション名を示すエラーで停止します。</p>
 <h2 id="状態のサイズ">状態のサイズ<a class="headerlink" href="#状態のサイズ" title="Permanent link">&para;</a></h2>
 <p>人口ごとに US の実行 1 本で測りました。seed 42、<code>--start 2025-01-01 --end 2025-12-31</code>、<code>--format cif fhir-r4</code>、AWS r7iz.4xlarge（16 vCPU、128 GB。生成が使うのは 1 コア）、<code>--save-state</code> を追加したコードです。</p>
 <table>

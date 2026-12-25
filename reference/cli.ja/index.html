@@ -4011,7 +4011,7 @@ template Stage 2 narrative pass を自動実行するので
 <tbody>
 <tr>
 <td><code>-o, --output DIR</code></td>
-<td><code>./output</code> (<code>--save-state</code> 指定時は <code>HOME/deltas/&lt;終了日&gt;</code>)</td>
+<td><code>./output</code> (<code>--save-state</code> / <code>--resume</code> 指定時は <code>HOME/deltas/&lt;終了日&gt;</code>)</td>
 <td>出力ディレクトリ</td>
 </tr>
 <tr>
@@ -4021,7 +4021,7 @@ template Stage 2 narrative pass を自動実行するので
 </tr>
 <tr>
 <td><code>--country CODE</code></td>
-<td><code>US</code></td>
+<td><code>US</code> (<code>--resume</code> 時は保存値)</td>
 <td><code>US</code> または <code>JP</code></td>
 </tr>
 <tr>
@@ -4041,12 +4041,12 @@ template Stage 2 narrative pass を自動実行するので
 </tr>
 <tr>
 <td><code>--format ...</code></td>
-<td><code>cif</code></td>
+<td><code>cif</code> (<code>--resume</code> 時は保存値)</td>
 <td><code>cif</code> / <code>csv</code> / <code>fhir-r4</code> (alias: <code>fhir</code>) から 1 個以上。出力アダプタのレジストリに <code>OutputAdapter</code> を登録することで追加できる。</td>
 </tr>
 <tr>
 <td><code>-s, --seed N</code></td>
-<td><code>42</code></td>
+<td><code>42</code> (<code>--resume</code> 時は保存値)</td>
 <td>ランダム seed</td>
 </tr>
 <tr>
@@ -4062,7 +4062,12 @@ template Stage 2 narrative pass を自動実行するので
 <tr>
 <td><code>--save-state HOME</code></td>
 <td>(未設定)</td>
-<td>実行のエンジン状態をデータセットホーム <code>HOME</code> に保存 (<code>HOME/state/</code>。すべての出力を書き終えてから置き換える。<code>-o</code> なしの出力先は <code>HOME/deltas/&lt;終了日&gt;/</code>)。<code>--cache-dir</code> とは併用不可。<a href="../incremental-generation.ja/">増分生成</a> を参照。</td>
+<td>実行のエンジン状態をデータセットホーム <code>HOME</code> に保存 (<code>HOME/state/</code>。すべての出力を書き終えてから置き換える。<code>-o</code> なしの出力先は <code>HOME/deltas/&lt;終了日&gt;/</code>)。<code>--cache-dir</code>、<code>--resume</code> とは併用不可。<a href="../incremental-generation.ja/">増分生成</a> を参照。</td>
+</tr>
+<tr>
+<td><code>--resume HOME</code></td>
+<td>(未設定)</td>
+<td>データセットホーム <code>HOME</code> に保存された実行を、保存された終了日の翌日から <code>--end</code> (既定は昨日) まで続ける。指定しなかったオプション (<code>--seed</code>、<code>--country</code>、<code>-p</code>、<code>--format</code>、<code>--jp-insurance</code>) は保存された状態から引き継ぎ、指定した値が異なれば拒否する。保存された終了日と同じ <code>--end</code> はやることがなく、終了コード 0 で終わる。出力 (現時点では全期間分) は <code>HOME/deltas/&lt;終了日&gt;/</code> に書かれ、状態はそれらを書き終えてから置き換わる。<code>--save-state</code>、<code>--cache-dir</code> とは併用不可。<a href="../incremental-generation.ja/">増分生成</a> を参照。</td>
 </tr>
 <tr>
 <td><code>--log-file PATH</code></td>

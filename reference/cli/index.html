@@ -4277,7 +4277,7 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <tbody>
 <tr>
 <td><code>-o, --output DIR</code></td>
-<td><code>./output</code> (with <code>--save-state</code>: <code>HOME/deltas/&lt;end date&gt;</code>)</td>
+<td><code>./output</code> (with <code>--save-state</code> or <code>--resume</code>: <code>HOME/deltas/&lt;end date&gt;</code>)</td>
 <td>Output directory</td>
 </tr>
 <tr>
@@ -4287,7 +4287,7 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 </tr>
 <tr>
 <td><code>--country CODE</code></td>
-<td><code>US</code></td>
+<td><code>US</code> (with <code>--resume</code>: the saved one)</td>
 <td><code>US</code> or <code>JP</code></td>
 </tr>
 <tr>
@@ -4307,12 +4307,12 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 </tr>
 <tr>
 <td><code>--format ...</code></td>
-<td><code>cif</code></td>
+<td><code>cif</code> (with <code>--resume</code>: the saved ones)</td>
 <td>One or more of <code>cif</code>, <code>csv</code>, <code>fhir-r4</code> (alias: <code>fhir</code>). Add more by registering an <code>OutputAdapter</code> in the output adapter registry.</td>
 </tr>
 <tr>
 <td><code>-s, --seed N</code></td>
-<td><code>42</code></td>
+<td><code>42</code> (with <code>--resume</code>: the saved one)</td>
 <td>Random seed</td>
 </tr>
 <tr>
@@ -4328,7 +4328,12 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <tr>
 <td><code>--save-state HOME</code></td>
 <td>(unset)</td>
-<td>Save the engine state of the run into the dataset home <code>HOME</code> (<code>HOME/state/</code>, replaced only after every output is written; without <code>-o</code>, the outputs go to <code>HOME/deltas/&lt;end date&gt;/</code>). Cannot be combined with <code>--cache-dir</code>. See <a href="../incremental-generation/">Incremental generation</a>.</td>
+<td>Save the engine state of the run into the dataset home <code>HOME</code> (<code>HOME/state/</code>, replaced only after every output is written; without <code>-o</code>, the outputs go to <code>HOME/deltas/&lt;end date&gt;/</code>). Cannot be combined with <code>--cache-dir</code> or <code>--resume</code>. See <a href="../incremental-generation/">Incremental generation</a>.</td>
+</tr>
+<tr>
+<td><code>--resume HOME</code></td>
+<td>(unset)</td>
+<td>Continue the run saved in the dataset home <code>HOME</code> from the day after its saved end to <code>--end</code> (default: yesterday). Options not given (<code>--seed</code>, <code>--country</code>, <code>-p</code>, <code>--format</code>, <code>--jp-insurance</code>) come from the saved state; a given one that differs is refused. An <code>--end</code> equal to the saved end has nothing to do and exits 0. The outputs, for now the full period, go to <code>HOME/deltas/&lt;end date&gt;/</code>, and the state is replaced after they are written. Cannot be combined with <code>--save-state</code> or <code>--cache-dir</code>. See <a href="../incremental-generation/">Incremental generation</a>.</td>
 </tr>
 <tr>
 <td><code>--log-file PATH</code></td>

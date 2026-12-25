@@ -79,7 +79,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#incremental-generation---save-state-home" class="md-skip">
+        <a href="#incremental-generation---save-state-home-and---resume-home" class="md-skip">
           Skip to content
         </a>
       
@@ -1685,10 +1685,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#resuming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resuming
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-state-is-replaced" class="md-nav__link">
     <span class="md-ellipsis">
       
         How the state is replaced
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-more-than-once-and-disk-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running more than once, and disk use
       
     </span>
   </a>
@@ -3877,10 +3899,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#resuming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resuming
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-state-is-replaced" class="md-nav__link">
     <span class="md-ellipsis">
       
         How the state is replaced
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-more-than-once-and-disk-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running more than once, and disk use
       
     </span>
   </a>
@@ -3956,8 +4000,8 @@
   
 
 
-<h1 id="incremental-generation---save-state-home">Incremental generation: <code>--save-state HOME</code><a class="headerlink" href="#incremental-generation---save-state-home" title="Permanent link">&para;</a></h1>
-<p><code>clinosim simulate --save-state HOME</code> saves the engine state of a run in a dataset home, next to the outputs of that run. Resuming from a saved state is not available yet in this release step: the state is saved now, for the resume step that follows.</p>
+<h1 id="incremental-generation---save-state-home-and---resume-home">Incremental generation: <code>--save-state HOME</code> and <code>--resume HOME</code><a class="headerlink" href="#incremental-generation---save-state-home-and---resume-home" title="Permanent link">&para;</a></h1>
+<p><code>clinosim simulate --save-state HOME</code> saves the engine state of a run in a dataset home, next to the outputs of that run. <code>clinosim simulate --resume HOME</code> continues that run from the day after its saved end.</p>
 <h2 id="what-it-writes">What it writes<a class="headerlink" href="#what-it-writes" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>HOME/
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  state/                 the saved state (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite)
@@ -3965,16 +4009,33 @@
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  deltas/&lt;end date&gt;/     the outputs of the run (cif/, fhir_r4/, ...), for example deltas/2025-03-31/
 </span></code></pre></div>
 <p>Without <code>-o</code>, the outputs go to <code>HOME/deltas/&lt;end date&gt;/</code>, where the end date is the <code>--end</code> of the run. With <code>-o</code>, they go there and only the state goes to <code>HOME</code>. The outputs are byte-identical to those of the same run without <code>--save-state</code>, except for the fields that hold a wall-clock time.</p>
+<h2 id="resuming">Resuming<a class="headerlink" href="#resuming" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clinosim simulate --resume HOME --end 2025-12-31
+</span></code></pre></div>
+<p>The run continues from 00:00:00 of the day after the saved end (the first run's <code>--end</code>, or the end of the last resume) to <code>--end</code>. Patients, hospital state, queued events and the random number streams are restored from <code>HOME/state/</code>, so the result is the same as one run over the whole period: the <code>cif/</code> and <code>fhir_r4/</code> files of a first run to 2024-12-31 resumed to 2025-12-31 equal those of a single run from the first start to 2025-12-31, apart from the fields that hold a wall-clock time. This holds for a saved end that is not a month end, for one inside an open inpatient stay or a pregnancy, and for a chain of several resumes.</p>
+<ul>
+<li>Options that you do not give come from the saved state: <code>--seed</code>, <code>--country</code>, <code>-p</code>, <code>--format</code> and <code>--jp-insurance</code>. An option that you give and that differs from the saved one (including <code>--start</code> and a <code>--format</code> list that differs) is refused with a message naming both values. <code>--resume</code> cannot be combined with <code>--save-state</code> or <code>--cache-dir</code>.</li>
+<li>Pass the same <code>--hospital-config</code> as the first run: the state records only its hash, not its path, so a resume without it (or with another file) is refused.</li>
+<li><code>--end</code> defaults to yesterday. An <code>--end</code> equal to the saved end has nothing to do: the command says so and exits 0, and changes nothing. This is decided before the version and terminology checks, so a state from another version also answers "nothing to do" for an <code>--end</code> equal to its saved end. An <code>--end</code> before the saved end is refused.</li>
+<li>The window start stays the first run's start; only the end moves.</li>
+<li>A state written by another clinosim version or commit, or with another terminology identity, is refused (see <a href="#which-versions-can-use-a-state">Which versions can use a state</a>), and so is a state that cannot be restored; nothing is written in that case.</li>
+<li>The outputs go to <code>HOME/deltas/&lt;end&gt;/</code> (or <code>-o</code>). For now they are a <strong>full</strong> output: the whole period from the first start to the new end, not only what is new. A delta output that holds only the new records comes in a later release.</li>
+<li>The new state is written to <code>HOME/state.new/</code> and renamed over <code>HOME/state/</code> only after every output has been written, as described in <a href="#how-the-state-is-replaced">How the state is replaced</a>. The previous state stays in <code>HOME/state.prev/</code>, and the end dates of the earlier runs are kept in the checkpoint's <code>end_chain</code>.</li>
+</ul>
 <h2 id="how-the-state-is-replaced">How the state is replaced<a class="headerlink" href="#how-the-state-is-replaced" title="Permanent link">&para;</a></h2>
 <p>The state is written to <code>HOME/state.new/</code> while the run is in progress. Only after the narrative pass and every export have finished is <code>HOME/state.new/</code> renamed to <code>HOME/state/</code>, and the state it replaces is kept as <code>HOME/state.prev/</code>. A run that fails leaves <code>HOME/state/</code> as it was; the next run with the same HOME clears the leftover <code>HOME/state.new/</code> first.</p>
-<p>A first run refuses a HOME that already holds <code>HOME/state/</code> ("HOME already holds a saved state; choose another HOME").</p>
+<p>The replacement is two renames (<code>HOME/state/</code> to <code>HOME/state.prev/</code>, then <code>HOME/state.new/</code> to <code>HOME/state/</code>). If the process is killed between them, <code>HOME/state.prev/</code> exists but <code>HOME/state/</code> does not, and the next resume says that HOME holds no saved state. To recover, rename <code>HOME/state.prev/</code> back to <code>HOME/state/</code>.</p>
+<h2 id="running-more-than-once-and-disk-use">Running more than once, and disk use<a class="headerlink" href="#running-more-than-once-and-disk-use" title="Permanent link">&para;</a></h2>
+<p>Do not start two runs (<code>--save-state</code> or <code>--resume</code>) on one HOME at the same time. There is no lock yet: the second run deletes the first run's <code>HOME/state.new/</code>, the first run then fails when it replaces the state, and both write into the same <code>HOME/deltas/&lt;end&gt;/</code>. A lock comes in a later release.</p>
+<p>Each resume writes a full output of the whole period into <code>HOME/deltas/&lt;end&gt;/</code>, so the disk use grows with every resume. Older <code>HOME/deltas/&lt;date&gt;/</code> directories can be deleted safely: the state does not refer to them. <code>HOME/state.prev/</code> keeps one extra copy of the state.</p>
+<p>A first run refuses a HOME that already holds <code>HOME/state/</code> ("HOME already holds a saved state; choose another HOME"); to continue it, use <code>--resume</code>.</p>
 <h2 id="which-versions-can-use-a-state">Which versions can use a state<a class="headerlink" href="#which-versions-can-use-a-state" title="Permanent link">&para;</a></h2>
 <p>A saved state is valid for the clinosim version and commit that wrote it, and only for them. The checkpoint records both, and a state written by another version or commit is refused rather than read. The commit is compared only when the source commit is known on both sides: a clinosim installed without git (for example from a wheel) records no commit, and then only the version is compared.</p>
 <h2 id="trust">Trust<a class="headerlink" href="#trust" title="Permanent link">&para;</a></h2>
 <p>The state is a pickle. Load only a state you produced yourself. A pickle can run code when it is read, so never load a state from someone else. The content hashes recorded in the checkpoint are checked before the pickle is read, and a state that does not match them is refused.</p>
 <p>These hashes are an integrity check (they catch a damaged or half-copied file), not authentication. <code>checkpoint.json</code> itself is not signed, so anyone who can write to HOME can replace the state files and the hashes together, and the replaced state passes the check. The protection is that only you can write to HOME, not the hashes.</p>
 <h2 id="combining-options">Combining options<a class="headerlink" href="#combining-options" title="Permanent link">&para;</a></h2>
-<p><code>--save-state</code> cannot be combined with <code>--cache-dir</code>: the command stops with an error naming both options.</p>
+<p><code>--save-state</code> cannot be combined with <code>--cache-dir</code>, and <code>--resume</code> cannot be combined with <code>--save-state</code> or <code>--cache-dir</code>: the command stops with an error naming both options.</p>
 <h2 id="state-size">State size<a class="headerlink" href="#state-size" title="Permanent link">&para;</a></h2>
 <p>Measured on one US run per population: seed 42, <code>--start 2025-01-01 --end 2025-12-31</code>, <code>--format cif fhir-r4</code>, on an AWS r7iz.4xlarge (16 vCPU, 128 GB; generation uses one core), with the code that introduced <code>--save-state</code>.</p>
 <table>
