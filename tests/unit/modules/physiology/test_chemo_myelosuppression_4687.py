@@ -119,3 +119,45 @@ def test_the_neutrophil_count_is_the_white_cell_count_times_the_share() -> None:
     assert 0.60 <= healthy["ANC"] / healthy["WBC"] <= 0.70
     assert 2500 <= healthy["ANC"] <= 7000
     assert neutrophil_fraction(1.0) > neutrophil_fraction(0.0)
+
+
+# Label rates of the other regimens (Issue #4712): (profile, deepest cycle day, grade 3-4 neutropenia,
+# any-grade neutropenia or None, grade 3-4 thrombocytopenia, any-grade thrombocytopenia or None).
+_LABEL_RATES = [
+    ("folfox", 1, 0.41, 0.79, 0.02, 0.77),  # oxaliplatin label Table 7
+    ("carboplatin_pemetrexed", 21, 0.19, 0.41, 0.08, 0.29),  # ALIMTA label Table 3 (KEYNOTE-189)
+    ("temozolomide", 26, 0.14, None, 0.19, None),  # TEMODAR label Table 5 (grade 3-4 only)
+]
+
+
+@pytest.mark.parametrize(("profile", "day", "n34", "nany", "p34", "pany"), _LABEL_RATES)
+def test_other_regimens_reproduce_their_label_rates_at_the_deepest_depth(
+    profile: str, day: int, n34: float, nany: float | None, p34: float, pany: float | None
+) -> None:
+    assert marrow_profile_known(profile)
+    # The deepest depth of a profile is 1 (FOLFOX lists only the Day 1 count, depth below 1, so its
+    # sensitivities are compared at depth 1 by dividing the log-fall back out).
+    from clinosim.modules.physiology import chemo_myelosuppression as m
+
+    depth = m._depth(m._profiles()[profile], 2, day, 0)
+    scale = 1.0 / depth
+    neutrophils = [_NEUTROPHILS * marrow_suppression(profile, 2, day, (z, 0.0)).neutrophil ** scale for z in _scores()]
+    platelets = [_PLATELETS * marrow_suppression(profile, 2, day, (0.0, z)).platelet ** scale for z in _scores()]
+    assert _share(neutrophils, 1000) == pytest.approx(n34, abs=0.02)
+    assert _share(platelets, 50) == pytest.approx(p34, abs=0.02)
+    if nany is not None and pany is not None:
+        assert _share(neutrophils, 2500) == pytest.approx(nany, abs=0.02)
+        assert _share(platelets, 150) == pytest.approx(pany, abs=0.02)
+
+
+def test_the_regimens_name_their_profiles() -> None:
+    from pathlib import Path
+
+    import yaml
+
+    regimens = yaml.safe_load(Path("clinosim/locale/shared/chemo_regimens.yaml").read_text())["regimens"]
+    named = {k: v.get("myelosuppression_profile") for k, v in regimens.items()}
+    assert named["FOLFOX"] == "folfox"
+    assert named["CarboPem"] == "carboplatin_pemetrexed"
+    assert named["Temozolomide_stupp"] == "temozolomide"
+    assert all(marrow_profile_known(p) for p in named.values() if p)

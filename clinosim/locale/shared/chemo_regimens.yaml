@@ -77,6 +77,7 @@ regimens:
   FOLFOX:                                # colorectal adjuvant
     administration: iv
     pretreatment_labs: [CBC]
+    myelosuppression_profile: folfox     # chemo_myelosuppression.yaml (Issue #4712)
     emetic_risk: moderate                # oxaliplatin: moderate risk (ASCO; JSCO regimen table lists FOLFOX as moderate)
     cycle_interval_days: 14
     course_cycles: 12                    # ~6 months adjuvant
@@ -115,6 +116,7 @@ regimens:
     # the creatinine clearance, so the cycle also draws a creatinine before
     # dosing (Issue #4292; modules/order/reference_data/calvert_dosing.yaml).
     pretreatment_labs: [CBC, Creatinine]
+    myelosuppression_profile: carboplatin_pemetrexed  # chemo_myelosuppression.yaml (Issue #4712)
     emetic_risk: moderate_nk1            # carboplatin AUC5 (4 or more): moderate risk with an NK1 antagonist added
     cycle_interval_days: 21
     course_cycles: 4
@@ -343,6 +345,7 @@ regimens:
     administration: oral
     emetic_risk: oral_moderate           # temozolomide: moderate-risk oral drug (JSCO oral table)
     pretreatment_labs: [CBC]
+    myelosuppression_profile: temozolomide  # chemo_myelosuppression.yaml (Issue #4712)
     cycle_interval_days: 28
     course_cycles: 6
     contains_drug_classes: [alkylator]
