@@ -1521,6 +1521,8 @@
       
         
       
+        
+      
     
     
     
@@ -1583,6 +1585,34 @@
     
   
     CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../incremental-generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incremental generation
   
 
     
@@ -3981,7 +4011,7 @@ template Stage 2 narrative pass を自動実行するので
 <tbody>
 <tr>
 <td><code>-o, --output DIR</code></td>
-<td><code>./output</code></td>
+<td><code>./output</code> (<code>--save-state</code> 指定時は <code>HOME/deltas/&lt;終了日&gt;</code>)</td>
 <td>出力ディレクトリ</td>
 </tr>
 <tr>
@@ -4028,6 +4058,11 @@ template Stage 2 narrative pass を自動実行するので
 <td><code>--cache-dir DIR</code></td>
 <td>(未設定)</td>
 <td>F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。</td>
+</tr>
+<tr>
+<td><code>--save-state HOME</code></td>
+<td>(未設定)</td>
+<td>実行のエンジン状態をデータセットホーム <code>HOME</code> に保存 (<code>HOME/state/</code>。すべての出力を書き終えてから置き換える。<code>-o</code> なしの出力先は <code>HOME/deltas/&lt;終了日&gt;/</code>)。<code>--cache-dir</code> とは併用不可。<a href="../incremental-generation.ja/">増分生成</a> を参照。</td>
 </tr>
 <tr>
 <td><code>--log-file PATH</code></td>

@@ -17,7 +17,7 @@
         <link rel="prev" href="../../design-guides/narrative-and-document-generation-spec/">
       
       
-        <link rel="next" href="../output-formats/">
+        <link rel="next" href="../incremental-generation/">
       
       
         
@@ -1529,6 +1529,8 @@
       
         
       
+        
+      
     
     
     
@@ -1856,6 +1858,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../incremental-generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Incremental generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -4247,7 +4277,7 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <tbody>
 <tr>
 <td><code>-o, --output DIR</code></td>
-<td><code>./output</code></td>
+<td><code>./output</code> (with <code>--save-state</code>: <code>HOME/deltas/&lt;end date&gt;</code>)</td>
 <td>Output directory</td>
 </tr>
 <tr>
@@ -4294,6 +4324,11 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <td><code>--cache-dir DIR</code></td>
 <td>(unset)</td>
 <td>F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes).</td>
+</tr>
+<tr>
+<td><code>--save-state HOME</code></td>
+<td>(unset)</td>
+<td>Save the engine state of the run into the dataset home <code>HOME</code> (<code>HOME/state/</code>, replaced only after every output is written; without <code>-o</code>, the outputs go to <code>HOME/deltas/&lt;end date&gt;/</code>). Cannot be combined with <code>--cache-dir</code>. See <a href="../incremental-generation/">Incremental generation</a>.</td>
 </tr>
 <tr>
 <td><code>--log-file PATH</code></td>
@@ -5084,13 +5119,13 @@ setup guide.</p>
         
         
           
-          <a href="../output-formats/" class="md-footer__link md-footer__link--next" aria-label="Next: Output formats">
+          <a href="../incremental-generation/" class="md-footer__link md-footer__link--next" aria-label="Next: Incremental generation">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Output formats
+                Incremental generation
               </div>
             </div>
             <div class="md-footer__button md-icon">
