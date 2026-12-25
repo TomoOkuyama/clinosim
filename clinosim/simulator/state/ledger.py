@@ -17,6 +17,10 @@ from pathlib import Path
 from clinosim.simulator.state.checkpoint import StateError
 
 LEDGER_FILE = "ledger.sqlite"
+NO_LEDGER_MESSAGE = (
+    "the saved state has no ledger; it was saved before delta output existed. "
+    "Start again with --save-state on a new HOME"
+)
 
 
 @dataclass
@@ -58,7 +62,7 @@ def read_ledger(directory: Path) -> Ledger:
     """Read the ledger written by :func:`write_ledger`."""
     path = Path(directory) / LEDGER_FILE
     if not path.is_file():
-        raise StateError("the saved state has no ledger; it was saved before delta output existed")
+        raise StateError(NO_LEDGER_MESSAGE)
     con = sqlite3.connect(path)
     try:
         fhir = {(t, i): h for t, i, h in con.execute("SELECT type, id, hash FROM fhir")}
@@ -66,6 +70,25 @@ def read_ledger(directory: Path) -> Ledger:
     finally:
         con.close()
     return Ledger(fhir=fhir, records=records)
+
+
+def check_ledger_readable(directory: Path) -> None:
+    """Refuse a state whose ledger is missing or is not a ledger, without loading its rows.
+
+    Opens the file read-only and runs one cheap query per table, so a resume learns this before it writes anything.
+    """
+    path = Path(directory) / LEDGER_FILE
+    if not path.is_file():
+        raise StateError(NO_LEDGER_MESSAGE)
+    try:
+        con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            con.execute("SELECT 1 FROM fhir LIMIT 1").fetchall()
+            con.execute("SELECT 1 FROM records LIMIT 1").fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error as e:
+        raise StateError(f"the ledger of the saved state cannot be read ({e}). {NO_LEDGER_MESSAGE}") from e
 
 
 def fhir_ledger(fhir_dir: Path) -> dict[tuple[str, str], str]:

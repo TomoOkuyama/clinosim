@@ -31,7 +31,9 @@ The run continues from 00:00:00 of the day after the saved end (the first run's 
 
 ## What a resume writes
 
-A resume generates the full output of the whole period in a working directory inside HOME (`HOME/work-*`), compares it with the ledger of the previous run, writes only the differences into `HOME/deltas/<end>/`, replaces the ledger and removes the working directory, also when the run fails. Nothing reaches the output directory until every writer has finished.
+A resume generates the full output of the whole period in a working directory inside HOME (`HOME/work-*`), compares it with the ledger of the previous run, writes only the differences into `HOME/deltas/<end>/`, replaces the ledger and removes the working directory, also when the run fails. Nothing reaches the output directory until every writer has finished. If moving the delta into the output or replacing the state fails, the files this run had already moved are removed again, so the same command can be repeated. A run that is killed (rather than failing) can leave its `HOME/work-*` directory behind; the next resume that passes all its checks deletes every `HOME/work-*` directory directly under HOME before it starts. A resume that is refused deletes nothing. An output directory that holds files from a failed earlier run is refused with a message naming the directories to delete.
+
+Only the formats `cif`, `csv` and `fhir-r4` have a delta. `--save-state` and `--resume` refuse any other `--format` (for example one registered by a third-party adapter) with exit status 2, naming the format and the supported ones, before anything is generated or written.
 
 ```
 HOME/deltas/<end>/
@@ -80,7 +82,7 @@ The replacement is two renames (`HOME/state/` to `HOME/state.prev/`, then `HOME/
 
 Do not start two runs (`--save-state` or `--resume`) on one HOME at the same time. There is no lock yet: the second run deletes the first run's `HOME/state.new/`, the first run then fails when it replaces the state, and both write into the same `HOME/deltas/<end>/`. A lock comes in a later release.
 
-A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds one full output of the whole period, so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state.
+A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds one full output of the whole period, so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state. In this release the ledger is loaded into memory during a resume, so memory use grows linearly with the number of resources and records written; a per-patient ledger comes in a later release.
 
 A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds a saved state; choose another HOME"); to continue it, use `--resume`.
 

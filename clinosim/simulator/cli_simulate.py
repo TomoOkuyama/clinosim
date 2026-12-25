@@ -15,7 +15,13 @@ from typing import Any
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.codes.notices import NOTICE_FILENAME
 from clinosim.country_profile import country_profile
-from clinosim.simulator.cli_common import _print_summary, _run_exports, _validate_formats, seed_arg
+from clinosim.simulator.cli_common import (
+    _print_summary,
+    _run_exports,
+    _validate_formats,
+    normalize_formats,
+    seed_arg,
+)
 from clinosim.simulator.engine import run_beta, run_resume
 from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
 from clinosim.simulator.state.delta import (
@@ -26,8 +32,10 @@ from clinosim.simulator.state.delta import (
 )
 from clinosim.simulator.state.engine_state import add_ledger_to_state, check_restorable, save_engine_state
 from clinosim.simulator.state.home import (
+    WORK_PREFIX,
     DatasetHome,
     clear_leftover_new_state,
+    clear_leftover_work,
     commit_state,
     prepare_fresh,
     prepare_resume,
@@ -345,6 +353,8 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         _validate_formats(args.format, parser)  # fail fast on bad --format (AD-58)
     save_state_arg = getattr(args, "save_state", None)
     resume_arg = getattr(args, "resume", None)
+    if args.format is not None and (save_state_arg is not None or resume_arg is not None):
+        _require_delta_formats(args.format, parser)
     if save_state_arg is not None and not save_state_arg.strip():
         parser.error("--save-state needs a directory (an empty value is not accepted)")
     if resume_arg is not None and not resume_arg.strip():
@@ -450,6 +460,17 @@ def _resolve_resume_settings(args: Any, parser: argparse.ArgumentParser, home: D
 
 
 DELTA_PARTS = ("cif", "csv", "fhir_r4", "catalog")
+DELTA_FORMATS = ("cif", "csv", "fhir-r4")  # the formats a delta can be written for
+
+
+def _require_delta_formats(formats: list[str], parser: argparse.ArgumentParser) -> None:
+    """Refuse (exit 2) a format that has no delta support, before anything is generated or written."""
+    for fmt in normalize_formats(formats):
+        if fmt not in DELTA_FORMATS:
+            parser.error(
+                f"--save-state and --resume cannot write the format {fmt!r}: only {', '.join(DELTA_FORMATS)} "
+                "have a delta; run without --save-state to export it"
+            )
 
 
 def _require_free_output(output: Path, home: DatasetHome) -> None:
@@ -459,7 +480,11 @@ def _require_free_output(output: Path, home: DatasetHome) -> None:
     for part in DELTA_PARTS:
         folder = output / part
         if folder.is_dir() and any(p.is_file() for p in folder.rglob("*")):
-            raise StateError(f"{folder}: the output directory already holds files; choose an empty or new one")
+            raise StateError(
+                f"{folder}: the output directory already holds files; choose an empty or new one. "
+                "A resume that failed earlier may have left these files: delete the directories "
+                f"{', '.join(DELTA_PARTS)} inside {output} to retry"
+            )
 
 
 def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> None:
@@ -477,6 +502,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
             args.output = str(home.delta_dir(settings.end))
         _require_free_output(Path(args.output), home)
         clear_leftover_new_state(home)
+        clear_leftover_work(home)
     except StateError as e:
         parser.error(str(e))
     print(
@@ -500,7 +526,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         )
     except StateError as e:
         parser.error(str(e))
-    work = Path(tempfile.mkdtemp(prefix="work-", dir=home.root))
+    work = Path(tempfile.mkdtemp(prefix=WORK_PREFIX, dir=home.root))
     try:
         _write_outputs(
             dataset,
@@ -514,16 +540,33 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         staging = work / "delta"
         ledger = _write_delta(home, work, staging, settings)
         add_ledger_to_state(home.new_state_dir, ledger)
-        _move_delta(staging, Path(args.output))  # only now, with every writer done, does the delta reach the output
+        moved: list[Path] = []
+        try:
+            _move_delta(staging, Path(args.output), moved)  # only now, with every writer done, does the delta arrive
+            commit_state(home)  # only now, with every output written, does the new state replace the old
+        except BaseException:
+            _remove_moved(moved)  # a retry must find the output free
+            raise
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    commit_state(home)  # only now, with every output written, does the new state replace the old
     print(f"  State saved: {home.state_dir}")
-    _print_summary(dataset, args.output)
+    _print_summary(dataset, args.output, whole_dataset=True)
 
 
-def _move_delta(staging: Path, output: Path) -> None:
-    """Move the delta parts and the notice from ``staging`` into ``output`` (their targets hold no files)."""
+def _remove_moved(moved: list[Path]) -> None:
+    """Delete exactly the paths a failed :func:`_move_delta` put into the output; nothing else is touched."""
+    for path in moved:
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path, ignore_errors=True)
+        else:
+            path.unlink(missing_ok=True)
+
+
+def _move_delta(staging: Path, output: Path, moved: list[Path]) -> None:
+    """Move the delta parts and the notice from ``staging`` into ``output`` (their targets hold no files).
+
+    Every target is appended to ``moved`` just before it is moved, so the caller can undo a move that stops half way.
+    """
     output.mkdir(parents=True, exist_ok=True)
     for name in (*DELTA_PARTS, NOTICE_FILENAME):
         source = staging / name
@@ -532,6 +575,7 @@ def _move_delta(staging: Path, output: Path) -> None:
         target = output / name
         if target.is_dir():
             shutil.rmtree(target)
+        moved.append(target)
         shutil.move(str(source), str(target))
 
 

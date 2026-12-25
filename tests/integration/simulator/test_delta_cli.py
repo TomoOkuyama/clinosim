@@ -169,3 +169,109 @@ def test_altered_ledger_is_refused_before_anything_is_written(home: Path) -> Non
     with pytest.raises(StateError, match=LEDGER_FILE):
         check_restorable(home / "state")
     assert not list(home.glob("work-*"))
+
+
+def _no_delta_parts(out: Path) -> None:
+    for part in ("cif", "csv", "fhir_r4", "catalog"):
+        assert not (out / part).exists()
+
+
+def test_failed_second_move_removes_what_was_moved(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A move that stops after the first part removes that part again, keeps the state, and the retry works."""
+    real_move = delta_cli.shutil.move
+    calls: list[str] = []
+
+    def move_then_fail(src: str, dst: str) -> object:
+        calls.append(dst)
+        if len(calls) == 2:
+            raise OSError("disk full")
+        return real_move(src, dst)
+
+    out = home / "deltas" / RESUME_END
+    with monkeypatch.context() as m:
+        m.setattr(delta_cli.shutil, "move", move_then_fail)
+        with pytest.raises(OSError, match="disk full"):
+            _main(m, "--resume", str(home), "--end", RESUME_END)
+    assert len(calls) == 2
+    _no_delta_parts(out)
+    assert _checkpoint(home)["end"] == FIRST_END
+    _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+    assert _checkpoint(home)["end"] == RESUME_END
+
+
+def test_failed_commit_removes_the_moved_delta(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A commit_state failure after the move removes the delta from the output; the retry with the same end works."""
+
+    def boom(*args: object, **kwargs: object) -> None:
+        raise OSError("rename failed")
+
+    out = home / "deltas" / RESUME_END
+    with monkeypatch.context() as m:
+        m.setattr(delta_cli, "commit_state", boom)
+        with pytest.raises(OSError, match="rename failed"):
+            _main(m, "--resume", str(home), "--end", RESUME_END)
+    _no_delta_parts(out)
+    assert _checkpoint(home)["end"] == FIRST_END
+    _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+    assert _checkpoint(home)["end"] == RESUME_END
+
+
+def test_used_output_refusal_explains_leftover_files(home: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    """The refusal names the leftover of a failed earlier run and the directories to delete."""
+    out = home / "deltas" / RESUME_END
+    (out / "cif").mkdir(parents=True)
+    (out / "cif" / "x.json").write_text("{}")
+    with pytest.raises(SystemExit):
+        _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+    err = " ".join(capsys.readouterr().err.split())
+    assert "resume that failed earlier" in err
+    assert "delete the directories" in err
+
+
+def test_leftover_work_directory_is_removed_by_a_resume_only(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A work-* directory of a killed run is deleted by a resume that runs, and kept by one that is refused."""
+    leftover = home / "work-abc"
+    leftover.mkdir()
+    (leftover / "x").write_text("x")
+    keep = home / "workbench"  # not the work- prefix: untouched
+    keep.mkdir()
+    out = home / "deltas" / RESUME_END
+    (out / "cif").mkdir(parents=True)
+    (out / "cif" / "x.json").write_text("{}")
+    with pytest.raises(SystemExit):
+        _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+    assert (leftover / "x").is_file()
+    shutil.rmtree(out / "cif")
+    _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+    assert not leftover.exists()
+    assert keep.is_dir()
+
+
+@pytest.mark.parametrize("mode", ["save-state", "resume"])
+def test_format_without_delta_support_is_refused(
+    mode: str, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    """A registered format other than cif, csv and fhir-r4 is refused (exit 2) before anything is written."""
+    from clinosim.modules.output import adapter
+
+    monkeypatch.setitem(adapter._ADAPTERS, "dummy-fmt", object())
+    before = _snapshot(home)
+    if mode == "resume":
+        argv = ["--resume", str(home), "--end", RESUME_END, "--format", "dummy-fmt"]
+    else:
+        argv = [*FIRST[:-3], "--format", "cif", "dummy-fmt", "--save-state", str(tmp_path / "new")]
+    with pytest.raises(SystemExit) as exc:
+        _main(monkeypatch, *argv)
+    assert exc.value.code == 2
+    err = " ".join(capsys.readouterr().err.split())
+    assert "dummy-fmt" in err and "cif, csv, fhir-r4" in err
+    assert _snapshot(home) == before
+    assert not (tmp_path / "new").exists()
+
+
+def test_resume_summary_labels_whole_dataset(home: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+    """The counts after a resume say they cover the whole dataset, and the output line says it is the delta."""
+    _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+    out = capsys.readouterr().out
+    assert "whole dataset after this run" in out
+    assert f"Delta: {home / 'deltas' / RESUME_END}/" in out
