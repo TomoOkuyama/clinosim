@@ -156,8 +156,14 @@ def _month_last_day(year: int, month: int) -> date:
     return date(year, month, calendar.monthrange(year, month)[1])
 
 
-def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None:
-    """Advance the whole simulation through ``months`` (in order)."""
+def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resume_from: date | None = None) -> None:
+    """Advance the whole simulation through ``months`` (in order).
+
+    With ``resume_from`` the loop continues a restored run from that day: ``ctx.queue`` and ``ctx.ed_sampler``
+    are used as restored (both must be set), the population is not enrolled again, and when ``resume_from`` is
+    not the first of its month the first month is not drawn again (the saved queue already holds its events),
+    only dispatched through its end. Year-start work then runs only for a January month that is drawn.
+    """
     from clinosim.simulator.phases._ed_slot import EDSlotSampler, dispatch_ed_slot
     from clinosim.simulator.phases._healthcare_calendar import (
         calendar_events_for_year,
@@ -172,10 +178,15 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     from clinosim.simulator.rehab_courses import rehab_visit_events
 
     t0 = time.perf_counter()
-    queue = ctx.queue = EventQueue()
-    ed_sampler = ctx.ed_sampler = EDSlotSampler(ctx)
+    if resume_from is None:
+        ctx.queue = EventQueue()
+        ctx.ed_sampler = EDSlotSampler(ctx)
+        ctx.known_persons.update(ctx.population.persons)
+    elif ctx.queue is None or ctx.ed_sampler is None:
+        raise ValueError("resume_from needs a context with its restored queue and ED sampler")
+    queue = ctx.queue
+    ed_sampler = ctx.ed_sampler
     known_persons = ctx.known_persons
-    known_persons.update(ctx.population.persons)
 
     def after_start(when: date) -> bool:
         return ctx.window[0] <= when
@@ -206,8 +217,10 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
 
     for i, (year, month) in enumerate(months):
+        # A resumed first month that starts inside the month was drawn by the earlier run.
+        drawn = not (resume_from is not None and i == 0 and resume_from.day != 1)
         month_rng = derive_phase_rng(ctx.master_seed, PHASE_LIFE_EVENT, f"{year:04d}-{month:02d}")
-        if month == 1 or i == 0:
+        if drawn and (month == 1 or (i == 0 and resume_from is None)):
             advance_population(ctx.population, year, ctx.config.country, window_start=ctx.window[0], rng=month_rng)
             year_events = calendar_events_for_year(ctx.population, year, ctx)
             for day, ev, visit_day in clinic_visit_events(year_events, ctx.config.country):
@@ -215,23 +228,24 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
             ed_sampler.refresh_population_shares()
 
-        monthly = generate_monthly_events(
-            ctx.population,
-            year,
-            month,
-            month_rng,
-            country=ctx.config.country,
-            inpatient_departments=ctx.inpatient_departments,
-        )
-        monthly = [e for e in monthly if not e.timestamp or after_start(e.timestamp)]
-        ctx.n_life_events += len(monthly)
-        for ev in monthly:
-            if ev.requires_hospital:
-                queue.push(ev.timestamp, "life", ev)
+        if drawn:
+            monthly = generate_monthly_events(
+                ctx.population,
+                year,
+                month,
+                month_rng,
+                country=ctx.config.country,
+                inpatient_departments=ctx.inpatient_departments,
+            )
+            monthly = [e for e in monthly if not e.timestamp or after_start(e.timestamp)]
+            ctx.n_life_events += len(monthly)
+            for ev in monthly:
+                if ev.requires_hospital:
+                    queue.push(ev.timestamp, "life", ev)
 
-        for slot in ed_sampler.slots_for_month(year, month):
-            if after_start(slot.when.date()):
-                queue.push(slot.when, "ed", slot)
+            for slot in ed_sampler.slots_for_month(year, month):
+                if after_start(slot.when.date()):
+                    queue.push(slot.when, "ed", slot)
 
         for item in queue.pop_through(min(_month_last_day(year, month), ctx.stop_day)):
             n_before = len(ctx.patient_records)

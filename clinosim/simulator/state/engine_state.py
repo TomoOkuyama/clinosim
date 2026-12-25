@@ -9,6 +9,7 @@ configuration, loads the rest from the state files, and returns a ``ForwardResul
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import date
 from pathlib import Path
 
 import clinosim
@@ -69,8 +70,14 @@ def save_engine_state(
     return checkpoint
 
 
-def restore_forward_result(directory: Path, *, hospital_config_path: str | None = None) -> ForwardResult:
+def restore_forward_result(
+    directory: Path, *, hospital_config_path: str | None = None, end: date | None = None
+) -> ForwardResult:
     """Load a saved state as a ``ForwardResult`` that :func:`finish_run` can finish.
+
+    With ``end`` the configuration becomes the saved one with ``time_range=(first start, end)`` and
+    ``snapshot_date=end``; the window end, stop day and vital-status date follow from it. Everything else stays as
+    saved.
 
     Refuses (:class:`StateError`) before reading any state file as objects when the checkpoint is from another
     version or commit, a file does not match its recorded hash, the class layout differs, or the hospital
@@ -82,6 +89,10 @@ def restore_forward_result(directory: Path, *, hospital_config_path: str | None 
     verify_files(checkpoint, directory)
     check_classes(checkpoint)
     config = SimulatorConfig.model_validate(checkpoint.config)
+    if end is not None:
+        config = config.model_copy(
+            update={"time_range": (checkpoint.first_start, end.isoformat()), "snapshot_date": end.isoformat()}
+        )
     setup = _setup_from_config(config, hospital_config_path)
     current = hospital_config_hash(setup.hospital_ops)
     if current != checkpoint.hospital_config_hash:

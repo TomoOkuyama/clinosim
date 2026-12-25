@@ -231,6 +231,57 @@ def run_beta(
     return finish_run(forward)
 
 
+def _months_between(first: tuple[int, int], last: tuple[int, int]) -> list[tuple[int, int]]:
+    """The (year, month) pairs from ``first`` through ``last``, both included."""
+    months: list[tuple[int, int]] = []
+    year, month = first
+    while (year, month) <= last:
+        months.append((year, month))
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return months
+
+
+def resume_forward(forward: ForwardResult, resume_from: date) -> None:
+    """Continue a restored run's forward loop from ``resume_from`` through the configuration's end.
+
+    The restore has set the perinatal tracker, so it is not reset here; the fired counters start afresh as in
+    :func:`simulate_forward`.
+    """
+    fired_counters.reset()
+    bounds = _derive_time_range_bounds(forward.config)
+    months = _months_between((resume_from.year, resume_from.month), (bounds.end_y, bounds.end_m))
+    sim_log.info("engine", "forward_loop_resume", months=len(months), resume_from=resume_from.isoformat())
+    run_forward_loop(forward.ctx, months, resume_from=resume_from)
+    print(
+        f"  Forward loop done: {len(forward.ctx.patient_records)} records, "
+        f"{forward.ctx.n_hospital_events} hospital events "
+        f"(peak concurrent: {forward.ctx.dispatch_state.concurrent_patients})",
+        flush=True,
+    )
+
+
+def run_resume(
+    state_dir: Path,
+    end: date,
+    *,
+    hospital_config_path: str | None = None,
+    on_forward_done: Callable[[ForwardResult], None] | None = None,
+) -> CIFDataset:
+    """Restore a saved state, continue it from the day after its saved end to ``end``, and finish the run.
+
+    ``on_forward_done`` is called after the forward loop and before the finishing steps, as in :func:`run_beta`.
+    """
+    from clinosim.simulator.state.checkpoint import read_checkpoint
+    from clinosim.simulator.state.engine_state import restore_forward_result
+
+    saved_end = date.fromisoformat(read_checkpoint(state_dir).end)
+    forward = restore_forward_result(state_dir, hospital_config_path=hospital_config_path, end=end)
+    resume_forward(forward, saved_end + timedelta(days=1))
+    if on_forward_done is not None:
+        on_forward_done(forward)
+    return finish_run(forward)
+
+
 def simulate_forward(
     config: SimulatorConfig | None = None,
     hospital_config_path: str | None = None,
@@ -354,11 +405,7 @@ def simulate_forward(
         window=_window,
         stop_day=_end_day,
     )
-    months: list[tuple[int, int]] = []
-    _dy, _dm = start_y, start_m
-    while (_dy, _dm) <= (end_y, end_m):
-        months.append((_dy, _dm))
-        _dy, _dm = (_dy + 1, 1) if _dm == 12 else (_dy, _dm + 1)
+    months = _months_between((start_y, start_m), (end_y, end_m))
 
     sim_log.info("engine", "forward_loop_start", months=len(months))
     run_forward_loop(ctx, months)
