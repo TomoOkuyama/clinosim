@@ -1,0 +1,45 @@
+# What it is: The rule that ends an intravenous (IV) antibiotic which a "course archetype" (the scripted
+#   course of a hospital stay, such as a sudden or gradual deterioration) started in hospital, once the
+#   patient has clearly improved. Without it such an antibiotic (for example meropenem started on day 1 of
+#   a deteriorating stay) was charted until the discharge.
+# Affects: The end of IV antibiotic orders that a course archetype started (and their renal dose changes),
+#   therefore their medication orders and administrations (the MAR); nothing else.
+# Read by: clinosim/modules/order/archetype_antibiotic_course.py, applied in the inpatient daily loop.
+# How to edit: Text edit only. `criteria` names a set of antibiotic_step_down.yaml (the vital-sign limits of
+#   a stable patient); `min_course_days` is the fewest full days of treatment before the antibiotic can end.
+# Units: `min_course_days` in days; `id_marker` is text found in the order id.
+# Source: Surviving Sepsis Campaign international guidelines 2021 (full text read at
+#   pmc.ncbi.nlm.nih.gov/articles/PMC8486643). The numbers below are a convention (see the notes).
+# Terms: Course archetype = the scripted way a stay unfolds (smooth recovery, deterioration, ...).
+#   De-escalation = stopping or narrowing an antibiotic. Source control = draining or removing the focus of
+#   infection. IV = into a vein.
+#
+# Notes:
+# * Surviving Sepsis Campaign 2021, recommendation 29 (weak recommendation, very low quality of evidence):
+#   "For adults with sepsis or septic shock, we suggest daily assessment for de-escalation of
+#   antimicrobials" over "using fixed durations of therapy without daily reassessment for
+#   de-escalation". Its rationale: "Antimicrobial de-escalation should ideally be done as soon as
+#   possible" and de-escalation "based on adequate clinical improvement is appropriate even if cultures
+#   are negative". Recommendation 30: "we suggest using shorter over longer duration of antimicrobial
+#   therapy" (adults with sepsis and adequate source control). The text read gives no number of days and
+#   no oral-switch criterion.
+# * The minimum below borrows the "4 to 7 days" of Grade III acute cholecystitis once the source of
+#   infection is controlled, which Tokyo Guidelines 2018 (Gomi et al., J Hepatobiliary Pancreat Sci
+#   2018;25:3-16) state and antibiotic_step_down.yaml already quotes; that guideline was not re-read for
+#   this file.
+# * CONVENTION (the guidelines give no number for these): the improvement test is the set
+#   `sepsis_clinical_stability` (every reading of the 24 hours before the day's start meets it); the
+#   antibiotic cannot end before `min_course_days: 4` full days of its own treatment, the lower end of
+#   that range; the white cell count and the culture are not judged; a patient who is
+#   still breathing extra oxygen or is not alert does not meet the set, so the antibiotic then continues.
+#   The antibiotic ends at the start of the
+#   day on which the test is met; no oral drug is added (the discharge prescription is unchanged).
+
+metadata:
+  kind: reference
+  name: archetype_antibiotic_course
+  source: clinosim
+
+criteria: sepsis_clinical_stability
+min_course_days: 4
+id_marker: "-START-D"

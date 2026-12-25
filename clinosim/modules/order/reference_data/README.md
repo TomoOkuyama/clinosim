@@ -16,6 +16,7 @@ All files are edited as text only (loading and re-dumping YAML loses the comment
 | `insulin_initiation.yaml` | Starting basal insulin dose of an insulin-naive patient. |
 | `anticoagulant_reversal.yaml` | Antidote choice and dose when an anticoagulated patient is admitted with a bleed. |
 | `antibiotic_step_down.yaml` | When an IV antibiotic is switched to the oral drug (criteria sets). |
+| `archetype_antibiotic_course.yaml` | When an IV antibiotic that a course archetype started (such as meropenem of a deterioration) ends: the patient's response. |
 | `maintenance_iv_fluid.yaml` | When the standing maintenance IV fluid is stopped. |
 | `crystalloid_course.yaml` | How long a fluid challenge (AKI crystalloid) lasts and what ends it early. |
 | `volume_gated_orders.yaml` | The rule for a protocol drug ordered only for a fluid-overloaded patient (AKI furosemide): the order hour and when the course ends. |
