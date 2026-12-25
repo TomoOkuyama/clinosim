@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -10,6 +9,7 @@ import pytest
 
 from clinosim.simulator import cli
 from clinosim.simulator.state.home import STATE_FILES
+from tests.support.outputs import assert_same_outputs
 
 BASE = [
     "--country",
@@ -26,20 +26,6 @@ BASE = [
     "fhir-r4",
 ]
 
-# Files masked before comparing, and the only fields blanked in them:
-# cif/metadata.json -> "generation_timestamp" (wall-clock time of the run);
-# cif/narratives/template/manifest.json -> "generated_at" (wall-clock time the narrative pass finished).
-# fhir_r4/_generator_metadata.json -> "generated_at" and "cif_metadata.generation_timestamp" (wall-clock times;
-# the second is a copy of cif/metadata.json).
-# fhir_r4/manifest.json -> "transactionTime" (wall-clock time of the export).
-# simulator.log is not under cif/ or fhir_r4/, so it is not compared.
-MASKED_FIELDS = {
-    "cif/metadata.json": ("generation_timestamp",),
-    "cif/narratives/template/manifest.json": ("generated_at",),
-    "fhir_r4/manifest.json": ("transactionTime",),
-    "fhir_r4/_generator_metadata.json": ("generated_at", "cif_metadata.generation_timestamp"),
-}
-
 
 def _simulate(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
     """Run ``clinosim simulate`` in-process with ``args``."""
@@ -47,38 +33,12 @@ def _simulate(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
     cli.main()
 
 
-def _read(root: Path, rel: Path) -> bytes:
-    """The bytes of ``root/rel`` with the masked fields of its file blanked."""
-    data = (root / rel).read_bytes()
-    fields = MASKED_FIELDS.get(rel.as_posix())
-    if not fields:
-        return data
-    obj = json.loads(data)
-    for field in fields:
-        *parents, leaf = field.split(".")
-        holder = obj
-        for key in parents:
-            holder = holder[key]
-        assert leaf in holder, f"{rel} lost the masked field {field}"
-        holder[leaf] = None
-    return json.dumps(obj, sort_keys=True).encode()
-
-
-def _files(root: Path, sub: str) -> list[Path]:
-    """The files under ``root/sub`` as paths relative to ``root``, sorted."""
-    return sorted(p.relative_to(root) for p in (root / sub).rglob("*") if p.is_file())
-
-
 def test_save_state_does_not_change_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """cif and fhir_r4 files are byte-identical with and without --save-state (only named wall-clock fields masked)."""
     a, b = tmp_path / "A", tmp_path / "B"
     _simulate(monkeypatch, "-o", str(a))
     _simulate(monkeypatch, "--save-state", str(tmp_path / "H"), "-o", str(b))
-    for sub in ("cif", "fhir_r4"):
-        files = _files(a, sub)
-        assert files and files == _files(b, sub)
-        for rel in files:
-            assert _read(a, rel) == _read(b, rel), rel
+    assert_same_outputs(a, b, ("cif", "fhir_r4"))
 
 
 def test_save_state_home_layout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
