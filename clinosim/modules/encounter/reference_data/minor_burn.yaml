@@ -88,6 +88,11 @@ discharge_instructions:
   - {en: "Keep wound clean and covered", ja: "創部を清潔に保ち、覆っておく"}
   - {en: "Return if increasing redness beyond burn margin, fever, or foul-smelling drainage", ja: "熱傷範囲を越える発赤、発熱、悪臭のある滲出液があれば再受診"}
 follow_up: {en: "primary care physician or burn clinic in 2-3 days", ja: "2〜3日後にかかりつけ医または熱傷外来を受診"}
+# Issue #4697: the advised return of ``follow_up`` above as a number, in days after the ED visit
+# ([first, last], inclusive; the text says "2-3 days", so [2, 3]; a test compares text and number).
+# A share of the patients (``scheduled_after.attendance`` of burn_dressing_followup.yaml) attends one
+# dressing-check visit on a day drawn from this range.
+follow_up_return_days: [2, 3]
 
 discharge_prescriptions:
   - {drug: "Silver sulfadiazine 1% cream", route: "topical", frequency: "BID", duration_days: 14, probability: 0.6}

@@ -647,20 +647,24 @@ class ScheduledAfter(BaseModel):
 
     source_protocol: str = Field(min_length=1)
     attendance: float = Field(ge=0.0, le=1.0)
-    removal_by_closure: dict[str, dict[str, str]] = Field(min_length=1)
+    removal_by_closure: dict[str, dict[str, str]] = {}
     visit_reason: dict[str, str]
-    removal_joiner: dict[str, str]
+    removal_joiner: dict[str, str] = {}
 
     @model_validator(mode="after")
     def _languages(self) -> ScheduledAfter:
         langs = {"en", "ja"}
-        for name, text in [("visit_reason", self.visit_reason), ("removal_joiner", self.removal_joiner)] + [
+        texts = [("visit_reason", self.visit_reason)] + [
             (f"removal_by_closure {c!r}", m) for c, m in self.removal_by_closure.items()
-        ]:
+        ]
+        if self.removal_by_closure:
+            texts.append(("removal_joiner", self.removal_joiner))
+        for name, text in texts:
             if set(text) != langs:
                 raise ValueError(f"scheduled_after {name}: give exactly en and ja")
-        if "{removal}" not in "".join(self.visit_reason.values()):
-            raise ValueError("scheduled_after visit_reason: missing {removal}")
+        has_slot = "{removal}" in "".join(self.visit_reason.values())
+        if bool(self.removal_by_closure) != has_slot:
+            raise ValueError("scheduled_after: visit_reason has {removal} exactly when removal_by_closure is given")
         return self
 
 
@@ -892,6 +896,9 @@ class EncounterConditionProtocol(BaseModel):
     # ({en, ja}); the ED note's disposition lists them for a patient sent home.
     discharge_instructions: list[_DischargeInstruction | str] = []
     follow_up: dict[str, str] = {}
+    # Issue #4697: the advised return of ``follow_up`` as inclusive ``[first, last]``
+    # days, for a protocol whose advice does not depend on a closure.
+    follow_up_return_days: list[int] = Field(default_factory=list, max_length=2)
     # Issue #3681: follow-up that depends on the closure ordered; ``follow_up``
     # is then the advice for a visit with none of those closures.
     follow_up_by_closure: list[_FollowUpByClosure] = []
@@ -900,6 +907,13 @@ class EncounterConditionProtocol(BaseModel):
     # Accepted and reported (``clinosim.datafiles.planned_keys``); the loaders
     # return the protocol without it, so generation never reads it.
     planned: dict[str, Any] = Field(default_factory=dict, exclude=True)
+
+    @field_validator("follow_up_return_days")
+    @classmethod
+    def _return_range(cls, value: list[int]) -> list[int]:
+        if value and (len(value) != 2 or value[0] < 1 or value[0] > value[1]):
+            raise ValueError(f"follow_up_return_days {value}: give [first, last] with 1 <= first <= last")
+        return value
 
     @model_validator(mode="after")
     def _follow_up_closures_exist(self) -> EncounterConditionProtocol:

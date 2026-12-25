@@ -62,7 +62,7 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 |---|---|---:|---:|
 | `bcp47` | named authority, no copy held | 11 | 0 |
 | `cdc-hsloc` | named authority, no copy held | 1 | 0 |
-| `clinosim` | written by clinosim | 915 | 1,083 |
+| `clinosim` | written by clinosim | 917 | 1,086 |
 | `dicom` | named authority, no copy held | 8 | 0 |
 | `ihe-formatcode` | named authority, no copy held | 1 | 0 |
 | `mhlw-care-level` | named authority, no copy held | 0 | 8 |

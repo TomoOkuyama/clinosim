@@ -342,6 +342,8 @@ codes:
   Z38: {en: "Liveborn infant", ja: "出生児"}
   Z38.0: {en: "Singleton, born in hospital", ja: "院内出生の単胎児"}
   Z48: {en: "Surgical follow-up care", ja: "術後経過観察"}
+  Z48.0: {en: "Wound dressing change or suture removal", ja: "創傷の被覆材交換・抜糸"}
+  Z48.00: {en: "Burn dressing check", ja: "熱傷部の被覆材交換"}
   Z48.02: {en: "Suture removal", ja: "抜糸"}
   Z71: {en: "Counseling", ja: "健康相談"}
   Z71.6: {en: "Tobacco cessation counseling", ja: "禁煙指導"}

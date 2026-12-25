@@ -155,7 +155,7 @@ Electrolyte and acid-base derangements are lab values derived from the patient s
 | Electrical injury [T75.4] | `clinosim/modules/disease/reference_data/electrical_injury.yaml` | |
 | ED injuries | `clinosim/modules/encounter/reference_data/elderly_fall.yaml`, `traffic_accident_minor.yaml`, `minor_laceration.yaml`, `minor_burn.yaml`, `animal_bite.yaml`, `rib_fracture.yaml`, `eye_foreign_body.yaml`, `low_back_pain.yaml`, `chemical_exposure.yaml`, `epistaxis.yaml` | |
 | ED orthopedics | `clinosim/modules/encounter/reference_data/ankle_sprain.yaml`, `shoulder_dislocation.yaml`, `wrist_fracture.yaml` | |
-| Outpatient orthopedics and surgery | `clinosim/modules/encounter/reference_data/orthopedic_injection.yaml`, `preoperative_assessment.yaml`, `wound_care_followup.yaml`, `rehabilitation_outpatient.yaml` | |
+| Outpatient orthopedics and surgery | `clinosim/modules/encounter/reference_data/orthopedic_injection.yaml`, `preoperative_assessment.yaml`, `wound_care_followup.yaml`, `burn_dressing_followup.yaml`, `rehabilitation_outpatient.yaml` | |
 | Surgical procedure wording | `clinosim/locale/shared/narrative_op_approach.yaml`, `narrative_op_implants.yaml` | Approach and implants in operative notes |
 | Surgery wait, rehabilitation minutes | `clinosim/locale/us/care_practice.yaml`, `clinosim/locale/jp/care_practice.yaml` | `time_to_surgery_hours`, `rehab_session_minutes` per country |
 | Osteoarthritis, osteoporosis onset | `clinosim/locale/shared/longitudinal/event/m17_onset.yaml`, `m81_onset.yaml` | |
