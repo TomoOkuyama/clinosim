@@ -35,4 +35,12 @@ These hashes are an integrity check (they catch a damaged or half-copied file), 
 
 ## State size
 
-(The size of a saved state is stated here once it has been measured.)
+Measured on one US run per population: seed 42, `--start 2025-01-01 --end 2025-12-31`, `--format cif fhir-r4`, on an AWS r7iz.4xlarge (16 vCPU, 128 GB; generation uses one core), with the code that introduced `--save-state`.
+
+| People | Patient records | Saved state | Time to save | Run time, without / with `--save-state` | Peak memory, without / with | Time to load | Peak memory to load | All outputs |
+|---|---|---|---|---|---|---|---|---|
+| 1,000 | 3,398 | 5.8 MiB | 1.2 s | 1 min 40 s / 1 min 40 s | 0.40 / 0.40 GiB | 4.5 s | 0.18 GiB | 0.44 GiB |
+| 10,000 | 36,740 | 61 MiB | 15 s | 16 min 11 s / 16 min 40 s | 2.1 / 2.2 GiB | 14 s | 1.0 GiB | 5.1 GiB |
+| 100,000 | 366,609 | 600 MiB | 154 s | not measured / 3 h 12 min | not measured / 17.3 GiB | 112 s | 9.5 GiB | 50.1 GiB |
+
+The saved state is about 1 % of the run's outputs and grows in proportion to the number of patient records. Saving it adds about 1.5 % to the run time and does not raise the peak memory measurably, because the peak comes from the output pass, not from the save. From 10,000 people up, loading takes about as long as saving (4.5 s against 1.2 s at 1,000 people, where fixed start-up dominates), and it needs about half the peak memory of the run. The 100,000-person run without `--save-state` was not measured; at 10,000 people the two runs differ by 30 seconds, 15 of them the save.
