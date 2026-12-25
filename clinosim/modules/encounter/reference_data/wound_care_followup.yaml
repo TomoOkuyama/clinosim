@@ -52,14 +52,15 @@ workup:
     - {test: "CRP", probability: 0.2}
   imaging: []
 
-# Issue #4682: the visit is reached from the ED laceration visit (``scheduled_after``
-# below), not drawn on its own. The two removal entries below are not read: the
-# removal the visit performs follows the closure the ED ordered.
-treatment:
-  - {name: "wound assessment", probability: 1.0}
-  - {name: "suture removal", probability: 0.7}
-  - {name: "staple removal", probability: 0.3}
-  - {name: "dressing change", probability: 0.8}
+# Issue #4698: this protocol lists no ``treatment``. The visit is reached from the ED
+# laceration visit (``scheduled_after`` below), not drawn on its own, and the removal it
+# performs follows the closure the ED ordered. Earlier versions listed "wound assessment",
+# "suture removal" (0.7), "staple removal" (0.3) and "dressing change" (0.8) here; the
+# outpatient visit reads only drugs from ``treatment`` (entries with a ``drug_id``), so
+# none of the four reached a record, and the clinosim code registries hold no registered
+# procedure code for a suture removal or a dressing change, so they were removed rather
+# than left to suggest behaviour the model does not have. The removal is stated in the
+# visit reason, the diagnosis code Z48.02 and the discharge text.
 
 discharge_instructions:
   - "Keep wound clean and dry for 24-48 hours"

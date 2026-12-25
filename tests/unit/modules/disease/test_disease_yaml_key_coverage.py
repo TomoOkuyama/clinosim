@@ -171,6 +171,9 @@ ENCOUNTER_TOP_KEYS = frozenset(
         # Issue #4682: the return an emergency visit schedules (wound_care_followup),
         # read by modules/encounter/protocol.py::scheduled_after.
         "scheduled_after",
+        # Issue #4697: the advised return of follow_up in days (minor_burn), read by
+        # simulator/phases/_wound_followup.py.
+        "follow_up_return_days",
     }
 )
 

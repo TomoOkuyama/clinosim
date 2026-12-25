@@ -26,6 +26,8 @@ scheduled_by_id:
     where: clinosim/simulator/phases/_preoperative.py
   smoking_cessation:
     where: clinosim/modules/population/_condition_visits.py
+  burn_dressing_followup:
+    where: clinosim/simulator/phases/_wound_followup.py
   wound_care_followup:
     where: clinosim/simulator/phases/_wound_followup.py
 

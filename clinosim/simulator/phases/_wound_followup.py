@@ -1,4 +1,4 @@
-"""Generates the wound-check and suture-removal visit after a sutured laceration.
+"""Generates the wound-check visit after a sutured laceration and the dressing-check visit after a minor burn.
 
 A ``minor_laceration`` ED visit that ordered "Suture closure" or "Skin
 staples" tells the patient to return for the removal
@@ -8,6 +8,12 @@ staples" tells the patient to return for the removal
 block the patient attends one ``wound_care_followup`` outpatient visit on the
 advised day (a day drawn from the range), held on the next clinic day. Tissue
 adhesive needs no removal and schedules nothing.
+
+A ``minor_burn`` ED visit tells the patient to return for a dressing check
+(``follow_up_return_days`` of the protocol: 2-3 days). With the ``attendance``
+of the ``burn_dressing_followup`` protocol's ``scheduled_after`` block the
+patient attends one ``burn_dressing_followup`` visit on a day drawn from that
+range, on the next clinic day (Issue #4697).
 
 Attendance, the day in the range and the minute are drawn from the ED slot's
 own stream, after the visit; the wound-care visit itself draws on streams keyed
@@ -27,6 +33,7 @@ import numpy as np
 
 from clinosim.locale.clinic_calendar import clinic_visit_day
 from clinosim.modules.encounter.protocol import (
+    ScheduledAfter,
     closure_follow_up_entry,
     ordered_treatment_names,
     scheduled_after,
@@ -47,6 +54,8 @@ if TYPE_CHECKING:
     from clinosim.simulator.phases._forward_loop import ForwardContext
 
 WOUND_CARE_PROTOCOL = "wound_care_followup"
+BURN_DRESSING_PROTOCOL = "burn_dressing_followup"
+WOUND_CARE_PROTOCOLS = (WOUND_CARE_PROTOCOL, BURN_DRESSING_PROTOCOL)
 WOUND_CARE_VISIT_TYPE = "wound_care_followup"
 
 
@@ -58,29 +67,50 @@ class WoundFollowup(NamedTuple):
     ed_encounter_id: str
     closures: tuple[str, ...]
     when: datetime
+    protocol: str = WOUND_CARE_PROTOCOL
 
 
 def schedule_wound_followup(
     record: CIFPatientRecord, condition: dict[str, Any], ctx: ForwardContext, rng: np.random.Generator
 ) -> WoundFollowup | None:
-    """The wound-care visit to queue after the ED visit in ``record`` (a visit
-    of the protocol ``condition``), or ``None``: another protocol, no removable
-    closure ordered, the patient does not attend. Attendance, the day in the
-    advised range and the minute are drawn from ``rng``, the ED slot's own stream."""
-    rule = scheduled_after(WOUND_CARE_PROTOCOL)
-    if condition.get("condition_id") != rule.source_protocol or not record.encounters:
+    """The wound-care or burn dressing-check visit to queue after the ED visit
+    in ``record`` (a visit of the protocol ``condition``), or ``None``: another
+    protocol, no removable closure ordered, the patient does not attend.
+    Attendance, the day in the advised range and the minute are drawn from
+    ``rng``, the ED slot's own stream."""
+    if not record.encounters:
         return None
-    from clinosim.simulator.emergency import ed_diagnosis_variant
+    for protocol in WOUND_CARE_PROTOCOLS:
+        rule = scheduled_after(protocol)
+        if condition.get("condition_id") == rule.source_protocol:
+            return _schedule(protocol, rule, record, condition, ctx, rng)
+    return None
 
+
+def _schedule(
+    protocol: str,
+    rule: ScheduledAfter,
+    record: CIFPatientRecord,
+    condition: dict[str, Any],
+    ctx: ForwardContext,
+    rng: np.random.Generator,
+) -> WoundFollowup | None:
+    """The visit of ``protocol`` (its ``rule``) after the ED visit in ``record``."""
     encounter = record.encounters[0]
-    ordered = ordered_treatment_names(condition, record.orders, str(encounter.encounter_id))
-    closures = tuple(c for c in rule.removal_by_closure if c.casefold() in ordered)
-    if not closures:
-        return None
-    variant = ed_diagnosis_variant(condition, str(encounter.encounter_id))
-    site = str(variant.get("site") or "") if variant else ""
-    entry = closure_follow_up_entry(condition, ordered, site or None)
-    days = list(getattr(entry, "return_days", None) or (entry or {}).get("return_days") or [])
+    closures: tuple[str, ...] = ()
+    if rule.removal_by_closure:
+        from clinosim.simulator.emergency import ed_diagnosis_variant
+
+        ordered = ordered_treatment_names(condition, record.orders, str(encounter.encounter_id))
+        closures = tuple(c for c in rule.removal_by_closure if c.casefold() in ordered)
+        if not closures:
+            return None
+        variant = ed_diagnosis_variant(condition, str(encounter.encounter_id))
+        site = str(variant.get("site") or "") if variant else ""
+        entry = closure_follow_up_entry(condition, ordered, site or None)
+        days = list(getattr(entry, "return_days", None) or (entry or {}).get("return_days") or [])
+    else:
+        days = list(condition.get("follow_up_return_days") or [])
     if not days:
         return None
     if rng.random() >= rule.attendance:
@@ -91,14 +121,16 @@ def schedule_wound_followup(
     advised: date = encounter.admission_datetime.date() + timedelta(days=gap)
     held = clinic_visit_day(advised, ctx.config.country, keep_year=False)
     when = datetime(held.year, held.month, held.day, OUTPATIENT_CALENDAR_VISIT_HOUR, minute)
-    return WoundFollowup(str(record.patient.patient_id), str(encounter.encounter_id), closures, when)
+    return WoundFollowup(str(record.patient.patient_id), str(encounter.encounter_id), closures, when, protocol)
 
 
-def _visit_reason(closures: tuple[str, ...]) -> dict[str, str]:
-    rule = scheduled_after(WOUND_CARE_PROTOCOL)
+def _visit_reason(protocol: str, closures: tuple[str, ...]) -> dict[str, str]:
+    """The visit reason of ``protocol`` in English and Japanese, with the
+    removals of the ``closures`` ordered filled in when it names them."""
+    rule = scheduled_after(protocol)
     reason: dict[str, str] = {}
     for lang in ("en", "ja"):
-        removal = rule.removal_joiner[lang].join(rule.removal_by_closure[c][lang] for c in closures)
+        removal = rule.removal_joiner.get(lang, "").join(rule.removal_by_closure[c][lang] for c in closures)
         reason[lang] = rule.visit_reason[lang].replace("{removal}", removal)
     return reason
 
@@ -120,14 +152,14 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
         master_seed=ctx.master_seed,
         demo=ctx.demo,
     )
-    key = f"{item.person_id}|{WOUND_CARE_PROTOCOL}|{item.ed_encounter_id}"
+    key = f"{item.person_id}|{item.protocol}|{item.ed_encounter_id}"
     spec = screening_visit_spec(
-        WOUND_CARE_PROTOCOL,
+        item.protocol,
         patient,
         ctx.config.country,
         derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{key}|workup"),
     )
-    spec["visit_reason"] = _visit_reason(item.closures)
+    spec["visit_reason"] = _visit_reason(item.protocol, item.closures)
     visit_time = place_outpatient_visit(ctx.visit_day_spans, item.person_id, item.when)
     ctx.patient_records.append(
         _simulate_outpatient_visit(
@@ -136,13 +168,11 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
             visit_time,
             ctx.roster,
             derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, key),
-            chronic_code=WOUND_CARE_PROTOCOL,
+            chronic_code=item.protocol,
             followup_spec=spec,
             country=ctx.config.country,
             config=ctx.config,
-            department_id=resolve_outpatient_department(
-                WOUND_CARE_VISIT_TYPE, WOUND_CARE_PROTOCOL, None, ctx.hospital_ops
-            ),
+            department_id=resolve_outpatient_department(WOUND_CARE_VISIT_TYPE, item.protocol, None, ctx.hospital_ops),
         )
     )
     note_visit_span(ctx.visit_day_spans, item.person_id, ctx.patient_records[-1])

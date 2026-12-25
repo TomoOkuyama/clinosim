@@ -1,0 +1,105 @@
+# What it is: One kind of outpatient visit: the planned return 2-3 days after an emergency-department
+#   (ED) visit for a minor burn, to check the burn and change its dressing. It is not drawn on its own:
+#   it follows an ED minor burn visit.
+# Affects: The outpatient visits generated after minor burn ED visits: their diagnosis, reason for visit,
+#   visit length, tests, discharge text and the English / Japanese note text, and which patients are
+#   offered the visit and when.
+# Read by: clinosim/modules/encounter/protocol.py (EncounterConditionProtocol, load_encounter_condition,
+#   scheduled_after); clinosim/simulator/phases/_wound_followup.py schedules and simulates the visit.
+# How to edit: Text edit only (never load and re-save the file: that drops these comments). Every key
+#   must be one the model declares (a misspelt key stops loading). Fields are explained in
+#   clinosim/modules/encounter/reference_data/README.md. Keep en and ja text in step.
+# Units: hours for ed_stay_hours (the time in the clinic: mean and sd); days for the timing of the visit
+#   (taken from follow_up_return_days of minor_burn.yaml); every probability and share is a fraction
+#   between 0 and 1.
+# Source: modelling choice of this simulator (metadata.source: clinosim). The attendance value is a
+#   modelling convention set against two paediatric studies read on PubMed Central (quoted at the
+#   comment). The diagnosis code Z48.00 is a code of the CDC ICD-10-CM FY2027 file bundled with
+#   clinosim ("Encounter for change or removal of nonsurgical wound dressing").
+# Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Z48.00 =
+#   ICD-10-CM encounter for change or removal of a (non-surgical) wound dressing; Japanese output uses the
+#   WHO ICD-10 category Z48.0. scheduled_after = the rule that creates this visit after another visit
+#   (probability attendance, timing from the discharge advice). attendance = chance the patient comes
+#   back. PO / IV / IM = by mouth / into a vein / into a muscle.
+
+metadata:
+  kind: protocol
+  name: burn_dressing_followup
+  source: clinosim
+
+condition_id: burn_dressing_followup
+# Z48.00 "Encounter for change or removal of nonsurgical wound dressing" (CDC ICD-10-CM FY2027
+# file, read). A burn dressing is not a surgical wound dressing (Z48.01) and no suture is removed
+# (Z48.02). JP: Z48.0 (locale/jp/code_mapping_diagnosis.yaml).
+icd10_code: "Z48.00"
+chief_complaint:
+  en: "Burn dressing check and dressing change"
+  ja: "熱傷部の確認・被覆材の交換"
+encounter_type: outpatient
+department: primary_care
+disposition: discharge_home
+
+severity_distribution:
+  mild: 1.0
+
+ed_stay_hours:
+  mild: {mean: 0.33, sd: 0.1}  # 20 min visit
+
+workup:
+  vitals: false
+  labs: []
+  imaging: []
+
+discharge_instructions:
+  - "Keep the burn clean and covered; change the dressing daily"
+  - "Do not break blisters"
+  - "Watch for signs of infection: spreading redness, warmth, swelling, pus or fever"
+  - "Return if the burn looks worse or pain increases"
+
+discharge_prescriptions: []
+
+# Issue #4697: the planned return after a minor burn. A visit of ``minor_burn`` is followed, with
+# probability ``attendance``, by one visit of this protocol on a day drawn from the advice's range
+# (``follow_up_return_days`` of minor_burn.yaml: 2-3 days), held on the next clinic day. The visit
+# reason names a burn dressing check, not a removal of stitches.
+#
+# ``attendance`` is a MODELLING CONVENTION, not a measured national rate; no study of adults or of
+# Japan was read. Two studies, both of children discharged from an ED with a burn and both read on
+# PubMed Central (full text pages, not downloaded files), bound it:
+# - Chara A et al., "Predictors of Follow-up Compliance in Pediatric Burn Patients During the Time
+#   of COVID", J Burn Care Res 2021 (PMID 34329474): at an urban paediatric burn centre, return to
+#   the burn clinic within 2 weeks of injury (the instruction was 1 to 2 weeks) by 214 of 343
+#   (62.4%) patients before COVID-19 and 32 of 58 (55.2%) during it; 61.3% over all 401 patients.
+# - Heyming T et al., "Pediatric Burns - Who Requires Follow-up? A Study of Urban Pediatric Emergency
+#   Department Patients", West J Emerg Med 2024;25(4):634-644 (PMID 39028250): of 572 patients
+#   discharged from one ED with a burn diagnosis, 189 attended at least one burn-related
+#   follow-up at the ED or the two regional burn centres (about 33%, computed from the counts);
+#   318 had no known follow-up there, and may have been seen elsewhere, which the study could not see.
+# Both measure a visit to a burn clinic after a week, not a dressing check after 2-3 days, so the
+# value 0.5 lies between the two and is the knob to change when a measured return rate is found.
+# It applies to both countries. A patient who does not attend is taken to manage the dressing
+# alone or to be seen elsewhere, which is not modelled.
+scheduled_after:
+  source_protocol: minor_burn
+  attendance: 0.5
+  visit_reason:
+    en: "Burn dressing check"
+    ja: "熱傷部の確認・被覆材交換"
+
+age_distribution: adults_all
+seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
+
+narrative:
+  outpatient_soap_template:
+    subjective:
+      en: '{chief_complaint_en} complaint, onset {onset_days} day(s) ago'
+      ja: '{chief_complaint_ja}の訴え、{onset_days}日前より'
+    objective:
+      en: Vital signs stable; physical exam unremarkable
+      ja: バイタル安定、身体所見特記事項なし
+    assessment:
+      en: '{primary_dx_display_en}'
+      ja: '{primary_dx_display_ja}'
+    plan:
+      en: '{workup_summary_en}, {follow_up_en}'
+      ja: '{workup_summary_ja}、{follow_up_ja}'

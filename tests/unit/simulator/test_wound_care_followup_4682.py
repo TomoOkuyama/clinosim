@@ -111,7 +111,7 @@ def test_adhesive_with_suture_still_returns_for_the_suture(monkeypatch: pytest.M
 
 def test_other_protocol_schedules_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
     _always(monkeypatch)
-    other = load_encounter_condition("minor_burn")
+    other = load_encounter_condition("viral_uri")
     assert wf.schedule_wound_followup(_ed_visit("ENC-1", "Suture closure"), other, _ctx(), _rng("a")) is None
 
 
@@ -127,9 +127,12 @@ def test_attendance_is_a_share_drawn_from_the_slot_stream(monkeypatch: pytest.Mo
 
 
 def test_reason_follows_the_closures_ordered() -> None:
-    assert wf._visit_reason(("Suture closure",)) == {"en": "Wound check and suture removal", "ja": "創部の確認・抜糸"}
-    assert wf._visit_reason(("Skin staples",))["en"] == "Wound check and staple removal"
-    both = wf._visit_reason(("Suture closure", "Skin staples"))
+    assert wf._visit_reason(wf.WOUND_CARE_PROTOCOL, ("Suture closure",)) == {
+        "en": "Wound check and suture removal",
+        "ja": "創部の確認・抜糸",
+    }
+    assert wf._visit_reason(wf.WOUND_CARE_PROTOCOL, ("Skin staples",))["en"] == "Wound check and staple removal"
+    both = wf._visit_reason(wf.WOUND_CARE_PROTOCOL, ("Suture closure", "Skin staples"))
     assert both == {"en": "Wound check and suture removal and staple removal", "ja": "創部の確認・抜糸・抜鉤"}
 
 
@@ -196,3 +199,52 @@ def test_every_removable_closure_has_an_advised_return() -> None:
     for closure in rule.removal_by_closure:
         entries = [e for e in _SPEC["follow_up_by_closure"] if closure in e["treatments"]]
         assert entries and all(e.get("return_days") for e in entries), closure
+
+
+# Issue #4697: the dressing-check visit after a minor burn.
+_BURN = load_encounter_condition("minor_burn")
+
+
+def _burn_visit(enc_id: str) -> SimpleNamespace:
+    return _ed_visit(enc_id, "Non-adherent dressing")
+
+
+def test_burn_advice_text_and_number_agree() -> None:
+    assert _BURN["follow_up_return_days"] == [2, 3]
+    assert "2-3 days" in _BURN["follow_up"]["en"] and "2〜3日" in _BURN["follow_up"]["ja"]
+
+
+def test_burn_return_is_drawn_from_two_to_three_days_on_a_clinic_day() -> None:
+    gaps = set()
+    for i in range(400):
+        enc_id = f"ENC-{i}"
+        item = wf.schedule_wound_followup(_burn_visit(enc_id), _BURN, _ctx(), _rng(enc_id))
+        if item is None:
+            continue
+        assert item.protocol == wf.BURN_DRESSING_PROTOCOL and item.closures == ()
+        gaps.update(
+            d
+            for d in (2, 3)
+            if clinic_visit_day(_ED_DAY.date().replace(day=12 + d), "US", keep_year=False) == item.when.date()
+        )
+    assert gaps == {2, 3}
+
+
+def test_burn_attendance_is_the_stated_share() -> None:
+    rule = scheduled_after(wf.BURN_DRESSING_PROTOCOL)
+    ids = [f"ENC-{i}" for i in range(1000)]
+    got = [wf.schedule_wound_followup(_burn_visit(i), _BURN, _ctx(), _rng(i)) is not None for i in ids]
+    assert abs(sum(got) / len(ids) - rule.attendance) < 0.06
+
+
+def test_burn_reason_and_diagnosis_name_a_dressing_check_not_suture_removal() -> None:
+    reason = wf._visit_reason(wf.BURN_DRESSING_PROTOCOL, ())
+    assert reason == {"en": "Burn dressing check", "ja": "熱傷部の確認・被覆材交換"}
+    assert load_encounter_condition(wf.BURN_DRESSING_PROTOCOL)["icd10_code"] == "Z48.00"
+
+
+def test_laceration_protocol_does_not_use_the_burn_rule() -> None:
+    assert scheduled_after(wf.WOUND_CARE_PROTOCOL).source_protocol == "minor_laceration"
+    assert "treatment" not in load_encounter_condition(wf.WOUND_CARE_PROTOCOL) or not load_encounter_condition(
+        wf.WOUND_CARE_PROTOCOL
+    ).get("treatment")
