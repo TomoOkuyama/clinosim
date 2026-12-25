@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator.state.checkpoint import StateError
-from clinosim.simulator.state.home import STATE_FILES, DatasetHome, commit_state, prepare_fresh
+from clinosim.simulator.state.home import STATE_FILES, DatasetHome, commit_state, prepare_fresh, prepare_resume
 
 
 def _fill(directory: Path, text: str) -> None:
@@ -70,3 +70,29 @@ def test_commit_state_without_previous_state(tmp_path: Path) -> None:
     commit_state(home)
     assert (home.state_dir / STATE_FILES[0]).read_text() == "new"
     assert not home.prev_state_dir.exists()
+
+
+def test_prepare_resume_needs_a_state(tmp_path: Path) -> None:
+    """A home without a saved state is refused."""
+    with pytest.raises(StateError, match="holds no saved state"):
+        prepare_resume(DatasetHome(tmp_path))
+
+
+def test_prepare_resume_clears_leftover_new_state(tmp_path: Path) -> None:
+    """A leftover ``state.new`` of a failed run is removed."""
+    home = DatasetHome(tmp_path)
+    _fill(home.state_dir, "x")
+    _fill(home.new_state_dir, "y")
+    prepare_resume(home)
+    assert not home.new_state_dir.exists()
+    assert home.state_dir.exists()
+
+
+def test_prepare_resume_refuses_stray_prev_file(tmp_path: Path) -> None:
+    """A ``state.prev`` holding a foreign file is refused before anything is written."""
+    home = DatasetHome(tmp_path)
+    _fill(home.state_dir, "x")
+    _fill(home.prev_state_dir, "p")
+    (home.prev_state_dir / "notes.txt").write_text("keep")
+    with pytest.raises(StateError, match="notes.txt"):
+        prepare_resume(home)
