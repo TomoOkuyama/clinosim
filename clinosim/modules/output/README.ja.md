@@ -72,6 +72,8 @@ from clinosim.modules.output.hospital_course_extractor import (
 登録済み format id: `"csv"`, `"fhir-r4"` (built-in)。third-party
 adapter は本 facade を編集せず新 `format_id` を import 時に登録できる。
 
+CSV の全ての表の全ての行に `record_id` 列がある (`patient_id` の直後、表に `patient_id` がなければ先頭)。その行の元になった CIF レコードのキーで、再開の差分が行を置き換えるレコードを指定するのに使う。
+
 ## 決定論
 
 該当なし — 出力層は既に生成された CIF に対する純粋 serialiser。

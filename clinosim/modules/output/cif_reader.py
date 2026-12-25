@@ -47,6 +47,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 _DEFAULT_NARRATIVE_VERSION_FALLBACK = "template"
+DEFAULT_NARRATIVE_VERSION = _DEFAULT_NARRATIVE_VERSION_FALLBACK  # public name for other packages
 
 
 def resolve_current_narrative_dir(cif_dir: str) -> str:
