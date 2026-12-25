@@ -75,6 +75,8 @@ Registered format identifiers: `"csv"`, `"fhir-r4"` (built-in). A
 third-party adapter can register any new `format_id` at import time
 without editing this facade.
 
+Every row of every CSV table has a `record_id` column (right after `patient_id`, or first when the table has none): the key of the CIF record the row came from. A resume's delta names the records whose rows are replaced by it.
+
 ## Determinism
 
 Not applicable — the output layer is a pure serialiser over an

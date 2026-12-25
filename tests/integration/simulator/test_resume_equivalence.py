@@ -28,7 +28,7 @@ def _main(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
 def _run(
     monkeypatch: pytest.MonkeyPatch, country: str, population: int, start: str, end: str, out: Path, *extra: str
 ) -> None:
-    """One first-style run of ``country`` from ``start`` to ``end`` with seed 42, FHIR R4 and CSV output into ``out``."""
+    """One first-style run of ``country`` from ``start`` to ``end`` with seed 42, FHIR R4 and CSV into ``out``."""
     args = ["--country", country, "-p", str(population), "-s", "42", "--start", start, "--end", end]
     _main(monkeypatch, *args, "--format", "fhir-r4", "csv", "-o", str(out), *extra)
 

@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from clinosim.modules.output.cif_reader import _DEFAULT_NARRATIVE_VERSION_FALLBACK
+from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
 from clinosim.simulator.state.ledger import Ledger, fhir_ledger, resource_hash
 
@@ -140,7 +140,7 @@ def record_narrative_dirs(record: dict) -> list[str]:
 
 def _narrative_docs_dir(cif: Path) -> Path:
     pointer = cif / "narratives" / "current_version.txt"
-    version = _DEFAULT_NARRATIVE_VERSION_FALLBACK
+    version = DEFAULT_NARRATIVE_VERSION
     if pointer.is_file():
         version = pointer.read_text(encoding="utf-8").strip() or version
     return cif / "narratives" / version / "documents"
