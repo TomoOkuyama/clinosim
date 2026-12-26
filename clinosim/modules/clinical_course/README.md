@@ -326,7 +326,10 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   `archetype_modifier_prevalence.yaml`). The history that precedes the
   simulated window is written at admission by
   [`prior_history.py`](prior_history.py) (`seed_prior_history`, from
-  `prior_history_prevalence.yaml`, Issue #4677).
+  `prior_history_prevalence.yaml`, Issue #4677). The severity of an onset is
+  drawn before that, at population time, so a severity modifier on a seeded name
+  would read the stays of the simulated window only; no severity modifier may
+  name one (a test enforces it, Issue #4715).
 - **Condition names evaluated by other modules**
   ([`predicates.py`](predicates.py), Issue #4490): `NAMED_CONDITIONS` lists
   the device placement criteria (`devices.yaml`, evaluated by `device`) and

@@ -304,7 +304,9 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   `risk_factor_expectation.yaml`、`archetype_modifier_prevalence.yaml`)。
   シミュレーション期間より前の履歴は、入院時に
   [`prior_history.py`](prior_history.py) (`seed_prior_history`、
-  `prior_history_prevalence.yaml`、Issue #4677) が書く。
+  `prior_history_prevalence.yaml`、Issue #4677) が書く。発症の重症度はそれより前、
+  人口の段階で抽選するため、書き込み対象の名前を使う重症度の修飾はシミュレーション期間内の
+  入院しか読めない。重症度の修飾にその名前は使わない (テストで検査する。Issue #4715)。
 - **他モジュールが評価する条件名**
   ([`predicates.py`](predicates.py)、Issue #4490): `NAMED_CONDITIONS` は
   デバイスの留置条件 (`devices.yaml`、`device` が評価) と ROS の
