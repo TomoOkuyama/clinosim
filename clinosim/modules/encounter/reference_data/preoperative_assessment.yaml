@@ -77,8 +77,9 @@ workup:
 # No cohort study of the visit's timing or of the share of elective patients who
 # attend was read: the uniform spread between the two bounds and an attendance
 # of 1.0 (the history and physical is required of every admitted surgical
-# patient) are modelling conventions. The window is the same for both locales,
-# but only the US locale draws elective admissions.
+# patient) are modelling conventions. The window is the same for both locales.
+# The admission that follows does not order again the tests this visit resulted
+# (the admission protocol's preoperative_result_reuse, Issue #4701).
 preadmission_schedule:
   min_lead_days: 14
   max_lead_days: 30

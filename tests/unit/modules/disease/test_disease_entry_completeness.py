@@ -148,7 +148,6 @@ _NO_IMAGING = _four(
 )
 _NO_JP_INCIDENCE = {
     "alcohol_withdrawal": "the US entry is sourced from HCUP; no Japanese incidence source has been added, so the disease is not generated under JP (a data decision, not a verified clinical one)",
-    "elective_knee_arthroplasty": "the US entry is sourced from HCUP (US operating volume); no Japanese incidence source has been added, so the disease is not generated under JP (a data decision, not a verified clinical one)",
 }
 
 _US_DEMO = "clinosim/locale/us/demographics.yaml"

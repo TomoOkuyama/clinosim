@@ -133,6 +133,35 @@ complications:
       inflammation_level: 0.01
     actions: ["order_delirium_assessment", "nonpharmacologic_measures"]
 
+# Issue #4701: the pre-operative visit (preoperative_assessment.yaml) is held 14
+# to 30 days before this admission and already does the tests below. When the
+# visit has a result for one of them that is at most valid_days old on the
+# admission day, the admission does not order that test again. A test not listed
+# here, or one the visit did not do (or no visit was held), is ordered at
+# admission as written. The post-operative tests (daily Hb and creatinine, the
+# knee film) are repeated on purpose and are not listed.
+# tests: admission test name on the left, the name the visit orders it under on
+# the right.
+# Source read 2026-12-26, abstract of "Utility of routine laboratory
+# preoperative tests based on previous results: Time to give up" (2017,
+# PMC5575648): "the American Society of Anesthesiologists (ASA) Task Force has
+# stated that test results obtained from the medical record within 6 months of
+# surgery generally are mostly acceptable." -> 180 days. No Japanese standard was
+# read; the same window for Japan is a modelling convention.
+preoperative_result_reuse:
+  valid_days: 180
+  tests:
+    WBC: WBC
+    Hb: Hb
+    Plt: Plt
+    Creatinine: Creatinine
+    Na: Na
+    K: K
+    Glucose: Glucose
+    PT_INR: PT_INR
+    Chest_Xray_preop: Chest_Xray
+  source: "ASA Task Force as quoted in PMC5575648: results within 6 months of surgery generally acceptable"
+
 order_protocols:
   admission_orders:
     labs:
@@ -152,7 +181,10 @@ order_protocols:
       # scheduled acetaminophen + COX-2 inhibitor + PRN opioid).
       - {type: "pain_management", detail: "Acetaminophen 1000mg PO q6h"}
       - {type: "pain_management", detail: "Celecoxib 200mg PO BID"}
-      - {type: "pain_management", detail: "Oxycodone 5mg PO q4h PRN"}
+      # Issue #4700: the Japanese drug blocks of this protocol give no opioid, so
+      # the as-needed oxycodone is a US order only; the Japanese stay takes its
+      # analgesics from the drugs section (a modelling convention).
+      - {type: "pain_management", detail: "Oxycodone 5mg PO q4h PRN", locale_detail: {jp: "rescue analgesic (see drugs section)"}}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin SC starting post-op day 1"}
   daily_monitoring:
     labs:

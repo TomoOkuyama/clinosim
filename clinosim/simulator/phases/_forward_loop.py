@@ -31,6 +31,7 @@ Background: see Issue #2169 for the discussion behind this module.
 
 from __future__ import annotations
 
+import functools
 import heapq
 import math
 import time
@@ -45,6 +46,7 @@ from clinosim.modules.population.aging import advance_population
 from clinosim.modules.population.engine import LifeEvent, generate_monthly_events
 from clinosim.seeding import PHASE_LIFE_EVENT, derive_phase_rng
 from clinosim.simulator._dispatch import InpatientStayIndex, _dispatch_hospital_events, _DispatchState
+from clinosim.simulator.phases._preoperative import hold_preoperative_visit
 from clinosim.types.encounter import EncounterType
 from clinosim.types.output import CIFPatientRecord
 
@@ -172,7 +174,6 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
         newborn_calendar_events,
     )
     from clinosim.simulator.phases._post_discharge import dispatch_post_discharge, schedule_post_discharge
-    from clinosim.simulator.phases._preoperative import dispatch_preoperative_visit
     from clinosim.simulator.phases._readmission import dispatch_readmission, schedule_readmission
     from clinosim.simulator.phases._wound_followup import dispatch_wound_followup
     from clinosim.simulator.rehab_courses import rehab_visit_events
@@ -254,9 +255,6 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 _dispatch_one_life_event(item.payload, ctx)
                 for record in ctx.patient_records[n_before:]:
                     queue_inpatient_followups(record, index_stay=not record.is_readmission)
-                # Issue #4681: an elective admission has a visit before it.
-                for record in ctx.patient_records[n_before:]:
-                    dispatch_preoperative_visit(record, ctx)
             elif item.kind == "readmission":
                 readmitted = dispatch_readmission(item.payload, ctx)
                 if readmitted is not None:
@@ -330,4 +328,7 @@ def _dispatch_one_life_event(event: LifeEvent, ctx: ForwardContext) -> None:
         config=ctx.config,
         master_seed=ctx.master_seed,
         demo=ctx.demo,
+        # Issue #4681: an elective admission has a visit before it, held first so
+        # the stay can reuse its results (Issue #4701).
+        before_stay=functools.partial(hold_preoperative_visit, ctx=ctx),
     )

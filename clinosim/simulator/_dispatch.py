@@ -14,8 +14,9 @@ helper here.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from clinosim.codes.hl7_encounter import AdmitSource
@@ -424,6 +425,7 @@ def _dispatch_hospital_events(
     config: SimulatorConfig,
     master_seed: int,
     demo: dict[str, Any],
+    before_stay: Callable[[str, date, Any], frozenset[str]] | None = None,
 ) -> None:
     """Dispatch a chunk of hospital-admit life events through the
     full inpatient / unknown-condition pipeline.
@@ -435,6 +437,10 @@ def _dispatch_hospital_events(
     ``prev_admission_cache``, ``hospital_state``) propagates through
     object references and dict / list mutation; nothing else is
     rebound.
+
+    ``before_stay(person_id, admission_day, protocol)`` is called for a disease stay
+    that is about to happen; it returns the admission tests already resulted
+    before it (Issue #4701).
     """
     from clinosim.simulator.engine import _activate_cached_person
 
@@ -518,6 +524,7 @@ def _dispatch_hospital_events(
                 event_rng,
             )
 
+        reused = before_stay(event.person_id, event.timestamp, protocol) if before_stay else frozenset()
         if cache_key in prev_admission_cache:
             record = prev_admission_cache[cache_key]
             _replay_cached_admission_queue(record, hospital_state, hospital_ops)
@@ -538,6 +545,7 @@ def _dispatch_hospital_events(
                 hospital_state=hospital_state,
                 hospital_ops=hospital_ops,
                 population_death_date=known_death_date(person),
+                reused_tests=reused,
             )
         _post_hoc_overlap = _verify_no_actual_overlap(patient_records, record)
         if _post_hoc_overlap is not None:

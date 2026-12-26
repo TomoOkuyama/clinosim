@@ -246,7 +246,7 @@ Forward loop and phases (`phases/`, 7 modules + `__init__.py`):
   phases/_ed_slot.py             EDSlotSampler / dispatch_ed_slot
   phases/_readmission.py         schedule_readmission / dispatch_readmission
   phases/_post_discharge.py      schedule_post_discharge / dispatch_post_discharge
-  phases/_preoperative.py        the outpatient pre-operative assessment visit held before an elective admission (Issue #4681)
+  phases/_preoperative.py        the outpatient pre-operative assessment visit held before an elective admission, whose results the admission reuses (Issues #4681, #4701)
   phases/_wound_followup.py      the wound-check / suture-removal visit after a sutured laceration ED visit (Issue #4682)
 ```
 

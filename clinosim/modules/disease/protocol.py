@@ -880,6 +880,18 @@ class AntithromboticPlanSpec(BaseModel):
     by_country: dict[str, AntithromboticCountryPlan] = Field(min_length=1)
 
 
+class PreoperativeResultReuse(BaseModel):
+    """Which results of the pre-operative visit an elective admission reuses instead of ordering them again."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # A result older than this many days on the admission day is ordered again.
+    valid_days: int = Field(gt=0)
+    # Admission test name -> the name the pre-operative visit orders it under.
+    tests: dict[str, str] = Field(min_length=1)
+    source: str = Field(min_length=1)
+
+
 class DiseaseProtocol(BaseModel):
     """Loaded disease protocol from YAML. Validated by Pydantic."""
 
@@ -943,6 +955,8 @@ class DiseaseProtocol(BaseModel):
     # "elective" = scheduled admission (admit source outp, priority EL, no ED
     # companion); "emergency" = admitted through the ED (default).
     admission_route: Literal["emergency", "elective"] = "emergency"
+    # Issue #4701: admission orders the pre-operative visit already resulted.
+    preoperative_result_reuse: PreoperativeResultReuse | None = None
     procedure: dict[str, Any] = {}  # Surgical procedure details (approach, duration, etc.)
     # Issue #3258: per-country weighted external-cause codes of an injury admission
     # ({country_slot: [{code, weight}]}); a country without a list records none.

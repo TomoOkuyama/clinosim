@@ -15,6 +15,7 @@
 | `state_based_discharge` | `false` なら身体状態が正常になっても退院させず、抽選した入院日数どおりにする (回復が身体の測定値で表せない病気向け)。 | true / false |
 | `readmission_eligible` | 骨折のように再入院が起きない条件は `false`。 | true / false |
 | `admission_route` | `emergency` (ED 経由) または `elective` (予定入院)。 | 文字列 |
+| `preoperative_result_reuse` | 術前外来で結果が出ているため予定入院時に再オーダーしない検査。`valid_days` (入院日時点で結果が有効な日数)、`tests` (入院時の検査名 → 外来の検査名)、`source`。 | マッピング |
 | `icd_codes` | 診断コード。`primary`、`by_chronic_prefix` (慢性疾患のある人の別コード)、`variants` (重み付きの別コード)。 | ICD-10 コード |
 | `implied_chronic_codes`, `sequela_code` | この入院が含意する慢性疾患、後遺症のコード。 | ICD-10 コード |
 | `severity` | `distribution` (軽症・中等症・重症の割合、合計 1) と `modifiers` (割合をずらす患者要因)。 | 割合 |

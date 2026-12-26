@@ -1,17 +1,19 @@
-"""The visit before an elective admission (Issue #4681)."""
+"""The visit before an elective admission and the tests the admission reuses from it (Issues #4681, #4701)."""
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from clinosim.locale.clinic_calendar import is_clinic_day
+from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.encounter.protocol import preadmission_schedule
+from clinosim.modules.order.engine import place_admission_orders
 from clinosim.simulator.phases import _preoperative as pre
-from clinosim.types.encounter import EncounterType
+from clinosim.types.encounter import OrderType
 
 pytestmark = pytest.mark.unit
 
@@ -32,35 +34,71 @@ def test_visit_day_is_deterministic() -> None:
     assert first == pre.preoperative_visit_day(np.random.default_rng(7), date(2024, 5, 20), "US")
 
 
-def _make(disease: str, inpatient: bool = True):
-    enc = SimpleNamespace(
-        encounter_type=EncounterType.INPATIENT if inpatient else EncounterType.OUTPATIENT,
-        admission_datetime=datetime(2024, 3, 10, 9),
-    )
-    return SimpleNamespace(encounters=[enc], condition_event=SimpleNamespace(ground_truth_diseases=[disease]))
+ELECTIVE = load_disease_protocol("elective_knee_arthroplasty")
 
 
-def test_only_an_elective_inpatient_stay_has_a_visit() -> None:
-    ctx = SimpleNamespace(
-        protocols={
-            "elective_knee_arthroplasty": SimpleNamespace(admission_route="elective"),
-            "pneumonia": SimpleNamespace(admission_route="emergency"),
-        }
-    )
-    assert pre.elective_admission_day(_make("elective_knee_arthroplasty"), ctx) == date(2024, 3, 10)
-    assert pre.elective_admission_day(_make("pneumonia"), ctx) is None
-    assert pre.elective_admission_day(_make("elective_knee_arthroplasty", inpatient=False), ctx) is None
-
-
-def test_visit_before_the_window_start_is_not_held() -> None:
-    ctx = SimpleNamespace(
-        protocols={"elective_knee_arthroplasty": SimpleNamespace(admission_route="elective")},
+def _ctx(window_start: date) -> SimpleNamespace:
+    return SimpleNamespace(
         config=SimpleNamespace(country="US"),
-        window=(date(2024, 3, 1), date(2025, 1, 1)),
+        window=(window_start, date(2025, 1, 1)),
         master_seed=42,
         patient_records=[],
     )
-    rec = _make("elective_knee_arthroplasty")
-    rec.patient = SimpleNamespace(patient_id="p1")
-    pre.dispatch_preoperative_visit(rec, ctx)
-    assert ctx.patient_records == []  # admission 10 March, window opens 1 March: 14+ days back is before it
+
+
+def test_an_emergency_stay_has_no_visit() -> None:
+    protocol = SimpleNamespace(admission_route="emergency")
+    ctx = _ctx(date(2023, 1, 1))
+    assert pre.hold_preoperative_visit("p1", date(2024, 3, 10), protocol, ctx=ctx) == frozenset()
+    assert ctx.patient_records == []
+
+
+def test_visit_before_the_window_start_is_not_held_and_nothing_is_reused() -> None:
+    ctx = _ctx(date(2024, 3, 1))  # admission 10 March: 14+ days back is before the window
+    assert pre.hold_preoperative_visit("p1", date(2024, 3, 10), ELECTIVE, ctx=ctx) == frozenset()
+    assert ctx.patient_records == []
+
+
+def _visit(day: date, *tests: str, resulted: bool = True) -> SimpleNamespace:
+    orders = [
+        SimpleNamespace(
+            display_name=t,
+            order_type=OrderType.IMAGING if t == "Chest_Xray" else OrderType.LAB,
+            result=object() if resulted else None,
+            ordered_datetime=datetime(day.year, day.month, day.day, 9),
+        )
+        for t in tests
+    ]
+    return SimpleNamespace(orders=orders)
+
+
+def test_only_valid_resulted_tests_are_reused() -> None:
+    admission = date(2024, 6, 1)
+    valid_days = ELECTIVE.preoperative_result_reuse.valid_days
+    recent = _visit(date(2024, 5, 10), "WBC", "Chest_Xray", "ECG")
+    assert pre.reusable_tests([recent], ELECTIVE, admission) == {"WBC", "Chest_Xray_preop"}
+    assert pre.reusable_tests([_visit(date(2024, 5, 10), "WBC", resulted=False)], ELECTIVE, admission) == frozenset()
+    film = _visit(date(2024, 5, 10), "Chest_Xray", resulted=False)
+    assert pre.reusable_tests([film], ELECTIVE, admission) == {"Chest_Xray_preop"}
+    stale = _visit(admission - timedelta(days=valid_days + 1), "WBC")
+    assert pre.reusable_tests([stale], ELECTIVE, admission) == frozenset()
+
+
+def test_reused_tests_are_not_ordered_at_admission() -> None:
+    def place(reused: frozenset[str]) -> list:
+        return place_admission_orders(
+            ELECTIVE.model_dump(),
+            "p1",
+            "e1",
+            datetime(2024, 6, 1, 8),
+            country="US",
+            rng=np.random.default_rng(1),
+            reused_tests=reused,
+        )
+
+    full = place(frozenset())
+    reduced = place(frozenset({"WBC", "Chest_Xray_preop"}))
+    gone = {o.display_name for o in full} - {o.display_name for o in reduced}
+    assert gone == {"WBC", "Chest_Xray_preop"}
+    kept = {o.order_id: o.ordered_datetime for o in full if o.display_name not in gone}
+    assert {o.order_id: o.ordered_datetime for o in reduced} == kept  # no draw moved

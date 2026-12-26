@@ -1039,8 +1039,13 @@ def place_admission_orders(
     id_infix: str = "",
     ed_period: tuple[datetime, datetime] | None = None,
     course_time_scale: float = 1.0,
+    reused_tests: frozenset[str] = frozenset(),
 ) -> list[Order]:
     """Expand protocol admission orders into concrete Order instances.
+
+    ``reused_tests`` (Issue #4701): admission lab and imaging names that
+    already have a valid result from the pre-operative visit; no order is placed
+    for them.
 
     ``course_time_scale`` (Issue #4048): how many times faster than authored the
     stay's clinical course runs (``clinical_course.course_time_scale``); the
@@ -1412,7 +1417,13 @@ def place_admission_orders(
         )
         orders.append(order)
 
-    return orders
+    # Issue #4701: a test the pre-operative visit already resulted is not ordered
+    # again. Filtered after every order is built, so no draw moves.
+    return [
+        o
+        for o in orders
+        if o.order_type not in (OrderType.LAB, OrderType.IMAGING) or o.display_name not in reused_tests
+    ]
 
 
 def drop_redundant_scalar_labs(orders: list[Order]) -> list[Order]:
