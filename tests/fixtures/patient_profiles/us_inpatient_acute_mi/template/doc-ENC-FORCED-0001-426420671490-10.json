@@ -3,35 +3,48 @@
   "encounter_id": "ENC-FORCED-0001-426420671490",
   "narrative": {
     "facts_used": [
-      "ctx.encounter.chief_complaint",
-      "ctx.medications",
-      "ctx.procedures",
-      "ctx.icu_discharge_day",
-      "ctx.lab_results",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.acute_mi",
-      "discharge_instructions.follow_up"
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_8].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
     ],
-    "generated_at": "2024-06-23T09:56:00Z",
+    "generated_at": "2024-06-23T00:56:00Z",
     "generator": "template",
     "generator_metadata": {
+      "day_index": 8,
       "generator": "template",
-      "lang": "en"
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
     },
     "sections": {
-      "admission_summary": "Chief complaint: Chest pain, diaphoresis, dyspnea. Admitted for inpatient care.",
-      "discharge_diagnoses": "Acute myocardial infarction, unspecified (I21.9)",
-      "discharge_instructions": "Get adequate rest and avoid overexertion. Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended. Take your heart medications (Aspirin, Ticagrelor, Atorvastatin) every day as prescribed. Do NOT stop them without consulting your cardiologist. Restricted activity for 4-6 weeks. Avoid heavy lifting. Gradual return per cardiologist guidance. Call ambulance immediately for chest pain lasting >15 min, dyspnea, syncope, or cold sweats. Low-fat, low-sodium diet. Weight management.",
-      "discharge_medications": "Aspirin 81mg PO daily x365d; Ticagrelor 90mg PO BID x30d; Atorvastatin 80mg PO daily x365d",
-      "follow_up": "Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended.",
-      "hospital_course": "Length of stay: 8 days (primary reason: Chest pain, diaphoresis, dyspnea). Main treatment: vasoactive drugs (Norepinephrine); antithrombotic therapy (Aspirin, Heparin, Ticagrelor); other parenteral drugs (Nitroglycerin). Key procedures: Coronary artery bypass graft (CABG) (2024-06-16), Urinary catheter insertion (2024-06-15), Central venous catheter insertion (2024-06-15), Transthoracic echocardiography (2024-06-14). Intensive care unit (ICU) stay from 2024-06-15 (hospital day 1) to 2024-06-20 (hospital day 6), then transferred back to the general ward. Significant results: troponin I 83.269 ng/mL [H] (prior 80.380; troponin elevation) on hospital day 3. Medication changes from admission: started Aspirin, Ticagrelor, Atorvastatin. Vital signs at discharge: BP 108/75 mmHg, HR 102 bpm, RR 18 /min, SpO2 100% (RA), T 37.6°C. Condition at discharge: discharged home, Barthel Index 80/100."
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 9. Post-operative day 7 (Coronary artery bypass graft (CABG)). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): troponin I 24.777 ng/mL [H] (prior 32.335; troponin elevation), CK-MB 19.5 ng/mL [H] (prior 14.8).",
+      "objective": "BP 108/76 mmHg, HR 104 bpm, RR 16 /min, SpO2 100% (RA), T 36.9°C (past 24 h: HR max 105 bpm)",
+      "plan": "Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Regular diet. Rehabilitation continued (PT). Discharge planning in progress (home).",
+      "subjective": "Hospital day 9. Day before planned discharge; symptoms stable, discharge instructions reviewed."
     },
-    "text": ""
+    "text": "S: Hospital day 9. Day before planned discharge; symptoms stable, discharge instructions reviewed.\nO: BP 108/76 mmHg, HR 104 bpm, RR 16 /min, SpO2 100% (RA), T 36.9°C (past 24 h: HR max 105 bpm)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 9. Post-operative day 7 (Coronary artery bypass graft (CABG)). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): troponin I 24.777 ng/mL [H] (prior 32.335; troponin elevation), CK-MB 19.5 ng/mL [H] (prior 14.8).\nP: Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Regular diet. Rehabilitation continued (PT). Discharge planning in progress (home)."
   }
 }

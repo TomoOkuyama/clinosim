@@ -41,10 +41,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #2 — assessment]",
-      "objective": "BP 60/42 mmHg, HR 128 bpm, RR 21 /min, SpO2 100% (RA), T 36.7°C (past 24 h: HR max 135 bpm)",
+      "objective": "BP 61/44 mmHg, HR 133 bpm, RR 17 /min, SpO2 99% (RA), T 36.1°C (past 24 h: HR max 135 bpm)",
       "plan": "[Mock LLM response #2 — plan]",
       "subjective": "[Mock LLM response #2 — subjective]"
     },
-    "text": "S: [Mock LLM response #2 — subjective]\nO: BP 60/42 mmHg, HR 128 bpm, RR 21 /min, SpO2 100% (RA), T 36.7°C (past 24 h: HR max 135 bpm)\nA: [Mock LLM response #2 — assessment]\nP: [Mock LLM response #2 — plan]"
+    "text": "S: [Mock LLM response #2 — subjective]\nO: BP 61/44 mmHg, HR 133 bpm, RR 17 /min, SpO2 99% (RA), T 36.1°C (past 24 h: HR max 135 bpm)\nA: [Mock LLM response #2 — assessment]\nP: [Mock LLM response #2 — plan]"
   }
 }

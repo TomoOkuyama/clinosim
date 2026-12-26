@@ -4,23 +4,33 @@
   "narrative": {
     "facts_used": [
       "ctx.encounter.chief_complaint",
-      "ctx.patient.chronic_conditions",
-      "ctx.adl_assessments@authored",
-      "ctx.disease_protocol.disease_id",
-      "ctx.disease_protocol.disease_id"
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.icu_discharge_day",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.acute_mi",
+      "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-15T00:56:00Z",
+    "generated_at": "2024-06-24T11:56:00Z",
     "generator": "template",
     "generator_metadata": {
       "generator": "template",
       "lang": "en"
     },
     "sections": {
-      "adl_assessment": "Barthel Index 50/100 → moderate assistance (Feeding 5, Bathing 5, Mobility 5, Toilet use 5)",
-      "care_plan": "Care plan: Nursing problem: acute pain (chest pain). Goal: Chest pain resolves and the activity level can be widened with stable hemodynamics and ECG. Observation: Observe the site, severity and duration of chest pain; check ECG monitor, vital signs and urine output; Watch for diaphoresis, dyspnea or altered consciousness with chest symptoms. Care: Keep the ordered activity level and mobilize stepwise as the cardiac rehabilitation plan allows; Give ordered analgesia for pain and check its effect. Education: Explain that chest pain or palpitations should be reported at once by call bell.",
-      "nursing_diagnosis": "Nursing diagnoses: acute pain (chest pain), decreased cardiac output, risk for arrhythmia and recurrent ischemia, anxiety.",
-      "nursing_history": "Admission reason: Chest pain, diaphoresis, dyspnea. PMH: Chronic ischemic heart disease (IHD), Hypertension (HTN), Dyslipidemia.",
-      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
+      "admission_summary": "Chief complaint: Chest pain, diaphoresis, dyspnea. Admitted for inpatient care.",
+      "discharge_diagnoses": "Acute myocardial infarction, unspecified (I21.9)",
+      "discharge_instructions": "Get adequate rest and avoid overexertion. Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended. Take your heart medications (Aspirin, Ticagrelor, Atorvastatin) every day as prescribed. Do NOT stop them without consulting your cardiologist. Restricted activity for 4-6 weeks. Avoid heavy lifting. Gradual return per cardiologist guidance. Call ambulance immediately for chest pain lasting >15 min, dyspnea, syncope, or cold sweats. Low-fat, low-sodium diet. Weight management.",
+      "discharge_medications": "Aspirin 81mg PO daily x365d; Ticagrelor 90mg PO BID x30d; Atorvastatin 80mg PO daily x365d",
+      "follow_up": "Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended.",
+      "hospital_course": "Length of stay: 9 days (primary reason: Chest pain, diaphoresis, dyspnea). Main treatment: vasoactive drugs (Norepinephrine, Dobutamine); antithrombotic therapy (Aspirin, Heparin, Ticagrelor); other parenteral drugs (Nitroglycerin). Key procedures: Coronary artery bypass graft (CABG) (2024-06-16), Urinary catheter insertion (2024-06-15), Central venous catheter insertion (2024-06-15), Transthoracic echocardiography (2024-06-14). Intensive care unit (ICU) stay from 2024-06-15 (hospital day 1) to 2024-06-21 (hospital day 7), then transferred back to the general ward. Significant results: troponin I 88.386 ng/mL [H] (prior 75.470; troponin elevation) on hospital day 2. Medication changes from admission: started Aspirin, Ticagrelor, Atorvastatin. Vital signs at discharge: BP 112/77 mmHg, HR 96 bpm, RR 20 /min, SpO2 100% (RA), T 37.2°C. Condition at discharge: discharged home, Barthel Index 80/100."
     },
     "text": ""
   }

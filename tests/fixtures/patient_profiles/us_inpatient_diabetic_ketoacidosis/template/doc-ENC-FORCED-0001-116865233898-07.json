@@ -43,8 +43,8 @@
       "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): pH 7.27 [L] (prior 7.30), PaO2 106 mmHg [H] (prior 99.6), HCO3 13.9 mmol/L [L] (prior 14.5), PaCO2 30.4 mmHg [L] (prior 31.6), glucose 495 mg/dL [H] (prior 525).",
       "objective": "BP 100/73 mmHg, HR 106 bpm, RR 22 /min, SpO2 96% (RA), T 35.7°C",
       "plan": "Continue current medications: Enoxaparin, Insulin Glargine. Diet: Regular diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 6. Discharge readiness confirmed; family instructed."
+      "subjective": "Hospital day 6. Tolerating ADL retraining; independence improving."
     },
-    "text": "S: Hospital day 6. Discharge readiness confirmed; family instructed.\nO: BP 100/73 mmHg, HR 106 bpm, RR 22 /min, SpO2 96% (RA), T 35.7°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): pH 7.27 [L] (prior 7.30), PaO2 106 mmHg [H] (prior 99.6), HCO3 13.9 mmol/L [L] (prior 14.5), PaCO2 30.4 mmHg [L] (prior 31.6), glucose 495 mg/dL [H] (prior 525).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Diet: Regular diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 6. Tolerating ADL retraining; independence improving.\nO: BP 100/73 mmHg, HR 106 bpm, RR 22 /min, SpO2 96% (RA), T 35.7°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): pH 7.27 [L] (prior 7.30), PaO2 106 mmHg [H] (prior 99.6), HCO3 13.9 mmol/L [L] (prior 14.5), PaCO2 30.4 mmHg [L] (prior 31.6), glucose 495 mg/dL [H] (prior 525).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Diet: Regular diet. Discharge planning in progress (home)."
   }
 }
