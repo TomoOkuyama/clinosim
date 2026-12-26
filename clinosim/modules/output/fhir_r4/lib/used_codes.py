@@ -463,7 +463,7 @@ class UsedCodesCatalog:
             self._catch_concept({"coding": [node]}, path, rtype, pid)
             return
         for key, value in node.items():
-            if key in ("resourceType", "id", "url", "text", "contained") or not isinstance(value, dict | list):
+            if key in ("resourceType", "id", "url", "text", "contained") or not isinstance(value, (dict, list)):
                 continue
             if key in ("extension", "modifierExtension"):
                 for ext in value if isinstance(value, list) else []:

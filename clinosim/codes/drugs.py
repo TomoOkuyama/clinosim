@@ -505,10 +505,15 @@ def _scd_table() -> dict[str, Any]:
 
 
 @cache
+def _scd_dose_units_by_drug() -> dict[str, dict[str, Any]]:
+    """Every drug's own dose-unit conversions, from one read of the catalog (Issue #5156)."""
+    drugs = raw_drug_catalog().get("drugs") or {}
+    return {drug_id: dict((body or {}).get("rxnorm_scd_dose_units") or {}) for drug_id, body in drugs.items()}
+
+
 def _scd_drug_dose_units(drug_id: str) -> dict[str, Any]:
     """A drug's own dose-unit conversions for SCD selection (vitamin D IU -> mg)."""
-    body = (raw_drug_catalog().get("drugs") or {}).get(drug_id) or {}
-    return dict(body.get("rxnorm_scd_dose_units") or {})
+    return _scd_dose_units_by_drug().get(drug_id) or {}
 
 
 @cache

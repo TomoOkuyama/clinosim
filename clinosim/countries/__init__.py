@@ -105,6 +105,7 @@ def lang_for(country: str) -> str:
     return _country_language_map().get(str(country or "").strip().lower(), "en")
 
 
+@lru_cache(maxsize=256)
 def normalize_lang(lang: str | None) -> str:
     """The one normalization of a language argument (spec §5.1, Issue #2453):
     lower-cased; a country code becomes its language (``"JP"`` → ``ja``); a
