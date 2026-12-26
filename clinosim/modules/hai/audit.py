@@ -12,7 +12,8 @@ Registered checks:
 - structural_obs_codes: WBC (LOINC 6690-2 + JLAC10 2A010), CRP
   (LOINC 1988-5 + JLAC10 5C070)
 - clinical_acceptance: CAUTI (WBC delta ≥ 1500, CRP delta ≥ 25),
-  CLABSI / VAP (each ≥ 3000 / ≥ 50) — small cohorts → WARN
+  CLABSI / VAP (each ≥ 3000 / ≥ 50) — fewer than 5 events → not
+  evaluated (INFO)
 - lift_firing_proof: synthetic CAUTI record returns the same
   closed-form delta apply_hai_lab_lift produces
 """

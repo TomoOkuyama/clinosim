@@ -9,6 +9,11 @@ Scope (Issue #473 replaces the earlier Observation-only implementation):
   acronyms (``AVPU`` / ``JCCLS`` / ``SOAP`` / ``Cre`` …) would grow
   without bound, but "has JP char anywhere" naturally covers mixed
   strings like ``'意識レベル (AVPU)'``.
+- Accepted notation without any Japanese (``BMI``, ``HbA1c(NGSP)``, ``500mg``)
+  is listed per slot in ``reference_data/jp_language_allowlist.yaml`` and is
+  not a violation (Issue #4765); it is counted in ``jp_allowlisted_total``.
+  The list is closed and slot-bound, so the same text elsewhere, or a name
+  that is not listed, is still reported.
 - Predicate for a US-side leakage: text contains ANY Japanese char.
 - Slot scope: every ``.text`` field is checked. ``.coding[].display``
   is checked ONLY when the coding's system is NOT an English canonical
@@ -37,13 +42,19 @@ can assert detection directly, independent of the WARN/FAIL gating.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterator
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
+
+from pydantic import BaseModel, ConfigDict
 
 from clinosim.audit.registry import ModuleAuditSpec
 from clinosim.audit.types import AuditFinding, AxisResult, Cohort, Severity
 from clinosim.codes import get_system_uri, jp_clins_lab_system
 from clinosim.country_profile import supported_countries
+from clinosim.datafiles import load_validated_yaml
 
 # ────────────────────────────────────────────────────────────────────
 # Predicates
@@ -77,6 +88,54 @@ def _is_us_leakage(text: str) -> bool:
 
 def _looks_like_url(text: str) -> bool:
     return text.startswith("http://") or text.startswith("https://") or text.startswith("urn:")
+
+
+# ────────────────────────────────────────────────────────────────────
+# Accepted notation
+
+_ALLOWLIST_YAML = Path(__file__).resolve().parent.parent / "reference_data" / "jp_language_allowlist.yaml"
+
+
+class _AllowGroup(BaseModel):
+    """One group of accepted notation: the slots it applies to, and whole texts and/or full-match patterns."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: str
+    slots: list[str]
+    terms: list[str] = []
+    patterns: list[str] = []
+
+
+class _Allowlist(BaseModel):
+    """Shape of jp_language_allowlist.yaml."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    groups: dict[str, _AllowGroup]
+
+
+@lru_cache(maxsize=1)
+def _allowlist() -> dict[str, tuple[frozenset[str], tuple[re.Pattern[str], ...]]]:
+    """Return ``{"ResourceType|slot": (terms, patterns)}`` from the allowlist YAML."""
+    data = load_validated_yaml(_ALLOWLIST_YAML, _Allowlist)
+    terms: dict[str, set[str]] = {}
+    patterns: dict[str, list[re.Pattern[str]]] = {}
+    for group in data["groups"].values():
+        compiled = [re.compile(p) for p in group.get("patterns", [])]
+        for slot in group["slots"]:
+            terms.setdefault(slot, set()).update(group.get("terms", []))
+            patterns.setdefault(slot, []).extend(compiled)
+    return {slot: (frozenset(terms[slot]), tuple(patterns[slot])) for slot in terms}
+
+
+def _is_accepted_notation(slot_key: str, text: str) -> bool:
+    """True when ``text`` is listed as correct Japanese-record notation for this slot."""
+    entry = _allowlist().get(slot_key)
+    if entry is None:
+        return False
+    terms, patterns = entry
+    return text in terms or any(p.fullmatch(text) for p in patterns)
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -241,24 +300,29 @@ def _country_partitions(cohort: Cohort, wanted: str) -> list[str]:
     return []
 
 
-def count_jp_violations(cohort: Cohort) -> dict[str, dict[str, int]]:
+def count_jp_violations(cohort: Cohort, accepted: Counter[str] | None = None) -> dict[str, dict[str, int]]:
     """Return ``{resource_type: {slot_path: count}}`` of JP-side violations.
 
     Walks the ``jp`` country partition (multi-country layout) or the
     flat root when a single-country ``--country JP`` cohort was
-    generated. Returns ``{}`` when neither is present.
+    generated. Returns ``{}`` when neither is present. Notation the
+    allowlist accepts is not counted; it is added to ``accepted`` per
+    ``"ResourceType|slot.path"`` when a counter is given.
     """
     parts = _country_partitions(cohort, "jp")
-    if not parts:
-        return {}
     out: dict[str, dict[str, int]] = {}
     for part in parts:
         for rtype in _resource_types_for(cohort, part):
             per_slot: dict[str, int] = out.setdefault(rtype, {})
             for row in cohort.ndjson(part, rtype):
                 for slot, value in _iter_slots(row):
-                    if _is_jp_violation(value):
-                        per_slot[slot] = per_slot.get(slot, 0) + 1
+                    if not _is_jp_violation(value):
+                        continue
+                    if _is_accepted_notation(_key(rtype, slot), value):
+                        if accepted is not None:
+                            accepted[_key(rtype, slot)] += 1
+                        continue
+                    per_slot[slot] = per_slot.get(slot, 0) + 1
             if not per_slot:
                 out.pop(rtype, None)
     return out
@@ -329,9 +393,11 @@ def run(spec: ModuleAuditSpec | None, cohort: Cohort) -> AxisResult:
 
     # JP: segmented rollout — WARN for visibility, FAIL only for LOCKED_SLOTS.
     if _country_partitions(cohort, "jp"):
-        jp = count_jp_violations(cohort)
+        accepted: Counter[str] = Counter()
+        jp = count_jp_violations(cohort, accepted)
         jp_total = sum(sum(slots.values()) for slots in jp.values())
         result.info["jp_violation_total"] = jp_total
+        result.info["jp_allowlisted_total"] = accepted.total()
         locked_hits: list[tuple[str, str, int]] = []
         for rtype, slots in jp.items():
             for slot, n in slots.items():

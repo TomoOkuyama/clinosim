@@ -9,9 +9,15 @@ Phase 1 surface:
        encounter) and baseline (other inpatient-class encounters).
     3. Compute cohort_p50 - baseline_p50 for WBC and CRP.
     4. Compare against the WBC_delta_p50 / CRP_delta_p50 thresholds.
-    5. cohort < 5 → WARN (rare-event acceptable, mitigated by
-       silent_no_op axis lift-firing proof).
+    5. Fewer than MIN_EVENTS events (encounters with the infection that
+       have the analyte) → an INFO finding only: one stay, however many
+       results it has, says nothing about the cohort. The silent_no_op
+       axis lift-firing proof covers the wiring.
     6. Cohort meets acceptance → PASS; misses → FAIL.
+
+The rate gates (resistance, empty susceptibilities, narrowing) count events
+the same way before they warn or fail. An entry without a delta threshold
+runs no delta comparison.
 
 Per-event observed-vs-theoretical verification is deferred to Phase 2
 (requires CIF state_history walk; the silent_no_op axis already
@@ -38,6 +44,21 @@ from clinosim.modules.output.fhir_r4.labs.service_request import (
     NON_ORDER_DRIVEN_LAB_OBS_ID_PREFIXES,
 )
 from clinosim.modules.output.fhir_r4.medications.medications import MEDICATION_REQUEST_KEY_SYSTEM
+
+# Cohort-level gates judge a rate or a median over events (encounters with the
+# infection), not over their results. Below this many events a gate reports
+# that it did not evaluate and raises neither WARN nor FAIL (Issue #4764).
+MIN_EVENTS = 5
+
+
+def _not_evaluated(result: AxisResult, what: str, events: int) -> None:
+    """Record that a gate had too few events to judge, without changing the axis status."""
+    result.findings.append(
+        AuditFinding(
+            Severity.INFO,
+            f"{what}: {events} event(s), fewer than {MIN_EVENTS}; not evaluated (silent_no_op axis covers the wiring)",
+        )
+    )
 
 
 def _medication_request_structural_key(row: dict) -> str:
@@ -571,6 +592,8 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
             if cls == "IMP" and eid not in all_cohort_enc:
                 baseline_enc.add(eid)
 
+        wbc_events: dict[str, set[str]] = {k: set() for k in hai_acceptance}
+        crp_events: dict[str, set[str]] = {k: set() for k in hai_acceptance}
         cohort_wbc: dict[str, list[float]] = {k: [] for k in hai_acceptance}
         cohort_crp: dict[str, list[float]] = {k: [] for k in hai_acceptance}
         base_wbc: list[float] = []
@@ -591,6 +614,7 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
             for hai_type, encs in cohort_enc.items():
                 if eid in encs:
                     (cohort_wbc if is_w else cohort_crp)[hai_type].append(val)
+                    (wbc_events if is_w else crp_events)[hai_type].add(eid)
                     assigned = True
                     break
             if not assigned and eid in baseline_enc:
@@ -602,41 +626,33 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
         result.info[f"{country}_baseline_CRP_p50"] = b_crp_p50
 
         for hai_type, acceptance in hai_acceptance.items():
-            w = cohort_wbc[hai_type]
-            c = cohort_crp[hai_type]
-            n_w, n_c = len(w), len(c)
-            result.info[f"{country}_{hai_type}_n_WBC"] = n_w
-            result.info[f"{country}_{hai_type}_n_CRP"] = n_c
-            if n_w < 5 and n_c < 5:
-                result.findings.append(
-                    AuditFinding(
-                        Severity.WARN,
-                        f"{country}/{hai_type}: cohort too small for delta "
-                        f"(n_WBC={n_w}, n_CRP={n_c}); acceptance not verified at "
-                        "cohort level (silent_no_op axis covers this).",
-                    )
-                )
-                continue
-            if w and b_wbc_p50 is not None:
-                dw = statistics.median(w) - b_wbc_p50
-                result.info[f"{country}_{hai_type}_WBC_delta_p50"] = round(dw, 1)
-                need = acceptance.get("WBC_delta_p50")
-                if need is not None and dw < need:
+            need_wbc = acceptance.get("WBC_delta_p50")
+            need_crp = acceptance.get("CRP_delta_p50")
+            if need_wbc is None and need_crp is None:
+                continue  # no delta threshold declared: nothing to compare
+            for analyte, values_by_type, events_by_type, baseline, digits in (
+                ("WBC", cohort_wbc, wbc_events, b_wbc_p50, 0),
+                ("CRP", cohort_crp, crp_events, b_crp_p50, 1),
+            ):
+                values = values_by_type[hai_type]
+                n_events = len(events_by_type[hai_type])
+                result.info[f"{country}_{hai_type}_n_{analyte}"] = len(values)
+                result.info[f"{country}_{hai_type}_events_{analyte}"] = n_events
+                need = acceptance.get(f"{analyte}_delta_p50")
+                if need is None:
+                    continue
+                if n_events < MIN_EVENTS:
+                    _not_evaluated(result, f"{country}/{hai_type}: {analyte} delta", n_events)
+                    continue
+                if baseline is None:
+                    continue
+                delta = statistics.median(values) - baseline
+                result.info[f"{country}_{hai_type}_{analyte}_delta_p50"] = round(delta, 1)
+                if delta < need:
                     result.findings.append(
                         AuditFinding(
                             Severity.FAIL,
-                            f"{country}/{hai_type}: WBC delta p50 = {dw:.0f} < required {need}",
-                        )
-                    )
-            if c and b_crp_p50 is not None:
-                dc = statistics.median(c) - b_crp_p50
-                result.info[f"{country}_{hai_type}_CRP_delta_p50"] = round(dc, 1)
-                need = acceptance.get("CRP_delta_p50")
-                if need is not None and dc < need:
-                    result.findings.append(
-                        AuditFinding(
-                            Severity.FAIL,
-                            f"{country}/{hai_type}: CRP delta p50 = {dc:.1f} < required {need}",
+                            f"{country}/{hai_type}: {analyte} delta p50 = {delta:.{digits}f} < required {need}",
                         )
                     )
 
@@ -661,7 +677,7 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
             # HAI_EVENT_ID_SYSTEM emit or the mb-org coverage has likely
             # regressed — silent-no-op defense signal.
             total_hai_encs = sum(len(encs) for encs in cohort_enc.values())
-            if total_hai_encs > 0 and not hai_specimens:
+            if total_hai_encs >= MIN_EVENTS and not hai_specimens:
                 result.findings.append(
                     AuditFinding(
                         Severity.WARN,
@@ -671,7 +687,7 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
                         f"Specimen + mb-org-* coverage",
                     )
                 )
-            if total_hai_encs > 0 and not org_per_specimen:
+            if total_hai_encs >= MIN_EVENTS and not org_per_specimen:
                 result.findings.append(
                     AuditFinding(
                         Severity.WARN,
@@ -694,6 +710,7 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
                     continue
                 r_count = 0
                 total_count = 0
+                events: set[str] = set()
                 for row in cohort.ndjson(country, "Observation"):
                     s = _is_susceptibility_observation(row)
                     if s is None:
@@ -716,9 +733,13 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
                     if eid and eid not in cohort_enc_set:
                         continue
                     total_count += 1
+                    events.add(eid or spec_id)
                     if s[1] == "R":
                         r_count += 1
                 result.info[f"{country}_{band['cohort']}_{abx_key}_n"] = total_count
+                if len(events) < MIN_EVENTS:
+                    _not_evaluated(result, f"{country}/{band['cohort']}/{abx_key}: R-rate", len(events))
+                    continue
                 if total_count < 30:
                     result.findings.append(
                         AuditFinding(
@@ -778,7 +799,7 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
             # is meant to surface. WARN explicitly (not FAIL — at rare-event
             # scale this can also be legitimate "all-no-panel cohort").
             total_hai_encs = sum(len(encs) for encs in cohort_enc.values())
-            if total == 0 and total_hai_encs > 0:
+            if total == 0 and total_hai_encs >= MIN_EVENTS:
                 result.findings.append(
                     AuditFinding(
                         Severity.WARN,
@@ -792,7 +813,9 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
                 empty_count = sum(1 for v in enc_has_susc.values() if not v)
                 empty_rate = empty_count / total
                 result.info[f"{country}_hai_empty_susc_rate"] = round(empty_rate, 3)
-                if total < 30:
+                if total < MIN_EVENTS:
+                    _not_evaluated(result, f"{country}: empty-susceptibility rate", total)
+                elif total < 30:
                     result.findings.append(
                         AuditFinding(
                             Severity.WARN,
@@ -865,6 +888,9 @@ def run(spec: ModuleAuditSpec, cohort: Cohort) -> AxisResult:
                 narrow_count = sum(1 for v in enc_narrowed.values() if v)
                 rate = narrow_count / total if total else 0.0
                 result.info[f"{country}_{band['cohort']}_narrow_rate"] = round(rate, 3)
+                if total < MIN_EVENTS:
+                    _not_evaluated(result, f"{country}/{band['cohort']}: narrow rate", total)
+                    continue
                 if total < 30:
                     result.findings.append(
                         AuditFinding(

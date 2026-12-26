@@ -1,0 +1,130 @@
+# What it is: The notation without any Japanese character that is correct in a Japanese medical record,
+#   such as a laboratory abbreviation (BMI, HbA1c(NGSP)) or a bare amount of a drug (500mg).
+# Affects: The jp_language check of "clinosim audit run": a value listed here is not reported as a
+#   missing Japanese text. It changes no generated data.
+# Read by: clinosim/audit/axes/jp_language.py.
+# How to edit: Text edit only. Add a value only when a Japanese clinician writes it this way. Each group
+#   names the places (slots) where it applies, so the same text elsewhere is still reported. "terms" are
+#   compared as whole texts; "patterns" are regular expressions that must match the whole text.
+# Units: none (the values are texts).
+# Source: modelling choice of this simulator. The abbreviations are the Japanese labels of
+#   clinosim/locale/shared/lab_display.yaml and clinosim/codes/data/clinosim-observation-label.yaml that
+#   are written in Latin letters, plus HbA1c(NGSP).
+# Terms: slot = a resource type and the field inside it, written "ResourceType|field.path". CFU =
+#   colony-forming unit, the count of bacteria grown in a culture. General medical words are in
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: jp_language_allowlist
+  source: clinosim
+
+groups:
+  lab_and_score_abbreviations:
+    description: Names of laboratory tests and clinical scores that Japanese records write in Latin letters.
+    slots:
+      - "DiagnosticReport|code.coding[].display"
+      - "DiagnosticReport|code.text"
+      - "Observation|code.coding[].display"
+      - "Observation|code.text"
+      - "ServiceRequest|code.coding[].display"
+      - "ServiceRequest|code.text"
+    terms:
+      - "AFP"
+      - "ALP"
+      - "ALT"
+      - "ALT(GPT)"
+      - "ANCA"
+      - "APTT"
+      - "AST"
+      - "AST(GOT)"
+      - "BMI"
+      - "BNP"
+      - "BUN"
+      - "C-SSRS"
+      - "Ca"
+      - "CA15-3"
+      - "CA19-9"
+      - "CEA"
+      - "CK"
+      - "CK(CPK)"
+      - "CK-MB"
+      - "Cl"
+      - "Cr"
+      - "CRP"
+      - "eGFR"
+      - "EPDS"
+      - "FENa"
+      - "FT3"
+      - "FT4"
+      - "GAD-7"
+      - "Hb"
+      - "HbA1c"
+      - "HbA1c(NGSP)"
+      - "HCO3"
+      - "Hct"
+      - "HDL"
+      - "HDL-C"
+      - "IL-6"
+      - "LDH"
+      - "LDL"
+      - "LDL-C"
+      - "Mg"
+      - "Na"
+      - "NH3"
+      - "NT-proBNP"
+      - "P1NP"
+      - "PaCO2"
+      - "PaO2"
+      - "pCO2"
+      - "PCT"
+      - "pH"
+      - "PHQ-9"
+      - "PIVKA-II"
+      - "Plt"
+      - "PSA"
+      - "PT"
+      - "PT-INR"
+      - "RBC"
+      - "RF"
+      - "SpO2"
+      - "TC"
+      - "TG"
+      - "TIBC"
+      - "TP"
+      - "TRACP-5b"
+      - "TSH"
+      - "WBC"
+      - "γ-GTP"
+
+  drug_amounts:
+    description: A bare amount of a drug (500mg, 200mg/m2, 1% 2mL). "50 mcg" or "10.0mL" are not accepted.
+    slots:
+      - "MedicationAdministration|dosage.text"
+      - "MedicationRequest|dosageInstruction.text"
+      - "MedicationStatement|dosage.text"
+    patterns:
+      - '(?:\d+|\d+\.\d*[1-9])(?:/(?:\d+|\d+\.\d*[1-9]))?(?:mg|g|mL|μg)(?:/(?:m2|kg))?'  # 500mg, 100/25mg, 200mg/m2
+      - '(?:\d+|\d+\.\d*[1-9])mg \((?:\d+|\d+\.\d*[1-9])mg/(?:m2|kg)\)'  # 2281mg (1250mg/m2): the amount and the dose it was computed from
+      - '(?:\d+|\d+\.\d*[1-9])% (?:\d+|\d+\.\d*[1-9])mL'  # 1% 2mL: concentration and volume
+
+  disease_stage_notation:
+    description: Stage or grade of a disease in the international notation.
+    slots:
+      - "Condition|stage.summary.text"
+    patterns:
+      - 'CDR (?:0|0\.5|1|2|3)'  # dementia rating
+      - 'Child-Pugh [ABC]'  # liver function class
+      - 'CKD G(?:1|2|3a|3b|4|5)'  # kidney disease category
+      - 'GOLD [1-4]'  # airflow limitation grade of chronic obstructive pulmonary disease
+      - 'BCLC [0A-D]'  # liver cancer stage
+      - 'mRS [0-6]'  # disability scale after stroke
+      - 'HbA1c \d+\.\d%'  # blood sugar control
+
+  colony_counts:
+    description: Amount of bacteria grown in a culture.
+    slots:
+      - "Observation|note.text"
+      - "Specimen|note.text"
+    patterns:
+      - '[<>]?[0-9]{1,3}(?:,[0-9]{3})* CFU/mL'

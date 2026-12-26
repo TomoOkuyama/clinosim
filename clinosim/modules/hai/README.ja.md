@@ -41,8 +41,9 @@ HAI cascade の中核。
   AD-60 audit plug-in。合成 CAUTI の `lift_firing_proof` を登録し
   runtime が生成する closed-form delta を再現、canonical-constants + structural-obs-codes
   check + clinical-acceptance cohort gate (CAUTI WBC delta ≥ 1500、
-  CRP delta ≥ 25、CLABSI / VAP 各 ≥ 3000 / ≥ 50、小 cohort → WARN)
-  も含む。
+  CRP delta ≥ 25、CLABSI / VAP 各 ≥ 3000 / ≥ 50)
+  も含む。gate は検査結果の件数でなくイベント (その感染のある encounter)
+  の件数で判定し、5 件未満は INFO を出すだけで WARN / FAIL にしない。
 - **Out of scope**: device line-days 生成
   ([`device`](../device/README.ja.md))、empirical / narrowing
   抗菌薬 regimen 構築
