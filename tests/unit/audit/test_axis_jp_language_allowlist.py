@@ -20,7 +20,7 @@ from clinosim.audit.types import Cohort
         ("ServiceRequest|code.coding[].display", "HbA1c(NGSP)"),
         ("MedicationRequest|dosageInstruction.text", "500mg"),
         ("MedicationRequest|dosageInstruction.text", "2281mg (1250mg/m2)"),
-        ("MedicationAdministration|dosage.text", "1% 2mL"),
+        ("MedicationStatement|dosage.text", "1% 2mL"),
         ("Condition|stage.summary.text", "HbA1c 6.0%"),
         ("Specimen|note.text", ">100,000 CFU/mL"),
     ],
@@ -35,7 +35,7 @@ def test_accepted_notation(slot: str, text: str) -> None:
     [
         ("Observation|code.text", "Fungus identified in Blood by Culture"),
         ("MedicationRequest|dosageInstruction.text", "50 mcg"),
-        ("MedicationAdministration|dosage.text", "10.0mL"),
+        ("MedicationRequest|dosageInstruction.text", "10.0mL"),
         ("MedicationRequest|dosageInstruction.text", "500mg PO daily"),
         # A term is accepted only in its own slots
         ("Condition|code.text", "BMI"),

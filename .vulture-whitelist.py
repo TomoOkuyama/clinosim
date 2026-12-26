@@ -1248,6 +1248,7 @@ _.REHAB_INPATIENT  # types/encounter.py (EncounterType)
 _.DELIVERY  # types/encounter.py (EncounterType)
 _.NICU  # types/encounter.py (EncounterType)
 _.from_gestational_week  # pregnancy rule field, read through the validated dict (#5083)
+_.amounts  # sig-dose-amounts.yaml schema field: validated at load, read by key by output/fhir_r4/lib/sig_dose.py
 _.external_cause  # EncounterConditionProtocol field: validated at load, read by key by simulator.injury_coding.external_cause_code (Issue #5086)
 build_cohort_summary  # public output API: the summary of CIF record dicts (modules/output/README.md)
 _.fhir_rows  # Ledger reader used by the state tests

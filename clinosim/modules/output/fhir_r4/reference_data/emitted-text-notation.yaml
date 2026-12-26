@@ -4,7 +4,8 @@
 #   text of a held dose, in the languages listed (Japanese). CIF and narratives are not changed.
 # Read by: clinosim/modules/output/fhir_r4/lib/text_notation.py
 # How to edit: Text edit only. Each rule is a regular expression `match` and its replacement `as` (`\1` = the first
-#   group). `dose_text` rules are all applied, in order. A `hold_reason` rule applies to a whole reason that has
+#   group). `dose_text` rules are all applied, in order, and
+#   `administration_text` rules after them for administrations. A `hold_reason` rule applies to a whole reason that has
 #   no entry in locale/shared/medication_hold_reasons.yaml. Wording of a potassium reason must hold for any
 #   value: the record states the latest potassium, which may already be back in range.
 # Units: n/a (the rules rewrite how a unit is written and never change a number's value).
@@ -23,6 +24,12 @@ dose_text:
     - {match: '(?<![A-Za-z])mcg(?![A-Za-z])', as: 'μg'}
     - {match: '(\d)\s*(?:units|unit|U|u)(?![A-Za-z])', as: '\1単位'}
     - {match: '(\d)\s+(mg|g|mL|μg)(?![A-Za-z])', as: '\1\2'}
+
+# Applied after dose_text, to MedicationAdministration only: one administration is one dose, so a bare
+# amount reads "500mg 1回". A prescription keeps its frequency and is not touched.
+administration_text:
+  ja:
+    - {match: '^((?:\d+(?:\.\d+)?)(?:mg|g|mL|μg|単位)|\d+(?:\.\d+)?% \d+(?:\.\d+)?mL)$', as: '\1 1回'}
 
 hold_reason:
   ja:

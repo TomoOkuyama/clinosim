@@ -68,7 +68,13 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
     split_rate_adjustment_suffix,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
-from clinosim.modules.output.fhir_r4.lib.text_notation import dose_text_notation, measured_hold_reason
+from clinosim.modules.output.fhir_r4.lib.sig_dose import sig_dose_quantity
+from clinosim.modules.output.fhir_r4.lib.supply import supply_quantity
+from clinosim.modules.output.fhir_r4.lib.text_notation import (
+    administration_text_notation,
+    dose_text_notation,
+    measured_hold_reason,
+)
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.encounter import ACUTE_COURSE, ACUTE_COURSE_MAX_DAYS
 
@@ -1182,6 +1188,19 @@ def _apply_yj_product_by_dose(resource: dict[str, Any], country: str) -> None:
         concept.pop("coding", None)
 
 
+def _state_supply_quantity(resource: dict) -> None:
+    """Set ``dispenseRequest.quantity`` of a prescription with a supply duration (Issue #4764): the dose times the
+    whole doses in that supply. None is stated for a medicine taken as needed, or for drops and centimetres of
+    ointment, which are not dispensed as a count."""
+    dispense = resource.get("dispenseRequest") or {}
+    if any(d.get("asNeededBoolean") for d in resource.get("dosageInstruction") or []):
+        return
+    days = (dispense.get("expectedSupplyDuration") or {}).get("value")
+    quantity = supply_quantity(resource, int(days) if isinstance(days, (int, float)) and days > 0 else None)
+    if quantity:
+        dispense["quantity"] = quantity
+
+
 def _build_medication_request(
     order: dict,
     patient_id: str,
@@ -1397,6 +1416,7 @@ def _build_medication_request(
 
     _apply_rxnorm_scd(resource, country)
     _apply_yj_product_by_dose(resource, country)
+    _state_supply_quantity(resource)
     return resource
 
 
@@ -1522,6 +1542,8 @@ def _build_discharge_rx_dosage(
             dosage["doseAndRate"] = [{"doseQuantity": ucum_quantity(_absolute[0], _absolute[1])}]
         elif _qty is not None and _unit:
             dosage["doseAndRate"] = [{"doseQuantity": ucum_quantity(_qty, _unit)}]
+        elif stated := sig_dose_quantity(dose, country):
+            dosage["doseAndRate"] = [{"doseQuantity": stated}]
         _freq_per_day = _parsed.get("frequency_per_day")
         _repeat, _is_prn = resolve_timing_repeat(_freq_raw, _freq_per_day)
         if _repeat:
@@ -1704,6 +1726,7 @@ def _build_discharge_medication_request(
 
     _apply_rxnorm_scd(resource, country)
     _apply_yj_product_by_dose(resource, country)
+    _state_supply_quantity(resource)
     return resource
 
 
@@ -1808,7 +1831,9 @@ def _build_ma_dosage_block(
         dose_text = f"{dose_text} ({rate_note_localized})".strip() if dose_text.strip() else rate_note_localized
     # Issue #472: localize at the assignment only — `dose_text` itself stays English
     # because the continuous-infusion detection below (is_continuous_infusion) matches English markers.
-    dosage: dict[str, Any] = {"text": dose_text_notation(localize_dose_text(dose_text, lang_for(country)), country)}
+    dosage: dict[str, Any] = {
+        "text": administration_text_notation(localize_dose_text(dose_text, lang_for(country)), country)
+    }
     from clinosim.modules.output.fhir_r4.lib.dosage import is_rate_unit
 
     if parsed.get("dose_quantity") is not None and is_rate_unit(str(parsed.get("dose_unit") or "")):
@@ -1823,6 +1848,12 @@ def _build_ma_dosage_block(
             rate_value = parsed.get("dose_quantity") or 1
             rate_unit = parsed.get("dose_unit", "mL") + "/h"
             dosage["rateQuantity"] = ucum_quantity(rate_value, rate_unit)
+
+    # Issue #4764: a sig that states its amount in words ("1 cm ribbon each eye").
+    if "dose" not in dosage and "rateQuantity" not in dosage:
+        stated = sig_dose_quantity(_mar_dose_raw, country)
+        if stated:
+            dosage["dose"] = stated
 
     # Issue #1067 B2: IV-route drugs missing a structured dose get the same
     # catalog-based rate/duration augmentation the MR builder gets.
@@ -2154,4 +2185,5 @@ def _build_medication_admin(
 
     _apply_rxnorm_scd(resource, country)
     _apply_yj_product_by_dose(resource, country)
+    _state_supply_quantity(resource)
     return resource

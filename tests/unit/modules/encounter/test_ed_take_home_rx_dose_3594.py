@@ -76,7 +76,7 @@ def _mr(drug: str, dose: str, route: str, frequency: str, country: str) -> dict:
         ("Dextromethorphan/Guaifenesin", "10mL", "PO", "q6h PRN", True),
         ("Albuterol MDI", "2 puffs", "INH", "Q4-6H PRN", True),
         ("Epinephrine auto-injector", "0.3mg", "IM", "PRN emergency (max 2/day)", True),
-        ("Ofloxacin ophthalmic drops", "1 drop in the affected eye", "topical", "qid", False),
+        ("Ofloxacin ophthalmic drops", "1 drop in the affected eye", "topical", "qid", True),
         ("Silver sulfadiazine cream", "apply a thin layer to the affected area", "topical", "bid", False),
     ],
 )
