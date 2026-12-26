@@ -9,6 +9,9 @@ HOME/
   state/                 保存された状態 (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite, ledger.sqlite)
   state.prev/            直前の置き換えで退避された状態
   deltas/<終了日>/       実行の出力 (cif/, fhir_r4/ など)。例: deltas/2025-03-31/
+  deltas/latest          最新の差分へのシンボリックリンク
+  loaded.json            各 FHIR サーバがロードした最新の差分 (clinosim load が書く)
+  lock                   実行やロードがこの home を使っている間ロックされる
 ```
 
 `-o` を指定しない場合、出力は `HOME/deltas/<終了日>/` に書かれます。終了日はその実行の `--end` です。`-o` を指定した場合は出力がそちらに書かれ、状態だけが `HOME` に保存されます。最初の実行 (`--save-state`) の出力は全体の出力で、`--save-state` なしの同じ実行と、実時間を持つ項目を除いてバイト単位で一致します。最初の実行は `HOME/state/ledger.sqlite` も書き、書き出したすべての FHIR リソースと CIF レコードのハッシュと、各患者がコホートサマリと実行の合計に加える分を、患者ごとに記録します。再開はこの台帳と自分の出力を比べて、新規・変更・消えたものを決めます。台帳のない状態は、`--resume` が何も書き出す前に拒否します。
@@ -100,9 +103,56 @@ CIF レコードも同じ方法で判定します。構造化ファイル、ナ�
 
 置き換えは 2 回の名前変更です (`HOME/state/` を `HOME/state.prev/` へ、続いて `HOME/state.new/` を `HOME/state/` へ)。この 2 回の間でプロセスが強制終了されると、`HOME/state.prev/` はあるのに `HOME/state/` がない状態になり、次の再開は「HOME に保存された状態がない」と答えます。復旧するには、`HOME/state.prev/` を `HOME/state/` に名前変更して戻します。
 
+## 差分を FHIR サーバにロードする
+
+```bash
+clinosim load HOME/deltas/latest --server http://localhost:8080/fhir --delete-after-load
+```
+
+実行は、以前の差分がロードされたかどうかに関わらず、最後に書いた状態に対して差分を計算します。サーバが持っているものは `HOME/loaded.json` に、サーバ URL (ユーザ名とパスワードを除く) ごとの終了日 1 件として記録します。記録するのは、差分のすべての upsert と削除が成功した場合です。差分をロードすると、`clinosim load` はサーバがまだ持っていない以前の差分を古い順にすべて先にロードするので、ロードに失敗した日は次のロードで追いつきます。そのため home の最初のロードは、最初の実行の全体出力まで遡れる必要があります。
+
+- 中断されたロードは全体をやり直します。すでに反映されたサーバに繰り返しても何も変わりません。
+- ロード済みより古い差分は拒否します (終了コード 2)。サーバに無く `HOME/deltas/` にも残っていないものを基にする差分も拒否します。差分はロードするまで残してください。`--delete-after-load` は記録した後にだけ削除します。
+- ロード済みで削除済みの差分は「することなし」です (終了コード 0)。
+- `--types` と `--dry-run` は記録しません。`--method import` は差分を 1 つずつロードします。未ロードが複数ある場合は拒否します。
+- `-o` で書いた差分は、それ自体をロードすると記録されます。後の差分の基にする場合は `HOME/deltas/<終了日>/` に必要です。
+- home の各出力は `fhir_r4/` の横に home を示す `dataset.json` を持ちます。サーバのアドレスが変わると台帳上は新しいサーバになります。同じサーバなら `HOME/loaded.json` の URL を書き換えてください。
+
+## cron で毎日実行する
+
+home を作り、一度ロードします:
+
+```bash
+clinosim simulate --country US -p 1000 -s 42 --start 2025-01-01 --format fhir-r4 --save-state /srv/clinosim/home
+clinosim load /srv/clinosim/home/deltas/latest --server http://localhost:8080/fhir --delete-after-load
+```
+
+次のスクリプトを毎日実行します。昨日までの日を生成してロードし、週に一度は確認として全患者を再計算します ([再開が再計算する患者](#再開が再計算する患者) を参照):
+
+```sh
+#!/bin/sh
+set -e
+home=${CLINOSIM_HOME:-/srv/clinosim/home}
+server=${FHIR_SERVER:-http://localhost:8080/fhir}
+full=""
+[ "$(date +%u)" = 7 ] && full="--full-recompute"
+clinosim simulate --resume "$home" $full
+clinosim load "$home/deltas/latest" --server "$server" --delete-after-load
+```
+
+02:30 に実行してログを残す crontab の行:
+
+```
+30 2 * * * /srv/clinosim/daily.sh >> /srv/clinosim/daily.log 2>&1
+```
+
+cron の `PATH` は短いので、`clinosim` はフルパスで書くか、スクリプトで `PATH` を設定してください。トークンが必要なサーバには `--bearer-token-env VAR` を使います。
+
+終了コード: 0 は完了、またはすることなし (home がすでに昨日で終わっている、最新の差分がロード済み) です。それ以外は失敗で、最後の正常な状態が保たれます。`simulate` は拒否するとき (他の実行がロックを持っている、状態を別のバージョンが書いた) に 2 で終わります。`load` はリソースが受け付けられなかったとき 1、拒否するとき 2 で終わります。失敗したロードの修復は不要で、次に成功したロードが追いつきます。
+
 ## 重複実行とディスク使用量
 
-同じ HOME で 2 つの実行 (`--save-state` または `--resume`) を同時に始めないでください。ロックはまだありません。2 つめの実行は 1 つめの `HOME/state.new/` を削除してしまい、1 つめは状態を置き換える段階で失敗し、どちらも同じ `HOME/deltas/<終了日>/` に書き込みます。ロックは後のリリースで追加します。
+1 つの HOME を使える `simulate` と `load` は同時に 1 つだけです。2 つめは、その旨を表示して終了コード 2 で終わります。ロックは `HOME/lock` に対する OS のロックで、プロセスが終了すると解放されるため、強制終了された実行が後を妨げることはありません。
 
 差分は小さい ([差分のサイズ](#差分のサイズ) を参照) ので、ディスク使用量は再開のたびにわずかずつ増えます。実行中は作業ディレクトリ `HOME/work-*` が再計算する患者 (`--full-recompute` では全員) の全期間分の出力を持つので、HOME にはその分の空きが必要です。作業ディレクトリは実行の終了時に削除されます。古い `HOME/deltas/<日付>/` ディレクトリは、状態がそれらを参照していないという点では安全に削除できますが、差分をたどる利用者は最初の実行からすべての差分を必要とします。`HOME/state.prev/` には状態のコピーがもう 1 つ残ります。台帳は行単位で読み書きするので、台帳を比べる処理のメモリ使用量は、書き出したリソースの数にほとんど依存しません。
 

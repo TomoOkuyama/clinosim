@@ -9,6 +9,9 @@ HOME/
   state/                 the saved state (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite, ledger.sqlite)
   state.prev/            the state the last replacement set aside
   deltas/<end date>/     the outputs of the run (cif/, fhir_r4/, ...), for example deltas/2025-03-31/
+  deltas/latest          a symbolic link to the newest delta
+  loaded.json            the newest delta each FHIR server has loaded (written by clinosim load)
+  lock                   locked while a run or a load works on the home
 ```
 
 Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is the `--end` of the run. With `-o`, they go there and only the state goes to `HOME`. The outputs of the first run (`--save-state`) are the full output and byte-identical to those of the same run without `--save-state`, except for the fields that hold a wall-clock time. The first run also writes `HOME/state/ledger.sqlite`, which records, per patient, a hash of every FHIR resource and every CIF record it wrote, and what each patient adds to the cohort summary and the run totals; a resume compares its output with that ledger to decide what is new, changed or gone. A state saved without a ledger is refused by `--resume` before anything is written.
@@ -101,9 +104,56 @@ The state is written to `HOME/state.new/` while the run is in progress. Only aft
 
 The replacement is two renames (`HOME/state/` to `HOME/state.prev/`, then `HOME/state.new/` to `HOME/state/`). If the process is killed between them, `HOME/state.prev/` exists but `HOME/state/` does not, and the next resume says that HOME holds no saved state. To recover, rename `HOME/state.prev/` back to `HOME/state/`.
 
+## Loading the deltas into a FHIR server
+
+```bash
+clinosim load HOME/deltas/latest --server http://localhost:8080/fhir --delete-after-load
+```
+
+A run computes its delta against the state it last wrote, whether or not anything loaded the earlier ones. What a server has is recorded in `HOME/loaded.json`, one end date per server URL (without user name and password), when every upsert and delete of a delta succeeded. When you load a delta, `clinosim load` first loads, oldest first, every earlier delta the server does not have yet, so a day whose load failed is caught up by the next one. The first load of a home must therefore be able to reach the full output of the first run.
+
+- A load that was interrupted is repeated whole; repeating it changes nothing on the server that already has it.
+- A delta older than the one already loaded is refused (exit code 2), and so is a delta whose base the server does not have and `HOME/deltas/` no longer holds. Keep the deltas until they are loaded; `--delete-after-load` removes each one only after it is recorded.
+- A delta that was already loaded and deleted is "nothing to do" (exit code 0).
+- `--types` and `--dry-run` are not recorded. `--method import` loads one delta at a time: it refuses when more than one is pending.
+- A delta written with `-o` is recorded when you load it itself; as the base of a later delta it must be in `HOME/deltas/<end date>/`.
+- Each output of a home has `dataset.json` beside `fhir_r4/`, which names the home. A server address that changes is a new server to the ledger; edit the URL in `HOME/loaded.json` if it is the same server.
+
+## Daily operation from cron
+
+Create the home and load it once:
+
+```bash
+clinosim simulate --country US -p 1000 -s 42 --start 2025-01-01 --format fhir-r4 --save-state /srv/clinosim/home
+clinosim load /srv/clinosim/home/deltas/latest --server http://localhost:8080/fhir --delete-after-load
+```
+
+Then run this script every day. It generates the days up to yesterday and loads them; once a week it also recomputes every patient as a check (see [Which patients a resume recomputes](#which-patients-a-resume-recomputes)):
+
+```sh
+#!/bin/sh
+set -e
+home=${CLINOSIM_HOME:-/srv/clinosim/home}
+server=${FHIR_SERVER:-http://localhost:8080/fhir}
+full=""
+[ "$(date +%u)" = 7 ] && full="--full-recompute"
+clinosim simulate --resume "$home" $full
+clinosim load "$home/deltas/latest" --server "$server" --delete-after-load
+```
+
+A crontab line that runs it at 02:30 and keeps a log:
+
+```
+30 2 * * * /srv/clinosim/daily.sh >> /srv/clinosim/daily.log 2>&1
+```
+
+Cron has a short `PATH`: give the full path of `clinosim` or set `PATH` in the script. A server that needs a token takes `--bearer-token-env VAR`.
+
+Exit codes: 0 means done or nothing to do (the home already ends yesterday; the latest delta is already loaded). Anything else is a failure and the last good state is kept: `simulate` exits 2 when it refuses (another run holds the lock, another version wrote the state); `load` exits 1 when a resource was not accepted and 2 when it refuses. A failed load needs no repair: the next successful one catches up.
+
 ## Running more than once, and disk use
 
-Do not start two runs (`--save-state` or `--resume`) on one HOME at the same time. There is no lock yet: the second run deletes the first run's `HOME/state.new/`, the first run then fails when it replaces the state, and both write into the same `HOME/deltas/<end>/`. A lock comes in a later release.
+Only one `simulate` or `load` works on a HOME at a time: a second one exits with code 2 and says so. The lock is an operating-system lock on `HOME/lock`, released when its process ends, so a killed run blocks nothing.
 
 A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds the whole-period output of the recomputed patients (of everybody with `--full-recompute`), so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state. The ledger is read and written row by row, so the memory the comparison needs hardly depends on the number of resources written.
 

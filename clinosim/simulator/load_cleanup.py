@@ -41,6 +41,7 @@ CIF_PATTERNS = tuple(
         r"narratives/[^/]+/manifest\.json",
         r"narratives/[^/]+/documents/[^/]+/[^/]+\.json",
         r"summary/cohort-summary\.json",
+        r"recompute\.json",
     )
 )
 

@@ -5,8 +5,14 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
+
+from clinosim.simulator.state.checkpoint import StateError
+from clinosim.simulator.state.home import lock_home
+from clinosim.simulator.state.loaded import DeltaRef, already_loaded, pending_outputs, read_ref, record_loaded
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -120,7 +126,6 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
             verify_responses=args.delete_after_load,
         )
         source = Path(args.output_dir)
-        plan = None
         if args.delete_after_load:
             if args.dry_run is not None:
                 raise fl.LoadError("--delete-after-load cannot be combined with --dry-run: nothing would be loaded")
@@ -128,13 +133,70 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
                 raise fl.LoadError(
                     "--delete-after-load cannot be combined with --types: the files not loaded would be lost"
                 )
-            plan = load_cleanup.plan_cleanup(source)  # decided before anything is sent
-            source = plan.root
-        summaries, ok = fl.load_cohort(source, settings, list(cfg["load_order"]))
-    except fl.LoadError as exc:
+        order = list(cfg["load_order"])
+        ref: DeltaRef | None = None
+        if settings.server and settings.dry_run_dir is None:
+            done = already_loaded(source, settings.server)
+            if done:
+                print(f"nothing to do: the delta ending on {done} is already loaded and was deleted")
+                return
+            ref = read_ref(source)
+        if ref is None or settings.types is not None:
+            if ref is not None:
+                print("note: --types loads part of a delta; the loaded ledger of its HOME is not updated")
+            plan = load_cleanup.plan_cleanup(source) if args.delete_after_load else None
+            ok = _load(plan.root if plan else source, settings, order, plan)
+        else:
+            with lock_home(ref.home):
+                ok = _load_pending(ref, settings, order, delete=args.delete_after_load)
+    except (fl.LoadError, StateError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(2)
+    if not ok:
+        sys.exit(1)
 
+
+def _load_pending(ref: DeltaRef, settings: Any, order: list[str], *, delete: bool) -> bool:
+    """Load every delta of the home the server does not have yet, up to ``ref``, and record each one that succeeded."""
+    from clinosim.simulator import fhir_load as fl
+    from clinosim.simulator import load_cleanup
+
+    chain = pending_outputs(ref, settings.server)
+    if settings.method == "import" and len(chain) > 1:
+        raise fl.LoadError(
+            f"{len(chain)} deltas are not loaded yet and --method import takes one folder of files; load them one "
+            f"by one, oldest first, starting with {chain[0].output}"
+        )
+    # Every refusal to delete comes before anything is sent.
+    plans = [load_cleanup.plan_cleanup(d.output) if delete else None for d in chain]
+    for number, (delta, plan) in enumerate(zip(chain, plans)):
+        print(f"delta {delta.end} of {ref.home.root} ({number + 1} of {len(chain)})")
+        # The ledger first, the files after: a process killed between the two repeats the load, which is safe.
+        loaded = _load(
+            delta.output,
+            settings,
+            order,
+            plan,
+            record=partial(record_loaded, ref.home, settings.server, delta.end),
+        )
+        if not loaded:
+            print(f"the delta ending on {delta.end} is not loaded; the next load starts with it again")
+            return False
+    return True
+
+
+def _load(
+    source: Path,
+    settings: Any,
+    order: list[str],
+    plan: Any,
+    record: Callable[[], None] | None = None,
+) -> bool:
+    """Load one output, print its summary and, when everything succeeded, record it and remove what was planned."""
+    from clinosim.simulator import fhir_load as fl
+    from clinosim.simulator import load_cleanup
+
+    summaries, ok = fl.load_cohort(source, settings, order)
     verb = "written" if settings.dry_run_dir else "succeeded"
     print(f"{'type':<28}{'sent':>10}{verb:>12}{'failed':>10}")
     for rtype, s in summaries.items():
@@ -144,10 +206,11 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     total = sum(s.sent for s in summaries.values())
     failed = sum(s.failed for s in summaries.values())
     print(f"total entries: {total}, failed: {failed}")
+    if ok and record is not None:
+        record()
     if plan is not None:
         if ok:
             ok = load_cleanup.run_cleanup(plan)
         else:
             print("nothing was deleted because the load failed")
-    if not ok:
-        sys.exit(1)
+    return ok
