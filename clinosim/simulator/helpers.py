@@ -122,6 +122,16 @@ def prior_stroke_of(person: Any, disease_id: str, admitted: Any) -> dict[str, st
     return {}
 
 
+def note_prior_stroke(person: Any, disease_id: str, record: CIFPatientRecord) -> None:
+    """Keep on ``record`` the earlier stroke of a recurrent one (``extensions["prior_stroke"]``,
+    :func:`prior_stroke_of`); called before the stay joins the hospitalization history."""
+    if not record.encounters:
+        return
+    prior = prior_stroke_of(person, disease_id, record.encounters[0].admission_datetime.date())
+    if prior:
+        record.extensions["prior_stroke"] = prior
+
+
 def _promote_stroke_sequela_at_discharge(person: Any, disease_id: str, record: Any, summary: Any) -> None:
     """Append the appropriate I69.3 / I69.1 chronic sequela and
     sample an initial mRS stage immediately on survival-at-discharge
