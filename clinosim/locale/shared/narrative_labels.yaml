@@ -214,6 +214,7 @@ pn_analgesia_type:
   sedation: {en: monitored intravenous sedation, ja: 静脈内鎮静（監視下）}
   spinal: {en: spinal anesthesia, ja: 脊椎麻酔}
   general: {en: general anesthesia, ja: 全身麻酔}
+  regional: {en: regional anesthesia, ja: 区域麻酔}
 
 # Procedure-note SNOMED outcome-code narrative phrases.
 # Different wording than op_outcome_code — this is the "手技は…した"

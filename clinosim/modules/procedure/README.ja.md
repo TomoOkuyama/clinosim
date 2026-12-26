@@ -133,7 +133,11 @@ Specimen を出す。
 (`estimated_blood_loss_ml` / `asa_class` は None、`anesthesia_type` は "")
 で、「記録なし」を意味する。出血量 (疾患 YAML の
 `procedure.estimated_blood_loss_ml`) と ASA 分類を設定するのは
-`simulate_surgery` のみ。bedside / 年齢条件 / 気管挿管の record は
+`simulate_surgery` のみ。手術の麻酔は
+疾患ファイルが許す種別になる: `general`、`spinal or general`
+(割合は `spinal_anesthesia_probability`)、
+`regional (brachial plexus block) or general` (割合はそのファイルの
+`regional_anesthesia_probability`、Issue #5196)。それ以外の書き方は読み込み時に拒否する。bedside / 年齢条件 / 気管挿管の record は
 catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医) を
 `primary_surgeon_id` に持ち、出血量・ASA 分類は持たない。
 

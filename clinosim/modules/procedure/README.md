@@ -151,7 +151,12 @@ Blood loss, ASA class and anesthesia (Issue #3257): `ProcedureRecord`
 defaults are empty (`estimated_blood_loss_ml` / `asa_class` None,
 `anesthesia_type` ""), meaning not recorded. Only `simulate_surgery`
 sets blood loss (disease YAML `procedure.estimated_blood_loss_ml`) and
-an ASA class. A bedside, age-gated or intubation record takes the
+an ASA class. A surgical record's
+anesthesia is one the disease file allows: `general`; `spinal or general`
+(share: `spinal_anesthesia_probability`); or
+`regional (brachial plexus block) or general` (share: the file's
+`regional_anesthesia_probability`, Issue #5196). Any other wording is
+rejected when the file is loaded. A bedside, age-gated or intubation record takes the
 catalog's anesthesia and the caller's `performer_id` (the encounter's
 attending) as `primary_surgeon_id`, and has no blood loss or ASA class.
 
