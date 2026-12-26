@@ -1,0 +1,32 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-426420671490-23-evening",
+  "encounter_id": "ENC-FORCED-0001-426420671490",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.desaturation",
+      "ctx.medications.shift.not_given",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-19T00:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 4\nRecorded by: Stacy French\nPatient status: BP 68/53, HR 120, SpO2 99%, T 37.3°C.\nMeds administered: Ticagrelor, Heparin, Norepinephrine 0.05ug/kg/min IV drip, Dobutamine 2ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nchest pain reported, NRS peak 1, latest 0.\nSpO2 fell to 94% at 19:02; no oxygen given, observation continued.\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/17) fluid balance: intake 815 mL, output 1051 mL (urine 120 mL), net -236 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 335 mL.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed.\nPost-operative day 2 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

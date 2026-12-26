@@ -42,9 +42,9 @@
     "sections": {
       "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 525 mg/dL [critical] (prior 530), pH 7.30 [L] (prior 7.26), K 5.2 mmol/L [H] (prior 4.5), PaCO2 31.6 mmHg [L] (prior 32.9), HCO3 14.5 mmol/L [L] (prior 15.7).",
       "objective": "BP 103/74 mmHg, HR 104 bpm, RR 20 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 109 bpm)",
-      "plan": "Started: Insulin Glargine. Continue current medications: Enoxaparin. Stopped: Insulin, Regular, Human, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 5. Improving trend; discharge planning underway."
+      "plan": "Started: Insulin Glargine. Continue current medications: Enoxaparin. Stopped: Insulin, Regular, Human, Potassium Chloride. Diet: Regular diet.",
+      "subjective": "Hospital day 5. Continuing planned therapy; symptoms broadly stable."
     },
-    "text": "S: Hospital day 5. Improving trend; discharge planning underway.\nO: BP 103/74 mmHg, HR 104 bpm, RR 20 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 109 bpm)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 525 mg/dL [critical] (prior 530), pH 7.30 [L] (prior 7.26), K 5.2 mmol/L [H] (prior 4.5), PaCO2 31.6 mmHg [L] (prior 32.9), HCO3 14.5 mmol/L [L] (prior 15.7).\nP: Started: Insulin Glargine. Continue current medications: Enoxaparin. Stopped: Insulin, Regular, Human, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 5. Continuing planned therapy; symptoms broadly stable.\nO: BP 103/74 mmHg, HR 104 bpm, RR 20 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 109 bpm)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 525 mg/dL [critical] (prior 530), pH 7.30 [L] (prior 7.26), K 5.2 mmol/L [H] (prior 4.5), PaCO2 31.6 mmHg [L] (prior 32.9), HCO3 14.5 mmol/L [L] (prior 15.7).\nP: Started: Insulin Glargine. Continue current medications: Enoxaparin. Stopped: Insulin, Regular, Human, Potassium Chloride. Diet: Regular diet."
   }
 }
