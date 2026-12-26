@@ -2,18 +2,31 @@
 #
 # Starts a pinned HAPI FHIR image as a service, generates a small US and a small JP cohort, loads each with
 # `clinosim load`, and checks that `<type>?_summary=count` on the server equals the line count of every NDJSON file.
-# It then applies a delta with deletions to the US server, and checks --delete-after-load on a copy of the JP output. The US cohort is then loaded into a third, empty server with `--method import` (Bulk Data
-# `$import`), the files served from the runner, and the counts are checked again.
+# It then applies a delta with deletions to the US server, and checks --delete-after-load on a copy of the JP output.
+# The US cohort is then loaded into a third, empty server with `--method import` (Bulk Data `$import`), the files
+# served from the runner, and the counts are checked again.
 # It catches a change that breaks loading (a reference the server cannot take, a Bundle shape the server rejects)
 # and keeps the server settings in docs/fhir-server-ingestion.md ("Server configuration notes") verified.
 #
-# Not a required check: it is not in ci.yml's `ci-result.needs`. It runs nightly and by hand (`workflow_dispatch`).
+# Runs nightly, by hand (`workflow_dispatch`) and on pull requests that change the loading code (the `paths` below).
+# Not a required check: it is not in ci.yml's `ci-result.needs`, because a required check with a path filter would
+# stay pending on every other pull request. scripts/wait-pr-ci.sh still reports its failure.
+# A pull request from a fork has no access to the terminology mirror key, so the load is skipped there with a notice.
 name: Load into HAPI FHIR
 
 on:
   schedule:
     - cron: "30 9 * * *"
   workflow_dispatch:
+  pull_request:
+    branches: [master]
+    paths:
+      - clinosim/simulator/cli_load.py
+      - clinosim/simulator/fhir_load.py
+      - clinosim/simulator/fhir_import.py
+      - clinosim/simulator/load_cleanup.py
+      - clinosim/config/fhir_load.yaml
+      - .github/workflows/load-hapi.yml
 
 concurrency:
   group: load-hapi-${{ github.ref }}
@@ -24,8 +37,17 @@ env:
   CLINOSIM_CI_MIRROR_KEY: ${{ secrets.CI_TERMINOLOGY_DEPLOY_KEY }}
 
 jobs:
+  fork-notice:
+    name: Load into HAPI FHIR skipped (fork)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - run: >-
+          echo "::notice::The load into HAPI FHIR is skipped: a pull request from a fork has no access to the
+          terminology mirror key. It runs nightly on master."
   load-hapi:
     name: Load US and JP cohorts into HAPI FHIR
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # One server per cohort: a US and a JP cohort may use the same ids, so they must not share a server.
