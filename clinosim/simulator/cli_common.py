@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from collections.abc import Callable, Collection
 from typing import Any
 
 from clinosim.seeding import SEED_MAX, SEED_MIN, validate_seed
@@ -56,18 +57,21 @@ def _run_exports(
     cif_dir: str,
     output_root: str,
     country: str,
+    patients: Collection[str] | None = None,
+    on_resource: Callable[[str, str, str], None] | None = None,
 ) -> None:
     """Run each requested export format through the adapter registry (AD-58).
 
     CIF is assumed already written. "cif" is a no-op (CIF-only). Unknown formats raise
-    ValueError. Output goes to <output_root>/<adapter.subdir>.
+    ValueError. Output goes to <output_root>/<adapter.subdir>. ``patients`` and ``on_resource`` reach the
+    adapters through their context (``OutputContext``).
     """
     # The third-party notice sits at the output root, next to cif/ and the format folders (Issue #4933).
     from clinosim.codes.notices import write_output_notice
     from clinosim.modules.output.adapter import OutputContext, get_adapter
 
     write_output_notice(output_root, country)
-    ctx = OutputContext(country=country)
+    ctx = OutputContext(country=country, patients=patients, on_resource=on_resource)
     for fmt in formats:
         fmt = _FORMAT_ALIASES.get(fmt, fmt)
         if fmt == "cif":

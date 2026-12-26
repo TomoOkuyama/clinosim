@@ -41,7 +41,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -76,7 +76,9 @@ def resolve_current_narrative_dir(cif_dir: str) -> str:
 class CIFReader:
     """Single load path for two-layer CIF (structural + narrative)."""
 
-    def __init__(self, cif_dir: str, narrative_version: str = "current"):
+    def __init__(self, cif_dir: str, narrative_version: str = "current", patients: Collection[str] | None = None):
+        """Read ``cif_dir`` with the narrative layer ``narrative_version``; with ``patients``, only their records."""
+        self.patients = None if patients is None else frozenset(patients)
         self.cif_dir = cif_dir
         self.structural_dir = os.path.join(cif_dir, "structural", "patients")
 
@@ -136,6 +138,8 @@ class CIFReader:
                 continue
             with open(os.path.join(self.structural_dir, filename), encoding="utf-8") as f:
                 record = json.load(f)
+            if self.patients is not None and (record.get("patient") or {}).get("patient_id") not in self.patients:
+                continue
             self._merge_narrative_into(record)
             yield filename[: -len(".json")], record
 

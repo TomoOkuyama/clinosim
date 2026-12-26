@@ -6,13 +6,22 @@ import csv
 import hashlib
 import json
 import shutil
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
+from clinosim.modules.output.cohort_summary import patient_summaries, write_cohort_summary
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
-from clinosim.simulator.state.ledger import Ledger, fhir_ledger, resource_hash
+from clinosim.simulator.state.ledger import (
+    LEDGER_FILE,
+    Ledger,
+    deleted_resources,
+    open_ledger,
+    resource_hash,
+)
 
 DELETED_FILE = "_deleted.ndjson"
 DELETED_RECORDS_FILE = "_deleted_records.txt"
@@ -30,51 +39,55 @@ class DeltaCounts:
 
 def write_fhir_delta(
     full_fhir: Path,
-    previous: dict[tuple[str, str], str],
+    previous: Path,
+    run: Path,
     out_fhir: Path,
     *,
     base_end: str,
     end: str,
-) -> tuple[dict[tuple[str, str], str], DeltaCounts]:
+    patients: Collection[str] | None = None,
+) -> DeltaCounts:
     """Write the new and changed resources of ``full_fhir`` and the ids that are gone.
 
-    Returns the FHIR ledger of the full export (the next run's ``previous``) and the counts.
+    ``previous`` is the directory of the ledger of the run before. ``run`` is the directory of this run's own ledger, in
+    which the export recorded who each resource belongs to; the digests are added to it here. When the export held
+    ``patients`` only, a resource is gone only if it was one of theirs.
     """
     full_fhir, out_fhir = Path(full_fhir), Path(out_fhir)
     _require_fresh(out_fhir, full_fhir)
     out_fhir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((full_fhir / "manifest.json").read_text(encoding="utf-8"))
-    ledger: dict[tuple[str, str], str] = {}
     new = changed = 0
     written: list[str] = []
-    for entry in manifest.get("output", []):
-        rtype = entry["type"]
-        out_file = out_fhir / f"{rtype}.ndjson"
-        handle = None
-        try:
-            with open(full_fhir / f"{rtype}.ndjson", encoding="utf-8") as src:
-                for line in src:
-                    if not line.strip():
-                        continue
-                    resource = json.loads(line)
-                    key = (rtype, resource["id"])
-                    digest = resource_hash(resource)
-                    ledger[key] = digest
-                    old = previous.get(key)
-                    if old == digest:
-                        continue
-                    if old is None:
-                        new += 1
-                    else:
-                        changed += 1
-                    if handle is None:
-                        handle = open(out_file, "w", encoding="utf-8")
-                    handle.write(line if line.endswith("\n") else line + "\n")
-        finally:
-            if handle is not None:
-                handle.close()
-                written.append(entry["type"])
-    gone = sorted(set(previous) - set(ledger))
+    with open_ledger(previous) as before, Ledger(Path(run) / LEDGER_FILE) as current:
+        for entry in manifest.get("output", []):
+            rtype = entry["type"]
+            out_file = out_fhir / f"{rtype}.ndjson"
+            handle = None
+            try:
+                with open(full_fhir / f"{rtype}.ndjson", encoding="utf-8") as src:
+                    for line in src:
+                        if not line.strip():
+                            continue
+                        resource = json.loads(line)
+                        rid = resource["id"]
+                        digest = resource_hash(resource)
+                        current.set_resource_digest(rtype, rid, digest)
+                        old = before.resource_digest(rtype, rid)
+                        if old == digest:
+                            continue
+                        if old is None:
+                            new += 1
+                        else:
+                            changed += 1
+                        if handle is None:
+                            handle = open(out_file, "w", encoding="utf-8")
+                        handle.write(line if line.endswith("\n") else line + "\n")
+            finally:
+                if handle is not None:
+                    handle.close()
+                    written.append(rtype)
+    gone = deleted_resources(previous, run, patients)
     if gone:
         with open(out_fhir / DELETED_FILE, "w", encoding="utf-8") as f:
             for rtype, rid in gone:
@@ -92,7 +105,7 @@ def write_fhir_delta(
     metadata = full_fhir / "_generator_metadata.json"
     if metadata.is_file():
         shutil.copyfile(metadata, out_fhir / "_generator_metadata.json")
-    return ledger, counts
+    return counts
 
 
 def write_catalog_from_delta(out_fhir: Path) -> None:
@@ -173,19 +186,20 @@ def _csv_digests(full_dir: Path) -> dict[str, bytes]:
     return {k: h.digest() for k, h in hashers.items()}
 
 
-def record_hashes(full_dir: Path, formats: Sequence[str]) -> dict[str, str]:
-    """SHA-256 per CIF record key over its structural file, narrative files and (with csv) CSV rows."""
+def record_hashes(full_dir: Path, formats: Sequence[str]) -> dict[str, tuple[str, bytes]]:
+    """Per CIF record key, its patient id and a SHA-256 over its structural file, narrative files and CSV rows."""
     full_dir = Path(full_dir)
     cif = full_dir / "cif"
     structural = cif / "structural" / "patients"
     docs = _narrative_docs_dir(cif)
     csv_digests = _csv_digests(full_dir) if "csv" in formats else {}
-    out: dict[str, str] = {}
+    out: dict[str, tuple[str, bytes]] = {}
     for path in sorted(structural.glob("*.json")):
         raw = path.read_bytes()
+        record = json.loads(raw)
         h = hashlib.sha256()
         h.update(raw)
-        for enc in record_narrative_dirs(json.loads(raw)):
+        for enc in record_narrative_dirs(record):
             enc_dir = docs / enc
             if not enc_dir.is_dir():
                 continue
@@ -193,20 +207,23 @@ def record_hashes(full_dir: Path, formats: Sequence[str]) -> dict[str, str]:
                 h.update(b"\x00" + doc.relative_to(docs).as_posix().encode("utf-8") + b"\x00")
                 h.update(doc.read_bytes())
         h.update(csv_digests.get(path.stem, b""))
-        out[path.stem] = h.hexdigest()
+        out[path.stem] = (str((record.get("patient") or {}).get("patient_id") or ""), h.digest())
     return out
 
 
 def write_record_delta(
     full_dir: Path,
-    previous: dict[str, str],
+    previous: Path,
+    run: Path,
     out_dir: Path,
     *,
     formats: Sequence[str],
-) -> tuple[dict[str, str], DeltaCounts]:
+    patients: Collection[str] | None = None,
+) -> DeltaCounts:
     """Write the CIF (and CSV) files of new and changed records of ``full_dir`` into the fresh ``out_dir``.
 
-    Returns the record ledger of the full output (the next run's ``previous``) and the counts.
+    ``previous`` is the directory of the ledger of the run before and ``run`` that of this run's own ledger, which
+    receives the record digests. When the export held ``patients`` only, a record is deleted only if it was theirs.
     """
     full_dir, out_dir = Path(full_dir), Path(out_dir)
     with_csv = "csv" in formats
@@ -214,21 +231,26 @@ def write_record_delta(
     for sub in ("cif", "csv"):
         if (out_dir / sub).is_dir() and any(p.is_file() for p in (out_dir / sub).rglob("*")):
             raise ValueError(f"the delta output directory {out_dir / sub} is not empty")
-    ledger = record_hashes(full_dir, formats)
-    new_keys = sorted(k for k in ledger if k not in previous)
-    changed_keys = sorted(k for k in ledger if k in previous and previous[k] != ledger[k])
-    deleted_keys = sorted(set(previous) - set(ledger))
+    with open_ledger(previous) as before:
+        old = before.record_digests(patients)
+    now = record_hashes(full_dir, formats)
+    with Ledger(Path(run) / LEDGER_FILE) as current:
+        for key, (patient, digest) in now.items():
+            current.set_record(key, patient, digest)
+    new_keys = sorted(k for k in now if k not in old)
+    changed_keys = sorted(k for k in now if k in old and old[k] != now[k][1])
+    deleted_keys = sorted(set(old) - set(now))
     send = set(new_keys) | set(changed_keys)
 
     cif, out_cif = full_dir / "cif", out_dir / "cif"
-    patients = out_cif / "structural" / "patients"
-    patients.mkdir(parents=True, exist_ok=True)
+    patients_dir = out_cif / "structural" / "patients"
+    patients_dir.mkdir(parents=True, exist_ok=True)
     docs, out_docs = _narrative_docs_dir(cif), None
     if docs.is_dir():
         out_docs = out_cif / docs.relative_to(cif)
     for key in sorted(send):
         src = cif / "structural" / "patients" / f"{key}.json"
-        shutil.copy2(src, patients / src.name)
+        shutil.copy2(src, patients_dir / src.name)
         if out_docs is None:
             continue
         for enc in record_narrative_dirs(json.loads(src.read_text(encoding="utf-8"))):
@@ -275,11 +297,103 @@ def write_record_delta(
             writer.writerow(["record_id"])
             for key in sorted(set(changed_keys) | set(deleted_keys)):
                 writer.writerow([key])
-    return ledger, DeltaCounts(new=len(new_keys), changed=len(changed_keys), deleted=len(deleted_keys))
+    return DeltaCounts(new=len(new_keys), changed=len(changed_keys), deleted=len(deleted_keys))
 
 
-def ledger_from_output(output: Path, formats: Sequence[str]) -> Ledger:
-    """The ledger of a full output directory: its FHIR resources (with ``fhir-r4``) and its CIF records."""
+def ledger_from_output(output: Path, formats: Sequence[str], run: Path) -> None:
+    """Complete the ledger in ``run`` (the export's owners) with the digests of a full output directory."""
     output = Path(output)
-    fhir = fhir_ledger(output / "fhir_r4") if "fhir-r4" in formats else {}
-    return Ledger(fhir=fhir, records=record_hashes(output, formats))
+    with Ledger(Path(run) / LEDGER_FILE) as current:
+        if "fhir-r4" in formats:
+            manifest = json.loads((output / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))
+            for entry in manifest.get("output", []):
+                rtype = entry["type"]
+                with open(output / "fhir_r4" / f"{rtype}.ndjson", encoding="utf-8") as f:
+                    for line in f:
+                        if line.strip():
+                            resource = json.loads(line)
+                            current.set_resource_digest(rtype, resource["id"], resource_hash(resource))
+        for key, (patient, digest) in record_hashes(output, formats).items():
+            current.set_record(key, patient, digest)
+
+
+def add_contributions(
+    full_dir: Path,
+    run: Path,
+    record_patients: Sequence[str],
+    narrative: Mapping[str, Mapping[str, Any]],
+) -> None:
+    """Store in the ledger in ``run`` what each exported patient adds to the cohort summary and the run totals.
+
+    ``record_patients`` is the patient id of every exported record and ``narrative`` the per-patient counts of the
+    narrative pass (``NarrativePass.patient_counts``).
+    """
+    cif = Path(full_dir) / "cif"
+    country = str(json.loads((cif / "metadata.json").read_text(encoding="utf-8")).get("country") or "")
+    records = (
+        json.loads(p.read_text(encoding="utf-8")) for p in sorted((cif / "structural" / "patients").glob("*.json"))
+    )
+    summaries = patient_summaries(records, country=country)
+    counts = Counter(record_patients)
+    with Ledger(Path(run) / LEDGER_FILE) as current:
+        for patient in sorted(counts):
+            documents = narrative.get(patient) or {}
+            current.set_contribution(
+                patient,
+                {
+                    "records": counts[patient],
+                    "summary": summaries.get(patient),
+                    "documents": dict(documents.get("documents") or {}),
+                    "languages": sorted(documents.get("languages") or ()),
+                    "document_encounters": len(documents.get("encounters") or ()),
+                },
+            )
+
+
+def write_cohort_totals(out_dir: Path, ledger_dir: Path) -> None:
+    """Give the delta in ``out_dir`` the cohort summary and the run totals of the whole cohort.
+
+    They are added up from the per-patient contributions of the ledger in ``ledger_dir``, so they cover the patients
+    this run did not export too.
+    """
+    out_dir = Path(out_dir)
+    cif = out_dir / "cif"
+    totals: Counter[str] = Counter()
+    documents: Counter[str] = Counter()
+    languages: set[str] = set()
+    summaries: list[dict[str, Any]] = []
+    with open_ledger(ledger_dir) as ledger:
+        for item in ledger.contributions():
+            totals["patients"] += 1
+            totals["records"] += item["records"]
+            totals["encounters"] += item["document_encounters"]
+            documents.update(item["documents"])
+            languages.update(item["languages"])
+            if item["summary"] is not None:
+                summaries.append(item["summary"])
+
+    cohort = {"total_patients": totals["patients"], "total_records": totals["records"]}
+    _update_json(cif / "metadata.json", cohort)
+    _update_json(out_dir / "fhir_r4" / "_generator_metadata.json", cohort, under="cif_metadata")
+    narratives = _narrative_docs_dir(cif).parent / "manifest.json"
+    _update_json(
+        narratives,
+        {
+            "encounter_count": totals["encounters"],
+            "document_count": sum(documents.values()),
+            "document_counts_by_type": dict(sorted(documents.items())),
+            "doc_types_enabled": sorted(documents),
+            "languages_used": sorted(languages),
+        },
+    )
+    if (cif / "metadata.json").is_file():
+        write_cohort_summary(str(cif), summaries)
+
+
+def _update_json(path: Path, values: dict[str, Any], *, under: str | None = None) -> None:
+    """Replace ``values`` in the JSON object of ``path`` (in its member ``under``, when given); no file, no change."""
+    if not path.is_file():
+        return
+    content = json.loads(path.read_text(encoding="utf-8"))
+    (content if under is None else content.setdefault(under, {})).update(values)
+    path.write_text(json.dumps(content, indent=2, ensure_ascii=False), encoding="utf-8")

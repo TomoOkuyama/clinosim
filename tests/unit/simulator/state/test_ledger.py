@@ -1,8 +1,7 @@
-"""The ledger of written resources: hashing, the SQLite file and the FHIR scan."""
+"""The ledger of written resources: digests, the SQLite file per patient, and the merge of a subset run."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -10,12 +9,15 @@ import pytest
 from clinosim.simulator.state.checkpoint import StateError
 from clinosim.simulator.state.ledger import (
     LEDGER_FILE,
-    Ledger,
-    fhir_ledger,
-    read_ledger,
+    check_ledger_readable,
+    create_ledger,
+    deleted_resources,
+    merge_ledger,
+    open_ledger,
     resource_hash,
-    write_ledger,
 )
+
+DIGEST_A, DIGEST_B = b"a" * 32, b"b" * 32
 
 
 def test_resource_hash_ignores_last_updated():
@@ -25,46 +27,88 @@ def test_resource_hash_ignores_last_updated():
     d = {"resourceType": "Patient", "id": "p1", "meta": {"lastUpdated": "x", "profile": ["u"]}}
     assert resource_hash(a) == resource_hash(b) == resource_hash(c)
     assert resource_hash(d) != resource_hash(c)
-    assert len(resource_hash(a)) == 64
+    assert len(resource_hash(a)) == 32
     assert "meta" in d and "lastUpdated" in d["meta"]  # the input is not modified
 
 
-def test_ledger_round_trip(tmp_path: Path):
-    ledger = Ledger(fhir={("Patient", "p2"): "bb", ("Encounter", "e1"): "aa"}, records={"r2": "22", "r1": "11"})
-    one, two = tmp_path / "one", tmp_path / "two"
-    one.mkdir()
-    two.mkdir()
-    write_ledger(ledger, one)
-    write_ledger(
-        Ledger(fhir=dict(reversed(list(ledger.fhir.items()))), records=dict(reversed(list(ledger.records.items())))),
-        two,
+def _ledger(directory: Path, fhir: list[tuple[str, str, str]], records: dict[str, str]) -> Path:
+    """A ledger in ``directory`` with ``(type, id, patient)`` resources and records by key with their patient."""
+    directory.mkdir()
+    with create_ledger(directory) as ledger:
+        for rtype, rid, patient in fhir:
+            ledger.own_resource(rtype, rid, patient)
+            ledger.set_resource_digest(rtype, rid, DIGEST_A)
+        for key, patient in records.items():
+            ledger.set_record(key, patient, DIGEST_A)
+            ledger.set_contribution(patient, {"records": 1})
+    return directory
+
+
+def _rows(directory: Path) -> set[tuple[str, str, str]]:
+    with open_ledger(directory) as ledger:
+        return {(t, i, p) for t, i, p, _ in ledger.fhir_rows()}
+
+
+def test_shared_types_belong_to_no_patient(tmp_path: Path):
+    one = _ledger(tmp_path / "one", [("Organization", "o", "P1"), ("Patient", "P1", "P1")], {})
+    assert _rows(one) == {("Organization", "o", ""), ("Patient", "P1", "P1")}
+
+
+def test_the_first_owner_is_kept(tmp_path: Path):
+    one = _ledger(tmp_path / "one", [("Device", "d", ""), ("Device", "d", "P1")], {})
+    assert _rows(one) == {("Device", "d", "")}
+
+
+def test_a_subset_reports_only_its_own_patients_as_deleted(tmp_path: Path):
+    before = _ledger(
+        tmp_path / "before",
+        [("Encounter", "e1", "P1"), ("Encounter", "e2", "P2"), ("Practitioner", "d1", "P1")],
+        {"r1": "P1", "r2": "P2"},
     )
-    assert read_ledger(one) == ledger
-    assert (one / LEDGER_FILE).read_bytes() == (two / LEDGER_FILE).read_bytes()
-    write_ledger(ledger, one)
-    assert read_ledger(one) == ledger
+    now = _ledger(tmp_path / "now", [], {})
+    assert deleted_resources(before, now, {"P1"}) == [("Encounter", "e1")]
+    assert deleted_resources(before, now, set()) == []
+    assert deleted_resources(before, now, None) == [("Encounter", "e1"), ("Encounter", "e2"), ("Practitioner", "d1")]
 
 
-def test_read_ledger_missing_is_state_error(tmp_path: Path):
+def test_merge_replaces_the_rows_of_the_exported_patients(tmp_path: Path):
+    before = _ledger(
+        tmp_path / "before",
+        [("Encounter", "e1", "P1"), ("Encounter", "e2", "P2"), ("Practitioner", "d1", "P1")],
+        {"r1": "P1", "r2": "P2"},
+    )
+    run = _ledger(tmp_path / "run", [("Encounter", "e3", "P1"), ("Location", "w", "P1")], {"r3": "P1"})
+    after = tmp_path / "after"
+    after.mkdir()
+    merge_ledger(before, run, after, {"P1"})
+    assert _rows(after) == {
+        ("Encounter", "e2", "P2"),
+        ("Encounter", "e3", "P1"),
+        ("Practitioner", "d1", ""),  # shared: kept although the subset no longer refers to it
+        ("Location", "w", ""),
+    }
+    with open_ledger(after) as ledger:
+        assert ledger.record_digests() == {"r2": DIGEST_A, "r3": DIGEST_A}
+        assert ledger.record_digests({"P2"}) == {"r2": DIGEST_A}
+        assert len(list(ledger.contributions())) == 2
+
+
+def test_merge_of_a_full_run_is_the_run_ledger(tmp_path: Path):
+    before = _ledger(tmp_path / "before", [("Encounter", "e1", "P1")], {"r1": "P1"})
+    run = _ledger(tmp_path / "run", [("Encounter", "e2", "P2")], {"r2": "P2"})
+    after = tmp_path / "after"
+    after.mkdir()
+    merge_ledger(before, run, after, None)
+    assert (after / LEDGER_FILE).read_bytes() == (run / LEDGER_FILE).read_bytes()
+
+
+def test_missing_and_damaged_ledgers_are_state_errors(tmp_path: Path):
     with pytest.raises(StateError, match="no ledger"):
-        read_ledger(tmp_path)
-
-
-def test_fhir_ledger_reads_only_listed_types(tmp_path: Path):
-    (tmp_path / "Patient.ndjson").write_text(json.dumps({"resourceType": "Patient", "id": "p1"}) + "\n")
-    (tmp_path / "Stray.ndjson").write_text(json.dumps({"resourceType": "Stray", "id": "s"}) + "\n")
-    (tmp_path / "manifest.json").write_text(json.dumps({"output": [{"type": "Patient", "url": "Patient.ndjson"}]}))
-    got = fhir_ledger(tmp_path)
-    assert list(got) == [("Patient", "p1")]
-    assert got[("Patient", "p1")] == resource_hash({"resourceType": "Patient", "id": "p1"})
-
-
-def test_check_ledger_readable(tmp_path: Path):
-    from clinosim.simulator.state.ledger import check_ledger_readable
-
+        open_ledger(tmp_path)
     with pytest.raises(StateError, match="new HOME"):
         check_ledger_readable(tmp_path)
-    write_ledger(Ledger(fhir={("Patient", "p"): "aa"}, records={"r": "11"}), tmp_path)
+    with create_ledger(tmp_path) as ledger:
+        ledger.set_resource_digest("Patient", "p", DIGEST_B)
     check_ledger_readable(tmp_path)
     (tmp_path / LEDGER_FILE).write_bytes(b"not a database" * 100)
     with pytest.raises(StateError, match="cannot be read"):
