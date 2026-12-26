@@ -152,6 +152,10 @@ alt = drug_safety.suggest_alternative(
 # dropped, `exclude` rejects), then the running names (Issue #4191)
 active = drug_safety.active_medications(patient, ["Heparin"])
 
+# Aspirin beside a DOAC without a P2Y12 inhibitor (discharge prescription and
+# yearly home medications)
+drug_safety.aspirin_beside_doac("Aspirin", ["Apixaban"])  # → SafetyVerdict(rule_id="doac-plus-aspirin", ...)
+
 # Drug-vs-chronic-disease-state — entries are ICD strings or (code, stage) tuples
 verdicts = drug_safety.check_candidate_against_disease_state(
     "Ibuprofen", ["I50.9"],

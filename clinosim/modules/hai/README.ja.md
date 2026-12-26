@@ -206,7 +206,7 @@ clinosim audit run -d <cohort_dir> --module hai
 - [`tests/unit/modules/physiology/test_derive_lab_values_hai.py`](../../../tests/unit/modules/physiology/test_derive_lab_values_hai.py)
   — lab-lift closed-form と `derive_lab_values` の一致。
 - [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
-  — `ForcedScenario.force_hai_event` 決定論的注入。
+  — `ForcedScenario.force_hai_event` 決定論的注入。どの入院でもその型の感染が記録されない強制実行は `ValueError` になる (ICU 滞在中に対応するデバイスが 2 日以上留置されていない)。
 - [`tests/unit/codes/test_hai_codes_coverage.py`](../../../tests/unit/codes/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage。
 - [`tests/integration/test_hai_susceptibility_chain.py`](../../../tests/integration/test_hai_susceptibility_chain.py)

@@ -953,8 +953,20 @@ def activate_patient(
     # Rosuvastatin for Atorvastatin) is not added back; the existing agent
     # stays. Filtering only: the derivation's draws are unchanged.
     _seen = {m.drug_name for m in current_meds if m.drug_name}
+    # Issue #4765: aspirin derived from the chronic conditions is not put back beside a
+    # DOAC the person takes (the stay stopped it, or the anticoagulant replaced it); an
+    # aspirin the person already takes stays, as at discharge.
+    _taken = [
+        m.drug_name
+        for m in current_meds
+        if not (as_of_year and m.course_end[:4] and m.course_end[:4] < str(as_of_year))
+    ]
     for _hm in _derived_meds:
         if not _hm.drug_name or _hm.drug_name in _seen:
+            continue
+        if (_verdict := _ds.aspirin_beside_doac(_hm.drug_name, _taken)) is not None:
+            count("chronic.home_med.aspirin_left_off_beside_doac")
+            _home_med_skip_log.append(_home_med_derivation_skip(_hm.drug_name, _hm.drug_name_ja, _verdict))
             continue
         if any(
             _ds.reconciliation_drops_candidate(v, _hm.drug_name)
