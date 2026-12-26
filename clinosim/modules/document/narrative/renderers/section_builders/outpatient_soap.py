@@ -55,10 +55,10 @@ from clinosim.modules.document.narrative._drug_names import administered_drug_ke
 from clinosim.modules.document.narrative._interval_events import interval_event_line, interval_events
 from clinosim.modules.document.narrative._localization import _localize_stage
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
-    NARRATIVE_HBA1C_DIABETES_THRESHOLD,
     bp_control,
     bp_target,
     chronic_control_targets,
+    interpretation_bands,
 )
 from clinosim.modules.document.narrative._narrative_utils import _age_at
 from clinosim.modules.document.narrative._next_visit import next_visit_days
@@ -928,9 +928,10 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                 v, u = hba1c
                 try:
                     vf = float(v)
-                    if vf >= NARRATIVE_HBA1C_DIABETES_THRESHOLD + 0.5:  # ≥ 7.0
+                    diabetes_from = interpretation_bands(country_code(ctx.locale)).hba1c.diabetes_from
+                    if vf >= diabetes_from + 0.5:  # ≥ 7.0
                         ctrl = t("control_status.poorly_controlled", lang)
-                    elif vf >= NARRATIVE_HBA1C_DIABETES_THRESHOLD:  # 6.5-7.0
+                    elif vf >= diabetes_from:  # 6.5-7.0
                         ctrl = t("control_status.near_target", lang)
                     else:
                         ctrl = t("control_status.at_goal_active", lang)
@@ -1192,7 +1193,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                     if _untreated
                     else (
                         "chronic_assessment.chronic_stage_above_target"
-                        if _stage_hba1c_above_target(condition_stage)
+                        if _stage_hba1c_above_target(condition_stage, country_code(ctx.locale))
                         else "chronic_assessment.chronic_stage_stable"
                     ),
                     lang,
@@ -1224,12 +1225,12 @@ _CPAP_THERAPY_SNOMED = "47545007"
 _HBA1C_IN_STAGE = re.compile(r"HbA1c\s*([0-9]+(?:\.[0-9]+)?)")
 
 
-def _stage_hba1c_above_target(stage: str) -> bool:
+def _stage_hba1c_above_target(stage: str, country: str) -> bool:
     """Whether a stored stage text is an HbA1c at or above the target of the
     diabetes control judgement (Issue #3273): such a stage is not "no acute
     change"."""
     m = _HBA1C_IN_STAGE.search(stage)
-    return m is not None and float(m.group(1)) >= NARRATIVE_HBA1C_DIABETES_THRESHOLD + 0.5
+    return m is not None and float(m.group(1)) >= interpretation_bands(country).hba1c.diabetes_from + 0.5
 
 
 def _result_lab_entries(ctx: NarrativeContext, *, uncited_only: bool) -> list[str]:
