@@ -2702,7 +2702,9 @@ def _dies_today(stay: _Stay, run: _Run, day: int, expected_mortality_multiplier:
         day=day,
         rng=stay.rng,
         disease_mortality_rate=benchmark_mortality,
-        target_los=stay.target_los,
+        # Issue #5173: the planned stay includes the days a scheduled operation or first
+        # rehabilitation session hold the patient past the sampled target length.
+        target_los=max(stay.target_los, 0 if stay.rehab_first_day is None else stay.rehab_first_day + 1),
         # Issue #2098: worst consciousness / oxygenation so far, relative to
         # the disease's presentation mix (keeps the benchmark average).
         state_relative_risk=mortality_state_multiplier(

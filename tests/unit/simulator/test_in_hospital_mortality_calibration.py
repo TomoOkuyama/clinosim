@@ -44,5 +44,13 @@ def test_cumulative_hazard_over_target_los_equals_benchmark(target_los: int) -> 
     assert total == pytest.approx(rate, rel=1e-6)
 
 
+@pytest.mark.parametrize("target_los", [0, 1, 2, 4, 8, 20])
+def test_days_past_the_planned_stay_add_no_hazard(target_los: int) -> None:
+    """An overrun does not raise the stay's total mortality above the benchmark (Issue #5173)."""
+    rate = 0.05
+    total = sum(_daily_hazard(rate, d, target_los) for d in range(target_los + 30))
+    assert total == pytest.approx(rate, rel=1e-6)
+
+
 def test_early_window_days_still_weigh_more_than_admission_day() -> None:
     assert _daily_hazard(0.05, 3, 8) > _daily_hazard(0.05, 0, 8)
