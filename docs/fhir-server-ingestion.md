@@ -82,6 +82,7 @@ The command prints one line per resource type (sent, succeeded, failed, with the
 | `--dry-run DIR` | off | Write the Bundles to `DIR` and send nothing |
 | `--timeout`, `--max-retries` | 120 s, 5 | Request timeout and retries per Bundle |
 | `--continue-on-error` | off | Keep going after a failed Bundle (the exit code is still non-zero) |
+| `--delete-after-load` | off | After everything loaded, delete the loaded files (see below) |
 
 Requests that fail with 429, 502, 503 or 504, or with a dropped connection, are retried with exponential backoff; a `Retry-After` header from the server is honoured. Header values and tokens are never printed, not even in error messages.
 
@@ -91,6 +92,27 @@ clinosim load jp-100 --server https://fhir.example.org/fhir --bearer-token-env F
 ```
 
 If the server rejects a reference to a resource that has not been loaded yet, the command says so and names the setting to change (see [Server configuration notes](#server-configuration-notes)); it does not rewrite references.
+
+### Deleted resources (a resumed run)
+
+A resumed run (`simulate --resume`) writes only what changed, and lists the resources that no longer exist in `fhir_r4/_deleted.ndjson`, one `{"resourceType": ..., "id": ...}` per line (no file when nothing was deleted). After every upsert succeeded, `clinosim load` sends them as `DELETE [type]/[id]` entries in transaction Bundles (batch Bundles with `--method batch`), in the reverse of the load order, so that a referencing resource goes before the resource it refers to. With `--method import` the client sends them after the import job completed. If any upsert failed, no delete is sent.
+
+A resource the server does not have (any more) counts as deleted, so a delta can be loaded again. What a Bundle could not delete is tried once more in one Bundle, then one resource at a time, and every refusal is printed with its resource. A failed delete is a load failure (exit code 1). The summary has a line `<type> (delete)` per type. `--types` limits the deletes to the named types.
+
+A server may refuse to delete a resource that another resource still refers to (HAPI FHIR: setting `hapi.fhir.enforce_referential_integrity_on_delete`, HTTP 409). The delta normally deletes or updates the referring resources too.
+
+### Deleting the output after the load
+
+```bash
+clinosim load HOME/deltas/2026-01-02 --server http://localhost:8080/fhir --delete-after-load
+```
+
+With `--delete-after-load`, and only when every upsert and delete succeeded, the loaded output is removed: the files of `fhir_r4/` that the run wrote, and the files of the `cif/` and `csv/` directories next to it. The argument is the output directory or its `fhir_r4/`. The CIF of the run is deleted with it, so keep a copy first if you want to narrate or export it again; the saved state (`HOME/state/`) is never touched.
+
+- Only files of the run's layout are removed: those `fhir_r4/manifest.json` lists (with `manifest.json`, `_deleted.ndjson` and `_generator_metadata.json`), the CIF files, and the CSV tables. Any other file stays and is named in the output. `cif/` and `csv/` are left alone when `cif/metadata.json` is not that of a clinosim CIF. `catalog/`, `summary/`, logs and notices beside them stay.
+- A success answer counts only when the server acknowledges every entry of the Bundle.
+- The command refuses (exit code 2, nothing sent) with `--types` or `--dry-run`; when the directory is not a clinosim output or a file listed in the manifest is missing; when it is inside a `state/` directory or holds one; and when it holds a symbolic link. The path you name is resolved first, so it may itself be a link to the output directory; links inside the output are never followed.
+- If a file changed while it was being loaded, nothing is deleted.
 
 ## Option A — Local HAPI FHIR (Docker)
 

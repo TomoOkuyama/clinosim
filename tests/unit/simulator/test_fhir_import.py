@@ -119,7 +119,7 @@ def _report(sources: dict[str, tuple[dict[str, int], list[str]]]) -> str:
 
 def test_kickoff_poll_and_counts(tmp_path: Path, capsys: pytest.CaptureFixture[str], _waits: list[float]) -> None:
     out = _cohort(tmp_path, {"Observation": 3, "Patient": 2, "Encounter": 0})
-    (out / "fhir_r4" / "_deleted.ndjson").write_text('{"id": "x"}\n', encoding="utf-8")
+    (out / "fhir_r4" / "_notes.ndjson").write_text('{"id": "x"}\n', encoding="utf-8")
     report = _report(
         {
             "Observation": ({"SUCCESSFUL_UPDATE_AS_CREATE": 2, "SUCCESSFUL_UPDATE_NO_CHANGE": 1}, []),
@@ -146,6 +146,22 @@ def test_kickoff_poll_and_counts(tmp_path: Path, capsys: pytest.CaptureFixture[s
     # first wait is the initial backoff; Retry-After beats the backoff cap of 60 s
     assert _waits[:2] == [1.0, 120.0]
     assert "total entries: 5, failed: 0" in stdout
+
+
+def test_deletions_are_sent_after_the_import_completed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = _cohort(tmp_path, {"Patient": 1})
+    (out / "fhir_r4" / "_deleted.ndjson").write_text(
+        '{"resourceType": "Observation", "id": "gone"}\n', encoding="utf-8"
+    )
+    report = _report({"Patient": ({"SUCCESSFUL_UPDATE_AS_CREATE": 1}, [])})
+    with FakeImport() as srv:
+        srv.script = [ACCEPTED, (200, {}, _outcome("information", report)), (200, {}, {"resourceType": "Bundle"})]
+        code, stdout, _ = _run(_args(out, srv), capsys)
+    assert code == 0, stdout
+    assert [r["method"] for r in srv.requests] == ["POST", "GET", "POST"]
+    last = json.loads(srv.requests[-1]["body"])
+    assert last["type"] == "transaction"
+    assert last["entry"] == [{"request": {"method": "DELETE", "url": "Observation/gone"}}]
 
 
 def test_failed_job_reports_per_type_and_hides_secrets(

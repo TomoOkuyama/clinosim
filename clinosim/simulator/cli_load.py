@@ -1,4 +1,5 @@
-"""``clinosim load``: send generated FHIR NDJSON to a FHIR server with transaction Bundles of PUT entries."""
+"""``clinosim load``: send generated FHIR NDJSON to a FHIR server with transaction Bundles of PUT entries,
+and DELETE entries for the resources a resumed run removed."""
 
 from __future__ import annotations
 
@@ -71,12 +72,18 @@ def register(sub: argparse._SubParsersAction) -> None:
     ld.add_argument(
         "--continue-on-error", action="store_true", help="Keep going after a Bundle fails (exit code is still non-zero)"
     )
+    ld.add_argument(
+        "--delete-after-load",
+        action="store_true",
+        help="After everything loaded, delete the loaded fhir_r4/ and the cif/ and csv/ next to it (never state/)",
+    )
     ld.set_defaults(handler=run)
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
     """Run the loader, print the per-type summary and exit non-zero when any entry failed."""
     from clinosim.simulator import fhir_load as fl
+    from clinosim.simulator import load_cleanup
 
     cfg = fl.load_config()
     try:
@@ -110,8 +117,20 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
             error_messages_per_type=int(cfg["error_messages_per_type"]),
             error_message_max_chars=int(cfg["error_message_max_chars"]),
             secrets=secrets,
+            verify_responses=args.delete_after_load,
         )
-        summaries, ok = fl.load_cohort(Path(args.output_dir), settings, list(cfg["load_order"]))
+        source = Path(args.output_dir)
+        plan = None
+        if args.delete_after_load:
+            if args.dry_run is not None:
+                raise fl.LoadError("--delete-after-load cannot be combined with --dry-run: nothing would be loaded")
+            if args.types is not None:
+                raise fl.LoadError(
+                    "--delete-after-load cannot be combined with --types: the files not loaded would be lost"
+                )
+            plan = load_cleanup.plan_cleanup(source)  # decided before anything is sent
+            source = plan.root
+        summaries, ok = fl.load_cohort(source, settings, list(cfg["load_order"]))
     except fl.LoadError as exc:
         print(f"error: {exc}", file=sys.stderr)
         sys.exit(2)
@@ -125,5 +144,10 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     total = sum(s.sent for s in summaries.values())
     failed = sum(s.failed for s in summaries.values())
     print(f"total entries: {total}, failed: {failed}")
+    if plan is not None:
+        if ok:
+            ok = load_cleanup.run_cleanup(plan)
+        else:
+            print("nothing was deleted because the load failed")
     if not ok:
         sys.exit(1)

@@ -81,6 +81,7 @@ clinosim load jp-100 --server http://localhost:8080/fhir
 | `--dry-run DIR` | off | Bundle を `DIR` に書き出し、何も送信しない |
 | `--timeout`, `--max-retries` | 120 秒, 5 | リクエストのタイムアウトと、Bundle ごとの再試行回数 |
 | `--continue-on-error` | off | Bundle が失敗しても続行 (終了コードは非ゼロのまま) |
+| `--delete-after-load` | off | すべてロードできた後に、ロードしたファイルを削除する (下記) |
 
 429・502・503・504 または接続断で失敗したリクエストは、指数バックオフで再試行します。サーバが `Retry-After` を返したときはそれに従います。ヘッダの値とトークンは、エラーメッセージの中も含めて一切表示しません。
 
@@ -90,6 +91,27 @@ clinosim load jp-100 --server https://fhir.example.org/fhir --bearer-token-env F
 ```
 
 サーバが、まだロードされていないリソースへの reference を拒否した場合は、そのことと変更すべき設定名を表示します ([サーバ設定のメモ](#サーバ設定のメモ) 参照)。reference を書き換えることはしません。
+
+### 削除されたリソース (再開した実行)
+
+再開した実行 (`simulate --resume`) は変化分だけを書き出し、存在しなくなったリソースを `fhir_r4/_deleted.ndjson` に 1 行 1 件の `{"resourceType": ..., "id": ...}` で列挙します (削除が無ければこのファイルはありません)。すべての upsert が成功した後、`clinosim load` はこれらを `DELETE [type]/[id]` エントリとして transaction Bundle (`--method batch` では batch Bundle) で送ります。順序はロード順の逆なので、参照する側のリソースが参照される側より先に消えます。`--method import` では、import ジョブの完了後にクライアントが送ります。upsert が 1 件でも失敗した場合、削除は送りません。
+
+サーバに (すでに) 無いリソースは削除済みとして数えるため、同じ差分をもう一度ロードできます。Bundle で削除できなかったものは、まとめて 1 つの Bundle でもう一度、次に 1 件ずつ試し、拒否されたものはリソースごとに表示します。削除の失敗はロードの失敗です (終了コード 1)。要約には型ごとに `<type> (delete)` の行が出ます。`--types` を指定すると、削除も指定した型だけになります。
+
+他のリソースから参照されているリソースの削除を、サーバが拒否することがあります (HAPI FHIR の設定 `hapi.fhir.enforce_referential_integrity_on_delete`、HTTP 409)。通常は差分が参照する側のリソースも削除または更新します。
+
+### ロード後に出力を削除する
+
+```bash
+clinosim load HOME/deltas/2026-01-02 --server http://localhost:8080/fhir --delete-after-load
+```
+
+`--delete-after-load` を指定すると、すべての upsert と削除が成功した場合に限り、ロードした出力を削除します。対象は `fhir_r4/` のうち実行が書き出したファイルと、隣の `cif/`・`csv/` のファイルです。引数には出力ディレクトリか、その `fhir_r4/` を指定します。実行の CIF も一緒に消えるので、後でナラティブ生成や再エクスポートをするなら先にコピーしてください。保存した状態 (`HOME/state/`) には触れません。
+
+- 削除するのは実行のレイアウトに含まれるファイルだけです。`fhir_r4/manifest.json` に列挙されたファイル (と `manifest.json`・`_deleted.ndjson`・`_generator_metadata.json`)、CIF のファイル、CSV の表です。それ以外のファイルは残し、出力に名前を表示します。`cif/metadata.json` が clinosim の CIF のものでない場合、`cif/` と `csv/` は残します。`catalog/`、`summary/`、ログや notices ファイルは残ります。
+- 成功の応答は、サーバが Bundle の全エントリを確認した場合にだけ成功と数えます。
+- 次の場合は実行を拒否します (終了コード 2、何も送りません)。`--types` や `--dry-run` を併用した。ディレクトリが clinosim の出力でない、または manifest に列挙されたファイルが無い。`state/` ディレクトリの中にある、または `state/` を含む。シンボリックリンクを含む。指定したパスは最初に解決するので、出力ディレクトリを指すリンクを指定することはできます。出力内のリンクはたどりません。
+- ロード中にファイルが変わった場合は何も削除しません。
 
 ## Option A — Local HAPI FHIR (Docker)
 
