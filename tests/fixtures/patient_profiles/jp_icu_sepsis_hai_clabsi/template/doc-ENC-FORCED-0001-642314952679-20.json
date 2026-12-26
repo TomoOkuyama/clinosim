@@ -1,0 +1,49 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-20",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_18",
+      "ctx.complications_events:pe_consciousness_delirium",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-03T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 18,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院19日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。バイタルサインは異常が残存し増悪傾向 (頻呼吸 15 → 21)。直近24時間の検査所見: WBC 11286 /uL [H] (前値 11007)、CRP 2.59 mg/dL [H] (前値 2.59)、pH 7.30 [L] (前値 7.30)、クレアチニン 1.76 mg/dL [H] (前値 1.70)、PT-INR 1.5 [H] (前値 1.5)、HCO3 18.3 mmol/L [L] (前値 16.1)。",
+      "objective": "BP 127/80 mmHg, HR 74 回/分, RR 21 回/分, SpO2 97% (RA), T 37.1°C。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。中止: フィダキソマイシン 200mg 経口 1日2回 10日間。食事: 常食。",
+      "subjective": "入院19日目。夜間良眠、日中の活動性維持。"
+    },
+    "text": "S（主観） 入院19日目。夜間良眠、日中の活動性維持。\nO（客観） BP 127/80 mmHg, HR 74 回/分, RR 21 回/分, SpO2 97% (RA), T 37.1°C。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院19日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。バイタルサインは異常が残存し増悪傾向 (頻呼吸 15 → 21)。直近24時間の検査所見: WBC 11286 /uL [H] (前値 11007)、CRP 2.59 mg/dL [H] (前値 2.59)、pH 7.30 [L] (前値 7.30)、クレアチニン 1.76 mg/dL [H] (前値 1.70)、PT-INR 1.5 [H] (前値 1.5)、HCO3 18.3 mmol/L [L] (前値 16.1)。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。中止: フィダキソマイシン 200mg 経口 1日2回 10日間。食事: 常食。"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-34",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_32",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-17T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 32,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院33日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。直近24時間の検査所見: CRP 2.59 mg/dL [H] (前値 2.59)、WBC 10426 /uL [H] (前値 9725)、pH 7.29 [L] (前値 7.31)、クレアチニン 1.77 mg/dL [H] (前値 1.54)、PaCO2 31.0 mmHg [L] (前値 35.6)、HCO3 16.4 mmol/L [L] (前値 15.6)、ほか異常値 1 項目。",
+      "objective": "BP 122/79 mmHg, HR 72 回/分, RR 15 回/分, SpO2 100% (RA), T 35.9°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 常食。",
+      "subjective": "入院33日目。食事摂取良好、明らかな苦痛の訴えなし。"
+    },
+    "text": "S（主観） 入院33日目。食事摂取良好、明らかな苦痛の訴えなし。\nO（客観） BP 122/79 mmHg, HR 72 回/分, RR 15 回/分, SpO2 100% (RA), T 35.9°C。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院33日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。直近24時間の検査所見: CRP 2.59 mg/dL [H] (前値 2.59)、WBC 10426 /uL [H] (前値 9725)、pH 7.29 [L] (前値 7.31)、クレアチニン 1.77 mg/dL [H] (前値 1.54)、PaCO2 31.0 mmHg [L] (前値 35.6)、HCO3 16.4 mmol/L [L] (前値 15.6)、ほか異常値 1 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 常食。"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-119-evening",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-13T00:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 27,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "【看護記録(準夜)】 入院 28 日目\n記録者: 白井 聡太\n患者状態: BP 126/83, HR 76, SpO2 99%, T 36.7°C。\n与薬: ヘパリン。\n疼痛あり、NRS 1。\n前日 (7/11) の水分出納: 摂取 1484 mL、排出 1748 mL (うち尿 1052 mL)、バランス -264 mL。\n食事: 常食、摂食は自立、前日の経口摂取量 1384 mL。\nADL: Barthel 指数 95/100 (自立)、移動は自立、排泄は自立。必要な介助を実施。"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-01",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.sepsis[0]",
+      "disease_protocol.narrative.hpi_template.onset_type.subacute",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.smoking_status",
+      "ctx.patient.alcohol_use",
+      "ctx.patient.occupation",
+      "ctx.vitals[day_0]",
+      "physical_exam_findings.disease_exam.sepsis",
+      "ctx.lab_results.known_at_note_time",
+      "ctx.imaging_studies.known_at_note_time"
+    ],
+    "generated_at": "2024-06-15T23:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {
+      "admission_results": "検査（異常値）: pH 7.32 [L]、PCT 17.09 ng/mL [H]、WBC 16064 /uL [H]、乳酸 3.5 mmol/L [H]、CRP 28.52 mg/dL [H]、D-ダイマー 1.13 ug/mL [H]、ほか異常値 9 項目。画像・生理検査: 腹部・骨盤 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 正面 (AP)（両側下葉肺炎、敗血症の感染源として矛盾せず）",
+      "allergies": "薬物アレルギーなし（NKDA）",
+      "assessment_and_plan": "【評価】主訴「発熱・意識変容・低血圧」で入院。病態: 敗血症 (重度)。併存疾患: 慢性腎臓病。\n【方針】予定入院期間: 約35日。薬物療法: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、解熱剤: アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)、ストレス潰瘍予防: ファモチジン 10mg 静注 12時間毎 (7 日間)。検査・処置: 中心静脈カテーテル挿入、動脈ライン挿入。入院時検査: CBC (全血球算定)、LFT (肝機能パネル)、血液培養 (セット 1)、乳酸、CRP、PCT、クレアチニン、BUN、腹部・骨盤 CT、胸部単純X線撮影 正面 (AP)。支持療法・モニタリング: 酸素投与: 目標 SpO2 >= 94%、血糖モニタリング: 血糖 4-6時間毎、目標 140-180 mg/dL、膀胱留置カテーテル: 水分出納の厳密管理、目標尿量 >= 0.5 mL/kg/h。",
+      "chief_complaint": "発熱・意識変容・低血圧",
+      "family_history": "特記家族歴なし",
+      "hpi": "74歳男性患者。主訴: 発熱・意識変容・低血圧。数日前より出現した症状が急速に増悪し、本日受診。既往: 慢性腎臓病。ROS: 頭痛なし、痙攣なし。",
+      "medications_at_home": "常用薬なし",
+      "past_medical_history": "慢性腎臓病 (CKD G3b, eGFR 36.7 (2024-06-15)) [N18.9]",
+      "physical_examination": "バイタルサイン: BP 95/62 mmHg, HR 127/min, T 39.5°C, SpO2 94% (RA), RR 22/min。一般状態: 傾眠、呼びかけに反応する、重篤感がある。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長。呼吸器: 呼吸数増加",
+      "social_history": "喫煙歴: 非喫煙者; 飲酒歴: 飲酒なし; 職業: その他"
+    },
+    "text": ""
+  }
+}

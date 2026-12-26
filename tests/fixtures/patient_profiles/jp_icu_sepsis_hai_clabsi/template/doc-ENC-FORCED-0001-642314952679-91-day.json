@@ -1,0 +1,25 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-91-day",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-03T16:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 18,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 19 日目\n記録者: 白井 聡太\n患者状態: バイタル記録なし。\n与薬: ヘパリン。\n前日 (7/2) の水分出納: 摂取 877 mL、排出 1207 mL (うち尿 385 mL)、バランス -330 mL。\n食事: 常食、摂食は自立、前日の経口摂取量 777 mL。\nADL: Barthel 指数 75/100 (軽度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}
