@@ -26,7 +26,7 @@
 | `order_protocols` | オーダー。`admission_orders` (`labs`, `imaging`, `supportive`) と `daily_monitoring` (`labs`)。 | 検査・画像名 |
 | `drugs` | 国スロット (`japan`, `us`) 別の薬。`first_line`, `discharge_oral` など。`drug_id`, `dose` (自由記述), `route`, `duration_days`。 | mg、日 |
 | `medication_holds` | 入院中に休止する常用薬。 | 一覧 |
-| `target_los` | 国・重症度別の入院日数。`mean`, `sd`, `min`, `max`。 | 日 |
+| `target_los` | 国・重症度別の入院日数。`mean`, `sd`, `min`, `max`。予定の在院日数は Normal(`mean`, `sd`) から抽選し、`min` と `max` の範囲に収めて、最も近い日数に丸める。 | 日 |
 | `outcome_benchmarks` | 国別の `in_hospital_mortality` (入院 1 回全体の院内死亡率。予定在院日数に配分し、それを超えた日には加算しない) と `thirty_day_readmission` (30 日再入院率)。 | 0〜1 の割合 |
 | `diagnostic`, `likelihood_ratios` | 診断に至る過程。難易度 (0〜1)、鑑別診断と事前確率、確定の閾値、検査結果ごとの陽性 / 陰性尤度比。 | 確率、比 > 0 |
 | `expected_lab_distributions` | `admission`: 入院時の主要検査の名前。 | 検査名 |

@@ -149,6 +149,13 @@ from clinosim.types.procedure import ProcedureRecord, RehabSession
 # ============================================================
 
 
+def sampled_stay_days(los_cfg: dict[str, Any], rng: np.random.Generator) -> int:
+    """The stay length drawn from a protocol's ``target_los`` entry: Normal(mean, sd) held within [min, max] and
+    rounded to the nearest day (cutting the fraction would make the draws average half a day under the mean)."""
+    drawn = rng.normal(los_cfg["mean"], los_cfg["sd"])
+    return int(round(max(los_cfg.get("min", 5), min(los_cfg.get("max", 30), drawn))))
+
+
 def _planned_discharge_datetime(admission_time: datetime, actual_los: int, dc_hour: int) -> datetime:
     """Discharge timestamp for a planned (non-death) discharge.
 
@@ -889,9 +896,7 @@ def _admission_encounter(
         "min": 5,
         "max": 30,
     }
-    target_los = int(
-        max(los_cfg.get("min", 5), min(los_cfg.get("max", 30), rng.normal(los_cfg["mean"], los_cfg["sd"])))
-    )  # noqa: E501
+    target_los = sampled_stay_days(los_cfg, rng)
     # The stay reaches the day of the archetype's last authored step (Issue #4551).
     step_floor = authored_step_los_floor(protocol, archetype)
     if step_floor is not None:
