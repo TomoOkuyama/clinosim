@@ -7,14 +7,19 @@ that changed outside the affected set. The deltas applied in turn give the datas
 
 from __future__ import annotations
 
+import dataclasses
 import json
+import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 from clinosim.simulator import cli, cli_simulate
+from clinosim.simulator.state.store import load_state
+from tests.support.object_graph import assert_same_graph
 from tests.support.outputs import apply_delta, assert_same_dataset, assert_same_outputs
 
 STATE_FILES = ("checkpoint.json", "core.pkl.gz", "queue.pkl.gz", "patients.sqlite", "ledger.sqlite")
@@ -93,6 +98,35 @@ def test_default_resume_equals_full_recompute_and_one_run(
 
     _main(monkeypatch, *_options(country, 150), "--end", ENDS[-1], "-o", str(long_dir))
     assert_same_dataset(long_dir, dataset)
+
+
+def _loaded(state: Path) -> dict:
+    """The saved state as objects, for a comparison by content."""
+    loaded = load_state(state)
+    return {f.name: getattr(loaded, f.name) for f in dataclasses.fields(loaded)}
+
+
+def test_resumes_in_separate_processes_save_the_same_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Across processes the order inside a set differs with the hash seed, and with it the bytes of ``core.pkl.gz``, so
+    the states are compared by content."""
+    home, other = tmp_path / "H", tmp_path / "F"
+    _main(monkeypatch, *_options("JP", 150), "--end", "2025-01-31", "--save-state", str(home))
+    shutil.copytree(home, other)
+    for seed, target, extra in (("1", home, []), ("2", other, ["--full-recompute"])):
+        command = [sys.executable, "-m", "clinosim.simulator.cli", "simulate", "--resume", str(target)]
+        env = {**os.environ, "PYTHONHASHSEED": seed}
+        subprocess.run([*command, "--end", "2025-03-31", *extra], check=True, env=env, capture_output=True)
+
+    mine, full = home / "deltas" / "2025-03-31", other / "deltas" / "2025-03-31"
+    _take_note(mine), _take_note(full)
+    for sub in ("cif", "csv", "fhir_r4"):
+        assert_same_outputs(mine, full, (sub,))
+    assert_same_graph(_loaded(home / "state"), _loaded(other / "state"))
+    assert (home / "state" / "ledger.sqlite").read_bytes() == (other / "state" / "ledger.sqlite").read_bytes()
+    checkpoints = [json.loads((d / "state" / "checkpoint.json").read_text(encoding="utf-8")) for d in (home, other)]
+    for checkpoint in checkpoints:
+        del checkpoint["files"]["core.pkl.gz"], checkpoint["files"]["queue.pkl.gz"]
+    assert checkpoints[0] == checkpoints[1]
 
 
 def test_leaving_one_affected_patient_out_is_detected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
