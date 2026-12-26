@@ -20,6 +20,8 @@ metadata:
   kind: translation-table
   name: narrative_op_implants
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 op_implants:
   bipolar femoral prosthesis: {en: Bipolar femoral prosthesis, ja: バイポーラ人工骨頭}

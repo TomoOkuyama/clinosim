@@ -29,6 +29,8 @@ metadata:
   kind: reference
   name: stage_severity
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 stage_severity:
   # KDIGO 2012 CKD classification (G1 eGFR ≥90 → G5 <15). Scores rise

@@ -30,6 +30,8 @@ metadata:
   kind: country-mapping
   name: code_mapping_diagnosis
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 mapping:
   I10:  "__TODO_hypertension_code__"

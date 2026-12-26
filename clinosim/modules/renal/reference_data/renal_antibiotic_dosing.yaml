@@ -347,6 +347,8 @@ metadata:
   kind: reference
   name: renal_antibiotic_dosing
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Cockcroft-Gault: (age_base - age) x weight_kg / (denominator x serum
 # creatinine mg/dL), x female_factor for a woman. Applied from min_age_years

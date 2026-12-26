@@ -61,6 +61,8 @@ metadata:
   kind: protocol
   name: neonatal_fever
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: neonatal_fever
 # ICD-10-CM codes fever of a newborn as P81.9 (index: Fever, newborn).

@@ -27,6 +27,8 @@ metadata:
   kind: reference
   name: vaccination_visit
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 duration_minutes: 15  # minutes the visit lasts
 start_hour: 10  # preferred start, hour of the day (24-hour clock)

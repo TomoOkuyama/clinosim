@@ -51,6 +51,8 @@ metadata:
   kind: reference
   name: visit_reason_soap
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 visit_kinds:
   # simulator visit_type -> kind

@@ -28,6 +28,8 @@ metadata:
   kind: reference
   name: chronic_propagation
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # ICD-10 base codes (the part before the dot). The order has no meaning.
 chronic_propagatable:

@@ -40,6 +40,8 @@ metadata:
      _PE_ALTERED_CONSCIOUSNESS_POOL_JA,
      _PE_SEVERE_DYSPNEA_POOL_JA)
     prior to hardcoded-audit Finding 16.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Chief-complaint keywords that trigger a rule (substring match on the complaint text).
 cc_keywords:

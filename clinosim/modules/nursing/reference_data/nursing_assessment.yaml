@@ -33,6 +33,8 @@ metadata:
   kind: reference
   name: nursing_assessment
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 adl_categories:
   eating: [independent, partial_assist, full_assist]  # levels from the most to the least able: independent, needs some help, needs full help

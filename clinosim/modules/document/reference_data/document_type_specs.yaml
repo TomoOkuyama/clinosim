@@ -37,6 +37,8 @@ metadata:
   kind: reference
   name: document_type_specs
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Meaning of the enumerated values used by the entries below:
 #   format_type: composition = a structured FHIR Composition with named sections; free_text = a FHIR

@@ -26,6 +26,11 @@
 #   programs limited in reach).
 #   Progression — I→II: 0.18/yr, II→III: 0.12/yr, III→IV: 0.10/yr.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: lung_cancer_stage_c34
 pattern: markov
 depends_on: []

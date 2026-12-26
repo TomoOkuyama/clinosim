@@ -44,6 +44,8 @@ metadata:
   kind: reference
   name: anticoagulation_indications
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 indications:
   # Non-valvular atrial fibrillation and the secondary prevention of a

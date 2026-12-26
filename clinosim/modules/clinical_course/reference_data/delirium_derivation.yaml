@@ -57,6 +57,8 @@ metadata:
   kind: reference
   name: delirium_derivation
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 complication_name: delirium   # name of the complication entry written into the stay
 icd_code: F05   # ICD-10 code recorded as a secondary diagnosis (delirium due to a known physiological condition)

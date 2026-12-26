@@ -34,6 +34,8 @@ metadata:
   kind: reference
   name: death_course
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Code-status codes (SNOMED CT, codes/data/snomed-ct.yaml) that mean "not for
 # resuscitation". The code_status module stores 304253006 for its DNR,

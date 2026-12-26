@@ -22,6 +22,8 @@ metadata:
   kind: reference
   name: interval_events
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 lookback_days_without_prior_visit: 365  # days
 max_events: 3  # count of events stated (the latest)

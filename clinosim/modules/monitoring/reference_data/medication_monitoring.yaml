@@ -42,6 +42,8 @@ metadata:
   kind: reference
   name: medication_monitoring
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Draw time of an added monitoring lab: see the "timing" note in the header.
 timing:

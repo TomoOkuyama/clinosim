@@ -29,6 +29,11 @@
 #   therapy adherence — phenotype- and therapy-conditional refinement is
 #   planned future work. NYHA IV is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: heart_failure_stage_i50
 pattern: markov
 depends_on: []

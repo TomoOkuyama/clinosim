@@ -33,6 +33,8 @@ metadata:
   kind: reference
   name: medication_effect_washout
   source: "FDA warfarin sodium label (DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95), section 17"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 washout_days:
   # Warfarin: FDA label (warfarin sodium tablets, Teva; DailyMed

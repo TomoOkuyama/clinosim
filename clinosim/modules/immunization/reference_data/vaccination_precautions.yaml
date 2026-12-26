@@ -26,5 +26,7 @@ metadata:
   kind: reference
   name: vaccination_precautions
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 febrile_celsius: 38.0  # degrees Celsius: a temperature at or above this counts as a fever

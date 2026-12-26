@@ -13,6 +13,11 @@
 #   (levels 1-2); 要介護 = needs care (levels 1-5). Age band = a range of ages in years. See
 #   docs/reference/glossary.md.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 # Relative weights over [independent, support1, support2, care1..care5] by age band.
 # Engine normalizes. Certification rises with age (~2% <65, ~10% 65-74, ~30% 75-84, ~60% 85+).
 weights:

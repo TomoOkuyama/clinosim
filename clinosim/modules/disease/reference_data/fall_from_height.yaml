@@ -12,6 +12,8 @@ metadata:
   kind: protocol
   name: fall_from_height
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 disease_id: fall_from_height
 chief_complaint:

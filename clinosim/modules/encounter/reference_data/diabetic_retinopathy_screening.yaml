@@ -21,6 +21,8 @@ metadata:
   kind: protocol
   name: diabetic_retinopathy_screening
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: diabetic_retinopathy_screening
 icd10_code: "Z13.5"

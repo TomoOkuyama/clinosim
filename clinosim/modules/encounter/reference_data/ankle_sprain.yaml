@@ -25,6 +25,8 @@ metadata:
   kind: protocol
   name: ankle_sprain
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: ankle_sprain
 icd10_code: "S93.40"  # ICD-10 diagnosis code of the visit (S93.40 = sprain of an unspecified ankle ligament)

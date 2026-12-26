@@ -36,6 +36,8 @@ metadata:
   kind: reference
   name: procedure_details
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Side of a paired-site procedure, by procedure type.
 # `source` is how the side is chosen:

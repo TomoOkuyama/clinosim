@@ -30,6 +30,11 @@
 #   ischemic strokes dominate incidence; a dedicated I69.0 (SAH) curve
 #   could be split later per Rinkel 2016 Nat Rev Neurol SAH natural history.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: stroke_sequela_stage_i69
 pattern: markov
 depends_on: []

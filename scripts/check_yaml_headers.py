@@ -18,6 +18,7 @@ Python docstring check)::
     python scripts/check_yaml_headers.py            # release check: every file conforms
     python scripts/check_yaml_headers.py --ratchet  # development check: only the allow-list may fail
     python scripts/check_yaml_headers.py PATH...    # check only the given files
+    python scripts/check_yaml_headers.py --modelling-choices  # list and count the files with such values
 """
 
 from __future__ import annotations
@@ -120,12 +121,33 @@ def read_allowlist() -> list[str]:
     return [ln.strip() for ln in lines if ln.strip() and not ln.startswith("#")]
 
 
+def modelling_choice_files(files: list[Path]) -> list[Path]:
+    """The files whose ``metadata.sources`` has an entry of kind ``modelling_choice``."""
+    found = []
+    for path in files:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        meta = data.get("metadata") if isinstance(data, dict) else None
+        sources = meta.get("sources") if isinstance(meta, dict) else None
+        if any(s.get("kind") == "modelling_choice" for s in sources or []):
+            found.append(path)
+    return found
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="*", type=Path)
     ap.add_argument("--ratchet", action="store_true", help="files on the allow-list may fail")
+    ap.add_argument(
+        "--modelling-choices", action="store_true", help="list and count the files that record a modelling choice"
+    )
     ns = ap.parse_args(argv)
     files = [p.resolve() for p in ns.paths] if ns.paths else yaml_files()
+    if ns.modelling_choices:
+        marked = modelling_choice_files(files)
+        for path in marked:
+            print(rel(path))
+        print(f"{len(marked)} of {len(files)} files record a modelling choice")
+        return 0
     allowed = set(read_allowlist()) if ns.ratchet else set()
     bad = {rel(p): problems(p) for p in files}
     bad = {k: v for k, v in bad.items() if v}

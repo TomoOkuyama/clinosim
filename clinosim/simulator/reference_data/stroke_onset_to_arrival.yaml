@@ -41,6 +41,8 @@ metadata:
   kind: reference
   name: stroke_onset_to_arrival
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 disease_ids: [cerebral_infarction, hemorrhagic_stroke]   # the diseases this interval is drawn for (ischaemic and haemorrhagic stroke)
 min_minutes: 5   # shortest interval allowed

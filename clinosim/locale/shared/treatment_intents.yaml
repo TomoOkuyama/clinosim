@@ -19,6 +19,8 @@ metadata:
   kind: translation-table
   name: treatment_intents
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 intents:
   "acute agitation": {ja: "急性興奮"}

@@ -10,6 +10,8 @@ metadata:
   kind: locale
   name: facility_identity
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 hospital:
   npi: "1999000015"

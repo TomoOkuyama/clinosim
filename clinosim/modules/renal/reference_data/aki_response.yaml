@@ -123,6 +123,8 @@ metadata:
   kind: reference
   name: aki_response
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 creatinine_lab: Creatinine  # name of the lab result read (a lab name the simulator produces)
 complication: acute_kidney_injury

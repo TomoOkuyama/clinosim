@@ -30,6 +30,8 @@ metadata:
   source: >-
     clinosim/eval/axes/clinical.py (_LAB_BOUNDS_BY_UNIT) prior to
     hardcoded-review Phase A13.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Keyed by LOINC code, then by unit spelling; the value is [lowest, highest] allowed.
 loincs:

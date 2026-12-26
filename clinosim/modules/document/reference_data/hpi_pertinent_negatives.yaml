@@ -40,6 +40,8 @@ metadata:
   kind: reference
   name: hpi_pertinent_negatives
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # One list per disease id. Per entry: text = wording, symptoms = words it must not contradict,
 # contradicted_by = record rule that cancels it (see the header).

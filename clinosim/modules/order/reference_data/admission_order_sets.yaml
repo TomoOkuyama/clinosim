@@ -38,6 +38,8 @@ metadata:
   kind: reference
   name: admission_order_sets
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # A supportive line whose detail holds one of these phrases only points to the
 # protocol's drugs section (the drug, dose and route come from the country's

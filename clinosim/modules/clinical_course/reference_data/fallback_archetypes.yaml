@@ -45,6 +45,8 @@ metadata:
     clinosim/modules/clinical_course/engine.py
     (_FALLBACK_TRAJECTORIES + FALLBACK_PROBABILITIES) prior to
     hardcoded-review Phase A11.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 archetypes:
   smooth_recovery:

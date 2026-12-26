@@ -37,6 +37,8 @@ metadata:
   kind: protocol
   name: opioid_withdrawal
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: opioid_withdrawal
 icd10_code: "F11.23"

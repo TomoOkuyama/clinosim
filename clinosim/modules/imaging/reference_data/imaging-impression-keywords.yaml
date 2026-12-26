@@ -41,6 +41,8 @@ metadata:
     (_IMAGING_NORMAL_IMPRESSION_PATTERNS +
      _IMAGING_ABNORMAL_IMPRESSION_PATTERNS)
     prior to hardcoded-audit Finding 15.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 normal:
   # Japanese negation / normal-verdict phrases

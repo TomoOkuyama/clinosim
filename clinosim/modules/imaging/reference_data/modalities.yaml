@@ -37,6 +37,8 @@ metadata:
   kind: reference
   name: modalities
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Report read time (Issue #2999) — minutes from the study start to the signed
 # radiology report (DiagnosticReport.issued), uniform in [low, high] per study

@@ -37,6 +37,8 @@ metadata:
   kind: protocol
   name: suicidal_ideation_depression
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: suicidal_ideation_depression
 icd10_code: "F32.2"

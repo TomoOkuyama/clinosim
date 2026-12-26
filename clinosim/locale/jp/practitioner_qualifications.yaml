@@ -53,6 +53,11 @@
 #   not by MHLW, so we surface them under the same MHLW-qualification
 #   umbrella for compactness rather than fabricating a per-board OID.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 code_system: urn:oid:1.2.392.100495.20.1.75  # MHLW national qualification (example)
 license_identifier_salt: practitioner-license-2026  # SHA-256 salt for deterministic license numbers
 

@@ -31,6 +31,11 @@
 #   CCS IV arrives via the disease-YAML encounter path as an active
 #   acute-coronary scenario, not a chronic stage. CCS III is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: ischemic_heart_stage_i25
 pattern: markov
 depends_on: []

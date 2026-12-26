@@ -78,6 +78,8 @@ metadata:
   kind: reference
   name: post_discharge_rehab
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Per index-stay disease id: the rehabilitation protocol its patients attend and the share of patients who attend (one draw per stay).
 # participation_with_procedure and procedure_types, when given: the share for a stay that records one of those procedures.

@@ -58,6 +58,8 @@ metadata:
   kind: reference
   name: hai_lab_lift
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 ramp_peak_days: 1  # days after onset at which the lift reaches full strength
 

@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: archetype_history_conditions
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 names:
   # A stroke on the problem list (a sequela after a stroke stay of the window) or an earlier stroke stay (the

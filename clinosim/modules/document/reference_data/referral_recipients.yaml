@@ -23,6 +23,8 @@ metadata:
   kind: reference
   name: referral_recipients
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 transfer_dispositions: [snf, hosp, other-hcf, psy]  # discharge destinations that move the patient's care elsewhere
 recipient_types: [general_hospital]  # organization types a letter may be addressed to

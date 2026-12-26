@@ -42,6 +42,8 @@ metadata:
   kind: reference
   name: stage_from_labs
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 ckd:
   icd_base: N18      # ICD-10 code of chronic kidney disease

@@ -28,6 +28,11 @@
 #   I→II:  0.15/yr   II→III: 0.10/yr   III→IV: 0.08/yr
 #   IV absorbing (further mortality via the C16 SMR in population/mortality.py)
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: gastric_cancer_stage_c16
 pattern: markov
 depends_on: []

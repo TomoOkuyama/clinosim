@@ -43,6 +43,8 @@ metadata:
   version: '2.83'  # edition of the LOINC files bundled in codes/upstream/ (Issue #4027)
   source: "Regenstrief LOINC; US lab codes verified vs NLM Clinical Tables LOINC API (2026-06)"
   description: Logical Observation Identifiers Names and Codes
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 codes:
   # === LOINC Parts (LP-prefixed hierarchy nodes used for category slices) ===
   # Issue #1038: LP29684-5 is emitted on Composition.category / DR.category

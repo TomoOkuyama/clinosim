@@ -58,6 +58,8 @@ metadata:
   kind: reference
   name: clinosim-discharge-instruction
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The discharge dispositions (HL7 codes: snf = skilled nursing facility, other-hcf = other health care
 # facility, hosp = transfer to another hospital) after which the patient is not at home (Issue #3554).

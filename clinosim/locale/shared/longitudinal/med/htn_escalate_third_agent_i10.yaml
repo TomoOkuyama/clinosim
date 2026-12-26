@@ -29,6 +29,11 @@
 #   Hydrochlorothiazide as the representative thiazide; chlorthalidone /
 #   indapamide alternatives are a possible per-country variant.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: htn_escalate_third_agent_i10
 pattern: event
 depends_on: [sbp]

@@ -26,6 +26,8 @@ metadata:
   kind: protocol
   name: viral_uri
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: viral_uri
 icd10_code: "J06.9"

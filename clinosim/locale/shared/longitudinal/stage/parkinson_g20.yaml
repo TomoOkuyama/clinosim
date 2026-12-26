@@ -29,6 +29,11 @@
 #   wheelchair use. Rates reflect all-cohort average without conditioning
 #   on age at onset or levodopa-responder phenotype. H&Y 5 is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: parkinson_stage_g20
 pattern: markov
 depends_on: []

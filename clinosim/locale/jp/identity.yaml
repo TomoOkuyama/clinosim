@@ -35,6 +35,11 @@
 #     https://kouseikyoku.mhlw.go.jp/kantoshinetsu/gyomu/gyomu/hoken_kikan/tsuchi/310307_003.pdf (read
 #     2026-12-12). The other representative numbers are synthetic: valid check digit, no real insurer.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 # Generate the 12-digit 個人番号 (national_id). Held in CIF only; never emitted to
 # clinical output (privacy chokepoint). Set false to skip generation entirely.
 generate_national_id: true

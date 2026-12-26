@@ -20,6 +20,11 @@
 #   Japan demographic data for population generation
 #   Source: Statistics Bureau of Japan (2020 Census), MHLW National Health Survey
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 average_household_size: 2.3
 
 # Age distribution (proportional, sums to 1.0)

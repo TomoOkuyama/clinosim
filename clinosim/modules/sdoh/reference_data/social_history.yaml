@@ -33,6 +33,8 @@ metadata:
   kind: reference
   name: social_history
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 smoking_status:
   loinc: "72166-2"

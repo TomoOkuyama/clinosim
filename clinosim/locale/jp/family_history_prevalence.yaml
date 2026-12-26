@@ -12,6 +12,11 @@
 #   dyslipidaemia, C50 breast, C18 colon, C34 lung, C61 prostate cancer. See
 #   docs/reference/glossary.md.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 # Base lifetime prevalence in a first-degree relative, by age band and sex.
 # Approximate JP adult epidemiology (lower CAD/breast/prostate, higher stroke);
 # rates, not codes; audit-refined.

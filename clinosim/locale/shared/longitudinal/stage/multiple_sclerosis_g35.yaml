@@ -28,6 +28,11 @@
 #   EDSS 7.5+ (wheelchair) is ~30 years. Disease-modifying-therapy
 #   effect is NOT conditioned on at this layer. EDSS 7.5-10 is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: multiple_sclerosis_stage_g35
 pattern: markov
 depends_on: []

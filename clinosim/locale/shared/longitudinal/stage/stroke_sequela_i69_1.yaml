@@ -32,6 +32,11 @@
 #   discharge) reflecting ICH acute-care prognosis per Kleindorfer 2021
 #   AHA/ASA Stroke guideline + GWTG-Stroke subgroup data.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: stroke_sequela_stage_i69_1
 pattern: markov
 depends_on: []

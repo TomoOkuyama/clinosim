@@ -18,6 +18,11 @@
 #   US address data — Massachusetts area (northeastern US)
 #   Source: residential ZIP codes checked against the Census 2020 ZCTA file (see Source above)
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 state: "MA"
 country: "US"
 

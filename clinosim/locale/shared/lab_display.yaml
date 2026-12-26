@@ -35,6 +35,8 @@ metadata:
   kind: display-table
   name: lab_display
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 lab_names:
   anc: {en: ANC, ja: 好中球数, formal: {en: Absolute neutrophil count, ja: 好中球数}}

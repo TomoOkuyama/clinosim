@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: outpatient_results
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 prior_lab_analytes: [HbA1c, LDL, eGFR, Creatinine, Hb, PT_INR]  # canonical lab names, quoted from an earlier visit
 

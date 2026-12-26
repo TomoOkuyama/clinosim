@@ -47,6 +47,8 @@ metadata:
   kind: reference
   name: stop_reasons
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 classes:   # stop reason -> replaced | ended
   archetype_switch: ended

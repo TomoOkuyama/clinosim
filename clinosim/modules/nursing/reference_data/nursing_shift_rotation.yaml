@@ -28,6 +28,8 @@ metadata:
   kind: reference
   name: nursing_shift_rotation
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Fraction of day shifts taken by the admission's primary nurse (0-1).
 # Assumption (no published source): a primary nurse covers the day shift on

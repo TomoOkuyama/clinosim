@@ -11,6 +11,11 @@
 # Notes:
 #   Japan formatting rules
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 date_format: "yyyy/MM/dd"          # 2024/06/15
 time_format: "24h"                  # 14:30
 datetime_format: "yyyy/MM/dd HH:mm" # 2024/06/15 14:30

@@ -28,6 +28,11 @@
 #   Parameters calibrated against published long-term DM cohort data.
 #   See `source:` list at the bottom.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: hba1c
 pattern: ar1
 depends_on: []

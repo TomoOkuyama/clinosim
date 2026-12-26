@@ -27,6 +27,8 @@ metadata:
   kind: reference
   name: progress_symptoms
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # A group of diseases whose admission problem is breathing. ``diseases`` are
 # disease ids of disease/reference_data/<id>.yaml. The respiratory state is

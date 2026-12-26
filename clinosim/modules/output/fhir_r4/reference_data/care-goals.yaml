@@ -47,6 +47,7 @@ metadata:
       version: "2026"
       read_on: 2026-12-12
       url: https://www.acc.org/latest-in-cardiology/journal-scans/2026/03/13/15/20/acc-aha-release-new-clinical-guideline-for-managing-dyslipidemia
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # What a care plan covers.
 care_plan:

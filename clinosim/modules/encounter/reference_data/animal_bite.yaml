@@ -30,6 +30,8 @@ metadata:
   kind: protocol
   name: animal_bite
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: animal_bite
 # Issue #5086: the visit is coded with the open bite of the site the note names, and the dog is the secondary

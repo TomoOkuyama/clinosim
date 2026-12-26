@@ -34,6 +34,8 @@ metadata:
   kind: reference
   name: follow_up_consistency
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 abnormal_persists:
   default_days: 7  # days after an abnormal study during which a later study of the same body site also reads abnormal

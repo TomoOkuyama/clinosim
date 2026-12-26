@@ -38,6 +38,8 @@ metadata:
   kind: reference
   name: progress_exam
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The findings each vital of the period is judged by: ``low`` / ``high`` name
 # a finding of observation/reference_data/clinical_findings.yaml (Issue #4502),

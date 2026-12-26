@@ -25,6 +25,11 @@
 #
 #   Initial — PSA screening + relatively indolent biology skew early-stage.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: prostate_cancer_stage_c61
 pattern: markov
 depends_on: []

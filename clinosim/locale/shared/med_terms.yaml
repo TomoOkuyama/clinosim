@@ -41,6 +41,8 @@ metadata:
   kind: translation-table
   name: med_terms
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 categories:
   # Issue #3033: regimen and conditional dose phrases written in English in

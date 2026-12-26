@@ -22,6 +22,8 @@ metadata:
   kind: protocol
   name: foreign_body_ingestion
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: foreign_body_ingestion
 icd10_code: "T18.9XXA"

@@ -61,6 +61,7 @@ metadata:
       version: "9.0.0"
       read_on: 2026-12-12
       url: https://hl7.org/fhir/us/core/
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # --- the visits that carry the questionnaires ------------------------------------------------
 visits:

@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: ed_note_admitted
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Adult limits of the arrival vital signs (a reading below ``low`` is low,
 # above ``high`` is high). The same bounds as the vital-sign Observation

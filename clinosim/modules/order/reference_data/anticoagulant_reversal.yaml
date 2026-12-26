@@ -43,6 +43,8 @@ metadata:
   kind: reference
   name: anticoagulant_reversal
   source: "FDA labels of KCENTRA, ANDEXXA and PRAXBIND (openFDA); PMDA package inserts of ケイセントラ, オンデキサ and プリズバインド"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The antidote class that reverses each held home anticoagulant, and the
 # countries whose label indicates it.

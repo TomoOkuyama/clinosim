@@ -35,6 +35,8 @@ metadata:
   kind: display-table
   name: vocabulary
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 occupation:
   # Sampled by modules/population/person_identity.py::_sample_occupation.

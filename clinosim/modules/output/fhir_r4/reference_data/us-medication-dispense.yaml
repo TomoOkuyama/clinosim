@@ -51,6 +51,7 @@ metadata:
         publication date or version; read on the date given here.
       url: https://www.pqa.org/adherence-measures
       read_on: 2026-12-12
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Synthetic community pharmacies (invented names, not real businesses). Each patient uses one of them,
 # chosen from the patient id, so every fill of a patient comes from the same pharmacy.

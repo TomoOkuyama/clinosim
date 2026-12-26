@@ -28,6 +28,11 @@
 #   not inline — smoking modifier applied via engine's multiplier_fn
 #   from comorbidity_progression_multipliers.yaml. GOLD 4 is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: copd_stage_j44
 pattern: markov
 depends_on: []

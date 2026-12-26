@@ -22,6 +22,8 @@ metadata:
     (prior to hardcoded-audit Finding 18 migration)
   purpose: >-
     Allow-list membership for narrative LLM prompt-extras per doc type.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Documents whose prompt gets the patient's height, weight, BMI and blood type.
 biometrics:

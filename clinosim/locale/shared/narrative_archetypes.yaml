@@ -19,6 +19,8 @@ metadata:
   kind: display-table
   name: narrative_archetypes
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 archetypes:
   complicated_delayed: {en: complicated delayed course, ja: 合併症遷延型}

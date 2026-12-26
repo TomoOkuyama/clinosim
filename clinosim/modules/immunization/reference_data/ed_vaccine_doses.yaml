@@ -32,6 +32,8 @@ metadata:
   kind: reference
   name: ed_vaccine_doses
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 drug_cvx:
   tetanus_toxoid: "35"  # drug id of the catalog -> CVX vaccine code (35 = tetanus toxoid)

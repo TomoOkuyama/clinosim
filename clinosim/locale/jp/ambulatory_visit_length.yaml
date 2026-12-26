@@ -33,6 +33,11 @@
 #   初診 (new-patient consultation) and 特定健診 (annual health
 #   screening) intakes take longer (20-45 min).
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 visit_types:
   chronic_followup:      # 再診 — 慢性疾患フォローアップ (stable HTN/DM/HL review)
     min: 5

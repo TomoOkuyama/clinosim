@@ -41,6 +41,8 @@ metadata:
   kind: phrase-catalog
   name: inpatient_subjective_pool
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 early:
   - ja: "自覚症状に著変なし。"

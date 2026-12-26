@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: oral_intake
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 npo_consciousness_levels: [P, U]   # AVPU levels that make the patient nil by mouth: P = responds to pain, U = unresponsive
 npo_while_ventilated: true   # nil by mouth, and oral doses held, while on a ventilator

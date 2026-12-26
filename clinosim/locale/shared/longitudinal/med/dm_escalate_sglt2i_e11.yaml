@@ -32,6 +32,11 @@
 #   SGLT2i; locale JP alternative (Dapagliflozin / Luseogliflozin) can
 #   ship as a a possible per-country variant.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: dm_escalate_sglt2i_e11
 pattern: event
 depends_on: [hba1c]

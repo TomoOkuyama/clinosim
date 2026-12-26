@@ -72,6 +72,8 @@ metadata:
   kind: reference
   name: chemo_regimens
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 regimens:
   FOLFOX:                                # colorectal adjuvant

@@ -40,6 +40,8 @@ metadata:
   kind: reference
   name: insulin_initiation
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 basal:
   units_per_kg: 0.2   # units of insulin per kg of body weight per day
   route: SC           # subcutaneous injection

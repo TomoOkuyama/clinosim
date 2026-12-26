@@ -18,6 +18,8 @@ metadata:
   kind: reference
   name: generated-narrative
   source: "modelling choice of this simulator; FHIR R4 dom-6"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Upper-case country codes (as in --country).
 countries: [US]

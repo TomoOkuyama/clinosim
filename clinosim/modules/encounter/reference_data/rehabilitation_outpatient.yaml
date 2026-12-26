@@ -24,6 +24,8 @@ metadata:
   kind: protocol
   name: rehabilitation_outpatient
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: rehabilitation_outpatient
 icd10_code: "Z51.89"

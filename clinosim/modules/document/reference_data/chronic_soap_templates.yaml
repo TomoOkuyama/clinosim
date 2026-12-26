@@ -50,6 +50,8 @@ metadata:
   kind: reference
   name: chronic_soap_templates
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Each entry has `assessment` and `plan` (and for COPD `no_interval_event`); `ja` is the Japanese text.
 # `plan` never names a drug class. `plan_medications` lists the drug classes the plan may say are

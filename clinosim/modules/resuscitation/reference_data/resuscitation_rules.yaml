@@ -30,6 +30,8 @@ metadata:
   kind: reference
   name: resuscitation_rules
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The tier (key) of code_status.yaml for which an attempt is made; the not-for-resuscitation tiers get none.
 attempt_tier: full_code
