@@ -379,12 +379,19 @@ def chronic_visits_max_per_year(country: str, default: int) -> int:
     """Most chronic-management visits a patient has in a year: the country's own
     ``max_visits_per_year`` in ``chronic_followup_interval.yaml`` (Japan, Issue #5062,
     where diagnosed patients are seen about monthly), else ``default``."""
+    value = _max_visits_per_year(country)
+    return default if value is None else value
+
+
+@lru_cache(maxsize=32)
+def _max_visits_per_year(country: str) -> int | None:
+    """The country's own ``max_visits_per_year``, or ``None``; read once per country (it is asked for per patient)."""
     data = _load_yaml(_country_dir(country) / "chronic_followup_interval.yaml", fallback={})
     if not data:
-        return default
+        return None
     value = _ChronicFollowupIntervals.model_validate(data).max_visits_per_year
     if value is None:
-        return default
+        return None
     if value < 1:
         raise ValueError(f"chronic_followup_interval.yaml ({country}): max_visits_per_year must be positive")
     return int(value)

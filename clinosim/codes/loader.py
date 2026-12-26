@@ -588,6 +588,12 @@ def slug_sex_to_code(system_key: str) -> dict[str, dict[str, str]]:
     ``slug_sex_to_code:`` block (a generic relationship slug resolved to the
     specific code by the person's sex, Issue #3599); empty when absent."""
     data_key = _SYSTEM_DATA_ALIASES.get(system_key, system_key)
+    return {slug: dict(by_sex) for slug, by_sex in _slug_sex_table(data_key).items()}
+
+
+@cache
+def _slug_sex_table(data_key: str) -> dict[str, dict[str, str]]:
+    """The ``slug_sex_to_code:`` block of one data yaml, read once (it is asked for once per patient contact)."""
     path = _DATA_DIR / f"{data_key}.yaml"
     if not path.exists():
         return {}
