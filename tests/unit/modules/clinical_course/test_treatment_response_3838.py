@@ -47,6 +47,20 @@ def test_inflammation_then_falls_every_day_however_open_the_authored_tail_is() -
         assert _delta(day, arch) <= rules.resolution_inflammation_delta + 1e-9, day
 
 
+@pytest.mark.parametrize("scale", [1.5, 2.1, 3.5, 4.0])
+def test_a_compressed_course_does_not_turn_before_the_treatment_change_is_ordered(scale: float) -> None:
+    """The change of day 10 is ordered on stay day 10 whatever the course speed (Issue #5214)."""
+    arch = _archetypes(tail=0.05, treatment_days=(10,))
+    deltas = [
+        get_daily_directive(
+            "gradual_deterioration", day, PROFILE, protocol_archetypes=arch, age=60, rng=None, time_scale=scale
+        ).changes["inflammation_level"]
+        for day in range(0, 30)
+    ]
+    turn = next(day for day, delta in enumerate(deltas) if delta < 0)
+    assert 10 < turn <= 10 + treatment_response_rules().response_delay_days
+
+
 def test_an_authored_recovery_faster_than_the_floor_is_kept() -> None:
     arch = {"gradual_deterioration": {"trajectory": {"inflammation_level": {0: -0.2}}}}
     assert _delta(30, arch) == -0.2

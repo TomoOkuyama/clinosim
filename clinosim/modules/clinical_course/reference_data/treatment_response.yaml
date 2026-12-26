@@ -20,7 +20,10 @@
 # The time the treatment is taken to have started to act is the last day the
 # archetype changes the treatment (`treatment_modifications`, the escalation),
 # or, for an archetype without any, the last day of its authored trajectory;
-# plus `response_delay_days`.
+# plus `response_delay_days`. A treatment change is ordered on the stay day of
+# its number, also where the course runs faster than authored
+# (`course_time_scale.yaml`); only the delay is shortened with the course, so a
+# course turns after the change is ordered, never before (Issue #5214).
 #
 # Sources:
 # * `response_delay_days: 3`. Halm EA et al., JAMA 1998;279:1452-7 (PMID
