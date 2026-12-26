@@ -4,8 +4,8 @@ For each country: a first run over 2024 with ``--save-state``, then two independ
 state, one to 2025-01-31 (a month) and one to 2025-12-31 (a year). Prints, for each resume, the resources and records
 that are new, changed and deleted (and of them the Immunization resources), the CIF keys that differ in the changed
 records, and the bytes of ``fhir_r4/``, ``cif/`` and ``csv/`` of the delta against the full
-output (the first run's output with the delta applied, which the equivalence tests show equals a run over the whole
-period). Everything is written under a timestamped directory inside ``--scratch`` and that directory is deleted at
+output (one run over the whole period, which the equivalence tests show the first output with the delta applied
+equals). Everything is written under a timestamped directory inside ``--scratch`` and that directory is deleted at
 the end, also on failure.
 
 Usage: PYTHONPATH=. python scripts/measure_delta_size.py --scratch DIR [--countries US JP] [--population 1000]
@@ -22,7 +22,6 @@ from datetime import datetime
 from pathlib import Path
 
 from clinosim.simulator import cli
-from tests.support.outputs import apply_delta
 
 FIRST_START, FIRST_END = "2024-01-01", "2024-12-31"
 RESUMES = (("one month", "2025-01-31"), ("one year", "2025-12-31"))
@@ -92,8 +91,10 @@ def measure(country: str, population: int, work: Path) -> list[str]:
         lines.append(f"    {_immunization_counts(first, delta)}")
         lines.append(f"    {_changed_fields(first, delta)}")
         full = work / f"{country}-{end}-full"
-        shutil.copytree(first, full)
-        apply_delta(full, delta)
+        _run_cli(
+            "--country", country, "-p", str(population), "-s", "42", "--start", FIRST_START, "--end", end,
+            "--format", "fhir-r4", "csv", "-o", str(full),
+        )  # fmt: skip
         lines.append(
             f"  {label} (to {end}): resources {inc['new']} new, {inc['changed']} changed, {inc['deleted']} deleted; "
             f"records {len(sent - first_keys)} new, {len(sent & first_keys)} changed, {deleted} deleted"
