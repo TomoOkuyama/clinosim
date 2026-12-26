@@ -270,9 +270,20 @@ def test_format_without_delta_support_is_refused(
     assert not (tmp_path / "new").exists()
 
 
-def test_resume_summary_labels_whole_dataset(home: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
-    """The counts after a resume say they cover the whole dataset, and the output line says it is the delta."""
-    _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
+@pytest.mark.parametrize(
+    ("extra", "said", "not_said"),
+    [
+        ((), "the recomputed patients only", "whole dataset after this run"),
+        (("--full-recompute",), "whole dataset after this run", "the recomputed patients only"),
+    ],
+)
+def test_resume_summary_says_what_its_counts_cover(
+    extra: tuple[str, ...], said: str, not_said: str, home: Path, monkeypatch: pytest.MonkeyPatch, capsys
+) -> None:
+    """A resume's counts cover the recomputed patients only, those of a full recompute the whole dataset; both say that
+    the output is the delta."""
+    _main(monkeypatch, "--resume", str(home), "--end", RESUME_END, *extra)
     out = capsys.readouterr().out
-    assert "whole dataset after this run" in out
+    assert said in out
+    assert not_said not in out
     assert f"Delta: {home / 'deltas' / RESUME_END}/" in out
