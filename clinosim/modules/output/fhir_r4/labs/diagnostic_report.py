@@ -324,10 +324,13 @@ def group_lab_orders(
             obs_idxs: list[int] = []
             for comp in components:
                 idxs = by_bucket[bucket_key].get(comp, [])
-                # Another panel's order last, so an analyte two panels share
-                # (bicarbonate: blood gas and metabolic panel) is not crossed
-                # between their reports and each report rests on its own request.
-                for _idx in sorted(idxs, key=lambda i: panel_of_idx[i] != panel_name and panel_of_idx[i] in panels):
+                # The panel's own order first, a stand-alone order next, another
+                # panel's order last: an analyte two panels share (bicarbonate:
+                # blood gas and metabolic panel) is not crossed between their
+                # reports, and an earlier single test of the day does not take the
+                # place of a result of the panel order, which would leave that
+                # order's request in two reports (Issue #4764).
+                for _idx in sorted(idxs, key=lambda i: (panel_of_idx[i] != panel_name, panel_of_idx[i] in panels)):
                     if _idx in consumed:
                         continue
                     obs_idxs.append(_idx)
