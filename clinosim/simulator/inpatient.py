@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
@@ -63,9 +64,19 @@ from clinosim.modules.physiology.engine import (
 from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.procedure.engine import (
+    build_pci_record,
     generate_bedside_procedures,
     generate_rehab_sessions,
     simulate_surgery,
+)
+from clinosim.modules.procedure.revascularization import (
+    CABG,
+    PCI,
+    RevascularizationPlan,
+    align_pci_vessel,
+    cabg_operation,
+    plan_revascularization,
+    revascularization_types,
 )
 from clinosim.modules.staff.engine import (
     FALLBACK_PHYSICIAN_ID,
@@ -731,6 +742,8 @@ class _Admission:
     rehab_sessions: list[RehabSession]
     surgery_pain: tuple[int, float] | None
     differential: DifferentialDiagnosis
+    operation_impacts: tuple | None = None  # Issue #4699: (hospital day, state impacts) of a bypass operation
+    stay_floor: int | None = None  # Issue #4699: hospital-day offset the stay must outlast
 
 
 def _admission_state(
@@ -1076,6 +1089,94 @@ def _admission_home_medications(
     return admission_orders, home_medications_at_admission, chronic_monitoring
 
 
+def _admission_revascularization(
+    patient: PatientProfile,
+    disease_id: str,
+    archetype: str,
+    encounter: Encounter,
+    config: SimulatorConfig,
+    protocol: DiseaseProtocol,
+) -> RevascularizationPlan | None:
+    """The stent / bypass / drug-only choice of an acute myocardial infarction stay (Issue #4699)."""
+    day_steps = ((protocol.course_archetypes or {}).get(archetype) or {}).get("order_modifications") or {}
+    repeat = any(
+        "angiograph" in str(name).lower() for step in day_steps.values() for name in step.get("add_imaging", [])
+    )
+    return plan_revascularization(
+        disease_id,
+        encounter_id=encounter.encounter_id,
+        sex=patient.sex,
+        age=patient.age,
+        chronic_codes=[c.code for c in patient.chronic_conditions],
+        country=config.country,
+        needs_angiography=repeat,
+    )
+
+
+def _revascularization_procedures(
+    plan: RevascularizationPlan,
+    patient: PatientProfile,
+    disease_id: str,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    *,
+    admission_time: datetime,
+    encounter: Encounter,
+    department: str,
+    attending_id: str,
+    target_los: int,
+    hospital_ops: dict | None,
+    bedside_count: int,
+) -> tuple[list[ProcedureRecord], list[RehabSession], tuple[int, float] | None, tuple | None, int | None]:
+    """The stent or bypass procedure of the plan, with the rehabilitation and state impacts of a bypass.
+
+    Returns ``(procedures, rehab_sessions, surgery_pain, operation_impacts, stay_floor)``: the impacts of a
+    bypass apply on its operation day (not before), and ``stay_floor`` is the hospital-day offset the stay
+    must outlast so the procedure and what follows it happen in it."""
+    if plan.strategy == PCI:
+        record = build_pci_record(
+            patient.patient_id,
+            encounter.encounter_id,
+            admission_time + timedelta(hours=plan.pci_delay_hours),
+            config.country,
+            bedside_count,
+            performer_id=encounter.attending_physician_id,
+            disease_id=disease_id,
+            rng=rng,
+        )
+        day = (record.start_datetime.date() - admission_time.date()).days
+        return [record], [], None, None, day + 1
+    if plan.strategy != CABG:
+        return [], [], None, None, None
+    operation = cabg_operation(config.country)
+    surgeon_id, anes_id = select_surgical_team(roster, department, rng)
+    record, impacts = simulate_surgery(
+        patient,
+        disease_id,
+        encounter.encounter_id,
+        admission_time,
+        SimpleNamespace(procedure=operation),
+        rng,
+        config.country,
+        surgeon_id=surgeon_id or attending_id,
+        anesthesiologist_id=anes_id or attending_id,
+        operating_rooms=int((hospital_ops or {}).get("resource_capacity", {}).get("operating_rooms", 2)),
+    )
+    day = (record.start_datetime.date() - admission_time.date()).days
+    sessions = generate_rehab_sessions(
+        patient.patient_id,
+        encounter.encounter_id,
+        record.start_datetime,
+        max(target_los, day + plan.postoperative_days),
+        rng,
+        config.country,
+        therapist_id=assign_rehab_therapist(roster, "PT", encounter.encounter_id),
+    )
+    pain = (day, float(operation["postoperative_pain_level"]))
+    return [record], sessions, pain, (day, impacts), day + plan.postoperative_days
+
+
 def _admission_procedures(
     patient: PatientProfile,
     disease_id: str,
@@ -1092,7 +1193,15 @@ def _admission_procedures(
     attending_id: str,
     target_los: int,
     hospital_ops: dict | None,
-) -> tuple[list[ProcedureRecord], list[RehabSession], tuple[int, float] | None, DifferentialDiagnosis]:
+    revascularization: RevascularizationPlan | None = None,
+) -> tuple[
+    list[ProcedureRecord],
+    list[RehabSession],
+    tuple[int, float] | None,
+    DifferentialDiagnosis,
+    tuple | None,
+    int | None,
+]:
     """Admission step 5 (Issue #4204): surgery, bedside procedures, the differential and the implied
     chronic conditions."""
 
@@ -1154,6 +1263,28 @@ def _admission_procedures(
     )
     procedures.extend(bedside)
 
+    operation_impacts, stay_floor = None, None
+    if revascularization is not None:
+        done, sessions, pain, operation_impacts, stay_floor = _revascularization_procedures(
+            revascularization,
+            patient,
+            disease_id,
+            roster,
+            config,
+            rng,
+            admission_time=admission_time,
+            encounter=encounter,
+            department=department,
+            attending_id=attending_id,
+            target_los=target_los,
+            hospital_ops=hospital_ops,
+            bedside_count=len(bedside),
+        )
+        # The operation comes first in the list: ``_operation_end`` reads the first procedure.
+        procedures = [*done, *procedures] if pain else [*procedures, *done]
+        rehab_sessions.extend(sessions)
+        surgery_pain = pain or surgery_pain
+
     # Differential diagnosis
     protocol_diagnostic = protocol.diagnostic if hasattr(protocol, "diagnostic") else {}
     differential = initialize_differential(disease_id, patient.age, protocol_diagnostic=protocol_diagnostic)
@@ -1168,7 +1299,7 @@ def _admission_procedures(
         admission_time=admission_time,
     )
 
-    return procedures, rehab_sessions, surgery_pain, differential
+    return procedures, rehab_sessions, surgery_pain, differential, operation_impacts, stay_floor
 
 
 def _admit(
@@ -1226,6 +1357,9 @@ def _admit(
         attending_id=attending_id,
         country_key=country_key,
     )
+    revascularization = _admission_revascularization(patient, disease_id, archetype, encounter, config, protocol)
+    if revascularization is not None and not revascularization.angiography:
+        admission_orders = [o for o in admission_orders if o.display_name != "Coronary_angiography"]
     admission_orders, home_medications_at_admission, chronic_monitoring = _admission_home_medications(
         patient,
         disease_id,
@@ -1239,7 +1373,7 @@ def _admit(
         admission_orders=admission_orders,
         co_alternative_groups=co_alternative_groups,
     )
-    procedures, rehab_sessions, surgery_pain, differential = _admission_procedures(
+    procedures, rehab_sessions, surgery_pain, differential, operation_impacts, stay_floor = _admission_procedures(
         patient,
         disease_id,
         protocol,
@@ -1254,6 +1388,7 @@ def _admit(
         attending_id=attending_id,
         target_los=target_los,
         hospital_ops=hospital_ops,
+        revascularization=revascularization,
     )
     return _Admission(
         severity=severity,
@@ -1278,6 +1413,8 @@ def _admit(
         rehab_sessions=rehab_sessions,
         surgery_pain=surgery_pain,
         differential=differential,
+        operation_impacts=operation_impacts,
+        stay_floor=stay_floor,
     )
 
 
@@ -1486,6 +1623,9 @@ def _record_procedures(
 ) -> tuple[list[ProcedureRecord], list[RehabSession], list, list]:
     """Record assembly step 3 (Issue #4205): procedures and rehabilitation in the stay, and microbiology."""
 
+    # Issue #4699: a stent or bypass that the stay ended before never happened.
+    procedures = _keep_revascularization_in_stay(procedures, encounter, clinical_diagnosis)
+
     # Issue #2863: procedures lie between admission and discharge (or death).
     fit_procedures_in_stay(procedures, encounter.admission_datetime, encounter.discharge_datetime)
     # Issue #3921: so do the rehabilitation sessions; one that cannot fit is dropped.
@@ -1510,6 +1650,18 @@ def _record_procedures(
     )
 
     return procedures, rehab_sessions, all_io, microbiology
+
+
+def _keep_revascularization_in_stay(
+    procedures: list[ProcedureRecord], encounter: Encounter, clinical_diagnosis: ClinicalDiagnosis
+) -> list[ProcedureRecord]:
+    """The procedures without a stent / bypass planned after the discharge or death; the stent's vessel follows
+    an anterior / inferior / lateral infarction code of the discharge diagnosis (Issue #4699)."""
+    types = revascularization_types()
+    end = encounter.discharge_datetime
+    kept = [p for p in procedures if p.procedure_type not in types or end is None or p.start_datetime < end]
+    align_pci_vessel(kept, clinical_diagnosis.discharge_diagnosis_code)
+    return kept
 
 
 def _record_death(patient: PatientProfile, encounter: Encounter, death_occurred: bool) -> None:
@@ -1747,6 +1899,9 @@ def _simulate_patient(
         if adm.rehab_sessions
         else None
     )
+    # Issue #4699: nor before the stent / bypass procedure and the days a bypass needs.
+    if adm.stay_floor is not None:
+        rehab_first_day = max(adm.stay_floor, rehab_first_day or 0)
     loop_result = _run_daily_loop(
         adm.state,
         patient,
@@ -1779,6 +1934,7 @@ def _simulate_patient(
         population_death_date=population_death_date,
         alive_through_day=force_alive_through_day,
         rehab_first_day=rehab_first_day,
+        operation_impacts=adm.operation_impacts,
         master_seed=config.random_seed,
     )
 

@@ -710,6 +710,37 @@ def _bedside_record(
     )
 
 
+def build_pci_record(
+    patient_id: str,
+    encounter_id: str,
+    start: datetime,
+    country: str,
+    proc_index: int,
+    *,
+    performer_id: str,
+    disease_id: str,
+    rng: np.random.Generator,
+) -> ProcedureRecord:
+    """The stent procedure of an acute myocardial infarction stay, starting at ``start`` (Issue #4699).
+    Numbered like a bedside procedure; draws its duration and site details from ``rng``."""
+    spec = {p[0]: p for p in _BEDSIDE_PROCEDURES}["coronary_pci"]
+    _, cpt, kcode, *_ = spec
+    return _bedside_record(
+        patient_id,
+        encounter_id,
+        "coronary_pci",
+        spec,
+        country_procedure_code(country, {"k-codes": kcode, "cpt": cpt}),
+        start,
+        _bedside_duration("coronary_pci", rng),
+        proc_index,
+        _SCT_CATEGORY_SURGICAL,
+        performer_id,
+        disease_id,
+        rng=rng,
+    )
+
+
 def age_gated_procedures(
     patient_id: str,
     encounter_id: str,

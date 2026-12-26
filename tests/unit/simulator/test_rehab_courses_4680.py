@@ -30,6 +30,7 @@ def _discharged(
     enc: str = "E-1",
 ) -> SimpleNamespace:
     return SimpleNamespace(
+        procedures=[],
         deceased=deceased,
         patient=SimpleNamespace(patient_id=pid, age=age),
         condition_event=SimpleNamespace(ground_truth_diseases=[disease]),
@@ -145,14 +146,23 @@ def test_a_disease_without_a_course_and_a_patient_below_the_minimum_age_have_non
     assert _events(_discharged(disease="hip_fracture", age=12)) == []  # rehabilitation_outpatient: adults
 
 
-def _draw(i: int) -> list[date]:
+def _draw(i: int, procedures: set[str] | None = None) -> list[date]:
     rng = derive_phase_rng(42, PHASE_OUTPATIENT_CAL, f"P-{i}|rehab_course|E-{i}")
-    return rc.course_days(rng, "acute_mi", date(2024, 3, 4), "US")
+    return rc.course_days(rng, "acute_mi", date(2024, 3, 4), "US", procedures)
 
 
-def test_participation_is_the_yamls_share() -> None:
+@pytest.mark.parametrize(
+    ("procedures", "share"),
+    [
+        (None, 0.071),
+        ({"urinary_catheter"}, 0.071),
+        ({"coronary_pci"}, 0.345),
+        ({"coronary_artery_bypass"}, 0.345),
+    ],
+)
+def test_participation_is_the_yamls_share(procedures: set[str] | None, share: float) -> None:
     n = 4000
-    assert abs(sum(bool(_draw(i)) for i in range(n)) / n - 0.165) < 0.02
+    assert abs(sum(bool(_draw(i, procedures)) for i in range(n)) / n - share) < 0.02
 
 
 def test_the_same_stay_gets_the_same_course() -> None:
@@ -160,7 +170,7 @@ def test_the_same_stay_gets_the_same_course() -> None:
 
 
 def test_session_counts_follow_the_source_bands() -> None:
-    counts = [len(days) for i in range(6000) if (days := _draw(i))]
+    counts = [len(days) for i in range(6000) if (days := _draw(i, {"coronary_pci"}))]
     assert len(counts) > 500
     assert abs(sum(c >= 36 for c in counts) / len(counts) - 0.265) < 0.05
     assert abs(sum(c >= 25 for c in counts) / len(counts) - 0.56) < 0.06

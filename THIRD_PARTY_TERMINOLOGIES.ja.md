@@ -62,7 +62,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 |---|---|---:|---:|
 | `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
-| `clinosim` | clinosim が作成 | 919 | 1,088 |
+| `clinosim` | clinosim が作成 | 921 | 1,089 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `ihe-formatcode` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `mhlw-care-level` | 名指しの出典 (写しは持たない) | 0 | 8 |

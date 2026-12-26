@@ -107,6 +107,7 @@ procedures:
 
   # --- Issue #939: standard-of-care interventions ---
   coronary_pci:                   {category: surgical,    body_site: '41801008'}
+  coronary_artery_bypass:         {category: surgical,    body_site: '41801008'}
   pacemaker_implant:              {category: surgical,    body_site: '80891009'}     # heart
   craniotomy_hematoma_evacuation: {category: surgical,    body_site: '12738006'}     # brain
   ileus_tube_placement:           {category: therapeutic, body_site: '30315005'}  # Issue #3127

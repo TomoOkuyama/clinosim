@@ -157,13 +157,12 @@ transfusion_rules:
 
 # Issue #939 — cardiology / neurosurgery / GI-obstruction interventions, drawn
 # from the encounter RNG in a second loop after the bedside rules (the key
-# name `isolated_rules` is historical). Baselines: PCI ~85% of MI, pacemaker ~10% of
+# name `isolated_rules` is historical). Stent and bypass procedures of a heart attack are not drawn here:
+# see revascularization.yaml. Baselines: pacemaker ~10% of
 # HFrEF admissions (JCS guideline ~10-15% uptake), craniotomy ~35% of
 # surgical-candidate ICH (JSNS criteria), ileus long tube ~60% first-line and
 # bowel resection ~20% after failed conservative management.
 isolated_rules:
-  - diseases: [acute_mi]
-    procedures: {coronary_pci: 0.85}
   - diseases: [heart_failure_exacerbation]
     procedures: {pacemaker_implant: 0.10}
   - diseases: [hemorrhagic_stroke, subdural_hematoma]

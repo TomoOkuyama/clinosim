@@ -38,9 +38,9 @@
 #     within 42 days 64.3%, within 90 days 90.1%; sessions used by participants: mean 24.6 (SD 12.1),
 #     56.0% used 25 or more sessions, 26.5% used 36 or more ('completion'). Text: 'Typically, a complete
 #     course of CR is considered attending >=36 supervised sessions over a period of around 12 weeks'
-#     (three a week), and 'the number of sessions used within 36 weeks of CR initiation'. The simulator
-#     does not record a revascularisation procedure on an acute_mi stay, so the AMI-wide 16.5% is used,
-#     not the 7.1% / 34.5% split. The source's start delay is counted from the event; here it is counted
+#     (three a week), and 'the number of sessions used within 36 weeks of CR initiation'. A stay that records a
+#     stent or bypass procedure uses 34.5% (`participation_with_procedure`), any other 7.1% (the `participation`
+#     of the course); Issue #4699. The source's start delay is counted from the event; here it is counted
 #     from discharge, as a modelling simplification.
 #   Start-delay bands: the 21-day share 32.1% for days 15-21, the next 32.2% (64.3 - 32.1) for days 22-42,
 #     25.8% (90.1 - 64.3) for days 43-90, and the last 9.9% for days 91-180 (participation was measured up
@@ -80,8 +80,13 @@ metadata:
   source: clinosim
 
 # Per index-stay disease id: the rehabilitation protocol its patients attend and the share of patients who attend (one draw per stay).
+# participation_with_procedure and procedure_types, when given: the share for a stay that records one of those procedures.
 courses:
-  acute_mi: {protocol: cardiac_rehabilitation, participation: 0.165}
+  acute_mi:
+    protocol: cardiac_rehabilitation
+    participation: 0.071
+    participation_with_procedure: 0.345
+    procedure_types: [coronary_pci, coronary_artery_bypass]
   hip_fracture: {protocol: rehabilitation_outpatient, participation: 0.31}
   cerebral_infarction: {protocol: rehabilitation_outpatient, participation: 0.11}
   hemorrhagic_stroke: {protocol: rehabilitation_outpatient, participation: 0.11}

@@ -18,7 +18,7 @@ Owns per-encounter procedure emission for three families:
    transfusion, acute dialysis, ECG, IV line, splint / closed
    reduction, wound care, oxygen therapy) with severity-scaled base
    probability + sampled post-admission time offset. A separate
-   `_ISSUE939_PROCEDURE_RULES` table (the yaml's `isolated_rules`; PCI, pacemaker, craniotomy,
+   `_ISSUE939_PROCEDURE_RULES` table (the yaml's `isolated_rules`; pacemaker, craniotomy,
    ileus tube, bowel resection; Issue #939) is drawn from the
    encounter RNG in a second loop.
 3. **Post-op rehabilitation** (`generate_rehab_sessions`) — daily
@@ -37,6 +37,18 @@ Owns per-encounter procedure emission for three families:
 Every scalar the engines consumed used to sit inline; the
 three companion `_*_thresholds.py` files (Issue #637 sweep) lift
 every one with a clinical citation.
+
+## Revascularisation of an acute MI stay (Issue #4699)
+
+`revascularization.py` chooses, per stay, a stent (PCI, type `coronary_pci`, CPT 92920 / K546), a bypass
+(CABG, type `coronary_artery_bypass`, CPT 33533 / K552) or drugs only, from
+`reference_data/revascularization.yaml` (shares by country and sex, stent timing, bypass timing, who has no
+bypass; the bypass shares count all stays, so the draw among the others is scaled up). The choice and timing are hashes of the encounter id. A revascularised stay always orders coronary
+angiography; a stay treated with drugs only orders it for a share. The stent is built by
+`engine.build_pci_record`; the bypass goes through `simulate_surgery` (surgeon from general surgery, since the
+roster has no cardiac surgery department) with blood loss applied on its operation day and daily physiotherapy
+afterwards. The stay is not released before the procedure (bypass: plus the postoperative days), and a procedure
+planned after a death or discharge is dropped. The angiography report agrees with the choice.
 
 ## Scope
 

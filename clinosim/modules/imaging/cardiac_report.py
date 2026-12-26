@@ -26,6 +26,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
+from clinosim.codes.snomed import snomed_map
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -48,6 +49,7 @@ class _CoronaryAngiography(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     culprit_by_code: dict[str, str] = Field(min_length=1)
+    lesion_by_vessel: dict[str, str] = Field(min_length=1)
 
 
 class _Phenotype(BaseModel):
@@ -191,14 +193,33 @@ def _ecg_report(record: Any, order: Any, report_id: str) -> RadiologyReport:
     )
 
 
+def _angiography_phrases(record: Any) -> tuple[str, str]:
+    """The finding and impression of the first angiogram of an acute MI stay, agreeing with the treatment of the
+    stay (Issue #4699): the artery of a stent procedure, multivessel disease before a bypass, no lesion to
+    revascularise for a stay treated with drugs only."""
+    lesion = _by_code(_config().coronary_angiography.culprit_by_code, _stay_code(record)) or "lad"
+    if _disease_id(record) not in _config().acute_mi_diseases:
+        return f"cag_culprit_{lesion}", "cag_impression_culprit"
+    procedures = _o(record, "procedures", []) or []
+    types = {str(_o(p, "procedure_type", "")) for p in procedures}
+    if "coronary_artery_bypass" in types:
+        return "cag_multivessel", "cag_impression_multivessel"
+    stent = next((p for p in procedures if _o(p, "procedure_type", "") == "coronary_pci"), None)
+    if stent is None:
+        return "cag_medical", "cag_impression_medical"
+    vessel = str(_o(stent, "target_vessel", "") or "")
+    named = {code: key for key, code in snomed_map("coronary_vessel").items()}.get(vessel, "")
+    lesion = _config().coronary_angiography.lesion_by_vessel.get(named, lesion)
+    return f"cag_culprit_{lesion}", "cag_impression_culprit"
+
+
 def _coronary_angiography_report(record: Any, order: Any, report_id: str) -> RadiologyReport:
     if not _is_acute_mi(record):
         findings, impression = "cag_no_significant_stenosis", "cag_impression_no_significant_stenosis"
     elif "repeat" in str(_o(order, "display_name", "") or "").lower():
         findings, impression = "cag_residual", "cag_impression_residual"
     else:
-        lesion = _by_code(_config().coronary_angiography.culprit_by_code, _stay_code(record)) or "lad"
-        findings, impression = f"cag_culprit_{lesion}", "cag_impression_culprit"
+        findings, impression = _angiography_phrases(record)
     return RadiologyReport(
         report_id=report_id,
         status="final",

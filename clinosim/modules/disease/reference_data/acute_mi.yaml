@@ -118,7 +118,9 @@ order_protocols:
       - {test: "ECG_12lead", urgency: "stat"}
       - {test: "Echocardiography", urgency: "stat", note: "bedside TTE for wall motion and EF"}
       - {test: "Chest_Xray_PA", urgency: "stat"}
-      - {test: "Coronary_angiography", urgency: "urgent", probability: 0.70, note: "STEMI -> emergent PCI; NSTEMI -> within 24-72h"}
+      # Issue #4699: whether it is ordered follows the revascularisation of the stay
+      # (modules/procedure/reference_data/revascularization.yaml): always for PCI and CABG, else a share.
+      - {test: "Coronary_angiography", urgency: "urgent", note: "STEMI -> emergent PCI; NSTEMI -> within 24-72h"}
     supportive:
       - {type: "O2", detail: "Nasal cannula SpO2 >= 94%"}
       - {type: "IV_access", detail: "Two large-bore peripheral IVs"}
@@ -309,7 +311,7 @@ drugs:
         dose: "75mg PO daily"
         duration_days: 365
         course: acute
-        note: "DAPT for 12 months post-PCI"
+        note: "DAPT for 12 months after ACS"
       - drug_id: atorvastatin
         dose: "20mg PO daily"
         duration_days: 365
@@ -323,7 +325,7 @@ drugs:
         dose: "90mg PO BID"
         duration_days: 365
         course: acute
-        note: "DAPT for 12 months post-PCI"
+        note: "DAPT for 12 months after ACS"
       - drug_id: atorvastatin
         dose: "80mg PO daily"
         duration_days: 365
@@ -876,7 +878,8 @@ planned:
       median_los: 12
       los_iqr: [10, 14]
       icu_transfer_rate: 0.25
-      pci_rate: 0.70
+      pci_rate: 0.857   # JROAD-DPC 2012-2013 (modules/procedure/reference_data/revascularization.yaml)
+      cabg_rate: 0.026
       door_to_balloon_time_minutes: 90
       mean_age_admitted: 68
       male_ratio: 0.72
@@ -885,7 +888,8 @@ planned:
       median_los: 4
       los_iqr: [3, 5]
       icu_transfer_rate: 0.30
-      pci_rate: 0.75
+      pci_rate: 0.51    # US National Inpatient Sample 2017-2019, men and women weighted (revascularization.yaml)
+      cabg_rate: 0.087
       door_to_balloon_time_minutes: 60
       mean_age_admitted: 65
       male_ratio: 0.68

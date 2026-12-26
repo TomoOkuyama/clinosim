@@ -79,6 +79,7 @@ operative_note_codes:
   - K0463     # 骨折観血的手術（大腿骨） / ORIF femur
   - K0464     # 骨折観血的手術（前腕骨） / ORIF forearm
   - K0812     # 人工骨頭挿入術（股関節） / Hemiarthroplasty
+  - K552      # 冠動脈、大動脈バイパス移植術 / Coronary artery bypass graft
   - K636      # 試験開腹術 / Exploratory laparotomy
   - "K672-2"  # 腹腔鏡下胆嚢摘出術 / Laparoscopic cholecystectomy
   - K719      # 結腸切除術 / Colectomy
@@ -87,6 +88,7 @@ operative_note_codes:
   - "15100"   # Split-thickness autograft
   - "25607"   # ORIF distal radius
   - "27236"   # Open treatment femoral fracture
+  - "33533"   # Coronary artery bypass graft
   - "47562"   # Laparoscopic cholecystectomy
   - "61312"   # Craniotomy for subdural hematoma
   - "61313"   # Craniotomy for intracerebral hematoma

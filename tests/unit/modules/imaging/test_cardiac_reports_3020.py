@@ -14,6 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim.codes.snomed import snomed_map
 from clinosim.locale.i18n import t
 from clinosim.modules.imaging.engine import imaging_enricher
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
@@ -36,10 +37,22 @@ def _order(name: str, when: datetime, idx: int = 1) -> Order:
     )
 
 
-def _reports(icd: str, disease: str, orders: list[Order], hr: int = 88, chronic: tuple[str, ...] = ()) -> list:
+def _reports(
+    icd: str,
+    disease: str,
+    orders: list[Order],
+    hr: int = 88,
+    chronic: tuple[str, ...] = (),
+    procedures: tuple[tuple[str, str], ...] = (),
+) -> list:
+    """The reports of a stay; ``procedures`` are (type, treated vessel key) pairs."""
     record = SimpleNamespace(
         patient=SimpleNamespace(patient_id="pt1", chronic_conditions=[SimpleNamespace(code=c) for c in chronic]),
         orders=orders,
+        procedures=[
+            SimpleNamespace(procedure_type=kind, target_vessel=snomed_map("coronary_vessel").get(vessel, ""))
+            for kind, vessel in procedures
+        ],
         extensions={"_disease_id": disease},
         severity="moderate",
         encounters=[SimpleNamespace(encounter_id="enc1", admission_datetime=_ADMIT)],
@@ -66,11 +79,31 @@ def test_an_acute_mi_ecg_report_mentions_st_elevation() -> None:
 
 def test_an_inferior_mi_angiography_names_the_right_coronary_artery() -> None:
     [ecg, cag] = _reports(
-        "I21.1", "acute_mi", [_order("ECG_12lead", _ADMIT), _order("Coronary_angiography", _ADMIT, 2)]
+        "I21.1",
+        "acute_mi",
+        [_order("ECG_12lead", _ADMIT), _order("Coronary_angiography", _ADMIT, 2)],
+        procedures=(("coronary_pci", "right_coronary_artery"),),
     )
     assert "II・III・aVF" in ecg.findings_text_ja
     assert "右冠動脈" in cag.findings_text_ja
     assert "Right coronary artery" in cag.findings_text or "right coronary artery" in cag.findings_text
+
+
+@pytest.mark.parametrize(
+    ("procedures", "finding", "impression"),
+    [
+        ((("coronary_pci", "left_circumflex"),), "左回旋枝", "経皮的冠動脈インターベンションの適応"),
+        ((("coronary_pci", "left_main"),), "左冠動脈主幹部", "経皮的冠動脈インターベンションの適応"),
+        ((("coronary_artery_bypass", ""),), "左前下行枝", "冠動脈バイパス術の適応"),
+        ((), "末梢枝", "血行再建の適応なし"),
+    ],
+)
+def test_the_angiography_report_agrees_with_the_treatment_of_the_stay(
+    procedures: tuple[tuple[str, str], ...], finding: str, impression: str
+) -> None:
+    [cag] = _reports("I21.9", "acute_mi", [_order("Coronary_angiography", _ADMIT)], procedures=procedures)
+    assert finding in cag.findings_text_ja
+    assert impression in cag.impression_text_ja
 
 
 def test_an_nstemi_ecg_shows_st_depression_not_elevation() -> None:

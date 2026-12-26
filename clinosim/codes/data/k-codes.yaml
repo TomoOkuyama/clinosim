@@ -62,6 +62,8 @@ codes:
     en: Burr-hole evacuation of chronic subdural hematoma
   K546:
     en: Percutaneous coronary intervention (PCI)
+  K552:
+    en: Coronary artery bypass graft (CABG)
   K597:
     en: Permanent pacemaker implantation
   K636:
@@ -167,6 +169,7 @@ master_names:
   K1643: {row: "150069710"}
   K164-2: {row: "150248250"}
   K546: {row: "150374910", strip: 1}
+  K552: {row: "150146010", strip: 1}
   K597: {row: "150140110", strip: 1}
   K636: {row: "150160010"}
   K672-2: {row: "150254110"}

@@ -25,6 +25,7 @@ from clinosim.modules.newborn.engine import draw_metabolic_screen
 from clinosim.modules.procedure.engine import (
     age_gated_procedures,
     build_intubation_procedure,
+    build_pci_record,
     generate_bedside_procedures,
 )
 from clinosim.types.clinical import ConditionEvent
@@ -49,16 +50,22 @@ def test_record_defaults_are_empty_not_asserted() -> None:
 def test_bedside_and_interventional_records_have_no_ebl_asa_and_name_the_operator(country: str) -> None:
     seen: set[str] = set()
     for seed in range(40):
-        for proc in generate_bedside_procedures(
+        rng = np.random.default_rng(seed)
+        start = datetime(2026, 4, 6, 10, 0)
+        records = generate_bedside_procedures(
+            "PAT-1", f"ENC-{seed}", "acute_mi", start, "severe", rng, country, performer_id="STAFF-ATT-1"
+        )
+        stent = build_pci_record(
             "PAT-1",
             f"ENC-{seed}",
-            "acute_mi",
-            datetime(2026, 4, 6, 10, 0),
-            "severe",
-            np.random.default_rng(seed),
+            start,
             country,
+            len(records),
             performer_id="STAFF-ATT-1",
-        ):
+            disease_id="acute_mi",
+            rng=rng,
+        )
+        for proc in [*records, stent]:
             seen.add(proc.procedure_type)
             assert proc.estimated_blood_loss_ml is None
             assert proc.asa_class is None

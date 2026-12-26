@@ -25,7 +25,11 @@ from clinosim.modules.document.narrative.renderers.section_builders.op_pn_notes 
 from clinosim.modules.imaging.engine import imaging_laterality
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
 from clinosim.modules.procedure.details import procedure_details
-from clinosim.modules.procedure.engine import build_intubation_procedure, generate_bedside_procedures
+from clinosim.modules.procedure.engine import (
+    build_intubation_procedure,
+    build_pci_record,
+    generate_bedside_procedures,
+)
 from clinosim.types.document import DocumentType, NarrativeContext
 
 pytestmark = pytest.mark.unit
@@ -34,7 +38,12 @@ _T0 = datetime(2026, 3, 1, 8, 0)
 
 
 def _bedside(disease: str, enc: str, rng: np.random.Generator, severity: str = "severe"):
-    return generate_bedside_procedures("P", enc, disease, _T0, severity, rng, "US", performer_id="D1"), rng
+    records = generate_bedside_procedures("P", enc, disease, _T0, severity, rng, "US", performer_id="D1")
+    if disease == "acute_mi":
+        records.append(
+            build_pci_record("P", enc, _T0, "US", len(records), performer_id="D1", disease_id=disease, rng=rng)
+        )
+    return records, rng
 
 
 def test_pci_records_target_vessel_and_access_site():

@@ -85,6 +85,7 @@ complications:
   compartment_syndrome: {en: compartment syndrome, ja: コンパートメント症候群}
   constipation_ileus: {en: constipation ileus, ja: 便秘性イレウス}
   copd_exacerbation: {en: COPD exacerbation, ja: COPD 増悪}
+  coronary_artery_bypass: {en: coronary artery bypass graft, ja: 冠動脈バイパス移植術 (CABG)}
   coronary_pci: {en: coronary PCI, ja: 冠動脈経皮的インターベンション (PCI)}
   critical_illness_polyneuropathy: {en: critical illness polyneuropathy, ja: 重症疾患多発ニューロパチー}
   crush_injury_hand: {en: crush injury (hand), ja: 手挫滅損傷}

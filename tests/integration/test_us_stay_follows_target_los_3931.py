@@ -27,7 +27,12 @@ COMMON = (
 def _stays(disease_id: str, country: str, severity: str = "moderate", count: int = 10) -> list[int]:
     scenario = ForcedScenario(disease_id=disease_id, count=count, severity=severity, archetype="smooth_recovery")
     dataset = run_forced(scenario, SimulatorConfig(random_seed=3931, country=country))
-    return [len(r.physiological_states) - 1 for r in dataset.patients]
+    # a stay with a bypass operation lasts longer by design: it waits for the operation and recovers after it (#4699)
+    return [
+        len(r.physiological_states) - 1
+        for r in dataset.patients
+        if not any(p.procedure_type == "coronary_artery_bypass" for p in r.procedures)
+    ]
 
 
 @pytest.mark.parametrize("disease_id", COMMON)

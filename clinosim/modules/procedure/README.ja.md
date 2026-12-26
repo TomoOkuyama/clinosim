@@ -16,7 +16,7 @@ encounter 単位の procedure emission を 3 家族に対して所有:
    ドレーン、除細動、輸血、緊急透析、心電図、末梢ライン、シーネ /
    非観血的整復、創処置、酸素療法) を重症度 scale の base 確率 +
    入院後時刻 offset サンプリングで発火。別表
-   `_ISSUE939_PROCEDURE_RULES` (yaml の `isolated_rules`。PCI、ペースメーカー、開頭血腫除去、
+   `_ISSUE939_PROCEDURE_RULES` (yaml の `isolated_rules`。ペースメーカー、開頭血腫除去、
    イレウス管、腸切除; Issue #939) は 2 つ目の loop で
    encounter RNG から draw。
 3. **術後 rehab** (`generate_rehab_sessions`) — post-op day 1 から
@@ -31,6 +31,10 @@ encounter 単位の procedure emission を 3 家族に対して所有:
 
 engine が使っていた scalar は全て inline から companion
 `_*_thresholds.py` 3 file (Issue #637 sweep) に臨床引用付きで lift 済。
+
+## 急性心筋梗塞入院の血行再建 (Issue #4699)
+
+`revascularization.py` は入院ごとに、ステント治療 (PCI、`coronary_pci`、CPT 92920 / K546)、バイパス手術 (CABG、`coronary_artery_bypass`、CPT 33533 / K552)、薬物治療のみ、のいずれかを `reference_data/revascularization.yaml` (国・性別ごとの割合、ステント実施時刻、手術時期、バイパスを行わない条件) から選ぶ。バイパスの割合は全入院に対する値なので、対象外でない入院の抽選ではその分を上乗せする。選択と時刻は受診 ID のハッシュで決まる。血行再建をする入院では必ず冠動脈造影がオーダーされ、薬物治療のみの入院は一部だけである。ステントは `engine.build_pci_record`、バイパスは `simulate_surgery` (病院の名簿に心臓外科が無いため執刀は一般外科) で作り、出血の影響は手術日に反映し、術後は毎日リハビリを行う。処置の前 (バイパスは術後の日数も) は退院させず、死亡・退院より後に予定された処置は記録しない。造影の所見は治療の選択と一致する。
 
 ## Scope
 
