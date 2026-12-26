@@ -94,8 +94,15 @@ discharge_prescriptions:
 # annual visit. annual_probability = mean of the seven yearly figures (14.3%) x
 # 0.684 corticosteroid share = 0.098: the share with a corticosteroid
 # injection in a 6-month window, so a lower bound of the yearly share. US
-# cohort; no Japanese rate was read, so it is the fallback for JP (where
-# hyaluronate is the commoner injection).
+# cohort.
+# Japan (Issue #4694): no Japanese share of knee OA patients with a
+# corticosteroid injection was found, so the US rate is the fallback. The
+# Japanese figure read counts corticosteroid and hyaluronate together:
+# "Intra-articular injection (IAI) of corticosteroids or hyaluronic acid was
+# performed more frequently in Japanese patients (57.3%) than Korean patients
+# (30.5%)" (JMDC claims, knee OA aged 50 or more, 2012, one year of follow-up;
+# PMID 31692273 abstract, read 2026-12-26). It is not used: it gives no
+# corticosteroid share, and hyaluronate is the commoner injection in Japan.
 condition_schedule:
   chronic_condition: M17
   min_age: 18

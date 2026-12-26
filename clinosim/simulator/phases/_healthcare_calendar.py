@@ -19,6 +19,7 @@ from clinosim.fired_counters import count
 from clinosim.locale.clinic_calendar import clinic_visit_day
 from clinosim.locale.i18n import t
 from clinosim.modules.immunization.visits import FLU_VISIT_CONDITION
+from clinosim.modules.population.condition_follow_up import FOLLOW_UP_CONDITION_TYPE, condition_follow_up_event
 from clinosim.modules.population.engine import LifeEvent, generate_healthcare_calendar
 from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._scheduling_thresholds import (
@@ -284,7 +285,8 @@ def dispatch_calendar_event(
 
     Issue #4689: a chemotherapy visit whose cycle has moved (a delayed Day 1)
     is returned as the time it is due; a visit that delayed its Day-1 dose
-    returns the re-check event for the forward loop to queue."""
+    returns the re-check event for the forward loop to queue. Issue #4692: a held calendar visit of a
+    protocol with a return visit (smoking cessation) returns that visit's event the same way."""
     from clinosim.simulator.engine import _handle_overlap_via_merge
 
     day = visit_day or event.timestamp
@@ -520,6 +522,8 @@ def dispatch_calendar_event(
         workup_rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{ev_key}|workup")
         protocol_spec = screening_visit_spec(protocol_id, patient, ctx.config.country, workup_rng)
         protocol_spec["visit_reason"] = protocol_reason
+        # Issue #4692: the return visit of a calendar visit writes no new prescription.
+        protocol_spec["return_visit"] = event.condition_type == FOLLOW_UP_CONDITION_TYPE
         opd_record = _simulate_outpatient_visit(
             patient,
             "protocol_visit",
@@ -539,6 +543,9 @@ def dispatch_calendar_event(
     note_visit_span(ctx.visit_day_spans, event.person_id, opd_record)
     if event.event_type == "chemo_visit":
         return chemo_recheck_event(patient, event, visit_time)
+    if event.event_type == "protocol_visit":
+        # Issue #4692: the return visit of a calendar visit just held.
+        return condition_follow_up_event(event, visit_time.date(), ctx.config.country)
 
     # Issue #2868: a flu vaccination visit is not a chronic follow-up, so it
     # starts no specialty follow-up (those carried its Z23 reason).

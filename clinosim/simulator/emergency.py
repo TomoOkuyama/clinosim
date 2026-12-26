@@ -425,7 +425,8 @@ def _ed_discharge_prescription(
 
     Each ``discharge_prescriptions[]`` entry is drawn with its
     ``probability`` from the visit ``rng``. ``locale_exclude`` / ``locale_name`` work as on
-    ``treatment[]``; the demographic and drug-drug gates of ED treatment
+    ``treatment[]``; ``locale_unavailable`` leaves a drug out for the dates a country
+    cannot supply it. The demographic and drug-drug gates of ED treatment
     orders apply against the chronic medications, the drugs given during the
     visit (``ed_medications``, Issue #3925: a second NSAID is not sent home
     after ketorolac) and the drugs already prescribed. Visits that do not end at home carry no prescription.
@@ -449,6 +450,10 @@ def _ed_discharge_prescription(
     items: list[dict] = []
 
     def _marketed(spec: dict) -> bool:
+        # Issue #4692: a drug is not written while the country cannot supply it (``locale_unavailable``).
+        pause = (spec.get("locale_unavailable") or {}).get(country_key)
+        if pause and pause["from"] <= issued.date() < pause["until"]:
+            return False
         return country.upper() not in {str(c).upper() for c in spec.get("locale_exclude") or []}
 
     def _frequency(spec: dict) -> str:

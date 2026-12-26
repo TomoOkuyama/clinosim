@@ -19,7 +19,7 @@ These JSON files are verification references: unit tests compare the curated dis
 
 | File | Source as recorded in the file | Edition / version as recorded | Obtained (date, from) | What is copied | Entries |
 |---|---|---|---|---|---|
-| `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | not recorded | 2026-12-12 against RxNav data of 2026-12-07, RxNav REST API | RxCUI, status, name, term type | 1,507 |
+| `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | not recorded | 2026-12-12 against RxNav data of 2026-12-07, RxNav REST API; RxCUI 7407 and 591622 added 2026-12-26 | RxCUI, status, name, term type | 1,509 |
 
 ## 2. Curated code files in `clinosim/codes/data/` that copy source text
 
@@ -62,12 +62,12 @@ For every registry file and language, `clinosim/codes/display_provenance.yaml` s
 |---|---|---:|---:|
 | `bcp47` | named authority, no copy held | 11 | 0 |
 | `cdc-hsloc` | named authority, no copy held | 1 | 0 |
-| `clinosim` | written by clinosim | 917 | 1,086 |
+| `clinosim` | written by clinosim | 919 | 1,088 |
 | `dicom` | named authority, no copy held | 8 | 0 |
 | `ihe-formatcode` | named authority, no copy held | 1 | 0 |
 | `mhlw-care-level` | named authority, no copy held | 0 | 8 |
 | `omb-race-ethnicity` | named authority, no copy held | 8 | 0 |
-| `rxnorm` | equals a bundled snapshot | 1,464 | 0 |
+| `rxnorm` | equals a bundled snapshot | 1,466 | 0 |
 <!-- END GENERATED: display-provenance-counts -->
 
 ## 3. Codes referenced elsewhere

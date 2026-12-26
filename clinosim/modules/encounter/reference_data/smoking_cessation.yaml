@@ -13,13 +13,19 @@
 #   chances; mg, mL and similar units in drug names; every other probability and share is a fraction
 #   between 0 and 1; the top-level probability is a relative weight among visits, not a percentage.
 # Source: modelling choice of this simulator (metadata.source: clinosim); CDC MMWR 2016;65(52) (NHIS
-#   2015), as named at the comment.
+#   2015), the openFDA varenicline and nicotine-patch labels, the Japanese package inserts (JAPIC), a
+#   2021-2025 Japanese supply stop of varenicline (Medical Tribune) and the Japanese yearly treatment
+#   share (Tobacco Induced Diseases), as named at the comments.
 # Terms: Plain meanings of general terms are in docs/reference/glossary.md. In this file: Smoking
 #   cessation = quitting smoking. Z71.6 = ICD-10-CM tobacco abuse counselling. Varenicline = a
 #   prescription drug that helps quit. Quitline = a telephone support service. NHIS = US National Health
 #   Interview Survey. condition_schedule = the rule that offers the visit to people with the condition.
 #   annual_probability = chance per year. Triage level = urgency class 1 (most urgent) to 5. PO / IV /
-#   IM = by mouth / into a vein / into a muscle.
+#   IM = by mouth / into a vein / into a muscle. Nicotine patch = a skin patch that gives nicotine to ease
+#   withdrawal. choose_one = the drugs of one group are alternatives: one of them is written. BID = twice a
+#   day. 21 mg / 24 h = a patch that releases 21 mg over 24 hours. locale_unavailable = the dates a
+#   country cannot supply a drug. locale_annual_probability = a country's own yearly chance. follow_up =
+#   the return visit; attendance = the chance that the person comes to it.
 
 metadata:
   kind: protocol
@@ -43,6 +49,52 @@ treatment:
   - {name: "Motivational interviewing / counseling", probability: 0.95, route: "N/A", intent: "behavioral support"}
   - {name: "Fagerström assessment", probability: 0.7, route: "N/A", intent: "nicotine dependence evaluation"}
 
+# Take-home drugs of the visit (Issue #4692): one of a nicotine patch or varenicline is written (the
+# choose_one group; the two are not prescribed together). Weights: CDC MMWR 2016;65(52) (NHIS 2015, read
+# 2026-12-08), among smokers who used medication "16.6% used a nicotine patch, 12.5% used nicotine gum or
+# lozenges, 7.9% used varenicline": gum and lozenges are not prescribed at a visit, so the patch and
+# varenicline shares are scaled to 1: 16.6 / (16.6 + 7.9) = 0.68 and 7.9 / (16.6 + 7.9) = 0.32. The same
+# split is used for Japan (a modelling choice: no Japanese split was read), except while Japan had no
+# varenicline: Medical Tribune (https://medical-tribune.co.jp/rensai/articles/?blogid=11&entryid=569682,
+# 2025-10-31, read 2026-12-26): "2021年6月から出荷を停止していた ... バレニクリン(商品名チャンピックス錠0.5mg、
+# 錠1mg、スタート用パック)について、同日付で通常出荷を再開する" (同日 = 2025-10-30). In that period
+# (locale_unavailable; the first day of June is a modelling convention, only the month was read) every
+# Japanese prescription of the visit is the patch. Supply limits of the patch itself are not modelled.
+# Doses (read 2026-12-26):
+# varenicline, openFDA label: "Starting Week: 0.5 mg once daily on days 1 to 3 and 0.5 mg twice daily on
+# days 4 to 7. Continuing Weeks: 1 mg twice daily for a total of 12 weeks"; the 1 mg twice a day course of
+# 84 days is written without the first-week titration (a modelling simplification). Nicotine patch, openFDA
+# label of a nicotine transdermal system: "Weeks 1 thru 4 ... use one 21 mg patch/day, Weeks 5 and 6 ... one
+# 14 mg patch/day, Weeks 7 and 8 ... one 7 mg patch/day"; the visit writes the first step, 21 mg a day for 28
+# days (the later steps are not modelled). Japan (JAPIC package inserts via KEGG MEDICUS): チャンピックス
+# 用法及び用量 "第1〜3日目は0.5mgを1日1回食後に経口投与、第4〜7日目は0.5mgを1日2回朝夕食後に経口投与、第8日目以降は
+# 1mgを1日2回朝夕食後に経口投与する。なお、本剤の投与期間は12週間とする。"; ニコチネルTTS 用法及び用量 "通常、最初の4週間は
+# ニコチネルTTS30から貼付し、次の2週間はニコチネルTTS20を貼付し、最後の2週間はニコチネルTTS10を貼付する。" with
+# TTS30 containing 52.5 mg, so Japan writes the first step, TTS30 for 28 days. Both Japanese products are
+# rows of the bundled 薬価基準収載品目リスト (チャンピックス錠1mg 7990003F2024, ニコチネルTTS30 7990712S3025).
+discharge_prescriptions:
+  # The dose is the patch strength: 21 mg released over 24 hours (US); the TTS30 patch holds 52.5 mg (Japan).
+  - drug: "Nicotine patch"
+    dose: "21 mg"
+    locale_dose: {jp: "52.5 mg"}
+    route: "transdermal"
+    frequency: "daily"
+    duration_days: 28
+    probability: 0.68
+    choose_one: cessation_drug
+  - drug: "Varenicline"
+    dose: "1 mg"
+    route: "PO"
+    frequency: "BID"
+    duration_days: 84
+    probability: 0.32
+    choose_one: cessation_drug
+    locale_unavailable:
+      jp:
+        from: 2021-06-01
+        until: 2025-10-30
+        source: "Medical Tribune 2025-10-31: shipments stopped from June 2021, resumed 2025-10-30"
+
 # Calendar visit of a current smoker (Issue #4679). CDC MMWR 2016;65(52)
 # (https://www.cdc.gov/mmwr/volumes/65/wr/mm6552a1.htm, read 2026-12-08), NHIS
 # 2015, US adult cigarette smokers: "55.4% made a past-year quit attempt";
@@ -58,13 +110,31 @@ treatment:
 # add to more than the 6.8% who used counselling). annual_probability =
 # 0.554 x (0.028 + 0.024 + 0.079) = 0.0726; adding the shares ignores their
 # overlap, so it is an upper bound of the share of smokers with a clinic
-# contact. A person under 18 has no smoking status. Japan: no Japanese rate was
-# read, so the US rate is the fallback for both locales.
+# contact. A person under 18 has no smoking status.
+# Japan (Issue #4694): the insured cessation treatment (ニコチン依存症管理料). Tobacco Induced Diseases,
+# "Impact of a provider-level incentive on smoking cessation treatment use"
+# (https://www.tobaccoinduceddiseases.org/Impact-of-a-provider-level-incentive-on-smoking-cessation-treatment-use-A-secondary,218804,0,2.html,
+# read 2026-12-26): "A previous study based on the national health insurance database of Japan also
+# revealed that approximately 1% of smokers received SCT annually in FY 2015" (SCT = smoking cessation
+# treatment; the study it cites, Yoshimi 2018, was not read) -> 0.01. The figure is older than the
+# varenicline supply stop above, so it may overstate the later years.
 condition_schedule:
   smoking_status: current
   min_age: 18
   annual_probability: 0.0726
-  source: "CDC MMWR 2016;65(52): 55.4% past-year quit attempt x (2.8% one-on-one counseling + 2.4% clinic/class/group + 7.9% varenicline) of attempting smokers; US rate, fallback for JP"
+  locale_annual_probability: {jp: 0.01}
+  locale_source:
+    jp: "Tobacco Induced Diseases (N-EQUITY2203): approximately 1% of smokers received insured cessation treatment annually in FY2015 (national health insurance database)"
+  source: "CDC MMWR 2016;65(52): 55.4% past-year quit attempt x (2.8% one-on-one counseling + 2.4% clinic/class/group + 7.9% varenicline) of attempting smokers; US rate"
+  # The return visit (Issue #4692): one visit 2 to 4 weeks after a visit that was held (the interval
+  # the protocol's plan had: "Follow up in 2-4 weeks to assess progress"), on a clinic day. attendance 0.7
+  # is a modelling choice of this simulator (no attendance figure was read). The return visit writes no
+  # new prescription. The later visits of the Japanese 12-week course are not modelled.
+  follow_up:
+    min_days: 14
+    max_days: 28
+    attendance: 0.7
+    source: "2 to 4 weeks: the follow-up interval of the authored plan of this protocol; attendance 0.7: modelling choice, no source read"
 
 probability: 0.04
 age_distribution: adults
@@ -91,11 +161,7 @@ planned:
     mean: 20
     sd: 5
   followup_instructions:
-    - "Follow up in 2-4 weeks to assess progress"
     - "Call quit-line (1-800-QUIT-NOW) for additional support"
     - "Use nicotine replacement as prescribed; do not smoke while using patch"
     - "Identify and plan for triggers and high-risk situations"
-  prescriptions:
-    - {drug: "Nicotine patch 21mg/24hr", route: "transdermal", frequency: "daily", duration_days: 42, probability: 0.5}
-    - {drug: "Varenicline 1mg", route: "PO", frequency: "BID", duration_days: 84, probability: 0.3}
   sex_ratio_female: 0.45

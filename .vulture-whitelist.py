@@ -1242,4 +1242,5 @@ _.external_cause  # EncounterConditionProtocol field: validated at load, read by
 _.persistent_id  # pickle.Pickler hook, called by pickle (simulator/state/store.py)
 _.persistent_load  # pickle.Unpickler hook, called by pickle (simulator/state/store.py)
 _.schema  # Checkpoint field: written to checkpoint.json by dataclasses.asdict, checked by key in read_checkpoint (simulator/state/checkpoint.py)
+_.locale_unavailable  # take-home prescription field: validated at load, read by key by simulator/emergency.py (Issue #4692)
 _.follow_up_return_days  # EncounterConditionProtocol field: validated at load, read by key by simulator/phases/_wound_followup.py (Issue #4697)

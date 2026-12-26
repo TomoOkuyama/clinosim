@@ -390,6 +390,26 @@ drugs:
       rxnorm: "8638"
       yj: {oral: "2456001F1345"}
     classes: ["corticosteroid"]
+  nicotine:
+    # Issue #4692: nicotine replacement (the patch of a smoking-cessation visit). RxCUI 7407 (TTY=IN "nicotine",
+    # NLM RxNav, read 2026-12-26). JP: ニコチネルTTS30 (YJ 7990712S3025, 規格 （５２．５ｍｇ）３０ｃ㎡１枚, 外用薬, 先発品),
+    # a row of the bundled 薬価基準収載品目リスト.
+    names: {en: "Nicotine", ja: "ニコチン"}
+    codes:
+      rxnorm: "7407"
+      yj: {topical: "7990712S3025"}
+    classes: ["smoking_cessation"]
+    aliases: ["nicotine patch", "nicotine transdermal patch", "ニコチンパッチ", "ニコチネルTTS", "ニコチネル"]
+  varenicline:
+    # Issue #4692: varenicline (smoking-cessation tablet). RxCUI 591622 (TTY=IN "varenicline", NLM RxNav, read
+    # 2026-12-26). JP: チャンピックス錠1mg (YJ 7990003F2024, 規格 １ｍｇ１錠, 内用薬, 先発品), a row of the bundled
+    # 薬価基準収載品目リスト.
+    names: {en: "Varenicline", ja: "バレニクリン"}
+    codes:
+      rxnorm: "591622"
+      yj: {oral: "7990003F2024"}
+    classes: ["smoking_cessation"]
+    aliases: ["Chantix", "チャンピックス"]
   triamcinolone:
     # Issue #4679: the intra-articular drug of orthopedic_injection. RxCUI 10759
     # (TTY=IN "triamcinolone", NLM RxNav rxcui.json?name=triamcinolone, read

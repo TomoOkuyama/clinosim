@@ -35,6 +35,7 @@
 | `recurring_schedule`, `condition_schedule`, `preadmission_schedule`, `scheduled_after` | 暦に沿う受診。継続治療の週次受診、固定属性を持つ人の年次受診、予定入院前の受診、救急受診後の再来。 | `protocol.py` を参照 |
 | `narrative` | 生成される記録の文言。`onset` (受診の何時間 / 何日前に症状が始まったか: `unit` と `range`)、`ed_note_template` (主訴・現病歴・身体所見・検査まとめ・行き先。`en` と `ja`。`{placeholder}` は `variants` から埋める)、`outpatient_soap_template`、`ed_triage_template`。 | 文字列 |
 | `locale_name`, `locale_exclude` | 治療や処方の項目で使う。`locale_name` は、通常の薬がその国で使われない場合に、国 (`us` / `jp`) ごとの別の薬名・用量を与える。`locale_exclude` はその薬を全く出さない国の一覧。 | 国; 文字列 |
+| `locale_unavailable` | 退院時処方で使う。国 (`us` / `jp`) ごとに、その国で薬を供給できない期間 (`from` と、再び使えるようになる最初の日 `until`、出典 `source`)。期間中の受診ではその薬を書かず、`choose_one` のグループでは別の薬を書く。 | 国; 日付 |
 | `choose_one` | 退院時処方で使う。同じグループ名の項目は代替薬で、そのうち 1 つだけが書かれる。`probability` は流通している代替薬の間の相対的な重み。 | グループ名 |
 | `at_least_one` | 治療項目で使う。同じグループ名の項目 (痛みを伴う受診の鎮痛薬) はこれまでどおり `probability` で 1 つずつ抽選し、どれも処方されなかったときは `probability` を相対的な重みとして 1 つを追加する (安全ゲートで除外された薬は次の薬に譲る)。この選択は受診 ID を種とする専用の乱数列を使うので、他の抽選はずれない。 | グループ名 |
 | `drug_id`, `given_as`, `given_when`, `purpose` | 予定受診の薬で使う。`drug_id` は受診が薬を指示・投与することを表す。`given_as` は `sedation` (鎮静) か `treatment` (治療)。`purpose` は理由を各言語で述べる。`given_when` は、確率ではなく検査値 (`lab`) が限界値 (`below`) を下回る間だけ投与する。 | 文字列 |
@@ -42,7 +43,7 @@
 | `external_cause` | 外傷の受診で、国ごと (`us`, `jp`) に、傷病コードの横に副診断として記録する外因コード (`code`) と重み (`weight`) の一覧。外因コード (第 XX 章: V, W, X, Y) は主診断にならないため、`icd10_code` や `diagnosis_variants` には置けない (置くと読み込みに失敗する)。 | コード; 重み |
 | `follow_up_by_closure` | 創の閉鎖方法 (縫合・ステープラー・接着剤) ごとの退院時の指示。`return_days` は再診の目安を `[最初, 最後]` の日数で表す。 | 日 |
 | `follow_up_return_days` | `follow_up` が勧める再診の目安を `[最初, 最後]` の日数で表す。閉鎖方法によらない助言に使う (`minor_burn`: 2〜3日)。 | 日 |
-| `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。 | 年あたりの割合; 日; 割合 |
+| `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。`condition_schedule` には `locale_annual_probability` と `locale_source` (国ごとの年間確率とその出典)、`follow_up` (`min_days`、`max_days`、`attendance`、`source`: 実施した受診の後の再診 1 回。新しい処方は書かない) も書ける。この種類の受診はファイルの `discharge_prescriptions` を処方する。 | 年あたりの割合; 日; 割合 |
 | `planned` | 書き留めたがまだモデル化していない案。どのコードも読まない。 | 任意 |
 
 `variants` の各リストは順序に意味があります。1 人の抽選は、同じ条件の各リストの同じ位置を選ぶためです。

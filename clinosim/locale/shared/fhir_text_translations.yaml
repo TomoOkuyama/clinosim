@@ -51,6 +51,7 @@ route:
   INFILTRATION: {ja: 局所浸潤}  # #2352: local-anaesthetic infiltration
   INTRA-ARTICULAR: {ja: 関節内注}  # #2352
   PERCUTANEOUS: {ja: 経皮}  # Issue #3005 (BCG)
+  TRANSDERMAL: {ja: 経皮}  # Issue #4692: nicotine patch
   INTRAVESICAL: {ja: 膀胱内注入}  # Issue #3033: BCG intravesical instillation
 
 frequency:

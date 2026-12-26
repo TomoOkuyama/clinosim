@@ -1182,7 +1182,7 @@ def generate_healthcare_calendar(
         # --- Smoking-cessation and knee-injection visits (Issue #4679) ---
         # smoking_cessation: current smokers; orthopedic_injection: persons
         # with M17. Hash draws of the person, the protocol and the year.
-        events.extend(condition_visit_events(person, year, _age_at_year))
+        events.extend(condition_visit_events(person, year, _age_at_year, country))
 
         # --- Pregnancy lifecycle handled above ---
 
