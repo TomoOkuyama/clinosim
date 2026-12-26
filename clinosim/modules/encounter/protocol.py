@@ -413,6 +413,8 @@ class _Treatment(BaseModel):
     intent: str | None = None
     # Issue #2870: a scheduled visit orders and administers the catalogued drug.
     drug_id: str | None = None
+    # Issue #4694: the drug a country gives instead of ``drug_id`` (keyed by country slot).
+    locale_drug_id: dict[str, str] = Field(default_factory=dict)
     dose: str | None = None
     # Issue #4655: ``given_as`` says what the drug is given for: ``sedation``
     # (the default; a procedure's sedation) or ``treatment`` (a drug of the

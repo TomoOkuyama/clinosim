@@ -64,29 +64,23 @@ treatment:
     route: "infiltration"
     probability: 1.0
     purpose: {en: "local anesthesia of the joint", ja: "関節部の局所麻酔"}
+  # Japan (Issue #4694) gives hyaluronate instead of the corticosteroid (`locale_drug_id`, `locale_dose`).
+  # Dose: アルツディスポ関節注25mg package insert, 2022年10月改訂 第1版, read at
+  # https://www.kegg.jp/medicus-bin/japic_med?japic_code=00052456 (2026-12-26): "通常、成人1回1シリンジ（精製ヒアルロン酸
+  # ナトリウムとして1回25mg）を1週間ごとに連続5回膝関節腔内又は肩関節（肩関節腔、肩峰下滑液包又は上腕二頭筋長頭腱腱鞘）内に
+  # 投与するが、症状により投与回数を適宜増減する。" Limit: the weekly series of five is not modelled. The calendar holds
+  # one visit of this kind a year, so one visit with one 25 mg injection stands for the course. That every
+  # Japanese visit gives hyaluronate is a modelling choice: the study behind the Japanese rate does not split
+  # the two drugs.
   - name: "corticosteroid intra-articular injection (triamcinolone acetonide 5mg)"
     drug_id: triamcinolone
+    locale_drug_id: {jp: sodium_hyaluronate}
     dose: "5 mg"
+    locale_dose: {jp: {amount: 25, unit: mg}}
     given_as: treatment
     route: "intra-articular"
     probability: 1.0
     purpose: {en: "knee osteoarthritis pain", ja: "変形性膝関節症の疼痛"}
-    locale_exclude: ["JP"]
-  # Japan (Issue #4694): hyaluronate instead of the corticosteroid. Dose: アルツディスポ関節注25mg package
-  # insert, 2022年10月改訂 第1版, read at https://www.kegg.jp/medicus-bin/japic_med?japic_code=00052456
-  # (2026-12-26): "通常、成人1回1シリンジ（精製ヒアルロン酸ナトリウムとして1回25mg）を1週間ごとに連続5回膝関節腔内又は
-  # 肩関節（肩関節腔、肩峰下滑液包又は上腕二頭筋長頭腱腱鞘）内に投与するが、症状により投与回数を適宜増減する。"
-  # Limit: the weekly series of five is not modelled. The calendar holds one visit of this kind a year, so
-  # one visit with one 25 mg injection stands for the course. That every Japanese visit gives hyaluronate is
-  # a modelling choice: the study behind the Japanese rate does not split the two drugs.
-  - name: "hyaluronate intra-articular injection (sodium hyaluronate 25mg)"
-    drug_id: sodium_hyaluronate
-    dose: "25 mg"
-    given_as: treatment
-    route: "intra-articular"
-    probability: 1.0
-    purpose: {en: "knee osteoarthritis pain", ja: "変形性膝関節症の疼痛"}
-    locale_exclude: ["US"]
 
 discharge_instructions:
   - "Rest the joint for 24-48 hours after injection"
