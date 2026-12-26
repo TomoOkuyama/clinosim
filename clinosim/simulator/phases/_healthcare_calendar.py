@@ -409,7 +409,9 @@ def dispatch_calendar_event(
             hospital_ops=ctx.hospital_ops,
         )
         for _r in abortion_records:
-            _post_hoc_overlap = _handle_overlap_via_merge(ctx.patient_records, _r, event.disease_id)
+            _post_hoc_overlap = _handle_overlap_via_merge(
+                ctx.inpatient_stays.records_of(ctx.patient_records, _r.patient.patient_id), _r, event.disease_id
+            )
             if _post_hoc_overlap is None:
                 ctx.patient_records.append(_r)
                 note_visit_span(ctx.visit_day_spans, event.person_id, _r)
@@ -431,7 +433,10 @@ def dispatch_calendar_event(
             mother_rec = delivery_records[0]
             companions = list(delivery_records[1:])
             _post_hoc_overlap = _handle_overlap_via_merge(
-                ctx.patient_records, mother_rec, event.disease_id, companions=companions
+                ctx.inpatient_stays.records_of(ctx.patient_records, mother_rec.patient.patient_id),
+                mother_rec,
+                event.disease_id,
+                companions=companions,
             )
             if _post_hoc_overlap is None:
                 ctx.patient_records.append(mother_rec)

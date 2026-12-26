@@ -28,7 +28,12 @@ def _ctx() -> SimpleNamespace:
         config=SimpleNamespace(country="US"),
         followup_data={},
         visit_day_spans={},  # Issue #2690
+        inpatient_stays=SimpleNamespace(records_of=lambda *_a: []),  # Issue #5156
     )
+
+
+def _record(name: str) -> SimpleNamespace:
+    return SimpleNamespace(name=name, patient=SimpleNamespace(patient_id="P1"))
 
 
 def _event(kind: str) -> LifeEvent:
@@ -42,7 +47,7 @@ def _no_activation(monkeypatch):
 
 def test_merged_abortion_does_not_raise(monkeypatch) -> None:
     ctx = _ctx()
-    monkeypatch.setattr(perinatal, "simulate_abortion_encounter", lambda **_k: ["ABORTION"])
+    monkeypatch.setattr(perinatal, "simulate_abortion_encounter", lambda **_k: [_record("ABORTION")])
     monkeypatch.setattr(engine, "_handle_overlap_via_merge", lambda *_a, **_k: "merged-into-stay")
     hc.dispatch_calendar_event(_event("abortion"), ctx)
     assert ctx.patient_records == []
@@ -50,7 +55,9 @@ def test_merged_abortion_does_not_raise(monkeypatch) -> None:
 
 def test_delivery_appends_every_companion(monkeypatch) -> None:
     ctx = _ctx()
-    monkeypatch.setattr(perinatal, "simulate_delivery_encounter", lambda **_k: ["MOTHER", "BABY-1", "BABY-2"])
+    monkeypatch.setattr(
+        perinatal, "simulate_delivery_encounter", lambda **_k: [_record(n) for n in ("MOTHER", "BABY-1", "BABY-2")]
+    )
     monkeypatch.setattr(engine, "_handle_overlap_via_merge", lambda *_a, **_k: None)
     hc.dispatch_calendar_event(_event("delivery"), ctx)
-    assert ctx.patient_records == ["MOTHER", "BABY-1", "BABY-2"]
+    assert [r.name for r in ctx.patient_records] == ["MOTHER", "BABY-1", "BABY-2"]
