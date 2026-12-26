@@ -44,7 +44,11 @@ def test_resume_in_a_new_process_keeps_enricher_resources(tmp_path: Path) -> Non
     for rtype in ("Immunization", "FamilyMemberHistory"):
         assert _ids(first / f"{rtype}.ndjson"), f"the first run wrote no {rtype}"
         assert _ids(delta / f"{rtype}.ndjson"), f"the resume in a new process wrote no new {rtype}"
-    gone = [json.loads(line) for line in (delta / "_deleted.ndjson").read_text(encoding="utf-8").splitlines() if line]
+    # The file is written only when something is deleted; the manifest says how many.
+    deleted = delta / "_deleted.ndjson"
+    lines = deleted.read_text(encoding="utf-8").splitlines() if deleted.is_file() else []
+    gone = [json.loads(line) for line in lines if line]
+    assert len(gone) == json.loads((delta / "manifest.json").read_text(encoding="utf-8"))["incremental"]["deleted"]
     lost = [g for g in gone if g["resourceType"] in ("FamilyMemberHistory", "Device", "DeviceUseStatement")]
     assert not lost, f"resources of the first run vanished from the resume: {lost[:3]}"
     assert not [g for g in gone if g["id"].startswith("gcs-")], "nursing Observations vanished from the resume"
