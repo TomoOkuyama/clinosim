@@ -826,6 +826,9 @@ codes:
   '10759':  # Issue #4679: RxNav rxcui/10759 TTY=IN "triamcinolone" (read 2026-12-08)
     en: Triamcinolone acetonide
     ja: トリアムシノロンアセトニド
+  '62372':  # Issue #4694: RxNav rxcui/62372 TTY=IN "hyaluronate" (read 2026-12-26)
+    en: Hyaluronate
+    ja: 精製ヒアルロン酸ナトリウム
   '3264':
     en: Dexamethasone
     ja: デキサメタゾン

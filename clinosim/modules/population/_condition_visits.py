@@ -44,17 +44,16 @@ def _drawn_date(protocol_id: str, person_id: str, year: int, probability: float)
     return date(year, 1, 1) + timedelta(days=int(determinism.sha_quantile(salt, byte_offset=8) * days))
 
 
-def condition_visit_date(protocol_id: str, person_id: str, year: int, country: str) -> date | None:
-    """The visit day of ``year`` for a person who meets the protocol's trigger,
+def condition_visit_date(protocol_id: str, person_id: str, year: int, age: int, country: str) -> date | None:
+    """The visit day of ``year`` for a person aged ``age`` then who meets the protocol's trigger,
     ``None`` when none is held. A day closer than ``min_interval_days`` to the
     previous year's visit moves to the first allowed day; one that then leaves
     the year is not held."""
     schedule = condition_schedule(protocol_id)
-    probability = schedule.probability_for(country)
-    day = _drawn_date(protocol_id, person_id, year, probability)
+    day = _drawn_date(protocol_id, person_id, year, schedule.probability_for(country, age))
     if day is None or not schedule.min_interval_days:
         return day
-    previous = _drawn_date(protocol_id, person_id, year - 1, probability)
+    previous = _drawn_date(protocol_id, person_id, year - 1, schedule.probability_for(country, age - 1))
     if previous is not None:
         day = max(day, previous + timedelta(days=schedule.min_interval_days))
     return day if day.year == year else None
@@ -68,7 +67,7 @@ def condition_visit_events(person: Any, year: int, age: int, country: str) -> li
         schedule = condition_schedule(protocol_id)
         if age < schedule.min_age or not _has_trigger(schedule, person):
             continue
-        day = condition_visit_date(protocol_id, person.person_id, year, country)
+        day = condition_visit_date(protocol_id, person.person_id, year, age, country)
         if day is None:
             continue
         count(f"population.condition_visit.{protocol_id}")

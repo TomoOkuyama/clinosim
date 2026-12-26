@@ -8709,6 +8709,12 @@
    "tty": "IN"
   },
   {
+   "code": "62372",
+   "status": "Active",
+   "name": "hyaluronate",
+   "tty": "IN"
+  },
+  {
    "code": "10759",
    "status": "Active",
    "name": "triamcinolone",

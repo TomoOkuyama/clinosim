@@ -19,7 +19,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 
 | ファイル | ファイルに記録された出典 | 記録された版・バージョン | 取得 (日付、取得元) | 複製している内容 | 件数 |
 |---|---|---|---|---|---|
-| `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 記録なし | 2026-12-12 (RxNav データ 2026-12-07 に対して)、RxNav REST API。RxCUI 7407 と 591622 は 2026-12-26 に追加 | RxCUI、status、name、term type | 1,509 |
+| `rxnorm_rxnav_snapshot.json` | RxNav (NLM) `/REST/rxcui/{code}/historystatus` | 記録なし | 2026-12-12 (RxNav データ 2026-12-07 に対して)、RxNav REST API。RxCUI 7407、591622、62372 は 2026-12-26 に追加 | RxCUI、status、name、term type | 1,510 |
 
 ## 2. 出典の文言を複製している `clinosim/codes/data/` のファイル
 
@@ -62,12 +62,12 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 |---|---|---:|---:|
 | `bcp47` | 名指しの出典 (写しは持たない) | 11 | 0 |
 | `cdc-hsloc` | 名指しの出典 (写しは持たない) | 1 | 0 |
-| `clinosim` | clinosim が作成 | 921 | 1,089 |
+| `clinosim` | clinosim が作成 | 922 | 1,090 |
 | `dicom` | 名指しの出典 (写しは持たない) | 8 | 0 |
 | `ihe-formatcode` | 名指しの出典 (写しは持たない) | 1 | 0 |
 | `mhlw-care-level` | 名指しの出典 (写しは持たない) | 0 | 8 |
 | `omb-race-ethnicity` | 名指しの出典 (写しは持たない) | 8 | 0 |
-| `rxnorm` | 同梱スナップショットと一致 | 1,466 | 0 |
+| `rxnorm` | 同梱スナップショットと一致 | 1,467 | 0 |
 <!-- END GENERATED: display-provenance-counts -->
 
 ## 3. その他の場所で参照しているコード
