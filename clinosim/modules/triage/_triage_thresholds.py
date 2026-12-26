@@ -21,6 +21,13 @@ See Issue #637, #4003.
 
 from __future__ import annotations
 
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from clinosim.datafiles import load_validated_yaml
+
 __all__ = [
     "ED_PAIN_BASELINE",
     "ED_PAIN_INFLAMMATION_SCALE",
@@ -31,16 +38,25 @@ __all__ = [
 ]
 
 
-# ---------------------------------------------------------------------------
-# Vital-sign capture offset
-# ---------------------------------------------------------------------------
+_ED_ARRIVAL_YAML = Path(__file__).resolve().parent / "reference_data" / "ed_arrival.yaml"
 
-ED_VITALS_OFFSET_MIN: int = 5
-"""Fixed minutes from ``visit_time`` at which ED vitals are captured.
 
-No variance — the triage nurse always records vital signs immediately
-upon patient rooming, so a fixed 5-minute offset from visit_time is
-the deterministic pattern."""
+class _EdArrivalFile(BaseModel):
+    """Shape of ``ed_arrival.yaml``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    vital_signs_offset_min: int = Field(ge=0)
+
+
+@lru_cache(maxsize=1)
+def _load() -> _EdArrivalFile:
+    """The checked content of ``ed_arrival.yaml``."""
+    return _EdArrivalFile.model_validate(load_validated_yaml(_ED_ARRIVAL_YAML, _EdArrivalFile))
+
+
+ED_VITALS_OFFSET_MIN: int = _load().vital_signs_offset_min
+"""Fixed minutes from ``visit_time`` at which ED vitals are captured (``ed_arrival.yaml``)."""
 
 
 # ---------------------------------------------------------------------------

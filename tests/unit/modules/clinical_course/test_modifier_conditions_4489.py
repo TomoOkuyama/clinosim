@@ -129,6 +129,7 @@ def test_clinical_course_does_not_import_disease_severity() -> None:
     assert _imports(package / "modifier_conditions.py") <= {
         "__future__",
         "collections.abc",
+        "dataclasses",
         "datetime",
         "functools",
         "pathlib",
@@ -138,4 +139,5 @@ def test_clinical_course_does_not_import_disease_severity() -> None:
         "clinosim.codes.valuesets",
         "clinosim.datafiles",
         "clinosim.modules.clinical_course.predicates",
+        "clinosim.types.clinical",
     }

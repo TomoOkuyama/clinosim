@@ -1,0 +1,14 @@
+# What it is: How long after arrival at the emergency department the first vital signs are recorded.
+# Affects: The time of the arrival vital signs of every emergency-department visit.
+# Read by: clinosim/modules/triage/_triage_thresholds.py.
+# How to edit: Text edit; a whole number. A missing or unknown key stops the simulator at load.
+# Units: minutes from arrival.
+# Source: none; a modelling convention of this simulator.
+# Terms: ED = emergency department. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: ed_arrival
+  source: clinosim
+
+vital_signs_offset_min: 5

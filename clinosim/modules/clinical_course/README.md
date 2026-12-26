@@ -432,6 +432,7 @@ clinosim/modules/clinical_course/
   complication_monitoring.py         when a complication's monitoring_labs are drawn (while active) and its recorded resolution; no RNG (Issue #4175)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
+    condition_thresholds.yaml        cut-offs and drug classes behind the condition names of disease files (modifier_conditions.py)
     stay_risk_factors.yaml           the lab and medication conditions that name a complication risk factor decided from the stay's record (stay_risk_conditions.py)
     treatment_response.yaml          when a deteriorating course turns: response delay and
                                      minimum inflammation fall (Issue #3838)

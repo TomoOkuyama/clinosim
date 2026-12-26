@@ -41,16 +41,70 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
+from dataclasses import fields
 from datetime import date
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes.drugs import medication_matches
 from clinosim.codes.valuesets import has_condition, has_icd_prefix, patient_condition_names
-from clinosim.datafiles import load_data_yaml
+from clinosim.datafiles import load_data_yaml, load_validated_yaml
 from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry, compare, parse_comparison
+from clinosim.types.clinical import PhysiologicalState
+
+_THRESHOLDS_YAML = Path(__file__).resolve().parent / "reference_data" / "condition_thresholds.yaml"
+
+
+class _ThresholdBlock(BaseModel):
+    """No unknown key, no type coercion, read-only."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+
+class _StateAlias(_ThresholdBlock):
+    """One named condition on the day's physiological state: ``variable operator value``."""
+
+    variable: str
+    operator: Literal["<=", ">=", "<", ">"]
+    value: float
+
+    @field_validator("variable")
+    @classmethod
+    def _known_variable(cls, name: str) -> str:
+        if name not in {f.name for f in fields(PhysiologicalState)}:
+            raise ValueError(f"condition_thresholds.yaml: unknown state variable {name!r}")
+        return name
+
+
+class _DrugClass(_ThresholdBlock):
+    """Catalog selectors of one kind of drug (``codes/data/drugs.yaml``)."""
+
+    drugs: list[str] = []
+    classes: list[str] = []
+    exclude_classes: list[str] = []
+
+
+class ConditionThresholds(_ThresholdBlock):
+    """Shape of ``reference_data/condition_thresholds.yaml``."""
+
+    immobility_default_days: int = Field(ge=0)
+    long_duration_over_days: int = Field(ge=0)
+    malnutrition_bmi_below: float = Field(gt=0)
+    obesity_bmi_from: float = Field(gt=0)
+    multiple_comorbidities_from: int = Field(ge=1)
+    state_aliases: dict[str, _StateAlias] = Field(min_length=1)
+    severity_aliases: list[str]
+    drug_classes: dict[str, _DrugClass] = Field(min_length=1)
+    home_anticoagulant_classes: list[str] = Field(min_length=1)
+
+
+@functools.cache
+def load_condition_thresholds() -> ConditionThresholds:
+    """The checked content of ``condition_thresholds.yaml``."""
+    return ConditionThresholds.model_validate(load_validated_yaml(_THRESHOLDS_YAML, ConditionThresholds))
+
 
 PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
 """Named patient conditions (diabetes, CKD, dementia, immunosuppressed, ...): the
@@ -103,9 +157,10 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
 ``planned`` entries of both modifier vocabularies (accepted, always False) until
 the scenario-flag mechanism provides them."""
 
-HOME_ANTICOAGULANT_CLASSES: tuple[str, ...] = ("anticoagulant.doac", "anticoagulant.vka")
+HOME_ANTICOAGULANT_CLASSES: tuple[str, ...] = tuple(load_condition_thresholds().home_anticoagulant_classes)
 """``anticoagulant_use`` (archetype modifiers): the patient takes an oral anticoagulant at home (a direct
-oral anticoagulant or a vitamin K antagonist), the drug classes of ``codes/data/drugs.yaml`` (Issue #4554)."""
+oral anticoagulant or a vitamin K antagonist), the drug classes of ``codes/data/drugs.yaml`` listed in
+``condition_thresholds.yaml`` (Issue #4554)."""
 
 ARCHETYPE_COMPARISON_VARS: str = r"\w+"
 """Variable names of the archetype comparison form (letters, digits, ``_``)."""
@@ -296,12 +351,14 @@ def _age_over(name: str) -> PersonEvaluate:
 def build_severity_modifier_registry() -> PredicateRegistry[Any]:
     """The severity-modifier vocabulary in resolution order (facts: one person record)."""
     registry: PredicateRegistry[Any] = PredicateRegistry("severity modifiers")
+    thresholds = load_condition_thresholds()
+    obesity_bmi, many = thresholds.obesity_bmi_from, thresholds.multiple_comorbidities_from
     registry.add_names("age", AGE_OVER_THRESHOLDS, _age_over)
     registry.add_names("age", ["age_under_5"], lambda _n: lambda person: int(getattr(person, "age", 999)) < 5)
     registry.add_names(
         "bmi",
         ["obesity", "obesity_bmi_over_30"],
-        lambda _n: lambda person: float(getattr(person, "bmi", 0.0)) >= 30.0,
+        lambda _n: lambda person: float(getattr(person, "bmi", 0.0)) >= obesity_bmi,
     )
     registry.add_names(
         "smoking",
@@ -311,7 +368,7 @@ def build_severity_modifier_registry() -> PredicateRegistry[Any]:
     registry.add_names(
         "comorbidity_count",
         ["multiple_comorbidities"],
-        lambda _n: lambda person: len(getattr(person, "chronic_conditions", []) or []) >= 3,
+        lambda _n: lambda person: len(getattr(person, "chronic_conditions", []) or []) >= many,
     )
     registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda person: has_condition(person, n))
     registry.add_names(HISTORY, ARCHETYPE_HISTORY_NAMES, person_history_condition)

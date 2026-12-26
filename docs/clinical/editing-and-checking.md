@@ -157,7 +157,7 @@ So after editing a locale file, a code table or free-form text, generate a patie
 
 Two things can make an edit have no effect. Both are known.
 
-- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: the cut-offs behind named conditions (`CKD`, `age_over_75`), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. For these, open a correction issue instead of editing.
+- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: vital-sign charting frequency, health-checkup rates, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds. For these, open a correction issue instead of editing.
 - **Some locale files are not checked.** About 160 YAML files under `clinosim/locale/` have no schema yet (the list is `tests/unit/unvalidated_locale_yamls.txt`). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.
 
 ## What lives in code and how to request a change
@@ -168,20 +168,18 @@ These clinical rules are Python constants or logic. They are not editable as dat
 |---|---|---|
 | Lab values and vital signs from the patient state | `clinosim/modules/physiology/_lab_derivation_thresholds.py`, `_vital_signs_thresholds.py`, `_state_coupling_thresholds.py`, `_coupling_coefficients.py`; logic in `clinosim/modules/physiology/engine.py` | Every coefficient that turns the hidden state into a lab or a vital sign, and how states influence each other. These are kept as named constants on purpose; a clinician steers them through the course of a disease in its file |
 | Which diseases have radiology reports | `clinosim/modules/imaging/engine.py` (`SUPPORTED_IMAGING_DISEASES`); order-name recognition in `clinosim/modules/imaging/inference.py` | A new disease needs this list edited together with `impression_templates.yaml` |
-| Meaning of named conditions in a disease file (`CKD`, `immunosuppressed`, `age_over_75`, malnutrition BMI, drug classes) | `clinosim/modules/clinical_course/complication_risk_conditions.py`, `modifier_conditions.py` | The cut-offs and class lists behind the condition names |
+| Which condition names a disease file may use (`CKD`, `immunosuppressed`, `age_over_75`) and how each is decided | `clinosim/modules/clinical_course/complication_risk_conditions.py`, `modifier_conditions.py` | The cut-offs and drug classes behind the names are data in `clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml` |
 | What a complication `actions` entry does (ICU transfer, airway, non-invasive ventilation, stop orders) | `clinosim/modules/clinical_course/complication_actions.py`, `clinosim/modules/clinical_course/complication_handlers/` | Treatment reaction to a complication |
 | Whole-stay thresholds: discharge, readmission, mortality weighting, safety limits | `clinosim/simulator/_discharge_gate_thresholds.py`, `_daily_loop_thresholds.py`, `_stay_thresholds.py`, `_ed_thresholds.py`, `_outpatient_thresholds.py`; `clinosim/modules/clinical_course/_clinical_course_thresholds.py` | When a patient may leave, how a stay evolves day by day |
 | Discharge-readiness criteria | `clinosim/modules/clinical_course/discharge_criteria.py` | The criteria list is code; the numbers per country are in `clinosim/locale/us/care_practice.yaml` and `clinosim/locale/jp/care_practice.yaml` |
 | Vital-sign charting frequency | `clinosim/simulator/_vitals_schedule_thresholds.py` | See [nursing](nursing.md) |
 | Braden, Morse and GCS formula coefficients | `clinosim/modules/observation/_nursing_score_thresholds.py` | See [nursing](nursing.md) |
 | State changes after surgery and the rehabilitation pain formula (coefficients) | `clinosim/modules/procedure/_surgery_thresholds.py`, `_rehab_thresholds.py` | The other surgery, bedside-procedure and rehabilitation values are data in `clinosim/modules/procedure/reference_data/procedure_parameters.yaml` |
-| Oxygen device ladder | `clinosim/modules/critical_care/_oxygen_therapy_thresholds.py` | |
 | Airway, shock and ICU escalation | `clinosim/modules/critical_care/escalation.py`, `_critical_care_thresholds.py` | |
 | Triage pain model | `clinosim/modules/triage/_triage_thresholds.py` | |
 | Antithrombotic class sets, discharge reconciliation | `clinosim/simulator/antithrombotic_plan.py`, `clinosim/simulator/discharge_rx.py` | |
 | How a chronic stage becomes physiology | `clinosim/modules/patient/_patient_activator_thresholds.py` | |
 | Health-checkup rates and ages | `clinosim/modules/health_checkup/engine.py` | |
-| What a note calls "elevated" or "markedly" | `clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py` | |
 | Delivery and perinatal complications | `clinosim/simulator/perinatal.py`, `clinosim/simulator/_perinatal_complications.py` | |
 | Country-specific lab and drug coding | `clinosim/countries/jp/lab_coding.py`, `drug_order_code.py`, `drug_system.py` | |
 

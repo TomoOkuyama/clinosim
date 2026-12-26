@@ -174,8 +174,9 @@ clinosim/modules/triage/
   engine.py                          triage_enricher + pick_* helpers + loader + TriageProtocols model
   audit.py                           AD-60 audit plug-in (triage-tier canonical constants + firing proof)
   arrival_vitals.py                  ed_arrival_vitals: the vital-sign set an ED triage nurse records on arrival (Issue #4003)
-  _triage_thresholds.py              ED pain-score model constants + vital-sign capture offset (Issue #4003)
+  _triage_thresholds.py              ED pain-score model constants + loader of ed_arrival.yaml (Issue #4003)
   reference_data/
+    ed_arrival.yaml                  minutes from arrival to the first vital signs
     triage_protocols.yaml            per (system × severity) tier + arrival weights
 ```
 

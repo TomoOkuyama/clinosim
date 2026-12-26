@@ -241,6 +241,7 @@ clinosim/modules/document/
     hospital_course.yaml             退院時サマリーの入院経過: 治療薬の一覧の上限・異常検査値の対応薬・薬剤変更の上限 (narrative/_hospital_course.py)
     referral_recipients.yaml         診療情報提供書の宛先となる外部病院と、転院扱いとなる退院区分
     notable_labs.yaml                note が引用する異常検査値の選択規則 (narrative/_notable_labs.py、lab_timeseries.select_notable_labs)
+    narrative_interpretation.yaml    解釈の文言の BMI・HbA1c の境界、栄養計画の体重あたりの見積り
     chronic_control_targets.yaml     国別の慢性疾患コントロール目標 (血圧・LDL)、narrative/_narrative_interpretation_thresholds.chronic_control_targets が読む
   narrative/                         narrative subpackage (Stage 2 pipeline) — narrative/README.md 参照
 ```

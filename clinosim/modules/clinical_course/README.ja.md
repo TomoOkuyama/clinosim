@@ -400,6 +400,7 @@ clinosim/modules/clinical_course/
   complication_monitoring.py         合併症の monitoring_labs を採血する期間 (活動中) と、記録する消退。乱数なし (Issue #4175)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
+    condition_thresholds.yaml        疾患ファイルの条件名の背後にあるカットオフと薬効分類 (modifier_conditions.py)
     stay_risk_factors.yaml           入院の記録から判定する合併症リスク因子の検査・薬剤条件 (stay_risk_conditions.py)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
                                      (Issue #3838)

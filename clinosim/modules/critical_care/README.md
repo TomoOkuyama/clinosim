@@ -33,7 +33,7 @@ caller passes; everything else is RNG-free.
     (`spo2_on_oxygen`), called by the vital-sign loop and the terminal course
     (moved from `simulator/vitals_pipeline.py`).
   - `_oxygen_therapy_thresholds.py` — the device-selection thresholds of the
-    per-reading oxygen dispatcher (a `_<topic>_thresholds` constants module,
+    per-reading oxygen dispatcher (loaded from `reference_data/oxygen_therapy.yaml`,
     read by `oxygen_therapy.py`).
 - **Out of scope**: vasoactive support and vasopressor initiation (they stay in
   `clinosim/simulator/`; `vasoactive_support.py` reads
@@ -117,8 +117,11 @@ reading below the target, none otherwise; the caller passes the result to
   `ICU_HIGH_FLOW_OXYGENATION`), moved unchanged from
   `simulator/_daily_loop_thresholds.py`. `AIRWAY_ESCALATION_HOUR` (the hour at
   which the daily loop records an escalation) stays with the loop.
-- [`_oxygen_therapy_thresholds.py`](_oxygen_therapy_thresholds.py) — the
-  device-selection constants of the oxygen dispatcher.
+- [`reference_data/oxygen_therapy.yaml`](reference_data/oxygen_therapy.yaml) —
+  flow ranges, device cut-offs and saturation targets of the per-reading oxygen
+  dispatcher (Issue #5194), loaded by
+  [`_oxygen_therapy_thresholds.py`](_oxygen_therapy_thresholds.py), which also
+  holds the two coefficients of the saturation response.
 
 ## Directory contents
 
@@ -131,9 +134,10 @@ clinosim/modules/critical_care/
   discharge_holds.py                the ventilation and vasoactive-support discharge criteria (Issue #4142)
   oxygen_therapy.py                 o2_target, o2_for, spo2_on_oxygen: the oxygen therapy of one reading (Issue #4188)
   _critical_care_thresholds.py      the six escalation constants
-  _oxygen_therapy_thresholds.py     oxygen device-selection thresholds
+  _oxygen_therapy_thresholds.py     loader of oxygen_therapy.yaml + response coefficients
   reference_data/
     oxygen_course.yaml              weaning, titration, ventilation and NIV rules
+    oxygen_therapy.yaml             device ladder, flow ranges and saturation targets
     icu_step_down.yaml              ICU-level support criteria and the step-down rule
   SPEC.md                           design reference (not runtime)
 ```

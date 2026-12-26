@@ -1,0 +1,76 @@
+# What it is: What the condition names written in disease files mean: the cut-offs ("severe dehydration",
+#   "low body weight"), and which kinds of drug count as, for example, an opioid or an anticoagulant.
+# Affects: Which patients are at higher risk of a complication, or have a more severe or different course.
+# Read by: clinosim/modules/clinical_course/modifier_conditions.py (load_condition_thresholds).
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. The
+#   names under `state_aliases` and `drug_classes` are used by disease files and by the program, so change the
+#   numbers and the lists, not the names. Drug names and classes are those of codes/data/drugs.yaml.
+# Units: days are days of the stay; BMI in kg/m2; the values of `state_aliases` are on the simulator's internal
+#   scale of the patient's state (0 to 1 for an impairment or a function; volume_status and glucose_status are
+#   negative when low and positive when high).
+# Source: none read for this file; these are the values the simulator already used. Earlier code comments named
+#   the WHO underweight cut-off (18.5) and the AVPU levels of consciousness; neither was re-read. A change should
+#   cite the figure it was read from, in `metadata.sources`.
+# Terms: BMI = body mass index. GCS = Glasgow Coma Scale. DKA = diabetic ketoacidosis. NSAID = anti-inflammatory
+#   painkiller. PPI = stomach acid blocker. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: condition_thresholds
+  source: clinosim
+
+# "immobility" without a number: the patient is bed-bound beyond this many hospital days.
+immobility_default_days: 2
+# "... over 7 days" conditions (ICU stay, ventilation, antibiotic course): more than this many days.
+long_duration_over_days: 7
+# "malnutrition": BMI below this.
+malnutrition_bmi_below: 18.5
+# "obesity": BMI of this or more.
+obesity_bmi_from: 30.0
+# "multiple_comorbidities": this many chronic conditions or more.
+multiple_comorbidities_from: 3
+
+# Names read from the patient's state on that day.
+state_aliases:
+  altered_consciousness: {variable: consciousness_impairment, operator: ">=", value: 0.25}
+  reduced_consciousness: {variable: consciousness_impairment, operator: ">=", value: 0.25}
+  decreased_consciousness: {variable: consciousness_impairment, operator: ">=", value: 0.25}
+  GCS_below_10: {variable: consciousness_impairment, operator: ">=", value: 0.5}
+  hypoxemia_severe: {variable: oxygenation_impairment, operator: ">=", value: 0.35}
+  severe_dehydration: {variable: volume_status, operator: "<=", value: -0.4}
+  volume_depleted: {variable: volume_status, operator: "<=", value: -0.2}
+  renal_impairment: {variable: renal_function, operator: "<", value: 0.6}
+  severe_inflammation: {variable: inflammation_level, operator: ">", value: 0.6}
+  cardiogenic_shock: {variable: perfusion_status, operator: "<", value: 0.3}
+  hyperglycemia: {variable: glucose_status, operator: ">", value: 0.3}
+
+# Names that mean the same as "severity_severe" for the disease that writes them.
+severity_aliases: [severe_DKA]
+
+# Kinds of drug used by the drug-exposure conditions. A medicine counts when it is one of `drugs` or belongs to
+# one of `classes`, unless it belongs to one of `exclude_classes`.
+drug_classes:
+  opioid: {classes: [opioid]}
+  # Pain-relief NSAIDs; low-dose aspirin is an antiplatelet, not an NSAID exposure.
+  nsaid: {classes: [nsaid], exclude_classes: [antiplatelet]}
+  fluoroquinolone: {classes: [antibiotic.fluoroquinolone]}
+  clindamycin: {drugs: [clindamycin]}
+  # Prevention or treatment of blood clots; nafamostat only keeps a dialysis circuit from clotting.
+  anticoagulant: {classes: [anticoagulant], exclude_classes: [anticoagulant.serine_protease]}
+  therapeutic_anticoagulant: {classes: [anticoagulant.doac, anticoagulant.vka]}
+  heparin: {drugs: [heparin]}
+  steroid: {classes: [corticosteroid]}
+  ppi: {classes: [ppi]}
+  benzodiazepine: {classes: [benzodiazepine]}
+  antiplatelet: {classes: [antiplatelet]}
+  aspirin: {classes: [antiplatelet.cox_inhibitor]}
+  p2y12_inhibitor: {classes: [antiplatelet.p2y12]}
+  thrombolytic: {classes: [thrombolytic]}
+  beta_blocker: {classes: [beta_blocker]}
+  calcium_channel_blocker: {classes: [ccb]}
+  diuretic: {classes: [diuretic]}
+  ace_inhibitor: {classes: [acei]}
+  antibiotic: {classes: [antibiotic]}
+
+# "anticoagulant_use" when it changes the course of a disease: the classes of blood thinner taken at home.
+home_anticoagulant_classes: [anticoagulant.doac, anticoagulant.vka]

@@ -157,7 +157,7 @@ metadata:
 
 編集が効かない原因になるものが 2 つあります。どちらも既知です。
 
-- **一部の臨床数値はまだ Python にあります。** データとして編集できません。該当グループは [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。名前付き条件 (`CKD`、`age_over_75`) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値、記録文の「上昇」「著明」の基準です。これらは編集せず、訂正 issue を起こしてください。
+- **一部の臨床数値はまだ Python にあります。** データとして編集できません。該当グループは [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値です。これらは編集せず、訂正 issue を起こしてください。
 - **一部の locale ファイルは検査されません。** `clinosim/locale/` 下の約 160 の YAML にはまだスキーマがありません (一覧は `tests/unit/unvalidated_locale_yamls.txt`)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。
 
 ## コードにあるものと、変更の依頼方法
@@ -168,20 +168,18 @@ metadata:
 |---|---|---|
 | 患者の状態からの検査値とバイタルサイン | `clinosim/modules/physiology/_lab_derivation_thresholds.py`、`_vital_signs_thresholds.py`、`_state_coupling_thresholds.py`、`_coupling_coefficients.py`。ロジックは `clinosim/modules/physiology/engine.py` | 隠れた状態を検査値やバイタルサインに変えるすべての係数と、状態どうしの影響。意図的に名前つきの定数として保たれている。臨床の方は、疾患ファイルの疾患の経過を通じてこれを動かす |
 | 放射線レポートを持つ疾患 | `clinosim/modules/imaging/engine.py` (`SUPPORTED_IMAGING_DISEASES`)。オーダー名の認識は `clinosim/modules/imaging/inference.py` | 新しい疾患では、この一覧を `impression_templates.yaml` と併せて編集する |
-| 疾患ファイル内の条件名の意味 (`CKD`、`immunosuppressed`、`age_over_75`、低栄養の BMI、薬効分類) | `clinosim/modules/clinical_course/complication_risk_conditions.py`、`modifier_conditions.py` | 条件名の背後にあるカットオフと薬効分類の一覧 |
+| 疾患ファイルで使える条件名 (`CKD`、`immunosuppressed`、`age_over_75`) とその判定方法 | `clinosim/modules/clinical_course/complication_risk_conditions.py`、`modifier_conditions.py` | 条件名の背後にあるカットオフと薬効分類は `clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml` のデータ |
 | 合併症の `actions` の項目が行うこと (ICU 転棟、気道、非侵襲的換気、オーダー中止) | `clinosim/modules/clinical_course/complication_actions.py`、`clinosim/modules/clinical_course/complication_handlers/` | 合併症に対する治療の反応 |
 | 入院全体の閾値: 退院、再入院、死亡の重みづけ、安全上の限界 | `clinosim/simulator/_discharge_gate_thresholds.py`、`_daily_loop_thresholds.py`、`_stay_thresholds.py`、`_ed_thresholds.py`、`_outpatient_thresholds.py`。`clinosim/modules/clinical_course/_clinical_course_thresholds.py` | 患者がいつ退院できるか、入院が日ごとにどう進むか |
 | 退院可能の基準 | `clinosim/modules/clinical_course/discharge_criteria.py` | 基準の一覧はコード。国別の数値は `clinosim/locale/us/care_practice.yaml` と `clinosim/locale/jp/care_practice.yaml` にある |
 | バイタルサインの測定頻度 | `clinosim/simulator/_vitals_schedule_thresholds.py` | [看護](nursing.ja.md) を参照 |
 | Braden、Morse、GCS の計算式の係数 | `clinosim/modules/observation/_nursing_score_thresholds.py` | [看護](nursing.ja.md) を参照 |
 | 手術後の状態変化とリハビリの疼痛の計算式 (係数) | `clinosim/modules/procedure/_surgery_thresholds.py`、`_rehab_thresholds.py` | 手術・ベッドサイド処置・リハビリのほかの値は `clinosim/modules/procedure/reference_data/procedure_parameters.yaml` のデータ |
-| 酸素投与デバイスの段階 | `clinosim/modules/critical_care/_oxygen_therapy_thresholds.py` | |
 | 気道、ショック、ICU への段階的対応 | `clinosim/modules/critical_care/escalation.py`、`_critical_care_thresholds.py` | |
 | トリアージの疼痛モデル | `clinosim/modules/triage/_triage_thresholds.py` | |
 | 抗血栓薬の分類、退院時の薬剤整理 | `clinosim/simulator/antithrombotic_plan.py`、`clinosim/simulator/discharge_rx.py` | |
 | 慢性疾患の病期が生理状態になる仕組み | `clinosim/modules/patient/_patient_activator_thresholds.py` | |
 | 健診の割合と年齢 | `clinosim/modules/health_checkup/engine.py` | |
-| 記録が「上昇」「著明」と呼ぶ基準 | `clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py` | |
 | 分娩と周産期の合併症 | `clinosim/simulator/perinatal.py`、`clinosim/simulator/_perinatal_complications.py` | |
 | 国別の検査・薬剤のコーディング | `clinosim/countries/jp/lab_coding.py`、`drug_order_code.py`、`drug_system.py` | |
 

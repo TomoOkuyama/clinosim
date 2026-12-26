@@ -200,7 +200,7 @@ classifier in `imaging-impression-keywords.yaml`.
   `IMAGING_CATEGORY_SNOMED`, `IMAGING_CATEGORY_V2_0074`,
   `DICOM_UID_SYSTEM`, `DICOM_WADO_RS_CONNECTION_TYPE` are owned by the
   FHIR builders and imported by `audit.py`.
-- **Consolidation** (`engine.py`): `_SERIES_AS_STUDIES_WINDOW_MIN = 60`,
+- **Consolidation** (`engine.py`): `same_scan_window_minutes` (60, in `reference_data/modalities.yaml`),
   `_CONSOLIDATABLE_MODALITIES = {CT, MR, US, XA}` (CR is never
   consolidated — same-shift portable films are legitimate).
 - **Inference whitelist** (`inference.py`): patterns MUST match on
