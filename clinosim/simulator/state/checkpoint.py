@@ -1,8 +1,9 @@
 """The checkpoint of a saved engine state: what the state is, and the checks that refuse one from another build.
 
 ``checkpoint.json`` sits beside the state files. It records the clinosim version and commit, the configuration, the
-end date, a SHA-256 per state file and a fingerprint of the classes the state holds, so a later load can refuse a
-state written by a different version, commit or class layout instead of misreading it.
+end date, a SHA-256 per state file, a digest of the
+per-patient unit index and a fingerprint of the classes the state holds, so a later load can refuse a state written by
+a different version, commit or class layout instead of misreading it.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import dataclasses
 import hashlib
 import importlib
 import json
+import sqlite3
 import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -20,7 +22,9 @@ from typing import Any
 import clinosim
 
 CHECKPOINT_FILE = "checkpoint.json"
-CHECKPOINT_SCHEMA = 1
+UNIT_STORE_FILE = "patients.sqlite"
+# 2: stable names for the objects units share with the core, records by key in the queue, a hash per unit (#5172).
+CHECKPOINT_SCHEMA = 2
 
 
 class StateError(Exception):
@@ -42,7 +46,8 @@ class Checkpoint:
     hospital_config_hash: str
     formats: list[str]
     terminology: dict[str, str]
-    files: dict[str, str]
+    files: dict[str, str]  # SHA-256 per file; the unit store is covered by ``units_digest``
+    units_digest: str  # digest of the unit index of the patient store (:func:`unit_index_digest`)
     classes: list[str]  # "module:qualname" of each pickled model class
     class_fingerprint: str
 
@@ -64,7 +69,13 @@ def read_checkpoint(directory: Path) -> Checkpoint:
         raise StateError(f"{path}: the checkpoint is not valid JSON ({exc})") from exc
     if not isinstance(data, dict):
         raise StateError(f"{path}: the checkpoint is not a JSON object")
-    if data.get("schema") != CHECKPOINT_SCHEMA:
+    schema = data.get("schema")
+    if isinstance(schema, int) and schema < CHECKPOINT_SCHEMA:
+        raise StateError(
+            f"checkpoint schema: saved {schema}, current {CHECKPOINT_SCHEMA}; the state has an older state layout "
+            "that this version cannot read. Start again with --save-state on a new HOME"
+        )
+    if schema != CHECKPOINT_SCHEMA:
         raise StateError(f"checkpoint schema: saved {data.get('schema')!r}, current {CHECKPOINT_SCHEMA}")
     try:
         return Checkpoint(**data)
@@ -202,8 +213,50 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def unit_index_digest(rows: Iterable[tuple[str, str, str]]) -> str:
+    """SHA-256 of the unit index: ``(patient id, data hash, layout)`` of every unit, sorted by patient."""
+    digest = hashlib.sha256()
+    for row in sorted(rows):
+        digest.update(json.dumps(row, ensure_ascii=False).encode("utf-8"))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def check_unit_data(patient_id: str, data: bytes, saved: str) -> None:
+    """Refuse the stored unit of ``patient_id`` whose bytes do not hash to ``saved``."""
+    current = hashlib.sha256(data).hexdigest()
+    if current != saved:
+        raise StateError(f"file {UNIT_STORE_FILE}, unit of patient {patient_id}: saved hash {saved}, current {current}")
+
+
+def verify_unit_store(path: Path, digest: str) -> None:
+    """Check every unit of the patient store against its own hash, then the unit index against ``digest``.
+
+    A damaged unit is refused naming its patient; an added, removed or re-hashed unit fails the index digest.
+    Nothing is unpickled.
+    """
+    if not path.is_file():
+        raise StateError(f"file {path.name}: saved, now missing")
+    index = []
+    try:
+        db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            for pid, data, saved, layout in db.execute(
+                "SELECT patient_id, data, sha256, layout FROM units ORDER BY patient_id"
+            ):
+                check_unit_data(pid, data, saved)
+                index.append((pid, saved, layout))
+        finally:
+            db.close()
+    except sqlite3.Error as exc:
+        raise StateError(f"file {path.name}: cannot read the unit store ({exc})") from exc
+    current = unit_index_digest(index)
+    if current != digest:
+        raise StateError(f"file {path.name}: saved unit index {digest}, current {current}")
+
+
 def verify_files(checkpoint: Checkpoint, directory: Path) -> None:
-    """Check every file the checkpoint lists is in ``directory`` with the recorded hash; raises :class:`StateError`."""
+    """Check every listed file and every stored unit has its recorded hash; raises :class:`StateError`."""
     for name, saved in sorted(checkpoint.files.items()):
         path = directory / name
         if not path.is_file():
@@ -211,3 +264,5 @@ def verify_files(checkpoint: Checkpoint, directory: Path) -> None:
         current = file_sha256(path)
         if current != saved:
             raise StateError(f"file {name}: saved hash {saved}, current {current}")
+    if checkpoint.units_digest:
+        verify_unit_store(directory / UNIT_STORE_FILE, checkpoint.units_digest)
