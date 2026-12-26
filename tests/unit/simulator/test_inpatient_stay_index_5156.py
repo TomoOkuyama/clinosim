@@ -3,31 +3,29 @@
 from __future__ import annotations
 
 from datetime import datetime
-from types import SimpleNamespace
 
 from clinosim.simulator._dispatch import InpatientStayIndex
-from clinosim.types.encounter import EncounterType
+from clinosim.types.encounter import Encounter, EncounterType
+from tests.factories import build_record
 
 
-def _record(person_id: str, kind: EncounterType, admitted: datetime, **extra: object) -> SimpleNamespace:
-    encounter = SimpleNamespace(encounter_type=kind, admission_datetime=admitted)
-    return SimpleNamespace(patient=SimpleNamespace(patient_id=person_id), encounters=[encounter], **extra)
+def _admitted(kind: EncounterType) -> list[Encounter]:
+    return [Encounter(encounter_type=kind, admission_datetime=datetime(2025, 3, 1, 8))]
 
 
 def test_stays_are_indexed_as_the_run_appends_them() -> None:
-    day = datetime(2025, 3, 1, 8)
     records = [
-        _record("A", EncounterType.INPATIENT, day),
-        _record("A", EncounterType.OUTPATIENT, day),
-        SimpleNamespace(patient=SimpleNamespace(patient_id="A"), encounters=[]),
-        _record("B", EncounterType.INPATIENT, day),
+        build_record("A", encounters=_admitted(EncounterType.INPATIENT)),
+        build_record("A", encounters=_admitted(EncounterType.OUTPATIENT)),
+        build_record("A", encounters=[]),
+        build_record("B", encounters=_admitted(EncounterType.INPATIENT)),
     ]
     index = InpatientStayIndex()
     assert index.records_of(records, "A") == [records[0]]
 
-    # A readmission, a stay that ends the day it starts, and the records of a patient loaded later.
-    records.append(_record("A", EncounterType.INPATIENT, day, is_readmission=True))
-    records.append(_record("C", EncounterType.INPATIENT, day))
+    # A readmission, and the records of a patient loaded later.
+    records.append(build_record("A", encounters=_admitted(EncounterType.INPATIENT), is_readmission=True))
+    records.append(build_record("C", encounters=_admitted(EncounterType.INPATIENT)))
     assert index.records_of(records, "A") == [records[0], records[4]]
     assert index.records_of(records, "C") == [records[5]]
     assert index.records_of(records, "B") == [records[3]]

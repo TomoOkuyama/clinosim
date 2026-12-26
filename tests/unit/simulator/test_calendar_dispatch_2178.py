@@ -11,6 +11,7 @@ import clinosim.simulator.engine as engine
 import clinosim.simulator.perinatal as perinatal
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.simulator.phases import _healthcare_calendar as hc
+from tests.factories import build_record
 
 pytestmark = pytest.mark.unit
 
@@ -32,10 +33,6 @@ def _ctx() -> SimpleNamespace:
     )
 
 
-def _record(name: str) -> SimpleNamespace:
-    return SimpleNamespace(name=name, patient=SimpleNamespace(patient_id="P1"))
-
-
 def _event(kind: str) -> LifeEvent:
     return LifeEvent(person_id="P1", event_type=kind, timestamp=date(2025, 5, 2), disease_id="O03.9")
 
@@ -47,7 +44,7 @@ def _no_activation(monkeypatch):
 
 def test_merged_abortion_does_not_raise(monkeypatch) -> None:
     ctx = _ctx()
-    monkeypatch.setattr(perinatal, "simulate_abortion_encounter", lambda **_k: [_record("ABORTION")])
+    monkeypatch.setattr(perinatal, "simulate_abortion_encounter", lambda **_k: [build_record("ABORTION")])
     monkeypatch.setattr(engine, "_handle_overlap_via_merge", lambda *_a, **_k: "merged-into-stay")
     hc.dispatch_calendar_event(_event("abortion"), ctx)
     assert ctx.patient_records == []
@@ -56,8 +53,8 @@ def test_merged_abortion_does_not_raise(monkeypatch) -> None:
 def test_delivery_appends_every_companion(monkeypatch) -> None:
     ctx = _ctx()
     monkeypatch.setattr(
-        perinatal, "simulate_delivery_encounter", lambda **_k: [_record(n) for n in ("MOTHER", "BABY-1", "BABY-2")]
+        perinatal, "simulate_delivery_encounter", lambda **_k: [build_record(n) for n in ("MOTHER", "BABY-1", "BABY-2")]
     )
     monkeypatch.setattr(engine, "_handle_overlap_via_merge", lambda *_a, **_k: None)
     hc.dispatch_calendar_event(_event("delivery"), ctx)
-    assert [r.name for r in ctx.patient_records] == ["MOTHER", "BABY-1", "BABY-2"]
+    assert [r.patient.patient_id for r in ctx.patient_records] == ["MOTHER", "BABY-1", "BABY-2"]
