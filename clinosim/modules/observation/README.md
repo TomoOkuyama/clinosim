@@ -334,7 +334,8 @@ from clinosim.modules.observation.true_labs import (
     febrile-recheck cadence (`HIGH_FEVER_RECHECK_C = 38.5`,
     `FEBRILE_RECHECK_PROB`, `FEBRILE_RECHECK_WINDOW_MIN`).
   - [`_nursing_score_thresholds.py`](_nursing_score_thresholds.py)
-    — score-band boundaries for the compute_* functions.
+    — coefficients of the GCS and Braden formulas; score ranges and item
+    cut-points are in `nursing_scores.yaml`.
   - [`_variability_defaults.py`](_variability_defaults.py) —
     fallback biological / analytical CVs (`DEFAULT_BIOLOGICAL_CV`,
     `DEFAULT_ANALYTICAL_CV`) for analytes without a per-lab CV, plus
@@ -358,7 +359,7 @@ clinosim/modules/observation/
   hemolysis_redraw.py                hemolyzed flags + repeat-draw rules (Issue #3452)
   vitals_thresholds.py               febrile-recheck thresholds (Issue #561)
   findings.py                        has_finding / finding_threshold / exit_threshold over clinical_findings.yaml (Issue #4502)
-  _nursing_score_thresholds.py       score-band boundaries (Issue #637)
+  _nursing_score_thresholds.py       GCS / Braden formula coefficients (Issue #637)
   _variability_defaults.py           default CVs + qualitative distributions (Issue #637)
   pediatric_ranges.py                pediatric vital / lab reference ranges by age band
   avpu.py                            avpu_from_state: AVPU consciousness level from the physiological state (Issue #4003)

@@ -304,7 +304,8 @@ from clinosim.modules.observation.true_labs import (
     発熱時再検 cadence (`HIGH_FEVER_RECHECK_C = 38.5`、`FEBRILE_RECHECK_PROB`、
     `FEBRILE_RECHECK_WINDOW_MIN`)。
   - [`_nursing_score_thresholds.py`](_nursing_score_thresholds.py)
-    — compute_* 関数のスコア band 境界。
+    — GCS と Braden の計算式の係数。スコアの範囲と項目の区切り値は
+    `nursing_scores.yaml` にある。
   - [`_variability_defaults.py`](_variability_defaults.py) —
     lab 別 CV が無い analyte 用の fallback biological / analytical CV
     (`DEFAULT_BIOLOGICAL_CV`, `DEFAULT_ANALYTICAL_CV`) と、qualitative
@@ -329,7 +330,7 @@ clinosim/modules/observation/
   hemolysis_redraw.py                溶血フラグ + 再採血の規則 (Issue #3452)
   vitals_thresholds.py               発熱時再検閾値 (Issue #561)
   findings.py                        clinical_findings.yaml の has_finding / finding_threshold / exit_threshold (Issue #4502)
-  _nursing_score_thresholds.py       スコア band 境界 (Issue #637)
+  _nursing_score_thresholds.py       GCS / Braden の計算式の係数 (Issue #637)
   _variability_defaults.py           default CV + qualitative 分布 (Issue #637)
   pediatric_ranges.py                年齢帯別の小児 vital / lab 基準範囲
   avpu.py                            avpu_from_state: 生理状態から導く AVPU 意識レベル (Issue #4003)

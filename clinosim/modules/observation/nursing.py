@@ -17,27 +17,15 @@ import numpy as np
 from clinosim.datafiles import load_validated_yaml
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.observation._nursing_score_thresholds import (
-    AVPU_TO_BRADEN_SENSORY,
     BARTHEL_DEFAULT,
-    BRADEN_FRICTION_BEDBOUND_MAX_EXCLUSIVE,
-    BRADEN_FRICTION_LIMITED_MAX_EXCLUSIVE,
     BRADEN_MOISTURE_HIGH_THRESHOLD,
     BRADEN_MOISTURE_LOW_THRESHOLD,
     BRADEN_MOISTURE_MID_THRESHOLD,
     BRADEN_NUTRITION_JITTER_HIGH,
     BRADEN_NUTRITION_JITTER_LOW,
-    BRADEN_SCORE_MAX,
-    BRADEN_SCORE_MIN,
     GCS_JITTER_HIGH,
     GCS_JITTER_LOW,
     GCS_PERFUSION_DECREMENT_SCALE,
-    MORSE_GAIT_IMPAIRED_MAX_EXCLUSIVE,
-    MORSE_GAIT_WEAK_MAX_EXCLUSIVE,
-    MORSE_HISTORY_AGE_THRESHOLD,
-    MORSE_SCORE_MAX,
-    MORSE_SCORE_MIN,
-    NEWS2_SCORE_MAX,
-    NEWS2_SCORE_MIN,
 )
 from clinosim.modules.observation._reference_models import NursingScores
 
@@ -47,7 +35,7 @@ _REF_DIR = _HERE / "reference_data"
 
 @lru_cache(maxsize=1)
 def _scores() -> dict:
-    return load_validated_yaml(_REF_DIR / "nursing_scores.yaml", NursingScores) or {}
+    return load_validated_yaml(_REF_DIR / "nursing_scores.yaml", NursingScores)
 
 
 def barthel_items() -> list[dict]:
@@ -64,6 +52,17 @@ def _band_points(value, bands) -> int:
         if (low is None or value >= low) and (high is None or value <= high):
             return int(pts)
     return 0
+
+
+def _clamp(total: int, score_range: list[int]) -> int:
+    """``total`` held inside the ``[lowest, highest]`` range of an instrument."""
+    low, high = score_range
+    return max(low, min(high, total))
+
+
+def news2_min_age_years() -> int:
+    """The youngest age, in completed years, that gets a NEWS2 score."""
+    return int(_scores()["news2"]["min_age_years"])
 
 
 def news2_inputs_complete(vs: dict) -> bool:
@@ -91,7 +90,7 @@ def compute_news2(vs: dict) -> int:
     total += _band_points(vs.get("systolic_bp"), cfg["systolic_bp"])
     total += _band_points(vs.get("heart_rate"), cfg["heart_rate"])
     total += int(cfg["consciousness"].get(vs.get("consciousness_level", "A"), 0))
-    return max(NEWS2_SCORE_MIN, min(NEWS2_SCORE_MAX, total))
+    return _clamp(total, cfg["score_range"])
 
 
 def news2_urgent_response_threshold() -> int:
@@ -124,8 +123,8 @@ def gcs_components(total: int) -> tuple[int, int, int]:
     return (int(eye), int(verbal), int(motor))
 
 
-def _barthel_to_subscale(barthel: int) -> int:
-    table = _scores()["braden"]["barthel_to_subscale"]
+def _barthel_step(barthel: int, table: list[list[int]]) -> int:
+    """The value of the highest ``[barthel_low_inclusive, value]`` step reached, 1 below the first."""
     sub = 1
     for low, val in table:
         if barthel >= low:
@@ -139,11 +138,14 @@ def compute_braden(adl: dict, consciousness_level: str, volume_status: float, rn
     status. Returns the subscales and the total.
     """
     barthel = adl.get("barthel_score", BARTHEL_DEFAULT) if adl else BARTHEL_DEFAULT
-    activity = _barthel_to_subscale(barthel)
-    mobility = _barthel_to_subscale(barthel)
+    cfg = _scores()["braden"]
+    activity = _barthel_step(barthel, cfg["barthel_to_subscale"])
+    mobility = _barthel_step(barthel, cfg["barthel_to_subscale"])
     # Sensory perception subscale tracks AVPU 1:1 (published range 1-4):
     # unresponsive patients cannot sense/respond to pressure-related discomfort.
-    sensory = AVPU_TO_BRADEN_SENSORY.get(consciousness_level, 4)
+    # A level outside AVPU scores as Alert.
+    by_avpu = cfg["sensory_by_avpu"]
+    sensory = by_avpu.get(consciousness_level, by_avpu["A"])
     # Higher volume (edema/incontinence proxy) → more moisture risk (lower subscale).
     if volume_status > BRADEN_MOISTURE_HIGH_THRESHOLD:
         moisture = 1
@@ -157,12 +159,7 @@ def compute_braden(adl: dict, consciousness_level: str, volume_status: float, rn
         1,
         min(4, activity + int(rng.integers(BRADEN_NUTRITION_JITTER_LOW, BRADEN_NUTRITION_JITTER_HIGH, endpoint=True))),
     )
-    if barthel < BRADEN_FRICTION_BEDBOUND_MAX_EXCLUSIVE:
-        friction = 1
-    elif barthel < BRADEN_FRICTION_LIMITED_MAX_EXCLUSIVE:
-        friction = 2
-    else:
-        friction = 3
+    friction = _barthel_step(barthel, cfg["friction_by_barthel"])
     total = sensory + moisture + activity + mobility + nutrition + friction
     return {
         "braden_sensory": sensory,
@@ -171,7 +168,7 @@ def compute_braden(adl: dict, consciousness_level: str, volume_status: float, rn
         "braden_mobility": mobility,
         "braden_nutrition": nutrition,
         "braden_friction": friction,
-        "braden_total": max(BRADEN_SCORE_MIN, min(BRADEN_SCORE_MAX, total)),
+        "braden_total": _clamp(total, cfg["score_range"]),
     }
 
 
@@ -231,7 +228,7 @@ def compute_morse_fall_risk(
         # ``fell_recently`` comes from the stay (Issue #2692, a fall during the stay); without it the
         # age proxy applies.
         "morse_history": cfg["history_of_falling"]
-        if (fell_recently if fell_recently is not None else age >= MORSE_HISTORY_AGE_THRESHOLD)
+        if (fell_recently if fell_recently is not None else age >= cfg["history_age_without_stay_answer"])
         else 0,
         "morse_secondary_dx": cfg["secondary_diagnosis"] if has_secondary_diagnosis else 0,
         "morse_ambulatory_aid": int(
@@ -240,14 +237,14 @@ def compute_morse_fall_risk(
         "morse_iv": cfg["iv_access"] if has_iv else 0,
         "morse_gait": (
             cfg["gait_impaired"]
-            if barthel < MORSE_GAIT_IMPAIRED_MAX_EXCLUSIVE
+            if barthel < cfg["gait_impaired_below_barthel"]
             else cfg["gait_weak"]
-            if barthel < MORSE_GAIT_WEAK_MAX_EXCLUSIVE
+            if barthel < cfg["gait_weak_below_barthel"]
             else 0
         ),
         "morse_mental": cfg["mental_status_forgets_limits"] if consciousness_level != "A" or forgets_limitations else 0,
     }
-    score = max(MORSE_SCORE_MIN, min(MORSE_SCORE_MAX, sum(items.values())))
+    score = _clamp(sum(items.values()), cfg["score_range"])
     level = "low"
     for low, lvl in cfg["risk_levels"]:
         if score >= low:

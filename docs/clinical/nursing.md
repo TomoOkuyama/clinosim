@@ -11,7 +11,7 @@ This page is for nurses who want to update what clinosim records as nursing asse
 | Admission assessment categories | `clinosim/modules/nursing/reference_data/nursing_assessment.yaml` | Activities of daily living (eating, bathing, dressing, toileting, mobility) with their levels of independence; risk assessments (fall, pressure ulcer, aspiration) with their levels |
 | Disease-specific nursing focus | `clinosim/modules/nursing/reference_data/nursing_assessment.yaml` (`disease_specific_nursing_focus`) | For each disease, the nursing focus and the interventions (for example 30-degree head-up and oral care three times a day for aspiration pneumonia). A `baseline` entry is used when a disease has none |
 | Who writes each shift note | `clinosim/modules/nursing/reference_data/nursing_shift_rotation.yaml` | Share of day shifts taken by the admission's primary nurse |
-| Score cut-points | `clinosim/modules/observation/reference_data/nursing_scores.yaml` | NEWS2 (early warning score), GCS (consciousness), Braden (pressure ulcer), Morse (falls), Barthel (activities of daily living): the published point bands, with their sources in the header |
+| Score cut-points | `clinosim/modules/observation/reference_data/nursing_scores.yaml` | NEWS2 (early warning score), GCS (consciousness), Braden (pressure ulcer), Morse (falls), Barthel (activities of daily living): the published point bands and score ranges, the NEWS2 age limit, and the cut-points of the Braden and Morse items; the header says which values have no published source |
 | Code and display of the scores | `clinosim/codes/data/clinosim-nursing-scores.yaml` | Score identifiers and names used in the exported record |
 | Cut-offs for "fever", "tachycardia", "low SpO2" | `clinosim/modules/observation/reference_data/clinical_findings.yaml` | One table of the readings at which a vital sign is called abnormal |
 
@@ -60,7 +60,7 @@ To change one of these, open a [clinical-data correction issue](../../.github/IS
 | Nursing rule | File | What it decides |
 |---|---|---|
 | Vital-sign schedule | `clinosim/simulator/_vitals_schedule_thresholds.py` | When a patient is charted every 2 hours (unstable or critical), three times a day or twice a day (stable), based on the patient's perfusion, inflammation, consciousness, oxygenation and day of stay; pain score drawing |
-| Score formulas | `clinosim/modules/observation/_nursing_score_thresholds.py` | How Braden, Morse and GCS values are derived from the patient state, and the Barthel default. Some cut-points repeat `nursing_scores.yaml`; ask which is authoritative before proposing a change |
+| Score formulas | `clinosim/modules/observation/_nursing_score_thresholds.py` | The coefficients that derive GCS and Braden values from the patient state (perfusion, volume status), their random variation, and the Barthel default. Score cut-points and ranges are data in `nursing_scores.yaml` |
 | Vital-sign limits | `clinosim/modules/observation/vitals_thresholds.py` | Limits of the generated vital signs |
 | Level of consciousness | `clinosim/modules/observation/avpu.py`, `_loc_thresholds.py` | Conversion between the state and AVPU or GCS |
 | Oxygenation | `clinosim/modules/observation/oxygenation.py` | SpO2 and oxygen requirement |

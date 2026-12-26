@@ -157,7 +157,7 @@ metadata:
 
 編集が効かない原因になるものが 2 つあります。どちらも既知です。
 
-- **一部の臨床数値はまだ Python にあります。** データとして編集できません。該当グループは [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。抗菌薬の既定用量、看護スコアの区切り値、名前付き条件 (`CKD`、`age_over_75`) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術・ベッドサイド処置・リハビリの時期、退院と在院の閾値、記録文の「上昇」「著明」の基準です。特に重要な 2 つがあります。**看護スコアの区切り値は 2 か所にあり**、`clinosim/modules/observation/_nursing_score_thresholds.py` と `nursing_scores.yaml` です。YAML だけを編集しても生成結果が変わらない場合があり、2 つが食い違うこともあります。**狭域抗菌薬の既定用量** (バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなど) は薬剤ファイルではなく `clinosim/modules/antibiotic/_narrow_dose_defaults.py` にあるため、YAML で直した用量が使われるとは限りません。これらは編集せず、訂正 issue を起こしてください。
+- **一部の臨床数値はまだ Python にあります。** データとして編集できません。該当グループは [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。抗菌薬の既定用量、名前付き条件 (`CKD`、`age_over_75`) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術・ベッドサイド処置・リハビリの時期、退院と在院の閾値、記録文の「上昇」「著明」の基準です。特に重要なものが 1 つあります。**狭域抗菌薬の既定用量** (バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなど) は薬剤ファイルではなく `clinosim/modules/antibiotic/_narrow_dose_defaults.py` にあるため、YAML で直した用量が使われるとは限りません。これらは編集せず、訂正 issue を起こしてください。
 - **一部の locale ファイルは検査されません。** `clinosim/locale/` 下の約 160 の YAML にはまだスキーマがありません (一覧は `tests/unit/unvalidated_locale_yamls.txt`)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。
 
 ## コードにあるものと、変更の依頼方法
@@ -173,7 +173,7 @@ metadata:
 | 入院全体の閾値: 退院、再入院、死亡の重みづけ、安全上の限界 | `clinosim/simulator/_discharge_gate_thresholds.py`、`_daily_loop_thresholds.py`、`_stay_thresholds.py`、`_ed_thresholds.py`、`_outpatient_thresholds.py`。`clinosim/modules/clinical_course/_clinical_course_thresholds.py` | 患者がいつ退院できるか、入院が日ごとにどう進むか |
 | 退院可能の基準 | `clinosim/modules/clinical_course/discharge_criteria.py` | 基準の一覧はコード。国別の数値は `clinosim/locale/us/care_practice.yaml` と `clinosim/locale/jp/care_practice.yaml` にある |
 | バイタルサインの測定頻度 | `clinosim/simulator/_vitals_schedule_thresholds.py` | [看護](nursing.ja.md) を参照 |
-| Braden、Morse、GCS の計算式 | `clinosim/modules/observation/_nursing_score_thresholds.py` | [看護](nursing.ja.md) を参照 |
+| Braden、Morse、GCS の計算式の係数 | `clinosim/modules/observation/_nursing_score_thresholds.py` | [看護](nursing.ja.md) を参照 |
 | 狭域抗菌薬の既定用量 | `clinosim/modules/antibiotic/_narrow_dose_defaults.py` | バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなどの用量 |
 | 手術、ベッドサイド処置、リハビリの時期 | `clinosim/modules/procedure/_surgery_thresholds.py`、`_bedside_thresholds.py`、`_rehab_thresholds.py` | |
 | 酸素投与デバイスの段階 | `clinosim/modules/critical_care/_oxygen_therapy_thresholds.py` | |
