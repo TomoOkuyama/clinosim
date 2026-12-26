@@ -8,6 +8,7 @@ that changed outside the affected set. The deltas applied in turn give the datas
 from __future__ import annotations
 
 import dataclasses
+import functools
 import json
 import os
 import shutil
@@ -19,6 +20,7 @@ import pytest
 
 from clinosim.simulator import cli, cli_simulate
 from clinosim.simulator.state.store import load_state
+from clinosim.types.config import SimulatorConfig
 from tests.support.object_graph import assert_same_graph
 from tests.support.outputs import apply_delta, assert_same_dataset, assert_same_outputs
 
@@ -44,6 +46,12 @@ def _main(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
     """Run ``clinosim simulate`` in-process with ``args``."""
     monkeypatch.setattr(sys, "argv", ["clinosim", "simulate", *args])
     cli.main()
+
+
+def _with_checkups(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Turn the opt-in health check-up module on for the runs started from the command line (a resume keeps it)."""
+    config = functools.partial(SimulatorConfig, modules={"health_checkup": True})
+    monkeypatch.setattr(cli_simulate, "SimulatorConfig", config)
 
 
 def _options(country: str, population: int) -> list[str]:
@@ -74,6 +82,8 @@ def test_default_resume_equals_full_recompute_and_one_run(
     country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     home, other, dataset, long_dir = (tmp_path / n for n in ("H", "F", "dataset", "long"))
+    if country == "JP":
+        _with_checkups(monkeypatch)
     _main(monkeypatch, *_options(country, 150), "--end", ENDS[0], "--save-state", str(home))
     shutil.copytree(home / "deltas" / ENDS[0], dataset)
     partial, open_stays = 0, _open_stays(dataset)
