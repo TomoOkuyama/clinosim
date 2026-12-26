@@ -104,11 +104,13 @@ def _encounter_los_days(record: CIFPatientRecord) -> int | None:
 
 
 # ---- _print_summary (moved from cli.py) ----
-def _print_summary(dataset: CIFDataset, output_dir: str, *, whole_dataset: bool = False) -> None:
+def _print_summary(
+    dataset: CIFDataset, output_dir: str, *, whole_dataset: bool = False, recomputed_only: bool = False
+) -> None:
     """Print a summary report of generated data.
 
     With ``whole_dataset`` (a resume) the counts cover the whole dataset after the run, and ``output_dir`` holds
-    only the delta.
+    only the delta. With ``recomputed_only`` (a resume of the affected patients) ``dataset`` holds those patients only.
     """
     from collections import Counter, defaultdict
 
@@ -120,7 +122,9 @@ def _print_summary(dataset: CIFDataset, output_dir: str, *, whole_dataset: bool 
 
     print(f"\n{'=' * 50}")
     print("  clinosim generation complete")
-    if whole_dataset:
+    if recomputed_only:
+        print("  (counts below: the recomputed patients only, not the whole dataset or the delta)")
+    elif whole_dataset:
         print("  (counts below: the whole dataset after this run, not the delta)")
     print(f"{'=' * 50}")
     print(f"  Total records:  {len(all_records)}")
