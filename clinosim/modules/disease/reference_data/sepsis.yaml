@@ -661,18 +661,8 @@ complications:
     state_impact: {consciousness_impairment: 0.2}  # delirium doesn't directly change physiological state
     actions: ["reorientation", "sleep_hygiene", "minimize_sedation", "avoid_benzodiazepines", "early_mobilization", "consider_haloperidol_or_quetiapine"]
 
-  - name: "central_line_associated_bloodstream_infection"
-    description: "CLABSI — secondary bloodstream infection from central venous catheter"
-    probability_per_day: 0.0015  # Issue #2101: base rate with the context risk factors live
-    onset_day_range: [3, 21]
-    risk_factors:
-      - {condition: "central_line_present", multiplier: 5.0}
-      - {condition: "immunosuppressed", multiplier: 2.0}
-      - {condition: "icu_stay_over_7_days", multiplier: 2.0}
-    state_impact:
-      inflammation_level: 0.15
-      perfusion_status: -0.05
-    actions: ["remove_central_line", "new_blood_cultures", "targeted_antibiotic"]
+  # A central line-associated bloodstream infection is not listed here: the HAI module draws it for a
+  # stay with a central line in place, and writes its culture and its rise in WBC and CRP (Issue #4764).
 
   - name: "c_diff_colitis"
     description: "Clostridioides difficile infection from prolonged broad-spectrum antibiotic use"
@@ -1179,10 +1169,6 @@ planned:
       detection:
         test: "CAM_ICU_screening"
         finding: "positive"
-    central_line_associated_bloodstream_infection:
-      detection:
-        test: "blood_culture_differential_time_to_positivity"
-        finding: "central_line_culture_positive_2h_before_peripheral"
     c_diff_colitis:
       detection:
         test: "c_diff_toxin_pcr"

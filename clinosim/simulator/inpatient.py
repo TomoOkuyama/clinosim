@@ -93,7 +93,7 @@ from clinosim.simulator._stay_thresholds import (
 )
 from clinosim.simulator.daily_loop import SYMPTOM_AXES, DailyLoopResult, _run_daily_loop
 from clinosim.simulator.discharge_gate import discharge_disposition_for, sent_to_facility
-from clinosim.simulator.discharge_rx import build_discharge_rx
+from clinosim.simulator.discharge_rx import build_discharge_rx, pending_phase_doses
 from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
     attach_orders,
@@ -542,10 +542,9 @@ def _finalize_discharge(
             # Issue #2992: a discharge hold names only a drug the patient took.
             ordered_drugs=[o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION],
             severity=str(getattr(encounter, "severity", "") or ""),
-            # Issues #3864, #3896, #4201: what the stay's complications decide for
-            # the prescription (the anticoagulant a complication started continues,
-            # the antibiotics a C. difficile stop rules out, the decision on each
-            # home anticoagulant a bleed held), one value from clinical_course.
+            # Issues #3864, #3896, #4201: what the stay's complications decide for the prescription
+            # (the anticoagulant a complication started continues, the antibiotics a C. difficile
+            # stop rules out, the decision on each home anticoagulant a bleed held).
             complication_effects=complication_discharge_effects(
                 all_orders,
                 patient,
@@ -561,7 +560,8 @@ def _finalize_discharge(
             # Issue #4176: the stay's results, read for the creatinine clearance
             # at discharge as the inpatient antibiotic dose reads them.
             renal=RenalDoseContext(lab_results, country_key) if lab_results is not None else None,
-            # Issue #4113: an oral course begun in hospital continues for its days left.
+            # Issues #4113, #4764: an oral course's days left, and a phase still to start.
+            pending_phases=pending_phase_doses(all_orders, discharge_time),
             course_days_left=course_days_left_at_discharge(
                 all_orders, administrations or (), protocol.drugs, country_key, encounter
             ),

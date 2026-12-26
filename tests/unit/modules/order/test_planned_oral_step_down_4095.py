@@ -113,7 +113,7 @@ def test_an_open_ended_first_order_overlaps_every_later_start() -> None:
     assert [iv.status, oral.status] == [OrderStatus.PLACED, OrderStatus.CANCELLED]
 
 
-def test_a_step_down_planned_after_the_discharge_never_began_and_is_cancelled() -> None:
+def test_a_step_down_planned_after_the_discharge_never_began_and_is_removed() -> None:
     # The stay ends on day 2 of the IV course: the oral step-down, kept as the
     # sequence's second order, was never started; closing it at the discharge
     # would give it an end before its own start.
@@ -127,7 +127,7 @@ def test_a_step_down_planned_after_the_discharge_never_began_and_is_cancelled() 
     rec = SimpleNamespace(orders=[iv, oral], medication_administrations=_doses(iv, ONSET, 6, 8), encounters=[stay])
     enrich_supersede_orders(SimpleNamespace(records=[rec]))
     assert iv.status == OrderStatus.PLACED and iv.end_datetime == ONSET + timedelta(hours=40)
-    assert (oral.status, oral.end_datetime) == (OrderStatus.CANCELLED, None)
+    assert rec.orders == [iv]  # Issue #4764: the discharge prescription carries the oral drug
 
 
 def test_a_stated_stop_ends_the_first_period() -> None:

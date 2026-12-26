@@ -40,7 +40,7 @@ from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
-from clinosim.types.encounter import ACUTE_COURSE, PrescriptionRecord
+from clinosim.types.encounter import ACUTE_COURSE, OrderStatus, OrderType, PrescriptionRecord
 from clinosim.types.patient import PatientProfile
 
 
@@ -214,6 +214,8 @@ class _DischargeDraft:
     # Issue #4113: the days left at discharge of the oral courses begun in
     # hospital, by drug id (``order.step_down.step_down_days_left``).
     course_days_left: Mapping[str, int] = field(default_factory=dict)
+    # Issue #4764: the two phases left of a drug whose next phase was still to start (``pending_phase_doses``).
+    pending_phases: Mapping[str, str] = field(default_factory=dict)
     items: list[dict] = field(default_factory=list)
     seen_dedup_keys: set[str] = field(default_factory=set)
     pending_holds: list[dict] = field(default_factory=list)
@@ -676,6 +678,13 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         if reduced:
             resolved = {**resolved, "dose": reduced}
             dose_en, dose_ja = dose_rule.dose_text.get("en", ""), dose_rule.dose_text.get("ja", "")
+    # Issue #4764: a phase that was still to start at discharge is on the prescription, after what is left
+    # of the running one.
+    pending = state.pending_phases.get(_dedup_key(drug_name))
+    if pending and split_phases(resolved["dose"]) is None:
+        resolved = {**resolved, "dose": pending, "frequency": ""}
+        drug_spec = {**drug_spec, "regimen_start": (state.discharge_time or state.admission_time).date().isoformat()}
+        dose_en = dose_ja = ""
     # Issue #4899: a phased regimen is prescribed from the phase in force on the discharge day: the days of
     # its first phase already taken in hospital are not given again.
     phased = split_phases(resolved["dose"]) is not None
@@ -781,6 +790,7 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
     if begun:
         count("discharge.step_down.exclusive_class_kept", when=any(p.get("drug_class") in begun for p in picks))
         picks = [p for p in picks if p.get("drug_class") not in begun] + list(begun.values())
+    picks = [p for p in picks if not _home_drug_of_class_taken(state, p)]
     for picked in picks:
         # Issue #4113: an oral course begun in hospital (the step-down of a
         # parenteral course) continues for the days it has left; it is not
@@ -792,6 +802,31 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
                 continue
             picked = {**picked, "duration_days": left}
         _append_item(state, picked)
+
+
+# Issue #4764: the class pairs where a protocol's discharge drug yields to the home drug of the same role.
+_KEEP_HOME_AGENT_RULES = frozenset({"acei-plus-arb", "beta-blocker-plus-beta-blocker"})
+
+
+def _home_drug_of_class_taken(state: _DischargeDraft, entry: dict) -> bool:
+    """Whether the stay gave a home drug in the role of this protocol discharge drug (an ACE inhibitor or
+    ARB, a beta blocker): the patient stays on their own drug, so a second one is not started beside the
+    supply they hold at home (Issue #4764). A drug the stay itself gave, and a home drug the protocol holds
+    at discharge, are not replaced."""
+    from clinosim.modules import drug_safety
+
+    name = str(entry.get("drug_id") or entry.get("drug") or "")
+    given = {_dedup_key(n) for n in state.ordered_drugs if n}
+    if not name or _dedup_key(name) in given:
+        return False
+    for med in state.home_meds:
+        key = _dedup_key(med.drug_name) if med.drug_name else ""
+        if not key or key == _dedup_key(name) or key not in given or key in state.protocol_held:
+            continue
+        if drug_safety.check_pair(name, med.drug_name).rule_id in _KEEP_HOME_AGENT_RULES:
+            count("discharge.reconcile.home_agent_kept")
+            return True
+    return False
 
 
 def _supply_days(course: Any, days: int) -> int:
@@ -1164,6 +1199,37 @@ def _add_complication_continuation(state: _DischargeDraft) -> None:
             )
 
 
+def _drop_aspirin_beside_doac(state: _DischargeDraft) -> None:
+    """Issue #4765: aspirin does not leave beside a DOAC (rule ``doac-plus-aspirin``, which keeps the DOAC):
+    the aspirin of a protocol (the VTE prophylaxis after an arthroplasty) or of the home list comes off and
+    the hold is logged. With a P2Y12 inhibitor on the prescription or at home the aspirin is part of the
+    antithrombotic plan after ACS or PCI (``limit_triple_antithrombotic``) and is left as it is."""
+    from clinosim.modules import drug_safety
+
+    names = [str(it.get("drug_name", "")) for it in state.items]
+    at_home = [m.drug_name for m in state.home_meds if m.drug_name]
+    if any("antiplatelet.p2y12" in set(drug_classes(n)) for n in [*names, *at_home] if n):
+        return
+    doacs = [n for n in names if "anticoagulant.doac" in set(drug_classes(n))]
+    if not doacs:
+        return
+    for item in list(state.items):
+        verdict = drug_safety.check_pair(str(item.get("drug_name", "")), doacs[0])
+        if verdict.rule_id != "doac-plus-aspirin":
+            continue
+        state.items.remove(item)
+        count("discharge.reconcile.aspirin_left_off_beside_doac")
+        _record_hold(
+            state,
+            encounter_id=state.encounter_id,
+            held_drug_name=item["drug_name"],
+            held_drug_name_ja=item.get("drug_name_ja") or item["drug_name"],
+            hold_reason=verdict.rationale_en or str(verdict.rule_id),
+            hold_reason_ja=verdict.rationale_ja or str(verdict.rule_id),
+            taken=state.taken,
+        )
+
+
 def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     """Each item of a drug with an oral discharge band dosed for the
     creatinine clearance at ``discharge_time`` (Issue #4176), after every
@@ -1290,6 +1356,36 @@ def _protocol_discharge_holds(protocol: DiseaseProtocol) -> set[str]:
     return set(discharge_hold_drug_keys(protocol))
 
 
+def pending_phase_doses(orders: Iterable[Any], discharge_time: datetime | None) -> dict[str, str]:
+    """The dose text of each phased drug whose next phase was still to start at discharge, by dedup key
+    (Issue #4764): "15mg PO BID x19 days, then 20mg PO daily". The phase that starts after the discharge
+    is not an order of the stay, so the discharge prescription states what is left of both phases. Empty
+    without a discharge time."""
+    if discharge_time is None:
+        return {}
+    meds = {o.order_id: o for o in orders if o.order_type == OrderType.MEDICATION}
+
+    def _text(o: Any) -> str:
+        frequency = "daily" if o.frequency.upper() == "DAILY" else o.frequency
+        return f"{o.dose_quantity:g}{o.dose_unit} {o.route} {frequency}"
+
+    pending: dict[str, str] = {}
+    for later in meds.values():
+        start = later.administer_from
+        before = meds.get(later.prior_order_id)
+        if "-PHASE" not in later.order_id or before is None or start is None:
+            continue
+        days = (start.date() - discharge_time.date()).days
+        running = before.status not in (OrderStatus.STOPPED, OrderStatus.CANCELLED)
+        if days <= 0 or not running or before.administer_until != start:
+            continue
+        if before.dose_quantity is None or later.dose_quantity is None:
+            continue
+        name = before.drug_id or before.display_name.split(": ", 1)[-1]
+        pending[_dedup_key(name)] = f"{_text(before)} x{days} days, then {_text(later)}"
+    return pending
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -1309,6 +1405,7 @@ def build_discharge_rx(
     complication_effects: ComplicationDischargeEffects = ComplicationDischargeEffects(),
     renal: RenalDoseContext | None = None,
     course_days_left: Mapping[str, int] | None = None,
+    pending_phases: Mapping[str, str] | None = None,
 ) -> PrescriptionRecord:
     """Build discharge prescription from protocol.
 
@@ -1418,11 +1515,13 @@ def build_discharge_rx(
         home_meds=home_meds,
         discharge_time=hold_time,
         course_days_left=dict(course_days_left or {}),
+        pending_phases=dict(pending_phases or {}),
     )
     _add_protocol_discharge_oral(state, rng)
     _add_chronic_continuation(state)
     _add_continue_at_discharge(state, rng)
     _add_complication_continuation(state)
+    _drop_aspirin_beside_doac(state)
     _dose_for_renal(state, hold_time)
     _dose_for_child(state)
     _log_pending_holds(state, hold_time)
