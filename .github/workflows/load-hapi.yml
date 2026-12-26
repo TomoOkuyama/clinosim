@@ -25,6 +25,8 @@ on:
       - clinosim/simulator/fhir_load.py
       - clinosim/simulator/fhir_import.py
       - clinosim/simulator/load_cleanup.py
+      - clinosim/simulator/state/home.py
+      - clinosim/simulator/state/loaded.py
       - clinosim/config/fhir_load.yaml
       - .github/workflows/load-hapi.yml
 
@@ -217,3 +219,18 @@ jobs:
           clinosim load cohort/us --server "$BASE" --method import \
             --source-base-url http://host.docker.internal:9000 --import-timeout 1200
           bash compare-counts.sh us-import cohort/us "$BASE"
+      - name: Load the deltas of a dataset home
+        run: |
+          set -euo pipefail
+          # The real server must acknowledge every entry of the deltas of real resumes, loaded in order (the second
+          # resume's delta is loaded with the first one still pending). The counts were compared above, so this
+          # server may hold more now.
+          BASE=http://localhost:8080/fhir
+          clinosim simulate --country US -p 50 -s 43 --start 2025-01-01 --end 2025-06-30 --format fhir-r4 \
+            --save-state home
+          clinosim load home/deltas/latest --server "$BASE" --delete-after-load
+          clinosim simulate --resume home --end 2025-07-15
+          clinosim simulate --resume home --end 2025-07-31
+          clinosim load home/deltas/latest --server "$BASE" --delete-after-load | tee home-load.log
+          test "$(grep -c '^delta ' home-load.log)" = 2
+          clinosim load home/deltas/latest --server "$BASE" | grep 'already loaded'
