@@ -4,7 +4,8 @@ A band judged on one cohort moves whenever any change redraws the later stays
 of the shared random stream, so with a few dozen cases a move cannot be told
 from a redraw. This module runs ``verify_medical_stats.py`` on each cohort,
 reads the ``[OK ]`` / ``[OK-HC]`` / ``[OUT]`` lines, and reports per band the
-minimum, median and maximum over the cohorts and the verdict of the median.
+mean, minimum, median and maximum over the cohorts and the verdict of the median.
+``NOISE`` marks a band narrower than the range over the seeds.
 
 Used through ``verify_medical_stats.py --multi <US|JP> <dir> <dir> ...``.
 """
@@ -51,7 +52,11 @@ def median_verdict(median: float, low: float, high: float, hc: tuple[float, floa
 
 
 def aggregate(reports: list[dict[str, dict]]) -> list[dict]:
-    """Per band over the reports: min, median, max, the benchmark and the verdict of the median.
+    """Per band over the reports: mean, min, median, max, the benchmark and the verdict of the median.
+
+    The benchmark is the mean of the reports' ranges (a range derived from a cohort's ages differs per seed).
+    ``noisy`` is true when the values spread over more than the width of that range: one seed's verdict then says
+    little.
 
     A band missing from some report is aggregated over the reports that carry it
     (``n`` says how many). Bands keep the order of their first appearance.
@@ -66,32 +71,37 @@ def aggregate(reports: list[dict[str, dict]]) -> list[dict]:
         have = [rep[name] for rep in reports if name in rep]
         vals = [b["value"] for b in have]
         med = statistics.median(vals)
-        ref = have[0]
+        low = statistics.mean(b["low"] for b in have)
+        high = statistics.mean(b["high"] for b in have)
         rows.append(
             {
                 "name": name,
                 "n": len(vals),
+                "mean": statistics.mean(vals),
                 "min": min(vals),
                 "median": med,
                 "max": max(vals),
-                "low": ref["low"],
-                "high": ref["high"],
-                "verdict": median_verdict(med, ref["low"], ref["high"], ref["hc"]),
+                "low": low,
+                "high": high,
+                "noisy": max(vals) - min(vals) > high - low,
+                "verdict": median_verdict(med, low, high, have[0]["hc"]),
             }
         )
     return rows
 
 
 def format_table(rows: list[dict], country: str, labels: list[str]) -> str:
-    """One line per band: min / median / max, the benchmark and the verdict of the median."""
+    """One line per band: mean, min / median / max, the benchmark and the verdict of the median."""
     out = [f"===== {country} multi-seed ({len(labels)} cohorts: {', '.join(labels)}) =====", ""]
     for r in rows:
         out.append(
-            f"  [{r['verdict']:5s}] {r['name']:44s} min {r['min']:>8.2f}  median {r['median']:>8.2f}  "
-            f"max {r['max']:>8.2f}  benchmark {r['low']}-{r['high']}"
+            f"  [{r['verdict']:5s}] {r['name']:44s} mean {r['mean']:>8.2f}  min {r['min']:>8.2f}  "
+            f"median {r['median']:>8.2f}  max {r['max']:>8.2f}  benchmark {r['low']:g}-{r['high']:g}"
+            f"{'  NOISE' if r['noisy'] else ''}"
         )
     out.append("")
     out.append(f"  median OUT: {sum(r['verdict'] == 'OUT' for r in rows)} of {len(rows)} bands")
+    out.append(f"  NOISE (band narrower than the range over the seeds): {sum(r['noisy'] for r in rows)} bands")
     return "\n".join(out)
 
 

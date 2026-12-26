@@ -51,7 +51,9 @@ def test_us_dialysis_stays_in_the_judged_count_and_is_excluded_in_an_information
         [_amb("e1", "2025-08-01", "I10"), _amb("e2", "2025-08-02", "Z99.2"), _amb("e3", "2025-08-03", "Z99.2")],
     )
     judged = next(ln for ln in out.splitlines() if "namcs_amb_per_adult_yr" in ln)
-    assert "benchmark 3.0-4.5" in judged
+    # Issue #5076: no simulated population size here, so the band is the NAMCS rate at the one patient's age
+    # (80: 7.764) times 3.0 / 3.65 and 4.5 / 3.65.
+    assert "benchmark 6.38-9.57" in judged
     info = next(ln for ln in out.splitlines() if "namcs_amb_excl_dialysis_per_adult_yr" in ln)
     assert "excludes 2 maintenance-dialysis sessions" in info
     assert "no band" in info

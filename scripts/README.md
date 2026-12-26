@@ -26,7 +26,7 @@ These are safe for a package user to run against a locally-generated cohort. The
 | Script | Purpose |
 | --- | --- |
 | [`verify_bundle.py`](verify_bundle.py) | Cohort-scale invariant check: file-tree completeness, locale and language consistency, machine-key leaks, temporal invariants, obstetric biology, referential integrity. Usage: `python scripts/verify_bundle.py <out_dir> {US\|JP}` (`<out_dir>` holds `cif/` and `fhir_r4/`) |
-| [`verify_medical_stats.py`](verify_medical_stats.py) | Companion epidemiological check: chronic prevalence, acute incidence, mortality, encounter mix against real-world benchmark bands. Assumes a 2-year window (`SIM_YEARS` in the script). Usage: `python scripts/verify_medical_stats.py <out_dir> {US\|JP}` |
+| [`verify_medical_stats.py`](verify_medical_stats.py) | Companion epidemiological check: chronic prevalence, acute incidence, mortality, encounter mix against real-world benchmark bands. The window is read from the cohort; population rates are per simulated resident. Usage: `python scripts/verify_medical_stats.py <out_dir> {US\|JP}`, or `--multi {US\|JP} <dir> ...` over several seeds (mean, range, and `NOISE` where the range is wider than the band) |
 | [`engine-fingerprint.sh`](engine-fingerprint.sh) | Write a sha256 listing (with a `TOTAL` line) of a fixed US + JP population-500 cohort to `$OUT_ROOT/<label>/FINGERPRINT.txt`; run it on two commits and diff the listings to prove a change moved no output. See the byte-diff procedure in [`docs/CONTRIBUTING-modules.md`](../docs/CONTRIBUTING-modules.md) |
 
 ## Repository checks (contributors)
