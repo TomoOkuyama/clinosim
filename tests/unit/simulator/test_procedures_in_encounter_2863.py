@@ -12,7 +12,7 @@ from clinosim.modules.encounter.protocol import load_encounter_condition
 from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.population.engine import PersonRecord
 from clinosim.modules.staff.engine import StaffRoster, generate_roster
-from clinosim.simulator._ed_thresholds import ED_IMAGING_READ_MIN
+from clinosim.simulator._parameters import load_ed_workflow
 from clinosim.simulator.ed_procedures import time_ed_procedures
 from clinosim.simulator.emergency import _simulate_ed_visit
 from clinosim.simulator.encounter_setup import extend_visit_to_procedures, fit_procedures_in_stay
@@ -93,7 +93,8 @@ def test_ed_procedures_follow_the_visit_workflow() -> None:
     orders = [_order(OrderType.IMAGING, 22), _order(OrderType.MEDICATION, 3, "IV")]
     time_ed_procedures([iv, reduction, splint], orders, enc)
     assert iv.start_datetime <= orders[1].ordered_datetime
-    assert reduction.start_datetime == orders[0].ordered_datetime + timedelta(minutes=ED_IMAGING_READ_MIN)
+    read = timedelta(minutes=load_ed_workflow().imaging.read_minutes)
+    assert reduction.start_datetime == orders[0].ordered_datetime + read
     assert splint.start_datetime == reduction.end_datetime
     assert all(_inside(p, _T, _T + timedelta(hours=4)) for p in (iv, reduction, splint))
 

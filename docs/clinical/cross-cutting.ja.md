@@ -59,6 +59,7 @@
 
 | 臨床項目 | ファイル | 内容 |
 |---|---|---|
+| 放射線レポートを持つ疾患 | `clinosim/modules/imaging/reference_data/report_diseases.yaml` | 新しい疾患は、ここと `impression_templates.yaml` の両方に id を書く |
 | モダリティと部位 | `clinosim/modules/imaging/reference_data/modalities.yaml`、`body_sites.yaml` | モダリティと部位、それぞれのコード |
 | オーダー名から検査へ | `clinosim/modules/imaging/reference_data/exam_region_patterns.yaml`、`view_labels.yaml` | オーダーの表記をモダリティ、部位、撮影方向に対応づける |
 | レポートの文面 | `clinosim/modules/imaging/reference_data/impression_templates.yaml`、`cardiac_reports.yaml` | 疾患別の正常・異常レポート。心電図と冠動脈造影 |
@@ -69,13 +70,15 @@
 | デバイス | `clinosim/modules/device/reference_data/devices.yaml`、`device_removal.yaml` | カテーテル・ライン、留置日数 |
 | AKI の透析 | `clinosim/modules/renal/reference_data/renal_replacement.yaml` | |
 
-## 入院・退院と入院中の 1 日
+## 入院・退院・救急受診・外来受診
 
 | 臨床項目 | ファイル | 内容 |
 |---|---|---|
 | 退院、再入院、院内死亡 | `clinosim/simulator/reference_data/discharge_gate.yaml` | 退院してよい限界、記録上の低灌流の所見、再入院率と 1 日あたりの死亡率、倍率と年齢区分。国別の限界は `care_practice.yaml`、疾患別の率は疾患ファイル |
 | 入院と退院の時刻 | `clinosim/simulator/reference_data/stay.yaml` | 予定・準緊急・緊急の入院時刻と予定退院の時刻 |
 | 入院中の 1 日の流れ | `clinosim/simulator/reference_data/daily_loop.yaml` | 朝の採血時刻、検査を出す頻度、食事の切り替え、気道確保の時刻 |
+| 救急外来の受診 | `clinosim/simulator/reference_data/ed_workflow.yaml` | 標準の検査、オーダーと結果までの分数、処置の順序、再評価と帰宅の基準 |
+| 外来の受診 | `clinosim/simulator/reference_data/outpatient_visit.yaml` | バイタル・オーダー・結果の時刻、継続処方の日数 |
 
 ## 集中治療・蘇生・コードステータス
 

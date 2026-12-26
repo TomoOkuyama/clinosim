@@ -12,7 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
-from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
+from clinosim.simulator._parameters import load_outpatient_visit
 
 __all__ = ["OutpatientOrderTiming", "outpatient_order_time", "outpatient_order_timing"]
 
@@ -40,7 +40,7 @@ def outpatient_order_time(visit_start: datetime, visit_end: datetime | None) -> 
     fraction of the visit length; the fixed offset when the visit has no
     known end.
     """
-    offset = timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+    offset = timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes)
     if not isinstance(visit_end, datetime) or visit_end <= visit_start:
         return visit_start + offset
     capped = (visit_end - visit_start) * outpatient_order_timing().max_fraction_of_visit

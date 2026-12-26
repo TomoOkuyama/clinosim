@@ -38,6 +38,7 @@ from clinosim.modules.drug_safety.hyperkalemia import note_discharge_potassium
 from clinosim.modules.order.dose_text import phased_dose_on, remaining_phase_text, split_phases
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
+from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import ACUTE_COURSE, PrescriptionRecord
 from clinosim.types.patient import PatientProfile
@@ -795,13 +796,12 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
 
 def _supply_days(course: Any, days: int) -> int:
     """Issue #4762: the days one prescription of an item supplies: a bounded course (``course: acute``)
-    longer than the outpatient renewal supply (``OUTPATIENT_PRESCRIPTION_DURATION_DAYS``, the 30 days a
+    longer than the outpatient renewal supply (``prescription_duration_days`` of ``outpatient_visit.yaml``, the days a
     visit's renewal gives) is dispensed one such supply at a time, and a visit inside the course renews
     it; any other item keeps its stated days."""
-    from clinosim.simulator._outpatient_thresholds import OUTPATIENT_PRESCRIPTION_DURATION_DAYS
-
-    if course == ACUTE_COURSE and isinstance(days, int) and days > OUTPATIENT_PRESCRIPTION_DURATION_DAYS:
-        return OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+    renewal_days = load_outpatient_visit().prescription_duration_days
+    if course == ACUTE_COURSE and isinstance(days, int) and days > renewal_days:
+        return renewal_days
     return days
 
 

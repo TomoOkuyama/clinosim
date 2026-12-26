@@ -12,7 +12,7 @@ from clinosim.modules.document.engine import document_enricher
 from clinosim.modules.document.narrative.context import build_narrative_context
 from clinosim.modules.document.narrative.renderers.section_builders.outpatient_soap import build_outpatient_objective
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
-from clinosim.simulator._outpatient_thresholds import OUTPATIENT_VITALS_OFFSET_MIN
+from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.types.document import DocumentType
 from tests.unit.modules.document.narrative.test_visit_reason_soap_3249 import _record
 from tests.unit.modules.document.test_engine import ADMISSION_DT, _make_ctx, _make_record
@@ -39,7 +39,8 @@ def test_the_visit_is_longer_than_the_vitals_offset() -> None:
     for country in ("US", "JP"):
         cfg = load_ambulatory_visit_length(country)
         shortest = min(b["min"] for b in cfg["visit_types"].values())
-        assert shortest >= OUTPATIENT_VITALS_OFFSET_MIN  # a vital set at the end is still "recorded by" it
+        # A vital set at the end is still "recorded by" it.
+        assert shortest >= load_outpatient_visit().vital_signs_offset_minutes
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -47,7 +48,7 @@ def test_objective_states_the_visit_vitals_when_authored_at_the_end(country: str
     start = datetime(2026, 3, 2, 10, 0)
     vitals = [
         {
-            "timestamp": (start + timedelta(minutes=OUTPATIENT_VITALS_OFFSET_MIN)).isoformat(),
+            "timestamp": (start + timedelta(minutes=load_outpatient_visit().vital_signs_offset_minutes)).isoformat(),
             "systolic_bp": 126,
             "diastolic_bp": 69,
             "heart_rate": 70,

@@ -24,6 +24,7 @@ from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.staff.engine import generate_roster
 from clinosim.simulator import emergency
+from clinosim.simulator._parameters import load_ed_workflow
 from clinosim.simulator.emergency import _simulate_ed_visit
 from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.inpatient import _simulate_patient
@@ -55,12 +56,16 @@ def _patient(seed: int, age: int):
 def test_ed_orders_are_not_before_the_arrival_for_a_negative_draw(monkeypatch, condition: str) -> None:
     """A mean far below zero makes every offset draw negative: the lab, imaging
     and treatment orders of the visit must still be at or after the arrival."""
-    for name in (
-        "ED_LAB_ORDER_OFFSET_MEAN_MIN",
-        "ED_IMAGING_ORDER_OFFSET_MEAN_MIN",
-        "ED_TREATMENT_ORDER_OFFSET_MEAN_MIN",
-    ):
-        monkeypatch.setattr(emergency, name, -90.0)
+    workflow = load_ed_workflow()
+    spread = workflow.lab.order_offset_minutes.model_copy(update={"mean": -90.0})
+    negative = workflow.model_copy(
+        update={
+            "lab": workflow.lab.model_copy(update={"order_offset_minutes": spread}),
+            "imaging": workflow.imaging.model_copy(update={"order_offset_minutes": spread}),
+            "treatment_order_offset_minutes": spread,
+        }
+    )
+    monkeypatch.setattr(emergency, "load_ed_workflow", lambda: negative)
     roster = generate_roster("medium", "US", determinism.default_rng(7))
     ordered_types: set = set()
     for seed in range(1003, 1011):

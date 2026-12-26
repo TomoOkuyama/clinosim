@@ -13,8 +13,8 @@ import pytest
 
 from clinosim.locale.loader import load_ambulatory_visit_length, load_chronic_followup
 from clinosim.modules.staff.engine import StaffRoster
-from clinosim.simulator import _outpatient_thresholds as thresholds
 from clinosim.simulator import outpatient
+from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
 
@@ -60,7 +60,7 @@ def test_a_long_visit_keeps_the_ten_minute_offset(monkeypatch: pytest.MonkeyPatc
     labs = [o for o in rec.orders if "-OPD-L" in o.order_id]
     assert labs
     assert {o.ordered_datetime for o in labs} == {
-        _START + timedelta(minutes=thresholds.OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+        _START + timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes)
     }
 
 

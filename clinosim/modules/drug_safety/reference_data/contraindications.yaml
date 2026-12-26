@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: contraindications
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 rules:
   - id: vka-plus-antiplatelet

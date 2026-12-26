@@ -1,4 +1,4 @@
-"""The tunable values of the inpatient simulator.
+"""The tunable values of the inpatient, emergency and outpatient simulators.
 
 The values are data in ``reference_data/``; this module loads and checks those files. The coefficients and
 cut-points of the model formulas stay in the ``_<topic>_thresholds.py`` modules.
@@ -18,6 +18,8 @@ from clinosim.datafiles import load_validated_yaml
 __all__ = [
     "load_daily_loop",
     "load_discharge_gate",
+    "load_ed_workflow",
+    "load_outpatient_visit",
     "load_stay_parameters",
     "load_vitals_schedule",
 ]
@@ -27,6 +29,8 @@ _VITALS_YAML = _DIR / "vitals_schedule.yaml"
 _DISCHARGE_YAML = _DIR / "discharge_gate.yaml"
 _DAILY_LOOP_YAML = _DIR / "daily_loop.yaml"
 _STAY_YAML = _DIR / "stay.yaml"
+_ED_YAML = _DIR / "ed_workflow.yaml"
+_OUTPATIENT_YAML = _DIR / "outpatient_visit.yaml"
 
 
 _HourOfDay = Annotated[int, Field(ge=0, le=23)]
@@ -338,6 +342,91 @@ class _StayFile(_ParameterBlock):
     planned_discharge_hour: _ClampedHour
 
 
+class _PanelTest(_ParameterBlock):
+    """One test of the default panel and its chance of being drawn."""
+
+    test: str
+    probability: float = Field(ge=0, le=1)
+
+
+class _DefaultWorkup(_ParameterBlock):
+    """Work-up of a visit whose scenario names none."""
+
+    probability: float = Field(ge=0, le=1)
+    panel: list[_PanelTest] = Field(min_length=1)
+
+
+class _Spread(_ParameterBlock):
+    """Mean and standard deviation of a normal draw, in minutes."""
+
+    mean: float = Field(ge=0)
+    sd: float = Field(ge=0)
+
+
+class _EdLab(_ParameterBlock):
+    """Laboratory timing in the emergency department."""
+
+    order_offset_minutes: _Spread
+    result_offset_minutes: _Spread
+    minimum_turnaround_minutes: int = Field(ge=0)
+    serial_interval_hours: float = Field(gt=0)
+    repeat_on_raised: list[str]
+
+
+class _EdImaging(_ParameterBlock):
+    """Imaging timing in the emergency department."""
+
+    order_offset_minutes: _Spread
+    read_minutes: int = Field(ge=0)
+
+
+class _EdProcedures(_ParameterBlock):
+    """Procedures with their own time of start."""
+
+    on_arrival: list[str]
+    after_imaging: list[str]
+
+
+class _Reassessment(_ParameterBlock):
+    """Check before release and extra observation."""
+
+    minutes_before_departure: int = Field(ge=0)
+    observation_extension_hours: float = Field(ge=0)
+    max_extensions: int = Field(ge=0)
+
+
+class _Release(_ParameterBlock):
+    """Release criteria."""
+
+    spo2_min: float = Field(ge=0, le=100)
+    spo2_min_copd: float = Field(ge=0, le=100)
+    sbp_min: int = Field(gt=0)
+    pain_max: int = Field(ge=0, le=10)
+
+
+class _EdWorkflow(_ParameterBlock):
+    """Shape of ``ed_workflow.yaml``."""
+
+    default_workup: _DefaultWorkup
+    lab: _EdLab
+    medication_delay_minutes: int = Field(ge=0)
+    imaging: _EdImaging
+    treatment_order_offset_minutes: _Spread
+    procedures: _EdProcedures
+    reassessment: _Reassessment
+    release: _Release
+
+
+class _OutpatientVisit(_ParameterBlock):
+    """Shape of ``outpatient_visit.yaml``."""
+
+    vital_signs_offset_minutes: int = Field(ge=0)
+    lab_order_offset_minutes: int = Field(ge=0)
+    lab_result_offset_hours: int = Field(ge=0)
+    prescription_duration_days: int = Field(gt=0)
+    procedure_default_minutes: int = Field(gt=0)
+
+
 @lru_cache(maxsize=1)
 def load_vitals_schedule() -> _VitalsSchedule:
     """The checked content of ``vitals_schedule.yaml``."""
@@ -360,3 +449,15 @@ def load_daily_loop() -> _DailyLoop:
 def load_stay_parameters() -> _StayFile:
     """The checked content of ``stay.yaml``."""
     return _StayFile.model_validate(load_validated_yaml(_STAY_YAML, _StayFile))
+
+
+@lru_cache(maxsize=1)
+def load_ed_workflow() -> _EdWorkflow:
+    """The checked content of ``ed_workflow.yaml``."""
+    return _EdWorkflow.model_validate(load_validated_yaml(_ED_YAML, _EdWorkflow))
+
+
+@lru_cache(maxsize=1)
+def load_outpatient_visit() -> _OutpatientVisit:
+    """The checked content of ``outpatient_visit.yaml``."""
+    return _OutpatientVisit.model_validate(load_validated_yaml(_OUTPATIENT_YAML, _OutpatientVisit))

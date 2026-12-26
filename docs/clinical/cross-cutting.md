@@ -59,6 +59,7 @@ Specification: [`docs/design-guides/medication-lifecycle-spec.md`](../design-gui
 
 | Clinical item | File | What it holds |
 |---|---|---|
+| Which diseases have radiology reports | `clinosim/modules/imaging/reference_data/report_diseases.yaml` | A new disease needs its id here and in `impression_templates.yaml` |
 | Modalities and body sites | `clinosim/modules/imaging/reference_data/modalities.yaml`, `body_sites.yaml` | Modality and site with their codes |
 | Order name to study | `clinosim/modules/imaging/reference_data/exam_region_patterns.yaml`, `view_labels.yaml` | Order wording mapped to modality, site and views |
 | Report text | `clinosim/modules/imaging/reference_data/impression_templates.yaml`, `cardiac_reports.yaml` | Normal and abnormal reports per disease; ECG and coronary angiography |
@@ -69,13 +70,15 @@ Specification: [`docs/design-guides/medication-lifecycle-spec.md`](../design-gui
 | Devices | `clinosim/modules/device/reference_data/devices.yaml`, `device_removal.yaml` | Catheters and lines, days in place |
 | Dialysis for AKI | `clinosim/modules/renal/reference_data/renal_replacement.yaml` | |
 
-## Admission, discharge and the inpatient day
+## Admission, discharge, emergency and outpatient visits
 
 | Clinical item | File | What it holds |
 |---|---|---|
 | Discharge, readmission, death in hospital | `clinosim/simulator/reference_data/discharge_gate.yaml` | Limits under which a patient may go home, the record signs of hypoperfusion, readmission and daily death rates, multipliers and age tiers. Country limits are in `care_practice.yaml`, disease rates in the disease file |
 | Admission and discharge times | `clinosim/simulator/reference_data/stay.yaml` | Hours of elective, urgent and emergency admissions and of planned discharges |
 | Routine of an inpatient day | `clinosim/simulator/reference_data/daily_loop.yaml` | Morning blood draw times, how often tests are ordered, diet advancement, airway escalation hour |
+| Emergency-department visit | `clinosim/simulator/reference_data/ed_workflow.yaml` | Default tests, minutes to orders and results, procedure order, reassessment and release criteria |
+| Outpatient visit | `clinosim/simulator/reference_data/outpatient_visit.yaml` | Times of vital signs, orders and results, length of a renewed prescription |
 
 ## Critical care, resuscitation and code status
 

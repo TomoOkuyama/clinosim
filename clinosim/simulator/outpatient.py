@@ -57,13 +57,7 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.simulator._outpatient_thresholds import (
-    OUTPATIENT_LAB_ORDER_OFFSET_MIN,
-    OUTPATIENT_LAB_RESULT_OFFSET_HOURS,
-    OUTPATIENT_PRESCRIPTION_DURATION_DAYS,
-    OUTPATIENT_PROCEDURE_DEFAULT_MIN,
-    OUTPATIENT_VITALS_OFFSET_MIN,
-)
+from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.simulator.diagnosis_rules import fallback_visit_code, post_discharge_visit_code, visit_purpose_code
 from clinosim.simulator.encounter_setup import (
     attach_orders,
@@ -465,7 +459,7 @@ def _record_visit_vitals(
     if presentation is not None:
         # The fever is a stateless function of the encounter id (re-derived by the visit's note).
         _state = apply_disease_onset(_state, presentation.visit_state(encounter_id), presentation.state_impact)
-    vit_time = visit_date + timedelta(minutes=OUTPATIENT_VITALS_OFFSET_MIN)
+    vit_time = visit_date + timedelta(minutes=load_outpatient_visit().vital_signs_offset_minutes)
     raw = derive_observed_vitals(
         _state,
         baseline,
@@ -499,7 +493,11 @@ def _lab_result_offset(spec: dict) -> timedelta:
     cytotoxic chemotherapy cycle, whose blood count comes before the drugs,
     Issue #3568) the regimen's ``pretreatment.result_minutes``."""
     minutes = (spec.get("pretreatment") or {}).get("result_minutes")
-    return timedelta(minutes=float(minutes)) if minutes else timedelta(hours=OUTPATIENT_LAB_RESULT_OFFSET_HOURS)
+    return (
+        timedelta(minutes=float(minutes))
+        if minutes
+        else timedelta(hours=load_outpatient_visit().lab_result_offset_hours)
+    )
 
 
 def _visit_true_labs(
@@ -935,6 +933,7 @@ def _renewal_prescription(
     a restarted drug is issued then, not at ``visit_date``: it never reads a
     result that does not yet exist. A renewal that restarts nothing keeps
     ``visit_date``."""
+    visit_values = load_outpatient_visit()
     from clinosim.modules import drug_safety
 
     # Prescription renewal.
@@ -1025,7 +1024,7 @@ def _renewal_prescription(
                     "dose": str(entry.get("dose") or med.dose),
                     "route": str(entry.get("route") or med.route),
                     "frequency": str(entry.get("frequency") or med.frequency),
-                    "duration_days": OUTPATIENT_PRESCRIPTION_DURATION_DAYS,
+                    "duration_days": visit_values.prescription_duration_days,
                 }
             left = _course_days_left(med, visit_date)
             return {
@@ -1035,9 +1034,9 @@ def _renewal_prescription(
                 "route": med.route,
                 "frequency": med.frequency,
                 # Issue #4762: a bounded course is renewed for the supply, never past its end.
-                "duration_days": OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+                "duration_days": visit_values.prescription_duration_days
                 if left is None
-                else min(OUTPATIENT_PRESCRIPTION_DURATION_DAYS, left),
+                else min(visit_values.prescription_duration_days, left),
                 **({"course": ACUTE_COURSE, "course_end": med.course_end} if left is not None else {}),
             }
 
@@ -1184,7 +1183,7 @@ def home_medication_continuation_items(
 ) -> list[dict]:
     """The patient's home medications carried on in a discharge prescription
     (Issue #3463): maintenance renewal shape (name, dose, route, frequency,
-    ``OUTPATIENT_PRESCRIPTION_DURATION_DAYS``), drugs the patient is allergic
+    ``prescription_duration_days`` of ``outpatient_visit.yaml``), drugs the patient is allergic
     to left out, a drug named in ``exclude_drugs`` (already on the
     prescription) not repeated. No pregnancy substitution: the pregnancy is
     over at a delivery discharge."""
@@ -1197,7 +1196,7 @@ def home_medication_continuation_items(
                 "dose": med.dose,
                 "route": med.route,
                 "frequency": med.frequency,
-                "duration_days": OUTPATIENT_PRESCRIPTION_DURATION_DAYS,
+                "duration_days": load_outpatient_visit().prescription_duration_days,
             }
             for med in patient.current_medications
             if med.drug_name.strip().lower() not in skip
@@ -1327,6 +1326,7 @@ def _followup_procedures(
     visit_date: datetime,
     country: str,
 ) -> list:
+    visit_values = load_outpatient_visit()
     procedures_list: list = []
 
     # Phase 4d (#1701 partial) — emit chronic_followup.yaml procedures:
@@ -1417,7 +1417,7 @@ def _followup_procedures(
             # Issue #3193: the primary code is the country's own procedure
             # code system only; a JP procedure with no K-code stays uncoded
             # (SNOMED CT + code.text in FHIR), never CPT.
-            _proc_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+            _proc_start = visit_date + timedelta(minutes=visit_values.lab_order_offset_minutes)
             _record = ProcedureRecord(
                 procedure_id=f"PROC-{encounter.encounter_id}-{_snomed}",
                 patient_id=patient.patient_id,
@@ -1428,7 +1428,7 @@ def _followup_procedures(
                 procedure_code_us=_code_us,
                 start_datetime=_proc_start,
                 end_datetime=_proc_start
-                + timedelta(minutes=int(_proc.get("duration_minutes") or OUTPATIENT_PROCEDURE_DEFAULT_MIN)),
+                + timedelta(minutes=int(_proc.get("duration_minutes") or visit_values.procedure_default_minutes)),
                 primary_surgeon_id=encounter.attending_physician_id,
                 anesthesia_type=str(_proc.get("anesthesia") or ""),
                 indication_code=_indication_code(patient, _owner) if _on_followup else "",
@@ -1494,7 +1494,7 @@ def _visit_treatment_drugs(
     if not drugs:
         return [], []
     true_labs = _visit_true_labs(patient, state, visit_date) if any(d.get("given_when") for d in drugs) else {}
-    given_at = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+    given_at = visit_date + timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes)
     orders: list[Order] = []
     mars: list = []
     for i, drug in enumerate(drugs):
@@ -1578,7 +1578,7 @@ def _procedural_sedation(
     nurse = assign_staff("medication_administration", department_id, roster, rng).get(
         "administering_nurse", opd_nurse_id
     )
-    given_at = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+    given_at = visit_date + timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes)
     orders: list[Order] = []
     mars: list = []
     for i, drug in enumerate(drugs):

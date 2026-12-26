@@ -18,6 +18,7 @@
 
 | ファイル | 内容 |
 |---|---|
+| `report_diseases.yaml` | 画像検査と読影レポートを持つ疾患・病態。`impression_templates.yaml` は同じものを挙げる。 |
 | `modalities.yaml` | 装置の種類ごとの画像枚数、部位ごとの標準 view、レポート確定までの分数、2 件のオーダーを 1 回の撮影とみなす時間の幅 (分)。 |
 | `body_sites.yaml` | 部位の SNOMED CT コードと、検査の種類ごとの手技コード。 |
 | `view_labels.yaml` | 各 view の英語・日本語の表示名。 |

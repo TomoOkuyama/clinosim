@@ -1,0 +1,61 @@
+# What it is: The diseases and encounter conditions whose visits get imaging studies with radiology reports.
+# Affects: Which admissions and visits have ImagingStudy records and radiology reports (DiagnosticReport).
+# Read by: clinosim/modules/imaging/engine.py (SUPPORTED_IMAGING_DISEASES).
+# How to edit: Text edit only: one id per line. An id is the disease_id of a disease file or the condition_id of an
+#   encounter file. impression_templates.yaml must name exactly the same ids: a missing or extra one stops the
+#   simulator at load.
+# Units: none.
+# Source: none. No published source was read for this list; which diseases are imaged is a modelling choice of
+#   this simulator.
+# Terms: Radiology report = the radiologist's written reading of a study. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: report_diseases
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+report_diseases:
+  - bacterial_pneumonia
+  - aspiration_pneumonia
+  - hemorrhagic_stroke
+  - sepsis
+  - heart_failure_exacerbation
+  - acute_mi
+  - acute_appendicitis
+  - acute_cholecystitis
+  - acute_kidney_injury
+  - acute_pancreatitis
+  - asthma_exacerbation
+  - atrial_fibrillation_rvr
+  - cellulitis
+  - cerebral_infarction
+  - copd_exacerbation
+  - crush_injury_hand
+  - deep_vein_thrombosis
+  - diabetic_ketoacidosis
+  - electrical_injury
+  - fall_from_height
+  - gi_bleeding
+  - hip_fracture
+  - ileus
+  - industrial_burn_severe
+  - influenza
+  - liver_cirrhosis_decompensated
+  - pulmonary_embolism
+  - subdural_hematoma
+  - traffic_accident_severe
+  - urinary_tract_infection
+  - vertebral_compression_fracture
+  - wrist_fracture_surgical
+  # Issue #2870: the screening mammogram of the healthcare calendar.
+  - mammography_screening
+  # Issue #3294: ED conditions whose film shows the visit diagnosis.
+  - wrist_fracture
+  - shoulder_dislocation
+  # Issue #3294: ED conditions whose CT / film yield is a published rate.
+  - migraine
+  - elderly_fall
+  - ankle_sprain
+  - renal_colic

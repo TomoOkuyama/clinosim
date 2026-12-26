@@ -154,6 +154,7 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
     終了の後になってよい (`encounter/reference_data/rules/temporal_allowances.yaml`
     の `imaging_report` 項目、Issue #4068)。
   - `body_sites.yaml` — SNOMED body-site カタログ。
+  - `report_diseases.yaml` — 画像検査を持つ疾患 (`SUPPORTED_IMAGING_DISEASES`)。
   - `impression_templates.yaml` — modality × body-site 別 negative
     / abnormal report template。
   - `follow_up_consistency.yaml` — `abnormal_persists.default_days` (と
@@ -216,6 +217,7 @@ clinosim/modules/imaging/
     modalities.yaml                modality + default_views_by_body_site
     body_sites.yaml                SNOMED body-site カタログ
     exam_region_patterns.yaml      部位・適応別の検査の en/ja order 名パターン (inference.py が先に照合、Issue #3113)
+    report_diseases.yaml           画像検査を持つ疾患
     impression_templates.yaml      (modality × body_site) 別 report template
     follow_up_consistency.yaml     部位の異常読影が再検査に持続する日数 (Issue #3646)
     cardiac_reports.yaml           ECG・冠動脈造影・心不全心エコーの report 内容

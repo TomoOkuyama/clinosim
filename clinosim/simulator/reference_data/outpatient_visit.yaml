@@ -1,0 +1,30 @@
+# What it is: The timing of an outpatient follow-up visit, and the length of a renewed prescription.
+# Affects: The times of vital signs, laboratory orders, results and procedures of outpatient encounters, and the
+#   number of days of renewed prescriptions.
+# Read by: clinosim/simulator/_parameters.py (load_outpatient_visit), used by clinosim/simulator/outpatient.py,
+#   outpatient_oncology.py, outpatient_order_timing.py and discharge_rx.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write whole
+#   numbers. The length of the visit itself is in locale/<cc>/ambulatory_visit_length.yaml.
+# Units: minutes and hours from the start of the visit; days of a prescription.
+# Source: none. No published source was read for any value in this file; they are modelling choices of this
+#   simulator. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: Renewal = a prescription written again for a drug the patient already takes. More:
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: outpatient_visit
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+# Minutes from the start of the visit to the vital signs.
+vital_signs_offset_minutes: 5
+# Minutes from the start of the visit to the laboratory order.
+lab_order_offset_minutes: 10
+# Hours from the start of the visit to the laboratory result.
+lab_result_offset_hours: 2
+# Days of a renewed prescription; a longer course given at discharge is cut to this.
+prescription_duration_days: 30
+# Minutes of an outpatient procedure whose entry states none.
+procedure_default_minutes: 15

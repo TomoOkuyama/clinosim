@@ -167,10 +167,9 @@ metadata:
 | 臨床ルール | ファイル | 決めていること |
 |---|---|---|
 | 患者の状態からの検査値とバイタルサイン | `clinosim/modules/physiology/_lab_derivation_thresholds.py`、`_vital_signs_thresholds.py`、`_state_coupling_thresholds.py`、`_coupling_coefficients.py`。ロジックは `clinosim/modules/physiology/engine.py` | 隠れた状態を検査値やバイタルサインに変えるすべての係数と、状態どうしの影響。意図的に名前つきの定数として保たれている。臨床の方は、疾患ファイルの疾患の経過を通じてこれを動かす |
-| 放射線レポートを持つ疾患 | `clinosim/modules/imaging/engine.py` (`SUPPORTED_IMAGING_DISEASES`)。オーダー名の認識は `clinosim/modules/imaging/inference.py` | 新しい疾患では、この一覧を `impression_templates.yaml` と併せて編集する |
 | 疾患ファイルで使える条件名 (`CKD`、`immunosuppressed`、`age_over_75`) とその判定方法 | `clinosim/modules/clinical_course/complication_risk_conditions.py`、`modifier_conditions.py` | 条件名の背後にあるカットオフと薬効分類は `clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml` のデータ |
 | 合併症の `actions` の項目が行うこと (ICU 転棟、気道、非侵襲的換気、オーダー中止) | `clinosim/modules/clinical_course/complication_actions.py`、`clinosim/modules/clinical_course/complication_handlers/` | 合併症に対する治療の反応 |
-| 入院の計算に残る係数と判断 | `clinosim/simulator/_discharge_gate_thresholds.py`、`_daily_loop_thresholds.py`、`_stay_thresholds.py`、`_ed_thresholds.py`、`_outpatient_thresholds.py`。`clinosim/modules/clinical_course/_clinical_course_thresholds.py` | 再入院の重症度の上乗せ、低灌流の死亡リスク、治療の段階引き上げ、輸血と救急治療が状態に与える影響、救急外来と外来受診の値。退院・再入院・死亡・1 日の流れの値は `clinosim/simulator/reference_data/` のデータ ([横断](cross-cutting.ja.md) を参照) |
+| 入院の計算に残る係数と判断 | `clinosim/simulator/_discharge_gate_thresholds.py`、`_daily_loop_thresholds.py`、`_stay_thresholds.py`、`_ed_thresholds.py`。`clinosim/modules/clinical_course/_clinical_course_thresholds.py` | 再入院の重症度の上乗せ、低灌流の死亡リスク、治療の段階引き上げ、輸血と救急治療が状態に与える影響。退院・再入院・死亡・救急・外来・1 日の流れの値は `clinosim/simulator/reference_data/` のデータ ([横断](cross-cutting.ja.md) を参照) |
 | 退院可能の基準 | `clinosim/modules/clinical_course/discharge_criteria.py` | 基準の一覧はコード。国別の数値は `clinosim/locale/us/care_practice.yaml` と `clinosim/locale/jp/care_practice.yaml` にある |
 | バイタルサインの重症度の区切りと疼痛の式 | `clinosim/simulator/_vitals_schedule_thresholds.py` | 測定頻度の値は `vitals_schedule.yaml` のデータ。[看護](nursing.ja.md) を参照 |
 | Braden、Morse、GCS の計算式の係数 | `clinosim/modules/observation/_nursing_score_thresholds.py` | [看護](nursing.ja.md) を参照 |

@@ -31,7 +31,7 @@ from clinosim.modules.order.chemo_count_dose import (
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.physiology.chemo_myelosuppression import MarrowSuppression, marrow_suppression
 from clinosim.modules.staff.engine import StaffRoster, assign_staff
-from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
+from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.types.encounter import Encounter, MedicationAdministration, Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -251,7 +251,7 @@ def _antiemetic_premedication(
                 drug=name_ja,
                 dose=localize_dose_text(dose, "ja"),
             ).strip(),
-            ordered_datetime=visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN),
+            ordered_datetime=visit_date + timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes),
             ordered_by=encounter.attending_physician_id,
             status=OrderStatus.RESULTED,
             dose_text_en=dose,
@@ -298,6 +298,7 @@ def chemo_cycle(
     """The chemo visit's procedure, per-cycle drug orders and administrations.
     ``lab_results`` are the visit's results; a target-AUC dose reads its
     creatinine (Issue #4292)."""
+    visit_values = load_outpatient_visit()
     procedures_list: list = []
     orders: list[Order] = []
 
@@ -317,7 +318,7 @@ def chemo_cycle(
         # (``chemo_regimens.yaml`` ``administration``); an oral regimen has none,
         # the patient takes the drug at home.
         _chemo_proc = spec.get("chemo_procedure") or {}
-        _chemo_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+        _chemo_start = visit_date + timedelta(minutes=visit_values.lab_order_offset_minutes)
         _pretreatment = spec.get("pretreatment") or {}
         if _pretreatment.get("result_minutes"):
             # Dosing waits for the pre-treatment blood count.
@@ -414,7 +415,7 @@ def chemo_cycle(
                     drug=_drug_ja or _drug_name,
                     dose=localize_dose_text(_dose, "ja"),
                 ).strip(),
-                ordered_datetime=visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN),
+                ordered_datetime=visit_date + timedelta(minutes=visit_values.lab_order_offset_minutes),
                 ordered_by=encounter.attending_physician_id,
                 status=OrderStatus.RESULTED,
                 dose_text_en=_dose,
@@ -537,7 +538,7 @@ def radiation_therapy(
         if rng.random() < float(_rt_cfg.get("visit_probability", 0.4)):
             count("outpatient.radiation_therapy.given")
             _rt_code = radiation_therapy_code(country)
-            _rt_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+            _rt_start = visit_date + timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes)
             _rt_minutes = int(_rt_cfg.get("duration_minutes", 20))
             procedures_list.append(
                 ProcedureRecord(
