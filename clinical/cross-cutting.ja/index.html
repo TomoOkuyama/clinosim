@@ -3777,10 +3777,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#入院退院と入院中の-1-日" class="md-nav__link">
+  <a href="#入院退院救急受診外来受診" class="md-nav__link">
     <span class="md-ellipsis">
       
-        入院・退院と入院中の 1 日
+        入院・退院・救急受診・外来受診
       
     </span>
   </a>
@@ -4083,6 +4083,11 @@
 </thead>
 <tbody>
 <tr>
+<td>放射線レポートを持つ疾患</td>
+<td><code>clinosim/modules/imaging/reference_data/report_diseases.yaml</code></td>
+<td>新しい疾患は、ここと <code>impression_templates.yaml</code> の両方に id を書く</td>
+</tr>
+<tr>
 <td>モダリティと部位</td>
 <td><code>clinosim/modules/imaging/reference_data/modalities.yaml</code>、<code>body_sites.yaml</code></td>
 <td>モダリティと部位、それぞれのコード</td>
@@ -4129,7 +4134,7 @@
 </tr>
 </tbody>
 </table>
-<h2 id="入院退院と入院中の-1-日">入院・退院と入院中の 1 日<a class="headerlink" href="#入院退院と入院中の-1-日" title="Permanent link">&para;</a></h2>
+<h2 id="入院退院救急受診外来受診">入院・退院・救急受診・外来受診<a class="headerlink" href="#入院退院救急受診外来受診" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -4153,6 +4158,16 @@
 <td>入院中の 1 日の流れ</td>
 <td><code>clinosim/simulator/reference_data/daily_loop.yaml</code></td>
 <td>朝の採血時刻、検査を出す頻度、食事の切り替え、気道確保の時刻</td>
+</tr>
+<tr>
+<td>救急外来の受診</td>
+<td><code>clinosim/simulator/reference_data/ed_workflow.yaml</code></td>
+<td>標準の検査、オーダーと結果までの分数、処置の順序、再評価と帰宅の基準</td>
+</tr>
+<tr>
+<td>外来の受診</td>
+<td><code>clinosim/simulator/reference_data/outpatient_visit.yaml</code></td>
+<td>バイタル・オーダー・結果の時刻、継続処方の日数</td>
 </tr>
 </tbody>
 </table>

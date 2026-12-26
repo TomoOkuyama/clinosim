@@ -3892,8 +3892,8 @@
 </tr>
 <tr>
 <td>7</td>
-<td><code>clinosim/modules/imaging/reference_data/impression_templates.yaml</code> <strong>と</strong> <code>clinosim/modules/imaging/engine.py</code> の frozenset <code>SUPPORTED_IMAGING_DISEASES</code></td>
-<td>データのみではない唯一の表。frozenset に無い疾患をテンプレートファイルは拒否する (<code>impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)</code>。ファイルだけ編集すると 97 テストが失敗した)。したがってコード編集。画像検査の無い疾患は、その理由で gate の allow-list に入れる</td>
+<td><code>clinosim/modules/imaging/reference_data/impression_templates.yaml</code> <strong>と</strong> <code>clinosim/modules/imaging/reference_data/report_diseases.yaml</code></td>
+<td>2 つのファイルは同じ疾患を挙げる。一覧に無い疾患をテンプレートファイルは拒否する (<code>impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)</code>。ファイルだけ編集すると 97 テストが失敗した) ので、両方に id を追加する。画像検査の無い疾患は、その理由で gate の allow-list に入れる</td>
 </tr>
 <tr>
 <td>8</td>

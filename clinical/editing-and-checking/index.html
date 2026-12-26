@@ -4496,11 +4496,6 @@
 <td>Every coefficient that turns the hidden state into a lab or a vital sign, and how states influence each other. These are kept as named constants on purpose; a clinician steers them through the course of a disease in its file</td>
 </tr>
 <tr>
-<td>Which diseases have radiology reports</td>
-<td><code>clinosim/modules/imaging/engine.py</code> (<code>SUPPORTED_IMAGING_DISEASES</code>); order-name recognition in <code>clinosim/modules/imaging/inference.py</code></td>
-<td>A new disease needs this list edited together with <code>impression_templates.yaml</code></td>
-</tr>
-<tr>
 <td>Which condition names a disease file may use (<code>CKD</code>, <code>immunosuppressed</code>, <code>age_over_75</code>) and how each is decided</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>, <code>modifier_conditions.py</code></td>
 <td>The cut-offs and drug classes behind the names are data in <code>clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml</code></td>
@@ -4512,8 +4507,8 @@
 </tr>
 <tr>
 <td>Coefficients and decisions left in the stay simulators</td>
-<td><code>clinosim/simulator/_discharge_gate_thresholds.py</code>, <code>_daily_loop_thresholds.py</code>, <code>_stay_thresholds.py</code>, <code>_ed_thresholds.py</code>, <code>_outpatient_thresholds.py</code>; <code>clinosim/modules/clinical_course/_clinical_course_thresholds.py</code></td>
-<td>The severity lift of a readmission, the death risk of low perfusion, treatment escalation, what a transfusion or an emergency treatment does to the patient state, and the values of emergency and outpatient visits. The values of discharge, readmission, mortality and the daily routine are data in <code>clinosim/simulator/reference_data/</code> (see <a href="../cross-cutting/">cross-cutting</a>)</td>
+<td><code>clinosim/simulator/_discharge_gate_thresholds.py</code>, <code>_daily_loop_thresholds.py</code>, <code>_stay_thresholds.py</code>, <code>_ed_thresholds.py</code>; <code>clinosim/modules/clinical_course/_clinical_course_thresholds.py</code></td>
+<td>The severity lift of a readmission, the death risk of low perfusion, treatment escalation, what a transfusion or an emergency treatment does to the patient state. The values of discharge, readmission, mortality, emergency and outpatient visits and the daily routine are data in <code>clinosim/simulator/reference_data/</code> (see <a href="../cross-cutting/">cross-cutting</a>)</td>
 </tr>
 <tr>
 <td>Discharge-readiness criteria</td>

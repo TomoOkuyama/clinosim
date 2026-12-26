@@ -2723,10 +2723,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#admission-discharge-and-the-inpatient-day" class="md-nav__link">
+  <a href="#admission-discharge-emergency-and-outpatient-visits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Admission, discharge and the inpatient day
+        Admission, discharge, emergency and outpatient visits
       
     </span>
   </a>
@@ -3932,10 +3932,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#admission-discharge-and-the-inpatient-day" class="md-nav__link">
+  <a href="#admission-discharge-emergency-and-outpatient-visits" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Admission, discharge and the inpatient day
+        Admission, discharge, emergency and outpatient visits
       
     </span>
   </a>
@@ -4238,6 +4238,11 @@
 </thead>
 <tbody>
 <tr>
+<td>Which diseases have radiology reports</td>
+<td><code>clinosim/modules/imaging/reference_data/report_diseases.yaml</code></td>
+<td>A new disease needs its id here and in <code>impression_templates.yaml</code></td>
+</tr>
+<tr>
 <td>Modalities and body sites</td>
 <td><code>clinosim/modules/imaging/reference_data/modalities.yaml</code>, <code>body_sites.yaml</code></td>
 <td>Modality and site with their codes</td>
@@ -4284,7 +4289,7 @@
 </tr>
 </tbody>
 </table>
-<h2 id="admission-discharge-and-the-inpatient-day">Admission, discharge and the inpatient day<a class="headerlink" href="#admission-discharge-and-the-inpatient-day" title="Permanent link">&para;</a></h2>
+<h2 id="admission-discharge-emergency-and-outpatient-visits">Admission, discharge, emergency and outpatient visits<a class="headerlink" href="#admission-discharge-emergency-and-outpatient-visits" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -4308,6 +4313,16 @@
 <td>Routine of an inpatient day</td>
 <td><code>clinosim/simulator/reference_data/daily_loop.yaml</code></td>
 <td>Morning blood draw times, how often tests are ordered, diet advancement, airway escalation hour</td>
+</tr>
+<tr>
+<td>Emergency-department visit</td>
+<td><code>clinosim/simulator/reference_data/ed_workflow.yaml</code></td>
+<td>Default tests, minutes to orders and results, procedure order, reassessment and release criteria</td>
+</tr>
+<tr>
+<td>Outpatient visit</td>
+<td><code>clinosim/simulator/reference_data/outpatient_visit.yaml</code></td>
+<td>Times of vital signs, orders and results, length of a renewed prescription</td>
 </tr>
 </tbody>
 </table>

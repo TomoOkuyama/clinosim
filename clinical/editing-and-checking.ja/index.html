@@ -4296,11 +4296,6 @@
 <td>隠れた状態を検査値やバイタルサインに変えるすべての係数と、状態どうしの影響。意図的に名前つきの定数として保たれている。臨床の方は、疾患ファイルの疾患の経過を通じてこれを動かす</td>
 </tr>
 <tr>
-<td>放射線レポートを持つ疾患</td>
-<td><code>clinosim/modules/imaging/engine.py</code> (<code>SUPPORTED_IMAGING_DISEASES</code>)。オーダー名の認識は <code>clinosim/modules/imaging/inference.py</code></td>
-<td>新しい疾患では、この一覧を <code>impression_templates.yaml</code> と併せて編集する</td>
-</tr>
-<tr>
 <td>疾患ファイルで使える条件名 (<code>CKD</code>、<code>immunosuppressed</code>、<code>age_over_75</code>) とその判定方法</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>、<code>modifier_conditions.py</code></td>
 <td>条件名の背後にあるカットオフと薬効分類は <code>clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml</code> のデータ</td>
@@ -4312,8 +4307,8 @@
 </tr>
 <tr>
 <td>入院の計算に残る係数と判断</td>
-<td><code>clinosim/simulator/_discharge_gate_thresholds.py</code>、<code>_daily_loop_thresholds.py</code>、<code>_stay_thresholds.py</code>、<code>_ed_thresholds.py</code>、<code>_outpatient_thresholds.py</code>。<code>clinosim/modules/clinical_course/_clinical_course_thresholds.py</code></td>
-<td>再入院の重症度の上乗せ、低灌流の死亡リスク、治療の段階引き上げ、輸血と救急治療が状態に与える影響、救急外来と外来受診の値。退院・再入院・死亡・1 日の流れの値は <code>clinosim/simulator/reference_data/</code> のデータ (<a href="../cross-cutting.ja/">横断</a> を参照)</td>
+<td><code>clinosim/simulator/_discharge_gate_thresholds.py</code>、<code>_daily_loop_thresholds.py</code>、<code>_stay_thresholds.py</code>、<code>_ed_thresholds.py</code>。<code>clinosim/modules/clinical_course/_clinical_course_thresholds.py</code></td>
+<td>再入院の重症度の上乗せ、低灌流の死亡リスク、治療の段階引き上げ、輸血と救急治療が状態に与える影響。退院・再入院・死亡・救急・外来・1 日の流れの値は <code>clinosim/simulator/reference_data/</code> のデータ (<a href="../cross-cutting.ja/">横断</a> を参照)</td>
 </tr>
 <tr>
 <td>退院可能の基準</td>

@@ -4025,8 +4025,8 @@
 </tr>
 <tr>
 <td>7</td>
-<td><code>clinosim/modules/imaging/reference_data/impression_templates.yaml</code> <strong>and</strong> the frozenset <code>SUPPORTED_IMAGING_DISEASES</code> in <code>clinosim/modules/imaging/engine.py</code></td>
-<td>The one table that is not data only: the template file refuses a disease the frozenset does not list (<code>impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)</code>, which failed 97 tests when the file was edited alone), so the entry is a code edit; a disease with no imaging goes in the allow-list of the gate with that reason</td>
+<td><code>clinosim/modules/imaging/reference_data/impression_templates.yaml</code> <strong>and</strong> <code>clinosim/modules/imaging/reference_data/report_diseases.yaml</code></td>
+<td>The two files name the same diseases: the template file refuses a disease the list does not have (<code>impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)</code>, which failed 97 tests when the file was edited alone), so add the id to both; a disease with no imaging goes in the allow-list of the gate with that reason</td>
 </tr>
 <tr>
 <td>8</td>
