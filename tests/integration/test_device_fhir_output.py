@@ -92,7 +92,8 @@ def test_device_extension_through_fhir_pipeline(tmp_path):
 
     # SNOMED coding shape — per-patient ICU devices (CVC/urinary catheter/
     # ventilator) + facility-shared infusion pump (session 52 fix 2) + the
-    # home CPAP unit of an OSA patient (Issue #3837).
+    # non-invasive ventilation mask (Issue #3705) + the home CPAP unit of an
+    # OSA patient (Issue #3837).
     procedure_path = out / "fhir_r4" / "Procedure.ndjson"
     procedures = _read_ndjson(procedure_path) if procedure_path.exists() else []
     focal = {f["manipulated"]["reference"].split("/", 1)[1] for pr in procedures for f in pr.get("focalDevice", [])}
@@ -106,6 +107,7 @@ def test_device_extension_through_fhir_pipeline(tmp_path):
             "52124006",
             "23973005",
             "706172005",
+            "706226000",
             "433296005",
             "702172008",
         )
