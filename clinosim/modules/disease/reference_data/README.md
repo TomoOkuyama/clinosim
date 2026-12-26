@@ -26,7 +26,7 @@ Each `*.yaml` file here is the rulebook for one hospital admission type (for exa
 | `order_protocols` | Orders: `admission_orders` (`labs`, `imaging`, `supportive`) and `daily_monitoring` (`labs`). | lab / imaging names |
 | `drugs` | Medicines by country slot (`japan`, `us`): `first_line`, `discharge_oral` and so on, with `drug_id`, `dose` (free text), `route`, `duration_days`. | mg; days |
 | `medication_holds` | Home medicines paused during the admission. | list |
-| `target_los` | Length of stay per country and severity: `mean`, `sd`, `min`, `max`. | days |
+| `target_los` | Length of stay per country and severity: `mean`, `sd`, `min`, `max`. The planned stay is drawn from Normal(`mean`, `sd`), held within `min` and `max` and rounded to the nearest day. | days |
 | `outcome_benchmarks` | Per country `in_hospital_mortality` (of the whole stay: spread over the planned stay, days past it add none) and `thirty_day_readmission`. | fractions 0 to 1 |
 | `diagnostic`, `likelihood_ratios` | How the diagnosis is reached: difficulty (0 to 1), candidate diagnoses with prior probability, a confirmation threshold, and positive / negative likelihood ratios per test result. | probabilities; ratios > 0 |
 | `expected_lab_distributions` | `admission`: names of the key admission labs. | lab names |
