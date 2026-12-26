@@ -42,7 +42,8 @@ def test_us_empty_condition_codes_state_no_significant_history() -> None:
         "code": "160266009",
         "display": "No family history of",
     }
-    assert "text" not in cond["code"]
+    # Issue #4954: the preferred term reads awkwardly, so ``text`` carries clinosim's wording.
+    assert cond["code"]["text"] == "No significant family history"
     assert "dataAbsentReason" not in fmh
 
 

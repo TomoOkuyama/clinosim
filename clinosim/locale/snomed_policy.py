@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -29,6 +30,7 @@ __all__ = [
     "load_snomed_policy",
     "snomed_concept_label",
     "snomed_text",
+    "snomed_wording",
 ]
 
 
@@ -166,6 +168,32 @@ def load_snomed_policy(country: str) -> SnomedPolicy:
     return SnomedPolicy(by_id, elements)
 
 
+class _WordingFile(BaseModel):
+    """``locale/shared/snomed_text_wording.yaml``: clinosim's wording of a concept identifier by language."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    concepts: dict[str, dict[str, str]]
+
+
+_WORDING_YAML = Path(__file__).resolve().parent / "shared" / "snomed_text_wording.yaml"
+
+
+@lru_cache(maxsize=1)
+def _wording() -> dict[str, dict[str, str]]:
+    return _WordingFile.model_validate(load_validated_yaml(_WORDING_YAML, _WordingFile)).concepts
+
+
+def snomed_wording(code: str, lang: str) -> str:
+    """clinosim's own wording of the SNOMED CT identifier ``code`` in ``lang``, for a text a person reads, or ``""``.
+
+    It replaces the preferred term in ``text`` only, never in ``coding.display`` (Issue #4954).
+    """
+    from clinosim.countries import normalize_lang
+
+    return _wording().get(str(code), {}).get(normalize_lang(lang), "")
+
+
 def snomed_concept_label(code: str, country: str, lang: str) -> str:
     """The wording ``country`` uses in ``lang`` for the SNOMED CT identifier ``code``: the country's own wording
     (then English, if the file gives one), or ``""`` when the rule file has none. A caller never falls back to a
@@ -177,6 +205,7 @@ def snomed_concept_label(code: str, country: str, lang: str) -> str:
 def snomed_text(code: str, lang: str) -> str:
     """The wording of the SNOMED CT identifier ``code`` in ``lang`` for running text (narrative, CSV, a report line).
 
+    The wording of ``snomed_text_wording.yaml`` comes first.
     A language other than English reads clinosim's own wording from the rule file of the country that writes that
     language (``code_mapping_snomed.yaml``); English, and a concept the file does not list, read the SNOMED CT
     registry display (English, never another language). ``""`` when neither has one.
@@ -189,6 +218,9 @@ def snomed_text(code: str, lang: str) -> str:
     if not code:
         return ""
     wanted = normalize_lang(lang)
+    reworded = snomed_wording(code, wanted)
+    if reworded:
+        return reworded
     for country in supported_countries():
         if lang_for(country) == wanted:
             own = snomed_concept_label(code, country, wanted)

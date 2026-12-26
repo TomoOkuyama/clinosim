@@ -1,0 +1,23 @@
+# What it is: clinosim's own English wording for the SNOMED CT concepts whose Global Patient Set preferred term reads
+#   awkwardly when it is shown to a person, for example "Non - drinker".
+# Affects: Human-facing text of US output only: CodeableConcept.text (a social-history answer, an allergy reaction, a
+#   practitioner specialty, a family-history statement) and the same concept in narrative text. `coding.display` keeps
+#   the preferred term as published. Japanese output is not changed.
+# Read by: clinosim/locale/snomed_policy.py (snomed_wording)
+# How to edit: Text edit only. Add a concept only when its preferred term reads badly in output; write the plain English
+#   a clinician would use, never a changed copy of a SNOMED CT description of another concept.
+# Units: n/a (no numeric values).
+# Source: wording written by this project.
+# Terms: SNOMED CT = an international clinical vocabulary. Concept = one clinical meaning, identified by a number.
+#   Global Patient Set = the subset of SNOMED CT that may be redistributed. Preferred term = its name for a concept.
+#   More: docs/design-guides/code-mapping-and-localization-spec.md section 5.3, docs/reference/glossary.md.
+metadata:
+  kind: display-table
+  name: snomed_text_wording
+  source: clinosim
+
+concepts:
+  "105542008": {en: "Non-drinker"}
+  "394914008": {en: "Radiology"}
+  "160266009": {en: "No significant family history"}
+  "271807003": {en: "Rash"}
