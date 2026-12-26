@@ -264,6 +264,20 @@ def fetch_command(source: Source, country: str) -> str:
     return cmd
 
 
+def fetched_along(country: str) -> list[str]:
+    """Optional sources that ``terminology fetch --country`` downloads besides the required ones
+    (the same selection as ``cli_terminology``: a package of the country that states required files)."""
+    cc = country.strip().lower()
+    return [
+        s.id
+        for s in _sources.load_sources().sources
+        if s.optional
+        and s.handling == "fetched-package"
+        and cc in s.countries
+        and any(p.required_files for p in s.packages)
+    ]
+
+
 def render_missing(missing: list[Missing], country: str, *, cache: str | os.PathLike[str] | None = None) -> str:
     """The guidance for the missing sources: which, the fetch command, the owner's licence page."""
     lang = message_language(country)
@@ -280,6 +294,9 @@ def render_missing(missing: list[Missing], country: str, *, cache: str | os.Path
         if m.source.id == SNOMED_SOURCE:
             lines.append(message("missing_snomed_input", lang))
         lines.append(message("missing_licence", lang, url=m.source.licence_url))
+    also = fetched_along(country)
+    if also:
+        lines.append(message("missing_also_fetched", lang, country=country.lower(), sources=", ".join(also)))
     lines.append(message("missing_footer", lang))
     return "\n".join(lines)
 

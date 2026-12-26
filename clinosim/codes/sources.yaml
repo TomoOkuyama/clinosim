@@ -1592,7 +1592,7 @@ sources:
     handling: fetched-package
     distribution: fetch-required
     required_for: [jp]
-    licence_url: https://jpfhir.jp/fhir/core/1.2.0/
+    licence_url: https://jpfhir.jp/fhir/core/1.1.2/
     licence_acknowledgement_required: false
     edition: 1.2.0
     notes: >-
@@ -1626,16 +1626,21 @@ sources:
         jpfhir.jp (HTTP 404 or 403); the owner's pages are HTML publication histories (read 2026-12-12).
     license:
       name: not confirmed
-      url: https://jpfhir.jp/fhir/core/1.2.0/
-      read_on: 2026-12-12
+      url: https://jpfhir.jp/fhir/core/1.1.2/
+      read_on: 2026-12-26
       statements:
+        - where: IG page of JP Core 1.1.2 (read 2026-12-26)
+          text: "Copyright FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI); no licence named"
+        - where: IG page https://jpfhir.jp/fhir/core/1.2.0/ (read 2026-12-12)
+          text: no licence named
         - where: package.json (JP Core 1.1.2-clins)
           text: "license: CC0-1.0"
         - where: package.json (JP Core 1.2.0)
           text: no license field
       handled_as: CC-BY-ND-4.0
       note: >-
-        The JP Core 1.2.0 IG page names no license. Handled under the stricter
+        Neither IG page (1.1.2, the version pinned here as its 1.1.2-clins build, and
+        1.2.0) names a license. Handled under the stricter
         reading (handled_as) by maintainer decision, as the other JAMI sources.
     attribution: （一社）日本医療情報学会. CC BY-ND 4.0
 

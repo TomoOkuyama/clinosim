@@ -12,7 +12,6 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
 
 from clinosim.datafiles import PLANNED_KEY, load_data_yaml, planned_keys, planned_keys_report, without_planned
 from clinosim.modules.disease import protocol as disease_protocol
@@ -84,13 +83,13 @@ def test_a_protocol_without_a_planned_block_has_an_empty_one(ref_dir: Path) -> N
 
 def test_planned_must_be_a_mapping(ref_dir: Path) -> None:
     _append(ref_dir / f"{_DISEASE}.yaml", "planned: [order_protocols]\n")
-    with pytest.raises(ValidationError, match="planned"):
+    with pytest.raises(ValueError, match="planned"):
         disease_protocol.load_disease_protocol(_DISEASE)
 
 
 def test_an_unknown_top_level_key_still_fails(ref_dir: Path) -> None:
     _append(ref_dir / f"{_DISEASE}.yaml", "planed:\n  drug_interactions: []\n")
-    with pytest.raises(ValidationError, match="planed"):
+    with pytest.raises(ValueError, match="planed"):
         disease_protocol.load_disease_protocol(_DISEASE)
 
 

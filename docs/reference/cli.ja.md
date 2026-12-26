@@ -294,6 +294,8 @@ clinosim dataset build jp-100 --output ./jp-100
 
 `-o, --output DIR` は必須で、ディレクトリが既に存在する場合は上書きされます。
 
+`--allow-legacy` (JP プリセット、テストハーネス用のみ) は JP-CLINS パッケージ無しでビルドします。検査コードは JP-CLINS 非準拠の旧 5 桁 JLAC10 になるため、データ生成には使わないでください。
+
 ## `clinosim eval` — 公開 3 軸評価
 
 生成コホートを structural / clinical / locale の 3 軸でスコア化。

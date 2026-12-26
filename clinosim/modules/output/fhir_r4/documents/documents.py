@@ -76,6 +76,20 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
 # preserved on `identifier[]` under
 # `DOCUMENT_REFERENCE_KEY_SYSTEM`.
 DOCUMENT_REFERENCE_KEY_SYSTEM = structural_key_system("document-reference-key")
+NARRATIVE_GENERATOR_TAG_SYSTEM = "urn:clinosim:narrative-generator"
+
+
+def narrative_generator_meta(narrative: Any) -> dict[str, Any] | None:
+    """``meta`` for a resource whose text a language model wrote (Issue #4807), else None.
+
+    ``meta.tag`` is the R4 element for process information about a resource and takes codes the
+    implementation defines; the code is the narrative pass's generator name (``llm-<provider>``).
+    Template text, an LLM run's fallback included, carries no tag.
+    """
+    if _o(_o(narrative, "generator_metadata", None) or {}, "generator", "") != "llm":
+        return None
+    code = str(_o(narrative, "generator", "") or "llm")
+    return {"tag": [{"system": NARRATIVE_GENERATOR_TAG_SYSTEM, "code": code}]}
 
 
 def _resolve_document_reference_id(structural_key: str) -> str:
@@ -361,6 +375,12 @@ def _build_dref_from_clinical_doc(
             }
         ],
     }
+
+    # Issue #4807: a document whose text a language model wrote says so, with the provider.
+    # ``meta.tag`` is the R4 element for process information about a resource and takes codes the
+    # implementation defines. A template document (also an LLM run's fallback) carries no tag.
+    if llm_meta := narrative_generator_meta(narrative):
+        resource["meta"] = llm_meta
 
     # P2-4: DocumentReference.description — first non-empty
     # line of the narrative body (≤100 chars). Consumers list documents

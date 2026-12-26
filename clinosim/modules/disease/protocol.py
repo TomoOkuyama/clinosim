@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.countries import country_slot
@@ -1090,7 +1090,11 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
 
     # Issue #4499: an unknown or mistyped trait names the file and the key.
     validate_traits(data, source=filename)
-    protocol = DiseaseProtocol(**data)
+    try:
+        protocol = DiseaseProtocol(**data)
+    except ValidationError as exc:
+        # Issue #4807: the model error names the key; name the file to fix as well.
+        raise ValueError(f"{protocol_path}: {exc}") from exc
     # Fail-loud severity-block validation (FP-SEV-MODEL). Imported here to avoid a
     # module-import cycle (severity.py has no dependency on protocol.py).
     from clinosim.modules.disease.severity import _validate_severity_block

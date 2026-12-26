@@ -397,7 +397,7 @@ def convert_cif_to_fhir(
         # iterating `manifest.json.output[*]` never see it as a resource file.
         # Soft-failure: any error is logged and swallowed inside
         # `write_generator_metadata` — the export loop continues.
-        _write_generator_metadata(output_dir, cif_dir, country)
+        _write_generator_metadata(output_dir, cif_dir, country, reader.narrative_version)
 
         # Issue #3762: the used-codes catalog, written once from the
         # accumulator fed by `write()`; it lives next to `fhir_r4/`, never in it.

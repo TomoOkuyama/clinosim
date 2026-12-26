@@ -45,6 +45,9 @@ messages:
   missing_licence:
     en: "      the owner's licence or permission page: {url}"
     ja: "      提供元のライセンス・利用許諾のページ: {url}"
+  missing_also_fetched:
+    en: "Note: `clinosim terminology fetch --country {country}` also downloads these optional sources: {sources}."
+    ja: "補足: `clinosim terminology fetch --country {country}` は、次の任意のソースも取得します: {sources}。"
   missing_footer:
     en: "Nothing was generated and no bundled text was used instead. Run the commands above, then run this command again."
     ja: "何も生成していません。同梱の代用テキストも使っていません。上のコマンドを実行してから、もう一度このコマンドを実行してください。"

@@ -8,6 +8,13 @@
 `DocumentReference` (narrative text への metadata pointer)、および
 JP-eCheckup 事業者健診レポート用の特化 `DocumentReference` builder。
 
+本文を言語モデルが書いた (LLM プロバイダで `clinosim narrate` した)
+`DocumentReference` には `meta.tag`
+`urn:clinosim:narrative-generator|llm-<provider>` が付く (Issue #4807)。
+テンプレート本文 (LLM 実行のフォールバックを含む) には付かない。
+`_generator_metadata.json` は出力した narrative の版・プロバイダ・モデルを
+`narrative` に記録する。
+
 Composition の dispatch は **format-type 駆動**:
 `format_type == "composition"` の `ClinicalDocument` のみが
 Composition を emit、残りは `DocumentReference` を emit する。

@@ -42,6 +42,7 @@ from clinosim.modules.document import DOC_REFERENCE_ID_PREFIX
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.documents.composition import _resolve_composition_id
+from clinosim.modules.output.fhir_r4.documents.documents import narrative_generator_meta
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import _sha1_b64, display_entry, system_coding
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
@@ -228,5 +229,7 @@ def _build_dref(doc: Any, narrative: Any, patient_id: str, country: str) -> dict
     if author_id:
         resource["author"] = [{"reference": f"Practitioner/{author_id}"}]
     resource["custodian"] = {"reference": "Organization/hospital-main"}
+    if llm_meta := narrative_generator_meta(narrative):
+        resource["meta"] = llm_meta
 
     return resource

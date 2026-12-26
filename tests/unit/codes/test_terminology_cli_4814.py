@@ -341,8 +341,12 @@ def test_import_copies_a_user_imported_source(fake_manifest, monkeypatch, capsys
     assert (cache / f"master#{PKG_VERSION}" / "master.csv").read_text() == "a"
 
 
-def test_jp_gate_error_names_the_fetch_command(capsys):
+def test_jp_gate_error_names_the_fetch_command(capsys, monkeypatch):
     from unittest.mock import patch
+
+    # A local JP run of the suite sets these; either one changes what the gate does.
+    monkeypatch.delenv("CLINOSIM_TERMINOLOGY_DIR", raising=False)
+    monkeypatch.delenv("CLINOSIM_ALLOW_LEGACY_JP_CLINS_PKG", raising=False)
 
     from clinosim.modules.output.fhir_r4.labs.coding_package import MissingPackage
     from clinosim.simulator.cli_simulate import _enforce_jp_clins_pkg_gate

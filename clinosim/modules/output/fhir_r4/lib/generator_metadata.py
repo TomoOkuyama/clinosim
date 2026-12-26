@@ -166,10 +166,33 @@ def _load_cif_metadata(cif_dir: str) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+def _narrative_info(cif_dir: str, narrative_version: str) -> dict[str, Any] | None:
+    """Which generator wrote the narrative version that was exported (its manifest), or None without one.
+
+    For an LLM version this names the provider and the models, which the CIF metadata does not
+    record (Issue #4807).
+    """
+    path = os.path.join(cif_dir, "narratives", narrative_version, "manifest.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            manifest = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
+    config = manifest.get("generator_config") or {}
+    return {
+        "version": narrative_version,
+        "generator": manifest.get("generator"),
+        "provider": config.get("provider"),
+        "mode": config.get("mode"),
+        "models": config.get("narrative_model_map") or {},
+    }
+
+
 def write_generator_metadata(
     output_dir: str,
     cif_dir: str,
     country: str,
+    narrative_version: str = "template",
 ) -> str | None:
     """Write the ``_generator_metadata.json`` sidecar. Return its path or None
     on failure (soft-failure; export loop continues).
@@ -185,6 +208,7 @@ def write_generator_metadata(
         "generated_at": datetime.now(UTC).astimezone().isoformat(),
         "country": country,
         "cif_metadata": _load_cif_metadata(cif_dir),
+        "narrative": _narrative_info(cif_dir, narrative_version),
         "git": git_info,
         "recent_merges": recent,
     }
