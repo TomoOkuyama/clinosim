@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import contextlib
 import csv
-import hashlib
 import io
 import json
 import re
@@ -192,7 +191,8 @@ def _compare(previous: Day, day: Day, result: Result) -> None:
             continue
         before, after = previous.out.get(pid, {}), day.out.get(pid, {})
         differing = [
-            i for i in sorted(before.keys() | after.keys())
+            i
+            for i in sorted(before.keys() | after.keys())
             if i not in before or i not in after or not _same(i, before[i], after[i])
         ]
         if not differing:
@@ -212,6 +212,7 @@ def run_series(
     ends: list[date],
     workdir: Path,
     *,
+    modules: dict[str, bool] | None = None,
     seed: int = 42,
     quiet: bool = True,
 ) -> Result:
@@ -232,6 +233,7 @@ def run_series(
                         country=country,
                         snapshot_date=end.isoformat(),
                         jp_insurance_numbers=country == "JP",
+                        modules=modules or {},
                     )
                 )
             else:

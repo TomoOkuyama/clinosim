@@ -28,9 +28,9 @@ _ENDS = [
 ]
 
 
-@pytest.mark.parametrize("country", ["US", "JP"])
-def test_no_output_changes_before_its_next_change_date(country: str, tmp_path: Path) -> None:
-    result = run_series(country, 100, date(2024, 10, 1), _ENDS, tmp_path)
+@pytest.mark.parametrize(("country", "modules"), [("US", {}), ("JP", {"health_checkup": True})])
+def test_no_output_changes_before_its_next_change_date(country: str, modules: dict[str, bool], tmp_path: Path) -> None:
+    result = run_series(country, 100, date(2024, 10, 1), _ENDS, tmp_path, modules=modules)
     assert not result.misses, report(result)
     # The series must have exercised the property: outputs that changed with no new record, and patients due.
     assert result.changed > 0, report(result)

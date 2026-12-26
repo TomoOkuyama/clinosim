@@ -395,7 +395,12 @@ def _adherence_extension(
 
 
 def build_medication_dispense_resources(
-    entries: list[dict], *, country: str, snapshot_date: str | None, death_date: str | None = None, patient_key: str = ""
+    entries: list[dict],
+    *,
+    country: str,
+    snapshot_date: str | None,
+    death_date: str | None = None,
+    patient_key: str = "",
 ) -> list[dict]:
     """The MedicationDispense resources of one patient's bundle ``entries``.
 

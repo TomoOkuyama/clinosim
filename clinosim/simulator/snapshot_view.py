@@ -222,7 +222,7 @@ def stay_open_at(rec: CIFPatientRecord, cutoff: datetime) -> bool:
     return lead.discharge_datetime is not None and lead.discharge_datetime > cutoff
 
 
-def _kept(items: Iterable[Any], when: Callable[[Any], Any], limit: date | datetime, patient_id: str) -> list[Any]:
+def _kept(items: Iterable[Any], when: Callable[[Any], Any], limit: Any, patient_id: str) -> list[Any]:
     """The ``items`` dated by ``limit`` (an item ``when`` gives no date for is kept); the date of each other one is
     reported as a next change of the patient."""
     kept = []

@@ -65,6 +65,7 @@ from clinosim.modules.health_checkup._checkup_thresholds import (
 )
 from clinosim.modules.observation.engine import get_lab_unit
 from clinosim.modules.physiology.engine import patient_lipid_panel
+from clinosim.next_change import report
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 from clinosim.types.clinical import ClinicalDocument
 from clinosim.types.encounter import (
@@ -555,12 +556,16 @@ def enrich_health_checkup(ctx: Any) -> None:
     persons = _o(_o(ctx, "population", None), "persons", None) or {}
 
     new_records: list[Any] = []
-    # The season of the fiscal year before the window's first calendar year can reach into the window.
+    # The season of the fiscal year before the window's first calendar year can reach into the window. The year
+    # after the end date is drawn too, for the next change date (Issue #5183); its checkups are not written.
     due = [
         (patient_id, fiscal_year)
         for patient_id in records_of
-        for fiscal_year in range(window_start.year - 1, window_end.year + 1)
+        for fiscal_year in range(window_start.year - 1, window_end.year + 2)
     ]
+    for patient_id in records_of:
+        # A patient not drawn in the years above is looked at again when the season after them starts.
+        report(patient_id, _season_days(window_end.year + 2, country)[0])
     for patient_id, fiscal_year in due:
         # (患者, 年度) の sub-rng(AD-16):同 seed なら同じ受診判定・日付・検査値。
         patient_rng = determinism.default_rng(derive_sub_seed(master_seed, hc_offset, f"{patient_id}|{fiscal_year}"))
@@ -576,7 +581,10 @@ def enrich_health_checkup(ctx: Any) -> None:
             first_visit=min(visits, default=None),
             stays=_inpatient_stays(records),
         )
-        if checkup_date is None or checkup_date > window_end:
+        if checkup_date is None:
+            continue
+        if checkup_date > window_end:
+            report(patient_id, checkup_date)
             continue
         patient = _profile_on(records, checkup_date, persons.get(patient_id))
         age = _o(patient, "age", 0) or 0
