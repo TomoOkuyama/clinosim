@@ -218,7 +218,7 @@ family_history/    └── (no other module)
                        L0: age_bands, countries, datafiles, determinism, seeding, types
 hai/               └── modules: antibiotic, observation, physiology; lazy: clinical_course, device
                        L0: codes, datafiles, determinism, locale, seeding, types; also: audit, fired_counters, next_change
-health_checkup/    └── modules: document, observation, physiology; lazy: order, patient, population
+health_checkup/    └── modules: document, immunization, observation, physiology; lazy: order, patient, population
                        L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: next_change
 healthcare_system/ └── (no other module)
                        L0: country_profile, types
@@ -234,7 +234,7 @@ longitudinal/      └── lazy: drug_safety, observation, patient, physiology
                        L0: age_bands, codes, datafiles, determinism, locale, seeding, timeutil, types
 metabolic/         └── modules: longitudinal, order, population; lazy: drug_safety
                        L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
-monitoring/        └── modules: observation, patient; lazy: physiology
+monitoring/        └── modules: immunization, observation, patient; lazy: physiology
                        L0: codes, datafiles, determinism, locale, seeding, types
 newborn/           └── lazy: order, output
                        L0: codes, countries, datafiles, determinism, locale, seeding, timeutil, types

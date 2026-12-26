@@ -71,7 +71,7 @@ A module may import the foundation packages and the public names of the modules 
 | `facility` | — | — |
 | `family_history` | — | — |
 | `hai` | `antibiotic`, `observation`, `physiology` | `clinical_course`, `device` |
-| `health_checkup` | `document`, `observation`, `physiology` | `order`, `patient`, `population` |
+| `health_checkup` | `document`, `immunization`, `observation`, `physiology` | `order`, `patient`, `population` |
 | `healthcare_system` | — | — |
 | `identity` | — | — |
 | `imaging` | `output` | `clinical_course`, `disease`, `document` |
@@ -79,7 +79,7 @@ A module may import the foundation packages and the public names of the modules 
 | `llm_service` | — | `document` |
 | `longitudinal` | — | `drug_safety`, `observation`, `patient`, `physiology`, `population`, `renal` |
 | `metabolic` | `longitudinal`, `order`, `population` | `drug_safety` |
-| `monitoring` | `observation`, `patient` | `physiology` |
+| `monitoring` | `immunization`, `observation`, `patient` | `physiology` |
 | `newborn` | — | `order`, `output` |
 | `nursing` | — | `staff` |
 | `observation` | `disease`, `order`, `physiology` | `clinical_course` |
