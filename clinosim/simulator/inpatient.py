@@ -86,20 +86,10 @@ from clinosim.modules.staff.engine import (
     select_surgical_team,
 )
 from clinosim.modules.triage.engine import ed_arrival, ed_bridge_encounter_id, ed_phase_window
+from clinosim.simulator._parameters import load_stay_parameters
 from clinosim.simulator._stay_thresholds import (
-    ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS,
-    ELECTIVE_SURGERY_ADMISSION_HOURS,
     EMERGENCY_ADMISSION_HOUR_MAX_EXCLUSIVE,
-    EMERGENCY_ADMISSION_SEVERITY_THRESHOLD,
     INPATIENT_WARD_CAPACITY_DEFAULT,
-    PLANNED_DISCHARGE_HOUR_MAX,
-    PLANNED_DISCHARGE_HOUR_MEAN,
-    PLANNED_DISCHARGE_HOUR_MIN,
-    PLANNED_DISCHARGE_HOUR_STD,
-    URGENT_ADMISSION_HOUR_MAX,
-    URGENT_ADMISSION_HOUR_MEAN,
-    URGENT_ADMISSION_HOUR_MIN,
-    URGENT_ADMISSION_HOUR_STD,
 )
 from clinosim.simulator.daily_loop import SYMPTOM_AXES, DailyLoopResult, _run_daily_loop
 from clinosim.simulator.discharge_gate import discharge_disposition_for, sent_to_facility
@@ -835,17 +825,20 @@ def _admission_encounter(
 ) -> tuple[datetime, Encounter, str, str, str, dict, int]:
     """Admission step 2 (Issue #4204): the encounter, its department, staff, ward and bed, and the LOS."""
 
+    stay_values = load_stay_parameters()
     # Create encounter — realistic admission time pattern
     if protocol.encounter_type == "surgical":
         # Elective surgery: morning admission
-        adm_hour = int(rng.choice(ELECTIVE_SURGERY_ADMISSION_HOURS, p=ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS))
-    elif event.severity > EMERGENCY_ADMISSION_SEVERITY_THRESHOLD:
+        adm_hour = int(
+            rng.choice(stay_values.elective_surgery_admission.hours, p=stay_values.elective_surgery_admission.weights)
+        )
+    elif event.severity > stay_values.emergency_admission_severity_above:
         # Emergency: any hour, peak in evening (ED presentation)
         adm_hour = int(rng.choice(EMERGENCY_ADMISSION_HOUR_MAX_EXCLUSIVE))
     else:
         # Urgent: daytime bias
-        adm_hour = int(rng.normal(URGENT_ADMISSION_HOUR_MEAN, URGENT_ADMISSION_HOUR_STD))
-        adm_hour = max(URGENT_ADMISSION_HOUR_MIN, min(URGENT_ADMISSION_HOUR_MAX, adm_hour))
+        adm_hour = int(rng.normal(stay_values.urgent_admission_hour.mean, stay_values.urgent_admission_hour.sd))
+        adm_hour = max(stay_values.urgent_admission_hour.min, min(stay_values.urgent_admission_hour.max, adm_hour))
     adm_minute = int(rng.integers(0, 60))
     admission_time = datetime(event.timestamp.year, event.timestamp.month, event.timestamp.day, adm_hour, adm_minute)
     state.timestamp = admission_time
@@ -1524,6 +1517,7 @@ def _record_discharge(
     draws the discharge prescription and the facility decision.
     """
 
+    stay_values = load_stay_parameters()
     state = admission.state
     symptom_floor = admission.symptom_floor
     admission_time = admission.admission_time
@@ -1543,8 +1537,16 @@ def _record_discharge(
     # Discharge time: daytime (09-16) for planned discharge, any time for death
     # Clinical convention: discharges happen during daytime business hours
     # (Issue #3441: drawn before the discharge Rx, which stamps its holds with it)
-    dc_hour = 0 if death_occurred else int(rng.normal(PLANNED_DISCHARGE_HOUR_MEAN, PLANNED_DISCHARGE_HOUR_STD))
-    dc_hour = max(PLANNED_DISCHARGE_HOUR_MIN, min(PLANNED_DISCHARGE_HOUR_MAX, dc_hour)) if not death_occurred else 0
+    dc_hour = (
+        0
+        if death_occurred
+        else int(rng.normal(stay_values.planned_discharge_hour.mean, stay_values.planned_discharge_hour.sd))
+    )
+    dc_hour = (
+        max(stay_values.planned_discharge_hour.min, min(stay_values.planned_discharge_hour.max, dc_hour))
+        if not death_occurred
+        else 0
+    )
     planned_discharge = _planned_discharge_datetime(admission_time, actual_los, dc_hour)
     if not death_occurred:
         # Issue #4728: a planned discharge is not earlier than the configured minimum stay, whatever the discharge

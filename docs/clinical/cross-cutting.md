@@ -69,6 +69,14 @@ Specification: [`docs/design-guides/medication-lifecycle-spec.md`](../design-gui
 | Devices | `clinosim/modules/device/reference_data/devices.yaml`, `device_removal.yaml` | Catheters and lines, days in place |
 | Dialysis for AKI | `clinosim/modules/renal/reference_data/renal_replacement.yaml` | |
 
+## Admission, discharge and the inpatient day
+
+| Clinical item | File | What it holds |
+|---|---|---|
+| Discharge, readmission, death in hospital | `clinosim/simulator/reference_data/discharge_gate.yaml` | Limits under which a patient may go home, the record signs of hypoperfusion, readmission and daily death rates, multipliers and age tiers. Country limits are in `care_practice.yaml`, disease rates in the disease file |
+| Admission and discharge times | `clinosim/simulator/reference_data/stay.yaml` | Hours of elective, urgent and emergency admissions and of planned discharges |
+| Routine of an inpatient day | `clinosim/simulator/reference_data/daily_loop.yaml` | Morning blood draw times, how often tests are ordered, diet advancement, airway escalation hour |
+
 ## Critical care, resuscitation and code status
 
 | Clinical item | File | What it holds |

@@ -106,7 +106,7 @@ seed を導出せず、seed offset も登録しない。乱数を引くのは `o
   (`AIRWAY_CONSCIOUSNESS_MIN`, `AIRWAY_OXYGENATION_MIN`, `ICU_SHOCK_PERFUSION_MAX`,
   `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX`,
   `ICU_HIGH_FLOW_OXYGENATION`)。`simulator/_daily_loop_thresholds.py` から値を変えずに移した。
-  `AIRWAY_ESCALATION_HOUR` (日次ループが判定を記録する時刻) はループ側に残る。
+  `simulator/reference_data/daily_loop.yaml` の `airway_escalation_hour` (日次ループが判定を記録する時刻) はループ側に残る。
 - [`reference_data/oxygen_therapy.yaml`](reference_data/oxygen_therapy.yaml) — 1 測定ごとの酸素
   ディスパッチャの流量の範囲、デバイスの区切り、SpO2 の目標 (Issue #5194)。
   [`_oxygen_therapy_thresholds.py`](_oxygen_therapy_thresholds.py) が読み込む (SpO2 の応答の

@@ -44,6 +44,7 @@
 
 | 臨床項目 | ファイル | 内容 |
 |---|---|---|
+| バイタルサインの測定スケジュール | `clinosim/simulator/reference_data/vitals_schedule.yaml` | 測定を密にする日数、各スケジュールの測定時刻、モニタリングの時刻、看護記録を書く 2 つの条件 |
 | 水分出納 | `clinosim/modules/observation/reference_data/fluid_balance.yaml` | 1 日の水分バランスのモデル |
 | 経口摂取 | `clinosim/simulator/reference_data/oral_intake.yaml` | 食事・水分の摂取量 |
 | 小児の基準範囲 | `clinosim/modules/observation/reference_data/pediatric_reference_ranges.yaml` | 年齢別の小児のバイタルサイン・検査の基準範囲 |
@@ -51,7 +52,7 @@
 | カテーテル・ライン | `clinosim/modules/device/reference_data/devices.yaml`、`device_removal.yaml` | 入院中のデバイスと抜去の時期 |
 | 機能の回復 | `clinosim/simulator/reference_data/adl_functional_ceilings.yaml`、`post_discharge_rehab.yaml` | |
 
-バイタルサインを記録する頻度と値の生成は、Python に書かれています。コードにあるものと場所を次の表に示します。
+どの患者を不安定・重症とするかと、値の生成は、Python に書かれています。コードにあるものと場所を次の表に示します。
 
 ## コードにある看護の閾値
 
@@ -59,7 +60,7 @@
 
 | 看護のルール | ファイル | 決めていること |
 |---|---|---|
-| バイタルサインの測定スケジュール | `clinosim/simulator/_vitals_schedule_thresholds.py` | 患者の灌流、炎症、意識、酸素化、入院日数から、2 時間ごと (不安定・重症)、1 日 3 回、1 日 2 回 (安定) のどれで記録するか。疼痛スコアの生成 |
+| バイタルサインの重症度判定と疼痛 | `clinosim/simulator/_vitals_schedule_thresholds.py` | 患者を不安定・重症とする状態 (灌流、炎症、意識、酸素化) の区切り値、時刻のばらつき、疼痛スコアの計算式。測定スケジュール自体は `vitals_schedule.yaml` のデータ |
 | スコアの計算式 | `clinosim/modules/observation/_nursing_score_thresholds.py` | GCS と Braden を患者の状態 (循環、体液量) から導く係数、そのばらつき、Barthel の既定値。スコアの区切り値と範囲は `nursing_scores.yaml` のデータです |
 | バイタルサインの限界値 | `clinosim/modules/observation/vitals_thresholds.py` | 生成するバイタルサインの上下限 |
 | 意識レベル | `clinosim/modules/observation/avpu.py`、`_loc_thresholds.py` | 状態と AVPU・GCS の変換 |

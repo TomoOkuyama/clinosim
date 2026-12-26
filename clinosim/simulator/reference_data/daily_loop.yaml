@@ -1,0 +1,53 @@
+# What it is: The routine of an inpatient day: when the morning blood is drawn, how often laboratory tests are
+#   ordered, how exactly planned changes keep to their day, when the diet advances and at what hour an airway
+#   is secured.
+# Affects: The number and times of laboratory orders and results, the day on which orders and treatments of a
+#   disease's course change, the diet orders and the time of an airway procedure.
+# Read by: clinosim/simulator/_parameters.py (load_daily_loop), used by clinosim/simulator/daily_loop.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write whole
+#   numbers without a decimal point and fractions with one, as they are now.
+# Units: hours are 0 to 23; minutes 0 to 60 (an end written "exclusive" is not itself included); days are days
+#   of the stay, the day of admission being day 0; probabilities are fractions from 0 to 1; frequency
+#   multipliers have no unit; inflammation is the simulator's scale from 0 (none) to 1.
+# Source: none. No published source was read for any value in this file; they are modelling choices of this
+#   simulator. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: Lab = laboratory test. Target stay = the planned length of stay. NPO = nothing by mouth. More:
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: daily_loop
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+morning_lab_draw:
+  # The usual draw: this hour, at a random minute in [minute_start, minute_end_exclusive).
+  hour: 6
+  minute_start: 0
+  minute_end_exclusive: 45
+  # Some days the blood is drawn before the round instead.
+  early: {probability: 0.2, hour: 5, minute_start: 30, minute_end_exclusive: 60}
+
+# The chance of each routine laboratory order is multiplied by the factors that apply.
+lab_frequency:
+  # By admission severity; `other` is used for any other label.
+  severity: {severe: 1.3, moderate: 1.0, mild: 0.6, other: 1.0}
+  # Within this many days of the target stay, with little inflammation left.
+  near_discharge: {days_before_target: 2, inflammation_below: 0.1, multiplier: 0.5}
+  # Saturday and Sunday.
+  weekend_multiplier: 0.7
+  # From this day of the stay, with little inflammation left.
+  late_stay: {min_day: 7, inflammation_below: 0.15, multiplier: 0.8}
+
+# Chance that a change planned for a day of the course happens one day earlier or later.
+archetype_day_shift_probability: 0.3
+
+diet:
+  # On day 1, inflammation above this keeps clear liquids.
+  clear_liquid_above: 0.3
+  # Otherwise, inflammation above this keeps a soft diet; below it the diet is regular.
+  soft_above: 0.2
+
+# Hour of the day at which an airway escalation is recorded.
+airway_escalation_hour: 10

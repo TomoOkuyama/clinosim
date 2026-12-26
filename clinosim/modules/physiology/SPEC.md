@@ -182,7 +182,7 @@ Every reader of the axis reads the attribute (`level`). Classes as for `perfusio
 | `clinosim/modules/physiology/engine.py::_add_blood_count_labs` | anemia_level | level | chronic | Hb and Hct measure the anemia, the chronic part included |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | anemia_level | level | coupling | anemia of inflammation above 0.5 (a rate law) and its recovery below 0.2, which stops at `anemia_baseline`; needs source |
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | anemia_level | level | coupling | heart-rate rise with anemia (`HR_ANEMIA_SCALE`); the chronic anemia is not in `BaselineVitals`, so the level is not counted twice; needs source |
-| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | anemia_level | level | chronic | discharge needs Hb above the transfusion trigger (`DISCHARGE_ANEMIA_MAX`), an absolute safety limit that a chronic anemia below it fails too |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | anemia_level | level | chronic | discharge needs Hb above the transfusion trigger (`discharge.anemia_below` of `discharge_gate.yaml`), an absolute safety limit that a chronic anemia below it fails too |
 | `clinosim/modules/validator/consistency.py::_check_discharge_hgb` | anemia_level | level | chronic | validator: no live discharge with Hb below 7.0 g/dL |
 | `clinosim/simulator/daily_loop.py::_give_transfusion` | anemia_level | level | state | the transfusion lift |
 | `clinosim/modules/physiology/engine.py::initialize_state` | anemia_level | level | state | sets the chronic value and `anemia_baseline` |

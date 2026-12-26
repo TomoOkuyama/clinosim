@@ -1,0 +1,54 @@
+# What it is: How often the vital signs of an inpatient are charted: the days of the stay on which rounds are
+#   closer, the clock hours of each charting routine, the hours of continuous monitoring, and two triggers of
+#   nursing notes.
+# Affects: The number and times of vital-sign records of an inpatient stay (heart rate, blood pressure,
+#   temperature, respiratory rate, oxygen saturation) and the wording of nursing notes.
+# Read by: clinosim/simulator/_parameters.py (load_vitals_schedule), used by
+#   clinosim/simulator/vitals_pipeline.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write whole
+#   numbers without a decimal point and fractions with one, as they are now.
+# Units: hours of the day are 0 to 23 (an end written "exclusive" is not itself included); days are days of the
+#   stay, the day of admission being day 0; oxygen saturation is percent.
+# Source: none. No published source was read for any value in this file; they are modelling choices of this
+#   simulator. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: q2h / q4h / q6h = every 2 / 4 / 6 hours; bid / tid = twice / three times a day; SpO2 = oxygen
+#   saturation measured at the finger. Which patients are "critical" or "unstable" is decided from the hidden
+#   patient state, with cut-points in clinosim/simulator/_vitals_schedule_thresholds.py. More:
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: vitals_schedule
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+days:
+  # Up to and including this day a critically ill patient is charted every 2 hours.
+  critical_day_max: 2
+  # Up to and including this day a stable patient is charted every 6 hours; the pain score is higher on these days.
+  early_day_max: 2
+  # From this day a patient with almost no inflammation is charted only twice a day.
+  late_stable_min_day: 7
+
+# Hours at which a full set of vital signs is charted.
+charting_hours:
+  # Critically ill: every `step` hours from `start` up to, not including, `end_exclusive`.
+  critical: {start: 0, end_exclusive: 24, step: 2}
+  # Unstable: every 4 hours, offset by 2 hours from the critical grid.
+  unstable: [2, 6, 10, 14, 18, 22]
+  # Stable, in the first days.
+  early_stable: [0, 6, 12, 18]
+  # Stable and late in the stay.
+  late_stable: [6, 18]
+  # Every other stable day.
+  default: [6, 14, 22]
+
+# Hours of the continuous heart-rate and saturation monitoring, chosen to fall between the full sets.
+monitoring_hours: {start: 1, end_exclusive: 24, step: 2}
+
+nursing_note:
+  # Saturation below this writes a note that oxygen was adjusted.
+  spo2_low_below: 93.0
+  # From this day a patient with almost no inflammation gets an "improving" note.
+  improving_min_day: 3

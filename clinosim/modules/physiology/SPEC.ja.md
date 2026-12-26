@@ -171,7 +171,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | `clinosim/modules/physiology/engine.py::_add_blood_count_labs` | anemia_level | level | chronic | Hb と Hct は貧血 (慢性の部分を含む) を測る |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | anemia_level | level | coupling | 0.5 を超える炎症性貧血 (速度則) と、0.2 未満でのその回復 (`anemia_baseline` で止まる)。needs source |
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | anemia_level | level | coupling | 貧血による心拍数の上昇 (`HR_ANEMIA_SCALE`)。慢性の貧血は `BaselineVitals` に入っていないので、level は二重に数えられない。needs source |
-| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | anemia_level | level | chronic | 退院には、輸血の閾値を超える Hb (`DISCHARGE_ANEMIA_MAX`) が必要。これを下回る慢性の貧血も満たさない絶対的な安全の限度 |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | anemia_level | level | chronic | 退院には、輸血の閾値を超える Hb (`discharge_gate.yaml` の `discharge.anemia_below`) が必要。これを下回る慢性の貧血も満たさない絶対的な安全の限度 |
 | `clinosim/modules/validator/consistency.py::_check_discharge_hgb` | anemia_level | level | chronic | validator: Hb 7.0 g/dL 未満での生存退院はない |
 | `clinosim/simulator/daily_loop.py::_give_transfusion` | anemia_level | level | state | 輸血による上昇 |
 | `clinosim/modules/physiology/engine.py::initialize_state` | anemia_level | level | state | 慢性の値と `anemia_baseline` を設定する |

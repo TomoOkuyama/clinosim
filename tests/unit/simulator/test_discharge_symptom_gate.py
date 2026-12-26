@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.simulator._discharge_gate_thresholds import DISCHARGE_SYMPATHETIC_MAX
+from clinosim.simulator._parameters import load_discharge_gate
 from clinosim.simulator.discharge_gate import _check_discharge_ready, extend_stay_for_symptoms
 from clinosim.types.clinical import PhysiologicalState
 
@@ -15,7 +15,7 @@ pytestmark = pytest.mark.unit
 def test_uncontrolled_sympathetic_activation_blocks_discharge(country_key: str) -> None:
     state = PhysiologicalState()
     assert _check_discharge_ready(state, 5, country_key)
-    state.sympathetic_activation = DISCHARGE_SYMPATHETIC_MAX
+    state.sympathetic_activation = load_discharge_gate().discharge.sympathetic_below
     assert not _check_discharge_ready(state, 5, country_key)
 
 
