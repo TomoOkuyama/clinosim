@@ -1,4 +1,4 @@
-"""The next change date of each patient's output (Issue #5183).
+"""The next change date of each patient's output.
 
 The output is a view of the records at the end date. Each place that hides or changes something because of the end
 date reports here the earliest later date at which it would show something else; the earliest of those dates is the

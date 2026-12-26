@@ -63,7 +63,11 @@ def test_a_newborn_is_named_the_day_after_the_naming_window() -> None:
 
 @pytest.mark.parametrize(
     ("born", "expected"),
-    [(date(2025, 6, 10), date(2026, 6, 10)), (date(2020, 8, 1), date(2025, 8, 1)), (date(2024, 2, 29), date(2026, 2, 28))],
+    [
+        (date(2025, 6, 10), date(2026, 6, 10)),
+        (date(2020, 8, 1), date(2025, 8, 1)),
+        (date(2024, 2, 29), date(2026, 2, 28)),
+    ],
 )
 def test_the_next_birthday(born: date, expected: date) -> None:
     with collecting(END) as changes:
